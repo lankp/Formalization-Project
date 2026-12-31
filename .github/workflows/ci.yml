@@ -85,7 +85,7 @@ jobs:
           path: |
             .lake/build
             .lake/packages/*/.lake/build
-          key: oleans-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-${{ hashFiles('library/**/*.lean', 'test/**/*.lean', 'Preprints/**/*.lean') }}
+          key: oleans-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-${{ hashFiles('library/**/*.lean', 'test/**/*.lean', 'preprints/**/*.lean') }}
           restore-keys: |
             oleans-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-
 
