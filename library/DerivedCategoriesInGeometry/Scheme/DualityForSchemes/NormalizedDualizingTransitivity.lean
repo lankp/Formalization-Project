@@ -36,6 +36,10 @@ assumed, so that the transitivity statement has content.
   shriekable `f`, a composition comparison, and its associativity coherence.
 * `DCAG.Duality.UpperShriek.factorIso` — the comparison `k^! ≅ f^! ∘ g^!` attached to a
   factorization `k = g ∘ f`, the only way the comparison is used below.
+* `DCAG.Duality.SeparatedCovering` — a finite covering of `X` by opens separated and of
+  finite type over the base, the `𝒰` of [Stacks, Tag 0AU5].
+* `DCAG.Duality.Normalized` — a complex normalized relative to `ω_S^•` and `𝒰`: the pair
+  `(K, α_i)` of [Stacks, Tag 0AU5] together with its compatibility on overlaps.
 
 ## References
 
@@ -89,6 +93,15 @@ theorem quasiCompact {f : X ⟶ Y} (hf : IsShriekable f) : QuasiCompact f :=
 
 /-- Shriekability transports along an equality of morphisms. -/
 theorem of_eq {f g : X ⟶ Y} (e : f = g) (hf : IsShriekable f) : IsShriekable g := e ▸ hf
+
+/-- The source of a shriekable morphism is Noetherian. -/
+theorem source_noetherian {f : X ⟶ Y} (hf : IsShriekable f) :
+    AlgebraicGeometry.IsNoetherian X :=
+  let := hf.target_noetherian
+  let := hf.locallyOfFiniteType
+  let := hf.quasiCompact
+  { toIsLocallyNoetherian := LocallyOfFiniteType.isLocallyNoetherian f
+    toCompactSpace := QuasiCompact.compactSpace_of_compactSpace f }
 
 /-- Shriekable morphisms are closed under composition. -/
 theorem comp {f : X ⟶ Y} {g : Y ⟶ Z} (hf : IsShriekable f) (hg : IsShriekable g) :
@@ -188,6 +201,19 @@ structure UpperShriek where
       (factorIso ek hfg hh hk).hom.app K ≫
         (factorIso efg hf hg hfg).hom.app ((shriek h hh).obj K)
 
+/-- A finite covering of `X` by opens which are separated and of finite type over the base
+`p : X ⟶ S`. This is the `𝒰 : X = ⋃ U_i` of [Stacks, Tag 0AU5]; the source takes the `U_i`
+affine, which is a way of guaranteeing the separatedness recorded here. -/
+structure SeparatedCovering {X S : Scheme.{u}} (p : X ⟶ S) (ι : Type w) where
+  /-- The members of the covering. -/
+  U : ι → X.Opens
+  /-- The covering is finite, as in the source. -/
+  finite : Finite ι
+  /-- The members cover `X`. -/
+  covers : ⨆ i, U i = ⊤
+  /-- Each member is separated and of finite type over the base. -/
+  shriekable : ∀ i, IsShriekable ((U i).ι ≫ p)
+
 namespace UpperShriek
 
 variable {𝒟} (A : UpperShriek 𝒟) {X S : Scheme.{u}} {p : X ⟶ S}
@@ -217,6 +243,32 @@ def restrictLocalIso (ωS : 𝒟 S) (K : 𝒟 X) {W U : X.Opens} (h : W ≤ U)
         (hp.isShriekable_le h hU)).app ωS).symm
 
 end UpperShriek
+
+/-- A dualizing complex on `X` normalized relative to `ω_S^•` and the covering `𝒰`: the pair
+`(K, α_i)` of [Stacks, Tag 0AU5], consisting of a complex on `X` and isomorphisms
+`α_i : K|_{U_i} ≅ ω_{U_i}^•` whose transition isomorphisms on overlaps are the canonical
+ones.
+
+The source states the compatibility as `φ_{ij} = α_j|_{U_i ∩ U_j} ∘ α_i^{-1}|_{U_i ∩ U_j}`
+for the canonical `φ_{ij} : ω_i^•|_{U_i ∩ U_j} → ω_j^•|_{U_i ∩ U_j}`. Since `φ_{ij}` is by
+construction the composite of the two canonical comparisons `ω_i^•|_{U_i ∩ U_j} ≅
+ω_{U_i ∩ U_j}^•` and `ω_{U_i ∩ U_j}^• ≅ ω_j^•|_{U_i ∩ U_j}`, that condition says exactly that
+`α_i` and `α_j` restrict to the *same* isomorphism `K|_{U_i ∩ U_j} ≅ ω_{U_i ∩ U_j}^•`, which
+is the form used here. -/
+structure Normalized {𝒟 : Scheme.{u} → Type v} [∀ X : Scheme.{u}, Category.{v'} (𝒟 X)]
+    (A : UpperShriek 𝒟) {X S : Scheme.{u}} {p : X ⟶ S}
+    (hp : IsFiniteTypeOverNoetherian p) (ωS : 𝒟 S) {ι : Type w}
+    (𝒰 : SeparatedCovering p ι) where
+  /-- The complex `ω_X^•` itself. -/
+  complex : 𝒟 X
+  /-- The normalization isomorphism `α_i : K|_{U_i} ≅ ω_{U_i}^•` on each member. -/
+  localIso (i : ι) : A.restrictTo hp (𝒰.U i) complex ≅ A.localModel (𝒰.shriekable i) ωS
+  /-- On an overlap, `α_i` and `α_j` restrict to the same isomorphism. -/
+  compat (i j : ι) :
+    A.restrictLocalIso hp ωS complex (inf_le_left : 𝒰.U i ⊓ 𝒰.U j ≤ 𝒰.U i)
+        (𝒰.shriekable i) (localIso i) =
+      A.restrictLocalIso hp ωS complex (inf_le_right : 𝒰.U i ⊓ 𝒰.U j ≤ 𝒰.U j)
+        (𝒰.shriekable j) (localIso j)
 
 /-! ### Transitivity
 

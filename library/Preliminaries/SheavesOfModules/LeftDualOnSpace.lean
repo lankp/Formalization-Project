@@ -365,4 +365,19 @@ noncomputable def dualSheafExactPairing
       ext s
       exact evaluation_coevaluation_apply_of_sum X F hF U e l h s }
 
+/-! ### Identifying the monoidal structure with the canonical sheaf constructions -/
+
+/-- The monoidal tensor product of two morphisms is the canonical induced morphism of tensor
+product sheaves. This is `monoidal_tensorHom` with its two `eqToHom`s, which are identities,
+removed. -/
+theorem tensorHom_eq {A A' B B' : SheafOfModules.{u} (structureSheafRing X)}
+    (f : A ⟶ A') (g : B ⟶ B') :
+    (f ⊗ₘ g) =
+        ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor
+        ⟨((X)).presheaf, ((X)).IsSheaf⟩)).map
+        ((f, g) : (_, _) ⟶ (_, _))) :=
+  tensor_hom_ext X fun U a b =>
+    (tensorHom_tmul X f g U a b).trans
+      (tensorSheafMap_app_toTensorSheafSection X A B A' B' f g U.unop a b).symm
+
 end DCAG.SheafOfModules.OnSpace

@@ -118,7 +118,7 @@ import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.ToricSpaces.
 /-!
 # The solution of the third-tier comparator for [Lan26m]: toric schemes over an algebraic space
 
-The statements of `Preprints/Full/Lan26m.lean` on toric schemes over an algebraic space (the last
+The statements of `preprints/Full/Lan26m.lean` on toric schemes over an algebraic space (the last
 sentence of Reminder B.1, and B.6 to B.8), proved from the library's tagged theorems.
 -/
 

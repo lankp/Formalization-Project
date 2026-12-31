@@ -109,6 +109,11 @@ noncomputable def symmetricAlgebraGenIso : F ≅ (symmetricAlgebra X F).piece 1 
 theorem symmetricAlgebraGenIso_hom :
     (symmetricAlgebraGenIso X F).hom = symmetricAlgebraGen X F := rfl
 
+/-- **The degree-one generator `F ⟶ Sym¹(F)` of the symmetric algebra of a module sheaf on a
+scheme is an isomorphism.** -/
+theorem isIso_symmetricAlgebraGen : IsIso (symmetricAlgebraGen X F) :=
+  inferInstanceAs (IsIso (symmetricAlgebraGenIso X F).hom)
+
 end AlgebraicGeometry.Scheme.Modules
 
 end

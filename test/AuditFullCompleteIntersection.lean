@@ -10,7 +10,7 @@ import DerivedCategoriesAndAlgebraicGeometryFull
 intersections
 
 The `#print axioms` lines of the declarations of the modules of
-`library/DerivedCategoriesAndAlgebraicGeometryFull.lean` on the sheaf
+`library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean` on the sheaf
 Ext and Hochschild cohomology of complete intersections and the invariance of complete intersections
 under derived equivalence; each must report only `propext`, `Classical.choice` and `Quot.sound`.
 It needs the full AxiomMath build.

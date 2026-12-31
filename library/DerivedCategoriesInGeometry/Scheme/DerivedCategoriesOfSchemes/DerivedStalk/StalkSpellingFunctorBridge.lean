@@ -2,17 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/DerivedStalk/StalkSpellingFunctorBridge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ModuleStalkFunctor
-public import Preliminaries.CohomologyOfSheaves.Perfect.DerivedStalk.ClosedImmersionPushforward
-public import Preliminaries.SheavesOnSpaces.RingedSpace.StalkModulePullback
-public import Preliminaries.SheavesOfModules.Colimits
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Triangles
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkSpellingBridge
 public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Sheaves.ClosedImmersion.StalkLength
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.ClosedImmersionStalkOnImage
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkSpellingBridge
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Triangles
 
 /-!
 # The two spellings of the derived stalk, compared as functors
@@ -37,6 +34,8 @@ This file carries that comparison to the derived categories, as an isomorphism o
 * `AlgebraicGeometry.modulesRingCatStalkFunctor`: the `RingCat`-stalk functor with its source
   written `X.Modules` and its target written at the stalk ring that
   `AlgebraicGeometry.ringCatStalkRingEquiv` is stated for.
+* `AlgebraicGeometry.restrictScalarsStalkMapSquareIso`: the germ square of a morphism of schemes,
+  as an isomorphism of composites of restriction-of-scalars functors.
 
 ## Main results
 
@@ -44,6 +43,16 @@ This file carries that comparison to the derived categories, as an isomorphism o
   `𝒪_{X,x}` is the derived stalk over the `RingCat`-valued stalk of the sheaf of rings, followed
   by restriction of scalars along `AlgebraicGeometry.ringCatStalkRingEquiv`, **as an isomorphism
   of functors** out of `DerivedCategory X.Modules`.
+* `AlgebraicGeometry.derivedStalkSpellingFunctorIsoOfRingSheaf`: the same at the
+  `structureSheafRing` spelling of the sheaf of rings, which is the one the
+  closed-immersion computation of a derived pushforward stalk is stated at.
+* `AlgebraicGeometry.stalkRingMap_comp_ringCatStalkRingEquiv_symm`: the `RingCat`-valued and the
+  `CommRingCat`-valued germ maps of a morphism of schemes agree through
+  `AlgebraicGeometry.ringCatStalkRingEquiv`.
+* `AlgebraicGeometry.derivedStalkDerivedPushforwardIsoOfSchemesLocalRing`: **the derived stalk of
+  `Ri_*` on the image of a closed immersion, in the local-ring spelling** — the first consumer of
+  the bridge, and the form in which that computation enters a diagram alongside
+  `AlgebraicGeometry.derivedPullbackStalkIso`.
 
 ## What this enables
 
@@ -189,6 +198,78 @@ def derivedStalkSpellingFunctorIso :
     mapDerivedCategoryCompIso (modulesRingCatStalkFunctor x)
       (ModuleCat.restrictScalars.{u, u, u} (ringCatStalkRingEquiv x).symm.toRingHom)
 
+open DCAG.Cohomology.PerfectComplexTriangles in
+/-- `derivedStalkSpellingFunctorIso` at the `structureSheafRing` spelling of
+the sheaf of rings of `X`.  That is the spelling
+`DCAG.ClosedImmersion.derivedStalkDerivedPushforwardIsoOfSchemes` is stated at, so this is the
+form in which the derived stalk of a pushforward along a closed immersion can be whiskered into a
+diagram of functors on `DerivedCategory X.Modules`. -/
+def derivedStalkSpellingFunctorIsoOfRingSheaf :
+    AlgebraicGeometry.derivedStalkFunctor x ≅
+      AlgebraicGeometry.SheafOfModules.derivedStalkFunctor
+          (structureSheafRing X.toRingedSpace) x ⋙
+        (ModuleCat.restrictScalars.{u, u, u}
+          (ringCatStalkRingEquiv x).symm.toRingHom).mapDerivedCategory :=
+  (mapDerivedCategoryIsoOfNatIso _ _ (modulesRingCatStalkFunctorIso x)).symm ≪≫
+    mapDerivedCategoryCompIso (modulesRingCatStalkFunctor x)
+      (ModuleCat.restrictScalars.{u, u, u} (ringCatStalkRingEquiv x).symm.toRingHom)
+
+/-! ### The germ square of the two spellings -/
+
+/-- **The germ maps of a morphism of schemes agree across the two spellings of the stalk ring.**
+Restricting scalars along `AlgebraicGeometry.ringCatStalkRingEquiv` at `x` and then applying the
+`RingCat`-valued germ map of `DCAG.RingedSpace.stalkRingMap` is applying the `CommRingCat`-valued
+germ map of the underlying morphism of presheafed spaces and then restricting scalars at `f x`.
+
+This is `DCAG.RingedSpace.stalkRingMap_comp_ringStalkCommIso` with both comparison isomorphisms
+moved to the other side; `AlgebraicGeometry.ringCatStalkRingEquiv` and
+`DCAG.RingedSpace.ringStalkCommIso` are the same comparison, one as a ring equivalence and one as
+an isomorphism of `RingCat`. -/
+theorem stalkRingMap_comp_ringCatStalkRingEquiv_symm {Z X : Scheme.{u}} (i : Z ⟶ X) (z : Z) :
+    (DCAG.RingedSpace.stalkRingMap i.toLRSHom.toShHom z).hom.comp
+        (ringCatStalkRingEquiv (i.toLRSHom.toShHom.hom.base z)).symm.toRingHom =
+      (ringCatStalkRingEquiv z).symm.toRingHom.comp
+        (i.toLRSHom.toShHom.hom.stalkMap z).hom := by
+  have key : ((DCAG.RingedSpace.ringStalkCommIso Z.toRingedSpace z).hom.hom).comp
+        (DCAG.RingedSpace.stalkRingMap i.toLRSHom.toShHom z).hom =
+      ((i.toLRSHom.toShHom.hom.stalkMap z).hom).comp
+        (DCAG.RingedSpace.ringStalkCommIso X.toRingedSpace
+          (i.toLRSHom.toShHom.hom.base z)).hom.hom :=
+    congrArg RingCat.Hom.hom
+      (DCAG.RingedSpace.stalkRingMap_comp_ringStalkCommIso i.toLRSHom.toShHom z)
+  refine RingHom.ext fun a => ?_
+  have h0 : (ringCatStalkRingEquiv z)
+        ((DCAG.RingedSpace.stalkRingMap i.toLRSHom.toShHom z).hom
+          ((ringCatStalkRingEquiv (i.toLRSHom.toShHom.hom.base z)).symm a)) =
+      (i.toLRSHom.toShHom.hom.stalkMap z).hom
+        ((ringCatStalkRingEquiv (i.toLRSHom.toShHom.hom.base z))
+          ((ringCatStalkRingEquiv (i.toLRSHom.toShHom.hom.base z)).symm a)) :=
+    DFunLike.congr_fun key _
+  rw [RingEquiv.apply_symm_apply] at h0
+  exact (ringCatStalkRingEquiv z).eq_symm_apply.2 h0
+
+/-- **The germ square, as an isomorphism of restriction-of-scalars functors.**  Restricting
+scalars along the `RingCat`-valued germ map and then along
+`AlgebraicGeometry.ringCatStalkRingEquiv` at `f z` is restricting scalars along
+`ringCatStalkRingEquiv` at `z` and then along the `CommRingCat`-valued germ map.
+
+Both composites are restriction of scalars along one ring homomorphism by
+`ModuleCat.restrictScalarsComp'`, and the two homomorphisms are equal by
+`stalkRingMap_comp_ringCatStalkRingEquiv_symm`. -/
+def restrictScalarsStalkMapSquareIso {Z X : Scheme.{u}} (i : Z ⟶ X) (z : Z) :
+    ModuleCat.restrictScalars.{u, u, u}
+        (DCAG.RingedSpace.stalkRingMap i.toLRSHom.toShHom z).hom ⋙
+      ModuleCat.restrictScalars.{u, u, u}
+        (ringCatStalkRingEquiv (i.toLRSHom.toShHom.hom.base z)).symm.toRingHom ≅
+    ModuleCat.restrictScalars.{u, u, u} (ringCatStalkRingEquiv z).symm.toRingHom ⋙
+      ModuleCat.restrictScalars.{u, u, u} (i.toLRSHom.toShHom.hom.stalkMap z).hom :=
+  (ModuleCat.restrictScalarsComp'.{u}
+      (ringCatStalkRingEquiv (i.toLRSHom.toShHom.hom.base z)).symm.toRingHom
+      (DCAG.RingedSpace.stalkRingMap i.toLRSHom.toShHom z).hom _ rfl).symm ≪≫
+    ModuleCat.restrictScalarsComp'.{u} (i.toLRSHom.toShHom.hom.stalkMap z).hom
+      (ringCatStalkRingEquiv z).symm.toRingHom _
+      (stalkRingMap_comp_ringCatStalkRingEquiv_symm i z)
+
 /-! ### Exactness instances re-seated at the `structureSheafRing` spelling of the stalk ring
 
 The source of restriction of scalars along `AlgebraicGeometry.ringCatStalkRingEquiv` is
@@ -242,6 +323,47 @@ local instance preservesFiniteColimits_restrictScalars_stalkRingMap'
     PreservesFiniteColimits (ModuleCat.restrictScalars.{u, u, u}
       (DCAG.RingedSpace.stalkRingMap j y).hom) :=
   DCAG.preservesFiniteColimits_restrictScalars (DCAG.RingedSpace.stalkRingMap j y)
+
+/-! ### The derived stalk of a derived pushforward, in the local-ring spelling -/
+
+open DCAG.Cohomology.PerfectComplexTriangles in
+/-- **The derived stalk of `Ri_*` on the image, in the local-ring spelling.**  For a closed
+immersion of schemes `i : Z ⟶ X` and `z : Z`, the derived stalk at `i z` over the local ring
+`𝒪_{X,i z}` of `Ri_* K` is the derived stalk at `z` over `𝒪_{Z,z}` with scalars restricted along
+`𝒪_{X,i z} ⟶ 𝒪_{Z,z}` — **as an isomorphism of functors** on `DerivedCategory Z.Modules`.
+
+This is `DCAG.ClosedImmersion.derivedStalkDerivedPushforwardIsoOfSchemes`, which is stated in the
+`RingCat`-stalk spelling, carried across `derivedStalkSpellingFunctorIsoOfRingSheaf` at both points
+and then along `restrictScalarsStalkMapSquareIso`.  It is the form in which the computation mates
+with `AlgebraicGeometry.derivedPullbackStalkIso` and with Stacks 0661,
+`RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent`, which live over
+the local rings; with it the chain of isomorphisms Stacks 0E23 needs is a single diagram of
+functors. -/
+def derivedStalkDerivedPushforwardIsoOfSchemesLocalRing {Z X : Scheme.{u}} (i : Z ⟶ X)
+    [AlgebraicGeometry.IsClosedImmersion i] (z : Z) :
+    DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward i.toLRSHom.toShHom ⋙
+        AlgebraicGeometry.derivedStalkFunctor (i.toLRSHom.toShHom.hom.base z) ≅
+      AlgebraicGeometry.derivedStalkFunctor z ⋙
+        (ModuleCat.restrictScalars.{u, u, u}
+          (i.toLRSHom.toShHom.hom.stalkMap z).hom).mapDerivedCategory :=
+  Functor.isoWhiskerLeft _
+      (derivedStalkSpellingFunctorIsoOfRingSheaf (i.toLRSHom.toShHom.hom.base z)) ≪≫
+    (Functor.associator _ _ _).symm ≪≫
+    Functor.isoWhiskerRight
+      (DCAG.ClosedImmersion.derivedStalkDerivedPushforwardIsoOfSchemes i z) _ ≪≫
+    Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft _
+      ((mapDerivedCategoryCompIso
+            (ModuleCat.restrictScalars.{u, u, u}
+              (DCAG.RingedSpace.stalkRingMap i.toLRSHom.toShHom z).hom)
+            (ModuleCat.restrictScalars.{u, u, u}
+              (ringCatStalkRingEquiv (i.toLRSHom.toShHom.hom.base z)).symm.toRingHom)).symm ≪≫
+        mapDerivedCategoryIsoOfNatIso _ _ (restrictScalarsStalkMapSquareIso i z) ≪≫
+        mapDerivedCategoryCompIso
+          (ModuleCat.restrictScalars.{u, u, u} (ringCatStalkRingEquiv z).symm.toRingHom)
+          (ModuleCat.restrictScalars.{u, u, u} (i.toLRSHom.toShHom.hom.stalkMap z).hom)) ≪≫
+    (Functor.associator _ _ _).symm ≪≫
+    Functor.isoWhiskerRight (derivedStalkSpellingFunctorIsoOfRingSheaf z).symm _
 
 end AlgebraicGeometry
 

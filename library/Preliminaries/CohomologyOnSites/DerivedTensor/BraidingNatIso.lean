@@ -34,6 +34,8 @@ family of isomorphisms indexed by objects is not an isomorphism of functors.
 
 * `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.braidingNatIso`: the commutativity
   constraint as an isomorphism of bifunctors `- ⊗^𝐋_O - ≅ (- ⊗^𝐋_O -)ᶠˡⁱᵖ`.
+* `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.tensorFlipSlotIso`: its value at an
+  object `B`, an isomorphism of functors `B ⊗^𝐋_O - ≅ - ⊗^𝐋_O B`.
 
 ## Main results
 
@@ -110,6 +112,12 @@ bifunctors**: `- ⊗^𝐋_O - ≅ (- ⊗^𝐋_O -)ᶠˡⁱᵖ`. This is
 def braidingNatIso : T.tensor ≅ T.tensor.flip :=
   haveI := isIso_braidingTrans X T
   asIso (braidingTrans X T)
+
+/-- **The commutativity constraint read at one object**: an isomorphism of functors
+`B ⊗^𝐋_O - ≅ - ⊗^𝐋_O B`. This is the isomorphism along which an adjunction whose left adjoint
+tensors on one side is transported to one whose left adjoint tensors on the other. -/
+def tensorFlipSlotIso (B : DerivedModules X.O) : T.tensor.obj B ≅ T.tensor.flip.obj B :=
+  (braidingNatIso X T).app B
 
 end DerivedTensorProduct
 

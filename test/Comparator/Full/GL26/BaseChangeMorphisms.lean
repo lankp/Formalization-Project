@@ -82,7 +82,7 @@ import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mate
 /-!
 # The solution of the third-tier comparator for [GL26]: Section 7
 
-The statements of `Preprints/Full/GL26.lean` on the base change morphisms on `D_qc`, proved from the
+The statements of `preprints/Full/GL26.lean` on the base change morphisms on `D_qc`, proved from the
 library's tagged theorems.
 -/
 

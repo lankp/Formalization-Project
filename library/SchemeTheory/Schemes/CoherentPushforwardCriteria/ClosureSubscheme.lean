@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CoherentPushforwardCriteria/ClosureSubscheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -28,6 +28,8 @@ generic point.
   a locally Noetherian scheme is locally Noetherian.
 * `AlgebraicGeometry.Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure`: the
   reduced closed subscheme supported on the closure of a point is integral.
+* `AlgebraicGeometry.Scheme.IdealSheafData.subschemeι_genericPoint_vanishingIdeal_closure`: the
+  closed immersion of that subscheme carries its generic point to the point.
 
 ## References
 
@@ -75,5 +77,26 @@ theorem Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure
       (Closeds.closure ({x} : Set X))).subscheme :=
     Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal _
   exact isIntegral_of_irreducibleSpace_of_isReduced _
+
+/-- The closed immersion of the reduced closed subscheme supported on `closure {x}` carries the
+generic point of that subscheme to `x`. -/
+theorem Scheme.IdealSheafData.subschemeι_genericPoint_vanishingIdeal_closure
+    {X : Scheme.{u}} (x : X) :
+    let _ : IsIntegral (Scheme.IdealSheafData.vanishingIdeal
+        (Closeds.closure ({x} : Set X))).subscheme :=
+      Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure x
+    (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x} : Set X))).subschemeι
+        (genericPoint
+          (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x} : Set X))).subscheme) =
+      x := by
+  have := Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure x
+  set I := Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x} : Set X)) with hI
+  have hclosure :
+      closure ({I.subschemeι (genericPoint I.subscheme)} : Set X) = closure ({x} : Set X) := by
+    rw [← Set.image_singleton, I.subschemeι.isClosedEmbedding.closure_image_eq,
+      genericPoint_closure, Set.image_univ, I.range_subschemeι, hI,
+      Scheme.IdealSheafData.coe_support_vanishingIdeal]
+    rfl
+  exact isGenericPoint_closure.eq (hclosure ▸ isGenericPoint_closure)
 
 end AlgebraicGeometry

@@ -117,7 +117,7 @@ import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.NormalModel.Discrepa
 /-!
 # The solution of the third-tier comparator for [Lan26m]: canonical divisors of models
 
-The statements of `Preprints/Full/Lan26m.lean` on canonical divisors of models and their
+The statements of `preprints/Full/Lan26m.lean` on canonical divisors of models and their
 discrepancies (Section 10), proved from the library's tagged theorems.
 -/
 

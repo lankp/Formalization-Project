@@ -50,7 +50,7 @@ import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.Proper
 /-!
 # The solution of the third-tier comparator for [Lan26k]
 
-Each statement of `Preprints/Full/Lan26k.lean`, proved by the library's tagged theorem or by the
+Each statement of `preprints/Full/Lan26k.lean`, proved by the library's tagged theorem or by the
 form of it that the docstring names: the solution module of `comparator/Full/Lan26k.json`.
 -/
 

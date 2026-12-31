@@ -113,7 +113,7 @@ private theorem essSurj_quotientPush : (quotientPush f hX hf hZ).EssSurj where
 include h H in
 /-- For `A` and `A'` in `D^b_{coh,|f|⁻¹(Z)}(Y)`, every morphism `Rf_* A ⟶ Rf_* A'` is the image
 under `Φ^Z_f` of a morphism of the quotient. -/
-private theorem exists_quotientPush_map_eq
+private theorem exists_quotientPush_map_eq_comp
     (A A' : (DbCohSupported Y (ptsMap f ⁻¹' Z)).FullSubcategory)
     (φ : (supportedPush f hX hf hZ).obj A ⟶ (supportedPush f hX hf hZ).obj A') :
     ∃ g : (toSupportedQuotient f Z).obj A ⟶ (toSupportedQuotient f Z).obj A',
@@ -158,7 +158,7 @@ private theorem full_quotientPush : (quotientPush f hX hf hZ).Full where
     have := Localization.essSurj q (supportedKernel f Z).trW
     let eK := q.objObjPreimageIso K
     let eL := q.objObjPreimageIso L
-    obtain ⟨g, hg⟩ := exists_quotientPush_map_eq hX hf h hZ H _ _
+    obtain ⟨g, hg⟩ := exists_quotientPush_map_eq_comp hX hf h hZ H _ _
       (e.inv.app (q.objPreimage K) ≫ (Φ.map eK.hom ≫ ψ ≫ Φ.map eL.inv) ≫
         e.hom.app (q.objPreimage L))
     have hg' : Φ.map g = Φ.map eK.hom ≫ ψ ≫ Φ.map eL.inv := by

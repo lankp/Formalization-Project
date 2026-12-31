@@ -550,6 +550,16 @@ def siteEquivSheafHomComplexIsoOfIso
     (DCAG.SheafOfModules.InternalHom.psiOfIso_counit eqv φ)
     (DCAG.SheafOfModules.InternalHom.psiOfIso_unit eqv φ) A B
 
+/-- `siteEquivSheafHomComplexIsoOfIso` is natural in both variables. -/
+theorem siteEquivSheafHomComplexIsoOfIso_natural
+    {A A' B B' : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    (f : A' ⟶ A) (g : B ⟶ B') :
+    (pushComplex eqv φ).map (homMap X f g) ≫
+        (siteEquivSheafHomComplexIsoOfIso eqv φ A' B').hom =
+      (siteEquivSheafHomComplexIsoOfIso eqv φ A B).hom ≫
+        homMap Y ((pushComplex eqv φ).map f) ((pushComplex eqv φ).map g) :=
+  siteEquivSheafHomComplexIso_natural eqv φ _ _ _ f g
+
 /-- The pushforward along an invertible `φ` preserves finite limits. -/
 theorem pushforward_preservesFiniteLimitsOfIso :
     PreservesFiniteLimits (SheafOfModules.pushforward.{u} φ) :=

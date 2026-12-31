@@ -30,6 +30,8 @@ own closure.
 
 ## Main results
 
+* `IsPreirreducible.inter_of_isOpen`: the intersection of a preirreducible set with an open set
+  is preirreducible.
 * `exists_specializes_forall_specializes_imp_eq`: every point of a closed set is a
   specialization of a point of that set which is maximal in it.
 
@@ -57,6 +59,16 @@ open TopologicalSpace
 universe u
 
 variable {T : Type*} [TopologicalSpace T]
+
+/-- The intersection of a preirreducible set with an open set is preirreducible: two open sets
+meeting the intersection meet it simultaneously, because their intersections with the open set
+meet the preirreducible set. -/
+public theorem IsPreirreducible.inter_of_isOpen {C V : Set T} (hC : IsPreirreducible C)
+    (hV : IsOpen V) : IsPreirreducible (C ∩ V) := by
+  rintro u v hu hv ⟨a, ⟨haC, haV⟩, hau⟩ ⟨b, ⟨hbC, hbV⟩, hbv⟩
+  obtain ⟨p, hpC, hp⟩ := hC (V ∩ u) (V ∩ v) (hV.inter hu) (hV.inter hv)
+    ⟨a, haC, haV, hau⟩ ⟨b, hbC, hbV, hbv⟩
+  exact ⟨p, ⟨hpC, hp.1.1⟩, hp.1.2, hp.2.2⟩
 
 /-- Every point of a closed subset of a quasi-sober `T₀` space is a specialization of a point of
 that subset which is maximal in it for specialization, namely of the generic point of the

@@ -125,7 +125,7 @@ import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.SupportedRes
 /-!
 # The solution of the third-tier comparator for [Lan26m]: pointwise criteria
 
-The statements of `Preprints/Full/Lan26m.lean` on when the functor on the Verdier
+The statements of `preprints/Full/Lan26m.lean` on when the functor on the Verdier
 quotient is fully faithful (Section 4), proved from the library's tagged theorems.
 -/
 

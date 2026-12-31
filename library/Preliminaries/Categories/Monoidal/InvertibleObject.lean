@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/InvertibleObject.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -26,6 +26,8 @@ of categories, and exactly when `tensorRight X` is.
 
 * `CategoryTheory.MonoidalCategory.HasInverse.inv_iso`: a two-sided tensor inverse is unique up
   to isomorphism.
+* `CategoryTheory.MonoidalCategory.invertible_tfae`: `X` is invertible if and only if
+  `tensorLeft X` is an equivalence, if and only if `tensorRight X` is.
 -/
 
 @[expose] public section
@@ -97,5 +99,34 @@ noncomputable def hasInverse_of_tensorLeft_isEquivalence {X : C}
         ≪≫ tensorIso isoLeft (Iso.refl X)
         ≪≫ leftUnitor X
         ≪≫ (rightUnitor X).symm }
+
+/-- If `tensorRight X` is an equivalence, then an essential preimage of `𝟙_ C` is a
+two-sided tensor inverse of `X`. -/
+noncomputable def hasInverse_of_tensorRight_isEquivalence {X : C}
+    [(tensorRight X).IsEquivalence] : HasInverse X :=
+  let X' : C := (tensorRight X).objPreimage (𝟙_ C)
+  let isoRight : X' ⊗ X ≅ 𝟙_ C := (tensorRight X).objObjPreimageIso (𝟙_ C)
+  { inv := X'
+    isoLeft := (tensorRight X).preimageIso <|
+      associator X X' X
+        ≪≫ tensorIso (Iso.refl X) isoRight
+        ≪≫ rightUnitor X
+        ≪≫ (leftUnitor X).symm
+    isoRight := isoRight }
+
+/-- For an object `X` of a monoidal category, the following are equivalent:
+1. `tensorLeft X` is an equivalence;
+2. `tensorRight X` is an equivalence;
+3. `X` is invertible, i.e. it has a two-sided tensor inverse. -/
+@[stacks 0FFM]
+theorem invertible_tfae (X : C) :
+    [ (tensorLeft X).IsEquivalence,
+      (tensorRight X).IsEquivalence,
+      IsInvertible X ].TFAE := by
+  tfae_have 1 → 3 := fun _ => ⟨hasInverse_of_tensorLeft_isEquivalence⟩
+  tfae_have 2 → 3 := fun _ => ⟨hasInverse_of_tensorRight_isEquivalence⟩
+  tfae_have 3 → 1 := fun ⟨h⟩ => h.tensorLeftEquivalence.isEquivalence_functor
+  tfae_have 3 → 2 := fun ⟨h⟩ => h.tensorRightEquivalence.isEquivalence_functor
+  tfae_finish
 
 end CategoryTheory.MonoidalCategory

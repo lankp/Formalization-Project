@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Preprints.Full.GL26",
+  "challenge_module": "preprints.Full.GL26",
   "solution_module": "Comparator.Full.GL26",
   "theorem_names": [
     "GL26.example_2_2",

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Injectives/KInjective/RealizeDerivedIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -86,6 +86,12 @@ instance quasiIso_realizeDerivedIso (L I : CochainComplex C ℤ) [I.IsKInjective
     (e : DerivedCategory.Q.obj L ≅ DerivedCategory.Q.obj I) :
     QuasiIso (realizeDerivedIso L I e) :=
   (exists_quasiIso_of_isKInjective_of_iso L I e).choose_spec.1
+
+/-- The image of `CochainComplex.realizeDerivedIso L I e` in the derived category is `e.hom`. -/
+theorem Q_map_realizeDerivedIso (L I : CochainComplex C ℤ) [I.IsKInjective]
+    (e : DerivedCategory.Q.obj L ≅ DerivedCategory.Q.obj I) :
+    DerivedCategory.Q.map (realizeDerivedIso L I e) = e.hom :=
+  (exists_quasiIso_of_isKInjective_of_iso L I e).choose_spec.2
 
 end CochainComplex
 

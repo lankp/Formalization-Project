@@ -123,7 +123,7 @@ import SchemeTheory.Divisors.EffectiveCartierComplement
 /-!
 # The solution of the third-tier comparator for [Lan26m]: blow-ups and dualizing complexes
 
-The statements of `Preprints/Full/Lan26m.lean` on blow-ups and on dualizing complexes of schemes
+The statements of `preprints/Full/Lan26m.lean` on blow-ups and on dualizing complexes of schemes
 (Section 8), proved from the library's tagged theorems and those of AxiomMath.
 -/
 

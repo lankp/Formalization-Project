@@ -1,42 +1,20 @@
 # The trusted base
 
 Lean's kernel checks proofs.  It does not check what a statement means: that rests on the definitions the
-statement uses.  This page counts them and says where each was read against the mathematics.
+statement uses.  This page counts them and explains the main ones written for this library.
 
-## The whole library
+| | the whole library | the first two tiers |
+|---|---|---|
+| labelled theorems | 1 651 | 368 |
+| statements of `preprints/` | 1 054 | 185 |
+| definitions they rest on | 5 858 | 1 111 |
+| written for this library | 1 844 | 518 |
 
-The roots are the 1 500 labelled theorems of the three tiers and the 923 statements of `Preprints/`.  They depend
-on these constants:
-
-| Constants | all | read in `AXIOMMATH_MAP.md` or `AXIOMMATH_TAGS.md` | read in `INTERIOR.md` | unread | with a Stacks tag |
-|---|---|---|---|---|---|
-| the library's | 1 740 | | | | |
-| AxiomMath's, named by the library | 823 | 609 | 214 | 0 | 190 |
-| AxiomMath's, behind those | 2 848 | 191 | 2 657 | 0 | 178 |
-
-- **AxiomMath's.**  All 3 671 are read, in [`AXIOMMATH_MAP.md`](../../results/AXIOMMATH_MAP.md),
-  [`AXIOMMATH_TAGS.md`](../../results/AXIOMMATH_TAGS.md) or [`INTERIOR.md`](INTERIOR.md).  None says something
-  other than its source; where one omits a hypothesis or restricts a universe, its row says so.  All but one
-  (`CategoryTheory.Filtration.ofAntitone`) are in `StacksFrontier`, which is written by AI and which AxiomMath has
-  not reviewed.  None is
-  an axiom; 5 are opaque.
-- **The library's.**  737 are in the `Defs.lean` files, 1 003 in other modules.  The statements of `Preprints/`
-  alone need at most 827 definitions, 716 of them in `Defs.lean` files.
-- **The derived tensor product.**  Three structures in `INTERIOR.md` hold a derived functor with its comparison
-  map and shifts.  Such a datum is unique up to a unique compatible isomorphism, and the library uses only the
-  canonical one.
-- **A citation.**  AxiomMath's files in `Homology/KFlat/` cite Stacks 079U for the shifts of a bifunctor; 079U
-  is the compatibility of $Lf^*$ with $\otimes^{\mathbf L}$.  The sign $(-1)^{pq}$ is that of 0FNG.
-
-## The first two tiers
-
-The roots are 356 labelled theorems and 185 statements of `Preprints/`.
-
-| Constants | all | read in `AXIOMMATH_MAP.md` or `AXIOMMATH_TAGS.md` | read in `INTERIOR.md` | unread | with a Stacks tag |
-|---|---|---|---|---|---|
-| the library's | 514 | | | | |
-| AxiomMath's, named by the library | 104 | 93 | 11 | 0 | 34 |
-| AxiomMath's, behind those | 489 | 76 | 413 | 0 | 63 |
+- Of the 1 844, 840 are in the `Defs.lean` files, 1 004 in other modules.  The statements of `preprints/`
+  alone need at most 930 definitions, 819 of them in `Defs.lean` files.
+- The others are in the files taken from AxiomMath/Stacks, whose heads name their origin.  They were read against
+  the Stacks Project.
+- None is an axiom; 5 are opaque.
 
 ## Definitions of the library
 
@@ -131,22 +109,10 @@ These are read against [Lan26m], where a row names no other source.  Each is the
 | `DCAG.Toric.toricProduct` | $(X_\Delta \times_{\mathrm{Spec}(R)} S) \times_S X = X_\Delta \times_{\mathrm{Spec}(R)} X$ | Reminder B.1 |
 | `DCAG.Toric.toricProductMap` | $f \times \mathrm{id}_X$ for the morphism $f$ of a refinement | Lemma B.6 and Theorem B.8 |
 
-These definitions of AxiomMath are named by the statements on Section 6.
-
-| Definition | Meaning |
-|---|---|
-| `AlgebraicGeometry.Space.globalFunctionsOfMap` | the ring map $\Gamma(T, \mathcal{O}_T) \to \Gamma(X, \mathcal{O}_X)$ of $f \colon X \to T$: on every étale chart the pullback of functions |
-| `AlgebraicGeometry.Space.specQuotientOverSite` | $\mathrm{Spec}(A/I)$ for an ideal $I$ of $A = \Gamma(V, \mathcal{O}_V)$, over the base through $V$ |
-| `AlgebraicGeometry.Space.specQuotientSiteHom` | the closed immersion $\mathrm{Spec}(A/I) \to V$ |
-| `AlgebraicGeometry.Space.ringHomIdealSheaf` | $I\mathcal{O}_X$ for a ring map $A \to \Gamma(X, \mathcal{O}_X)$: the image of the multiplication by the elements of $I$ on $\mathcal{O}_X$ |
-| `AlgebraicGeometry.Space.kernelIdealSheaf` | the kernel of $\mathcal{O}_Y \to f_*\mathcal{O}_X$ as a submodule of $\mathcal{O}_Y$ |
-
 ## Lists and method
 
-- [`trusted-base-full.tsv`](trusted-base-full.tsv) lists the constants of the whole library,
-  [`trusted-base.tsv`](trusted-base.tsv) those of the first two tiers: module, kind, place, name, Stacks tags and
-  review.
+- [`trusted-base-full.tsv`](trusted-base-full.tsv) lists the definitions written for the whole library,
+  [`trusted-base.tsv`](trusted-base.tsv) those of the first two tiers: module, kind, name and Stacks tags.
 - [`TrustedBase.lean`](TrustedBase.lean) computes them; its docstring gives the method.
-- The lists may hold a constant on which no meaning depends, since proofs inside definitions are followed too.
-  They miss none of the library's or AxiomMath's.
-- A constant counts as read only if a table row names it.
+- The lists may hold a definition on which no meaning depends, since proofs inside definitions are followed too.
+  They miss none.

@@ -39,15 +39,15 @@ globs = ["Preliminaries.+", "SchemeTheory.+", "AlgebraicSpaceTheory.+", "Triangu
 
 [[lean_lib]]
 name = "DerivedCategoriesAndAlgebraicGeometry"
-srcDir = "library"
+srcDir = "library/lean"
 
 [[lean_lib]]
 name = "DerivedCategoriesAndAlgebraicGeometrySpaces"
-srcDir = "library"
+srcDir = "library/lean"
 
 [[lean_lib]]
 name = "DerivedCategoriesAndAlgebraicGeometryFull"
-srcDir = "library"
+srcDir = "library/lean"
 
 # Statement checks, axiom audits and tag listings, run by `scripts/`.  The default build
 # elaborates the statement check of `DerivedCategoriesAndAlgebraicGeometry` and the non-vacuity examples that need
@@ -59,14 +59,14 @@ globs = ["StatementCheck", "AdjPseudofunctorSchemes"]
 
 # The numbered results of each preprint, stated with `sorry` against the `Defs.lean` files:
 # the challenges of Lake's comparator (`comparator/<KEY>.json`).  Not a default target.  The
-# challenges whose proofs need AxiomMath are in the tier folders `Preprints/Spaces/` (and
-# `Preprints/Full/`), in libraries of their own; a Lake glob takes every submodule, so the
+# challenges whose proofs need AxiomMath are in the tier folders `preprints/Spaces/` (and
+# `preprints/Full/`), in libraries of their own; a Lake glob takes every submodule, so the
 # Mathlib-tier modules are listed one by one (`scripts/check_preprints.py` checks the list).
 [[lean_lib]]
-name = "Preprints"
-globs = ["Preprints.GL26", "Preprints.LP26", "Preprints.Lan26k", "Preprints.Lan26m"]
+name = "preprints"
+globs = ["preprints.GL26", "preprints.LP26", "preprints.Lan26k", "preprints.Lan26m"]
 
-# The solutions of the comparator: each statement of `Preprints/<KEY>.lean` proved by the
+# The solutions of the comparator: each statement of `preprints/<KEY>.lean` proved by the
 # library's tagged theorem.  Not a default target.
 [[lean_lib]]
 name = "DerivedCategoriesAndAlgebraicGeometryComparator"
@@ -78,8 +78,8 @@ globs = ["Comparator.GL26", "Comparator.LP26",
 # whose proofs need the modules of `DerivedCategoriesAndAlgebraicGeometrySpaces`.  Built by name by
 # `scripts/verify_all.sh` outside `--ci`.
 [[lean_lib]]
-name = "PreprintsSpaces"
-globs = ["Preprints.Spaces.+"]
+name = "preprintsSpaces"
+globs = ["preprints.Spaces.+"]
 
 [[lean_lib]]
 name = "DerivedCategoriesAndAlgebraicGeometryComparatorSpaces"
@@ -89,8 +89,8 @@ globs = ["Comparator.Spaces.+"]
 # The challenges and solutions of the third tier (`comparator/Full/<KEY>.json`): statements whose
 # proofs need the modules of `DerivedCategoriesAndAlgebraicGeometryFull`.  Built by name by `scripts/verify_all.sh --full`.
 [[lean_lib]]
-name = "PreprintsFull"
-globs = ["Preprints.Full.+"]
+name = "preprintsFull"
+globs = ["preprints.Full.+"]
 
 [[lean_lib]]
 name = "DerivedCategoriesAndAlgebraicGeometryComparatorFull"

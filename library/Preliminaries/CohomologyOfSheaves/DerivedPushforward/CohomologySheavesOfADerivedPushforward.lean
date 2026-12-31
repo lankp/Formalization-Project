@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/CohomologySheavesOfADerivedPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -30,6 +30,8 @@ are natural isomorphisms of functors on `D(𝒪_X)`.
 
 ## Main results
 
+* `DCAG.Cohomology.UnboundedHigherDirectImage.preimageCohomologyIso`: the displayed equality
+  `H^i(f⁻¹ V, K) = H^i(V, Rf_* K)`, as a natural isomorphism in `K`.
 * `DCAG.Cohomology.UnboundedHigherDirectImage.preimageCohomologyEvaluationIso`: the value of
   `derivedPreimageCohomologyPresheaf` on an open `V` is `H^i(f⁻¹ V, K)`.
 * `DCAG.Cohomology.UnboundedHigherDirectImage.higherDirectImageIsoSheafifyPreimageCohomology`:
@@ -73,6 +75,17 @@ abbrev derivedPreimageCohomologyPresheaf
   (DerivedCategory.homologyFunctor (PresheafOfModules.{u} (structureSheafRing Y).obj) i).obj
     ((DCAG.Cohomology.HypercohomologyEdge.derivedSectionsPresheaf (structureSheafRing Y)).obj
       ((derivedPushforward f).obj K))
+
+/-- Cohomology over the inverse image `f⁻¹ V` agrees with cohomology over `V` after derived
+pushforward: `H^i(f⁻¹ V, K) = H^i(V, Rf_* K)`, naturally in `K`. -/
+@[stacks 0D5X "preimage formula"]
+def preimageCohomologyIso (V : Opens Y.carrier) (i : ℤ) :
+    derivedPreimageSections f V ⋙
+        DerivedCategory.homologyFunctor (ModuleCat.{u} ((structureSheafRing Y).obj.obj (op V))) i ≅
+      derivedPushforward f ⋙ derivedSectionsOverOpen Y V ⋙
+        DerivedCategory.homologyFunctor (ModuleCat.{u} ((structureSheafRing Y).obj.obj (op V))) i :=
+  Functor.isoWhiskerRight (derivedSectionsPushforwardIso f V).symm
+    (DerivedCategory.homologyFunctor (ModuleCat.{u} ((structureSheafRing Y).obj.obj (op V))) i)
 
 /-- The value on an open `V ⊆ Y` of the presheaf `derivedPreimageCohomologyPresheaf` is the
 hypercohomology `H^i(f⁻¹ V, K)` of `K` over the inverse image of `V`, naturally in `K`. -/

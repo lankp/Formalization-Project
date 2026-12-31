@@ -15,7 +15,7 @@ theory and derived categories, free for others to use.  Contributing it to Mathl
   manuscript.  No definition or statement is weakened to ease a proof.
 - **The proofs are the manuscripts' proofs**: the same steps, in the same order, through the same
   intermediate statements.  Where a step is missing or cannot stand, supply what is missing, keep every
-  other step, and report it (principle 3).
+  other step, and report it (principle 3).  Another proof than the printed one needs the maintainer's yes first.
 - **What the libraries have is not proved again**: use the theorem of Mathlib or AxiomMath by its name,
   and name it in the docstring.
 
@@ -26,7 +26,7 @@ theory and derived categories, free for others to use.  Contributing it to Mathl
 3. **Fill and record.**  An unclear step is worked out, not replaced.  What goes beyond the print is
    reported to the orchestrator, who records it for the maintainer; the work does not wait.
 4. **Be direct.**  Formalize the printed proof in the most direct way; report a dead end quickly.
-5. **Clean code.**  Small modules, one definition for each notion, no dead code, no scratch files.
+5. **Clean code.**  Small modules, no dead code, no scratch files.
 6. **Write for a reader.**  Results keep their tags, docstrings read as mathematics, and
    `results/COVERAGE.md` maps results to declarations exactly.
 7. **Generality.**  As general as the papers need, or as comes for free.  The tagged declaration implies
@@ -34,8 +34,8 @@ theory and derived categories, free for others to use.  Contributing it to Mathl
 
 ## Hard Rules
 
-1. **No `sorry`, no `axiom`.**  Unfinished proofs are not committed.  (`Preprints/` holds statements
-   with `sorry` by design; no library imports it.)
+1. **No `sorry`, `admit`, `axiom`, `native_decide` or `unsafe`.**  Unfinished proofs are not committed.
+   (`preprints/` holds statements with `sorry` by design; no library imports it.)
 2. **No theorem is a hypothesis**: no `…Input` or `…Statement` premise, no result of a paper as a
    premise.  A result is used by its name.
 3. **Every numbered result of a formalized manuscript is proved** by a tagged declaration whose
@@ -49,9 +49,10 @@ theory and derived categories, free for others to use.  Contributing it to Mathl
 7. **Never write under `.github/workflows/`**: change `ci/ci.yml` and say so in the commit; the
    maintainer installs it.
 8. **The files taken from AxiomMath are revised to these rules like all others.**  Each keeps its notices, its
-   origin and the note that it was changed, and its line in `results/axiommath-files.tsv`.  What the checks still
+   origin and the note that it was changed; the checks know it by them.  What the checks still
    find in them is in `scripts/taken-baseline.tsv` and `scripts/nolints.json`, which only shrink.
-   The credit to AxiomMath in `README.md`, its licence and its notices are never removed.
+   The credit to AxiomMath in `README.md`, its licence and its notices are never removed; no other file
+   compares the library with AxiomMath.
 9. **No secrets**: no token, key or password, and nothing about the maintainer's accounts.
 10. **One tone, one style.**  Every file is minimal and crisp and reads like `README.md`: short sentences, a table
     where it is shorter than text, no commentary, no fact twice.  This holds for Markdown files, docstrings,
@@ -75,16 +76,9 @@ lake build DerivedCategoriesAndAlgebraicGeometrySpaces
                                         # the modules on algebraic spaces, 2 to 3 h the first time
 lake build DerivedCategoriesAndAlgebraicGeometryFull
                                         # the whole library, 6 to 8 h the first time, 16 GB + 16 GB swap
-scripts/lint_tiers.sh --first           # declaration linters, first tier (scripts/nolints.json)
-scripts/lint_tiers.sh                   # the same on all three tiers (--spaces: on two)
-scripts/lint_style.sh                   # text linters on every Lean file (needs no build)
-python3 scripts/check_gates.py          # the other gates (scripts/gates-baseline.txt)
-python3 scripts/check_taken.py          # the files taken from AxiomMath (scripts/taken-baseline.tsv)
-lake test                               # the tests in `test/`
-scripts/check_statements.sh             # pinned statements (also --spaces, --full)
-scripts/verify_all.sh                   # the mechanical checks end to end (--full on the full build)
 ```
 
+- "Checks", below, lists the checks.
 - Mathlib comes from the cache, never from source.  Read the warnings, not just the exit code.
 - One heavy build at a time per container.  A build of more than a few minutes runs detached:
   `scripts/axiommath/resume_build.sh start <Target>…`, then `… wait` once per turn until it ends.
@@ -110,7 +104,6 @@ scripts/verify_all.sh                   # the mechanical checks end to end (--fu
 - No override of `autoImplicit`, `relaxedAutoImplicit` or `maxSynthPendingDepth`.
 - No local instance or priority as a workaround for a missing lemma or a wrong class design.
 - No `field := ?_` splits to force elaboration, no blind tactic substitutions.
-- No `sorry`, `axiom`, `admit`, `native_decide` or `unsafe`.
 
 ## Naming & API Design
 
@@ -131,11 +124,11 @@ A renamed declaration keeps no deprecated alias; renames go through a table and
 **Namespaces.**  A general declaration, which uses none of the library's notions, lives in the namespace
 of the Mathlib or AxiomMath type of its first explicit argument.  The rest is in `DCAG.<Subject>`.  A namespace
 does not name the folder.  No name may exist in Mathlib or AxiomMath
-already.  No namespace is named after a source, except in `Preprints/` and the comparator's solutions.
+already.  No namespace is named after a source, except in `preprints/` and the comparator's solutions.
 
 **Statements and definitions.**
 
-- **No theorem as a hypothesis**: a hypothesis is an object, a property or an instance.  Hypotheses are not
+- **Hypotheses** are objects, properties or instances (hard rule 2).  They are not
   bundled into structures (`…Data`, `…Hypotheses`); a structure is an object with a name in the
   literature, with an example in `FourierMukaiTheory/Examples/` and no field that could be proved.
 - **API.**  A definition comes with its characterizing lemmas in its own file or, for a definition in a
@@ -171,7 +164,7 @@ Mathlib's style guide (<https://mathlib.org/contribute/style.html>) and document
   only its proofs need the import.
 - **Module docstring** after the imports: a title, a summary, then those of `## Main definitions`,
   `## Main results`, `## Notation`, `## Implementation notes`, `## References`, `## Tags` that apply.
-- **One subject per file**, under 1 500 lines (the statement files of `Preprints/` excepted), with an
+- **One subject per file**, under 1 500 lines (the statement files of `preprints/` excepted), with an
   `UpperCamelCase` name for the subject, never a number or paper.  A new module goes into its root import
   file, with a `#print axioms` line in the audit file.
 - **Proofs** are short and robust: about 30 lines at most, split at natural intermediate statements; one
@@ -203,10 +196,11 @@ subject.
 
 ```
 library/                 the library: six folders, its parts; `FORMALIZATION.md` lists their chapters
-library/DerivedCategoriesAndAlgebraicGeometry.lean        root of the modules on Mathlib alone (the default target)
-library/DerivedCategoriesAndAlgebraicGeometrySpaces.lean  root of the modules on AxiomMath's algebraic spaces
-library/DerivedCategoriesAndAlgebraicGeometryFull.lean    root of the whole library
-Preprints/               the numbered results of each preprint, stated for the comparator
+library/lean/            the root files, which import the modules of each tier
+  DerivedCategoriesAndAlgebraicGeometry.lean        the modules on Mathlib alone (the default target)
+  DerivedCategoriesAndAlgebraicGeometrySpaces.lean  the modules on AxiomMath's algebraic spaces
+  DerivedCategoriesAndAlgebraicGeometryFull.lean    the whole library, divided into the files of `DerivedCategoriesAndAlgebraicGeometryFull/`
+preprints/               the numbered results of each preprint, stated for the comparator
 test/                    pins, axiom audits, tests, the comparator's solutions
 comparator/              the comparator's configurations
 manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
@@ -217,17 +211,17 @@ manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
   Project, except for the subjects of the manuscripts.  Of AxiomMath only what is needed is taken in.
   1. A file's place is given by the Stacks tag of what it states, else by its subject.
   2. It imports only from its own or an earlier part, and a general lemma stands in the part of its content.
-  3. `library/` and `test/` are source folders (`srcDir`): `library/TriangulatedCategories/Defs.lean`
+  3. `library/`, `library/lean/` and `test/` are source folders (`srcDir`): `library/TriangulatedCategories/Defs.lean`
      is the module `TriangulatedCategories.Defs`.
   4. `FourierMukaiTheory/Examples.lean` lists the examples and non-vacuity instances that no other module imports.
 - **Tiers.**  Each module is imported by the root of the lowest tier it fits: Mathlib alone; the modules
   of `scripts/axiommath/spaces-imports.txt`, taken from AxiomMath; the whole library.  A file taken from AxiomMath is in no
   root file; it is there because one of ours needs it.
 - **Statements for the comparator.**  Each subject has a `Defs.lean` with the definitions the preprints'
-  statements use.  `Preprints/<KEY>.lean` (and `Spaces/`, `Full/` for the higher tiers) states each numbered
+  statements use.  `preprints/<KEY>.lean` (and `Spaces/`, `Full/` for the higher tiers) states each numbered
   result with `sorry`, importing only Mathlib, AxiomMath and `Defs.lean` files; Lake's comparator checks that
   the library proves each with the three standard axioms (`results/VERIFICATION.md`).  A result is stated in
-  one tier; one not stated yet is a line of `Preprints/<KEY>.todo` with its reason.  A solution file imports first
+  one tier; one not stated is a line of `preprints/<KEY>.todo` with its reason.  A solution file imports first
   what its statement file imports, in that order, and so does each file of its folder: Lean keeps the last imported
   of two theorems with one name, and finds instances in the same way.
 - **The trusted base** is every definition a statement reaches, in `Defs.lean` files or in modules these
@@ -256,10 +250,11 @@ commands.  `/mathlib-review` reviews a change against this file; the `improve` s
 | Check | Command | Covers | Baseline |
 |---|---|---|---|
 | Build and gates | `lake build`, `scripts/check_gates.py --log <log>` | errors and warnings; headers, module docstrings, root imports and layers; `maxHeartbeats` and transition switches; file length | `scripts/gates-baseline.txt` |
-| Declaration linters | `scripts/lint_tiers.sh`; with `--first` in CI | `docBlame`, `unusedArguments`, `simpNF`, …: on all three tiers; with `--first` on the first only | `scripts/nolints.json`, for AxiomMath's files |
+| Declaration linters | `scripts/lint_tiers.sh` | `docBlame`, `unusedArguments`, `simpNF`, … on all three tiers; with `--first`, as in CI, on the first; with `--spaces` on two | `scripts/nolints.json`, for AxiomMath's files |
 | Files of AxiomMath | `scripts/check_taken.py` | their findings by file and kind; `--table` counts them by part | `scripts/taken-baseline.tsv` |
-| Text linters | `scripts/lint_style.sh` | the Unicode allow-list, … | `scripts/nolints-style.txt` |
-| End-to-end | `scripts/verify_all.sh --ci` | the above; axiom audits; forbidden keywords; pins; tags against the TeX; the comparator; `Preprints/`; self-tests of the scripts | — |
+| Pinned statements | `scripts/check_statements.sh` | the first tier; the others with `--spaces`, `--full` | `results/statement-baseline*.txt` |
+| Text linters | `scripts/lint_style.sh` | the Unicode allow-list, …; needs no build | `scripts/nolints-style.txt` |
+| End-to-end | `scripts/verify_all.sh` (`--ci`, `--full`) | the above; axiom audits; forbidden keywords; pins; tags against the TeX; the comparator; `preprints/`; self-tests of the scripts | — |
 | Tests | `lake test` | `test/` | — |
 
 ## Git and the Swarm

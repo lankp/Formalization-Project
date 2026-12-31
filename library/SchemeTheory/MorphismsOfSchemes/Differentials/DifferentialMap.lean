@@ -28,6 +28,8 @@ square was used to produce it. That map is named here as
 
 * `AlgebraicGeometry.Scheme.Hom.isRelativeDifferentialsMap_relativeDifferentialsMap` is the
   defining property of the canonical map.
+* `AlgebraicGeometry.Scheme.Hom.IsRelativeDifferentialsMap.eq_relativeDifferentialsMap` and
+  `AlgebraicGeometry.Scheme.Hom.IsRelativeDifferentialsMap.unique` are its uniqueness.
 * `AlgebraicGeometry.Scheme.Hom.relativeDifferentialsMap_eq_of_comm` says that the canonical
   map depends only on `f`, `p` and `p'`.
 * `AlgebraicGeometry.Scheme.Hom.relativeDifferentialsMap_app_d` is the defining property in
@@ -66,6 +68,23 @@ theorem isRelativeDifferentialsMap_relativeDifferentialsMap (g : S' ⟶ S)
   (isRelativeDifferentialsMap_iff_eq f p p' g hcomm _).mpr rfl
 
 variable {f p p'}
+
+/-- A morphism of relative differentials compatible with the universal derivations is the
+canonical map of any commutative square with the same three edges. -/
+theorem IsRelativeDifferentialsMap.eq_relativeDifferentialsMap
+    {c : (Scheme.Modules.pullback f).obj (relativeDifferentials p) ⟶ relativeDifferentials p'}
+    (hc : IsRelativeDifferentialsMap f p p' c) (g : S' ⟶ S) (hcomm : f ≫ p = p' ≫ g) :
+    c = relativeDifferentialsMap f p p' g hcomm :=
+  (isRelativeDifferentialsMap_iff_eq f p p' g hcomm c).mp hc
+
+/-- Two morphisms of relative differentials compatible with the universal derivations are equal.
+A commutative square is still required, since without one the compatibility condition can be
+vacuously unsatisfiable. -/
+theorem IsRelativeDifferentialsMap.unique (g : S' ⟶ S) (hcomm : f ≫ p = p' ≫ g)
+    {c d : (Scheme.Modules.pullback f).obj (relativeDifferentials p) ⟶ relativeDifferentials p'}
+    (hc : IsRelativeDifferentialsMap f p p' c) (hd : IsRelativeDifferentialsMap f p p' d) :
+    c = d :=
+  (hc.eq_relativeDifferentialsMap g hcomm).trans (hd.eq_relativeDifferentialsMap g hcomm).symm
 
 /-- The defining property of the canonical map on relative differentials, in applied form: its
 transpose across the pullback-pushforward adjunction carries the universal differential of a

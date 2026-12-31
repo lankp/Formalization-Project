@@ -99,7 +99,7 @@ separate those:
   `DCAG.ModuleStalkSpecialization.isScalarTower_sectionsStalk`). The transport of maximal
   Cohen–Macaulayness across exactly that data is
   `Module.isMaximalCohenMacaulay_of_semilinearEquiv` in
-  `StacksFrontier/RingTheory/Depth/SemilinearEquivCohenMacaulay.lean`, and
+  `library/Preliminaries/CommutativeAlgebra/Depth/SemilinearEquivCohenMacaulay.lean`, and
   `Module.min_supportDim_le_depth_of_isMaximalCohenMacaulay` there turns its conclusion into the
   `(S_k)` inequality `AlgebraicGeometry.SheafHasPropertySk` asks for, for every `k`, so no
   transport of `Module.supportDim` is needed. The two isomorphisms that those
@@ -121,7 +121,8 @@ separate those:
   here comes from `DCAG.Duality.exists_coherent_iso_single_of_connected` and is the same at
   every point of a connected `X`. It is
   `Dualizing.isMaximalCohenMacaulay_homology_of_concentrated` of
-  `StacksFrontier/RingTheory/Dualizing/ConcentratedDualizingModule.lean`, which states the final
+  `library/DerivedCategoriesInGeometry/Scheme/DualizingComplexes/ConcentratedDualizingModule.lean`,
+  which states the final
   clause of [Stacks, Tag 0AWS] for a dualizing complex concentrated in an *arbitrary* degree: the
   normalizing shift of
   `library/DerivedCategoriesInGeometry/Scheme/DualizingComplexes/NormalizedShift.lean` moves the
@@ -171,7 +172,7 @@ One helper below is a duplicate of a declaration that is `private` in the module
 it, reproduced here because a `private` declaration cannot be used from another module:
 
 * `DCAG.Duality.support_self_eq_univ` is the `show` step inside the private lemma
-  `moduleSupportDim_self_eq_ringKrullDim` of `StacksFrontier/Algebra/Module/Reflexive.lean`.
+  `moduleSupportDim_self_eq_ringKrullDim` of `library/Preliminaries/MoreOnAlgebra/Reflexive.lean`.
 
 The equivalence `localizedRingEquiv` is public, in
 `StacksFrontier/Algebra/Module/LocalizedRingEquiv.lean`, and is used from there.

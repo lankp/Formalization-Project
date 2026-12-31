@@ -9,7 +9,7 @@ import TriangulatedCategories.OrthogonalDecomposition.Basic
 /-!
 # The solution of the comparator for [Lan26k]
 
-Each statement of `Preprints/Lan26k.lean`, proved by one application of the library's tagged
+Each statement of `preprints/Lan26k.lean`, proved by one application of the library's tagged
 theorem: the solution module of `comparator/Lan26k.json`.
 -/
 

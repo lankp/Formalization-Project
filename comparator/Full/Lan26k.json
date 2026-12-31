@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Preprints.Full.Lan26k",
+  "challenge_module": "preprints.Full.Lan26k",
   "solution_module": "Comparator.Full.Lan26k",
   "theorem_names": [
     "Lan26k.lem_serre_duality",

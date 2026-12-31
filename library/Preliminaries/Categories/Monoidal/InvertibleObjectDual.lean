@@ -36,6 +36,9 @@ be it. The adjunction below supplies the one that is.
   with the tensor structure in the sense of `CategoryTheory.Adjunction.IsTensorCompatible`
   (Stacks 0FFR).
 * `CategoryTheory.MonoidalCategory.HasInverse.exactPairing`: hence `ExactPairing L h.inv`.
+* `CategoryTheory.MonoidalCategory.HasInverse.coevaluation_exactPairing`: its coevaluation is the
+  given isomorphism `𝟙_ C ≅ L ⊗ L'`, which pins the pairing down rather than leaving it an
+  unconstrained inhabitant of its type.
 * `CategoryTheory.MonoidalCategory.IsInvertible.exists_exactPairing`: an invertible object has a
   left dual.
 * `CategoryTheory.MonoidalCategory.hasInverseUnit`: the unit object is invertible, so the
@@ -181,6 +184,20 @@ This is the converse half of Stacks 0FFR applied to the adjunction `- ⊗ L ⊣ 
 @[instance_reducible]
 def exactPairing : ExactPairing L h.inv :=
   h.isTensorCompatible.exactPairing
+
+/-- **The coevaluation of the pairing is the given isomorphism `𝟙_ C ≅ L ⊗ L'`.** This pins the
+pairing down on the coevaluation side: it is not an unconstrained morphism of its type, but the
+inverse of the isomorphism the `HasInverse` datum carries. The evaluation is *not* `h.isoRight`;
+see the module docstring. -/
+theorem coevaluation_exactPairing :
+    letI := h.exactPairing
+    (η_ L h.inv : 𝟙_ C ⟶ L ⊗ h.inv) = h.isoLeft.inv := by
+  let := h.exactPairing
+  change h.tensorRightAdjunction.tensorCoevaluation = _
+  rw [Adjunction.tensorCoevaluation_def, h.tensorRightAdjunction_homEquiv, h.homEquiv_apply,
+    unitIso_hom, Category.assoc, Category.assoc,
+    show (α_ (𝟙_ C) L h.inv).inv ≫ (λ_ L).hom ▷ h.inv = (λ_ (L ⊗ h.inv)).hom from by monoidal,
+    leftUnitor_naturality, unitors_equal, Iso.inv_hom_id_assoc]
 
 end HasInverse
 

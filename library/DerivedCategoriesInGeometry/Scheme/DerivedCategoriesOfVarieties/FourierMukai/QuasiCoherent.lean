@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/FourierMukai/QuasiCoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -30,6 +30,12 @@ after the other. Derived pullback does so for an arbitrary morphism of schemes, 
 quasi-separated morphism, which is [Stacks, Tag 08D5] part (1). The hypothesis on `X ⟶ S` enters
 only in the third step, through `pr₂ : X ×_S Y ⟶ Y`, which is quasi-compact and quasi-separated
 because `X ⟶ S` is and both properties are stable under base change.
+
+## Main definitions
+
+* `AlgebraicGeometry.quasiCoherentFourierMukai` — the restriction
+  `Φ_K : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`, which is the "Fourier-Mukai functor on `D_QCoh`" of
+  [Stacks, Tag 0FYQ].
 
 ## Main results
 
@@ -103,6 +109,17 @@ theorem isQuasicoherent_homology_fourierMukai [QuasiCompact f] [QuasiSeparated f
       ((fourierMukaiPullback f g).obj M) K hpull hK j
   exact isQuasicoherent_derivedPushforward_affineLocal (Limits.pullback.snd f g)
     ⟨(fourierMukaiTensor f g K).obj ((fourierMukaiPullback f g).obj M), htens⟩ i
+
+/-- **The Fourier-Mukai functor on the quasi-coherent derived categories**, which is the
+restriction `Φ_K : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` named in [Stacks, Tag 0FYQ]. It exists under the
+hypotheses of [Stacks, Tag 0FYR]. -/
+def quasiCoherentFourierMukai [QuasiCompact f] [QuasiSeparated f]
+    (K : DerivedCategory (Limits.pullback f g).Modules)
+    (hK : ∀ j : ℤ, ((DerivedCategory.homologyFunctor (Limits.pullback f g).Modules j).obj
+      K).IsQuasicoherent) :
+    QuasicoherentDerivedCategory X ⥤ QuasicoherentDerivedCategory Y :=
+  fourierMukaiOn f g K _ _ fun M =>
+    isQuasicoherent_homology_fourierMukai f g K hK M.obj M.property
 
 end AlgebraicGeometry
 

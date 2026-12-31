@@ -63,11 +63,11 @@ below it, and importing both here makes that name ambiguous in them.
 What this file does *not* provide is any computation of the sections of `Ω_{X/S}`. That
 computation is Stacks Project, Tag 01UT, and it is
 `DCAG.Smooth.existsUnique_linearEquiv_universalD` in
-`StacksFrontier.AlgebraicGeometry.Smooth.CotangentSectionsAffineOpen`: for an affine open
+`SchemeTheory.MorphismsOfSchemes.Smooth.CotangentSectionsAffineOpen`: for an affine open
 `W = Spec B` of `X` lying over an affine open `V = Spec R` of `S`, the sections `Γ(Ω_{X/S}, W)`
 are the Kähler differentials `Ω[B⁄R]`, by a unique isomorphism compatible with the
 differentials. Its pullback form, stated at the end of the module docstring of
-`StacksFrontier.AlgebraicGeometry.Smooth.SmoothFormallySmooth`, is
+`SchemeTheory.MorphismsOfSchemes.Smooth.SmoothFormallySmooth`, is
 `DCAG.Smooth.bijective_cotangentComparison`. Tags 01V3 and 02G1 are what these would be
 proved from.
 

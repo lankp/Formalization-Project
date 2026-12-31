@@ -119,7 +119,7 @@ import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.IndexTests
 /-!
 # The solution of the third-tier comparator for [Lan26m]: fibres of index one
 
-The statements of `Preprints/Full/Lan26m.lean` on coherent modules supported on a closed subspace
+The statements of `preprints/Full/Lan26m.lean` on coherent modules supported on a closed subspace
 and on fibres of index one (Lemmas A.9 and A.10, Proposition A.11), proved from the library's tagged
 theorems.
 -/

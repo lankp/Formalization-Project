@@ -84,7 +84,7 @@ import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.Relati
 /-!
 # Full faithfulness and equivalences: the solution of the comparator for [GL26]
 
-The statements of `Preprints/Full/GL26.lean` on full faithfulness and equivalences (Section 10),
+The statements of `preprints/Full/GL26.lean` on full faithfulness and equivalences (Section 10),
 proved from the library's tagged theorems.  This is a part of the solution module
 `Comparator.Full.GL26`.
 

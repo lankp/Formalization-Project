@@ -6,34 +6,27 @@ derived categories.  It is AI-assisted and free for others to use.
 ## Objectives
 
 - **Verify** research papers in these subjects: every numbered result, with its proof, checked by Lean.
-- **Build one library**, ordered by subject after the Stacks Project, that later papers and other people can use.
+- **Build one library**, ordered by subject after the Stacks Project, for later papers and other people.
 - **Keep it lean**: only what the papers need.
-
-## What we do
-
-We start from the TeX of a paper.  Each numbered result becomes a Lean theorem whose statement implies the
-printed one, and whose proof follows the printed proof.  What the proofs need and the libraries lack is
-formalized too.
 
 ## How we do it
 
-1. List what the paper needs.
+1. Start from the TeX of a paper, and list what it needs.
 2. Use what this library and Mathlib have.
 3. Take what is missing from AxiomMath's formalization of the Stacks Project, if it is there.
-4. Write the rest.
+4. Write the rest: each numbered result becomes a Lean theorem that implies it, with the printed proof.
 5. Verify: Lean checks the proofs; the statements are read against the paper.
 6. Publish.
 
 Nothing is assumed: no `sorry`, no axiom beyond Lean's three standard ones, no theorem taken as a hypothesis.
-Everything beyond Mathlib is proved in this repository.
 
 ## Where to look
 
 | Read | for |
 |---|---|
-| [`FORMALIZATION.md`](FORMALIZATION.md) | the papers, the table of contents, and where each subject is |
-| [`results/READING.md`](results/READING.md) | how to read a Lean statement |
+| [`FORMALIZATION.md`](FORMALIZATION.md) | the papers, and where each subject is |
 | [`results/COVERAGE.md`](results/COVERAGE.md) | every numbered result and its Lean theorem |
+| [`results/READING.md`](results/READING.md) | how to read a Lean statement |
 | [`results/VERIFICATION.md`](results/VERIFICATION.md) | what is checked, and how |
 | [`AGENTS.md`](AGENTS.md) | the rules for contributions |
 
@@ -48,46 +41,44 @@ export PATH="$HOME/.elan/bin:$PATH"
 lake build                            # first tier
 ```
 
-| Tier | Command | Needs | First build |
-|---|---|---|---|
-| first: Mathlib alone | `lake build` | 15 GB of disk | minutes |
-| second: algebraic spaces | `lake build DerivedCategoriesAndAlgebraicGeometrySpaces` | some of AxiomMath's files | 2 to 3 hours |
-| third: everything | `lake build DerivedCategoriesAndAlgebraicGeometryFull` | 30 GB of disk, 16 GB of memory, 16 GB of swap | 6 to 8 hours |
+| Tier | Command | First build |
+|---|---|---|
+| first: Mathlib alone | `lake build` | minutes |
+| second: algebraic spaces | `lake build DerivedCategoriesAndAlgebraicGeometrySpaces` | 2 to 3 hours |
+| third: everything | `lake build DerivedCategoriesAndAlgebraicGeometryFull` | 6 to 8 hours |
 
-`scripts/axiommath/resume_build.sh start DerivedCategoriesAndAlgebraicGeometryFull` builds in the background and can be resumed.
+The first tier needs 15 GB of disk; the third 30 GB of disk, 16 GB of memory and 16 GB of swap.
+`scripts/axiommath/resume_build.sh start <Target>` builds in the background; an interrupted build resumes.
 
 ## How to check this formalization
 
-**Does a statement say what the paper says?**  A reader must judge this.  [`Preprints/`](Preprints/)
-states the results without proofs (`sorry` marks the place), in up to three files for each preprint, one
-for each tier: `Preprints/`, `Preprints/Spaces/`, `Preprints/Full/`.  Search for the number, such as
-"Lemma 3.5"; the printed text stands above the Lean statement.  `Preprints/<KEY>.todo` names what is not
-stated there.  Numbers follow the TeX in
-[`manuscripts/`](manuscripts/), which is newer than arXiv.
-[How to read a statement](results/READING.md) needs no knowledge of Lean.
+**Does a statement say what the paper says?**  A reader must judge this; it needs no knowledge of Lean
+([how to read a statement](results/READING.md)).  [`preprints/`](preprints/) states the results without
+proofs (`sorry` marks the place), in one file for each preprint and tier: `preprints/`, `preprints/Spaces/`,
+`preprints/Full/`.  Search for the number, such as "Lemma 3.5"; the printed text stands above the Lean
+statement.  Numbers follow the TeX in [`manuscripts/`](manuscripts/).  `preprints/<KEY>.todo` names what is
+not stated.
 
 **Is it proved?**  The computer checks this.  Lake's comparator confirms that each statement is proved
 from Lean's three standard axioms.  For [LP26], first tier:
 
 ```bash
 sudo apt-get install -y bubblewrap
-lake build Preprints.LP26 Comparator.LP26
+lake build preprints.LP26 Comparator.LP26
 lake comparator --config comparator/LP26.json     # ends with "Your solution is okay!"
 ```
 
 [`results/VERIFICATION.md`](results/VERIFICATION.md) covers the other tiers.
 
-**What must be trusted?**  Lean's kernel, the comparator, and the definitions the statements use: about
-5 400, all in this repository.  [The list](artifacts/trusted-base/README.md) says how each
-was read.
+**What must be trusted?**  Lean's kernel, the comparator, and the definitions the statements use:
+[the list](artifacts/trusted-base/README.md) counts them and explains the main ones written for this library.
 
 ## Attribution
 
 - **AxiomMath/Stacks** (<https://github.com/AxiomMath/Stacks>, Apache 2.0), by Axiom Math: Kenny Lau, Brian
   Nugent, Ashvin A. Swaminathan and Yunzhou Xie, with AxiomProver.  The foundations on algebraic spaces rest
-  on this Lean formalization of the Stacks Project.  **What the library needs of it
-  stands in [`library/`](library/), modified**: [`results/axiommath-files.tsv`](results/axiommath-files.tsv) names the
-  origin of each file and how it was changed, [`results/AXIOMMATH_EDITS.md`](results/AXIOMMATH_EDITS.md) the corrections.
+  on this Lean formalization of the Stacks Project.  **What the library needs of it stands in
+  [`library/`](library/), modified**: the head of each file names its origin and says how it was changed.
 - **The Stacks Project** (<https://stacks.math.columbia.edu>, the Stacks project authors, GNU Free
   Documentation Licence): the source of the foundational statements and their tags.  Its text is not copied.
 - **Mathlib** (<https://github.com/leanprover-community/mathlib4>, the Mathlib community, Apache 2.0).

@@ -85,7 +85,7 @@ import TriangulatedCategories.WeakApproximability.GluedTStructure
 /-!
 # The solution of the third-tier comparator for [GL26]: Appendix A
 
-The statements of `Preprints/Full/GL26.lean` on preferred equivalence classes, proved from the
+The statements of `preprints/Full/GL26.lean` on preferred equivalence classes, proved from the
 library's tagged theorems.
 -/
 

@@ -41,6 +41,8 @@ degreewise comparison of two exterior algebras of `F` carries it from there to a
 * `SheafOfModules.TensorExteriorSymmetricAlgebras.exteriorGeneratorIso`: **`F ≅ ⋀¹ F`**, the
   degree-one exterior power of a sheaf of modules is the sheaf itself, identified with the
   degree-one generator by `exteriorGeneratorIso_hom`.
+* `SheafOfModules.TensorExteriorSymmetricAlgebras.exteriorPowerOneIso`: the same statement with
+  the degree-one piece spelled as the exterior power `⋀¹ F`.
 
 ## Main results
 
@@ -177,6 +179,10 @@ noncomputable def exteriorGeneratorIso : F ≅ A.exterior.piece 1 :=
 the exterior algebra. -/
 theorem exteriorGeneratorIso_hom : A.exteriorGeneratorIso.hom = A.exteriorGenerator := by
   exact generatorIso_hom_comp_pieceIso_hom J F A.exterior_isExteriorAlgebra
+
+/-- **`⋀¹ F ≅ F`**, with the degree-one piece spelled as the exterior power. -/
+noncomputable def exteriorPowerOneIso : A.exteriorPower 1 ≅ F :=
+  A.exteriorGeneratorIso.symm
 
 end TensorExteriorSymmetricAlgebras
 

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Tor/DerivedExtensionScalarsRingIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -38,6 +38,33 @@ extension of scalars along the composite, which is what Stacks 0661 has to be in
   inverse.
 * `DCAG.DerivedRingIso.mapDerivedCategoryEquivalence`: an exact equivalence of abelian
   categories induces an equivalence of their derived categories.
+* `DCAG.DerivedRingIso.extendScalarsRestrictIso`: the underived comparison, restriction of
+  scalars along `ε'` followed by extension of scalars along `ψ` is extension of scalars along
+  `ψ ∘ ε`.
+* `DCAG.DerivedRingIso.restrictCompComparison`: the comparison of the composite with
+  termwise extension of scalars along `ψ ∘ ε`.
+* `DCAG.DerivedRingIso.restrictScalarsIdDerivedIso`: derived restriction of scalars along a
+  homomorphism *equal to the identity* is the identity functor.  This is the functor both
+  transports of a point reduce to, so that they cancel.
+
+## Main results
+
+* `DCAG.DerivedRingIso.isLeftDerivedFunctor_restrictCompComparison`: the composite, with
+  that comparison, is a total left derived functor of termwise extension of scalars along
+  `ψ ∘ ε`.
+* `DCAG.DerivedRingIso.derivedExtensionScalarsRestrictIso`: **the comparison.**  Derived
+  restriction of scalars along the inverse isomorphism, followed by total derived extension of
+  scalars along `ψ`, is total derived extension of scalars along `ψ ∘ ε`.
+* `DCAG.DerivedRingIso.derivedExtensionScalarsRestrictIso_hom_app_Q_comp_comparison`: that
+  isomorphism is compatible with the two comparisons with termwise extension of scalars.  This is
+  what makes it usable in a diagram chase: without it the isomorphism is opaque below the
+  localization functor.
+* `DCAG.DerivedRingIso.extendScalarsRestrictIso_hom_app_of_eq_id`: **the degreewise identity
+  case.**  For `ε` equal to the identity homomorphism, absorbing `ε` into `ψ` is the collapse of
+  restriction of scalars along `ε` followed by the transport from `ψ` to `ψ ∘ ε`.  Uniqueness of
+  left adjoints identifies `extendScalarsIsoRestrictScalars` at the identity with
+  `ModuleCat.extendScalarsId`, and the left unit law of `ModuleCat.extendScalarsComp` does the
+  rest.
 
 ## Implementation notes
 
@@ -141,6 +168,19 @@ def mapDerivedCategoryIdIso : (𝟭 C₁).mapDerivedCategory ≅ 𝟭 (DerivedCa
     (Functor.isoWhiskerRight (Functor.mapHomologicalComplexIdIso C₁ (ComplexShape.up ℤ))
       DerivedCategory.Q ≪≫ Functor.leftUnitor _)
 
+/-- **`mapDerivedCategoryIdIso` at the image of a cochain complex.**  It is the canonical
+factorization of the derived functor of the identity, then `DerivedCategory.Q` of the degreewise
+comparison of `(𝟭).mapHomologicalComplex` with the identity.
+
+The identity case of a derived functor is opaque below the localization functor without this. -/
+theorem mapDerivedCategoryIdIso_hom_app_Q (P : CochainComplex C₁ ℤ) :
+    (mapDerivedCategoryIdIso (C₁ := C₁)).hom.app (DerivedCategory.Q.obj P) =
+      (𝟭 C₁).mapDerivedCategoryFactors.hom.app P ≫
+        DerivedCategory.Q.map
+          ((Functor.mapHomologicalComplexIdIso C₁ (ComplexShape.up ℤ)).hom.app P) := by
+  simp [mapDerivedCategoryIdIso]
+  all_goals rfl
+
 /-- **An exact equivalence of abelian categories induces an equivalence of derived
 categories.**  The equivalence is presented by two functors and two isomorphisms, rather than by
 a `CategoryTheory.Equivalence`, so that the exactness hypotheses are stated at the two functors
@@ -166,6 +206,21 @@ theorem isEquivalence_mapDerivedCategory
     F.mapDerivedCategory.IsEquivalence :=
   (mapDerivedCategoryEquivalence F G η ν).isEquivalence_functor
 
+omit [HasDerivedCategory C₁] [HasDerivedCategory C₂] in
+/-- The functor induced on cochain complexes by the forward direction of an exact equivalence is
+an equivalence. -/
+theorem isEquivalence_mapHomologicalComplex [F.Additive] [G.Additive]
+    (η : 𝟭 C₁ ≅ F ⋙ G) (ν : G ⋙ F ≅ 𝟭 C₂) :
+    (F.mapHomologicalComplex (ComplexShape.up ℤ)).IsEquivalence :=
+  (CategoryTheory.Equivalence.mk (F.mapHomologicalComplex (ComplexShape.up ℤ))
+    (G.mapHomologicalComplex (ComplexShape.up ℤ))
+    ((Functor.mapHomologicalComplexIdIso C₁ (ComplexShape.up ℤ)).symm ≪≫
+      NatIso.mapHomologicalComplex η (ComplexShape.up ℤ) ≪≫
+      (Functor.mapHomologicalComplexCompIso (Iso.refl (F ⋙ G)) (ComplexShape.up ℤ)).symm)
+    (Functor.mapHomologicalComplexCompIso (Iso.refl (G ⋙ F)) (ComplexShape.up ℤ) ≪≫
+      NatIso.mapHomologicalComplex ν (ComplexShape.up ℤ) ≪≫
+      Functor.mapHomologicalComplexIdIso C₂ (ComplexShape.up ℤ))).isEquivalence_functor
+
 end DerivedEquivalence
 
 /-! ### Restriction of scalars along the inverse of a ring isomorphism -/
@@ -181,6 +236,207 @@ def adjRestrictScalarsOfInv (ε : R →+* R₂) (ε' : R₂ →+* R)
   (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{u, u, u}
     ({ ε with invFun := ε', left_inv := h₁, right_inv := h₂ } : R ≃+* R₂)).symm.toAdjunction
 
+variable (ε : R →+* R₂) (ε' : R₂ →+* R) (h₁ : ∀ x, ε' (ε x) = x) (h₂ : ∀ y, ε (ε' y) = y)
+
+include h₁
+
+/-- Restricting scalars along `ε'` and then along `ε` is the identity. -/
+def restrictScalarsUnitOfInv :
+    𝟭 (ModuleCat.{u} R) ≅
+      ModuleCat.restrictScalars.{u, u, u} ε' ⋙ ModuleCat.restrictScalars.{u, u, u} ε :=
+  (ModuleCat.restrictScalarsId.{u} R).symm ≪≫
+    ModuleCat.restrictScalarsComp'.{u} ε ε' (RingHom.id R) (RingHom.ext fun x => (h₁ x).symm)
+
+omit h₁
+include h₂
+
+/-- Restricting scalars along `ε` and then along `ε'` is the identity. -/
+def restrictScalarsCounitOfInv :
+    ModuleCat.restrictScalars.{u, u, u} ε ⋙ ModuleCat.restrictScalars.{u, u, u} ε' ≅
+      𝟭 (ModuleCat.{u} R₂) :=
+  (ModuleCat.restrictScalarsComp'.{u} ε' ε (RingHom.id R₂)
+    (RingHom.ext fun y => (h₂ y).symm)).symm ≪≫ ModuleCat.restrictScalarsId.{u} R₂
+
+include h₁
+
+/-- Restriction of scalars along the inverse of a ring isomorphism, acting on cochain complexes,
+is an equivalence. -/
+theorem isEquivalence_mapHomologicalComplex_restrictScalars :
+    ((ModuleCat.restrictScalars.{u, u, u} ε').mapHomologicalComplex
+      (ComplexShape.up ℤ)).IsEquivalence :=
+  isEquivalence_mapHomologicalComplex _ _ (restrictScalarsUnitOfInv ε ε' h₁)
+    (restrictScalarsCounitOfInv ε ε' h₂)
+
+/-- Restriction of scalars along the inverse of a ring isomorphism, acting on derived categories,
+is an equivalence. -/
+theorem isEquivalence_mapDerivedCategory_restrictScalars :
+    (ModuleCat.restrictScalars.{u, u, u} ε').mapDerivedCategory.IsEquivalence :=
+  isEquivalence_mapDerivedCategory _ _ (restrictScalarsUnitOfInv ε ε' h₁)
+    (restrictScalarsCounitOfInv ε ε' h₂)
+
+/-- **Restriction of scalars along the inverse of a ring isomorphism is extension of scalars
+along the isomorphism.**  Both are left adjoint to restriction of scalars along `ε`. -/
+def extendScalarsIsoRestrictScalars :
+    ModuleCat.restrictScalars.{u, u, u} ε' ≅ ModuleCat.extendScalars.{u, u, u} ε :=
+  Adjunction.leftAdjointUniq (adjRestrictScalarsOfInv ε ε' h₁ h₂)
+    (ModuleCat.extendRestrictScalarsAdj.{u, u, u} ε)
+
+/-- **Extension of scalars along `ψ ∘ ε`, underived.**  Restriction of scalars along the inverse
+of `ε` followed by extension of scalars along `ψ` is extension of scalars along `ψ ∘ ε`. -/
+def extendScalarsRestrictIso (ψ : R₂ →+* R') :
+    ModuleCat.restrictScalars.{u, u, u} ε' ⋙ ModuleCat.extendScalars.{u, u, u} ψ ≅
+      ModuleCat.extendScalars.{u, u, u} (ψ.comp ε) :=
+  Functor.isoWhiskerRight (extendScalarsIsoRestrictScalars ε ε' h₁ h₂)
+      (ModuleCat.extendScalars.{u, u, u} ψ) ≪≫
+    (ModuleCat.extendScalarsComp ε ψ).symm
+
+omit h₁ h₂
+
+/-- The comparison of the chosen model of total derived extension of scalars along `ψ` with
+termwise extension of scalars, stated with the termwise functor
+`(ModuleCat.extendScalars ψ).mapHomologicalComplex (ComplexShape.up ℤ)`. See the implementation
+notes of `ClosedImmersionBaseChangeStalkDiagram.lean` (in
+`StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/`) on why the two spellings have to be
+distinguished. -/
+abbrev alpha (ψ : R₂ →+* R') :
+    DerivedCategory.Q ⋙ (totalDerivedExtensionScalars.{u, u, u} ψ).functor ⟶
+      (ModuleCat.extendScalars.{u, u, u} ψ).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+        DerivedCategory.Q :=
+  (totalDerivedExtensionScalars.{u, u, u} ψ).comparison
+
+/-- The left-derived universal property of the chosen model, re-seated at the spelling of
+`alpha`. -/
+local instance isLeftDerived_alpha (ψ : R₂ →+* R') :
+    (totalDerivedExtensionScalars.{u, u, u} ψ).functor.IsLeftDerivedFunctor (alpha ψ)
+      (HomologicalComplex.quasiIso (ModuleCat.{u} R₂) (ComplexShape.up ℤ)) :=
+  (totalDerivedExtensionScalars.{u, u, u} ψ).isLeftDerived
+
+include h₁ h₂
+
+/-- `extendScalarsRestrictIso` on cochain complexes, after localization: termwise extension of
+scalars along `ψ ∘ ε` is termwise restriction along `ε'` followed by termwise extension along
+`ψ`. -/
+def extendScalarsRestrictComplexIso (ψ : R₂ →+* R') :
+    (ModuleCat.extendScalars.{u, u, u} (ψ.comp ε)).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+        DerivedCategory.Q ≅
+      (ModuleCat.restrictScalars.{u, u, u} ε').mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+        ((ModuleCat.extendScalars.{u, u, u} ψ).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+          DerivedCategory.Q) :=
+  Functor.isoWhiskerRight
+      (NatIso.mapHomologicalComplex (extendScalarsRestrictIso ε ε' h₁ h₂ ψ).symm
+          (ComplexShape.up ℤ) ≪≫
+        (Functor.mapHomologicalComplexCompIso
+          (Iso.refl (ModuleCat.restrictScalars.{u, u, u} ε' ⋙
+            ModuleCat.extendScalars.{u, u, u} ψ)) (ComplexShape.up ℤ)).symm)
+      DerivedCategory.Q ≪≫
+    Functor.associator _ _ _
+
+/-- **The comparison of the composite with termwise extension of scalars along `ψ ∘ ε`.**
+Derived restriction of scalars along `ε'` followed by the chosen model of derived extension of
+scalars along `ψ`, compared with termwise extension of scalars along `ψ ∘ ε`: the comparison for
+`ψ`, read through the factorization of derived restriction of scalars and through
+`extendScalarsRestrictComplexIso`. -/
+def restrictCompComparison (ψ : R₂ →+* R') :
+    DerivedCategory.Q ⋙ ((ModuleCat.restrictScalars.{u, u, u} ε').mapDerivedCategory ⋙
+        (totalDerivedExtensionScalars.{u, u, u} ψ).functor) ⟶
+      (ModuleCat.extendScalars.{u, u, u} (ψ.comp ε)).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+        DerivedCategory.Q :=
+  (Functor.associator _ _ _).inv ≫
+    Functor.whiskerRight
+        (ModuleCat.restrictScalars.{u, u, u} ε').mapDerivedCategoryFactors.hom
+        (totalDerivedExtensionScalars.{u, u, u} ψ).functor ≫
+      (Functor.associator _ _ _).hom ≫
+        Functor.whiskerLeft
+            ((ModuleCat.restrictScalars.{u, u, u} ε').mapHomologicalComplex (ComplexShape.up ℤ))
+            (alpha ψ) ≫
+          (extendScalarsRestrictComplexIso ε ε' h₁ h₂ ψ).inv
+
+/-- **The composite is a total left derived functor of termwise extension of scalars along
+`ψ ∘ ε`.**  Restriction of scalars along `ε'` is an equivalence both on complexes and on derived
+categories, and the two localizations are compatible with it, so the left-derived universal
+property of the chosen model for `ψ` transports along it. -/
+theorem isLeftDerivedFunctor_restrictCompComparison (ψ : R₂ →+* R') :
+    ((ModuleCat.restrictScalars.{u, u, u} ε').mapDerivedCategory ⋙
+        (totalDerivedExtensionScalars.{u, u, u} ψ).functor).IsLeftDerivedFunctor
+      (restrictCompComparison ε ε' h₁ h₂ ψ)
+      (HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)) := by
+  have := isEquivalence_mapHomologicalComplex_restrictScalars ε ε' h₁ h₂
+  have := isEquivalence_mapDerivedCategory_restrictScalars ε ε' h₁ h₂
+  rw [Functor.isLeftDerivedFunctor_iff_isRightKanExtension]
+  refine (Functor.isRightKanExtension_iff_precomp_equivalence
+    (restrictCompComparison ε ε' h₁ h₂ ψ) (alpha ψ)
+    (ModuleCat.restrictScalars.{u, u, u} ε').mapDerivedCategoryFactors.symm
+    (extendScalarsRestrictComplexIso ε ε' h₁ h₂ ψ) (Iso.refl _) ?_).1 ?_
+  · simp [restrictCompComparison]
+  · exact (Functor.isLeftDerivedFunctor_iff_isRightKanExtension _ (alpha ψ) _).1
+      (isLeftDerived_alpha ψ)
+
+/-- `restrictCompComparison` at a cochain complex: the comparison for `ψ` at the termwise
+restriction of the complex, preceded by the factorization of derived restriction of scalars and
+followed by the underived comparison `extendScalarsRestrictIso`. -/
+theorem restrictCompComparison_app (ψ : R₂ →+* R')
+    (P : CochainComplex (ModuleCat.{u} R) ℤ) :
+    (restrictCompComparison ε ε' h₁ h₂ ψ).app P =
+      (totalDerivedExtensionScalars.{u, u, u} ψ).functor.map
+          ((ModuleCat.restrictScalars.{u, u, u} ε').mapDerivedCategoryFactors.hom.app P) ≫
+        (alpha ψ).app
+            (((ModuleCat.restrictScalars.{u, u, u} ε').mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj P) ≫
+          DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
+            (extendScalarsRestrictIso ε ε' h₁ h₂ ψ).hom (ComplexShape.up ℤ)).app P) := by
+  simp [restrictCompComparison, extendScalarsRestrictComplexIso, NatIso.mapHomologicalComplex,
+    show ∀ X : CochainComplex (ModuleCat.{u} R) ℤ,
+        DerivedCategory.Q.map ((Functor.mapHomologicalComplexCompIso
+          (Iso.refl (ModuleCat.restrictScalars.{u, u, u} ε' ⋙
+            ModuleCat.extendScalars.{u, u, u} ψ)) (ComplexShape.up ℤ)).hom.app X) =
+        CategoryStruct.id _ from fun _ => CategoryTheory.Functor.map_id _ _]
+
+/-- **Derived extension of scalars along `ψ ∘ ε`, for `ε` an isomorphism of rings.**  Derived
+restriction of scalars along the inverse of `ε`, followed by total derived extension of scalars
+along `ψ`, is total derived extension of scalars along `ψ ∘ ε`.
+
+Both sides are total left derived functors of termwise extension of scalars along `ψ ∘ ε` — the
+left-hand side by `isLeftDerivedFunctor_restrictCompComparison`, the right-hand side by
+definition — and a total left derived functor is unique up to a unique isomorphism compatible
+with the two comparisons.  That compatibility is
+`derivedExtensionScalarsRestrictIso_hom_app_Q`. -/
+def derivedExtensionScalarsRestrictIso (ψ : R₂ →+* R') :
+    (ModuleCat.restrictScalars.{u, u, u} ε').mapDerivedCategory ⋙
+        (totalDerivedExtensionScalars.{u, u, u} ψ).functor ≅
+      (totalDerivedExtensionScalars.{u, u, u} (ψ.comp ε)).functor :=
+  haveI := isLeftDerivedFunctor_restrictCompComparison ε ε' h₁ h₂ ψ
+  Functor.leftDerivedUnique _ _ (restrictCompComparison ε ε' h₁ h₂ ψ) (alpha (ψ.comp ε))
+    (HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ))
+
+/-- **The isomorphism is compatible with the two comparisons with termwise extension of
+scalars.**  This is the equation that the left-derived construction of
+`derivedExtensionScalarsRestrictIso` supplies and the adjoint construction did not: it computes
+the isomorphism at an object in the image of the localization functor, against the comparison of
+the chosen model for `ψ ∘ ε`. -/
+theorem derivedExtensionScalarsRestrictIso_hom_app_Q (ψ : R₂ →+* R')
+    (P : CochainComplex (ModuleCat.{u} R) ℤ) :
+    (derivedExtensionScalarsRestrictIso ε ε' h₁ h₂ ψ).hom.app (DerivedCategory.Q.obj P) ≫
+        (alpha (ψ.comp ε)).app P =
+      (restrictCompComparison ε ε' h₁ h₂ ψ).app P := by
+  have := isLeftDerivedFunctor_restrictCompComparison ε ε' h₁ h₂ ψ
+  simp [derivedExtensionScalarsRestrictIso]
+
+/-- `derivedExtensionScalarsRestrictIso_hom_app_Q` with the comparison of the composite spelled
+out: this is the form a diagram chase rewrites with. -/
+theorem derivedExtensionScalarsRestrictIso_hom_app_Q_comp_comparison (ψ : R₂ →+* R')
+    (P : CochainComplex (ModuleCat.{u} R) ℤ) :
+    (derivedExtensionScalarsRestrictIso ε ε' h₁ h₂ ψ).hom.app (DerivedCategory.Q.obj P) ≫
+        (alpha (ψ.comp ε)).app P =
+      (totalDerivedExtensionScalars.{u, u, u} ψ).functor.map
+          ((ModuleCat.restrictScalars.{u, u, u} ε').mapDerivedCategoryFactors.hom.app P) ≫
+        (alpha ψ).app
+            (((ModuleCat.restrictScalars.{u, u, u} ε').mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj P) ≫
+          DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
+            (extendScalarsRestrictIso ε ε' h₁ h₂ ψ).hom (ComplexShape.up ℤ)).app P) :=
+  (derivedExtensionScalarsRestrictIso_hom_app_Q ε ε' h₁ h₂ ψ P).trans
+    (restrictCompComparison_app ε ε' h₁ h₂ ψ P)
+
 /-! ### The identity case
 
 `derivedExtensionScalarsRestrictIso` is consumed at the germ comparison of two *equal* points of a
@@ -190,6 +446,118 @@ is the identity functor, and the comparison has to collapse to the transport of
 from the degreewise statement upwards; the derived statement itself is
 `DCAG.DerivedRingIso.restrictIsoApp_of_eq_id`, in the module that owns the rigid wrappers a
 chase needs. -/
+
+section Identity
+
+omit h₁ h₂
+
+/-- **Restriction of scalars along two homomorphisms equal to the identity, compared.**  The
+transport between the two restriction functors absorbs the collapse of either into the identity
+functor.  Stated for two free homomorphisms, since it is proved by substituting the identity for
+each. -/
+theorem restrictScalarsId'_eqToIso (f g : R →+* R) (hf : f = RingHom.id R)
+    (hg : g = RingHom.id R)
+    (E : ModuleCat.restrictScalars.{u, u, u} f = ModuleCat.restrictScalars.{u, u, u} g)
+    (N : ModuleCat.{u} R) :
+    (eqToIso E).hom.app N ≫ (ModuleCat.restrictScalarsId'.{u, u} g hg).hom.app N =
+      (ModuleCat.restrictScalarsId'.{u, u} f hf).hom.app N := by
+  subst hf
+  subst hg
+  simp
+
+/-- **Degreewise restriction of scalars along a homomorphism equal to the identity is the identity
+functor on complexes.** -/
+def restrictScalarsIdComplexIso (σ : R →+* R) (hσ : σ = RingHom.id R) :
+    (ModuleCat.restrictScalars.{u, u, u} σ).mapHomologicalComplex (ComplexShape.up ℤ) ≅
+      𝟭 (CochainComplex (ModuleCat.{u} R) ℤ) :=
+  NatIso.mapHomologicalComplex (ModuleCat.restrictScalarsId'.{u, u} σ hσ)
+      (ComplexShape.up ℤ) ≪≫
+    Functor.mapHomologicalComplexIdIso (ModuleCat.{u} R) (ComplexShape.up ℤ)
+
+/-- `restrictScalarsIdComplexIso` at a cochain complex, with its source and target written out. -/
+def restrictScalarsIdComplexApp (σ : R →+* R) (hσ : σ = RingHom.id R)
+    (P : CochainComplex (ModuleCat.{u} R) ℤ) :
+    ((ModuleCat.restrictScalars.{u, u, u} σ).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj P ⟶ P :=
+  (restrictScalarsIdComplexIso.{u} σ hσ).hom.app P
+
+/-- **Derived restriction of scalars along a homomorphism equal to the identity is the identity
+functor.**  The degreewise collapse, carried to derived categories by
+`DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso` and `mapDerivedCategoryIdIso`.
+
+This is the functor a chase meets on both sides of the transport of a point: the derived stalk
+transport `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkFunctorCongr` at a self-equality
+and `derivedExtensionScalarsRestrictIso` at the germ comparison of a point with itself both reduce
+to it, so that the two cancel. -/
+def restrictScalarsIdDerivedIso (σ : R →+* R) (hσ : σ = RingHom.id R) :
+    (ModuleCat.restrictScalars.{u, u, u} σ).mapDerivedCategory ≅
+      𝟭 (DerivedCategory (ModuleCat.{u} R)) :=
+  DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
+      (ModuleCat.restrictScalarsId'.{u, u} σ hσ) ≪≫ mapDerivedCategoryIdIso
+
+/-- **`restrictScalarsIdDerivedIso` at the image of a cochain complex**: the canonical
+factorization of derived restriction of scalars, then `DerivedCategory.Q` of the degreewise
+collapse. -/
+theorem restrictScalarsIdDerivedIso_hom_app_Q (σ : R →+* R) (hσ : σ = RingHom.id R)
+    (P : CochainComplex (ModuleCat.{u} R) ℤ) :
+    (restrictScalarsIdDerivedIso.{u} σ hσ).hom.app (DerivedCategory.Q.obj P) =
+      (ModuleCat.restrictScalars.{u, u, u} σ).mapDerivedCategoryFactors.hom.app P ≫
+        DerivedCategory.Q.map (restrictScalarsIdComplexApp.{u} σ hσ P) := by
+  simp [restrictScalarsIdDerivedIso, restrictScalarsIdComplexApp, restrictScalarsIdComplexIso,
+    DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso_hom_app_Q,
+    mapDerivedCategoryIdIso_hom_app_Q]
+
+/-- **The comparison of restriction with extension of scalars at the identity.**  Restriction of
+scalars along the identity, read as extension of scalars along the identity by
+`extendScalarsIsoRestrictScalars` and then collapsed by `ModuleCat.extendScalarsId`, is the
+collapse of restriction of scalars itself.
+
+Both `extendScalarsIsoRestrictScalars` at the identity and `ModuleCat.extendScalarsId` are
+instances of `CategoryTheory.Adjunction.leftAdjointUniq` against
+`CategoryTheory.Adjunction.id`, so the composite is `leftAdjointUniq` of that adjunction with
+itself, which is the identity. -/
+theorem extendScalarsIsoRestrictScalars_hom_app_comp_extendScalarsId
+    (k₁ k₂ : ∀ y : R, (RingHom.id R) ((RingHom.id R) y) = y) (M : ModuleCat.{u} R) :
+    (extendScalarsIsoRestrictScalars.{u} (RingHom.id R) (RingHom.id R) k₁ k₂).hom.app M ≫
+        (ModuleCat.extendScalarsId.{u} R).hom.app M =
+      (ModuleCat.restrictScalarsId'.{u, u} (RingHom.id R) rfl).hom.app M := by
+  let adjI : 𝟭 (ModuleCat.{u} R) ⊣ ModuleCat.restrictScalars.{u, u, u} (RingHom.id R) :=
+    Adjunction.id
+  let adjE := ModuleCat.extendRestrictScalarsAdj.{u, u, u} (RingHom.id R)
+  have key : (adjI.leftAdjointUniq adjE).hom ≫ (adjE.leftAdjointUniq adjI).hom
+      = CategoryStruct.id (𝟭 (ModuleCat.{u} R)) := by
+    rw [Adjunction.leftAdjointUniq_trans, Adjunction.leftAdjointUniq_refl]
+  exact NatTrans.congr_app key M
+
+/-- **The degreewise identity case of `extendScalarsRestrictIso`.**  For `σ` equal to the identity,
+absorbing `σ` into `ψ` is the collapse of restriction of scalars along `σ`, followed by the
+transport from `ψ` to `ψ ∘ σ`.
+
+Proved by substituting the identity for `σ`, after which the left unit law
+`ModuleCat.extendScalars_id_comp` identifies the merge of the identity with `ψ`, and
+`extendScalarsIsoRestrictScalars_hom_app_comp_extendScalarsId` closes what is left. -/
+theorem extendScalarsRestrictIso_hom_app_of_eq_id (σ : R →+* R) (hσ : σ = RingHom.id R)
+    (k₁ : ∀ x, σ (σ x) = x) (k₂ : ∀ y, σ (σ y) = y) (ψ : R →+* R')
+    (M : ModuleCat.{u} R) :
+    (extendScalarsRestrictIso.{u} σ σ k₁ k₂ ψ).hom.app M =
+      (ModuleCat.extendScalars.{u, u, u} ψ).map
+          ((ModuleCat.restrictScalarsId'.{u, u} σ hσ).hom.app M) ≫
+        eqToHom (congrArg (fun χ => (ModuleCat.extendScalars.{u, u, u} χ).obj M)
+          ((congrArg ψ.comp hσ).trans (RingHom.comp_id ψ)).symm) := by
+  subst hσ
+  have h := NatTrans.congr_app (ModuleCat.extendScalars_id_comp.{u} (R₁ := R) ψ) M
+  simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.leftUnitor_hom_app,
+    NatTrans.id_app] at h
+  have hinv : (ModuleCat.extendScalarsComp.{u, u} (RingHom.id R) ψ).inv.app M =
+      (ModuleCat.extendScalars.{u, u, u} ψ).map
+        ((ModuleCat.extendScalarsId.{u} R).hom.app M) :=
+    ((ModuleCat.extendScalarsComp.{u, u} (RingHom.id R) ψ).app M).inv_ext h
+  simp only [extendScalarsRestrictIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
+    Functor.isoWhiskerRight_hom, Functor.whiskerRight_app, eqToHom_refl, Category.comp_id,
+    hinv, ← Functor.map_comp,
+    extendScalarsIsoRestrictScalars_hom_app_comp_extendScalarsId]
+
+end Identity
 
 end DCAG.DerivedRingIso
 

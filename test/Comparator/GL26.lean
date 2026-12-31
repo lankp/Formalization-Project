@@ -28,7 +28,7 @@ import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mate
 /-!
 # The solution of the comparator for [GL26]
 
-The statements of `Preprints/GL26.lean`, with the same names, each proved from
+The statements of `preprints/GL26.lean`, with the same names, each proved from
 the library's tagged theorems.  Lake's comparator (`comparator/GL26.json`) checks that the two
 agree and that the proofs use the three standard axioms only.
 -/

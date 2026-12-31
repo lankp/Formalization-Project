@@ -2,12 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/SliceDerivedBiduality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
 public import Preliminaries.Categories.Monoidal.BidualityTransfer
 public import Preliminaries.CohomologyOnSites.InternalHom.SliceDerivedSheafHomTransposeIsIso
+
 
 /-!
 # The biduality morphism of a ringed site, and its restriction to a slice
@@ -96,6 +97,19 @@ theorem derivedTensorBraiding_naturality_right
   let := derivedTensorSymmetric X
   exact BraidedCategory.braiding_naturality_right A g
 
+/-- The commutativity constraint is natural in its first variable. -/
+theorem derivedTensorBraiding_naturality_left
+    {A A' : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
+    (f : A ⟶ A')
+    (B : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
+    ((DCAG.SheafOfModules.derivedTensorProductFunctor X).map f).app B ≫
+        (derivedTensorBraiding X A' B).hom =
+      (derivedTensorBraiding X A B).hom ≫
+        ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj B).map f := by
+  let := derivedTensorMonoidal X
+  let := derivedTensorSymmetric X
+  exact BraidedCategory.braiding_naturality_left f B
+
 /-- `R𝓗om_O(L, K)`, the derived internal hom out of `L` into `K`. -/
 abbrev derivedDualInto
     (K L : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
@@ -119,6 +133,47 @@ theorem derivedBiduality_spec
         (derivedDualInto X K L) ≫ derivedSheafHomCounit X (derivedDualInto X K L) K =
       (derivedTensorBraiding X L (derivedDualInto X K L)).hom ≫ derivedSheafHomCounit X L K := by
   rw [← derivedCurryHomEquiv_apply, derivedBiduality, AddEquiv.apply_symm_apply]
+
+/-- **Evaluation is dinatural in the internal-hom variable.** For `g : Z ⟶ L`, the morphism
+`R𝓗om(L, K) ⟶ R𝓗om(Z, K)` induced by `g`, tensored with `Z` and followed by evaluation, is
+`R𝓗om(L, K) ⊗ g` followed by evaluation. -/
+theorem derivedSheafHomCounit_dinatural
+    (K : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
+    {Z L : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
+    (g : Z ⟶ L) :
+    ((DCAG.SheafOfModules.derivedTensorProductFunctor X).map
+        (((derivedSheafHomBifunctor X).map g.op).app K)).app Z ≫ derivedSheafHomCounit X Z K =
+      ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj (derivedDualInto X K L)).map g ≫
+        derivedSheafHomCounit X L K := by
+  rw [← derivedCurryHomEquiv_apply]
+  have e : ((derivedSheafHomBifunctor X).map g.op).app K =
+      𝟙 (derivedDualInto X K L) ≫ 𝟙 (derivedDualInto X K L) ≫
+        (((derivedSheafHomBifunctor X).map g.op).app K ≫
+          ((derivedSheafHomBifunctor X).obj (op Z)).map (𝟙 K)) := by
+    simp only [Category.id_comp, CategoryTheory.Functor.map_id, Category.comp_id]
+  rw [e, derivedCurryHomEquiv_naturality]
+  simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp, Category.comp_id]
+  rw [derivedSheafHomCounit]
+
+/-- **The biduality morphism is natural** in its argument: for `g : L ⟶ L'`,
+`g ≫ β_{L'} = β_L ≫ R𝓗om(R𝓗om(g, K), K)`. -/
+theorem derivedBiduality_naturality
+    (K : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
+    {L L' : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
+    (g : L ⟶ L') :
+    g ≫ derivedBiduality X K L' = derivedBiduality X K L ≫
+      ((derivedSheafHomBifunctor X).map
+        (((derivedSheafHomBifunctor X).map g.op).app K).op).app K :=
+  CategoryTheory.BidualityTransfer.comp_biduality_eq
+    (DCAG.SheafOfModules.derivedTensorProductFunctor X) (derivedTensorBraiding X)
+    (fun f B ↦ derivedTensorBraiding_naturality_left X f B)
+    (fun A _ _ f ↦ derivedTensorBraiding_naturality_right X A f) g
+    (derivedSheafHomCounit X L K) (derivedSheafHomCounit X L' K)
+    (derivedSheafHomCounit X _ K) (derivedSheafHomCounit X _ K)
+    (fun W ↦ (DCAG.Cohomology.SliceDerivedSheafHom.bijective_derivedSheafHomCounit X W _ K).1)
+    (derivedBiduality X K L) (derivedBiduality_spec X K L)
+    (derivedBiduality X K L') (derivedBiduality_spec X K L')
+    _ (derivedSheafHomCounit_dinatural X K g) _ (derivedSheafHomCounit_dinatural X K _)
 
 end Site
 

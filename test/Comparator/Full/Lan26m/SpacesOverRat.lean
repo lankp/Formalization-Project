@@ -116,7 +116,7 @@ import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.EtaleLocalRin
 /-!
 # The solution of the third-tier comparator for [Lan26m]: spaces over the rational numbers
 
-The statement of `Preprints/Full/Lan26m.lean` on Noetherian algebraic spaces over `ℚ`
+The statement of `preprints/Full/Lan26m.lean` on Noetherian algebraic spaces over `ℚ`
 (Reminder 11.1), proved from the library's tagged theorem.
 -/
 

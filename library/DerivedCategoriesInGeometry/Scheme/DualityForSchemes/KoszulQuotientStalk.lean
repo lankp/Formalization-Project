@@ -43,6 +43,8 @@ first making `O♯/I` a sheaf of rings.
 
 * `DCAG.RegularSequence.range_stalkLin_eq_ker_stalkLin`: on stalks, the image of `φ` is the
   kernel of the projection to the quotient.
+* `DCAG.RegularSequence.quotientStalkMap_surjective`: the stalk of a surjection of sheaves of
+  modules is surjective.
 * `DCAG.RegularSequence.ker_quotientStalkMap`: the kernel of `O_x ⟶ (O♯/I)_x` is `J_x`.
 
 ## Implementation notes
@@ -135,6 +137,15 @@ def quotientStalkMap (x : X) :
     ringStalk Rc x →ₗ[ringStalk Rc x] modStalk (koszulQuotient.{u, u, u} φ) x :=
   stalkLin (koszulQuotientπ φ).val x ∘ₗ
     (unitModuleStalkLinearEquiv Rc.obj x).symm.toLinearMap
+
+/-- **The canonical map onto the stalk of the quotient is surjective.** The projection to a
+cokernel is an epimorphism, and an epimorphism of sheaves of modules is surjective on every
+stalk. -/
+theorem quotientStalkMap_surjective (x : X) :
+    Function.Surjective (quotientStalkMap Rc φ x) :=
+  ((AlgebraicGeometry.SheafOfModules.epi_iff_surjective_stalkMap
+      (koszulQuotientπ φ)).1 inferInstance x).comp
+    (unitModuleStalkLinearEquiv Rc.obj x).symm.surjective
 
 /-- **The kernel of the canonical map onto the stalk of the quotient is the ideal of germs.** -/
 theorem ker_quotientStalkMap (x : X) :

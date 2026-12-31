@@ -121,7 +121,7 @@ import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.UnitForced
 /-!
 # The solution of the third-tier comparator for [Lan26m]: ascent along a closed subspace
 
-The statements of `Preprints/Full/Lan26m.lean` on proper morphisms to an affine scheme and their
+The statements of `preprints/Full/Lan26m.lean` on proper morphisms to an affine scheme and their
 closed subspaces (Section 6), proved from the library's tagged theorems.
 -/
 

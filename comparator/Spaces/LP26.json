@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Preprints.Spaces.LP26",
+  "challenge_module": "preprints.Spaces.LP26",
   "solution_module": "Comparator.Spaces.LP26",
   "theorem_names": [
     "LP26.thm_glueing_weak_approx",

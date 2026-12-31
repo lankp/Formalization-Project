@@ -98,6 +98,10 @@ private theorem isFiniteType_pullback_comp {X Y Z : Scheme.{u}} (g : Z ⟶ Y) (f
 
 /-! ### Locality on an open cover -/
 
+/-- An equivalence of sites induces a continuous functor on every slice. -/
+alias overPost_isContinuous_of_equivalence :=
+  DCAG.AlgebraicGeometry.CoherentTFAE.isContinuous_overPost_of_isEquivalence
+
 /-- If the restriction of `M` to an open subscheme `U` is of finite type, then so is the
 localization `M.over U`. -/
 theorem isFiniteType_over {X : Scheme.{u}} (U : X.Opens) (M : X.Modules)

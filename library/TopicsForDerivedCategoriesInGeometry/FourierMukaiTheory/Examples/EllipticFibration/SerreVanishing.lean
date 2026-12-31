@@ -15,7 +15,6 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Ele
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Curves.GenusCurve.DualizingDegree
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.CohenMacaulay
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverField.CohenMacaulay
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import Mathlib.Algebra.Homology.ShortComplex.Ab
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import Mathlib.AlgebraicGeometry.Morphisms.Integral
@@ -46,7 +45,6 @@ public import Preliminaries.Topology.Dimension.DimensionLEOne
 public import Preliminaries.Topology.Dimension.Equidimensional
 public import Preliminaries.Topology.Dimension.LocalKrullDim
 public import SchemeTheory.CohomologyOfSchemes.CoherentDevissageGlue.Basic
-public import SchemeTheory.CohomologyOfSchemes.CurveTensorEulerUnit.IntegralDevissage
 public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.FiltrationData
 public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.GenericStalk
 public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.NoetherianInduction
@@ -67,10 +65,10 @@ public import SchemeTheory.Varieties.ComponentDegrees.Basic
 public import SchemeTheory.Varieties.ComponentMultiplicity.Reduced
 public import SchemeTheory.Varieties.Curve.NonpositiveDegreeSection
 public import SchemeTheory.Varieties.CurveDegreeTensor.Devissage
+public import SchemeTheory.Varieties.CurveTensorEulerUnit.Unconditional
 public import SchemeTheory.Varieties.Defs.Dimension.Components
 public import SchemeTheory.Varieties.EulerCharDirectSum.Basic
-public import SchemeTheory.Varieties.EulerCharIso.Basic
-public import SchemeTheory.Varieties.EulerCharIso.SchemeIso
+public import SchemeTheory.Varieties.EulerCharIso.SchemeIsoDegree
 public import SchemeTheory.Varieties.FiberRank.GenericPoint
 public import SchemeTheory.Varieties.Smooth.Regular
 public import SchemeTheory.Varieties.TensorEulerZeroDim.FiniteRank
@@ -155,7 +153,7 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 on the integral curve `X` (Stacks 0B40 (4), `isTrivial_of_invertibleCurveDegree_nonpos`). -/
 theorem isTrivial_dualizingSheafOverField (hf : IsGenusOneCurve f) [IsProper f]
     [IsGorenstein X] :
-    SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.2
+    DCAG.SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.2
       (DCAG.Duality.dualizingSheafOverField f) := by
   have := hf.isIso_globalSections
   have hdim : topologicalKrullDim X = 1 := hf.topologicalKrullDim_eq_one

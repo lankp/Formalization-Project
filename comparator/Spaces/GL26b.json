@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Preprints.Spaces.GL26b",
+  "challenge_module": "preprints.Spaces.GL26b",
   "solution_module": "Comparator.Spaces.GL26b",
   "theorem_names": [
     "GL26b.lem_smooth_if_all_representatives",

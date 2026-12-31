@@ -6,11 +6,11 @@
 
 The docstring of a result of a source quotes the printed statement in a paragraph
 `Source statement: …` (AGENTS.md, "Sources and Tags").  For each such paragraph of
-`library/` and `Preprints/` (or of the FILEs) this script finds the
+`library/` and `preprints/` (or of the FILEs) this script finds the
 numbered result it quotes and compares the two texts.
 
 **The result.**  The source is the `KEY` of a paragraph `Source statement ([KEY]): …`, or else the
-key of the file `Preprints/<KEY>.lean`, or of the attribute
+key of the file `preprints/<KEY>.lean`, or of the attribute
 `@[paper KEY "label"]` of the declaration; the result is the one with the label of the attribute,
 with a label the docstring names in backticks, or with the number the docstring begins with
 (`**Remark 8.2**`).  Of several candidates the one closest to the paragraph is taken.  Where no
@@ -43,7 +43,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # also under `py
 from source_table import InputError, strip_comment, tex_results
 from tags import ROOT, load_sources
 
-FOLDERS = ["library", "Preprints"]
+FOLDERS = ["library", "preprints"]
 REFERRING = {"of", "see", "and", "in", "by"}
 OPEN = 6  # what a gap costs in `alignment`
 MARK = "⟨ref⟩"  # a reference, or a passage replaced by a text in square brackets
@@ -212,7 +212,7 @@ def candidates(path, doc, after, source, sources):
     """The keys, labels and numbers a docstring and its declaration name."""
     head = re.match(r"\s*((?:@\[.*?\]\s*|set_option[^\n]*\n\s*|omit[^\n]*\n\s*)*)", after, re.S)
     tags = re.findall(r'paper ([A-Za-z0-9]+) "([^"]*)"', head.group(1))
-    m = re.search(r"Preprints/(?:\w+/)?(\w+)\.lean$", path)
+    m = re.search(r"preprints/(?:\w+/)?(\w+)\.lean$", path)
     keys = [source] if source else [m.group(1)] if m else [k for k, _ in tags]
     if not keys:
         keys = [k for k in sources if re.search(rf"\b{k}\b", doc)]

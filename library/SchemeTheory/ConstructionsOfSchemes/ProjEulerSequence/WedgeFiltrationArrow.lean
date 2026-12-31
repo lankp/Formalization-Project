@@ -8,7 +8,7 @@ module
 
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LocallyFreeRank
 public import Preliminaries.SheavesOfModules.ProjEulerSequence.KoszulContraction
-public import Preliminaries.SheavesOfModules.ProjEulerSequence.WedgeFiltrationGlobal
+public import SchemeTheory.ConstructionsOfSchemes.ProjEulerSequence.WedgeFiltrationGlobal
 
 /-!
 # The Koszul contraction of the exterior-power filtration of the Euler sequence
@@ -19,7 +19,7 @@ Let `R` be a commutative ring, grade `R[T₀, …, Tₙ]` by total degree and wr
 `0 ⟶ Ω ⟶ E --g--> 𝒪_X ⟶ 0`
 
 exhibits `Ω` as a subsheaf of `E` with invertible quotient, and
-`StacksFrontier.AlgebraicGeometry.ProjEulerSequence.WedgeFiltration` proves that the induced
+`SchemeTheory.ConstructionsOfSchemes.ProjEulerSequence.WedgeFiltration` proves that the induced
 two-step filtration
 
 `0 ⟶ ⋀^{p+1} Ω ⟶ ⋀^{p+1} E ⟶ ⋀^p Ω ⟶ 0`

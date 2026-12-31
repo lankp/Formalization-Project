@@ -38,6 +38,7 @@ maps of `O` and of `F`.
 * `DCAG.SymGraded.siteMul` and `DCAG.SymGraded.siteOne`: the graded multiplication as a
   bilinear map of presheaves of modules, and the unit as a global section of degree zero.
 * `DCAG.SymGraded.sitePresheafAlgebra`: **the graded algebra of presheaves of modules.**
+* `DCAG.SymGraded.siteGen`: the degree-one generator `F ⟶ Sym^1 F`.
 
 ## Main results
 
@@ -279,6 +280,22 @@ theorem siteGradedPiece_eq_zero_of_neg {n : ℤ} (hn : n < 0) (X : Cᵒᵖ)
     (x : (siteGradedPiece F n).obj X) : x = 0 := by
   match n, hn with
   | .negSucc _, _ => exact Subtype.ext (eq_zero_of_mem_gradedPiece_negSucc x.2)
+
+/-! ### The degree-one generator -/
+
+/-- **The degree-one generator** `F ⟶ Sym^1 F`, the sectionwise degree-one inclusion of the
+symmetric algebra. -/
+def siteGen : F ⟶ siteGradedPiece F 1 where
+  app X := ModuleCat.ofHom (ιG (R := (O ⋙ forget₂ _ RingCat).obj X) (F.obj X))
+  naturality f := ModuleCat.hom_ext (LinearMap.ext fun m => Subtype.ext
+    (SymmetricAlgebra.mapₛₗ_ι ((O ⋙ forget₂ _ RingCat).map f).hom (F.restrictₛₗ f) m).symm)
+
+/-- On underlying elements, `siteGen F` over `X` is the canonical map
+`SymmetricAlgebra.ι` of the sections of `F` over `X`. -/
+@[simp]
+theorem siteGen_app_val (X : Cᵒᵖ) (m : F.obj X) :
+    (PresheafOfModules.Hom.app (siteGen F) X m).val =
+      SymmetricAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) m := rfl
 
 end Presheaf
 

@@ -79,7 +79,7 @@ import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsCoherat
 /-!
 # Compact generation: the solution of the comparator for [GL26]
 
-The statements of `Preprints/Full/GL26.lean` on compact and classical generators for a scheme
+The statements of `preprints/Full/GL26.lean` on compact and classical generators for a scheme
 (Example 2.2), proved from the library's theorems.  This is a part of the solution module
 `Comparator.Full.GL26`.
 

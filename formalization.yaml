@@ -50,6 +50,18 @@ sources:
     type: "article"
     relationship: "formalizes"
     note: "Every numbered result, from manuscripts/Lan26l/main.tex."
+  - title: "Bondal–Orlov localization for klt type singularities"
+    authors: [Pat Lank]
+    id: "arXiv:2612.37725"
+    type: "article"
+    relationship: "formalizes"
+    note: "In progress: the numbered results except those of results/TODO.md, from manuscripts/Lan26m/main.tex."
+  - title: "Arithmetic toricness is a Fourier–Mukai invariant"
+    authors: [Pat Lank]
+    id: "https://github.com/lankp/Formalization-Project/tree/main/manuscripts/Lan26n"
+    type: "article"
+    relationship: "formalizes"
+    note: "Every numbered result, from manuscripts/Lan26n/main.tex."
   - title: "The Stacks Project"
     authors: [The Stacks project authors]
     id: "https://stacks.math.columbia.edu"
@@ -64,12 +76,13 @@ classification:
 
 status:
   scope: >-
-    The six preprints, except the statements of Remark C.5 of arXiv:2609.01298 on enhancements, with
-    what their proofs need (results/LITERATURE.md).  Per result: results/COVERAGE.md.
+    The preprints above with what their proofs need (results/LITERATURE.md).  Open are the statements of
+    Remark C.5 of arXiv:2609.01298 on enhancements, and results of arXiv:2612.37725 (results/TODO.md).
+    Per result: results/COVERAGE.md.
   sorry_count: 0
   sorry_in_definitions: 0
   sorry_location: >-
-    None in the library.  Preprints/ states the results without proofs, for the comparator, with
+    None in the library.  preprints/ states the results without proofs, for the comparator, with
     `sorry` by design; no library file imports it.
   axioms: [propext, Classical.choice, Quot.sound]
   build: >-

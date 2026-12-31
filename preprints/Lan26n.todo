@@ -1,0 +1,6 @@
+# The numbered results of [Lan26n] that `preprints/` does not state.  One line each: the label, or the number or name
+# of a part, a tab, the reason (`results/VERIFICATION.md`), a tab, a note.
+rem:regular-locus	ready	Remark 4.2: AxiomMath's `smoothAt_locus_eq_regular_locus_and_isOpen_and_dense` and `UnitsNormalProper.isDiscreteValuationRing_stalk`
+rem:pseudo-rational	nothing to state	Remark 4.9: recalls a notion of the literature
+rem_base_change_compositions	ready	Remark 5.17, compositions: `fieldExtension` is Mathlib's functor `Over.pullback`
+rem_base_change_flat_affine_surjective	ready	Remark 5.17, the projection is flat, affine and surjective: Mathlib's instances for `pullback.fst`

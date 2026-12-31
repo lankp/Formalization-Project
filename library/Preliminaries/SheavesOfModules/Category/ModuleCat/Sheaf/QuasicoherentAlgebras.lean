@@ -68,6 +68,9 @@ structure sheaf has one. That is `DCAG.SheafOfModules.presentationFree` and
 * `PresheafOfModules.symPowPushforwardIso` and `extPowPushforwardIso`: the presheaves of
   sectionwise symmetric and exterior powers commute with pushforward along an arbitrary
   functor, on the nose.
+* `PresheafOfModules.symPowZeroIso`, `SheafOfModules.sheafifySymPowZeroIso` and
+  `SheafOfModules.sectionwiseSymmetricPieceZeroIso`: the degree-zero symmetric power is the
+  structure sheaf.
 * `DCAG.SheafOfModules.presentationFree` and `presentationUnit`: a free module sheaf, and in
   particular the structure sheaf, has a presentation with no relations.
 * `DCAG.SheafOfModules.openSubspace`: an open of a ringed space as a ringed space. This is
@@ -339,6 +342,31 @@ theorem extPowPushforwardAb_app (X : Cᵒᵖ) : (extPowPushforwardAb G n P).app 
     𝟙 (((sitePushforward G (O := O)).obj (extPow n P)).presheaf.obj X) := rfl
 
 end SitePushforward
+
+/-! ### The degree-zero symmetric power -/
+
+section SymPowZero
+
+variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ CommRingCat.{w}}
+  (F : PresheafOfModules.{w} (O ⋙ forget₂ _ RingCat))
+
+/-- `SymmetricAlgebra.symmetricPowerZeroEquiv` with its type spelled at the sections of
+`PresheafOfModules.unit` and of `PresheafOfModules.symPow`. -/
+noncomputable def symPowZeroApp (X : Cᵒᵖ) :
+    (PresheafOfModules.unit (O ⋙ forget₂ _ RingCat)).obj X ≃ₗ[(O ⋙ forget₂ _ RingCat).obj X]
+      (symPow 0 F).obj X :=
+  SymmetricAlgebra.symmetricPowerZeroEquiv _ _
+
+/-- **The zeroth sectionwise symmetric power is the free presheaf of modules of rank one.**
+The symmetric analogue of `PresheafOfModules.extPowZeroIso`. -/
+noncomputable def symPowZeroIso :
+    PresheafOfModules.unit (O ⋙ forget₂ _ RingCat) ≅ symPow 0 F :=
+  PresheafOfModules.isoMk (fun X => (symPowZeroApp F X).toModuleIso) fun {X Y} f => by
+    refine ModuleCat.hom_ext (LinearMap.ext fun r => Subtype.ext ?_)
+    exact (SymmetricAlgebra.mapₛₗ_algebraMap ((O ⋙ forget₂ _ RingCat).map f).hom
+      (F.restrictₛₗ f) r).symm
+
+end SymPowZero
 
 end PresheafOfModules
 

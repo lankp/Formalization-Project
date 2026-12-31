@@ -18,7 +18,7 @@ import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePushf
 /-!
 # The twisted inverse image of a closed immersion of `FTS S`, at the locally small model
 
-`StacksFrontier/AlgebraicGeometry/Duality/ClosedImmersionTwistedInverseImage.lean` proves
+`Scheme/DualityForSchemes/ClosedImmersionTwistedInverseImage.lean` proves
 [Stacks, Tag 0AA2] at `CategoryTheory.HasDerivedCategory.standard`, where the morphisms of
 `D(𝒪_X)` live in `Type (u + 1)`. `HasDerivedCategory` carries the localized category as *data*,
 so that statement says nothing about the locally small model

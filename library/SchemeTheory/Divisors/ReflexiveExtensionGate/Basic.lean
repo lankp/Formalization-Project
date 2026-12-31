@@ -7,10 +7,10 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import Preliminaries.SheavesOfModules.CoherentAbelian.Basic
-public import SchemeTheory.Divisors.Reflexive.DualMap
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.Coherent
+public import SchemeTheory.Divisors.ReflexiveHull.Adjunction
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.AlgebraicGeometry.Properties
+public import SchemeTheory.Divisors.Reflexive.DualMap
 public import SchemeTheory.Divisors.Reflexive.DoubleDual
 public import Mathlib.CategoryTheory.Adjunction.Basic
 public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
@@ -84,6 +84,12 @@ namespace DCAG.AlgebraicGeometry.ReflexiveExtensionGate
 variable {X : Scheme.{u}}
 
 /-! ### Transport along an isomorphism -/
+
+/-- Reflexivity, as a property of objects of the category of modules on a scheme, is closed
+under isomorphisms. -/
+instance isReflexive_isClosedUnderIsomorphisms (X : Scheme.{u}) :
+    ObjectProperty.IsClosedUnderIsomorphisms (fun F : X.Modules => IsReflexive F) where
+  of_iso e hF := isReflexive_of_iso e hF
 
 /-- **Coherence transports along an isomorphism of modules.**  This is the already-proved
 closure of the root coherence predicate under isomorphisms, in the form a transport argument

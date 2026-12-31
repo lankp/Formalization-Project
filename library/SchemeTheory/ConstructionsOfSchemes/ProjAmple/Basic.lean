@@ -42,6 +42,13 @@ opens `D₊(Tᵢ)`."*
 * `DCAG.ProjAmple.isAmple_twistingModule_one`: **`𝒪(1)` is ample on `Proj 𝒮`** when `Proj 𝒮` is
   quasi-compact, `𝒪(1)` is invertible, and every point lies in the standard open of a degree-one
   element.
+* `DCAG.ProjAmple.compactSpace_proj_polyGrading` and
+  `DCAG.ProjAmple.exists_mem_basicOpen_degreeOne_polyGrading`: the two hypotheses discharged
+  for a polynomial ring.
+* `DCAG.ProjAmple.isAmple_twistingModule_one_polyGrading`: **`𝒪(1)` is ample on `ℙⁿ_R`**, with
+  no hypothesis on `R` beyond commutativity, and
+  `DCAG.ProjAmple.exists_isAmple_proj_polyGrading` in the existential form that the descent
+  results consume.
 
 ## Implementation notes
 
@@ -191,6 +198,32 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
+/-- `ℙⁿ_R` is quasi-compact: its structure morphism to `Spec` of the degree-zero part is
+quasi-compact, because a polynomial ring in finitely many variables is of finite type over that
+degree-zero part (`MvPolynomial.finiteType_of_homogeneousSubmodule_zero`), and the base is
+quasi-compact. -/
+public theorem compactSpace_proj_polyGrading :
+    CompactSpace (AlgebraicGeometry.Proj
+      (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)) :=
+  AlgebraicGeometry.QuasiCompact.compactSpace_of_compactSpace
+    (AlgebraicGeometry.Proj.toSpecZero
+      (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R))
+
+/-- Every point of `ℙⁿ_R` lies in the standard open of a degree-one element, namely of one of the
+homogeneous coordinates: those standard opens already cover, by [Stacks, Tag 01NG]. -/
+@[ega "II 3.1.6" "special case"]
+public theorem exists_mem_basicOpen_degreeOne_polyGrading
+    (x : ProjectiveSpectrum.top (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)) :
+    ∃ g, g ∈ MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R 1 ∧
+      x ∈ ProjectiveSpectrum.basicOpen
+        (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) g := by
+  have hx : x ∈ (⨆ i : Fin (n + 1),
+      Proj.basicOpen (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
+        (MvPolynomial.X i)) := by
+    rw [DCAG.ProjectiveChart.iSup_basicOpen_X_eq_top R n]; trivial
+  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
+  exact ⟨MvPolynomial.X i, DCAG.ProjectiveChart.X_mem_degree_one R i, hi⟩
+
 /-- Invertibility of `𝒪(1)` on `ℙⁿ_R` at the spelling ampleness is stated in. The registered
 instance `AlgebraicGeometry.ProjectiveSpectrum.Proj.projectiveSpace_isInvertible_twistingSheaf`
 is at `(Proj 𝒮).sheaf.obj` and `(Proj 𝒮).ringCatSheaf.property`, which `inferInstance` does not
@@ -206,6 +239,19 @@ public instance isInvertible_twistingModule_one_polyGrading :
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) 1) :=
   AlgebraicGeometry.ProjectiveSpectrum.Proj.projectiveSpace_isInvertible_twistingSheaf
     R (n + 1) 1
+
+/-- **`𝒪(1)` is an ample invertible sheaf on `ℙⁿ_R`, for every commutative ring `R`.** This is
+the sentence the source's proof of the quotient-of-twists clause of [Stacks, Tag 01YS] opens
+with, and it holds for the reason the source gives: projective space is covered by the standard
+affine opens `D₊(Tᵢ)`, which are the nonvanishing loci of the coordinates viewed as global
+sections of `𝒪(1)`. -/
+public theorem isAmple_twistingModule_one_polyGrading :
+    AlgebraicGeometry.Scheme.Modules.IsAmple
+      (AlgebraicGeometry.Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R))
+      (DCAG.ProjTwistSection.twistingModule
+        (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) 1) :=
+  isAmple_twistingModule_one _ (compactSpace_proj_polyGrading R n)
+    (exists_mem_basicOpen_degreeOne_polyGrading R n)
 
 end ProjectiveSpace
 

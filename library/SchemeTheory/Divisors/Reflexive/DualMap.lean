@@ -34,6 +34,7 @@ map of a dual module is always a split monomorphism, and if `F^∨∨` is itself
 
 * `dualPairing_dualMap`: the defining formula for the dual of a morphism.
 * `hom_ext_dualSheaf`: extensionality for morphisms into a dual module.
+* `toDoubleDual_naturality`: the canonical map to the double dual is natural.
 * `dualPairing_terminal`: a section of the dual paired at an object `W` of the slice site is
   the restricted section paired at the terminal object of the slice site over `W.left`.
 
@@ -95,6 +96,42 @@ public theorem hom_ext_dualSheaf {F G : X.Modules} {f g : F ⟶ dualSheaf G}
 public theorem dualMap_comp {F G H : X.Modules} (f : F ⟶ G) (g : G ⟶ H) :
     dualMap (f ≫ g) = dualMap g ≫ dualMap f :=
   hom_ext_dualSheaf (fun _ _ _ _ => rfl)
+
+/-! ### The reflexive hull as a covariant functor -/
+
+/-- The reflexive hull `F^∨∨` of a morphism, covariantly. -/
+public noncomputable def doubleDualMap {F G : X.Modules} (f : F ⟶ G) :
+    dualSheaf (dualSheaf F) ⟶ dualSheaf (dualSheaf G) :=
+  dualMap (dualMap f)
+
+@[simp] public theorem doubleDualMap_id (F : X.Modules) :
+    doubleDualMap (𝟙 F) = 𝟙 (dualSheaf (dualSheaf F)) :=
+  hom_ext_dualSheaf (fun _ _ _ _ => rfl)
+
+public theorem doubleDualMap_comp {F G H : X.Modules} (f : F ⟶ G) (g : G ⟶ H) :
+    doubleDualMap (f ≫ g) = doubleDualMap f ≫ doubleDualMap g := by
+  rw [doubleDualMap, dualMap_comp, dualMap_comp, doubleDualMap, doubleDualMap]
+
+/-! ### Naturality and the triangle identity -/
+
+/-- The canonical map to the double dual is natural. -/
+public theorem toDoubleDual_naturality {F G : X.Modules} (f : F ⟶ G) :
+    f ≫ toDoubleDual G = toDoubleDual F ≫ doubleDualMap f := by
+  refine hom_ext_dualSheaf (fun U x W lam => ?_)
+  have hL : dualPairing (dualSheaf G)
+      (Scheme.Modules.Hom.app (f ≫ toDoubleDual G) U x) W lam =
+      evalAt G lam (G.presheaf.map W.hom.op (Scheme.Modules.Hom.app f U x)) :=
+    toDoubleDual_dualPairing G (Scheme.Modules.Hom.app f U x) W lam
+  have hR : dualPairing (dualSheaf G)
+      (Scheme.Modules.Hom.app (toDoubleDual F ≫ doubleDualMap f) U x) W lam =
+      evalAt G lam (Scheme.Modules.Hom.app f W.left (F.presheaf.map W.hom.op x)) :=
+    (dualPairing_dualMap (dualMap f) (Scheme.Modules.Hom.app (toDoubleDual F) U x) W lam).trans
+      ((toDoubleDual_dualPairing F x W
+          (Scheme.Modules.Hom.app (dualMap f) W.left lam)).trans
+        (dualPairing_dualMap f lam (Over.mk (𝟙 W.left)) (F.presheaf.map W.hom.op x)))
+  rw [hL, hR]
+  exact congrArg (evalAt G (V := W.left) lam)
+    (PresheafOfModules.naturality_apply f.val W.hom.op x).symm
 
 /-! ### Restriction of sections along the slice site -/
 

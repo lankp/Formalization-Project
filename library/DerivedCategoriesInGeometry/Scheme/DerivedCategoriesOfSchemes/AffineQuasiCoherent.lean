@@ -189,7 +189,7 @@ adjoint it wants: [Stacks, Tag 0A8G] needs coproducts indexed by the morphism un
 there is `u + 1`, and those do not exist in `𝒪_X`-modules — the hypothesis is false rather than
 unavailable, which is the whole reason the locally small model exists. Closing
 [Stacks, Tag 0AA2] therefore needs
-`StacksFrontier/AlgebraicGeometry/Duality/ClosedImmersionTwistedInverseImage.lean` transported off
+`Scheme/DualityForSchemes/ClosedImmersionTwistedInverseImage.lean` transported off
 `HasDerivedCategory.standard`, as part (2) of [Stacks, Tag 08D5] recently was, *and* then
 [Stacks, Tag 09IS] for the source of the closed immersion, which is an arbitrary object of
 `FTS S` and not an affine scheme.

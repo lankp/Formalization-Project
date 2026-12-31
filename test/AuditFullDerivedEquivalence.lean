@@ -10,7 +10,7 @@ import DerivedCategoriesAndAlgebraicGeometryFull
 derived categories of schemes
 
 The `#print axioms` lines of the declarations of the modules of
-`library/DerivedCategoriesAndAlgebraicGeometryFull.lean` for
+`library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean` for
 [Bal09, Theorem 7.13]; each must report only `propext`, `Classical.choice` and `Quot.sound`.  It
 needs the full AxiomMath build.
 -/

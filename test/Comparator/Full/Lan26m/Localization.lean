@@ -126,7 +126,7 @@ import TriangulatedCategories.VerdierLocalization.RetractClosure
 /-!
 # The solution of the third-tier comparator for [Lan26m]: the localized direct image
 
-The statements of `Preprints/Full/Lan26m.lean` on indices, dense images and the
+The statements of `preprints/Full/Lan26m.lean` on indices, dense images and the
 functor on the Verdier quotient (Section 3), proved from the library's tagged theorems.
 -/
 

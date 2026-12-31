@@ -79,7 +79,7 @@ import Preliminaries.Categories.Adjunction.Mates
 /-!
 # Integral transforms as morphisms of adjoints: the solution of the comparator for [GL26]
 
-The statements of `Preprints/Full/GL26.lean` on the base change morphisms of integral transforms and
+The statements of `preprints/Full/GL26.lean` on the base change morphisms of integral transforms and
 their mates (Lemmas 10.1 and 10.2 to Remark 10.7), proved from the library's theorems.  This is a
 part of the solution module `Comparator.Full.GL26`.
 

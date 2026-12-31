@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Preprints.Full.GL26b",
+  "challenge_module": "preprints.Full.GL26b",
   "solution_module": "Comparator.Full.GL26b",
   "theorem_names": [
     "GL26b.thm_smoothness",

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/KoszulRegularRightAdjoint/SheafHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -53,5 +53,20 @@ theorem isBoundedBelow_singleFunctor_obj {Y : Scheme.{u}} (M : Y.Modules) :
     DerivedCategoryB.IsBoundedBelow ((DerivedCategory.singleFunctor Y.Modules 0).obj M) :=
   ⟨0, fun n hn => DerivedCategory.isZero_of_isGE (C := Y.Modules)
     ((DerivedCategory.singleFunctor Y.Modules 0).obj M) 0 n hn⟩
+
+/-- `c(𝒪_X) ≅ R𝓗om_{𝒪_X}(𝒪_Z, 𝒪_X)` for a pseudo-coherent closed immersion. -/
+def twistedInverseImageStructureSheafIso (hpc : PseudoCoherent i) :
+    ((twistedInverseImage i (hpushClosedImmersion i)).obj
+        (DerivedPushforward.derivedStructureSheaf X)).obj ≅
+      (LocallySmall.derivedSheafHomExactSupport i).obj
+        (DerivedPushforward.derivedStructureSheaf X).obj :=
+  haveI := LocallySmall.isIso_rightAdjointToDerivedSheafHom_app i (hpushClosedImmersion i)
+    (twistedInverseImage i (hpushClosedImmersion i))
+    (twistedInverseImageAdjunction i (hpushClosedImmersion i)) hpc
+    ⟨DerivedPushforward.derivedStructureSheaf X, isBoundedBelow_singleFunctor_obj _⟩
+  asIso ((LocallySmall.rightAdjointToDerivedSheafHom i (hpushClosedImmersion i)
+    (twistedInverseImage i (hpushClosedImmersion i))
+    (twistedInverseImageAdjunction i (hpushClosedImmersion i))).app
+      (DerivedPushforward.derivedStructureSheaf X))
 
 end DCAG.Duality.KoszulRegular

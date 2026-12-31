@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Curve/Normalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -18,6 +18,12 @@ A scheme locally of finite type over a field is locally Noetherian, and therefor
 quasi-compact open of it has only finitely many irreducible components. That finiteness is
 exactly the hypothesis needed to form the normalization, so the normalization of a locally
 algebraic scheme is defined without further assumptions.
+
+## Main definitions
+
+* `AlgebraicGeometry.normalizationSchemeOverField` is the normalization of a scheme locally of
+  finite type over a field.
+* `AlgebraicGeometry.normalizationOverField` is its normalization morphism.
 
 ## Main results
 
@@ -61,5 +67,17 @@ public theorem finite_irreducibleComponents_of_locallyOfFiniteType
   have : CompactSpace U := (isCompact_iff_compactSpace).mp (by simpa using hU)
   have : IsNoetherian U := IsNoetherian.mk
   exact finite_irreducibleComponents_of_isNoetherian (X := U)
+
+/-- The normalization scheme of a scheme locally of finite type over a field. -/
+public noncomputable abbrev normalizationSchemeOverField
+    (k : Type u) [Field k] {X : Scheme.{u}} (p : X ⟶ Spec (.of k))
+    [LocallyOfFiniteType p] : Scheme.{u} :=
+  X.normalizationScheme (finite_irreducibleComponents_of_locallyOfFiniteType k p)
+
+/-- The normalization morphism of a scheme locally of finite type over a field. -/
+public noncomputable abbrev normalizationOverField
+    (k : Type u) [Field k] {X : Scheme.{u}} (p : X ⟶ Spec (.of k))
+    [LocallyOfFiniteType p] : normalizationSchemeOverField k p ⟶ X :=
+  X.normalization (finite_irreducibleComponents_of_locallyOfFiniteType k p)
 
 end AlgebraicGeometry

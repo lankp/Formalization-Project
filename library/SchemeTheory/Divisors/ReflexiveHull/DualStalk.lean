@@ -7,90 +7,13 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import SchemeTheory.Divisors.Reflexive.ExtensionChain.StalkCriterion
-public import SchemeTheory.Divisors.Reflexive.DualMap
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.Coherent
+public import SchemeTheory.Divisors.ReflexiveHull.Adjunction
 public import Preliminaries.SheavesOfModules.Coherent
-public import SchemeTheory.Divisors.Reflexive.DoubleDual
+public import SchemeTheory.Divisors.ReflexiveHull.StructureSheaf
 public import SchemeTheory.CohomologyOfSchemes.Coherent.LocalHom
 public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationStalk
-public import Preliminaries.MoreOnAlgebra.LocalizedEquiv
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.Regular.RegularSequence
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Preliminaries.CommutativeAlgebra.Depth.Nakayama
-public import Mathlib.Algebra.Module.FinitePresentation
-public import Mathlib.Algebra.Module.LocalizedModule.Exact
-public import Mathlib.Algebra.Module.Torsion.Basic
-public import Mathlib.Algebra.MvPolynomial.Division
-public import Mathlib.Algebra.MvPolynomial.PDeriv
-public import Mathlib.Data.List.TFAE
-public import Mathlib.LinearAlgebra.Dual.Basis
-public import Mathlib.LinearAlgebra.Dual.Lemmas
-public import Mathlib.LinearAlgebra.FreeModule.PID
-public import Mathlib.LinearAlgebra.TensorProduct.Free
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.RingTheory.Adjoin.FG
-public import Mathlib.RingTheory.DedekindDomain.Basic
-public import Mathlib.RingTheory.Ideal.AssociatedPrime.Finiteness
-public import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
-public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
-public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
-public import Mathlib.RingTheory.LocalProperties.Exactness
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Mathlib.RingTheory.Localization.BaseChange
-public import Mathlib.RingTheory.Localization.Finiteness
-public import Mathlib.RingTheory.Localization.FractionRing
-public import Mathlib.RingTheory.Noetherian.Basic
-public import Mathlib.RingTheory.Polynomial.UniqueFactorization
-public import Mathlib.RingTheory.Regular.Flat
-public import Mathlib.RingTheory.TensorProduct.IsBaseChangePi
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.CommutativeAlgebra.Depth.Defs.Defs
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.GroupTheory.GroupAction.Ring
-public import Preliminaries.MoreOnAlgebra.TorsionFree
-public import Mathlib.RingTheory.Ideal.AssociatedPrime.Basic
-public import Mathlib.RingTheory.Localization.Module
-public import Preliminaries.CommutativeAlgebra.Depth.Localization
-public import Preliminaries.CommutativeAlgebra.Depth.ShortExact
-public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Basic
-public import Preliminaries.CommutativeAlgebra.Serre.Criterion
-public import Preliminaries.CommutativeAlgebra.Serre.Defs
-public import Preliminaries.Topology.Dimension.Krull
-public import Mathlib.Algebra.Module.LocalizedModule.AtPrime
-public import Mathlib.RingTheory.TensorProduct.Basic
-public import Preliminaries.CommutativeAlgebra.Depth.Criteria
+public import Preliminaries.MoreOnAlgebra.Reflexive
 public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZero
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
 
@@ -106,7 +29,7 @@ adjunction of [Stacks, Tag 0EBH](https://stacks.math.columbia.edu/tag/0EBH) need
 Consequently the adjunction of Tag 0EBH follows from the *single* remaining assumption that the
 dual of a coherent module is coherent, which is Tag 01Y2 at `𝒢 = 𝒪_X`: that is
 `reflexiveHullAdjunctionOfCoherentDual`, where `reflexiveHullAdjunctionOfDual` of
-`StacksFrontier/AlgebraicGeometry/ReflexiveHull/Adjunction.lean` still needed two.
+`library/SchemeTheory/Divisors/ReflexiveHull/Adjunction.lean` still needed two.
 
 ## Method
 
@@ -215,6 +138,14 @@ public theorem stalkHom_germAt {F G : X.Modules} (f : F ⟶ G) (x : X) (W : X.Op
     stalkHom f x (germAt F W x hxW t) =
       germAt G W x hxW (Scheme.Modules.Hom.app f W t) :=
   stalkMap_germ (f.over ⊤) (Opens.mem_top x) (le_top (a := W)) hxW t
+
+/-- Taking stalks is functorial. -/
+public theorem stalkHom_comp {F G H : X.Modules} (f : F ⟶ G) (g : G ⟶ H) (x : X) :
+    stalkHom (f ≫ g) x = (stalkHom g x).comp (stalkHom f x) := by
+  refine linearMap_ext fun W hxW t => ?_
+  rw [stalkHom_germAt (f ≫ g) x W hxW t, LinearMap.comp_apply,
+    stalkHom_germAt f x W hxW t, stalkHom_germAt g x W hxW _]
+  rfl
 
 /-- `stalkHom f x` is the map that Mathlib's stalk functor on abelian sheaves produces, with its
 `𝒪_{X,x}`-linearity recorded. -/

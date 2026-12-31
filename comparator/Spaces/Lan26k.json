@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Preprints.Spaces.Lan26k",
+  "challenge_module": "preprints.Spaces.Lan26k",
   "solution_module": "Comparator.Spaces.Lan26k",
   "theorem_names": [
     "Lan26k.lem_closed_points_charts",

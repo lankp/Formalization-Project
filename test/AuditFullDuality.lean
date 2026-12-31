@@ -10,7 +10,7 @@ import DerivedCategoriesAndAlgebraicGeometryFull
 functors and mates
 
 The `#print axioms` lines of the declarations of the modules of
-`library/DerivedCategoriesAndAlgebraicGeometryFull.lean` on the
+`library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean` on the
 upper shriek functor of étale morphisms, dualizing complexes, Gorenstein morphisms, relative Serre
 functors, the base change maps of the right adjoint of the direct image and the base change
 morphisms of integral transforms; each must report only `propext`, `Classical.choice` and

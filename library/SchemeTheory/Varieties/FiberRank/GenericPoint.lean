@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiberRank/GenericPoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -24,6 +24,8 @@ statement of Stacks Tag 0AYV mentions the first of them.
 
 ## Main results
 
+* `AlgebraicGeometry.Scheme.Modules.finite_stalk_of_isCoherent`: the stalk of a coherent module
+  at any point is a finite module over the local ring there.
 * `AlgebraicGeometry.Scheme.Modules.free_stalk_genericPoint`: on an integral scheme the stalk at
   the generic point is free, the local ring there being a field.
 * `AlgebraicGeometry.Scheme.Modules.fiberRank_genericPoint_eq_finrank_stalk`: on an integral
@@ -99,6 +101,17 @@ private theorem finrank_eq_add_of_exact (K M₁ M₂ M₃ : Type u) [Field K]
       ← Module.length_eq_finrank K M₃]
     exact Module.length_eq_add_of_exact f g hf hg hfg
   exact_mod_cast h
+
+/-- **The stalk of a coherent module is a finite module over the local ring at the point.**
+Coherence is used only through finiteness of type; no Noetherian hypothesis and no integrality
+are needed. -/
+theorem finite_stalk_of_isCoherent {X : Scheme.{u}} (F : X.Modules) [hF : F.IsCoherent] (x : X) :
+    letI : Module (X.presheaf.stalk x) (F.presheaf.stalk x) :=
+      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
+        (R := X.presheaf) F.val x
+    Module.Finite (X.presheaf.stalk x) (F.presheaf.stalk x) :=
+  have : F.IsFiniteType := hF.isFiniteType
+  _root_.SheafOfModules.finite_stalk X.sheaf F x
 
 /-- **On an integral scheme the stalk at the generic point is free**, the local ring there being
 the function field. -/

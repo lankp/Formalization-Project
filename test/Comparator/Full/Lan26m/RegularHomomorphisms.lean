@@ -118,7 +118,7 @@ import Preliminaries.MoreOnAlgebra.GRing.StrictHenselizationCompletion
 /-!
 # The solution of the third-tier comparator for [Lan26m]: regular homomorphisms
 
-The statements of `Preprints/Full/Lan26m.lean` on regular homomorphisms of local
+The statements of `preprints/Full/Lan26m.lean` on regular homomorphisms of local
 rings (Lemma 9.33),
 proved from the library's tagged theorems.
 -/

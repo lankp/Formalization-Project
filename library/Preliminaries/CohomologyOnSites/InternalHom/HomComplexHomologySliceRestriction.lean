@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/HomComplexHomologySliceRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -38,6 +38,9 @@ objects, and the comparison for the Ext sheaves,
 
 * `AlgebraicGeometry.RingedSite.sheafHomHomologyOverIso_hom`: the comparison written out as the
   composite of the two isomorphisms it is built from.
+* `AlgebraicGeometry.RingedSite.sheafHomHomologyOverIso_natural`: it is natural in both
+  variables, which is what makes it *the* comparison rather than an unspecified isomorphism of
+  the two sheaves.
 * `AlgebraicGeometry.RingedSite.map_homologyπ_sheafHomHomologyOverIso` and its form on local
   sections `AlgebraicGeometry.RingedSite.sheafHomHomologyOverIso_hom_app_homologyπ`: **the
   comparison carries the class of a cocycle to the class of the corresponding cocycle.** Without
@@ -142,6 +145,46 @@ theorem sheafHomHomologyOverIso_hom
           (sheafHomComplex X K M).obj ≫
         HomologicalComplex.homologyMap (sheafHomRestrictionComplexIso X U K M).hom n :=
   rfl
+
+/-- **The comparison is natural in both variables.** Restricting the map of cohomology sheaves
+induced by `f : K' ⟶ K` and `g : M ⟶ M'` gives the map induced by the restrictions of `f` and
+`g`. -/
+theorem sheafHomHomologyOverIso_natural
+    {K K' M M' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ} (f : K' ⟶ K) (g : M ⟶ M')
+    (n : ℤ) :
+    (SheafOfModules.overFunctor.{u} (ringSheaf X.O) U).map
+          (HomologicalComplex.homologyMap (homMap X f g) n) ≫
+        (sheafHomHomologyOverIso X U K' M' n).hom =
+      (sheafHomHomologyOverIso X U K M n).hom ≫
+        HomologicalComplex.homologyMap
+          (homMap (X.over U)
+            (((SheafOfModules.overFunctor.{u} (ringSheaf X.O) U).mapHomologicalComplex
+              (ComplexShape.up ℤ)).map f)
+            (((SheafOfModules.overFunctor.{u} (ringSheaf X.O) U).mapHomologicalComplex
+              (ComplexShape.up ℤ)).map g)) n := by
+  have hnat : (SheafOfModules.overFunctor.{u} (ringSheaf X.O) U).map
+          (HomologicalComplex.homologyMap (homMap X f g) n) ≫
+        (DCAG.Homology.exactHomologyIso
+          (SheafOfModules.overFunctor.{u} (ringSheaf X.O) U) n).inv.app
+            (sheafHomComplex X K' M').obj =
+      (DCAG.Homology.exactHomologyIso
+          (SheafOfModules.overFunctor.{u} (ringSheaf X.O) U) n).inv.app
+            (sheafHomComplex X K M).obj ≫
+        HomologicalComplex.homologyMap
+          (((SheafOfModules.overFunctor.{u} (ringSheaf X.O) U).mapHomologicalComplex
+            (ComplexShape.up ℤ)).map (homMap X f g)) n :=
+    (DCAG.Homology.exactHomologyIso
+      (SheafOfModules.overFunctor.{u} (ringSheaf X.O) U) n).inv.naturality (homMap X f g)
+  refine (congrArg (_ ≫ ·) (sheafHomHomologyOverIso_hom X U K' M' n)).trans ?_
+  refine (Category.assoc _ _ _).symm.trans ?_
+  refine (congrArg (· ≫ _) hnat).trans ?_
+  refine (Category.assoc _ _ _).trans ?_
+  refine (congrArg (_ ≫ ·) (HomologicalComplex.homologyMap_comp _ _ n).symm).trans ?_
+  refine (congrArg (_ ≫ HomologicalComplex.homologyMap · n)
+    (sheafHomRestrictionComplexIso_natural X U f g)).trans ?_
+  refine (congrArg (_ ≫ ·) (HomologicalComplex.homologyMap_comp _ _ n)).trans ?_
+  exact (Category.assoc _ _ _).symm.trans
+    (congrArg (· ≫ _) (sheafHomHomologyOverIso_hom X U K M n).symm)
 
 /-! ### The comparison on a class of a cocycle
 

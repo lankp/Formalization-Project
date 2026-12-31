@@ -78,7 +78,7 @@ import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.FiniteTorDimension
 /-!
 # Relatively perfect complexes: the solution of the comparator for [GL26]
 
-The statements of `Preprints/Full/GL26.lean` on relatively perfect complexes (Section 4), proved
+The statements of `preprints/Full/GL26.lean` on relatively perfect complexes (Section 4), proved
 from the library's tagged theorems.  This is a part of the solution module
 `Comparator.Full.GL26`.
 

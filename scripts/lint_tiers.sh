@@ -42,13 +42,14 @@ fi
 # put next to the library's, and removed at the end.
 tmp=$(mktemp -d); O=.lake/build/lib/lean; PARTS=()
 trap 'rm -rf -- "$tmp" "${PARTS[@]/#/$O/}"' EXIT
-sed '1d; s/\t.*//' results/axiommath-files.tsv > "$tmp/taken"
+grep -rlE --include='*.lean' '^(From|Added to) AxiomMath/Stacks \(' library | sed 's|^library/||; s/\.lean$//; s|/|.|g' > "$tmp/taken"
 # The modules that must be loaded: the imports of the roots, and for the whole library every file.
 for r in "${ROOTS[@]}"; do
-  cat "library/${r//.//}.lean" $([ ! -d "library/$r" ] || find "library/$r" -name '*.lean')
+  f="library/${r//.//}"; [ -f "$f.lean" ] || f="library/lean/$r"
+  cat "$f.lean" $([ ! -d "$f" ] || find "$f" -name '*.lean')
 done | sed -nE 's/^(public )?import (.*)/\2/p' | grep -vE '^DerivedCategoriesAndAlgebraicGeometry(Spaces|Full)?(\.|$)' > "$tmp/modules"
 if [ ${#ROOTS[@]} -eq 4 ]; then
-  find library -mindepth 2 -name '*.lean' -not -path 'library/DerivedCategoriesAndAlgebraicGeometry*' | sed 's|^library/||; s/\.lean$//; s|/|.|g' | grep -vxFf "$tmp/taken" >> "$tmp/modules"
+  find library -mindepth 2 -name '*.lean' -not -path 'library/lean/*' | sed 's|^library/||; s/\.lean$//; s|/|.|g' | grep -vxFf "$tmp/taken" >> "$tmp/modules"
 fi
 mapfile -t PARTS < <(cut -d. -f1 "$tmp/modules" | sort -u | sed 's|$|/LintTiers.olean|')
 cat > "$tmp/LintTiers.lean" <<'LEAN'

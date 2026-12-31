@@ -88,7 +88,7 @@ import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.FiniteTorDimension
 /-!
 # The solution of the third-tier comparator for [GL26]: duality
 
-The statements of `Preprints/Full/GL26.lean` on the functors `f^×` and `f^!`, proved from the
+The statements of `preprints/Full/GL26.lean` on the functors `f^×` and `f^!`, proved from the
 library's tagged theorems.
 -/
 

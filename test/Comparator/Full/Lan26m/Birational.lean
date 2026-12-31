@@ -117,7 +117,7 @@ import TopicsForDerivedCategoriesInGeometry.Perfectness.RegularPullback
 /-!
 # The solution of the third-tier comparator for [Lan26m]: birational morphisms
 
-The statements of `Preprints/Full/Lan26m.lean` on birational morphisms, the permanence of
+The statements of `preprints/Full/Lan26m.lean` on birational morphisms, the permanence of
 the condition on the unit and pullbacks from regular spaces (Section 8), proved from the library's
 tagged theorems.
 -/

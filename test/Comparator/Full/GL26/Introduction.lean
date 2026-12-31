@@ -82,7 +82,7 @@ import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.FourierM
 /-!
 # The introduction: the solution of the comparator for [GL26]
 
-The statements of `Preprints/Full/GL26.lean` on the introduction, proved from the library's tagged
+The statements of `preprints/Full/GL26.lean` on the introduction, proved from the library's tagged
 theorems.  This is a part of the solution module `Comparator.Full.GL26`.
 
 ## References

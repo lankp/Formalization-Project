@@ -45,7 +45,7 @@ recorded: the comparison was known to be natural in the module
 naturality squares through `derivedToOrdinaryPullbackSingle` at the
 `SheafOfModules (structureSheafRing _)` spelling runs into a deterministic `isDefEq` timeout; see
 the implementation notes of
-`StacksFrontier/AlgebraicGeometry/TopDegreeBaseChange/DerivedPullbackSingleNaturality.lean` and of
+`library/SchemeTheory/LimitsOfSchemes/DerivedPullbackSingleNaturality.lean` and of
 `library/SchemeTheory/LimitsOfSchemes/TopDegreePullbackIdentity.lean`.  The chase
 below is five naturality squares long, so it is carried out over variables, where the categories
 are abstract, and instantiated by a single term.

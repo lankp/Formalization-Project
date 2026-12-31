@@ -56,6 +56,16 @@ section Support
 
 variable (X : Scheme.{u}) (x : X)
 
+/-- A point lies in the support of a sheaf of `𝒪_X`-modules exactly when the stalk there is
+nonzero. -/
+theorem mem_supp_iff_not_isZero_stalkFunctor (M : X.Modules) (y : X) :
+    y ∈ SheafOfModules.supp M ↔
+      ¬ IsZero ((SheafOfModules.stalkFunctor X.ringCatSheaf y).obj M) := by
+  refine (SheafOfModules.mem_supp_iff_nontrivial_stalk (R := X.ringCatSheaf) M y).trans ?_
+  refine Iff.trans ?_ (not_congr (SheafOfModules.isZero_stalkFunctor_obj_iff
+    X.ringCatSheaf y M).symm)
+  rw [AddCommGrpCat.isZero_iff_subsingleton, not_subsingleton_iff_nontrivial]
+
 /-- The stalk of the residue-field skyscraper at `x` is `κ(x)`, which is nonzero. -/
 theorem not_isZero_stalkFunctor_residueFieldSkyscraperSheaf :
     ¬ IsZero ((SheafOfModules.stalkFunctor X.ringCatSheaf x).obj

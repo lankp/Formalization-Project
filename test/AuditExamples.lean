@@ -477,3 +477,14 @@ The `#print axioms` lines of the main results of
 -- The powers of the maximal ideal
 -- (`FourierMukaiTheory/Examples/DirectImageLocalization/AcyclicChain.lean`)
 #print axioms DCAG.DirectImageLocalization.isAcyclicChain_pow_maximalIdeal
+-- The conductor criterion: discrete valuation rings
+-- (`FourierMukaiTheory/Examples/Duality/ConductorCriterion.lean`)
+#print axioms DCAG.Examples.range_evalOne_eq_span_nonVacuity
+-- The affine line as a toric variety
+-- (`FourierMukaiTheory/Examples/Toric/AffineLine.lean`)
+#print axioms DCAG.Toric.isOpenImmersion_affineLine
+#print axioms DCAG.Toric.isToricVariety_affineLine
+-- A torus as a toric variety
+-- (`FourierMukaiTheory/Examples/Toric/Torus.lean`)
+#print axioms DCAG.Toric.isSplitTorus_splitTorus
+#print axioms DCAG.Toric.isToricVariety_id

@@ -27,6 +27,9 @@ G-unramified exactly when it is locally of finite presentation.
 * `AlgebraicGeometry.unramified_iff_locallyOfFiniteType_and_isZero_relativeDifferentials`: a
   morphism is unramified if and only if it is locally of finite type and its sheaf of relative
   differentials is zero.
+* `AlgebraicGeometry.Scheme.Hom.isZero_relativeDifferentials_of_mono`: the sheaf of relative
+  differentials of a monomorphism is zero; the special case of an immersion is
+  `AlgebraicGeometry.Scheme.Hom.isZero_relativeDifferentials_of_isImmersion`.
 
 ## References
 
@@ -69,6 +72,12 @@ theorem formallyUnramified_iff_isZero_relativeDifferentials (f : X ⟶ S) :
     FormallyUnramified f ↔ IsZero (relativeDifferentials f) :=
   ⟨fun _ ↦ isZero_relativeDifferentials_of_formallyUnramified f,
     formallyUnramified_of_isZero_relativeDifferentials f⟩
+
+/-- The sheaf of relative differentials of a monomorphism of schemes is a zero object. -/
+@[stacks 01UY]
+theorem isZero_relativeDifferentials_of_mono (f : X ⟶ S) [Mono f] :
+    IsZero (relativeDifferentials f) :=
+  (formallyUnramified_iff_isZero_relativeDifferentials f).mp inferInstance
 
 end AlgebraicGeometry.Scheme.Hom
 

@@ -81,7 +81,7 @@ import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.MonoidalPseudofu
 /-!
 # Pullback and pushforward on `D_qc`: the solution of the comparator for [GL26]
 
-The statements of `Preprints/Full/GL26.lean` on the adjoint pair of the derived pullback and the
+The statements of `preprints/Full/GL26.lean` on the adjoint pair of the derived pullback and the
 derived direct image on `D_qc` (Lemma 2.13), proved from the library's tagged theorems.  This is a
 part of the solution module `Comparator.Full.GL26`.
 

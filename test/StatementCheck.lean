@@ -53,3 +53,27 @@ Regenerate after an intentional change:
 #print axioms
     DCAG.CategoricalPreliminaries.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence
 #print axioms DCAG.CategoricalPreliminaries.existsUnique_unitTransnatural
+#check @AlgebraicGeometry.Scheme.Modules.locallyConstantShift
+#check @AlgebraicGeometry.Scheme.Modules.stalkImage
+#check @DCAG.FieldKernels.fst_graphMap_apply
+#check @DCAG.FieldKernels.functionFieldEquiv
+#check @DCAG.FieldKernels.genericGraphPoint
+#check @DCAG.FieldKernels.snd_graphMap_apply
+#check @DCAG.Toric.IsRationalCone.closure_dualMonoid
+#check @DCAG.Toric.IsRationalCone.existsUnique_isRayGenerator
+#check @DCAG.Toric.IsRationalCone.exists_add_nsmul_mem_dualMonoid
+#check @DCAG.Toric.IsRationalCone.nonempty_positiveCharacters
+#check @DCAG.Toric.IsRayGenerator
+#check @DCAG.Toric.positiveCharacters
+#print axioms AlgebraicGeometry.Scheme.Modules.locallyConstantShift
+#print axioms AlgebraicGeometry.Scheme.Modules.stalkImage
+#print axioms DCAG.FieldKernels.fst_graphMap_apply
+#print axioms DCAG.FieldKernels.functionFieldEquiv
+#print axioms DCAG.FieldKernels.genericGraphPoint
+#print axioms DCAG.FieldKernels.snd_graphMap_apply
+#print axioms DCAG.Toric.IsRationalCone.closure_dualMonoid
+#print axioms DCAG.Toric.IsRationalCone.existsUnique_isRayGenerator
+#print axioms DCAG.Toric.IsRationalCone.exists_add_nsmul_mem_dualMonoid
+#print axioms DCAG.Toric.IsRationalCone.nonempty_positiveCharacters
+#print axioms DCAG.Toric.IsRayGenerator
+#print axioms DCAG.Toric.positiveCharacters

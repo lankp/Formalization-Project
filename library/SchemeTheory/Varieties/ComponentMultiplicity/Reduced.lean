@@ -59,7 +59,7 @@ isomorphism. So the base case is exactly the statement that `AlgebraicGeometry.c
 invariant under an isomorphism of schemes over the base — the companion, across an isomorphism of
 *schemes*, of `AlgebraicGeometry.curveDegree_eq_of_iso`, which is invariance across an isomorphism
 of *modules* on one scheme. That companion is `AlgebraicGeometry.curveDegree_pullback` of
-`StacksFrontier.AlgebraicGeometry.EulerCharIso.SchemeIsoDegree`, and
+`SchemeTheory.Varieties.EulerCharIso.SchemeIsoDegree`, and
 `DCAG.AlgebraicGeometry.ComponentDegrees.curveDegree_eq_finsum_componentDegree_of_isIntegral` of
 `StacksFrontier.AlgebraicGeometry.ComponentMultiplicity.Integral` is the base case assembled from it
 and the two halves above.

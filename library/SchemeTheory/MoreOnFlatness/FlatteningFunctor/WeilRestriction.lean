@@ -7,9 +7,9 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationCokernel
-public import Preliminaries.SheavesOfModules.FinitePresentationWitness.Basic
 public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionCoherentImage.Basic
 public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Divisors.FinitePresentationWitness.Basic
 public import SchemeTheory.MoreOnFlatness.FlatteningFunctor.IsoLocusAffineTests
 public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionTFAE.Basic
 public import SchemeTheory.MorphismsOfSchemes.FinitePresentation.Basic

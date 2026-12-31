@@ -950,6 +950,16 @@ public noncomputable def derivedTensorProductRightUnitorIso
         ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)) ≅ K :=
   (canonicalDerivedTensorProduct R).rightUnitor.app K
 
+/-- The canonical isomorphism `K ⊗ᴸ L ≅ L ⊗ᴸ K`, functorial in both derived
+complexes. Its K-flat representatives are the signed swaps specified by
+`canonicalSymmetricDerivedTensorProduct.braiding.isKoszul`. -/
+@[ega "III 6.3.5" "Remark 6.3.5(i)", ega "III 6.7.13" "special case"]
+public noncomputable def derivedTensorProductCommIso
+    [HasDerivedCategory (ModuleCat.{u} R)] (K L : DerivedCat R) :
+    ((canonicalDerivedTensorProductFunctor R).obj K).obj L ≅
+      ((canonicalDerivedTensorProductFunctor R).obj L).obj K :=
+  ((derivedTensorProductKoszulBraiding R).iso.app K).app L
+
 /-! #### Associativity -/
 
 private lemma kFlatComplexes_isMonoidal (R : Type u) [CommRing R] :

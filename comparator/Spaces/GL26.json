@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Preprints.Spaces.GL26",
+  "challenge_module": "preprints.Spaces.GL26",
   "solution_module": "Comparator.Spaces.GL26",
   "theorem_names": [
     "GL26.lem_factor_residual_gerbes",

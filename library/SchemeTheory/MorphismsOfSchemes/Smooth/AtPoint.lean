@@ -30,6 +30,9 @@ prescribed affine neighbourhood of the image — by a standard smooth one.
   neighbourhoods and the induced smooth ring homomorphism.
 * `InfinitesimalLifting.smoothAt_iff_exists_affine_isStandardSmooth` characterizes smoothness at a
   point by a standard smooth restriction over any prescribed affine neighbourhood of the image.
+* `InfinitesimalLifting.smooth_iff_forall_smoothAt` and
+  `InfinitesimalLifting.smooth_of_forall_smoothAt` globalize smoothness at every point to
+  smoothness of the morphism.
 
 ## Implementation notes
 
@@ -197,5 +200,19 @@ public lemma smoothAt_iff_exists_affine_isStandardSmooth
       ⟨U, V, hU, hV, hxU, hUV,
         (RingHom.isStandardSmooth_respectsIso.arrow_mk_iso_iff
           (arrowResLEAppIso f V U hUV)).mp hs |>.smooth⟩
+
+/-- **A morphism of schemes is smooth if and only if it is smooth at every point of its source.**
+The neighbourhoods witnessing smoothness at the individual points cover the source, and
+smoothness is local on the source. -/
+@[ega "IV 17.3.7" "partial"]
+public theorem smooth_iff_forall_smoothAt {X S : Scheme.{u}} (f : X ⟶ S) :
+    Smooth f ↔ ∀ x : X, InfinitesimalLifting.SmoothAt f x := by
+  refine ⟨fun hf x => @smoothAt_of_smooth X S f hf x, fun hf => ?_⟩
+  choose U hxU hU using hf
+  have : IsZariskiLocalAtSource (@Smooth.{u}) :=
+    HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Smooth)
+  refine IsZariskiLocalAtSource.of_iSup_eq_top (P := @Smooth.{u}) U ?_ fun x => ?_
+  · exact eq_top_iff.2 fun x _ => TopologicalSpace.Opens.mem_iSup.2 ⟨x, hxU x⟩
+  · exact smooth_ι_comp_of_smooth_resLE f (U x) (hU x)
 
 end InfinitesimalLifting

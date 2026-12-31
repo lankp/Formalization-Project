@@ -10,7 +10,7 @@ import DerivedCategoriesAndAlgebraicGeometryFull
 proper morphism
 
 The `#print axioms` lines of the declarations of the modules of
-`library/DerivedCategoriesAndAlgebraicGeometryFull.lean` for
+`library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean` for
 [Lan26m]: birational morphisms, the dimension of the fibres, and the localization given by the
 direct image along a proper morphism; each must report only `propext`, `Classical.choice` and
 `Quot.sound`.  It needs the full AxiomMath build.

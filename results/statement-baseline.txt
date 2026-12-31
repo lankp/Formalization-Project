@@ -177,3 +177,73 @@ DCAG.CategoricalPreliminaries.Triang.instBicategory : CategoryTheory.Bicategory
  Classical.choice,
  Quot.sound]
 'DCAG.CategoricalPreliminaries.existsUnique_unitTransnatural' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AlgebraicGeometry.Scheme.Modules.locallyConstantShift : {Z : AlgebraicGeometry.Scheme} →
+  Z.Modules → LocallyConstant ↥Z ℤ → DerivedCategory Z.Modules
+@AlgebraicGeometry.Scheme.Modules.stalkImage : {Z : AlgebraicGeometry.Scheme} →
+  (M : Z.Modules) → {x z : ↥Z} → x ⤳ z → AddSubgroup ↑(M.presheaf.stalk x)
+@DCAG.FieldKernels.fst_graphMap_apply : ∀ {S U Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ S} {f₂ : Y₂ ⟶ S}
+  {i : U ⟶ Y₁} {φ : U ⟶ Y₂} (w : CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁)
+  (u : ↥U), (CategoryTheory.Limits.pullback.fst f₁ f₂) ((DCAG.FieldKernels.graphMap w) u) = i u
+@DCAG.FieldKernels.functionFieldEquiv : {U Y₁ Y₂ : AlgebraicGeometry.Scheme} →
+  [inst : AlgebraicGeometry.IsIntegral U] →
+    [inst_1 : AlgebraicGeometry.IsIntegral Y₁] →
+      (i : U ⟶ Y₁) →
+        (φ : U ⟶ Y₂) →
+          [AlgebraicGeometry.IsOpenImmersion i] →
+            [AlgebraicGeometry.IsOpenImmersion φ] → ↑(Y₂.presheaf.stalk (φ (genericPoint ↥U))) ≃+* ↑Y₁.functionField
+@DCAG.FieldKernels.genericGraphPoint : {U Y₁ Y₂ : AlgebraicGeometry.Scheme} →
+  [AlgebraicGeometry.IsIntegral U] →
+    [inst : AlgebraicGeometry.IsIntegral Y₁] →
+      {i : U ⟶ Y₁} →
+        {φ : U ⟶ Y₂} →
+          [AlgebraicGeometry.IsOpenImmersion i] →
+            {S : AlgebraicGeometry.Scheme} →
+              {f₁ : Y₁ ⟶ S} →
+                {f₂ : Y₂ ⟶ S} →
+                  CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁ →
+                    (AlgebraicGeometry.Spec Y₁.functionField ⟶ CategoryTheory.Limits.pullback f₁ f₂)
+@DCAG.FieldKernels.snd_graphMap_apply : ∀ {S U Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ S} {f₂ : Y₂ ⟶ S}
+  {i : U ⟶ Y₁} {φ : U ⟶ Y₂} (w : CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁)
+  (u : ↥U), (CategoryTheory.Limits.pullback.snd f₁ f₂) ((DCAG.FieldKernels.graphMap w) u) = φ u
+@DCAG.Toric.IsRationalCone.closure_dualMonoid : ∀ {K : Type u_1} [inst : Field K] [inst_1 : LinearOrder K]
+  [inst_2 : IsStrictOrderedRing K] {M : Type u_2} [inst_3 : AddCommGroup M]
+  {σ : PointedCone K (TensorProduct ℤ K (Module.Dual ℤ M))} [Module.Free ℤ M] [Module.Finite ℤ M] [Archimedean K],
+  DCAG.Toric.IsRationalCone σ → AddSubgroup.closure ↑(DCAG.Toric.dualMonoid σ) = ⊤
+@DCAG.Toric.IsRationalCone.existsUnique_isRayGenerator : ∀ {K : Type u_1} [inst : Field K] [inst_1 : LinearOrder K]
+  [inst_2 : IsStrictOrderedRing K] {M : Type u_2} [inst_3 : AddCommGroup M]
+  {σ F : PointedCone K (TensorProduct ℤ K (Module.Dual ℤ M))},
+  DCAG.Toric.IsRationalCone σ →
+    F.IsFaceOf σ →
+      Module.finrank K ↥(Submodule.span K ↑F) = 1 → ∃! w, DCAG.Toric.IsRayGenerator σ w ∧ K ∙₊ 1 ⊗ₜ[ℤ] w = F
+@DCAG.Toric.IsRationalCone.exists_add_nsmul_mem_dualMonoid : ∀ {K : Type u_1} [inst : Field K] [inst_1 : LinearOrder K]
+  [inst_2 : IsStrictOrderedRing K] {M : Type u_2} [inst_3 : AddCommGroup M]
+  {σ : PointedCone K (TensorProduct ℤ K (Module.Dual ℤ M))},
+  DCAG.Toric.IsRationalCone σ →
+    ∀ {u : M}, u ∈ DCAG.Toric.positiveCharacters σ → ∀ (u' : M), ∃ b, u' + b • u ∈ DCAG.Toric.dualMonoid σ
+@DCAG.Toric.IsRationalCone.nonempty_positiveCharacters : ∀ {K : Type u_1} [inst : Field K] [inst_1 : LinearOrder K]
+  [inst_2 : IsStrictOrderedRing K] {M : Type u_2} [inst_3 : AddCommGroup M]
+  {σ : PointedCone K (TensorProduct ℤ K (Module.Dual ℤ M))} [Module.Free ℤ M] [Module.Finite ℤ M] [Archimedean K],
+  DCAG.Toric.IsRationalCone σ → (DCAG.Toric.positiveCharacters σ).Nonempty
+@DCAG.Toric.IsRayGenerator : {K : Type u_1} →
+  [inst : Field K] →
+    [inst_1 : LinearOrder K] →
+      [inst_2 : IsStrictOrderedRing K] →
+        {M : Type u_2} →
+          [inst_3 : AddCommGroup M] → PointedCone K (TensorProduct ℤ K (Module.Dual ℤ M)) → Module.Dual ℤ M → Prop
+@DCAG.Toric.positiveCharacters : {K : Type u_1} →
+  [inst : Field K] →
+    [inst_1 : LinearOrder K] →
+      [inst_2 : IsStrictOrderedRing K] →
+        {M : Type u_2} → [inst_3 : AddCommGroup M] → PointedCone K (TensorProduct ℤ K (Module.Dual ℤ M)) → Set M
+'AlgebraicGeometry.Scheme.Modules.locallyConstantShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgebraicGeometry.Scheme.Modules.stalkImage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.fst_graphMap_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.functionFieldEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.genericGraphPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.snd_graphMap_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.IsRationalCone.closure_dualMonoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.IsRationalCone.existsUnique_isRayGenerator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.IsRationalCone.exists_add_nsmul_mem_dualMonoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.IsRationalCone.nonempty_positiveCharacters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.IsRayGenerator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.positiveCharacters' depends on axioms: [propext, Classical.choice, Quot.sound]

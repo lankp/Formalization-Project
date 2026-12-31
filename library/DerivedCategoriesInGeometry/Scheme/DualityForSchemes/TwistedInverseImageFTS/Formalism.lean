@@ -6,16 +6,8 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.Unique
-public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
-public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
-public import Mathlib.CategoryTheory.Adjunction.Parametrized
-public import Mathlib.CategoryTheory.Whiskering
-public import Preliminaries.Categories.Monoidal.InvertibleObject
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GlueingDualizingComplexes
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.NormalizedDualizingTransitivity
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexScheme
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.TwistedInverseImage.QuasiCoherentPullback
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Associativity
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekAffineComparison.OpenImmersionRestriction
 
@@ -37,6 +29,9 @@ provides.
   attached to a compactification of every shriekable morphism. The functors are those of
   [Stacks, Tag 0A9Y], the comparisons those of [Stacks, Tag 0ATX] and the coherence is
   `DCAG.Duality.upperShriekFactorIso_assoc`.
+* `DCAG.Duality.UpperShriek.shriekOfIsoOfIsProper`: for proper `f`, `f^!` is the right adjoint
+  `a` of `Rf_*` on `D⁺_QCoh`, and `DCAG.Duality.UpperShriek.twistedInverseImageObjIsoOfIsProper`,
+  the resulting `a(ω_Y^•) ≅ ω_X^•` of [Stacks, Tag 0AUD] for schemes separated over the base.
 * `DCAG.Duality.UpperShriek.shriekOfIsoOfIsOpenImmersion`: for an open immersion `j`, `j^!` is
   restriction on `D⁺_QCoh` at any compactification ([Stacks, Tag 0AU0]).
 
@@ -140,6 +135,31 @@ def ofCompactifications :
   factorIso_assoc efg egh ek ek' hf hg hh hfg hgh hk K :=
     factorIsoOf_assoc c efg egh ek ek' hf hg hh hfg hgh hk K
 
+/-- **For a proper shriekable `f`, `f^!` is the right adjoint `a` of `Rf_*`** on `D⁺_QCoh`
+([Stacks, Tag 0AA0] and the definition of [Stacks, Tag 0A9Y]): `f^!` at `c f` is `f^!` at the
+identity compactification, which is `a`. -/
+def shriekOfIsoOfIsProper {X Y : Scheme.{u}} (f : X ⟶ Y) (hf : IsShriekable f) [IsProper f] :
+    haveI := hf.target_noetherian
+    haveI := hf.source_noetherian
+    shriekOf c f hf ⋙ ObjectProperty.ι _ ≅
+      ObjectProperty.ι _ ⋙
+        twistedInverseImage f (isQuasicoherent_homology_derivedPushforward_of_qcqs f) :=
+  haveI := hf.target_noetherian
+  haveI := hf.source_noetherian
+  haveI : IsProper (ftsHomOf f hf.separatedFiniteType (isSeparatedFiniteType_id Y)
+    (Category.comp_id f)).left := inferInstanceAs (IsProper f)
+  Functor.isoWhiskerRight (DominatingCompactification.upperShriekPlusIso
+      (ftsHomOf f hf.separatedFiniteType (isSeparatedFiniteType_id Y) (Category.comp_id f))
+      (c f hf) (properCompactification
+        (ftsHomOf f hf.separatedFiniteType (isSeparatedFiniteType_id Y) (Category.comp_id f))))
+      (ObjectProperty.ι _) ≪≫
+    upperShriekPlusCompιIso
+      (ftsHomOf f hf.separatedFiniteType (isSeparatedFiniteType_id Y) (Category.comp_id f))
+      (properCompactification
+        (ftsHomOf f hf.separatedFiniteType (isSeparatedFiniteType_id Y) (Category.comp_id f))) ≪≫
+    Functor.isoWhiskerLeft (ObjectProperty.ι _) (upperShriekProperIso
+      (ftsHomOf f hf.separatedFiniteType (isSeparatedFiniteType_id Y) (Category.comp_id f)))
+
 /-- **For a shriekable open immersion `j`, `j^!` is restriction** on `D⁺_QCoh`, at the
 compactification `c j` ([Stacks, Tag 0AU0] together with [Stacks, Tag 0AA0]). -/
 def shriekOfIsoOfIsOpenImmersion {X Y : Scheme.{u}} (j : X ⟶ Y) (hj : IsShriekable j)
@@ -160,6 +180,26 @@ def shriekOfIsoOfIsOpenImmersion {X Y : Scheme.{u}} (j : X ⟶ Y) (hj : IsShriek
         (ftsHomOf j hj.separatedFiniteType (isSeparatedFiniteType_id Y) (Category.comp_id j))) ≪≫
     Functor.isoWhiskerLeft (ObjectProperty.ι _) (upperShriekIsoRestrictOfOpenImmersion
       (ftsHomOf j hj.separatedFiniteType (isSeparatedFiniteType_id Y) (Category.comp_id j)))
+
+/-- **[Stacks, Tag 0AUD] for schemes separated over the base, for the upper shriek functors of
+compactifications.** Let `f : X ⟶ Y` be proper, `q : Y ⟶ S` and `p = f ≫ q` separated of finite
+type over a Noetherian `S`, and `a` the right adjoint of `Rf_*` ([Stacks, Tag 0A9E]). If
+`ω_X^• ≅ p^!ω_S^•` and `ω_Y^• ≅ q^!ω_S^•`, then `a(ω_Y^•) ≅ ω_X^•`. -/
+def twistedInverseImageObjIsoOfIsProper {X Y S : Scheme.{u}} {f : X ⟶ Y} {q : Y ⟶ S}
+    {p : X ⟶ S} (hfq : f ≫ q = p) (hf : IsShriekable f) (hq : IsShriekable q)
+    (hp : IsShriekable p) [IsProper f] (ωS : quasiCoherentDerivedCategoryPlusOfModel S)
+    {ωX : quasiCoherentDerivedCategoryPlusOfModel X}
+    {ωY : quasiCoherentDerivedCategoryPlusOfModel Y}
+    (nX : ωX ≅ (shriekOf c p hp).obj ωS) (nY : ωY ≅ (shriekOf c q hq).obj ωS) :
+    haveI := hf.target_noetherian
+    haveI := hf.source_noetherian
+    (twistedInverseImage f (isQuasicoherent_homology_derivedPushforward_of_qcqs f)).obj ωY.obj ≅
+      ωX.obj :=
+  haveI := hf.target_noetherian
+  haveI := hf.source_noetherian
+  (shriekOfIsoOfIsProper c f hf).symm.app ωY ≪≫
+    (ObjectProperty.ι _).mapIso (dualizingIsoRightAdjointObj (ofCompactifications c) hfq hf hq hp
+      (Iso.refl _) ωS nX nY)
 
 end UpperShriek
 

@@ -117,7 +117,7 @@ import SchemeTheory.MorphismsOfSchemes.CyclicCover.Invariants
 /-!
 # The solution of the third-tier comparator for [Lan26m]: invariants of cyclic covers
 
-The statements of `Preprints/Full/Lan26m.lean` on invariants of cyclic covers
+The statements of `preprints/Full/Lan26m.lean` on invariants of cyclic covers
 (Lemma 9.36),
 proved from the library's tagged theorems.
 -/

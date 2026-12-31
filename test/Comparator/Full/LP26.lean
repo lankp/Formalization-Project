@@ -16,7 +16,7 @@ import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.OpenPushfo
 /-!
 # The solution of the third-tier comparator for [LP26]
 
-Each statement of `Preprints/Full/LP26.lean`, proved from the library's tagged theorems: the
+Each statement of `preprints/Full/LP26.lean`, proved from the library's tagged theorems: the
 solution module of `comparator/Full/LP26.json`.
 
 ## References

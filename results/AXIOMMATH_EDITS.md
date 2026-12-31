@@ -2,7 +2,7 @@
 
 The corrections made to AxiomMath/Stacks at commit `f56a316` before its files were taken into `library/`: they make a
 definition or statement say what the Stacks Project says, or only make it cheaper to check.  Files are named by their path in
-AxiomMath's repository; [`axiommath-files.tsv`](axiommath-files.tsv) gives the module of each, and `git log` the later changes.
+AxiomMath's repository; `git log` has the later changes.
 
 | file | declaration | change | why (Stacks tag) | in upstream |
 |---|---|---|---|---|

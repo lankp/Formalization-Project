@@ -12,9 +12,7 @@ import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Finite
 public import SchemeTheory.MoreOnMorphisms.Morphisms.FibreDimension.Basic
 import SchemeTheory.MorphismsOfSchemes.Integral.Dimension
 public import SchemeTheory.Schemes.Glueing.ProjectiveLine
-import SchemeTheory.Schemes.Glueing.ProjectiveLineFiniteType
-import SchemeTheory.Schemes.Glueing.ProjectiveLineSeparated
-import SchemeTheory.Schemes.Glueing.ProjectiveLineUniversallyClosed
+import SchemeTheory.Schemes.Glueing.ProjectiveLineProper
 
 /-!
 # Schemes finite over the projective line

@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Preprints.Spaces.Lan26l",
+  "challenge_module": "preprints.Spaces.Lan26l",
   "solution_module": "Comparator.Spaces.Lan26l",
   "theorem_names": [
     "Lan26l.lem_central_commutation",

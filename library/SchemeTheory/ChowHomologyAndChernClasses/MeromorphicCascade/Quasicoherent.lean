@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Chow/MeromorphicCascade/Quasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -32,6 +32,8 @@ while the statements of chapter 42 hypothesize only invertibility.
 
 * `DCAG.Divisors.isQuasicoherent_of_isInvertible` — an invertible `𝒪_X`-module is
   quasi-coherent. Registered as an instance.
+* `DCAG.Divisors.isInvertible_presheaf` — the change of spelling of the invertibility
+  hypothesis between the chapter-42 statements and the rest of this library.
 
 ## References
 
@@ -46,6 +48,15 @@ open AlgebraicGeometry CategoryTheory
 universe u
 
 namespace DCAG.Divisors
+
+/-- The invertibility hypothesis of the chapter-42 statements, restated in the spelling that
+`DCAG.Divisors.isTrivializedNear_of_isInvertible` and
+`DCAG.Chow.meromorphicDivisorCycleOfInvertible` take. The two differ only in how the structure
+sheaf and its sheaf condition are spelled. -/
+theorem isInvertible_presheaf {X : Scheme.{u}} (L : X.Modules)
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] :
+    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
+  ‹AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L›
 
 /-- **An invertible module on a scheme is quasi-coherent.** By the converse clause of Stacks 0B8M
 an invertible module on a space with local stalks is finite locally free of rank one, so it has

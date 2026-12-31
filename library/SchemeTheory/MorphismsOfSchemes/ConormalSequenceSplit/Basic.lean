@@ -68,7 +68,7 @@ canonical map of `j`.
 
 [Stacks, Tag 0474] speaks of the full sequence, and this file only touches its second arrow.
 The rest of the tag is in
-`StacksFrontier.AlgebraicGeometry.ConormalSequenceSplit.ShortExact`, which is where the
+`SchemeTheory.MorphismsOfSchemes.ConormalSequenceSplit.ShortExact`, which is where the
 three-term sequence `DCAG.ConormalSequenceRight.conormalShortComplex` of [Stacks, Tag 01UZ] —
 whose first arrow is `DCAG.ConormalSequenceRight.conormalDifferential` — is shown to be split
 short exact under a *global* left inverse, and where the source's final assertion about

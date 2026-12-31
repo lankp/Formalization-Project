@@ -44,6 +44,9 @@ every open of every chart, hold for an arbitrary `TwistData`.
 
 ## Main results
 
+* `DCAG.AlgebraicGeometry.RelativeProjTwists.TwistData.chartIso_mul`: the chart
+  identifications carry the canonical product of absolute twist sections to the product of the
+  glued algebra, in all integer degrees.
 * `DCAG.AlgebraicGeometry.RelativeProjTwists.TwistData.chartIso_one`: the same for the unit
   in degree zero.
 
@@ -207,6 +210,20 @@ attribute [instance] TwistData.isQuasicoherent
 namespace TwistData
 
 variable {A} (D : TwistData A)
+
+/-- The chart identifications of a `TwistData` preserve the product of twists in all integer
+degrees and on every open of every chart. -/
+public theorem chartIso_mul (U : S.Opens) (hU : IsAffineOpen U) (i j : ℤ)
+    (V : (AlgebraicGeometry.Proj (A.grading U)).Opens)
+    (a : (twistingSheaf (A.grading U) i).val.obj (op V))
+    (b : (twistingSheaf (A.grading U) j).val.obj (op V)) :
+    letI := D.chartData.chart_isOpenImmersion U hU
+    D.chartData.mapSection U hU (i + j) V
+      (absoluteTwistProduct (A.grading U) i j V a b) =
+      (D.algebra.mul i j).app
+        (op (((relativeProj A).chart U hU) ''ᵁ V))
+        (D.chartData.mapSection U hU i V a) (D.chartData.mapSection U hU j V b) :=
+  D.isGradedChartIso.1 U hU i j V a b
 
 /-- The chart identifications of a `TwistData` preserve the unit in degree zero. -/
 @[stacks 01NR "the unit on affine charts"]

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistMapsInvertible/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -35,6 +35,9 @@ This file proves that, for an arbitrary family of chart identifications — Tag 
 * `DCAG.AlgebraicGeometry.TwistMapsInvertible.relativeProjTwists_isInvertible`: the same with
   the generation hypothesis as a `Fact` instance, which is how the tag's statement carries it.
   **This is the declaration the tag is attached to.**
+* `DCAG.AlgebraicGeometry.TwistMapsInvertible.twistData_stacksIsInvertible`: the same conclusion
+  for `DCAG.SheafOfModules.IsInvertible`, the repository's *other* class carrying the Tag 01CS
+  label, so that a consumer holding either class is served.
 
 ## The route
 
@@ -200,6 +203,22 @@ instance relativeProjTwists_isInvertible (D : RelativeProjTwists.TwistData A)
     AlgebraicGeometry.SheafOfModules.IsInvertible (relativeProj A).scheme.presheaf
       (relativeProj A).scheme.ringCatSheaf.2 (D.algebra.piece n) :=
   twistData_isInvertible D hgen.out n
+
+/-- **Tag 01O4 for the repository's other class realising Tag 01CS.** The repository carries two
+distinct classes with Tag 01CS's definition of invertibility and the same Tag 01CS label
+— `AlgebraicGeometry.SheafOfModules.IsInvertible`, which the ampleness theory and the absolute
+twist results use, and `DCAG.SheafOfModules.IsInvertible`, which Tags 0B8K and 0B8L are stated
+for. They are not definitionally equal, so this records the conclusion for the second one as well,
+through `DCAG.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible`. -/
+theorem twistData_stacksIsInvertible (D : RelativeProjTwists.TwistData A)
+    (hgen : ∀ U : S.Opens, IsAffineOpen U →
+      Algebra.adjoin (A.grading U 0) ((A.grading U 1 : Set (A.sectionRing U))) = ⊤)
+    (n : ℤ) :
+    DCAG.SheafOfModules.IsInvertible (relativeProj A).scheme.presheaf
+      (relativeProj A).scheme.ringCatSheaf.2 (D.algebra.piece n) :=
+  (DCAG.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
+    (relativeProj A).scheme.presheaf (relativeProj A).scheme.ringCatSheaf.2
+    (D.algebra.piece n)).mpr (twistData_isInvertible D hgen n)
 
 end DCAG.AlgebraicGeometry.TwistMapsInvertible
 

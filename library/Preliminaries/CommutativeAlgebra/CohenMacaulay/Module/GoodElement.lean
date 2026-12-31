@@ -21,7 +21,8 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Quotients of Cohen-Macaulay modules by good elements
 
-We keep the notation of `StacksFrontier.RingTheory.CohenMacaulay.Module.DepthCoheight`, where the
+We keep the notation of `Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DepthCoheight`, where
+the
 setup and the notion of a good element (Stacks 00N2) are defined.
 
 ## Main result

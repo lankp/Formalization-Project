@@ -103,6 +103,15 @@ version = "the author's current version"
 tex = "manuscripts/Lan26m/main.tex"
 formalization = "in progress"
 
+[Lan26n]
+authors = ["Pat Lank"]
+title = "Arithmetic toricness is a Fourier–Mukai invariant"
+arxiv = ""
+doi = ""
+zbmath = ""
+version = "the author's current version"
+tex = "manuscripts/Lan26n/main.tex"
+
 [Nee96]
 authors = ["Amnon Neeman"]
 title = "The Grothendieck duality theorem via Bousfield's techniques and Brown representability"
@@ -472,3 +481,59 @@ arxiv = ""
 doi = "10.1017/CBO9781139547895"
 zbmath = "1282.14028"
 version = "with a collaboration of Sándor Kovács, Cambridge Tracts in Mathematics 200, Cambridge University Press (2013)"
+
+[Dan78]
+authors = ["Vladimir I. Danilov"]
+title = "The geometry of toric varieties"
+arxiv = ""
+doi = "10.1070/RM1978v033n02ABEH002305"
+zbmath = "0425.14013"
+version = "Russian Math. Surveys 33 (1978), no. 2, 97–154"
+
+[KKMS73]
+authors = ["George R. Kempf", "Finn Faye Knudsen", "David Mumford", "Bernard Saint-Donat"]
+title = "Toroidal embeddings I"
+arxiv = ""
+doi = "10.1007/BFb0070318"
+zbmath = ""
+version = "Lecture Notes in Mathematics 339, Springer (1973)"
+
+[CLS11]
+authors = ["David A. Cox", "John B. Little", "Henry K. Schenck"]
+title = "Toric varieties"
+arxiv = ""
+doi = ""
+zbmath = "1223.14001"
+version = "Graduate Studies in Mathematics 124, American Mathematical Society, 2011"
+
+[HR74]
+authors = ["Melvin Hochster", "Joel L. Roberts"]
+title = "Rings of invariants of reductive groups acting on regular rings are Cohen–Macaulay"
+arxiv = ""
+doi = ""
+zbmath = ""
+version = "Adv. Math. 13 (1974), 115–175"
+
+[JL22]
+authors = ["Qingyuan Jiang", "Naichung Conan Leung"]
+title = "Derived categories of projectivizations and flops"
+arxiv = ""
+doi = "10.1016/j.aim.2021.108169"
+zbmath = "1493.14022"
+version = "Adv. Math. 396 (2022), 108169"
+
+[JLX17]
+authors = ["Qingyuan Jiang", "Naichung Conan Leung", "Ying Xie"]
+title = "Categorical Plücker formula and homological projective duality"
+arxiv = "1704.01050"
+doi = ""
+zbmath = ""
+version = "arXiv:1704.01050"
+
+[Orl05]
+authors = ["Dmitri Orlov"]
+title = "Triangulated categories of singularities and equivalences between Landau–Ginzburg models"
+arxiv = "math/0503630"
+doi = ""
+zbmath = ""
+version = "arXiv:math/0503630"

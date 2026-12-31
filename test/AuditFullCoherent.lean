@@ -10,7 +10,7 @@ import DerivedCategoriesAndAlgebraicGeometryFull
 and regularity
 
 The `#print axioms` lines of the declarations of the modules of
-`library/DerivedCategoriesAndAlgebraicGeometryFull.lean` on bounded
+`library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean` on bounded
 coherent complexes of algebraic spaces, their localizations and classical generators, the regular
 locus, and smoothness and perfect Fourier–Mukai kernels; each must report only `propext`,
 `Classical.choice` and `Quot.sound`.  It needs the full AxiomMath build.

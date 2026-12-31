@@ -1,61 +1,33 @@
-# Review: Code Quality Audit
+# Review of changed Lean files
 
 Review the changed `.lean` files against `AGENTS.md`, and Mathlib's conventions where it is silent; fix
-what is found.  Adapted from BridgelandStability (<https://github.com/mattrobball/BridgelandStability>,
-Apache-2.0), `.claude/commands/mathlib-review.md`.
+what is found.  A pinned statement or a tag is never changed: report the finding (hard rule 4).
+Adapted from BridgelandStability (<https://github.com/mattrobball/BridgelandStability>, Apache-2.0),
+`.claude/commands/mathlib-review.md`.
 
-Never change a pinned statement or a tag while fixing: report the finding (hard rule 4).
-
-## Phase 1: Identify changes
+## 1. The changes
 
 `git diff` (`git diff HEAD` with staged changes) gives the changed files; with none, take the
-`.lean` files edited earlier in the conversation.  Keep only `.lean` files, and read each in full.
+`.lean` files edited earlier in the conversation.  Read each in full.
 
-## Phase 2: Four review agents in parallel
+## 2. Four reviews in parallel
 
-Launch the four agents in one message.  Give each the diff and the full changed files, and tell it
-to read `AGENTS.md` first.  Each reports file, line, issue and fix.
+Launch four agents in one message, each with the diff and the full changed files; each reads
+`AGENTS.md` first and reports file, line, issue and fix.  Beyond the sections named, each looks for:
 
-**Agent 1, style and naming**: `AGENTS.md`, "Naming & API Design" (names, namespaces, no
-deprecated alias) and the proof layout of "Files and Documentation"; Mathlib's formatting (lines
-over 100 characters, spacing, `↦` in `fun`, no `$` or `λ`, no `;` chains where lines are meant);
-Mathlib's symbol dictionary in names (`add`, `mul`, `mem`, `le` before `ge`); American spelling;
-no `aux` in public names; `Type*`.
+| Review | Sections of `AGENTS.md` | Also |
+|---|---|---|
+| style and names | "Naming & API Design"; proof layout in "Files and Documentation" | lines over 100 characters, spacing, `↦` in `fun`, no `$` or `λ`, no `;` chains; Mathlib's symbol names (`add`, `mul`, `mem`, `le` before `ge`); American spelling; no `aux` in public names; `Type*` |
+| documentation and files | "Files and Documentation", "Sources and Tags" | no blank line between header and imports; Markdown lines indented by 2; full sentences, named theorems in bold; `/-! ### … -/` section heads; files near 1 000 lines; misplaced declarations (`#find_home`); heavy or missing imports; duplicated `open`s |
+| proofs | "Tactic Selection", "No Elaboration Hacks", hard rules 1 and 2, verification step 5 | `have` blocks that should be lemmas; `rw [h]; assumption` (`rwa`), `refine` then `exact`; data built by tactics; missed `gcongr`, `positivity`, `fun_prop`; missing `@[simp]`, `@[ext]`, `@[gcongr]`, `@[simps]`, `@[reassoc]`; simp lemmas not in normal form; avoidable `noncomputable` |
+| generality and reuse | principle 7, hard rule 5 | what Mathlib or AxiomMath has already; a notion defined twice; typeclass assumptions stronger than needed (`Ring` for `Semiring`, `Fintype` for `Finite`, needless `Nonempty`); a `def : Prop` always used as an assumption, which should be a class; a field determined by others; incomplete API (`_iff`, `_comm`, `_assoc`, an iso without its hom); useful `private` helpers; a general result in a later part than its content |
 
-**Agent 2, documentation and files**: `AGENTS.md`, "Files and Documentation" and "Sources and
-Tags": the exact header with no blank line before the imports; the module docstring and its
-sections (Markdown lines indented by 2); docstrings on every definition, structure, class, named
-instance and main theorem, as full sentences with named theorems in bold; a tagged result's
-docstring opening with number and label and quoting `Source statement:`; AxiomMath theorems named
-with their Stacks tag; `/-! ### … -/` section headers; files near 1 000 lines split before 1 500;
-misplaced declarations (`#find_home`); heavy, missing or creeping imports; duplicated `open`s.
+A generalization that does not come for free is a row of `results/TODO.md`, not part of the change.
 
-**Agent 3, proofs and tactics**: `AGENTS.md`, "Tactic Selection" and "No Elaboration Hacks";
-proofs over about 30 lines or `have` blocks that should be lemmas; `by exact` where a term
-suffices; `rw [h]; assumption` (`rwa`), `refine` then `exact`; data built by tactics; missed
-`gcongr`, `positivity`, `fun_prop`; `erw` or `rfl` after `simp`/`rw` (a missing API lemma); body
-unfolding of another file's definition; missing `@[simp]`, `@[ext]`, `@[gcongr]`, `@[simps]`,
-`@[reassoc]`; simp lemmas not in simp-normal form; avoidable `noncomputable`.  Correctness: any
-`sorry`, axiom, `native_decide` or `unsafe`; a theorem taken as a hypothesis (hard rule 2); a
-hypothesis-carrying notion without a non-vacuity witness (verification step 5).
+## 3. The fixes
 
-**Agent 4, generality and reuse**: `AGENTS.md`, principle 7 and hard rule 5.  For each definition:
-can it be decomposed into pieces each with mathematical meaning and good integration (instances,
-simp, existing API)?  A `def : Prop` always used as an assumption should be a class; a field
-determined by others should be a derived `def`; a composite of universal properties should expose
-each lift.  Typeclass assumptions stronger than the proof needs (`Ring` for `Semiring`, `Fintype`
-for `Finite`, needless `Nonempty`); concrete types where an abstract structure works; incomplete
-API (missing `_iff`, `_comm`, `_assoc`, iso without hom); useful `private` helpers; equivalent
-forms without a simp lemma choosing one.  What Mathlib or AxiomMath already has (search
-`.lake/packages/mathlib`, the files taken from AxiomMath); a notion defined twice here; a general result that
-stands in a later part than its content.  A generalization that does not come for free
-is a row of `results/TODO.md`, not part of this change.
-
-## Phase 3: Fix
-
-1. Fix each finding in the files; skip a false positive with a note.
-2. At the repository root: `lake build` (or the changed files' library), then
-   `lake exe runLinter <Module>` for each changed module, `scripts/lint_style.sh`, and
-   `scripts/check_statements.sh` to confirm no pin changed.  Fix what they report.
+1. Fix each finding; skip a false positive with a note.
+2. `lake build` (or the library of the changed files), `lake exe runLinter <Module>` for each changed module,
+   `scripts/lint_style.sh` and `scripts/check_statements.sh`.  Fix what they report.
 3. Summarize the fixes by category, and list the findings left for the orchestrator; or confirm
-   the code was clean.
+   that the code was clean.

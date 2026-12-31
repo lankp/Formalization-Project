@@ -31,6 +31,11 @@ object of `D(𝒪_X)`, and the assignment `[ℰ] ↦ [ℰ[0]]` is the unique rin
 
 * `AlgebraicGeometry.isPerfect_singleFunctor_of_isFiniteLocallyFree`: a finite locally free
   module in degree zero is a perfect object of the derived category.
+* `AlgebraicGeometry.kFlat_single_of_isFiniteLocallyFree`: a finite locally free module in
+  degree zero is a K-flat complex.
+* `AlgebraicGeometry.nonempty_derivedTensorSingleIso`: the derived tensor product of two
+  modules in degree zero, the second finite locally free, is their tensor product in degree
+  zero.
 
 ## Implementation notes
 
@@ -155,6 +160,58 @@ theorem isPerfect_singleFunctor_of_isFiniteLocallyFree (M : X.Modules)
   ⟨(CochainComplex.singleFunctor X.Modules 0).obj M,
     isPerfectComplex_single_of_isFiniteLocallyFree X M hM,
     ⟨((DerivedCategory.singleFunctorIsoCompQ X.Modules 0).app M).symm⟩⟩
+
+/-! ### Finite locally free modules in degree zero are K-flat -/
+
+omit [HasDerivedCategory.{d}
+  (DCAG.DerivedTensor.RingedSite.Modules X.toRingedSpace.sheaf)] in
+/-- **A finite locally free module in degree zero is a K-flat complex.** It is bounded above and
+its only possibly nonzero term is flat, so Tag 06YQ applies. -/
+theorem kFlat_single_of_isFiniteLocallyFree (M : X.Modules)
+    (hM : IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) M) :
+    DCAG.SheafOfModules.KFlat X.toRingedSpace.sheaf
+      ((CochainComplex.singleFunctor X.Modules 0).obj M) := by
+  refine DCAG.SheafOfModules.kFlat_of_boundedAbove_of_flat (R := X.toRingedSpace.sheaf) _
+    ⟨0, inferInstanceAs (CochainComplex.IsStrictlyLE
+      ((HomologicalComplex.single X.Modules
+        (ComplexShape.up ℤ) 0).obj M) 0)⟩ fun i => ?_
+  by_cases hi : i = 0
+  · subst hi
+    exact @Scheme.Modules.isFlat_of_isFiniteLocallyFree X M hM
+  · have hzero : IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf)
+        (((CochainComplex.singleFunctor X.Modules 0).obj M).X i) :=
+      @IsFiniteLocallyFree.of_iso.{u, u, u} _ _ _ _ _ _ (0 : X.Modules) _
+        ((isZero_zero X.Modules).iso
+          (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 M i hi))
+        (VectorBundleKZero.isFiniteLocallyFree_zero X)
+    exact @Scheme.Modules.isFlat_of_isFiniteLocallyFree X _ hzero
+
+/-! ### The derived tensor product of two modules in degree zero -/
+
+variable (T : DCAG.DerivedTensor.RingedSite.DerivedTensorProduct X.toRingedSpace.sheaf)
+
+/-- **The derived tensor product of two modules in degree zero, the second finite locally free,
+is their tensor product in degree zero.** The second factor is a K-flat complex, so the
+one-sided K-flat comparison of the derived tensor product computes it as the total tensor
+complex of the two, and that total complex is the tensor product in degree zero. -/
+theorem nonempty_derivedTensorSingleIso (M N : X.Modules)
+    (hN : IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) N) :
+    Nonempty ((T.tensor.obj
+        ((DerivedCategory.singleFunctor X.Modules 0).obj M)).obj
+        ((DerivedCategory.singleFunctor X.Modules 0).obj N) ≅
+      (DerivedCategory.singleFunctor X.Modules 0).obj
+        (Scheme.Modules.tensorObjRingedSpace X M N)) := by
+  let a := (DerivedCategory.singleFunctorIsoCompQ X.Modules 0).app M
+  let b := (DerivedCategory.singleFunctorIsoCompQ X.Modules 0).app N
+  exact ⟨(T.tensor.mapIso a).app _ ≪≫
+    (T.tensor.obj ((DerivedCategory.Q (C := X.Modules)).obj
+      ((CochainComplex.singleFunctor X.Modules 0).obj M))).mapIso b ≪≫
+    T.comparisonRight _ _ (kFlat_single_of_isFiniteLocallyFree X N hN) ≪≫
+    (DerivedCategory.Q (C := X.Modules)).mapIso
+      (HomologicalComplex.mapBifunctorSingleIso
+        (DCAG.SheafOfModules.Tensor.sheafTensor X.toRingedSpace.sheaf) M N) ≪≫
+    ((DerivedCategory.singleFunctorIsoCompQ X.Modules 0).app
+      (Scheme.Modules.tensorObjRingedSpace X M N)).symm⟩
 
 end AlgebraicGeometry
 

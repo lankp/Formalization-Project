@@ -30,7 +30,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Refl
 
 Let `f : X ⟶ S` be an affine morphism of schemes, `Φ : D(𝒪_X) ⥤ D(f_* 𝒪_X)` the functor of
 [Stacks, Tag 0AVW] and `Lg^* : D(f_* 𝒪_X) ⥤ D(𝒪_X)` its left adjoint of
-`StacksFrontier/AlgebraicGeometry/DerivedAffineMorphism/FlatOverPushforwardRing.lean`.  This file
+`Scheme/DerivedCategoriesOfSchemes/FlatOverPushforwardRing.lean`.  This file
 proves that each of the two detects vanishing, and that `Φ` reflects isomorphisms, on objects
 with quasi-coherent cohomology.
 

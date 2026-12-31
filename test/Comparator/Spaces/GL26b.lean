@@ -12,7 +12,7 @@ import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Smooth
 /-!
 # The solution of the second-tier comparator for [GL26b]
 
-Each statement of `Preprints/Spaces/GL26b.lean`, proved by one application of the library's
+Each statement of `preprints/Spaces/GL26b.lean`, proved by one application of the library's
 tagged theorem: the solution module of `comparator/Spaces/GL26b.json`.
 -/
 

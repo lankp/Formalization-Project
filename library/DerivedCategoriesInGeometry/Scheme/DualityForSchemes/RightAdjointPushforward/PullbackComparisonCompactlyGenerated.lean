@@ -50,6 +50,8 @@ Noetherian schemes this gives the isomorphism `Lf^*K ⊗ᴸ f^×𝒪_Y ⟶ f^×K
 * `DCAG.Duality.preservesColimitsOfShape_quasiCoherentDerivedTensorRight`,
   `DCAG.Duality.preservesColimitsOfShape_quasiCoherentDerivedPullback`: tensoring with a fixed
   object and derived pullback commute with direct sums on `D_QCoh`.
+* `DCAG.Duality.isIso_compareWithPullbackTensor_of_forall_shift`: the comparison map is
+  invertible at every `K` if it is at every shift of a compact generating family.
 * `DCAG.Duality.isIso_compareWithPullbackTensor_of_isCompactlyGenerated`: the same, for a
   compact generating family all of whose shifts are dualizable.
 -/
@@ -138,6 +140,21 @@ variable (L : quasiCoherentDerivedCategory Y)
     (quasiCoherentDerivedPullbackTensorRight f (a.obj L))]
   [∀ J : Type u, PreservesColimitsOfShape (Discrete J)
     (quasiCoherentDerivedTensorRight Y L ⋙ a)]
+
+/-- **The dévissage from the shifts of a compact generating family, with no compatibility with
+the shift.** If the two sides of the comparison map are exact and commute with direct sums as
+functors of `K`, and the comparison map is invertible at every shift of every member of a
+compact generating family, then it is invertible at every `K`. -/
+theorem isIso_compareWithPullbackTensor_of_forall_shift {ι : Type u}
+    (E : ι → quasiCoherentDerivedCategory Y) (hEc : ∀ i, IsCompactObject.{u} (E i))
+    (hE : ∀ Z : quasiCoherentDerivedCategory Y,
+      ((ofObj E).shiftClosure ℤ).rightOrthogonal Z → IsZero Z)
+    (hτ : ∀ (i : ι) (n : ℤ), IsIso (compareWithPullbackTensor f hpush α adj ((E i)⟦n⟧) L))
+    (K : quasiCoherentDerivedCategory Y) :
+    IsIso (compareWithPullbackTensor f hpush α adj K L) := by
+  have := hasCoproducts_quasiCoherentDerivedCategory Y
+  exact DCAG.CompactDevissage.isIso_app_of_isCompactlyGenerated_of_forall_shift
+    (compareWithPullbackTensorNatTrans f hpush α adj L) E hEc hE hτ K
 
 /-- **The dévissage with dualizable generators and no compatibility with the shift.** If the
 two sides of the comparison map are exact and commute with direct sums as functors of `K`, if

@@ -240,6 +240,35 @@ lemma tensorSheafMapOnSite_epi
     ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp J 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩).obj F) _ _ _
     g rightEpi)
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [HasSheafify J AddCommGrpCat] in
+private lemma tensorSheafSwapOnSite_naturality
+    {F F' G G' : SheafOfModules.{w} (TensorSheafification.structureSheaf 𝒪 h𝒪)}
+    (f : F ⟶ F') (g : G ⟶ G') :
+    (tensorSheafSwapOnSite 𝒪 h𝒪 F G).hom ≫
+        (((sheafTensor.{u₁, v, w, w, w}
+            ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp J 𝒪
+              (forget₂ CommRingCat RingCat) h𝒪⟩).map g).app F ≫
+          ((sheafTensor.{u₁, v, w, w, w}
+              ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp J 𝒪
+                (forget₂ CommRingCat RingCat) h𝒪⟩).obj G').map f) =
+      (((sheafTensor.{u₁, v, w, w, w}
+          ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp J 𝒪
+            (forget₂ CommRingCat RingCat) h𝒪⟩).map f).app G ≫
+        ((sheafTensor.{u₁, v, w, w, w}
+            ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp J 𝒪
+              (forget₂ CommRingCat RingCat) h𝒪⟩).obj F').map g) ≫
+          (tensorSheafSwapOnSite 𝒪 h𝒪 F' G').hom := by
+  let coefficientSheaf : Sheaf J CommRingCat.{w} :=
+    ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp J 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩
+  have imageNaturality := ((CommSq.mk (braiding_naturality_tensorHom f.val g.val)).map
+      (Tensor.sheafification coefficientSheaf)).w
+  exact (CategoryTheory.whisker_eq (tensorSheafSwapOnSite 𝒪 h𝒪 F G).hom
+    (Tensor.sheafTensor_uncurry_map.{u₁, v, w, w, w} coefficientSheaf g f)).trans
+    (imageNaturality.symm.trans
+      (CategoryTheory.eq_whisker
+        (Tensor.sheafTensor_uncurry_map.{u₁, v, w, w, w} coefficientSheaf f g)
+        (tensorSheafSwapOnSite 𝒪 h𝒪 F' G').hom).symm)
+
 end Site
 
 section RingedSpace
@@ -257,6 +286,15 @@ noncomputable def tensorSheafSwap
   letI : SymmetricCategory (PresheafOfModules.{u} (Tensor.ringSheaf X.sheaf).obj) :=
     PresheafOfModulesOfCommRing.symmetricCategory (R := X.presheaf)
   (Tensor.sheafification X.sheaf).mapIso (β_ F.val G.val)
+
+/-- The sheafified braiding is natural in both factors. -/
+lemma tensorSheafSwap_naturality
+    {F F' G G' : SheafOfModules.{u} (Tensor.ringSheaf X.sheaf)} (f : F ⟶ F') (g : G ⟶ G') :
+    (tensorSheafSwap X F G).hom ≫
+        (((sheafTensor X.sheaf).map g).app F ≫ ((sheafTensor X.sheaf).obj G').map f) =
+      (((sheafTensor X.sheaf).map f).app G ≫ ((sheafTensor X.sheaf).obj F').map g) ≫
+        (tensorSheafSwap X F' G').hom :=
+  tensorSheafSwapOnSite_naturality X.presheaf (Tensor.ringSheaf X.sheaf).property f g
 
 /-- Tensoring two epimorphisms of sheaves of modules on a ringed space gives an epimorphism. -/
 lemma tensorSheafMap_epi_of_epi_of_epi

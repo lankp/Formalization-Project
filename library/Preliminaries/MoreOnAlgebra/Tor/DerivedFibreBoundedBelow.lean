@@ -48,6 +48,39 @@ theorem isGE_totalDerivedExtensionScalars_obj_of_flat (f : R →+* S) (hf : f.Fl
     ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K)))
   exact ModuleCat.isZero_of_subsingleton _
 
+/-- Derived extension of scalars along a faithfully flat ring map reflects boundedness below. -/
+theorem isGE_of_isGE_totalDerivedExtensionScalars_obj (f : R →+* S) (hf : f.FaithfullyFlat)
+    (K : DerivedCategory (ModuleCat.{u} R)) (a : ℤ)
+    (hK : ((totalDerivedExtensionScalars.{u, u, u} f).functor.obj K).IsGE a) : K.IsGE a := by
+  let := f.toAlgebra
+  have : Module.FaithfullyFlat R S := hf
+  refine (DerivedCategory.isGE_iff K a).2 fun i hi => ?_
+  have h1 : Subsingleton (TensorProduct R S
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K)) :=
+    ModuleCat.subsingleton_of_isZero (IsZero.of_iso ((DerivedCategory.isGE_iff _ a).1 hK i hi)
+      (derivedExtensionScalarsHomologyIso.{u, u, u} f hf.flat K i).symm)
+  have := (Module.FaithfullyFlat.subsingleton_tensorProduct_iff_right R S).1 h1
+  exact ModuleCat.isZero_of_subsingleton _
+
+/-- Boundedness below is invariant under isomorphism. -/
+private theorem isGE_iff_of_iso {A : Type u} [CommRing A] {X Y : DerivedCategory (ModuleCat.{u} A)}
+    (e : X ≅ Y) (a : ℤ) : X.IsGE a ↔ Y.IsGE a :=
+  ⟨fun _ => DerivedCategory.TStructure.t.isGE_of_iso e a,
+    fun _ => DerivedCategory.TStructure.t.isGE_of_iso e.symm a⟩
+
+/-- For ring maps `f : R → κ` to a field and `g : κ → L` to a nonzero ring, the derived base
+change of `M ∈ D(R)` to `L` is bounded below exactly when its derived base change to `κ` is. -/
+theorem isGE_totalDerivedExtensionScalars_comp_iff {κ L : Type u} [Field κ] [CommRing L]
+    [Nontrivial L] (f : R →+* κ) (g : κ →+* L) (M : DerivedCategory (ModuleCat.{u} R)) (a : ℤ) :
+    ((totalDerivedExtensionScalars.{u, u, u} (g.comp f)).functor.obj M).IsGE a ↔
+      ((totalDerivedExtensionScalars.{u, u, u} f).functor.obj M).IsGE a := by
+  let := g.toAlgebra
+  have hff : g.FaithfullyFlat := (inferInstance : Module.FaithfullyFlat κ L)
+  let e := (totalDerivedExtensionScalarsComp.{u, u} f g).app M
+  exact (isGE_iff_of_iso e a).symm.trans
+    ⟨fun h => isGE_of_isGE_totalDerivedExtensionScalars_obj g hff _ a h,
+      fun h => isGE_totalDerivedExtensionScalars_obj_of_flat g hff.flat _ a h⟩
+
 end CochainComplex.DerivedExtensionScalars
 
 end

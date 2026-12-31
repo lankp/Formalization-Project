@@ -8,20 +8,7 @@ module
 
 public import SchemeTheory.CohomologyOfSchemes.AffineBaseChange.BaseChange
 public import Mathlib.Algebra.Homology.ShortComplex.Ab
-public import Mathlib.Algebra.Category.ModuleCat.Stalk
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Mathlib.RingTheory.Flat.Localization
-public import Mathlib.RingTheory.Regular.RegularSequence
-public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.PropertiesOfSchemes.Stalk
-public import Preliminaries.SheavesOfModules.RingedSpace.Flat
-public import Mathlib.RingTheory.Flat.EquationalCriterion
-public import Mathlib.RingTheory.Flat.Stability
-public import Mathlib.RingTheory.QuotSMulTop
+public import SchemeTheory.Divisors.PushforwardRegularity.Basic
 public import Preliminaries.SheavesOfModules.Exactness
 
 /-!
@@ -87,6 +74,7 @@ The universe is the single scheme universe `u` throughout.
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
+open DCAG.AlgebraicGeometry.PushforwardRegularity
 universe u
 
 namespace DCAG.RingTheory.Flat

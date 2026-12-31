@@ -25,10 +25,16 @@ transcendence degree `trdeg_{R(Y)} R(X)` appearing in the dimension formula (Sta
 computed by the ring-level `trdeg_{Γ(Y,U)} Γ(X,V)` appearing in its algebra counterpart
 (Stacks 02IJ).
 
+## Main definitions
+
+* `AlgebraicGeometry.Scheme.Hom.functionFieldMap`: the map `R(Y) → R(X)`.
+
 ## Main results
 
 * `AlgebraicGeometry.genericPoint_eq_of_isDominant`: a dominant morphism of integral schemes
   carries the generic point to the generic point.
+* `AlgebraicGeometry.Scheme.Hom.functionFieldMap_germToFunctionField`: compatibility of
+  `functionFieldMap` with the maps from section rings into the function fields.
 
 ## Implementation notes
 
@@ -62,6 +68,39 @@ variable {X Y : Scheme.{u}}
 lemma genericPoint_eq_of_isDominant (f : X ⟶ Y) [IsIntegral X] [IsIntegral Y] [IsDominant f] :
     f (genericPoint X) = genericPoint Y :=
   (tfae_isDominant_of_isIntegral f).out 1 2 |>.mp ‹IsDominant f›
+
+/-- The image of the generic point of `X` under a dominant morphism of integral schemes
+specializes to the generic point of `Y` — indeed equals it. -/
+lemma specializes_genericPoint_of_isDominant (f : X ⟶ Y) [IsIntegral X] [IsIntegral Y]
+    [IsDominant f] : f (genericPoint X) ⤳ genericPoint Y := by
+  rw [genericPoint_eq_of_isDominant f]
+
+/-- The map `R(Y) → R(X)` on function fields induced by a dominant morphism of integral
+schemes. -/
+@[ega "I 8.2.7", ega "II 6.3.9", ega "II 6.4.9" "partial"]
+noncomputable def Scheme.Hom.functionFieldMap (f : X ⟶ Y) [IsIntegral X] [IsIntegral Y]
+    [IsDominant f] : Y.functionField ⟶ X.functionField :=
+  Y.presheaf.stalkSpecializes (specializes_genericPoint_of_isDominant f) ≫
+    f.stalkMap (genericPoint X)
+
+/-- `functionFieldMap` computes on germs at the generic point. -/
+@[reassoc]
+lemma Scheme.Hom.germ_functionFieldMap (f : X ⟶ Y) [IsIntegral X] [IsIntegral Y]
+    [IsDominant f] {U : Y.Opens} {V : X.Opens} (hVU : V ≤ f ⁻¹ᵁ U)
+    (hU : genericPoint Y ∈ U) (hV : genericPoint X ∈ V) :
+    Y.presheaf.germ U (genericPoint Y) hU ≫ f.functionFieldMap =
+      f.appLE U V hVU ≫ X.presheaf.germ V (genericPoint X) hV := by
+  rw [Scheme.Hom.functionFieldMap, ← Category.assoc, Y.presheaf.germ_stalkSpecializes,
+    f.germ_stalkMap, Scheme.Hom.appLE, Category.assoc, X.presheaf.germ_res]
+
+/-- `functionFieldMap` is compatible with the maps from section rings into the function
+fields. -/
+lemma Scheme.Hom.functionFieldMap_germToFunctionField (f : X ⟶ Y) [IsIntegral X] [IsIntegral Y]
+    [IsDominant f] {U : Y.Opens} {V : X.Opens} (hVU : V ≤ f ⁻¹ᵁ U) [Nonempty U] [Nonempty V]
+    (a : Γ(Y, U)) :
+    f.functionFieldMap (Y.germToFunctionField U a) =
+      X.germToFunctionField V (f.appLE U V hVU a) :=
+  congr($(f.germ_functionFieldMap hVU _ _) a)
 
 end AlgebraicGeometry
 

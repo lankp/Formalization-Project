@@ -1,1108 +1,519 @@
-module	kind	place	name	stacks	review
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.IsClosedPt	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.IsFlatHom	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.IsLocallyOfFinitePresentationHom	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.IsNoetherianSpace	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.IsProperHom	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.IsQuasiSeparatedSpace	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.IsRegularSpace	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.IsSmoothHom	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.Pts	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.Representative	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.Representative.Represents	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.Representative.hom	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.Representative.point	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.Representative.space	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.fieldObject	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.fieldSpace	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.instTopologicalSpacePts	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.ofHom	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	library	DCAG.AlgebraicSpace.ptsMap	-	-
-AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic	constructor	interior	AlgebraicGeometry.IsAlgebraicSpace.mk	-	read
-AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic	inductive	interface	AlgebraicGeometry.IsAlgebraicSpace	025Y	listed
-AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category	def	interface	AlgebraicGeometry.AlgebraicSpaces	02X2	listed
-AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category	def	interface	AlgebraicGeometry.yonedaSpace	-	listed
-AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms	def	interface	AlgebraicGeometry.Space.IsQuasiCompactSpace	03E3	listed
-AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms	def	interior	AlgebraicGeometry.Space.HoldsOnEveryEtaleChart	04RD	listed
-AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms	def	interior	AlgebraicGeometry.Space.IsClosedImmersion	02YU	listed
-AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms	def	interior	AlgebraicGeometry.Space.IsEtale	03FR	listed
-AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms	def	interior	AlgebraicGeometry.Space.IsQuasiCompact	03HE	listed
-AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms	def	interior	AlgebraicGeometry.Space.IsSeparated	03HL	listed
-AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Separated	def	interface	AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated	03BS	listed
-AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Separated	def	interior	AlgebraicGeometry.Space.IsQuasiSeparatedOver	02X5	listed
-AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Separated	def	interior	AlgebraicGeometry.Space.viewOverIntegers	-	read
-AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Decent	def	interface	AlgebraicGeometry.Space.IsDecentSpace	03I8	listed
-AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.QuasiCompactMonomorphicFieldRepresentative	def	interior	AlgebraicGeometry.Space.HasQuasiCompactMonomorphicFieldRepresentative	03JV	listed
-AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.RelationFibers	def	interior	AlgebraicGeometry.Space.fieldMorphism	-	listed
-AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Defs	def	interface	AlgebraicGeometry.Space.IsGorenstein	0E14	listed
-AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Defs	def	interior	AlgebraicGeometry.Space.IsGorensteinAt	0E14	listed
-AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackCompositionCanonical	def	interface	AlgebraicGeometry.Space.DerivedPullbackComposition.canonical	-	listed
-AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackCompositionCanonical	def	interior	AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackIdIso	-	read
-AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackCompositionCanonical	def	interior	AlgebraicGeometry.Space.smallEtaleDerivedPullbackCompIsoOfTwoIso	-	listed
-AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackCompositionCanonical	def	interior	AlgebraicGeometry.Space.smallEtaleDerivedPullbackFactorIso	-	read
-AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackCompositionCanonical	def	interior	AlgebraicGeometry.Space.smallEtaleDerivedPullbackIdIso	-	read
-AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackCompositionCanonical	def	interior	AlgebraicGeometry.Space.smallEtalePullbackModulesIdIso	-	read
-AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Descent.Germs.GorensteinFiber	def	interior	AlgebraicGeometry.HasGorensteinFiberLocalRing	-	read
-AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.Defs	def	library	DCAG.AlgebraicSpace.Elliptic.IsGorensteinHom	-	-
-AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativelyPerfectHomDescent	constructor	interior	AlgebraicGeometry.Space.DerivedPullbackComposition.mk	-	read
-AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativelyPerfectHomDescent	def	interface	AlgebraicGeometry.Space.DerivedPullbackComposition.iso	-	listed
-AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativelyPerfectHomDescent	inductive	interior	AlgebraicGeometry.Space.DerivedPullbackComposition	-	listed
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint	constructor	interior	AlgebraicGeometry.Space.EtaleChartAtPoint.mk	-	read
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint	def	interior	AlgebraicGeometry.Space.EtaleChartAtPoint.U	-	read
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint	def	interior	AlgebraicGeometry.Space.EtaleChartAtPoint.V	-	read
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint	def	interior	AlgebraicGeometry.Space.EtaleChartAtPoint.h	-	read
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint	def	interior	AlgebraicGeometry.Space.EtaleChartAtPoint.point	-	read
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint	def	interior	AlgebraicGeometry.Space.EtaleChartAtPoint.representative	-	read
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint	def	interior	AlgebraicGeometry.Space.EtaleChartAtPoint.sourcePoint	-	read
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint	def	interior	AlgebraicGeometry.Space.HoldsOnEveryEtaleChartAtPoint	04RE	listed
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint	inductive	interior	AlgebraicGeometry.Space.EtaleChartAtPoint	-	read
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation	def	interface	AlgebraicGeometry.Space.IsLocallyOfFinitePresentation	03XP	listed
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType	def	interface	AlgebraicGeometry.Space.IsLocallyOfFiniteType	03XF	listed
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType	def	interior	AlgebraicGeometry.Space.IsFiniteType	03XF	listed
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat	def	interface	AlgebraicGeometry.Space.IsFlat	03ML,03MK	listed
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat.AtAPoint	def	interior	AlgebraicGeometry.Space.IsFlatAt	03ML	listed
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Smooth	def	interface	AlgebraicGeometry.Space.IsSmooth	03ZC	listed
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed	def	interface	AlgebraicGeometry.Space.IsProper	03ZM	listed
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed	def	interior	AlgebraicGeometry.Space.IsClosedMorphism	03HI	listed
-AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed	def	interior	AlgebraicGeometry.Space.UniversallyClosed	03HI	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.CohenMacaulay.Defs	def	library	AlgebraicGeometry.Space.localRingDepth	-	-
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.CohenMacaulay.Defs	def	library	DCAG.AlgebraicSpace.IsCohenMacaulay	-	-
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.CohenMacaulay.Defs	def	library	DCAG.AlgebraicSpace.IsCohenMacaulayAt	-	-
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Dimension.Defs	def	library	DCAG.AlgebraicSpace.IsEquidimensional	-	-
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Dimension	def	interface	AlgebraicGeometry.Space.dimension	04N6	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Dimension	def	interface	AlgebraicGeometry.Space.dimensionAtPoint	04N5	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GermPropertyAtPoint	def	interface	AlgebraicGeometry.Space.HasPropertyAtPoint	04RC	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocalRingDimension	def	interface	AlgebraicGeometry.Space.ChartPoint	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocalRingDimension	def	interface	AlgebraicGeometry.Space.localRingDimension	04NA	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocalRingDimension	def	interior	AlgebraicGeometry.Space.HasChartLocalRingDimension	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleDirectImage	def	interior	AlgebraicGeometry.Space.smallEtaleComparisonRestriction	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleDirectImage	def	interior	AlgebraicGeometry.Space.smallEtaleDirectImage	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleDirectImage	def	interior	AlgebraicGeometry.Space.structureRingSheafDirectImage	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianSpaces	def	interface	AlgebraicGeometry.Space.IsNoetherian	03EA	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points	constructor	interface	AlgebraicGeometry.Space.FieldValuedPoint.mk	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points	def	interface	AlgebraicGeometry.Space.FieldValuedPoint.carrier	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points	def	interface	AlgebraicGeometry.Space.FieldValuedPoint.class	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points	def	interface	AlgebraicGeometry.Space.FieldValuedPoint.field	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points	def	interface	AlgebraicGeometry.Space.FieldValuedPoint.siteObject	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points	def	interface	AlgebraicGeometry.Space.FieldValuedPoint.value	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points	def	interface	AlgebraicGeometry.Space.points	03BU	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points	def	interface	AlgebraicGeometry.Space.pointsMap	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points	def	interior	AlgebraicGeometry.Space.FieldValuedPoint.Dominates	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points	def	interior	AlgebraicGeometry.Space.FieldValuedPoint.HasCommonExtension	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points	def	interior	AlgebraicGeometry.Space.FieldValuedPoint.map	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points	def	interior	AlgebraicGeometry.Space.FieldValuedPoint.toBase	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points	inductive	interface	AlgebraicGeometry.Space.FieldValuedPoint	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty	def	interface	AlgebraicGeometry.Space.HasEtaleLocalProperty	03E6	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology	def	interface	AlgebraicGeometry.Space.pointTopology	03BY	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology	def	interior	AlgebraicGeometry.Space.IsSchemeOpen	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology	def	interior	AlgebraicGeometry.Space.schemePoint	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RegularLocalRings	def	interface	AlgebraicGeometry.Space.IsRegularAt	0AH9	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite	def	interface	AlgebraicGeometry.Space.Modules	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite	def	interface	AlgebraicGeometry.Space.smallEtaleRingedSite	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleComparison	def	interior	AlgebraicGeometry.Space.chartFunctor	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleComparison	def	interior	AlgebraicGeometry.Space.comparisonFunctor	03G1	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedBaseChange	def	interface	AlgebraicGeometry.Space.smallEtaleDerivedAdjunction	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedBaseChange	def	interface	AlgebraicGeometry.Space.smallEtaleDerivedModulePushforward	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullback	def	interface	AlgebraicGeometry.Space.ringedToposStructureRingSheaf	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullback	def	interface	AlgebraicGeometry.Space.smallEtaleDerivedModulePullback	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullback	def	interior	AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackComparison	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullback	def	interior	AlgebraicGeometry.Space.smallEtaleModulePullbackOnHomotopy	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullback	def	interior	AlgebraicGeometry.Space.smallEtaleModuleQuasiIso	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp	def	interior	AlgebraicGeometry.RingedToposHom.pushforwardModulesIsoAppOfNatIso	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp	def	interior	AlgebraicGeometry.RingedToposHom.pushforwardModulesIsoOfNatIso	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp	def	interior	AlgebraicGeometry.RingedToposHom.pushforwardModulesMapOfNatIso	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp	def	interior	AlgebraicGeometry.Space.pushforwardModulesCompTransport	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackId	def	interior	AlgebraicGeometry.Space.comparisonRanRestrictionIso	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackId	def	interior	AlgebraicGeometry.Space.smallEtaleDirectImageIdIso	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackId	def	interior	AlgebraicGeometry.Space.smallEtaleDirectImageRanIdIso	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackId	def	interior	AlgebraicGeometry.Space.spacesDirectImageIdIso	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardAssoc	def	interface	AlgebraicGeometry.Space.pushforwardModulesCompAt	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardUnitLaws	def	interior	CategoryTheory.Functor.idIsoOfCompIso	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom	def	interface	AlgebraicGeometry.Space.smallEtaleRingedTopos	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom	def	interface	AlgebraicGeometry.Space.smallEtaleRingedToposHom	03G8	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom	def	interior	AlgebraicGeometry.Space.smallToposMorphismTypeU_comp	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom	def	interior	AlgebraicGeometry.Space.spacesBaseChange_pushforward_compTypeU	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom	def	interior	AlgebraicGeometry.Space.structureSharpCommRing	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite	def	interface	AlgebraicGeometry.Space.IsEtaleChart	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite	def	interface	AlgebraicGeometry.Space.SmallEtale	03ED	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite	def	interface	AlgebraicGeometry.Space.SmallEtale.topology	-	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite	def	interior	AlgebraicGeometry.Space.SmallEtale.IsCovering	03ED	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite	def	interior	AlgebraicGeometry.Space.SmallEtale.inclusion	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite	def	interior	AlgebraicGeometry.Space.SmallEtale.precoverage	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite	def	interior	AlgebraicGeometry.Space.SmallEtale.toOver	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite	def	interior	AlgebraicGeometry.Space.SmallEtale.toSchemes	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStructureMapComp	def	interior	AlgebraicGeometry.Space.comparisonAdjunction	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStructureMapComp	def	interior	AlgebraicGeometry.Space.spacesDirectImage	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleToposMorphism	def	interior	MorphismOfTopoi.transport	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleToposMorphism	def	interior	MorphismOfTopoi.transport_comp_pushforward	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleTwoIsoAtlasReduction	def	interior	AlgebraicGeometry.Space.smallEtaleRingedToposHom_compTwoIso	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleBaseChange	constructor	interior	AlgebraicGeometry.Space.SpacesBaseChange.mk	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleBaseChange	def	interior	AlgebraicGeometry.Space.SpacesBaseChange.functor	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleBaseChange	def	interior	AlgebraicGeometry.Space.SpacesBaseChange.projection	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleBaseChange	def	interior	AlgebraicGeometry.Space.spacesBaseChange	03G2	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleBaseChange	def	interior	AlgebraicGeometry.Space.spacesBaseChange_comp	03G2	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleBaseChange	inductive	interior	AlgebraicGeometry.Space.SpacesBaseChange	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleEssentiallySmall	def	interior	AlgebraicGeometry.Space.smallEtaleToposEquivTypeU	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleEssentiallySmall	def	interior	AlgebraicGeometry.Space.smallToposMorphismTypeU	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleEssentiallySmall	def	interior	AlgebraicGeometry.Space.spacesToposMorphismTypeU	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	AlgebraicGeometry.Space.chartBaseChange	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	AlgebraicGeometry.Space.chartBaseChangeMap	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	AlgebraicGeometry.Space.chartIsLimit	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	AlgebraicGeometry.Space.chartPullback	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	AlgebraicGeometry.Space.chartPullbackCone	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	AlgebraicGeometry.Space.smallEtaleComparisonRan	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	AlgebraicGeometry.Space.smallEtaleComparisonRanIso	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	AlgebraicGeometry.Space.smallEtaleDirectImageRan	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	AlgebraicGeometry.Space.smallEtaleDirectImageRanIso	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	AlgebraicGeometry.Space.structureMapApp	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	AlgebraicGeometry.Space.structureRingSheaf	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	AlgebraicGeometry.Space.structureSetSheaf	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	AlgebraicGeometry.Space.structureSharp	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	AlgebraicGeometry.Space.structureSharpRan	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp	def	interior	DCAG.Sheaves.ToposPullback.pullbackRingSheafMapOfNatTrans	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheaf	def	interior	AlgebraicGeometry.Space.structurePresheaf	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheaf	def	interior	AlgebraicGeometry.Space.structureSheaf	03G7	listed
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheaf	def	interior	AlgebraicGeometry.Space.structureSheaf'	-	read
-AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Topologies.SpacesEtaleBaseChangeUnitors	def	interior	AlgebraicGeometry.Space.spacesBaseChange_id	-	read
-AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.SpacesEtaleSite	def	interior	AlgebraicGeometry.Space.IsEtaleOver	-	read
-AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.SpacesEtaleSite	def	interior	AlgebraicGeometry.Space.SpacesEtale	03G0	listed
-AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.SpacesEtaleSite	def	interior	AlgebraicGeometry.Space.SpacesEtale.IsCovering	03G0	listed
-AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.SpacesEtaleSite	def	interior	AlgebraicGeometry.Space.SpacesEtale.inclusion	-	read
-AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.SpacesEtaleSite	def	interior	AlgebraicGeometry.Space.SpacesEtale.precoverage	-	read
-AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.SpacesEtaleSite	def	interior	AlgebraicGeometry.Space.SpacesEtale.toSpaces	-	read
-AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.SpacesEtaleSite	def	interior	AlgebraicGeometry.Space.SpacesEtale.topology	-	read
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PullComp	def	library	DCAG.BaseChange.pullComp	-	-
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PushComp	def	library	DCAG.BaseChange.HtpyMod	-	-
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PushComp	def	library	DCAG.BaseChange.canonicalPushComp	-	-
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PushComp	def	library	DCAG.BaseChange.pushCompHom	-	-
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PushComp	def	library	DCAG.BaseChange.pushCompUnit	-	-
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PushComp	def	library	DCAG.BaseChange.pushHtpy	-	-
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PushComp	def	library	DCAG.BaseChange.pushHtpyComp	-	-
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PushComp	def	library	DCAG.BaseChange.pushUnit	-	-
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	library	DCAG.AlgebraicSpace.D	-	-
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	library	DCAG.AlgebraicSpace.Dqc	-	-
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	library	DCAG.AlgebraicSpace.pull	-	-
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	library	DCAG.AlgebraicSpace.pullPushAdj	-	-
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	library	DCAG.AlgebraicSpace.push	-	-
-DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	library	DCAG.AlgebraicSpace.qcoh	-	-
-Preliminaries.Categories.Abelian.RightDerivedPostcompose	def	interior	CategoryTheory.Functor.mapHomologicalComplexHomologyIso	-	read
-Preliminaries.Categories.Adjunction.BarResolution	def	library	CategoryTheory.Adjunction.barAugmentation	-	-
-Preliminaries.Categories.Adjunction.BarResolution	def	library	CategoryTheory.Adjunction.barComplex	-	-
-Preliminaries.Categories.Adjunction.BarResolution	def	library	CategoryTheory.Adjunction.barCounit	-	-
-Preliminaries.Categories.Adjunction.BarResolution	def	library	CategoryTheory.Adjunction.barD	-	-
-Preliminaries.Categories.Adjunction.BarResolution	def	library	CategoryTheory.Adjunction.barD._f	-	-
-Preliminaries.Categories.Adjunction.BarResolution	def	library	CategoryTheory.Adjunction.barMap	-	-
-Preliminaries.Categories.Adjunction.BarResolution	def	library	CategoryTheory.Adjunction.barObj	-	-
-Preliminaries.Categories.Adjunction.BarResolution	def	library	CategoryTheory.Adjunction.barObj._f	-	-
-Preliminaries.Categories.Adjunction.BarResolution	def	library	CategoryTheory.Adjunction.barObj.match_1	-	-
-Preliminaries.Categories.Adjunction.BarResolutionMap	def	library	CategoryTheory.Adjunction.barComplexMap	-	-
-Preliminaries.Categories.Adjunction.BarResolutionMap	def	library	CategoryTheory.Adjunction.barObjMap	-	-
-Preliminaries.Categories.Adjunction.BarResolutionMap	def	library	CategoryTheory.Adjunction.barObjMap._f	-	-
-Preliminaries.Categories.Adjunction.BarResolutionMap	def	library	CategoryTheory.Adjunction.barObjMap.match_1	-	-
-Preliminaries.Categories.Localization.BifunctorCommShiftTwo	def	interior	CategoryTheory.Functor.CommShift.ofConj	-	read
-Preliminaries.Categories.Localization.BifunctorCommShiftTwo	def	interior	CategoryTheory.Functor.CommShift₂.ofLocalization	-	read
-Preliminaries.Categories.Localization.BifunctorCommShiftTwo	def	interior	CategoryTheory.Functor.CommShift₂.ofLocalizationInt	-	read
-Preliminaries.Categories.Localization.BifunctorCommShiftTwo	def	interior	CategoryTheory.Localization.Lifting₂.precompSnd	-	read
-Preliminaries.Categories.Localization.BifunctorCommShiftTwo	def	interior	CategoryTheory.Localization.bifunctorCommShiftIso	-	read
-Preliminaries.Categories.Localization.BifunctorCommShiftTwo	def	interior	CategoryTheory.Localization.bifunctorCommShiftIsoSrc	-	read
-Preliminaries.Categories.Localization.BifunctorCommShiftTwo	def	interior	CategoryTheory.Localization.liftingShiftSnd	-	read
-Preliminaries.Categories.Localization.BifunctorCommShiftTwo	def	interior	CategoryTheory.Localization.objCommShift	-	read
-Preliminaries.Categories.ObjectProperty.RetractDense.Defs	def	library	CategoryTheory.ObjectProperty.IsRetractDense	-	-
-Preliminaries.Categories.Shift.CommShiftTwoOfIso	def	interior	CategoryTheory.Functor.CommShift₂.flipIso	-	read
-Preliminaries.Categories.Shift.CommShiftTwoOfIso	def	interior	CategoryTheory.Functor.CommShift₂.ofIso	-	read
-Preliminaries.Categories.Shift.CommShiftTwoOfIso	def	interior	CategoryTheory.Functor.CommShift₂.ofIsoInt	-	read
-Preliminaries.Categories.Shift.CommShiftTwoPostcomp	def	interior	CategoryTheory.Functor.CommShift₂.postcomp	-	read
-Preliminaries.Categories.Shift.CommShiftTwoPostcomp	def	interior	CategoryTheory.Functor.CommShift₂.postcompInt	-	read
-Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionAssociativity	def	interior	DCAG.Cohomology.DerivedPushforwardAssociativity.mapHomotopyCategoryIdIso	-	read
-Preliminaries.CohomologyOnSites.DerivedPullback.CompositionOfToposHom	def	interior	DCAG.Cohomology.DerivedPullbackCompositionOfToposHom.derivedPullbackCompComparison	-	read
-Preliminaries.CohomologyOnSites.DerivedPullback.CompositionOfToposHom	def	interior	DCAG.Cohomology.DerivedPullbackCompositionOfToposHom.derivedPullbackCompCounit	-	read
-Preliminaries.CohomologyOnSites.DerivedPullback.CompositionOfToposHom	def	interior	DCAG.Cohomology.DerivedPullbackCompositionOfToposHom.derivedPullbackCompIso	0D6D	listed
-Preliminaries.CohomologyOnSites.DerivedPullback.CompositionOfToposHom	def	interior	DCAG.Cohomology.DerivedPullbackCompositionOfToposHom.pullbackMapHomotopyCompIso	-	read
-Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackOfToposHom	def	interior	DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullback	06YY	listed
-Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackOfToposHom	def	interior	DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullbackComparison	06YY	listed
-Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackOfToposHom	def	interior	DCAG.Cohomology.DerivedPullbackOfToposHom.pullbackOnHomotopy	-	listed
-Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackOfToposHom	def	interior	DCAG.Cohomology.DerivedPullbackOfToposHom.quasiIsoTarget	-	listed
-Preliminaries.CohomologyOnSites.DerivedPushforward.AdjunctionForRingedTopoi	def	interior	DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat	-	read
-Preliminaries.CohomologyOnSites.DerivedPushforward.BaseChangeOfToposHomTwoIso	def	interior	DCAG.Cohomology.DerivedBaseChangeOfToposHom.derivedPullbackIsoOfTwoIso	-	read
-Preliminaries.CohomologyOnSites.DerivedPushforward.Composition	def	interior	AlgebraicGeometry.RingedToposHom.pushforwardToDerivedCategory	-	read
-Preliminaries.CohomologyOnSites.DerivedPushforward.CompositionOfToposHomUnconditional	def	interface	DCAG.Cohomology.DerivedPushforwardCompositionOfToposHom.derivedPushforwardUnit	-	listed
-Preliminaries.CohomologyOnSites.DerivedPushforward.DerivedAdjunctionOfToposHom	def	interior	DCAG.Cohomology.DerivedPullbackOfToposHom.derivedAdjunction	07A6	listed
-Preliminaries.CohomologyOnSites.DerivedPushforward.DerivedAdjunctionOfToposHom	def	interior	DCAG.Cohomology.DerivedPullbackOfToposHom.kFlatLeftDerivedPullback	-	read
-Preliminaries.CohomologyOnSites.DerivedPushforward.Existence	def	interior	DCAG.Cohomology.DerivedPushforward.derivedPushforward	-	listed
-Preliminaries.CohomologyOnSites.DerivedPushforward.Existence	def	interior	DCAG.Cohomology.DerivedPushforward.pushforwardOnHomotopy	-	listed
-Preliminaries.CohomologyOnSites.DerivedPushforward.Existence	def	interior	DCAG.Cohomology.UnboundedComplexes.derivedAdjunction	-	read
-Preliminaries.CommutativeAlgebra.CategoryOfModules.BaseChange	def	library	ModuleCat.ExtendScalars.algebraMapEquiv	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.BaseChange	def	library	ModuleCat.extendScalarsBaseChange	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.BaseChange	def	library	ModuleCat.extendScalarsBaseChangeApp	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.BaseChange	def	library	ModuleCat.extendScalarsBaseChangeIso	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.ChangeOfRings	def	library	ModuleCat.ExtendScalars.mk	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.ChangeOfRings	def	library	ModuleCat.extendScalarsComp'	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.ExtendScalarsMap	def	library	ModuleCat.extendScalarsCompMap	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.ExtendScalarsMap	def	library	ModuleCat.extendScalarsCompMapComplex	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.ExtendScalarsMap	def	library	ModuleCat.extendScalarsSquareMap	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.ExtendScalarsMap	def	library	ModuleCat.extendScalarsSquareMapComplex	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.ExtendScalarsMap	def	library	ModuleCat.toExtendScalarsSquareMap	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalars	def	library	ModuleCat.ExtendScalars.algebraMapLinearEquiv	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalars	def	library	ModuleCat.tensorLeftIsoExtendRestrictScalars	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalars	def	library	ModuleCat.tensorLeftIsoExtendRestrictScalarsApp	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalarsBaseChange	def	library	ModuleCat.extendScalarsTensorLeftIso	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalarsBaseChange	def	library	ModuleCat.mulLeftHom	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.RetractTensor	def	library	ModuleCat.retractExtendIso	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.RetractTensor	def	library	ModuleCat.retractTensorComplexIso	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.RetractTensor	def	library	ModuleCat.retractTensorIso	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.RetractTensor	def	library	ModuleCat.tensorLeftRestrictIso	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	library	ModuleCat.moduleRestrictScalarsObj	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	library	ModuleCat.moduleRestrictScalarsObj._aux_1	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	library	ModuleCat.tensorExtendOver	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	library	ModuleCat.tensorOver	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	library	ModuleCat.tensorOverIso	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	library	ModuleCat.tensorOverMap	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	library	ModuleCat.tensorOverObj	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	library	ModuleCat.tensorOverObjIso	-	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	library	ModuleCat.tensorOverObjIso._aux_1	-	-
-Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs	def	interface	Module.IsMaximalCohenMacaulay	00NF	listed
-Preliminaries.CommutativeAlgebra.Depth.Defs.Defs	def	interface	Module.depth	00LI	listed
-Preliminaries.CommutativeAlgebra.DirectSum.HomogeneousEnd	def	library	DirectSum.homogeneousEnd	-	-
-Preliminaries.CommutativeAlgebra.GeometricallyRegular.Defs	constructor	interior	Algebra.IsGeometricallyRegular.mk	-	read
-Preliminaries.CommutativeAlgebra.GeometricallyRegular.Defs	inductive	interior	Algebra.IsGeometricallyRegular	0382	listed
-Preliminaries.CommutativeAlgebra.LinearAlgebra.SymmetricAlgebraCommute	def	library	SymmetricAlgebra.homogeneousSubmodule	-	-
-Preliminaries.CommutativeAlgebra.LinearAlgebra.SymmetricAlgebraCommute	def	library	SymmetricAlgebra.liftOfCommute	-	-
-Preliminaries.CommutativeAlgebra.LinearAlgebra.SymmetricAlgebraCommute	def	library	SymmetricAlgebra.moduleOfCommute	-	-
-Preliminaries.CommutativeAlgebra.LinearAlgebra.TensorPowerCons	def	library	TensorPower.outerFactors	-	-
-Preliminaries.CommutativeAlgebra.MvPolynomial.Commute	def	library	MvPolynomial.aevalOfCommute	-	-
-Preliminaries.CommutativeAlgebra.MvPolynomial.Commute	def	library	MvPolynomial.moduleOfCommute	-	-
-Preliminaries.CommutativeAlgebra.PowerSeries.ProductExponents	def	library	PowerSeries.partialProduct	-	-
-Preliminaries.CommutativeAlgebra.PowerSeries.ProductExponents	def	library	PowerSeries.productExponent	-	-
-Preliminaries.CommutativeAlgebra.PowerSeries.ProductExponents	def	library	PowerSeries.productExponent.match_1	-	-
-Preliminaries.CommutativeAlgebra.PowerSeries.ProductExponents	def	library	PowerSeries.productFactor	-	-
-Preliminaries.CommutativeAlgebra.TensorProduct.TensorPowerPushout	def	library	TensorPower.outerInclusion	-	-
-Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology	def	interface	CategoryTheory.Functor.mapDerivedCategoryHomologyIso	-	listed
-Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology	def	interior	CategoryTheory.Functor.mapDerivedCategoryHomologyIsoAux	-	read
-Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory	def	interface	DerivedCategoryB.derivedCategoryB	-	listed
-Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory	def	interface	DerivedCategoryB.derivedCategoryBBounded	-	listed
-Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory	def	interior	DerivedCategoryB.IsBounded	-	listed
-Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory	def	interior	DerivedCategoryB.IsBoundedAbove	-	listed
-Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory	def	interior	DerivedCategoryB.IsBoundedBelow	-	read
-Preliminaries.DerivedCategories.Embedding.ExtendMap	def	interface	HomologicalComplex.mapHomologicalComplexExtendIso	-	listed
-Preliminaries.DerivedCategories.Embedding.ExtendMap	def	interior	HomologicalComplex.extendMapXIso	-	read
-Preliminaries.DerivedCategories.Embedding.ExtendMap	def	interior	HomologicalComplex.extendMapXIso.match_1	-	read
-Preliminaries.DerivedCategories.Functors.ExactFunctorChainComplex.Defs	def	library	CategoryTheory.Functor.extendToMapDerivedCategory	-	-
-Preliminaries.DerivedCategories.Functors.ExactFunctorChainComplex.Defs	def	library	DerivedCategory.homologyExtendIso	-	-
-Preliminaries.DerivedCategories.Functors.TwoStepTriangle	def	library	DerivedCategory.truncGEZeroIso	-	-
-Preliminaries.DerivedCategories.Functors.TwoStepTriangle	def	library	DerivedCategory.truncLENegOneIso	-	-
-Preliminaries.DerivedCategories.Functors.TwoStepTriangle	def	library	DerivedCategory.twoStepConnectingHom	-	-
-Preliminaries.DerivedCategories.Functors.TwoStepTriangle	def	library	DerivedCategory.twoStepTriangle	-	-
-Preliminaries.DerivedCategories.Functors.TwoStepTriangle.Defs	def	library	DerivedCategory.homologyShiftSingleIso	-	-
-Preliminaries.DerivedCategories.Functors.TwoStepTriangle.Defs	def	library	DerivedCategory.shiftSingleIso	-	-
-Preliminaries.DerivedCategories.Functors.TwoStepTriangleExactFunctor	def	library	CategoryTheory.Functor.singleToMapSingle	-	-
-Preliminaries.DerivedCategories.HomotopyCategory.Adjunction	def	interior	CategoryTheory.Adjunction.mapHomotopyCategory	-	read
-Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology	def	interior	DCAG.Homology.mapHomotopyCategoryIso	-	listed
-Preliminaries.DerivedCategories.MapTotalComplex	def	interface	HomologicalComplex₂.TotalMap.mapBicomplex	-	read
-Preliminaries.DerivedCategories.MapTotalComplex	def	interface	HomologicalComplex₂.TotalMap.totalIso	-	read
-Preliminaries.DerivedCategories.MapTotalComplex	def	interior	HomologicalComplex₂.TotalMap.totalIsoOfIsIso	-	read
-Preliminaries.DerivedCategories.MapTotalComplex	def	interior	HomologicalComplex₂.TotalMap.totalMapf	-	read
-Preliminaries.DerivedCategories.Shift.CommShiftTwo	def	library	CategoryTheory.Functor.shiftObjIso	-	-
-Preliminaries.DerivedCategories.Shift.CommShiftTwo	def	library	CategoryTheory.Functor.unitShiftedHomAction	-	-
-Preliminaries.DerivedCategories.SingleDegree	def	library	DerivedCategory.isoSingleFunctorHomology	-	-
-Preliminaries.DerivedCategories.SingleDegree	def	library	DerivedCategory.isoSingleFunctorHomologyOfIso	-	-
-Preliminaries.DerivedCategories.SingleDegree	def	library	DerivedCategory.isoSingleFunctorOfHomologyIso	-	-
-Preliminaries.DerivedCategories.Triangulated.TStructureFinitelyBuilt	def	library	CategoryTheory.Triangulated.TStructure.cohomology	-	-
-Preliminaries.DerivedCategories.Triangulated.TriangleConj	def	library	CategoryTheory.Pretriangulated.Triangle.conj	-	-
-Preliminaries.DerivedCategories.TruncationHomology	def	library	DerivedCategory.homologyTruncGEIso	-	-
-Preliminaries.DerivedCategories.TruncationHomology	def	library	DerivedCategory.homologyTruncLEIso	-	-
-Preliminaries.HomologicalAlgebra.ProjectiveResolution.LeftDerived	def	library	CategoryTheory.ProjectiveResolution.homologyZeroToObj	-	-
-Preliminaries.HomologicalAlgebra.ProjectiveResolution.LeftDerived	def	library	CategoryTheory.ProjectiveResolution.mapHomologyIsoLeftDerivedObj	-	-
-Preliminaries.HomologicalAlgebra.ShortComplex.ModuleCat	def	library	CategoryTheory.ShortComplex.moduleCatHomologyClass	-	-
-Preliminaries.HomologicalAlgebra.ShortComplex.ModuleCat	def	library	HomologicalComplex.moduleCatHomologyClass	-	-
-Preliminaries.ModulesOnSites.Flat	def	interior	AlgebraicGeometry.SheafOfModules.IsFlat	05ND,03ER,08M5	listed
-Preliminaries.ModulesOnSites.Monoidal.LargeUniverse	def	interior	ModuleCat.liftedModuleMonoidal	-	read
-Preliminaries.ModulesOnSites.Monoidal.LargeUniverse	def	interior	ModuleCat.liftedModuleMonoidalStruct	-	read
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.PMod	-	read
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.changeOfRings	-	read
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction	03CU	listed
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.changeOfRingsObj	-	read
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.cofHom	-	read
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.cofHomApp	-	read
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.cofMap	-	read
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.cofObj	-	read
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.counitApp	-	read
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.counitHom	-	read
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.homEquivCore	03CU	listed
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.restrictScalars	-	read
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.tmulMap	-	read
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.unitApp	-	read
-Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction	def	interior	DCAG.PresheafOfModules.ChangeOfRings.unitHom	-	read
-Preliminaries.ModulesOnSites.Presheaf.RingPresheaf	def	interior	DCAG.ringPresheaf	-	read
-Preliminaries.ModulesOnSites.Presheaf.Tensor	def	interior	ModuleCat.tensorLift	-	read
-Preliminaries.ModulesOnSites.Presheaf.Tensor	def	interior	ModuleCat.tensorRestrictMap	-	read
-Preliminaries.ModulesOnSites.Presheaf.Tensor	def	interior	PresheafOfModules.commRingObjForget₂	-	read
-Preliminaries.ModulesOnSites.Presheaf.Tensor	def	interior	PresheafOfModules.tensorBifunctor	-	read
-Preliminaries.ModulesOnSites.Presheaf.Tensor	def	interior	PresheafOfModules.tensorHom	-	read
-Preliminaries.ModulesOnSites.Presheaf.Tensor	def	interior	PresheafOfModules.tensorMk	-	read
-Preliminaries.ModulesOnSites.Presheaf.Tensor	def	interior	PresheafOfModules.tensorObj	-	read
-Preliminaries.ModulesOnSites.RingedSite	constructor	interior	AlgebraicGeometry.RingedSite.mk	-	read
-Preliminaries.ModulesOnSites.RingedSite	def	interface	AlgebraicGeometry.RingedSite.C	-	listed
-Preliminaries.ModulesOnSites.RingedSite	def	interface	AlgebraicGeometry.RingedSite.J	-	listed
-Preliminaries.ModulesOnSites.RingedSite	def	interface	AlgebraicGeometry.RingedSite.O	-	listed
-Preliminaries.ModulesOnSites.RingedSite	def	interface	AlgebraicGeometry.RingedSite.category	-	listed
-Preliminaries.ModulesOnSites.RingedSite	inductive	interior	AlgebraicGeometry.RingedSite	03AD	listed
-Preliminaries.ModulesOnSites.RingedTopos	constructor	interior	AlgebraicGeometry.RingedTopos.mk	-	read
-Preliminaries.ModulesOnSites.RingedTopos	def	interface	AlgebraicGeometry.RingedTopos.C	-	listed
-Preliminaries.ModulesOnSites.RingedTopos	def	interface	AlgebraicGeometry.RingedTopos.J	-	listed
-Preliminaries.ModulesOnSites.RingedTopos	def	interface	AlgebraicGeometry.RingedTopos.O	-	listed
-Preliminaries.ModulesOnSites.RingedTopos	def	interface	AlgebraicGeometry.RingedTopos.category	-	listed
-Preliminaries.ModulesOnSites.RingedTopos	def	interior	AlgebraicGeometry.RingedTopos.Topos	-	read
-Preliminaries.ModulesOnSites.RingedTopos	def	interior	AlgebraicGeometry.RingedTopos.forgetRing	-	read
-Preliminaries.ModulesOnSites.RingedTopos	inductive	interior	AlgebraicGeometry.RingedTopos	01D3	listed
-Preliminaries.ModulesOnSites.Sheaf.PushforwardFullyFaithful.Basic	def	interface	AlgebraicGeometry.RingedToposHom.pushforwardModules	-	listed
-Preliminaries.ModulesOnSites.Sheaf.PushforwardFullyFaithful.Basic	def	interior	AlgebraicGeometry.RingedToposHom.structureRingMap	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposEquivalencePullback	def	interior	AlgebraicGeometry.RingedToposHom.pushforwardModulesIsoId	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposEquivalencePullback	def	interior	AlgebraicGeometry.RingedToposHom.pushforwardModulesIsoIdApp	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposEquivalencePullback	def	interior	AlgebraicGeometry.RingedToposHom.pushforwardModulesSheafIso	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposEquivalencePullback	def	interior	DCAG.Sheaves.RingedToposModules.isoOfSheafIso	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposHom	constructor	interior	AlgebraicGeometry.RingedToposHom.mk	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposHom	def	interior	AlgebraicGeometry.RingedToposHom.fSharp	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposHom	def	interior	AlgebraicGeometry.RingedToposHom.toToposHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposHom	inductive	interior	AlgebraicGeometry.RingedToposHom	01D3	listed
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	constructor	interior	DCAG.Sheaves.RingedToposModules.RingedToposHom.mk	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.RingedToposHom.fSharpInverseImage	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules	03D6,03D6	listed
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.RingedToposHom.toToposHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.commRingSheaf	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.commRingSheafMap	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.directImageModules	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction	03CZ	listed
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.extendScalars	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.extendScalarsFSharp	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.fSharpCommRing	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.homEquivSubtype	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.inverseImageAdjDirectImageModules	03D3	listed
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.inverseImageCommRingPresheaf	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.inverseImageModules	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.inverseImageSectionsCommRing	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.inverseImageStructureCommRing	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.ofSheafHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.pullbackAdjPushforwardModules	03D7	listed
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.pushforwardModules	03D6	listed
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	def	interior	DCAG.Sheaves.RingedToposModules.toposModulesHomEquiv	03D3	listed
-Preliminaries.ModulesOnSites.Sheaf.RingedToposModules	inductive	interior	DCAG.Sheaves.RingedToposModules.RingedToposHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback	def	interior	AlgebraicGeometry.RingedToposHom.fSharpInverseImageRing	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback	def	interior	AlgebraicGeometry.RingedToposHom.pullbackAdjPushforwardModules	03D7	listed
-Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback	def	interior	AlgebraicGeometry.RingedToposHom.toModulesHom	-	listed
-Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback	def	interior	AlgebraicGeometry.RingedToposHom.toModulesPushforwardIso	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback	def	interior	AlgebraicGeometry.RingedToposHom.toModulesPushforwardIsoApp	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackModulesComp	def	interior	AlgebraicGeometry.RingedToposHom.pullbackModulesCompIso	03D6,03D8	listed
-Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp	def	interface	AlgebraicGeometry.RingedTopos.Modules	-	listed
-Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp	def	interior	AlgebraicGeometry.RingedToposHom.fSharpRing	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp	def	interior	AlgebraicGeometry.RingedToposHom.pushforwardModulesCompIso	03D8	listed
-Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp	def	interior	AlgebraicGeometry.RingedToposHom.pushforwardModulesCompIsoApp	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism	constructor	interior	AlgebraicGeometry.RingedToposHom.TwoIso.mk	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism	constructor	interior	AlgebraicGeometry.RingedToposHom.TwoMorphism.mk	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism	def	interior	AlgebraicGeometry.RingedToposHom.TwoIso.e	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism	def	interior	AlgebraicGeometry.RingedToposHom.TwoIso.symm	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism	def	interior	AlgebraicGeometry.RingedToposHom.TwoIso.toTwoMorphism	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism	def	interior	AlgebraicGeometry.RingedToposHom.TwoMorphism.t	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism	def	interior	AlgebraicGeometry.RingedToposHom.forgetFSharp	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism	inductive	interior	AlgebraicGeometry.RingedToposHom.TwoIso	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism	inductive	interior	AlgebraicGeometry.RingedToposHom.TwoMorphism	04IC	listed
-Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphismModules	def	interior	AlgebraicGeometry.RingedToposHom.TwoIso.pullbackModulesIso	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphismModules	def	interior	AlgebraicGeometry.RingedToposHom.TwoIso.pushforwardModulesIso	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphismModules	def	interior	AlgebraicGeometry.RingedToposHom.TwoIso.pushforwardModulesIsoApp	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphismModulesMap	def	interior	AlgebraicGeometry.RingedToposHom.TwoMorphism.pushforwardModulesMapApp	-	read
-Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphismModulesMap	def	interior	AlgebraicGeometry.RingedToposHom.TwoMorphism.pushforwardSheafMap	-	read
-Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor	def	interior	DCAG.SheafOfModules.Tensor.definition._@.Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor.1769313245._hygCtx._hyg.2	-	read
-Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor	def	interior	DCAG.SheafOfModules.Tensor.sheafTensor	01CA	listed
-Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor	def	interior	DCAG.SheafOfModules.Tensor.sheafification	-	read
-Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor	opaque	interior	DCAG.SheafOfModules.Tensor.wrapped._@.Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor.1769313245._hygCtx._hyg.2	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposCommRingImageAdjunction	def	interior	DCAG.Sheaves.ToposPullback.fullyFaithfulForgetCommRingSheaf	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposCommRingImageAdjunction	def	interior	DCAG.Sheaves.ToposPullback.pullbackCommRingSheaf	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposCommRingImageAdjunction	def	interior	DCAG.Sheaves.ToposPullback.pullbackCommRingSheafFunctor	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposCommRingImageAdjunction	def	interior	DCAG.Sheaves.ToposPullback.pullbackCommRingSheafMap	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposCommRingImageAdjunction	def	interior	DCAG.Sheaves.ToposPushforward.pushforwardCommRingFunctor	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjointPullPush	def	interior	DCAG.Sheaves.ToposPushforward.ringCounit	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjointPullPush	def	interior	DCAG.Sheaves.ToposPushforward.ringCounitApp	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage	def	interior	DCAG.Sheaves.ToposPullback.pullbackModuleAb	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage	def	interior	DCAG.Sheaves.ToposPullback.pullbackModuleFunctor	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage	def	interior	DCAG.Sheaves.ToposPullback.pullbackModuleMap	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage	def	interior	DCAG.Sheaves.ToposPullback.pullbackModuleObj	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage	def	interior	DCAG.Sheaves.ToposPullback.pullbackModuleVal	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage	def	interior	DCAG.Sheaves.ToposPullback.pullbackRingPresheaf	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage	def	interior	DCAG.Sheaves.ToposPullback.pullbackRingSheaf	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleAddHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleAddObj	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleNegHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleNegObj	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleObjAddCommGroup	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleObjHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleObjModule	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleSMulHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleSMulObj	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleSectionsAddCommGroup	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleSectionsAddCommGroup._aux_1	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleSectionsAddCommGroup._aux_12	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleSectionsAddCommGroup._aux_14	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleSectionsAddCommGroup._aux_16	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleSectionsAddCommGroup._aux_3	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleSectionsAddCommGroup._aux_8	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleSectionsModule	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleSectionsModule._aux_1	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleSheaf	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleSheafFunctor	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleZeroHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport	def	interior	CategoryTheory.Sheaf.moduleZeroObj	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Functor.prodObjEquiv	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Functor.prodObjMk	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Functor.uniqueTerminalObj	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.binaryOpHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.constHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringAddHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringAddObj	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringMulHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringMulObj	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringNegHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringNegObj	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringObjHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringObjRing	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringOneHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringOneObj	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringSectionsRing	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringSectionsRing._aux_1	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringSectionsRing._aux_13	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringSectionsRing._aux_15	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringSectionsRing._aux_20	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringSectionsRing._aux_28	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringSectionsRing._aux_3	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringSectionsRing._aux_32	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringSectionsRing._aux_34	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringSectionsRing._aux_36	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringSectionsRing._aux_43	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringSectionsRing._aux_8	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringSheaf	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringZeroHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.ringZeroObj	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.sectionsFunctor	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.sectionsRestrict	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport	def	interior	CategoryTheory.Sheaf.unaryOpHom	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPushforward	def	interior	DCAG.Sheaves.ToposPushforward.inverseImageRingSheaf	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPushforward	def	interior	DCAG.Sheaves.ToposPushforward.pushforwardModuleFunctor	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPushforward	def	interior	DCAG.Sheaves.ToposPushforward.pushforwardModulesAlong	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPushforward	def	interior	DCAG.Sheaves.ToposPushforward.pushforwardRingSheaf	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPushforward	def	interior	DCAG.Sheaves.ToposPushforward.ringUnit	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPushforward	def	interior	DCAG.Sheaves.ToposPushforward.ringUnitApp	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPushforward	def	interior	DCAG.forgetCommRingSheaf	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget	def	interface	DCAG.SheafOfModules.Tensor.ringSheaf	-	listed
-Preliminaries.ModulesOnSites.Sheaf.ToposRingImageAdjunction	def	interior	CategoryTheory.Sheaf.ringObjMap	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposRingImageAdjunction	def	interior	DCAG.Sheaves.ToposPullback.pullbackRingSheafFunctor	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposRingImageAdjunction	def	interior	DCAG.Sheaves.ToposPullback.pullbackRingSheafMap	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposRingImageAdjunction	def	interior	DCAG.Sheaves.ToposPushforward.inverseImageRingFunctor	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposRingImageAdjunction	def	interior	DCAG.Sheaves.ToposPushforward.pushforwardRingFunctor	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposRingImageAdjunction	def	interior	DCAG.Sheaves.ToposPushforward.ringCounitNatTrans	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposRingImageAdjunction	def	interior	DCAG.Sheaves.ToposPushforward.ringImageAdjunction	-	read
-Preliminaries.ModulesOnSites.Sheaf.ToposRingImageAdjunction	def	interior	DCAG.Sheaves.ToposPushforward.ringUnitNatTrans	-	read
-Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction	constructor	interior	DCAG.Cohomology.DerivedPushforward.LeftDerivedPullback.mk	-	read
-Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction	def	interface	DCAG.Cohomology.DerivedPushforward.pushforwardMapHomotopy	-	read
-Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction	def	interface	DCAG.Cohomology.DerivedPushforward.sourceQuasiIso	-	read
-Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction	def	interior	DCAG.Cohomology.DerivedPushforward.LeftDerivedPullback.comparison	-	read
-Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction	def	interior	DCAG.Cohomology.DerivedPushforward.LeftDerivedPullback.functor	-	read
-Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction	def	interior	DCAG.Cohomology.DerivedPushforward.LeftDerivedPullback.ofResolving	-	read
-Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction	def	interior	DCAG.Cohomology.DerivedPushforward.derivedPullbackPushforwardAdjunction	-	read
-Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction	def	interior	DCAG.Cohomology.DerivedPushforward.pullbackAdjPushforwardMapHomotopy	03D7	listed
-Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction	def	interior	DCAG.Cohomology.DerivedPushforward.pullbackMapHomotopy	-	read
-Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction	def	interior	DCAG.Cohomology.DerivedPushforward.pullbackOnHomotopy	-	read
-Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction	def	interior	DCAG.Cohomology.DerivedPushforward.targetQuasiIso	-	read
-Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction	inductive	interior	DCAG.Cohomology.DerivedPushforward.LeftDerivedPullback	-	read
-Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSite	constructor	interior	SheafOfModules.IsQuasicoherentOnSite.mk	-	read
-Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSite	def	interface	SheafOfModules.isQuasicoherentOnSite	-	listed
-Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSite	def	interior	SheafOfModules.HasGlobalPresentation	-	listed
-Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSite	def	interior	SheafOfModules.uliftForPresentation	-	read
-Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSite	inductive	interior	SheafOfModules.IsQuasicoherentOnSite	03DL	listed
-Preliminaries.ModulesOnSites.ToposThickening.Trivialization.RingedToposComp	def	interior	AlgebraicGeometry.RingedToposHom.comp	01D3	listed
-Preliminaries.ModulesOnSites.ToposThickening.Trivialization.RingedToposComp	def	interior	DCAG.Sheaves.ToposPullback.pullbackCommRingSheafCompIso	-	read
-Preliminaries.ModulesOnSites.ToposThickening.Trivialization.RingedToposComp	def	interior	DCAG.Sheaves.ToposPullback.pullbackRingSheafCompHomApp	-	read
-Preliminaries.ModulesOnSites.ToposThickening.Trivialization.RingedToposComp	def	interior	DCAG.Sheaves.ToposPullback.pullbackRingSheafCompInvApp	-	read
-Preliminaries.ModulesOnSites.ToposThickening.Trivialization.RingedToposComp	def	interior	DCAG.Sheaves.ToposPullback.pullbackRingSheafCompIso	-	read
-Preliminaries.ModulesOnSites.ToposThickening.Trivialization.RingedToposComp	def	interior	DCAG.Sheaves.ToposPushforward.pushforwardCommRingCompIso	-	read
-Preliminaries.MoreOnAlgebra.DerivedIndexing.Extend	def	interface	DCAG.DerivedIndexing.mapExtendIso	-	listed
-Preliminaries.MoreOnAlgebra.DerivedIndexing.Extend	def	interior	DCAG.DerivedIndexing.mapExtendXIso	-	read
-Preliminaries.MoreOnAlgebra.DerivedIndexing.Extend	def	interior	DCAG.DerivedIndexing.mapExtendXIso.match_1	-	read
-Preliminaries.MoreOnAlgebra.DerivedTensorProduct.DerivedTensorTotalComplex	def	library	CochainComplex.DerivedTensor.derivedTensorToTotalBifunctor	-	-
-Preliminaries.MoreOnAlgebra.Dualizing.Complex	constructor	interior	Dualizing.IsDualizingComplex.mk	-	read
-Preliminaries.MoreOnAlgebra.Dualizing.Complex	def	interior	Dualizing.IsDerivedHomothetyQuasiIso	-	read
-Preliminaries.MoreOnAlgebra.Dualizing.Complex	def	interior	Dualizing.homothety	-	read
-Preliminaries.MoreOnAlgebra.Dualizing.Complex	def	interior	Dualizing.liftedEndomorphismComplex	-	read
-Preliminaries.MoreOnAlgebra.Dualizing.Complex	inductive	interior	Dualizing.IsDualizingComplex	0A7B	listed
-Preliminaries.MoreOnAlgebra.Dualizing.Gorenstein	def	interior	Dualizing.IsGorensteinLocalRing	0DW7	listed
-Preliminaries.MoreOnAlgebra.Excellent.Basic	def	interior	IsQuasiExcellent	07QT	listed
-Preliminaries.MoreOnAlgebra.ExtendScalars.Monoidal	def	interface	CochainComplex.ExtendScalars.mapCochainComplex	-	listed
-Preliminaries.MoreOnAlgebra.GRing.Defs	def	interior	IsGRing	07GH	listed
-Preliminaries.MoreOnAlgebra.Homology.InjectiveDimension	def	interior	DCAG.InjectiveDimension.HasFiniteInjectiveDimension	0A5S	listed
-Preliminaries.MoreOnAlgebra.Homology.InjectiveDimension	def	interior	DCAG.InjectiveDimension.HasInjectiveAmplitude	0A5S	listed
-Preliminaries.MoreOnAlgebra.Homology.KFlat	def	interface	CochainComplex.KFlat	06XZ	listed
-Preliminaries.MoreOnAlgebra.KFlat.Bifunctor	def	interface	CochainComplex.KFlatBifunctor.totalComplex	-	read
-Preliminaries.MoreOnAlgebra.KFlat.Bifunctor	def	interior	CochainComplex.KFlatBifunctor.KFlat	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorCommShiftTwoInstances	def	interior	CochainComplex.KFlatBifunctor.derivedBifunctor_commShift₂Int	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorCommShiftTwoInstances	def	interior	CochainComplex.KFlatBifunctor.homotopyBifunctor_commShift₂Int	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorCommShiftTwoInstances	def	interior	CochainComplex.KFlatBifunctor.kFlatToDerived_commShift₂Int	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorCommShiftTwoInstances	def	interior	CochainComplex.KFlatBifunctor.kFlatToDerived_commShift₂Int._aux_1	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorCommShiftTwoInstances	def	interior	CochainComplex.KFlatBifunctor.kFlatToDerived_commShift₂Int._aux_4	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorComparisonOneVariable	def	interface	CochainComplex.KFlatBifunctor.totalBifunctor	-	listed
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorComplexLocalization	def	interior	CochainComplex.KFlatBifunctor.kFlatComplexQuasiIso	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interface	CochainComplex.KFlatBifunctor.derivedBifunctor	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.KFlatLeft	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.derivedBifunctorComparisonIso	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.derivedBifunctor_lifting	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.homotopyBifunctor	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.homotopyBifunctor_lifting	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.homotopyBifunctor_lifting._aux_1	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.kFlatComplexQ	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.kFlatComplexes	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.kFlatObjects	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.kFlatObjectsLeft	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.kFlatQ	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.kFlatQLeft	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.kFlatQuasiIso	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.kFlatQuasiIsoLeft	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.kFlatToDerived	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization	def	interior	CochainComplex.KFlatBifunctor.totalToHomotopy	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.comparisonRight	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.derivedBifunctorRight	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.derivedBifunctorRightIso	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.derivedToDerivedRight	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.derivedToDerivedRightFac	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorComparisonOneVariable	def	interior	CochainComplex.KFlatBifunctor.homotopyComparisonIso	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.homotopyToDerivedRight	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.homotopyToDerivedRightIso	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.totalComplexQhIso	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided	def	interior	CochainComplex.KFlatBifunctor.totalToDerivedRight	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorToTensorCommShift	def	interface	CochainComplex.KFlatBifunctor.toTensorSecond	-	listed
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorToTotalComplex	def	interior	CochainComplex.KFlatBifunctor.chosenRes	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorToTotalComplex	def	interior	CochainComplex.KFlatBifunctor.chosenResMap	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorToTotalComplex	def	interior	CochainComplex.KFlatBifunctor.toTensor	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorToTotalComplex	def	interior	CochainComplex.KFlatBifunctor.toTensorAux	-	read
-Preliminaries.MoreOnAlgebra.KFlat.BifunctorToTotalComplex	def	interior	CochainComplex.KFlatBifunctor.toTensorOfRes	-	read
-Preliminaries.MoreOnAlgebra.Perfect.Defs	def	interface	DCAG.Perfect.IsPerfect	0657	listed
-Preliminaries.MoreOnAlgebra.RegularRingHom	def	interior	IsRegularRingHom	07BZ	listed
-Preliminaries.MoreOnAlgebra.Resolution.AlternatingResolution	def	library	ModuleCat.mulEnd	-	-
-Preliminaries.MoreOnAlgebra.Resolution.BarResolution	def	library	ModuleCat.barProjectiveResolution	-	-
-Preliminaries.MoreOnAlgebra.Resolution.BarResolution	def	library	ModuleCat.barResolution	-	-
-Preliminaries.MoreOnAlgebra.Resolution.BarResolution	def	library	ModuleCat.barResolutionAugmentation	-	-
-Preliminaries.MoreOnAlgebra.Resolution.BarResolution	def	library	ModuleCat.barResolutionObj	-	-
-Preliminaries.MoreOnAlgebra.Resolution.BarResolutionMap	def	library	ModuleCat.barResolutionMap	-	-
-Preliminaries.MoreOnAlgebra.Resolution.BarResolutionMap	def	library	ModuleCat.extendRestrictScalarsMap	-	-
-Preliminaries.MoreOnAlgebra.Resolution.BarResolutionMap	def	library	ModuleCat.restrictScalarsSquareHom	-	-
-Preliminaries.MoreOnAlgebra.SingularLocus	def	interior	IsJ1	07P7	listed
-Preliminaries.MoreOnAlgebra.SingularLocus	def	interior	IsJ2	07P7	listed
-Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.Descent	def	interior	TleftCochain	-	read
-Preliminaries.MoreOnAlgebra.TensorComplex.SingleTensor	def	interface	TotalTensorComplex.SingleTensor.singleTensorIso	-	listed
-Preliminaries.MoreOnAlgebra.TensorComplex.SingleTensor	def	interior	TotalTensorComplex.SingleTensor.singleTensorTermIso	-	read
-Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.DerivedRestrictTensor	def	library	CochainComplex.ExtendScalars.derivedRestrictTensor	-	-
-Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.DerivedRestrictTensor	def	library	CochainComplex.ExtendScalars.derivedRestrictTensorComparison	-	-
-Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.DerivedRestrictTensor	def	library	CochainComplex.ExtendScalars.derivedRestrictTensorComparisonApp	-	-
-Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.RestrictTensor	def	library	CochainComplex.ExtendScalars.restrictTensor	-	-
-Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.TensorOver	def	library	CochainComplex.ExtendScalars.restrictTensorBifunctor	-	-
-Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.TensorOver	def	library	CochainComplex.ExtendScalars.tensorOverBicomplexIso	-	-
-Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.TensorOver	def	library	CochainComplex.ExtendScalars.tensorOverIsoRestrictTensor	-	-
-Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.TensorOver	def	library	CochainComplex.ExtendScalars.tensorOverTotalIso	-	-
-Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars	constructor	interior	CochainComplex.DerivedExtensionScalars.TotalDerivedExtensionScalars.mk	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars	def	interface	CochainComplex.DerivedExtensionScalars.TotalDerivedExtensionScalars.commShift	-	listed
-Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars	def	interface	CochainComplex.DerivedExtensionScalars.TotalDerivedExtensionScalars.functor	-	listed
-Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars	def	interface	CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars	-	listed
-Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars	def	interior	CochainComplex.DerivedExtensionScalars.TotalDerivedExtensionScalars.comparison	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars	def	interior	CochainComplex.DerivedExtensionScalars.extensionOfScalarsComplex	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars	def	interior	CochainComplex.DerivedExtensionScalars.extensionOfScalarsComplexGeneral	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars	def	interior	CochainComplex.DerivedExtensionScalars.extensionOfScalarsComplexGeneral_commShift	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars	def	interior	CochainComplex.DerivedExtensionScalars.extensionOfScalarsComplex_commShift	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars	def	interior	CochainComplex.DerivedExtensionScalars.extensionOfScalarsComplex_commShift._aux_2	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars	inductive	interior	CochainComplex.DerivedExtensionScalars.TotalDerivedExtensionScalars	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsCongr	def	interface	CochainComplex.DerivedExtensionScalars.extendScalarsComparison	-	listed
-Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTor	def	interface	RingTheory.TorIndependence.derivedExtensionComparisonIso	-	listed
-Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTor	def	interface	RingTheory.TorIndependence.projectiveResolutionIsoSingle	-	listed
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	constructor	interior	CochainComplex.DerivedTensor.DerivedTensorProduct.mk	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	constructor	interior	CochainComplex.DerivedTensor.KoszulBraiding.mk	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	constructor	interior	CochainComplex.DerivedTensor.SymmetricDerivedTensorProduct.mk	-	read
-Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle	def	interface	DCAG.TorAmplitudeTriangle.DerivedCat	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interface	CochainComplex.DerivedTensor.DerivedTensorProduct.commShift₂	-	listed
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interface	CochainComplex.DerivedTensor.DerivedTensorProduct.tensor	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interface	CochainComplex.DerivedTensor.canonicalDerivedTensorProduct	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interface	CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor	-	listed
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interface	CochainComplex.DerivedTensor.derivedBifunctorCanonicalTensorIso	-	listed
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	CochainComplex.DerivedTensor.DerivedTensorProduct.comparison	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	CochainComplex.DerivedTensor.IsKoszulSwap	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	CochainComplex.DerivedTensor.SymmetricDerivedTensorProduct.tensorProduct	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	CochainComplex.DerivedTensor.canonicalSymmetricDerivedTensorProduct	0BYI	listed
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	CochainComplex.DerivedTensor.derivedBifunctorLifting	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	CochainComplex.DerivedTensor.kFlatTensorSource	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	_private.Preliminaries.MoreOnAlgebra.Tor.DerivedTensor.0.CochainComplex.DerivedTensor.derivedBifunctorTensorIso	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	_private.Preliminaries.MoreOnAlgebra.Tor.DerivedTensor.0.CochainComplex.DerivedTensor.derivedTensor	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	_private.Preliminaries.MoreOnAlgebra.Tor.DerivedTensor.0.CochainComplex.DerivedTensor.derivedTensorBraiding	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	_private.Preliminaries.MoreOnAlgebra.Tor.DerivedTensor.0.CochainComplex.DerivedTensor.derivedTensorComparison	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	_private.Preliminaries.MoreOnAlgebra.Tor.DerivedTensor.0.CochainComplex.DerivedTensor.derivedTensorComparisonIso	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	_private.Preliminaries.MoreOnAlgebra.Tor.DerivedTensor.0.CochainComplex.DerivedTensor.derivedTensorKFlatLifting	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	_private.Preliminaries.MoreOnAlgebra.Tor.DerivedTensor.0.CochainComplex.DerivedTensor.derivedTensorLifting	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	_private.Preliminaries.MoreOnAlgebra.Tor.DerivedTensor.0.CochainComplex.DerivedTensor.derivedTensorRightUnitor	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	_private.Preliminaries.MoreOnAlgebra.Tor.DerivedTensor.0.CochainComplex.DerivedTensor.derivedTensorRightUnitorCore	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	_private.Preliminaries.MoreOnAlgebra.Tor.DerivedTensor.0.CochainComplex.DerivedTensor.homotopyTensorRightUnitor	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	_private.Preliminaries.MoreOnAlgebra.Tor.DerivedTensor.0.CochainComplex.DerivedTensor.kFlatQ	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	def	interior	_private.Preliminaries.MoreOnAlgebra.Tor.DerivedTensor.0.CochainComplex.DerivedTensor.kFlatTensorToDerived	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	inductive	interior	CochainComplex.DerivedTensor.DerivedTensorProduct	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	inductive	interior	CochainComplex.DerivedTensor.KoszulBraiding	-	read
-Preliminaries.MoreOnAlgebra.Tor.DerivedTensor	inductive	interior	CochainComplex.DerivedTensor.SymmetricDerivedTensorProduct	-	read
-Preliminaries.MoreOnAlgebra.Tor.KFlatHomotopyTensor	def	interior	CochainComplex.KFlatHomotopyTensor.C	-	read
-Preliminaries.MoreOnAlgebra.Tor.KFlatHomotopyTensor	def	interior	CochainComplex.KFlatHomotopyTensor.KC	-	read
-Preliminaries.MoreOnAlgebra.Tor.KFlatHomotopyTensor	def	interior	CochainComplex.KFlatHomotopyTensor.KFlatObjects	-	read
-Preliminaries.MoreOnAlgebra.Tor.KFlatHomotopyTensor	def	interior	CochainComplex.KFlatHomotopyTensor.KFlatQuasiIso	-	read
-Preliminaries.MoreOnAlgebra.Tor.KFlatHomotopyTensor	def	interior	CochainComplex.KFlatHomotopyTensor.homotopyEquivalences	-	read
-Preliminaries.MoreOnAlgebra.Tor.KFlatHomotopyTensor	def	interior	CochainComplex.KFlatHomotopyTensor.homotopyTensor	-	read
-Preliminaries.MoreOnAlgebra.Tor.KFlatHomotopyTensor	def	interior	CochainComplex.KFlatHomotopyTensor.homotopyTensorBraiding	-	read
-Preliminaries.MoreOnAlgebra.Tor.KFlatHomotopyTensor	def	interior	CochainComplex.KFlatHomotopyTensor.homotopyTensorComparison	-	read
-Preliminaries.MoreOnAlgebra.Tor.KFlatHomotopyTensor	def	interior	CochainComplex.KFlatHomotopyTensor.homotopyTensorLifting	-	read
-Preliminaries.MoreOnAlgebra.Tor.TensorShortComplex	def	library	ModuleCat.tensorShortComplex	-	-
-Preliminaries.MoreOnAlgebra.Tor.TorShortExact	def	library	ModuleCat.torOneToTensor	-	-
-Preliminaries.SetTheory.Basic	def	interior	AlgebraicGeometry.Scheme.size	-	read
-Preliminaries.SetTheory.Topologies.Etale	constructor	interior	AlgebraicGeometry.IsBigSchemeCutoff.mk	-	read
-Preliminaries.SetTheory.Topologies.Etale	def	interface	AlgebraicGeometry.schemeSizeBelow	-	listed
-Preliminaries.SetTheory.Topologies.Etale	def	interior	AlgebraicGeometry.IsEtaleCovering	-	read
-Preliminaries.SetTheory.Topologies.Etale	def	interior	AlgebraicGeometry.SchemeBelow	021R	listed
-Preliminaries.SetTheory.Topologies.Etale	def	interior	AlgebraicGeometry.schemeBelowInclusion	021R	listed
-Preliminaries.SetTheory.Topologies.Etale	inductive	interior	AlgebraicGeometry.IsBigSchemeCutoff	000J	listed
-Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproducts	def	interior	CategoryTheory.OverShriek.presheaf	-	read
-Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproducts	def	interior	CategoryTheory.OverShriek.presheafFunctor	-	read
-Preliminaries.SitesAndSheaves.Localization.Relocalize	def	interior	CategoryTheory.OverShriek.relocalizePresheafFunctor	03I5	listed
-Preliminaries.SitesAndSheaves.Localization.SheavesOverRepresentable	def	interior	CategoryTheory.OverShriek.fiber	-	read
-Preliminaries.SitesAndSheaves.Localization.SheavesOverRepresentable	def	interior	CategoryTheory.OverShriek.fiberFunctor	-	read
-Preliminaries.SitesAndSheaves.Localization.SheavesOverRepresentable	def	interior	CategoryTheory.OverShriek.fiberMap	-	read
-Preliminaries.SitesAndSheaves.Localization.SheavesOverRepresentable	def	interior	CategoryTheory.OverShriek.presheafFunctorToOver	-	read
-Preliminaries.SitesAndSheaves.Localization.SheavesOverRepresentable	def	interior	CategoryTheory.OverShriek.presheafToYoneda	-	read
-Preliminaries.SitesAndSheaves.Pretopology.CombinatorialEquivalence	def	interior	CategoryTheory.PreZeroHypercover.CombinatoriallyEquivalent	00VU	listed
-Preliminaries.SitesAndSheaves.Pretopology.SmallSubsite	def	interior	BaseChangeCond	-	read
-Preliminaries.SitesAndSheaves.Pretopology.SmallSubsite	def	interior	CompositionCond	-	read
-Preliminaries.SitesAndSheaves.Pretopology.SmallSubsite	def	interior	CovBounded	-	read
-Preliminaries.SitesAndSheaves.Pretopology.SmallSubsite	def	interior	Covering	-	read
-Preliminaries.SitesAndSheaves.Pretopology.SmallSubsite	def	interior	Covering.CombEquiv	-	read
-Preliminaries.SitesAndSheaves.Pretopology.SmallSubsite	def	interior	IsSite	00VH	listed
-Preliminaries.SitesAndSheaves.Pretopology.SmallSubsite	def	interior	IsoCond	-	read
-Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi	constructor	interior	MorphismOfTopoi.mk	-	read
-Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi	def	interior	MorphismOfTopoi.adj	-	read
-Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi	def	interior	MorphismOfTopoi.comp	-	read
-Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi	def	interior	MorphismOfTopoi.inverseImage	-	read
-Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi	def	interior	MorphismOfTopoi.pushforward	-	read
-Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi	inductive	interior	MorphismOfTopoi	-	read
-Preliminaries.Topology.Dimension.Equidimensional	def	interface	TopologicalSpace.Equidimensional	0058	listed
-Preliminaries.Topology.Dimension.Krull	def	interface	topologicalKrullDimAt	0055,04MT	listed
-SchemeTheory.Descent.Germ.Basic	constructor	interior	AlgebraicGeometry.GermOfScheme.mk	-	read
-SchemeTheory.Descent.Germ.Basic	constructor	interior	AlgebraicGeometry.MorphismOfGerms.Representative.mk	-	read
-SchemeTheory.Descent.Germ.Basic	def	interface	AlgebraicGeometry.GermOfScheme.point	-	read
-SchemeTheory.Descent.Germ.Basic	def	interface	AlgebraicGeometry.GermOfScheme.scheme	-	read
-SchemeTheory.Descent.Germ.Basic	def	interior	AlgebraicGeometry.MorphismOfGerms	04QR	listed
-SchemeTheory.Descent.Germ.Basic	def	interior	AlgebraicGeometry.MorphismOfGerms.Representative.AgreeNear	-	read
-SchemeTheory.Descent.Germ.Basic	def	interior	AlgebraicGeometry.MorphismOfGerms.Representative.hom	-	read
-SchemeTheory.Descent.Germ.Basic	def	interior	AlgebraicGeometry.MorphismOfGerms.Representative.source	-	read
-SchemeTheory.Descent.Germ.Basic	def	interior	AlgebraicGeometry.MorphismOfGerms.mk	-	read
-SchemeTheory.Descent.Germ.Basic	def	interior	AlgebraicGeometry.MorphismOfGerms.representativeSetoid	-	read
-SchemeTheory.Descent.Germ.Basic	inductive	interface	AlgebraicGeometry.GermOfScheme	04QR	listed
-SchemeTheory.Descent.Germ.Basic	inductive	interior	AlgebraicGeometry.MorphismOfGerms.Representative	-	read
-SchemeTheory.Descent.Germ.Flat	def	interior	AlgebraicGeometry.MorphismOfGerms.IsFlat	-	read
-SchemeTheory.Descent.Germ.OfSchemeHom	def	interior	AlgebraicGeometry.MorphismOfGerms.ofSchemeHom	-	read
-SchemeTheory.Descent.Germ.OfSchemeHom	def	interior	AlgebraicGeometry.MorphismOfGerms.ofSchemeHomOfEq	-	read
-SchemeTheory.MorphismsOfSchemes.Properties.Excellent	def	interface	AlgebraicGeometry.IsQuasiExcellentScheme	0HA7	listed
-SchemeTheory.PicardSchemesOfCurves.Curves.GenusCurve.Basic	def	interface	AlgebraicGeometry.genus	0BY7,0B9W	listed
-SchemeTheory.PicardSchemesOfCurves.Curves.GenusCurve.Basic	def	interior	AlgebraicGeometry.structureSheafCohomology	-	read
-SchemeTheory.PropertiesOfSchemes.Regular	def	interface	AlgebraicGeometry.IsRegular	02IS	listed
-SchemeTheory.TopologiesOnSchemes.Fppf	constructor	interior	AlgebraicGeometry.BigFppfSite.mk	-	read
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interface	AlgebraicGeometry.BigFppfOver	021S	listed
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interface	AlgebraicGeometry.BigFppfOver.toScheme	-	listed
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interface	AlgebraicGeometry.BigFppfSite.Contains	-	listed
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interface	AlgebraicGeometry.BigFppfSite.Schemes	-	listed
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interface	AlgebraicGeometry.BigFppfSite.cutoff	-	listed
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interface	AlgebraicGeometry.BigFppfSite.obj	-	listed
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interior	AlgebraicGeometry.BigFppfOver.forget	-	read
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interior	AlgebraicGeometry.BigFppfOver.topology	-	read
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interior	AlgebraicGeometry.BigFppfSite.IsCovering	-	read
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interior	AlgebraicGeometry.BigFppfSite.coveringBound	-	read
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interior	AlgebraicGeometry.BigFppfSite.inclusion	-	read
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interior	AlgebraicGeometry.BigFppfSite.precoverage	-	read
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interior	AlgebraicGeometry.BigFppfSite.topology	-	read
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interior	AlgebraicGeometry.CoveringSupportedOn	-	read
-SchemeTheory.TopologiesOnSchemes.Fppf	def	interior	AlgebraicGeometry.IsFppfCovering	-	read
-SchemeTheory.TopologiesOnSchemes.Fppf	inductive	interface	AlgebraicGeometry.BigFppfSite	021R	listed
-SchemeTheory.TopologiesOnSchemes.Fppf.ChosenCoverings	def	interior	AlgebraicGeometry.BigFppfSite.etaleCovering	03FF	listed
-SchemeTheory.ToricSchemes.Defs	def	library	DCAG.Toric.affineToricFunctor	-	-
-SchemeTheory.ToricSchemes.Defs	def	library	DCAG.Toric.toricScheme	-	-
-SchemeTheory.ToricSchemes.Defs	def	library	DCAG.Toric.toricScheme.desc	-	-
-SchemeTheory.ToricSchemes.Defs	def	library	DCAG.Toric.toricScheme.toSpec	-	-
-SchemeTheory.ToricSchemes.Defs	def	library	DCAG.Toric.toricScheme.ι	-	-
-SchemeTheory.ToricSchemes.Fans.Defs	constructor	library	DCAG.Toric.IsFan.mk	-	-
-SchemeTheory.ToricSchemes.Fans.Defs	constructor	library	DCAG.Toric.IsRationalCone.mk	-	-
-SchemeTheory.ToricSchemes.Fans.Defs	constructor	library	DCAG.Toric.IsRefinement.mk	-	-
-SchemeTheory.ToricSchemes.Fans.Defs	def	library	DCAG.Toric.affineToricMap	-	-
-SchemeTheory.ToricSchemes.Fans.Defs	def	library	DCAG.Toric.affineToricScheme	-	-
-SchemeTheory.ToricSchemes.Fans.Defs	def	library	DCAG.Toric.characterPairing	-	-
-SchemeTheory.ToricSchemes.Fans.Defs	def	library	DCAG.Toric.cutFan	-	-
-SchemeTheory.ToricSchemes.Fans.Defs	def	library	DCAG.Toric.dualMonoid	-	-
-SchemeTheory.ToricSchemes.Fans.Defs	def	library	DCAG.Toric.signedHalfSpace	-	-
-SchemeTheory.ToricSchemes.Fans.Defs	inductive	library	DCAG.Toric.IsFan	-	-
-SchemeTheory.ToricSchemes.Fans.Defs	inductive	library	DCAG.Toric.IsRationalCone	-	-
-SchemeTheory.ToricSchemes.Fans.Defs	inductive	library	DCAG.Toric.IsRefinement	-	-
-SchemeTheory.ToricSchemes.Refinement	def	library	DCAG.Toric.toricScheme.map	-	-
-TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs	constructor	library	DCAG.Examples.Elliptic.IsEllipticFibration.mk	-	-
-TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs	def	library	DCAG.Examples.Elliptic.FibreIsScheme	-	-
-TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs	def	library	DCAG.Examples.Elliptic.IsGenusOneCurve	-	-
-TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs	inductive	library	DCAG.Examples.Elliptic.IsEllipticFibration	-	-
-TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Family	constructor	library	DCAG.Examples.SphericalTwist.EvaluationData.mk	-	-
-TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Family	constructor	library	DCAG.Examples.SphericalTwist.IsSphericalFamily.mk	-	-
-TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Family	def	library	DCAG.Examples.SphericalTwist.EvaluationData.G	-	-
-TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Family	def	library	DCAG.Examples.SphericalTwist.EvaluationData.ev	-	-
-TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Family	inductive	library	DCAG.Examples.SphericalTwist.EvaluationData	-	-
-TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Family	inductive	library	DCAG.Examples.SphericalTwist.IsSphericalFamily	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.BimoduleTensorRightAction	def	library	DCAG.CompleteIntersection.bimoduleTensorToRestrictTensor	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.BimoduleTensorRightAction	def	library	DCAG.CompleteIntersection.bimoduleTensorToRightTensor	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.BimoduleTensorRightAction	def	library	DCAG.CompleteIntersection.rightTensor	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	library	DCAG.CompleteIntersection.conormalBimodule	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	library	DCAG.CompleteIntersection.conormalBimoduleMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	library	DCAG.CompleteIntersection.conormalBimoduleSquareMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	library	DCAG.CompleteIntersection.conormalConnectingHom	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	library	DCAG.CompleteIntersection.conormalExtClass	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	library	DCAG.CompleteIntersection.conormalTruncationTriangle	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	library	DCAG.CompleteIntersection.diagonalBaseChangeTruncGE	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	library	DCAG.CompleteIntersection.diagonalSquareMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	library	DCAG.CompleteIntersection.truncGEHomologyNegOneIso	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	library	DCAG.CompleteIntersection.truncGEHomologyZeroIso	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHomNonzero	def	library	DCAG.CompleteIntersection.quotientXSqExtension	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHomNonzero	def	library	DCAG.CompleteIntersection.quotientXSqRoot	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalCycle	def	library	DCAG.CompleteIntersection.conormalCycle	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalCycle	def	library	DCAG.CompleteIntersection.conormalCycleKer	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalCycle	def	library	DCAG.CompleteIntersection.conormalHomologyClass	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalCycle	def	library	DCAG.CompleteIntersection.conormalHomologyClassLinearMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalCycle	def	library	DCAG.CompleteIntersection.cotangentToHomology	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalCycle	def	library	DCAG.CompleteIntersection.cotangentToHomologyFun	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalCycle	def	library	DCAG.CompleteIntersection.kerCotangentToHomology	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalHomologySequence	def	library	DCAG.CompleteIntersection.kerShortComplex	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorNaturality	def	library	DCAG.CompleteIntersection.kerSquareMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorNaturality	def	library	DCAG.CompleteIntersection.kerTensorMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorNaturality	def	library	DCAG.CompleteIntersection.kerTensorSquareMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorNaturality	def	library	DCAG.CompleteIntersection.ringSquareHom	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorNaturality	def	library	DCAG.CompleteIntersection.torOneKerTensorIso	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorNaturality	def	library	DCAG.CompleteIntersection.torOneSquareMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorSequence	def	library	DCAG.CompleteIntersection.kerTensorToRing	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorSequence	def	library	DCAG.CompleteIntersection.ringToTensorSelf	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.bimoduleTensor	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.bimoduleTensorDiagonalIso	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.bimoduleTensorObjIso	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.diagonal	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.diagonalComplex	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.diagonalComplexTensorIso	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.diagonalComplexTensorNatIso	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.diagonalExtOperator	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.diagonalModule	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.diagonalOperator	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.instCommShift₂IntBimoduleTensor	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.instCommShift₂IntBimoduleTensor._aux_1	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.instCommShift₂IntBimoduleTensor._aux_4	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.instCommShift₂IntTensorExtend	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.instCommShift₂IntTensorExtend._aux_1	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.instCommShift₂IntTensorExtend._aux_4	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.restrictTensorDiagonalExtendComplexIso	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.tensorDiagonal	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.tensorDiagonalComparison	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.tensorDiagonalComparisonExtend	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.tensorDiagonalComparisonTensor	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.tensorDiagonalHom	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.tensorDiagonalIso	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.tensorDiagonalToTermwise	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	library	DCAG.CompleteIntersection.tensorExtend	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBarResolution	def	library	DCAG.CompleteIntersection.barOne	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBarResolution	def	library	DCAG.CompleteIntersection.barZero	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBarResolution	def	library	DCAG.CompleteIntersection.diagonalBarResolution	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBarResolutionMap	def	library	DCAG.CompleteIntersection.diagonalBarResolutionMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBarTerms	def	library	DCAG.CompleteIntersection.outerTensorBimodule	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBarTerms	def	library	DCAG.CompleteIntersection.tensorPowerBimodule	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChange	def	library	DCAG.CompleteIntersection.diagonalBaseChangeIsoBarComplex	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChange	def	library	DCAG.CompleteIntersection.extendScalarsDiagonalModuleHom	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChange.Defs	def	library	DCAG.CompleteIntersection.diagonalBaseChange	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChange.Defs	def	library	DCAG.CompleteIntersection.diagonalRestrict	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChange.Defs	def	library	DCAG.CompleteIntersection.extensionTensorMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChange.Defs	def	library	DCAG.CompleteIntersection.tensorRestrict	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeConormal	def	library	DCAG.CompleteIntersection.diagonalBaseChangeHomologyNegOneIso	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeMap	def	library	DCAG.CompleteIntersection.diagonalBaseChangeBarComplexMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeMap	def	library	DCAG.CompleteIntersection.diagonalBaseChangeIsoExtend	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeMap	def	library	DCAG.CompleteIntersection.diagonalBaseChangeMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangePrincipal	def	library	DCAG.CompleteIntersection.mulDouble	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangePrincipal	def	library	DCAG.CompleteIntersection.quotientXSqDiff	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeSquareMap	def	library	DCAG.CompleteIntersection.conormalSquareMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeSquareMap	def	library	DCAG.CompleteIntersection.diagonalBaseChangeBarComplexSquareMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeSquareMap	def	library	DCAG.CompleteIntersection.diagonalBaseChangeSquareMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	library	DCAG.CompleteIntersection.diagonalBaseChangeBarComplex	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	library	DCAG.CompleteIntersection.diagonalBaseChangeHomologyIsoBarComplex	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	library	DCAG.CompleteIntersection.diagonalBaseChangeHomologyIsoTor	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	library	DCAG.CompleteIntersection.diagonalBaseChangeHomologyZeroIso	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	library	DCAG.CompleteIntersection.extendScalarsTensorLeftIso	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	library	DCAG.CompleteIntersection.extensionBarResolutionRestrict	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	library	DCAG.CompleteIntersection.extensionModuleEquiv	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	library	DCAG.CompleteIntersection.extensionModuleRestrictIso	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	library	DCAG.CompleteIntersection.tensorBarComplexIso	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBimodule	def	library	DCAG.CompleteIntersection.diagonalModuleEquiv	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBimodule	def	library	DCAG.CompleteIntersection.diagonalModuleMap	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalExtAction	def	library	DCAG.CompleteIntersection.diagonalExtEnd	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalExtAction	def	library	DCAG.CompleteIntersection.diagonalExtSMul	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalExtAction	def	library	DCAG.CompleteIntersection.extModuleOfClasses	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalExtAction	def	library	DCAG.CompleteIntersection.instModuleSymmetricAlgebraExt	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ExtensionBarResolution	def	library	DCAG.CompleteIntersection.diagonalModuleToExtensionModule	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ExtensionBarResolution	def	library	DCAG.CompleteIntersection.extendScalarsDiagonalModuleToExtensionModule	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ExtensionBarResolution	def	library	DCAG.CompleteIntersection.extensionBarResolution	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ExtensionBarResolution	def	library	DCAG.CompleteIntersection.extensionModule	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ExtensionBarResolution	def	library	DCAG.CompleteIntersection.extensionTensorLeft	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ExtensionBarResolution	def	library	DCAG.CompleteIntersection.extensionTensorRight	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.Ring.Defs	def	library	DCAG.Examples.ArithmeticConic.primeTwo	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.LocalRings.BettiNumber.Defs	def	library	IsLocalRing.bettiNumber	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.LocalRings.Complexity	def	library	IsLocalRing.poincareSeries	-	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.LocalRings.Deviation	def	library	IsLocalRing.deviation	-	-
-TriangulatedCategories.ConservativeFunctor	def	library	CategoryTheory.Functor.fullFrom	-	-
-TriangulatedCategories.ConservativeFunctor	def	library	CategoryTheory.Functor.fullTo	-	-
-TriangulatedCategories.Defs	constructor	library	DCAG.CategoricalPreliminaries.IsAdjointTriple.mk	-	-
-TriangulatedCategories.Defs	constructor	library	DCAG.CategoricalPreliminaries.PullPseudofunctor.mk	-	-
-TriangulatedCategories.Defs	constructor	library	DCAG.CategoricalPreliminaries.PullPushData.mk	-	-
-TriangulatedCategories.Defs	constructor	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.mk	-	-
-TriangulatedCategories.Defs	constructor	library	DCAG.CategoricalPreliminaries.Trans.Hom.mk	-	-
-TriangulatedCategories.Defs	constructor	library	DCAG.CategoricalPreliminaries.Trans.Hom₂.mk	-	-
-TriangulatedCategories.Defs	constructor	library	DCAG.CategoricalPreliminaries.Trans.TransCat.mk	-	-
-TriangulatedCategories.Defs	constructor	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData.IsBicategory.mk	-	-
-TriangulatedCategories.Defs	constructor	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData.mk	-	-
-TriangulatedCategories.Defs	constructor	library	DCAG.CategoricalPreliminaries.Triang.Hom.mk	-	-
-TriangulatedCategories.Defs	constructor	library	DCAG.CategoricalPreliminaries.Triang.Hom₂.mk	-	-
-TriangulatedCategories.Defs	constructor	library	DCAG.CategoricalPreliminaries.Triang.TriangCat.mk	-	-
-TriangulatedCategories.Defs	constructor	library	DCAG.CategoricalPreliminaries.Trinatural.mk	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Bicategorical.CounitSquare	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Bicategorical.IsEquivalence	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Bicategorical.RepresentablyFullyFaithful	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Bicategorical.UnitSquare	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Bicategorical.unitsComparison	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.CounitSquare	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.HomLadder	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.IsEquivalenceOn	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.IsEssentiallyDense	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.IsTrinatural	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.IsTrinaturalTriangulated	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.ObjectProperty.localizingClosure	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPseudofunctor.adj	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPseudofunctor.cat	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPseudofunctor.obj	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPseudofunctor.pull	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPseudofunctor.pullComp	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPseudofunctor.pullId	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPseudofunctor.push	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPushData.adj	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPushData.beta	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPushData.cat	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPushData.lam	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPushData.obj	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPushData.pull	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPushData.pullComp	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPushData.pullId	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPushData.push	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPushData.pushComp	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPushData.pushId	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPushData.rho	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPushData.theta	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.PullPushData.xi	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.AreMates	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.IsAdjunctionInTrans	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.Transadjunction	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.homOf	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_1	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_11	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_13	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_15	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_17	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_3	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_5	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_7	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_9	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.of	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.toTransCat	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.CounitTransnatural	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.Hom.F	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.Hom.of	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.Hom.ξ	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.HomSquare	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.Hom₂.τ	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.IsTransAdjunction	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.IsTransnatural	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.TransCat.T	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.TransCat.base	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.TransCat.of	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData.IsOverCat	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData.assocHom	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData.assocInv	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData.id₂	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData.leftUnitorHom	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData.leftUnitorInv	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData.rightUnitorHom	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData.rightUnitorInv	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData.vcomp	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData.whiskerLeft	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData.whiskerRight	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.UnitTransnatural	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.compIso	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.idIso	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.instBicategory	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.instCategoryHom	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.instCategoryStruct	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trans.isoMk	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Triang.Hom.F	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Triang.Hom.commShift	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Triang.Hom₂.τ	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Triang.IsAdjunctionInTriang	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Triang.TriangCat.base	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Triang.TriangCat.hasShift	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Triang.TriangCat.preadditive	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Triang.TriangCat.pretriangulated	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Triang.Triequivalence	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Triang.instBicategory	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Triang.instCategoryHom	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Triang.instCategoryStruct	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Triang.isoMk	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trinatural.isoLocus	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.Trinatural.toNatTrans	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.UnitSquare	-	-
-TriangulatedCategories.Defs	def	library	DCAG.CategoricalPreliminaries.mate	-	-
-TriangulatedCategories.Defs	inductive	library	DCAG.CategoricalPreliminaries.IsAdjointTriple	-	-
-TriangulatedCategories.Defs	inductive	library	DCAG.CategoricalPreliminaries.PullPseudofunctor	-	-
-TriangulatedCategories.Defs	inductive	library	DCAG.CategoricalPreliminaries.PullPushData	-	-
-TriangulatedCategories.Defs	inductive	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation	-	-
-TriangulatedCategories.Defs	inductive	library	DCAG.CategoricalPreliminaries.Trans.Hom	-	-
-TriangulatedCategories.Defs	inductive	library	DCAG.CategoricalPreliminaries.Trans.Hom₂	-	-
-TriangulatedCategories.Defs	inductive	library	DCAG.CategoricalPreliminaries.Trans.TransCat	-	-
-TriangulatedCategories.Defs	inductive	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData	-	-
-TriangulatedCategories.Defs	inductive	library	DCAG.CategoricalPreliminaries.Trans.TwoCellData.IsBicategory	-	-
-TriangulatedCategories.Defs	inductive	library	DCAG.CategoricalPreliminaries.Triang.Hom	-	-
-TriangulatedCategories.Defs	inductive	library	DCAG.CategoricalPreliminaries.Triang.Hom₂	-	-
-TriangulatedCategories.Defs	inductive	library	DCAG.CategoricalPreliminaries.Triang.TriangCat	-	-
-TriangulatedCategories.Defs	inductive	library	DCAG.CategoricalPreliminaries.Trinatural	-	-
-TriangulatedCategories.Generation.CompactObjects	def	library	DCAG.CategoricalPreliminaries.Adjunction.compactRestriction	-	-
-TriangulatedCategories.Generation.CompactObjects	def	library	DCAG.CategoricalPreliminaries.ObjectProperty.IsLocalizingGenerator	-	-
-TriangulatedCategories.Generation.CompactObjects	def	library	DCAG.CategoricalPreliminaries.ObjectProperty.restrictFunctor	-	-
-TriangulatedCategories.Generation.CompactObjects	def	library	DCAG.CategoricalPreliminaries.SinglyCompactlyGenerated	-	-
-TriangulatedCategories.Generation.CompactObjects	def	library	DCAG.CategoricalPreliminaries.compactObjects	-	-
-TriangulatedCategories.Generation.EssentiallyDense	def	library	DCAG.CategoricalPreliminaries.EssentiallyDense₀	-	-
-TriangulatedCategories.Mates.AdjointTriple	constructor	library	DCAG.CategoricalPreliminaries.AdjointTriple.mk	-	-
-TriangulatedCategories.Mates.AdjointTriple	def	library	DCAG.CategoricalPreliminaries.AdjointTriple.adjCross	-	-
-TriangulatedCategories.Mates.AdjointTriple	def	library	DCAG.CategoricalPreliminaries.AdjointTriple.cross	-	-
-TriangulatedCategories.Mates.AdjointTriple	def	library	DCAG.CategoricalPreliminaries.AdjointTriple.crossComp	-	-
-TriangulatedCategories.Mates.AdjointTriple	def	library	DCAG.CategoricalPreliminaries.AdjointTriple.crossId	-	-
-TriangulatedCategories.Mates.AdjointTriple	def	library	DCAG.CategoricalPreliminaries.AdjointTriple.dual	-	-
-TriangulatedCategories.Mates.AdjointTriple	def	library	DCAG.CategoricalPreliminaries.AdjointTriple.toPullPushData	-	-
-TriangulatedCategories.Mates.AdjointTriple	inductive	library	DCAG.CategoricalPreliminaries.AdjointTriple	-	-
-TriangulatedCategories.Mates.AdjunctionUnits	def	library	DCAG.CategoricalPreliminaries.Adjunction.twist	-	-
-TriangulatedCategories.Mates.AdjunctionUnits	def	library	DCAG.CategoricalPreliminaries.Adjunction.twistLeft	-	-
-TriangulatedCategories.Mates.AdjunctionUnits	def	library	DCAG.CategoricalPreliminaries.Adjunction.unitsComparison	-	-
-TriangulatedCategories.Mates.AdjunctionUnits	def	library	DCAG.CategoricalPreliminaries.Adjunction.unitsComparisonIso	-	-
-TriangulatedCategories.Mates.AdjunctionUnits	def	library	DCAG.CategoricalPreliminaries.Bicategorical.twist	-	-
-TriangulatedCategories.Mates.AdjunctionUnits	def	library	DCAG.CategoricalPreliminaries.Bicategorical.twistLeft	-	-
-TriangulatedCategories.Mates.AdjunctionUnits	def	library	DCAG.CategoricalPreliminaries.RepresentablyFullyFaithful	-	-
-TriangulatedCategories.Mates.AdjunctionUnitsBicategory	def	library	DCAG.CategoricalPreliminaries.Bicategorical.unitsComparisonIso	-	-
-TriangulatedCategories.Mates.BaseChange	def	library	DCAG.CategoricalPreliminaries.PullPushData.betaLeftMate	-	-
-TriangulatedCategories.Mates.BaseChange	def	library	DCAG.CategoricalPreliminaries.PullPushData.thetaLeftMate	-	-
-TriangulatedCategories.Mates.Calculus	def	library	DCAG.CategoricalPreliminaries.matesHomBottom	-	-
-TriangulatedCategories.Mates.Calculus	def	library	DCAG.CategoricalPreliminaries.matesHomLeft	-	-
-TriangulatedCategories.Mates.Calculus	def	library	DCAG.CategoricalPreliminaries.matesHomRight	-	-
-TriangulatedCategories.Mates.Calculus	def	library	DCAG.CategoricalPreliminaries.matesHomTop	-	-
-TriangulatedCategories.Mates.Double	constructor	library	DCAG.CategoricalPreliminaries.DoubleCategory.mk	-	-
-TriangulatedCategories.Mates.Double	constructor	library	DCAG.CategoricalPreliminaries.DoubleFunctor.mk	-	-
-TriangulatedCategories.Mates.Double	constructor	library	DCAG.CategoricalPreliminaries.DoubleIso.mk	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.AdjHom.comp	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.AdjHom.id	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleCategory.Hor	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleCategory.Sq	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleCategory.Ver	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleCategory.hComp	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleCategory.hId	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleCategory.sqHComp	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleCategory.sqHId	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleCategory.sqVComp	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleCategory.sqVId	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleCategory.vComp	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleCategory.vId	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleFunctor.comp	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleFunctor.id	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleFunctor.mapH	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleFunctor.mapSq	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleFunctor.mapV	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.DoubleFunctor.obj	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.lAdj	-	-
-TriangulatedCategories.Mates.Double	def	library	DCAG.CategoricalPreliminaries.rAdj	-	-
-TriangulatedCategories.Mates.Double	inductive	library	DCAG.CategoricalPreliminaries.DoubleCategory	-	-
-TriangulatedCategories.Mates.Double	inductive	library	DCAG.CategoricalPreliminaries.DoubleFunctor	-	-
-TriangulatedCategories.Mates.Double	inductive	library	DCAG.CategoricalPreliminaries.DoubleIso	-	-
-TriangulatedCategories.OrthogonalDecomposition.Defs	constructor	library	CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.mk	-	-
-TriangulatedCategories.OrthogonalDecomposition.Defs	constructor	library	CategoryTheory.Pretriangulated.IsIndecomposable.mk	-	-
-TriangulatedCategories.OrthogonalDecomposition.Defs	inductive	library	CategoryTheory.ObjectProperty.IsOrthogonalDecomposition	-	-
-TriangulatedCategories.OrthogonalDecomposition.Defs	inductive	library	CategoryTheory.Pretriangulated.IsIndecomposable	-	-
-TriangulatedCategories.TwoCategory.Translation	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.Transequivalence	-	-
-TriangulatedCategories.TwoCategory.Translation	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.forget	-	-
-TriangulatedCategories.TwoCategory.Translation	def	library	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.toTrans	-	-
-TriangulatedCategories.TwoCategory.Translation	def	library	DCAG.CategoricalPreliminaries.Trans.IsAdjunctionInTrans	-	-
-TriangulatedCategories.TwoCategory.Translation	def	library	DCAG.CategoricalPreliminaries.Trans.forget	-	-
-TriangulatedCategories.TwoCategory.Triangulated	def	library	DCAG.CategoricalPreliminaries.Triang.Hom.leftAdjoint	-	-
-TriangulatedCategories.TwoCategory.Triangulated	def	library	DCAG.CategoricalPreliminaries.Triang.Hom.rightAdjoint	-	-
-TriangulatedCategories.TwoCategory.Triangulated	def	library	DCAG.CategoricalPreliminaries.Triang.toCatWithTranslation	-	-
-TriangulatedCategories.TwoCategory.Triangulated	def	library	DCAG.CategoricalPreliminaries.Triang.toTrans	-	-
-TriangulatedCategories.VerdierLocalization.VerdierQuotientAdjunction	def	library	CategoryTheory.Adjunction.mapVerdierQuotient	-	-
-TriangulatedCategories.VerdierLocalization.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.instCatCommSqMapVerdierQuotient	-	-
-TriangulatedCategories.VerdierLocalization.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.instCommShiftMapVerdierQuotient	-	-
-TriangulatedCategories.VerdierLocalization.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.instLiftingTrWCompMapVerdierQuotient	-	-
-TriangulatedCategories.VerdierLocalization.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.mapVerdierQuotient	-	-
-TriangulatedCategories.VerdierLocalization.VerdierQuotientAdjunction	def	library	CategoryTheory.Functor.mapVerdierQuotientIso	-	-
-TriangulatedCategories.VerdierLocalization.VerdierQuotientAdjunction	def	library	CategoryTheory.NatTrans.coneMem	-	-
-TriangulatedCategories.VerdierLocalization.VerdierQuotientLift	def	library	CategoryTheory.Functor.instCommShiftLiftVerdierQuotient	-	-
-TriangulatedCategories.VerdierLocalization.VerdierQuotientLift	def	library	CategoryTheory.Functor.instLiftingTrWLiftVerdierQuotient	-	-
-TriangulatedCategories.VerdierLocalization.VerdierQuotientLift	def	library	CategoryTheory.Functor.liftVerdierQuotient	-	-
-TriangulatedCategories.VerdierLocalization.VerdierQuotientLift	def	library	CategoryTheory.Functor.liftVerdierQuotientIso	-	-
-TriangulatedCategories.WeakApproximability.AisleLiftSetup	def	library	DCAG.WeakApproximability.GluingSetup.B	-	-
-TriangulatedCategories.WeakApproximability.AisleLiftSetup	def	library	DCAG.WeakApproximability.GluingSetup.G	-	-
-TriangulatedCategories.WeakApproximability.AisleLiftSetup	def	library	DCAG.WeakApproximability.GluingSetup.K	-	-
-TriangulatedCategories.WeakApproximability.AisleLiftSetup	def	library	DCAG.WeakApproximability.GluingSetup.P	-	-
-TriangulatedCategories.WeakApproximability.CompactThick	def	library	DCAG.WeakApproximability.compactObjectProperty	-	-
-TriangulatedCategories.WeakApproximability.Defs	constructor	library	DCAG.WeakApproximability.Coprod.of_colimitPresentation	-	-
-TriangulatedCategories.WeakApproximability.Defs	constructor	library	DCAG.WeakApproximability.Coprod.of_extension	-	-
-TriangulatedCategories.WeakApproximability.Defs	constructor	library	DCAG.WeakApproximability.Coprod.of_isoClosure	-	-
-TriangulatedCategories.WeakApproximability.Defs	constructor	library	DCAG.WeakApproximability.Coprod.of_mem	-	-
-TriangulatedCategories.WeakApproximability.Defs	constructor	library	DCAG.WeakApproximability.GluingSetup.mk	-	-
-TriangulatedCategories.WeakApproximability.Defs	constructor	library	DCAG.WeakApproximability.IsCompactAb.mk	-	-
-TriangulatedCategories.WeakApproximability.Defs	constructor	library	DCAG.WeakApproximability.IsWeakApproximationData.mk	-	-
-TriangulatedCategories.WeakApproximability.Defs	constructor	library	DCAG.WeakApproximability.PLift.mk	-	-
-TriangulatedCategories.WeakApproximability.Defs	constructor	library	DCAG.WeakApproximability.Recollement.mk	-	-
-TriangulatedCategories.WeakApproximability.Defs	constructor	library	DCAG.WeakApproximability.WeakApproximationData.mk	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.GluingSetup.A	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.GluingSetup.G'	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.GluingSetup.GU	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.GluingSetup.R	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.GluingSetup.m	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.GluingSetup.tD	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.GluingSetup.tU	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.GluingSetup.tZ	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.InPreferredClass	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.IsWeaklyApproximable	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.IsZeroDetecting	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.Recollement.iStar	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.Recollement.jShriek	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.Recollement.jShriekAdj	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.Recollement.jStar	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.TStructureEquivalent	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.WeakApproximationData.A	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.WeakApproximationData.G	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.WeakApproximationData.t	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.envelope	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.gluedLe	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.homZeroRight	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.liftableClass	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.shiftImage	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.shiftInterval	-	-
-TriangulatedCategories.WeakApproximability.Defs	def	library	DCAG.WeakApproximability.shiftTail	-	-
-TriangulatedCategories.WeakApproximability.Defs	inductive	library	DCAG.WeakApproximability.Coprod	-	-
-TriangulatedCategories.WeakApproximability.Defs	inductive	library	DCAG.WeakApproximability.GluingSetup	-	-
-TriangulatedCategories.WeakApproximability.Defs	inductive	library	DCAG.WeakApproximability.IsCompactAb	-	-
-TriangulatedCategories.WeakApproximability.Defs	inductive	library	DCAG.WeakApproximability.IsWeakApproximationData	-	-
-TriangulatedCategories.WeakApproximability.Defs	inductive	library	DCAG.WeakApproximability.PLift	-	-
-TriangulatedCategories.WeakApproximability.Defs	inductive	library	DCAG.WeakApproximability.Recollement	-	-
-TriangulatedCategories.WeakApproximability.Defs	inductive	library	DCAG.WeakApproximability.WeakApproximationData	-	-
+module	kind	name	stacks
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.IsClosedPt	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.IsFlatHom	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.IsLocallyOfFinitePresentationHom	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.IsNoetherianSpace	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.IsProperHom	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.IsQuasiSeparatedSpace	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.IsRegularSpace	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.IsSmoothHom	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.Pts	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.Representative	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.Representative.Represents	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.Representative.hom	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.Representative.point	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.Representative.space	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.fieldObject	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.fieldSpace	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.instTopologicalSpacePts	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.ofHom	-
+AlgebraicSpaceTheory.AlgebraicSpaces.Defs	def	DCAG.AlgebraicSpace.ptsMap	-
+AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.Defs	def	DCAG.AlgebraicSpace.Elliptic.IsGorensteinHom	-
+AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.CohenMacaulay.Defs	def	AlgebraicGeometry.Space.localRingDepth	-
+AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.CohenMacaulay.Defs	def	DCAG.AlgebraicSpace.IsCohenMacaulay	-
+AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.CohenMacaulay.Defs	def	DCAG.AlgebraicSpace.IsCohenMacaulayAt	-
+AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Dimension.Defs	def	DCAG.AlgebraicSpace.IsEquidimensional	-
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PullComp	def	DCAG.BaseChange.pullComp	-
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PushComp	def	DCAG.BaseChange.HtpyMod	-
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PushComp	def	DCAG.BaseChange.canonicalPushComp	-
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PushComp	def	DCAG.BaseChange.pushCompHom	-
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PushComp	def	DCAG.BaseChange.pushCompUnit	-
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PushComp	def	DCAG.BaseChange.pushHtpy	-
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PushComp	def	DCAG.BaseChange.pushHtpyComp	-
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PushComp	def	DCAG.BaseChange.pushUnit	-
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	DCAG.AlgebraicSpace.D	-
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	DCAG.AlgebraicSpace.Dqc	-
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	DCAG.AlgebraicSpace.pull	-
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	DCAG.AlgebraicSpace.pullPushAdj	-
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	DCAG.AlgebraicSpace.push	-
+DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	DCAG.AlgebraicSpace.qcoh	-
+Preliminaries.Categories.Adjunction.BarResolution	def	CategoryTheory.Adjunction.barAugmentation	-
+Preliminaries.Categories.Adjunction.BarResolution	def	CategoryTheory.Adjunction.barComplex	-
+Preliminaries.Categories.Adjunction.BarResolution	def	CategoryTheory.Adjunction.barCounit	-
+Preliminaries.Categories.Adjunction.BarResolution	def	CategoryTheory.Adjunction.barD	-
+Preliminaries.Categories.Adjunction.BarResolution	def	CategoryTheory.Adjunction.barD._f	-
+Preliminaries.Categories.Adjunction.BarResolution	def	CategoryTheory.Adjunction.barMap	-
+Preliminaries.Categories.Adjunction.BarResolution	def	CategoryTheory.Adjunction.barObj	-
+Preliminaries.Categories.Adjunction.BarResolution	def	CategoryTheory.Adjunction.barObj._f	-
+Preliminaries.Categories.Adjunction.BarResolution	def	CategoryTheory.Adjunction.barObj.match_1	-
+Preliminaries.Categories.Adjunction.BarResolutionMap	def	CategoryTheory.Adjunction.barComplexMap	-
+Preliminaries.Categories.Adjunction.BarResolutionMap	def	CategoryTheory.Adjunction.barObjMap	-
+Preliminaries.Categories.Adjunction.BarResolutionMap	def	CategoryTheory.Adjunction.barObjMap._f	-
+Preliminaries.Categories.Adjunction.BarResolutionMap	def	CategoryTheory.Adjunction.barObjMap.match_1	-
+Preliminaries.Categories.ObjectProperty.RetractDense.Defs	def	CategoryTheory.ObjectProperty.IsRetractDense	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.BaseChange	def	ModuleCat.ExtendScalars.algebraMapEquiv	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.BaseChange	def	ModuleCat.extendScalarsBaseChange	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.BaseChange	def	ModuleCat.extendScalarsBaseChangeApp	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.BaseChange	def	ModuleCat.extendScalarsBaseChangeIso	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.ChangeOfRings	def	ModuleCat.ExtendScalars.mk	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.ChangeOfRings	def	ModuleCat.extendScalarsComp'	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.ExtendScalarsMap	def	ModuleCat.extendScalarsCompMap	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.ExtendScalarsMap	def	ModuleCat.extendScalarsCompMapComplex	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.ExtendScalarsMap	def	ModuleCat.extendScalarsSquareMap	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.ExtendScalarsMap	def	ModuleCat.extendScalarsSquareMapComplex	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.ExtendScalarsMap	def	ModuleCat.toExtendScalarsSquareMap	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalars	def	ModuleCat.ExtendScalars.algebraMapLinearEquiv	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalars	def	ModuleCat.tensorLeftIsoExtendRestrictScalars	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalars	def	ModuleCat.tensorLeftIsoExtendRestrictScalarsApp	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalarsBaseChange	def	ModuleCat.extendScalarsTensorLeftIso	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalarsBaseChange	def	ModuleCat.mulLeftHom	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.RetractTensor	def	ModuleCat.retractExtendIso	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.RetractTensor	def	ModuleCat.retractTensorComplexIso	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.RetractTensor	def	ModuleCat.retractTensorIso	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.RetractTensor	def	ModuleCat.tensorLeftRestrictIso	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	ModuleCat.moduleRestrictScalarsObj	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	ModuleCat.moduleRestrictScalarsObj._aux_1	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	ModuleCat.tensorExtendOver	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	ModuleCat.tensorOver	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	ModuleCat.tensorOverIso	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	ModuleCat.tensorOverMap	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	ModuleCat.tensorOverObj	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	ModuleCat.tensorOverObjIso	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver	def	ModuleCat.tensorOverObjIso._aux_1	-
+Preliminaries.CommutativeAlgebra.DirectSum.HomogeneousEnd	def	DirectSum.homogeneousEnd	-
+Preliminaries.CommutativeAlgebra.LinearAlgebra.SymmetricAlgebraCommute	def	SymmetricAlgebra.homogeneousSubmodule	-
+Preliminaries.CommutativeAlgebra.LinearAlgebra.SymmetricAlgebraCommute	def	SymmetricAlgebra.liftOfCommute	-
+Preliminaries.CommutativeAlgebra.LinearAlgebra.SymmetricAlgebraCommute	def	SymmetricAlgebra.moduleOfCommute	-
+Preliminaries.CommutativeAlgebra.LinearAlgebra.TensorPowerCons	def	TensorPower.outerFactors	-
+Preliminaries.CommutativeAlgebra.MvPolynomial.Commute	def	MvPolynomial.aevalOfCommute	-
+Preliminaries.CommutativeAlgebra.MvPolynomial.Commute	def	MvPolynomial.moduleOfCommute	-
+Preliminaries.CommutativeAlgebra.PowerSeries.ProductExponents	def	PowerSeries.partialProduct	-
+Preliminaries.CommutativeAlgebra.PowerSeries.ProductExponents	def	PowerSeries.productExponent	-
+Preliminaries.CommutativeAlgebra.PowerSeries.ProductExponents	def	PowerSeries.productExponent.match_1	-
+Preliminaries.CommutativeAlgebra.PowerSeries.ProductExponents	def	PowerSeries.productFactor	-
+Preliminaries.CommutativeAlgebra.TensorProduct.TensorPowerPushout	def	TensorPower.outerInclusion	-
+Preliminaries.DerivedCategories.Functors.ExactFunctorChainComplex.Defs	def	CategoryTheory.Functor.extendToMapDerivedCategory	-
+Preliminaries.DerivedCategories.Functors.ExactFunctorChainComplex.Defs	def	DerivedCategory.homologyExtendIso	-
+Preliminaries.DerivedCategories.Functors.TwoStepTriangle	def	DerivedCategory.truncGEZeroIso	-
+Preliminaries.DerivedCategories.Functors.TwoStepTriangle	def	DerivedCategory.truncLENegOneIso	-
+Preliminaries.DerivedCategories.Functors.TwoStepTriangle	def	DerivedCategory.twoStepConnectingHom	-
+Preliminaries.DerivedCategories.Functors.TwoStepTriangle	def	DerivedCategory.twoStepTriangle	-
+Preliminaries.DerivedCategories.Functors.TwoStepTriangle.Defs	def	DerivedCategory.homologyShiftSingleIso	-
+Preliminaries.DerivedCategories.Functors.TwoStepTriangle.Defs	def	DerivedCategory.shiftSingleIso	-
+Preliminaries.DerivedCategories.Functors.TwoStepTriangleExactFunctor	def	CategoryTheory.Functor.singleToMapSingle	-
+Preliminaries.DerivedCategories.Shift.CommShiftTwo	def	CategoryTheory.Functor.shiftObjIso	-
+Preliminaries.DerivedCategories.Shift.CommShiftTwo	def	CategoryTheory.Functor.unitShiftedHomAction	-
+Preliminaries.DerivedCategories.SingleDegree	def	DerivedCategory.isoSingleFunctorHomology	-
+Preliminaries.DerivedCategories.SingleDegree	def	DerivedCategory.isoSingleFunctorHomologyOfIso	-
+Preliminaries.DerivedCategories.SingleDegree	def	DerivedCategory.isoSingleFunctorOfHomologyIso	-
+Preliminaries.DerivedCategories.Triangulated.TStructureFinitelyBuilt	def	CategoryTheory.Triangulated.TStructure.cohomology	-
+Preliminaries.DerivedCategories.Triangulated.TriangleConj	def	CategoryTheory.Pretriangulated.Triangle.conj	-
+Preliminaries.DerivedCategories.TruncationHomology	def	DerivedCategory.homologyTruncGEIso	-
+Preliminaries.DerivedCategories.TruncationHomology	def	DerivedCategory.homologyTruncLEIso	-
+Preliminaries.HomologicalAlgebra.ProjectiveResolution.LeftDerived	def	CategoryTheory.ProjectiveResolution.homologyZeroToObj	-
+Preliminaries.HomologicalAlgebra.ProjectiveResolution.LeftDerived	def	CategoryTheory.ProjectiveResolution.mapHomologyIsoLeftDerivedObj	-
+Preliminaries.HomologicalAlgebra.ShortComplex.ModuleCat	def	CategoryTheory.ShortComplex.moduleCatHomologyClass	-
+Preliminaries.HomologicalAlgebra.ShortComplex.ModuleCat	def	HomologicalComplex.moduleCatHomologyClass	-
+Preliminaries.MoreOnAlgebra.DerivedTensorProduct.DerivedTensorTotalComplex	def	CochainComplex.DerivedTensor.derivedTensorToTotalBifunctor	-
+Preliminaries.MoreOnAlgebra.Resolution.AlternatingResolution	def	ModuleCat.mulEnd	-
+Preliminaries.MoreOnAlgebra.Resolution.BarResolution	def	ModuleCat.barProjectiveResolution	-
+Preliminaries.MoreOnAlgebra.Resolution.BarResolution	def	ModuleCat.barResolution	-
+Preliminaries.MoreOnAlgebra.Resolution.BarResolution	def	ModuleCat.barResolutionAugmentation	-
+Preliminaries.MoreOnAlgebra.Resolution.BarResolution	def	ModuleCat.barResolutionObj	-
+Preliminaries.MoreOnAlgebra.Resolution.BarResolutionMap	def	ModuleCat.barResolutionMap	-
+Preliminaries.MoreOnAlgebra.Resolution.BarResolutionMap	def	ModuleCat.extendRestrictScalarsMap	-
+Preliminaries.MoreOnAlgebra.Resolution.BarResolutionMap	def	ModuleCat.restrictScalarsSquareHom	-
+Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.DerivedRestrictTensor	def	CochainComplex.ExtendScalars.derivedRestrictTensor	-
+Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.DerivedRestrictTensor	def	CochainComplex.ExtendScalars.derivedRestrictTensorComparison	-
+Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.DerivedRestrictTensor	def	CochainComplex.ExtendScalars.derivedRestrictTensorComparisonApp	-
+Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.RestrictTensor	def	CochainComplex.ExtendScalars.restrictTensor	-
+Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.TensorOver	def	CochainComplex.ExtendScalars.restrictTensorBifunctor	-
+Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.TensorOver	def	CochainComplex.ExtendScalars.tensorOverBicomplexIso	-
+Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.TensorOver	def	CochainComplex.ExtendScalars.tensorOverIsoRestrictTensor	-
+Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.TensorOver	def	CochainComplex.ExtendScalars.tensorOverTotalIso	-
+Preliminaries.MoreOnAlgebra.Tor.TensorShortComplex	def	ModuleCat.tensorShortComplex	-
+Preliminaries.MoreOnAlgebra.Tor.TorShortExact	def	ModuleCat.torOneToTensor	-
+SchemeTheory.ToricSchemes.Defs	def	DCAG.Toric.affineToricFunctor	-
+SchemeTheory.ToricSchemes.Defs	def	DCAG.Toric.toricScheme	-
+SchemeTheory.ToricSchemes.Defs	def	DCAG.Toric.toricScheme.desc	-
+SchemeTheory.ToricSchemes.Defs	def	DCAG.Toric.toricScheme.toSpec	-
+SchemeTheory.ToricSchemes.Defs	def	DCAG.Toric.toricScheme.ι	-
+SchemeTheory.ToricSchemes.Fans.Defs	constructor	DCAG.Toric.IsFan.mk	-
+SchemeTheory.ToricSchemes.Fans.Defs	constructor	DCAG.Toric.IsRationalCone.mk	-
+SchemeTheory.ToricSchemes.Fans.Defs	constructor	DCAG.Toric.IsRefinement.mk	-
+SchemeTheory.ToricSchemes.Fans.Defs	def	DCAG.Toric.affineToricMap	-
+SchemeTheory.ToricSchemes.Fans.Defs	def	DCAG.Toric.affineToricScheme	-
+SchemeTheory.ToricSchemes.Fans.Defs	def	DCAG.Toric.characterPairing	-
+SchemeTheory.ToricSchemes.Fans.Defs	def	DCAG.Toric.cutFan	-
+SchemeTheory.ToricSchemes.Fans.Defs	def	DCAG.Toric.dualMonoid	-
+SchemeTheory.ToricSchemes.Fans.Defs	def	DCAG.Toric.signedHalfSpace	-
+SchemeTheory.ToricSchemes.Fans.Defs	inductive	DCAG.Toric.IsFan	-
+SchemeTheory.ToricSchemes.Fans.Defs	inductive	DCAG.Toric.IsRationalCone	-
+SchemeTheory.ToricSchemes.Fans.Defs	inductive	DCAG.Toric.IsRefinement	-
+SchemeTheory.ToricSchemes.RayGenerator.Defs	constructor	DCAG.Toric.IsRayGenerator.mk	-
+SchemeTheory.ToricSchemes.RayGenerator.Defs	def	DCAG.Toric.positiveCharacters	-
+SchemeTheory.ToricSchemes.RayGenerator.Defs	inductive	DCAG.Toric.IsRayGenerator	-
+SchemeTheory.ToricSchemes.Refinement	def	DCAG.Toric.toricScheme.map	-
+TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs	constructor	DCAG.Examples.Elliptic.IsEllipticFibration.mk	-
+TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs	def	DCAG.Examples.Elliptic.FibreIsScheme	-
+TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs	def	DCAG.Examples.Elliptic.IsGenusOneCurve	-
+TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs	inductive	DCAG.Examples.Elliptic.IsEllipticFibration	-
+TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Family	constructor	DCAG.Examples.SphericalTwist.EvaluationData.mk	-
+TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Family	constructor	DCAG.Examples.SphericalTwist.IsSphericalFamily.mk	-
+TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Family	def	DCAG.Examples.SphericalTwist.EvaluationData.G	-
+TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Family	def	DCAG.Examples.SphericalTwist.EvaluationData.ev	-
+TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Family	inductive	DCAG.Examples.SphericalTwist.EvaluationData	-
+TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Family	inductive	DCAG.Examples.SphericalTwist.IsSphericalFamily	-
+TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.GraphStalk.Defs	def	DCAG.FieldKernels.graphMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.BimoduleTensorRightAction	def	DCAG.CompleteIntersection.bimoduleTensorToRestrictTensor	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.BimoduleTensorRightAction	def	DCAG.CompleteIntersection.bimoduleTensorToRightTensor	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.BimoduleTensorRightAction	def	DCAG.CompleteIntersection.rightTensor	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	DCAG.CompleteIntersection.conormalBimodule	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	DCAG.CompleteIntersection.conormalBimoduleMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	DCAG.CompleteIntersection.conormalBimoduleSquareMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	DCAG.CompleteIntersection.conormalConnectingHom	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	DCAG.CompleteIntersection.conormalExtClass	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	DCAG.CompleteIntersection.conormalTruncationTriangle	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	DCAG.CompleteIntersection.diagonalBaseChangeTruncGE	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	DCAG.CompleteIntersection.diagonalSquareMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	DCAG.CompleteIntersection.truncGEHomologyNegOneIso	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHom.Defs	def	DCAG.CompleteIntersection.truncGEHomologyZeroIso	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHomNonzero	def	DCAG.CompleteIntersection.quotientXSqExtension	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalConnectingHomNonzero	def	DCAG.CompleteIntersection.quotientXSqRoot	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalCycle	def	DCAG.CompleteIntersection.conormalCycle	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalCycle	def	DCAG.CompleteIntersection.conormalCycleKer	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalCycle	def	DCAG.CompleteIntersection.conormalHomologyClass	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalCycle	def	DCAG.CompleteIntersection.conormalHomologyClassLinearMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalCycle	def	DCAG.CompleteIntersection.cotangentToHomology	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalCycle	def	DCAG.CompleteIntersection.cotangentToHomologyFun	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalCycle	def	DCAG.CompleteIntersection.kerCotangentToHomology	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalHomologySequence	def	DCAG.CompleteIntersection.kerShortComplex	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorNaturality	def	DCAG.CompleteIntersection.kerSquareMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorNaturality	def	DCAG.CompleteIntersection.kerTensorMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorNaturality	def	DCAG.CompleteIntersection.kerTensorSquareMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorNaturality	def	DCAG.CompleteIntersection.ringSquareHom	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorNaturality	def	DCAG.CompleteIntersection.torOneKerTensorIso	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorNaturality	def	DCAG.CompleteIntersection.torOneSquareMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorSequence	def	DCAG.CompleteIntersection.kerTensorToRing	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ConormalTorSequence	def	DCAG.CompleteIntersection.ringToTensorSelf	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.bimoduleTensor	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.bimoduleTensorDiagonalIso	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.bimoduleTensorObjIso	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.diagonal	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.diagonalComplex	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.diagonalComplexTensorIso	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.diagonalComplexTensorNatIso	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.diagonalExtOperator	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.diagonalModule	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.diagonalOperator	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.instCommShift₂IntBimoduleTensor	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.instCommShift₂IntBimoduleTensor._aux_1	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.instCommShift₂IntBimoduleTensor._aux_4	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.instCommShift₂IntTensorExtend	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.instCommShift₂IntTensorExtend._aux_1	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.instCommShift₂IntTensorExtend._aux_4	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.restrictTensorDiagonalExtendComplexIso	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.tensorDiagonal	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.tensorDiagonalComparison	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.tensorDiagonalComparisonExtend	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.tensorDiagonalComparisonTensor	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.tensorDiagonalHom	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.tensorDiagonalIso	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.tensorDiagonalToTermwise	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs	def	DCAG.CompleteIntersection.tensorExtend	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBarResolution	def	DCAG.CompleteIntersection.barOne	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBarResolution	def	DCAG.CompleteIntersection.barZero	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBarResolution	def	DCAG.CompleteIntersection.diagonalBarResolution	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBarResolutionMap	def	DCAG.CompleteIntersection.diagonalBarResolutionMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBarTerms	def	DCAG.CompleteIntersection.outerTensorBimodule	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBarTerms	def	DCAG.CompleteIntersection.tensorPowerBimodule	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChange	def	DCAG.CompleteIntersection.diagonalBaseChangeIsoBarComplex	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChange	def	DCAG.CompleteIntersection.extendScalarsDiagonalModuleHom	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChange.Defs	def	DCAG.CompleteIntersection.diagonalBaseChange	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChange.Defs	def	DCAG.CompleteIntersection.diagonalRestrict	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChange.Defs	def	DCAG.CompleteIntersection.extensionTensorMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChange.Defs	def	DCAG.CompleteIntersection.tensorRestrict	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeConormal	def	DCAG.CompleteIntersection.diagonalBaseChangeHomologyNegOneIso	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeMap	def	DCAG.CompleteIntersection.diagonalBaseChangeBarComplexMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeMap	def	DCAG.CompleteIntersection.diagonalBaseChangeIsoExtend	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeMap	def	DCAG.CompleteIntersection.diagonalBaseChangeMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangePrincipal	def	DCAG.CompleteIntersection.mulDouble	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangePrincipal	def	DCAG.CompleteIntersection.quotientXSqDiff	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeSquareMap	def	DCAG.CompleteIntersection.conormalSquareMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeSquareMap	def	DCAG.CompleteIntersection.diagonalBaseChangeBarComplexSquareMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeSquareMap	def	DCAG.CompleteIntersection.diagonalBaseChangeSquareMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	DCAG.CompleteIntersection.diagonalBaseChangeBarComplex	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	DCAG.CompleteIntersection.diagonalBaseChangeHomologyIsoBarComplex	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	DCAG.CompleteIntersection.diagonalBaseChangeHomologyIsoTor	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	DCAG.CompleteIntersection.diagonalBaseChangeHomologyZeroIso	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	DCAG.CompleteIntersection.extendScalarsTensorLeftIso	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	DCAG.CompleteIntersection.extensionBarResolutionRestrict	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	DCAG.CompleteIntersection.extensionModuleEquiv	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	DCAG.CompleteIntersection.extensionModuleRestrictIso	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeTor	def	DCAG.CompleteIntersection.tensorBarComplexIso	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBimodule	def	DCAG.CompleteIntersection.diagonalModuleEquiv	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBimodule	def	DCAG.CompleteIntersection.diagonalModuleMap	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalExtAction	def	DCAG.CompleteIntersection.diagonalExtEnd	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalExtAction	def	DCAG.CompleteIntersection.diagonalExtSMul	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalExtAction	def	DCAG.CompleteIntersection.extModuleOfClasses	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalExtAction	def	DCAG.CompleteIntersection.instModuleSymmetricAlgebraExt	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ExtensionBarResolution	def	DCAG.CompleteIntersection.diagonalModuleToExtensionModule	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ExtensionBarResolution	def	DCAG.CompleteIntersection.extendScalarsDiagonalModuleToExtensionModule	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ExtensionBarResolution	def	DCAG.CompleteIntersection.extensionBarResolution	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ExtensionBarResolution	def	DCAG.CompleteIntersection.extensionModule	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ExtensionBarResolution	def	DCAG.CompleteIntersection.extensionTensorLeft	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ExtensionBarResolution	def	DCAG.CompleteIntersection.extensionTensorRight	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.Ring.Defs	def	DCAG.Examples.ArithmeticConic.primeTwo	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.LocalRings.BettiNumber.Defs	def	IsLocalRing.bettiNumber	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.LocalRings.Complexity	def	IsLocalRing.poincareSeries	-
+TopicsForDerivedCategoriesInGeometry.SingularityTheory.LocalRings.Deviation	def	IsLocalRing.deviation	-
+TriangulatedCategories.ConservativeFunctor	def	CategoryTheory.Functor.fullFrom	-
+TriangulatedCategories.ConservativeFunctor	def	CategoryTheory.Functor.fullTo	-
+TriangulatedCategories.Defs	constructor	DCAG.CategoricalPreliminaries.IsAdjointTriple.mk	-
+TriangulatedCategories.Defs	constructor	DCAG.CategoricalPreliminaries.PullPseudofunctor.mk	-
+TriangulatedCategories.Defs	constructor	DCAG.CategoricalPreliminaries.PullPushData.mk	-
+TriangulatedCategories.Defs	constructor	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.mk	-
+TriangulatedCategories.Defs	constructor	DCAG.CategoricalPreliminaries.Trans.Hom.mk	-
+TriangulatedCategories.Defs	constructor	DCAG.CategoricalPreliminaries.Trans.Hom₂.mk	-
+TriangulatedCategories.Defs	constructor	DCAG.CategoricalPreliminaries.Trans.TransCat.mk	-
+TriangulatedCategories.Defs	constructor	DCAG.CategoricalPreliminaries.Trans.TwoCellData.IsBicategory.mk	-
+TriangulatedCategories.Defs	constructor	DCAG.CategoricalPreliminaries.Trans.TwoCellData.mk	-
+TriangulatedCategories.Defs	constructor	DCAG.CategoricalPreliminaries.Triang.Hom.mk	-
+TriangulatedCategories.Defs	constructor	DCAG.CategoricalPreliminaries.Triang.Hom₂.mk	-
+TriangulatedCategories.Defs	constructor	DCAG.CategoricalPreliminaries.Triang.TriangCat.mk	-
+TriangulatedCategories.Defs	constructor	DCAG.CategoricalPreliminaries.Trinatural.mk	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Bicategorical.CounitSquare	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Bicategorical.IsEquivalence	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Bicategorical.RepresentablyFullyFaithful	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Bicategorical.UnitSquare	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Bicategorical.unitsComparison	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.CounitSquare	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.HomLadder	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.IsEquivalenceOn	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.IsEssentiallyDense	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.IsTrinatural	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.IsTrinaturalTriangulated	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.ObjectProperty.localizingClosure	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPseudofunctor.adj	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPseudofunctor.cat	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPseudofunctor.obj	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPseudofunctor.pull	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPseudofunctor.pullComp	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPseudofunctor.pullId	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPseudofunctor.push	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPushData.adj	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPushData.beta	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPushData.cat	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPushData.lam	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPushData.obj	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPushData.pull	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPushData.pullComp	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPushData.pullId	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPushData.push	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPushData.pushComp	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPushData.pushId	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPushData.rho	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPushData.theta	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.PullPushData.xi	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.AreMates	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.IsAdjunctionInTrans	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.Transadjunction	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.homOf	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_1	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_11	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_13	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_15	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_17	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_3	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_5	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_7	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory._aux_9	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.of	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.toTransCat	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.CounitTransnatural	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom.F	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom.of	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom.ξ	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.HomSquare	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom₂.τ	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.IsTransAdjunction	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.IsTransnatural	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.TransCat.T	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.TransCat.base	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.TransCat.of	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.TwoCellData.IsOverCat	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.TwoCellData.assocHom	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.TwoCellData.assocInv	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.TwoCellData.id₂	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.TwoCellData.leftUnitorHom	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.TwoCellData.leftUnitorInv	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.TwoCellData.rightUnitorHom	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.TwoCellData.rightUnitorInv	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.TwoCellData.vcomp	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.TwoCellData.whiskerLeft	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.TwoCellData.whiskerRight	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.UnitTransnatural	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.compIso	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.idIso	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.instBicategory	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.instCategoryHom	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.instCategoryStruct	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.isoMk	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Triang.Hom.F	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Triang.Hom.commShift	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Triang.Hom₂.τ	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Triang.IsAdjunctionInTriang	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Triang.TriangCat.base	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Triang.TriangCat.hasShift	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Triang.TriangCat.preadditive	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Triang.TriangCat.pretriangulated	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Triang.Triequivalence	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Triang.instBicategory	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Triang.instCategoryHom	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Triang.instCategoryStruct	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Triang.isoMk	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trinatural.isoLocus	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trinatural.toNatTrans	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.UnitSquare	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.mate	-
+TriangulatedCategories.Defs	inductive	DCAG.CategoricalPreliminaries.IsAdjointTriple	-
+TriangulatedCategories.Defs	inductive	DCAG.CategoricalPreliminaries.PullPseudofunctor	-
+TriangulatedCategories.Defs	inductive	DCAG.CategoricalPreliminaries.PullPushData	-
+TriangulatedCategories.Defs	inductive	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation	-
+TriangulatedCategories.Defs	inductive	DCAG.CategoricalPreliminaries.Trans.Hom	-
+TriangulatedCategories.Defs	inductive	DCAG.CategoricalPreliminaries.Trans.Hom₂	-
+TriangulatedCategories.Defs	inductive	DCAG.CategoricalPreliminaries.Trans.TransCat	-
+TriangulatedCategories.Defs	inductive	DCAG.CategoricalPreliminaries.Trans.TwoCellData	-
+TriangulatedCategories.Defs	inductive	DCAG.CategoricalPreliminaries.Trans.TwoCellData.IsBicategory	-
+TriangulatedCategories.Defs	inductive	DCAG.CategoricalPreliminaries.Triang.Hom	-
+TriangulatedCategories.Defs	inductive	DCAG.CategoricalPreliminaries.Triang.Hom₂	-
+TriangulatedCategories.Defs	inductive	DCAG.CategoricalPreliminaries.Triang.TriangCat	-
+TriangulatedCategories.Defs	inductive	DCAG.CategoricalPreliminaries.Trinatural	-
+TriangulatedCategories.Generation.CompactObjects	def	DCAG.CategoricalPreliminaries.Adjunction.compactRestriction	-
+TriangulatedCategories.Generation.CompactObjects	def	DCAG.CategoricalPreliminaries.ObjectProperty.IsLocalizingGenerator	-
+TriangulatedCategories.Generation.CompactObjects	def	DCAG.CategoricalPreliminaries.ObjectProperty.restrictFunctor	-
+TriangulatedCategories.Generation.CompactObjects	def	DCAG.CategoricalPreliminaries.SinglyCompactlyGenerated	-
+TriangulatedCategories.Generation.CompactObjects	def	DCAG.CategoricalPreliminaries.compactObjects	-
+TriangulatedCategories.Generation.EssentiallyDense	def	DCAG.CategoricalPreliminaries.EssentiallyDense₀	-
+TriangulatedCategories.Mates.AdjointTriple	constructor	DCAG.CategoricalPreliminaries.AdjointTriple.mk	-
+TriangulatedCategories.Mates.AdjointTriple	def	DCAG.CategoricalPreliminaries.AdjointTriple.adjCross	-
+TriangulatedCategories.Mates.AdjointTriple	def	DCAG.CategoricalPreliminaries.AdjointTriple.cross	-
+TriangulatedCategories.Mates.AdjointTriple	def	DCAG.CategoricalPreliminaries.AdjointTriple.crossComp	-
+TriangulatedCategories.Mates.AdjointTriple	def	DCAG.CategoricalPreliminaries.AdjointTriple.crossId	-
+TriangulatedCategories.Mates.AdjointTriple	def	DCAG.CategoricalPreliminaries.AdjointTriple.dual	-
+TriangulatedCategories.Mates.AdjointTriple	def	DCAG.CategoricalPreliminaries.AdjointTriple.toPullPushData	-
+TriangulatedCategories.Mates.AdjointTriple	inductive	DCAG.CategoricalPreliminaries.AdjointTriple	-
+TriangulatedCategories.Mates.AdjunctionUnits	def	DCAG.CategoricalPreliminaries.Adjunction.twist	-
+TriangulatedCategories.Mates.AdjunctionUnits	def	DCAG.CategoricalPreliminaries.Adjunction.twistLeft	-
+TriangulatedCategories.Mates.AdjunctionUnits	def	DCAG.CategoricalPreliminaries.Adjunction.unitsComparison	-
+TriangulatedCategories.Mates.AdjunctionUnits	def	DCAG.CategoricalPreliminaries.Adjunction.unitsComparisonIso	-
+TriangulatedCategories.Mates.AdjunctionUnits	def	DCAG.CategoricalPreliminaries.Bicategorical.twist	-
+TriangulatedCategories.Mates.AdjunctionUnits	def	DCAG.CategoricalPreliminaries.Bicategorical.twistLeft	-
+TriangulatedCategories.Mates.AdjunctionUnits	def	DCAG.CategoricalPreliminaries.RepresentablyFullyFaithful	-
+TriangulatedCategories.Mates.AdjunctionUnitsBicategory	def	DCAG.CategoricalPreliminaries.Bicategorical.unitsComparisonIso	-
+TriangulatedCategories.Mates.BaseChange	def	DCAG.CategoricalPreliminaries.PullPushData.betaLeftMate	-
+TriangulatedCategories.Mates.BaseChange	def	DCAG.CategoricalPreliminaries.PullPushData.thetaLeftMate	-
+TriangulatedCategories.Mates.Calculus	def	DCAG.CategoricalPreliminaries.matesHomBottom	-
+TriangulatedCategories.Mates.Calculus	def	DCAG.CategoricalPreliminaries.matesHomLeft	-
+TriangulatedCategories.Mates.Calculus	def	DCAG.CategoricalPreliminaries.matesHomRight	-
+TriangulatedCategories.Mates.Calculus	def	DCAG.CategoricalPreliminaries.matesHomTop	-
+TriangulatedCategories.Mates.Double	constructor	DCAG.CategoricalPreliminaries.DoubleCategory.mk	-
+TriangulatedCategories.Mates.Double	constructor	DCAG.CategoricalPreliminaries.DoubleFunctor.mk	-
+TriangulatedCategories.Mates.Double	constructor	DCAG.CategoricalPreliminaries.DoubleIso.mk	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.AdjHom.comp	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.AdjHom.id	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleCategory.Hor	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleCategory.Sq	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleCategory.Ver	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleCategory.hComp	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleCategory.hId	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleCategory.sqHComp	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleCategory.sqHId	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleCategory.sqVComp	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleCategory.sqVId	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleCategory.vComp	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleCategory.vId	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleFunctor.comp	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleFunctor.id	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleFunctor.mapH	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleFunctor.mapSq	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleFunctor.mapV	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.DoubleFunctor.obj	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.lAdj	-
+TriangulatedCategories.Mates.Double	def	DCAG.CategoricalPreliminaries.rAdj	-
+TriangulatedCategories.Mates.Double	inductive	DCAG.CategoricalPreliminaries.DoubleCategory	-
+TriangulatedCategories.Mates.Double	inductive	DCAG.CategoricalPreliminaries.DoubleFunctor	-
+TriangulatedCategories.Mates.Double	inductive	DCAG.CategoricalPreliminaries.DoubleIso	-
+TriangulatedCategories.OrthogonalDecomposition.Defs	constructor	CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.mk	-
+TriangulatedCategories.OrthogonalDecomposition.Defs	constructor	CategoryTheory.Pretriangulated.IsIndecomposable.mk	-
+TriangulatedCategories.OrthogonalDecomposition.Defs	inductive	CategoryTheory.ObjectProperty.IsOrthogonalDecomposition	-
+TriangulatedCategories.OrthogonalDecomposition.Defs	inductive	CategoryTheory.Pretriangulated.IsIndecomposable	-
+TriangulatedCategories.TwoCategory.Translation	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.Transequivalence	-
+TriangulatedCategories.TwoCategory.Translation	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.forget	-
+TriangulatedCategories.TwoCategory.Translation	def	DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.toTrans	-
+TriangulatedCategories.TwoCategory.Translation	def	DCAG.CategoricalPreliminaries.Trans.IsAdjunctionInTrans	-
+TriangulatedCategories.TwoCategory.Translation	def	DCAG.CategoricalPreliminaries.Trans.forget	-
+TriangulatedCategories.TwoCategory.Triangulated	def	DCAG.CategoricalPreliminaries.Triang.Hom.leftAdjoint	-
+TriangulatedCategories.TwoCategory.Triangulated	def	DCAG.CategoricalPreliminaries.Triang.Hom.rightAdjoint	-
+TriangulatedCategories.TwoCategory.Triangulated	def	DCAG.CategoricalPreliminaries.Triang.toCatWithTranslation	-
+TriangulatedCategories.TwoCategory.Triangulated	def	DCAG.CategoricalPreliminaries.Triang.toTrans	-
+TriangulatedCategories.VerdierLocalization.VerdierQuotientAdjunction	def	CategoryTheory.Adjunction.mapVerdierQuotient	-
+TriangulatedCategories.VerdierLocalization.VerdierQuotientAdjunction	def	CategoryTheory.Functor.instCatCommSqMapVerdierQuotient	-
+TriangulatedCategories.VerdierLocalization.VerdierQuotientAdjunction	def	CategoryTheory.Functor.instCommShiftMapVerdierQuotient	-
+TriangulatedCategories.VerdierLocalization.VerdierQuotientAdjunction	def	CategoryTheory.Functor.instLiftingTrWCompMapVerdierQuotient	-
+TriangulatedCategories.VerdierLocalization.VerdierQuotientAdjunction	def	CategoryTheory.Functor.mapVerdierQuotient	-
+TriangulatedCategories.VerdierLocalization.VerdierQuotientAdjunction	def	CategoryTheory.Functor.mapVerdierQuotientIso	-
+TriangulatedCategories.VerdierLocalization.VerdierQuotientAdjunction	def	CategoryTheory.NatTrans.coneMem	-
+TriangulatedCategories.VerdierLocalization.VerdierQuotientLift	def	CategoryTheory.Functor.instCommShiftLiftVerdierQuotient	-
+TriangulatedCategories.VerdierLocalization.VerdierQuotientLift	def	CategoryTheory.Functor.instLiftingTrWLiftVerdierQuotient	-
+TriangulatedCategories.VerdierLocalization.VerdierQuotientLift	def	CategoryTheory.Functor.liftVerdierQuotient	-
+TriangulatedCategories.VerdierLocalization.VerdierQuotientLift	def	CategoryTheory.Functor.liftVerdierQuotientIso	-
+TriangulatedCategories.WeakApproximability.AisleLiftSetup	def	DCAG.WeakApproximability.GluingSetup.B	-
+TriangulatedCategories.WeakApproximability.AisleLiftSetup	def	DCAG.WeakApproximability.GluingSetup.G	-
+TriangulatedCategories.WeakApproximability.AisleLiftSetup	def	DCAG.WeakApproximability.GluingSetup.K	-
+TriangulatedCategories.WeakApproximability.AisleLiftSetup	def	DCAG.WeakApproximability.GluingSetup.P	-
+TriangulatedCategories.WeakApproximability.CompactThick	def	DCAG.WeakApproximability.compactObjectProperty	-
+TriangulatedCategories.WeakApproximability.Defs	constructor	DCAG.WeakApproximability.Coprod.of_colimitPresentation	-
+TriangulatedCategories.WeakApproximability.Defs	constructor	DCAG.WeakApproximability.Coprod.of_extension	-
+TriangulatedCategories.WeakApproximability.Defs	constructor	DCAG.WeakApproximability.Coprod.of_isoClosure	-
+TriangulatedCategories.WeakApproximability.Defs	constructor	DCAG.WeakApproximability.Coprod.of_mem	-
+TriangulatedCategories.WeakApproximability.Defs	constructor	DCAG.WeakApproximability.GluingSetup.mk	-
+TriangulatedCategories.WeakApproximability.Defs	constructor	DCAG.WeakApproximability.IsCompactAb.mk	-
+TriangulatedCategories.WeakApproximability.Defs	constructor	DCAG.WeakApproximability.IsWeakApproximationData.mk	-
+TriangulatedCategories.WeakApproximability.Defs	constructor	DCAG.WeakApproximability.PLift.mk	-
+TriangulatedCategories.WeakApproximability.Defs	constructor	DCAG.WeakApproximability.Recollement.mk	-
+TriangulatedCategories.WeakApproximability.Defs	constructor	DCAG.WeakApproximability.WeakApproximationData.mk	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.GluingSetup.A	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.GluingSetup.G'	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.GluingSetup.GU	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.GluingSetup.R	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.GluingSetup.m	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.GluingSetup.tD	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.GluingSetup.tU	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.GluingSetup.tZ	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.InPreferredClass	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.IsWeaklyApproximable	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.IsZeroDetecting	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.Recollement.iStar	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.Recollement.jShriek	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.Recollement.jShriekAdj	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.Recollement.jStar	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.TStructureEquivalent	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.WeakApproximationData.A	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.WeakApproximationData.G	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.WeakApproximationData.t	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.envelope	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.gluedLe	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.homZeroRight	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.liftableClass	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.shiftImage	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.shiftInterval	-
+TriangulatedCategories.WeakApproximability.Defs	def	DCAG.WeakApproximability.shiftTail	-
+TriangulatedCategories.WeakApproximability.Defs	inductive	DCAG.WeakApproximability.Coprod	-
+TriangulatedCategories.WeakApproximability.Defs	inductive	DCAG.WeakApproximability.GluingSetup	-
+TriangulatedCategories.WeakApproximability.Defs	inductive	DCAG.WeakApproximability.IsCompactAb	-
+TriangulatedCategories.WeakApproximability.Defs	inductive	DCAG.WeakApproximability.IsWeakApproximationData	-
+TriangulatedCategories.WeakApproximability.Defs	inductive	DCAG.WeakApproximability.PLift	-
+TriangulatedCategories.WeakApproximability.Defs	inductive	DCAG.WeakApproximability.Recollement	-
+TriangulatedCategories.WeakApproximability.Defs	inductive	DCAG.WeakApproximability.WeakApproximationData	-

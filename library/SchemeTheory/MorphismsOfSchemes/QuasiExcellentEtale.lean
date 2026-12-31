@@ -5,48 +5,14 @@ Authors: Pat Lank
 -/
 module
 
-public import Mathlib.Algebra.CharP.Defs
-public import Mathlib.Algebra.CharZero.Infinite
-public import Mathlib.Algebra.MvPolynomial.PDeriv
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Mathlib.Combinatorics.Nullstellensatz
-public import Mathlib.FieldTheory.PrimeField
-public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-public import Mathlib.LinearAlgebra.Matrix.Adjugate
-public import Mathlib.LinearAlgebra.Matrix.Nonsingular
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.RingTheory.Derivation.Basic
-public import Mathlib.RingTheory.Etale.Basic
-public import Mathlib.RingTheory.Ideal.Operations
-public import Mathlib.RingTheory.Kaehler.Basic
-public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
-public import Mathlib.RingTheory.Localization.Away.Basic
-public import Mathlib.RingTheory.MvPolynomial.Basic
-public import Mathlib.RingTheory.Nullstellensatz
-public import Mathlib.RingTheory.RingHom.Etale
-public import Mathlib.RingTheory.Smooth.Kaehler
-public import Mathlib.RingTheory.Smooth.StandardSmoothCotangent
-public import Mathlib.RingTheory.Spectrum.Prime.Topology
-public import Mathlib.RingTheory.Unramified.Finite
-public import Preliminaries.CommutativeAlgebra.Artinian.FiniteType
-public import Preliminaries.CommutativeAlgebra.Kaehler.BaseChange
 public import Preliminaries.MoreOnAlgebra.GRingDescent
-public import Preliminaries.SheavesOfModules.RingedSpace.Flat
 public import Preliminaries.Tags.Attribute
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Descent.EtaleLocal.Criterion
 public import SchemeTheory.Descent.EtaleLocal.Noetherian
+public import SchemeTheory.Descent.LocalOnSource.PolynomialGeometry
 public import SchemeTheory.Descent.LocalProperties.Criterion
 public import SchemeTheory.Descent.LocalProperties.RegularGerm
 public import SchemeTheory.Descent.SchemeProperty.Regular
-public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
 public import SchemeTheory.MorphismsOfSchemes.Properties.ExcellentCriteria
-public import SchemeTheory.MorphismsOfSchemes.Smooth.AtPoint
-public import SchemeTheory.MorphismsOfSchemes.Smooth.EtaleAffineSpace
-public import SchemeTheory.MorphismsOfSchemes.Unramified.Defs
 
 /-!
 # Quasi-excellence is local in the étale topology

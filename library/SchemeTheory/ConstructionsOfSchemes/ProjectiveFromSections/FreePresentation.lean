@@ -37,6 +37,9 @@ the morphism out of the free module with pullback along a morphism of schemes.
 
 ## Main results
 
+* `DCAG.ProjectiveFromSections.isFiniteLocallyFreeOfRank_one_of_isInvertibleModule` and
+  `DCAG.ProjectiveFromSections.isInvertibleModule_of_isFiniteLocallyFreeOfRank_one`:
+  invertibility of an `𝒪_X`-module is finite local freeness of rank one.
 * `DCAG.ProjectiveFromSections.epi_freeHomEquiv_symm_of_generatesStalks` and
   `DCAG.ProjectiveFromSections.generatesStalks_of_epi_freeHomEquiv_symm`: for an invertible
   module, generation of the stalks by a family of global sections is exactly surjectivity of the
@@ -66,6 +69,22 @@ attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules
   SheafOfModules.unit PresheafOfModules.unit
 
 /-! ### Invertibility and rank one -/
+
+/-- An invertible `𝒪_X`-module is finite locally free of rank one. -/
+theorem isFiniteLocallyFreeOfRank_one_of_isInvertibleModule {X : Scheme.{u}} (M : X.Modules)
+    [DCAG.Ample.IsInvertibleModule X M] :
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank (R := X.ringCatSheaf) M 1 :=
+  DCAG.SheafRankOne.isFiniteLocallyFreeOfRank_one_of_isInvertible_scheme X M
+
+open DCAG.InvertibleLocallyFree in
+/-- An `𝒪_X`-module that is finite locally free of rank one is invertible. -/
+theorem isInvertibleModule_of_isFiniteLocallyFreeOfRank_one {X : Scheme.{u}} (M : X.Modules)
+    [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank (R := X.ringCatSheaf) M 1] :
+    DCAG.Ample.IsInvertibleModule X M := by
+  have h := (isFiniteLocallyFreeOfRank_iff_invertible_isFiniteLocallyFreeOfRank
+      X.presheaf (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) M 1).mp (by assumption)
+  exact DCAG.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _
+    (DCAG.SheafOfModules.Invertible.isInvertible_of_isFiniteLocallyFreeOfRank_one' M h)
 
 /-- The global section of the module attached to a section by `sectionsEquiv.symm` evaluates back
 to that section. -/

@@ -83,7 +83,7 @@ derived pullback `Lg^*` along the morphism of ringed spaces `g : (X, 𝒪_X) ⟶
 
 That morphism is `DCAG.AlgebraicGeometry.DerivedAffinePushforward.toPushforwardStructureSpace`,
 and `Φ` is literally `Rg_*` (`derivedPushforwardOverRing_eq_derivedPushforward`; both are in
-`StacksFrontier/AlgebraicGeometry/DerivedAffineMorphism/RingedSpaceOverPushforwardRing.lean`): the
+`Scheme/DerivedCategoriesOfSchemes/RingedSpaceOverPushforwardRing.lean`): the
 structure map of `g` is the identity, so `g_*` on sheaves of modules is
 `pushforwardModules f.base X.ringCatSheaf` on the nose and the two total right derived functors
 are the same term, comparison maps included.

@@ -81,7 +81,7 @@ import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.Preservat
 /-!
 # Base change for adjoints: the solution of the comparator for [GL26]
 
-The statements of `Preprints/Full/GL26.lean` on the kernels of the adjoints and their base change
+The statements of `preprints/Full/GL26.lean` on the kernels of the adjoints and their base change
 (Section 9), proved from the library's tagged theorems.  This is a part of the solution module
 `Comparator.Full.GL26`.
 

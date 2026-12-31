@@ -44,6 +44,8 @@ defining `S` then upgrades "locally in `S`" to "in `S`", which is the statement.
   `f⁻¹V` attached to a section `s` of `F` over `V`.
 * `DCAG.PullbackUnitGenerators.unitSections`: the family of all restrictions of the sections
   `η(s)`, and `localUnitSpan` for its local span inside `f^*F`.
+* `DCAG.SheafOfModules.transportSection`: the image of a global section of `M` under a
+  functor equipped with a unitor, read again as a global section.
 
 ## Main results
 
@@ -223,6 +225,25 @@ sheaf restricts into the span of that family along a covering sieve.** -/
 theorem spanSieve_mem_of_epi_ι [Epi (localSpan N T).ι] {X : Cᵒᵖ} (x : N.val.obj X) :
     spanSieve N T x ∈ J X.unop :=
   (mem_localSpan_iff x).1 (mem_localSpan_of_epi_ι x)
+
+/-! ### The sections produced by `SheafOfModules.GeneratingSections.map` -/
+
+section Transport
+
+variable {C' : Type u₂} [Category.{v₂} C'] {J' : GrothendieckTopology C'}
+  {S : Sheaf J' RingCat.{u}} [HasSheafify J' AddCommGrpCat.{u}]
+  [J'.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  (F : _root_.SheafOfModules.{u} R ⥤ _root_.SheafOfModules.{u} S)
+  (η : _root_.SheafOfModules.unit S ≅ F.obj (_root_.SheafOfModules.unit R))
+
+/-- The transport of a global section along a functor equipped with a unitor: a global section
+of `M` is a morphism out of the unit, and its image under `F`, precomposed with the unitor, is
+a morphism out of the unit of the target, i.e. a global section of `F.obj M`. -/
+noncomputable def transportSection {M : _root_.SheafOfModules.{u} R} (t : M.sections) :
+    (F.obj M).sections :=
+  (F.obj M).unitHomEquiv (η.hom ≫ F.map (M.unitHomEquiv.symm t))
+
+end Transport
 
 end DCAG.SheafOfModules
 

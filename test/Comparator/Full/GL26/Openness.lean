@@ -82,7 +82,7 @@ import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Partners
 /-!
 # The openness of loci: the solution of the comparator for [GL26]
 
-The statements of `Preprints/Full/GL26.lean` on the openness of loci (Section 12), proved from the
+The statements of `preprints/Full/GL26.lean` on the openness of loci (Section 12), proved from the
 library's tagged theorems.  This is a part of the solution module
 `Comparator.Full.GL26`.
 

@@ -8,7 +8,7 @@ generalization listed there.
 The note of a row in part proved reads `Open: …  Proved: …`; the first half goes to the list.
 
 A row is a to-do unless its status is P (proved with the paper's hypotheses), D (a
-definition), N (a remark with nothing to state) or – (an open question of the source), and not qualified as abstract, categorical, affine or interface-only.  Rows
+definition), N (a remark with nothing to state) or Q (an open question of the source), and not qualified as abstract, categorical, affine or interface-only.  Rows
 proved only in such a restricted form are listed separately: they still need the version
 over algebraic spaces.  Order: LP26, GL26, then the other sources as COVERAGE.md lists them;
 within a paper, conditional results first (closest to done), then hypotheses, targets, absent.
@@ -18,7 +18,7 @@ import os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROW = re.compile(r'^\| ([A-Z][A-Za-z-]*(?: [A-Z]?[\d.]+[a-z]?)?) \| `([^`]+)` \| ([^|]*)\|(.*)$')
 HEAD = re.compile(r'^## ([A-Za-z]+\d+[a-z]?), ')
-RANK = {'C': 0, 'H': 1, 'T': 2, '—': 3, '–': 3, '': 3}
+RANK = {'C': 0, 'H': 1, 'T': 2, '—': 3, '': 3}
 RESTRICTED = ('abstract', '`Cat`', 'in Cat', 'affine', 'interface', 'one direction', 'module model',
               'open')  # a P row with an open part stays a to-do
 
@@ -38,7 +38,7 @@ def rows():
 def classify(status):
     code = status.split(' ')[0].strip('*') if status else ''
     restricted = any(k in status for k in RESTRICTED)
-    if code in ('N', '–') or (code in ('P', 'D') and not restricted):
+    if code in ('N', 'Q') or (code in ('P', 'D') and not restricted):
         return None
     if code in ('P', 'D'):
         return 'restricted'
@@ -67,8 +67,8 @@ def main():
         n += len(items) + len(later[paper])
         if items:
             L += [f'## {paper} ({len(items)})', '',
-              '| # | label | status | where / note |', '|---|---|---|---|']
-            L += [f'| {a} | `{b}` | {c} | {d} |' for a, b, c, d in items] + ['']
+              '| # | label | note |', '|---|---|---|']
+            L += [f'| {a} | `{b}` | {d} |' for a, b, _, d in items] + ['']
         if later[paper]:
             L += [f'## {paper}: proved only in a restricted form ({len(later[paper])})', '',
                   'Proved abstractly, in `Cat`, affinely or over the interface; the version over',

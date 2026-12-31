@@ -37,6 +37,7 @@ every fibre of a morphism with locally Noetherian source is locally Noetherian.
 ## Main results
 
 * `AlgebraicGeometry.isLocallyNoetherian_fiber` gives locally Noetherian fibres.
+* `AlgebraicGeometry.isCohenMacaulayLocalRing_stalk` gives Cohen–Macaulay source stalks.
 * `AlgebraicGeometry.quotientStalk_bridge` is the equivalence at the point of the fibre
   presented as `f.fiberι _ (f.asFiber x)`, together with its compatibility with the stalk map.
 * `AlgebraicGeometry.quotientStalkEquivFiberStalk_mk` identifies the equivalence with the
@@ -288,6 +289,15 @@ public theorem isLocallyNoetherian_fiber {X Y : Scheme.{u}}
   have hm : IsIso m := hFib.isIso_fst_of_isIso
   let e : fU.fiber yU ≅ f.fiber y := @asIso _ _ _ _ m hm
   exact isLocallyNoetherian_of_isOpenImmersion e.inv
+
+/-- Every local ring of a Cohen–Macaulay scheme is Cohen–Macaulay. -/
+@[ega "IV 5.7.1" "forward implication"]
+public theorem isCohenMacaulayLocalRing_stalk (X : Scheme.{u})
+    [IsLocallyNoetherian X] (hX : IsCohenMacaulay X) (x : X) :
+    IsCohenMacaulayLocalRing (X.presheaf.stalk x) := by
+  obtain ⟨_, hx⟩ :=
+    (((isCohenMacaulay_tfae_stalk X).out 1 2 rfl rfl).mp hX).2 x
+  exact hx
 
 /-- The local ring of the fibre at `x` is canonically the quotient of the source local ring by
 the extended maximal ideal of the target local ring. -/

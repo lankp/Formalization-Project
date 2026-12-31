@@ -37,8 +37,8 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {W : Scheme.{u}}
 
 /-- The germ at `x` of a local generator generates the stalk. -/
-private theorem span_germ_eq_top_of_bijective_smul {L : W.Modules} {U : W.Opens} {a : Γ(L, U)}
-    (ha : ∀ (V : W.Opens) (hVU : V ≤ U),
+private theorem span_germ_eq_top_of_forall_bijective_smul {L : W.Modules} {U : W.Opens}
+    {a : Γ(L, U)} (ha : ∀ (V : W.Opens) (hVU : V ≤ U),
       Function.Bijective fun c : Γ(W, V) ↦ c • L.presheaf.map (homOfLE hVU).op a)
     {x : W} (hx : x ∈ U) : Submodule.span (W.presheaf.stalk x)
       {(L.presheaf.germ U x hx a : (modulesStalkFunctor W x).obj L)} = ⊤ :=
@@ -73,7 +73,7 @@ private theorem exists_isLocalEquation_of_isOrderAt (hσ : ∀ η, σ η ≠ 0) 
       σ η = c • (L.presheaf.germ U η.1 hη a : (modulesStalkFunctor W η.1).obj L) := by
     by_cases hη : η.1 ∈ U
     · obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1
-        (span_germ_eq_top_of_bijective_smul ha hη ▸ Submodule.mem_top : σ η ∈ _)
+        (span_germ_eq_top_of_forall_bijective_smul ha hη ▸ Submodule.mem_top : σ η ∈ _)
       exact ⟨c, fun h0 ↦ hσ η (hc.symm.trans (h0 ▸ zero_smul _ _)), fun _ ↦ hc.symm⟩
     · exact ⟨1, one_ne_zero, fun h ↦ absurd h hη⟩
   choose ψ h0 hψ using key
@@ -81,7 +81,8 @@ private theorem exists_isLocalEquation_of_isOrderAt (hσ : ∀ η, σ η ≠ 0) 
   rw [Nat.cast_one, one_mul, AlgebraicCycle.toRat_apply]
   by_cases h1 : coheight x = 1
   · have hη := (W.componentGenericPoint_specializes x).mem_open U.isOpen hx
-    refine congrArg _ ((h x h1).unique (hσ _) ⟨_, ψ, span_germ_eq_top_of_bijective_smul ha hx,
+    refine congrArg _ ((h x h1).unique (hσ _) ⟨_, ψ,
+      span_germ_eq_top_of_forall_bijective_smul ha hx,
       h0 _, (hψ _ hη).trans (congrArg _ ?_), rfl⟩)
     exact (TopCat.Presheaf.germ_stalkSpecializes_apply L.presheaf hx
       (W.componentGenericPoint_specializes x) a).symm

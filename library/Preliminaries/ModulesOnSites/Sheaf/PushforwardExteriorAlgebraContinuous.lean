@@ -25,6 +25,8 @@ is cocontinuous (`DCAG.SheafOfModules.PushforwardSheafification.isIso_pushforwar
 * `SheafOfModules.ContinuousPushforward.sectionwiseExtPowPushforwardIso`: the sheafified
   sectionwise exterior power of `Φ_*M` over `Cs` is the pushforward of the one of `M` over `Ct`,
   given the invertibility of the sheafification comparison.
+* `SheafOfModules.ContinuousPushforward.exteriorPushforwardIso`: the degreewise isomorphism
+  between `Φ_*A` and any exterior algebra of `Φ_*M`.
 
 ## Main results
 
@@ -283,6 +285,18 @@ theorem isExteriorAlgebra_pushforward :
   have h2 := GradedAlgebra.IsExteriorAlgebra.comp_iso huniv e.inv e.isIso_inv
   rwa [show e.inv ≫ e.hom ≫ pushforwardGen.{w} Js Φ M A gen = _ from
     Iso.inv_hom_id_assoc _ _] at h2
+
+variable (B : GradedAlgebra.{w, w} (toRingCat Js
+    (_root_.DCAG.SheafOfModules.pushforwardCommRingSheaf Js Φ (Osharp := Osharp))))
+  (gen' : (sheafPushforwardFunctor.{w} Js Φ (toRingCat Jt Osharp)).obj M ⟶ B.piece 1)
+  (hB : GradedAlgebra.IsExteriorAlgebra B gen')
+
+/-- The degree-`n` isomorphism between the pushforward of an exterior algebra `A` of `M` and an
+exterior algebra `B` of the pushforward of `M`, given by their universal properties. -/
+noncomputable def exteriorPushforwardIso (n : ℤ) :
+    (GradedAlgebra.pushforwardAlg.{w, w} Js Φ A).piece n ≅ B.piece n :=
+  GradedAlgebra.IsUniversal.pieceIso
+    (isExteriorAlgebra_pushforward.{w} Js Φ M A gen hA).isUniversal hB.isUniversal n
 
 end PushforwardUniversal
 

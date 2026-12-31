@@ -81,7 +81,7 @@ import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.InternalHomIn
 /-!
 # Derived reflexivity: the solution of the comparator for [GL26]
 
-The statements of `Preprints/Full/GL26.lean` on derived reflexive complexes (Section 8), proved from
+The statements of `preprints/Full/GL26.lean` on derived reflexive complexes (Section 8), proved from
 the library's tagged theorems.  This is a part of the solution module
 `Comparator.Full.GL26`.
 

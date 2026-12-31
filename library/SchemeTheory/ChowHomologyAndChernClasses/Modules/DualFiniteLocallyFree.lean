@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/DualFiniteLocallyFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -106,6 +106,42 @@ theorem isFiniteLocallyFree_dualSheaf {X : Scheme.{u}} (E : X.Modules)
   have hfin : Finite (q.generators i).I := (hqf.isFiniteType i).finite
   exact ⟨q.X i, hxi, (q.generators i).I, hfin,
     ⟨freeIsoDualSheafOver X (q.X i) E (asIso (q.generators i).π)⟩⟩
+
+/-- **Stacks Project, Tag 0FA7, the clause on the dual at a constant rank.** The dual
+`ℰ^∨ = SheafHom(ℰ, 𝒪_X)` of a finite locally free module of rank `r` on a scheme is finite
+locally free of rank `r`.
+
+The covering and the index sets are those of `ℰ` itself: over each member `U` of a local free
+presentation of `ℰ` on an index set `I`, `freeIsoDualSheafOver` trivialises `ℰ^∨` on the *same*
+`I`, so the condition `I ≃ Fin r` carries over unchanged. In particular the rank is not
+recomputed, and no local dual basis is chosen.
+
+No `@[stacks]` attribute is placed on this declaration. Tag 0FA7 is the remark that the
+identities above hold for modules of *nonconstant* rank, and that relations among homogeneous
+polynomials in `r, c_1, c_2, …` may be proved by the splitting principle; it does not state that
+the dual of a finite locally free module is finite locally free, at a constant rank or at any
+other. This statement is a prerequisite of Tag 0FAE — it is what lets the Chern classes of `ℰ^∨`
+be written at all, since `DCAG.Chow.GenuineChern.chernCap` is indexed by a constant rank. -/
+theorem isFiniteLocallyFreeOfRank_dualSheaf {X : Scheme.{u}} (E : X.Modules) (r : ℕ)
+    (hE : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (R := X.ringCatSheaf) E r) :
+    SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (R := X.ringCatSheaf) (dualSheaf E) r := by
+  obtain ⟨q, hq, hr⟩ := hE.exists_isFiniteLocallyFreeOfRankData
+  have hfin : ∀ i, Finite (q.generators i).I := fun i => Finite.of_equiv _ (hr i).some.symm
+  have hiso : ∀ i, IsIso (q.generators i).π := hq.isIso
+  let e : ∀ i, _root_.SheafOfModules.free (R := X.ringCatSheaf.over (q.X i))
+      (q.generators i).I ≅
+        (dualSheaf E : _root_.SheafOfModules.{u} X.ringCatSheaf).over (q.X i) := fun i =>
+    freeIsoDualSheafOver X (q.X i) E (asIso (q.generators i).π)
+  refine ⟨⟨{ I := q.I
+             X := q.X
+             coversTop := q.coversTop
+             generators := fun i => (_root_.SheafOfModules.free.generatingSections
+               (R := X.ringCatSheaf.over (q.X i)) (q.generators i).I).ofEpi (e i).hom },
+           ?_, fun i => ⟨(hr i).some⟩⟩⟩
+  constructor
+  intro i
+  exact _root_.AlgebraicGeometry.SheafOfModules.isIso_free_generatingSections_ofEpi_π
+    (q.generators i).I (e i)
 
 end DCAG.AlgebraicGeometry.ReflexiveModules
 

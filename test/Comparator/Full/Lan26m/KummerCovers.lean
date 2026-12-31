@@ -119,7 +119,7 @@ import Preliminaries.CommutativeAlgebra.KummerAlgebra.Regular
 /-!
 # The solution of the third-tier comparator for [Lan26m]: Kummer covers
 
-The statements of `Preprints/Full/Lan26m.lean` on Kummer covers (Lemmas 9.20 and 9.37 (1)),
+The statements of `preprints/Full/Lan26m.lean` on Kummer covers (Lemmas 9.20 and 9.37 (1)),
 proved from the library's tagged theorems.
 -/
 

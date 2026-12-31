@@ -120,7 +120,7 @@ import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.UnitTensor
 /-!
 # The solution of the third-tier comparator for [Lan26m]: completion and henselizations
 
-The statements of `Preprints/Full/Lan26m.lean` on the passage to the completion and to the strict
+The statements of `preprints/Full/Lan26m.lean` on the passage to the completion and to the strict
 henselization (Section 5), proved from the library's tagged theorems.
 -/
 

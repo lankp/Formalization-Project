@@ -35,6 +35,10 @@ algebraic scheme over a field is finite and dominant.
 ## Main results
 
 * `AlgebraicGeometry.isFinite_fromNormalization` is Tag 0AVK.
+* `AlgebraicGeometry.isFinite_normalizationOverField` and
+  `AlgebraicGeometry.isDominant_normalizationOverField`: the normalization morphism of a scheme
+  locally of finite type over a field is finite and dominant. These are the first two of the
+  three assertions of Tag 0BXR part (1).
 ## Implementation notes
 
 The relative normalization is Mathlib's `AlgebraicGeometry.Scheme.Hom.normalization`, whose
@@ -218,6 +222,19 @@ theorem isFinite_normalization {X : Scheme.{u}} (hNagata : IsNagataScheme X)
     (AlgebraicGeometry.surjective_residueFieldMap_of_surjectiveOnStalks f x.1)).essFiniteType
 
 end Scheme
+
+/-! ### The normalization of a locally algebraic scheme over a field -/
+
+/-- **Stacks Project, Tag 0BXR part (1), finiteness.** The normalization morphism of a scheme
+locally of finite type over a field is finite.
+
+The tag is withheld: part (1) also asserts that the normalization is a disjoint union of normal
+irreducible locally algebraic schemes, which is not proved here. -/
+theorem isFinite_normalizationOverField (k : Type u) [Field k] {X : Scheme.{u}}
+    (p : X ⟶ Spec (.of k)) [LocallyOfFiniteType p] :
+    IsFinite (normalizationOverField k p) :=
+  Scheme.isFinite_normalization (isNagataScheme_of_locallyOfFiniteType_over_field k p)
+    (finite_irreducibleComponents_of_locallyOfFiniteType k p)
 
 end AlgebraicGeometry
 

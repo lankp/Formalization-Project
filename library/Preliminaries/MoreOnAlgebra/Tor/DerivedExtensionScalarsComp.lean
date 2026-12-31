@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Tor/DerivedExtensionScalarsComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -196,6 +196,76 @@ theorem derivedExtensionScalarsCompIso_hom_app_comp_comparison
           (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≫
         (extensionScalarsComplexCompIso f g).hom.app P :=
   derivedExtensionScalarsCompHom_fac f g P
+
+/-- **The characterizing equation with the degreewise merge spelled out.**  The same equation as
+`derivedExtensionScalarsCompIso_hom_app_comp_comparison`, with `extensionScalarsComplexCompIso`
+replaced by `DerivedCategory.Q` of `CategoryTheory.Functor.mapHomologicalComplexCompIso` of
+`ModuleCat.extendScalarsComp` — the spelling at which the comparison's target reads as
+`(ModuleCat.extendScalars _).mapHomologicalComplex _ ⋙ DerivedCategory.Q` rather than as
+`CochainComplex.DerivedExtensionScalars.extensionOfScalarsComplex`.
+
+This is the only place the two spellings of degreewise extension of scalars followed by
+localization meet.  A consumer that rewrote `extensionScalarsComplexCompIso` itself would ask the
+elaborator to convert the two spellings inside whatever large term it is chasing; stated here, the
+conversion is performed once, in this module, and every consumer sees only the spelling
+`AlgebraicGeometry.germAlpha` and the degreewise merges are at. -/
+theorem comparison_comp_comparison_comp_mapHomologicalComplexCompIso
+    (P : CochainComplex (ModuleCat.{u} R) ℤ) :
+    (totalDerivedExtensionScalars.{u, u, u} g).functor.map
+          ((totalDerivedExtensionScalars.{u, u, u} f).comparison.app P) ≫
+        (totalDerivedExtensionScalars.{u, u, u} g).comparison.app
+          (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≫
+        DerivedCategory.Q.map
+          ((Functor.mapHomologicalComplexCompIso (ModuleCat.extendScalarsComp f g).symm
+            (ComplexShape.up ℤ)).hom.app P) =
+      (derivedExtensionScalarsCompIso f g).hom.app (DerivedCategory.Q.obj P) ≫
+        (totalDerivedExtensionScalars.{u, u, u} (g.comp f)).comparison.app P :=
+  (derivedExtensionScalarsCompIso_hom_app_comp_comparison f g P).symm
+
+section Transport
+
+variable {R₀ T₀ : Type u} [CommRing R₀] [CommRing T₀]
+
+/-- **The comparison transported along an equation of ring homomorphisms.**  Two homomorphisms
+`R₀ →+* T₀` that are equal carry the same comparison with degreewise extension of scalars: the
+transport of the degreewise functor absorbs the transport of the derived one.
+
+This is the companion of `comparison_comp_comparison_comp_mapHomologicalComplexCompIso` for the
+*other* conversion a merge chase meets — the one between the comparison for a composite
+`g ∘ f` of germ maps and the comparison for a homomorphism merely equal to it.  Like that lemma it
+is stated here, where `Eq.subst` reduces it to reflexivity, so that no consumer has to convert. -/
+theorem comparison_app_comp_Q_map_eqToHom (φ ψ : R₀ →+* T₀) (h : φ = ψ)
+    (P : CochainComplex (ModuleCat.{u} R₀) ℤ) :
+    (totalDerivedExtensionScalars.{u, u, u} φ).comparison.app P ≫
+        DerivedCategory.Q.map (eqToHom (congrArg
+          (fun χ => ((ModuleCat.extendScalars.{u, u, u} χ).mapHomologicalComplex
+            (ComplexShape.up ℤ)).obj P) h)) =
+      eqToHom (congrArg
+          (fun χ => (totalDerivedExtensionScalars.{u, u, u} χ).functor.obj
+            (DerivedCategory.Q.obj P)) h) ≫
+        (totalDerivedExtensionScalars.{u, u, u} ψ).comparison.app P := by
+  subst h
+  simp only [eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp]
+  exact Category.comp_id ((totalDerivedExtensionScalars.{u, u, u} φ).comparison.app P)
+
+/-- **The derived functor transported along an equation of ring homomorphisms is natural.**  Two
+homomorphisms `R₀ →+* T₀` that are equal carry the same derived extension of scalars, and the
+transport between the two commutes with the functor's action on morphisms.
+
+Stated here, where `Eq.subst` reduces it to reflexivity, so that a chase meeting the transport
+between a composite of germ maps and a homomorphism merely equal to it does not have to convert. -/
+theorem functor_map_comp_eqToHom (φ ψ : R₀ →+* T₀) (h : φ = ψ)
+    {Y Y' : DerivedCategory (ModuleCat.{u} R₀)} (m : Y ⟶ Y') :
+    (totalDerivedExtensionScalars.{u, u, u} φ).functor.map m ≫
+        eqToHom (congrArg
+          (fun χ => (totalDerivedExtensionScalars.{u, u, u} χ).functor.obj Y') h) =
+      eqToHom (congrArg
+          (fun χ => (totalDerivedExtensionScalars.{u, u, u} χ).functor.obj Y) h) ≫
+        (totalDerivedExtensionScalars.{u, u, u} ψ).functor.map m := by
+  subst h
+  simp
+
+end Transport
 
 end DCAG.DerivedExtensionScalarsComp
 

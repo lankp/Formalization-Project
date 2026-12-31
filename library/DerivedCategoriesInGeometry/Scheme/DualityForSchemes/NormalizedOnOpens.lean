@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/NormalizedOnOpens.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -22,6 +22,8 @@ restriction. This file defines that form and passes from it to the form relative
 
 * `DCAG.Duality.NormalizedOnOpens` — a complex normalized relative to `ω_S^•` on every open
   separated over `S`.
+* `DCAG.Duality.NormalizedOnOpens.toNormalized` — such a complex is normalized relative to
+  `ω_S^•` and every finite covering by opens separated over `S`.
 
 ## References
 
@@ -53,6 +55,21 @@ structure NormalizedOnOpens {𝒟 : Scheme.{u} → Type v} [∀ X : Scheme.{u}, 
   compat {W' W : X.Opens} (h : W' ≤ W) (hW : IsShriekable (W.ι ≫ p))
     (hW' : IsShriekable (W'.ι ≫ p)) :
     A.restrictLocalIso hp ωS complex h hW (localIso W hW) = localIso W' hW'
+
+namespace NormalizedOnOpens
+
+variable {𝒟 : Scheme.{u} → Type v} [∀ X : Scheme.{u}, Category.{v'} (𝒟 X)] {A : UpperShriek 𝒟}
+  {X S : Scheme.{u}} {p : X ⟶ S} {hp : IsFiniteTypeOverNoetherian p} {ωS : 𝒟 S}
+
+/-- A dualizing complex normalized relative to `ω_S^•` is normalized relative to `ω_S^•` and every
+finite covering of `X` by opens separated over `S`. -/
+def toNormalized (𝒦 : NormalizedOnOpens A hp ωS) {ι : Type w} (𝒰 : SeparatedCovering p ι) :
+    Normalized A hp ωS 𝒰 where
+  complex := 𝒦.complex
+  localIso i := 𝒦.localIso (𝒰.U i) (𝒰.shriekable i)
+  compat _ _ := (𝒦.compat inf_le_left _ _).trans (𝒦.compat inf_le_right _ _).symm
+
+end NormalizedOnOpens
 
 end DCAG.Duality
 

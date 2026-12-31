@@ -1449,6 +1449,58 @@ theorem exists_hom_of_compatible {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (
   exists_hom_of_compatible_of_conservative jU jV iU iV h
     (fun ψ hψU hψV => isIso_of_restrict_isIso jU jV cover ψ hψU hψV) G E a b hab
 
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces in
+/-- A map killed by restriction along `j` is killed by any factorisation of the unit of
+`Lj^* ⊣ Rj_*` at its target. -/
+private lemma comp_factorisation_unit_eq_zero {X U : RingedSpace.{u, u}} (j : U ⟶ X)
+    {K E FE : DerivedModules X} (φ : K ⟶ E) (ι : E ⟶ FE)
+    (p : FE ⟶ (derivedPush j).obj ((derivedRestrict j).obj E))
+    (hp : ι ≫ p = (derivedAdjunction j).unit.app E) (hφ : (derivedRestrict j).map φ = 0) :
+    φ ≫ ι ≫ p = 0 := by
+  have := (derivedAdjunction j).isRightAdjoint
+  rw [hp, ← (derivedAdjunction j).unit_naturality, hφ, Functor.map_zero, comp_zero]
+
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces in
+/-- **Stacks Project, Tag 08DG, uniqueness of the map out of a glueing.** Let `X` be covered by
+the images of two open immersions `jU`, `jV` with intersection `W`, and let `φ : K ⟶ E` restrict to
+zero on `U` and on `V`. If every map from the restriction of `K⟦1⟧` to `W` to the restriction of
+`E` to `W` vanishes — the vanishing of `Ext^{-1}(K|_W, E|_W)` — then `φ = 0`. This is the
+injectivity half of Mayer--Vietoris for `Hom`. -/
+theorem eq_zero_of_restrict_eq_zero {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
+    (iU : W ⟶ U) (iV : W ⟶ V) [SheafedSpace.IsOpenImmersion jU]
+    [SheafedSpace.IsOpenImmersion jV] (h : IsPullback iU iV jU jV)
+    (cover : Set.range jU.hom.base ∪ Set.range jV.hom.base = Set.univ)
+    {K E : DerivedModules X} (φ : K ⟶ E) (hU : (derivedRestrict jU).map φ = 0)
+    (hV : (derivedRestrict jV).map φ = 0)
+    (hW : ∀ g : (derivedRestrict (iV ≫ jV)).obj (K⟦(1 : ℤ)⟧) ⟶
+      (derivedRestrict iV).obj ((derivedRestrict jV).obj E), g = 0) :
+    φ = 0 := by
+  obtain ⟨FE, f₀, δ, ι, hT, -, -, hisoU, hisoV, hfst, hsnd⟩ :=
+    exists_selfGlueingFactorisation jU jV iU iV h E
+  have := (derivedAdjunction (iV ≫ jV)).isRightAdjoint
+  let : IsIso ι := isIso_of_restrict_isIso jU jV cover ι hisoU hisoV
+  have h0 : (φ ≫ ι) ≫ f₀ = 0 := by
+    apply biprod.hom_ext
+    · rw [zero_comp, Category.assoc, Category.assoc]
+      exact comp_factorisation_unit_eq_zero jU φ ι _ hfst hU
+    · rw [zero_comp, Category.assoc, Category.assoc]
+      exact comp_factorisation_unit_eq_zero jV φ ι _ hsnd hV
+  obtain ⟨g, hg⟩ := Pretriangulated.Triangle.coyoneda_exact₁ _ hT ((φ ≫ ι)⟦(1 : ℤ)⟧')
+    (by
+      change (φ ≫ ι)⟦(1 : ℤ)⟧' ≫ f₀⟦(1 : ℤ)⟧' = 0
+      rw [← Functor.map_comp, h0, Functor.map_zero])
+  have hg0 : g = 0 := by
+    rw [← ((derivedAdjunction (iV ≫ jV)).homEquiv _ _).apply_symm_apply g,
+      hW (((derivedAdjunction (iV ≫ jV)).homEquiv _ _).symm g),
+      Adjunction.homEquiv_unit, Functor.map_zero, comp_zero]
+  have hψ : (φ ≫ ι)⟦(1 : ℤ)⟧' = 0 := by
+    rw [hg]
+    change g ≫ δ = 0
+    rw [hg0, zero_comp]
+  have hψ' : φ ≫ ι = 0 :=
+    (shiftFunctor (DerivedModules X) (1 : ℤ)).map_injective (by rw [hψ, Functor.map_zero])
+  rw [← Category.comp_id φ, ← IsIso.hom_inv_id ι, ← Category.assoc, hψ', zero_comp]
+
 end DCAG.Cohomology.GlueingComplexes
 
 end

@@ -14,10 +14,7 @@ import Mathlib.FieldTheory.FinTrdeg
 import Mathlib.Tactic.ENatToNat
 import Std.Tactic.BVDecide.Normalize.Prop
 
-public import Mathlib.RingTheory.KrullDimension.Module
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Criteria
-public import Preliminaries.CommutativeAlgebra.Serre.Reduced
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DepthCoheight
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.GoodElement
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DimensionDrop
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.RegularSequenceExtension
@@ -287,6 +284,19 @@ public lemma isMaximalCohenMacaulay_self_congr {A B : Type*} [CommRing A] [CommR
     Module.IsMaximalCohenMacaulay A A ↔ Module.IsMaximalCohenMacaulay B B := by
   simp only [Module.IsMaximalCohenMacaulay, Module.depth_self_eq_of_ringEquiv e,
     ringKrullDim_eq_of_ringEquiv e]
+
+/-- A ring is Cohen–Macaulay (Definition 00NC) exactly when each of its localisations at a prime
+is a Cohen–Macaulay local ring (Definition 00N8): for `M = R` the support of the localisation is
+its whole spectrum, so `dim Supp(R_𝔭) = dim R_𝔭`. -/
+theorem isCohenMacaulay_self_iff {B : Type*} [CommRing B] :
+    Module.IsCohenMacaulay B B ↔ ∀ (P : Ideal B) [P.IsPrime],
+      Module.IsMaximalCohenMacaulay (Localization.AtPrime P) (Localization.AtPrime P) := by
+  refine ⟨fun h P hP => ?_,
+    DCAG.CohenMacaulayTensor.isCohenMacaulay_self_of_forall_isMaximalCohenMacaulay B⟩
+  have hmem : (⟨P, hP⟩ : PrimeSpectrum B) ∈ Module.support B B :=
+    Module.mem_support_iff.mpr (inferInstanceAs (Nontrivial (Localization.AtPrime P)))
+  have := h _ hmem
+  rwa [Module.supportDim_self_eq_ringKrullDim] at this
 
 end DCAG.CohenMacaulay.BaseFieldExtension
 

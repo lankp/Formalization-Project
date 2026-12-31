@@ -10,7 +10,7 @@ import DerivedCategoriesAndAlgebraicGeometryFull
 the conic
 
 The `#print axioms` lines of the declarations of the modules of
-`library/DerivedCategoriesAndAlgebraicGeometryFull.lean` on the
+`library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean` on the
 regular locus of a family, its singularity categories and the conic over `ℤ[√-3]`
 ([Lan26g, Sections 7 and 8]); each must report only `propext`, `Classical.choice` and `Quot.sound`.
 It needs the full AxiomMath build.

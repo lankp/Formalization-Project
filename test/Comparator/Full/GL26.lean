@@ -95,7 +95,7 @@ import Comparator.Full.GL26.RelativelyQuasiPerfect
 /-!
 # The solution of the third-tier comparator for [GL26]
 
-Each statement of `Preprints/Full/GL26.lean`, proved from the library's tagged theorem: the
+Each statement of `preprints/Full/GL26.lean`, proved from the library's tagged theorem: the
 solution module of `comparator/Full/GL26.json`.  The theorems are in the modules of the folder
 `test/Comparator/Full/GL26/`, one per subject, which this module imports.
 -/

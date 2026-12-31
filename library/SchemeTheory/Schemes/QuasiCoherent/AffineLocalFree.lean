@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/QuasiCoherent/AffineLocalFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -30,8 +30,15 @@ finite locally free `Γ(X, U)`-module of rank `r` for the members `U` of some af
 
 ## Main results
 
+* `DCAG.Modules.isFiniteLocallyFreeOfRank_of_iso`: finite local freeness of rank `r` only
+  depends on the isomorphism class.
 * `DCAG.Modules.exists_restrict_iso_free_of_isOpenImmersion`: a trivialisation of `F` found
   after restricting along an open immersion is a trivialisation of `F` on an open of `X`.
+* `DCAG.Modules.isFiniteLocallyFreeOfRank_restrict_fromSpec`: Stacks Tag 05JM for `F` on an
+  affine open, in the form the affine-local criteria produce.
+* `DCAG.Modules.isFiniteLocallyFreeOfRank_of_module_affineOpens`: the global criterion — if
+  every point lies in an affine open `U` with `Γ(F, U)` finite locally free of rank `r`, then
+  `F` is finite locally free of rank `r`.
 
 ## Implementation notes
 
@@ -92,6 +99,12 @@ noncomputable def freeRestrictIso {Y : Scheme.{u}} (f : Y ⟶ X) [IsOpenImmersio
   @SheafOfModules.mapFreeIso _ _ _ _ _ _ _ _ _ _ _ _ F I h
     (Scheme.Modules.restrictUnitIso f).symm
 
+/-- Finite local freeness of rank `r` only depends on the isomorphism class of the module. -/
+theorem isFiniteLocallyFreeOfRank_of_iso {F G : X.Modules} (e : F ≅ G) (r : ℕ)
+    (h : F.IsFiniteLocallyFreeOfRank r) : G.IsFiniteLocallyFreeOfRank r := fun x ↦
+  let ⟨U, hU, hi⟩ := h x
+  ⟨U, hU, ⟨(restrictFunctor U.ι).mapIso e.symm ≪≫ hi.some⟩⟩
+
 /-- **Restricting to an open of the source of an open immersion, versus to its image.** For
 `g : Y ⟶ X` an open immersion and `W` an open of `Y`, the two restrictions of `F` differ by the
 isomorphism `AlgebraicGeometry.Scheme.Hom.isoImage` between `W` and `g ''ᵁ W`. -/
@@ -150,6 +163,41 @@ noncomputable def tildeIsoRestrictFromSpec (F : X.Modules) [F.IsQuasicoherent] {
     (isQuasicoherent_iff_isIso_fromTildeΓ _).mp inferInstance
   (tilde.functor _).mapIso (restrictFromSpecSectionsEquiv F hU).symm.toModuleIso ≪≫
     @asIso _ _ _ _ (F.restrict hU.fromSpec).fromTildeΓ h
+
+/-- **The sections of a quasi-coherent module on an affine open determine its local freeness.**
+If `Γ(F, U)` is a finite locally free `Γ(X, U)`-module of rank `r`, the restriction of `F` to
+`Spec Γ(X, U)` is a finite locally free `𝒪`-module of rank `r`.
+
+This is the module-level bridge `tilde_isFiniteLocallyFreeOfRank_iff` of Stacks Tag 05JM,
+transported along `DCAG.Modules.tildeIsoRestrictFromSpec`. -/
+theorem isFiniteLocallyFreeOfRank_restrict_fromSpec (F : X.Modules) [F.IsQuasicoherent]
+    {U : X.Opens} (hU : IsAffineOpen U) (r : ℕ)
+    (h : Module.IsFiniteLocallyFreeOfRank Γ(X, U) Γ(F, U) r) :
+    (F.restrict hU.fromSpec).IsFiniteLocallyFreeOfRank r :=
+  isFiniteLocallyFreeOfRank_of_iso (tildeIsoRestrictFromSpec F hU) r
+    ((tilde_isFiniteLocallyFreeOfRank_iff Γ(X, U) Γ(F, U) r).mpr h)
+
+/-- **Finite local freeness of rank `r` is affine-local on sections.** A quasi-coherent
+`𝒪_X`-module each of whose points lies in an affine open `U` with `Γ(F, U)` a finite locally
+free `Γ(X, U)`-module of rank `r` is a finite locally free `𝒪_X`-module of rank `r`.
+
+The point lies in the image of `AlgebraicGeometry.IsAffineOpen.fromSpec` of such a `U`, where
+`DCAG.Modules.isFiniteLocallyFreeOfRank_restrict_fromSpec` applies; the trivialisation is
+transported back to an open of `X` by
+`DCAG.Modules.exists_restrict_iso_free_of_isOpenImmersion`. -/
+theorem isFiniteLocallyFreeOfRank_of_module_affineOpens (F : X.Modules) [F.IsQuasicoherent]
+    (r : ℕ) (h : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧
+      Module.IsFiniteLocallyFreeOfRank Γ(X, U.1) Γ(F, U.1) r) :
+    F.IsFiniteLocallyFreeOfRank r := by
+  intro x
+  obtain ⟨U, hxU, hmod⟩ := h x
+  have hU : IsAffineOpen U.1 := U.2
+  have hx : x ∈ Set.range hU.fromSpec.base := by
+    rwa [← Scheme.Hom.coe_opensRange, hU.opensRange_fromSpec]
+  obtain ⟨y, hy⟩ := hx
+  obtain ⟨V, hxV, -, hfree⟩ := exists_restrict_iso_free_of_isOpenImmersion hU.fromSpec F r y
+    (isFiniteLocallyFreeOfRank_restrict_fromSpec F hU r hmod)
+  exact ⟨V, hy ▸ hxV, hfree⟩
 
 end DCAG.Modules
 

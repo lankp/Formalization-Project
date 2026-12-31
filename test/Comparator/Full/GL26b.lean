@@ -50,7 +50,7 @@ import TopicsForDerivedCategoriesInGeometry.Perfectness.RegularCriterion
 /-!
 # The solution of the third-tier comparator for [GL26b]
 
-Each statement of `Preprints/Full/GL26b.lean`, proved from the library's tagged theorem: the
+Each statement of `preprints/Full/GL26b.lean`, proved from the library's tagged theorem: the
 solution module of `comparator/Full/GL26b.json`.  The statements with an arbitrary right adjoint of
 $\mathbf{R}p_*$ follow by the uniqueness of right adjoints.
 -/

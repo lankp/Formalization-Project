@@ -59,7 +59,8 @@ second, which is the order of [Stacks, Tag 08QQ]; the Koszul resolution computes
 order, so `RingTheory.TorIndependence.TorIndependent.symm` is applied.
 
 `Koszul.isKoszulRegular_mvPolynomial_X` is not subsumed by `MvPolynomial.isKoszulRegular_X` of
-`StacksFrontier/RingTheory/MvPolynomial/VariablesRegular.lean`, which proves the stronger
+`library/Preliminaries/CommutativeAlgebra/MvPolynomial/VariablesRegular.lean`, which proves the
+stronger
 *regularity* of the sequence but only for `Fin (n + 1)` variables over a nontrivial ring — the
 nontriviality being needed for the properness of the ideal they generate, and the positive arity
 for the induction-free reading of the predecessor ideals. The route here, through the complete

@@ -28,7 +28,7 @@ For `y ∈ Y` let `h = f.fiberι y : X_y ⟶ X` be the projection from the schem
 dualizing complex on `X_y` is [Stacks, Tag 0BZZ] (Lemma 48.18.4); it is proved, with no
 hypothesis beyond flatness, as
 `DCAG.Duality.isDualizingComplex_derivedPullback_fibreι_upperShriek_unconditional` in
-`StacksFrontier/AlgebraicGeometry/Duality/DualizingBaseChange/FibreDualizingCharts.lean`. This file
+`Scheme/DualityForSchemes/DualizingBaseChange/FibreDualizingCharts.lean`. This file
 provides the objects that statement is written with, and the chart lemmas below.
 
 ## Main results

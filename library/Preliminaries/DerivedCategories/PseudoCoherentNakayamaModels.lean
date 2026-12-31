@@ -29,6 +29,8 @@ derived extension of scalars and under cones, and the derived Nakayama lemma.
 
 * `DCAG.PseudoCoherence.isPseudoCoherentIn_iff_isPseudoCoherent`: pseudo-coherence in a
   model is pseudo-coherence of the image in any other model.
+* `DCAG.PseudoCoherence.IsPseudoCoherentIn.totalDerivedExtensionScalars_obj`: derived
+  extension of scalars preserves pseudo-coherence.
 * `IsPseudoCoherentIn.isZero_of_isZero_derivedExtensionScalars_quotient` and
   `IsPseudoCoherentIn.isIso_of_isIso_derivedExtensionScalars_quotient_map`, in the namespace
   `DCAG.PseudoCoherence`: the derived Nakayama lemma modulo an ideal contained in the
@@ -86,5 +88,38 @@ theorem IsPseudoCoherentIn.exists_finiteFree_representative_le
   PseudoCoherence.exists_finiteFree_representative_le K b hK hvan
 
 end Model
+
+section ExtensionScalars
+
+/-- Derived extension of scalars along `φ : R →+* B`, in any models of the two derived
+categories, sends pseudo-coherent objects to pseudo-coherent objects. -/
+theorem IsPseudoCoherentIn.totalDerivedExtensionScalars_obj
+    {R : Type u} {B : Type w} [CommRing R] [CommRing B] {φ : R →+* B}
+    [HasDerivedCategory.{wR} (ModuleCat.{max v u w} R)]
+    [HasDerivedCategory.{wA} (ModuleCat.{max v u w} B)]
+    (D : TotalDerivedExtensionScalars.{u, v, w, wR, wA} φ)
+    {K : DerivedCategory (ModuleCat.{max v u w} R)} (hK : IsPseudoCoherentIn K) :
+    IsPseudoCoherentIn (D.functor.obj K) := by
+  obtain ⟨E, hE, ⟨e⟩⟩ := hK
+  obtain ⟨b, hb⟩ := hE.upperBound
+  have : ∀ i, Projective (E.X i) := fun i => by
+    have := (hE.finiteFree i).2
+    infer_instance
+  have := D.comparison_isIso_of_projective E b
+  let : (ModuleCat.extendScalars.{u, w, max v u w} φ).IsLeftAdjoint :=
+    (ModuleCat.extendRestrictScalarsAdj.{max v u w, u, w} φ).isLeftAdjoint
+  let F := ModuleCat.extendScalars.{u, w, max v u w} φ
+  refine ⟨(F.mapHomologicalComplex (ComplexShape.up ℤ)).obj E, ⟨⟨b, ?_⟩, fun i => ?_⟩,
+    ⟨(asIso (D.comparison.app E)).symm ≪≫ D.functor.mapIso e⟩⟩
+  · rw [CochainComplex.isStrictlyLE_iff]
+    intro i hi
+    exact F.map_isZero (E.isZero_of_isStrictlyLE b i hi)
+  · have := (hE.finiteFree i).1
+    have := (hE.finiteFree i).2
+    let : Algebra R B := φ.toAlgebra
+    exact ⟨inferInstanceAs (Module.Finite B (TensorProduct R B (E.X i))),
+      inferInstanceAs (Module.Free B (TensorProduct R B (E.X i)))⟩
+
+end ExtensionScalars
 
 end DCAG.PseudoCoherence

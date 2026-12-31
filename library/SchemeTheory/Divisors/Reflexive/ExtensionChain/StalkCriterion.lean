@@ -30,7 +30,7 @@ bijective.
 
 This is the implication (1) ⇒ (2) of [Stacks, Tag 0AY3], and it is the step through which
 [Stacks, Tag 0EBI] and [Stacks, Tag 0AY4] reduce to the algebraic theory of reflexive modules
-in `StacksFrontier.Algebra.Module.Reflexive`.
+in `Preliminaries.MoreOnAlgebra.Reflexive`.
 
 ## Main definitions
 

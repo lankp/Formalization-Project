@@ -84,7 +84,7 @@ import TopicsForDerivedCategoriesInGeometry.Perfectness.Regular
 /-!
 # Perfect complexes and their fibres: the solution of the comparator for [GL26]
 
-The statements of `Preprints/Full/GL26.lean` on perfect complexes and their fibres (Example 2.1
+The statements of `preprints/Full/GL26.lean` on perfect complexes and their fibres (Example 2.1
 and Section 3), proved from the library's tagged theorems.  This is a part of the solution module
 `Comparator.Full.GL26`.
 

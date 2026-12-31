@@ -368,6 +368,16 @@ theorem derivedPullbackStalkCompIso_comp_comparison (P : CochainComplex Z.Module
       ((derivedPullbackCompIsoCanonical f.toLRSHom.toShHom g.toLRSHom.toShHom).app
         (DerivedCategory.Q.obj P))) _)
 
+/-- **The coherence, as an equation of morphisms of functors.**  The two-step derived stalk
+computation is the Tag 0D5S composition isomorphism followed by the one-step computation. -/
+theorem derivedPullbackStalkCompIso_hom_eq :
+    (derivedPullbackStalkCompIso f g x).hom =
+      (Functor.isoWhiskerRight
+          (derivedPullbackCompIsoCanonical f.toLRSHom.toShHom g.toLRSHom.toShHom)
+          (derivedStalkFunctor x)).hom ≫ (derivedPullbackStalkIso (f ≫ g) x).hom :=
+  derivedPullbackStalkCompIso_hom_eq_of_kFlat f g x
+    (fun P _ => derivedPullbackStalkCompIso_comp_comparison f g x P)
+
 /-- **The coherence, as an equality of isomorphisms.**  This is the form a consumer reasoning
 about the derived base change map of Stacks 08HY applies: the composition isomorphism appears
 there in the adjoint description of the map, and this says what the derived stalk does to it. -/

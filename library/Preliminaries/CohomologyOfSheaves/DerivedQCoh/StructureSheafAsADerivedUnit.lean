@@ -40,6 +40,12 @@ the comparison `Lf^* ⟶ f^*` is invertible on it; the ordinary inverse image `f
 * `DCAG.RingedSpace.derivedTensorRightUnitorNatIso` and
   `DCAG.RingedSpace.derivedTensorRightUnitor_naturality`: the right unit constraint as a
   *natural* isomorphism `- ⊗^𝐋_{𝒪_Z} 𝒪_Z[0] ≅ 𝟭 D(𝒪_Z)`, and its naturality square.
+* `DCAG.RingedSpace.derivedTensorLeftUnitorNatIso` and
+  `DCAG.RingedSpace.derivedTensorLeftUnitor_naturality`: the left unit constraint as a
+  *natural* isomorphism `𝒪_Z[0] ⊗^𝐋_{𝒪_Z} - ≅ 𝟭 D(𝒪_Z)`, and its naturality square.  On this
+  side the natural isomorphism and the object-wise `derivedTensorLeftUnitIso` are the same
+  isomorphism at each object (`derivedTensorLeftUnitorNatIso_app`), so the naturality square is
+  stated at the latter and applies directly to every client of it.
 
 ## Implementation notes
 
@@ -180,6 +186,21 @@ theorem derivedTensorRightUnitor_naturality
       ((derivedTensorRightUnitorNatIso Z).app W).hom ≫ u :=
   DerivedTensorProduct.rightUnitorNatIso_naturality_uncurry (toRingedSite Z)
     (canonicalDerivedTensorProduct Z.sheaf) u
+
+/-- **[Stacks, Tag 0FPT], the unit constraint on the left, for a ringed space, as a natural
+isomorphism**: `𝒪_Z[0] ⊗^𝐋_{𝒪_Z} - ≅ 𝟭 D(𝒪_Z)`.
+
+This is `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.leftUnitNatIso` ([Stacks, Tag
+0FPT]) for the
+canonical derived tensor product, read at the ringed site of the space.  Unlike the situation
+on the right, no comparison of two isomorphisms is involved: its value at an object is
+`derivedTensorLeftUnitIso` itself, by `derivedTensorLeftUnitorNatIso_app`. -/
+def derivedTensorLeftUnitorNatIso :
+    (derivedTensorProductFunctor Z.sheaf).obj
+        ((DerivedCategory.singleFunctor (_root_.SheafOfModules.{u} (structureSheafRing Z)) 0).obj
+          (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf Z.sheaf))) ≅
+      𝟭 (DerivedCategory (_root_.SheafOfModules.{u} (structureSheafRing Z))) :=
+  DerivedTensorProduct.leftUnitNatIso (toRingedSite Z) (canonicalDerivedTensorProduct Z.sheaf)
 
 end Unitors
 

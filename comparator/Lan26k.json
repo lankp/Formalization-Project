@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Preprints.Lan26k",
+  "challenge_module": "preprints.Lan26k",
   "solution_module": "Comparator.Lan26k",
   "theorem_names": [
     "Lan26k.lem_orthogonal_basic1",

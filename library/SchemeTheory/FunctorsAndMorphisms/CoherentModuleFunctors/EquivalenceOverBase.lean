@@ -191,7 +191,7 @@ public import SchemeTheory.PropertiesOfSchemes.IdealSheafDataSubmodule
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Topology.Sheaves.Abelian
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationCokernel
-public import Preliminaries.SheavesOfModules.FinitePresentationWitness.Basic
+public import SchemeTheory.Divisors.FinitePresentationWitness.Basic
 public import SchemeTheory.PropertiesOfSchemes.FiniteTypeIdealSheafDirected.Dictionary
 public import Preliminaries.SheavesOfModules.StalkExactness
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction

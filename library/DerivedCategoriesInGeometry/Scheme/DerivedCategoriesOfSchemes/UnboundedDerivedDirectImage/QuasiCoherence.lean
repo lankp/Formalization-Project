@@ -23,6 +23,8 @@ those of `E` are. This is [Stacks, Tag 08D5] part (1).
 
 ## Main results
 
+* `AlgebraicGeometry.isQuasicoherent_homology_derivedPushforward_singleFunctor` — the case of a
+  quasi-coherent module placed in a single degree.
 * `AlgebraicGeometry.isQuasicoherent_derivedPushforward_affineLocal` — **[Stacks, Tag 08D5]
   part (1)**, proved by the affine-local reduction.
 
@@ -142,6 +144,64 @@ instance derivedPushforwardModules_isTriangulated :
   DCAG.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
     (Scheme.Modules.pushforward f) (derivedPushforwardModules f)
     (derivedPushforwardModulesUnit f)
+
+/-! ### A module in a single degree -/
+
+/-- **The derived direct image of a quasi-coherent module in degree zero has quasi-coherent
+cohomology.** On a bounded below object the unbounded derived direct image agrees with the bounded
+below one, and the cohomology of that is the higher direct image, which is quasi-coherent by
+[Stacks, Tag 01XJ]. -/
+theorem isQuasicoherent_homology_derivedPushforward_single_zero (M : X.Modules)
+    (hM : M.IsQuasicoherent) (i : ℤ) :
+    ((DerivedCategory.homologyFunctor S.Modules i).obj
+      ((derivedPushforwardModules f).obj
+        ((DerivedCategory.singleFunctor X.Modules 0).obj M))).IsQuasicoherent := by
+  have : M.IsQuasicoherent := hM
+  obtain ⟨e⟩ := DCAG.Perfect.CechAugmentation.nonempty_obj_iso_rightDerivedFunctorPlus
+    (Scheme.Modules.pushforward f) (derivedPushforwardModules f)
+    (derivedPushforwardModulesUnit f)
+    (fun I hI ↦ @isIso_app_isKInjective_of_isRightDerivedFunctor X _ _ _ _ _
+      (Scheme.Modules.pushforward f)
+      (inferInstanceAs (Scheme.Modules.pushforward f).Additive)
+      (derivedPushforwardModules f) (derivedPushforwardModulesUnit f)
+      (derivedPushforwardModules_isRightDerivedFunctor f) I hI)
+    ((DerivedCategory.Plus.singleFunctor X.Modules 0).obj M) 0 (by
+      change ((DerivedCategory.singleFunctor X.Modules 0).obj M).IsGE 0
+      infer_instance)
+  exact isQuasicoherent_of_iso S _ _ ((DerivedCategory.homologyFunctor S.Modules i).mapIso e).symm
+    (DCAG.AlgebraicGeometry.HigherDirectImageQcoh.isQuasicoherent_higherDirectImage f M i)
+
+/-- Being in `D_QCoh(𝒪_S)` is invariant under isomorphism. -/
+private theorem derivedCategoryB_of_iso (S : Scheme.{u}) {A B : DerivedCategory S.Modules}
+    (e : A ≅ B)
+    (h : DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent S.ringCatSheaf) A) :
+    DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent S.ringCatSheaf) B :=
+  fun i ↦ (DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms
+    (SheafOfModules.isQuasicoherent S.ringCatSheaf)
+    (DCAG.AlgebraicGeometry.QuasicoherentWeakSerre.isQuasicoherent_isWeakSerre S)).of_iso
+    e h i
+
+/-- **The derived direct image of a quasi-coherent module in a single degree has quasi-coherent
+cohomology.** `M[-c]` is a shift of `M[0]`, the derived direct image commutes with the shift, and
+`D_QCoh(𝒪_S)` is stable under the shift. -/
+theorem isQuasicoherent_homology_derivedPushforward_singleFunctor (M : X.Modules)
+    (hM : M.IsQuasicoherent) (c i : ℤ) :
+    ((DerivedCategory.homologyFunctor S.Modules i).obj
+      ((derivedPushforwardModules f).obj
+        ((DerivedCategory.singleFunctor X.Modules c).obj M))).IsQuasicoherent := by
+  have hzero : DerivedCategoryB.derivedCategoryB
+      (SheafOfModules.isQuasicoherent S.ringCatSheaf)
+      ((derivedPushforwardModules f).obj
+        ((DerivedCategory.singleFunctor X.Modules 0).obj M)) :=
+    fun j ↦ isQuasicoherent_homology_derivedPushforward_single_zero f M hM j
+  have hshift := DerivedCategoryB.derivedCategoryB_shift_mem
+    (SheafOfModules.isQuasicoherent S.ringCatSheaf)
+    (DCAG.AlgebraicGeometry.QuasicoherentWeakSerre.isQuasicoherent_isWeakSerre S) (-c) hzero
+  exact derivedCategoryB_of_iso S
+    ((((derivedPushforwardModules f).commShiftIso (-c)).app
+      ((DerivedCategory.singleFunctor X.Modules 0).obj M)).symm ≪≫
+    (derivedPushforwardModules f).mapIso
+      (((DerivedCategory.singleFunctors X.Modules).shiftIso (-c) c 0 (by omega)).app M)) hshift i
 
 /-! ### Stacks 08D5, part (1) -/
 

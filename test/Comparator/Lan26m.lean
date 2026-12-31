@@ -9,7 +9,7 @@ import SchemeTheory.ToricSchemes.Refinement
 /-!
 # The solution of the comparator for the first tier of [Lan26m]
 
-Each statement of `Preprints/Lan26m.lean`, proved from the library's tagged theorems: the solution
+Each statement of `preprints/Lan26m.lean`, proved from the library's tagged theorems: the solution
 module of `comparator/Lan26m.json`.
 -/
 

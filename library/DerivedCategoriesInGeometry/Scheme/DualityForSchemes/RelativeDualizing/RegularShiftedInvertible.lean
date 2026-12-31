@@ -32,26 +32,14 @@ public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import Mathlib.Data.List.TFAE
 public import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
-public import Mathlib.RingTheory.KrullDimension.Module
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Criteria
-public import Preliminaries.CommutativeAlgebra.Serre.Reduced
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DepthCoheight
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.GoodElement
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DimensionDrop
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.RegularSequenceExtension
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CohenMacaulayCriterion
-public import Mathlib.CategoryTheory.Linear.Yoneda
-public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DepthFromExt
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
-public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomDuality.ExtComparison
-public import Preliminaries.MoreOnAlgebra.Dualizing.DualizingDerivedHom
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ExtCompletionComparison
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Normalized
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CohenMacaulayDuality
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CohenMacaulayRings
+public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomDuality.ExtComparison
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ExtDegreeBounds
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.GorensteinCohenMacaulay
 public import Preliminaries.Tags.StacksAttribute
@@ -108,6 +96,10 @@ public import Mathlib.Algebra.Module.Torsion.PrimaryComponent
 public import Mathlib.RingTheory.Ideal.Quotient.PowTransition
 public import Preliminaries.DerivedCategories.DerivedCategory.Coproducts
 public import Preliminaries.DerivedCategories.DerivedCategory.DerivedColimits
+public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
+public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
+public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
+public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
 public import Mathlib.Algebra.Category.ModuleCat.Subobject
 public import Mathlib.Algebra.Homology.GrothendieckAbelian
 public import Mathlib.Algebra.Homology.Monoidal
@@ -147,16 +139,15 @@ public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.SingleHomology
 public import Mathlib.CategoryTheory.Abelian.Exact
 public import Mathlib.CategoryTheory.Triangulated.Orthogonal
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
-public import Preliminaries.CommutativeAlgebra.Cech.Substrate
-public import Mathlib.Algebra.Module.LocalizedModule.IsLocalization
-public import Mathlib.RingTheory.Localization.BaseChange
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.CechFormula.Flatness
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import Mathlib.RingTheory.Flat.Localization
+public import Mathlib.RingTheory.Localization.BaseChange
 public import Mathlib.RingTheory.Support
+public import Preliminaries.CommutativeAlgebra.Cech.Substrate
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.Homotopy
 public import Mathlib.Analysis.Normed.Ring.Lemmas
@@ -165,12 +156,14 @@ public import Mathlib.Tactic.LinearCombination
 public import Preliminaries.MoreOnAlgebra.FlatBaseChange
 public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Module.LocalizedModule.IsLocalization
 public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.Order.Int.ConditionallyCompleteOrder
 public import Mathlib.Order.SuccPred.Int
 public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Products
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Ext
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.Basic
 public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Ubiquity
@@ -189,6 +182,10 @@ point `p` is a normalized dualizing complex over `𝒪_{P,p}`.
 
 * `DCAG.Duality.hasDualizingModelOn_shift` and `DCAG.Duality.isDualizingComplex_shift`: a
   shift of a dualizing complex on a locally Noetherian scheme is a dualizing complex.
+* `DCAG.Duality.isRegularRing_sections` and
+  `DCAG.Duality.isDualizingComplex_single_self_of_isRegularRing`: on a scheme with regular local
+  rings the sections over an affine open form a regular ring, and a regular ring of finite Krull
+  dimension is a dualizing complex for itself in degree zero.
 
 ## Implementation notes
 
@@ -252,6 +249,29 @@ theorem hasDualizingModelOn_shift {K : DerivedCategory X.Modules} {U : X.Opens}
 theorem isDualizingComplex_shift {K : DerivedCategory X.Modules} (hK : IsDualizingComplex K)
     (n : ℤ) : IsDualizingComplex (K⟦n⟧) :=
   fun U hU => hasDualizingModelOn_shift (hK U hU) n
+
+/-! ### Regular rings of sections -/
+
+/-- **A regular ring of Krull dimension at most `n` is a dualizing complex for itself in degree
+zero**: by [Stacks, Tag 00OE] its regular module has injective dimension at most its Krull
+dimension. -/
+theorem isDualizingComplex_single_self_of_isRegularRing (A : Type u) [CommRing A]
+    [IsRegularRing A] (n : ℕ) (hdim : ringKrullDim A ≤ n) :
+    Dualizing.IsDualizingComplex
+      ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) := by
+  refine (Dualizing.isDualizingComplex_single_self_iff A).2 ?_
+  rcases subsingleton_or_nontrivial A with hA | hA
+  · have : HasInjectiveDimensionLT (ModuleCat.of A A) 0 :=
+      (ModuleCat.isZero_of_subsingleton _).hasInjectiveDimensionLT_zero
+    exact ⟨0, hasInjectiveDimensionLT_of_ge _ 0 1 (by omega)⟩
+  · obtain ⟨e, he⟩ := WithBot.ne_bot_iff_exists.mp
+      (ne_bot_of_le_ne_bot WithBot.zero_ne_bot (ringKrullDim_nonneg_of_nontrivial (R := A)))
+    have hne : e ≠ ⊤ := by
+      rintro rfl
+      rw [← he] at hdim
+      exact absurd (WithBot.coe_le_coe.mp hdim) (by simp)
+    obtain ⟨d, rfl⟩ := ENat.ne_top_iff_exists.mp hne
+    exact ⟨d, Dualizing.hasInjectiveDimensionLE_of_isRegularRing A d he.symm⟩
 
 end DCAG.Duality
 

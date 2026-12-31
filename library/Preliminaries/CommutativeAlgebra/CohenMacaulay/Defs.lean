@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/CohenMacaulay/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -124,6 +124,8 @@ public def Module.IsMaximalCohenMacaulay (R : Type*) [CommRing R] [IsLocalRing R
 
 end
 
+
+
 /-! ## Cohen–Macaulay modules over a not necessarily local ring -/
 
 @[expose] public section
@@ -153,6 +155,8 @@ public def IsCohenMacaulay (R : Type*) [CommRing R] (M : Type*) [AddCommGroup M]
 end Module
 
 end
+
+
 
 /-!
 ## Cohen–Macaulay modules over a local ring
@@ -250,5 +254,12 @@ prime ideal `𝔭` is a Cohen–Macaulay local ring. -/
 def IsCohenMacaulayRing (R : Type*) [CommRing R] [IsNoetherianRing R] : Prop :=
   ∀ (P : Ideal R) [P.IsPrime],
     IsCohenMacaulayLocalRingPropForm (Localization.AtPrime P)
+
+/-- A Noetherian ring `R` is Cohen–Macaulay if and only if every localisation `R_𝔭` at a prime
+ideal `𝔭` is a Cohen–Macaulay local ring. -/
+theorem isCohenMacaulayRing_iff (R : Type*) [CommRing R] [IsNoetherianRing R] :
+    IsCohenMacaulayRing R ↔
+      ∀ (P : Ideal R) [P.IsPrime],
+        IsCohenMacaulayLocalRingPropForm (Localization.AtPrime P) := Iff.rfl
 
 end

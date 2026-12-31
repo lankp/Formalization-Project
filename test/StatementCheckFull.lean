@@ -920,3 +920,277 @@ separate from the `--spaces` check.
 #print axioms
     DCAG.Invariance.dimension_eq_and_connectedComponents_and_isCohenMacaulay_iff_of_isProjective
 #print axioms DCAG.Invariance.topologicalKrullDim_eq_of_isProjective
+#check @AlgebraicGeometry.Scheme.HasPseudoRationalSingularities
+#check @AlgebraicGeometry.Scheme.Modules.derivedSupp_derivedPullback_of_boundedCoherentDerived
+#check @AlgebraicGeometry.Scheme.Modules.exists_iso_biprod_of_derivedSupp_eq_union
+#check @AlgebraicGeometry.Scheme.Modules.exists_iso_skyscraperObj_shift
+#check @AlgebraicGeometry.Scheme.Modules.isConnected_derivedSupp
+#check @AlgebraicGeometry.Scheme.Modules.nonempty_derivedPullback_locallyConstantShift_iso
+#check @AlgebraicGeometry.Scheme.Modules.nonempty_locallyConstantShift_iso_of_forall_eq
+#check @AlgebraicGeometry.Scheme.eq_univ_of_mem_irreducibleComponents
+#check @AlgebraicGeometry.Scheme.exists_genericSection_mem_canonicalForms_iff
+#check @AlgebraicGeometry.Scheme.exists_range_algebraMap_stalk_eq
+#check @AlgebraicGeometry.Scheme.finrank_kaehlerDifferential_functionField
+#check @AlgebraicGeometry.Scheme.free_exteriorPower_and_injective_of_isRegularLocalRing_stalk
+#check @AlgebraicGeometry.Scheme.genericSection_mem_canonicalForms_iff_exists_formGerm_eq
+#check @AlgebraicGeometry.Scheme.pushforwardCanonicalForms_eq_iff
+#check @AlgebraicGeometry.Scheme.pushforwardCanonicalForms_le
+#check @AlgebraicGeometry.Scheme.trdeg_functionField_eq
+#check @AlgebraicGeometry.isVariety_of_smooth_of_grpObj
+#check @DCAG.CompleteIntersection.AreFourierMukaiPartners.isArithmeticToric_iff
+#check @DCAG.FieldKernels.IsInducedStalkEquiv
+#check @DCAG.FieldKernels.IsPartnerKernel
+#check @DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_leftKernel
+#check @DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_rightKernel
+#check @DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_tensor_dualizingComplex_fst
+#check @DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_tensor_dualizingComplex_snd
+#check @DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_tensor_dualizingSheaf
+#check @DCAG.FieldKernels.IsPartnerKernel.derivedSupp_fourierMukai_skyscraperObj
+#check @DCAG.FieldKernels.IsPartnerKernel.derivedSupp_rightKernel
+#check @DCAG.FieldKernels.IsPartnerKernel.derivedSupp_rightKernel_fourierMukai_skyscraperObj
+#check @DCAG.FieldKernels.IsPartnerKernel.exists_iso_pointLocus
+#check @DCAG.FieldKernels.IsPartnerKernel.exists_mem_derivedSupp_fst_eq
+#check @DCAG.FieldKernels.IsPartnerKernel.exists_mem_derivedSupp_snd_eq
+#check @DCAG.FieldKernels.IsPartnerKernel.invertibleCurveDegree_dualizingSheaf_eq_zero
+#check @DCAG.FieldKernels.IsPartnerKernel.isConnected_preimage_fibreInclusion
+#check @DCAG.FieldKernels.IsPartnerKernel.isConnected_preimage_fibreInclusionSnd
+#check @DCAG.FieldKernels.IsPartnerKernel.isEquivalenceOn_translationTransform
+#check @DCAG.FieldKernels.IsPartnerKernel.isGorensteinLocalRing_iff_of_mem_derivedSupp
+#check @DCAG.FieldKernels.IsPartnerKernel.isGorensteinLocalRing_stalk_of_mem_fibre
+#check @DCAG.FieldKernels.IsPartnerKernel.isRelativelyPerfectOver
+#check @DCAG.FieldKernels.IsPartnerKernel.isRelativelyPerfectOver_leftKernel
+#check @DCAG.FieldKernels.IsPartnerKernel.isRelativelyPerfectOver_rightKernel
+#check @DCAG.FieldKernels.IsPartnerKernel.mem_pointLocusFst_iff
+#check @DCAG.FieldKernels.IsPartnerKernel.mem_pointLocusFst_of_forall_degree_ne_zero
+#check @DCAG.FieldKernels.IsPartnerKernel.mem_pointLocusSnd_iff
+#check @DCAG.FieldKernels.IsPartnerKernel.nonempty_adjunction_leftKernel
+#check @DCAG.FieldKernels.IsPartnerKernel.nonempty_adjunction_rightKernel
+#check @DCAG.FieldKernels.IsPartnerKernel.nonempty_convolution_rightKernel_iso_diagonal
+#check @DCAG.FieldKernels.IsPartnerKernel.nonempty_iso_dualizingSheaf_shift
+#check @DCAG.FieldKernels.IsPartnerKernel.nonempty_iso_of_iso_on_boundedCoherentDerived
+#check @DCAG.FieldKernels.IsPartnerKernel.nonempty_leftKernel_iso_rightKernel
+#check @DCAG.FieldKernels.IsPartnerKernel.nonempty_quasiInverse_leftKernel_boundedCoherentDerived
+#check @DCAG.FieldKernels.IsPartnerKernel.nonempty_quasiInverse_rightKernel_boundedCoherentDerived
+#check @DCAG.FieldKernels.IsPartnerKernel.nonempty_relativeDual_rightKernel_iso
+#check @DCAG.FieldKernels.IsPartnerKernel.nonempty_rightKernel_convolution_iso_diagonal
+#check @DCAG.FieldKernels.IsPartnerKernel.nonempty_tensor_dualizingComplex_iso
+#check @DCAG.FieldKernels.IsPartnerKernel.nonempty_tensor_dualizingSheaf_iso
+#check @DCAG.FieldKernels.IsPartnerKernel.nonempty_translationTransform_mul_iso
+#check @DCAG.FieldKernels.IsPartnerKernel.nonempty_translationTransform_one_iso
+#check @DCAG.FieldKernels.IsPartnerKernel.pointLocusFst
+#check @DCAG.FieldKernels.IsPartnerKernel.pointLocusSnd
+#check @DCAG.FieldKernels.IsPartnerKernel.ringKrullDim_stalk_eq_of_mem_derivedSupp
+#check @DCAG.FieldKernels.IsPartnerKernel.swapKernel_leftKernel
+#check @DCAG.FieldKernels.IsPartnerKernel.swapKernel_rightKernel
+#check @DCAG.FieldKernels.bijective_residue_comp_stalkMap_fst
+#check @DCAG.FieldKernels.bijective_residue_comp_stalkMap_snd
+#check @DCAG.FieldKernels.bijective_tensorStalkProduct_dualizingSheaf
+#check @DCAG.FieldKernels.convolutionAssoc
+#check @DCAG.FieldKernels.convolutionDiagonal
+#check @DCAG.FieldKernels.diagonalConvolution
+#check @DCAG.FieldKernels.dualizingSheafIsoCanonicalForms
+#check @DCAG.FieldKernels.existsUnique_addEquiv_stalk_dualizingSheaf
+#check @DCAG.FieldKernels.exists_dualizingSheaf_hom_genericSheaf
+#check @DCAG.FieldKernels.exists_isInvertible_derivedPullback_dualizingSheaf_iso
+#check @DCAG.FieldKernels.exists_isInvertible_dualizingSheaf_iso_of_isGorenstein
+#check @DCAG.FieldKernels.exists_isPartnerKernel_isNormal_not_isNormal
+#check @DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities
+#check @DCAG.FieldKernels.exists_isToricVariety
+#check @DCAG.FieldKernels.exists_isToricVariety_fieldExtension
+#check @DCAG.FieldKernels.exists_iso_of_isArithmeticToric
+#check @DCAG.FieldKernels.exists_iso_pushforward_graph
+#check @DCAG.FieldKernels.exists_iso_pushforward_graph_of_baseChange
+#check @DCAG.FieldKernels.exists_iso_translationTransform_skyscraperObj
+#check @DCAG.FieldKernels.exists_modObj_forall_iso
+#check @DCAG.FieldKernels.exists_stalk_dualizingSheaf_equiv_forms
+#check @DCAG.FieldKernels.finrank_stalk_dualizingSheaf_eq_one
+#check @DCAG.FieldKernels.fourierMukaiComp
+#check @DCAG.FieldKernels.fourierMukaiDiagonal
+#check @DCAG.FieldKernels.fourierMukaiSwapKernelNatIso
+#check @DCAG.FieldKernels.genericSection_mem_pushforwardCanonicalForms_iff_mem_range
+#check @DCAG.FieldKernels.graph_genericPoint
+#check @DCAG.FieldKernels.injective_stalkSpecializes_dualizingSheaf
+#check @DCAG.FieldKernels.integralTransformSkyscraperIso
+#check @DCAG.FieldKernels.integralTransformSkyscraperIsoFibre
+#check @DCAG.FieldKernels.isArithmeticToric_of_isPartnerKernel
+#check @DCAG.FieldKernels.isFinite_baseChangeInclusion_snd
+#check @DCAG.FieldKernels.isGorensteinLocalRing_stalk_iff_exists_iso_shift
+#check @DCAG.FieldKernels.isIso_baseChangeInclusion_snd
+#check @DCAG.FieldKernels.isNormal_of_isPartnerKernel
+#check @DCAG.FieldKernels.isNormalizedDualizingComplex_derivedStalk_dualizingComplex
+#check @DCAG.FieldKernels.isNormalizedDualizingComplex_stalk_dualizingSheaf_shift
+#check @DCAG.FieldKernels.isPartnerKernel_baseChange
+#check @DCAG.FieldKernels.isZero_homology_stalk_tensor_dualizingSheaf
+#check @DCAG.FieldKernels.leftKernel
+#check @DCAG.FieldKernels.nonempty_derivedStalk_genericPoint_iso
+#check @DCAG.FieldKernels.nonempty_dualizingComplex_iso_dualizingSheaf_shift
+#check @DCAG.FieldKernels.nonempty_iso_diagonal_of_iso_id
+#check @DCAG.FieldKernels.nonempty_stalk_dualizingSheaf_graphMap_fst
+#check @DCAG.FieldKernels.nonempty_stalk_dualizingSheaf_graphMap_snd
+#check @DCAG.FieldKernels.nonempty_twistedStructureSheaf_iso_dualizingComplex
+#check @DCAG.FieldKernels.preimageFibreInclusionHomeomorph
+#check @DCAG.FieldKernels.preimageFibreInclusionSndHomeomorph
+#check @DCAG.FieldKernels.pushforwardDualizingSheafIso
+#check @DCAG.FieldKernels.residue_stalkMap_snd_eq
+#check @DCAG.FieldKernels.rightKernel
+#check @DCAG.FieldKernels.ringKrullDim_stalk_eq_of_iso_shift
+#check @DCAG.FieldKernels.ringKrullDim_stalk_eq_one_iff_of_isFinite
+#check @DCAG.FieldKernels.span_image_stalkImage_eq
+#check @DCAG.FieldKernels.swapKernel
+#check @DCAG.FieldKernels.swapKernelTransformSkyscraperIso
+#check @DCAG.FieldKernels.translationTransform
+#check @DCAG.Toric.IsRationalCone.character_smul_torusForm_mem_integralForms
+#check @DCAG.Toric.IsStable.isModHom_iff
+#check @DCAG.Toric.dlogCharacter
+#check @DCAG.Toric.exists_genericSection_mem_canonicalForms_iff_mem_span
+#check @DCAG.Toric.exists_isFan
+#check @DCAG.Toric.fieldExtension
+#check @DCAG.Toric.genericSection_mem_canonicalForms_iff_mem_span
+#check @DCAG.Toric.hasPseudoRationalSingularities_of_isToricVariety
+#check @DCAG.Toric.instFaithfulFieldExtension
+#check @DCAG.Toric.isIso_of_isIso_fieldExtension_map
+#check @DCAG.Toric.isStable_iff_le
+#check @DCAG.Toric.monoidSubalgebra
+#check @DCAG.Toric.opensRange_le_pointLocusFst
+#check @DCAG.Toric.singleton_fieldExtensionProj_mem_fpqcPrecoverage
+#check @DCAG.Toric.torusForm
+#check @Dualizing.injective_evalOne_and_range_le
+#check @Dualizing.isDiscreteValuationRing_of_range_evalOne_eq
+#print axioms AlgebraicGeometry.Scheme.HasPseudoRationalSingularities
+#print axioms AlgebraicGeometry.Scheme.Modules.derivedSupp_derivedPullback_of_boundedCoherentDerived
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_iso_biprod_of_derivedSupp_eq_union
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_iso_skyscraperObj_shift
+#print axioms AlgebraicGeometry.Scheme.Modules.isConnected_derivedSupp
+#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_derivedPullback_locallyConstantShift_iso
+#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_locallyConstantShift_iso_of_forall_eq
+#print axioms AlgebraicGeometry.Scheme.eq_univ_of_mem_irreducibleComponents
+#print axioms AlgebraicGeometry.Scheme.exists_genericSection_mem_canonicalForms_iff
+#print axioms AlgebraicGeometry.Scheme.exists_range_algebraMap_stalk_eq
+#print axioms AlgebraicGeometry.Scheme.finrank_kaehlerDifferential_functionField
+#print axioms AlgebraicGeometry.Scheme.free_exteriorPower_and_injective_of_isRegularLocalRing_stalk
+#print axioms AlgebraicGeometry.Scheme.genericSection_mem_canonicalForms_iff_exists_formGerm_eq
+#print axioms AlgebraicGeometry.Scheme.pushforwardCanonicalForms_eq_iff
+#print axioms AlgebraicGeometry.Scheme.pushforwardCanonicalForms_le
+#print axioms AlgebraicGeometry.Scheme.trdeg_functionField_eq
+#print axioms AlgebraicGeometry.isVariety_of_smooth_of_grpObj
+#print axioms DCAG.CompleteIntersection.AreFourierMukaiPartners.isArithmeticToric_iff
+#print axioms DCAG.FieldKernels.IsInducedStalkEquiv
+#print axioms DCAG.FieldKernels.IsPartnerKernel
+#print axioms DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_leftKernel
+#print axioms DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_rightKernel
+#print axioms DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_tensor_dualizingComplex_fst
+#print axioms DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_tensor_dualizingComplex_snd
+#print axioms DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_tensor_dualizingSheaf
+#print axioms DCAG.FieldKernels.IsPartnerKernel.derivedSupp_fourierMukai_skyscraperObj
+#print axioms DCAG.FieldKernels.IsPartnerKernel.derivedSupp_rightKernel
+#print axioms DCAG.FieldKernels.IsPartnerKernel.derivedSupp_rightKernel_fourierMukai_skyscraperObj
+#print axioms DCAG.FieldKernels.IsPartnerKernel.exists_iso_pointLocus
+#print axioms DCAG.FieldKernels.IsPartnerKernel.exists_mem_derivedSupp_fst_eq
+#print axioms DCAG.FieldKernels.IsPartnerKernel.exists_mem_derivedSupp_snd_eq
+#print axioms DCAG.FieldKernels.IsPartnerKernel.invertibleCurveDegree_dualizingSheaf_eq_zero
+#print axioms DCAG.FieldKernels.IsPartnerKernel.isConnected_preimage_fibreInclusion
+#print axioms DCAG.FieldKernels.IsPartnerKernel.isConnected_preimage_fibreInclusionSnd
+#print axioms DCAG.FieldKernels.IsPartnerKernel.isEquivalenceOn_translationTransform
+#print axioms DCAG.FieldKernels.IsPartnerKernel.isGorensteinLocalRing_iff_of_mem_derivedSupp
+#print axioms DCAG.FieldKernels.IsPartnerKernel.isGorensteinLocalRing_stalk_of_mem_fibre
+#print axioms DCAG.FieldKernels.IsPartnerKernel.isRelativelyPerfectOver
+#print axioms DCAG.FieldKernels.IsPartnerKernel.isRelativelyPerfectOver_leftKernel
+#print axioms DCAG.FieldKernels.IsPartnerKernel.isRelativelyPerfectOver_rightKernel
+#print axioms DCAG.FieldKernels.IsPartnerKernel.mem_pointLocusFst_iff
+#print axioms DCAG.FieldKernels.IsPartnerKernel.mem_pointLocusFst_of_forall_degree_ne_zero
+#print axioms DCAG.FieldKernels.IsPartnerKernel.mem_pointLocusSnd_iff
+#print axioms DCAG.FieldKernels.IsPartnerKernel.nonempty_adjunction_leftKernel
+#print axioms DCAG.FieldKernels.IsPartnerKernel.nonempty_adjunction_rightKernel
+#print axioms DCAG.FieldKernels.IsPartnerKernel.nonempty_convolution_rightKernel_iso_diagonal
+#print axioms DCAG.FieldKernels.IsPartnerKernel.nonempty_iso_dualizingSheaf_shift
+#print axioms DCAG.FieldKernels.IsPartnerKernel.nonempty_iso_of_iso_on_boundedCoherentDerived
+#print axioms DCAG.FieldKernels.IsPartnerKernel.nonempty_leftKernel_iso_rightKernel
+#print axioms
+    DCAG.FieldKernels.IsPartnerKernel.nonempty_quasiInverse_leftKernel_boundedCoherentDerived
+#print axioms
+    DCAG.FieldKernels.IsPartnerKernel.nonempty_quasiInverse_rightKernel_boundedCoherentDerived
+#print axioms DCAG.FieldKernels.IsPartnerKernel.nonempty_relativeDual_rightKernel_iso
+#print axioms DCAG.FieldKernels.IsPartnerKernel.nonempty_rightKernel_convolution_iso_diagonal
+#print axioms DCAG.FieldKernels.IsPartnerKernel.nonempty_tensor_dualizingComplex_iso
+#print axioms DCAG.FieldKernels.IsPartnerKernel.nonempty_tensor_dualizingSheaf_iso
+#print axioms DCAG.FieldKernels.IsPartnerKernel.nonempty_translationTransform_mul_iso
+#print axioms DCAG.FieldKernels.IsPartnerKernel.nonempty_translationTransform_one_iso
+#print axioms DCAG.FieldKernels.IsPartnerKernel.pointLocusFst
+#print axioms DCAG.FieldKernels.IsPartnerKernel.pointLocusSnd
+#print axioms DCAG.FieldKernels.IsPartnerKernel.ringKrullDim_stalk_eq_of_mem_derivedSupp
+#print axioms DCAG.FieldKernels.IsPartnerKernel.swapKernel_leftKernel
+#print axioms DCAG.FieldKernels.IsPartnerKernel.swapKernel_rightKernel
+#print axioms DCAG.FieldKernels.bijective_residue_comp_stalkMap_fst
+#print axioms DCAG.FieldKernels.bijective_residue_comp_stalkMap_snd
+#print axioms DCAG.FieldKernels.bijective_tensorStalkProduct_dualizingSheaf
+#print axioms DCAG.FieldKernels.convolutionAssoc
+#print axioms DCAG.FieldKernels.convolutionDiagonal
+#print axioms DCAG.FieldKernels.diagonalConvolution
+#print axioms DCAG.FieldKernels.dualizingSheafIsoCanonicalForms
+#print axioms DCAG.FieldKernels.existsUnique_addEquiv_stalk_dualizingSheaf
+#print axioms DCAG.FieldKernels.exists_dualizingSheaf_hom_genericSheaf
+#print axioms DCAG.FieldKernels.exists_isInvertible_derivedPullback_dualizingSheaf_iso
+#print axioms DCAG.FieldKernels.exists_isInvertible_dualizingSheaf_iso_of_isGorenstein
+#print axioms DCAG.FieldKernels.exists_isPartnerKernel_isNormal_not_isNormal
+#print axioms DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities
+#print axioms DCAG.FieldKernels.exists_isToricVariety
+#print axioms DCAG.FieldKernels.exists_isToricVariety_fieldExtension
+#print axioms DCAG.FieldKernels.exists_iso_of_isArithmeticToric
+#print axioms DCAG.FieldKernels.exists_iso_pushforward_graph
+#print axioms DCAG.FieldKernels.exists_iso_pushforward_graph_of_baseChange
+#print axioms DCAG.FieldKernels.exists_iso_translationTransform_skyscraperObj
+#print axioms DCAG.FieldKernels.exists_modObj_forall_iso
+#print axioms DCAG.FieldKernels.exists_stalk_dualizingSheaf_equiv_forms
+#print axioms DCAG.FieldKernels.finrank_stalk_dualizingSheaf_eq_one
+#print axioms DCAG.FieldKernels.fourierMukaiComp
+#print axioms DCAG.FieldKernels.fourierMukaiDiagonal
+#print axioms DCAG.FieldKernels.fourierMukaiSwapKernelNatIso
+#print axioms DCAG.FieldKernels.genericSection_mem_pushforwardCanonicalForms_iff_mem_range
+#print axioms DCAG.FieldKernels.graph_genericPoint
+#print axioms DCAG.FieldKernels.injective_stalkSpecializes_dualizingSheaf
+#print axioms DCAG.FieldKernels.integralTransformSkyscraperIso
+#print axioms DCAG.FieldKernels.integralTransformSkyscraperIsoFibre
+#print axioms DCAG.FieldKernels.isArithmeticToric_of_isPartnerKernel
+#print axioms DCAG.FieldKernels.isFinite_baseChangeInclusion_snd
+#print axioms DCAG.FieldKernels.isGorensteinLocalRing_stalk_iff_exists_iso_shift
+#print axioms DCAG.FieldKernels.isIso_baseChangeInclusion_snd
+#print axioms DCAG.FieldKernels.isNormal_of_isPartnerKernel
+#print axioms DCAG.FieldKernels.isNormalizedDualizingComplex_derivedStalk_dualizingComplex
+#print axioms DCAG.FieldKernels.isNormalizedDualizingComplex_stalk_dualizingSheaf_shift
+#print axioms DCAG.FieldKernels.isPartnerKernel_baseChange
+#print axioms DCAG.FieldKernels.isZero_homology_stalk_tensor_dualizingSheaf
+#print axioms DCAG.FieldKernels.leftKernel
+#print axioms DCAG.FieldKernels.nonempty_derivedStalk_genericPoint_iso
+#print axioms DCAG.FieldKernels.nonempty_dualizingComplex_iso_dualizingSheaf_shift
+#print axioms DCAG.FieldKernels.nonempty_iso_diagonal_of_iso_id
+#print axioms DCAG.FieldKernels.nonempty_stalk_dualizingSheaf_graphMap_fst
+#print axioms DCAG.FieldKernels.nonempty_stalk_dualizingSheaf_graphMap_snd
+#print axioms DCAG.FieldKernels.nonempty_twistedStructureSheaf_iso_dualizingComplex
+#print axioms DCAG.FieldKernels.preimageFibreInclusionHomeomorph
+#print axioms DCAG.FieldKernels.preimageFibreInclusionSndHomeomorph
+#print axioms DCAG.FieldKernels.pushforwardDualizingSheafIso
+#print axioms DCAG.FieldKernels.residue_stalkMap_snd_eq
+#print axioms DCAG.FieldKernels.rightKernel
+#print axioms DCAG.FieldKernels.ringKrullDim_stalk_eq_of_iso_shift
+#print axioms DCAG.FieldKernels.ringKrullDim_stalk_eq_one_iff_of_isFinite
+#print axioms DCAG.FieldKernels.span_image_stalkImage_eq
+#print axioms DCAG.FieldKernels.swapKernel
+#print axioms DCAG.FieldKernels.swapKernelTransformSkyscraperIso
+#print axioms DCAG.FieldKernels.translationTransform
+#print axioms DCAG.Toric.IsRationalCone.character_smul_torusForm_mem_integralForms
+#print axioms DCAG.Toric.IsStable.isModHom_iff
+#print axioms DCAG.Toric.dlogCharacter
+#print axioms DCAG.Toric.exists_genericSection_mem_canonicalForms_iff_mem_span
+#print axioms DCAG.Toric.exists_isFan
+#print axioms DCAG.Toric.fieldExtension
+#print axioms DCAG.Toric.genericSection_mem_canonicalForms_iff_mem_span
+#print axioms DCAG.Toric.hasPseudoRationalSingularities_of_isToricVariety
+#print axioms DCAG.Toric.instFaithfulFieldExtension
+#print axioms DCAG.Toric.isIso_of_isIso_fieldExtension_map
+#print axioms DCAG.Toric.isStable_iff_le
+#print axioms DCAG.Toric.monoidSubalgebra
+#print axioms DCAG.Toric.opensRange_le_pointLocusFst
+#print axioms DCAG.Toric.singleton_fieldExtensionProj_mem_fpqcPrecoverage
+#print axioms DCAG.Toric.torusForm
+#print axioms Dualizing.injective_evalOne_and_range_le
+#print axioms Dualizing.isDiscreteValuationRing_of_range_evalOne_eq

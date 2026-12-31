@@ -112,4 +112,18 @@ theorem isIso_rightAdjointBaseChange_app_of_isOpenImmersion_of_flat (sq : IsPull
   exact isIso_rightAdjointBaseChange_app_of_isIso_twistedInverseImageRestrictionMap j' f' f j sq K
     (isIso_twistedInverseImageRestrictionMap_app_of_flat_of_unbounded j' f' f j sq K)
 
+/-- **Vanishing of the restriction of a complex to an open is a condition on stalks of its
+cohomology sheaves**: `E|_U = 0` exactly when every cohomology sheaf of `E` has vanishing stalks
+at the points of `U`. -/
+theorem isZero_derivedRestrict_iff_forall_isZero_stalk {Z : Scheme.{u}} (W : Z.Opens)
+    (E : DerivedCategory Z.Modules) :
+    IsZero ((derivedRestrict W.ι).obj E) ↔
+      ∀ (n : ℤ), ∀ z ∈ W,
+        IsZero (((DerivedCategory.homologyFunctor Z.Modules n).obj E).presheaf.stalk z) := by
+  rw [DerivedCategory.isZero_iff_forall_isZero_homology]
+  refine forall_congr' fun n => ?_
+  have e := ((Scheme.Modules.restrictFunctor W.ι).mapDerivedCategoryHomologyIso n).app E
+  rw [← Scheme.Modules.isZero_restrict_iff_forall_isZero_stalk]
+  exact ⟨fun h => h.of_iso e.symm, fun h => h.of_iso e⟩
+
 end DCAG.Duality

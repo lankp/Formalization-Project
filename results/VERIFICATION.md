@@ -1,54 +1,62 @@
 # Verification
 
-What is checked, and how to run it.  [`VERIFICATION_RUN.md`](VERIFICATION_RUN.md) records the last complete run.
+What is checked, and how to run it.  [`VERIFICATION_RUN.md`](VERIFICATION_RUN.md) records the last complete run;
+[`README.md`](../README.md#building) describes the tiers.
 
 ## The checks
 
 | Command | Covers |
 |---|---|
-| `scripts/verify_all.sh --ci` | first tier |
+| `scripts/verify_all.sh --ci` | first tier; runs in CI (`ci/ci.yml`) on pull requests and pushes to `main` |
 | `scripts/verify_all.sh` | first and second tier |
 | `scripts/verify_all.sh --full` | everything; writes `results/VERIFICATION_RUN.md` |
 | `scripts/verify_all.sh --full --pieces=DIR` | the same, with the third tier's comparator read from the records in `DIR` |
 
-[`README.md`](../README.md#building) describes the tiers.  A check that fails or did not run fails the run.
+A check that fails or did not run fails the run.
 
 1. **Build**: every module compiles.
 2. **Linters**: no error, and no finding beyond the baselines in `scripts/`.
 3. **Axioms**: only `propext`, `Classical.choice` and `Quot.sound`; no `sorry`, `admit`, `axiom`,
    `native_decide` or `unsafe`.
-4. **Statements**: the pinned statements (`results/statement-baseline*.txt`) are unchanged; quotations agree
-   with the TeX.
-5. **Tags and documents**: every numbered result has its theorem; no theorem is a hypothesis; links and
-   generated files are right.
+4. **Statements**: the comparator accepts each preprint; the pinned statements
+   (`results/statement-baseline*.txt`) are unchanged; quotations agree with the TeX.
+5. **Tags and documents**: every numbered result has its theorem or is listed as open; no theorem is a hypothesis; links, counts
+   and generated files are right.
 
 By reading, not by machine: each statement and proof against its source, and that hypotheses can be satisfied.
 
 ## Comparator
 
-For each preprint `<KEY>`, `Preprints/<KEY>.lean` states the results with `sorry`,
+For each preprint `<KEY>`, `preprints/<KEY>.lean` states the results with `sorry`,
 `test/Comparator/<KEY>.lean` proves each from the library, and Lake's comparator, configured by
 `comparator/<KEY>.json`, checks that the statements agree and the proofs are complete.  The second and third
 tiers are in `Spaces/` and `Full/` of these folders.  It needs `bubblewrap` and ends with
 `Your solution is okay!`.
 
 ```bash
-lake build Preprints DerivedCategoriesAndAlgebraicGeometryComparator
+lake build preprints DerivedCategoriesAndAlgebraicGeometryComparator
 lake comparator --config comparator/LP26.json
-lake build PreprintsSpaces DerivedCategoriesAndAlgebraicGeometryComparatorSpaces
-lake comparator --config comparator/Spaces/LP26.json
-lake build PreprintsFull DerivedCategoriesAndAlgebraicGeometryComparatorFull
-lake comparator --config comparator/Full/LP26.json
 ```
 
-| Tier | Time for one preprint, 4 cores | Memory |
-|---|---|---|
-| first | half a minute | 4 GB |
-| second | one minute | 3 GB |
-| third | 3 to 13 hours | 12 GB |
+| Tier | Libraries to build | Time for one preprint, 4 cores | Memory |
+|---|---|---|---|
+| first | `preprints`, `DerivedCategoriesAndAlgebraicGeometryComparator` | half a minute | 4 GB |
+| second | `preprintsSpaces`, `DerivedCategoriesAndAlgebraicGeometryComparatorSpaces` | one minute | 3 GB |
+| third | `preprintsFull`, `DerivedCategoriesAndAlgebraicGeometryComparatorFull` | 3 to 13 hours | 12 GB |
 
 `scripts/check_challenge_terms.py comparator/Full/<KEY>.json` finds a statement that differs in two minutes,
 before a long run.
+
+`preprints/<KEY>.todo` lists the results that are not stated there, each with a reason:
+
+| Reason | Meaning |
+|---|---|
+| `open` | the library does not prove it as printed |
+| `ready` | the library proves it; its statement is not written there yet |
+| `nothing to state` | a remark, or a part of one, without a mathematical statement |
+| `definition` | it only recalls a definition |
+
+Definitions, setups, notation, numbered equations and questions are not listed.
 
 ### In pieces
 
@@ -70,8 +78,3 @@ The same command resumes.  It ends with `every constant is checked, all accepted
 - **`joint`** checks several preprints together; `paper` then compares each preprint's own export with the
   joint one, and checks what differs.  A preprint counts as checked only with both.
 - **`since`** skips a constant if it and all it uses, proofs included, are the same in an earlier complete record.
-
-## CI
-
-`ci/ci.yml`, installed by the maintainer, runs `scripts/verify_all.sh --ci`, `lake test` and the self-tests of
-the scripts on pull requests and pushes to `main`.

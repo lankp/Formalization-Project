@@ -49,7 +49,8 @@ All in the namespace `DCAG.AlgebraicGeometry.DerivedAffinePushforward`.
 an **equivalence** `D_QCoh(𝒪_X) ⥤ D_QCoh(f_* 𝒪_X)` for an affine morphism, and nothing below
 constructs a quasi-inverse: the source obtains it as the derived pullback `Lg^*` along the
 morphism of ringed spaces `g : (X, 𝒪_X) ⟶ (S, f_* 𝒪_X)`, using that `g` is flat, which is done
-in `StacksFrontier/AlgebraicGeometry/DerivedAffineMorphism/FlatOverPushforwardRing.lean`.  What
+in
+`Scheme/DerivedCategoriesOfSchemes/FlatOverPushforwardRing.lean`.  What
 is below is the half of the source's argument that needs no flatness, and the attribute for the
 clause that carries one sits on
 `DerivedAffinePushforward.derivedPushforwardOverRingCompRestrictScalarsIso` in the namespace

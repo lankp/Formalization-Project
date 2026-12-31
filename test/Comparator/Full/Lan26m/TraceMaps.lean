@@ -118,7 +118,7 @@ import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperTrace.Finite
 /-!
 # The solution of the third-tier comparator for [Lan26m]: trace maps
 
-The statements of `Preprints/Full/Lan26m.lean` on trace maps (Reminder 9.7 (2) and Lemma 9.8),
+The statements of `preprints/Full/Lan26m.lean` on trace maps (Reminder 9.7 (2) and Lemma 9.8),
 proved from the library's tagged theorems.
 -/
 

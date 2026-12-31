@@ -17,7 +17,7 @@ A sheaf of modules on a scheme `X` is a sheaf of modules over `X.ringCatSheaf`, 
 in `RingCat`, so the base ring over which a stalk of such a sheaf is naturally a module is the
 `RingCat`-valued stalk `TopCat.Presheaf.stalk X.ringCatSheaf.obj x`. But the local ring of the
 scheme is the `CommRingCat`-valued stalk `X.presheaf.stalk x`, and that is the base ring used by
-Stacks Tag 01C9 and by `library/Preliminaries/SheavesOfModules/StalkFreeBridge/`. These are two
+Stacks Tag 01C9 and by `StacksFrontier/AlgebraicGeometry/StalkFreeBridge/`. These are two
 filtered colimits taken in two different categories; a module, a basis or a linear equivalence
 over one of them is not one over the other.
 
@@ -129,7 +129,7 @@ theorem ringCatStalk_smul_eq (M : X.Modules) (x : X)
 
 /-- A basis of a stalk over the local ring `𝒪_{X,x}` is a basis over the `RingCat`-valued stalk
 of `X.ringCatSheaf`. This is the transport that lets the output of
-`library/Preliminaries/SheavesOfModules/StalkFreeBridge/` and of Stacks Tag 01C9 be fed to
+`StacksFrontier/AlgebraicGeometry/StalkFreeBridge/` and of Stacks Tag 01C9 be fed to
 Stacks Tag 0B8J. -/
 def basisRingCatStalk {ρ : Type u} (M : X.Modules) (x : X)
     (b : Module.Basis ρ (ToType (X.presheaf.stalk x))

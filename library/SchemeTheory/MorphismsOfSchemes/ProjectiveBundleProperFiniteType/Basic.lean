@@ -34,6 +34,8 @@ hypothesis unlocks.
 
 * `AlgebraicGeometry.SheafOfModules.exists_finset_span_of_isFiniteType`: the sections of a
   quasi-coherent module of finite type over an affine open are spanned by finitely many of them.
+* `DCAG.RelativeProj.isProper_projectiveBundleToBase_of_isFiniteType`: **the projection of the
+  projective bundle of a quasi-coherent module of finite type is proper.**
 * `AlgebraicGeometry.IsProjective.isProper` and
   `AlgebraicGeometry.isProper_of_isLocallyProjective`: **Tag 01WC**, a locally projective morphism
   is proper.
@@ -137,6 +139,33 @@ theorem exists_finset_span_of_isFiniteType (E : X.Modules) [E.IsQuasicoherent]
   exact ⟨g, hg⟩
 
 end AlgebraicGeometry.SheafOfModules
+
+namespace DCAG.RelativeProj
+
+variable (X : Scheme.{u}) (E : X.Modules)
+
+/-- **The projection `π : 𝐏(ℰ) ⟶ X` of the projective bundle of a quasi-coherent module of
+finite type is proper.**
+
+This is the properness clause of Stacks 0800 for the graded algebra `Sym(ℰ)`, under the
+finiteness hypothesis of Tag 01W8 rather than finite local freeness. Both chartwise conditions
+of `DCAG.RelativeProj.Situation.isProper_relativeProjToBase` now hold at *every* affine open of
+the base: the degree-zero one is unconditional, and the finite-type one follows from generation
+in degree one together with
+`AlgebraicGeometry.SheafOfModules.exists_finset_span_of_isFiniteType`. -/
+@[stacks 0800 "proper, for the projective bundle of a quasi-coherent module of finite type",
+  ega "II 3.4.1" "special case"]
+theorem isProper_projectiveBundleToBase_of_isFiniteType [E.IsQuasicoherent] [E.IsFiniteType] :
+    IsProper (projectiveBundleToBase X E) := by
+  refine (symmetricSituationOfQuasicoherent X E).isProper_relativeProjToBase
+    (fun V : X.affineOpens => isIso_sectionRingZeroMap_symmetricSituationOfQuasicoherent X E V.1)
+    fun V : X.affineOpens => ?_
+  obtain ⟨g, hg⟩ := exists_finset_span_sectionPieces_one X E V.1
+    (AlgebraicGeometry.SheafOfModules.exists_finset_span_of_isFiniteType E V.1 V.2)
+  exact (symmetricSituationOfQuasicoherent X E).finiteType_sectionRing_of_adjoin_eq_top V.1
+    (adjoin_sectionRingGrading_one_eq_top_symmetricSituationOfQuasicoherent X E V.1 V.2) g hg
+
+end DCAG.RelativeProj
 
 namespace AlgebraicGeometry
 

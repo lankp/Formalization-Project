@@ -22,6 +22,8 @@ compactifications of `f`, `g` and `f ≫ g` conjugates it by the isomorphisms of
 * `DCAG.Duality.upperShriekPlusIso_trans`: the isomorphisms of [Stacks, Tag 0AA0] compose.
 * `DCAG.Duality.NestedCompactification.upperShriekCompIso_eq_compIsoVia`: the composition
   isomorphism through an arbitrary nested compactification.
+* `DCAG.Duality.NestedCompactification.upperShriekCompIso_eq_conj`: the dependence on the
+  compactifications.
 
 ## References
 
@@ -467,6 +469,27 @@ theorem upperShriekCompIso_eq_compIsoVia {c : CompactificationOf (Over.mk g.left
     upperShriekCompIso f g cf cg cfg = compIsoVia cf cg cfg N :=
   (upperShriekCompIso_eq_compIsoVia_ofCompCompactification cf cg cfg).trans
     (compIsoVia_eq cf cg cfg _ N)
+
+/-- **The composition isomorphisms for two choices of compactifications differ by the
+isomorphisms of [Stacks, Tag 0AA0]**: `(f ≫ g)^! ≅ f^! ∘ g^!` at `cf'`, `cg'`, `cfg'` is the one at
+`cf`, `cg`, `cfg` conjugated by `(f ≫ g)^!_{cfg'} ≅ (f ≫ g)^!_{cfg}`, `f^!_{cf} ≅ f^!_{cf'}` and
+`g^!_{cg} ≅ g^!_{cg'}`. -/
+theorem upperShriekCompIso_eq_conj (cf' : CompactificationOf (Over.mk f.left))
+    (cg' : CompactificationOf (Over.mk g.left))
+    (cfg' : CompactificationOf (Over.mk (f ≫ g).left)) :
+    upperShriekCompIso f g cf' cg' cfg' =
+      DominatingCompactification.upperShriekPlusIso (f ≫ g) cfg' cfg ≪≫
+        upperShriekCompIso f g cf cg cfg ≪≫
+        Functor.isoWhiskerLeft (upperShriekPlus g cg)
+          (DominatingCompactification.upperShriekPlusIso f cf cf') ≪≫
+        Functor.isoWhiskerRight (DominatingCompactification.upperShriekPlusIso g cg cg')
+          (upperShriekPlus f cf') := by
+  rw [upperShriekCompIso_eq_compIsoVia cf' cg' cfg' (ofCompCompactification f g cg cfg),
+    upperShriekCompIso_eq_compIsoVia cf cg cfg (ofCompCompactification f g cg cfg)]
+  simp only [compIsoVia, Iso.trans_assoc]
+  rw [← Iso.trans_assoc (DominatingCompactification.upperShriekPlusIso (f ≫ g) cfg' cfg),
+    upperShriekPlusIso_trans, upperShriekPlusIso_refl, Functor.isoWhiskerRight_refl,
+    Iso.refl_trans, ← Functor.isoWhiskerLeft_trans_assoc, upperShriekPlusIso_trans]
 
 end Independence
 

@@ -121,7 +121,7 @@ import SchemeTheory.MorphismsOfSchemes.Birational.NormalModel.DivisorPushforward
 /-!
 # The solution of the third-tier comparator for [Lan26m]: klt models
 
-The statements of `Preprints/Full/Lan26m.lean` on models and their divisors (Section 10), proved
+The statements of `preprints/Full/Lan26m.lean` on models and their divisors (Section 10), proved
 from the library's tagged theorems.
 -/
 

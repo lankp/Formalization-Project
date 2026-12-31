@@ -26,7 +26,8 @@ and reports
 5. numbered results that have no label and no labelled item, and no tag by their number;
 
 4 and 5 are not reported for a source whose formalization is planned
-(`formalization = "planned"` in `sources.toml`).  For a source in progress
+(`formalization = "planned"` in `sources.toml`).  When not all three roots are read, a result of 5 whose tag stands in the
+text of `library/`, so in a module that is not loaded, is counted apart and is not a failure.  For a source in progress
 (`formalization = "in progress"`) the results of 4 are listed as open and are not a failure:
 they are the rows of `results/TODO.md`.
 
@@ -55,6 +56,7 @@ import sys
 import tomllib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # also under `python3 -I`
+from check_names import mask_comments
 from source_table import InputError, SELF_TEX, labels as result_labels
 from source_table import self_test as source_table_self_test, tex_results
 
@@ -63,6 +65,8 @@ LIBS = ["DerivedCategoriesAndAlgebraicGeometry", "DerivedCategoriesAndAlgebraicG
 FIELDS = ["authors", "title", "arxiv", "doi", "zbmath", "version"]
 RESULT_KINDS = {"theorem", "proposition", "lemma", "corollary", "definition", "lemma-definition",
                 "equation"}
+
+TAG_TEXT = re.compile(r'[\[,]\s*paper\s+(\w+)\s+"([^"]*)"(?:\s+"([^"]*)")?')
 
 
 # --------------------------------------------------------------------------- sources.toml
@@ -207,6 +211,35 @@ def check(sources, tags, tables, all_kinds=False):
     return unknown, no_label, twice, untagged, unlabelled
 
 
+def tagged_in_text(texts):
+    """The pairs `(key, label)` that a tag of the statement as printed names in the Lean `texts`."""
+    found = set()
+    for text in texts:
+        tags = list(TAG_TEXT.finditer(text))
+        code = mask_comments(text) if tags else ""  # of the same length as `text`
+        for m in tags:
+            key, label, part = m.groups()
+            if code[m.start()] != " " and Tag(key, label, part or "-", "").primary():
+                found.add((key, label))
+    return found
+
+
+def split_not_loaded(unlabelled, in_text):
+    """The `unlabelled` results whose tag stands in the text, and the others."""
+    def tagged(item):
+        words = item.split()
+        return (words[0], words[-1]) in in_text
+    return [i for i in unlabelled if tagged(i)], [i for i in unlabelled if not tagged(i)]
+
+
+def library_texts():
+    for folder, _, names in os.walk(os.path.join(ROOT, "library")):
+        for name in names:
+            if name.endswith(".lean"):
+                with open(os.path.join(folder, name), encoding="utf-8") as f:
+                    yield f.read()
+
+
 def table(sources, tags, tables):
     """The Markdown table of the tags."""
     out = ["| Source | Result | Tag | Declarations |", "|---|---|---|---|"]
@@ -292,6 +325,11 @@ def self_test():
     expect("tag by number", check(sources, numbered, tables)[1:5:3], ([], []))
     expect("table, tag by number", "| P | Lemma 2.3 | `P:2.3` | `N.l23` |"
            in table(sources, numbered, tables).split("\n"), True)
+    in_text = tagged_in_text(['@[simp, paper P "2.3" "(1)"]\ndef a := 1\n', '/-- `@[paper P "2.4"]` -/\n',
+                              '@[paper P "2.5" "general form"]\ndef b := 1\n'])
+    expect("tags in the text", in_text, {("P", "2.3")})
+    expect("not loaded", split_not_loaded(["P Lemma 2.3", "P Lemma 2.4"], in_text),
+           (["P Lemma 2.3"], ["P Lemma 2.4"]))
     for name, text in [("bad toml", "[P]\nauthors = []\n"), ("missing field", '[P]\ntitle = "T"\n')]:
         try:
             load_sources(text)
@@ -305,7 +343,7 @@ def self_test():
             expect(name, "accepted", "InputError")
         except InputError:
             pass
-    cases = 17
+    cases = 19
     print(f"tags --self-test: {cases - failures}/{cases} cases pass")
     return 1 if failures else 0
 
@@ -374,6 +412,9 @@ def main(argv):
             sys.stdout.write(text)
     problems = list(check(sources, tags, tables, all_kinds))
     still_open, problems[3] = split_open(sources, problems[3])
+    not_loaded = []
+    if problems[4] and not tags_file and set(read) != set(LIBS):
+        not_loaded, problems[4] = split_not_loaded(problems[4], tagged_in_text(library_texts()))
     titles = ["tags whose key is not in sources.toml",
               "tags whose label is not the label of a numbered result",
               "two declarations with the statement as printed",
@@ -389,12 +430,18 @@ def main(argv):
         print(f"open results of the sources in progress ({len(still_open)}):", file=report)
         for item in still_open:
             print(f"  {item}", file=report)
+    if not_loaded:
+        print(f"numbered results without a label, tagged in a module that is not loaded ({len(not_loaded)}):",
+              file=report)
+        for item in not_loaded:
+            print(f"  {item}", file=report)
     numbered = sum(len(results) for results, _ in tables.values())
     print(f"tags: {len(tags)} tag(s) from {', '.join(read)}; {len(sources)} source(s), "
           f"{numbered} numbered result(s) in {len(tables)} TeX source(s); "
           + ", ".join(f"{len(items)} {word}" for word, items in
                       zip(["unknown key", "bad label", "duplicate", "untagged", "unlabelled"],
-                          problems)) + f", {len(still_open)} open", file=report)
+                          problems)) + f", {len(still_open)} open, "
+          f"{len(not_loaded)} not loaded", file=report)
     return 1 if any(problems) else 0
 
 

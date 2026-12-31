@@ -6,7 +6,8 @@
     python3 scripts/check_taken.py … --table [PREFIX]     the findings by part and kind; with PREFIX by file below it
     python3 scripts/check_taken.py --self-test
 
-The files are those of `results/axiommath-files.tsv`.  `--update` writes the baseline after a revision; it refuses a count above
+The files are those with AxiomMath's notice.  The baseline
+holds their number too, so none loses its notice unseen.  `--update` writes it after a revision; it refuses a count above
 the old one.  The kinds, each a rule of `AGENTS.md`:
 
 * `notice`: no origin and licence at the head; `not-a-module`: no `module`; `module-docstring`: none after the imports;
@@ -32,7 +33,8 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES, BASELINE = "results/axiommath-files.tsv", "scripts/taken-baseline.tsv"
+BASELINE = "scripts/taken-baseline.tsv"
+FILES = "files", "library"
 MODIFIERS = r"(?:(?:private|protected|noncomputable|nonrec|scoped|local|partial|unsafe|public|meta)\s+)*"
 DECLARATION = re.compile(r"((?:@\[[^\]]*\]\s*)*)(" + MODIFIERS + r")(theorem|lemma|def|abbrev|structure|class\s+inductive|"
                          r"class\s+abbrev|class|inductive|irreducible_def|instance|opaque|axiom)\b\s*"
@@ -171,9 +173,9 @@ def rows_of(args):
         found = [os.path.relpath(os.path.join(d, f), args.folder) for d, _, fs in os.walk(args.folder) for f in fs
                  if f.endswith(".lean")]
         return args.folder, sorted(found)
-    with open(os.path.join(ROOT, FILES), encoding="utf8") as f:
-        library = [line.split("\t")[0] for line in f][1:]
-    return ROOT, ["library/" + m.replace(".", "/") + ".lean" for m in library]
+    sys.path[:0] = [os.path.join(ROOT, "scripts")]
+    from check_gates import taken_files
+    return ROOT, sorted(taken_files())
 
 
 def twice(texts):
@@ -278,6 +280,9 @@ def main(argv=None):
             for line in h:
                 kind, f, n = line.rstrip("\n").split("\t")
                 base[kind, f] = int(n)
+    before = base.pop(FILES, len(files))
+    if before != len(files):
+        print(f"library: {len(files)} files with AxiomMath's notice, in the list {before}; after a removal: --update")
     worse = [x for x in sorted(count) if count[x] > base[x]] if os.path.exists(path) or not args.update else []
     better = sum(count[x] < n for x, n in base.items())
     for kind, f in worse:
@@ -285,8 +290,10 @@ def main(argv=None):
     print(f"check_taken: {len(worse)} new finding(s), {better} count(s) below the list, {sum(count.values())} in {len(files)} files")
     if args.update and not worse:
         with open(path, "w", encoding="utf8") as h:
+            h.write("\t".join(FILES) + f"\t{len(files)}\n")
             h.writelines(f"{kind}\t{f}\t{n}\n" for (kind, f), n in sorted(count.items(), key=lambda x: (x[0][1], x[0][0])))
-    return bool(worse)
+        return 0
+    return bool(worse) or before != len(files)
 
 
 if __name__ == "__main__":

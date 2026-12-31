@@ -120,7 +120,7 @@ import SchemeTheory.MorphismsOfSchemes.NormalizationIn.GenericFibre
 /-!
 # The solution of the third-tier comparator for [Lan26m]: normalization in finite algebras
 
-The statements of `Preprints/Full/Lan26m.lean` on the normalization of a scheme in a finite algebra
+The statements of `preprints/Full/Lan26m.lean` on the normalization of a scheme in a finite algebra
 over its function field (Lemmas 9.16 (1), (2) and 9.17), proved from the library's tagged theorems.
 -/
 

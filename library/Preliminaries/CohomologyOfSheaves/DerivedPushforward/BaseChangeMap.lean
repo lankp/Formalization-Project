@@ -124,6 +124,26 @@ the square's degreewise comparison, is recorded in the implementation notes of
 open AlgebraicGeometry CategoryTheory
 open RingedSpaceModuleAdjunction DCAG.DerivedPullback.Composition
 
+namespace DCAG.DerivedBaseChangeSplit
+
+variable {C D : Type*} [CategoryTheory.Category C] [CategoryTheory.Category D]
+
+/-- **A transport of functors, read at an object.**  The component of `CategoryTheory.eqToIso`
+is a transport of *objects*, and may be presented as one with the object equality chosen freely.
+
+This is what lets the two spellings of a derived pullback along the diagonal of a commutative
+square meet.  Comparing the two *functors* exhausts the kernel, because
+`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback` is reducible over a large
+definition; comparing the two *objects* obtained by applying them to one complex does not.
+Writing both transports as `CategoryTheory.eqToHom` of an object equality replaces the first
+comparison by the second. -/
+theorem eqToIso_hom_app_eq {F G : C ⥤ D} (h : F = G) (Y : C) (e : F.obj Y = G.obj Y) :
+    (CategoryTheory.eqToIso h).hom.app Y = CategoryTheory.eqToHom e := by
+  subst h
+  simp
+
+end DCAG.DerivedBaseChangeSplit
+
 namespace DCAG.Cohomology.DerivedBaseChange
 
 universe u
@@ -306,6 +326,122 @@ theorem derivedPullbackCompIsoLeft_eq_trans :
       derivedPullbackCompIsoCanonical f' g ≪≫
         eqToIso (derivedPullback_diagonal_eq g' f' f g sq) :=
   rfl
+
+/-- `derivedPullbackCompIsoLeft_eq_trans` read on the underlying transformation. -/
+theorem derivedPullbackCompIsoLeft_hom_eq :
+    (derivedPullbackCompIsoLeft g' f' f g sq).hom =
+      (derivedPullbackCompIsoCanonical f' g).hom ≫
+        (eqToIso (derivedPullback_diagonal_eq g' f' f g sq)).hom := by
+  rw [derivedPullbackCompIsoLeft_eq_trans, Iso.trans_hom]
+
+/-- `derivedPullbackCompIsoLeft_hom_eq` at an object.
+
+*Why this is not proved by `rfl`.*  It is true by definition, but the kernel cannot check it that
+way: unfolding `derivedPullbackCompIsoLeft` at a component reaches
+`DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical`, which is
+`derivedPullbackCompIso` at a dozen large arguments, and the check runs out of fuel.  The descent
+has to be made one level at a time — the isomorphism, then the transformation, then the component
+— with `Iso.trans_hom` and `CategoryTheory.NatTrans.comp_app` doing the last two steps
+propositionally. -/
+theorem derivedPullbackCompIsoLeft_hom_app
+    (N : DerivedCategory (SheafOfModules.{u} (structureSheafRing S))) :
+    (derivedPullbackCompIsoLeft g' f' f g sq).hom.app N =
+      (derivedPullbackCompIsoCanonical f' g).hom.app N ≫
+        (eqToIso (derivedPullback_diagonal_eq g' f' f g sq)).hom.app N := by
+  rw [derivedPullbackCompIsoLeft_hom_eq]
+  exact NatTrans.comp_app _ _ N
+
+/-- **`derivedPullbackCompIsoLeft` at an object, with the transport read as a transport of
+objects.**  The last factor of `derivedPullbackCompIsoLeft_hom_app` is the component of
+`CategoryTheory.eqToIso` at `N`, and `DCAG.DerivedBaseChangeSplit.eqToIso_hom_app_eq`
+presents it as `CategoryTheory.eqToHom` of any equation of the two objects.
+
+The composition is assembled by `Eq.trans` and `congrArg` rather than by `rw`: the rewrite builds
+a motive over the whole component and the kernel runs out of fuel on it, while this term costs
+under a second. -/
+theorem derivedPullbackCompIsoLeft_hom_app_eqToHom
+    (N : DerivedCategory (SheafOfModules.{u} (structureSheafRing S)))
+    (e : (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback (f' ≫ g)).obj N =
+      (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback (g' ≫ f)).obj N) :
+    (derivedPullbackCompIsoLeft g' f' f g sq).hom.app N =
+      (derivedPullbackCompIsoCanonical f' g).hom.app N ≫ eqToHom e :=
+  (derivedPullbackCompIsoLeft_hom_app g' f' f g sq N).trans
+    (congrArg (fun m => (derivedPullbackCompIsoCanonical f' g).hom.app N ≫ m)
+      (DCAG.DerivedBaseChangeSplit.eqToIso_hom_app_eq
+        (derivedPullback_diagonal_eq g' f' f g sq) N e))
+
+/-- **The adjoint characterization of the derived base change map, with the transport along the
+commutativity of the square split off.**  `derivedBaseChangeMap_adjoint` with
+`derivedPullbackCompIsoLeft` replaced, through `derivedPullbackCompIsoLeft_hom_app_eqToHom`, by
+the composition isomorphism of Tag 0D5S followed by a transport of *objects*.
+
+*Why a consumer needs this and cannot do the replacement itself.*  The kernel cannot convert the
+`derivedPullbackCompIsoLeft` factor of `derivedBaseChangeMap_adjoint`'s right-hand side — as this
+module elaborated it — into a copy of the same text elaborated in another module.  A
+declaration whose statement is that composite equated to *itself*, at abstract ringed spaces and
+an abstract complex, exceeds 200000 heartbeats when its proof is
+`(derivedBaseChangeMap_adjoint …).symm.trans (derivedBaseChangeMap_adjoint …)`, and still does
+when the equation is taken from `Mate.derivedBaseChangeMap_adjoint` instantiated at the use site;
+the same statement proved by `rfl` costs nothing, and the composite's other two factors convert in
+seconds.  Replacing the factor here, in the module that owns the definition, is free, and what
+comes out does convert: the same self-equation stated with this composite and proved from this
+lemma is checked in seconds. -/
+theorem derivedBaseChangeMap_adjoint_split
+    (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))
+    (e : (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback (f' ≫ g)).obj
+        ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f).obj K) =
+      (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback (g' ≫ f)).obj
+        ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f).obj K)) :
+    ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction f').homEquiv
+          ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback g).obj
+            ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f).obj K))
+          ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback g').obj K)).symm
+        (derivedBaseChangeMap g' f' f g sq K) =
+      ((derivedPullbackCompIsoCanonical f' g).hom.app
+            ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f).obj K) ≫
+          eqToHom e) ≫
+        (derivedPullbackCompIsoCanonical g' f).inv.app
+            ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f).obj K) ≫
+          (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback g').map
+            ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction
+              f).counit.app K) :=
+  (derivedBaseChangeMap_adjoint g' f' f g sq K).trans
+    (congrArg (fun m =>
+        m ≫
+          (derivedPullbackCompIsoCanonical g' f).inv.app
+              ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f).obj K) ≫
+            (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback g').map
+              ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction
+                f).counit.app K))
+      (derivedPullbackCompIsoLeft_hom_app_eqToHom g' f' f g sq
+        ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f).obj K) e))
+
+/-- **The derived base change map as an adjoint transpose, with the transport along the
+commutativity of the square split off.**  `derivedBaseChangeMap_eq` in the form a consumer can
+use: the right-hand side mentions only
+`DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical` and a
+`CategoryTheory.eqToHom`, and so can be matched against terms written elsewhere.  See
+`derivedBaseChangeMap_adjoint_split` for why `derivedBaseChangeMap_eq` itself cannot. -/
+theorem derivedBaseChangeMap_eq_split
+    (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))
+    (e : (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback (f' ≫ g)).obj
+        ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f).obj K) =
+      (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback (g' ≫ f)).obj
+        ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f).obj K)) :
+    derivedBaseChangeMap g' f' f g sq K =
+      (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction f').homEquiv
+        ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback g).obj
+          ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f).obj K))
+        ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback g').obj K)
+        (((derivedPullbackCompIsoCanonical f' g).hom.app
+              ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f).obj K) ≫
+            eqToHom e) ≫
+          (derivedPullbackCompIsoCanonical g' f).inv.app
+              ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f).obj K) ≫
+            (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback g').map
+              ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction
+                f).counit.app K)) :=
+  (Equiv.symm_apply_eq _).1 (derivedBaseChangeMap_adjoint_split g' f' f g sq K e)
 
 /-- The derived base change map is natural in the complex. -/
 theorem derivedBaseChangeMap_naturality

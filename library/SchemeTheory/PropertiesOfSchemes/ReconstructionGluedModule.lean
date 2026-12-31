@@ -29,7 +29,7 @@ over a triple overlap is not well defined.
 
 Invertibility of the glued module is then
 `DCAG.Modules.isInvertible_of_isInvertible_restrict_isOpenCover` of
-`StacksFrontier/AlgebraicGeometry/InvertibleLocal/Basic.lean` — invertibility of a module on a
+`library/SchemeTheory/Divisors/InvertibleLocal/Basic.lean` — invertibility of a module on a
 scheme is local on the base — applied to the chart isomorphisms.
 
 All three transition hypotheses are shown to be *implied* by the conclusion:

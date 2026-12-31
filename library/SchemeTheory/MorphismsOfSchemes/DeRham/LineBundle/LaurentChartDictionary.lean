@@ -29,14 +29,7 @@ public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPo
 public import SchemeTheory.CohomologyOfSchemes.AffineBaseChangeLocality.AffineCase
 public import Preliminaries.SheavesOfModules.DeRham.Complex.DifferentialForms
 public import SchemeTheory.Descent.QuasiCoherent.PullbackSections
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import SchemeTheory.MorphismsOfSchemes.Affine.Over
-public import Preliminaries.SheavesOnSpaces.Topologies.InverseImageRingedSpace
-public import Preliminaries.ModulesOnSites.RingedSite
-public import Mathlib.AlgebraicGeometry.Restrict
-public import SchemeTheory.MorphismsOfSchemes.Differentials.Functoriality
-public import Preliminaries.ModulesOnSites.Sheaf.DifferentialsPresheafFunctorial
-public import SchemeTheory.MorphismsOfSchemes.Differentials.DifferentialMap
+public import SchemeTheory.MorphismsOfSchemes.Differentials.OpenImmersion
 public import SchemeTheory.DeRhamCohomology.DeRham.ExteriorPowerPullback
 public import SchemeTheory.Schemes.PullbackSections.Affine
 public import SchemeTheory.Schemes.QuasiCoherent.AffineLocalFree
@@ -57,7 +50,7 @@ public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Preliminaries.ModulesOnSites.Tensor
 public import Preliminaries.ModulesOnSites.Sheaf.SectionwiseAlgebras
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerStalk
-public import Preliminaries.CommutativeAlgebra.DeRham.Basic
+public import Preliminaries.DividedPowerAlgebra.Crystalline.Differentials.Connection
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
 public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Preliminaries.SheavesOfModules.Differentials
@@ -125,21 +118,7 @@ public import Mathlib.Algebra.MonoidAlgebra.Module
 public import Mathlib.Algebra.Polynomial.Laurent
 public import Preliminaries.CommutativeAlgebra.ExteriorPower.Koszul
 public import Preliminaries.CommutativeAlgebra.DeRham.PolynomialQuasiIso
-public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentExistence
-public import SchemeTheory.Schemes.Smooth.TildeTransport
-public import Mathlib.Algebra.Module.LocalizedModule.Away
-public import Mathlib.RingTheory.Localization.Away.Basic
-public import SchemeTheory.MoreOnMorphisms.Smooth.LiftTorsor
-public import Mathlib.RingTheory.LocalProperties.FinitePresentation
-public import Preliminaries.MoreOnAlgebra.FinitePresentation.Transport
-public import SchemeTheory.MoreOnMorphisms.Smooth.CotangentQuasicoherent
-public import Mathlib.AlgebraicGeometry.Gluing
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
-public import SchemeTheory.MoreOnMorphisms.Thickenings
-public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentSheafQuasicoherent
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.Basic
+public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentSectionsAffineOpen
 
 /-!
 # The chart dictionary for the forms of the complement of the zero section
@@ -153,6 +132,10 @@ affine open `V` of `S` containing the image.
 
 ## Main definitions
 
+* `AlgebraicGeometry.Scheme.Modules.sectionsLinearEquivOfIso`: isomorphic `𝒪_X`-modules have
+  linearly isomorphic sections over every open. This generalizes
+  `AlgebraicGeometry.Scheme.Modules.sectionsTopLinearEquivOfIso`, the case `W = ⊤`, and
+  subsumes it.
 * `AlgebraicGeometry.Scheme.Modules.exteriorGeneratorIsoSelf`: **`F ≅ ⋀¹ F`** for a sheaf of
   modules on a scheme, with `exteriorGeneratorIsoSelf_hom` naming its forward map as the
   degree-one generator `AlgebraicGeometry.Scheme.Modules.exteriorGenerator`. The reverse
@@ -215,6 +198,25 @@ open CategoryTheory TopologicalSpace AlgebraicGeometry Opposite
 universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
+
+/-- **Isomorphic `𝒪_X`-modules have linearly isomorphic sections over every open.** This
+generalizes `AlgebraicGeometry.Scheme.Modules.sectionsTopLinearEquivOfIso`, which is the case
+`W = ⊤`, and subsumes it: the body is the same with the open as a parameter. -/
+def sectionsLinearEquivOfIso {Y : Scheme.{u}} {M N : Y.Modules} (e : M ≅ N)
+    (W : Y.Opens) : Γ(M, W) ≃ₗ[Γ(Y, W)] Γ(N, W) :=
+  LinearEquiv.ofLinearMap
+    (sectionsLinearMap e.hom W)
+    (sectionsLinearMap e.inv W)
+    (LinearMap.ext fun x => by
+      change e.hom.app W (e.inv.app W x) = x
+      rw [← ConcreteCategory.comp_apply, ← Scheme.Modules.Hom.comp_app, Iso.inv_hom_id,
+        Scheme.Modules.Hom.id_app]
+      rfl)
+    (LinearMap.ext fun x => by
+      change e.inv.app W (e.hom.app W x) = x
+      rw [← ConcreteCategory.comp_apply, ← Scheme.Modules.Hom.comp_app, Iso.hom_inv_id,
+        Scheme.Modules.Hom.id_app]
+      rfl)
 
 /-! ### The degree-one exterior power of a module on a scheme -/
 

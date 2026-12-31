@@ -55,6 +55,7 @@ two inverse images.
 
 * `Algebra.torIndependent_iff` characterizes algebraic Tor independence by positive-degree Tor
   vanishing.
+* `Algebra.TorIndependent.isZero` extracts any one of these vanishing statements.
 * `AlgebraicGeometry.torIndependent_iff` characterizes Tor independence of schemes stalkwise.
 * `AlgebraicGeometry.TorIndependent.at_stalks` extracts Tor independence for a pair of points
   over the same point of the base.
@@ -104,6 +105,11 @@ theorem torIndependent_iff (R A B : Type u) [CommRing R] [CommRing A] [CommRing 
       ∀ p : ℕ, 0 < p →
         IsZero (((Tor (ModuleCat.{u} R) p).obj (ModuleCat.of R A)).obj (ModuleCat.of R B)) :=
   Iff.rfl
+
+/-- A chosen positive-degree Tor module vanishes for Tor-independent algebras. -/
+theorem TorIndependent.isZero {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
+    [Algebra R A] [Algebra R B] (h : TorIndependent R A B) (p : ℕ) (hp : 0 < p) :
+    IsZero (((Tor (ModuleCat.{u} R) p).obj (ModuleCat.of R A)).obj (ModuleCat.of R B)) := h p hp
 
 end Algebra
 

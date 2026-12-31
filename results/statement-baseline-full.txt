@@ -5772,3 +5772,2101 @@ DCAG.CompleteIntersection.areFourierMukaiPartners_of_isEquivalence : ∀ (k : Ty
  Classical.choice,
  Quot.sound]
 'DCAG.Invariance.topologicalKrullDim_eq_of_isProjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+AlgebraicGeometry.Scheme.HasPseudoRationalSingularities : (k : Type u_1) →
+  [inst : Field k] →
+    {Z : AlgebraicGeometry.Scheme} → (Z ⟶ AlgebraicGeometry.Spec ↧k) → [AlgebraicGeometry.IsIntegral Z] → ℕ → Prop
+@AlgebraicGeometry.Scheme.Modules.derivedSupp_derivedPullback_of_boundedCoherentDerived : ∀
+  {X Y : AlgebraicGeometry.Scheme} [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] (g : Y ⟶ X)
+  {E : DerivedCategory X.Modules},
+  AlgebraicGeometry.boundedCoherentDerived X E →
+    AlgebraicGeometry.Scheme.Modules.derivedSupp ((AlgebraicGeometry.Scheme.Modules.derivedPullbackModules g).obj E) =
+      ⇑g ⁻¹' AlgebraicGeometry.Scheme.Modules.derivedSupp E
+@AlgebraicGeometry.Scheme.Modules.exists_iso_biprod_of_derivedSupp_eq_union : ∀ {X : AlgebraicGeometry.Scheme}
+  {E : DerivedCategory X.Modules},
+  AlgebraicGeometry.boundedCoherentDerived X E →
+    ∀ {S T : Set ↥X},
+      IsClosed S →
+        IsClosed T →
+          S.Nonempty →
+            T.Nonempty →
+              Disjoint S T →
+                AlgebraicGeometry.Scheme.Modules.derivedSupp E = S ∪ T →
+                  ∃ E₁ E₂, ¬CategoryTheory.Limits.IsZero E₁ ∧ ¬CategoryTheory.Limits.IsZero E₂ ∧ Nonempty (E ≅ E₁ ⊞ E₂)
+@AlgebraicGeometry.Scheme.Modules.exists_iso_skyscraperObj_shift : ∀ {X : AlgebraicGeometry.Scheme}
+  [AlgebraicGeometry.IsNoetherian X] (E : DerivedCategory X.Modules),
+  AlgebraicGeometry.boundedCoherentDerived X E →
+    ¬CategoryTheory.Limits.IsZero E →
+      (AlgebraicGeometry.Scheme.Modules.derivedSupp E).Finite →
+        (∀ x ∈ AlgebraicGeometry.Scheme.Modules.derivedSupp E, IsClosed {x}) →
+          (∀ i < 0, ∀ (g : E ⟶ (CategoryTheory.shiftFunctor (DerivedCategory X.Modules) i).obj E), g = 0) →
+            IsField (CategoryTheory.End E) →
+              ∃ x,
+                IsClosed {x} ∧
+                  ∃ m,
+                    Nonempty
+                      (E ≅
+                        (CategoryTheory.shiftFunctor (DerivedCategory X.Modules) m).obj
+                          (DCAG.CompleteIntersection.skyscraperObj X x))
+@AlgebraicGeometry.Scheme.Modules.isConnected_derivedSupp : ∀ {X : AlgebraicGeometry.Scheme}
+  {E : DerivedCategory X.Modules},
+  AlgebraicGeometry.boundedCoherentDerived X E →
+    ¬CategoryTheory.Limits.IsZero E →
+      (∀ (p : CategoryTheory.End E), IsIdempotentElem p → p = 0 ∨ p = 1) →
+        IsConnected (AlgebraicGeometry.Scheme.Modules.derivedSupp E)
+@AlgebraicGeometry.Scheme.Modules.nonempty_derivedPullback_locallyConstantShift_iso : ∀ {Z : AlgebraicGeometry.Scheme}
+  (L : Z.Modules) (s : LocallyConstant ↥Z ℤ) (i : ℤ),
+  Nonempty
+    ((AlgebraicGeometry.dpull (AlgebraicGeometry.Scheme.Modules.levelSet s i).ι).obj (L.locallyConstantShift s) ≅
+      (CategoryTheory.shiftFunctor (DerivedCategory (↑(AlgebraicGeometry.Scheme.Modules.levelSet s i)).Modules) i).obj
+        ((DerivedCategory.singleFunctor (↑(AlgebraicGeometry.Scheme.Modules.levelSet s i)).Modules 0).obj
+          ((AlgebraicGeometry.Scheme.Modules.restrictFunctor (AlgebraicGeometry.Scheme.Modules.levelSet s i).ι).obj L)))
+@AlgebraicGeometry.Scheme.Modules.nonempty_locallyConstantShift_iso_of_forall_eq : ∀ {Z : AlgebraicGeometry.Scheme}
+  (L : Z.Modules) (s : LocallyConstant ↥Z ℤ) {i : ℤ},
+  (∀ (z : ↥Z), s z = i) →
+    Nonempty
+      (L.locallyConstantShift s ≅
+        (CategoryTheory.shiftFunctor (DerivedCategory Z.Modules) i).obj
+          ((DerivedCategory.singleFunctor Z.Modules 0).obj L))
+@AlgebraicGeometry.Scheme.eq_univ_of_mem_irreducibleComponents : ∀ {Z : AlgebraicGeometry.Scheme}
+  [inst : AlgebraicGeometry.IsNoetherian Z] [ConnectedSpace ↥Z],
+  AlgebraicGeometry.HasPropertySk Z 2 →
+    ∀ {S : Set ↥Z},
+      S ∈ irreducibleComponents ↥Z →
+        (∀ z ∈ S, ringKrullDim ↑(Z.presheaf.stalk z) ≤ 1 → ∀ T ∈ irreducibleComponents ↥Z, z ∈ T → T = S) → S = Set.univ
+AlgebraicGeometry.Scheme.exists_genericSection_mem_canonicalForms_iff : ∀ (k : Type u_1) [inst : Field k]
+  [PerfectField k] {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k)
+  [inst_2 : AlgebraicGeometry.IsIntegral Z] [AlgebraicGeometry.IsNormal Z] [AlgebraicGeometry.LocallyOfFiniteType f]
+  {d : ℕ},
+  topologicalKrullDim ↥Z = ↑d →
+    ∀ (z : ↥Z) [IsRegularLocalRing ↑(Z.presheaf.stalk z)] (β : ↥(⋀[↑Z.functionField]^d Ω[↑Z.functionField⁄k])),
+      (∃ U,
+          z ∈ U ∧
+            (Z.genericSection (↥(⋀[↑Z.functionField]^d Ω[↑Z.functionField⁄k])) U) β ∈
+              (AlgebraicGeometry.Scheme.canonicalForms k f d).obj (Opposite.op U)) ↔
+        β ∈ KaehlerDifferential.integralForms k (↑(Z.presheaf.stalk z)) (↑Z.functionField) d
+@AlgebraicGeometry.Scheme.exists_range_algebraMap_stalk_eq : ∀ {Z Z' : AlgebraicGeometry.Scheme} (g : Z' ⟶ Z)
+  [inst : AlgebraicGeometry.IsIntegral Z] [inst_1 : AlgebraicGeometry.IsIntegral Z'] [AlgebraicGeometry.IsNormal Z]
+  [AlgebraicGeometry.IsLocallyNoetherian Z] [AlgebraicGeometry.IsProper g] [inst_5 : AlgebraicGeometry.IsDominant g],
+  AlgebraicGeometry.IsBirational g →
+    ∀ (z : ↥Z),
+      Order.coheight z = 1 →
+        ∃ y,
+          Order.coheight y = 1 ∧
+            g y = z ∧
+              (algebraMap ↑(Z'.presheaf.stalk y) ↑Z'.functionField).range =
+                ((CommRingCat.Hom.hom (AlgebraicGeometry.Scheme.Hom.functionFieldMap g)).comp
+                    (algebraMap ↑(Z.presheaf.stalk z) ↑Z.functionField)).range
+AlgebraicGeometry.Scheme.finrank_kaehlerDifferential_functionField : ∀ (k : Type u_1) [inst : Field k]
+  {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [PerfectField k]
+  [inst_2 : AlgebraicGeometry.IsIntegral Z] [AlgebraicGeometry.LocallyOfFiniteType f] {d : ℕ},
+  topologicalKrullDim ↥Z = ↑d →
+    Module.Finite ↑Z.functionField Ω[↑Z.functionField⁄k] ∧
+      Module.finrank ↑Z.functionField Ω[↑Z.functionField⁄k] = d ∧
+        Module.finrank ↑Z.functionField ↥(⋀[↑Z.functionField]^d Ω[↑Z.functionField⁄k]) = 1
+AlgebraicGeometry.Scheme.free_exteriorPower_and_injective_of_isRegularLocalRing_stalk : ∀ (k : Type u_1)
+  [inst : Field k] [PerfectField k] {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k)
+  [inst_2 : AlgebraicGeometry.IsIntegral Z] [AlgebraicGeometry.LocallyOfFiniteType f] {d : ℕ},
+  topologicalKrullDim ↥Z = ↑d →
+    ∀ (z : ↥Z) [IsRegularLocalRing ↑(Z.presheaf.stalk z)],
+      Module.Free ↑(Z.presheaf.stalk z) ↥(⋀[↑(Z.presheaf.stalk z)]^d Ω[↑(Z.presheaf.stalk z)⁄k]) ∧
+        Module.finrank ↑(Z.presheaf.stalk z) ↥(⋀[↑(Z.presheaf.stalk z)]^d Ω[↑(Z.presheaf.stalk z)⁄k]) = 1 ∧
+          Function.Injective ⇑(KaehlerDifferential.mapExteriorPower k (↑(Z.presheaf.stalk z)) (↑Z.functionField) d) ∧
+            ∀ (A : Type u_1) [inst_5 : CommRing A] [inst_6 : Algebra k A] [inst_7 : Algebra A ↑Z.functionField]
+              [inst_8 : IsScalarTower k A ↑Z.functionField],
+              Set.range ⇑(algebraMap A ↑Z.functionField) =
+                  Set.range ⇑(algebraMap ↑(Z.presheaf.stalk z) ↑Z.functionField) →
+                ↑(KaehlerDifferential.integralForms k A (↑Z.functionField) d) =
+                  ↑(KaehlerDifferential.integralForms k (↑(Z.presheaf.stalk z)) (↑Z.functionField) d)
+AlgebraicGeometry.Scheme.genericSection_mem_canonicalForms_iff_exists_formGerm_eq : ∀ (k : Type u_1) [inst : Field k]
+  [PerfectField k] {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k)
+  [inst_2 : AlgebraicGeometry.IsIntegral Z] [AlgebraicGeometry.IsNormal Z] [AlgebraicGeometry.LocallyOfFiniteType f]
+  {d : ℕ},
+  topologicalKrullDim ↥Z = ↑d →
+    ∀ (U : Z.Opens) [inst_5 : Nonempty ↥↑U],
+      (∀ z ∈ U, IsRegularLocalRing ↑(Z.presheaf.stalk z)) →
+        ∀ (β : ↥(⋀[↑Z.functionField]^d Ω[↑Z.functionField⁄k])),
+          (Z.genericSection (↥(⋀[↑Z.functionField]^d Ω[↑Z.functionField⁄k])) U) β ∈
+              (AlgebraicGeometry.Scheme.canonicalForms k f d).obj (Opposite.op U) ↔
+            ∃ s, (AlgebraicGeometry.Scheme.formGerm k f d U) s = β
+AlgebraicGeometry.Scheme.pushforwardCanonicalForms_eq_iff : ∀ (k : Type u_1) [inst : Field k]
+  {Z Z' : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) (g : Z' ⟶ Z)
+  [inst_1 : AlgebraicGeometry.IsIntegral Z] [inst_2 : AlgebraicGeometry.IsIntegral Z'] (d : ℕ)
+  [AlgebraicGeometry.IsNormal Z] [AlgebraicGeometry.LocallyOfFiniteType f] [AlgebraicGeometry.IsProper g]
+  [inst_6 : AlgebraicGeometry.IsDominant g],
+  AlgebraicGeometry.IsBirational g →
+    (AlgebraicGeometry.Scheme.pushforwardCanonicalForms k f g d = AlgebraicGeometry.Scheme.canonicalForms k f d ↔
+      ∀ (y : ↥Z'),
+        Order.coheight y = 1 →
+          ∀ (U : Z.Opens) (β : ↥(⋀[↑Z.functionField]^d Ω[↑Z.functionField⁄k])),
+            g y ∈ U →
+              (Z.genericSection (↥(⋀[↑Z.functionField]^d Ω[↑Z.functionField⁄k])) U) β ∈
+                  (AlgebraicGeometry.Scheme.canonicalForms k f d).obj (Opposite.op U) →
+                (AlgebraicGeometry.Scheme.pullbackForms k f g d) β ∈
+                  KaehlerDifferential.integralForms k (↑(Z'.presheaf.stalk y)) (↑Z'.functionField) d)
+AlgebraicGeometry.Scheme.pushforwardCanonicalForms_le : ∀ (k : Type u_1) [inst : Field k]
+  {Z Z' : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) (g : Z' ⟶ Z)
+  [inst_1 : AlgebraicGeometry.IsIntegral Z] [inst_2 : AlgebraicGeometry.IsIntegral Z'] (d : ℕ)
+  [AlgebraicGeometry.IsNormal Z] [AlgebraicGeometry.LocallyOfFiniteType f] [AlgebraicGeometry.IsProper g]
+  [inst_6 : AlgebraicGeometry.IsDominant g],
+  AlgebraicGeometry.IsBirational g →
+    ∀ (U : (TopologicalSpace.Opens ↥Z)ᵒᵖ),
+      (AlgebraicGeometry.Scheme.pushforwardCanonicalForms k f g d).obj U ≤
+        (AlgebraicGeometry.Scheme.canonicalForms k f d).obj U
+AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Field k] {Z : AlgebraicGeometry.Scheme}
+  (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsIntegral Z]
+  [AlgebraicGeometry.LocallyOfFiniteType f] {d : ℕ}, topologicalKrullDim ↥Z = ↑d → Algebra.trdeg k ↑Z.functionField = ↑d
+@AlgebraicGeometry.isVariety_of_smooth_of_grpObj : ∀ {k : Type u_1} [inst : Field k]
+  (G : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)) [CategoryTheory.GrpObj G] [AlgebraicGeometry.Smooth G.hom]
+  [AlgebraicGeometry.QuasiCompact G.hom] [ConnectedSpace ↥G.left], AlgebraicGeometry.IsVariety k G.hom
+@DCAG.CompleteIntersection.AreFourierMukaiPartners.isArithmeticToric_iff : ∀ {k : Type u_1} [inst : Field k]
+  (K : Type u_1) [inst_1 : Field K] [inst_2 : Algebra k K] [IsAlgClosure k K] {Y₁ Y₂ : AlgebraicGeometry.Scheme}
+  {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [AlgebraicGeometry.IsProper f₁]
+  [AlgebraicGeometry.IsProper f₂],
+  DCAG.CompleteIntersection.AreFourierMukaiPartners f₁ f₂ →
+    (DCAG.Toric.IsArithmeticToric K (CategoryTheory.Over.mk f₁) ↔
+        DCAG.Toric.IsArithmeticToric K (CategoryTheory.Over.mk f₂)) ∧
+      (IsAlgClosed k →
+        (DCAG.Toric.IsToric (CategoryTheory.Over.mk f₁) ↔ DCAG.Toric.IsToric (CategoryTheory.Over.mk f₂)))
+@DCAG.FieldKernels.IsInducedStalkEquiv : {S U Y₁ Y₂ : AlgebraicGeometry.Scheme} →
+  [inst : AlgebraicGeometry.IsIntegral U] →
+    [inst_1 : AlgebraicGeometry.IsIntegral Y₁] →
+      {f₁ : Y₁ ⟶ S} →
+        {f₂ : Y₂ ⟶ S} →
+          {i : U ⟶ Y₁} →
+            {φ : U ⟶ Y₂} →
+              [AlgebraicGeometry.IsOpenImmersion i] →
+                [AlgebraicGeometry.IsOpenImmersion φ] →
+                  CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁ →
+                    {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules} →
+                      {M₁ : Y₁.Modules} →
+                        {M₂ : Y₂.Modules} →
+                          (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                                        (AlgebraicGeometry.SheafedSpace.sheaf
+                                          (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+                                    E).obj
+                                ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
+                                  ((DerivedCategory.singleFunctor Y₁.Modules 0).obj M₁)) ≅
+                              ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                                        (AlgebraicGeometry.SheafedSpace.sheaf
+                                          (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+                                    E).obj
+                                ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
+                                  ((DerivedCategory.singleFunctor Y₂.Modules 0).obj M₂))) →
+                            ℤ →
+                              ↑(M₁.presheaf.stalk (genericPoint ↥Y₁)) ≃+ ↑(M₂.presheaf.stalk (φ (genericPoint ↥U))) →
+                                Prop
+@DCAG.FieldKernels.IsPartnerKernel : {S Y₁ Y₂ : AlgebraicGeometry.Scheme} →
+  (f₁ : Y₁ ⟶ S) → (f₂ : Y₂ ⟶ S) → DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules → Prop
+@DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_leftKernel : ∀ {S Y₁ Y₂ : AlgebraicGeometry.Scheme}
+  {f₁ : Y₁ ⟶ S} {f₂ : Y₂ ⟶ S} [inst : AlgebraicGeometry.IsNoetherian S] [inst_1 : AlgebraicGeometry.IsProper f₁]
+  [inst_2 : AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    AlgebraicGeometry.boundedCoherentDerived (CategoryTheory.Limits.pullback f₁ f₂)
+      (DCAG.FieldKernels.leftKernel f₁ f₂ E)
+@DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_rightKernel : ∀ {S Y₁ Y₂ : AlgebraicGeometry.Scheme}
+  {f₁ : Y₁ ⟶ S} {f₂ : Y₂ ⟶ S} [inst : AlgebraicGeometry.IsNoetherian S] [inst_1 : AlgebraicGeometry.IsProper f₁]
+  [inst_2 : AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    AlgebraicGeometry.boundedCoherentDerived (CategoryTheory.Limits.pullback f₁ f₂)
+      (DCAG.FieldKernels.rightKernel f₁ f₂ E)
+@DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_tensor_dualizingComplex_fst : ∀ {k : Type u_1}
+  [inst : Field k] {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k}
+  {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [inst_1 : AlgebraicGeometry.IsProper f₁] [AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    AlgebraicGeometry.boundedCoherentDerived (CategoryTheory.Limits.pullback f₁ f₂)
+      (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+            E).obj
+        ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
+              (AlgebraicGeometry.LocallyRingedSpace.Hom.toShHom
+                (AlgebraicGeometry.Scheme.Hom.toLRSHom (CategoryTheory.Limits.pullback.fst f₁ f₂)))).obj
+          (DCAG.FieldKernels.dualizingComplex f₁)))
+@DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_tensor_dualizingComplex_snd : ∀ {k : Type u_1}
+  [inst : Field k] {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k}
+  {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    AlgebraicGeometry.boundedCoherentDerived (CategoryTheory.Limits.pullback f₁ f₂)
+      (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+            E).obj
+        ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
+              (AlgebraicGeometry.LocallyRingedSpace.Hom.toShHom
+                (AlgebraicGeometry.Scheme.Hom.toLRSHom (CategoryTheory.Limits.pullback.snd f₁ f₂)))).obj
+          (DCAG.FieldKernels.dualizingComplex f₂)))
+@DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_tensor_dualizingSheaf : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    AlgebraicGeometry.boundedCoherentDerived (CategoryTheory.Limits.pullback f₁ f₂)
+        (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                  (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+              E).obj
+          ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
+            ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁)))) ∧
+      AlgebraicGeometry.boundedCoherentDerived (CategoryTheory.Limits.pullback f₁ f₂)
+        (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                  (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+              E).obj
+          ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
+            ((DerivedCategory.singleFunctor Y₂.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₂))))
+@DCAG.FieldKernels.IsPartnerKernel.derivedSupp_fourierMukai_skyscraperObj : ∀ {k : Type u_1} [inst : Field k]
+  [inst_1 : IsAlgClosed k] {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k}
+  {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [inst_2 : AlgebraicGeometry.IsProper f₁] [AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∀ {y : ↥Y₁} (hy : IsClosed {y}),
+      AlgebraicGeometry.Scheme.Modules.derivedSupp
+          ((AlgebraicGeometry.fourierMukai f₁ f₂ E).obj (DCAG.CompleteIntersection.skyscraperObj Y₁ y)) =
+        ⇑(DCAG.FieldKernels.fibreInclusion f₁ f₂ hy) ⁻¹' AlgebraicGeometry.Scheme.Modules.derivedSupp E
+@DCAG.FieldKernels.IsPartnerKernel.derivedSupp_rightKernel : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    AlgebraicGeometry.Scheme.Modules.derivedSupp (DCAG.FieldKernels.rightKernel f₁ f₂ E) =
+      AlgebraicGeometry.Scheme.Modules.derivedSupp E
+@DCAG.FieldKernels.IsPartnerKernel.derivedSupp_rightKernel_fourierMukai_skyscraperObj : ∀ {k : Type u_1}
+  [inst : Field k] [inst_1 : IsAlgClosed k] {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k}
+  {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [inst_2 : AlgebraicGeometry.IsProper f₁]
+  [inst_3 : AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∀ {y : ↥Y₂} (hy : IsClosed {y}),
+      AlgebraicGeometry.Scheme.Modules.derivedSupp
+          ((AlgebraicGeometry.fourierMukai f₂ f₁
+                (DCAG.FieldKernels.swapKernel f₁ f₂ (DCAG.FieldKernels.rightKernel f₁ f₂ E))).obj
+            (DCAG.CompleteIntersection.skyscraperObj Y₂ y)) =
+        ⇑(DCAG.FieldKernels.fibreInclusionSnd f₁ f₂ hy) ⁻¹' AlgebraicGeometry.Scheme.Modules.derivedSupp E
+@DCAG.FieldKernels.IsPartnerKernel.exists_iso_pointLocus : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂] [IsAlgClosed k]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules} (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E),
+  ∃ φ,
+    ∃ (w :
+      CategoryTheory.CategoryStruct.comp (CategoryTheory.CategoryStruct.comp φ.hom hE.pointLocusSnd.ι) f₂ =
+        CategoryTheory.CategoryStruct.comp hE.pointLocusFst.ι f₁),
+      ∃ L s,
+        AlgebraicGeometry.SheafOfModules.IsInvertible (↑hE.pointLocusFst).presheaf ⋯ L ∧
+          Nonempty
+              ((AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
+                (AlgebraicGeometry.dpush
+                      (CategoryTheory.Limits.pullback.lift (CategoryTheory.CategoryStruct.id ↑hE.pointLocusFst)
+                        (CategoryTheory.CategoryStruct.comp φ.hom hE.pointLocusSnd.ι) ⋯)).obj
+                  (L.locallyConstantShift s)) ∧
+            (∀ (y : ↥↑hE.pointLocusFst),
+                IsClosed {y} →
+                  Nonempty
+                    ((AlgebraicGeometry.fourierMukai f₁ f₂ E).obj
+                        (DCAG.CompleteIntersection.skyscraperObj Y₁ (hE.pointLocusFst.ι y)) ≅
+                      (CategoryTheory.shiftFunctor (DerivedCategory Y₂.Modules) (s y)).obj
+                        (DCAG.CompleteIntersection.skyscraperObj Y₂ (hE.pointLocusSnd.ι (φ.hom y))))) ∧
+              AlgebraicGeometry.Scheme.Modules.derivedSupp E ∩
+                    ⇑(CategoryTheory.Limits.pullback.fst f₁ f₂) ⁻¹' ↑hE.pointLocusFst =
+                  AlgebraicGeometry.Scheme.Modules.derivedSupp E ∩
+                    ⇑(CategoryTheory.Limits.pullback.snd f₁ f₂) ⁻¹' ↑hE.pointLocusSnd ∧
+                AlgebraicGeometry.Scheme.Modules.derivedSupp E ∩
+                    ⇑(CategoryTheory.Limits.pullback.fst f₁ f₂) ⁻¹' ↑hE.pointLocusFst =
+                  Set.range
+                    ⇑(CategoryTheory.Limits.pullback.lift hE.pointLocusFst.ι
+                        (CategoryTheory.CategoryStruct.comp φ.hom hE.pointLocusSnd.ι) ⋯)
+@DCAG.FieldKernels.IsPartnerKernel.exists_mem_derivedSupp_fst_eq : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [AlgebraicGeometry.IsProper f₁] [AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∀ {y : ↥Y₁},
+      IsClosed {y} →
+        ∃ v ∈ AlgebraicGeometry.Scheme.Modules.derivedSupp E,
+          IsClosed {v} ∧ (CategoryTheory.Limits.pullback.fst f₁ f₂) v = y
+@DCAG.FieldKernels.IsPartnerKernel.exists_mem_derivedSupp_snd_eq : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [AlgebraicGeometry.IsProper f₁] [AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∀ {y : ↥Y₂},
+      IsClosed {y} →
+        ∃ v ∈ AlgebraicGeometry.Scheme.Modules.derivedSupp E,
+          IsClosed {v} ∧ (CategoryTheory.Limits.pullback.snd f₁ f₂) v = y
+@DCAG.FieldKernels.IsPartnerKernel.invertibleCurveDegree_dualizingSheaf_eq_zero : ∀ {k : Type u_1} [inst : Field k]
+  [inst_1 : IsAlgClosed k] {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k}
+  {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [inst_2 : AlgebraicGeometry.IsProper f₁]
+  [inst_3 : AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∀ {y' : ↥Y₂} (hy' : IsClosed {y'}),
+      (have this := ⋯;
+        Dualizing.IsGorensteinLocalRing ↑(Y₂.presheaf.stalk y')) →
+        ∀ {C : AlgebraicGeometry.Scheme} (i : C ⟶ Y₁) [AlgebraicGeometry.IsIntegral Y₁]
+          [inst_5 : AlgebraicGeometry.IsClosedImmersion i]
+          [inst_6 : AlgebraicGeometry.IsCurve k (CategoryTheory.CategoryStruct.comp i f₁)],
+          (∀ (c : ↥C),
+              (DCAG.FieldKernels.fibreInclusionSnd f₁ f₂ hy') (i c) ∈ AlgebraicGeometry.Scheme.Modules.derivedSupp E) →
+            ∀ (N : C.Modules) [inst_7 : AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf ⋯ N]
+              (e :
+                (AlgebraicGeometry.dpull i).obj
+                    ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁)) ≅
+                  (DerivedCategory.singleFunctor C.Modules 0).obj N),
+              AlgebraicGeometry.invertibleCurveDegree k (CategoryTheory.CategoryStruct.comp i f₁) ⋯ N = 0
+@DCAG.FieldKernels.IsPartnerKernel.isConnected_preimage_fibreInclusion : ∀ {k : Type u_1} [inst : Field k]
+  [inst_1 : IsAlgClosed k] {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k}
+  {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [inst_2 : AlgebraicGeometry.IsProper f₁] [AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∀ {y : ↥Y₁} (hy : IsClosed {y}),
+      IsConnected (⇑(DCAG.FieldKernels.fibreInclusion f₁ f₂ hy) ⁻¹' AlgebraicGeometry.Scheme.Modules.derivedSupp E)
+@DCAG.FieldKernels.IsPartnerKernel.isConnected_preimage_fibreInclusionSnd : ∀ {k : Type u_1} [inst : Field k]
+  [inst_1 : IsAlgClosed k] {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k}
+  {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [AlgebraicGeometry.IsProper f₁] [inst_3 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∀ {y : ↥Y₂} (hy : IsClosed {y}),
+      IsConnected (⇑(DCAG.FieldKernels.fibreInclusionSnd f₁ f₂ hy) ⁻¹' AlgebraicGeometry.Scheme.Modules.derivedSupp E)
+@DCAG.FieldKernels.IsPartnerKernel.isEquivalenceOn_translationTransform : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  {G : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)} [inst_1 : CategoryTheory.GrpObj G]
+  [inst_2 : CategoryTheory.ModObj G (CategoryTheory.Over.mk f₁)] [inst_3 : AlgebraicGeometry.IsNoetherian Y₁]
+  [inst_4 : AlgebraicGeometry.IsNoetherian Y₂] [AlgebraicGeometry.IsProper f₁] [AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∀ (l : CategoryTheory.MonoidalCategoryStruct.tensorUnit (CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)) ⟶ G),
+      DCAG.CategoricalPreliminaries.IsEquivalenceOn (AlgebraicGeometry.boundedCoherentDerived Y₂)
+        (AlgebraicGeometry.boundedCoherentDerived Y₂) (DCAG.FieldKernels.translationTransform f₁ f₂ E l)
+@DCAG.FieldKernels.IsPartnerKernel.isGorensteinLocalRing_iff_of_mem_derivedSupp : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∀ {v : ↥(CategoryTheory.Limits.pullback f₁ f₂)},
+      v ∈ AlgebraicGeometry.Scheme.Modules.derivedSupp E →
+        have this := ⋯;
+        have this_1 := ⋯;
+        Dualizing.IsGorensteinLocalRing ↑(Y₁.presheaf.stalk ((CategoryTheory.Limits.pullback.fst f₁ f₂) v)) ↔
+          Dualizing.IsGorensteinLocalRing ↑(Y₂.presheaf.stalk ((CategoryTheory.Limits.pullback.snd f₁ f₂) v))
+@DCAG.FieldKernels.IsPartnerKernel.isGorensteinLocalRing_stalk_of_mem_fibre : ∀ {k : Type u_1} [inst : Field k]
+  [inst_1 : IsAlgClosed k] {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k}
+  {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [inst_2 : AlgebraicGeometry.IsProper f₁]
+  [inst_3 : AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∀ {y' : ↥Y₂} (hy' : IsClosed {y'}),
+      (have this := ⋯;
+        Dualizing.IsGorensteinLocalRing ↑(Y₂.presheaf.stalk y')) →
+        ∀ {y : ↥Y₁},
+          (DCAG.FieldKernels.fibreInclusionSnd f₁ f₂ hy') y ∈ AlgebraicGeometry.Scheme.Modules.derivedSupp E →
+            have this := ⋯;
+            Dualizing.IsGorensteinLocalRing ↑(Y₁.presheaf.stalk y)
+@DCAG.FieldKernels.IsPartnerKernel.isRelativelyPerfectOver : ∀ {S Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ S}
+  {f₂ : Y₂ ⟶ S} [AlgebraicGeometry.IsNoetherian S] [AlgebraicGeometry.IsProper f₁] [AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    DCAG.IntegralTransform.IsRelativelyPerfectOver (CategoryTheory.Limits.pullback.fst f₁ f₂) E ∧
+      DCAG.IntegralTransform.IsRelativelyPerfectOver (CategoryTheory.Limits.pullback.snd f₁ f₂) E
+@DCAG.FieldKernels.IsPartnerKernel.isRelativelyPerfectOver_leftKernel : ∀ {S Y₁ Y₂ : AlgebraicGeometry.Scheme}
+  {f₁ : Y₁ ⟶ S} {f₂ : Y₂ ⟶ S} [inst : AlgebraicGeometry.IsNoetherian S] [inst_1 : AlgebraicGeometry.IsProper f₁]
+  [inst_2 : AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    DCAG.IntegralTransform.IsRelativelyPerfectOver (CategoryTheory.Limits.pullback.fst f₁ f₂)
+        (DCAG.FieldKernels.leftKernel f₁ f₂ E) ∧
+      DCAG.IntegralTransform.IsRelativelyPerfectOver (CategoryTheory.Limits.pullback.snd f₁ f₂)
+        (DCAG.FieldKernels.leftKernel f₁ f₂ E)
+@DCAG.FieldKernels.IsPartnerKernel.isRelativelyPerfectOver_rightKernel : ∀ {S Y₁ Y₂ : AlgebraicGeometry.Scheme}
+  {f₁ : Y₁ ⟶ S} {f₂ : Y₂ ⟶ S} [inst : AlgebraicGeometry.IsNoetherian S] [inst_1 : AlgebraicGeometry.IsProper f₁]
+  [inst_2 : AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    DCAG.IntegralTransform.IsRelativelyPerfectOver (CategoryTheory.Limits.pullback.fst f₁ f₂)
+        (DCAG.FieldKernels.rightKernel f₁ f₂ E) ∧
+      DCAG.IntegralTransform.IsRelativelyPerfectOver (CategoryTheory.Limits.pullback.snd f₁ f₂)
+        (DCAG.FieldKernels.rightKernel f₁ f₂ E)
+@DCAG.FieldKernels.IsPartnerKernel.mem_pointLocusFst_iff : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules} (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E)
+  [IsAlgClosed k] {y : ↥Y₁},
+  IsClosed {y} →
+    (y ∈ hE.pointLocusFst ↔
+      ∃ y',
+        IsClosed {y'} ∧
+          ∃ m,
+            Nonempty
+              ((AlgebraicGeometry.fourierMukai f₁ f₂ E).obj (DCAG.CompleteIntersection.skyscraperObj Y₁ y) ≅
+                (CategoryTheory.shiftFunctor (DerivedCategory Y₂.Modules) m).obj
+                  (DCAG.CompleteIntersection.skyscraperObj Y₂ y')))
+@DCAG.FieldKernels.IsPartnerKernel.mem_pointLocusFst_of_forall_degree_ne_zero : ∀ {k : Type u_1} [inst : Field k]
+  [IsAlgClosed k] {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k}
+  {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [inst_2 : AlgebraicGeometry.IsProper f₁]
+  [inst_3 : AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules}
+  (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E) [AlgebraicGeometry.IsIntegral Y₁] {y : ↥Y₁},
+  IsClosed {y} →
+    (have this := ⋯;
+      Dualizing.IsGorensteinLocalRing ↑(Y₁.presheaf.stalk y)) →
+      (have this := ⋯;
+        ∀ (C : AlgebraicGeometry.Scheme) (i : C ⟶ Y₁) [inst_5 : AlgebraicGeometry.IsClosedImmersion i]
+          [inst_6 : AlgebraicGeometry.IsCurve k (CategoryTheory.CategoryStruct.comp i f₁)],
+          y ∈ Set.range ⇑i →
+            (∀ (c : ↥C), Dualizing.IsGorensteinLocalRing ↑(Y₁.presheaf.stalk (i c))) →
+              ∀ (N : C.Modules) [inst_7 : AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf ⋯ N],
+                Nonempty
+                    ((AlgebraicGeometry.dpull i).obj
+                        ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁)) ≅
+                      (DerivedCategory.singleFunctor C.Modules 0).obj N) →
+                  AlgebraicGeometry.invertibleCurveDegree k (CategoryTheory.CategoryStruct.comp i f₁) ⋯ N ≠ 0) →
+        y ∈ hE.pointLocusFst
+@DCAG.FieldKernels.IsPartnerKernel.mem_pointLocusSnd_iff : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules} (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E)
+  [IsAlgClosed k] {y : ↥Y₂},
+  IsClosed {y} →
+    (y ∈ hE.pointLocusSnd ↔
+      ∃ y',
+        IsClosed {y'} ∧
+          ∃ m,
+            Nonempty
+              ((AlgebraicGeometry.fourierMukai f₂ f₁
+                      (DCAG.FieldKernels.swapKernel f₁ f₂ (DCAG.FieldKernels.rightKernel f₁ f₂ E))).obj
+                  (DCAG.CompleteIntersection.skyscraperObj Y₂ y) ≅
+                (CategoryTheory.shiftFunctor (DerivedCategory Y₁.Modules) m).obj
+                  (DCAG.CompleteIntersection.skyscraperObj Y₁ y')))
+@DCAG.FieldKernels.IsPartnerKernel.nonempty_adjunction_leftKernel : ∀ {S Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ S}
+  {f₂ : Y₂ ⟶ S} [inst : AlgebraicGeometry.IsNoetherian S] [inst_1 : AlgebraicGeometry.IsProper f₁]
+  [inst_2 : AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules}
+  (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E),
+  Nonempty
+    (AlgebraicGeometry.quasiCoherentFourierMukai f₂ f₁
+        (DCAG.FieldKernels.swapKernel f₁ f₂ (DCAG.FieldKernels.leftKernel f₁ f₂ E)) ⋯ ⊣
+      AlgebraicGeometry.quasiCoherentFourierMukai f₁ f₂ E ⋯)
+@DCAG.FieldKernels.IsPartnerKernel.nonempty_adjunction_rightKernel : ∀ {S Y₁ Y₂ : AlgebraicGeometry.Scheme}
+  {f₁ : Y₁ ⟶ S} {f₂ : Y₂ ⟶ S} [inst : AlgebraicGeometry.IsNoetherian S] [inst_1 : AlgebraicGeometry.IsProper f₁]
+  [inst_2 : AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules}
+  (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E),
+  Nonempty
+    (AlgebraicGeometry.quasiCoherentFourierMukai f₁ f₂ E ⋯ ⊣
+      AlgebraicGeometry.quasiCoherentFourierMukai f₂ f₁
+        (DCAG.FieldKernels.swapKernel f₁ f₂ (DCAG.FieldKernels.rightKernel f₁ f₂ E)) ⋯)
+@DCAG.FieldKernels.IsPartnerKernel.nonempty_convolution_rightKernel_iso_diagonal : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    Nonempty
+      (AlgebraicGeometry.fourierMukaiConvolution f₁ f₂ f₁ E
+          (DCAG.FieldKernels.swapKernel f₁ f₂ (DCAG.FieldKernels.rightKernel f₁ f₂ E)) ≅
+        DCAG.CompleteIntersection.derivedPushforwardStructureSheaf (CategoryTheory.Limits.pullback.diagonal f₁))
+@DCAG.FieldKernels.IsPartnerKernel.nonempty_iso_dualizingSheaf_shift : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules} [AlgebraicGeometry.IsIntegral Y₁],
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    AlgebraicGeometry.IsCohenMacaulay Y₁ →
+      ∀ {d : ℕ},
+        topologicalKrullDim ↥Y₁ = ↑d →
+          ConnectedSpace ↥Y₂ ∧
+            AlgebraicGeometry.IsCohenMacaulay Y₂ ∧
+              TopologicalSpace.Equidimensional ↥Y₂ ∧
+                topologicalKrullDim ↥Y₂ = ↑d ∧
+                  Nonempty
+                      (DCAG.FieldKernels.dualizingComplex f₁ ≅
+                        (CategoryTheory.shiftFunctor (DerivedCategory Y₁.Modules) ↑d).obj
+                          ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁))) ∧
+                    Nonempty
+                      (DCAG.FieldKernels.dualizingComplex f₂ ≅
+                        (CategoryTheory.shiftFunctor (DerivedCategory Y₂.Modules) ↑d).obj
+                          ((DerivedCategory.singleFunctor Y₂.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₂)))
+@DCAG.FieldKernels.IsPartnerKernel.nonempty_iso_of_iso_on_boundedCoherentDerived : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [AlgebraicGeometry.IsProper f₁] [AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∀ {E' : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+      AlgebraicGeometry.boundedCoherentDerived (CategoryTheory.Limits.pullback f₁ f₂) E' →
+        Nonempty
+            ((AlgebraicGeometry.boundedCoherentDerived Y₁).ι.comp (AlgebraicGeometry.fourierMukai f₁ f₂ E') ≅
+              (AlgebraicGeometry.boundedCoherentDerived Y₁).ι.comp (AlgebraicGeometry.fourierMukai f₁ f₂ E)) →
+          Nonempty (E' ≅ E)
+@DCAG.FieldKernels.IsPartnerKernel.nonempty_leftKernel_iso_rightKernel : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    Nonempty (DCAG.FieldKernels.leftKernel f₁ f₂ E ≅ DCAG.FieldKernels.rightKernel f₁ f₂ E)
+@DCAG.FieldKernels.IsPartnerKernel.nonempty_quasiInverse_leftKernel_boundedCoherentDerived : ∀
+  {S Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ S} {f₂ : Y₂ ⟶ S} [inst : AlgebraicGeometry.IsNoetherian S]
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    Nonempty
+        ((AlgebraicGeometry.boundedCoherentDerived Y₁).ι.comp
+            ((AlgebraicGeometry.fourierMukai f₁ f₂ E).comp
+              (AlgebraicGeometry.fourierMukai f₂ f₁
+                (DCAG.FieldKernels.swapKernel f₁ f₂ (DCAG.FieldKernels.leftKernel f₁ f₂ E)))) ≅
+          (AlgebraicGeometry.boundedCoherentDerived Y₁).ι) ∧
+      Nonempty
+        ((AlgebraicGeometry.boundedCoherentDerived Y₂).ι.comp
+            ((AlgebraicGeometry.fourierMukai f₂ f₁
+                  (DCAG.FieldKernels.swapKernel f₁ f₂ (DCAG.FieldKernels.leftKernel f₁ f₂ E))).comp
+              (AlgebraicGeometry.fourierMukai f₁ f₂ E)) ≅
+          (AlgebraicGeometry.boundedCoherentDerived Y₂).ι)
+@DCAG.FieldKernels.IsPartnerKernel.nonempty_quasiInverse_rightKernel_boundedCoherentDerived : ∀
+  {S Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ S} {f₂ : Y₂ ⟶ S} [inst : AlgebraicGeometry.IsNoetherian S]
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    Nonempty
+        ((AlgebraicGeometry.boundedCoherentDerived Y₁).ι.comp
+            ((AlgebraicGeometry.fourierMukai f₁ f₂ E).comp
+              (AlgebraicGeometry.fourierMukai f₂ f₁
+                (DCAG.FieldKernels.swapKernel f₁ f₂ (DCAG.FieldKernels.rightKernel f₁ f₂ E)))) ≅
+          (AlgebraicGeometry.boundedCoherentDerived Y₁).ι) ∧
+      Nonempty
+        ((AlgebraicGeometry.boundedCoherentDerived Y₂).ι.comp
+            ((AlgebraicGeometry.fourierMukai f₂ f₁
+                  (DCAG.FieldKernels.swapKernel f₁ f₂ (DCAG.FieldKernels.rightKernel f₁ f₂ E))).comp
+              (AlgebraicGeometry.fourierMukai f₁ f₂ E)) ≅
+          (AlgebraicGeometry.boundedCoherentDerived Y₂).ι)
+@DCAG.FieldKernels.IsPartnerKernel.nonempty_relativeDual_rightKernel_iso : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    have this := ⋯;
+    have this_1 := ⋯;
+    Nonempty
+      (AlgebraicGeometry.Scheme.Hom.relativeDual (CategoryTheory.Limits.pullback.snd f₁ f₂)
+          (DCAG.FieldKernels.rightKernel f₁ f₂ E) ≅
+        E)
+@DCAG.FieldKernels.IsPartnerKernel.nonempty_rightKernel_convolution_iso_diagonal : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    Nonempty
+      (AlgebraicGeometry.fourierMukaiConvolution f₂ f₁ f₂
+          (DCAG.FieldKernels.swapKernel f₁ f₂ (DCAG.FieldKernels.rightKernel f₁ f₂ E)) E ≅
+        DCAG.CompleteIntersection.derivedPushforwardStructureSheaf (CategoryTheory.Limits.pullback.diagonal f₂))
+@DCAG.FieldKernels.IsPartnerKernel.nonempty_tensor_dualizingComplex_iso : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    Nonempty
+      (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                  (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+              E).obj
+          ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
+                (AlgebraicGeometry.LocallyRingedSpace.Hom.toShHom
+                  (AlgebraicGeometry.Scheme.Hom.toLRSHom (CategoryTheory.Limits.pullback.fst f₁ f₂)))).obj
+            (DCAG.FieldKernels.dualizingComplex f₁)) ≅
+        ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                  (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+              E).obj
+          ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
+                (AlgebraicGeometry.LocallyRingedSpace.Hom.toShHom
+                  (AlgebraicGeometry.Scheme.Hom.toLRSHom (CategoryTheory.Limits.pullback.snd f₁ f₂)))).obj
+            (DCAG.FieldKernels.dualizingComplex f₂)))
+@DCAG.FieldKernels.IsPartnerKernel.nonempty_tensor_dualizingSheaf_iso : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    AlgebraicGeometry.IsCohenMacaulay Y₁ →
+      TopologicalSpace.Equidimensional ↥Y₁ →
+        Nonempty
+          (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                      (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+                  E).obj
+              ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
+                ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁))) ≅
+            ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                      (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+                  E).obj
+              ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
+                ((DerivedCategory.singleFunctor Y₂.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₂))))
+@DCAG.FieldKernels.IsPartnerKernel.nonempty_translationTransform_mul_iso : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  {G : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)} [inst_1 : CategoryTheory.GrpObj G]
+  [inst_2 : CategoryTheory.ModObj G (CategoryTheory.Over.mk f₁)] [inst_3 : AlgebraicGeometry.IsNoetherian Y₁]
+  [inst_4 : AlgebraicGeometry.IsNoetherian Y₂] [AlgebraicGeometry.IsProper f₁] [AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∀ (l l' : CategoryTheory.MonoidalCategoryStruct.tensorUnit (CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)) ⟶ G),
+      Nonempty
+        ((AlgebraicGeometry.boundedCoherentDerived Y₂).ι.comp
+            (DCAG.FieldKernels.translationTransform f₁ f₂ E (l * l')) ≅
+          (AlgebraicGeometry.boundedCoherentDerived Y₂).ι.comp
+            ((DCAG.FieldKernels.translationTransform f₁ f₂ E l').comp
+              (DCAG.FieldKernels.translationTransform f₁ f₂ E l)))
+@DCAG.FieldKernels.IsPartnerKernel.nonempty_translationTransform_one_iso : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  (G : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)) [inst_1 : CategoryTheory.GrpObj G]
+  [inst_2 : CategoryTheory.ModObj G (CategoryTheory.Over.mk f₁)] [inst_3 : AlgebraicGeometry.IsNoetherian Y₁]
+  [inst_4 : AlgebraicGeometry.IsNoetherian Y₂] [AlgebraicGeometry.IsProper f₁] [AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    Nonempty
+      ((AlgebraicGeometry.boundedCoherentDerived Y₂).ι.comp (DCAG.FieldKernels.translationTransform f₁ f₂ E 1) ≅
+        (AlgebraicGeometry.boundedCoherentDerived Y₂).ι)
+@DCAG.FieldKernels.IsPartnerKernel.pointLocusFst : {k : Type u_1} →
+  [inst : Field k] →
+    {Y₁ Y₂ : AlgebraicGeometry.Scheme} →
+      {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} →
+        {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} →
+          [AlgebraicGeometry.IsProper f₂] →
+            {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules} →
+              DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E → Y₁.Opens
+@DCAG.FieldKernels.IsPartnerKernel.pointLocusSnd : {k : Type u_1} →
+  [inst : Field k] →
+    {Y₁ Y₂ : AlgebraicGeometry.Scheme} →
+      {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} →
+        {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} →
+          [AlgebraicGeometry.IsProper f₁] →
+            {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules} →
+              DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E → Y₂.Opens
+@DCAG.FieldKernels.IsPartnerKernel.ringKrullDim_stalk_eq_of_mem_derivedSupp : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∀ {v : ↥(CategoryTheory.Limits.pullback f₁ f₂)},
+      v ∈ AlgebraicGeometry.Scheme.Modules.derivedSupp E →
+        IsClosed {v} →
+          (have this := ⋯;
+            Dualizing.IsGorensteinLocalRing ↑(Y₁.presheaf.stalk ((CategoryTheory.Limits.pullback.fst f₁ f₂) v))) →
+            ringKrullDim ↑(Y₁.presheaf.stalk ((CategoryTheory.Limits.pullback.fst f₁ f₂) v)) =
+              ringKrullDim ↑(Y₂.presheaf.stalk ((CategoryTheory.Limits.pullback.snd f₁ f₂) v))
+@DCAG.FieldKernels.IsPartnerKernel.swapKernel_leftKernel : ∀ {S Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ S}
+  {f₂ : Y₂ ⟶ S} [inst : AlgebraicGeometry.IsNoetherian S] [inst_1 : AlgebraicGeometry.IsProper f₁]
+  [inst_2 : AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    DCAG.FieldKernels.IsPartnerKernel f₂ f₁ (DCAG.FieldKernels.swapKernel f₁ f₂ (DCAG.FieldKernels.leftKernel f₁ f₂ E))
+@DCAG.FieldKernels.IsPartnerKernel.swapKernel_rightKernel : ∀ {S Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ S}
+  {f₂ : Y₂ ⟶ S} [inst : AlgebraicGeometry.IsNoetherian S] [inst_1 : AlgebraicGeometry.IsProper f₁]
+  [inst_2 : AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    DCAG.FieldKernels.IsPartnerKernel f₂ f₁ (DCAG.FieldKernels.swapKernel f₁ f₂ (DCAG.FieldKernels.rightKernel f₁ f₂ E))
+@DCAG.FieldKernels.bijective_residue_comp_stalkMap_fst : ∀ {S U Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ S}
+  {f₂ : Y₂ ⟶ S} {i : U ⟶ Y₁} {φ : U ⟶ Y₂}
+  (w : CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁)
+  [AlgebraicGeometry.IsOpenImmersion i] (u : ↥U),
+  IsField ↑(U.presheaf.stalk u) →
+    Function.Bijective
+      ⇑((IsLocalRing.residue
+              ↑((CategoryTheory.Limits.pullback f₁ f₂).presheaf.stalk ((DCAG.FieldKernels.graphMap w) u))).comp
+          (CommRingCat.Hom.hom
+            (AlgebraicGeometry.Scheme.Hom.stalkMap (CategoryTheory.Limits.pullback.fst f₁ f₂)
+              ((DCAG.FieldKernels.graphMap w) u))))
+@DCAG.FieldKernels.bijective_residue_comp_stalkMap_snd : ∀ {S U Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ S}
+  {f₂ : Y₂ ⟶ S} {i : U ⟶ Y₁} {φ : U ⟶ Y₂}
+  (w : CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁)
+  [AlgebraicGeometry.IsOpenImmersion i] [AlgebraicGeometry.IsOpenImmersion φ] (u : ↥U),
+  IsField ↑(U.presheaf.stalk u) →
+    Function.Bijective
+      ⇑((IsLocalRing.residue
+              ↑((CategoryTheory.Limits.pullback f₁ f₂).presheaf.stalk ((DCAG.FieldKernels.graphMap w) u))).comp
+          (CommRingCat.Hom.hom
+            (AlgebraicGeometry.Scheme.Hom.stalkMap (CategoryTheory.Limits.pullback.snd f₁ f₂)
+              ((DCAG.FieldKernels.graphMap w) u))))
+@DCAG.FieldKernels.bijective_tensorStalkProduct_dualizingSheaf : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules} {U : AlgebraicGeometry.Scheme}
+  [inst_3 : AlgebraicGeometry.IsIntegral U] {i : U ⟶ Y₁} {φ : U ⟶ Y₂} [AlgebraicGeometry.IsOpenImmersion i]
+  [AlgebraicGeometry.IsOpenImmersion φ]
+  (w : CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁) {L : U.Modules}
+  {s : LocallyConstant ↥U ℤ},
+  AlgebraicGeometry.IsCohenMacaulay Y₁ →
+    TopologicalSpace.Equidimensional ↥Y₁ →
+      AlgebraicGeometry.IsCohenMacaulay Y₂ →
+        TopologicalSpace.Equidimensional ↥Y₂ →
+          AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf ⋯ L →
+            ∀
+              (e :
+                (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
+                  (AlgebraicGeometry.dpush (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj
+                    (L.locallyConstantShift s)),
+              Function.Bijective
+                  ⇑(AlgebraicGeometry.Scheme.Hom.tensorStalkProduct (CategoryTheory.Limits.pullback.fst f₁ f₂)
+                      ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U)) E (DCAG.FieldKernels.dualizingSheaf f₁)
+                      (-s (genericPoint ↥U))) ∧
+                Function.Bijective
+                  ⇑(AlgebraicGeometry.Scheme.Hom.tensorStalkProduct (CategoryTheory.Limits.pullback.snd f₁ f₂)
+                      ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U)) E (DCAG.FieldKernels.dualizingSheaf f₂)
+                      (-s (genericPoint ↥U)))
+@DCAG.FieldKernels.convolutionAssoc : {k : Type u_1} →
+  [inst : Field k] →
+    {Z₁ Z₂ Z₃ Z₄ : AlgebraicGeometry.Scheme} →
+      (f₁ : Z₁ ⟶ AlgebraicGeometry.Spec ↧k) →
+        (f₂ : Z₂ ⟶ AlgebraicGeometry.Spec ↧k) →
+          (f₃ : Z₃ ⟶ AlgebraicGeometry.Spec ↧k) →
+            (f₄ : Z₄ ⟶ AlgebraicGeometry.Spec ↧k) →
+              [inst_1 : AlgebraicGeometry.QuasiCompact f₁] →
+                [inst_2 : AlgebraicGeometry.IsSeparated f₁] →
+                  [inst_3 : AlgebraicGeometry.QuasiCompact f₂] →
+                    [inst_4 : AlgebraicGeometry.IsSeparated f₂] →
+                      [inst_5 : AlgebraicGeometry.QuasiCompact f₃] →
+                        [inst_6 : AlgebraicGeometry.IsSeparated f₃] →
+                          [inst_7 : AlgebraicGeometry.QuasiCompact f₄] →
+                            [inst_8 : AlgebraicGeometry.IsSeparated f₄] →
+                              CategoryTheory.bifunctorComp₁₂ (AlgebraicGeometry.convolutionBifunctor f₁ f₂ f₃)
+                                  (AlgebraicGeometry.convolutionBifunctor f₁ f₃ f₄) ≅
+                                CategoryTheory.bifunctorComp₂₃ (AlgebraicGeometry.convolutionBifunctor f₁ f₂ f₄)
+                                  (AlgebraicGeometry.convolutionBifunctor f₂ f₃ f₄)
+@DCAG.FieldKernels.convolutionDiagonal : {k : Type u_1} →
+  [inst : Field k] →
+    {Z₁ Z₂ : AlgebraicGeometry.Scheme} →
+      (f₁ : Z₁ ⟶ AlgebraicGeometry.Spec ↧k) →
+        (f₂ : Z₂ ⟶ AlgebraicGeometry.Spec ↧k) →
+          [inst_1 : AlgebraicGeometry.QuasiCompact f₁] →
+            [inst_2 : AlgebraicGeometry.IsSeparated f₁] →
+              [inst_3 : AlgebraicGeometry.QuasiCompact f₂] →
+                [inst_4 : AlgebraicGeometry.IsSeparated f₂] →
+                  (AlgebraicGeometry.convolutionBifunctor f₁ f₁ f₂).obj
+                      { obj := AlgebraicGeometry.diagonalKernel f₁, property := ⋯ } ≅
+                    CategoryTheory.Functor.id
+                      (AlgebraicGeometry.QuasicoherentDerivedCategory (CategoryTheory.Limits.pullback f₁ f₂))
+@DCAG.FieldKernels.diagonalConvolution : {k : Type u_1} →
+  [inst : Field k] →
+    {Z₁ Z₂ : AlgebraicGeometry.Scheme} →
+      (f₁ : Z₁ ⟶ AlgebraicGeometry.Spec ↧k) →
+        (f₂ : Z₂ ⟶ AlgebraicGeometry.Spec ↧k) →
+          [inst_1 : AlgebraicGeometry.QuasiCompact f₁] →
+            [inst_2 : AlgebraicGeometry.IsSeparated f₁] →
+              [inst_3 : AlgebraicGeometry.QuasiCompact f₂] →
+                [inst_4 : AlgebraicGeometry.IsSeparated f₂] →
+                  (AlgebraicGeometry.convolutionBifunctor f₁ f₂ f₂).flip.obj
+                      { obj := AlgebraicGeometry.diagonalKernel f₂, property := ⋯ } ≅
+                    CategoryTheory.Functor.id
+                      (AlgebraicGeometry.QuasicoherentDerivedCategory (CategoryTheory.Limits.pullback f₁ f₂))
+@DCAG.FieldKernels.dualizingSheafIsoCanonicalForms : {k : Type u_1} →
+  [inst : Field k] →
+    {Z : AlgebraicGeometry.Scheme} →
+      (f : Z ⟶ AlgebraicGeometry.Spec ↧k) →
+        [inst_1 : AlgebraicGeometry.IsIntegral Z] →
+          [inst_2 : AlgebraicGeometry.IsProper f] →
+            {d : ℕ} →
+              [PerfectField k] →
+                [AlgebraicGeometry.IsNormal Z] →
+                  topologicalKrullDim ↥Z = ↑d →
+                    (DCAG.FieldKernels.dualizingSheaf f ≅
+                      AlgebraicGeometry.Scheme.genericSubsheaf (AlgebraicGeometry.Scheme.canonicalForms k f d))
+@DCAG.FieldKernels.existsUnique_addEquiv_stalk_dualizingSheaf : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules} {U : AlgebraicGeometry.Scheme}
+  [inst_3 : AlgebraicGeometry.IsIntegral U] {i : U ⟶ Y₁} {φ : U ⟶ Y₂} [inst_4 : AlgebraicGeometry.IsOpenImmersion i]
+  [inst_5 : AlgebraicGeometry.IsOpenImmersion φ]
+  (w : CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁) {L : U.Modules}
+  {s : LocallyConstant ↥U ℤ},
+  AlgebraicGeometry.IsCohenMacaulay Y₁ →
+    TopologicalSpace.Equidimensional ↥Y₁ →
+      AlgebraicGeometry.IsCohenMacaulay Y₂ →
+        TopologicalSpace.Equidimensional ↥Y₂ →
+          AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf ⋯ L →
+            ∀
+              (e :
+                (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
+                  (AlgebraicGeometry.dpush (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj
+                    (L.locallyConstantShift s))
+              (θ :
+                ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                            (AlgebraicGeometry.SheafedSpace.sheaf
+                              (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+                        E).obj
+                    ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
+                      ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁))) ≅
+                  ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                            (AlgebraicGeometry.SheafedSpace.sheaf
+                              (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+                        E).obj
+                    ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
+                      ((DerivedCategory.singleFunctor Y₂.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₂)))),
+              ∃! ψ,
+                (∀
+                    (c :
+                      ↑(Y₁.presheaf.stalk
+                          ((CategoryTheory.Limits.pullback.fst f₁ f₂)
+                            ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U)))))
+                    (x :
+                      ↑((DCAG.ModuleSkyscraper.modulesStalkFunctor Y₁
+                              ((CategoryTheory.Limits.pullback.fst f₁ f₂)
+                                ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U)))).obj
+                          (DCAG.FieldKernels.dualizingSheaf f₁))),
+                    ψ (c • x) =
+                      (DCAG.FieldKernels.graphStalkEquivSnd w (genericPoint ↥U)).symm
+                          ((DCAG.FieldKernels.graphStalkEquivFst w (genericPoint ↥U)) c) •
+                        ψ x) ∧
+                  ∀
+                    (a :
+                      ↑((DerivedCategory.homologyFunctor
+                              (ModuleCat
+                                ↑((CategoryTheory.Limits.pullback f₁ f₂).presheaf.stalk
+                                    ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U))))
+                              (-s (genericPoint ↥U))).obj
+                          ((AlgebraicGeometry.derivedStalkFunctor
+                                ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U))).obj
+                            E)))
+                    (x :
+                      ↑((DCAG.ModuleSkyscraper.modulesStalkFunctor Y₁
+                              ((CategoryTheory.Limits.pullback.fst f₁ f₂)
+                                ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U)))).obj
+                          (DCAG.FieldKernels.dualizingSheaf f₁))),
+                    (CategoryTheory.ConcreteCategory.hom
+                          ((DerivedCategory.homologyFunctor
+                                (ModuleCat
+                                  ↑((CategoryTheory.Limits.pullback f₁ f₂).presheaf.stalk
+                                      ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U))))
+                                (-s (genericPoint ↥U) + 0)).map
+                            ((AlgebraicGeometry.derivedStalkFunctor
+                                  ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U))).map
+                              θ.hom)))
+                        (AlgebraicGeometry.Scheme.Hom.stalkProduct (CategoryTheory.Limits.pullback.fst f₁ f₂)
+                          ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U)) E (DCAG.FieldKernels.dualizingSheaf f₁)
+                          (-s (genericPoint ↥U)) a x) =
+                      AlgebraicGeometry.Scheme.Hom.stalkProduct (CategoryTheory.Limits.pullback.snd f₁ f₂)
+                        ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U)) E (DCAG.FieldKernels.dualizingSheaf f₂)
+                        (-s (genericPoint ↥U)) a (ψ x)
+@DCAG.FieldKernels.exists_dualizingSheaf_hom_genericSheaf : ∀ {k : Type u_1} [inst : Field k]
+  {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsIntegral Z]
+  [inst_2 : AlgebraicGeometry.IsProper f] {d : ℕ} [PerfectField k] [AlgebraicGeometry.IsNormal Z],
+  topologicalKrullDim ↥Z = ↑d →
+    ∃ φ,
+      ∀ (U : Z.Opens),
+        Function.Injective ⇑(CategoryTheory.ConcreteCategory.hom (AlgebraicGeometry.Scheme.Modules.Hom.app φ U)) ∧
+          ∀ (s : ↑((Z.genericSheaf ↥(⋀[↑Z.functionField]^d Ω[↑Z.functionField⁄k])).presheaf.obj (Opposite.op U))),
+            s ∈ Set.range ⇑(CategoryTheory.ConcreteCategory.hom (AlgebraicGeometry.Scheme.Modules.Hom.app φ U)) ↔
+              s ∈ (AlgebraicGeometry.Scheme.canonicalForms k f d).obj (Opposite.op U)
+@DCAG.FieldKernels.exists_isInvertible_derivedPullback_dualizingSheaf_iso : ∀ {k : Type u_1} [inst : Field k]
+  {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsSeparated f]
+  [inst_2 : AlgebraicGeometry.LocallyOfFiniteType f] [inst_3 : AlgebraicGeometry.QuasiCompact f]
+  [inst_4 : AlgebraicGeometry.IsLocallyNoetherian Z] [AlgebraicGeometry.IsIntegral Z],
+  ∃ L,
+    AlgebraicGeometry.SheafOfModules.IsInvertible (↑(DCAG.FieldKernels.fieldGorensteinLocus f)).presheaf ⋯ L ∧
+      Nonempty
+          ((AlgebraicGeometry.Scheme.Modules.derivedPullbackModules (DCAG.FieldKernels.fieldGorensteinLocus f).ι).obj
+              ((DerivedCategory.singleFunctor Z.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f)) ≅
+            (DerivedCategory.singleFunctor (↑(DCAG.FieldKernels.fieldGorensteinLocus f)).Modules 0).obj L) ∧
+        Nonempty
+          ((AlgebraicGeometry.Scheme.Modules.derivedPullbackModules (DCAG.FieldKernels.fieldGorensteinLocus f).ι).obj
+              (DCAG.FieldKernels.dualizingComplex f) ≅
+            (CategoryTheory.shiftFunctor (DerivedCategory (↑(DCAG.FieldKernels.fieldGorensteinLocus f)).Modules)
+                  ↑(DCAG.Duality.natDim Z)).obj
+              ((AlgebraicGeometry.Scheme.Modules.derivedPullbackModules
+                    (DCAG.FieldKernels.fieldGorensteinLocus f).ι).obj
+                ((DerivedCategory.singleFunctor Z.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f))))
+@DCAG.FieldKernels.exists_isInvertible_dualizingSheaf_iso_of_isGorenstein : ∀ {k : Type u_1} [inst : Field k]
+  {Z C : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsSeparated f]
+  [inst_2 : AlgebraicGeometry.LocallyOfFiniteType f] [inst_3 : AlgebraicGeometry.QuasiCompact f]
+  [inst_4 : AlgebraicGeometry.IsLocallyNoetherian Z] [AlgebraicGeometry.IsIntegral Z] (i : C ⟶ Z),
+  (∀ (c : ↥C), Dualizing.IsGorensteinLocalRing ↑(Z.presheaf.stalk (i c))) →
+    ∃ N,
+      AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf ⋯ N ∧
+        Nonempty
+          ((AlgebraicGeometry.dpull i).obj
+              ((DerivedCategory.singleFunctor Z.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f)) ≅
+            (DerivedCategory.singleFunctor C.Modules 0).obj N)
+DCAG.FieldKernels.exists_isPartnerKernel_isNormal_not_isNormal : ∀ (k : Type u_1) [inst : Field k] [IsAlgClosed k],
+  2 ≠ 0 →
+    3 ≠ 0 →
+      ∃ Y₁ Y₂ f₁ f₂,
+        ∃ (_ : AlgebraicGeometry.IsProper f₁) (x : AlgebraicGeometry.IsProper f₂),
+          ∃ E,
+            ∃ (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E),
+              (AlgebraicGeometry.IsVariety k f₁ ∧
+                  DCAG.HProjective.IsHProjective f₁ ∧
+                    topologicalKrullDim ↥Y₁ = 2 ∧ AlgebraicGeometry.Scheme.IsLocalCompleteIntersectionOver k f₁) ∧
+                (AlgebraicGeometry.IsVariety k f₂ ∧
+                    DCAG.HProjective.IsHProjective f₂ ∧
+                      topologicalKrullDim ↥Y₂ = 2 ∧ AlgebraicGeometry.Scheme.IsLocalCompleteIntersectionOver k f₂) ∧
+                  AlgebraicGeometry.IsNormal Y₁ ∧ ¬AlgebraicGeometry.IsNormal Y₂ ∧ (↑hE.pointLocusFst).Nonempty
+DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : ∀ (k : Type u_1) [inst : Field k]
+  [IsAlgClosed k],
+  2 ≠ 0 →
+    3 ≠ 0 →
+      ∃ Y₁ Y₂ f₁ f₂,
+        ∃ (_ : AlgebraicGeometry.IsProper f₁) (x : AlgebraicGeometry.IsProper f₂) (x_1 :
+          AlgebraicGeometry.IsVariety k f₁),
+          ∃ E,
+            ∃ (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E),
+              DCAG.HProjective.IsHProjective f₁ ∧
+                topologicalKrullDim ↥Y₁ = 2 ∧
+                  AlgebraicGeometry.IsNormal Y₁ ∧
+                    AlgebraicGeometry.Scheme.IsLocalCompleteIntersectionOver k f₁ ∧
+                      AlgebraicGeometry.IsCohenMacaulay Y₁ ∧
+                        (↑hE.pointLocusFst).Nonempty ∧
+                          ¬AlgebraicGeometry.IsNormal Y₂ ∧
+                            ¬AlgebraicGeometry.Scheme.HasPseudoRationalSingularities k f₁ 2
+@DCAG.FieldKernels.exists_isToricVariety : ∀ {k : Type u_1} [inst : Field k] [IsAlgClosed k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_2 : AlgebraicGeometry.IsProper f₁] [inst_3 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules} (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E)
+  {T : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)} [inst_4 : CategoryTheory.GrpObj T] [DCAG.Toric.IsSplitTorus k T]
+  [inst_6 : CategoryTheory.ModObj T (CategoryTheory.Over.mk f₁)] (i : T ⟶ CategoryTheory.Over.mk f₁)
+  [DCAG.Toric.IsToricVariety i],
+  ∃ φ x,
+    ∃ (h₁ : DCAG.Toric.IsStable T hE.pointLocusFst) (h₂ : DCAG.Toric.IsStable T hE.pointLocusSnd) (hT :
+      Set.range ⇑(CategoryTheory.Over.Hom.left i) ⊆ ↑hE.pointLocusFst),
+      DCAG.Toric.IsToricVariety
+          (CategoryTheory.CategoryStruct.comp (DCAG.Toric.liftOverOpen i hE.pointLocusFst hT)
+            (CategoryTheory.CategoryStruct.comp φ.hom (DCAG.Toric.overOpenι hE.pointLocusSnd))) ∧
+        Dense ↑hE.pointLocusFst ∧
+          Dense ↑hE.pointLocusSnd ∧
+            CategoryTheory.IsModHom T φ.hom ∧
+              ∀ (y : ↥↑hE.pointLocusFst),
+                IsClosed {y} →
+                  ∃ m,
+                    Nonempty
+                      ((AlgebraicGeometry.fourierMukai f₁ f₂ E).obj
+                          (DCAG.CompleteIntersection.skyscraperObj Y₁ (hE.pointLocusFst.ι y)) ≅
+                        (CategoryTheory.shiftFunctor (DerivedCategory Y₂.Modules) m).obj
+                          (DCAG.CompleteIntersection.skyscraperObj Y₂
+                            (hE.pointLocusSnd.ι ((CategoryTheory.Over.Hom.left φ.hom) y))))
+@DCAG.FieldKernels.exists_isToricVariety_fieldExtension : ∀ {k : Type u_1} [inst : Field k] (K : Type u_1)
+  [inst_1 : Field K] [inst_2 : Algebra k K] [IsAlgClosure k K] {Y₁ Y₂ : AlgebraicGeometry.Scheme}
+  {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [AlgebraicGeometry.IsProper f₁]
+  [AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∀ {T' : CategoryTheory.Over (AlgebraicGeometry.Spec ↧K)} [inst_6 : CategoryTheory.GrpObj T']
+      [DCAG.Toric.IsSplitTorus K T']
+      [a₁ : CategoryTheory.ModObj T' ((DCAG.Toric.fieldExtension K).obj (CategoryTheory.Over.mk f₁))]
+      (i : T' ⟶ (DCAG.Toric.fieldExtension K).obj (CategoryTheory.Over.mk f₁)) [hi : DCAG.Toric.IsToricVariety i],
+      ∃ x j, DCAG.Toric.IsToricVariety j
+@DCAG.FieldKernels.exists_iso_of_isArithmeticToric : ∀ {k : Type u_1} [inst : Field k] (K : Type u_1) [inst_1 : Field K]
+  [inst_2 : Algebra k K] [IsAlgClosure k K] {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k}
+  {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [inst_4 : AlgebraicGeometry.IsProper f₁]
+  [inst_5 : AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules}
+  (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E),
+  DCAG.Toric.IsArithmeticToric K (CategoryTheory.Over.mk f₁) →
+    Dense ↑hE.pointLocusFst ∧
+      Dense ↑hE.pointLocusSnd ∧
+        ∃ φ L,
+          ∃ (_ : AlgebraicGeometry.SheafOfModules.IsInvertible (↑hE.pointLocusFst).presheaf ⋯ L),
+            ∃ m,
+              Nonempty
+                  ((AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
+                    (AlgebraicGeometry.dpush
+                          (CategoryTheory.Limits.pullback.lift (CategoryTheory.CategoryStruct.id ↑hE.pointLocusFst)
+                            (CategoryTheory.Over.Hom.left
+                              (CategoryTheory.CategoryStruct.comp φ.hom (DCAG.Toric.overOpenι hE.pointLocusSnd)))
+                            ⋯)).obj
+                      ((CategoryTheory.shiftFunctor (DerivedCategory (↑hE.pointLocusFst).Modules) m).obj
+                        ((DerivedCategory.singleFunctor (↑hE.pointLocusFst).Modules 0).obj L))) ∧
+                (∃ φ',
+                    DCAG.Toric.IsBaseChangeOf K φ.hom φ'.hom ∧
+                      ∀ (T' : CategoryTheory.Over (AlgebraicGeometry.Spec ↧K)) [inst_6 : CategoryTheory.GrpObj T']
+                        [DCAG.Toric.IsSplitTorus K T']
+                        [inst_8 :
+                          CategoryTheory.ModObj T' ((DCAG.Toric.fieldExtension K).obj (CategoryTheory.Over.mk f₁))]
+                        (i : T' ⟶ (DCAG.Toric.fieldExtension K).obj (CategoryTheory.Over.mk f₁))
+                        [DCAG.Toric.IsToricVariety i],
+                        ∃ x j,
+                          ∃ (h₁ :
+                            DCAG.Toric.IsStable T'
+                              ((TopologicalSpace.Opens.map
+                                    (DCAG.Toric.fieldExtensionProj K (CategoryTheory.Over.mk f₁)).base).obj
+                                hE.pointLocusFst))
+                            (h₂ :
+                            DCAG.Toric.IsStable T'
+                              ((TopologicalSpace.Opens.map
+                                    (DCAG.Toric.fieldExtensionProj K (CategoryTheory.Over.mk f₂)).base).obj
+                                hE.pointLocusSnd)),
+                            DCAG.Toric.IsToricVariety j ∧ CategoryTheory.IsModHom T' φ'.hom) ∧
+                  ∀ (T : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)) [inst_6 : CategoryTheory.GrpObj T]
+                    [DCAG.Toric.IsTorus K T] [inst_8 : CategoryTheory.ModObj T (CategoryTheory.Over.mk f₁)],
+                    DCAG.Toric.IsArithmeticToricVariety K T (CategoryTheory.Over.mk f₁) →
+                      ∃ x,
+                        ∃ (h₁ : DCAG.Toric.IsStable T hE.pointLocusFst) (h₂ : DCAG.Toric.IsStable T hE.pointLocusSnd),
+                          DCAG.Toric.IsArithmeticToricVariety K T (CategoryTheory.Over.mk f₂) ∧
+                            CategoryTheory.IsModHom T φ.hom
+@DCAG.FieldKernels.exists_iso_pushforward_graph : ∀ {k : Type u_1} [inst : Field k] [inst_1 : IsAlgClosed k]
+  {Z Y : AlgebraicGeometry.Scheme} (a : Z ⟶ AlgebraicGeometry.Spec ↧k) (b : Y ⟶ AlgebraicGeometry.Spec ↧k)
+  [inst_2 : AlgebraicGeometry.LocallyOfFiniteType a] [AlgebraicGeometry.QuasiCompact a] [AlgebraicGeometry.IsProper b]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback a b).Modules},
+  AlgebraicGeometry.boundedCoherentDerived (CategoryTheory.Limits.pullback a b) E →
+    ∀ (y : { z // IsClosed {z} } → ↥Y),
+      (∀ (z : { z // IsClosed {z} }), IsClosed {y z}) →
+        ∀ (m : { z // IsClosed {z} } → ℤ),
+          (∀ (z : { z // IsClosed {z} }),
+              Nonempty
+                ((AlgebraicGeometry.dpull (DCAG.FieldKernels.fibreInclusion a b ⋯)).obj E ≅
+                  (CategoryTheory.shiftFunctor (DerivedCategory Y.Modules) (m z)).obj
+                    (DCAG.CompleteIntersection.skyscraperObj Y (y z)))) →
+            ∃ g,
+              ∃ (w : CategoryTheory.CategoryStruct.comp g b = a),
+                ∃ L s,
+                  AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf ⋯ L ∧
+                    (∀ (z : { z // IsClosed {z} }), g ↑z = y z ∧ s ↑z = m z) ∧
+                      Nonempty
+                        (E ≅
+                          (AlgebraicGeometry.dpush
+                                (CategoryTheory.Limits.pullback.lift (CategoryTheory.CategoryStruct.id Z) g ⋯)).obj
+                            (L.locallyConstantShift s))
+@DCAG.FieldKernels.exists_iso_pushforward_graph_of_baseChange : ∀ {k : Type u_1} [inst : Field k] (k' : Type u_1)
+  [inst_1 : Field k'] [inst_2 : Algebra k k'] {Z Y : AlgebraicGeometry.Scheme} (a : Z ⟶ AlgebraicGeometry.Spec ↧k)
+  (b : Y ⟶ AlgebraicGeometry.Spec ↧k) [AlgebraicGeometry.QuasiCompact b] [AlgebraicGeometry.IsSeparated b]
+  (E : DerivedCategory (CategoryTheory.Limits.pullback a b).Modules),
+  AlgebraicGeometry.boundedCoherentDerived (CategoryTheory.Limits.pullback a b) E →
+    ∀
+      (g' :
+        CategoryTheory.Limits.pullback a (DCAG.FieldKernels.fieldExtensionMap k k') ⟶
+          CategoryTheory.Limits.pullback b (DCAG.FieldKernels.fieldExtensionMap k k'))
+      (w' :
+        CategoryTheory.CategoryStruct.comp g'
+            (CategoryTheory.Limits.pullback.snd b (DCAG.FieldKernels.fieldExtensionMap k k')) =
+          CategoryTheory.Limits.pullback.snd a (DCAG.FieldKernels.fieldExtensionMap k k'))
+      (L' : (CategoryTheory.Limits.pullback a (DCAG.FieldKernels.fieldExtensionMap k k')).Modules),
+      AlgebraicGeometry.SheafOfModules.IsInvertible
+          (CategoryTheory.Limits.pullback a (DCAG.FieldKernels.fieldExtensionMap k k')).presheaf ⋯ L' →
+        ∀ (m : ℤ),
+          Nonempty
+              ((AlgebraicGeometry.Scheme.Modules.derivedPullbackModules
+                      (DCAG.FieldKernels.productBaseChangeProj k' a b)).obj
+                  E ≅
+                (AlgebraicGeometry.derivedPushforwardModules
+                      (CategoryTheory.Limits.pullback.lift
+                        (CategoryTheory.CategoryStruct.id
+                          (CategoryTheory.Limits.pullback a (DCAG.FieldKernels.fieldExtensionMap k k')))
+                        g' ⋯)).obj
+                  ((CategoryTheory.shiftFunctor
+                        (DerivedCategory
+                          (CategoryTheory.Limits.pullback a (DCAG.FieldKernels.fieldExtensionMap k k')).Modules)
+                        m).obj
+                    (DCAG.FieldKernels.inDegreeZero L'))) →
+            ∃ g,
+              ∃ (w : CategoryTheory.CategoryStruct.comp g b = a),
+                ∃ L,
+                  CategoryTheory.Over.Hom.left ((DCAG.Toric.fieldExtension k').map (CategoryTheory.Over.homMk g w)) =
+                      g' ∧
+                    AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf ⋯ L ∧
+                      Nonempty
+                        (E ≅
+                          (AlgebraicGeometry.derivedPushforwardModules
+                                (CategoryTheory.Limits.pullback.lift (CategoryTheory.CategoryStruct.id Z) g ⋯)).obj
+                            ((CategoryTheory.shiftFunctor (DerivedCategory Z.Modules) m).obj
+                              (DCAG.FieldKernels.inDegreeZero L)))
+@DCAG.FieldKernels.exists_iso_translationTransform_skyscraperObj : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} (f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k) (f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k)
+  [AlgebraicGeometry.IsProper f₁] [AlgebraicGeometry.IsProper f₂]
+  (E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules) [inst_3 : AlgebraicGeometry.IsNoetherian Y₁]
+  [inst_4 : AlgebraicGeometry.IsNoetherian Y₂] [AlgebraicGeometry.IsNoetherian (CategoryTheory.Limits.pullback f₁ f₂)]
+  (G : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)) [inst_6 : CategoryTheory.GrpObj G]
+  [inst_7 : CategoryTheory.ModObj G (CategoryTheory.Over.mk f₁)] [IsAlgClosed k] [AlgebraicGeometry.Smooth G.hom]
+  [AlgebraicGeometry.QuasiCompact G.hom],
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    ∃ A,
+      AlgebraicGeometry.boundedCoherentDerived
+          (CategoryTheory.Limits.pullback
+            (CategoryTheory.MonoidalCategoryStruct.tensorObj G (CategoryTheory.Over.mk f₂)).hom f₂)
+          A ∧
+        ∀ (l : CategoryTheory.MonoidalCategoryStruct.tensorUnit (CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)) ⟶ G)
+          (y :
+            CategoryTheory.MonoidalCategoryStruct.tensorUnit (CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)) ⟶
+              CategoryTheory.Over.mk f₂),
+          Nonempty
+            ((AlgebraicGeometry.dpull
+                    (DCAG.FieldKernels.pointInclusion (CategoryTheory.CartesianMonoidalCategory.lift l y) f₂)).obj
+                A ≅
+              (DCAG.FieldKernels.translationTransform f₁ f₂ E l).obj
+                (DCAG.CompleteIntersection.skyscraperObj Y₂ (AlgebraicGeometry.Over.imagePoint y)))
+@DCAG.FieldKernels.exists_modObj_forall_iso : ∀ {k : Type u_1} [inst : Field k] {Y₁ Y₂ : AlgebraicGeometry.Scheme}
+  (f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k) (f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsProper f₁]
+  [inst_2 : AlgebraicGeometry.IsProper f₂] (E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules)
+  (G : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)) [inst_3 : CategoryTheory.GrpObj G]
+  [inst_4 : CategoryTheory.ModObj G (CategoryTheory.Over.mk f₁)] [inst_5 : AlgebraicGeometry.IsNoetherian Y₁]
+  [inst_6 : AlgebraicGeometry.IsNoetherian Y₂] [IsAlgClosed k] [AlgebraicGeometry.Smooth G.hom]
+  [AlgebraicGeometry.QuasiCompact G.hom] [ConnectedSpace ↥G.left] [AlgebraicGeometry.IsReduced Y₂]
+  (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E),
+  ∃ x,
+    (∀ (l : CategoryTheory.MonoidalCategoryStruct.tensorUnit (CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)) ⟶ G)
+        (y :
+          CategoryTheory.MonoidalCategoryStruct.tensorUnit (CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)) ⟶
+            CategoryTheory.Over.mk f₂),
+        Nonempty
+          ((DCAG.FieldKernels.translationTransform f₁ f₂ E l).obj
+              (DCAG.CompleteIntersection.skyscraperObj Y₂ (AlgebraicGeometry.Over.imagePoint y)) ≅
+            DCAG.CompleteIntersection.skyscraperObj Y₂
+              (AlgebraicGeometry.Over.imagePoint
+                (CategoryTheory.CategoryStruct.comp y
+                  (CategoryTheory.ModObj.translate (CategoryTheory.Over.mk f₂) l))))) ∧
+      ∃ (h₁ : DCAG.Toric.IsStable G hE.pointLocusFst) (h₂ : DCAG.Toric.IsStable G hE.pointLocusSnd),
+        ∀ (φ : DCAG.Toric.overOpen hE.pointLocusFst ⟶ DCAG.Toric.overOpen hE.pointLocusSnd),
+          (∀
+              (y :
+                CategoryTheory.MonoidalCategoryStruct.tensorUnit (CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)) ⟶
+                  DCAG.Toric.overOpen hE.pointLocusFst),
+              ∃ m,
+                Nonempty
+                  ((AlgebraicGeometry.fourierMukai f₁ f₂ E).obj
+                      (DCAG.CompleteIntersection.skyscraperObj Y₁
+                        (AlgebraicGeometry.Over.imagePoint
+                          (CategoryTheory.CategoryStruct.comp y (DCAG.Toric.overOpenι hE.pointLocusFst)))) ≅
+                    (CategoryTheory.shiftFunctor (DerivedCategory Y₂.Modules) m).obj
+                      (DCAG.CompleteIntersection.skyscraperObj Y₂
+                        (AlgebraicGeometry.Over.imagePoint
+                          (CategoryTheory.CategoryStruct.comp y
+                            (CategoryTheory.CategoryStruct.comp φ (DCAG.Toric.overOpenι hE.pointLocusSnd))))))) →
+            CategoryTheory.IsModHom G φ
+@DCAG.FieldKernels.exists_stalk_dualizingSheaf_equiv_forms : ∀ {k : Type u_1} [inst : Field k]
+  {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsProper f]
+  {S' : AlgebraicGeometry.Scheme} [inst_2 : AlgebraicGeometry.IsIntegral S'] (π : S' ⟶ Z) [AlgebraicGeometry.IsFinite π]
+  [PerfectField k] [AlgebraicGeometry.IsNormal S']
+  [CategoryTheory.IsIso (AlgebraicGeometry.Scheme.Hom.stalkMap π (genericPoint ↥S'))],
+  AlgebraicGeometry.IsCohenMacaulay Z →
+    TopologicalSpace.Equidimensional ↥Z →
+      ∀ {d : ℕ},
+        topologicalKrullDim ↥Z = ↑d →
+          have h := ⋯;
+          ∃ γ,
+            (∀ (r : ↑(Z.presheaf.stalk (π (genericPoint ↥S'))))
+                (w : ↑((DCAG.FieldKernels.dualizingSheaf f).presheaf.stalk (π (genericPoint ↥S')))),
+                γ (r • w) =
+                  (have this :=
+                      (CategoryTheory.ConcreteCategory.hom (AlgebraicGeometry.Scheme.Hom.stalkMap π (genericPoint ↥S')))
+                        r;
+                    this) •
+                    γ w) ∧
+              (∀ (z' : ↥S'),
+                  ringKrullDim ↑(S'.presheaf.stalk z') = 1 →
+                    KaehlerDifferential.integralForms k (↑(S'.presheaf.stalk z')) (↑S'.functionField) d ≤
+                      Submodule.span (↑(S'.presheaf.stalk z'))
+                        (⇑γ '' ↑((DCAG.FieldKernels.dualizingSheaf f).stalkImage ⋯))) ∧
+                ∀ (z : ↥Z),
+                  π (genericPoint ↥S') ⤳ z →
+                    ringKrullDim ↑(Z.presheaf.stalk z) = 1 →
+                      (∀ (z' : ↥S'),
+                          π z' = z →
+                            KaehlerDifferential.integralForms k (↑(S'.presheaf.stalk z')) (↑S'.functionField) d =
+                              Submodule.span (↑(S'.presheaf.stalk z'))
+                                (⇑γ '' ↑((DCAG.FieldKernels.dualizingSheaf f).stalkImage ⋯))) →
+                        ∃ (x : IsDomain ↑(Z.presheaf.stalk z)), IsDiscreteValuationRing ↑(Z.presheaf.stalk z)
+@DCAG.FieldKernels.finrank_stalk_dualizingSheaf_eq_one : ∀ {k : Type u_1} [inst : Field k]
+  {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsSeparated f]
+  [inst_2 : AlgebraicGeometry.LocallyOfFiniteType f] [inst_3 : AlgebraicGeometry.QuasiCompact f]
+  [AlgebraicGeometry.IsLocallyNoetherian Z],
+  AlgebraicGeometry.IsCohenMacaulay Z →
+    TopologicalSpace.Equidimensional ↥Z →
+      ∀ {z : ↥Z},
+        IsField ↑(Z.presheaf.stalk z) →
+          Module.finrank ↑(Z.presheaf.stalk z)
+              ↑((DCAG.ModuleSkyscraper.modulesStalkFunctor Z z).obj (DCAG.FieldKernels.dualizingSheaf f)) =
+            1
+@DCAG.FieldKernels.fourierMukaiComp : {k : Type u_1} →
+  [inst : Field k] →
+    {Z₁ Z₂ Z₃ : AlgebraicGeometry.Scheme} →
+      (f₁ : Z₁ ⟶ AlgebraicGeometry.Spec ↧k) →
+        (f₂ : Z₂ ⟶ AlgebraicGeometry.Spec ↧k) →
+          (f₃ : Z₃ ⟶ AlgebraicGeometry.Spec ↧k) →
+            [inst_1 : AlgebraicGeometry.QuasiCompact f₁] →
+              [inst_2 : AlgebraicGeometry.IsSeparated f₁] →
+                [inst_3 : AlgebraicGeometry.QuasiCompact f₂] →
+                  [inst_4 : AlgebraicGeometry.IsSeparated f₂] →
+                    [inst_5 : AlgebraicGeometry.QuasiCompact f₃] →
+                      [inst_6 : AlgebraicGeometry.IsSeparated f₃] →
+                        CategoryTheory.bifunctorComp₁₂ (AlgebraicGeometry.fourierMukaiBifunctor f₁ f₂)
+                            (AlgebraicGeometry.fourierMukaiBifunctor f₂ f₃) ≅
+                          CategoryTheory.bifunctorComp₂₃ (AlgebraicGeometry.fourierMukaiBifunctor f₁ f₃)
+                            (AlgebraicGeometry.convolutionBifunctor f₁ f₂ f₃)
+@DCAG.FieldKernels.fourierMukaiDiagonal : {k : Type u_1} →
+  [inst : Field k] →
+    {Z₁ : AlgebraicGeometry.Scheme} →
+      (f₁ : Z₁ ⟶ AlgebraicGeometry.Spec ↧k) →
+        [inst_1 : AlgebraicGeometry.QuasiCompact f₁] →
+          [inst_2 : AlgebraicGeometry.IsSeparated f₁] →
+            (AlgebraicGeometry.fourierMukaiBifunctor f₁ f₁).flip.obj
+                { obj := AlgebraicGeometry.diagonalKernel f₁, property := ⋯ } ≅
+              CategoryTheory.Functor.id (AlgebraicGeometry.QuasicoherentDerivedCategory Z₁)
+@DCAG.FieldKernels.fourierMukaiSwapKernelNatIso : {S Y₁ Y₂ : AlgebraicGeometry.Scheme} →
+  (f₁ : Y₁ ⟶ S) →
+    (f₂ : Y₂ ⟶ S) →
+      [inst : AlgebraicGeometry.QuasiCompact f₂] →
+        [inst_1 : AlgebraicGeometry.QuasiSeparated f₂] →
+          (AlgebraicGeometry.fourierMukaiBifunctor f₂ f₁).comp
+              ((CategoryTheory.Functor.whiskeringLeft
+                    (AlgebraicGeometry.QuasicoherentDerivedCategory (CategoryTheory.Limits.pullback f₁ f₂))
+                    (AlgebraicGeometry.QuasicoherentDerivedCategory (CategoryTheory.Limits.pullback f₂ f₁))
+                    (AlgebraicGeometry.QuasicoherentDerivedCategory Y₁)).obj
+                (DCAG.FieldKernels.swapKernelFunctor f₁ f₂)) ≅
+            DCAG.FieldKernels.reverseTransformBifunctor f₁ f₂
+@DCAG.FieldKernels.genericSection_mem_pushforwardCanonicalForms_iff_mem_range : ∀ {k : Type u_1} [inst : Field k]
+  {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsIntegral Z]
+  [inst_2 : AlgebraicGeometry.IsProper f] {d : ℕ} {Z' : AlgebraicGeometry.Scheme}
+  [inst_3 : AlgebraicGeometry.IsIntegral Z'] (g : Z' ⟶ Z) [inst_4 : AlgebraicGeometry.IsProper g]
+  [inst_5 : AlgebraicGeometry.IsDominant g] [inst_6 : PerfectField k] [inst_7 : AlgebraicGeometry.IsNormal Z']
+  (hg : AlgebraicGeometry.IsBirational g) (hd : topologicalKrullDim ↥Z = ↑d) (U : Z.Opens) [Nonempty ↥↑U]
+  (β : ↥(⋀[↑Z.functionField]^d Ω[↑Z.functionField⁄k])),
+  (Z.genericSection (↥(⋀[↑Z.functionField]^d Ω[↑Z.functionField⁄k])) U) β ∈
+      (AlgebraicGeometry.Scheme.pushforwardCanonicalForms k f g d).obj (Opposite.op U) ↔
+    (Z'.genericSection (↥(⋀[↑Z'.functionField]^d Ω[↑Z'.functionField⁄k])) ((TopologicalSpace.Opens.map g.base).obj U))
+        ((AlgebraicGeometry.Scheme.pullbackForms k f g d) β) ∈
+      Set.range
+        ⇑(CategoryTheory.ConcreteCategory.hom
+            (AlgebraicGeometry.Scheme.Modules.Hom.app
+              (CategoryTheory.CategoryStruct.comp
+                (DCAG.FieldKernels.dualizingSheafIsoCanonicalForms (CategoryTheory.CategoryStruct.comp g f) ⋯).hom
+                (AlgebraicGeometry.Scheme.genericSubsheafι
+                  (AlgebraicGeometry.Scheme.canonicalForms k (CategoryTheory.CategoryStruct.comp g f) d)))
+              ((TopologicalSpace.Opens.map g.base).obj U)))
+@DCAG.FieldKernels.graph_genericPoint : ∀ {Y₁ Y₂ U : AlgebraicGeometry.Scheme} [inst : AlgebraicGeometry.IsIntegral U]
+  [inst_1 : AlgebraicGeometry.IsIntegral Y₁] (i : U ⟶ Y₁) (φ : U ⟶ Y₂) [AlgebraicGeometry.IsOpenImmersion i]
+  [AlgebraicGeometry.IsOpenImmersion φ] (s : LocallyConstant ↥U ℤ),
+  (∀ (z : ↥U), s z = s (genericPoint ↥U)) ∧
+    i (genericPoint ↥U) = genericPoint ↥Y₁ ∧
+      closure {φ (genericPoint ↥U)} = closure (Set.range ⇑φ) ∧
+        closure {φ (genericPoint ↥U)} ∈ irreducibleComponents ↥Y₂ ∧
+          CategoryTheory.IsIso (AlgebraicGeometry.Scheme.Hom.stalkMap i (genericPoint ↥U)) ∧
+            CategoryTheory.IsIso (AlgebraicGeometry.Scheme.Hom.stalkMap φ (genericPoint ↥U))
+@DCAG.FieldKernels.injective_stalkSpecializes_dualizingSheaf : ∀ {k : Type u_1} [inst : Field k]
+  {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsIntegral Z]
+  [inst_2 : AlgebraicGeometry.IsProper f] {d : ℕ} [PerfectField k] [AlgebraicGeometry.IsNormal Z],
+  topologicalKrullDim ↥Z = ↑d →
+    ∀ (z : ↥Z),
+      Function.Injective
+        ⇑(CategoryTheory.ConcreteCategory.hom ((DCAG.FieldKernels.dualizingSheaf f).presheaf.stalkSpecializes ⋯))
+@DCAG.FieldKernels.integralTransformSkyscraperIso : {k : Type u_1} →
+  [inst : Field k] →
+    {X Y : AlgebraicGeometry.Scheme} →
+      (a : X ⟶ AlgebraicGeometry.Spec ↧k) →
+        (b : Y ⟶ AlgebraicGeometry.Spec ↧k) →
+          {z : ↥X} →
+            IsClosed {z} →
+              (E : DerivedCategory (CategoryTheory.Limits.pullback a b).Modules) →
+                (AlgebraicGeometry.fourierMukai a b E).obj (DCAG.CompleteIntersection.skyscraperObj X z) ≅
+                  (AlgebraicGeometry.dpush
+                        (CategoryTheory.CategoryStruct.comp
+                          (DCAG.FieldKernels.baseChangeInclusion a b (X.fromSpecResidueField z))
+                          (CategoryTheory.Limits.pullback.snd a b))).obj
+                    ((AlgebraicGeometry.dpull
+                          (DCAG.FieldKernels.baseChangeInclusion a b (X.fromSpecResidueField z))).obj
+                      E)
+@DCAG.FieldKernels.integralTransformSkyscraperIsoFibre : {k : Type u_1} →
+  [inst : Field k] →
+    [inst_1 : IsAlgClosed k] →
+      {X Y : AlgebraicGeometry.Scheme} →
+        (a : X ⟶ AlgebraicGeometry.Spec ↧k) →
+          (b : Y ⟶ AlgebraicGeometry.Spec ↧k) →
+            [inst_2 : AlgebraicGeometry.LocallyOfFiniteType a] →
+              {z : ↥X} →
+                (hz : IsClosed {z}) →
+                  (E : DerivedCategory (CategoryTheory.Limits.pullback a b).Modules) →
+                    (AlgebraicGeometry.fourierMukai a b E).obj (DCAG.CompleteIntersection.skyscraperObj X z) ≅
+                      (AlgebraicGeometry.dpull (DCAG.FieldKernels.fibreInclusion a b hz)).obj E
+@DCAG.FieldKernels.isArithmeticToric_of_isPartnerKernel : ∀ {k : Type u_1} [inst : Field k] (K : Type u_1)
+  [inst_1 : Field K] [inst_2 : Algebra k K] [IsAlgClosure k K] {Y₁ Y₂ : AlgebraicGeometry.Scheme}
+  {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [AlgebraicGeometry.IsProper f₁]
+  [AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules},
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    DCAG.Toric.IsArithmeticToric K (CategoryTheory.Over.mk f₁) →
+      DCAG.Toric.IsArithmeticToric K (CategoryTheory.Over.mk f₂)
+@DCAG.FieldKernels.isFinite_baseChangeInclusion_snd : ∀ {k : Type u_1} [inst : Field k] {X Y : AlgebraicGeometry.Scheme}
+  (a : X ⟶ AlgebraicGeometry.Spec ↧k) (b : Y ⟶ AlgebraicGeometry.Spec ↧k) [AlgebraicGeometry.LocallyOfFiniteType a]
+  {z : ↥X},
+  IsClosed {z} →
+    AlgebraicGeometry.IsFinite
+      (CategoryTheory.CategoryStruct.comp (DCAG.FieldKernels.baseChangeInclusion a b (X.fromSpecResidueField z))
+        (CategoryTheory.Limits.pullback.snd a b))
+@DCAG.FieldKernels.isGorensteinLocalRing_stalk_iff_exists_iso_shift : ∀ {k : Type u_1} [inst : Field k]
+  {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsSeparated f]
+  [inst_2 : AlgebraicGeometry.LocallyOfFiniteType f] [inst_3 : AlgebraicGeometry.QuasiCompact f]
+  [inst_4 : AlgebraicGeometry.IsLocallyNoetherian Z] (z : ↥Z),
+  Dualizing.IsGorensteinLocalRing ↑(Z.presheaf.stalk z) ↔
+    ∃ n,
+      Nonempty
+        ((AlgebraicGeometry.derivedStalkFunctor z).obj (DCAG.FieldKernels.dualizingComplex f) ≅
+          (CategoryTheory.shiftFunctor (DerivedCategory (ModuleCat ↑(Z.presheaf.stalk z))) n).obj
+            ((DerivedCategory.singleFunctor (ModuleCat ↑(Z.presheaf.stalk z)) 0).obj ↧↑(Z.presheaf.stalk z)))
+@DCAG.FieldKernels.isIso_baseChangeInclusion_snd : ∀ {k : Type u_1} [inst : Field k] {X Y : AlgebraicGeometry.Scheme}
+  (a : X ⟶ AlgebraicGeometry.Spec ↧k) (b : Y ⟶ AlgebraicGeometry.Spec ↧k) [AlgebraicGeometry.LocallyOfFiniteType a]
+  [IsAlgClosed k] {z : ↥X},
+  IsClosed {z} →
+    CategoryTheory.IsIso
+      (CategoryTheory.CategoryStruct.comp (DCAG.FieldKernels.baseChangeInclusion a b (X.fromSpecResidueField z))
+        (CategoryTheory.Limits.pullback.snd a b))
+@DCAG.FieldKernels.isNormal_of_isPartnerKernel : ∀ {k : Type u_1} [inst : Field k] {Y₁ Y₂ : AlgebraicGeometry.Scheme}
+  {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules} [IsAlgClosed k]
+  [inst_2 : AlgebraicGeometry.IsProper f₁] [inst_3 : AlgebraicGeometry.IsProper f₂]
+  (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E) [inst_4 : AlgebraicGeometry.IsVariety k f₁]
+  [AlgebraicGeometry.IsNormal Y₁] {d : ℕ},
+  topologicalKrullDim ↥Y₁ = ↑d →
+    AlgebraicGeometry.Scheme.HasPseudoRationalSingularities k f₁ d →
+      (↑hE.pointLocusFst).Nonempty →
+        AlgebraicGeometry.IsVariety k f₂ ∧ AlgebraicGeometry.IsNormal Y₂ ∧ Dense ↑hE.pointLocusSnd
+@DCAG.FieldKernels.isNormalizedDualizingComplex_derivedStalk_dualizingComplex : ∀ {k : Type u_1} [inst : Field k]
+  {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsSeparated f]
+  [inst_2 : AlgebraicGeometry.LocallyOfFiniteType f] [inst_3 : AlgebraicGeometry.QuasiCompact f]
+  [inst_4 : AlgebraicGeometry.IsLocallyNoetherian Z] {z : ↥Z},
+  IsClosed {z} →
+    Dualizing.IsNormalizedDualizingComplex
+      ((AlgebraicGeometry.derivedStalkFunctor z).obj (DCAG.FieldKernels.dualizingComplex f))
+@DCAG.FieldKernels.isNormalizedDualizingComplex_stalk_dualizingSheaf_shift : ∀ {k : Type u_1} [inst : Field k]
+  {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsSeparated f]
+  [inst_2 : AlgebraicGeometry.LocallyOfFiniteType f] [inst_3 : AlgebraicGeometry.QuasiCompact f]
+  [inst_4 : AlgebraicGeometry.IsLocallyNoetherian Z],
+  AlgebraicGeometry.IsCohenMacaulay Z →
+    TopologicalSpace.Equidimensional ↥Z →
+      ∀ (z : ↥Z) {n : ℕ},
+        ringKrullDim ↑(Z.presheaf.stalk z) = ↑n →
+          Dualizing.IsNormalizedDualizingComplex
+            ((CategoryTheory.shiftFunctor (DerivedCategory (ModuleCat ↑(Z.presheaf.stalk z))) ↑n).obj
+              ((DerivedCategory.singleFunctor (ModuleCat ↑(Z.presheaf.stalk z)) 0).obj
+                ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z z).obj (DCAG.FieldKernels.dualizingSheaf f))))
+@DCAG.FieldKernels.isPartnerKernel_baseChange : ∀ {k : Type u_1} [inst : Field k] (k' : Type u_1) [inst_1 : Field k']
+  [inst_2 : Algebra k k'] {Y₁ Y₂ : AlgebraicGeometry.Scheme} (f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k)
+  (f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k) [AlgebraicGeometry.IsProper f₁] [AlgebraicGeometry.IsProper f₂]
+  (E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules),
+  DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E →
+    AlgebraicGeometry.IsProper (CategoryTheory.Limits.pullback.snd f₁ (DCAG.FieldKernels.fieldExtensionMap k k')) ∧
+      AlgebraicGeometry.IsProper (CategoryTheory.Limits.pullback.snd f₂ (DCAG.FieldKernels.fieldExtensionMap k k')) ∧
+        DCAG.FieldKernels.IsPartnerKernel
+          (CategoryTheory.Limits.pullback.snd f₁ (DCAG.FieldKernels.fieldExtensionMap k k'))
+          (CategoryTheory.Limits.pullback.snd f₂ (DCAG.FieldKernels.fieldExtensionMap k k'))
+          ((AlgebraicGeometry.Scheme.Modules.derivedPullbackModules
+                (DCAG.FieldKernels.productBaseChangeProj k' f₁ f₂)).obj
+            E)
+@DCAG.FieldKernels.isZero_homology_stalk_tensor_dualizingSheaf : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules} {U : AlgebraicGeometry.Scheme}
+  [inst_3 : AlgebraicGeometry.IsIntegral U] {i : U ⟶ Y₁} {φ : U ⟶ Y₂} [AlgebraicGeometry.IsOpenImmersion i]
+  [AlgebraicGeometry.IsOpenImmersion φ]
+  (w : CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁) {L : U.Modules}
+  {s : LocallyConstant ↥U ℤ},
+  AlgebraicGeometry.IsCohenMacaulay Y₁ →
+    TopologicalSpace.Equidimensional ↥Y₁ →
+      AlgebraicGeometry.IsCohenMacaulay Y₂ →
+        TopologicalSpace.Equidimensional ↥Y₂ →
+          AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf ⋯ L →
+            ∀
+              (e :
+                (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
+                  (AlgebraicGeometry.dpush (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj
+                    (L.locallyConstantShift s))
+              {n : ℤ},
+              n ≠ -s (genericPoint ↥U) →
+                CategoryTheory.Limits.IsZero
+                    ((DerivedCategory.homologyFunctor
+                          (ModuleCat
+                            ↑((CategoryTheory.Limits.pullback f₁ f₂).presheaf.stalk
+                                ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U))))
+                          n).obj
+                      ((AlgebraicGeometry.derivedStalkFunctor ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U))).obj
+                        (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                                  (AlgebraicGeometry.SheafedSpace.sheaf
+                                    (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+                              E).obj
+                          ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
+                            ((DerivedCategory.singleFunctor Y₁.Modules 0).obj
+                              (DCAG.FieldKernels.dualizingSheaf f₁)))))) ∧
+                  CategoryTheory.Limits.IsZero
+                    ((DerivedCategory.homologyFunctor
+                          (ModuleCat
+                            ↑((CategoryTheory.Limits.pullback f₁ f₂).presheaf.stalk
+                                ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U))))
+                          n).obj
+                      ((AlgebraicGeometry.derivedStalkFunctor ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U))).obj
+                        (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                                  (AlgebraicGeometry.SheafedSpace.sheaf
+                                    (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+                              E).obj
+                          ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
+                            ((DerivedCategory.singleFunctor Y₂.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₂))))))
+@DCAG.FieldKernels.leftKernel : {S Y₁ Y₂ : AlgebraicGeometry.Scheme} →
+  (f₁ : Y₁ ⟶ S) →
+    (f₂ : Y₂ ⟶ S) →
+      [AlgebraicGeometry.QuasiCompact f₁] →
+        [AlgebraicGeometry.QuasiSeparated f₁] →
+          [AlgebraicGeometry.QuasiCompact f₂] →
+            [AlgebraicGeometry.QuasiSeparated f₂] →
+              [CompactSpace ↥S] →
+                [QuasiSeparatedSpace ↥S] →
+                  DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules →
+                    DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules
+@DCAG.FieldKernels.nonempty_derivedStalk_genericPoint_iso : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules}
+  {U : AlgebraicGeometry.Scheme} [inst_2 : AlgebraicGeometry.IsIntegral U] {i : U ⟶ Y₁} {φ : U ⟶ Y₂}
+  [AlgebraicGeometry.IsOpenImmersion i]
+  (w : CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁) {L : U.Modules}
+  {s : LocallyConstant ↥U ℤ},
+  AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf ⋯ L →
+    ∀
+      (e :
+        (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
+          (AlgebraicGeometry.dpush (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj (L.locallyConstantShift s)),
+      Nonempty
+        ((AlgebraicGeometry.derivedStalkFunctor ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U))).obj E ≅
+          (CategoryTheory.shiftFunctor
+                (DerivedCategory
+                  (ModuleCat
+                    ↑((CategoryTheory.Limits.pullback f₁ f₂).presheaf.stalk
+                        ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U)))))
+                (s (genericPoint ↥U))).obj
+            ((DerivedCategory.singleFunctor
+                  (ModuleCat
+                    ↑((CategoryTheory.Limits.pullback f₁ f₂).presheaf.stalk
+                        ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U))))
+                  0).obj
+              ↧(IsLocalRing.ResidueField
+                  ↑((CategoryTheory.Limits.pullback f₁ f₂).presheaf.stalk
+                      ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U))))))
+@DCAG.FieldKernels.nonempty_dualizingComplex_iso_dualizingSheaf_shift : ∀ {k : Type u_1} [inst : Field k]
+  {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsSeparated f]
+  [inst_2 : AlgebraicGeometry.LocallyOfFiniteType f] [inst_3 : AlgebraicGeometry.QuasiCompact f]
+  [AlgebraicGeometry.IsLocallyNoetherian Z],
+  AlgebraicGeometry.IsCohenMacaulay Z →
+    TopologicalSpace.Equidimensional ↥Z →
+      Nonempty
+        (DCAG.FieldKernels.dualizingComplex f ≅
+          (CategoryTheory.shiftFunctor (DerivedCategory Z.Modules) ↑(DCAG.Duality.natDim Z)).obj
+            ((DerivedCategory.singleFunctor Z.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f)))
+@DCAG.FieldKernels.nonempty_iso_diagonal_of_iso_id : ∀ {k : Type u_1} [inst : Field k] {Z : AlgebraicGeometry.Scheme}
+  (b : Z ⟶ AlgebraicGeometry.Spec ↧k) [AlgebraicGeometry.IsProper b]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback b b).Modules},
+  AlgebraicGeometry.boundedCoherentDerived (CategoryTheory.Limits.pullback b b) E →
+    Nonempty
+        ((AlgebraicGeometry.boundedCoherentDerived Z).ι.comp (AlgebraicGeometry.fourierMukai b b E) ≅
+          (AlgebraicGeometry.boundedCoherentDerived Z).ι) →
+      Nonempty
+        (E ≅ DCAG.CompleteIntersection.derivedPushforwardStructureSheaf (CategoryTheory.Limits.pullback.diagonal b))
+@DCAG.FieldKernels.nonempty_stalk_dualizingSheaf_graphMap_fst : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₁] {U : AlgebraicGeometry.Scheme} [inst_2 : AlgebraicGeometry.IsIntegral U]
+  {i : U ⟶ Y₁} {φ : U ⟶ Y₂} [AlgebraicGeometry.IsOpenImmersion i]
+  (w : CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁),
+  AlgebraicGeometry.IsCohenMacaulay Y₁ →
+    TopologicalSpace.Equidimensional ↥Y₁ →
+      Nonempty
+        (↑(Y₁.presheaf.stalk
+              ((CategoryTheory.Limits.pullback.fst f₁ f₂)
+                ((DCAG.FieldKernels.graphMap w)
+                  (genericPoint
+                    ↥U)))) ≃ₗ[↑(Y₁.presheaf.stalk
+              ((CategoryTheory.Limits.pullback.fst f₁ f₂) ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U))))]
+          ↑((DCAG.ModuleSkyscraper.modulesStalkFunctor Y₁
+                  ((CategoryTheory.Limits.pullback.fst f₁ f₂) ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U)))).obj
+              (DCAG.FieldKernels.dualizingSheaf f₁)))
+@DCAG.FieldKernels.nonempty_stalk_dualizingSheaf_graphMap_snd : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [inst_1 : AlgebraicGeometry.IsProper f₂] {U : AlgebraicGeometry.Scheme} [inst_2 : AlgebraicGeometry.IsIntegral U]
+  {i : U ⟶ Y₁} {φ : U ⟶ Y₂} [AlgebraicGeometry.IsOpenImmersion φ]
+  (w : CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁),
+  AlgebraicGeometry.IsCohenMacaulay Y₂ →
+    TopologicalSpace.Equidimensional ↥Y₂ →
+      Nonempty
+        (↑(Y₂.presheaf.stalk
+              ((CategoryTheory.Limits.pullback.snd f₁ f₂)
+                ((DCAG.FieldKernels.graphMap w)
+                  (genericPoint
+                    ↥U)))) ≃ₗ[↑(Y₂.presheaf.stalk
+              ((CategoryTheory.Limits.pullback.snd f₁ f₂) ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U))))]
+          ↑((DCAG.ModuleSkyscraper.modulesStalkFunctor Y₂
+                  ((CategoryTheory.Limits.pullback.snd f₁ f₂) ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U)))).obj
+              (DCAG.FieldKernels.dualizingSheaf f₂)))
+@DCAG.FieldKernels.nonempty_twistedStructureSheaf_iso_dualizingComplex : ∀ {k : Type u_1} [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} (f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k) (f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k)
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂],
+  have this := ⋯;
+  have this_1 := ⋯;
+  have this_2 := ⋯;
+  Nonempty
+      ((AlgebraicGeometry.Scheme.Hom.twistedStructureSheaf (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj ≅
+        (AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
+          (DCAG.FieldKernels.dualizingComplex f₁)) ∧
+    Nonempty
+      ((AlgebraicGeometry.Scheme.Hom.twistedStructureSheaf (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj ≅
+        (AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
+          (DCAG.FieldKernels.dualizingComplex f₂))
+@DCAG.FieldKernels.preimageFibreInclusionHomeomorph : {k : Type u_1} →
+  [inst : Field k] →
+    [inst_1 : IsAlgClosed k] →
+      {Y₁ Y₂ : AlgebraicGeometry.Scheme} →
+        (f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k) →
+          (f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k) →
+            [inst_2 : AlgebraicGeometry.LocallyOfFiniteType f₁] →
+              {y : ↥Y₁} →
+                (hy : IsClosed {y}) →
+                  (Z : Set ↥(CategoryTheory.Limits.pullback f₁ f₂)) →
+                    ↑(⇑(DCAG.FieldKernels.fibreInclusion f₁ f₂ hy) ⁻¹' Z) ≃ₜ
+                      ↑(Z ∩ ⇑(CategoryTheory.Limits.pullback.fst f₁ f₂) ⁻¹' {y})
+@DCAG.FieldKernels.preimageFibreInclusionSndHomeomorph : {k : Type u_1} →
+  [inst : Field k] →
+    [inst_1 : IsAlgClosed k] →
+      {Y₁ Y₂ : AlgebraicGeometry.Scheme} →
+        (f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k) →
+          (f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k) →
+            [inst_2 : AlgebraicGeometry.LocallyOfFiniteType f₂] →
+              {y : ↥Y₂} →
+                (hy : IsClosed {y}) →
+                  (Z : Set ↥(CategoryTheory.Limits.pullback f₁ f₂)) →
+                    ↑(⇑(DCAG.FieldKernels.fibreInclusionSnd f₁ f₂ hy) ⁻¹' Z) ≃ₜ
+                      ↑(Z ∩ ⇑(CategoryTheory.Limits.pullback.snd f₁ f₂) ⁻¹' {y})
+@DCAG.FieldKernels.pushforwardDualizingSheafIso : {k : Type u_1} →
+  [inst : Field k] →
+    {Z : AlgebraicGeometry.Scheme} →
+      (f : Z ⟶ AlgebraicGeometry.Spec ↧k) →
+        [inst_1 : AlgebraicGeometry.IsIntegral Z] →
+          [inst_2 : AlgebraicGeometry.IsProper f] →
+            {d : ℕ} →
+              {Z' : AlgebraicGeometry.Scheme} →
+                [inst_3 : AlgebraicGeometry.IsIntegral Z'] →
+                  (g : Z' ⟶ Z) →
+                    [inst_4 : AlgebraicGeometry.IsProper g] →
+                      [inst_5 : AlgebraicGeometry.IsDominant g] →
+                        [PerfectField k] →
+                          [AlgebraicGeometry.IsNormal Z'] →
+                            AlgebraicGeometry.IsBirational g →
+                              topologicalKrullDim ↥Z = ↑d →
+                                ((AlgebraicGeometry.Scheme.Modules.pushforward g).obj
+                                    (DCAG.FieldKernels.dualizingSheaf (CategoryTheory.CategoryStruct.comp g f)) ≅
+                                  AlgebraicGeometry.Scheme.genericSubsheaf
+                                    (AlgebraicGeometry.Scheme.pushforwardCanonicalForms k f g d))
+@DCAG.FieldKernels.residue_stalkMap_snd_eq : ∀ {S U Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ S} {f₂ : Y₂ ⟶ S}
+  {i : U ⟶ Y₁} {φ : U ⟶ Y₂} (w : CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁)
+  [inst : AlgebraicGeometry.IsOpenImmersion i] [inst_1 : AlgebraicGeometry.IsOpenImmersion φ] (u : ↥U),
+  IsField ↑(U.presheaf.stalk u) →
+    ∀ (c : ↑(Y₁.presheaf.stalk ((CategoryTheory.Limits.pullback.fst f₁ f₂) ((DCAG.FieldKernels.graphMap w) u)))),
+      (IsLocalRing.residue ↑((CategoryTheory.Limits.pullback f₁ f₂).presheaf.stalk ((DCAG.FieldKernels.graphMap w) u)))
+          ((CommRingCat.Hom.hom
+              (AlgebraicGeometry.Scheme.Hom.stalkMap (CategoryTheory.Limits.pullback.snd f₁ f₂)
+                ((DCAG.FieldKernels.graphMap w) u)))
+            ((DCAG.FieldKernels.graphStalkEquivSnd w u).symm ((DCAG.FieldKernels.graphStalkEquivFst w u) c))) =
+        (IsLocalRing.residue
+            ↑((CategoryTheory.Limits.pullback f₁ f₂).presheaf.stalk ((DCAG.FieldKernels.graphMap w) u)))
+          ((CommRingCat.Hom.hom
+              (AlgebraicGeometry.Scheme.Hom.stalkMap (CategoryTheory.Limits.pullback.fst f₁ f₂)
+                ((DCAG.FieldKernels.graphMap w) u)))
+            c)
+@DCAG.FieldKernels.rightKernel : {S Y₁ Y₂ : AlgebraicGeometry.Scheme} →
+  (f₁ : Y₁ ⟶ S) →
+    (f₂ : Y₂ ⟶ S) →
+      [AlgebraicGeometry.QuasiCompact f₁] →
+        [AlgebraicGeometry.QuasiSeparated f₁] →
+          [AlgebraicGeometry.QuasiCompact f₂] →
+            [AlgebraicGeometry.QuasiSeparated f₂] →
+              [CompactSpace ↥S] →
+                [QuasiSeparatedSpace ↥S] →
+                  DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules →
+                    DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules
+@DCAG.FieldKernels.ringKrullDim_stalk_eq_of_iso_shift : ∀ {k : Type u_1} [inst : Field k] {Z : AlgebraicGeometry.Scheme}
+  (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsSeparated f]
+  [inst_2 : AlgebraicGeometry.LocallyOfFiniteType f] [inst_3 : AlgebraicGeometry.QuasiCompact f]
+  [AlgebraicGeometry.IsLocallyNoetherian Z] {z : ↥Z},
+  IsClosed {z} →
+    ∀ {n : ℤ}
+      (e :
+        (AlgebraicGeometry.derivedStalkFunctor z).obj (DCAG.FieldKernels.dualizingComplex f) ≅
+          (CategoryTheory.shiftFunctor (DerivedCategory (ModuleCat ↑(Z.presheaf.stalk z))) n).obj
+            ((DerivedCategory.singleFunctor (ModuleCat ↑(Z.presheaf.stalk z)) 0).obj ↧↑(Z.presheaf.stalk z))),
+      ∃ d, ringKrullDim ↑(Z.presheaf.stalk z) = ↑d ∧ n = ↑d
+@DCAG.FieldKernels.ringKrullDim_stalk_eq_one_iff_of_isFinite : ∀ {k : Type u_1} [inst : Field k]
+  {Z : AlgebraicGeometry.Scheme} (f : Z ⟶ AlgebraicGeometry.Spec ↧k) [AlgebraicGeometry.IsProper f]
+  {S' : AlgebraicGeometry.Scheme} [inst : AlgebraicGeometry.IsIntegral S'] (π : S' ⟶ Z) [AlgebraicGeometry.IsFinite π]
+  [CategoryTheory.IsIso (AlgebraicGeometry.Scheme.Hom.stalkMap π (genericPoint ↥S'))],
+  TopologicalSpace.Equidimensional ↥Z →
+    ∀ (z' : ↥S'), ringKrullDim ↑(S'.presheaf.stalk z') = 1 ↔ ringKrullDim ↑(Z.presheaf.stalk (π z')) = 1
+@DCAG.FieldKernels.span_image_stalkImage_eq : ∀ {k : Type u_1} [inst : Field k] {U Y₁ Y₂ : AlgebraicGeometry.Scheme}
+  [inst_1 : AlgebraicGeometry.IsIntegral U] [inst_2 : AlgebraicGeometry.IsIntegral Y₁]
+  {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [inst_3 : AlgebraicGeometry.IsProper f₁]
+  [inst_4 : AlgebraicGeometry.IsProper f₂] {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules}
+  {i : U ⟶ Y₁} {φ : U ⟶ Y₂} [inst_5 : AlgebraicGeometry.IsOpenImmersion i]
+  [inst_6 : AlgebraicGeometry.IsOpenImmersion φ]
+  (w : CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁) {L : U.Modules}
+  {s : LocallyConstant ↥U ℤ},
+  AlgebraicGeometry.boundedCoherentDerived (CategoryTheory.Limits.pullback f₁ f₂) E →
+    AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf ⋯ L →
+      ∀
+        (e :
+          (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
+            (AlgebraicGeometry.dpush (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj (L.locallyConstantShift s))
+        (θ :
+          ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                      (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+                  E).obj
+              ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
+                ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁))) ≅
+            ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+                      (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
+                  E).obj
+              ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
+                ((DerivedCategory.singleFunctor Y₂.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₂))))
+        {ψ :
+          ↑((DCAG.FieldKernels.dualizingSheaf f₁).presheaf.stalk (genericPoint ↥Y₁)) ≃+
+            ↑((DCAG.FieldKernels.dualizingSheaf f₂).presheaf.stalk (φ (genericPoint ↥U)))},
+        DCAG.FieldKernels.IsInducedStalkEquiv w θ (-s (genericPoint ↥U)) ψ →
+          ∀ {R : Type u_1} [inst_7 : CommRing R] [inst_8 : IsDomain R] [inst_9 : IsDiscreteValuationRing R]
+            [inst_10 : Algebra R ↑Y₁.functionField] [IsFractionRing R ↑Y₁.functionField]
+            {g : AlgebraicGeometry.Spec ↧R ⟶ CategoryTheory.Limits.pullback f₁ f₂},
+            CategoryTheory.CategoryStruct.comp
+                  (AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap R ↑Y₁.functionField))) g =
+                DCAG.FieldKernels.genericGraphPoint w →
+              ∀ {y₁ : ↥Y₁},
+                (CategoryTheory.Limits.pullback.fst f₁ f₂) (g (IsLocalRing.closedPoint R)) = y₁ →
+                  ∀ {y₂ : ↥Y₂},
+                    (CategoryTheory.Limits.pullback.snd f₁ f₂) (g (IsLocalRing.closedPoint R)) = y₂ →
+                      ∃ (h : φ (genericPoint ↥U) ⤳ y₂),
+                        Submodule.span R (⇑ψ.symm '' ↑((DCAG.FieldKernels.dualizingSheaf f₂).stalkImage h)) =
+                          Submodule.span R ↑((DCAG.FieldKernels.dualizingSheaf f₁).stalkImage ⋯)
+@DCAG.FieldKernels.swapKernel : {S Y₁ Y₂ : AlgebraicGeometry.Scheme} →
+  (f₁ : Y₁ ⟶ S) →
+    (f₂ : Y₂ ⟶ S) →
+      DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules →
+        DerivedCategory (CategoryTheory.Limits.pullback f₂ f₁).Modules
+@DCAG.FieldKernels.swapKernelTransformSkyscraperIso : {k : Type u_1} →
+  [inst : Field k] →
+    [inst_1 : IsAlgClosed k] →
+      {Y₁ Y₂ : AlgebraicGeometry.Scheme} →
+        (f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k) →
+          (f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k) →
+            [inst_2 : AlgebraicGeometry.LocallyOfFiniteType f₂] →
+              {y : ↥Y₂} →
+                (hy : IsClosed {y}) →
+                  (A : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules) →
+                    (AlgebraicGeometry.fourierMukai f₂ f₁ (DCAG.FieldKernels.swapKernel f₁ f₂ A)).obj
+                        (DCAG.CompleteIntersection.skyscraperObj Y₂ y) ≅
+                      (AlgebraicGeometry.dpull (DCAG.FieldKernels.fibreInclusionSnd f₁ f₂ hy)).obj A
+@DCAG.FieldKernels.translationTransform : {k : Type u_1} →
+  [inst : Field k] →
+    {Y₁ Y₂ : AlgebraicGeometry.Scheme} →
+      (f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k) →
+        (f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k) →
+          {G : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)} →
+            [inst_1 : CategoryTheory.GrpObj G] →
+              [CategoryTheory.ModObj G (CategoryTheory.Over.mk f₁)] →
+                [AlgebraicGeometry.IsNoetherian Y₁] →
+                  [AlgebraicGeometry.IsNoetherian Y₂] →
+                    DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules →
+                      (CategoryTheory.MonoidalCategoryStruct.tensorUnit
+                            (CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)) ⟶
+                          G) →
+                        CategoryTheory.Functor (DerivedCategory Y₂.Modules) (DerivedCategory Y₂.Modules)
+@DCAG.Toric.IsRationalCone.character_smul_torusForm_mem_integralForms : ∀ {k K : Type u_1} [inst : Field k]
+  [inst_1 : Field K] {M : Type u_1} [inst_2 : AddCommGroup M] [inst_3 : Algebra (AddMonoidAlgebra k M) K]
+  [inst_4 : Algebra k K] {d : ℕ} [Module.Free ℤ M] [Module.Finite ℤ M] {F : Type u_2} [inst_7 : Field F]
+  [inst_8 : LinearOrder F] [inst_9 : IsStrictOrderedRing F] {σ : PointedCone F (TensorProduct ℤ F (Module.Dual ℤ M))},
+  DCAG.Toric.IsRationalCone σ →
+    ∀ (b : Module.Basis (Fin d) ℤ M) (R : Type u_1) [inst_10 : CommRing R] [inst_11 : IsDomain R]
+      [IsDiscreteValuationRing R] [inst_13 : Algebra k R] [inst_14 : Algebra R K] [inst_15 : IsScalarTower k R K]
+      [IsFractionRing R K],
+      (∀ v ∈ DCAG.Toric.dualMonoid σ, ↑(DCAG.Toric.character k K v) ∈ Set.range ⇑(algebraMap R K)) →
+        ∀ {u : M},
+          u ∈ DCAG.Toric.positiveCharacters σ →
+            ↑(DCAG.Toric.character k K u) • DCAG.Toric.torusForm k K b ∈ KaehlerDifferential.integralForms k R K d
+@DCAG.Toric.IsStable.isModHom_iff : ∀ {k : Type u_1} [inst : Field k]
+  {T Z : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)} [inst_1 : CategoryTheory.GrpObj T]
+  [inst_2 : CategoryTheory.ModObj T Z] {Y : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)}
+  [inst_3 : CategoryTheory.ModObj T Y] {W : Z.left.Opens} (h : DCAG.Toric.IsStable T W) (g : DCAG.Toric.overOpen W ⟶ Y),
+  CategoryTheory.IsModHom T g ↔
+    CategoryTheory.CategoryStruct.comp h.smul g =
+      CategoryTheory.CategoryStruct.comp (CategoryTheory.MonoidalCategoryStruct.whiskerLeft T g)
+        CategoryTheory.ModObj.smul
+DCAG.Toric.dlogCharacter : (k K : Type u_1) →
+  [inst : Field k] →
+    [inst_1 : Field K] →
+      {M : Type u_1} →
+        [inst_2 : AddCommGroup M] → [Algebra (AddMonoidAlgebra k M) K] → [inst_4 : Algebra k K] → M →+ Ω[K⁄k]
+@DCAG.Toric.exists_genericSection_mem_canonicalForms_iff_mem_span : ∀ {k : Type u_1} [inst : Field k] {M : Type u_1}
+  [inst_1 : AddCommGroup M] [Module.Free ℤ M] [Module.Finite ℤ M] {Z : AlgebraicGeometry.Scheme}
+  [inst_4 : AlgebraicGeometry.IsIntegral Z] (f : Z ⟶ AlgebraicGeometry.Spec ↧k)
+  (i : AlgebraicGeometry.Spec ↧(AddMonoidAlgebra k M) ⟶ Z) [inst_5 : AlgebraicGeometry.IsOpenImmersion i],
+  CategoryTheory.CategoryStruct.comp i f =
+      AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap k (AddMonoidAlgebra k M))) →
+    ∀ {F : Type u_2} [inst_6 : Field F] [inst_7 : LinearOrder F] [inst_8 : IsStrictOrderedRing F] [Archimedean F]
+      {σ : PointedCone F (TensorProduct ℤ F (Module.Dual ℤ M))},
+      DCAG.Toric.IsRationalCone σ →
+        ∀ (j : AlgebraicGeometry.Spec ↧↥(DCAG.Toric.monoidSubalgebra k (DCAG.Toric.dualMonoid σ)) ⟶ Z)
+          [inst_10 : AlgebraicGeometry.IsOpenImmersion j],
+          CategoryTheory.CategoryStruct.comp
+                (AlgebraicGeometry.Spec.map
+                  (CommRingCat.ofHom (DCAG.Toric.monoidSubalgebra k (DCAG.Toric.dualMonoid σ)).val.toRingHom))
+                j =
+              i →
+            ∀ {d : ℕ} (b : Module.Basis (Fin d) ℤ M) [AlgebraicGeometry.IsLocallyNoetherian Z] {z : ↥Z},
+              z ∈ AlgebraicGeometry.Scheme.Hom.opensRange j →
+                ∀ (ω : ↥(⋀[↑Z.functionField]^d Ω[↑Z.functionField⁄k])),
+                  (∃ W,
+                      z ∈ W ∧
+                        (Z.genericSection (↥(⋀[↑Z.functionField]^d Ω[↑Z.functionField⁄k])) W) ω ∈
+                          (AlgebraicGeometry.Scheme.canonicalForms k f d).obj (Opposite.op W)) ↔
+                    ω ∈
+                      Submodule.span (↑(Z.presheaf.stalk z))
+                        ((fun u =>
+                            ↑(DCAG.Toric.character k (↑Z.functionField) u) •
+                              DCAG.Toric.torusForm k (↑Z.functionField) b) ''
+                          DCAG.Toric.positiveCharacters σ)
+@DCAG.Toric.exists_isFan : ∀ {k : Type u_1} [inst : Field k] {M : Type u_1} [inst_1 : AddCommGroup M]
+  {Z : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)} [IsAlgClosed k] [Module.Free ℤ M] [Module.Finite ℤ M]
+  {T : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)} [inst_5 : CategoryTheory.GrpObj T]
+  [inst_6 : CategoryTheory.ModObj T Z] (e : DCAG.Toric.splitTorus k M ≅ T) [CategoryTheory.IsMonHom e.hom] (i : T ⟶ Z)
+  [inst_8 : DCAG.Toric.IsToricVariety i],
+  ∃ Δ U,
+    DCAG.Toric.IsFan Δ ∧
+      (∀ (σ : ↑Δ),
+          AlgebraicGeometry.IsAffineOpen (U σ) ∧
+            DCAG.Toric.IsStable T (U σ) ∧
+              AlgebraicGeometry.Scheme.Hom.opensRange (CategoryTheory.Over.Hom.left i) ≤ U σ) ∧
+        (∀ (z : ↥Z.left), ∃ σ, z ∈ U σ) ∧
+          (∀ (σ τ ρ : ↑Δ), ↑ρ = ↑σ ⊓ ↑τ → U ρ = U σ ⊓ U τ) ∧
+            ∀ (σ : ↑Δ),
+              ∃ j,
+                ∃ (x : AlgebraicGeometry.IsOpenImmersion j),
+                  AlgebraicGeometry.Scheme.Hom.opensRange j = U σ ∧
+                    CategoryTheory.CategoryStruct.comp
+                        (AlgebraicGeometry.Spec.map
+                          (CommRingCat.ofHom (DCAG.Toric.monoidSubalgebra k (DCAG.Toric.dualMonoid ↑σ)).val.toRingHom))
+                        j =
+                      CategoryTheory.CategoryStruct.comp (CategoryTheory.Over.Hom.left e.hom)
+                        (CategoryTheory.Over.Hom.left i)
+@DCAG.Toric.fieldExtension : {k : Type u_1} →
+  [inst : Field k] →
+    (K : Type u_1) →
+      [inst_1 : Field K] →
+        [Algebra k K] →
+          CategoryTheory.Functor (CategoryTheory.Over (AlgebraicGeometry.Spec ↧k))
+            (CategoryTheory.Over (AlgebraicGeometry.Spec ↧K))
+@DCAG.Toric.genericSection_mem_canonicalForms_iff_mem_span : ∀ {k : Type u_1} [inst : Field k] {M : Type u_1}
+  [inst_1 : AddCommGroup M] [Module.Free ℤ M] [Module.Finite ℤ M] {Z : AlgebraicGeometry.Scheme}
+  [inst_4 : AlgebraicGeometry.IsIntegral Z] (f : Z ⟶ AlgebraicGeometry.Spec ↧k)
+  (i : AlgebraicGeometry.Spec ↧(AddMonoidAlgebra k M) ⟶ Z) [inst_5 : AlgebraicGeometry.IsOpenImmersion i],
+  CategoryTheory.CategoryStruct.comp i f =
+      AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap k (AddMonoidAlgebra k M))) →
+    ∀ {F : Type u_2} [inst_6 : Field F] [inst_7 : LinearOrder F] [inst_8 : IsStrictOrderedRing F] [Archimedean F]
+      {σ : PointedCone F (TensorProduct ℤ F (Module.Dual ℤ M))},
+      DCAG.Toric.IsRationalCone σ →
+        ∀ (j : AlgebraicGeometry.Spec ↧↥(DCAG.Toric.monoidSubalgebra k (DCAG.Toric.dualMonoid σ)) ⟶ Z)
+          [inst_10 : AlgebraicGeometry.IsOpenImmersion j],
+          CategoryTheory.CategoryStruct.comp
+                (AlgebraicGeometry.Spec.map
+                  (CommRingCat.ofHom (DCAG.Toric.monoidSubalgebra k (DCAG.Toric.dualMonoid σ)).val.toRingHom))
+                j =
+              i →
+            ∀ {d : ℕ} (b : Module.Basis (Fin d) ℤ M) (ω : ↥(⋀[↑Z.functionField]^d Ω[↑Z.functionField⁄k])),
+              (Z.genericSection (↥(⋀[↑Z.functionField]^d Ω[↑Z.functionField⁄k]))
+                      (AlgebraicGeometry.Scheme.Hom.opensRange j))
+                    ω ∈
+                  (AlgebraicGeometry.Scheme.canonicalForms k f d).obj
+                    (Opposite.op (AlgebraicGeometry.Scheme.Hom.opensRange j)) ↔
+                ω ∈
+                  Submodule.span k
+                    ((fun u =>
+                        ↑(DCAG.Toric.character k (↑Z.functionField) u) • DCAG.Toric.torusForm k (↑Z.functionField) b) ''
+                      DCAG.Toric.positiveCharacters σ)
+@DCAG.Toric.hasPseudoRationalSingularities_of_isToricVariety : ∀ {k : Type u_1} [inst : Field k] [IsAlgClosed k]
+  {T Z : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)} [inst_2 : CategoryTheory.GrpObj T]
+  [DCAG.Toric.IsSplitTorus k T] [inst_4 : CategoryTheory.ModObj T Z] (i : T ⟶ Z) [inst_5 : DCAG.Toric.IsToricVariety i]
+  {d : ℕ}, topologicalKrullDim ↥Z.left = ↑d → AlgebraicGeometry.Scheme.HasPseudoRationalSingularities k Z.hom d
+@DCAG.Toric.instFaithfulFieldExtension : ∀ {k : Type u_1} [inst : Field k] (K : Type u_1) [inst_1 : Field K]
+  [inst_2 : Algebra k K], (DCAG.Toric.fieldExtension K).Faithful
+@DCAG.Toric.isIso_of_isIso_fieldExtension_map : ∀ {k : Type u_1} [inst : Field k] (K : Type u_1) [inst_1 : Field K]
+  [inst_2 : Algebra k K] {X Y : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)} (f : X ⟶ Y)
+  [h : CategoryTheory.IsIso ((DCAG.Toric.fieldExtension K).map f)], CategoryTheory.IsIso f
+@DCAG.Toric.isStable_iff_le : ∀ {k : Type u_1} [inst : Field k] {T Z : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)}
+  [inst_1 : CategoryTheory.GrpObj T] [inst_2 : CategoryTheory.ModObj T Z] {W : Z.left.Opens},
+  DCAG.Toric.IsStable T W ↔
+    (TopologicalSpace.Opens.map
+            (CategoryTheory.Over.Hom.left (CategoryTheory.SemiCartesianMonoidalCategory.snd T Z)).base).obj
+        W ≤
+      (TopologicalSpace.Opens.map (CategoryTheory.Over.Hom.left CategoryTheory.ModObj.smul).base).obj W
+DCAG.Toric.monoidSubalgebra : (k : Type u_1) →
+  [inst : CommSemiring k] →
+    {M : Type u_2} → [inst_1 : AddCommMonoid M] → AddSubmonoid M → Subalgebra k (AddMonoidAlgebra k M)
+@DCAG.Toric.opensRange_le_pointLocusFst : ∀ {k : Type u_1} [inst : Field k] [IsAlgClosed k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
+  [AlgebraicGeometry.IsProper f₁] [inst_3 : AlgebraicGeometry.IsProper f₂]
+  {E : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules} (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E)
+  {T : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)} [inst_4 : CategoryTheory.GrpObj T] [DCAG.Toric.IsSplitTorus k T]
+  [inst_6 : CategoryTheory.ModObj T (CategoryTheory.Over.mk f₁)] (i : T ⟶ CategoryTheory.Over.mk f₁)
+  [h : DCAG.Toric.IsToricVariety i],
+  AlgebraicGeometry.Scheme.Hom.opensRange (CategoryTheory.Over.Hom.left i) ≤ hE.pointLocusFst
+@DCAG.Toric.singleton_fieldExtensionProj_mem_fpqcPrecoverage : ∀ {k : Type u_1} [inst : Field k] (K : Type u_1)
+  [inst_1 : Field K] [inst_2 : Algebra k K] (X : CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)),
+  CategoryTheory.Presieve.singleton (DCAG.Toric.fieldExtensionProj K X) ∈
+    AlgebraicGeometry.Scheme.fpqcPrecoverage.coverings X.left
+DCAG.Toric.torusForm : (k K : Type u_1) →
+  [inst : Field k] →
+    [inst_1 : Field K] →
+      {M : Type u_1} →
+        [inst_2 : AddCommGroup M] →
+          [Algebra (AddMonoidAlgebra k M) K] →
+            [inst_4 : Algebra k K] → {d : ℕ} → Module.Basis (Fin d) ℤ M → ↥(⋀[K]^d Ω[K⁄k])
+@Dualizing.injective_evalOne_and_range_le : ∀ {R : Type u_1} [inst : CommRing R] [inst_1 : IsNoetherianRing R]
+  [IsLocalRing R] {ω : Type u_1} [inst_3 : AddCommGroup ω] [inst_4 : Module R ω] {n : ℤ} {K : Type u_2}
+  [inst_5 : Field K] [inst_6 : Algebra R K] {W : Type u_3} [inst_7 : AddCommGroup W] [inst_8 : Module R W]
+  [inst_9 : Module K W] [IsScalarTower R K W],
+  ringKrullDim R = 1 →
+    Dualizing.IsDualizingComplex ((DerivedCategory.singleFunctor (ModuleCat R) n).obj ↧ω) →
+      ∀ (p : Ideal R) [inst_11 : p.IsPrime] [IsLocalization.AtPrime K p] (l : ω →ₗ[R] W)
+        [IsLocalizedModule p.primeCompl l],
+        Function.Injective ⇑(integralClosure.evalOne K l) ∧
+          (∀ (c : ↥(integralClosure R K)),
+              ∀ y ∈ (integralClosure.evalOne K l).range, ↑c • y ∈ (integralClosure.evalOne K l).range) ∧
+            (integralClosure.evalOne K l).range ≤ l.range
+@Dualizing.isDiscreteValuationRing_of_range_evalOne_eq : ∀ {R : Type u_1} [inst : CommRing R]
+  [inst_1 : IsNoetherianRing R] [IsLocalRing R] {ω : Type u_1} [inst_3 : AddCommGroup ω] [inst_4 : Module R ω] {n : ℤ}
+  {K : Type u_2} [inst_5 : Field K] [inst_6 : Algebra R K] {W : Type u_3} [inst_7 : AddCommGroup W]
+  [inst_8 : Module R W] [inst_9 : Module K W] [IsScalarTower R K W],
+  ringKrullDim R = 1 →
+    Dualizing.IsDualizingComplex ((DerivedCategory.singleFunctor (ModuleCat R) n).obj ↧ω) →
+      ∀ (p : Ideal R) [inst_11 : p.IsPrime] [IsLocalization.AtPrime K p] (l : ω →ₗ[R] W)
+        [IsLocalizedModule p.primeCompl l],
+        ↑(integralClosure.evalOne K l).range = ↑(Submodule.span ↥(integralClosure R K) ↑l.range) →
+          ∃ (x : IsDomain R), IsDiscreteValuationRing R
+'AlgebraicGeometry.Scheme.HasPseudoRationalSingularities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgebraicGeometry.Scheme.Modules.derivedSupp_derivedPullback_of_boundedCoherentDerived' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AlgebraicGeometry.Scheme.Modules.exists_iso_biprod_of_derivedSupp_eq_union' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AlgebraicGeometry.Scheme.Modules.exists_iso_skyscraperObj_shift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AlgebraicGeometry.Scheme.Modules.isConnected_derivedSupp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgebraicGeometry.Scheme.Modules.nonempty_derivedPullback_locallyConstantShift_iso' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AlgebraicGeometry.Scheme.Modules.nonempty_locallyConstantShift_iso_of_forall_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AlgebraicGeometry.Scheme.eq_univ_of_mem_irreducibleComponents' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AlgebraicGeometry.Scheme.exists_genericSection_mem_canonicalForms_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AlgebraicGeometry.Scheme.exists_range_algebraMap_stalk_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgebraicGeometry.Scheme.finrank_kaehlerDifferential_functionField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AlgebraicGeometry.Scheme.free_exteriorPower_and_injective_of_isRegularLocalRing_stalk' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AlgebraicGeometry.Scheme.genericSection_mem_canonicalForms_iff_exists_formGerm_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AlgebraicGeometry.Scheme.pushforwardCanonicalForms_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgebraicGeometry.Scheme.pushforwardCanonicalForms_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgebraicGeometry.Scheme.trdeg_functionField_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgebraicGeometry.isVariety_of_smooth_of_grpObj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.CompleteIntersection.AreFourierMukaiPartners.isArithmeticToric_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsInducedStalkEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_leftKernel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_rightKernel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_tensor_dualizingComplex_fst' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_tensor_dualizingComplex_snd' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_tensor_dualizingSheaf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.derivedSupp_fourierMukai_skyscraperObj' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.derivedSupp_rightKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.derivedSupp_rightKernel_fourierMukai_skyscraperObj' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.exists_iso_pointLocus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.exists_mem_derivedSupp_fst_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.exists_mem_derivedSupp_snd_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.invertibleCurveDegree_dualizingSheaf_eq_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.isConnected_preimage_fibreInclusion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.isConnected_preimage_fibreInclusionSnd' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.isEquivalenceOn_translationTransform' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.isGorensteinLocalRing_iff_of_mem_derivedSupp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.isGorensteinLocalRing_stalk_of_mem_fibre' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.isRelativelyPerfectOver' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.isRelativelyPerfectOver_leftKernel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.isRelativelyPerfectOver_rightKernel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.mem_pointLocusFst_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.mem_pointLocusFst_of_forall_degree_ne_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.mem_pointLocusSnd_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.nonempty_adjunction_leftKernel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.nonempty_adjunction_rightKernel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.nonempty_convolution_rightKernel_iso_diagonal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.nonempty_iso_dualizingSheaf_shift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.nonempty_iso_of_iso_on_boundedCoherentDerived' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.nonempty_leftKernel_iso_rightKernel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.nonempty_quasiInverse_leftKernel_boundedCoherentDerived' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.nonempty_quasiInverse_rightKernel_boundedCoherentDerived' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.nonempty_relativeDual_rightKernel_iso' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.nonempty_rightKernel_convolution_iso_diagonal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.nonempty_tensor_dualizingComplex_iso' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.nonempty_tensor_dualizingSheaf_iso' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.nonempty_translationTransform_mul_iso' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.nonempty_translationTransform_one_iso' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.pointLocusFst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.pointLocusSnd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.ringKrullDim_stalk_eq_of_mem_derivedSupp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.swapKernel_leftKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.IsPartnerKernel.swapKernel_rightKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.bijective_residue_comp_stalkMap_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.bijective_residue_comp_stalkMap_snd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.bijective_tensorStalkProduct_dualizingSheaf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.convolutionAssoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.convolutionDiagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.diagonalConvolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.dualizingSheafIsoCanonicalForms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.existsUnique_addEquiv_stalk_dualizingSheaf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.exists_dualizingSheaf_hom_genericSheaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.exists_isInvertible_derivedPullback_dualizingSheaf_iso' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.exists_isInvertible_dualizingSheaf_iso_of_isGorenstein' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.exists_isPartnerKernel_isNormal_not_isNormal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.exists_isToricVariety' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.exists_isToricVariety_fieldExtension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.exists_iso_of_isArithmeticToric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.exists_iso_pushforward_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.exists_iso_pushforward_graph_of_baseChange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.exists_iso_translationTransform_skyscraperObj' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.exists_modObj_forall_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.exists_stalk_dualizingSheaf_equiv_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.finrank_stalk_dualizingSheaf_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.fourierMukaiComp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.fourierMukaiDiagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.fourierMukaiSwapKernelNatIso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.genericSection_mem_pushforwardCanonicalForms_iff_mem_range' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.graph_genericPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.injective_stalkSpecializes_dualizingSheaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.integralTransformSkyscraperIso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.integralTransformSkyscraperIsoFibre' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.isArithmeticToric_of_isPartnerKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.isFinite_baseChangeInclusion_snd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.isGorensteinLocalRing_stalk_iff_exists_iso_shift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.isIso_baseChangeInclusion_snd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.isNormal_of_isPartnerKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.isNormalizedDualizingComplex_derivedStalk_dualizingComplex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.isNormalizedDualizingComplex_stalk_dualizingSheaf_shift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.isPartnerKernel_baseChange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.isZero_homology_stalk_tensor_dualizingSheaf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.leftKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.nonempty_derivedStalk_genericPoint_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.nonempty_dualizingComplex_iso_dualizingSheaf_shift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.nonempty_iso_diagonal_of_iso_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.nonempty_stalk_dualizingSheaf_graphMap_fst' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.nonempty_stalk_dualizingSheaf_graphMap_snd' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.nonempty_twistedStructureSheaf_iso_dualizingComplex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.FieldKernels.preimageFibreInclusionHomeomorph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.preimageFibreInclusionSndHomeomorph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.pushforwardDualizingSheafIso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.residue_stalkMap_snd_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.rightKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.ringKrullDim_stalk_eq_of_iso_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.ringKrullDim_stalk_eq_one_iff_of_isFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.span_image_stalkImage_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.swapKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.swapKernelTransformSkyscraperIso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.FieldKernels.translationTransform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.IsRationalCone.character_smul_torusForm_mem_integralForms' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.Toric.IsStable.isModHom_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.dlogCharacter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.exists_genericSection_mem_canonicalForms_iff_mem_span' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'DCAG.Toric.exists_isFan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.fieldExtension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.genericSection_mem_canonicalForms_iff_mem_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.hasPseudoRationalSingularities_of_isToricVariety' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.instFaithfulFieldExtension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.isIso_of_isIso_fieldExtension_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.isStable_iff_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.monoidSubalgebra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.opensRange_le_pointLocusFst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.singleton_fieldExtensionProj_mem_fpqcPrecoverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DCAG.Toric.torusForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Dualizing.injective_evalOne_and_range_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Dualizing.isDiscreteValuationRing_of_range_evalOne_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

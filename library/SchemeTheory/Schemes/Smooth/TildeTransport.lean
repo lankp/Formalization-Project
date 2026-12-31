@@ -32,6 +32,9 @@ applies to an arbitrary affine scheme.
 
 * `DCAG.Modules.specModulesLift_app_top`: `specModulesLift` induces the given linear map on
   global sections.
+* `DCAG.Modules.exists_modules_globalSections` packages the three together: every module over
+  the global sections of an affine scheme is the module of global sections of a sheaf of modules,
+  adjointly.
 
 ## Implementation notes
 
@@ -212,6 +215,23 @@ theorem specModulesLift_app_top (M : ModuleCat.{u} Γ(T, ⊤)) (P : T.Modules)
     exact congr($(h.symm) m).symm
   exact (congrArg (fun y ↦ ((pushforwardIsoSpecCompIso.hom.app P).app ⊤).hom y) key).trans
     (pushforwardIsoSpecCompIso_app_top P (g m))
+
+/-- **Every module over the global sections of an affine scheme is the module of global sections
+of a sheaf of modules, adjointly.** For `T` an affine scheme and `M` a `Γ(T, ⊤)`-module there is
+a sheaf of modules `N` on `T` and an isomorphism `M ≃ Γ(N, ⊤)` of `Γ(T, ⊤)`-modules such that
+every `Γ(T, ⊤)`-linear map from `M` to the global sections of a sheaf of modules `P` on `T` is
+induced by a morphism `N ⟶ P`.
+
+This is `AlgebraicGeometry.tilde.adjunction` together with `AlgebraicGeometry.tilde.isoTop`,
+transported from `Spec Γ(T, ⊤)` to `T` along `AlgebraicGeometry.Scheme.isoSpec`. -/
+theorem exists_modules_globalSections (T : Scheme.{u}) [IsAffine T] (M : Type u)
+    [AddCommGroup M] [Module Γ(T, ⊤) M] :
+    ∃ (N : T.Modules) (e : M ≃ₗ[Γ(T, ⊤)] Γ(N, (⊤ : T.Opens))),
+      ∀ (P : T.Modules) (g : M →ₗ[Γ(T, ⊤)] Γ(P, (⊤ : T.Opens))),
+        ∃ χ : N ⟶ P, ∀ m : M, χ.app ⊤ (e m) = g m :=
+  ⟨specModules (ModuleCat.of Γ(T, ⊤) M), specModulesEquiv (ModuleCat.of Γ(T, ⊤) M),
+    fun P g ↦ ⟨specModulesLift (ModuleCat.of Γ(T, ⊤) M) P g,
+      specModulesLift_app_top (ModuleCat.of Γ(T, ⊤) M) P g⟩⟩
 
 end DCAG.Modules
 

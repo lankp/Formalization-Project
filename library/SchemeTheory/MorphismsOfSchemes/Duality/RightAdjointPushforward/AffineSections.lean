@@ -27,6 +27,9 @@ the module homomorphisms from the sections of `𝒪_Y` over the inverse image.
 
 ## Main definitions
 
+* `CategoryTheory.ffAddEquiv` and `CategoryTheory.isoAddEquiv` are the additive refinements of
+  the hom-set bijections induced by a fully faithful additive functor and by isomorphisms of
+  source and target.
 * `AlgebraicGeometry.moduleSpecSectionsIso` identifies the global sections of a restriction to
   `Spec Γ(X, V)` with the sections over the affine open `V`.
 * `AlgebraicGeometry.coextSecToHom` identifies the coextension-of-scalars sections over `U`
@@ -58,6 +61,32 @@ open DCAG.AlgebraicGeometry.QuasicoherentBaseChange
 
 universe u
 
+namespace CategoryTheory
+
+/-- A fully faithful additive functor induces an additive equivalence on hom-groups. -/
+public noncomputable def ffAddEquiv {C D : Type*} [Category C] [Category D]
+    [Preadditive C] [Preadditive D] {F : C ⥤ D} (hF : F.FullyFaithful)
+    [F.Additive] (X Y : C) : AddEquiv (X ⟶ Y) (F.obj X ⟶ F.obj Y) where
+  toFun := hF.homEquiv
+  invFun := hF.homEquiv.symm
+  left_inv := hF.homEquiv.left_inv
+  right_inv := hF.homEquiv.right_inv
+  map_add' := by
+    intro f g
+    change F.map (f + g) = F.map f + F.map g
+    simp
+
+/-- Transporting hom-groups along isomorphisms of source and target is additive. -/
+public noncomputable def isoAddEquiv {C : Type*} [Category C] [Preadditive C]
+    {X Y X' Y' : C} (i : X ≅ X') (j : Y ≅ Y') : AddEquiv (X ⟶ Y) (X' ⟶ Y') where
+  toFun := i.homCongr j
+  invFun := (i.homCongr j).symm
+  left_inv := (i.homCongr j).left_inv
+  right_inv := (i.homCongr j).right_inv
+  map_add' := by intro f g; simp [Iso.homCongr]
+
+end CategoryTheory
+
 namespace AlgebraicGeometry
 
 add_to_stacks 0BUZ "the adjunction" RingedSpaceModuleAdjunction.restrictScalarsHomAdjunction
@@ -76,5 +105,33 @@ public noncomputable def moduleSpecSectionsIso {X : Scheme.{u}} (F : X.Modules)
     (restrictSectionsEquiv F V.2 ⊤).trans
       (sectionsCongrSelf F hTop (fromSpec_image_le V.2 ⊤))
   exact e.toModuleIso
+
+/-- The explicit coextension-of-scalars sections over `U` are the morphisms, over `U`, from the
+pushforward of the structure sheaf of `Y` to `F`. -/
+public noncomputable def coextSecToHom
+    {X Y : Scheme.{u}} (f : Y ⟶ X) (F : X.Modules) (U : X.Opens) :
+    DCAG.PresheafOfModules.CoextendScalars.coextSec f.toRingCatSheafHom.hom F.val (op U) ≃+
+      ((Scheme.Modules.restrictFunctor U.ι).obj
+        ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit Y.ringCatSheaf)) ⟶
+       (Scheme.Modules.restrictFunctor U.ι).obj F) := by
+  let G := SheafOfModules.overFunctor X.ringCatSheaf U
+  let E := Scheme.Modules.overEquiv U
+  let M : X.Modules := (Scheme.Modules.pushforward f).obj
+    (SheafOfModules.unit Y.ringCatSheaf)
+  let S := G.obj M
+  let T := G.obj F
+  let hForget := SheafOfModules.fullyFaithfulForget (X.ringCatSheaf.over U)
+  letI : E.functor.Additive := { map_add := by intro A B x y; ext; rfl }
+  let h₁ : AddEquiv (DCAG.PresheafOfModules.CoextendScalars.coextSec f.toRingCatSheafHom.hom F.val
+    (op U)) (S ⟶ T) := by
+    change AddEquiv (S.val ⟶ T.val) (S ⟶ T)
+    exact (ffAddEquiv hForget S T).symm
+  let h₂ : AddEquiv (S ⟶ T) (E.functor.obj S ⟶ E.functor.obj T) :=
+    ffAddEquiv E.fullyFaithfulFunctor S T
+  let eS := (Scheme.Modules.overFunctorEquiv U).app M
+  change E.functor.obj S ≅ (Scheme.Modules.restrictFunctor U.ι).obj M at eS
+  let eT := (Scheme.Modules.overFunctorEquiv U).app F
+  change E.functor.obj T ≅ (Scheme.Modules.restrictFunctor U.ι).obj F at eT
+  exact h₁.trans (h₂.trans (isoAddEquiv eS eT))
 
 end AlgebraicGeometry

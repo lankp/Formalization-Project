@@ -19,7 +19,8 @@ canonical comparison `θ : r^* 𝒪_{Proj 𝒜(W')}(n) ⟶ 𝒪_{Proj 𝒜(W)}(n
 for every
 `n : ℤ`. This is the remaining clause of Stacks tag 01NO about the isomorphisms `θ`.
 
-`StacksFrontier/AlgebraicGeometry/RelativeProj/Twist/Iso.lean` settles the case where the graded
+`library/SchemeTheory/ConstructionsOfSchemes/RelativeProj/Twist/Iso.lean` settles the case where the
+graded
 restriction map is a degreewise localization away from a degree-zero element, which by
 `DCAG.RelativeProj.Situation.isAwayDegreewise_basicOpen` is the case where `W` is a *standard*
 open `D(g)` of `W'`. The descent is the covering argument that

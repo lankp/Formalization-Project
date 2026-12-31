@@ -36,31 +36,21 @@ public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorIso
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Dimension
-public import Mathlib.RingTheory.KrullDimension.Module
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Criteria
-public import Preliminaries.CommutativeAlgebra.Serre.Reduced
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DepthCoheight
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.GoodElement
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DimensionDrop
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.RegularSequenceExtension
 public import Preliminaries.CommutativeAlgebra.Depth.Defs.Defs
 public import Preliminaries.CommutativeAlgebra.Depth.Dimension
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CohenMacaulayCriterion
-public import Mathlib.CategoryTheory.Linear.Yoneda
-public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DepthFromExt
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
-public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomDuality.ExtComparison
-public import Preliminaries.MoreOnAlgebra.Dualizing.DualizingDerivedHom
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ExtCompletionComparison
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Normalized
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CohenMacaulayDuality
 public import Preliminaries.MoreOnAlgebra.Dualizing.Complex
+public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomDuality.ExtComparison
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DimensionFunction
+public import Preliminaries.MoreOnAlgebra.Dualizing.DualizingDerivedHom
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ExtDegreeBounds
 import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DepthFromExt
 
 /-!
 # Cohen--Macaulay rings and the Cohen--Macaulay locus of a module
@@ -89,6 +79,8 @@ its intersection with the support of `M` is dense there.
 * `Dualizing.depth_eq_least_nonzero_homology` identifies the depth of `A` with the least
   nonnegative `δ` whose cohomology `H^{-δ}(ω_A)` is nonzero.
 * `Dualizing.isCohenMacaulay_tfae_dualizingComplex` gives the three equivalent conditions.
+* `Dualizing.dualizingModule_isMaximalCohenMacaulay` proves that the dualizing module is maximal
+  Cohen--Macaulay in the Cohen--Macaulay case.
 
 ## Implementation notes
 
@@ -168,6 +160,36 @@ private noncomputable def unitHomEquiv {A : Type u} [CommRing A]
   right_inv x := by
     change (1 : A) • x = x
     exact one_smul A x
+
+private noncomputable def unitHomLinearEquiv {A : Type u} [CommRing A]
+    (M : ModuleCat.{u} A) : (ModuleCat.of A A ⟶ M) ≃ₗ[A] M := by
+  let e := unitHomEquiv M
+  refine
+    { toFun := e
+      invFun := e.symm
+      left_inv := e.left_inv
+      right_inv := e.right_inv
+      map_add' := ?_
+      map_smul' := ?_ }
+  · intro f g
+    change (f + g).hom 1 = f.hom 1 + g.hom 1
+    simp
+  · intro r f
+    change (r • f).hom 1 = r • f.hom 1
+    simp
+
+private noncomputable def singleHomLinearEquiv {A : Type u} [CommRing A]
+    (M : ModuleCat.{u} A) :
+    (ModuleCat.of A A ⟶ M) ≃ₗ[A]
+      ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A) ⟶
+        (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj M) := by
+  let F := DerivedCategory.singleFunctor (ModuleCat.{u} A) 0
+  let f : (ModuleCat.of A A ⟶ M) →ₗ[A] (F.obj (ModuleCat.of A A) ⟶ F.obj M) := {
+    toFun := F.map
+    map_add' := fun x y => by simp
+    map_smul' := fun r x => by simp }
+  exact LinearEquiv.ofBijective f
+    ((Functor.FullyFaithful.ofFullyFaithful F).map_bijective (ModuleCat.of A A) M)
 
 private lemma isZero_unit_X {A : Type u} [CommRing A] (i : ℤ) (hi : i ≠ 0) :
     IsZero ((𝟙_ (CochainComplex (ModuleCat.{u} A) ℤ)).X i) :=
@@ -359,6 +381,13 @@ private lemma supportDim_self_eq_localRingDimension {A : Type u} [CommRing A]
   rw [Module.supportDim_self_eq_ringKrullDim]
   exact localRingDimension_cast_eq.symm
 
+private lemma depth_eq_localRingDimension {A : Type u} [CommRing A]
+    [IsNoetherianRing A] [IsLocalRing A] (hA : IsCohenMacaulayLocalRing A) :
+    Module.depth A (IsLocalRing.maximalIdeal A) A = (localRingDimension A : ℕ∞) := by
+  have hcm := isCohenMacaulayLocalRing_iff_moduleAtMaximalIdeal A |>.mp hA
+  rw [Module.IsCohenMacaulayAtMaximalIdeal, Module.supportDim_self_eq_ringKrullDim] at hcm
+  exact_mod_cast hcm.trans localRingDimension_cast_eq.symm
+
 /-- The dualizing module associated to `K` is its cohomology in degree `-dim(A)`. -/
 public abbrev dualizingModule {A : Type u} [CommRing A] [IsNoetherianRing A]
     [IsLocalRing A] (K : DerivedCategory (ModuleCat.{u} A)) : ModuleCat.{u} A :=
@@ -493,6 +522,84 @@ public theorem isCohenMacaulay_tfae_dualizingComplex {A : Type u} [CommRing A]
   tfae_have 1 ↔ 2 := h12
   tfae_have 1 ↔ 3 := h13
   tfae_finish
+
+private noncomputable def extModuleLinearEquivDualizingModule {A : Type u} [CommRing A]
+    [IsNoetherianRing A] [IsLocalRing A] (K : DerivedCategory (ModuleCat.{u} A))
+    (hK : IsNormalizedDualizingComplex.{u, 0} K)
+    (hA : IsCohenMacaulayLocalRing A) :
+    (extIntoDualizingComplex.{u, 0} K (localRingDimension A)).obj
+      (Opposite.op (ModuleCat.of A A)) ≃ₗ[A]
+        ULift.{max 1 (u + 1)} (dualizingModule K) := by
+  let d := localRingDimension A
+  let P := (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)
+  let omega := dualizingModule K
+  let eK : K ≅ (DerivedCategory.singleFunctor (ModuleCat.{u} A) (-(d : ℤ))).obj omega :=
+    Classical.choice (((isCohenMacaulay_tfae_dualizingComplex K hK).out 1 3).mp hA)
+  let eShift : (shiftFunctor (DerivedCategory (ModuleCat.{u} A)) (-(d : ℤ))).obj K ≅
+      (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj omega :=
+    (shiftFunctor (DerivedCategory (ModuleCat.{u} A)) (-(d : ℤ))).mapIso eK ≪≫
+      ((DerivedCategory.singleFunctors (ModuleCat.{u} A)).shiftIso (-(d : ℤ)) 0 (-(d : ℤ))
+        (by dsimp [d]; omega)).app omega
+  have eHom : (P ⟶ (shiftFunctor (DerivedCategory (ModuleCat.{u} A)) (-(d : ℤ))).obj K) ≃ₗ[A]
+      (P ⟶ (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj omega) :=
+    Linear.homCongr A (Iso.refl P) eShift
+  dsimp [extIntoDualizingComplex]
+  change (P ⟶ (shiftFunctor (DerivedCategory (ModuleCat.{u} A)) (-(d : ℤ))).obj K) ≃ₗ[A]
+    ULift.{u + 1} omega
+  exact eHom.trans ((singleHomLinearEquiv omega).symm.trans
+    ((unitHomLinearEquiv omega).trans ULift.moduleEquiv.symm))
+
+/-- The depth of a subsingleton module is `⊤`. -/
+private lemma depth_eq_top_of_subsingleton {R : Type*} [CommRing R] (I : Ideal R)
+    {M : Type*} [AddCommGroup M] [Module R M] [Subsingleton M] : Module.depth R I M = ⊤ := by
+  simp [Module.depth, Subsingleton.elim (I • (⊤ : Submodule R M)) ⊤]
+
+private lemma depth_eq_of_linearEquiv_of_smulTop_neTop {R : Type*} [CommRing R]
+    {I : Ideal R} {M N : Type*} [AddCommGroup M] [Module R M]
+    [AddCommGroup N] [Module R N] (e : M ≃ₗ[R] N)
+    (hM : I • (⊤ : Submodule R M) ≠ ⊤)
+    (hN : I • (⊤ : Submodule R N) ≠ ⊤) :
+    Module.depth R I M = Module.depth R I N := by
+  rw [Module.depth, ite_eq_right hM, ← Module.depthSup_eq_iSup,
+    Module.depth, ite_eq_right hN, ← Module.depthSup_eq_iSup]
+  exact depth_eq_of_linearEquiv I e
+
+/-- **Stacks Project, Tag 0AWS, final assertion.** Over a Cohen--Macaulay local ring, the
+dualizing module of a normalized dualizing complex is maximal Cohen--Macaulay. -/
+@[stacks 0AWS "the dualizing module is maximal Cohen--Macaulay"]
+public theorem dualizingModule_isMaximalCohenMacaulay {A : Type u} [CommRing A]
+    [IsNoetherianRing A] [IsLocalRing A] (K : DerivedCategory (ModuleCat.{u} A))
+    (hK : IsNormalizedDualizingComplex.{u, 0} K)
+    (hA : IsCohenMacaulayLocalRing A) :
+    Module.IsMaximalCohenMacaulay A (dualizingModule K) := by
+  let d := localRingDimension A
+  let CM := CohenMacaulayModulesOfDepth.{u, u} A d
+  let x₀ : CM := ⟨ModuleCat.of A A, ⟨inferInstance,
+    (isCohenMacaulayLocalRing_iff_moduleAtMaximalIdeal A).mp hA, depth_eq_localRingDimension hA⟩⟩
+  let x := Opposite.op x₀
+  let F := cohenMacaulayExtDuality.{u, 0} K hK d
+  have hforget := Classical.choice
+    (cohenMacaulayExtDuality_forget.{u, 0} K hK d)
+  let eForget : ((F.functor.obj x).1) ≃ₗ[A]
+      ((extIntoDualizingComplex.{u, 0} K d).obj
+        (Opposite.op (ModuleCat.of A A))) := (hforget.app x).toLinearEquiv
+  let eOmega := (eForget.trans (extModuleLinearEquivDualizingModule K hK hA)).trans
+    ULift.moduleEquiv
+  have hdepthSrc : Module.depth A (IsLocalRing.maximalIdeal A) ((F.functor.obj x).1) =
+      (d : ℕ∞) := (F.functor.obj x).2.2.2
+  have : Nontrivial ((F.functor.obj x).1) := by
+    by_contra hn
+    have : Subsingleton ((F.functor.obj x).1) := not_nontrivial_iff_subsingleton.mp hn
+    exact ENat.natCast_ne_top d
+      (hdepthSrc.symm.trans (depth_eq_top_of_subsingleton _))
+  have : Module.Finite A ((F.functor.obj x).1) := (F.functor.obj x).2.1
+  have : Module.Finite A (dualizingModule K) := Module.Finite.equiv eOmega
+  have : Nontrivial (dualizingModule K) := eOmega.toEquiv.nontrivial_congr.mp inferInstance
+  have hdepthOmega := depth_eq_of_linearEquiv_of_smulTop_neTop eOmega
+    (Module.maximalIdeal_smul_top_ne_top _) (Module.maximalIdeal_smul_top_ne_top _)
+  have hdim : ((d : ℕ∞) : WithBot ℕ∞) = ringKrullDim A := localRingDimension_cast_eq
+  rw [Module.IsMaximalCohenMacaulay, ← hdim]
+  exact_mod_cast hdepthOmega.symm.trans hdepthSrc
 
 end Dualizing
 

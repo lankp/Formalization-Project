@@ -66,6 +66,8 @@ is proved in three steps, all but the last of them already in the library.
   `DCAG.SheafOfModules.Invertible.isIso_tensorSheafBraiding_hom_comp_evaluation`: **Tag 040A
   (2) and Tag 01CT (2), the evaluation clause**, in the order of Tag 0FNV and in the order the
   tags write it.
+* `DCAG.SheafOfModules.Invertible.isInvertible_dualSheaf`: **Tag 040A (2) and Tag 01CT (2),
+  the invertibility clause.**
 
 ## Implementation notes
 
@@ -270,6 +272,20 @@ theorem isIso_evaluation [IsInvertible 𝒪 h𝒪 L] : IsIso (evaluation 𝒪 h�
     (MonoidalCategory.HasInverse.ofBraided e').tensorRightEquivalence.isEquivalence_functor
   exact @ExactPairing.isIso_evaluation _ _ _ L (dualSheaf 𝒪 h𝒪 L)
     (exactPairingDualSheafOfIsInvertible 𝒪 h𝒪 L) hequiv
+
+/-- **Stacks Project, Tag 040A (2) and Tag 01CT (2), the invertibility clause.** The dual
+`L^∨ = SheafHom(L, 𝒪)` of an invertible sheaf of `𝒪`-modules is again invertible: the evaluation
+pairing is an isomorphism `L^∨ ⊗_𝒪 L ≅ 𝒪`, which is Tag 0B8K (2) for `L^∨`. -/
+@[stacks 01CT "dual_invertible", stacks 040A "part (2)"]
+theorem isInvertible_dualSheaf [IsInvertible 𝒪 h𝒪 L] :
+    IsInvertible 𝒪 h𝒪 (dualSheaf 𝒪 h𝒪 L) := by
+  have := isIso_evaluation 𝒪 h𝒪 L
+  have e : (((DCAG.SheafOfModules.Tensor.sheafTensor
+      ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp _ (𝒪) (forget₂ CommRingCat RingCat) (h𝒪)⟩).obj
+        ((dualSheaf 𝒪 h𝒪 L))).obj (L)) ≅
+      SheafOfModules.unit (TensorSheafification.structureSheaf 𝒪 h𝒪) :=
+    asIso (evaluation 𝒪 h𝒪 L)
+  exact (isInvertible_iff_exists_tensor_iso_unit (dualSheaf 𝒪 h𝒪 L)).mpr ⟨L, ⟨e⟩⟩
 
 /-- **Stacks Project, Tag 0B8N (c).** A sheaf of `𝒪`-modules `N` whose tensor product with `L` is
 isomorphic to the structure sheaf is isomorphic to `SheafHom(L, 𝒪)`.

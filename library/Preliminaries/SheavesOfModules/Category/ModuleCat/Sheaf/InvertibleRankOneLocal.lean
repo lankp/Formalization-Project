@@ -280,6 +280,23 @@ theorem isInvertible_of_isFiniteLocallyFreeOfRank_one
     exists_coversTop_dualBasisOne_of_isFiniteLocallyFreeOfRank_one L
   exact isInvertible_of_dualBasisOne 𝒪 h𝒪 hX b
 
+/-- `isInvertible_of_isFiniteLocallyFreeOfRank_one` with the finite-local-freeness hypothesis as
+an explicit argument rather than an instance.
+
+This is the form a consumer that writes the structure sheaf differently has to use.
+`Invertible.IsFiniteLocallyFreeOfRank` is indexed by the sheaf of rings, and
+`DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪` is a plain definition, so a
+  hypothesis stated with a
+definitionally equal but syntactically different spelling of that sheaf of rings — for instance
+the `structureSheaf Rc` of Stacks Tag 01CO on a ringed space — is not
+found by instance search, which does not unfold either spelling. Passing it explicitly works,
+because the elaborator checks definitional equality there. -/
+theorem isInvertible_of_isFiniteLocallyFreeOfRank_one'
+    (L : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
+    (h : Invertible.IsFiniteLocallyFreeOfRank L 1) : IsInvertible 𝒪 h𝒪 L :=
+  have := h
+  isInvertible_of_isFiniteLocallyFreeOfRank_one L
+
 end Invertible
 
 end Sheafification

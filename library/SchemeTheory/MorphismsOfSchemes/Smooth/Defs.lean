@@ -41,7 +41,7 @@ smoothness for scheme morphisms and is adopted as the formalization of that noti
 dimension; Stacks' own notion (Tag 02G2: smooth with `Ω_{X/S}` finite locally free of rank `d`) is
 `AlgebraicGeometry.IsSmoothOfRelativeDimension`, and the two are identified by
 `AlgebraicGeometry.smoothOfRelativeDimension_iff_isSmoothOfRelativeDimension`, both in
-`StacksFrontier.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension`.
+`SchemeTheory.MorphismsOfSchemes.Smooth.RelativeDimension`.
 
 Affine schemes are canonically isomorphic to the spectra of their rings of global sections. Thus
 standard smoothness is expressed by applying `RingHom.IsStandardSmooth` to the map on global

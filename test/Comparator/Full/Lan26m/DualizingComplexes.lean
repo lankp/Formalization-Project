@@ -119,7 +119,7 @@ import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.RegularLocal
 /-!
 # The solution of the third-tier comparator for [Lan26m]: dualizing complexes
 
-The statements of `Preprints/Full/Lan26m.lean` on dualizing complexes (Reminder 9.7),
+The statements of `preprints/Full/Lan26m.lean` on dualizing complexes (Reminder 9.7),
 proved from the library's tagged theorems.
 -/
 

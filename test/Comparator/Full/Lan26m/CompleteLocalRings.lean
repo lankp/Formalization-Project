@@ -119,7 +119,7 @@ import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.LocalReducti
 /-!
 # The solution of the third-tier comparator for [Lan26m]: reduction to complete local rings
 
-The statements of `Preprints/Full/Lan26m.lean` which deduce that the derived direct image is a
+The statements of `preprints/Full/Lan26m.lean` which deduce that the derived direct image is a
 localization from property (FF) of complete local rings (Theorem 5.10 and Section 11), proved from
 the library's tagged theorems.
 -/

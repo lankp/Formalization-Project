@@ -23,7 +23,7 @@ import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersecti
 /-!
 # The solution of the second-tier comparator for [Lan26l]
 
-Each statement of `Preprints/Spaces/Lan26l.lean`, proved from the library's tagged theorems: the
+Each statement of `preprints/Spaces/Lan26l.lean`, proved from the library's tagged theorems: the
 solution module of `comparator/Spaces/Lan26l.json`.
 -/
 

@@ -224,6 +224,30 @@ end Sheafify
 
 end Restriction
 
+/-! ### The iterated slice site -/
+
+section IteratedSlice
+
+variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{t}}
+
+/-- The equivalence between sheaves of modules on the slice site of `C` at `Z.left` and sheaves
+of modules on the slice site of the slice site of `C` at `U` at `Z`, induced by
+`Over.iteratedSliceEquiv`. -/
+noncomputable def overOverEquivalence (U : C) (Z : Over U) :
+    SheafOfModules.{t} (R.over Z.left) ≌ SheafOfModules.{t} ((R.over U).over Z) :=
+  SheafOfModules.pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv Z)
+    (S := (R.over U).over Z) (R := R.over Z.left) (𝟙 _) (𝟙 _)
+    (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+
+/-- Restricting `M` first to `U` and then to `Z` is restricting it to `Z.left`, read through
+`overOverEquivalence`. -/
+noncomputable def overOverIso (M : SheafOfModules.{t} R) (U : C) (Z : Over U) :
+    (overOverEquivalence U Z (R := R)).inverse.obj ((M.over U).over Z) ≅ M.over Z.left :=
+  (overOverEquivalence U Z).fullyFaithfulFunctor.preimageIso
+    ((overOverEquivalence U Z).counitIso.app ((M.over U).over Z))
+
+end IteratedSlice
+
 end DCAG.SheafOfModules.Site
 
 end

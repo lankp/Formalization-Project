@@ -41,6 +41,8 @@ graded-algebra statement built on it is
 * `DCAG.SheafOfModules.openSubspacePhi`: the structure map of
   `DCAG.SheafOfModules.openSubspaceEquiv`, read as the structure map of an equivalence of
   ringed sites. It is `DCAG.SheafOfModules.openSubspaceStructureMap`, the identity.
+* `DCAG.SheafOfModules.sheafHomComplexOpenSubspaceIso`: **the chain-level comparison**, the
+  internal Hom complex of the slice site read on the open subspace.
 * `DCAG.SheafOfModules.openSubspaceHomologyGradedAlgebraHom`: **the graded-algebra
   identification**, for a complex given on the slice site.
 * `DCAG.SheafOfModules.openSubspaceHomologyGradedAlgebraOfSpaceHom`: **the identification the
@@ -50,6 +52,8 @@ graded-algebra statement built on it is
 
 ## Main results
 
+* `DCAG.SheafOfModules.sheafHomComplexOpenSubspaceIso_natural`: the chain-level comparison is
+  natural in both variables.
 * `DCAG.SheafOfModules.isIso_openSubspaceHomologyGradedAlgebraHom_app` and
   `DCAG.SheafOfModules.isIso_openSubspaceHomologyGradedAlgebraOfSpaceHom_app`: every degree of
   each identification is an isomorphism.
@@ -142,6 +146,55 @@ abbrev openSubspacePushComplex :
   letI := openSubspaceEquivalenceFunctorIsContinuous U
   letI := openSubspaceEquivalenceInverseIsContinuous U
   RingedSite.pushComplex U.overEquivalence.symm (openSubspacePhi U)
+
+/-- The transport of complexes is the degreewise image under
+`DCAG.SheafOfModules.openSubspaceEquiv`. -/
+theorem openSubspacePushComplex_eq :
+    openSubspacePushComplex U =
+      ((openSubspaceEquiv U).functor).mapHomologicalComplex (ComplexShape.up ℤ) :=
+  rfl
+
+/-- **The internal Hom complex of the slice site, read on the open subspace.** For complexes
+`A`, `B` of modules on the slice site `Opens X / U`, the image under
+`DCAG.SheafOfModules.openSubspaceEquiv` of their internal Hom complex there is the internal
+Hom complex, on the ringed site of the open subspace `X.restrict U`, of their images.
+
+This is the nested slice equivalence applied to internal Homs: a section of the left-hand side
+over an open `W` of `U` is a morphism on the slice of `Opens X / U` at the object corresponding
+to `W`, while a section of the right-hand side is a morphism on the slice of `Opens ↥U` at
+`W`. -/
+def sheafHomComplexOpenSubspaceIso
+    (A B : CochainComplex
+      (_root_.SheafOfModules.{u}
+        (DCAG.SheafOfModules.Tensor.ringSheaf ((ringedSite X.sheaf).over U).O)) ℤ) :
+    (openSubspacePushComplex U).obj
+        (RingedSite.sheafHomComplex ((ringedSite X.sheaf).over U) A B).obj ≅
+      (RingedSite.sheafHomComplex (ringedSite (openSubspace U).sheaf)
+        ((openSubspacePushComplex U).obj A) ((openSubspacePushComplex U).obj B)).obj :=
+  letI := openSubspaceEquivalenceFunctorIsContinuous U
+  letI := openSubspaceEquivalenceInverseIsContinuous U
+  RingedSite.siteEquivSheafHomComplexIsoOfIso
+    (X := (ringedSite X.sheaf).over U) (Y := ringedSite (openSubspace U).sheaf)
+    U.overEquivalence.symm (openSubspacePhi U) (hφ := isIso_openSubspacePhi U) A B
+
+/-- The chain-level comparison is natural in both variables: it intertwines the maps
+`AlgebraicGeometry.RingedSite.homMap` of internal Hom complexes. -/
+theorem sheafHomComplexOpenSubspaceIso_natural
+    {A A' B B' : CochainComplex
+      (_root_.SheafOfModules.{u}
+        (DCAG.SheafOfModules.Tensor.ringSheaf ((ringedSite X.sheaf).over U).O)) ℤ}
+    (f : A' ⟶ A) (g : B ⟶ B') :
+    (openSubspacePushComplex U).map
+          (RingedSite.homMap ((ringedSite X.sheaf).over U) f g) ≫
+        (sheafHomComplexOpenSubspaceIso U A' B').hom =
+      (sheafHomComplexOpenSubspaceIso U A B).hom ≫
+        RingedSite.homMap (ringedSite (openSubspace U).sheaf)
+          ((openSubspacePushComplex U).map f) ((openSubspacePushComplex U).map g) :=
+  have := openSubspaceEquivalenceFunctorIsContinuous U
+  have := openSubspaceEquivalenceInverseIsContinuous U
+  RingedSite.siteEquivSheafHomComplexIsoOfIso_natural
+    (X := (ringedSite X.sheaf).over U) (Y := ringedSite (openSubspace U).sheaf)
+    U.overEquivalence.symm (openSubspacePhi U) (hφ := isIso_openSubspacePhi U) f g
 
 section Algebra
 

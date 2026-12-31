@@ -110,7 +110,7 @@ Three things are **not** proved here.
   the base. What remains unproved in clause (2) at `n > 1` is therefore the degrees `a > 0`.
 * **Clause (3), in any case at all.** It is a statement about the cohomology sheaves of the right
   derived pushforwards, and the affine-local computations it rests on
-  (`StacksFrontier.RingTheory.DeRham.WeightComparison`, `DCAG.RingTheory.DeRham`
+  (`Preliminaries.CommutativeAlgebra.DeRham.WeightComparison`, `DCAG.RingTheory.DeRham`
   `.LaurentResidue`) are carried only affine-locally, by their own attribute strings; the
   Hodge cohomology of projective space it also needs
   (`StacksFrontier.AlgebraicGeometry.DeRham.ProjectiveSpaceHodgeCohomology`) is carried only

@@ -174,4 +174,18 @@ public theorem toDoubleDual_dualPairing (F : X.Modules) {U : X.Opens} (f : Γ(F,
       evalAt F (V := W.left) lam (F.presheaf.map W.hom.op f) :=
   rfl
 
+/-- The component of `j f` at the terminal object of the slice site over `U` evaluates a local
+functional at `f`. -/
+public theorem toDoubleDual_val_app_apply (F : X.Modules) (U : X.Opens) (f : Γ(F, U))
+    (lam : Γ(dualSheaf F, U)) :
+    ((((toDoubleDual F).val.app (op U)).hom f).app (op (Over.mk (𝟙 U)))).hom lam =
+      (lam.app (op (Over.mk (𝟙 U)))).hom f := by
+  change evalAt F (V := U) lam (F.presheaf.map (𝟙 (op U)) f) = _
+  rw [F.presheaf.map_id]
+  rfl
+
+/-- A module on a scheme is *reflexive* if the canonical map to its double dual is an
+isomorphism. -/
+public def IsReflexive (F : X.Modules) : Prop := IsIso (toDoubleDual F)
+
 end DCAG.AlgebraicGeometry.ReflexiveModules

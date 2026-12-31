@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Preprints.LP26",
+  "challenge_module": "preprints.LP26",
   "solution_module": "Comparator.LP26",
   "theorem_names": [
     "LP26.lem_aisle",

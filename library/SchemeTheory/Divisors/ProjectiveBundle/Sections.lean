@@ -96,7 +96,7 @@ and with the scalar action, `DCAG.AlgebraicGeometry.TwistDataFromChart.mapSectio
 **`IsUniversal` below is inhabited, and only degenerately.** Its only producer in this file,
 `isUniversal_of_equiv`, takes Tag 0B3V's bijection as its input and so inhabits nothing. An
 inhabitant is in
-`StacksFrontier/AlgebraicGeometry/ProjectiveBundle/Universal.lean`:
+`library/SchemeTheory/Divisors/ProjectiveBundle/Universal.lean`:
 `DCAG.RelativeProj.TautologicalDatum.isUniversal_of_isEmpty` holds for *every* tautological
 datum over a scheme with no points, and
 `DCAG.RelativeProj.isUniversal_tautologicalDatumUnit_empty` is the unconditional term at the

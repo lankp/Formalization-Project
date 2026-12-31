@@ -9,7 +9,7 @@ import DerivedCategoriesAndAlgebraicGeometryFull
 # Axiom audit of the examples in `DerivedCategoriesAndAlgebraicGeometryFull`
 
 The `#print axioms` lines of the examples among the modules of
-`library/DerivedCategoriesAndAlgebraicGeometryFull.lean`, and of the counterexample of [GL26, Example 12.10]; each must report
+`library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean`, and of the counterexample of [GL26, Example 12.10]; each must report
 only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMath build.
 -/
 

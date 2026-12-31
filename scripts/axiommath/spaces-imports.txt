@@ -559,13 +559,7 @@ Preliminaries.DerivedCategories.Quotient
 SchemeTheory.Descent.EtaleLocal.Noetherian
 SchemeTheory.Descent.LocalProperties.Criterion
 SchemeTheory.Descent.LocalProperties.RegularGerm
-SchemeTheory.Descent.EtaleLocal.Criterion
-Preliminaries.CommutativeAlgebra.Artinian.FiniteType
-SchemeTheory.MorphismsOfSchemes.Etale.Defs
-SchemeTheory.MorphismsOfSchemes.Smooth.EtaleAffineSpace
-Preliminaries.SheavesOfModules.RingedSpace.Flat
-SchemeTheory.MorphismsOfSchemes.Unramified.Defs
-Preliminaries.CommutativeAlgebra.Kaehler.BaseChange
+SchemeTheory.Descent.LocalOnSource.PolynomialGeometry
 Preliminaries.CommutativeAlgebra.Rig.AdicCompletionMap
 SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
 Preliminaries.CommutativeAlgebra.AdicCompletion.SmulTopPow

@@ -143,6 +143,13 @@ theorem isZero_of_isFiniteLocallyFreeOfRank_zero {X : Scheme.{u}} (M : X.Modules
 
 /-! ### Flat pullback -/
 
+/-- **A short exact sequence of sheaves of modules stays short exact after flat pullback.** -/
+theorem shortExact_map_pullback {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f]
+    (s : ShortComplex Y.Modules) (hs : s.ShortExact) :
+    (s.map (Scheme.Modules.pullback f)).ShortExact :=
+  @ShortComplex.ShortExact.map_of_exact _ _ _ _ _ _ _ hs (Scheme.Modules.pullback f)
+    inferInstance (AlgebraicGeometry.preservesFiniteLimits_modulesPullback_of_flat f) inferInstance
+
 /-- The pullback of an invertible module is invertible, at the Tag 01CS spelling in which the
 filtrations above are stated. -/
 theorem isInvertible_pullback_obj {X Y : Scheme.{u}} (f : X ⟶ Y) (L : Y.Modules)

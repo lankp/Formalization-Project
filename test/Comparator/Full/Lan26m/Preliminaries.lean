@@ -136,7 +136,7 @@ import Preliminaries.CommutativeAlgebra.AdicCompletion.ResidueField
 /-!
 # The solution of the third-tier comparator for [Lan26m]: preliminaries
 
-The statements of `Preprints/Full/Lan26m.lean` on Verdier quotients, base change, the
+The statements of `preprints/Full/Lan26m.lean` on Verdier quotients, base change, the
 Zariski site and local rings (Section 2), proved from the library's tagged theorems.
 -/
 

@@ -52,10 +52,10 @@ import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategor
 import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.RegularTotalSpaces
 
 /-!
-# The results of `Preprints/Full/Lan26g.lean`, proved
+# The results of `preprints/Full/Lan26g.lean`, proved
 
 The solution module of Lake's comparator for `comparator/Full/Lan26g.json`: each theorem has the
-name and the statement it has in the challenge `Preprints/Full/Lan26g.lean` and is proved by the
+name and the statement it has in the challenge `preprints/Full/Lan26g.lean` and is proved by the
 library's tagged theorem.
 
 ## References

@@ -56,6 +56,27 @@ a left adjoint at one model is, up to the two equivalences, a left adjoint at th
 
 * `DCAG.Duality.AnyModel.quasiCoherentModelEquiv` — `D_QCoh(𝒪_Z)` read at two chosen models of
   `D(𝒪_Z)`: the restriction of the comparison equivalence.
+* `DCAG.Duality.AnyModel.derivedPushforwardModelIso` — `Rf_*` read at two chosen models.
+* `DCAG.Duality.AnyModel.quasiCoherentDerivedPushforwardModelIso` — the restriction of `Rf_*` to
+  `D_QCoh` read at two chosen models: the commuting square the transport uses.
+
+## Main results
+
+* `DCAG.Duality.AnyModel.isQuasicoherent_homology_derivedPushforward_of_qcqs` — part (1) of
+  [Stacks, Tag 08D5] at an arbitrary chosen model, in the spelling of the hypothesis `hpush` of
+  `DCAG.Duality.quasiCoherentDerivedPushforward`, so that the restricted functor can be written
+  down at any model with nothing supplied.
+* `DCAG.Duality.AnyModel.isLeftAdjoint_quasiCoherentDerivedPushforward_of_model` — the transport
+  itself: a right adjoint of the restricted `Rf_*` at one model gives one at any other.
+* `DCAG.Duality.AnyModel.isLeftAdjoint_quasiCoherentDerivedPushforward_of_qcqs` — the conclusion
+  of [Stacks, Tag 0A9E] at an arbitrary chosen model, for the restriction of `Rf_*` formed with an
+  arbitrary proof that it preserves quasi-coherence of cohomology.
+* `DCAG.Duality.AnyModel.isLeftAdjoint_restrictedDerivedPushforward` —
+  **[Stacks, Tag 0A9E] at an arbitrary chosen model** of the two derived categories, for the
+  canonical restriction.
+* `DCAG.Duality.AnyModel.twistedInverseImage` and
+  `DCAG.Duality.AnyModel.twistedInverseImageAdjunction` — the adjoint and the adjunction
+  themselves, at an arbitrary chosen model.
 
 ## Implementation notes
 
@@ -92,6 +113,7 @@ argument would silently elaborate at that model and the statements would say not
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
 open DCAG.DerivedModel
+open DCAG.Perfect (derivedEquivalence)
 
 universe w z u
 
@@ -148,6 +170,164 @@ def quasiCoherentModelEquiv (Z : Scheme.{u}) (h₁ : HasDerivedCategory.{w} Z.Mo
   letI := isClosedUnderIsomorphisms_quasiCoherentProp Z h₂
   Equivalence.congrFullSubcategory (Perfect.derivedEquivalence h₁ h₂)
       (inverseImage_quasiCoherentProp Z h₁ h₂)
+
+/-! ### `Rf_*` at two chosen models -/
+
+section Pushforward
+
+variable {X Y : Scheme.{u}} (f : X ⟶ Y)
+  (hX₁ : HasDerivedCategory.{w} X.Modules) (hY₁ : HasDerivedCategory.{w} Y.Modules)
+  (hX₂ : HasDerivedCategory.{z} X.Modules) (hY₂ : HasDerivedCategory.{z} Y.Modules)
+
+/-- **`Rf_*` read at two chosen models.** Both readings are total right derived functors of
+degreewise direct image followed by the localization of the target, and the comparison
+equivalences identify the two localizations, so the square of the two readings and the two
+comparisons commutes. -/
+def derivedPushforwardModelIso :
+    @derivedPushforward X Y f hX₁ hY₁ ⋙ (derivedEquivalence hY₁ hY₂).functor ≅
+      (derivedEquivalence hX₁ hX₂).functor ⋙ @derivedPushforward X Y f hX₂ hY₂ :=
+  rightDerivedModelIso (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ))
+    ((@homotopyPushforward X Y f hY₁).totalRightDerivedUnit
+      (@DerivedCategory.Qh X.Modules _ _ hX₁)
+      (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)))
+    ((@homotopyPushforward X Y f hY₂).totalRightDerivedUnit
+      (@DerivedCategory.Qh X.Modules _ _ hX₂)
+      (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)))
+    (Localization.compUniqFunctor (@DerivedCategory.Qh X.Modules _ _ hX₁)
+      (@DerivedCategory.Qh X.Modules _ _ hX₂)
+      (HomotopyCategory.subcategoryAcyclic X.Modules).trW)
+    (Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _
+      (Localization.compUniqFunctor (@DerivedCategory.Qh Y.Modules _ _ hY₁)
+        (@DerivedCategory.Qh Y.Modules _ _ hY₂)
+        (HomotopyCategory.subcategoryAcyclic Y.Modules).trW))
+
+/-- **The restriction of `Rf_*` to `D_QCoh` read at two chosen models.** On the full subcategories
+the square commutes because it commutes on the ambient derived categories: the inclusion of a full
+subcategory is fully faithful and the restricted functors are the ambient ones. -/
+def quasiCoherentDerivedPushforwardModelIso
+    (hpush₁ : ∀ (K : @quasiCoherentDerivedCategory X hX₁) (i : ℤ),
+      ((@DerivedCategory.homologyFunctor Y.Modules _ _ hY₁ i).obj
+        ((@derivedPushforward X Y f hX₁ hY₁).obj K.obj)).IsQuasicoherent)
+    (hpush₂ : ∀ (K : @quasiCoherentDerivedCategory X hX₂) (i : ℤ),
+      ((@DerivedCategory.homologyFunctor Y.Modules _ _ hY₂ i).obj
+        ((@derivedPushforward X Y f hX₂ hY₂).obj K.obj)).IsQuasicoherent) :
+    @quasiCoherentDerivedPushforward X Y f hX₁ hY₁ hpush₁ ⋙
+        (quasiCoherentModelEquiv Y hY₁ hY₂).functor ≅
+      (quasiCoherentModelEquiv X hX₁ hX₂).functor ⋙
+        @quasiCoherentDerivedPushforward X Y f hX₂ hY₂ hpush₂ :=
+  NatIso.ofComponents
+    (fun K => ObjectProperty.isoMk _
+      ((derivedPushforwardModelIso f hX₁ hY₁ hX₂ hY₂).app K.obj))
+    (fun g => ObjectProperty.hom_ext _
+      ((derivedPushforwardModelIso f hX₁ hY₁ hX₂ hY₂).hom.naturality g.hom))
+
+/-- **A right adjoint of the restricted `Rf_*` at one model gives one at any other model.** The
+functor at the second model is, up to the two comparison equivalences, the functor at the first,
+so it is isomorphic to a composite of three left adjoints: the inverse of the comparison on the
+source, the functor at the first model, and the comparison on the target. -/
+theorem isLeftAdjoint_quasiCoherentDerivedPushforward_of_model
+    (hpush₁ : ∀ (K : @quasiCoherentDerivedCategory X hX₁) (i : ℤ),
+      ((@DerivedCategory.homologyFunctor Y.Modules _ _ hY₁ i).obj
+        ((@derivedPushforward X Y f hX₁ hY₁).obj K.obj)).IsQuasicoherent)
+    (hpush₂ : ∀ (K : @quasiCoherentDerivedCategory X hX₂) (i : ℤ),
+      ((@DerivedCategory.homologyFunctor Y.Modules _ _ hY₂ i).obj
+        ((@derivedPushforward X Y f hX₂ hY₂).obj K.obj)).IsQuasicoherent)
+    (hadj : (@quasiCoherentDerivedPushforward X Y f hX₁ hY₁ hpush₁).IsLeftAdjoint) :
+    (@quasiCoherentDerivedPushforward X Y f hX₂ hY₂ hpush₂).IsLeftAdjoint := by
+  obtain ⟨R, ⟨adj⟩⟩ := hadj.exists_rightAdjoint
+  exact (((quasiCoherentModelEquiv X hX₁ hX₂).symm.toAdjunction.comp
+      (adj.comp (quasiCoherentModelEquiv Y hY₁ hY₂).toAdjunction)).ofNatIsoLeft
+    (Functor.isoWhiskerLeft (quasiCoherentModelEquiv X hX₁ hX₂).inverse
+        (quasiCoherentDerivedPushforwardModelIso f hX₁ hY₁ hX₂ hY₂ hpush₁ hpush₂) ≪≫
+      (quasiCoherentModelEquiv X hX₁ hX₂).invFunIdAssoc _)).isLeftAdjoint
+
+end Pushforward
+
+/-! ### Tag 0A9E at an arbitrary chosen model -/
+
+section Qcqs
+
+variable {X Y : Scheme.{u}} (f : X ⟶ Y) [CompactSpace X] [QuasiSeparatedSpace X]
+  [CompactSpace Y] [QuasiSeparatedSpace Y]
+
+/-- **Part (1) of [Stacks, Tag 08D5] at an arbitrary chosen model**, in the spelling of the
+hypothesis `hpush` of `DCAG.Duality.quasiCoherentDerivedPushforward`: for `f` a morphism between
+quasi-compact quasi-separated schemes, `Rf_*` carries an object with quasi-coherent cohomology to
+an object with quasi-coherent cohomology, so the restriction
+`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` can be formed at any chosen model with nothing supplied. -/
+theorem isQuasicoherent_homology_derivedPushforward_of_qcqs
+    (hX : HasDerivedCategory.{w} X.Modules) (hY : HasDerivedCategory.{w} Y.Modules)
+    (K : @quasiCoherentDerivedCategory X hX) (i : ℤ) :
+    ((@DerivedCategory.homologyFunctor Y.Modules _ _ hY i).obj
+      ((@derivedPushforward X Y f hX hY).obj K.obj)).IsQuasicoherent :=
+  @AlgebraicGeometry.AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_qcqs
+    X Y f hX hY _ _ _ K.obj K.2 i
+
+/-- **The restriction of `Rf_*` to `D_QCoh` at an arbitrary chosen model**, with the
+quasi-coherence of its values discharged: this is the functor
+`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` whose right adjoint [Stacks, Tag 0A9E] produces, read at any
+chosen model. -/
+abbrev restrictedDerivedPushforward (hX : HasDerivedCategory.{w} X.Modules)
+    (hY : HasDerivedCategory.{w} Y.Modules) :
+    @quasiCoherentDerivedCategory X hX ⥤ @quasiCoherentDerivedCategory Y hY :=
+  @quasiCoherentDerivedPushforward X Y f hX hY
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs f hX hY)
+
+/-- **[Stacks, Tag 0A9E] at an arbitrary chosen model, for an arbitrary restriction of `Rf_*`.**
+Let `f : X ⟶ Y` be a morphism between quasi-compact and quasi-separated schemes and let a model of
+each of `D(𝒪_X)` and `D(𝒪_Y)` be chosen. Then `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` has a right
+adjoint, whichever proof that `Rf_*` preserves quasi-coherence of cohomology is used to restrict
+it.
+
+The proof transports the Brown representability argument from the locally small model, where it
+runs: the comparison equivalences of the two models restrict to `D_QCoh`
+(`DCAG.Duality.AnyModel.quasiCoherentModelEquiv`) and intertwine the two readings of the
+restricted `Rf_*` (`DCAG.Duality.AnyModel.quasiCoherentDerivedPushforwardModelIso`), so the
+functor here is isomorphic to a composite of three left adjoints. -/
+theorem isLeftAdjoint_quasiCoherentDerivedPushforward_of_qcqs
+    (hX : HasDerivedCategory.{w} X.Modules) (hY : HasDerivedCategory.{w} Y.Modules)
+    (hpush : ∀ (K : @quasiCoherentDerivedCategory X hX) (i : ℤ),
+      ((@DerivedCategory.homologyFunctor Y.Modules _ _ hY i).obj
+        ((@derivedPushforward X Y f hX hY).obj K.obj)).IsQuasicoherent) :
+    (@quasiCoherentDerivedPushforward X Y f hX hY hpush).IsLeftAdjoint :=
+  isLeftAdjoint_quasiCoherentDerivedPushforward_of_model f
+    (Scheme.Modules.hasDerivedCategory X) (Scheme.Modules.hasDerivedCategory Y) hX hY
+    (DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs f) hpush
+    (DCAG.Duality.DerivedPushforward.isLeftAdjoint_qcqsRestrictedDerivedPushforward_of_qcqs f)
+
+/-- **[Stacks, Tag 0A9E] at an arbitrary chosen model of the two derived categories.** Let
+`f : X ⟶ Y` be a morphism between quasi-compact and quasi-separated schemes. Then
+`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` has a right adjoint — the twisted inverse image `f^×` — at
+every chosen model of `D(𝒪_X)` and `D(𝒪_Y)`, and not only at the locally small model at which the
+Brown representability argument of the source can be run.
+
+The functor is the canonical `DCAG.Duality.AnyModel.restrictedDerivedPushforward`: that `Rf_*`
+carries `D_QCoh(𝒪_X)` into `D_QCoh(𝒪_Y)` at all is part (1) of [Stacks, Tag 08D5] and is
+discharged, at any model. -/
+@[stacks 0A9E "at an arbitrary chosen model of the two derived categories, the Brown \
+representability argument of the source being available only at a locally small one"]
+theorem isLeftAdjoint_restrictedDerivedPushforward (hX : HasDerivedCategory.{w} X.Modules)
+    (hY : HasDerivedCategory.{w} Y.Modules) :
+    (restrictedDerivedPushforward f hX hY).IsLeftAdjoint :=
+  isLeftAdjoint_quasiCoherentDerivedPushforward_of_qcqs f hX hY _
+
+/-- **The twisted inverse image `f^×` at an arbitrary chosen model**: the right adjoint of
+`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` whose existence is [Stacks, Tag 0A9E]. -/
+abbrev twistedInverseImage (hX : HasDerivedCategory.{w} X.Modules)
+    (hY : HasDerivedCategory.{w} Y.Modules) :
+    @quasiCoherentDerivedCategory Y hY ⥤ @quasiCoherentDerivedCategory X hX :=
+  letI := isLeftAdjoint_restrictedDerivedPushforward f hX hY
+  (restrictedDerivedPushforward f hX hY).rightAdjoint
+
+/-- **The adjunction `Rf_* ⊣ f^×` at an arbitrary chosen model**, which is what the duality
+statements consume. -/
+def twistedInverseImageAdjunction (hX : HasDerivedCategory.{w} X.Modules)
+    (hY : HasDerivedCategory.{w} Y.Modules) :
+    restrictedDerivedPushforward f hX hY ⊣ twistedInverseImage f hX hY :=
+  letI := isLeftAdjoint_restrictedDerivedPushforward f hX hY
+  Adjunction.ofIsLeftAdjoint (restrictedDerivedPushforward f hX hY)
+
+end Qcqs
 
 end DCAG.Duality.AnyModel
 

@@ -254,6 +254,11 @@ instance respectsRight_isOpenImmersion_flat :
     have : Flat f := hf
     infer_instance
 
+/-- **Flatness is étale local on the source and target.** -/
+theorem isEtaleLocalOnSourceAndTarget_flat :
+    IsEtaleLocalOnSourceAndTarget (@Flat.{u} : MorphismProperty Scheme.{u}) :=
+  isEtaleLocalOnSourceAndTarget_of_isLocalAtSource_isLocalAtTarget _
+
 /-! ### Local quasi-finiteness together with local finite type -/
 
 /-- An étale morphism of schemes is locally of finite type and locally quasi-finite, which is

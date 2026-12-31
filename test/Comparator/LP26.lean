@@ -21,7 +21,7 @@ import TriangulatedCategories.WeakApproximability.Shift
 /-!
 # The solution of the comparator for [LP26]
 
-The statements of `Preprints/LP26.lean`, with the same names, each proved by one application of
+The statements of `preprints/LP26.lean`, with the same names, each proved by one application of
 the library's tagged theorem.  Lake's comparator (`comparator/LP26.json`) checks that the two
 agree and that the proofs use the three standard axioms only.
 -/

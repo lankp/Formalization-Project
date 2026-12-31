@@ -123,6 +123,11 @@ def twistChart (n : ℕ) (d : ℤ) (S : Set (Fin (n + 1))) :
 
 variable {R}
 
+/-- An element lies in the chart exactly when its support consists of allowed monomials. -/
+theorem mem_twistChart {d : ℤ} {S : Set (Fin (n + 1))} {x : (Fin (n + 1) → ℤ) →₀ R} :
+    x ∈ twistChart R n d S ↔ ↑x.support ⊆ laurentMonomials n d S :=
+  Iff.rfl
+
 /-- Restriction to a chart inverting more variables is an inclusion of submodules. -/
 @[gcongr]
 theorem twistChart_mono {d : ℤ} {S T : Set (Fin (n + 1))} (h : S ⊆ T) :

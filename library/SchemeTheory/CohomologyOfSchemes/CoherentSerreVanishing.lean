@@ -123,6 +123,17 @@ instance isInvertibleModule_twistingSheaf_one :
   DCAG.AlgebraicGeometry.ProjTwistQuotient.isInvertibleModule_twistingSheaf_of_adjoin_degree_one
     (polyGrading R n) (adjoin_range_one_polyGrading R n) 1
 
+/-- Every finite-type quasi-coherent module on `ℙⁿ_R` is a quotient of a finite direct sum of
+negative tensor powers of the ample sheaf `𝒪(1)`. -/
+theorem isQuotientOfNegativeTwists_twistingSheaf_one :
+    DCAG.AmpleGlobalGeneration.IsQuotientOfNegativeTwists
+      (AlgebraicGeometry.Proj (polyGrading R n)) (twistingSheaf (polyGrading R n) 1) :=
+  DCAG.AmpleLocalGeneration.isQuotientOfNegativeTwists_of_isAmple
+    (X := AlgebraicGeometry.Proj (polyGrading R n)) (twistingSheaf (polyGrading R n) 1)
+    (DCAG.PowerFamilyBridge.isAmple_of_modulesIsAmple
+      (AlgebraicGeometry.Proj (polyGrading R n)) (twistingSheaf (polyGrading R n) 1)
+      (DCAG.ProjAmple.isAmple_twistingModule_one_polyGrading R n))
+
 end DCAG.ProjectiveSpace.SerreVanishing
 
 end

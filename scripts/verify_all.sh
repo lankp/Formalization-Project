@@ -27,7 +27,7 @@
 #                 every Lean file (scripts/nolints-style.txt)
 #   2  names      scripts/check_names.py and its --self-test: every name of the library written in
 #                 full is declared in the file or in a module it imports (read off the text), and
-#                 every declaration named in results/COVERAGE.md and results/TAGS.md exists; with
+#                 every declaration named in results/COVERAGE.md exists; with
 #                 --clashes: no declaration has the full name of one of Mathlib or AxiomMath, in
 #                 any of their files
 #   3  axioms     every flattened `#print axioms` of test/Audit.lean,
@@ -42,10 +42,10 @@
 #                 strings (scripts/verify_sources.py scan and its --self-test)
 #   4  statements scripts/check_statements.sh (default, --spaces; --full with --full) and its
 #                 --self-test
-#   4  comparator `lake build Preprints DerivedCategoriesAndAlgebraicGeometryComparator`, then Lake's comparator on every
+#   4  comparator `lake build preprints DerivedCategoriesAndAlgebraicGeometryComparator`, then Lake's comparator on every
 #                 file of comparator/ (`lake comparator --config comparator/<KEY>.json`): each
-#                 statement of Preprints/<KEY>.lean is proved by the library, with the three
-#                 axioms only.  Outside --ci also the second tier (`lake build PreprintsSpaces
+#                 statement of preprints/<KEY>.lean is proved by the library, with the three
+#                 axioms only.  Outside --ci also the second tier (`lake build preprintsSpaces
 #                 DerivedCategoriesAndAlgebraicGeometryComparatorSpaces`, comparator/Spaces/<KEY>.json), and with --full
 #                 the third (comparator/Full/), when the folder exists
 #   4  third tier only with --pieces, in place of the runs on comparator/Full/: the statements and the
@@ -57,20 +57,20 @@
 #   4  pieces     the --self-test of scripts/comparator_pieces.py, which runs Lake's comparator in pieces:
 #                 a small export is accepted, and a false proof in it is rejected; and of
 #                 scripts/comparator_statements.py: a changed statement is found
-#   4  vocabulary scripts/check_preprints.py and its --self-test: Preprints/ imports only Mathlib,
+#   4  vocabulary scripts/check_preprints.py and its --self-test: preprints/ imports only Mathlib,
 #                 AxiomMath and Defs.lean files of its tier or below, which hold no theorem;
 #                 lakefile.toml has the libraries of each tier present; comparator/ names the
-#                 theorems of Preprints/, tier by tier; every numbered result is stated in one
-#                 tier or in Preprints/<KEY>.todo
+#                 theorems of preprints/, tier by tier; every numbered result is stated in one
+#                 tier or in preprints/<KEY>.todo
 #   4  quotes     scripts/check_quotes.py and its --self-test: every paragraph `Source statement: …`
-#                 of library/ and Preprints/ that quotes a source whose TeX is in manuscripts/ has the printed text
+#                 of library/ and preprints/ that quotes a source whose TeX is in manuscripts/ has the printed text
 #   5  tags       scripts/tags.py on the built libraries, and its --self-test: no unknown key, bad
-#                 label, duplicate or unlabelled result; with --full also 0 untagged (every
-#                 numbered result of the sources' tables has its declaration with the statement as
-#                 printed)
+#                 label, duplicate or unlabelled result, except one tagged in a library that is not
+#                 loaded; with --full, which loads all, also 0 untagged (every numbered result of
+#                 the sources' tables has its declaration with the statement as printed)
 #   5  inputs     with --full: every `…Input`/`…Statement : Prop` of the three tiers is
 #                 proved or listed as open (scripts/verify_sources.py inputs)
-#   5  docs       scripts/check_docs.py (links, paths, TODO.md up to date) and its
+#   5  docs       scripts/check_docs.py (links, paths, counts, TODO.md up to date) and its
 #                 --self-test
 #
 # Logs go to $LOGDIR (default: a fresh temporary directory).  With --full the summary is also
@@ -170,12 +170,12 @@ done
 ROW4=("$S" "$N")
 
 # 3. Axioms of the audits and of the statement checks.
-AUDITS=(test/Audit.lean); [ $CI = 0 ] && AUDITS+=(test/AuditSpaces.lean); [ $FULL = 1 ] && AUDITS+=(test/AuditFull.lean test/AuditFullCoherent.lean test/AuditFullCompleteIntersection.lean test/AuditFullCounterexamples.lean test/AuditFullDerivedEquivalence.lean test/AuditFullDirectImage.lean test/AuditFullDivisors.lean test/AuditFullDuality.lean test/AuditFullExamples.lean test/AuditFullInvariants.lean test/AuditFullLocalAlgebra.lean test/AuditFullSingularity.lean test/AuditExamples.lean)
+AUDITS=(test/Audit.lean test/AuditToric.lean); [ $CI = 0 ] && AUDITS+=(test/AuditSpaces.lean); [ $FULL = 1 ] && AUDITS+=(test/AuditFull.lean test/AuditFullCoherent.lean test/AuditFullCompleteIntersection.lean test/AuditFullCounterexamples.lean test/AuditFullDerivedEquivalence.lean test/AuditFullDirectImage.lean test/AuditFullDivisors.lean test/AuditFullDuality.lean test/AuditFullExamples.lean test/AuditFullInvariants.lean test/AuditFullKernels.lean test/AuditFullLocalAlgebra.lean test/AuditFullSchemes.lean test/AuditFullSingularity.lean test/AuditFullToric.lean test/AuditExamples.lean)
 S=PASS; N=""; TOTAL=0
 for f in "${AUDITS[@]}"; do
   out="$LOGDIR/audit-$(basename "$f" .lean).out"; LOGS+=("$out")
   # An audit may import modules taken from AxiomMath that no root file needs: build them first.
-  deps=$(sed -nE 's/^(public )?(meta )?import (all )?(\S+)$/\4/p' "$f" | grep -xFf <(cut -f1 results/axiommath-files.tsv))
+  deps=$(sed -nE 's/^(public )?(meta )?import (all )?(\S+)$/\4/p' "$f" | grep -xFf <(grep -rlE --include='*.lean' '^(From|Added to) AxiomMath/Stacks \(' library | sed 's|^library/||; s/\.lean$//; s|/|.|g'))
   if [ -n "$deps" ]; then
     lake build $deps > "$LOGDIR/audit-imports-$(basename "$f" .lean).log" 2>&1 || S=FAIL
   fi
@@ -186,9 +186,10 @@ for out in "$LOGDIR"/audit-*.out "$LOGDIR"/statement-check-*.out; do
   n=$(axiom_lines "$out" | wc -l); b=$(bad_axioms "$out"); s=$(grep -c sorryAx "$out")
   [ "$n" -eq 0 ] || [ "$b" -ne 0 ] || [ "$s" -ne 0 ] && S=FAIL
   TOTAL=$((TOTAL + n))
-  N="$N${N:+; }$(basename "$out" .out): $n declarations, $b outside the three axioms, $s sorryAx"
+  FILES3=$((${FILES3:-0} + 1))
+  [ "$n" -ne 0 ] && [ "$b" -eq 0 ] && [ "$s" -eq 0 ] || N="$N; $(basename "$out" .out): $n declarations, $b outside the three axioms, $s sorryAx"
 done
-ROW3=("$S" "$N")
+ROW3=("$S" "$TOTAL declarations in ${FILES3:-0} audits and statement checks$N")
 S=PASS; N=""
 if [ $FULL = 1 ]; then
   for f in test/LocalCompleteIntersection.lean; do
@@ -237,9 +238,9 @@ python3 -I -B scripts/verify_sources.py scan >> "$LOGDIR/sources-scan.txt" 2>&1 
 row 3 sources $S "$SELF; $(tail -1 "$LOGDIR/sources-scan.txt")"
 row 4 statements "${ROW4[0]}" "${ROW4[1]}"
 S=PASS; N=""
-lake build Preprints DerivedCategoriesAndAlgebraicGeometryComparator > "$LOGDIR/comparator-build.log" 2>&1 || S=FAIL
+lake build preprints DerivedCategoriesAndAlgebraicGeometryComparator > "$LOGDIR/comparator-build.log" 2>&1 || S=FAIL
 E=$(errors "$LOGDIR/comparator-build.log")
-N="lake build Preprints DerivedCategoriesAndAlgebraicGeometryComparator: $E error line(s)"
+N="lake build preprints DerivedCategoriesAndAlgebraicGeometryComparator: $E error line(s)"
 [ "$E" -ne 0 ] && S=FAIL
 CONFIGS=(comparator/*.json)
 # The tiers: comparator/Spaces/ outside --ci, comparator/Full/ with --full; each tier's
@@ -249,9 +250,9 @@ for tier in Spaces Full; do
   [ "$tier" = Full ] && [ $FULL = 0 ] && continue
   [ -d "comparator/$tier" ] || continue
   log="$LOGDIR/comparator-build-$tier.log"
-  lake build "Preprints$tier" "DerivedCategoriesAndAlgebraicGeometryComparator$tier" > "$log" 2>&1 || S=FAIL
+  lake build "preprints$tier" "DerivedCategoriesAndAlgebraicGeometryComparator$tier" > "$log" 2>&1 || S=FAIL
   E=$(errors "$log")
-  N="$N; lake build Preprints$tier DerivedCategoriesAndAlgebraicGeometryComparator$tier: $E error line(s)"
+  N="$N; lake build preprints$tier DerivedCategoriesAndAlgebraicGeometryComparator$tier: $E error line(s)"
   [ "$E" -ne 0 ] && S=FAIL
   [ "$tier" = Full ] && [ -n "$PIECES" ] || CONFIGS+=(comparator/$tier/*.json)
 done
@@ -274,11 +275,10 @@ if [ -n "$PIECES" ]; then
     v=$(grep -F "$c: " "$log" | grep -E ': (accepted in pieces|NOT RUN)' | tail -1); v=${v#"$c: "}
     case "$v" in
       "accepted in pieces"*) DONE="$DONE $(basename "$c" .json)" ;;
-      *) OPEN="$OPEN $(basename "$c" .json)"; [ "$S" = FAIL ] || S="NOT RUN"; v=${v:-NOT RUN: no verdict} ;;
+      *) OPEN="$OPEN $(basename "$c" .json)"; [ "$S" = FAIL ] || S="NOT RUN"; N="$N; $c: ${v:-NOT RUN: no verdict}" ;;
     esac
-    N="$N; $c: $v"
   done
-  row 4 "third tier" "$S" "$N"
+  row 4 "third tier" "$S" "$N${DONE:+; accepted in pieces:$DONE}"
   RESULT="; third tier of the comparator: checked in pieces:${DONE:- none}${OPEN:+; NOT RUN:$OPEN}"
 fi
 S=PASS
@@ -312,7 +312,7 @@ python3 -I -B scripts/tags.py --self-test > "$LOGDIR/tags-self-test.txt" 2>&1 ||
 row 5 tags $S "$(tail -1 "$LOGDIR/tags-self-test.txt"); ${SUMMARY#tags: }"
 if [ $FULL = 1 ]; then
   python3 -I -B scripts/verify_sources.py inputs > "$LOGDIR/inputs.txt" 2>&1 && S=PASS || S=FAIL
-  row 5 inputs $S "$(tail -1 "$LOGDIR/inputs.txt")"
+  row 5 inputs $S "$(tail -1 "$LOGDIR/inputs.txt")$(sed -n '/^## open/,$s/^  /; /p' "$LOGDIR/inputs.txt" | tr -d '\n|')"
 fi
 S=PASS
 python3 -I -B scripts/check_docs.py --self-test > "$LOGDIR/docs.txt" 2>&1 || S=FAIL
@@ -353,9 +353,6 @@ if [ $FULL = 1 ]; then
       echo "## Third tier of the comparator"
       echo; echo "Not run: there is no \`comparator/Full/\`."
     fi
-    echo
-    echo "## Open inputs and statements"
-    echo; echo '```'; sed -n '/^## open/,$p' "$LOGDIR/inputs.txt"; echo '```'
   } > results/VERIFICATION_RUN.md
 fi
 echo

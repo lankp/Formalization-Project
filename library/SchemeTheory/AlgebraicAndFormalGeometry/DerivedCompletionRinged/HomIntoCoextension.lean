@@ -45,6 +45,7 @@ morphism.
   object of the site.
 * `AlgebraicGeometry.RingedSite.coextHomComplexIso`: **Tag 0996(2) at the complex level**, the
   comparison as an isomorphism of complexes of sheaves of modules.
+* `AlgebraicGeometry.RingedSite.derivedSheafHom_coextendScalarsIso`: **Stacks Tag 0996(2).**
 * `AlgebraicGeometry.RingedSite.coextSectionLinearEquiv`: the same comparison, as a linear
   equivalence over the sections of `𝒪`.
 * `AlgebraicGeometry.RingedSite.coextSectionComparison`: the comparison as a plain morphism of
@@ -454,6 +455,24 @@ is, as a complex of sheaves of `𝒪`-modules, the internal Hom complex over `�
 restriction of `L` and of `I`. -/
 def coextHomComplexIso : coextSource X O' φ₀ L I ≅ coextTarget X O' φ₀ L I :=
   asIso (coextHomComplexMap X O' φ₀ L I)
+
+/-- **Stacks Tag 0996(2).** Let `(𝒞, 𝒪)` be a ringed site, let `φ₀ : 𝒪 ⟶ 𝒪'` be a morphism of
+sheaves of commutative rings — for instance the localization `𝒪 ⟶ 𝒪_f` at a global section —
+let `K ∈ D(𝒪)` and `L ∈ D(𝒪')`. Then
+
+`R SheafHom_𝒪(L, K) = R SheafHom_{𝒪'}(L, R SheafHom_𝒪(𝒪', K))`.
+
+Computing `K` by a K-injective complex `I` of sheaves of `𝒪`-modules, the right-hand side is
+the internal Hom complex over `𝒪'` of `L` and of `SheafHom_𝒪(𝒪', I)` = `coeffCoextendComplex`
+applied to `I`, the latter representing `R SheafHom_𝒪(𝒪', K)`; the left-hand side is the
+internal Hom complex over `𝒪` of the restriction of scalars of `L` and of `I`. The
+identification is of complexes of sheaves of `𝒪`-modules. -/
+@[stacks 0996 "part (2)"]
+def derivedSheafHom_coextendScalarsIso [I.IsKInjective] :
+    DerivedCategory.Q.obj (sheafHomComplex X ((coeffRestrictComplex X O' φ₀).obj L) I).obj ≅
+      DerivedCategory.Q.obj ((coeffRestrictComplex X O' φ₀).obj
+        (sheafHomComplex (coeffSite X O') L ((coeffCoextendComplex X O' φ₀).obj I)).obj) :=
+  DerivedCategory.Q.mapIso (coextHomComplexIso X O' φ₀ L I).symm
 
 /-- **Stacks Tag 093Z**, in the coextension-of-scalars spelling: `SheafHom_𝒪(𝒪', I)` is a
 K-injective complex of sheaves of `𝒪'`-modules whenever `I` is a K-injective complex of sheaves

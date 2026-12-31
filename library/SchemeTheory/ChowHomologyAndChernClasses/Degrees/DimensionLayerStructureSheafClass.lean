@@ -172,6 +172,60 @@ namespace DCAG.Chow
 
 variable {X : Scheme.{u}}
 
+/-- **A monomorphism of `𝒪_X`-modules does not enlarge the support.** A monomorphism of sheaves of
+modules is injective on every stalk, so a nonzero element of a stalk of the source gives a nonzero
+element of the corresponding stalk of the target. -/
+theorem supp_subset_of_mono {F G : X.Modules} (u : F ⟶ G) [Mono u] :
+    SheafOfModules.supp F ⊆ SheafOfModules.supp G := by
+  have hm : @Mono (_root_.SheafOfModules.{u} X.ringCatSheaf) inferInstance F G u :=
+    ⟨fun g h hcomp => (‹Mono u›).right_cancellation g h hcomp⟩
+  have hms : Mono ((_root_.SheafOfModules.toSheaf X.ringCatSheaf).map u) :=
+    CategoryTheory.preserves_mono_of_preservesLimit
+      (_root_.SheafOfModules.toSheaf X.ringCatSheaf) u
+  have hst := (TopCat.Presheaf.mono_iff_stalk_mono
+    ((_root_.SheafOfModules.toSheaf X.ringCatSheaf).map u)).mp hms
+  intro x hx
+  obtain ⟨a, ha⟩ := hx
+  refine ⟨((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
+    ((_root_.SheafOfModules.toSheaf X.ringCatSheaf).map u).hom) a, fun hz => ha ?_⟩
+  exact ((AddCommGrpCat.mono_iff_injective _).mp (hst x)) (hz.trans (map_zero _).symm)
+
+/-- An epimorphism of `𝒪_X`-modules is surjective on every stalk: an epimorphism of sheaves of
+modules is locally surjective on the underlying abelian sheaves, which is surjectivity on
+stalks. -/
+private theorem epi_stalk_surjective {F G : X.Modules} (u : F ⟶ G) [Epi u] (x : X) :
+    Function.Surjective (ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor Ab x).map
+      (Scheme.Modules.Hom.mapPresheaf u))) := by
+  have hloc : Presheaf.IsLocallySurjective (Opens.grothendieckTopology (TopCat.of X))
+      ((_root_.SheafOfModules.toSheaf X.ringCatSheaf).map u).hom :=
+    @_root_.SheafOfModules.isLocallySurjective_toSheaf_of_epi (Opens (TopCat.of X)) _
+      (Opens.grothendieckTopology (TopCat.of X)) X.ringCatSheaf _ _ F G u ‹Epi u›
+  exact (TopCat.Presheaf.locally_surjective_iff_surjective_on_stalks _).mp hloc x
+
+/-- **An epimorphism of `𝒪_X`-modules does not enlarge the support.** It is surjective on every
+stalk, so a stalk of the target is a quotient of the corresponding stalk of the source and is zero
+as soon as that one is. -/
+theorem supp_subset_of_epi {F G : X.Modules} (u : F ⟶ G) [Epi u] :
+    SheafOfModules.supp G ⊆ SheafOfModules.supp F := by
+  intro x hx
+  have hG : Nontrivial (G.presheaf.stalk x) :=
+    (SheafOfModules.mem_supp_iff_nontrivial_stalk G x).mp hx
+  by_contra hF
+  have hF' : ¬ Nontrivial (F.presheaf.stalk x) := fun h =>
+    hF ((SheafOfModules.mem_supp_iff_nontrivial_stalk F x).mpr h)
+  have hFsub : Subsingleton (F.presheaf.stalk x) := not_nontrivial_iff_subsingleton.mp hF'
+  have hsurj := epi_stalk_surjective u x
+  have hGsub : Subsingleton (G.presheaf.stalk x) := by
+    refine ⟨fun a b => ?_⟩
+    obtain ⟨c, hc⟩ := hsurj (a - b)
+    have hc0 : c = 0 := hFsub.elim c 0
+    rw [hc0] at hc
+    have hdiff : (0 : G.presheaf.stalk x) = a - b := by
+      rw [← hc]
+      exact (map_zero _).symm
+    exact sub_eq_zero.mp hdiff.symm
+  exact (not_nontrivial_iff_subsingleton.mpr hGsub) hG
+
 /-! ### The structure sheaf of an integral closed subscheme -/
 
 /-- The comparison map from the structure sheaf of the target to the direct image of the structure

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/PullbackPushforwardAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -408,6 +408,8 @@ theorem derivedPullbackPushforwardAdjunction_counit_fac
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (.up ℤ))
     (derivedPullbackComparison f) (derivedPushforwardUnit f) K
 
+
+
 end Main
 
 section Exact
@@ -435,6 +437,16 @@ theorem pullbackOnHomotopy_hasLeftDerivedFunctor_of_exact :
     (pullbackOnHomotopy f).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (.up ℤ)) :=
   pullbackOnHomotopy_hasLeftDerivedFunctor f ⊤ (hasResolutions_top Y)
+    (pullbackInvertsQuasiIso_top f)
+
+/-- For a morphism of ringed spaces along which pullback is exact, the derived pullback is
+left adjoint to the derived pushforward.  This is the conclusion of Tag 079W for such a
+morphism, with no resolving datum left over. -/
+noncomputable def derivedPullbackPushforwardAdjunctionOfExact
+    [(pullbackOnHomotopy f).HasLeftDerivedFunctor
+      (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (.up ℤ))] :
+    derivedPullback f ⊣ derivedPushforward f :=
+  derivedPullbackPushforwardAdjunction f ⊤ (hasResolutions_top Y)
     (pullbackInvertsQuasiIso_top f)
 
 end Exact

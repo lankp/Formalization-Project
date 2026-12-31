@@ -52,7 +52,7 @@ twists on a relative projective spectrum are shown to be of finite presentation 
 
 Both halves of this file exist already in the development, but only as `private` declarations
 inside proofs of other theorems, and in two copies each:
-`StacksFrontier/AlgebraicGeometry/CoherenceCriteria/FiniteTildeTFAE.lean`,
+`library/SchemeTheory/CohomologyOfSchemes/CoherenceCriteria/FiniteTildeTFAE.lean`,
 `library/SchemeTheory/Descent/Modules/FpqcFinitePresentation.lean` and the file
 `RelativeFinitePresentation/FinitePresentation.lean` of
 `StacksFrontier/AlgebraicGeometry/Morphisms/WeaklyEtale/` each carry a private

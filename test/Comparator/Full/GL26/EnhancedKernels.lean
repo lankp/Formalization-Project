@@ -83,7 +83,7 @@ import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.ConeInde
 /-!
 # Adjunctions and morphisms of kernels: the solution of the comparator for [GL26]
 
-The statements of `Preprints/Full/GL26.lean` on units and counits that are not induced by morphisms
+The statements of `preprints/Full/GL26.lean` on units and counits that are not induced by morphisms
 of kernels (Example-Claim C.4 and Remark C.5), proved from the library's tagged theorems.  This is a
 part of the solution module `Comparator.Full.GL26`.
 

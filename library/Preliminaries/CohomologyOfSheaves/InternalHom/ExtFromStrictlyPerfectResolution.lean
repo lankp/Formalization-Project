@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/ExtFromStrictlyPerfectResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -39,6 +39,11 @@ this turns a question about Ext sheaves into a question about an explicit comple
 * `DCAG.SheafOfModules.derivedSheafExtIsoHomologyOfResolution`: the same identification
   presented through a quasi-isomorphism `P ⟶ K` of complexes, that is through a strictly
   perfect resolution of `K`.
+
+## Main results
+
+* `DCAG.SheafOfModules.isIso_derivedSheafExtMap`: a map of Ext sheaves induced by two
+  isomorphisms is an isomorphism.
 
 ## Implementation notes
 
@@ -116,6 +121,14 @@ theorem derivedSheafExtMapIso_inv (n : ℤ)
     {K K' L L' : DerivedCategory (StructureSheafModules Rc)} (k : K' ≅ K) (l : L ≅ L') :
     (derivedSheafExtMapIso Rc n k l).inv = derivedSheafExtMap Rc n k.inv l.inv :=
   rfl
+
+/-- A map of Ext sheaves induced by an isomorphism of the source and an isomorphism of the
+target is an isomorphism. -/
+theorem isIso_derivedSheafExtMap (n : ℤ)
+    {K K' L L' : DerivedCategory (StructureSheafModules Rc)}
+    (k : K' ⟶ K) (l : L ⟶ L') [IsIso k] [IsIso l] :
+    IsIso (derivedSheafExtMap Rc n k l) :=
+  (derivedSheafExtMapIso Rc n (asIso k) (asIso l)).isIso_hom
 
 variable (P M : CochainComplex (StructureSheafModules Rc) ℤ)
 

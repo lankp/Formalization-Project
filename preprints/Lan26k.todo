@@ -1,0 +1,4 @@
+# The numbered results of [Lan26k] that `preprints/` does not state.  One line each: the label, or the number or name
+# of a part, a tab, the reason (`results/VERIFICATION.md`), a tab, a note.
+rmk:serre_duality_derived	nothing to state	Remark 2.6: another source for Lemma 2.5
+2.9	nothing to state	Remark 2.9

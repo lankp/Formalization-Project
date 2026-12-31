@@ -227,7 +227,7 @@ subschemes; the substrate for this is
 `StacksFrontier.AlgebraicGeometry.Chow.ClopenDecomposition.Coproduct`.
 
 Everything here is read against an arbitrary `DCAG.Chow.GysinSystem`, the parameter
-`StacksFrontier.AlgebraicGeometry.Chow.Bivariant.Basic` states Stacks 0B76 against. The
+`SchemeTheory.ChowHomologyAndChernClasses.Bivariant.Basic` states Stacks 0B76 against. The
 instantiation at the Gysin system that is *constructed*, which is the group `A^p(X ⟶ Y)` of the
 source with no datum handed in, is
 `StacksFrontier.AlgebraicGeometry.Chow.Bivariant.VanishingUnconditional`; the descent hypotheses

@@ -102,7 +102,7 @@ binder and the third at the locally small model.
 `library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/AffineQuasiCoherent.lean`
 record that
 closing [Stacks, Tag 0AA2] needs two things: the transport of
-`StacksFrontier/AlgebraicGeometry/Duality/ClosedImmersionTwistedInverseImage.lean` off
+`Scheme/DualityForSchemes/ClosedImmersionTwistedInverseImage.lean` off
 `CategoryTheory.HasDerivedCategory.standard`, *and* [Stacks, Tag 09IS] for the source of the
 closed immersion, an arbitrary object of `FTS S`. The first of those is now available —
 `DCAG.Duality.LocallySmall.exists_isDerivedSheafHomRightAdjoint_of_fts_of_isAffine_unconditional`

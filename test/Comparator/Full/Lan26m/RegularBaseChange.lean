@@ -119,7 +119,7 @@ import SchemeTheory.MorphismsOfSchemes.RegularNormal
 /-!
 # The solution of the third-tier comparator for [Lan26m]: regular base change
 
-The statements of `Preprints/Full/Lan26m.lean` on canonical divisors and regular base change
+The statements of `preprints/Full/Lan26m.lean` on canonical divisors and regular base change
 (Lemmas 9.31 and 9.32), proved from the library's tagged theorems.
 -/
 

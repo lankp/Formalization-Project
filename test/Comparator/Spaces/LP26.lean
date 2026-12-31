@@ -11,7 +11,7 @@ import TriangulatedCategories.WeakApproximability.Gluing
 /-!
 # The solution of the second-tier comparator for [LP26]
 
-Each statement of `Preprints/Spaces/LP26.lean`, proved by one application of the library's tagged
+Each statement of `preprints/Spaces/LP26.lean`, proved by one application of the library's tagged
 theorem: the solution module of `comparator/Spaces/LP26.json`.
 -/
 

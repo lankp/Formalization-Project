@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 r"""Cleanliness check for the Markdown files (AGENTS.md).
 
-    python3 scripts/check_docs.py [--self-test]
+    python3 scripts/check_docs.py [--self-test | --counts]
 
 Reports, for every tracked `.md` file:
 * links `[...](path)` to a file that does not exist, or to a heading that its file does not have;
 * backticked repository paths (`library/Foo.lean`, `results/BAR.md`, `scripts/x.py`, ...) that
-  do not exist (except the files of `GENERATED`, which are not in git);
+  do not exist (except the files of `GENERATED`, which are not in git); a path that begins with a part of the
+  library (`SchemeTheory/Foo.lean`) is one of `library/`;
 * `\operatorname` in a formula, which GitHub refuses to show (`\mathrm` stands for it);
 * generated files that are out of date (`results/TODO.md`);
 * a preprint of `sources.toml` (a source with `tex`) whose key, title or arXiv identifier is
-  not in a row of the table of `FORMALIZATION.md`, and a row of that table for no such source.
+  not in a row of the table of `FORMALIZATION.md`, and a row of that table for no such source;
+* a number of Lean files in the tables of `FORMALIZATION.md` that is wrong; `--counts` writes them.
 Exit 1 if anything is reported, if a script it runs fails, or if git lists no Markdown file.  The
 self-test plants a defect of each kind in a small repository.  A difference between `ci/ci.yml` and
 the installed `.github/workflows/ci.yml` is printed as a note for the maintainer, who installs it;
@@ -19,9 +21,12 @@ it does not fail the check.
 import os, re, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOP = ('library', 'test', 'Preprints', 'comparator',
+TOP = ('library', 'test', 'preprints', 'comparator',
        'results', 'scripts', 'ci', 'coordination', 'manuscripts', 'artifacts', '.claude')
 PATH = re.compile(r'`((?:' + '|'.join(map(re.escape, TOP)) + r')/[A-Za-z0-9_./-]+\.(?:lean|md|py|sh|txt|yml|toml|json|tsv|tex|todo))`')
+PARTS = ('Preliminaries', 'SchemeTheory', 'AlgebraicSpaceTheory', 'TriangulatedCategories',
+         'DerivedCategoriesInGeometry', 'TopicsForDerivedCategoriesInGeometry')
+IN_LIBRARY = re.compile(r'`((?:' + '|'.join(PARTS) + r')/[A-Za-z0-9_./₀-₉-]+(?:\.lean|/))`')
 LINK = re.compile(r'\]\(([^)#\s]*)(?:#([^)\s]*))?(?:\s+"[^"]*")?\)')
 # written when `scripts/verify_all.sh --full` runs, or local settings; so not in git
 GENERATED = {'results/VERIFICATION_RUN.md', '.claude/settings.local.json'}
@@ -98,6 +103,40 @@ def workflow_note():
               '(the maintainer installs it)')
 
 
+def counts(write=False):
+    """The numbers of Lean files in the tables of `FORMALIZATION.md`: a folder with its subfolders, or, with
+    "itself", without those that have a row."""
+    path = os.path.join(ROOT, 'FORMALIZATION.md')
+    text = open(path, encoding='utf8').read()
+    row = re.compile(r'(?m)^(\|(?: \d+ \|)? \[[^\]]*\]\((library/[^)]*)\)( itself)? \|(?: *\d* *\|)?) (\d+) (?=\|)')
+    folders = [m[2] for m in row.finditer(text)]
+    files = [os.path.relpath(os.path.join(d, f), ROOT) for d, _, fs in os.walk(os.path.join(ROOT, 'library'))
+             for f in fs if f.endswith('.lean') and not d.endswith('.lake')]
+    problems = []
+
+    def right(m):
+        below = tuple(f for f in folders if m[3] and f != m[2] and f.startswith(m[2]))
+        n = sum(f.startswith(m[2]) and not (below and f.startswith(below)) for f in files)
+        if n != int(m[4]):
+            problems.append(f'FORMALIZATION.md: {m[2]} has {n} Lean files, not {m[4]} (`--counts` writes the numbers)')
+        return f'{m[1]} {n} '
+    new = row.sub(right, text)
+    parts = [int(n) for n in re.findall(r'(?m)^\| \d+ \| \[.*?\) \| (\d+) \|', new)]
+    links = sum(line.startswith('|') and '](library/' in line for line in text.split('\n'))
+    if links != len(folders):
+        problems.append(f'FORMALIZATION.md: {links - len(folders)} row(s) on the library without a readable number of files')
+    m = re.search(r'\| all \| (\d+) \|', new)
+    if folders and not m:
+        problems.append('FORMALIZATION.md: no row "all" with the number of all files')
+    if m:
+        if int(m[1]) != sum(parts):
+            problems.append(f'FORMALIZATION.md: {sum(parts)} Lean files in all, not {m[1]} (`--counts` writes the numbers)')
+            new = new.replace(m[0], f'| all | {sum(parts)} |')
+    if write:
+        open(path, 'w', encoding='utf8').write(new)
+    return problems
+
+
 def check():
     """The problems, and the number of files read."""
     files = tracked()
@@ -114,7 +153,8 @@ def check():
                     problems.append(f'{md}:{n}: broken link {target}')
                 elif anchor and path.endswith('.md') and anchor not in headings(path):
                     problems.append(f'{md}:{n}: broken link {target}#{anchor}: there is no such heading')
-            for target in PATH.findall(line):
+            for target in PATH.findall(line) + [f'library/{t}' for t in IN_LIBRARY.findall(line)
+                                                if not md.startswith('coordination/')]:
                 if '*' in target or '<' in target: continue
                 if '`' + target + '` (deleted)' in line or target in GENERATED: continue
                 # the published copy has no `coordination/` (it stays in the private repository)
@@ -122,7 +162,7 @@ def check():
                     continue
                 if not os.path.exists(os.path.join(ROOT, target)):
                     problems.append(f'{md}:{n}: missing path {target}')
-    problems += regenerated('todo.py', 'results/TODO.md')
+    problems += regenerated('todo.py', 'results/TODO.md') + (counts() if files else [])
     return problems, len(files)
 
 
@@ -130,7 +170,9 @@ SELF_FILES = {
     'README.md': '# The title: `a` *b*\n[a](results/TODO.md) [b](results/COVERAGE.md#some-part "t") '
                  '[c](#the-title-a-b) [d](https://x.org/y#z) `results/TODO.md` `results/<KEY>.md`\n'
                  '`\\operatorname{id}`\n```tex\n\\operatorname{id}\n```\n',
-    'FORMALIZATION.md': '| P | *On P*, arXiv:1 | x |\n', 'sources.toml': '[P]\ntex = "p.tex"\ntitle = "On P"\n',
+    'FORMALIZATION.md': '| P | *On P*, arXiv:1 | x |\n\n| 1 | [A](library/A/) | 2 | x |\n| | all | 2 | |\n\n'
+                        '| [`A/`](library/A/) itself | 4 | 1 | x |\n| [`A/B/`](library/A/B/) |  | 1 | x |\n',
+    'library/A/X.lean': '', 'library/A/B/Y.lean': '', 'sources.toml': '[P]\ntex = "p.tex"\ntitle = "On P"\n',
     'results/TODO.md': 'todo\n', 'results/COVERAGE.md': '## Some part\n',
     'scripts/todo.py': "open('results/TODO.md', 'w').write('todo\\n')\n"}
 # (defect, file, what is added to it, or `None` to empty it, part of the report)
@@ -141,7 +183,8 @@ SELF_TEST = [
     ('no such heading', 'README.md', '[x](results/COVERAGE.md#other)', 'no such heading'),
     ('no such heading here', 'README.md', '[x](#other)', 'no such heading'),
     ('missing path', 'README.md', '`results/NO.md`', 'missing path'),
-    ('missing challenge', 'README.md', '`Preprints/NO.lean`', 'missing path'),
+    ('missing file of the library', 'README.md', '`SchemeTheory/NO.lean`', 'missing path'),
+    ('missing challenge', 'README.md', '`preprints/NO.lean`', 'missing path'),
     ('missing configuration', 'README.md', '`comparator/NO.json`', 'missing path'),
     ('refused macro', 'README.md', r'$\operatorname{Spec} R$', 'GitHub does not show'),
     ('refused macro in a block', 'README.md', '```math\n\\operatorname{id}\n```', 'GitHub does not show'),
@@ -149,6 +192,9 @@ SELF_TEST = [
     ('TODO.md out of date', 'results/TODO.md', 'x', 'TODO.md: was out of date'),
     ('todo.py fails', 'scripts/todo.py', 'raise SystemExit(1)', 'todo.py fails'),
     ('no row', 'FORMALIZATION.md', None, 'no row for the preprint P'),
+    ('wrong number of files', 'FORMALIZATION.md', '| [`B/`](library/A/B/) |  | 3 | x |', 'has 1 Lean files, not 3'),
+    ('wrong number in all', 'FORMALIZATION.md', '| 2 | [B](library/A/B/) | 1 | x |', '3 Lean files in all, not 2'),
+    ('no number of files', 'FORMALIZATION.md', '| [`B/`](library/A/B/) | x |', '1 row(s) on the library without'),
     ('row of no preprint', 'FORMALIZATION.md', '| Q | arXiv:2 | x |', 'the row Q'),
     ('another title', 'sources.toml', 'arxiv = "2"', 'lacks the arxiv')]
 
@@ -186,6 +232,9 @@ def self_test():
 def main():
     if sys.argv[1:] == ['--self-test']:
         return self_test()
+    if sys.argv[1:] == ['--counts']:
+        print('\n'.join(counts(write=True)) or 'the numbers were right')
+        return 0
     if sys.argv[1:]:
         print(__doc__)
         return 2

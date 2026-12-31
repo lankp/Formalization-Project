@@ -17,7 +17,7 @@ import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.LocalRingDepth
 /-!
 # The solution of the second-tier comparator for [Lan26k]
 
-Each statement of `Preprints/Spaces/Lan26k.lean`, proved by one application of the library's tagged
+Each statement of `preprints/Spaces/Lan26k.lean`, proved by one application of the library's tagged
 theorem: the solution module of `comparator/Spaces/Lan26k.json`.
 -/
 

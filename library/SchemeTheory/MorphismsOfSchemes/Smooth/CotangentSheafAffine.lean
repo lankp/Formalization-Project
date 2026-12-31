@@ -64,7 +64,7 @@ and `IsScalarTower` instances are therefore provided explicitly and appear as `l
 statements below.
 
 What this file does *not* provide, but what is proved in
-`StacksFrontier.AlgebraicGeometry.Smooth.CotangentBijective`, is bijectivity of
+`SchemeTheory.MorphismsOfSchemes.Smooth.CotangentBijective`, is bijectivity of
 `DCAG.Smooth.cotangentComparison` — the actual content of the affine computation of Tag 01UM.
 Bijectivity is a statement about the sheafification that produces `Ω_{X/S}`: an inverse has to
 spread a ring derivation of `B` out into a derivation of `𝒪_X` with values in `a_*N`, which
@@ -325,7 +325,7 @@ to `x` times the pullback of the universal differential of `b`.
 The content of the affine computation of [Stacks Project, Tag 01UM] is that this map is
 bijective when `V` and `W` are affine opens and `T` is affine with `U = ⊤`; that is
 `DCAG.Smooth.bijective_cotangentComparison`, proved in
-`StacksFrontier.AlgebraicGeometry.Smooth.CotangentBijective` rather than here. -/
+`SchemeTheory.MorphismsOfSchemes.Smooth.CotangentBijective` rather than here. -/
 noncomputable def cotangentComparison (hWV : W ≤ f ⁻¹ᵁ V) (hUW : U ≤ a ⁻¹ᵁ W) :
     letI := algebraAppLE f hWV
     letI := algebraAppLE a hUW

@@ -143,6 +143,27 @@ def stalkLinearMap (L N : X.Modules) (f : L ⟶ N) (x : X) :
       exact f.app_smul rW mW
     _ = a • g m := by rw [hsmulN, hra, ← hmap, hrm]
 
+/-- The stalk map of an isomorphism of sheaves of modules is bijective. -/
+theorem bijective_stalkLinearMap (L N : X.Modules) (f : L ⟶ N) [IsIso f] (x : X) :
+    Function.Bijective (stalkLinearMap L N f x) := by
+  change Function.Bijective (ConcreteCategory.hom
+    ((TopCat.Presheaf.stalkFunctor Ab x).map (Scheme.Modules.Hom.mapPresheaf f)))
+  have : IsIso (Scheme.Modules.Hom.mapPresheaf f) := by
+    change IsIso ((Scheme.Modules.toPresheaf X).map f)
+    exact Functor.map_isIso (Scheme.Modules.toPresheaf X) f
+  exact ConcreteCategory.bijective_of_isIso _
+
+/-- The stalk map of a morphism of modules on a germ is the germ of the image. -/
+theorem stalkLinearMap_germ (L N : X.Modules) (f : L ⟶ N) (U : X.Opens) (x : X) (hx : x ∈ U)
+    (m : L.presheaf.obj (op U)) :
+    stalkLinearMap L N f x (L.presheaf.germ U x hx m) =
+      N.presheaf.germ U x hx (f.val.app (op U) m) := by
+  change ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor Ab x).map
+      (Scheme.Modules.Hom.mapPresheaf f))
+    (ConcreteCategory.hom (L.presheaf.germ U x hx) m) = _
+  rw [TopCat.Presheaf.stalkFunctor_map_germ_apply]
+  rfl
+
 end AlgebraicGeometry
 
 end

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Perfect/MinimalRepresentative/LocalRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -553,5 +553,32 @@ theorem exists_unique_boundedAbove_free_complex_representing_of_datum
       exact ⟨asIso e.hom⟩
     intro Fc G hF hG
     exact ⟨(hcompare Fc hF.1 hF.2).some ≪≫ (hcompare G hG.1 hG.2).some.symm⟩
+
+/-- **Stacks 0BCC.** Let `K` be a pseudo-coherent object of the derived category of a commutative
+local ring `R` with residue field `κ`. Its cohomology after derived extension of scalars to `κ` is
+finite dimensional in every degree and vanishes above some degree `b`. Moreover `K` is represented
+by a complex vanishing above `b` whose term in degree `i` is free of rank
+`dim_κ Hⁱ(K ⊗ᴸ_R κ)`, and any two complexes with these prescribed terms representing `K` are
+isomorphic as complexes. -/
+@[stacks 0BCC]
+theorem exists_unique_boundedAbove_free_complex_representing
+    {R : Type u} [CommRing R] [IsLocalRing R]
+    (K : DerivedCategory (ModuleCat.{max v u} R))
+    (hK : DCAG.PseudoCoherence.IsPseudoCoherent K) :
+    let k := IsLocalRing.ResidueField R
+    let H := fun i : ℤ =>
+      (DerivedCategory.homologyFunctor (ModuleCat.{max v u} k) i).obj
+        ((totalDerivedExtensionScalars.{u, u, v} (IsLocalRing.residue R)).functor.obj K)
+    let IsModel := fun P : CochainComplex (ModuleCat.{max v u} R) ℤ =>
+      (∀ i, Nonempty (P.X i ≅
+        ModuleCat.of R (ULift.{v} (Fin (Module.finrank k (H i)) → R)))) ∧
+      Nonempty ((DerivedCategory.Q).obj P ≅ K)
+    (∀ i, Module.Finite k (H i)) ∧
+      ∃ b : ℤ, (∀ i, b < i → IsZero (H i)) ∧
+        ∃ P : CochainComplex (ModuleCat.{max v u} R) ℤ,
+          P.IsStrictlyLE b ∧ IsModel P ∧
+            ∀ F G, IsModel F → IsModel G → Nonempty (F ≅ G) :=
+  exists_unique_boundedAbove_free_complex_representing_of_datum.{u, v}
+    (totalDerivedExtensionScalars.{u, u, v} (IsLocalRing.residue R)) K hK
 
 end DCAG.Perfect

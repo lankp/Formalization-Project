@@ -120,7 +120,7 @@ import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperTrace.Dualizin
 /-!
 # The solution of the third-tier comparator for [Lan26m]: canonical divisors and pairs
 
-The statements of `Preprints/Full/Lan26m.lean` on the choice of the canonical divisor (Lemma 9.10
+The statements of `preprints/Full/Lan26m.lean` on the choice of the canonical divisor (Lemma 9.10
 and Remark 9.11), proved from the library's tagged theorems.
 -/
 

@@ -143,23 +143,14 @@ public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.Pushforward
 public import SchemeTheory.PropertiesOfSchemes.AmpleGlobalGeneration.Twist
 public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
 public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
-public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Restriction
-public import Preliminaries.DerivedCategories.HigherDirectImage.RightDerivedPlus
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.AffineTwistSections
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjFlat.Twists
-public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.AffineChartSections
-public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.FreeChart
-public import SchemeTheory.ConstructionsOfSchemes.SymGenDegreeOne.Consumers
-public import SchemeTheory.CohomologyOfSchemes.UniformVanishingDirectImage.Basic
-public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
+public import SchemeTheory.CohomologyOfSchemes.BundleTwistVanishing
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjFlat.GradedPieces
 public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmpleTwist.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.DegreeZero.Basic
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.SectionRing
-public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Scheme
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasicoherentAlgebras
+public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.PieceZero
 public import SchemeTheory.MorphismsOfSchemes.Projective.QuasiProjective
 public import SchemeTheory.MorphismsOfSchemes.QuasiProjective.SeparatedFiniteType
 public import SchemeTheory.MorphismsOfSchemes.RelativeAmple.VeryAmple
@@ -208,6 +199,8 @@ the graded algebra `Sym(ℰ)`.
 ## Main results
 
 * `AlgebraicGeometry.isHQuasiProjective_of_isQuasiProjective`: **Tag 087S part (2)**,
+  unconditionally.
+* `AlgebraicGeometry.isProjectiveMorphism_of_isProjective`: **Tag 087S part (1)**,
   unconditionally.
 * `AlgebraicGeometry.IsProjective.isQuasiProjective_and_isProper`: the forward implication of
   clause (1) of **Tag 0BCL**, from Tag 07RL and Tag 01WC, with no hypothesis on the base.
@@ -324,6 +317,21 @@ theorem isHQuasiProjective_of_isQuasiProjective (f : X ⟶ S) (M : S.Modules)
     (hf : IsQuasiProjective f) : IsHQuasiProjective f :=
   isHQuasiProjective_of_exists_isAmple f hf.1.1 hf.1.2
     (exists_isAmple_of_isQuasiProjective f M hM hf)
+
+/-- **Stacks Project, Tag 087S, part (1). Over a base carrying an ample invertible module, a
+projective morphism is H-projective.**
+
+`AlgebraicGeometry.IsProjective.isQuasiProjective_and_isProper` makes `f` quasi-projective and
+proper, from [Stacks, Tag 07RL] and [Stacks, Tag 01WC]; part (2) makes it H-quasi-projective; and
+clause (2) of [Stacks, Tag 0BCL] turns H-quasi-projective and proper into H-projective. Nothing is
+assumed beyond the source's hypothesis that `M` is an ample invertible module on `S`. -/
+@[stacks 087S "part (1)"]
+theorem isProjectiveMorphism_of_isProjective
+    (f : X ⟶ S) (M : S.Modules) [DCAG.Ample.IsInvertibleModule S M]
+    (hM : DCAG.Ample.IsAmple S M) (hf : IsProjective f) : IsProjectiveMorphism f := by
+  obtain ⟨hqp, hproper⟩ := hf.isQuasiProjective_and_isProper
+  exact isProjectiveMorphism_iff_isHQuasiProjective_and_isProper.mpr
+    ⟨isHQuasiProjective_of_isQuasiProjective f M hM hqp, hproper⟩
 
 end AlgebraicGeometry
 

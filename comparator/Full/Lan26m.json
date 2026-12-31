@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Preprints.Full.Lan26m",
+  "challenge_module": "preprints.Full.Lan26m",
   "solution_module": "Comparator.Full.Lan26m",
   "theorem_names": [
     "Lan26m.def_unit_condition",

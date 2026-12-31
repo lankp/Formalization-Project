@@ -102,6 +102,20 @@ theorem mapHomotopyCategorySingleFunctor_hom_app_eq (n : ℤ) (M : C₁) :
 
 end Generic
 
+section Single
+
+variable {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
+
+/-- The identification `homologySingleIso N d` of `Hᵈ` of the single object `N[-d]` of the
+derived category is the component at `N` of `DerivedCategory.singleFunctorCompHomologyFunctorIso`.
+-/
+theorem homologySingleIso_hom (N : C) (d : ℤ) :
+    (homologySingleIso N d).hom =
+      (singleFunctorCompHomologyFunctorIso C d).hom.app N :=
+  (singleFunctorCompHomologyFunctorIso_hom_app N d).symm
+
+end Single
+
 end DCAG.AlgebraicGeometry.TopDegreeBaseChange
 
 end

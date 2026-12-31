@@ -120,7 +120,7 @@ import SchemeTheory.MorphismsOfSchemes.RegularCodimensionOne
 /-!
 # The solution of the third-tier comparator for [Lan26m]: regular morphisms and divisors
 
-The statements of `Preprints/Full/Lan26m.lean` on regular morphisms and the pullback of divisors
+The statements of `preprints/Full/Lan26m.lean` on regular morphisms and the pullback of divisors
 (Reminder 9.26, Lemma 9.27, Remark 9.29 and Lemma 9.30), proved from the library's tagged theorems.
 -/
 

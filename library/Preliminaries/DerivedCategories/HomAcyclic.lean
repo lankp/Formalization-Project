@@ -167,7 +167,7 @@ private theorem isGE_obj₁ {a b : ℤ} (h₁ : T.obj₁.IsLE (b - 1)) (h₃ : T
       exact (T.obj₂.isZero_of_isGE a i hi).of_iso (asIso ((homologyFunctor C i).map T.mor₁))
     · exact T.obj₁.isZero_of_isLE (b - 1) i (by lia)
 
-private theorem isLE_obj₃ {b : ℤ} (h₁ : T.obj₁.IsLE (b - 1)) (h₂ : T.obj₂.IsLE b) :
+private theorem isLE_obj₃_of_isLE {b : ℤ} (h₁ : T.obj₁.IsLE (b - 1)) (h₂ : T.obj₂.IsLE b) :
     T.obj₃.IsLE b :=
   (T.obj₃.isLE_iff b).2 fun i hi ↦
     have := isIso_homologyMap_mor₂_of_le hT h₁ hi.le
@@ -256,7 +256,7 @@ theorem bijective_homologyMap_of_isHomAcyclic (n : ℕ) (a b : ℤ) (hab : b < a
     have hX : X.IsLE (b - 1) := ⟨hX⟩
     have hY : Y.IsGE b := ⟨hY⟩
     have : X.IsGE a := isGE_obj₁ hT hX hY hEa
-    have : Y.IsLE b := isLE_obj₃ hT hX hEb
+    have : Y.IsLE b := isLE_obj₃_of_isLE hT hX hEb
     have hXh (i : ℤ) : IsHomAcyclic U ((homologyFunctor C i).obj X) :=
       isHomAcyclic_homology_obj₁ U hT hX hY h i
     have hX₀ := ih a (b - 1) (by push_cast at hab; lia) X hXh

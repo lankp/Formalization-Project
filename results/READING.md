@@ -1,6 +1,6 @@
 # How to read a statement
 
-The notation of [`Preprints/`](../Preprints), where each result stands below its printed text.  A number such as
+The notation of [`preprints/`](../preprints), where each result stands below its printed text.  A number such as
 021R is a tag of the Stacks Project; a file is relative to [`library/`](../library).
 
 ## The shape of a statement
@@ -36,7 +36,7 @@ The three kinds of brackets before the claim differ only in what Lean fills in b
 | `Set.range f`, `f ⁻¹' U`, `Uᶜ` | the image of `f`, the preimage of `U`, the complement of `U` |
 | `ObjectProperty C`, `P.FullSubcategory` | a property of objects of `C`, and the full subcategory of the objects that have it |
 | `P.ι` | the inclusion of the full subcategory of `P` |
-| `sorry` | the place of the proof: `Preprints/` only states, and the library proves ([`VERIFICATION.md`](VERIFICATION.md)) |
+| `sorry` | the place of the proof: `preprints/` only states, and the library proves ([`VERIFICATION.md`](VERIFICATION.md)) |
 
 `let x := a` abbreviates.  `letI := a` and `haveI := a` tell Lean which structure to use, or a fact
 that a definition needs; they assume nothing and claim nothing.
@@ -57,10 +57,10 @@ belongs to the site.
 
 | Lean | meaning | file |
 |---|---|---|
-| `X : AlgebraicSpaces B S hS` | an algebraic space over `S`: an fppf sheaf with representable diagonal and a surjective étale morphism from a scheme (025Y); morphisms are those of sheaves | AxiomMath |
-| `X.1`, `f.hom` | `X` as a sheaf, `f` as a morphism of sheaves; `X.2` is the proof that `X` is an algebraic space | AxiomMath |
-| `U : BigFppfOver B S hS` | a scheme over `S` that belongs to the site; `(BigFppfOver.toScheme B S hS).obj U` is the scheme itself | AxiomMath |
-| `yonedaSpace B S hS U`, `schemeSpace U` | the scheme `U`, regarded as an algebraic space (025Z) | AxiomMath |
+| `X : AlgebraicSpaces B S hS` | an algebraic space over `S`: an fppf sheaf with representable diagonal and a surjective étale morphism from a scheme (025Y); morphisms are those of sheaves | `AlgebraicSpaceTheory/AlgebraicSpaces/Spaces/Category.lean` |
+| `X.1`, `f.hom` | `X` as a sheaf, `f` as a morphism of sheaves; `X.2` is the proof that `X` is an algebraic space | same |
+| `U : BigFppfOver B S hS` | a scheme over `S` that belongs to the site; `(BigFppfOver.toScheme B S hS).obj U` is the scheme itself | `SchemeTheory/TopologiesOnSchemes/Fppf.lean` |
+| `yonedaSpace B S hS U`, `schemeSpace U` | the scheme `U`, regarded as an algebraic space (025Z) | `AlgebraicSpaceTheory/AlgebraicSpaces/Spaces/Category.lean`, `AlgebraicSpaceTheory/AlgebraicSpaces/Spaces/SchemeAsSpace.lean` |
 | `fieldSpace hS hk σ` | `Spec k`, with structure morphism `σ`, regarded as an algebraic space | `AlgebraicSpaceTheory/AlgebraicSpaces/Defs.lean` |
 | `pullback f₁ f₂` | the fibre product $Y_1 \times_{S'} Y_2$, with projections `pullback.fst f₁ f₂` and `pullback.snd f₁ f₂` | Mathlib |
 | `IsNoetherianSpace X` | quasi-compact, quasi-separated, and étale locally a locally Noetherian scheme (03EA) | `AlgebraicSpaceTheory/AlgebraicSpaces/Defs.lean` |
@@ -68,7 +68,7 @@ belongs to the site.
 | `IsProperHom f` | separated, of finite type and universally closed (03ZM) | same |
 | `IsFlatHom f`, `IsSmoothHom f` | flat, smooth: the morphisms of schemes that `f` induces on étale charts of source and target are (03MK, 03ZC) | same |
 | `IsGorensteinHom f`, `Space.IsGorenstein B S hS f.hom` | `f` is Gorenstein (0E14); the first abbreviates the second | `AlgebraicSpaceTheory/MoreOnMorphismsOfSpaces/Gorenstein/Defs.lean` |
-| `IsEtale B S hS f.hom`, `IsOpenImmersion B S hS f.hom` | `f` is étale (03FR), an open immersion (02YU) | AxiomMath |
+| `IsEtale B S hS f.hom`, `IsOpenImmersion B S hS f.hom` | `f` is étale (03FR), an open immersion (02YU) | `AlgebraicSpaceTheory/AlgebraicSpaces/Spaces/Morphisms.lean` |
 | `Pts X`, `ptsMap f`, `IsClosedPt p` | the topological space $\lvert X\rvert$ (03BU, 03BY), the map $\lvert f\rvert$, a closed point | `AlgebraicSpaceTheory/AlgebraicSpaces/Defs.lean` |
 | `x : Representative X` | a representative of a point: a field `k` with `Spec k` in the site, and a morphism `x.hom : Spec k ⟶ X` | same |
 | `x.Represents p`, `x.point` | `x` represents `p`; the point that `x` represents.  Two representatives have the same point when they agree after passing to a common extension of their fields | same |

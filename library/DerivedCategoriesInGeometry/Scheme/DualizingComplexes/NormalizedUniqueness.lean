@@ -132,6 +132,25 @@ public theorem IsNormalizedDualizingComplex.nonempty_iso
     (isNormalizedDualizingComplex_shift_iff_eq.{u, u} ω 0 hzero n).mp hn
   exact ⟨(eShift ≪≫ ezero).symm⟩
 
+/-- **Scalars exhaust the endomorphisms of a dualizing complex.** For a dualizing complex `ω` the
+structure map `A → End_{D(A)}(ω)` is bijective: on a bounded injective representative `I` of `ω`
+the homothety `A[0] ⟶ Hom^•(I, I)` is a quasi-isomorphism, so the degree-zero cohomology of the
+endomorphism complex is free of rank one over `A`, and that cohomology is `End_{D(A)}(I)`. -/
+public theorem IsDualizingComplex.bijective_algebraMap_end
+    {A : Type u} [CommRing A] [IsNoetherianRing A]
+    {ω : DerivedCategory (ModuleCat.{u} A)} (hω : IsDualizingComplex ω) :
+    Function.Bijective (algebraMap A (End ω)) := by
+  obtain ⟨a, b, I, hIGE, hILE, hIinj, ⟨eI⟩⟩ := hω.finiteInjectiveDimension
+  have := hIGE
+  have := hILE
+  have : ∀ i : ℤ, Injective (I.X i) := hIinj
+  have : I.IsKInjective := CochainComplex.isKInjective_of_injective I a
+  obtain ⟨eB⟩ := linearEquiv_homology_homComplexR_of_quasiIso_homothety I
+    (hω.homothetyQuasiIso I ⟨eI.symm⟩ hIinj ⟨a, b, hIGE, hILE⟩)
+  exact bijective_algebraMap_end_of_linearEquiv ω
+    (((endLinearEquivOfIso.{u, u} eI).trans
+      ((homologyZeroEndLinearEquiv I).symm.trans eB)).symm)
+
 end Dualizing
 
 end

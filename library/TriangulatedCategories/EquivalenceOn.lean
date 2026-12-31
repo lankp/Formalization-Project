@@ -35,6 +35,8 @@ counit of an adjunction under the shift.
 * `Equivalence.isEquivalenceOn_of_iso`: if an equivalence `G` of the full subcategories `P` and `Q`
   is isomorphic to a functor `F` on `P`, for `Q` closed under isomorphisms, then `F` restricts to an
   equivalence `P → Q`.
+* `Equivalence.isEquivalenceOn_of_natIso`: to be an equivalence `P → Q` depends on the functor up to
+  isomorphism.
 * `Equivalence.isIso_counit_app_shift`: the counit is invertible at every shift of an object at
   which it is invertible.
 -/
@@ -167,6 +169,14 @@ theorem isEquivalenceOn_of_iso {F : C ⥤ D} {P : ObjectProperty C} {Q : ObjectP
     (α : G ⋙ Q.ι ≅ P.ι ⋙ F) : IsEquivalenceOn P Q F :=
   ⟨fun X hX ↦ Q.prop_of_iso (α.app ⟨X, hX⟩) (G.obj ⟨X, hX⟩).property,
     Functor.isEquivalence_of_iso (Functor.fullyFaithfulCancelRight Q.ι (G := Q.lift (P.ι ⋙ F) _) α)⟩
+
+/-- To be an equivalence between subcategories depends on the functor up to isomorphism. -/
+theorem isEquivalenceOn_of_natIso {P : ObjectProperty C} {R : ObjectProperty D}
+    [R.IsClosedUnderIsomorphisms] {F F' : C ⥤ D} (e : F ≅ F') (hF : IsEquivalenceOn P R F) :
+    IsEquivalenceOn P R F' :=
+  have := hF.choose_spec
+  isEquivalenceOn_of_iso (R.lift (P.ι ⋙ F) (fun X ↦ hF.choose X.obj X.property))
+    (P.ι.isoWhiskerLeft e)
 
 end
 

@@ -92,7 +92,7 @@ import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineFinitePresen
 /-!
 # Supports, internal Homs and kernels: the solution of the comparator for [GL26]
 
-The statements of `Preprints/Full/GL26.lean` on the preliminaries on supports, internal Homs and
+The statements of `preprints/Full/GL26.lean` on the preliminaries on supports, internal Homs and
 kernels (Section 2), proved from the library's tagged theorems.  This is a part of the solution
 module `Comparator.Full.GL26`.
 

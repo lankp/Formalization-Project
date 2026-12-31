@@ -143,6 +143,26 @@ theorem derivedExtensionScalarsCompIso_eqToIso_comp_comparison
   simp only [eqToIso_refl, Iso.trans_refl, eqToHom_refl]
   exact derivedExtensionScalarsCompIso_hom_app_comp_comparison a b C
 
+/-- **The transported composition isomorphism, read backwards against the untransported one.**
+At an object `C` of the derived category of `R`-modules, the transport of
+`derivedExtensionScalarsCompIso` along an equation `φ = b ∘ a`, read backwards and followed by the
+untransported isomorphism, is the transport alone.
+
+A chase that meets the transported merge on one side and — because that is what the characterizing
+equation produces — the untransported one on the other cancels the two with this and keeps only
+the transport.  Proved by substituting the equation, after which both sides are identities. -/
+theorem compIso_eqToIso_inv_app_comp_compIso_hom_app
+    (a : R →+* S) (b : S →+* T) (φ : R →+* T) (h : φ = b.comp a)
+    (C : DerivedCategory (ModuleCat.{u} R)) :
+    (derivedExtensionScalarsCompIso a b ≪≫
+            eqToIso (congrArg
+              (fun ψ => (totalDerivedExtensionScalars.{u, u, u} ψ).functor) h.symm)).inv.app C ≫
+        (derivedExtensionScalarsCompIso a b).hom.app C =
+      eqToHom (congrArg
+        (fun ψ => (totalDerivedExtensionScalars.{u, u, u} ψ).functor.obj C) h) := by
+  subst h
+  simp only [eqToIso_refl, Iso.trans_refl, eqToHom_refl, Iso.inv_hom_id_app]
+
 end DCAG.DerivedExtensionScalarsComp
 
 namespace DCAG.ModuleSkyscraper
@@ -244,6 +264,49 @@ theorem derivedStalkExtensionCompIso_hom_app_comp_comparison
           (DCAG.ModuleSkyscraper.stalkMap_hom_comp f g x).symm) :=
   DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompIso_eqToIso_comp_comparison
     _ _ _ (DCAG.ModuleSkyscraper.stalkMap_hom_comp f g x) C
+
+/-- **The transported merge, read backwards against the untransported one.**  At an object `C` of
+the derived category of `𝒪_{Z, g (f x)}`-modules, `derivedStalkExtensionCompIso` read backwards,
+followed by the untransported composition isomorphism
+`DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompIso` of the two germ maps, is
+the transport along `DCAG.ModuleSkyscraper.stalkMap_hom_comp`.
+
+This is what lets a chase that meets the transported merge on one side and the untransported one
+on the other — the untransported one is what the characterizing equation produces — cancel the
+two and keep only the transport.  Stated here, in the module that owns the transport, so that no
+consumer converts between the two spellings of the germ map of a composite.
+
+This is `DCAG.DerivedExtensionScalarsComp.compIso_eqToIso_inv_app_comp_compIso_hom_app` at
+the two germ maps and `DCAG.ModuleSkyscraper.stalkMap_hom_comp`. -/
+theorem derivedStalkExtensionCompIso_inv_app_comp_compIso_hom_app
+    (C : DerivedCategory (ModuleCat.{u} (ToType (Z.presheaf.stalk (g (f x)))))) :
+    (derivedStalkExtensionCompIso f g x).inv.app C ≫
+        (DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompIso
+          (g.stalkMap (f x)).hom (f.stalkMap x).hom).hom.app C =
+      eqToHom (congrArg (fun φ => (totalDerivedExtensionScalars.{u, u, u} φ).functor.obj C)
+        (DCAG.ModuleSkyscraper.stalkMap_hom_comp f g x)) :=
+  DCAG.DerivedExtensionScalarsComp.compIso_eqToIso_inv_app_comp_compIso_hom_app
+    _ _ _ (DCAG.ModuleSkyscraper.stalkMap_hom_comp f g x) C
+
+/-- **The untransported merge, read as the transported one.**
+`derivedStalkExtensionCompIso_inv_app_comp_compIso_hom_app` with the inverse moved to the other
+side: the untransported composition isomorphism of the two germ maps is the transported merge
+followed by the transport along `DCAG.ModuleSkyscraper.stalkMap_hom_comp`.
+
+This is the direction a chase that opens with the untransported merge on one side and with the
+transported one on the other needs.  Stated here, in the module that owns the transport, because
+the target of the transported merge is spelled at `(f ≫ g).stalkMap x` and that is not
+interchangeable with the germ map at `g (f x)` at the transparency `rw` type-checks its motives
+at: a consumer that moved the inverse itself would be rewriting an ill-typed motive. -/
+theorem derivedExtensionScalarsCompIso_hom_app_eq
+    (C : DerivedCategory (ModuleCat.{u} (ToType (Z.presheaf.stalk (g (f x)))))) :
+    (DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompIso
+          (g.stalkMap (f x)).hom (f.stalkMap x).hom).hom.app C =
+      (derivedStalkExtensionCompIso f g x).hom.app C ≫
+        eqToHom (congrArg (fun φ => (totalDerivedExtensionScalars.{u, u, u} φ).functor.obj C)
+          (DCAG.ModuleSkyscraper.stalkMap_hom_comp f g x)) :=
+  (CategoryTheory.Iso.inv_comp_eq ((derivedStalkExtensionCompIso f g x).app C)).1
+    (derivedStalkExtensionCompIso_inv_app_comp_compIso_hom_app f g x C)
 
 end AlgebraicGeometry
 

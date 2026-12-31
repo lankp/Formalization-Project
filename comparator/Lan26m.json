@@ -1,5 +1,5 @@
 {
-  "challenge_module": "Preprints.Lan26m",
+  "challenge_module": "preprints.Lan26m",
   "solution_module": "Comparator.Lan26m",
   "theorem_names": [
     "Lan26m.remind_cd2_toric_second_description",

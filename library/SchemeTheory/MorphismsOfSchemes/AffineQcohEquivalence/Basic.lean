@@ -74,7 +74,7 @@ already knows this as `CategoryTheory.RepresentablyFlat`.
 **`hL` needs no locality comparison and no mate**: unlike the other two hypotheses, it follows
 globally from Tag 01CE as
 `DCAG.AlgebraicGeometry.AffineQcohEquivalence.isQuasicoherent_pullbackModules`
-(`StacksFrontier/AlgebraicGeometry/AffineQcohEquivalence/QuasicoherentPullback.lean`). Use
+(`library/SchemeTheory/MorphismsOfSchemes/AffineQcohEquivalence/QuasicoherentPullback.lean`). Use
 `DCAG.AlgebraicGeometry.AffineQcohEquivalence.isEquivalence_affineQuasicoherentPushforward`
 (`QuasicoherentPullback.lean:284`), which is the same reduction with `hL` discharged, leaving
 **two** hypotheses.

@@ -11,7 +11,7 @@ declaration of the file or of a module it imports, or a member of one (`S.mk`, `
 `open` it has to be a namespace of these modules.  So a merge that brings together a renaming and
 a use of the old name is found before the build.
 
-Without arguments it reads `results/COVERAGE.md` and `results/TAGS.md` too: a name of a declaration
+Without arguments it reads `results/COVERAGE.md` too: a name of a declaration
 there in backticks has to end the full name of a declaration or field of the library, or to be one of
 `EXTERNAL`, the names of Mathlib and AxiomMath that these tables cite.  A name without a dot is
 taken for one of a declaration if it has an underscore after its second character (`D_qc` is
@@ -24,7 +24,9 @@ name after that of a declaration for a member of it.
 `--clashes` looks for the declarations of the library, private ones included, whose full name is
 that of a public declaration of Mathlib or AxiomMath, in every file of Mathlib and
 every file taken from AxiomMath, and not only in those the library imports: the build shows such a clash only when one file comes to import
-both declarations.  It does not see names that an attribute (`to_additive`, `reassoc`, `simps`, ...)
+both declarations.  For the same reason it compares the files of `library/` that are not taken from
+AxiomMath with each other: no name may be declared in two of them, unless it is private in each.
+It does not see names that an attribute (`to_additive`, `reassoc`, `simps`, ...)
 or a structure makes.
 
 Exit status: 0 every name is declared, or no name clashes; 1 some are not, or some do, or there is
@@ -40,7 +42,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_gates import module as module_of, taken_files  # noqa: E402
 
 ROOTS = ("DCAG", "RelativeFM", "RelativeWeakApprox")
-TABLES = ("results/COVERAGE.md", "results/TAGS.md")
+TABLES = ("results/COVERAGE.md",)
 MATHLIB = ".lake/packages/mathlib/Mathlib"
 EXTERNAL = {
     "AlgebraicGeometry.Space.IsQuasiAffineHom.comp", "AlgebraicGeometry.Space.localRingDimension",
@@ -214,6 +216,22 @@ def _set_names(names):
     _names = names
 
 
+def twice(texts):
+    """`(path, line, name, other path, line)` for the names that two of the files declare, at least
+    one of them publicly; the first place is the one named as declared again."""
+    places = {}
+    for path, text in texts.items():
+        for number, full, private, _ in declarations(mask_comments(text)):
+            places.setdefault(full, []).append((private, path, number + 1))
+    result = []
+    for full, found in places.items():
+        (private, path, line), *others = sorted(found)
+        if not private:
+            result.extend((other, number, full, path, line) for _, other, number in others
+                          if other != path)
+    return sorted(result)
+
+
 def clashes(texts, libraries):
     """`(path, line, name, path in a library, line)` for the names that a library declares too."""
     own, names = {}, {}
@@ -310,13 +328,31 @@ end DCAG
 SELF_TEST_LIBRARY_RESULT = [(8, "DCAG.C.late")]
 
 
+SELF_TEST_TWICE = {
+    "library/A.lean": """namespace A
+theorem same : True := trivial
+private theorem hidden : True := trivial
+theorem seen : True := trivial
+end A
+""",
+    "library/B.lean": """theorem A.same : True := trivial
+private theorem A.hidden : True := trivial
+private theorem A.seen : True := trivial
+theorem same : True := trivial
+""",
+}
+SELF_TEST_TWICE_RESULT = [("library/B.lean", 1, "A.same", "library/A.lean", 2),
+                          ("library/B.lean", 3, "A.seen", "library/A.lean", 4)]
+
+
 def main(argv):
     if argv[1:] == ["--self-test"]:
         names = {"late": {"DCAG.C.late"}, "ext'": {"DCAG.A.S.ext'"},
                  "other": {"DCAG.S.other"}}
         result = (undeclared(SELF_TEST), undeclared_in_tables(SELF_TEST, SELF_TEST_TABLES),
-                  declared_among(SELF_TEST_LIBRARY, names))
-        passed = result == (SELF_TEST_RESULT, SELF_TEST_TABLES_RESULT, SELF_TEST_LIBRARY_RESULT)
+                  declared_among(SELF_TEST_LIBRARY, names), twice(SELF_TEST_TWICE))
+        passed = result == (SELF_TEST_RESULT, SELF_TEST_TABLES_RESULT, SELF_TEST_LIBRARY_RESULT,
+                            SELF_TEST_TWICE_RESULT)
         print("check_names: self-test " + ("passed" if passed else f"failed: {result}"))
         return 0 if passed else 1
     clash = argv[1:] == ["--clashes"]
@@ -344,11 +380,14 @@ def main(argv):
             print(f"check_names: no Lean file in {MATHLIB}")
             return 1
         libraries = sorted(libraries) + sorted(taken)
-        found = clashes({path: text for path, text in texts.items() if path not in taken}, libraries)
-        for path, number, name, other, line in found:
+        own = {path: text for path, text in texts.items() if path not in taken}
+        found = clashes(own, libraries)
+        again = twice({path: text for path, text in own.items() if path.startswith("library/")})
+        for path, number, name, other, line in found + again:
             print(f"{path}:{number}: {name} is declared in {other}:{line} too")
-        print(f"check_names: {len(found)} name(s) of Mathlib or AxiomMath declared again, {len(libraries)} files read")
-        return 1 if found else 0
+        print(f"check_names: {len(found)} name(s) of Mathlib or AxiomMath declared again, "
+              f"{len(again)} of the library, {len(libraries)} files of the two read")
+        return 1 if found or again else 0
     result = undeclared(texts, argv[1:] or sorted(set(paths) - set(taken_files())))
     for path, number, name, elsewhere in result:
         print(f"{path}:{number}: {name} is "

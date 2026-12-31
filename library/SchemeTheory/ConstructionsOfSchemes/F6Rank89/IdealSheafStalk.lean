@@ -38,6 +38,12 @@ which are proved here.
 
 * `AlgebraicGeometry.IdealSheafData.stalk_eq_top_iff_not_mem_support`: the stalk is the unit
   ideal exactly off the support.
+* `AlgebraicGeometry.IdealSheafData.stalk_ker_of_isClosedImmersion`: for a closed immersion the
+  stalk of its kernel ideal sheaf is the kernel of the induced map of local rings.
+* `AlgebraicGeometry.vanishingIdeal_singleton_ideal`: the ideal of a reduced closed point on an
+  affine open containing it is the corresponding prime.
+* `AlgebraicGeometry.IdealSheafData.stalk_vanishingIdeal_singleton`: its stalk at that point is
+  the maximal ideal of the local ring.
 * `AlgebraicGeometry.isIso_stalkMap_of_flat_preimmersion`: a flat preimmersion is an
   isomorphism on local rings.
 * `AlgebraicGeometry.isRegular_of_stalks` and `AlgebraicGeometry.isRegular_of_iso`: regularity
@@ -98,7 +104,82 @@ theorem stalk_eq_top_iff_not_mem_support {X : Scheme.{u}} (I : X.IdealSheafData)
   rw [h, top_le_iff] at hle'
   exact (IsLocalRing.maximalIdeal.isMaximal _).ne_top hle'
 
+/-- For a closed immersion, the stalk of its kernel ideal sheaf at the image of a point is the
+kernel of the induced map of local rings. -/
+theorem stalk_ker_of_isClosedImmersion {X C : Scheme.{u}} (f : C ⟶ X) [IsClosedImmersion f]
+    (x : C) : stalk f.ker (f x) = RingHom.ker (f.stalkMap x).hom := by
+  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, _⟩ :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
+  let V := f ⁻¹ᵁ U
+  have hV : IsAffineOpen V := hU.preimage f
+  let R := Γ(X, U)
+  let B := Γ(C, V)
+  let Rp := X.presheaf.stalk (f x)
+  let Bp := C.presheaf.stalk x
+  let p := hU.primeIdealOf ⟨f x, hxU⟩
+  let q := hV.primeIdealOf ⟨x, hxU⟩
+  let α : R →+* B := (f.app U).hom
+  let : Algebra R Rp := X.presheaf.algebra_section_stalk ⟨f x, hxU⟩
+  let : Algebra B Bp := C.presheaf.algebra_section_stalk (⟨x, hxU⟩ : V)
+  have : IsLocalization.AtPrime Rp p.asIdeal := hU.isLocalization_stalk ⟨f x, hxU⟩
+  have : IsLocalization.AtPrime Bp q.asIdeal := hV.isLocalization_stalk ⟨x, hxU⟩
+  have hpq : q.asIdeal.comap α = p.asIdeal := by
+    have h := hU.comap_primeIdealOf_appLE U V hV (le_refl _) hxU
+    simpa only [R, B, α, p, q, V, Scheme.Hom.appLE_eq_app,
+      PrimeSpectrum.comap_asIdeal] using congrArg PrimeSpectrum.asIdeal h
+  have hT : p.asIdeal.primeCompl.map α = q.asIdeal.primeCompl := by
+    simpa only [hpq] using
+      Ideal.map_primeCompl_comap_of_surjective α (f.app_surjective U hU) q.asIdeal
+  have hle : p.asIdeal.primeCompl ≤ q.asIdeal.primeCompl.comap α :=
+    Submonoid.map_le_iff_le_comap.mp hT.le
+  have hmap : (f.stalkMap x).hom = IsLocalization.map Bp α hle := by
+    apply IsLocalization.ringHom_ext p.asIdeal.primeCompl
+    rw [IsLocalization.map_comp]
+    exact congrArg CommRingCat.Hom.hom (f.germ_stalkMap U x hxU)
+  rw [AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ _ _ ⟨U, hU⟩ hxU, Scheme.Hom.ker_apply,
+    hmap]
+  exact (IsLocalization.ker_map Bp α hT).symm
+
 end IdealSheafData
+
+/-- On an affine open containing it, the ideal of a reduced closed point is the prime ideal
+corresponding to that point. -/
+theorem vanishingIdeal_singleton_ideal {X : Scheme.{u}} (x : X) (hx : IsClosed ({x} : Set X))
+    (U : X.affineOpens) (hxU : x ∈ U.1) :
+    (Scheme.IdealSheafData.vanishingIdeal ⟨{x}, hx⟩).ideal U =
+      (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal := by
+  have : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
+  have hpre : U.2.fromSpec.base ⁻¹' ({x} : Set X) = {U.2.primeIdealOf ⟨x, hxU⟩} := by
+    ext p
+    change U.2.fromSpec.base p = x ↔ p = U.2.primeIdealOf ⟨x, hxU⟩
+    constructor
+    · intro hp
+      apply U.2.fromSpec.isOpenEmbedding.injective
+      exact hp.trans (U.2.fromSpec_primeIdealOf ⟨x, hxU⟩).symm
+    · rintro rfl
+      exact U.2.fromSpec_primeIdealOf ⟨x, hxU⟩
+  rw [Scheme.IdealSheafData.vanishingIdeal_ideal]
+  exact (congrArg PrimeSpectrum.vanishingIdeal hpre).trans
+    (PrimeSpectrum.vanishingIdeal_singleton _)
+
+/-- The stalk at a reduced closed point of its own ideal sheaf is the maximal ideal of the local
+ring there. -/
+theorem IdealSheafData.stalk_vanishingIdeal_singleton {X : Scheme.{u}} (x : X)
+    (hx : IsClosed ({x} : Set X)) :
+    IdealSheafData.stalk (Scheme.IdealSheafData.vanishingIdeal ⟨{x}, hx⟩) x =
+      IsLocalRing.maximalIdeal (X.presheaf.stalk x) := by
+  have hxU : x ∈ (⟨(X.affineCover.f (X.affineCover.idx x)).opensRange,
+      isAffineOpen_opensRange _⟩ : X.affineOpens).1 := X.affineCover.covers x
+  rw [IdealSheafData.stalk_eq_map_germ _ _ _ hxU, vanishingIdeal_singleton_ideal x hx _ hxU]
+  let : Algebra Γ(X, (X.affineCover.f (X.affineCover.idx x)).opensRange)
+      (X.presheaf.stalk x) :=
+    (X.presheaf.germ (X.affineCover.f (X.affineCover.idx x)).opensRange x hxU).hom.toAlgebra
+  have : IsLocalization.AtPrime (X.presheaf.stalk x)
+      ((isAffineOpen_opensRange (X.affineCover.f (X.affineCover.idx x))).primeIdealOf
+        ⟨x, hxU⟩).asIdeal :=
+    (isAffineOpen_opensRange (X.affineCover.f (X.affineCover.idx x))).isLocalization_stalk
+      ⟨x, hxU⟩
+  exact IsLocalization.AtPrime.map_eq_maximalIdeal _ _
 
 /-- A flat preimmersion induces isomorphisms on local rings: the induced map is surjective
 because the morphism is a preimmersion, and injective because a flat local homomorphism is

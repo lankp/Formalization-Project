@@ -18,7 +18,7 @@ import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Elliptic
 /-!
 # The solution of the second-tier comparator for [GL26]
 
-Each statement of `Preprints/Spaces/GL26.lean`, proved from the library's tagged theorem: the
+Each statement of `preprints/Spaces/GL26.lean`, proved from the library's tagged theorem: the
 solution module of `comparator/Spaces/GL26.json`.
 -/
 

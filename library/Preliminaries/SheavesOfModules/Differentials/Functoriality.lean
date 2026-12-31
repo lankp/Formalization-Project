@@ -37,6 +37,8 @@ local section to the differential of its pullback.
   from the upper-left corner of the square.
 * `AlgebraicGeometry.SheafOfModules.IsDifferentialMap`: compatibility of a morphism of
   relative differentials with the universal derivations.
+* `AlgebraicGeometry.SheafOfModules.differentialMap`: the canonical morphism
+  `f^* Ω_{X/S} ⟶ Ω_{X'/S'}`.
 
 ## Main results
 
@@ -353,5 +355,13 @@ theorem existsUnique_differentialMap {X' X S' S : RingedSpace.{u, u}}
       change ((e c').val.app U).hom (d.d a) = D.d a
       exact hc.trans (compositeDerivation_d f h h' g hcomm U.unop a).symm
     exact e.injective ((hmunique (e c') hfac').trans hc.symm)
+
+/-- The canonical map `f^* Ω_{X/S} ⟶ Ω_{X'/S'}`. -/
+noncomputable def differentialMap {X' X S' S : RingedSpace.{u, u}}
+    (f : X' ⟶ X) (h : X ⟶ S) (h' : X' ⟶ S') (g : S' ⟶ S) (hcomm : f ≫ h = h' ≫ g) :
+    (RingedSpaceModuleAdjunction.modulePullback f).obj
+      (moduleOfDifferentials (inverseImageStructureMap h)) ⟶
+        moduleOfDifferentials (inverseImageStructureMap h') :=
+  Classical.choose (existsUnique_differentialMap f h h' g hcomm)
 
 end AlgebraicGeometry.SheafOfModules

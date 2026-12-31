@@ -117,7 +117,7 @@ import SchemeTheory.Divisors.RelativelyNef.Basic
 /-!
 # The solution of the third-tier comparator for [Lan26m]: relatively nef and relatively big divisors
 
-The statements of `Preprints/Full/Lan26m.lean` on relatively nef and relatively big
+The statements of `preprints/Full/Lan26m.lean` on relatively nef and relatively big
 divisors (Remark 9.5 (3)), proved from the library's tagged theorems.
 -/
 

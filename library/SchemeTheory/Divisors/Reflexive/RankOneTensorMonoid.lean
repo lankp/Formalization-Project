@@ -23,8 +23,8 @@ public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
 public import SchemeTheory.CohomologyOfSchemes.Coherent.LocalHom
 public import Preliminaries.SheavesOfModules.InternalHomCoherent.LocalKernel
-public import Preliminaries.SheavesOfModules.StalkFreeBridge.StalkFree
-public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
+public import SchemeTheory.PropertiesOfSchemes.StalkFiniteType.Basic
+public import SchemeTheory.Divisors.ReflexiveHull.StructureSheaf
 public import Preliminaries.SheavesOfModules.Divisors.TensorPower
 public import Preliminaries.SheavesOfModules.TensorCoherence.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafCoherence
@@ -38,86 +38,9 @@ import Preliminaries.ModulesOnSites.Sheaf.IteratedSlice
 import SchemeTheory.PropertiesOfSchemes.FiberRank.LocallyFree
 import SchemeTheory.PropertiesOfSchemes.Dimension
 import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
-import Preliminaries.MoreOnAlgebra.LocalizedEquiv
-import Mathlib.Order.CompletePartialOrder
-import Mathlib.RingTheory.Regular.RegularSequence
-import Mathlib.Algebra.Order.Floor.Extended
-import Mathlib.Algebra.Order.Interval.Basic
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-import Mathlib.Analysis.SpecialFunctions.Bernstein
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Combinatorics.Enumerative.DyckWord
-import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-import Mathlib.Data.NNRat.Floor
-import Mathlib.Data.Nat.Choose.Multinomial
-import Mathlib.Geometry.Euclidean.Altitude
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Height.NumberField
-import Mathlib.NumberTheory.Height.Projectivization
-import Mathlib.NumberTheory.LucasLehmer
-import Mathlib.NumberTheory.SelbergSieve
-import Mathlib.RingTheory.Radical.NatInt
-import Mathlib.Tactic.Echelon.Zsqrtd
-import Mathlib.Tactic.NormNum.Irrational
-import Mathlib.Tactic.NormNum.IsCoprime
-import Mathlib.Tactic.NormNum.IsSquare
-import Mathlib.Tactic.NormNum.LegendreSymbol
-import Mathlib.Tactic.NormNum.ModEq
-import Mathlib.Tactic.NormNum.NatFib
-import Mathlib.Tactic.NormNum.NatLog
-import Mathlib.Tactic.NormNum.NatSqrt
-import Mathlib.Tactic.NormNum.Ordinal
-import Mathlib.Tactic.NormNum.Parity
-import Mathlib.Tactic.NormNum.Prime
-import Mathlib.Tactic.NormNum.RealSqrt
-import Mathlib.Topology.Sheaves.Init
-import Preliminaries.CommutativeAlgebra.Depth.Nakayama
-import Mathlib.Algebra.Module.FinitePresentation
-import Mathlib.Algebra.Module.LocalizedModule.Exact
-import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.Algebra.MvPolynomial.Division
-import Mathlib.Algebra.MvPolynomial.PDeriv
-import Mathlib.Data.List.TFAE
-import Mathlib.LinearAlgebra.Dual.Basis
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.FreeModule.PID
-import Mathlib.LinearAlgebra.TensorProduct.Free
-import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-import Mathlib.RingTheory.Adjoin.FG
-import Mathlib.RingTheory.DedekindDomain.Basic
-import Mathlib.RingTheory.Ideal.AssociatedPrime.Finiteness
-import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
-import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
-import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
-import Mathlib.RingTheory.LocalProperties.Exactness
-import Mathlib.RingTheory.Localization.AtPrime.Basic
-import Mathlib.RingTheory.Localization.BaseChange
-import Mathlib.RingTheory.Localization.Finiteness
-import Mathlib.RingTheory.Localization.FractionRing
-import Mathlib.RingTheory.Noetherian.Basic
-import Mathlib.RingTheory.Polynomial.UniqueFactorization
-import Mathlib.RingTheory.Regular.Flat
-import Mathlib.RingTheory.TensorProduct.IsBaseChangePi
-import Preliminaries.CommutativeAlgebra.Depth.Defs.Defs
-import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.GroupTheory.GroupAction.Ring
-import Preliminaries.MoreOnAlgebra.TorsionFree
-import Mathlib.RingTheory.Ideal.AssociatedPrime.Basic
-import Mathlib.RingTheory.Localization.Module
-import Preliminaries.CommutativeAlgebra.Depth.Localization
-import Preliminaries.CommutativeAlgebra.Depth.ShortExact
-import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Basic
-import Preliminaries.CommutativeAlgebra.Serre.Criterion
-import Preliminaries.CommutativeAlgebra.Serre.Defs
-import Preliminaries.Topology.Dimension.Krull
-import Mathlib.Algebra.Module.LocalizedModule.AtPrime
-import Mathlib.RingTheory.TensorProduct.Basic
-import Preliminaries.CommutativeAlgebra.Depth.Criteria
-import Mathlib.RingTheory.KrullDimension.Module
-import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
-import Preliminaries.CommutativeAlgebra.RegularLocalRing.Criteria
-import Preliminaries.CommutativeAlgebra.Serre.Reduced
+import Preliminaries.SheavesOfModules.StalkFreeBridge.StalkFree
+import Preliminaries.MoreOnAlgebra.Reflexive
+import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DepthCoheight
 import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.GoodElement
 import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DimensionDrop
 import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.RegularSequenceExtension
@@ -199,7 +122,7 @@ through `CategoryTheory.toSkeleton_eq_toSkeleton_iff`.
 @[expose] public section
 
 open CategoryTheory MonoidalCategory
-open DCAG.AlgebraicGeometry.ReflexiveModules (dualSheaf toDoubleDual)
+open DCAG.AlgebraicGeometry.ReflexiveModules (IsReflexive dualSheaf unitModule toDoubleDual)
 
 open DCAG.SheafOfModules.TensorStalkRingedSpace (tensorStalkIso)
 

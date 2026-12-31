@@ -118,7 +118,7 @@ import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.BaseIdeal.Co
 /-!
 # The solution of the third-tier comparator for [Lan26m]: chains of ideals
 
-The statements of `Preprints/Full/Lan26m.lean` on the infinitesimal neighbourhoods of a closed
+The statements of `preprints/Full/Lan26m.lean` on the infinitesimal neighbourhoods of a closed
 subspace and on chains of ideals (Section 7), proved from the library's tagged theorems.
 -/
 

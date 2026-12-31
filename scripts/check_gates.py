@@ -10,7 +10,7 @@ orchestrator then shrinks the baseline with `--update` (AGENTS.md, hard rule 4).
 
 * `header`: the file does not begin with the header of AGENTS.md, "Files and Documentation";
 * `module-docstring`: no module docstring (`/-! … -/`) right after the imports;
-* `file-length`: more than 1 500 lines (not for `Preprints/`: the comparator takes one
+* `file-length`: more than 1 500 lines (not for `preprints/`: the comparator takes one
   challenge module for a source and a tier);
 * `backward-option`, `allowUnsafeReducibility`, `maxHeartbeats`, `maxRecDepth`: occurrences of
   `set_option backward.…`, of `allowUnsafeReducibility`, of `set_option maxHeartbeats` or
@@ -21,7 +21,7 @@ orchestrator then shrinks the baseline with `--update` (AGENTS.md, hard rule 4).
   baseline, since its library was not built, unless the file is gone.  In a file taken from
   AxiomMath the kinds `LEFT_OUT` below are no findings: a line over 100 characters
   (`scripts/check_taken.py` counts these) and a module with private declarations only.  By design
-  (`BY_DESIGN` below) the comparator's statements in `Preprints/` have `sorry`, and neither they
+  (`BY_DESIGN` below) the comparator's statements in `preprints/` have `sorry`, and neither they
   nor the solutions in `test/Comparator/` begin with `module`;
 * `root-import`: a module of `library/` that no root file imports, or that several do;
 * `layer`: an import against "Architecture" in AGENTS.md (a library module importing a root file or
@@ -29,13 +29,13 @@ orchestrator then shrinks the baseline with `--update` (AGENTS.md, hard rule 4).
   a file taken from AxiomMath; a module of the second tier importing one that
   `scripts/axiommath/spaces-imports.txt` does not list; a file taken from AxiomMath importing one
   of ours), or a top-level entry of the repository that the table `TOP` below does not know;
-* `taken`: a file with AxiomMath's notice that `results/axiommath-files.tsv` does not list, or a file
+* `taken`: a file with AxiomMath's notice that does not name its origin and its change, or a file
   listed there that has no notice, does not exist, or that no root file, test, statement or example needs;
 * `test-not-run`: a file of `test/` that nothing compiles: no library of `lakefile.toml`
   has it in its `globs`, `scripts/verify_all.sh` and `scripts/check_statements.sh` do not name it,
   and it is not one of the files `Tags<tier>.lean` that `scripts/tags.py` runs.
 
-The files taken from AxiomMath (`results/axiommath-files.tsv`) are in no root file, and their other
+The files taken from AxiomMath (known by the notice at their head) are in no root file, and their other
 findings are those of `scripts/check_taken.py` (AGENTS.md, hard rule 8).
 Exit 1 if there is a new finding, if git lists no Lean file, or if a log is not that of a build.
 """
@@ -48,7 +48,7 @@ HEADER = re.compile(r'/-\nCopyright \(c\) \d{4} Pat Lank\. All rights reserved\.
                     r'Authors: Pat Lank\n-/\n')
 # The top-level entries of the repository ("Architecture" in AGENTS.md); anything else is a finding.
 TOP = {'.claude', '.github', '.gitignore', 'AGENTS.md', 'CLAUDE.md', 'FORMALIZATION.md', 'LICENSE',
-       'README.md', 'library', 'test', 'Preprints',
+       'README.md', 'library', 'test', 'preprints',
        'artifacts', 'ci', 'comparator', 'coordination', 'formalization.yaml',
        'lake-manifest.json', 'lakefile.toml', 'lean-toolchain', 'manuscripts', 'results', 'scripts',
        'sources.toml'}
@@ -58,20 +58,22 @@ EXAMPLES = 'library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Exam
 ROOTS = ['DerivedCategoriesAndAlgebraicGeometry', 'DerivedCategoriesAndAlgebraicGeometrySpaces', 'DerivedCategoriesAndAlgebraicGeometryFull']
 MATHLIB = {'Mathlib', 'Batteries', 'Lean', 'Std', 'Init', 'Qq', 'Aesop', 'Plausible',
            'ProofWidgets', 'ImportGraph', 'LeanSearchClient'}
-TAKEN = 'results/axiommath-files.tsv'
 NOTICES = tuple(f'/-\n{x} AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit '
                 for x in ('From', 'Added to'))
+# The whole notice: the origin and the licence.  A file `From` AxiomMath also says who changed it.
+NOTICE = re.compile(r'/-\n(?:From|Added to) AxiomMath/Stacks \(\S+\), commit \w+[^\n]*:\n\S+\.lean\n'
+                    r'(?:(?!-/).)*Released under Apache 2\.0 license', re.S)
 # Build warnings without a linter name, by the words of their message.
 MESSAGES = [('designed for use with the module system', 'module-system-import'),
             ('has been deprecated', 'deprecated'), ('declaration uses', 'sorry')]
 # The build warnings that are no findings in a file taken from AxiomMath.
 LEFT_OUT = ('linter.style.longLine', 'linter.privateModule')
 # The build warnings that are no findings in the comparator's statements and solutions, with their folders.
-BY_DESIGN = {'sorry': ('Preprints/',), 'module-system-import': ('Preprints/', 'test/Comparator/')}
+BY_DESIGN = {'sorry': ('preprints/',), 'module-system-import': ('preprints/', 'test/Comparator/')}
 
 
 # The source folders of the libraries of `lakefile.toml`: they are no part of a module's name.
-SOURCES = ('library/', 'test/')
+SOURCES = ('library/lean/', 'library/', 'test/')
 
 
 def module(path):
@@ -137,10 +139,14 @@ def compiled_tests(tests, root):
 
 
 def taken_files(root=ROOT):
-    """The files of `library/` that were taken from AxiomMath, and the file of AxiomMath of each."""
-    with open(os.path.join(root, TAKEN), encoding='utf8') as f:
-        rows = [line.rstrip('\n').split('\t') for line in f][1:]
-    return {f'library/{m.replace(".", "/")}.lean': origin for m, origin, _ in rows}
+    """The files of `library/` that were taken from AxiomMath: those with its notice."""
+    out = set()
+    for folder, _, names in os.walk(os.path.join(root, 'library')):
+        for path in (os.path.join(folder, n) for n in names if n.endswith('.lean')):
+            with open(path, encoding='utf8') as f:
+                if f.read(200).startswith(NOTICES):
+                    out.add(os.path.relpath(path, root))
+    return out
 
 
 def source_findings(files, root=ROOT):
@@ -149,7 +155,8 @@ def source_findings(files, root=ROOT):
     text = {f: open(os.path.join(root, f), encoding='utf8').read() for f in lean}
     names = collections.Counter(map(module, lean))
     taken = {module(f): f for f in taken_files(root)}
-    for f in set(taken.values()) ^ {f for f, t in text.items() if t.startswith(NOTICES)}:
+    for f in {f for f in taken.values() if not NOTICE.match(text[f])
+              or text[f].startswith(NOTICES[0]) and 'hanged by Pat Lank' not in text[f].split('-/')[0]}:
         found['taken', f] += 1
     need, todo = set(), [f for f in lean if f not in taken.values()]
     while todo:
@@ -168,7 +175,7 @@ def source_findings(files, root=ROOT):
             found['header', f] += 1
         if not after_imports(t).startswith('/-!'):
             found['module-docstring', f] += 1
-        if t.count('\n') > 1500 and not f.startswith('Preprints/'):
+        if t.count('\n') > 1500 and not f.startswith('preprints/'):
             found['file-length', f] += 1
         for kind, pat in [('backward-option', r'set_option\s+backward\.'),
                           ('allowUnsafeReducibility', r'allowUnsafeReducibility'),
@@ -190,7 +197,7 @@ def source_findings(files, root=ROOT):
             for i in imports(text[f]):
                 if not is_root(i):
                     roots_of[i].append(t)
-        for m in files_of.keys() - {r} - set(imports(text.get(f'library/{r}.lean', ''))):
+        for m in files_of.keys() - {r} - set(imports(text.get(f'library/lean/{r}.lean', ''))):
             found['root-import', files_of[m]] += 1
     for m, f in library.items():
         if len(roots_of.get(m, [])) != 1:
@@ -286,14 +293,14 @@ def read_baseline():
 HEAD = ('/-\nCopyright (c) 2026 Pat Lank. All rights reserved.\nReleased under Apache 2.0 license as '
         'described in the file LICENSE.\nAuthors: Pat Lank\n-/\n')
 DOC = '\n/-! # A title -/\n'
+NOTE = NOTICES[0] + 'x:\nS/A.lean\nReleased under Apache 2.0 license.\nChanged by Pat Lank: names.\n-/\nmodule\n'
 SELF_FILES = {
     'scripts/axiommath/spaces-imports.txt': '# listed\nAx.A\n',
-    'results/axiommath-files.tsv': 'module\tfile\tchange\nAx.A\tS/A.lean\twhole\nAx.C\tS/C.lean\twhole\n',
-    'library/Ax/A.lean': NOTICES[0] + 'x:\n-/\nmodule\nimport Mathlib.Tactic\n',
-    'library/Ax/C.lean': NOTICES[0] + 'x:\n-/\nmodule\npublic import Ax.A\n',
-    'library/DerivedCategoriesAndAlgebraicGeometry.lean': HEAD + 'import A\n' + DOC,
-    'library/DerivedCategoriesAndAlgebraicGeometrySpaces.lean': HEAD + 'import DerivedCategoriesAndAlgebraicGeometry\nimport B\n' + DOC,
-    'library/DerivedCategoriesAndAlgebraicGeometryFull.lean': HEAD + 'import DerivedCategoriesAndAlgebraicGeometrySpaces\nimport C\n' + DOC,
+    'library/Ax/A.lean': NOTE + 'import Mathlib.Tactic\n',
+    'library/Ax/C.lean': NOTE + 'public import Ax.A\n',
+    'library/lean/DerivedCategoriesAndAlgebraicGeometry.lean': HEAD + 'import A\n' + DOC,
+    'library/lean/DerivedCategoriesAndAlgebraicGeometrySpaces.lean': HEAD + 'import DerivedCategoriesAndAlgebraicGeometry\nimport B\n' + DOC,
+    'library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean': HEAD + 'import DerivedCategoriesAndAlgebraicGeometrySpaces\nimport C\n' + DOC,
     'library/A.lean': HEAD + 'import Mathlib.Tactic\n' + DOC,
     'library/B.lean': HEAD + 'import A\nimport Ax.A\n' + DOC,
     'library/C.lean': HEAD + 'module\n\npublic import B\nimport all Ax.C\n' + DOC,
@@ -311,7 +318,7 @@ SELF_FILES = {
 def self_test():
     """Each planted defect is the one finding of a clean tree changed at one place."""
     a, b = SELF_FILES['library/A.lean'], SELF_FILES['library/B.lean']
-    full, part = (f'library/DerivedCategoriesAndAlgebraicGeometryFull{x}.lean' for x in ('', '/X'))
+    full, part = (f'library/lean/DerivedCategoriesAndAlgebraicGeometryFull{x}.lean' for x in ('', '/X'))
     cases = [
         ('clean tree', {}, {}),
         ('no header', {'library/A.lean': a[a.index('import'):]}, {'header': 1}),
@@ -324,7 +331,7 @@ def self_test():
                         'set_option synthInstance.maxHeartbeats 1 in\n'}, {'maxHeartbeats': 2}),
         ('recursion depth', {'library/A.lean': a + 'set_option maxRecDepth 8000 in\n'}, {'maxRecDepth': 1}),
         ('module in no root', {'library/D.lean': HEAD + DOC}, {'root-import': 1}),
-        ('module in two roots', {'library/DerivedCategoriesAndAlgebraicGeometryFull.lean': SELF_FILES['library/DerivedCategoriesAndAlgebraicGeometryFull.lean'].replace(
+        ('module in two roots', {'library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean': SELF_FILES['library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean'].replace(
             'import C', 'import B\nimport C')}, {'root-import': 1}),
         ('a divided root', {full: HEAD + 'import DerivedCategoriesAndAlgebraicGeometry\nimport '
                             'DerivedCategoriesAndAlgebraicGeometryFull.X\n' + DOC, part: SELF_FILES[full]}, {}),
@@ -343,9 +350,11 @@ def self_test():
     cases.append(('AxiomMath module not listed', {'library/B.lean': b.replace(
         'Ax.A', 'Ax.C')}, {'layer': 1}))
     axiom = SELF_FILES['library/Ax/A.lean']
-    cases += [('a taken file that is not listed', {'library/Ax/D.lean': axiom},
-               {'taken': 1, 'header': 1, 'module-docstring': 1, 'root-import': 1}),
-              ('a taken file without its notice', {'library/Ax/A.lean': axiom[3:]}, {'taken': 1}),
+    cases += [('a taken file that does not say it was changed', {'library/Ax/A.lean': axiom.replace('Changed', 'Read')},
+               {'taken': 1}),
+              ('a taken file without its origin', {'library/Ax/A.lean': axiom.replace('S/A.lean\n', '')}, {'taken': 1}),
+              ('a taken file without its notice', {'library/Ax/A.lean': axiom[axiom.index('module'):]},
+               {'header': 1, 'module-docstring': 1, 'root-import': 1, 'layer': 2}),
               ('a taken file that nothing needs', {'library/C.lean': SELF_FILES['library/C.lean'].replace(
                   'import all Ax.C\n', '')}, {'taken': 1}),
               ('a taken file that imports ours', {'library/Ax/A.lean': axiom + 'import A\n'}, {'layer': 1})]
@@ -384,7 +393,7 @@ def self_test():
                     failures += 1
                     print(f'FAIL {kind} in ' + ('a taken file' if taken else 'a file of ours'))
         # `sorry` and a missing `module` in a statement, a solution and a module of ours
-        for path, left in (('Preprints/P.lean', set()), ('test/Comparator/Full/P.lean', {'sorry'}),
+        for path, left in (('preprints/P.lean', set()), ('test/Comparator/Full/P.lean', {'sorry'}),
                            ('library/A.lean', {'sorry', 'module-system-import'})):
             with open(log, 'w', encoding='utf8') as out:
                 out.write(f'⚠ [1/2] Built A\nwarning: {path}:1:1: declaration uses `sorry`\n'

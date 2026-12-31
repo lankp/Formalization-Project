@@ -476,6 +476,18 @@ noncomputable def stalkSpecializesₗ (F : X.Modules) {x y : X} (h : y ⤳ x) :
     map_add' := map_add _
     map_smul' := stalkSpecializes_smul F h }
 
+/-- `DCAG.ModuleStalkSpecialization.germ_stalkSpecializes_apply` for
+`DCAG.ModuleStalkSpecialization.stalkSpecializesₗ`: the comparison carries the germ at `x` of
+a section to its germ at `y`. The two statements are definitionally the same, but a `rw` cannot
+see through the structure literal `stalkSpecializesₗ` is. -/
+theorem stalkSpecializesₗ_germ (F : X.Modules) {U : X.Opens} {x y : X} (hx : x ∈ U)
+    (h : y ⤳ x) (s : Γ(F, U)) :
+    letI := stalkModule F x
+    letI := stalkSpecializesModule F h
+    stalkSpecializesₗ F h (F.presheaf.germ U x hx s)
+      = F.presheaf.germ U y (h.mem_open U.isOpen hx) s :=
+  germ_stalkSpecializes_apply F hx h s
+
 /-- **The stalk of a quasi-coherent module at a generalization is a localization.** Let
 `y ⤳ x` be a specialization of points of a scheme `X` and let `F` be a quasi-coherent
 `𝒪_X`-module. Then the comparison `F_x ⟶ F_y` exhibits `F_y` as the localization of the

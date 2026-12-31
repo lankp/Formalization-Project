@@ -10,7 +10,7 @@ import DerivedCategoriesAndAlgebraicGeometryFull
 birational morphisms
 
 The `#print axioms` lines of the declarations of the modules of
-`library/DerivedCategoriesAndAlgebraicGeometryFull.lean` on schemes
+`library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean` on schemes
 for [Lan26m]: divisors, birational and regular morphisms, ramification, Kummer algebras and duality;
 each must report only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMath
 build.

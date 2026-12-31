@@ -79,7 +79,7 @@ any pair of full subcategories preserved by `j^*` and `Rj_*`. For the pair `D_{Q
 
 The abstract generation step that consumes this adjunction is
 `CategoryTheory.ObjectProperty.isWeakTriangulatedGenerator_singleton_biprod_of_adjunction` in
-`StacksFrontier/CategoryTheory/Triangulated/GeneratorAdjunction.lean`.
+`library/Preliminaries/DerivedCategories/GeneratorAdjunction.lean`.
 
 ## References
 

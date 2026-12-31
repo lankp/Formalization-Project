@@ -120,7 +120,7 @@ import SchemeTheory.MorphismsOfSchemes.Birational.StrictTransform.Basic
 /-!
 # The solution of the third-tier comparator for [Lan26m]: divisors on normal schemes
 
-The statements of `Preprints/Full/Lan26m.lean` on divisors, strict normal crossings, strict
+The statements of `preprints/Full/Lan26m.lean` on divisors, strict normal crossings, strict
 transforms and round-ups (Remark 9.5 (1) and (2), Lemmas 9.6 and 9.23), proved from the library's
 tagged theorems.
 -/

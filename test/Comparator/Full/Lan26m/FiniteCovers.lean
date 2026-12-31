@@ -119,7 +119,7 @@ import SchemeTheory.PropertiesOfSchemes.ExcellentOverRat.CharZero
 /-!
 # The solution of the third-tier comparator for [Lan26m]: finite covers
 
-The statements of `Preprints/Full/Lan26m.lean` on finite covers (Lemma 9.16 (3) and
+The statements of `preprints/Full/Lan26m.lean` on finite covers (Lemma 9.16 (3) and
 Proposition 9.18),
 proved from the library's tagged theorems.
 -/

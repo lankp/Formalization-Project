@@ -68,7 +68,8 @@ then closes with a remark about the separated case. Parts (2) and (4) are
 `DCAG.Duality.fNewShriekObjIsoDualizing` of
 `StacksFrontier/AlgebraicGeometry/Duality/NewShriekNormalizedComplex.lean`, and both are about
 `f_new^! = D_X ∘ Lf^* ∘ D_Y`, the formula of part (5) taken as a definition in
-`StacksFrontier/AlgebraicGeometry/Duality/GlueingDualizingComplexes.lean`. The closing remark is
+`library/DerivedCategoriesInGeometry/Scheme/DualityForSchemes/GlueingDualizingComplexes.lean`. The
+closing remark is
 about the genuine `f^!` of [Stacks, Tag 0A9Y] instead, and it is the half of it reading
 `ω_X^• = (X → S)^! ω_S^•` that `DCAG.Duality.normalizedUpperShriek` carries; the other half of
 the remark, `f_new^! K ≅ f^! K`, is not proved here, and neither is any of parts (1), (3), (5)

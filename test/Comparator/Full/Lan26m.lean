@@ -162,7 +162,7 @@ import Comparator.Full.Lan26m.TraceMaps
 /-!
 # The solution of the third-tier comparator for [Lan26m]
 
-Each statement of `Preprints/Full/Lan26m.lean`, proved from the library's tagged theorem: the
+Each statement of `preprints/Full/Lan26m.lean`, proved from the library's tagged theorem: the
 solution module of `comparator/Full/Lan26m.json`.  Most are in the modules of the folder
 `test/Comparator/Full/Lan26m/`, one per subject, which this module imports.
 

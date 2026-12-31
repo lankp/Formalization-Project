@@ -832,6 +832,13 @@ private theorem isCompleteIntersectionRing_ulift
   exact ⟨ULift.{w} R, inferInstance, hreg', f', hf', IsLocalHom.of_surjective f' hf',
     rs.map eR, hseq, hker'⟩
 
+private theorem isCompleteIntersection_of_algEquiv
+    (k : Type u) [Field k] {A B : Type v} [CommRing A] [CommRing B]
+    [Algebra k A] [Algebra k B] (e : A ≃ₐ[k] B)
+    (hA : IsCompleteIntersection k A) : IsCompleteIntersection k B := by
+  obtain ⟨R, hR, hRk, hreg, hess, fs, hfs, ⟨eA⟩⟩ := hA
+  exact ⟨R, hR, hRk, hreg, hess, fs, hfs, ⟨e.symm.trans eA⟩⟩
+
 end PrivateUniverse
 
 attribute [-instance] IsPrincipalIdealRing.of_isSimpleRing IsDomain.of_isSimpleRing in
@@ -873,6 +880,26 @@ public theorem isCompleteIntersection_atPrime_iff_isCompleteIntersectionRing
     exact ⟨rs, hrs,
       hker.trans (RingHom.ker_comp_of_injective _ (f := eA.symm.toRingHom) eA.symm.injective)⟩
   exact ((IsCompleteIntersection.tfae k A).out 2 1).mp hseq
+
+attribute [-instance] IsPrincipalIdealRing.of_isSimpleRing IsDomain.of_isSimpleRing in
+/-- **Stacks 09Q6 (2).** For a finite type algebra over a field, being a local complete
+intersection over that field is equivalent to being a local complete intersection ring in the
+completion-based sense. -/
+@[stacks 09Q6 "part (2)"]
+public theorem isLocalCompleteIntersection_iff_isLocalCompleteIntersectionRing
+    (k : Type u) [Field k] (S : Type v) [CommRing S] [Algebra k S]
+    [Algebra.FiniteType k S] :
+    letI : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing k S
+    IsLocalCompleteIntersection k S ↔ IsLocalCompleteIntersectionRing S := by
+  let t := IsLocalCompleteIntersection.tfae k S
+  refine ⟨fun hS q _ => ?_, fun hS => (t.out 2 1).mp ?_⟩
+  · have hpoint := (t.out 1 2).mp hS
+    exact (isCompleteIntersection_atPrime_iff_isCompleteIntersectionRing k S q).mp
+      (hpoint q (Localization.AtPrime q))
+  · intro q _ Sq _ _ _ _ _
+    exact isCompleteIntersection_of_algEquiv k
+      ((IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q) Sq).restrictScalars k)
+      ((isCompleteIntersection_atPrime_iff_isCompleteIntersectionRing k S q).mpr (hS q))
 
 end LocalCompleteIntersection
 

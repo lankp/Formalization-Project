@@ -45,6 +45,8 @@ for the derived internal Hom, which this development does not have.
   representatives of two objects of `D(O_X)`.
 * `DCAG.SheafOfModules.isKInjective_homSheafComplex`: the chosen internal Hom complex is
   K-injective, so its *naive* sections already compute its hypercohomology.
+* `DCAG.SheafOfModules.isZero_homology_mapHomologicalComplex_iff`: a faithful exact additive
+  functor neither creates nor destroys the vanishing of a cohomology group.
 
 ## Implementation notes
 
@@ -104,6 +106,20 @@ universe u
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local implicit_reducible] CategoryTheory.sheafCompose
+
+/-! ### Vanishing of cohomology is reflected by a faithful exact functor -/
+
+/-- A faithful exact additive functor neither creates nor destroys the vanishing of a cohomology
+group: vanishing in degree `n` is exactness at `n`, which such a functor reflects. -/
+theorem isZero_homology_mapHomologicalComplex_iff {C D : Type (u + 1)} [Category.{u} C]
+    [Category.{u} D] [Abelian C] [Abelian D] (G : C ⥤ D) [G.Additive] [G.Faithful]
+    [PreservesFiniteLimits G] [PreservesFiniteColimits G]
+    (N : CochainComplex C ℤ) (n : ℤ) :
+    IsZero (((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj N).homology n) ↔
+      IsZero (N.homology n) := by
+  rw [← HomologicalComplex.exactAt_iff_isZero_homology,
+    ← HomologicalComplex.exactAt_iff_isZero_homology]
+  exact ShortComplex.exact_map_iff_of_faithful (N.sc n) G
 
 /-! ### Section cohomology of the internal Hom complex in every degree -/
 

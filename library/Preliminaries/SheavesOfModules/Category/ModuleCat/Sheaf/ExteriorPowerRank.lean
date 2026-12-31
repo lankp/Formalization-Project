@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ExteriorPowerRank.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -45,6 +45,8 @@ rank `r` on a scheme is invertible — the determinant line bundle.
   free of rank `binom(r, n)`.
 * `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFreeOfRank_exteriorPower`: the same statement
   for `AlgebraicGeometry.Scheme.Modules.exteriorPower` on a scheme.
+* `AlgebraicGeometry.Scheme.Modules.isInvertible_exteriorPower_self`: the top exterior power
+  `⋀^r F` of a sheaf of modules of rank `r` on a scheme is invertible.
 
 ## Implementation notes
 
@@ -182,6 +184,19 @@ theorem isFiniteLocallyFreeOfRank_exteriorPower {X : Scheme.{u}} (F : X.Modules)
   DCAG.SheafOfModules.isFiniteLocallyFreeOfRank_exteriorPower
     (J := _root_.Opens.grothendieckTopology X) (Osharp := X.sheaf)
     (_root_.SheafOfModules.algebras _ F) r n
+
+/-- **The determinant line bundle.** The top exterior power `⋀^r F` of a sheaf of modules on a
+scheme that is finite locally free of rank `r` is invertible: its rank is `binom(r, r) = 1`, and a
+sheaf of modules of rank one on a ringed space is invertible by clause 1 of Tag 0B8M. -/
+@[ega "0 5.5.4" "Case p=n", sga "6 X 5.1" "special case", sga "6 X 6.2" "special case"]
+theorem isInvertible_exteriorPower_self {X : Scheme.{u}} (F : X.Modules) (r : ℕ)
+    [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} F r] :
+    DCAG.SheafOfModules.IsInvertible X.sheaf.obj (structureSheaf X.sheaf).property
+      (Scheme.Modules.exteriorPower F r) :=
+  have : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
+      (Scheme.Modules.exteriorPower F r) 1 := by
+    simpa only [Nat.choose_self] using isFiniteLocallyFreeOfRank_exteriorPower F r r
+  DCAG.RingedSpace.isInvertible_of_isFiniteLocallyFreeOfRank_one X.toRingedSpace _
 
 end AlgebraicGeometry.Scheme.Modules
 

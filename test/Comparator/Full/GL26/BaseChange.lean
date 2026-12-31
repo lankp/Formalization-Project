@@ -95,7 +95,7 @@ import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.StacksComparison
 /-!
 # Properness and base change: the solution of the comparator for [GL26]
 
-The statements of `Preprints/Full/GL26.lean` on properness and base change (Section 6), proved from
+The statements of `preprints/Full/GL26.lean` on properness and base change (Section 6), proved from
 the library's tagged theorems.  This is a part of the solution module
 `Comparator.Full.GL26`.
 

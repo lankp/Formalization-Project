@@ -128,6 +128,24 @@ instance counitIsIso_isStableUnderRetracts : adj.counitIsIso.IsStableUnderRetrac
     MorphismProperty.of_retract (P := MorphismProperty.isomorphisms D)
       (NatTrans.retractArrowApp adj.counit h) hY
 
+/-- **The unit subcategory is strictly full**: it is closed under isomorphisms, by naturality
+of the unit. -/
+@[stacks 0D7Q "variant: the unit subcategory is strictly full, for an arbitrary adjunction F ⊣ G; \
+the tag, for the
+derived adjunction Lf^* ⊣ Rf_* of a morphism of ringed topoi, is
+DCAG.Cohomology.CohomologicalDescent.unitIsIso_saturated_triangulated_fullyFaithful"]
+lemma isClosedUnderIsomorphisms_unitIsIso : adj.unitIsIso.IsClosedUnderIsomorphisms :=
+  DCAG.DerivedCategoryComparisons.isIso_app_isClosedUnderIsomorphisms adj.unit
+
+/-- **The counit subcategory is strictly full**: it is closed under isomorphisms, by naturality
+of the counit. -/
+@[stacks 0D7R "variant: the counit subcategory is strictly full, for an arbitrary adjunction F ⊣ \
+G; the tag, for the
+derived adjunction Lf^* ⊣ Rf_* of a morphism of ringed topoi, is
+DCAG.Cohomology.CohomologicalDescent.counitIsIso_saturated_triangulated_fullyFaithful"]
+lemma isClosedUnderIsomorphisms_counitIsIso : adj.counitIsIso.IsClosedUnderIsomorphisms :=
+  DCAG.DerivedCategoryComparisons.isIso_app_isClosedUnderIsomorphisms adj.counit
+
 /-- **The unit subcategory is saturated**: a direct summand of an object at which the unit is
 invertible is again such an object. -/
 @[stacks 0D7Q "variant: the unit subcategory is saturated, for an arbitrary adjunction F ⊣ G; the \

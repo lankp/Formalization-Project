@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AmpleNonvanishing/TwistOrthogonalVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -80,6 +80,21 @@ theorem eq_zero_of_iso_comp_comp_iso {C : Type*} [Category C] [Limits.HasZeroMor
     {W X Y Z : C} (e : W ≅ X) {g : X ⟶ Y} (e' : Y ≅ Z) (h : e.hom ≫ g ≫ e'.hom = 0) : g = 0 := by
   have hg : g = e.inv ≫ (e.hom ≫ g ≫ e'.hom) ≫ e'.inv := by simp
   rw [hg, h, zero_comp, comp_zero]
+
+/-- **A morphism of `D(𝒪_X)` out of an object of `D_QCoh(𝒪_X)` into a shift of another one is
+zero as soon as every morphism of `D_QCoh(𝒪_X)` into that shift is.** The inclusion of
+`D_QCoh(𝒪_X)` is fully faithful and commutes with the shift, so the two groups of morphisms
+agree. -/
+theorem hom_obj_eq_zero_of_hom_eq_zero {X : Scheme.{u}}
+    (E K : DCAG.Duality.quasiCoherentDerivedCategory X)
+    (h : ∀ (p : ℤ)
+      (g : E ⟶ (shiftFunctor (DCAG.Duality.quasiCoherentDerivedCategory X) p).obj K), g = 0)
+    (p : ℤ) (f : E.obj ⟶ (shiftFunctor (DerivedCategory X.Modules) p).obj K.obj) : f = 0 := by
+  have e := ((DerivedCategoryB.derivedCategoryB (A := X.Modules)
+    (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι.commShiftIso p).app K
+  have hg := congrArg (fun t => t.hom) (h p (ObjectProperty.homMk (f ≫ e.inv)))
+  simp only [ObjectProperty.homMk_hom, ObjectProperty.zero_hom] at hg
+  simpa using hg =≫ e.hom
 
 /-- **An object of `D_QCoh(𝒪_X)` orthogonal to enough modules is zero.** Let `X` be a
 quasi-compact and quasi-separated scheme carrying an ample invertible module `L`, and let `𝒯` be

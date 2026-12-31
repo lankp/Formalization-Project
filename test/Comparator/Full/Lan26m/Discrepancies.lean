@@ -122,7 +122,7 @@ import SchemeTheory.MorphismsOfSchemes.Birational.LocalRing
 /-!
 # The solution of the third-tier comparator for [Lan26m]: discrepancies
 
-The statements of `Preprints/Full/Lan26m.lean` on discrepancies (Lemma 9.13),
+The statements of `preprints/Full/Lan26m.lean` on discrepancies (Lemma 9.13),
 proved from the library's tagged theorems.
 -/
 

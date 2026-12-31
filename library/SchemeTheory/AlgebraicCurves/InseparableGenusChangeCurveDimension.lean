@@ -44,6 +44,8 @@ hypothesis on `Z`.
 
 ## Main results
 
+* `isCohenMacaulayRing_of_isRegularRing`: A regular ring is Cohen–Macaulay.
+* `AlgebraicGeometry.isCohenMacaulay_of_isRegular`: A regular scheme is Cohen–Macaulay.
 * `AlgebraicGeometry.irreducibleSpace_proj_of_isDomain`: `Proj` of a nonempty graded domain is
   irreducible.
 * `DCAG.Curves.InseparableGenus.topologicalKrullDim_planeCubicCurve`: `Z` has dimension one.
@@ -78,6 +80,39 @@ open DCAG.ProjectiveChart (dehomCoeff subschemeChart chartQuotientEquiv
 open DCAG.AlgebraicGeometry.ProjPolyChart (projToSpecCoeff)
 
 universe u w
+
+/-! ### A regular scheme is Cohen–Macaulay -/
+
+/-- **A regular ring is Cohen–Macaulay.** Every localization at a prime is a regular local ring,
+and the depth of a regular local ring at its maximal ideal is its Krull dimension, by
+[Stacks, Tag 00NQ]. -/
+theorem isCohenMacaulayRing_of_isRegularRing (B : Type*) [CommRing B] [IsRegularRing B] :
+    IsCohenMacaulayRing B := by
+  rw [isCohenMacaulayRing_iff]
+  intro q _
+  let R := Localization.AtPrime q
+  have hne : IsLocalRing.maximalIdeal R • (⊤ : Submodule R R) ≠ ⊤ := by
+    simpa using (IsLocalRing.maximalIdeal.isMaximal R).ne_top
+  have hd : localRingDepth R =
+      Module.depth R (IsLocalRing.maximalIdeal R) R := by
+    rw [localRingDepth, Module.depth, ite_eq_right hne]
+    exact le_antisymm (iSup_le fun s => le_iSup₂_of_le s.val s.property le_rfl)
+      (iSup_le fun rs => iSup_le fun hrs => le_iSup_of_le ⟨rs, hrs⟩ le_rfl)
+  change (localRingDepth R : WithBot ℕ∞) = ringKrullDim R
+  rw [hd]
+  exact_mod_cast
+    (IsRegularLocalRing.isRegular_and_isRegularLocalRing_quotient_and_isMaximalCohenMacaulay R).2
+
+/-- **A regular scheme is Cohen–Macaulay**, [Stacks, Tag 02IS] implies [Stacks, Tag 02IO]. Each
+point has an affine open on which the ring of sections is regular, and a regular ring is
+Cohen–Macaulay. -/
+@[ega "IV 7.3.8", ega "IV 7.3.9" "(iv)"]
+theorem AlgebraicGeometry.isCohenMacaulay_of_isRegular {X : Scheme.{u}} (hX : IsRegular X) :
+    IsCohenMacaulay X := by
+  rw [isCohenMacaulay_iff]
+  intro x
+  obtain ⟨U, hx, hreg⟩ := hX x
+  exact ⟨U, hx, inferInstance, isCohenMacaulayRing_of_isRegularRing _⟩
 
 /-! ### The dimension of an affine open, and `Proj` of a graded domain -/
 

@@ -34,7 +34,11 @@ field. This is the form in which a proper integral curve has no nonconstant func
 
 ## Main results
 
+* `AlgebraicGeometry.Scheme.algebraMap_stalkSpecializes`: the specialization map
+  `𝒪_{X, y} ⟶ 𝒪_{X, x}` is compatible with the maps to the function field.
 * `AlgebraicGeometry.Scheme.stalkSpecializes_injective`: it is injective.
+* `AlgebraicGeometry.Scheme.range_algebraMap_stalk_le_of_specializes`: the subring `𝒪_{X, y}` of
+  `K` is contained in `𝒪_{X, x}`.
 * `AlgebraicGeometry.Scheme.exists_globalSection_of_forall_mem_range_stalk`: an element of the
   function field lying in every local ring is a global function.
 * `AlgebraicGeometry.Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord`: at a point of
@@ -65,6 +69,23 @@ namespace AlgebraicGeometry.Scheme
 variable {X : Scheme.{u}}
 
 /-! ### Local rings as subrings of the function field -/
+
+/-- The specialization map `𝒪_{X, y} ⟶ 𝒪_{X, x}`, for `x` specializing to `y`, is compatible with
+the maps of the two local rings to the function field. -/
+theorem algebraMap_stalkSpecializes [IrreducibleSpace X] {x y : X} (h : x ⤳ y)
+    (a : X.presheaf.stalk y) :
+    algebraMap (X.presheaf.stalk x) X.functionField (X.presheaf.stalkSpecializes h a) =
+      algebraMap (X.presheaf.stalk y) X.functionField a := by
+  simp only [RingHom.algebraMap_toAlgebra]
+  exact X.presheaf.stalkSpecializes_comp_apply _ h a
+
+/-- On an irreducible scheme, if `x` specializes to `y`, then the image of `𝒪_{X, y}` in the
+function field is contained in the image of `𝒪_{X, x}`. -/
+theorem range_algebraMap_stalk_le_of_specializes [IrreducibleSpace X] {x y : X} (h : x ⤳ y) :
+    (algebraMap (X.presheaf.stalk y) X.functionField).range ≤
+      (algebraMap (X.presheaf.stalk x) X.functionField).range := by
+  rintro _ ⟨a, rfl⟩
+  exact ⟨X.presheaf.stalkSpecializes h a, algebraMap_stalkSpecializes h a⟩
 
 /-- On an integral scheme an element of the function field lying in every local ring is the image
 of a global function. -/

@@ -49,7 +49,7 @@ import TopicsForDerivedCategoriesInGeometry.SingularityTheory.LocalRings.Complet
 /-!
 # The solution of the third-tier comparator for [Lan26l]
 
-Each statement of `Preprints/Full/Lan26l.lean`, proved from the library's tagged
+Each statement of `preprints/Full/Lan26l.lean`, proved from the library's tagged
 theorems: the solution module of `comparator/Full/Lan26l.json`.
 -/
 

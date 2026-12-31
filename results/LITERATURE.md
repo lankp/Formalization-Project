@@ -1,7 +1,7 @@
 # Results of other works
 
-What the proofs need from other works and Mathlib and AxiomMath lack.  It is proved here.  Paths are relative
-to [`library/`](../library/).
+What the proofs need from other works, and Mathlib and AxiomMath lack, is proved here.  Paths are relative to
+[`library/`](../library/); [`COVERAGE.md`](COVERAGE.md) says which results use them.
 
 | Work | Results | Where |
 |---|---|---|
@@ -10,12 +10,14 @@ to [`library/`](../library/).
 | Avramov, Iyengar, Lipman, *Reflexivity and rigidity for complexes, II* | Proposition 1.3.3, Noetherian algebraic spaces | `TopicsForDerivedCategoriesInGeometry/Reflexivity/EtaleLocalCriterion.lean` |
 | Ballard, *Equivalences of derived categories of sheaves on quasi-projective schemes* | Lemmas 6.3–6.5, Section 7 up to Theorem 7.13, projective schemes | `TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/ProjectiveSchemes/`, `TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/IntegralTransform/ProjectiveEquivalence.lean` |
 | Balmer, Dell'Ambrogio, Sanders, *Grothendieck–Neeman duality and the Wirthmüller isomorphism* | Lemma 2.6 (a) | `TriangulatedCategories/Generation/CompactObjects.lean` |
-| Canonaco, Haesemeyer, Neeman, Stellari | Theorem B, Noetherian algebraic spaces | `TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Invariance/` |
+| Canonaco, Haesemeyer, Neeman, Stellari, *The passage among the subcategories of weakly approximable triangulated categories* | Theorem B, Noetherian algebraic spaces | `TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Invariance/` |
 | Canonaco, Stellari, *Non-uniqueness of Fourier–Mukai kernels* | Proposition 2.3, the transformations of its proof; Lemma 3.3, first statement | `DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfVarieties/ClosedPointTransformations.lean`, `Preliminaries/CommutativeAlgebra/Module/HomQuotientPow.lean` |
+| Cox, Little, Schenck, *Toric varieties* | Proposition 1.2.12, Lemma 1.2.15 | `SchemeTheory/ToricSchemes/Ray.lean`, `SchemeTheory/ToricSchemes/RayGenerator.lean` |
+| Danilov, *The geometry of toric varieties* | Theorem 3.4 with Lemmas 3.4.1 to 3.4.3; Proposition 4.3 and Lemma 4.3.1, top degree | `SchemeTheory/ToricSchemes/ConeCohenMacaulay.lean` and the files it imports; `SchemeTheory/ToricSchemes/HalfSpaceForms.lean`, `SchemeTheory/ToricSchemes/RegularForms.lean` |
 | Debarre, *Higher-dimensional algebraic geometry* | Proposition 1.31 (a), twists by one invertible module | `SchemeTheory/CohomologyOfSchemes/CohomologyGrowth.lean` |
 | Gao, Psaroudakis, *Ladders of compactly generated triangulated categories and preprojective algebras* | Lemma 2.2 | `TriangulatedCategories/VerdierLocalization/KernelAdjoint.lean` |
 | Görtz, Wedhorn, *Algebraic geometry I* | Proposition 11.27, integral schemes | `SchemeTheory/Divisors/CartierDivisorSheaf.lean`, `SchemeTheory/Divisors/CartierDivisorTensor.lean` |
-| Görtz, Wedhorn, *Algebraic geometry II* | Lemma 22.51 | `DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/Perfect/RelativeTorAmplitudeQuasicoherentTests.lean` |
+| Görtz, Wedhorn, *Algebraic geometry II* | Lemma 22.51; Corollary 25.137, (i) ⇒ (ii); Proposition 25.138, proper over a field; Proposition G.18, (ii) ⇒ (i) for sheaves with full support | `DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/Perfect/RelativeTorAmplitudeQuasicoherentTests.lean`, `SchemeTheory/Divisors/Reflexive/CodimensionTwo.lean`, `SchemeTheory/Divisors/Reflexive/SerreCondition.lean`, `DerivedCategoriesInGeometry/Scheme/DualityForSchemes/ReflexiveDualizingModule.lean` |
 | Guisado Villalgordo, Lank, Manali Rahul, Pavic, *Fiberwise criteria for Fourier–Mukai equivalences* | Lemma 2.5, Proposition 3.1 | `Preliminaries/DerivedCategories/Triangulated/TStructureFinitelyBuilt.lean`, `TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/SchemeTorDimension.lean` |
 | Gulliksen, *A proof of the existence of minimal `R`-algebra resolutions* | the theorem and its two corollaries | `Preliminaries/DividedPowerAlgebra/TateResolution/`, `TopicsForDerivedCategoriesInGeometry/SingularityTheory/LocalRings/` |
 | Gulliksen, *A homological characterization of local complete intersections* | the theorem on Betti numbers of the residue field | `Preliminaries/DividedPowerAlgebra/TateResolution/`, `TopicsForDerivedCategoriesInGeometry/SingularityTheory/LocalRings/` |
@@ -23,8 +25,11 @@ to [`library/`](../library/).
 | Hartshorne, *Algebraic geometry* | Exercise II.8.5, the canonical divisor, for the closed point of a regular local ring | `DerivedCategoriesInGeometry/Scheme/CanonicalDivisors/CanonicalDivisor/Blowup.lean` |
 | Iyengar, Lipman, Neeman, *Relation between two twisted inverse image pseudofunctors in duality theory* | Propositions A.2, A.3 (i), Noetherian rings; the derived Nakayama lemma | `Preliminaries/DerivedCategories/Modules/SupportHomVanishing.lean` |
 | Iyengar, Takahashi, *Openness of the regular locus and generators for module categories* | Lemma 2.9 | `TopicsForDerivedCategoriesInGeometry/Perfectness/RegularLocusRing.lean` |
-| Kelly | doctrinal adjunction, for 2-cells | `TopicsForDerivedCategoriesInGeometry/BaseChange/Adjoints/MonoidalMate.lean` |
-| Kelly, Street | the double categories of adjunctions | `TriangulatedCategories/Mates/` |
+| Jiang, Leung, *Derived categories of projectivizations and flops* | Theorem 3.1, the cokernels of a morphism of bundles of rank two and of its dual | `DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/ProjectiveBundle/TwoCokernels.lean` |
+| Jiang, Leung, Xie, *Categorical Plücker formula and homological projective duality* | Theorem 3.12, the comparison of two decompositions, for divisors | `TriangulatedCategories/SemiorthogonalComparison.lean` |
+| Kelly, *Doctrinal adjunction* | the doctrinal adjunction, for 2-cells | `TopicsForDerivedCategoriesInGeometry/BaseChange/Adjoints/MonoidalMate.lean` |
+| Kelly, Street, *Review of the elements of 2-categories* | the double categories of adjunctions | `TriangulatedCategories/Mates/` |
+| Kempf, Knudsen, Mumford, Saint-Donat, *Toroidal embeddings I* | Chapter I, Theorem 1', last part, and Theorem 2 (a) to (d), the orbits of an affine toric variety; Theorem 5, with Lemmas 1 to 3, the stable affine neighbourhoods; Theorem 6 (i), the fan of a normal toric variety | `SchemeTheory/ToricSchemes/LimitPoint.lean`, `SchemeTheory/ToricSchemes/AffineOrbits.lean` and the files they import; `SchemeTheory/ToricSchemes/Sumihiro/`, `SchemeTheory/Divisors/WeilDivisor/`; `SchemeTheory/ToricSchemes/Covering.lean`, `SchemeTheory/ToricSchemes/OrbitCharts.lean`, `SchemeTheory/ToricSchemes/Fan.lean` |
 | Kollár, *Simultaneous normalization and algebra husks* | Remark 16, over `𝔽₃(t)` | `SchemeTheory/AlgebraicCurves/InseparablePlaneCubic.lean` |
 | Kollár, *Singularities of the minimal model program* | 2.10, with the tower of blowups of Lemma 2.22; Corollary 2.11, the lower bound; regular excellent schemes | `DerivedCategoriesInGeometry/Scheme/CanonicalDivisors/Discrepancy/StrictNormalCrossings.lean`, `DerivedCategoriesInGeometry/Scheme/CanonicalDivisors/Discrepancy/RegularParameters.lean`, `DerivedCategoriesInGeometry/Scheme/CanonicalDivisors/CanonicalDivisor/` |
 | Lank, *Dualizing complexes and t-structures for algebraic spaces* | Proposition 1.4, Lemmas A.3–A.5 | `DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/EssentiallyDense.lean`, `DerivedCategoriesInGeometry/AlgebraicSpace/` |
@@ -33,8 +38,7 @@ to [`library/`](../library/).
 | Neeman, *The Grothendieck duality theorem via Bousfield's techniques and Brown representability* | Theorem 5.1 | `TopicsForDerivedCategoriesInGeometry/Duality/` |
 | Neeman, *An improvement on the base-change theorem and the functor `f^!`* | Lemmas 5.14, 5.19, 5.20, 6.2, 6.5 (ii), 6.9, Proposition 6.8, Theorem 6.10, Construction 9.4, Propositions 9.12 (i), 11.13 (i), 13.11, algebraic spaces | `TopicsForDerivedCategoriesInGeometry/Duality/`, `TopicsForDerivedCategoriesInGeometry/RelativelyQuasiPerfect/` |
 | Neeman, *Bounded t-structures on the category of perfect complexes* | Theorem 3.2 (iii), Lemma 6.9, affine schemes | `DerivedCategoriesInGeometry/AlgebraicSpace/PreferredEquivalence/Affine.lean` |
+| Orlov, *Triangulated categories of singularities and equivalences between Landau–Ginzburg models* | Propositions 2.2 and 2.10, full faithfulness and generation, for divisors and rank two | `DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/ProjectiveBundle/OrlovFunctor.lean`, `DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/ProjectiveBundle/OrlovDecomposition.lean` |
 | Seidel, Thomas, *Braid group actions on derived categories of coherent sheaves* | Definition 2.9, Proposition 2.10 | `TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Examples/SphericalTwist/` |
 | Stacks Project, for algebraic spaces | 042S with 069D, 0686, 0687, 068D, 068W, 069C, 07UB, 08J9, 0A9C, 0A9P, 0E9U, 0EMV, 0FWI | the declarations with these tags |
 | Thomason, *The classification of triangulated subcategories* | Theorem 2.1, the subgroup of the Grothendieck group of a dense triangulated subcategory | `TriangulatedCategories/VerdierLocalization/DenseSubcategory.lean` |
-
-[`COVERAGE.md`](COVERAGE.md) says which results use them.

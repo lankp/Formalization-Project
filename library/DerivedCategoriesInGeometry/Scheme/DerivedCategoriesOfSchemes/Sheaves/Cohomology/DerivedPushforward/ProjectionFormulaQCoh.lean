@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/ProjectionFormulaQCoh.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -109,6 +109,24 @@ theorem isIso_projectionFormulaMap_of_isDQCoh {X Y : Scheme.{u}} (f : X ⟶ Y)
       exact @DCAG.Cohomology.ProjectionFormulaQCohCoproducts.isIso_projectionFormulaMap_sigma
         X' Y' f' hqc hqs E' hE' I Z hcop hZ h)
     f E K hE hK
+
+/-- **[Stacks, Tag 08EU] in the `AlgebraicGeometry.Scheme.Modules` spelling**, with
+quasi-coherence of the cohomology sheaves written out rather than packaged as
+`DCAG.DerivedQCoh.IsDQCoh`.
+
+This is the shape the consumers of the tag ask for, and it is what
+`Scheme/DerivedCategoriesOfVarieties/FourierMukai/Composition.lean` quotes for the two
+projection-formula steps of [Stacks, Tag 0FYS].
+`DCAG.DerivedQCoh.IsDQCoh` is by definition the universally quantified form of the two
+quasi-coherence conditions, and `X.Modules` is `SheafOfModules.{u} (structureSheafRing
+X.toRingedSpace)`, so this is `isIso_projectionFormulaMap_of_isDQCoh` and nothing more. -/
+theorem projectionFormulaMap_isIso_of_isQuasicoherent_homology
+    {V W : Scheme.{u}} (p : V ⟶ W) (hqc : QuasiCompact p) (hqs : QuasiSeparated p)
+    (E : DerivedCategory V.Modules) (A : DerivedCategory W.Modules)
+    (hE : ∀ j : ℤ, ((DerivedCategory.homologyFunctor V.Modules j).obj E).IsQuasicoherent)
+    (hA : ∀ j : ℤ, ((DerivedCategory.homologyFunctor W.Modules j).obj A).IsQuasicoherent) :
+    IsIso (projectionFormulaMap p.toLRSHom.toShHom E A) :=
+  @isIso_projectionFormulaMap_of_isDQCoh V W p hqc hqs E A hE hA
 
 end DCAG.Cohomology.ProjectionFormulaQCoh
 

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/FourierMukai/DiagonalKernel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: names of modules.
 -/
 module
 
@@ -26,6 +26,9 @@ separated it is the Fourier-Mukai kernel of the identity functor on `D(𝒪_X)`;
 * `AlgebraicGeometry.diagonalKernel` — the object `𝒪_Δ = RΔ_{X/S,*}𝒪_X` of `D(𝒪_{X ×_S X})`.
 
 ## Main results
+
+* `AlgebraicGeometry.isQuasicoherent_homology_diagonalKernel` — for `f` separated, every
+  cohomology sheaf of `𝒪_Δ` is quasi-coherent.
 
 See also `AlgebraicGeometry.fourierMukaiDiagonalKernelIso`, in
 `Scheme/DerivedCategoriesOfVarieties/FourierMukai/DiagonalKernelIdentity.lean`, for
@@ -121,6 +124,21 @@ clause that `Φ_{𝒪_Δ}` is the identity functor of `D(𝒪_X)` is carried by 
 def diagonalKernel : DerivedCategory (Limits.pullback f f).Modules :=
   (derivedPushforwardModules (Limits.pullback.diagonal f)).obj
     ((DerivedCategory.singleFunctor X.Modules 0).obj (SheafOfModules.unit X.ringCatSheaf))
+
+/-- **The diagonal kernel of a separated morphism has quasi-coherent cohomology**, which is the
+assertion of [Stacks, Tag 0FYV] that `𝒪_Δ` is a quasi-coherent `𝒪_{X ×_S X}`-module.
+
+The structure sheaf of `X` is quasi-coherent, and the derived direct image along a quasi-compact
+quasi-separated morphism preserves quasi-coherence of cohomology ([Stacks, Tag 08D5] part (1),
+here in the single-degree case). The diagonal of a separated morphism is a closed immersion,
+hence affine, hence quasi-compact; and it is a split mono, hence separated, hence
+quasi-separated. -/
+@[stacks 0FYV "quasi-coherence of the diagonal kernel `𝒪_Δ`, for `f` separated"]
+theorem isQuasicoherent_homology_diagonalKernel [IsSeparated f] (i : ℤ) :
+    ((DerivedCategory.homologyFunctor (Limits.pullback f f).Modules i).obj
+      (diagonalKernel f)).IsQuasicoherent :=
+  isQuasicoherent_homology_derivedPushforward_singleFunctor (Limits.pullback.diagonal f)
+    (SheafOfModules.unit X.ringCatSheaf) inferInstance 0 i
 
 end AlgebraicGeometry
 

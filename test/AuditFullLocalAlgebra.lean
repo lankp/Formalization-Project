@@ -9,7 +9,7 @@ import DerivedCategoriesAndAlgebraicGeometryFull
 # Axiom audit of the modules of `DerivedCategoriesAndAlgebraicGeometryFull` on local algebra
 
 The `#print axioms` lines of the declarations of the modules of
-`library/DerivedCategoriesAndAlgebraicGeometryFull.lean` on
+`library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean` on
 supports, cohomology growth, divided power algebras, minimal resolutions, suprema of complexes,
 regularity and perfectness; each must report only `propext`,
 `Classical.choice` and `Quot.sound`.  It needs the full AxiomMath build.
