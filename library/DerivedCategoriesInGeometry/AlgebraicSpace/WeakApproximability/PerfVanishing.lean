@@ -126,7 +126,7 @@ theorem isCompactObject_dqcZ_congr {X : AlgebraicSpaces B S hS} {T₁ T₂ : Set
 
 /-- The inclusion `D_{qc,|X|}(X) ⥤ D_qc(X)` is an equivalence: every object is supported on
 `|X|`. -/
-instance isEquivalence_ι_univ (X : AlgebraicSpaces B S hS) :
+instance instIsEquivalenceΙUniv (X : AlgebraicSpaces B S hS) :
     (quasicoherentDerivedSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.IsEquivalence where
   essSurj := ⟨fun E ↦ ⟨⟨E, fun _ ↦ Set.subset_univ _⟩, ⟨Iso.refl _⟩⟩⟩
 

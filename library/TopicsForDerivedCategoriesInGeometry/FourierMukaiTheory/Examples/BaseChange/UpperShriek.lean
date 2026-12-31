@@ -51,7 +51,6 @@ section UpperShriekBaseChange
 
 open DCAG.AlgebraicSpace DCAG.Duality DCAG.IntegralTransform
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -100,7 +99,6 @@ section BetaBaseChangeMap
 
 open DCAG.AlgebraicSpace DCAG.IntegralTransform DCAG.Mates
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

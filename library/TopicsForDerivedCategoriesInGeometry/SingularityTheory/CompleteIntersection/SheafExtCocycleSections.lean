@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.AssociatedShiftFunctionRestrict
 public import Preliminaries.DerivedCategories.Functors.MapDerivedCategoryHomologyCocycle
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.SheafExtCocycle
 
@@ -41,6 +42,7 @@ and the morphism $E|_U \to F|_U[q]$ which the cocycle defines is described on lo
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
+open DCAG.Duality (restrictComplex)
 open CochainComplex.HomComplex
 open DCAG.Cohomology.RightDerivedCoEdge
 open DCAG.SheafOfModules (ringedSite)

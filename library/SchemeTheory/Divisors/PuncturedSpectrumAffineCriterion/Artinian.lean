@@ -49,6 +49,54 @@ private theorem pow_smul_eq_zero_of_le {f : R} {x : M} {n m : ℕ} (hnm : n ≤ 
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hnm
   rw [pow_add, mul_comm, mul_smul, hx, smul_zero]
 
+open Classical in
+private theorem isArtinian_of_forall_exists_pow_smul_eq_zero_aux1 {R M : Type*} [CommRing R]
+    [AddCommGroup M] [Module R M] [IsLocalRing R]
+    (h : ∀ g ∈ maximalIdeal R, ∀ x : M, ∃ N : ℕ, g ^ N • x = 0) {s : Finset M}
+    (hs : Submodule.span R (↑s : Set M) = ⊤) :
+    maximalIdeal R ≤ (Module.annihilator R M).radical := by
+  classical
+  intro g hg
+  choose N hN using fun x : M => h g hg x
+  refine ⟨s.sup N, ?_⟩
+  rw [Module.mem_annihilator]
+  have hgen : ∀ x ∈ s, g ^ s.sup N • x = 0 := by
+    intro x hx
+    exact pow_smul_eq_zero_of_le (Finset.le_sup (f := N) hx) (hN x)
+  intro x
+  have : x ∈ Submodule.span R (s : Set M) := hs ▸ Submodule.mem_top
+  induction this using Submodule.span_induction with
+  | mem y hy => exact hgen y hy
+  | zero => exact smul_zero _
+  | add y z _ _ hy hz => rw [smul_add, hy, hz, add_zero]
+  | smul a y _ hy => rw [smul_comm, hy, smul_zero]
+
+private theorem isArtinian_of_forall_exists_pow_smul_eq_zero_aux2 {R M : Type*} [CommRing R]
+    [AddCommGroup M] [Module R M] [IsLocalRing R] [IsLocalRing (R ⧸ Module.annihilator R M)] :
+    maximalIdeal (R ⧸ Module.annihilator R M) ≤
+      (maximalIdeal R).map (Ideal.Quotient.mk (Module.annihilator R M)) := by
+  classical
+  intro x hx
+  obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
+  refine Ideal.mem_map_of_mem _ ?_
+  by_contra hr
+  exact IsLocalRing.notMem_maximalIdeal.mpr
+    ((IsLocalRing.notMem_maximalIdeal.mp hr).map (Ideal.Quotient.mk _)) hx
+
+private theorem isArtinian_of_forall_exists_pow_smul_eq_zero_aux3 {R M : Type*} [CommRing R]
+    [AddCommGroup M] [Module R M] [IsLocalRing R] [IsLocalRing (R ⧸ Module.annihilator R M)] {k : ℕ}
+    (hk : maximalIdeal R ^ k ≤ Module.annihilator R M)
+    (hmle : maximalIdeal (R ⧸ Module.annihilator R M) ≤
+      (maximalIdeal R).map (Ideal.Quotient.mk (Module.annihilator R M))) :
+    IsNilpotent (maximalIdeal (R ⧸ Module.annihilator R M)) := by
+  classical
+  refine ⟨k, le_antisymm ?_ bot_le⟩
+  calc maximalIdeal (R ⧸ Module.annihilator R M) ^ k
+      ≤ ((maximalIdeal R).map (Ideal.Quotient.mk _)) ^ k := Ideal.pow_right_mono hmle k
+    _ = (maximalIdeal R ^ k).map (Ideal.Quotient.mk _) := (Ideal.map_pow _ _ k).symm
+    _ ≤ (Module.annihilator R M).map (Ideal.Quotient.mk _) := Ideal.map_mono hk
+    _ = ⊥ := Ideal.map_quotient_self _
+
 /-- A finitely generated module over a Noetherian local ring all of whose elements are killed by
 a power of every element of the maximal ideal is an Artinian module: its annihilator has radical
 the maximal ideal, so it is a finitely generated module over an Artinian quotient of `R`. -/
@@ -59,21 +107,8 @@ theorem isArtinian_of_forall_exists_pow_smul_eq_zero [IsNoetherianRing R] [IsLoc
   classical
   obtain ⟨s, hs⟩ := Module.finite_def.mp ‹Module.Finite R M›
   -- Every element of `𝔪` has a power in the annihilator of `M`.
-  have hrad : maximalIdeal R ≤ (Module.annihilator R M).radical := by
-    intro g hg
-    choose N hN using fun x : M => h g hg x
-    refine ⟨s.sup N, ?_⟩
-    rw [Module.mem_annihilator]
-    have hgen : ∀ x ∈ s, g ^ s.sup N • x = 0 := by
-      intro x hx
-      exact pow_smul_eq_zero_of_le (Finset.le_sup (f := N) hx) (hN x)
-    intro x
-    have : x ∈ Submodule.span R (s : Set M) := hs ▸ Submodule.mem_top
-    induction this using Submodule.span_induction with
-    | mem y hy => exact hgen y hy
-    | zero => exact smul_zero _
-    | add y z _ _ hy hz => rw [smul_add, hy, hz, add_zero]
-    | smul a y _ hy => rw [smul_comm, hy, smul_zero]
+  have hrad : maximalIdeal R ≤ (Module.annihilator R M).radical :=
+    isArtinian_of_forall_exists_pow_smul_eq_zero_aux1 h hs
   by_cases htop : Module.annihilator R M = ⊤
   · have : Subsingleton M := Module.annihilator_eq_top_iff.mp htop
     infer_instance
@@ -84,20 +119,10 @@ theorem isArtinian_of_forall_exists_pow_smul_eq_zero [IsNoetherianRing R] [IsLoc
     .of_surjective' _ Ideal.Quotient.mk_surjective
   obtain ⟨k, hk⟩ := Ideal.exists_pow_le_of_le_radical_of_fg hrad (IsNoetherian.noetherian _)
   have hmle : maximalIdeal (R ⧸ Module.annihilator R M) ≤
-      (maximalIdeal R).map (Ideal.Quotient.mk (Module.annihilator R M)) := by
-    intro x hx
-    obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
-    refine Ideal.mem_map_of_mem _ ?_
-    by_contra hr
-    exact IsLocalRing.notMem_maximalIdeal.mpr
-      ((IsLocalRing.notMem_maximalIdeal.mp hr).map (Ideal.Quotient.mk _)) hx
-  have hnilp : IsNilpotent (maximalIdeal (R ⧸ Module.annihilator R M)) := by
-    refine ⟨k, le_antisymm ?_ bot_le⟩
-    calc maximalIdeal (R ⧸ Module.annihilator R M) ^ k
-        ≤ ((maximalIdeal R).map (Ideal.Quotient.mk _)) ^ k := Ideal.pow_right_mono hmle k
-      _ = (maximalIdeal R ^ k).map (Ideal.Quotient.mk _) := (Ideal.map_pow _ _ k).symm
-      _ ≤ (Module.annihilator R M).map (Ideal.Quotient.mk _) := Ideal.map_mono hk
-      _ = ⊥ := Ideal.map_quotient_self _
+      (maximalIdeal R).map (Ideal.Quotient.mk (Module.annihilator R M)) :=
+    isArtinian_of_forall_exists_pow_smul_eq_zero_aux2
+  have hnilp : IsNilpotent (maximalIdeal (R ⧸ Module.annihilator R M)) :=
+    isArtinian_of_forall_exists_pow_smul_eq_zero_aux3 hk hmle
   have : IsNoetherianRing (R ⧸ Module.annihilator R M) :=
     isNoetherianRing_of_surjective R _ (Ideal.Quotient.mk (Module.annihilator R M))
       Ideal.Quotient.mk_surjective
@@ -109,33 +134,26 @@ theorem isArtinian_of_forall_exists_pow_smul_eq_zero [IsNoetherianRing R] [IsLoc
   exact isArtinian_of_surjective_algebraMap (R := R ⧸ Module.annihilator R M)
     Ideal.Quotient.mk_surjective
 
-/-- Let `f : R` act on `M` with every element killed by some power of `f`, and suppose the
-`f`-torsion of `M` is Artinian.  Then there is a single exponent `n` with `M = M[fⁿ] + fM`.
+private theorem exists_forall_eq_add_smul_of_isArtinian_torsionBy_aux1 {R M : Type*} [CommRing R]
+    [AddCommGroup M] [Module R M] {f : R} :
+    let D : ℕ → Submodule R (Submodule.torsionBy R M f) := fun n =>
+      (LinearMap.range (LinearMap.lsmul R M (f ^ n))).comap
+        (Submodule.torsionBy R M f).subtype
+    Antitone D := by
+  intro D i j hij x hx
+  obtain ⟨y, hy⟩ := hx
+  exact ⟨f ^ (j - i) • y, by
+    rw [← hy]; simp only [LinearMap.lsmul_apply, smul_smul, ← pow_add]
+    rw [Nat.add_sub_cancel' hij]⟩
 
-The exponent is one at which the descending chain `fⁿM ∩ M[f]` of submodules of the Artinian
-module `M[f]` is stationary: if `fⁿq ∈ fⁿ⁺¹M`, say `fⁿq = fⁿ⁺¹w`, then `q - fw` is killed by
-`fⁿ`, which lets one descend from `M[fⁿ⁺¹]` to `M[fⁿ]` modulo `fM`. -/
-theorem exists_forall_eq_add_smul_of_isArtinian_torsionBy (f : R)
-    (htor : ∀ q : M, ∃ n : ℕ, f ^ n • q = 0)
-    (hart : IsArtinian R (Submodule.torsionBy R M f)) :
-    ∃ n : ℕ, ∀ q : M, ∃ q' : M, f ^ n • q' = 0 ∧ ∃ w : M, q = q' + f • w := by
-  set D : ℕ → Submodule R (Submodule.torsionBy R M f) := fun n =>
-    (LinearMap.range (LinearMap.lsmul R M (f ^ n))).comap
-      (Submodule.torsionBy R M f).subtype with hD
-  have hanti : Antitone D := by
-    intro i j hij x hx
-    obtain ⟨y, hy⟩ := hx
-    exact ⟨f ^ (j - i) • y, by
-      rw [← hy]; simp only [LinearMap.lsmul_apply, smul_smul, ← pow_add]
-      rw [Nat.add_sub_cancel' hij]⟩
-  obtain ⟨-, ⟨n₀, rfl⟩, hmin⟩ := IsArtinian.set_has_minimal (Set.range D) ⟨D 0, 0, rfl⟩
-  have hstab : ∀ n, n₀ ≤ n → D n = D n₀ :=
-    fun n hn => eq_of_le_of_not_lt (hanti hn) (hmin _ ⟨n, rfl⟩)
-  refine ⟨n₀, fun q => ?_⟩
-  suffices key : ∀ n (q : M), f ^ n • q = 0 → ∃ q' : M, f ^ n₀ • q' = 0 ∧ ∃ w : M, q = q' + f • w by
-    obtain ⟨n, hn⟩ := htor q
-    exact key n q hn
-  intro n
+private theorem exists_forall_eq_add_smul_of_isArtinian_torsionBy_aux2 {R M : Type*} [CommRing R]
+    [AddCommGroup M] [Module R M] {f : R} {n₀ n : ℕ} :
+    let D : ℕ → Submodule R (Submodule.torsionBy R M f) := fun n =>
+      (LinearMap.range (LinearMap.lsmul R M (f ^ n))).comap
+        (Submodule.torsionBy R M f).subtype
+    (∀ n, n₀ ≤ n → D n = D n₀) →
+    ∀ (q : M), f ^ n • q = 0 → ∃ (q' : M), f ^ n₀ • q' = 0 ∧ ∃ (w : M), q = q' + f • w := by
+  intro D hstab
   induction n with
   | zero => exact fun q hq => ⟨q, by simp [(by simpa using hq : q = 0)], 0, by simp⟩
   | succ k ih =>
@@ -153,5 +171,29 @@ theorem exists_forall_eq_add_smul_of_isArtinian_torsionBy (f : R)
           rw [smul_smul, ← pow_succ]; exact hw
         rw [smul_sub, this, sub_self])
       exact ⟨q', hq', v + w, by rw [smul_add, ← add_assoc, ← hv, sub_add_cancel]⟩
+
+/-- Let `f : R` act on `M` with every element killed by some power of `f`, and suppose the
+`f`-torsion of `M` is Artinian.  Then there is a single exponent `n` with `M = M[fⁿ] + fM`.
+
+The exponent is one at which the descending chain `fⁿM ∩ M[f]` of submodules of the Artinian
+module `M[f]` is stationary: if `fⁿq ∈ fⁿ⁺¹M`, say `fⁿq = fⁿ⁺¹w`, then `q - fw` is killed by
+`fⁿ`, which lets one descend from `M[fⁿ⁺¹]` to `M[fⁿ]` modulo `fM`. -/
+theorem exists_forall_eq_add_smul_of_isArtinian_torsionBy (f : R)
+    (htor : ∀ q : M, ∃ n : ℕ, f ^ n • q = 0)
+    (hart : IsArtinian R (Submodule.torsionBy R M f)) :
+    ∃ n : ℕ, ∀ q : M, ∃ q' : M, f ^ n • q' = 0 ∧ ∃ w : M, q = q' + f • w := by
+  set D : ℕ → Submodule R (Submodule.torsionBy R M f) := fun n =>
+    (LinearMap.range (LinearMap.lsmul R M (f ^ n))).comap
+      (Submodule.torsionBy R M f).subtype with hD
+  have hanti : Antitone D := exists_forall_eq_add_smul_of_isArtinian_torsionBy_aux1
+  obtain ⟨-, ⟨n₀, rfl⟩, hmin⟩ := IsArtinian.set_has_minimal (Set.range D) ⟨D 0, 0, rfl⟩
+  have hstab : ∀ n, n₀ ≤ n → D n = D n₀ :=
+    fun n hn => eq_of_le_of_not_lt (hanti hn) (hmin _ ⟨n, rfl⟩)
+  refine ⟨n₀, fun q => ?_⟩
+  suffices key : ∀ n (q : M), f ^ n • q = 0 → ∃ q' : M, f ^ n₀ • q' = 0 ∧ ∃ w : M, q = q' + f • w by
+    obtain ⟨n, hn⟩ := htor q
+    exact key n q hn
+  intro n
+  exact exists_forall_eq_add_smul_of_isArtinian_torsionBy_aux2 hstab
 
 end DCAG.Divisors

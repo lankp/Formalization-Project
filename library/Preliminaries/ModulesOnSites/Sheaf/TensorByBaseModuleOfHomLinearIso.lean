@@ -44,9 +44,8 @@ theorem app_eq_comp_map (θ : constantRingPresheaf (C := C) R ⟶ O) {X Y : Cᵒ
 
 /-- The restriction of the image of `r` is the image of `r`. -/
 theorem map_app_apply (θ : constantRingPresheaf (C := C) R ⟶ O) {X Y : Cᵒᵖ} (f : X ⟶ Y) (r : R) :
-    (O.map f).hom ((θ.app X).hom r) = (θ.app Y).hom r := by
-  rw [app_eq_comp_map R O θ f]
-  rfl
+    (O.map f).hom ((θ.app X).hom r) = (θ.app Y).hom r :=
+  (ConcreteCategory.congr_hom (app_eq_comp_map R O θ f) r).symm
 
 /-- Multiplication by `r` on a presheaf of modules. -/
 def presheafMultOfHom (θ : constantRingPresheaf (C := C) R ⟶ O) (r : R) (N : PMod O) : N ⟶ N where
@@ -109,9 +108,8 @@ theorem changeOfRings_constantModulePresheaf_map_smul_id_ofHom (N : ModuleCat.{w
   ext X x
   let := (θ.app X).hom.toAlgebra
   let r' : ((constantRingPresheaf (C := C) R).obj X : Type w) := r
-  have hc : ((θ.app X).hom r : O.obj.obj X) = r' • (1 : O.obj.obj X) := by
-    rw [Algebra.smul_def, mul_one]
-    rfl
+  have hc : ((θ.app X).hom r : O.obj.obj X) = r' • (1 : O.obj.obj X) :=
+    ((Algebra.smul_def ..).trans (mul_one _)).symm
   have h1 : ((θ.app X).hom r) •
         ((1 : O.obj.obj X) ⊗ₜ[(constantRingPresheaf (C := C) R).obj X] x)
       = (1 : O.obj.obj X) ⊗ₜ[(constantRingPresheaf (C := C) R).obj X] (r' • x) := by
@@ -132,9 +130,7 @@ theorem changeOfRings_constantModulePresheaf_map_smul_id_ofHom (N : ModuleCat.{w
           ((((constantModulePresheaf (C := C) R).map (r • 𝟙 N)).app X).hom x) from
       cofHom_app_tmul _ _ X _ x]
   refine congrArg (fun y ↦ (1 : O.obj.obj X) ⊗ₜ[(constantRingPresheaf (C := C) R).obj X] y) ?_
-  change (r • 𝟙 N).hom x = r' • x
-  rw [ModuleCat.hom_smul]
-  rfl
+  exact congrArg (fun φ ↦ φ x) (ModuleCat.hom_smul r (𝟙 N))
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- The functor `M ↦ F ⊗_R M` on presheaves respects multiplication by `r`. -/

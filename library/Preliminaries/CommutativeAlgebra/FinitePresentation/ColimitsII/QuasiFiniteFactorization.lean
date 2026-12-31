@@ -109,6 +109,22 @@ theorem Module.IsMaximalCohenMacaulay.exists_isRegular_map_ringKrullDim_quotient
     exact ENat.WithBot.add_natCast_cancel.mp (hdim.trans (by rw [← hlen, zero_add]))
 
 open IsLocalRing in
+private theorem Ideal.eq_of_le_of_ringKrullDim_quotient_localization_eq_zero_aux {R S : Type*}
+    [CommRing R] [CommRing S] [Algebra R S] {q : Ideal S} [q.IsPrime] {Q : Ideal S} :
+    let I := (q.under R).map (algebraMap R S)
+    (q.under R).map (algebraMap R S) ≤ Q →
+    let qb := q.map (Ideal.Quotient.mk I)
+    let A := Localization.AtPrime qb
+    ∀ (J : Ideal A),
+    comap (algebraMap (S ⧸ I) A) J = map (Quotient.mk I) Q → J = maximalIdeal A → Q = q := by
+  intro I hIQ qb A J hJc hJm
+  have hQ : Q.map (Ideal.Quotient.mk I) = qb := by
+    rw [← hJc, hJm]
+    exact IsLocalization.AtPrime.under_maximalIdeal A qb
+  have hIq : I ≤ q := Ideal.map_comap_le
+  rw [← Ideal.comap_map_mk hIQ, hQ, Ideal.comap_map_mk hIq]
+
+open IsLocalRing in
 /-- Let `q` be a prime of an `R`-algebra `S` over `𝔭 = R ∩ q` and let `a₁, …, a_d ∈ S` be such that
 the quotient of the fibre ring `S_q/𝔭S_q` by the images of the `aᵢ` has dimension `0`. Then `q` is
 the only prime `Q ⊆ q` of `S` containing `𝔭S` and all the `aᵢ`. -/
@@ -146,11 +162,7 @@ theorem Ideal.eq_of_le_of_ringKrullDim_quotient_localization_eq_zero {R S : Type
     rw [← Ideal.comap_map_mk hKJ]
     exact Ideal.comap_isMaximal_of_surjective _ Ideal.Quotient.mk_surjective
   have hJm : J = maximalIdeal A := IsLocalRing.eq_maximalIdeal hJmax
-  have hQ : Q.map (Ideal.Quotient.mk I) = qb := by
-    rw [← hJc, hJm]
-    exact IsLocalization.AtPrime.under_maximalIdeal A qb
-  have hIq : I ≤ q := Ideal.map_comap_le
-  rw [← Ideal.comap_map_mk hIQ, hQ, Ideal.comap_map_mk hIq]
+  exact Ideal.eq_of_le_of_ringKrullDim_quotient_localization_eq_zero_aux hIQ J hJc hJm
 
 /-- For `I ≤ q`, `S_q/I S_q` is the localization of `S/I` at the image of `q`. -/
 private theorem isLocalization_primeCompl_map_quotient_mk {S : Type*} [CommRing S]

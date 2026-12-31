@@ -53,7 +53,6 @@ public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
 public import Preliminaries.ModulesOnSites.Sheaf.EvaluationConservative
 public import Preliminaries.ModulesOnSites.Sheaf.EvaluationOfSubsingleton
-public import Preliminaries.ModulesOnSites.Sheaf.FlatIdealTorsionFree
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.ModulesOnSites.Sheaf.TensorConstructionsAgree
 public import Preliminaries.MoreOnAlgebra.Blowup

@@ -16,7 +16,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Noetherian
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDirectImageChartEqualizer
 public import Mathlib.RingTheory.Etale.Finite
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Descent.LocalProperties.Noetherian
 public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.NoetherianSystem
 

@@ -29,7 +29,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
 public import SchemeTheory.ConstructionsOfSchemes.ModuleHomGlue.Pullback
@@ -71,7 +70,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}

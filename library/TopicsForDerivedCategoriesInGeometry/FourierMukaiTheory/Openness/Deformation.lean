@@ -56,7 +56,6 @@ open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -76,35 +75,35 @@ theorem mem_locus_baseChangeKernel_iff (equiv : Bool) (K : D B S hS (pullback f�
           (IntegralTransform.baseChangeKernel f₁ f₂ t K)) ↔
       FFOrEquivOn equiv (Dqc _) (Dqc _)
         (IntegralTransform.fibreTransform f₁ f₂ (AlgebraicSpace.ofHom (z.hom ≫ t)).hom K) :=
-  (fFOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ t z.hom equiv K).trans
-    (fFOrEquivOn_fibreTransform_congr f₁ f₂ (AlgebraicSpace.hom_ofHom (z.hom ≫ t)).symm equiv
+  (ffOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ t z.hom equiv K).trans
+    (ffOrEquivOn_fibreTransform_congr f₁ f₂ (AlgebraicSpace.hom_ofHom (z.hom ≫ t)).symm equiv
       (fun X ↦ Dqc X) K)
 
 variable {f₁ f₂} in
 /-- For isomorphic kernels `K ≅ K'`, a fibre of `Φ_{K'}` is fully faithful (resp. an equivalence) on
 `D_qc` if that of `Φ_K` is. -/
-theorem fFOrEquivOn_fibreTransform_of_iso (equiv : Bool) {K K' : D B S hS (pullback f₁ f₂)}
+theorem ffOrEquivOn_fibreTransform_of_iso (equiv : Bool) {K K' : D B S hS (pullback f₁ f₂)}
     (e : K ≅ K')
     (h : FFOrEquivOn equiv (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ t K)) :
     FFOrEquivOn equiv (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ t K') :=
   have : (Dqc (pullback f₂ t)).IsClosedUnderIsomorphisms :=
-    AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
-  fFOrEquivOn_of_iso equiv
+    AlgebraicSpace.instIsClosedUnderIsomorphismsDqc _
+  ffOrEquivOn_of_iso equiv
     (transformOverMapIso _ _ ((pull (cubeMap f₁ f₂ t)).mapIso e.symm)) h
 
 /-- Isomorphic kernels have the same locus `fm`. -/
 theorem fmLocus_eq_of_iso {K K' : D B S hS (pullback f₁ f₂)} (e : K ≅ K') :
     fmLocus f₁ f₂ K = fmLocus f₁ f₂ K' :=
   Set.ext fun _ ↦ exists_congr fun x ↦ and_congr_right fun _ ↦
-    ⟨fFOrEquivOn_fibreTransform_of_iso x.hom false e,
-      fFOrEquivOn_fibreTransform_of_iso x.hom false e.symm⟩
+    ⟨ffOrEquivOn_fibreTransform_of_iso x.hom false e,
+      ffOrEquivOn_fibreTransform_of_iso x.hom false e.symm⟩
 
 /-- Isomorphic kernels have the same locus `FM`. -/
 theorem FMLocus_eq_of_iso {K K' : D B S hS (pullback f₁ f₂)} (e : K ≅ K') :
     FMLocus f₁ f₂ K = FMLocus f₁ f₂ K' :=
   Set.ext fun _ ↦ exists_congr fun x ↦ and_congr_right fun _ ↦
-    ⟨fFOrEquivOn_fibreTransform_of_iso x.hom true e,
-      fFOrEquivOn_fibreTransform_of_iso x.hom true e.symm⟩
+    ⟨ffOrEquivOn_fibreTransform_of_iso x.hom true e,
+      ffOrEquivOn_fibreTransform_of_iso x.hom true e.symm⟩
 
 /-- `fm(L(t')^*K) ⊆ t⁻¹(fm(K))`, for every kernel `K` and every `t : T ⟶ S'`. -/
 theorem fmLocus_baseChangeKernel_subset (K : D B S hS (pullback f₁ f₂)) :

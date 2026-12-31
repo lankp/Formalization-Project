@@ -263,6 +263,17 @@ private lemma IsCompleteIntersection.exists_surjective_isRegular_ker {k : Type u
 
 /-! ### The codimension of a presentation at a prime -/
 
+private theorem Algebra.Generators.exists_height_comap_eq_aux {k : Type u} [Field k] {S : Type v}
+    [CommRing S] [Algebra k S] {ι : Type w} {P : Algebra.Generators k S ι} {q' : Ideal P.Ring}
+    [q'.IsPrime] [IsNoetherianRing (Localization.AtPrime q')] :
+    ∃ (d : ℕ), ringKrullDim (Localization.AtPrime q') = ↑d := by
+  obtain ⟨d, hd'⟩ :=
+    ENat.ne_top_iff_exists.1
+      (Ideal.height_ne_top_of_isPrime (I := maximalIdeal (Localization.AtPrime q')))
+  exact
+    ⟨d, by
+      rw [← IsLocalRing.maximalIdeal_height_eq_ringKrullDim, ← hd']; rfl⟩
+
 /-- For a presentation `S = k[x_i]/I` in finitely many variables and a prime `q ⊆ S`, the
 corresponding prime `q'` of `k[x_i]` has finite height at least that of `q`, so the codimension
 `c` with `height q' = height q + c` exists. -/
@@ -281,13 +292,8 @@ theorem Algebra.Generators.exists_height_comap_eq {k : Type u} [Field k] {S : Ty
         ((Localization.AtPrime q') ⧸ P.ker.map (algebraMap P.Ring (Localization.AtPrime q'))) =
       (q.height : WithBot ℕ∞) :=
     ringKrullDim_quotient_map_ker_eq_height (algebraMap P.Ring S) P.algebraMap_surjective q _
-  obtain ⟨d, hdd⟩ : ∃ d : ℕ, ringKrullDim (Localization.AtPrime q') = (d : WithBot ℕ∞) := by
-    obtain ⟨d, hd'⟩ :=
-      ENat.ne_top_iff_exists.1
-        (Ideal.height_ne_top_of_isPrime (I := maximalIdeal (Localization.AtPrime q')))
-    exact
-      ⟨d, by
-        rw [← IsLocalRing.maximalIdeal_height_eq_ringKrullDim, ← hd']; rfl⟩
+  obtain ⟨d, hdd⟩ : ∃ d : ℕ, ringKrullDim (Localization.AtPrime q') = (d : WithBot ℕ∞) :=
+    Algebra.Generators.exists_height_comap_eq_aux
   have hheq : q'.height = (d : ℕ∞) := by exact_mod_cast hd.symm.trans hdd
   have hle : q.height ≤ (d : ℕ∞) := by
     have h1 : (q.height : WithBot ℕ∞) ≤ (d : WithBot ℕ∞) := by
@@ -623,6 +629,26 @@ end Helpers
 
 end DCAG.CompleteIntersection.Independence
 
+open DCAG.CompleteIntersection.Independence in
+private theorem isCompleteIntersection_of_forall_exists_isRegular {k : Type u} [Field k]
+    {S : Type v} [CommRing S] [Algebra k S] [IsLocalRing S] [Algebra.EssFiniteType k S]
+    (h2 : ∀ (R : Type (max u w)) (_ : CommRing R) (_ : Algebra k R) (_ : IsRegularLocalRing R)
+      (_ : Algebra.EssFiniteType k R) (f : R →ₐ[k] S), Function.Surjective f →
+        ∃ rs : List R, RingTheory.Sequence.IsRegular R rs ∧ Ideal.ofList rs = RingHom.ker f) :
+    IsCompleteIntersection k S := by
+  obtain ⟨n, q, hq, φ, hφ⟩ := CompleteIntersection.exists_atPrime_surjective k S
+  have iess : Algebra.EssFiniteType k (ULift.{w} (Localization.AtPrime q)) :=
+    essFiniteType_of_algEquiv (ULift.algEquiv (R := k)).symm
+  have ireg : IsRegularLocalRing (ULift.{w} (Localization.AtPrime q)) :=
+    IsRegularLocalRing.of_ringEquiv (ULift.ringEquiv).symm
+  have h :=
+    h2 (ULift.{w} (Localization.AtPrime q)) inferInstance inferInstance ireg iess
+      (φ.comp (ULift.algEquiv (R := k)).toAlgHom) (hφ.comp (ULift.algEquiv (R := k)).surjective)
+  obtain ⟨rs, hrs, hker⟩ :=
+    exists_isRegular_ker_of_algEquiv (ULift.algEquiv (R := k)).symm (f := φ) (g :=
+      φ.comp (ULift.algEquiv (R := k)).toAlgHom) (fun x ↦ by simp) h
+  exact isCompleteIntersection_of_ker_eq_ofList hφ hrs hker
+
 /-- Let `S` be a local algebra essentially of finite type over a field `k`. The following are
 equivalent:
 
@@ -673,19 +699,5 @@ theorem IsCompleteIntersection.tfae (k : Type u) [Field k] (S : Type v) [CommRin
       (g := (f : R →+* S)) hψ hf).out 1 3 |>.mp
         (exists_isRegular_ker_of_isCompleteIntersection (f.comp ψ) (hf.comp hψ)
           (isCompleteIntersection_of_isLocalCompleteIntersection a hlci))
-  tfae_have 2 → 1 := by
-    intro h2
-    obtain ⟨n, q, hq, φ, hφ⟩ := CompleteIntersection.exists_atPrime_surjective k S
-    have iess : Algebra.EssFiniteType k (ULift.{w} (Localization.AtPrime q)) :=
-      essFiniteType_of_algEquiv (ULift.algEquiv (R := k)).symm
-    have ireg : IsRegularLocalRing (ULift.{w} (Localization.AtPrime q)) :=
-      IsRegularLocalRing.of_ringEquiv (ULift.ringEquiv).symm
-    have h :=
-      h2 (ULift.{w} (Localization.AtPrime q)) inferInstance inferInstance ireg iess
-        (φ.comp (ULift.algEquiv (R := k)).toAlgHom) (hφ.comp (ULift.algEquiv (R := k)).surjective)
-    obtain ⟨rs, hrs, hker⟩ :=
-      exists_isRegular_ker_of_algEquiv (ULift.algEquiv (R := k)).symm (f := φ) (g :=
-        φ.comp (ULift.algEquiv (R := k)).toAlgHom) (fun x ↦ by simp) h
-    exact
-      isCompleteIntersection_of_ker_eq_ofList hφ hrs hker
+  tfae_have 2 → 1 := isCompleteIntersection_of_forall_exists_isRegular
   tfae_finish

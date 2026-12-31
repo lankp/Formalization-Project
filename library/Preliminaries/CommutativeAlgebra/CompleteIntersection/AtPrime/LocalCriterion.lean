@@ -213,6 +213,19 @@ theorem RingTheory.Sequence.IsRegular.length_eq_of_ofList_eq
   rw [hrsI, ← hc, hd] at h1
   exact Nat.add_left_cancel (n := d) (by exact_mod_cast h1)
 
+private lemma le_spanFinrank_of_ringKrullDim_quotient_add_eq
+    {A : Type*} [CommRing A] [IsNoetherianRing A] [IsLocalRing A] {I : Ideal A}
+    (hIm : I ≤ maximalIdeal A) (hnt : Nontrivial (A ⧸ I)) (c : ℕ)
+    (hc : ringKrullDim (A ⧸ I) + (c : WithBot ℕ∞) = ringKrullDim A) : c ≤ I.spanFinrank := by
+  have : IsLocalRing (A ⧸ I) :=
+    IsLocalRing.of_surjective' (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective
+  obtain ⟨d, hd⟩ := exists_natCast_ringKrullDim (A ⧸ I)
+  have h1 : ringKrullDim A ≤ ringKrullDim (A ⧸ I) + (I.spanFinrank : WithBot ℕ∞) :=
+      ringKrullDim_le_ringKrullDim_quotient_add_spanFinrank I
+        (by rw [IsLocalRing.ringJacobson_eq_maximalIdeal]; exact hIm)
+  rw [← hc, hd] at h1
+  exact Nat.le_of_add_le_add_left (by exact_mod_cast h1)
+
 /-- Let `A` be a Cohen–Macaulay local ring and `I` a proper ideal with `dim (A/I) + c = dim A`. The
 following are equivalent:
 
@@ -235,13 +248,7 @@ theorem Module.IsMaximalCohenMacaulay.tfae_spanFinrank_cotangent
   have hnt : Nontrivial (A ⧸ I) := Ideal.Quotient.nontrivial_iff.mpr hI
   have hlq : IsLocalRing (A ⧸ I) :=
     IsLocalRing.of_surjective' (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective
-  obtain ⟨d, hd⟩ := exists_natCast_ringKrullDim (A ⧸ I)
-  have hge : c ≤ I.spanFinrank := by
-    have h1 : ringKrullDim A ≤ ringKrullDim (A ⧸ I) + (I.spanFinrank : WithBot ℕ∞) :=
-      ringKrullDim_le_ringKrullDim_quotient_add_spanFinrank I
-        (by rw [IsLocalRing.ringJacobson_eq_maximalIdeal]; exact hIm)
-    rw [← hc, hd] at h1
-    exact Nat.le_of_add_le_add_left (by exact_mod_cast h1)
+  have hge : c ≤ I.spanFinrank := le_spanFinrank_of_ringKrullDim_quotient_add_eq hIm hnt c hc
   tfae_have 1 → 4 := by
     intro h
     obtain ⟨s, hcard, hspan⟩ :=

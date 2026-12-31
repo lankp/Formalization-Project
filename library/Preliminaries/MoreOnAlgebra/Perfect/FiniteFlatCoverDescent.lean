@@ -65,6 +65,24 @@ private def extendScalarsCompQIso {R S T : Type u} [CommRing R] [CommRing S] [Co
   DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex
     (ModuleCat.extendScalarsComp.{u, u} f g) (ComplexShape.up ℤ)).app K)
 
+private theorem isPerfect_of_extendScalars_of_faithfullyFlat_pi_aux {A : Type u} [CommRing A]
+    {ι : Type u} {S : ι → Type u} [(i : ι) → CommRing (S i)] {f : ∀ i, A →+* S i}
+    {e : ι → (j : ι) → S j} {i : ι} :
+    let φ : A →+* ∀ i, S i := RingHom.pi f
+    let _ : Algebra ((i : ι) → S i) (S i) := (Pi.evalRingHom S i).toAlgebra
+    ∀ [IsLocalization.Away (e i) (S i)],
+    let σ : Localization.Away (e i) ≃+* S i :=
+      (IsLocalization.algEquiv (Submonoid.powers (e i)) _ (S i)).toRingEquiv
+    (algebraMap (∀ j, S j) (Localization.Away (e i))).comp φ =
+      σ.symm.toRingHom.comp (f i) := by
+  intro φ _ _ σ
+  classical
+  ext r
+  apply σ.injective
+  change σ (algebraMap _ _ (φ r)) = σ (σ.symm (f i r))
+  rw [RingEquiv.apply_symm_apply]
+  exact (IsLocalization.algEquiv (Submonoid.powers (e i)) _ (S i)).commutes (φ r)
+
 /-- Let `f_i : A → A_i`, for `i` in a finite set, be ring maps with `A → ∏ A_i` faithfully flat. If
 `K ⊗_A A_i` is perfect for every `i`, then `K` is perfect. -/
 theorem isPerfect_of_extendScalars_of_faithfullyFlat_pi {A : Type u} [CommRing A]
@@ -88,12 +106,7 @@ theorem isPerfect_of_extendScalars_of_faithfullyFlat_pi {A : Type u} [CommRing A
   let σ : Localization.Away (e i) ≃+* S i :=
     (IsLocalization.algEquiv (Submonoid.powers (e i)) _ (S i)).toRingEquiv
   have hσ : (algebraMap (∀ j, S j) (Localization.Away (e i))).comp φ =
-      σ.symm.toRingHom.comp (f i) := by
-    ext r
-    apply σ.injective
-    change σ (algebraMap _ _ (φ r)) = σ (σ.symm (f i r))
-    rw [RingEquiv.apply_symm_apply]
-    exact (IsLocalization.algEquiv (Submonoid.powers (e i)) _ (S i)).commutes (φ r)
+      σ.symm.toRingHom.comp (f i) := isPerfect_of_extendScalars_of_faithfullyFlat_pi_aux
   have h2 := isPerfect_of_iso (extendScalarsCompQIso (f i) σ.symm.toRingHom K)
     (isPerfect_Q_extendScalars_of_flat σ.symm.toRingHom
       (RingHom.Flat.of_bijective σ.symm.bijective) _ (hK i))

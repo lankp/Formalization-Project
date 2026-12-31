@@ -57,8 +57,6 @@ attribute [local instance] ModuleCat.hasDerivedCategory
 open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.Cohomology.SiteModules CochainComplex.HomComplex
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

@@ -74,7 +74,6 @@ open DCAG.IntegralTransform (structureQcObj)
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -122,9 +121,9 @@ theorem isQuasiPerfect_tensorObj_and_dbqc_sheafHomObj_nonVacuity
             (structureQcObj _)).obj) := by
   obtain ⟨hqc, hqs, -, -⟩ := AlgebraicSpace.nonVacuity_affine_univ T₀ hT₀
   have hE := isQuasiPerfect_of_isZero (𝟙 (Space.representedSpace T₀)) (isZero_zero _)
-  have hpc := IsPseudoCoherent_of_isZero (X := Space.representedSpace T₀) (isZero_zero _)
-  exact ⟨hqc, hqs, hE, hpc, Perf_of_isZero (isZero_zero _),
-    isQuasiPerfect_tensorObj_of_perf _ hE (Perf_of_isZero (isZero_zero _)),
+  have hpc := isPseudoCoherent_of_isZero (X := Space.representedSpace T₀) (isZero_zero _)
+  exact ⟨hqc, hqs, hE, hpc, perf_of_isZero (isZero_zero _),
+    isQuasiPerfect_tensorObj_of_perf _ hE (perf_of_isZero (isZero_zero _)),
     dbqc_sheafHomObj_upperTimes_structureQcObj _
       (isQcqsHom_id hqc hqs) hqc hE hpc⟩
 
@@ -143,7 +142,7 @@ theorem isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj_nonVacuity
         ((upperTimes (𝟙 X) hf).obj
           (structureQcObj X)).obj :=
   ⟨isQcqsHom_id hN.1 hN.2.1,
-    isQuasiPerfect_of_isZero _ (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _),
+    isQuasiPerfect_of_isZero _ (isZero_zero _), isPseudoCoherent_of_isZero (isZero_zero _),
     fun hf ↦ upperTimes_id_structureSheaf_coh X hf hN⟩
 
 end DCAG.Examples

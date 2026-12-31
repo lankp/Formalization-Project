@@ -67,11 +67,10 @@ lemma jointlyReflectIsomorphisms_overPullback {S : Scheme.{u}} (U : S.OpenCover)
   have : IsIso ((Over.forget S).map f) := this
   exact isIso_of_reflects_iso f (Over.forget S)
 
-attribute [local instance] IsCofiltered.isConnected in
-/-- A cone over a cofiltered diagram of schemes over `S` is a limit cone as soon as its base change
+/-- A cone over a diagram of schemes over `S` is a limit cone as soon as its base change
 along every member of an open cover of `S` is. -/
 noncomputable def isLimitOfIsLimitOverPullback
-    {J : Type*} [Category* J] [IsCofiltered J] {S : Scheme.{u}}
+    {J : Type*} [Category* J] {S : Scheme.{u}}
     (D : J ⥤ Over S) (c : Cone D) (U : S.OpenCover) [HasLimit D]
     (hc : ∀ i, IsLimit ((Over.pullback (U.f i)).mapCone c)) : IsLimit c :=
   (jointlyReflectIsomorphisms_overPullback U).jointlyReflectsLimit hc

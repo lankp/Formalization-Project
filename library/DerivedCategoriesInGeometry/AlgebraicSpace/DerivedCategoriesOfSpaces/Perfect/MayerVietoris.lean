@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietoris
 
 /-!

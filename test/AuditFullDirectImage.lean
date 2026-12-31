@@ -1002,7 +1002,7 @@ direct image along a proper morphism; each must report only `propext`, `Classica
 #print axioms DCAG.AlgebraicSpace.Affine.isTriangulated_derivedAssociated
 -- (`AlgebraicSpace/DerivedCategoriesOfSpaces/Affine/Support.lean`):
 #print axioms DCAG.AlgebraicSpace.Affine.isZero_stalk_pullback_tilde_iff
-#print axioms DCAG.AlgebraicSpace.Affine.isQuasicoherent_pullback_tilde
+#print axioms DCAG.AlgebraicSpace.Affine.instIsQuasicoherentPullbackTilde
 #print axioms DCAG.AlgebraicSpace.Affine.homologyIso
 #print axioms DCAG.AlgebraicSpace.Affine.singleFunctorDerivedAssociatedIso
 #print axioms DCAG.AlgebraicSpace.Affine.dqc_derivedAssociated

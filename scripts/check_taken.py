@@ -55,7 +55,7 @@ def mask(text):
     """The text with comments and strings blank, line by line as before."""
     out, last, depth, pos = [], 0, 0, 0
     blank = lambda s: re.sub(r"[^\n]", " ", s)
-    token = re.compile(r"/-|-/|--[^\n]*|\"(?:\\.|[^\"\\])*\"")
+    token = re.compile(r"/-|-/|--[^\n]*|\"(?:\\[\s\S]|[^\"\\])*\"")
     while m := token.search(text, pos):
         pos = m.end()
         if m[0] == "/-":

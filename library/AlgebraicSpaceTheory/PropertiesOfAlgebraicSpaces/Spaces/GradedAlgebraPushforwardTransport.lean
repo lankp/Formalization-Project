@@ -12,7 +12,6 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Preliminaries.Categories.FiberedInGroupoids.TwoCategory
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraAdjunctionEssentiallySmall
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPushforwardCompEssentiallySmall
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 
 /-!

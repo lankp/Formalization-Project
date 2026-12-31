@@ -8,7 +8,6 @@ this library needs; names of modules, docstrings and proofs.
 module
 
 public import Mathlib.CategoryTheory.Limits.ConcreteCategory.WithAlgebraicStructures
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Projective.Invertible
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.LaurentAlgebraCongr
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.QuadrupleUnique

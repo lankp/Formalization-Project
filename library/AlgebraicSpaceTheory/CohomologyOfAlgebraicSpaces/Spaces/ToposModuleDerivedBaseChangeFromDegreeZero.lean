@@ -35,7 +35,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard enoughInjectives_modules
 
 /-- A natural transformation that is an isomorphism at an object is one at every isomorphic object.

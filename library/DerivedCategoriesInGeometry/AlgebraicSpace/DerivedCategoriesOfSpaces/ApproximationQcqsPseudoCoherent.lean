@@ -78,8 +78,6 @@ private theorem isRetractOfFiniteFree_sliceToChartModules {B : BigFppfSite.{u'}}
         (SheafOfModules.unit (structureRingSheaf B S hS X)) ≪≫
       modulePullbackUnitIso B S hS (chartToSpace B S hS X V)) hret
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- The restriction of `𝒪_X`-modules to a chart is computed by restriction to the slice, on derived
@@ -192,8 +190,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

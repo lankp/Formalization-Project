@@ -220,8 +220,7 @@ noncomputable def deltaFunctorOfNatIso (E : CategoryTheory.DeltaFunctor C D) (G 
       have := E.mono_map_f hS
       rw [h0]
       infer_instance
-    exact_map := fun {S} hS n ↦
-      ShortComplex.exact_of_iso (S.mapNatIso (e n)) (E.exact_map hS n)
+    exact_map := fun {S} hS n ↦ ShortComplex.exact_of_iso (S.mapNatIso (e n)) (E.exact_map hS n)
     exact_δ₁ := fun {S} hS n ↦
       ShortComplex.exact_of_iso (ShortComplex.isoMk ((e n).app S.X₂) ((e n).app S.X₃)
         ((e (n + 1)).app S.X₁) (by simp) (by simp)) (E.exact_δ₁ hS n)
@@ -229,13 +228,12 @@ noncomputable def deltaFunctorOfNatIso (E : CategoryTheory.DeltaFunctor C D) (G 
       ShortComplex.exact_of_iso (ShortComplex.isoMk ((e n).app S.X₃) ((e (n + 1)).app S.X₁)
         ((e (n + 1)).app S.X₂) (by simp) (by simp)) (E.exact_δ₂ hS n)
     δ_naturality := fun {S T} hS hT φ n ↦ by
-      simp only [Category.assoc]
-      rw [← Category.assoc, (e n).inv.naturality φ.τ₃]
-      simp only [Category.assoc]
-      rw [← Category.assoc ((E.functor n).map φ.τ₃), E.δ_naturality hS hT φ n]
+      rw [← Category.assoc, (e n).inv.naturality φ.τ₃, Category.assoc,
+        ← Category.assoc ((E.functor n).map φ.τ₃), E.δ_naturality hS hT φ n]
       simp only [Category.assoc]
       rw [(e (n + 1)).hom.naturality φ.τ₁] }
 
+/-- The functors of `deltaFunctorOfNatIso E G e` are the `G n`. -/
 @[simp]
 lemma deltaFunctorOfNatIso_functor (E : CategoryTheory.DeltaFunctor C D) (G : ℕ → C ⥤ D)
     (e : ∀ n, E.functor n ≅ G n) (n : ℕ) : (deltaFunctorOfNatIso E G e).functor n = G n := rfl
@@ -336,6 +334,7 @@ the homotopy category. -/
 noncomputable def resH : C ⥤ HomotopyCategory C (ComplexShape.up ℤ) :=
   injectiveResolutions C ⋙ embeddingUpNat.extendHomotopyFunctor C
 
+/-- `resH` sends `X` to its extended injective resolution. -/
 lemma resH_obj (X : C) : resH.obj X =
     (HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj
       (injectiveResolution X).cochainComplex := rfl
@@ -351,6 +350,7 @@ noncomputable def resUnit : HomotopyCategory.singleFunctor C 0 ⟶ resH where
       ((congrArg (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map h.symm).trans
         ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map_comp _ _))
 
+/-- The extended injective resolution is bounded below. -/
 lemma resH_obj_mem (X : C) : HomotopyCategory.plus C (resH.obj X) := by
   rw [resH_obj, HomotopyCategory.plus_quotient_obj_iff]
   exact ⟨0, inferInstance⟩
@@ -617,6 +617,7 @@ noncomputable def rightDerivedPlusDeltaFunctor : CategoryTheory.DeltaFunctor C D
     exact_δ₂ := fun hS n ↦ (H.2.2.2.2.1 hS n).choose_spec
     δ_naturality := fun hS hT φ n ↦ H.2.2.2.2.2 hS hT φ n }
 
+/-- The functors of `rightDerivedPlusDeltaFunctor` are the `R ⁿF`, indexed by `ℤ`. -/
 @[simp]
 lemma rightDerivedPlusDeltaFunctor_functor (n : ℕ) :
     (rightDerivedPlusDeltaFunctor F h δ hδ).functor n = F.rightDerivedPlus (n : ℤ) := rfl
@@ -629,6 +630,7 @@ noncomputable def rightDerivedDeltaFunctor : CategoryTheory.DeltaFunctor C D :=
   deltaFunctorOfNatIso (rightDerivedPlusDeltaFunctor F h δ hδ) (fun n ↦ F.rightDerived n)
     (fun n ↦ (rightDerivedIso F n).symm)
 
+/-- The functors of `rightDerivedDeltaFunctor` are Mathlib's `F.rightDerived n`. -/
 @[simp]
 lemma rightDerivedDeltaFunctor_functor (n : ℕ) :
     (rightDerivedDeltaFunctor F h δ hδ).functor n = F.rightDerived n := rfl
@@ -652,6 +654,8 @@ in the sequence. -/
 noncomputable def rightDerivedDeltaFunctorOfEnoughInjectives : CategoryTheory.DeltaFunctor C D :=
   rightDerivedDeltaFunctor F (derivedDeltaFunctorStructure F) (canonicalδ F) (fun _ _ ↦ rfl)
 
+/-- The functors of `rightDerivedDeltaFunctorOfEnoughInjectives` are
+Mathlib's `F.rightDerived n`. -/
 @[simp]
 lemma rightDerivedDeltaFunctorOfEnoughInjectives_functor (n : ℕ) :
     (rightDerivedDeltaFunctorOfEnoughInjectives F).functor n = F.rightDerived n := rfl

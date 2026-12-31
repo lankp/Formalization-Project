@@ -51,7 +51,6 @@ open SingularityCategory AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS}
@@ -85,7 +84,7 @@ and `FM_sg(0)` is the regular locus of `X`. -/
 theorem equivalenceLocus_id_eq_regularLocus (hX : IsNoetherianSpace X)
     (hf : IsProperHom (𝟙 X)) (hfl : IsFlatHom (𝟙 X)) {K : D B S hS (pullback (𝟙 X) (𝟙 X))}
     (h₀ : IsZero K) : equivalenceLocus (𝟙 X) (𝟙 X) K = AlgebraicSpace.regularLocus X := by
-  have hK := DbCoh_of_isZero h₀
+  have hK := dbCoh_of_isZero h₀
   have h₁ : IsRelPerfOverFst (𝟙 X) (𝟙 X) K := isRelativelyPerfect_of_isZero _ h₀
   have h₂ : IsRelPerfOverSnd (𝟙 X) (𝟙 X) K := isRelativelyPerfect_of_isZero _ h₀
   ext p

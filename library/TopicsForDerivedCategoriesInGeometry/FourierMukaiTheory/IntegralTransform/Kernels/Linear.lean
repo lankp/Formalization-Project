@@ -38,7 +38,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (k : Type u) [CommRing k] {P : BigFppfOver B S hS}
@@ -53,7 +52,7 @@ theorem linear_tensor_obj (h : X ⟶ schemeSpace P) (K : D B S hS X) :
   have := linear_tensor_flip_obj k p h K
   exact Functor.linear_of_iso k ((tensorBraiding X).app K).symm
 
-instance additive_tensor_obj (K : D B S hS X) : ((tensor X).obj K).Additive :=
+instance instAdditiveTensorObj (K : D B S hS X) : ((tensor X).obj K).Additive :=
   Functor.additive_of_iso ((tensorBraiding X).app K).symm
 
 variable (q₁ : W ⟶ Y₁) (q₂ : W ⟶ Y₂) {M N : D B S hS W}

@@ -71,6 +71,39 @@ namespace DCAG.Groupoids.GroupoidScheme
 
 open AlgebraicGeometry.Space
 
+/-- An open finite subgroupoid of the restriction of `G` along an étale separated morphism with a
+point over `u` of the same residue field is an étale quasi-splitting of `G` at `u`. -/
+private theorem nonempty_etaleQuasiSplitting_of_openFiniteSubgroupoid {S : Scheme.{u}}
+    (G : GroupoidScheme S) {u : G.objects.left} {Y : Over S} (q : Y ⟶ G.objects)
+    (hqsep : AlgebraicGeometry.IsSeparated q.left) (hqet : AlgebraicGeometry.Etale q.left)
+    {u' : Y.left} (hu'base : q.left.base u' = u) (hu'iso : IsIso (q.left.residueFieldMap u'))
+    (Q : OpenFiniteSubgroupoid (AlgebraicGeometry.GroupoidScheme.restrict G q).groupoid) :
+    Nonempty (EtaleQuasiSplitting G u) := by
+  let R := AlgebraicGeometry.GroupoidScheme.restrict G q
+  have hback : (eqToHom R.objects_eq).left.base ((eqToHom R.objects_eq.symm).left.base u') = u' :=
+    over_eqToHom_apply_symm _ u'
+  refine ⟨{ objects := Y
+            projection := q
+            projection_isSeparated := hqsep
+            projection_etale := hqet
+            restriction := R
+            point := (eqToHom R.objects_eq.symm).left.base u'
+            point_over := ?_
+            residueFieldMap_isIso := ?_
+            splitting := Q.toQuasiSplitting _ }⟩
+  · rw [R.mapObjects_eq, Over.comp_left, Scheme.Hom.comp_apply, hback]
+    exact hu'base
+  · rw [R.mapObjects_eq, Over.comp_left, Scheme.residueFieldMap_comp]
+    have h1 : IsIso (q.left.residueFieldMap ((eqToHom R.objects_eq).left.base
+        ((eqToHom R.objects_eq.symm).left.base u'))) := by
+      rw [hback]
+      exact hu'iso
+    have hiso : IsIso (eqToHom R.objects_eq).left :=
+      inferInstanceAs (IsIso ((Over.forget S).map (eqToHom R.objects_eq)))
+    have h2 : IsIso ((eqToHom R.objects_eq).left.residueFieldMap
+        ((eqToHom R.objects_eq.symm).left.base u')) := inferInstance
+    exact IsIso.comp_isIso' h1 h2
+
 /-- **The output of Stacks 04RY, assembled into a scheme-level étale quasi-splitting**, given the
 de-realization of an open finite subgroupoid of a restricted realization. -/
 theorem nonempty_etaleQuasiSplitting_of_derealization
@@ -105,45 +138,11 @@ theorem nonempty_etaleQuasiSplitting_of_derealization
   rw [hqleft] at hu'base hu'iso
   have hqsep : AlgebraicGeometry.IsSeparated q.left :=
     isSeparated_of_isSeparated_realizationIso D.groupoid C hS hU hR hP hY q U' g ε hεg hsep
-  have hback : (eqToHom (AlgebraicGeometry.GroupoidScheme.restrict
-        D.groupoid q).objects_eq).left.base
-      ((eqToHom (AlgebraicGeometry.GroupoidScheme.restrict
-        D.groupoid q).objects_eq.symm).left.base u') = u' :=
-    over_eqToHom_apply_symm _ u'
   obtain ⟨P⟩ := hqs
   obtain ⟨Q⟩ := hderealize hY q U' g ε hεg
     (AlgebraicGeometry.GroupoidScheme.restrict D.groupoid q) P.toOpenFiniteSubgroupoid
-  refine ⟨{ objects := Y
-            projection := q
-            projection_isSeparated := hqsep
-            projection_etale := hqet
-            restriction := AlgebraicGeometry.GroupoidScheme.restrict D.groupoid q
-            point := (eqToHom
-              (AlgebraicGeometry.GroupoidScheme.restrict D.groupoid q).objects_eq.symm).left.base
-              u'
-            point_over := ?_
-            residueFieldMap_isIso := ?_
-            splitting := Q.toQuasiSplitting _ }⟩
-  · rw [(AlgebraicGeometry.GroupoidScheme.restrict D.groupoid q).mapObjects_eq, Over.comp_left,
-      Scheme.Hom.comp_apply, hback]
-    exact hu'base
-  · rw [(AlgebraicGeometry.GroupoidScheme.restrict D.groupoid q).mapObjects_eq, Over.comp_left,
-      Scheme.residueFieldMap_comp]
-    have h1 : IsIso (q.left.residueFieldMap ((eqToHom
-        (AlgebraicGeometry.GroupoidScheme.restrict D.groupoid q).objects_eq).left.base
-        ((eqToHom (AlgebraicGeometry.GroupoidScheme.restrict
-          D.groupoid q).objects_eq.symm).left.base u'))) := by
-      rw [hback]
-      exact hu'iso
-    have hiso : IsIso (eqToHom (AlgebraicGeometry.GroupoidScheme.restrict
-        D.groupoid q).objects_eq).left :=
-      inferInstanceAs (IsIso ((Over.forget D.S).map (eqToHom
-        (AlgebraicGeometry.GroupoidScheme.restrict D.groupoid q).objects_eq)))
-    have h2 : IsIso ((eqToHom (AlgebraicGeometry.GroupoidScheme.restrict
-        D.groupoid q).objects_eq).left.residueFieldMap
-        ((eqToHom (AlgebraicGeometry.GroupoidScheme.restrict
-          D.groupoid q).objects_eq.symm).left.base u')) := inferInstance
-    exact IsIso.comp_isIso' h1 h2
+  exact nonempty_etaleQuasiSplitting_of_openFiniteSubgroupoid D.groupoid q hqsep hqet hu'base
+    hu'iso Q
 
 end DCAG.Groupoids.GroupoidScheme
 

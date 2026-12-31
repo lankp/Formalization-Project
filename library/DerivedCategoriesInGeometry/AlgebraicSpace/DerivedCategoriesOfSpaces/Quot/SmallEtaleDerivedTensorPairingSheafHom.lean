@@ -104,8 +104,6 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits

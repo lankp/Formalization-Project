@@ -84,7 +84,7 @@ needs the full AxiomMath build.
 #print axioms CategoryTheory.Functor.isEquivalence_of_localizingClosure
 #print axioms CategoryTheory.ObjectProperty.isWeakTriangulatedGenerator_of_tensorObj_iso_tensorUnit
 #print axioms AlgebraicGeometry.localizingClosure_tensorPowQCoh
-#print axioms AlgebraicGeometry.preservesColimitsOfShape_fourierMukaiQCoh
+#print axioms AlgebraicGeometry.instPreservesColimitsOfShapeFourierMukaiQCoh
 #print axioms AlgebraicGeometry.exists_forall_subsingleton_hom_tensorPowModule_shift
 #print axioms AlgebraicGeometry.isEquivalence_fourierMukaiQCoh_of_twistPerfect
 

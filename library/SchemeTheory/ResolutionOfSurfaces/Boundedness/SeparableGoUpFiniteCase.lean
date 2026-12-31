@@ -10,7 +10,6 @@ module
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
 public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 public import Preliminaries.HomologicalAlgebra.DoubleComplex.Convergence
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SitesAndSheaves.Continuous
 public import Preliminaries.SitesAndSheaves.CoverLifting
 public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
@@ -74,13 +73,13 @@ theorem isFractionRing_functionField_of_isBirational {R : CommRingCat.{u}} [IsDo
   let : Algebra R X.functionField := ((X.presheaf.germ ⊤ (genericPoint X) trivial).hom.comp
       ((Scheme.ΓSpecIso R).inv ≫ f.appTop).hom).toAlgebra
   have : IsDominant f := hf.isDominant
-  have hψ : ∀ r : R, dominantFunctionFieldMap f (algebraMap R (Spec R).functionField r) =
+  have hψ : ∀ r : R, f.functionFieldMap (algebraMap R (Spec R).functionField r) =
       algebraMap R X.functionField r := fun r ↦ by
     rw [RingHom.algebraMap_toAlgebra]
-    exact dominantFunctionFieldMap_germ f ⊤ trivial ((Scheme.ΓSpecIso R).inv r)
+    exact f.functionFieldMap_germ ⊤ trivial trivial ((Scheme.ΓSpecIso R).inv r)
   exact IsLocalization.isLocalization_of_algEquiv (nonZeroDivisors R)
-    { RingEquiv.ofBijective (dominantFunctionFieldMap f)
-        (DCAG.Chow.bijective_dominantFunctionFieldMap_of_isBirational f hf) with
+    { RingEquiv.ofBijective f.functionFieldMap.hom
+        (DCAG.Chow.bijective_functionFieldMap_of_isBirational f hf) with
       commutes' := hψ : (Spec R).functionField ≃ₐ[R] X.functionField }
 
 end AlgebraicGeometry.SeparableGoUp

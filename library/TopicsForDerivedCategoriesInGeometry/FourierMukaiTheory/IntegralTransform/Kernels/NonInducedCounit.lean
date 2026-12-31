@@ -44,7 +44,6 @@ open DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on
 -- additive functors.
 attribute [-instance] ObjectProperty.instHasZeroMorphismsFullSubcategory

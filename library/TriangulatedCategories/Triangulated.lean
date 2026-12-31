@@ -153,7 +153,7 @@ lemma isIso_app_of_distinguished (T : Triangle C) (hT : T ∈ distTriang C)
   · rwa [hθ₂]
 
 /-- The iso-locus is closed under isomorphisms. -/
-instance isoLocus_isClosedUnderIsomorphisms : η.isoLocus.IsClosedUnderIsomorphisms where
+instance instIsClosedUnderIsomorphismsIsoLocus : η.isoLocus.IsClosedUnderIsomorphisms where
   of_iso {X Y} e hX := by
     have h := η.toNatTrans.naturality e.hom
     have hY : η.toNatTrans.app Y =
@@ -163,19 +163,19 @@ instance isoLocus_isClosedUnderIsomorphisms : η.isoLocus.IsClosedUnderIsomorphi
     rw [hY]
     infer_instance
 
-instance isoLocus_isStableUnderShift : η.isoLocus.IsStableUnderShift ℤ where
+instance instIsStableUnderShiftIsoLocus : η.isoLocus.IsStableUnderShift ℤ where
   isStableUnderShiftBy n := ⟨fun X hX ↦
     (η.isoLocus_def _).2 (η.isIso_app_shift X n ((η.isoLocus_def X).1 hX))⟩
 
-instance isoLocus_containsZero : η.isoLocus.ContainsZero :=
+instance instContainsZeroIsoLocus : η.isoLocus.ContainsZero :=
   let ⟨Z, hZ, h⟩ := η.isIso_app_zero
   ⟨Z, hZ, (η.isoLocus_def Z).2 h⟩
 
-instance isoLocus_isTriangulatedClosed₃ : η.isoLocus.IsTriangulatedClosed₃ :=
+instance instIsTriangulatedClosed₃IsoLocus : η.isoLocus.IsTriangulatedClosed₃ :=
   ObjectProperty.IsTriangulatedClosed₃.mk' fun T hT h₁ h₂ ↦ (η.isoLocus_def _).2
     (η.isIso_app_of_distinguished T hT ((η.isoLocus_def _).1 h₁) ((η.isoLocus_def _).1 h₂))
 
-instance isoLocus_isTriangulatedClosed₂ : η.isoLocus.IsTriangulatedClosed₂ :=
+instance instIsTriangulatedClosed₂IsoLocus : η.isoLocus.IsTriangulatedClosed₂ :=
   ObjectProperty.IsTriangulatedClosed₂.of_isTriangulatedClosed₃
 
 /-- **Lemma 2.3(2)** (`lem:subcat_where_trinat_is_iso_is_localizing`) (triangulated part): for a

@@ -61,7 +61,6 @@ open scoped CategoryTheory.Pretriangulated.Opposite
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -229,7 +228,7 @@ theorem isRelPerfOver_properRightAdjointKernel_idealSheaf (hg : IsGorensteinHom 
             ((Category.comp_id _).trans (Category.id_comp _).symm))))
   have hO : Perf _ (structureObj (pullback f f)) := isPerfect_unit (pullback f f)
   have hΔ := isRelPerfOver_diagKernel f hS' hf
-  let O : (Dqc (pullback f f)).FullSubcategory := ⟨structureObj (pullback f f), Dqc_structureObj _⟩
+  let O : (Dqc (pullback f f)).FullSubcategory := ⟨structureObj (pullback f f), dqc_structureObj _⟩
   let K : (Dqc (pullback f f)).FullSubcategory := ⟨diagKernel f, hΔ.1.dqc⟩
   exact isRelPerfOver_properRightAdjointKernel_of_distinguished f f hS' hf hf adjZ
     ⟨idealSheaf f, hIq⟩ O K hT (dbCoh_idealSheaf f hS' hf) (Perfectness.perf_le_dbCoh hP.1 _ hO)

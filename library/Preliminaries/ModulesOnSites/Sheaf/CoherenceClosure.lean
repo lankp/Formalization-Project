@@ -12,6 +12,8 @@ public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
 public import Mathlib.CategoryTheory.Abelian.ShortExact
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
 public import Mathlib.Topology.Sheaves.Abelian
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentWeakSerre
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExactnessSheafify
 
@@ -102,7 +104,7 @@ omit [HasFiniteWidePullbacks C] [HasBinaryProducts C] [HasSheafify J AddCommGrpC
 `Z.left`. -/
 theorem isFiniteType_overOverEquivalence_inverse_obj (U : C) (Z : Over U)
     {N : SheafOfModules.{u} ((R.over U).over Z)} (h : N.IsFiniteType) :
-    ((overOverEquivalence U Z (R := R)).inverse.obj N).IsFiniteType :=
+    ((Site.overOverEquivalence U Z (R := R)).inverse.obj N).IsFiniteType :=
   have := h
   isFiniteType_pushforward (G := (Over.iteratedSliceEquiv Z).inverse) (𝟙 _) (Iso.refl _)
 
@@ -139,19 +141,19 @@ theorem isFiniteType_kernel_over_of_isCoherentOn {M : SheafOfModules.{u} R} {W :
     (φ : (free A : SheafOfModules.{u} (R.over U)) ⟶ M.over U) (Z : Over U) (hZ : Z.left ≤ W) :
     ((kernel φ).over Z).IsFiniteType := by
   have key : (kernel (φ.over Z)).IsFiniteType := by
-    let e := overOverEquivalence (R := R) U Z
+    let e := Site.overOverEquivalence (R := R) U Z
     let τ : ((free A : SheafOfModules.{u} (R.over U)).over Z).GeneratingSections :=
       (free.generatingSections (R := R.over U) A).map (overFunctor (R.over U) Z) (by rfl)
     let σ := τ.map e.inverse (Iso.refl (unit (R.over Z.left)))
     have hfin : Finite σ.I := inferInstanceAs (Finite A)
     have h2 := (hW Z.left hZ).2 _ σ hfin
-      (e.inverse.map (φ.over Z) ≫ (overOverIso M U Z).hom)
+      (e.inverse.map (φ.over Z) ≫ (Site.overOverIso M U Z).hom)
     have h3 : (kernel (e.inverse.map (φ.over Z))).IsFiniteType :=
       isFiniteType_of_iso.{u}
-        (M := kernel (e.inverse.map (φ.over Z) ≫ (overOverIso M U Z).hom))
+        (M := kernel (e.inverse.map (φ.over Z) ≫ (Site.overOverIso M U Z).hom))
         (N := kernel (e.inverse.map (φ.over Z)))
         (kernel.mapIso _ (e.inverse.map (φ.over Z))
-          (Iso.refl _) (overOverIso M U Z).symm (by simp))
+          (Iso.refl _) (Site.overOverIso M U Z).symm (by simp))
     have h4 : (e.inverse.obj (kernel (φ.over Z))).IsFiniteType :=
       isFiniteType_of_iso.{u} (PreservesKernel.iso e.inverse (φ.over Z)).symm
     exact isFiniteType_of_overOverEquivalence_inverse U Z h4
@@ -195,14 +197,14 @@ theorem isCoherentOn_of_mono {M P : SheafOfModules.{u} R} [SheafOfModules.IsCohe
   intro W' hW'
   have := hft
   let Z : Over W := Over.mk (homOfLE hW')
-  let e := overOverEquivalence (R := R) W Z
+  let e := Site.overOverEquivalence (R := R) W Z
   have hMZ : ((M.over W).over Z).IsFiniteType := isFiniteType_over_of_isFiniteType Z
   have hMZ' : (e.inverse.obj ((M.over W).over Z)).IsFiniteType :=
     isFiniteType_overOverEquivalence_inverse_obj W Z hMZ
-  have hft' : (M.over W').IsFiniteType := isFiniteType_of_iso.{u} (overOverIso M W Z)
+  have hft' : (M.over W').IsFiniteType := isFiniteType_of_iso.{u} (Site.overOverIso M W Z)
   have hmono : Mono (ι.over Z) := over_mono ι Z
   let ι' : M.over W' ⟶ P.over W' :=
-    (overOverIso M W Z).inv ≫ e.inverse.map (ι.over Z) ≫ (overOverIso P W Z).hom
+    (Site.overOverIso M W Z).inv ≫ e.inverse.map (ι.over Z) ≫ (Site.overOverIso P W Z).hom
   have : Mono ι' := by
     have : Mono (e.inverse.map (ι.over Z)) := inferInstance
     exact mono_comp _ _

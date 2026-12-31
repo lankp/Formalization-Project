@@ -93,7 +93,7 @@ instance evalRsPreservesFiniteColimits {U V : Cᵒᵖ} (a : V ⟶ U) :
 
 /-- The derived category of presheaves of `O`-modules, with morphisms in the universe of the
 modules. -/
-noncomputable instance derivedPresheafCategory :
+noncomputable scoped instance derivedPresheafCategory :
     HasDerivedCategory.{max u v r w} (PresheafOfModules.{max u v r w} O) :=
   letI : IsGrothendieckAbelian.{max u v r w} (PresheafOfModules.{max u v r w} O) :=
     DCAG.SheafOfModules.presheafModulesGrothendieck.{u, v, r, w} O

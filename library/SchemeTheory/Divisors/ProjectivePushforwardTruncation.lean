@@ -19,7 +19,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.OnSpaceMonoidal
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification
 public import Preliminaries.ModulesOnSites.Sheaf.TensorExteriorSymmetricAlgebras
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TwistSectionRing
 public import Preliminaries.SheavesOfModules.ProjTwistFunctor.TensorExact

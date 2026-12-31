@@ -6,7 +6,6 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Naturality
 public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
 public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic

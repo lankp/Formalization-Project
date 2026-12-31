@@ -71,9 +71,6 @@ noncomputable def tensorRestrictScalarsEquiv (S : Type u) [CommRing S] [Algebra 
           Type u)) :=
   TensorProduct.congr (restrictScalarsSelfEquiv R S) (LinearEquiv.refl R (A : Type u))
 
--- needed: the structure fields of `tensorEquivExtendScalars` are only definitionally the
--- required maps once `restrictScalars`/`extendScalars` are unfolded past the default transparency
-set_option backward.isDefEq.respectTransparency false in
 /-- The `S`-linear transport `S ⊗[R] A ≃ₗ[S] (extendScalars (algebraMap R S)).obj A`,
 identifying the ambient base change with the genuine functorial one. -/
 noncomputable def tensorEquivExtendScalars (S : Type u) [CommRing S] [Algebra R S]
@@ -86,13 +83,14 @@ noncomputable def tensorEquivExtendScalars (S : Type u) [CommRing S] [Algebra R 
   map_smul' := by
     intro c x
     induction x using TensorProduct.inductionOn with
-    | tmul s a =>
-        rw [TensorProduct.smul_tmul']
-        change tensorRestrictScalarsEquiv S A ((c * s) ⊗ₜ[R] a)
-          = c • tensorRestrictScalarsEquiv S A (s ⊗ₜ[R] a)
-        simp only [tensorRestrictScalarsEquiv, TensorProduct.congr_tmul, LinearEquiv.refl_apply,
-          restrictScalarsSelfEquiv, LinearEquiv.coe_mk]
-        rw [TensorProduct.smul_tmul']; rfl
-    | add x y hx hy => rw [map_add, smul_add, map_add, hx, hy, smul_add]
+    | tmul s a => exact congrArg (tensorRestrictScalarsEquiv S A) (TensorProduct.smul_tmul' c s a)
+    | add x y hx hy =>
+        let e := tensorRestrictScalarsEquiv S A
+        have h : c • (show (ModuleCat.extendScalars (algebraMap R S)).obj A from e x) +
+            c • (show (ModuleCat.extendScalars (algebraMap R S)).obj A from e y) =
+              c • (show (ModuleCat.extendScalars (algebraMap R S)).obj A from e x + e y) :=
+          (smul_add c _ _).symm
+        exact (congrArg e (smul_add c x y)).trans ((map_add e _ _).trans
+          ((congrArg₂ (· + ·) hx hy).trans (h.trans (congrArg (c • ·) (map_add e x y).symm))))
 
 end DCAG.TorOneBaseChange

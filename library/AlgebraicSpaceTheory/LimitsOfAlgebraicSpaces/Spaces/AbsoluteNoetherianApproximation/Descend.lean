@@ -220,6 +220,53 @@ variable (hD : ∀ j, IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal (
   (hDqc : ∀ j, IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal (D.obj j))
   (hDqs : ∀ j, IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal (D.obj j))
 
+/-- An étale morphism from a quasi-compact and quasi-separated scheme to a limit of algebraic spaces
+is the base change of a morphism of finite presentation to one of the stages. -/
+private theorem exists_isFinitePresentation_isPullback_of_isEtale_of_isAbsolutelyQuasiSeparated
+    {B : BigFppfSite}
+    {I : Type u} [Preorder I]
+    {D : Iᵒᵖ ⥤ (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u}
+    [IsDirected I fun (x1 x2 : I) ↦ x1 ≤ x2]
+    (hD : ∀ (j : Iᵒᵖ), IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal (D.obj j))
+    (hAff : ∀ {j j' : Iᵒᵖ} (e : j ⟶ j'),
+      IsAffineHom B (⊤_ Scheme.{u}) B.contains_terminal (D.map e))
+    (hDqc : ∀ (j : Iᵒᵖ), IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal (D.obj j))
+    (hDqs : ∀ (j : Iᵒᵖ),
+      IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal (D.obj j))
+    [Nonempty I]
+    (hconv : SiteContainsBaseChangeLimits B (⊤_ Scheme.{u}) B.contains_terminal D)
+    (hlim : IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal (limit D))
+    {W : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal}
+    [CompactSpace ↥((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).obj W)]
+    {g : yoneda.obj W ⟶ limit D} (hg : IsEtale B (⊤_ Scheme.{u}) B.contains_terminal g)
+    (hlimqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal (limit D))
+    (hW : IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal (yoneda.obj W))
+    (hWqs' : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal (yoneda.obj W)) :
+    ∃ (i₀ : I) (Z₀ : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u)
+      (h₀ : Z₀ ⟶ D.obj (op i₀)) (a : yoneda.obj W ⟶ Z₀),
+      IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal Z₀ ∧
+        IsFinitePresentation B (⊤_ Scheme.{u}) B.contains_terminal h₀ ∧
+          IsPullback a g h₀ (limit.π D (op i₀)) := by
+  obtain ⟨⟨i₀⟩, Y₀, hY₀, hY₀fp, ⟨φ⟩⟩ :=
+    exists_model_of_finitePresentation_of_siteContainsBaseChangeLimits B
+      (⊤_ Scheme.{u}) B.contains_terminal
+      D hD hAff hDqc hDqs hconv hlim (Over.mk g) hW
+      ⟨isLocallyOfFinitePresentation_of_isEtale B (⊤_ Scheme.{u}) B.contains_terminal hg,
+        isQuasiCompact_of_isQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal hlim hlimqs
+          (isQuasiCompact_yoneda_of_compact B (⊤_ Scheme.{u}) B.contains_terminal W inferInstance)
+            _,
+        isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B
+          (⊤_ Scheme.{u}) B.contains_terminal hW hWqs' _⟩
+  refine ⟨i₀, Y₀.left, Y₀.hom, φ.hom.left ≫ pullback.fst Y₀.hom (limit.π D (op i₀)), hY₀, hY₀fp,
+    (IsPullback.of_hasPullback Y₀.hom (limit.π D (op i₀))).of_iso
+      ((Over.forget _).mapIso φ).symm (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_⟩
+  · simp
+  · have := Over.w φ.inv
+    simp only [Over.mk_hom, Over.pullback_obj_hom] at this
+    simp [this]
+  · simp
+  · simp
+
 include hD hAff hDqc hDqs in
 /-- A quasi-compact and quasi-separated scheme `W` étale over the limit of the `U_i` is the base
 change of an algebraic space of finite presentation over some `U_{i₀}`. -/
@@ -248,25 +295,9 @@ theorem exists_isFinitePresentation_isPullback_of_isEtale [Nonempty I]
   have hWqs' : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal (yoneda.obj W) :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B (⊤_ Scheme.{u}) B.contains_terminal _
       ⟨W, hWqs, ⟨Functor.RepresentableBy.yoneda W⟩⟩
-  obtain ⟨⟨i₀⟩, Y₀, hY₀, hY₀fp, ⟨φ⟩⟩ :=
-    exists_model_of_finitePresentation_of_siteContainsBaseChangeLimits B
-      (⊤_ Scheme.{u}) B.contains_terminal
-      D hD hAff hDqc hDqs hconv hlim (Over.mk g) hW
-      ⟨isLocallyOfFinitePresentation_of_isEtale B (⊤_ Scheme.{u}) B.contains_terminal hg,
-        isQuasiCompact_of_isQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal hlim hlimqs
-          (isQuasiCompact_yoneda_of_compact B (⊤_ Scheme.{u}) B.contains_terminal W inferInstance)
-            _,
-        isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B
-          (⊤_ Scheme.{u}) B.contains_terminal hW hWqs' _⟩
-  refine ⟨i₀, Y₀.left, Y₀.hom, φ.hom.left ≫ pullback.fst Y₀.hom (limit.π D (op i₀)), hY₀, hY₀fp,
-    (IsPullback.of_hasPullback Y₀.hom (limit.π D (op i₀))).of_iso
-      ((Over.forget _).mapIso φ).symm (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_⟩
-  · simp
-  · have := Over.w φ.inv
-    simp only [Over.mk_hom, Over.pullback_obj_hom] at this
-    simp [this]
-  · simp
-  · simp
+  exact exists_isFinitePresentation_isPullback_of_isEtale_of_isAbsolutelyQuasiSeparated hD hAff
+      hDqc hDqs hconv hlim hg
+      hlimqs hW hWqs'
 
 variable (hlim : IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal (limit D))
   {i₀ : I} {Z₀ : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u}
@@ -405,10 +436,8 @@ theorem exists_etaleSchemeSystem_of_isLimit
       (∀ j, IsPullback (yoneda.map (wπ.app j)) gW (g.app j) (uπ.app (op j.unop.1))) ∧
       Nonempty (IsLimit ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).mapCone
         (Cone.mk W wπ))) := by
-  have hlim : IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal (limit D) :=
-    isAlgebraicSpace_limit_of_siteContainsBaseChangeLimits B
-      (⊤_ Scheme.{u}) B.contains_terminal D hconv hD hAff
-      hDqc
+  have hlim := isAlgebraicSpace_limit_of_siteContainsBaseChangeLimits B (⊤_ Scheme.{u})
+    B.contains_terminal D hconv hD hAff hDqc
   let e : Y ≅ limit D := huπ.conePointUniqueUpToIso (limit.isLimit D)
   have he j : e.hom ≫ limit.π D j = uπ.app j := huπ.conePointUniqueUpToIso_hom_comp _ j
   have hEt := isEtale_comp B (⊤_ Scheme.{u}) B.contains_terminal hgW
@@ -431,14 +460,11 @@ theorem exists_etaleSchemeSystem_of_isLimit
   exact ⟨k, exists_etaleSchemeSystem_of_stages D hconv hAff hDft uπ W gW k _
     (baseChangeOverProj B (⊤_ Scheme.{u}) B.contains_terminal _ t h₀)
     (fun {j j'} f ↦ isPullback_baseChangeOverMap B (⊤_ Scheme.{u}) B.contains_terminal (t.app j)
-      (t.app j') _
-      ((t.naturality f).trans (Category.comp_id _)) h₀)
+      (t.app j') _ ((t.naturality f).trans (Category.comp_id _)) h₀)
     (fun j ↦ hrep₂ _ (h₂k.trans j.unop.2))
     (fun j ↦ isQuasiCompactSpace_pullback B (⊤_ Scheme.{u}) B.contains_terminal (t.app j) h₀ (hD _)
-      (hD _)
-      (hDqc _) (isQuasiCompactSpace_source_of_isQuasiCompact B (⊤_ Scheme.{u}) B.contains_terminal
-        (hD _) (hDqc _)
-        hfp.2.1) (hDqs _))
+      (hD _) (hDqc _) (isQuasiCompactSpace_source_of_isQuasiCompact B (⊤_ Scheme.{u})
+        B.contains_terminal (hD _) (hDqc _) hfp.2.1) (hDqs _))
     (fun j ↦ hEt₁ _ (h₁k.trans j.unop.2)) c hc (fun j ↦ (hcart j).w) hcart⟩
 
 end AlgebraicGeometry.Space

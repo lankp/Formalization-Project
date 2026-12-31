@@ -29,12 +29,6 @@ Let `p : X ⟶ S` be a morphism of schemes and let `h : T ⟶ X` be étale. For 
 * `AlgebraicGeometry.Scheme.Hom.isIso_relativeDifferentialsMap_of_etale_eq`: for an étale `h` and
   any `q` with `h ≫ p = q`, the canonical map `h^*Ω_{X/S} ⟶ Ω_{T/S}` is an isomorphism.
 
-## Implementation notes
-
-Naturality of the family in `T` is given by the identity and composition laws of the canonical
-maps, `AlgebraicGeometry.relativeDifferentialsMap_id_overBase` and
-`AlgebraicGeometry.relativeDifferentialsMap_comp_overBase`, stated for morphisms of `Over S`.
-
 ## References
 
 * [Stacks Project, Tag 04BX](https://stacks.math.columbia.edu/tag/04BX), the étale localization

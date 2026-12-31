@@ -25,6 +25,16 @@ namespace DCAG.Cohomology
 
 universe w u
 
+/-- A functor isomorphic to the identity does not change the homology of a complex. -/
+def mapHomotopyCategoryHomologyIso {A : Type*} [Category* A] [Abelian A] {G : A ⥤ A} [G.Additive]
+    (e : G ≅ 𝟭 A) (c : ComplexShape ℤ) (q : ℤ) :
+    G.mapHomotopyCategory c ⋙ HomotopyCategory.homologyFunctor A c q ≅
+      HomotopyCategory.homologyFunctor A c q :=
+  let hA := HomotopyCategory.homologyFunctor A c q
+  let eId : G.mapHomotopyCategory c ≅ (𝟭 A).mapHomotopyCategory c := mapHomotopyCategoryIso e c
+  Functor.isoWhiskerRight eId hA ≪≫
+    Functor.isoWhiskerRight (Functor.mapHomotopyCategoryIdIso A c) hA ≪≫ Functor.leftUnitor hA
+
 /-- The sheafification of the `q`-th homology presheaf of a complex of sheaves of modules is its
 `q`-th homology sheaf. -/
 def sheafificationHomologyIso {C : Type u} [SmallCategory C]
@@ -50,11 +60,9 @@ def sheafificationHomologyIso {C : Type u} [SmallCategory C]
     have := adj.leftAdjoint_preservesColimits.{0, 0}
     exact ⟨fun _ _ _ ↦ inferInstance⟩
   haveI : a.Additive := rightExactFunctor_le_additiveFunctor _ _ a ‹PreservesFiniteColimits a›
-  haveI : PreservesFiniteLimits a := inferInstance
   let Fmap := F.mapHomotopyCategory c
   let amap := a.mapHomotopyCategory c
-  let eL : ((Fmap ⋙ DerivedCategory.Qh) ⋙ HqP) ⋙ a ≅
-      Fmap ⋙ ((DerivedCategory.Qh ⋙ HqP) ⋙ a) :=
+  let eL : ((Fmap ⋙ DerivedCategory.Qh) ⋙ HqP) ⋙ a ≅ Fmap ⋙ ((DerivedCategory.Qh ⋙ HqP) ⋙ a) :=
     Functor.isoWhiskerRight (Functor.associator Fmap DerivedCategory.Qh HqP) a ≪≫
       Functor.associator Fmap (DerivedCategory.Qh ⋙ HqP) a
   let eFactor : (DerivedCategory.Qh ⋙ HqP) ⋙ a ≅ hP ⋙ a :=
@@ -62,21 +70,13 @@ def sheafificationHomologyIso {C : Type u} [SmallCategory C]
   let eH : Fmap ⋙ (hP ⋙ a) ≅ Fmap ⋙ (amap ⋙ hA) :=
     Functor.isoWhiskerLeft Fmap (by simpa [amap, hP, hA, c] using homotopyHomologyIso a q)
   let eComp : Fmap ⋙ (amap ⋙ hA) ≅ (F ⋙ a).mapHomotopyCategory c ⋙ hA :=
-    (Functor.associator Fmap amap hA).symm ≪≫
-      (by
-        simpa [Fmap, amap] using
-          Functor.isoWhiskerRight
+    (Functor.associator Fmap amap hA).symm ≪≫ (by
+        simpa [Fmap, amap] using Functor.isoWhiskerRight
             (Functor.mapHomotopyCategoryCompIso (Iso.refl (F ⋙ a)) c) hA)
-  have hCounit : IsIso adj.counit := by
-    rw [NatTrans.isIso_iff_isIso_app]
-    exact fun G ↦ Adjunction.instIsIsoAppCounitOfFullOfFaithful adj G
-  let e₀ := asIso adj.counit
-  let eF : F ⋙ a ≅ 𝟭 A := e₀
-  let eHF : (F ⋙ a).mapHomotopyCategory c ⋙ hA ≅ hA := by
-    let eId : (F ⋙ a).mapHomotopyCategory c ≅ (𝟭 A).mapHomotopyCategory c :=
-      mapHomotopyCategoryIso eF c
-    exact Functor.isoWhiskerRight eId hA ≪≫
-      Functor.isoWhiskerRight (Functor.mapHomotopyCategoryIdIso A c) hA ≪≫ Functor.leftUnitor hA
-  exact eL ≪≫ Functor.isoWhiskerLeft Fmap eFactor ≪≫ eH ≪≫ eComp ≪≫ eHF
+  have hCounit : IsIso adj.counit := (NatTrans.isIso_iff_isIso_app _).2 fun G ↦
+    Adjunction.instIsIsoAppCounitOfFullOfFaithful adj G
+  let eF : F ⋙ a ≅ 𝟭 A := @asIso _ _ _ _ adj.counit hCounit
+  exact eL ≪≫ Functor.isoWhiskerLeft Fmap eFactor ≪≫ eH ≪≫ eComp ≪≫
+    mapHomotopyCategoryHomologyIso eF c q
 
 end DCAG.Cohomology

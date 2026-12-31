@@ -73,7 +73,7 @@ needs the full AxiomMath build.
 #print axioms
     AlgebraicGeometry.Space.SheafHomBaseChangeCounterexample.subsingleton_hom_quotientDerived_shift
 #print axioms AlgebraicGeometry.Space.SheafHomBaseChangeCounterexample.isLE_sheafHom_quotientDerived
-#print axioms AlgebraicGeometry.Space.SheafHomBaseChangeCounterexample.isGE_sheafHom_quotientDerived
+#print axioms AlgebraicGeometry.Space.SheafHomBaseChangeCounterexample.instIsGESheafHomQuotientDerived
 #print axioms
     AlgebraicGeometry.Space.SheafHomBaseChangeCounterexample.qcohDerived_sheafHom_quotientDerived
 #print axioms
@@ -98,7 +98,7 @@ needs the full AxiomMath build.
 #print axioms AlgebraicGeometry.Space.SheafHomBaseChangeCounterexample.not_isZero_unit
 #print axioms
     AlgebraicGeometry.Space.SheafHomBaseChangeCounterexample.nonempty_homology_pullback_sheafHomQuotientDerived_iso
-#print axioms DCAG.AlgebraicSpace.quotientDerived_mem_Dqc
+#print axioms DCAG.AlgebraicSpace.dqc_quotientDerived
 #print axioms DCAG.AlgebraicSpace.not_isIso_sheafHomPullbackMap_of_sq_eq_zero
 #print axioms DCAG.AlgebraicSpace.not_isIso_qcHomPullbackMap_of_sq_eq_zero
 #print axioms DCAG.AlgebraicSpace.exists_contains_spec_dualNumberRing_and_spec_field
@@ -155,13 +155,13 @@ needs the full AxiomMath build.
 -- (`FourierMukaiTheory/IntegralTransform/Kernels/BoundedCoherentTransform.lean`)
 #print axioms DCAG.IntegralTransform.instCommShiftTransformDb
 #print axioms DCAG.IntegralTransform.transformDbMap
-#print axioms DCAG.IntegralTransform.commShift_transformDbMap
+#print axioms DCAG.IntegralTransform.instCommShiftTransformDbMap
 #print axioms DCAG.IntegralTransform.transformDbBicone
 #print axioms DCAG.IntegralTransform.diagDbTrans
 -- (`FourierMukaiTheory/IntegralTransform/Kernels/DiagonalShift.lean`)
-#print axioms DCAG.IntegralTransform.commShift_tensorRightUnitor
+#print axioms DCAG.IntegralTransform.instCommShiftTensorRightUnitor
 #print axioms DCAG.IntegralTransform.diagTransLeft
-#print axioms DCAG.IntegralTransform.commShift_diagTransLeft
+#print axioms DCAG.IntegralTransform.instCommShiftDiagTransLeft
 #print axioms DCAG.IntegralTransform.isIso_diagTransLeft_app
 -- (`FourierMukaiTheory/IntegralTransform/Kernels/DiagonalCounit.lean`)
 #print axioms DCAG.IntegralTransform.diagTransLeft_app
@@ -170,11 +170,11 @@ needs the full AxiomMath build.
 #print axioms DCAG.IntegralTransform.diagCompositeIso_hom_comp_counit
 -- (`FourierMukaiTheory/IntegralTransform/Kernels/DiagonalSum.lean`)
 #print axioms DCAG.IntegralTransform.diagSumAdjunction
-#print axioms DCAG.IntegralTransform.commShift_diagSumAut_hom
+#print axioms DCAG.IntegralTransform.instCommShiftDiagSumAutHom
 #print axioms DCAG.IntegralTransform.diagSumBaseAdjunction_unit
 #print axioms DCAG.IntegralTransform.diagSumAdjunction_unit_comp
 #print axioms DCAG.IntegralTransform.diagCompositeIso
-#print axioms DCAG.IntegralTransform.commShift_diagCompositeIso_hom
+#print axioms DCAG.IntegralTransform.instCommShiftDiagCompositeIsoHom
 #print axioms DCAG.IntegralTransform.diagSumAdjunction_unit_ne
 -- (`FourierMukaiTheory/IntegralTransform/Kernels/DiagonalSumCounit.lean`)
 #print axioms DCAG.IntegralTransform.diagSumAdjunction_counit_components
@@ -200,14 +200,14 @@ needs the full AxiomMath build.
 #print axioms DCAG.IntegralTransform.perf_isRelativelyPerfect_diagSum
 #print axioms DCAG.IntegralTransform.exists_adjunction_unit_ne
 -- (`FourierMukaiTheory/IntegralTransform/Kernels/ProjectionShift.lean`)
-#print axioms DCAG.IntegralTransform.commShift_pullTensorFlipIso
+#print axioms DCAG.IntegralTransform.instCommShiftPullTensorFlipIso
 #print axioms DCAG.IntegralTransform.projNatLeft
-#print axioms DCAG.IntegralTransform.commShift_projNatLeft
+#print axioms DCAG.IntegralTransform.instCommShiftProjNatLeft
 #print axioms DCAG.IntegralTransform.isIso_projNatLeft_app
 -- (`FourierMukaiTheory/IntegralTransform/Kernels/ShiftedKernel.lean`)
-#print axioms DCAG.IntegralTransform.commShift_spanTransformShiftIso
+#print axioms DCAG.IntegralTransform.instCommShiftSpanTransformShiftIso
 #print axioms DCAG.IntegralTransform.diagShiftTrans
-#print axioms DCAG.IntegralTransform.commShift_diagShiftTrans
+#print axioms DCAG.IntegralTransform.instCommShiftDiagShiftTrans
 #print axioms DCAG.IntegralTransform.isIso_diagShiftTrans_app
 -- (`library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/SmoothProduct.lean`)
 #print axioms DCAG.RelativelyPerfect.isRegularSpace_of_isSmoothHom_schemeSpace

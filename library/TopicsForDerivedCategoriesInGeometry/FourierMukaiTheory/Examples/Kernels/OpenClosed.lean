@@ -75,7 +75,6 @@ namespace DCAG.Examples
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -125,7 +124,8 @@ theorem cohomologySupportedOn_push_openPointsSubspaceHom
     (A : D B S hS (openPointsSubspace B S hS _ V hV.isOpen)) :
     CohomologySupportedOn B S hS X.1 X.2 V
       ((push (openPointsSubspaceHom B S hS _ V hV.isOpen)).obj A) :=
-  WeakApproximability.push_supported V (openPointsSubspaceHom B S hS _ V hV.isOpen) hV.isClosed
+  WeakApproximability.cohomologySupportedOn_push V (openPointsSubspaceHom B S hS _ V hV.isOpen)
+    hV.isClosed
     ((AlgebraicSpace.cohomologySupportedOn_iff_supp_subset _ _ _).2 fun q _ ↦
       (Openness.range_ptsMap_openPointsSubspaceHom V hV.isOpen).subset ⟨q, rfl⟩)
 
@@ -144,7 +144,7 @@ theorem perf_partObj (hX : IsQuasiCompactSpace B S hS X.1) : Perf X (partObj hV.
   by_cases hx : x.point ∈ V
   · obtain ⟨e⟩ := nonempty_pull_partObj_iso hV x hx
     exact Perfectness.dbqc_of_iso e.symm (Elliptic.dbCoh_structureObj _).1
-  · exact (DbCoh_of_isZero (isZero_pull_partObj hV x hx)).1
+  · exact (dbCoh_of_isZero (isZero_pull_partObj hV x hx)).1
 
 /-! ### The locus of a kernel over a base with two parts -/
 

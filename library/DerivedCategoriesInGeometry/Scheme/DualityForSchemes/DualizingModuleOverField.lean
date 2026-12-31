@@ -11,7 +11,6 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Deri
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.NormalizedDualizingTransitivity
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
 
 /-!

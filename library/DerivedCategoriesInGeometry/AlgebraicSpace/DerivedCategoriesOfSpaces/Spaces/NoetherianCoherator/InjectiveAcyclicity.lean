@@ -44,8 +44,6 @@ on an affine étale chart of `X`.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

@@ -102,7 +102,6 @@ open DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -167,9 +166,9 @@ theorem cmp_ex_unit {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))}
           ¬ ∀ A, diagCounit f A.obj ≫ (adj.unit.app A).hom =
             (transformOverMap f f u).app A.obj ≫ (κ.hom.app A).hom := by
   obtain ⟨hf, ζ, _, h⟩ := exists_natTrans_shift_one_ne_of_isCurve π
-  exact ⟨isStableUnderShift_dbCoh _, preservesDbCoh_diagSum hf 1,
+  exact ⟨instIsStableUnderShiftDbCoh _, preservesDbCoh_diagSum hf 1,
     preservesDbCoh_diagSum hf (-1), preservesDbCoh_diagCompositeKernel hf 1 (-1),
-    diagCompositeIso hf 1 (-1) (by simp), commShift_diagCompositeIso_hom hf _ _ _,
+    diagCompositeIso hf 1 (-1) (by simp), instCommShiftDiagCompositeIsoHom hf _ _ _,
     isDiagCompositeIso_diagCompositeIso hf _, diagSumAdjunction hf ζ,
     commShift_diagSumAdjunction hf, fun u hu ↦ diagSumAdjunction_unit_ne hf ζ h u
       ((eq_diagDbIso_inv_comp_iff hf _ _ _ u).2 hu)⟩
@@ -220,12 +219,12 @@ theorem cmp_rem_enhanced_counit_not_from_kernels {k : Type u} [Field k]
           ¬ ∀ A, (κ'.hom.app A).hom ≫ (adj.counit.app A).hom =
             (transformOverMap f f v).app A.obj ≫ diagCounit f A.obj := by
   obtain ⟨hf, ζ, _, h⟩ := exists_natTrans_shift_one_ne_of_isCurve π
-  exact ⟨isStableUnderShift_dbCoh _, preservesDbCoh_diagSum hf 1,
+  exact ⟨instIsStableUnderShiftDbCoh _, preservesDbCoh_diagSum hf 1,
     preservesDbCoh_diagSum hf (-1), preservesDbCoh_diagCompositeKernel hf 1 (-1),
     preservesDbCoh_diagCompositeKernel hf (-1) 1,
-    diagCompositeIso hf 1 (-1) (by simp), commShift_diagCompositeIso_hom hf _ _ _,
+    diagCompositeIso hf 1 (-1) (by simp), instCommShiftDiagCompositeIsoHom hf _ _ _,
     isDiagCompositeIso_diagCompositeIso hf _, diagCompositeIso hf (-1) 1 (by simp),
-    commShift_diagCompositeIso_hom hf _ _ _,
+    instCommShiftDiagCompositeIsoHom hf _ _ _,
     isDiagCompositeIso_diagCompositeIso hf _, ζ, diagSumAdjunction hf ζ,
     shift_app_eq_neg_app_shift ζ,
     commShift_diagSumAdjunction hf,
@@ -265,13 +264,13 @@ theorem cmp_rem_enhanced_tau_not_from_kernels {k : Type u} [Field k]
         ∀ v : diagSumKernel f (-1) ⟶ diagSumKernel f (-1),
           ¬ ∀ A, (τ.hom.app A).hom = (transformOverMap f f v).app A.obj := by
   obtain ⟨hf, ζ, _, h⟩ := exists_natTrans_shift_one_ne_of_isCurve π
-  exact ⟨isStableUnderShift_dbCoh _, preservesDbCoh_diagSum hf 1,
+  exact ⟨instIsStableUnderShiftDbCoh _, preservesDbCoh_diagSum hf 1,
     preservesDbCoh_diagSum hf (-1), preservesDbCoh_diagCompositeKernel hf 1 (-1),
-    diagCompositeIso hf 1 (-1) (by simp), commShift_diagCompositeIso_hom hf _ _ _,
+    diagCompositeIso hf 1 (-1) (by simp), instCommShiftDiagCompositeIsoHom hf _ _ _,
     isDiagCompositeIso_diagCompositeIso hf _, diagSumBaseAdjunction hf,
     diagSumAdjunction hf ζ, diagSumAut hf ζ,
-    commShift_diagSumBaseAdjunction hf, commShift_diagSumAdjunction hf,
-    commShift_diagSumAut_hom hf ζ, diagSumAdjunction_unit_eq hf ζ,
+    instCommShiftDiagSumBaseAdjunction hf, commShift_diagSumAdjunction hf,
+    instCommShiftDiagSumAutHom hf ζ, diagSumAdjunction_unit_eq hf ζ,
     diagSumAdjunction_counit_eq hf ζ,
     exists_diagCounit_comp_diagSumBaseAdjunction_unit_eq hf,
     fun u hu ↦ diagSumAdjunction_unit_ne hf ζ h u
@@ -298,11 +297,11 @@ theorem cmp_rem_enhanced_kernels_do_not_determine {k : Type u} [Field k]
     (diagSumAdjunction hf ζ).unit :=
     fun hu ↦ diagSumAdjunction_unit_ne hf ζ h _
       (hu.symm.trans (diagSumBaseAdjunction_unit hf))
-  exact ⟨isStableUnderShift_dbCoh _, preservesDbCoh_diagSum hf
+  exact ⟨instIsStableUnderShiftDbCoh _, preservesDbCoh_diagSum hf
     1,
     preservesDbCoh_diagSum hf (-1),
     diagSumBaseAdjunction hf, diagSumAdjunction hf ζ,
-    commShift_diagSumBaseAdjunction hf,
+    instCommShiftDiagSumBaseAdjunction hf,
       commShift_diagSumAdjunction hf, h₁,
     fun h₂ ↦ h₁ (congr_arg Adjunction.unit (Adjunction.ext_counit h₂)),
     fun h₂ ↦ h₁ (Adjunction.unit_eq_of_conjugateEquiv_eq _ _ h₂)⟩

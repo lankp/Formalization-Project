@@ -152,8 +152,8 @@ theorem unitHomOfTerminal_val_app {W : X.C} (F : Mod (X.over W).O)
   change F.val.map _ s = s
   have hid : (Over.homMk (Over.mk (𝟙 W)).hom : Over.mk (𝟙 W) ⟶ Over.mk (𝟙 W)).op = 𝟙 _ :=
     Quiver.Hom.unop_inj (Over.OverMorphism.ext (by simp))
-  rw [hid, PresheafOfModules.map_id]
-  rfl
+  rw [hid]
+  simp [PresheafOfModules.map_id]
 
 omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [∀ W : X.C, HasSheafify (X.J.over W) AddCommGrpCat.{u}]
@@ -182,8 +182,7 @@ theorem iso_hom_f_val_app_inv_f {C : Type u} [Category.{v} C] {J : GrothendieckT
     (n : ℤ) (V : Cᵒᵖ) (z : (L.X n).val.obj V) :
     (e.hom.f n).val.app V ((e.inv.f n).val.app V z) = z := by
   change ((e.inv ≫ e.hom).f n).val.app V z = z
-  rw [e.inv_hom_id]
-  rfl
+  simp [e.inv_hom_id]
 
 /-- The section of the restricted total tensor complex over the final object of `C/W` attached
 to a section over `W` is the one the comparison `tensorComplexOverIso` produces from finitely many

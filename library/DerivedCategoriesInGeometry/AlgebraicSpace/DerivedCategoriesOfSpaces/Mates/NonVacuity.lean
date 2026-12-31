@@ -20,7 +20,7 @@ Non-vacuity for GL26 Lemma 2.13 and Lemmas 7.19, 7.20, 7.21 over algebraic space
 * The category `Sp` of quasi-compact quasi-separated algebraic spaces is not empty: over an affine,
   locally Noetherian base scheme `S` (e.g. `Spec k`) it contains the base space (`baseSp`).
   `dqcPullPushData` carries no hypothesis, and `D_qc(X)` contains a
-  zero object (`AlgebraicSpace.Dqc_of_isZero`).
+  zero object (`AlgebraicSpace.dqc_of_isZero`).
 * For every `X` in `Sp`, the identity square on `X` is fibered (`isPullback_id`), its edge
   `q = 𝟙` is étale (AxiomMath's `isEtale_of_isIso`), and it is Tor independent (`torIndep_id`,
   since flat implies Tor independent): the hypotheses of `isIso_theta_of_isEtale`,
@@ -55,7 +55,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

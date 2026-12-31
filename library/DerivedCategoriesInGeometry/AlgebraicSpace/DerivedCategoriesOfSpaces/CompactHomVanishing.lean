@@ -104,8 +104,6 @@ instance : (upHomVanishing Q).IsTriangulated where
 
 end CategoryTheory.Pretriangulated
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

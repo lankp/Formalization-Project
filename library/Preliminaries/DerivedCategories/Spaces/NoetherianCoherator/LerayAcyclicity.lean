@@ -6,7 +6,6 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
 public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
@@ -35,8 +34,6 @@ Let `j` and `h` be left exact functors, where `j` preserves injective objects, a
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 

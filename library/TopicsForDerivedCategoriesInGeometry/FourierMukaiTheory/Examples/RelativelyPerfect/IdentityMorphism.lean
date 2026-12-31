@@ -82,7 +82,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -136,13 +135,13 @@ theorem nonVacuity_isRelativelyPerfect (T₀ : BigFppfOver B S hS)
   obtain ⟨hqc, hqs, hét, hfl, hsurj, hoi, hafi⟩ := id_properties X
   have h0 : IsRelativelyPerfect (𝟙 X) (0 : D B S hS X) :=
     isRelativelyPerfect_of_isZero _ (isZero_zero _)
-  have hD0 : Dqc X (0 : D B S hS X) := Dqc_of_isZero (isZero_zero _)
+  have hD0 : Dqc X (0 : D B S hS X) := dqc_of_isZero (isZero_zero _)
   have hcomp : (𝟙 X ≫ 𝟙 X) = 𝟙 X := Category.id_comp _
   have hflat : FlatLocallyRelativelyPerfect (𝟙 X) (0 : D B S hS X) :=
     fun U V p q g _ _ _ _ _ _ _ ↦
       isRelativelyPerfect_of_isZero g (isZero_pull_obj q (isZero_zero _))
   refine ⟨hXqc, hXqs, isQcqsScheme_of_isAffine hT₀,
-    dbqc_push_of_isQuasiCompact_of_isQuasiSeparated (𝟙 X) hqc hqs hXqc (Dbqc_of_isZero
+    dbqc_push_of_isQuasiCompact_of_isQuasiSeparated (𝟙 X) hqc hqs hXqc (dbqc_of_isZero
         (isZero_zero _)),
     pushReflectsBounded_comp_of_factorization (𝟙 X) (𝟙 X) hoi
         hqc

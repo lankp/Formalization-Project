@@ -37,13 +37,13 @@ quasi-coherent cohomology, and represents the global sections.
 
 ## Main results
 
-* `IntegralTransform.Dqc_structureObj`: `𝒪_X ∈ D_qc(X)`: its only nonzero cohomology sheaf is `𝒪_X`,
+* `IntegralTransform.dqc_structureObj`: `𝒪_X ∈ D_qc(X)`: its only nonzero cohomology sheaf is `𝒪_X`,
   which is quasi-coherent (Stacks 03DL(6), AxiomMath's instance
   `SheafOfModules.isQuasicoherentOnSite_unit`).
 * `RelativelyQuasiPerfect.perf_structureObj`: `𝒪_X` is a perfect object of `D(𝒪_X)`.
 * `Examples.Elliptic.dbCoh_structureObj`: `𝒪_X ∈ D^b_coh(X)`: in degree zero, quasi-coherent, and
   perfect hence pseudo-coherent (Stacks 08G8).
-* `Examples.Elliptic.preservesFiniteLimits_globalSectionsAb`: global sections, read in abelian
+* `Examples.Elliptic.instPreservesFiniteLimitsGlobalSectionsAb`: global sections, read in abelian
   groups, are left exact.
 * `Perfectness.dbqc_structureDerived`: `𝒪_X[0] ∈ D^b_qc(X)` (Stacks 03DL(6) for `𝒪_X`,
   `AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule`).
@@ -65,7 +65,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -79,7 +78,7 @@ variable (X : AlgebraicSpaces B S hS)
 
 /-- **`𝒪_X ∈ D_qc(X)`**: its only nonzero cohomology sheaf is `𝒪_X`, which is quasi-coherent
 (Stacks 03DL(6), AxiomMath's instance `SheafOfModules.isQuasicoherentOnSite_unit`). -/
-theorem Dqc_structureObj : Dqc X (structureObj X) := by
+theorem dqc_structureObj : Dqc X (structureObj X) := by
   intro i
   by_cases hi : i = 0
   · subst hi
@@ -166,7 +165,7 @@ theorem dbCoh_structureObj (X : AlgebraicSpaces B S hS) : DbCoh X (structureObj 
   dbCoh_iff.2 ⟨(Perfectness.dbqc_iff _).2
       ⟨⟨0, 0, inferInstanceAs (DerivedCategory.IsGE (structureDerived X) 0),
         inferInstanceAs (DerivedCategory.IsLE (structureDerived X) 0)⟩,
-          Dqc_structureObj X⟩,
+          dqc_structureObj X⟩,
     RingedSite.isPseudoCoherent_of_isPerfect_general _ (RelativelyQuasiPerfect.perf_structureObj X)⟩
 
 end
@@ -180,7 +179,7 @@ attribute [local instance 6000] hasInjectiveResolutions_modules
 variable (X : AlgebraicSpaces B S hS)
 
 /-- Global sections, read in abelian groups, are left exact. -/
-instance preservesFiniteLimits_globalSectionsAb :
+instance instPreservesFiniteLimitsGlobalSectionsAb :
     PreservesFiniteLimits (globalSectionsAb B S hS X) := by
   have := DCAG.Cohomology.SiteModules.preservesFiniteLimits_globalSectionsFunctor_ringUniverse
     (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)

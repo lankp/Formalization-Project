@@ -139,6 +139,28 @@ def grothendieckTopology (𝒮 : BigZariskiSite.{u}) :
     GrothendieckTopology 𝒮.Schemes :=
   𝒮.precoverage.toGrothendieck
 
+private theorem exists_isCovering_tautologicallyEquivalent_openCover_aux {B : BigZariskiSite.{u}}
+    {T : B.Schemes} {S : PreZeroHypercover (B.inclusion.obj T)}
+    [∀ (i : S.I₀), IsOpenImmersion (S.f i)] {V : PreZeroHypercover T} :
+    let E : PreZeroHypercover.{u + 1} T :=
+      { I₀ := S.I₀
+        X := fun i ↦
+          ⟨S.X i, Scheme.size_lt_of_isOpenImmersion (S.f i) T.2⟩
+        f := fun i ↦ ⟨S.f i⟩ }
+    E.CombinatoriallyEquivalent V →
+    S.TautologicallyEquivalent (PreZeroHypercover.map B.inclusion V) := by
+  intro E hcomb
+  rcases hcomb with ⟨⟨a, ha, hfa⟩, b, hb, hfb⟩
+  refine ⟨⟨a, fun i ↦ ?_⟩, b, fun j ↦ ?_⟩
+  · have hi : S.X i = (V.X (a i)).obj := congrArg ObjectProperty.FullSubcategory.obj (ha i)
+    refine ⟨eqToIso hi, ?_⟩
+    change eqToHom hi ≫ (V.f (a i)).hom = S.f i
+    simpa [E, hi] using (congrArg InducedCategory.Hom.hom (hfa i)).symm
+  · have hj : (V.X j).obj = S.X (b j) := congrArg ObjectProperty.FullSubcategory.obj (hb j)
+    refine ⟨eqToIso hj, ?_⟩
+    change eqToHom hj ≫ S.f (b j) = (V.f j).hom
+    simpa [E, hj] using (congrArg InducedCategory.Hom.hom (hfb j)).symm
+
 /-- Every Zariski covering of an object of a big Zariski site
 is tautologically equivalent to a covering belonging to that site. -/
 @[stacks 03WV]
@@ -170,16 +192,7 @@ theorem exists_isCovering_tautologicallyEquivalent_openCover
     · exact ⟨Iso.refl _, U.toPreZeroHypercover.toShrink.w₀ i⟩
     · exact ⟨eqToIso (Presieve.ofArrows_surj _ _ i.2).choose_spec.1.symm,
         U.toPreZeroHypercover.fromShrink.w₀ i⟩
-  · rcases hcomb with ⟨⟨a, ha, hfa⟩, b, hb, hfb⟩
-    refine ⟨⟨a, fun i ↦ ?_⟩, b, fun j ↦ ?_⟩
-    · have hi : S.X i = (V.X (a i)).obj := congrArg ObjectProperty.FullSubcategory.obj (ha i)
-      refine ⟨eqToIso hi, ?_⟩
-      change eqToHom hi ≫ (V.f (a i)).hom = S.f i
-      simpa [E, hi] using (congrArg InducedCategory.Hom.hom (hfa i)).symm
-    · have hj : (V.X j).obj = S.X (b j) := congrArg ObjectProperty.FullSubcategory.obj (hb j)
-      refine ⟨eqToIso hj, ?_⟩
-      change eqToHom hj ≫ S.f (b j) = (V.f j).hom
-      simpa [E, hj] using (congrArg InducedCategory.Hom.hom (hfb j)).symm
+  · exact exists_isCovering_tautologicallyEquivalent_openCover_aux hcomb
 
 end BigZariskiSite
 

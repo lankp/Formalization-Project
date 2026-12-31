@@ -153,6 +153,17 @@ theorem mem_genericStalkImage_iff_of_range_eq {N : SheafOfModules.Submodule (gen
     obtain ⟨s, hs⟩ := (h U _).2 hv
     exact ⟨s, genericValue_eq_iff.2 hs⟩
 
+omit [IsIntegral Z] in
+/-- A function on an affine open is invertible at the points whose prime ideal does not contain
+it. -/
+private theorem mem_basicOpen_of_mem_primeCompl {U : Z.Opens} (hU : IsAffineOpen U) {z : Z}
+    (hz : z ∈ U) {c : Γ(Z, U)} (hc : c ∈ (hU.primeIdealOf ⟨z, hz⟩).asIdeal.primeCompl) :
+    z ∈ Z.basicOpen c := by
+  let : Algebra Γ(Z, U) (Z.presheaf.stalk z) := (Z.presheaf.germ U z hz).hom.toAlgebra
+  have := hU.isLocalization_stalk ⟨z, hz⟩
+  exact (Z.mem_basicOpen c z hz).2 ((IsLocalization.AtPrime.isUnit_to_map_iff
+    (Z.presheaf.stalk z) (hU.primeIdealOf ⟨z, hz⟩).asIdeal c).2 hc)
+
 /-- Let `M` be quasi-coherent and `z` a point of an affine open subset `U`.  An element `v` of `V`
 is given by a section of `M` near `z` if and only if `c v` is given by a section over `U`, for a
 function `c` on `U` that is invertible at `z`. -/
@@ -166,11 +177,7 @@ theorem mem_genericStalkImage_iff [M.IsQuasicoherent] {U : Z.Opens} (hU : IsAffi
   · rintro ⟨W, hW, s, rfl⟩
     let := stalkModule M z
     obtain ⟨t, c, hc, hct⟩ := exists_germ_smul_eq_germ M hU hz (M.presheaf.germ W z hW s)
-    have hc' : z ∈ Z.basicOpen c := by
-      let : Algebra Γ(Z, U) (Z.presheaf.stalk z) := (Z.presheaf.germ U z hz).hom.toAlgebra
-      have := hU.isLocalization_stalk ⟨z, hz⟩
-      exact (Z.mem_basicOpen c z hz).2 ((IsLocalization.AtPrime.isUnit_to_map_iff
-        (Z.presheaf.stalk z) (hU.primeIdealOf ⟨z, hz⟩).asIdeal c).2 hc)
+    have hc' := mem_basicOpen_of_mem_primeCompl hU hz hc
     let i : W ⊓ U ⟶ U := homOfLE inf_le_right
     let i' : W ⊓ U ⟶ W := homOfLE inf_le_left
     have hWU : z ∈ W ⊓ U := ⟨hW, hz⟩

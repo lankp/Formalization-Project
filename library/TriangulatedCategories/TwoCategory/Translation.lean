@@ -174,18 +174,18 @@ transnatural isomorphism `e` is the inverse of `e`. -/
 
 /-- The associator of the underlying functors of three composable 1-morphisms of `Trans` is
 transnatural. -/
-lemma associator_transnat {W X Y Z : TransCat.{v, u}} (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z) :
+lemma isTransnatural_associator {W X Y Z : TransCat.{v, u}} (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z) :
     IsTransnatural ((f ≫ g) ≫ h).ξ (f ≫ (g ≫ h)).ξ
       (Functor.associator f.F g.F h.F).hom :=
   isTransnatural_iff.2 fun c ↦ by simp
 
 /-- The left unitor of the underlying functor of a 1-morphism of `Trans` is transnatural. -/
-lemma leftUnitor_transnat {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
+lemma isTransnatural_leftUnitor {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
     IsTransnatural (𝟙 X ≫ f).ξ f.ξ (Functor.leftUnitor f.F).hom :=
   isTransnatural_iff.2 fun c ↦ by simp
 
 /-- The right unitor of the underlying functor of a 1-morphism of `Trans` is transnatural. -/
-lemma rightUnitor_transnat {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
+lemma isTransnatural_rightUnitor {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
     IsTransnatural (f ≫ 𝟙 Y).ξ f.ξ (Functor.rightUnitor f.F).hom :=
   isTransnatural_iff.2 fun c ↦ by simp
 
@@ -328,7 +328,7 @@ def TwoCellData.ofBicategory : TwoCellData F where
 
 variable (F) in
 /-- The forgetful assignment sends the 2-cell data of the bicategory `Trans` to those of `Cat`. -/
-lemma TwoCellData.ofBicategory_isOverCat : (TwoCellData.ofBicategory F).IsOverCat := by
+lemma TwoCellData.isOverCat_ofBicategory : (TwoCellData.ofBicategory F).IsOverCat := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intros <;> (try refine ⟨?_, ?_, ?_, ?_⟩) <;>
     (try refine ⟨?_, ?_⟩) <;> rfl
 
@@ -395,7 +395,7 @@ statement of [GL26] is the case of the family of categories with translation,
 theorem TwoCellData.existsUnique_isBicategory_isOverCat :
     ∃! D : TwoCellData F, D.IsBicategory ∧ D.IsOverCat :=
   ⟨TwoCellData.ofBicategory F,
-    ⟨TwoCellData.isBicategory_ofBicategory F, TwoCellData.ofBicategory_isOverCat F⟩,
+    ⟨TwoCellData.isBicategory_ofBicategory F, TwoCellData.isOverCat_ofBicategory F⟩,
     fun D hD ↦ D.eq_ofBicategory hD.2⟩
 
 end Uniqueness

@@ -171,8 +171,7 @@ lemma incl_smul_incl {X : Cᵒᵖ} (i n : ι) (y : (P i).obj X) (x : (Q n).obj X
   let _gm := M.gmodule (A := A) (Q := Q) X
   change (DirectSum.of (fun k ↦ ((P k).obj X : Type w)) i y) •
       (DirectSum.of (fun k ↦ ((Q k).obj X : Type w)) n x) = _
-  rw [DirectSum.Gmodule.of_smul_of]
-  rfl
+  exact (DirectSum.Gmodule.of_smul_of ..)
 
 /-- The two scalar actions on the direct sum are compatible. -/
 lemma smul_smul_eq {X : Cᵒᵖ} (r : R.obj X) (a : A.Total X) (m : M.Total X) :

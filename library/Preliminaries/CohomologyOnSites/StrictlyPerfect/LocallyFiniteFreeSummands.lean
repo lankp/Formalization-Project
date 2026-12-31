@@ -1,7 +1,8 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/LocallyFiniteFreeSummandSource.lean,
-StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/LocallyFiniteFreeSummandDerivedHom.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/
+LocallyFiniteFreeSummandDerivedHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; two files in one; docstrings;
 shorter proofs.

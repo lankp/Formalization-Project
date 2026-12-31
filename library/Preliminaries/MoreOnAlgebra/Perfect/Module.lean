@@ -145,6 +145,36 @@ private theorem resolution_isPerfectModule
     exact ⟨(DerivedCategory.singleFunctorIsoCompQ (ModuleCat.{v} R) 0).app
       (ModuleCat.of R M) ≪≫ (asIso (DerivedCategory.Q.map q)).symm⟩
 
+private noncomputable def homologyIsoOfQIsoSingle {R : Type u} [CommRing R] {M : ModuleCat.{v} R}
+    (P : CochainComplex (ModuleCat.{v} R) ℤ)
+    (e : (DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj M ≅ DerivedCategory.Q.obj P)
+    (i : ℤ) : P.homology i ≅ (DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj
+      ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj M) :=
+    ((DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) i).app P).symm ≪≫
+      (DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).mapIso e.symm
+
+private theorem exactAt_of_Q_iso_single {R : Type u} [CommRing R] {M : ModuleCat.{v} R}
+    (P : CochainComplex (ModuleCat.{v} R) ℤ)
+    (e : (DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj M ≅ DerivedCategory.Q.obj P)
+    (i : ℤ) (hi : i ≠ 0) : P.ExactAt i := by
+  rw [HomologicalComplex.exactAt_iff_isZero_homology]
+  apply IsZero.of_iso _ (homologyIsoOfQIsoSingle P e i)
+  rcases lt_or_gt_of_ne hi with hi | hi
+  · exact DerivedCategory.isZero_of_isGE _ 0 i hi
+  · exact DerivedCategory.isZero_of_isLE _ 0 i hi
+
+private noncomputable def truncLEHomologyIso {R : Type u} [CommRing R]
+    (P : CochainComplex (ModuleCat.{v} R) ℤ) (n : ℕ) :
+    (P.truncLE' (ComplexShape.embeddingUpIntLE 0)).homology n ≅ P.homology (-(n : ℤ)) := by
+  let emb := ComplexShape.embeddingUpIntLE 0
+  let C := P.truncLE' emb
+  have : QuasiIsoAt (P.ιTruncLE 0) (-(n : ℤ)) :=
+    P.quasiIsoAt_ιTruncLE 0 (-(n : ℤ)) (by lia)
+  exact (C.extendHomologyIso emb (j := n) (by simp [emb])).symm ≪≫
+    (HomologicalComplex.homologyFunctor _ _ (-(n : ℤ))).mapIso
+      (P.truncLEIso emb).symm ≪≫
+    isoOfQuasiIsoAt (P.ιTruncLE 0) (-(n : ℤ))
+
 /-- A module is perfect if and only if it has a finite resolution by finite projective modules. -/
 @[stacks 066Q]
 theorem isPerfectModule_iff_exists_finite_projective_resolution
@@ -155,41 +185,22 @@ theorem isPerfectModule_iff_exists_finite_projective_resolution
           ∀ i : ℕ, d < i → IsZero (F.complex.X i) := by
   constructor
   · rintro ⟨P, a, b, hGE, hLE, hfinite, hprojective, ⟨e⟩⟩
-    let H (i : ℤ) : P.homology i ≅
-        (DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj
-          ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj (ModuleCat.of R M)) :=
-      ((DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) i).app P).symm ≪≫
-        (DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).mapIso e.symm
-    have hexact : ∀ i : ℤ, i ≠ 0 → P.ExactAt i := by
-      intro i hi
-      rw [HomologicalComplex.exactAt_iff_isZero_homology]
-      apply IsZero.of_iso _ (H i)
-      rcases lt_or_gt_of_ne hi with hi | hi
-      · exact DerivedCategory.isZero_of_isGE _ 0 i hi
-      · exact DerivedCategory.isZero_of_isLE _ 0 i hi
+    let H := homologyIsoOfQIsoSingle P e
+    have hexact := exactAt_of_Q_iso_single P e
     have hP (i : ℤ) : finiteProjective R (P.X i) := ⟨hfinite i, hprojective i⟩
     have hP₀ := finiteProjective_cycles_of_boundedAbove P 0 b (fun i _ ↦ hP i)
       fun i hi ↦ hexact i hi.ne'
     let emb := ComplexShape.embeddingUpIntLE 0
     let C := P.truncLE' emb
-    let E (n : ℕ) : C.homology n ≅ P.homology (-(n : ℤ)) := by
-      have : QuasiIsoAt (P.ιTruncLE 0) (-(n : ℤ)) :=
-        P.quasiIsoAt_ιTruncLE 0 (-(n : ℤ)) (by lia)
-      exact (C.extendHomologyIso emb (j := n) (by simp [emb])).symm ≪≫
-        (HomologicalComplex.homologyFunctor _ _ (-(n : ℤ))).mapIso
-          (P.truncLEIso emb).symm ≪≫
-        isoOfQuasiIsoAt (P.ιTruncLE 0) (-(n : ℤ))
-    let e0 : C.homology 0 ≅ ModuleCat.of R M :=
-      E 0 ≪≫ H 0 ≪≫
+    let E := truncLEHomologyIso P
+    let e0 : C.homology 0 ≅ ModuleCat.of R M := E 0 ≪≫ H 0 ≪≫
         (DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{v} R) 0).app
           (ModuleCat.of R M)
     obtain ⟨F, hF⟩ := exists_resolution_of_homology M C e0 (fun n ↦ by
       rw [HomologicalComplex.exactAt_iff_isZero_homology]
-      exact IsZero.of_iso (hexact (-((n + 1 : ℕ) : ℤ)) (by lia)).isZero_homology
-        (E (n + 1)))
-    refine ⟨(-a).toNat, F, fun n ↦ ?_, fun n hn ↦ ?_⟩
-    · rw [hF]
-      cases n with
+      exact IsZero.of_iso (hexact (-((n + 1 : ℕ) : ℤ)) (by lia)).isZero_homology (E (n + 1)))
+    refine ⟨(-a).toNat, F, fun n ↦ ?_, fun n hn ↦ ?_⟩ <;> rw [hF]
+    · cases n with
       | zero =>
         exact (finiteProjective R).prop_of_iso (P.truncLE'XIsoCycles emb (by simp [emb])
           (by simp [emb, ComplexShape.boundaryLE_embeddingUpIntLE_iff])).symm hP₀
@@ -197,8 +208,7 @@ theorem isPerfectModule_iff_exists_finite_projective_resolution
         exact (finiteProjective R).prop_of_iso (P.truncLE'XIso emb (by simp [emb])
           (by simp [emb, ComplexShape.boundaryLE_embeddingUpIntLE_iff])).symm
             (hP (-((n + 1 : ℕ) : ℤ)))
-    · rw [hF]
-      exact (P.isZero_of_isStrictlyGE a (-(n : ℤ)) (by lia)).of_iso (P.truncLE'XIso emb
+    · exact (P.isZero_of_isStrictlyGE a (-(n : ℤ)) (by lia)).of_iso (P.truncLE'XIso emb
         (by simp [emb])
         (by simpa [emb, ComplexShape.boundaryLE_embeddingUpIntLE_iff] using (by lia : n ≠ 0)))
   · rintro ⟨d, F, hF, hzero⟩

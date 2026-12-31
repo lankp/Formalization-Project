@@ -82,7 +82,7 @@ theorem isAffine_cechNerveTerminalFrom_overAffineAlgSpec
 cohomology of `{f}` with coefficients in `F` vanishes if the sections of `F` on the fibre powers of
 `W` are the tensor powers of the ring of `W` tensored with those on `U`. -/
 theorem isZero_cechCohomology_singleton_succ_quasiCoherentPresheaf_of_powerSections
-    (F : S.Modules) [F.IsQuasicoherent] {W : Over S} (f : W ⟶ U) [IsAffine W.left]
+    (F : S.Modules) {W : Over S} (f : W ⟶ U) [IsAffine W.left]
     (hff : letI := overAffineSliceAlgebra U f
       Module.FaithfullyFlat (Γ(U.left, ⊤) : Type u) (Γ(W.left, ⊤) : Type u))
     (hpow : letI := overAffineSliceAlgebra U f

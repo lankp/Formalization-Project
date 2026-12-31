@@ -35,8 +35,6 @@ open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
 open DCAG.Cohomology.SiteModules
 open scoped IsMulCommutative
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

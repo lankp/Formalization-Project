@@ -10,7 +10,6 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedDirectImage
 public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
 public import Preliminaries.DerivedCategories.DerivedFunctorOfAnAcyclicComplex
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
 

@@ -32,8 +32,6 @@ public section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open DCAG.DerivedLimit DCAG.SmallDerivedCategory
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

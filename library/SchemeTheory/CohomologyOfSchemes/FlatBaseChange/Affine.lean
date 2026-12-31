@@ -29,8 +29,7 @@ S' --g---> S
 
 with `S` and `S'` affine, `g` flat and `f` quasi-compact and quasi-separated, and `F` a
 quasi-coherent `𝒪_X`-module, [Stacks, Tag 02KH] part (1) in degree zero says that the
-comparison morphism `DCAG.AlgebraicGeometry.FlatBaseChange.pushforwardBaseChange` is an
-isomorphism
+comparison morphism is an isomorphism
 
   `g^* f_* F ⟶ f'_* (g')^* F`.
 

@@ -140,7 +140,7 @@ theorem isIso_constants_conicToSpec :
       CommRingCat.ofHom (DCAG.ProjectiveSpace.Cohomology.coeffToGlobalSections R 2) ≫
         (PlaneCurveModel.embedding (conicEquation a) (isHomogeneous_conicEquation a)).appTop := by
     rw [conicToSpec, PlaneCurveModel.toSpec, Scheme.Hom.comp_appTop, ← Category.assoc]
-    rfl
+    exact congrArg (· ≫ _) (CommRingCat.ofHom_hom _).symm
   rw [hc, ConcreteCategory.isIso_iff_bijective]
   exact h.comp (DCAG.ProjectiveSpace.Cohomology.bijective_coeffToGlobalSections R 2)
 

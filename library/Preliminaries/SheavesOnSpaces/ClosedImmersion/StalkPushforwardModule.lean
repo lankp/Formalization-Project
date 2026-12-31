@@ -184,6 +184,53 @@ theorem stalkPushforwardModuleMap_germ (M : SheafOfModules.{u} (structureSheafRi
   TopCat.Presheaf.stalkPushforward_germ_apply AddCommGrpCat.{u} i.hom.base
     M.val.presheaf U z hU t
 
+private theorem stalkPushforwardModuleMap_naturality_aux {Z X : RingedSpace} {i : Z ⟶ X}
+    {z : ↑↑Z.toPresheafedSpace} {M N : SheafOfModules.{u} (structureSheafRing Z)} {f : M ⟶ N}
+    {U : Opens ↑↑X.toPresheafedSpace} (hU : (ConcreteCategory.hom i.hom.base) z ∈ U)
+    {t : ToType (((modulePushforward i).obj M).val.presheaf.obj (op U))}
+    (hL : (AlgebraicGeometry.SheafOfModules.stalkMap (structureSheafRing X) (i.hom.base z)
+      ((modulePushforward i).map f)).hom
+      ((TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := X.carrier)
+      ((modulePushforward i).obj M).val.presheaf U (i.hom.base z) hU).hom t) =
+      (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := X.carrier)
+      ((modulePushforward i).obj N).val.presheaf U (i.hom.base z) hU).hom
+      (((modulePushforward i).map f).val.app (op U) t))
+    (hR : ((ModuleCat.restrictScalars.{u, u, u} (DCAG.RingedSpace.stalkRingMap i z).hom).map
+      (AlgebraicGeometry.SheafOfModules.stalkMap (structureSheafRing Z) z f)).hom
+      ((TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := Z.carrier)
+      M.val.presheaf ((opensMap i).obj U) z hU).hom t) =
+      (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := Z.carrier)
+      N.val.presheaf ((opensMap i).obj U) z hU).hom
+      (f.val.app (op ((opensMap i).obj U)) t)) :
+    (ModuleCat.Hom.hom
+          (SheafOfModules.stalkMap (structureSheafRing X) ((ConcreteCategory.hom i.hom.base) z)
+              ((modulePushforward i).map f) ≫
+            stalkPushforwardModuleMap i z N))
+        ((ConcreteCategory.hom
+            (TopCat.Presheaf.germ ((modulePushforward i).obj M).val.presheaf U
+              ((ConcreteCategory.hom i.hom.base) z) hU))
+          t) =
+      (ModuleCat.Hom.hom
+          (stalkPushforwardModuleMap i z M ≫
+            (ModuleCat.restrictScalars (RingCat.Hom.hom (RingedSpace.stalkRingMap i z))).map
+              (SheafOfModules.stalkMap (structureSheafRing Z) z f)))
+        ((ConcreteCategory.hom
+            (TopCat.Presheaf.germ ((modulePushforward i).obj M).val.presheaf U
+              ((ConcreteCategory.hom i.hom.base) z) hU))
+          t) := by
+  change (stalkPushforwardModuleMap i z N).hom
+      ((AlgebraicGeometry.SheafOfModules.stalkMap (structureSheafRing X) (i.hom.base z)
+        ((modulePushforward i).map f)).hom
+          ((TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := X.carrier)
+            ((modulePushforward i).obj M).val.presheaf U (i.hom.base z) hU).hom t)) =
+    ((ModuleCat.restrictScalars.{u, u, u} (DCAG.RingedSpace.stalkRingMap i z).hom).map
+      (AlgebraicGeometry.SheafOfModules.stalkMap (structureSheafRing Z) z f)).hom
+        ((stalkPushforwardModuleMap i z M).hom
+          ((TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := X.carrier)
+            ((modulePushforward i).obj M).val.presheaf U (i.hom.base z) hU).hom t))
+  rw [stalkPushforwardModuleMap_germ i z M U hU t, hR, hL]
+  exact stalkPushforwardModuleMap_germ ..
+
 /-- **The comparison map is natural in `M`.** Both sides send the germ at `i(z)` of a section
 `t` of `i_* M` over `U` to the germ at `z` of `f(t)`, read over `i^{-1}U`; that `i_* f` and `f`
 act by the same map on sections over `U` is `rfl`, since `PresheafOfModules.pushforward` acts on
@@ -217,18 +264,7 @@ theorem stalkPushforwardModuleMap_naturality {M N : SheafOfModules.{u} (structur
           (f.val.app (op ((opensMap i).obj U)) t) :=
     TopCat.Presheaf.stalkFunctor_map_germ_apply ((opensMap i).obj U) z hU
       ((PresheafOfModules.toPresheaf (structureSheafRing Z).obj).map f.val) t
-  change (stalkPushforwardModuleMap i z N).hom
-      ((AlgebraicGeometry.SheafOfModules.stalkMap (structureSheafRing X) (i.hom.base z)
-        ((modulePushforward i).map f)).hom
-          ((TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := X.carrier)
-            ((modulePushforward i).obj M).val.presheaf U (i.hom.base z) hU).hom t)) =
-    ((ModuleCat.restrictScalars.{u, u, u} (DCAG.RingedSpace.stalkRingMap i z).hom).map
-      (AlgebraicGeometry.SheafOfModules.stalkMap (structureSheafRing Z) z f)).hom
-        ((stalkPushforwardModuleMap i z M).hom
-          ((TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := X.carrier)
-            ((modulePushforward i).obj M).val.presheaf U (i.hom.base z) hU).hom t))
-  rw [stalkPushforwardModuleMap_germ i z M U hU t, hR, hL, stalkPushforwardModuleMap_germ]
-  rfl
+  exact stalkPushforwardModuleMap_naturality_aux hU hL hR
 
 /-- **The comparison map is invertible when the base is inducing.** The underlying map of
 abelian groups is `TopCat.Presheaf.stalkPushforward`, an isomorphism by

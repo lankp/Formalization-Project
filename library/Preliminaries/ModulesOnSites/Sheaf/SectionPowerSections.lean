@@ -175,9 +175,6 @@ theorem sectionPowerSucc_app_one (s : L.sections) (n : ℤ)
   rw [tensorSections_tensorProductIsoAt]
   congr 2
   symm
-  change ((TensorPower.tensorPowerOneIso O hO L).inv ≫
-    (TensorPower.tensorPowerOneIso O hO L).hom).val.app U (s.eval U) = _
-  rw [Iso.inv_hom_id]
-  rfl
+  exact congrArg (fun φ ↦ φ.val.app U (s.eval U)) (TensorPower.tensorPowerOneIso O hO L).inv_hom_id
 
 end DCAG.SheafOfModules.SectionPower

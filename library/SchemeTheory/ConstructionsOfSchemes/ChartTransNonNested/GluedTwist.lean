@@ -210,7 +210,6 @@ def cmpGen (hpre : (relativeProj A).toBase ⁻¹ᵁ W ≤ (relativeProj A).toBas
 
 /-- Over an affine open `p ⊆ W ⊓ U`, the isomorphism `cmpGen` is `meetLoc`. -/
 theorem cmpGen_agreeOn_meetLoc
-   
     (hpre : (relativeProj A).toBase ⁻¹ᵁ W ≤ (relativeProj A).toBase ⁻¹ᵁ U)
     (p : S.affineOpens) (hpW : (p.1 : S.Opens) ≤ W)
     (hpU : (p.1 : S.Opens) ≤ U) (V : (relativeProj A).scheme.Opens)

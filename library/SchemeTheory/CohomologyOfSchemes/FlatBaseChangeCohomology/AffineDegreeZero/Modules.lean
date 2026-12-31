@@ -3,7 +3,7 @@ From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FlatBaseChangeCohomology/AffineDegreeZero/Modules.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
-this library needs; names of modules.
+this library needs; names of modules and proofs.
 -/
 module
 
@@ -180,8 +180,7 @@ theorem isIso_baseChangeNatTrans_of_isAffineBases (H : IsPullback g' f' f g)
   have : ((Scheme.Modules.pushforward f).obj F).IsQuasicoherent :=
     AlgebraicGeometry.pushforward_isQuasicoherent f F
   obtain ⟨hsrc, htgt⟩ := isQuasicoherent_baseChange H F
-  refine AffineBaseChange.isIso_of_isIso_app_top _ ?_
-  rw [ConcreteCategory.isIso_iff_bijective]
+  refine AffineBaseChange.isIso_of_isIso_app_top _ ((ConcreteCategory.isIso_iff_bijective _).2 ?_)
   let _ := baseAlgebra g
   have hq := exists_linearEquiv_sections_baseChange (IsPullback.of_id_snd (f := g))
     ((Scheme.Modules.pushforward f).obj F)

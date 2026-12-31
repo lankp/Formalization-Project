@@ -350,6 +350,40 @@ private theorem dualBaseChange_middle_smul
       rw [Algebra.TensorProduct.tmul_mul_tmul]
       simp [Module.Dual.baseChange_apply_tmul]
 
+/-- The biadditive map `(f, b) ↦ f_{A₁} ⊗ (1 ⊗ b)` underlying the base change map of relative
+dualizing modules. -/
+noncomputable def baseChangeAddHom (F : FiniteOpenFactorization.{u, v, w} A B)
+    (A₁ : Type x) [CommRing A₁] [Algebra A A₁] :
+    Module.Dual A F.middle →+ B →+
+      dualizingModule (FiniteOpenFactorization.baseChange F A₁) :=
+  letI := algebraDualModule A₁ (FiniteOpenFactorization.baseChange F A₁).middle
+  AddMonoidHom.mk' (fun f ↦ AddMonoidHom.mk'
+      (fun b ↦ tmul (FiniteOpenFactorization.baseChange F A₁) (f.baseChange A₁) (1 ⊗ₜ[A] b))
+      fun _ _ ↦ (congrArg (tmul _ _) (TensorProduct.tmul_add _ _ _)).trans
+        (TensorProduct.tmul_add _ _ _))
+    fun f g ↦ AddMonoidHom.ext fun b ↦
+      (congrArg (fun φ ↦ tmul (FiniteOpenFactorization.baseChange F A₁) φ (1 ⊗ₜ[A] b))
+        ((Module.Dual.baseChange A₁).map_add f g)).trans (TensorProduct.add_tmul _ _ _)
+
+/-- The map `baseChangeAddHom` is balanced over the intermediate algebra. -/
+theorem baseChangeAddHom_smul (F : FiniteOpenFactorization.{u, v, w} A B)
+    (A₁ : Type x) [CommRing A₁] [Algebra A A₁]
+    (c : F.middle) (f : Module.Dual A F.middle) (b : B) :
+    letI := algebraDualModule A F.middle
+    baseChangeAddHom F A₁ (c • f) b = baseChangeAddHom F A₁ f (c • b) := by
+  let F₁ := FiniteOpenFactorization.baseChange F A₁
+  let _ := algebraDualModule A F.middle
+  let _ := algebraDualModule A₁ F₁.middle
+  let c₁ : F₁.middle := (1 : A₁) ⊗ₜ[A] c
+  let f₁ : Module.Dual A₁ F₁.middle := f.baseChange A₁
+  have hc : c₁ • ((1 : A₁) ⊗ₜ[A] b : A₁ ⊗[A] B) = (1 : A₁) ⊗ₜ[A] (c • b) := by
+    rw [Algebra.smul_def, Algebra.smul_def]
+    change (Algebra.TensorProduct.map (AlgHom.id A A₁)
+      (IsScalarTower.toAlgHom A F.middle B)) ((1 : A₁) ⊗ₜ[A] c) * _ = _
+    simp [Algebra.TensorProduct.map_tmul]
+  exact (congrArg (fun φ ↦ tmul F₁ φ (1 ⊗ₜ[A] b)) (dualBaseChange_middle_smul f c)).trans
+    ((TensorProduct.smul_tmul c₁ f₁ _).trans (congrArg (tmul F₁ _) hc))
+
 /-- The canonical base change map on relative dualizing modules, computed using a chosen finite-open
 factorization. -/
 @[stacks 0BVB "the base change map"]
@@ -361,126 +395,21 @@ noncomputable def baseChange (F : FiniteOpenFactorization.{u, v, w} A B)
       Module.compHom _ (algebraMap B (A₁ ⊗[A] B))
     dualizingModule F →ₗ[B]
       dualizingModule (FiniteOpenFactorization.baseChange F A₁) := by
-  let F₁ := FiniteOpenFactorization.baseChange F A₁
-  let C₁ := F₁.middle
-  let B₁ := A₁ ⊗[A] B
   let _ := algebraDualModule A F.middle
-  let _ := algebraDualModule A₁ C₁
-  let : Algebra F.middle C₁ := Algebra.TensorProduct.rightAlgebra
-  let : Module F.middle (Module.Dual A₁ C₁) :=
-    Module.compHom _ (algebraMap F.middle C₁)
-  let : Module F.middle (dualizingModule F) := TensorProduct.leftModule
-  let : Module B (dualizingModule F) := by
-    unfold dualizingModule
-    let _ := algebraDualModule A F.middle
-    let : Module B (B ⊗[F.middle] Module.Dual A F.middle) := TensorProduct.leftModule
-    exact (TensorProduct.comm F.middle (Module.Dual A F.middle) B).toAddEquiv.module B
-  let : Module B (Module.Dual A F.middle ⊗[F.middle] B) :=
-    (TensorProduct.comm F.middle (Module.Dual A F.middle) B).toAddEquiv.module B
-  let : Module C₁ B₁ := Module.compHom _ (algebraMap C₁ B₁)
-  let : Algebra B B₁ := Algebra.TensorProduct.rightAlgebra
-  let : Module B (dualizingModule F₁) := Module.compHom _ (algebraMap B B₁)
-  let : Module C₁ (dualizingModule F₁) :=
-    TensorProduct.leftModule
-  let : Module F.middle (dualizingModule F₁) :=
-    Module.compHom _ (algebraMap F.middle C₁)
-  let dualMap : Module.Dual A F.middle →ₗ[F.middle] Module.Dual A₁ C₁ := {
-    toFun := fun f ↦ f.baseChange A₁
-    map_add' := by intro f g; exact (Module.Dual.baseChange A₁).map_add f g
-    map_smul' := by intro c f; exact dualBaseChange_middle_smul f c }
-  let bim : Module.Dual A F.middle →ₗ[F.middle] B →ₗ[F.middle] dualizingModule F₁ := {
-    toFun := fun f ↦ {
-      toFun := fun b ↦
-        dualizingModule.tmul F₁ (dualMap f)
-          ((1 : A₁) ⊗ₜ[A] b)
-      map_add' := by
-        intro b b'
-        change dualMap f ⊗ₜ[C₁] ((1 : A₁) ⊗ₜ[A] (b + b')) =
-          dualMap f ⊗ₜ[C₁] ((1 : A₁) ⊗ₜ[A] b) +
-            dualMap f ⊗ₜ[C₁] ((1 : A₁) ⊗ₜ[A] b')
-        rw [TensorProduct.tmul_add, TensorProduct.tmul_add]
-      map_smul' := by
-        intro c b
-        change dualMap f ⊗ₜ[C₁] ((1 : A₁) ⊗ₜ[A] (c • b)) =
-          (algebraMap F.middle C₁ c) •
-            (dualMap f ⊗ₜ[C₁] ((1 : A₁) ⊗ₜ[A] b))
-        rw [show c • b = algebraMap F.middle B c * b from Algebra.smul_def _ _]
-        have hC : algebraMap C₁ B₁ (algebraMap F.middle C₁ c) =
-            (1 : A₁) ⊗ₜ[A] (algebraMap F.middle B) c := by
-          change (Algebra.TensorProduct.map (AlgHom.id A A₁)
-            (IsScalarTower.toAlgHom A F.middle B)) ((1 : A₁) ⊗ₜ[A] c) = _
-          simp [Algebra.TensorProduct.map_tmul]
-        have hcoeff : ((1 : A₁) ⊗ₜ[A] ((algebraMap F.middle B) c * b)) =
-            algebraMap C₁ B₁ (algebraMap F.middle C₁ c) * ((1 : A₁) ⊗ₜ[A] b) := by
-          calc
-            (1 : A₁) ⊗ₜ[A] ((algebraMap F.middle B) c * b) =
-                ((1 : A₁) ⊗ₜ[A] (algebraMap F.middle B) c) * ((1 : A₁) ⊗ₜ[A] b) := by
-                  rw [Algebra.TensorProduct.tmul_mul_tmul]
-                  simp
-            _ = algebraMap C₁ B₁ (algebraMap F.middle C₁ c) *
-                ((1 : A₁) ⊗ₜ[A] b) := by rw [hC]
-        rw [hcoeff]
-        change dualMap f ⊗ₜ[C₁]
-            ((algebraMap F.middle C₁ c) • ((1 : A₁) ⊗ₜ[A] b)) =
-          (algebraMap F.middle C₁ c) •
-            (dualMap f ⊗ₜ[C₁] ((1 : A₁) ⊗ₜ[A] b))
-        exact TensorProduct.tmul_smul _ _ _ }
-    map_add' := by
-      intro f g
-      ext b
-      change dualMap (f + g) ⊗ₜ[C₁] ((1 : A₁) ⊗ₜ[A] b) =
-        dualMap f ⊗ₜ[C₁] ((1 : A₁) ⊗ₜ[A] b) +
-          dualMap g ⊗ₜ[C₁] ((1 : A₁) ⊗ₜ[A] b)
-      rw [dualMap.map_add]
-      exact TensorProduct.add_tmul _ _ _
-    map_smul' := by
-      intro c f
-      ext b
-      change dualMap (c • f) ⊗ₜ[C₁] ((1 : A₁) ⊗ₜ[A] b) =
-        (algebraMap F.middle C₁ c) •
-          (dualMap f ⊗ₜ[C₁] ((1 : A₁) ⊗ₜ[A] b))
-      rw [dualMap.map_smul]
-      exact TensorProduct.smul_tmul' (R := C₁) (R' := C₁)
-        (M := Module.Dual A₁ C₁) (N := B₁)
-        (algebraMap F.middle C₁ c) (dualMap f) ((1 : A₁) ⊗ₜ[A] b) }
-  let l : Module.Dual A F.middle ⊗[F.middle] B →ₗ[F.middle] dualizingModule F₁ :=
-    TensorProduct.lift bim
-  refine {
-    toFun := l
-    map_add' := l.map_add
-    map_smul' := ?_ }
-  intro b z
-  induction z using TensorProduct.inductionOn with
-  | add x y hx hy =>
-      change l (b • (x + y)) = b • l (x + y)
-      calc
-        l (b • (x + y)) = l (b • x + b • y) := by rw [smul_add]
-        _ = l (b • x) + l (b • y) := l.map_add _ _
-        _ = b • l x + b • l y := congrArg₂ (· + ·) hx hy
-        _ = b • l (x + y) :=
-          (smul_add b (l x) (l y)).symm.trans
-            (congrArg (fun z ↦ b • z) (l.map_add x y).symm)
+  let : Algebra B (A₁ ⊗[A] B) := Algebra.TensorProduct.rightAlgebra
+  let : Module B (dualizingModule (FiniteOpenFactorization.baseChange F A₁)) :=
+    Module.compHom _ (algebraMap B (A₁ ⊗[A] B))
+  let l : dualizingModule F →+ dualizingModule (FiniteOpenFactorization.baseChange F A₁) :=
+    TensorProduct.liftAddHom (baseChangeAddHom F A₁) (baseChangeAddHom_smul F A₁)
+  refine { l with map_smul' := fun b z ↦ ?_ }
+  change l (b • z) = b • l z
+  induction z using dualizingModule.induction_on with
+  | add x y hx hy => rw [smul_add, l.map_add, l.map_add, hx, hy, smul_add]
   | tmul f b' =>
-      change l (b • (f ⊗ₜ[F.middle] b')) = b • l (f ⊗ₜ[F.middle] b')
-      have hs : b • (f ⊗ₜ[F.middle] b') = f ⊗ₜ[F.middle] (b * b') := by
-        apply (TensorProduct.comm F.middle (Module.Dual A F.middle) B).toAddEquiv.injective
-        change b • (b' ⊗ₜ[F.middle] f) = (b * b') ⊗ₜ[F.middle] f
-        simp [TensorProduct.smul_tmul']
-      rw [hs]
-      change dualizingModule.tmul F₁ (dualMap f)
-          ((1 : A₁) ⊗ₜ[A] (b * b')) =
-        b • dualizingModule.tmul F₁ (dualMap f) ((1 : A₁) ⊗ₜ[A] b')
-      change dualizingModule.tmul F₁ (dualMap f)
-          ((1 : A₁) ⊗ₜ[A] (b * b')) =
-        (algebraMap B B₁ b) •
-          dualizingModule.tmul F₁ (dualMap f) ((1 : A₁) ⊗ₜ[A] b')
-      rw [dualizingModule.smul_tmul]
-      change dualMap f ⊗ₜ[C₁] ((1 : A₁) ⊗ₜ[A] (b * b')) =
-        dualMap f ⊗ₜ[C₁]
-          ((algebraMap B B₁ b) * ((1 : A₁) ⊗ₜ[A] b'))
-      have hb : algebraMap B B₁ b = (1 : A₁) ⊗ₜ[A] b := rfl
-      rw [hb, Algebra.TensorProduct.tmul_mul_tmul]
-      simp only [one_mul]
+    refine (congrArg l (smul_tmul F b b' f)).trans (Eq.symm ?_)
+    refine (smul_tmul (FiniteOpenFactorization.baseChange F A₁) (1 ⊗ₜ[A] b) (1 ⊗ₜ[A] b')
+      (f.baseChange A₁)).trans (congrArg (tmul _ _) ?_)
+    rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul]
 
 /-- On a pure tensor, the relative-dualizing base change map extends the dual functional and sends
 the coefficient to its scalar extension. -/

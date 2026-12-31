@@ -65,6 +65,19 @@ private lemma local_standardSmooth {X T : Scheme.{u}} [IsAffine T]
   exact (isStandardSmooth_iff_of_arrow_iso
     (f.resLE ⊤ W hWT) (hW.fromSpec ≫ f) e).mp hstd
 
+/-- Every point of `T` is in the image of a standard smooth morphism from an affine open of a member
+of a smooth covering. -/
+private theorem exists_isStandardSmooth_chart {T : Scheme.{u}} [IsAffine T]
+    (U : T.Cover.{v} (Scheme.precoverage (@Smooth.{u}))) (t : T) :
+    ∃ (i : U.I₀) (R : CommRingCat.{u}) (g : Spec R ⟶ U.X i), IsOpenImmersion g ∧
+      Smooth (g ≫ U.f i) ∧ IsStandardSmooth (g ≫ U.f i) ∧ t ∈ Set.range (g ≫ U.f i) := by
+  obtain ⟨i, y, hy⟩ := ((Scheme.presieve₀_mem_precoverage_iff U.toPreZeroHypercover).mp U.mem₀).1 t
+  have : Smooth (U.f i) := U.map_prop i
+  obtain ⟨W, hW, hyW, hstd⟩ := local_standardSmooth (U.f i) y
+  obtain ⟨z, hz⟩ := hW.range_fromSpec.ge hyW
+  exact ⟨i, _, hW.fromSpec, hW.isOpenImmersion_fromSpec, inferInstance, hstd, z,
+    (congrArg (U.f i) hz).trans hy⟩
+
 /-- A smooth covering of an affine scheme has a finite refinement by affine schemes which are
 standard smooth over the target; each member of the refinement is an open subscheme of a member of
 the original covering. -/
@@ -76,54 +89,24 @@ theorem exists_finite_affine_standardSmooth_refinement {T : Scheme.{u}} [IsAffin
       Finite V.I₀ ∧
         (∀ j, IsStandardSmooth (V.f j)) ∧
           ∀ j, IsOpenImmersion (refinement.h₀ j) := by
-  have hcov : ∀ t : T, ∃ i y, U.f i y = t :=
-    (Scheme.presieve₀_mem_precoverage_iff U.toPreZeroHypercover).mp U.mem₀ |>.1
-  let i (t : T) : U.I₀ := (hcov t).choose
-  let y (t : T) : U.X (i t) := (hcov t).choose_spec.choose
-  have hy (t : T) : U.f (i t) (y t) = t := (hcov t).choose_spec.choose_spec
-  have hsm (t : T) : Smooth (U.f (i t)) := U.map_prop (i t)
-  let data (t : T) := local_standardSmooth (U.f (i t)) (y t)
-  let W (t : T) : (U.X (i t)).Opens := (data t).choose
-  let hW (t : T) : IsAffineOpen (W t) := (data t).choose_spec.choose
-  let hxW (t : T) : y t ∈ W t := (data t).choose_spec.choose_spec.1
-  let hstd (t : T) : IsStandardSmooth ((hW t).fromSpec ≫ U.f (i t)) :=
-    (data t).choose_spec.choose_spec.2
-  let g (t : T) : Spec Γ(U.X (i t), W t) ⟶ T := (hW t).fromSpec ≫ U.f (i t)
-  have hopen (t : T) : IsOpen (Set.range (g t)) := by
-    have hh := (Scheme.Hom.isOpenMap (U.f (i t))) _
-      (IsOpenImmersion.isOpen_range (hW t).fromSpec)
-    convert hh using 1; ext z
-    simp only [Set.mem_range, Set.mem_image, g, Scheme.Hom.comp_apply]; aesop
-  have hmem (t : T) : t ∈ Set.range (g t) := by
-    use (hW t).isoSpec.hom ⟨y t, hxW t⟩
-    change U.f (i t) ((hW t).fromSpec ((hW t).isoSpec.hom ⟨y t, hxW t⟩)) = t
-    have hh : (hW t).fromSpec ((hW t).isoSpec.hom ⟨y t, hxW t⟩) = y t := by
-      change ((hW t).isoSpec.hom ≫ (hW t).fromSpec) ⟨y t, hxW t⟩ = y t
-      rw [IsAffineOpen.isoSpec_hom_fromSpec]; rfl
-    simpa only [hh] using hy t
-  let hc := CompactSpace.elim_nhds_subcover
-    (fun t : T ↦ Set.range (g t)) (fun t ↦ (hopen t).mem_nhds (hmem t))
-  let s := hc.choose
-  have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.1) := by
-    intro t
-    have ht : t ∈ (⊤ : Set T) := trivial
-    rw [← Classical.choose_spec hc, Set.mem_iUnion] at ht
-    rcases ht with ⟨q, _, ⟨hq, rfl⟩, hqt⟩
+  choose i R g _ hsm hstd hmem using exists_isStandardSmooth_chart U
+  let φ (t : T) : Spec (R t) ⟶ T := g t ≫ U.f (i t)
+  have hopen (t : T) : IsOpen (Set.range (φ t)) :=
+    have : Smooth (φ t) := hsm t
+    (φ t).isOpenMap.isOpen_range
+  obtain ⟨s, hs⟩ := CompactSpace.elim_nhds_subcover (fun t : T ↦ Set.range (φ t))
+    fun t ↦ (hopen t).mem_nhds (hmem t)
+  have hs' (t : T) : ∃ q : s, t ∈ Set.range (φ q.1) := by
+    obtain ⟨q, hq, hqt⟩ := Set.mem_iUnion₂.mp (hs.ge (Set.mem_univ t))
     exact ⟨⟨q, hq⟩, hqt⟩
   let V : T.AffineCover.{u} (@Smooth.{u}) :=
     { I₀ := s
-      X q := Γ(U.X (i q.1), W q.1)
-      f q := g q.1
-      idx t := (hs t).choose
-      covers t := (hs t).choose_spec
-      map_prop q := by
-        dsimp [g]
-        infer_instance }
-  refine ⟨V, { s₀ q := i q.1
-               h₀ q := (hW q.1).fromSpec
-               w₀ q := rfl }, ?_, ?_, ?_⟩
-  · dsimp [V]; infer_instance
-  · exact fun q ↦ hstd q.1
-  · intro q; change IsOpenImmersion ((hW q.1).fromSpec); infer_instance
+      X q := R q.1
+      f q := φ q.1
+      idx t := (hs' t).choose
+      covers t := (hs' t).choose_spec
+      map_prop q := hsm q.1 }
+  exact ⟨V, { s₀ q := i q.1, h₀ q := g q.1, w₀ q := rfl }, inferInstanceAs (Finite s),
+    fun q ↦ hstd q.1, fun q ↦ inferInstanceAs (IsOpenImmersion (g q.1))⟩
 
 end AlgebraicGeometry

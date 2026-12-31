@@ -30,7 +30,6 @@ open DCAG.CategoricalPreliminaries DCAG.Equivalence DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -41,7 +40,7 @@ theorem isEquivalenceOn_dqc_schemeAssociated (T : BigFppfOver B S hS) :
     IsEquivalenceOn (DCAG.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T))
       (Dqc (schemeSpace T)) (schemeAssociated T) :=
   have : (Dqc (schemeSpace T)).IsClosedUnderIsomorphisms :=
-    AlgebraicSpace.isClosedUnderIsomorphisms_dqc (schemeSpace T)
+    AlgebraicSpace.instIsClosedUnderIsomorphismsDqc (schemeSpace T)
   let e : (DCAG.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T)).FullSubcategory ≌
       (Dqc (schemeSpace T)).FullSubcategory := representedQuasicoherentDerivedEquivalence B S hS T
   isEquivalenceOn_of_iso e.functor (representedQuasicoherentEquivalenceFunctorCompιIso T)

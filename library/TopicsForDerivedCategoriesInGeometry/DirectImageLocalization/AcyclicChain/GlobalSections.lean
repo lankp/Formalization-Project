@@ -49,7 +49,6 @@ namespace DCAG.DirectImageLocalization
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y Z : AlgebraicSpaces B S hS}
   {U U' : BigFppfOver B S hS} [IsAffine ((toScheme B S hS).obj U)]
@@ -100,7 +99,7 @@ theorem nonempty_derivedGlobalSections_push_structureObj_iso (f : Y ⟶ Affine.s
   have w : (push (h ≫ f)).obj (structureObj Z) =
       (push (p ≫ schemeSpaceMap c)).obj (structureObj Z) :=
     congrArg (fun q : Z ⟶ Affine.space U ↦ (push q).obj (structureObj Z)) hpc.symm
-  obtain ⟨e₁⟩ := Affine.nonempty_derivedSections_push_iso c (Dqc_structureObj (Affine.space U'))
+  obtain ⟨e₁⟩ := Affine.nonempty_derivedSections_push_iso c (dqc_structureObj (Affine.space U'))
   obtain ⟨e₂⟩ := nonempty_derivedSections_structureObj_iso (U := U')
   obtain ⟨e₃⟩ := nonempty_derivedRestrictScalars_iso c hs
   exact ⟨((Affine.pushCompDerivedSectionsIso U f).app _).symm ≪≫ (Affine.derivedSections U).mapIso

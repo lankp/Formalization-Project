@@ -65,7 +65,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -114,7 +113,7 @@ theorem fullyFaithfulOn_dqc_of_faithfullyFlat {T : AlgebraicSpaces B S hS} (t : 
     (h : FullyFaithfulOn (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ t K)) :
     FullyFaithfulOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K) := by
   -- Lemma 10.9 over `T`: from `D_qc` to `D^b_coh`
-  have h₁ := ((tfae_fFOrEquivOn_dqc_dbCoh_perf_core (pullback.snd f₁ t) (pullback.snd f₂ t) hT
+  have h₁ := ((ffOrEquivOn_dqc_dbCoh_perf_core_tfae (pullback.snd f₁ t) (pullback.snd f₂ t) hT
     (isNoetherianSpace_of_isProperHom _ hT (isProperHom_snd hf₁))
     (isNoetherianSpace_of_isProperHom _ hT (isProperHom_snd hf₂))
     (isProperHom_snd hf₁) (isProperHom_snd hf₂)
@@ -126,7 +125,7 @@ theorem fullyFaithfulOn_dqc_of_faithfullyFlat {T : AlgebraicSpaces B S hS} (t : 
   have h₂ := descent_dbCoh_quasiAffine_faithfullyFlat f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht htfl
     hts _ hKq hKpc h1 h2 false h₁
   -- Lemma 10.9 over `S'`: from `D^b_coh` to `D_qc`
-  exact ((tfae_fFOrEquivOn_dqc_dbCoh_perf_core f₁ f₂ hS'
+  exact ((ffOrEquivOn_dqc_dbCoh_perf_core_tfae f₁ f₂ hS'
     (isNoetherianSpace_of_isProperHom _ hS' hf₁) (isNoetherianSpace_of_isProperHom _ hS' hf₂)
     hf₁ hf₂ hKq hKpc h1 h2).1.out 1 2).2 h₂
 
@@ -152,16 +151,17 @@ theorem fullyFaithfulOn_fibreTransform_of_point_eq
       IsFlatHom (pullback.snd f z.hom) :=
     IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f z.hom) hf
   -- Proposition 10.12 along `b : Spec ℓ ⟶ Spec k`
-  have h₁ := (ascent_dqc (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom) (fieldMap b) hx hr
+  have h₁ := (fullyFaithfulOn_and_isEquivalenceOn_dqc_fibreTransform_of_isQuasiAffineHom
+    (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom) (fieldMap b) hx hr
     (isProperHom_snd hf₁) (hfl x hfl₁) (isProperHom_snd hf₂) (hfl x hfl₂)
     (isQuasiAffineHom_fieldMap b)
     (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (cubeMap f₁ f₂ x.hom) K hKq)).1 h
   -- `t ∘ b = h ∘ a`
   have h₂ : FFOrEquivOn false (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ r.hom K) :=
-    (fFOrEquivOn_fibreTransform_congr f₁ f₂ hb false (fun X ↦ Dqc X) K).1
-      ((fFOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ x.hom (fieldMap b) false K).1 h₁)
-  have h₃ := (fFOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ y.hom (fieldMap a) false K).2
-    ((fFOrEquivOn_fibreTransform_congr f₁ f₂ ha false (fun X ↦ Dqc X) K).2 h₂)
+    (ffOrEquivOn_fibreTransform_congr f₁ f₂ hb false (fun X ↦ Dqc X) K).1
+      ((ffOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ x.hom (fieldMap b) false K).1 h₁)
+  have h₃ := (ffOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ y.hom (fieldMap a) false K).2
+    ((ffOrEquivOn_fibreTransform_congr f₁ f₂ ha false (fun X ↦ Dqc X) K).2 h₂)
   -- Lemma 10.9 and Proposition 10.11 (1) along `a : Spec ℓ ⟶ Spec k'`
   exact fullyFaithfulOn_dqc_of_faithfullyFlat (pullback.snd f₁ y.hom) (pullback.snd f₂ y.hom)
     (fieldMap a) hy hr (isProperHom_snd hf₁) (hfl y hfl₁) (isProperHom_snd hf₂) (hfl y hfl₂)
@@ -376,7 +376,7 @@ theorem isEquivalenceOn_fibreTransform_of_point_eq (hS' : IsNoetherianSpace S')
 let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively perfect over each `Y_i`, and let
 `x`, `y` be representatives of one point of `|S'|`.  If the fibre transform at `x` is fully
 faithful (resp. an equivalence) on `D_qc`, so is the fibre transform at `y`. -/
-theorem fFOrEquivOn_fibreTransform_of_point_eq (hS' : IsNoetherianSpace S')
+theorem ffOrEquivOn_fibreTransform_of_point_eq (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) (equiv : Bool)
@@ -400,7 +400,7 @@ section Independence
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudocoherent and relatively perfect over each `Y_i`.  Whether `Φ_K`
 is fully faithful (resp. an equivalence) at `p ∈ |S'|` does not depend on the representative: for
 two representatives `x`, `y` of the same point, `Φ_{L(t_x')^*K}` is fully faithful (resp. an
-equivalence) on `D_qc` iff `Φ_{L(t_y')^*K}` is (`fFOrEquivOn_fibreTransform_of_point_eq`).
+equivalence) on `D_qc` iff `Φ_{L(t_y')^*K}` is (`ffOrEquivOn_fibreTransform_of_point_eq`).
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
 $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  The
@@ -416,9 +416,9 @@ theorem fFOrEquivOn_fibreTransform_iff_of_point_eq
     (equiv : Bool) (x y : Representative S') (hxy : x.point = y.point) :
     FFOrEquivOn equiv (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K) ↔
       FFOrEquivOn equiv (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ y.hom K) :=
-  ⟨fFOrEquivOn_fibreTransform_of_point_eq f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 equiv x y
+  ⟨ffOrEquivOn_fibreTransform_of_point_eq f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 equiv x y
       hxy,
-    fFOrEquivOn_fibreTransform_of_point_eq f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 equiv y x
+    ffOrEquivOn_fibreTransform_of_point_eq f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 equiv y x
       hxy.symm⟩
 
 end Independence

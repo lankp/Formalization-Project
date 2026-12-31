@@ -13,7 +13,6 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubsp
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealQuasicoherent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismKernelIdeal
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardPresentationExact
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The exact sequence of the kernel ideal sheaf

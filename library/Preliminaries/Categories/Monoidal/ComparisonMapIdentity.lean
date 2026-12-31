@@ -37,6 +37,35 @@ def isoIdOfCompIso : P ≅ 𝟭 C :=
       FullyFaithful.map_preimage]
     exact c.hom.naturality f)
 
+/-- `P` maps the component of `isoIdOfCompIso` at `X` to that of the given isomorphism. -/
+theorem map_isoIdOfCompIso_hom_app (X : C) :
+    P.map ((hP.isoIdOfCompIso c).hom.app X) = c.hom.app X :=
+  hP.map_preimage _
+
+variable {D : Type*} [Category D]
+
+/-- An isomorphism `γ : G ≅ G ⋙ P` that is associative with `P ⋙ P ≅ P` is inverse to
+`isoIdOfCompIso` at the values of `G`. -/
+theorem hom_app_comp_isoIdOfCompIso_hom_app {G : D ⥤ C} (γ : G ≅ G ⋙ P) (K : D)
+    (h : γ.hom.app K ≫ P.map (γ.hom.app K) = γ.hom.app K ≫ c.inv.app (G.obj K)) :
+    γ.hom.app K ≫ (hP.isoIdOfCompIso c).hom.app (G.obj K) = 𝟙 _ :=
+  hP.map_injective <| by
+    rw [P.map_comp, map_isoIdOfCompIso_hom_app, (cancel_epi (γ.hom.app K)).mp h]
+    simp
+
+/-- An isomorphism `γ : F ≅ P ⋙ F` that is associative with `P ⋙ P ≅ P` is inverse to the image
+of `isoIdOfCompIso` under `F`. -/
+theorem hom_app_comp_map_isoIdOfCompIso_hom_app {F : C ⥤ D} (γ : F ≅ P ⋙ F) (K : C)
+    (h : γ.hom.app K ≫ F.map (c.inv.app K) = γ.hom.app K ≫ γ.hom.app (P.obj K)) :
+    γ.hom.app K ≫ F.map ((hP.isoIdOfCompIso c).hom.app K) = 𝟙 _ := by
+  have n : F.map ((hP.isoIdOfCompIso c).hom.app K) ≫ γ.hom.app K = 𝟙 _ :=
+    (γ.hom.naturality _).trans <| by
+      rw [Functor.comp_map, map_isoIdOfCompIso_hom_app, ← (cancel_epi (γ.hom.app K)).mp h,
+        ← F.map_comp, Iso.inv_hom_id_app]
+      exact F.map_id _
+  rw [← cancel_mono (γ.hom.app K), Category.assoc, n]
+  exact (Category.comp_id _).trans (Category.id_comp _).symm
+
 end CategoryTheory.Functor.FullyFaithful
 
 namespace CategoryTheory.Adjunction

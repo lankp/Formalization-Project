@@ -106,7 +106,7 @@ private lemma isLeftDerivedFunctor_homotopy (α : DerivedCategory.Qh ⋙ F ⟶ U
   dsimp only [Functor.comp_map]
   infer_instance
 
-omit [HasDerivedCategory.{w} (ModuleCat.{max u v} R)] in
+omit [HasDerivedCategory (ModuleCat.{max u v} R)] in
 /-- A transformation between functors on the homotopy category that is given on complexes comes from
 one on the homotopy category. -/
 private lemma exists_whiskerLeft_quotient_eq

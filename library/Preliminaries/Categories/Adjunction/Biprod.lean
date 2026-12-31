@@ -29,8 +29,8 @@ The direct sums are given as binary bicones in the categories of functors.
 
 ## Main results
 
-* `CategoryTheory.NatTrans.CommShift.add`: sums of natural transformations that commute with shifts
-  commute with shifts.
+* `CategoryTheory.NatTrans.CommShift.instAdd`: sums of natural transformations that commute with
+  shifts commute with shifts.
 * `CategoryTheory.NatTrans.CommShift.snd_of_isBilimit`: a projection of a direct sum of functors
   commutes with shifts if the inclusions do.
 * `CategoryTheory.Adjunction.commShift_biprod`: the direct sum of two adjunctions that commute with
@@ -54,7 +54,7 @@ namespace NatTrans.CommShift
 variable {A : Type*} [AddMonoid A] [HasShift C A] [HasShift D A]
   [∀ a : A, (shiftFunctor D a).Additive] {F G : C ⥤ D} [F.CommShift A] [G.CommShift A]
 
-instance add (α β : F ⟶ G) [NatTrans.CommShift α A] [NatTrans.CommShift β A] :
+instance instAdd (α β : F ⟶ G) [NatTrans.CommShift α A] [NatTrans.CommShift β A] :
     NatTrans.CommShift (α + β) A where
   shift_comm a := by
     ext X

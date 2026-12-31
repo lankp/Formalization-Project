@@ -53,7 +53,7 @@ variable {s : Situation.{u}} (M : SheafOfModules.GradedModule.{u, u, u} s.algebr
 abbrev leftModule : SheafOfModules.LeftGradedModule.{u, u, u, u, u} s.algebra :=
   M.toLeftGradedModule s.mul_comm
 
-instance isQuasicoherent_leftModule_piece [∀ n : ℤ, (M.piece n).IsQuasicoherent] (n : ℤ) :
+instance instIsQuasicoherentLeftModulePiece [∀ n : ℤ, (M.piece n).IsQuasicoherent] (n : ℤ) :
     ((leftModule M).piece n).IsQuasicoherent :=
   inferInstanceAs (M.piece n).IsQuasicoherent
 

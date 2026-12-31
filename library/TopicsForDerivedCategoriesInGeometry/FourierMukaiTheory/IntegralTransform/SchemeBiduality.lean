@@ -45,7 +45,7 @@ open DCAG.BaseChange DCAG.Openness
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000]
   DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 
 section Site

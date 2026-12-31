@@ -88,7 +88,6 @@ open DCAG.WeakApproximability
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
@@ -149,7 +148,8 @@ theorem hom_push_eq_zero (hj : IsOpenImmersion B S hS j.hom)
     (φ : (push j).obj M ⟶ N) : φ = 0 :=
   hom_eq_zero_of_supported _ _ hcl
     (isOpenMap_pointsMap_of_isOpenImmersion B S hS j.hom hj).isOpen_range subset_rfl
-    (push_supported _ j hcl fun i ↦ by rw [Set.preimage_range]; exact Set.subset_univ _) hN φ
+    (cohomologySupportedOn_push _ j hcl fun i ↦ by rw [Set.preimage_range]; exact Set.subset_univ _)
+    hN φ
 
 /-- **The cone of the unit `E ⟶ Rj_*Lj^*E` is supported off the image of `j`**, for `j` an open
 immersion: its restriction to `U` vanishes, the counit `Lj^*Rj_* ⟶ 1` being invertible (`Rj_*`

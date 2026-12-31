@@ -124,6 +124,40 @@ variable [HasDerivedCategory.{d} (Modules.{u, v, w} X)]
 
 variable (T : DerivedTensorProduct.{u, v, w, d} X)
 
+/-- The comparison of `K ⊗^𝐋 O[0]` with `K` is natural in the complex `K`. -/
+theorem unitComparison_naturality {K K' : CochainComplex (Modules.{u, v, w} X) ℤ} (f : K ⟶ K') :
+    (T.tensor.map (DerivedCategory.Q.map f)).app
+            (DerivedCategory.Q.obj (unitCochainComplex X)) ≫
+          ((T.comparisonRight K' (unitCochainComplex X)
+              (DCAG.SheafOfModules.isKFlat_single_unit X.O)).hom ≫
+            DerivedCategory.Q.map (tensorComplexUnitIsoFreeSections X.O K').hom) =
+        ((T.comparisonRight K (unitCochainComplex X)
+              (DCAG.SheafOfModules.isKFlat_single_unit X.O)).hom ≫
+            DerivedCategory.Q.map (tensorComplexUnitIsoFreeSections X.O K).hom) ≫
+          DerivedCategory.Q.map f := by
+  have hc := T.comparisonRight_naturality f (𝟙 (unitCochainComplex X))
+    (DCAG.SheafOfModules.isKFlat_single_unit X.O)
+    (DCAG.SheafOfModules.isKFlat_single_unit X.O)
+  rw [DerivedCategory.Q.map_id, (T.tensor.obj (DerivedCategory.Q.obj K')).map_id,
+    Category.id_comp] at hc
+  have hq : DerivedCategory.Q.map
+        (HomologicalComplex.mapBifunctorMap f (𝟙 (unitCochainComplex X))
+          (DCAG.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) ≫
+      DerivedCategory.Q.map (tensorComplexUnitIsoFreeSections X.O K').hom =
+        DerivedCategory.Q.map (tensorComplexUnitIsoFreeSections X.O K).hom ≫
+          DerivedCategory.Q.map f :=
+    (DerivedCategory.Q.map_comp _ _).symm.trans
+      ((congrArg DerivedCategory.Q.map
+        (tensorComplexUnitIsoFreeSections_hom_naturality X f)).trans
+          (DerivedCategory.Q.map_comp _ _))
+  refine (Category.assoc _ _ _).symm.trans ?_
+  refine (congrArg (fun z => z ≫ DerivedCategory.Q.map
+    (tensorComplexUnitIsoFreeSections X.O K').hom) hc).trans ?_
+  refine (Category.assoc _ _ _).trans ?_
+  refine (congrArg (fun z => (T.comparisonRight K (unitCochainComplex X)
+    (DCAG.SheafOfModules.isKFlat_single_unit X.O)).hom ≫ z) hq).trans ?_
+  exact (Category.assoc _ _ _).symm
+
 /-- The unit law on the images of complexes, `Q K ⊗^𝐋_𝒪 𝒪[0] ≅ Q K`, naturally in the
 complex `K`: the right K-flat comparison against `𝒪[0]` followed by `Q` of the unit law on
 complexes. -/
@@ -136,39 +170,7 @@ def unitComparisonNatIso :
     (fun K => T.comparisonRight K (unitCochainComplex X)
         (DCAG.SheafOfModules.isKFlat_single_unit X.O) ≪≫
       DerivedCategory.Q.mapIso (tensorComplexUnitIsoFreeSections X.O K))
-    (fun {K K'} f => by
-      have hc := T.comparisonRight_naturality f (𝟙 (unitCochainComplex X))
-        (DCAG.SheafOfModules.isKFlat_single_unit X.O)
-        (DCAG.SheafOfModules.isKFlat_single_unit X.O)
-      rw [DerivedCategory.Q.map_id, (T.tensor.obj (DerivedCategory.Q.obj K')).map_id,
-        Category.id_comp] at hc
-      have hq : DerivedCategory.Q.map
-            (HomologicalComplex.mapBifunctorMap f (𝟙 (unitCochainComplex X))
-              (DCAG.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) ≫
-          DerivedCategory.Q.map (tensorComplexUnitIsoFreeSections X.O K').hom =
-            DerivedCategory.Q.map (tensorComplexUnitIsoFreeSections X.O K).hom ≫
-              DerivedCategory.Q.map f :=
-        (DerivedCategory.Q.map_comp _ _).symm.trans
-          ((congrArg DerivedCategory.Q.map
-            (tensorComplexUnitIsoFreeSections_hom_naturality X f)).trans
-              (DerivedCategory.Q.map_comp _ _))
-      have key : (T.tensor.map (DerivedCategory.Q.map f)).app
-              (DerivedCategory.Q.obj (unitCochainComplex X)) ≫
-            ((T.comparisonRight K' (unitCochainComplex X)
-                (DCAG.SheafOfModules.isKFlat_single_unit X.O)).hom ≫
-              DerivedCategory.Q.map (tensorComplexUnitIsoFreeSections X.O K').hom) =
-          ((T.comparisonRight K (unitCochainComplex X)
-                (DCAG.SheafOfModules.isKFlat_single_unit X.O)).hom ≫
-              DerivedCategory.Q.map (tensorComplexUnitIsoFreeSections X.O K).hom) ≫
-            DerivedCategory.Q.map f := by
-        refine (Category.assoc _ _ _).symm.trans ?_
-        refine (congrArg (fun z => z ≫ DerivedCategory.Q.map
-          (tensorComplexUnitIsoFreeSections X.O K').hom) hc).trans ?_
-        refine (Category.assoc _ _ _).trans ?_
-        refine (congrArg (fun z => (T.comparisonRight K (unitCochainComplex X)
-          (DCAG.SheafOfModules.isKFlat_single_unit X.O)).hom ≫ z) hq).trans ?_
-        exact (Category.assoc _ _ _).symm
-      exact key)
+    (unitComparison_naturality X T)
 
 /-- The unit law of the derived tensor product as a natural isomorphism
 `- ⊗^𝐋_𝒪 𝒪[0] ≅ 𝟭 D(𝒪)`, the extension of `unitComparisonNatIso` along the localization

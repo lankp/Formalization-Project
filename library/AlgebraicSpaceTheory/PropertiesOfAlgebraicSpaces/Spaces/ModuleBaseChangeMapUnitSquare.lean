@@ -11,7 +11,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigh
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.RestrictExtensionByZero
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.Pushouts.FormalGlueingModulesFlatBaseChange
 public import Preliminaries.Categories.Adjunction.MateOfUnitSquare
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The unit square of the base change map of modules on algebraic spaces

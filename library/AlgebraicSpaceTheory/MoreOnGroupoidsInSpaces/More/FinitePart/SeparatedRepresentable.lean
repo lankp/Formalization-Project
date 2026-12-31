@@ -81,13 +81,12 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for discrete limits on this presheaf category times out at the default
 /-- Discrete limits of presheaves on the big fppf site, as a shortcut (instance search times
 out without it). -/
 local instance hasLimitsOfShape_discrete_presheaf_SeparatedRepresentable
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (J : Type) :
-    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
 
 /-- The maps on points of the two sides of a commutative square agree. -/
 private theorem pointsMap_comm_of_comp_eq
@@ -763,6 +762,63 @@ private theorem app_eq_of_notMem_differenceImage
       (ObjectProperty.hom_ext _ (hbase₂.trans hbase₁.symm)) hbase₁ j₁' hj₁' hX₁' j₂' hj₂' hX₂'
       _ hO (notMem_image_of_notMem_differenceImage B S hS f b Z₁ Z₂ hZ₁ hZ₂ hZ₁c hZ₂c))
 
+/-- A point of `F ×_G F` whose two projections agree is in the image of the diagonal. -/
+private theorem mem_range_pointsMap_diagonal {B : BigFppfSite.{u}} {S : Scheme.{u}}
+    (hS : B.Contains S) {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ G)
+    (p : FieldValuedPoint B S hS (pullback a a))
+    (hp : (pullback.fst a a).app _ (yonedaEquiv (yonedaEquiv.symm p.value)) =
+      (pullback.snd a a).app _ (yonedaEquiv (yonedaEquiv.symm p.value))) :
+    p.class B S hS (pullback a a) ∈ Set.range (pointsMap B S hS F (pullback.diagonal a)) := by
+  have hg := eq_comp_diagonal_of_comp_fst_eq_comp_snd (yonedaEquiv.symm p.value)
+    (yonedaEquiv.injective (by
+      rw [yonedaEquiv_comp, yonedaEquiv_comp]
+      exact hp))
+  refine ⟨pointsMap B S hS _ (yonedaEquiv.symm p.value ≫ pullback.fst a a)
+      ((tautologicalPoint B S hS p).class B S hS _),
+    (congrFun (pointsMap_comp B S hS _ _ (pullback.diagonal a)) _).symm.trans ?_⟩
+  rw [← hg]
+  exact pointsMap_class_tautologicalPoint B S hS p
+
+private theorem isSeparated_baseMap_finiteOpenSubspacePresheaf_aux {B : BigFppfSite.{u}}
+    {S : Scheme.{u}} (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
+    (hsep : IsSeparated B S hS f.hom) (hopen : UniversallyOpen B S hS f.hom) :
+    let P := finiteOpenSubspacePresheaf B S hS f
+    ∀ (hTarget : IsAlgebraicSpace B S hS (pullback P.baseMap P.baseMap)),
+    let d := pullback.diagonal P.baseMap
+    IsImmersion B S hS d →
+    let Q : AlgebraicSpaces B S hS := ⟨pullback P.baseMap P.baseMap, hTarget⟩
+    let e := (finiteOpenSubspaceEquiv B S hS f Q).1
+    (e (pullback.snd P.baseMap P.baseMap)).toBase.hom =
+      (e (pullback.fst P.baseMap P.baseMap)).toBase.hom →
+    IsSeparated B S hS (finiteOpenSubspacePresheaf B S hS f).baseMap := by
+  intro P hTarget d hdImm Q e hqbase
+  cases hq₁ : e (pullback.fst P.baseMap P.baseMap) with
+  | mk base₁ sub₁ open₁ finite₁ =>
+    cases hq₂ : e (pullback.snd P.baseMap P.baseMap) with
+    | mk base₂ sub₂ open₂ finite₂ =>
+      cases (ObjectProperty.hom_ext _ (by simpa [hq₁, hq₂] using hqbase) : base₂ = base₁)
+      have hc₁ := FiniteOpenSubspace.isClosedSubspace B S hS f Q ⟨base₁, sub₁, open₁, finite₁⟩ hsep
+      have hc₂ := FiniteOpenSubspace.isClosedSubspace B S hS f Q ⟨base₁, sub₂, open₂, finite₂⟩ hsep
+      have hrange : Set.range (pointsMap B S hS P.toFunctor d) =
+          (differenceImage B S hS f base₁ sub₁ sub₂)ᶜ := by
+        refine Set.ext fun x => ⟨?_, fun hx => ?_⟩
+        · rintro ⟨y, rfl⟩
+          induction y using Quot.inductionOn with
+          | _ p₀ =>
+            exact notMem_differenceImage_of_app_eq B S hS f base₁ sub₁ sub₂ open₁ open₂ hc₁
+              hc₂ finite₁ finite₂ _ _ hq₁ hq₂ (FieldValuedPoint.map B S hS P.toFunctor d p₀)
+              (congrArg (fun α => α.app _ p₀.value)
+                ((pullback.diagonal_fst P.baseMap).trans (pullback.diagonal_snd P.baseMap).symm))
+        · obtain ⟨p, rfl⟩ := Quot.exists_rep x
+          exact mem_range_pointsMap_diagonal hS P.baseMap p
+            (app_eq_of_notMem_differenceImage B S hS f base₁ sub₁ sub₂ open₁ open₂ hc₁ hc₂
+              finite₁ finite₂ _ _ hq₁ hq₂ p hx)
+      refine (isClosedImmersion_iff_isClosed_range_pointsMap B S hS hTarget d hdImm).2 ?_
+      rw [hrange]
+      exact ((isOpen_range_pointsMap_comp_fst_inf_openComplement B S hS f base₁ hopen
+        sub₁ sub₂ open₁ hc₂).union (isOpen_range_pointsMap_comp_fst_inf_openComplement
+          B S hS f base₁ hopen sub₂ sub₁ open₂ hc₁)).isClosed_compl
+
 /-- **Stacks 04RI, part (1).** For a separated, flat morphism `f : X ⟶ Y` of algebraic spaces
 over `S` which is locally of finite presentation, the projection `(X/Y)_fin ⟶ Y` from the
 finite part of `f` is separated. -/
@@ -791,39 +847,7 @@ theorem isSeparated_baseMap_finiteOpenSubspacePresheaf
   have hqbase : (e (pullback.snd P.baseMap P.baseMap)).toBase.hom =
       (e (pullback.fst P.baseMap P.baseMap)).toBase.hom := (finiteOpenSubspaceEquiv_toBase_hom_eq
     B S hS f Q (pullback.fst P.baseMap P.baseMap) _ pullback.condition).symm
-  cases hq₁ : e (pullback.fst P.baseMap P.baseMap) with
-  | mk base₁ sub₁ open₁ finite₁ =>
-    cases hq₂ : e (pullback.snd P.baseMap P.baseMap) with
-    | mk base₂ sub₂ open₂ finite₂ =>
-      cases (ObjectProperty.hom_ext _ (by simpa [hq₁, hq₂] using hqbase) : base₂ = base₁)
-      have hc₁ := FiniteOpenSubspace.isClosedSubspace B S hS f Q ⟨base₁, sub₁, open₁, finite₁⟩ hsep
-      have hc₂ := FiniteOpenSubspace.isClosedSubspace B S hS f Q ⟨base₁, sub₂, open₂, finite₂⟩ hsep
-      have hrange : Set.range (pointsMap B S hS P.toFunctor d) =
-          (differenceImage B S hS f base₁ sub₁ sub₂)ᶜ := by
-        refine Set.ext fun x => ⟨?_, fun hx => ?_⟩
-        · rintro ⟨y, rfl⟩
-          induction y using Quot.inductionOn with
-          | _ p₀ =>
-            exact notMem_differenceImage_of_app_eq B S hS f base₁ sub₁ sub₂ open₁ open₂ hc₁
-              hc₂ finite₁ finite₂ _ _ hq₁ hq₂ (FieldValuedPoint.map B S hS P.toFunctor d p₀)
-              (congrArg (fun α => α.app _ p₀.value)
-                ((pullback.diagonal_fst P.baseMap).trans (pullback.diagonal_snd P.baseMap).symm))
-        · obtain ⟨p, rfl⟩ := Quot.exists_rep x
-          have hg := eq_comp_diagonal_of_comp_fst_eq_comp_snd (yonedaEquiv.symm p.value)
-            (yonedaEquiv.injective (by
-              rw [yonedaEquiv_comp, yonedaEquiv_comp]
-              exact app_eq_of_notMem_differenceImage B S hS f base₁ sub₁ sub₂ open₁ open₂
-                hc₁ hc₂ finite₁ finite₂ _ _ hq₁ hq₂ p hx))
-          refine ⟨pointsMap B S hS _ (yonedaEquiv.symm p.value ≫
-              pullback.fst P.baseMap P.baseMap) ((tautologicalPoint B S hS p).class B S hS _),
-            (congrFun (pointsMap_comp B S hS _ _ d) _).symm.trans ?_⟩
-          rw [← hg]
-          exact pointsMap_class_tautologicalPoint B S hS p
-      refine (isClosedImmersion_iff_isClosed_range_pointsMap B S hS hTarget d hdImm).2 ?_
-      rw [hrange]
-      exact ((isOpen_range_pointsMap_comp_fst_inf_openComplement B S hS f base₁ hopen
-        sub₁ sub₂ open₁ hc₂).union (isOpen_range_pointsMap_comp_fst_inf_openComplement
-          B S hS f base₁ hopen sub₂ sub₁ open₂ hc₁)).isClosed_compl
+  exact isSeparated_baseMap_finiteOpenSubspacePresheaf_aux hS hsep hopen hTarget hdImm hqbase
 
 /-! ### Representability of the projection and of the finite part -/
 

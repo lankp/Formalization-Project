@@ -27,8 +27,7 @@ turns the local differences of two lifts into a Čech cochain.
 
 The second is the translation between coverings of an affine scheme by basic opens and families
 of sections generating the unit ideal, in the indexed and finite form that the Čech argument
-needs, together with the refinement of `DCAG.Smooth.exists_isAffineOpen_lift` to such a
-covering.
+needs.
 
 ## Main results
 
@@ -49,16 +48,6 @@ specialized to the affine open `⊤`; the only work is the passage from a suprem
 of a set to a supremum over an index type, which is `iSup_range'`. The finite subcover comes from
 `TopologicalSpace.IsOpenCover.exists_finite_of_compactSpace`, the scheme being affine and hence
 quasi-compact.
-
-The refinement of the local lifts is immediate from
-`DCAG.Smooth.morphismRestrict_comp_homOfLE`: a solution over an open restricts to a solution
-over any smaller open, and the shrinking only needs that each affine open produced by
-`DCAG.Smooth.exists_isAffineOpen_lift` contains the point it was produced for.
-
-Note that no affineness hypothesis is needed on the basic opens produced: a basic open of an
-affine scheme is automatically affine (`AlgebraicGeometry.IsAffineOpen.basicOpen`), and
-`DCAG.Smooth.isLocalizedModule_restrictₗ_pullbackCotangentSheaf` is stated for all of them at
-once.
 
 ## References
 

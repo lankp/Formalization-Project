@@ -49,12 +49,12 @@ theorem fullyFaithfulOn_iff_exists {P : ObjectProperty C} {Q : ObjectProperty D}
 
 /-- For the value `false` of the parameter, `FFOrEquivOn` says that `F` restricts to a fully
 faithful functor from `P` to `Q`. -/
-@[simp] theorem fFOrEquivOn_false (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) :
+@[simp] theorem ffOrEquivOn_false (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) :
     FFOrEquivOn false P Q F = FullyFaithfulOn P Q F := rfl
 
 /-- For the value `true` of the parameter, `FFOrEquivOn` says that `F` restricts to an equivalence
 from `P` to `Q`. -/
-@[simp] theorem fFOrEquivOn_true (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) :
+@[simp] theorem ffOrEquivOn_true (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) :
     FFOrEquivOn true P Q F = IsEquivalenceOn P Q F := rfl
 
 /-- `L` is essentially dense if and only if every object lies in `⟨L(X)⟩₁` for some `X`. -/

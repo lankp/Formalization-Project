@@ -13,7 +13,6 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Shea
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.StructureSheafSpelling
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaQCohCoproducts
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaTriangles
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Descent.FlatBaseChange
 
 /-!

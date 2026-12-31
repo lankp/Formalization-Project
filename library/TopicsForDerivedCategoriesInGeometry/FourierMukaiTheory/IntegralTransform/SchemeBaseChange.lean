@@ -43,7 +43,7 @@ open DCAG.CategoricalPreliminaries DCAG.Openness DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000]
   DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 
 namespace DCAG.IntegralTransform
@@ -164,11 +164,11 @@ theorem isEquivalenceOn_dqc_fibreTransform_schemeKernel_iff
   have : QuasiSeparated ((toScheme B S hS).map (fibreProductSnd f₁ t)) :=
     inferInstanceAs (QuasiSeparated (pullback.snd ((toScheme B S hS).map f₁) _))
   have (X : AlgebraicSpaces B S hS) : (Dqc X).IsClosedUnderIsomorphisms :=
-    AlgebraicSpace.isClosedUnderIsomorphisms_dqc X
+    AlgebraicSpace.instIsClosedUnderIsomorphismsDqc X
   obtain ⟨i⟩ := nonempty_schemeKernel_siteCubeMap_iso f₁ f₂ t K
   refine Iff.trans ?_ (isEquivalenceOn_dqc_transformOver_schemeKernel_iff _ _ _
     (isQCohAll_dpull _ hK))
-  exact (fFOrEquivOn_spanTransform_iff true (fun X ↦ Dqc X) (fun _ ↦ inferInstance)
+  exact (ffOrEquivOn_spanTransform_iff true (fun X ↦ Dqc X) (fun _ ↦ inferInstance)
     (fun j _ hE ↦ (dqc_pull_iso_iff j _).2 hE) _ _ _ _ _ _ (schemeSpaceFibreProductIso f₁ t)
     (schemeSpaceFibreProductIso f₂ t) (siteCubeIso f₁ f₂ t) (pullback.lift_fst _ _ _).symm
     (pullback.lift_snd _ _ _).symm i).symm

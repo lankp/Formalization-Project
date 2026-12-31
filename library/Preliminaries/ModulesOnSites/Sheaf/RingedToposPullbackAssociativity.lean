@@ -537,11 +537,9 @@ theorem comparison_val_app_unit_canonicalPairing
             ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj F)).val.app U a ⊗ₜ
           ((structureAdjunction f).unit.app
             ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj G)).val.app U b) := by
-  have hchain := congrArg Subtype.val
-    ((congrArg (pullbackTensorStep3 f F G
+  have hchain := congrArg Subtype.val ((congrArg (pullbackTensorStep3 f F G
           (f.pullbackModules.obj F ⊗ f.pullbackModules.obj G))
-        ((congrArg (pullbackTensorStep2 f F G
-              (f.pullbackModules.obj F ⊗ f.pullbackModules.obj G))
+        ((congrArg (pullbackTensorStep2 f F G (f.pullbackModules.obj F ⊗ f.pullbackModules.obj G))
             (((congrArg (pullbackTensorStep1 f F G
                   (f.pullbackModules.obj F ⊗ f.pullbackModules.obj G))
                 (Category.comp_id (pullbackTensorComparison f F G)).symm).trans
@@ -743,41 +741,30 @@ theorem residual_pairing (F G H : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y
           ((pullbackTensorComparison f F G ▷ f.pullbackModules.obj H) ≫
             (α_ (f.pullbackModules.obj F) (f.pullbackModules.obj G)
               (f.pullbackModules.obj H)).hom)).1 := by
-  refine pairing₃_ext (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))
-    fun U a b c ↦ ?_
+  let F' := f.pullbackModules.obj F
+  let G' := f.pullbackModules.obj G
+  let H' := f.pullbackModules.obj H
+  let η := (Tensor.sheafificationForgetAdjunction X.O).unit
+  let ν (M) := ((structureAdjunction f).unit.app
+    ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj M)).val
+  refine pairing₃_ext (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O)) fun U a b c ↦ ?_
   refine Eq.trans (pairingApp₃_lift_comp (invImageCanonicalPairing f G H) _ U a b c) ?_
   refine Eq.trans (pairingApp_invChainPairing f F (G ⊗ H) _
-    (f.pullbackModules.obj F ◁ pullbackTensorComparison f G H) U a _) ?_
+    (F' ◁ pullbackTensorComparison f G H) U a _) ?_
   refine Eq.trans (whiskerLeft_val_app_toSheafify (pullbackTensorComparison f G H) U _ _) ?_
-  refine Eq.trans (congrArg (fun z ↦ ((Tensor.sheafificationForgetAdjunction X.O).unit.app
-        ((f.pullbackModules.obj F).val ⊗
-          (f.pullbackModules.obj G ⊗ f.pullbackModules.obj H).val)).app U
-      (((structureAdjunction f).unit.app
-        ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj F)).val.app U a ⊗ₜ z))
+  refine Eq.trans (congrArg (fun z ↦ (η.app (F'.val ⊗ (G' ⊗ H').val)).app U ((ν F).app U a ⊗ₜ z))
     (comparison_val_app_unit_canonicalPairing f G H U b c)) ?_
   refine Eq.trans ?_ (pairingApp₃_prodMap_comp (invImageCanonicalPairing f F G) _ U a b c).symm
   refine Eq.trans ?_ (pairingApp_invChainPairing f (F ⊗ G) H _
-    ((pullbackTensorComparison f F G ▷ f.pullbackModules.obj H) ≫
-      (α_ (f.pullbackModules.obj F) (f.pullbackModules.obj G)
-        (f.pullbackModules.obj H)).hom) U _ c).symm
+    ((pullbackTensorComparison f F G ▷ H') ≫ (α_ F' G' H').hom) U _ c).symm
   refine Eq.trans ?_ (SheafOfModules.comp_val_app_apply
-    (pullbackTensorComparison f F G ▷ f.pullbackModules.obj H)
-    (α_ (f.pullbackModules.obj F) (f.pullbackModules.obj G)
-      (f.pullbackModules.obj H)).hom U _).symm
-  refine Eq.trans ?_ (congrArg (fun z ↦ (α_ (f.pullbackModules.obj F)
-        (f.pullbackModules.obj G) (f.pullbackModules.obj H)).hom.val.app U z)
+    (pullbackTensorComparison f F G ▷ H') (α_ F' G' H').hom U _).symm
+  refine Eq.trans ?_ (congrArg (fun z ↦ (α_ F' G' H').hom.val.app U z)
     (whiskerRight_val_app_toSheafify (pullbackTensorComparison f F G) U _ _)).symm
-  refine Eq.trans ?_ (congrArg (fun z ↦ (α_ (f.pullbackModules.obj F)
-        (f.pullbackModules.obj G) (f.pullbackModules.obj H)).hom.val.app U
-      (((Tensor.sheafificationForgetAdjunction X.O).unit.app
-        (((f.pullbackModules.obj F) ⊗ (f.pullbackModules.obj G)).val ⊗
-          (f.pullbackModules.obj H).val)).app U
-        (z ⊗ₜ ((structureAdjunction f).unit.app
-          ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj H)).val.app U c)))
+  refine Eq.trans ?_ (congrArg (fun z ↦ (α_ F' G' H').hom.val.app U
+      ((η.app ((F' ⊗ G').val ⊗ H'.val)).app U (z ⊗ₜ (ν H).app U c)))
     (comparison_val_app_unit_canonicalPairing f F G U a b)).symm
-  exact (associator_hom_val_app_tmul X.O.obj (Tensor.ringSheaf X.O).property
-    (f.pullbackModules.obj F) (f.pullbackModules.obj G) (f.pullbackModules.obj H) U
-    _ _ _).symm
+  exact (associator_hom_val_app_tmul X.O.obj (Tensor.ringSheaf X.O).property F' G' H' U _ _ _).symm
 
 open DCAG.SheafOfModules in
 /-- The two trilinear pairings agree. -/

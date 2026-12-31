@@ -22,7 +22,6 @@ public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedP
 public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
 public import Preliminaries.CohomologyOfSheaves.TorAmplitude.DerivedPullback
 public import Preliminaries.DerivedCategories.Perfect.LimitHomDescent.System
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Schemes.QuasiCoherent.AffineTildeComposition
 
 /-!

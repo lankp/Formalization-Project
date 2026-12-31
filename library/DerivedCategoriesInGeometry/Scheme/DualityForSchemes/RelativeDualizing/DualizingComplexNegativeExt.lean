@@ -116,6 +116,30 @@ attribute [local instance] DCAG.AffineTilde.preservesFiniteColimits_tildeFunctor
 variable {X : Scheme.{u}} [IsLocallyNoetherian X]
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
 
+private theorem subsingleton_shiftedHom_overFunctor_of_isAffineOpen_aux {X : Scheme} {V : X.Opens}
+    (hV : IsAffineOpen V) {n : ℤ} {ω : DerivedCategory (ModuleCat ↑Γ(X, V))}
+    [h₁ : Subsingleton (ShiftedHom ((tilde.functor Γ(X, V)).mapDerivedCategory.obj ω)
+      ((tilde.functor Γ(X, V)).mapDerivedCategory.obj ω) n)] :
+    let k := hV.isoSpec.hom
+    Subsingleton (ShiftedHom
+      ((Scheme.Modules.restrictFunctor k).mapDerivedCategory.obj
+      ((tilde.functor Γ(X, V)).mapDerivedCategory.obj ω))
+      ((Scheme.Modules.restrictFunctor k).mapDerivedCategory.obj
+      ((tilde.functor Γ(X, V)).mapDerivedCategory.obj ω)) n) := by
+  intro k
+  have := DCAG.DerivedGlueing.faithful_mapDerivedCategory_of_comp
+    (Scheme.Modules.restrictFunctor (inv k)) (Scheme.Modules.restrictFunctor (inv (inv k)))
+    (Scheme.Modules.restrictFunctorCompInvIso (inv k))
+  refine DCAG.DerivedGlueing.subsingleton_shiftedHom_of_faithful
+    (Scheme.Modules.restrictFunctor (inv k)).mapDerivedCategory _ _ n ?_
+  let e := (DCAG.DerivedGlueing.mapDerivedCategoryCompIso (Scheme.Modules.restrictFunctor k)
+    (Scheme.Modules.restrictFunctor (inv k)) ≪≫
+      DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
+        (Scheme.Modules.restrictFunctorCompInvIso k) ≪≫
+      DCAG.Homology.mapDerivedCategoryIdIso).app
+    ((tilde.functor Γ(X, V)).mapDerivedCategory.obj ω)
+  exact DCAG.DerivedGlueing.subsingleton_shiftedHom_of_iso e e n h₁
+
 /-- **The restriction of a dualizing complex to an affine open has no self-Ext away from degree
 zero.** Over an affine open `V ⊆ X`, read on the slice site, `K|_V` is the complex associated to
 a dualizing complex `ω` over `Γ(X, V)` (transported along `V ≅ Spec Γ(X, V)`), and the derived
@@ -142,19 +166,8 @@ theorem subsingleton_shiftedHom_overFunctor_of_isAffineOpen (V : X.Opens) (hV : 
       ((Scheme.Modules.restrictFunctor k).mapDerivedCategory.obj
         ((tilde.functor Γ(X, V)).mapDerivedCategory.obj ω))
       ((Scheme.Modules.restrictFunctor k).mapDerivedCategory.obj
-        ((tilde.functor Γ(X, V)).mapDerivedCategory.obj ω)) n) := by
-    have := DCAG.DerivedGlueing.faithful_mapDerivedCategory_of_comp
-      (Scheme.Modules.restrictFunctor (inv k)) (Scheme.Modules.restrictFunctor (inv (inv k)))
-      (Scheme.Modules.restrictFunctorCompInvIso (inv k))
-    refine DCAG.DerivedGlueing.subsingleton_shiftedHom_of_faithful
-      (Scheme.Modules.restrictFunctor (inv k)).mapDerivedCategory _ _ n ?_
-    let e := (DCAG.DerivedGlueing.mapDerivedCategoryCompIso (Scheme.Modules.restrictFunctor k)
-      (Scheme.Modules.restrictFunctor (inv k)) ≪≫
-        DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
-          (Scheme.Modules.restrictFunctorCompInvIso k) ≪≫
-        DCAG.Homology.mapDerivedCategoryIdIso).app
-      ((tilde.functor Γ(X, V)).mapDerivedCategory.obj ω)
-    exact DCAG.DerivedGlueing.subsingleton_shiftedHom_of_iso e e n h₁
+        ((tilde.functor Γ(X, V)).mapDerivedCategory.obj ω)) n) :=
+    subsingleton_shiftedHom_overFunctor_of_isAffineOpen_aux hV
   have h₃ : Subsingleton (ShiftedHom
       ((tilde.functor Γ(X, V) ⋙ Scheme.Modules.restrictFunctor k).mapDerivedCategory.obj ω)
       ((tilde.functor Γ(X, V) ⋙ Scheme.Modules.restrictFunctor k).mapDerivedCategory.obj ω) n) :=

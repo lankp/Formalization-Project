@@ -44,7 +44,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {S' Y : AlgebraicSpaces B S hS} {f : Y ⟶ S'} (hf : IsProperHom f)
@@ -114,7 +113,7 @@ attribute [local instance] shiftFunctorSignedCommShift
 theorem commShift_diagSumAdjunction [NatTrans.CommShift ζ ℤ] :
     (diagSumAdjunction hf ζ).CommShift ℤ := by
   have h₁ : NatTrans.CommShift (diagSumBaseAdjunction hf).unit ℤ :=
-    (commShift_diagSumBaseAdjunction hf).commShift_unit
+    (instCommShiftDiagSumBaseAdjunction hf).commShift_unit
   have h₂ : NatTrans.CommShift ((diagSumBaseAdjunction hf).unit ≫
       Functor.whiskerLeft _ (diagSumAut hf ζ).hom) ℤ := inferInstance
   rw [diagSumAdjunction_eq_twist]

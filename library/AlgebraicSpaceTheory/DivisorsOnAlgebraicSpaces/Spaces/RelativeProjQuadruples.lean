@@ -10,7 +10,6 @@ module
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import Mathlib.AlgebraicGeometry.Sites.Representability
 public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.GluedRepresents
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.Union
 

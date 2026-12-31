@@ -16,7 +16,6 @@ public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 public import SchemeTheory.MorphismsOfSchemes.AmplePullback.Restriction

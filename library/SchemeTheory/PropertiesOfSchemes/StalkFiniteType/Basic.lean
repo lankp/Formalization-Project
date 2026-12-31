@@ -16,8 +16,7 @@ The implication (3) ⟹ (4) of Stacks Tag 05P2 — a locally free sheaf of modul
 on a scheme is finite locally free — was reduced in
 `library/Preliminaries/SheavesOfModules/StalkFreeBridge/StalkFree.lean` to a single statement about
 stalks: for `M : X.Modules` with `M.IsFiniteType`, every stalk `M_x` is a finite
-`𝒪_{X,x}`-module. See
-`DCAG.StalkFreeBridge.isFiniteLocallyFree_of_isLocallyFree_of_finite_stalk`.
+`𝒪_{X,x}`-module.
 
 That statement is **already proved** in this repository, as `SheafOfModules.finite_stalk`
 (`library/SchemeTheory/MorphismsOfSchemes/Support/FiniteType.lean`), where it is used to prove

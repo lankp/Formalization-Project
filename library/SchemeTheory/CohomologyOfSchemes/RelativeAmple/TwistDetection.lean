@@ -154,7 +154,6 @@ theorem exists_isZero_of_isZero_pushforward {X Y : Scheme.{u}} {q : X ⟶ Y} [Co
   refine DCAG.AlgebraicGeometry.TopDegreeBaseChange.isZero_of_isZero_restrict_cover
     (fun j ↦ q ⁻¹ᵁ B j) ?_ F fun j ↦ hN j l
       ((Finset.le_sup (f := N) (Finset.mem_univ j)).trans hl) hz
-  rw [← Scheme.Hom.preimage_iSup, hcov]
-  rfl
+  exact (Scheme.Hom.preimage_iSup q B).symm.trans (congrArg (q ⁻¹ᵁ ·) hcov)
 
 end DCAG.RelativeAmple.IsRelativelyAmple

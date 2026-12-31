@@ -100,6 +100,35 @@ theorem quasiIso_extendScalars_map_projectiveResolution_of_isZero_tor
   exact (HomologicalComplex.quasiIso_map_iff_of_preservesHomology _
     (ModuleCat.restrictScalars φ)).1 h2
 
+private theorem quasiIso_extendScalars_map_single_of_isZero_tor_aux {R A : Type u} [CommRing R]
+    [CommRing A] {φ : R →+* A} {M : ModuleCat.{u} R}
+    (h : ∀ n : ℕ, 0 < n → IsZero (((Tor (ModuleCat.{u} R) n).obj (baseModule φ)).obj M))
+    {P₀ : ProjectiveResolution M} :
+    let q : P₀.complex.extend ComplexShape.embeddingDownNat ⟶
+        (HomologicalComplex.single (ModuleCat.{u} R) (ComplexShape.up ℤ) 0).obj M :=
+      HomologicalComplex.extendMap P₀.π ComplexShape.embeddingDownNat ≫
+        (HomologicalComplex.extendSingleIso ComplexShape.embeddingDownNat M 0 0 (by simp)).hom
+    QuasiIso ((CochainComplex.extendScalarsLarge.{u, u, u} φ).map q) := by
+  intro q
+  let Ext := ModuleCat.extendScalars.{u, u, u} φ
+  have hπ₀ : QuasiIso ((Ext.mapHomologicalComplex (ComplexShape.down ℕ)).map P₀.π) :=
+    quasiIso_extendScalars_map_projectiveResolution_of_isZero_tor φ M P₀ h
+  have hext : QuasiIso ((Ext.mapHomologicalComplex (ComplexShape.up ℤ)).map
+      (HomologicalComplex.extendMap P₀.π ComplexShape.embeddingDownNat)) :=
+    (quasiIso_iff_of_arrow_mk_iso _ _
+      (Arrow.isoMk
+        (HomologicalComplex.mapHomologicalComplexExtendIso Ext P₀.complex
+          ComplexShape.embeddingDownNat).symm
+        (HomologicalComplex.mapHomologicalComplexExtendIso Ext _
+          ComplexShape.embeddingDownNat).symm
+        (HomologicalComplex.mapHomologicalComplexExtendIso_inv_naturality Ext _ P₀.π
+          ComplexShape.embeddingDownNat).symm)).2
+      ((HomologicalComplex.quasiIso_extendMap_iff _ _).2 inferInstance)
+  change QuasiIso ((Ext.mapHomologicalComplex (ComplexShape.up ℤ)).map q)
+  dsimp only [q]
+  rw [Functor.map_comp]
+  infer_instance
+
 /-- If `Torₙ(A, M) = 0` for `n > 0`, then extension of scalars carries every quasi-isomorphism from
 a K-flat complex to `M[0]` to a quasi-isomorphism. -/
 theorem quasiIso_extendScalars_map_single_of_isZero_tor
@@ -132,24 +161,8 @@ theorem quasiIso_extendScalars_map_single_of_isZero_tor
         ModuleCat.projective_of_module_projective _
       exact Module.Flat.of_projective
     exact CochainComplex.KFlat.kFlat_of_flat _ 0
-  have hExtq : QuasiIso ((CochainComplex.extendScalarsLarge.{u, u, u} φ).map q) := by
-    have hπ₀ : QuasiIso ((Ext.mapHomologicalComplex (ComplexShape.down ℕ)).map P₀.π) :=
-      quasiIso_extendScalars_map_projectiveResolution_of_isZero_tor φ M P₀ h
-    have hext : QuasiIso ((Ext.mapHomologicalComplex (ComplexShape.up ℤ)).map
-        (HomologicalComplex.extendMap P₀.π ComplexShape.embeddingDownNat)) :=
-      (quasiIso_iff_of_arrow_mk_iso _ _
-        (Arrow.isoMk
-          (HomologicalComplex.mapHomologicalComplexExtendIso Ext P₀.complex
-            ComplexShape.embeddingDownNat).symm
-          (HomologicalComplex.mapHomologicalComplexExtendIso Ext _
-            ComplexShape.embeddingDownNat).symm
-          (HomologicalComplex.mapHomologicalComplexExtendIso_inv_naturality Ext _ P₀.π
-            ComplexShape.embeddingDownNat).symm)).2
-        ((HomologicalComplex.quasiIso_extendMap_iff _ _).2 inferInstance)
-    change QuasiIso ((Ext.mapHomologicalComplex (ComplexShape.up ℤ)).map q)
-    dsimp only [q]
-    rw [Functor.map_comp]
-    infer_instance
+  have hExtq : QuasiIso ((CochainComplex.extendScalarsLarge.{u, u, u} φ).map q) :=
+    quasiIso_extendScalars_map_single_of_isZero_tor_aux h
   exact quasiIso_extendScalars_map_of_quasiIso_of_kFlat φ hP hQ π q hExtq
 
 end CochainComplex.DerivedExtensionScalars

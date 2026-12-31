@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/ClosedImmersionBaseChangeStalkEquality.lean
+StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/
+ClosedImmersionBaseChangeStalkEquality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
 -/
@@ -207,7 +208,64 @@ theorem tailEqChase {A : Type*} [Category A] {o₀ o₁ o₂ o₃ o₄ o₅ o₆
   rw [← cancel_mono (t₁ ≫ t₂ ≫ t₃)]
   simp [reassoc_of% htarget, hQ, ← hsource, reassoc_of% hinv, hright]
 
+/-- Restriction of scalars along a homomorphism of rings. -/
+local notation "resS" φ:max => ModuleCat.restrictScalars φ
+
+/-- Extension of scalars along a homomorphism of rings. -/
+local notation "extS" φ:max => ModuleCat.extendScalars φ
+
+/-- The shape of cochain complexes. -/
+local notation "cxZ" => ComplexShape.up ℤ
+
+/-- The complex of the stalks of `P` at `g w`. -/
+local macro "stalkCx" g:term:max w:term:max P:term:max : term =>
+  `((Functor.mapHomologicalComplex (DCAG.ModuleSkyscraper.modulesStalkFunctor _ ($g $w))
+      (ComplexShape.up ℤ)).obj $P)
+
+/-- The degreewise pushforward of `P` along `i`. -/
+local macro "pushCx" i:term:max P:term:max : term =>
+  `((Functor.mapHomologicalComplex (Scheme.Modules.pushforward $i) (ComplexShape.up ℤ)).obj $P)
+
+/-- The complex of the stalks of `P` at `g w`, over the local ring at `i (g w)`. -/
+local macro "resCx" i:term:max g:term:max w:term:max P:term:max : term =>
+  `((Functor.mapHomologicalComplex (ModuleCat.restrictScalars (Scheme.Hom.stalkMap $i ($g $w)).hom)
+      (ComplexShape.up ℤ)).obj (stalkCx $g $w $P))
+
 open DCAG.Cohomology.DerivedBaseChange in
+/-- The germ map of `i` on the stalks of `P`, after the transport from `f (i' w)` to `i (g w)`. -/
+local macro "germTransport" sq:term:max w:term:max P:term:max : term =>
+  `((Functor.mapHomologicalComplex (ModuleCat.extendScalars (Scheme.Hom.stalkMap f (i' $w)).hom)
+        (ComplexShape.up ℤ)).map
+      ((NatIso.mapHomologicalComplex (modulesStalkFunctorCongr (ptEq $sq $w).symm)
+          (ComplexShape.up ℤ)).inv.app (pushCx i $P) ≫
+        (Functor.mapHomologicalComplex (ModuleCat.restrictScalars
+            (X.presheaf.stalkCongr (Inseparable.of_eq (ptEq $sq $w).symm)).hom.hom)
+            (ComplexShape.up ℤ)).map
+          ((NatTrans.mapHomologicalComplex (DCAG.ModuleSkyscraper.pushStalkMap i (g $w))
+            (ComplexShape.up ℤ)).app $P)))
+
+open DCAG.Cohomology.DerivedBaseChange in
+/-- Extension of scalars along the germ map of `f` absorbs the transport of the point. -/
+local macro "germRestrict" sq:term:max w:term:max P:term:max : term =>
+  `((NatTrans.mapHomologicalComplex
+      (DCAG.DerivedRingIso.extendScalarsRestrictIso
+        (X.presheaf.stalkCongr (Inseparable.of_eq (ptEq $sq $w))).hom.hom
+        (X.presheaf.stalkCongr (Inseparable.of_eq (ptEq $sq $w).symm)).hom.hom
+        (stalkCongr_symm_hom_hom_apply (ptEq $sq $w)) (stalkCongr_hom_symm_hom_apply (ptEq $sq $w))
+        (Scheme.Hom.stalkMap f (i' $w)).hom).hom (ComplexShape.up ℤ)).app (resCx i g $w $P))
+
+open DCAG.Cohomology.DerivedBaseChange in
+/-- The underived comparison of [Stacks, 065Z] at the stalks of `P`. -/
+local macro "underivedComparison" sq:term:max w:term:max P:term:max : term =>
+  `((NatTrans.mapHomologicalComplex
+      (derivedBaseChangeComparison (Scheme.Hom.stalkMap i (g $w)).hom
+        (ringRR' $w (ptEq $sq $w)) (Scheme.Hom.stalkMap g $w).hom (Scheme.Hom.stalkMap i' $w).hom
+        (stalkMap_ringHom_square $sq $w (ptEq $sq $w)) (Lg $w (ptEq $sq $w)) (Lh $w)
+        (alphaG $w (ptEq $sq $w)) (alphaH $w)).1 (ComplexShape.up ℤ)).app (stalkCx g $w $P))
+
+open AlgebraicGeometry DCAG.ClosedImmersion DCAG.Cohomology.DerivedBaseChange
+  DCAG.ModuleSkyscraper in
+open DerivedCategory (Q) in
 /-- The open equality below `DerivedCategory.Q` at one point and one complex: for a point `w` of
 `Z'` and a cochain complex `P` of `𝒪_Z`-modules, the derived stalk at `i' w` of the derived base
 change map of Stacks 08HY at `DerivedCategory.Q.obj P`, followed by the target chain computed
@@ -218,85 +276,31 @@ abbrev DerivedStalkBaseChangeEqQAt (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (w : Z')
     (P : CochainComplex Z.Modules ℤ) : Prop :=
   letI := isClosedImmersion_of_isPullback sq
-  (AlgebraicGeometry.derivedStalkFunctor (i' w)).map
-        (derivedBaseChangeMap g.toLRSHom.toShHom i'.toLRSHom.toShHom i.toLRSHom.toShHom
-          f.toLRSHom.toShHom (comp_toShHom_of_isPullback sq) (DerivedCategory.Q.obj P)) ≫
-      ((derivedPushforward i'.toLRSHom.toShHom ⋙
-            AlgebraicGeometry.derivedStalkFunctor (i' w)).map
-          (AlgebraicGeometry.pullbackComparisonOnComplex g P) ≫
-        (AlgebraicGeometry.derivedStalkDerivedPushforwardIsoOfSchemesLocalRing i' w).hom.app
-          (DerivedCategory.Q.obj (((Scheme.Modules.pullback g).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj P)) ≫
-        (ModuleCat.restrictScalars.{u, u, u}
-            (i'.stalkMap w).hom).mapDerivedCategory.map
-          ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z'
-                w).mapDerivedCategoryFactors.hom.app
-              (((Scheme.Modules.pullback g).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj P) ≫
-            DerivedCategory.Q.map ((NatIso.mapHomologicalComplex
-              (DCAG.ModuleSkyscraper.pullbackStalkIso g w).symm
-              (ComplexShape.up ℤ)).hom.app P))) ≫
-      (ModuleCat.restrictScalars.{u, u, u}
-          (i'.stalkMap w).hom).mapDerivedCategoryFactors.hom.app
-        (((ModuleCat.extendScalars.{u, u, u} (g.stalkMap w).hom).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj
-            (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z (g w)).mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj P)) =
-    ((derivedPullback f.toLRSHom.toShHom ⋙
-            AlgebraicGeometry.derivedStalkFunctor (i' w)).map
-          ((DCAG.ClosedImmersion.derivedPushforwardIsoMapDerivedCategory
-                i.toLRSHom.toShHom).hom.app (DerivedCategory.Q.obj P) ≫
-            (modulePushforward i.toLRSHom.toShHom).mapDerivedCategoryFactors.hom.app P) ≫
-        (AlgebraicGeometry.derivedStalkFunctor (i' w)).map
-            (AlgebraicGeometry.pullbackComparisonOnComplex f
-              (((Scheme.Modules.pushforward i).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj P)) ≫
-          ((DCAG.ModuleSkyscraper.modulesStalkFunctor X'
-                (i' w)).mapDerivedCategoryFactors.hom.app
-              (((Scheme.Modules.pullback f).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                (((Scheme.Modules.pushforward i).mapHomologicalComplex
-                  (ComplexShape.up ℤ)).obj P)) ≫
-            DerivedCategory.Q.map
-              ((NatIso.mapHomologicalComplex
-                  (DCAG.ModuleSkyscraper.pullbackStalkIso f (i' w)).symm
-                  (ComplexShape.up ℤ)).hom.app
-                (((Scheme.Modules.pushforward i).mapHomologicalComplex
-                  (ComplexShape.up ℤ)).obj P))) ≫
-          DerivedCategory.Q.map
-              (((ModuleCat.extendScalars.{u, u, u}
-                  (f.stalkMap (i' w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).map
-                ((NatIso.mapHomologicalComplex
-                      (modulesStalkFunctorCongr (ptEq sq w).symm)
-                      (ComplexShape.up ℤ)).inv.app
-                    (((Scheme.Modules.pushforward i).mapHomologicalComplex
-                      (ComplexShape.up ℤ)).obj P) ≫
-                  ((ModuleCat.restrictScalars.{u, u, u}
-                    (X.presheaf.stalkCongr
-                      (Inseparable.of_eq (ptEq sq w).symm)).hom.hom).mapHomologicalComplex
-                        (ComplexShape.up ℤ)).map
-                    ((NatTrans.mapHomologicalComplex
-                      (DCAG.ModuleSkyscraper.pushStalkMap i (g w))
-                        (ComplexShape.up ℤ)).app P))) ≫
-            DerivedCategory.Q.map
-              ((NatTrans.mapHomologicalComplex
-                (DCAG.DerivedRingIso.extendScalarsRestrictIso
-                  (X.presheaf.stalkCongr (Inseparable.of_eq (ptEq sq w))).hom.hom
-                  (X.presheaf.stalkCongr (Inseparable.of_eq (ptEq sq w).symm)).hom.hom
-                  (stalkCongr_symm_hom_hom_apply (ptEq sq w))
-                  (stalkCongr_hom_symm_hom_apply (ptEq sq w))
-                  (f.stalkMap (i' w)).hom).hom (ComplexShape.up ℤ)).app
-                (((ModuleCat.restrictScalars.{u, u, u}
-                    (i.stalkMap (g w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                  (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                    (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)))) ≫
-      DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
-        (derivedBaseChangeComparison.{u, u, u, u, u} (i.stalkMap (g w)).hom
-          (ringRR' w (ptEq sq w)) (g.stalkMap w).hom (i'.stalkMap w).hom
-          (stalkMap_ringHom_square sq w (ptEq sq w))
-          (Lg w (ptEq sq w)) (Lh w) (alphaG w (ptEq sq w)) (alphaH w)).1
-            (ComplexShape.up ℤ)).app
-          (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z (g w)).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj P))
+  (derivedStalkFunctor (i' w)).map
+    (derivedBaseChangeMap g.toLRSHom.toShHom i'.toLRSHom.toShHom i.toLRSHom.toShHom
+       f.toLRSHom.toShHom (comp_toShHom_of_isPullback sq) (Q.obj P)) ≫
+  ((derivedPushforward i'.toLRSHom.toShHom ⋙ derivedStalkFunctor (i' w)).map
+     (pullbackComparisonOnComplex g P) ≫
+   (derivedStalkDerivedPushforwardIsoOfSchemesLocalRing i' w).hom.app
+     (Q.obj (((Scheme.Modules.pullback g).mapHomologicalComplex cxZ).obj P)) ≫
+   (resS (i'.stalkMap w).hom).mapDerivedCategory.map
+     ((modulesStalkFunctor Z' w).mapDerivedCategoryFactors.hom.app
+        (((Scheme.Modules.pullback g).mapHomologicalComplex cxZ).obj P) ≫
+      Q.map ((NatIso.mapHomologicalComplex (pullbackStalkIso g w).symm cxZ).hom.app P))) ≫
+  (resS (i'.stalkMap w).hom).mapDerivedCategoryFactors.hom.app
+    (((extS (g.stalkMap w).hom).mapHomologicalComplex cxZ).obj (stalkCx g w P)) =
+    ((derivedPullback f.toLRSHom.toShHom ⋙ derivedStalkFunctor (i' w)).map
+       ((derivedPushforwardIsoMapDerivedCategory i.toLRSHom.toShHom).hom.app (Q.obj P) ≫
+        (modulePushforward i.toLRSHom.toShHom).mapDerivedCategoryFactors.hom.app P) ≫
+     (derivedStalkFunctor (i' w)).map (pullbackComparisonOnComplex f (pushCx i P)) ≫
+     ((modulesStalkFunctor X' (i' w)).mapDerivedCategoryFactors.hom.app
+        (((Scheme.Modules.pullback f).mapHomologicalComplex cxZ).obj (pushCx i P)) ≫
+      Q.map
+        ((NatIso.mapHomologicalComplex (pullbackStalkIso f (i' w)).symm cxZ).hom.app
+           (pushCx i P))) ≫
+     Q.map (germTransport sq w P) ≫
+     Q.map (germRestrict sq w P)) ≫
+    Q.map (underivedComparison sq w P)
 
 /-- The open equality below `DerivedCategory.Q` at the K-flat complexes:
 `DerivedStalkBaseChangeEqQAt` at every point of `Z'` and at every K-flat cochain complex of

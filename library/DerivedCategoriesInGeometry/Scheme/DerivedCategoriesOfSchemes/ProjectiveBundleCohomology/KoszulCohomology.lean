@@ -28,8 +28,6 @@ images at all, so the connecting morphisms identify `π_* 𝒪` with `Rⁿ π_* 
 
 * `DCAG.AlgebraicGeometry.ProjectiveBundleCohomology.isZero_rightDerivedPlus_twist_neg`:
   `R^q π_* 𝒪(-i) = 0` for all `q` and `1 ≤ i ≤ n`.
-* `DCAG.AlgebraicGeometry.ProjectiveBundleCohomology.isZero_rightDerivedPlus_tensor_pullback`:
-  the projection formula transports vanishing.
 -/
 
 -- This file uses the locally small derived-category models below, which are not

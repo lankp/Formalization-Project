@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidAssembly/SectionGroupoid.lean
+StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidAssembly/
+SectionGroupoid.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
 -/
@@ -129,10 +130,7 @@ private theorem composable_fst (F : FinitePartUniversalOpen G)
       ((AlgebraicGeometry.composableToPullback F.source.hom F.target.hom).app T
         (⟨(a, b), h⟩ : (Deformation.composableArrows F.objects.obj F.arrows.obj
           F.source.hom F.target.hom).obj T)) = a := by
-  change (AlgebraicGeometry.composableToPullback F.source.hom F.target.hom ≫
-    pullback.fst F.source.hom F.target.hom).app T _ = a
-  rw [AlgebraicGeometry.composableToPullback, pullback.lift_fst]
-  rfl
+  exact AlgebraicGeometry.composableToPullback_app_fst _ _ T _
 
 /-- The second entry of the composable pair underlying a composite. -/
 private theorem composable_snd (F : FinitePartUniversalOpen G)
@@ -142,10 +140,7 @@ private theorem composable_snd (F : FinitePartUniversalOpen G)
       ((AlgebraicGeometry.composableToPullback F.source.hom F.target.hom).app T
         (⟨(a, b), h⟩ : (Deformation.composableArrows F.objects.obj F.arrows.obj
           F.source.hom F.target.hom).obj T)) = b := by
-  change (AlgebraicGeometry.composableToPullback F.source.hom F.target.hom ≫
-    pullback.snd F.source.hom F.target.hom).app T _ = b
-  rw [AlgebraicGeometry.composableToPullback, pullback.lift_snd]
-  rfl
+  exact AlgebraicGeometry.composableToPullback_app_snd _ _ T _
 
 /-- The source of a composite of sections is the source of its second entry. -/
 public theorem compAt_source (F : FinitePartUniversalOpen G)

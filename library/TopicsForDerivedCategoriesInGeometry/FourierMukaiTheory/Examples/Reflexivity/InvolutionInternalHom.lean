@@ -38,7 +38,6 @@ open DCAG.AlgebraicSpace DCAG.Duality DCAG.RelativelyPerfect
   DCAG.RelativelyQuasiPerfect
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -63,7 +62,7 @@ theorem nonVacuity_isIso_reflexMap_and_isDerivedReflexive_upperShriek
   obtain ⟨hf, hfp, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
   have hrp := isRelativelyPerfect_of_isZero (𝟙 (AlgebraicSpace.baseSpace B S hS))
     (isZero_zero (D B S hS (AlgebraicSpace.baseSpace B S hS)))
-  have hpc := IsPseudoCoherent_of_isZero (isZero_zero (D B S hS (AlgebraicSpace.baseSpace B S hS)))
+  have hpc := isPseudoCoherent_of_isZero (isZero_zero (D B S hS (AlgebraicSpace.baseSpace B S hS)))
   exact ⟨hf, hfp, c, hrp, hpc,
     (DCAG.Reflexivity.isIso_reflexMap_and_isDerivedReflexive_upperShriek hf hfp c hrp
       hpc).1⟩

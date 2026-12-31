@@ -33,7 +33,7 @@ full subcategory `D_{V(I)}(R)` of `D(R)`.  This carries the affine base case of 
 
 * `DCAG.AlgebraicSpace.Affine.dqcSupported_eq_map`: `D_{qc,V(I)}(h_U)` is the essential
   image of `D_{V(I)}(R)` under `Φ`.
-* `DCAG.AlgebraicSpace.Affine.isTriangulated_dqcSupported`: `D_{qc,T}(h_U)` is a
+* `DCAG.AlgebraicSpace.Affine.instIsTriangulatedDqcSupported`: `D_{qc,T}(h_U)` is a
   triangulated subcategory of `D(𝒪_{h_U})`, an instance.
 * `DCAG.AlgebraicSpace.Affine.isEquivalence_supportedComparison`: the comparison functor is
   an equivalence.
@@ -61,7 +61,6 @@ namespace DCAG.AlgebraicSpace.Affine
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -99,7 +98,7 @@ def derivedAssociatedQcohCompιIso :
 
 /-- `D(R) ⥤ D_qc(h_U)` is an equivalence (Stacks 06Z0, AxiomMath's
 `AlgebraicGeometry.Space.isEquivalence_representedAffineDerivedAssociatedQcoh`). -/
-instance isEquivalence_derivedAssociatedQcoh : (derivedAssociatedQcoh U).IsEquivalence :=
+instance instIsEquivalenceDerivedAssociatedQcoh : (derivedAssociatedQcoh U).IsEquivalence :=
   AlgebraicGeometry.Space.isEquivalence_representedAffineDerivedAssociatedQcoh B S hS U
 
 /-- `Φ : D(R) ⥤ D(𝒪_{h_U})` is fully faithful, from Stacks 06Z0
@@ -144,11 +143,11 @@ theorem dqcSupported_eq_map
       cohomologySupportedOn_of_iso e ((cohomologySupportedOn_iff U I hI M).2 hM)⟩
 
 /-- `D_{qc,T}(h_U)` is a triangulated subcategory of `D(𝒪_{h_U})`: the instance
-`DCAG.AlgebraicSpace.isTriangulated_dqcSupported` at `h_U`, where instance search does not
+`DCAG.AlgebraicSpace.instIsTriangulatedDqcSupported` at `h_U`, where instance search does not
 find it, since `h_U` is given by its two components. -/
-instance isTriangulated_dqcSupported (T : Set (points B S hS (space U).1)) :
+instance instIsTriangulatedDqcSupported (T : Set (points B S hS (space U).1)) :
     (DqcSupported (space U) T).IsTriangulated :=
-  AlgebraicSpace.isTriangulated_dqcSupported (space U) T
+  AlgebraicSpace.instIsTriangulatedDqcSupported (space U) T
 
 section Comparison
 

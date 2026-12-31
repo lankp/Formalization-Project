@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/InternalHomPullbackStrictlyPerfect.lean
+StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/
+InternalHomPullbackStrictlyPerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
@@ -10,7 +11,6 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPu
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackModels
 public import Preliminaries.CohomologyOfSheaves.KFlat.PullbackOnRingedSpaces
 public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.PullbackOnRingedSpaces
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 
 /-!
 # The comparison of derived pullback and internal hom for strictly perfect complexes
@@ -23,7 +23,7 @@ Let `h : X ⟶ Y` be a morphism of ringed spaces. If `K` is a strictly perfect c
 
 * `DCAG.Cohomology.DerivedInternalHomPullback.derivedPullbackSheafHomMap_naturality_target`: the
   morphism is natural in `M`. *
-  `DCAG.Cohomology.DerivedInternalHomPullback.isIso_derivedPullbackSheafHomMap_of_isStrictlyPerfect`:
+  `Cohomology.DerivedInternalHomPullback.isIso_derivedPullbackSheafHomMap_of_isStrictlyPerfect`:
   the statement.
 
 ## References
@@ -121,8 +121,8 @@ theorem derivedPullbackSheafHomMap_naturality_target (h : X ⟶ Y)
       (DCAG.SheafOfModules.ringedSite Y.sheaf))
     (AlgebraicGeometry.RingedSite.derivedSheafHomBifunctor
       (DCAG.SheafOfModules.ringedSite X.sheaf))
-    (internalHomTensorUncurried Y) (internalHomTensorUncurried X) (tensorHomBijection Y)
-    (tensorHomBijection X) (pullbackTensorIso h) (tensorHomEquivNaturalLeft_ringedSpace Y)
+    (internalHomTensorUncurried Y) (internalHomTensorUncurried X) (tensorHomEquiv Y)
+    (tensorHomEquiv X) (pullbackTensorIso h) (tensorHomEquivNaturalLeft_ringedSpace Y)
     (curriedTargetNatural_ringedSpace Y) (tensorHomEquivNaturalLeft_ringedSpace X)
     (curriedTargetNatural_ringedSpace X) K k
 

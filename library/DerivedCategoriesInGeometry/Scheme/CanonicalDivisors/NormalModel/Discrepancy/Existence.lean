@@ -57,11 +57,11 @@ theorem localSubring_scheme_eq {V V₁ V₂ : NormalModel X} (p₁ : V₁ ⟶ V)
     (Hom.scheme p₁).localSubring z₁ = (Hom.scheme p₂).localSubring z₂ := by
   have key {Y : Scheme.{u}} [IsIntegral Y] {g : Y ⟶ V.scheme} [IsDominant g] {l : Y ⟶ X}
       [IsDominant l] (e : g ≫ V.ρ = l) (z : Y) :
-      l.localSubring z = (g.localSubring z).comap (dominantFunctionFieldMap V.ρ) := by
+      l.localSubring z = (g.localSubring z).comap V.ρ.functionFieldMap.hom := by
     subst e
     exact Scheme.Hom.localSubring_comp g V.ρ z
   have hc := (key (Hom.scheme_ρ p₁) z₁).symm.trans (h.trans (key (Hom.scheme_ρ p₂) z₂))
-  have hs := (DCAG.Chow.bijective_dominantFunctionFieldMap_of_isBirational V.ρ V.isBirational).2
+  have hs := (DCAG.Chow.bijective_functionFieldMap_of_isBirational V.ρ V.isBirational).2
   ext f
   obtain ⟨f, rfl⟩ := hs f
   exact SetLike.ext_iff.1 hc f

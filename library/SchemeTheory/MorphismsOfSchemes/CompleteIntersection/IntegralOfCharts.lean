@@ -132,9 +132,8 @@ theorem isIntegral_of_charts (g : Y ⟶ Spec (.of k)) [LocallyOfFiniteType g] {d
   have hdense : Dense (V : Set Y) := dense_of_forall_mem_minimalPrimes V fun y ↦ by
     obtain ⟨n, c, -, f, I, -, m, hm, hy, hp⟩ := h y
     exact ⟨_, _, m, hm, hy, hp⟩
-  have hirr : IrreducibleSpace Y := by
-    have := hdense.closure_eq ▸ hV.closure
-    exact (irreducibleSpace_def _).2 this
+  have hirr : IrreducibleSpace Y :=
+    (irreducibleSpace_def _).2 (hdense.closure_eq ▸ hV.closure : IsIrreducible Set.univ)
   have hdim : topologicalKrullDim Y = d :=
     (topologicalKrullDim_eq_of_isOpen k Y g U U.isOpen hU).trans hd
   have hred : IsReduced Y := by

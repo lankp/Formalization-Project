@@ -108,8 +108,8 @@ private theorem tensorHom_interchange
         PresheafOfModules.tensorHom (O := 𝒪) (𝟙 P') g =
       PresheafOfModules.tensorHom (O := 𝒪) (𝟙 P) g ≫
         PresheafOfModules.tensorHom (O := 𝒪) f (𝟙 Q') := by
-  rw [PresheafOfModules.tensorHom_comp, PresheafOfModules.tensorHom_comp]
-  rfl
+  rw [PresheafOfModules.tensorHom_comp]
+  simp [PresheafOfModules.tensorHom_comp]
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [J.WEqualsLocallyBijective AddCommGrpCat]
   [HasWeakSheafify J AddCommGrpCat] in
@@ -303,8 +303,8 @@ private theorem tensorAssocMap_naturality
         TensorProduct.map (f.app U).hom
           (TensorProduct.map (g.app U).hom (h.app U).hom)
             (TensorProduct.assoc _ _ _ _ (p ⊗ₜ q ⊗ₜ r))
-      rw [TensorProduct.map_tmul, TensorProduct.assoc_tmul]
-      rfl
+      rw [TensorProduct.map_tmul]
+      simp [TensorProduct.assoc_tmul]
   | add x y hx hy =>
       simp only [LinearMap.compr₂ₛₗ_apply, TensorProduct.mk_apply] at hx hy ⊢
       rw [TensorProduct.add_tmul]

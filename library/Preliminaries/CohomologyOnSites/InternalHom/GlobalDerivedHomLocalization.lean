@@ -7,7 +7,6 @@ this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHom
 public import Preliminaries.CohomologyOnSites.InternalHom.IntoAKInjectiveComplexGlobalNaturality
 

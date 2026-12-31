@@ -7,7 +7,6 @@ revised.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactImageIdeal
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionStructureSheafCoherent
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceFromQuasicoherentIdeal

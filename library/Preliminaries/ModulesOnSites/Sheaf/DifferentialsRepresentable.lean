@@ -9,6 +9,7 @@ module
 public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Differentials.Presheaf
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
+public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
 
 /-!
 # The sheaf of differentials of a morphism of sheaves of rings
@@ -44,23 +45,18 @@ namespace DCAG.Sheaves.Differentials
 variable {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 
-/-- A sheaf of commutative rings, regarded as a sheaf of rings. -/
-noncomputable abbrev underlyingRingSheaf (O : Sheaf J CommRingCat.{u}) :
-    Sheaf J RingCat.{u} :=
-  (sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj O
-
 variable (O₁ O₂ : Sheaf J CommRingCat.{u}) (φ : O₁ ⟶ O₂)
 
 /-- Relative derivations of `O₂` over `O₁` with values in a sheaf of `O₂`-modules,
 expressed on the underlying presheaf of modules. -/
-abbrev SheafDerivation (F : SheafOfModules.{u} (underlyingRingSheaf O₂)) :=
+abbrev SheafDerivation (F : SheafOfModules.{u} (commRingSheafToRingSheaf O₂)) :=
   PresheafOfModulesOfCommRing.Derivation' F.val φ.hom
 
 /-- The sheaf of relative differentials: the sheafification of the presheaf whose sections
 on `U` are the Kähler differentials of `O₂(U)` over `O₁(U)`. -/
 noncomputable def moduleOfDifferentials :
-    SheafOfModules.{u} (underlyingRingSheaf O₂) :=
-  (PresheafOfModules.sheafification (𝟙 (underlyingRingSheaf O₂).obj)).obj
+    SheafOfModules.{u} (commRingSheafToRingSheaf O₂) :=
+  (PresheafOfModules.sheafification (𝟙 (commRingSheafToRingSheaf O₂).obj)).obj
     (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom)
 
 /-- The universal relative derivation into the sheaf of relative differentials: the
@@ -69,7 +65,7 @@ noncomputable def universalDerivation :
     SheafDerivation O₁ O₂ φ (moduleOfDifferentials O₁ O₂ φ) :=
   (PresheafOfModulesOfCommRing.DifferentialsConstruction.derivation' φ.hom).postcomp
     ((PresheafOfModules.sheafificationAdjunction
-      (J := J) (𝟙 (underlyingRingSheaf O₂).obj)).unit.app
+      (J := J) (𝟙 (commRingSheafToRingSheaf O₂).obj)).unit.app
         (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom))
 
 /-- Morphisms out of the presheaf of differentials are derivations. -/
@@ -90,12 +86,12 @@ derivation by a unique morphism of sheaves of modules. -/
 @[stacks 04BL,
   stacks 0619 "the factorization D = d o theta of a derivation through the universal derivation"]
 theorem universalDerivation_isUniversal
-    (F : SheafOfModules.{u} (underlyingRingSheaf O₂))
+    (F : SheafOfModules.{u} (commRingSheafToRingSheaf O₂))
     (D : SheafDerivation O₁ O₂ φ F) :
     ∃! f : moduleOfDifferentials O₁ O₂ φ ⟶ F,
       (universalDerivation O₁ O₂ φ).postcomp f.val = D := by
   set e := (PresheafOfModules.sheafificationHomEquiv
-    (𝟙 (underlyingRingSheaf O₂).obj) (P :=
+    (𝟙 (commRingSheafToRingSheaf O₂).obj) (P :=
       PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom)
     (F := F)).trans (presheafDifferentialsEquiv φ.hom _) with he
   have key (f : moduleOfDifferentials O₁ O₂ φ ⟶ F) :

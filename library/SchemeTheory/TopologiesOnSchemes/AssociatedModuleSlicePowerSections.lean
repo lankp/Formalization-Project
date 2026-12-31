@@ -110,7 +110,7 @@ open DCAG.Sites
 
 /-- The comparison `Γ(Z, 𝒪) ⊗ Fᵃ(U) ⟶ Fᵃ(Z)` on the powers of an object `Y` over `U`, as a morphism
 of cosimplicial abelian groups. -/
-def powerSectionsTensorToSections (S : Scheme.{u}) (F : S.Modules) [F.IsQuasicoherent]
+def powerSectionsTensorToSections (S : Scheme.{u}) (F : S.Modules)
     (U : Over S) (Y : Over U) :
     (DCAG.CechSite.powerSections Y (gammaAlg S (𝟭 (Over S)) U) ⋙
           DCAG.Descent.amitsurCoefficients.{u, u, u} (Γ(U.left, ⊤) : Type u)

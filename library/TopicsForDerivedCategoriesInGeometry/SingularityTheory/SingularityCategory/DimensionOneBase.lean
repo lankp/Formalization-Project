@@ -50,7 +50,6 @@ open DCAG.BaseChange (properRightAdjointKernel)
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -170,7 +169,7 @@ def genericGerm : EtaleGerm (yonedaSpace B S hS P) (genericPt P) where
   ptsMap_point := congrFun (pointsMap_id B S hS _) _
 
 /-- The local ring of an integral scheme at its generic point is its residue field. -/
-instance isIso_residueFieldObjectHom_genericPoint : IsIso (representedSpaceMap B S hS
+instance instIsIsoResidueFieldObjectHomGenericPoint : IsIso (representedSpaceMap B S hS
     (residueFieldObjectHom P (genericPoint ((BigFppfOver.toScheme B S hS).obj P)))) := by
   let X := (BigFppfOver.toScheme B S hS).obj P
   have hb : Function.Bijective (X.residue (genericPoint X)).hom :=
@@ -240,7 +239,7 @@ theorem genericPt_mem_locus :
   let r : yonedaSpace B S hS (AlgebraicSpace.residueFieldObject P
       (genericPoint ((BigFppfOver.toScheme B S hS).obj P))) ⟶ s.localSpace :=
     representedSpaceMap B S hS (residueFieldObjectHom P _)
-  have : IsIso r := isIso_residueFieldObjectHom_genericPoint P
+  have : IsIso r := instIsIsoResidueFieldObjectHomGenericPoint P
   have h : genericHom P = r ≫ s.localHom :=
     congrArg (representedSpaceMap B S hS (residueFieldObjectHom P _) ≫ ·)
       (Category.comp_id (stalkHom P (genericPoint _))).symm

@@ -396,9 +396,9 @@ Computing `K` by a K-injective complex `I` of sheaves of `𝒪`-modules, the rig
 the internal Hom complex over `𝒪'` of `L` and of `SheafHom_𝒪(𝒪', I)` = `coeffCoextendComplex`
 applied to `I`, the latter representing `R SheafHom_𝒪(𝒪', K)`; the left-hand side is the
 internal Hom complex over `𝒪` of the restriction of scalars of `L` and of `I`. The
-identification is of complexes of sheaves of `𝒪`-modules. -/
+identification is of complexes of sheaves of `𝒪`-modules and holds for every `I`. -/
 @[stacks 0996 "part (2)"]
-def derivedSheafHom_coextendScalarsIso [I.IsKInjective] :
+def derivedSheafHomCoextendScalarsIso :
     DerivedCategory.Q.obj (sheafHomComplex X ((coeffRestrictComplex X O' φ₀).obj L) I).obj ≅
       DerivedCategory.Q.obj ((coeffRestrictComplex X O' φ₀).obj
         (sheafHomComplex (coeffSite X O') L ((coeffCoextendComplex X O' φ₀).obj I)).obj) :=

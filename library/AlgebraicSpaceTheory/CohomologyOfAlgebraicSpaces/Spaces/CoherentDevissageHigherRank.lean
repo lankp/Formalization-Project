@@ -305,8 +305,6 @@ theorem property_of_moduleSupportSet_subset (X : AlgebraicSpaces B S hS)
 
 section Induction
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 /-- Let `F` be a coherent module on a Noetherian algebraic space whose scheme-theoretic support `Z`
 is reduced with irreducible `|Z|`. There are `r > 0`, a nonzero quasi-coherent sheaf of ideals `I`
 of `𝒪_Z` and an injection of the direct sum of `r` copies of `i_* I` into `F` whose cokernel has

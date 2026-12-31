@@ -55,7 +55,7 @@ theorem PreconnectedSpace.of_subsingleton_connectedComponents {X : Type*} [Topol
 namespace DCAG.Invariance
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000]
   DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 attribute [local instance] pointTopology
 
@@ -108,7 +108,7 @@ namespace DCAG.CompleteIntersection.AreFourierMukaiPartners
 open DCAG.Invariance
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000]
   DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 attribute [local instance] pointTopology
 

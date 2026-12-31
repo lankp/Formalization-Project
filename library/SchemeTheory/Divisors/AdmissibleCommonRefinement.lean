@@ -7,7 +7,6 @@ Changed by Pat Lank: revised to the conventions of this library; names, docstrin
 module
 
 public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Divisors.AdmissibleDominating
 public import SchemeTheory.Divisors.AdmissibleExtension
 public import SchemeTheory.Divisors.Transform.InverseImageCentre

@@ -85,7 +85,6 @@ open DCAG.RelativelyQuasiPerfect
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -312,7 +311,7 @@ theorem dbqc_push_representative
   have : (Dbqc X).IsTriangulated :=
     DerivedCategoryB.derivedCategoryBBounded_isTriangulated _ (isWeakSerre_isQuasicoherentOnSite X)
   have : (Dbqc X).IsClosedUnderIsomorphisms := ⟨dbqc_of_iso⟩
-  have := push_isTriangulated x.hom
+  have := instIsTriangulatedPush x.hom
   have hadd : (push x.hom).Additive := Functor.IsTriangulated.instAdditive _
   exact prop_obj_of_forall_prop_obj_single_sigma_structureModule_of_isField
     (x.siteObject B S hS X.1) hk (Dbqc X) (push x.hom) hadd

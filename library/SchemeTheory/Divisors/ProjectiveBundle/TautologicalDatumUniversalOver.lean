@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveBundle/TautologicalDatumUniversalOver.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: names of modules; proofs.
 -/
 module
 
@@ -57,6 +57,22 @@ namespace DCAG.Modules
 
 variable {T X P P' : Scheme.{u}}
 
+/-- The comparison of pullbacks along `𝟙 T` and `f` is the unit of the identity. -/
+private theorem pullbackComp_id_hom_app (f : T ⟶ X) (M : X.Modules) :
+    (Scheme.Modules.pullbackComp (𝟙 T) f).hom.app M =
+      (Scheme.Modules.pullbackId T).hom.app ((Scheme.Modules.pullback f).obj M) ≫
+        eqToHom (by simp) := by
+  have u := NatTrans.congr_app (Scheme.Modules.pseudofunctor_right_unitality (f := f)) M
+  simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.rightUnitor_hom_app,
+    eqToHom_app] at u
+  have u₂ : (Scheme.Modules.pullbackComp (𝟙 T) f).inv.app M ≫
+      (Scheme.Modules.pullbackId T).hom.app ((Scheme.Modules.pullback f).obj M) =
+        eqToHom (by simp) := by
+    simpa using u
+  have u₃ := (Iso.inv_comp_eq ((Scheme.Modules.pullbackComp (𝟙 T) f).app M)).1 u₂
+  simp only [Iso.app_hom] at u₃
+  rw [u₃, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+
 /-- **The pasting coherence of a section of a base change.** For a square `b ≫ π = π' ≫ f`, a
 section `σ` of `π'` and `h = σ ≫ b`, the two identifications of `f^*M` with `h^*π^*M` agree: one
 through the section `σ` and the square, the other directly. -/
@@ -77,22 +93,9 @@ theorem sectionOfBaseChange_coherence (f : T ⟶ X) (π : P ⟶ X) (π' : P' ⟶
   have hA := pullbackComp_congr_assoc σ b π (σ ≫ b) rfl (π' ≫ f) hb f
     (by rw [Category.assoc, hb, ← Category.assoc, hσ, Category.id_comp]) M
   have hB := pullbackComp_congr_assoc σ π' f (𝟙 T) hσ (π' ≫ f) rfl f (Category.id_comp f) M
-  have u := NatTrans.congr_app (Scheme.Modules.pseudofunctor_right_unitality (f := f)) M
-  simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.rightUnitor_hom_app,
-    eqToHom_app] at u
   simp only [Scheme.Modules.pullbackCongr, eqToIso.hom, eqToIso.inv, eqToHom_app, eqToHom_refl,
     NatTrans.id_app, Category.comp_id, Functor.map_comp, Category.assoc] at hA hB ⊢
-  -- `u` reads `(pullbackComp (𝟙 T) f).hom` through the unit of the identity
-  have u' : (Scheme.Modules.pullbackComp (𝟙 T) f).hom.app M =
-      (Scheme.Modules.pullbackId T).hom.app ((Scheme.Modules.pullback f).obj M) ≫
-        eqToHom (by simp) := by
-    have u₂ : (Scheme.Modules.pullbackComp (𝟙 T) f).inv.app M ≫
-        (Scheme.Modules.pullbackId T).hom.app ((Scheme.Modules.pullback f).obj M) =
-          eqToHom (by simp) := by
-      simpa using u
-    have u₃ := (Iso.inv_comp_eq ((Scheme.Modules.pullbackComp (𝟙 T) f).app M)).1 u₂
-    simp only [Iso.app_hom] at u₃
-    rw [u₃, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+  have u' := pullbackComp_id_hom_app f M
   have cancel₁ : ∀ {W : T.Modules}
       (t : (Scheme.Modules.pullback σ).obj ((Scheme.Modules.pullback (b ≫ π)).obj M) ⟶ W),
       (Scheme.Modules.pullback σ).map ((Scheme.Modules.pullbackComp b π).inv.app M) ≫

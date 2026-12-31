@@ -175,6 +175,28 @@ private def monoidalCompHom :
   f n := monoidalCompX f K L n
   comm' n m _ := monoidalCompX_comm f K L n m
 
+private theorem monoidalCompX_isIso_aux {R S : Type u} [CommRing R] [CommRing S] {f : R →+* S}
+    {K L : CochainComplex (ModuleCat R) ℤ} {n : ℤ} {hm : ((mapCochainComplex f).obj (K ⊗ L)).X n ⟶
+      ((mapCochainComplex f).obj K ⊗ (mapCochainComplex f).obj L).X n} :
+    let F := ModuleCat.extendScalars.{u, u, u} f
+    let Z := ((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} R)) ℤ ℤ).obj K.X).obj L.X
+    let p : ℤ × ℤ → ℤ := fun x ↦ x.1 + x.2
+    ∀ (_hcolim : IsColimit (F.mapCocone (Z.cofanMapObj p n))),
+    (∀ (i j : ℤ) (h : i + j = n),
+      F.map (HomologicalComplex.ιTensorObj K L i j n h) ≫ hm =
+      δ F (K.X i) (L.X j) ≫
+      HomologicalComplex.ιTensorObj ((mapCochainComplex f).obj K)
+      ((mapCochainComplex f).obj L) i j n h) →
+    hm ≫ monoidalCompX f K L n = 𝟙 (((mapCochainComplex f).obj (K ⊗ L)).X n) := by
+  intro F Z p hcolim fac
+  apply hcolim.hom_ext
+  rintro ⟨⟨⟨i, j⟩, (h : i + j = n)⟩⟩
+  change F.map (HomologicalComplex.ιTensorObj K L i j n h) ≫ hm ≫ monoidalCompX f K L n =
+    F.map (HomologicalComplex.ιTensorObj K L i j n h) ≫
+      𝟙 (((mapCochainComplex f).obj (K ⊗ L)).X n)
+  rw [reassoc_of% (fac i j h), ι_monoidalCompX f K L n i j h, δ_μ_assoc]
+  exact (Category.comp_id _).symm
+
 private instance monoidalCompX_isIso (n : ℤ) : IsIso (monoidalCompX f K L n) := by
   let F := ModuleCat.extendScalars.{u, u, u} f
   let Z := ((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} R)) ℤ ℤ).obj K.X).obj L.X
@@ -203,13 +225,7 @@ private instance monoidalCompX_isIso (n : ℤ) : IsIso (monoidalCompX f K L n) :
     rw [← Category.assoc, ι_monoidalCompX f K L n i j h, Category.assoc, fac i j h,
       ← Category.assoc, μ_δ]
     exact (Category.id_comp _).trans (Category.comp_id _).symm
-  · apply hcolim.hom_ext
-    rintro ⟨⟨⟨i, j⟩, (h : i + j = n)⟩⟩
-    change F.map (HomologicalComplex.ιTensorObj K L i j n h) ≫ hm ≫ monoidalCompX f K L n =
-      F.map (HomologicalComplex.ιTensorObj K L i j n h) ≫
-        𝟙 (((mapCochainComplex f).obj (K ⊗ L)).X n)
-    rw [reassoc_of% (fac i j h), ι_monoidalCompX f K L n i j h, δ_μ_assoc]
-    exact (Category.comp_id _).symm
+  · exact monoidalCompX_isIso_aux hcolim fac
 
 private instance monoidalCompHom_isIso : IsIso (monoidalCompHom f K L) := by
   have : ∀ n, IsIso ((monoidalCompHom f K L).f n) := monoidalCompX_isIso f K L

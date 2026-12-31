@@ -9,8 +9,6 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDuali
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedPullback
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomAdditive
 public import Preliminaries.CommutativeAlgebra.CategoryOfModules.ResidueField
-public import Preliminaries.ModulesOnSites.Sheaf.EtaSheafFunctor
-public import Preliminaries.ModulesOnSites.Sheaf.FlatIdealTorsionFree
 public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerRestrictOpen
 public import Preliminaries.MoreOnAlgebra.Ext.FlatBaseChange
 public import Preliminaries.MoreOnAlgebra.ExtendScalars.Composition

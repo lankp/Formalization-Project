@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/ClosedImmersionBaseChangeStalkSourceComparison.lean
+StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/
+ClosedImmersionBaseChangeStalkSourceComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: names of modules.
 -/
@@ -190,6 +191,30 @@ theorem germTransport_comp_restrictFactors (w : Z') (hpt : i (g w) = f (i' w))
             (ComplexShape.up ℤ)).obj P)))
     (DerivedCategory.Q.map_comp _ _)
 
+omit [AlgebraicGeometry.IsClosedImmersion i] in
+/-- The two factorizations that carry the derived stalk at `g w` to the stalk complex, read
+backwards and then forwards, cancel. -/
+private theorem restrictFactors_inv_comp_hom (w : Z') (P : CochainComplex Z.Modules ℤ) :
+    ((ModuleCat.restrictScalars.{u, u, u}
+          (i.stalkMap (g w)).hom).mapDerivedCategoryFactors.inv.app
+        (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z (g w)).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj P) ≫
+      (ModuleCat.restrictScalars.{u, u, u}
+          (i.stalkMap (g w)).hom).mapDerivedCategory.map
+        ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
+          (g w)).mapDerivedCategoryFactors.inv.app P)) ≫
+    ((ModuleCat.restrictScalars.{u, u, u}
+          (i.stalkMap (g w)).hom).mapDerivedCategory.map
+        ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
+          (g w)).mapDerivedCategoryFactors.hom.app P) ≫
+      (ModuleCat.restrictScalars.{u, u, u}
+          (i.stalkMap (g w)).hom).mapDerivedCategoryFactors.hom.app
+        (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z (g w)).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj P)) = CategoryStruct.id _ := by
+  simp only [Functor.comp_obj, Category.assoc]
+  slice_lhs 2 3 => rw [← Functor.map_comp, Iso.inv_hom_id_app]
+  simp
+
 /-- For a cochain complex `P` of `𝒪_Z`-modules, the component of `derivedStalkSourceIso` at
 `DerivedCategory.Q.obj P`, followed by the two factorizations that carry the derived stalk at
 `g w` to `DerivedCategory.Q` of the stalk complex and by the comparison `alphaG`, is the derived
@@ -260,26 +285,6 @@ theorem derivedStalkSourceIso_hom_app_Q_comp_alphaG (w : Z') (hpt : i (g w) = f 
                     (i.stalkMap (g w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
                   (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
                     (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P))) := by
-  have hρr :
-      ((ModuleCat.restrictScalars.{u, u, u}
-            (i.stalkMap (g w)).hom).mapDerivedCategoryFactors.inv.app
-          (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z (g w)).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj P) ≫
-        (ModuleCat.restrictScalars.{u, u, u}
-            (i.stalkMap (g w)).hom).mapDerivedCategory.map
-          ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-            (g w)).mapDerivedCategoryFactors.inv.app P)) ≫
-      ((ModuleCat.restrictScalars.{u, u, u}
-            (i.stalkMap (g w)).hom).mapDerivedCategory.map
-          ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-            (g w)).mapDerivedCategoryFactors.hom.app P) ≫
-        (ModuleCat.restrictScalars.{u, u, u}
-            (i.stalkMap (g w)).hom).mapDerivedCategoryFactors.hom.app
-          (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z (g w)).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj P)) = CategoryStruct.id _ := by
-    simp only [Functor.comp_obj, Category.assoc]
-    slice_lhs 2 3 => rw [← Functor.map_comp, Iso.inv_hom_id_app]
-    simp
   exact DCAG.DerivedStalkSourceComparisonChase.sourceComparisonChase
     (totalDerivedExtensionScalars.{u, u, u} (f.stalkMap (i' w)).hom).functor
     (ModuleCat.restrictScalars.{u, u, u}
@@ -288,7 +293,7 @@ theorem derivedStalkSourceIso_hom_app_Q_comp_alphaG (w : Z') (hpt : i (g w) = f 
     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
     (derivedStalkSourceIso_hom_app_Q w hpt P)
     (Category.assoc _ _ _).symm
-    hρr
+    (restrictFactors_inv_comp_hom w P)
     ((derivedExtensionStalkIso w hpt).hom.naturality _)
     (derivedExtensionStalkIso_hom_app_Q_comp_alphaG w hpt
       (((ModuleCat.restrictScalars.{u, u, u}

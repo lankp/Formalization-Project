@@ -6,7 +6,6 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
 public import SchemeTheory.Schemes.IdealSheafComapMul
 public import SchemeTheory.GroupoidSchemes.InvariantSubobject

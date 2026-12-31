@@ -94,6 +94,22 @@ theorem mk_sections_pullback_le_of_le_preimage (g : Y ⟶ X) (N : X.Modules) [N.
         max_le (Y.aleph0_le_size.trans (le_max_left _ _))
           (max_le_max (Y.mk_sections_le_size Z) le_rfl)
 
+private theorem mk_sections_pullback_le_aux {X Y : Scheme} {g : Y ⟶ X} {ι : Type*}
+    {O : ι → X.Opens} (hcov : ⨆ i, O i = ⊤) {W : Y.Opens} :
+    let J := {Z : Y.affineOpens // Z.1 ≤ W ∧ ∃ i, Z.1 ≤ g ⁻¹ᵁ O i}
+    W ≤ ⨆ z : J, z.1.1 := by
+  intro J y hy
+  have hgy : g y ∈ ⨆ i, O i := by
+    rw [hcov]
+    trivial
+  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hgy
+  obtain ⟨_, ⟨Z, hZ, rfl⟩, hyZ, hZW⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
+    (a := y) (show y ∈ ((W ⊓ g ⁻¹ᵁ O i : Y.Opens) : Set Y) from ⟨hy, hi⟩)
+    (W ⊓ g ⁻¹ᵁ O i).2
+  have hZW : Z ≤ W ⊓ g ⁻¹ᵁ O i := hZW
+  exact Opens.mem_iSup.mpr
+    ⟨⟨⟨Z, hZ⟩, hZW.trans inf_le_left, i, hZW.trans inf_le_right⟩, hyZ⟩
+
 /-- Let `𝒩` be a quasi-coherent module on `X` whose sections over the members of an affine open
 covering are at most `c`. Then the sections of `g^* 𝒩` over every open of `Y` are at most
 `(max (size Y) c) ^ size Y`. -/
@@ -103,18 +119,7 @@ theorem mk_sections_pullback_le (g : Y ⟶ X) (N : X.Modules) [N.IsQuasicoherent
     #Γ((Scheme.Modules.pullback g).obj N, W) ≤ max Y.size c ^ Y.size := by
   set P := (Scheme.Modules.pullback g).obj N
   let J := {Z : Y.affineOpens // Z.1 ≤ W ∧ ∃ i, Z.1 ≤ g ⁻¹ᵁ O i}
-  have hcoverJ : W ≤ ⨆ z : J, z.1.1 := by
-    intro y hy
-    have hgy : g y ∈ ⨆ i, O i := by
-      rw [hcov]
-      trivial
-    obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hgy
-    obtain ⟨_, ⟨Z, hZ, rfl⟩, hyZ, hZW⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
-      (a := y) (show y ∈ ((W ⊓ g ⁻¹ᵁ O i : Y.Opens) : Set Y) from ⟨hy, hi⟩)
-      (W ⊓ g ⁻¹ᵁ O i).2
-    have hZW : Z ≤ W ⊓ g ⁻¹ᵁ O i := hZW
-    exact Opens.mem_iSup.mpr
-      ⟨⟨⟨Z, hZ⟩, hZW.trans inf_le_left, i, hZW.trans inf_le_right⟩, hyZ⟩
+  have hcoverJ : W ≤ ⨆ z : J, z.1.1 := mk_sections_pullback_le_aux hcov
   let F : TopCat.Sheaf AddCommGrpCat.{u} Y := ⟨P.presheaf, P.isSheaf⟩
   have hinj : Function.Injective
       (fun s : Γ(P, W) ↦ fun z : J ↦ P.presheaf.map (homOfLE z.2.1).op s) := fun s t hst ↦

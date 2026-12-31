@@ -9,7 +9,6 @@ public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteObjectOver
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Divisors.ProjectiveBundle.Proper
 
 /-!

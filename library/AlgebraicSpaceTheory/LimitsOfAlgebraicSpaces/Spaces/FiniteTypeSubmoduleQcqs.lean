@@ -361,10 +361,16 @@ private theorem finiteTypeQuasicoherentSubobjectProperty_mk_ι {X : AlgebraicSpa
     DCAG.SheafOfModules.isFiniteType_of_isFiniteTypeOnSite _
       (isFiniteTypeOnSite_of_epi B S hS X.1 X.2 e.inv hf)⟩
 
-set_option maxHeartbeats 800000 in
--- elaboration over the module sheaves of the small étale site
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search over the same module sheaves
+/-- In a Grothendieck abelian category the supremum of a class `P` of subobjects of `F` is `F` when
+every subobject that contains the members of `P` has an epimorphic inclusion. -/
+private theorem iSup_fullSubcategory_eq_top {C : Type*} [Category* C] [Abelian C]
+    [IsGrothendieckAbelian.{u} C] {F : C} (P : ObjectProperty (Subobject F))
+    (h : ∀ S : Subobject F, (∀ G, P G → G ≤ S) → Epi S.arrow) :
+    ⨆ G : P.FullSubcategory, G.obj = ⊤ := by
+  have := h _ fun G hG ↦ le_iSup (fun G : P.FullSubcategory ↦ G.obj) ⟨G, hG⟩
+  have := isIso_of_mono_of_epi (⨆ G : P.FullSubcategory, G.obj).arrow
+  exact Subobject.eq_top_of_isIso_arrow _
+
 /-- On a quasi-compact and quasi-separated algebraic space, a quasi-coherent module is the filtered
 colimit of its quasi-coherent submodules of finite type. -/
 @[stacks 0829, sga "3 VIB 11.10" "more general"]
@@ -381,29 +387,22 @@ theorem isFiltered_and_nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone
     infer_instance
   have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.1 X.2) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
-  refine ⟨hfil, ⟨isColimitSubobjectCoconeOfISupEqTop _ ?_⟩⟩
-  set P := finiteTypeQuasicoherentSubobjectProperty B S hS X.1 X.2 F
-  set Sup := ⨆ G : P.FullSubcategory, G.obj with hSup
-  have hle (N : F.Submodule) (hq : N.toSheafOfModules.IsQuasicoherentOnSite)
-      (hf : N.toSheafOfModules.IsFiniteTypeOnSite) : Subobject.mk N.ι ≤ Sup :=
-    le_iSup (fun G : P.FullSubcategory ↦ G.obj)
-      ⟨_, finiteTypeQuasicoherentSubobjectProperty_mk_ι N hq hf⟩
-  have : Epi Sup.arrow := by
-    refine DCAG.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {W} x ↦ ?_⟩
-    refine (SmallEtale.topology B S hS X.1).superset_covering ?_
-      (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS X.1 W)
-    rintro _ _ ⟨O', q, _, ⟨O''⟩, rfl⟩
-    obtain ⟨N, hNq, hNf, hN⟩ := exists_isFiniteType_submodule_mem_of_qcqs X hqc hqs F hF
-      (ι := PUnit) (fun _ ↦ openChart B S hS X.1 W O''.down.1)
-      (fun _ ↦ isAffine_chartScheme_openChart B S hS X.1 W O''.down)
-      (fun _ ↦ F.val.map (openChartInclusion B S hS X.1 W O''.down.1).op x)
-    refine (Presheaf.imageSieve _ x).downward_closed ?_ q
-    let u := Subobject.ofMkLE N.ι Sup (hle N hNq hNf)
-    refine ⟨u.val.app _ ⟨_, hN PUnit.unit⟩, ?_⟩
-    have hu : u ≫ Sup.arrow = N.ι := Subobject.ofMkLE_arrow _
-    exact congrArg (fun φ : N.toSheafOfModules ⟶ F ↦ φ.val.app _ ⟨_, hN PUnit.unit⟩) hu
-  have : IsIso Sup.arrow := isIso_of_mono_of_epi _
-  exact Subobject.eq_top_of_isIso_arrow Sup
+  refine ⟨hfil, ⟨isColimitSubobjectCoconeOfISupEqTop _
+    (iSup_fullSubcategory_eq_top _ fun Sup hle ↦ ?_)⟩⟩
+  refine DCAG.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {W} x ↦ ?_⟩
+  refine (SmallEtale.topology B S hS X.1).superset_covering ?_
+    (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS X.1 W)
+  rintro _ _ ⟨O', q, _, ⟨O''⟩, rfl⟩
+  obtain ⟨N, hNq, hNf, hN⟩ := exists_isFiniteType_submodule_mem_of_qcqs X hqc hqs F hF
+    (ι := PUnit) (fun _ ↦ openChart B S hS X.1 W O''.down.1)
+    (fun _ ↦ isAffine_chartScheme_openChart B S hS X.1 W O''.down)
+    (fun _ ↦ F.val.map (openChartInclusion B S hS X.1 W O''.down.1).op x)
+  refine (Presheaf.imageSieve _ x).downward_closed ?_ q
+  let u := Subobject.ofMkLE N.ι Sup
+    (hle _ (finiteTypeQuasicoherentSubobjectProperty_mk_ι N hNq hNf))
+  refine ⟨u.val.app _ ⟨_, hN PUnit.unit⟩, ?_⟩
+  have hu : u ≫ Sup.arrow = N.ι := Subobject.ofMkLE_arrow _
+  exact congrArg (fun φ : N.toSheafOfModules ⟶ F ↦ φ.val.app _ ⟨_, hN PUnit.unit⟩) hu
 
 end AlgebraicGeometry.Space
 

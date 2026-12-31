@@ -117,16 +117,14 @@ noncomputable def Presentation.biprod
       (free Q.generators.I : SheafOfModules R)) ≅
       (free (P.generators.I ⊕ Q.generators.I) : SheafOfModules R) :=
     biprod.isoCoprod _ _ ≪≫ freeSumIso _ _
-  have eRel : ((free P.relations.I : SheafOfModules R) ⊞
-      (free Q.relations.I : SheafOfModules R)) ≅
+  have eRel : ((free P.relations.I : SheafOfModules R) ⊞ (free Q.relations.I : SheafOfModules R)) ≅
       (free (P.relations.I ⊕ Q.relations.I) : SheafOfModules R) :=
     biprod.isoCoprod _ _ ≪≫ freeSumIso _ _
   have cMid : IsColimit (CokernelCofork.ofπ (eGen.symm.hom ≫ biprod.map pP pQ)
       (show (biprod.map fP fQ ≫ eGen.symm.inv) ≫
         (eGen.symm.hom ≫ biprod.map pP pQ) = 0 by simp [Category.assoc, hbig])) :=
     isColimitCokernelCoforkIsoComp eGen.symm (biprod.map fP fQ) (biprod.map pP pQ) hbig cBig
-  refine presentationOfIsCokernelFree
-    (eRel.symm.hom ≫ (biprod.map fP fQ ≫ eGen.symm.inv))
+  refine presentationOfIsCokernelFree (eRel.symm.hom ≫ (biprod.map fP fQ ≫ eGen.symm.inv))
     (eGen.symm.hom ≫ biprod.map pP pQ)
     (show (eRel.symm.hom ≫ (biprod.map fP fQ ≫ eGen.symm.inv)) ≫
       (eGen.symm.hom ≫ biprod.map pP pQ) = 0 by

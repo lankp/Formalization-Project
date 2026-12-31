@@ -222,8 +222,7 @@ theorem actsOnHomology_glueIdempotents :
     rwa [map_id_op_apply] at this
   split_ifs with hkn <;> (ext U m; induction U with | op U => ?_)
   all_goals refine mod_eq_of_locally_eq _ (hK U) _ _ fun V f ⟨A⟩ => (key U m f A).trans ?_
-  · rw [ite_eq_left hkn]
-    rfl
+  · exact (ite_eq_left hkn)
   · exact (ite_eq_right hkn).trans (map_zero _).symm
 
 end Glue

@@ -27,7 +27,6 @@ public import Preliminaries.DifferentialGradedSheaves.DeRham.Complex.ExteriorAlg
 public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
 public import Preliminaries.ModulesOnSites.Sheaf.HomogeneousProdLeft
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerInvertible
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorAlgebraPullbackIso

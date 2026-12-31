@@ -35,8 +35,6 @@ public import Preliminaries.DerivedCategories.CompactObjects.ClassicalGenerator
 public import Preliminaries.DerivedCategories.DerivedCategory.KGroup
 public import Preliminaries.DerivedCategories.DerivedCategory.PostnikovHeartResolution
 public import Preliminaries.DerivedCategories.Resolution.ProjectiveDimensionTruncation
-public import Preliminaries.ModulesOnSites.Sheaf.EtaSheafFunctor
-public import Preliminaries.ModulesOnSites.Sheaf.FlatIdealTorsionFree
 public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerRestrictOpen
 public import Preliminaries.SheavesOfModules.BlowupAmpleFamily.Coproduct
 public import Preliminaries.Topology.Dimension.CoheightClosedSubset

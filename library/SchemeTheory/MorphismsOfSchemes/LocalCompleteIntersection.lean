@@ -6,7 +6,6 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.MoreOnAlgebra.Homotopy
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CommutativeAlgebra.EssFiniteType.TensorLocalization
 public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.ReductionModNonzerodivisor
 public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.TrivialIsoOfExact
@@ -147,11 +146,11 @@ section OverField
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
 /-- The structure of `k`-algebra on the local ring at `x` of a scheme `X` over a field `k`, by the
-map `stalkStructureMap` of AxiomMath's `IsLocalCompleteIntersectionOver`.  For a scheme over the
+map `AlgebraicGeometry.fieldToStalk` of `IsLocalCompleteIntersectionOver`.  For a scheme over the
 spectrum of any commutative ring AxiomMath has it as `DCAG.BaseAdicFiltration.stalkAlgebra`.  An
 abbreviation, so that it unfolds when it is declared as an instance. -/
 noncomputable abbrev stalkAlgebra (x : X) : Algebra k (X.presheaf.stalk x) :=
-  (stalkStructureMap k f x).toAlgebra
+  (fieldToStalk f x).hom.toAlgebra
 
 /-- A scheme over a field `k` is a local complete intersection over `k` if and only if all its
 local rings are complete intersections over `k`. -/

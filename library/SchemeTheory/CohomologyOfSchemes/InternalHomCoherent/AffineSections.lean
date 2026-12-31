@@ -99,8 +99,8 @@ theorem sectionsTop_bijective {Y : Scheme.{u}} [IsAffine Y] (A B : Y.Modules)
     intro x
     change eB (((Scheme.Modules.restrictFunctor (isAffineOpen_top Y).fromSpec).map h).app ⊤
       (eA.symm x)) = _
-    rw [affineSectionsEquiv_naturality, LinearEquiv.apply_symm_apply]
-    rfl
+    rw [affineSectionsEquiv_naturality]
+    exact congrArg _ (LinearEquiv.apply_symm_apply ..)
   have hb : Function.Bijective (fun h : A ⟶ B ↦ e h) := e.bijective
   simpa only [he] using hb
 

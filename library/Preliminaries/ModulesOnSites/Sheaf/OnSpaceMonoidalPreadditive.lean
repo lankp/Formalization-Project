@@ -104,23 +104,32 @@ theorem tensorHom_eq_tensorSheafMap {A B C D : SheafOfModules.{u} (structureShea
   change (𝟙 _ ≫ (φ ⊗ₘ ψ) ≫ 𝟙 _) = _ at h
   rwa [Category.id_comp, Category.comp_id] at h
 
+private theorem whiskerLeft_eq (A : SheafOfModules.{u} (structureSheafRing X))
+    {B D : SheafOfModules.{u} (structureSheafRing X)} (ψ : B ⟶ D) :
+    A ◁ ψ = ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u}))).map
+        ((𝟙 A, ψ) : (_, _) ⟶ (_, _))) :=
+  (id_tensorHom A ψ).symm.trans (tensorHom_eq_tensorSheafMap X (𝟙 A) ψ)
+
+private theorem whiskerRight_eq {A C : SheafOfModules.{u} (structureSheafRing X)} (φ : A ⟶ C)
+    (B : SheafOfModules.{u} (structureSheafRing X)) :
+    φ ▷ B = ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u}))).map
+        ((φ, 𝟙 B) : (_, _) ⟶ (_, _))) :=
+  (tensorHom_id φ B).symm.trans (tensorHom_eq_tensorSheafMap X φ (𝟙 B))
+
 /-- The tensor product is additive in each variable. -/
 theorem monoidalPreadditive :
     MonoidalPreadditive (SheafOfModules.{u} (structureSheafRing X)) where
-  whiskerLeft_zero {A B C} := by
-    rw [← id_tensorHom, tensorHom_eq_tensorSheafMap, tensorSheafMap_zero_right]
-    rfl
-  zero_whiskerRight {A B C} := by
-    rw [← tensorHom_id, tensorHom_eq_tensorSheafMap,
-      AlgebraicGeometry.SheafOfModules.tensorSheafMap_zero_left]
-    rfl
-  whiskerLeft_add {A B C} f g := by
-    rw [← id_tensorHom, ← id_tensorHom, ← id_tensorHom, tensorHom_eq_tensorSheafMap,
-      tensorHom_eq_tensorSheafMap, tensorHom_eq_tensorSheafMap, tensorSheafMap_add_right]
-    rfl
-  add_whiskerRight {A B C} f g := by
-    rw [← tensorHom_id, ← tensorHom_id, ← tensorHom_id, tensorHom_eq_tensorSheafMap,
-      tensorHom_eq_tensorSheafMap, tensorHom_eq_tensorSheafMap, tensorSheafMap_add_left]
-    rfl
+  whiskerLeft_zero {A _ _} :=
+    (whiskerLeft_eq X A 0).trans (tensorSheafMap_zero_right X (𝟙 A))
+  zero_whiskerRight {A _ _} := (whiskerRight_eq X 0 A).trans
+    (AlgebraicGeometry.SheafOfModules.tensorSheafMap_zero_left X (𝟙 A))
+  whiskerLeft_add {A _ _} f g := (whiskerLeft_eq X A (f + g)).trans
+    ((tensorSheafMap_add_right X (𝟙 A) f g).trans
+      (congrArg₂ (· + ·) (whiskerLeft_eq X A f) (whiskerLeft_eq X A g)).symm)
+  add_whiskerRight {A _ _} f g := (whiskerRight_eq X (f + g) A).trans
+    ((tensorSheafMap_add_left X f g (𝟙 A)).trans
+      (congrArg₂ (· + ·) (whiskerRight_eq X f A) (whiskerRight_eq X g A)).symm)
 
 end DCAG.SheafOfModules.OnSpace

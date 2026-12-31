@@ -8,7 +8,6 @@ this library needs; names of modules, docstrings.
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.PicardUFD.Affine
 public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
 public import SchemeTheory.CohomologyOfSchemes.Cech.AffineVanishing

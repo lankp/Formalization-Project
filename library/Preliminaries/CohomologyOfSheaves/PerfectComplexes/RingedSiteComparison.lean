@@ -26,7 +26,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentatio
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleEquivalence
 public import Preliminaries.ModulesOnSites.Sheaf.OverFiniteFree
 public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorBoundedAbove
 public import Preliminaries.SitesAndSheaves.GlobalSections
 

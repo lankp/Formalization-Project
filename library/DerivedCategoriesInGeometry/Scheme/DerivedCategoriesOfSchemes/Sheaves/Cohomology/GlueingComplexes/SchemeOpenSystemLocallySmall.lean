@@ -87,11 +87,9 @@ theorem map_factorIso_inv_app (f : A ⟶ B) (g : B ⟶ Z) (k : A ⟶ Z) (e : f �
         ((@derivedPullbackCompIsoCanonical _ _ _ f g (HasDerivedCategory.standard _)
           (HasDerivedCategory.standard _) (HasDerivedCategory.standard _)).hom_inv_id_app K)).trans
         (CategoryTheory.Functor.map_id _ _))
-  · change ((derivedPullbackCongr rfl).inv.app _ ≫
-        (derivedPullbackCompIsoCanonical f g).inv.app _) ≫
-      (derivedPullbackCompIsoCanonical f g).hom.app _ = 𝟙 _
-    rw [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
-    rfl
+  · exact (Category.assoc ((derivedPullbackCongr rfl).inv.app _) _ _).trans
+      ((congrArg (_ ≫ ·) (Iso.inv_hom_id_app (derivedPullbackCompIsoCanonical f g) _)).trans
+        (Category.comp_id _))
 
 /-- Derived pullback at the standard model, read at the locally small model through
 `derivedPullbackModelIso`. -/

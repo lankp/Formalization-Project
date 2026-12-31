@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/InvertiblePullbackFlat/HeightOneDVR.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules and
+proofs.
 -/
 module
 
@@ -99,8 +100,8 @@ theorem isDiscreteValuationRing_localizationAtPrime_of_height_eq_one
     isIntegrallyClosed_of_isLocalization (Localization.AtPrime p) p.primeCompl
       p.primeCompl_le_nonZeroDivisors
   have hdim : ringKrullDim (Localization.AtPrime p) = 1 := by
-    rw [IsLocalization.AtPrime.ringKrullDim_eq_height p (Localization.AtPrime p), hp]
-    rfl
+    rw [IsLocalization.AtPrime.ringKrullDim_eq_height p (Localization.AtPrime p), hp,
+      WithBot.coe_one]
   have hpack : IsNoetherianRing (Localization.AtPrime p) ∧ IsLocalRing (Localization.AtPrime p) ∧
       IsDomain (Localization.AtPrime p) ∧ IsIntegrallyClosed (Localization.AtPrime p) ∧
       ringKrullDim (Localization.AtPrime p) = 1 :=

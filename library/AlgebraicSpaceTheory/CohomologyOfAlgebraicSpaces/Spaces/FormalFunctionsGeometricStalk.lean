@@ -21,7 +21,6 @@ public import Preliminaries.CommutativeAlgebra.AdicCompletion.IntertwinedFiltrat
 public import Preliminaries.ModulesOnSites.Sheaf.ModuleStalkFunctor
 public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
 public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Limits of towers, and stalks of higher direct images
@@ -35,8 +34,6 @@ public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 

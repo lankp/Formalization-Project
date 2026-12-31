@@ -19,32 +19,13 @@ public import SchemeTheory.PropertiesOfSchemes.UnitStalk
 public import Preliminaries.CohomologyOfSheaves.Vanishing.SpectralSpaces
 
 /-!
-# Coherent modules supported on a closed subset, and maps that are isomorphisms generically
+# The support of the direct image of an ideal along a closed immersion
 
-This file collects the dévissage tools that the induction on the dimension in the proof of
-[Stacks, Tag 0A3M] runs on.
+## Main results
 
-* The criterion of [Stacks, Tag 01YG] restricted to the coherent modules supported inside a fixed
-  set `T`: a property stable under extensions which holds on the zero module and on the direct
-  images of nonzero quasi-coherent ideals along the integral closed subschemes contained in `T`
-  holds on every coherent module supported in `T`.
-* Grothendieck's vanishing for such modules: on a scheme of finite type over a field, the
-  cohomology of a coherent module supported in a closed set of dimension at most `d` vanishes in
-  every degree above `d` ([Stacks, Tag 02UZ] on the integral closed subschemes of that set).
-* Two finiteness transfers along a morphism `φ : ℱ ⟶ 𝒢` of modules, which only see the
-  kernel and the cokernel of `φ` through finiteness of their cohomology in the neighbouring
-  degrees. Applied to a map which is an isomorphism at the generic point of an integral scheme,
-  the kernel and the cokernel are supported in smaller dimension and these are the two steps
-  "arguing as before using our induction hypothesis" of the source's proof.
-* The support of the middle term of a short exact sequence, read through stalk lengths
-  (`AlgebraicGeometry.length_stalk_add_of_shortExact`), which is how those generic isomorphisms
-  are recognised.
-
-## References
-
-* [Stacks Project, Tag 0A3M](https://stacks.math.columbia.edu/tag/0A3M)
-* [Stacks Project, Tag 01YG](https://stacks.math.columbia.edu/tag/01YG)
-* [Stacks Project, Tag 02UZ](https://stacks.math.columbia.edu/tag/02UZ)
+* `AlgebraicGeometry.TopDegreeFiniteness.supp_pushforward_submodule_eq_range`: the direct image of a
+  nonzero quasi-coherent ideal on an integral closed subscheme is supported exactly on that
+  subscheme.
 -/
 
 @[expose] public noncomputable section

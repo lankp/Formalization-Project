@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Chow/FieldSituation/FlatPullbackVariety.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules and
+proofs.
 -/
 module
 
@@ -53,17 +54,6 @@ ordinary addition in `ℤ`, the degree type of `DCAG.Chow.CycleGroup`; the exten
 `EInt` occur only in the dimension hypothesis on the support, where they are needed because the
 delta-dimension of a possibly empty scheme is `⊥`.
 
-The hypothesis "the dimension of the support of `F` is at most `k`" is stated as the
-delta-dimension bound `DCAG.Chow.schemeDeltaDimension ... ≤ k`, which over `Spec k` *is* the
-dimension of the support and is the form the cycle `[F]_k` is formed from. The primed version
-below states it as `topologicalKrullDim (Supp F) ≤ n` for a natural number `n`, the two being
-related by `DCAG.Chow.schemeDeltaDimension_reducedSupport_le_of_topologicalKrullDim_le`.
-
-That `f` is locally of finite type is not assumed: it follows from the two variety structures and
-from `f` being a morphism over `k`, and is installed in the statement by
-`AlgebraicGeometry.locallyOfFiniteType_of_isVariety_comp`. Likewise the relative dimension of `f`
-and the coherence of `f^*F` are supplied, not assumed.
-
 The relative dimension is computed from Stacks 02JS. Since `Spec k` has one point, the fibre of
 the structure morphism of a variety through a point is the variety itself, so the local dimension
 of the fibre at that point is the local dimension of the variety, which by Stacks 0A21 is the
@@ -71,11 +61,6 @@ dimension of the variety because a variety is irreducible. Flatness turns the in
 Stacks 02JS for the composition `X ⟶ Y ⟶ Spec k` into an equality, which reads
 `dim X = dim_x(f^{-1}(f x)) + dim Y`; cancelling the finite `dim Y` leaves `r`. Constancy of the
 local dimension of the fibres then gives both halves of `AlgebraicGeometry.RelativeDimension`.
-
-The degree shift of the composite is the natural number `r + s`, whereas pulling back first along
-`g` and then along `f` lands in degree `(j + s) + r`; the two are equal and the final statement of
-Stacks 0B0P transports along that equality, exactly as `DCAG.Chow.flatPullback_comp` does. The
-coefficientwise form needs no transport, both sides being integers.
 
 ## References
 
@@ -118,12 +103,9 @@ theorem exists_topologicalKrullDim_eq_natCast_of_isVariety (k : Type u) [Field k
   have hytop : y ≠ ⊤ := by
     intro ht
     apply hne
-    rw [← hy, ht]
-    rfl
+    exact hy.symm.trans (congrArg WithBot.some ht)
   obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.mp hytop
-  refine ⟨n, ?_⟩
-  rw [← hy, ← hn]
-  rfl
+  exact ⟨n, hy.symm.trans (congrArg WithBot.some hn.symm)⟩
 
 end AlgebraicGeometry
 

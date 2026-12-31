@@ -56,19 +56,6 @@ The one thing that is *not* automatic is the ring over which the conormal module
 `DCAG.Smooth.moduleOfTopIso` is the restriction of scalars that bridges them; it is built into
 the statement of `DCAG.Smooth.existsUnique_linearMap_of_leibniz_opensTop`.
 
-What remains for the unrestricted [Stacks Project, Tag 02H6] is the Čech argument itself. Its
-inputs are now all available: the linear map produced here is an element of the `Γ(T, ⊤)`-module
-of `Γ(T, ⊤)`-linear maps `Γ(a^*Ω_{X/S}, ⊤) ⟶ 𝒞_{T/T'}` localized away from the section cutting
-out `U'`, by `Module.FinitePresentation.isLocalizedModule_mapExtendScalars` together with
-`DCAG.Smooth.finitePresentation_pullbackCotangentSheaf_of_isAffine`,
-`DCAG.Smooth.isLocalizedModule_restrictₗ_pullbackCotangentSheaf'` and
-`DCAG.Smooth.isLocalizedModule_conormalRestrict`; the cocycle identity is
-`DCAG.Smooth.liftDiffDerivation_add`, formed in a single chart on each triple overlap by
-`DCAG.Smooth.le_preimage_of_lift`; `DCAG.RingTheory.CechAcyclicity.cech_exact` at `p = 0`
-produces the 0-cochain; `DCAG.Smooth.exists_lift_of_derivation` corrects the local solutions;
-`DCAG.Smooth.eq_of_liftDiffDerivation_eq_zero` shows the corrected solutions agree; and
-`DCAG.Smooth.exists_lift_of_isOpenCover` glues them.
-
 ## References
 
 * [Stacks Project, Tag 02H6](https://stacks.math.columbia.edu/tag/02H6)

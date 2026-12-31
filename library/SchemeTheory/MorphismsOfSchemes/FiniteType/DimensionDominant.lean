@@ -101,20 +101,6 @@ theorem ringKrullDim_stalk_fiber_eq_residueFieldTrdeg (f : X ⟶ Y) [Irreducible
     f.trdeg_residueField_fiber (genericPoint X)]
   rfl
 
-/-- For a dominant morphism of integral schemes, the transcendence degree of the function fields is
-that of the residue fields at the generic points. -/
-private theorem toENat_trdeg_functionField_eq_residueFieldTrdeg (f : X ⟶ Y)
-    [IsIntegral X] [IsIntegral Y] [IsDominant f] :
-    letI := (functionFieldMap f).toAlgebra
-    Cardinal.toENat (Algebra.trdeg Y.functionField X.functionField) =
-      residueFieldTranscendenceDegree f (genericPoint X) := by
-  let _ : Algebra Y.functionField X.functionField := (functionFieldMap f).toAlgebra
-  let _ : Algebra (Y.residueField (f (genericPoint X))) (X.residueField (genericPoint X)) :=
-    (f.residueFieldMap (genericPoint X)).hom.toAlgebra
-  exact congrArg Cardinal.toENat (Algebra.trdeg_eq_of_ringEquiv
-    (genericResidueEquivOfDominant f) (genericResidueEquiv X) fun a =>
-      (DFunLike.congr_fun (residueFieldMap_comp_genericResidueEquivOfDominant f) a).symm)
-
 /-- On an irreducible scheme, the supremum over the generic points of the transcendence degrees of
 the residue fields is the one at the generic point. -/
 private theorem iSup_residueFieldTrdeg_genericPoints (f : X ⟶ Y) [IrreducibleSpace X] :
@@ -132,11 +118,11 @@ of integral schemes with `Y` locally Noetherian. Then `dim X ≤ dim Y + trdeg_{
 @[stacks 02JX "dimension inequality"]
 theorem topologicalKrullDim_le_add_trdeg (f : X ⟶ Y) [IsLocallyNoetherian Y]
     [IsIntegral X] [IsIntegral Y] [IsDominant f] [LocallyOfFiniteType f] :
-    letI := (functionFieldMap f).toAlgebra
+    letI := f.functionFieldMap.hom.toAlgebra
     topologicalKrullDim X ≤ topologicalKrullDim Y +
       (Cardinal.toENat (Algebra.trdeg Y.functionField X.functionField) : WithBot ℕ∞) := by
-  let _ : Algebra Y.functionField X.functionField := (functionFieldMap f).toAlgebra
-  rw [toENat_trdeg_functionField_eq_residueFieldTrdeg f,
+  let _ : Algebra Y.functionField X.functionField := f.functionFieldMap.hom.toAlgebra
+  rw [toENat_trdeg_functionField_eq_residueFieldTrdeg_genericPoint f,
     ← iSup_residueFieldTrdeg_genericPoints f]
   exact topologicalKrullDim_le_add_iSup_residueFieldTrdeg f
 
@@ -201,12 +187,12 @@ type of integral schemes with `Y` locally Noetherian. Then `dim X = dim Y + trde
 @[stacks 02JX "equality for closed morphisms"]
 theorem topologicalKrullDim_eq_add_trdeg_of_isClosedMap (f : X ⟶ Y) [IsLocallyNoetherian Y]
     [IsIntegral X] [IsIntegral Y] [IsDominant f] [LocallyOfFiniteType f] (hf : IsClosedMap f) :
-    letI := (functionFieldMap f).toAlgebra
+    letI := f.functionFieldMap.hom.toAlgebra
     topologicalKrullDim X = topologicalKrullDim Y +
       (Cardinal.toENat (Algebra.trdeg Y.functionField X.functionField) : WithBot ℕ∞) := by
-  let _ : Algebra Y.functionField X.functionField := (functionFieldMap f).toAlgebra
+  let _ : Algebra Y.functionField X.functionField := f.functionFieldMap.hom.toAlgebra
   refine le_antisymm (topologicalKrullDim_le_add_trdeg f) ?_
-  rw [toENat_trdeg_functionField_eq_residueFieldTrdeg f]
+  rw [toENat_trdeg_functionField_eq_residueFieldTrdeg_genericPoint f]
   exact add_residueFieldTrdeg_le_topologicalKrullDim f hf
 
 end AlgebraicGeometry

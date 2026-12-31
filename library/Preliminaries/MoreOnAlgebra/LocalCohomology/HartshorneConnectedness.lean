@@ -142,6 +142,36 @@ private theorem exists_isSMulRegular_of_two_le_depth [IsLocalRing A]
     obtain ⟨hy, -⟩ := (isRegular_cons_iff (QuotSMulTop x A) y t).mp hreg'
     exact ⟨x, y, hmem x (by simp), hmem y (by simp), hx, hy⟩
 
+private theorem isPreconnected_of_two_le_depth_aux1 {A : Type u} [CommRing A] [IsLocalRing A]
+    {I J : Ideal A}
+    (hclosed : ∀ (p : PrimeSpectrum A), I ≤ p.asIdeal → J ≤ p.asIdeal → p.asIdeal = maximalIdeal A)
+    :
+    maximalIdeal A ≤ (I + J).radical := by
+  rw [Ideal.radical_eq_sInf]
+  refine le_sInf ?_
+  rintro K ⟨hK, hKp⟩
+  rw [Ideal.add_eq_sup, sup_le_iff] at hK
+  exact (hclosed ⟨K, hKp⟩ hK.1 hK.2).ge
+
+private theorem isPreconnected_of_two_le_depth_aux2 {A : Type u} [CommRing A] [IsLocalRing A]
+    {x : A} (hx : IsSMulRegular A x) {I J : Ideal A}
+    (mulzero : ∀ {s t : A}, s ∈ I → t ∈ J → s * t = 0) (hIne : I ≠ ⊥) (hJne : J ≠ ⊥) {n : ℕ} {a : A}
+    (ha : a ∈ I) {b : A} (hb : b ∈ J) (hab : a + b = x ^ n) {e : A} (he : a = x ^ n * e)
+    (hidem : e * e = e) :
+    False := by
+  have cancel : ∀ {t : A}, x ^ n * t = 0 → t = 0 := fun ht => by
+    refine hx.pow n ?_
+    change x ^ n • _ = x ^ n • (0 : A)
+    simpa using ht
+  rcases eq_zero_or_one_of_mul_self_eq hidem with h | h
+  · refine hIne (le_bot_iff.mp fun t ht => ?_)
+    have ha0 : a = 0 := by rw [he, h, mul_zero]
+    have hbxn : x ^ n ∈ J := by rwa [← hab, ha0, zero_add]
+    simpa using cancel (by rw [mul_comm]; exact mulzero ht hbxn)
+  · refine hJne (le_bot_iff.mp fun t ht => ?_)
+    have ha1 : a = x ^ n := by rw [he, h, mul_one]
+    simpa using cancel (mulzero (ha1 ▸ ha) ht)
+
 /-- **Stacks Project, Tag 0BLR (first assertion).** The punctured spectrum of a Noetherian local
 ring of depth at least two is preconnected. -/
 @[ega "IV 5.10.7" "Affine local case"]
@@ -157,12 +187,7 @@ theorem isPreconnected_of_two_le_depth (A : Type u) [CommRing A] [IsLocalRing A]
   have hIne : I ≠ ⊥ := fun h => hq (hclosed q (h ▸ bot_le) hqJ)
   have hJne : J ≠ ⊥ := fun h => hp (hclosed p hpI (h ▸ bot_le))
   -- `√(I + J) = 𝔪`, hence `𝔪 ^ n ≤ I + J` for some `n`.
-  have hrad : maximalIdeal A ≤ (I + J).radical := by
-    rw [Ideal.radical_eq_sInf]
-    refine le_sInf ?_
-    rintro K ⟨hK, hKp⟩
-    rw [Ideal.add_eq_sup, sup_le_iff] at hK
-    exact (hclosed ⟨K, hKp⟩ hK.1 hK.2).ge
+  have hrad : maximalIdeal A ≤ (I + J).radical := isPreconnected_of_two_le_depth_aux1 hclosed
   obtain ⟨n, hn⟩ :=
     Ideal.exists_pow_le_of_le_radical_of_fg hrad (maximalIdeal A).fg_of_isNoetherianRing
   have hxn : x ^ n ∈ I + J := hn (Ideal.pow_mem_pow hxm n)
@@ -179,18 +204,7 @@ theorem isPreconnected_of_two_le_depth (A : Type u) [CommRing A] [IsLocalRing A]
     change x ^ (2 * n) • (e * e) = x ^ (2 * n) • e
     simp only [smul_eq_mul]
     linear_combination hsq - (a + x ^ n * e) * he + x ^ n * he
-  have cancel : ∀ {t : A}, x ^ n * t = 0 → t = 0 := fun ht => by
-    refine hx.pow n ?_
-    change x ^ n • _ = x ^ n • (0 : A)
-    simpa using ht
-  rcases eq_zero_or_one_of_mul_self_eq hidem with h | h
-  · refine hIne (le_bot_iff.mp fun t ht => ?_)
-    have ha0 : a = 0 := by rw [he, h, mul_zero]
-    have hbxn : x ^ n ∈ J := by rwa [← hab, ha0, zero_add]
-    simpa using cancel (by rw [mul_comm]; exact mulzero ht hbxn)
-  · refine hJne (le_bot_iff.mp fun t ht => ?_)
-    have ha1 : a = x ^ n := by rw [he, h, mul_one]
-    simpa using cancel (mulzero (ha1 ▸ ha) ht)
+  exact isPreconnected_of_two_le_depth_aux2 hx mulzero hIne hJne ha hb hab he hidem
 
 /-- **Stacks Project, Tag 0BLR (first assertion).** The punctured spectrum of a Noetherian local
 ring of depth at least two is connected. -/

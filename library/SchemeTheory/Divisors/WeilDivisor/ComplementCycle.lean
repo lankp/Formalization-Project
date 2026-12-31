@@ -16,10 +16,6 @@ public import SchemeTheory.Divisors.WeilDivisor.Defs
 * `AlgebraicGeometry.complementCycle`: the sum of the prime divisors that do not meet a given
   nonempty open subscheme of an integral locally Noetherian scheme.
 
-## Main results
-
-* `AlgebraicGeometry.complementCycle_apply_eq_zero_iff`.
-
 ## Tags
 
 Weil divisor, complement, boundary

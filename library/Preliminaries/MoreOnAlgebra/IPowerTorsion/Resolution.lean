@@ -81,9 +81,9 @@ private noncomputable def cover : (⨁ x, R ⧸ I ^ exponent hN x) →ₗ[R] N :
   DirectSum.toModule R N N fun x ↦ (I ^ exponent hN x).liftQ (LinearMap.toSpanSingleton R N x)
     (exponent_spec hN x).2
 
-open scoped Classical in
-private lemma cover_surjective : Function.Surjective (cover hN) := fun x ↦
-  ⟨DirectSum.lof R N _ x (Submodule.Quotient.mk 1),
+private lemma cover_surjective : Function.Surjective (cover hN) := by
+  classical
+  exact fun x ↦ ⟨DirectSum.lof R N _ x (Submodule.Quotient.mk 1),
     (DirectSum.toModule_lof R _ _).trans (one_smul R x)⟩
 
 end

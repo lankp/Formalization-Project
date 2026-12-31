@@ -64,7 +64,6 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -160,7 +159,7 @@ the isomorphism `U ≅ Spec Γ(U, 𝒪)`. -/
 theorem chartPrime_eq : chartPrime U z = ((chartScheme U).isoSpec.hom z).asIdeal :=
   rfl
 
-instance chartPrime_isPrime : (chartPrime U z).IsPrime :=
+instance instIsPrimeChartPrime : (chartPrime U z).IsPrime :=
   ((chartScheme U).isoSpec.hom z).isPrime
 
 /-- The prime of `z'` is contained in that of `z` exactly when `z'` is a generalization of `z`. -/

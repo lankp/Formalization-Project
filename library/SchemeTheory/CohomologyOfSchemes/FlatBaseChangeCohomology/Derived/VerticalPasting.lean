@@ -15,7 +15,6 @@ public import Mathlib.FieldTheory.FinTrdeg
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.RingTheory.Valuation.LocalSubring
 public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Defs
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.Pasting
 public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BasePasting.DerivedTransport
 

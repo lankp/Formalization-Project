@@ -148,8 +148,8 @@ theorem isIso_directImageModuleCounit_app :
       (StructuredArrow.mk (𝟙 (f.op.obj x)) : StructuredArrow (f.op.obj x) f.op) ⟶ j)
   · ext x t
     change N.map (ffIndexHom f (StructuredArrow.mk (𝟙 (f.op.obj x)))) t = t
-    rw [ffIndexHom_self, N.map_id]
-    rfl
+    rw [ffIndexHom_self]
+    exact ConcreteCategory.congr_hom (N.map_id ..) _
 
 /-- The counit `f^* f_* ⟶ id` is an isomorphism for a fully faithful `f`. -/
 theorem isIso_directImageModuleCounit :

@@ -2,41 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AssociatedPrime/Injective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: names of modules, docstrings.
 -/
 module
 
 public import Mathlib.RingTheory.Ideal.AssociatedPrime.Basic
 public import Mathlib.RingTheory.Localization.Module
 
-@[expose] public section
+/-!
+# Injectivity at the associated primes
 
-/-
-# Problem Description (Stacks Tag 0AV7)
+Let $R$ be a Noetherian ring and $\varphi : M \to N$ a map of $R$-modules. If for every prime ideal
+$\mathfrak p$ the localized map $\varphi_{\mathfrak p}$ is injective or $\mathfrak p$ is not
+associated to $M$, then $\varphi$ is injective.
 
-Let $R$ be a Noetherian (commutative) ring. Let $\varphi : M \to N$ be a map of
-$R$-modules. Assume that for every prime ideal $\mathfrak p$ of $R$ at least one of
-the following holds:
+## Main results
 
-1. the localized map $\varphi_{\mathfrak p} : M_{\mathfrak p} \to N_{\mathfrak p}$
-   is injective, or
-2. $\mathfrak p \notin \operatorname{Ass}(M)$.
+* `injective_of_injective_localized_at_associatedPrimes`: the statement above.
 
-Then $\varphi$ is injective.
+## References
+
+* [Stacks Project, Tag 0AV7](https://stacks.math.columbia.edu/tag/0AV7)
 -/
 
--- # Background and context
---
--- * Localization at a prime: for a prime $\mathfrak p$ and an $R$-module $M$, the
---   localization $M_{\mathfrak p}$ is `LocalizedModule p.primeCompl M`, and the
---   localized map $\varphi_{\mathfrak p}$ is `LocalizedModule.map p.primeCompl φ`.
--- * Associated primes: $\operatorname{Ass}(M)$ is `associatedPrimes R M`; a prime
---   $\mathfrak p$ is associated to $M$ iff `p.IsAssociatedPrime M`, i.e. `p.IsPrime`
---   and there is $m : M$ with $p = \operatorname{Ann}_R(m)$.
--- * "Noetherian ring" means `IsNoetherianRing R`.
--- * "$\varphi$ is injective" means `Function.Injective ⇑φ`.
-
--- # Main Statement(s)
+@[expose] public section
 
 variable {R : Type*} [CommRing R] [IsNoetherianRing R]
 variable {M N : Type*} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
@@ -49,15 +38,6 @@ theorem injective_of_injective_localized_at_associatedPrimes (φ : M →ₗ[R] N
     (h : ∀ p : Ideal R, [p.IsPrime] →
       Function.Injective (LocalizedModule.map p.primeCompl φ) ∨ p ∉ associatedPrimes R M) :
     Function.Injective φ := by
-  -- Proof (Stacks 0AV7). Suppose φ is not injective, so
-  -- K := ker φ ≠ ⊥, i.e. K is nontrivial. Since R is Noetherian and K is nonzero,
-  -- Ass(K) is nonempty (`associatedPrimes.nonempty`); pick p ∈ Ass(K). As K ⊆ M via
-  -- the inclusion `K.subtype` (injective), Ass(K) ⊆ Ass(M)
-  -- (`associatedPrimes.subset_of_injective`), so p ∈ Ass(M). By hypothesis the localized
-  -- map φ_p is injective. p ∈ Ass(K) gives x ∈ K with p = radical(Ann x) and φ x = 0.
-  -- Then mk x 1 = 0 in M_p (injectivity of φ_p), so ∃ u ∈ p.primeCompl with u • x = 0,
-  -- i.e. u ∈ Ann(x) ⊆ radical(Ann x) = p (`Ideal.le_radical`, `hx.ge`); but u ∈ p.primeCompl
-  -- means u ∉ p, contradiction.
   rw [← LinearMap.ker_eq_bot]
   by_contra hk
   set K := LinearMap.ker φ

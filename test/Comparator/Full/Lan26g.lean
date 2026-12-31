@@ -85,7 +85,6 @@ set_option linter.unusedVariables false
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 -- AxiomMath proves these properties again; this choice makes the terms independent of imports.
 attribute [local instance 10000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
   DerivedCategory.instAdditiveShiftFunctorInt instHasWeakSheafifyOfHasSheafify
@@ -767,7 +766,7 @@ theorem rmk_kollar_curve :
     (isProperHom_overFieldHom hk σ (Spec.map (CommRingCat.ofHom (algebraMap RatFuncThree.{u} L))))
   have hg : DCAG.AlgebraicSpace.IsQuasiAffineHom g := isQuasiAffineHom_overFieldHom_specMap
     hk σ L
-  have hD := DbCoh_of_isZero hE
+  have hD := dbCoh_of_isZero hE
   have h₁ : IsRelPerfOverFst f f E := isRelativelyPerfect_of_isZero _ hE
   have h₂ : IsRelPerfOverSnd f f E := isRelativelyPerfect_of_isZero _ hE
   exact ⟨(isEquivalenceOnDsg_transformOver_iff f f hT hf hf hD h₁ h₂).2
@@ -808,7 +807,7 @@ theorem example_1_2 (T : BigFppfOver B S hS)
     isNoetherian_yoneda_of_isNoetherian T
   have hf : IsProperHom f := isProperHom_projectiveBundleHom T ℰ
   have hfl : IsFlatHom f := isFlatHom_projectiveBundleHom T ℰ hℰ
-  have hD := DbCoh_of_isZero hE
+  have hD := dbCoh_of_isZero hE
   have h₁ : IsRelPerfOverFst f f E := isRelativelyPerfect_of_isZero _ hE
   have h₂ : IsRelPerfOverSnd f f E := isRelativelyPerfect_of_isZero _ hE
   have hP := not_isRegularSpace_projectiveBundleObject T ℰ hℰ hT
@@ -1213,7 +1212,7 @@ theorem ex_arithmetic_conic_bundle_ring (hR : B.Contains (Spec (.of BaseRing.{u}
   have := h5.1
   refine ⟨isExcellent_baseRing, mem_regularLocus_spec_iff,
     ⟨pointTwo B, (eq_pointTwo_iff B).1 rfl, by rw [regularLocus_base, compl_compl]⟩,
-    fun q hq ↦ ⟨fun h ↦ ?_, ?_⟩, isPullback_conic_primeTwo.1, isMaximal_span_five_baseRing,
+    fun q hq ↦ ⟨fun h ↦ ?_, ?_⟩, isPullback_conic_primeTwo.1, instIsMaximalSpanFiveBaseRing,
     isPullback_conic_five.1, .of_ringEquiv hloc.symm,
     (ringKrullDim_eq_of_ringEquiv hloc).trans h5.2.2, ?_⟩
   · have hc : (q.comap e.symm).comap e = q := Ideal.comap_of_equiv _

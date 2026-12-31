@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/ClosedImmersionBaseChangeMergeCoherence.lean
+StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/
+ClosedImmersionBaseChangeMergeCoherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
 -/
@@ -34,8 +35,7 @@ and concludes Stacks 0E23: Tor-independent base change along a closed immersion.
   point holds.**
 * `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkBaseChangeEqQKFlat_holds`: the equality
   of derived stalks below `DerivedCategory.Q` holds.
-* `DCAG.Cohomology.ClosedImmersionBaseChange.isIso_derivedBaseChangeSquare_of_torIndependent`
-  and `DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIso`: Tor-independent
+* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIso`: Tor-independent
   base change along a closed immersion.
 
 ## Implementation notes
@@ -142,7 +142,24 @@ section Square
 
 variable {Z' X' Z X : Scheme.{u}} {i' : Z' ⟶ X'} {g : Z' ⟶ Z} {f : X' ⟶ X} {i : Z ⟶ X}
 
+/-- Derived extension of scalars along a homomorphism of rings. -/
+local notation "Lext" φ:max => totalDerivedExtensionScalars φ
+
 open DCAG.Cohomology.DerivedBaseChange in
+/-- The derived pushforward of `P` along `i`. -/
+local macro "RiQ" i:term:max P:term:max : term =>
+  `((derivedPushforward (Scheme.Hom.toLRSHom $i).toShHom).obj (DerivedCategory.Q.obj $P))
+
+open DCAG.Cohomology.DerivedBaseChange in
+/-- The derived stalks at `w` for the two sides of the square are equal. -/
+local macro "squareTransport" sq:term:max w:term:max P:term:max : term =>
+  `(eqToHom (congrArg (fun ψ : Z' ⟶ X =>
+      (totalDerivedExtensionScalars (Scheme.Hom.stalkMap ψ $w).hom).functor.obj
+        ((AlgebraicGeometry.derivedStalkFunctor (ψ $w)).obj (RiQ i $P)))
+      (CommSq.w (IsPullback.toCommSq $sq))))
+
+open AlgebraicGeometry DCAG.Cohomology.DerivedBaseChange DCAG.DerivedExtensionScalarsComp
+  DCAG.DerivedRingIso DCAG.ModuleSkyscraper in
 /-- **The transport of the image point.**
 
 On the left, the merge of the extensions of scalars for `i'` and `f`, the transport along the
@@ -162,39 +179,24 @@ abbrev TransportCoherenceAt (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (w : Z')
     (P : CochainComplex Z.Modules ℤ) : Prop :=
   letI := isClosedImmersion_of_isPullback sq
-  (AlgebraicGeometry.derivedStalkExtensionCompIso i' f w).hom.app
-        ((AlgebraicGeometry.derivedStalkFunctor (f (i' w))).obj
-          ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P))) ≫
-      eqToHom (congrArg (fun ψ : Z' ⟶ X =>
-          (totalDerivedExtensionScalars.{u, u, u} (ψ.stalkMap w).hom).functor.obj
-            ((AlgebraicGeometry.derivedStalkFunctor (ψ w)).obj
-              ((derivedPushforward i.toLRSHom.toShHom).obj
-                (DerivedCategory.Q.obj P)))) sq.w) ≫
-        eqToHom (congrArg (fun φ =>
-            (totalDerivedExtensionScalars.{u, u, u} φ).functor.obj
-              ((AlgebraicGeometry.derivedStalkFunctor (i (g w))).obj
-                ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P))))
-          (DCAG.ModuleSkyscraper.stalkMap_hom_comp g i w)) =
+  (derivedStalkExtensionCompIso i' f w).hom.app ((derivedStalkFunctor (f (i' w))).obj (RiQ i P)) ≫
+  squareTransport sq w P ≫
+  eqToHom
+    (congrArg (fun φ => (Lext φ).functor.obj ((derivedStalkFunctor (i (g w))).obj (RiQ i P)))
+       (stalkMap_hom_comp g i w)) =
     (derivedExtensionScalarsCompIso (f.stalkMap (i' w)).hom (i'.stalkMap w).hom).hom.app
-        ((AlgebraicGeometry.derivedStalkFunctor (f (i' w))).obj
-          ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P))) ≫
-      (totalDerivedExtensionScalars.{u, u, u}
-            ((i'.stalkMap w).hom.comp (f.stalkMap (i' w)).hom)).functor.map
-          ((derivedStalkFunctorCongr (ptEq sq w).symm).inv.app
-            ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P))) ≫
-        (derivedExtensionScalarsRestrictIso
-              (X.presheaf.stalkCongr (Inseparable.of_eq (ptEq sq w))).hom.hom
-              (X.presheaf.stalkCongr (Inseparable.of_eq (ptEq sq w).symm)).hom.hom
-              (stalkCongr_symm_hom_hom_apply (ptEq sq w))
-              (stalkCongr_hom_symm_hom_apply (ptEq sq w))
-              ((i'.stalkMap w).hom.comp (f.stalkMap (i' w)).hom)).hom.app
-            ((AlgebraicGeometry.derivedStalkFunctor (i (g w))).obj
-              ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P))) ≫
-          eqToHom (congrArg (fun φ =>
-              (totalDerivedExtensionScalars.{u, u, u} φ).functor.obj
-                ((AlgebraicGeometry.derivedStalkFunctor (i (g w))).obj
-                  ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P))))
-            (stalkMap_ringHom_square sq w (ptEq sq w)).symm)
+      ((derivedStalkFunctor (f (i' w))).obj (RiQ i P)) ≫
+    (Lext ((i'.stalkMap w).hom.comp (f.stalkMap (i' w)).hom)).functor.map
+      ((derivedStalkFunctorCongr (ptEq sq w).symm).inv.app (RiQ i P)) ≫
+    (derivedExtensionScalarsRestrictIso
+       (X.presheaf.stalkCongr (Inseparable.of_eq (ptEq sq w))).hom.hom
+       (X.presheaf.stalkCongr (Inseparable.of_eq (ptEq sq w).symm)).hom.hom
+       (stalkCongr_symm_hom_hom_apply (ptEq sq w)) (stalkCongr_hom_symm_hom_apply (ptEq sq w))
+       ((i'.stalkMap w).hom.comp (f.stalkMap (i' w)).hom)).hom.app
+      ((derivedStalkFunctor (i (g w))).obj (RiQ i P)) ≫
+    eqToHom
+      (congrArg (fun φ => (Lext φ).functor.obj ((derivedStalkFunctor (i (g w))).obj (RiQ i P)))
+         (stalkMap_ringHom_square sq w (ptEq sq w)).symm)
 
 open DCAG.Cohomology.DerivedBaseChange DCAG.DerivedStalkMergeCoherenceChase in
 /-- **The transport of the image point.**  `TransportCoherenceAt` holds: the transport spelled as

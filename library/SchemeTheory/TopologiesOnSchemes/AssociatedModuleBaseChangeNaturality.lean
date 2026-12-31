@@ -323,7 +323,6 @@ variable [IsAffine (toOver.obj T).left]
 theorem isIso_tensorToSectionsApp (Z : (Over T)ᵒᵖ)
     [IsAffine (toOver.obj Z.unop.left).left] :
     IsIso (tensorToSectionsApp S F toOver T Z) := by
-  classical
   let iA : Module (Γ((toOver.obj T).left, ⊤) : Type u)
       (Γ((toOver.obj Z.unop.left).left, ⊤) : Type u) :=
     Module.compHom _ (coeffRingMap S toOver T Z)
@@ -333,30 +332,23 @@ theorem isIso_tensorToSectionsApp (Z : (Over T)ᵒᵖ)
   let E := uliftBaseTensorAddEquiv (Γ((toOver.obj T).left, ⊤))
     (Γ((toOver.obj Z.unop.left).left, ⊤)) (coeffModule S F toOver T) iA
     (instModuleCoeffSections S F toOver T)
-  obtain ⟨Ψ, hbij, hΨ⟩ : ∃ Ψ : _ →+ _, Function.Bijective Ψ ∧
-      tensorToSectionsApp S F toOver T Z = AddCommGrpCat.ofHom Ψ := by
-    refine ⟨e.toLinearMap.toAddMonoidHom.comp
-        (I.hom.hom.toAddMonoidHom.comp E.toAddMonoidHom), ?_, ?_⟩
-    · exact e.bijective.comp
-        ((ConcreteCategory.bijective_of_isIso I.hom).comp E.bijective)
-    · apply AddCommGrpCat.hom_ext
-      let _ : Module (ULift.{u} (coeffBase S toOver T))
-          (Γ((toOver.obj Z.unop.left).left, ⊤) : Type u) :=
-        inferInstanceAs (Module (ULift.{u} (coeffBase S toOver T))
-          (((gammaAlg S toOver T).obj Z : CommAlgCat.{u} _) : Type u))
-      refine addHom_ext_tmul (Rr := ULift.{u} (coeffBase S toOver T))
-        (Mm := (Γ((toOver.obj Z.unop.left).left, ⊤) : Type u))
-        (Nn := coeffModule S F toOver T)
-        (Pp := (((Over.forget T).op ⋙ associatedPresheaf S F toOver).obj Z : Type u))
-        (fun a m ↦ ?_)
-      have h2 := affineBaseChangeIsoOfEq_tmul _ _ _ (coeffRingMap_eq S toOver T Z) a m
-      have h3 := affineBaseChangeIsoOfEq_one_tmul _ _ _ (coeffRingMap_eq S toOver T Z) m
-      have h4 := pullbackSectionsComparison_pullbackSection F (toOver.map Z.unop.hom)
-        (top_le_preimage_top (toOver.map Z.unop.hom).left) m
-      have hstep := (congrArg (fun y ↦ e y) h2).trans
-        ((map_smul e a _).trans (congrArg (fun y ↦ a • y) ((congrArg (fun y ↦ e y) h3).trans h4)))
-      exact (tensorToSectionsApp_tmul S F toOver T Z a m).trans hstep.symm
-  rw [hΨ]
-  exact (ConcreteCategory.isIso_iff_bijective _).2 hbij
+  have h : tensorToSectionsApp S F toOver T Z = AddCommGrpCat.ofHom
+      (e.toLinearMap.toAddMonoidHom.comp (I.hom.hom.toAddMonoidHom.comp E.toAddMonoidHom)) := by
+    apply AddCommGrpCat.hom_ext
+    let _ : Module (ULift.{u} (coeffBase S toOver T))
+        (Γ((toOver.obj Z.unop.left).left, ⊤) : Type u) :=
+      inferInstanceAs (Module (ULift.{u} (coeffBase S toOver T))
+        (((gammaAlg S toOver T).obj Z : CommAlgCat.{u} _) : Type u))
+    refine addHom_ext_tmul (Rr := ULift.{u} (coeffBase S toOver T))
+      (Mm := (Γ((toOver.obj Z.unop.left).left, ⊤) : Type u))
+      (Nn := coeffModule S F toOver T) (fun a m ↦ ?_)
+    have h2 := affineBaseChangeIsoOfEq_tmul _ _ _ (coeffRingMap_eq S toOver T Z) a m
+    have h3 := affineBaseChangeIsoOfEq_one_tmul _ _ _ (coeffRingMap_eq S toOver T Z) m
+    have h4 := pullbackSectionsComparison_pullbackSection F (toOver.map Z.unop.hom)
+      (top_le_preimage_top (toOver.map Z.unop.hom).left) m
+    exact (tensorToSectionsApp_tmul S F toOver T Z a m).trans ((congrArg (e ·) h2).trans
+      ((map_smul e a _).trans (congrArg (a • ·) ((congrArg (e ·) h3).trans h4)))).symm
+  exact h ▸ (ConcreteCategory.isIso_iff_bijective _).2
+    (e.bijective.comp ((ConcreteCategory.bijective_of_isIso I.hom).comp E.bijective))
 
 end DCAG.Sites

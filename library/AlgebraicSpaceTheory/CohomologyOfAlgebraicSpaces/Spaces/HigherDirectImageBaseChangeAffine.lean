@@ -165,8 +165,10 @@ theorem unitLift_f_zero :
   change (injectiveResolution D.F).ι.f 0 ≫
       (modulePullbackAdjunction B S hS D.g').unit.app ((injectiveResolution D.F).cocomplex.X 0) ≫
         (modulePushforward B S hS D.g').map ((D.resolutionComparison hg).f 0) = _
-  rw [← Category.assoc, hn, Category.assoc, ← Functor.map_comp, D.resolutionComparison_f_zero hg]
-  rfl
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hn).trans
+    ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ?_)))
+  exact ((modulePushforward B S hS D.g').map_comp _ _).symm.trans
+    (congrArg (modulePushforward B S hS D.g').map (D.resolutionComparison_f_zero hg))
 
 end Resolutions
 
@@ -267,6 +269,81 @@ theorem bijective_val_app_of_bijective_globalSections {Z : AlgebraicSpaces B S h
   exact ((sectionsEvalAddEquiv N hV).bijective.comp h).comp
     (sectionsEvalAddEquiv M hV).symm.bijective
 
+/-- For a quasi-compact and quasi-separated `k : Z ⟶ W` and an injective resolution of a
+quasi-coherent module on `Z`, the cohomology of its direct image is quasi-coherent. -/
+theorem isQuasicoherentOnSite_homology_pushforward_injectiveResolution
+    {Z W : AlgebraicSpaces B S hS} (k : Z ⟶ W) (hkqc : IsQuasiCompact B S hS k.hom)
+    (hkqs : IsQuasiSeparated B S hS k.hom) (M : Modules.{u, u} B S hS Z.1 Z.2)
+    [M.IsQuasicoherentOnSite] (n : ℕ) :
+    ((((modulePushforward B S hS k).mapHomologicalComplex (ComplexShape.up ℕ)).obj
+      (injectiveResolution M).cocomplex).homology n).IsQuasicoherentOnSite :=
+  SheafOfModules.IsQuasicoherentOnSite.of_iso
+    ((injectiveResolution M).isoRightDerivedObj (modulePushforward B S hS k) n)
+    (isQuasicoherentOnSite_rightDerived_modulePushforward' B S hS k hkqc hkqs M n)
+
+/-- For affine bases and a quasi-compact and quasi-separated `f`, the base change map on global
+sections of the cohomology of `f_* I` is an isomorphism. -/
+theorem isIso_globalSectionsPullbackBaseChange_homology
+    (hqc : IsQuasiCompact B S hS D.f.hom) (hqs : IsQuasiSeparated B S hS D.f.hom)
+    (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
+    (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom] [IsAffine (chartScheme V₀')] (n : ℕ) :
+    IsIso (globalSectionsPullbackBaseChange B S hS D.g
+        ((((modulePushforward B S hS D.f).mapHomologicalComplex (ComplexShape.up ℕ)).obj
+          (injectiveResolution D.F).cocomplex).homology n)) :=
+  have := D.isQuasicoherent
+  isIso_globalSectionsPullbackBaseChange B S hS D.g _ (baseChartHomDiagram B S hS D.g V₀ V₀')
+    (isTerminalOfIsIsoChart B S hS D.Y' V₀') (isTerminalOfIsIsoChart B S hS D.Y V₀)
+    (isQuasicoherentOnSite_homology_pushforward_injectiveResolution D.f hqc hqs D.F n)
+    ‹IsAffine (chartScheme V₀')› ‹IsAffine (chartScheme V₀)›
+
+/-- For affine bases, a flat `g` and a quasi-compact and quasi-separated `f`, the morphism
+`g^* Hⁿ(f_* I) ⟶ Hⁿ(f'_* J)` is an isomorphism on global sections. -/
+theorem isIso_globalSections_map_homologyMap_baseChange
+    (hg : IsFlat B S hS D.g.hom) (hqc : IsQuasiCompact B S hS D.f.hom)
+    (hqs : IsQuasiSeparated B S hS D.f.hom)
+    (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
+    (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom] [IsAffine (chartScheme V₀')] (n : ℕ) :
+    have := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS D.g hg
+    have := preservesFiniteColimits_modulePullback_smallEtale B S hS D.g
+    IsIso ((globalSectionsFunctor.{u + 1, u, u, u}
+        (ringSheaf (smallEtaleRingedSite B S hS D.Y'.1 D.Y'.2).O)).map
+      (inv (homologyToMapHomology (modulePullback B S hS D.g)
+        (((modulePushforward B S hS D.f).mapHomologicalComplex (ComplexShape.up ℕ)).obj
+          (injectiveResolution D.F).cocomplex) n) ≫
+        HomologicalComplex.homologyMap
+          (DCAG.Cohomology.RightDerivedCoEdge.baseChangeComplexMap
+            (modulePullbackAdjunction B S hS D.g) (modulePullbackAdjunction B S hS D.g')
+            (modulePushforwardSquareComparisonIso D.f D.g D.f' D.g' D.isPullback.w)
+            (injectiveResolution D.F).cocomplex (D.resolutionComparison hg)) n)) := by
+  intro _ _
+  have hY := isAffineSpace_of_isIso_chart B S hS D.Y V₀
+  have hY' := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
+  have hsq := AlgebraicSpaces.isPullback_hom _ _ _ D.isPullback
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.Y.1 D.Y.2
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.Y'.1 D.Y'.2
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.X.1 D.X.2
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.X'.1 D.X'.2
+  have hqF := D.isQuasicoherent
+  have hqF' := D.isQuasicoherentOnSite_pulledBack
+  exact DCAG.Cohomology.RightDerivedCoEdge.isIso_globalSections_baseChange_homology
+    (modulePullbackAdjunction B S hS D.g) (modulePullbackAdjunction B S hS D.g')
+    (modulePushforwardSquareComparisonIso D.f D.g D.f' D.g' D.isPullback.w)
+    (globalSectionsPushforwardIsoSite B S hS D.f) (globalSectionsPushforwardIsoSite B S hS D.g)
+    (globalSectionsPushforwardIsoSite B S hS D.f') (globalSectionsPushforwardIsoSite B S hS D.g')
+    D.restrictScalarsSquareIso D.globalSectionsPushforwardIsoSite_squareComparison_hom
+    (injectiveResolution D.F).cocomplex (D.resolutionComparison hg) n _ _ _
+    (D.isoRightDerivedObj_inv_comp_cohomologyPullbackMap_g' hg hY hY' n)
+    (ModuleCat.extendRestrictScalarsAdj.{u + 1, u + 1, u + 1}
+      (globalSectionsRingHomSite B S hS D.g))
+    (globalSectionsPullbackMap B S hS D.g _) (globalSectionsPullbackMap_eq B S hS D.g _)
+    (D.isIso_globalSectionsPullbackBaseChange_homology hqc hqs V₀ V₀' n)
+    (D.affineCohomologyPullbackOverBase hg hY hY' n) rfl
+    (D.isIso_affineCohomologyBaseChangeMap V₀ V₀' hg hqc hqs n)
+    (isIso_homologyToMapHomology_globalSections_pushforward D.f hY hqc hqs D.F n)
+    (isIso_homologyToMapHomology_globalSections_pushforward D.f' hY'
+      (isQuasiCompact_of_isPullback B S hS hsq hqc) (isQuasiSeparated_of_isPullback B S hS hsq hqs)
+      D.pulledBack n)
+
 /-- For affine bases, a flat `g` and a quasi-compact and quasi-separated `f`, the morphism
 `g^* f_* I ⟶ f'_* J` is an isomorphism on cohomology. -/
 theorem isIso_homologyMap_baseChange_affine
@@ -279,63 +356,17 @@ theorem isIso_homologyMap_baseChange_affine
         (modulePullbackAdjunction B S hS D.g) (modulePullbackAdjunction B S hS D.g')
         (modulePushforwardSquareComparisonIso D.f D.g D.f' D.g' D.isPullback.w)
         (injectiveResolution D.F).cocomplex (D.resolutionComparison hg)) n) := by
-  have hY := isAffineSpace_of_isIso_chart B S hS D.Y V₀
-  have hY' := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
-  have hsq := AlgebraicSpaces.isPullback_hom _ _ _ D.isPullback
-  have hf'qc : IsQuasiCompact B S hS D.f'.hom := isQuasiCompact_of_isPullback B S hS hsq hqc
-  have hf'qs : IsQuasiSeparated B S hS D.f'.hom := isQuasiSeparated_of_isPullback B S hS hsq hqs
   have := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS D.g hg
   have := preservesFiniteColimits_modulePullback_smallEtale B S hS D.g
-  have := (modulePullbackAdjunction B S hS D.g).isRightAdjoint
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.Y.1 D.Y.2
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.Y'.1 D.Y'.2
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.X.1 D.X.2
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.X'.1 D.X'.2
-  have hqF' := D.isQuasicoherentOnSite_pulledBack
-  have hH : ((((modulePushforward B S hS D.f).mapHomologicalComplex (ComplexShape.up ℕ)).obj
-      (injectiveResolution D.F).cocomplex).homology n).IsQuasicoherentOnSite :=
-    SheafOfModules.IsQuasicoherentOnSite.of_iso
-      ((injectiveResolution D.F).isoRightDerivedObj (modulePushforward B S hS D.f) n)
-      (isQuasicoherentOnSite_rightDerived_modulePushforward' B S hS D.f hqc hqs D.F n)
-  have hH' : ((((modulePushforward B S hS D.f').mapHomologicalComplex (ComplexShape.up ℕ)).obj
-      (injectiveResolution D.pulledBack).cocomplex).homology n).IsQuasicoherentOnSite :=
-    SheafOfModules.IsQuasicoherentOnSite.of_iso
-      ((injectiveResolution D.pulledBack).isoRightDerivedObj (modulePushforward B S hS D.f') n)
-      (isQuasicoherentOnSite_rightDerived_modulePushforward' B S hS D.f' hf'qc hf'qs
-        D.pulledBack n)
   have hqF := D.isQuasicoherent
-  have hEY := isIso_homologyToMapHomology_globalSections_pushforward D.f hY hqc hqs D.F n
-  have hEY' := isIso_homologyToMapHomology_globalSections_pushforward D.f' hY' hf'qc hf'qs
+  have hqF' := D.isQuasicoherentOnSite_pulledBack
+  have hsq := AlgebraicSpaces.isPullback_hom _ _ _ D.isPullback
+  have hH := isQuasicoherentOnSite_homology_pushforward_injectiveResolution D.f hqc hqs D.F n
+  have hH' := isQuasicoherentOnSite_homology_pushforward_injectiveResolution D.f'
+    (isQuasiCompact_of_isPullback B S hS hsq hqc) (isQuasiSeparated_of_isPullback B S hS hsq hqs)
     D.pulledBack n
-  have hV₀ : IsTerminal V₀ := isTerminalOfIsIsoChart B S hS D.Y V₀
   have hV₀' : IsTerminal V₀' := isTerminalOfIsIsoChart B S hS D.Y' V₀'
-  have hu : IsIso (globalSectionsPullbackBaseChange B S hS D.g
-      ((((modulePushforward B S hS D.f).mapHomologicalComplex (ComplexShape.up ℕ)).obj
-        (injectiveResolution D.F).cocomplex).homology n)) :=
-    isIso_globalSectionsPullbackBaseChange B S hS D.g _ (baseChartHomDiagram B S hS D.g V₀ V₀')
-      hV₀' hV₀ hH ‹IsAffine (chartScheme V₀')› ‹IsAffine (chartScheme V₀)›
-  have hp : IsIso (((ModuleCat.extendRestrictScalarsAdj.{u + 1, u + 1, u + 1}
-      (globalSectionsRingHomSite B S hS D.g)).homEquiv _ _).symm
-        (D.affineCohomologyPullbackOverBase hg hY hY' n)) :=
-    D.isIso_affineCohomologyBaseChangeMap V₀ V₀' hg hqc hqs n
-  have hΓθ := DCAG.Cohomology.RightDerivedCoEdge.isIso_globalSections_baseChange_homology
-    (modulePullbackAdjunction B S hS D.g) (modulePullbackAdjunction B S hS D.g')
-    (modulePushforwardSquareComparisonIso D.f D.g D.f' D.g' D.isPullback.w)
-    (globalSectionsPushforwardIsoSite B S hS D.f) (globalSectionsPushforwardIsoSite B S hS D.g)
-    (globalSectionsPushforwardIsoSite B S hS D.f') (globalSectionsPushforwardIsoSite B S hS D.g')
-    D.restrictScalarsSquareIso D.globalSectionsPushforwardIsoSite_squareComparison_hom
-    (injectiveResolution D.F).cocomplex (D.resolutionComparison hg) n
-    ((injectiveResolution D.F).isoRightDerivedObj (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)) n)
-    ((injectiveResolution D.pulledBack).isoRightDerivedObj (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)) n)
-    (cohomologyPullbackMap B S hS D.g' (D.isAffineHom_g' hY hY') (D.isFlat_g' hg) D.F
-      D.isQuasicoherent n)
-    (D.isoRightDerivedObj_inv_comp_cohomologyPullbackMap_g' hg hY hY' n)
-    (ModuleCat.extendRestrictScalarsAdj.{u + 1, u + 1, u + 1}
-      (globalSectionsRingHomSite B S hS D.g))
-    (globalSectionsPullbackMap B S hS D.g _) (globalSectionsPullbackMap_eq B S hS D.g _) hu
-    (D.affineCohomologyPullbackOverBase hg hY hY' n) rfl hp hEY hEY'
+  have hΓθ := D.isIso_globalSections_map_homologyMap_baseChange hg hqc hqs V₀ V₀' n
   have hθ : IsIso (inv (homologyToMapHomology (modulePullback B S hS D.g)
       (((modulePushforward B S hS D.f).mapHomologicalComplex (ComplexShape.up ℕ)).obj
         (injectiveResolution D.F).cocomplex) n) ≫

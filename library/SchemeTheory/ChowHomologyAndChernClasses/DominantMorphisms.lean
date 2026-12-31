@@ -11,7 +11,7 @@ module
 
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
-public import SchemeTheory.MorphismsOfSchemes.Dominant.FunctionFieldMap
+public import SchemeTheory.MorphismsOfSchemes.DimensionFormula.FunctionField
 
 /-!
 # Dominant and birational morphisms
@@ -19,7 +19,7 @@ public import SchemeTheory.MorphismsOfSchemes.Dominant.FunctionFieldMap
 ## Main results
 
 * `DCAG.Chow.isBirational_id`: the identity morphism is birational.
-* `DCAG.Chow.bijective_dominantFunctionFieldMap_of_isBirational`: a birational dominant morphism of
+* `DCAG.Chow.bijective_functionFieldMap_of_isBirational`: a birational dominant morphism of
   integral schemes induces an isomorphism of function fields.
 * `AlgebraicGeometry.isDominant_Spec_map_of_injective`: an injective map of domains induces a
   dominant morphism of spectra.
@@ -46,16 +46,12 @@ private theorem isIso_stalkMap_genericPoint_of_isBirational {X S : Scheme.{u}} (
   hf.2 _ (by rw [genericPoints_eq_singleton]; exact Set.mem_singleton _)
 
 /-- A birational dominant morphism of integral schemes induces an isomorphism of function fields. -/
-theorem bijective_dominantFunctionFieldMap_of_isBirational {X S : Scheme.{u}} (f : X ⟶ S)
+theorem bijective_functionFieldMap_of_isBirational {X S : Scheme.{u}} (f : X ⟶ S)
     [IsIntegral X] [IsIntegral S] [IsDominant f] (hf : IsBirational f) :
-    Function.Bijective (dominantFunctionFieldMap f) := by
-  have _ := isIso_stalkMap_genericPoint_of_isBirational f hf
-  have key : ∀ (z : S) (h : f.base (genericPoint X) = z),
-      Function.Bijective ((h ▸ f.stalkMap (genericPoint X)).hom) := by
-    intro z h
-    cases h
-    exact ConcreteCategory.bijective_of_isIso _
-  exact key _ _
+    Function.Bijective f.functionFieldMap.hom := by
+  have := isIso_stalkMap_genericPoint_of_isBirational f hf
+  rw [f.functionFieldMap_eq_stalkCongr_comp]
+  exact ConcreteCategory.bijective_of_isIso _
 
 end DCAG.Chow
 

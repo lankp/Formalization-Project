@@ -34,68 +34,19 @@ public import SchemeTheory.Schemes.QcohPushforwardOpen.Basic
 public import SchemeTheory.Varieties.ClosedCoverGlue.Sections
 
 /-!
-# Convolution of kernels and composition of integral transforms
+# Projections of a triple fibre product
 
-Let `R` be a commutative ring and let `X`, `Y` and `Z` be schemes over `R`.  A quasi-coherent
-kernel `K` on `X ×_R Y` has the integral transform
-`F_K : F ↦ pr_{2,*}(pr_1^*F ⊗_{𝒪_{X ×_R Y}} K)` of Tag 0FZB, and likewise a quasi-coherent
-kernel `L` on `Y ×_R Z` has `F_L`.  This file builds the convolution
-`K * L = pr_{13,*}(pr_{12}^*K ⊗_{𝒪_{X ×_R Y ×_R Z}} pr_{23}^*L)` on `X ×_R Z` and identifies
-`F_L ∘ F_K` with `F_{K * L}`.
-
-## Main definitions
-
-* `AlgebraicGeometry.convolutionKernel` is its direct image `K * L` along `pr_{13}`, as a
-  quasi-coherent module on `X ×_R Z`.
-* `AlgebraicGeometry.convolutionTripleIso` computes `F_L ∘ F_K`, for `F_L` left exact, as the
-  direct image to `Z` of `pr_1^*(−) ⊗ pr_{12}^*K ⊗ pr_{23}^*L` on the triple fibre product.
+The file also gives, as instances, that `pr_{13}` and `pr_{23}` are quasi-compact, quasi-separated
+or affine when the structure morphism they are a base change of is.
 
 ## Main results
 
 * `AlgebraicGeometry.isPullback_fourierMukaiPr12_pr13`: the square with sides `pr_{12}`, `pr_{13}`
-  over the two projections to `X` is cartesian, so `pr_{13}` is a base change of
-  `pr_1 : X ×_R Y ⟶ X` and hence of `Y ⟶ Spec R`.  This is what makes the convolution
-  quasi-coherent under the source's hypotheses on `Y` alone.
-
-## Implementation notes
-
-The triple fibre product and its three projections are
-`AlgebraicGeometry.fourierMukaiTripleProduct` and `AlgebraicGeometry.fourierMukaiPr12`,
-`AlgebraicGeometry.fourierMukaiPr23`, `AlgebraicGeometry.fourierMukaiPr13` of
-`DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Composition`, where
-they are built
-for the derived composition of Tag 0FYS; they are reused here rather than built a second time,
-and the cartesian square `AlgebraicGeometry.isPullback_fourierMukaiPr12_pr23` the base-change
-step needs is proved there.
-
-The comparison is an isomorphism of functors between categories of quasi-coherent modules, so
-naturality in the input module is part of the datum.  It is obtained by lifting an isomorphism
-of the pullback--tensor--pushforward formulae of Tag 0FZB through the fully faithful inclusion
-of the quasi-coherent modules of the target, using the comparison isomorphism of
-`AlgebraicGeometry.IntegralTransformData`, exactly as the change-of-space isomorphisms of
-Tag 0FZF are.
-
-The chain of comparisons is the one of the derived statement Tag 0FYS: base change along the
-cartesian square relating `pr_{12}` and `pr_{23}`, the projection formula at `pr_{23}` and the
-projection formula at `pr_{13}`.  None of the three morphisms is affine in the generality of the
-tag, and none of the three comparisons is invertible on all quasi-coherent modules.  The source's
-proof instead computes sections over `U ×_R W` for affine opens `U ⊆ X`, `W ⊆ Z`, where the
-morphisms become affine (Tags 02KG and 0FZE).  This file follows the same localisation in
-`StacksFrontier.AlgebraicGeometry.FunctorsAndMorphisms.IntegralTransformQcoh.ConvolutionComparison`:
-the composite of the first two comparisons is invertible because both of its sides carry the
-Čech diagram of an affine cover of `X` to a limit, the second side by left exactness of `F_L`,
-and the projection formula at `pr_{13}` is invertible at `p^*M` because it is so over each
-`p^{-1}(U)`, where `M|_U` has a presentation by free modules and the right exactness of `F_L`
-supplies the cokernel step.
+  over the two projections to `X` is cartesian, so `pr_{13}` is a base change of `Y ⟶ Spec R`.
 
 ## References
 
 * [Stacks Project, Tag 0GPC](https://stacks.math.columbia.edu/tag/0GPC)
-* [Stacks Project, Tag 0FZH](https://stacks.math.columbia.edu/tag/0FZH)
-* [Stacks Project, Tag 0FZB](https://stacks.math.columbia.edu/tag/0FZB)
-* [Stacks Project, Tag 0FZE](https://stacks.math.columbia.edu/tag/0FZE)
-* [Stacks Project, Tag 02KG](https://stacks.math.columbia.edu/tag/02KG)
-* [Stacks Project, Tag 0FYS](https://stacks.math.columbia.edu/tag/0FYS)
 -/
 
 @[expose] public noncomputable section

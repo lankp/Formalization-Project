@@ -15,7 +15,6 @@ public import Preliminaries.CohomologyOnSites.Cech.InjectivePresheafVanishing
 public import Preliminaries.CohomologyOnSites.Cech.IntegralComplexIsAResolution
 public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
 public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
 public import SchemeTheory.CohomologyOfSchemes.HigherRank.Basic
 public import SchemeTheory.CohomologyOfSchemes.StalkFormalFunctionsComparison

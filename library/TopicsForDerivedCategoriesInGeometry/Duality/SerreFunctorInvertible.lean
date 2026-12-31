@@ -48,7 +48,6 @@ open CategoryTheory.MonoidalCategory AlgebraicGeometry AlgebraicGeometry.Space O
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace DCAG.Duality
 
@@ -64,7 +63,7 @@ theorem isIso_of_forall_perf_bijective_comp (hYqc : IsQuasiCompactSpace B S hS Y
     (hYqs : IsQuasiSeparatedSpace Y) {M N : D B S hS Y} (hM : Dqc Y M)
     (hN : Dqc Y N) (φ : M ⟶ N)
     (h : ∀ Q : D B S hS Y, Perf Y Q → Function.Bijective fun g : Q ⟶ M ↦ g ≫ φ) : IsIso φ := by
-  have : (Dqc Y).IsClosedUnderIsomorphisms := ⟨fun e h ↦ IntegralTransform.Dqc_of_iso e h⟩
+  have : (Dqc Y).IsClosedUnderIsomorphisms := ⟨fun e h ↦ IntegralTransform.dqc_of_iso e h⟩
   obtain ⟨G, hG⟩ := RelativelyQuasiPerfect.exists_isCompactGeneratorQc Y hYqc hYqs
   have hGp : Perf Y G.obj := hG.perf hYqc hYqs
   obtain ⟨C, ψ, δ, hT⟩ := distinguished_cocone_triangle φ

@@ -205,8 +205,7 @@ private theorem germ_chart_eq_sum {V : X.Opens}
     refine Finsupp.mem_support_iff.2 fun h0 ↦ Finsupp.mem_support_iff.1 hm ?_
     funext η'
     obtain rfl := genericPoints_subsingleton_of_irreducible η' η
-    rw [← hb, h0, map_zero]
-    rfl
+    rw [← hb, h0, map_zero, Pi.zero_apply]
   conv_lhs => rw [← AddMonoidAlgebra.sum_coeff_single b]
   rw [Finsupp.sum, map_sum, map_sum, Finsupp.sum_of_support_subset c hsupp _ fun m _ ↦ by simp]
   rw [Finset.sum_apply]
@@ -240,8 +239,7 @@ private theorem exists_isAffineOpen_germ_eq (c : M →₀ X.GenericFunctions) (�
   split_ifs with h
   · rw [X.presheaf.germ_res_apply]
     exact ha m
-  · rw [map_zero, Finsupp.notMem_support_iff.1 h]
-    rfl
+  · rw [map_zero, Finsupp.notMem_support_iff.1 h, Pi.zero_apply]
 
 omit [Module.Free ℤ M] [Module.Finite ℤ M] [LocallyOfFiniteType f] [IsNormal X]
   [IsLocallyNoetherian X] in
@@ -266,14 +264,13 @@ theorem eq_zero_of_sum_genericPullback_mul_torusCharacter
     ⟨⟨_, hζ⟩⟩
   have hb0 : e b = 0 := by
     refine germ_injective_of_isIntegral _ ζ.1 hζ ?_
-    rw [germ_chart_eq_sum f hp e he c b η hηV hb ζ hζ, h, map_zero]
-    rfl
+    rw [germ_chart_eq_sum f hp e he c b η hηV hb ζ hζ, h, map_zero, Pi.zero_apply]
   have hb1 : b = 0 := e.injective (hb0.trans (map_zero e).symm)
   refine Finsupp.ext fun m ↦ ?_
   funext η'
   obtain rfl := genericPoints_subsingleton_of_irreducible η' η
-  rw [← hb, hb1, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply, map_zero]
-  rfl
+  rw [← hb, hb1, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply, map_zero, Finsupp.zero_apply,
+    Pi.zero_apply]
 
 variable [IsNormal (pullback f (torusMap k M))]
   [IsLocallyNoetherian (pullback f (torusMap k M))]

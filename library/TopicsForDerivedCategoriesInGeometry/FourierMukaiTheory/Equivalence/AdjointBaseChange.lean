@@ -54,7 +54,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   `isIso_mateEquiv_symm_of_isIso`.
 * `mateUnitCounitSquares_alphaQc`: **Remark 10.7** (`rem:ff_descent`), the unit and counit squares
   of `α^{K'}` and `λ^K` commute.
-* `ascent_dqc`: if `Φ_K` is fully faithful (an equivalence) on `D_qc`, so is `Φ_{L(t')^*K}`.
+* `fullyFaithfulOn_and_isEquivalenceOn_dqc_fibreTransform_of_isQuasiAffineHom`: if `Φ_K` is fully
+  faithful (an equivalence) on `D_qc`, so is `Φ_{L(t')^*K}`.
 * **`ascent_dbCoh_quasiAffine`: Proposition 10.12** (`prop:ascending`): the fully faithful case
   from Proposition 3.12 (3) ⇒ (1)
   (`Perfectness.perf_of_tensorPointBounded`) and Lemma 3.2, and both cases from
@@ -93,7 +94,6 @@ open DCAG.CategoricalPreliminaries DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -459,7 +459,8 @@ theorem isLeftAdjoint_phiTQc (hT : IsNoetherianSpace T) (hf₁ : IsProperHom f�
 /-- **The ascent step of Proposition 10.12 on `D_qc`**: in Setup 2.20 with `t` quasi-affine, if
 `Φ_K` is fully faithful (resp. an equivalence) on `D_qc`, so is `Φ_{L(t')^*K}`.  No hypothesis on
 `K` beyond `K ∈ D_qc`. -/
-theorem ascent_dqc (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
+theorem fullyFaithfulOn_and_isEquivalenceOn_dqc_fibreTransform_of_isQuasiAffineHom
+    (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (ht : AlgebraicSpace.IsQuasiAffineHom t) {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) :
     (FullyFaithfulOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K) →
@@ -476,10 +477,10 @@ theorem ascent_dqc (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
   have hcons₂ := isZero_of_isZero_pushQcP_fst t f₂ ht hY₂ hY₂T hC.qc_t₂ hC.qs_t₂
   have := isLeftAdjoint_phiTQc f₁ f₂ t hT hf₁ hf₂ hKq hC
   let adj' := Adjunction.ofIsLeftAdjoint (PhiTQc hC hKq)
-  have : (Dqc Y₂).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc
+  have : (Dqc Y₂).IsClosedUnderIsomorphisms := AlgebraicSpace.instIsClosedUnderIsomorphismsDqc
     Y₂
   have : (Dqc (pullback f₂ t)).IsClosedUnderIsomorphisms :=
-    AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
+    AlgebraicSpace.instIsClosedUnderIsomorphismsDqc _
   let e : PhiQc hC hKq ⋙ (Dqc Y₂).ι ≅ (Dqc Y₁).ι ⋙ transformOver f₁ f₂ K :=
     Functor.isoWhiskerRight (phiQcIso hC hKq) _ ≪≫ transformDqcIso f₁ f₂ _ _ ⟨K, hKq⟩
   let e' : PhiTQc hC hKq ⋙ (Dqc (pullback f₂ t)).ι ≅
@@ -493,7 +494,8 @@ theorem ascent_dqc (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
 /-- **Proposition 10.12** (`prop:ascending`), both cases: the fully faithful case, and the
 equivalence case from Corollary 9.4. The proof uses Lemma 10.9 and Stacks 08H4, and for equivalences
 Corollary 9.4. -/
-theorem ascent_dbCoh_quasiAffine_core (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
+theorem fullyFaithfulOn_and_isEquivalenceOn_dbCoh_fibreTransform_of_isQuasiAffineHom
+    (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (ht : AlgebraicSpace.IsQuasiAffineHom t) {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K)
     (hKpc : AlgebraicSpace.IsPseudoCoherent _ K) (h1 : IsRelPerfOverFst f₁ f₂ K)
@@ -506,18 +508,18 @@ theorem ascent_dbCoh_quasiAffine_core (hS' : IsNoetherianSpace S') (hT : IsNoeth
   have hY₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
   have hY₁T := isNoetherianSpace_of_isProperHom (pullback.snd f₁ t) hT (isProperHom_snd hf₁)
   have hY₂T := isNoetherianSpace_of_isProperHom (pullback.snd f₂ t) hT (isProperHom_snd hf₂)
-  have hbase := tfae_fFOrEquivOn_dqc_dbCoh_perf_core
+  have hbase := ffOrEquivOn_dqc_dbCoh_perf_core_tfae
     f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ hKq hKpc h1 h2
   have h1T := isRelPerfOverFst_baseChangeKernel
     f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h1
   have h2T := isRelPerfOverSnd_baseChangeKernel
     f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h2
-  have hTl := tfae_fFOrEquivOn_dqc_dbCoh_perf_core
+  have hTl := ffOrEquivOn_dqc_dbCoh_perf_core_tfae
     (pullback.snd f₁ t) (pullback.snd f₂ t) hT hY₁T hY₂T
     (isProperHom_snd hf₁) (isProperHom_snd hf₂)
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hKq)
       (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ K hKpc) h1T h2T
-  have hasc := ascent_dqc
+  have hasc := fullyFaithfulOn_and_isEquivalenceOn_dqc_fibreTransform_of_isQuasiAffineHom
     f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hKq
   rw [IntegralTransform.fibreTransform_eq] at hasc ⊢
   exact ⟨fun h ↦ (hTl.1.out 1 2).1 (hasc.1 ((hbase.1.out 1 2).2 h)),
@@ -550,11 +552,12 @@ theorem ascent_dbCoh_quasiAffine
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) (equiv : Bool)
     (h : FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K)) :
     FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ t K) := by
-  have hc := ascent_dbCoh_quasiAffine_core f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hKq hKpc h1 h2
+  have hc := fullyFaithfulOn_and_isEquivalenceOn_dbCoh_fibreTransform_of_isQuasiAffineHom f₁ f₂ t
+    hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hKq hKpc h1 h2
   cases equiv
-  · simp only [fFOrEquivOn_false] at h ⊢
+  · simp only [ffOrEquivOn_false] at h ⊢
     exact hc.1 h
-  · simp only [fFOrEquivOn_true] at h ⊢
+  · simp only [ffOrEquivOn_true] at h ⊢
     exact hc.2 h
 
 end Ascent

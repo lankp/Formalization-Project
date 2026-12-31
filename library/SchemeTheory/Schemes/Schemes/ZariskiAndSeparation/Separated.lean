@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Schemes/ZariskiAndSeparation/Separated.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules and
+proofs.
 -/
 module
 
@@ -30,10 +31,8 @@ sections.
 
 * `AlgebraicGeometry.sectionTensorMap_surjective_of_isSeparated`: for a separated morphism, that
   map is surjective on compatible affine opens.
-* `AlgebraicGeometry.isAffineOpen_inf_of_isSeparated` and
-  `AlgebraicGeometry.isClosedImmersion_prodLift_of_isSeparated`: **Stacks 01KW**, the
-  intersection of two affine opens over a separated base is affine, and sits in their absolute
-  product as a closed subscheme.
+* `AlgebraicGeometry.isAffineOpen_inf_of_isSeparated`: **Stacks 01KW**, the intersection of two
+  affine opens over a separated base is affine.
 
 ## Implementation notes
 
@@ -231,6 +230,27 @@ private lemma comp_chartSectionMap_eq_sectionTensorMap
     simp [chartSectionMap, affineChartSectionMap, intersectionSectionMap, hla, hra,
       -Scheme.Opens.topIso_hom, -Scheme.Opens.topIso_inv]
 
+/-- In a pushout `C` of rings `A` and `B`, an additive map into `C` whose image contains the
+products of the images of elements of `A` and `B` is surjective. -/
+private lemma surjective_of_isPushout {R A B C : CommRingCat.{u}} {a : R ⟶ A} {b : R ⟶ B}
+    {p : A ⟶ C} {q : B ⟶ C} (h : IsPushout a b p q) {T : Type*} [AddCommGroup T] (φ : T →+ C)
+    (hφ : ∀ x y, ∃ t, φ t = p.hom x * q.hom y) : Function.Surjective φ := by
+  algebraize [a.hom, b.hom, p.hom, q.hom]
+  let : Algebra R C := (p.hom.comp a.hom).toAlgebra
+  have : IsScalarTower R A C := .of_algebraMap_eq' rfl
+  have : IsScalarTower R B C := .of_algebraMap_eq' (congrArg CommRingCat.Hom.hom h.w)
+  have : Algebra.IsPushout R A B C := CommRingCat.isPushout_iff_isPushout.mp h
+  intro c
+  obtain ⟨z, rfl⟩ := (Algebra.IsPushout.equiv R A B C).surjective c
+  induction z using TensorProduct.inductionOn with
+  | tmul x y =>
+    obtain ⟨t, ht⟩ := hφ x y
+    exact ⟨t, ht.trans (Algebra.IsPushout.equiv_tmul R A B C x y).symm⟩
+  | add z₁ z₂ h₁ h₂ =>
+    obtain ⟨t₁, h₁⟩ := h₁
+    obtain ⟨t₂, h₂⟩ := h₂
+    exact ⟨t₁ + t₂, by rw [map_add, map_add, h₁, h₂]⟩
+
 /-- On affine charts, the multiplication map into sections of the fibre product over an affine
 open of the base is surjective, because that fibre product is the spectrum of a tensor
 product. -/
@@ -245,76 +265,13 @@ private lemma surjective_affineChartSectionMap
   let : IsAffine V.toScheme := hV
   let : IsAffine W.toScheme := hW
   let : IsAffine (pullback u v) := Scheme.Pullback.isAffine_of_isAffine_isAffine_isAffine u v
-  let A := (Γ(U.toScheme, ⊤)).1
-  let B := (Γ(V.toScheme, ⊤)).1
-  let R := (Γ(W.toScheme, ⊤)).1
-  let C := (Γ(pullback u v, ⊤)).1
-  algebraize [u.appTop.hom, v.appTop.hom,
-    (pullback.fst u v).appTop.hom, (pullback.snd u v).appTop.hom]
-  have hcat : u.appTop ≫ (pullback.fst u v).appTop =
-      v.appTop ≫ (pullback.snd u v).appTop := by
-    simpa only [Scheme.Hom.comp_appTop] using
-      congrArg Scheme.Hom.appTop (pullback.condition (f := u) (g := v))
-  let : Algebra R C := ((pullback.fst u v).appTop.hom.comp u.appTop.hom).toAlgebra
-  let : IsScalarTower R A C := IsScalarTower.of_algebraMap_eq' (by ext r; rfl)
-  let : IsScalarTower R B C := IsScalarTower.of_algebraMap_eq' (by
-    ext r
-    have hh := congrArg (fun k : Γ(W.toScheme, ⊤) ⟶ Γ(pullback u v, ⊤) => k.hom r) hcat
-    simpa [Scheme.Hom.comp_appTop, CommRingCat.hom_comp, RingHom.comp_apply,
-      RingHom.algebraMap_toAlgebra] using hh)
-  let : IsScalarTower ℤ R A :=
-    IsScalarTower.of_algebraMap_eq' (by ext z; simp [RingHom.algebraMap_toAlgebra])
-  let : IsScalarTower ℤ R B :=
-    IsScalarTower.of_algebraMap_eq' (by ext z; simp [RingHom.algebraMap_toAlgebra])
-  let : IsScalarTower ℤ R C :=
-    IsScalarTower.of_algebraMap_eq' (by ext z; simp [RingHom.algebraMap_toAlgebra])
-  have hpo : IsPushout u.appTop v.appTop (pullback.fst u v).appTop
-      (pullback.snd u v).appTop :=
+  have h : IsPushout u.appTop v.appTop (pullback.fst u v).appTop (pullback.snd u v).appTop :=
     isPushout_appTop_of_isPullback (IsPullback.of_hasPullback u v)
-  let : Algebra.IsPushout R A B C := (CommRingCat.isPushout_iff_isPushout).mp hpo
-  let ePush := Algebra.IsPushout.equiv R A B C
-  let ψ : A ⊗[ℤ] B →ₐ[ℤ] C := Algebra.TensorProduct.lift
-    (pullback.fst u v).appTop.hom.toIntAlgHom
-    (pullback.snd u v).appTop.hom.toIntAlgHom
-    (fun _ _ ↦ Commute.all _ _)
-  have hTensorPre : ∀ z : A ⊗[R] B, ∃ x : A ⊗[ℤ] B, ψ x = ePush z := by
-    intro z
-    induction z using TensorProduct.inductionOn with
-    | add z₁ z₂ hz₁ hz₂ =>
-        obtain ⟨x₁, hx₁⟩ := hz₁
-        obtain ⟨x₂, hx₂⟩ := hz₂
-        exact ⟨x₁ + x₂, by simp [map_add, hx₁, hx₂]⟩
-    | tmul a b =>
-        refine ⟨a ⊗ₜ[ℤ] b, ?_⟩
-        change ψ (a ⊗ₜ[ℤ] b) = (Algebra.IsPushout.equiv R A B C) (a ⊗ₜ[R] b)
-        rw [Algebra.IsPushout.equiv_tmul]
-        simp [ψ, RingHom.algebraMap_toAlgebra]
-  have hψsurj : Function.Surjective ψ := by
-    intro c
-    obtain ⟨z, rfl⟩ := ePush.surjective c
-    exact hTensorPre z
-  have hpre : ∀ z : A ⊗[ℤ] B,
-      ∃ y : Γ(X, U) ⊗[ℤ] Γ(X, V), affineChartSectionMap f U V W hUW hVW y = ψ z := by
-    intro z
-    induction z using TensorProduct.inductionOn with
-    | add z₁ z₂ hz₁ hz₂ =>
-        obtain ⟨y₁, hy₁⟩ := hz₁
-        obtain ⟨y₂, hy₂⟩ := hz₂
-        exact ⟨y₁ + y₂, by simp [hy₁, hy₂]⟩
-    | tmul a b =>
-        obtain ⟨a', ha'⟩ := U.topIso.symm.commRingCatIsoToRingEquiv.surjective a
-        obtain ⟨b', hb'⟩ := V.topIso.symm.commRingCatIsoToRingEquiv.surjective b
-        refine ⟨a' ⊗ₜ[ℤ] b', ?_⟩
-        change (pullback.fst u v).appTop.hom
-            (U.topIso.symm.commRingCatIsoToRingEquiv a') *
-            (pullback.snd u v).appTop.hom
-              (V.topIso.symm.commRingCatIsoToRingEquiv b') =
-          (pullback.fst u v).appTop.hom a * (pullback.snd u v).appTop.hom b
-        rw [ha', hb']
-  intro c
-  obtain ⟨z, hz⟩ := hψsurj c
-  obtain ⟨y, hy⟩ := hpre z
-  exact ⟨y, hy.trans hz⟩
+  refine surjective_of_isPushout h (affineChartSectionMap f U V W hUW hVW).toAddMonoidHom
+    fun a b ↦ ?_
+  obtain ⟨a, rfl⟩ := U.topIso.symm.commRingCatIsoToRingEquiv.surjective a
+  obtain ⟨b, rfl⟩ := V.topIso.symm.commRingCatIsoToRingEquiv.surjective b
+  exact ⟨a ⊗ₜ[ℤ] b, rfl⟩
 
 /-- The fibre product of two affine opens over the base is affine when both lie over one affine
 open of the base. -/

@@ -35,10 +35,11 @@ compatibility of `Φ_K` with the shifts are defined in
 
 * `transformOverMap_app`: the components of `Φ_w` are `Rq_*(Lp^*A ⊗^L w)`; `transformOverMap_id`,
   `transformOverMap_comp`: `Φ_w` is functorial in `w`.
-* `isTriangulated_spanTransform`, `isTriangulated_transformOver`: `Φ_K` is triangulated.
-* `spanTransformMap_commShift`, `transformOverMap_commShift`: `Φ_w` commutes with the shifts, i.e.
-  is a 2-morphism of `Triang` (Definition B.6, `def:trinat_trans`; Mathlib's `NatTrans.CommShift`),
-  from the two-variable shift structure `commShift₂` of AxiomMath's derived tensor product.
+* `instIsTriangulatedSpanTransform`, `instIsTriangulatedTransformOver`: `Φ_K` is triangulated.
+* `instCommShiftSpanTransformMap`, `instCommShiftTransformOverMap`: `Φ_w` commutes with the shifts,
+  i.e. is a 2-morphism of `Triang` (Definition B.6, `def:trinat_trans`; Mathlib's
+  `NatTrans.CommShift`), from the two-variable shift structure `commShift₂` of AxiomMath's derived
+  tensor product.
 
 ## Implementation notes
 
@@ -65,7 +66,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -83,14 +83,15 @@ end Over
 
 /-- The isomorphism of `Φ_K` with the composite of `Lp^*`, `- ⊗^L K` and `Rq_*` commutes with the
 shifts. -/
-instance spanTransformIsoComp_hom_commShift {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁)
+instance instCommShiftSpanTransformIsoCompHom {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁)
     (q : W ⟶ Y₂) (K : D B S hS W) : NatTrans.CommShift (spanTransformIsoComp p q K).hom ℤ :=
   have : NatTrans.CommShift (spanTransformIsoComp p q K).symm.hom ℤ :=
     Functor.CommShift.ofIso_compatibility _ ℤ
   inferInstanceAs (NatTrans.CommShift (spanTransformIsoComp p q K).symm.inv ℤ)
 
 /-- `Φ_K = Rq_*(Lp^*(-) ⊗^L K)` is triangulated: the composite of `Lp^*`, `- ⊗^L K` and `Rq_*`. -/
-instance isTriangulated_spanTransform {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁) (q : W ⟶ Y₂)
+instance instIsTriangulatedSpanTransform {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁)
+    (q : W ⟶ Y₂)
     (K : D B S hS W) : (spanTransform p q K).IsTriangulated :=
   (Functor.isTriangulated_iff_of_iso (spanTransformIsoComp p q K)).2 inferInstance
 
@@ -100,7 +101,7 @@ span `Y₁ ←p− W −q→ Y₂` and `w : M ⟶ N` in `D(𝒪_W)`, `Φ_w` comm
 `- ⊗^L w` commutes with the shifts by the two-variable shift structure `commShift₂` of AxiomMath's
 derived tensor product (`Functor.CommShift₂.commShift_flip_map`); whiskering by `Lp^*` and `Rq_*`
 preserves this. -/
-instance spanTransformMap_commShift {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁)
+instance instCommShiftSpanTransformMap {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁)
     (q : W ⟶ Y₂) {M N : D B S hS W} (w : M ⟶ N) :
     NatTrans.CommShift (spanTransformMap p q w) ℤ := by
   have : NatTrans.CommShift ((tensor W).flip.map w) ℤ :=
@@ -113,16 +114,16 @@ instance spanTransformMap_commShift {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : 
   rw [h]
   infer_instance
 
-/-- `Φ_K` over `Z` is triangulated (`isTriangulated_spanTransform`). -/
-instance isTriangulated_transformOver {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z)
+/-- `Φ_K` over `Z` is triangulated (`instIsTriangulatedSpanTransform`). -/
+instance instIsTriangulatedTransformOver {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z)
     (g₂ : Y₂ ⟶ Z) (K : D B S hS (pullback g₁ g₂)) : (transformOver g₁ g₂ K).IsTriangulated :=
-  isTriangulated_spanTransform _ _ K
+  instIsTriangulatedSpanTransform _ _ K
 
 /-- **Definition C.3** (`cmp:def:induced`): `Φ_w : Φ_M ⇒ Φ_N` is a 2-morphism of `Triang`
-(`spanTransformMap_commShift` for the span of `Y₁ ×_Z Y₂`). -/
-instance transformOverMap_commShift {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z)
+(`instCommShiftSpanTransformMap` for the span of `Y₁ ×_Z Y₂`). -/
+instance instCommShiftTransformOverMap {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z)
     (g₂ : Y₂ ⟶ Z) {M N : D B S hS (pullback g₁ g₂)} (w : M ⟶ N) :
     NatTrans.CommShift (transformOverMap g₁ g₂ w) ℤ :=
-  spanTransformMap_commShift _ _ w
+  instCommShiftSpanTransformMap _ _ w
 
 end DCAG.IntegralTransform

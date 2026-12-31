@@ -54,15 +54,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The fibres of a morphism over two equal points are isomorphic. -/
-def fiberCongr {X S : Scheme.{u}} (f : X ⟶ S) {a b : S} (h : a = b) :
-    f.fiber a ≅ f.fiber b := by
-  cases h
-  exact Iso.refl _
-
 /-- The isomorphism of the fibres over two equal points commutes with the maps to the source. -/
 theorem fiberCongr_hom_fiberι {X S : Scheme.{u}} (f : X ⟶ S) {a b : S} (h : a = b) :
-    (fiberCongr f h).hom ≫ f.fiberι b = f.fiberι a := by
+    (fiberIsoOfEq f h).hom ≫ f.fiberι b = f.fiberι a := by
   cases h
   rfl
 
@@ -137,7 +131,7 @@ private theorem topologicalKrullDimAt_supp_fiber_of_etale {X S U V : Scheme.{u}}
         ((Scheme.Modules.pullback (f.fiberι (f x))).obj F)) ⟨f.asFiber x, hx⟩ := by
   subst hp
   have hs : v (b p) = f (u p) := (Scheme.apply_eq_of_comp_eq h p).symm
-  let φ := fiberMap b u v f h (b p) ≫ (fiberCongr f hs).hom
+  let φ := fiberMap b u v f h (b p) ≫ (fiberIsoOfEq f hs).hom
   have := etale_fiberMap b u v f h (b p)
   have : Etale φ := inferInstanceAs (Etale (_ ≫ _))
   have hφ (y) : f.fiberι (f (u p)) (φ y) = u (b.fiberι (b p) y) := by

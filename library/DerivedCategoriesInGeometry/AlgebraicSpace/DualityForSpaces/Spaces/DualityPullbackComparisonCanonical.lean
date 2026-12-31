@@ -108,8 +108,6 @@ abbrev quasicoherentPullbackComparisonData (f : X ⟶ Y)
 
 /-! ### Compatibility of the data with the shift -/
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 /-- The functor `- ⊗ T` on `D_QCoh(𝒪_X)` commutes with the shift. -/
 instance quasicoherentDerivedTensorFlipObjCommShift (X : AlgebraicSpaces B S hS)
     (T : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :

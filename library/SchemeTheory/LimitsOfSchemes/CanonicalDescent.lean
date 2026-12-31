@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ModuleLimits/CanonicalDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: revised to the conventions of this library; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules and proofs.
 -/
 module
 
@@ -243,12 +243,10 @@ theorem exists_map_of_pullback_canonical_of_isAffine (i : I)
     (ModuleCat.of Γ(D.obj i, ⊤) ↑Γ(F, ⊤)) (ModuleCat.of Γ(D.obj i, ⊤) ↑Γ(G, ⊤))
     (((bcTop (p i) F).hom ≫ appTopHom φ) ≫ (bcTop (p i) G).inv)
   let g := D.map l.unop.hom
-  have := isFinitePresentation_pullback g F
-  have := isFinitePresentation_pullback g G
-  have := _root_.SheafOfModules.isQuasicoherent_of_isFinitePresentation
-    ((Scheme.Modules.pullback g).obj F)
-  have := _root_.SheafOfModules.isQuasicoherent_of_isFinitePresentation
-    ((Scheme.Modules.pullback g).obj G)
+  have (M : (D.obj i).Modules) [M.IsFinitePresentation] :
+      ((Scheme.Modules.pullback g).obj M).IsQuasicoherent :=
+    have := isFinitePresentation_pullback g M
+    _root_.SheafOfModules.isQuasicoherent_of_isFinitePresentation _
   obtain ⟨φj, hφj⟩ := exists_hom_app_top_eq (F := (Scheme.Modules.pullback g).obj F)
     (G := (Scheme.Modules.pullback g).obj G) ((bcTop g F).inv ≫ w ≫ (bcTop g G).hom).hom
   replace hφj := ModuleCat.hom_ext (f := appTopHom φj) (LinearMap.ext hφj)

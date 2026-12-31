@@ -8,7 +8,6 @@ names, docstrings and proofs.
 module
 
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Topology.Specialization.Lifting
 public import SchemeTheory.Divisors.ProjectiveBundle.TautologicalRankTwo
 public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic

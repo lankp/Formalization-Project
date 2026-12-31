@@ -20,40 +20,12 @@ public import SchemeTheory.Descent.QuasiCoherent.ZariskiGluing
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Galois descent for quasi-coherent modules: the fpqc stack condition and the Galois cover
+# Morphisms of modules over a scheme without points
 
-Let `f : X ⟶ Y` be a surjective finite étale morphism of schemes, `G` a finite group, and
-`a : Gᵐᵒᵖ →* Aut (Over.mk f)` an action of `G` on `X` over `Y` whose comparison map
-`∐_{σ : G} X ⟶ X ×_Y X`, given on the summand indexed by `σ` by `(𝟙, f_σ)`, is an isomorphism.
-This file supplies two of the inputs to Galois descent along such a cover: the fpqc stack
-condition for quasi-coherent modules, and the identification of `∐_{(σ, τ) : G × G} X` with the
-triple fibre product `X ×_Y X ×_Y X`.
+## Main results
 
-## Main definitions
-
-* `DCAG.Descent.galoisChosenPullback` and `DCAG.Descent.galoisChosenPullback₃` present
-  `X ×_Y X` and `X ×_Y X ×_Y X` as chosen fibre products of the one-element family `{f}`.
-* `DCAG.Descent.galoisTripleComparison` is the comparison `∐_{G × G} X ⟶ X ×_Y X ×_Y X` whose
-  summand indexed by `(σ, τ)` has legs `𝟙`, `f_σ` and `f_(στ)`.
-
-## Implementation notes
-
-Gluing a morphism along the coproduct presentation uses
-`DCAG.Descent.nonempty_fullyFaithful_canonicalDescentFunctor_openCover` for the open cover
-`(AlgebraicGeometry.sigmaOpenCover _).pushforwardIso`.  The off-diagonal compatibility condition
-is vacuous there: two distinct summands of a coproduct of schemes have empty intersection, and
-the module hom-sets over an empty scheme are subsingletons.
-
-`DCAG.Descent.galoisTripleComparison` is built as a composite of three maps, each an
-isomorphism for its own reason — a coproduct of sections of the projections
-`X ×_{f_σ, 𝟙} X ⟶ X`, the extensivity of `Scheme` through
-`CategoryTheory.FinitaryPreExtensive.isIso_sigmaDesc_map`, and a base change of the Galois cover
-comparison along itself.
-
-## References
-
-* [Stacks Project, Tag 023T](https://stacks.math.columbia.edu/tag/023T)
-* [Stacks Project, Tag 0D1V](https://stacks.math.columbia.edu/tag/0D1V)
+* `DCAG.Descent.modules_hom_subsingleton_of_isEmpty`: morphisms of sheaves of modules over a scheme
+  without points are unique.
 -/
 
 @[expose] public section

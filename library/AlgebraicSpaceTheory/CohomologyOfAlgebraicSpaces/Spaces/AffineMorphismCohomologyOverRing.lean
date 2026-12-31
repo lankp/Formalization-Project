@@ -38,8 +38,6 @@ are isomorphic.
 open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] AlgebraicGeometry.Space.additive_smallBaseChangeModulePushforward
   AlgebraicGeometry.Space.additive_smallBaseChangeModulePushforward_modules
 
@@ -175,6 +173,24 @@ def globalSectionsModulePushforwardLinearIso
   globalSectionsSmallBaseChangeIso B S hS f hf ψY ψX h ≪≫
     Functor.isoWhiskerRight (modulePushforwardChartIso B S hS f hf).symm _
 
+/-- The direct image of an injective module is acyclic for the global sections as a functor to
+`A`-modules. -/
+theorem acyclic_restrictScalars_globalSections_modulePushforward_of_injective
+    (Z : Modules.{u, u} B S hS X.1 X.2) (hZ : Injective Z) :
+    have := hasInjectiveResolutions_modules B S hS Y.1 Y.2
+    DCAG.RightDerivedComp.acyclic (globalSectionsFunctor.{u + 1, u, u, u}
+      ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) ⋙
+        ModuleCat.restrictScalars ψY) ((modulePushforward B S hS f).obj Z) := by
+  intro _ n hn
+  have hY := preservesFiniteLimits_and_colimits_restrictScalars.{u} ψY
+  have := hY.1
+  have := hY.2
+  have : (ModuleCat.restrictScalars.{u + 1} ψY).PreservesHomology :=
+    Functor.preservesHomologyOfExact _
+  exact ((ModuleCat.restrictScalars ψY).map_isZero
+    (acyclic_globalSectionsFunctor_modulePushforward_of_injective B S hS f Z n hn)).of_iso
+      ((Functor.rightDerivedCompIso _ (ModuleCat.restrictScalars ψY) n).app _)
+
 /-- For an affine `f` and a quasi-coherent `𝓕`, the isomorphism `Hⁱ(X, 𝓕) ≅ Hⁱ(Y, f_* 𝓕)` of
 `A`-modules. -/
 def cohomologyOverRingIsoOfIsAffineHom (haff : IsAffineHom B S hS f.hom)
@@ -214,16 +230,11 @@ def cohomologyOverRingIsoOfIsAffineHom (haff : IsAffineHom B S hS f.hom)
   have hA : ∀ n, 0 < n → IsZero ((P.rightDerived n).obj G) := fun n hn ↦
     isZero_rightDerived_modulePushforward_of_isAffineHom_of_isQuasicoherentOnSite B S hS f haff G hG
       n hn
-  have hGT : ∀ Z : Modules.{u, u} B S hS X.1 X.2, Injective Z →
-      DCAG.RightDerivedComp.acyclic (ΓY ⋙ ModuleCat.restrictScalars ψY) (P.obj Z) := by
-    intro Z hZ n hn
-    exact ((ModuleCat.restrictScalars ψY).map_isZero
-      (acyclic_globalSectionsFunctor_modulePushforward_of_injective B S hS f Z n hn)).of_iso
-        ((Functor.rightDerivedCompIso ΓY (ModuleCat.restrictScalars ψY) n).app (P.obj Z))
   exact ((Functor.rightDerivedCompIso ΓX (ModuleCat.restrictScalars ψX) q).app G).symm ≪≫
     (Functor.rightDerivedIsoOfNatIso
       (globalSectionsModulePushforwardLinearIso B S hS f hf ψY ψX h) q).app G ≪≫
-    DCAG.RightDerivedComp.objIsoOfAcyclicImage P (ΓY ⋙ ModuleCat.restrictScalars ψY) hA hGT q ≪≫
+    DCAG.RightDerivedComp.objIsoOfAcyclicImage P (ΓY ⋙ ModuleCat.restrictScalars ψY) hA
+      (acyclic_restrictScalars_globalSections_modulePushforward_of_injective B S hS f ψY) q ≪≫
     (Functor.rightDerivedCompIso ΓY (ModuleCat.restrictScalars ψY) q).app (P.obj G)
 
 /-- Restriction of scalars commutes with the lift of a module to a larger universe. -/

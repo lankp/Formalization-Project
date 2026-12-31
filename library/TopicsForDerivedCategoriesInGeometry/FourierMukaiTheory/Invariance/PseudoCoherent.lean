@@ -59,7 +59,6 @@ open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries DCAG.Equivalence
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -136,7 +135,7 @@ variable {Y₁ Y₂ : AlgebraicSpaces B S hS}
 theorem isCompactObject_map_iff (P : (Dqc Y₁).FullSubcategory) :
     IsCompactObject.{u} P ↔ IsCompactObject.{u} (Φ.obj P) := by
   have hadd : Φ.asEquivalence.functor.Additive :=
-    DCAG.CategoricalPreliminaries.Adjunction.left_adjoint_additive_of_pretriangulated
+    DCAG.CategoricalPreliminaries.Adjunction.additive_leftAdjoint_of_pretriangulated
       Φ.asEquivalence.toAdjunction
   exact (CategoricalPreliminaries.isCompactObject_iff_isCompactAb P).trans
     ((isCompactAb_functor_obj_iff Φ.asEquivalence P).symm.trans

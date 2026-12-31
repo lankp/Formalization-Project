@@ -125,8 +125,7 @@ def tensorHomFunctor :
   obj d := ((derivedSheafHomBifunctor X).obj
     (op (((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj d.1.unop).obj
       d.2.1.unop))).obj d.2.2
-  map {d e} f :=
-    ((derivedSheafHomBifunctor X).map
+  map {d e} f := ((derivedSheafHomBifunctor X).map
         ((((DCAG.SheafOfModules.derivedTensorProductFunctor X).map f.1.unop).app e.2.1.unop ≫
           ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj d.1.unop).map
             f.2.1.unop).op)).app d.2.2 ≫

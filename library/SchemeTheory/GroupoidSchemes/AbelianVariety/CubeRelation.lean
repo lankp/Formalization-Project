@@ -7,7 +7,6 @@ this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
 public import Preliminaries.MoreOnAlgebra.PicardUFD.Affine

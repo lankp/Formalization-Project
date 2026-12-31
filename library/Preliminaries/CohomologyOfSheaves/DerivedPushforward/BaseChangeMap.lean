@@ -7,6 +7,7 @@ revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Categories.Adjunction.BaseChangeSquare
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.CompositionUnconditional
 
 /-!
@@ -88,17 +89,11 @@ variable {X' X S' S : RingedSpace.{u, u}}
   (adjf : Lf ⊣ Rf) (adjf' : Lf' ⊣ Rf')
   (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc)
 
-/-- The comparison `Lg^* ⋙ Lf'^* ⟶ Lf^* ⋙ Lg'^*` of the two iterated derived pullbacks around
-the square, read as a two-square.  Both composites are derived pullback along the common
-composite of the square, and the comparison is the resulting isomorphism. -/
-def derivedPullbackSquare : TwoSquare Lg Lf Lf' Lg' :=
-  TwoSquare.mk _ _ _ _ (eg.hom ≫ ef.inv)
-
 /-- The canonical derived base change morphism of functors
 `Rf_* ⋙ Lg^* ⟶ Lg'^* ⋙ Rf'_*`: the mate of the comparison of the two iterated derived
 pullbacks. -/
 def derivedBaseChangeSquare : TwoSquare Rf Lg' Lg Rf' :=
-  mateEquiv adjf adjf' (derivedPullbackSquare eg ef)
+  mateEquiv adjf adjf' (DCAG.CategoryTheory.BaseChange.pullbackComparison eg ef)
 
 /-- The canonical derived base change map `Lg^* (Rf_* K) ⟶ Rf'_* (Lg'^* K)` at an object of the
 unbounded derived category. -/
@@ -117,7 +112,7 @@ theorem derivedBaseChangeMap_adjoint
       eg.hom.app (Rf.obj K) ≫ ef.inv.app (Rf.obj K) ≫ Lg'.map (adjf.counit.app K) := by
   simp only [derivedBaseChangeMap, derivedBaseChangeSquare]
   rw [Adjunction.homEquiv_counit, mateEquiv_counit]
-  simp only [derivedPullbackSquare, NatTrans.comp_app, Category.assoc]
+  simp only [DCAG.CategoryTheory.BaseChange.pullbackComparison, NatTrans.comp_app, Category.assoc]
 
 /-- The derived base change map is natural in the complex. -/
 theorem derivedBaseChangeMap_naturality
@@ -153,7 +148,7 @@ def derivedPullbackSquare :
       (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)
       (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f')
         (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback g') :=
-  Mate.derivedPullbackSquare (derivedPullbackCompIsoLeft g' f' f g sq)
+  DCAG.CategoryTheory.BaseChange.pullbackComparison (derivedPullbackCompIsoLeft g' f' f g sq)
     (derivedPullbackCompIsoCanonical g' f)
 
 /-- The canonical derived base change morphism of functors

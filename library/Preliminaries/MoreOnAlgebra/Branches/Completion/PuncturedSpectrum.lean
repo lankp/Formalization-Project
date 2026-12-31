@@ -18,8 +18,6 @@ public import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.Depth
 public import Preliminaries.CommutativeAlgebra.Nagata.IntegralClosure
 public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
 
-@[expose] public section
-
 /-!
 # Punctured spectra of the completion and of the henselization
 
@@ -30,6 +28,8 @@ spectrum of `Â` is disconnected if and only if that of `Aʰ` is.
 
 * [The Stacks Project, Tag 0C2C](https://stacks.math.columbia.edu/tag/0C2C)
 -/
+
+@[expose] public section
 
 universe u v w x y
 

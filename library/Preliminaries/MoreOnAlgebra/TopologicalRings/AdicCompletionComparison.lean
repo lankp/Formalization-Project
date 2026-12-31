@@ -466,3 +466,5 @@ theorem UniformSpace.Completion.faithfullyFlat_coeRingHom {R : Type*} [CommRing 
     ext r
     exact (UniformSpace.Completion.adicCompletionRingEquiv I).injective (by simp)
   rwa [he] at h
+
+end

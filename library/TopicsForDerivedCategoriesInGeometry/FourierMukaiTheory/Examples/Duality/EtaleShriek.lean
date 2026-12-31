@@ -43,7 +43,6 @@ open DCAG.AlgebraicSpace
 open DCAG.IntegralTransform DCAG.RelativelyQuasiPerfect
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- **Non-vacuity of [GL26b, Lemma 3.2]** (`lem:upper_shriek_equals_pullback_for_etale`): over an
 affine locally Noetherian base `S`, the identity of the space of `S` is a separated étale morphism

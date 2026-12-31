@@ -503,6 +503,69 @@ private lemma sum_smul_mk_algebraMap_eq_zero (Q J : Ideal (MvPolynomial ι R)) [
     ← IsScalarTower.algebraMap_apply, Ideal.Quotient.mk_algebraMap,
     Ideal.Quotient.mk_algebraMap]
 
+open Classical in
+private theorem flat_localization_quotient_aux {R : Type*} [CommRing R] {ι : Type*} {c : ℕ}
+    {f : Fin c → MvPolynomial ι R} {Q : Ideal (MvPolynomial ι R)} [Q.IsPrime] {i l : ℕ}
+    {r : Fin l → R} {x : Fin l →
+      Localization.AtPrime Q ⧸
+        Ideal.map (algebraMap (MvPolynomial ι R) (Localization.AtPrime Q))
+          (Ideal.ofList (List.take i (List.ofFn f)))} {s : MvPolynomial ι R} (hs : s ∉ Q)
+    {a : Fin l → MvPolynomial ι R} (ha : ∀ (j : Fin l),
+      (Ideal.Quotient.mk
+              (Ideal.map (algebraMap (MvPolynomial ι R) (Localization.AtPrime Q))
+                (Ideal.ofList (List.take i (List.ofFn f)))) :
+            Localization.AtPrime Q →
+              Localization.AtPrime Q ⧸
+                Ideal.map (algebraMap (MvPolynomial ι R) (Localization.AtPrime Q))
+                  (Ideal.ofList (List.take i (List.ofFn f))))
+          ((algebraMap (MvPolynomial ι R) (Localization.AtPrime Q) :
+              MvPolynomial ι R → Localization.AtPrime Q)
+            (a j)) =
+        (Ideal.Quotient.mk
+                (Ideal.map (algebraMap (MvPolynomial ι R) (Localization.AtPrime Q))
+                  (Ideal.ofList (List.take i (List.ofFn f)))) :
+              Localization.AtPrime Q →
+                Localization.AtPrime Q ⧸
+                  Ideal.map (algebraMap (MvPolynomial ι R) (Localization.AtPrime Q))
+                    (Ideal.ofList (List.take i (List.ofFn f))))
+            ((algebraMap (MvPolynomial ι R) (Localization.AtPrime Q) :
+                MvPolynomial ι R → Localization.AtPrime Q)
+              s) *
+          x j) {t : MvPolynomial ι R} (ht : t ∉ Q) {b : Fin c → MvPolynomial ι R} {R₀ : Type*}
+    [CommRing R₀] [Algebra R₀ R] (f₀ : Fin c → MvPolynomial ι R₀)
+    {g₀ : (Fin (Nat.succ 0) ⊕ Fin l) ⊕ Fin l ⊕ Fin c → MvPolynomial ι R₀}
+    (hg : ∀ (j : (Fin (Nat.succ 0) ⊕ Fin l) ⊕ Fin l ⊕ Fin c),
+      (MvPolynomial.map (algebraMap R₀ R) : MvPolynomial ι R₀ → MvPolynomial ι R) (g₀ j) =
+        Sum.elim (Sum.elim ![t] fun (j : Fin l) ↦ (C : R → MvPolynomial ι R) (r j))
+          (Sum.elim a b) j) [Module.Flat R₀
+      (Localization.AtPrime (Ideal.comap (MvPolynomial.map (algebraMap R₀ R)) Q) ⧸
+        Ideal.map
+          (algebraMap (MvPolynomial ι R₀)
+            (Localization.AtPrime (Ideal.comap (MvPolynomial.map (algebraMap R₀ R)) Q)))
+          (Ideal.ofList (List.take i (List.ofFn f₀))))] :
+    let Q₀ : Ideal (MvPolynomial ι R₀) := Ideal.comap (MvPolynomial.map (algebraMap R₀ R)) Q
+    let r₀ : Fin l → R₀ := fun (j : Fin l) ↦ ((g₀ (Sum.inl (Sum.inr j))).coeff : (ι →₀ ℕ) → R₀) 0
+    (∀ (j : Fin l), (algebraMap R₀ R : R₀ → R) (r₀ j) = r j) →
+    let J₀ : Ideal (MvPolynomial ι R₀) := Ideal.ofList (List.take i (List.ofFn f₀))
+    (g₀ (Sum.inl (Sum.inl 0)) *
+      ∑ j : Fin l, (C : R₀ → MvPolynomial ι R₀) (r₀ j) * g₀ (Sum.inr (Sum.inl j)) ∈
+      J₀) →
+    Ideal.map (algebraMap (MvPolynomial ι R₀) (Localization.AtPrime Q₀)) J₀ ≤
+      Ideal.comap (descLoc R₀ Q)
+      (Ideal.map (algebraMap (MvPolynomial ι R) (Localization.AtPrime Q))
+      (Ideal.ofList (List.take i (List.ofFn f)))) → Module.IsTrivialRelation r x := by
+  intro Q₀ r₀ hr₀ J₀ hrel hle
+  classical
+  have h := isTrivialRelation_mul_map (Ideal.quotientMap _ (descLoc R₀ Q) hle)
+    (quotientMap_descLoc_algebraMap R₀ Q hle)
+    (Ideal.Quotient.mk _ (IsLocalization.mk' _ (1 : MvPolynomial ι R) (⟨s, hs⟩ : Q.primeCompl)))
+    (sum_smul_mk_algebraMap_eq_zero Q₀ J₀
+      (fun h ↦ ht ((congrArg (· ∈ Q) (hg (.inl (.inl 0)))).mp h)) hrel)
+  convert h using 2 with j j
+  · exact (hr₀ j).symm
+  · rw [Ideal.quotientMap_mk, descLoc_algebraMap, hg, Sum.elim_inr, Sum.elim_inl, ha, ← mul_assoc,
+      ← map_mul, IsLocalization.mk'_spec, map_one, map_one, one_mul]
+
 /-- If `f₁, …, f_c ∈ R[xᵢ]` lie in a prime `Q` over which the fibre has dimension `n - c`, then
 `R[xᵢ]_Q/(f₁, …, fᵢ)` is flat over `R` for every `i`. -/
 private lemma flat_localization_quotient [Finite ι] (f : Fin c → MvPolynomial ι R)
@@ -543,15 +606,9 @@ private lemma flat_localization_quotient [Finite ι] (f : Fin c → MvPolynomial
         (descLoc R₀ Q) := by
     rw [← Ideal.map_le_iff_le_comap, Ideal.map_ofList, List.map_take,
       map_descLoc_ofList_take R₀ Q hf, Ideal.map_ofList, List.map_take]
-  have h := isTrivialRelation_mul_map (Ideal.quotientMap _ (descLoc R₀ Q) hle)
-    (quotientMap_descLoc_algebraMap R₀ Q hle)
-    (Ideal.Quotient.mk _ (IsLocalization.mk' _ (1 : MvPolynomial ι R) (⟨s, hs⟩ : Q.primeCompl)))
-    (sum_smul_mk_algebraMap_eq_zero Q₀ J₀
-      (fun h ↦ ht ((congrArg (· ∈ Q) (hg (.inl (.inl 0)))).mp h)) hrel)
-  convert h using 2 with j j
-  · exact (hr₀ j).symm
-  · rw [Ideal.quotientMap_mk, descLoc_algebraMap, hg, Sum.elim_inr, Sum.elim_inl, ha, ← mul_assoc,
-      ← map_mul, IsLocalization.mk'_spec, map_one, map_one, one_mul]
+  exact flat_localization_quotient_aux (R := R) (ι := ι) (c := c) (f := f) (Q := Q) (i := i)
+      (l := l) (r := r) (x := x) (s := s) (a := a) (t := t) (b := b) (R₀ := R₀) (g₀ := g₀)
+      hs ha ht f₀ hg hr₀ hrel hle
 
 end Flat
 

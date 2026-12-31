@@ -34,8 +34,6 @@ f_* G ⟶ R^{p+1} f_{U,*}(G|_U) ⊕ R^{p+1} f_{V,*}(G|_V)`.
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

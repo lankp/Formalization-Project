@@ -6,7 +6,8 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.MoreOnAlgebra.DualResolution
-public import Preliminaries.MoreOnAlgebra.Perfect.AdaptedBasis
+public import Preliminaries.MoreOnAlgebra.Perfect.Basic
+public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.LocalRing
 public import Preliminaries.MoreOnAlgebra.Perfect.Saturation
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 
@@ -213,35 +214,6 @@ namespace DCAG.Perfect
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Over a local ring, a complex of finite free modules is quasi-isomorphic to a complex of free
-modules, the `i`-th of rank `dim Hⁱ(P ⊗ κ)`: bases of the terms of `P ⊗ κ` adapted to the
-differentials lift to bases of the terms of `P`. -/
-theorem exists_quasiIso_free_of_isLocalRing {R : Type u} [CommRing R] [IsLocalRing R]
-    (P : CochainComplex (ModuleCat.{u} R) ℤ) (hfin : ∀ i, Module.Finite R (P.X i))
-    (hproj : ∀ i, Module.Projective R (P.X i)) :
-    ∃ (Q : CochainComplex (ModuleCat.{u} R) ℤ) (π : P ⟶ Q), QuasiIso π ∧
-      ∀ i, Nonempty (Q.X i ≃ₗ[R] (Fin (Module.finrank (IsLocalRing.ResidueField R)
-        ((((ModuleCat.extendScalars.{u, u, u} (IsLocalRing.residue R)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj P).homology i)) → R)) := by
-  let κ := IsLocalRing.ResidueField R
-  let V := ((ModuleCat.extendScalars.{u, u, u} (IsLocalRing.residue R)).mapHomologicalComplex
-    (ComplexShape.up ℤ)).obj P
-  let ι (i : ℤ) (x : P.X i) : V.X i := (1 : κ) ⊗ₜ[R] x
-  have (i : ℤ) : Module.Finite κ (V.X i) :=
-    inferInstanceAs (Module.Finite κ (κ ⊗[R] P.X i))
-  have hι (i : ℤ) : Submodule.span κ (Set.range (ι i)) = ⊤ := by
-    have h := Submodule.baseChange_top (R := R) (M := P.X i) κ
-    rw [← Submodule.span_univ, Submodule.baseChange_span, Set.image_univ] at h
-    exact h
-  obtain ⟨m, β, η, h⟩ := exists_adapted_families V ι hι
-  obtain ⟨Q, π, hπ, hQ⟩ := exists_quasiIso_of_adapted_bases.{u, u} P β η fun i j hij ↦ by
-    have he : TensorProduct.mk R κ (P.X j) 1 ∘ Sum.elim (Sum.elim (P.d i j ∘ β i) (β j)) (η j) =
-        Sum.elim (Sum.elim (V.d i j ∘ ι i ∘ β i) (ι j ∘ β j)) (ι j ∘ η j) := by
-      ext ((s | s) | s) <;> rfl
-    exact Module.IsLocalRing.linearCombination_bijective_of_flat _
-      ((congrArg (fun v ↦ Function.Bijective (Finsupp.linearCombination κ v)) he).mpr (h i j hij))
-  exact ⟨Q, π, hπ, fun i ↦ ⟨(eqToIso (congrFun hQ i)).toLinearEquiv.trans ULift.moduleEquiv⟩⟩
-
 /-- For a bounded above complex `P` of projective modules that represents `K`, the cohomology of
 `P ⊗ κ` is that of the derived extension of scalars of `K`. -/
 theorem finrank_homology_extendScalars_eq {R : Type u} [CommRing R] [IsLocalRing R]
@@ -260,7 +232,7 @@ theorem finrank_homology_extendScalars_eq {R : Type u} [CommRing R] [IsLocalRing
       (DerivedCategory.homologyFunctorFactors _ i).app _).toLinearEquiv.finrank_eq.symm
 
 /-- A perfect object over a local ring is given by a bounded above complex `P` of free modules, the
-`i`-th of rank `dim Hⁱ(P ⊗ κ)`. -/
+`i`-th of rank `dim Hⁱ(P ⊗ κ)`: the minimal complex of [stacks 0BCC]. -/
 theorem exists_free_complex_of_isPerfect {R : Type u} [CommRing R] [IsLocalRing R]
     (K : DerivedCategory (ModuleCat.{u} R)) (hK : IsPerfect K) :
     ∃ (P : CochainComplex (ModuleCat.{u} R) ℤ) (b : ℤ), P.IsStrictlyLE b ∧
@@ -268,23 +240,13 @@ theorem exists_free_complex_of_isPerfect {R : Type u} [CommRing R] [IsLocalRing 
         ((((ModuleCat.extendScalars.{u, u, u} (IsLocalRing.residue R)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj P).homology i)) → R))) ∧
       Nonempty (DerivedCategory.Q.obj P ≅ K) := by
-  obtain ⟨P, a, b, _, hb, hfin, hproj, ⟨e⟩⟩ := hK
-  have (i : ℤ) : Projective (P.X i) := (IsProjective.iff_projective _).1 (hproj i)
-  obtain ⟨Q, π, _, hQ⟩ := exists_quasiIso_free_of_isLocalRing P hfin hproj
-  let eQ : DerivedCategory.Q.obj Q ≅ K := (asIso (DerivedCategory.Q.map π)).symm ≪≫ e.symm
-  have (i : ℤ) : Projective (Q.X i) :=
-    ModuleCat.projective_of_free ((Pi.basisFun R _).map (hQ i).some.symm)
-  have hb' : Q.IsStrictlyLE b := (Q.isStrictlyLE_iff b).2 fun i hi ↦ by
-    let F := ModuleCat.extendScalars.{u, u, u} (IsLocalRing.residue R)
-    have := ModuleCat.subsingleton_of_isZero (HomologicalComplex.ExactAt.of_isZero
-      (F.map_isZero (P.isZero_of_isStrictlyLE b i hi))
-        (K := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P)).isZero_homology
-    have h := (hQ i).some
-    rw [Module.finrank_zero_of_subsingleton] at h
-    have := h.subsingleton
-    exact ModuleCat.isZero_of_subsingleton _
-  refine ⟨Q, b, hb', fun i ↦ ?_, ⟨eQ⟩⟩
-  rw [finrank_homology_extendScalars_eq Q b eQ i, ← finrank_homology_extendScalars_eq P b e.symm i]
-  exact hQ i
+  obtain ⟨-, b, -, P, hb, ⟨hP, ⟨e⟩⟩, -⟩ :=
+    exists_unique_boundedAbove_free_complex_representing.{u, u} K
+      (isPseudoCoherent_of_isPerfect K hK)
+  have (i : ℤ) : Projective (P.X i) := (ModuleCat.projective_of_free
+    ((Pi.basisFun R _).map (ULift.moduleEquiv.symm))).of_iso (hP i).some.symm
+  refine ⟨P, b, hb, fun i ↦ ?_, ⟨e⟩⟩
+  rw [finrank_homology_extendScalars_eq P b e i]
+  exact ⟨(hP i).some.toLinearEquiv.trans ULift.moduleEquiv⟩
 
 end DCAG.Perfect

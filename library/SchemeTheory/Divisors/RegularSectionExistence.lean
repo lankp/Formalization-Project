@@ -6,6 +6,7 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 -/
 module
 
+public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
 public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
@@ -17,7 +18,6 @@ public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatShortE
 public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
 public import Preliminaries.SheavesOfModules.InvertibleDual.Evaluation
 public import Preliminaries.SheavesOnSpaces.PullbackTensor.StalkFormula
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
 public import SchemeTheory.Divisors.GenericPointSheaf.Sections
 public import SchemeTheory.Divisors.NoEmbeddedPoints

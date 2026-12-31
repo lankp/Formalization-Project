@@ -639,6 +639,157 @@ def subgroupoidComp (F : FinitePartUniversalOpen G) :
     (AlgebraicGeometry.composableToPullback F.source.hom F.target.hom ≫ F.comp.hom) ≫
     Subfunctor.toRange F.toRestriction.hom
 
+private theorem toRestriction_app_compAt_aux1 {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {F : FinitePartUniversalOpen G} {T : (BigFppfOver C S hS)ᵒᵖ} {a b : F.arrows.obj.obj T}
+    (h : F.source.hom.app T a = F.target.hom.app T b)
+    (h' : (G.restrict F.objectProjection).groupoid.source.hom.app T
+      (F.toRestriction.hom.app T a) =
+      (G.restrict F.objectProjection).groupoid.target.hom.app T
+      (F.toRestriction.hom.app T b)) (ea : ∀ x : F.arrows.obj.obj T,
+      (GroupoidInAlgebraicSpaces.restrictionArrowsToArrows G F.objectProjection).hom.app T
+      (F.toRestriction.hom.app T x) = F.arrowMap.hom.app T x)
+    (ecomp : (G.restrict F.objectProjection).groupoid.toGroupoidInFunctors.comp.app T
+      ⟨(F.toRestriction.hom.app T a, F.toRestriction.hom.app T b), h'⟩ =
+      (GroupoidInAlgebraicSpaces.restrictionCompositionData G F.objectProjection).hom.hom.app T
+      ((AlgebraicGeometry.composableToPullback
+      (GroupoidInAlgebraicSpaces.restrictionSource G F.objectProjection).hom
+      (GroupoidInAlgebraicSpaces.restrictionTarget G F.objectProjection).hom).app T
+      ⟨(F.toRestriction.hom.app T a, F.toRestriction.hom.app T b), h'⟩))
+    (hc : G.source.hom.app T (F.arrowMap.hom.app T a) =
+      G.target.hom.app T (F.arrowMap.hom.app T b))
+    (hzarr : (ConcreteCategory.hom ((G.restrictionArrowsToArrows F.objectProjection).hom.app T))
+        ((ConcreteCategory.hom
+            ((G.restrictionCompositionData F.objectProjection).hom.hom.app T))
+          ((ConcreteCategory.hom
+              ((composableToPullback (G.restrictionSource F.objectProjection).hom
+                    (G.restrictionTarget F.objectProjection).hom).app
+                T))
+            ⟨((ConcreteCategory.hom (F.toRestriction.hom.app T)) a,
+                (ConcreteCategory.hom (F.toRestriction.hom.app T)) b),
+              h'⟩)) =
+      (ConcreteCategory.hom
+          ((G.restrictionCompositionData F.objectProjection).underlying.hom.app T))
+        ((ConcreteCategory.hom
+            ((composableToPullback (G.restrictionSource F.objectProjection).hom
+                  (G.restrictionTarget F.objectProjection).hom).app
+              T))
+          ⟨((ConcreteCategory.hom (F.toRestriction.hom.app T)) a,
+              (ConcreteCategory.hom (F.toRestriction.hom.app T)) b),
+            h'⟩)) (hzund : (ConcreteCategory.hom
+          ((G.restrictionCompositionData F.objectProjection).underlying.hom.app T))
+        ((ConcreteCategory.hom
+            ((composableToPullback (G.restrictionSource F.objectProjection).hom
+                  (G.restrictionTarget F.objectProjection).hom).app
+              T))
+          ⟨((ConcreteCategory.hom (F.toRestriction.hom.app T)) a,
+              (ConcreteCategory.hom (F.toRestriction.hom.app T)) b),
+            h'⟩) =
+      (ConcreteCategory.hom (G.toGroupoidInFunctors.comp.app T))
+        ⟨((ConcreteCategory.hom ((G.restrictionArrowsToArrows F.objectProjection).hom.app T))
+              ((ConcreteCategory.hom
+                  ((fiberProductFst (G.restrictionSource F.objectProjection)
+                          (G.restrictionTarget F.objectProjection)).hom.app
+                    T))
+                ((ConcreteCategory.hom
+                    ((composableToPullback (G.restrictionSource F.objectProjection).hom
+                          (G.restrictionTarget F.objectProjection).hom).app
+                      T))
+                  ⟨((ConcreteCategory.hom (F.toRestriction.hom.app T)) a,
+                      (ConcreteCategory.hom (F.toRestriction.hom.app T)) b),
+                    h'⟩)),
+            (ConcreteCategory.hom ((G.restrictionArrowsToArrows F.objectProjection).hom.app T))
+              ((ConcreteCategory.hom
+                  ((fiberProductSnd (G.restrictionSource F.objectProjection)
+                          (G.restrictionTarget F.objectProjection)).hom.app
+                    T))
+                ((ConcreteCategory.hom
+                    ((composableToPullback (G.restrictionSource F.objectProjection).hom
+                          (G.restrictionTarget F.objectProjection).hom).app
+                      T))
+                  ⟨((ConcreteCategory.hom (F.toRestriction.hom.app T)) a,
+                      (ConcreteCategory.hom (F.toRestriction.hom.app T)) b),
+                    h'⟩))),
+          restriction_composable G F.objectProjection T
+            ((ConcreteCategory.hom
+                ((composableToPullback (G.restrictionSource F.objectProjection).hom
+                      (G.restrictionTarget F.objectProjection).hom).app
+                  T))
+              ⟨((ConcreteCategory.hom (F.toRestriction.hom.app T)) a,
+                  (ConcreteCategory.hom (F.toRestriction.hom.app T)) b),
+                h'⟩)⟩) :
+    (ConcreteCategory.hom ((G.restrictionArrowsToArrows F.objectProjection).hom.app T))
+        ((ConcreteCategory.hom (F.toRestriction.hom.app T)) (F.compAt T a b h)) =
+      (ConcreteCategory.hom ((G.restrictionArrowsToArrows F.objectProjection).hom.app T))
+        ((ConcreteCategory.hom
+            ((G.restrict F.objectProjection).groupoid.toGroupoidInFunctors.comp.app T))
+          ⟨((ConcreteCategory.hom (F.toRestriction.hom.app T)) a,
+              (ConcreteCategory.hom (F.toRestriction.hom.app T)) b),
+            h'⟩) := by
+  rw [ea, F.compAt_arrowMap T a b h hc, ecomp, hzarr, hzund]
+  refine congrArg (fun q => G.toGroupoidInFunctors.comp.app T q)
+    (Subtype.ext (Prod.ext ?_ ?_))
+  · exact ((congrArg (fun x => (GroupoidInAlgebraicSpaces.restrictionArrowsToArrows G
+      F.objectProjection).hom.app T x)
+      (composableToPullback_app_fiberProductFst _ _ T _)).trans (ea a)).symm
+  · exact ((congrArg (fun x => (GroupoidInAlgebraicSpaces.restrictionArrowsToArrows G
+      F.objectProjection).hom.app T x)
+      (composableToPullback_app_fiberProductSnd _ _ T _)).trans (ea b)).symm
+
+private theorem toRestriction_app_compAt_aux2 {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {F : FinitePartUniversalOpen G} {T : (BigFppfOver C S hS)ᵒᵖ} {a b : F.arrows.obj.obj T}
+    (h : F.source.hom.app T a = F.target.hom.app T b)
+    (h' : (G.restrict F.objectProjection).groupoid.source.hom.app T
+      (F.toRestriction.hom.app T a) =
+      (G.restrict F.objectProjection).groupoid.target.hom.app T
+      (F.toRestriction.hom.app T b)) (es : ∀ x : F.arrows.obj.obj T,
+      (GroupoidInAlgebraicSpaces.restrictionSource G F.objectProjection).hom.app T
+      (F.toRestriction.hom.app T x) = F.source.hom.app T x) (et : ∀ x : F.arrows.obj.obj T,
+      (GroupoidInAlgebraicSpaces.restrictionTarget G F.objectProjection).hom.app T
+      (F.toRestriction.hom.app T x) = F.target.hom.app T x) (ea : ∀ x : F.arrows.obj.obj T,
+      (GroupoidInAlgebraicSpaces.restrictionArrowsToArrows G F.objectProjection).hom.app T
+      (F.toRestriction.hom.app T x) = F.arrowMap.hom.app T x)
+    (ecomp : (G.restrict F.objectProjection).groupoid.toGroupoidInFunctors.comp.app T
+      ⟨(F.toRestriction.hom.app T a, F.toRestriction.hom.app T b), h'⟩ =
+      (GroupoidInAlgebraicSpaces.restrictionCompositionData G F.objectProjection).hom.hom.app T
+      ((AlgebraicGeometry.composableToPullback
+      (GroupoidInAlgebraicSpaces.restrictionSource G F.objectProjection).hom
+      (GroupoidInAlgebraicSpaces.restrictionTarget G F.objectProjection).hom).app T
+      ⟨(F.toRestriction.hom.app T a, F.toRestriction.hom.app T b), h'⟩))
+    (hc : G.source.hom.app T (F.arrowMap.hom.app T a) =
+      G.target.hom.app T (F.arrowMap.hom.app T b)) :
+    (ConcreteCategory.hom (F.toRestriction.hom.app T)) (F.compAt T a b h) =
+      (ConcreteCategory.hom
+          ((G.restrict F.objectProjection).groupoid.toGroupoidInFunctors.comp.app T))
+        ⟨((ConcreteCategory.hom (F.toRestriction.hom.app T)) a,
+            (ConcreteCategory.hom (F.toRestriction.hom.app T)) b),
+          h'⟩ := by
+  have hzsrc := GroupoidInAlgebraicSpaces.restrictionCompositionData_hom_source_app G
+    F.objectProjection T ((AlgebraicGeometry.composableToPullback
+        (GroupoidInAlgebraicSpaces.restrictionSource G F.objectProjection).hom
+        (GroupoidInAlgebraicSpaces.restrictionTarget G F.objectProjection).hom).app T
+      ⟨(F.toRestriction.hom.app T a, F.toRestriction.hom.app T b), h'⟩)
+  have hztgt := GroupoidInAlgebraicSpaces.restrictionCompositionData_hom_target_app G
+    F.objectProjection T ((AlgebraicGeometry.composableToPullback
+        (GroupoidInAlgebraicSpaces.restrictionSource G F.objectProjection).hom
+        (GroupoidInAlgebraicSpaces.restrictionTarget G F.objectProjection).hom).app T
+      ⟨(F.toRestriction.hom.app T a, F.toRestriction.hom.app T b), h'⟩)
+  have hzarr := GroupoidInAlgebraicSpaces.restrictionCompositionData_hom_arrow_app G
+    F.objectProjection T ((AlgebraicGeometry.composableToPullback
+        (GroupoidInAlgebraicSpaces.restrictionSource G F.objectProjection).hom
+        (GroupoidInAlgebraicSpaces.restrictionTarget G F.objectProjection).hom).app T
+      ⟨(F.toRestriction.hom.app T a, F.toRestriction.hom.app T b), h'⟩)
+  have hzund := GroupoidInAlgebraicSpaces.restrictionCompositionData_underlying_comp_app G
+    F.objectProjection T ((AlgebraicGeometry.composableToPullback
+        (GroupoidInAlgebraicSpaces.restrictionSource G F.objectProjection).hom
+        (GroupoidInAlgebraicSpaces.restrictionTarget G F.objectProjection).hom).app T
+      ⟨(F.toRestriction.hom.app T a, F.toRestriction.hom.app T b), h'⟩)
+  refine restrictionArrows_ext F.objectProjection T _ _ ?_ ?_ ?_
+  · rw [es, F.compAt_source, ecomp, hzsrc, composableToPullback_app_fiberProductSnd, es]
+  · exact toRestriction_app_compAt_aux1 hS h h' ea ecomp hc hzarr hzund
+  · rw [et, F.compAt_target, ecomp, hztgt, composableToPullback_app_fiberProductFst, et]
+
 /-- **`Z_univ ⟶ R'` carries the composition of the finite part to the composition of
 `R|_{U'}`.**  Both sides are sections of the arrow space of a restriction, so it is enough to
 compare their three components: the source of a composite in `R|_{U'}` is the source of the
@@ -682,38 +833,7 @@ theorem toRestriction_app_compAt (F : FinitePartUniversalOpen G)
     (F.objectProjection_source_app T a).symm.trans
       (((congrArg (F.objectProjection.hom.app T) h).trans
         (F.objectProjection_target_app T b)))
-  have hzsrc := GroupoidInAlgebraicSpaces.restrictionCompositionData_hom_source_app G
-    F.objectProjection T ((AlgebraicGeometry.composableToPullback
-        (GroupoidInAlgebraicSpaces.restrictionSource G F.objectProjection).hom
-        (GroupoidInAlgebraicSpaces.restrictionTarget G F.objectProjection).hom).app T
-      ⟨(F.toRestriction.hom.app T a, F.toRestriction.hom.app T b), h'⟩)
-  have hztgt := GroupoidInAlgebraicSpaces.restrictionCompositionData_hom_target_app G
-    F.objectProjection T ((AlgebraicGeometry.composableToPullback
-        (GroupoidInAlgebraicSpaces.restrictionSource G F.objectProjection).hom
-        (GroupoidInAlgebraicSpaces.restrictionTarget G F.objectProjection).hom).app T
-      ⟨(F.toRestriction.hom.app T a, F.toRestriction.hom.app T b), h'⟩)
-  have hzarr := GroupoidInAlgebraicSpaces.restrictionCompositionData_hom_arrow_app G
-    F.objectProjection T ((AlgebraicGeometry.composableToPullback
-        (GroupoidInAlgebraicSpaces.restrictionSource G F.objectProjection).hom
-        (GroupoidInAlgebraicSpaces.restrictionTarget G F.objectProjection).hom).app T
-      ⟨(F.toRestriction.hom.app T a, F.toRestriction.hom.app T b), h'⟩)
-  have hzund := GroupoidInAlgebraicSpaces.restrictionCompositionData_underlying_comp_app G
-    F.objectProjection T ((AlgebraicGeometry.composableToPullback
-        (GroupoidInAlgebraicSpaces.restrictionSource G F.objectProjection).hom
-        (GroupoidInAlgebraicSpaces.restrictionTarget G F.objectProjection).hom).app T
-      ⟨(F.toRestriction.hom.app T a, F.toRestriction.hom.app T b), h'⟩)
-  refine restrictionArrows_ext F.objectProjection T _ _ ?_ ?_ ?_
-  · rw [es, F.compAt_source, ecomp, hzsrc, composableToPullback_app_fiberProductSnd, es]
-  · rw [ea, F.compAt_arrowMap T a b h hc, ecomp, hzarr, hzund]
-    refine congrArg (fun q => G.toGroupoidInFunctors.comp.app T q)
-      (Subtype.ext (Prod.ext ?_ ?_))
-    · exact ((congrArg (fun x => (GroupoidInAlgebraicSpaces.restrictionArrowsToArrows G
-        F.objectProjection).hom.app T x)
-        (composableToPullback_app_fiberProductFst _ _ T _)).trans (ea a)).symm
-    · exact ((congrArg (fun x => (GroupoidInAlgebraicSpaces.restrictionArrowsToArrows G
-        F.objectProjection).hom.app T x)
-        (composableToPullback_app_fiberProductSnd _ _ T _)).trans (ea b)).symm
-  · rw [et, F.compAt_target, ecomp, hztgt, composableToPullback_app_fiberProductFst, et]
+  exact toRestriction_app_compAt_aux2 hS h h' es et ea ecomp hc
 
 /-- **The composition carried by the image of `Z_univ` is the restriction of the composition of
 `R|_{U'}`**, which is the `comp_restricts` condition of
@@ -790,21 +910,11 @@ theorem subgroupoid_pointwiseGroupoid (F : FinitePartUniversalOpen G)
     app_comp_eq_of_comp_eq (rangeIsoOfMono C S hS F.toRestriction.hom).inv_hom_id T
   refine ⟨{ groupoid := P.groupoid
             arrowEquiv := fun x y => (P.arrowEquiv x y).trans
-              { toFun := fun a => ⟨(Subfunctor.toRange F.toRestriction.hom).app T a.1,
-                  (hsrc a.1).trans a.2.1, (htgt a.1).trans a.2.2⟩
-                invFun := fun b => ⟨(rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T b.1,
-                  (hsrc _).symm.trans ((congrArg (fun z => ((Subfunctor.range
-                      F.toRestriction.hom).ι ≫ (GroupoidInAlgebraicSpaces.restrict G
-                      F.objectProjection).groupoid.source.hom).app T z)
-                    (hhom b.1)).trans b.2.1),
-                  (htgt _).symm.trans ((congrArg (fun z => ((Subfunctor.range
-                      F.toRestriction.hom).ι ≫ (GroupoidInAlgebraicSpaces.restrict G
-                      F.objectProjection).groupoid.target.hom).app T z)
-                    (hhom b.1)).trans b.2.2)⟩
-                left_inv := fun a => Subtype.ext (hinv a.1)
-                right_inv := fun b => Subtype.ext (hhom b.1) }
-            comp_eq := ?_ }⟩
-  intro x y z g f
+              (Equiv.subtypeEquiv ⟨(Subfunctor.toRange F.toRestriction.hom).app T,
+                (rangeIsoOfMono C S hS F.toRestriction.hom).inv.app T, hinv, hhom⟩ fun a =>
+                and_congr ⟨(hsrc a).trans, (hsrc a).symm.trans⟩
+                  ⟨(htgt a).trans, (htgt a).symm.trans⟩)
+            comp_eq := fun g f => ?_ }⟩
   refine Eq.trans (congrArg
     (fun u => (Subfunctor.toRange F.toRestriction.hom).app T u) (P.comp_eq g f)) ?_
   exact congrArg (fun q => (Subfunctor.toRange F.toRestriction.hom).app T

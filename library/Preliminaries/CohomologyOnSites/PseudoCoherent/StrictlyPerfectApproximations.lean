@@ -1,7 +1,8 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/PseudoCoherent/LocalNature.lean,
-StacksFrontier/CategoryTheory/Sites/Cohomology/PseudoCoherent/PseudoCoherenceAlongAnExactFunctor.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/PseudoCoherent/
+PseudoCoherenceAlongAnExactFunctor.lean,
 StacksFrontier/AlgebraicGeometry/PseudoCoherentSites/RestrictionGeneral.lean,
 StacksFrontier/AlgebraicGeometry/PseudoCoherentSites/SliceApproximationBridge.lean
 Released under Apache 2.0 license as described in the file LICENSE.

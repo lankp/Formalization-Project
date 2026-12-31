@@ -82,6 +82,43 @@ universe u
 open CategoryTheory Limits
 open scoped TensorProduct
 
+private theorem CommRingCat.exists_isLocalization_tensorProduct_of_pushout_aux
+    {Ri Si Rj Sj : Type u} [CommRing Ri] [CommRing Si] [CommRing Rj] [CommRing Sj] [Algebra Ri Si]
+    [Algebra Ri Rj] [Algebra Si Sj] [Algebra Rj Sj] [Algebra Ri Sj] [IsScalarTower Ri Si Sj]
+    [IsScalarTower Ri Rj Sj] [Algebra (Si ⊗[Ri] Rj) Sj]
+    (sq : CommRingCat.ofHom (algebraMap Ri Si) ≫ CommRingCat.ofHom (algebraMap Si Sj)
+      = CommRingCat.ofHom (algebraMap Ri Rj) ≫ CommRingCat.ofHom (algebraMap Rj Sj))
+    (hpo : IsPushout (ofHom (algebraMap Ri Si)) (ofHom (algebraMap Ri Rj))
+      (ofHom Algebra.TensorProduct.includeLeftRingHom)
+      (ofHom Algebra.TensorProduct.includeRight.toRingHom)) :
+    let _instP : Algebra ↑(pushout (CommRingCat.ofHom (algebraMap Ri Si))
+        (CommRingCat.ofHom (algebraMap Ri Rj))) Sj :=
+      (pushout.desc (CommRingCat.ofHom (algebraMap Si Sj))
+        (CommRingCat.ofHom (algebraMap Rj Sj)) sq).hom.toAlgebra
+    let can : (Si ⊗[Ri] Rj) →ₐ[Ri] Sj := Algebra.TensorProduct.productMap
+      (IsScalarTower.toAlgHom Ri Si Sj) (IsScalarTower.toAlgHom Ri Rj Sj)
+    (∀ x, algebraMap (Si ⊗[Ri] Rj) Sj x
+      = Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom Ri Si Sj)
+      (IsScalarTower.toAlgHom Ri Rj Sj) x) →
+    hpo.isoPushout.inv ≫ CommRingCat.ofHom can.toRingHom
+      = pushout.desc (CommRingCat.ofHom (algebraMap Si Sj))
+      (CommRingCat.ofHom (algebraMap Rj Sj)) sq →
+    let e : Si ⊗[Ri] Rj ≃+* ↑(pushout (ofHom (algebraMap Ri Si)) (ofHom (algebraMap Ri Rj))) :=
+      hpo.isoPushout.commRingCatIsoToRingEquiv
+    ∀ (x : Si ⊗[Ri] Rj),
+      (algebraMap (Si ⊗[Ri] Rj) Sj) x =
+        (algebraMap (↑(pushout (ofHom (algebraMap Ri Si)) (ofHom (algebraMap Ri Rj)))) Sj)
+          (e x) := by
+  intro instP can hmap key e x
+  rw [hmap x]
+  have : (pushout.desc (CommRingCat.ofHom (algebraMap Si Sj))
+      (CommRingCat.ofHom (algebraMap Rj Sj)) sq).hom (e x) = can x := by
+    rw [← key]
+    change (CommRingCat.ofHom can.toRingHom).hom (hpo.isoPushout.inv.hom (e x)) = can x
+    have : hpo.isoPushout.inv.hom (e x) = x := e.symm_apply_apply x
+    rw [this]; rfl
+  exact this.symm
+
 /-- If `Sj` is a localization at a prime of the pushout of `Ri → Si` and `Ri → Rj` in
 `CommRingCat`, for the algebra structure given by `pushout.desc`, then `Sj` is a localization of
 `Si ⊗[Ri] Rj` at some submonoid, for the algebra structure given by
@@ -124,15 +161,7 @@ theorem CommRingCat.exists_isLocalization_tensorProduct_of_pushout
   refine ⟨Submonoid.comap (e : (Si ⊗[Ri] Rj) →+* _) q.primeCompl, ?_⟩
   refine IsLocalization.of_ringEquiv_left (M₁ := q.primeCompl) e ?_ ?_
   · exact Submonoid.map_comap_eq_of_surjective e.surjective _
-  · intro x
-    rw [hmap x]
-    have : (pushout.desc (CommRingCat.ofHom (algebraMap Si Sj))
-        (CommRingCat.ofHom (algebraMap Rj Sj)) sq).hom (e x) = can x := by
-      rw [← key]
-      change (CommRingCat.ofHom can.toRingHom).hom (hpo.isoPushout.inv.hom (e x)) = can x
-      have : hpo.isoPushout.inv.hom (e x) = x := e.symm_apply_apply x
-      rw [this]; rfl
-    exact this.symm
+  · exact CommRingCat.exists_isLocalization_tensorProduct_of_pushout_aux sq hpo hmap key
 
 namespace Module.Flat
 

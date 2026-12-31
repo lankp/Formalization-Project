@@ -46,7 +46,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -59,7 +58,7 @@ theorem isZero_push_sheafHomObj_pull {W Y W' Y' : AlgebraicSpaces B S hS} {f : W
     (h : IsZero ((push f).obj (sheafHomObj A E))) :
     IsZero ((push f').obj (sheafHomObj ((pull t').obj A) ((pull t').obj E))) := by
   have h₁ := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS f t f' t' sq hf hf'
-    (torIndependent_of_isFlat f ht) _ (sheafHomObj_mem_Dqc_of_perfect hA hE)
+    (torIndependent_of_isFlat f ht) _ (dqc_sheafHomObj_of_perf hA hE)
   have h₂ := isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect t' A hA E
   exact (((pull t).map_isZero h).of_iso (@asIso _ _ _ _ _ h₁).symm).of_iso
     ((push f').mapIso (@asIso _ _ _ _ _ h₂).symm)

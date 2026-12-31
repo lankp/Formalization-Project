@@ -65,7 +65,6 @@ import Mathlib.Algebra.Category.Ring.FilteredColimits
 import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
 import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
-import Preliminaries.ModulesOnSites.Sheaf.PresentationUnderFullyFaithful
 public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionFinite
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentWeakSerre
 

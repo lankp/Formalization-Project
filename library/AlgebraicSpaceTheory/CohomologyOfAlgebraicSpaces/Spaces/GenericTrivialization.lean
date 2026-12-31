@@ -136,6 +136,43 @@ private theorem nontrivial_chartRing_of_nonempty (Y : AlgebraicSpaces B S hS)
   obtain ⟨x⟩ := h
   exact ((chartScheme D).presheaf.germ ⊤ x trivial).hom.domain_nontrivial
 
+/-- The charts of a reduced space are reduced. -/
+private theorem isReduced_chartScheme (Y : AlgebraicSpaces B S hS)
+    (hred : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsReduced V))
+    (D : SmallEtale B S hS Y.1) : IsReduced (chartScheme D) :=
+  (exists_atlas_iff_forall_etale B S hS Y.1 (fun V : Scheme.{u} ↦ IsReduced V) Y.2).mp hred
+    D.obj.left D.obj.hom D.property
+
+/-- The basic open of a nonzero function on a reduced chart is nonempty. -/
+private theorem nonempty_openChart_basicOpen (Y : AlgebraicSpaces B S hS)
+    {D : SmallEtale B S hS Y.1} [IsReduced (chartScheme D)] {f : chartRing B S hS Y.1 Y.2 D}
+    (hf : f ≠ 0) :
+    Nonempty (chartScheme (openChart B S hS Y.1 D ((chartScheme D).basicOpen f))) := by
+  have hne : ((chartScheme D).basicOpen f : Set (chartScheme D)).Nonempty := by
+    by_contra hcon
+    exact hf (eq_zero_of_basicOpen_eq_bot (X := chartScheme D) f (SetLike.coe_injective
+      (Set.not_nonempty_iff_eq_empty.1 hcon)))
+  obtain ⟨x, hx⟩ := hne
+  exact ⟨⟨x, hx⟩⟩
+
+/-- If the localization at `f` of the sections over an affine chart is free, then the sections over
+the basic open of `f` are free. -/
+private theorem free_sections_openChart_basicOpen (Y : AlgebraicSpaces B S hS)
+    (G : Modules.{u, u} B S hS Y.1 Y.2) (hcart : IsCartesianOnAffineCharts G)
+    {D : SmallEtale B S hS Y.1} (hD : IsAffine (chartScheme D)) (f : chartRing B S hS Y.1 Y.2 D)
+    (hfree : Module.Free (Localization.Away f)
+      (LocalizedModule (Submonoid.powers f) (G.val.obj (op D)))) :
+    Module.Free (chartRing B S hS Y.1 Y.2 (openChart B S hS Y.1 D ((chartScheme D).basicOpen f)))
+      (G.val.obj (op (openChart B S hS Y.1 D ((chartScheme D).basicOpen f)))) := by
+  let ι := openChartInclusion B S hS Y.1 D ((chartScheme D).basicOpen f)
+  let := chartAlgebra (hF := Y.2) ι
+  let := chartSectionsModule G ι
+  have := chartSections_isScalarTower G ι
+  have := isLocalization_away_chartRing_openChart_basicOpen B S hS Y.2 D hD f
+  have := isLocalizedModule_chartRestrictLinear_openChart_basicOpen B S hS Y.2 G hcart D hD f
+  exact Module.Free.of_isLocalizedModule_of_free_localizedModule (Submonoid.powers f) _
+    (chartRestrictLinear G ι)
+
 /-- On a nonempty reduced Noetherian algebraic space, the sections of a coherent module over some
 nonempty affine chart that is an open immersion are a finite free module. -/
 theorem exists_free_isOpenImmersion_chart
@@ -156,10 +193,8 @@ theorem exists_free_isOpenImmersion_chart
       hG.toIsQuasicoherentOnSite
   obtain ⟨D, hDaff, hDne, hDoi⟩ := exists_isAffine_isOpenImmersion_chart B S hS Y.2
     (isDecentSpace_of_isNoetherian B S hS Y.2 hN) hne
-  have hDred : IsReduced (chartScheme D) :=
-    (exists_atlas_iff_forall_etale B S hS Y.1 (fun V : Scheme.{u} ↦ IsReduced V) Y.2).mp hred
-      D.obj.left D.obj.hom D.property
   have hDnoeth : IsLocallyNoetherian (chartScheme D) := isLocallyNoetherian_chart B S hS hN.2.2 D
+  have := isReduced_chartScheme B S hS Y hred D
   have : _root_.IsReduced (chartRing B S hS Y.1 Y.2 D) :=
     IsReduced.component_reduced (X := chartScheme D) ⊤
   have : IsNoetherianRing (chartRing B S hS Y.1 Y.2 D) :=
@@ -169,28 +204,11 @@ theorem exists_free_isOpenImmersion_chart
     moduleFinite_sections_of_isFiniteType B S hS Y.1 Y.2 hcart hft hDaff
   obtain ⟨f, hf0, hfree⟩ := Module.exists_ne_zero_free_localizedModule_away_of_isReduced
     (chartRing B S hS Y.1 Y.2 D) (G.val.obj (op D))
-  let D' := openChart B S hS Y.1 D ((chartScheme D).basicOpen f)
-  let ι := openChartInclusion B S hS Y.1 D ((chartScheme D).basicOpen f)
-  have hD'aff : IsAffine (chartScheme D') :=
-    isAffine_chartScheme_openChart_basicOpen B S hS Y.1 D hDaff f
-  let := chartAlgebra (hF := Y.2) ι
-  let := chartSectionsModule G ι
-  have := chartSections_isScalarTower G ι
-  have := isLocalization_away_chartRing_openChart_basicOpen B S hS Y.2 D hDaff f
-  have := isLocalizedModule_chartRestrictLinear_openChart_basicOpen B S hS Y.2 G hcart D
-    hDaff f
-  have hD'free : Module.Free (chartRing B S hS Y.1 Y.2 D') (G.val.obj (op D')) :=
-    Module.Free.of_isLocalizedModule_of_free_localizedModule (Submonoid.powers f)
-      (chartRing B S hS Y.1 Y.2 D') (chartRestrictLinear G ι)
-  have hD'ne : Nonempty (chartScheme D') := by
-    have hne' : ((chartScheme D).basicOpen f : Set (chartScheme D)).Nonempty := by
-      by_contra hcon
-      exact hf0 (eq_zero_of_basicOpen_eq_bot (X := chartScheme D) f (SetLike.coe_injective
-        (Set.not_nonempty_iff_eq_empty.1 hcon)))
-    obtain ⟨x, hx⟩ := hne'
-    exact ⟨⟨x, hx⟩⟩
-  exact ⟨D', hD'aff, hD'ne, MorphismProperty.comp_mem _ _ _
-    (isOpenImmersion_yoneda_map_openSubHom B S hS _ _) hDoi, hD'free,
+  have hD'aff := isAffine_chartScheme_openChart_basicOpen B S hS Y.1 D hDaff f
+  exact ⟨openChart B S hS Y.1 D ((chartScheme D).basicOpen f), hD'aff,
+    nonempty_openChart_basicOpen B S hS Y hf0, MorphismProperty.comp_mem _ _ _
+      (isOpenImmersion_yoneda_map_openSubHom B S hS _ _) hDoi,
+    free_sections_openChart_basicOpen B S hS Y G hcart hDaff f hfree,
     moduleFinite_sections_of_isFiniteType B S hS Y.1 Y.2 hcart hft hD'aff⟩
 
 /-! ### Charts of the open complement of a sheaf of ideals -/
@@ -244,6 +262,52 @@ private theorem nonempty_unique_pc_hom (Y : AlgebraicSpaces B S hS)
   apply (cancel_mono D.1.hom).1
   exact (CostructuredArrow.w l₁.hom).trans (CostructuredArrow.w l₂.hom).symm
 
+/-- If every chart of the complement of `V(ℐ)` has a unique morphism to `D`, then a section over `D`
+extends to a section over the complement. -/
+private theorem exists_section_idealComplement (Y : AlgebraicSpaces B S hS)
+    (J : IdealSheaves B S hS Y.1 Y.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    {D : SmallEtale B S hS Y.1}
+    (hu : ∀ P : SmallEtale B S hS (idealComplement B S hS Y J).1,
+      Nonempty (Unique (pc B S hS Y J P ⟶ D))) (x : G.val.obj (op D)) :
+    ∃ s : ((restrictToIdealComplement B S hS Y J).obj G).sections,
+      ∀ P (l : pc B S hS Y J P ⟶ D), s.val (op P) = (G.val.map l.op).hom x := by
+  let u := fun P ↦ Classical.choice (hu P)
+  refine ⟨⟨fun P ↦ (G.val.map (u P.unop).default.op).hom x, fun {P₁ P₂} f ↦ ?_⟩, fun P l ↦
+    congrArg (fun m : pc B S hS Y J P ⟶ D ↦ (G.val.map m.op).hom x) ((u P).uniq l).symm⟩
+  have h := congrArg (fun m : pc B S hS Y J P₂.unop ⟶ D ↦ (G.val.map m.op).hom x)
+    ((u P₂.unop).instSubsingleton.elim
+      ((smallEtalePostcomp B S hS (idealComplementι B S hS Y J)
+        (isEtale_idealComplementι B S hS Y J)).map f.unop ≫ (u P₁.unop).default)
+      (u P₂.unop).default)
+  exact (congrArg (fun φ ↦ ModuleCat.Hom.hom φ x) (G.val.map_comp (u P₁.unop).default.op
+    ((smallEtalePostcomp B S hS (idealComplementι B S hS Y J)
+      (isEtale_idealComplementι B S hS Y J)).map f.unop).op)).symm.trans h
+
+/-- A basis of the sections of a cartesian module over an affine chart restricts to a basis over
+every affine chart that maps to it. -/
+private theorem bijective_sum_smul_restrict (Y : AlgebraicSpaces B S hS)
+    (G : Modules.{u, u} B S hS Y.1 Y.2) (hcart : IsCartesianOnAffineCharts G)
+    {D P : SmallEtale B S hS Y.1} (hD : IsAffine (chartScheme D)) (hP : IsAffine (chartScheme P))
+    (l : P ⟶ D) {r : ℕ}
+    (b : Module.Basis (Fin r) (chartRing B S hS Y.1 Y.2 D) (G.val.obj (op D)))
+    (s : Fin r → G.val.obj (op P)) (hs : ∀ k, s k = (G.val.map l.op).hom (b k)) :
+    Function.Bijective (fun a : Fin r → chartRing B S hS Y.1 Y.2 P ↦ ∑ k, a k • s k) := by
+  let := chartAlgebra (hF := Y.2) l
+  let := chartSectionsModule G l
+  have := chartSections_isScalarTower G l
+  have hbc : IsBaseChange (chartRing B S hS Y.1 Y.2 P) (chartRestrictLinear G l) :=
+    isBaseChange_of_bijective_liftBaseChange _ (hcart D P hD hP l)
+  let cb := IsBaseChange.basis b hbc
+  have heq : (fun a : Fin r → chartRing B S hS Y.1 Y.2 P ↦ ∑ k, a k • s k) =
+      cb.equivFun.symm := by
+    funext a
+    rw [Module.Basis.equivFun_symm_apply]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [IsBaseChange.basis_apply]
+    exact congrArg (a k • ·) (hs k)
+  rw [heq]
+  exact cb.equivFun.symm.bijective
+
 /-- Let `𝒢` be a coherent module on a nonempty reduced Noetherian algebraic space `Y`. There are a
 quasi-coherent sheaf of ideals `ℐ` with nonempty complement `U = Y ∖ V(ℐ)` and finitely many
 sections of `𝒢` over `U` that are a basis of its sections over every affine chart of `U`. -/
@@ -275,41 +339,13 @@ theorem exists_generic_basis
     ⟨reducedIdealSheaf B S hS Y _ hW₀open.isClosed_compl,
       isQuasicoherentOnSite_reducedIdealSheaf B S hS Y _ hW₀open.isClosed_compl,
       compl_injective (idealZeroLocus_reducedIdealSheaf B S hS Y _ hW₀open.isClosed_compl)⟩
-  obtain ⟨huniq⟩ : Nonempty (∀ P : SmallEtale B S hS (idealComplement B S hS Y J).1,
-      Unique (pc B S hS Y J P ⟶ D)) :=
-    ⟨fun P ↦ Classical.choice (nonempty_unique_pc_hom B S hS Y J hDoi hJunit P)⟩
-  let lift : ∀ P : SmallEtale B S hS (idealComplement B S hS Y J).1, pc B S hS Y J P ⟶ D :=
-    fun P ↦ (huniq P).default
-  obtain ⟨sec, hsec⟩ : ∃ sec : Fin r → ((restrictToIdealComplement B S hS Y J).obj G).sections,
-      ∀ k P, (sec k).val (op P) = (G.val.map (lift P).op).hom (b k) :=
-    ⟨fun k ↦ ⟨fun P ↦ (G.val.map (lift P.unop).op).hom (b k), fun {P₁ P₂} f ↦ by
-      have h := congrArg (fun m : pc B S hS Y J P₂.unop ⟶ D ↦ (G.val.map m.op).hom (b k))
-        ((huniq P₂.unop).instSubsingleton.elim
-          ((smallEtalePostcomp B S hS (idealComplementι B S hS Y J)
-            (isEtale_idealComplementι B S hS Y J)).map f.unop ≫ lift P₁.unop) (lift P₂.unop))
-      exact (congrArg (fun φ ↦ ModuleCat.Hom.hom φ (b k)) (G.val.map_comp (lift P₁.unop).op
-        ((smallEtalePostcomp B S hS (idealComplementι B S hS Y J)
-          (isEtale_idealComplementι B S hS Y J)).map f.unop).op)).symm.trans h⟩,
-      fun _ _ ↦ rfl⟩
+  have hu := nonempty_unique_pc_hom B S hS Y J hDoi hJunit
+  choose sec hsec using fun k ↦ exists_section_idealComplement B S hS Y J G hu (b k)
   refine ⟨J, r, sec, hJq, ?_, fun P hP ↦ ?_⟩
   · obtain ⟨x⟩ := hDne
     exact ⟨_, hJunit.ge ⟨(pointsEquivScheme B S hS _).symm x, rfl⟩⟩
-  let := chartAlgebra (hF := Y.2) (lift P)
-  let := chartSectionsModule G (lift P)
-  have := chartSections_isScalarTower G (lift P)
-  have hbc : IsBaseChange (chartRing B S hS Y.1 Y.2 (pc B S hS Y J P))
-      (chartRestrictLinear G (lift P)) :=
-    isBaseChange_of_bijective_liftBaseChange _ (hcart D (pc B S hS Y J P) hDaff hP (lift P))
-  let cb := IsBaseChange.basis b hbc
-  have heq : (fun a : Fin r → chartRing B S hS Y.1 Y.2 (pc B S hS Y J P) ↦
-      ∑ k, a k • (show G.val.obj (op (pc B S hS Y J P)) from (sec k).val (op P))) =
-      cb.equivFun.symm := by
-    funext a
-    rw [Module.Basis.equivFun_symm_apply]
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [IsBaseChange.basis_apply]
-    exact congrArg (a k • ·) (hsec k P)
-  rw [heq]
-  exact cb.equivFun.symm.bijective
+  obtain ⟨hl⟩ := hu P
+  exact bijective_sum_smul_restrict B S hS Y G hcart hDaff hP hl.default b _
+    fun k ↦ hsec k P hl.default
 
 end AlgebraicGeometry.Space

@@ -6,6 +6,7 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 -/
 module
 
+public import Preliminaries.Categories.Adjunction.BaseChangeSquare
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.BaseChangeMap
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionAssociativity
 
@@ -210,7 +211,8 @@ private theorem mate_pullbackSquare_eq_mk {X' X S' S : RingedSpace.{u, u}}
     {Lc : DerivedCategory (SheafOfModules.{u} (structureSheafRing S)) ⥤
       DerivedCategory (SheafOfModules.{u} (structureSheafRing X'))}
     (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc) :
-    Mate.derivedPullbackSquare eg ef = TwoSquare.mk Lg Lf Lf' Lg' (eg.hom ≫ ef.inv) :=
+    DCAG.CategoryTheory.BaseChange.pullbackComparison eg ef =
+      TwoSquare.mk Lg Lf Lf' Lg' (eg.hom ≫ ef.inv) :=
   rfl
 
 /-- The comparison down the left and along the bottom, as a composite of isomorphisms.  One

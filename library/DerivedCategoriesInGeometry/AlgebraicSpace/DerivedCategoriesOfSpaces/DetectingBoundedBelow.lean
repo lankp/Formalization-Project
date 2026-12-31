@@ -41,8 +41,6 @@ Let `X` be a quasi-compact and quasi-separated algebraic space and `E` an object
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

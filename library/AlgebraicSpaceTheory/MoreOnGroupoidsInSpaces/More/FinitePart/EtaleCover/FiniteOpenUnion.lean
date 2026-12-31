@@ -155,6 +155,8 @@ private theorem finiteOpenSubspace_eq_of_isBaseChange
       Subfunctor.range_eq_top, Subfunctor.image_top, Subfunctor.range_ι]
   exact finiteOpenSubspace_ext B S hS rfl (hQR ▸ HEq.rfl)
 
+/-- The restriction of a section of the finite part along `h` is the open subspace that is the base
+change along `h`. -/
 theorem finitePart_map_sections_eq_of_isBaseChange
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
@@ -168,6 +170,8 @@ theorem finitePart_map_sections_eq_of_isBaseChange
   finiteOpenSubspace_eq_of_isBaseChange B S hS h _ _ _
     ((Space.finiteOpenSubspacePresheaf B S hS f).map_isBaseChange h p) hq
 
+/-- An open subspace of the base change to an affine scheme `T` that is finite over `T` is
+represented by an affine scheme finite over `T`. -/
 theorem exists_finite_representation_of_affine_base
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
@@ -214,6 +218,7 @@ private theorem exists_etale_map_of_finiteOpenSubspace
   exact ⟨p, hp, by simp [p, t, F], Space.isEtale_of_isEtale_comp_baseMap
     B S hS f U p (hp.symm ▸ hz)⟩
 
+/-- The coproduct of pairwise disjoint open subschemes is an open subscheme. -/
 theorem isOpenImmersion_sigmaDesc_opens
     {T : Scheme.{u}} {ι : Type u} (D : ι → T.Opens)
     (hD : Pairwise (fun i j ↦ Disjoint (D i) (D j))) :
@@ -301,6 +306,9 @@ private theorem exists_site_etale_neighborhood_of_point
   let b : V' ⟶ Y := Over.homMk (ObjectProperty.homMk (j ≫ a)) (by rfl)
   exact ⟨V', j, b, v, hVaff, hj, hv, rfl, ha, hsize⟩
 
+/-- A point `u` of a scheme `U` étale over `Y` has an affine open neighbourhood `V` in the site, of
+size at most that of `Y`, whose fibre product with `X` over `Y` in the site is the one of schemes.
+-/
 theorem exists_site_pullback_neighborhood
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : BigFppfOver B S hS} (f : X ⟶ Y)
@@ -338,6 +346,7 @@ theorem exists_site_pullback_neighborhood
   rw [hkfst, ha]
   exact hpb.flip
 
+/-- A morphism from a one-point scheme whose image lies in an open subscheme lifts to it. -/
 theorem exists_lift_of_subsingleton_of_mem_range
     {T U V : Scheme.{u}} [Subsingleton T] (b : T ⟶ U) (j : V ⟶ U)
     [IsOpenImmersion j] (t : T) (v : V) (hv : j v = b t) :
@@ -382,6 +391,8 @@ private theorem cardinal_mk_sigma_finite_le
       mul_le_mul' hA (ciSup_le' fun a ↦ (Cardinal.lt_aleph0_of_finite (C a)).le.trans hκ)
     _ = κ := Cardinal.mul_eq_self hκ
 
+/-- If `A` has cardinality at most an infinite cardinal `κ` and each `I a` is finite, then there are
+at most `κ` pairs of an `a` and a subset of `I a`. -/
 theorem cardinal_mk_finite_piece_choices_le
     (A : Type u) (I : A → Type u) [∀ a, Finite (I a)]
     (κ : Cardinal.{u}) (hκ : Cardinal.aleph0 ≤ κ)
@@ -410,6 +421,8 @@ private theorem cardinal_mk_finite_fiber_subsets_le
       ((cardinal_mk_finset_le_max_aleph0 X).trans (max_le hκ hX))
     _ = κ := Cardinal.mul_eq_self hκ
 
+/-- There is an infinite cardinal below the cutoff of the site that bounds the size of `Y` and the
+number of finite subsets of the fibres of `f`. -/
 theorem exists_uniform_bound_finite_fiber_subsets
     (B : BigFppfSite.{u}) {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hX : B.Contains X) (hY : B.Contains Y) :
@@ -427,6 +440,8 @@ theorem exists_uniform_bound_finite_fiber_subsets
       (hmk Y (le_max_right _ _)),
     (le_max_right _ _).trans hcκ⟩
 
+/-- A family of objects of the site, with index set and sizes bounded by an infinite cardinal below
+the cutoff, has its coproduct of schemes in the site. -/
 theorem exists_site_coproduct_of_uniform_bound
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {I : Type u} (U : I → BigFppfOver B S hS)
@@ -550,6 +565,69 @@ private theorem subsingleton_sections_of_empty_scheme
   exact ⟨fun a b ↦ hu.unique (fun i ↦ isEmptyElim i.down)
     (fun i ↦ isEmptyElim i.down)⟩
 
+private theorem exists_sections_of_site_coproduct_aux1 {B : BigFppfSite} {S : Scheme}
+    (hS : B.Contains S) {I : Type u} {U : I → BigFppfOver B S hS} {V : BigFppfOver B S hS}
+    {ι : (i : I) → U i ⟶ V} {e : (BigFppfOver.toScheme B S hS).obj V ≅
+      ∐ fun i ↦ (BigFppfOver.toScheme B S hS).obj (U i)} (he : ∀ (i : I),
+      (BigFppfOver.toScheme B S hS).map (ι i) ≫ e.hom =
+        Sigma.ι (fun (i : I) ↦ (BigFppfOver.toScheme B S hS).obj (U i)) i) :
+    let q := BigFppfOver.toScheme B S hS
+    let U' : ULift.{u + 1} I → BigFppfOver B S hS := fun i ↦ U i.down
+    let ι' : ∀ i, U' i ⟶ V := fun i ↦ ι i.down
+    ∀ (i : ULift.{u + 1, u} I), (@Flat ⊓ @LocallyOfFinitePresentation) (q.map (ι' i)) := by
+  intro q U' ι' i
+  change Flat (q.map (ι' i)) ∧ LocallyOfFinitePresentation (q.map (ι' i))
+  have : IsOpenImmersion (q.map (ι' i)) := by
+    have hh : IsOpenImmersion (q.map (ι' i) ≫ e.hom) := by
+      rw [he i.down]
+      infer_instance
+    exact (MorphismProperty.cancel_right_of_respectsIso
+      (P := @IsOpenImmersion) (q.map (ι' i)) e.hom).mp hh
+  exact ⟨inferInstance, inferInstance⟩
+
+private theorem exists_sections_of_site_coproduct_aux2 {B : BigFppfSite} {S : Scheme}
+    (hS : B.Contains S) {I : Type u} {U : I → BigFppfOver B S hS} {V : BigFppfOver B S hS}
+    {ι : (i : I) → U i ⟶ V} {e : (BigFppfOver.toScheme B S hS).obj V ≅
+      ∐ fun (i : I) ↦ (BigFppfOver.toScheme B S hS).obj (U i)} (he : ∀ (i : I),
+      (BigFppfOver.toScheme B S hS).map (ι i) ≫ e.hom =
+        Sigma.ι (fun (i : I) ↦ (BigFppfOver.toScheme B S hS).obj (U i)) i)
+    {i j : ULift.{u + 1, u} I} {T : BigFppfOver B S hS} :
+    let q : BigFppfOver B S hS ⥤ Scheme := BigFppfOver.toScheme B S hS
+    let A : I → Scheme := fun (i : I) ↦ q.obj (U i)
+    let U' : ULift.{u + 1, u} I → BigFppfOver B S hS := fun (i : ULift.{u + 1, u} I) ↦ U i.down
+    let ι' : (i : ULift.{u + 1, u} I) → U' i ⟶ V := fun (i : ULift.{u + 1, u} I) ↦ ι i.down
+    ∀ (g : T ⟶ U' i) (h : T ⟶ U' j),
+    g ≫ ι' i = h ≫ ι' j → q.map g ≫ Sigma.ι A i.down = q.map h ≫ Sigma.ι A j.down := by
+  intro q A U' ι' g h hgh
+  have heq := congrArg q.map hgh
+  rw [q.map_comp, q.map_comp] at heq
+  calc
+    q.map g ≫ Sigma.ι A i.down = (q.map g ≫ q.map (ι' i)) ≫ e.hom := by
+      rw [Category.assoc, he i.down]
+    _ = (q.map h ≫ q.map (ι' j)) ≫ e.hom := congrArg (· ≫ e.hom) heq
+    _ = q.map h ≫ Sigma.ι A j.down := by rw [Category.assoc, he j.down]
+
+/-- The summands of a coproduct of schemes in the site form an fppf covering of it. -/
+private theorem ofArrows_mem_fppfPrecoverage_of_site_coproduct {B : BigFppfSite.{u}}
+    {S : Scheme.{u}} (hS : B.Contains S) {I : Type u} {U : I → BigFppfOver B S hS}
+    {V : BigFppfOver B S hS} {ι : ∀ i, U i ⟶ V} {e : (BigFppfOver.toScheme B S hS).obj V ≅
+      ∐ fun i ↦ (BigFppfOver.toScheme B S hS).obj (U i)}
+    (he : ∀ i, (BigFppfOver.toScheme B S hS).map (ι i) ≫ e.hom =
+      Sigma.ι (fun i ↦ (BigFppfOver.toScheme B S hS).obj (U i)) i) :
+    Presieve.ofArrows (fun i : ULift.{u + 1} I ↦ (BigFppfOver.toScheme B S hS).obj (U i.down))
+        (fun i ↦ (BigFppfOver.toScheme B S hS).map (ι i.down)) ∈
+      Scheme.fppfPrecoverage ((BigFppfOver.toScheme B S hS).obj V) := by
+  change _ ∈ Scheme.precoverage (@Flat.{u} ⊓ @LocallyOfFinitePresentation.{u}) _
+  rw [Scheme.ofArrows_mem_precoverage_iff]
+  refine ⟨fun v ↦ ?_, exists_sections_of_site_coproduct_aux1 hS he⟩
+  obtain ⟨⟨i, w⟩, hw⟩ :=
+    (sigmaMk fun i ↦ (BigFppfOver.toScheme B S hS).obj (U i)).surjective (e.hom v)
+  refine ⟨⟨i⟩, w, e.hom.injective ?_⟩
+  exact (congrArg (fun m : (BigFppfOver.toScheme B S hS).obj (U i) ⟶ _ ↦ m w) (he i)).trans
+    (by simpa only [sigmaMk_mk] using hw)
+
+/-- A sheaf on the site takes a coproduct to a product: sections over the summands come from a
+section over the coproduct. -/
 theorem exists_sections_of_site_coproduct
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
@@ -567,40 +645,17 @@ theorem exists_sections_of_site_coproduct
   let U' : ULift.{u + 1} I → BigFppfOver B S hS := fun i ↦ U i.down
   let ι' : ∀ i, U' i ⟶ V := fun i ↦ ι i.down
   have hfp : Presieve.ofArrows (fun i ↦ q.obj (U' i)) (fun i ↦ q.map (ι' i)) ∈
-      Scheme.fppfPrecoverage (q.obj V) := by
-    change Presieve.ofArrows (fun i ↦ q.obj (U' i)) (fun i ↦ q.map (ι' i)) ∈
-      Scheme.precoverage (@Flat.{u} ⊓ @LocallyOfFinitePresentation.{u}) _
-    rw [Scheme.ofArrows_mem_precoverage_iff]
-    constructor
-    · intro v
-      obtain ⟨⟨i, w⟩, hw⟩ := (sigmaMk A).surjective (e.hom v)
-      refine ⟨⟨i⟩, w, ?_⟩
-      apply e.hom.injective
-      exact (congrArg (fun m : q.obj (U i) ⟶ ∐ A ↦ m w) (he i)).trans
-        (by simpa only [sigmaMk_mk] using hw)
-    · intro i
-      change Flat (q.map (ι' i)) ∧ LocallyOfFinitePresentation (q.map (ι' i))
-      have : IsOpenImmersion (q.map (ι' i)) := by
-        have hh : IsOpenImmersion (q.map (ι' i) ≫ e.hom) := by
-          rw [he i.down]
-          infer_instance
-        exact (MorphismProperty.cancel_right_of_respectsIso
-          (P := @IsOpenImmersion) (q.map (ι' i)) e.hom).mp hh
-      exact ⟨inferInstance, inferInstance⟩
+      Scheme.fppfPrecoverage (q.obj V) :=
+    ofArrows_mem_fppfPrecoverage_of_site_coproduct hS he
   have hcover := fppf_over_family_mem_topology B S hS U' ι' hfp
   have hs : Presieve.IsSheafFor F (Presieve.ofArrows U' ι') := by
     rw [Presieve.isSheafFor_iff_generate]
     exact hF.isSheafFor _ hcover
   have hcompat : Presieve.Arrows.Compatible F ι' (fun i ↦ s i.down) := by
     intro i j T g h hgh
-    have hcomm : q.map g ≫ Sigma.ι A i.down = q.map h ≫ Sigma.ι A j.down := by
-      have heq := congrArg q.map hgh
-      rw [q.map_comp, q.map_comp] at heq
-      calc
-        q.map g ≫ Sigma.ι A i.down = (q.map g ≫ q.map (ι' i)) ≫ e.hom := by
-          rw [Category.assoc, he i.down]
-        _ = (q.map h ≫ q.map (ι' j)) ≫ e.hom := congrArg (· ≫ e.hom) heq
-        _ = q.map h ≫ Sigma.ι A j.down := by rw [Category.assoc, he j.down]
+    have hcomm : q.map g ≫ Sigma.ι A i.down = q.map h ≫ Sigma.ι A j.down :=
+      exists_sections_of_site_coproduct_aux2 (B := B) (S := S) (I := I) (U := U) (V := V)
+        (ι := ι) (e := e) (i := i) (j := j) (T := T) hS he g h hgh
     by_cases hij : i = j
     · subst j
       obtain rfl : g = h :=
@@ -653,6 +708,8 @@ private theorem exists_site_finite_open_union
     rw [q.map_comp, ← he, Category.assoc]
     infer_instance
 
+/-- Let `U ⟶ Y` be étale. Finitely many disjoint opens of `U ×_Y X`, each finite over `U`, give a
+section over `U` of the finite part of `X` over `Y`, whose subspace is their union. -/
 theorem exists_etale_chart_of_finite_open_union
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y U : BigFppfOver B S hS} (f : X ⟶ Y) (a : U ⟶ Y)

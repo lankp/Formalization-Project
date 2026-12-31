@@ -20,7 +20,6 @@ public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.ModulesOnSites.Sheaf.RingPresheaf
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerCoherence
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading

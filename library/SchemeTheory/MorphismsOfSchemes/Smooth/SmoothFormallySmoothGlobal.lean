@@ -19,24 +19,21 @@ local solutions of step (I) and their differences into a candidate Čech cocycle
 
 Two things are supplied.
 
-The first is a **chart-exporting** refinement of `DCAG.Smooth.exists_isAffineOpen_lift`. That
-lemma produces, around every point of the thickening `T'`, an affine open `V'` and a solution of
-the restricted lifting problem over it, but discards the pair of affine charts `V ⊆ S`, `W ⊆ X`
-that its proof chose, and with them the information that the solution produced maps `V'` into `W`.
-Both are needed downstream, because `DCAG.Smooth.liftDiffDerivation` — the difference of two
-solutions — is a derivation of `Γ(X, W)` over `Γ(S, V)` and can only be formed once a chart is
-fixed. `DCAG.Smooth.exists_isAffineOpen_chart_lift` returns all of it.
+The first is `DCAG.Smooth.exists_isAffineOpen_chart_lift`.  It produces, around every point of the
+thickening `T'`, an affine open `V'` and a solution of the restricted lifting problem over it, with
+a pair of affine charts `V ⊆ S`, `W ⊆ X` such that the solution maps `V'` into `W`. The difference
+of two solutions, `DCAG.Smooth.liftDiffDerivation`, is a derivation of `Γ(X, W)` over `Γ(S, V)` and
+can only be formed once a chart is fixed.
 
 The second is the **torsor arithmetic** of the differences. The differences of local solutions
-satisfy the cocycle identity, `DCAG.Smooth.liftDiffDerivation_add`, and the action of the
+satisfy the cocycle identity, and the action of the
 derivations on the solutions is free, `DCAG.Smooth.eq_of_liftDiffDerivation_eq_zero`. These are
 the two identities the correction step consumes: the first is what says the local differences are
 a Čech 1-cocycle, and the second is what will say that correcting the local solutions by a
 0-cochain whose coboundary is that cocycle makes them agree, so that
 `DCAG.Smooth.exists_lift_of_isOpenCover` applies.
 
-The Čech argument itself is **not** carried out here, and the unrestricted equivalence of
-[Stacks Project, Tag 02H6] is still not proved; see the implementation notes for what is left.
+The Čech argument itself is carried out in `SmoothFormallySmoothTag.lean`.
 
 ## Main results
 
@@ -53,15 +50,6 @@ The Čech argument itself is **not** carried out here, and the unrestricted equi
 
 ## Implementation notes
 
-`DCAG.Smooth.exists_isAffineOpen_chart_lift` repeats the construction of
-`DCAG.Smooth.exists_isAffineOpen_lift` rather than deriving its conclusion from it, because the
-charts `V` and `W` are chosen inside that proof and are not recoverable from its statement. The
-one new ingredient is the final conclusion `⊤ ≤ b ⁻¹ᵁ W`, and it is not proved by inspecting the
-construction of `b`: a thickening is surjective on points, so the underlying map of *any* solution
-of the restricted lifting problem is determined by the problem, and the problem maps into `W` by
-construction. That is `DCAG.Smooth.le_preimage_of_base_surjective`, the absolute form of the
-relative `DCAG.Smooth.le_preimage_of_lift`.
-
 The two torsor identities are formal consequences of `DCAG.Smooth.liftDiffDerivation_apply`,
 which computes the difference on sections; the only care needed is that all the module structures
 in play — `DCAG.Smooth.thickeningKerModule` on the conormal module and the two restrictions of
@@ -69,30 +57,6 @@ scalars `DCAG.Smooth.moduleOfAppLE` and `DCAG.Smooth.moduleOfAppLEBase` — are 
 `SchemeTheory.MoreOnMorphisms.Smooth.LiftTorsor`, so that the derivations being compared live in
 the same type. Freeness is stated as equality of the two morphisms rather than of their sections,
 which needs `DCAG.Smooth.hom_ext_of_appLE`.
-
-What is still missing for the implication `Smooth f → FormallySmoothScheme f`, and hence for the
-unrestricted Tag 02H6, is the Čech step proper. Its two coefficient inputs are now both available
-with no hypothesis on the lifting problem:
-`DCAG.Smooth.isLocalizedModule_restrictₗ_pullbackCotangentSheaf'` localizes
-`Γ(a^*Ω_{X/S}, ⊤)` and `DCAG.Smooth.isLocalizedModule_conormalRestrict` localizes the conormal
-module, while `DCAG.Smooth.finitePresentation_pullbackCotangentSheaf_of_isAffine` makes
-`Module.FinitePresentation.isLocalizedModule_map` apply, so that the module of
-`Γ(T, ⊤)`-linear maps `Γ(a^*Ω_{X/S}, ⊤) ⟶ 𝒞_{T/T'}` localizes as well. What remains is the
-identification of the chart-local differences with the sections of that `Hom` module over the
-members of the covering: concretely, the comparison of
-`DCAG.Smooth.existsUnique_linearMap_comp_pullbackD_of_module` applied over
-`T'.basicOpen (g j) ⊓ T'.basicOpen (g k)` with
-`DCAG.RingTheory.CechAcyclicity.resAway`, which has to pass through the identification of
-`Γ(a^*Ω_{X/S}, U)` with `Γ((U.ι ≫ a)^*Ω_{X/S}, ⊤)` of
-`DCAG.Smooth.restrictPullbackCotangentSheafIso` and the ring isomorphism comparing the
-`Γ(T, U)`- and `Γ(U, ⊤)`-module structures, exactly as in
-`DCAG.Smooth.finitePresentation_pullbackCotangentSheaf_isAffineOpen`. Once the differences are a
-`DCAG.RingTheory.CechAcyclicity.CechTerm` 1-cocycle — the cocycle identity being
-`DCAG.Smooth.liftDiffDerivation_add`, formed in a single chart on each triple overlap by
-`DCAG.Smooth.le_preimage_of_lift` — `DCAG.RingTheory.CechAcyclicity.cech_exact` at `p = 0`
-produces the 0-cochain, `DCAG.Smooth.exists_lift_of_derivation` corrects the local solutions by
-it, `DCAG.Smooth.eq_of_liftDiffDerivation_eq_zero` shows the corrected solutions agree and
-`DCAG.Smooth.exists_lift_of_isOpenCover` glues them.
 
 ## References
 
@@ -138,9 +102,8 @@ lifting problem for `f`. Then every point `t` of `T'` has an affine open neighbo
 together with affine opens `V` of `S` and `W` of `X` with `W ≤ f ⁻¹ᵁ V`, over which the restricted
 lifting problem has a solution `b` **mapping `V'` into `W`**.
 
-This is `DCAG.Smooth.exists_isAffineOpen_lift` with the pair of charts chosen in its proof, and
-the chart condition on the solution, retained in the statement. Those are what
-`DCAG.Smooth.liftDiffDerivation` needs in order to compare two such solutions on an overlap. -/
+The charts and the condition on `b` are what `DCAG.Smooth.liftDiffDerivation` needs in order to
+compare two such solutions on an overlap. -/
 theorem exists_isAffineOpen_chart_lift {X S T T' : Scheme.{u}} (f : X ⟶ S)
     [AlgebraicGeometry.Smooth f] {i : T ⟶ T'} (hi : Thickenings.IsFirstOrderThickening i)
     (a : T ⟶ X) (h : T' ⟶ S) (hcomm : a ≫ f = i ≫ h) (t : T') :

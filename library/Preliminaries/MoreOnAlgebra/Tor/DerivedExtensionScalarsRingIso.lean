@@ -37,8 +37,6 @@ extension of scalars along the composite, which is what Stacks 0661 has to be in
 * `DCAG.DerivedRingIso.adjRestrictScalarsOfInv`: restriction of scalars along a ring
   homomorphism with a two-sided inverse is left adjoint to restriction of scalars along the
   inverse.
-* `DCAG.DerivedRingIso.mapDerivedCategoryEquivalence`: an exact equivalence of abelian
-  categories induces an equivalence of their derived categories.
 * `DCAG.DerivedRingIso.extendScalarsRestrictIso`: the underived comparison, restriction of
   scalars along `ε'` followed by extension of scalars along `ψ` is extension of scalars along
   `ψ ∘ ε`.
@@ -96,10 +94,9 @@ left-derived universal property of the chosen model for `ψ` across the equivale
 `ε'`, and that is a transport of a right Kan extension along two equivalences, one on complexes
 and one on derived categories.  Mathlib's
 `CategoryTheory.Functor.isRightKanExtension_iff_precomp_equivalence` performs it, given both
-equivalences; `mapDerivedCategoryEquivalence` supplies the second one, which Mathlib does not
-have.
+equivalences; `isEquivalence_mapDerivedCategory` supplies the second one.
 
-*Why `mapDerivedCategoryEquivalence` takes two functors and two isomorphisms rather than a
+*Why `isEquivalence_mapDerivedCategory` takes two functors and two isomorphisms rather than a
 `CategoryTheory.Equivalence`.*  The exactness hypotheses have to be stated at the two functors
 themselves: at `e.functor` for an abstract `e` they are not found by instance search at a
 consumer's spelling of the functor, since `e.functor` is a projection of a term that instance
@@ -133,26 +130,17 @@ variable {C₁ : Type*} [Category C₁] [Abelian C₁] [HasDerivedCategory.{w₁
   {C₂ : Type*} [Category C₂] [Abelian C₂] [HasDerivedCategory.{w₂} C₂]
   (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₁)
 
-/-- The functor induced on derived categories by the identity functor is the identity. -/
-def mapDerivedCategoryIdIso : (𝟭 C₁).mapDerivedCategory ≅ 𝟭 (DerivedCategory C₁) :=
-  Localization.liftNatIso DerivedCategory.Q
-    (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ))
-    ((𝟭 C₁).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
-    DerivedCategory.Q (𝟭 C₁).mapDerivedCategory (𝟭 _)
-    (Functor.isoWhiskerRight (Functor.mapHomologicalComplexIdIso C₁ (ComplexShape.up ℤ))
-      DerivedCategory.Q ≪≫ Functor.leftUnitor _)
-
 /-- **`mapDerivedCategoryIdIso` at the image of a cochain complex.**  It is the canonical
 factorization of the derived functor of the identity, then `DerivedCategory.Q` of the degreewise
 comparison of `(𝟭).mapHomologicalComplex` with the identity.
 
 The identity case of a derived functor is opaque below the localization functor without this. -/
 theorem mapDerivedCategoryIdIso_hom_app_Q (P : CochainComplex C₁ ℤ) :
-    (mapDerivedCategoryIdIso (C₁ := C₁)).hom.app (DerivedCategory.Q.obj P) =
+    (Homology.mapDerivedCategoryIdIso (C₁ := C₁)).hom.app (DerivedCategory.Q.obj P) =
       (𝟭 C₁).mapDerivedCategoryFactors.hom.app P ≫
         DerivedCategory.Q.map
           ((Functor.mapHomologicalComplexIdIso C₁ (ComplexShape.up ℤ)).hom.app P) := by
-  simp [mapDerivedCategoryIdIso]
+  simp [Homology.mapDerivedCategoryIdIso]
   all_goals rfl
 
 omit [HasDerivedCategory C₁] [HasDerivedCategory C₂] in
@@ -421,7 +409,7 @@ def restrictScalarsIdDerivedIso (σ : R →+* R) (hσ : σ = RingHom.id R) :
     (ModuleCat.restrictScalars.{u, u, u} σ).mapDerivedCategory ≅
       𝟭 (DerivedCategory (ModuleCat.{u} R)) :=
   DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
-      (ModuleCat.restrictScalarsId'.{u, u} σ hσ) ≪≫ mapDerivedCategoryIdIso
+      (ModuleCat.restrictScalarsId'.{u, u} σ hσ) ≪≫ Homology.mapDerivedCategoryIdIso
 
 /-- **`restrictScalarsIdDerivedIso` at the image of a cochain complex**: the canonical
 factorization of derived restriction of scalars, then `DerivedCategory.Q` of the degreewise

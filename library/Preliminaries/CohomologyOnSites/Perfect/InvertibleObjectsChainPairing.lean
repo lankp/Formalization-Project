@@ -121,6 +121,38 @@ private theorem smulHom_eq_ite_of_iso {Y : RingedSite.{u, u, u}} (s : GlobalSect
   rw [← cancel_epi e.hom, h1]
   split_ifs <;> simp
 
+private theorem exists_gen_of_iso_splitObj_restrictMod (E F : CochainComplex (Mod Z.O) ℤ)
+    (W : Z.C) (n : ℤ) {r : GammaRing (Z.over W)} (hr : IsIdempotentElem r)
+    (ψ : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over W).O).obj
+        ((restrictMod E W).homology n)).obj ((restrictMod F W).homology (-n)) ≅
+      DCAG.Cohomology.InvertibleDerived.splitObj (C := Mod (Z.over W).O)
+        (smulHom (toGS r) (SheafOfModules.unit _))) :
+    ∃ t : (pairingTensor E F n).val.obj (op W), ∀ ⦃W' : Z.C⦄ (g : W' ⟶ W),
+      Function.Bijective fun c :
+          {a : (Z.O.obj.obj (op W') : Type u) // Z.O.obj.map g.op (evalTop r) * a = a} =>
+        ringSec c.1 •
+          ((pairingTensor E F n).val.map g.op t : (pairingTensor E F n).val.obj (op W')) := by
+  let e1 := sheafTensorOverIso Z W (E.homology n) (F.homology (-n))
+  let e2 : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over W).O).obj
+        ((ovF Z W).obj (E.homology n))).obj ((ovF Z W).obj (F.homology (-n))) ≅
+      ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over W).O).obj
+        ((restrictMod E W).homology n)).obj ((restrictMod F W).homology (-n)) :=
+    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over W).O).mapIso
+      (restrictModHomologyIso E W n).symm).app _ ≪≫
+      ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over W).O).obj _).mapIso
+        (restrictModHomologyIso F W (-n)).symm
+  have hs : toGS r * toGS r = toGS r :=
+    GlobalSection.ext fun U => congrArg (fun s : GammaRing (Z.over W) => s.1 U) hr.eq
+  obtain ⟨t, ht⟩ := exists_gen_of_iso_splitObj (Y := Z.over W) (G := (ovF Z W).obj
+    (pairingTensor E F n)) (toGS r) hs (e1 ≪≫ e2 ≪≫ ψ)
+    (Over.mk (𝟙 W))
+  refine ⟨t, fun W' g => ?_⟩
+  let eq : {a : (Z.O.obj.obj (op W') : Type u) // Z.O.obj.map g.op (evalTop r) * a = a} ≃
+      {a : ((Z.over W).O.obj.obj (op (Over.mk g)) : Type u) //
+        (toGS r).val (op (Over.mk g)) * a = a} :=
+    Equiv.subtypeEquivRight fun a ↦ iff_of_eq (congrArg (· * a = a) (map_evalTop ..))
+  exact (ht (Over.homMk g (by simp) : Over.mk g ⟶ Over.mk (𝟙 W))).comp eq.bijective
+
 /-- **A chain-level tensor pairing over `W` gives a paired splitting over `W`.** -/
 theorem nonempty_pairedSplitting_of_homotopyEquiv (E F : CochainComplex (Mod Z.O) ℤ) (W : Z.C)
     (hE : ∀ i, _root_.IsDirectSummandOfFiniteFree _ ((restrictMod E W).X i))
@@ -139,15 +171,12 @@ theorem nonempty_pairedSplitting_of_homotopyEquiv (E F : CochainComplex (Mod Z.O
   refine ⟨{ T := S
             f := fun n => evalTop (f n)
             idem := fun n => (fidem n).map (evalTopHom W)
-            ortho := fun n m hnm => by
-              have := congrArg (evalTopHom W) (fortho n m hnm)
-              rwa [map_mul, map_zero] at this
-            eq_zero := fun n hn => by
-              have := congrArg (evalTopHom W) (fzero n hn)
-              rwa [map_zero] at this
-            sum_eq_one := by
-              have := congrArg (evalTopHom W) fsum
-              rwa [map_sum, map_one] at this
+            ortho := fun n m hnm => (map_mul (evalTopHom W) _ _).symm.trans
+              ((congrArg (evalTopHom W) (fortho n m hnm)).trans (map_zero _))
+            eq_zero := fun n hn =>
+              (congrArg (evalTopHom W) (fzero n hn)).trans (map_zero _)
+            sum_eq_one := (map_sum (evalTopHom W) _ _).symm.trans
+              ((congrArg (evalTopHom W) fsum).trans (map_one _))
             smul := fun n k W' g m => by
               rw [map_evalTop]
               exact smul_of_smulHom_eq (smulHom_eq_ite_of_iso _ (Θ k) (hsE n k)) g m
@@ -162,28 +191,27 @@ theorem nonempty_pairedSplitting_of_homotopyEquiv (E F : CochainComplex (Mod Z.O
     refine (bijective_val_app_hom (Θ k) (op (Over.mk g))).1 ?_
     rw [((Θ k).hom.val.app _).hom.map_smul, map_zero]
     exact h1
-  · let e1 := sheafTensorOverIso Z W (E.homology n) (F.homology (-n))
-    let e2 : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over W).O).obj
-          ((ovF Z W).obj (E.homology n))).obj ((ovF Z W).obj (F.homology (-n))) ≅
-        ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over W).O).obj
-          ((restrictMod E W).homology n)).obj ((restrictMod F W).homology (-n)) :=
-      ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over W).O).mapIso
-        (Θ n).symm).app _ ≪≫
-        ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over W).O).obj _).mapIso
-          (Θ' (-n)).symm
-    have hs : toGS (f n) * toGS (f n) = toGS (f n) :=
-      GlobalSection.ext fun U => congrArg (fun r : GammaRing (Z.over W) => r.1 U) (fidem n).eq
-    obtain ⟨t, ht⟩ := exists_gen_of_iso_splitObj (Y := Z.over W) (G := (ovF Z W).obj
-      (pairingTensor E F n)) (toGS (f n)) hs (e1 ≪≫ e2 ≪≫ Classical.choice (pair n))
-      (Over.mk (𝟙 W))
-    refine ⟨t, fun W' g => ?_⟩
-    let eq : {a : (Z.O.obj.obj (op W') : Type u) // Z.O.obj.map g.op (evalTop (f n)) * a = a} ≃
-        {a : ((Z.over W).O.obj.obj (op (Over.mk g)) : Type u) //
-          (toGS (f n)).val (op (Over.mk g)) * a = a} :=
-      Equiv.subtypeEquivRight fun a => by
-        rw [map_evalTop]
-        rfl
-    exact (ht (Over.homMk g (by simp) : Over.mk g ⟶ Over.mk (𝟙 W))).comp eq.bijective
+  · exact exists_gen_of_iso_splitObj_restrictMod E F W n (fidem n) (pair n).some
+
+private theorem nonempty_pairedSplitting_of_isStrictlyPerfect (P P' : CochainComplex (Mod Z.O) ℤ)
+    (hP : IsStrictlyPerfect (DCAG.SheafOfModules.Tensor.ringSheaf Z.O) P)
+    (hP' : IsStrictlyPerfect (DCAG.SheafOfModules.Tensor.ringSheaf Z.O) P') (W : Z.C)
+    (h : HomotopyEquiv (HomologicalComplex.mapBifunctor (restrictMod P W) (restrictMod P' W)
+      (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over W).O) (ComplexShape.up ℤ))
+      ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj (SheafOfModules.unit _))) :
+    Nonempty (PairedSplitting P P' W) := by
+  have : PreservesFiniteColimits (ovF Z W) :=
+    DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits (R :=
+      DCAG.SheafOfModules.Tensor.ringSheaf Z.O) W
+  obtain ⟨a, b, hz⟩ := CochainComplex.exists_forall_isZero_X P hP.bounded
+  obtain ⟨a', b', hz'⟩ := CochainComplex.exists_forall_isZero_X P' hP'.bounded
+  exact nonempty_pairedSplitting_of_homotopyEquiv P P' W
+    (fun i => SheafOfModules.isDirectSummandOfFiniteFree_map (ovF Z W) (Iso.refl _) _
+      (hP.termDirectSummand i))
+    (fun i => SheafOfModules.isDirectSummandOfFiniteFree_map (ovF Z W) (Iso.refl _) _
+      (hP'.termDirectSummand i))
+    a b a' b' (fun i hi => (ovF Z W).map_isZero (hz i hi))
+    (fun i hi => (ovF Z W).map_isZero (hz' i hi)) h
 
 /-- **A derived pairing of strictly perfect complexes gives paired splittings on a covering of
 every object.** Let `P`, `P'` be strictly perfect complexes of `O`-modules with `Tot(P ⊗ P')`
@@ -204,10 +232,10 @@ theorem pairedPresieve_mem (P P' : CochainComplex (Mod Z.O) ℤ)
   have hT := DCAG.SheafOfModules.Tensor.isStrictlyPerfect_tensorComplex Z.O P P' hP hP'
   have hO : IsStrictlyPerfect (DCAG.SheafOfModules.Tensor.ringSheaf Z.O) O0 :=
     isStrictlyPerfect_structureSheafComplex Z
-  have := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits (R :=
-    DCAG.SheafOfModules.Tensor.ringSheaf Z.O) U
-  have := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits (R :=
-    DCAG.SheafOfModules.Tensor.ringSheaf Z.O) U
+  have := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits.{u, u, u, u}
+    (R := DCAG.SheafOfModules.Tensor.ringSheaf Z.O) U
+  have := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits.{u, u, u, u}
+    (R := DCAG.SheafOfModules.Tensor.ringSheaf Z.O) U
   have hTU := SheafOfModules.isStrictlyPerfect_map Fo (Iso.refl _) hT
   have hOU := SheafOfModules.isStrictlyPerfect_map Fo (Iso.refl _) hO
   let : HasDerivedCategory (SheafOfModules.{u}
@@ -217,9 +245,6 @@ theorem pairedPresieve_mem (P P' : CochainComplex (Mod Z.O) ℤ)
   refine Z.J.superset_covering ?_ (homotopyEquivSieve_mem Z U hTU hOU φ)
   rintro W f ⟨h⟩
   refine ⟨W, 𝟙 W, f, ?_, Category.id_comp f⟩
-  have : PreservesFiniteColimits (ovF Z W) :=
-    DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits (R :=
-      DCAG.SheafOfModules.Tensor.ringSheaf Z.O) W
   let e1 : (restr Z f).obj ((Fo.mapHomologicalComplex (ComplexShape.up ℤ)).obj T) ≅
       ((DCAG.SheafOfModules.Tensor.tensorComplex (Z.O.over W)).obj (restrictMod P W)).obj
         (restrictMod P' W) :=
@@ -228,15 +253,7 @@ theorem pairedPresieve_mem (P P' : CochainComplex (Mod Z.O) ℤ)
       (HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj (SheafOfModules.unit _) :=
     restrictComplexOverIso f O0 ≪≫
       (HomologicalComplex.singleMapHomologicalComplex (ovF Z W) (ComplexShape.up ℤ) 0).app _
-  obtain ⟨a, b, hz⟩ := CochainComplex.exists_forall_isZero_X P hP.bounded
-  obtain ⟨a', b', hz'⟩ := CochainComplex.exists_forall_isZero_X P' hP'.bounded
-  exact nonempty_pairedSplitting_of_homotopyEquiv P P' W
-    (fun i => SheafOfModules.isDirectSummandOfFiniteFree_map (ovF Z W) (Iso.refl _) _
-      (hP.termDirectSummand i))
-    (fun i => SheafOfModules.isDirectSummandOfFiniteFree_map (ovF Z W) (Iso.refl _) _
-      (hP'.termDirectSummand i))
-    a b a' b' (fun i hi => (ovF Z W).map_isZero (hz i hi))
-    (fun i hi => (ovF Z W).map_isZero (hz' i hi))
+  exact nonempty_pairedSplitting_of_isStrictlyPerfect P P' hP hP' W
     ((HomotopyEquiv.ofIso e1.symm).trans (h.trans (HomotopyEquiv.ofIso e2)))
 
 /-! ### Transporting paired splittings -/
@@ -253,6 +270,51 @@ theorem bijective_app_of_iso {Y : RingedSite.{u, u, u}} {G H : Mod Y.O} (e : G �
     Function.Bijective (e.hom.val.app U) :=
   bijective_val_app_hom e U
 
+/-- A section of a module that acts by `1` or `0` acts in the same way on the image of a section
+under an isomorphism. -/
+theorem smul_eq_ite_of_iso {Y : RingedSite.{u, u, u}} {G H : Mod Y.O} (e : G ≅ H) {U : Y.C}
+    {r : (Y.O.obj.obj (op U) : Type u)} {p : Prop} [Decidable p] (m : H.val.obj (op U))
+    (h : ringSec r • e.inv.val.app (op U) m = if p then e.inv.val.app (op U) m else 0) :
+    ringSec r • m = if p then m else 0 := by
+  have h3 : e.hom.val.app (op U) (e.inv.val.app (op U) m) = m :=
+    congrArg (fun φ : H ⟶ H => φ.val.app (op U) m) e.inv_hom_id
+  have h2 := congrArg (e.hom.val.app (op U)) h
+  rw [(e.hom.val.app _).hom.map_smul, h3] at h2
+  refine h2.trans ?_
+  split_ifs
+  · exact h3
+  · exact map_zero _
+
+/-- The generator over the corners of a paired splitting on the localized site descends. -/
+theorem PairedSplitting.exists_gen_descend {K K' : CochainComplex (Mod Z.O) ℤ} {V : Z.C}
+    {W : Over V}
+    {E E' : CochainComplex (Mod (Z.over V).O) ℤ}
+    (Θ : ∀ k, E.homology k ≅ (ovF Z V).obj (K.homology k))
+    (Θ' : ∀ k, E'.homology k ≅ (ovF Z V).obj (K'.homology k))
+    (A : PairedSplitting (X := Z.over V) E E' W) (n : ℤ) :
+    ∃ t : (pairingTensor K K' n).val.obj (op W.left), ∀ ⦃W' : Z.C⦄ (g : W' ⟶ W.left),
+      Function.Bijective fun c :
+          {a : (Z.O.obj.obj (op W') : Type u) // Z.O.obj.map g.op (A.f n) * a = a} =>
+        ringSec c.1 •
+          ((pairingTensor K K' n).val.map g.op t : (pairingTensor K K' n).val.obj (op W')) := by
+  obtain ⟨t, ht⟩ := A.gen n
+  let ψ : pairingTensor (X := Z.over V) E E' n ≅
+      (ovF Z V).obj (pairingTensor K K' n) :=
+    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over V).O).mapIso
+      (Θ n)).app _ ≪≫
+      ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over V).O).obj _).mapIso
+        (Θ' (-n)) ≪≫ (sheafTensorOverIso Z V (K.homology n) (K'.homology (-n))).symm
+  refine ⟨ψ.hom.val.app (op W) t, fun W' g => ?_⟩
+  let g' : Over.mk (g ≫ W.hom) ⟶ W := Over.homMk g
+  let eq : {a : (Z.O.obj.obj (op W') : Type u) // Z.O.obj.map g.op (A.f n) * a = a} ≃
+      {a : ((Z.over V).O.obj.obj (op (Over.mk (g ≫ W.hom))) : Type u) //
+        (Z.over V).O.obj.map g'.op (A.f n) * a = a} := Equiv.subtypeEquivRight fun a => Iff.rfl
+  refine bijective_of_comp_eq (bijective_app_of_iso ψ (op (Over.mk (g ≫ W.hom))))
+    ((ht g').comp eq.bijective) fun c => ?_
+  exact (congrArg (ringSec c.1 • ·)
+    (PresheafOfModules.naturality_apply ψ.hom.val g'.op t).symm).trans
+    ((ψ.hom.val.app _).hom.map_smul _ _).symm
+
 /-- **A paired splitting on the localized site descends.** A paired splitting over an object `W`
 of `C/V` of two complexes on `(C/V, O|_V)` whose cohomology sheaves are those of `K` and `K'`
 restricted to `C/V` is a paired splitting of `K` and `K'` over `W.left`. -/
@@ -268,57 +330,18 @@ def PairedSplitting.descend {K K' : CochainComplex (Mod Z.O) ℤ} {V : Z.C} {W :
     ortho := A.ortho
     eq_zero := A.eq_zero
     sum_eq_one := A.sum_eq_one
-    smul := fun n k W' g m => by
-      have h := A.smul n k (Over.homMk g : Over.mk (g ≫ W.hom) ⟶ W)
-        ((Θ k).inv.val.app (op (Over.mk (g ≫ W.hom))) m)
-      have h2 := congrArg ((Θ k).hom.val.app (op (Over.mk (g ≫ W.hom)))) h
-      rw [((Θ k).hom.val.app _).hom.map_smul] at h2
-      have h3 : (Θ k).hom.val.app (op (Over.mk (g ≫ W.hom)))
-          ((Θ k).inv.val.app (op (Over.mk (g ≫ W.hom))) m) = m := by
-        change ((Θ k).inv ≫ (Θ k).hom).val.app (op (Over.mk (g ≫ W.hom))) m = m
-        rw [Iso.inv_hom_id]; rfl
-      rw [h3] at h2
-      refine h2.trans ?_
-      split_ifs
-      · exact h3
-      · exact map_zero _
+    smul := fun n k W' g m => smul_eq_ite_of_iso (Θ k)
+      (U := Over.mk (g ≫ W.hom)) m
+      (A.smul n k (Over.homMk g : Over.mk (g ≫ W.hom) ⟶ W) _)
     faithful := fun W' g t ht => A.faithful (Over.homMk g : Over.mk (g ≫ W.hom) ⟶ W) t
       fun k W'' g'' m => by
         refine (bijective_app_of_iso (Θ k) (op W'')).1 ?_
         rw [((Θ k).hom.val.app (op W'')).hom.map_smul, map_zero]
         exact ht k g''.left _
-    smul' := fun n k W' g m => by
-      have h := A.smul' n k (Over.homMk g : Over.mk (g ≫ W.hom) ⟶ W)
-        ((Θ' k).inv.val.app (op (Over.mk (g ≫ W.hom))) m)
-      have h2 := congrArg ((Θ' k).hom.val.app (op (Over.mk (g ≫ W.hom)))) h
-      rw [((Θ' k).hom.val.app _).hom.map_smul] at h2
-      have h3 : (Θ' k).hom.val.app (op (Over.mk (g ≫ W.hom)))
-          ((Θ' k).inv.val.app (op (Over.mk (g ≫ W.hom))) m) = m := by
-        change ((Θ' k).inv ≫ (Θ' k).hom).val.app (op (Over.mk (g ≫ W.hom))) m = m
-        rw [Iso.inv_hom_id]; rfl
-      rw [h3] at h2
-      refine h2.trans ?_
-      split_ifs
-      · exact h3
-      · exact map_zero _
-    gen := fun n => by
-      obtain ⟨t, ht⟩ := A.gen n
-      let ψ : pairingTensor (X := Z.over V) E E' n ≅
-          (ovF Z V).obj (pairingTensor K K' n) :=
-        ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over V).O).mapIso
-          (Θ n)).app _ ≪≫
-          ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over V).O).obj _).mapIso
-            (Θ' (-n)) ≪≫ (sheafTensorOverIso Z V (K.homology n) (K'.homology (-n))).symm
-      refine ⟨ψ.hom.val.app (op W) t, fun W' g => ?_⟩
-      let g' : Over.mk (g ≫ W.hom) ⟶ W := Over.homMk g
-      let eq : {a : (Z.O.obj.obj (op W') : Type u) // Z.O.obj.map g.op (A.f n) * a = a} ≃
-          {a : ((Z.over V).O.obj.obj (op (Over.mk (g ≫ W.hom))) : Type u) //
-            (Z.over V).O.obj.map g'.op (A.f n) * a = a} := Equiv.subtypeEquivRight fun a => Iff.rfl
-      refine bijective_of_comp_eq (bijective_app_of_iso ψ (op (Over.mk (g ≫ W.hom))))
-        ((ht g').comp eq.bijective) fun c => ?_
-      exact (congrArg (ringSec c.1 • ·)
-        (PresheafOfModules.naturality_apply ψ.hom.val g'.op t).symm).trans
-        ((ψ.hom.val.app _).hom.map_smul _ _).symm }
+    smul' := fun n k W' g m => smul_eq_ite_of_iso (Θ' k)
+      (U := Over.mk (g ≫ W.hom)) m
+      (A.smul' n k (Over.homMk g : Over.mk (g ≫ W.hom) ⟶ W) _)
+    gen := A.exists_gen_descend Θ Θ' }
 
 end AlgebraicGeometry.RingedSite.InvertibleDerived
 

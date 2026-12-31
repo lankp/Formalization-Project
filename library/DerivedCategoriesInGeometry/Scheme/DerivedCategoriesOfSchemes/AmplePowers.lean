@@ -158,7 +158,7 @@ noncomputable instance instCommShiftQuasiCoherentTensorRight (M : quasiCoherentD
   Functor.CommShift.ofIso (quasiCoherentTensorRightIso M) ℤ
 
 /-- The functor `- ⊗ᴸ M` on `D_QCoh(𝒪_X)` is exact. -/
-instance isTriangulated_quasiCoherentTensorRight (M : quasiCoherentDerivedCategory X) :
+instance instIsTriangulatedQuasiCoherentTensorRight (M : quasiCoherentDerivedCategory X) :
     (tensorRight M).IsTriangulated :=
   have := Functor.CommShift.ofIso_compatibility (quasiCoherentTensorRightIso M) ℤ
   Functor.isTriangulated_of_iso (quasiCoherentTensorRightIso M)
@@ -201,7 +201,7 @@ theorem isCompactObject_tensorPowQCoh [CompactSpace X] [QuasiSeparatedSpace X] (
       (DCAG.Algebraization.isFiniteLocallyFree_tensorPowModule L a))
 
 /-- `D_QCoh(𝒪_X)` has small groups of morphisms. -/
-instance locallySmall_quasiCoherentDerivedCategory :
+instance instLocallySmallQuasiCoherentDerivedCategory :
     LocallySmall.{u} (quasiCoherentDerivedCategory X) := by
   have := SheafOfModules.isGrothendieckAbelianU.{u, u, u} X.ringCatSheaf
   have : LocallySmall.{u} (DerivedCategory X.Modules) :=

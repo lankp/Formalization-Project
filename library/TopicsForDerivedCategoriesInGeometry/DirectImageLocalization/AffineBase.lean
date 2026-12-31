@@ -60,7 +60,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {W : AlgebraicSpaces B S hS}
   {U : BigFppfOver B S hS} [IsAffine ((toScheme B S hS).obj U)]
@@ -140,7 +139,7 @@ theorem isZero_moduleHigherPushforward_iff_subsingleton (q : W ⟶ Affine.space 
     IsZero (moduleHigherPushforward B S hS q (SheafOfModules.unit _) i) ↔
       Subsingleton (structureObj W ⟶ (structureObj W)⟦(i : ℤ)⟧) := by
   obtain ⟨⟨e⟩, h⟩ := Affine.nonempty_push_iso_and_cohomology_iso U q hqc hqs (structureObj W)
-    (Dqc_structureObj W)
+    (dqc_structureObj W)
   obtain ⟨⟨φ⟩, ⟨ψ⟩⟩ := h i
   obtain ⟨-, -, -, ⟨χ⟩⟩ := Affine.nonempty_homology_iso U e i
   refine (moduleHigherPushforwardIso q _ i).isZero_iff.trans

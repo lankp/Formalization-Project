@@ -50,7 +50,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -94,11 +93,11 @@ theorem mem_equivalenceLocus_iff_exists {K : D B S hS (pullback f₁ f₂)} {p :
 
 end Definitions
 
-instance isTriangulated_perfDbCoh (X : AlgebraicSpaces B S hS) : (perfDbCoh X).IsTriangulated :=
+instance instIsTriangulatedPerfDbCoh (X : AlgebraicSpaces B S hS) : (perfDbCoh X).IsTriangulated :=
   have : (Perf X).IsClosedUnderIsomorphisms := perfectProperty_isClosedUnderIsomorphisms X
   inferInstance
 
-instance isStableUnderRetracts_perfDbCoh (X : AlgebraicSpaces B S hS) :
+instance instIsStableUnderRetractsPerfDbCoh (X : AlgebraicSpaces B S hS) :
     (perfDbCoh X).IsStableUnderRetracts :=
   have : (Perf X).IsStableUnderRetracts := perfectProperty_isStableUnderRetracts X
   ⟨fun r h ↦ (Perf X).prop_of_retract (r.map (DbCoh X).ι) h⟩
@@ -122,7 +121,7 @@ variable {Y₁ Y₂ : AlgebraicSpaces B S hS} (F : D B S hS Y₁ ⥤ D B S hS Y�
 instance instCommShiftDbCohMap : (dbCohMap F hb).CommShift ℤ :=
   ObjectProperty.commShiftLift _ _ _
 
-instance isTriangulated_dbCohMap : (dbCohMap F hb).IsTriangulated :=
+instance instIsTriangulatedDbCohMap : (dbCohMap F hb).IsTriangulated :=
   ObjectProperty.isTriangulated_lift _ _ _
 
 /-- The functor `D_sg(Y₁) ⥤ D_sg(Y₂)` induced by an exact functor on the derived categories that
@@ -143,7 +142,7 @@ def toDsgCompDsgMapIso : toDsg Y₁ ⋙ dsgMap F hb hp ≅ dbCohMap F hb ⋙ toD
 instance instCommShiftDsgMap : (dsgMap F hb hp).CommShift ℤ :=
   Functor.instCommShiftMapVerdierQuotient _ _ _ _
 
-instance isTriangulated_dsgMap : (dsgMap F hb hp).IsTriangulated :=
+instance instIsTriangulatedDsgMap : (dsgMap F hb hp).IsTriangulated :=
   Functor.isTriangulated_mapVerdierQuotient _ _ _ _
 
 include hb hp in

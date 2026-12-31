@@ -84,9 +84,6 @@ def globalSectionsUliftIso :
 
 section Derived
 
--- The derived functors below are those for the abelian structure of Mathlib.
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable [HasSheafify J AddCommGrpCat.{max v r}] [J.WEqualsLocallyBijective AddCommGrpCat.{max v r}]
   [HasSeparator (SheafOfModules.{max v r} R)] [HasInjectiveResolutions (SheafOfModules.{max v r} R)]
   [HasSheafify J AddCommGrpCat.{max u v r t}]

@@ -163,6 +163,57 @@ private lemma exists_isLocalization_tensorProduct {X Y Y' : Scheme.{u}} (f : X �
     simp only [wQ, pullback.lift_snd, pullback.map]
     exact pullbackSpecIso_inv_snd_assoc ..
 
+/-- Two ring maps that agree on `R` factor through the tensor product over `R`. -/
+private lemma exists_ringHom_tensorProduct {R A B C : Type*} [CommRing R] [CommRing A] [CommRing B]
+    [CommRing C] [Algebra R A] [Algebra R B] (α : A →+* C) (β : B →+* C)
+    (h : α.comp (algebraMap R A) = β.comp (algebraMap R B)) :
+    ∃ φ : TensorProduct R A B →+* C, φ.comp Algebra.TensorProduct.includeLeftRingHom = α ∧
+      φ.comp Algebra.TensorProduct.includeRight.toRingHom = β :=
+  letI : Algebra R C := (α.comp (algebraMap R A)).toAlgebra
+  let a : A →ₐ[R] C := { α with commutes' _ := rfl }
+  let b : B →ₐ[R] C := { β with commutes' r := (DFunLike.congr_fun h r).symm }
+  ⟨(Algebra.TensorProduct.lift a b fun _ _ ↦ .all _ _).toRingHom,
+    congrArg AlgHom.toRingHom (Algebra.TensorProduct.lift_comp_includeLeft a b fun _ _ ↦ .all _ _),
+    congrArg AlgHom.toRingHom
+      (Algebra.TensorProduct.lift_comp_includeRight a b fun _ _ ↦ .all _ _)⟩
+
+/-- In the situation of `exists_isLocalization_tensorProduct`, ring maps from `A` and `B` to the
+local ring of `X ×_Y Y'` at `x` that agree on `R` and are compatible with the projections factor
+through a localization of `A ⊗[R] B`. -/
+private lemma exists_ringHom_isLocalization_tensorProduct {X Y Y' : Scheme.{u}} (f : X ⟶ Y)
+    (g : Y' ⟶ Y) {R A B : Type u} [CommRing R] [CommRing A] [CommRing B] [Algebra R A] [Algebra R B]
+    (u : Spec (.of A) ⟶ X) (v : Spec (.of B) ⟶ Y') (i : Spec (.of R) ⟶ Y) [Mono i] [Flat u] [Flat v]
+    [IsPreimmersion u] [IsPreimmersion v]
+    (hu : Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ i = u ≫ f)
+    (hv : Spec.map (CommRingCat.ofHom (algebraMap R B)) ≫ i = v ≫ g) (x : ↥(pullback f g))
+    (α : A →+* (pullback f g).presheaf.stalk x) (β : B →+* (pullback f g).presheaf.stalk x)
+    (h : α.comp (algebraMap R A) = β.comp (algebraMap R B))
+    (hl : Spec.map (CommRingCat.ofHom α) ≫ u =
+      (pullback f g).fromSpecStalk x ≫ pullback.fst f g)
+    (hr : Spec.map (CommRingCat.ofHom β) ≫ v =
+      (pullback f g).fromSpecStalk x ≫ pullback.snd f g) :
+    ∃ φ : TensorProduct R A B →+* (pullback f g).presheaf.stalk x,
+      φ.comp Algebra.TensorProduct.includeLeftRingHom = α ∧
+      φ.comp Algebra.TensorProduct.includeRight.toRingHom = β ∧
+      letI := φ.toAlgebra
+      ∃ M : Submonoid (TensorProduct R A B),
+        IsLocalization M ((pullback f g).presheaf.stalk x) := by
+  obtain ⟨φ, rfl, rfl⟩ := exists_ringHom_tensorProduct α β h
+  exact ⟨φ, rfl, rfl, exists_isLocalization_tensorProduct f g u v i hu hv x φ hl hr⟩
+
+/-- The maps from the local ring of `Y` to that of `X ×_Y Y'` through `X` and through `Y'` agree. -/
+private lemma stalkMap_fst_eq_stalkMap_snd {X Y Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y)
+    (x : ↥(pullback f g)) :
+    ((pullback.fst f g).stalkMap x).hom.comp (f.stalkMap _).hom =
+      ((pullback.snd f g).stalkMap x).hom.comp (eqToHom (congrArg Y.presheaf.stalk
+        (congrArg (fun k : pullback f g ⟶ Y ↦ k.base x) pullback.condition)) ≫
+          g.stalkMap _).hom := by
+  have e := Scheme.Hom.stalkMap_congr_hom
+    (pullback.fst f g ≫ f) (pullback.snd f g ≫ g) pullback.condition x
+  rw [stalkCongr_of_eq Y.presheaf (congrArg (fun k : pullback f g ⟶ Y ↦ k.base x)
+    pullback.condition), Scheme.Hom.stalkMap_comp, Scheme.Hom.stalkMap_comp] at e
+  exact congrArg CommRingCat.Hom.hom (e.trans (Category.assoc _ _ _).symm)
+
 /-- The local ring of a fibre product at a point is a localization of the tensor product of the
 local rings at its images. -/
 theorem pullback_stalk_isLocalization
@@ -185,82 +236,25 @@ theorem pullback_stalk_isLocalization
       letI : Algebra (TensorProduct R A B) C := φ.toAlgebra
       ∃ M : Submonoid (TensorProduct R A B), IsLocalization M C := by
   dsimp only
-  let : Algebra (Y.presheaf.stalk ((pullback.fst f g ≫ f).base x'))
-      (X.presheaf.stalk ((pullback.fst f g).base x')) :=
-    (f.stalkMap ((pullback.fst f g).base x')).hom.toAlgebra
-  let : Algebra (Y.presheaf.stalk ((pullback.fst f g ≫ f).base x'))
-      (Y'.presheaf.stalk ((pullback.snd f g).base x')) :=
-    ((eqToHom (congrArg Y.presheaf.stalk
-        (congrArg (fun k : pullback f g ⟶ Y ↦ k.base x')
-          pullback.condition))) ≫
-      g.stalkMap ((pullback.snd f g).base x')).hom.toAlgebra
-  let : Algebra _ _ := ((pullback.fst f g ≫ f).stalkMap x').hom.toAlgebra
-  let a : X.presheaf.stalk ((pullback.fst f g).base x') →ₐ[
-      Y.presheaf.stalk ((pullback.fst f g ≫ f).base x')]
-      (pullback f g).presheaf.stalk x' :=
-    AlgHom.mk' ((pullback.fst f g).stalkMap x').hom (by
-    intro r z
-    change ((pullback.fst f g).stalkMap x').hom
-        ((f.stalkMap _).hom r * z) =
-      (((pullback.fst f g ≫ f).stalkMap x').hom r) *
-        ((pullback.fst f g).stalkMap x').hom z
-    rw [map_mul]
-    congr 1
-    exact DFunLike.congr_fun
-      (congrArg CommRingCat.Hom.hom
-        (Scheme.Hom.stalkMap_comp (pullback.fst f g) f x')) r |>.symm)
-  let b : Y'.presheaf.stalk ((pullback.snd f g).base x') →ₐ[
-      Y.presheaf.stalk ((pullback.fst f g ≫ f).base x')]
-      (pullback f g).presheaf.stalk x' :=
-    AlgHom.mk' ((pullback.snd f g).stalkMap x').hom (by
-    intro r z
-    change ((pullback.snd f g).stalkMap x').hom
-        ((((eqToHom _) ≫ g.stalkMap _).hom r) * z) =
-      (((pullback.fst f g ≫ f).stalkMap x').hom r) *
-        ((pullback.snd f g).stalkMap x').hom z
-    rw [map_mul]
-    congr 1
-    change (((eqToHom _) ≫ g.stalkMap _ ≫
-      (pullback.snd f g).stalkMap x').hom r) =
-        ((pullback.fst f g ≫ f).stalkMap x').hom r
-    have e := (Scheme.Hom.stalkMap_congr_hom
-      (pullback.fst f g ≫ f) (pullback.snd f g ≫ g)
-        pullback.condition x').symm
-    rw [stalkCongr_of_eq Y.presheaf (congrArg (fun k : pullback f g ⟶ Y ↦ k.base x')
-      pullback.condition), Scheme.Hom.stalkMap_comp] at e
-    exact DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp e) r)
-  let φ : TensorProduct _ _ _ →+* _ :=
-    (Algebra.TensorProduct.lift a b fun _ _ ↦ .all _ _).toRingHom
-  have hleft : φ.comp Algebra.TensorProduct.includeLeftRingHom =
-      ((pullback.fst f g).stalkMap x').hom :=
-    congrArg AlgHom.toRingHom
-      (Algebra.TensorProduct.lift_comp_includeLeft a b fun _ _ ↦ .all _ _)
-  have hright : φ.comp Algebra.TensorProduct.includeRight.toRingHom =
-      ((pullback.snd f g).stalkMap x').hom :=
-    congrArg AlgHom.toRingHom
-      (Algebra.TensorProduct.lift_comp_includeRight a b fun _ _ ↦ .all _ _)
-  have := flat_fromSpecStalk X ((pullback.fst f g).base x')
-  have := flat_fromSpecStalk Y' ((pullback.snd f g).base x')
   let R := Y.presheaf.stalk ((pullback.fst f g ≫ f).base x')
   let A := X.presheaf.stalk ((pullback.fst f g).base x')
   let B := Y'.presheaf.stalk ((pullback.snd f g).base x')
-  let i : Spec (.of R) ⟶ Y := Y.fromSpecStalk ((pullback.fst f g ≫ f).base x')
-  let u : Spec (.of A) ⟶ X := X.fromSpecStalk ((pullback.fst f g).base x')
-  let v : Spec (.of B) ⟶ Y' := Y'.fromSpecStalk ((pullback.snd f g).base x')
-  have hu : Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ i = u ≫ f :=
-    Scheme.SpecMap_stalkMap_fromSpecStalk f
-  have hv : Spec.map (CommRingCat.ofHom (algebraMap R B)) ≫ i = v ≫ g :=
-    specMap_eqToHom_stalkMap_fromSpecStalk g _
-      (congrArg (fun k : pullback f g ⟶ Y ↦ k.base x') pullback.condition)
-  have hl : Spec.map (CommRingCat.ofHom (φ.comp Algebra.TensorProduct.includeLeftRingHom)) ≫ u =
-      (pullback f g).fromSpecStalk x' ≫ pullback.fst f g := by
-    rw [hleft]
-    exact Scheme.SpecMap_stalkMap_fromSpecStalk (pullback.fst f g)
-  have hr : Spec.map (CommRingCat.ofHom (φ.comp Algebra.TensorProduct.includeRight.toRingHom)) ≫ v =
-      (pullback f g).fromSpecStalk x' ≫ pullback.snd f g := by
-    rw [hright]
-    exact Scheme.SpecMap_stalkMap_fromSpecStalk (pullback.snd f g)
-  exact ⟨φ, hleft, hright,
-    exists_isLocalization_tensorProduct (R := R) (A := A) (B := B) f g u v i hu hv x' φ hl hr⟩
+  have h : (pullback.fst f g ≫ f).base x' = (pullback.snd f g ≫ g).base x' :=
+    congrArg (fun k : pullback f g ⟶ Y ↦ k.base x') pullback.condition
+  let : Algebra R A := (f.stalkMap ((pullback.fst f g).base x')).hom.toAlgebra
+  let : Algebra R B := (eqToHom (congrArg Y.presheaf.stalk h) ≫
+    g.stalkMap ((pullback.snd f g).base x')).hom.toAlgebra
+  have := flat_fromSpecStalk X ((pullback.fst f g).base x')
+  have := flat_fromSpecStalk Y' ((pullback.snd f g).base x')
+  have hu : Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ Y.fromSpecStalk _ =
+      X.fromSpecStalk _ ≫ f := Scheme.SpecMap_stalkMap_fromSpecStalk f
+  have hv : Spec.map (CommRingCat.ofHom (algebraMap R B)) ≫ Y.fromSpecStalk _ =
+      Y'.fromSpecStalk _ ≫ g := specMap_eqToHom_stalkMap_fromSpecStalk g _ h
+  have hc : ((pullback.fst f g).stalkMap x').hom.comp (algebraMap R A) =
+      ((pullback.snd f g).stalkMap x').hom.comp (algebraMap R B) :=
+    stalkMap_fst_eq_stalkMap_snd f g x'
+  exact exists_ringHom_isLocalization_tensorProduct (R := R) (A := A) (B := B) f g
+    _ _ _ hu hv x' _ _ hc (Scheme.SpecMap_stalkMap_fromSpecStalk (pullback.fst f g))
+    (Scheme.SpecMap_stalkMap_fromSpecStalk (pullback.snd f g))
 
 end AlgebraicGeometry.BaseChangeStalk

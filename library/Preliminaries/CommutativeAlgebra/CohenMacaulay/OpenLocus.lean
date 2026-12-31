@@ -541,6 +541,28 @@ private theorem isMaximalCohenMacaulay_fiberRing_of_mem_minimalPrimes (R : Type*
   have : q.map (Ideal.Quotient.mk I) ∈ minimalPrimes (S ⧸ I) := hmap ▸ hm
   exact isMaximalCohenMacaulay_localization_of_mem_minimalPrimes _ this
 
+private theorem flat_atPrime_iff_isMaximalCohenMacaulay_comap
+    (R : Type*) {S : Type*} [CommRing R] [CommRing S] [Algebra R S] {d : ℕ} (g : S)
+    [Algebra (MvPolynomial (Fin d) R) (Localization.Away g)]
+    [IsScalarTower R (MvPolynomial (Fin d) R) (Localization.Away g)]
+    [Algebra.QuasiFinite (MvPolynomial (Fin d) R) (Localization.Away g)]
+    [Module.Flat R (Localization.Away g)] [Algebra.FinitePresentation R (Localization.Away g)]
+    (r : PrimeSpectrum (Localization.Away g)) :
+    r ∈ {r : PrimeSpectrum (Localization.Away g) |
+      Module.Flat (MvPolynomial (Fin d) R) (Localization.AtPrime r.asIdeal)} ↔
+      Module.IsMaximalCohenMacaulay
+          (Localization.AtPrime ((PrimeSpectrum.comap (algebraMap S _) r).asIdeal.map
+            (Ideal.Quotient.mk (((PrimeSpectrum.comap (algebraMap S _) r).asIdeal.under R).map
+              (algebraMap R S)))))
+          (Localization.AtPrime ((PrimeSpectrum.comap (algebraMap S _) r).asIdeal.map
+            (Ideal.Quotient.mk (((PrimeSpectrum.comap (algebraMap S _) r).asIdeal.under R).map
+              (algebraMap R S))))) ∧
+        Algebra.relativeDimensionAt R (PrimeSpectrum.comap (algebraMap S _) r).asIdeal = d := by
+  rw [Set.mem_ofPred_eq, flat_localization_iff, Nat.card_fin]
+  have hrel := Algebra.relativeDimensionAt_comap_eq (R := R) g (Localization.Away g) r.asIdeal
+  exact and_congr (isMaximalCohenMacaulay_fiberRing_comap_iff R (Submonoid.powers g) _
+    r.asIdeal).symm ⟨fun h ↦ hrel.trans h, fun h ↦ hrel.symm.trans h⟩
+
 /-- **Stacks 00RH.** Let `R → S` be flat of finite presentation and let `d ≥ 0`. The set of primes
 `𝔮` of `S` such that, with `𝔭 = R ∩ 𝔮`, the fibre ring `S_𝔮/𝔭S_𝔮` is Cohen–Macaulay and
 `dim_𝔮(S/R) = d` is open in `Spec S`. -/
@@ -578,20 +600,7 @@ theorem Algebra.isOpen_setOf_isMaximalCohenMacaulay_fiber_and_relativeDimensionA
   have hemb := PrimeSpectrum.localization_away_isOpenEmbedding (Localization.Away g) g
   obtain ⟨qT, rfl⟩ : q ∈ Set.range (PrimeSpectrum.comap (algebraMap S (Localization.Away g))) := by
     rwa [PrimeSpectrum.localization_away_comap_range (Localization.Away g) g]
-  have key : ∀ r : PrimeSpectrum (Localization.Away g), r ∈ U ↔
-      Module.IsMaximalCohenMacaulay
-          (Localization.AtPrime ((PrimeSpectrum.comap (algebraMap S _) r).asIdeal.map
-            (Ideal.Quotient.mk (((PrimeSpectrum.comap (algebraMap S _) r).asIdeal.under R).map
-              (algebraMap R S)))))
-          (Localization.AtPrime ((PrimeSpectrum.comap (algebraMap S _) r).asIdeal.map
-            (Ideal.Quotient.mk (((PrimeSpectrum.comap (algebraMap S _) r).asIdeal.under R).map
-              (algebraMap R S))))) ∧
-        Algebra.relativeDimensionAt R (PrimeSpectrum.comap (algebraMap S _) r).asIdeal = d := by
-    intro r
-    rw [Set.mem_ofPred_eq, flat_localization_iff, Nat.card_fin]
-    have hrel := Algebra.relativeDimensionAt_comap_eq (R := R) g (Localization.Away g) r.asIdeal
-    exact and_congr (isMaximalCohenMacaulay_fiberRing_comap_iff R (Submonoid.powers g) _
-      r.asIdeal).symm ⟨fun h ↦ hrel.trans h, fun h ↦ hrel.symm.trans h⟩
+  have key := flat_atPrime_iff_isMaximalCohenMacaulay_comap (d := d) R g
   exact ⟨PrimeSpectrum.comap (algebraMap S (Localization.Away g)) '' U,
     fun x ⟨r, hr, hrx⟩ ↦ hrx ▸ (key r).mp hr, hemb.isOpenMap _ hU,
     ⟨qT, (key qT).mpr ⟨hCM, hdim⟩, rfl⟩⟩

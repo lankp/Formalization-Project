@@ -10,6 +10,7 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CoheratorQuasiInverse
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ComparisonAffine
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ComparisonEquivalence
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedCoherator
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SupportedDerivedModules
 public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLifting
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
@@ -29,7 +30,6 @@ number of affine opens that cover the support.
 
 ## Main definitions
 
-* `DCAG.DerivedQCoh.schemeDerivedCoherator`: the derived coherator of a scheme.
 * `DCAG.DerivedQCoh.mapDerivedCategoryCoheratorAdjunction`: the derived coherator adjunction
   `ι_* ⊣ RQ_X`.
 * `DCAG.DerivedQCoh.homotopyUnitOfCochainUnit`: a derivation unit on the cochain complexes read on
@@ -225,32 +225,22 @@ open DCAG.Injectives.KInjectiveResolution (hasRightDerivedFunctor_mapHomological
 variable (X : Scheme.{u}) [HasDerivedCategory.{w} (SheafOfModules.{u} X.ringCatSheaf)]
   [HasDerivedCategory.{w} (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory]
 
-/-- The derived coherator of a scheme: the total right derived functor of the coherator
-`Q_X : Mod(𝒪_X) ⥤ QCoh(𝒪_X)` of [Stacks, Tag 077P]. -/
-def schemeDerivedCoherator :
-    DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) ⥤
-      DerivedCategory (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory :=
-  haveI := hasRightDerivedFunctor_mapHomologicalComplex_comp_Q (modulesCoherator X)
-  ((modulesCoherator X).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-    DerivedCategory.Q).totalRightDerived DerivedCategory.Q
-      (HomologicalComplex.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ))
-
-/-- The derivation unit of `DCAG.DerivedQCoh.schemeDerivedCoherator`: the canonical comparison
+/-- The derivation unit of `DCAG.DerivedQCoh.derivedCoheratorOfScheme`: the canonical comparison
 from degreewise application of the coherator to its derived functor. -/
 def schemeDerivedCoheratorUnit :
     (modulesCoherator X).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         DerivedCategory.Q
           (C := (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory) ⟶
-      DerivedCategory.Q (C := SheafOfModules.{u} X.ringCatSheaf) ⋙ schemeDerivedCoherator.{w} X :=
+      DerivedCategory.Q (C := SheafOfModules.{u} X.ringCatSheaf) ⋙ derivedCoheratorOfScheme.{w} X :=
   haveI := hasRightDerivedFunctor_mapHomologicalComplex_comp_Q (modulesCoherator X)
   ((modulesCoherator X).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
     DerivedCategory.Q).totalRightDerivedUnit DerivedCategory.Q
       (HomologicalComplex.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ))
 
-/-- `DCAG.DerivedQCoh.schemeDerivedCoherator` is a total right derived functor of the coherator,
+/-- `DCAG.DerivedQCoh.derivedCoheratorOfScheme` is a total right derived functor of the coherator,
 which is the universal property characterising it. -/
 instance schemeDerivedCoherator_isRightDerivedFunctor :
-    (schemeDerivedCoherator.{w} X).IsRightDerivedFunctor (schemeDerivedCoheratorUnit.{w} X)
+    (derivedCoheratorOfScheme.{w} X).IsRightDerivedFunctor (schemeDerivedCoheratorUnit.{w} X)
       (HomologicalComplex.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ)) :=
   haveI := hasRightDerivedFunctor_mapHomologicalComplex_comp_Q (modulesCoherator X)
   inferInstanceAs ((((modulesCoherator X).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
@@ -267,8 +257,8 @@ instance schemeDerivedCoherator_isRightDerivedFunctor :
 coherator ([Stacks, Tag 09T5]). -/
 def mapDerivedCategoryCoheratorAdjunction :
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapDerivedCategory ⊣
-      schemeDerivedCoherator.{w} X :=
-  (derivedCoheratorAdjunction X (schemeDerivedCoherator.{w} X)
+      derivedCoheratorOfScheme.{w} X :=
+  (derivedCoheratorAdjunction X (derivedCoheratorOfScheme.{w} X)
       (schemeDerivedCoheratorUnit.{w} X)).ofNatIsoLeft
     (derivedFunctorOfExactIsoMapDerivedCategory (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι)
 
@@ -281,7 +271,7 @@ private theorem isEquivalence_of_isIso_counit_app_of_derivedCategoryB
     (derivedQuasicoherentComparison.{w} X).IsEquivalence := by
   let J := (DerivedCategoryB.derivedCategoryB
     (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι
-  let a : derivedQuasicoherentComparison.{w} X ⊣ J ⋙ schemeDerivedCoherator.{w} X :=
+  let a : derivedQuasicoherentComparison.{w} X ⊣ J ⋙ derivedCoheratorOfScheme.{w} X :=
     (mapDerivedCategoryCoheratorAdjunction.{w} X).restrictFullyFaithful
       (Functor.FullyFaithful.id _) (Functor.FullyFaithful.ofFullyFaithful J)
       (Functor.leftUnitor _ ≪≫ (derivedQuasicoherentComparisonCompι.{w} X).symm)
@@ -304,9 +294,9 @@ sides are then zero objects, and every morphism between zero objects is invertib
 private theorem isIso_coheratorCounit_app_of_isZero
     (E : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf)) (hE : IsZero E) :
     IsIso ((mapDerivedCategoryCoheratorAdjunction.{w} X).counit.app E) :=
-  let : (schemeDerivedCoherator.{w} X).Additive :=
+  let : (derivedCoheratorOfScheme.{w} X).Additive :=
     (mapDerivedCategoryCoheratorAdjunction.{w} X).right_adjoint_additive
-  ((schemeDerivedCoherator.{w} X ⋙
+  ((derivedCoheratorOfScheme.{w} X ⋙
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapDerivedCategory).map_isZero hE).isIso hE _
 
 /-- The counit of the derived coherator adjunction is invertible at the first vertex of a
@@ -317,15 +307,15 @@ private theorem isIso_coheratorCounit_app₁_of_app₂₃
     (h₂ : IsIso ((mapDerivedCategoryCoheratorAdjunction.{w} X).counit.app T.obj₂))
     (h₃ : IsIso ((mapDerivedCategoryCoheratorAdjunction.{w} X).counit.app T.obj₃)) :
     IsIso ((mapDerivedCategoryCoheratorAdjunction.{w} X).counit.app T.obj₁) := by
-  let : (schemeDerivedCoherator.{w} X).CommShift ℤ :=
+  let : (derivedCoheratorOfScheme.{w} X).CommShift ℤ :=
     (mapDerivedCategoryCoheratorAdjunction.{w} X).rightAdjointCommShift ℤ
   let : (mapDerivedCategoryCoheratorAdjunction.{w} X).CommShift ℤ :=
     (mapDerivedCategoryCoheratorAdjunction.{w} X).commShift_of_leftAdjoint ℤ
-  let : (schemeDerivedCoherator.{w} X).IsTriangulated :=
+  let : (derivedCoheratorOfScheme.{w} X).IsTriangulated :=
     (mapDerivedCategoryCoheratorAdjunction.{w} X).isTriangulated_rightAdjoint
-  let : (schemeDerivedCoherator.{w} X).Additive :=
+  let : (derivedCoheratorOfScheme.{w} X).Additive :=
     (mapDerivedCategoryCoheratorAdjunction.{w} X).right_adjoint_additive
-  exact isIso_app₁_of_isIso_app₂₃ (schemeDerivedCoherator.{w} X ⋙
+  exact isIso_app₁_of_isIso_app₂₃ (derivedCoheratorOfScheme.{w} X ⋙
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapDerivedCategory) (𝟭 _)
     (mapDerivedCategoryCoheratorAdjunction.{w} X).counit T hT h₂ h₃
 
@@ -436,7 +426,7 @@ private def derivedQuasicoherentRestrictCompιIso :
 modules followed by derived restriction, and a right adjoint is unique up to a unique natural
 isomorphism. -/
 private def derivedCoheratorPushforwardIso :
-    Rj ⋙ schemeDerivedCoherator.{w} X ≅ schemeDerivedCoherator.{w} U.toScheme ⋙ Φ :=
+    Rj ⋙ derivedCoheratorOfScheme.{w} X ≅ derivedCoheratorOfScheme.{w} U.toScheme ⋙ Φ :=
   ((mapDerivedCategoryCoheratorAdjunction.{w} X).comp
       (derivedModulesRestrictAdjunction U Rj ηj)).rightAdjointUniq
     (((derivedQuasicoherentRestrictAdjunction U Φ ηΦ).comp
@@ -467,9 +457,9 @@ private theorem isIso_coheratorCounit_derivedPushforward (hU : IsAffineOpen U)
     (derivedQuasicoherentPushforwardFullyFaithful U Φ ηΦ)
     (Functor.FullyFaithful.ofFullyFaithful (JU ⋙ Rj))
     (Functor.isoWhiskerLeft Φ (derivedQuasicoherentComparisonCompι.{w} X).symm ≪≫ e)
-    (Functor.associator JU Rj (schemeDerivedCoherator.{w} X) ≪≫
+    (Functor.associator JU Rj (derivedCoheratorOfScheme.{w} X) ≪≫
       Functor.isoWhiskerLeft JU (derivedCoheratorPushforwardIso U Rj ηj Φ ηΦ) ≪≫
-      (Functor.associator JU (schemeDerivedCoherator.{w} U.toScheme) Φ).symm) E
+      (Functor.associator JU (derivedCoheratorOfScheme.{w} U.toScheme) Φ).symm) E
 
 end Counit
 

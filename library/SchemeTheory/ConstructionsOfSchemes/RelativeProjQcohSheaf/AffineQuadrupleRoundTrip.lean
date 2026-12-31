@@ -49,6 +49,7 @@ map.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite
+open DCAG.SectionProduct (hStruct)
 open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry
 open DCAG.RingedSpace
@@ -377,16 +378,16 @@ theorem powCompare_one_comp_onePowIso (M : T.Modules)
     (powCompare M 1).hom ≫ (onePowIso M).hom = (unitorPow M).hom := by
   let : (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u}
       ⟨T.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (T.presheaf) (forget₂ CommRingCat RingCat)
-        ((CoherentMulSections.hStruct T))⟩).flip.obj (M))).IsEquivalence :=
+        ((hStruct T))⟩).flip.obj (M))).IsEquivalence :=
     DCAG.SheafOfModules.isEquivalence_tensorRightFunctor_of_isInvertible
-      T.presheaf (CoherentMulSections.hStruct T) M
+      T.presheaf (hStruct T) M
   have h2 := DCAG.SheafOfModules.Invertible.natTensorPowCompare_one_comp_tensorPowerOneIso
-    T.presheaf (CoherentMulSections.hStruct T) M
+    T.presheaf (hStruct T) M
   have h3 := AlgebraicGeometry.leftUnitor_sheafOfModulesMonoidal_hom
-    T.presheaf (CoherentMulSections.hStruct T) M
+    T.presheaf (hStruct T) M
   have hw := (MonoidalCategory.whiskerRightIso
     (AlgebraicGeometry.SheafOfModules.unitIso T.presheaf
-      (CoherentMulSections.hStruct T)) M).hom_inv_id
+      (hStruct T)) M).hom_inv_id
   exact comp_comp_of_retraction h2 h3 hw
 
 /-- The form of `powCompare_one_comp_onePowIso` on global sections. -/

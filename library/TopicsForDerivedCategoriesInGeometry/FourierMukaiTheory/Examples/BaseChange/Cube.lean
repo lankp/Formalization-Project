@@ -56,7 +56,6 @@ open _root_.CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry Algebr
 open DCAG.BaseChange
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -72,7 +71,7 @@ theorem isIso_beta_app_of_isFlat_nonVacuity (X : AlgebraicSpaces B S hS) :
       AlgebraicSpace.Dqc X (zeroObj X) :=
   ⟨isFlat_id B S hS X.2, isQuasiCompact_of_isIso B S hS (𝟙 X.1),
     isQuasiSeparated_of_mono B S hS (𝟙 X.1) inferInstance, isQuasiCompact_of_isIso B S hS (𝟙 X.1),
-    isQuasiSeparated_of_mono B S hS (𝟙 X.1) inferInstance, AlgebraicSpace.Dqc_of_isZero
+    isQuasiSeparated_of_mono B S hS (𝟙 X.1) inferInstance, AlgebraicSpace.dqc_of_isZero
       (isZero_zeroObj X)⟩
 
 /-- The cube of identities of a Noetherian algebraic space `X` satisfies the hypotheses of

@@ -8,7 +8,6 @@ this library needs; names of modules.
 module
 
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category

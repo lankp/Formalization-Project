@@ -58,7 +58,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
 public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkColimits
 public import Preliminaries.ModulesOnSites.Sheaf.StalkSemilinearComparison
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsSelfIso
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedRestrictScalarsComp

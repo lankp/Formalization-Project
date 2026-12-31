@@ -102,6 +102,74 @@ private theorem isStableUnderBaseChange_inverseImage_isOpenImmersion
   change AlgebraicGeometry.IsOpenImmersion (BigFppfOver.toScheme B S hS |>.map _)
   exact MorphismProperty.IsStableUnderBaseChange.of_isPullback (hpb.map _) hg
 
+private theorem isEtale_of_isEtale_comp_baseMap_aux1 {B : AlgebraicGeometry.BigFppfSite.{u}}
+    {S : Scheme.{u}} (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
+    {U : AlgebraicGeometry.BigFppfOver B S hS} {p : yoneda.obj U ⟶
+      (finiteOpenSubspacePresheaf B S hS f).toFunctor} (hrep : yoneda.relativelyRepresentable p)
+    (Q : BigFppfOver B S hS ⥤ Scheme) {g : (finiteOpenSubspacePresheaf B S hS f).toFunctor ⟶ Y.obj}
+    {P' : yoneda.obj U ⟶ Y.obj} :
+    let C := AlgebraicGeometry.BigFppfOver B S hS
+    let P : MorphismProperty C :=
+      MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u}) Q
+    let F := (finiteOpenSubspacePresheaf B S hS f).toFunctor
+    ∀ (hbase : P.presheaf P') (V : C) (q : yoneda.obj V ⟶ F),
+    let j := hrep.snd q
+    ∀ (k₂ : (MorphismProperty.relative.rep hbase).pullback (q ≫ g) ⟶ V)
+      (m : hrep.pullback q ⟶ (MorphismProperty.relative.rep hbase).pullback (q ≫ g)),
+    m ≫ k₂ = j →
+    ∀ [AlgebraicGeometry.IsOpenImmersion (Q.map m)] [Etale (Q.map k₂)], P (hrep.snd q) := by
+  intro C P F hbase V q j k₂ m hm₂ _ _
+  have : P (m ≫ k₂) := by
+    change Etale (Q.map (m ≫ k₂))
+    rw [Q.map_comp]
+    infer_instance
+  rwa [hm₂] at this
+
+private theorem isEtale_of_isEtale_comp_baseMap_aux2 {B : AlgebraicGeometry.BigFppfSite.{u}}
+    {S : Scheme.{u}} (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
+    {U : AlgebraicGeometry.BigFppfOver B S hS} {p : yoneda.obj U ⟶
+      (finiteOpenSubspacePresheaf B S hS f).toFunctor} (hrep : yoneda.relativelyRepresentable p) :
+    let C := AlgebraicGeometry.BigFppfOver B S hS
+    let Q := AlgebraicGeometry.BigFppfOver.toScheme B S hS
+    let P : MorphismProperty C :=
+      MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u}) Q
+    let Popen : MorphismProperty C :=
+      MorphismProperty.inverseImage
+        (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u}) Q
+    let F := (finiteOpenSubspacePresheaf B S hS f).toFunctor
+    let g := (finiteOpenSubspacePresheaf B S hS f).baseMap
+    let P' := p ≫ g
+    P.presheaf P' →
+    ∀ [Popen.IsStableUnderBaseChange], ∀ ⦃V : C⦄ (q : yoneda.obj V ⟶ F), P (hrep.snd q) := by
+  intro C Q P Popen F g P' hbase _ V q
+  let i := hrep.fst q
+  let j := hrep.snd q
+  have hW : IsPullback i (yoneda.map j) p q := hrep.isPullback q
+  let k₁ := hbase.rep.fst (q ≫ g)
+  let k₂ := hbase.rep.snd (q ≫ g)
+  have hK : IsPullback k₁ (yoneda.map k₂) P' (q ≫ g) :=
+    hbase.rep.isPullback (q ≫ g)
+  have hcomm : i ≫ P' = yoneda.map j ≫ (q ≫ g) := by
+    change i ≫ p ≫ g = _
+    rw [← Category.assoc, hW.w, Category.assoc]
+  let m := hbase.rep.lift i j hcomm
+  have hm₂ : m ≫ k₂ = j := hbase.rep.lift_snd i j hcomm
+  have heCond : (k₁ ≫ p) ≫ g = (yoneda.map k₂ ≫ q) ≫ g := by
+    simpa only [P', Category.assoc] using hK.w
+  let e := pullback.lift (k₁ ≫ p) (yoneda.map k₂ ≫ q) heCond
+  have hgraph : IsPullback (i ≫ p) (yoneda.map m)
+      (pullback.diagonal g) e :=
+    pullback_relativeDiagonal hW hK (yoneda.map m) (hbase.rep.lift_fst i j hcomm)
+      (by rw [← Functor.map_comp, hm₂]) e
+      (pullback.lift_fst _ _ heCond) (pullback.lift_snd _ _ heCond)
+  have hmOpenPresheaf : Popen.presheaf (yoneda.map m) :=
+    (MorphismProperty.relative_isStableUnderBaseChange Popen).of_isPullback
+      hgraph (isOpenImmersion_diagonal_finiteOpenSubspacePresheaf B S hS f)
+  have _ : AlgebraicGeometry.IsOpenImmersion (Q.map m) :=
+    (MorphismProperty.relative_map_iff (F := yoneda) (P := Popen)).mp hmOpenPresheaf
+  have _ : Etale (Q.map k₂) := hbase.property_snd (q ≫ g)
+  exact isEtale_of_isEtale_comp_baseMap_aux1 hS hrep Q hbase V q k₂ m hm₂
+
 /-- **Stacks 04QE.** Let `f : X ⟶ Y` be a morphism of algebraic spaces over `S` and let `U` be
 a scheme of the big fppf site. A morphism from the presheaf represented by `U` to the finite
 part `(X/Y)_fin` — equivalently, a morphism `U ⟶ Y` together with an open subspace of
@@ -138,39 +206,8 @@ theorem isEtale_of_isEtale_comp_baseMap
   have hrep : yoneda.relativelyRepresentable p :=
     (Functor.relativelyRepresentable.diag_iff (F := yoneda) (X := F)).mp
       (relativelyRepresentable_diag_finiteOpenSubspacePresheaf B S hS f) p
-  have hresult : ∀ ⦃V : C⦄ (q : yoneda.obj V ⟶ F), P (hrep.snd q) := by
-    intro V q
-    let i := hrep.fst q
-    let j := hrep.snd q
-    have hW : IsPullback i (yoneda.map j) p q := hrep.isPullback q
-    let k₁ := hbase.rep.fst (q ≫ g)
-    let k₂ := hbase.rep.snd (q ≫ g)
-    have hK : IsPullback k₁ (yoneda.map k₂) P' (q ≫ g) :=
-      hbase.rep.isPullback (q ≫ g)
-    have hcomm : i ≫ P' = yoneda.map j ≫ (q ≫ g) := by
-      change i ≫ p ≫ g = _
-      rw [← Category.assoc, hW.w, Category.assoc]
-    let m := hbase.rep.lift i j hcomm
-    have hm₂ : m ≫ k₂ = j := hbase.rep.lift_snd i j hcomm
-    have heCond : (k₁ ≫ p) ≫ g = (yoneda.map k₂ ≫ q) ≫ g := by
-      simpa only [P', Category.assoc] using hK.w
-    let e := pullback.lift (k₁ ≫ p) (yoneda.map k₂ ≫ q) heCond
-    have hgraph : IsPullback (i ≫ p) (yoneda.map m)
-        (pullback.diagonal g) e :=
-      pullback_relativeDiagonal hW hK (yoneda.map m) (hbase.rep.lift_fst i j hcomm)
-        (by rw [← Functor.map_comp, hm₂]) e
-        (pullback.lift_fst _ _ heCond) (pullback.lift_snd _ _ heCond)
-    have hmOpenPresheaf : Popen.presheaf (yoneda.map m) :=
-      (MorphismProperty.relative_isStableUnderBaseChange Popen).of_isPullback
-        hgraph (isOpenImmersion_diagonal_finiteOpenSubspacePresheaf B S hS f)
-    have _ : AlgebraicGeometry.IsOpenImmersion (Q.map m) :=
-      (MorphismProperty.relative_map_iff (F := yoneda) (P := Popen)).mp hmOpenPresheaf
-    have _ : Etale (Q.map k₂) := hbase.property_snd (q ≫ g)
-    have : P (m ≫ k₂) := by
-      change Etale (Q.map (m ≫ k₂))
-      rw [Q.map_comp]
-      infer_instance
-    rwa [hm₂] at this
+  have hresult : ∀ ⦃V : C⦄ (q : yoneda.obj V ⟶ F), P (hrep.snd q) :=
+    isEtale_of_isEtale_comp_baseMap_aux2 hS hrep hbase
   have _ : MorphismProperty.RespectsIso (@Etale.{u} : MorphismProperty Scheme.{u}) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   have _ : P.RespectsIso := MorphismProperty.RespectsIso.inverseImage _ _

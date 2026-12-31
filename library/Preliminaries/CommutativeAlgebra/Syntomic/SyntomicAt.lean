@@ -331,8 +331,6 @@ theorem Algebra.Generators.relativeDimensionAt_add_length_eq {R S : Type*} [Comm
         (algebraMap (P.baseChange ((q.comap (algebraMap P.Ring S)).under R).ResidueField).Ring A)) :
     Algebra.relativeDimensionAt R q + (rs.length : WithBot ℕ∞) =
       ((Nat.card ι : ℕ) : WithBot ℕ∞) := by
-  have hp : q.under R = (q.comap (algebraMap P.Ring S)).under R :=
-    (Ideal.under_under (B := P.Ring) q).symm
   have : IsNoetherianRing A := IsLocalization.isNoetherianRing (Q.comap (algebraMap
     (P.baseChange ((q.comap (algebraMap P.Ring S)).under R).ResidueField).Ring
     (((q.comap (algebraMap P.Ring S)).under R).Fiber S))).primeCompl A inferInstance
@@ -355,15 +353,14 @@ theorem Algebra.Generators.relativeDimensionAt_add_length_eq {R S : Type*} [Comm
   rw [hker, hQh, hA] at hreg
   have hQfin : Q.height ≠ ⊤ := by
     intro htop
-    have hfin := (ringKrullDim_lt_top (R := A)).ne
-    rw [hA, ← hreg, htop] at hfin
-    exact hfin rfl
+    rw [htop] at hreg
+    exact (ringKrullDim_lt_top (R := A)).ne (hA.trans hreg.symm)
   obtain ⟨d, hd⟩ := ENat.ne_top_iff_exists.mp hQfin
-  rw [Algebra.relativeDimensionAt_eq_topologicalKrullDimAt q _ hp Q hQ]
+  rw [Algebra.relativeDimensionAt_eq_topologicalKrullDimAt q _
+    (Ideal.under_under (B := P.Ring) q).symm Q hQ]
   refine (ENat.WithBot.add_natCast_cancel (c := d)).mp ?_
-  have h1 : ((d : ℕ) : WithBot ℕ∞) = (Q.height : WithBot ℕ∞) := congrArg _ hd
-  rw [add_assoc, add_comm (rs.length : WithBot ℕ∞), h1, hreg]
-  exact h00P2
+  rwa [add_assoc, add_comm (rs.length : WithBot ℕ∞),
+    show ((d : ℕ) : WithBot ℕ∞) = (Q.height : WithBot ℕ∞) from congrArg _ hd, hreg]
 
 /-! ### Principal neighbourhoods of principal neighbourhoods -/
 
@@ -519,6 +516,22 @@ noncomputable def Localization.AtPrime.algEquivMapAway {R S : Type*} [CommRing R
       (Localization.AtPrime (q.map (algebraMap S (Localization.Away g)))) := hsub ▸ this
   (IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q) _).restrictScalars R
 
+private lemma under_map_away_eq_of_notMem {R S : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] (p : Ideal R) (q : Ideal S) [q.IsPrime] [q.LiesOver p] (g : S) (hg : g ∉ q) :
+    (q.map (algebraMap S (Localization.Away g))).under R = p := by
+  have := isPrime_map_away_of_notMem q hg
+  rw [Ideal.under, IsScalarTower.algebraMap_eq R S (Localization.Away g), ← Ideal.comap_comap,
+    comap_map_away_of_notMem q hg, ← Ideal.under, (Ideal.over_def q p).symm]
+
+private noncomputable def fiberAtPrimeEquivMapAway {R S : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] (p : Ideal R) [p.IsPrime] (q : Ideal S) [q.IsPrime] (g : S) (hg : g ∉ q) :
+    have := isPrime_map_away_of_notMem q hg
+    p.Fiber (Localization.AtPrime q) ≃ₐ[p.ResidueField]
+      p.Fiber (Localization.AtPrime (q.map (algebraMap S (Localization.Away g)))) :=
+  have := isPrime_map_away_of_notMem q hg
+  Algebra.TensorProduct.congr AlgEquiv.refl
+    (Localization.AtPrime.algEquivMapAway q g (comap_map_away_of_notMem q hg))
+
 /-- **Stacks 00SY.** Let `R → S` be a ring map and `𝔮` a prime of `S` over the prime `𝔭` of `R`. The
 following are equivalent:
 
@@ -538,17 +551,8 @@ theorem Algebra.exists_notMem_syntomic_tfae {R S : Type*} [CommRing R] [CommRing
               (Localization.localRingHom p q (algebraMap R S) (q.over_def p)).toAlgebra
              Module.Flat (Localization.AtPrime p) (Localization.AtPrime q)) ∧
               IsCompleteIntersection p.ResidueField (p.Fiber (Localization.AtPrime q))] := by
-  have hunder : ∀ g ∉ q, (q.map (algebraMap S (Localization.Away g))).under R = p := fun g hg ↦ by
-    have := isPrime_map_away_of_notMem q hg
-    rw [Ideal.under, IsScalarTower.algebraMap_eq R S (Localization.Away g), ← Ideal.comap_comap,
-      comap_map_away_of_notMem q hg, ← Ideal.under, (Ideal.over_def q p).symm]
-  have hfib : ∀ g (hg : g ∉ q), have := isPrime_map_away_of_notMem q hg
-      (p.Fiber (Localization.AtPrime q) ≃ₐ[p.ResidueField]
-        p.Fiber (Localization.AtPrime (q.map (algebraMap S (Localization.Away g))))) :=
-    fun g hg ↦
-      have := isPrime_map_away_of_notMem q hg
-      Algebra.TensorProduct.congr AlgEquiv.refl
-        (Localization.AtPrime.algEquivMapAway q g (comap_map_away_of_notMem q hg))
+  have hunder := under_map_away_eq_of_notMem (S := S) p q
+  have hfib := fiberAtPrimeEquivMapAway (S := S) p q
   tfae_have 2 → 1 := by
     rintro ⟨g, hg, h⟩
     exact ⟨g, hg, Algebra.Syntomic.of_isRelativeGlobalCompleteIntersection R _⟩

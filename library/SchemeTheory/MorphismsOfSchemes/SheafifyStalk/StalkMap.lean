@@ -3,7 +3,7 @@ From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SheafifyStalk/StalkMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
-this library needs; names of modules.
+this library needs; names of modules and proofs.
 -/
 module
 
@@ -75,8 +75,14 @@ public theorem pullbackIso_eq_leftAdjointUniq (f : X ⟶ Y) :
           (Opens.grothendieckTopology (Y : Type v)) (Opens.grothendieckTopology (X : Type v))) :=
   rfl
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for sheafification and the Kan extension adjunction on `Opens` sheaves
+omit [HasLimits A] [PreservesLimits (CategoryTheory.forget A)]
+  [PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms] in
+/-- Presheaves have left Kan extensions along the inverse image of opens, computed pointwise. -/
+private theorem hasLeftKanExtension_opensMap_op (f : X ⟶ Y) (F : (Opens Y)ᵒᵖ ⥤ A) :
+    (Opens.map f).op.HasLeftKanExtension F :=
+  have : (Opens.map f).op.HasPointwiseLeftKanExtension F := fun _ ↦ inferInstance
+  .mk _ (Functor.pointwiseLeftKanExtensionUnit _ F)
 
 /-- The unit of the adjunction for the sheafified inverse image is the unit for presheaves followed
 by the morphism to the sheafification. -/
@@ -88,6 +94,7 @@ public theorem sheafPullbackConstruction_unit_hom (f : X ⟶ Y) (F : TopCat.Shea
         (TopCat.Presheaf.pushforward A f).map
           (CategoryTheory.toSheafify (Opens.grothendieckTopology (X : Type v))
             ((TopCat.Presheaf.pullback A f).obj F.presheaf)) := by
+  have := hasLeftKanExtension_opensMap_op A f
   refine (Adjunction.map_restrictFullyFaithful_unit_app
     (L := Functor.sheafPullbackConstruction.sheafPullback (Opens.map f) A
       (Opens.grothendieckTopology (Y : Type v)) (Opens.grothendieckTopology (X : Type v)))
@@ -102,9 +109,6 @@ public theorem sheafPullbackConstruction_unit_hom (f : X ⟶ Y) (F : TopCat.Shea
   refine (Category.comp_id _).trans ?_
   exact Adjunction.comp_unit_app _ _ _
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for sheafification and the Kan extension adjunction on `Opens` sheaves
-
 /-- The unit of the adjunction between inverse and direct image of sheaves is, on presheaves, the
 unit for presheaves followed by the morphism to the sheafification and its isomorphism with the
 inverse image of sheaves. -/
@@ -115,6 +119,7 @@ public theorem sheafPullbackPushforwardAdjunction_unit_hom (f : X ⟶ Y) (F : To
           (CategoryTheory.toSheafify (Opens.grothendieckTopology (X : Type v))
               ((TopCat.Presheaf.pullback A f).obj F.presheaf) ≫
             ((TopCat.Sheaf.pullbackIso A f).inv.app F).hom) := by
+  have := hasLeftKanExtension_opensMap_op A f
   have key : (TopCat.Sheaf.pullbackPushforwardAdjunction A f).unit.app F ≫
       (TopCat.Sheaf.pushforward A f).map ((TopCat.Sheaf.pullbackIso A f).hom.app F) =
         (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (Opens.map f) A

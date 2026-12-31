@@ -10,7 +10,6 @@ public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
 import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.MoreOnAlgebra.BaseChange
 import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
 public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison

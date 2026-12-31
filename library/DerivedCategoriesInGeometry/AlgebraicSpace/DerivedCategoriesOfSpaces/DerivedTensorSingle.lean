@@ -8,7 +8,6 @@ module
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackLocallyFree
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedTensor
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
 public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensorDegrees
 
@@ -42,7 +41,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtale
   hasMapBifunctor_sheafTensor_smallEtaleRingedTopos
 

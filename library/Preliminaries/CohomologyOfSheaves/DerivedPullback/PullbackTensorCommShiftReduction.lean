@@ -9,7 +9,6 @@ module
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorCommShiftLegs
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorCommShiftTwo
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComparison
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The comparison of derived pullback and tensor product at K-flat complexes

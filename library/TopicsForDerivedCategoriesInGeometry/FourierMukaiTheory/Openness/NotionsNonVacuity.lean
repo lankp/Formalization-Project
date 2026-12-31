@@ -55,7 +55,6 @@ open DCAG.CategoricalPreliminaries DCAG.Openness DCAG.RelativelyPerfect
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-! ### Restriction of functors -/
 

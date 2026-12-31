@@ -251,26 +251,31 @@ theorem exists_coeffAt_eq [FiniteDimensional ℚ V] (hJ : IsFace w J) {f : FaceM
   rw [← coeffAt_faceMap f hv hv' (properFaces_subset_of_mem h5.1 h3) (n := n - 1) (by lia) hH, hf]
   simp [coeffAt]
 
+/-- At every point `v` the coefficients of a cycle in $C_n$ are the differential of a chain of
+faces of dimension `n + 1`. -/
+private theorem exists_support_subset_coeffAt_eq [FiniteDimensional ℚ V] (hJ : IsFace w J)
+    (hn : n + 1 < faceDim w J) {f : FaceModules k w h J n}
+    (hf : faceMap k w h J n (n - 1) f = 0) (v : V) :
+    ∃ b : Finset ι → k, b.support ⊆ {G ∈ properFaces w J | faceDim w G = n + 1} ∧
+      (v ∈ Λ → (∀ i, 0 ≤ w i v) → J ⊂ zeros w v → ∀ H ⊆ zeros w v, faceDim w H = n →
+        coeffAt f v H = faceDiff w k b H) := by
+  by_cases hv : v ∈ Λ ∧ (∀ i, 0 ≤ w i v) ∧ J ⊂ zeros w v
+  · obtain ⟨a, b, hb, h1⟩ := exists_coeffAt_eq hJ hf hv.1 hv.2.1 hv.2.2
+    refine ⟨b, hb, fun _ _ _ H hH hd ↦ ?_⟩
+    have h2 : boundary w k J H = 0 := by
+      by_contra h
+      have := (of_boundary_ne_zero h).2
+      lia
+    rw [h1 H hH, h2, mul_zero, zero_add]
+  · exact ⟨0, by simp, fun h1 h2 h3 ↦ (hv ⟨h1, h2, h3⟩).elim⟩
+
 /-- The complex $C_n$ is exact at $C_n$ for `n + 1` less than the dimension of `J`. -/
 theorem exists_faceMap_eq [FiniteDimensional ℚ V] (hJ : IsFace w J) (hn : n + 1 < faceDim w J)
     {f : FaceModules k w h J n} (hf : faceMap k w h J n (n - 1) f = 0) :
     ∃ g, faceMap k w h J (n + 1) n g = f := by
   classical
   obtain ⟨s, hs⟩ := exists_finset_coeffAt f
-  have key (v : V) : ∃ b : Finset ι → k,
-      b.support ⊆ {G ∈ properFaces w J | faceDim w G = n + 1} ∧
-      (v ∈ Λ → (∀ i, 0 ≤ w i v) → J ⊂ zeros w v → ∀ H ⊆ zeros w v, faceDim w H = n →
-        coeffAt f v H = faceDiff w k b H) := by
-    by_cases hv : v ∈ Λ ∧ (∀ i, 0 ≤ w i v) ∧ J ⊂ zeros w v
-    · obtain ⟨a, b, hb, h1⟩ := exists_coeffAt_eq hJ hf hv.1 hv.2.1 hv.2.2
-      refine ⟨b, hb, fun _ _ _ H hH hd ↦ ?_⟩
-      have h2 : boundary w k J H = 0 := by
-        by_contra h
-        have := (of_boundary_ne_zero h).2
-        lia
-      rw [h1 H hH, h2, mul_zero, zero_add]
-    · exact ⟨0, by simp, fun h1 h2 h3 ↦ (hv ⟨h1, h2, h3⟩).elim⟩
-  choose b hb hb' using key
+  choose b hb hb' using exists_support_subset_coeffAt_eq hJ hn hf
   refine ⟨fun G ↦ .ofCoeff _ s fun v ↦ b v G, faceModules_ext fun v hv hv' hJv H hHv hH hd ↦ ?_⟩
   rw [coeffAt_faceMap _ hv hv' hH hd hHv]
   by_cases hvs : v ∈ s

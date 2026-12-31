@@ -8,7 +8,6 @@ this library needs; names of modules.
 module
 
 public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.ConstructionsOfSchemes.MeromorphicGenericPointDecomposition.Quasicoherent
 public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
 public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence

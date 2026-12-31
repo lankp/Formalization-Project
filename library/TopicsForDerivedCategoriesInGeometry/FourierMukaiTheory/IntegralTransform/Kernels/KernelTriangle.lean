@@ -60,7 +60,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -78,7 +77,7 @@ def kernelFunctorMap {F F' : D B S hS Y₁} (a : F ⟶ F') :
     kernelFunctor p q F ⟶ kernelFunctor p q F' :=
   Functor.whiskerRight ((tensor W).map ((pull p).map a)) (push q)
 
-instance kernelFunctorMap_commShift {F F' : D B S hS Y₁} (a : F ⟶ F') :
+instance instCommShiftKernelFunctorMap {F F' : D B S hS Y₁} (a : F ⟶ F') :
     NatTrans.CommShift (kernelFunctorMap p q a) ℤ := by
   have : NatTrans.CommShift ((tensor W).map ((pull p).map a)) ℤ :=
     (smallEtaleDerivedTensorProduct B S hS W).commShift₂.commShift_map ((pull p).map a)

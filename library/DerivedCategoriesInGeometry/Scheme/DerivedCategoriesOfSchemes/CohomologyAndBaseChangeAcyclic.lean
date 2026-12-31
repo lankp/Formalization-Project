@@ -8,7 +8,6 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CohomologyAndBaseChangeVanishing
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatGlobalSectionsBaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.FlatComplexBaseChange
 public import Preliminaries.Topology.Specialization.Lifting
 public import SchemeTheory.CohomologyOfSchemes.Perfect.ProperFlatGlobalSections

@@ -12,7 +12,6 @@ public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -58,8 +57,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

@@ -10,8 +10,6 @@ public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorSt
 public import Preliminaries.CommutativeAlgebra.ExteriorAlgebra.Prod
 public import Mathlib.LinearAlgebra.DFinsupp
 
-@[expose] public section
-
 /-!
 # The exterior power of a direct sum of sheaves of modules, at a stalk
 
@@ -26,6 +24,8 @@ which is the stalkwise form of the Künneth decomposition of an exterior power. 
 datum `F ⇄ H ⇄ G` and the degreewise statement is also available for an arbitrary splitting of
 the stalk alone.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Sheaf CategoryTheory.Limits TopologicalSpace Opposite
 open scoped DirectSum TensorProduct

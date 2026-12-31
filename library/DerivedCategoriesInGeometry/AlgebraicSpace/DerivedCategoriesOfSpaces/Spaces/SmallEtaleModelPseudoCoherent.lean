@@ -13,7 +13,6 @@ public import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherenceAlon
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.TriangulatedSubcategory
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
 public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Locality
 
 /-!

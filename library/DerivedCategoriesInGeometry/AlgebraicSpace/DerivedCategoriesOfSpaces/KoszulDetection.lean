@@ -48,8 +48,6 @@ from `𝒪_X[0]` by taking, for each `aᵢ`, a cone of multiplication by `aᵢ`.
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

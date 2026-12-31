@@ -10,7 +10,6 @@ module
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteFlatQuotientCharts
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Preliminaries.CommutativeAlgebra.Localization.Glueing.Functions
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Topology.Specialization.Lifting
 public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
 public import SchemeTheory.Divisors.NormInvertible.Recognition

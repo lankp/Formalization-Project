@@ -8,7 +8,6 @@ this library needs; names of modules, docstrings and proofs.
 module
 
 public import Preliminaries.MoreOnAlgebra.FlatQuotient
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Mathlib
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.CompletionMap
 public import Preliminaries.MoreOnAlgebra.AdicCompletion.PermanenceOfProperties

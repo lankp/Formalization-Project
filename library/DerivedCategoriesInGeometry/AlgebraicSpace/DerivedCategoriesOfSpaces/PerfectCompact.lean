@@ -29,8 +29,6 @@ direct sums of objects of `D_QCoh(𝒪_X)`. This is one half of Stacks 09M8 for 
 
 open CategoryTheory CategoryTheory.Limits Pretriangulated
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

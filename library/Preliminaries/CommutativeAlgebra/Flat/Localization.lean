@@ -8,6 +8,7 @@ this library needs; names of modules.
 module
 
 public import Mathlib.RingTheory.Flat.Localization
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Flatness and localization
@@ -33,9 +34,8 @@ maximal ideals `𝔮` of `A`, then `M` is flat over `R`.
 
 open Module
 
-/-- For an `S⁻¹R`-module `M`, flatness over `R` is equivalent to flatness over `S⁻¹R`. See also
-[SGA, 1 IV 1.2]. -/
-@[stacks 00HT "part2"]
+/-- For an `S⁻¹R`-module `M`, flatness over `R` is equivalent to flatness over `S⁻¹R`. -/
+@[stacks 00HT "part2", sga "1 IV 1.2" "(i) 2nd assertion"]
 theorem flat_iff_flat_localization
     {R : Type*} [CommRing R] (S : Submonoid R)
     (Rs : Type*) [CommRing Rs] [Algebra R Rs] [IsLocalization S Rs]

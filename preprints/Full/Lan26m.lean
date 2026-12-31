@@ -140,7 +140,6 @@ open DCAG.IntegralTransform DCAG.IntegralTransform.Elliptic
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
@@ -5900,7 +5899,7 @@ is the normalization of $W$ in the function field of its source."
 A surjective morphism is dominant. -/
 theorem lem_vanishing_hurwitz_finite_covers {V : Scheme.{u}} [AlgebraicGeometry.IsIntegral V]
     [IsNormal V] (g : V ⟶ W) [IsFinite g] [IsDominant g] :
-    ∃ e : V ≅ normalizationIn (CommRingCat.ofHom (dominantFunctionFieldMap g)),
+    ∃ e : V ≅ normalizationIn g.functionFieldMap,
       e.hom ≫ fromNormalizationIn _ = g := by
   sorry
 
@@ -5993,7 +5992,7 @@ normal.  Then $Y$ is integral and excellent, and $h$ identifies its function fie
 theorem lem_vanishing_finite_models [AlgebraicGeometry.IsIntegral W] (hW : IsExcellentScheme W)
     [IsNormal Y] (h : Y ⟶ W) [LocallyOfFiniteType h] (hh : IsBirational h) :
     ∃ (_ : AlgebraicGeometry.IsIntegral Y) (_ : IsDominant h),
-      Function.Bijective (dominantFunctionFieldMap h) ∧ IsExcellentScheme Y := by
+      Function.Bijective h.functionFieldMap.hom ∧ IsExcellentScheme Y := by
   sorry
 
 /-- **Lemma 9.17** (`lem:vanishing-finite-models`), the dualizing complex.
@@ -6020,7 +6019,7 @@ The algebra `L` over the function field of `Y` is one over that of `W` through `
 theorem lem_vanishing_finite_models_morphism (h : Y ⟶ W) [IsDominant h]
     (ψ : Y.functionField ⟶ L) :
     ∃! hL : normalizationIn ψ ⟶
-        normalizationIn (CommRingCat.ofHom (dominantFunctionFieldMap h) ≫ ψ),
+        normalizationIn (h.functionFieldMap ≫ ψ),
       hL ≫ fromNormalizationIn _ = fromNormalizationIn ψ ≫ h ∧
         toNormalizationIn ψ ≫ hL = toNormalizationIn _ := by
   sorry
@@ -6036,7 +6035,7 @@ with `Y` normal is dominant. -/
 theorem lem_vanishing_finite_models_morphism_properties [AlgebraicGeometry.IsNoetherian W]
     [IsNormal W] (hW : IsQuasiExcellentScheme W) (h : Y ⟶ W) [IsProper h] [IsDominant h]
     (hh : IsBirational h) [_root_.IsReduced L] (ψ : Y.functionField ⟶ L) (hψ : ψ.hom.Finite)
-    {hL : normalizationIn ψ ⟶ normalizationIn (CommRingCat.ofHom (dominantFunctionFieldMap h) ≫ ψ)}
+    {hL : normalizationIn ψ ⟶ normalizationIn (h.functionFieldMap ≫ ψ)}
     (h₁ : hL ≫ fromNormalizationIn _ = fromNormalizationIn ψ ≫ h)
     (h₂ : toNormalizationIn ψ ≫ hL = toNormalizationIn _) :
     IsProper hL ∧ IsBirational hL ∧ fromNormalizationIn _ ⁻¹ᵁ h.isoOpen ≤ hL.isoOpen := by
@@ -6656,7 +6655,7 @@ generic points is no further assumption, by `rem_vanishing_regular_pullback_gene
 theorem lem_vanishing_divisorial_base_change_regular {X' : Scheme.{u}}
     [AlgebraicGeometry.IsIntegral X'] [IsNormal X'] [IsLocallyNoetherian X'] [IsAffine X']
     {q : X' ⟶ X} [IsMaximallyDominating q] (hq : q.IsRegular) (D : AlgebraicCycle X ℤ) :
-    Submodule.span Γ(X', ⊤) (functionFieldMap q '' divisorFunctions D (⊤ : X.Opens)) =
+    Submodule.span Γ(X', ⊤) (q.functionFieldMap.hom '' divisorFunctions D (⊤ : X.Opens)) =
       divisorFunctions (D.regularPullback hq) (⊤ : X'.Opens) := by
   sorry
 
@@ -7386,7 +7385,7 @@ theorem lem_klt_models_birational {B : BigFppfSite.{u}} {S : Scheme.{u}}
     [_root_.AlgebraicGeometry.IsIntegral ((BigFppfOver.toScheme B S hS).obj T)]
     [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map ψ)]
     [IsDominant ((BigFppfOver.toScheme B S hS).map ψ)]
-    (h : Function.Bijective (functionFieldMap ((BigFppfOver.toScheme B S hS).map ψ))) :
+    (h : Function.Bijective ((BigFppfOver.toScheme B S hS).map ψ).functionFieldMap.hom) :
     DCAG.AlgebraicSpace.IsBirationalHom (schemeSpaceMap ψ) := by
   sorry
 
@@ -7527,7 +7526,6 @@ open scoped TensorProduct
 universe u v
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 

@@ -25,8 +25,6 @@ quasi-coherent `𝒪_{Z₀}`-module. Its associated module `𝒢ᵃ`, as a modul
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

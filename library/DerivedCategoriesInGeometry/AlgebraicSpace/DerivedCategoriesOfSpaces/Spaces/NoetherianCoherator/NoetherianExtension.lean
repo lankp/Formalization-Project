@@ -38,8 +38,6 @@ open CategoryTheory CategoryTheory.Limits
 
 attribute [local instance 2000] HasDerivedCategory.standard
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

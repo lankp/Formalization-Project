@@ -140,7 +140,6 @@ end Abstract
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -157,32 +156,32 @@ variable (W : AlgebraicSpaces B S hS)
 
 /-- On the small étale site of an algebraic space, the presheaf of sets underlying a sheaf of rings
 is a sheaf. -/
-theorem smallEtale_hasSheafCompose_forget_ringCat :
+theorem hasSheafCompose_smallEtale_forget_ringCat :
     (smallEtaleRingedTopos B S hS W).J.HasSheafCompose (forget RingCat.{u}) :=
   inferInstanceAs ((SmallEtale.topology B S hS W.1).HasSheafCompose (forget RingCat.{u}))
 
 /-- On the small étale site of an algebraic space, a sheaf of commutative rings is a sheaf as a
 presheaf of rings. -/
-theorem smallEtale_hasSheafCompose_forget₂_commRingCat :
+theorem hasSheafCompose_smallEtale_forget₂_commRingCat :
     (smallEtaleRingedTopos B S hS W).J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u}) :=
   inferInstanceAs
     ((SmallEtale.topology B S hS W.1).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u}))
 
 /-- On the small étale site of an algebraic space, the presheaf of sets underlying a sheaf of
 abelian groups is a sheaf. -/
-theorem smallEtale_hasSheafCompose_forget_addCommGrpCat :
+theorem hasSheafCompose_smallEtale_forget_addCommGrpCat :
     (smallEtaleRingedTopos B S hS W).J.HasSheafCompose (forget AddCommGrpCat.{u}) :=
   inferInstanceAs ((SmallEtale.topology B S hS W.1).HasSheafCompose (forget AddCommGrpCat.{u}))
 
 /-- Every presheaf of abelian groups on the small étale site of an algebraic space has a
 sheafification. -/
-theorem smallEtale_hasWeakSheafify_addCommGrpCat :
+theorem hasWeakSheafify_smallEtale_addCommGrpCat :
     HasWeakSheafify (smallEtaleRingedTopos B S hS W).J AddCommGrpCat.{u} :=
   inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS W.1) AddCommGrpCat.{u})
 
 /-- Presheaves of abelian groups on the small étale site of an algebraic space have a sheafification
 functor, and it preserves finite limits. -/
-theorem smallEtale_hasSheafify_addCommGrpCat :
+theorem hasSheafify_smallEtale_addCommGrpCat :
     HasSheafify (smallEtaleRingedTopos B S hS W).J AddCommGrpCat.{u} :=
   inferInstanceAs (HasSheafify (SmallEtale.topology B S hS W.1) AddCommGrpCat.{u})
 
@@ -194,9 +193,9 @@ theorem smallEtale_wEqualsLocallyBijective_addCommGrpCat :
 
 end Instances
 
-attribute [local instance 10000] smallEtale_hasSheafCompose_forget_ringCat
-  smallEtale_hasSheafCompose_forget₂_commRingCat smallEtale_hasSheafCompose_forget_addCommGrpCat
-  smallEtale_hasWeakSheafify_addCommGrpCat smallEtale_wEqualsLocallyBijective_addCommGrpCat
+attribute [local instance 10000] hasSheafCompose_smallEtale_forget_ringCat
+  hasSheafCompose_smallEtale_forget₂_commRingCat hasSheafCompose_smallEtale_forget_addCommGrpCat
+  hasWeakSheafify_smallEtale_addCommGrpCat smallEtale_wEqualsLocallyBijective_addCommGrpCat
 
 /-! ### The closed immersion -/
 

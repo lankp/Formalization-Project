@@ -33,7 +33,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
 public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
 public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
@@ -86,7 +85,6 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 

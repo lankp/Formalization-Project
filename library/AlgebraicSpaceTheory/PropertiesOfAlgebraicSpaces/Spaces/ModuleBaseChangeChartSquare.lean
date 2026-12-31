@@ -12,7 +12,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineBase
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartCorrespondence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The chart square of a cartesian square of algebraic spaces

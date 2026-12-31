@@ -24,7 +24,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.Presheaf.WellPowered
 public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
 public import SchemeTheory.Descent.FlatBaseChange
 public import SchemeTheory.Divisors.ZeroSchemeExactSequence

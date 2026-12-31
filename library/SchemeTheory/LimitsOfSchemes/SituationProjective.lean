@@ -31,7 +31,7 @@ do those along every base change.
 
 * `DCAG.ProjectiveCohomology.isZero_rightDerivedPlus_pushforward_of_lt`: the vanishing.
 *
-  `DCAG.AlgebraicGeometry.TopDegreeBaseChangeSituation.isZero_rightDerivedPlus_pushforward_baseChange_projectiveSpace`:
+  `TopDegreeBaseChangeSituation.isZero_rightDerivedPlus_pushforward_baseChange_projectiveSpace`:
   the vanishing after base change.
 -/
 

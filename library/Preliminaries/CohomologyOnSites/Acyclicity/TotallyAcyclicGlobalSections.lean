@@ -38,9 +38,6 @@ universe u u'
 
 namespace DCAG.Cohomology
 
--- There is a second instance `Abelian (SheafOfModules R)`, at other universes.
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {C : Type u'} [Category.{u} C] (J : GrothendieckTopology C)
   [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (R : Sheaf J RingCat.{u})

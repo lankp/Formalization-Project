@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Differentials/OpenImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: names of modules and proofs.
 -/
 module
 
@@ -65,7 +65,7 @@ theorem isRelativeDifferentialsMap_id {X S : Scheme.{u}} (p : X ⟶ S) :
       ((Scheme.Modules.pushforwardId X).inv.app (relativeDifferentials p)) U)
     ((universalRelativeDerivation p).d h) = _
   rw [Scheme.Modules.pushforwardId_inv_app_app]
-  rfl
+  exact ConcreteCategory.id_apply _
 
 /-- A map of relative differentials for one morphism is one for any equal morphism, transported
 along `AlgebraicGeometry.Scheme.Modules.pullbackCongr`. -/
@@ -78,6 +78,54 @@ theorem IsRelativeDifferentialsMap.congr_left {X' X S' S : Scheme.{u}} {f f₁ :
   subst h
   convert hc using 1
   exact Category.id_comp c
+
+private theorem unit_comp_pushforward_map_pullback_map_comp {X' X : Scheme.{u}} (f : X' ⟶ X)
+    {M N : X.Modules} {P : X'.Modules} (c : M ⟶ N) (c' : (Scheme.Modules.pullback f).obj N ⟶ P) :
+    (Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M ≫
+        (Scheme.Modules.pushforward f).map ((Scheme.Modules.pullback f).map c ≫ c') =
+      c ≫ (Scheme.Modules.pullbackPushforwardAdjunction f).unit.app N ≫
+        (Scheme.Modules.pushforward f).map c' :=
+  ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv_unit _ _ _).symm.trans
+    (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv_naturality_left c c').trans
+      (congrArg (c ≫ ·) ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv_unit _ _ _)))
+
+private theorem homEquiv_pullbackComp_inv_comp {X'' X' X : Scheme.{u}} (f' : X'' ⟶ X')
+    (f : X' ⟶ X) {M : X.Modules} {N : X'.Modules} {P : X''.Modules}
+    (c : (Scheme.Modules.pullback f).obj M ⟶ N) (c' : (Scheme.Modules.pullback f').obj N ⟶ P) :
+    (Scheme.Modules.pullbackPushforwardAdjunction (f' ≫ f)).homEquiv M P
+        ((Scheme.Modules.pullbackComp f' f).inv.app M ≫
+          (Scheme.Modules.pullback f').map c ≫ c') =
+      (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv M N c ≫
+        (Scheme.Modules.pushforward f).map
+          ((Scheme.Modules.pullbackPushforwardAdjunction f').homEquiv N P c') ≫
+        (Scheme.Modules.pushforwardComp f' f).hom.app P := by
+  rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit, Adjunction.homEquiv_unit,
+    Functor.map_comp, ← Category.assoc, pullbackComp_unit f' f M]
+  simp only [Category.assoc]
+  have hn := (Scheme.Modules.pushforwardComp f' f).hom.naturality
+    ((Scheme.Modules.pullback f').map c ≫ c')
+  simp only [Functor.comp_map] at hn
+  rw [← hn]
+  have hsection := unit_comp_pushforward_map_pullback_map_comp f' c c'
+  calc
+    _ = (Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M ≫
+        (Scheme.Modules.pushforward f).map
+          ((Scheme.Modules.pullbackPushforwardAdjunction f').unit.app
+              ((Scheme.Modules.pullback f).obj M) ≫
+            (Scheme.Modules.pushforward f').map
+              ((Scheme.Modules.pullback f').map c ≫ c')) ≫
+        (Scheme.Modules.pushforwardComp f' f).hom.app P := by
+      rw [(Scheme.Modules.pushforward f).map_comp]
+      cat_disch
+    _ = (Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M ≫
+        (Scheme.Modules.pushforward f).map
+          (c ≫ (Scheme.Modules.pullbackPushforwardAdjunction f').unit.app N ≫
+            (Scheme.Modules.pushforward f').map c') ≫
+        (Scheme.Modules.pushforwardComp f' f).hom.app P := by
+      rw [hsection]
+    _ = _ := by
+      rw [(Scheme.Modules.pushforward f).map_comp]
+      cat_disch
 
 /-- **Maps of relative differentials compose**, for arbitrary bases `S`, `S'` and `S''`. -/
 theorem IsRelativeDifferentialsMap.comp {X'' X' X S'' S' S : Scheme.{u}}
@@ -97,46 +145,7 @@ theorem IsRelativeDifferentialsMap.comp {X'' X' X S'' S' S : Scheme.{u}}
   let adjFG := Scheme.Modules.pullbackPushforwardAdjunction (f' ≫ f)
   let d : (Scheme.Modules.pullback (f' ≫ f)).obj M ⟶ P :=
     (Scheme.Modules.pullbackComp f' f).inv.app M ≫ (Scheme.Modules.pullback f').map c ≫ c'
-  have hAdj : adjFG.homEquiv M P d =
-      adjG.homEquiv M N c ≫
-        (Scheme.Modules.pushforward f).map (adjF.homEquiv N P c') ≫
-        (Scheme.Modules.pushforwardComp f' f).hom.app P := by
-    dsimp [adjFG, adjG, adjF, d]
-    rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit, Adjunction.homEquiv_unit,
-      Functor.map_comp, ← Category.assoc, pullbackComp_unit f' f M]
-    simp only [Category.assoc]
-    have hn := (Scheme.Modules.pushforwardComp f' f).hom.naturality
-      ((Scheme.Modules.pullback f').map c ≫ c')
-    simp only [Functor.comp_map] at hn
-    rw [← hn]
-    have hfN := (Scheme.Modules.pullbackPushforwardAdjunction f').unit.naturality c
-    simp only [Functor.comp_map, Functor.comp_obj, Functor.id_map] at hfN
-    have hsection : (Scheme.Modules.pullbackPushforwardAdjunction f').unit.app
-          ((Scheme.Modules.pullback f).obj M) ≫
-        (Scheme.Modules.pushforward f').map ((Scheme.Modules.pullback f').map c ≫ c') =
-      c ≫ (Scheme.Modules.pullbackPushforwardAdjunction f').unit.app N ≫
-        (Scheme.Modules.pushforward f').map c' := by
-      rw [Functor.map_comp, ← Category.assoc, ← hfN]
-      exact Category.assoc _ _ _
-    calc
-      _ = (Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M ≫
-          (Scheme.Modules.pushforward f).map
-            ((Scheme.Modules.pullbackPushforwardAdjunction f').unit.app
-                ((Scheme.Modules.pullback f).obj M) ≫
-              (Scheme.Modules.pushforward f').map
-                ((Scheme.Modules.pullback f').map c ≫ c')) ≫
-          (Scheme.Modules.pushforwardComp f' f).hom.app P := by
-        rw [(Scheme.Modules.pushforward f).map_comp]
-        cat_disch
-      _ = (Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M ≫
-          (Scheme.Modules.pushforward f).map
-            (c ≫ (Scheme.Modules.pullbackPushforwardAdjunction f').unit.app N ≫
-              (Scheme.Modules.pushforward f').map c') ≫
-          (Scheme.Modules.pushforwardComp f' f).hom.app P := by
-        rw [hsection]
-      _ = _ := by
-        rw [(Scheme.Modules.pushforward f).map_comp]
-        cat_disch
+  have hAdj := homEquiv_pullbackComp_inv_comp f' f c c'
   intro U h
   let V := f ⁻¹ᵁ U
   let dZ := universalRelativeDerivation p
@@ -152,13 +161,11 @@ theorem IsRelativeDifferentialsMap.comp {X'' X' X S'' S' S : Scheme.{u}}
     Scheme.Hom.comp_app, CommRingCat.hom_comp]
   have hgU' : (Scheme.Modules.Hom.app (adjG.homEquiv M N c) U) (dZ.d h) =
       dY.d ((f.app U).hom h) := hc U h
-  have hfV' : (Scheme.Modules.Hom.app (adjF.homEquiv N P c') V)
-      (dY.d ((f.app U).hom h)) =
+  have hfV' : (Scheme.Modules.Hom.app (adjF.homEquiv N P c') V) (dY.d ((f.app U).hom h)) =
       dX.d ((f'.app V).hom ((f.app U).hom h)) := hc' V ((f.app U).hom h)
   change (Scheme.Modules.Hom.app (adjF.homEquiv N P c') V)
       ((Scheme.Modules.Hom.app (adjG.homEquiv M N c) U) (dZ.d h)) = _
-  rw [hgU', hfV']
-  rfl
+  exact (congrArg _ hgU').trans hfV'
 
 /-- A morphism with an isomorphism on each side is itself an isomorphism. -/
 private theorem isIso_of_isIso_comp_both {C : Type*} [Category* C] {A B D E : C}
@@ -261,9 +268,7 @@ theorem isIso_relativeDifferentialsMap_of_isOpenImmersion {X' X S' S : Scheme.{u
     (hcomm : j ≫ p = p' ≫ g) [IsIso g] :
     IsIso (relativeDifferentialsMap j p p' g hcomm) := by
   set U := j.opensRange
-  have hrange : Set.range j.base = Set.range U.ι.base := by
-    rw [Scheme.Opens.range_ι]
-    rfl
+  have hrange : Set.range j.base = Set.range U.ι.base := (Scheme.Opens.range_ι U).symm
   set ε := IsOpenImmersion.isoOfRangeEq j U.ι hrange
   have hfac : ε.hom ≫ U.ι = j := IsOpenImmersion.isoOfRangeEq_hom_fac j U.ι hrange
   have hι : IsIso (relativeDifferentialsMap U.ι p (U.ι ≫ p) (𝟙 S) (by simp)) :=

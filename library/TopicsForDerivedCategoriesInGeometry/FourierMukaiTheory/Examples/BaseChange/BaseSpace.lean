@@ -44,7 +44,6 @@ namespace DCAG.Examples
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- **The square of identities of the base**: over an affine, locally Noetherian base `S`, the

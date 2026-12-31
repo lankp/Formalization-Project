@@ -126,11 +126,10 @@ end Abstract
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [local instance 10000] smallEtale_hasSheafCompose_forget_ringCat
-  smallEtale_hasSheafCompose_forget₂_commRingCat smallEtale_hasSheafCompose_forget_addCommGrpCat
-  smallEtale_hasWeakSheafify_addCommGrpCat smallEtale_wEqualsLocallyBijective_addCommGrpCat
-  smallEtale_hasSheafify_addCommGrpCat
+attribute [local instance 10000] hasSheafCompose_smallEtale_forget_ringCat
+  hasSheafCompose_smallEtale_forget₂_commRingCat hasSheafCompose_smallEtale_forget_addCommGrpCat
+  hasWeakSheafify_smallEtale_addCommGrpCat smallEtale_wEqualsLocallyBijective_addCommGrpCat
+  hasSheafify_smallEtale_addCommGrpCat
 
 open DCAG.Cohomology.DerivedPullbackOfToposHom in
 /-- **`Lg^*` on endomorphisms of `𝒪[0]` is `g^*`**: for an endomorphism `s₀` of the unit module

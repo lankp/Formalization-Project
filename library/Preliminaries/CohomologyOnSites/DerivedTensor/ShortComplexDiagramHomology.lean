@@ -48,7 +48,7 @@ These mention only a category with the relevant (co)limits, so they are collecte
 than restated by each resolution that needs them. -/
 
 /-- A coproduct of an empty family is initial. -/
-public noncomputable def isInitial_coproduct_of_isEmpty {C : Type*} [Category C]
+public noncomputable def isInitialCoproductOfIsEmpty {C : Type*} [Category C]
     {I : Type*} [IsEmpty I] (F : I → C) [HasCoproduct F] : IsInitial (∐ F) := by
   refine IsInitial.ofUniqueHom (fun _ ↦ Sigma.desc (fun i ↦ isEmptyElim i)) ?_
   intro Y f

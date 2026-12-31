@@ -31,40 +31,16 @@ public import AlgebraicSpaceTheory.SimplicialSpaces.Sites.FlatIsomorphism
 public import Preliminaries.ModulesOnSites.FlatMorphisms.RingedTopoi
 
 /-!
-# Parasitic modules and the smooth objects (Stacks 07AR, part (1))
+# Flat morphisms of representable algebraic spaces
 
-Let `𝒳` be an algebraic stack and let `F` be an `𝒪_𝒳`-module on `𝒳_étale`. **Stacks 07AR**
-part (1) says that if `F` has the flat base change property of **Stacks 0762** then `F` is
-parasitic (**Stacks 0773**) exactly when its restriction to the lisse-étale site vanishes, that
-is exactly when its modules of sections vanish at every *smooth* object of `𝒳`.
+## Main results
 
-Both directions are read at the sections:
-
-* a smooth object is flat, so a parasitic module vanishes at it;
-* conversely, a module vanishing at the smooth objects vanishes at an object `z` as soon as `z`
-  is covered, in the étale topology, by one arrow out of an object lying over a *flat* morphism
-  of schemes above a smooth object — the flat base change property then identifies the
-  restriction of `F` below that object with the pullback of a vanishing restriction.
-
-The geometric input of the second direction is
-`AlgebraicGeometry.Stack.exists_covering_flat_arrow_of_flatObject`: every *flat* object of an
-algebraic stack admits such a covering arrow.
-
-## Implementation notes
-
-The Stacks project proves the second direction by faithful flatness of the pullback on the small
-étale sites. Here it uses only the primed 2-fibre product of **Stacks 07AK** — whose atlas has its
-`𝒳`-component flat over the scheme of a smooth atlas — together with the étale refinement of a
-smooth surjective morphism (**Stacks 055V**).
+* `AlgebraicGeometry.Stack.isFlat_yoneda_map_iff`: a morphism of the big fppf category is a flat
+  morphism of algebraic spaces exactly when the morphism of schemes underneath it is flat.
 
 ## References
 
-* [Stacks Project, Tag 055V](https://stacks.math.columbia.edu/tag/055V)
-* [Stacks Project, Tag 0762](https://stacks.math.columbia.edu/tag/0762)
-* [Stacks Project, Tag 0773](https://stacks.math.columbia.edu/tag/0773)
-* [Stacks Project, Tag 0787](https://stacks.math.columbia.edu/tag/0787)
-* [Stacks Project, Tag 07AK](https://stacks.math.columbia.edu/tag/07AK)
-* [Stacks Project, Tag 07AR](https://stacks.math.columbia.edu/tag/07AR)
+* [Stacks Project, Tag 03MJ](https://stacks.math.columbia.edu/tag/03MJ)
 -/
 
 @[expose] public section

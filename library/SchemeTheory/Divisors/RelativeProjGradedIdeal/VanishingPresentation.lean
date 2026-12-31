@@ -175,7 +175,7 @@ theorem sectionGradedIdeal_eq_idealOfClosedSubscheme (U : S.Opens) (hU : IsAffin
         (closedVanishingIdeal D (closedIdealDegreeZero D i)
           (isQuasicoherentQuotPieces_closedGradedIdeal_closedIdealDegreeZero D i))
         (isQuasicoherentQuotPieces_kernelGradedIdeal _) U).toIdeal =
-      DCAG.AlgebraicGeometry.IdealOfClosedSubscheme.idealOfClosedSubscheme (A.grading U)
+      idealOfClosedSubscheme (A.grading U)
         (pullback.snd i ((relativeProj A).chart U hU)) := by
   classical
   refine le_antisymm (fun w hw => ?_) (Ideal.span_le.2 ?_)

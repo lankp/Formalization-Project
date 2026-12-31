@@ -87,6 +87,23 @@ private lemma isIso_leftDerived_counit_app_kFlat
   rw [← isIso_comp_left_iff (eFX.hom.app (DerivedCategory.Q.obj K)), h]
   infer_instance
 
+private theorem isIso_of_isIso_app_kFlat {R : Type uR} {A : Type uA} [CommRing R] [CommRing A]
+    {F G : DerivedCategory (ModuleCat.{max v uR uA} R) ⥤
+      DerivedCategory (ModuleCat.{max v uR uA} A)} (t : F ⟶ G)
+    (h : ∀ K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ, KFlat.{uR, max v uA} K →
+      IsIso (t.app (DerivedCategory.Q.obj K))) : IsIso t := by
+  rw [NatTrans.isIso_iff_isIso_app]
+  intro Y
+  rw [← NatTrans.isIso_app_iff_of_iso t (DerivedCategory.Q.objObjPreimageIso Y)]
+  obtain ⟨K, r, hK, hKflat, hr, hsurj⟩ :=
+    exists_kFlat_resolution.{uR, max v uA} (DerivedCategory.Q.objPreimage Y)
+  have : QuasiIso r := hr
+  have : IsIso (DerivedCategory.Q.map r) := by
+    rwa [DerivedCategory.isIso_Q_map_iff_quasiIso]
+  have := h K hK
+  rw [← isIso_comp_left_iff (F.map (DerivedCategory.Q.map r)), t.naturality]
+  infer_instance
+
 /-- A morphism `f : L ⟶ N` of complexes of `A`-modules induces a natural transformation `- ⊗ᴸ_R L ⟶
 - ⊗ᴸ_R N` between any models of the two functors, compatible with `1 ⊗ f`. If `f` is a
 quasi-isomorphism, then the transformation is an isomorphism. -/
@@ -130,9 +147,7 @@ theorem exists_derivedTensorNatTrans_isIso_of_quasiIso
   let : MonoidalCategory (ModuleCat.{max v uR uA} A) :=
     ModuleCat.liftedModuleMonoidal.{uA, max v uR}
   dsimp only
-  let tensorMap :=
-    Functor.whiskerRight
-      (Functor.whiskerLeft (extendScalarsLarge.{v, uR, uA} φ)
+  let tensorMap := Functor.whiskerRight (Functor.whiskerLeft (extendScalarsLarge.{v, uR, uA} φ)
         ((MonoidalCategory.curriedTensor
           (ModuleCat.{max v uR uA} A)).map₂CochainComplex.flip.map f))
       DerivedCategory.Q
@@ -141,21 +156,10 @@ theorem exists_derivedTensorNatTrans_isIso_of_quasiIso
   refine ⟨t, Functor.leftDerivedNatTrans_fac FL FN αL αN
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA} R) (ComplexShape.up ℤ)) tensorMap,
     fun hf ↦ ?_⟩
-  dsimp [t]
   have : QuasiIso f := hf
-  rw [NatTrans.isIso_iff_isIso_app]
-  intro Y
-  rw [← NatTrans.isIso_app_iff_of_iso t
-    (DerivedCategory.Q.objObjPreimageIso Y)]
-  obtain ⟨K, r, hK, hKflat, hr, hsurj⟩ :=
-    exists_kFlat_resolution.{uR, max v uA} (DerivedCategory.Q.objPreimage Y)
-  have : QuasiIso r := hr
-  have : IsIso (DerivedCategory.Q.map r) := by
-    rwa [DerivedCategory.isIso_Q_map_iff_quasiIso]
-  have hαL : IsIso (αL.app K) :=
-    isIso_leftDerived_counit_app_kFlat φ L FL αL K hK
-  have hαN : IsIso (αN.app K) :=
-    isIso_leftDerived_counit_app_kFlat φ N FN αN K hK
+  refine isIso_of_isIso_app_kFlat t fun K hK ↦ ?_
+  have hαL := isIso_leftDerived_counit_app_kFlat φ L FL αL K hK
+  have hαN := isIso_leftDerived_counit_app_kFlat φ N FN αN K hK
   have htmap : IsIso (tensorMap.app K) := by
     dsimp [tensorMap]
     change IsIso (DerivedCategory.Q.map
@@ -163,14 +167,10 @@ theorem exists_derivedTensorNatTrans_isIso_of_quasiIso
     rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
     exact quasiIso_tleft_map_of_kFlat.{uA, max v uR} _
       (ScalarBaseChange.kFlat_extendScalars.{uR, uA, v} φ K hK) f
-  have htK : IsIso (t.app (DerivedCategory.Q.obj K)) := by
-    have hfac := Functor.leftDerivedNatTrans_app FL FN αL αN
-      (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA} R) (ComplexShape.up ℤ)) tensorMap K
-    change t.app (DerivedCategory.Q.obj K) ≫ αN.app K =
-      αL.app K ≫ tensorMap.app K at hfac
-    rw [← isIso_comp_right_iff _ (αN.app K), hfac]
-    exact IsIso.comp_isIso' hαL htmap
-  rw [← isIso_comp_left_iff (FL.map (DerivedCategory.Q.map r)), t.naturality]
-  infer_instance
+  have hfac := Functor.leftDerivedNatTrans_app FL FN αL αN
+    (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA} R) (ComplexShape.up ℤ)) tensorMap K
+  change t.app (DerivedCategory.Q.obj K) ≫ αN.app K = αL.app K ≫ tensorMap.app K at hfac
+  rw [← isIso_comp_right_iff _ (αN.app K), hfac]
+  exact IsIso.comp_isIso' hαL htmap
 
 end CochainComplex.DerivedTensor

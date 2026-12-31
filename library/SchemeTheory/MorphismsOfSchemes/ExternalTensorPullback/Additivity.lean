@@ -7,7 +7,6 @@ this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import SchemeTheory.MorphismsOfSchemes.ExternalTensorPullback.ComparisonSections

@@ -21,7 +21,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.InvertibleFinitePresentation
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Linear structures across the equi-universe model of the small étale site
@@ -55,8 +54,6 @@ end DCAG.SheafOfModules
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)

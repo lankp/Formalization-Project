@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Smooth/CotangentRestrictNatural.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: names of modules and proofs.
 -/
 module
 
@@ -75,7 +75,8 @@ once the unit of the composite adjunction is expanded by
 `AlgebraicGeometry.Scheme.Modules.pushforwardComp` are identities, which holds by `rfl`.
 
 The passage from the unit to `pullbackD` is `DCAG.Smooth.map_pullbackD` together
-with the naturality `DCAG.Smooth.app_map_section` of the comparison isomorphism, using that
+with the naturality `DCAG.AlgebraicGeometry.QcohLimits.app_naturality` of the comparison
+isomorphism, using that
 `Γ(M.restrict U.ι, V) = Γ(M, U.ι ''ᵁ V)` holds on the nose.
 
 Two bookkeeping points govern the shape of the statements.
@@ -368,12 +369,48 @@ theorem existsUnique_linearMap_of_leibniz {X S T : Scheme.{u}} (f : X ⟶ S) (a 
     { toFun := δ
       map_add' := hadd
       map_smul' := fun r x ↦ by
-        rw [Algebra.smul_def, RingHom.algebraMap_toAlgebra, hleib, hbase, smul_zero, add_zero]
-        rfl
+        change δ (r • x) = (a.appLE W ⊤ hUW).hom ((f.appLE V W hWV).hom r) • δ x
+        rw [Algebra.smul_def, hleib, RingHom.algebraMap_toAlgebra, hbase, smul_zero, add_zero]
       map_one_eq_zero' := by
         have h := hbase 1
         rwa [map_one] at h
       leibniz' := hleib }
+
+private theorem existsUnique_linearMap_of_leibniz_image_top {X S T : Scheme.{u}} (f : X ⟶ S)
+    (a : T ⟶ X) {V : S.Opens} {W : X.Opens} {U : T.Opens} (hU : IsAffineOpen U)
+    (hV : IsAffineOpen V) (hW : IsAffineOpen W) (hWV : W ≤ f ⁻¹ᵁ V)
+    (N : Type u) [AddCommGroup N] [Module Γ(T, U.ι ''ᵁ (⊤ : (U : Scheme.{u}).Opens)) N]
+    (h₀ : U.ι ''ᵁ (⊤ : (U : Scheme.{u}).Opens) ≤ a ⁻¹ᵁ W) (ε : Γ(X, W) → N)
+    (hadd : ∀ x y, ε (x + y) = ε x + ε y)
+    (hbase : ∀ r : Γ(S, V), ε ((f.appLE V W hWV).hom r) = 0)
+    (hleib : ∀ x y, ε (x * y) = (a.appLE W _ h₀).hom x • ε y + (a.appLE W _ h₀).hom y • ε x) :
+    ∃! θ : Γ(pullbackCotangentSheaf f a, U.ι ''ᵁ (⊤ : (U : Scheme.{u}).Opens)) →ₗ[
+        Γ(T, U.ι ''ᵁ (⊤ : (U : Scheme.{u}).Opens))] N,
+      ∀ b : Γ(X, W), θ (pullbackD f a W h₀ b) = ε b := by
+  have hUa : IsAffine (U : Scheme.{u}) := hU
+  have hUW' : (⊤ : (U : Scheme.{u}).Opens) ≤ (U.ι ≫ a) ⁻¹ᵁ W := by
+    intro x _
+    change a.base (U.ι.base x) ∈ W
+    exact h₀ ⟨x, trivial, rfl⟩
+  set ρ := (U.ι.appIso (⊤ : (U : Scheme.{u}).Opens)).commRingCatIsoToRingEquiv
+  let : Module Γ((U : Scheme.{u}), (⊤ : (U : Scheme.{u}).Opens)) N :=
+    Module.compHom N (ρ.symm : Γ((U : Scheme.{u}), (⊤ : (U : Scheme.{u}).Opens)) →+*
+      Γ(T, U.ι ''ᵁ (⊤ : (U : Scheme.{u}).Opens)))
+  have hM : ∀ (r : Γ(T, U.ι ''ᵁ (⊤ : (U : Scheme.{u}).Opens))) (m : N), r • m = ρ r • m :=
+    fun r m ↦ by
+      change r • m = ρ.symm (ρ r) • m
+      rw [ρ.symm_apply_apply]
+  have hring : ∀ x : Γ(X, W), ρ ((a.appLE W (U.ι ''ᵁ ⊤) h₀).hom x)
+      = ((U.ι ≫ a).appLE W (⊤ : (U : Scheme.{u}).Opens) hUW').hom x := fun x ↦ by
+    have h := appLE_comp_appIso_hom a U h₀ hUW'
+    exact congr($(h).hom x)
+  refine existsUnique_linearMap_of_ringEquiv ρ hM (restrictSectionsAddEquiv f a U)
+    (restrictSectionsAddEquiv_smul f a U) (fun b ↦ pullbackD f a W h₀ b)
+    (fun b ↦ pullbackD f (U.ι ≫ a) W hUW' b)
+    (fun b ↦ restrictPullbackCotangentSheafIso_pullbackD f a U h₀ hUW' b) ε
+    (existsUnique_linearMap_of_leibniz f (U.ι ≫ a) N hV hW hWV hUW' ε hadd hbase
+      fun x y ↦ ?_)
+  rw [hleib x y, hM, hM, hring, hring]
 
 /-- **Derivations at an affine chart are the linear maps out of `Γ(a^*Ω_{X/S}, U)`, for `U` an
 affine open of an arbitrary `T`.** Let `f : X ⟶ S` be a morphism of schemes, let `V` be an affine
@@ -403,7 +440,6 @@ theorem existsUnique_linearMap_of_leibniz_isAffineOpen {X S T : Scheme.{u}} (f :
       + (a.appLE W U hUW).hom y • δ x) :
     ∃! θ : Γ(pullbackCotangentSheaf f a, U) →ₗ[Γ(T, U)] M,
       ∀ b : Γ(X, W), θ (pullbackD f a W hUW b) = δ b := by
-  have hUa : IsAffine (U : Scheme.{u}) := hU
   have key : ∀ (O : T.Opens), O = U.ι ''ᵁ (⊤ : (U : Scheme.{u}).Opens) →
       ∀ (N : Type u) (_ : AddCommGroup N) (_ : Module Γ(T, O) N) (h₀ : O ≤ a ⁻¹ᵁ W)
         (ε : Γ(X, W) → N),
@@ -412,29 +448,7 @@ theorem existsUnique_linearMap_of_leibniz_isAffineOpen {X S T : Scheme.{u}} (f :
       ∃! θ : Γ(pullbackCotangentSheaf f a, O) →ₗ[Γ(T, O)] N,
         ∀ b : Γ(X, W), θ (pullbackD f a W h₀ b) = ε b := by
     rintro O rfl N _ _ h₀ ε hadd hbase hleib
-    have hUW' : (⊤ : (U : Scheme.{u}).Opens) ≤ (U.ι ≫ a) ⁻¹ᵁ W := by
-      intro x _
-      change a.base (U.ι.base x) ∈ W
-      exact h₀ ⟨x, trivial, rfl⟩
-    set ρ := (U.ι.appIso (⊤ : (U : Scheme.{u}).Opens)).commRingCatIsoToRingEquiv
-    let : Module Γ((U : Scheme.{u}), (⊤ : (U : Scheme.{u}).Opens)) N :=
-      Module.compHom N (ρ.symm : Γ((U : Scheme.{u}), (⊤ : (U : Scheme.{u}).Opens)) →+*
-        Γ(T, U.ι ''ᵁ (⊤ : (U : Scheme.{u}).Opens)))
-    have hM : ∀ (r : Γ(T, U.ι ''ᵁ (⊤ : (U : Scheme.{u}).Opens))) (m : N), r • m = ρ r • m :=
-      fun r m ↦ by
-        change r • m = ρ.symm (ρ r) • m
-        rw [ρ.symm_apply_apply]
-    have hring : ∀ x : Γ(X, W), ρ ((a.appLE W (U.ι ''ᵁ ⊤) h₀).hom x)
-        = ((U.ι ≫ a).appLE W (⊤ : (U : Scheme.{u}).Opens) hUW').hom x := fun x ↦ by
-      have h := appLE_comp_appIso_hom a U h₀ hUW'
-      exact congr($(h).hom x)
-    refine existsUnique_linearMap_of_ringEquiv ρ hM (restrictSectionsAddEquiv f a U)
-      (restrictSectionsAddEquiv_smul f a U) (fun b ↦ pullbackD f a W h₀ b)
-      (fun b ↦ pullbackD f (U.ι ≫ a) W hUW' b)
-      (fun b ↦ restrictPullbackCotangentSheafIso_pullbackD f a U h₀ hUW' b) ε
-      (existsUnique_linearMap_of_leibniz f (U.ι ≫ a) N hV hW hWV hUW' ε hadd hbase
-        fun x y ↦ ?_)
-    rw [hleib x y, hM, hM, hring, hring]
+    exact existsUnique_linearMap_of_leibniz_image_top f a hU hV hW hWV N h₀ ε hadd hbase hleib
   exact key U U.ι_image_top.symm M ‹_› ‹_› hUW δ hadd hbase hleib
 
 /-! ### The same for coefficients given over the open subscheme -/

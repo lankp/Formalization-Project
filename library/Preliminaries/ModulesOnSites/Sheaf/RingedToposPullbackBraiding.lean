@@ -8,7 +8,6 @@ module
 
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackAssociativity
 public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafBraidingSections
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Pullback along a morphism of ringed topoi respects the braidings

@@ -93,6 +93,7 @@ def curriedToTensor (T : DerivedTensorProduct R) :
       simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp] at h
       exact h)
 
+/-- The components of `curriedToTensor` are the maps `toTensor K L`. -/
 @[simp]
 theorem curriedToTensor_app_app (T : DerivedTensorProduct R) (K L : CochainComplex (Modules R) ℤ) :
     (T.curriedToTensor.app K).app L = T.toTensor K L :=

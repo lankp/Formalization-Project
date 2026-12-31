@@ -36,37 +36,12 @@ public import Preliminaries.DividedPowerAlgebra.Polynomial.Basic
 public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
 
 /-!
-# The relative Frobenius of a smooth morphism of locally constant relative dimension
-
-Let `S₀` be a scheme in characteristic `p` and let `X ⟶ S₀` be smooth, with no fixed relative
-dimension.  The relative dimension is then only locally constant on `X`.  This module proves that
-the relative Frobenius `F_{X/S₀} : X ⟶ X^{(1)}` is an iterated `α_p`-cover, and that around every
-point of `X^{(1)}` it has constant degree `p ^ n` for the local relative dimension `n`; when `X` is
-quasi-compact the exponents `n` are bounded.
-
-The argument reduces to `AlgebraicGeometry.exists_affine_relativeFrobenius_restriction`, the local
-statement for a morphism smooth of a fixed relative dimension.  Smoothness makes every point of
-`X` lie in an open `V` with `V ⟶ S₀` smooth of some relative dimension `n`, and the relative
-Frobenius commutes with restriction to `V`: the square
-
-```
-V          ⟶  V^{(1)}
-↓              ↓
-X          ⟶  X^{(1)}
-```
-
-is a fibre square whose right arrow is an open immersion, because Frobenius twisting is a base
-change and the relative Frobenius of an open immersion is an isomorphism.  So the restriction of
-`F_{X/S₀}` over an open of `V^{(1)}` is identified with the restriction of `F_{V/S₀}` there.
+# A smooth morphism has a relative dimension near every point
 
 ## Main results
 
-* `AlgebraicGeometry.Smooth.exists_smoothOfRelativeDimension_nbhd` — a smooth morphism is smooth
+* `AlgebraicGeometry.Smooth.exists_smoothOfRelativeDimension_nbhd`: a smooth morphism is smooth
   of some relative dimension on a neighbourhood of every point of the source.
-* `relativeFrobeniusToTwist_isIteratedAlphaPCover_localDegree`, in the namespace
-  `Crystalline.GlobalCrystallineSituation` — in the global crystalline situation with `p ∈ I`
-  and `X ⟶ S₀` smooth with `X` quasi-compact, `F_{X/S₀}` is an iterated `α_p`-cover, and
-  locally on `X^{(1)}` it has constant degree `p ^ n` with `n ≤ D` for one `D`.
 
 ## References
 

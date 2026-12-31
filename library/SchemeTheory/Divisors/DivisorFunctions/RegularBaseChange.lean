@@ -56,15 +56,16 @@ variable {X X' : Scheme.{u}} [IsIntegral X] [IsIntegral X']
 
 /-- The extension of the function fields is the pullback of rational functions. -/
 theorem functionFieldMap_genericFunctionsEquiv (f : X.GenericFunctions) :
-    functionFieldMap p (X.genericFunctionsEquiv f) =
+    p.functionFieldMap (X.genericFunctionsEquiv f) =
       X'.genericFunctionsEquiv (p.genericPullback hp f) :=
   congrArg (p.stalkMap (genericPoint X')) (stalkCongr_genericFunctions f
     (η := ⟨_, X.genericPoint_mem_genericPoints⟩)
-    (η' := ⟨_, IsMaximallyDominating.mapsTo p X'.genericPoint_mem_genericPoints⟩) _)
+    (η' := ⟨_, IsMaximallyDominating.mapsTo p X'.genericPoint_mem_genericPoints⟩)
+    (.of_eq (genericPoint_eq_of_isDominant p).symm))
 
 /-- The extension of the function fields is compatible with the map of global functions. -/
 theorem functionFieldMap_germToFunctionField (a : Γ(X, ⊤)) :
-    functionFieldMap p (X.germToFunctionField ⊤ a) =
+    p.functionFieldMap (X.germToFunctionField ⊤ a) =
       X'.germToFunctionField ⊤ (p.appTop a) := by
   let g : X.GenericFunctions := fun η ↦ X.presheaf.germ ⊤ η.1 trivial a
   have hg : X.genericFunctionsEquiv g = X.germToFunctionField ⊤ a := by
@@ -78,7 +79,7 @@ variable [IsNormal X] [IsLocallyNoetherian X] [IsNormal X'] [IsLocallyNoetherian
 /-- The orders of the images of rational functions under a regular morphism, in the two cases of
 [Lan26m, Remark 9.29]. -/
 theorem ord_functionFieldMap (hp : p.IsRegular) {f : X.functionField} (hf : f ≠ 0) {x : X'}
-    (hx : coheight x = 1) : X'.ord (functionFieldMap p f) x =
+    (hx : coheight x = 1) : X'.ord (p.functionFieldMap f) x =
       if coheight (p x) = 1 then X.ord f (p x) else 0 := by
   obtain ⟨g, rfl⟩ := X.genericFunctionsEquiv.surjective f
   have hg : IsUnit g := (MulEquiv.isUnit_map X.genericFunctionsEquiv).1 (isUnit_iff_ne_zero.2 hf)
@@ -97,9 +98,9 @@ number, and it occurs. -/
 theorem le_ord_functionFieldMap_and_exists_eq (hp : p.IsRegular) (D : AlgebraicCycle X ℤ) {x : X'}
     (hx : coheight x = 1) :
     (∀ g ∈ divisorFunctions (-D) (⊤ : X.Opens), g ≠ 0 →
-      D.regularPullback hp x ≤ X'.ord (functionFieldMap p g) x) ∧
+      D.regularPullback hp x ≤ X'.ord (p.functionFieldMap g) x) ∧
     ∃ g ∈ divisorFunctions (-D) (⊤ : X.Opens), g ≠ 0 ∧
-      X'.ord (functionFieldMap p g) x = D.regularPullback hp x := by
+      X'.ord (p.functionFieldMap g) x = D.regularPullback hp x := by
   classical
   by_cases h : coheight (p x) = 1
   · rw [AlgebraicCycle.regularPullback_apply, ite_eq_left ⟨hx, h⟩]
@@ -129,7 +130,7 @@ The affine schemes `X` and `X'` stand for $\operatorname{Spec}(S)$ and
 $\operatorname{Spec}(S^\prime)$.  A regular morphism is flat, hence maximally dominating. -/
 @[paper Lan26m "lem:vanishing-divisorial-base-change-regular"]
 theorem span_image_divisorFunctions_eq [IsAffine X'] (hp : p.IsRegular) (D : AlgebraicCycle X ℤ) :
-    Submodule.span Γ(X', ⊤) (functionFieldMap p '' divisorFunctions D (⊤ : X.Opens)) =
+    Submodule.span Γ(X', ⊤) (p.functionFieldMap.hom '' divisorFunctions D (⊤ : X.Opens)) =
       divisorFunctions (D.regularPullback hp) (⊤ : X'.Opens) := by
   have := hp.flat
   have : IsNoetherianRing Γ(X, ⊤) :=
@@ -140,9 +141,9 @@ theorem span_image_divisorFunctions_eq [IsAffine X'] (hp : p.IsRegular) (D : Alg
   have : Module.Flat ↑Γ(X, ⊤) ↑Γ(X', ⊤) := p.flat_appTop
   have : FaithfulSMul Γ(X', ⊤) X'.functionField :=
     (faithfulSMul_iff_algebraMap_injective _ _).2 (X'.germToFunctionField_injective ⊤)
-  let : Algebra X.functionField X'.functionField := (functionFieldMap p).toAlgebra
+  let : Algebra X.functionField X'.functionField := p.functionFieldMap.hom.toAlgebra
   let : Algebra Γ(X, ⊤) X'.functionField :=
-    ((functionFieldMap p).comp (algebraMap Γ(X, ⊤) X.functionField)).toAlgebra
+    (p.functionFieldMap.hom.comp (algebraMap Γ(X, ⊤) X.functionField)).toAlgebra
   have : IsScalarTower Γ(X, ⊤) X.functionField X'.functionField := .of_algebraMap_eq' rfl
   have : IsScalarTower Γ(X, ⊤) Γ(X', ⊤) X'.functionField :=
     .of_algebraMap_eq (functionFieldMap_germToFunctionField p)
@@ -152,17 +153,14 @@ theorem span_image_divisorFunctions_eq [IsAffine X'] (hp : p.IsRegular) (D : Alg
   ext f
   refine Submodule.mem_div_span_iff.trans ⟨fun h hf x _ hx ↦ ?_, ?_⟩
   · obtain ⟨g, hg, hg0, e⟩ := (le_ord_functionFieldMap_and_exists_eq hp D hx).2
-    have h' := Scheme.mem_one_iff_forall_ord_nonneg.1 (h (functionFieldMap p g) ⟨g, hg, rfl⟩) x hx
+    have h' := Scheme.mem_one_iff_forall_ord_nonneg.1 (h (p.functionFieldMap g) ⟨g, hg, rfl⟩) x hx
     rwa [Scheme.ord_mul hf ((map_ne_zero _).2 hg0), e] at h'
-  · rintro hf _ ⟨g, hg, rfl⟩
-    refine Scheme.mem_one_iff_forall_ord_nonneg.2 fun x hx ↦ ?_
-    change 0 ≤ X'.ord (f * functionFieldMap p g) x
-    by_cases h : f * functionFieldMap p g = 0
+  · refine fun hf _ ⟨g, hg, e⟩ ↦ e ▸ Scheme.mem_one_iff_forall_ord_nonneg.2 fun x hx ↦ ?_
+    change 0 ≤ X'.ord (f * p.functionFieldMap g) x
+    by_cases h : f * p.functionFieldMap g = 0
     · simp [h]
     rw [Scheme.ord_mul (left_ne_zero_of_mul h) (right_ne_zero_of_mul h)]
-    have h₁ := hf (left_ne_zero_of_mul h) x trivial hx
-    have h₂ := (le_ord_functionFieldMap_and_exists_eq hp D hx).1 g hg fun h' ↦
-      right_ne_zero_of_mul h (h' ▸ map_zero _)
-    linarith
+    linarith [hf (left_ne_zero_of_mul h) x trivial hx, (le_ord_functionFieldMap_and_exists_eq hp D
+      hx).1 g hg fun h' ↦ right_ne_zero_of_mul h (h' ▸ map_zero _)]
 
 end AlgebraicGeometry

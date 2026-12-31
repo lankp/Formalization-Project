@@ -35,8 +35,6 @@ public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
 open DCAG.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe v w u
 
 namespace AlgebraicGeometry.Space

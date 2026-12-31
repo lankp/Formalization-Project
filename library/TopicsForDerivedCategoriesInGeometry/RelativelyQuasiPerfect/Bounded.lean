@@ -104,7 +104,6 @@ open DCAG.IntegralTransform (structureQcObj)
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -135,7 +134,7 @@ theorem isQuasiPerfect_tensorObj_of_perf
 /-- **Stacks 0E56** for `f^×`: for `f` as in Stacks 0E55 with quasi-compact target, there is `N`
 such that `f^×` sends `D_qc(X) ∩ D^{≥ c}` into `D^{≥ c - N}`.  AxiomMath's
 `isGE_quasicoherentDerivedRightAdjoint_obj` is the statement for its own right adjoint. -/
-theorem upperTimes_isGE {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
+theorem exists_forall_isGE_upperTimes {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) :
     ∃ N : ℤ, ∀ (K : (Dqc X).FullSubcategory) (c : ℤ), K.obj.IsGE c →
       ((upperTimes f hf).obj K).obj.IsGE (c - N) := by
@@ -220,7 +219,7 @@ theorem dplusQc_sheafHomObj_of_isPseudoCoherent {Y : AlgebraicSpaces B S hS}
 `f : Y ⟶ X` be a morphism of qcqs algebraic spaces (`IsQcqsHom f`, `X` quasi-compact), `E`
 `f`-quasi-perfect and pseudo-coherent, and `P ∈ D_qc(X)` bounded.  Then
 `ℝ𝓗om(E, f^× P) ∈ D^b_qc(Y)`.  As stated in GL26; `dbqc_sheafHomObj_upperTimes_structureQcObj` is
-the case `P = 𝒪_X`.  It is bounded below by Stacks 0E56 (`upperTimes_isGE`)
+the case `P = 𝒪_X`.  It is bounded below by Stacks 0E56 (`exists_forall_isGE_upperTimes`)
 and 0A6H (`dplusQc_sheafHomObj_of_isPseudoCoherent`), and bounded above by Stacks 0GFH.
 
 Source statement: "Let $f\colon Y\to X$ be a morphism of quasi-compact quasi-separated algebraic
@@ -234,7 +233,7 @@ theorem dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE {Y X : AlgebraicSpaces B S h
     {a b : ℤ} (haP : P.obj.IsGE a) (hbP : P.obj.IsLE b) :
     Dbqc Y (sheafHomObj E ((upperTimes f hf).obj P).obj) := by
   -- `f^× P ∈ D^+_qc(Y)` (Stacks 0E56), so `ℝ𝓗om(E, f^× P) ∈ D^+_qc(Y)`
-  obtain ⟨N, hN⟩ := upperTimes_isGE f hf hXqc
+  obtain ⟨N, hN⟩ := exists_forall_isGE_upperTimes f hf hXqc
   have hplus : DplusQc Y (sheafHomObj E ((upperTimes f hf).obj P).obj) :=
     dplusQc_sheafHomObj_of_isPseudoCoherent hf.srcQc hpc
       ⟨⟨a - N, (DerivedCategory.isGE_iff _ (a - N)).1 (hN P a haP)⟩,
@@ -289,7 +288,7 @@ theorem isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj
         (structureQcObj X)).obj) :
     AlgebraicSpace.IsPseudoCoherent Y (sheafHomObj E ((upperTimes f hf).obj
       (structureQcObj X)).obj) := by
-  obtain ⟨N, hN⟩ := upperTimes_isGE
+  obtain ⟨N, hN⟩ := exists_forall_isGE_upperTimes
     f hf hXqc
   have hge := hN (structureQcObj X) 0
     (DerivedCategory.instIsGEObjSingleFunctor _ _)

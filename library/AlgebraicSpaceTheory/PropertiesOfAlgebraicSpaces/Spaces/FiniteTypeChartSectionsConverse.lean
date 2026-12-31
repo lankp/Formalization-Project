@@ -25,7 +25,6 @@ public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Defs
 public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceCokernels
 public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Modules of finite type and their sections over affine étale charts

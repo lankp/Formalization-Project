@@ -247,6 +247,37 @@ theorem IsLocalRing.injective_of_comap_map_maximalIdeal_le {A T B : Type*} [Comm
     Ideal.smul_top_eq_map, Submodule.restrictScalars_mem]
   exact hu hx
 
+private theorem IsLocalRing.ker_algebraMap_eq_of_le_sup_of_flat_aux {R S A B : Type*} [CommRing R]
+    [CommRing S] [CommRing A] [CommRing B] [Algebra R S] [Algebra R A] [Algebra A B] [Algebra S B]
+    [Algebra R B] [IsScalarTower R A B] [IsScalarTower R S B] [IsLocalRing R] [IsNoetherianRing S]
+    [IsLocalRing A] [Module.Flat A B] (hA : Function.Surjective (algebraMap R A))
+    (hB : Function.Surjective (algebraMap S B)) {K : Ideal S}
+    (hKJ : K ≤ RingHom.ker (algebraMap S B))
+    (hJK : RingHom.ker (algebraMap S B) ≤ K ⊔ (maximalIdeal R).map (algebraMap R S))
+    [IsLocalRing (S ⧸ K)] {φ : A →+* S ⧸ K}
+    (hφ : ∀ r, φ (algebraMap R A r) = Ideal.Quotient.mk K (algebraMap R S r)) :
+    let _ : Algebra A (S ⧸ K) := φ.toAlgebra
+    let u₀ : S ⧸ K →+* B := Ideal.Quotient.lift K (algebraMap S B) fun _s hs ↦ hKJ hs
+    ∀ (_hu₀φ : ∀ a, u₀ (φ a) = algebraMap A B a) [IsLocalHom (algebraMap A (S ⧸ K))],
+    RingHom.ker (algebraMap S B) ≤ K := by
+  intro _ u₀ hu₀φ _
+  let u : S ⧸ K →ₐ[A] B := { u₀ with commutes' := hu₀φ }
+  have hmAT : (maximalIdeal A).map (algebraMap A (S ⧸ K)) =
+      ((maximalIdeal R).map (algebraMap R S)).map (Ideal.Quotient.mk K) := by
+    rw [← map_maximalIdeal_of_surjective _ hA, Ideal.map_map, Ideal.map_map]
+    congr 1
+    ext r
+    exact hφ r
+  have hu : Function.Injective u := injective_of_comap_map_maximalIdeal_le u fun x hx ↦ by
+    obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective x
+    rw [map_maximalIdeal_algebraMap_eq_of_surjective (S := S) (B := B) hA,
+      Ideal.mem_comap] at hx
+    rw [hmAT, Ideal.mem_quotient_iff_mem_sup]
+    change algebraMap S B s ∈ _ at hx
+    rw [← Ideal.mem_comap, Ideal.comap_map_of_surjective' _ hB] at hx
+    exact sup_le le_sup_left (hJK.trans (sup_le le_sup_right le_sup_left)) hx
+  exact fun j hj ↦ Ideal.Quotient.eq_zero_iff_mem.1 (hu (by rwa [map_zero]))
+
 /-- Let `A = R/I`, `B = S/J`, and let `B` be flat over `A`. An ideal `K` of `S` with `IS ⊆ K ⊆ J`
 and `J ⊆ K + 𝔪_R S` is equal to `J`. -/
 theorem IsLocalRing.ker_algebraMap_eq_of_le_sup_of_flat {R S A B : Type*} [CommRing R]
@@ -282,21 +313,31 @@ theorem IsLocalRing.ker_algebraMap_eq_of_le_sup_of_flat {R S A B : Type*} [CommR
     have h := ha.map u
     rw [u.commutes] at h
     exact isUnit_of_map_unit (algebraMap A B) a h⟩
-  have hmAT : (maximalIdeal A).map (algebraMap A (S ⧸ K)) =
-      ((maximalIdeal R).map (algebraMap R S)).map (Ideal.Quotient.mk K) := by
-    rw [← map_maximalIdeal_of_surjective _ hA, Ideal.map_map, Ideal.map_map]
-    congr 1
-    ext r
-    exact hφ r
-  have hu : Function.Injective u := injective_of_comap_map_maximalIdeal_le u fun x hx ↦ by
-    obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective x
-    rw [map_maximalIdeal_algebraMap_eq_of_surjective (S := S) (B := B) hA,
-      Ideal.mem_comap] at hx
-    rw [hmAT, Ideal.mem_quotient_iff_mem_sup]
-    change algebraMap S B s ∈ _ at hx
-    rw [← Ideal.mem_comap, Ideal.comap_map_of_surjective' _ hB] at hx
-    exact sup_le le_sup_left (hJK.trans (sup_le le_sup_right le_sup_left)) hx
-  exact fun j hj ↦ Ideal.Quotient.eq_zero_iff_mem.1 (hu (by rwa [map_zero]))
+  exact IsLocalRing.ker_algebraMap_eq_of_le_sup_of_flat_aux hA hB hKJ hJK hφ hu₀φ
+
+private theorem IsLocalRing.exists_finite_subset_sup_span_eq_ncard_add_le_aux {R S : Type*}
+    [CommRing R] [CommRing S] [Algebra R S] (hinj : Function.Injective (algebraMap R S))
+    {m J : Ideal S} (fs : List S) {T : Set R} {X' : Set S} (hX'span : Submodule.span S X' = J)
+    (hX'card : X'.ncard ≤ Submodule.spanFinrank J) (hX'fin : X'.Finite) :
+    let F : Set S := {x | x ∈ fs}
+    let Q' := X' \ F
+    (∀ x ∈ Q', Ideal.Quotient.mk m x = 0) → algebraMap R S '' (T ∩ algebraMap R S ⁻¹' Q') = Q' →
+    (T ∩ ⇑(algebraMap R S) ⁻¹' Q').ncard +
+        Submodule.spanFinrank (Ideal.map (Ideal.Quotient.mk m) J) ≤
+      Submodule.spanFinrank J := by
+  intro F Q' hQ'm himG
+  let P' := X' ∩ F
+  have hP'fin : P'.Finite := hX'fin.subset Set.inter_subset_left
+  have h1 : (J.map (Ideal.Quotient.mk m)).spanFinrank ≤ P'.ncard := by
+    rw [Ideal.map_mk_eq_span_image_inter hX'span hQ'm]
+    exact (Submodule.spanFinrank_span_le_ncard_of_finite (hP'fin.image _)).trans
+      (Set.ncard_image_le hP'fin)
+  have h2 : (T ∩ algebraMap R S ⁻¹' Q').ncard = Q'.ncard := by
+    conv_rhs => rw [← himG]
+    exact (Set.ncard_image_of_injective _ hinj).symm
+  have h3 : P'.ncard + Q'.ncard = X'.ncard :=
+    Set.ncard_inter_add_ncard_sdiff_eq_ncard X' F hX'fin
+  lia
 
 /-- If `J = (f_1, …, f_n) + IS` in a Noetherian local `R`-algebra `S` with `R → S` injective, then
 `J = (f_1, …, f_n) + (g_1, …, g_t)S` for finitely many `g_i ∈ I`, with `t + μ(J̄) ≤ μ(J)` where `J̄`
@@ -335,17 +376,8 @@ theorem IsLocalRing.exists_finite_subset_sup_span_eq_ncard_add_le {R S : Type*} 
     refine le_antisymm ?_ (sup_le (hJ ▸ le_sup_left) (Ideal.span_le.2 fun x hx ↦ hX'J hx.1))
     rw [← hX'span, ← Set.inter_union_sdiff X' F, Submodule.span_union]
     exact sup_le_sup_right (Submodule.span_mono Set.inter_subset_right) _
-  · have hP'fin : P'.Finite := hX'fin.subset Set.inter_subset_left
-    have h1 : (J.map (Ideal.Quotient.mk m)).spanFinrank ≤ P'.ncard := by
-      rw [Ideal.map_mk_eq_span_image_inter hX'span hQ'm]
-      exact (Submodule.spanFinrank_span_le_ncard_of_finite (hP'fin.image _)).trans
-        (Set.ncard_image_le hP'fin)
-    have h2 : (T ∩ algebraMap R S ⁻¹' Q').ncard = Q'.ncard := by
-      conv_rhs => rw [← himG]
-      exact (Set.ncard_image_of_injective _ hinj).symm
-    have h3 : P'.ncard + Q'.ncard = X'.ncard :=
-      Set.ncard_inter_add_ncard_sdiff_eq_ncard X' F hX'fin
-    lia
+  · exact IsLocalRing.exists_finite_subset_sup_span_eq_ncard_add_le_aux hinj fs hX'span hX'card
+        hX'fin hQ'm himG
 
 /-- Let `R → S` be a local homomorphism of local rings and `L` a proper ideal of `S` with `S/L` flat
 over `R`. If `G ⊆ I` and `IS ⊆ L + GS`, then `I` is generated by `G`. -/
@@ -503,6 +535,38 @@ theorem IsLocalRing.exists_finite_ker_algebraMap_eq_span_of_flat
   exact ⟨G, hGfin, eq_span_of_map_le_sup_of_flat (ne_top_of_le_ne_top (RingHom.ker_ne_top _)
     hfsleJ) hGI (hIJ.trans hGJ.le), hGcard⟩
 
+private theorem exists_isRegular_ofList_eq_ker_algebraMap_of_flat_aux {R S A B : Type*}
+    [CommRing R] [CommRing S] [CommRing A] [CommRing B] [Algebra R S] [Algebra R A] [Algebra A B]
+    [Algebra S B] [Algebra R B] [IsScalarTower R A B] [IsScalarTower R S B] [IsLocalRing R]
+    [IsNoetherianRing R] [IsLocalRing S] [IsNoetherianRing S] [Module.Flat R S] [Module.Flat A B]
+    (hR : Module.IsMaximalCohenMacaulay R R) (hA : Function.Surjective (algebraMap R A))
+    (hB : Function.Surjective (algebraMap S B)) {hs : List S}
+    (hhs : RingTheory.Sequence.IsRegular S hs)
+    (hhsJ : Ideal.ofList hs = RingHom.ker (algebraMap S B)) [IsLocalRing B] [Nontrivial A]
+    [IsLocalRing A] [IsLocalHom (algebraMap R S)] [IsLocalHom (algebraMap A B)] {G : Set R}
+    (hGfin : G.Finite) (hIG : RingHom.ker (algebraMap R A) = Ideal.span G) (hGcard : G.ncard +
+        Submodule.spanFinrank
+          (Ideal.map (Ideal.Quotient.mk (Ideal.map (algebraMap R S) (maximalIdeal R)))
+            (RingHom.ker (algebraMap S B))) ≤
+      Submodule.spanFinrank (RingHom.ker (algebraMap S B))) :
+    let mS := (maximalIdeal R).map (algebraMap R S)
+    ∀ (fbs : List (S ⧸ mS)),
+    RingTheory.Sequence.IsRegular (S ⧸ mS) fbs →
+    Ideal.ofList fbs = Ideal.map (Ideal.Quotient.mk mS) (RingHom.ker (algebraMap S B)) →
+    ∃ (rs : List R),
+      RingTheory.Sequence.IsRegular R rs ∧ Ideal.ofList rs = RingHom.ker (algebraMap R A) := by
+  intro mS fbs hfbs hfbsJ
+  classical
+  have hofList : Ideal.ofList hGfin.toFinset.toList = RingHom.ker (algebraMap R A) := by
+    rw [hIG, Ideal.ofList]
+    exact congrArg Ideal.span (Set.ext fun x ↦ by simp)
+  refine ⟨_, hR.isRegular_of_ofList_eq (RingHom.ker_ne_top _) (c := G.ncard) ?_ hofList ?_,
+    hofList⟩
+  -- dimension count
+  · exact ringKrullDim_quotient_ker_add_ncard_eq_of_flat hA hB hhs hhsJ hfbs hfbsJ hGfin hIG
+      hGcard
+  · rw [Finset.length_toList, ← Set.ncard_eq_toFinset_card G hGfin]
+
 /-- Let `A = R/I` and `B = S/J`, where `R` is a Cohen–Macaulay local ring and `S` a Noetherian local
 ring, and let `R → S` and `A → B` be flat. If `J` and its image in `S/𝔪_R S` are generated by
 regular sequences, so is `I`. -/
@@ -547,12 +611,5 @@ theorem exists_isRegular_ofList_eq_ker_algebraMap_of_flat
     rw [← IsScalarTower.algebraMap_apply] at ha
     exact (isUnit_of_map_unit _ _ ha).map _⟩
   obtain ⟨G, hGfin, hIG, hGcard⟩ := exists_finite_ker_algebraMap_eq_span_of_flat hA hB hfbs hfbsJ
-  have hofList : Ideal.ofList hGfin.toFinset.toList = RingHom.ker (algebraMap R A) := by
-    rw [hIG, Ideal.ofList]
-    exact congrArg Ideal.span (Set.ext fun x ↦ by simp)
-  refine ⟨_, hR.isRegular_of_ofList_eq (RingHom.ker_ne_top _) (c := G.ncard) ?_ hofList ?_,
-    hofList⟩
-  -- dimension count
-  · exact ringKrullDim_quotient_ker_add_ncard_eq_of_flat hA hB hhs hhsJ hfbs hfbsJ hGfin hIG
-      hGcard
-  · rw [Finset.length_toList, ← Set.ncard_eq_toFinset_card G hGfin]
+  exact exists_isRegular_ofList_eq_ker_algebraMap_of_flat_aux hR hA hB hhs hhsJ hGfin hIG
+      hGcard fbs hfbs hfbsJ

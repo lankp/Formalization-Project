@@ -21,7 +21,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAl
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic

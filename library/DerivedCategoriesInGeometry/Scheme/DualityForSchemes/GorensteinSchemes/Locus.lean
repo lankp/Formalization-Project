@@ -77,7 +77,7 @@ private lemma isOpen_gorensteinLocus_sections {K : DerivedCategory X.Modules}
 
 /-- **The Gorenstein locus is open.** On a locally Noetherian scheme carrying a dualizing
 complex, the set of points whose local ring is Gorenstein is open. This is the first half of
-[Stacks, Tag 0BFQ], clause (1)(c); the clause is `DCAG.Duality.exists_isOpen_isGorenstein`. -/
+[Stacks, Tag 0BFQ], clause (1)(c). -/
 public theorem isOpen_setOf_isGorensteinLocalRing (K : DerivedCategory X.Modules)
     (hK : IsDualizingComplex K) :
     IsOpen {x : X | Dualizing.IsGorensteinLocalRing (X.presheaf.stalk x)} := by

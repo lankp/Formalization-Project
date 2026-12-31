@@ -90,7 +90,6 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -221,7 +220,7 @@ theorem isIso_of_isIso_pull_map_of_isFlat_of_isSurjective {X Y :
     (f : Y ⟶ X) (hf : IsFlatHom f) (hs : IsSurjective B S hS f.hom) {E F : D B S hS X}
     (φ : E ⟶ F) (hE : Dqc X E) (hF : Dqc X F) (h : IsIso ((pull f).map φ)) : IsIso φ := by
   obtain ⟨G, g, δ, hT⟩ := distinguished_cocone_triangle φ
-  have : (Dqc X).IsClosedUnderIsomorphisms := isClosedUnderIsomorphisms_dqc X
+  have : (Dqc X).IsClosedUnderIsomorphisms := instIsClosedUnderIsomorphismsDqc X
   have hG : Dqc X G := (Dqc X).ext_of_isTriangulatedClosed₃ _ hT hE hF
   have hT' := (pull f).map_distinguished _ hT
   have hzero : IsZero ((pull f).obj G) :=

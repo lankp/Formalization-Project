@@ -49,6 +49,21 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u v w d
 
+/-- A property that holds on a covering of every member of a covering of `U` holds on a covering of
+`U`. -/
+theorem CategoryTheory.GrothendieckTopology.exists_presieve_of_forall_exists {C : Type*}
+    [Category* C] (J : GrothendieckTopology C) {Q : C → Prop} {U : C} {S : Presieve U}
+    (hS : Sieve.generate S ∈ J U)
+    (h : ∀ ⦃V : C⦄ (f : V ⟶ U), S f → ∃ T : Presieve V, Sieve.generate T ∈ J V ∧
+      ∀ ⦃W : C⦄ (g : W ⟶ V), T g → Q W) :
+    ∃ T : Presieve U, Sieve.generate T ∈ J U ∧ ∀ ⦃W : C⦄ (g : W ⟶ U), T g → Q W := by
+  refine ⟨fun W _ ↦ Q W, J.transitive hS _ ?_, fun _ _ hW ↦ hW⟩
+  rintro Z p ⟨V, a, f, hf, rfl⟩
+  obtain ⟨T, hT, hQ⟩ := h f hf
+  refine J.superset_covering ?_ (J.pullback_stable a hT)
+  rintro Y k ⟨Y', b, g, hg, hbg⟩
+  exact ⟨Y', b, g ≫ f, hQ g hg, by rw [← Category.assoc, hbg, Category.assoc]⟩
+
 namespace AlgebraicGeometry.RingedSite
 
 section CoveringFamilies
@@ -126,29 +141,11 @@ theorem isPerfect_of_forall_coveringFamily_strictlyPerfect_general
         V).mapDerivedCategory.mapIso eK
   refine ⟨K, fun U => ?_, ⟨eK⟩⟩
   obtain ⟨S, hS, hmodels⟩ := h U
-  have hlocal : ∀ ⦃V : X.C⦄ (f : V ⟶ U), S f →
-      ∃ S' : Sieve V, S' ∈ X.J V ∧
-        ∀ ⦃W : X.C⦄ (g : W ⟶ V), S' g →
-          ∃ Q' : CochainComplex
-              (SheafOfModules.{w}
-                ((DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} X.O).over W)) ℤ,
-            IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} X.O).over W) Q' ∧
-              ∃ q : Q' ⟶ X.restrictComplex K W, QuasiIso q := by
-    intro V f hf
-    obtain ⟨P, hP, ⟨α⟩⟩ := hmodels f hf
-    exact exists_coveringSieve_quasiIso_models_general X V K hP (α ≪≫ (hrepr V).symm)
-  choose Sv hSv hmodel using hlocal
-  have hbind : Sieve.bind S (fun {_} {f} hf => Sv f hf) ∈ X.J U := by
-    refine X.J.transitive hS _ fun V f hf => ?_
-    obtain ⟨W, k, s, hs, hfac⟩ := hf
-    refine X.J.superset_covering (fun Z g hg => ?_)
-      (X.J.pullback_stable k (hSv s hs))
-    exact ⟨W, g ≫ k, s, hs, hg, by simp [hfac, Category.assoc]⟩
-  refine ⟨(Sieve.bind S (fun {_} {f} hf => Sv f hf)).arrows, by rwa [Sieve.generate_sieve], ?_⟩
-  intro V g hg
-  obtain ⟨W, k, s, hs, hk, _⟩ :=
-    (show Sieve.bind S (fun {_} {f} hf => Sv f hf) g from hg)
-  exact hmodel s hs k hk
+  refine X.J.exists_presieve_of_forall_exists hS fun V f hf ↦ ?_
+  obtain ⟨P, hP, ⟨α⟩⟩ := hmodels f hf
+  obtain ⟨S', hS', hm⟩ :=
+    exists_coveringSieve_quasiIso_models_general X V K hP (α ≪≫ (hrepr V).symm)
+  exact ⟨S'.arrows, by rwa [Sieve.generate_sieve], hm⟩
 
 end CoveringFamilies
 
@@ -218,35 +215,13 @@ theorem isPerfectComplex_of_isPerfect
         V).mapDerivedCategoryFactors.app K
   intro U
   obtain ⟨S, hS, hmodels⟩ := hN U
-  have hlocal : ∀ ⦃V : X.C⦄ (f : V ⟶ U), S f →
-      ∃ S' : Sieve V, S' ∈ X.J V ∧
-        ∀ ⦃W : X.C⦄ (g : W ⟶ V), S' g →
-          ∃ Q' : CochainComplex
-              (SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W)) ℤ,
-            IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W) Q' ∧
-              ∃ q : Q' ⟶ X.restrictComplex K W, QuasiIso q := by
-    intro V f hf
-    obtain ⟨P, hP, q, hq⟩ := hmodels f hf
-    have : IsIso (DerivedCategory.Q.map q) :=
-      (DerivedCategory.isIso_Q_map_iff_quasiIso _ q).2 hq
-    obtain ⟨S', hS', hquasi⟩ := SheafOfModules.exists_coveringSieve_quasiIso hP
-      (asIso (DerivedCategory.Q.map q) ≪≫ hrepr V)
-    refine ⟨S', hS', fun W g hg => ?_⟩
-    obtain ⟨β, hβ⟩ := hquasi g hg
-    let c := (DCAG.SheafOfModules.overFunctorMapComplexIso
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g).app K
-    refine ⟨_, SheafOfModules.isStrictlyPerfect_overMap
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hP, β ≫ c.hom, inferInstance⟩
-  choose Sv hSv hmodel using hlocal
-  refine ⟨fun {W} p => ∃ (V : X.C) (f : V ⟶ U) (hf : S f) (g : W ⟶ V),
-    Sv f hf g ∧ p = g ≫ f, ?_, ?_⟩
-  · refine X.J.transitive hS _ fun V f hf => ?_
-    obtain ⟨V', a, f', hf', rfl⟩ := hf
-    refine X.J.superset_covering ?_ (X.J.pullback_stable a (hSv f' hf'))
-    intro Z k hk
-    exact ⟨_, 𝟙 _, _, ⟨V', f', hf', k ≫ a, hk, rfl⟩, by simp⟩
-  · rintro W p ⟨V, f, hf, g, hg, rfl⟩
-    exact hmodel f hf g hg
+  refine X.J.exists_presieve_of_forall_exists hS fun V f hf ↦ ?_
+  obtain ⟨P, hP, q, hq⟩ := hmodels f hf
+  have : IsIso (DerivedCategory.Q.map q) :=
+    (DerivedCategory.isIso_Q_map_iff_quasiIso _ q).2 hq
+  obtain ⟨S', hS', hm⟩ := exists_coveringSieve_quasiIso_models_general X V K hP
+    (asIso (DerivedCategory.Q.map q) ≪≫ hrepr V)
+  exact ⟨S'.arrows, by rwa [Sieve.generate_sieve], hm⟩
 
 end ChosenRepresentative
 

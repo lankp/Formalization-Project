@@ -7,7 +7,6 @@ proofs.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentFromCoherence
 public import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
 public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
@@ -185,20 +184,14 @@ theorem mem_span_of_forall_restrict_mem_span
   let bT := Fintype.linearCombination (R.obj (op W)) τ
   let bW : ∀ i, (κ → R.obj (op (z i))) →ₗ[R.obj (op (z i))] M.obj (op (z i)) :=
     fun i ↦ Fintype.linearCombination _ fun l ↦ rN i (τ l)
-  have hsq : ∀ (i) (q : κ → R.obj (op W)), rN i (bT q) = bW i (rP i q) := by
-    intro i q
-    change rN i (Fintype.linearCombination _ τ q) = Fintype.linearCombination _ _ (rP i q)
-    rw [Fintype.linearCombination_apply, map_sum, Fintype.linearCombination_apply]
-    exact Finset.sum_congr rfl fun l _ ↦ map_smul (rN i) (q l) (τ l)
+  have hsq : ∀ (i) (q : κ → R.obj (op W)), rN i (bT q) = bW i (rP i q) := fun i q ↦
+    (map_sum (rN i) _ _).trans (Finset.sum_congr rfl fun l _ ↦ map_smul (rN i) (q l) (τ l))
   have hP (i) : Function.Surjective ((rP i).liftBaseChange (R.obj (op (z i)))) :=
     surjective_liftBaseChange_compLeft _ _ κ
   have hN : ∀ i, Function.Injective ((rN i).liftBaseChange (R.obj (op (z i)))) :=
     fun i ↦ injective_liftBaseChange_restrictionLinear M (φ i) (hcart i)
-  have hn : ∀ i, rN i x ∈ LinearMap.range (bW i) := by
-    intro i
-    change rN i x ∈ LinearMap.range (Fintype.linearCombination _ fun l ↦ rN i (τ l))
-    rw [Fintype.range_linearCombination]
-    exact hx i
+  have hn : ∀ i, rN i x ∈ LinearMap.range (bW i) := fun i ↦
+    (Fintype.range_linearCombination (R.obj (op (z i))) fun l ↦ rN i (τ l)).ge (hx i)
   have hmem := Module.BaseChange.mem_range_of_forall_mem_range_of_liftBaseChange
     (R.obj (op W)) (fun i ↦ R.obj (op (z i))) bT bW rP rN hsq hP hN hn
   rwa [show LinearMap.range bT = Submodule.span (R.obj (op W)) (Set.range τ) from

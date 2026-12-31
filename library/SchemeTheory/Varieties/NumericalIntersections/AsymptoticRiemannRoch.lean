@@ -8,7 +8,6 @@ this library needs; names of modules.
 module
 
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
 public import Preliminaries.Tags.EgaSgaAttribute
 public import SchemeTheory.Varieties.NumericalIntersections.Positivity

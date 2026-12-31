@@ -34,9 +34,8 @@ in the remaining variables, `∂f/∂Y_a = (∂F/∂T_{j.succAbove a})(Tⱼ = 1)
 
 so the dehomogenization of every element of `(F, ∂F/∂T₀, …, ∂F/∂Tₙ)` lies in
 `(f, ∂f/∂Y₁, …, ∂f/∂Yₙ)`. The dehomogenization of `Tⱼ ^ N` is `1`, so the latter ideal is the unit
-ideal, and the affine Jacobian criterion `DCAG.AffineHypersurface.smooth_quotient_of_span_eq_top`
-applies on each chart. No hypothesis on the characteristic of `k` is needed: Euler's identity is
-used only in the direction above, which holds for every `d`.
+ideal, and the affine Jacobian criterion applies on each chart. No hypothesis on the characteristic
+of `k` is needed: Euler's identity is used only in the direction above, which holds for every `d`.
 
 ## References
 

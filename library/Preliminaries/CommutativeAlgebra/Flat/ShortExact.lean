@@ -10,6 +10,7 @@ module
 public import Mathlib.RingTheory.Flat.Equalizer
 public import Mathlib.RingTheory.Flat.EquationalCriterion
 public import Mathlib.RingTheory.Ideal.BigOperators
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Intersections of ideal multiples of a flat module
@@ -38,9 +39,9 @@ private lemma tensor_naturality
     (LinearMap.rTensor_comp_lTensor A u h).symm) x
 
 /-- Part 1: In a short exact sequence `0 → M' → M → M'' → 0` of `R`-modules, if `M'` and `M''` are
-flat, then `M` is flat. See also [EGA, III 6.5.10], [EGA, 0 6.1.2], [EGA, IV 2.1.8],
-[SGA, 1 IV 1.1], [EGA, 0 6.4.3]. -/
-@[stacks 00HM]
+flat, then `M` is flat. See also [EGA, III 6.5.10], [EGA, IV 2.1.8], [SGA, 1 IV 1.1],
+[EGA, 0 6.4.3]. -/
+@[stacks 00HM, ega "0 6.1.2" "M' flat implies M flat"]
 theorem flat_of_flat_of_flat
     {R : Type*} [CommRing R]
     {M' M M'' : Type*}
@@ -74,8 +75,8 @@ theorem flat_of_flat_of_flat
 
 /-- Part 2: In a short exact sequence `0 → M' → M → M'' → 0` of `R`-modules, if `M` and `M''` are
 flat, then `M'` is flat. See also [EGA, 0 20.6.21], [EGA, IV 2.1.10], [SGA, 4 XVII 4.1.1],
-[SGA, 6 I 5.1.1], [EGA, 0 6.1.2], [EGA, IV 2.1.8], [SGA, 1 IV 1.1]. -/
-@[stacks 00HM]
+[SGA, 6 I 5.1.1], [EGA, IV 2.1.8], [SGA, 1 IV 1.1]. -/
+@[stacks 00HM, ega "0 6.1.2" "M flat implies M' flat"]
 theorem flat_of_flat_of_flat_quotient
     {R : Type*} [CommRing R]
     {M' M M'' : Type*}
@@ -99,11 +100,10 @@ theorem flat_of_flat_of_flat_quotient
   exact LinearMap.lTensor_injective_of_exact_of_flat g hg f hf hfg A
     (by rw [hfAx, map_zero])
 
-/-- If `0 → M'' → M' → M → 0` is a short exact sequence of `R`-modules whose quotient
-term `M` is flat, then tensoring with an arbitrary `R`-module `N` leaves the sequence
-short exact. See also [EGA, IV 2.1.8], [EGA, 0 15.1.17], [SGA, 3 XV 2.10], [SGA, 4 XVII 4.1.1],
-[EGA, 0 6.1.2], [SGA, 1 IV 1.1]. -/
-@[stacks 00HL]
+/-- If `0 → M'' → M' → M → 0` is a short exact sequence of `R`-modules whose quotient term `M` is
+flat, then tensoring with an arbitrary `R`-module `N` leaves the sequence short exact. See also
+[EGA, IV 2.1.8], [EGA, 0 15.1.17], [SGA, 3 XV 2.10], [SGA, 4 XVII 4.1.1], [SGA, 1 IV 1.1]. -/
+@[stacks 00HL, ega "0 6.1.2" "exact after tensoring"]
 theorem flat_tor_zero
     {R : Type*} [CommRing R]
     {M'' M' M N : Type*}

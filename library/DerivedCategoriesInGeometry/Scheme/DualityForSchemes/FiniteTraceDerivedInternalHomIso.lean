@@ -34,13 +34,8 @@ R ℰom_{𝒪_X}(f₊ 𝒪_Y, K)            -->          K
 in which the left edge is the identification of [Stacks, Tag 0AX2] and the lower arrow is
 induced by `𝒪_X ⟶ f₊ 𝒪_Y`.
 `library/DerivedCategoriesInGeometry/Scheme/DualityForSchemes/FiniteTraceDerivedInternalHom.lean`
-builds the edges —
-the left one as the canonical comparison map
-`AlgebraicGeometry.pushforwardRightAdjointToDerivedInternalHom`, the lower one as the right
-derived functor of evaluation at `1`,
-`AlgebraicGeometry.derivedInternalHomPushforwardEvaluationOne` — and proves that the square
-commutes.  This file proves that the left edge is an *isomorphism*, which is what lets it be
-drawn as an equality, and registers the remark on the two statements together.
+constructs the left edge as the transpose of the trace.  This file proves that it is an isomorphism,
+which is what lets it be drawn as an equality.
 
 ## The proof of invertibility
 
@@ -88,8 +83,7 @@ restriction of scalars and the internal Hom there are those of the scheme by `rf
 
 * `AlgebraicGeometry.isQuasicoherent_homology_derivedHomSheaf` — `R ℰom(f₊ 𝒪_Y, -)` carries
   `D_QCoh^+(𝒪_X)` into `D_QCoh(f₊ 𝒪_Y)`, for `f` finite and pseudo-coherent.
-* `AlgebraicGeometry.isIso_pushforwardTraceTranspose` and
-  `AlgebraicGeometry.isIso_pushforwardRightAdjointToDerivedInternalHom_of_pseudoCoherent` — the
+* `AlgebraicGeometry.isIso_pushforwardTraceTranspose` — the
   comparison map of [Stacks, Tag 0AX2] is invertible on `D_QCoh^+(𝒪_X)`, for `f` finite and
   pseudo-coherent.
 
@@ -206,6 +200,21 @@ def sheafCoextendScalarsIsoHomSheaf :
       (coeffHomPushforward f))
     (RingedSpaceModuleAdjunction.restrictScalarsHomAdjunction (coeffHomPushforward f))
 
+/-- Coextension of scalars along `𝒪_X ⟶ f₊ 𝒪_Y` preserves K-injective complexes. -/
+theorem isKInjective_coeffCoextendComplex
+    (I : CochainComplex
+      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X.sheaf).O)) ℤ)
+    [I.IsKInjective] :
+    CochainComplex.IsKInjective ((RingedSite.coeffCoextendComplex (ringedSite X.sheaf)
+      (pushforwardStructureSheafCommRing f) (pushforwardStructureSheafCommRingHom f)).obj I) :=
+  CochainComplex.isKInjective_mapHomologicalComplex_of_exact
+    (RingedSite.coeffCoextend (ringedSite X.sheaf) (pushforwardStructureSheafCommRing f)
+      (pushforwardStructureSheafCommRingHom f))
+    (RingedSite.coeffRestrict (ringedSite X.sheaf) (pushforwardStructureSheafCommRing f)
+      (pushforwardStructureSheafCommRingHom f))
+    (DCAG.SheafOfModules.CoextendScalars.restrictScalarsCoextendScalarsAdjunction
+      (coeffHomPushforward f)) I
+
 /-- **`R ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` is the derived internal Hom out of `f₊ 𝒪_Y[0]`**, at the class of
 a K-injective complex `I`: the derived internal Hom bifunctor of [Stacks, Tag 08DH] at
 `f₊ 𝒪_Y[0]` and the right derived functor `AlgebraicGeometry.derivedInternalHomPushforward` of
@@ -222,17 +231,9 @@ def derivedSheafHomObjIsoDerivedInternalHomPushforward
   let : (RingedSpaceModuleAdjunction.homSheaf (coeffHomPushforward f)).Additive :=
     (RingedSpaceModuleAdjunction.restrictScalarsHomAdjunction
       (coeffHomPushforward f)).right_adjoint_additive
-  have : CochainComplex.IsKInjective ((RingedSite.coeffCoextendComplex (ringedSite X.sheaf)
-      (pushforwardStructureSheafCommRing f) (pushforwardStructureSheafCommRingHom f)).obj I) :=
-    CochainComplex.isKInjective_mapHomologicalComplex_of_exact
-      (RingedSite.coeffCoextend (ringedSite X.sheaf) (pushforwardStructureSheafCommRing f)
-        (pushforwardStructureSheafCommRingHom f))
-      (RingedSite.coeffRestrict (ringedSite X.sheaf) (pushforwardStructureSheafCommRing f)
-        (pushforwardStructureSheafCommRingHom f))
-      (DCAG.SheafOfModules.CoextendScalars.restrictScalarsCoextendScalarsAdjunction
-        (coeffHomPushforward f)) I
+  have := isKInjective_coeffCoextendComplex f I
   RingedSite.derivedSheafHomComparison (ringedSite X.sheaf) (pushforwardStructureComplex f) I ≪≫
-    RingedSite.derivedSheafHom_coextendScalarsIso (ringedSite X.sheaf)
+    RingedSite.derivedSheafHomCoextendScalarsIso (ringedSite X.sheaf)
       (pushforwardStructureSheafCommRing f) (pushforwardStructureSheafCommRingHom f)
       (RingedSite.structureSheafComplex
         (RingedSite.coeffSite (ringedSite X.sheaf) (pushforwardStructureSheafCommRing f))) I ≪≫
@@ -317,6 +318,57 @@ variable [IsAffineHom f]
   {a : quasiCoherentDerivedCategory X ⥤ quasiCoherentDerivedCategory Y}
   (adj : affineHomQuasiCoherentDerivedPushforward f ⊣ a)
 
+/-- Morphisms `Φ N ⟶ Φ a(K)` over `f₊ 𝒪_Y` are morphisms from the restriction of `Φ N` to `K`: by
+the equivalence `Φ` of [Stacks, Tag 0AVW], the adjunction `Rf_* ⊣ a` and `Rf_* = res ∘ Φ`. -/
+def homOverRingEquiv (K : quasiCoherentDerivedCategory X) (N : quasiCoherentDerivedCategory Y) :
+    ((derivedPushforwardOverRing f).obj N.obj ⟶
+        (derivedPushforwardOverRing f).obj (a.obj K).obj) ≃
+      ((derivedRestrictionOfScalars f).obj ((derivedPushforwardOverRing f).obj N.obj) ⟶
+        K.obj) :=
+  have := isEquivalence_derivedQuasicoherentPushforwardOverRing f
+  let Φ := derivedQuasicoherentPushforwardOverRing f
+  let e := derivedPushforwardOverRingCompRestrictScalarsIso f
+  ((ObjectProperty.fullyFaithfulι _).homEquiv (X := Φ.obj N) (Y := Φ.obj (a.obj K))).symm.trans
+    ((Functor.FullyFaithful.ofFullyFaithful Φ).homEquiv.symm.trans
+      ((adj.homEquiv N K).symm.trans
+        ((ObjectProperty.fullyFaithfulι _).homEquiv.trans
+          (Iso.homCongr (e.app N.obj) (Iso.refl K.obj)))))
+
+/-- On `Φ h`, the transpose of the composition with the trace is `homOverRingEquiv`. -/
+private theorem homEquiv_symm_comp_pushforwardTraceTranspose (K : quasiCoherentDerivedCategory X)
+    (N : quasiCoherentDerivedCategory Y) (h : N ⟶ a.obj K) :
+    ((derivedRestrictionHomSheafAdjunction f).homEquiv
+      ((derivedPushforwardOverRing f).obj N.obj) K.obj).symm
+        (((derivedQuasicoherentPushforwardOverRing f).map h).hom ≫
+          pushforwardTraceTranspose f adj K) =
+      homOverRingEquiv f adj K N ((derivedQuasicoherentPushforwardOverRing f).map h).hom := by
+  have := isEquivalence_derivedQuasicoherentPushforwardOverRing f
+  let Φ := derivedQuasicoherentPushforwardOverRing f
+  let e := derivedPushforwardOverRingCompRestrictScalarsIso f
+  let ψ := ((derivedRestrictionHomSheafAdjunction f).homEquiv
+    ((derivedPushforwardOverRing f).obj N.obj) K.obj).symm
+  have h1 : ψ ((Φ.map h).hom ≫ pushforwardTraceTranspose f adj K) =
+      (derivedRestrictionOfScalars f).map (Φ.map h).hom ≫
+        (e.inv.app (a.obj K).obj ≫ (adj.counit.app K).hom) :=
+    (Adjunction.homEquiv_naturality_left_symm _ _ _).trans
+      (congrArg _ (Equiv.symm_apply_apply _ _))
+  have h2 : (derivedRestrictionOfScalars f).map (Φ.map h).hom ≫ e.inv.app (a.obj K).obj =
+      e.inv.app N.obj ≫ (derivedPushforward f).map h.hom :=
+    e.inv.naturality h.hom
+  have h3 : homOverRingEquiv f adj K N (Φ.map h).hom =
+      e.inv.app N.obj ≫ ((derivedPushforward f).map h.hom ≫ (adj.counit.app K).hom) ≫
+        𝟙 K.obj := by
+    change e.inv.app N.obj ≫ ((adj.homEquiv N K).symm
+      ((Functor.FullyFaithful.ofFullyFaithful Φ).preimage
+        (ObjectProperty.homMk (Φ.map h).hom))).hom ≫ 𝟙 K.obj = _
+    rw [show ObjectProperty.homMk (Φ.map h).hom = Φ.map h from rfl,
+      (Functor.FullyFaithful.ofFullyFaithful Φ).preimage_map h, Adjunction.homEquiv_counit]
+    rfl
+  exact h1.trans (((Category.assoc _ _ _).symm.trans
+    ((congrArg (fun t => t ≫ (adj.counit.app K).hom) h2).trans
+      ((Category.assoc _ _ _).trans
+        (congrArg (fun t => e.inv.app N.obj ≫ t) (Category.comp_id _).symm)))).trans h3.symm)
+
 /-- **The transpose of the trace induces a bijection on morphisms out of `Φ N`.** For `f`
 affine, `N` in `D_QCoh(𝒪_Y)` and `K` in `D_QCoh(𝒪_X)`, composition with
 `AlgebraicGeometry.pushforwardTraceTranspose : Φ(a(K)) ⟶ R ℰom(f₊ 𝒪_Y, K)` is a bijection
@@ -334,49 +386,21 @@ theorem bijective_comp_pushforwardTraceTranspose (K : quasiCoherentDerivedCatego
       g ≫ pushforwardTraceTranspose f adj K) := by
   have := isEquivalence_derivedQuasicoherentPushforwardOverRing f
   let Φ := derivedQuasicoherentPushforwardOverRing f
-  let e := derivedPushforwardOverRingCompRestrictScalarsIso f
   let ψ := ((derivedRestrictionHomSheafAdjunction f).homEquiv
     ((derivedPushforwardOverRing f).obj N.obj) K.obj).symm
-  let E : ((derivedPushforwardOverRing f).obj N.obj ⟶
-        (derivedPushforwardOverRing f).obj (a.obj K).obj) ≃
-      ((derivedRestrictionOfScalars f).obj ((derivedPushforwardOverRing f).obj N.obj) ⟶
-        K.obj) :=
-    ((ObjectProperty.fullyFaithfulι _).homEquiv (X := Φ.obj N) (Y := Φ.obj (a.obj K))).symm.trans
-      ((Functor.FullyFaithful.ofFullyFaithful Φ).homEquiv.symm.trans
-        ((adj.homEquiv N K).symm.trans
-          ((ObjectProperty.fullyFaithfulι _).homEquiv.trans
-            (Iso.homCongr (e.app N.obj) (Iso.refl K.obj)))))
-  have key : (fun g => ψ (g ≫ pushforwardTraceTranspose f adj K)) = ⇑E := by
+  have key : (fun g => ψ (g ≫ pushforwardTraceTranspose f adj K)) =
+      ⇑(homOverRingEquiv f adj K N) := by
     funext g
     obtain ⟨h, rfl⟩ : ∃ h : N ⟶ a.obj K, (Φ.map h).hom = g :=
       ⟨(Functor.FullyFaithful.ofFullyFaithful Φ).preimage (ObjectProperty.homMk g),
         congrArg (fun k => k.hom)
           ((Functor.FullyFaithful.ofFullyFaithful Φ).map_preimage (ObjectProperty.homMk g))⟩
-    have h1 : ψ ((Φ.map h).hom ≫ pushforwardTraceTranspose f adj K) =
-        (derivedRestrictionOfScalars f).map (Φ.map h).hom ≫
-          (e.inv.app (a.obj K).obj ≫ (adj.counit.app K).hom) :=
-      (Adjunction.homEquiv_naturality_left_symm _ _ _).trans
-        (congrArg _ (Equiv.symm_apply_apply _ _))
-    have h2 : (derivedRestrictionOfScalars f).map (Φ.map h).hom ≫ e.inv.app (a.obj K).obj =
-        e.inv.app N.obj ≫ (derivedPushforward f).map h.hom :=
-      e.inv.naturality h.hom
-    have h3 : E (Φ.map h).hom =
-        e.inv.app N.obj ≫ ((derivedPushforward f).map h.hom ≫ (adj.counit.app K).hom) ≫
-          𝟙 K.obj := by
-      change e.inv.app N.obj ≫ ((adj.homEquiv N K).symm
-        ((Functor.FullyFaithful.ofFullyFaithful Φ).preimage
-          (ObjectProperty.homMk (Φ.map h).hom))).hom ≫ 𝟙 K.obj = _
-      rw [show ObjectProperty.homMk (Φ.map h).hom = Φ.map h from rfl,
-        (Functor.FullyFaithful.ofFullyFaithful Φ).preimage_map h, Adjunction.homEquiv_counit]
-      rfl
-    exact h1.trans (((Category.assoc _ _ _).symm.trans
-      ((congrArg (fun t => t ≫ (adj.counit.app K).hom) h2).trans
-        ((Category.assoc _ _ _).trans
-          (congrArg (fun t => e.inv.app N.obj ≫ t) (Category.comp_id _).symm)))).trans h3.symm)
+    exact homEquiv_symm_comp_pushforwardTraceTranspose f adj K N h
   have hE : Function.Bijective
       (ψ ∘ fun g => g ≫ pushforwardTraceTranspose f adj K) := by
-    rw [show (ψ ∘ fun g => g ≫ pushforwardTraceTranspose f adj K) = ⇑E from key]
-    exact E.bijective
+    rw [show (ψ ∘ fun g => g ≫ pushforwardTraceTranspose f adj K) =
+      ⇑(homOverRingEquiv f adj K N) from key]
+    exact (homOverRingEquiv f adj K N).bijective
   exact (Function.Bijective.of_comp_iff' ψ.bijective _).1 hE
 
 end Yoneda

@@ -132,6 +132,26 @@ private lemma standardSyntomic_from_resLE {X T : Scheme.{u}} [IsAffine T]
     exact (Scheme.Hom.resLE_comp_ι f hWT).symm
   exact standardSyntomic_of_sourceIso f' (hW.fromSpec ≫ f) hW.isoSpec heq hfstd
 
+/-- Every point of `T` is in the image of a standard syntomic morphism from an affine open of a
+member of a syntomic covering, and this image is open. -/
+private theorem exists_isStandardSyntomic_chart {T : Scheme.{u}} [IsAffine T]
+    (U : PreZeroHypercover.{v} T) (hU : IsSyntomicCovering U.X U.f) (t : T) :
+    ∃ (i : U.I₀) (R : CommRingCat.{u}) (g : Spec R ⟶ U.X i), IsOpenImmersion g ∧
+      IsStandardSyntomic (g ≫ U.f i) ∧ IsOpen (Set.range (g ≫ U.f i)) ∧
+        t ∈ Set.range (g ≫ U.f i) := by
+  obtain ⟨i, y, hy⟩ : ∃ i y, U.f i y = t := by
+    simpa only [Set.mem_iUnion, Set.mem_range] using Set.eq_univ_iff_forall.mp hU.2 t
+  obtain ⟨W, hyW, hWT, hstd⟩ := ((syntomicAt_tfae (U.f i) y
+    ⟨⊤, isAffineOpen_top T⟩ (by simp)).out 1 2).mp (hU.1 i y)
+  have : UniversallyOpen (U.f i) := universallyOpen_of_syntomic (hU.1 i)
+  have hrange : Set.range (W.2.fromSpec ≫ U.f i) = U.f i '' (W.1 : Set (U.X i)) :=
+    (Set.range_comp (U.f i) W.2.fromSpec).trans (congrArg _ W.2.range_fromSpec)
+  have : IsAffine (⊤ : T.Opens).toScheme := isAffineOpen_top T
+  have : IsAffine W.1.toScheme := W.2
+  exact ⟨i, _, W.2.fromSpec, W.2.isOpenImmersion_fromSpec,
+    standardSyntomic_from_resLE (U.f i) W.1 W.2 hWT hstd,
+    hrange ▸ (U.f i).isOpenMap _ W.1.isOpen, hrange ▸ ⟨y, hyW, hy⟩⟩
+
 /-- Every syntomic covering of an affine scheme has a finite refinement by affine schemes that are
 standard syntomic over the target and open subschemes of members of the covering. -/
 @[stacks 0228]
@@ -143,60 +163,21 @@ theorem exists_finite_affine_standardSyntomic_refinement
       Finite V.I₀ ∧
         (∀ j, IsStandardSyntomic (V.f j)) ∧
           ∀ j, IsOpenImmersion (refinement.h₀ j) := by
-  have hcov : ∀ t : T, ∃ i y, U.f i y = t := fun t ↦ by
-    simpa only [Set.mem_iUnion, Set.mem_range] using Set.eq_univ_iff_forall.mp hU.2 t
-  let i (t : T) : U.I₀ := (hcov t).choose
-  let y (t : T) : U.X (i t) := (hcov t).choose_spec.choose
-  have hy (t : T) : U.f (i t) (y t) = t := (hcov t).choose_spec.choose_spec
-  let data (t : T) :=
-    ((syntomicAt_tfae (U.f (i t)) (y t)
-      ⟨⊤, isAffineOpen_top T⟩ (by simp)).out 1 2).mp (hU.1 (i t) (y t))
-  let W (t : T) : (U.X (i t)).Opens := (data t).choose.1
-  let hW (t : T) : IsAffineOpen (W t) := (data t).choose.2
-  let hxW (t : T) : y t ∈ W t := (data t).choose_spec.1
-  let hWT (t : T) : W t ≤ (U.f (i t)) ⁻¹ᵁ (⊤ : T.Opens) := (data t).choose_spec.2.1
-  let : ∀ t : T, IsAffine (W t).toScheme := hW
-  let : IsAffine (⊤ : T.Opens).toScheme := isAffineOpen_top T
-  let hstd (t : T) : IsStandardSyntomic
-      ((U.f (i t)).resLE (⊤ : T.Opens) (W t) (hWT t)) :=
-    (data t).choose_spec.2.2
-  let g (t : T) : Spec Γ(U.X (i t), W t) ⟶ T := (hW t).fromSpec ≫ U.f (i t)
-  have hrange (t : T) : Set.range (g t) = U.f (i t) '' (W t : Set (U.X (i t))) := by
-    rw [← (hW t).range_fromSpec]
-    exact Set.range_comp (U.f (i t)) (hW t).fromSpec
-  have hopen (t : T) : IsOpen (Set.range (g t)) := by
-    let : UniversallyOpen (U.f (i t)) :=
-      universallyOpen_of_syntomic (hU.1 (i t))
-    rw [hrange]
-    exact (Scheme.Hom.isOpenMap (U.f (i t))) _ (W t).isOpen
-  have hmem (t : T) : t ∈ Set.range (g t) := by
-    rw [hrange]
-    exact ⟨y t, hxW t, hy t⟩
-  obtain ⟨s, hsU⟩ := CompactSpace.elim_nhds_subcover
-    (fun t : T ↦ Set.range (g t)) (fun t ↦ (hopen t).mem_nhds (hmem t))
-  have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.1) := by
-    intro t
-    have ht : t ∈ (⊤ : Set T) := trivial
-    rw [← hsU, Set.mem_iUnion] at ht
-    rcases ht with ⟨q, _, ⟨hq, rfl⟩, hqt⟩
+  choose i R g _ hstd hopen hmem using exists_isStandardSyntomic_chart U hU
+  let φ (t : T) : Spec (R t) ⟶ T := g t ≫ U.f (i t)
+  obtain ⟨s, hs⟩ := CompactSpace.elim_nhds_subcover (fun t : T ↦ Set.range (φ t))
+    fun t ↦ (hopen t).mem_nhds (hmem t)
+  have hs' (t : T) : ∃ q : s, t ∈ Set.range (φ q.1) := by
+    obtain ⟨q, hq, hqt⟩ := Set.mem_iUnion₂.mp (hs.ge (Set.mem_univ t))
     exact ⟨⟨q, hq⟩, hqt⟩
-  have hstdg (q : s) : IsStandardSyntomic (g q.1) :=
-    standardSyntomic_from_resLE (U.f (i q.1)) (W q.1) (hW q.1) (hWT q.1) (hstd q.1)
   let V : T.AffineCover.{u} (@Syntomic.{u}) :=
     { I₀ := s
-      X q := Γ(U.X (i q.1), W q.1)
-      f q := g q.1
-      idx t := (hs t).choose
-      covers t := (hs t).choose_spec
-      map_prop q := syntomic_of_standardSyntomic (hstdg q) }
-  let refinement : V.cover.toPreZeroHypercover.Hom U :=
-    { s₀ q := i q.1
-      h₀ q := (hW q.1).fromSpec
-      w₀ q := rfl }
-  refine ⟨V, refinement, ?_, ?_, ?_⟩
-  · exact inferInstanceAs (Finite s)
-  · exact hstdg
-  · intro q
-    exact (inferInstance : IsOpenImmersion (hW q.1).fromSpec)
+      X q := R q.1
+      f q := φ q.1
+      idx t := (hs' t).choose
+      covers t := (hs' t).choose_spec
+      map_prop q := syntomic_of_standardSyntomic (hstd q.1) }
+  exact ⟨V, { s₀ q := i q.1, h₀ q := g q.1, w₀ q := rfl }, inferInstanceAs (Finite s),
+    fun q ↦ hstd q.1, fun q ↦ inferInstanceAs (IsOpenImmersion (g q.1))⟩
 
 end AlgebraicGeometry

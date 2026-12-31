@@ -34,10 +34,10 @@ kernel `L((s ≫ t)')^*K`.
 
 ## Main results
 
-* `fFOrEquivOn_fibreTransform_comp_iff`: `Φ_{L(s')^*L(t')^*K}` restricts to a fully faithful
+* `ffOrEquivOn_fibreTransform_comp_iff`: `Φ_{L(s')^*L(t')^*K}` restricts to a fully faithful
   functor (resp. an equivalence) on a family of subcategories stable under isomorphisms and under
   pullback along isomorphisms iff `Φ_{L((s ≫ t)')^*K}` does;
-  `fFOrEquivOn_dqc_fibreTransform_comp_iff`, `fFOrEquivOn_dbCoh_fibreTransform_comp_iff`: for
+  `ffOrEquivOn_dqc_fibreTransform_comp_iff`, `ffOrEquivOn_dbCoh_fibreTransform_comp_iff`: for
   `D_qc` and for `D^b_coh`.
 * `isRelativelyPerfect_pull_of_isoSquare`: relative perfectness is invariant under isomorphisms
   of morphisms; `isRelPerfOverFst_baseChangeKernel_comp_iff`,
@@ -65,7 +65,6 @@ open DCAG.CategoricalPreliminaries DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {S' Y₁ Y₂ T U : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S') (s : U ⟶ T)
@@ -113,7 +112,7 @@ def baseChangeKernelCompIso (K : D B S hS (pullback f₁ f₂)) :
 the `D(𝒪_X)` stable under isomorphisms and under `Le^*` for isomorphisms `e`, the fibre transform
 `Φ_{L(s')^*L(t')^*K}` of the base change along `t` and then `s` restricts to a fully faithful
 functor (resp. an equivalence) on `P` iff the fibre transform `Φ_{L((s ≫ t)')^*K}` does. -/
-theorem fFOrEquivOn_fibreTransform_comp_iff (equiv : Bool)
+theorem ffOrEquivOn_fibreTransform_comp_iff (equiv : Bool)
     (P : ∀ X : AlgebraicSpaces B S hS, ObjectProperty (D B S hS X))
     (hPiso : ∀ X, (P X).IsClosedUnderIsomorphisms)
     (hP : ∀ {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y) (E : D B S hS Y), P Y E →
@@ -123,39 +122,39 @@ theorem fFOrEquivOn_fibreTransform_comp_iff (equiv : Bool)
         (IntegralTransform.fibreTransform (pullback.snd f₁ t) (pullback.snd f₂ t) s
           (IntegralTransform.baseChangeKernel f₁ f₂ t K)) ↔
       FFOrEquivOn equiv (P _) (P _) (IntegralTransform.fibreTransform f₁ f₂ (s ≫ t) K) :=
-  fFOrEquivOn_spanTransform_iff equiv P hPiso hP _ _ _ _ _ _
+  ffOrEquivOn_spanTransform_iff equiv P hPiso hP _ _ _ _ _ _
     (pullbackLeftPullbackSndIso f₁ t s) (pullbackLeftPullbackSndIso f₂ t s) (cubeIso f₁ f₂ t s)
     (cubeIso_hom_fst f₁ f₂ t s).symm (cubeIso_hom_snd f₁ f₂ t s).symm
     (baseChangeKernelCompIso f₁ f₂ t s K)
 
-/-- **Iterated base change, on `D_qc`** (`fFOrEquivOn_fibreTransform_comp_iff`; Stacks 08F4). -/
-theorem fFOrEquivOn_dqc_fibreTransform_comp_iff (equiv : Bool)
+/-- **Iterated base change, on `D_qc`** (`ffOrEquivOn_fibreTransform_comp_iff`; Stacks 08F4). -/
+theorem ffOrEquivOn_dqc_fibreTransform_comp_iff (equiv : Bool)
     (K : D B S hS (pullback f₁ f₂)) :
     FFOrEquivOn equiv (Dqc _) (Dqc _)
         (IntegralTransform.fibreTransform (pullback.snd f₁ t) (pullback.snd f₂ t) s
           (IntegralTransform.baseChangeKernel f₁ f₂ t K)) ↔
       FFOrEquivOn equiv (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ (s ≫ t) K) :=
-  fFOrEquivOn_fibreTransform_comp_iff f₁ f₂ t s equiv (fun X ↦ Dqc X)
-    (fun X ↦ AlgebraicSpace.isClosedUnderIsomorphisms_dqc X)
+  ffOrEquivOn_fibreTransform_comp_iff f₁ f₂ t s equiv (fun X ↦ Dqc X)
+    (fun X ↦ AlgebraicSpace.instIsClosedUnderIsomorphismsDqc X)
     (fun e E hE ↦ AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S
       hS e.hom E hE) K
 
-/-- **Iterated base change, on `D^b_coh`** (`fFOrEquivOn_fibreTransform_comp_iff`; an
+/-- **Iterated base change, on `D^b_coh`** (`ffOrEquivOn_fibreTransform_comp_iff`; an
 isomorphism is flat, Stacks 08H4). -/
-theorem fFOrEquivOn_dbCoh_fibreTransform_comp_iff
+theorem ffOrEquivOn_dbCoh_fibreTransform_comp_iff
     (equiv : Bool)
     (K : D B S hS (pullback f₁ f₂)) :
     FFOrEquivOn equiv (DbCoh _) (DbCoh _)
         (IntegralTransform.fibreTransform (pullback.snd f₁ t) (pullback.snd f₂ t) s
           (IntegralTransform.baseChangeKernel f₁ f₂ t K)) ↔
       FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ (s ≫ t) K) :=
-  fFOrEquivOn_fibreTransform_comp_iff f₁ f₂ t s equiv (fun X ↦ DbCoh X)
+  ffOrEquivOn_fibreTransform_comp_iff f₁ f₂ t s equiv (fun X ↦ DbCoh X)
     (fun _ ↦ ⟨fun e h ↦
       ⟨Perfectness.dbqc_of_iso e h.1, isPseudoCoherent_of_iso e h.2⟩⟩)
     (fun e _ hE ↦ dbCoh_pull_iso e hE) K
 
 /-- The fibre transform only depends on the morphism `t` through its value. -/
-theorem fFOrEquivOn_fibreTransform_congr {t t' : T ⟶ S'} (h : t = t') (equiv : Bool)
+theorem ffOrEquivOn_fibreTransform_congr {t t' : T ⟶ S'} (h : t = t') (equiv : Bool)
     (P : ∀ X : AlgebraicSpaces B S hS, ObjectProperty (D B S hS X))
     (K : D B S hS (pullback f₁ f₂)) :
     FFOrEquivOn equiv (P _) (P _) (IntegralTransform.fibreTransform f₁ f₂ t K) ↔

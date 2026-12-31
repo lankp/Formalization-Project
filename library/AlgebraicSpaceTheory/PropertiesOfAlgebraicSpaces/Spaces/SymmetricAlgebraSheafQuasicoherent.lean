@@ -15,6 +15,7 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleG
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartAffineOpenCoproduct
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartSchemePoints
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
@@ -132,16 +133,11 @@ theorem isFinitePresentation_symmetricAlgebraSheaf (hG : G.IsQuasicoherentOnSite
 
 /-! ### The size of the sections -/
 
-/-- The inclusion of an open of the scheme of an étale chart, as a morphism of charts. -/
-def chartOpensInclusion (V : SmallEtale B S hS W.1) (O : (chartScheme V).Opens) :
-    (chartOpens B S hS V).obj O ⟶ V :=
-  ObjectProperty.homMk (CostructuredArrow.homMk (chartOpenOverι B S hS V O) rfl)
-
 /-- The affine opens of an étale chart cover it. -/
 theorem ofArrows_chartOpensInclusion_mem_topology (V : SmallEtale B S hS W.1) :
     Sieve.ofArrows (fun O : (chartScheme V).affineOpens ↦
         (chartOpens B S hS V).obj (O : (chartScheme V).Opens))
-      (fun O ↦ chartOpensInclusion B S hS W V O) ∈ SmallEtale.topology B S hS W.1 V := by
+      (fun O ↦ chartOpensHom B S hS W V O) ∈ SmallEtale.topology B S hS W.1 V := by
   refine SmallEtale.ofArrows_mem_topology B S hS W.1 _ _
     (_root_.AlgebraicGeometry.ofArrows_mem_etalePrecoverage_iff.2
       ⟨fun x ↦ ?_, fun O ↦ inferInstanceAs
@@ -164,7 +160,7 @@ theorem AlgebraSheaf.mk_sections_le_mk_pi_affineOpens (A : AlgebraSheaf.{u, u} B
     (isSheaf_iff_isSheaf_of_type _ _).1
       (GrothendieckTopology.HasSheafCompose.isSheaf _ A.right.property)
   refine Cardinal.mk_le_of_injective
-    (f := fun x O ↦ A.right.obj.map (chartOpensInclusion B S hS W V O).op x)
+    (f := fun x O ↦ A.right.obj.map (chartOpensHom B S hS W V O).op x)
     fun x y hxy ↦ ?_
   refine (hsheaf.isSeparated _
     (ofArrows_chartOpensInclusion_mem_topology B S hS W V)).ext fun Z g hg ↦ ?_

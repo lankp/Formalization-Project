@@ -75,7 +75,42 @@ section Main
 variable [IsNoetherianRing R]
   [HasSheafify (Opens.grothendieckTopology (Spec R)) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology (Spec R)).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(Tensor.sheafTensor.{u, u, u, u, u} (Spec R).sheaf).Additive]
+
+/-- Let `ω` have injective amplitude in `[a, b]`. If `E` lies in `D^{≥ k}(R)`, then the double dual
+of `E^~` lies in `D^{≥ a - (b - k)}`. -/
+private theorem isGE_doubleDual_derivedTilde (ω E : DerivedCategory (ModuleCat.{u} R))
+    (k a b : ℤ) (hω : DCAG.InjectiveDimension.HasInjectiveAmplitude ω a b) (hE : E.IsGE k) :
+    (((derivedSheafHom (Spec R).sheaf).flip.obj ((tilde.functor R).mapDerivedCategory.obj ω)).obj
+      (op (((derivedSheafHom (Spec R).sheaf).flip.obj
+        ((tilde.functor R).mapDerivedCategory.obj ω)).obj
+          (op ((tilde.functor R).mapDerivedCategory.obj E))))).IsGE (a - (b - k)) :=
+  have := DCAG.InjectiveDimension.isGE_of_hasInjectiveAmplitude ω a b hω
+  have hK : ((tilde.functor R).mapDerivedCategory.obj ω).IsGE a :=
+    CategoryTheory.Functor.isGE_mapDerivedCategory_obj _ ω a this
+  isGE_derivedSheafHom (Spec R).sheaf _ _ (b - k) a
+    (isLE_derivedSheafHom_derivedTilde_of_injectiveAmplitude R E ω k a b hE hω) hK
+
+/-- Let `ω` have injective amplitude in `[a, b]`. If `E` lies in `D^{≤ k}(R)` and has finite
+cohomology modules, then the double dual of `E^~` lies in `D^{≤ b - (a - k)}`. -/
+private theorem isLE_doubleDual_derivedTilde (ω E : DerivedCategory (ModuleCat.{u} R))
+    (k a b : ℤ) (hω : DCAG.InjectiveDimension.HasInjectiveAmplitude ω a b) (hE : E.IsLE k)
+    (hEf : ∀ i : ℤ, Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj E)) :
+    (((derivedSheafHom (Spec R).sheaf).flip.obj ((tilde.functor R).mapDerivedCategory.obj ω)).obj
+      (op (((derivedSheafHom (Spec R).sheaf).flip.obj
+        ((tilde.functor R).mapDerivedCategory.obj ω)).obj
+          (op ((tilde.functor R).mapDerivedCategory.obj E))))).IsLE (b - (a - k)) := by
+  let D := (derivedSheafHom (Spec R).sheaf).flip.obj ((tilde.functor R).mapDerivedCategory.obj ω)
+  let θ := affinePseudoCoherentDerivedSheafHomIso R E ω
+    (isPseudoCoherent_of_isLE_of_finite_homology R E k hE hEf)
+    ⟨a, DCAG.InjectiveDimension.isGE_of_hasInjectiveAmplitude ω a b hω⟩
+  have h : (D.obj (op ((tilde.functor R).mapDerivedCategory.obj
+      ((DCAG.DerivedHom.derivedHomAdjunction (R := (R : Type u))).hom.obj (op E, ω))))).IsLE
+        (b - (a - k)) := isLE_derivedSheafHom_derivedTilde_of_injectiveAmplitude R _ ω (a - k) a b
+    (DCAG.DerivedHom.derivedHom_isGE_of_isLE_of_injectiveAmplitude
+      (DCAG.DerivedHom.derivedHomAdjunction (R := (R : Type u))) E ω k a b hE hω) hω
+  exact DerivedCategory.TStructure.t.isLE_of_iso (D.mapIso θ.op) _
+
+variable [(Tensor.sheafTensor.{u, u, u, u, u} (Spec R).sheaf).Additive]
   [∀ M, ((Tensor.sheafTensor.{u, u, u, u, u} (Spec R).sheaf).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex
       (SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} (Spec R).sheaf)) ℤ),
@@ -137,40 +172,6 @@ private theorem isIso_homology_derivedBiduality_iff_of_isZero_obj₁
   have hn := congrArg H.map (derivedBiduality_naturality (Spec R).sheaf K T.mor₂)
   exact @isIso_iff_of_comp_eq
     _ _ _ _ _ _ _ _ _ _ ((H.map_comp _ _).symm.trans (hn.trans (H.map_comp _ _))).symm h₁ h₂
-
-/-- Let `ω` have injective amplitude in `[a, b]`. If `E` lies in `D^{≥ k}(R)`, then the double dual
-of `E^~` lies in `D^{≥ a - (b - k)}`. -/
-private theorem isGE_doubleDual_derivedTilde (ω E : DerivedCategory (ModuleCat.{u} R))
-    (k a b : ℤ) (hω : DCAG.InjectiveDimension.HasInjectiveAmplitude ω a b) (hE : E.IsGE k) :
-    (((derivedSheafHom (Spec R).sheaf).flip.obj ((tilde.functor R).mapDerivedCategory.obj ω)).obj
-      (op (((derivedSheafHom (Spec R).sheaf).flip.obj
-        ((tilde.functor R).mapDerivedCategory.obj ω)).obj
-          (op ((tilde.functor R).mapDerivedCategory.obj E))))).IsGE (a - (b - k)) :=
-  have := DCAG.InjectiveDimension.isGE_of_hasInjectiveAmplitude ω a b hω
-  have hK : ((tilde.functor R).mapDerivedCategory.obj ω).IsGE a :=
-    CategoryTheory.Functor.isGE_mapDerivedCategory_obj _ ω a this
-  isGE_derivedSheafHom (Spec R).sheaf _ _ (b - k) a
-    (isLE_derivedSheafHom_derivedTilde_of_injectiveAmplitude R E ω k a b hE hω) hK
-
-/-- Let `ω` have injective amplitude in `[a, b]`. If `E` lies in `D^{≤ k}(R)` and has finite
-cohomology modules, then the double dual of `E^~` lies in `D^{≤ b - (a - k)}`. -/
-private theorem isLE_doubleDual_derivedTilde (ω E : DerivedCategory (ModuleCat.{u} R))
-    (k a b : ℤ) (hω : DCAG.InjectiveDimension.HasInjectiveAmplitude ω a b) (hE : E.IsLE k)
-    (hEf : ∀ i : ℤ, Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj E)) :
-    (((derivedSheafHom (Spec R).sheaf).flip.obj ((tilde.functor R).mapDerivedCategory.obj ω)).obj
-      (op (((derivedSheafHom (Spec R).sheaf).flip.obj
-        ((tilde.functor R).mapDerivedCategory.obj ω)).obj
-          (op ((tilde.functor R).mapDerivedCategory.obj E))))).IsLE (b - (a - k)) := by
-  let D := (derivedSheafHom (Spec R).sheaf).flip.obj ((tilde.functor R).mapDerivedCategory.obj ω)
-  let θ := affinePseudoCoherentDerivedSheafHomIso R E ω
-    (isPseudoCoherent_of_isLE_of_finite_homology R E k hE hEf)
-    ⟨a, DCAG.InjectiveDimension.isGE_of_hasInjectiveAmplitude ω a b hω⟩
-  have h : (D.obj (op ((tilde.functor R).mapDerivedCategory.obj
-      ((DCAG.DerivedHom.derivedHomAdjunction (R := (R : Type u))).hom.obj (op E, ω))))).IsLE
-        (b - (a - k)) := isLE_derivedSheafHom_derivedTilde_of_injectiveAmplitude R _ ω (a - k) a b
-    (DCAG.DerivedHom.derivedHom_isGE_of_isLE_of_injectiveAmplitude
-      (DCAG.DerivedHom.derivedHomAdjunction (R := (R : Type u))) E ω k a b hE hω) hω
-  exact DerivedCategory.TStructure.t.isLE_of_iso (D.mapIso θ.op) _
 
 /-- Biduality for a complex with finite cohomology on an affine scheme. For `R` Noetherian,
 `ω` a dualizing complex for `R` and `L` an object of `D(R)` all of whose cohomology modules are

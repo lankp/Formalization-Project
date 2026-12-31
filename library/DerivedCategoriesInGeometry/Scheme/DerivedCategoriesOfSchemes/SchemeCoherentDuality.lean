@@ -32,9 +32,8 @@ injective amplitude of `ω`.
 
 * `DCAG.Duality.isCoherent_homology_derivedSheafHom_of_isDualizingComplex`: `D` preserves
   `D_Coh(𝒪_X)`.
-* `DCAG.Duality.isBoundedAbove_derivedSheafHom_of_isDualizingComplex` and
-  `DCAG.Duality.isBoundedBelow_derivedSheafHom_of_isDualizingComplex`: on a quasi-compact `X`,
-  `D` carries `D^+_Coh` into `D^-` and `D^-_Coh` into `D^+`.
+* `DCAG.Duality.isBoundedAbove_derivedSheafHom_of_isDualizingComplex`: on a quasi-compact `X`, `D`
+  carries `D^+_Coh` into `D^-`.
 
 ## References
 
@@ -64,12 +63,33 @@ section Affine
 variable (R : CommRingCat.{u}) [IsNoetherianRing R]
   [HasSheafify (Opens.grothendieckTopology (Spec R)) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology (Spec R)).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(Tensor.sheafTensor.{u, u, u, u, u} (Spec R).sheaf).Additive]
-  [∀ M, ((Tensor.sheafTensor.{u, u, u, u, u} (Spec R).sheaf).obj M).Additive]
-  [∀ (K₁ K₂ : CochainComplex
-      (SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} (Spec R).sheaf)) ℤ),
-    HomologicalComplex.HasMapBifunctor K₁ K₂
-      (Tensor.sheafTensor (Spec R).sheaf) (ComplexShape.up ℤ)]
+
+/-- For `ω` of injective amplitude in `[a, b]`, the map `R𝓗om(M̃, ω̃) ⟶ R𝓗om((τ_{≤ b - i} M)~, ω̃)`
+is an isomorphism on the cohomology sheaves in degree `i`. -/
+theorem isIso_homologyMap_derivedSheafHom_truncLE (ω M : DerivedCategory (ModuleCat.{u} R))
+    {a b : ℤ} (hamp : DCAG.InjectiveDimension.HasInjectiveAmplitude ω a b) (i : ℤ) :
+    IsIso ((DerivedCategory.homologyFunctor (StructureSheafModules (Spec R).sheaf) i).map
+      (((derivedSheafHom (Spec R).sheaf).flip.obj
+        ((tilde.functor R).mapDerivedCategory.obj ω)).map
+          ((tilde.functor R).mapDerivedCategory.map
+            ((DerivedCategory.TStructure.t.triangleLEGE (b - i) (b - i + 1) rfl).obj
+              M).mor₁).op)) := by
+  let t : Triangulated.TStructure (DerivedCategory (ModuleCat.{u} R)) :=
+    DerivedCategory.TStructure.t
+  let tl := (tilde.functor R).mapDerivedCategory
+  let K := tl.obj ω
+  let Dh := (derivedSheafHom (Spec R).sheaf).flip.obj K
+  let n := b - i
+  let TL := (t.triangleLEGE n (n + 1) rfl).obj M
+  obtain ⟨δ, hD⟩ := exists_distinguished_derivedSheafHom_first (Spec R).sheaf K _
+    (tl.map_distinguished TL (t.triangleLEGE_distinguished n (n + 1) rfl M))
+  have hB : TL.obj₃.IsGE (n + 1) :=
+    inferInstanceAs (t.IsGE ((t.truncGE (n + 1)).obj M) (n + 1))
+  have hDB : (Dh.obj (op (tl.obj TL.obj₃))).IsLE (b - (n + 1)) :=
+    isLE_derivedSheafHom_derivedTilde_of_injectiveAmplitude R _ ω (n + 1) a b hB hamp
+  exact DerivedCategory.isIso_homologyMap_mor₂ _ hD i
+    (DerivedCategory.isZero_of_isLE _ (b - (n + 1)) i (by lia) (hX := hDB))
+    (DerivedCategory.isZero_of_isLE _ (b - (n + 1)) (i + 1) (by lia) (hX := hDB))
 
 /-- **Duality preserves coherence on `Spec R`.** For `ω` a dualizing complex and `M` with finite
 cohomology modules, the cohomology sheaves of `R𝓗om(M̃, ω̃)` are coherent: in degree `i` they are
@@ -90,17 +110,7 @@ theorem isCoherent_homology_derivedSheafHom_derivedTilde
   have hωge : ω.IsGE a := DCAG.InjectiveDimension.isGE_of_hasInjectiveAmplitude ω a b hamp
   let n := b - i
   let TL := (t.triangleLEGE n (n + 1) rfl).obj M
-  obtain ⟨δ, hD⟩ := exists_distinguished_derivedSheafHom_first (Spec R).sheaf K _
-    (tl.map_distinguished TL (t.triangleLEGE_distinguished n (n + 1) rfl M))
-  have hB : TL.obj₃.IsGE (n + 1) :=
-    inferInstanceAs (t.IsGE ((t.truncGE (n + 1)).obj M) (n + 1))
-  have hDB : (Dh.obj (op (tl.obj TL.obj₃))).IsLE (b - (n + 1)) :=
-    isLE_derivedSheafHom_derivedTilde_of_injectiveAmplitude R _ ω (n + 1) a b hB hamp
-  have h1 : IsIso ((DerivedCategory.homologyFunctor (StructureSheafModules (Spec R).sheaf) i).map
-      (Dh.map (tl.map TL.mor₁).op)) :=
-    DerivedCategory.isIso_homologyMap_mor₂ _ hD i
-      (DerivedCategory.isZero_of_isLE _ (b - (n + 1)) i (by omega) (hX := hDB))
-      (DerivedCategory.isZero_of_isLE _ (b - (n + 1)) (i + 1) (by omega) (hX := hDB))
+  have h1 := isIso_homologyMap_derivedSheafHom_truncLE R ω M hamp i
   have hAle : TL.obj₁.IsLE n := inferInstanceAs (t.IsLE ((t.truncLE n).obj M) n)
   have hAf := DCAG.DerivedHomFiniteness.finite_homology_truncLE M hM n
   have hApc : DCAG.PseudoCoherence.IsPseudoCoherent TL.obj₁ :=
@@ -245,9 +255,9 @@ theorem isBoundedAbove_of_forall_isAffineOpen [CompactSpace X] (F : DerivedCateg
   have hcx : c x ≤ ∑ x ∈ t, |c x| := by
     have := Finset.single_le_sum (f := fun x => |c x|) (fun _ _ => abs_nonneg _) hxt
     have := le_abs_self (c x)
-    omega
+    lia
   exact DCAG.AlgebraicGeometry.SchemeHigherDirectImage.isZero_stalk_of_isZero_restrict _ _ y hyx
-    (hc x i (by omega))
+    (hc x i (by lia))
 
 /-- **On a quasi-compact scheme duality carries `D^+_Coh` into `D^-`** ([Stacks, Tag 0A89]). -/
 theorem isBoundedAbove_derivedSheafHom_of_isDualizingComplex [CompactSpace X]

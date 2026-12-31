@@ -19,7 +19,6 @@ public import Preliminaries.CohomologyOnSites.TorAmplitude.Restriction
 public import Preliminaries.CohomologyOnSites.TorAmplitude.BoundedBelowTensor
 public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowNaturalTransformations
 public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
 
 /-!

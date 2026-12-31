@@ -165,8 +165,6 @@ def representedAffineAssociatedIso :
 
 section Derived
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
@@ -261,8 +259,6 @@ end Derived
 
 section Generator
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
@@ -333,8 +329,6 @@ theorem exists_retract_sigma_of_finite_projective {R : Type u} [CommRing R]
 
 section StrictlyPerfect
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 /-- The associated module of a finite projective `R`-module is a direct summand of a finite free
 module. -/
 theorem isDirectSummandOfFiniteFree_representedAffineAssociated_obj
@@ -391,8 +385,6 @@ theorem isStrictlyPerfect_representedAffineAssociated_mapHomologicalComplex
 end StrictlyPerfect
 
 section Unit
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

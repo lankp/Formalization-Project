@@ -26,7 +26,7 @@ units and counits in §§10–12, the cone `C_f` of §11).
 * `isGE_obj₃`, `isLE_obj₃`, `dbqc_obj₃`: in a distinguished triangle of `D(𝒪_X)` whose first two
   vertices lie in `D^b_qc(X)`, so does the third (Stacks 06UQ and the standard `t`-structure).
 * `dbCoh_obj₃`, `dbCoh_shift`: `D^b_coh(X)` is closed under cones and shifts.
-* `isClosedUnderIsomorphisms_dbCoh`: `D^b_coh(X)` is closed under isomorphisms.
+* `instIsClosedUnderIsomorphismsDbCoh`: `D^b_coh(X)` is closed under isomorphisms.
 
 The instance `isTriangulated_dbCoh`, that `D^b_coh(X)` is a triangulated subcategory of `D(𝒪_X)`, is
 in
@@ -57,7 +57,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -87,7 +86,7 @@ terms lie in `D^b_qc` then so does the third.  From Stacks 06UQ (`D_qc` is trian
 theorem dbqc_obj₃ {Z : AlgebraicSpaces B S hS}
     {T : Triangle (D B S hS Z)} (hT : T ∈ distTriang (D B S hS Z)) (h₁ : Dbqc Z T.obj₁)
     (h₂ : Dbqc Z T.obj₂) : Dbqc Z T.obj₃ := by
-  have : (Dqc Z).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc Z
+  have : (Dqc Z).IsClosedUnderIsomorphisms := AlgebraicSpace.instIsClosedUnderIsomorphismsDqc Z
   obtain ⟨⟨a₁, b₁, ha₁, hb₁⟩, hq₁⟩ := (Perfectness.dbqc_iff _).1 h₁
   obtain ⟨⟨a₂, b₂, ha₂, hb₂⟩, hq₂⟩ := (Perfectness.dbqc_iff _).1 h₂
   refine (Perfectness.dbqc_iff _).2 ⟨⟨min (a₁ - 1) a₂, max (b₁ - 1) b₂,
@@ -126,7 +125,7 @@ theorem dbCoh_shift {Z : AlgebraicSpaces B S hS} {E : D B S hS Z} (hE : DbCoh Z 
   ⟨dbqc_shift hE.1 n, RingedSite.isPseudoCoherentObject_shift _ hE.2 n⟩
 
 /-- `D^b_coh(X)` is closed under isomorphisms. -/
-instance isClosedUnderIsomorphisms_dbCoh (Z : AlgebraicSpaces B S hS) :
+instance instIsClosedUnderIsomorphismsDbCoh (Z : AlgebraicSpaces B S hS) :
     (DbCoh Z).IsClosedUnderIsomorphisms :=
   ⟨fun e h ↦ ⟨Perfectness.dbqc_of_iso e h.1, isPseudoCoherent_of_iso e h.2⟩⟩
 
@@ -139,7 +138,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 

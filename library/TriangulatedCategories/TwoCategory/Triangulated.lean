@@ -38,7 +38,7 @@ This file formalizes, from
     of `Trans` into the 2-category with arbitrary endofunctors it is `Triang.toTrans`
     (`Triang.toCatWithTranslation_comp_toTrans`, `Triang.toTrans_map₂_bijective`);
   - `Triang.forget : StrictPseudofunctor TriangCat Cat` is the forgetful 2-functor, faithful on
-    2-morphisms (`Triang.forget_faithful`).
+    2-morphisms (`Triang.forget_map₂_injective`).
 * **Definition B.9** (triadjunctions): an adjunction in `Triang` is Mathlib's
   `Bicategory.Adjunction` in `Triang.instBicategory`.  `Triang.isAdjunctionInTriang_iff`
   shows that an adjunction `F ⊣ G` in `Cat` between triangulated functors underlies an
@@ -250,7 +250,7 @@ def forget : StrictPseudofunctor TriangCat.{v, u} Cat.{v, u} :=
 
 /-- **Definition B.8** (`def:triang`): the forgetful 2-functor `Triang → Cat` is faithful on
 2-morphisms. -/
-theorem forget_faithful {X Y : TriangCat.{v, u}} (f g : X ⟶ Y) :
+theorem forget_map₂_injective {X Y : TriangCat.{v, u}} (f g : X ⟶ Y) :
     Function.Injective (fun η : f ⟶ g ↦ forget.map₂ η) := by
   intro η θ h
   ext1
@@ -475,7 +475,7 @@ transformation underlying its counit. -/
 @[simp] lemma Adjunction.toCat_counit {f : X ⟶ Y} {g : Y ⟶ X}
     (A : Bicategory.Adjunction f g) : (Adjunction.toCat A).counit = A.counit.τ := rfl
 
-instance Adjunction.toCat_commShift {f : X ⟶ Y} {g : Y ⟶ X} (A : Bicategory.Adjunction f g) :
+instance Adjunction.instCommShiftToCat {f : X ⟶ Y} {g : Y ⟶ X} (A : Bicategory.Adjunction f g) :
     (Adjunction.toCat A).CommShift ℤ :=
   CategoryTheory.Adjunction.CommShift.mk' _ ℤ (inferInstanceAs (NatTrans.CommShift A.unit.τ ℤ))
 

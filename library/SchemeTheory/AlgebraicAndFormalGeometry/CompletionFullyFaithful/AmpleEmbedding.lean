@@ -18,7 +18,6 @@ public import Preliminaries.HomologicalAlgebra.Abelian.Basic
 public import Preliminaries.ModulesOnSites.InternalHomAndFlatness.InternalHomFirstVariable
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
 public import Preliminaries.SheavesOfModules.LocallyFree
 public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs

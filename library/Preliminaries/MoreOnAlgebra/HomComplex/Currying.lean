@@ -122,9 +122,8 @@ noncomputable def uncurryCochain {n : ℤ} (β : Cochain (K ⊗ L) M n) :
         ((β.v (r + s) p (by lia)).hom.comp
           ((ιTensorObj K L r s (r + s) rfl).hom.comp (TensorProduct.mk R _ _ x)))
       map_add' x y := Cochain.ext _ _ fun s p hsp ↦ ModuleCat.hom_ext <| LinearMap.ext fun z ↦ by
-        change (β.v (r + s) p _).hom ((ιTensorObj K L r s (r + s) rfl).hom ((x + y) ⊗ₜ[R] z)) = _
-        rw [TensorProduct.add_tmul, map_add, map_add]
-        rfl
+        exact (congrArg (fun w ↦ (β.v (r + s) p _).hom ((ιTensorObj K L r s (r + s) rfl).hom w))
+          (TensorProduct.add_tmul x y z)).trans ((congrArg _ (map_add _ _ _)).trans (map_add _ _ _))
       map_smul' a x := Cochain.ext _ _ fun s p hsp ↦ ModuleCat.hom_ext <| LinearMap.ext fun z ↦ by
         change (β.v (r + s) p _).hom ((ιTensorObj K L r s (r + s) rfl).hom ((a • x) ⊗ₜ[R] z)) = _
         rw [← TensorProduct.smul_tmul', map_smul, map_smul]
@@ -151,8 +150,7 @@ private lemma delta_v_apply (n m : ℤ) (hnm : n + 1 = m)
     ((δ n m α).v p q hpq).hom x =
       (L.d a q).hom ((α.v p a (by lia)).hom x) +
         m.negOnePow • ((α.v (p + 1) q (by lia)).hom ((K.d p (p + 1)).hom x)) := by
-  rw [δ_v n m hnm α p q hpq a (p + 1) ha rfl]
-  rfl
+  exact ConcreteCategory.congr_hom (δ_v n m hnm α p q hpq a (p + 1) ha rfl) _
 
 /-- The differential of the total complex on a pure tensor in the summand `K^r ⊗ L^s`. -/
 private lemma tensor_d_apply (r s t : ℤ) (hrs : r + s = t) (x : K.X r) (y : L.X s) :

@@ -57,14 +57,6 @@ Invertibility of `ω_{Y/X}` is spelled as invertibility of the module of section
 affine open of `Y`. For a quasi-coherent module that is the same condition as being an
 invertible sheaf, since over an affine open the sheaf is the tilde of its sections.
 
-The commutative algebra is in
-`StacksFrontier.RingTheory.Ideal.Annihilator.QuotientSpanBaseChange`: the different of a chart
-is the ideal `DCAG.Annihilator.cokerSpanIdeal` of the relative dualizing module and its trace
-element, and all four assertions of the tag are the behaviour of that ideal under base change.
-Tag 0BVF identifies `ω_{B'/A'}` with `B' ⊗_B ω_{B/A}` and Tag 0BT9 says the trace element
-matches; the chart of `Y'` is identified with `Spec(A' ⊗_A B)` through
-`AlgebraicGeometry.isIso_pushoutSection_of_isAffineOpen`.
-
 ## References
 
 * [Stacks Project, Tag 0BW7](https://stacks.math.columbia.edu/tag/0BW7)

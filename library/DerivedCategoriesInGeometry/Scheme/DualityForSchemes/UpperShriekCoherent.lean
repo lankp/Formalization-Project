@@ -15,7 +15,6 @@ public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
 public import SchemeTheory.Divisors.Meromorphic.TorsionSections
 public import SchemeTheory.Divisors.NormInvertible.Recognition

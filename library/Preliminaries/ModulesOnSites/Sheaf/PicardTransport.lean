@@ -8,7 +8,6 @@ this library needs; names of modules, docstrings.
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.Picard
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
 import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerCoherence
 

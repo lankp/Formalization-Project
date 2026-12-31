@@ -14,7 +14,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentatio
 public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
 public import Preliminaries.ModulesOnSites.Sheaf.SheafHomPrecomposition
 public import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
 public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
 public import SchemeTheory.CohomologyOfSchemes.AffineBaseChangeIso.Reduction
@@ -438,17 +437,12 @@ private theorem finite_pointed_projective_charts
     fun i ↦ (U₀ i.1).toBase, fun i ↦ ?_, fun x ↦ ?_⟩
   · obtain ⟨hV, -, hc, -, hY, hVaff, hproj⟩ := h₀ i.1
     exact ⟨hV, hVaff, hY, inferInstance, hc, hproj⟩
-  · have hx : x ∈ ⋃ i ∈ t, W i := by
-      rw [ht]
-      exact Set.mem_univ x
-    obtain ⟨i, hi, z, hzO, hz⟩ := Set.mem_iUnion₂.mp hx
+  · obtain ⟨i, hi, z, hzO, hz⟩ := Set.mem_iUnion₂.mp (ht.ge (Set.mem_univ x))
     refine ⟨⟨i, hi⟩, z, hz, ?_⟩
     apply hOisolated i (p₀ i z) hzO
     have hc := congrArg (fun m : (U₀ i).scheme ⟶ S ↦ m z) (h₀ i).2.2.1
-    have hq : (V₀ i).toBase (p₀ i z) = s := by
-      calc
-        (V₀ i).toBase (p₀ i z) = f ((U₀ i).toBase z) := by simpa using hc
-        _ = s := by rw [hz, hs x]
+    have hq : (V₀ i).toBase (p₀ i z) = s :=
+      (show _ = f ((U₀ i).toBase z) by simpa using hc).trans ((congrArg f hz).trans (hs x))
     exact hq.trans (V₀ i).map_point.symm
 
 /-- Base change of an affine étale chart with projective sections along an étale morphism of affine
@@ -507,8 +501,7 @@ theorem exists_elementary_pointed_projective_cover
        letI : Module Γ(A.scheme, ⊤) N := Module.compHom N h.appTop.hom
        Module.Projective Γ(A.scheme, ⊤) N) := by
   classical
-  obtain ⟨t, V, Y₀, p₀, g₀, hlocal, hcov⟩ :=
-    finite_pointed_projective_charts f F s hf hflat
+  obtain ⟨t, V, Y₀, p₀, g₀, hlocal, hcov⟩ := finite_pointed_projective_charts f F s hf hflat
   obtain ⟨A, hAe, hAa, hmaps⟩ :=
     elementaryNeighborhood_finiteCommonAffineRefinement (Finset.univ : Finset t) V
       (fun i ↦ (hlocal i).1)

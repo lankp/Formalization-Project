@@ -29,11 +29,7 @@ the Čech argument can start:
 ## Main definitions
 
 * `DCAG.Smooth.kerModule` is the module structure over the quotient on the square-zero kernel
-  of a surjection of commutative rings, and `DCAG.Smooth.kerModuleOfRingHom` is its restriction
-  of scalars along a ring map into the quotient.
-* `DCAG.Smooth.moduleOfAppLE` and `DCAG.Smooth.moduleOfAppLEBase` are the analogues of
-  `DCAG.Smooth.moduleAppLE` and `DCAG.Smooth.moduleAppLEBase` for a bare module over
-  `Γ(T, U)` instead of the sections of a sheaf of modules.
+  of a surjection of commutative rings.
 
 ## Main results
 
@@ -46,8 +42,6 @@ the Čech argument can start:
 * `DCAG.Smooth.surjective_appTop_of_isFirstOrderThickening` and
   `DCAG.Smooth.ker_appTop_sq_eq_bot`: the ring-level presentation of an affine first-order
   thickening as a surjection with square-zero kernel.
-* `DCAG.Smooth.preimage_basicOpen_appTop`: the closed subscheme of the thickening restricted to
-  a basic open `D(g)` of `T'` is the basic open of `T` cut out by the image of `g`.
 * `DCAG.Smooth.isFirstOrderThickening_basicOpen`: the restriction of a first-order thickening
   to a basic open of `T'` is a first-order thickening, and
   `DCAG.Smooth.isAffine_basicOpen_of_isFirstOrderThickening` records that both of its schemes

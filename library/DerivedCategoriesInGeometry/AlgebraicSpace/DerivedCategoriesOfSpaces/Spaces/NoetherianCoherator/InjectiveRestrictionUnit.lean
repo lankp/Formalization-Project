@@ -85,8 +85,6 @@ image to an affine algebraic space.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

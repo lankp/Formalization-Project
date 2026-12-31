@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.MorphismsOfSchemes.CyclicCover.Defs
 public import SchemeTheory.MorphismsOfSchemes.NormalizationIn.Defs
 public import SchemeTheory.MorphismsOfSchemes.Properties.Excellent
@@ -130,8 +129,7 @@ theorem coverAction_comp_coverHom (θ : _root_.rootsOfUnity c.w c.fractionField)
 @[simp]
 theorem coverAction_one : c.coverAction 1 = 𝟙 _ := by
   have h : CommRingCat.ofHom (c.coverAut 1).toRingHom = 𝟙 _ := by
-    rw [map_one]
-    rfl
+    exact congrArg (fun σ : _ ≃ₐ[_] _ ↦ CommRingCat.ofHom σ.toRingHom) (map_one c.coverAut)
   exact (congrArg Spec.map h).trans (Spec.map_id _)
 
 /-- The morphisms `AlgebraicGeometry.CyclicChart.coverAction` form an action of the group of roots

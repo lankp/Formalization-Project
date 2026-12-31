@@ -366,6 +366,37 @@ theorem isAbsolutelyZariskiLocallyQuasiSeparated_of_hasAffineQuasiCompactEtaleCo
     (presheafQuasiCompact_of_isQuasiCompact_affineEtaleAtlas B S hS (hcover.1 i).1 U f hU
       hqc hsurj hetale)
 
+private theorem isZariskiLocallyQuasiSeparatedOver_of_isAbsolutelyZariskiLocallyQuasiSeparated_aux
+    {B : BigFppfSite} {S : Scheme} (hS : B.Contains S) {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B S hS F) {I : Type u} {U : I → Subfunctor (viewOverIntegers B S hS F)}
+    (hcover : IsZariskiCover B (⊤_ Scheme) (BigFppfSite.contains_terminal B) I U) (hqs : ∀ (i : I),
+      IsQuasiSeparatedOver B (⊤_ Scheme) (BigFppfSite.contains_terminal B) (U i).toFunctor)
+    [(AlgebraicGeometry.IsOpenImmersion.inverseImage
+      (BigFppfOver.toScheme B S hS)).presheaf.IsStableUnderBaseChange] :
+    let b : B.obj hS ⟶ B.obj B.contains_terminal := ⟨terminal.from S⟩
+    let L := OverShriek.relocalizePresheafFunctor b
+    let R := OverShriek.relocalizeRestrict b
+    let η := (OverShriek.relocalizeAdjunction b).unit.app F
+    ∀ [Mono η],
+    let W (i : I) : Subfunctor (R.obj (L.obj F)) := Subfunctor.whiskerLeft (Over.map b).op (U i)
+    IsAlgebraicSpace B S hS (R.obj (L.obj F)) →
+    (∀ (i : I), IsAlgebraicSpace B S hS (W i).toFunctor) →
+    (∀ (i : I), IsOpenImmersion B S hS (W i).ι) →
+    (∀ (i : I), IsPullback ((W i).fromPreimage η) ((W i).preimage η).ι (W i).ι η) →
+    IsZariskiLocallyQuasiSeparatedOver B S hS F := by
+  intro b L R η _ W hRalg hWalg hWopen hpb
+  classical
+  refine ⟨I, fun i ↦ (W i).preimage η, ⟨fun i ↦
+    ⟨(isAlgebraicSpace_pullback B S hS (W i).ι η (hWalg i) hF hRalg).of_iso
+      (hpb i).isoPullback.symm, MorphismProperty.IsStableUnderBaseChange.of_isPullback (hpb i)
+        (hWopen i)⟩,
+    isLocallySurjective_sigmaDesc_preimage_unit B S hS _ B.contains_terminal b F U hcover.2⟩,
+      fun i ↦ ?_⟩
+  have : Mono ((W i).fromPreimage η) := (hpb i).mono_fst_of_mono
+  exact isQuasiSeparatedOver_of_mono B S hS ((W i).fromPreimage η)
+    (isQuasiSeparatedOver_relocalizeRestrict B S hS (⊤_ Scheme.{u}) B.contains_terminal b
+      (U i).toFunctor (hqs i))
+
 /-- Stacks 03W7, (2) implies (1). -/
 theorem isZariskiLocallyQuasiSeparatedOver_of_isAbsolutelyZariskiLocallyQuasiSeparated
     (hF : IsAlgebraicSpace B S hS F)
@@ -395,16 +426,8 @@ theorem isZariskiLocallyQuasiSeparatedOver_of_isAbsolutelyZariskiLocallyQuasiSep
       (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})) (hcover.1 i).2
   have hpb (i : I) : IsPullback ((W i).fromPreimage η) ((W i).preimage η).ι (W i).ι η :=
     Subfunctor.isPullback_fromPreimage (W i) η
-  refine ⟨I, fun i ↦ (W i).preimage η, ⟨fun i ↦
-    ⟨(isAlgebraicSpace_pullback B S hS (W i).ι η (hWalg i) hF hRalg).of_iso
-      (hpb i).isoPullback.symm, MorphismProperty.IsStableUnderBaseChange.of_isPullback (hpb i)
-        (hWopen i)⟩,
-    isLocallySurjective_sigmaDesc_preimage_unit B S hS _ B.contains_terminal b F U hcover.2⟩,
-      fun i ↦ ?_⟩
-  have : Mono ((W i).fromPreimage η) := (hpb i).mono_fst_of_mono
-  exact isQuasiSeparatedOver_of_mono B S hS ((W i).fromPreimage η)
-    (isQuasiSeparatedOver_relocalizeRestrict B S hS (⊤_ Scheme.{u}) B.contains_terminal b
-      (U i).toFunctor (hqs i))
+  exact isZariskiLocallyQuasiSeparatedOver_of_isAbsolutelyZariskiLocallyQuasiSeparated_aux hS
+      hF hcover hqs hRalg hWalg hWopen hpb
 
 /-- For an algebraic space over a scheme `S`, Zariski local quasi-separatedness over `S`, Zariski
 local quasi-separatedness, and the existence of a Zariski covering by open subspaces with a

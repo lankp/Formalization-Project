@@ -49,11 +49,6 @@ support is therefore the statement that every stalk is nonzero.  Passing from th
 is the image of a point `y ⤳ x` under `Spec 𝒪_{X,x} ⟶ X`, the localization of `F_x` at `q` is
 the stalk `F_y`, and `F_y ≠ 0`.
 
-Positivity of the fibre rank is read off the stalk: for a module of finite type with free stalk
-the fibre rank is the rank of the stalk
-(`AlgebraicGeometry.Scheme.Modules.fiberRank_eq_finrank_stalk`), so it is positive exactly when
-the stalk is nonzero.
-
 Serre's condition is `AlgebraicGeometry.SheafHasPropertySk`, which is stated in the stalk module
 structure of [Stacks, Tag 01CB]; the pointwise work happens in the structure instance search
 finds, and the two transports are

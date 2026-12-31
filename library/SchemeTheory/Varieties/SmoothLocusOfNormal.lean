@@ -39,11 +39,9 @@ theorem isRegularLocalRing_stalk_of_coheight_le_one {Z : Scheme.{u}}
     IsRegularLocalRing (Z.presheaf.stalk z) := by
   rcases hz.lt_or_eq with h | h
   · have hdim : ringKrullDim (Z.presheaf.stalk z) = 0 := by
-      rw [ringKrullDim_stalk_eq_coheight, Order.lt_one_iff.mp h]
-      rfl
+      rw [ringKrullDim_stalk_eq_coheight, Order.lt_one_iff.mp h, WithBot.coe_zero]
     have : Ring.KrullDimLE 0 (Z.presheaf.stalk z) := by
-      rw [Ring.krullDimLE_iff, hdim]
-      rfl
+      rw [Ring.krullDimLE_iff, hdim, Nat.cast_zero]
     have := (Ring.KrullDimLE.isField_of_isDomain (R := Z.presheaf.stalk z)).isPrincipalIdealRing
     infer_instance
   · have := isDiscreteValuationRing_stalk_of_coheight_eq_one h

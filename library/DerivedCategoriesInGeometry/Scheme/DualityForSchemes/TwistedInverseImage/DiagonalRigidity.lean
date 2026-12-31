@@ -10,7 +10,6 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.AffineBaseChangeLocal
 public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
 public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Divisors.Meromorphic.TorsionSections
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Divisors.ReflexiveStalk.Basic

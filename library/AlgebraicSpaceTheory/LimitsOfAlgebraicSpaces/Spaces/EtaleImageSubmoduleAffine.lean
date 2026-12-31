@@ -12,7 +12,6 @@ public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.AlgebraSheafIm
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SupportClosedFiniteType
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleFiniteTypeQuotient
 public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The image submodule of a morphism of quasi-coherent modules on an algebraic space

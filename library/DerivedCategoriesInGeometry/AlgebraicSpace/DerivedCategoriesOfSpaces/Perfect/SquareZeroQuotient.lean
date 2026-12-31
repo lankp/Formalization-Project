@@ -81,7 +81,6 @@ universe w u
 
 namespace AlgebraicGeometry.Space.SheafHomBaseChangeCounterexample
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] SmallEtale.instHasSheafify
   SmallEtale.instWEqualsLocallyBijective
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -161,7 +160,7 @@ theorem mono_quotToSelf (hx : x * x = 0) (hker : ∀ r : R, x * r = 0 → ∃ s 
   exact (Submodule.Quotient.mk_eq_zero _).2 (Ideal.mem_span_singleton'.2 ⟨s, by rw [mul_comm, hs]⟩)
 
 /-- The quotient map `R ⟶ R ⧸ x` is surjective. -/
-instance epi_reduce (x : R) : Epi (reduce x) :=
+instance instEpiReduce (x : R) : Epi (reduce x) :=
   (ModuleCat.epi_iff_surjective _).2 (Submodule.mkQ_surjective _)
 
 /-- The composite `R ⧸ x ⟶ R ⟶ R ⧸ x` vanishes. -/
@@ -177,7 +176,7 @@ theorem shortExact_quotToSelf_reduce (hx : x * x = 0)
     (ShortComplex.mk (quotToSelf hx) (reduce x) (quotToSelf_comp_reduce hx)).ShortExact := by
   have := mono_quotToSelf hx hker
   refine ShortComplex.ShortExact.mk' ((ShortComplex.moduleCat_exact_iff _).2 fun r hr ↦ ?_)
-    ‹_› (epi_reduce x)
+    ‹_› (instEpiReduce x)
   obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.1 ((Submodule.Quotient.mk_eq_zero _).1 hr)
   exact ⟨Submodule.Quotient.mk a, by rw [← ha]; exact mul_comm x a⟩
 
@@ -301,16 +300,16 @@ theorem isLE_sheafHom_quotientDerived (hx : x * x = 0)
     (subsingleton_hom_quotientDerived_shift hx hker n)
 
 /-- `(R ⧸ x)^~` lies in `D^{≤ 0}`. -/
-instance isLE_quotientDerived : (quotientDerived U x).IsLE 0 :=
+instance instIsLEQuotientDerived : (quotientDerived U x).IsLE 0 :=
   isLE_affineDerivedAssociated_obj U _ 0
 
 /-- `𝒪_U` lies in `D^{≥ 0}`. -/
-instance isGE_structureDerived : (structureDerived (space U)).IsGE 0 :=
+instance instIsGEStructureDerived : (structureDerived (space U)).IsGE 0 :=
   inferInstanceAs ((DerivedCategory.Q.obj (structureComplex U)).IsGE 0)
 
 /-- **`R𝓗om((R ⧸ x)^~, 𝒪)` lies in `D^{≥ 0}`**: AxiomMath's
 `isGE_smallEtaleDerivedSheafHom_of_isLE_of_isGE`. -/
-instance isGE_sheafHom_quotientDerived : (sheafHomQuotientDerived U x).IsGE 0 :=
+instance instIsGESheafHomQuotientDerived : (sheafHomQuotientDerived U x).IsGE 0 :=
   (sub_zero (0 : ℤ)) ▸ isGE_smallEtaleDerivedSheafHom_of_isLE_of_isGE B S hS (space U) _ _ 0 0
     inferInstance inferInstance
 

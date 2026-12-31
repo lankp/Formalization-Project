@@ -258,9 +258,9 @@ theorem nonempty_restrictComplex_iso_single {n₀ : ℤ} {V : X.C}
   have hzero : ∀ i : ℤ, i ≠ n₀ → IsZero (K.X i) := fun i hi =>
     D.isZero_over_toOMod i (H i) (hsub i hi)
   have : CochainComplex.IsStrictlyGE K n₀ :=
-    (CochainComplex.isStrictlyGE_iff K n₀).mpr fun i hi => hzero i (by omega)
+    (CochainComplex.isStrictlyGE_iff K n₀).mpr fun i hi => hzero i (by lia)
   have : CochainComplex.IsStrictlyLE K n₀ :=
-    (CochainComplex.isStrictlyLE_iff K n₀).mpr fun i hi => hzero i (by omega)
+    (CochainComplex.isStrictlyLE_iff K n₀).mpr fun i hi => hzero i (by lia)
   obtain ⟨L, ⟨e⟩⟩ := CochainComplex.exists_iso_single K n₀
   refine ⟨e ≪≫ (CochainComplex.singleFunctor _ n₀).mapIso ?_⟩
   exact (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) n₀ L).symm ≪≫

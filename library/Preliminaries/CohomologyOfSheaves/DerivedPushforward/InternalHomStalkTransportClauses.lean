@@ -95,14 +95,6 @@ attribute [local instance_reducible] DCAG.SheafOfModules.Tensor.ringSheaf
 
 variable (Z : RingedSpace.{u, u})
 
-/-- The bijection `Hom(A, RSheafHom(B, C)) ≃ Hom(A ⊗^L B, C)` on a ringed space. It is reducible
-since it only abbreviates `derivedCurryHomEquiv`. -/
-abbrev tensorHomBijection
-    (A B C : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z)) :
-    (A ⟶ ((DCAG.SheafOfModules.derivedSheafHom Z.sheaf).obj (op B)).obj C) ≃
-      ((internalHomTensorUncurried Z).obj (A, B) ⟶ C) :=
-  (RingedSite.derivedCurryHomEquiv (DCAG.SheafOfModules.ringedSite Z.sheaf) A B C).toEquiv
-
 /-- Let `m : C ⟶ C'` be a morphism of `D(O_Z)`. Under the bijection of morphisms
 `A ⟶ RSheafHom(B, C)` and `A ⊗^L B ⟶ C`, the composition with `RSheafHom(B, m)` corresponds to the
 composition with `m`. -/
@@ -142,7 +134,7 @@ theorem derivedCurryHomEquiv_naturality_target_ringedSpace_toEquiv
 in `C`. -/
 theorem curriedTargetNatural_ringedSpace :
     CurriedTargetNatural (DCAG.SheafOfModules.derivedSheafHom Z.sheaf)
-      (internalHomTensorUncurried Z) (tensorHomBijection Z) := by
+      (internalHomTensorUncurried Z) (tensorHomEquiv Z) := by
   intro A B C C' φ ψ
   convert derivedCurryHomEquiv_naturality_target_ringedSpace_toEquiv Z A B φ ψ using 1
 

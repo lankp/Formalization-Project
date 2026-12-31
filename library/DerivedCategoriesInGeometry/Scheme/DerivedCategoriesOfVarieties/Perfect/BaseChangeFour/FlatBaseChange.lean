@@ -39,10 +39,9 @@ morphisms to the new base are the second pullback projections. The identificatio
 ring of a fibre product as a localization of a tensor product of local rings is
 `AlgebraicGeometry.BaseChangeStalk.pullback_stalk_isLocalization`.
 
-Several `eqToHom`s appear because the local ring of `S` is indexed by a point that the two sides
-of the square reach by different routes; `AlgebraicGeometry.stalkCongr_of_eq` turns the stalk
-congruence of the general theory into such an `eqToHom`, after which the comparisons are
-assembled by `eqToHom_trans`.
+The local rings of `S` and `S'` are taken at points `t` and `t'` that are only equal to the images
+of the points of the fibre products, so that one statement serves `X` and `Y`; the `eqToHom`s
+compare the local rings at equal points.
 
 ## References
 
@@ -57,277 +56,124 @@ universe u
 
 namespace AlgebraicGeometry
 
+/-- Let `A` and `B` be Tor independent over `R`, and let `R → R'`, `A ⊗ R' → A'` and
+`B ⊗ R' → B'` be flat. Then `A'` and `B'` are Tor independent over `R'`. -/
+private theorem torIndependent_of_flat_of_comp_eq {R R' A B A' B' : CommRingCat.{u}} (a : R ⟶ A)
+    (b : R ⟶ B) (σ : R ⟶ R') (a' : R' ⟶ A') (b' : R' ⟶ B') (α : A ⟶ A') (β : B ⟶ B')
+    (hα : a ≫ α = σ ≫ a') (hβ : b ≫ β = σ ≫ b') (hσ : σ.hom.Flat)
+    (hA : letI := a.hom.toAlgebra; letI := σ.hom.toAlgebra
+      ∀ ψ : TensorProduct R A R' →+* A',
+        ψ.comp Algebra.TensorProduct.includeLeftRingHom = α.hom →
+        ψ.comp Algebra.TensorProduct.includeRight.toRingHom = a'.hom → ψ.Flat)
+    (hB : letI := b.hom.toAlgebra; letI := σ.hom.toAlgebra
+      ∀ ψ : TensorProduct R B R' →+* B',
+        ψ.comp Algebra.TensorProduct.includeLeftRingHom = β.hom →
+        ψ.comp Algebra.TensorProduct.includeRight.toRingHom = b'.hom → ψ.Flat)
+    (h : letI := a.hom.toAlgebra; letI := b.hom.toAlgebra; Algebra.TorIndependent R A B) :
+    letI := a'.hom.toAlgebra; letI := b'.hom.toAlgebra; Algebra.TorIndependent R' A' B' := by
+  let := a.hom.toAlgebra
+  let := b.hom.toAlgebra
+  let := σ.hom.toAlgebra
+  let := a'.hom.toAlgebra
+  let := b'.hom.toAlgebra
+  let := (σ ≫ a').hom.toAlgebra
+  let := (σ ≫ b').hom.toAlgebra
+  have : IsScalarTower R R' A' := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower R R' B' := IsScalarTower.of_algebraMap_eq' rfl
+  let fA : A →ₐ[R] A' := { α.hom with commutes' := ConcreteCategory.congr_hom hα }
+  let fB : B →ₐ[R] B' := { β.hom with commutes' := ConcreteCategory.congr_hom hβ }
+  have hA' := hA (Algebra.TensorProduct.lift fA (IsScalarTower.toAlgHom R R' A')
+    (fun _ _ ↦ Commute.all _ _)).toRingHom (by ext x; simp [fA]) (by ext x; simp; rfl)
+  have hB' := (RingHom.Flat.of_bijective
+    (f := (Algebra.TensorProduct.comm R B R').symm.toRingEquiv.toRingHom)
+    (Algebra.TensorProduct.comm R B R').symm.toRingEquiv.bijective).comp
+      (hB ((Algebra.TensorProduct.lift (IsScalarTower.toAlgHom R R' B') fB
+        (fun _ _ ↦ Commute.all _ _)).comp (Algebra.TensorProduct.comm R B R').toAlgHom).toRingHom
+        (by ext x; simp [fB]) (by ext x; simp; rfl))
+  intro i hi
+  have := TorChangeOfRings.isIso_extensionMap_of_flat R R' A B A' B' fA fB hσ hA'
+    (by convert hB' using 1
+        exact RingHom.ext fun z ↦ congrArg _
+          ((Algebra.TensorProduct.comm R B R').apply_symm_apply z).symm) i
+  have hAB : Subsingleton (TorChangeOfRings.torObj R i A B) :=
+    ModuleCat.isZero_iff_subsingleton.mp (h.isZero i hi)
+  have hAB' := ModuleCat.isZero_iff_subsingleton.mp
+    ((asIso (TorChangeOfRings.extensionMap R R' A B A' B' i fA fB)).isZero_iff.mp
+      ((ModuleCat.extendScalars _).map_isZero (ModuleCat.isZero_iff_subsingleton.mpr hAB)))
+  exact ModuleCat.isZero_iff_subsingleton.mpr hAB'
+
+section Stalk
+
+variable {S X S' : Scheme.{u}} (f : X ⟶ S) (s : S' ⟶ S) (x' : ↥(pullback f s)) {t : S} {t' : S'}
+  (ht : t = f.base ((pullback.fst f s).base x')) (ht' : t' = (pullback.snd f s).base x')
+  (hst : t = s.base t')
+
+/-- At a point of `X ×_S S'` the square of the local rings commutes. -/
+private theorem stalkMap_fst_comp_eq :
+    (eqToHom (congrArg S.presheaf.stalk ht) ≫ f.stalkMap ((pullback.fst f s).base x')) ≫
+        (pullback.fst f s).stalkMap x' =
+      (eqToHom (congrArg S.presheaf.stalk hst) ≫ s.stalkMap t') ≫
+        eqToHom (congrArg S'.presheaf.stalk ht') ≫ (pullback.snd f s).stalkMap x' := by
+  subst ht' ht
+  have e := (Scheme.Hom.stalkMap_congr_hom (pullback.fst f s ≫ f) (pullback.snd f s ≫ s)
+    pullback.condition x').symm
+  rw [stalkCongr_of_eq S.presheaf
+    (congrArg (fun k : pullback f s ⟶ S => k.base x') pullback.condition),
+    Scheme.Hom.stalkMap_comp, Scheme.Hom.stalkMap_comp] at e
+  simpa using e.symm
+
+/-- At a point of `X ×_S S'` the map from the tensor product of the local rings of `X` and `S'` is
+flat, being a localization. -/
+private theorem flat_of_comp_eq_stalkMap :
+    letI := (eqToHom (congrArg S.presheaf.stalk ht) ≫
+      f.stalkMap ((pullback.fst f s).base x')).hom.toAlgebra
+    letI := (eqToHom (congrArg S.presheaf.stalk hst) ≫ s.stalkMap t').hom.toAlgebra
+    ∀ ψ : TensorProduct (S.presheaf.stalk t) (X.presheaf.stalk ((pullback.fst f s).base x'))
+        (S'.presheaf.stalk t') →+* (pullback f s).presheaf.stalk x',
+      ψ.comp Algebra.TensorProduct.includeLeftRingHom = ((pullback.fst f s).stalkMap x').hom →
+      ψ.comp Algebra.TensorProduct.includeRight.toRingHom =
+        (eqToHom (congrArg S'.presheaf.stalk ht') ≫ (pullback.snd f s).stalkMap x').hom →
+      ψ.Flat := by
+  subst ht' ht
+  simp only [eqToHom_refl, Category.id_comp]
+  let := (f.stalkMap ((pullback.fst f s).base x')).hom.toAlgebra
+  let := (eqToHom (congrArg S.presheaf.stalk hst) ≫
+    s.stalkMap ((pullback.snd f s).base x')).hom.toAlgebra
+  intro ψ h₁ h₂
+  obtain ⟨φ, hφ₁, hφ₂, M, hM⟩ := BaseChangeStalk.pullback_stalk_isLocalization f s x'
+  let T := TensorProduct (S.presheaf.stalk (f.base ((pullback.fst f s).base x')))
+    (X.presheaf.stalk ((pullback.fst f s).base x'))
+    (S'.presheaf.stalk ((pullback.snd f s).base x'))
+  change T →+* _ at φ
+  change Submonoid T at M
+  have hφ : φ.Flat := by
+    let : Algebra T ((pullback f s).presheaf.stalk x') := φ.toAlgebra
+    have : IsLocalization M ((pullback f s).presheaf.stalk x') := hM
+    exact RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat _ M)
+  have hψ : ψ = φ := Algebra.TensorProduct.ringHom_ext (h₁.trans hφ₁.symm) (h₂.trans hφ₂.symm)
+  exact hψ ▸ hφ
+
+end Stalk
+
 /-- Tor independence of two schemes over a common base is preserved by a flat base change. -/
 @[stacks 0FXW]
 lemma torIndependent_pullback_of_flat
     {S X Y S' : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) (s : S' ⟶ S)
     [Flat s] (h : TorIndependent f g) :
     TorIndependent (pullback.snd f s) (pullback.snd g s) := by
-  let pX := pullback.fst f s
-  let pS := pullback.snd f s
-  let qY := pullback.fst g s
-  let qS := pullback.snd g s
-  change ∀ (x' : (pullback f s).carrier) (y' : (pullback g s).carrier)
-      (h' : pS.base x' = qS.base y'), _
   intro x' y' h'
-  let x := pX.base x'
-  let y := qY.base y'
-  have hxbase : f.base x = s.base (pS.base x') :=
+  have hx : f.base ((pullback.fst f s).base x') = s.base ((pullback.snd f s).base x') :=
     congrArg (fun k : pullback f s ⟶ S => k.base x') pullback.condition
-  have hybase : g.base y = s.base (qS.base y') :=
+  have hy : g.base ((pullback.fst g s).base y') = s.base ((pullback.snd g s).base y') :=
     congrArg (fun k : pullback g s ⟶ S => k.base y') pullback.condition
-  have hbase : f.base x = g.base y := hxbase.trans ((congrArg s.base h').trans hybase.symm)
-  have hsource := h x y hbase
-  let R := S.presheaf.stalk (f.base (pX.base x'))
-  let R' := S'.presheaf.stalk (pS.base x')
-  let A := X.presheaf.stalk x
-  let B := Y.presheaf.stalk y
-  let A' := (pullback f s).presheaf.stalk x'
-  let B' := (pullback g s).presheaf.stalk y'
-  let : Algebra R A := (f.stalkMap x).hom.toAlgebra
-  let : Algebra R B :=
-    ((eqToHom (congrArg S.presheaf.stalk hbase) ≫ g.stalkMap y).hom).toAlgebra
-  have hX : (pX ≫ f).base x' = (pS ≫ s).base x' :=
-    congrArg (fun k : pullback f s ⟶ S => k.base x') pullback.condition
-  let : Algebra R R' :=
-    ((eqToHom (congrArg S.presheaf.stalk hxbase) ≫ s.stalkMap (pS.base x')).hom).toAlgebra
-  let : Algebra R' A' := (pS.stalkMap x').hom.toAlgebra
-  let : Algebra R' B' :=
-    ((eqToHom (congrArg S'.presheaf.stalk h') ≫ qS.stalkMap y').hom).toAlgebra
-  let : Algebra R A' :=
-    ((eqToHom (congrArg S.presheaf.stalk hxbase) ≫ s.stalkMap (pS.base x') ≫
-      pS.stalkMap x').hom).toAlgebra
-  let : Algebra R B' :=
-    ((eqToHom (congrArg S.presheaf.stalk hxbase) ≫ s.stalkMap (pS.base x') ≫
-      eqToHom (congrArg S'.presheaf.stalk h') ≫ qS.stalkMap y').hom).toAlgebra
-  have : IsScalarTower R R' A' := IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower R R' B' := IsScalarTower.of_algebraMap_eq' rfl
-  obtain ⟨φA, hφAL, hφAR, M_A, hM_A⟩ := BaseChangeStalk.pullback_stalk_isLocalization f s x'
-  obtain ⟨φB, hφBL, hφBR, M_B, hM_B⟩ := BaseChangeStalk.pullback_stalk_isLocalization g s y'
-  change TensorProduct R A R' →+* A' at φA
-  change φA.comp Algebra.TensorProduct.includeLeftRingHom =
-    (pX.stalkMap x').hom at hφAL
-  change φA.comp Algebra.TensorProduct.includeRight.toRingHom =
-    (pS.stalkMap x').hom at hφAR
-  -- The scheme pullback stalk comparisons identify both factor extensions with localizations.
-  dsimp only [pX, pS, qY, qS, R, R', A, B, A', B'] at hφAL hφAR hM_A hφBL hφBR hM_B
-  simp only [Scheme.Hom.comp_base] at hφAL hφAR hM_A hφBL hφBR hM_B
-  have hcompA :
-      f.stalkMap x ≫ pX.stalkMap x' =
-        eqToHom (congrArg S.presheaf.stalk hxbase) ≫ s.stalkMap (pS.base x') ≫
-          pS.stalkMap x' := by
-    have e := (Scheme.Hom.stalkMap_congr_hom (pX ≫ f) (pS ≫ s)
-      pullback.condition x').symm
-    rw [stalkCongr_of_eq S.presheaf
-      (congrArg (fun k : pullback f s ⟶ S => k.base x') pullback.condition),
-      Scheme.Hom.stalkMap_comp] at e
-    rw [← Scheme.Hom.stalkMap_comp]
-    exact e.symm
-  let fA : A →ₐ[R] A' := AlgHom.mk' (pX.stalkMap x').hom (by
-    intro r z
-    change (pX.stalkMap x').hom ((f.stalkMap x).hom r * z) =
-      ((eqToHom (congrArg S.presheaf.stalk hxbase) ≫ s.stalkMap (pS.base x') ≫
-        pS.stalkMap x').hom r) * (pX.stalkMap x').hom z
-    rw [map_mul]
-    congr 1
-    exact DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp hcompA) r)
-  have hstalkSquare := Scheme.Hom.stalkMap_congr s s rfl (pS.base x') (qS.base y') h'
-  rw [stalkCongr_of_eq S'.presheaf h',
-    stalkCongr_of_eq S.presheaf (congrArg s.base h')] at hstalkSquare
-  have hcompB :
-      eqToHom (congrArg S.presheaf.stalk hbase) ≫ g.stalkMap y ≫ qY.stalkMap y' =
-        eqToHom (congrArg S.presheaf.stalk hxbase) ≫ s.stalkMap (pS.base x') ≫
-          eqToHom (congrArg S'.presheaf.stalk h') ≫ qS.stalkMap y' := by
-    have eY := (Scheme.Hom.stalkMap_congr_hom (qY ≫ g) (qS ≫ s)
-      pullback.condition y').symm
-    dsimp [y] at eY
-    rw [stalkCongr_of_eq S.presheaf hybase, Scheme.Hom.stalkMap_comp] at eY
-    dsimp [y] at eY ⊢
-    calc
-      _ = eqToHom (congrArg S.presheaf.stalk hbase) ≫
-          (qY ≫ g).stalkMap y' := by
-        simp only [← Scheme.Hom.stalkMap_comp]
-      _ = eqToHom (congrArg S.presheaf.stalk hbase) ≫
-          eqToHom (congrArg S.presheaf.stalk hybase) ≫
-            s.stalkMap (qS.base y') ≫ qS.stalkMap y' := by
-        rw [← eY]
-      _ = _ := by rw [reassoc_of% hstalkSquare, eqToHom_trans_assoc, eqToHom_trans_assoc]
-  let fB : B →ₐ[R] B' := AlgHom.mk' (qY.stalkMap y').hom (by
-    intro r z
-    change (qY.stalkMap y').hom
-        (((eqToHom (congrArg S.presheaf.stalk hbase) ≫ g.stalkMap y).hom r) * z) =
-      ((eqToHom (congrArg S.presheaf.stalk hxbase) ≫ s.stalkMap (pS.base x') ≫
-        eqToHom (congrArg S'.presheaf.stalk h') ≫ qS.stalkMap y').hom r) *
-        (qY.stalkMap y').hom z
-    rw [map_mul]
-    congr 1
-    exact DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp hcompB) r)
-  let ψA := Algebra.TensorProduct.lift fA (IsScalarTower.toAlgHom R R' A')
-    (fun _ _ ↦ Commute.all _ _)
-  let ψB := Algebra.TensorProduct.lift (IsScalarTower.toAlgHom R R' B') fB
-    (fun _ _ ↦ Commute.all _ _)
-  have hRflat : RingHom.Flat (algebraMap R R') := by
-    change ((eqToHom (congrArg S.presheaf.stalk hxbase) ≫
-      s.stalkMap (pS.base x')).hom).Flat
-    exact RingHom.Flat.comp
-      (.of_bijective (ConcreteCategory.bijective_of_isIso _))
-      (Flat.stalkMap s (pS.base x'))
-  let R₀ := S.presheaf.stalk ((pX ≫ f).base x')
-  let : Algebra R₀ A := (f.stalkMap (pX.base x')).hom.toAlgebra
-  let : Algebra R₀ R' :=
-    ((eqToHom (congrArg S.presheaf.stalk hX) ≫
-      s.stalkMap (pS.base x')).hom).toAlgebra
-  let T₀ := TensorProduct R₀ A R'
-  have hAflat : RingHom.Flat ψA.toRingHom := by
-    have hψA : ψA.toRingHom = φA := by
-      apply Algebra.TensorProduct.ringHom_ext
-      · change (ψA.comp Algebra.TensorProduct.includeLeft).toRingHom = _
-        rw [Algebra.TensorProduct.lift_comp_includeLeft, hφAL]
-        rfl
-      · change (ψA.comp Algebra.TensorProduct.includeRight).toRingHom = _
-        rw [Algebra.TensorProduct.lift_comp_includeRight', hφAR]
-        rfl
-    rw [hψA]
-    let : Algebra T₀ A' := φA.toAlgebra
-    have : IsLocalization M_A A' := hM_A
-    exact RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat A' M_A)
-  let R₁ := S.presheaf.stalk (g.base (qY.base y'))
-  let R₁' := S'.presheaf.stalk (qS.base y')
-  let eR₁ : R₁ ≃+* R := RingEquiv.ofBijective
-    (eqToHom (congrArg S.presheaf.stalk hbase.symm)).hom
-    (ConcreteCategory.bijective_of_isIso _)
-  let : Algebra R₁ R := eR₁.toRingHom.toAlgebra
-  let : Algebra R₁ B := (g.stalkMap (qY.base y')).hom.toAlgebra
-  let : Algebra R₁ R₁' :=
-    ((eqToHom (congrArg S.presheaf.stalk hybase) ≫
-      s.stalkMap (qS.base y')).hom).toAlgebra
-  change TensorProduct R₁ B R₁' →+* B' at φB
-  change φB.comp Algebra.TensorProduct.includeLeftRingHom =
-    (qY.stalkMap y').hom at hφBL
-  change φB.comp Algebra.TensorProduct.includeRight.toRingHom =
-    (qS.stalkMap y').hom at hφBR
-  let : Algebra R R₁ := eR₁.symm.toRingHom.toAlgebra
-  let : Algebra R R₁' :=
-    ((eqToHom (congrArg S.presheaf.stalk hxbase) ≫ s.stalkMap (pS.base x') ≫
-      eqToHom (congrArg S'.presheaf.stalk h')).hom).toAlgebra
-  have hbaseTower :
-      (algebraMap R B).comp (algebraMap R₁ R) = algebraMap R₁ B := by
-    ext z
-    change ((eqToHom (congrArg S.presheaf.stalk hbase.symm) ≫
-      (eqToHom (congrArg S.presheaf.stalk hbase) ≫ g.stalkMap y)).hom) z =
-      (g.stalkMap y).hom z
-    rw [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  have : IsScalarTower R₁ R B := IsScalarTower.of_algebraMap_eq' hbaseTower.symm
-  have hmapToR₁' :
-      eqToHom (congrArg S.presheaf.stalk hbase.symm) ≫
-        (eqToHom (congrArg S.presheaf.stalk hxbase) ≫
-          s.stalkMap (pS.base x') ≫ eqToHom (congrArg S'.presheaf.stalk h')) =
-      eqToHom (congrArg S.presheaf.stalk hybase) ≫ s.stalkMap (qS.base y') := by
-    rw [hstalkSquare, eqToHom_trans_assoc, eqToHom_trans_assoc]
-  have htargetTower :
-      (algebraMap R R₁').comp (algebraMap R₁ R) = algebraMap R₁ R₁' := by
-    ext z
-    exact DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp hmapToR₁') z
-  have : IsScalarTower R₁ R R₁' := IsScalarTower.of_algebraMap_eq' htargetTower.symm
-  let : TensorProduct.CompatibleSMul R₁ R B R₁' :=
-    TensorProduct.CompatibleSMul.of_algebraMap_surjective
-      (R := R₁) (A := R) (M := B) (N := R₁') eR₁.surjective
-  let eTB := Algebra.TensorProduct.equivOfCompatibleSMul R R₁ B B R₁'
-  let eS : R₁' ≃ₐ[R] R' := AlgEquiv.ofRingEquiv
-    (f := RingEquiv.ofBijective
-      (eqToHom (congrArg S'.presheaf.stalk h'.symm)).hom
-      (ConcreteCategory.bijective_of_isIso _)) (by
-      intro r
-      have hc :
-          eqToHom (congrArg S.presheaf.stalk hxbase) ≫
-            s.stalkMap (pS.base x') ≫
-              eqToHom (congrArg S'.presheaf.stalk h') ≫
-                eqToHom (congrArg S'.presheaf.stalk h'.symm) =
-          eqToHom (congrArg S.presheaf.stalk hxbase) ≫
-            s.stalkMap (pS.base x') := by
-        rw [eqToHom_trans, eqToHom_refl, Category.comp_id]
-      change ((eqToHom (congrArg S'.presheaf.stalk h'.symm)).hom
-        (((eqToHom (congrArg S.presheaf.stalk hxbase) ≫
-          s.stalkMap (pS.base x') ≫
-          eqToHom (congrArg S'.presheaf.stalk h')).hom r))) =
-        ((eqToHom (congrArg S.presheaf.stalk hxbase) ≫
-          s.stalkMap (pS.base x')).hom r)
-      exact DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp hc) r)
-  let eTB' : (TensorProduct R₁ B R₁') ≃+* (TensorProduct R R' B) :=
-    eTB.toRingEquiv.trans
-      (Algebra.TensorProduct.congr (AlgEquiv.refl : B ≃ₐ[R] B) eS).toRingEquiv |>.trans
-        (Algebra.TensorProduct.comm R R' B).toRingEquiv.symm
-  let hTB := eTB'.symm.toRingHom
-  have hTBleft : hTB.comp Algebra.TensorProduct.includeLeftRingHom =
-      Algebra.TensorProduct.includeRight.toRingHom.comp eS.symm.toRingHom := by
-    ext z
-    change eTB'.symm (z ⊗ₜ[R] (1 : B)) = (1 : B) ⊗ₜ[R₁] eS.symm z
-    simp [eTB', eTB, Algebra.TensorProduct.equivOfCompatibleSMul,
-      Algebra.TensorProduct.mapOfCompatibleSMul_tmul]
-  have hTBright : hTB.comp Algebra.TensorProduct.includeRight.toRingHom =
-      Algebra.TensorProduct.includeLeftRingHom := by
-    ext z
-    change eTB'.symm ((1 : R') ⊗ₜ[R] z) = z ⊗ₜ[R₁] (1 : R₁')
-    simp [eTB', eTB, Algebra.TensorProduct.equivOfCompatibleSMul,
-      Algebra.TensorProduct.mapOfCompatibleSMul_tmul]
-  have hBflat : RingHom.Flat ψB.toRingHom := by
-    have hψB : ψB.toRingHom = φB.comp hTB := by
-      apply Algebra.TensorProduct.ringHom_ext
-      · change (ψB.comp Algebra.TensorProduct.includeLeft).toRingHom = _
-        rw [Algebra.TensorProduct.lift_comp_includeLeft]
-        ext z
-        change (algebraMap R' B') z =
-          φB ((hTB.comp Algebra.TensorProduct.includeLeftRingHom) z)
-        have hzTB := congrArg φB (DFunLike.congr_fun hTBleft z)
-        change φB ((hTB.comp Algebra.TensorProduct.includeLeftRingHom) z) =
-          φB (Algebra.TensorProduct.includeRight (eS.symm z)) at hzTB
-        rw [hzTB]
-        have hz := DFunLike.congr_fun hφBR (eS.symm z)
-        change φB (Algebra.TensorProduct.includeRight (eS.symm z)) = _ at hz
-        calc
-          _ = (qS.stalkMap y').hom (eS.symm z) := by
-            change ((eqToHom (congrArg S'.presheaf.stalk h') ≫
-              qS.stalkMap y').hom) z = _
-            apply congrArg (qS.stalkMap y').hom
-            apply eS.injective
-            have hp : eS ((eqToHom (congrArg S'.presheaf.stalk h')).hom' z) = z := by
-              change ((eqToHom (congrArg S'.presheaf.stalk h'.symm)).hom'.comp
-                (eqToHom (congrArg S'.presheaf.stalk h')).hom') z = z
-              exact DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp
-                ((eqToIso (congrArg S'.presheaf.stalk h')).hom_inv_id)) z
-            rw [hp, eS.apply_symm_apply]
-          _ = _ := hz.symm
-      · change (ψB.comp Algebra.TensorProduct.includeRight).toRingHom = _
-        rw [Algebra.TensorProduct.lift_comp_includeRight']
-        ext z
-        change (fB.toRingHom) z =
-          φB ((hTB.comp Algebra.TensorProduct.includeRight.toRingHom) z)
-        have hzTB := congrArg φB (DFunLike.congr_fun hTBright z)
-        rw [hzTB]
-        have hz := DFunLike.congr_fun hφBL z
-        change φB (Algebra.TensorProduct.includeLeftRingHom z) = _ at hz
-        simpa [fB] using hz.symm
-    have hφflat : RingHom.Flat φB := by
-      let T₁ := TensorProduct R₁ B R₁'
-      let : Algebra T₁ B' := φB.toAlgebra
-      change Submonoid T₁ at M_B
-      change IsLocalization M_B B' at hM_B
-      have : IsLocalization M_B B' := hM_B
-      exact RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat B' M_B)
-    rw [hψB]
-    exact RingHom.Flat.comp (.of_bijective eTB'.symm.bijective) hφflat
-  rw [_root_.Algebra.torIndependent_iff]
-  intro i hi
-  let e := TorChangeOfRings.extensionMap R R' A B A' B' i fA fB
-  have he : IsIso e :=
-    TorChangeOfRings.isIso_extensionMap_of_flat
-      R R' A B A' B' fA fB hRflat hAflat hBflat i
-  have : Subsingleton (TorChangeOfRings.torObj R i A B) :=
-    ModuleCat.isZero_iff_subsingleton.mp (hsource.isZero i hi)
-  have hbig := (asIso e).isZero_iff.mp ((ModuleCat.extendScalars _).map_isZero
-    (ModuleCat.isZero_iff_subsingleton.mpr inferInstance))
-  have hsub := ModuleCat.isZero_iff_subsingleton.mp hbig
-  exact ModuleCat.isZero_iff_subsingleton.mpr hsub
+  have hxy := hx.trans ((congrArg s.base h').trans hy.symm)
+  have hα := stalkMap_fst_comp_eq f s x' rfl rfl hx
+  have hA := flat_of_comp_eq_stalkMap f s x' rfl rfl hx
+  simp only [eqToHom_refl, Category.id_comp] at hα hA
+  exact torIndependent_of_flat_of_comp_eq _ _ _ _ _ _ _ hα
+    (stalkMap_fst_comp_eq g s y' hxy h' hx)
+    (RingHom.Flat.comp (.of_bijective (ConcreteCategory.bijective_of_isIso _))
+      (Flat.stalkMap s _)) hA (flat_of_comp_eq_stalkMap g s y' hxy h' hx) (h _ _ hxy)
 
 end AlgebraicGeometry
 

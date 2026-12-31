@@ -82,7 +82,7 @@ omit [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrp
   [HasDerivedCategory.{d} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))] in
 /-- The sieve on `U` of arrows whose source carries a strictly perfect model of the restriction
 of `E`. -/
-def modelSieve_general
+def modelSieveGeneral
     (E : CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
     (U : X.C) : Sieve U where
   arrows _ _ := ∃ P : CochainComplex (SheafOfModules.{w}
@@ -97,8 +97,8 @@ omit [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrp
 its restriction is covering above every object of the site. -/
 theorem isPerfectComplex_iff_modelSieve_general
     (E : CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
-    X.IsPerfectComplex E ↔ ∀ U : X.C, modelSieve_general X E U ∈ X.J U := by
-  refine ⟨fun h U => ?_, fun h U => ⟨(modelSieve_general X E U).arrows, ?_, fun _ _ hf => hf⟩⟩
+    X.IsPerfectComplex E ↔ ∀ U : X.C, modelSieveGeneral X E U ∈ X.J U := by
+  refine ⟨fun h U => ?_, fun h U => ⟨(modelSieveGeneral X E U).arrows, ?_, fun _ _ hf => hf⟩⟩
   · obtain ⟨S, hS, hm⟩ := h U
     exact X.J.superset_covering ((Sieve.generate_le_iff _ _).mpr hm) hS
   · simpa [Sieve.generate_sieve] using h U
@@ -115,7 +115,7 @@ theorem modelSieve_covering_of_iso_general
       ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U)) ℤ}
     (hP : IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U) P)
     (e : DerivedCategory.Q.obj P ≅ DerivedCategory.Q.obj (X.restrictComplex E U)) :
-    modelSieve_general X E U ∈ X.J U := by
+    modelSieveGeneral X E U ∈ X.J U := by
   obtain ⟨S, hS, hm⟩ := SheafOfModules.exists_coveringSieve_quasiIso hP e
   refine X.J.superset_covering (fun V f hf => ?_) hS
   obtain ⟨β, _⟩ := hm f hf
@@ -138,6 +138,47 @@ theorem isPerfect_shift_general
   exact ⟨P⟦n⟧, SheafOfModules.isStrictlyPerfect_shift _ hP n,
     q⟦n⟧' ≫ ((F.commShiftIso n).app E).inv, inferInstance⟩
 
+private theorem modelSieveGeneral_mem_of_distinguished
+    (T : Triangle
+      (DerivedCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))))
+    (hT : T ∈ distinguishedTriangles)
+    {A B E : CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    (a : DerivedCategory.Q.obj A ≅ T.obj₁) (b : DerivedCategory.Q.obj B ≅ T.obj₂)
+    (e : DerivedCategory.Q.obj E ≅ T.obj₃) {V : X.C}
+    {P Q : CochainComplex
+      (SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V)) ℤ}
+    (hP : IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V) P)
+    (p : P ⟶ X.restrictComplex A V) [QuasiIso p]
+    (hQ : IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V) Q)
+    (q : Q ⟶ X.restrictComplex B V) [QuasiIso q] :
+    modelSieveGeneral X E V ∈ X.J V := by
+  let R := SheafOfModules.overFunctor.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V
+  let T' := R.mapDerivedCategory.mapTriangle.obj T
+  let eP : DerivedCategory.Q.obj P ≅ T'.obj₁ :=
+    asIso (DerivedCategory.Q.map p) ≪≫ (R.mapDerivedCategoryFactors.app A).symm ≪≫
+      R.mapDerivedCategory.mapIso a
+  let eQ : DerivedCategory.Q.obj Q ≅ T'.obj₂ :=
+    asIso (DerivedCategory.Q.map q) ≪≫ (R.mapDerivedCategoryFactors.app B).symm ≪≫
+      R.mapDerivedCategory.mapIso b
+  obtain ⟨S, hS, hm⟩ :=
+    SheafOfModules.exists_coveringSieve_Q_map hP (eP.hom ≫ T'.mor₁ ≫ eQ.inv)
+  refine X.J.transitive hS (modelSieveGeneral X E V) fun {W} g hg => ?_
+  change modelSieveGeneral X E W ∈ X.J W
+  obtain ⟨β, hβ⟩ := hm g hg
+  let H := SheafOfModules.overMap.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g
+  obtain ⟨c⟩ := exists_cone_iso H T' (R.mapDerivedCategory.map_distinguished T hT) eP eQ β hβ
+  refine modelSieve_covering_of_iso_general X E W (mappingCone_isStrictlyPerfect
+    ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W) β
+    (SheafOfModules.isStrictlyPerfect_overMap
+      (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hP)
+    (SheafOfModules.isStrictlyPerfect_overMap
+      (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hQ)) ?_
+  exact c ≪≫ H.mapDerivedCategory.mapIso (R.mapDerivedCategory.mapIso e.symm) ≪≫
+    H.mapDerivedCategory.mapIso (R.mapDerivedCategoryFactors.app E) ≪≫
+    H.mapDerivedCategoryFactors.app (X.restrictComplex E V) ≪≫
+    DerivedCategory.Q.mapIso ((DCAG.SheafOfModules.overFunctorMapComplexIso
+      (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g).app E)
+
 /-- **Stacks 08G9, third object.** In a distinguished triangle of `D(O)`, the third object is
 perfect if the first two are. -/
 theorem isPerfect_obj₃_of_distinguished_general
@@ -155,36 +196,11 @@ theorem isPerfect_obj₃_of_distinguished_general
   refine X.J.transitive (X.J.intersection_covering
     ((isPerfectComplex_iff_modelSieve_general X A).mp hA U)
     ((isPerfectComplex_iff_modelSieve_general X B).mp hB U))
-    (modelSieve_general X E U) fun {V} f hf => ?_
-  change modelSieve_general X E V ∈ X.J V
+    (modelSieveGeneral X E U) fun {V} f hf => ?_
+  change modelSieveGeneral X E V ∈ X.J V
   obtain ⟨P, hP, p, hp⟩ := hf.1
   obtain ⟨Q, hQ, q, hq⟩ := hf.2
-  let R := SheafOfModules.overFunctor.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V
-  let T' := R.mapDerivedCategory.mapTriangle.obj T
-  let eP : DerivedCategory.Q.obj P ≅ T'.obj₁ :=
-    asIso (DerivedCategory.Q.map p) ≪≫ (R.mapDerivedCategoryFactors.app A).symm ≪≫
-      R.mapDerivedCategory.mapIso a
-  let eQ : DerivedCategory.Q.obj Q ≅ T'.obj₂ :=
-    asIso (DerivedCategory.Q.map q) ≪≫ (R.mapDerivedCategoryFactors.app B).symm ≪≫
-      R.mapDerivedCategory.mapIso b
-  obtain ⟨S, hS, hm⟩ :=
-    SheafOfModules.exists_coveringSieve_Q_map hP (eP.hom ≫ T'.mor₁ ≫ eQ.inv)
-  refine X.J.transitive hS (modelSieve_general X E V) fun {W} g hg => ?_
-  change modelSieve_general X E W ∈ X.J W
-  obtain ⟨β, hβ⟩ := hm g hg
-  let H := SheafOfModules.overMap.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g
-  obtain ⟨c⟩ := exists_cone_iso H T' (R.mapDerivedCategory.map_distinguished T hT) eP eQ β hβ
-  refine modelSieve_covering_of_iso_general X E W (mappingCone_isStrictlyPerfect
-    ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W) β
-    (SheafOfModules.isStrictlyPerfect_overMap
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hP)
-    (SheafOfModules.isStrictlyPerfect_overMap
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hQ)) ?_
-  exact c ≪≫ H.mapDerivedCategory.mapIso (R.mapDerivedCategory.mapIso e.symm) ≪≫
-    H.mapDerivedCategory.mapIso (R.mapDerivedCategoryFactors.app E) ≪≫
-    H.mapDerivedCategoryFactors.app (X.restrictComplex E V) ≪≫
-    DerivedCategory.Q.mapIso ((DCAG.SheafOfModules.overFunctorMapComplexIso
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g).app E)
+  exact modelSieveGeneral_mem_of_distinguished X T hT a b e hP p hQ q
 
 /-- **Stacks 08G9, second object.** In a distinguished triangle of `D(O)`, the second object is
 perfect if the other two are. -/

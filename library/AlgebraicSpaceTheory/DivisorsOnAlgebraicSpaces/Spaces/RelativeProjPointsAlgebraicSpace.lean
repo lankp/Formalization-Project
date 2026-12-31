@@ -8,7 +8,6 @@ this library needs; names of modules; docstrings.
 module
 
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProj
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The relative Proj is an algebraic space

@@ -26,6 +26,7 @@ finite-type morphism `f` with Noetherian target, comparisons `k^! ≅ f^! ∘ g^
 
 * `DCAG.Duality.ftsOf`, `DCAG.Duality.ftsHomOf`: a separated finite-type morphism read as an
   object, and a morphism over the base read as a morphism, of `FTS_S`.
+* `DCAG.Duality.UpperShriek.unitIsoOf`: the unit `(𝟙_X)^! ≅ 𝟭`.
 * `DCAG.Duality.UpperShriek.ofCompactifications`: the upper shriek formalism on `D⁺_QCoh` attached
   to a compactification of every shriekable morphism.
 * `DCAG.Duality.UpperShriek.shriekOfIsoOfIsOpenImmersion`: for an open immersion `j`, `j^!` is
@@ -110,16 +111,6 @@ theorem factorIsoOf_assoc {W X Y Z : Scheme.{u}} {f : W ⟶ X} {g : X ⟶ Y} {h 
     rfl rfl rfl rfl (c f hf) (c g hg) (c h hh) (c (f ≫ g) hfg) (c (g ≫ h) hgh)
     (c ((f ≫ g) ≫ h) hk) K
 
-/-- The upper shriek formalism on `D⁺_QCoh` of a choice `c f` of a compactification for every
-separated finite-type morphism `f` with Noetherian target ([Stacks, Tag 0A9Y], [Stacks, Tag 0ATX],
-[Stacks, Tag 0ATY]). -/
-def ofCompactifications :
-    UpperShriek fun X : Scheme.{u} ↦ quasiCoherentDerivedCategoryPlusOfModel X where
-  shriek f hf := shriekOf c f hf
-  factorIso e hf hg hk := factorIsoOf c e hf hg hk
-  factorIso_assoc efg egh ek ek' hf hg hh hfg hgh hk K :=
-    factorIsoOf_assoc c efg egh ek ek' hf hg hh hfg hgh hk K
-
 /-- **For a proper shriekable `f`, `f^!` is the right adjoint `a` of `Rf_*`** on `D⁺_QCoh`
 ([Stacks, Tag 0AA0] and the definition of [Stacks, Tag 0A9Y]): `f^!` at `c f` is `f^!` at the
 identity compactification, which is `a`. -/
@@ -144,6 +135,58 @@ def shriekOfIsoOfIsProper {X Y : Scheme.{u}} (f : X ⟶ Y) (hf : IsShriekable f)
         (ftsHomOf f hf.separatedFiniteType (isSeparatedFiniteType_id Y) (Category.comp_id f))) ≪≫
     Functor.isoWhiskerLeft (ObjectProperty.ι _) (upperShriekProperIso
       (ftsHomOf f hf.separatedFiniteType (isSeparatedFiniteType_id Y) (Category.comp_id f)))
+
+/-- The functor `(𝟙_X)^!` is fully faithful: `𝟙_X` is proper, so it is the right adjoint of
+`R(𝟙_X)_*`, which is the identity. -/
+def shriekOfIdFullyFaithful (X : Scheme.{u}) (h : IsShriekable (𝟙 X)) :
+    (shriekOf c (𝟙 X) h).FullyFaithful :=
+  haveI := h.target_noetherian
+  (Functor.FullyFaithful.id _).ofIso
+    (((ObjectProperty.fullyFaithfulι _).whiskeringRight _).preimageIso
+      (shriekOfIsoOfIsProper c (𝟙 X) h ≪≫
+        Functor.isoWhiskerLeft (ObjectProperty.ι _) (twistedInverseImageIdIsoOfComp X) ≪≫
+          Functor.rightUnitor _ ≪≫ (Functor.leftUnitor _).symm)).symm
+
+/-- The unit `(𝟙_X)^! ≅ 𝟭` at the compactification `c (𝟙_X)`: the one which `(𝟙_X)^!` maps to the
+inverse of the comparison `(𝟙_X)^! ≅ (𝟙_X)^! ∘ (𝟙_X)^!`. -/
+def unitIsoOf (X : Scheme.{u}) (h : IsShriekable (𝟙 X)) : shriekOf c (𝟙 X) h ≅ 𝟭 _ :=
+  (shriekOfIdFullyFaithful c X h).isoIdOfCompIso
+    (factorIsoOf c (Category.comp_id (𝟙 X)) h h h).symm
+
+/-- The left unit law: the comparison for `𝟙_X ≫ g = g` followed by the unit `(𝟙_X)^! ≅ 𝟭` is the
+identity of `g^!`. -/
+theorem factorIsoOf_id_comp {X Y : Scheme.{u}} {g : X ⟶ Y} (h : IsShriekable (𝟙 X))
+    (hg : IsShriekable g) (K : quasiCoherentDerivedCategoryPlusOfModel Y) :
+    (factorIsoOf c (Category.id_comp g) h hg hg).hom.app K ≫
+      (unitIsoOf c X h).hom.app ((shriekOf c g hg).obj K) = 𝟙 _ :=
+  Functor.FullyFaithful.hom_app_comp_isoIdOfCompIso_hom_app _ _
+    (factorIsoOf c (Category.id_comp g) h hg hg) K
+    (factorIsoOf_assoc c (Category.comp_id _) (Category.id_comp g) (Category.id_comp g)
+      (Category.id_comp g) h h hg h hg hg K)
+
+/-- The right unit law: the comparison for `f ≫ 𝟙_Y = f` followed by `f^!` of the unit
+`(𝟙_Y)^! ≅ 𝟭` is the identity of `f^!`. -/
+theorem factorIsoOf_comp_id {X Y : Scheme.{u}} {f : X ⟶ Y} (hf : IsShriekable f)
+    (h : IsShriekable (𝟙 Y)) (K : quasiCoherentDerivedCategoryPlusOfModel Y) :
+    (factorIsoOf c (Category.comp_id f) hf h hf).hom.app K ≫
+      (shriekOf c f hf).map ((unitIsoOf c Y h).hom.app K) = 𝟙 _ :=
+  Functor.FullyFaithful.hom_app_comp_map_isoIdOfCompIso_hom_app _ _
+    (factorIsoOf c (Category.comp_id f) hf h hf) K
+    (factorIsoOf_assoc c (Category.comp_id f) (Category.comp_id _) (Category.comp_id f)
+      (Category.comp_id f) hf h h hf h hf K)
+
+/-- The upper shriek formalism on `D⁺_QCoh` of a choice `c f` of a compactification for every
+separated finite-type morphism `f` with Noetherian target ([Stacks, Tag 0A9Y], [Stacks, Tag 0ATX],
+[Stacks, Tag 0ATY]). -/
+def ofCompactifications :
+    UpperShriek fun X : Scheme.{u} ↦ quasiCoherentDerivedCategoryPlusOfModel X where
+  shriek f hf := shriekOf c f hf
+  factorIso e hf hg hk := factorIsoOf c e hf hg hk
+  factorIso_assoc efg egh ek ek' hf hg hh hfg hgh hk K :=
+    factorIsoOf_assoc c efg egh ek ek' hf hg hh hfg hgh hk K
+  unitIso X h := unitIsoOf c X h
+  factorIso_id_comp h hg K := factorIsoOf_id_comp c h hg K
+  factorIso_comp_id hf h K := factorIsoOf_comp_id c hf h K
 
 /-- For a shriekable open immersion `j`, `j^!` is restriction on `D⁺_QCoh`, at the compactification
 `c j` ([Stacks, Tag 0AU0] together with [Stacks, Tag 0AA0]). -/

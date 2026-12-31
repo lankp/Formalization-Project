@@ -302,6 +302,11 @@ private theorem exists_eval_eq_lift {S : AddSubmonoid M} (h : ∀ m ∈ S, 0 ≤
   ext m
   simp [P, hs]
 
+/-- A power with nonnegative exponent of a nonzero element. -/
+private theorem val_mk0_zpow {z : k} (hz : z ≠ 0) {n : ℤ} (hn : 0 ≤ n) :
+    ((Units.mk0 z hz ^ n : kˣ) : k) = z ^ n.toNat := by
+  rw [Units.val_zpow_eq_zpow_val, Units.val_mk0, ← zpow_natCast, Int.toNat_of_nonneg hn]
+
 omit [Module.Free ℤ M] [Module.Finite ℤ M] in
 /-- Let $⟨m, b⟩ = 0$ for all `m` in $σ^∨ ∩ M$ with $⟨m, a⟩ = 0$.  Then
 $\lim_{t → 0} λ_a(t) λ_b(0) = λ_a(0)$, so the orbit of $λ_a(0)$ lies in the closure of the orbit of
@@ -326,10 +331,8 @@ theorem imagePoint_mem_closure_of_forall [Infinite k] (ha : (1 : K) ⊗ₜ[ℤ] 
     refine (hp z ((t * c).comp (dualMonoid σ).subtype.toMultiplicative *
       limitCharacter k b (nonneg_of_one_tmul_mem hb)) fun m ↦ ?_).trans
         (hf _ ⟨torusPoint (t * c), torusPoint_smul_monoidPoint _ _ _⟩)
-    have h3 : c (.ofAdd (m : M)) = z ^ (a m).toNat := by
-      change ((Units.mk0 z hz ^ (a m) : kˣ) : k) = _
-      rw [Units.val_zpow_eq_zpow_val, Units.val_mk0, ← zpow_natCast,
-        Int.toNat_of_nonneg (nonneg_of_one_tmul_mem ha m m.2)]
+    have h3 : c (.ofAdd (m : M)) = z ^ (a m).toNat :=
+      val_mk0_zpow hz (nonneg_of_one_tmul_mem ha m m.2)
     change t (.ofAdd (m : M)) * c (.ofAdd (m : M)) * _ = t (.ofAdd (m : M)) * _ * _
     rw [h3, mul_right_comm]
   have h2 : p = 0 := Polynomial.eq_zero_of_infinite_isRoot _

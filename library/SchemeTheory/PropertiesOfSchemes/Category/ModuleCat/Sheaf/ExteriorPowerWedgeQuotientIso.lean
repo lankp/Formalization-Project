@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ExteriorPowerWedgeQuotientIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: names of modules and proofs.
 -/
 module
 
@@ -137,8 +137,8 @@ theorem wedgeSnd_ιMulti_snoc (r : ℕ) (v : Fin r → M) (n : N) :
       rw [Fin.removeNth_last]
       simp [Fin.init, hιe]
     rw [hrem, map_zsmul, map_smul, exteriorPower.map_apply_ιMulti]
-    simp only [Function.comp_apply, Fin.snoc_last, Fin.val_last, LinearMap.snd_apply]
-    rfl
+    exact congrArg (fun z ↦ (-1 : ℤ) ^ r • (e z).2 • exteriorPower.ιMulti R r v)
+      (Fin.snoc_last (α := fun _ ↦ N) n fun i ↦ ι (v i))
   · intro i _ hi
     obtain ⟨j, rfl⟩ := Fin.exists_castSucc_eq.mpr hi
     simp [hιe]
@@ -292,6 +292,26 @@ theorem stalkMapL_tensorLeftMap_germ (r : ℕ) (x : ↥X)
       (PresheafOfModules.tensorSheafVal Osharp (A'.exteriorPower r) M').presheaf U x hx y)
     mapUnit
 
+private theorem mul_homogeneousProd_exteriorGenerator (r : ℕ) (U : Opens ↥X)
+    (s : Fin r → E.val.obj (op U)) (m : E.val.obj (op U)) :
+    (A.exterior.mul (r : ℤ) 1).app (op U)
+      (A.exterior.toPresheafGradedAlgebra.homogeneousProd (op U) r
+        fun i => A.exteriorGenerator.val.app (op U) (s i))
+      (A.exteriorGenerator.val.app (op U) m) =
+      A.exterior.toPresheafGradedAlgebra.homogeneousProd (op U) (r + 1)
+        fun i => A.exteriorGenerator.val.app (op U)
+          (Fin.snoc (α := fun _ : Fin (r + 1) => ↑(E.val.obj (op U)))
+            s m i) := by
+  change _ = (A.exterior.mul (r : ℤ) 1).app (op U)
+    (A.exterior.toPresheafGradedAlgebra.homogeneousProd (op U) r fun i =>
+      A.exteriorGenerator.val.app (op U)
+        (Fin.snoc (α := fun _ : Fin (r + 1) => ↑(E.val.obj (op U)))
+          s m i.castSucc))
+    (A.exteriorGenerator.val.app (op U)
+      (Fin.snoc (α := fun _ : Fin (r + 1) => ↑(E.val.obj (op U)))
+        s m (Fin.last r)))
+  simp only [Fin.snoc_castSucc, Fin.snoc_last]
+
 omit [Mono f] [Epi g] in
 /-- The stalk of the wedge map `⋀ʳ E' ⊗ E ⟶ ⋀ʳ⁺¹ E` on the germ of a pure tensor of a wedge of
 local sections with a local section, read through `exteriorPowerStalkEquiv`. -/
@@ -322,23 +342,7 @@ theorem exteriorPowerStalkEquiv_stalkMapL_wedge_germ (r : ℕ) (x : ↥X) (U : O
   have hd := wedgeHom_unit A' A f r 1 (op U) ω (A.exteriorGenerator.val.app (op U) m)
   have he := SheafOfModules.GradedAlgebra.UnitalHom.app_homogeneousProd_comp (extHom A' A f) f
     (A'.exterior_isExteriorAlgebra.map_app_one A.exterior_isExteriorAlgebra f) (op U) r s
-  have hprod : (A.exterior.mul (r : ℤ) 1).app (op U)
-      (A.exterior.toPresheafGradedAlgebra.homogeneousProd (op U) r
-        fun i => A.exteriorGenerator.val.app (op U) (f.val.app (op U) (s i)))
-      (A.exteriorGenerator.val.app (op U) m) =
-      A.exterior.toPresheafGradedAlgebra.homogeneousProd (op U) (r + 1)
-        fun i => A.exteriorGenerator.val.app (op U)
-          (Fin.snoc (α := fun _ : Fin (r + 1) => ↑(E.val.obj (op U)))
-            (fun j => f.val.app (op U) (s j)) m i) := by
-    change _ = (A.exterior.mul (r : ℤ) 1).app (op U)
-      (A.exterior.toPresheafGradedAlgebra.homogeneousProd (op U) r fun i =>
-        A.exteriorGenerator.val.app (op U)
-          (Fin.snoc (α := fun _ : Fin (r + 1) => ↑(E.val.obj (op U)))
-            (fun j => f.val.app (op U) (s j)) m i.castSucc))
-      (A.exteriorGenerator.val.app (op U)
-        (Fin.snoc (α := fun _ : Fin (r + 1) => ↑(E.val.obj (op U)))
-          (fun j => f.val.app (op U) (s j)) m (Fin.last r)))
-    simp only [Fin.snoc_castSucc, Fin.snoc_last]
+  have hprod := mul_homogeneousProd_exteriorGenerator A r U (fun i => f.val.app (op U) (s i)) m
   have hg := _root_.SheafOfModules.exteriorPowerStalkEquiv_germ_homogeneousProd A.exterior
     A.exteriorGenerator A.exterior_isExteriorAlgebra (r + 1) x U hx
     (Fin.snoc (α := fun _ : Fin (r + 1) => ↑(E.val.obj (op U))) (fun j => f.val.app (op U) (s j)) m)
@@ -463,8 +467,7 @@ theorem wedgeSnd_stalkMapL_wedge (r : ℕ) (x : ↥X)
             (A'.exteriorPower r)).map g).val t) := by
   refine LinearMap.congr_fun (stalk_tensor_ext A' r x
     ((wedgeSnd e r ∘ₗ (A.exteriorPowerStalkEquiv (r + 1) x).toLinearMap) ∘ₗ
-      PresheafOfModules.stalkMapL x
-        (((Tensor.sheafTensor Osharp).obj
+      PresheafOfModules.stalkMapL x (((Tensor.sheafTensor Osharp).obj
             (A'.exteriorPower r)).map A.exteriorGenerator ≫ wedgeHom A' A f r 1).val)
     (((-1 : ℤ) ^ r) • ((tensorStalkCoord A' r x b).toLinearMap ∘ₗ
       PresheafOfModules.stalkMapL x (((Tensor.sheafTensor Osharp).obj
@@ -585,7 +588,7 @@ theorem isZero_exteriorPower_of_rank (r : ℕ)
     have h1 := Set.powersetCard.card_eq s
     have h2 := Finset.card_le_univ (s : Finset (Fin (r + 1)))
     rw [Fintype.card_fin] at h2
-    omega⟩
+    lia⟩
   have hsub : Subsingleton (⋀[↑(TopCat.Presheaf.stalk Osharp.obj x)]^(r + 2)
       ↑(TopCat.Presheaf.stalk E.val.presheaf x)) :=
     (bE.exteriorPower (r + 2)).repr.toEquiv.subsingleton

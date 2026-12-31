@@ -33,7 +33,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.FreeYonedaUnivLE
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPullbackCommutative
 public import Preliminaries.ModulesOnSites.Sheaf.SheafificationUnitSections
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasiCompactCoproductSections
 public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.GradedAlgebraSheafQuasicoherent

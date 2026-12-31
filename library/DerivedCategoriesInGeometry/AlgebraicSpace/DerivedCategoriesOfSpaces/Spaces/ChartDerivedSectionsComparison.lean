@@ -34,7 +34,6 @@ isomorphism of functors on `D(𝒪_X)`.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 universe u

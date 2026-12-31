@@ -35,7 +35,6 @@ open DCAG.FlatDevissage
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 open DCAG.TensorByBaseModule hiding ringSheaf
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
 
 universe v u
@@ -180,14 +179,11 @@ theorem linear_cohomologyTensorFunctor (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y
     Functor.linear_ofRingHom (baseChartGlobalSectionRingHom B S hS f hV₀)
       (globalSectionsFunctor.{u + 1, u, u, u}
         (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
-  have := ModuleCat.linear_restrictScalars_comp.{u + 1}
-    (baseChartBaseRingHom B S hS Y hV₀)
+  have := ModuleCat.linear_restrictScalars_comp.{u + 1} (baseChartBaseRingHom B S hS Y hV₀)
     (globalSectionsRingHomSite B S hS f) (baseChartGlobalSectionRingHom B S hS f hV₀)
     (baseChartGlobalSectionRingHom_eq B S hS f hV₀)
-  have := ModuleCat.linear_restrictScalars_base.{u + 1}
-    (baseChartBaseRingHom B S hS Y hV₀)
-  have : Functor.Linear (baseChartRing B S hS Y V₀)
-      (tensorByBaseChartModule B S hS f hV₀ 𝓕) :=
+  have := ModuleCat.linear_restrictScalars_base.{u + 1} (baseChartBaseRingHom B S hS Y hV₀)
+  have : Functor.Linear (baseChartRing B S hS Y V₀) (tensorByBaseChartModule B S hS f hV₀ 𝓕) :=
     tensorByBaseModuleOfHom_linear (baseChartRing B S hS Y V₀)
       (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2) 𝓕
       (baseChartCoefficientMap B S hS f hV₀)

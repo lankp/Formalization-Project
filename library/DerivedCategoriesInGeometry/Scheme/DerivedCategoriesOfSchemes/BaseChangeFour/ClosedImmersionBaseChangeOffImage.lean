@@ -73,19 +73,6 @@ between them, degree by degree through `AlgebraicGeometry.restrictScalarsStalkOb
 the only bridge the file needs.  It is stated in the one direction used; the converse would
 need restriction of scalars to reflect zero objects, which nothing here wants.
 
-*Why vanishing of all homology is turned into vanishing of the object by hand.*  There is no
-`DerivedCategory.isZero_iff` in the library, so the argument of
-`DCAG.ClosedImmersion.isZero_derivedStalk_mapDerivedCategory_of_notMemRange` is repeated:
-`DerivedCategory.isIso_iff` applied to the zero endomorphism makes it invertible when every
-homology vanishes, and an object with an invertible zero endomorphism is zero.
-
-*The on-image half.*  Nothing in this file is tagged.  The invertibility of the derived stalk
-of the base change map at the points of `Z'`, and with it Stacks 0E23, is proved in
-the file `ClosedImmersionBaseChangeTorIndependent.lean` of the directory
-`StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/`
-(`DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareAsIso`).  The off-image half
-does not use Tor independence.
-
 ## References
 
 * [Stacks Project, Tag 00AE](https://stacks.math.columbia.edu/tag/00AE)

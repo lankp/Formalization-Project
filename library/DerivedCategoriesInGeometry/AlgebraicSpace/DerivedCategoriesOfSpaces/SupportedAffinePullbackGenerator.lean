@@ -42,8 +42,6 @@ of `D(𝒪_{X₀})` supported on `T₀` holds for every perfect object of `D(�
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated ZeroObject
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

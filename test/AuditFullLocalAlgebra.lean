@@ -480,7 +480,7 @@ end VariableHomologySequence
 #print axioms DCAG.AlgebraicSpace.isEtale_extensionHom
 -- Singularity categories
 -- (`library/TopicsForDerivedCategoriesInGeometry/SingularityTheory/SingularityCategory/`)
-#print axioms DCAG.SingularityCategory.isTriangulated_dsgMap
+#print axioms DCAG.SingularityCategory.instIsTriangulatedDsgMap
 #print axioms DCAG.SingularityCategory.trW_perfDbCoh_iff
 #print axioms DCAG.SingularityCategory.isFullyFaithfulOnDsg_iff
 #print axioms DCAG.SingularityCategory.isEquivalenceOnDsg_iff
@@ -515,8 +515,8 @@ end VariableHomologySequence
 #print axioms DCAG.SingularityCategory.compl_equivalenceLocus_eq
 #print axioms DCAG.SingularityCategory.isOpen_fullyFaithfulLocus
 #print axioms DCAG.SingularityCategory.isOpen_equivalenceLocus
-#print axioms DCAG.SingularityCategory.tfae_full_and_faithful_transformSg
-#print axioms DCAG.SingularityCategory.tfae_isEquivalence_transformSg
+#print axioms DCAG.SingularityCategory.full_and_faithful_transformSg_tfae
+#print axioms DCAG.SingularityCategory.isEquivalence_transformSg_tfae
 #print axioms DCAG.BaseChange.nonempty_pull_rightAdjointKernel_iso
 #print axioms DCAG.BaseChange.isRelPerfOver_rightAdjointKernel_baseChange
 #print axioms DCAG.SingularityCategory.fibreTransformSg_comp_iff

@@ -32,7 +32,8 @@ quasi-compact quasi-separated algebraic spaces and `P_i` a compact generator of 
 ## Main results
 
 * `perf_boxObj_and_isCompactObject`: `G` is perfect, lies in `D_qc(W)` (`W = Y₁ ×_{S'} Y₂`) and is a
-  compact object of `D_qc(W)`; `W` is quasi-compact and quasi-separated (`pullback_isQcqs`).
+  compact object of `D_qc(W)`; `W` is quasi-compact and quasi-separated
+  (`isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_pullback`).
 * `isCompactGeneratorQc_boxObj_of_conservative`: **the cover argument, over algebraic spaces**, for
   an arbitrary étale surjection `s : U ⟶ Y₁` from a quasi-compact quasi-separated `U`:
   if `Rh₂_*` is conservative on `D_qc(U ×_{S'} Y₂)` (`h₂ : U ×_{S'} Y₂ ⟶ Y₂` the projection), then
@@ -112,7 +113,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -151,7 +151,7 @@ theorem isQcqs_fst (hTqs : IsQuasiSeparatedSpace T)
 
 /-- **`Y₁ ×_T Y₂` is quasi-compact and quasi-separated** for `Y₁`, `Y₂` qcqs and `T`
 quasi-separated. -/
-theorem pullback_isQcqs (hTqs : IsQuasiSeparatedSpace T)
+theorem isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_pullback (hTqs : IsQuasiSeparatedSpace T)
     (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1) (hY₁qs : IsQuasiSeparatedSpace Y₁)
     (hY₂qc : IsQuasiCompactSpace B S hS Y₂.1) (hY₂qs : IsQuasiSeparatedSpace Y₂) :
     IsQuasiCompactSpace B S hS (pullback f₁ f₂).1 ∧
@@ -178,7 +178,8 @@ theorem perf_boxObj_and_isCompactObject (hTqs : IsQuasiSeparatedSpace T)
   have hperf := perf_boxObj f₁ f₂ ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₁
     hY₁qc hY₁qs P₁).1 hP₁)
     ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₂ hY₂qc hY₂qs P₂).1 hP₂)
-  obtain ⟨hWqc, hWqs⟩ := pullback_isQcqs f₁ f₂ hTqs hY₁qc hY₁qs hY₂qc hY₂qs
+  obtain ⟨hWqc, hWqs⟩ := isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_pullback f₁ f₂ hTqs
+    hY₁qc hY₁qs hY₂qc hY₂qs
   have hG := AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB (pullback f₁ f₂) _
     hperf
   exact ⟨hG, hperf, (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect (pullback f₁ f₂) hWqc
@@ -280,7 +281,7 @@ theorem subsingleton_hom_coverMap {P₁ : D B S hS Y₁} {P₂ : D B S hS Y₂}
   have hKp : Perf _ K := AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback _ _ hP₂
   set M := sheafHomObj K E
   -- Step 1: `Rg₁_* M ≅ 0`.
-  have hM : Dqc _ M := sheafHomObj_mem_Dqc_of_perfect hKp hE
+  have hM : Dqc _ M := dqc_sheafHomObj_of_perf hKp hE
   have h₁ : IsZero ((push g₁).obj M) := by
     refine hP₁ _ (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS g₁ hg₁qc
       hg₁qs M hM) fun n g ↦ ?_

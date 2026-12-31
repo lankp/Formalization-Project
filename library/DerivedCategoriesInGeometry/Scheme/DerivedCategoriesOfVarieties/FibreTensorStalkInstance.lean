@@ -34,18 +34,8 @@ schemes.
 
 ## Implementation notes
 
-*Why there is anything to do.* The derived comparison with the stalk functor is in the library
-twice, and neither copy is at the spelling the bundle asks for.
-`DCAG.SheafOfModules.DerivedTensorStalk.derivedStalkTensorIso` is the right statement —
-both tensor factors arbitrary, the ringed-site derived tensor product of [Stacks, Tag 06YU]
-upstairs and the canonical derived tensor product of [Stacks, Tag 0BYI] downstairs — but it is
-stated over the `RingCat`-valued stalk
-`TopCat.Presheaf.stalk (C := RingCat) (DCAG.SheafOfModules.Tensor.ringSheaf R).obj z` of the
-sheaf of rings, whereas `AlgebraicGeometry.FibreTensorComparisons.ringTensor` is a derived tensor
-product over the local ring `𝒪_{X ×_S Y, z}`, which is the `CommRingCat`-valued stalk. The two
-differ by `AlgebraicGeometry.ringCatStalkRingEquiv`.
-
-Three statements cross that ring isomorphism:
+Three statements cross the ring isomorphism between the `RingCat`- and the `CommRingCat`-valued
+stalk:
 
 * `AlgebraicGeometry.derivedStalkFunctorIsoRestrictScalars` factors the derived stalk functor
   over the local ring as the derived stalk functor over the `RingCat`-valued stalk followed by

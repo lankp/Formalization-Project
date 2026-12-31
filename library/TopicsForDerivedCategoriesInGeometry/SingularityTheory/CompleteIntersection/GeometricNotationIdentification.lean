@@ -406,7 +406,7 @@ instance instCommShiftDiagonalKernelTransformHom :
     (pullback.diagonal_fst (specMap k R)) (pullback.diagonal_snd (specMap k R))
 
 /-- The morphism `diagonalKernelTransformHom` is an isomorphism on $\widetilde M$. -/
-instance isIso_diagonalKernelTransformHom_app (M : DerivedCategory (ModuleCat.{u} R)) :
+instance instIsIsoDiagonalKernelTransformHomApp (M : DerivedCategory (ModuleCat.{u} R)) :
     IsIso ((diagonalKernelTransformHom k R).app ((associatedSheaf R).obj M)) :=
   NatTrans.isIso_app_of_heq (diagonalKernelTransformHom k R)
     (sectionKernelTransformHom (pullback.diagonal (specMap k R))
@@ -433,7 +433,7 @@ def geometricDiagonalIso :
       associatedSheaf R :=
   @asIso _ _ _ _ (Functor.whiskerLeft (associatedSheaf R) (diagonalKernelTransformHom k R) ≫
       (Functor.rightUnitor (associatedSheaf R)).hom)
-    (by exact isIso_whiskerLeft_comp_rightUnitor _ (isIso_diagonalKernelTransformHom_app k R))
+    (by exact isIso_whiskerLeft_comp_rightUnitor _ (instIsIsoDiagonalKernelTransformHomApp k R))
 
 /-- The geometric identification commutes with the shifts of `M`. -/
 instance instCommShiftGeometricDiagonalIsoHom :

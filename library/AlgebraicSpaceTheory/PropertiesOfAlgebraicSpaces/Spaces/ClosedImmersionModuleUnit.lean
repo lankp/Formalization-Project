@@ -25,7 +25,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.Sheaf.PushforwardEssentialSurjectivity
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposLowerShriekUnit
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import Preliminaries.SitesAndSheaves.Sheaf.HasSheafComposeForgetRing

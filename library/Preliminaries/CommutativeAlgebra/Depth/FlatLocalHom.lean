@@ -574,8 +574,7 @@ private theorem depth_tensorProduct_aux (n : ℕ) :
   have hne : Module.depth R (maximalIdeal R) M + Module.depth S (maximalIdeal S)
       (N ⧸ ((maximalIdeal R).map (algebraMap R S) • (⊤ : Submodule S N))) ≠ ⊤ :=
     hn ▸ ENat.natCast_ne_top n
-  rw [Ne, ENat.add_eq_top, not_or] at hne
-  obtain ⟨hane, hbne⟩ := hne
+  obtain ⟨hane, hbne⟩ := not_or.mp (ENat.add_eq_top.not.mp hne)
   obtain ⟨a, ha⟩ := ENat.ne_top_iff_exists.mp hane
   obtain ⟨b, hb⟩ := ENat.ne_top_iff_exists.mp hbne
   obtain rfl : a + b = n := by rw [← ha, ← hb] at hn; exact_mod_cast hn

@@ -51,7 +51,6 @@ open DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- Let `F` restrict to an equivalence `P → Q` and map `P'` into `Q'`.  If `P ⊆ P'`, then
 `Q ⊆ Q'`. -/
@@ -104,7 +103,7 @@ theorem isEquivalenceOn_fibreTransform
   obtain ⟨h₁, h₂⟩ := isRelPerfOver_of_isEquivalenceOn_dbCoh hS' hf₁ hf₂ hE h
   have hbT := Equivalence.tfae_descentAscent f₁ f₂ hS' hf₁ hfl₁ hf₂
     hfl₂ E hE.dqc hE.isPseudoCoherent h₁ h₂ true
-  simp only [fFOrEquivOn_true] at hbT
+  simp only [ffOrEquivOn_true] at hbT
   have hb := (hbT.out 1 2).1 h
   replace hbT := hb T t hT ht
   obtain ⟨⟨hT₁, hT₂⟩, hET⟩ :=
@@ -114,7 +113,7 @@ theorem isEquivalenceOn_fibreTransform
   have htfae := Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf _ _ hT
     (BaseChange.isNoetherianSpace_of_isProperHom _ hT hp₁)
     (BaseChange.isNoetherianSpace_of_isProperHom _ hT hp₂) hp₁ hp₂ _ hET hT₁ hT₂ true
-  simp only [fFOrEquivOn_true] at htfae
+  simp only [ffOrEquivOn_true] at htfae
   rw [IntegralTransform.fibreTransform_eq] at hbT ⊢
   exact ⟨(htfae.out 1 2).2 hbT, hbT, (htfae.out 2 3).1 hbT⟩
 

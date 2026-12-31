@@ -10,7 +10,6 @@ module
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.SubalgebraChartSections
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealQuasicoherent
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SitesAndSheaves.RingSubsheaf
 
 /-!

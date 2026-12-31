@@ -12,7 +12,6 @@ public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.StagesReindex
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.AffineDiagonal
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.RingTheory.Etale.Finite
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The convention on limits in the site for systems with étale charts

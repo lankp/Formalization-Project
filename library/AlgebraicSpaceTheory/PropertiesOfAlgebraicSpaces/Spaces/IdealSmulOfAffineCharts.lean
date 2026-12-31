@@ -12,7 +12,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 public import Mathlib.RingTheory.Etale.Finite
 public import Preliminaries.ModulesOnSites.IdealSubsheaf
 public import Preliminaries.ModulesOnSites.IdealSubsheafLocal
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # A sheaf of ideals which is a product on the affine charts

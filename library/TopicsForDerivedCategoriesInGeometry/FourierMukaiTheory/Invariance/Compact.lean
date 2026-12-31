@@ -52,7 +52,6 @@ open DCAG.CategoricalPreliminaries DCAG.Equivalence
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Y₁ Y₂ : AlgebraicSpaces B S hS}
@@ -68,7 +67,7 @@ theorem isEquivalenceOn_perf_of_isEquivalence (hY₁qc : IsQuasiCompactSpace B S
     IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory ↦ Perf Y₁ A.obj)
       (fun A : (Dqc Y₂).FullSubcategory ↦ Perf Y₂ A.obj) Φ := by
   have hadd : Φ.asEquivalence.functor.Additive :=
-    DCAG.CategoricalPreliminaries.Adjunction.left_adjoint_additive_of_pretriangulated
+    DCAG.CategoricalPreliminaries.Adjunction.additive_leftAdjoint_of_pretriangulated
       Φ.asEquivalence.toAdjunction
   have hcomp : ∀ P : (Dqc Y₁).FullSubcategory,
       IsCompactAb.{u} (Φ.obj P) ↔ IsCompactAb.{u} P :=

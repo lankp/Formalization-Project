@@ -7,7 +7,6 @@ Changed by Pat Lank: revised to the conventions of this library.
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.MoreMorphisms.PerfectMorphism.MayerVietorisTorDimension
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
 public import SchemeTheory.Descent.FlatBaseChange
@@ -124,11 +123,12 @@ theorem hasTorAmplitude_schemeDerivedPushforward_single_of_isAffine {Z W : Schem
 /-- In a distinguished triangle `K ⟶ L ⟶ M ⟶ K⟦1⟧` in which `L` has Tor amplitude in
 `[a + 1, b + 1]` and `M` in `[a, b]`, so has `K` in `[a + 1, b + 1]`. -/
 private theorem hasTorAmplitude_of_distinguished_of_eq {X : RingedSpace.{u}}
-    {T : Pretriangulated.Triangle (DerivedCategory (Modules X))}
+    {T : Pretriangulated.Triangle (DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))}
     (hT : T ∈ Pretriangulated.distinguishedTriangles)
-    {K L M : DerivedCategory (Modules X)} (h₁ : T.obj₁ = K) (h₂ : T.obj₂ = L)
-    (h₃ : T.obj₃ = M) {a b : ℤ} (hL : HasTorAmplitude X L (a + 1) (b + 1))
-    (hM : HasTorAmplitude X M a b) : HasTorAmplitude X K (a + 1) (b + 1) := by
+    {K L M : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))}
+    (h₁ : T.obj₁ = K) (h₂ : T.obj₂ = L) (h₃ : T.obj₃ = M) {a b : ℤ}
+    (hL : HasTorAmplitude X L (a + 1) (b + 1)) (hM : HasTorAmplitude X M a b) :
+    HasTorAmplitude X K (a + 1) (b + 1) := by
   subst h₁ h₂ h₃
   exact hasTorAmplitude_obj₁ T hT a b hL hM
 

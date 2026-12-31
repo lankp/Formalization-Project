@@ -32,8 +32,6 @@ For a quasi-compact and quasi-separated algebraic space `X`, one compact object 
 
 open CategoryTheory CategoryTheory.Limits Pretriangulated
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

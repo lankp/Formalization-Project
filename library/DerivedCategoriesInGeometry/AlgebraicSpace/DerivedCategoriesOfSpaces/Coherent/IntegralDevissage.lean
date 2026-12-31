@@ -34,7 +34,6 @@ public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
 public import SchemeTheory.Descent.FlatBaseChange
@@ -107,7 +106,6 @@ universe u
 namespace DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}

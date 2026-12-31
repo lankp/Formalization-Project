@@ -26,9 +26,8 @@ also agrees with the action of the `RingCat`-valued stalk.
 
 * `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafGerm_smul`: the germ of
   a product of a scalar section and a section is the product of their germs.
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafStalk_smul_eq` and
-  `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafStalkModule_eq`: the two
-  module structures on the stalk have the same scalar multiplication, hence are equal.
+* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafStalk_smul_eq`: the two
+  module structures on the stalk have the same scalar multiplication.
 * `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafStalk_ringCat_smul`:
   the transported action of the `CommRingCat`-valued stalk agrees with the action of the
   `RingCat`-valued stalk through `SemilinearStalk.commStalkRingEquiv`.

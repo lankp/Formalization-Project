@@ -7,7 +7,6 @@ declarations that this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierDivisorSum
 public import Mathlib.CategoryTheory.Yoneda
 public import Mathlib.Data.Set.Defs

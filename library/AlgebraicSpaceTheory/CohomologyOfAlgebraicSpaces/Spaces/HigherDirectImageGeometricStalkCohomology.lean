@@ -32,8 +32,6 @@ neighbourhood `U₀` of `ȳ`.
 
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct DCAG.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u v
 
 namespace AlgebraicGeometry.Space
@@ -127,9 +125,7 @@ def geometricStalkCohomologyLinearEquiv (hfqc : IsQuasiCompact B S hS f.hom)
   let N := affineEtaleNeighborhood Y y
   let V := (SmallEtale.toOver B S hS Y.1).obj N.chart
   let G := moduleHigherPushforward B S hS f F p
-  have hG : G.IsQuasicoherentOnSite :=
-    isQuasicoherentOnSite_rightDerived_modulePushforward' B S hS f
-      hfqc hfqs F p
+  have hG := isQuasicoherentOnSite_rightDerived_modulePushforward' B S hS f hfqc hfqs F p
   haveI : ((chartBaseChangeModulePullback B S hS f N.chart).obj F).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_etaleModulePullback B S hS (chartBaseChangeInclusion B S hS f N.chart)
       (isEtale_chartBaseChangeInclusion B S hS f N.chart) F inferInstance
@@ -141,17 +137,14 @@ def geometricStalkCohomologyLinearEquiv (hfqc : IsQuasiCompact B S hS f.hom)
       Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] etaleLocalRing B S hS Y.1 y :=
     AlgEquiv.ofRingEquiv (f := etaleLocalRingSpecFunctionsEquiv y hY)
       fun a ↦ etaleLocalRingSpecFunctionsEquiv_appTop y hY a
-  let H := cohomologyRes (baseFunctionsToGlobalSections B S hS (geometricChartProjection f y)) p
-    ((chartBaseChangeModulePullback B S hS f N.chart).obj F)
   let e₁ := geometricModuleStalkTensorEquiv Y y G hG N (isAffine_affineEtaleNeighborhood Y y)
-  let e₂ := LinearEquiv.baseChange (Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))
-    (etaleLocalRing B S hS Y.1 y) _ _
-    (chartSectionsHigherDirectImageLinearEquiv f hfqc hfqs F N.chart
-      (isAffine_affineEtaleNeighborhood Y y) p)
-  let e₃ := θ.toLinearEquiv.rTensor H
+  let e₂ := (chartSectionsHigherDirectImageLinearEquiv f hfqc hfqs F N.chart
+    (isAffine_affineEtaleNeighborhood Y y) p).baseChange _ (etaleLocalRing B S hS Y.1 y) _ _
+  let e₃ := θ.toLinearEquiv.rTensor
+    (cohomologyRes (baseFunctionsToGlobalSections B S hS (geometricChartProjection f y)) p
+      ((chartBaseChangeModulePullback B S hS f N.chart).obj F))
   let e₄ := cohomologyFlatBaseChangeEquiv B S hS (etaleLocalRingSpecToChart (y := y) hY)
-    (geometricChartProjection f y)
-    ((chartBaseChangeModulePullback B S hS f N.chart).obj F)
+    (geometricChartProjection f y) ((chartBaseChangeModulePullback B S hS f N.chart).obj F)
     (isQuasiCompact_chartBaseChangeProjection B S hS f N.chart hfqc)
     (isQuasiSeparated_chartBaseChangeProjection B S hS f N.chart hfqs) inferInstance p
   ModuleCat.restrictScalarsSemilinearCompositeEquiv

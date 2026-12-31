@@ -48,8 +48,6 @@ composed with the coherator of `V`.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [-instance] DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
   DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
 

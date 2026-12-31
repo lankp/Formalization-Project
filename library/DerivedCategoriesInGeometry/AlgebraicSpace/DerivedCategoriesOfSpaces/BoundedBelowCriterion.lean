@@ -12,7 +12,6 @@ public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
 public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
 public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -62,8 +61,6 @@ attribute [local instance] ModuleCat.hasDerivedCategory
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 

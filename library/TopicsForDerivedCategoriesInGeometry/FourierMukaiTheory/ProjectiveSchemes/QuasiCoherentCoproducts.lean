@@ -25,7 +25,7 @@ direct sums, since each of the functors `Lpr₁^*`, `- ⊗ᴸ K` and `Rpr_{2,*}`
 
 ## Main results
 
-* `AlgebraicGeometry.preservesColimitsOfShape_fourierMukaiQCoh`: the statement above.
+* `AlgebraicGeometry.instPreservesColimitsOfShapeFourierMukaiQCoh`: the statement above.
 
 ## References
 
@@ -85,7 +85,7 @@ noncomputable instance instCommShiftFourierMukaiQCoh (K : DerivedCategory (pullb
   commShift_fourierMukaiOn f g K _ _ _
 
 /-- The functor `Φ_K : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` is exact. -/
-instance isTriangulated_fourierMukaiQCoh (K : DerivedCategory (pullback f g).Modules)
+instance instIsTriangulatedFourierMukaiQCoh (K : DerivedCategory (pullback f g).Modules)
     (hK : ∀ j : ℤ, ((DerivedCategory.homologyFunctor (pullback f g).Modules j).obj
       K).IsQuasicoherent) : (fourierMukaiQCoh f g K hK).IsTriangulated :=
   isTriangulated_fourierMukaiOn f g K _ _ _
@@ -93,7 +93,7 @@ instance isTriangulated_fourierMukaiQCoh (K : DerivedCategory (pullback f g).Mod
 /-- **Fourier–Mukai functors commute with direct sums**: the functor
 `Φ_K : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`, for `K` with quasi-coherent cohomology and `f : X ⟶ S`
 quasi-compact and quasi-separated. -/
-instance preservesColimitsOfShape_fourierMukaiQCoh (K : DerivedCategory (pullback f g).Modules)
+instance instPreservesColimitsOfShapeFourierMukaiQCoh (K : DerivedCategory (pullback f g).Modules)
     (hK : ∀ j : ℤ, ((DerivedCategory.homologyFunctor (pullback f g).Modules j).obj
       K).IsQuasicoherent) (J : Type u) :
     PreservesColimitsOfShape (Discrete J) (fourierMukaiQCoh f g K hK) := by

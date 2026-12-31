@@ -215,7 +215,7 @@ abbrev IsQuasiCompact (f : F ⟶ G) : Prop :=
 
 /-- **Stacks 03HL, part (1).** A morphism is *separated* if its relative diagonal is a closed
 immersion. -/
-@[stacks 03HL "part (1): separated"]
+@[stacks 03HL "part (1): separated", ega "I 5.4.1"]
 abbrev IsSeparated (f : F ⟶ G) : Prop :=
   IsClosedImmersion B S hS (pullback.diagonal f)
 
@@ -227,7 +227,7 @@ abbrev IsLocallySeparated (f : F ⟶ G) : Prop :=
 
 /-- **Stacks 03HL, part (3).** A morphism is *quasi-separated* if its relative diagonal is
 quasi-compact. -/
-@[stacks 03HL "part (3): quasi-separated", sga "4 VI 1.7" "quasi-separated"]
+@[stacks 03HL "part (3): quasi-separated", sga "4 VI 1.7" "quasi-separated", ega "IV 1.2.1"]
 abbrev IsQuasiSeparated (f : F ⟶ G) : Prop :=
   IsQuasiCompact B S hS (pullback.diagonal f)
 

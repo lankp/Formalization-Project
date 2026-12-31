@@ -17,8 +17,8 @@ the relative dualizing module `B_g ⊗_B ω_{B/A}`.
 
 ## Main definitions
 
-* `DCAG.Discriminant.dualizingModuleTensorEquiv`: the relative dualizing module is by definition a
-  tensor product.
+* `DCAG.Discriminant.dualizingModuleCommEquiv`: the relative dualizing module with the factors
+  of the tensor product exchanged.
 * `DCAG.Discriminant.dualizingTensorLocalizationEquiv`: the scalar extension of the relative
   dualizing module to an away localization of the target is the relative dualizing module of the
   localized factorization.
@@ -45,42 +45,16 @@ universe u v w x y
 open Topology
 open scoped TensorProduct
 
-/-- The relative dualizing module is by definition a tensor product. -/
-noncomputable def dualizingModuleTensorEquiv
-    {A : Type u} {B : Type v}
-    [CommRing A] [CommRing B] [Algebra A B]
+/-- The relative dualizing module with the factors of the tensor product exchanged. -/
+noncomputable def dualizingModuleCommEquiv
+    {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
     (F : FiniteOpenFactorization.{u, v, x} A B) :
-    letI : CommRing F.middle := F.commRingMiddle
-    letI : Algebra A F.middle := F.algebraMiddle
-    letI : Algebra F.middle B := F.algebraTarget
-    letI : IsScalarTower A F.middle B := F.scalarTower
-    letI : Module F.middle (Module.Dual A F.middle) :=
-      algebraDualModule A F.middle
-    letI : AddCommGroup (Module.Dual A F.middle ⊗[F.middle] B) := by
-      change AddCommGroup (dualizingModule F)
-      exact dualizingModule.instAddCommGroup F
-    letI : Module B (Module.Dual A F.middle ⊗[F.middle] B) :=
-      dualizingModule.instModule F
-    dualizingModule F ≃ₗ[B] Module.Dual A F.middle ⊗[F.middle] B := by
-  let C := F.middle
-  letI : CommRing C := F.commRingMiddle
-  letI : Algebra A C := F.algebraMiddle
-  letI : Algebra C B := F.algebraTarget
-  letI : IsScalarTower A C B := F.scalarTower
-  let M := Module.Dual A C
-  letI : Module C M := algebraDualModule A C
-  letI : Module B (B ⊗[C] M) := TensorProduct.leftModule
-  letI : AddCommGroup (M ⊗[C] B) := by
-    change AddCommGroup (dualizingModule F)
-    exact dualizingModule.instAddCommGroup F
-  letI : Module B (M ⊗[C] B) := dualizingModule.instModule F
-  let eAdd : dualizingModule F ≃+ (M ⊗[C] B) := {
-    toFun := fun m ↦ m
-    invFun := fun m ↦ m
-    left_inv := fun _ ↦ rfl
-    right_inv := fun _ ↦ rfl
-    map_add' := fun _ _ ↦ rfl }
-  exact eAdd.toLinearEquiv fun _ _ ↦ rfl
+    letI : Module F.middle (Module.Dual A F.middle) := algebraDualModule A F.middle
+    dualizingModule F ≃ₗ[B] B ⊗[F.middle] Module.Dual A F.middle :=
+  letI : Module F.middle (Module.Dual A F.middle) := algebraDualModule A F.middle
+  let e : dualizingModule F ≃+ B ⊗[F.middle] Module.Dual A F.middle :=
+    (TensorProduct.comm F.middle (Module.Dual A F.middle) B).toAddEquiv
+  e.toLinearEquiv fun _ _ ↦ AddEquiv.apply_symm_apply _ _
 
 /-- The scalar extension of the relative dualizing module to an away localization of the target is
 the relative dualizing module of the localized factorization. -/
@@ -102,36 +76,10 @@ noncomputable def dualizingTensorLocalizationEquiv
     ext c
     rfl)
   letI : IsScalarTower A C Bg := (locFact (Bg := Bg) g F).scalarTower
-  let FLoc := locFact (Bg := Bg) g F
-  letI : CommRing FLoc.middle := FLoc.commRingMiddle
-  letI : Algebra A FLoc.middle := FLoc.algebraMiddle
-  letI : Module FLoc.middle (Module.Dual A FLoc.middle) :=
-    algebraDualModule A FLoc.middle
-  let M := Module.Dual A C
-  letI : Module C M := algebraDualModule A C
-  let es := TensorProduct.comm C M B
-  letI : AddCommGroup (M ⊗[C] B) := by
-    change AddCommGroup (dualizingModule F)
-    exact dualizingModule.instAddCommGroup F
-  letI : Module B (M ⊗[C] B) := dualizingModule.instModule F
-  letI : Module B (B ⊗[C] M) := TensorProduct.leftModule
-  let eSwapRaw : (M ⊗[C] B) ≃ₗ[B] B ⊗[C] M :=
-    es.toAddEquiv.toLinearEquiv (by
-      intro b z
-      change es.toAddEquiv (es.toAddEquiv.symm (b • es.toAddEquiv z)) = _
-      exact es.toAddEquiv.apply_symm_apply _)
-  let eSwap := (dualizingModuleTensorEquiv F).trans eSwapRaw
-  let eBase := eSwap.baseChange B Bg
-  let eCancel := TensorProduct.AlgebraTensorModule.cancelBaseChange C B Bg Bg M
-  let eTgt := eBase.trans eCancel
-  let eComm := TensorProduct.comm C Bg M
-  letI : Module Bg (M ⊗[C] Bg) := dualizingModule.instModule (locFact (Bg := Bg) g F)
-  let eComm' : Bg ⊗[C] M ≃ₗ[Bg] dualizingModule (locFact (Bg := Bg) g F) :=
-    eComm.toAddEquiv.toLinearEquiv (by
-      intro b z
-      change eComm (b • z) = eComm (b • eComm.symm (eComm z))
-      rw [eComm.symm_apply_apply])
-  exact eTgt.trans eComm'
+  letI : Module C (Module.Dual A C) := algebraDualModule A C
+  exact (((dualizingModuleCommEquiv F).baseChange B Bg).trans
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange C B Bg Bg (Module.Dual A C))).trans
+    (dualizingModuleCommEquiv (locFact (Bg := Bg) g F)).symm
 
 /-- The canonical map from the relative dualizing module into its scalar extension along an away
 localization of the target. -/

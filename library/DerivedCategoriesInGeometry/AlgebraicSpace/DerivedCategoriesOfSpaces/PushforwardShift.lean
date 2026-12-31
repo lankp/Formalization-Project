@@ -20,7 +20,7 @@ commutes with the shifts and is a triangulated functor.
 
 ## Main results
 
-* `DCAG.AlgebraicSpace.push_isTriangulated`: `Rf_*` is triangulated.
+* `DCAG.AlgebraicSpace.instIsTriangulatedPush`: `Rf_*` is triangulated.
 -/
 
 @[expose] public noncomputable section
@@ -32,7 +32,6 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS}
@@ -44,7 +43,7 @@ instance instCommShiftPush (f : X ⟶ Y) : (push f).CommShift ℤ :=
 /-- `Rf_*` is triangulated: it is the right adjoint of the triangulated functor `Lf^*`, and the
 adjunction is compatible with the shifts (AxiomMath's
 `smallEtaleDerivedModuleAdjunction_commShift`). -/
-instance push_isTriangulated (f : X ⟶ Y) : (push f).IsTriangulated :=
+instance instIsTriangulatedPush (f : X ⟶ Y) : (push f).IsTriangulated :=
   (smallEtaleDerivedModuleAdjunction B S hS f).isTriangulated_rightAdjoint
 
 end DCAG.AlgebraicSpace

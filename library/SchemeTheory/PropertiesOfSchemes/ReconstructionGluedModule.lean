@@ -9,7 +9,6 @@ module
 
 public import Mathlib.AlgebraicGeometry.Scheme
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
 public import Preliminaries.SheavesOnSpaces.SchemeModuleGlue.Chart
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction

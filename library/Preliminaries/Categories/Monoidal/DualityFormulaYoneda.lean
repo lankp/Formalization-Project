@@ -273,6 +273,44 @@ private theorem symm_apply_of_apply {A B A' B' : Sort*} (e₁ : A ≃ B) (e₂ :
   apply e₁.injective
   rw [Equiv.apply_symm_apply, h, Equiv.apply_symm_apply]
 
+/-- `dualityHomEquiv` is natural in `M`. -/
+private theorem dualityHomEquiv_naturality_right
+    (hcX₂ : ∀ (A : 𝒳) {B B' : 𝒳} (Z : 𝒳) (l : B' ⟶ B) (θ : A ⟶ (HX.obj (op B)).obj Z),
+      cX A B' Z (θ ≫ (HX.map l.op).app Z) = (TX.obj A).map l ≫ cX A B Z θ)
+    (hcY₂ : ∀ (A : 𝒴) {B B' : 𝒴} (Z : 𝒴) (l : B' ⟶ B) (θ : A ⟶ (HY.obj (op B)).obj Z),
+      cY A B' Z (θ ≫ (HY.map l.op).app Z) = (TY.obj A).map l ≫ cY A B Z θ)
+    (hα₁ : ∀ (M : PY.FullSubcategory) {F F' : 𝒳} (hF : PX F) (hF' : PX F') (g : F' ⟶ F)
+      (h : π.obj F ⟶ M.obj), α M F' hF' (π.map g ≫ h) = g ≫ α M F hF h)
+    (hα₂ : ∀ {M M' : PY.FullSubcategory} (φ : M ⟶ M') (F : 𝒳) (hF : PX F)
+      (h : π.obj F ⟶ M.obj), α M' F hF (h ≫ φ.hom) = α M F hF h ≫ a.map φ)
+    (hρ₂ : ∀ (F : 𝒳) {D D' : 𝒴} (d : D ⟶ D'),
+      (TY.obj (π.obj F)).map d ≫ ρ F D' = ρ F D ≫ π.map ((TX.obj F).map (p.map d)))
+    (hβnat : ∀ {M M' : 𝒴} (φ : M ⟶ M'),
+      φ ≫ β M' = β M ≫ (HY.map ((HY.map φ.op).app K.obj).op).app K.obj)
+    {M M' : 𝓜.FullSubcategory} (φ : M ⟶ M') (F : 𝒳) (hF : PX F)
+    (h : F ⟶ (HX.obj (op (p.obj ((HY.obj (op M.obj)).obj K.obj)))).obj (a.obj K)) :
+    dualityHomEquiv TX HX cX TY HY cY π p PX PY a α ρ K β 𝓜 h𝓜 hρ hβ hD hT M'.obj M'.property F hF
+        (h ≫ (HX.map (p.map ((HY.map φ.hom.op).app K.obj)).op).app (a.obj K)) =
+      dualityHomEquiv TX HX cX TY HY cY π p PX PY a α ρ K β 𝓜 h𝓜 hρ hβ hD hT M.obj M.property F hF
+        h ≫ a.map ((ObjectProperty.ιOfLE h𝓜).map φ) := by
+  have := hρ F _ hF (hD M.obj M.property)
+  have := hρ F _ hF (hD M'.obj M'.property)
+  have := hβ M.obj M.property
+  have := hβ M'.obj M'.property
+  have hβ' : (HY.map ((HY.map φ.hom.op).app K.obj).op).app K.obj ≫ inv (β M'.obj) =
+      inv (β M.obj) ≫ φ.hom := by
+    rw [IsIso.eq_inv_comp, ← Category.assoc, ← hβnat, Category.assoc, IsIso.hom_inv_id,
+      Category.comp_id]
+  rw [dualityHomEquiv_apply, dualityHomEquiv_apply, hcX₂,
+    symm_apply_of_apply (α K _ (hT M'.obj F M'.property hF)) (α K _ (hT M.obj F M.property hF))
+      (fun x => hα₁ K (hT M.obj F M.property hF) (hT M'.obj F M'.property hF)
+        ((TX.obj F).map (p.map ((HY.map φ.hom.op).app K.obj))) x),
+    reassoc_of% (hρ₂ F ((HY.map φ.hom.op).app K.obj)).symm,
+    symm_apply_of_apply (cY (π.obj F) _ K.obj) (cY (π.obj F) _ K.obj)
+      (fun x => (hcY₂ (π.obj F) K.obj ((HY.map φ.hom.op).app K.obj) x)),
+    Category.assoc, hβ', ← Category.assoc]
+  exact hα₂ ((ObjectProperty.ιOfLE h𝓜).map φ) F hF _
+
 /-- **The duality formula of [Stacks, Tag 0AU2], abstractly**: under the hypotheses of the
 section, `a(M) ≅ H(p D(M), a(K))` naturally in `M ∈ 𝓜`, where `D = H(-, K)`. -/
 def dualityFormulaIso
@@ -316,29 +354,7 @@ def dualityFormulaIso
         symm_apply_of_apply (cY (π.obj F') _ K.obj) (cY (π.obj F) _ K.obj)
           (fun x => hcY₁ _ K.obj (π.map g) x), Category.assoc]
       exact hα₁ _ hF hF' g _)
-    (by
-      intro M M' φ F hF h
-      have := hρ F _ hF (hD M.obj M.property)
-      have := hρ F _ hF (hD M'.obj M'.property)
-      have := hβ M.obj M.property
-      have := hβ M'.obj M'.property
-      have hβ' : (HY.map ((HY.map φ.hom.op).app K.obj).op).app K.obj ≫ inv (β M'.obj) =
-          inv (β M.obj) ≫ φ.hom := by
-        rw [IsIso.eq_inv_comp, ← Category.assoc, ← hβnat, Category.assoc, IsIso.hom_inv_id,
-          Category.comp_id]
-      dsimp only [Functor.comp_obj, Functor.comp_map]
-      rw [dualityHomEquiv_apply, dualityHomEquiv_apply]
-      dsimp only [Functor.flip_obj_map, Functor.op_map, Functor.rightOp_map, Quiver.Hom.unop_op,
-        ObjectProperty.ι_map]
-      rw [hcX₂,
-        symm_apply_of_apply (α K _ (hT M'.obj F M'.property hF)) (α K _ (hT M.obj F M.property hF))
-          (fun x => hα₁ K (hT M.obj F M.property hF) (hT M'.obj F M'.property hF)
-            ((TX.obj F).map (p.map ((HY.map φ.hom.op).app K.obj))) x),
-        reassoc_of% (hρ₂ F ((HY.map φ.hom.op).app K.obj)).symm,
-        symm_apply_of_apply (cY (π.obj F) _ K.obj) (cY (π.obj F) _ K.obj)
-          (fun x => (hcY₂ (π.obj F) K.obj ((HY.map φ.hom.op).app K.obj) x)),
-        Category.assoc, hβ', ← Category.assoc]
-      exact hα₂ ((ObjectProperty.ιOfLE h𝓜).map φ) F hF _)).symm
+    (by exact dualityHomEquiv_naturality_right hcX₂ hcY₂ hα₁ hα₂ hρ₂ hβnat)).symm
 
 end Formula
 

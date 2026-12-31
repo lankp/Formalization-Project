@@ -123,9 +123,8 @@ theorem IsRationalCone.finite_eval₂RingHom [Module.Free ℤ M] [Module.Finite 
   subst h
   set f := eval₂RingHom φ[hle]
     (.single (⟨u, hu⟩ : dualMonoid (σ ⊓ signedHalfSpace u 1)) (1 : R)) with hf
-  have hfg := (hσ.inf_signedHalfSpace u 1).fg_dualMonoid
   have : AddMonoid.FG (dualMonoid (σ ⊓ signedHalfSpace u 1)) :=
-    (AddMonoid.fg_iff_addSubmonoid_fg _).2 hfg
+    (AddMonoid.fg_iff_addSubmonoid_fg _).2 (hσ.inf_signedHalfSpace u 1).fg_dualMonoid
   have h1 : f.comp (C.comp (algebraMap R (AddMonoidAlgebra R (dualMonoid σ)))) =
       algebraMap R (AddMonoidAlgebra R (dualMonoid (σ ⊓ signedHalfSpace u 1))) := by
     ext r
@@ -138,15 +137,14 @@ theorem IsRationalCone.finite_eval₂RingHom [Module.Free ℤ M] [Module.Finite 
     | single m r =>
       obtain ⟨m, hm⟩ := m
       obtain ⟨k, l, hk, hkl⟩ := hσ.exists_nsmul_sub_nsmul_mem_dualMonoid hm
-      have hk' : (AddMonoidAlgebra.single (⟨m, hm⟩ :
-          dualMonoid (σ ⊓ signedHalfSpace u 1)) r) ^ k =
+      have hk' : (AddMonoidAlgebra.single (⟨m, hm⟩ : dualMonoid _) r) ^ k =
           f (C (.single ⟨k • m - l • u, hkl⟩ (r ^ k)) * X ^ l) := by
         simp only [hf, coe_eval₂RingHom, eval₂_mul, eval₂_C, eval₂_X_pow,
           AddMonoidAlgebra.single_pow, one_pow]
         rw [AddMonoidAlgebra.mapDomainRingHom_apply, AddMonoidAlgebra.mapDomain_single,
           AddMonoidAlgebra.single_mul_single, mul_one]
-        congr 1
-        exact Subtype.ext (sub_add_cancel (k • m) (l • u)).symm
+        exact congrArg (AddMonoidAlgebra.single · _)
+          (Subtype.ext (sub_add_cancel (k • m) (l • u)).symm)
       algebraize [f]
       exact IsIntegral.of_pow (R := (AddMonoidAlgebra R (dualMonoid σ))[X]) hk
         (hk' ▸ f.isIntegralElem_map)

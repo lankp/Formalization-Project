@@ -23,7 +23,6 @@ public import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
 public import Preliminaries.MoreOnAlgebra.PseudoCoherentRelative.TildeConverse
 public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.KoszulPushforward
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae

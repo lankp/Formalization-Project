@@ -51,7 +51,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
@@ -96,7 +95,7 @@ theorem isIso_pushSheafHomTrace (f : Y ⟶ X) (hf : IsQcqsHom f) (hY : IsNoether
 theorem dplusQc_structureObj (X : AlgebraicSpaces B S hS) : DplusQc X
     (IntegralTransform.structureObj X) :=
   ⟨⟨0, fun _ hi ↦ DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ hi.ne'⟩,
-    IntegralTransform.Dqc_structureObj X⟩
+    IntegralTransform.dqc_structureObj X⟩
 
 /-- `R𝓗om(P, Q)` is perfect for perfect `P` and `Q` ([Stacks, Tag 08JJ]). -/
 theorem perf_sheafHomObj {P Q : D B S hS Y} (hP : Perf Y P) (hQ : Perf Y Q) :

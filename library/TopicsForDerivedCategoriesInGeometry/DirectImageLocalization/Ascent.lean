@@ -63,7 +63,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- Let `N` be a bounded complex with finite cohomology over a Noetherian ring.  Then there is an
 arbitrarily large `n` with `N ∈ D^{≥ -n}`, and the shift `N[-n]` is of the same kind. -/

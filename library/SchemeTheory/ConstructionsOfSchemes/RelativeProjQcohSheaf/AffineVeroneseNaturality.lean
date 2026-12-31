@@ -42,9 +42,10 @@ map that the pullback of `ψ` induces on sections is the pullback of that induce
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite MonoidalCategory
+open DCAG.SectionProduct (hStruct)
 open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry DCAG.RingedSpace
-open DCAG.AlgebraicGeometry.CoherentMulSections (powCompare hStruct)
+open DCAG.AlgebraicGeometry.CoherentMulSections (powCompare)
 open DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator (pullbackCotensorator
   pullbackCotensorator_whiskerRight pullbackNatTensorPowIso_inv_succ pullbackTensorModules
   tensorModulesMap)

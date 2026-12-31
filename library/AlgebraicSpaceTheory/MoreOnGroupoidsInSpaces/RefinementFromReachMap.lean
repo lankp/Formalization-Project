@@ -109,8 +109,7 @@ theorem reachSourceIso_hom_comp {S : Scheme.{u}} {G : GroupoidScheme S} {U' : Ov
     (g : U' ⟶ G.objects) :
     (reachSourceIso g).hom ≫ pullback.snd g.left G.target.left ≫ G.source.left =
       (GroupoidScheme.restrictionReachMap G g).left := by
-  rw [← Category.assoc, reachSourceIso, IsPullback.isoPullback_hom_snd]
-  rfl
+  simp [← Category.assoc, reachSourceIso, IsPullback.isoPullback_hom_snd]
 
 /-- Every property of morphisms of schemes which respects isomorphisms passes from the reach
 map of schemes to the reach map of `Over S`. -/

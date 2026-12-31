@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.CommutativeAlgebra.HilbertFunction.Numerical
 public import Preliminaries.CommutativeAlgebra.HilbertSamuel.Defs
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The Hilbert–Samuel polynomial in a short exact sequence
@@ -190,8 +191,8 @@ an exact sequence of finite modules, with Hilbert–Samuel polynomials `P'`, `P`
 
 1. If `M'` has infinite length, then `P - P'' - P'` has smaller degree than `P'`.
 2. `max (deg P') (deg P'') = deg P`.
-3. `max d(M') d(M'') = d(M)`. See also [EGA, 0 16.2.2.2]. -/
-@[stacks 00KC]
+3. `max d(M') d(M'') = d(M)`. -/
+@[stacks 00KC, ega "0 16.2.2.2" "(1) deg bound, (2)"]
 theorem _root_.Ideal.max_degree_eq_degree_of_exact
     {R : Type*} [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (I : Ideal R) (hI : I.radical = maximalIdeal R)

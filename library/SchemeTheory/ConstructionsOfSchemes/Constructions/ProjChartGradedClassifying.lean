@@ -7,7 +7,6 @@ this library needs.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjDegreeOpenRepresents
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleClassifyingMorphism
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTriplePullback

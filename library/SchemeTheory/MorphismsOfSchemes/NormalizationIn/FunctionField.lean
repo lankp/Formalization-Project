@@ -207,9 +207,8 @@ theorem isIso_app_normalizationDesc [Finite (genericPoints V)] [IsNormal V]
     (hη : ∀ η : genericPoints V, η.1 ∈ U) : IsIso (n.app U) := by
   have : IsReduced V := isReduced_of_isNormal V
   have := isDominant_fromSpecGenericFunctions (V := V)
-  have : IsDominant n := by
-    have : IsDominant (t ≫ n) := hn ▸ this
-    exact .of_comp t n
+  have : IsDominant (t ≫ n) := hn ▸ this
+  have : IsDominant n := .of_comp t n
   have : IsSchemeTheoreticallyDominant n := .of_isDominant n
   have : IsSchemeTheoreticallyDominant t := .of_isDominant t
   refine (ConcreteCategory.isIso_iff_bijective _).2 ⟨n.app_injective U, fun x ↦ ?_⟩
@@ -233,15 +232,14 @@ theorem isIso_app_normalizationDesc [Finite (genericPoints V)] [IsNormal V]
     refine ⟨p, hp, ?_⟩
     have := congr(Pi.evalRingHom (fun η : genericPoints V ↦ V.presheaf.stalk η.1) η $hz₁)
     rwa [Polynomial.hom_eval₂, map_zero] at this
-  refine ⟨s, t.app_injective _ (.trans ?_ hz)⟩
-  refine (ConcreteCategory.congr_hom h s).trans ?_
-  exact congrArg (toSectionsSpec (.of V.GenericFunctions) ((t ≫ n) ⁻¹ᵁ U)).hom
-    (funext fun η ↦ hs η (hη η))
+  exact ⟨s, t.app_injective _ (((ConcreteCategory.congr_hom h s).trans
+    (congrArg (toSectionsSpec (.of V.GenericFunctions) ((t ≫ n) ⁻¹ᵁ U)).hom
+      (funext fun η ↦ hs η (hη η)))).trans hz)⟩
 
 /-- A finite morphism `g : V ⟶ W` from a normal scheme which maps generic points to generic points
 is the normalization of `W` in the ring of rational functions of `V`.  For an integral scheme `V`
 this is the last claim of [Lan26m, Lemma 9.16 (1)]:
-`AlgebraicGeometry.Scheme.exists_iso_normalizationIn_dominantFunctionFieldMap`. -/
+`AlgebraicGeometry.Scheme.exists_iso_normalizationIn_functionFieldMap`. -/
 theorem exists_iso_normalizationIn [IsNoetherian W] [IsNormal V] [IsFinite g] :
     ∃ e : V ≅ normalizationIn (g.functionFieldPullback hg), e.hom ≫ fromNormalizationIn _ = g := by
   have : IsLocallyNoetherian V := LocallyOfFiniteType.isLocallyNoetherian g

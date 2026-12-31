@@ -28,14 +28,6 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 open IsLocalRing
 
-/-- A Noetherian local ring is Cohen–Macaulay if and only if it is a maximal Cohen–Macaulay module
-over itself. -/
-private theorem isCohenMacaulayLocalRing_iff (R : Type*) [CommRing R] [IsNoetherianRing R]
-    [IsLocalRing R] : IsCohenMacaulayLocalRing R ↔ Module.IsMaximalCohenMacaulay R R := by
-  rw [IsCohenMacaulayLocalRing, IsCohenMacaulayModule, Module.IsMaximalCohenMacaulay,
-    Module.depthSup_eq_depth _ _ (Module.maximalIdeal_smul_top_ne_top R),
-    ← Module.supportDim_self_eq_ringKrullDim, Module.supportDim]
-
 /-- A Cohen–Macaulay local ring `R` has an `R`-regular sequence in its maximal ideal whose length
 is the depth of `R`. -/
 @[ega "0 16.5.9" "special case"]
@@ -61,9 +53,9 @@ theorem cohenMacaulay_quotient_span_singleton_of_isSMulRegular {R : Type*} [Comm
   have hreg : RingTheory.Sequence.IsRegular R [r] :=
     (IsLocalRing.isRegular_iff_isWeaklyRegular_of_subset_maximalIdeal hmem).2
       ((RingTheory.Sequence.isWeaklyRegular_singleton_iff R r).2 hr)
-  obtain ⟨_, h, -⟩ := (((isCohenMacaulayLocalRing_iff R).1
+  obtain ⟨_, h, -⟩ := (((isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay R).1
     hCM).isRegular_iff_ringKrullDim_add_length_eq_ringKrullDim [r] hmem).2 hreg |>.2 1 (by simp)
-  rw [isCohenMacaulayLocalRing_iff]
+  rw [isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay]
   have aux : ∀ I : Ideal R, I = Ideal.span {r} → ∀ _ : IsLocalRing (R ⧸ I),
       Module.IsMaximalCohenMacaulay (R ⧸ I) (R ⧸ I) →
         Module.IsMaximalCohenMacaulay (R ⧸ Ideal.span {r}) (R ⧸ Ideal.span {r}) := by

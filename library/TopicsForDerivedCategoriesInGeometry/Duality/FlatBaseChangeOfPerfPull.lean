@@ -47,7 +47,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X}
@@ -84,7 +83,7 @@ theorem isIso_pull_smallEtalePushforwardTrace_comp (hg : IsQcqsHom g)
   let H := (push g).obj (sheafHomObj C.obj
     ((quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs hg.tgtQs).obj E).obj)
   have hH : AlgebraicSpace.Dqc Z H :=
-    ((pushQc g hg.qc hg.qs).obj ⟨_, sheafHomObj_mem_Dqc_of_perfect hC
+    ((pushQc g hg.qc hg.qs).obj ⟨_, dqc_sheafHomObj_of_perf hC
     ((quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs hg.tgtQs).obj
       E).property⟩).property
   have h₁ : IsIso (QZ.map T) :=
@@ -92,7 +91,7 @@ theorem isIso_pull_smallEtalePushforwardTrace_comp (hg : IsQcqsHom g)
       adjZ C E
   have h₂ : IsIso (adjZ.counit.app H) := isIso_counit_app_of_mem adjZ hH
   have h₃ : IsIso (adjY.counit.app (sheafHomObj ((pull v).obj P.obj) ((pull v).obj E.obj))) :=
-    isIso_counit_app_of_mem adjY (sheafHomObj_mem_Dqc_of_perfect hvC ((pullQc v).obj E).property)
+    isIso_counit_app_of_mem adjY (dqc_sheafHomObj_of_perf hvC ((pullQc v).obj E).property)
   have hN : (AlgebraicSpace.Dqc Z).ι.map (QZ.map T) ≫ adjZ.counit.app (sheafHomObj P.obj E.obj) =
       adjZ.counit.app H ≫ T := adjZ.counit.naturality T
   have h₄ : (pull v).map ((AlgebraicSpace.Dqc Z).ι.map (QZ.map T)) ≫

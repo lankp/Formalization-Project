@@ -1,11 +1,14 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/CanonicalDerivedTensorComparison.lean,
-StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/CanonicalDerivedTensorComparisonGeneral.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/
+CanonicalDerivedTensorComparisonGeneral.lean,
 StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/ComparisonWithTheDerivedTensorProduct.lean,
 StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/DerivedTensorConstraintsGeneral.lean,
-StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/InterfaceDerivedTensorComparisonGeneral.lean,
-StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/KFlatComplexesInTheDerivedCategoryGeneral.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/
+InterfaceDerivedTensorComparisonGeneral.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/
+KFlatComplexesInTheDerivedCategoryGeneral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; the statements on K-flat complexes
 of six files, once for sites with objects in any universe; the monoidal functor on K-flat complexes

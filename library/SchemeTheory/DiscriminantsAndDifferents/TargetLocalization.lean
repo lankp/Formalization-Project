@@ -19,7 +19,7 @@ module of `B_g` over `A` is the localization of the one of `B` at `g`.
 
 ## Main definitions
 
-* `DCAG.Discriminant.localizedModule_dualizingModule_equiv`: localizing the relative dualizing
+* `DCAG.Discriminant.localizedModuleDualizingModuleEquiv`: localizing the relative dualizing
   module away from an element of the target gives the relative dualizing module of the localized
   target.
 
@@ -42,12 +42,11 @@ attribute [local instance] algebraDualModule
 /-- Localizing the relative dualizing module away from an element of the target gives the relative
 dualizing module of the localized target. -/
 @[stacks 0BT2 "part (2)"]
-noncomputable def localizedModule_dualizingModule_equiv
+noncomputable def localizedModuleDualizingModuleEquiv
     {A : Type u} {B : Type v} {Bg : Type w} {M : Type x}
     [CommRing A] [CommRing B] [CommRing Bg]
     [Algebra A B] [Algebra B Bg] [Algebra A Bg] [IsScalarTower A B Bg]
-    [IsNoetherianRing A] [IsNoetherianRing B] [Algebra.QuasiFinite A B]
-    (g : B) [IsLocalization.Away g Bg]
+    [IsNoetherianRing A] (g : B) [IsLocalization.Away g Bg]
     (F : FiniteOpenFactorization.{u, v, y} A B)
     (G : FiniteOpenFactorization.{u, w, z} A Bg)
     [AddCommGroup M] [Module B M] [Module Bg M] [IsScalarTower B Bg M]

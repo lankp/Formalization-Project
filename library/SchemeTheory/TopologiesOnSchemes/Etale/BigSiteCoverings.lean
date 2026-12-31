@@ -56,6 +56,32 @@ private lemma affineOpen_etale_size_lt {X Y : AlgebraicGeometry.Scheme.{u}} {κ 
   exact Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact q
     (Scheme.size_lt_of_isOpenImmersion V.1.ι hY)
 
+/-- A point of the source of a morphism lies in an affine open mapping into an affine open of the
+target. -/
+private theorem exists_affineOpens_le_preimage {X Y : AlgebraicGeometry.Scheme.{u}} (f : X ⟶ Y)
+    (y : X) : ∃ (V : Y.affineOpens) (U : X.affineOpens), U.1 ≤ f ⁻¹ᵁ V.1 ∧ y ∈ U.1 := by
+  obtain ⟨V, hV, hyV, -⟩ := exists_isAffineOpen_mem_and_subset (U := ⊤) (x := f y) (by simp)
+  obtain ⟨U, hU, hyU, hUV⟩ :=
+    exists_isAffineOpen_mem_and_subset (show y ∈ f ⁻¹ᵁ V from hyV)
+  exact ⟨⟨V, hV⟩, ⟨U, hU⟩, hUV, hyU⟩
+
+/-- Every étale covering in a big étale site is refined, over the schemes, by a chosen covering of
+the site. -/
+private theorem exists_isCovering_hom_map (B : AlgebraicGeometry.BigEtaleSite.{u}) {T : B.Scheme}
+    (𝒱 : PreZeroHypercover.{u + 1} T) (h𝒱 : AlgebraicGeometry.IsEtaleCovering ⟨T, 𝒱⟩) :
+    ∃ 𝒲 : PreZeroHypercover.{u + 1} T, B.IsCovering ⟨T, 𝒲⟩ ∧
+      Nonempty ((𝒲.map B.inclusion).Hom (𝒱.map B.inclusion)) := by
+  obtain ⟨W, hW, htarget, hcomb⟩ := B.exists_covering_rep ⟨T, 𝒱⟩ h𝒱
+  cases htarget
+  obtain ⟨β, hX, hf⟩ := hcomb.2
+  refine ⟨W.2, hW, ⟨{
+    s₀ := β
+    h₀ j := B.inclusion.map (eqToHom (hX j))
+    w₀ j := ?_ }⟩⟩
+  change B.inclusion.map (eqToHom (hX j)) ≫ B.inclusion.map (𝒱.f (β j)) =
+    B.inclusion.map (W.2.f j)
+  rw [← Functor.map_comp, hf j]
+
 /-- Every étale covering of an object of a big étale site is refined by a chosen covering of the
 site. -/
 @[stacks 03WW "etale_refinement"]
@@ -84,35 +110,14 @@ theorem exists_covering_refining_etale_cover
         ∀ a, Etale ((𝒱.map B.inclusion).f a) := by
     refine ⟨fun x ↦ ?_, fun a ↦ ?_⟩
     · obtain ⟨i, y, hy⟩ := hcover.1 x
-      obtain ⟨V, hV, hxV, -⟩ :=
-        exists_isAffineOpen_mem_and_subset (U := ⊤) (x := x) (by simp)
-      have hyV : y ∈ (𝒰.f i) ⁻¹ᵁ V := show 𝒰.f i y ∈ V from hy ▸ hxV
-      obtain ⟨U, hU, hyU, hUV⟩ := exists_isAffineOpen_mem_and_subset hyV
-      exact ⟨⟨i, ⟨V, hV⟩, ⟨U, hU⟩, hUV⟩, ⟨y, hyU⟩, hy⟩
+      obtain ⟨V, U, hUV, hyU⟩ := exists_affineOpens_le_preimage (𝒰.f i) y
+      exact ⟨⟨i, V, U, hUV⟩, ⟨y, hyU⟩, hy⟩
     · dsimp [𝒱, PreZeroHypercover.map]
       have : Etale (𝒰.f a.1) := hcover.2 a.1
       infer_instance
-  let W : Covering B.Scheme := ⟨T, 𝒱⟩
-  have hW : AlgebraicGeometry.IsEtaleCovering W :=
-    (Scheme.presieve₀_mem_precoverage_iff (𝒱.map B.inclusion)).mpr h𝒱cover
-  obtain ⟨W', hW', htarget, hcomb⟩ := B.exists_covering_rep W hW
-  cases htarget
-  refine ⟨W'.2, hW', ?_⟩
-  obtain ⟨β, hX, hf⟩ := hcomb.2
-  let χ : (𝒱.map B.inclusion).Hom 𝒰 := {
-    s₀ := fun a ↦ a.1
-    h₀ := fun a ↦ a.2.2.1.1.ι
-    w₀ := fun _ ↦ rfl
-  }
-  let θ : (W'.2.map B.inclusion).Hom (𝒱.map B.inclusion) := {
-    s₀ := β
-    h₀ := fun j ↦ B.inclusion.map (eqToHom (hX j))
-    w₀ j := by
-      change B.inclusion.map (eqToHom (hX j)) ≫
-          B.inclusion.map (𝒱.f (β j)) = B.inclusion.map (W'.2.f j)
-      rw [← Functor.map_comp, hf j]
-  }
-  exact ⟨θ.comp χ⟩
+  obtain ⟨𝒲, h𝒲, ⟨θ⟩⟩ := exists_isCovering_hom_map B 𝒱
+    ((Scheme.presieve₀_mem_precoverage_iff (𝒱.map B.inclusion)).mpr h𝒱cover)
+  exact ⟨𝒲, h𝒲, ⟨θ.comp { s₀ a := a.1, h₀ a := a.2.2.1.1.ι, w₀ _ := rfl }⟩⟩
 
 private lemma combinatoriallyEquivalent_map_inclusion (B : AlgebraicGeometry.BigEtaleSite.{u})
     {T : B.Scheme} {E F : PreZeroHypercover.{u + 1} T}

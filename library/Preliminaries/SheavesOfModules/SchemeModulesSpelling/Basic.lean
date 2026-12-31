@@ -7,7 +7,6 @@ this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
 public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
 public import Mathlib.CategoryTheory.HomCongr

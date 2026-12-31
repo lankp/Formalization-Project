@@ -3,7 +3,7 @@ From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/Representability/TranslatedCharts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; revised, and without the
-declarations that this library does not need.
+declarations that this library does not need; proofs.
 -/
 module
 
@@ -137,9 +137,8 @@ theorem exists_translate_mem_range (F : Subfunctor (G ⋙ forget GrpCat)) (Y : O
   have ht : t ≫ j = z := by
     have h1 := congrArg (fun φ ↦ (ConcreteCategory.hom (φ.app (op V))) t) hj
     simp only [NatTrans.comp_app_apply, yoneda_map_app] at h1
-    have h2 : F.ι.app (op V) ((eF.hom.app (op V)) t) = (e.hom.app (op V)).hom z := by
-      simp [t]
-      rfl
+    have h2 : F.ι.app (op V) ((eF.hom.app (op V)) t) = (e.hom.app (op V)).hom z :=
+      congrArg (F.ι.app (op V)) (ConcreteCategory.congr_hom (eF.inv_hom_id_app (op V)) zF)
     have h3 : (representingIsoOfGrp A e).hom.app (op V) (t ≫ j) =
         (representingIsoOfGrp A e).hom.app (op V) z := h1.trans h2
     simpa using congrArg ((representingIsoOfGrp A e).inv.app (op V)) h3

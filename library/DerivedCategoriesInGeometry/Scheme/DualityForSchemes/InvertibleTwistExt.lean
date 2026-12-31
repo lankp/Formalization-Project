@@ -10,7 +10,6 @@ module
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Equivalence
 public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerBridge
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerMultiplication
 public import Preliminaries.SheavesOfModules.Divisors.TensorPower

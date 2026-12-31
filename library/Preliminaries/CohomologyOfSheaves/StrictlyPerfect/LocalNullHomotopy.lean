@@ -1,7 +1,8 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/StrictlyPerfect/LocalNullHomotopy.lean and
-StacksFrontier/Topology/Sheaves/Cohomology/StrictlyPerfectRestriction/LocalNullHomotopyOverSlices.lean
+StacksFrontier/Topology/Sheaves/Cohomology/StrictlyPerfectRestriction/
+LocalNullHomotopyOverSlices.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/

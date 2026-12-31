@@ -52,7 +52,7 @@ open DCAG.AlgebraicSpace DCAG.RelativelyPerfect DCAG.BaseChange
 section Site
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000]
   DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

@@ -232,6 +232,45 @@ def sectionsTensorToPushforwardPullback :
     exact congrArg ULift.up
       (sectionsTensorToPushforwardPullbackApp_naturality B S hS p q pr' sq hrep F f.unop z)
 
+section Algebra
+
+/-- Let `B' = B ⊗_A A'`, let `M` be a `B`-module and `P ≅ B' ⊗_B M`. Then `x ⊗ r ↦ r · (1 ⊗ x)` is a
+bijection `M ⊗_A A' ≅ P`. -/
+private theorem bijective_of_isPushout {A A' B B' : CommRingCat.{u}} {a : A ⟶ A'} {b : A ⟶ B}
+    {c : A' ⟶ B'} {d : B ⟶ B'} (h : IsPushout a b c d) (M : Type u) [AddCommGroup M] [Module B M]
+    {P : Type*} [AddCommGroup P] [Module B' P] :
+    letI := a.hom.toAlgebra
+    letI := d.hom.toAlgebra
+    letI := Module.compHom M b.hom
+    ∀ (bc : B' ⊗[B] M →ₗ[B'] P) (_ : Function.Bijective bc) (f : M ⊗[A] A' →+ P)
+      (_ : ∀ x r, f (x ⊗ₜ r) = c.hom r • bc (1 ⊗ₜ x)), Function.Bijective f := by
+  let := a.hom.toAlgebra
+  let := b.hom.toAlgebra
+  let := c.hom.toAlgebra
+  let := d.hom.toAlgebra
+  let := Module.compHom M b.hom
+  let : Algebra A B' := (b ≫ d).hom.toAlgebra
+  have : IsScalarTower A B B' := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower A A' B' :=
+    IsScalarTower.of_algebraMap_eq fun x ↦ (ConcreteCategory.congr_hom h.w x).symm
+  have : Algebra.IsPushout A A' B B' := CommRingCat.isPushout_iff_isPushout.1 h
+  have : Algebra.IsPushout A B A' B' := Algebra.IsPushout.symm inferInstance
+  have : IsScalarTower A B M := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  intro bc hbc f hf
+  have hfun : f = (bc.toAddMonoidHom.comp
+      (DCAG.Algebra.PushoutBaseChange.tensorMap A B A' B' M).toAddMonoidHom).comp
+        (TensorProduct.comm A M A').toAddMonoidHom :=
+    DFunLike.ext _ _ (tensorProduct_addMonoidHom_ext fun x r ↦ by
+      refine (hf x r).trans ((bc.map_smul _ _).symm.trans (congrArg bc ?_))
+      refine Eq.trans ?_ (DCAG.Algebra.PushoutBaseChange.tensorMap_tmul r x).symm
+      exact (TensorProduct.smul_tmul' (c.hom r) (1 : B') x).trans
+        (congrArg (· ⊗ₜ x) (mul_one (c.hom r))))
+  rw [hfun]
+  exact hbc.comp (DCAG.Algebra.PushoutBaseChange.bijective_tensorMap.comp
+    (TensorProduct.comm A M A').bijective)
+
+end Algebra
+
 section Bijective
 
 variable [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
@@ -244,81 +283,27 @@ theorem bijective_sectionsTensorToPushforwardPullbackApp (hF : F.IsQuasicoherent
     (U : SmallEtale B S hS X.1)
     (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U)) :
     Function.Bijective (sectionsTensorToPushforwardPullbackApp B S hS p q pr' sq hrep F U) := by
-  have hpr : IsAffineHom B S hS pr.hom :=
-    IsAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom _ _ _ sq)
-      (isAffineHom_yoneda_map B S hS q)
-  have hU' := isAffine_smallBaseChange_obj B S hS pr hrep hpr U hU
+  have hU' := isAffine_smallBaseChange_obj B S hS pr hrep
+    (IsAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom _ _ _ sq)
+      (isAffineHom_yoneda_map B S hS q)) U hU
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU
-  set d := baseChangeChartDiagram B S hS pr hrep U
-  have hpo := isPushout_appTop_of_isPullback
+  let d := baseChangeChartDiagram B S hS pr hrep U
+  let : Module Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤) (F.val.obj (op U)) :=
+    (F.val.obj (op U)).isModule
+  let : Module Γ((BigFppfOver.toScheme B S hS).obj (hrep.pullback U.1.hom), ⊤)
+      (((modulePullback B S hS pr).obj F).val.obj (op d.U)) :=
+    (((modulePullback B S hS pr).obj F).val.obj (op d.U)).isModule
+  refine bijective_of_isPushout (isPushout_appTop_of_isPullback
     ((isPullback_smallBaseChange_of_isPullback B S hS p q sq hrep U).map
-      (BigFppfOver.toScheme B S hS))
-  let : Algebra Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) :=
-    ((BigFppfOver.toScheme B S hS).map q).appTop.hom.toAlgebra
-  let : Algebra Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (chartRing B S hS X.1 X.2 U) :=
-    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (U.1.hom ≫ p.hom))).appTop.hom.toAlgebra
-  let : Algebra (chartRing B S hS X.1 X.2 U)
-      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
-    chartDiagramAlgebra B S hS pr d
-  let : Algebra Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)
-      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
-    ((BigFppfOver.toScheme B S hS).map
-      (yoneda.preimage (hrep.fst U.1.hom ≫ pr'.hom))).appTop.hom.toAlgebra
-  let : Algebra Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
-    ((algebraMap (chartRing B S hS X.1 X.2 U)
-      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U))).comp
-      (algebraMap Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (chartRing B S hS X.1 X.2 U))).toAlgebra
-  have : IsScalarTower Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (chartRing B S hS X.1 X.2 U)
-      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
-    IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-  have : IsScalarTower Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)
-      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
-    IsScalarTower.of_algebraMap_eq fun x ↦ (ConcreteCategory.congr_hom hpo.w x).symm
-  have : Algebra.IsPushout Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) (chartRing B S hS X.1 X.2 U)
-      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
-    CommRingCat.isPushout_iff_isPushout.1 hpo
-  have : Algebra.IsPushout Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      (chartRing B S hS X.1 X.2 U) Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)
-      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
-    Algebra.IsPushout.symm inferInstance
-  let : Module Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (F.val.obj (op U)) :=
-    Module.compHom _ (algebraMap Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      (chartRing B S hS X.1 X.2 U))
-  have : IsScalarTower Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (chartRing B S hS X.1 X.2 U)
-      (F.val.obj (op U)) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
-  have hbc : Function.Bijective (modulePullbackChartBaseChange B S hS pr F d) :=
-    bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS pr F hF d hU' hU
-  have hc := DCAG.Algebra.PushoutBaseChange.bijective_tensorMap
-    (A := Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))
-    (B := chartRing B S hS X.1 X.2 U) (A' := Γ((BigFppfOver.toScheme B S hS).obj W, ⊤))
-    (B' := chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) (M := F.val.obj (op U))
-  have hcomm := (TensorProduct.comm Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-    ((moduleSectionsOverRing B S hS X (baseFunctionsToGlobalSections B S hS p) F).obj (op U))
-    (baseChangeTensorModule B S hS q)).bijective
-  set bc := modulePullbackChartBaseChange B S hS pr F d
-  set c := DCAG.Algebra.PushoutBaseChange.tensorMap Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-    (chartRing B S hS X.1 X.2 U) Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)
-    (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) (F.val.obj (op U))
-  set e := TensorProduct.comm Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-    ((moduleSectionsOverRing B S hS X (baseFunctionsToGlobalSections B S hS p) F).obj (op U))
-    (baseChangeTensorModule B S hS q)
-  have hfun : ⇑(sectionsTensorToPushforwardPullbackApp B S hS p q pr' sq hrep F U) =
-      fun z ↦ bc (c (e z)) :=
-    funext (tensorProduct_addMonoidHom_ext (g := bc.toAddMonoidHom.comp
-      (c.toAddMonoidHom.comp e.toAddMonoidHom)) fun x r ↦
-      ((congrArg bc (DCAG.Algebra.PushoutBaseChange.tensorMap_tmul
-        (A := Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) (B := chartRing B S hS X.1 X.2 U)
-        (A' := Γ((BigFppfOver.toScheme B S hS).obj W, ⊤))
-        (B' := chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U))
-        (M := F.val.obj (op U)) r x)).trans
-          (modulePullbackChartBaseChange_tmul B S hS pr F d _ x)).symm)
-  rw [hfun]
-  exact hbc.comp (hc.comp hcomm)
+      (BigFppfOver.toScheme B S hS))) (F.val.obj (op U))
+    (modulePullbackChartBaseChange B S hS pr F d)
+    (bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS pr F hF d hU' hU)
+    (sectionsTensorToPushforwardPullbackApp B S hS p q pr' sq hrep F U) fun x r ↦ ?_
+  exact congrArg (fun y : ((modulePullback B S hS pr).obj F).val.obj
+      (op (baseChangeChart B S hS pr hrep U)) ↦
+    baseChangeChartFunction B S hS pr' hrep U r • y)
+      ((modulePullbackChartBaseChange_tmul B S hS pr F d 1 x).trans
+    (one_smul _ _)).symm
 
 end Bijective
 
@@ -347,40 +332,19 @@ theorem sectionsTensorSheaf_map_toSpanSingleton_comp_unitIso_hom
       (sectionsTensorSheafUnitIso B S hS X (baseFunctionsToGlobalSections B S hS p) F).hom ≫
         (moduleToAbelianSheaf B S hS X).map
           (globalSmul _ (baseFunctionsToGlobalSections B S hS p a) F) := by
-  have hw : Functor.whiskerRight (Functor.whiskerLeft
-        (moduleSectionsOverRing B S hS X (baseFunctionsToGlobalSections B S hS p) F)
-        ((MonoidalCategory.tensoringRight
-          (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))).map
-          (ModuleCat.ofHom (LinearMap.toSpanSingleton Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-            Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) a))))
-        (forget₂ (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) AddCommGrpCat.{u} ⋙
-          AddCommGrpCat.uliftFunctor.{u + 1, u}) ≫
-        (Functor.isoWhiskerRight (Functor.isoWhiskerLeft
-            (moduleSectionsOverRing B S hS X (baseFunctionsToGlobalSections B S hS p) F)
-            (MonoidalCategory.rightUnitorNatIso
-              (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))))
-          (forget₂ (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) AddCommGrpCat.{u} ⋙
-            AddCommGrpCat.uliftFunctor.{u + 1, u}) ≪≫
-        NatIso.ofComponents
-            (F := moduleSectionsOverRing B S hS X (baseFunctionsToGlobalSections B S hS p) F ⋙
-              forget₂ (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) AddCommGrpCat.{u} ⋙
-                AddCommGrpCat.uliftFunctor.{u + 1, u})
-          (G := ((moduleToAbelianSheaf B S hS X).obj F).obj) (fun _ ↦ Iso.refl _)
-          (fun _ ↦ rfl)).hom =
-      (Functor.isoWhiskerRight (Functor.isoWhiskerLeft
-            (moduleSectionsOverRing B S hS X (baseFunctionsToGlobalSections B S hS p) F)
-            (MonoidalCategory.rightUnitorNatIso
-              (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))))
-          (forget₂ (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) AddCommGrpCat.{u} ⋙
-            AddCommGrpCat.uliftFunctor.{u + 1, u}) ≪≫
-        NatIso.ofComponents
-            (F := moduleSectionsOverRing B S hS X (baseFunctionsToGlobalSections B S hS p) F ⋙
-              forget₂ (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) AddCommGrpCat.{u} ⋙
-                AddCommGrpCat.uliftFunctor.{u + 1, u})
-          (G := ((moduleToAbelianSheaf B S hS X).obj F).obj) (fun _ ↦ Iso.refl _)
-          (fun _ ↦ rfl)).hom ≫
-        ((moduleToAbelianSheaf B S hS X).map
-          (globalSmul _ (baseFunctionsToGlobalSections B S hS p a) F)).hom := by
+  let Φ := moduleSectionsOverRing B S hS X (baseFunctionsToGlobalSections B S hS p) F
+  let G := forget₂ (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) AddCommGrpCat.{u} ⋙
+    AddCommGrpCat.uliftFunctor.{u + 1, u}
+  let e := Functor.isoWhiskerRight (Functor.isoWhiskerLeft Φ (MonoidalCategory.rightUnitorNatIso
+      (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)))) G ≪≫
+    NatIso.ofComponents (F := Φ ⋙ G) (G := ((moduleToAbelianSheaf B S hS X).obj F).obj)
+      (fun _ ↦ Iso.refl _) (fun _ ↦ rfl)
+  have hw : Functor.whiskerRight (Functor.whiskerLeft Φ ((MonoidalCategory.tensoringRight
+        (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))).map
+        (ModuleCat.ofHom (LinearMap.toSpanSingleton Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
+          Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) a)))) G ≫ e.hom =
+      e.hom ≫ ((moduleToAbelianSheaf B S hS X).map
+        (globalSmul _ (baseFunctionsToGlobalSections B S hS p a) F)).hom := by
     ext U ⟨z⟩
     exact congrArg ULift.up (rid_lTensor_toSpanSingleton _ a z)
   exact presheafToSheaf_map_comp_counit_of_comp_eq _ _ _ _ hw
@@ -409,6 +373,21 @@ def sectionsTensorPushforwardPullbackIso [IsAffine ((BigFppfOver.toScheme B S hS
         ((modulePullback B S hS pr).obj F)))) ≪≫
     (moduleToAbelianSheaf B S hS X).mapIso
       ((modulePushforwardChartIso B S hS pr hrep).app ((modulePullback B S hS pr).obj F)).symm
+
+/-- The isomorphism `ℱ ⊗_A R ≅ pr_* pr^* ℱ` is the sheafification of `x ⊗ r ↦ pr'^♯ r · pr^* x`. -/
+theorem sectionsTensorPushforwardPullbackIso_hom [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj W)] (hF : F.IsQuasicoherentOnSite) :
+    (sectionsTensorPushforwardPullbackIso B S hS p q pr' sq hrep F hF).hom =
+      (presheafToSheaf _ _).map (sectionsTensorToPushforwardPullback B S hS p q pr' sq hrep F) ≫
+        (sheafificationAdjunction (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).counit.app
+            ((moduleToAbelianSheaf B S hS X).obj
+              ((smallBaseChangeModulePushforward B S hS pr hrep).obj
+                ((modulePullback B S hS pr).obj F))) ≫
+          (moduleToAbelianSheaf B S hS X).map
+            ((modulePushforwardChartIso B S hS pr hrep).inv.app
+              ((modulePullback B S hS pr).obj F)) := by
+  simp only [sectionsTensorPushforwardPullbackIso, Iso.trans_hom, asIso_hom]
+  congr 2
 
 /-! ### Compatibility with the action of `R` -/
 
@@ -484,18 +463,7 @@ theorem sectionsTensorPushforwardPullbackIso_hom_naturality
       ((modulePushforwardChartIso B S hS pr hrep).inv.naturality
         (globalSmul _ (pullbackFunction B S hS pr' r) ((modulePullback B S hS pr).obj F)))).trans
       ((moduleToAbelianSheaf B S hS X).map_comp _ _))
-  have e : (sectionsTensorPushforwardPullbackIso B S hS p q pr' sq hrep F hF).hom =
-      ((presheafToSheaf _ _).map (sectionsTensorToPushforwardPullback B S hS p q pr' sq hrep F) ≫
-        (sheafificationAdjunction (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).counit.app
-          ((moduleToAbelianSheaf B S hS X).obj
-            ((smallBaseChangeModulePushforward B S hS pr hrep).obj
-              ((modulePullback B S hS pr).obj F)))) ≫
-        (moduleToAbelianSheaf B S hS X).map
-          ((modulePushforwardChartIso B S hS pr hrep).inv.app
-            ((modulePullback B S hS pr).obj F)) := by
-    simp only [sectionsTensorPushforwardPullbackIso, Iso.trans_hom, asIso_hom, Category.assoc]
-    rfl
-  rw [e]
+  rw [sectionsTensorPushforwardPullbackIso_hom, ← Category.assoc]
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hgen).trans
     ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h3).trans (Category.assoc _ _ _).symm)))
 

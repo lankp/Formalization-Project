@@ -70,7 +70,6 @@ open DCAG.AlgebraicSpace DCAG.WeakApproximability
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- **Lemma 5.7 and Proposition 6.2, non-vacuity**: over an affine, locally Noetherian base scheme
 `S`, with `X = Y` the base space and `f = 𝟙`, the zero object satisfies every hypothesis of
@@ -88,7 +87,7 @@ theorem isQuasiPerfect_of_isRelativelyPerfect_nonVacuity (B : BigFppfSite.{u}) (
         (𝟙 (AlgebraicSpace.baseSpace B S hS)) 0 :=
   ⟨isNoetherianSpace_baseSpace B S hS,
     isProperHom_id _,
-    IsPseudoCoherent_of_isZero (isZero_zero _), DminusCoh_of_isZero (isZero_zero _),
+    isPseudoCoherent_of_isZero (isZero_zero _), dminusCoh_of_isZero (isZero_zero _),
     isRelativelyPerfect_of_isZero _ (isZero_zero _), isQuasiPerfect_of_isZero _ (isZero_zero _)⟩
 
 /-- The witness of `isQuasiPerfect_of_isRelativelyPerfect_nonVacuity` over the spectrum of a field

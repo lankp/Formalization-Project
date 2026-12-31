@@ -278,6 +278,17 @@ theorem ker_aeval_sumElim (P : Algebra.Presentation R S ι σ) (ι' : Type*) :
 variable (P : Algebra.Presentation R S ι σ) (h : P.Ring) (T : Type*) [CommRing T] [Algebra S T]
   [Algebra R T] [IsScalarTower R S T] [IsLocalization.Away (algebraMap P.Ring S h) T]
 
+/-- Two elements that agree modulo `J` generate the same ideal together with `J`. -/
+theorem span_singleton_sup_eq_of_sub_mem {A : Type*} [CommRing A] {a b : A} {J : Ideal A}
+    (h : a - b ∈ J) : Ideal.span {b} ⊔ J = Ideal.span {a} ⊔ J := by
+  refine le_antisymm (sup_le ?_ le_sup_right) (sup_le ?_ le_sup_right)
+  · rw [Ideal.span_singleton_le_iff_mem, ← sub_sub_cancel a b]
+    exact Ideal.sub_mem _ (Ideal.mem_sup_left (Ideal.mem_span_singleton_self _))
+      (Ideal.mem_sup_right h)
+  · rw [Ideal.span_singleton_le_iff_mem, ← sub_add_cancel a b]
+    exact Ideal.add_mem _ (Ideal.mem_sup_right h)
+      (Ideal.mem_sup_left (Ideal.mem_span_singleton_self _))
+
 /-- Given a presentation `S = R[x_1, …, x_n]/(f_1, …, f_c)` and `h ∈ R[x_1, …, x_n]` with image
 `g ∈ S`, the presentation `S_g = R[x_1, …, x_n, x_{n+1}]/(f_1, …, f_c, h x_{n+1} - 1)`, with the
 new variable indexed by `Unit`. -/
@@ -305,15 +316,7 @@ noncomputable def localizationAwayComp : Algebra.Presentation R T (Unit ⊕ ι) 
         rfl
       rw [← ker_aeval_sumElim, RingHom.mem_ker, map_sub, ha, map_sub, map_mul, hC, aeval_X, map_one]
       simp
-    refine le_antisymm (sup_le ?_ le_sup_right) (sup_le ?_ le_sup_right)
-    · rw [Ideal.span_singleton_le_iff_mem, show rename Sum.inr h * X (Sum.inl ()) - 1 =
-        a - (a - (rename Sum.inr h * X (Sum.inl ()) - 1)) by ring]
-      exact Ideal.sub_mem _ (Ideal.mem_sup_left (Ideal.mem_span_singleton_self _))
-        (Ideal.mem_sup_right hdiff)
-    · rw [Ideal.span_singleton_le_iff_mem, ← sub_add_cancel a
-        (rename Sum.inr h * X (Sum.inl ()) - 1)]
-      exact Ideal.add_mem _ (Ideal.mem_sup_right hdiff)
-        (Ideal.mem_sup_left (Ideal.mem_span_singleton_self _))
+    exact span_singleton_sup_eq_of_sub_mem hdiff
 
 end Algebra.Presentation
 
@@ -405,6 +408,42 @@ theorem Algebra.ringKrullDim_fiber_away_le_of_relativeDimensionAt_le {R S : Type
       (Algebra.TensorProduct.includeRight :
         Localization.Away g →ₐ[R] p.Fiber (Localization.Away g))))
 
+private theorem exists_sub_one_mem_map_aux1
+    {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] {ι σ : Type*} [Finite ι] [Finite σ]
+    {P : Algebra.Presentation R S ι σ} {I : Ideal R}
+    (hV : ∀ (q : Ideal S) [q.IsPrime], I.map (algebraMap R S) ≤ q →
+      Nat.card σ ≤ Nat.card ι ∧ Algebra.relativeDimensionAt R q ≤
+      ((Nat.card ι - Nat.card σ : ℕ) : WithBot ℕ∞)) (hcn : ¬Nat.card σ ≤ Nat.card ι) :
+    ∃ (h : P.Ring),
+      (algebraMap P.Ring S) h - 1 ∈ Ideal.map (algebraMap R S) I ∧
+        (P.localizationAwayComp h (Localization.Away
+          ((algebraMap P.Ring S) h))).IsRelativeGlobalCompleteIntersection := by
+  have htop : I.map (algebraMap R S) = ⊤ := by
+    by_contra hne
+    obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hne
+    exact hcn (hV m hle).1
+  refine ⟨0, by rw [htop]; trivial, ⟨fun p _ hnt ↦ absurd hnt ?_⟩⟩
+  rw [not_nontrivial_iff_subsingleton, map_zero]
+  have : Subsingleton (Localization.Away (0 : S)) :=
+    IsLocalization.subsingleton (M := Submonoid.powers (0 : S)) (Submonoid.mem_powers 0)
+  infer_instance
+
+private theorem exists_sub_one_mem_map_aux2
+    {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] {ι σ : Type*} {I : Ideal R}
+    (hV : ∀ (q : Ideal S) [q.IsPrime], I.map (algebraMap R S) ≤ q →
+      Nat.card σ ≤ Nat.card ι ∧ Algebra.relativeDimensionAt R q ≤
+      ((Nat.card ι - Nat.card σ : ℕ) : WithBot ℕ∞)) {J : Ideal S}
+    (hJ : {𝔮 : PrimeSpectrum S |
+      Algebra.relativeDimensionAt R 𝔮.asIdeal ≤ ↑(Nat.card ι - Nat.card σ)}ᶜ =
+      PrimeSpectrum.zeroLocus ↑J) :
+    J ⊔ I.map (algebraMap R S) = ⊤ := by
+  by_contra hne
+  obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hne
+  have hmZ : (⟨m, hm.isPrime⟩ : PrimeSpectrum S) ∈ PrimeSpectrum.zeroLocus J :=
+    fun x hx ↦ hle (Ideal.mem_sup_left hx)
+  rw [← hJ] at hmZ
+  exact hmZ (hV m (le_sup_right.trans hle)).2
+
 /-- Let `S = R[x_1, …, x_n]/(f_1, …, f_c)`, presented by `P`, and let `I ⊆ R`
 be an ideal such that the fibres of `Spec(S/IS) → Spec(R/I)` have dimension `n - c`, that is, every
 nonempty fibre of `Spec(S) → Spec(R)` over a prime `𝔭 ⊇ I` has dimension `n - c`. Then there is an
@@ -433,25 +472,12 @@ theorem Algebra.Presentation.exists_sub_one_mem_map_isRelativeGlobalCompleteInte
     exact ⟨hcn, relativeDimensionAt_le_of_ringKrullDim_fiber_eq q _ rfl hd⟩
   by_cases hcn : Nat.card σ ≤ Nat.card ι
   swap
-  · have htop : I.map (algebraMap R S) = ⊤ := by
-      by_contra hne
-      obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hne
-      exact hcn (hV m hle).1
-    refine ⟨0, by rw [htop]; trivial, ⟨fun p _ hnt ↦ absurd hnt ?_⟩⟩
-    rw [not_nontrivial_iff_subsingleton, map_zero]
-    have : Subsingleton (Localization.Away (0 : S)) :=
-      IsLocalization.subsingleton (M := Submonoid.powers (0 : S)) (Submonoid.mem_powers 0)
-    infer_instance
+  · exact exists_sub_one_mem_map_aux1 hV hcn
   obtain ⟨J, hJ⟩ := (PrimeSpectrum.isClosed_iff_zeroLocus_ideal _).1
     (Algebra.isOpen_setOf_relativeDimensionAt_le (R := R) (S := S)
       (Nat.card ι - Nat.card σ)).isClosed_compl
-  have htop : J ⊔ I.map (algebraMap R S) = ⊤ := by
-    by_contra hne
-    obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hne
-    have hmZ : (⟨m, hm.isPrime⟩ : PrimeSpectrum S) ∈ PrimeSpectrum.zeroLocus J :=
-      fun x hx ↦ hle (Ideal.mem_sup_left hx)
-    rw [← hJ] at hmZ
-    exact hmZ (hV m (le_sup_right.trans hle)).2
+  have htop : J ⊔ I.map (algebraMap R S) = ⊤ :=
+    exists_sub_one_mem_map_aux2 hV hJ
   obtain ⟨g, hg, i, hi, hgi⟩ := Submodule.mem_sup.1 (htop ▸ Submodule.mem_top : (1 : S) ∈ _)
   obtain ⟨h, rfl⟩ := P.algebraMap_surjective g
   refine ⟨h, by rw [← hgi, sub_add_cancel_left]; exact neg_mem hi,
@@ -506,6 +532,15 @@ theorem Algebra.IsRelativeGlobalCompleteIntersection.of_presentation {R S : Type
     ⟨fun p _ hnt ↦ ?_⟩⟩
   simpa using hP.ringKrullDim_fiber_add_card_eq_card p hnt
 
+/-- Renaming the variables along `Sum.inr` carries the ideal generated by `f` into the one generated
+by the renamed polynomials. -/
+theorem rename_inr_mem_span_range {R ι τ κ : Type*} [CommRing R] {f : κ → MvPolynomial ι R}
+    {x : MvPolynomial ι R} (hx : x ∈ Ideal.span (Set.range f)) :
+    MvPolynomial.rename (R := R) (Sum.inr : ι → τ ⊕ ι) x ∈
+      Ideal.span (Set.range fun j ↦ MvPolynomial.rename (R := R) (Sum.inr : ι → τ ⊕ ι) (f j)) := by
+  have := Ideal.mem_map_of_mem (MvPolynomial.rename (R := R) (Sum.inr : ι → τ ⊕ ι)) hx
+  rwa [Ideal.map_span, ← Set.range_comp] at this
+
 open MvPolynomial in
 /-- Given a presentation `S = R[x_i]/I`, `h ∈ R[x_i]` with image `g ∈ S`, and `f_1, …, f_c ∈ I`
 with `h I ⊆ (f_1, …, f_c)`, the presentation
@@ -525,20 +560,12 @@ noncomputable def Algebra.Presentation.localizationAwayCompOfMulMem {R S : Type*
     have hrel : (P.localizationAwayComp h T).relation =
         Sum.elim (fun _ ↦ rename Sum.inr h * X (Sum.inl ()) - 1)
           fun i ↦ rename Sum.inr (P.relation i) := rfl
-    have hmap : ∀ x ∈ Ideal.span (Set.range f),
-        rename (R := R) Sum.inr x ∈ Ideal.span (Set.range fun j ↦ rename (R := R) Sum.inr (f j)) :=
-      fun x hx ↦ by
-        have := Ideal.mem_map_of_mem (rename (R := R) (Sum.inr : ι → Unit ⊕ ι)) hx
-        rwa [Ideal.map_span, ← Set.range_comp] at this
     rw [hrel, Set.Sum.elim_range, Set.Sum.elim_range, Ideal.span_union, Ideal.span_union]
     refine le_antisymm (sup_le le_sup_left ?_) (sup_le le_sup_left ?_)
     · rw [Ideal.span_le]
       rintro _ ⟨j, rfl⟩
-      have hj := hf j
-      rw [← P.span_range_relation_eq_ker] at hj
-      have := Ideal.mem_map_of_mem (rename (R := R) (Sum.inr : ι → Unit ⊕ ι)) hj
-      rw [Ideal.map_span, ← Set.range_comp] at this
-      exact Ideal.mem_sup_right this
+      exact Ideal.mem_sup_right (rename_inr_mem_span_range
+        (P.span_range_relation_eq_ker ▸ hf j))
     · rw [Ideal.span_le]
       rintro _ ⟨i, rfl⟩
       have h2 : rename (R := R) Sum.inr (P.relation i) =
@@ -550,4 +577,4 @@ noncomputable def Algebra.Presentation.localizationAwayCompOfMulMem {R S : Type*
       rw [SetLike.mem_coe, h2]
       exact Ideal.add_mem _ (Ideal.mem_sup_left (Ideal.mul_mem_left _ _
         (Ideal.subset_span ⟨(), rfl⟩))) (Ideal.mem_sup_right (Ideal.mul_mem_left _ _
-          (hmap _ (hh i))))
+          (rename_inr_mem_span_range (hh i))))

@@ -83,11 +83,6 @@ chosen two-sided inverse, and the identifications of the twisted complexes are h
 is also how [Stacks, Tag 0BV3] reads: *any* second dualizing complex is of that form, and the
 comparison is built for each one.
 
-*The comparison is an isomorphism of functors.* Every step of it is natural in the
-contravariant variable of the internal hom, because the twisting isomorphisms it is built from
-come from `DCAG.Duality.parametrizedRightAdjointUniq`, uniqueness of the right adjoint of an
-adjunction *with a parameter*, the parameter being that contravariant variable.
-
 *Why [Stacks, Tag 0AUE] carries no attribute.* Part (5) of that lemma is the formula
 `f_new^! M = D_X(Lf^* D_Y M)`, and `fNewShriek` is *defined* by that formula, so
 `fNewShriek_obj` holds by `rfl`. In the source part (5) is a theorem about an `f_new^!` built

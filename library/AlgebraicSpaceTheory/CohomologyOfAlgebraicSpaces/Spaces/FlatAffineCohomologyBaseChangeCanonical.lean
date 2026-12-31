@@ -9,7 +9,6 @@ module
 
 public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 public import SchemeTheory.Divisors.NormInvertible.Recognition
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -35,7 +34,6 @@ open DCAG.Cohomology.SiteModules
 open DCAG.FlatDevissage
 open DCAG.TensorByBaseModule
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
 
 universe u w v₂ u₂ w₂
@@ -183,8 +181,8 @@ theorem cohomologyFunctorOverBaseChart_tensorOneMap_assoc
       (cohomologyFunctorOverBaseChart B S hS D.f hV₀ i).map
           (D.tensorOneMap V₀ V₀' hV₀ ≫ (D.pushforwardTensorChartIso hg' V₀ V₀' hV₀).hom) ≫ r := by
   have h1 := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-  rw [tensorOneMap, Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc]
-  rfl
+  rw [tensorOneMap, Functor.map_comp, Functor.map_comp, Category.assoc]
+  exact (Category.assoc _ _ _).symm
 
 /-- The isomorphism `H^i(X, 𝓕) ⊗_A B ≅ H^i(X', 𝓕')`, composed with `x ↦ x ⊗ 1`, is induced by
 `𝓕 ⟶ 𝓕 ⊗_A B ≅ g'_* 𝓕'`, followed by `H^i(X, g'_* 𝓕') ≅ H^i(X', 𝓕')`. -/

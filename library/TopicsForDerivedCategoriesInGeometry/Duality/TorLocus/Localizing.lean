@@ -40,7 +40,6 @@ namespace DCAG.Duality
 
 open DCAG.WeakApproximability
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 

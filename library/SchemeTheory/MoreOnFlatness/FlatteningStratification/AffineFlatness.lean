@@ -9,7 +9,6 @@ module
 
 public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
 public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
 public import SchemeTheory.Divisors.Meromorphic.AffineSections
 public import SchemeTheory.MoreOnFlatness.FlatteningFunctor.ModuleIsoFlatness

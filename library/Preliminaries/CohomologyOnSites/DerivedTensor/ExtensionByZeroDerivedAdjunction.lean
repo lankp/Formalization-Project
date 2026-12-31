@@ -72,8 +72,9 @@ theorem isIso_mapDerivedCategoryAdjunction_unit (adj : F ⊣ G) (hadj : IsIso ad
           G.mapDerivedCategoryFactors.inv.app
             ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj X) ≫
           G.mapDerivedCategory.map (F.mapDerivedCategoryFactors.inv.app X) := by
-      simp only [CategoryTheory.Adjunction.mapDerivedCategory, Adjunction.localization_unit_app]
-      rfl
+      simp only [CategoryTheory.Adjunction.mapDerivedCategory, Adjunction.localization_unit_app,
+        CategoryTheory.Adjunction.mapHomologicalComplex, Adjunction.mkOfUnitCounit_unit,
+        Iso.symm_hom]
     have : IsIso ((NatTrans.mapHomologicalComplex adj.unit (ComplexShape.up ℤ)).app X) :=
       inferInstanceAs (IsIso ((NatIso.mapHomologicalComplex (asIso adj.unit)
         (ComplexShape.up ℤ)).hom.app X))

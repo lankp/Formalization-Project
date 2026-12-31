@@ -37,8 +37,6 @@ then one compact object generates `D_QCoh(𝒪_W)`.
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

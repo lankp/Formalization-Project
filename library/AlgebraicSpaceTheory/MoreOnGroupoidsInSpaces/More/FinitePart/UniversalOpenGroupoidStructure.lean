@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/UniversalOpenGroupoidStructure.lean
+StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/
+UniversalOpenGroupoidStructure.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
 -/
@@ -344,8 +345,8 @@ public theorem tautologicalSection_comp_baseChangeAmbientMap (F : FinitePartUniv
       G.source F.universalOpen.toBase F.source).w, ← Category.assoc,
       F.tautologicalSection_fst, Category.id_comp]
     rfl
-  · rw [Category.assoc, baseChangeAmbientMap_comp_snd, F.tautologicalSection_snd]
-    rfl
+  · rw [Category.assoc, baseChangeAmbientMap_comp_snd]
+    exact F.tautologicalSection_snd
 
 /-- The tautological section factors through the open subspace of the base-changed pair: this
 is the statement that the arrow `z` of a triple `(u, Z, z)` lies in `Z`. -/
@@ -382,6 +383,77 @@ private theorem targetUnitSection_snd (F : FinitePartUniversalOpen G) :
       (F.arrowMap ≫ G.target).hom ≫ F.unit.hom :=
   pullback.lift_snd _ _ _
 
+private theorem targetUnitSection_comp_untwistMap_aux1 {C : BigFppfSite} {S : Scheme}
+    (hS : C.Contains S) {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {F : FinitePartUniversalOpen G} {V : (BigFppfOver C S hS)ᵒᵖ} {y : F.arrows.obj.obj V}
+    (hfstUp : (pullback.fst G.source.hom G.target.hom).app V
+      ((untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl).app V
+      (F.targetUnitSection.app V y)) =
+      G.toGroupoidInFunctors.identity V (G.target.hom.app V (F.arrowMap.hom.app V y)))
+    (hsndUp : (pullback.snd G.source.hom G.target.hom).app V
+      ((untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl).app V
+      (F.targetUnitSection.app V y)) = F.arrowMap.hom.app V y)
+    (hcondUp : (ConcreteCategory.hom (G.source.hom.app V))
+        ((ConcreteCategory.hom ((pullback.fst G.source.hom G.target.hom).app V))
+          ((ConcreteCategory.hom ((untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl).app V))
+            ((ConcreteCategory.hom (F.targetUnitSection.app V)) y))) =
+      (ConcreteCategory.hom (G.target.hom.app V))
+        ((ConcreteCategory.hom ((pullback.snd G.source.hom G.target.hom).app V))
+          ((ConcreteCategory.hom ((untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl).app V))
+            ((ConcreteCategory.hom (F.targetUnitSection.app V)) y))))
+    (hid : G.source.hom.app V (G.toGroupoidInFunctors.identity V
+      (G.target.hom.app V (F.arrowMap.hom.app V y))) =
+      G.target.hom.app V (F.arrowMap.hom.app V y)) :
+    (ConcreteCategory.hom
+            ((F.targetUnitSection ≫
+                  untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl ≫ G.comp.hom).app
+              V)).toFun
+        y =
+      (ConcreteCategory.hom (F.arrowMap.hom.app V)).toFun y := by
+  change G.comp.hom.app V
+      ((untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl).app V
+        (F.targetUnitSection.app V y)) = F.arrowMap.hom.app V y
+  exact ((comp_hom_app G V _ hcondUp).trans
+    (compose_congr G V _ _ _ _ hcondUp hid hfstUp hsndUp)).trans
+    (compose_identity_app G V _ hid)
+
+private theorem targetUnitSection_comp_untwistMap_aux2 {C : BigFppfSite} {S : Scheme}
+    (hS : C.Contains S) {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {F : FinitePartUniversalOpen G} :
+    (F.targetUnitSection ≫
+          untwistMap G F.arrowMap (F.source ≫ F.universalOpen.toBase) (F.arrowMap ≫ G.target)
+            (arrowMap_comp_source' F) rfl) ≫
+        pullback.snd (F.source ≫ F.universalOpen.toBase).hom G.source.hom =
+      F.tautologicalSection ≫ pullback.snd (F.source ≫ F.universalOpen.toBase).hom
+        G.source.hom := by
+  rw [Category.assoc, untwistMap_snd, F.tautologicalSection_snd]
+  ext V y
+  have hfstU := congrArg (fun k => k.app V y) F.targetUnitSection_fst
+  have hsndU : (pullback.snd (F.arrowMap ≫ G.target).hom G.source.hom).app V
+      (F.targetUnitSection.app V y) =
+      G.toGroupoidInFunctors.identity V (G.target.hom.app V (F.arrowMap.hom.app V y)) :=
+    (congrArg (fun k => k.app V y) F.targetUnitSection_snd).trans (F.unit_identity V _)
+  have hfstUp : (pullback.fst G.source.hom G.target.hom).app V
+      ((untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl).app V
+        (F.targetUnitSection.app V y)) =
+      G.toGroupoidInFunctors.identity V (G.target.hom.app V (F.arrowMap.hom.app V y)) :=
+    (congrArg (fun k => k.app V (F.targetUnitSection.app V y))
+      (untwistPair_fst G F.arrowMap (F.arrowMap ≫ G.target) rfl)).trans hsndU
+  have hsndUp : (pullback.snd G.source.hom G.target.hom).app V
+      ((untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl).app V
+        (F.targetUnitSection.app V y)) = F.arrowMap.hom.app V y :=
+    (congrArg (fun k => k.app V (F.targetUnitSection.app V y))
+      (untwistPair_snd G F.arrowMap (F.arrowMap ≫ G.target) rfl)).trans
+      (congrArg (fun q => F.arrowMap.hom.app V q) hfstU)
+  have hcondUp := pullback_condition_app G.source.hom G.target.hom V
+    ((untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl).app V
+      (F.targetUnitSection.app V y))
+  have hid : G.source.hom.app V (G.toGroupoidInFunctors.identity V
+      (G.target.hom.app V (F.arrowMap.hom.app V y))) =
+      G.target.hom.app V (F.arrowMap.hom.app V y) := by
+    rwa [← hfstUp, ← hsndUp]
+  exact targetUnitSection_comp_untwistMap_aux1 hS hfstUp hsndUp hcondUp hid
+
 /-- Untwisting the unit section of the target pair gives back the tautological section: on
 points this is the identity `c(e(t ∘ z), z) = z`. -/
 public theorem targetUnitSection_comp_untwistMap (F : FinitePartUniversalOpen G) :
@@ -390,38 +462,7 @@ public theorem targetUnitSection_comp_untwistMap (F : FinitePartUniversalOpen G)
       F.tautologicalSection := by
   apply pullback.hom_ext
   · rw [Category.assoc, untwistMap_fst, F.tautologicalSection_fst, F.targetUnitSection_fst]
-  · rw [Category.assoc, untwistMap_snd, F.tautologicalSection_snd]
-    ext V y
-    have hfstU := congrArg (fun k => k.app V y) F.targetUnitSection_fst
-    have hsndU : (pullback.snd (F.arrowMap ≫ G.target).hom G.source.hom).app V
-        (F.targetUnitSection.app V y) =
-        G.toGroupoidInFunctors.identity V (G.target.hom.app V (F.arrowMap.hom.app V y)) :=
-      (congrArg (fun k => k.app V y) F.targetUnitSection_snd).trans (F.unit_identity V _)
-    have hfstUp : (pullback.fst G.source.hom G.target.hom).app V
-        ((untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl).app V
-          (F.targetUnitSection.app V y)) =
-        G.toGroupoidInFunctors.identity V (G.target.hom.app V (F.arrowMap.hom.app V y)) :=
-      (congrArg (fun k => k.app V (F.targetUnitSection.app V y))
-        (untwistPair_fst G F.arrowMap (F.arrowMap ≫ G.target) rfl)).trans hsndU
-    have hsndUp : (pullback.snd G.source.hom G.target.hom).app V
-        ((untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl).app V
-          (F.targetUnitSection.app V y)) = F.arrowMap.hom.app V y :=
-      (congrArg (fun k => k.app V (F.targetUnitSection.app V y))
-        (untwistPair_snd G F.arrowMap (F.arrowMap ≫ G.target) rfl)).trans
-        (congrArg (fun q => F.arrowMap.hom.app V q) hfstU)
-    have hcondUp := pullback_condition_app G.source.hom G.target.hom V
-      ((untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl).app V
-        (F.targetUnitSection.app V y))
-    have hid : G.source.hom.app V (G.toGroupoidInFunctors.identity V
-        (G.target.hom.app V (F.arrowMap.hom.app V y))) =
-        G.target.hom.app V (F.arrowMap.hom.app V y) := by
-      rwa [← hfstUp, ← hsndUp]
-    change G.comp.hom.app V
-        ((untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl).app V
-          (F.targetUnitSection.app V y)) = F.arrowMap.hom.app V y
-    exact ((comp_hom_app G V _ hcondUp).trans
-      (compose_congr G V _ _ _ _ hcondUp hid hfstUp hsndUp)).trans
-      (compose_identity_app G V _ hid)
+  · exact targetUnitSection_comp_untwistMap_aux2 hS
 
 /-- **The target pair contains the unit.** The unit section of the ambient fibre product of the
 target pair factors through its open subspace, because untwisting carries it to the

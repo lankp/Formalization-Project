@@ -38,7 +38,7 @@ stability under retracts is `DerivedCategoryB.derivedCategoryB_isStableUnderRetr
   of every cohomology module.
 * `Dualizing.derivedPowerTorsionProperty_eq_derivedCategoryB`: `D_{V(I)}(A)` is `D_B(A)` for
   `B` the `I`-power-torsion modules.
-* `Dualizing.isStableUnderRetracts_derivedPowerTorsionProperty`: `D_{V(I)}(A)` is stable under
+* `Dualizing.instIsStableUnderRetractsDerivedPowerTorsionProperty`: `D_{V(I)}(A)` is stable under
   retracts.
 
 ## References
@@ -76,7 +76,7 @@ theorem derivedPowerTorsionProperty_iff (X : DerivedCategory (ModuleCat.{v} A)) 
   Iff.rfl
 
 /-- `D_{V(I)}(A)` is stable under retracts. -/
-instance isStableUnderRetracts_derivedPowerTorsionProperty :
+instance instIsStableUnderRetractsDerivedPowerTorsionProperty :
     (derivedPowerTorsionProperty.{u, v} A I hI).IsStableUnderRetracts := by
   rw [derivedPowerTorsionProperty_eq_derivedCategoryB]
   exact DerivedCategoryB.derivedCategoryB_isStableUnderRetracts _

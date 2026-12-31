@@ -13,7 +13,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePull
 public import Preliminaries.CommutativeAlgebra.Flat.ClosedSubset.DirectedColimit
 public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Flat.ClosedSubset.FlatAlongZeroLocus
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 

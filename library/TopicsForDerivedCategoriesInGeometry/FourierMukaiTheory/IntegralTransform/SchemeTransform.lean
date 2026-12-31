@@ -41,7 +41,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -53,11 +52,11 @@ theorem isEquivalenceOn_transformOver_of_iso {X₁ X₂ Y₁ Y₂ Z : AlgebraicS
     IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver (e₁.hom ≫ g₁) (e₂.hom ≫ g₂)
       ((pull (pullback.map (e₁.hom ≫ g₁) (e₂.hom ≫ g₂) g₁ g₂ e₁.hom e₂.hom (𝟙 Z)
         (Category.comp_id _) (Category.comp_id _))).obj K)) :=
-  (fFOrEquivOn_true _ _ _).mp <| fFOrEquivOn_spanTransform_of_iso true (fun X ↦ DbCoh X)
+  (ffOrEquivOn_true _ _ _).mp <| ffOrEquivOn_spanTransform_of_iso true (fun X ↦ DbCoh X)
     (fun _ ↦ inferInstance) (fun i _ hE ↦ dbCoh_pull_iso i hE) (pullback.fst g₁ g₂)
     (pullback.snd g₁ g₂) K _ _ _ e₁ e₂ (asIso (pullback.map (e₁.hom ≫ g₁)
       (e₂.hom ≫ g₂) g₁ g₂ e₁.hom e₂.hom (𝟙 Z) (Category.comp_id _) (Category.comp_id _)))
-    (by simp) (by simp) (Iso.refl _) ((fFOrEquivOn_true _ _ _).mpr hK)
+    (by simp) (by simp) (Iso.refl _) ((ffOrEquivOn_true _ _ _).mpr hK)
 
 /-- **An integral transform that is an equivalence on `D^b_coh` gives a `k`-linear equivalence of
 triangulated categories between `D^b_coh` of schemes.** Here `k` is a commutative ring, `X₁`, `X₂`
@@ -89,7 +88,7 @@ theorem exists_linear_equivalence_boundedCoherentDerived (k : Type u) [CommRing 
   have : Ψ.IsTriangulated := ObjectProperty.isTriangulated_lift _ _ _
   let E := (boundedCoherentAssociated T₂).asEquivalence
   let _ : E.functor.CommShift ℤ := instCommShiftBoundedCoherentAssociated T₂
-  have : E.functor.IsTriangulated := isTriangulated_boundedCoherentAssociated T₂
+  have : E.functor.IsTriangulated := instIsTriangulatedBoundedCoherentAssociated T₂
   let _ : E.inverse.CommShift ℤ := E.toAdjunction.rightAdjointCommShift ℤ
   have : E.toAdjunction.CommShift ℤ := E.toAdjunction.commShift_of_leftAdjoint ℤ
   have : E.inverse.IsTriangulated := E.toAdjunction.isTriangulated_rightAdjoint
@@ -106,7 +105,7 @@ theorem exists_linear_equivalence_boundedCoherentDerived (k : Type u) [CommRing 
   have : F.Linear k := linear_spanTransform k p _ _ _ _ (by
     simpa only [Category.assoc, he₁, he₂] using
       pullback.condition_assoc (f := e₁.hom ≫ g₁) (g := e₂.hom ≫ g₂) h) _
-  have : Ψ.Linear k := ObjectProperty.linear_lift _ _ _ k
+  have : Ψ.Linear k := ObjectProperty.instLinearLift _ _ _ k
   infer_instance
 
 end DCAG.IntegralTransform

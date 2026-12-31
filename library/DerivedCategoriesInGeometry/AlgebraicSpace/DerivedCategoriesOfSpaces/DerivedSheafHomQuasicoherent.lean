@@ -45,8 +45,6 @@ Let `X` be an algebraic space and `K`, `L` objects of `D(𝒪_X)`. Stacks 0A8A s
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

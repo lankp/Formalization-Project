@@ -43,8 +43,6 @@ public import Mathlib.Order.Int.ConditionallyCompleteOrder
 
 -- Needed by `postcomp_id` and `precomp_id`, whose proofs must see through the
 -- `LinearMap` bundled by `ModuleCat.ofHom`.
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory MonoidalCategory CochainComplex.HomComplex HomologicalComplex
 
 namespace CochainComplex
@@ -114,7 +112,7 @@ theorem ιTensorObj_tensorHom {K K' L L' : CochainComplex (ModuleCat R) ℤ}
           j = _
   rw [HomologicalComplex.ι_mapBifunctorMap, tensorHom_def]
   simp only [Category.assoc]
-  rfl
+  exact (Category.comp_id _).symm
 
 end TensorObj
 
@@ -149,9 +147,8 @@ private theorem hom_ext_apply {S : Type*} [Ring S] {A B : CochainComplex (Module
 
 /-- Postcomposition by the identity is the identity. -/
 @[simp] lemma postcomp_id (L M : CochainComplex C ℤ) :
-    postcomp R L M M (𝟙 M) = 𝟙 (CochainComplex.HomComplexR R L M) := by
-  refine hom_ext_apply fun n z ↦ ?_
-  simp
+    postcomp R L M M (𝟙 M) = 𝟙 (CochainComplex.HomComplexR R L M) :=
+  hom_ext_apply fun _ z ↦ Cochain.comp_id z
 
 /-- Postcomposition by a composite is the composite of the postcompositions. -/
 @[simp] lemma postcomp_comp (L : CochainComplex C ℤ) {M M' M'' : CochainComplex C ℤ} (h : M ⟶ M')
@@ -182,9 +179,8 @@ noncomputable def precomp (L' L M : CochainComplex C ℤ) (g : L' ⟶ L) :
 
 /-- Precomposition by the identity is the identity. -/
 @[simp] lemma precomp_id (L M : CochainComplex C ℤ) :
-    precomp R L L M (𝟙 L) = 𝟙 (CochainComplex.HomComplexR R L M) := by
-  refine hom_ext_apply fun n z ↦ ?_
-  simp
+    precomp R L L M (𝟙 L) = 𝟙 (CochainComplex.HomComplexR R L M) :=
+  hom_ext_apply fun _ z ↦ Cochain.id_comp z
 
 /-- Precomposition by a composite is the composite of the precompositions, in the other order. -/
 @[simp] lemma precomp_comp {L'' L' L : CochainComplex C ℤ} (M : CochainComplex C ℤ) (g' : L'' ⟶ L')

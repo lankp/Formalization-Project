@@ -40,6 +40,7 @@ of an invertible module on a scheme `X` over `S`. They define morphisms `j : X �
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits MonoidalCategory TopologicalSpace
+open DCAG.ModuleSectionExtension (resR)
 open DCAG.Ample DCAG.ProjectiveFromSections DCAG.AmpleProjectiveImmersion
 open DCAG.SectionProduct DCAG.TensorSectionNonvanishing DCAG.SectionsToProjectiveSpace
 
@@ -92,9 +93,9 @@ theorem nvCover_prodFamily_le_left {F G : X.Modules} [IsInvertibleModule X F]
 theorem ratio_prodFamily {F G : X.Modules} [IsInvertibleModule X F] [IsInvertibleModule X G]
     {ι κ : Type*} (s : ι → Γ(F, ⊤)) (t : κ → Γ(G, ⊤)) (a a' : ι) (b : κ) :
     ratio (DCAG.ProductFamilyTwist.prodFamily s t) (a, b) (a', b) =
-      resO (nvCover_prodFamily_le_left s t (a, b)) (ratio s a a') := by
+      resR (nvCover_prodFamily_le_left s t (a, b)) (ratio s a a') := by
   refine (eq_div (DCAG.ProductFamilyTwist.prodFamily s t (a, b)) le_rfl ?_).symm
-  change resO (nvCover_prodFamily_le_left s t (a, b)) (ratio s a a') •
+  change resR (nvCover_prodFamily_le_left s t (a, b)) (ratio s a a') •
       resT (nvCover (DCAG.ProductFamilyTwist.prodFamily s t) (a, b))
         (DCAG.ProductFamilyTwist.prodSection (s a) (t b)) =
     resT (nvCover (DCAG.ProductFamilyTwist.prodFamily s t) (a, b))
@@ -111,7 +112,7 @@ theorem nvCover_congr_le {M N : X.Modules} [IsInvertibleModule X M] [IsInvertibl
 /-- An isomorphism of invertible modules preserves the quotients of sections. -/
 theorem ratio_congr {M N : X.Modules} [IsInvertibleModule X M] [IsInvertibleModule X N]
     {ι : Type*} (e : M ≅ N) (s : ι → Γ(M, ⊤)) (i k : ι) :
-    ratio (fun j ↦ e.hom.app ⊤ (s j)) i k = resO (nvCover_congr_le e s i) (ratio s i k) := by
+    ratio (fun j ↦ e.hom.app ⊤ (s j)) i k = resR (nvCover_congr_le e s i) (ratio s i k) := by
   refine (eq_div _ le_rfl ?_).symm
   have h := resO_ratio_smul s (nvCover_congr_le e s i) k
   have hn : ∀ (W : X.Opens) (x : Γ(M, ⊤)),
@@ -225,12 +226,12 @@ theorem ratio_prodPowFamily {a b c : ℤ} (hc : a + b = c) {n m : ℕ}
     (α' : Fin (n + 1)) :
     ratio (DCAG.ProductFamilyTwist.prodPowFamily L hc s t) (segreIdx n m α β)
         (segreIdx n m α' β) =
-      resO (nvCover_prodPowFamily_le_left hc s t α β) (ratio s α α') := by
+      resR (nvCover_prodPowFamily_le_left hc s t α β) (ratio s α α') := by
   have hQ := resO_ratio_smul (fun p ↦ (DCAG.AmpleEventualGeneration.tensorPowAdd hc).hom.app ⊤
     (DCAG.ProductFamilyTwist.prodFamily s t p)) (nvCover_prodPowFamily_segreIdx hc s t α β).le
     (α', β)
-  rw [ratio_congr, ratio_prodFamily, DCAG.ChartImmersionFinish.resO_resO,
-    DCAG.ChartImmersionFinish.resO_resO] at hQ
+  rw [ratio_congr, ratio_prodFamily, DCAG.ChartImmersionFinish.resR_resR,
+    DCAG.ChartImmersionFinish.resR_resR] at hQ
   refine (eq_div (DCAG.ProductFamilyTwist.prodPowFamily L hc s t (segreIdx n m α β))
     le_rfl ?_).symm
   have hr (γ : Fin (n + 1)) :
@@ -271,7 +272,7 @@ private theorem appTop_resLE_chartProjFamily {M : X.Modules} [IsInvertibleModule
         (span_range_chartRatio P (segreIdx n m α β)))
     (hle : nvCover P (segreIdx n m α β) ≤ nvCover s α)
     (hratio : ∀ α' : Fin (n + 1),
-      ratio P (segreIdx n m α β) (segreIdx n m α' β) = resO hle (ratio s α α'))
+      ratio P (segreIdx n m α β) (segreIdx n m α' β) = resR hle (ratio s α α'))
     (e : nvCover P (segreIdx n m α β) ≤
       q ⁻¹ᵁ ProjectiveSpace.standardOpen (n * m + n + m) S (segreIdx n m α β))
     (α' : Fin (n + 1)) :
@@ -279,7 +280,7 @@ private theorem appTop_resLE_chartProjFamily {M : X.Modules} [IsInvertibleModule
         (nvCover P (segreIdx n m α β)) e).appTop (chartProjFamily.{u} n m S α β α') =
       (X.homOfLE hle).appTop (chartRatio s α α') := by
   have h3 : (X.homOfLE hle).appTop (chartRatio s α α') =
-      (nvCover P (segreIdx n m α β)).topIso.inv (resO hle (ratio s α α')) :=
+      (nvCover P (segreIdx n m α β)).topIso.inv (resR hle (ratio s α α')) :=
     DCAG.ProjectiveFromSections.homOfLE_appTop_topIso_inv hle (ratio s α α')
   have h4 := appTop_resLE_chartCoordScheme P q (segreIdx n m α β) hqchart e
     (segreIdx n m α' β)
@@ -306,7 +307,7 @@ theorem resLE_comp_chartProj {M : X.Modules} [IsInvertibleModule X M] {n m : ℕ
       toProjectiveSpaceAtUniverse (chartRatio s α) (span_range_chartRatio s α))
     (hle : nvCover P (segreIdx n m α β) ≤ nvCover s α)
     (hratio : ∀ α' : Fin (n + 1),
-      ratio P (segreIdx n m α β) (segreIdx n m α' β) = resO hle (ratio s α α'))
+      ratio P (segreIdx n m α β) (segreIdx n m α' β) = resR hle (ratio s α α'))
     (e : nvCover P (segreIdx n m α β) ≤
       q ⁻¹ᵁ ProjectiveSpace.standardOpen (n * m + n + m) S (segreIdx n m α β)) :
     q.resLE (ProjectiveSpace.standardOpen (n * m + n + m) S (segreIdx n m α β))

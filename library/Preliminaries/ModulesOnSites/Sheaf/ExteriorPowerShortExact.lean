@@ -65,23 +65,13 @@ makes it canonical.** The construction is the one the source describes: the map 
 
 ## Implementation notes
 
-**Why this is a statement about determinants.** That the determinant of Tag 0FJN — the
-annihilator of the degree-one part of the exterior algebra — *is* the top exterior power for a
-sheaf of modules of constant rank `r` is proved in
-`Preliminaries.ModulesOnSites.Sheaf.ExteriorDeterminantTopPower`, as
-`SheafOfModules.TensorExteriorSymmetricAlgebras.determinantIsoExteriorPower`. The comparison
-below can therefore be read as a map `det(E') ⊗ det(E'') ⟶ det(E)` in the constant-rank case.
+**Why this is a statement about determinants.** For a sheaf of modules of constant rank `r` the
+determinant of Tag 0FJN, the annihilator of the degree-one part of the exterior algebra, is the top
+exterior power. The comparison below can therefore be read as a map
+`det(E') ⊗ det(E'') ⟶ det(E)` in the constant-rank case.
 
-**What is not covered.** One clause of Tag 0B38 is not proved, and the attribute descriptions
-say so: `E'` is assumed finite locally free of *constant* rank `r'` and the second degree is
-written `r'' = k + 1`, whereas the source assumes only that the three sheaves are finite locally
-free. The general case is not performed here. It does **not** need the clopen rank decomposition
-of Tag 0B37: the constant rank of `E'` is used only through
-`DCAG.SheafOfModules.TopWedge.mul_extHom_generator_eq_zero`, and
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExteriorAnnihilatorShortExact` isolates that use
-as a hypothesis and discharges it, with no rank hypothesis, for the determinant summands of
-Tag 0FJN; what remains of the general case is recorded there. That the comparison constructed
-here is an **isomorphism** is proved in
+**Generality.** `E'` is finite locally free of constant rank `r'`, and the second degree is
+`r'' = k + 1`. That the comparison is an isomorphism is proved in
 `Preliminaries.ModulesOnSites.Sheaf.ExteriorPowerShortExactIso`, as
 `DCAG.SheafOfModules.TopWedge.isIso_detComparison`.
 
@@ -480,7 +470,7 @@ theorem mul_extHom_generator_eq_zero
     (A.exterior.mul (r' : ℤ) 1).app V (((extHom A' A f).app (r' : ℤ)).val.app V ω)
         (A.exteriorGenerator.val.app V (f.val.app V a)) = 0 := by
   have hz : (A'.exterior.mul (r' : ℤ) 1).app V ω (A'.exteriorGenerator.val.app V a) = 0 :=
-    exteriorPower_eq_zero_of_lt A' r' (r' + 1) (by omega) V _
+    exteriorPower_eq_zero_of_lt A' r' (r' + 1) (by lia) V _
   refine Eq.trans (congrArg
     ((A.exterior.mul (r' : ℤ) 1).app V (((extHom A' A f).app (r' : ℤ)).val.app V ω))
     (extHom_app_one A' A f V a).symm) ?_
@@ -503,40 +493,15 @@ private theorem tensorLeftMap_unit
       ((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} Osharp).map_id _) _
   rwa [hid, Category.id_comp] at h
 
-/-- **The wedge map kills the relation of [Stacks, Tag 01CJ]**, on a nested pure tensor. -/
-theorem wedgeHom_tensorLeftMap_relComplex_f_unit
+private theorem mul_extHom_degCast_generator_mul_eq_zero
     (r' : ℕ) [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E' r']
     (k : ℕ) (V : (Opens ↥X)ᵒᵖ) (ω : (A'.exteriorPower r').val.obj V) (a : E'.val.obj V)
-    (b : (A.exteriorPower k).val.obj V) :
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} Osharp).obj
-        (A'.exteriorPower r')).map (relComplex A A'' f g hfg k).f ≫
-          wedgeHom A' A f r' (k + 1)).val.app V
-        ((PresheafOfModules.tensorSheafUnit (A'.exteriorPower r')
-            (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} Osharp).obj E').obj
-                (A.exteriorPower
-                k))).app V
-          (ω ⊗ₜ (PresheafOfModules.tensorSheafUnit E' (A.exteriorPower k)).app V (a ⊗ₜ b))) =
-      0 := by
-  have hdeg : (1 : ℤ) + (k : ℤ) = ((k + 1 : ℕ) : ℤ) := by omega
-  have hrel : (relComplex A A'' f g hfg k).f.val.app V
-        ((PresheafOfModules.tensorSheafUnit E' (A.exteriorPower k)).app V (a ⊗ₜ b)) =
-      DCAG.degCast (F := fun l : ℤ => ((A.exterior.piece l).val.obj V : Type u)) hdeg
+    (b : (A.exteriorPower k).val.obj V) (hdeg : (1 : ℤ) + (k : ℤ) = ((k + 1 : ℕ) : ℤ)) :
+    (A.exterior.mul (r' : ℤ) ((k + 1 : ℕ) : ℤ)).app V
+      (((extHom A' A f).app (r' : ℤ)).val.app V ω)
+      (DCAG.degCast (F := fun l : ℤ => ((A.exterior.piece l).val.obj V : Type u)) hdeg
         ((A.exterior.mul 1 (k : ℤ)).app V
-          (A.exteriorGenerator.val.app V (f.val.app V a)) b) :=
-    Eq.trans (_root_.SheafOfModules.GradedAlgebra.presentationShortComplex_f_unit
-        A.exterior_isExteriorAlgebra.isUniversal f g _ _ (k : ℤ) ((k + 1 : ℕ) : ℤ) hdeg V a b)
-      (_root_.SheafOfModules.SymPresentation.eqToHom_val_app A.exterior.piece hdeg V _)
-  refine Eq.trans (_root_.SheafOfModules.comp_val_app_apply
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} Osharp).obj
-      (A'.exteriorPower r')).map (relComplex A A'' f g hfg k).f)
-    (wedgeHom A' A f r' (k + 1)) V _) ?_
-  refine Eq.trans (congrArg ((wedgeHom A' A f r' (k + 1)).val.app V)
-    (tensorLeftMap_unit (relComplex A A'' f g hfg k).f V ω _)) ?_
-  refine Eq.trans (wedgeHom_unit A' A f r' (k + 1) V ω _) ?_
-  refine Eq.trans (congrArg
-    (fun y => (A.exterior.mul (r' : ℤ) ((k + 1 : ℕ) : ℤ)).app V
-      (((extHom A' A f).app (r' : ℤ)).val.app V ω) y)
-    hrel) ?_
+          (A.exteriorGenerator.val.app V (f.val.app V a)) b)) = 0 := by
   refine (A.exterior.toPresheafGradedAlgebra).incl_inj_of_proj
     (i := (r' : ℤ) + ((k + 1 : ℕ) : ℤ)) ?_
   refine Eq.trans ((A.exterior.toPresheafGradedAlgebra).incl_mul_incl (r' : ℤ)
@@ -556,6 +521,42 @@ theorem wedgeHom_tensorLeftMap_relComplex_f_unit
     (mul_extHom_generator_eq_zero A' A f r' V ω a)) ?_
   rw [(A.exterior.toPresheafGradedAlgebra).incl_zero, zero_mul,
     (A.exterior.toPresheafGradedAlgebra).incl_zero]
+
+/-- **The wedge map kills the relation of [Stacks, Tag 01CJ]**, on a nested pure tensor. -/
+theorem wedgeHom_tensorLeftMap_relComplex_f_unit
+    (r' : ℕ) [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E' r']
+    (k : ℕ) (V : (Opens ↥X)ᵒᵖ) (ω : (A'.exteriorPower r').val.obj V) (a : E'.val.obj V)
+    (b : (A.exteriorPower k).val.obj V) :
+    (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} Osharp).obj
+        (A'.exteriorPower r')).map (relComplex A A'' f g hfg k).f ≫
+          wedgeHom A' A f r' (k + 1)).val.app V
+        ((PresheafOfModules.tensorSheafUnit (A'.exteriorPower r')
+            (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} Osharp).obj E').obj
+                (A.exteriorPower
+                k))).app V
+          (ω ⊗ₜ (PresheafOfModules.tensorSheafUnit E' (A.exteriorPower k)).app V (a ⊗ₜ b))) =
+      0 := by
+  have hdeg : (1 : ℤ) + (k : ℤ) = ((k + 1 : ℕ) : ℤ) := by lia
+  have hrel : (relComplex A A'' f g hfg k).f.val.app V
+        ((PresheafOfModules.tensorSheafUnit E' (A.exteriorPower k)).app V (a ⊗ₜ b)) =
+      DCAG.degCast (F := fun l : ℤ => ((A.exterior.piece l).val.obj V : Type u)) hdeg
+        ((A.exterior.mul 1 (k : ℤ)).app V
+          (A.exteriorGenerator.val.app V (f.val.app V a)) b) :=
+    Eq.trans (_root_.SheafOfModules.GradedAlgebra.presentationShortComplex_f_unit
+        A.exterior_isExteriorAlgebra.isUniversal f g _ _ (k : ℤ) ((k + 1 : ℕ) : ℤ) hdeg V a b)
+      (_root_.SheafOfModules.SymPresentation.eqToHom_val_app A.exterior.piece hdeg V _)
+  refine Eq.trans (_root_.SheafOfModules.comp_val_app_apply
+    (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} Osharp).obj
+      (A'.exteriorPower r')).map (relComplex A A'' f g hfg k).f)
+    (wedgeHom A' A f r' (k + 1)) V _) ?_
+  refine Eq.trans (congrArg ((wedgeHom A' A f r' (k + 1)).val.app V)
+    (tensorLeftMap_unit (relComplex A A'' f g hfg k).f V ω _)) ?_
+  refine Eq.trans (wedgeHom_unit A' A f r' (k + 1) V ω _) ?_
+  refine Eq.trans (congrArg
+    (fun y => (A.exterior.mul (r' : ℤ) ((k + 1 : ℕ) : ℤ)).app V
+      (((extHom A' A f).app (r' : ℤ)).val.app V ω) y)
+    hrel) ?_
+  exact mul_extHom_degCast_generator_mul_eq_zero A' A f r' k V ω a b hdeg
 
 /-- **The wedge map kills the relation of [Stacks, Tag 01CJ].** This is what makes the wedge
 map descend along the presentation of `⋀ʳ'' E''` by `⋀ʳ'' E`. -/
@@ -763,17 +764,9 @@ theorem detComparison_unit [Epi g]
 gives for its canonical map, and it determines the comparison, since the wedges of local
 sections generate the exterior powers locally.
 
-Here `det` is the top exterior power, which
-`SheafOfModules.TensorExteriorSymmetricAlgebras.determinantIsoExteriorPower` identifies with the
-`det` of [Stacks, Tag 0FJN] at constant rank; what is carried here is `E'` of constant rank `r'`
-and `E''` of constant rank `r'' = k + 1`. The ISOMORPHISM clause of the tag is carried separately
-by `DCAG.SheafOfModules.TopWedge.isIso_detComparison`.
-
-This is the CONSTANT-RANK form of the tag. The general case — a short exact sequence of finite
-locally free sheaves with no constant-rank hypothesis — is carried by
-`DCAG.SheafOfModules.TopWedge.detSummandComparison_ι_unit_wedge` and
-`DCAG.SheafOfModules.TopWedge.determinantTensorDeterminantIsoOfFiniteLocallyFree` in
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExteriorAnnihilatorShortExactIso`. -/
+Here `det` is the top exterior power, which at constant rank is the `det` of
+[Stacks, Tag 0FJN]; `E'` has constant rank `r'` and `E''` constant rank `r'' = k + 1`. That the
+comparison is an isomorphism is `DCAG.SheafOfModules.TopWedge.isIso_detComparison`. -/
 @[stacks 0B38 "the CONSTANT-RANK form of the canonical map det(E')⊗det(E'')⟶det(E) and of its \
 wedge-and-lift formula"]
 theorem detComparison_wedge [Epi g]

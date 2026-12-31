@@ -28,9 +28,7 @@ locally free of constant rank `k + 1`. The canonical comparison
 of `DCAG.SheafOfModules.TopWedge.detComparison` is then an **isomorphism**. This is the
 remaining clause of [Stacks, Tag 0B38] in the constant-rank form. Read through the
 identification `⋀ʳ F ≅ det(F)` of [Stacks, Tag 0B37] it becomes the isomorphism
-`det(E') ⊗ det(E'') ≅ det(E)` of the source, which is
-`DCAG.SheafOfModules.TopWedge.determinantTensorDeterminantIso` in
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExteriorDeterminantShortExactIso`.
+`det(E') ⊗ det(E'') ≅ det(E)` of the source.
 
 ## Main definitions
 
@@ -422,16 +420,9 @@ locally free of constant rank `r'` and `E''` finite locally free of constant ran
 canonical comparison `⋀^{r'} E' ⊗ ⋀^{k+1} E'' ⟶ ⋀^{r'+k+1} E` is an isomorphism.
 
 The canonical map `det(E') ⊗ det(E'') ⟶ det(E)` shown invertible here is
-`DCAG.SheafOfModules.TopWedge.detComparison`. Here `det` is the top exterior power, identified
-with the `det` of [Stacks, Tag 0FJN] at constant rank by
-`SheafOfModules.TensorExteriorSymmetricAlgebras.determinantIsoExteriorPower`; what is carried
-here is `E'` of constant rank `r'` and `E''` of constant rank `r'' = k + 1`.
-
-This is the CONSTANT-RANK form of the tag. The general case — a short exact sequence of finite
-locally free sheaves with no constant-rank hypothesis — is carried by
-`DCAG.SheafOfModules.TopWedge.isIso_determinantTensorDeterminantHom` and
-`DCAG.SheafOfModules.TopWedge.determinantTensorDeterminantIsoOfFiniteLocallyFree` in
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExteriorAnnihilatorShortExactIso`. -/
+`DCAG.SheafOfModules.TopWedge.detComparison`. Here `det` is the top exterior power, which at
+constant rank is the `det` of [Stacks, Tag 0FJN]; `E'` has constant rank `r'` and `E''` constant
+rank `r'' = k + 1`. -/
 @[stacks 0B38 "the ISOMORPHISM clause, in the constant-rank form",
   sga "6 X 5.1" "special case",
   sga "6 X 6.2.7" "(6.2.9), special case"]

@@ -125,7 +125,7 @@ theorem homComplexXIso_hom_app (M : StructureSheafModules Rc) (n : ℕ) (U : Ope
     (m : (commVal (Rc := Rc) (A.exteriorPower n)).obj (op U)) :
     ((homComplexXIso Rc K M n).hom.val.app (op U) s).app (op (Over.mk (𝟙 U))) m =
       RingedSite.evalSingle (ringedSite Rc) (cochain Rc K) M U U (𝟙 U) n (-((n : ℕ) : ℤ))
-        (by omega) s ((eqToHom (cochain_X_neg Rc K n).symm).val.app (op U) m) := by
+        (by lia) s ((eqToHom (cochain_X_neg Rc K n).symm).val.app (op U) m) := by
   rw [homComplexXIso, Iso.trans_hom, eqToIso.hom]
   refine (RingedSite.eqToHom_internalHomSheaf_source_app (ringedSite Rc) (cochain_X_neg Rc K n)
     U ((RingedSite.homDegreeIsoSingle (ringedSite Rc) (cochain Rc K) M n).hom.val.app (op U) s)
@@ -154,7 +154,7 @@ theorem cochain_d_eq_dNat (n : ℕ) (h : -((n + 1 : ℕ) : ℤ) + 1 = -((n : ℕ
       K.dNat n ≫ eqToHom (cochain_X_neg Rc K n).symm := by
   refine Eq.trans ?_ (congrArg (· ≫ eqToHom (cochain_X_neg Rc K n).symm) (K.chain_d_natCast n))
   exact K.chain.eqToHom_d_eqToHom (a := -(-((n + 1 : ℕ) : ℤ)))
-    (b := -(-((n + 1 : ℕ) : ℤ) + 1)) (by omega) (by omega) _ _ _ _ _
+    (b := -(-((n + 1 : ℕ) : ℤ) + 1)) (by lia) (by lia) _ _ _ _ _
 
 /-- **The differential of `𝓗om^•(K, M[0])` on sections**: through the collapses onto
 `𝓗om(⋀ⁿ((O♯)ʳ), M)`, it is `(-1)^{n+1}` times precomposition with the Koszul differential. -/
@@ -168,13 +168,13 @@ theorem homComplexXIso_hom_app_d (M : StructureSheafModules Rc) (n : ℕ) (U : O
           ((K.dNat n).val.app (op U) m) := by
   rw [homComplexXIso_hom_app, homComplexXIso_hom_app]
   refine (RingedSite.evalSingle_d (ringedSite Rc) (cochain Rc K) M U U (𝟙 U) (n : ℤ)
-    (-((n + 1 : ℕ) : ℤ)) (by omega) s _).trans ?_
+    (-((n + 1 : ℕ) : ℤ)) (by lia) s _).trans ?_
   congr 1
   refine (RingedSite.evalSingle_congr (ringedSite Rc) (cochain Rc K) M U U (𝟙 U) (n : ℤ) _
-    (-((n : ℕ) : ℤ)) (by omega) _ (by omega) s _).trans ?_
+    (-((n : ℕ) : ℤ)) (by lia) _ (by lia) s _).trans ?_
   congr 1
   have h := congrArg (fun g => g.val.app (op U) m)
-    (cochain_d_eq_dNat Rc K n (by omega))
+    (cochain_d_eq_dNat Rc K n (by lia))
   exact h
 
 /-- Every pair of an element of a stalk and an element of the exterior power of the free stalk is

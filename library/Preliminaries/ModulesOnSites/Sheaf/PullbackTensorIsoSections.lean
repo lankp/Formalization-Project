@@ -9,7 +9,6 @@ module
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorTransport
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackAssociativity
 public import Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraConstruction
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SitesAndSheaves.SheafSectionsPairing
 import Preliminaries.ModulesOnSites.Sheaf.TensorAssociatorSections
 
@@ -139,8 +138,7 @@ theorem tensorIsoOfNatIsoRight_pullbackTensorIso_inv_app
         e.hom.app
             (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, w', w'} Y.O).obj A).obj M) := by
   rw [PullbackInternalHom.tensorIsoOfNatIsoRight_inv_app]
-  simp only [Iso.symm_inv, Iso.symm_hom, NatIso.ofComponents_inv_app, Category.assoc]
-  rfl
+  exact Category.assoc _ _ _
 
 /-- The inverse of `pullbackTensorIso` through an isomorphism `e : f^* ≅ F`, on `x ⊗ y`. -/
 theorem tensorIsoOfNatIsoRight_pullbackTensorIso_inv_val_app_toSheafify
@@ -320,10 +318,9 @@ theorem pullbackTensorIso_inv_val_app_toSheafify_pushforward
           (A.val ⊗ M.val)).app (F.op.obj U) (x ⊗ₜ y) := by
   have hε : ∀ (P : Sheaf Y.J (Type w))
       (z : ((F.sheafPushforwardContinuous (Type w) X.J Y.J).obj P).obj.obj U),
-      (ε.hom.app P).hom.app U ((ε.inv.app P).hom.app U z) = z := fun P z ↦ by
-    change ((ε.inv.app P ≫ ε.hom.app P).hom.app U z) = z
-    rw [Iso.inv_hom_id_app]
-    rfl
+      (ε.hom.app P).hom.app U ((ε.inv.app P).hom.app U z) = z := fun P z ↦
+    congrArg (fun φ : (F.sheafPushforwardContinuous (Type w) X.J Y.J).obj P ⟶ _ ↦ φ.hom.app U z)
+      (ε.inv_hom_id_app P)
   have h1 : ∀ (G : _root_.SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O)))
       (z : ((_root_.SheafOfModules.pushforward.{w} φ).obj G).val.obj U),
       (e.inv.app G).val.app U z = ((structureAdjunction f).unit.app
@@ -331,14 +328,11 @@ theorem pullbackTensorIso_inv_val_app_toSheafify_pushforward
               ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O))).obj G)).val.app U
         ((ε.inv.app (Sheaf.moduleSheaf
             ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) G)).hom.app U z) := fun G z ↦
-    (congrArg (fun q ↦ (e.inv.app G).val.app U q)
-        ((he G U _).trans (hε (Sheaf.moduleSheaf
+    (congrArg (fun q ↦ (e.inv.app G).val.app U q) ((he G U _).trans (hε (Sheaf.moduleSheaf
             ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) G) z))).symm.trans
       (SheafOfModules.iso_inv_hom_app_apply (e.app G) U _)
-  refine (congrArg (fun z ↦
-      (e.hom.app
-          (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} Y.O).obj A).obj
-            M)).val.app U z)
+  refine (congrArg (fun z ↦ (e.hom.app
+          (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} Y.O).obj A).obj M)).val.app U z)
     ((congrArg (fun z ↦ ((DCAG.SheafOfModules.pullbackTensorIso f).inv.app (A, M)).val.app U
       (((DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
           (((RingedToposHom.pullbackModules f).obj A).val ⊗

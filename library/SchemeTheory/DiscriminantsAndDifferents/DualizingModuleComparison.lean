@@ -66,7 +66,7 @@ theorem commonSubalgebra_finite
   exact Subalgebra.finite_sup f.range g.range
 
 /-- The first intermediate algebra maps to the common subalgebra. -/
-def commonSubalgebra_fromF
+def commonSubalgebraFromF
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
     (F : FiniteOpenFactorization.{u, v, w} A B)
     (G : FiniteOpenFactorization.{u, v, x} A B) :
@@ -77,7 +77,7 @@ def commonSubalgebra_fromF
       (f.mem_range_self z))
 
 /-- The second intermediate algebra maps to the common subalgebra. -/
-def commonSubalgebra_fromG
+def commonSubalgebraFromG
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
     (F : FiniteOpenFactorization.{u, v, w} A B)
     (G : FiniteOpenFactorization.{u, v, x} A B) :
@@ -93,9 +93,9 @@ theorem commonSubalgebra_fromF_comp_val
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
     (F : FiniteOpenFactorization.{u, v, w} A B)
     (G : FiniteOpenFactorization.{u, v, x} A B) :
-    (commonSubalgebra F G).val.comp (commonSubalgebra_fromF F G) =
+    (commonSubalgebra F G).val.comp (commonSubalgebraFromF F G) =
       IsScalarTower.toAlgHom A F.middle B := by
-  simp [commonSubalgebra_fromF]
+  simp [commonSubalgebraFromF]
 
 /-- The map of the second intermediate algebra into the common subalgebra is compatible with the
 maps to the target. -/
@@ -103,9 +103,9 @@ theorem commonSubalgebra_fromG_comp_val
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
     (F : FiniteOpenFactorization.{u, v, w} A B)
     (G : FiniteOpenFactorization.{u, v, x} A B) :
-    (commonSubalgebra F G).val.comp (commonSubalgebra_fromG F G) =
+    (commonSubalgebra F G).val.comp (commonSubalgebraFromG F G) =
       IsScalarTower.toAlgHom A G.middle B := by
-  simp [commonSubalgebra_fromG]
+  simp [commonSubalgebraFromG]
 
 /-- The dualizing modules obtained from any two finite-open factorizations are canonically
 equivalent as modules over the target. -/
@@ -118,9 +118,9 @@ noncomputable def dualizingModuleEquiv
     dualizingModule F ≃ₗ[B] dualizingModule G := by
   let C := commonSubalgebra F G
   let hfin := commonSubalgebra_finite F G
-  let eF := finiteSubalgebraChangeToF F C (commonSubalgebra_fromF F G)
+  let eF := finiteSubalgebraChangeToF F C (commonSubalgebraFromF F G)
     (commonSubalgebra_fromF_comp_val F G) hfin
-  let eG := finiteSubalgebraChangeToF G C (commonSubalgebra_fromG F G)
+  let eG := finiteSubalgebraChangeToF G C (commonSubalgebraFromG F G)
     (commonSubalgebra_fromG_comp_val F G) hfin
   exact eF.symm.trans eG
 

@@ -10,61 +10,24 @@ public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
 public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 
 /-!
-# Equations for the derived base-change comparison
+# The underived base change comparison by a unit and a counit
 
-Let `R → A` and `R → R'` be homomorphisms of commutative rings, let `A → A'` and `R' → A'`
-complete the square, and let `K` be a complex of `A`-modules. Tag 065Z provides the canonical
-comparison `K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` as
-`RingTheory.TorIndependence.derivedBaseChangeComparison`, and Tag 0661 says it is invertible
-when `A` and `R'` are Tor independent over `R`. Invertibility is all that was recorded about it,
-which makes every isomorphism built from it opaque to a diagram chase. This file records the
-equations the comparison satisfies.
+Let `R → A` and `R → R'` be homomorphisms of commutative rings, and let `A → A'` and `R' → A'`
+complete the square.  The comparison `R' ⊗_R M ⟶ A' ⊗_A M`, `r' ⊗ m ↦ r' ⊗ m`, for an `A`-module `M`
+is the underived part of `RingTheory.TorIndependence.derivedBaseChangeComparison`.
 
 ## Main results
 
-* `RingTheory.TorIndependence.derivedBaseChangeComparison_fst_app_tmul`: the underived
-  comparison sends `r' ⊗ m` to `i r' ⊗ m`.
 * `RingTheory.TorIndependence.derivedBaseChangeComparison_fst_app_eq_unit_comp_counit`: the
-  underived comparison **built from a unit and a counit**: the unit of extension of scalars
-  along `R' → A'` at `R' ⊗_R M`, then a merge of the two extensions of scalars, then extension
-  of scalars along `A → A'` of the counit of extension of scalars along `R → A` at `M`, is the
-  comparison.
-* `derivedBaseChangeComparison_fst_app_eq_unit_comp_counit_extendScalarsComp`: the same with
-  the merge taken canonically, from `ModuleCat.extendScalarsComp` at both ends and the transport
-  along the square. This needs the four rings in one universe, which the general statement does
-  not have and the local rings of a cartesian square of schemes do.
-* `RingTheory.TorIndependence.derivedBaseChangeComparison_snd_app_comp_counit`: the
-  compatibility of the derived comparison with the two counits of derived extension of scalars,
-  at an object. This is the defining equation: the comparison is the derived lift of the
-  underived one, so composing it with the counit of derived extension of scalars along `A → A'`
-  and restricting gives the counit along `R → R'` followed by the underived comparison.
-* `RingTheory.TorIndependence.derivedBaseChangeComparison_snd_app_eq`: the comparison is
-  *computed* at every object at which the counit along `A → A'` is invertible — in particular at
-  every K-flat complex — by solving the previous equation.
-* `RingTheory.TorIndependence.derivedBaseChangeComparison_snd_eq`: the comparison is the unique
-  transformation satisfying that equation at K-flat complexes.
-
-## Implementation notes
-
-The two components of `derivedBaseChangeComparison` are reached by `Sigma'`/subtype projections:
-`.1` is the underived comparison, `.2.1` the derived one, and `.2.2.1`, `.2.2.2` are their
-characterizing properties. The definition itself carries `@[no_expose]`, so those projections
-are the only handle on it; the point of this file is that they are enough. The whiskered form
-`.2.2.2` is an equation between natural transformations whose two sides are built from
-associators and whiskerings of the comparison maps `alpha_g`, `alpha_h` and the factorizations
-of `Functor.mapDerivedCategory`; evaluating at an object and discharging the coherence
-isomorphisms — the two `Functor.mapHomologicalComplexCompIso (Iso.refl _)` are identities — turns
-it into the square recorded here. That reduction was being redone inline by each of the two
-existing consumers.
-
-The two `Functor.IsLeftAdjoint` hypotheses are what the module universe `max v uR uA uRp uAp`
-needs in order for the two extension functors to be seen as additive at that universe; they are
-discharged by `ModuleCat.extendRestrictScalarsAdj`.
+  comparison is the unit of extension of scalars along `R' → A'`, followed by an isomorphism of the
+  two composite extensions of scalars and by the counit along `R → A`.
+* `derivedBaseChangeComparison_fst_app_eq_unit_comp_counit_extendScalarsComp`: the same with the
+  isomorphism of `ModuleCat.extendScalarsComp`, for four rings in one universe.
 
 ## References
 
-* [The Stacks Project, Tag 065Z](https://stacks.math.columbia.edu/tag/065Z)
-* [The Stacks Project, Tag 0661](https://stacks.math.columbia.edu/tag/0661)
+* [Stacks Project, Tag 065Z](https://stacks.math.columbia.edu/tag/065Z)
+* [Stacks Project, Tag 0661](https://stacks.math.columbia.edu/tag/0661)
 -/
 
 @[expose] public noncomputable section
@@ -187,8 +150,8 @@ private theorem extendScalarsComp_inv_app_hom_app {R₁ R₂ R₃ : Type u}
     (x : (ModuleCat.extendScalars.{u, u, u} (f₂₃.comp f₁₂)).obj N) :
     (ModuleCat.extendScalarsComp f₁₂ f₂₃).inv.app N
         ((ModuleCat.extendScalarsComp f₁₂ f₂₃).hom.app N x) = x := by
-  rw [← ConcreteCategory.comp_apply, (ModuleCat.extendScalarsComp f₁₂ f₂₃).hom_inv_id_app]
-  rfl
+  rw [← ConcreteCategory.comp_apply]
+  simp [(ModuleCat.extendScalarsComp f₁₂ f₂₃).hom_inv_id_app]
 
 /-- **The merge of the two extensions of scalars, taken canonically.**  This is
 `derivedBaseChangeComparison_fst_app_eq_unit_comp_counit` with the abstract merge replaced by the

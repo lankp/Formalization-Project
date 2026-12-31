@@ -11,7 +11,6 @@ public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
 public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation

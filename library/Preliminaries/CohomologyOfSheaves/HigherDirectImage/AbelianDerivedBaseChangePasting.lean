@@ -50,7 +50,6 @@ import Preliminaries.CommutativeAlgebra.UniversalHomeomorphism.Examples.Generati
 import Preliminaries.CommutativeAlgebra.Unramified.Properties
 import Preliminaries.ModulesOnSites.Sites.Cocontinuous.LowerShriekExactness
 import Preliminaries.MoreOnAlgebra.CompleteIntersection.RingMap.Criteria
-import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 import Preliminaries.SetTheory.Cutoff
 import Preliminaries.SetTheory.Topologies.Etale

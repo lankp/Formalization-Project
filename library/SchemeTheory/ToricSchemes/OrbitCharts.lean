@@ -219,8 +219,7 @@ private theorem imagePoint_comp_mem_basicOpen_iff (hW : IsAffineOpen W) (hT : ‚ä
     refine AddMonoidAlgebra.mapDomain_injective (f := S.subtype) Subtype.val_injective ?_
     refine congr($h1 s).trans ?_
     refine (chart i).toFunctionField_injective (((chart i).toFunctionField_appSpec hT s).trans ?_)
-    rw [h, AddMonoidAlgebra.mapDomain_single]
-    rfl
+    exact h.trans (congrArg _ (AddMonoidAlgebra.mapDomain_single ..).symm)
   have h3 := SetLike.ext_iff.1 (g.preimage_basicOpen_eq hg s) (Over.imagePoint (monoidPoint p))
   refine h3.trans ?_
   rw [h2]

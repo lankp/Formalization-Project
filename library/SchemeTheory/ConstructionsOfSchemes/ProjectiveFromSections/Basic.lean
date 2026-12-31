@@ -7,6 +7,7 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 module
 
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.PropertiesOfSchemes.ModuleSectionExtension.Localization
 public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
 public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.ChosenEtaleSite
 public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
@@ -62,6 +63,7 @@ they define glue [Stacks, Tag 01NE].
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
+open DCAG.ModuleSectionExtension (resR)
 
 universe u
 
@@ -72,7 +74,7 @@ variable {X : Scheme.{u}}
 /-- The restriction to `U` of the function on `V` given by a section `a` is the function given by
 the restriction of `a`. -/
 theorem homOfLE_appTop_topIso_inv {U V : X.Opens} (h : U ≤ V) (a : Γ(X, V)) :
-    (X.homOfLE h).appTop (V.topIso.inv a) = U.topIso.inv (resO h a) :=
+    (X.homOfLE h).appTop (V.topIso.inv a) = U.topIso.inv (resR h a) :=
   CategoryTheory.ConcreteCategory.congr_hom
     (DCAG.SectionsToProjectiveSpace.topIso_inv_homOfLE_appTop h) a
 
@@ -148,9 +150,9 @@ theorem span_range_chartRatio (s : Fin (n + 1) → Γ(L, ⊤)) (i : Fin (n + 1))
 def chartTransUnit (s : Fin (n + 1) → Γ(L, ⊤)) (i j : Fin (n + 1)) :
     Γ((nvCover s i ⊓ nvCover s j : X.Opens).toScheme, ⊤)ˣ where
   val := (nvCover s i ⊓ nvCover s j : X.Opens).topIso.inv
-    (resO (inf_le_left : nvCover s i ⊓ nvCover s j ≤ nvCover s i) (ratio s i j))
+    (resR (inf_le_left : nvCover s i ⊓ nvCover s j ≤ nvCover s i) (ratio s i j))
   inv := (nvCover s i ⊓ nvCover s j : X.Opens).topIso.inv
-    (resO (inf_le_right : nvCover s i ⊓ nvCover s j ≤ nvCover s j) (ratio s j i))
+    (resR (inf_le_right : nvCover s i ⊓ nvCover s j ≤ nvCover s j) (ratio s j i))
   val_inv := by
     rw [← map_mul, resO_ratio_mul_resO_ratio]; exact map_one _
   inv_val := by
@@ -160,7 +162,7 @@ def chartTransUnit (s : Fin (n + 1) → Γ(L, ⊤)) (i j : Fin (n + 1)) :
 @[simp] theorem chartTransUnit_val (s : Fin (n + 1) → Γ(L, ⊤)) (i j : Fin (n + 1)) :
     (chartTransUnit s i j : Γ((nvCover s i ⊓ nvCover s j : X.Opens).toScheme, ⊤)) =
       (nvCover s i ⊓ nvCover s j : X.Opens).topIso.inv
-        (resO (inf_le_left : nvCover s i ⊓ nvCover s j ≤ nvCover s i) (ratio s i j)) := rfl
+        (resR (inf_le_left : nvCover s i ⊓ nvCover s j ≤ nvCover s i) (ratio s i j)) := rfl
 
 /-- On `X_{sᵢ} ∩ X_{sⱼ}`, the ratio `sₖ / sᵢ` is `(sⱼ / sᵢ) · (sₖ / sⱼ)`. -/
 theorem chartRatio_agree (s : Fin (n + 1) → Γ(L, ⊤)) (i j : Fin (n + 1)) (k : Fin (n + 1)) :

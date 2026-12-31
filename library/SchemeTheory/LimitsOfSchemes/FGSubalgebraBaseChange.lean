@@ -9,7 +9,6 @@ module
 public import Mathlib.AlgebraicGeometry.Group.Affine
 public import Mathlib.CategoryTheory.Limits.ConcreteCategory.WithAlgebraicStructures
 public import Preliminaries.MoreOnAlgebra.Adequate.FiniteTypeSubalgebras
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackInvertible.Basic
 public import SchemeTheory.LimitsOfSchemes.InvertibleUnconditional
 public import SchemeTheory.LimitsOfSchemes.RestrictPullbackCoherence

@@ -22,10 +22,7 @@ Let `X` be a smooth proper scheme over a field `k` and let `K` be a perfect obje
 `K ≅ Δ_*𝒪_X`,
 
 the derived direct image of the structure sheaf along the diagonal `Δ : X ⟶ X ×_k X`.  This is
-[Stacks, Tag 0G0E], proved as `DCAG.Duality.nonempty_iso_diagonalFourierMukaiKernel` in
-`library/DerivedCategoriesInGeometry/Scheme/DualityForSchemes/IdentityKernelStepThree.lean`; this
-file defines the
-objects in its statement.
+the object in the statement of [Stacks, Tag 0G0E].
 
 ## Main definitions
 
@@ -33,16 +30,6 @@ objects in its statement.
   diagonal of the structure sheaf placed in degree zero; the kernel of the identity functor.
 
 ## Implementation notes
-
-*Which `IsPerfect`.*  The library states [Stacks, Tag 08CM] twice: as
-`DCAG.Cohomology.PerfectComplexes.IsPerfect`, in
-`library/Preliminaries/CohomologyOfSheaves/PerfectComplexes/Defs.lean`, at independent
-space and section universes, and as `AlgebraicGeometry.RingedSpace.IsPerfect`, in
-`library/Preliminaries/CohomologyOfSheaves/PerfectComplexes/BasicProperties.lean`, at a single
-universe.  The first is used here, because
-it is the one `AlgebraicGeometry.perfectDerived` of
-`Scheme/DerivedCategoriesOfVarieties/TransformedDiagonal/Basic.lean` already reads
-for a scheme, and this file's `perfectDerivedObjects` agrees with it.
 
 *The model of the derived categories.*  `HasDerivedCategory.standard` is activated as a local
 instance, as in

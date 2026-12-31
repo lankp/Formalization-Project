@@ -3,7 +3,7 @@ From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistedCohomologyLocalization/CanonicalMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
-this library needs; names of modules.
+this library needs; names of modules and proofs.
 -/
 module
 
@@ -53,10 +53,9 @@ variable {Y : Type u} [TopologicalSpace Y]
 /-- The restriction from an open to itself is the identity on cohomology. -/
 theorem hrestrict_refl (W : Opens Y) (p : ℕ) (G : SheafOfModules.{u} R) :
     Hrestrict R (le_refl W) p G = 𝟙 (Hgroup R W p G) := by
-  have h : secRestrict R (le_refl W) = 𝟙 (secF R W) := by
-    unfold secRestrict
-    rw [show (homOfLE (le_refl W)).op = 𝟙 (op W) from rfl, CategoryTheory.Functor.map_id]
-    rfl
+  have h : secRestrict R (le_refl W) = 𝟙 (secF R W) :=
+    (congrArg (Functor.whiskerLeft _) (CategoryTheory.Functor.map_id _ (op W))).trans
+      (Functor.whiskerLeft_id' _)
   exact (congrArg (fun t : secF R W ⟶ secF R W ↦ (NatTrans.rightDerived t p).app G) h).trans
     (NatTrans.congr_app (NatTrans.rightDerived_id (secF R W) p) G)
 

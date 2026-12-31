@@ -67,7 +67,6 @@ open DCAG.AlgebraicSpace DCAG.Examples.Elliptic DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u})
 
@@ -121,7 +120,7 @@ prime numbers `p n` are pairwise distinct. -/
 theorem dbCoh_pull_primeSkyscraperSum (hp : Function.Injective p) :
     DbCoh x.space ((pull x.hom).obj (primeSkyscraperSum B p)) := by
   have := isTriangulated_dbCoh x.space
-  have := isClosedUnderIsomorphisms_dbCoh x.space
+  have := instIsClosedUnderIsomorphismsDbCoh x.space
   have h₀ : DbCoh x.space (structureDerived x.space) := dbCoh_structureObj x.space
   by_cases h : ∃ n, x.Represents (primeFieldPoint B (p n))
   · obtain ⟨n, hn⟩ := h

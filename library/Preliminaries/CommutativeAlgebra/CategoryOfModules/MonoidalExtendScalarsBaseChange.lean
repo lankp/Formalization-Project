@@ -8,6 +8,7 @@ module
 public import Preliminaries.CommutativeAlgebra.CategoryOfModules.BaseChange
 public import Preliminaries.CommutativeAlgebra.CategoryOfModules.ChangeOfRings
 public import Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalars
+public import Preliminaries.CommutativeAlgebra.CategoryOfModules.MulLeftHom
 
 /-!
 # Tensoring an extension of scalars along a pushout square
@@ -19,8 +20,6 @@ with the multiplications by the elements of `R` and of `A'`.
 
 ## Main definitions
 
-* `ModuleCat.mulLeftHom`: multiplication by an element of an `A`-algebra `R` as an endomorphism of
-  the `A`-module `R`.
 * `ModuleCat.extendScalarsTensorLeftIso`: the isomorphism `R ⊗[A] (A' ⊗[B] X) ≅ S ⊗[B] X`.
 
 ## Main results
@@ -42,18 +41,6 @@ universe u
 noncomputable section
 
 namespace ModuleCat
-
-/-- Multiplication by an element `r` of an `A`-algebra `R`, as an endomorphism of the `A`-module
-`R`. -/
-def mulLeftHom (A : Type u) {R : Type u} [CommRing A] [CommRing R] [Algebra A R] (r : R) :
-    ModuleCat.of A R ⟶ ModuleCat.of A R :=
-  ModuleCat.ofHom (LinearMap.mulLeft A r)
-
-/-- The endomorphism `mulLeftHom A r` of the `A`-module `R` sends `x` to `r * x`. -/
-@[simp]
-lemma mulLeftHom_apply (A : Type u) {R : Type u} [CommRing A] [CommRing R] [Algebra A R]
-    (r x : R) : mulLeftHom A r x = r * x :=
-  rfl
 
 /-- The isomorphism between the extension of scalars along a composite and the composite of the
 extensions sends `s ⊗ (t ⊗ m)` to `(s t) ⊗ m`. -/

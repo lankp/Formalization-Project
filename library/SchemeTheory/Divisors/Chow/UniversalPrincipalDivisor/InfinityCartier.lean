@@ -15,62 +15,20 @@ public import Mathlib.AlgebraicGeometry.AffineSpace
 public import Mathlib.Algebra.MvPolynomial.Equiv
 
 /-!
-# The infinity divisor of `ℙ¹_S` is an effective Cartier divisor
-
-Let `S` be a scheme and `D_∞ ⊆ ℙ¹_S` the infinity divisor, the closed subscheme cut out by the
-kernel ideal sheaf of the infinity section. This file proves that `D_∞` is an effective Cartier
-divisor, which together with
-`DCAG.Chow.lineZeroDivisor_isEffectiveCartierDivisor` completes the Cartier half of Tag 02RQ
-part (3).
-
-The zero-divisor statement does not transport to this one. The affine chart
-`DCAG.Chow.affineChart` of `ℙ¹_S` is the base change of the *first* chart of the two-chart
-gluing of `ℙ¹_ℤ`, and `D_∞` is the unit ideal there
-(`DCAG.Chow.lineInfinityDivisor_ideal_comap_affineChart`), so that chart records nothing about
-the support of `D_∞`; and there is no automorphism of `ℙ¹_ℤ` exchanging the two charts in this
-development. What is needed instead is the *second* chart, and that is what this file adds:
-`DCAG.Chow.affineYChart`, the base change of `AlgebraicGeometry.projectiveLineYChart` along
-the terminal morphism of `S`.
-
-Both charts of `ℙ¹_ℤ` have the same source `Spec ℤ[T]`, so the second chart of `ℙ¹_S` is an open
-immersion of the *same* scheme
-`DCAG.AlgebraicGeometry.GenericPointDecomposition.affineLineOver S` with the *same* coordinate
-`DCAG.Chow.affineCoordinate S`. Consequently nothing about nonzerodivisors has to be redone:
-`DCAG.Chow.exists_affineOpens_isRegular_affineCoordinate` applies to the second chart
-verbatim, and the only new work is the local equation of `D_∞` on it. That equation is the
-computation of `DCAG.Chow.zeroDivisor_ideal_comap_affineChart` with the second chart in place
-of the first, and it is available because the point `∞` of `ℙ¹_ℤ` is the origin of the second
-chart exactly as `0` is the origin of the first: both are
-`DCAG.Chow.integralAffineZeroSection`, read in the respective chart.
+# The second affine chart of the relative projective line
 
 ## Main definitions
 
-* `DCAG.Chow.affineYChart`: the second affine chart `𝔸¹_S ⟶ ℙ¹_S`, the base change of the
-  second chart of the two-chart gluing of `ℙ¹_ℤ`.
+* `DCAG.Chow.affineYChart`: the morphism `𝔸¹_S ⟶ ℙ¹_S` onto the second chart.
 
-## Implementation notes
+## Main results
 
-The chain of lemmas mirrors the first chart one for one — `DCAG.Chow.affineYChart_comp`,
-`DCAG.Chow.isPullback_affineYChart`, `DCAG.Chow.isOpenImmersion_affineYChart`,
-`DCAG.AlgebraicGeometry.GenericPointDecomposition.affineLineConstantSection_comp_affineYChart`,
-`DCAG.Chow.comap_lineInfinityDivisor_affineYChart` — because
-`DCAG.AlgebraicGeometry.GenericPointDecomposition.affineLineConstantSection` and
-`DCAG.Chow.ker_ideal_top_integralAffineZeroSection` are already stated for an arbitrary point
-of `𝔸¹_ℤ` and are reused unchanged.
-
-The criterion is applied in the form
-`DCAG.Divisors.isEffectiveCartierDivisor_of_forall_exists_affineOpen`, which asks for a
-principal-on-a-nonzerodivisor presentation around *every* point of `ℙ¹_S`. Away from the second
-chart there is nothing to do: the support of `D_∞` is the image of the infinity section, which
-factors through that chart, so
-`DCAG.Divisors.exists_affineOpen_ideal_eq_span_of_notMem_support` applies there.
+* `DCAG.Chow.isPullback_affineYChart`: it is the base change of the second chart of `ℙ¹_ℤ`.
+* `DCAG.Chow.isOpenImmersion_affineYChart`: it is an open immersion.
 
 ## References
 
 * [Stacks Project, Tag 02RQ](https://stacks.math.columbia.edu/tag/02RQ)
-* [Stacks Project, Tag 01WR](https://stacks.math.columbia.edu/tag/01WR)
-* [Stacks Project, Tag 01WS](https://stacks.math.columbia.edu/tag/01WS)
-* [Stacks Project, Tag 01JE](https://stacks.math.columbia.edu/tag/01JE)
 -/
 
 @[expose] public noncomputable section

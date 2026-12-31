@@ -295,17 +295,14 @@ private theorem isIso_homEquiv_symm_of_ulift {R S : Type k} [CommRing R] [CommRi
     IsIso (((ModuleCat.extendRestrictScalarsAdj φ).homEquiv
       (ModuleCat.of R (ULift.{t} R)) (ModuleCat.of S (ULift.{t} S))).symm g) := by
   let := φ.toAlgebra
-  let d' : ULift.{t} S →ₗ[S]
-      (ModuleCat.extendScalars φ).obj (ModuleCat.of R (ULift.{t} R)) := {
+  let d' : ULift.{t} S →ₗ[S] (ModuleCat.extendScalars φ).obj (ModuleCat.of R (ULift.{t} R)) := {
     toFun := fun s ↦ s.down ⊗ₜ (ULift.up (1 : R))
     map_add' := fun s t ↦ TensorProduct.add_tmul _ _ _
     map_smul' := fun a s ↦ rfl }
-  have hR : ∀ s : ULift.{t} S,
-      (((ModuleCat.extendRestrictScalarsAdj φ).homEquiv
+  have hR : ∀ s : ULift.{t} S, (((ModuleCat.extendRestrictScalarsAdj φ).homEquiv
         (ModuleCat.of R (ULift.{t} R)) (ModuleCat.of S (ULift.{t} S))).symm g)
           (s.down ⊗ₜ (ULift.up (1 : R))) = s := fun s ↦ by
-    refine (extendRestrictScalarsAdj_homEquiv_symm_tmul φ _ _ g s.down
-      (ULift.up (1 : R))).trans ?_
+    refine (extendRestrictScalarsAdj_homEquiv_symm_tmul φ _ _ g s.down (ULift.up (1 : R))).trans ?_
     apply ULift.down_injective
     exact (congrArg (s.down * ·)
       ((hg (ULift.up (1 : R))).trans (map_one φ))).trans (mul_one s.down)
@@ -352,7 +349,7 @@ private theorem siteEvaluation_preservesColimits_of_bot (hX : X.J = ⊥) (U : X.
 private theorem baseChangeNat_isIso_coproduct (hX : X.J = ⊥)
     {U V : X.C} (f : U ⟶ V) (I : Type (max w m))
     (P : _root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
-    (ι : ∀ _ : I, _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+    (ι : ∀ _ : I, _root_.SheafOfModules.uliftForPresentation.{u, v, w, w, m}
       (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ⟶ P)
     (hP : IsColimit (Cofan.mk P ι)) :
     IsIso ((baseChangeNat X f).app P) := by
@@ -451,8 +448,8 @@ private noncomputable def sliceRingedSite (V : X.C) : RingedSite.{max u v,v,w} w
 private theorem sliceRingedSite_J_eq_bot (hX : X.J = ⊥) (V : X.C) :
     (sliceRingedSite X V).J = ⊥ := by
   dsimp [sliceRingedSite]
-  rw [hX, botTopologyOver]
-  rfl
+  rw [hX]
+  exact (botTopologyOver ..)
 
 private theorem canonicalMap_isIso_of_isQuasicoherent
     (hX : X.J = ⊥) (hF : F.IsQuasicoherentOnSite) {U V : X.C} (f : U ⟶ V) :
@@ -576,16 +573,16 @@ private theorem isIso_cokernelDesc_of_exact (hX : X.J = ⊥) {T : X.C} (hT : IsT
       (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
     [HasCoproduct fun _ : K ↦ _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
       (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
-    (a : (∐ fun _ : K ↦ _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+    (a : (∐ fun _ : K ↦ _root_.SheafOfModules.uliftForPresentation.{u, v, w, w, m}
         (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) ⟶
-      ∐ fun _ : I ↦ _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+      ∐ fun _ : I ↦ _root_.SheafOfModules.uliftForPresentation.{u, v, w, w, m}
         (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
-    (b : (∐ fun _ : I ↦ _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+    (b : (∐ fun _ : I ↦ _root_.SheafOfModules.uliftForPresentation.{u, v, w, w, m}
         (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) ⟶ M)
     (hab : a ≫ b = 0)
-    (hex : Function.Exact ((siteEvaluation.{u,v,w,m} X (Opposite.op T)).map a).hom
-      ((siteEvaluation.{u,v,w,m} X (Opposite.op T)).map b).hom)
-    (hb : Function.Surjective ((siteEvaluation.{u,v,w,m} X (Opposite.op T)).map b).hom) :
+    (hex : Function.Exact ((siteEvaluation.{u, v, w, m} X (Opposite.op T)).map a).hom
+      ((siteEvaluation.{u, v, w, m} X (Opposite.op T)).map b).hom)
+    (hb : Function.Surjective ((siteEvaluation.{u, v, w, m} X (Opposite.op T)).map b).hom) :
     IsIso (cokernel.desc a b hab) := by
   let E := siteEvaluation.{u,v,w,m} X (Opposite.op T)
   let g : cokernel a ⟶ M := cokernel.desc a b hab
@@ -632,7 +629,11 @@ private theorem map_sigmaDesc_terminalSectionHom (T : X.C) (hT : IsTerminal T)
     (Sigma.ι_comp_desc (fun i ↦ terminalSectionHom X T hT M (s i)) i)).trans
       (terminalSectionHom_app X T hT M (s i))
 
-private theorem presentation_of_baseChange_isIso (hX : X.J = ⊥)
+private theorem presentation_of_baseChange_isIso_of_hasColimits (hX : X.J = ⊥)
+    [HasWeakSheafify X.J AddCommGrpCat.{max w m}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{max w m}]
+    [∀ J : Type (max m w), HasColimitsOfShape (Discrete J)
+      (_root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
     (T : X.C) (hT : IsTerminal T)
     (M : _root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (hM : ∀ (U : X.C), IsIso ((baseChangeNat X (hT.from U)).app M)) :
@@ -646,17 +647,6 @@ private theorem presentation_of_baseChange_isIso (hX : X.J = ⊥)
       ∃ (a : Q ⟶ P) (b : P ⟶ M) (hab : a ≫ b = 0),
         Nonempty (IsColimit (CokernelCofork.ofπ b hab)) := by
   classical
-  let : HasWeakSheafify X.J AddCommGrpCat.{max w m} := by rw [hX]; infer_instance
-  let : X.J.WEqualsLocallyBijective AddCommGrpCat.{max w m} := by
-    rw [hX]
-    exact botWEqualsLocallyBijective
-  have : ∀ J : Type (max m w), HasColimitsOfShape (Discrete J)
-      (PresheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) :=
-    fun J ↦ PresheafOfModules.hasColimitsOfShape _ _
-  have : ∀ J : Type (max m w), HasColimitsOfShape (Discrete J)
-      (_root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :=
-    fun J ↦
-      SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf _ _
   let A := _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
     (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
   let I := M.val.obj (Opposite.op T)
@@ -685,6 +675,33 @@ private theorem presentation_of_baseChange_isIso (hX : X.J = ⊥)
       (asIso (cokernel.desc a b hab))
   exact ⟨I, K, P, Q, Sigma.ι _, Sigma.ι _, ⟨coproductIsCoproduct _⟩,
     ⟨coproductIsCoproduct _⟩, a, b, hab, ⟨hc⟩⟩
+
+private theorem presentation_of_baseChange_isIso (hX : X.J = ⊥)
+    (T : X.C) (hT : IsTerminal T)
+    (M : _root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    (hM : ∀ (U : X.C), IsIso ((baseChangeNat X (hT.from U)).app M)) :
+    ∃ (I K : Type (max w m))
+      (P Q : _root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+      (ι : ∀ _ : I, _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+        (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ⟶ P)
+      (κ : ∀ _ : K, _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+        (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ⟶ Q),
+      Nonempty (IsColimit (Cofan.mk P ι)) ∧ Nonempty (IsColimit (Cofan.mk Q κ)) ∧
+      ∃ (a : Q ⟶ P) (b : P ⟶ M) (hab : a ≫ b = 0),
+        Nonempty (IsColimit (CokernelCofork.ofπ b hab)) := by
+  classical
+  let : HasWeakSheafify X.J AddCommGrpCat.{max w m} := by rw [hX]; infer_instance
+  let : X.J.WEqualsLocallyBijective AddCommGrpCat.{max w m} := by
+    rw [hX]
+    exact botWEqualsLocallyBijective
+  have : ∀ J : Type (max m w), HasColimitsOfShape (Discrete J)
+      (PresheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) :=
+    fun J ↦ PresheafOfModules.hasColimitsOfShape _ _
+  have : ∀ J : Type (max m w), HasColimitsOfShape (Discrete J)
+      (_root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :=
+    fun J ↦
+      SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf _ _
+  exact presentation_of_baseChange_isIso_of_hasColimits X hX T hT M hM
 
 /-- A module sheaf on a chaotic site is quasi-coherent precisely when its
 canonical base-change maps are isomorphisms. -/

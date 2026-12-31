@@ -62,7 +62,8 @@ MATHLIB = {'Mathlib', 'Batteries', 'Lean', 'Std', 'Init', 'Qq', 'Aesop', 'Plausi
 NOTICES = tuple(f'/-\n{x} AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit '
                 for x in ('From', 'Added to'))
 # The whole notice: the origin and the licence.  A file `From` AxiomMath also says who changed it.
-NOTICE = re.compile(r'/-\n(?:From|Added to) AxiomMath/Stacks \(\S+\), commit \w+[^\n]*:\n\S+\.lean\b'
+# A long path is broken after a `/`.
+NOTICE = re.compile(r'/-\n(?:From|Added to) AxiomMath/Stacks \(\S+\), commit \w+[^\n]*:\n(?:\S+/\n)*\S+\.lean\b'
                     r'(?:(?!-/).)*Released under Apache 2\.0 license', re.S)
 # Build warnings without a linter name, by the words of their message.
 MESSAGES = [('designed for use with the module system', 'module-system-import'),
@@ -354,6 +355,8 @@ def self_test():
     axiom = SELF_FILES['library/Ax/A.lean']
     cases += [('a taken file that does not say it was changed', {'library/Ax/A.lean': axiom.replace('Changed', 'Read')},
                {'taken': 1}),
+              ('a taken file whose path is broken', {'library/Ax/A.lean': axiom.replace('S/A.lean', 'S/\nA.lean')}, {}),
+              ('a taken file with half its path', {'library/Ax/A.lean': axiom.replace('S/A.lean', 'S/')}, {'taken': 1}),
               ('a taken file without its origin', {'library/Ax/A.lean': axiom.replace('S/A.lean\n', '')}, {'taken': 1}),
               ('a taken file without its notice', {'library/Ax/A.lean': axiom[axiom.index('module'):]},
                {'header': 1, 'module-docstring': 1, 'root-import': 1, 'layer': 1}),

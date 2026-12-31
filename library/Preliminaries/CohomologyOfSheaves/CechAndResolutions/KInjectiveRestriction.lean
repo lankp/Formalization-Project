@@ -24,8 +24,7 @@ public import Mathlib.CategoryTheory.Functor.Derived.RightDerived
 public import Mathlib.Geometry.RingedSpace.OpenImmersion
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.PullbackPushforwardAdjunction
 public import Preliminaries.HomologicalAlgebra.Abelian.Basic
-public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
+public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
 import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
 import Preliminaries.CohomologyOfSheaves.RelativeMayerVietoris.OpenImmersionPullback
 import Preliminaries.Injectives.Spaltenstein.RightDerivedFunctor
@@ -85,7 +84,8 @@ attribute [local implicit_reducible] CategoryTheory.Functor.sheafPushforwardCont
 noncomputable def pushforwardSquareIso {X Y U V : RingedSpace.{u, u}} (f : X ⟶ Y) (i : U ⟶ X)
     (j : V ⟶ Y) (g : U ⟶ V) (w : i ≫ f = g ≫ j) :
     modulePushforward i ⋙ modulePushforward f ≅ modulePushforward g ⋙ modulePushforward j :=
-  (pushforwardComp i f).symm ≪≫ eqToIso (congrArg pushforward w) ≪≫ pushforwardComp g j
+  modulePushforwardComp i f ≪≫ eqToIso (congrArg modulePushforward w) ≪≫
+    (modulePushforwardComp g j).symm
 
 /-- The base change map `j^* f_* ⟶ g_* i^*` of a commutative square of ringed spaces.  It
 corresponds to `f_* ⟶ f_* i_* i^* ≅ j_* g_* i^*` under the adjunction of `j^*` and `j_*`. -/

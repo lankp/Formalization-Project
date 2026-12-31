@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
 import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
@@ -69,8 +68,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 universe u
 
 namespace DCAG.AlgebraicSpace
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {W V : AlgebraicSpaces B S hS}
 

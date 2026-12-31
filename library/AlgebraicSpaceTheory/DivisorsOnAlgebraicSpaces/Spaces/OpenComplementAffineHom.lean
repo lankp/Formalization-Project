@@ -21,7 +21,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.FinitePresentationSections
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.LocalGeneration
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SitesAndSheaves.Localization.RingedSiteLocalization
 public import SchemeTheory.Descent.AffineOpenEtaleLocal
 public import SchemeTheory.GroupoidSchemes.IdealSheafComap

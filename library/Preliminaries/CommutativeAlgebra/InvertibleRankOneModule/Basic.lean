@@ -74,7 +74,7 @@ the rank-`r` twin of `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_iff`
 a
 rank). The two classes it compares are the one the invertibility results are stated over
 (`DCAG.InvertibleRankOneScheme.isInvertibleModule_iff_isFiniteLocallyFreeOfRank_one`) and the
-one `AlgebraicGeometry.tilde_isFiniteLocallyFreeOfRank_iff` is stated over. The rank-`r`
+one `AlgebraicGeometry.isFiniteLocallyFreeOfRank_tilde_iff` is stated over. The rank-`r`
 transport exists today only as a `private`, one-directional lemma
 (`moduleSpecΓ_isFiniteLocallyFreeOfRank` in
 `StacksFrontier/AlgebraicGeometry/FiniteLocallyFreeNorm/Basic.lean`), so it cannot be used from

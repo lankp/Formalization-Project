@@ -371,8 +371,8 @@ theorem isPullback_mapOfPullbackSquare (B : BigFppfSite.{u}) (S : Scheme.{u})
     · apply (Q.sections T.unop).injective
       rw [sections_mapOfPullbackSquare, Equiv.apply_symm_apply, hr]
     · apply yonedaEquiv.symm.injective
-      rw [P.baseMap_spec, Equiv.apply_symm_apply, hb']
-      rfl
+      rw [P.baseMap_spec, Equiv.apply_symm_apply]
+      exact congrArg (·.hom) hb'
 
 end FinitePartPresheaf
 

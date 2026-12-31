@@ -20,7 +20,7 @@ None depends on `sorryAx`: the tree has no `sorry`.
 #print axioms DCAG.CategoricalPreliminaries.Trinatural.isIso_app_zero
 #print axioms DCAG.CategoricalPreliminaries.Trinatural.isIso_app_of_distinguished
 #print axioms DCAG.CategoricalPreliminaries.Trinatural.isoLocus_isTriangulated
-#print axioms DCAG.CategoricalPreliminaries.Trinatural.isoLocus_isClosedUnderIsomorphisms
+#print axioms DCAG.CategoricalPreliminaries.Trinatural.instIsClosedUnderIsomorphismsIsoLocus
 -- Audit: the Type-valued `IsCompact` is uninhabited
 -- (`library/TriangulatedCategories/Generation/CompactnessRefutation.lean`):
 #print axioms DCAG.CategoricalPreliminaries.not_isCompact_of_hasZeroObject
@@ -35,7 +35,7 @@ None depends on `sorryAx`: the tree has no `sorry`.
 #print axioms DCAG.CategoricalPreliminaries.Adjunction.bijective_postcomp_sigmaComparison
 #print axioms DCAG.CategoricalPreliminaries.Adjunction.preservesColimitsOfShape_of_detects
 #print axioms
-    DCAG.CategoricalPreliminaries.Adjunction.left_adjoint_additive_of_pretriangulated
+    DCAG.CategoricalPreliminaries.Adjunction.additive_leftAdjoint_of_pretriangulated
 #print axioms
     DCAG.CategoricalPreliminaries.Adjunction.preservesColimitsOfShape_of_isCompactAb
 #print axioms
@@ -83,7 +83,7 @@ None depends on `sorryAx`: the tree has no `sorry`.
 #print axioms CategoryTheory.IsPullback.exists_cube_of_factorizations
 #print axioms CategoryTheory.Functor.isIso_map_iff_of_isZero_iff
 #print axioms DCAG.CategoricalPreliminaries.constPullPushData
-#print axioms DCAG.CategoricalPreliminaries.constPullPushData_isIso_theta
+#print axioms DCAG.CategoricalPreliminaries.instConstPullPushDataIsIsoTheta
 -- GL26 Remark 7.23 (`TriangulatedCategories/Mates/BaseChange.lean`,
 -- `…/Mates/AdjointTriple.lean`):
 #print axioms DCAG.CategoricalPreliminaries.PullPushData.tfae_conj
@@ -209,7 +209,7 @@ example (S : Type) [CategoryTheory.Category.{0} S] (C : Type) [CategoryTheory.Ca
 #print axioms DCAG.CategoricalPreliminaries.Trans.forget
 #print axioms DCAG.CategoricalPreliminaries.Trans.forget_map₂_injective
 #print axioms DCAG.CategoricalPreliminaries.Trans.TwoCellData.eq_ofBicategory
-#print axioms DCAG.CategoricalPreliminaries.Trans.TwoCellData.ofBicategory_isOverCat
+#print axioms DCAG.CategoricalPreliminaries.Trans.TwoCellData.isOverCat_ofBicategory
 #print axioms DCAG.CategoricalPreliminaries.Trans.TwoCellData.isBicategory_ofBicategory
 #print axioms DCAG.CategoricalPreliminaries.Trans.TwoCellData.isBicategory_of_isOverCat
 #print axioms
@@ -224,7 +224,7 @@ example (S : Type) [CategoryTheory.Category.{0} S] (C : Type) [CategoryTheory.Ca
 -- (`library/TriangulatedCategories/TwoCategory/Triangulated.lean`):
 #print axioms DCAG.CategoricalPreliminaries.Triang.instBicategory
 #print axioms DCAG.CategoricalPreliminaries.Triang.forget
-#print axioms DCAG.CategoricalPreliminaries.Triang.forget_faithful
+#print axioms DCAG.CategoricalPreliminaries.Triang.forget_map₂_injective
 #print axioms DCAG.CategoricalPreliminaries.Triang.adjunctionOfCommShift
 #print axioms DCAG.CategoricalPreliminaries.Triang.Adjunction.toCat
 #print axioms DCAG.CategoricalPreliminaries.Triang.isAdjunctionInTriang_iff
@@ -256,8 +256,8 @@ example (S : Type) [CategoryTheory.Category.{0} S] (C : Type) [CategoryTheory.Ca
     DCAG.CategoricalPreliminaries.Bicategorical.exists_adjunction_unit_eq_and_counit_eq
 #print axioms DCAG.CategoricalPreliminaries.Triang.twist_and_unitsComparisonIso_spec
 #print axioms DCAG.CategoricalPreliminaries.Triang.unitsComparison_τ
-#print axioms DCAG.CategoricalPreliminaries.Adjunction.twist_commShift
-#print axioms DCAG.CategoricalPreliminaries.Adjunction.unitsComparison_commShift
+#print axioms DCAG.CategoricalPreliminaries.Adjunction.instCommShiftTwist
+#print axioms DCAG.CategoricalPreliminaries.Adjunction.instCommShiftUnitsComparison
 -- GL26 Lemmas 7.4, 7.6, 7.9 in a bicategory and in `Triang`
 -- (`library/TriangulatedCategories/Mates/Bicategory.lean`):
 #print axioms DCAG.CategoricalPreliminaries.Bicategorical.mateEquiv_eq_iff_unitSquare
@@ -547,9 +547,9 @@ example (X : DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 1}) :
 #print axioms ModuleCat.nonempty_restrictScalars_self_iso_quotSMulTop
 #print axioms RingHom.ker_eq_span_natCast_of_zmodEquiv
 #print axioms AlgebraicGeometry.Scheme.intRingEquivΓTerminal
-#print axioms AlgebraicGeometry.isClosedImmersion_terminal_from_spec_zmod
-#print axioms AlgebraicGeometry.isIntegral_terminal
-#print axioms AlgebraicGeometry.isNoetherian_terminal
+#print axioms AlgebraicGeometry.instIsClosedImmersionTerminalFromSpecZmod
+#print axioms AlgebraicGeometry.instIsIntegralTerminal
+#print axioms AlgebraicGeometry.instIsNoetherianTerminal
 #print axioms AlgebraicGeometry.topologicalKrullDim_terminal
 #print axioms CategoryTheory.Iso.nsmul_id_eq_zero_iff
 #print axioms CategoryTheory.Iso.isIso_nsmul_id_iff
@@ -823,10 +823,10 @@ example (X : DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 1}) :
 #print axioms CategoryTheory.shiftFunctorCompIsoId_inv_app_comp_shift
 #print axioms CategoryTheory.shiftFunctorSignedCommShift
 #print axioms CategoryTheory.isTriangulated_shiftFunctor
-#print axioms CategoryTheory.commShift_shiftAdjunction
+#print axioms CategoryTheory.instCommShiftShiftAdjunction
 -- (`library/Preliminaries/DerivedCategories/Shift/SignedShiftComparison.lean`)
-#print axioms CategoryTheory.Functor.commShift_commShiftIso_hom
-#print axioms CategoryTheory.Functor.commShift_flipObjShiftIso
+#print axioms CategoryTheory.Functor.instCommShiftCommShiftIsoHom
+#print axioms CategoryTheory.Functor.instCommShiftFlipObjShiftIso
 -- (`library/Preliminaries/CommutativeAlgebra/Module/HomQuotientPow.lean`)
 #print axioms IsDiscreteValuationRing.length_linearMap_quotient_pow'
 #print axioms IsDiscreteValuationRing.length_linearMap_quotient_pow
@@ -839,7 +839,6 @@ example (X : DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 1}) :
 -- (`library/Preliminaries/HomologicalAlgebra/ShortComplex/ModuleCatHomology.lean`):
 #print axioms CategoryTheory.ShortComplex.annihilator_X₂_le_annihilator_homology
 -- (`library/SchemeTheory/Schemes/Modules/Sheaf.lean`):
-#print axioms AlgebraicGeometry.Scheme.Modules.globalSections
 -- (`library/SchemeTheory/PropertiesOfSchemes/Noetherian.lean`):
 #print axioms AlgebraicGeometry.isNoetherianRing_of_isOpenImmersion_spec
 #print axioms AlgebraicGeometry.Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact
@@ -1054,7 +1053,7 @@ example (X : DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 1}) :
 #print axioms DCAG.WeakApproximability.isCompactAb_of_retract
 #print axioms DCAG.WeakApproximability.isCompactAb_of_mem_triangEnvelope
 -- `library/TriangulatedCategories/WeakApproximability/Bounds.lean`
-#print axioms DCAG.WeakApproximability.exists_factor_step
+#print axioms DCAG.WeakApproximability.exists_factorization_le_sub_one
 #print axioms DCAG.WeakApproximability.le_of_distTriang_of_eq_comp
 #print axioms DCAG.WeakApproximability.compactlyGenerated_le_of_le
 #print axioms DCAG.WeakApproximability.le_compactlyGenerated_of_le

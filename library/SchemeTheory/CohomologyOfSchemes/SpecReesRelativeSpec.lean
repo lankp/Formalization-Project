@@ -3,7 +3,7 @@ From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FormalFunctions/SpecReesRelativeSpec.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
-this library needs; names of modules.
+this library needs; names of modules and proofs.
 -/
 module
 
@@ -107,8 +107,8 @@ def isoOfSectionsIso (e : A.sections ⊤ ≅ B.sections ⊤)
       refine Under.UnderMorphism.ext (Sheaf.hom_ext (hom_ext_app_top A ?_))
       change (algebraHom A B he).right.hom.app (op ⊤) ≫
         (algebraHom B A he').right.hom.app (op ⊤) = _
-      rw [algebraHom_right_app_top, algebraHom_right_app_top, e.hom_inv_id]
-      rfl
+      exact (congrArg₂ (· ≫ ·) (algebraHom_right_app_top A B he)
+        (algebraHom_right_app_top B A he')).trans e.hom_inv_id
     inv_hom_id := by
       refine Under.UnderMorphism.ext (Sheaf.hom_ext (hom_ext_app_top B ?_))
       change (algebraHom B A he').right.hom.app (op ⊤) ≫

@@ -38,8 +38,6 @@ The canonical morphism `(f_* M)[0] ⟶ Rf_* (M[0])` is an isomorphism.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

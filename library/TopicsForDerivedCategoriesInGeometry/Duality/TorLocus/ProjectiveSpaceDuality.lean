@@ -62,8 +62,6 @@ open DCAG.AlgebraicSpace
 open DCAG.AlgebraicGeometry.ProjTwistTensorPow (twistOver)
 open DCAG.Duality
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 section Scheme
 
 variable (n : ℕ)

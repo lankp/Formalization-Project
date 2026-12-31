@@ -60,7 +60,6 @@ universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y Z : AlgebraicSpaces B S hS}
 
-attribute [local instance 5000] SheafOfModules.instAbelian in
 /-- The module `𝒢 ⊕ 𝒪_X` is of finite presentation when `𝒢` is. -/
 theorem isFinitePresentationOnSite_addUnit (X : AlgebraicSpaces B S hS)
     (G : Modules.{u, u} B S hS X.1 X.2) (hG : SheafOfModules.IsFinitePresentationOnSite G) :

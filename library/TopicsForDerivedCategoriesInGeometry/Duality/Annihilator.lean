@@ -51,7 +51,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {V X : AlgebraicSpaces B S hS} (v : V ⟶ X)
@@ -82,7 +81,7 @@ theorem exists_annihilator {P E : D B S hS X} (hP : AlgebraicSpace.IsPseudoCoher
   have hRV : IsZero ((pull v).obj R) :=
     isZero_pull_sheafHomObj_of_isEtale v (isEtale_of_isOpenImmersion B S hS hv) P hEV
   let c : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
-    ⟨structureObj X, Dqc_structureObj X⟩
+    ⟨structureObj X, dqc_structureObj X⟩
   let Rq : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 := ⟨R, hRqc⟩
   have hc : IsCompactObject.{u} c :=
     (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs c).2 (isPerfect_unit X)

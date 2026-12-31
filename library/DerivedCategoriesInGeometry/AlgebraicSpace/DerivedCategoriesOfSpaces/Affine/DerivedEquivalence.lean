@@ -59,7 +59,6 @@ namespace DCAG.AlgebraicSpace.Affine
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (U : BigFppfOver B S hS)
   [IsAffine ((toScheme B S hS).obj U)]
@@ -205,7 +204,7 @@ theorem nonempty_homology_iso
       Nonempty ((DerivedCategory.homologyFunctor
           (Space.Modules.{u, u} B S hS (space U).1 (space U).2) i).obj E ≅
         (associated U).obj ((DerivedCategory.homologyFunctor _ i).obj M)) := by
-  have hE : Dqc (space U) E := Dqc_of_iso e (dqc_derivedAssociated U M)
+  have hE : Dqc (space U) E := dqc_of_iso e (dqc_derivedAssociated U M)
   have := (isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit U).2.1 M
   exact ⟨⟨(DerivedCategory.homologyFunctor _ i).mapIso
       (asIso ((derivedAssociatedAdjunction U).unit.app M) ≪≫ (derivedSections U).mapIso e)⟩,

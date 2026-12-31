@@ -74,7 +74,6 @@ open scoped TensorProduct
 universe u v
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace DCAG.AlgebraicSpace
 

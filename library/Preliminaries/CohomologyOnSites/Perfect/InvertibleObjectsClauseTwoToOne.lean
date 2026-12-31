@@ -140,6 +140,30 @@ end ProductDecomposition
 
 /-! ### The assembly -/
 
+/-- The derived tensor product of two `ℤ`-indexed coproducts is the coproduct of the diagonal terms
+if the other terms vanish. -/
+def sigmaTensorSigmaIso [HasCoproducts.{u} (DerivedCategory (Mod X.O))]
+    (S T : ℤ → DerivedCategory (Mod X.O))
+    (hoff : letI := derivedMonoidal X.O
+      ∀ n m : ℤ, m ≠ n → IsZero (MonoidalCategory.tensorObj (S n) (T m))) :
+    letI := derivedMonoidal X.O
+    MonoidalCategory.tensorObj (∐ S) (∐ T) ≅
+      ∐ fun n : ℤ => MonoidalCategory.tensorObj (S n) (T n) :=
+  letI := derivedMonoidal X.O
+  sigmaDerivedTensorRightIso.{u, d} X.O (∐ T) S ≪≫
+    HasColimit.isoOfNatIso
+      (G := Discrete.functor fun n : ℤ => ∐ fun m : ℤ => MonoidalCategory.tensorObj (S n) (T m))
+      (Discrete.natIso fun n =>
+        sigmaDerivedTensorLeftIso.{u, d} X.O (S n.as) T) ≪≫
+    (sigmaSigmaIso (fun _ : ℤ => ℤ)
+      (fun n m => MonoidalCategory.tensorObj (S n) (T m))) ≪≫
+    Sigma.whiskerEquiv
+      (f := fun p : (_ : ℤ) × ℤ => MonoidalCategory.tensorObj (S p.1) (T p.2))
+      (g := fun p : ℤ × ℤ => MonoidalCategory.tensorObj (S p.1) (T p.2))
+      (Equiv.sigmaEquivProd ℤ ℤ) (fun _ => Iso.refl _) ≪≫
+    sigmaIsoOfIsZeroOffDiagonal
+      (fun n m => MonoidalCategory.tensorObj (S n) (T m)) hoff
+
 /-- **The assembly of the implication `(2) ⟹ (1)` of Stacks 0FPY.**  Let `O = ∏_n O_n` be a
 locally finite direct product decomposition of the structure sheaf of a ringed site, let `L n` and
 `L' n` be `O_n`-modules for each `n`, and suppose that for each `n` the `n`-th diagonal term is
@@ -175,27 +199,13 @@ theorem isInvertibleObject_sigma_of_diagonalIso (D : ProductDecomposition X)
   set T : ℤ → DerivedCategory (Mod X.O) := fun m =>
     (DerivedCategory.singleFunctor (Mod X.O) (-m)).obj ((D.toOMod m).obj (L' m)) with hT
   -- the off-diagonal terms vanish
-  have hoff : ∀ n m : ℤ, m ≠ n →
-      IsZero (MonoidalCategory.tensorObj (S n) (T m)) := by
+  have hoff : ∀ n m : ℤ, m ≠ n → IsZero (MonoidalCategory.tensorObj (S n) (T m)) := by
     intro n m hmn
     exact isZero_derivedTensorSingle_shift.{u, d} X.O _ _ n (-m)
       (D.isZero_derivedTensor_toOMod_of_ne.{u, d} hmn (L n) (L' m))
   -- the chain of identifications
   have e : MonoidalCategory.tensorObj (∐ S) (∐ T) ≅ 𝟙_ (DerivedCategory (Mod X.O)) :=
-    sigmaDerivedTensorRightIso.{u, d} X.O (∐ T) S ≪≫
-      HasColimit.isoOfNatIso
-        (G := Discrete.functor fun n : ℤ => ∐ fun m : ℤ => MonoidalCategory.tensorObj (S n) (T m))
-        (Discrete.natIso fun n =>
-          sigmaDerivedTensorLeftIso.{u, d} X.O (S n.as) T) ≪≫
-      (sigmaSigmaIso (fun _ : ℤ => ℤ)
-        (fun n m => MonoidalCategory.tensorObj (S n) (T m))) ≪≫
-      Sigma.whiskerEquiv
-        (f := fun p : (_ : ℤ) × ℤ => MonoidalCategory.tensorObj (S p.1) (T p.2))
-        (g := fun p : ℤ × ℤ => MonoidalCategory.tensorObj (S p.1) (T p.2))
-        (Equiv.sigmaEquivProd ℤ ℤ) (fun _ => Iso.refl _) ≪≫
-      sigmaIsoOfIsZeroOffDiagonal
-        (fun n m => MonoidalCategory.tensorObj (S n) (T m)) hoff ≪≫
-      HasColimit.isoOfNatIso
+    sigmaTensorSigmaIso.{u, d} S T hoff ≪≫ HasColimit.isoOfNatIso
         (G := Discrete.functor fun n : ℤ => (DerivedCategory.singleFunctor (Mod X.O) 0).obj
           ((D.toOMod n).obj
             (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf (D.factor n)))))

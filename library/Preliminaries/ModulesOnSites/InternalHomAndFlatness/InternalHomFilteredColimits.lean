@@ -372,8 +372,8 @@ theorem freeInternalHomBicone_total [Fintype I]
         (∐ fun _ : I ↦
           _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O))).obj
           G) := by
-    rw [internalHomNatLeft_app_sum, sum_freeInternalHomProj_comp_ι, internalHomNatLeft_id]
-    rfl
+    rw [internalHomNatLeft_app_sum, sum_freeInternalHomProj_comp_ι]
+    exact congrArg (·.app G) (internalHomNatLeft_id ..)
   exact (Finset.sum_congr rfl (fun i _ ↦ h i)).trans key
 
 /-- The isomorphism `∐_I G ≅ Hom(O^I, G)`. -/
@@ -454,8 +454,8 @@ theorem isIso_colimitPost_of_presentation
   have hab : a ≫ b = 0 := by rw [ha, hb]; simp
   have hw (G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :
       (internalHomNatLeft J O b).app G ≫ (internalHomNatLeft J O a).app G = 0 := by
-    rw [← NatTrans.comp_app, ← internalHomNatLeft_comp, hab, internalHomNatLeft_zero]
-    rfl
+    rw [← NatTrans.comp_app, ← internalHomNatLeft_comp, hab]
+    exact congrArg (·.app G) (internalHomNatLeft_zero ..)
   have hS : (ShortComplex.mk a b hab).Exact := by
     rw [ShortComplex.exact_iff_epi_kernel_lift]
     have h : kernel.lift b a hab = P.relations.π := by
@@ -500,14 +500,12 @@ private theorem isIso_overFunctor_map_colimitPost
     IsIso ((_root_.SheafOfModules.overFunctor
       ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) U).map
         (colimit.post D (internalHomSecondFunctor.{u, u, u, u} X.J X.O F))) := by
-  have hρ : PreservesColimitsOfSize.{u, u}
-      (_root_.SheafOfModules.overFunctor
+  have hρ : PreservesColimitsOfSize.{u, u} (_root_.SheafOfModules.overFunctor
         ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) U) :=
     DCAG.SheafOfModules.preservesColimits_overFunctor_of_small _ U
   have hsl : IsIso (colimit.post (D ⋙ _root_.SheafOfModules.overFunctor
       ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) U)
-      (internalHomSecondFunctor.{u, u, u, u} (X.J.over U) (X.O.over U)
-        (F.over U))) :=
+      (internalHomSecondFunctor.{u, u, u, u} (X.J.over U) (X.O.over U) (F.over U))) :=
     isIso_colimitPost_of_presentation (X.J.over U) (X.O.over U) P hPfin _
   have _ : PreservesColimit (D ⋙ _root_.SheafOfModules.overFunctor
       ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) U)

@@ -7,7 +7,6 @@ this library needs; names, statements and docstrings revised.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyInjective.Basic
 public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
 public import Mathlib.Topology.Separation.CompletelyRegular

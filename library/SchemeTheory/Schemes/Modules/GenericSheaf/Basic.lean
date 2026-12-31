@@ -58,8 +58,8 @@ theorem smul_genericSection (U : Z.Opens) [Nonempty U] (r : Γ(Z, U)) (v : V) :
   have h : (Z.fromSpecStalk (genericPoint Z)).app U r =
       (Spec Z.functionField).presheaf.map (homOfLE le_top).op
         ((ΓSpecIso Z.functionField).inv (Z.germToFunctionField U r)) := by
-    rw [fromSpecStalk_app (DCAG.Divisors.genericPoint_mem_of_nonempty U)]
-    rfl
+    exact ConcreteCategory.congr_hom
+      (fromSpecStalk_app (DCAG.Divisors.genericPoint_mem_of_nonempty U)) r
   let F := tilde (ModuleCat.of Z.functionField V)
   let W := Z.fromSpecStalk (genericPoint Z) ⁻¹ᵁ U
   let s : Γ(F, W) := genericSection Z V U v

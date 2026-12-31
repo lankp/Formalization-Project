@@ -9,7 +9,6 @@ module
 public import Preliminaries.Categories.CommutingSquares
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.KFlatPairDescent
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComparison
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Natural transformations on triples of objects of the derived category

@@ -10,7 +10,6 @@ module
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.ChartRefinement
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSubmoduleGluing
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteAffineRefinement
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Affine charts of the members of an étale covering refining an affine chart

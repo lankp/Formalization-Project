@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveBundle/SplitQuotientComplementNonvanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules and
+proofs.
 -/
 module
 
@@ -38,7 +39,7 @@ it misses the image of `i`, that is, when it factors through the open complement
 
 ## Main definitions
 
-* `DCAG.RelativeProj.hyperplaneSectionOfSplit`: the global section of `𝒪(1)` given by `λ`.
+* `DCAG.RelativeProj.hyperplaneSection`: the global section of `𝒪(1)` given by `λ`.
 * `DCAG.RelativeProj.splitQuotientComplement`: the open complement `𝐏(F) ∖ i(𝐏(G))`.
 
 ## Main results
@@ -46,12 +47,10 @@ it misses the image of `i`, that is, when it factors through the open complement
 * `AlgebraicGeometry.Scheme.Modules.isIso_pullback_map_unitHomEquivTop_of_range_subset`: **a
   section becomes an isomorphism after pullback along any morphism landing in its nonvanishing
   locus.**
-* `DCAG.RelativeProj.nonvanishingLocus_hyperplaneSectionOfSplit`: the nonvanishing locus of
-  the hyperplane section is the complement of the image of `i`.
+* `DCAG.RelativeProj.nonvanishingLocus_hyperplaneSection`: the nonvanishing locus of the
+  hyperplane section is the complement of the image of `i`.
 * `DCAG.RelativeProj.isIso_pullback_map_hyperplane_iff`: `f^*λ` is an isomorphism exactly when
   `f` misses the image of `i`.
-* `DCAG.RelativeProj.isIso_pullback_map_hyperplane_iff_range_subset`: the same, read as
-  factoring through the open complement.
 
 ## References
 
@@ -72,9 +71,8 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {Y T : Scheme.{u}}
 
 /-- The morphism out of the structure sheaf attached to the zero global section is zero. -/
-theorem unitHomEquivTop_zero (M : Y.Modules) : Scheme.Modules.unitHomEquivTop M 0 = 0 := by
-  rw [← Equiv.eq_symm_apply]
-  rfl
+theorem unitHomEquivTop_zero (M : Y.Modules) : Scheme.Modules.unitHomEquivTop M 0 = 0 :=
+  (Equiv.eq_symm_apply _).mp rfl
 
 /-- **Pulling back the morphism of a global section**: `f^*` of the morphism `𝒪_Y ⟶ M` of a
 global section `x` is the comparison `f^*𝒪_Y ≅ 𝒪_T` followed by the morphism of the pulled-back
@@ -86,8 +84,7 @@ theorem pullback_map_unitHomEquivTop (f : T ⟶ Y) (M : Y.Modules) (x : Γ(M, �
           (pullbackSectionHom f M ⊤ ⊤ f.preimage_top.ge x) := by
   have h := Scheme.Modules.pullbackUnitIso_sections_naturality f M _ (𝟙 _) x
   rw [Category.comp_id, Adjunction.homEquiv_id] at h
-  rw [← h]
-  rfl
+  exact h.symm
 
 /-- **Stacks Tag 0H78 for `AlgebraicGeometry.pullbackSectionHom`, pointwise.** A point lies in the
 nonvanishing locus of the pullback of a global section exactly when its image lies in the

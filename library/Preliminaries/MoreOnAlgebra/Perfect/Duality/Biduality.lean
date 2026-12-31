@@ -67,7 +67,6 @@ private def bidualityComplex (P : CochainComplex (ModuleCat.{max u v} (ULift.{v}
   (λ_ P).inv ≫ (unitToEndComplex (R := R) ▷ P) ≫
     chainEvaluation P (unitComplex (R := R)) (unitComplex (R := R))
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem biduality_natural
     {K K' : DerivedCategory (ModuleCat.{max u v} (ULift.{v} R))} (f : K ⟶ K') :
     f ≫ biduality K' = biduality K ≫
@@ -82,8 +81,6 @@ private theorem biduality_natural
     D.evaluation_naturality_left]
 
 section ModelComparison
-
-set_option backward.isDefEq.respectTransparency.types false
 
 variable {S : Type u} [CommRing S]
 
@@ -228,8 +225,7 @@ private theorem biduality_model_of_uncurry
   change D.homEquiv _ _ _ (p.iso P M b).inv =
     (D.tensorIso E P hP).hom ≫ DerivedCategory.Q.map (uncurryComplex (𝟙 E)) at he
   rw [← he, ← D.homEquiv_naturality_left]
-  simp only [α, Iso.hom_inv_id]
-  rfl
+  exact congrArg (D.homEquiv _ _ _) (p.iso P M b).hom_inv_id
 
 omit [HasDerivedCategory.{w} (ModuleCat.{u} S)] in
 private theorem leftUnitor_inv_f_apply (P : CochainComplex (ModuleCat S) ℤ)
@@ -257,7 +253,6 @@ private theorem rightUnitor_inv_f_apply (P : CochainComplex (ModuleCat S) ℤ)
 
 end ModelComparison
 
-set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
 omit [HasDerivedCategory.{w} (ModuleCat.{max u v} (ULift.{v} R))] in
@@ -317,7 +312,8 @@ private theorem bidualityComplex_apply
   change ((((chainEvaluation P U U).f n).hom
     (((unitToEndComplex (R := R) ▷ P).f n).hom
       ((ιTensorObj U P 0 n n (zero_add n)).hom (one ⊗ₜ[S] x)))).v (-n) 0 _).hom ψ = _
-  erw [ht']
+  refine (congrArg (fun z ↦ (((((chainEvaluation P U U).f n).hom z).v (-n) 0 (by lia)).hom ψ))
+    ht').trans ?_
   refine Eq.trans (chainEvaluation_tmul P U U 0 n n (-n) 0 0
     (zero_add n) (by lia) (by lia) (by lia) φ x ψ) ?_
   simp only [neg_zero, zero_mul, add_zero]

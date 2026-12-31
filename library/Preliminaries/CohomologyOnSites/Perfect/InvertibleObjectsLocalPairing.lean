@@ -91,6 +91,42 @@ def homotopyEquivSieve (U : X.C)
         g).mapHomotopyEquiv h).trans
         (HomotopyEquiv.ofIso ((restrCompIso X f g).app B)))⟩
 
+private theorem homotopyEquivSieve_mem_of_isIso_Q_map (V : X.C)
+    {A B : CochainComplex
+      (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V)) ℤ}
+    (hA : IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V) A)
+    (hB : IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V) B)
+    [HasDerivedCategory.{d}
+      (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V))]
+    (a : A ⟶ B) [IsIso (DerivedCategory.Q.map a)] : homotopyEquivSieve X V A B ∈ X.J V := by
+  obtain ⟨S₂, hS₂, hrep₂⟩ := SheafOfModules.exists_coveringSieve_Q_map
+    (R := DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)
+    (hD := fun _ ↦ HasDerivedCategory.standard _) hB (inv (DerivedCategory.Q.map a))
+  refine X.J.transitive hS₂ _ fun W g hg => ?_
+  let _ : HasDerivedCategory
+      (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W)) :=
+    HasDerivedCategory.standard _
+  obtain ⟨b, hb⟩ := hrep₂ g hg
+  obtain ⟨e₁, e₂⟩ := Q_map_comp_eq_id_of_factors
+    (SheafOfModules.overMap.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g) a b hb
+  have h1 : DerivedCategory.Q.map ((restr X g).map a ≫ b - 𝟙 _) = 0 := by
+    rw [Functor.map_sub, e₁, CategoryTheory.Functor.map_id, sub_self]
+  have h2 : DerivedCategory.Q.map (b ≫ (restr X g).map a - 𝟙 _) = 0 := by
+    rw [Functor.map_sub, e₂, CategoryTheory.Functor.map_id, sub_self]
+  obtain ⟨S₃, hS₃, hn₃⟩ := SheafOfModules.exists_coveringSieve_homotopy_zero_of_Q_map_eq_zero
+    (SheafOfModules.isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g
+      hA) _ h1
+  obtain ⟨S₄, hS₄, hn₄⟩ := SheafOfModules.exists_coveringSieve_homotopy_zero_of_Q_map_eq_zero
+    (SheafOfModules.isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hB) _ h2
+  refine X.J.superset_covering ?_ (X.J.intersection_covering hS₃ hS₄)
+  rintro W' h ⟨h3, h4⟩
+  obtain ⟨k₁⟩ := hn₃ h h3
+  obtain ⟨k₂⟩ := hn₄ h h4
+  let E := CategoryTheory.Functor.mapHomotopyEquivOfNullHomotopic
+    (SheafOfModules.overMap.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) h) _ _ k₁ k₂
+  exact ⟨((HomotopyEquiv.ofIso ((restrCompIso X g h).app A).symm).trans E).trans
+    (HomotopyEquiv.ofIso ((restrCompIso X g h).app B))⟩
+
 /-- **A derived isomorphism of strictly perfect complexes is locally a homotopy equivalence.** -/
 theorem homotopyEquivSieve_mem (U : X.C)
     {A B : CochainComplex
@@ -114,38 +150,12 @@ theorem homotopyEquivSieve_mem (U : X.C)
     have : IsIso (H.mapDerivedCategoryFactors.hom.app A ≫ DerivedCategory.Q.map a) :=
       ha ▸ ((H.mapDerivedCategory.mapIso φ ≪≫ H.mapDerivedCategoryFactors.app B).isIso_hom)
     exact IsIso.of_isIso_comp_left (H.mapDerivedCategoryFactors.hom.app A) _
-  have hB' := SheafOfModules.isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) f
-    hB
-  obtain ⟨S₂, hS₂, hrep₂⟩ := SheafOfModules.exists_coveringSieve_Q_map
-    (R := DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)
-    (hD := fun _ ↦ HasDerivedCategory.standard _) hB' (inv (DerivedCategory.Q.map a))
-  refine X.J.transitive hS₂ _ fun W g hg => ?_
-  let _ : HasDerivedCategory
-      (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W)) :=
-    HasDerivedCategory.standard _
-  obtain ⟨b, hb⟩ := hrep₂ g hg
-  obtain ⟨e₁, e₂⟩ := Q_map_comp_eq_id_of_factors
-    (SheafOfModules.overMap.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g) a b hb
-  have h1 : DerivedCategory.Q.map ((restr X g).map a ≫ b - 𝟙 _) = 0 := by
-    rw [Functor.map_sub, e₁, CategoryTheory.Functor.map_id, sub_self]
-  have h2 : DerivedCategory.Q.map (b ≫ (restr X g).map a - 𝟙 _) = 0 := by
-    rw [Functor.map_sub, e₂, CategoryTheory.Functor.map_id, sub_self]
-  obtain ⟨S₃, hS₃, hn₃⟩ := SheafOfModules.exists_coveringSieve_homotopy_zero_of_Q_map_eq_zero
-    (SheafOfModules.isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g
-      (SheafOfModules.isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) f hA)) _
-        h1
-  obtain ⟨S₄, hS₄, hn₄⟩ := SheafOfModules.exists_coveringSieve_homotopy_zero_of_Q_map_eq_zero
-    (SheafOfModules.isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hB') _ h2
-  refine X.J.superset_covering ?_ (X.J.intersection_covering hS₃ hS₄)
-  rintro W' h ⟨h3, h4⟩
-  obtain ⟨k₁⟩ := hn₃ h h3
-  obtain ⟨k₂⟩ := hn₄ h h4
-  let E := CategoryTheory.Functor.mapHomotopyEquivOfNullHomotopic
-    (SheafOfModules.overMap.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) h) _ _ k₁ k₂
-  exact ⟨(HomotopyEquiv.ofIso (((restrCompIso X f (h ≫ g)).app A).symm ≪≫
-      ((restrCompIso X g h).app ((restr X f).obj A)).symm)).trans (E.trans
-    (HomotopyEquiv.ofIso (((restrCompIso X g h).app ((restr X f).obj B)) ≪≫
-      ((restrCompIso X f (h ≫ g)).app B))))⟩
+  refine X.J.superset_covering ?_ (homotopyEquivSieve_mem_of_isIso_Q_map X V
+    (SheafOfModules.isStrictlyPerfect_overMap _ f hA)
+    (SheafOfModules.isStrictlyPerfect_overMap _ f hB) a)
+  rintro W g ⟨h⟩
+  exact ⟨((HomotopyEquiv.ofIso ((restrCompIso X f g).app A).symm).trans h).trans
+    (HomotopyEquiv.ofIso ((restrCompIso X f g).app B))⟩
 
 /-! ### The image of an idempotent on the structure sheaf is freely generated over the corners -/
 
@@ -166,35 +176,24 @@ abbrev ofUnitSec {T : Y.C}
 abbrev unitSec {T : Y.C} (a : (Y.O.obj.obj (op T) : Type u)) :
     (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).val.obj (op T) := a
 
-/-- **A module isomorphic to the image of an idempotent global section acting on `O` is freely
-generated over the corners by one section.** -/
-theorem exists_gen_of_iso_splitObj {G : Mod Y.O} (s : GlobalSection Y) (hs : s * s = s)
-    (ψ : G ≅ splitObj (C := Mod Y.O) (smulHom s (SheafOfModules.unit _))) (T : Y.C) :
-    ∃ t : G.val.obj (op T), ∀ ⦃W : Y.C⦄ (g : W ⟶ T),
-      Function.Bijective fun c : {a : (Y.O.obj.obj (op W) : Type u) // s.val (op W) * a = a} =>
-        ringSec c.1 • (G.val.map g.op t : G.val.obj (op W)) := by
+private theorem bijective_smul_splitπ (s : GlobalSection Y)
+    (hp : smulHom s (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) ≫
+      smulHom s (SheafOfModules.unit _) = smulHom s (SheafOfModules.unit _))
+    (T : Y.C) ⦃W : Y.C⦄ (g : W ⟶ T) :
+    Function.Bijective fun c : {a : (Y.O.obj.obj (op W) : Type u) // s.val (op W) * a = a} =>
+      ringSec c.1 • ((splitObj (C := Mod Y.O) (smulHom s (SheafOfModules.unit _))).val.map g.op
+        ((splitπ hp).val.app (op T) (unitSec 1)) :
+          (splitObj (C := Mod Y.O) (smulHom s (SheafOfModules.unit _))).val.obj (op W)) := by
   let p := smulHom s (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
-  have hp : p ≫ p = p := by
-    change smulHom s _ ≫ smulHom s _ = smulHom s _
-    rw [smulHom_comp, hs]
   let π : SheafOfModules.unit _ ⟶ splitObj p := splitπ hp
   let ι : splitObj p ⟶ SheafOfModules.unit _ := splitι p
-  refine ⟨ψ.inv.val.app (op T) (π.val.app (op T) (unitSec 1)), ?_⟩
-  intro W g
-  have n1 : (G.val.map g.op (ψ.inv.val.app (op T) (π.val.app (op T) (unitSec 1))) :
-      G.val.obj (op W)) = ψ.inv.val.app (op W) (π.val.app (op W) (unitSec 1)) := by
-    rw [← PresheafOfModules.naturality_apply, ← PresheafOfModules.naturality_apply]
-    congr 2
-    exact map_one (Y.O.obj.map g.op).hom
   have key : ∀ c : (Y.O.obj.obj (op W) : Type u),
-      ringSec c • (G.val.map g.op (ψ.inv.val.app (op T) (π.val.app (op T) (unitSec 1))) :
-        G.val.obj (op W)) = ψ.inv.val.app (op W) (π.val.app (op W) (unitSec c)) := by
+      ringSec c • ((splitObj p).val.map g.op (π.val.app (op T) (unitSec 1)) :
+        (splitObj p).val.obj (op W)) = π.val.app (op W) (unitSec c) := by
     intro c
-    rw [n1]
-    refine ((ψ.inv.val.app (op W)).hom.map_smul _ _).symm.trans ?_
-    refine congrArg (ψ.inv.val.app (op W)) (((π.val.app (op W)).hom.map_smul _ _).symm.trans ?_)
-    congr 1
-    exact mul_one c
+    rw [← PresheafOfModules.naturality_apply]
+    refine ((π.val.app (op W)).hom.map_smul _ _).symm.trans (congrArg (π.val.app (op W)) ?_)
+    exact (congrArg (c * ·) (map_one (Y.O.obj.map g.op).hom)).trans (mul_one c)
   have hιπ : ∀ c : (Y.O.obj.obj (op W) : Type u),
       ι.val.app (op W) (π.val.app (op W) (unitSec c)) = unitSec (s.val (op W) * c) := fun c =>
     congrArg (fun φ : SheafOfModules.unit _ ⟶ SheafOfModules.unit _ => φ.val.app (op W) (unitSec c))
@@ -204,23 +203,29 @@ theorem exists_gen_of_iso_splitObj {G : Mod Y.O} (s : GlobalSection Y) (hs : s *
   have hιs : ∀ x, unitSec (s.val (op W) * ofUnitSec (ι.val.app (op W) x)) =
       ι.val.app (op W) x := fun x =>
     congrArg (fun φ : splitObj p ⟶ SheafOfModules.unit _ => φ.val.app (op W) x) (splitι_comp hp)
-  have hinv : ∀ a b, ψ.inv.val.app (op W) a = ψ.inv.val.app (op W) b → a = b := by
-    intro a b h
-    have := congrArg (ψ.hom.val.app (op W)) h
-    change (ψ.inv ≫ ψ.hom).val.app (op W) a = (ψ.inv ≫ ψ.hom).val.app (op W) b at this
-    rwa [Iso.inv_hom_id] at this
-  refine ⟨fun a b h => Subtype.ext ?_, fun x => ?_⟩
-  · have := congrArg (ι.val.app (op W)) (hinv _ _ ((key a.1).symm.trans (h.trans (key b.1))))
-    rw [hιπ, hιπ] at this
-    exact a.2.symm.trans ((congrArg ofUnitSec this).trans b.2)
-  · let x' := ψ.hom.val.app (op W) x
-    refine ⟨⟨ofUnitSec (ι.val.app (op W) x'), congrArg ofUnitSec (hιs x')⟩, ?_⟩
-    refine (key _).trans ?_
-    change ψ.inv.val.app (op W) (π.val.app (op W) (ι.val.app (op W) x')) = x
-    rw [hπι]
-    change (ψ.hom ≫ ψ.inv).val.app (op W) x = x
-    rw [Iso.hom_inv_id]
-    rfl
+  refine ⟨fun a b h => Subtype.ext ?_, fun x =>
+    ⟨⟨ofUnitSec (ι.val.app (op W) x), congrArg ofUnitSec (hιs x)⟩, (key _).trans (hπι x)⟩⟩
+  have := congrArg (ι.val.app (op W)) ((key a.1).symm.trans (h.trans (key b.1)))
+  rw [hιπ, hιπ] at this
+  exact a.2.symm.trans ((congrArg ofUnitSec this).trans b.2)
+
+/-- **A module isomorphic to the image of an idempotent global section acting on `O` is freely
+generated over the corners by one section.** -/
+theorem exists_gen_of_iso_splitObj {G : Mod Y.O} (s : GlobalSection Y) (hs : s * s = s)
+    (ψ : G ≅ splitObj (C := Mod Y.O) (smulHom s (SheafOfModules.unit _))) (T : Y.C) :
+    ∃ t : G.val.obj (op T), ∀ ⦃W : Y.C⦄ (g : W ⟶ T),
+      Function.Bijective fun c : {a : (Y.O.obj.obj (op W) : Type u) // s.val (op W) * a = a} =>
+        ringSec c.1 • (G.val.map g.op t : G.val.obj (op W)) := by
+  let p := smulHom s (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
+  have hp : p ≫ p = p := (smulHom_comp _ _ _).trans (congrArg (smulHom · _) hs)
+  refine ⟨ψ.inv.val.app (op T) ((splitπ hp).val.app (op T) (unitSec 1)), fun W g ↦ ?_⟩
+  have hi : Function.Bijective (ψ.inv.val.app (op W)) := ConcreteCategory.bijective_of_isIso
+    ((SheafOfModules.forget _ ⋙ PresheafOfModules.evaluation _ (op W)).map ψ.inv)
+  refine (congrArg Function.Bijective (funext fun c ↦ ?_)).mpr
+    (hi.comp (bijective_smul_splitπ s hp T g))
+  exact ((congrArg (ringSec c.1 • ·)
+    (PresheafOfModules.naturality_apply ψ.inv.val g.op _).symm).trans
+    ((ψ.inv.val.app (op W)).hom.map_smul _ _).symm)
 
 end Gen
 

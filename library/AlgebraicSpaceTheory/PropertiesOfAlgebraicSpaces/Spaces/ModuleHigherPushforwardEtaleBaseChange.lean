@@ -59,9 +59,6 @@ with restriction along $g$: $R^nf'_*(F|_{X'}) ≅ (R^nf_*F)|_{Y'}$.
 
 open CategoryTheory CategoryTheory.Limits
 
--- The instances of `DCAG.Cohomology.SiteModules` are tried first; their universes do not fit.
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

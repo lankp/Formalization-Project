@@ -26,7 +26,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
 public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
@@ -54,8 +53,6 @@ affine algebraic space. There is an integer `N` such that `R^p h_*𝓖 = 0` for 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 

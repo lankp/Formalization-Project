@@ -57,22 +57,22 @@ theorem isStrictlyPerfect_and_isStrictlyGE_stupidTruncGE {C : Type u} [Category.
       CochainComplex.IsStrictlyGE (K.stupidTrunc (ComplexShape.embeddingUpIntGE a)) a := by
   have hz : ∀ i, i < a → IsZero ((K.stupidTrunc (ComplexShape.embeddingUpIntGE a)).X i) :=
     fun i hi => K.isZero_stupidTrunc_X _ i (fun j => by
-      rw [ComplexShape.embeddingUpIntGE_f]; omega)
+      rw [ComplexShape.embeddingUpIntGE_f]; lia)
   refine ⟨⟨hK.bounded.subset ?_, fun i => ?_⟩, ⟨fun i hi => hz i (by
     by_contra h
-    exact hi ((i - a).toNat) (by rw [ComplexShape.embeddingUpIntGE_f]; omega))⟩⟩
+    exact hi ((i - a).toNat) (by rw [ComplexShape.embeddingUpIntGE_f]; lia))⟩⟩
   · intro i hi
     simp only [Set.mem_ofPred_eq] at hi ⊢
     by_cases hai : a ≤ i
     · have := K.isIso_ιStupidTrunc_embeddingUpIntGE_f a i hai
       exact fun h => hi (h.of_iso (asIso ((K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a)).f i)))
-    · exact absurd (hz i (by omega)) hi
+    · exact absurd (hz i (by lia)) hi
   · by_cases hai : a ≤ i
     · have := K.isIso_ιStupidTrunc_embeddingUpIntGE_f a i hai
       exact IsDirectSummandOfFiniteFree.of_iso R
         (asIso ((K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a)).f i))
         (hK.termDirectSummand i)
-    · exact IsDirectSummandOfFiniteFree.of_isZero (hz i (by omega))
+    · exact IsDirectSummandOfFiniteFree.of_isZero (hz i (by lia))
 
 variable {X : RingedSite.{u, u, u}} [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -167,9 +167,9 @@ theorem isPseudoCoherentFrom_add_one_of_isLE
     ⟨Set.finite_empty.subset fun i hi => hi (hP0 i),
       fun i => IsDirectSummandOfFiniteFree.of_isZero (hP0 i)⟩
   refine ⟨K, isPseudoCoherentComplexFrom_of_approximation X K P (b + 1) hP 0 (fun j hj => ?_)
-    ((hz (b + 1) (by omega)).epi _), ⟨eK⟩⟩
+    ((hz (b + 1) (by lia)).epi _), ⟨eK⟩⟩
   exact ⟨⟨0, ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) j).map_isZero
-    (isZero_zero _)).eq_of_src _ _, (hz j (by omega)).eq_of_src _ _⟩⟩
+    (isZero_zero _)).eq_of_src _ _, (hz j (by lia)).eq_of_src _ _⟩⟩
 
 /-- **An invertible object concentrated in degrees `≤ b` is `n`-pseudo-coherent for every
 `n`.** Descending induction from `b + 1` by `isPseudoCoherentFrom_sub_one`. -/
@@ -186,10 +186,10 @@ theorem isPseudoCoherentFrom_of_isLE
       rwa [show b + 1 - (k : ℤ) - 1 = b + 1 - ((k + 1 : ℕ) : ℤ) by push_cast; ring] at this
   rcases le_or_gt n (b + 1) with h | h
   · have := key (b + 1 - n).toNat
-    rwa [Int.toNat_of_nonneg (by omega), show b + 1 - (b + 1 - n) = n by ring] at this
+    rwa [Int.toNat_of_nonneg (by lia), show b + 1 - (b + 1 - n) = n by ring] at this
   · have hb' : M.IsLE (n - 1) := by
       rw [DerivedCategory.isLE_iff] at hb ⊢
-      exact fun i hi => hb i (by omega)
+      exact fun i hi => hb i (by lia)
     simpa using isPseudoCoherentFrom_add_one_of_isLE M (n - 1) hb'
 
 end AlgebraicGeometry.RingedSite.InvertibleDerived

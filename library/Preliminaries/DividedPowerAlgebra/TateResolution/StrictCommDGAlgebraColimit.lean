@@ -66,7 +66,7 @@ theorem chainMap_succ {m k : ℕ} (h : m ≤ k) :
     chainMap B f m (k + 1) (h.trans k.le_succ) = (f k).comp (chainMap B f m k h) :=
   Nat.leRec_succ _ _ h
 
-instance chainMap_directedSystem :
+instance instChainMapDirectedSystem :
     DirectedSystem (fun n ↦ (B n).carrier) (fun m k h ↦ chainMap B f m k h) where
   map_self m x := by rw [chainMap_self, AlgHom.id_apply]
   map_map k j i hij hjk x := by

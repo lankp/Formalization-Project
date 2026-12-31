@@ -23,7 +23,7 @@ $$0 \to \operatorname{Tor}^A_1(X_3, N) \to X_1 \otimes_A N \to X_2 \otimes_A N \
 
 ## Main results
 
-* `ModuleCat.mono_torOneToTensor`, `ModuleCat.exact_torOneToTensor`,
+* `ModuleCat.instMonoTorOneToTensor`, `ModuleCat.exact_torOneToTensor`,
   `ModuleCat.exact_and_epi_whiskerRight`: the exactness.
 * `ModuleCat.torOneToTensor_isoLeftDerivedObj_inv_class`: the first map on the classes of cycles,
   for any projective resolution of `N`.
@@ -51,7 +51,7 @@ def torOneToTensor : ((Tor (ModuleCat.{u} A) 1).obj S.X₃).obj N ⟶ S.X₁ ⊗
     (tensorShortComplex_shortExact hS P.complex).δ 1 0 rfl ≫ P.homologyZeroToObj (tensorLeft S.X₁)
 
 /-- For `X₂` flat, the map $\operatorname{Tor}^A_1(X_3, N) \to X_1 \otimes_A N$ is injective. -/
-instance mono_torOneToTensor [Module.Flat A S.X₂] : Mono (torOneToTensor hS N) := by
+instance instMonoTorOneToTensor [Module.Flat A S.X₂] : Mono (torOneToTensor hS N) := by
   let P := projectiveResolution N
   have := mono_δ_tensorShortComplex hS P
   have h : Mono (P.homologyZeroToObj (tensorLeft S.X₁)) := inferInstance

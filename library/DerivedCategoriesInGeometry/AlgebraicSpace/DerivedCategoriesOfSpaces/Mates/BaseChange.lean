@@ -9,7 +9,6 @@ public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -123,7 +122,6 @@ open DCAG.BaseChange
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -259,7 +257,7 @@ theorem isIso_theta_iff_isIso_upperTimesXi (sq : CommSq p' q' q p) :
     IsIso (dqcPullPushData.theta sq) ↔
       IsIso (dqcPullPushData.xi sq (upperTimesAdj p)
         (upperTimesAdj p')) :=
-  ⟨fun h ↦ @PullPushData.isIso_xi _ _ dqcPullPushData _ _ _ _ _ _ _ _ _ _ sq _ _
+  ⟨fun h ↦ @PullPushData.instIsIsoXi _ _ dqcPullPushData _ _ _ _ _ _ _ _ _ _ sq _ _
       h,
     fun h ↦ @PullPushData.isIso_theta_of_isIso_xi _ _ dqcPullPushData _ _ _ _ _ _
         _ _

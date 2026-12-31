@@ -55,8 +55,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.Cohomology.SiteModules
 open scoped IsMulCommutative
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 private theorem comp_comp_eq_of_comm {C : Type*} [Category C] {P Q R : C} {a : P ⟶ P}
@@ -107,6 +105,24 @@ theorem moduleFinite_endActionModule_of_iso {k k' R : Type*} [Ring k] [CommRing 
     { I.addCommGroupIsoToAddEquiv with
       map_smul' := fun r x ↦ (ConcreteCategory.congr_hom (hI r) x).trans (hτ r _) }
   exact Module.Finite.equiv Ψ.symm
+
+/-- If `G X` is finite over `R'` acting through a surjective homomorphism `e : R' ⟶ R`, then it is
+finite over `R`. -/
+theorem moduleFinite_endActionModule_of_comp {k R R' : Type*} [Ring k] [CommRing R] [CommRing R']
+    (G : C ⥤ ModuleCat k) [G.Additive] {X : C} (ρ : R →+* End X) (e : R' →+* R)
+    (he : Function.Surjective e)
+    (h : letI := G.endActionModule (ρ.comp e); Module.Finite R' (G.obj X)) :
+    letI := G.endActionModule ρ
+    Module.Finite R (G.obj X) := by
+  let := G.endActionModule (ρ.comp e)
+  let := G.endActionModule ρ
+  have : RingHomSurjective e := ⟨he⟩
+  let l : @LinearMap _ _ _ _ e (G.obj X) (G.obj X) _ _ (G.endActionModule (ρ.comp e))
+      (G.endActionModule ρ) :=
+    { toFun := id
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
+  exact (l.finite_iff_of_bijective Function.bijective_id).1 h
 
 end CategoryTheory.Functor
 
@@ -170,6 +186,18 @@ private theorem exists_iso_modulePushforward_moduleOfAction
     ((modulePushforwardChartIso B S hS pr hrep).inv.naturality _)).trans
     (Category.assoc _ _ _).symm
 
+/-- An algebraic space that is proper over an affine scheme has a surjective affine étale chart. -/
+private theorem exists_isAffine_isSurjective_of_isProper {V : BigFppfOver B S hS}
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] {X : AlgebraicSpaces B S hS}
+    (p : X ⟶ schemeSpace V) (hp : IsProper B S hS p.hom) :
+    ∃ U : SmallEtale B S hS X.1,
+      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U) ∧
+        IsSurjective B S hS U.1.hom := by
+  obtain ⟨U₀, f₀, het, hsurj⟩ := exists_affine_isSurjective_etaleChart B S hS X.1 X.2
+    (isQuasiCompactSpace_source_of_isQuasiCompact B S hS (isAlgebraicSpace_yoneda B S hS V)
+      (isQuasiCompactSpace_yoneda_of_isAffine B S hS V inferInstance) hp.2.1.2)
+  exact ⟨⟨CostructuredArrow.mk f₀, het⟩, U₀.property, hsurj⟩
+
 /-- Let `W ⟶ V` be a morphism of affine schemes with `W` locally Noetherian, `X` proper over `V` and
 `F` a quasi-coherent module on `X` with an action of `Γ(W)` that extends that of `Γ(V)`. If the
 sections of `F` over each affine chart are finitely generated over the functions and `Γ(W)`, then
@@ -204,13 +232,9 @@ theorem moduleFinite_cohomology_of_isProper_of_action
   have hN := isNoetherian_of_isProper_toAffine B S hS W inferInstance pr' hpr'
   have : Fact (HasEtaleLocalProperty B S hS X'.1
     (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) := ⟨hN.2.2⟩
-  have hqc : IsQuasiCompactSpace B S hS X.1 :=
-    isQuasiCompactSpace_source_of_isQuasiCompact B S hS (isAlgebraicSpace_yoneda B S hS V)
-      (isQuasiCompactSpace_yoneda_of_isAffine B S hS V inferInstance) hp.2.1.2
-  obtain ⟨U₀, f₀, het, hsurj⟩ := exists_affine_isSurjective_etaleChart B S hS X.1 X.2 hqc
-  let U : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk f₀, het⟩
-  obtain ⟨g, hg⟩ := hfin U U₀.property
-  have hcoh := isCoherent_moduleOfAction B S hS p q F ρ sq hF hρ U U₀.property hsurj g hg
+  obtain ⟨U, hU, hsurj⟩ := exists_isAffine_isSurjective_of_isProper B S hS p hp
+  obtain ⟨g, hg⟩ := hfin U hU
+  have hcoh := isCoherent_moduleOfAction B S hS p q F ρ sq hF hρ U hU hsurj g hg
   have hF' := isQuasicoherentOnSite_moduleOfAction B S hS pr' pr F ρ hF
   let F' := moduleOfAction B S hS pr' pr F ρ
   let s : ∀ r, F' ⟶ F' := fun r ↦ globalSmul _ (pullbackFunction B S hS pr' r) F'
@@ -221,7 +245,7 @@ theorem moduleFinite_cohomology_of_isProper_of_action
     (fun r ↦ End.of ((modulePushforward B S hS pr).map (s r)))
     he ((spaceCohomology B S hS X' i).obj F') (pullbackRingHom B W pr')
     (fun r ↦ End.of ((spaceCohomology B S hS X' i).map (s r)))
-    (fun r y ↦ by rw [spaceCohomology_map_globalSmul]; rfl)
+    (fun r y ↦ congrArg (·.hom y) (spaceCohomology_map_globalSmul B S hS X' _ F' i))
     (cohomologyIsoOfIsAffineHom B S hS pr hpr F' hF' i)
     (fun r ↦ cohomologyIsoOfIsAffineHom_hom_naturality B S hS pr hpr (s r) hF' hF' i)
 
@@ -303,7 +327,8 @@ theorem moduleFinite_cohomology_of_isProper_of_algebra_of_isAffine [IsNoetherian
     change (ρ ((Scheme.ΓSpecIso (.of R)).hom.hom ((Scheme.ΓSpecIso (.of R)).inv.hom
       (algebraMap A R (α.symm x))))).asHom = _
     rw [← CommRingCat.comp_apply, Iso.inv_hom_id, CommRingCat.id_apply, hρ, α.apply_symm_apply]
-  have hfin' := moduleFinite_cohomology_of_isProper_of_action B S hS
+  refine (spaceCohomology B S hS X i).moduleFinite_endActionModule_of_comp ρ e he.2 ?_
+  exact moduleFinite_cohomology_of_isProper_of_action B S hS
     (specAlgebraMapOver B S hS A α R) f hf F hF (ρ.comp e) hρ' (fun U hU ↦ by
       obtain ⟨g, hg⟩ := hfin U hU
       refine ⟨g, top_unique ?_⟩
@@ -312,17 +337,6 @@ theorem moduleFinite_cohomology_of_isProper_of_algebra_of_isAffine [IsNoetherian
       rintro _ ⟨r, y, hy, rfl⟩
       obtain ⟨r', rfl⟩ := he.2 r
       exact ⟨r', y, hy, rfl⟩) i
-  let := (spaceCohomology B S hS X i).endActionModule (ρ.comp e)
-  let := (spaceCohomology B S hS X i).endActionModule ρ
-  have : RingHomSurjective e := ⟨he.2⟩
-  let l : @LinearMap _ _ _ _ e ((spaceCohomology B S hS X i).obj F)
-      ((spaceCohomology B S hS X i).obj F) _ _
-      ((spaceCohomology B S hS X i).endActionModule (ρ.comp e))
-      ((spaceCohomology B S hS X i).endActionModule ρ) :=
-    { toFun := id
-      map_add' := fun _ _ ↦ rfl
-      map_smul' := fun _ _ ↦ rfl }
-  exact (l.finite_iff_of_bijective Function.bijective_id).1 hfin'
 
 end AffineAlgebra
 

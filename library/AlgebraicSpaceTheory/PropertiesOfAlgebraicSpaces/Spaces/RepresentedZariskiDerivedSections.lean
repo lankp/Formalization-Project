@@ -31,7 +31,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
 public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Sites.Modules.InvertibleRankOneEssentiallySmall
 public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects

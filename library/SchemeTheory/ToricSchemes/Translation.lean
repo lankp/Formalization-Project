@@ -27,7 +27,6 @@ the torus, form a subalgebra of $k[M]$ that is stable under these translations.
 
 ## Main results
 
-* `DCAG.Toric.translate_torusPoint_left`: the translation of the torus by a point.
 * `DCAG.Toric.IsStable.translate_preimage`: a stable open subscheme is mapped to itself by
   the translations.
 * `DCAG.Toric.rescale_mem_range_restrictTorus`: the functions on a stable open subscheme
@@ -59,8 +58,8 @@ theorem IsStable.translate_preimage {W : Z.left.Opens} (hW : IsStable T W)
   have h1 : (ModObj.translate Z t).left ⁻¹ᵁ W = (lift (toUnit Z ≫ t) (𝟙 Z)).left ⁻¹ᵁ
       ((ModObj.smul (M := T) (X := Z)).left ⁻¹ᵁ W) := by
     rw [← ModObj.lift_smul, Over.comp_left, Scheme.Hom.comp_preimage]
-  rw [h1, hW, ← Scheme.Hom.comp_preimage, ← Over.comp_left, lift_snd]
-  rfl
+  rw [h1, hW, ← Scheme.Hom.comp_preimage, ← Over.comp_left, lift_snd, Over.id_left,
+    Scheme.Hom.id_preimage]
 
 end Stable
 
@@ -103,8 +102,8 @@ theorem mul_id_torusPoint_left (t : Multiplicative M →* k) :
     apply WithConv.ofConv_injective
     ext m
     simp [a, AlgHom.convMul_def]
-  rw [h1, h2, ← map_mul, h3]
-  rfl
+  rw [h1, h2, ← map_mul]
+  exact congrArg (fun p ↦ (Spec.mapMulEquiv p).left) h3
 
 variable {Z : Over (Spec (.of k))} [ModObj (splitTorus k M) Z]
 

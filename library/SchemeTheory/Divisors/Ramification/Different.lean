@@ -65,7 +65,7 @@ theorem orderAt_eq_of_addVal_eq [IsNormal V] [IsLocallyNoetherian V] {x : V} (hx
     exact (Ring.ordFrac_eq_ord _ ha0).trans (Ring.ordMonoidWithZeroHom_eq_coe _
       (mem_nonZeroDivisors_of_ne_zero ha0) ((Ring.ord_eq_addVal _).trans ha))
   rw [h]
-  rfl
+  exact toAdd_ofAdd _
 
 /-- If the valuation of an element of the local ring at `x` plus one is the integer `r`, then so is
 the order at `x` of the rational function which comes from this element, plus one. -/
@@ -115,6 +115,15 @@ theorem isTorsionFree_preimage {U : W.Opens} [Nonempty U] (hη : genericPoint W 
     exact (((germ_genericPoint_ne_zero hη hb).isUnit.map
       (g.functionFieldPullback hg).hom).mul_right_eq_zero.1 h1).trans (map_zero _).symm
 
+omit [IsIntegral W] [IsFinite g] [IsNoetherian W] [IsNoetherian V] [IsNormal V] in
+include hg in
+/-- The local ring at a point of `V` is a faithful module over the local ring at its image. -/
+private theorem faithfulSMul_stalkMap (x : V) :
+    letI : Algebra (W.presheaf.stalk (g x)) (V.presheaf.stalk x) := (g.stalkMap x).hom.toAlgebra
+    FaithfulSMul (W.presheaf.stalk (g x)) (V.presheaf.stalk x) :=
+  letI : Algebra (W.presheaf.stalk (g x)) (V.presheaf.stalk x) := (g.stalkMap x).hom.toAlgebra
+  (faithfulSMul_iff_algebraMap_injective _ _).2 (injective_stalkMap_of_mapsTo_genericPoints g hg x)
+
 /-- **The different of a finite morphism at a prime divisor.**  Let `x` have codimension one in `V`,
 let `U` be an affine neighbourhood of `g x`, and let the linear form `l` on the functions on
 $g^{-1}U$ generate the linear forms near `x`.  Up to a unit `u` at `x` the trace of the rational
@@ -151,26 +160,18 @@ theorem exists_forall_trace_preimageGerms_eq (hW : IsExcellentOverRat W) {U : W.
     .of_algebraMap_eq fun b ↦ Scheme.Hom.germ_stalkMap_apply g U x hxU b
   have : IsScalarTower Γ(W, U) Γ(V, g ⁻¹ᵁ U) V.GenericFunctions :=
     .of_algebraMap_eq fun b ↦ (preimageGerms_app g hg hη b).symm
-  have : IsLocalization.AtPrime (W.presheaf.stalk (g x)) (hU.primeIdealOf ⟨g x, hxU⟩).asIdeal :=
-    hU.isLocalization_stalk ⟨g x, hxU⟩
-  have : IsLocalization.AtPrime (V.presheaf.stalk x)
-      ((hU.preimage g).primeIdealOf ⟨x, hxU⟩).asIdeal :=
-    (hU.preimage g).isLocalization_stalk ⟨x, hxU⟩
-  have : FaithfulSMul (W.presheaf.stalk (g x)) (V.presheaf.stalk x) :=
-    (faithfulSMul_iff_algebraMap_injective _ _).2
-      (injective_stalkMap_of_mapsTo_genericPoints g hg x)
+  have := hU.isLocalization_stalk ⟨g x, hxU⟩
+  have := (hU.preimage g).isLocalization_stalk ⟨x, hxU⟩
+  have := faithfulSMul_stalkMap g hg x
   have : IsLocalHom (algebraMap (W.presheaf.stalk (g x)) (V.presheaf.stalk x)) :=
     inferInstanceAs (IsLocalHom (g.stalkMap x).hom)
-  have : IsFractionRing Γ(W, U) W.functionField :=
-    functionField_isFractionRing_of_isAffineOpen W U hU
+  have := functionField_isFractionRing_of_isAffineOpen W U hU
   have := isLocalization_preimageGerms g hg hU
   have := isTorsionFree_preimage g hg hη
   obtain ⟨u, hu, e, htr, he⟩ := exists_forall_trace_eq_and_addVal_add_one_eq
     (A := W.presheaf.stalk (g x)) (B' := V.presheaf.stalk x) (K := W.functionField)
     (L := V.GenericFunctions) (hU.primeIdealOf ⟨g x, hxU⟩).asIdeal _ hl
-  change _ = (g.ramificationIndex x : ℕ∞) at he
   exact ⟨u, hu, e, htr, orderAt_add_one_eq_of_addVal_add_one_eq hx he
-    (TopCat.Presheaf.germ_stalkSpecializes_apply V.presheaf hxU
-      (V.componentGenericPoint_specializes x) e)⟩
+    (V.presheaf.germ_stalkSpecializes_apply hxU (V.componentGenericPoint_specializes x) e)⟩
 
 end AlgebraicGeometry

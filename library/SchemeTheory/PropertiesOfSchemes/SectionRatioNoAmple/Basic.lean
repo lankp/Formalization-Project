@@ -7,7 +7,6 @@ this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.MorphismsOfSchemes.AmplePullback.Restriction
 public import SchemeTheory.PropertiesOfSchemes.AmplePullback.TensorLargePowersReduction
 public import SchemeTheory.PropertiesOfSchemes.SectionExtensionNoAmple.Cover

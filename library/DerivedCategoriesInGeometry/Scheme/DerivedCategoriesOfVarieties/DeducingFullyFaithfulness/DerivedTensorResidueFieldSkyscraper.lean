@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/DerivedVarieties/DeducingFullyFaithfulness/DerivedTensorResidueFieldSkyscraper.lean
+StacksFrontier/AlgebraicGeometry/DerivedVarieties/DeducingFullyFaithfulness/
+DerivedTensorResidueFieldSkyscraper.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
 this library needs.
@@ -24,7 +25,6 @@ public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.Trivia
 public import Preliminaries.DerivedCategories.DerivedCategory.Coproducts
 public import Preliminaries.DifferentialGradedAlgebra.Module.BalancedTensorProduct
 public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
 public import Preliminaries.MoreOnAlgebra.LiftAcyclicComplex
 public import Preliminaries.MoreOnAlgebra.Perfect.BaseChange

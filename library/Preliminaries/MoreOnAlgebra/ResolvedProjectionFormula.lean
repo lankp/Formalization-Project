@@ -303,6 +303,152 @@ theorem mapBifunctorMap_interchange {S : Type uR} [CommRing S]
   congr 1
   exact (((CochainComplex.Tor.moduleTensorBifunctor.{uR, v} S).map (g.f i)).naturality (q.f j)).symm
 
+private theorem resolvedProjectionComponent_naturality_aux1 {R : Type uR} {A : Type uA}
+    [CommRing R] [CommRing A] {f : R →+* A}
+    {F : DerivedCategory (ModuleCat R) ⥤ DerivedCategory (ModuleCat A)}
+    {comparison : DerivedCategory.Q ⋙ F ⟶
+      (ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q}
+    [F.IsLeftDerivedFunctor comparison
+      (HomologicalComplex.quasiIso (ModuleCat R) (ComplexShape.up ℤ))]
+    {P : CochainComplex (ModuleCat R) ℤ} (hP : P.KFlat) {p : P ⟶ algebraComplex f} [QuasiIso p]
+    {K K' : CochainComplex (ModuleCat.{max v uR uA} R) ℤ}
+    (hK : CochainComplex.KFlat.{uR, max v uR uA} K)
+    (hK' : CochainComplex.KFlat.{uR, max v uR uA} K') {g : K ⟶ K'}
+    (h2 : (ModuleCat.restrictScalars f).mapDerivedCategory.map
+      (DerivedCategory.Q.map
+      (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).map g)) ≫
+      (ModuleCat.restrictScalars f).mapDerivedCategoryFactors.hom.app
+      (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).obj K') =
+      (ModuleCat.restrictScalars f).mapDerivedCategoryFactors.hom.app
+      (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≫
+      DerivedCategory.Q.map
+      (((ModuleCat.restrictScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).map
+      (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).map g)))
+    (h4' : DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap g (𝟙 (algebraComplex.{v} f))
+      (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) ≫
+      (kFlatTensorResolutionIso.{v} f P p K' hK').inv =
+      (kFlatTensorResolutionIso.{v} f P p K hK).inv ≫
+      DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap g (𝟙 P)
+      (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)))
+    (h5' : DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap g (𝟙 P)
+      (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) ≫
+      (derivedTensorComparison.{uR, max v uR uA} R K' P hP).inv =
+      (derivedTensorComparison.{uR, max v uR uA} R K P hP).inv ≫
+      (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.map
+      ((DerivedCategory.Q.map g, DerivedCategory.Q.map (𝟙 P)) :
+      (DerivedCategory.Q.obj K, DerivedCategory.Q.obj P) ⟶
+      (DerivedCategory.Q.obj K', DerivedCategory.Q.obj P)))
+    (s1 : (F ⋙ (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategory).map
+      (DerivedCategory.Q.map g) ≫
+      (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategory.map (comparison.app K') =
+      (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategory.map (comparison.app K) ≫
+      (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategory.map
+      (DerivedCategory.Q.map (((ModuleCat.extendScalars.{uR, uA, max v uR uA}
+      f).mapHomologicalComplex (ComplexShape.up ℤ)).map g)))
+    (s3 : DerivedCategory.Q.map (((ModuleCat.restrictScalars.{max v uR uA}
+      f).mapHomologicalComplex (ComplexShape.up ℤ)).map
+      (((ModuleCat.extendScalars.{uR, uA, max v uR uA} f).mapHomologicalComplex
+      (ComplexShape.up ℤ)).map g)) ≫
+      DerivedCategory.Q.map (extendRestrictComplexIso.{v} f K').hom =
+      DerivedCategory.Q.map (extendRestrictComplexIso.{v} f K).hom ≫
+      DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap g (𝟙 (algebraComplex.{v} f))
+      (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ))) :
+    (F ⋙ (ModuleCat.restrictScalars f).mapDerivedCategory).map (DerivedCategory.Q.map g) ≫
+        (resolvedProjectionComponent f F comparison P hP p K' hK').hom =
+      (resolvedProjectionComponent f F comparison P hP p K hK).hom ≫
+        (derivedExtendRestrictScalarsTensorFunctor f).map (DerivedCategory.Q.map g) := by
+  have s6 : (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.map
+          ((DerivedCategory.Q.map g, DerivedCategory.Q.map (𝟙 P)) :
+            (DerivedCategory.Q.obj K, DerivedCategory.Q.obj P) ⟶
+              (DerivedCategory.Q.obj K', DerivedCategory.Q.obj P)) ≫
+        (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.map
+          ((𝟙 (DerivedCategory.Q.obj K'), (algebraResolutionIso.{v} f P p).inv) :
+            (DerivedCategory.Q.obj K', DerivedCategory.Q.obj P) ⟶
+              (DerivedCategory.Q.obj K', derivedAlgebraSingle.{uR, uA, v} f)) =
+      (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.map
+          ((𝟙 (DerivedCategory.Q.obj K), (algebraResolutionIso.{v} f P p).inv) :
+            (DerivedCategory.Q.obj K, DerivedCategory.Q.obj P) ⟶
+              (DerivedCategory.Q.obj K, derivedAlgebraSingle.{uR, uA, v} f)) ≫
+        (derivedExtendRestrictScalarsTensorFunctor.{uR, uA, v} f).map
+          (DerivedCategory.Q.map g) := by
+    have hT : (derivedExtendRestrictScalarsTensorFunctor.{uR, uA, v} f).map
+        (DerivedCategory.Q.map g) =
+        (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.map
+          ((DerivedCategory.Q.map g, 𝟙 (derivedAlgebraSingle.{uR, uA, v} f)) :
+            (DerivedCategory.Q.obj K, derivedAlgebraSingle.{uR, uA, v} f) ⟶
+              (DerivedCategory.Q.obj K', derivedAlgebraSingle.{uR, uA, v} f)) := rfl
+    rw [hT]
+    refine Eq.trans ((derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1}
+      R).tensor_map_comp _ _ _ _) (Eq.trans ?_ ((derivedHomAdjunctionOverRing.{uR, max v uR uA,
+        max v uR uA + 1} R).tensor_map_comp _ _ _ _).symm)
+    refine congrArg _ (Prod.ext ((Category.comp_id _).trans (Category.id_comp _).symm) ?_)
+    change DerivedCategory.Q.map (𝟙 P) ≫ _ = _ ≫ 𝟙 _
+    rw [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
+  rw [resolvedProjectionComponent_hom, resolvedProjectionComponent_hom]
+  exact comp_ladder_six _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ s1 h2 s3 h4' h5' s6
+
+private theorem resolvedProjectionComponent_naturality_aux2 {R : Type uR} {A : Type uA} [CommRing R]
+    [CommRing A] {f : R →+* A} {F : DerivedCategory (ModuleCat R) ⥤ DerivedCategory (ModuleCat A)}
+    {comparison : DerivedCategory.Q ⋙ F ⟶
+      (ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q}
+    [F.IsLeftDerivedFunctor comparison
+      (HomologicalComplex.quasiIso (ModuleCat R) (ComplexShape.up ℤ))]
+    {P : CochainComplex (ModuleCat R) ℤ} (hP : P.KFlat) {p : P ⟶ algebraComplex f} [QuasiIso p]
+    {K K' : CochainComplex (ModuleCat.{max v uR uA} R) ℤ}
+    (hK : CochainComplex.KFlat.{uR, max v uR uA} K)
+    (hK' : CochainComplex.KFlat.{uR, max v uR uA} K') {g : K ⟶ K'}
+    (h1 : F.map (DerivedCategory.Q.map g) ≫ comparison.app K' =
+      comparison.app K ≫
+        DerivedCategory.Q.map
+          (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).map g))
+    (h2 : (ModuleCat.restrictScalars f).mapDerivedCategory.map
+          (DerivedCategory.Q.map
+            (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).map g)) ≫
+        (ModuleCat.restrictScalars f).mapDerivedCategoryFactors.hom.app
+          (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).obj K') =
+      (ModuleCat.restrictScalars f).mapDerivedCategoryFactors.hom.app
+          (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≫
+        DerivedCategory.Q.map
+          (((ModuleCat.restrictScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).map
+            (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).map g)))
+    (h4' : DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap g (𝟙 (algebraComplex.{v} f))
+      (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) ≫
+      (kFlatTensorResolutionIso.{v} f P p K' hK').inv =
+      (kFlatTensorResolutionIso.{v} f P p K hK).inv ≫
+      DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap g (𝟙 P)
+      (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)))
+    (h5' : DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap g (𝟙 P)
+      (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) ≫
+      (derivedTensorComparison.{uR, max v uR uA} R K' P hP).inv =
+      (derivedTensorComparison.{uR, max v uR uA} R K P hP).inv ≫
+      (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.map
+      ((DerivedCategory.Q.map g, DerivedCategory.Q.map (𝟙 P)) :
+      (DerivedCategory.Q.obj K, DerivedCategory.Q.obj P) ⟶
+      (DerivedCategory.Q.obj K', DerivedCategory.Q.obj P))) :
+    (F ⋙ (ModuleCat.restrictScalars f).mapDerivedCategory).map (DerivedCategory.Q.map g) ≫
+        (resolvedProjectionComponent f F comparison P hP p K' hK').hom =
+      (resolvedProjectionComponent f F comparison P hP p K hK).hom ≫
+        (derivedExtendRestrictScalarsTensorFunctor f).map (DerivedCategory.Q.map g) := by
+  have s1 : (F ⋙ (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategory).map
+        (DerivedCategory.Q.map g) ≫
+      (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategory.map (comparison.app K') =
+      (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategory.map (comparison.app K) ≫
+        (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategory.map
+          (DerivedCategory.Q.map (((ModuleCat.extendScalars.{uR, uA, max v uR uA}
+            f).mapHomologicalComplex (ComplexShape.up ℤ)).map g)) := by
+    rw [Functor.comp_map, ← Functor.map_comp, h1, Functor.map_comp]
+  have s3 : DerivedCategory.Q.map (((ModuleCat.restrictScalars.{max v uR uA}
+        f).mapHomologicalComplex (ComplexShape.up ℤ)).map
+          (((ModuleCat.extendScalars.{uR, uA, max v uR uA} f).mapHomologicalComplex
+            (ComplexShape.up ℤ)).map g)) ≫
+      DerivedCategory.Q.map (extendRestrictComplexIso.{v} f K').hom =
+      DerivedCategory.Q.map (extendRestrictComplexIso.{v} f K).hom ≫
+        DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap g (𝟙 (algebraComplex.{v} f))
+          (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) := by
+    rw [← DerivedCategory.Q.map_comp, extendRestrictComplexIso_hom_naturality.{v} f g,
+      DerivedCategory.Q.map_comp]
+  exact resolvedProjectionComponent_naturality_aux1 hP hK hK' h2 h4' h5' s1 s3
+
 /-- The components of the resolved projection formula are natural in chain maps between K-flat
 complexes. -/
 theorem resolvedProjectionComponent_naturality
@@ -345,53 +491,7 @@ theorem resolvedProjectionComponent_naturality
     inv_comp_eq_of_comp_hom _ _ _ _
       (Dualizing.ProjectionFormula.derivedTensor_comparison_naturality.{uR, max v uR uA} R g
         (𝟙 P) hP hP)
-  have s1 : (F ⋙ (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategory).map
-        (DerivedCategory.Q.map g) ≫
-      (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategory.map (comparison.app K') =
-      (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategory.map (comparison.app K) ≫
-        (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategory.map
-          (DerivedCategory.Q.map (((ModuleCat.extendScalars.{uR, uA, max v uR uA}
-            f).mapHomologicalComplex (ComplexShape.up ℤ)).map g)) := by
-    rw [Functor.comp_map, ← Functor.map_comp, h1, Functor.map_comp]
-  have s3 : DerivedCategory.Q.map (((ModuleCat.restrictScalars.{max v uR uA}
-        f).mapHomologicalComplex (ComplexShape.up ℤ)).map
-          (((ModuleCat.extendScalars.{uR, uA, max v uR uA} f).mapHomologicalComplex
-            (ComplexShape.up ℤ)).map g)) ≫
-      DerivedCategory.Q.map (extendRestrictComplexIso.{v} f K').hom =
-      DerivedCategory.Q.map (extendRestrictComplexIso.{v} f K).hom ≫
-        DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap g (𝟙 (algebraComplex.{v} f))
-          (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) := by
-    rw [← DerivedCategory.Q.map_comp, extendRestrictComplexIso_hom_naturality.{v} f g,
-      DerivedCategory.Q.map_comp]
-  have s6 : (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.map
-          ((DerivedCategory.Q.map g, DerivedCategory.Q.map (𝟙 P)) :
-            (DerivedCategory.Q.obj K, DerivedCategory.Q.obj P) ⟶
-              (DerivedCategory.Q.obj K', DerivedCategory.Q.obj P)) ≫
-        (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.map
-          ((𝟙 (DerivedCategory.Q.obj K'), (algebraResolutionIso.{v} f P p).inv) :
-            (DerivedCategory.Q.obj K', DerivedCategory.Q.obj P) ⟶
-              (DerivedCategory.Q.obj K', derivedAlgebraSingle.{uR, uA, v} f)) =
-      (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.map
-          ((𝟙 (DerivedCategory.Q.obj K), (algebraResolutionIso.{v} f P p).inv) :
-            (DerivedCategory.Q.obj K, DerivedCategory.Q.obj P) ⟶
-              (DerivedCategory.Q.obj K, derivedAlgebraSingle.{uR, uA, v} f)) ≫
-        (derivedExtendRestrictScalarsTensorFunctor.{uR, uA, v} f).map
-          (DerivedCategory.Q.map g) := by
-    have hT : (derivedExtendRestrictScalarsTensorFunctor.{uR, uA, v} f).map
-        (DerivedCategory.Q.map g) =
-        (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.map
-          ((DerivedCategory.Q.map g, 𝟙 (derivedAlgebraSingle.{uR, uA, v} f)) :
-            (DerivedCategory.Q.obj K, derivedAlgebraSingle.{uR, uA, v} f) ⟶
-              (DerivedCategory.Q.obj K', derivedAlgebraSingle.{uR, uA, v} f)) := rfl
-    rw [hT]
-    refine Eq.trans ((derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1}
-      R).tensor_map_comp _ _ _ _) (Eq.trans ?_ ((derivedHomAdjunctionOverRing.{uR, max v uR uA,
-        max v uR uA + 1} R).tensor_map_comp _ _ _ _).symm)
-    refine congrArg _ (Prod.ext ((Category.comp_id _).trans (Category.id_comp _).symm) ?_)
-    change DerivedCategory.Q.map (𝟙 P) ≫ _ = _ ≫ 𝟙 _
-    rw [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
-  rw [resolvedProjectionComponent_hom, resolvedProjectionComponent_hom]
-  exact comp_ladder_six _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ s1 h2 s3 h4' h5' s6
+  exact resolvedProjectionComponent_naturality_aux2 hP hK hK' h1 h2 h4' h5'
 
 /-- The projection formula, resolved.  The isomorphism `F ⋙ U ≅ (- ⊗ᴸ_R A)` whose component at
 the class of a K-flat complex is `Dualizing.resolvedProjectionComponent`. -/

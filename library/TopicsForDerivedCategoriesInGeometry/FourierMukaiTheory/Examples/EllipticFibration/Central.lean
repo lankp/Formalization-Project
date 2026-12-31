@@ -91,7 +91,6 @@ theorem mapDerivedCategory_id_app_single (τ : 𝟭 A ⟶ 𝟭 A) (M : A) :
 end Abstract
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 

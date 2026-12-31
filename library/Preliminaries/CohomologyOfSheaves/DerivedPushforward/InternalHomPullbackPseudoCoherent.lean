@@ -30,9 +30,9 @@ for `K = P`, then for `K = E` it is an isomorphism on cohomology in a range of d
 ## Main results
 
 *
-`DCAG.Cohomology.DerivedInternalHomPullback.isIso_homologyMap_derivedPullbackSheafHomMap_of_distTriang`:
+`Cohomology.DerivedInternalHomPullback.isIso_homologyMap_derivedPullbackSheafHomMap_of_distTriang`:
 the statement for a distinguished triangle. *
-`DCAG.Cohomology.DerivedInternalHomPullback.isIso_homologyMap_derivedPullbackSheafHomMap_of_approximation`:
+`DerivedInternalHomPullback.isIso_homologyMap_derivedPullbackSheafHomMap_of_approximation`:
 the statement for a morphism of complexes.
 
 ## References

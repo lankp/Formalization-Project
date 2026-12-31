@@ -54,29 +54,29 @@ variable {B S : Type u} [CommRing B] [CommRing S]
 
 /-- For a nonzerodivisor `d` of `B`, the short exact sequence `0 → B → B → B / (d) → 0`. -/
 lemma shortExact_mulEnd_mkQ {d : B} (hd : d ∈ B⁰) :
-    (ShortComplex.mk (mulEnd d) (ModuleCat.ofHom (Ideal.span {d}).mkQ)
-      (mulEnd_comp_mkQ d)).ShortExact where
-  exact := exact_mulEnd_mkQ d
+    (ShortComplex.mk (mulLeftHom _ d) (ModuleCat.ofHom (Ideal.span {d}).mkQ)
+      (mulLeftHom_comp_mkQ d)).ShortExact where
+  exact := exact_mulLeftHom_mkQ d
   mono_f := (ModuleCat.mono_iff_injective _).2 fun x y h ↦
     (mul_cancel_left_mem_nonZeroDivisors hd).1
-      ((mulEnd_apply d x).symm.trans (h.trans (mulEnd_apply d y)))
+      ((mulLeftHom_apply _ d x).symm.trans (h.trans (mulLeftHom_apply _ d y)))
   epi_g := (ModuleCat.epi_iff_surjective _).2 (Submodule.mkQ_surjective _)
 
 open scoped ChangeOfRings in
 /-- Extension of scalars along `f` carries the multiplication by `d` to the multiplication by
 `f d`. -/
 lemma objSelfIso_hom_comp_mulEnd (f : B →+* S) (d : B) :
-    (RingHom.extendScalarsRingIso f).hom ≫ mulEnd (f d) =
-      (ModuleCat.extendScalars.{u, u, u} f).map (mulEnd d) ≫
+    (RingHom.extendScalarsRingIso f).hom ≫ mulLeftHom _ (f d) =
+      (ModuleCat.extendScalars.{u, u, u} f).map (mulLeftHom _ d) ≫
         (RingHom.extendScalarsRingIso f).hom := by
   refine ExtendScalars.hom_ext fun (b : B) ↦ ?_
   have h₁ := ExtendScalars.objSelfIso_hom_tmul f 1 b
   have h₂ := ExtendScalars.objSelfIso_hom_tmul f 1 (d * b)
-  have h₃ : (RingHom.extendScalarsRingIso f).hom ((1 : S) ⊗ₜ[B, f] (mulEnd d b)) =
+  have h₃ : (RingHom.extendScalarsRingIso f).hom ((1 : S) ⊗ₜ[B, f] (mulLeftHom _ d b)) =
       (RingHom.extendScalarsRingIso f).hom ((1 : S) ⊗ₜ[B, f] (d * b)) :=
     congrArg (fun x : B ↦ (RingHom.extendScalarsRingIso f).hom ((1 : S) ⊗ₜ[B, f] x))
-      (mulEnd_apply d b)
-  refine (congrArg (mulEnd (f d)).hom h₁).trans ((mulEnd_apply (f d) _).trans ?_)
+      (mulLeftHom_apply _ d b)
+  refine (congrArg (mulLeftHom _ (f d)).hom h₁).trans ((mulLeftHom_apply _ (f d) _).trans ?_)
   exact (by rw [map_mul]; ring : f d * (1 * f b) = 1 * f (d * b)).trans (h₂.symm.trans h₃.symm)
 
 end ModuleCat
@@ -95,7 +95,7 @@ variable {B S : Type u} [CommRing B] [CommRing S] (f : B →+* S)
 /-- The complex `B ⟶ B` in degrees `-1` and `0` whose differential is the multiplication by `d`.  An
 abbreviation, so that the vanishing of a two-term complex in positive degrees applies. -/
 abbrev mulDouble (d : B) : CochainComplex (ModuleCat.{u} B) ℤ :=
-  double (mulEnd d) CochainComplex.rel_neg_one_zero
+  double (mulLeftHom _ d) CochainComplex.rel_neg_one_zero
 
 /-- For a nonzerodivisor `d` of `B`, the complex `B ⟶ B` given by the multiplication by `d` is
 isomorphic to `B / (d)` in `D(B)`. -/
@@ -104,8 +104,8 @@ def mulDoubleIsoQuotient {d : B} (hd : d ∈ B⁰) :
       (singleFunctor (ModuleCat.{u} B) 0).obj (ModuleCat.of B (B ⧸ Ideal.span {d})) :=
   haveI := (isIso_Q_map_iff_quasiIso _ _).2
     (CochainComplex.quasiIso_doubleToSingle (shortExact_mulEnd_mkQ hd))
-  asIso (Q.map (CochainComplex.doubleToSingle (ShortComplex.mk (mulEnd d)
-    (ModuleCat.ofHom (Ideal.span {d}).mkQ) (mulEnd_comp_mkQ d)))) ≪≫
+  asIso (Q.map (CochainComplex.doubleToSingle (ShortComplex.mk (mulLeftHom _ d)
+    (ModuleCat.ofHom (Ideal.span {d}).mkQ) (mulLeftHom_comp_mkQ d)))) ≪≫
     ((singleFunctorIsoCompQ (ModuleCat.{u} B) 0).app _).symm
 
 /-- The derived extension of scalars along `f : B → S` of the complex `B ⟶ B` given by the
@@ -126,7 +126,7 @@ def extendScalarsMulDoubleIso (d : B) :
     · exact (isZero_double_X _ _ i h₀ h₁).projective
   haveI := (totalDerivedExtensionScalars.{u, u, u} f).comparison_isIso_of_projective (mulDouble d) 0
   asIso ((totalDerivedExtensionScalars.{u, u, u} f).comparison.app (mulDouble d)) ≪≫
-    Q.mapIso (mapDoubleIso (ModuleCat.extendScalars.{u, u, u} f) (mulEnd d)
+    Q.mapIso (mapDoubleIso (ModuleCat.extendScalars.{u, u, u} f) (mulLeftHom _ d)
         CochainComplex.rel_neg_one_zero (by decide) ≪≫
       doubleIso CochainComplex.rel_neg_one_zero (by decide) (RingHom.extendScalarsRingIso f)
         (RingHom.extendScalarsRingIso f) (objSelfIso_hom_comp_mulEnd f d))
@@ -140,14 +140,15 @@ lemma isPerfect_mulDouble (d : B) : IsPerfect (Q.obj (mulDouble d)) := by
     by_cases h₀ : i = -1
     · subst h₀
       let e : B ≃ₗ[B] (mulDouble d).X (-1) :=
-        (doubleXIso₀ (mulEnd d) CochainComplex.rel_neg_one_zero).symm.toLinearEquiv
+        (doubleXIso₀ (mulLeftHom _ d) CochainComplex.rel_neg_one_zero).symm.toLinearEquiv
       exact ⟨.equiv e, .of_equiv e⟩
     by_cases h₁ : i = 0
     · subst h₁
       let e : B ≃ₗ[B] (mulDouble d).X 0 :=
-        (doubleXIso₁ (mulEnd d) CochainComplex.rel_neg_one_zero (by decide)).symm.toLinearEquiv
+        (doubleXIso₁ (mulLeftHom _ d) CochainComplex.rel_neg_one_zero
+          (by decide)).symm.toLinearEquiv
       exact ⟨.equiv e, .of_equiv e⟩
-    · have := ModuleCat.subsingleton_of_isZero (isZero_double_X (mulEnd d)
+    · have := ModuleCat.subsingleton_of_isZero (isZero_double_X (mulLeftHom B d)
         CochainComplex.rel_neg_one_zero i h₀ h₁)
       exact ⟨inferInstance, inferInstance⟩
   refine ⟨mulDouble d, -1, 0, (CochainComplex.isStrictlyGE_iff _ _).2 fun i hi ↦ ?_,

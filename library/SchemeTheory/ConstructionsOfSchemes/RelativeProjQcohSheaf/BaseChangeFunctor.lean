@@ -7,7 +7,6 @@ this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackStrictUnit
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.BaseChange

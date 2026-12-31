@@ -36,8 +36,6 @@ open CategoryTheory CategoryTheory.Limits Opposite DirectSum
 open DCAG.Cohomology.SiteModules DCAG.Blowup DCAG.RingTheory
 open scoped IsMulCommutative
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -155,8 +153,8 @@ def cohomologyIdealPowerMul (k n : ℕ) {J : Ideal A} (hJ : J ≤ I ^ k) :
         exact mul_mem_pow_of_le I le_rfl (hJ a.2) _ (Ideal.mul_mem_right r _ hb)))).trans ?_
     rw [idealMultipleMap_mul_left φ F _ r (a : A)
       (mul_mem_pow_of_le I le_rfl (hJ a.2)), ← cohomologyResMap_comp_apply,
-      cohomologyResMap_globalSmul, map_smul]
-    rfl
+      cohomologyResMap_globalSmul]
+    exact map_smul _ r x
 
 /-- The map `cohomologyIdealPowerMul` takes `(a, x)` to the image of `x` under multiplication by
 `a`. -/
@@ -179,6 +177,42 @@ theorem sigma_cohomologyResMap_idealMultipleMap_congr {J : Ideal A} {m m' : ℕ}
 theorem map_id_pow_le (k : ℕ) : (I.map (RingHom.id A)) ^ k ≤ I ^ k := by
   rw [Ideal.map_id]
 
+/-- If `x` in `Hᵖ(X, Iⁿ F)` is zero in `Hᵖ(X, F)`, then its product with `a ∈ Iᵏ` is zero in
+`Hᵖ(X, Iᵏ F)`. -/
+theorem cohomologyIdealPowerTr_mul_eq_zero (k n : ℕ) (a : ↥((I.map (RingHom.id A)) ^ k))
+    {x : cohomologyIdealPower φ F I p n} (hx : cohomologyIdealPowerProj φ F I p n x = 0) :
+    cohomologyIdealPowerTr φ F I p (Nat.le_add_right k n)
+      (cohomologyIdealPowerMul φ F I p k n (map_id_pow_le I k) a x) = 0 := by
+  have ha : (a : A) ∈ I ^ k := map_id_pow_le I k a.2
+  have key : idealMultipleMap φ F (I ^ (k + n)) (a : A) (mul_mem_pow_of_le I le_rfl ha) ≫
+      idealMultipleMap φ F (I ^ k) 1 (one_mem_pow_of_le I (Nat.le_add_right k n)) =
+      idealMultipleι φ F (I ^ n) ≫ idealMultipleFactor φ F (I ^ k) ha := by
+    refine (cancel_mono (idealMultipleι φ F (I ^ k))).1 ?_
+    simp only [Category.assoc, idealMultipleMap_ι,
+      idealMultipleFactor_ι, map_one, globalSmul_one, Category.comp_id]
+  rw [cohomologyIdealPowerMul_apply]
+  refine (cohomologyResMap_comp_apply φ p _ _ x).trans ?_
+  rw [key, ← cohomologyResMap_comp_apply]
+  refine (congrArg (cohomologyResMap φ p (idealMultipleFactor φ F (I ^ k) ha)) hx).trans ?_
+  exact map_zero _
+
+/-- The product of `x` with `b` and then with `a` is its product with `c = a b`. -/
+theorem sigma_cohomologyResMap_idealMultipleMap_mul {k l n : ℕ} (a : ↥(I ^ k)) (b : ↥(I ^ l))
+    (c : ↥(I ^ (k + l))) (x : cohomologyIdealPower φ F I p n) (hc : (c : A) = a * b) :
+    (⟨k + l + n, cohomologyResMap φ p (idealMultipleMap φ F (I ^ (k + l + n)) (c : A)
+        (mul_mem_pow_of_le I le_rfl c.2)) x⟩ : Σ j, cohomologyIdealPower φ F I p j) =
+      ⟨k + (l + n), cohomologyResMap φ p (idealMultipleMap φ F (I ^ (k + (l + n))) (a : A)
+        (mul_mem_pow_of_le I le_rfl a.2)) (cohomologyResMap φ p (idealMultipleMap φ F (I ^ (l + n))
+          (b : A) (mul_mem_pow_of_le I le_rfl b.2)) x)⟩ := by
+  have hassoc : k + (l + n) ≤ k + l + n := le_of_eq (Nat.add_assoc k l n).symm
+  refine (sigma_cohomologyResMap_idealMultipleMap_congr φ F I p (Nat.add_assoc k l n) (c : A)
+    _ (mul_mem_pow_of_le I hassoc c.2) x).trans (congrArg (Sigma.mk (k + (l + n))) ?_)
+  refine Eq.trans ?_ (cohomologyResMap_idealMultipleMap_comp_apply φ F p (b : A) (a : A)
+    (mul_mem_pow_of_le I le_rfl b.2) (mul_mem_pow_of_le I le_rfl a.2)
+    (mul_mem_pow_of_le I hassoc (hc.trans (mul_comm _ _) ▸ c.2)) x).symm
+  exact congrArg (fun g ↦ cohomologyResMap φ p g x)
+    (idealMultipleMap_congr φ F _ (hc.trans (mul_comm _ _)) _ _)
+
 /-- The modules `Hᵖ(X, Iⁿ F)` over `Hᵖ(X, F)` as a Rees system for `⨁ₙ Iⁿ`. -/
 def cohomologyIdealPowerSystem :
     ReesSystem (RingHom.id A) I (fun n ↦ cohomologyIdealPower φ F I p n)
@@ -196,19 +230,7 @@ def cohomologyIdealPowerSystem :
   proj_mul k n a x := by
     rw [cohomologyIdealPowerMul_apply, cohomologyResMap_comp_apply, idealMultipleMap_ι,
       ← cohomologyResMap_comp_apply, cohomologyResMap_globalSmul]
-  tr_mul_of_proj_eq_zero k n a x hx := by
-    have ha : (a : A) ∈ I ^ k := map_id_pow_le I k a.2
-    have key : idealMultipleMap φ F (I ^ (k + n)) (a : A) (mul_mem_pow_of_le I le_rfl ha) ≫
-        idealMultipleMap φ F (I ^ k) 1 (one_mem_pow_of_le I (Nat.le_add_right k n)) =
-        idealMultipleι φ F (I ^ n) ≫ idealMultipleFactor φ F (I ^ k) ha := by
-      refine (cancel_mono (idealMultipleι φ F (I ^ k))).1 ?_
-      simp only [Category.assoc, idealMultipleMap_ι,
-        idealMultipleFactor_ι, map_one, globalSmul_one, Category.comp_id]
-    rw [cohomologyIdealPowerMul_apply]
-    refine (cohomologyResMap_comp_apply φ p _ _ x).trans ?_
-    rw [key, ← cohomologyResMap_comp_apply]
-    refine (congrArg (cohomologyResMap φ p (idealMultipleFactor φ F (I ^ k) ha)) hx).trans ?_
-    exact map_zero _
+  tr_mul_of_proj_eq_zero k n a x hx := cohomologyIdealPowerTr_mul_eq_zero φ F I p k n a hx
   tr_of_eq := fun {_ _} h e x ↦ by
     subst e
     refine congrArg (Sigma.mk _) ?_
@@ -218,17 +240,10 @@ def cohomologyIdealPowerSystem :
   mul_zero_eq_smul n a x := by
     refine (sigma_cohomologyResMap_idealMultipleMap_congr φ F I p (Nat.zero_add n) (a : A)
       _ (mul_mem_pow_of_le I (Nat.le_add_left n 0) a.2) x).trans (congrArg (Sigma.mk n) ?_)
-    rw [idealMultipleMap_self, cohomologyResMap_globalSmul]
-    rfl
-  mul_mul k l n a b c x hc := by
-    have hassoc : k + (l + n) ≤ k + l + n := le_of_eq (Nat.add_assoc k l n).symm
-    refine (sigma_cohomologyResMap_idealMultipleMap_congr φ F I p (Nat.add_assoc k l n) (c : A)
-      _ (mul_mem_pow_of_le I hassoc c.2) x).trans (congrArg (Sigma.mk (k + (l + n))) ?_)
-    refine Eq.trans ?_ (cohomologyResMap_idealMultipleMap_comp_apply φ F p (b : A) (a : A)
-      (mul_mem_pow_of_le I le_rfl b.2) (mul_mem_pow_of_le I le_rfl a.2)
-      (mul_mem_pow_of_le I hassoc (hc.trans (mul_comm _ _) ▸ c.2)) x).symm
-    exact congrArg (fun g ↦ cohomologyResMap φ p g x)
-      (idealMultipleMap_congr φ F _ (hc.trans (mul_comm _ _)) _ _)
+    rw [idealMultipleMap_self]
+    exact cohomologyResMap_globalSmul φ p _ x
+  mul_mul k l n a b c x hc :=
+    sigma_cohomologyResMap_idealMultipleMap_mul φ F I p a b c x hc
 
 end Multiplication
 
@@ -404,8 +419,36 @@ private theorem idealMultipleFactor_comp_ι_mem_span {U : SmallEtale B S hS X.1}
         End.of (reesShift φ F I n (reesGradingEquivPow I n ⟨a, ha⟩)) := by
       rw [reesAction, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
         RingEquiv.apply_symm_apply, reesActionHom_of]
-    rw [hr, ← reesDegreeZero_reesShift φ F I n ha]
-    rfl
+    refine (congrArg (fun f : F ⟶ reesModule φ F I ↦ f.val.app (op U) t)
+      (reesDegreeZero_reesShift φ F I n ha).symm).trans ?_
+    exact congrArg (fun r : End (reesModule φ F I) ↦ r.asHom.val.app (op U)
+      ((reesDegreeZero φ F I).val.app (op U) t)) hr.symm
+  | zero => rw [map_zero]; exact Submodule.zero_mem _
+  | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
+  | smul γ x _ hx => rw [map_smul]; exact Submodule.smul_mem _ γ hx
+
+open scoped Classical in
+/-- Let `F` be coherent and let `s` generate `F(U)` over `𝒪(U)`, for an affine chart `U`. The
+sections of the summand `Iⁿ F` are combinations of images of elements of `s` under the Rees
+algebra. -/
+private theorem sigmaι_app_mem_span (hF : IsCoherent B S hS X.1 X.2 F) (U : SmallEtale B S hS X.1)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+    {s : Finset (F.val.obj (op U))}
+    (hs : Submodule.span (chartRing B S hS X.1 X.2 U) (s : Set (F.val.obj (op U))) = ⊤)
+    (n : ℕ) (t : (idealMultiple φ F (I ^ n)).val.obj (op U)) :
+    (Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) n).val.app (op U) t ∈
+      Submodule.span (chartRing B S hS X.1 X.2 U)
+        {x | ∃ r, ∃ y ∈ s.image fun t ↦ (reesDegreeZero φ F I).val.app (op U) t,
+          x = (reesAction φ F I r).asHom.val.app (op U) y} := by
+  have ht : t ∈ Submodule.span (chartRing B S hS X.1 X.2 U)
+      {t | ∃ (a : A) (ha : a ∈ I ^ n) (s : F.val.obj (op U)),
+        t = (idealMultipleFactor φ F (I ^ n) ha).val.app (op U) s} :=
+    (span_idealMultipleFactor_sections φ F (I ^ n) hF.toIsQuasicoherentOnSite U hU) ▸
+      Submodule.mem_top
+  induction ht using Submodule.span_induction with
+  | mem t ht =>
+    obtain ⟨a, ha, t', rfl⟩ := ht
+    exact idealMultipleFactor_comp_ι_mem_span φ F I hs ha t'
   | zero => rw [map_zero]; exact Submodule.zero_mem _
   | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
   | smul γ x _ hx => rw [map_smul]; exact Submodule.smul_mem _ γ hx
@@ -438,18 +481,7 @@ theorem exists_finset_span_reesAction_eq_top (hF : IsCoherent B S hS X.1 X.2 F)
       (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.obj (op U)),
       DCAG.Sites.coproductSectionsMap_lof
         (Cofan.mk _ (Sigma.ι fun n : ℕ ↦ idealMultiple φ F (I ^ n))) (op U) n t]
-    have ht : t ∈ Submodule.span (chartRing B S hS X.1 X.2 U)
-        {t | ∃ (a : A) (ha : a ∈ I ^ n) (s : F.val.obj (op U)),
-          t = (idealMultipleFactor φ F (I ^ n) ha).val.app (op U) s} :=
-      (span_idealMultipleFactor_sections φ F (I ^ n) hF.toIsQuasicoherentOnSite U hU) ▸
-        Submodule.mem_top
-    induction ht using Submodule.span_induction with
-    | mem t ht =>
-      obtain ⟨a, ha, t', rfl⟩ := ht
-      exact idealMultipleFactor_comp_ι_mem_span φ F I hs ha t'
-    | zero => rw [map_zero]; exact Submodule.zero_mem _
-    | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
-    | smul γ x _ hx => rw [map_smul]; exact Submodule.smul_mem _ γ hx
+    exact sigmaι_app_mem_span φ F I hF U hU hs n t
   | add z z' hz hz' => rw [map_add]; exact Submodule.add_mem _ hz hz'
 
 /-- If `F` is quasi-coherent, then so is `⨁ₙ Iⁿ F`. -/
@@ -499,8 +531,8 @@ theorem cohomologyReesComparison_π (y : ⨁ n, cohomologyIdealPower φ F I p n)
 theorem cohomologyReesComparison_injective :
     Function.Injective (cohomologyReesComparison φ F I p) := by
   refine (injective_iff_map_eq_zero _).2 fun y hy ↦ DFinsupp.ext fun m ↦ ?_
-  rw [← cohomologyReesComparison_π φ F I p y m, hy, map_zero]
-  rfl
+  exact (cohomologyReesComparison_π φ F I p y m).symm.trans
+    ((congrArg (cohomologyResMap φ p _) hy).trans (map_zero _))
 
 /-- The map `⨁ₙ Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, ⨁ₙ Iⁿ F)` is linear over the Rees algebra. -/
 theorem cohomologyReesComparison_smul (b : ⨁ n, ↥(reesGrading I n))
@@ -519,13 +551,12 @@ theorem cohomologyReesComparison_smul (b : ⨁ n, ↥(reesGrading I n))
       rw [DirectSum.Gmodule.of_smul_of, cohomologyReesComparison_of, cohomologyReesComparison_of,
         reesActionHom_of]
       dsimp only
-      rw [cohomologyResMap_comp_apply, ι_reesShift,
-        ← cohomologyResMap_comp_apply]
-      rfl
+      rw [cohomologyResMap_comp_apply, ι_reesShift]
+      exact cohomologyResMap_comp_apply φ p _ _ x
     | add y y' hy hy' => rw [smul_add, map_add, hy, hy', map_add, map_add]
   | add b b' hb hb' =>
-    rw [add_smul, map_add, hb, hb', RingHom.map_add, End.add_asHom, cohomologyResMap_add]
-    rfl
+    rw [add_smul, map_add, hb, hb', RingHom.map_add, End.add_asHom]
+    exact (LinearMap.congr_fun (cohomologyResMap_add φ p _ _) _).symm
 
 end Comparison
 
@@ -547,8 +578,8 @@ theorem cohomologyIdealPowerSmul_add {d N k : ℕ} (hk : N ≤ k + d) {a a' : A}
       cohomologyIdealPowerSmul φ F I p hk a ha x +
         cohomologyIdealPowerSmul φ F I p hk a' ha' x := by
   rw [cohomologyIdealPowerSmul, idealMultipleMap_add φ F (I ^ N) a a'
-    (mul_mem_pow_of_le I hk ha) (mul_mem_pow_of_le I hk ha'), cohomologyResMap_add]
-  rfl
+    (mul_mem_pow_of_le I hk ha) (mul_mem_pow_of_le I hk ha')]
+  exact LinearMap.congr_fun (cohomologyResMap_add φ p _ _) x
 
 /-- Multiplication by `a`, followed by multiplication by `b`, is multiplication by `a b`. -/
 theorem cohomologyIdealPowerSmul_comp {d e N k l : ℕ} (hk : e ≤ k + d) (hl : N ≤ l + e)

@@ -215,7 +215,7 @@ theorem isIso_of_bijective_postcomp {G : C} (hGc : IsCompactAb.{w} G)
 
 omit [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] in
 /-- GL26's generation by `G`, in the form of the hypothesis of AxiomMath's dévissage. -/
-theorem rightOrthogonal_isZero_of_isZeroDetecting {G : C} (hG : IsZeroDetecting G) (Y : C)
+theorem isZero_of_isZeroDetecting_of_rightOrthogonal {G : C} (hG : IsZeroDetecting G) (Y : C)
     (hY : ((ObjectProperty.ofObj fun _ : PUnit.{w + 1} ↦ G).shiftClosure ℤ).rightOrthogonal Y) :
     IsZero Y := by
   have heq : ObjectProperty.ofObj (fun _ : PUnit.{w + 1} ↦ G) = ObjectProperty.singleton G := by
@@ -283,7 +283,7 @@ theorem isIso_unit_of_generator [LocallySmall.{w} C] [HasCoproducts.{w} C]
     DCAG.CompactDevissage.isIso_app_of_isCompactlyGenerated_of_forall_shift_of_locallySmall
       adj.unit (fun _ : PUnit.{w + 1} ↦ G)
       (fun _ ↦ (CategoricalPreliminaries.isCompactObject_iff_isCompactAb G).2 hGc)
-      (rightOrthogonal_isZero_of_isZeroDetecting hG) (fun _ n ↦ isIso_unit_app_shift adj hη n) X
+      (isZero_of_isZeroDetecting_of_rightOrthogonal hG) (fun _ n ↦ isIso_unit_app_shift adj hη n) X
   exact NatIso.isIso_of_isIso_app _
 
 /-- **The counit is tested on a compact generator**: if `R` preserves `Type w`-indexed coproducts
@@ -300,7 +300,7 @@ theorem isIso_counit_of_generator [LocallySmall.{w} D] [HasCoproducts.{w} D]
     DCAG.CompactDevissage.isIso_app_of_isCompactlyGenerated_of_forall_shift_of_locallySmall
       adj.counit (fun _ : PUnit.{w + 1} ↦ G)
       (fun _ ↦ (CategoricalPreliminaries.isCompactObject_iff_isCompactAb G).2 hGc)
-      (rightOrthogonal_isZero_of_isZeroDetecting hG)
+      (isZero_of_isZeroDetecting_of_rightOrthogonal hG)
       (fun _ n ↦ isIso_counit_app_shift adj hε n) X
   exact NatIso.isIso_of_isIso_app _
 
@@ -348,7 +348,7 @@ theorem isEquivalence_iff_isEquivalenceOn_compactObjectProperty
     F.IsEquivalence ↔
       IsEquivalenceOn (compactObjectProperty.{w} C) (compactObjectProperty.{w} D) F := by
   have : F.Additive :=
-    DCAG.CategoricalPreliminaries.Adjunction.left_adjoint_additive_of_pretriangulated adj
+    DCAG.CategoricalPreliminaries.Adjunction.additive_leftAdjoint_of_pretriangulated adj
   have : R.Additive := adj.right_adjoint_additive
   have hFc : ∀ A, compactObjectProperty.{w} C A → compactObjectProperty.{w} D (F.obj A) :=
     fun _ hA ↦ compactObjectProperty_iff.2

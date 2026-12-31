@@ -54,6 +54,17 @@ namespace RingedSpaceModuleAdjunction
 
 /-- The category of sheaves of modules on a ringed space. It is an abbreviation, so that it has the
 instances of `SheafOfModules`. -/
+@[ega "0 4.1.3" "special case",
+  sga "2 I 1.7" "partial",
+  sga "4 II 6.3.2" "special case",
+  sga "4 II 6.7" "special case",
+  sga "4 IV 11.1.2" "special case",
+  sga "4 V 3.5" "special case",
+  sga "4 V 6.13" "special case",
+  sga "6 I 4.8" "partial",
+  sga "6 II 2.0" "Mod for a ringed space",
+  sga "6 II 2.3.2" "Mod(S), special case",
+  sga "6 III 5.1" "special case"]
 noncomputable abbrev ModuleSheaves (X : RingedSpace.{u, u}) :=
   SheafOfModules.{u} (structureSheafRing X)
 
@@ -86,7 +97,9 @@ noncomputable def structureSheafHom : structureSheafRing Y ⟶
   ega "0 4.2.1" "Ψ_* functor",
   sga "4 Vbis 1.3.6" "ringed spaces, φ_*",
   ega "0 12.2.1",
+  ega "II 1.1.1" "partial",
   sga "3 VIIA 1.1" "more general",
+  sga "4 IV 11.2.2" "special case",
   sga "4 IV 13.2.1" "special case",
   sga "4 V 5.0" "special case"]
 noncomputable def modulePushforward :
@@ -121,6 +134,13 @@ theorem modulePushforward_isRightAdjoint {X Y : RingedSpace.{u, u}} (f : X ⟶ Y
   sga "4 Vbis 1.3.6" "ringed spaces, φ^*",
   sga "4 XVII 4.1" "ringed spaces",
   ega "0 4.3.1",
+  ega "I 9.1.8" "more general",
+  ega "III 1.4.15" "partial",
+  ega "III 4.7.1" "more general",
+  ega "IV 2.1.4" "more general",
+  ega "IV 2.5.1",
+  ega "IV 9.4.1" "more general",
+  sga "3 I 4.6.1" "more general",
   sga "3 III 0.1.4" "more general",
   sga "6 IV 2.6" "special case",
   sga "6 VI 2.3.1" "more general"]

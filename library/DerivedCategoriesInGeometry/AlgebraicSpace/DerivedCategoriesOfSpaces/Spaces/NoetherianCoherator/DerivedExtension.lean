@@ -34,7 +34,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
 public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
 public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 public import SchemeTheory.MoreOnFlatness.PureModules.Purity
 public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
@@ -59,8 +58,6 @@ public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
 open CategoryTheory CategoryTheory.Limits
 
 attribute [local instance] HasDerivedCategory.standard
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 

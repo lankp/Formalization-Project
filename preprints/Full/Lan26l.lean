@@ -190,7 +190,7 @@ theorem lem_skyscraper_isomorphism {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [Lo
         ((DerivedCategory.singleFunctor (ModuleCat.{u} (X.presheaf.stalk x)) 0).obj
           (ModuleCat.of (X.presheaf.stalk x)
             (IsLocalRing.ResidueField (X.presheaf.stalk x))))⟦n⟧)
-      (Scheme.stalkStructureMap k f x)
+      (fieldToStalk f x).hom
     let O : X.Modules := (Scheme.Modules.pushforward (X.fromSpecResidueField x)).obj
       (SheafOfModules.unit (Spec (X.residueField x)).ringCatSheaf)
     let T := DCAG.ModuleSkyscraper.modulesStalkFunctor X x
@@ -271,7 +271,7 @@ section Global
 open Opposite DCAG.CompleteIntersection ModuleCat.Algebra
 
 -- the instances that the challenge and its solution must choose in the same way
-attribute [local instance 10000] SheafOfModules.instAbelian
+attribute [local instance 10000]
   DCAG.Cohomology.SubsingletonSections.preservesFiniteLimits_restrictScalars
   DCAG.Cohomology.SubsingletonSections.preservesFiniteColimits_restrictScalars
 

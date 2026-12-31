@@ -156,7 +156,7 @@ theorem supportOfSheaf_subset_of_iso (T : Set (points B S hS X.1))
   exact (@supportOfSheaf_subset_of_mono B S hS X.1 X.2 _ _ φ.inv this).trans hM
 
 /-- `D_qc(X)` is stable under the canonical truncations of `D(𝒪_X)`. -/
-instance hasInducedTStructure_qcohDerived :
+instance instHasInducedTStructureQcohDerived :
     (QcohDerived B S hS X).HasInducedTStructure
       (DerivedCategory.TStructure.t (C := Space.Modules.{u, u} B S hS X.1 X.2)) :=
   .mk' fun K hK n ↦

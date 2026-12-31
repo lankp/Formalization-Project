@@ -41,7 +41,6 @@ open AlgebraicGeometry.Space
 open DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] Mates.monoidalD Mates.pullMonoidal
 
 /-- **Non-vacuity of [GL26b, Lemma 3.1]** (`lem:invertible_via_etale_presentation`): the space of an

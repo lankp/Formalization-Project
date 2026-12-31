@@ -11,59 +11,18 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Permanence of quasi-separatedness and separatedness for schemes
+# Properties of a scheme and of a morphism to it
 
-Let `P` be one of the four properties of morphisms of schemes
-
-* quasi-separated,
-* separated,
-* quasi-compact and quasi-separated,
-* quasi-compact and separated,
-
-and say that a scheme `X` *has* `P` when the morphism `X ⟶ ⊤_ Scheme` to the terminal scheme
-has `P`. Then an affine scheme has `P`; for `f : X ⟶ Y` with `Y` having `P`, the morphism `f`
-has `P` exactly when `X` does; and a fibre product of schemes having `P` over a base having `P`
-again has `P`.
+The file also gives the permanence properties of quasi-compact and quasi-separated, and of
+quasi-compact and separated, morphisms as instances.
 
 ## Main results
 
-The three clauses are proved once and for all, for an abstract morphism property, in
-`CategoryTheory.MorphismProperty.terminal_from_iff` and
-`CategoryTheory.MorphismProperty.terminal_from_pullback`: all that is used of `P` is that it is
-stable under composition, stable under base change, and cancels on the left of a composition.
-
-The four properties above are then instantiated one at a time, in the classes that
-`Mathlib.AlgebraicGeometry` uses for them: `QuasiSeparatedSpace X` and `CompactSpace X` on the
-carrier for quasi-separatedness and quasi-compactness, and `AlgebraicGeometry.Scheme.IsSeparated`
-for separatedness.
-
-* clause (1): `AlgebraicGeometry.quasiSeparatedSpace_of_isAffine` and
-  `AlgebraicGeometry.Scheme.instIsSeparatedOfIsAffine` from Mathlib, together with
-  `AlgebraicGeometry.compactSpace_and_quasiSeparatedSpace_of_isAffine` and
-  `AlgebraicGeometry.compactSpace_and_isSeparated_of_isAffine`.
-* clause (2): `AlgebraicGeometry.quasiSeparated_iff_quasiSeparatedSpace` from Mathlib, together
-  with `AlgebraicGeometry.isSeparated_iff_scheme_isSeparated`,
-  `AlgebraicGeometry.quasiCompact_and_quasiSeparated_iff` and
-  `AlgebraicGeometry.quasiCompact_and_isSeparated_iff`.
-* clause (3): `AlgebraicGeometry.quasiSeparatedSpace_pullback`,
-  `AlgebraicGeometry.isSeparated_pullback`,
-  `AlgebraicGeometry.compactSpace_and_quasiSeparatedSpace_pullback` and
-  `AlgebraicGeometry.compactSpace_and_isSeparated_pullback`.
-
-## Implementation notes
-
-Bare quasi-compactness is deliberately absent from the list: clause (2) fails for it, since
-`AlgebraicGeometry.quasiCompact_iff_compactSpace` needs the target to be quasi-separated as well
-as quasi-compact. This is why the two conjunctive properties, and not quasi-compactness alone,
-appear among the four.
-
-For the two conjunctive properties the generic lemmas are run on the lattice meet
-`@QuasiCompact ⊓ @QuasiSeparated` (resp. `@QuasiCompact ⊓ @IsSeparated`), whose closure
-properties are assembled below from those of the two factors.
-
-## References
-
-* [Stacks Project, Tag 0816](https://stacks.math.columbia.edu/tag/0816)
+* `CategoryTheory.MorphismProperty.terminal_from_iff`: for `P` stable under composition and
+  cancelling on the left, and `Y ⟶ ⊤_ C` in `P`, a morphism `X ⟶ Y` lies in `P` if and only if `X ⟶
+  ⊤_ C` does.
+* `AlgebraicGeometry.isSeparated_iff_scheme_isSeparated`: a morphism to a separated scheme is
+  separated if and only if its source is a separated scheme.
 -/
 
 public section

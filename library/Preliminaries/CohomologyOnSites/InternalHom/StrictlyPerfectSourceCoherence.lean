@@ -37,7 +37,6 @@ public import Preliminaries.ModulesOnSites.Topologies.CoherentExtensionOnSite
 public import Preliminaries.ModulesOnSites.Topologies.CoherentSectionUniverseLift
 public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentFromCoherence
 public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSiteOfPresentation
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Fitting.Basic
 public import Preliminaries.SetTheory.FlatSurjective
 public import Preliminaries.SitesAndSheaves.CoproductUniversality

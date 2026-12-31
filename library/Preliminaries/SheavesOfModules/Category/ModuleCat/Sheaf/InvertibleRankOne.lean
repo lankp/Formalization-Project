@@ -144,8 +144,7 @@ noncomputable def tensorLeftSheafifyFunctorMapIso
     DCAG.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerRight O hO f F.val hf
   NatIso.ofComponents (fun F ↦ @asIso _ _ _ _ (β.app F) (h F)) fun g ↦ β.naturality g
 
-omit [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-  [HasWeakSheafify J AddCommGrpCat.{w}] in
+omit [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 /-- The left unitor of presheaves of modules is natural. -/
 private theorem tensorHom_id_comp_leftUnitor_hom
     {M N : PresheafOfModules.{w} (TensorSheafification.structureSheaf O hO).obj} (f : M ⟶ N) :

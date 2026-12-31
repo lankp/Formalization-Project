@@ -51,7 +51,6 @@ namespace DCAG.Perfectness
 universe u
 
 attribute [-instance] SheafOfModules.hasBinBiprod
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
@@ -139,7 +138,7 @@ theorem exists_etale_isPerfect_of_mem_torAmplitudeLocus (hCq : QcohDerived B S h
       (representedSpaceMap B S hS (openSubHom U D)) sS).app C ≪≫
     (smallEtaleDerivedModulePullbackCongr B S hS (ObjectProperty.hom_ext _ rfl)).app C
   let V : SmallEtale B S hS Z.1 := ⟨.mk s, (isEtale_iff_presheaf_of_yoneda B S hS s).1 hs⟩
-  refine ⟨openSub U D, yoneda.map (openSubHom U D) ≫ s, isAffine_openSub_basicOpen B S hS f,
+  refine ⟨openSub U D, yoneda.map (openSubHom U D) ≫ s, instIsAffineOpenSubBasicOpen B S hS f,
     isEtale_of_presheaf_etale B S hS (openChart B S hS Z.1 V D).property, ?_,
     RingedSite.IsPerfect.of_iso _ hperf c, hamp.of_iso B S hS c⟩
   rw [← pointsMap_comp_apply, hsq, pointsMap_comp_apply]

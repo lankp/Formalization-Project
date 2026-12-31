@@ -114,6 +114,29 @@ def localModelPullbackIso {W' W : X.Opens} (h : W' ≤ W) (hW : IsShriekable (W.
     (ObjectProperty.ι _ ⋙ ObjectProperty.ι _).mapIso
       ((factorIsoOf c (X.homOfLE_ι_assoc h p) (hp.isShriekable_homOfLE h) hW hW').app ωS).symm
 
+/-- The isomorphism `j^! = Lj^*` for an open immersion `j` is natural. -/
+private theorem pullbackOpenIso_hom_naturality {U V : Scheme.{u}} {j : U ⟶ V}
+    (hj : IsShriekable j) [IsOpenImmersion j] {A B : quasiCoherentDerivedCategoryPlusOfModel V}
+    (f : A ⟶ B) :
+    ((shriekOf c j hj).map f).hom.hom ≫ (pullbackOpenIso c j hj B).hom =
+      (pullbackOpenIso c j hj A).hom ≫ (derivedPullback j).map f.hom.hom :=
+  congrArg (fun g => g.hom) ((shriekOfIsoPullbackOfIsOpenImmersion c j hj).hom.naturality f)
+
+/-- For open immersions with `h ≫ j = k`, the isomorphisms `h^! = Lh^*`, `j^! = Lj^*` and
+`k^! = Lk^*` are compatible with `k^! ≅ h^! ∘ j^!` and `Lk^* ≅ Lh^* ∘ Lj^*`. -/
+private theorem pullbackOpenIso_hom_comp {U V W : Scheme.{u}} {h : U ⟶ V} {j : V ⟶ W} {k : U ⟶ W}
+    (e : h ≫ j = k) (hh : IsShriekable h) (hj : IsShriekable j) (hk : IsShriekable k)
+    [IsOpenImmersion h] [IsOpenImmersion j] [IsOpenImmersion k]
+    (K : quasiCoherentDerivedCategoryPlusOfModel W) :
+    (pullbackOpenIso c k hk K).hom =
+      ((factorIsoOf c e hh hj hk).hom.app K).hom.hom ≫
+        (pullbackOpenIso c h hh ((shriekOf c j hj).obj K)).hom ≫
+        (derivedPullback h).map (pullbackOpenIso c j hj K).hom ≫
+        (derivedPullbackCompIsoCanonical h.toLRSHom.toShHom j.toLRSHom.toShHom ≪≫
+          derivedPullbackCongr (congrArg (fun m : U ⟶ W ↦ m.toLRSHom.toShHom) e)).hom.app
+            K.obj.obj :=
+  congrArg (fun f => f.hom) (shriekOfIsoPullbackOfIsOpenImmersion_factorIso c e hh hj hk K)
+
 private theorem cocycle_shriek_chase {D D' : Type*} [Category D] [Category D'] (R : D' ⥤ D)
     {ω₃ a b c' z₃ : D} {s₁ s₂ s₃ : D'}
     (Φ₃ : ω₃ ≅ c') (Φ₁ : ω₃ ≅ a) (G₁ : a ≅ b) (F₁₂ : c' ≅ b) (P₃ : c' ≅ z₃)
@@ -150,25 +173,6 @@ theorem localModelPullbackIso_cocycle {W'' W' W : X.Opens} (h₁ : W'' ≤ W') (
   let K := (shriekOf c (W.ι ≫ p) hW).obj ωS
   have hassoc := congrArg (fun t => t.hom.hom) (factorIsoOf_assoc c (X.homOfLE_homOfLE h₁ h₂) e₂
     e₃ e₁ hh₁ hh₂ hW hh₃ hW' hW'' ωS)
-  have hnat : ((shriekOf c (X.homOfLE h₁) hh₁).map
-      ((factorIsoOf c e₂ hh₂ hW hW').hom.app ωS)).hom.hom ≫
-      (pullbackOpenIso c (X.homOfLE h₁) hh₁ ((shriekOf c (X.homOfLE h₂) hh₂).obj K)).hom =
-      (pullbackOpenIso c (X.homOfLE h₁) hh₁ ((shriekOf c (W'.ι ≫ p) hW').obj ωS)).hom ≫
-        (derivedPullback (X.homOfLE h₁)).map
-          ((factorIsoOf c e₂ hh₂ hW hW').hom.app ωS).hom.hom :=
-    congrArg (fun g => g.hom)
-      ((shriekOfIsoPullbackOfIsOpenImmersion c (X.homOfLE h₁) hh₁).hom.naturality
-        ((factorIsoOf c e₂ hh₂ hW hW').hom.app ωS))
-  have hbridge : (pullbackOpenIso c (X.homOfLE (h₁.trans h₂)) hh₃ K).hom =
-      ((factorIsoOf c (X.homOfLE_homOfLE h₁ h₂) hh₁ hh₂ hh₃).hom.app K).hom.hom ≫
-        (pullbackOpenIso c (X.homOfLE h₁) hh₁ ((shriekOf c (X.homOfLE h₂) hh₂).obj K)).hom ≫
-        (derivedPullback (X.homOfLE h₁)).map (pullbackOpenIso c (X.homOfLE h₂) hh₂ K).hom ≫
-        (derivedPullbackCompIsoCanonical (X.homOfLE h₁).toLRSHom.toShHom
-            (X.homOfLE h₂).toLRSHom.toShHom ≪≫
-          derivedPullbackCongr (congrArg (fun m : W''.toScheme ⟶ W.toScheme ↦ m.toLRSHom.toShHom)
-            (X.homOfLE_homOfLE h₁ h₂))).hom.app K.obj.obj :=
-    congrArg (fun f => f.hom)
-      (shriekOfIsoPullbackOfIsOpenImmersion_factorIso c (X.homOfLE_homOfLE h₁ h₂) hh₁ hh₂ hh₃ K)
   exact cocycle_shriek_chase (derivedPullback (X.homOfLE h₁))
     ((ObjectProperty.ι _ ⋙ ObjectProperty.ι _).mapIso ((factorIsoOf c e₃ hh₃ hW hW'').app ωS))
     ((ObjectProperty.ι _ ⋙ ObjectProperty.ι _).mapIso ((factorIsoOf c e₁ hh₁ hW' hW'').app ωS))
@@ -185,7 +189,8 @@ theorem localModelPullbackIso_cocycle {W'' W' W : X.Opens} (h₁ : W'' ≤ W') (
           (X.homOfLE h₂).toLRSHom.toShHom ≪≫
         derivedPullbackCongr (congrArg (fun m : W''.toScheme ⟶ W.toScheme ↦ m.toLRSHom.toShHom)
           (X.homOfLE_homOfLE h₁ h₂))).app K.obj.obj)
-    hassoc hnat hbridge
+    hassoc (pullbackOpenIso_hom_naturality c hh₁ ((factorIsoOf c e₂ hh₂ hW hW').hom.app ωS))
+    (pullbackOpenIso_hom_comp c (X.homOfLE_homOfLE h₁ h₂) hh₁ hh₂ hh₃ K)
 
 /-- An isomorphism of `D⁺_QCoh` given by an isomorphism of the underlying objects of `D(𝒪_X)`. -/
 abbrev plusIsoMk {Z : Scheme.{u}} {A B : quasiCoherentDerivedCategoryPlusOfModel Z}
@@ -219,6 +224,44 @@ private theorem isDualizingComplex_shriekOf_obj
     (ftsHomOf (W.ι ≫ p) hW.separatedFiniteType (isSeparatedFiniteType_id S) (Category.comp_id _))
     (c _ hW) ωS.obj hωS
 
+/-- The local models `ω_W^•` glue: there is a dualizing complex `F` in `D(𝒪_X)` with isomorphisms
+`F|_W ≅ ω_W^•` for every open `W` separated over `S`, compatible with restriction. -/
+private theorem exists_isDualizingComplex_localIso
+    (hωS : haveI := hp.base_noetherian; IsDualizingComplex ωS.obj.obj)
+    {ι : Type w} (𝒰 : SeparatedCovering p ι) :
+    haveI := hp.source_noetherian
+    ∃ (F : DerivedCategory X.Modules)
+      (a : ∀ (W : X.Opens) (hW : IsShriekable (W.ι ≫ p)),
+        (derivedPullback W.ι).obj F ≅ ((shriekOf c (W.ι ≫ p) hW).obj ωS).obj.obj),
+      (∀ {W' W : X.Opens} (h : W' ≤ W) (hW : IsShriekable (W.ι ≫ p))
+        (hW' : IsShriekable (W'.ι ≫ p)), (a W' hW').hom =
+          (derivedPullbackCompIsoCanonical (X.homOfLE h).toLRSHom.toShHom W.ι.toLRSHom.toShHom ≪≫
+            derivedPullbackCongr (congrArg (fun m : W'.toScheme ⟶ X ↦ m.toLRSHom.toShHom)
+              (X.homOfLE_ι h))).inv.app F ≫
+            (derivedPullback (X.homOfLE h)).map (a W hW).hom ≫
+              (localModelPullbackIso c hp ωS h hW hW').hom) ∧ IsDualizingComplex F := by
+  have := hp.base_noetherian
+  have := hp.source_noetherian
+  have := 𝒰.finite
+  obtain ⟨F, a, ha⟩ := DCAG.Cohomology.GlueingComplexes.exists_solution_locallySmall
+    (fun W : X.Opens => IsShriekable (W.ι ≫ p))
+    (fun W hW => ((shriekOf c (W.ι ≫ p) hW).obj ωS).obj.obj)
+    (fun h hW hW' => localModelPullbackIso c hp ωS h hW hW')
+    (fun h₁ h₂ hW hW' hW'' => localModelPullbackIso_cocycle c hp ωS h₁ h₂ hW hW' hW'')
+    (fun h hW => hp.isShriekable_le h hW)
+    (fun W hW g => by
+      have := hp.opens_noetherian W
+      exact eq_zero_shift_one_of_isDualizingComplex _
+        (isDualizingComplex_standard_of_isDualizingComplex
+          (isDualizingComplex_shriekOf_obj c hp ωS hωS W hW)) g)
+    𝒰.U 𝒰.shriekable 𝒰.covers
+  refine ⟨F, a, ha, ?_⟩
+  refine isDualizingComplex_of_isDualizingComplex_restrict 𝒰.U 𝒰.covers fun i => ?_
+  have := hp.opens_noetherian (𝒰.U i)
+  exact isDualizingComplex_of_iso
+    ((derivedRestrictIsoDerivedPullback (𝒰.U i).ι).app F ≪≫ a _ (𝒰.shriekable i)).symm
+    (isDualizingComplex_shriekOf_obj c hp ωS hωS _ (𝒰.shriekable i))
+
 /-- **The pair `(K, α_U)` of the discussion before [Stacks, Tag 0AUA]**, for the upper shriek
 functors of compactifications. In Situation 0AU4, let `X` be of finite type over `S` admitting a
 finite covering by opens separated over `S`. There is `K` in `D⁺_QCoh(𝒪_X)` with isomorphisms
@@ -235,25 +278,7 @@ theorem exists_localIso_ofCompactifications
         (ofCompactifications c).restrictLocalIso hp ωS K h hW (α W hW) = α W' hW' := by
   have := hp.base_noetherian
   have := hp.source_noetherian
-  have := 𝒰.finite
-  obtain ⟨F, a, ha⟩ := DCAG.Cohomology.GlueingComplexes.exists_solution_locallySmall
-    (fun W : X.Opens => IsShriekable (W.ι ≫ p))
-    (fun W hW => ((shriekOf c (W.ι ≫ p) hW).obj ωS).obj.obj)
-    (fun h hW hW' => localModelPullbackIso c hp ωS h hW hW')
-    (fun h₁ h₂ hW hW' hW'' => localModelPullbackIso_cocycle c hp ωS h₁ h₂ hW hW' hW'')
-    (fun h hW => hp.isShriekable_le h hW)
-    (fun W hW g => by
-      have := hp.opens_noetherian W
-      exact eq_zero_shift_one_of_isDualizingComplex _
-        (isDualizingComplex_standard_of_isDualizingComplex
-          (isDualizingComplex_shriekOf_obj c hp ωS hωS W hW)) g)
-    𝒰.U 𝒰.shriekable 𝒰.covers
-  have hF : IsDualizingComplex F := by
-    refine isDualizingComplex_of_isDualizingComplex_restrict 𝒰.U 𝒰.covers fun i => ?_
-    have := hp.opens_noetherian (𝒰.U i)
-    exact isDualizingComplex_of_iso
-      ((derivedRestrictIsoDerivedPullback (𝒰.U i).ι).app F ≪≫ a _ (𝒰.shriekable i)).symm
-      (isDualizingComplex_shriekOf_obj c hp ωS hωS _ (𝒰.shriekable i))
+  obtain ⟨F, a, ha, hF⟩ := exists_isDualizingComplex_localIso c hp ωS hωS 𝒰
   let K : quasiCoherentDerivedCategoryPlusOfModel X :=
     ⟨⟨F, fun i => isQuasicoherent_homology_of_hasDualizingModelOn_cover
       (fun V : X.affineOpens => (V : X.Opens)) (fun V => V.2) (iSup_affineOpens_eq_top X)
@@ -262,13 +287,6 @@ theorem exists_localIso_ofCompactifications
     fun {W' W} h hW hW' => ?_⟩
   have hh := hp.isShriekable_homOfLE h
   refine Iso.ext (ObjectProperty.hom_ext _ (ObjectProperty.hom_ext _ ?_))
-  have hnat := congrArg (fun g => g.hom)
-    ((shriekOfIsoPullbackOfIsOpenImmersion c (X.homOfLE h) hh).hom.naturality
-      (plusIsoMk (pullbackOpenIso c W.ι (hp.isShriekable_ι W) K ≪≫ a W hW) :
-        (ofCompactifications c).restrictTo hp W K ≅ (ofCompactifications c).localModel hW ωS).hom)
-  have hρ := congrArg (fun f => f.hom)
-    (shriekOfIsoPullbackOfIsOpenImmersion_factorIso c (X.homOfLE_ι h) hh (hp.isShriekable_ι W)
-      (hp.isShriekable_ι W') K)
   exact restrict_localIso_chase (derivedPullback (X.homOfLE h))
     ((factorIsoOf c (X.homOfLE_ι h) hh (hp.isShriekable_ι W) (hp.isShriekable_ι W')).hom.app
       K).hom.hom
@@ -279,7 +297,12 @@ theorem exists_localIso_ofCompactifications
     ((derivedPullbackCompIsoCanonical (X.homOfLE h).toLRSHom.toShHom W.ι.toLRSHom.toShHom ≪≫
       derivedPullbackCongr (congrArg (fun m : W'.toScheme ⟶ X ↦ m.toLRSHom.toShHom)
         (X.homOfLE_ι h))).app F)
-    (pullbackOpenIso c W.ι (hp.isShriekable_ι W) K).hom (a W hW).hom _ _ _ hnat hρ (ha h hW hW')
+    (pullbackOpenIso c W.ι (hp.isShriekable_ι W) K).hom (a W hW).hom _ _ _
+    (pullbackOpenIso_hom_naturality c hh (A := (ofCompactifications c).restrictTo hp W K)
+      (B := (ofCompactifications c).localModel hW ωS)
+      (plusIsoMk (pullbackOpenIso c W.ι (hp.isShriekable_ι W) K ≪≫ a W hW)).hom)
+    (pullbackOpenIso_hom_comp c (X.homOfLE_ι h) hh (hp.isShriekable_ι W) (hp.isShriekable_ι W') K)
+    (ha h hW hW')
 
 end UpperShriek
 

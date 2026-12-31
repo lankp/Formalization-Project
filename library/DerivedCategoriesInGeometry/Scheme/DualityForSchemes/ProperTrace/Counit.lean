@@ -6,7 +6,6 @@ Authors: Pat Lank
 module
 
 public import SchemeTheory.Descent.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperTrace.Defs
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperTrace.Basic
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.TorIndependentBaseChange

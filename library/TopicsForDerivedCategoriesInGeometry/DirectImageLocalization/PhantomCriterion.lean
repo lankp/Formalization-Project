@@ -110,7 +110,6 @@ private theorem full_of_exists_section {C C' D : Type*} [Category* C] [Category*
     exact ⟨α.inv ≫ v ≫ β.hom, by simp [h', ← Φ.map_comp, ← Φ.map_comp_assoc]⟩
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
   {f : Y ⟶ X} {T : Set (Pts X)}

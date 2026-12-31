@@ -55,18 +55,18 @@ variable {V V' X : Scheme.{u}} [IsIntegral V] [IsIntegral V'] [IsIntegral X]
 /-- The local ring of `V` at `y`, as a subring of the function field of `X`: the functions whose
 image in the function field of `V` comes from the local ring at `y`. -/
 noncomputable def localSubring (ρ : V ⟶ X) [IsDominant ρ] (y : V) : Subring X.functionField :=
-  (algebraMap (V.presheaf.stalk y) V.functionField).range.comap (dominantFunctionFieldMap ρ)
+  (algebraMap (V.presheaf.stalk y) V.functionField).range.comap ρ.functionFieldMap.hom
 
 theorem mem_localSubring_iff (ρ : V ⟶ X) [IsDominant ρ] {y : V} {f : X.functionField} :
     f ∈ ρ.localSubring y ↔
-      ∃ a, algebraMap (V.presheaf.stalk y) V.functionField a = dominantFunctionFieldMap ρ f :=
+      ∃ a, algebraMap (V.presheaf.stalk y) V.functionField a = ρ.functionFieldMap f :=
   Iff.rfl
 
 /-- The local rings of a composite `ψ ≫ ρ` are the inverse images of those of `ψ`. -/
 theorem localSubring_comp (ψ : V' ⟶ V) (ρ : V ⟶ X) [IsDominant ψ] [IsDominant ρ] (y : V') :
-    (ψ ≫ ρ).localSubring y = (ψ.localSubring y).comap (dominantFunctionFieldMap ρ) := by
-  rw [localSubring, DCAG.Chow.dominantFunctionFieldMap_comp]
-  rfl
+    (ψ ≫ ρ).localSubring y = (ψ.localSubring y).comap ρ.functionFieldMap.hom := by
+  exact congrArg (fun φ : X.functionField ⟶ V'.functionField ↦ Subring.comap φ.hom
+    (algebraMap (V'.presheaf.stalk y) V'.functionField).range) (functionFieldMap_comp ψ ρ)
 
 /-- If `ψ : V' ⟶ V` induces an isomorphism of the local rings at `y` and `ψ(y)`, then these are the
 same subring of the function field of `X`. -/
@@ -75,7 +75,7 @@ theorem localSubring_comp_of_isIso_stalkMap (ψ : V' ⟶ V) (ρ : V ⟶ X) [IsDo
     (ψ ≫ ρ).localSubring y = ρ.localSubring (ψ y) := by
   rw [localSubring_comp, localSubring,
     range_algebraMap_stalk_eq_map_of_isIso_stalkMap ψ y, localSubring,
-    Subring.comap_map_eq_self_of_injective (dominantFunctionFieldMap ψ).injective]
+    Subring.comap_map_eq_self_of_injective ψ.functionFieldMap.hom.injective]
 
 section Birational
 
@@ -83,7 +83,7 @@ variable {ρ : V ⟶ X} {ρ' : V' ⟶ X} [IsDominant ρ] [IsDominant ρ']
 
 /-- The isomorphism of function fields induced by a birational morphism `ρ : V ⟶ X`. -/
 noncomputable def functionFieldEquiv (hρ : IsBirational ρ) : X.functionField ≃+* V.functionField :=
-  .ofBijective _ (DCAG.Chow.bijective_dominantFunctionFieldMap_of_isBirational ρ hρ)
+  .ofBijective _ (DCAG.Chow.bijective_functionFieldMap_of_isBirational ρ hρ)
 
 /-- The inclusion of the local ring of `V` at `y` in the function field of `X`. -/
 noncomputable def stalkToFunctionField (hρ : IsBirational ρ) (y : V) :
@@ -92,8 +92,8 @@ noncomputable def stalkToFunctionField (hρ : IsBirational ρ) (y : V) :
     (algebraMap (V.presheaf.stalk y) V.functionField)
 
 /-- In the function field of `V`, the inclusion is the canonical map. -/
-theorem dominantFunctionFieldMap_stalkToFunctionField (hρ : IsBirational ρ) (y : V)
-    (a : V.presheaf.stalk y) : dominantFunctionFieldMap ρ (stalkToFunctionField hρ y a) =
+theorem functionFieldMap_stalkToFunctionField (hρ : IsBirational ρ) (y : V)
+    (a : V.presheaf.stalk y) : ρ.functionFieldMap (stalkToFunctionField hρ y a) =
       algebraMap (V.presheaf.stalk y) V.functionField a :=
   (functionFieldEquiv hρ).apply_symm_apply _
 
@@ -107,8 +107,8 @@ theorem range_stalkToFunctionField (hρ : IsBirational ρ) (y : V) :
     (stalkToFunctionField hρ y).range = ρ.localSubring y := by
   ext f
   refine exists_congr fun a ↦ ?_
-  rw [← dominantFunctionFieldMap_stalkToFunctionField hρ]
-  exact (dominantFunctionFieldMap ρ).injective.eq_iff.symm
+  rw [← functionFieldMap_stalkToFunctionField hρ]
+  exact ρ.functionFieldMap.hom.injective.eq_iff.symm
 
 /-- If `ρ` is birational, then the local ring of `V` at `y` is isomorphic to its image in the
 function field of `X`. -/
@@ -129,32 +129,26 @@ theorem isFractionRing_localSubring (hρ : IsBirational ρ) (y : V) :
     IsFractionRing (ρ.localSubring y) X.functionField := by
   refine .of_field _ _ fun z ↦ ?_
   obtain ⟨a, b, -, h⟩ := IsFractionRing.div_surjective (A := V.presheaf.stalk y)
-    (dominantFunctionFieldMap ρ z)
+    (ρ.functionFieldMap z)
   refine ⟨stalkEquivLocalSubring hρ y a, stalkEquivLocalSubring hρ y b,
-    (dominantFunctionFieldMap ρ).injective ?_⟩
+    ρ.functionFieldMap.hom.injective ?_⟩
   rw [map_div₀]
-  exact h.symm.trans (congrArg₂ (· / ·) (dominantFunctionFieldMap_stalkToFunctionField hρ y a).symm
-    (dominantFunctionFieldMap_stalkToFunctionField hρ y b).symm)
+  exact h.symm.trans (congrArg₂ (· / ·) (functionFieldMap_stalkToFunctionField hρ y a).symm
+    (functionFieldMap_stalkToFunctionField hρ y b).symm)
 
 /-- The morphism from the spectrum of the function field of `X` to the spectrum of the local ring of
 `V` at `y`, followed by the morphism to `X`, is the canonical one. -/
 theorem specMap_stalkToFunctionField_comp (hρ : IsBirational ρ) (y : V) :
     Spec.map (CommRingCat.ofHom (stalkToFunctionField hρ y)) ≫ V.fromSpecStalk y ≫ ρ =
       X.fromSpecStalk (genericPoint X) := by
-  have hf : functionFieldMap ρ = dominantFunctionFieldMap ρ :=
-    (congrArg CommRingCat.Hom.hom (DCAG.Chow.stalkMap_cast_target ρ (genericPoint V)
-      (map_genericPoint_of_isDominant ρ))).symm
-  have he : IsIso (CommRingCat.ofHom (functionFieldMap ρ)) := by
-    rw [hf]
-    exact (functionFieldEquiv hρ).toCommRingCatIso.isIso_hom
-  rw [← cancel_epi (Spec.map (CommRingCat.ofHom (functionFieldMap ρ))),
-    functionFieldMap_fromSpecStalk, ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
-  have h : (functionFieldMap ρ).comp (stalkToFunctionField hρ y) =
-      (V.presheaf.stalkSpecializes (genericPoint_specializes y)).hom :=
-    RingHom.ext fun a ↦ (congrArg (fun φ : X.functionField →+* V.functionField ↦
-      φ (stalkToFunctionField hρ y a)) hf).trans
-      (dominantFunctionFieldMap_stalkToFunctionField hρ y a)
-  rw [h, CommRingCat.ofHom_hom, Scheme.SpecMap_stalkSpecializes_fromSpecStalk_assoc]
+  have he : IsIso ρ.functionFieldMap :=
+    ConcreteCategory.isIso_iff_bijective _ |>.2 (functionFieldEquiv hρ).bijective
+  rw [← cancel_epi (Spec.map ρ.functionFieldMap),
+    functionFieldMap_fromSpecStalk, ← Spec.map_comp_assoc]
+  have h : CommRingCat.ofHom (stalkToFunctionField hρ y) ≫ ρ.functionFieldMap =
+      V.presheaf.stalkSpecializes (genericPoint_specializes y) :=
+    CommRingCat.hom_ext (RingHom.ext (functionFieldMap_stalkToFunctionField hρ y))
+  rw [h, Scheme.SpecMap_stalkSpecializes_fromSpecStalk_assoc]
 
 /-- **The local ring determines the image**: let `ρ : V ⟶ X` and `ρ' : V' ⟶ X` be birational
 morphisms of integral schemes with `X` separated.  If the local rings of `V` at `y` and of `V'` at
@@ -176,8 +170,7 @@ theorem apply_eq_apply_of_localSubring_eq [X.IsSeparated] (hρ : IsBirational ρ
     Spec.map (CommRingCat.ofHom e.toRingHom)
   have hi : IsDominant i :=
     ⟨(PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical _).2
-      (((RingHom.injective_iff_ker_eq_bot _).1 (injective_stalkToFunctionField hρ y)).trans_le
-        bot_le)⟩
+      ((RingHom.injective_iff_ker_eq_bot _).1 (injective_stalkToFunctionField hρ y) ▸ bot_le)⟩
   have hf : V.fromSpecStalk y ≫ ρ = ε ≫ V'.fromSpecStalk y' ≫ ρ' := by
     have hε : i ≫ ε = Spec.map (CommRingCat.ofHom (stalkToFunctionField hρ' y')) :=
       (Spec.map_comp _ _).symm.trans (congrArg (fun φ ↦ Spec.map (CommRingCat.ofHom φ)) he)
@@ -203,7 +196,7 @@ theorem localSubring_injective [X.IsSeparated] [IsSeparated ρ] (hρ : IsBiratio
   have : V.IsSeparated := ⟨by rw [← Limits.terminal.comp_from ρ]; infer_instance⟩
   have hid : IsBirational (𝟙 V) := DCAG.Chow.isBirational_id V
   have hs (z : V) : ρ.localSubring z =
-      ((𝟙 V : V ⟶ V).localSubring z).comap (dominantFunctionFieldMap ρ) := by
+      ((𝟙 V : V ⟶ V).localSubring z).comap ρ.functionFieldMap.hom := by
     rw [← localSubring_comp]
     simp only [Category.id_comp]
   exact apply_eq_apply_of_localSubring_eq hid hid

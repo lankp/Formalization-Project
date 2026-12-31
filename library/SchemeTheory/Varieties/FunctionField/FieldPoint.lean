@@ -19,7 +19,6 @@ at the generic points the morphism given by an isomorphism of the function field
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.exists_ringEquiv_of_surjective_stalkClosedPointTo`.
 * `AlgebraicGeometry.Scheme.isDominant_and_isBirational_of_fromSpecStalk_comp_eq`.
 -/
 

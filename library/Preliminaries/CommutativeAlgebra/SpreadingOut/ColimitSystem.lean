@@ -617,8 +617,7 @@ theorem exists_ringSystem_of_essentiallyOfFinitePresentation
         ∃ (q : Ideal ↑(pushout (φ.app i) (A.map h))) (_ : q.IsPrime),
           IsLocalization q.primeCompl ↑(B.obj j)) := by
   -- Step 1: replace `S` by the localization of a finitely presented `R`-algebra at a prime.
-  obtain ⟨P, _, _, _, _, q, hq, hqS, hcomp⟩ :=
-    exists_finitePresentation_isLocalization_atPrime hS
+  obtain ⟨P, _, _, _, _, q, hq, hqS, hcomp⟩ := exists_finitePresentation_isLocalization_atPrime hS
   have : IsScalarTower R P S := IsScalarTower.of_algebraMap_eq fun x ↦ (hcomp x).symm
   have := hq
   have := hqS

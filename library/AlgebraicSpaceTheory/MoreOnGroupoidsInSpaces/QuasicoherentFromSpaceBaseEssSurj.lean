@@ -443,8 +443,7 @@ theorem eqToHom_eq_arrowChartTwist (ht : IsEtale B S hS G.target.hom)
       arrowChartTwist B S hS G φ hφet hφ ht hs W := by
   apply ObjectProperty.hom_ext
   apply CostructuredArrow.hom_ext
-  rw [eqToHom_hom_left]
-  rfl
+  exact (eqToHom_hom_left B S hS _).trans (eqToHom_refl _ _)
 
 /-- The second leg attached to the twist morphism is the structure morphism of the chart of the
 arrow space followed by the target projection. -/

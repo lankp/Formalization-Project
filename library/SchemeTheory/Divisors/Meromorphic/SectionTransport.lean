@@ -67,8 +67,7 @@ theorem stalkLinearMap_germ (L N : X.Modules) (f : L ⟶ N) (U : X.Opens) (x : X
   change ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor Ab x).map
       (Scheme.Modules.Hom.mapPresheaf f))
     (ConcreteCategory.hom (L.presheaf.germ U x hx) m) = _
-  rw [TopCat.Presheaf.stalkFunctor_map_germ_apply]
-  rfl
+  exact (TopCat.Presheaf.stalkFunctor_map_germ_apply ..)
 
 end AlgebraicGeometry
 

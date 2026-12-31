@@ -166,7 +166,8 @@ theorem dim_add_dim_eq_iff_of_associatedShiftFunction_eq_zero (hK : IsDualizingC
 
 /-! ### Degrees and supports of the cohomology sheaves -/
 
-/-- The dimension of a scheme as a natural number, `0` for the empty scheme. -/
+/-- The dimension of a scheme as a natural number, `0` for the empty scheme and for infinite
+dimension. -/
 abbrev natDim (X : Scheme.{u}) : ℕ := ENat.toNat ((topologicalKrullDim X).getD 0)
 
 omit [AlgebraicGeometry.IsNoetherian X] [HasDerivedCategory.{w} X.Modules] in

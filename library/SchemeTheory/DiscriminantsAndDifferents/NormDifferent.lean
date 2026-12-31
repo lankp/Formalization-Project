@@ -84,9 +84,7 @@ theorem minorIdeal_fin_eq_span_det {R : Type*} [CommRing R] (n : ℕ)
         let σ := eh.trans eg.symm
         have hmat : M.submatrix g h = (M.submatrix eg eg).submatrix id σ := by
           ext i j
-          change M (g i) (h j) = M (eg i) (eg (eg.symm (eh j)))
-          rw [eg.apply_symm_apply]
-          rfl
+          exact congrArg (M (g i)) (eg.apply_symm_apply (eh j)).symm
         rw [hmat, Matrix.det_permute', Matrix.det_submatrix_equiv_self]
         exact Ideal.mul_mem_left _ _ (Ideal.subset_span (by simp))
       · obtain ⟨i, j, heq, hij⟩ := Function.not_injective_iff.mp hh

@@ -84,10 +84,10 @@ lemma exists_minimalResolution_diagonalModule {k R : Type u} [CommRing k] [CommR
     ModuleCat.range_alternatingResolution_d_le hab _ _ ha' hb'⟩
   · split_ifs with hn
     · exact (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-        (ModuleCat.alternatingComplex_d_even hab hn)) z).trans (ModuleCat.mulEnd_apply a z)
+        (ModuleCat.alternatingComplex_d_even hab hn)) z).trans (ModuleCat.mulLeftHom_apply _ a z)
     · exact (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
         (ModuleCat.alternatingComplex_d_odd hab (Nat.not_even_iff_odd.1 hn))) z).trans
-          (ModuleCat.mulEnd_apply b z)
+          (ModuleCat.mulLeftHom_apply _ b z)
   · refine (congrArg (fun f : ModuleCat.of (R ⊗[k] R) (R ⊗[k] R) ⟶ _ ↦ j.hom.hom (f.hom z))
       (ModuleCat.alternatingComplexπ_f_zero hab)).trans ?_
     exact quotientIsoDiagonalModule_hom_mk h z
@@ -207,7 +207,7 @@ theorem exists_minimalResolution_of_ker_eq_span_X_sq :
   have hT := Nonempty.intro (diagonalBaseChangeIsoDouble (.ofSurjective φ hφ)
     (X_tmul_one_sub_one_tmul_X_mem_nonZeroDivisors k)
     (Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top adjoin_X) hφX)
-  simp only [mulDouble, ModuleCat.mulEnd_eq] at hT
+  simp only [mulDouble, ModuleCat.mulLeftHom_eq] at hT
   exact ⟨exists_algEquiv_tensor_polynomial k, X_tmul_one_sub_one_tmul_X_mem_nonZeroDivisors k,
     Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top adjoin_X,
     hT, ⟨(Algebra.Extension.equivCotangent (P := .ofSurjective φ hφ) (f := (X : k[X]) ^ 2)

@@ -80,7 +80,6 @@ open DCAG.Examples.SphericalTwist DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 section Restriction
 
@@ -152,7 +151,7 @@ theorem map_pullPushDbAdj_counit_app (F : (DbCoh C).FullSubcategory) :
   refine h.trans ?_
   simp
 
-instance pushDb_additive : (pushDb π hpush).Additive := by
+instance instAdditivePushDb : (pushDb π hpush).Additive := by
   have : (push π).Additive := (pullPushAdj π).right_adjoint_additive
   infer_instance
 

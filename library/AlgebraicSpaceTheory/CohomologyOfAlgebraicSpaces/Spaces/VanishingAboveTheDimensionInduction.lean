@@ -166,8 +166,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
   etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
@@ -480,6 +478,26 @@ theorem isZero_rightDerived_globalSectionsAb_one_of_eds_of_dimension_le_zero
       isZero_rightDerived_globalSectionsAb_of_isEmpty_points B S hS _
         (isEmpty_points_pullback_of_disjoint B S hS U.ι U'.ι hdisj) _ 0
 
+/-- Let `(U ⊆ W, V ⟶ W)` be an elementary distinguished square with `W` quasi-separated, `U`
+quasi-compact and `V` affine of dimension at most `d`, where `0 < d`. Then `Hᵈ(U ×_W V, G) = 0` for
+every quasi-coherent `G`. -/
+private theorem isZero_rightDerived_globalSectionsAb_edsInter_of_dimension_le
+    {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : Subfunctor W.1}
+    {f : V ⟶ W.1} (hsq : IsElementaryDistinguishedSquare B S hS W.2 U f)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS W.1) (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
+    (hV : IsAffineSpace B S hS V) {d : ℕ}
+    (hdimV : dimension B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ≤ d) (hd : 0 < d)
+    (G : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2)
+    (hG : G.IsQuasicoherentOnSite) :
+    IsZero (((globalSectionsAb B S hS (edsInter B S hS hsq)).rightDerived d).obj G) := by
+  have hsnd : IsOpenImmersion B S hS (edsSnd B S hS hsq).hom :=
+    isOpenImmersion_of_isPullback B S hS (isPullback_edsInter B S hS hsq) hsq.isOpenSubspace.2
+  have hPqc : IsQuasiCompactSpace B S hS (edsInter B S hS hsq).1 :=
+    isQuasiCompactSpace_pullback B S hS _ _ (edsOpen B S hS hsq).2 W.2 hUqc
+      (IsAffineSpace.isQuasiCompactSpace hV) hWqs
+  exact isZero_rightDerived_globalSectionsAb_of_isOpenImmersion_of_isAffineSpace B S hS
+    (edsSnd B S hS hsq) hsnd hV d d hdimV le_rfl hd hPqc G hG
+
 /-- Let `X` be a quasi-compact and quasi-separated algebraic space with `dim X ≤ d`. Then `Hᑫ(X, F)
 = 0` for every quasi-coherent `𝒪_X`-module `F` and every `q > d`. -/
 theorem isZero_rightDerived_globalSectionsAb_of_dimension_le (d : ℕ)
@@ -492,10 +510,10 @@ theorem isZero_rightDerived_globalSectionsAb_of_dimension_le (d : ℕ)
     (fun Y _ ↦ ∀ (hY : IsAlgebraicSpace B S hS Y) (F : Modules.{u, u} B S hS Y hY),
       F.IsQuasicoherentOnSite → ∀ q : ℕ, d < q →
         IsZero (((globalSectionsAb B S hS ⟨Y, hY⟩).rightDerived q).obj F)) ?_ ?_ X.2 F hF q hq
-  · intro V hVaff hY F hF q hq
-    exact (isZero_rightDerived_globalSectionsAb_iff B S hS ⟨V.1.left.1, hY⟩ F q).2
-      (isZero_rightDerived_globalSections_of_isAffineSpace B S hS ⟨V.1.left.1, hY⟩
-        hVaff F hF q (Nat.zero_lt_of_lt hq))
+  · exact fun V hVaff hY F hF q hq ↦
+      (isZero_rightDerived_globalSectionsAb_iff B S hS ⟨V.1.left.1, hY⟩ F q).2
+        (isZero_rightDerived_globalSections_of_isAffineSpace B S hS ⟨V.1.left.1, hY⟩ hVaff F hF q
+          (Nat.zero_lt_of_lt hq))
   · intro W V U f _ hsq hWqc hWqs hUqc hVaff hPU hPV hPP hY F hF q hq
     obtain ⟨n, rfl⟩ : ∃ n, q = n + 1 := Nat.exists_eq_succ_of_ne_zero (Nat.ne_zero_of_lt hq)
     by_cases h0 : d = 0 ∧ n = 0
@@ -512,21 +530,11 @@ theorem isZero_rightDerived_globalSectionsAb_of_dimension_le (d : ℕ)
         (isEtale_edsEtaleHom B S hS hsq) F hF (n + 1)
         fun G hG ↦ hPV (edsEtale B S hS hsq).2 G hG (n + 1) hq
     · refine isZero_restrictPush_of_forall_isQuasicoherentOnSite B S hS _
-        (isEtale_edsInterHom B S hS hsq) F hF n fun G hG ↦ ?_
-      by_cases hn : d < n
-      · exact hPP (edsInter B S hS hsq).2 G hG n hn
-      have hnd : n = d := le_antisymm (not_lt.1 hn) (Nat.lt_succ_iff.1 hq)
-      rw [hnd]
-      have hsnd : IsOpenImmersion B S hS (edsSnd B S hS hsq).hom :=
-        isOpenImmersion_of_isPullback B S hS (isPullback_edsInter B S hS hsq)
-          hsq.isOpenSubspace.2
-      have hdimV : dimension B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ≤ d :=
-        (dimension_le_of_isEtale B S hS V.1.left.2 X.2 V.1.hom.hom V.2).trans hdim
-      have hPqc : IsQuasiCompactSpace B S hS (edsInter B S hS hsq).1 :=
-        isQuasiCompactSpace_pullback B S hS _ _ (edsOpen B S hS hsq).2
-          W.1.left.2 hUqc (IsAffineSpace.isQuasiCompactSpace hVaff) hWqs
-      exact isZero_rightDerived_globalSectionsAb_of_isOpenImmersion_of_isAffineSpace B S hS
-        (edsSnd B S hS hsq) hsnd hVaff d d hdimV le_rfl
-        (Nat.pos_of_ne_zero fun h ↦ h0 ⟨h, hnd.trans h⟩) hPqc G hG
+        (isEtale_edsInterHom B S hS hsq) F hF n fun G hG ↦
+          if hn : d < n then hPP (edsInter B S hS hsq).2 G hG n hn else ?_
+      have hnd : d = n := le_antisymm (Nat.lt_succ_iff.1 hq) (not_lt.1 hn)
+      exact isZero_rightDerived_globalSectionsAb_edsInter_of_dimension_le B S hS (W := W.1.left)
+        hsq hWqs hUqc hVaff ((dimension_le_of_isEtale B S hS V.1.left.2 X.2 V.1.hom.hom V.2).trans
+          (hnd ▸ hdim)) (Nat.pos_of_ne_zero fun h ↦ h0 ⟨hnd.trans h, h⟩) G hG
 
 end AlgebraicGeometry.Space

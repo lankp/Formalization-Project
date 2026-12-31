@@ -66,7 +66,7 @@ theorem isStrictlyLE_mapBifunctor (P Q : CochainComplex (RingedSite.Modules.{u, 
     · exact ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).map_isZero
         (P.isZero_of_isStrictlyLE a p hp)).obj _
     · exact ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj (P.X p)).map_isZero
-        (Q.isZero_of_isStrictlyLE b q (by dsimp at hpq; omega))
+        (Q.isZero_of_isStrictlyLE b q (by dsimp at hpq; lia))
   exact hz.eq_of_src _ _
 
 /-- **A bounded above object of `D(O)` has a K-flat representative with the same bound**: a

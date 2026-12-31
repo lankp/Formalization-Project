@@ -74,8 +74,8 @@ theorem affineToricMap_mem_basicOpen_iff (h : τ ≤ σ) {u : M} (hu : u ∈ dua
         (.single (⟨u, dualMonoid_anti h hu⟩ : dualMonoid τ) r) := by
   change AddMonoidAlgebra.mapDomainRingHom R (AddSubmonoid.inclusion (dualMonoid_anti h))
     (.single (⟨u, hu⟩ : dualMonoid σ) r) ∉ x.asIdeal ↔ _
-  rw [AddMonoidAlgebra.mapDomainRingHom_apply, AddMonoidAlgebra.mapDomain_single]
-  rfl
+  exact iff_of_eq (congrArg (· ∉ x.asIdeal)
+    ((AddMonoidAlgebra.mapDomainRingHom_apply ..).trans (AddMonoidAlgebra.mapDomain_single ..)))
 
 /-- **Lemma B.2 (1)** (`lem:cd2-toric-cones-face`), the open subscheme: for $u ∈ S_σ$, the morphism
 $U_{σ ∩ H_u^0} → U_σ$ is an open immersion, and its image is the set where the monomial $χ^u$ is
@@ -136,8 +136,7 @@ theorem IsRationalCone.exists_affineToricMap_eq (hσ : IsRationalCone σ)
       (affineToricMap R hle).opensRange := by
     rw [r, r', r'']
     refine (PrimeSpectrum.basicOpen_mul _ _).symm.trans (congrArg _ ?_)
-    rw [AddMonoidAlgebra.single_mul_single, one_mul]
-    rfl
+    exact (AddMonoidAlgebra.single_mul_single ..).trans (congrArg _ (one_mul _))
   obtain ⟨y, hy⟩ : affineToricMap R hτ.le x ∈ (affineToricMap R hle).opensRange :=
     h1.le ⟨⟨x, rfl⟩, ⟨x', h.symm⟩⟩
   refine ⟨y, (affineToricMap R hτ.le).isOpenEmbedding.injective ?_,

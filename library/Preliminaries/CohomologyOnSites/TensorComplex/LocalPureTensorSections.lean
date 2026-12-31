@@ -8,7 +8,6 @@ this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
 public import Preliminaries.CohomologyOfSheaves.ToRingedSite
 public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite

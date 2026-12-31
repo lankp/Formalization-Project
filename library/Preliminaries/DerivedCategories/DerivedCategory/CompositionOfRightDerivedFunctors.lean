@@ -121,8 +121,7 @@ private lemma rightAcyclic_iff_isIso_rightDerivedFunctorPlusUnit_app (G : D ⥤ 
     [EnoughInjectives D] (A : D) :
     G.rightAcyclic A ↔ IsIso (G.rightDerivedFunctorPlusUnith.app
       ((HomotopyCategory.Plus.singleFunctor D 0).obj A)) := by
-  rw [G.isIso_rightDerivedFunctorPlusUnith_app_iff]
-  rfl
+  exact (G.isIso_rightDerivedFunctorPlusUnith_app_iff ..).symm
 
 /-- The map `G(F(K)) ⟶ RG(F(K)) ⟶ RG(RF(K))` of functors `K⁺(𝒜) ⥤ D⁺(𝒞)`. -/
 noncomputable def rightComparisonUnit (F : C ⥤ D) (G : D ⥤ E)

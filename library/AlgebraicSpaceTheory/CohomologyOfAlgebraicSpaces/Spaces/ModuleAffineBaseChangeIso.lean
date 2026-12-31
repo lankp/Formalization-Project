@@ -22,7 +22,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Descent.FlatBaseChange
 public import SchemeTheory.Divisors.AssociatedPoints.Basic
 public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport

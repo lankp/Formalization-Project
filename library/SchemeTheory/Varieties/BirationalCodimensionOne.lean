@@ -27,7 +27,7 @@ public import SchemeTheory.Divisors.RegularImmersion.BaseChangeDivisor
 public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
 public import SchemeTheory.MorphismsOfSchemes.Birational.Dominant
 public import SchemeTheory.MorphismsOfSchemes.Chow.RelativeDimension
-public import SchemeTheory.MorphismsOfSchemes.Dominant.FunctionFieldMap
+public import SchemeTheory.MorphismsOfSchemes.DimensionFormula.FunctionField
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.ResidueFieldDegree
 public import SchemeTheory.MorphismsOfSchemes.QuasiSeparated.LocalizedRestriction
 public import SchemeTheory.PropertiesOfSchemes.Dimension
@@ -43,8 +43,7 @@ import SchemeTheory.Divisors.GenericFunctions.Basic
 Let `h : Y ⟶ W` be a proper birational morphism from a reduced scheme to a normal Noetherian
 scheme. Then `h` is an isomorphism over a neighbourhood of every point of codimension at most one
 ([Stacks, Tag 0BFP]). So every point `w` of codimension one of `W` has a strict transform: the
-unique point above it, with the same local ring. Orders of vanishing there agree by AxiomMath's
-`DCAG.Chow.ord_dominantFunctionFieldMap_of_isIso_stalkMap`.
+unique point above it, with the same local ring and so with the same order of vanishing.
 
 ## Main results
 
@@ -128,14 +127,14 @@ theorem range_algebraMap_stalk_eq_map_of_isIso_stalkMap [IsIntegral Y] [IsIntegr
     [IsDominant h] (y : Y) [IsIso (h.stalkMap y)] :
     (algebraMap (Y.presheaf.stalk y) Y.functionField).range =
       (algebraMap (W.presheaf.stalk (h y)) W.functionField).range.map
-        (dominantFunctionFieldMap h) := by
+        h.functionFieldMap.hom := by
   ext z
   constructor
   · rintro ⟨b, rfl⟩
     obtain ⟨a, rfl⟩ := (ConcreteCategory.bijective_of_isIso (h.stalkMap y)).2 b
-    exact ⟨_, ⟨a, rfl⟩, (DCAG.Chow.algebraMap_functionField_stalkMap h y a).symm⟩
+    exact ⟨_, ⟨a, rfl⟩, Scheme.functionFieldMap_algebraMap h y a⟩
   · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
-    exact ⟨_, DCAG.Chow.algebraMap_functionField_stalkMap h y a⟩
+    exact ⟨_, (Scheme.functionFieldMap_algebraMap h y a).symm⟩
 
 /-- **The strict transform of a point of codimension one**: above such a point there is exactly one
 point; it has codimension one and the same local ring ([Lan26m, Lemma 9.6]). -/

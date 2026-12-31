@@ -34,7 +34,6 @@ open DCAG.Perfectness
 open DCAG.AlgebraicSpace DCAG.RelativelyQuasiPerfect
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -49,7 +48,7 @@ theorem dbqc_push_representative_nonVacuity (k : Type u) [Field k] (B : BigFppfS
       Nonempty (Representative (AlgebraicSpace.baseSpace B _ hk)) ∧
       ∀ x : Representative (AlgebraicSpace.baseSpace B _ hk), Dbqc x.space 0 :=
   ⟨baseSpace_qcqs.1, baseSpace_qcqs.2, ⟨baseRepresentative k B hk⟩,
-    fun _ ↦ Dbqc_of_isZero (isZero_zero _)⟩
+    fun _ ↦ dbqc_of_isZero (isZero_zero _)⟩
 
 /-- **Lemma 3.3, non-vacuity**: for every representative `x` of a point of `X`, the zero object
 satisfies the hypotheses of `dbqc_pull_representative_of_dbqc_tensorObj_push` (`0 ∈ D_qc(X)` and
@@ -57,6 +56,6 @@ satisfies the hypotheses of `dbqc_pull_representative_of_dbqc_tensorObj_push` (`
 theorem dbqc_pull_representative_of_dbqc_tensorObj_push_nonVacuity {X : AlgebraicSpaces B S hS} (x :
     Representative X) :
     Dqc X 0 ∧ Dbqc X (tensorObj 0 ((push x.hom).obj (structureDerived x.space))) :=
-  ⟨Dqc_of_isZero (isZero_zero _), Dbqc_of_isZero (isZero_tensorObj_left (isZero_zero _) _)⟩
+  ⟨dqc_of_isZero (isZero_zero _), dbqc_of_isZero (isZero_tensorObj_left (isZero_zero _) _)⟩
 
 end DCAG.Examples

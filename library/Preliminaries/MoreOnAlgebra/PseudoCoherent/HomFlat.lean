@@ -771,7 +771,6 @@ end Proof
 
 set_option maxHeartbeats 1600000 in
 -- Scalar restriction and lifted tensor products require substantial typeclass elaboration.
-set_option backward.isDefEq.respectTransparency false in
 /-- Stacks 087R. The canonical Ext base-change map is bijective in degree zero for finitely
 presented modules, below the pseudo-coherence cutoff, and in every degree for finite modules
 over a Noetherian ring. -/

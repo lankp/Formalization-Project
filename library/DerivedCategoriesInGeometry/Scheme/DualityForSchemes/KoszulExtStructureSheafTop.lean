@@ -89,7 +89,7 @@ theorem isZero_derivedSheafExt_unit_of_ne_of_quasiIso [QuasiIso K.augmentation] 
   · rcases lt_or_ge n 0 with h0 | h0
     · exact isZero_derivedSheafExt_unit_of_notMem_Icc Rc K (Or.inl h0)
     · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le h0
-      exact ((exactAt_homComplex_unit Rc K f hφ (n := m) (by omega)).isZero_homology).of_iso
+      exact ((exactAt_homComplex_unit Rc K f hφ (n := m) (by lia)).isZero_homology).of_iso
         (structureSheafExtIsoHomologyCochain Rc K (m : ℤ))
   · exact isZero_derivedSheafExt_unit_of_notMem_Icc Rc K (Or.inr h)
 
@@ -125,7 +125,7 @@ theorem isIso_derivedSheafExtMap_quotientπ [QuasiIso K.augmentation] :
       (koszulQuotientπ φ)) := Functor.map_isIso _ (koszulQuotientπ φ)
     have h2 : IsIso (quotientDerivedπ Rc (φ := φ)) := Functor.map_isIso DerivedCategory.Q _
     exact isIso_derivedSheafExtMap Rc (r : ℤ) _ _
-  obtain ⟨b, hr⟩ : ∃ b, r = b + 1 := ⟨r - 1, by omega⟩
+  obtain ⟨b, hr⟩ : ∃ b, r = b + 1 := ⟨r - 1, by lia⟩
   subst hr
   have hq := quasiIsoAt_homComplexQuotientMap Rc φ f hφ K rfl
   rw [quasiIsoAt_iff_isIso_homologyMap] at hq
@@ -164,6 +164,74 @@ theorem isZero_homology_sheafHomComplex_of_ne [QuasiIso K.augmentation] {n : ℤ
     (derivedSheafExtMapIso Rc n eA.symm eJ)).of_iso
     (homologySheafHomComplexIsoDerivedSheafExt Rc n)
 
+private theorem isIso_homologyMap_homMap_of_comp_aux1 {X : TopCat} {Rc : TopCat.Sheaf CommRingCat X}
+    [HasSheafify (Opens.grothendieckTopology (↑X : Type u)) AddCommGrpCat]
+    [(Opens.grothendieckTopology (↑X : Type u)).WEqualsLocallyBijective AddCommGrpCat] {r : ℤ}
+    {Am J Q : CochainComplex (StructureSheafModules Rc) ℤ} [J.IsKInjective] [Q.IsKInjective]
+    {g : J ⟶ Q}
+    (hnat : (((ringedSite Rc).derivedSheafHomBifunctor.map (𝟙 (DerivedCategory.Q.obj Am)).op).app
+            (DerivedCategory.Q.obj J) ≫
+          ((ringedSite Rc).derivedSheafHomBifunctor.obj (op (DerivedCategory.Q.obj Am))).map
+            (DerivedCategory.Q.map g)) ≫
+        ((ringedSite Rc).derivedSheafHomComparison Am Q).hom =
+      ((ringedSite Rc).derivedSheafHomComparison Am J).hom ≫
+        DerivedCategory.Q.map ((ringedSite Rc).homMap (𝟙 Am) g)) [hE' : IsIso
+      ((DerivedCategory.homologyFunctor (StructureSheafModules Rc) (↑r : ℤ)).map
+        (((derivedSheafHom Rc).map (𝟙 (DerivedCategory.Q.obj Am)).op).app
+            (DerivedCategory.Q.obj J) ≫
+          ((derivedSheafHom Rc).obj (op (DerivedCategory.Q.obj Am))).map
+            (DerivedCategory.Q.map g)))] :
+    IsIso
+      ((DerivedCategory.homologyFunctor (SheafOfModules (Tensor.ringSheaf (ringedSite Rc).O))
+            (↑r : ℤ)).map
+        (DerivedCategory.Q.map ((ringedSite Rc).homMap (𝟙 Am) g))) := by
+  have h2 : IsIso ((DerivedCategory.homologyFunctor _ (r : ℤ)).map
+      ((RingedSite.derivedSheafHomComparison (ringedSite Rc) Am J).hom ≫
+        DerivedCategory.Q.map (RingedSite.homMap (ringedSite Rc) (𝟙 Am) g))) := by
+    have e := congrArg (fun φ => (DerivedCategory.homologyFunctor _ (r : ℤ)).map φ) hnat
+    dsimp only at e
+    rw [← e, Functor.map_comp]
+    exact IsIso.comp_isIso' hE' inferInstance
+  rw [Functor.map_comp] at h2
+  exact IsIso.of_isIso_comp_left ((DerivedCategory.homologyFunctor _ (r : ℤ)).map
+    (RingedSite.derivedSheafHomComparison (ringedSite Rc) Am J).hom) _
+
+private theorem isIso_homologyMap_homMap_of_comp_aux2 {X : TopCat} {Rc : TopCat.Sheaf CommRingCat X}
+    [HasSheafify (Opens.grothendieckTopology (↑X : Type u)) AddCommGrpCat]
+    [(Opens.grothendieckTopology (↑X : Type u)).WEqualsLocallyBijective AddCommGrpCat] {r : ℤ}
+    {Am J Q : CochainComplex (StructureSheafModules Rc) ℤ} [J.IsKInjective] [Q.IsKInjective]
+    {g : J ⟶ Q}
+    (hnat : (((ringedSite Rc).derivedSheafHomBifunctor.map (𝟙 (DerivedCategory.Q.obj Am)).op).app
+            (DerivedCategory.Q.obj J) ≫
+          ((ringedSite Rc).derivedSheafHomBifunctor.obj (op (DerivedCategory.Q.obj Am))).map
+            (DerivedCategory.Q.map g)) ≫
+        ((ringedSite Rc).derivedSheafHomComparison Am Q).hom =
+      ((ringedSite Rc).derivedSheafHomComparison Am J).hom ≫
+        DerivedCategory.Q.map ((ringedSite Rc).homMap (𝟙 Am) g))
+    (hfac : (DerivedCategory.homologyFunctor (StructureSheafModules Rc) (↑r : ℤ)).map
+          (DerivedCategory.Q.map ((ringedSite Rc).homMap (𝟙 Am) g)) ≫
+        (DerivedCategory.homologyFunctorFactors (StructureSheafModules Rc) (↑r : ℤ)).hom.app
+          ((ringedSite Rc).sheafHomComplex Am Q).obj =
+      (DerivedCategory.homologyFunctorFactors (StructureSheafModules Rc) (↑r : ℤ)).hom.app
+          ((ringedSite Rc).sheafHomComplex Am J).obj ≫
+        homologyMap ((ringedSite Rc).homMap (𝟙 Am) g) (↑r : ℤ)) [IsIso
+      ((DerivedCategory.homologyFunctor (StructureSheafModules Rc) (↑r : ℤ)).map
+        (((derivedSheafHom Rc).map (𝟙 (DerivedCategory.Q.obj Am)).op).app
+            (DerivedCategory.Q.obj J) ≫
+          ((derivedSheafHom Rc).obj (op (DerivedCategory.Q.obj Am))).map
+            (DerivedCategory.Q.map g)))] :
+    IsIso (homologyMap ((ringedSite Rc).homMap (𝟙 Am) g) (↑r : ℤ)) := by
+  have h1 : IsIso ((DerivedCategory.homologyFunctor _ (r : ℤ)).map
+      (DerivedCategory.Q.map (RingedSite.homMap (ringedSite Rc) (𝟙 Am) g))) :=
+    isIso_homologyMap_homMap_of_comp_aux1 hnat
+  have h3 : IsIso ((DerivedCategory.homologyFunctorFactors (StructureSheafModules Rc)
+      (r : ℤ)).hom.app ((RingedSite.sheafHomComplex (ringedSite Rc) Am J).obj)) :=
+    ((DerivedCategory.homologyFunctorFactors (StructureSheafModules Rc) (r : ℤ)).app _).isIso_hom
+  have h4 : IsIso ((DerivedCategory.homologyFunctorFactors (StructureSheafModules Rc)
+      (r : ℤ)).hom.app ((RingedSite.sheafHomComplex (ringedSite Rc) Am Q).obj)) :=
+    ((DerivedCategory.homologyFunctorFactors (StructureSheafModules Rc) (r : ℤ)).app _).isIso_hom
+  exact @IsIso.of_isIso_fac_left _ _ _ _ _ _ _ _ h3 (IsIso.comp_isIso' h1 h4) hfac.symm
+
 include hφ eA in
 /-- **A map of K-injective models lying over the quotient map induces an isomorphism on the
 degree-`r` cohomology sheaves of `𝓗om^•(A, -)`.** -/
@@ -197,24 +265,6 @@ theorem isIso_homologyMap_homMap_of_comp [QuasiIso K.augmentation] (g : J ⟶ Q)
         (DerivedCategory.Q.obj J)) ≫
         ((derivedSheafHom Rc).obj (op (DerivedCategory.Q.obj Am))).map
           (DerivedCategory.Q.map g))) := hE
-  have h1 : IsIso ((DerivedCategory.homologyFunctor _ (r : ℤ)).map
-      (DerivedCategory.Q.map (RingedSite.homMap (ringedSite Rc) (𝟙 Am) g))) := by
-    have h2 : IsIso ((DerivedCategory.homologyFunctor _ (r : ℤ)).map
-        ((RingedSite.derivedSheafHomComparison (ringedSite Rc) Am J).hom ≫
-          DerivedCategory.Q.map (RingedSite.homMap (ringedSite Rc) (𝟙 Am) g))) := by
-      have e := congrArg (fun φ => (DerivedCategory.homologyFunctor _ (r : ℤ)).map φ) hnat
-      dsimp only at e
-      rw [← e, Functor.map_comp]
-      exact IsIso.comp_isIso' hE' inferInstance
-    rw [Functor.map_comp] at h2
-    exact IsIso.of_isIso_comp_left ((DerivedCategory.homologyFunctor _ (r : ℤ)).map
-      (RingedSite.derivedSheafHomComparison (ringedSite Rc) Am J).hom) _
-  have h3 : IsIso ((DerivedCategory.homologyFunctorFactors (StructureSheafModules Rc)
-      (r : ℤ)).hom.app ((RingedSite.sheafHomComplex (ringedSite Rc) Am J).obj)) :=
-    ((DerivedCategory.homologyFunctorFactors (StructureSheafModules Rc) (r : ℤ)).app _).isIso_hom
-  have h4 : IsIso ((DerivedCategory.homologyFunctorFactors (StructureSheafModules Rc)
-      (r : ℤ)).hom.app ((RingedSite.sheafHomComplex (ringedSite Rc) Am Q).obj)) :=
-    ((DerivedCategory.homologyFunctorFactors (StructureSheafModules Rc) (r : ℤ)).app _).isIso_hom
-  exact @IsIso.of_isIso_fac_left _ _ _ _ _ _ _ _ h3 (IsIso.comp_isIso' h1 h4) hfac.symm
+  exact isIso_homologyMap_homMap_of_comp_aux2 hnat hfac
 
 end DCAG.RegularSequence.KoszulChainData

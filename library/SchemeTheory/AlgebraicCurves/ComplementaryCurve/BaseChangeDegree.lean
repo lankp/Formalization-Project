@@ -424,7 +424,6 @@ public import Preliminaries.MoreOnAlgebra.AdicCompletion.PermanenceOfProperties
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.MoreOnAlgebra.Branches.Completion.BranchCounts
 public import Preliminaries.MoreOnAlgebra.Catenary.Formal
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Derivation.Regularity
 public import Preliminaries.MoreOnAlgebra.Dualizing.FlatLocalGorenstein
 public import Preliminaries.MoreOnAlgebra.Dualizing.GorensteinRegularElement

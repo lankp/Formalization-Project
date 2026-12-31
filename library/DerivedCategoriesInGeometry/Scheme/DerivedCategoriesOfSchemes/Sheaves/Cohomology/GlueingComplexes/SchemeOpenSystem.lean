@@ -67,8 +67,7 @@ theorem overlapIso_eq_factorIso (jU : U ⟶ Y) (jV : V ⟶ Y) (iU : T ⟶ U) (iV
     (h : iU ≫ jU = iV ≫ jV) (k : T ⟶ Y) (hkU : iU ≫ jU = k) (hkV : iV ≫ jV = k) :
     overlapIso jU jV iU iV h = factorIso iU jU k hkU ≪≫ (factorIso iV jV k hkV).symm := by
   subst hkU
-  rw [overlapIso_eq_derivedRestrictSquareIso]
-  rfl
+  exact overlapIso_eq_derivedRestrictSquareIso _ _ _ _ _
 
 private theorem glue_restrict_chase {C : Type*} [Category C]
     {P P' Q R AU AV LU0 LV0 LK sU sV ST : C}
@@ -243,39 +242,28 @@ theorem res_res (F : DerivedModules X.toRingedSpace) {W'' W' W : X.Opens} (h₁ 
     (h₂ : W' ≤ W) (hW : B W) (hW' : B W') (hW'' : B W'')
     (x : (derivedRestrict W.ι.toLRSHom.toShHom).obj F ⟶ S.obj W hW) :
     S.res F h₁ hW' hW'' (S.res F h₂ hW hW' x) = S.res F (h₁.trans h₂) hW hW'' x := by
+  have e {A B : X.Opens} (h : A ≤ B) :=
+    congrArg (fun m : A.toScheme ⟶ X ↦ m.toLRSHom.toShHom) (X.homOfLE_ι h)
+  have e' := congrArg (fun m : W''.toScheme ⟶ W.toScheme ↦ m.toLRSHom.toShHom)
+    (X.homOfLE_homOfLE h₁ h₂)
+  let ψ := factorIso (X.homOfLE h₁).toLRSHom.toShHom (X.homOfLE h₂).toLRSHom.toShHom
+    (X.homOfLE (h₁.trans h₂)).toLRSHom.toShHom e'
   have hassoc := congrArg Iso.hom (factorIso_assoc (X.homOfLE h₁).toLRSHom.toShHom
     (X.homOfLE h₂).toLRSHom.toShHom W.ι.toLRSHom.toShHom W'.ι.toLRSHom.toShHom
-    (X.homOfLE (h₁.trans h₂)).toLRSHom.toShHom W''.ι.toLRSHom.toShHom
-    (congrArg (fun m : W'.toScheme ⟶ X ↦ m.toLRSHom.toShHom) (X.homOfLE_ι h₂))
-    (congrArg (fun m : W''.toScheme ⟶ W.toScheme ↦ m.toLRSHom.toShHom)
-      (X.homOfLE_homOfLE h₁ h₂))
-    (congrArg (fun m : W''.toScheme ⟶ X ↦ m.toLRSHom.toShHom) (X.homOfLE_ι (h₁.trans h₂)))
-    (congrArg (fun m : W''.toScheme ⟶ X ↦ m.toLRSHom.toShHom) (X.homOfLE_ι h₁)) F)
+    (X.homOfLE (h₁.trans h₂)).toLRSHom.toShHom W''.ι.toLRSHom.toShHom (e h₂) e'
+    (e (h₁.trans h₂)) (e h₁) F)
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom] at hassoc
-  have nat := (factorIso (X.homOfLE h₁).toLRSHom.toShHom (X.homOfLE h₂).toLRSHom.toShHom
-    (X.homOfLE (h₁.trans h₂)).toLRSHom.toShHom
-    (congrArg (fun m : W''.toScheme ⟶ W.toScheme ↦ m.toLRSHom.toShHom)
-      (X.homOfLE_homOfLE h₁ h₂))).hom.naturality x
+  have nat := ψ.hom.naturality x
   simp only [Functor.comp_map] at nat
   simp only [res, Functor.map_comp]
-  exact res_res_chase
-    ((factorIso (X.homOfLE h₁).toLRSHom.toShHom (X.homOfLE h₂).toLRSHom.toShHom
-      (X.homOfLE (h₁.trans h₂)).toLRSHom.toShHom
-      (congrArg (fun m : W''.toScheme ⟶ W.toScheme ↦ m.toLRSHom.toShHom)
-        (X.homOfLE_homOfLE h₁ h₂))).app _)
+  exact res_res_chase (ψ.app _)
     ((factorIso (X.homOfLE (h₁.trans h₂)).toLRSHom.toShHom W.ι.toLRSHom.toShHom
-      W''.ι.toLRSHom.toShHom
-      (congrArg (fun m : W''.toScheme ⟶ X ↦ m.toLRSHom.toShHom)
-        (X.homOfLE_ι (h₁.trans h₂)))).app F)
+      W''.ι.toLRSHom.toShHom (e (h₁.trans h₂))).app F)
     ((derivedRestrict (X.homOfLE h₁).toLRSHom.toShHom).mapIso
       ((factorIso (X.homOfLE h₂).toLRSHom.toShHom W.ι.toLRSHom.toShHom W'.ι.toLRSHom.toShHom
-        (congrArg (fun m : W'.toScheme ⟶ X ↦ m.toLRSHom.toShHom) (X.homOfLE_ι h₂))).app F))
+        (e h₂)).app F))
     ((factorIso (X.homOfLE h₁).toLRSHom.toShHom W'.ι.toLRSHom.toShHom W''.ι.toLRSHom.toShHom
-      (congrArg (fun m : W''.toScheme ⟶ X ↦ m.toLRSHom.toShHom) (X.homOfLE_ι h₁))).app F)
-    ((factorIso (X.homOfLE h₁).toLRSHom.toShHom (X.homOfLE h₂).toLRSHom.toShHom
-      (X.homOfLE (h₁.trans h₂)).toLRSHom.toShHom
-      (congrArg (fun m : W''.toScheme ⟶ W.toScheme ↦ m.toLRSHom.toShHom)
-        (X.homOfLE_homOfLE h₁ h₂))).app _)
+      (e h₁)).app F) (ψ.app _)
     ((derivedRestrict (X.homOfLE h₁).toLRSHom.toShHom).mapIso (S.iso h₂ hW hW'))
     (S.iso h₁ hW' hW'') _ _ _ hassoc nat (S.cocycle h₁ h₂ hW hW' hW'')
 
@@ -520,6 +508,49 @@ theorem leftIso_eq_rightIso {W : X.Opens} (hWY : W ≤ Y) (hWV : W ≤ V) (hW : 
 end Step
 
 
+/-- Every open `W ≤ Y ⊔ V` with `B W` carries an isomorphism of the glued object with `K_W` that
+restricts to the two given ones. -/
+private theorem exists_isIso_res_eq (hB : ∀ {W' W : X.Opens}, W' ≤ W → B W → B W')
+    {Y V : X.Opens} (sol : S.SolutionOver Y) (hV : B V) (hYV : B (Y ⊓ V)) (G) (W : X.Opens)
+    (hWY : W ≤ Y ⊔ V) (hW : B W) :
+    ∃ φ : (derivedRestrict W.ι.toLRSHom.toShHom).obj G.F ⟶ S.obj W hW, IsIso φ ∧
+      S.res G.F (inf_le_left : W ⊓ Y ≤ W) hW (hB inf_le_left hW) φ =
+        (leftIso sol hV hYV G inf_le_right (hB inf_le_left hW)).hom ∧
+      S.res G.F (inf_le_left : W ⊓ V ≤ W) hW (hB inf_le_left hW) φ =
+        (rightIso sol hV hYV G inf_le_right (hB inf_le_left hW)).hom := by
+  have hcov : W ≤ W ⊓ Y ⊔ W ⊓ V := (le_inf le_rfl hWY).trans (inf_sup_left _ _ _).le
+  obtain ⟨φ, e₁, e₂⟩ := S.exists_res_eq_of_le_sup G.F inf_le_left inf_le_left hcov hW
+    (hB inf_le_left hW) (hB inf_le_left hW) (hB (inf_le_left.trans inf_le_left) hW) _ _
+    ((res_leftIso sol hV hYV G inf_le_left inf_le_right _ _).trans
+      ((leftIso_eq_rightIso sol hV hYV G (inf_le_left.trans inf_le_right)
+        (inf_le_right.trans inf_le_right) _).trans
+      (res_rightIso sol hV hYV G inf_le_right inf_le_right _ _).symm))
+  refine ⟨φ, S.isIso_of_res_isIso G.F inf_le_left inf_le_left hcov hW (hB inf_le_left hW)
+    (hB inf_le_left hW) φ ?_ ?_, e₁, e₂⟩
+  · rw [e₁]; infer_instance
+  · rw [e₂]; infer_instance
+
+variable (S) in
+/-- Let the morphisms `φ W : F|_W ⟶ K_W` restrict on `W ⊓ T` to a compatible family. Then `φ W'` and
+the restriction of `φ W` to `W' ≤ W` agree on `W' ⊓ T`. -/
+private theorem res_res_eq_of_res_eq (hB : ∀ {W' W : X.Opens}, W' ≤ W → B W → B W')
+    (F : DerivedModules X.toRingedSpace) {Y' : X.Opens}
+    (φ : ∀ W : X.Opens, W ≤ Y' → ∀ hW : B W,
+      (derivedRestrict W.ι.toLRSHom.toShHom).obj F ⟶ S.obj W hW)
+    {W' W : X.Opens} (h : W' ≤ W) (hWY : W ≤ Y') (hW : B W) (hW' : B W') (T : X.Opens)
+    (I : ∀ {W : X.Opens}, W ≤ T → ∀ hW : B W,
+      (derivedRestrict W.ι.toLRSHom.toShHom).obj F ≅ S.obj W hW)
+    (hI : ∀ {W₁ W₂ : X.Opens} (h : W₁ ≤ W₂) (hWT : W₂ ≤ T) (hW₂ : B W₂) (hW₁ : B W₁),
+      S.res F h hW₂ hW₁ (I hWT hW₂).hom = (I (h.trans hWT) hW₁).hom)
+    (hφ : ∀ (W : X.Opens) (hWY : W ≤ Y') (hW : B W),
+      S.res F (inf_le_left : W ⊓ T ≤ W) hW (hB inf_le_left hW) (φ W hWY hW) =
+        (I inf_le_right (hB inf_le_left hW)).hom) :
+    S.res F (inf_le_left : W' ⊓ T ≤ W') hW' (hB inf_le_left hW') (φ W' (h.trans hWY) hW') =
+      S.res F (inf_le_left : W' ⊓ T ≤ W') hW' (hB inf_le_left hW')
+        (S.res F h hW hW' (φ W hWY hW)) := by
+  rw [hφ W' _ hW', ← hI (inf_le_inf_right T h) inf_le_right (hB inf_le_left hW)
+    (hB inf_le_left hW'), ← hφ W hWY hW, S.res_res, S.res_res]
+
 /-- **The induction step.** If `B` is stable under shrinking and negative self-Ext of the system
 vanishes, a solution over `Y` and an open `V` with `B V` give a solution over `Y ∪ V`. -/
 theorem SolutionOver.nonempty_sup (hB : ∀ {W' W : X.Opens}, W' ≤ W → B W → B W')
@@ -532,52 +563,21 @@ theorem SolutionOver.nonempty_sup (hB : ∀ {W' W : X.Opens}, W' ≤ W → B W �
     (X.homOfLE (inf_le_right : Y ⊓ V ≤ V)).toLRSHom.toShHom
     (Scheme.isPullback_toShHom (isPullback_opens_inf Y V))
     ((derivedRestrict Y.ι.toLRSHom.toShHom).obj sol.F) (S.obj V hV) (glueIso sol hV hYV)
-  have key : ∀ (W : X.Opens) (hWY : W ≤ Y ⊔ V) (hW : B W),
-      ∃ φ : (derivedRestrict W.ι.toLRSHom.toShHom).obj G.F ⟶ S.obj W hW, IsIso φ ∧
-        S.res G.F (inf_le_left : W ⊓ Y ≤ W) hW (hB inf_le_left hW) φ =
-          (leftIso sol hV hYV G inf_le_right (hB inf_le_left hW)).hom ∧
-        S.res G.F (inf_le_left : W ⊓ V ≤ W) hW (hB inf_le_left hW) φ =
-          (rightIso sol hV hYV G inf_le_right (hB inf_le_left hW)).hom := by
-    intro W hWY hW
-    have hcov : W ≤ W ⊓ Y ⊔ W ⊓ V := (le_inf le_rfl hWY).trans (inf_sup_left _ _ _).le
-    obtain ⟨φ, e₁, e₂⟩ := S.exists_res_eq_of_le_sup G.F inf_le_left inf_le_left hcov hW
-      (hB inf_le_left hW) (hB inf_le_left hW) (hB (inf_le_left.trans inf_le_left) hW) _ _
-      ((res_leftIso sol hV hYV G inf_le_left inf_le_right _ _).trans
-        ((leftIso_eq_rightIso sol hV hYV G (inf_le_left.trans inf_le_right)
-          (inf_le_right.trans inf_le_right) _).trans
-        (res_rightIso sol hV hYV G inf_le_right inf_le_right _ _).symm))
-    refine ⟨φ, S.isIso_of_res_isIso G.F inf_le_left inf_le_left hcov hW (hB inf_le_left hW)
-      (hB inf_le_left hW) φ ?_ ?_, e₁, e₂⟩
-    · rw [e₁]; infer_instance
-    · rw [e₂]; infer_instance
-  choose φ hφ h₁ h₂ using key
+  choose φ hφ h₁ h₂ using exists_isIso_res_eq hB sol hV hYV G
   refine ⟨{ F := G.F
             iso := fun W hWY hW => have := hφ W hWY hW; asIso (φ W hWY hW)
             compat := fun {W' W} h hWY hW hW' => ?_ }⟩
   change φ W' (h.trans hWY) hW' = S.res G.F h hW hW' (φ W hWY hW)
   have hcov' : W' ≤ W' ⊓ Y ⊔ W' ⊓ V := (le_inf le_rfl (h.trans hWY)).trans (inf_sup_left _ _ _).le
-  have step : ∀ (T : X.Opens)
-      (I : ∀ {W : X.Opens}, W ≤ T → ∀ hW : B W,
-        (derivedRestrict W.ι.toLRSHom.toShHom).obj G.F ≅ S.obj W hW)
-      (hI : ∀ {W₁ W₂ : X.Opens} (h : W₁ ≤ W₂) (hWT : W₂ ≤ T) (hW₂ : B W₂) (hW₁ : B W₁),
-        S.res G.F h hW₂ hW₁ (I hWT hW₂).hom = (I (h.trans hWT) hW₁).hom)
-      (hφ : ∀ (W : X.Opens) (hWY : W ≤ Y ⊔ V) (hW : B W),
-        S.res G.F (inf_le_left : W ⊓ T ≤ W) hW (hB inf_le_left hW) (φ W hWY hW) =
-          (I inf_le_right (hB inf_le_left hW)).hom),
-      S.res G.F (inf_le_left : W' ⊓ T ≤ W') hW' (hB inf_le_left hW') (φ W' (h.trans hWY) hW') =
-        S.res G.F (inf_le_left : W' ⊓ T ≤ W') hW' (hB inf_le_left hW')
-          (S.res G.F h hW hW' (φ W hWY hW)) := fun T I hI hφ => by
-    rw [hφ W' _ hW', ← hI (inf_le_inf_right T h) inf_le_right (hB inf_le_left hW)
-      (hB inf_le_left hW'), ← hφ W hWY hW, S.res_res, S.res_res]
   exact S.eq_of_res_eq G.F (inf_le_left : W' ⊓ Y ≤ W') (inf_le_left : W' ⊓ V ≤ W') hcov' hW'
     (hB inf_le_left hW') (hB inf_le_left hW') (hB (inf_le_left.trans inf_le_left) hW')
     (S.shift_eq_zero_of_iso
       (leftIso sol hV hYV G (inf_le_left.trans inf_le_right)
         (hB (inf_le_left.trans inf_le_left) hW'))
       (hExt _ _)) _ _
-    (step Y (fun hW' hW => leftIso sol hV hYV G hW' hW)
+    (S.res_res_eq_of_res_eq hB G.F φ h hWY hW hW' Y (fun hW' hW => leftIso sol hV hYV G hW' hW)
       (fun h' hWT hW₂ hW₁ => res_leftIso sol hV hYV G h' hWT hW₂ hW₁) h₁)
-    (step V (fun hW' hW => rightIso sol hV hYV G hW' hW)
+    (S.res_res_eq_of_res_eq hB G.F φ h hWY hW hW' V (fun hW' hW => rightIso sol hV hYV G hW' hW)
       (fun h' hWT hW₂ hW₁ => res_rightIso sol hV hYV G h' hWT hW₂ hW₁) h₂)
 
 variable (S) in

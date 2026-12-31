@@ -85,8 +85,7 @@ theorem compComparisonOfEq_app_eq (h : R →+* B) (hfg : g.comp f = h)
           (RingTheory.TorIndependence.extendScalarsCompInvOfEq.{u₁, u₂, u₃, v} f g h hfg)
           (ComplexShape.up ℤ)).app P) := by
   subst hfg
-  simp [compComparisonOfEq, RingTheory.TorIndependence.extendScalarsCompInvOfEq]
-  rfl
+  exact (Category.comp_id _).trans (compComparison_app f g F α G β P)
 
 end DCAG.DerivedExtensionScalarsModelComp
 

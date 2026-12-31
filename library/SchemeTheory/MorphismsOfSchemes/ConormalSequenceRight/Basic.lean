@@ -36,9 +36,8 @@ the canonical map `i^*Ω_{X/S} ⟶ Ω_{Z/S}` of [Stacks, Tag 01UV] is an epimorp
 * `DCAG.ConormalSequenceRight.conormalDifferential`: the canonical map
   `𝒞_{Z/X} ⟶ i^*Ω_{X/S}` induced by `d_{X/S}`. This is the *first arrow* of
   [Stacks, Tag 01UZ].
-* `DCAG.ConormalSequenceRight.conormalComparison_comp_conormalDifferential` and
-  `DCAG.ConormalSequenceRight.conormalDifferential_unique`: the first arrow is pinned down
-  by its transpose, the map sending a section `f` of the ideal sheaf to `1 ⊗ d f`.
+* `DCAG.ConormalSequenceRight.conormalComparison_comp_conormalDifferential`: the first arrow is
+  given by its transpose, the map sending a section `f` of the ideal sheaf to `1 ⊗ d f`.
 * `DCAG.ConormalSequenceRight.conormalDifferential_comp_relativeDifferentialsMap`: the two
   arrows form a complex, `𝒞_{Z/X} ⟶ i^*Ω_{X/S} ⟶ Ω_{Z/S}` composing to zero.
 * `DCAG.ConormalSequenceRight.conormalShortComplex` and
@@ -110,8 +109,7 @@ names these are:
   *the functorial second arrow*.
 
 The two arguments beyond `i`, `p` and `i ≫ p` are the base morphism of the commutative square
-and the proof that it commutes, and by
-`AlgebraicGeometry.Scheme.Hom.relativeDifferentialsMap_eq_of_comm` the map does not depend on
+and the proof that it commutes; the map does not depend on
 either, so the reference statement's choice `(𝟙 S, by simp)` is not a restriction.
 
 No hypothesis beyond those of the reference statement is used by either labelled assertion.

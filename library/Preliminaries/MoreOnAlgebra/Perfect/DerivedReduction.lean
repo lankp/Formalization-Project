@@ -30,8 +30,6 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsAdjunction
 public import Preliminaries.MoreOnAlgebra.LiftAcyclicComplex
 public import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
 
-@[expose] public section
-
 /-!
 # Functoriality of derived reduction, and descent of perfectness
 
@@ -75,6 +73,8 @@ composition.
 * [The Stacks Project, Tag 07LU](https://stacks.math.columbia.edu/tag/07LU)
 * [The Stacks Project, Tag 0GMT](https://stacks.math.columbia.edu/tag/0GMT)
 -/
+
+@[expose] public section
 
 universe u v
 

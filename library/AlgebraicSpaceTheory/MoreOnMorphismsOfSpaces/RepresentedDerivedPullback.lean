@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/RelativeDescentHomDescentModel.lean,
+StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/
+RelativeDescentHomDescentModel.lean,
 RelativeDescentHomDescentZariski.lean,
 RepresentedDerivedPullbackComparisonFac.lean
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -33,8 +34,6 @@ open CategoryTheory
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

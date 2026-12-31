@@ -8,7 +8,6 @@ module
 
 public import Preliminaries.CommutativeAlgebra.ModuleLimits.MapDescent
 public import Preliminaries.HomologicalAlgebra.Abelian.Basic
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.QuasiRegular.SpanIdeal
 public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Restriction
 public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf

@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTilde.BaseChangeSections
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.AssociatedShiftFunctionRestrict
 public import Preliminaries.DerivedCategories.Functors.TwoStepTriangleExactFunctor
 public import Preliminaries.DerivedCategories.Shift.AdjunctionHomEquiv
 public import Preliminaries.MoreOnAlgebra.DerivedTensorProduct.DerivedExtensionScalarsAdjunction
@@ -44,6 +45,7 @@ $\mathcal{E}xt^q(E, F)$ ([Lan26l, §2.6]).
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CochainComplex.DerivedExtensionScalars AlgebraicGeometry
+open DCAG.Duality (restrictComplex)
 open RingTheory.TorIndependence (totalDerivedExtensionScalarsAdjunction)
 
 universe u

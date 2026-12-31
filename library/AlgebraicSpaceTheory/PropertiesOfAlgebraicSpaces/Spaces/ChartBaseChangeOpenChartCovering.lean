@@ -27,7 +27,6 @@ public import Preliminaries.ModulesOnSites.LocalizationRingedSites.Morphism
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
 public import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import SchemeTheory.Descent.BigFppfStructureSheaf

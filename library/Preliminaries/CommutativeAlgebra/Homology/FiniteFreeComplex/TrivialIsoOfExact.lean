@@ -166,6 +166,34 @@ private theorem isPartialPerm_of_apply_eq [Nontrivial R] {m n : ℕ} {k : Type*}
     obtain ⟨j', rfl, hj⟩ := h _ _ h₂
     rw [hσ hj]
 
+private theorem exists_trivial_iso_of_exact_aux {R : Type*} [CommRing R] [IsLocalRing R]
+    {C : BoundedFreeComplex R} {r s : ℕ → ℕ} (hs : ∀ (i : ℕ), s (i + 1) = r i)
+    (_b : (i : ℕ) → Basis (Fin (r i) ⊕ Fin (s i)) R (Fin (C.n i) → R))
+    {σ : (i : ℕ) → Fin (r i) ⊕ Fin (s i) ≃ Fin (C.n i)}
+    (c : (i : ℕ) → Basis (Fin (C.n i)) R (Fin (C.n i) → R)) {i : ℕ} :
+    let ψ i := LinearMap.toMatrix (c (i + 1)) (c i) (C.φ i).toLin'
+    (∀ i p q, ψ i (σ i p) (σ (i + 1) q) =
+      if ∃ j, q = .inr j ∧ p = .inl (j.cast (hs i)) then 1 else 0) →
+    let D : BoundedFreeComplex R :=
+      { e := C.e
+        n := C.n
+        φ := ψ
+        length := C.length
+        isComplex i := by
+          rw [← LinearMap.toMatrix_comp, ← Matrix.toLin'_mul, C.isComplex, map_zero, map_zero] }
+    IsPartialPerm (D.φ i) := by
+  intro ψ hψ D
+  refine isPartialPerm_of_apply_eq (τ := fun j ↦ σ i (.inl (Fin.cast (hs i) j)))
+    (σ := fun j ↦ σ (i + 1) (.inr j)) (fun _ _ h ↦ by simpa using h)
+    (fun _ _ h ↦ by simpa using h) fun p q ↦ ?_
+  obtain ⟨p, rfl⟩ := (σ i).surjective p
+  obtain ⟨q, rfl⟩ := (σ (i + 1)).surjective q
+  change (ψ i _ _ = 0 ∧ _) ∨ (ψ i _ _ = 1 ∧ _)
+  rw [hψ]
+  split_ifs with h
+  · exact .inr ⟨rfl, h.imp fun j hj ↦ ⟨congrArg _ hj.2, congrArg _ hj.1⟩⟩
+  · exact .inl ⟨rfl, fun ⟨j, hp, hq⟩ ↦ h ⟨j, (σ _).injective hq, (σ _).injective hp⟩⟩
+
 /-- **Stacks 00MY.** Let `R` be a Noetherian local ring whose maximal ideal is an associated prime,
 that is, of depth `0`. Every complex `0 → R^{n_e} → ⋯ → R^{n_0}` which is exact at
 `R^{n_e}, …, R^{n_1}` is isomorphic to a complex of the same length and ranks which is a direct sum
@@ -199,13 +227,4 @@ theorem exists_trivial_iso_of_exact (hdepth : maximalIdeal R ∈ associatedPrime
     rw [basis_toMatrix_mul_linearMap_toMatrix, ← linearMap_toMatrix_mul_basis_toMatrix _
       (Pi.basisFun R _) (Pi.basisFun R _)]
     exact congrArg (· * _) (LinearMap.toMatrix'_toLin' _)
-  · refine isPartialPerm_of_apply_eq (τ := fun j ↦ σ i (.inl (Fin.cast (hs i) j)))
-      (σ := fun j ↦ σ (i + 1) (.inr j)) (fun _ _ h ↦ by simpa using h)
-      (fun _ _ h ↦ by simpa using h) fun p q ↦ ?_
-    obtain ⟨p, rfl⟩ := (σ i).surjective p
-    obtain ⟨q, rfl⟩ := (σ (i + 1)).surjective q
-    change (ψ i _ _ = 0 ∧ _) ∨ (ψ i _ _ = 1 ∧ _)
-    rw [hψ]
-    split_ifs with h
-    · exact .inr ⟨rfl, h.imp fun j hj ↦ ⟨congrArg _ hj.2, congrArg _ hj.1⟩⟩
-    · exact .inl ⟨rfl, fun ⟨j, hp, hq⟩ ↦ h ⟨j, (σ _).injective hq, (σ _).injective hp⟩⟩
+  · exact exists_trivial_iso_of_exact_aux hs b c hψ

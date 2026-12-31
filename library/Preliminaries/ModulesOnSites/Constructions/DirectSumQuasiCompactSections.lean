@@ -23,8 +23,8 @@ import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasiCompactCopro
 import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasicoherentAlgebras
 import Preliminaries.SheavesOfModules.Exactness
 import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
 import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
-import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
 import Preliminaries.SheavesOnSpaces.Sheafify.ModuleStalkTensor
 import Preliminaries.SheavesOnSpaces.Skyscraper.Modules

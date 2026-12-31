@@ -248,6 +248,23 @@ private theorem isRegularLocalRing_quotient_of_map (d : ColimitData φ f) {j : J
     ((maximalIdeal_comap (f j)).le (Ideal.mem_comap.mpr h))
     fun hm ↦ h2 (map_maximalIdeal_pow_le (f j) 2 (Ideal.mem_map_of_mem _ hm))
 
+private theorem quotient_aux {R : Type u} [CommRing R] {J : Type w} [Preorder J] {A : J → Type u}
+    [(j : J) → CommRing (A j)] {φ : ⦃i j : J⦄ → i ≤ j → A i →+* A j} {f : (j : J) → A j →+* R}
+    (d : ColimitData φ f) {i : J} {a₀ : A i}
+    [hreg : ∀ j : {j : J // i ≤ j}, IsRegularLocalRing (A j.1 ⧸ Ideal.span {φ j.2 a₀})] :
+    ∀ ⦃i_1 j : { j : J // i ≤ j }⦄ (h : i_1 ≤ j), IsLocalHom (d.quotientMap a₀ h) := by
+  intro j k hjk
+  have := (d.regular j.1).toIsLocalRing
+  have := (d.regular k.1).toIsLocalRing
+  have := (hreg k).toIsLocalRing
+  have := d.isLocalHom (hjk : j.1 ≤ k.1)
+  have hmk : IsLocalHom (Ideal.Quotient.mk (Ideal.span {φ k.2 a₀})) :=
+    IsLocalHom.of_surjective _ Ideal.Quotient.mk_surjective
+  refine ⟨fun b hb ↦ ?_⟩
+  obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective b
+  rw [quotientMap_mk] at hb
+  exact (isUnit_of_map_unit (φ (hjk : j.1 ≤ k.1)) a (isUnit_of_map_unit _ _ hb)).map _
+
 /-- If `a₀ : A i` has image `x = f i a₀` in `𝔪 ∖ 𝔪²`, then the quotients `A j ⧸ (a₀)` at the
 stages `j ≥ i` present `R ⧸ xR` as a directed colimit of regular local rings along local ring
 maps. -/
@@ -275,17 +292,7 @@ private theorem quotient (d : ColimitData φ f) {i : J} (a₀ : A i)
     obtain ⟨k, hjk, hik, hk⟩ := d.exists_mem_span_singleton a₀ hb
     refine ⟨⟨k, hik⟩, hjk, ?_⟩
     rwa [quotientMap_mk, Ideal.Quotient.eq_zero_iff_mem]
-  · intro j k hjk
-    have := (d.regular j.1).toIsLocalRing
-    have := (d.regular k.1).toIsLocalRing
-    have := (hreg k).toIsLocalRing
-    have := d.isLocalHom (hjk : j.1 ≤ k.1)
-    have hmk : IsLocalHom (Ideal.Quotient.mk (Ideal.span {φ k.2 a₀})) :=
-      IsLocalHom.of_surjective _ Ideal.Quotient.mk_surjective
-    refine ⟨fun b hb ↦ ?_⟩
-    obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective b
-    rw [quotientMap_mk] at hb
-    exact (isUnit_of_map_unit (φ (hjk : j.1 ≤ k.1)) a (isUnit_of_map_unit _ _ hb)).map _
+  · exact quotient_aux d
 
 end IsLocalRing
 

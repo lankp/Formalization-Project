@@ -131,8 +131,7 @@ theorem orderAt_genericPullback_comp_eq {k : Type u} [Field k] {M : Type u} [Add
         (p.genericPullback hpmax h) := by
     funext ζ
     change (Φ.hom ≫ p).stalkMap ζ.1 _ = _
-    rw [Scheme.Hom.stalkMap_comp]
-    rfl
+    exact ConcreteCategory.congr_hom (Scheme.Hom.stalkMap_comp Φ.hom p ζ.1) _
   have : IsIso (Φ.hom.stalkMap w) := inferInstance
   rw [hcomp, Scheme.orderAt_genericPullback (h := Φ.hom) _ _ w,
     AlgebraicCycle.regularPullback_apply]
@@ -424,8 +423,8 @@ private theorem exists_isUnit_stalk_factor :
   set U := Units.map (σ.genericPullback hσ).toMonoidHom h * φ⁻¹ with hU
   have h2 : (U : (pullback f (torusMap k M)).GenericFunctions) η *
       (φ : (pullback f (torusMap k M)).GenericFunctions) η = σ.genericPullback hσ h η := by
-    rw [← Pi.mul_apply, ← Units.val_mul, hU, inv_mul_cancel_right]
-    rfl
+    exact congrArg (fun u : (pullback f (torusMap k M)).GenericFunctionsˣ ↦ u.val η)
+      (inv_mul_cancel_right _ φ)
   have h3 : (pullback f (torusMap k M)).presheaf.stalkSpecializes hη
       (↑au'⁻¹ : (pullback f (torusMap k M)).presheaf.stalk (s zX.1)) *
         (U : (pullback f (torusMap k M)).GenericFunctions) η = 1 := by
@@ -527,7 +526,7 @@ private theorem exists_stalk_div_genericPullback_eq_one :
         rw [← Pi.mul_apply, Units.mul_inv, Pi.one_apply]
       exact left_inv_eq_right_inv h2 h4
     rw [map_mul, haφ, h1]
-    rfl
+    exact (congrFun (Units.val_mul φ P⁻¹) η).symm
   · have h1 : s.stalkMap zX.1 (↑bu⁻¹) * s.stalkMap zX.1 ↑bu = 1 := by
       rw [← map_mul, Units.inv_mul, map_one]
     rw [map_mul, ← hc, ← hbc, mul_comm]
@@ -580,7 +579,7 @@ theorem exists_linearization {k : Type u} [Field k] {M : Type u} [AddCommGroup M
     (a := s.stalkMap zX.1 aφ) (haφ.map (s.stalkMap zX.1).hom).ne_zero
   have hDD := apply_eq_add_orderAt_of_stalkMap_eq Φ hdec hpmax hσ s hs₁ hs₂ hD₁ hloc zX η hη
     haφG hc
-  refine ⟨φ * (Units.map (p.genericPullback hpmax).toMonoidHom c)⁻¹, fun y ↦ ?_, ?_⟩
+  refine ⟨φ * (Units.map (p.genericPullback hpmax).toMonoidHom c)⁻¹, fun y ↦ ?_, fun z η' h' ↦ ?_⟩
   · have hpb := regularPullback_apply_eq_add_orderAt hpmax c hDD y
     have hinv := Scheme.orderAt_units_zpow
       (Units.map (p.genericPullback hpmax).toMonoidHom c) (-1) y
@@ -588,8 +587,7 @@ theorem exists_linearization {k : Type u} [Field k] {M : Type u} [AddCommGroup M
     rw [Scheme.orderAt_units_mul, hinv, hdec, hpb]
     change _ = _ + _ + (_ + -(pullback f (torusMap k M)).orderAt (p.genericPullback hpmax c) y)
     ring
-  · intro z η' h'
-    obtain rfl : z = zX := Subtype.ext (by
+  · obtain rfl : z = zX := Subtype.ext (by
       simpa only [genericPoints_eq_singleton, Set.mem_singleton_iff] using z.2 :)
     obtain rfl : η' = η := Subtype.ext (by
       simpa only [genericPoints_eq_singleton, Set.mem_singleton_iff] using η'.2 :)

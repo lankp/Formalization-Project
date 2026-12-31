@@ -43,8 +43,8 @@ theorem pushforwardModulesIso_trans {f g h : RingedToposHom X Y} (s : TwoIso f g
     (s' : TwoIso g h) :
     (s.trans s').pushforwardModulesIso = s.pushforwardModulesIso ≪≫ s'.pushforwardModulesIso := by
   refine Iso.ext (NatTrans.ext (funext fun M ↦ hom_ext_moduleSheafFunctor ?_))
-  rw [Iso.trans_hom, NatTrans.comp_app, Functor.map_comp]
-  rfl
+  exact ((Sheaf.moduleSheafFunctor (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).map_comp
+    (s.pushforwardModulesIso.hom.app M) (s'.pushforwardModulesIso.hom.app M)).symm
 
 /-- The isomorphism `(g ∘ f)_* ≅ g_* f_*` is natural in `f`. -/
 theorem pushforwardModulesIso_whiskerRight_inv {f₁ f₂ : RingedToposHom X Y} (s : TwoIso f₁ f₂)
@@ -53,8 +53,8 @@ theorem pushforwardModulesIso_whiskerRight_inv {f₁ f₂ : RingedToposHom X Y} 
       (pushforwardModulesCompIso f₂ g).hom ≫
         Functor.whiskerRight s.pushforwardModulesIso.inv (pushforwardModules g) := by
   refine NatTrans.ext (funext fun M ↦ hom_ext_moduleSheafFunctor ?_)
-  rw [NatTrans.comp_app, NatTrans.comp_app, Functor.map_comp, Functor.map_comp]
-  rfl
+  exact ((Sheaf.moduleSheafFunctor _).map_comp _ _).trans
+    ((Sheaf.moduleSheafFunctor _).map_comp _ _).symm
 
 /-- The isomorphism `(g ∘ f)_* ≅ g_* f_*` is natural in `g`. -/
 theorem pushforwardModulesIso_whiskerLeft_inv (f : RingedToposHom X Y)
@@ -63,8 +63,8 @@ theorem pushforwardModulesIso_whiskerLeft_inv (f : RingedToposHom X Y)
       (pushforwardModulesCompIso f g₂).hom ≫
         Functor.whiskerLeft (pushforwardModules f) s.pushforwardModulesIso.inv := by
   refine NatTrans.ext (funext fun M ↦ hom_ext_moduleSheafFunctor ?_)
-  rw [NatTrans.comp_app, NatTrans.comp_app, Functor.map_comp, Functor.map_comp]
-  rfl
+  exact ((Sheaf.moduleSheafFunctor _).map_comp _ _).trans
+    ((Sheaf.moduleSheafFunctor _).map_comp _ _).symm
 
 variable [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]

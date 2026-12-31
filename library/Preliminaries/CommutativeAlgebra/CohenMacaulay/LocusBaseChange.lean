@@ -82,6 +82,20 @@ private lemma exists_ringEquiv_localization_fiber {S B : Type*} [CommRing S] [Co
   rw [← Localization.AtPrime.map_eq_maximalIdeal, Ideal.map_map, ← IsScalarTower.algebraMap_eq,
     Ideal.map_map, ← IsScalarTower.algebraMap_eq]
 
+private theorem isMaximalCohenMacaulay_localizationAtPrime_iff_aux {k S K : Type*} [Field k]
+    [CommRing S] [Algebra k S] [Field K] [Algebra k K] {q : Ideal S} [q.IsPrime]
+    (hfg : Algebra.EssFiniteType k q.ResidueField ∨ Algebra.EssFiniteType k K)
+    {Q : Ideal (q.Fiber (K ⊗[k] S))} [Q.IsPrime] :
+    ↑(Module.depth (Localization.AtPrime Q) (maximalIdeal (Localization.AtPrime Q))
+          (Localization.AtPrime Q)) =
+      ringKrullDim (Localization.AtPrime Q) := by
+  exact isMaximalCohenMacaulay_localization_of_ringEquiv
+    (((Algebra.TensorProduct.congr (AlgEquiv.refl : q.ResidueField ≃ₐ[S] q.ResidueField)
+        (Algebra.TensorProduct.commRight k S K).symm).toRingEquiv).trans
+      (Algebra.TensorProduct.cancelBaseChange k S q.ResidueField q.ResidueField K).toRingEquiv)
+    (Algebra.TensorProduct.isNoetherianRing_and_isCohenMacaulay_of_essFiniteType k
+      q.ResidueField K hfg).2 Q
+
 /-- Let `S` be a `k`-algebra and `K/k` a field extension with `K ⊗[k] S` Noetherian. Let `𝔮_K` be a
 prime of `K ⊗[k] S` over `𝔮 ⊆ S`, and assume that `κ(𝔮)/k` or `K/k` is essentially of finite type.
 Then `S_𝔮` is Cohen–Macaulay if and only if `(K ⊗[k] S)_{𝔮_K}` is. -/
@@ -120,12 +134,7 @@ private theorem isMaximalCohenMacaulay_localizationAtPrime_iff (k S K : Type*) [
   rw [Module.depth_eq_depth_map_algebraMap hsurj,
     IsLocalRing.map_maximalIdeal_of_surjective _ hsurj, ← Module.depth_self_eq_of_ringEquiv E,
     ← ringKrullDim_eq_of_ringEquiv E]
-  exact isMaximalCohenMacaulay_localization_of_ringEquiv
-    (((Algebra.TensorProduct.congr (AlgEquiv.refl : q.ResidueField ≃ₐ[S] q.ResidueField)
-        (Algebra.TensorProduct.commRight k S K).symm).toRingEquiv).trans
-      (Algebra.TensorProduct.cancelBaseChange k S q.ResidueField q.ResidueField K).toRingEquiv)
-    (Algebra.TensorProduct.isNoetherianRing_and_isCohenMacaulay_of_essFiniteType k
-      q.ResidueField K hfg).2 Q
+  exact isMaximalCohenMacaulay_localizationAtPrime_iff_aux hfg
 
 end DCAG.CohenMacaulay.FiniteTypeBaseChange
 

@@ -125,8 +125,7 @@ theorem conjugateEquiv_pullbackModulesCompIso_hom_eq_pushforwardModulesCompIsoTo
         (f.toModulesPushforwardIso.inv.app M)) = 𝟙 (pushforwardCompObj f g M) := by
     rw [DCAG.Sheaves.RingedToposModules.moduleSheafFunctor_map_pushforwardModules_map,
       moduleSheafFunctor_map_toModulesPushforwardIso_inv_app_eq_id]
-    exact CategoryTheory.Functor.map_id g.toToposHom.pushforward
-      (f.toToposHom.pushforward.obj
+    exact CategoryTheory.Functor.map_id g.toToposHom.pushforward (f.toToposHom.pushforward.obj
         (Sheaf.moduleSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O)) M))
   have hQ : (Sheaf.moduleSheafFunctor ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Z.J) Z.O))).map
       ((pushforwardModulesCompIsoToModulesHom f g).hom.app M) = 𝟙 (pushforwardCompObj f g M) := rfl

@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/ClosedImmersionBaseChangeStalkTarget.lean
+StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/
+ClosedImmersionBaseChangeStalkTarget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: names of modules.
 -/
@@ -128,38 +129,13 @@ theorem derivedStalkTargetIso_hom_app_Q_comp_comparison (w : Z')
             DerivedCategory.Q.map ((NatIso.mapHomologicalComplex
               (DCAG.ModuleSkyscraper.pullbackStalkIso g w).symm
               (ComplexShape.up ℤ)).hom.app P)) := by
-  have h₀ := derivedStalkTargetIso_hom_app (i' := i') (g := g) w (DerivedCategory.Q.obj P)
-  have hc : (AlgebraicGeometry.derivedPullbackStalkIso g w).hom.app (DerivedCategory.Q.obj P) ≫
-        (Lh (g := g) w).map ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-          (g w)).mapDerivedCategoryFactors.hom.app P) ≫
-        (alphaH (g := g) w).app
-          (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-            (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) =
-      (AlgebraicGeometry.derivedStalkFunctor w).map
-          (AlgebraicGeometry.pullbackComparisonOnComplex g P) ≫
-        ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z'
-              w).mapDerivedCategoryFactors.hom.app
-            (((Scheme.Modules.pullback g).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≫
-          DerivedCategory.Q.map ((NatIso.mapHomologicalComplex
-            (DCAG.ModuleSkyscraper.pullbackStalkIso g w).symm
-            (ComplexShape.up ℤ)).hom.app P)) :=
-    AlgebraicGeometry.derivedPullbackStalkIso_comp_comparison g w P
-  have hnat : (AlgebraicGeometry.derivedStalkDerivedPushforwardIsoOfSchemesLocalRing
-          i' w).hom.app ((derivedPullback g.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P)) ≫
-        (ModuleCat.restrictScalars.{u, u, u} (i'.stalkMap w).hom).mapDerivedCategory.map
-          ((AlgebraicGeometry.derivedStalkFunctor w).map
-            (AlgebraicGeometry.pullbackComparisonOnComplex g P)) =
-      (derivedPushforward i'.toLRSHom.toShHom ⋙
-            AlgebraicGeometry.derivedStalkFunctor (i' w)).map
-          (AlgebraicGeometry.pullbackComparisonOnComplex g P) ≫
-        (AlgebraicGeometry.derivedStalkDerivedPushforwardIsoOfSchemesLocalRing i' w).hom.app
-          (DerivedCategory.Q.obj (((Scheme.Modules.pullback g).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj P)) :=
-    ((AlgebraicGeometry.derivedStalkDerivedPushforwardIsoOfSchemesLocalRing i' w).hom.naturality
-      (AlgebraicGeometry.pullbackComparisonOnComplex g P)).symm
   exact DCAG.DerivedStalkTargetChase.targetComponentChase
     (ModuleCat.restrictScalars.{u, u, u} (i'.stalkMap w).hom).mapDerivedCategory
-    _ _ _ _ _ _ _ _ _ h₀ hc hnat
+    _ _ _ _ _ _ _ _ _
+    (derivedStalkTargetIso_hom_app (i' := i') (g := g) w (DerivedCategory.Q.obj P))
+    (AlgebraicGeometry.derivedPullbackStalkIso_comp_comparison g w P)
+    ((AlgebraicGeometry.derivedStalkDerivedPushforwardIsoOfSchemesLocalRing i' w).hom.naturality
+      (AlgebraicGeometry.pullbackComparisonOnComplex g P)).symm
 
 end DCAG.Cohomology.ClosedImmersionBaseChange
 

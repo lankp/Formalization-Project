@@ -19,7 +19,6 @@ public import Preliminaries.DifferentialGradedAlgebra.DifferentialGraded.HomRepr
 public import Preliminaries.DifferentialGradedAlgebra.Module.Product
 public import Preliminaries.HomologicalAlgebra.Homology.ShortComplex.InverseLimit
 public import Preliminaries.ModulesOnSites.ComplexesDGCategoryBaseRing
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.DoubleResolution
 
 /-!
@@ -52,8 +51,6 @@ natural in the `𝒪_X`-module `𝓜`.
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Sheaf Opposite
 open DCAG.Sheaves.ToposPullback DCAG.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Differentials/FormallySmooth.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: names of modules; proofs.
 -/
 module
 
@@ -57,12 +57,8 @@ the canonical map is identified with `KaehlerDifferential.mapBaseChange` by comp
 the universal differentials of germs. The stalk map of a formally smooth morphism of schemes is a
 formally smooth ring map, so `KaehlerDifferential.mapBaseChange_injective` applies.
 
-The comparison is propagated from those generators by two inductions rather than by an equality
-of linear maps: `Submodule.span_induction` against
-`KaehlerDifferential.span_range_derivation`, with the scalar quantified inside the induction
-hypothesis so that the scalar-multiplication step is `TensorProduct.smul_tmul`, and then
-`TensorProduct.induction_on`. Only additivity of the maps involved is needed, so no
-restriction of scalars along `𝒪_{Y,f x} ⟶ 𝒪_{X,x}` appears.
+The comparison is propagated from those generators by the equality of two `𝒪_{X,x}`-linear maps out
+of `𝒪_{X,x} ⊗ Ω[𝒪_{Y,f x}⁄𝒪_{S,g(f x)}]` which agree on the elements `1 ⊗ D a`.
 
 The stalk of the pullback is named through a presheaf of modules whose ring presheaf is
 *written out* as `𝒪_X ⋙ forget₂ CommRingCat RingCat`. The module structure on a stalk is found
@@ -137,6 +133,101 @@ theorem isScalarTower_stalkMap (f : X ⟶ Y) (g : Y ⟶ S) (x : X) :
   exact IsScalarTower.of_algebraMap_eq fun r =>
     DFunLike.congr_fun (congrArg CommRingCat.Hom.hom (Scheme.Hom.stalkMap_comp f g x)) r
 
+/-- Two `B`-linear maps out of `B ⊗_A Ω[A⁄R]` are equal if they agree on the elements `1 ⊗ D a`. -/
+private theorem linearMap_eq_of_tmul_D {R A B N : Type*} [CommRing R] [CommRing A] [CommRing B]
+    [Algebra R A] [Algebra A B] [AddCommGroup N] [Module B N] {φ ψ : B ⊗[A] Ω[A⁄R] →ₗ[B] N}
+    (h : ∀ a, φ (1 ⊗ₜ KaehlerDifferential.D R A a) = ψ (1 ⊗ₜ KaehlerDifferential.D R A a)) :
+    φ = ψ := by
+  let : Module A N := Module.compHom N (algebraMap A B)
+  have : IsScalarTower A B N := ⟨fun a b n ↦ by
+    rw [Algebra.smul_def, mul_smul]
+    rfl⟩
+  let : Module R N := Module.compHom N (algebraMap R A)
+  have : IsScalarTower R A N := ⟨fun a b n ↦ by
+    rw [Algebra.smul_def, mul_smul]
+    rfl⟩
+  have key : (φ.restrictScalars A).comp (TensorProduct.mk A B Ω[A⁄R] 1) =
+      (ψ.restrictScalars A).comp (TensorProduct.mk A B Ω[A⁄R] 1) :=
+    Derivation.liftKaehlerDifferential_unique _ _ (Derivation.ext h)
+  refine LinearMap.ext fun w ↦ ?_
+  induction w using TensorProduct.inductionOn with
+  | tmul b ω =>
+    rw [← mul_one b, ← smul_eq_mul, ← TensorProduct.smul_tmul', map_smul, map_smul]
+    exact congrArg (b • ·) (LinearMap.congr_fun key ω)
+  | add w₁ w₂ h₁ h₂ => rw [map_add, map_add, h₁, h₂]
+
+/-- The stalk of the canonical map `f^*Ω_{Y/S} ⟶ Ω_{X/S}` carries the germ of the section `1 ⊗ d s`
+to `D (germ (f^♯ s))`. -/
+private theorem relativeDifferentialsStalkKaehlerEquiv_stalk_germ_unit (f : X ⟶ Y) (g : Y ⟶ S)
+    (x : X) [DecidableEq (OrderDual (TopologicalSpace.OpenNhds x))] (U : Y.Opens)
+    (hx : f.base x ∈ U) (s : Γ(Y, U)) :
+    letI : Algebra (ToType (S.presheaf.stalk (g.base (f.base x))))
+      (ToType (X.sheaf.presheaf.stalk x)) := algebraStalkMap (f ≫ g) x
+    let P : _root_.PresheafOfModules (X.sheaf.presheaf ⋙ forget₂ CommRingCat RingCat) :=
+      ((Scheme.Modules.pullback f).obj (relativeDifferentials g)).val
+    relativeDifferentialsStalkKaehlerEquiv (f ≫ g) x
+        (DCAG.Sheafify.ModuleStalkTensor.stalkLinearMapOfHom X.sheaf.presheaf x
+          (relativeDifferentialsMap f g (f ≫ g) (𝟙 S) (Category.comp_id (f ≫ g)).symm).val
+          (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) P.presheaf (f ⁻¹ᵁ U) x hx
+            (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app
+              (relativeDifferentials g)).val.app (op U) ((universalRelativeDerivation g).d s)))) =
+      KaehlerDifferential.D (ToType (S.presheaf.stalk (g.base (f.base x))))
+        (ToType (X.sheaf.presheaf.stalk x))
+        (X.sheaf.presheaf.germ (f ⁻¹ᵁ U) x hx ((f.app U).hom s)) := by
+  intro P
+  have h := relativeDifferentialsMap_app_d (f := f) (p := g) (p' := f ≫ g) (𝟙 S)
+    (Category.comp_id (f ≫ g)).symm U s
+  rw [Adjunction.homEquiv_unit] at h
+  refine Eq.trans (congrArg _ ((TopCat.Presheaf.stalkFunctor_map_germ_apply (f ⁻¹ᵁ U) x hx
+    ((PresheafOfModules.toPresheaf X.ringCatSheaf.obj).map (relativeDifferentialsMap f g (f ≫ g)
+      (𝟙 S) (Category.comp_id (f ≫ g)).symm).val) _).trans (congrArg (TopCat.Presheaf.germ
+        (C := AddCommGrpCat.{u}) (relativeDifferentials (f ≫ g)).val.presheaf
+          (f ⁻¹ᵁ U) x hx) h))) ?_
+  exact relativeDifferentialsStalkKaehlerEquiv_germ_d (f ≫ g) x
+    (OrderDual.toDual ⟨f ⁻¹ᵁ U, hx⟩) ((f.app U).hom s)
+
+/-- The stalk at `x` of `f^*Ω_{Y/S}` is `𝒪_{X,x} ⊗ Ω[𝒪_{Y,f x}⁄𝒪_{S,g(f x)}]`, linearly over
+`𝒪_{X,x}`, and the germ of the section `1 ⊗ d s` goes to `1 ⊗ D (germ s)`. -/
+private theorem exists_stalkPullbackEquiv_germ_unit (f : X ⟶ Y) (g : Y ⟶ S) (x : X) :
+    letI : Algebra (ToType (S.presheaf.stalk (g.base (f.base x))))
+      (ToType (Y.sheaf.presheaf.stalk (f.base x))) := algebraStalkMap g (f.base x)
+    letI : Algebra (ToType (Y.sheaf.presheaf.stalk (f.base x)))
+      (ToType (X.sheaf.presheaf.stalk x)) := (f.stalkMap x).hom.toAlgebra
+    let P : _root_.PresheafOfModules (X.sheaf.presheaf ⋙ forget₂ CommRingCat RingCat) :=
+      ((Scheme.Modules.pullback f).obj (relativeDifferentials g)).val
+    ∃ e : ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) P.presheaf x)
+        ≃ₗ[ToType (X.sheaf.presheaf.stalk x)]
+        (ToType (X.sheaf.presheaf.stalk x)) ⊗[ToType (Y.sheaf.presheaf.stalk (f.base x))]
+          Ω[ToType (Y.sheaf.presheaf.stalk (f.base x))⁄
+            ToType (S.presheaf.stalk (g.base (f.base x)))],
+      ∀ (U : Y.Opens) (hx : f.base x ∈ U) (s : Γ(Y, U)),
+        e (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) P.presheaf (f ⁻¹ᵁ U) x hx
+            (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app
+              (relativeDifferentials g)).val.app (op U) ((universalRelativeDerivation g).d s))) =
+          (1 : ToType (X.sheaf.presheaf.stalk x)) ⊗ₜ
+            KaehlerDifferential.D (ToType (S.presheaf.stalk (g.base (f.base x))))
+              (ToType (Y.sheaf.presheaf.stalk (f.base x)))
+              (Y.sheaf.presheaf.germ U (f.base x) hx s) := by
+  classical
+  intro P
+  let R : Type u := ToType (S.presheaf.stalk (g.base (f.base x)))
+  let A : Type u := ToType (Y.sheaf.presheaf.stalk (f.base x))
+  let B : Type u := ToType (X.sheaf.presheaf.stalk x)
+  let : Algebra R A := algebraStalkMap g (f.base x)
+  let : Algebra A B := (f.stalkMap x).hom.toAlgebra
+  let M : Type u := ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
+    (relativeDifferentials g).val.presheaf (f.base x))
+  let eA : M ≃ₗ[A] Ω[A⁄R] := relativeDifferentialsStalkKaehlerEquiv g (f.base x)
+  obtain ⟨ePull, hPull⟩ := RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv
+    f.toLRSHom.toShHom (relativeDifferentials g) x
+  let ePull' : ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) P.presheaf x) ≃ₗ[B]
+    B ⊗[A] M := ePull
+  let e₂ := TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl B B) eA
+  refine ⟨ePull'.trans e₂, fun U hx s ↦ ?_⟩
+  refine (congrArg e₂ (hPull U hx ((universalRelativeDerivation g).d s))).trans ?_
+  exact congrArg (1 ⊗ₜ[A] ·)
+    (relativeDifferentialsStalkKaehlerEquiv_germ_d g (f.base x) (OrderDual.toDual ⟨U, hx⟩) s)
+
 /-- **The stalk at `x` of `f^*Ω_{Y/S}` is the base change
 `𝒪_{X,x} ⊗_{𝒪_{Y,f x}} Ω[𝒪_{Y,f x}⁄𝒪_{S,g(f x)}]` of the tower of local rings**, by an
 identification carrying the germ of the section `1 ⊗ d s` to the pure tensor `1 ⊗ D(germ s)`
@@ -180,12 +271,6 @@ theorem exists_relativeDifferentialsPullbackStalkEquiv (f : X ⟶ Y) (g : Y ⟶ 
               (DCAG.Sheafify.ModuleStalkTensor.stalkLinearMapOfHom X.sheaf.presheaf x
                 (relativeDifferentialsMap f g (f ≫ g) (𝟙 S)
                   (Category.comp_id (f ≫ g)).symm).val m) := by
-  classical
-  set c₁ := relativeDifferentialsMap f g (f ≫ g) (𝟙 S) (Category.comp_id (f ≫ g)).symm with hc₁
-  let ΩYS : Y.Modules := relativeDifferentials g
-  let ΩXS : X.Modules := relativeDifferentials (f ≫ g)
-  let P' : _root_.PresheafOfModules (X.sheaf.presheaf ⋙ forget₂ CommRingCat RingCat) :=
-    ((Scheme.Modules.pullback f).obj ΩYS).val
   let R : Type u := ToType (S.presheaf.stalk (g.base (f.base x)))
   let A : Type u := ToType (Y.sheaf.presheaf.stalk (f.base x))
   let B : Type u := ToType (X.sheaf.presheaf.stalk x)
@@ -193,102 +278,23 @@ theorem exists_relativeDifferentialsPullbackStalkEquiv (f : X ⟶ Y) (g : Y ⟶ 
   let : Algebra A B := (f.stalkMap x).hom.toAlgebra
   let : Algebra R B := algebraStalkMap (f ≫ g) x
   let : IsScalarTower R A B := isScalarTower_stalkMap f g x
-  let M : Type u :=
-    ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) ΩYS.val.presheaf (f.base x))
+  let P' : _root_.PresheafOfModules (X.sheaf.presheaf ⋙ forget₂ CommRingCat RingCat) :=
+    ((Scheme.Modules.pullback f).obj (relativeDifferentials g)).val
   let P : Type u := ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) P'.presheaf x)
-  let T : Type u := ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) ΩXS.val.presheaf x)
-  let eA : M ≃ₗ[A] Ω[A⁄R] := relativeDifferentialsStalkKaehlerEquiv g (f.base x)
-  let eB : T ≃ₗ[B] Ω[B⁄R] := relativeDifferentialsStalkKaehlerEquiv (f ≫ g) x
-  obtain ⟨ePull, hPullGerm⟩ :=
-    RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv f.toLRSHom.toShHom ΩYS x
-  let ePull' : P ≃ₗ[B] B ⊗[A] M := ePull
-  let stalkC₁ : P →ₗ[B] T :=
-    DCAG.Sheafify.ModuleStalkTensor.stalkLinearMapOfHom X.sheaf.presheaf x c₁.val
-  let eT : B ⊗[A] M ≃ₗ[A] B ⊗[A] Ω[A⁄R] := TensorProduct.congr (LinearEquiv.refl A B) eA
-  have hD : ∀ (U : Y.Opens) (hx : f.base x ∈ U) (s : Γ(Y, U)),
-      eA (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) ΩYS.val.presheaf U (f.base x) hx
-        ((universalRelativeDerivation g).d s)) =
-        KaehlerDifferential.D R A (Y.sheaf.presheaf.germ U (f.base x) hx s) := fun U hx s =>
-    relativeDifferentialsStalkKaehlerEquiv_germ_d g (f.base x) (OrderDual.toDual ⟨U, hx⟩) s
-  have hgen : ∀ (b : B) (a : A),
-      KaehlerDifferential.mapBaseChange R A B (eT (b ⊗ₜ[A] eA.symm (KaehlerDifferential.D R A a)))
-        = eB (stalkC₁ (ePull'.symm (b ⊗ₜ[A] eA.symm (KaehlerDifferential.D R A a)))) := by
-    intro b a
-    obtain ⟨U, hxU, s, rfl⟩ := TopCat.Presheaf.exists_germ_eq Y.sheaf.presheaf a
-    set dY := (universalRelativeDerivation g).d s with hdY
-    set mY := TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) ΩYS.val.presheaf U (f.base x) hxU dY
-      with hmY
-    set dX := (universalRelativeDerivation (f ≫ g)).d ((f.app U).hom s) with hdX
-    set mX := TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) ΩXS.val.presheaf (f ⁻¹ᵁ U) x hxU dX
-      with hmX
-    have heB : eB mX = KaehlerDifferential.D R B
-        (X.sheaf.presheaf.germ (f ⁻¹ᵁ U) x hxU ((f.app U).hom s)) :=
-      relativeDifferentialsStalkKaehlerEquiv_germ_d (f ≫ g) x
-        (OrderDual.toDual ⟨f ⁻¹ᵁ U, hxU⟩) ((f.app U).hom s)
-    have hunit : ePull'.symm ((1 : B) ⊗ₜ[A] mY) =
-        TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) P'.presheaf (f ⁻¹ᵁ U) x hxU
-          (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app ΩYS).val.app (op U) dY) := by
-      rw [LinearEquiv.symm_apply_eq]
-      exact (hPullGerm U hxU dY).symm
-    have hd : ((Scheme.Modules.pushforward f).map c₁).val.app (op U)
-        (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app ΩYS).val.app (op U) dY)
-          = dX := by
-      have h := relativeDifferentialsMap_app_d (f := f) (p := g) (p' := f ≫ g) (𝟙 S)
-        (Category.comp_id (f ≫ g)).symm U s
-      rwa [Adjunction.homEquiv_unit] at h
-    have hc : stalkC₁ (ePull'.symm ((1 : B) ⊗ₜ[A] mY)) = mX := by
-      rw [hunit]
-      refine Eq.trans (TopCat.Presheaf.stalkFunctor_map_germ_apply (f ⁻¹ᵁ U) x hxU
-        ((PresheafOfModules.toPresheaf X.ringCatSheaf.obj).map c₁.val) _) ?_
-      exact congrArg (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) ΩXS.val.presheaf
-        (f ⁻¹ᵁ U) x hxU) hd
-    have hstalk : (algebraMap A B) (Y.sheaf.presheaf.germ U (f.base x) hxU s) =
-        X.sheaf.presheaf.germ (f ⁻¹ᵁ U) x hxU ((f.app U).hom s) :=
-      DFunLike.congr_fun (congrArg CommRingCat.Hom.hom (f.germ_stalkMap U x hxU)) s
-    rw [← hD U hxU s, LinearEquiv.symm_apply_apply, TensorProduct.congr_tmul,
-      LinearEquiv.refl_apply, hD U hxU s, KaehlerDifferential.mapBaseChange_tmul]
-    simp only [KaehlerDifferential.map_D]
-    rw [hstalk]
-    have hb : b ⊗ₜ[A] mY = b • ((1 : B) ⊗ₜ[A] mY) := by
-      rw [TensorProduct.smul_tmul']
-      change b ⊗ₜ[A] mY = (b * 1) ⊗ₜ[A] mY
-      rw [mul_one]
-    rw [hb, map_smul, map_smul, map_smul, hc, heB]
-  have hspan : ∀ (ω : Ω[A⁄R]) (b : B),
-      KaehlerDifferential.mapBaseChange R A B (eT (b ⊗ₜ[A] eA.symm ω))
-        = eB (stalkC₁ (ePull'.symm (b ⊗ₜ[A] eA.symm ω))) := by
-    intro ω
-    have hω : ω ∈ Submodule.span A (Set.range (KaehlerDifferential.D R A)) := by
-      rw [KaehlerDifferential.span_range_derivation]
-      exact Submodule.mem_top
-    induction hω using Submodule.span_induction with
-    | mem y hy =>
-      obtain ⟨a, rfl⟩ := hy
-      exact fun b => hgen b a
-    | zero => intro b; simp
-    | add y z _ _ ihy ihz =>
-      intro b
-      simp only [map_add, TensorProduct.tmul_add, ihy b, ihz b]
-    | smul a y _ ihy =>
-      intro b
-      rw [map_smul, ← TensorProduct.smul_tmul]
-      exact ihy (a • b)
-  have hBridge : ∀ w : B ⊗[A] M,
-      KaehlerDifferential.mapBaseChange R A B (eT w) = eB (stalkC₁ (ePull'.symm w)) := by
-    intro w
-    induction w using TensorProduct.inductionOn with
-    | tmul b m =>
-      have h := hspan (eA m) b
-      rwa [LinearEquiv.symm_apply_apply] at h
-    | add w₁ w₂ h₁ h₂ => simp only [map_add, h₁, h₂]
-  refine ⟨ePull'.toAddEquiv.trans eT.toAddEquiv, ?_, ?_⟩
-  · intro U hx s
-    refine (congrArg eT (hPullGerm U hx _)).trans ?_
-    exact (TensorProduct.congr_tmul ..).trans (congrArg _ (hD U hx s))
-  · intro m
-    change KaehlerDifferential.mapBaseChange R A B (eT (ePull' m)) = _
-    rw [hBridge (ePull' m), LinearEquiv.symm_apply_apply]
-    rfl
+  obtain ⟨(e : P ≃ₗ[B] B ⊗[A] Ω[A⁄R]), he⟩ := exists_stalkPullbackEquiv_germ_unit f g x
+  let σ : P →ₗ[B] Ω[B⁄R] := (relativeDifferentialsStalkKaehlerEquiv (f ≫ g) x).toLinearMap.comp
+    (DCAG.Sheafify.ModuleStalkTensor.stalkLinearMapOfHom X.sheaf.presheaf x
+      (relativeDifferentialsMap f g (f ≫ g) (𝟙 S) (Category.comp_id (f ≫ g)).symm).val)
+  have key : KaehlerDifferential.mapBaseChange R A B = σ.comp e.symm.toLinearMap := by
+    refine linearMap_eq_of_tmul_D fun a ↦ ?_
+    obtain ⟨U, hx, s, rfl⟩ := TopCat.Presheaf.exists_germ_eq Y.sheaf.presheaf a
+    rw [KaehlerDifferential.mapBaseChange_tmul, one_smul, KaehlerDifferential.map_D]
+    refine (congrArg (KaehlerDifferential.D R B) (DFunLike.congr_fun
+      (congrArg CommRingCat.Hom.hom (f.germ_stalkMap U x hx)) s)).trans ?_
+    exact (relativeDifferentialsStalkKaehlerEquiv_stalk_germ_unit f g x U hx s).symm.trans
+      (congrArg σ (e.eq_symm_apply.2 (he U hx s)))
+  refine ⟨e.toAddEquiv, he, ?_⟩
+  exact fun m ↦ (LinearMap.congr_fun key (e m)).trans (congrArg σ (e.symm_apply_apply m))
 
 /-- **The canonical map `f^* Ω_{Y/S} ⟶ Ω_{X/S}` of a formally smooth morphism `f : X ⟶ Y` is a
 monomorphism.** -/
@@ -316,9 +322,8 @@ theorem relativeDifferentialsMap_mono_of_formallySmooth (f : X ⟶ Y) (g : Y ⟶
   rw [hbridge, hbridge, hz]
 
 /-- For morphisms of schemes `f : X ⟶ Y` and `g : Y ⟶ S` with `f` formally smooth, the canonical
-sequence `0 ⟶ f^* Ω_{Y/S} ⟶ Ω_{X/S} ⟶ Ω_{X/Y} ⟶ 0` of `𝒪_X`-modules is short exact. The case of a
-smooth `f` is the special case obtained from
-`DCAG.Smooth.smooth_iff_locallyOfFinitePresentation_and_formallySmooth`. -/
+sequence `0 ⟶ f^* Ω_{Y/S} ⟶ Ω_{X/S} ⟶ Ω_{X/Y} ⟶ 0` of `𝒪_X`-modules is short exact. A smooth
+morphism is formally smooth [Stacks, Tag 02H6]. -/
 @[stacks 06B6, stacks 02K4, ega "IV 17.2.3"]
 theorem toRelativeDifferentials_shortExact (f : X ⟶ Y) (g : Y ⟶ S) (hf : FormallySmooth f) :
     ∃ h : relativeDifferentialsMap f g (f ≫ g) (𝟙 S) (Category.comp_id (f ≫ g)).symm ≫

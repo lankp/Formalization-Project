@@ -57,8 +57,6 @@ open DCAG.SheafOfModules (DerivedTensorProduct)
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- For an étale morphism `f : X ⟶ Y`, an object `E` of `D(𝒪_Y)` and an `𝒪_Y`-module `𝓜`, the

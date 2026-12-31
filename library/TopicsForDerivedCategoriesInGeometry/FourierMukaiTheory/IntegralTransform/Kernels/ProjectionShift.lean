@@ -36,7 +36,7 @@ shifts. It is shown here that the map itself commutes with the shifts.
 
 ## Main results
 
-* `DCAG.IntegralTransform.commShift_projNatLeft`: it commutes with the shifts.
+* `DCAG.IntegralTransform.instCommShiftProjNatLeft`: it commutes with the shifts.
 
 ## References
 
@@ -56,7 +56,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
   (f : X ⟶ Y)
@@ -73,14 +72,14 @@ theorem pullTensorFlipIso_hom_app (L A : D B S hS Y) :
 /-- **`Lf^*(A ⊗^𝐋 L) ≅ Lf^*A ⊗^𝐋 Lf^*L` commutes with the shifts in `A`.** This is AxiomMath's
 `DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorFlipObjIso_commShift` on the small
 étale ringed topos. -/
-instance commShift_pullTensorFlipIso (L : D B S hS Y) :
+instance instCommShiftPullTensorFlipIso (L : D B S hS Y) :
     NatTrans.CommShift (pullTensorFlipIso f L).hom ℤ :=
   DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorFlipObjIso_commShift_of_eq
     (smallEtaleRingedToposHom B S hS f) (smallEtaleDerivedTensorProduct B S hS X)
     (smallEtaleDerivedTensorProduct B S hS Y) rfl rfl (smallEtaleDerivedPullbackTensorIso f) rfl L
 
 /-- `- ⊗^𝐋 e` commutes with the shifts, for a morphism `e` in `D(𝒪_X)`. -/
-instance commShift_tensor_flip_map {E E' : D B S hS X} (e : E ⟶ E') :
+instance instCommShiftTensorFlipMap {E E' : D B S hS X} (e : E ⟶ E') :
     NatTrans.CommShift ((tensor X).flip.map e) ℤ :=
   (smallEtaleDerivedTensorProduct B S hS X).commShift₂.commShift_flip_map e
 
@@ -98,7 +97,7 @@ def projNatLeft (E : D B S hS X) :
         (push f) ≫ (Functor.associator _ _ _).hom
 
 /-- **The projection map commutes with the shifts.** -/
-instance commShift_projNatLeft (E : D B S hS X) : NatTrans.CommShift (projNatLeft f E) ℤ := by
+instance instCommShiftProjNatLeft (E : D B S hS X) : NatTrans.CommShift (projNatLeft f E) ℤ := by
   have := Mates.delta_adj f
   unfold projNatLeft
   infer_instance

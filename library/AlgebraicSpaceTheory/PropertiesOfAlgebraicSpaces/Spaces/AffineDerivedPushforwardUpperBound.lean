@@ -31,15 +31,13 @@ public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
 
 universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 2000] HasDerivedCategory.standard
+attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
 attribute [local instance] enoughInjectives_modules_ringUniverse
 attribute [local instance] isGrothendieckAbelian_modules_ringUniverse

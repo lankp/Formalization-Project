@@ -8,6 +8,7 @@ module
 
 public import SchemeTheory.ConstructionsOfSchemes.HomogeneousAwayMapCriteria.Basic
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Comparison
+public import SchemeTheory.Divisors.ProjIdealOfClosedSubscheme
 public import SchemeTheory.Divisors.ProjQuotientSaturationKer.Basic
 
 /-!
@@ -108,7 +109,7 @@ theorem awayToSection_mem_ker_app_ambientHom_iff {Z : Scheme.{u}} (i : Z ⟶ Pro
     (n : ℕ) (a : S) (ha : a ∈ 𝒮 (n • m)) :
     (Proj.awayToSection 𝒮 f).hom (Away.mk 𝒮 hf n a ha) ∈
         RingHom.ker ((ambientHom 𝒮 i).app (Proj.basicOpen 𝒮 f)).hom ↔
-      ∃ k : ℕ, f ^ k * a ∈ idealOfClosedSubscheme 𝒮 i := by
+      ∃ k : ℕ, f ^ k * a ∈ ProjectiveSpectrum.Proj.idealOfClosedSubscheme 𝒮 i := by
   rw [ambientHom_eq_projMap,
     awayToSection_mem_ker_app_projMap_iff _ _ hf hm,
     DCAG.AlgebraicGeometry.HomogeneousAwayMap.awayMk_mem_ker_awayMap_iff]
@@ -144,7 +145,7 @@ private theorem ker_ambientHom_le_ker_of_mem_ideal {Z : Scheme.{u}} (i : Z ⟶ P
     (hf : ∀ k, f k ∈ 𝒮 (d k)) (hd : ∀ k, 0 < d k)
     (hcover : ⨆ k, Proj.basicOpen 𝒮 (f k) = ⊤)
     (H : ∀ (k : ι) (n : ℕ) (a : S) (ha : a ∈ 𝒮 (n • d k)),
-        (∃ j : ℕ, f k ^ j * a ∈ idealOfClosedSubscheme 𝒮 i) →
+        (∃ j : ℕ, f k ^ j * a ∈ ProjectiveSpectrum.Proj.idealOfClosedSubscheme 𝒮 i) →
         (i.app (Proj.basicOpen 𝒮 (f k))).hom
           ((Proj.awayToSection 𝒮 (f k)).hom (Away.mk 𝒮 (hf k) n a ha)) = 0) :
     (ambientHom 𝒮 i).ker ≤ i.ker := by
@@ -164,7 +165,7 @@ private theorem ker_le_ker_ambientHom_of_app {Z : Scheme.{u}} (i : Z ⟶ Proj �
     (H : ∀ (k : ι) (n : ℕ) (a : S) (ha : a ∈ 𝒮 (n • d k)),
         (i.app (Proj.basicOpen 𝒮 (f k))).hom
             ((Proj.awayToSection 𝒮 (f k)).hom (Away.mk 𝒮 (hf k) n a ha)) = 0 →
-          ∃ j : ℕ, f k ^ j * a ∈ idealOfClosedSubscheme 𝒮 i) :
+          ∃ j : ℕ, f k ^ j * a ∈ ProjectiveSpectrum.Proj.idealOfClosedSubscheme 𝒮 i) :
     i.ker ≤ (ambientHom 𝒮 i).ker := by
   have : IsClosedImmersion (ambientHom 𝒮 i) := isClosedImmersion_ambientHom 𝒮 i
   refine ker_le_ker_of_app_awayMk 𝒮 i (ambientHom 𝒮 i) f d hf hd hcover fun k z hz ↦ ?_
@@ -181,7 +182,7 @@ theorem saturationIdentification_of_app_awayMk_eq_ideal {Z : Scheme.{u}} (i : Z 
     (H : ∀ (k : ι) (n : ℕ) (a : S) (ha : a ∈ 𝒮 (n • d k)),
         (i.app (Proj.basicOpen 𝒮 (f k))).hom
             ((Proj.awayToSection 𝒮 (f k)).hom (Away.mk 𝒮 (hf k) n a ha)) = 0 ↔
-          ∃ j : ℕ, f k ^ j * a ∈ idealOfClosedSubscheme 𝒮 i) :
+          ∃ j : ℕ, f k ^ j * a ∈ ProjectiveSpectrum.Proj.idealOfClosedSubscheme 𝒮 i) :
     SaturationIdentification 𝒮 i :=
   ProjQuotientSaturationKer.saturationIdentification_of_ker_eq 𝒮 i
     (le_antisymm

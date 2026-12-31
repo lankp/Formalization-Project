@@ -36,7 +36,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance 10000] HasDerivedCategory.standard SheafOfModules.instAbelian
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- A flat morphism of schemes is Tor independent of every morphism to the same base. -/
 theorem torIndependent_of_flat {X S Y : Scheme.{u}} (f : X ⟶ S) [Flat f] (g : Y ⟶ S) :

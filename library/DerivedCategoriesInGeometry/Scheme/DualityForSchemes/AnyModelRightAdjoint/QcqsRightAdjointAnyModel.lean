@@ -10,7 +10,6 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsCompactGeneration
 public import Preliminaries.DerivedCategories.Duality.QuasiCoherentPushforwardAdjoint
 public import Preliminaries.ModulesOnSites.GrothendieckAbelian
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonHomology
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonTransport
 public import Preliminaries.MoreOnAlgebra.Perfect.CompactObjectAnyModel

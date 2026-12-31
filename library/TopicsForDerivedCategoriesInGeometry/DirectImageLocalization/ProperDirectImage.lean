@@ -114,7 +114,6 @@ namespace DCAG.DirectImageLocalization
 open DCAG.AlgebraicSpace DCAG.IntegralTransform
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
@@ -254,7 +253,7 @@ Source statement: It maps objects supported in $|f|^{-1}(T)$ to objects supporte
 theorem supp_push_subset (f : Y ⟶ X) {T : Set (Pts X)} (hT : IsClosed T) {E : D B S hS Y}
     (hs : supp Y E ⊆ ptsMap f ⁻¹' T) : supp X ((push f).obj E) ⊆ T :=
   (cohomologySupportedOn_iff_supp_subset X _ _).1
-    (WeakApproximability.push_supported T f hT
+    (WeakApproximability.cohomologySupportedOn_push T f hT
       ((cohomologySupportedOn_iff_supp_subset Y _ _).2 hs))
 
 /-- **Lemma 2.9 (2)** (`lem:basic-coh`), last claim: `Rf_*` maps `D^b_{coh,|f|⁻¹(T)}(Y)` into

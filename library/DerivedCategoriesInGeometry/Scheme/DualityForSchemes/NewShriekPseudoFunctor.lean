@@ -16,29 +16,22 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsComp
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsRingIso
 
 /-!
-# `f_new^!` is a pseudofunctor
+# Bounded above complexes with coherent cohomology on Noetherian schemes
 
-Let `ω_X^•` be a chosen complex on each of the schemes considered, `D_X = R𝓗om(-, ω_X^•)` and
-`f_new^! = D_X ∘ Lf^* ∘ D_Y` (`DCAG.Duality.fNewShriekStd`). For a factorisation `f ≫ g = k`,
-[Stacks, Tag 0AUE] compares `k_new^! = D_X ∘ Lk^* ∘ D_Z` with
-`f_new^! ∘ g_new^! = D_X ∘ Lf^* ∘ D_Y ∘ D_Y ∘ Lg^* ∘ D_Z` through the biduality
-`η_Y : id ⟶ D_Y ∘ D_Y` of [Stacks, Tag 0A89] and the composition isomorphism
-`Lf^* ∘ Lg^* ≅ Lk^*` of [Stacks, Tag 0D5S]. This file gives the comparison
-`f_new^! ∘ g_new^! ⟶ k_new^!` (`fNewShriekCompHom`) and the unit comparison
-`id ⟶ (id_X)_new^!` (`fNewShriekUnitHom`), and proves the associativity and the two unit laws of a
-pseudofunctor, at every object; part (1) of [Stacks, Tag 0AUE].
+## Main definitions
 
-## Implementation notes
+* `DCAG.Duality.minusCoh`: the objects of `D^-_Coh(𝒪_X)`.
 
-The coherence laws are the abstract statements `dualConjComp_assoc`,
-`dualConjUnit_comp_dualConjComp` and `map_dualConjUnit_comp_dualConjComp` about conjugates by
-dualities, applied to the associativity and unit laws of the composition isomorphisms of `L(-)^*`.
+## Main results
+
+* `DCAG.Duality.isPseudoCoherent_of_minusCoh`: an object of `D^-_Coh` on a Noetherian scheme is
+  pseudo-coherent.
+* `DCAG.Duality.minusCoh_pull`: `Lg^*` preserves `D^-_Coh` for a morphism `g` of Noetherian schemes.
 
 ## References
 
-* [Stacks Project, Tag 0AUE](https://stacks.math.columbia.edu/tag/0AUE)
-* [Stacks Project, Tag 0A89](https://stacks.math.columbia.edu/tag/0A89)
-* [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
+* [Stacks Project, Tag 08E8](https://stacks.math.columbia.edu/tag/08E8)
+* [Stacks Project, Tag 09U7](https://stacks.math.columbia.edu/tag/09U7)
 -/
 
 @[expose] public noncomputable section

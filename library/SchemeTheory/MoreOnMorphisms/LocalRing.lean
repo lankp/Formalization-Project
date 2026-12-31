@@ -20,8 +20,6 @@ public import Preliminaries.CommutativeAlgebra.Depth.AlgebraMap
 
 ## Main results
 
-* `isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay`: a Noetherian local ring is Cohen–Macaulay
-  if and only if it is a maximal Cohen–Macaulay module over itself.
 * `isCohenMacaulayLocalRing_iff_of_ringEquiv`: invariance under isomorphisms.
 * `Module.depth_eq_depth_self_of_surjective_algebraMap`: the depth of a quotient ring `B` of a local
   ring `A` is the same over `A` and over `B`.
@@ -36,17 +34,6 @@ public import Preliminaries.CommutativeAlgebra.Depth.AlgebraMap
 @[expose] public section
 
 open RingTheory.Sequence
-
-/-- A Noetherian local ring is Cohen–Macaulay if and only if it is a maximal Cohen–Macaulay module
-over itself. -/
-public theorem isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay (R : Type*) [CommRing R]
-    [IsNoetherianRing R] [IsLocalRing R] :
-    IsCohenMacaulayLocalRing R ↔ Module.IsMaximalCohenMacaulay R R := by
-  rw [isCohenMacaulayLocalRing_iff_isCohenMacaulayModule_self,
-    IsCohenMacaulayModule, Module.IsMaximalCohenMacaulay]
-  change Module.depthSup R (IsLocalRing.maximalIdeal R) R = Module.supportDim R R ↔ _
-  rw [Module.supportDim_self_eq_ringKrullDim, Module.depthSup_eq_iSup,
-    Module.depth, ite_eq_right (by simpa using (IsLocalRing.maximalIdeal.isMaximal R).ne_top)]
 
 /-- Being Cohen–Macaulay is invariant under isomorphisms of Noetherian local rings. -/
 public theorem isCohenMacaulayLocalRing_iff_of_ringEquiv {A B : Type*} [CommRing A] [CommRing B]

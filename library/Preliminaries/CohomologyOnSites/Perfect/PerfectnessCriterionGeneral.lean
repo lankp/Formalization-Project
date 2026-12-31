@@ -6,7 +6,7 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.Perfect.LocalNatureGeneral
+public import Preliminaries.CohomologyOnSites.Perfect.LocalNatureAnySite
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
 public import Preliminaries.CohomologyOnSites.DerivedTensor.Existence
 public import Preliminaries.ModulesOnSites.RingedSite
@@ -43,7 +43,7 @@ dimension gives a covering on whose members `E` has Tor amplitude in some `[a, b
 pseudo-coherence restricts to the members, Stacks 08G7 on each slice
 (`DCAG.SheafOfModules.DerivedTensorProduct.isPerfect_of_hasTorAmplitude`) makes the
 restrictions perfect, and perfectness descends
-(`AlgebraicGeometry.RingedSite.isPerfect_of_locally_general`). The section variables and the
+(`AlgebraicGeometry.RingedSite.isPerfect_of_locally_anySite`). The section variables and the
 local instances which present the data of the slices and iterated slices at the spellings
 instance search needs are those of the base file.
 
@@ -169,13 +169,13 @@ This is `isPerfect_of_isPseudoCoherent_of_locallyHasFiniteTorDimension`, proved 
 `RingedSite.{0, 0, 0}`, at `RingedSite.{u, u, u}`; the proof is the same, through
 `isPerfect_of_hasTorAmplitude` on each slice, the restriction of pseudo-coherence
 `AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_derivedRestriction` and the descent
-of perfectness `AlgebraicGeometry.RingedSite.isPerfect_of_locally_general`. -/
+of perfectness `AlgebraicGeometry.RingedSite.isPerfect_of_locally_anySite`. -/
 theorem isPerfect_of_isPseudoCoherent_of_locallyHasFiniteTorDimension_general
     (T : ∀ U : Z.C, DerivedTensorProduct.{u, u, u, d} (Z.over U))
     (E : RingedSite.DerivedModules.{u, u, u, d} Z) (hpc : Z.IsPseudoCoherent E)
     (htor : LocallyHasFiniteTorDimension T E) :
     Z.IsPerfect E := by
-  refine RingedSite.isPerfect_of_locally_general Z E fun U => ?_
+  refine RingedSite.isPerfect_of_locally_anySite Z E fun U => ?_
   obtain ⟨S, hS, hdata⟩ := htor U
   refine ⟨S, hS, fun {V} f hf => ?_⟩
   obtain ⟨a, b, hab, hamp⟩ := (hasFiniteTorDimension_iff (T V) _).1 (hdata f hf)

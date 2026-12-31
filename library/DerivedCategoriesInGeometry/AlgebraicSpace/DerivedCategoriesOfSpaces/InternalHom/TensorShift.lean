@@ -12,7 +12,6 @@ public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
 public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
 public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -32,17 +31,17 @@ commute with the shift and are triangulated.
 
 * `RelativelyQuasiPerfect.instCommShiftTensorObj`: `M ⊗^L -` on `D(𝒪_X)` commutes with the shifts
   (AxiomMath's `commShift_right`).
-* `RelativelyQuasiPerfect.tensorObj_isTriangulated`: `M ⊗^L -` on `D(𝒪_X)` is triangulated
+* `RelativelyQuasiPerfect.instIsTriangulatedTensorObj`: `M ⊗^L -` on `D(𝒪_X)` is triangulated
   (AxiomMath's `exact_right`).
 * `RelativelyQuasiPerfect.instCommShiftTensorQc`: `M ⊗^L -` on `D_qc(X)` commutes with the shifts.
-* `RelativelyQuasiPerfect.tensorQc_isTriangulated`: `M ⊗^L -` on `D_qc(X)` is triangulated.
+* `RelativelyQuasiPerfect.instIsTriangulatedTensorQc`: `M ⊗^L -` on `D_qc(X)` is triangulated.
 * `RelativelyQuasiPerfect.instCommShiftTensorFlipObj`: `- ⊗^L E` on `D(𝒪_X)` commutes with the
   shifts (AxiomMath's `commShift_left`).
-* `RelativelyQuasiPerfect.tensorFlipObj_isTriangulated`: `- ⊗^L E` on `D(𝒪_X)` is triangulated
+* `RelativelyQuasiPerfect.instIsTriangulatedTensorFlipObj`: `- ⊗^L E` on `D(𝒪_X)` is triangulated
   (AxiomMath's `exact_left`).
 * `RelativelyQuasiPerfect.instCommShiftTensorQcRight`: `- ⊗^L E` on `D_qc(X)` commutes with the
   shifts.
-* `RelativelyQuasiPerfect.tensorQcRight_isTriangulated`: `- ⊗^L E` on `D_qc(X)` is triangulated.
+* `RelativelyQuasiPerfect.instIsTriangulatedTensorQcRight`: `- ⊗^L E` on `D_qc(X)` is triangulated.
 -/
 
 @[expose] public noncomputable section
@@ -54,7 +53,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
@@ -65,7 +63,7 @@ instance instCommShiftTensorObj (M : D B S hS X) : ((AlgebraicSpace.tensor X).ob
   (smallEtaleDerivedTensorProduct B S hS X).commShift_right M
 
 /-- `M ⊗^L -` on `D(𝒪_X)` is triangulated (AxiomMath's `exact_right`). -/
-instance tensorObj_isTriangulated
+instance instIsTriangulatedTensorObj
     (M : D B S hS X) : ((AlgebraicSpace.tensor X).obj M).IsTriangulated :=
   (smallEtaleDerivedTensorProduct B S hS X).exact_right M
 
@@ -76,7 +74,7 @@ instance instCommShiftTensorQc (M : (Dqc X).FullSubcategory) : (tensorQc M).Comm
       F.property
 
 /-- `M ⊗^L -` on `D_qc(X)` is triangulated. -/
-instance tensorQc_isTriangulated (M : (Dqc X).FullSubcategory) :
+instance instIsTriangulatedTensorQc (M : (Dqc X).FullSubcategory) :
     (tensorQc M).IsTriangulated :=
   ObjectProperty.isTriangulated_lift (Dqc X) ((Dqc X).ι ⋙ (AlgebraicSpace.tensor X).obj M.obj)
     fun F ↦ AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X M.obj F.obj M.property
@@ -88,7 +86,7 @@ instance instCommShiftTensorFlipObj
   (smallEtaleDerivedTensorProduct B S hS X).commShift_left E
 
 /-- `- ⊗^L E` on `D(𝒪_X)` is triangulated (AxiomMath's `exact_left`). -/
-instance tensorFlipObj_isTriangulated (E : D B S hS X) :
+instance instIsTriangulatedTensorFlipObj (E : D B S hS X) :
     ((AlgebraicSpace.tensor X).flip.obj E).IsTriangulated :=
   (smallEtaleDerivedTensorProduct B S hS X).exact_left E
 
@@ -100,7 +98,7 @@ instance instCommShiftTensorQcRight (E : (Dqc X).FullSubcategory) :
       E.property
 
 /-- `- ⊗^L E` on `D_qc(X)` is triangulated. -/
-instance tensorQcRight_isTriangulated (E : (Dqc X).FullSubcategory) :
+instance instIsTriangulatedTensorQcRight (E : (Dqc X).FullSubcategory) :
     (tensorQcRight E).IsTriangulated :=
   ObjectProperty.isTriangulated_lift (Dqc X) ((Dqc X).ι ⋙ (AlgebraicSpace.tensor X).flip.obj E.obj)
     fun F ↦ AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X F.obj E.obj F.property

@@ -7,7 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProjectiveBundleCohomology.Tautological
-import all DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyRelativelyAmple
+import Preliminaries.SheavesOfModules.StalkRestrictOpen
 public import SchemeTheory.ConstructionsOfSchemes.ProjRepresentsF1.TwistPowers
 public import SchemeTheory.ConstructionsOfSchemes.TwistMapsInvertible.Basic
 public import SchemeTheory.PropertiesOfSchemes.InvertibleRankOneScheme.Basic
@@ -65,7 +65,7 @@ public theorem twistMul_germ (i j : ℤ) (x : (relativeProj A).scheme)
             (a ⊗ₜ b))) =
       (TopCat.Presheaf.germ (D.algebra.piece (i + j)).val.presheaf W x hx).hom
         ((D.algebra.mul i j).app (op W) a b) :=
-  (AlgebraicGeometry.stalk_map_germ (twistMul D i j) x W hx _).trans
+  (DCAG.SheafOfModules.stalkFunctor_map_germ_apply x (twistMul D i j) W hx _).trans
     (congrArg (TopCat.Presheaf.germ (D.algebra.piece (i + j)).val.presheaf W x hx).hom
       (SheafOfModules.GradedAlgebra.mulSheaf_unit (J := Opens.grothendieckTopology _)
         (Osharp := (relativeProj A).scheme.sheaf) D.algebra i j (op W) a b))
@@ -113,7 +113,8 @@ private theorem restrictStalkHom_chartIso_inv_twistMultiplicationMap_germ (U : S
     (b : (twistingSheaf (A.grading U) j).val.obj (op V)) :
     letI := D.chartData.chart_isOpenImmersion U hU
     ∀ hxV : ((relativeProj A).chart U hU).base x' ∈ (relativeProj A).chart U hU ''ᵁ V,
-    AlgebraicGeometry.restrictStalkHom ((relativeProj A).chart U hU) x' (D.algebra.piece (i + j))
+    ((Scheme.Modules.restrictStalkNatIso ((relativeProj A).chart U hU) x').hom.app
+      (D.algebra.piece (i + j))).hom
         (((SheafOfModules.stalkFunctor (AlgebraicGeometry.Proj (A.grading U)).ringCatSheaf x').map
           (D.chartData.chartIso U hU (i + j)).inv).hom
           (((SheafOfModules.stalkFunctor (AlgebraicGeometry.Proj (A.grading U)).ringCatSheaf x').map
@@ -139,30 +140,40 @@ private theorem restrictStalkHom_chartIso_inv_twistMultiplicationMap_germ (U : S
             (D.chartData.mapSection U hU i V a ⊗ₜ D.chartData.mapSection U hU j V b))) := by
   let := D.chartData.chart_isOpenImmersion U hU
   intro hxV
-  have h1 := AlgebraicGeometry.stalk_map_germ
-    (DCAG.AlgebraicGeometry.ProjInvertibleLocus.twistMultiplicationMap (A.grading U) i j) x' V hx
+  have h1 := DCAG.SheafOfModules.stalkFunctor_map_germ_apply x'
+    (DCAG.AlgebraicGeometry.ProjInvertibleLocus.twistMultiplicationMap (A.grading U) i j) V hx
     (DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
       (AlgebraicGeometry.Proj (A.grading U)).toRingedSpace
       (twistingSheaf (A.grading U) i) (twistingSheaf (A.grading U) j) (op V) (a ⊗ₜ b))
-  have h2 := AlgebraicGeometry.stalk_map_germ (D.chartData.chartIso U hU (i + j)).inv x' V hx
+  have h2 := DCAG.SheafOfModules.stalkFunctor_map_germ_apply x'
+    (D.chartData.chartIso U hU (i + j)).inv V hx
     (absoluteTwistProduct (A.grading U) i j V a b)
-  have h3 := AlgebraicGeometry.restrictStalkHom_germ ((relativeProj A).chart U hU) x'
-    (D.algebra.piece (i + j)) V hx
+  have h3 := ConcreteCategory.congr_hom (Scheme.Modules.germ_restrictStalkNatIso_hom_app
+    ((relativeProj A).chart U hU) x' (D.algebra.piece (i + j)) (U := V) hx)
     ((D.chartData.chartIso U hU (i + j)).inv.app V (absoluteTwistProduct (A.grading U) i j V a b))
   have h4 := D.chartIso_mul U hU i j V a b
   have h5 := twistMul_germ D i j (((relativeProj A).chart U hU).base x')
     ((relativeProj A).chart U hU ''ᵁ V) hxV (D.chartData.mapSection U hU i V a)
     (D.chartData.mapSection U hU j V b)
-  refine (congrArg (fun z => AlgebraicGeometry.restrictStalkHom ((relativeProj A).chart U hU) x'
-    (D.algebra.piece (i + j))
+  refine (congrArg (fun z =>
+    ((Scheme.Modules.restrictStalkNatIso ((relativeProj A).chart U hU) x').hom.app
+      (D.algebra.piece (i + j))).hom
     (((SheafOfModules.stalkFunctor (AlgebraicGeometry.Proj (A.grading U)).ringCatSheaf x').map
       (D.chartData.chartIso U hU (i + j)).inv).hom z)) h1).trans ?_
-  refine (congrArg (fun z => AlgebraicGeometry.restrictStalkHom ((relativeProj A).chart U hU) x'
-    (D.algebra.piece (i + j)) z) h2).trans ?_
+  refine (congrArg (fun z =>
+    ((Scheme.Modules.restrictStalkNatIso ((relativeProj A).chart U hU) x').hom.app
+      (D.algebra.piece (i + j))).hom z) h2).trans ?_
   refine h3.trans ?_
   refine Eq.trans ?_ h5.symm
   exact congrArg (TopCat.Presheaf.germ (D.algebra.piece (i + j)).val.presheaf
     ((relativeProj A).chart U hU ''ᵁ V) (((relativeProj A).chart U hU).base x') hxV).hom h4
+
+/-- An isomorphism of sheaves of modules is bijective on stalks. -/
+private theorem bijective_stalkFunctor_map_hom {X : Scheme.{u}} (x : X) {M N : X.Modules}
+    (e : M ≅ N) :
+    Function.Bijective ((SheafOfModules.stalkFunctor X.ringCatSheaf x).map e.hom).hom :=
+  ConcreteCategory.bijective_of_isIso
+    ((SheafOfModules.stalkFunctor X.ringCatSheaf x).mapIso e).hom
 
 /-- **The multiplication of the twists is surjective on the stalk at a point of a chart**, the
 multiplication of the absolute twists on that chart being surjective on stalks. -/
@@ -176,18 +187,13 @@ public theorem surjective_stalk_twistMul_chart (U : S.Opens) (hU : IsAffineOpen 
   set c := (relativeProj A).chart U hU with hc
   have hiso := DCAG.AlgebraicGeometry.ProjRepresentsF1.isIso_twistMultiplicationMap_of_adjoin
     (A.grading U) hgen i j
-  have hbij : ∀ {M N : Scheme.Modules (AlgebraicGeometry.Proj (A.grading U))} (e : M ≅ N),
-      Function.Bijective ((SheafOfModules.stalkFunctor
-        (AlgebraicGeometry.Proj (A.grading U)).ringCatSheaf x').map e.hom).hom :=
-    fun e => ConcreteCategory.bijective_of_isIso
-      ((SheafOfModules.stalkFunctor (AlgebraicGeometry.Proj (A.grading U)).ringCatSheaf x').mapIso
-        e).hom
-  have hsurj := (hbij (@asIso _ _ _ _
+  have hsurj := (bijective_stalkFunctor_map_hom x' (@asIso _ _ _ _
     (DCAG.AlgebraicGeometry.ProjInvertibleLocus.twistMultiplicationMap (A.grading U) i j)
     hiso)).2
-  have hchart := hbij (D.chartData.chartIso U hU (i + j)).symm
+  have hchart := bijective_stalkFunctor_map_hom x' (D.chartData.chartIso U hU (i + j)).symm
   intro y
-  obtain ⟨y₁, rfl⟩ := (AlgebraicGeometry.bijective_restrictStalkHom c x' _).2 y
+  obtain ⟨y₁, rfl⟩ := (ConcreteCategory.bijective_of_isIso
+    ((Scheme.Modules.restrictStalkNatIso c x').app (D.algebra.piece (i + j))).hom).2 y
   obtain ⟨y₂, rfl⟩ := hchart.2 y₁
   obtain ⟨w, rfl⟩ := hsurj y₂
   have hw := mem_closure_tensorGerm (AlgebraicGeometry.Proj (A.grading U)).toRingedSpace
@@ -212,7 +218,7 @@ public theorem stalkFunctor_map_hom_eq_stalkMapL {X : Scheme.{u}} {M N : X.Modul
     ((SheafOfModules.stalkFunctor X.ringCatSheaf x).map φ).hom z =
       PresheafOfModules.stalkMapL x φ.val z := by
   obtain ⟨W, hx, t, rfl⟩ := TopCat.Presheaf.exists_germ_eq M.val.presheaf z
-  exact (AlgebraicGeometry.stalk_map_germ φ x W hx t).trans
+  exact (DCAG.SheafOfModules.stalkFunctor_map_germ_apply x φ W hx t).trans
     (PresheafOfModules.stalkMapL_germ x φ.val W hx t).symm
 
 variable (hgen : ∀ U : S.Opens, IsAffineOpen U →

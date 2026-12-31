@@ -91,7 +91,6 @@ namespace DCAG.Perfectness
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -154,7 +153,7 @@ section BasicOpen
 variable {U : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
 
 /-- A basic open subscheme of an affine object of the site is affine. -/
-instance isAffine_openSub_basicOpen (s : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
+instance instIsAffineOpenSubBasicOpen (s : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj
       (openSub U (((BigFppfOver.toScheme B S hS).obj U).basicOpen s))) :=
   (isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj U)).basicOpen s

@@ -7,7 +7,6 @@ revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackMap
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorIsoAlongAComposite
 

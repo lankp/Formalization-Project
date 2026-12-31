@@ -32,30 +32,11 @@ type for an arbitrary choice of tensor algebras.
 
 ## Implementation notes
 
-**Stacks 01CD needs no bridge to reach the scheme spelling.**
-`DCAG.PullbackTensorIso.pullbackTensorIso` is stated for a morphism of ringed
-spaces, with the pullback `RingedSpaceModuleAdjunction.modulePullback` and the tensor product
-`DCAG.RingedSpace.tensorSheaf`. Both of those unfold to exactly what the scheme spelling
-uses: `modulePullback f` is `CategoryTheory.SheafOfModules.pullback (structureSheafHom f)` and
-`AlgebraicGeometry.Scheme.Modules.pullback g` is `SheafOfModules.pullback g.toRingCatSheafHom`,
-with the same structure-sheaf morphism; and `DCAG.RingedSpace.tensorSheaf` is literally
-`DCAG.SheafOfModules.Tensor.sheafTensor`, which is what `SheafOfModules.tensorPower` iterates.
-So `pullbackTensorSchemeIso` is one component of that bifunctor isomorphism, applied to
-the ringed-space morphism underlying `g`, with no transport and no comparison lemma.
-
 **The hypothesis is pure data, with no coherence, and that is why this is short.**
 `TensorAlgebraPullbackIsos` asks only for an isomorphism in each degree: no multiplicativity,
 no unitality, no compatibility with the generator. So the three degree ranges can be settled
 independently — negative degrees because both sides are zero objects, degree zero by the
 pullback of the structure sheaf, and the rest by induction on the tensor power.
-
-**The pullback of the structure sheaf is taken from the library.**
-`AlgebraicGeometry.Scheme.Modules.pullbackUnitIso` is Mathlib's comparison
-`CategoryTheory.SheafOfModules.pullbackObjUnitToUnit`, which is an isomorphism because the
-inverse-image functor on opens of a morphism of schemes is final, and it is stated there at the
-scheme spelling. So degree zero of `pullbackTensorPowerIso` is that isomorphism itself: the
-degree-zero tensor power is the structure sheaf as a module over itself, which is what
-`AlgebraicGeometry.Scheme.unitModule` names.
 
 **No `rw` on a morphism of sheaves of modules appears here**, as in the rest of this
 directory; the degree transport in `tensorAlgebraPullbackIsos` is
@@ -64,8 +45,7 @@ directory; the degree transport in `tensorAlgebraPullbackIsos` is
 ## Not done here
 
 This removes one of the two hypotheses from Tag 01O4's statement. The other,
-`DCAG.AlgebraicGeometry.ProjRepresentsF1.TensorAlgebras`, is supplied at a canonical value by
-`DCAG.AlgebraicGeometry.ProjRepresentsF1.canonicalTensorAlgebras`, built from
+`DCAG.AlgebraicGeometry.ProjRepresentsF1.TensorAlgebras`, has a canonical value, built from
 `SheafOfModules.algebras`; `DCAG.AlgebraicGeometry.ProjRepresentsF1.F1RepresentationOf` is the
 resulting type, depending on the graded algebra alone.
 `DCAG.AlgebraicGeometry.ProjRepresentsF1.Representation` still takes

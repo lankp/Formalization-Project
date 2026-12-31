@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/FunctorsAndMorphisms/CoherentModuleFunctors/EquivalenceOverBase.lean
+StacksFrontier/AlgebraicGeometry/FunctorsAndMorphisms/CoherentModuleFunctors/
+EquivalenceOverBase.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
 this library needs; names of modules, docstrings and proofs.
@@ -93,7 +94,8 @@ the structure morphism. -/
 lemma baseRingToSections_top (X : Over (Spec (.of R))) (r : R) :
     baseRingToSections R X (Opposite.op (⊤ : X.left.Opens)) r =
       (X.hom.appTop).hom ((Scheme.ΓSpecIso (.of R)).inv.hom r) := by
-  simp [baseRingToSections, ringCatSheaf_map_leTop X.left]
-  rfl
+  rw [baseRingToSections]
+  exact ConcreteCategory.congr_hom (ringCatSheaf_map_leTop X.left)
+    ((X.hom.appTop).hom ((Scheme.ΓSpecIso (.of R)).inv.hom r))
 
 end AlgebraicGeometry.CoherentModuleFunctors

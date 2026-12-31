@@ -24,8 +24,6 @@ file identifies the two.
 * `AlgebraicGeometry.ProjectiveLineBridge.projectiveLineIsoProj`: for any commutative ring `R`,
   the glued projective line over `R` is `Proj R[T₀, T₁]`; the `x`-chart is `D₊(T₀)` with
   `x = T₁ / T₀` and the `y`-chart is `D₊(T₁)` with `y = T₀ / T₁`.
-* `AlgebraicGeometry.ProjectiveLineBridge.relativeProjectiveLineIsoProjectiveSpaceOverRing`: the
-  relative projective line over `Spec R` is projective `1`-space over `R`.
 
 ## Implementation notes
 
@@ -324,8 +322,7 @@ theorem spec_map_comp_spec_map {A B C : Type u} [CommRing A] [CommRing B] [CommR
     (a : B →+* C) (b : A →+* B) :
     Spec.map (CommRingCat.ofHom a) ≫ Spec.map (CommRingCat.ofHom b) =
       Spec.map (CommRingCat.ofHom (a.comp b)) := by
-  rw [← Spec.map_comp]
-  rfl
+  exact (Spec.map_comp _ _).symm
 
 /-- The chart `Spec R[X] ≅ D₊(Tᵢ) ⊆ Proj R[T₀, T₁]`. -/
 def projChart (i : Fin 2) : Spec (.of (Polynomial R)) ⟶ Proj (polyGrading R 1) :=

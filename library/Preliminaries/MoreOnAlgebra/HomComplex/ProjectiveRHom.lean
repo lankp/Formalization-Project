@@ -181,6 +181,31 @@ private lemma comparisonIso_eq_homIso (P I : CochainComplex (ModuleCat.{u} R) �
   have := (derivedHomAdjunction (R := R)).homIso_naturality (𝟙 P) (ι I)
   rwa [precomp_id, Category.id_comp, DerivedCategory.Q.map_id, op_id] at this
 
+private theorem comparisonIso_naturality_aux {R : Type u} [CommRing R]
+    [HasDerivedCategory (ModuleCat R)] {P P' L L' : CochainComplex (ModuleCat.{u} R) ℤ}
+    [P.IsKProjective] [P'.IsKProjective] {f : P' ⟶ P} {g : L ⟶ L'}
+    {k : resolution L ⟶ resolution L'}
+    (hsq : DerivedCategory.Q.map (ι L ≫ k) = DerivedCategory.Q.map (g ≫ ι L'))
+    (hc : precomp R P' P L f ≫ postcomp R P' L (resolution L') (ι L ≫ k) =
+      postcomp R P L (resolution L) (ι L) ≫
+        precomp R P' P (resolution L) f ≫ postcomp R P' (resolution L) (resolution L') k) :
+    let A (L : CochainComplex (ModuleCat.{u} R) ℤ) :=
+      (Opposite.op (DerivedCategory.Q.obj P), DerivedCategory.Q.obj L)
+    derivedHomAdjunction.hom.map
+          (have this := (𝟙 (A L).1, DerivedCategory.Q.map (ι L));
+          this) ≫
+        (derivedHomAdjunction.homIso P (resolution L)).hom ≫
+          DerivedCategory.Q.map
+            (precomp R P' P (resolution L) f ≫ postcomp R P' (resolution L) (resolution L') k) =
+      ((comparisonIso P L).hom ≫ DerivedCategory.Q.map (map P P' L L' f g)) ≫
+        DerivedCategory.Q.map (postcomp R P' L' (resolution L') (ι L')) := by
+  intro A
+  refine (Category.assoc _ _ _).symm.trans
+    (congr($((comparisonIso_hom_postcomp P L).symm) ≫ _).trans ?_)
+  rw [Category.assoc, ← Functor.map_comp, ← hc, Functor.map_comp, Q_postcomp_eq P' _ _ hsq,
+    ← Functor.map_comp, postcomp_comp, map, ← precomp_postcomp, Category.assoc,
+      ← Functor.map_comp, Category.assoc]
+
 private lemma comparisonIso_naturality (P P' L L' : CochainComplex (ModuleCat.{u} R) ℤ)
     [P.IsKProjective] [P'.IsKProjective] (f : P' ⟶ P) (g : L ⟶ L') :
     (derivedHomAdjunction (R := R)).hom.map
@@ -213,11 +238,7 @@ private lemma comparisonIso_naturality (P P' L L' : CochainComplex (ModuleCat.{u
     Category.assoc, comparisonIso_hom_postcomp]
   refine (Category.assoc _ _ _).symm.trans (congr($hD ≫ _).trans ?_)
   refine (Category.assoc _ _ _).trans (congr(_ ≫ $hn).trans ?_)
-  refine (Category.assoc _ _ _).symm.trans
-    (congr($((comparisonIso_hom_postcomp P L).symm) ≫ _).trans ?_)
-  rw [Category.assoc, ← Functor.map_comp, ← hc, Functor.map_comp, Q_postcomp_eq P' _ _ hsq,
-    ← Functor.map_comp, postcomp_comp, map, ← precomp_postcomp, Category.assoc,
-      ← Functor.map_comp, Category.assoc]
+  exact comparisonIso_naturality_aux hsq hc
 
 end Comparison
 

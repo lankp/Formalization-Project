@@ -305,8 +305,7 @@ lemma nerveLevel_map_comp (degree : ℕ) {source middle target : Index}
     (nerveLevel degree).map (diagram.map (first ≫ second)) simplex =
       (nerveLevel degree).map (diagram.map second)
         ((nerveLevel degree).map (diagram.map first) simplex) := by
-  rw [diagram.map_comp, Functor.map_comp]
-  rfl
+  rw [diagram.map_comp, Functor.map_comp, ConcreteCategory.comp_apply]
 
 omit [IsFiltered Index] in
 /-- The action on simplices of a transition functor followed by the leg of `cone` at its target is
@@ -319,8 +318,8 @@ lemma nerveLevel_leg_map (degree : ℕ) {source target : Index}
       (nerveLevel degree).map (cone.ι.app source) simplex := by
   change ((nerveLevel degree).map (diagram.map arrow) ≫
     (nerveLevel degree).map (cone.ι.app target)) simplex = _
-  rw [← Functor.map_comp, cone.w arrow]
-  rfl
+  rw [← Functor.map_comp]
+  simp [cone.w arrow]
 
 omit [IsFiltered Index] in
 /-- If the objects of the apex of `cone` are the colimit of the objects of the stages, every
@@ -367,20 +366,15 @@ lemma nerveLevel_two_eventually_equal
     simpa only [nerveLevel_map_mk₁, nerveLevel_map_map'] using
       congrArg (fun simplex : ComposableArrows cone.pt 2 ↦
         ComposableArrows.mk₁ (simplex.map' i j ordered bound)) equality
-  have leftEquality := simplexEquality 0 1 (by decide) (by decide)
-  have rightEquality := simplexEquality 1 2 (by decide) (by decide)
-  obtain ⟨middle, firstArrow, firstEq⟩ :=
-    (Types.FilteredColimit.isColimit_eq_iff' arrows _ _).mp leftEquality
-  obtain ⟨later, secondArrow, secondEq⟩ :=
-    (Types.FilteredColimit.isColimit_eq_iff' arrows
-      ((nerveLevel 1).map (diagram.map firstArrow)
-        (ComposableArrows.mk₁ (first.map' 1 2)))
-      ((nerveLevel 1).map (diagram.map firstArrow)
-        (ComposableArrows.mk₁ (second.map' 1 2)))).mp
+  obtain ⟨middle, firstArrow, firstEq⟩ := (Types.FilteredColimit.isColimit_eq_iff' arrows _ _).mp
+      (simplexEquality 0 1 (by decide) (by decide))
+  obtain ⟨later, secondArrow, secondEq⟩ := (Types.FilteredColimit.isColimit_eq_iff' arrows
+      ((nerveLevel 1).map (diagram.map firstArrow) (ComposableArrows.mk₁ (first.map' 1 2)))
+      ((nerveLevel 1).map (diagram.map firstArrow) (ComposableArrows.mk₁ (second.map' 1 2)))).mp
       (by
         change (nerveLevel 1).map (cone.ι.app middle) _ = (nerveLevel 1).map (cone.ι.app middle) _
         rw [nerveLevel_leg_map, nerveLevel_leg_map]
-        exact rightEquality)
+        exact simplexEquality 1 2 (by decide) (by decide))
   change (nerveLevel 1).map (diagram.map firstArrow) _ =
     (nerveLevel 1).map (diagram.map firstArrow) _ at firstEq
   have firstEq' := congrArg ((nerveLevel 1).map (diagram.map secondArrow)) firstEq
@@ -455,50 +449,31 @@ section
 
 universe w v u
 
+/-- Two natural transformations into a category `AsSmall D` are equal if their components are. -/
+theorem _root_.CategoryTheory.Cat.hom₂_ext_down {C : Cat.{max w v u, max w v u}} {D : Type u}
+    [Category.{v} D]
+    {F G : C ⟶ Cat.of (AsSmall.{w} D)} {η θ : F ⟶ G}
+    (h : ∀ x, (η.toNatTrans.app x).down = (θ.toNatTrans.app x).down) : η = θ := by
+  apply Cat.Hom₂.ext
+  ext x
+  exact ULift.ext (h x)
+
 /-- The pseudofunctor `Cat.{v, u} ⥤ᵖ Cat.{max w v u, max w v u}` sending a category to its
 `AsSmall` copy and a functor to its conjugate by `AsSmall.down` and `AsSmall.up`. -/
 def smallCatPseudofunctor : Cat.{v, u} ⥤ᵖ Cat.{max w v u, max w v u} where
   obj category := Cat.of (AsSmall.{w} category)
   map functor := (AsSmall.down ⋙ functor.toFunctor ⋙ AsSmall.up).toCatHom
-  map₂ transformation :=
-    (Functor.whiskerLeft AsSmall.down
+  map₂ transformation := (Functor.whiskerLeft AsSmall.down
       (Functor.whiskerRight transformation.toNatTrans AsSmall.up)).toCatHom₂
   mapId category := eqToIso (by apply Cat.Hom.ext; rfl)
   mapComp first second := eqToIso (by apply Cat.Hom.ext; rfl)
-  map₂_id functor := by
-    apply Cat.Hom₂.ext
-    ext object
-    rfl
-  map₂_comp first second := by
-    apply Cat.Hom₂.ext
-    ext object
-    rfl
-  map₂_whisker_left := by
-    intro source middle target functor first second transformation
-    apply Cat.Hom₂.ext
-    ext object
-    apply ULift.ext
-    simp
-  map₂_whisker_right transformation functor := by
-    apply Cat.Hom₂.ext
-    ext object
-    apply ULift.ext
-    simp
-  map₂_associator first second third := by
-    apply Cat.Hom₂.ext
-    ext object
-    apply ULift.ext
-    simp
-  map₂_left_unitor functor := by
-    apply Cat.Hom₂.ext
-    ext object
-    apply ULift.ext
-    simp
-  map₂_right_unitor functor := by
-    apply Cat.Hom₂.ext
-    ext object
-    apply ULift.ext
-    simp
+  map₂_id _ := Cat.hom₂_ext_down fun _ ↦ rfl
+  map₂_comp _ _ := Cat.hom₂_ext_down fun _ ↦ rfl
+  map₂_whisker_left _ _ _ _ := Cat.hom₂_ext_down fun _ ↦ by simp
+  map₂_whisker_right _ _ := Cat.hom₂_ext_down fun _ ↦ by simp
+  map₂_associator _ _ _ := Cat.hom₂_ext_down fun _ ↦ by simp
+  map₂_left_unitor _ := Cat.hom₂_ext_down fun _ ↦ by simp
+  map₂_right_unitor _ := Cat.hom₂_ext_down fun _ ↦ by simp
 
 end
 

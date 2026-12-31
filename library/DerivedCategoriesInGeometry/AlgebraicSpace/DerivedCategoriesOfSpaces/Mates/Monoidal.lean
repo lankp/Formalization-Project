@@ -10,7 +10,6 @@ public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -50,7 +49,7 @@ For an algebraic space `X` (no hypothesis), with the structures defined in
   zero (`IntegralTransform.structureObj`).  Associativity, unit and symmetry constraints with the
   pentagon, triangle and hexagon identities are part of Mathlib's `MonoidalCategory`,
   `SymmetricCategory`.
-* `Dqc_isMonoidal`: `D_qc(X) ⊆ D(𝒪_X)` contains the unit (`IntegralTransform.Dqc_structureObj`) and
+* `Dqc_isMonoidal`: `D_qc(X) ⊆ D(𝒪_X)` contains the unit (`IntegralTransform.dqc_structureObj`) and
   is closed under `⊗^L` (Stacks 08F5,
   `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`).
 * `monoidalDqc X`, `symmetricDqc X`: the induced symmetric monoidal structure on
@@ -92,7 +91,6 @@ open DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

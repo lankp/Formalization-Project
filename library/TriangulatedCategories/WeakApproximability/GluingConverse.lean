@@ -134,13 +134,14 @@ theorem liftableClass_closure (S : GluingSetup DZ D DU)
       Coprod.{v} (shiftInterval (S.R.iStar.obj S.G) (-S.A) (S.A + 1)) ∧
     Coprod.{v} (shiftInterval (S.R.iStar.obj S.G) (-S.A) (S.A + 1)) ≤
       liftableClass S.R.iStar S.P (S.tD.le S.K) := by
-  let : S.P.IsClosedUnderIsomorphisms := S.P_isClosedUnderIsomorphisms
-  let : S.P.IsTriangulatedClosed₂ := S.P_extensions
-  let : (S.tD.le S.K).IsTriangulatedClosed₂ := TStructure.le_isTriangulatedClosed₂ S.tD S.K
+  let : S.P.IsClosedUnderIsomorphisms := S.isClosedUnderIsomorphisms_P
+  let : S.P.IsTriangulatedClosed₂ := S.isTriangulatedClosed₂_P
+  let : (S.tD.le S.K).IsTriangulatedClosed₂ := TStructure.isTriangulatedClosed₂_le S.tD S.K
   let (J : Type v) : PreservesColimitsOfShape (Discrete J) S.R.iStar := by
     let := Adjunction.leftAdjoint_preservesColimits.{v, v} S.R.iStarAdj
     infer_instance
-  let (J : Type v) : S.P.IsClosedUnderColimitsOfShape (Discrete J) := S.P_coproducts J
+  let (J : Type v) : S.P.IsClosedUnderColimitsOfShape (Discrete J) :=
+    S.isClosedUnderColimitsOfShape_P J
   have hPK : S.P ≤ S.tD.le S.K := fun _ hX ↦ (S.mem_P_iff.mp hX).2
   have hKshift {X : D} (hX : S.tD.le S.K X) : S.tD.le S.K (X⟦(1 : ℤ)⟧) :=
     S.tD.le_monotone (show S.K - 1 ≤ S.K by lia) _ (S.tD.le_shift S.K 1 (S.K - 1) (by ring) X hX)

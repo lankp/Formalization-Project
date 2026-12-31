@@ -40,7 +40,7 @@ transform is written, and shown to commute with the shifts, so that it is a 2-mo
 
 ## Main results
 
-* `DCAG.IntegralTransform.commShift_diagTransLeft`: it commutes with the shifts.
+* `DCAG.IntegralTransform.instCommShiftDiagTransLeft`: it commutes with the shifts.
 * `DCAG.IntegralTransform.isIso_diagTransLeft_app`: it is invertible at the objects of
   `D_qc(Y)`.
 * `DCAG.IntegralTransform.diagTransLeft_app`: its components are `diagCounit`, the counit of
@@ -66,7 +66,6 @@ open DCAG.BaseChange
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
@@ -86,20 +85,20 @@ theorem commShift_eqToHom_push {X Z : AlgebraicSpaces B S hS} {g g' : X ⟶ Z} (
   infer_instance
 
 /-- `LΔ^* Lp^* ≅ 𝟭` commutes with the shifts, for a section `Δ` of `p`. -/
-instance commShift_sectionPullIso {W : AlgebraicSpaces B S hS} (Δ : Y ⟶ W) (p : W ⟶ Y)
+instance instCommShiftSectionPullIso {W : AlgebraicSpaces B S hS} (Δ : Y ⟶ W) (p : W ⟶ Y)
     (hp : Δ ≫ p = 𝟙 Y) : NatTrans.CommShift (sectionPullIso Δ p hp).hom ℤ := by
-  have := Mates.delta_pullComp Δ p
-  have := Mates.delta_pullId Y
+  have := Mates.commShift_pullComp Δ p
+  have := Mates.commShift_pullId Y
   have := commShift_eqToHom_pull hp (congr_arg pull hp)
   exact inferInstanceAs (NatTrans.CommShift ((pullComp B S hS Δ p).inv ≫
     eqToHom (congr_arg pull hp) ≫ ((DerivedPullbackComposition.canonical B S hS).idIso Y).hom) ℤ)
 
 /-- `Rq_* RΔ_* ≅ 𝟭` commutes with the shifts, for a section `Δ` of `q`. -/
-instance commShift_sectionPushIso {W : AlgebraicSpaces B S hS} (Δ : Y ⟶ W) (q : W ⟶ Y)
+instance instCommShiftSectionPushIso {W : AlgebraicSpaces B S hS} (Δ : Y ⟶ W) (q : W ⟶ Y)
     (hq : Δ ≫ q = 𝟙 Y) : NatTrans.CommShift (sectionPushIso Δ q hq).hom ℤ := by
   have h₁ : NatTrans.CommShift (canonicalPushComp Δ q).hom ℤ :=
-    pullPseudofunctor_pushComp B S hS Δ q ▸ Mates.delta_pushComp Δ q
-  have h₂ := Mates.delta_pushId Y
+    pullPseudofunctor_pushComp B S hS Δ q ▸ Mates.commShift_pushComp Δ q
+  have h₂ := Mates.commShift_pushId Y
   have h₃ := commShift_eqToHom_push hq (congr_arg push hq)
   let b : push (𝟙 Y) ≅ 𝟭 (D B S hS Y) := (pullPushData B S hS).pushId Y
   have : NatTrans.CommShift b.hom ℤ := h₂
@@ -108,7 +107,7 @@ instance commShift_sectionPushIso {W : AlgebraicSpaces B S hS} (Δ : Y ⟶ W) (q
 
 /-- **The right unit law commutes with the shifts** (AxiomMath's
 `DCAG.SheafOfModules.unitNatIso_commShift`). -/
-instance commShift_tensorRightUnitor (X : AlgebraicSpaces B S hS) :
+instance instCommShiftTensorRightUnitor (X : AlgebraicSpaces B S hS) :
     NatTrans.CommShift (tensorRightUnitor X).hom ℤ :=
   DCAG.SheafOfModules.unitNatIso_commShift _
 
@@ -126,7 +125,7 @@ def sectionTensor : (tensor W).flip.obj ((push Δ).obj (structureObj Y)) ⟶ pul
     (Functor.whiskerRight (tensorRightUnitor Y).hom (push Δ) ≫ (Functor.leftUnitor (push Δ)).hom)
 
 /-- The map `A ⊗^𝐋 RΔ_*𝒪_Y ⟶ RΔ_*LΔ^*A` commutes with the shifts. -/
-instance commShift_sectionTensor : NatTrans.CommShift (sectionTensor Δ) ℤ := by
+instance instCommShiftSectionTensor : NatTrans.CommShift (sectionTensor Δ) ℤ := by
   unfold sectionTensor
   infer_instance
 
@@ -136,7 +135,7 @@ theorem isIso_sectionTensor_app (hqc : IsQuasiCompact B S hS Δ.hom)
     (hqs : IsQuasiSeparated B S hS Δ.hom) {A : D B S hS W} (hA : Dqc W A) :
     IsIso ((sectionTensor Δ).app A) := by
   have h₁ : IsIso ((projNatLeft Δ (structureObj Y)).app A) :=
-    isIso_projNatLeft_app _ hqc hqs (Dqc_structureObj Y) hA
+    isIso_projNatLeft_app _ hqc hqs (dqc_structureObj Y) hA
   have h₂ : IsIso (Functor.whiskerLeft (pull Δ) (Functor.whiskerRight (tensorRightUnitor Y).hom
       (push Δ) ≫ (Functor.leftUnitor (push Δ)).hom)) := inferInstance
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ h₁ (inferInstanceAs (IsIso (NatTrans.app _ A)))
@@ -148,7 +147,7 @@ def sectionEnd : pull p ⋙ (pull Δ ⋙ push Δ) ⋙ push q ≅ 𝟭 (D B S hS 
       sectionPullIso Δ p hp
 
 /-- `Rq_* RΔ_* LΔ^* Lp^* ≅ 𝟭` commutes with the shifts. -/
-instance commShift_sectionEnd : NatTrans.CommShift (sectionEnd Δ p q hp hq).hom ℤ := by
+instance instCommShiftSectionEnd : NatTrans.CommShift (sectionEnd Δ p q hp hq).hom ℤ := by
   simp only [sectionEnd, Iso.trans_hom, Functor.isoWhiskerLeft_hom]
   infer_instance
 
@@ -160,9 +159,9 @@ def sectionTransLeft : spanTransform p q ((push Δ).obj (structureObj Y)) ⟶ �
       (sectionEnd Δ p q hp hq).hom
 
 /-- The comparison `Rq_*(Lp^*(-) ⊗^𝐋 RΔ_*𝒪_Y) ⟶ 𝟭` commutes with the shifts. -/
-instance commShift_sectionTransLeft :
+instance instCommShiftSectionTransLeft :
     NatTrans.CommShift (sectionTransLeft Δ p q hp hq) ℤ := by
-  have h₁ := spanTransformIsoComp_hom_commShift p q ((push Δ).obj (structureObj Y))
+  have h₁ := instCommShiftSpanTransformIsoCompHom p q ((push Δ).obj (structureObj Y))
   have h₂ : NatTrans.CommShift (Functor.whiskerLeft (pull p) (Functor.whiskerRight
       (sectionTensor Δ) (push q)) ≫ (sectionEnd Δ p q hp hq).hom) ℤ := inferInstance
   exact @NatTrans.CommShift.comp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h₁ h₂
@@ -238,8 +237,8 @@ def diagTransLeft : transformOver f f (diagKernel f) ⟶ 𝟭 (D B S hS Y) :=
 
 /-- **The comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭` commutes with the shifts**: it is a 2-morphism of the
 2-category of triangulated categories. -/
-instance commShift_diagTransLeft : NatTrans.CommShift (diagTransLeft f) ℤ :=
-  commShift_sectionTransLeft (W := pullback f f) (pullback.diagonal f) (pullback.fst f f)
+instance instCommShiftDiagTransLeft : NatTrans.CommShift (diagTransLeft f) ℤ :=
+  instCommShiftSectionTransLeft (W := pullback f f) (pullback.diagonal f) (pullback.fst f f)
     (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f)
 
 /-- **[GL26, Lemma 2.25]**, invertibility: the comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭` is invertible at every

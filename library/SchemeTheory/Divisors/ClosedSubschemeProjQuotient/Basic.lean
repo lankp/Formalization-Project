@@ -10,6 +10,7 @@ module
 public import SchemeTheory.ConstructionsOfSchemes.SegreEmbedding.SegreClosedImmersion
 public import SchemeTheory.Divisors.HomogeneousQuotient.Basic
 public import SchemeTheory.Divisors.IdealOfClosedSubscheme.Basic
+public import SchemeTheory.Divisors.ProjIdealOfClosedSubscheme
 
 /-!
 # A closed subscheme of `Proj` and the quotient by its ideal
@@ -64,7 +65,7 @@ variable {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] (𝒮 : ℕ → 
 @[ega "II 2.9.2", ega "II 3.6.2" "(ii), special case"]
 def homogeneousIdealOfClosedSubscheme {Z : Scheme.{u}} (i : Z ⟶ Proj 𝒮) [IsClosedImmersion i] :
     HomogeneousIdeal 𝒮 :=
-  ⟨idealOfClosedSubscheme 𝒮 i, idealOfClosedSubscheme_isHomogeneous 𝒮 i⟩
+  ⟨ProjectiveSpectrum.Proj.idealOfClosedSubscheme 𝒮 i, idealOfClosedSubscheme_isHomogeneous 𝒮 i⟩
 
 /-- `Proj` of the quotient of `𝒮` by the homogeneous ideal of `Z`. -/
 abbrev projQuotient {Z : Scheme.{u}} (i : Z ⟶ Proj 𝒮) [IsClosedImmersion i] : Scheme.{u} :=

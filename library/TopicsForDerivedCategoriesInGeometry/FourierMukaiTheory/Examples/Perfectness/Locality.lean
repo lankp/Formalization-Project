@@ -63,7 +63,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -80,7 +79,7 @@ theorem nonVacuity_perf_iff_exists_isEtalePresentation_perf_pull
       Perf (AlgebraicSpace.baseSpace B S hS) (0 : D B S hS (AlgebraicSpace.baseSpace B S hS)) := by
   have hN := isNoetherianSpace_baseSpace B S hS
   obtain ⟨T, s, -, hs⟩ := exists_isEtalePresentation _ hN.1 hN.2.1
-  exact ⟨hN.1, hN.2.1, ⟨_, s, hs⟩, Perf_of_isZero (isZero_zero _)⟩
+  exact ⟨hN.1, hN.2.1, ⟨_, s, hs⟩, perf_of_isZero (isZero_zero _)⟩
 
 variable (B S hS) in
 /-- **Non-vacuity of Lemma 3.7**: over an affine, locally Noetherian base scheme, the base space
@@ -99,15 +98,15 @@ theorem nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull
   ⟨isNoetherianSpace_baseSpace B S hS,
     (nonVacuity_faithfullyFlat _).1,
     (nonVacuity_faithfullyFlat _).2.1,
-    Dqc_of_isZero (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _),
-    Perf_of_isZero (isZero_zero _)⟩
+    dqc_of_isZero (isZero_zero _), isPseudoCoherent_of_isZero (isZero_zero _),
+    perf_of_isZero (isZero_zero _)⟩
 
 /-- **Non-vacuity of Lemma 3.8**: every point `p ∈ |X|` has a representative, and `0 ∈ D(X)` is
 pseudo-coherent. -/
 theorem nonVacuity_exists_dbCoh_pull_iff_forall_dbCoh_pull {X : AlgebraicSpaces B S hS}
     (p : Pts X) :
     (∃ x : Representative X, x.Represents p) ∧ AlgebraicSpace.IsPseudoCoherent X (0 : D B S hS X) :=
-  ⟨Representative.exists_represents p, IsPseudoCoherent_of_isZero (isZero_zero _)⟩
+  ⟨Representative.exists_represents p, isPseudoCoherent_of_isZero (isZero_zero _)⟩
 
 /-- Example: over `Spec k`, `k` a field, the hypotheses of Lemmas 3.5 and 3.7 hold. -/
 example (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))

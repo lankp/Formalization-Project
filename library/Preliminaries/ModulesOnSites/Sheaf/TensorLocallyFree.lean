@@ -102,6 +102,33 @@ private theorem map_smul_of_comp_eq
     _ = R.map k.op r • N.restrictₛₗ k.op (φ X x) := by rw [hn]
     _ = N.restrictₛₗ k.op (r • φ X x) := (map_smulₛₗ _ _ _).symm
 
+private theorem existsUnique_moduleHom_of_locallyBijective_aux {C : Type u} [Category.{v, u} C]
+    {J : GrothendieckTopology C} {R : Cᵒᵖ ⥤ RingCat.{w}} {P Q N : PresheafOfModules.{w} R}
+    {f : P ⟶ Q} [PresheafOfModules.IsLocallySurjective J f] (hN : Presheaf.IsSheaf J N.presheaf)
+    {g : P ⟶ N} :
+    let T := PresheafOfModules.toPresheaf R ⋙
+      (Functor.whiskeringRight Cᵒᵖ AddCommGrpCat (Type w)).obj (forget _)
+    ∀ (h : T.obj Q ⟶ T.obj N),
+    (∀ (y : T.obj Q ⟶ T.obj N), (fun (χ : T.obj Q ⟶ T.obj N) ↦ T.map f ≫ χ = T.map g) y → y = h) →
+    let φ (X : Cᵒᵖ) : Q.obj X → N.obj X := h.app X
+    ∀ (hf : ∀ (X : Cᵒᵖ) (x : P.obj X), φ X (f.app X x) = g.app X x)
+      (hn : ∀ {X Y : Cᵒᵖ} (k : X ⟶ Y) (x : Q.obj X), φ Y (Q.restrictₛₗ k x) =
+        N.restrictₛₗ k (φ X x)),
+    let h' : Q ⟶ N := {
+      app X := ModuleCat.ofHom {
+        toFun := φ X
+        map_add' := map_add_of_comp_eq f hN g φ hf hn X
+        map_smul' := map_smul_of_comp_eq f hN g φ hf hn X
+      }
+      naturality k := ModuleCat.hom_ext (LinearMap.ext (hn k)) }
+    f ≫ h' = g → ∃! h : Q ⟶ N, f ≫ h = g := by
+  intro T h hu φ hf hn h' hh'
+  refine ⟨h', hh', fun h'' hh'' ↦ ?_⟩
+  have eq : T.map h'' = h := hu _ (by
+    change T.map f ≫ T.map h'' = T.map g; rw [← T.map_comp, hh''])
+  ext X x
+  exact ConcreteCategory.congr_hom (congr_app eq X) x
+
 /-- A morphism from `P` to a sheaf extends uniquely along a locally bijective `f : P ⟶ Q`. -/
 theorem existsUnique_moduleHom_of_locallyBijective
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
@@ -138,11 +165,7 @@ theorem existsUnique_moduleHom_of_locallyBijective
   have hh' : f ≫ h' = g := by
     ext X x
     exact hf X x
-  refine ⟨h', hh', fun h'' hh'' ↦ ?_⟩
-  have eq : T.map h'' = h := hu _ (by
-    change T.map f ≫ T.map h'' = T.map g; rw [← T.map_comp, hh''])
-  ext X x
-  exact ConcreteCategory.congr_hom (congr_app eq X) x
+  exact existsUnique_moduleHom_of_locallyBijective_aux hN h hu hf hn hh'
 
 /-- Morphisms from `Q` to a sheaf are those from `P`, for a locally bijective `f : P ⟶ Q`. -/
 noncomputable def moduleHomEquivOfLocallyBijective

@@ -55,8 +55,6 @@ universe u w
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 /-- The category of `𝒪_F`-modules with sections in the universe of the schemes has a separator. -/
 theorem hasSeparator_modules_ringUniverse (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F) :

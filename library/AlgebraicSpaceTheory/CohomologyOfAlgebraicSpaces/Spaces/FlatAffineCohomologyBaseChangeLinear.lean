@@ -31,7 +31,6 @@ open DCAG.SheafOfModules.Tensor (ringSheaf)
 open DCAG.TensorByBaseModule hiding ringSheaf
 open scoped ChangeOfRings
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
 
 universe u

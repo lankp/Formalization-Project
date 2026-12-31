@@ -134,14 +134,12 @@ theorem isDivisorSection_pow_mul_genericPullback [IsNormal (pullback f (torusMap
         ((Φ.hom ≫ pullback.fst f (torusMap k M)).genericPullback hσ a) w =
       (pullback f (torusMap k M)).orderAt
         ((pullback.fst f (torusMap k M)).genericPullback hp a) (Φ.hom w) := by
-    have : IsIso (Φ.hom.stalkMap w) := inferInstance
     rw [hcomp, Scheme.orderAt_genericPullback (h := Φ.hom) _ _ w]
   have h1 := orderAt_genericPullback_fst_add_nonneg f hreg hp a ha (Φ.hom w) hco
   rw [hsmul, hφ] at h1
   have h2 := Scheme.orderAt_units_mul (φ ^ n)
     (Units.map ((Φ.hom ≫ pullback.fst f (torusMap k M)).genericPullback hσ).toMonoidHom a) w
-  have h3 := Scheme.orderAt_units_zpow φ n w
-  rw [zpow_natCast] at h3
+  have h3 := zpow_natCast φ n ▸ Scheme.orderAt_units_zpow φ n w
   change (pullback f (torusMap k M)).orderAt
     ((φ : (pullback f (torusMap k M)).GenericFunctions) ^ n *
       (Φ.hom ≫ pullback.fst f (torusMap k M)).genericPullback hσ a) w = _ at h2
@@ -401,16 +399,10 @@ private theorem genericPullback_diagonal_eq_sum_of_cocycle
       ((torusShearMap_snd f Φ hΦf).trans (torusProductMap_snd f _)) j
   have e1 : μ.genericPullback hμ (φ ^ n * σ.genericPullback hσ a) =
       π.genericPullback hπ φ ^ n * α.genericPullback hα (φ ^ n * σ.genericPullback hσ a) := by
-    rw [map_mul, map_mul, map_pow, map_pow, μσ, hcoc, mul_pow]
-    ring
+    rw [map_mul, map_mul, map_pow, map_pow, μσ, hcoc, mul_pow, mul_comm (_ ^ n), mul_assoc]
   rw [e1, hc, Finsupp.sum, map_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  have e2 : π.genericPullback hπ φ ^ n * α.genericPullback hα
-        (p.genericPullback hp (c j) * torusCharacter f j) =
-      π.genericPullback hπ (φ ^ n * σ.genericPullback hσ (c j)) *
-        torusCharacter f (j, (0 : M)) := by
-    rw [map_mul, map_mul, map_pow, αp, χα, mul_assoc]
-  rw [e2, hd j]
+  rw [map_mul, αp, χα, ← mul_assoc, ← map_pow, ← map_mul, hd j]
   exact genericPullback_inr_sum_mul_torusCharacter f hπ hp hr j (d j)
 
 /-- If `∑_j (c_j at (j, j) - (d_j placed in the row j))` vanishes, then `d_m` is `c_m` at `m`. -/

@@ -64,8 +64,6 @@ section Complexes
 
 variable {R : Type u} [CommRing R]
 
-set_option backward.isDefEq.respectTransparency false
-
 /-- The cochains of degree `n` from a complex `P` to a module `A` in degree `0` are the linear maps
 from the term of `P` in degree `m = -n` to `A`. -/
 def cochainSingleEquiv (P : CochainComplex (ModuleCat R) ℤ) (A : ModuleCat R) {m n : ℤ}

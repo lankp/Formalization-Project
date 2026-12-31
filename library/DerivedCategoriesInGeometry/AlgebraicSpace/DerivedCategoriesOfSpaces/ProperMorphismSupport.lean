@@ -20,7 +20,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.LocallyRingedSites.Morphisms
 public import Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral

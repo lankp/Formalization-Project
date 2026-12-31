@@ -13,22 +13,20 @@ public import Preliminaries.CommutativeAlgebra.Sequence.BaseChange
 public import Preliminaries.MoreOnAlgebra.FormalFibres.QuotientCompletion
 public import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.DepthRegularityAndFibres
 public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import SchemeTheory.ConstructionsOfSchemes.FieldToResidue
 
 /-!
 # Local complete intersections
 
-Schemes that are local complete intersections, over a field and absolutely, and the structure maps
-on stalks and residue fields that the definitions use.
+Schemes that are local complete intersections, over a field and absolutely, and the algebra
+structure on residue fields that the statements use.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.stalkStructureMap`: the ring map $k \to \mathcal{O}_{X,x}$ of a scheme
-  $f \colon X \to \operatorname{Spec}(k)$ over a field at a point $x$: the map $k \to \Gamma(X,
-  \mathcal{O}_X)$ followed by the germ at $x$.
 * `AlgebraicGeometry.Scheme.residueFieldAlgebraOfStalkStructureMap`: the $k$-algebra structure of
   the residue field $\kappa(x)$ of a point $x$ of a scheme $f \colon X \to \operatorname{Spec}(k)$
-  over a field: the ring map $k \to \mathcal{O}_{X,x}$ of `stalkStructureMap` followed by the
-  residue map.
+  over a field: the ring map $k \to \mathcal{O}_{X,x}$ of `AlgebraicGeometry.fieldToStalk`
+  followed by the residue map.
 * `AlgebraicGeometry.Scheme.IsLocalCompleteIntersectionOver`: a scheme $X$ over a field $k$ is a
   local complete intersection over $k$ if the local ring $\mathcal{O}_{X,x}$ is a complete
   intersection over $k$ for every point $x$ of $X$: it is the quotient of a regular local
@@ -53,21 +51,13 @@ universe u
 
 namespace AlgebraicGeometry.Scheme
 
-/-- The ring map $k \to \mathcal{O}_{X,x}$ of a scheme $f \colon X \to \operatorname{Spec}(k)$
-over a field at a point $x$: the map $k \to \Gamma(X, \mathcal{O}_X)$ followed by the germ at
-$x$.  The $k$-vector space structures of [Lan26l, Lemma 3.1] on modules over
-$\mathcal{O}_{X,x}$ are taken along it. -/
-noncomputable def stalkStructureMap (k : Type u) [Field k] {X : Scheme.{u}}
-    (f : X ⟶ Spec (.of k)) (x : X) : k →+* X.presheaf.stalk x :=
-  ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x trivial).hom
-
 /-- The $k$-algebra structure of the residue field $\kappa(x)$ of a point $x$ of a scheme
 $f \colon X \to \operatorname{Spec}(k)$ over a field: the ring map $k \to \mathcal{O}_{X,x}$ of
-`stalkStructureMap` followed by the residue map.  It is not an instance, as it depends on $f$. -/
+`fieldToStalk` followed by the residue map.  It is not an instance, as it depends on $f$. -/
 @[instance_reducible]
 noncomputable def residueFieldAlgebraOfStalkStructureMap (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (x : X) : Algebra k (X.residueField x) :=
-  ((X.residue x).hom.comp (stalkStructureMap k f x)).toAlgebra
+  (fieldToResidue f x).hom.toAlgebra
 
 /-- A scheme $X$ over a field $k$ is a **local complete intersection over $k$** if the local
 ring $\mathcal{O}_{X,x}$ is a complete intersection over $k$ for every point $x$ of $X$: it is
@@ -81,7 +71,7 @@ $k$". -/
 def IsLocalCompleteIntersectionOver (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) : Prop :=
   ∀ x : X,
-    letI : Algebra k (X.presheaf.stalk x) := (stalkStructureMap k f x).toAlgebra
+    letI : Algebra k (X.presheaf.stalk x) := (fieldToStalk f x).hom.toAlgebra
     IsCompleteIntersection k (X.presheaf.stalk x)
 
 /-- A locally Noetherian scheme $X$ is a **local complete intersection** if the local ring

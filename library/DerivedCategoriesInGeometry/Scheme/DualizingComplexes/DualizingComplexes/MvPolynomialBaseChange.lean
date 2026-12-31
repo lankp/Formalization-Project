@@ -82,9 +82,8 @@ theorem mvPolynomialBaseChange_isDualizingComplex {R : Type u} [CommRing R] [IsN
     ModuleCat.extendScalars_preservesFiniteLimits_of_flat' _
       (RingHom.flat_algebraMap_iff.mpr inferInstance)
   induction n with
-  | zero =>
-    exact isDualizingComplex_extendScalars_of_bijective _
-      ⟨MvPolynomial.C_injective _ _, MvPolynomial.C_surjective _⟩ K hK
+  | zero => exact isDualizingComplex_extendScalars_of_bijective _
+              ⟨MvPolynomial.C_injective _ _, MvPolynomial.C_surjective _⟩ K hK
   | succ n ih =>
     let P := MvPolynomial (Fin n) R
     let e : Polynomial P →+* MvPolynomial (Fin (n + 1)) R := (MvPolynomial.finSuccEquiv R n).symm

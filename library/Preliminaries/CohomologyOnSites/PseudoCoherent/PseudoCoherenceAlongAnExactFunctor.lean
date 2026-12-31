@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/PseudoCoherent/PseudoCoherenceAlongAnExactFunctor.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/PseudoCoherent/
+PseudoCoherenceAlongAnExactFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; the lemmas on approximations went
 to other files; one theorem on the derived category instead of two; docstrings.

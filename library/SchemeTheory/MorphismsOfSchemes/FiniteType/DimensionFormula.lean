@@ -26,7 +26,7 @@ public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
 public import Preliminaries.CommutativeAlgebra.DimensionFormula.Basic
 public import Preliminaries.Topology.Irreducible.GenericPoints
 public import SchemeTheory.ConstructionsOfSchemes.F6Rank128.FiberResidueField
-public import SchemeTheory.MorphismsOfSchemes.Dominant.FunctionFieldMap
+public import SchemeTheory.MorphismsOfSchemes.DimensionFormula.FunctionField
 public import SchemeTheory.MorphismsOfSchemes.Dominant.IntegralSchemes
 public import SchemeTheory.MorphismsOfSchemes.FiniteType.UniversallyCatenary
 public import SchemeTheory.PropertiesOfSchemes.Dimension
@@ -163,18 +163,12 @@ private theorem affine_sectionRing_isUniversallyCatenary
 
 /-- For nonempty opens `V ⊆ f⁻¹(U)` and a dominant morphism `f` of integral schemes, the maps from
 `Γ(S, U)` to the function field of `X` through that of `S` and through `Γ(X, V)` agree. -/
-private theorem dominantFunctionFieldMap_comp_germToFunctionField
+private theorem functionFieldMap_comp_germToFunctionField
     {X S : Scheme.{u}} (f : X ⟶ S) [IsIntegral X] [IsIntegral S] [IsDominant f]
     (U : S.Opens) [hU : Nonempty U] (V : X.Opens) [hV : Nonempty V] (hVU : V ≤ f ⁻¹ᵁ U) :
-    (dominantFunctionFieldMap f).comp (S.germToFunctionField U).hom =
-      (X.germToFunctionField V).hom.comp (f.appLE U V hVU).hom := by
-  have hηS : f (genericPoint X) = genericPoint S :=
-    ((tfae_isDominant_of_isIntegral f).out 1 2).mp (inferInstance : IsDominant f)
-  have hηU : f (genericPoint X) ∈ U := hηS.symm ▸
-    ((genericPoint_spec S).mem_open_set_iff U.2).mpr (by simpa using hU)
-  have hηV : genericPoint X ∈ V :=
-    ((genericPoint_spec X).mem_open_set_iff V.2).mpr (by simpa using hV)
-  exact (appLE_germToFunctionField_commutes f (genericPoint X) U hηU V hηV hVU).symm
+    f.functionFieldMap.hom.comp (S.germToFunctionField U).hom =
+      (X.germToFunctionField V).hom.comp (f.appLE U V hVU).hom :=
+  RingHom.ext fun a ↦ f.functionFieldMap_germToFunctionField hVU a
 
 /-- For a dominant morphism of integral schemes and nonempty affine opens `V ⊆ f⁻¹(U)`, the
 transcendence degree of `Γ(X, V)` over `Γ(S, U)` is that of the function fields. -/
@@ -185,7 +179,7 @@ private theorem trdeg_appLE_eq_functionField
     (V : X.Opens) [Nonempty V] (hV : IsAffineOpen V) (hVU : V ≤ f ⁻¹ᵁ U)
     (hinj : Function.Injective (f.appLE U V hVU).hom) :
     letI := (f.appLE U V hVU).hom.toAlgebra
-    letI := (dominantFunctionFieldMap f).toAlgebra
+    letI := f.functionFieldMap.hom.toAlgebra
     Algebra.trdeg Γ(S, U) Γ(X, V) = Algebra.trdeg S.functionField X.functionField := by
   let A : Type u := Γ(S, U)
   let B : Type u := Γ(X, V)
@@ -198,12 +192,12 @@ private theorem trdeg_appLE_eq_functionField
   let : IsFractionRing A K := functionField_isFractionRing_of_isAffineOpen S U hU
   let : Algebra B L := (X.germToFunctionField V).hom.toAlgebra
   let : IsFractionRing B L := functionField_isFractionRing_of_isAffineOpen X V hV
-  let : Algebra K L := (dominantFunctionFieldMap f).toAlgebra
+  let : Algebra K L := f.functionFieldMap.hom.toAlgebra
   let : Algebra A L :=
-    (RingHom.comp (dominantFunctionFieldMap f) (S.germToFunctionField U).hom).toAlgebra
+    (RingHom.comp f.functionFieldMap.hom (S.germToFunctionField U).hom).toAlgebra
   let : IsScalarTower A K L := IsScalarTower.of_algebraMap_eq' (by ext a; rfl)
   let : IsScalarTower A B L := IsScalarTower.of_algebraMap_eq'
-    (dominantFunctionFieldMap_comp_germToFunctionField f U V hVU)
+    (functionFieldMap_comp_germToFunctionField f U V hVU)
   exact trdeg_eq_of_fraction_fields
 
 /-- Ring maps from the residue field at a point of an affine open `U` that agree on the values of
@@ -322,7 +316,7 @@ private theorem exists_ring_model_localDimension_add_trdeg
         ((q.height + (Cardinal.toNat (letI := Ideal.ResidueField.algebraOfLiesOver p q
           Algebra.trdeg p.ResidueField q.ResidueField) : ℕ∞) : ℕ∞) : WithBot ℕ∞) ∧
       ringKrullDim (S.presheaf.stalk (f x)) +
-          (Cardinal.toENat (letI := (dominantFunctionFieldMap f).toAlgebra
+          (Cardinal.toENat (letI := f.functionFieldMap.hom.toAlgebra
             Algebra.trdeg S.functionField X.functionField) : WithBot ℕ∞) =
         ((p.height + (Cardinal.toNat (Algebra.trdeg A B) : ℕ∞) : ℕ∞) : WithBot ℕ∞) := by
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, _⟩ :=
@@ -358,7 +352,7 @@ trdeg_{R(S)} R(X)` for every point `x`. -/
 theorem localDimension_add_trdeg_le {X S : Scheme.{u}} (f : X ⟶ S)
     [IsLocallyNoetherian S] [LocallyOfFiniteType f]
     [IsIntegral X] [IsIntegral S] [IsDominant f] (x : X) :
-    letI := (dominantFunctionFieldMap f).toAlgebra
+    letI := f.functionFieldMap.hom.toAlgebra
     letI := (f.residueFieldMap x).hom.toAlgebra
     ringKrullDim (X.presheaf.stalk x) +
         (Cardinal.toENat
@@ -377,7 +371,7 @@ theorem localDimension_add_trdeg_eq {X S : Scheme.{u}} (f : X ⟶ S)
     [IsLocallyNoetherian S] [LocallyOfFiniteType f]
     [IsIntegral X] [IsIntegral S] [IsDominant f]
     (hS : Scheme.IsUniversallyCatenary S) (x : X) :
-    letI := (dominantFunctionFieldMap f).toAlgebra
+    letI := f.functionFieldMap.hom.toAlgebra
     letI := (f.residueFieldMap x).hom.toAlgebra
     ringKrullDim (X.presheaf.stalk x) +
         (Cardinal.toENat
@@ -577,14 +571,6 @@ noncomputable def genericResidueFieldTranscendenceDegreeAt {X S : Scheme.{u}} (f
   ⨆ ξ : {ξ : genericPoints X // x ∈ closure ({(ξ.1 : X)} : Set X)},
     residueFieldTranscendenceDegree f ξ.1.1
 
-/-- The stalk map transported along an equality `f x = y` is its composite with the isomorphism of
-the stalks at `y` and `f x`. -/
-theorem stalkMap_cast_target {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
-    {y : S} (h : f x = y) :
-    h ▸ f.stalkMap x = (S.presheaf.stalkCongr (.of_eq h.symm)).hom ≫ f.stalkMap x := by
-  cases h
-  simp
-
 /-- In a commutative square whose vertical morphisms are surjective on stalks, the horizontal
 morphisms have the same transcendence degree of residue fields at corresponding points. -/
 private theorem trdeg_residueField_eq_of_square
@@ -619,16 +605,12 @@ private theorem trdeg_residueField_eq_of_square
 
 /-- For a dominant morphism of integral schemes, the map of function fields is the map of residue
 fields at the generic point. -/
-private theorem residue_dominantFunctionFieldMap
+private theorem residue_functionFieldMap
     {X S : Scheme.{u}} (g : X ⟶ S) [IsIntegral X] [IsIntegral S] [IsDominant g]
     (hgen : g (genericPoint X) = genericPoint S) (a : S.functionField) :
-    X.residue (genericPoint X) (dominantFunctionFieldMap g a) =
+    X.residue (genericPoint X) (g.functionFieldMap a) =
       g.residueFieldMap (genericPoint X)
         ((S.residueFieldCongr hgen.symm).hom (S.residue (genericPoint S) a)) := by
-  have hcast : dominantFunctionFieldMap g =
-      ((S.presheaf.stalkCongr (.of_eq hgen.symm)).hom ≫ g.stalkMap (genericPoint X)).hom := by
-    dsimp [dominantFunctionFieldMap]
-    rw [stalkMap_cast_target, CommRingCat.hom_comp]
   have hmaps :
       (S.residue (genericPoint S) ≫ (S.residueFieldCongr hgen.symm).hom) ≫
           g.residueFieldMap (genericPoint X) =
@@ -636,14 +618,14 @@ private theorem residue_dominantFunctionFieldMap
           X.residue (genericPoint X) := by
     rw [Scheme.residue_residueFieldCongr S hgen.symm, Category.assoc,
       Scheme.residue_residueFieldMap g (genericPoint X), Category.assoc]
-  rw [hcast]
+  rw [g.functionFieldMap_eq_stalkCongr_comp]
   exact (congrArg (fun k => k.hom a) hmaps).symm
 
 /-- For a dominant morphism of integral schemes, the transcendence degree of the function fields is
 that of the residue fields at the generic point. -/
 theorem toENat_trdeg_functionField_eq_residueFieldTrdeg_genericPoint
     {X S : Scheme.{u}} (g : X ⟶ S) [IsIntegral X] [IsIntegral S] [IsDominant g] :
-    letI := (dominantFunctionFieldMap g).toAlgebra
+    letI := g.functionFieldMap.hom.toAlgebra
     Cardinal.toENat (Algebra.trdeg S.functionField X.functionField) =
       residueFieldTranscendenceDegree g (genericPoint X) := by
   have hgen : g (genericPoint X) = genericPoint S :=
@@ -655,12 +637,12 @@ theorem toENat_trdeg_functionField_eq_residueFieldTrdeg_genericPoint
     (RingEquiv.ofBijective (S.residue (genericPoint S)).hom
       ⟨RingHom.injective _, S.residue_surjective (genericPoint S)⟩).trans
       (S.residueFieldCongr hgen.symm).commRingCatIsoToRingEquiv with heS
-  let : Algebra S.functionField X.functionField := (dominantFunctionFieldMap g).toAlgebra
+  let : Algebra S.functionField X.functionField := g.functionFieldMap.hom.toAlgebra
   let : Algebra (S.residueField (g (genericPoint X))) (X.residueField (genericPoint X)) :=
     (g.residueFieldMap (genericPoint X)).hom.toAlgebra
   have htr : Algebra.trdeg S.functionField X.functionField =
       Algebra.trdeg (S.residueField (g (genericPoint X))) (X.residueField (genericPoint X)) :=
-    Algebra.trdeg_eq_of_ringEquiv eS eX (residue_dominantFunctionFieldMap g hgen)
+    Algebra.trdeg_eq_of_ringEquiv eS eX (residue_functionFieldMap g hgen)
   simpa [residueFieldTranscendenceDegree] using congrArg Cardinal.toENat htr
 
 /-- Let `g : A ⟶ B` be a dominant morphism locally of finite type of integral schemes over `f : X ⟶
@@ -673,7 +655,7 @@ private theorem integralSquare_localDimension_add_residueFieldTrdeg_le
     ringKrullDim (A.presheaf.stalk a) + (residueFieldTranscendenceDegree f (i a) : WithBot ℕ∞) ≤
       ringKrullDim (B.presheaf.stalk (g a)) +
         (residueFieldTranscendenceDegree f (i (genericPoint A)) : WithBot ℕ∞) := by
-  let := (dominantFunctionFieldMap g).toAlgebra
+  let := g.functionFieldMap.hom.toAlgebra
   let := (g.residueFieldMap a).hom.toAlgebra
   have h02 := localDimension_add_trdeg_le g a
   have hlocal := trdeg_residueField_eq_of_square i j g f a hsq

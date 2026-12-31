@@ -333,6 +333,51 @@ theorem exists_ge_rep (hρs : ∀ r, ∃ i x, ρ i x = r) (i : ι) (r : R) :
   obtain ⟨k, hik, hjk⟩ := exists_ge_ge i j
   exact ⟨k, hik, a j k hjk x, hρ j k hjk x⟩
 
+private theorem isPushout_colimit_aux {ι : Type*} [Preorder ι]
+    [IsDirected ι fun (x1 x2 : ι) ↦ x1 ≤ x2] {A B : ι → Type*} [(i : ι) → CommRing (A i)]
+    [(i : ι) → CommRing (B i)] [(i : ι) → Algebra (A i) (B i)] {a : (i j : ι) → i ≤ j → A i →+* A j}
+    {b : (i j : ι) → i ≤ j → B i →+* B j} [DirectedSystem A fun (i j : ι) (h : i ≤ j) ↦ ⇑(a i j h)]
+    [DirectedSystem B fun (i j : ι) (h : i ≤ j) ↦ ⇑(b i j h)] {R S : Type*} [CommRing R]
+    [CommRing S] [Algebra R S] {ρ : (i : ι) → A i →+* R} {σ : (i : ι) → B i →+* S}
+    (hρ : ∀ (i j : ι) (h : i ≤ j) (x : A i), (ρ j) ((a i j h) x) = (ρ i) x)
+    (hσ : ∀ (i j : ι) (h : i ≤ j) (x : B i), (σ j) ((b i j h) x) = (σ i) x)
+    (hρs : ∀ r, ∃ i x, ρ i x = r) (hσs : ∀ s, ∃ i x, σ i x = s)
+    (hσz : ∀ i x, σ i x = 0 → ∃ j, ∃ h : i ≤ j, b i j h x = 0) {i : ι} [Algebra (A i) R]
+    [Algebra (B i) S] [Algebra (A i) S] [IsScalarTower (A i) R S] [IsScalarTower (A i) (B i) S]
+    (hA : algebraMap (A i) R = ρ i) (hB : algebraMap (B i) S = σ i)
+    (hab' : ∀ (j k : ι) (h : j ≤ k) (x : A j), b j k h (algebraMap (A j) (B j) x) =
+      algebraMap (A k) (B k) (a j k h x))
+    (hρσ' : ∀ (j : ι) (x : A j), σ j (algebraMap (A j) (B j) x) = algebraMap R S (ρ j x))
+    [(j : Tail i) → Algebra (A i) (B ↑j)] :
+    let _ : (j : Tail i) → Algebra (A i) (A ↑j) := fun (j : Tail i) ↦ stageAlgebra a j.property
+    let _ : (j : Tail i) → Algebra (B i) (B ↑j) := fun (j : Tail i) ↦ stageAlgebra b j.property
+    ∀ [∀ (j : Tail i), IsScalarTower (A i) (A ↑j) (B ↑j)]
+      [∀ (j : Tail i), IsScalarTower (A i) (B i) (B ↑j)]
+      [∀ (j : Tail i), Algebra.IsPushout (A i) (A ↑j) (B i) (B ↑j)],
+    let c := Algebra.TensorProduct.productLeftAlgHom (Algebra.ofId R S)
+      (IsScalarTower.toAlgHom (A i) (B i) S)
+    Function.Bijective c := by
+  intro _ _ _ _ _ c
+  classical
+  refine TensorProduct.bijective_of_directed (tailHom a) (tailLeg a ρ hρ hA)
+    (fun j k h x ↦ hρ j.1 k.1 h x) (fun r ↦ ?_) (fun j k h ↦ (b j.1 k.1 h).toAddMonoidHom)
+    (fun j ↦ (σ j.1).toAddMonoidHom) (fun s ↦ ?_) (fun j x hx ↦ ?_)
+    (fun j ↦ (Algebra.IsPushout.equiv (A i) (A j.1) (B i) (B j.1)).toAddMonoidHom)
+    (fun j ↦ (Algebra.IsPushout.equiv (A i) (A j.1) (B i) (B j.1)).bijective)
+    (fun j k h x ↦ ?_) c.toRingHom.toAddMonoidHom (fun j x ↦ ?_)
+  · exact exists_tail_rep (exists_ge_rep a ρ hρ hρs i r)
+  · exact exists_tail_rep (exists_ge_rep b σ hσ hσs i s)
+  · exact exists_tail_zero hσz j x hx
+  · induction x using TensorProduct.inductionOn with
+    | tmul x y =>
+      simp [Algebra.IsPushout.equiv_tmul, RingHom.algebraMap_toAlgebra, hab',
+        DirectedSystem.map_map' (fun i j h ↦ b i j h)]
+    | add x y hx hy => simpa using congrArg₂ (· + ·) hx hy
+  · induction x using TensorProduct.inductionOn with
+    | tmul x y =>
+      simp [Algebra.IsPushout.equiv_tmul, RingHom.algebraMap_toAlgebra, c, hB, hσ, hρσ']
+    | add x y hx hy => simpa using congrArg₂ (· + ·) hx hy
+
 omit [Nonempty ι] in
 include hab hρ hσ in
 /-- If the transition squares of the system are cartesian, then `S = R ⊗_{A i} B i`. -/
@@ -359,25 +404,7 @@ theorem isPushout_colimit
   have (j : Tail i) : Algebra.IsPushout (A i) (A j.1) (B i) (B j.1) := hpush i j.1 j.2
   let c := Algebra.TensorProduct.productLeftAlgHom (Algebra.ofId R S)
     (IsScalarTower.toAlgHom (A i) (B i) S)
-  have hbij : Function.Bijective c := by
-    refine TensorProduct.bijective_of_directed (tailHom a) (tailLeg a ρ hρ hA)
-      (fun j k h x ↦ hρ j.1 k.1 h x) (fun r ↦ ?_) (fun j k h ↦ (b j.1 k.1 h).toAddMonoidHom)
-      (fun j ↦ (σ j.1).toAddMonoidHom) (fun s ↦ ?_) (fun j x hx ↦ ?_)
-      (fun j ↦ (Algebra.IsPushout.equiv (A i) (A j.1) (B i) (B j.1)).toAddMonoidHom)
-      (fun j ↦ (Algebra.IsPushout.equiv (A i) (A j.1) (B i) (B j.1)).bijective)
-      (fun j k h x ↦ ?_) c.toRingHom.toAddMonoidHom (fun j x ↦ ?_)
-    · exact exists_tail_rep (exists_ge_rep a ρ hρ hρs i r)
-    · exact exists_tail_rep (exists_ge_rep b σ hσ hσs i s)
-    · exact exists_tail_zero hσz j x hx
-    · induction x using TensorProduct.inductionOn with
-      | tmul x y =>
-        simp [Algebra.IsPushout.equiv_tmul, RingHom.algebraMap_toAlgebra, hab',
-          DirectedSystem.map_map' (fun i j h ↦ b i j h)]
-      | add x y hx hy => simpa using congrArg₂ (· + ·) hx hy
-    · induction x using TensorProduct.inductionOn with
-      | tmul x y =>
-        simp [Algebra.IsPushout.equiv_tmul, RingHom.algebraMap_toAlgebra, c, hB, hσ, hρσ']
-      | add x y hx hy => simpa using congrArg₂ (· + ·) hx hy
+  have hbij : Function.Bijective c := isPushout_colimit_aux hρ hσ hρs hσs hσz hA hB hab' hρσ'
   exact (Algebra.isPushout_iff _ _ _ _).mpr (IsBaseChange.of_equiv (LinearEquiv.ofBijective
     c.toLinearMap hbij) fun x ↦ (LinearEquiv.ofBijective_apply _ _).trans (by simp [c]))
 

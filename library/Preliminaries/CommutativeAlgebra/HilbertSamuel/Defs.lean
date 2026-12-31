@@ -64,7 +64,7 @@ def IsIdealOfDefinition' {R : Type*} [CommRing R] [IsLocalRing R] (I : Ideal R) 
 
 /-- The function `χ_{I,M}(n) = length_R (M / I^{n+1} M)`, valued in `ℕ∞`, where `I^{n+1} M` is
 the submodule `I^(n+1) • ⊤` of `M`. -/
-noncomputable def hilbertSamuel_chi {R : Type*} [CommRing R]
+noncomputable def hilbertSamuelChi {R : Type*} [CommRing R]
     (I : Ideal R) (M : Type*) [AddCommGroup M] [Module R M] (n : ℕ) : ℕ∞ :=
   Module.length R (M ⧸ (I ^ (n + 1) • (⊤ : Submodule R M)))
 
@@ -77,17 +77,17 @@ theorem chi_change_ideal_of_definition
     {R : Type*} [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (M : Type*) [AddCommGroup M] [Module R M] [Module.Finite R M]
     (I I' : Ideal R) (hI : IsIdealOfDefinition' I) (hI' : IsIdealOfDefinition' I') :
-    ∃ a : ℕ, 0 < a ∧ ∀ n : ℕ, 1 ≤ n → hilbertSamuel_chi I M n ≤ hilbertSamuel_chi I' M (a * n) := by
+    ∃ a : ℕ, 0 < a ∧ ∀ n : ℕ, 1 ≤ n → hilbertSamuelChi I M n ≤ hilbertSamuelChi I' M (a * n) := by
   have hrad : I' ≤ I.radical := Ideal.le_radical.trans (hI'.trans hI.symm).le
   obtain ⟨c, hc⟩ := Ideal.exists_pow_le_of_le_radical_of_fg hrad (Ideal.fg_of_isNoetherianRing I')
   obtain ⟨c', hc'pos, hc'⟩ : ∃ c', 1 ≤ c' ∧ I' ^ c' ≤ I :=
     ⟨max c 1, le_max_right c 1, le_trans (Ideal.pow_le_pow_right (le_max_left c 1)) hc⟩
   refine ⟨2 * c' - 1, ?_, ?_⟩
-  · omega
+  · lia
   intro n hn
   have hexp : c' * (n + 1) ≤ (2 * c' - 1) * n + 1 := by
-    obtain ⟨e, rfl⟩ : ∃ e, c' = e + 1 := ⟨c' - 1, by omega⟩
-    rw [show 2 * (e + 1) - 1 = 2 * e + 1 by omega]
+    obtain ⟨e, rfl⟩ : ∃ e, c' = e + 1 := ⟨c' - 1, by lia⟩
+    rw [show 2 * (e + 1) - 1 = 2 * e + 1 by lia]
     nlinarith
   have hkey : I' ^ ((2 * c' - 1) * n + 1) ≤ I ^ (n + 1) := by
     calc I' ^ ((2 * c' - 1) * n + 1)

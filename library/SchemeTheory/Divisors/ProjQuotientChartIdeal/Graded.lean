@@ -77,7 +77,7 @@ theorem app_awayMk_eq_zero_iff {d : ℕ} (hd : 0 < d) {ι : Type*} [Finite ι] (
     (i.app (Proj.basicOpen 𝒮 f)).hom
         ((Proj.awayToSection 𝒮 f).hom (HomogeneousLocalization.Away.mk 𝒮 hf n a ha)) = 0 ↔
       ∃ k : ℕ, f ^ k * a ∈
-        DCAG.AlgebraicGeometry.IdealOfClosedSubscheme.idealOfClosedSubscheme 𝒮 i := by
+        idealOfClosedSubscheme 𝒮 i := by
   refine ⟨fun h ↦ exists_pow_mul_mem_idealOfClosedSubscheme 𝒮 hd fam hfam hcov hf i n
     ⟨a, ha⟩ (RingHom.mem_ker.mpr h), ?_⟩
   rintro ⟨k, hk⟩
@@ -104,7 +104,7 @@ I)` have the same ideal sheaf. -/
 theorem ker_eq_ker_projMap_quotientMk [CompactSpace (AlgebraicGeometry.Proj 𝒮)]
     {Z : Scheme.{u}} (i : Z ⟶ Proj 𝒮) [IsClosedImmersion i] (I : HomogeneousIdeal 𝒮)
     (hI : I.toIdeal =
-      DCAG.AlgebraicGeometry.IdealOfClosedSubscheme.idealOfClosedSubscheme 𝒮 i)
+      idealOfClosedSubscheme 𝒮 i)
     (hq : HomogeneousIdeal.irrelevant (quotientGrading I) ≤
       (HomogeneousIdeal.irrelevant 𝒮).map (quotientMk I)) :
     i.ker = (Proj.map (quotientMk I) hq).ker := by

@@ -9,7 +9,6 @@ module
 
 public import Preliminaries.MoreOnAlgebra.Ideal
 public import Preliminaries.MoreOnAlgebra.FlatQuotient
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularQuotient
 public import Preliminaries.MoreOnAlgebra.Concatenation.GeneratorIndependence
 public import Preliminaries.CommutativeAlgebra.Syntomic.SyntomicAt

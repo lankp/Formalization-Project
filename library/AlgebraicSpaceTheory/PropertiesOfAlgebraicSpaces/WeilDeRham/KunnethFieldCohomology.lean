@@ -27,9 +27,7 @@ these products over all `i + j = n`,**
 `⨁_{i + j = n} Hⁱ(K) ⊗_R Hʲ(L) ⟶ Hⁿ(K ⊗^𝐋_R L)`,
 
 **is bijective**, with no boundedness hypothesis on `K` or `L`. This is the canonical form of the
-Künneth formula over a field; the library had it only in degree zero
-(`CochainComplex.Kunneth.isIso_cohomologyTensorProduct_map_zero`) and, in every degree, as an
-abstract isomorphism (`CochainComplex.Kunneth.nonempty_kunnethIso_of_field`).
+Künneth formula over a field.
 
 ## Main definitions
 
@@ -437,10 +435,9 @@ theorem zeroDifferentialXIso_tensorHom_crossProductCast (i j n : ℤ) (h : i + j
     CochainComplex.tensorCycles_i E G i j
   have hz : (inv (E.iCycles i) ⊗ₘ inv (G.iCycles j)) ≫ CochainComplex.tensorCycles E G i j =
       HomologicalComplex.ιTensorObj E G i j (i + j) rfl ≫ inv ((E ⊗ G).iCycles (i + j)) := by
-    rw [← cancel_mono ((E ⊗ G).iCycles (i + j)), Category.assoc,
-      Category.assoc, IsIso.inv_hom_id, Category.comp_id, hi, ← Category.assoc,
-      tensorHom_comp_tensorHom, IsIso.inv_hom_id, IsIso.inv_hom_id,
-      MonoidalCategory.id_tensorHom_id, Category.id_comp]
+    rw [← cancel_mono ((E ⊗ G).iCycles (i + j)), Category.assoc, Category.assoc,
+      IsIso.inv_hom_id, Category.comp_id, hi, ← Category.assoc, tensorHom_comp_tensorHom,
+      IsIso.inv_hom_id, IsIso.inv_hom_id, MonoidalCategory.id_tensorHom_id, Category.id_comp]
   rw [← cancel_mono (derivedTensorHomologyIso E G (i + j)).hom, Category.assoc, Category.assoc,
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
   have key' := (inv (E.iCycles i) ⊗ₘ inv (G.iCycles j)) ≫= key

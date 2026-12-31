@@ -284,8 +284,7 @@ theorem _root_.Module.finite_projective_tfae (R : Type u) [CommRing R] (M : Type
   tfae_have 3 → 2 := fun ⟨n, f, g, hfg⟩ ↦
     ⟨Module.Finite.of_surjective f fun m ↦ ⟨g m, LinearMap.congr_fun hfg m⟩,
       Module.Projective.of_split g f hfg⟩
-  tfae_have 2 → 4 := fun ⟨_, _⟩ ↦
-    have := Module.finitePresentation_of_projective R M
+  tfae_have 2 → 4 := fun ⟨_, _⟩ ↦ have := Module.finitePresentation_of_projective R M
     ⟨this, Module.freeLocus_eq_univ_iff.2 inferInstance⟩
   tfae_have 4 → 5 := fun ⟨_, h⟩ ↦ ⟨inferInstance, fun 𝔪 h𝔪 ↦
     Module.mem_freeLocus.1 (Set.eq_univ_iff_forall.1 h ⟨𝔪, h𝔪.isPrime⟩)⟩

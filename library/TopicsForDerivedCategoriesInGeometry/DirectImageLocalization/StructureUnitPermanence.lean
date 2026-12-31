@@ -68,7 +68,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
   DCAG.IntegralTransform.Elliptic DCAG.Examples.Elliptic
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y Z X' Y' : AlgebraicSpaces B S hS}
@@ -137,10 +136,10 @@ private theorem isStructureUnitIso_iff_isZero_structureCone (f : Y ⟶ X) :
 /-- The cone of the unit of a quasi-compact and quasi-separated morphism has quasi-coherent
 cohomology sheaves. -/
 private theorem dqc_structureCone {f : Y ⟶ X} (hf : IsProperHom f) : Dqc X (structureCone f) :=
-  have : (Dqc X).IsClosedUnderIsomorphisms := isClosedUnderIsomorphisms_dqc X
+  have : (Dqc X).IsClosedUnderIsomorphisms := instIsClosedUnderIsomorphismsDqc X
   (Dqc X).ext_of_isTriangulatedClosed₃ _ (structureConeTriangle_distinguished f)
-    (Dqc_structureObj X) (BaseChange.dqc_push f (isQuasiCompact_of_isProper hf)
-      (isQuasiSeparated_of_isProper hf) _ (Dqc_structureObj Y))
+    (dqc_structureObj X) (BaseChange.dqc_push f (isQuasiCompact_of_isProper hf)
+      (isQuasiSeparated_of_isProper hf) _ (dqc_structureObj Y))
 
 variable {f : Y ⟶ X} {c : X' ⟶ X} {f' : Y' ⟶ X'} {c' : Y' ⟶ Y}
 

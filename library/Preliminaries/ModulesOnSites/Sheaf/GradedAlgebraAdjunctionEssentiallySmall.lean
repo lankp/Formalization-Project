@@ -109,10 +109,10 @@ noncomputable def adjunctionOfGradedUnitCounit
           naturality := fun B B' g ↦ by
             refine SheafOfModules.GradedAlgebra.Hom.ext fun n ↦ ?_
             refine Eq.trans (congrArg (fun k ↦ g.app n ≫ k) (gradedUnit_app B' n)) ?_
-            refine Eq.trans ?_ (congrArg (fun k ↦ k ≫
-              f.pushforwardModules.map ((f.toRingedToposModulesHom.pullbackModules).map (g.app n)))
-              (gradedUnit_app B n)).symm
-            exact f.pullbackAdjPushforwardModulesViaComparison.unit.naturality (g.app n) }
+            exact (f.pullbackAdjPushforwardModulesViaComparison.unit.naturality (g.app n)).trans
+              (congrArg (· ≫ f.pushforwardModules.map
+                (f.toRingedToposModulesHom.pullbackModules.map (g.app n)))
+                  (gradedUnit_app B n)).symm }
       counit :=
         { app := gradedCounit
           naturality := fun A A' g ↦ by
@@ -120,15 +120,12 @@ noncomputable def adjunctionOfGradedUnitCounit
             refine Eq.trans (congrArg (fun k ↦ (f.toRingedToposModulesHom.pullbackModules).map
                 (f.pushforwardModules.map (g.app n)) ≫ k)
               (gradedCounit_app A' n)) ?_
-            refine Eq.trans ?_
-              (congrArg (fun k ↦ k ≫ g.app n) (gradedCounit_app A n)).symm
-            exact f.pullbackAdjPushforwardModulesViaComparison.counit.naturality (g.app n) }
+            exact (f.pullbackAdjPushforwardModulesViaComparison.counit.naturality (g.app n)).trans
+              (congrArg (· ≫ g.app n) (gradedCounit_app A n)).symm }
       left_triangle_components := fun B ↦ by
         refine SheafOfModules.GradedAlgebra.Hom.ext fun n ↦ ?_
-        refine Eq.trans
-          (congrArg₂ (fun a b ↦ (f.toRingedToposModulesHom.pullbackModules).map a ≫ b)
-          (gradedUnit_app B n)
-          (gradedCounit_app ((pullFunctor f).obj B) n)) ?_
+        refine Eq.trans (congrArg₂ (fun a b ↦ f.toRingedToposModulesHom.pullbackModules.map a ≫ b)
+          (gradedUnit_app B n) (gradedCounit_app ((pullFunctor f).obj B) n)) ?_
         exact f.pullbackAdjPushforwardModulesViaComparison.left_triangle_components (B.piece n)
       right_triangle_components := fun A ↦ by
         refine SheafOfModules.GradedAlgebra.Hom.ext fun n ↦ ?_

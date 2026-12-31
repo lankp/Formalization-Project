@@ -198,14 +198,12 @@ instance smallEtaleBaseChange_isMorphismOfSites {S T : B.Scheme} (f : T ⟶ S) :
     IsMorphismOfSites.{u + 1} (smallEtaleBaseChange B f)
       (SmallEtale.topology B S.obj S.property)
       (SmallEtale.topology B T.obj T.property) := by
-  let C := SmallEtale B S.obj S.property
-  let D := SmallEtale B T.obj T.property
   let J := SmallEtale.topology B S.obj S.property
   let K := SmallEtale.topology B T.obj T.property
   let F := smallEtaleBaseChange B f
   have : RepresentablyFlat F := representablyFlat_smallEtaleBaseChange B f
-  let eC := equivSmallModel.{u + 1} C
-  let eD := equivSmallModel.{u + 1} D
+  let eC := equivSmallModel.{u + 1} (SmallEtale B S.obj S.property)
+  let eD := equivSmallModel.{u + 1} (SmallEtale B T.obj T.property)
   let J' := eC.inverse.inducedTopology J
   let K' := eD.inverse.inducedTopology K
   let F' := eC.inverse ⋙ F ⋙ eD.functor
@@ -214,24 +212,22 @@ instance smallEtaleBaseChange_isMorphismOfSites {S T : B.Scheme} (f : T ⟶ S) :
     Functor.isContinuous_comp eC.inverse F J' J K
   have : F'.IsContinuous J' K' :=
     Functor.isContinuous_comp (eC.inverse ⋙ F) eD.functor J' K K'
-  have hF' : F'.IsMorphismOfSites J' K' :=
-    Functor.isMorphismOfSites_of_representablyFlat F' J' K'
   have hF'root : _root_.IsMorphismOfSites.{u + 1} F' J' K' :=
-    rootMorphismOfSites_of_small F' J' K' hF'
+    rootMorphismOfSites_of_small F' J' K'
+      (Functor.isMorphismOfSites_of_representablyFlat F' J' K')
   have hC : _root_.IsMorphismOfSites.{u + 1} eC.functor J J' :=
     rootMorphismOfSites_of_equivalence eC J J'
   have hD : _root_.IsMorphismOfSites.{u + 1} eD.inverse K' K :=
     rootMorphismOfSites_of_equivalence_inverse eD K K'
   have hMid : _root_.IsMorphismOfSites.{u + 1} (F' ⋙ eD.inverse) J' K :=
     isMorphismOfSites_comp K K' J' F' eD.inverse
-  have hAll : _root_.IsMorphismOfSites.{u + 1} (eC.functor ⋙ (F' ⋙ eD.inverse)) J K :=
-    isMorphismOfSites_comp K J' J eC.functor (F' ⋙ eD.inverse)
+  have := isMorphismOfSites_comp K J' J eC.functor (F' ⋙ eD.inverse)
   let i : eC.functor ⋙ (F' ⋙ eD.inverse) ≅ F := by
     dsimp [F']
     exact NatIso.ofComponents (fun X ↦
       (eD.unitIso.app (F.obj (eC.inverse.obj (eC.functor.obj X)))).symm ≪≫
         F.mapIso (eC.unitIso.app X).symm) (fun _ ↦ by simp)
-  exact rootMorphismOfSites_of_iso i.symm J K hAll
+  exact rootMorphismOfSites_of_iso i.symm J K this
 
 /-- The inverse image of sheaves on the small étale sites preserves finite limits. -/
 @[stacks 03Q1 "exact_sets"]

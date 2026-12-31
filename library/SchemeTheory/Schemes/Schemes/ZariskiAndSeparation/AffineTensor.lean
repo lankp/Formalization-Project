@@ -202,6 +202,74 @@ private noncomputable def associatedSheafTensorIso (R : CommRingCat.{u})
     h𝒪 (associatedPresheaf X α M) (associatedPresheaf X α N) ≪≫
     (DCAG.SheafOfModules.Tensor.sheafTensorObjIso (specRingSheaf R) _ _).symm
 
+private theorem associatedSheafTensorIso_tmul_tensorUnitSection_aux {R : CommRingCat.{u}}
+    {M N : ModuleCat.{u} R} {m : M} {n : N} :
+    let X := (Spec R).toRingedSpace
+    ∀ (h𝒪 : Presheaf.IsSheaf (Opens.grothendieckTopology ↑↑X.toPresheafedSpace)
+      (structureSheafRing X).obj),
+    let _ : Module ↑((Spec R).toRingedSpace.presheaf.obj (op ⊤))
+      ↑((associatedSheaf (Spec R).toRingedSpace (CommRingCat.Hom.hom (Scheme.ΓSpecIso R).inv)
+                M).val.obj
+          (op ⊤)) :=
+            ((associatedSheaf (Spec R).toRingedSpace (CommRingCat.Hom.hom (Scheme.ΓSpecIso R).inv)
+            M).val.obj
+      (op ⊤)).isModule
+    let _this : Module ↑((Spec R).toRingedSpace.presheaf.obj (op ⊤))
+      ↑((associatedSheaf (Spec R).toRingedSpace (CommRingCat.Hom.hom (Scheme.ΓSpecIso R).inv)
+                N).val.obj
+          (op ⊤)) :=
+            ((associatedSheaf (Spec R).toRingedSpace (CommRingCat.Hom.hom (Scheme.ΓSpecIso R).inv)
+            N).val.obj
+      (op ⊤)).isModule
+    let _u := DCAG.SheafOfModules.TensorSheafification.tensorUnitMap X.presheaf h𝒪
+      (associatedPresheaf (Spec R).toRingedSpace (Scheme.ΓSpecIso R).inv.hom M)
+      (associatedPresheaf (Spec R).toRingedSpace (Scheme.ΓSpecIso R).inv.hom N)
+    (ConcreteCategory.hom ((associatedSheafTensorIso R M N).hom.val.app (op ⊤)))
+        (tensorUnitSection (Spec R).toRingedSpace (CommRingCat.Hom.hom (Scheme.ΓSpecIso R).inv)
+          (M ⊗ N) (op ⊤) (m ⊗ₜ[↑R] n)) =
+      (ConcreteCategory.hom
+          (((DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction
+                      (specRingSheaf R)).unit.app
+                (PresheafOfModulesOfCommRing.Monoidal.tensorObj
+                  (associatedSheaf (Spec R).toRingedSpace
+                      (CommRingCat.Hom.hom (Scheme.ΓSpecIso R).inv) M).val
+                  (associatedSheaf (Spec R).toRingedSpace
+                      (CommRingCat.Hom.hom (Scheme.ΓSpecIso R).inv) N).val)).app
+            (op ⊤)))
+        (tensorUnitSection (Spec R).toRingedSpace (CommRingCat.Hom.hom (Scheme.ΓSpecIso R).inv)
+            M (op ⊤) m ⊗ₜ[↑((Spec R).toRingedSpace.presheaf.obj (op ⊤))]
+          tensorUnitSection (Spec R).toRingedSpace (CommRingCat.Hom.hom (Scheme.ΓSpecIso R).inv)
+            N (op ⊤) n) := by
+  intro X h𝒪 _ this u
+  let P := associatedPresheaf (Spec R).toRingedSpace
+    (Scheme.ΓSpecIso R).inv.hom (M ⊗ N)
+  let Q := PresheafOfModules.tensorObj (O := X.presheaf)
+    (associatedSheaf (Spec R).toRingedSpace (Scheme.ΓSpecIso R).inv.hom M).val
+    (associatedSheaf (Spec R).toRingedSpace (Scheme.ΓSpecIso R).inv.hom N).val
+  let x : P.obj (op ⊤) :=
+    let : Algebra R ((Spec R).toRingedSpace.presheaf.obj (op ⊤)) :=
+      ((globalSectionsMap (Spec R).toRingedSpace
+        (Scheme.ΓSpecIso R).inv.hom).app (op ⊤)).hom.toAlgebra
+    (1 : (Spec R).toRingedSpace.presheaf.obj (op ⊤)) ⊗ₜ[R] TensorProduct.tmul R m n
+  have hq : u.app (op ⊤) ((associatedPresheafTensorIso R M N).hom.app (op ⊤) x) =
+      TensorProduct.tmul ((Spec R).toRingedSpace.presheaf.obj (op ⊤))
+        (tensorUnitSection (X := (Spec R).toRingedSpace)
+          (Scheme.ΓSpecIso R).inv.hom M (op ⊤) m)
+        (tensorUnitSection (X := (Spec R).toRingedSpace)
+          (Scheme.ΓSpecIso R).inv.hom N (op ⊤) n) := by
+    with_unfolding_all rfl
+  have h1 := sheafify_map_apply X _ _ (associatedPresheafTensorIso R M N).hom (op ⊤) x
+  have h2 := sheafify_map_apply X _ _ u (op ⊤)
+    ((associatedPresheafTensorIso R M N).hom.app (op ⊤) x)
+  rw [hq] at h2
+  exact (congrArg (fun y ↦
+      ((DCAG.SheafOfModules.Tensor.sheafificationIso (specRingSheaf R)).hom.app Q).val.app
+        (op ⊤) y)
+    ((congrArg (fun y ↦
+      ((DCAG.SheafOfModules.TensorSheafification.sheafify X.presheaf h𝒪).map u).val.app
+        (op ⊤) y) h1).trans h2)).trans
+    (sheafificationIso_hom_app_unit_apply R Q (op ⊤) _)
+
 /-- The isomorphism `associatedSheafTensorIso` sends the global section of `m ⊗ n` to the tensor
 product of those of `m` and `n`. -/
 private lemma associatedSheafTensorIso_tmul_tensorUnitSection
@@ -245,24 +313,7 @@ private lemma associatedSheafTensorIso_tmul_tensorUnitSection
       ((globalSectionsMap (Spec R).toRingedSpace
         (Scheme.ΓSpecIso R).inv.hom).app (op ⊤)).hom.toAlgebra
     (1 : (Spec R).toRingedSpace.presheaf.obj (op ⊤)) ⊗ₜ[R] TensorProduct.tmul R m n
-  have hq : u.app (op ⊤) ((associatedPresheafTensorIso R M N).hom.app (op ⊤) x) =
-      TensorProduct.tmul ((Spec R).toRingedSpace.presheaf.obj (op ⊤))
-        (tensorUnitSection (X := (Spec R).toRingedSpace)
-          (Scheme.ΓSpecIso R).inv.hom M (op ⊤) m)
-        (tensorUnitSection (X := (Spec R).toRingedSpace)
-          (Scheme.ΓSpecIso R).inv.hom N (op ⊤) n) := by
-    with_unfolding_all rfl
-  have h1 := sheafify_map_apply X _ _ (associatedPresheafTensorIso R M N).hom (op ⊤) x
-  have h2 := sheafify_map_apply X _ _ u (op ⊤)
-    ((associatedPresheafTensorIso R M N).hom.app (op ⊤) x)
-  rw [hq] at h2
-  exact (congrArg (fun y ↦
-      ((DCAG.SheafOfModules.Tensor.sheafificationIso (specRingSheaf R)).hom.app Q).val.app
-        (op ⊤) y)
-    ((congrArg (fun y ↦
-      ((DCAG.SheafOfModules.TensorSheafification.sheafify X.presheaf h𝒪).map u).val.app
-        (op ⊤) y) h1).trans h2)).trans
-    (sheafificationIso_hom_app_unit_apply R Q (op ⊤) _)
+  exact associatedSheafTensorIso_tmul_tensorUnitSection_aux h𝒪
 
 /-- The isomorphism `associatedSheafTensorIso`, carried to the sheaves `M̃` and `Ñ`. -/
 private noncomputable def tildeTensorComparison (R : CommRingCat.{u})
@@ -399,7 +450,7 @@ theorem tildeTensorIso_natural (R : CommRingCat.{u})
   refine (congrArg (fun z ↦ ((DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction
       (specRingSheaf R)).unit.app (specTensorPresheaf R (tilde M') (tilde N'))).app (op ⊤) z)
     ?_).trans h.symm
-  rw [← tilde_map_toOpen_top, ← tilde_map_toOpen_top]
-  rfl
+  rw [← tilde_map_toOpen_top]
+  exact congrArg _ (tilde_map_toOpen_top ..).symm
 
 end AlgebraicGeometry

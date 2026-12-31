@@ -11,6 +11,8 @@ public import Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 public import Mathlib.CategoryTheory.Abelian.DiagramLemmas.KernelCokernelComp
 public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Weak
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
 public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.Coherent
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeExtension
@@ -25,11 +27,6 @@ isomorphisms, kernels, cokernels and extensions.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.overOverEquivalence` is the equivalence, induced by
-  `CategoryTheory.Over.iteratedSliceEquiv`, between sheaves of modules on the slice site at
-  `Z.left` and sheaves of modules on the iterated slice site at `Z : Over U`, and
-  `DCAG.SheafOfModules.overOverIso` identifies `(M.over U).over Z` with `M.over Z.left` through
-  it.
 * `DCAG.SheafOfModules.localGeneratorsDataPushforward` is local generators data transported
   along the restriction of sheaves of modules induced by a continuous and cocontinuous functor of
   sites.
@@ -309,22 +306,6 @@ section IteratedSlice
 
 variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
 
-/-- The equivalence between sheaves of modules on the slice site of `C` at `Z.left` and sheaves
-of modules on the slice site of the slice site of `C` at `U` at `Z`, induced by
-`Over.iteratedSliceEquiv`. -/
-noncomputable def overOverEquivalence (U : C) (Z : Over U) :
-    SheafOfModules.{u} (R.over Z.left) ≌ SheafOfModules.{u} ((R.over U).over Z) :=
-  SheafOfModules.pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv Z)
-    (S := (R.over U).over Z) (R := R.over Z.left) (𝟙 _) (𝟙 _)
-    (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
-
-/-- Restricting `M` first to `U` and then to `Z` is restricting it to `Z.left`, read through
-`overOverEquivalence`. -/
-noncomputable def overOverIso (M : SheafOfModules.{u} R) (U : C) (Z : Over U) :
-    (overOverEquivalence U Z (R := R)).inverse.obj ((M.over U).over Z) ≅ M.over Z.left :=
-  (overOverEquivalence U Z).fullyFaithfulFunctor.preimageIso
-    ((overOverEquivalence U Z).counitIso.app ((M.over U).over Z))
-
 variable [HasFiniteWidePullbacks C]
   [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [∀ Y : C, HasSheafify (J.over Y) AddCommGrpCat.{u}]
@@ -343,14 +324,15 @@ omit [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.
 at `Z`. -/
 theorem isFiniteType_of_overOverEquivalence_inverse (U : C) (Z : Over U)
     {N : SheafOfModules.{u} ((R.over U).over Z)}
-    (h : ((overOverEquivalence U Z (R := R)).inverse.obj N).IsFiniteType) : N.IsFiniteType := by
+    (h : ((Site.overOverEquivalence U Z (R := R)).inverse.obj N).IsFiniteType) :
+    N.IsFiniteType := by
   have := h
-  have h2 : ((overOverEquivalence U Z (R := R)).functor.obj
-      ((overOverEquivalence U Z (R := R)).inverse.obj N)).IsFiniteType :=
+  have h2 : ((Site.overOverEquivalence U Z (R := R)).functor.obj
+      ((Site.overOverEquivalence U Z (R := R)).inverse.obj N)).IsFiniteType :=
     isFiniteType_pushforward (G := (Over.iteratedSliceEquiv Z).functor) (𝟙 _) (Iso.refl _)
-  have h3 : (((overOverEquivalence U Z (R := R)).inverse ⋙
-      (overOverEquivalence U Z (R := R)).functor).obj N).IsFiniteType := h2
-  exact isFiniteType_of_iso.{u} ((overOverEquivalence U Z (R := R)).counitIso.app N)
+  have h3 : (((Site.overOverEquivalence U Z (R := R)).inverse ⋙
+      (Site.overOverEquivalence U Z (R := R)).functor).obj N).IsFiniteType := h2
+  exact isFiniteType_of_iso.{u} ((Site.overOverEquivalence U Z (R := R)).counitIso.app N)
 
 end IteratedSlice
 
@@ -371,10 +353,10 @@ variable {C : Type u} [Category.{u} C] [HasFiniteWidePullbacks C] [HasBinaryProd
     (((J.over Y).over Z).over W).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 /-- Finitely many generating sections of `M.over Z.left` are finitely many generating sections of
-`(M.over U).over Z`, read through `overOverEquivalence`. -/
+`(M.over U).over Z`, read through `Site.overOverEquivalence`. -/
 noncomputable def generatingSectionsOverOver (M : SheafOfModules.{u} R) (U : C) (Z : Over U)
     (ρ : (M.over Z.left).GeneratingSections) : ((M.over U).over Z).GeneratingSections :=
-  ρ.map (overOverEquivalence U Z).functor (Iso.refl _)
+  ρ.map (Site.overOverEquivalence U Z).functor (Iso.refl _)
 
 /-- `generatingSectionsOverOver M U Z ρ` is indexed by a finite type when `ρ` is. -/
 instance finite_generatingSectionsOverOver (M : SheafOfModules.{u} R) (U : C) (Z : Over U)
@@ -550,18 +532,18 @@ theorem isFiniteType_kernel_over_aux {M : SheafOfModules.{u} R} [IsCoherent M]
     (σ : (K.over Z).GeneratingSections) [Finite σ.I] :
     ((kernel f).over Z).IsFiniteType := by
   have key : (kernel (f.over Z)).IsFiniteType := by
-    let e := overOverEquivalence (R := R) U Z
+    let e := Site.overOverEquivalence (R := R) U Z
     have h3 : (kernel (e.inverse.map (f.over Z))).IsFiniteType := by
       have hfin : Finite (σ.map e.inverse (Iso.refl (unit (R.over Z.left)))).I :=
         inferInstanceAs (Finite σ.I)
       have h2 := isFiniteType_kernel_of_generatingSections Z.left
         (σ.map e.inverse (Iso.refl (unit (R.over Z.left))))
-        (e.inverse.map (f.over Z) ≫ (overOverIso M U Z).hom)
+        (e.inverse.map (f.over Z) ≫ (Site.overOverIso M U Z).hom)
       exact isFiniteType_of_iso.{u}
-        (M := kernel (e.inverse.map (f.over Z) ≫ (overOverIso M U Z).hom))
+        (M := kernel (e.inverse.map (f.over Z) ≫ (Site.overOverIso M U Z).hom))
         (N := kernel (e.inverse.map (f.over Z)))
         (kernel.mapIso _ (e.inverse.map (f.over Z))
-          (Iso.refl _) (overOverIso M U Z).symm (by simp))
+          (Iso.refl _) (Site.overOverIso M U Z).symm (by simp))
     have h4 : (e.inverse.obj (kernel (f.over Z))).IsFiniteType :=
       isFiniteType_of_iso.{u} (PreservesKernel.iso e.inverse (f.over Z)).symm
     exact isFiniteType_of_overOverEquivalence_inverse U Z h4

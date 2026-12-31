@@ -113,7 +113,6 @@ theorem isSmallEtaleStandardCovering_smallEtaleStandardHypercover {U : S.Etale}
 theorem exists_isSmallEtaleStandardCovering_sieve₀_le {U : S.Etale}
     (hU : IsAffine U.left) {R : Sieve U} (hR : R ∈ Scheme.smallEtaleTopology S U) :
     ∃ E : PreZeroHypercover.{u} U, IsSmallEtaleStandardCovering S E ∧ E.sieve₀ ≤ R := by
-  classical
   have := hU
   have : MorphismProperty.RespectsIso (@Etale : MorphismProperty Scheme.{u}) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
@@ -124,30 +123,26 @@ theorem exists_isSmallEtaleStandardCovering_sieve₀_le {U : S.Etale}
     (by simpa [coveringMorphismProperty] using 𝒰.mem₀)
   let E : PreZeroHypercover.{u} U := smallEtaleStandardHypercover S W.f fun j ↦ hW.standard j
   refine ⟨E, isSmallEtaleStandardCovering_smallEtaleStandardHypercover S hW, ?_⟩
-  rw [PreZeroHypercover.sieve₀, Sieve.ofArrows, Sieve.generate_le_iff,
-    Presieve.ofArrows_le_iff]
+  rw [PreZeroHypercover.sieve₀, Sieve.ofArrows, Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
   intro i
   let : (𝒰.X (r.s₀ i)).Over S := h𝒰.over (r.s₀ i)
   let : (𝒰.f (r.s₀ i)).IsOver S := h𝒰.isOver_map (r.s₀ i)
-  have hfac : r.h₀ i ≫ 𝒰.f (r.s₀ i) = W.f i := r.w₀ i
   let Z : S.Etale := (𝒰.X (r.s₀ i)).asOverProp S (hp (r.s₀ i))
   let c : Z ⟶ U := (𝒰.f (r.s₀ i)).asOverProp S
-  have hcR : R.arrows c := hle _ _ ⟨r.s₀ i⟩
   have hw : r.h₀ i ≫ ((Scheme.Etale.forget S).obj Z).hom =
       ((Scheme.Etale.forget S).obj (E.X i)).hom := by
     change r.h₀ i ≫ (𝒰.X (r.s₀ i) ↘ S) = W.f i ≫ U.hom
-    rw [← comp_over (𝒰.f (r.s₀ i)) S, ← Category.assoc, hfac]
-    rfl
+    rw [← comp_over (𝒰.f (r.s₀ i)) S, ← Category.assoc]
+    exact congrArg (· ≫ _) (r.w₀ i)
   let g : (Scheme.Etale.forget S).obj (E.X i) ⟶ (Scheme.Etale.forget S).obj Z :=
     CategoryTheory.Over.homMk (r.h₀ i) hw
   let a : E.X i ⟶ Z := (Scheme.Etale.forgetFullyFaithful S).preimage g
-  have haleft : a.left = r.h₀ i :=
-    congrArg (fun k ↦ k.left) ((Scheme.Etale.forgetFullyFaithful S).map_preimage g)
   have hleft : a.left ≫ 𝒰.f (r.s₀ i) = W.f i :=
-    (congrArg (fun k ↦ k ≫ 𝒰.f (r.s₀ i)) haleft).trans hfac
+    (congrArg (fun k ↦ k.left ≫ 𝒰.f (r.s₀ i))
+      ((Scheme.Etale.forgetFullyFaithful S).map_preimage g)).trans (r.w₀ i)
   have heq : a ≫ c = E.f i :=
     (Scheme.Etale.forget S).map_injective (CategoryTheory.Over.OverMorphism.ext hleft)
-  exact heq ▸ R.downward_closed hcR a
+  exact heq ▸ R.downward_closed (f := c) (hle _ _ ⟨r.s₀ i⟩) a
 
 /-! ### Finite wide pullbacks -/
 

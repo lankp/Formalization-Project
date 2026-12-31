@@ -55,7 +55,7 @@ def ofSubobjectι : M.ofSubobject P hP ⟶ M where
   f i := (P i).arrow
   comm' i j _ := (Subobject.factorThru_arrow _ _ (hP i j)).symm
 
-instance mono_ofSubobjectι_f (i : ι) : Mono ((M.ofSubobjectι P hP).f i) :=
+instance instMonoOfSubobjectιF (i : ι) : Mono ((M.ofSubobjectι P hP).f i) :=
   inferInstanceAs (Mono (P i).arrow)
 
 end OfSubobject

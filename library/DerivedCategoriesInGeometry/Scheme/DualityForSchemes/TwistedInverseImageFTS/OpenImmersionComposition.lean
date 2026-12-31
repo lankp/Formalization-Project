@@ -92,6 +92,15 @@ theorem openBaseChange_id_app_comp (K : quasiCoherentDerivedCategoryPlusOfModel 
 
 end IdSquare
 
+/-- The isomorphism of twisted inverse images along `f = f` is the identity. -/
+private theorem twistedInverseImageCongr_refl_hom_app {X Y : Scheme.{u}} [CompactSpace X]
+    [QuasiSeparatedSpace X] [CompactSpace Y] [QuasiSeparatedSpace Y] (f : X ⟶ Y)
+    (K : quasiCoherentDerivedCategory Y) :
+    (twistedInverseImageCongr (rfl : f = f)
+      (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
+      (isQuasicoherent_homology_derivedPushforward_of_qcqs f)).hom.app K = 𝟙 _ :=
+  rfl
+
 /-- The left unit law at `𝟙 ≫ 𝟙`: `a_{𝟙 ≫ 𝟙} ≅ a_𝟙 ⋙ a_𝟙` followed by the unit `a_𝟙 ≅ 𝟭` is the
 identity. -/
 private theorem twistedInverseImageCompIso_id_id_hom_app_comp (Z : Scheme.{u}) [CompactSpace Z]
@@ -104,7 +113,7 @@ private theorem twistedInverseImageCompIso_id_id_hom_app_comp (Z : Scheme.{u}) [
         ((twistedInverseImage (𝟙 Z) (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj
           K) = 𝟙 _ := by
   rw [← twistedInverseImageCompIso_id_comp (𝟙 Z) K, Iso.hom_inv_id_app_assoc]
-  rfl
+  exact twistedInverseImageCongr_refl_hom_app (𝟙 Z) K
 
 private lemma open_comp_chase {C E D : Type*} [Category C] [Category E] [Category D]
     (Lk : C ⥤ D) (Lj : C ⥤ E) (Lh : E ⥤ D) (P : Lk ⟶ Lj ⋙ Lh) {K a aa : C} {b : E}
@@ -181,6 +190,26 @@ private theorem NestedCompactification.ofOpen_pullbackIso_hom_app_comp
   apply ObjectProperty.hom_ext
   simp [quasiCoherentDerivedPullbackCongr]
 
+/-- The composition map of `NestedCompactification.ofOpen h j` at `K`, written out. -/
+private theorem NestedCompactification.ofOpen_compHom_app
+    (K : quasiCoherentDerivedCategory X.left) :
+    (NestedCompactification.ofOpen h j).compHom.app K =
+      (quasiCoherentDerivedPullback' (h ≫ j).left).map
+        ((twistedInverseImageCompIso (𝟙 X.left) (𝟙 X.left)
+          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
+          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
+          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
+      (NestedCompactification.ofOpen h j).pullbackIso.hom.app
+        ((twistedInverseImage (𝟙 X.left)
+            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj
+          ((twistedInverseImage (𝟙 X.left)
+            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K)) ≫
+      (quasiCoherentDerivedPullback' h.left).map
+        ((openBaseChange j.left (𝟙 U.left) (𝟙 X.left) j.left (IsPullback.id_vert j.left)).app
+          ((twistedInverseImage (𝟙 X.left)
+            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K)) :=
+  NestedCompactification.compHom_app (NestedCompactification.ofOpen h j) K
+
 /-- **The identifications `f^! = Lf^*` of open immersions carry the composition isomorphism of
 upper shriek functors to the composition isomorphism of derived pullbacks** ([Stacks, Tag 0ATX]
 read through [Stacks, Tag 0AU0]), at the compactifications by the targets. -/
@@ -204,22 +233,6 @@ theorem upperShriekOpenIso_comp (K : quasiCoherentDerivedCategoryPlusOfModel X.l
       (upperShriekPlus h (openCompactification h))).hom.app K).hom)
     (upperShriekPlusIso_refl j (openCompactification j))
   simp only [Functor.isoWhiskerRight_refl, Iso.refl_hom, NatTrans.id_app] at F0 F0' F0''
-  have F1 : (NestedCompactification.ofOpen h j).compHom.app K.obj =
-      (quasiCoherentDerivedPullback' (h ≫ j).left).map
-        ((twistedInverseImageCompIso (𝟙 X.left) (𝟙 X.left)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K.obj) ≫
-      (NestedCompactification.ofOpen h j).pullbackIso.hom.app
-        ((twistedInverseImage (𝟙 X.left)
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj
-          ((twistedInverseImage (𝟙 X.left)
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K.obj)) ≫
-      (quasiCoherentDerivedPullback' h.left).map
-        ((openBaseChange j.left (𝟙 U.left) (𝟙 X.left) j.left (IsPullback.id_vert j.left)).app
-          ((twistedInverseImage (𝟙 X.left)
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K.obj)) :=
-    NestedCompactification.compHom_app (NestedCompactification.ofOpen h j) K.obj
   rw [upperShriekOpenIso_hom_app, upperShriekOpenIso_hom_app, upperShriekOpenIso_hom_app]
   change _ = (((DominatingCompactification.upperShriekPlusIso (h ≫ j) (openCompactification (h ≫ j))
       (NestedCompactification.ofOpen h j).compFG).hom.app K).hom ≫
@@ -229,7 +242,7 @@ theorem upperShriekOpenIso_comp (K : quasiCoherentDerivedCategoryPlusOfModel X.l
     ((Functor.isoWhiskerRight (DominatingCompactification.upperShriekPlusIso j
       (openCompactification j) (openCompactification j))
       (upperShriekPlus h (openCompactification h))).hom.app K).hom) ≫ _
-  rw [F0, F0', F0'', F1]
+  rw [F0, F0', F0'', NestedCompactification.ofOpen_compHom_app h j K.obj]
   exact open_comp_chase (quasiCoherentDerivedPullback' (h ≫ j).left)
     (quasiCoherentDerivedPullback' j.left) (quasiCoherentDerivedPullback' h.left)
     (NestedCompactification.ofOpen h j).pullbackIso.hom _ _ _ _ _ _
@@ -261,6 +274,33 @@ private theorem upperShriekPlusIso_hom_app_comp_symm {S : Scheme.{u}}
   have := congrArg (fun i => i.hom.app K)
     ((upperShriekPlusIso_trans f c₁ c₂ c₁).trans (upperShriekPlusIso_refl f c₁))
   simpa using this
+
+/-- For compactifications `c₁`, `c₂` of `f` and `d₁`, `d₂` of `g`, the comparison `d₁ → d₂` for `g`
+conjugated by the comparisons of `c₁` and `c₂` for `f` is the comparison `d₁ → d₂`. -/
+private theorem upperShriekPlusIso_conj_app {S : Scheme.{u}}
+    [QuasiSeparatedSpace S] [IsNoetherian S] {X Y Z : FTS S} (f : X ⟶ Y) (g : Y ⟶ Z)
+    (c₁ c₂ : CompactificationOf (Over.mk f.left)) (d₁ d₂ : CompactificationOf (Over.mk g.left))
+    (K : quasiCoherentDerivedCategoryPlusOfModel Z.left) :
+    ((DominatingCompactification.upperShriekPlusIso f c₁
+        c₂).hom.app ((upperShriekPlus g d₁).obj K)).hom ≫
+      (schemeShriek f c₂).map ((DominatingCompactification.upperShriekPlusIso g
+        d₁ d₂).hom.app K).hom ≫
+      ((DominatingCompactification.upperShriekPlusIso f c₂
+        c₁).hom.app ((upperShriekPlus g d₂).obj K)).hom =
+      (schemeShriek f c₁).map
+        ((DominatingCompactification.upperShriekPlusIso g d₁
+          d₂).hom.app K).hom := by
+  have nat := (DominatingCompactification.upperShriekPlusIso f c₂
+    c₁).hom.naturality
+      ((DominatingCompactification.upperShriekPlusIso g d₁
+        d₂).hom.app K)
+  have inv := upperShriekPlusIso_hom_app_comp_symm f c₁ c₂
+    ((upperShriekPlus g d₁).obj K)
+  have := congrArg (fun φ => ((DominatingCompactification.upperShriekPlusIso f
+    c₁ c₂).hom.app
+      ((upperShriekPlus g d₁).obj K) ≫ φ).hom) nat
+  simp only [← Category.assoc, inv, Category.id_comp] at this
+  rwa [Category.assoc] at this
 
 namespace UpperShriek
 
@@ -328,30 +368,11 @@ theorem shriekOfIsoPullbackOfIsOpenImmersion_factorIso {W U X : Scheme.{u}} {h :
   rw [hF, NestedCompactification.upperShriekCompIso_eq_conj (f := fh) (g := fj)
     (openCompactification fh) (openCompactification fj) (openCompactification (fh ≫ fj))
     (c h hh) (c j hj) (c (h ≫ j) hk)]
-  have G12 : ((DominatingCompactification.upperShriekPlusIso fh (openCompactification fh)
-        (c h hh)).hom.app ((upperShriekPlus fj (openCompactification fj)).obj K)).hom ≫
-      (schemeShriek fh (c h hh)).map ((DominatingCompactification.upperShriekPlusIso fj
-        (openCompactification fj) (c j hj)).hom.app K).hom ≫
-      ((DominatingCompactification.upperShriekPlusIso fh (c h hh)
-        (openCompactification fh)).hom.app ((upperShriekPlus fj (c j hj)).obj K)).hom =
-      (schemeShriek fh (openCompactification fh)).map
-        ((DominatingCompactification.upperShriekPlusIso fj (openCompactification fj)
-          (c j hj)).hom.app K).hom := by
-    have nat := (DominatingCompactification.upperShriekPlusIso fh (c h hh)
-      (openCompactification fh)).hom.naturality
-        ((DominatingCompactification.upperShriekPlusIso fj (openCompactification fj)
-          (c j hj)).hom.app K)
-    have inv := upperShriekPlusIso_hom_app_comp_symm fh (openCompactification fh) (c h hh)
-      ((upperShriekPlus fj (openCompactification fj)).obj K)
-    have := congrArg (fun φ => ((DominatingCompactification.upperShriekPlusIso fh
-      (openCompactification fh) (c h hh)).hom.app
-        ((upperShriekPlus fj (openCompactification fj)).obj K) ≫ φ).hom) nat
-    simp only [← Category.assoc, inv, Category.id_comp] at this
-    rwa [Category.assoc] at this
   have G4 := congrArg (·.hom) (upperShriekPlusIso_hom_app_comp_symm fj (openCompactification fj)
     (c j hj) K)
   exact shriek_comp_chase (quasiCoherentDerivedPullback' h) _ _ _ _ _ _ _ _ _ _ _ _ _ _
-    (upperShriekOpenIso_comp fh fj K) G12
+    (upperShriekOpenIso_comp fh fj K)
+    (upperShriekPlusIso_conj_app fh fj _ _ _ _ K)
     ((upperShriekOpenIso fh).hom.naturality ((DominatingCompactification.upperShriekPlusIso
       fj (openCompactification fj) (c j hj)).hom.app K).hom) G4 rfl
 

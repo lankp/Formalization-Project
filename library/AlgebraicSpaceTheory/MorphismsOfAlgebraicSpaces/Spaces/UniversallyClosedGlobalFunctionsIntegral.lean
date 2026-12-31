@@ -19,7 +19,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasMorph
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedGlobalFunctions
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpecOfGlobalFunctions
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!

@@ -8,7 +8,6 @@ import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 import Preliminaries.Topology.Specialization.Lifting
 import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
-import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.MoreOnAlgebra.BaseChange
 import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -52,7 +51,6 @@ open DCAG.AlgebraicSpace
 open DCAG.CategoricalPreliminaries DCAG.Openness DCAG.RelativelyPerfect
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 section
 
@@ -84,7 +82,7 @@ theorem dqc_and_dbCoh_and_isRelPerfOver_of_isZero
     (f₂ : Y₂ ⟶ S') {K : D B S hS (pullback f₁ f₂)} (hK : IsZero K) :
     Dqc _ K ∧ IsPseudoCoherent _ K ∧ DbCoh _ K ∧ IsRelPerfOverFst f₁ f₂ K ∧
       IsRelPerfOverSnd f₁ f₂ K :=
-  ⟨Dqc_of_isZero hK, IsPseudoCoherent_of_isZero hK, DbCoh_of_isZero hK,
+  ⟨dqc_of_isZero hK, isPseudoCoherent_of_isZero hK, dbCoh_of_isZero hK,
     isRelativelyPerfect_of_isZero _ hK, isRelativelyPerfect_of_isZero _ hK⟩
 
 end

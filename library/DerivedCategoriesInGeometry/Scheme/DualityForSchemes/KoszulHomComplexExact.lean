@@ -67,10 +67,10 @@ theorem isKoszulRegular_germ [QuasiIso K.augmentation] (x : X) :
     Koszul.IsKoszulRegular fun k =>
       TopCat.Presheaf.germ Rc.obj (⊤ : Opens ↥X) x (Opens.mem_top x) (f k) := by
   intro i hi
-  obtain ⟨n, rfl⟩ : ∃ n, i = n + 1 := ⟨i - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, i = n + 1 := ⟨i - 1, by lia⟩
   have hex : K.chain.ExactAt ((n + 1 : ℕ) : ℤ) := by
     rw [HomologicalComplex.exactAt_iff_isZero_homology]
-    exact (HomologicalComplex.isZero_single_obj_homology _ _ _ _ (by omega)).of_iso
+    exact (HomologicalComplex.isZero_single_obj_homology _ _ _ _ (by lia)).of_iso
       (asIso (HomologicalComplex.homologyMap K.augmentation ((n + 1 : ℕ) : ℤ)))
   exact ((HomologicalComplex.exactAt_iff_isZero_homology _ _).mp
     ((exactAt_chain_natCast_iff K f hφ (n + 1)).mp hex x))
@@ -123,25 +123,31 @@ private theorem exists_stalkLin_d_eq_unit
   exact sign_comp_symm_comp _ _ _ _ _ hχ
 
 include hφ in
+/-- An element of the stalk of `𝓗om^k(K, O♯[0])` killed by the differential, read as a linear form,
+vanishes on the image of the Koszul differential. -/
+private theorem unitStalkEquiv_comp_comp_d_eq_zero (x : X) (k : ℕ)
+    (z : modStalk ((homComplex Rc K (unitMod Rc)).X k) x)
+    (hz : DCAG.RegularSequence.stalkLin
+      ((homComplex Rc K (unitMod Rc)).d k (k + 1)).val x z = 0) :
+    (unitStalkEquiv Rc x).toLinearMap ∘ₗ homComplexStalkEquiv Rc K (unitMod Rc) k x z ∘ₗ
+      Koszul.d (Koszul.seqDual fun k =>
+        TopCat.Presheaf.germ Rc.obj (⊤ : Opens ↥X) x (Opens.mem_top x) (f k)) k = 0 := by
+  have h1 := homComplexStalkEquiv_stalkLin_d Rc K f hφ (unitMod Rc) k x z
+  rw [hz, map_zero] at h1
+  have h2 : homComplexStalkEquiv Rc K (unitMod Rc) k x z ∘ₗ Koszul.d (Koszul.seqDual fun k =>
+      TopCat.Presheaf.germ Rc.obj (⊤ : Opens ↥X) x (Opens.mem_top x) (f k)) k = 0 := by
+    simpa only [smul_zero, inv_smul_smul] using
+      congrArg (fun g => ((((k : ℕ) : ℤ) + 1).negOnePow)⁻¹ • g) h1.symm
+  rw [h2, LinearMap.comp_zero]
+
+include hφ in
 /-- For a Koszul complex `K` of length `r` resolving the quotient, `𝓗om^•(K, O♯[0])` is exact in
 every degree `n < r`. -/
 theorem exactAt_homComplex_unit [QuasiIso K.augmentation] {n : ℕ} (hn : n < r) :
     (homComplex Rc K (unitMod Rc)).ExactAt n := by
   refine (exactAt_iff_forall_stalkAbFunctor_exactAt (Osharp := Rc) _ _).mpr fun x => ?_
   have hreg := isKoszulRegular_germ Rc K f hφ x
-  set dR := fun k => Koszul.d (Koszul.seqDual fun k =>
-    TopCat.Presheaf.germ Rc.obj (⊤ : Opens ↥X) x (Opens.mem_top x) (f k)) k with hdR
-  have hkill : ∀ (k : ℕ) (z : modStalk ((homComplex Rc K (unitMod Rc)).X k) x),
-      DCAG.RegularSequence.stalkLin ((homComplex Rc K (unitMod Rc)).d k (k + 1)).val x z = 0 →
-      (unitStalkEquiv Rc x).toLinearMap ∘ₗ homComplexStalkEquiv Rc K (unitMod Rc) k x z ∘ₗ
-        dR k = 0 := by
-    intro k z hz
-    have h1 := homComplexStalkEquiv_stalkLin_d Rc K f hφ (unitMod Rc) k x z
-    rw [hz, map_zero] at h1
-    have h2 : homComplexStalkEquiv Rc K (unitMod Rc) k x z ∘ₗ dR k = 0 := by
-      simpa only [smul_zero, inv_smul_smul] using
-        congrArg (fun g => ((((k : ℕ) : ℤ) + 1).negOnePow)⁻¹ • g) h1.symm
-    rw [h2, LinearMap.comp_zero]
+  have hkill := unitStalkEquiv_comp_comp_d_eq_zero Rc K f hφ x
   cases n with
   | zero =>
     rw [HomologicalComplex.exactAt_iff' _ (-1) ((0 : ℕ) : ℤ) (((0 : ℕ) : ℤ) + 1) (by simp)
@@ -247,6 +253,47 @@ abbrev homComplexQuotientMap :
     ((single (StructureSheafModules Rc) (ComplexShape.up ℤ) 0).map (koszulQuotientπ φ))
 
 include hφ in
+/-- An element of the stalk of `𝓗om^(b + 1)(K, O♯[0])` which the quotient map kills is a boundary,
+for `K` of length `b + 1`. -/
+private theorem exists_stalkLin_d_eq_of_quotientMap_eq_zero {b : ℕ} (hr : r = b + 1) (x : X)
+    (z : modStalk ((homComplex Rc K (unitMod Rc)).X ((b + 1 : ℕ) : ℤ)) x)
+    (hz : DCAG.RegularSequence.stalkLin
+      ((homComplexQuotientMap Rc φ K).f ((b + 1 : ℕ) : ℤ)).val x z = 0) :
+    ∃ y, DCAG.RegularSequence.stalkLin
+      ((homComplex Rc K (unitMod Rc)).d (b : ℤ) ((b : ℤ) + 1)).val x y = z := by
+  subst hr
+  have h1 := homComplexStalkEquiv_stalkLin_homMap Rc K (koszulQuotientπ φ) (b + 1) x z
+  rw [hz, map_zero] at h1
+  have hker : LinearMap.ker (quotientStalkMap Rc φ x) = Ideal.span (Set.range fun k =>
+      TopCat.Presheaf.germ Rc.obj (⊤ : Opens ↥X) x (Opens.mem_top x) (f k)) :=
+    (ker_quotientStalkMap Rc φ x).trans (stalkGermIdeal_eq_span Rc φ f hφ x)
+  have key := Koszul.exists_comp_d_eq_of_comp_eq_zero (R := ringStalk Rc x)
+    (M := modStalk (koszulQuotient.{u, u, u} φ) x)
+    (fun k => TopCat.Presheaf.germ Rc.obj (⊤ : Opens ↥X) x (Opens.mem_top x) (f k))
+    (quotientStalkMap Rc φ x) hker
+  have key2 := key ((unitStalkEquiv Rc x).toLinearMap ∘ₗ
+    homComplexStalkEquiv Rc K (unitMod Rc) (b + 1) x z)
+  have key3 := key2 (LinearMap.ext fun w =>
+    (congrArg (DCAG.RegularSequence.stalkLin (koszulQuotientπ φ).val x)
+      ((unitStalkEquiv Rc x).symm_apply_apply _)).trans (LinearMap.congr_fun h1.symm w))
+  exact KoszulChainData.exists_stalkLin_d_eq_unit Rc K f hφ b x z _ key3.choose_spec
+
+/-- The quotient map is surjective on the stalks of `𝓗om^(b + 1)(K, -)`. -/
+private theorem surjective_stalkLin_homComplexQuotientMap {b : ℕ} (x : X) :
+    Function.Surjective (DCAG.RegularSequence.stalkLin
+      ((homComplexQuotientMap Rc φ K).f ((b + 1 : ℕ) : ℤ)).val x) := by
+  intro z
+  obtain ⟨ψ, hψ⟩ := exists_comp_eq_of_surjective (quotientStalkMap_surjective Rc φ x)
+    (Koszul.stdBasis (R := ringStalk Rc x) r (b + 1))
+    (homComplexStalkEquiv Rc K (koszulQuotient.{u, u, u} φ) (b + 1) x z)
+  refine ⟨(homComplexStalkEquiv Rc K (unitMod Rc) (b + 1) x).symm
+    ((unitStalkEquiv Rc x).symm.toLinearMap ∘ₗ ψ), ?_⟩
+  apply (homComplexStalkEquiv Rc K (koszulQuotient.{u, u, u} φ) (b + 1) x).injective
+  refine (homComplexStalkEquiv_stalkLin_homMap Rc K (koszulQuotientπ φ) (b + 1) x _).trans ?_
+  rw [LinearEquiv.apply_symm_apply]
+  exact hψ
+
+include hφ in
 /-- In the top degree `r` the quotient map induces an isomorphism
 `Hʳ(𝓗om^•(K, O♯[0])) ≅ Hʳ(𝓗om^•(K, (O♯/I)[0]))`. -/
 theorem quasiIsoAt_homComplexQuotientMap {b : ℕ} (hr : r = b + 1) :
@@ -259,43 +306,17 @@ theorem quasiIsoAt_homComplexQuotientMap {b : ℕ} (hr : r = b + 1) :
   refine (ShortComplex.quasiIso_iff_of_zeros' _ ?_ ?_ ?_).mpr ⟨?_, ?_⟩
   · exact Functor.map_isZero (AlgebraicGeometry.SheafOfModules.stalkFunctor _ x)
       (isZero_homComplex_X_of_lt Rc φ K (unitMod Rc)
-        (n := ((b + 1 : ℕ) : ℤ) + 1) (by omega)) |>.eq_of_tgt _ _
+        (n := ((b + 1 : ℕ) : ℤ) + 1) (by lia)) |>.eq_of_tgt _ _
   · change (AlgebraicGeometry.SheafOfModules.stalkFunctor _ x).map
       ((homComplex Rc K (koszulQuotient.{u, u, u} φ)).d (b : ℤ) ((b : ℤ) + 1)) = 0
     rw [sheafHomComplex_d_eq_zero K (b : ℤ), Functor.map_zero]
   · exact Functor.map_isZero (AlgebraicGeometry.SheafOfModules.stalkFunctor _ x)
       (isZero_homComplex_X_of_lt Rc φ K (koszulQuotient.{u, u, u} φ)
-        (n := ((b + 1 : ℕ) : ℤ) + 1) (by omega)) |>.eq_of_tgt _ _
+        (n := ((b + 1 : ℕ) : ℤ) + 1) (by lia)) |>.eq_of_tgt _ _
   · rw [ShortComplex.moduleCat_exact_iff]
-    intro z hz
-    change DCAG.RegularSequence.stalkLin _ x z = 0 at hz
-    have h1 := homComplexStalkEquiv_stalkLin_homMap Rc K (koszulQuotientπ φ) (b + 1) x z
-    rw [hz, map_zero] at h1
-    have hker : LinearMap.ker (quotientStalkMap Rc φ x) = Ideal.span (Set.range fun k =>
-        TopCat.Presheaf.germ Rc.obj (⊤ : Opens ↥X) x (Opens.mem_top x) (f k)) :=
-      (ker_quotientStalkMap Rc φ x).trans (stalkGermIdeal_eq_span Rc φ f hφ x)
-    have key := Koszul.exists_comp_d_eq_of_comp_eq_zero (R := ringStalk Rc x)
-      (M := modStalk (koszulQuotient.{u, u, u} φ) x)
-      (fun k => TopCat.Presheaf.germ Rc.obj (⊤ : Opens ↥X) x (Opens.mem_top x) (f k))
-      (quotientStalkMap Rc φ x) hker
-    have key2 := key ((unitStalkEquiv Rc x).toLinearMap ∘ₗ
-      homComplexStalkEquiv Rc K (unitMod Rc) (b + 1) x z)
-    have key3 := key2 (LinearMap.ext fun w =>
-      (congrArg (DCAG.RegularSequence.stalkLin (koszulQuotientπ φ).val x)
-        ((unitStalkEquiv Rc x).symm_apply_apply _)).trans (LinearMap.congr_fun h1.symm w))
-    exact KoszulChainData.exists_stalkLin_d_eq_unit Rc K f hφ b x z _ key3.choose_spec
+    exact fun z hz ↦ exists_stalkLin_d_eq_of_quotientMap_eq_zero Rc φ f hφ K rfl x z hz
   · rw [ModuleCat.epi_iff_surjective]
-    intro z
-    change ∃ y, DCAG.RegularSequence.stalkLin _ x y = z
-    obtain ⟨ψ, hψ⟩ := exists_comp_eq_of_surjective (quotientStalkMap_surjective Rc φ x)
-      (Koszul.stdBasis (R := ringStalk Rc x) (b + 1) (b + 1))
-      (homComplexStalkEquiv Rc K (koszulQuotient.{u, u, u} φ) (b + 1) x z)
-    refine ⟨(homComplexStalkEquiv Rc K (unitMod Rc) (b + 1) x).symm
-      ((unitStalkEquiv Rc x).symm.toLinearMap ∘ₗ ψ), ?_⟩
-    apply (homComplexStalkEquiv Rc K (koszulQuotient.{u, u, u} φ) (b + 1) x).injective
-    refine (homComplexStalkEquiv_stalkLin_homMap Rc K (koszulQuotientπ φ) (b + 1) x _).trans ?_
-    rw [LinearEquiv.apply_symm_apply]
-    exact hψ
+    exact surjective_stalkLin_homComplexQuotientMap Rc φ K x
 
 end KoszulChainData
 

@@ -12,7 +12,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 public import Mathlib.RingTheory.Etale.Finite
 public import Preliminaries.ModulesOnSites.Sheaf.FreeSheafSections
 public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Divisors.PrincipalIdealFaithfullyFlatDescent
 public import SchemeTheory.PropertiesOfSchemes.FreeSections
 

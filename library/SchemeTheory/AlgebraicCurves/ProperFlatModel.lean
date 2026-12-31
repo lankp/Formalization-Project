@@ -113,7 +113,7 @@ theorem topologicalKrullDim_eq_add_of_isPullback_fromSpecResidueField {Y S C : S
   subst hs
   rw [topologicalKrullDim_eq_add_trdeg_of_isClosedMap f hf]
   congr 1
-  let : Algebra S.functionField Y.functionField := (functionFieldMap f).toAlgebra
+  let : Algebra S.functionField Y.functionField := f.functionFieldMap.hom.toAlgebra
   let : Algebra (S.residueField (f (genericPoint Y))) (Y.residueField (genericPoint Y)) :=
     (f.residueFieldMap (genericPoint Y)).hom.toAlgebra
   have h : Algebra.trdeg S.functionField Y.functionField =

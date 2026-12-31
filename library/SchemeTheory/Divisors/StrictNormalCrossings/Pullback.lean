@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CommutativeAlgebra.KrullDimension.SystemOfParameters.Regular
 public import SchemeTheory.Divisors.GenericFunctions.Units
 public import SchemeTheory.Divisors.RatCartier.Basic

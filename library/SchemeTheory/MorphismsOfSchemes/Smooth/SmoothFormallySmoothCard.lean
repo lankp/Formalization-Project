@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Smooth/SmoothFormallySmoothCard.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: names of modules; proofs.
 -/
 module
 
@@ -26,13 +26,10 @@ whose source and target mention no chart — but which is *produced* from a char
 and is a priori only characterized by its defining equation in that chart.
 
 This file proves that `θ` does not depend on the chart:
-`DCAG.Smooth.liftDiffDerivation_spec_chart_independent`. That is the single statement the
-implementation notes of `SchemeTheory.MorphismsOfSchemes.Smooth.CechTorsorAssembly` identify as
-all that stands between the available material and the Čech cocycle: the Čech differential
-compares, at a triple overlap, three pairwise differences formed in the charts attached to two
-different indices, and the two formed in one chart combine by
-`DCAG.Smooth.liftDiffDerivation_add`, so what is left over is exactly the comparison of two
-charts for one and the same pair of solutions.
+`DCAG.Smooth.liftDiffDerivation_spec_chart_independent`. The Čech differential compares, at a triple
+overlap, three pairwise differences formed in the charts attached to two different indices. The two
+formed in one chart combine by the cocycle identity, so what is left is the comparison of two charts
+for one and the same pair of solutions.
 
 ## Main results
 
@@ -87,32 +84,6 @@ Finally, the assembly is split into
 cost: a single `rw` against the defining equation of the restricted map, or a single declaration
 holding both halves of the assembly, exhausts the heartbeat budget, because every statement in
 sight carries its restriction-of-scalars instances in a `letI` block.
-
-### How the unrestricted Tag 02H6 is assembled
-
-**Tag 02H6 is proved and tagged**, as
-`DCAG.Smooth.smooth_iff_locallyOfFinitePresentation_and_formallySmooth` in
-`SchemeTheory.MorphismsOfSchemes.Smooth.SmoothFormallySmoothTag`. The account below
-names, in order, the inputs the
-assembly consumes, which is the clearest description of how this file is used.
-
-With chart independence available, the implication
-`Smooth f → DCAG.Smooth.FormallySmoothScheme f` — and with it the unrestricted [Stacks Project,
-Tag 02H6] — is the Čech assembly, all of whose inputs are available. Over the standard covering of
-`T'` furnished by `DCAG.Smooth.exists_fin_basicOpen_chart_lift`, which covers all of `T'` and
-exports a chart for each member, the pairwise differences of the local solutions are a family of
-elements of the localizations of the `Γ(T, ⊤)`-module `Γ(a^*Ω_{X/S}, ⊤) →ₗ[Γ(T, ⊤)] 𝒞_{T/T'}`
-identified by `DCAG.Smooth.isLocalizedModule_homLoc_basicOpen`, whose Čech restriction maps are
-restriction of sections by `DCAG.Smooth.homCompare_restrictₗ` and `DCAG.Smooth.homCompare_iso`.
-The cocycle identity at a triple overlap is `DCAG.Smooth.liftDiffDerivation_add` once
-all three differences have been moved into one chart, which is
-`DCAG.Smooth.liftDiffDerivation_spec_chart_independent` here together with
-`DCAG.Smooth.le_preimage_of_lift`. Then `DCAG.RingTheory.CechAcyclicity.cech_exact` at `p = 0`
-produces a 0-cochain, the `∃!` of `DCAG.Smooth.existsUnique_linearMap_of_leibniz_opensTop`
-converts each of its components back into a derivation in the chart of its member,
-`DCAG.Smooth.exists_lift_of_derivation` corrects the local solutions by those derivations,
-`DCAG.Smooth.eq_of_liftDiffDerivation_eq_zero` shows the corrected solutions agree on the
-overlaps and `DCAG.Smooth.exists_lift_of_isOpenCover` glues them.
 
 ## References
 
@@ -248,7 +219,6 @@ theorem liftDiffDerivation_spec_of_shrink {U' : T'.Opens} [IsAffine (U' : Scheme
 
 end ShrinkSpec
 
-
 /-- **The chart-local difference of two lifts does not depend on the affine open of the base.**
 The difference derivation of two solutions of a lifting problem in a chart `W` lying over two
 different affine opens `V` and `V₂` of `S` has the same values, both sides being elements of the
@@ -282,7 +252,6 @@ theorem liftDiffDerivation_base {X S T T' : Scheme.{u}} (f : X ⟶ S) {V V₂ : 
   let := isScalarTowerOfAppLEBase f a hWV hUW (RingHom.ker i.appTop.hom)
   let := isScalarTowerOfAppLEBase f a hWV₂ hUW (RingHom.ker i.appTop.hom)
   exact Subtype.ext (by rw [liftDiffDerivation_apply, liftDiffDerivation_apply])
-
 
 variable {X S T T' : Scheme.{u}} (f : X ⟶ S) {V : S.Opens} {W : X.Opens} [IsAffine T']
   {i : T ⟶ T'} (hi : Thickenings.IsFirstOrderThickening i) {a : T ⟶ X} {h : T' ⟶ S}
@@ -363,7 +332,6 @@ theorem conormalResLE_liftDiffDerivation {U' U'' : T'.Opens} [IsAffine (U' : Sch
   rw [conormalResLE_apply, liftDiffDerivation_apply, liftDiffDerivation_apply, map_sub,
     key b₁ hb₁ hb₁'', key b₂ hb₂ hb₂'']
 
-
 /-- **A solution of a lifting problem over a basic open is locally carried into a common affine
 refinement of two charts.** Let `T'` be affine, `c` a global section of `𝒪_{T'}` and
 `b₁ : D(c) ⟶ X` a morphism mapping `D(c)` into two opens `W` and `W₂` of `X` at once. Then there
@@ -411,7 +379,6 @@ theorem exists_basicOpen_refine_chart {X T' : Scheme.{u}} [IsAffine T']
       Subtype.ext ((Scheme.homOfLE_apply hle x).trans hyx.symm)
     rw [hbx]
     exact hy
-
 
 section Local
 
@@ -478,28 +445,7 @@ theorem liftDiffDerivation_spec_chart_local (hV : IsAffineOpen V) (hW : IsAffine
     ∀ b : Γ(X, W₂), θ (pullbackD f a W₂ hUW₂ b) =
       liftDiffDerivation f (isFirstOrderThickening_morphismRestrict hi U') hW₂V₂ hUWt₂ hV'₂
         hcomm hb₁f hb₂f hb₁a hb₂a hb₁₂ hb₂₂ b := by
-  let := algebraAppLE f hWV
-  let := algebraAppLE f hW₂V₂
-  let := algebraAppLE f (hW₃W.trans hWV)
-  let := algebraAppLE f (hW₃W₂.trans hW₂V₂)
   let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi U')
-  let := moduleOfAppLE ((i ⁻¹ᵁ U').ι ≫ a) hUWt (RingHom.ker (i ∣_ U').appTop.hom)
-  let := moduleOfAppLE ((i ⁻¹ᵁ U').ι ≫ a) hUWt₂ (RingHom.ker (i ∣_ U').appTop.hom)
-  let := moduleOfAppLE ((i ⁻¹ᵁ U').ι ≫ a) hUWt₃ (RingHom.ker (i ∣_ U').appTop.hom)
-  let := moduleOfAppLEBase f ((i ⁻¹ᵁ U').ι ≫ a) hWV hUWt (RingHom.ker (i ∣_ U').appTop.hom)
-  let := moduleOfAppLEBase f ((i ⁻¹ᵁ U').ι ≫ a) hW₂V₂ hUWt₂ (RingHom.ker (i ∣_ U').appTop.hom)
-  let := moduleOfAppLEBase f ((i ⁻¹ᵁ U').ι ≫ a) (hW₃W.trans hWV) hUWt₃
-    (RingHom.ker (i ∣_ U').appTop.hom)
-  let := moduleOfAppLEBase f ((i ⁻¹ᵁ U').ι ≫ a) (hW₃W₂.trans hW₂V₂) hUWt₃
-    (RingHom.ker (i ∣_ U').appTop.hom)
-  let := isScalarTowerOfAppLEBase f ((i ⁻¹ᵁ U').ι ≫ a) hWV hUWt
-    (RingHom.ker (i ∣_ U').appTop.hom)
-  let := isScalarTowerOfAppLEBase f ((i ⁻¹ᵁ U').ι ≫ a) hW₂V₂ hUWt₂
-    (RingHom.ker (i ∣_ U').appTop.hom)
-  let := isScalarTowerOfAppLEBase f ((i ⁻¹ᵁ U').ι ≫ a) (hW₃W.trans hWV) hUWt₃
-    (RingHom.ker (i ∣_ U').appTop.hom)
-  let := isScalarTowerOfAppLEBase f ((i ⁻¹ᵁ U').ι ≫ a) (hW₃W₂.trans hW₂V₂) hUWt₃
-    (RingHom.ker (i ∣_ U').appTop.hom)
   let := moduleOfTopIso (i ⁻¹ᵁ U') (RingHom.ker (i ∣_ U').appTop.hom)
   obtain ⟨θ₃, hθ₃, -⟩ := existsUnique_linearMap_liftDiffDerivation f hi
     (isAffine_preimage_of_isAffine hi U') hV hW₃ (hW₃W.trans hWV) hUW₃ hUWt₃ hV' hcomm
@@ -520,8 +466,143 @@ theorem liftDiffDerivation_spec_chart_local (hV : IsAffineOpen V) (hW : IsAffine
   exact liftDiffDerivation_spec_of_shrink f hi hW₃W₂ hW₂V₂ (hW₃W₂.trans hW₂V₂) hUW₂ hUW₃
     hUWt₂ hUWt₃ hV'₂ hcomm hb₁f hb₂f hb₁a hb₂a hb₁₂ hb₂₂ hb₁₃ hb₂₃ θ₃ hθ₃' b
 
-
 end Local
+
+/-! ### Local solutions of the lifting problem and their differences -/
+
+section LocalLift
+
+variable {X S T T' : Scheme.{u}} {f : X ⟶ S} {i : T ⟶ T'}
+  (hi : Thickenings.IsFirstOrderThickening i) {a : T ⟶ X} {h : T' ⟶ S}
+  {V : S.Opens} {W W₂ : X.Opens}
+
+/-- The morphism `b` solves the lifting problem over the open `U` of `T'` and maps into `W`. -/
+structure IsLocalLift (f : X ⟶ S) (i : T ⟶ T') (a : T ⟶ X) (h : T' ⟶ S) (W : X.Opens)
+    {U : T'.Opens} (b : (U : Scheme.{u}) ⟶ X) : Prop where
+  /-- The morphism `b` lies over `h`. -/
+  comp : b ≫ f = U.ι ≫ h
+  /-- The morphism `b` restricts to `a`. -/
+  restrict_comp : (i ∣_ U) ≫ b = (i ⁻¹ᵁ U).ι ≫ a
+  /-- The morphism `b` maps into `W`. -/
+  top_le : (⊤ : (U : Scheme.{u}).Opens) ≤ b ⁻¹ᵁ W
+
+namespace IsLocalLift
+
+variable {U U' : T'.Opens} {b b₂ : (U : Scheme.{u}) ⟶ X}
+
+/-- The restriction of a local solution to a smaller open is a local solution. -/
+theorem restrict (hb : IsLocalLift f i a h W b) (hU : U' ≤ U) :
+    IsLocalLift f i a h W (T'.homOfLE hU ≫ b) where
+  comp := by rw [Category.assoc, hb.comp, ← Category.assoc, Scheme.homOfLE_ι]
+  restrict_comp := by
+    rw [← Category.assoc, morphismRestrict_comp_homOfLE, Category.assoc, hb.restrict_comp,
+      ← Category.assoc, Scheme.homOfLE_ι]
+  top_le _ _ := hb.top_le (Set.mem_univ _)
+
+/-- Two solutions over one open map into the same opens of `X`. -/
+theorem chart (hi : Thickenings.IsFirstOrderThickening i) (hb : IsLocalLift f i a h W b)
+    (hb₂ : IsLocalLift f i a h W₂ b₂) :
+    IsLocalLift f i a h W₂ b where
+  comp := hb.comp
+  restrict_comp := hb.restrict_comp
+  top_le := le_preimage_of_lift (isFirstOrderThickening_morphismRestrict hi U).isThickening.2
+    hb₂.restrict_comp hb.restrict_comp hb₂.top_le
+
+/-- The restricted lifting problem commutes. -/
+theorem comm (hb : IsLocalLift f i a h W b) :
+    ((i ⁻¹ᵁ U).ι ≫ a) ≫ f = (i ∣_ U) ≫ (U.ι ≫ h) := by
+  rw [← hb.restrict_comp, Category.assoc, hb.comp]
+
+/-- The closed subscheme over `U` maps into `W`. -/
+theorem top_le_comp (hb : IsLocalLift f i a h W b) :
+    (⊤ : ((i ⁻¹ᵁ U : T.Opens) : Scheme.{u}).Opens) ≤ ((i ⁻¹ᵁ U).ι ≫ a) ⁻¹ᵁ W := by
+  rw [← hb.restrict_comp]
+  exact fun _ _ ↦ hb.top_le (Set.mem_univ _)
+
+/-- The inverse image of `U` is carried by `a` into `W`. -/
+theorem le_preimage (hb : IsLocalLift f i a h W b) : i ⁻¹ᵁ U ≤ a ⁻¹ᵁ W := fun y hy ↦
+  hb.top_le_comp (Set.mem_univ (⟨y, hy⟩ : ((i ⁻¹ᵁ U : T.Opens) : Scheme.{u})))
+
+/-- The open `U` lies over every open of `S` over which `W` lies. -/
+theorem top_le_base (hb : IsLocalLift f i a h W b) (hWV : W ≤ f ⁻¹ᵁ V) :
+    (⊤ : (U : Scheme.{u}).Opens) ≤ (U.ι ≫ h) ⁻¹ᵁ V := by
+  rw [← hb.comp]
+  exact fun _ hx ↦ hWV (hb.top_le hx)
+
+end IsLocalLift
+
+variable [IsAffine T'] {c c' : Γ(T', (⊤ : T'.Opens))}
+  {b₁ b₂ : ((T'.basicOpen c : T'.Opens) : Scheme.{u}) ⟶ X}
+
+/-- The linear maps from the sections of `a^*Ω_{X/S}` over the inverse image of `D(c)` to the
+conormal module of the thickening over `D(c)`. -/
+abbrev ConormalHom (f : X ⟶ S) (a : T ⟶ X) (hi : Thickenings.IsFirstOrderThickening i)
+    (c : Γ(T', (⊤ : T'.Opens))) : Type u :=
+  letI : IsAffine ((T'.basicOpen c : T'.Opens) : Scheme.{u}) :=
+    (isAffineOpen_top T').basicOpen c
+  letI := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c))
+  letI := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c) (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
+  Γ(pullbackCotangentSheaf f a, i ⁻¹ᵁ T'.basicOpen c) →ₗ[Γ(T, i ⁻¹ᵁ T'.basicOpen c)]
+    RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom
+
+/-- The group structure of the linear maps. -/
+noncomputable instance instAddCommGroupConormalHom : AddCommGroup (ConormalHom f a hi c) :=
+  letI : IsAffine ((T'.basicOpen c : T'.Opens) : Scheme.{u}) :=
+    (isAffineOpen_top T').basicOpen c
+  letI := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c))
+  letI := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c) (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
+  LinearMap.addCommGroup
+
+/-- The linear map `θ` induces the difference of the solutions `b₁` and `b₂` over the basic open
+`D(c)`, read in the chart `W`. -/
+def IsDiff (hWV : W ≤ f ⁻¹ᵁ V) (h₁ : IsLocalLift f i a h W b₁)
+    (h₂ : IsLocalLift f i a h W b₂)
+    (θ : ConormalHom f a hi c) : Prop :=
+  letI : IsAffine ((T'.basicOpen c : T'.Opens) : Scheme.{u}) :=
+    (isAffineOpen_top T').basicOpen c
+  letI := algebraAppLE f hWV
+  letI := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c))
+  letI := moduleOfAppLE ((i ⁻¹ᵁ T'.basicOpen c).ι ≫ a) h₁.top_le_comp
+    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
+  letI := moduleOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c).ι ≫ a) hWV h₁.top_le_comp
+    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
+  letI := isScalarTowerOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c).ι ≫ a) hWV h₁.top_le_comp
+    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
+  letI := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c) (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
+  ∀ bb : Γ(X, W), θ (pullbackD f a W h₁.le_preimage bb) =
+    liftDiffDerivation f (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c)) hWV
+      h₁.top_le_comp (h₁.top_le_base hWV) h₁.comm h₁.comp h₂.comp h₁.restrict_comp
+      h₂.restrict_comp h₁.top_le h₂.top_le bb
+
+/-- The linear map `ψ` over `D(c')` is the restriction of the linear map `θ` over `D(c)`. -/
+def IsRes (hcc' : T'.basicOpen c' ≤ T'.basicOpen c) (θ : ConormalHom f a hi c)
+    (ψ : ConormalHom f a hi c') : Prop :=
+  letI : IsAffine ((T'.basicOpen c : T'.Opens) : Scheme.{u}) :=
+    (isAffineOpen_top T').basicOpen c
+  letI : IsAffine ((T'.basicOpen c' : T'.Opens) : Scheme.{u}) :=
+    (isAffineOpen_top T').basicOpen c'
+  letI := moduleOfLE (pullbackCotangentSheaf f a)
+    (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx)
+  ∀ y, ψ (restrictₗ (pullbackCotangentSheaf f a)
+      (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx) y)
+    = conormalResLE hi hcc' (θ y)
+
+/-- A linear map which induces a difference of solutions over `D(c)` takes, after restriction to
+`D(c')`, the values of the difference of the restricted solutions. -/
+theorem IsDiff.restrict_self {hi} {hWV : W ≤ f ⁻¹ᵁ V} {h₁ : IsLocalLift f i a h W b₁}
+    {h₂ : IsLocalLift f i a h W b₂} {θ : ConormalHom f a hi c} (hθ : IsDiff hi hWV h₁ h₂ θ)
+    (hcc' : T'.basicOpen c' ≤ T'.basicOpen c) {ψ : ConormalHom f a hi c'}
+    (hψ : IsRes hi hcc' θ ψ) : IsDiff hi hWV (h₁.restrict hcc') (h₂.restrict hcc') ψ := fun bb ↦
+  (congrArg ψ (map_pullbackD f a W h₁.le_preimage (h₁.restrict hcc').le_preimage
+    (fun _ hx ↦ hcc' hx) bb)).symm.trans ((hψ _).trans ((congrArg (conormalResLE hi hcc')
+      (hθ bb)).trans (conormalResLE_liftDiffDerivation f hi hcc' hWV h₁.top_le_comp
+        (h₁.restrict hcc').top_le_comp (h₁.top_le_base hWV) ((h₁.restrict hcc').top_le_base hWV)
+        h₁.comm (h₁.restrict hcc').comm h₁.comp h₂.comp h₁.restrict_comp h₂.restrict_comp
+        h₁.top_le h₂.top_le (h₁.restrict hcc').comp (h₂.restrict hcc').comp
+        (h₁.restrict hcc').restrict_comp (h₂.restrict hcc').restrict_comp
+        (h₁.restrict hcc').top_le (h₂.restrict hcc').top_le bb)))
+
+end LocalLift
 
 section Independence
 
@@ -611,124 +692,30 @@ theorem conormalResLE_liftDiffDerivation_spec_chart [LocallyOfFinitePresentation
       conormalResLE hi hcc'
         (liftDiffDerivation f (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c))
           hW₂V₂ hUWt₂ hV'₂ hcomm hb₁f hb₂f hb₁a hb₂a hb₁₂ hb₂₂ b) := by
-  have : IsAffine ((T'.basicOpen c : T'.Opens) : Scheme.{u}) :=
-    (isAffineOpen_top T').basicOpen c
-  let := algebraAppLE f hWV
-  let := algebraAppLE f hW₂V₂
-  let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c))
-  let := moduleOfAppLE ((i ⁻¹ᵁ T'.basicOpen c).ι ≫ a) hUWt
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := moduleOfAppLE ((i ⁻¹ᵁ T'.basicOpen c).ι ≫ a) hUWt₂
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := moduleOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c).ι ≫ a) hWV hUWt
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := moduleOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c).ι ≫ a) hW₂V₂ hUWt₂
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := isScalarTowerOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c).ι ≫ a) hWV hUWt
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := isScalarTowerOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c).ι ≫ a) hW₂V₂ hUWt₂
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c) (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  intro b
+  let L₁ : IsLocalLift f i a h W b₁ := ⟨hb₁f, hb₁a, hb₁⟩
+  let L₂ : IsLocalLift f i a h W b₂ := ⟨hb₂f, hb₂a, hb₂⟩
+  let M₁ : IsLocalLift f i a h W₂ (T'.homOfLE hcc' ≫ b₁) :=
+    IsLocalLift.restrict ⟨hb₁f, hb₁a, hb₁₂⟩ hcc'
+  let M₂ : IsLocalLift f i a h W₂ (T'.homOfLE hcc' ≫ b₂) :=
+    IsLocalLift.restrict ⟨hb₂f, hb₂a, hb₂₂⟩ hcc'
+  let N₁ : IsLocalLift f i a h W₃ (T'.homOfLE hcc' ≫ b₁) := ⟨M₁.comp, M₁.restrict_comp, hb₁₃'⟩
+  obtain ⟨ψ, hψ⟩ : ∃ ψ, IsRes hi hcc' θ ψ := ⟨_, homCompare_restrictₗ f a hi c c' hcc' hd θ⟩
+  have hd₁ : IsDiff hi hWV (L₁.restrict hcc') (L₂.restrict hcc') ψ :=
+    IsDiff.restrict_self (h₁ := L₁) (h₂ := L₂) hθ hcc' hψ
   have : IsAffine ((T'.basicOpen c' : T'.Opens) : Scheme.{u}) :=
     (isAffineOpen_top T').basicOpen c'
-  have hpre : i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c := fun _ hx ↦ hcc' hx
-  have hsurj : Function.Surjective (i ∣_ T'.basicOpen c').base :=
-    (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c')).isThickening.2
-  have hbf : ∀ b : ((T'.basicOpen c : T'.Opens) : Scheme.{u}) ⟶ X,
-      b ≫ f = (T'.basicOpen c).ι ≫ h → (T'.homOfLE hcc' ≫ b) ≫ f = (T'.basicOpen c').ι ≫ h :=
-    fun b hbf ↦ by rw [Category.assoc, hbf, ← Category.assoc, Scheme.homOfLE_ι]
-  have hba : ∀ b : ((T'.basicOpen c : T'.Opens) : Scheme.{u}) ⟶ X,
-      (i ∣_ T'.basicOpen c) ≫ b = (i ⁻¹ᵁ T'.basicOpen c).ι ≫ a →
-        (i ∣_ T'.basicOpen c') ≫ (T'.homOfLE hcc' ≫ b) = (i ⁻¹ᵁ T'.basicOpen c').ι ≫ a :=
-    fun b hba ↦ by
-      rw [← Category.assoc, morphismRestrict_comp_homOfLE, Category.assoc, hba, ← Category.assoc,
-        Scheme.homOfLE_ι]
-  have hbW : ∀ (b : ((T'.basicOpen c : T'.Opens) : Scheme.{u}) ⟶ X) (W' : X.Opens),
-      (⊤ : ((T'.basicOpen c : T'.Opens) : Scheme.{u}).Opens) ≤ b ⁻¹ᵁ W' →
-        (⊤ : ((T'.basicOpen c' : T'.Opens) : Scheme.{u}).Opens) ≤ (T'.homOfLE hcc' ≫ b) ⁻¹ᵁ W' :=
-    fun b W' hb x _ ↦ hb (Set.mem_univ _)
-  have hb₁f'' := hbf b₁ hb₁f
-  have hb₂f'' := hbf b₂ hb₂f
-  have hb₁a'' := hba b₁ hb₁a
-  have hb₂a'' := hba b₂ hb₂a
-  have hb₁'' := hbW b₁ W hb₁
-  have hb₂'' := hbW b₂ W hb₂
-  have hb₁₂'' := hbW b₁ W₂ hb₁₂
-  have hb₂₂'' := hbW b₂ W₂ hb₂₂
-  have hb₁₃'' := hb₁₃'
-  have hb₂₃'' : (⊤ : ((T'.basicOpen c' : T'.Opens) : Scheme.{u}).Opens)
-      ≤ (T'.homOfLE hcc' ≫ b₂) ⁻¹ᵁ W₃ :=
-    le_preimage_of_lift hsurj hb₁a'' hb₂a'' hb₁₃''
-  have hV''' : ∀ V' : S.Opens, (⊤ : ((T'.basicOpen c : T'.Opens) : Scheme.{u}).Opens) ≤
-      ((T'.basicOpen c).ι ≫ h) ⁻¹ᵁ V' →
-        (⊤ : ((T'.basicOpen c' : T'.Opens) : Scheme.{u}).Opens) ≤
-          ((T'.basicOpen c').ι ≫ h) ⁻¹ᵁ V' :=
-    fun V' hV' x _ ↦
-      hV' (Set.mem_univ (⟨x.1, hcc' x.2⟩ : ((T'.basicOpen c : T'.Opens) : Scheme.{u})))
-  have hV'' := hV''' V hV'
-  have hV''₂ := hV''' V₂ hV'₂
-  have hcomm'' : ((i ⁻¹ᵁ T'.basicOpen c').ι ≫ a) ≫ f
-      = (i ∣_ T'.basicOpen c') ≫ ((T'.basicOpen c').ι ≫ h) := by
-    rw [← hb₁f'', ← Category.assoc, hb₁a'']
-  have hUWt''' : ∀ W' : X.Opens, (⊤ : ((T'.basicOpen c' : T'.Opens) : Scheme.{u}).Opens)
-      ≤ (T'.homOfLE hcc' ≫ b₁) ⁻¹ᵁ W' → (⊤ : ((i ⁻¹ᵁ T'.basicOpen c' : T.Opens) :
-        Scheme.{u}).Opens) ≤ ((i ⁻¹ᵁ T'.basicOpen c').ι ≫ a) ⁻¹ᵁ W' :=
-    fun W' hb x _ ↦ by
-      rw [← hb₁a'']
-      exact hb (Set.mem_univ _)
-  have hUWt'' := hUWt''' W hb₁''
-  have hUWt₂'' := hUWt''' W₂ hb₁₂''
-  have hUWt₃'' := hUWt''' W₃ hb₁₃''
-  have hUW'' : i ⁻¹ᵁ T'.basicOpen c' ≤ a ⁻¹ᵁ W := fun x hx ↦ hUW (hcc' hx)
-  have hUW₂'' : i ⁻¹ᵁ T'.basicOpen c' ≤ a ⁻¹ᵁ W₂ := fun x hx ↦ hUW₂ (hcc' hx)
-  have hUW₃'' : i ⁻¹ᵁ T'.basicOpen c' ≤ a ⁻¹ᵁ W₃ := fun x hx ↦
-    hUWt₃'' (Set.mem_univ (⟨x, hx⟩ : ((i ⁻¹ᵁ T'.basicOpen c' : T.Opens) : Scheme.{u})))
-  let := thickeningKerModule
-    (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c'))
-  let := moduleOfAppLE ((i ⁻¹ᵁ T'.basicOpen c').ι ≫ a) hUWt''
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := moduleOfAppLE ((i ⁻¹ᵁ T'.basicOpen c').ι ≫ a) hUWt₂''
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := moduleOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c').ι ≫ a) hWV hUWt''
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := moduleOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c').ι ≫ a) hW₂V₂ hUWt₂''
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := isScalarTowerOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c').ι ≫ a) hWV hUWt''
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := isScalarTowerOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c').ι ≫ a) hW₂V₂ hUWt₂''
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c')
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  have hres : ∀ (W' : X.Opens) (e : i ⁻¹ᵁ T'.basicOpen c ≤ a ⁻¹ᵁ W')
-      (e' : i ⁻¹ᵁ T'.basicOpen c' ≤ a ⁻¹ᵁ W') (y : Γ(X, W')),
-      restrictₗ (pullbackCotangentSheaf f a) hpre (pullbackD f a W' e y)
-        = pullbackD f a W' e' y := fun W' e e' y ↦ map_pullbackD f a W' e e' hpre y
-  obtain ⟨θ'', hθ''⟩ : ∃ ψ : Γ(pullbackCotangentSheaf f a, i ⁻¹ᵁ T'.basicOpen c')
-      →ₗ[Γ(T, i ⁻¹ᵁ T'.basicOpen c')]
-        RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom,
-      ∀ y, ψ (restrictₗ (pullbackCotangentSheaf f a) hpre y) = conormalResLE hi hcc' (θ y) :=
-    ⟨_, homCompare_restrictₗ f a hi c c' hcc' hd θ⟩
-  have hstep : ∀ (W' : X.Opens) (e : i ⁻¹ᵁ T'.basicOpen c ≤ a ⁻¹ᵁ W')
-      (e' : i ⁻¹ᵁ T'.basicOpen c' ≤ a ⁻¹ᵁ W') (y : Γ(X, W')),
-      θ'' (pullbackD f a W' e' y) = conormalResLE hi hcc' (θ (pullbackD f a W' e y)) :=
-    fun W' e e' y ↦ (congrArg θ'' (hres W' e e' y)).symm.trans (hθ'' (pullbackD f a W' e y))
-  have hspecW : ∀ b' : Γ(X, W), θ'' (pullbackD f a W hUW'' b')
-      = liftDiffDerivation f (isFirstOrderThickening_morphismRestrict hi
-          (T'.basicOpen c')) hWV hUWt'' hV'' hcomm'' hb₁f'' hb₂f'' hb₁a'' hb₂a''
-          hb₁'' hb₂'' b' := fun b' ↦
-    (hstep W hUW hUW'' b').trans
-      ((congrArg (fun z ↦ conormalResLE hi hcc' z) (hθ b')).trans
-        (conormalResLE_liftDiffDerivation f hi hcc' hWV hUWt hUWt'' hV' hV'' hcomm hcomm''
-          hb₁f hb₂f hb₁a hb₂a hb₁ hb₂ hb₁f'' hb₂f'' hb₁a'' hb₂a'' hb₁'' hb₂'' b'))
-  refine (hstep W₂ hUW₂ hUW₂'' b).symm.trans ((?_ : θ'' (pullbackD f a W₂ hUW₂'' b) = _).trans
-    (conormalResLE_liftDiffDerivation f hi hcc' hW₂V₂ hUWt₂ hUWt₂'' hV'₂ hV''₂ hcomm hcomm''
-      hb₁f hb₂f hb₁a hb₂a hb₁₂ hb₂₂ hb₁f'' hb₂f'' hb₁a'' hb₂a'' hb₁₂'' hb₂₂'' b).symm)
-  exact liftDiffDerivation_spec_chart_local f hi hV hW hW₃aff hWV hW₂V₂ hW₃W hW₃W₂ hUW''
-    hUW₂'' hUW₃'' hUWt'' hUWt₂'' hUWt₃'' hV'' hV''₂ hcomm'' hb₁f'' hb₂f'' hb₁a'' hb₂a''
-    hb₁'' hb₂'' hb₁₂'' hb₂₂'' hb₁₃'' hb₂₃'' θ'' hspecW b
-
-
+  have hd₂ : IsDiff hi hW₂V₂ M₁ M₂ ψ := liftDiffDerivation_spec_chart_local f hi hV hW hW₃aff hWV
+    hW₂V₂ hW₃W hW₃W₂ (L₁.restrict hcc').le_preimage M₁.le_preimage N₁.le_preimage
+    (L₁.restrict hcc').top_le_comp M₁.top_le_comp N₁.top_le_comp
+    ((L₁.restrict hcc').top_le_base hWV) (M₁.top_le_base hW₂V₂) M₁.comm M₁.comp M₂.comp
+    M₁.restrict_comp M₂.restrict_comp (L₁.restrict hcc').top_le (L₂.restrict hcc').top_le M₁.top_le
+    M₂.top_le N₁.top_le ((L₂.restrict hcc').chart hi N₁).top_le ψ hd₁
+  intro b
+  refine (hψ _).symm.trans ((congrArg ψ (map_pullbackD f a W₂ hUW₂ M₁.le_preimage
+    (fun _ hx ↦ hcc' hx) b)).trans ((hd₂ b).trans ?_))
+  exact (conormalResLE_liftDiffDerivation f hi hcc' hW₂V₂ hUWt₂ M₁.top_le_comp hV'₂
+    (M₁.top_le_base hW₂V₂) hcomm M₁.comm hb₁f hb₂f hb₁a hb₂a hb₁₂ hb₂₂ M₁.comp M₂.comp
+    M₁.restrict_comp M₂.restrict_comp M₁.top_le M₂.top_le b).symm
 
 /-- **Chart independence of the chart-local difference of two lifts.** Let `f : X ⟶ S` be locally
 of finite presentation, let `i : T ⟶ T'` be a first-order thickening with `T'` affine and let

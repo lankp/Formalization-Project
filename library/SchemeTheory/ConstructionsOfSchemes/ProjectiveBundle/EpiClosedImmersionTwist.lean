@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveBundle/EpiClosedImmersionTwist.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: names of modules and proofs.
 -/
 module
 
@@ -151,9 +151,7 @@ theorem symGradedMapOfEpi_chart (x' : X) :
         U) 1 ((Scheme.Modules.symmetricAlgebraGen X F').val.app (op U) z)) ?_
     refine Eq.trans ?_ (congrArg (F'.val.map (homOfLE (le_rfl : U ≤ (𝟙 X) ⁻¹ᵁ U)).op)
       (DCAG.Chow.GenuineChern.homEquiv_pullbackId_comp_apply u U x)).symm
-    change _ = F'.presheaf.map (𝟙 (op U)) _
-    rw [CategoryTheory.Functor.map_id]
-    rfl
+    exact (ConcreteCategory.congr_hom (F'.presheaf.map_id (op U)) _).symm
 
 /-- **The comparison of the tautological twists on the `SheafGradedAlgebra` substrate** along the
 morphism induced by `Sym(u)`: `DCAG.Chow.GenuineChern.twistPullbackIso` at `γ = 𝟙 X`. -/

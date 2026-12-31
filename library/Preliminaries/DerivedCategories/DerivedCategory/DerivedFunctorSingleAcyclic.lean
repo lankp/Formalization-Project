@@ -53,8 +53,8 @@ lemma homologyFunctor_map_singleUnit_app (X : A) :
           (homologyFunctor B 0).map
             ((Functor.isoWhiskerRight (DerivedCategory.singleFunctorIsoCompQh A 0) Rw).inv.app
               X) := by
-  simp only [singleUnit, NatTrans.comp_app, Functor.map_comp, singleUnitHomology_app]
-  rfl
+  rw [singleUnitHomology_app, singleUnit]
+  exact (Functor.map_comp _ _ _).trans (congrArg (_ ≫ ·) (Functor.map_comp _ _ _))
 
 variable [Rw.CommShift ℤ] [Rw.IsTriangulated]
   [Rw.IsRightDerivedFunctor α (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))]

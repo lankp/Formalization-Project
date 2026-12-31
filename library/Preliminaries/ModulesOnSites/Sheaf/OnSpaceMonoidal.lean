@@ -215,8 +215,7 @@ noncomputable def sheafModuleTensorStruct :
     MonoidalCategoryStruct (sheafModuleTransportCategory X) where
   tensorObj A B := ULift.up ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
     (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u})).obj (A.down)).obj (B.down)))
-  whiskerLeft A {B C} f :=
-    sheafModuleLiftHom X ((sheafModuleTensorCompareIso X A.down B.down).inv ≫
+  whiskerLeft A {B C} f := sheafModuleLiftHom X ((sheafModuleTensorCompareIso X A.down B.down).inv ≫
       A.down ◁ sheafModuleUnliftHom X f ≫ (sheafModuleTensorCompareIso X A.down C.down).hom)
   whiskerRight {A B} f C :=
     sheafModuleLiftHom X ((sheafModuleTensorCompareIso X A.down C.down).inv ≫
@@ -226,8 +225,7 @@ noncomputable def sheafModuleTensorStruct :
       (sheafModuleUnliftHom X f ⊗ₘ sheafModuleUnliftHom X g) ≫
       (sheafModuleTensorCompareIso X A'.down B'.down).hom)
   tensorUnit := ULift.up (𝟙_ (SheafOfModules.{u} (structureSheafRing X)))
-  associator A B C := sheafModuleLiftIso X <|
-    ((sheafModuleTensorCompareIso X
+  associator A B C := sheafModuleLiftIso X <| ((sheafModuleTensorCompareIso X
         ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u})).obj (A.down)).obj
             (B.down))) C.down).symm ≪≫
@@ -236,15 +234,12 @@ noncomputable def sheafModuleTensorStruct :
       ((Iso.refl A.down ⊗ᵢ sheafModuleTensorCompareIso X B.down C.down) ≪≫
         sheafModuleTensorCompareIso X A.down
           ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-            (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u})).obj (B.down)).obj
-              (C.down))))
+            (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u})).obj (B.down)).obj (C.down))))
   leftUnitor A := sheafModuleLiftIso X <|
-    ((sheafModuleTensorCompareIso X (𝟙_ (SheafOfModules.{u} (structureSheafRing X)))
-          A.down).symm ≪≫
+    ((sheafModuleTensorCompareIso X (𝟙_ (SheafOfModules.{u} (structureSheafRing X))) A.down).symm ≪≫
         ((Iso.refl (𝟙_ (SheafOfModules.{u} (structureSheafRing X)))).symm ⊗ᵢ
           Iso.refl A.down)) ≪≫ λ_ A.down
-  rightUnitor A := sheafModuleLiftIso X <|
-    ((sheafModuleTensorCompareIso X A.down
+  rightUnitor A := sheafModuleLiftIso X <| ((sheafModuleTensorCompareIso X A.down
           (𝟙_ (SheafOfModules.{u} (structureSheafRing X)))).symm ≪≫
         (Iso.refl A.down ⊗ᵢ
           (Iso.refl (𝟙_ (SheafOfModules.{u} (structureSheafRing X)))).symm)) ≪≫ ρ_ A.down
@@ -415,8 +410,8 @@ private theorem sheafModuleUnitIso_hom :
       (asIso ((PresheafOfModules.sheafificationAdjunction
         (𝟙 (structureSheafRing X).obj)).counit.app
           (SheafOfModules.unit (structureSheafRing X)))).hom = _
-  rw [CategoryTheory.Functor.map_id, Category.id_comp]
-  rfl
+  rw [CategoryTheory.Functor.map_id]
+  simp [Category.id_comp]
 
 /-- The structure morphism of the unit from the localized category is the identity. -/
 private theorem localizedForget_epsilon_id :
@@ -484,8 +479,7 @@ private theorem inv_app_apply_of_hom_app_apply {A B : SheafOfModules.{u} (struct
     (h : (e.hom.val.app U).hom x = y) : (e.inv.val.app U).hom y = x := by
   subst h
   refine (sheaf_comp_app_apply X e.hom e.inv U x).symm.trans ?_
-  rw [e.hom_inv_id]
-  rfl
+  exact ConcreteCategory.congr_hom (congrArg (fun φ ↦ φ.val.app _) e.hom_inv_id) _
 
 /-- The value of a composition of three morphisms on a section. -/
 theorem sheaf_comp3_app_apply_of {A B C D : SheafOfModules.{u} (structureSheafRing X)}
@@ -508,8 +502,8 @@ private theorem mu_app_tmul (A B : SheafOfModules.{u} (structureSheafRing X))
     ((Functor.LaxMonoidal.μ (sheafModuleForget X) A B).app U).hom
         (a ⊗ₜ[X.presheaf.obj U] b) =
       tensorObjTmul X A B U a b := by
-  rw [monoidal_forget_mu]
-  rfl
+  have h := monoidal_forget_mu X A B
+  exact congrArg (fun φ ↦ (φ.app U).hom (a ⊗ₜ[X.presheaf.obj U] b)) h
 
 /-- The associativity of a lax monoidal functor on `(a ⊗ b) ⊗ c`. -/
 private theorem laxAssoc_tmul_of (PA PB PC : PresheafOfModules.{u} (O X))

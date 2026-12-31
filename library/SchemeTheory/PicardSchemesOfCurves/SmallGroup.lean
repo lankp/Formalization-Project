@@ -8,7 +8,6 @@ declarations that this library does not need; docstrings and proofs.
 module
 
 public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Mathlib.Algebra.Group.TransferInstance
 public import Preliminaries.ModulesOnSites.Picard.EssentiallySmall.Invertible
 public import SchemeTheory.PicardSchemesOfCurves.GaloisDescent.Pullback

@@ -25,16 +25,7 @@ degree-`n` cohomology of `Φ(A[-n])` with `F A`:
   `F(H ⁿ(A[-n]))`, and then apply `F` to
   `DerivedCategory.singleFunctorCompHomologyFunctorIso`.
 
-**They agree**, and that is what this file proves.  Neither this library nor Mathlib asserted it:
-the library carries four copies of "an exact functor commutes with `H ⁿ`", identified with one
-another in `Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomologyCompIso`, and
-Mathlib carries the single-functor comparison together with its degree-`0` factorisation
-`CategoryTheory.Functor.mapDerivedCategoryFactors_inv_app_mapDerivedCategorySingleFunctor_hom_app`;
-nothing related the two families.
-
-The statement is what a diagram chase needs in order to carry a morphism out of a bottom
-cohomology object across an exact functor, which is why it is stated here rather than beside the
-comparisons it is about: `DCAG.BottomHomologyEdge.mapDerivedCategory_edge` is its one consumer.
+This file proves that they agree.
 
 ## Main results
 
@@ -71,8 +62,7 @@ composites are definitionally equal in several spellings each — `K.homology n`
 written three ways — and in a goal containing one, `rw` reports that the target is not
 type-correct and finds nothing to do.  `comp_map_cancel` and `assemble` are therefore stated at
 variable categories, where every rewrite is immediate, and applied with `exact`, which works up
-to default transparency.  This is the device of
-`DCAG.Perfect.AbelianSupportedEndoModelFactors.assoc_of_head`, used there for the same reason.
+to default transparency.
 For the same reason several short steps are written as `Eq.trans` of `congrArg` rather than as
 rewrites.
 
@@ -173,9 +163,8 @@ private lemma homologyπ_rhs :
         F.map (singleObjXSelf c j A).hom := by
   have hmap : ((((single C₁ c j).obj A).sc j).mapHomologyIso F).hom =
       ((singleData c j A).map F).homologyIso.hom ≫
-        F.map (singleData c j A).homologyIso.inv := by
-    rw [(singleData c j A).mapHomologyIso_eq F]
-    rfl
+        F.map (singleData c j A).homologyIso.inv :=
+    congrArg Iso.hom ((singleData c j A).mapHomologyIso_eq F)
   rw [hmap]
   exact comp_map_cancel F _ _ _ _ _ _ (singleDataMap_homologyIso_hom F c j A)
     (singleData_homologyIso_inv_comp c j A)

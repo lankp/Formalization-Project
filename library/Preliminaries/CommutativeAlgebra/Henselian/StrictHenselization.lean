@@ -8,6 +8,7 @@ this library needs; names of modules.
 module
 
 public import Preliminaries.CommutativeAlgebra.Henselian.EtaleLifting.IndEtale
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Functoriality of the strict henselization
@@ -177,8 +178,8 @@ variable {R : Type u} {Rsh : Type v} {Ssh : Type w} [CommRing R] [CommRing Rsh] 
 open CategoryTheory IsLocalRing in
 /-- Let `Rsh` be a local, ind-étale `R`-algebra, `Ssh` a henselian local `R`-algebra and `φ` a map
 of their residue fields over `R`. This is the map of `R`-algebras `Rsh → Ssh` that induces `φ`; it
-is local and unique. See also [EGA, IV 18.8.8.1], [EGA, IV 18.8.8]. -/
-@[stacks 04GU, no_expose]
+is local and unique. See also [EGA, IV 18.8.8]. -/
+@[stacks 04GU, no_expose, ega "IV 18.8.8.1" "existence of A^hs->B"]
 noncomputable def HenselianLocalRing.indEtaleAlgHomOfResidue
     (hind : (CommAlgCat.etale.{max u v} R).ind.{max u v}
       (CommAlgCat.of R (ULift.{u} Rsh)))
@@ -190,8 +191,8 @@ noncomputable def HenselianLocalRing.indEtaleAlgHomOfResidue
 
 open CategoryTheory IsLocalRing in
 /-- `HenselianLocalRing.indEtaleAlgHomOfResidue` induces `φ` on residue fields. See also
-[EGA, IV 18.8.4], [EGA, IV 18.8.8.1]. -/
-@[stacks 04GU]
+[EGA, IV 18.8.4]. -/
+@[stacks 04GU, ega "IV 18.8.8.1" "induces \\psi on residues"]
 theorem HenselianLocalRing.comp_residue_indEtaleAlgHomOfResidue
     (hind : (CommAlgCat.etale.{max u v} R).ind.{max u v}
       (CommAlgCat.of R (ULift.{u} Rsh)))
@@ -204,9 +205,8 @@ theorem HenselianLocalRing.comp_residue_indEtaleAlgHomOfResidue
   DCAG.StrictHenselization.Functoriality.comp_residue_map hind φ hφ
 
 open CategoryTheory IsLocalRing in
-/-- `HenselianLocalRing.indEtaleAlgHomOfResidue` is a local ring map. See also
-[EGA, IV 18.8.8.1]. -/
-@[stacks 04GU]
+/-- `HenselianLocalRing.indEtaleAlgHomOfResidue` is a local ring map. -/
+@[stacks 04GU, ega "IV 18.8.8.1" "locality of A^hs->B"]
 theorem HenselianLocalRing.isLocalHom_indEtaleAlgHomOfResidue
     (hind : (CommAlgCat.etale.{max u v} R).ind.{max u v}
       (CommAlgCat.of R (ULift.{u} Rsh)))
@@ -218,8 +218,8 @@ theorem HenselianLocalRing.isLocalHom_indEtaleAlgHomOfResidue
 
 open CategoryTheory IsLocalRing in
 /-- `HenselianLocalRing.indEtaleAlgHomOfResidue` is the only local `R`-algebra map `Rsh → Ssh`
-inducing `φ` on residue fields. See also [EGA, IV 18.8.8.1]. -/
-@[stacks 04GU "uniqueness of `indEtaleAlgHomOfResidue`"]
+inducing `φ` on residue fields. -/
+@[stacks 04GU "uniqueness of `indEtaleAlgHomOfResidue`", ega "IV 18.8.8.1" "uniqueness of A^hs->B"]
 theorem HenselianLocalRing.indEtaleAlgHomOfResidue_unique
     (hind : (CommAlgCat.etale.{max u v} R).ind.{max u v}
       (CommAlgCat.of R (ULift.{u} Rsh)))

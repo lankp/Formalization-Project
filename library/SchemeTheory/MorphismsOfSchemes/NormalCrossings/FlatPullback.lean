@@ -7,7 +7,6 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 module
 
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import Preliminaries.ModulesOnSites.Sheaf.Abelian

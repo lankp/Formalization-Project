@@ -24,7 +24,6 @@ public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
 public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
 public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 import Preliminaries.HomologicalAlgebra.Homology.QuasiIso
 import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
 

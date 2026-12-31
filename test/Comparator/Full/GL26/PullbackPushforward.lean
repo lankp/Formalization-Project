@@ -100,7 +100,6 @@ open CategoryTheory.MonoidalCategory CategoryTheory.Functor
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -119,7 +118,7 @@ theorem lem_spacey_Lipman_Hashimoto_closed (X : Sp B S hS) :
             (adj : (curriedTensor (Dqc X.obj).FullSubcategory).flip.obj E ⊣ H),
             letI := adj.rightAdjointCommShift ℤ
             H.IsTriangulated :=
-  ⟨Dqc_isTriangulated X.obj, tensorQc_isTriangulated, tensorQcRight_isTriangulated, fun E ↦
+  ⟨Dqc_isTriangulated X.obj, instIsTriangulatedTensorQc, instIsTriangulatedTensorQcRight, fun E ↦
     ⟨(tensorQcRightQcHomAdj (coheratorAdj X.obj X.property.1 X.property.2) E).isLeftAdjoint,
       fun adj ↦ isTriangulated_of_tensorQcRight_adjunction adj⟩⟩
 
@@ -177,7 +176,7 @@ theorem lem_spacey_Lipman_Hashimoto_triangulated :
     fun X ↦ ⟨dqcRestriction_pullId_hom_commShift X, dqc_pushId_hom_commShift X⟩⟩
 
 /-- **Lemma 2.13**, the pseudofunctors are monoidal, by
-`DCAG.Mates.dqcPullPushData_isMonoidal` and
+`DCAG.Mates.isMonoidal_dqcPullPushData` and
 `DCAG.Mates.pullQcBraided`. -/
 theorem lem_spacey_Lipman_Hashimoto_monoidal :
     letI (X : Sp B S hS) := monoidalDqc X.obj
@@ -197,8 +196,8 @@ theorem lem_spacey_Lipman_Hashimoto_monoidal :
         NatTrans.IsMonoidal (pullIdQc X).hom ∧ NatTrans.IsMonoidal (pushIdQc X).hom :=
   ⟨fun f E F ↦
       ⟨DCAG.BaseChange.pullQcMonoidal_δ_hom f.hom E F, (pullQcBraided f.hom).braided E F⟩,
-    dqcPullPushData_isMonoidal.2.2.2.2,
-    fun f g ↦ ⟨dqcPullPushData_isMonoidal.2.1 f g, dqcPullPushData_isMonoidal.2.2.2.1 f g⟩,
-    fun X ↦ ⟨dqcPullPushData_isMonoidal.1 X, dqcPullPushData_isMonoidal.2.2.1 X⟩⟩
+    isMonoidal_dqcPullPushData.2.2.2.2,
+    fun f g ↦ ⟨isMonoidal_dqcPullPushData.2.1 f g, isMonoidal_dqcPullPushData.2.2.2.1 f g⟩,
+    fun X ↦ ⟨isMonoidal_dqcPullPushData.1 X, isMonoidal_dqcPullPushData.2.2.1 X⟩⟩
 
 end GL26

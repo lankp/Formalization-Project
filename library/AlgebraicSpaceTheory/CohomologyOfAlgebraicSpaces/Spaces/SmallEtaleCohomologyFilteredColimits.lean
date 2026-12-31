@@ -602,8 +602,16 @@ private lemma isIso_colimit_post_rightDerived_spacesGlobalSections
       (Sheaf.ΓNatIsoSheafSections (SpacesEtale.topology B S hS X)
         Ab.{u + 1} (SpacesEtale.isTerminalFinal B S hS X)) p)
 
-set_option maxHeartbeats 1000000 in
--- elaborating the dense-subsite comparison of the small étale site with the spaces étale site
+/-- Abelian sheaves with values one universe up on the small étale site of `X` have a functor of
+global sections: it is the right adjoint of the constant sheaf functor. -/
+instance hasGlobalSectionsFunctor_smallEtale_succ (B : BigFppfSite.{u}) (S : Scheme.{u})
+    (hS : B.Contains S) (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
+    HasGlobalSectionsFunctor (SmallEtale.topology B S hS X) Ab.{u + 1} :=
+  have : HasLimitsOfSize.{u, u + 1} Ab.{u + 1} := inferInstance
+  have : HasLimitsOfShape (SmallEtale B S hS X)ᵒᵖ Ab.{u + 1} :=
+    HasLimitsOfSize.has_limits_of_shape _
+  hasGlobalSectionsFunctor_of_hasLimitsOfShape _ _
+
 /-- Let `X` be a quasi-compact and quasi-separated algebraic space and `F` a filtered diagram of
 abelian sheaves on the small étale site of `X`. The morphism `colim H^p(X, F_i) ⟶ H^p(X, colim F_i)`
 is an isomorphism. -/
@@ -626,6 +634,10 @@ theorem isIso_colimit_post_rightDerived_globalSections
       (SpacesEtale.topology B S hS Xalg) := comparisonFunctor_isDenseSubsite B S hS Xalg
   have : (Sheaf.Γ (SmallEtale.topology B S hS X) Ab.{u + 1}).Additive :=
     smallEtaleGamma_additive B S hS X
+  have : HasLimitsOfSize.{u, u + 1} Ab.{u + 1} := inferInstance
+  have (Y : (SpacesEtale B S hS Xalg)ᵒᵖ) :
+      HasLimitsOfShape (StructuredArrow Y (comparisonFunctor B S hS Xalg).op) Ab.{u + 1} :=
+    HasLimitsOfSize.has_limits_of_shape _
   open DCAG.Cohomology.ColimitsOfCohomology in
   exact isIso_colimit_post_rightDerived_globalSections_of_isDenseSubsite
     (SmallEtale.topology B S hS X) (SpacesEtale.topology B S hS Xalg)

@@ -143,9 +143,9 @@ theorem restrictDer_iso_singleFunctor_unit_of_homology_concentrated
     fun k hk => (isZero_overFunctor_obj_of_forall_eq_zero (h0 k hk)).of_iso
       ((DerivedCategory.homologyFunctorFactors _ k).app F ≪≫ restrictComplexHomologyIso E W k)
   have : (DerivedCategory.Q.obj F).IsGE n :=
-    ((DerivedCategory.Q.obj F).isGE_iff n).2 fun i hi => hz i (by omega)
+    ((DerivedCategory.Q.obj F).isGE_iff n).2 fun i hi => hz i (by lia)
   have : (DerivedCategory.Q.obj F).IsLE n :=
-    ((DerivedCategory.Q.obj F).isLE_iff n).2 fun i hi => hz i (by omega)
+    ((DerivedCategory.Q.obj F).isLE_iff n).2 fun i hi => hz i (by lia)
   obtain ⟨A, ⟨eA⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE
     (DerivedCategory.Q.obj F) n
   let eA' : A ≅ SheafOfModules.unit _ :=
@@ -228,7 +228,7 @@ theorem exists_covering_restrictDer_iso_shift_of_biduality (hX : IsLocallyRinged
     (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W)) 0).obj
       (SheafOfModules.unit _)
   let eS : (DerivedCategory.singleFunctor _ n).obj (SheafOfModules.unit _) ≅ O₀⟦-n⟧ :=
-    (((DerivedCategory.singleFunctors _).shiftIso (-n) n 0 (by omega)).app _).symm
+    (((DerivedCategory.singleFunctors _).shiftIso (-n) n 0 (neg_add_cancel n)).app _).symm
   refine ⟨-(-n), ⟨(restrictDer X W).mapIso e ≪≫ derivedHomRestrictionIso X W R K ≪≫
     ((derivedSheafHomBifunctor (X.over W)).mapIso (eR ≪≫ eS).symm.op).app _ ≪≫
     derivedSheafHomSourceShiftIso (X.over W) O₀ _ (-n) ≪≫

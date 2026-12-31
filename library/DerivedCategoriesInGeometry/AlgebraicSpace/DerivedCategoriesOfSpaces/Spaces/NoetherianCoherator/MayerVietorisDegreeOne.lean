@@ -38,8 +38,6 @@ Then `R¹h_* G = 0`.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace CategoryTheory.Functor

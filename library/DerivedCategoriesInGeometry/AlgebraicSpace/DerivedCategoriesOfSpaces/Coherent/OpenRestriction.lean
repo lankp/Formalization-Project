@@ -54,7 +54,6 @@ namespace DCAG.AlgebraicSpace
 open DerivedCategoryB (derivedCategoryB derivedCategoryBBounded IsBounded)
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] isGrothendieckAbelian_modules hasExactColimitsOfShape_nat_modules
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback

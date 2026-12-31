@@ -23,7 +23,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
 public import Preliminaries.ModulesOnSites.Sheaf.SheafificationHomology
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
 public import Preliminaries.ModulesOnSites.Sheaf.UngradedAlgebras
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.CohomologyOfSchemes.AlgebraicGeometry.Cohomology.UniformVanishing.Basic
 public import SchemeTheory.CohomologyOfSchemes.Coherent.AffineDiagonal
 public import SchemeTheory.CohomologyOfSchemes.CoherentDevissage.Ideals

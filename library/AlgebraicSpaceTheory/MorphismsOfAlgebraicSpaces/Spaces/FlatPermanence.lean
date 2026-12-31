@@ -8,7 +8,6 @@ revised.
 module
 
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBaseChange

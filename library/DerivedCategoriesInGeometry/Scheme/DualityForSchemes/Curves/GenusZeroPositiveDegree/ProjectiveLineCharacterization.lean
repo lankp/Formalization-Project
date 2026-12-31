@@ -11,7 +11,6 @@ module
 public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.StructureSheaf
 public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
 public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Homotopy
 public import SchemeTheory.AlgebraicCurves.GenusCurve.RiemannRoch
 public import SchemeTheory.AlgebraicCurves.GenusZeroPositiveDegree.PlaneConic

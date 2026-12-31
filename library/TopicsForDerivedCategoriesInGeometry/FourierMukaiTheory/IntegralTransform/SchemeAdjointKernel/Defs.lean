@@ -30,7 +30,6 @@ namespace DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- A complex $E$ with quasi-coherent cohomology on a scheme $Y$ is *relatively perfect* over $X$,
 for a morphism $f \colon Y \to X$, if $E \otimes^{\mathbf{L}} \mathbf{L}f^*A$ is bounded with

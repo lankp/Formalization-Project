@@ -24,7 +24,7 @@ there is a canonical morphism `Q(f_* K) ⟶ Rf_*(Q K)`. It is compatible with th
 ## Main results
 
 *
-`DCAG.Cohomology.CupProductAndDerivedPushforwardOnRingedSpaces.derivedCounit_pushforwardComparisonQ`:
+`Cohomology.CupProductAndDerivedPushforwardOnRingedSpaces.derivedCounit_pushforwardComparisonQ`:
 the compatibility with the counits.
 
 ## References

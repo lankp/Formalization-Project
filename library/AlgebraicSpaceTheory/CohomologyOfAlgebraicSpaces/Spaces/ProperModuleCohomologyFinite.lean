@@ -59,8 +59,6 @@ section Finite
 
 open CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance 5000] enoughInjectives_modules
@@ -116,8 +114,6 @@ end Finite
 section General
 
 open CategoryTheory.Limits Opposite DCAG.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B} {S : Scheme.{u}} {hS : B.Contains S} (V : BigFppfOver B S hS)
 
@@ -176,8 +172,6 @@ end General
 section ProperFinite
 
 open CategoryTheory.Limits Opposite DCAG.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {A B hA} (V : BigFppfOver B (Spec (.of A)) hA)
 

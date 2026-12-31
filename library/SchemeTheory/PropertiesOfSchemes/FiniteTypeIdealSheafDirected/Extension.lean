@@ -7,7 +7,6 @@ this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.PropertiesOfSchemes.FiniteTypeIdealSheafDirected.Capture
 public import SchemeTheory.PropertiesOfSchemes.FiniteTypeIdealSheafDirected.Operations
 

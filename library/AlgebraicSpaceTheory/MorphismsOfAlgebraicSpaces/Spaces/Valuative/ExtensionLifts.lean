@@ -16,7 +16,6 @@ public import SchemeTheory.Descent.GermSourceAndTarget.Flat
 public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation

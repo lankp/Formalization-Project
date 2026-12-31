@@ -21,7 +21,6 @@ public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Divisors.AssociatedPoints.Basic
 public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
 public import SchemeTheory.Divisors.AssociatedPoints.Reduced

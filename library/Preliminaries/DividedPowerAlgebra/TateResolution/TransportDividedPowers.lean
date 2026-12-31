@@ -75,18 +75,15 @@ noncomputable def DividedPowerStructure.transport (γ : DividedPowerStructure �
   dpow n y := e (γ.dpow n (e.symm y))
   dpow_null hy := by
     rw [γ.dpow_null fun h ↦ hy ((mem_positiveEvenPart_equiv_iff 𝒜 ℬ e he _).mpr h), map_zero]
-  dpow_zero hy := by
-    rw [γ.dpow_zero ((mem_positiveEvenPart_equiv_iff 𝒜 ℬ e he _).mp hy), map_one]
+  dpow_zero hy := by rw [γ.dpow_zero ((mem_positiveEvenPart_equiv_iff 𝒜 ℬ e he _).mp hy), map_one]
   dpow_one hy := by
     rw [γ.dpow_one ((mem_positiveEvenPart_equiv_iff 𝒜 ℬ e he _).mp hy), e.apply_symm_apply]
   dpow_mem hn hy := by
-    refine (mem_positiveEvenPart_equiv_iff 𝒜 ℬ e he _).mpr ?_
-    rw [e.symm_apply_apply]
+    rw [mem_positiveEvenPart_equiv_iff 𝒜 ℬ e he, e.symm_apply_apply]
     exact γ.dpow_mem hn ((mem_positiveEvenPart_equiv_iff 𝒜 ℬ e he _).mp hy)
   dpow_mem_grade hn hy hyg := by
     refine (he _ _).mp (γ.dpow_mem_grade hn
-      ((mem_positiveEvenPart_equiv_iff 𝒜 ℬ e he _).mp hy) ?_)
-    refine (he _ _).mpr ?_
+      ((mem_positiveEvenPart_equiv_iff 𝒜 ℬ e he _).mp hy) ((he _ _).mpr ?_))
     rwa [e.apply_symm_apply]
   dpow_mul hy := by
     rw [← map_mul, γ.dpow_mul ((mem_positiveEvenPart_equiv_iff 𝒜 ℬ e he _).mp hy), map_mul,

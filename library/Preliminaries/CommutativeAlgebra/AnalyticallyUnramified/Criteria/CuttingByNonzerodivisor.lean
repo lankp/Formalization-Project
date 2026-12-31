@@ -244,7 +244,7 @@ private theorem exists_isDomain_localization_atPrime_of_mem_associatedPrimes {R 
 /-! ### The divisibility step -/
 
 private theorem smul_quotientMk_eq_zero {R : Type*} [CommRing R]
-    [IsNoetherianRing R] [IsLocalRing R] {x : R} (y : AdicCompletion (maximalIdeal R) R)
+    [IsLocalRing R] {x : R} (y : AdicCompletion (maximalIdeal R) R)
     (q : Ideal (AdicCompletion (maximalIdeal R) R)) [q.IsPrime] (s : ↥q.primeCompl)
     (hs : ↑s * y = 0) :
     (s : AdicCompletion (maximalIdeal R) R) •

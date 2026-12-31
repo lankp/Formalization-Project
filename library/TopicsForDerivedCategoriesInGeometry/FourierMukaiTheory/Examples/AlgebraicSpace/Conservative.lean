@@ -60,7 +60,6 @@ open ZeroObject
 open DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -70,7 +69,7 @@ theorem nonVacuity_faithfullyFlat (X : AlgebraicSpaces B S hS) :
     IsFlatHom (𝟙 X) ∧ IsSurjective B S hS (𝟙 X : X ⟶ X).hom ∧
       Dqc X (0 : D B S hS X) :=
   ⟨AlgebraicGeometry.Space.isFlat_of_isSmooth B S hS _ (isSmooth_id B S hS X.2), isSurjective_id X,
-    Dqc_of_isZero (isZero_zero _)⟩
+    dqc_of_isZero (isZero_zero _)⟩
 
 /-- **Non-vacuity of condition (3) of Lemma 2.15**: `𝟙 X` is smooth and surjective. -/
 theorem nonVacuity_tfae_isZero_pull (X : AlgebraicSpaces B S hS) :
@@ -90,7 +89,7 @@ theorem nonVacuity_isZero_of_isZero_push_of_factorization (X : AlgebraicSpaces B
       IsAffineHom B S hS (𝟙 X : X ⟶ X).hom ∧ Dqc X (0 : D B S hS X) := by
   have : IsIso (𝟙 X : X ⟶ X).hom := (inferInstance : IsIso (𝟙 X.1))
   exact ⟨Space.isOpenImmersion_of_isIso B S hS _, Space.isQuasiCompact_of_isIso B S hS _,
-    isAffineHom_id X.1, Dqc_of_isZero (isZero_zero _)⟩
+    isAffineHom_id X.1, dqc_of_isZero (isZero_zero _)⟩
 
 variable (B S hS) in
 /-- **Non-vacuity of `isZero_of_isZero_push_of_isQuasiAffineHom`** (Lemma 3.2): for an affine
@@ -103,7 +102,7 @@ theorem nonVacuity_isZero_of_isZero_push_of_isQuasiAffineHom (T₀ : BigFppfOver
       IsQuasiSeparatedSpace (Space.representedSpace T₀) ∧
       Dqc (Space.representedSpace T₀) (0 : D B S hS (Space.representedSpace T₀)) :=
   have h := nonVacuity_affine_univ T₀ hT₀
-  ⟨isQuasiAffineHom_id _, h.1, h.2.1, Dqc_of_isZero (isZero_zero _)⟩
+  ⟨isQuasiAffineHom_id _, h.1, h.2.1, dqc_of_isZero (isZero_zero _)⟩
 
 /-- The base `S` is an algebraic space to which all of the above applies. -/
 example :

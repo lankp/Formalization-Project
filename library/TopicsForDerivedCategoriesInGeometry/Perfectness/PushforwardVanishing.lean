@@ -44,7 +44,6 @@ open DCAG.BaseChange DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] SmallEtale.instHasSheafify
   SmallEtale.instWEqualsLocallyBijective
 

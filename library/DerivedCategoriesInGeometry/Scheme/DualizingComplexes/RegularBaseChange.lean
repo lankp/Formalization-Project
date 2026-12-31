@@ -8,7 +8,6 @@ module
 public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
 public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Dualizing.Gorenstein
 public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDuality
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic

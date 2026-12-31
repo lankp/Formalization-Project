@@ -51,7 +51,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- A functor that is fully faithful on a full subcategory is injective on the morphisms between its
 objects. -/

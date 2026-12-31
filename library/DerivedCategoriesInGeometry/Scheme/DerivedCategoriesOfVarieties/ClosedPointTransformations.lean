@@ -135,7 +135,7 @@ section Curve
 variable {k : Type u} [Field k] (X : Over (Spec (.of k))) [IsProper X.hom] [Smooth X.hom]
 
 /-- A proper scheme over a field is Noetherian. -/
-instance isNoetherian_left_of_isProper : IsNoetherian X.left :=
+instance instIsNoetherianLeftOfIsProper : IsNoetherian X.left :=
   isNoetherian_of_locallyOfFiniteType X.hom
 
 /-- The spaces `Hom(𝒪_x, 𝒪_x[n])` are finite-dimensional. -/

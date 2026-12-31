@@ -18,8 +18,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Represente
 open CategoryTheory Limits Opposite TensorProduct DCAG.Cohomology.SiteModules
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

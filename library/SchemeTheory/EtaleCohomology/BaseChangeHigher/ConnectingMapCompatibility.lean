@@ -10,7 +10,6 @@ module
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseChangeMap
 public import Preliminaries.DerivedCategories.ConnectingMorphismNatTrans
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BaseChangeCondition
 import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
 import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic

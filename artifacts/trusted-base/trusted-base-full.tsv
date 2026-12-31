@@ -446,7 +446,7 @@ Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalars	def	Mod
 Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalars	def	ModuleCat.tensorLeftIsoExtendRestrictScalars	-
 Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalars	def	ModuleCat.tensorLeftIsoExtendRestrictScalarsApp	-
 Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalarsBaseChange	def	ModuleCat.extendScalarsTensorLeftIso	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalarsBaseChange	def	ModuleCat.mulLeftHom	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.MulLeftHom	def	ModuleCat.mulLeftHom	-
 Preliminaries.CommutativeAlgebra.CategoryOfModules.RetractTensor	def	ModuleCat.retractExtendIso	-
 Preliminaries.CommutativeAlgebra.CategoryOfModules.RetractTensor	def	ModuleCat.retractTensorComplexIso	-
 Preliminaries.CommutativeAlgebra.CategoryOfModules.RetractTensor	def	ModuleCat.retractTensorIso	-
@@ -766,7 +766,6 @@ Preliminaries.MoreOnAlgebra.Koszul.Tensor.Defs	def	DerivedCategory.Koszul.ι	-
 Preliminaries.MoreOnAlgebra.Koszul.Tensor.Defs	def	DerivedCategory.Koszul.ι._f	-
 Preliminaries.MoreOnAlgebra.Koszul.Tensor.Defs	def	DerivedCategory.Koszul.π	-
 Preliminaries.MoreOnAlgebra.Koszul.Tensor.Defs	def	DerivedCategory.Koszul.π._f	-
-Preliminaries.MoreOnAlgebra.Resolution.AlternatingResolution	def	ModuleCat.mulEnd	-
 Preliminaries.MoreOnAlgebra.Resolution.BarResolution	def	ModuleCat.barProjectiveResolution	-
 Preliminaries.MoreOnAlgebra.Resolution.BarResolution	def	ModuleCat.barResolution	-
 Preliminaries.MoreOnAlgebra.Resolution.BarResolution	def	ModuleCat.barResolutionAugmentation	-
@@ -868,7 +867,6 @@ SchemeTheory.MorphismsOfSchemes.KummerCover.Defs	def	AlgebraicGeometry.kummerCov
 SchemeTheory.MorphismsOfSchemes.LocalCompleteIntersection.Defs	def	AlgebraicGeometry.Scheme.IsLocalCompleteIntersection	-
 SchemeTheory.MorphismsOfSchemes.LocalCompleteIntersection.Defs	def	AlgebraicGeometry.Scheme.IsLocalCompleteIntersectionOver	-
 SchemeTheory.MorphismsOfSchemes.LocalCompleteIntersection.Defs	def	AlgebraicGeometry.Scheme.residueFieldAlgebraOfStalkStructureMap	-
-SchemeTheory.MorphismsOfSchemes.LocalCompleteIntersection.Defs	def	AlgebraicGeometry.Scheme.stalkStructureMap	-
 SchemeTheory.MorphismsOfSchemes.MaximallyDominating	constructor	AlgebraicGeometry.IsMaximallyDominating.mk	-
 SchemeTheory.MorphismsOfSchemes.MaximallyDominating	inductive	AlgebraicGeometry.IsMaximallyDominating	-
 SchemeTheory.MorphismsOfSchemes.NormalizationIn.Defs	def	AlgebraicGeometry.Scheme.Hom.functionFieldPullback	-
@@ -1497,7 +1495,6 @@ TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.Shea
 TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.SheafExt	def	DCAG.CompleteIntersection.tildeDerivedGlobalSectionsRestrictIso	-
 TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.SheafExtAction	def	DCAG.CompleteIntersection.sheafExtChartSMul	-
 TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.SheafExtBaseChange	def	DCAG.CompleteIntersection.derivedSectionsChartBaseChange	-
-TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.SheafExtCocycle	def	DCAG.CompleteIntersection.restrictComplex	-
 TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.SheafExtCocycleSections	def	DCAG.CompleteIntersection.sectionsChart	-
 TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.SheafExtCocycleSections	def	DCAG.CompleteIntersection.sectionsChartRestrict	-
 TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.SheafExtCocycleSections	def	DCAG.CompleteIntersection.sectionsComplex	-

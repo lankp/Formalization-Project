@@ -107,7 +107,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.InternalHomSiteEquivalence
 public import Preliminaries.ModulesOnSites.Sheaf.IteratedSlice
 public import Preliminaries.ModulesOnSites.Sites.OverMapComp
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction.Transport
 public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetTransport
 public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
@@ -154,8 +153,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

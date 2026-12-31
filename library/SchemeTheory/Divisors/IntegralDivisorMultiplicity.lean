@@ -39,7 +39,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
 public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.DirectSumToPi
 public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.FlatCompletion
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.ModuleRlimTensorLimit

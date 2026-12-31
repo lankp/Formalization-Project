@@ -23,8 +23,8 @@ shifts in `X`.
 
 ## Main results
 
-* `CategoryTheory.Functor.commShift_commShiftIso_hom`,
-  `CategoryTheory.Functor.commShift_flipObjShiftIso`: the two compatibilities.
+* `CategoryTheory.Functor.instCommShiftCommShiftIsoHom`,
+  `CategoryTheory.Functor.instCommShiftFlipObjShiftIso`: the two compatibilities.
 -/
 
 @[expose] public noncomputable section
@@ -45,7 +45,7 @@ variable [Preadditive C₁] [∀ n : ℤ, (shiftFunctor C₁ n).Additive]
 
 /-- **The isomorphism `H (X⟦n⟧) ≅ (H X)⟦n⟧` commutes with the shifts in `X`**, for the structure on
 the shift by `n` with the sign `(-1)^(m * n)`. -/
-instance commShift_commShiftIso_hom (H : C₁ ⥤ D) [H.Additive] [H.CommShift ℤ] (n : ℤ) :
+instance instCommShiftCommShiftIsoHom (H : C₁ ⥤ D) [H.Additive] [H.CommShift ℤ] (n : ℤ) :
     NatTrans.CommShift (H.commShiftIso n).hom ℤ where
   shift_comm m := by
     ext X
@@ -80,7 +80,7 @@ theorem flipObjShiftIso_inv_app (G : C₁ ⥤ C₂ ⥤ D) [G.CommShift₂Int] (Y
 
 /-- **The isomorphism `G (X, Y⟦n⟧) ≅ (G (X, Y))⟦n⟧` commutes with the shifts in `X`**, for the
 structure on the shift by `n` with the sign `(-1)^(m * n)`. -/
-instance commShift_flipObjShiftIso (G : C₁ ⥤ C₂ ⥤ D) [G.CommShift₂Int] (Y : C₂) (n : ℤ) :
+instance instCommShiftFlipObjShiftIso (G : C₁ ⥤ C₂ ⥤ D) [G.CommShift₂Int] (Y : C₂) (n : ℤ) :
     NatTrans.CommShift (flipObjShiftIso G Y n).hom ℤ where
   shift_comm m := by
     ext X

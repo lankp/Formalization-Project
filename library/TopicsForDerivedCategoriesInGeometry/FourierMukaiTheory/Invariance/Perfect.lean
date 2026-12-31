@@ -58,7 +58,6 @@ open DCAG.CategoricalPreliminaries DCAG.Perfectness
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -100,7 +99,7 @@ then `Hom(Lx^*E, 𝒪[n]) = 0` for `n ≥ -i`, by the adjunction `Lx^* ⊣ Rx_*`
 theorem hom_pull_structureDerived_shift_eq_zero (x : Representative X) (E : D B S hS X) {i : ℤ}
     (hi : ∀ t : ℤ, t ≤ i → ∀ g : E⟦t⟧ ⟶ (push x.hom).obj (structureDerived x.space), g = 0) {n : ℤ}
     (hn : -i ≤ n) (g : (pull x.hom).obj E ⟶ (structureDerived x.space)⟦n⟧) : g = 0 := by
-  have := push_isTriangulated x.hom
+  have := instIsTriangulatedPush x.hom
   have hadd : (push x.hom).Additive := Functor.IsTriangulated.instAdditive _
   have hz : ∀ M : D B S hS x.space, (push x.hom).map (0 : M ⟶ structureDerived x.space) = 0 :=
     fun M ↦ by

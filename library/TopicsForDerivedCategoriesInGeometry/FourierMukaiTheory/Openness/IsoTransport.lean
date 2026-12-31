@@ -48,7 +48,7 @@ kernels").
 
 * `dqc_pull_iso_iff`: `Le^*` preserves and reflects `D_qc`; `dbCoh_pull_iso`: it preserves
   `D^b_coh`.
-* `fFOrEquivOn_spanTransform_iff`: consequently "fully faithful (an equivalence) on `D_qc`, on
+* `ffOrEquivOn_spanTransform_iff`: consequently "fully faithful (an equivalence) on `D_qc`, on
   `D^b_coh`" is invariant under isomorphisms of spans.
 
 ## References
@@ -70,7 +70,6 @@ open DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -107,7 +106,7 @@ theorem isSurjective_of_iso : IsSurjective B S hS e.hom.hom := by
 /-- `Le^*` preserves and reflects `D_qc` (Stacks 08F4). -/
 theorem dqc_pull_iso_iff (E : D B S hS Y) :
     Dqc X ((pull e.hom).obj E) ↔ Dqc Y E :=
-  have : (Dqc Y).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc Y
+  have : (Dqc Y).IsClosedUnderIsomorphisms := AlgebraicSpace.instIsClosedUnderIsomorphismsDqc Y
   ⟨fun h ↦ (Dqc Y).prop_of_iso (pullInvPullIso e E)
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS e.inv _ h),
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS e.hom E⟩
@@ -185,7 +184,7 @@ spans**: in the situation of `spanTransformIso`, for a family `P` of full subcat
 `D(𝒪_X)` stable under isomorphisms and under `Le^*` for isomorphisms `e` (e.g. `D_qc`, `D^b_coh`),
 if `Φ_K` restricts to a fully faithful functor (resp. an equivalence) `P(A₁) → P(A₂)`, then
 `Φ'_{K'}` restricts to one `P(A₁') → P(A₂')`. -/
-theorem fFOrEquivOn_spanTransform_of_iso (equiv : Bool)
+theorem ffOrEquivOn_spanTransform_of_iso (equiv : Bool)
     (P : ∀ X : AlgebraicSpaces B S hS, ObjectProperty (D B S hS X))
     (hPiso : ∀ X, (P X).IsClosedUnderIsomorphisms)
     (hP : ∀ {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y) (E : D B S hS Y), P Y E →
@@ -197,14 +196,14 @@ theorem fFOrEquivOn_spanTransform_of_iso (equiv : Bool)
     (h : FFOrEquivOn equiv (P A₁) (P A₂) (spanTransform p q K)) :
     FFOrEquivOn equiv (P A₁') (P A₂') (spanTransform p' q' K') := by
   have := hPiso A₂'
-  exact fFOrEquivOn_conj equiv (pull φ₁.inv) (pull φ₂.hom)
+  exact ffOrEquivOn_conj equiv (pull φ₁.inv) (pull φ₂.hom)
     (spanTransformIso p q K p' q' K' φ₁ φ₂ ψ hp hq κ) (fun X hX ↦ hP φ₁.symm X hX)
     (fun X hX ↦ ⟨_, hP φ₁ X hX, ⟨(pullInvPullIso φ₁ X).symm⟩⟩) (fun Y hY ↦ hP φ₂ Y hY)
     (fun Y' hY' ↦ ⟨_, hP φ₂.symm Y' hY', ⟨(pullPullInvIso φ₂ Y').symm⟩⟩) h
 
 /-- **Invariance under isomorphisms of spans**, both directions
-(`fFOrEquivOn_spanTransform_of_iso` for the span isomorphism and its inverse). -/
-theorem fFOrEquivOn_spanTransform_iff (equiv : Bool)
+(`ffOrEquivOn_spanTransform_of_iso` for the span isomorphism and its inverse). -/
+theorem ffOrEquivOn_spanTransform_iff (equiv : Bool)
     (P : ∀ X : AlgebraicSpaces B S hS, ObjectProperty (D B S hS X))
     (hPiso : ∀ X, (P X).IsClosedUnderIsomorphisms)
     (hP : ∀ {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y) (E : D B S hS Y), P Y E →
@@ -215,13 +214,13 @@ theorem fFOrEquivOn_spanTransform_iff (equiv : Bool)
     (κ : K' ≅ (pull ψ.hom).obj K) :
     FFOrEquivOn equiv (P A₁') (P A₂') (spanTransform p' q' K') ↔
       FFOrEquivOn equiv (P A₁) (P A₂) (spanTransform p q K) :=
-  ⟨fFOrEquivOn_spanTransform_of_iso equiv P hPiso hP p' q' K' p q K φ₁.symm φ₂.symm ψ.symm
+  ⟨ffOrEquivOn_spanTransform_of_iso equiv P hPiso hP p' q' K' p q K φ₁.symm φ₂.symm ψ.symm
       (by rw [Iso.symm_hom, Iso.symm_hom, Iso.comp_inv_eq, Category.assoc, hp,
         Iso.inv_hom_id_assoc])
       (by rw [Iso.symm_hom, Iso.symm_hom, Iso.comp_inv_eq, Category.assoc, hq,
         Iso.inv_hom_id_assoc])
       ((pullInvPullIso ψ K).symm ≪≫ (pull ψ.inv).mapIso κ.symm),
-    fFOrEquivOn_spanTransform_of_iso equiv P hPiso hP p q K p' q' K' φ₁ φ₂ ψ hp hq κ⟩
+    ffOrEquivOn_spanTransform_of_iso equiv P hPiso hP p q K p' q' K' φ₁ φ₂ ψ hp hq κ⟩
 
 end Span
 

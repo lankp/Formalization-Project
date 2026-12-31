@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Defs
 public import Preliminaries.Tags.Attribute
@@ -62,7 +61,7 @@ theorem isBirationalHom_schemeSpaceMap_of_bijective_functionFieldMap (ψ : V ⟶
     [_root_.AlgebraicGeometry.IsIntegral ((BigFppfOver.toScheme B S hS).obj T)]
     [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map ψ)]
     [IsDominant ((BigFppfOver.toScheme B S hS).map ψ)]
-    (h : Function.Bijective (functionFieldMap ((BigFppfOver.toScheme B S hS).map ψ))) :
+    (h : Function.Bijective ((BigFppfOver.toScheme B S hS).map ψ).functionFieldMap.hom) :
     IsBirationalHom (schemeSpaceMap ψ) :=
   (isBirationalHom_schemeSpaceMap_iff ψ).2 (isBirational_of_bijective_functionFieldMap _ h)
 

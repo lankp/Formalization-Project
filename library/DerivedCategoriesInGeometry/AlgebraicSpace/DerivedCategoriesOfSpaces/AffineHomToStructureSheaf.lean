@@ -43,8 +43,6 @@ attribute [-instance] modules_abelian
 -- `max ?v ?w =?= u`.
 attribute [-instance] SheafOfModules.hasBinBiprod
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat

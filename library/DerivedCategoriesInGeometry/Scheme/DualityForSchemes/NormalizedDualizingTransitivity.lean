@@ -23,8 +23,8 @@ parameter here.
 
 * `DCAG.Duality.IsShriekable`: separated morphisms of finite type with Noetherian target.
 * `DCAG.Duality.IsFiniteTypeOverNoetherian`: schemes of finite type over a Noetherian base.
-* `DCAG.Duality.UpperShriek`: functors `f^!` for shriekable `f`, with composition isomorphisms that
-  are associative.
+* `DCAG.Duality.UpperShriek`: functors `f^!` for shriekable `f`, with composition isomorphisms and
+  a unit `(𝟙_X)^! ≅ 𝟭` that are associative and unital.
 * `DCAG.Duality.UpperShriek.restrictLocalIso`: restriction of an isomorphism `K|_U ≅ (U → S)^!
   ω_S^•` to a smaller open.
 
@@ -157,7 +157,8 @@ variable (𝒟 : Scheme.{u} → Type v) [∀ X : Scheme.{u}, Category.{v'} (𝒟
 
 /-- An *upper shriek formalism* on a family of categories `𝒟` indexed by schemes: a functor `f^! : 𝒟
 Y ⥤ 𝒟 X` for every shriekable `f : X ⟶ Y`, an isomorphism `k^! ≅ f^! ∘ g^!` for every factorization
-`k = g ∘ f`, and their associativity ([Stacks, Tag 0A9Y], [Stacks, Tag 0ATX], [Stacks, Tag 0ATY]).
+`k = g ∘ f` and an isomorphism `(𝟙_X)^! ≅ 𝟭`, with the associativity and the two unit laws of a
+pseudo-functor ([Stacks, Tag 0A9Y], [Stacks, Tag 0ATX], [Stacks, Tag 0ATY]).
 The factorization is an equation, so that associativity needs no transport along the associativity
 of composition. -/
 structure UpperShriek where
@@ -179,6 +180,20 @@ structure UpperShriek where
         (shriek f hf).map ((factorIso egh hg hh hgh).hom.app K) =
       (factorIso ek hfg hh hk).hom.app K ≫
         (factorIso efg hf hg hfg).hom.app ((shriek h hh).obj K)
+  /-- The unit `(𝟙_X)^! ≅ 𝟭`. -/
+  unitIso (X : Scheme.{u}) (h : IsShriekable (𝟙 X)) : shriek (𝟙 X) h ≅ 𝟭 (𝒟 X)
+  /-- The left unit law: the comparison for `g = g ∘ 𝟙_X`, followed by the unit at `g^! K`, is the
+  identity of `g^! K`. -/
+  factorIso_id_comp {X Y : Scheme.{u}} {g : X ⟶ Y} (h : IsShriekable (𝟙 X)) (hg : IsShriekable g)
+    (K : 𝒟 Y) :
+    (factorIso (Category.id_comp g) h hg hg).hom.app K ≫
+      (unitIso X h).hom.app ((shriek g hg).obj K) = 𝟙 _
+  /-- The right unit law: the comparison for `f = 𝟙_Y ∘ f`, followed by `f^!` of the unit at `K`,
+  is the identity of `f^! K`. -/
+  factorIso_comp_id {X Y : Scheme.{u}} {f : X ⟶ Y} (hf : IsShriekable f) (h : IsShriekable (𝟙 Y))
+    (K : 𝒟 Y) :
+    (factorIso (Category.comp_id f) hf h hf).hom.app K ≫
+      (shriek f hf).map ((unitIso Y h).hom.app K) = 𝟙 _
 
 /-- A finite covering of `X` by opens which are separated and of finite type over the base
 `p : X ⟶ S`. This is the `𝒰 : X = ⋃ U_i` of [Stacks, Tag 0AU5]; the source takes the `U_i`

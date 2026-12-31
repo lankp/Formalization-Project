@@ -13,54 +13,30 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTotalComp
 
 /-!
-# Derived extension of scalars along a composite of ring homomorphisms
+# Derived extension of scalars along a composite: the canonical morphism
 
-Let `f : R →+* S` and `g : S →+* T` be homomorphisms of commutative rings.  Derived extension of
-scalars along `f`, followed by derived extension of scalars along `g`, is derived extension of
-scalars along `g ∘ f`.  Both composites are total left derived functors of degreewise extension
-of scalars along `g ∘ f`: a K-flat complex computes either one, and degreewise extension of
-scalars along `f` carries K-flat complexes to K-flat complexes (Stacks 06Y1), so the comparison
-produced by the universal property of the right-hand side is invertible.
-
-What is recorded here is not only the isomorphism but the equation it satisfies against the three
-comparisons — `derivedExtensionScalarsCompIso_hom_app_comp_comparison`.  Without that equation the
-isomorphism is opaque to a diagram chase, which is the only use it has: the derived stalk of a
-composite of derived pullbacks is computed by iterating the stalk formula, and the ring-level step
-of that iteration is exactly this composite.
+Let `f : R →+* S` and `g : S →+* T` be homomorphisms of commutative rings, with derived extensions
+of scalars `T_f` and `T_g`.  The isomorphism `T_f ⋙ T_g ≅ T_{g ∘ f}` itself is
+`DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompIso`, in
+`DerivedExtensionScalarsTotalComp`.
 
 ## Main definitions
 
-* `DCAG.DerivedExtensionScalarsComp.extensionScalarsComplexCompIso`: the composition
-  isomorphism for *degreewise* extension of scalars, read in the derived category.
-* `DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompComparison`: the comparison
-  from the composite of the two derived functors to degreewise extension of scalars along `g ∘ f`.
-* `DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompHom`: the canonical morphism
-  `T_f ⋙ T_g ⟶ T_{g ∘ f}` obtained from the universal property of `T_{g ∘ f}`.
-* `DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompIso`: the resulting natural
-  isomorphism.
+* `DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompComparison`: the comparison of
+  `T_f ⋙ T_g` with degreewise extension of scalars along `g ∘ f`.
+* `DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompHom`: the morphism
+  `T_f ⋙ T_g ⟶ T_{g ∘ f}` given by the universal property of `T_{g ∘ f}`.
 
 ## Main results
 
-* `DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompHom_fac`: the defining
-  equation of the canonical morphism, from `CategoryTheory.Functor.leftDerived_fac_app`.
-* `DCAG.DerivedExtensionScalarsComp.isIso_derivedExtensionScalarsCompHom`: the canonical
-  morphism is invertible.
-* `DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompIso_hom_app_comp_comparison`:
-  **the characterizing equation**, at an arbitrary cochain complex.
-
-## Implementation notes
-
-*Why the isomorphism is produced from the universal property rather than by uniqueness of left
-derived functors.*  `CategoryTheory.Functor.leftDerivedNatIso` would give the isomorphism directly
-from an `IsLeftDerivedFunctor` instance on the composite, but establishing that instance means
-establishing invertibility of the composite comparison on the K-flat class anyway, and the route
-through `leftDerivedLift` keeps the characterizing equation as a `leftDerived_fac_app`, which is
-the form a chase needs.
-
-*Why invertibility is checked at an arbitrary object by transport.*  The comparison is invertible
-at `Q.obj P` for K-flat `P` by the three `comparison_isIso_of_kFlat` fields; an arbitrary object
-of the derived category receives a quasi-isomorphism from such a `Q.obj P` by Stacks 06YS, and
-naturality transports invertibility along it.
+* `DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompHom_fac`: the equation that defines
+  this morphism.
+* `DCAG.DerivedExtensionScalarsComp.isIso_derivedExtensionScalarsCompHom`: it is an isomorphism.
+* `DCAG.DerivedExtensionScalarsComp.comparison_comp_comparison_comp_mapHomologicalComplexCompIso`:
+  the equation between the comparisons of `T_f`, `T_g` and `T_{g ∘ f}`.
+* `DCAG.DerivedExtensionScalarsComp.comparison_app_comp_Q_map_eqToHom`,
+  `DCAG.DerivedExtensionScalarsComp.functor_map_comp_eqToHom`: the comparison and the derived
+  functor for two equal homomorphisms.
 
 ## References
 

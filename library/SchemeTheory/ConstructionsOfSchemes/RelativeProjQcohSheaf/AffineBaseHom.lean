@@ -8,7 +8,6 @@ proofs.
 module
 
 public import Mathlib.AlgebraicGeometry.Sites.Representability
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleClassifyingMorphism
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineQuadrupleRoundTrip
 

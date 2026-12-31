@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasCovering
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
 public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge

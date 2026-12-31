@@ -58,6 +58,42 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.RegularIdealSheaf
 
+private theorem exists_le_app_map_eq_zero {Z X : Scheme.{u}} (j : Z ⟶ X) [IsImmersion j]
+    {z : Z} (U : X.Opens) (hxU : j.base z ∈ U) (s : Γ(X, U))
+    (hs : (j.stalkMap z).hom (X.presheaf.germ U (j.base z) hxU s) = 0) :
+    ∃ (V : X.Opens) (hVU : V ≤ U), j.base z ∈ V ∧
+      (j.app V).hom (X.presheaf.map (homOfLE hVU).op s) = 0 := by
+  have hzU : z ∈ j ⁻¹ᵁ U := by simpa using hxU
+  have hzero : Z.presheaf.germ (j ⁻¹ᵁ U) z hzU (j.app U s) = 0 :=
+    (Scheme.Hom.germ_stalkMap_apply j U z hxU s).symm.trans hs
+  have hzero' : Z.presheaf.germ (j ⁻¹ᵁ U) z hzU (j.app U s) =
+      Z.presheaf.germ ⊤ z trivial (0 : Z.presheaf.obj (op ⊤)) := by
+    simpa using hzero
+  obtain ⟨W, hzW, iWU, iWtop, hW⟩ := Z.presheaf.germ_eq z hzU (by trivial) (j.app U s)
+      (0 : Z.presheaf.obj (op ⊤)) hzero'
+  obtain ⟨V, hV, hpre⟩ := j.isEmbedding.isInducing.isOpen_iff.mp W.2
+  let V' : X.Opens := ⟨V ∩ U, hV.inter U.2⟩
+  have hV'U : V' ≤ U := inf_le_right (a := (V : Set X)) (b := (U : Set X))
+  have hpreV' : j ⁻¹ᵁ V' = W := by
+    ext w
+    change j.base w ∈ V ∩ U ↔ w ∈ W.1
+    rw [Set.mem_inter_iff]
+    refine ⟨fun h => ?_, fun hw => ⟨?_, iWU.le hw⟩⟩
+    · rw [← hpre]; exact h.1
+    · have : w ∈ j.base ⁻¹' V := by simpa [hpre] using hw
+      exact this
+  subst hpreV'
+  refine ⟨V', hV'U, hzW, ?_⟩
+  have hnat : (j.app V').hom (X.presheaf.map (homOfLE hV'U).op s) =
+      (Z.presheaf.map ((Opens.map j.base).map (homOfLE hV'U)).op).hom
+        ((j.app U).hom s) := by
+    simp
+  have hW0 : (Z.presheaf.map iWU.op).hom ((j.app U).hom s) = 0 := by
+    simpa [Scheme.Hom.appLE] using hW
+  refine hnat.trans ?_
+  rw [show ((Opens.map j.base).map (homOfLE hV'U)) = iWU from Subsingleton.elim _ _]
+  exact hW0
+
 /-- **The stalk of the defining ideal sheaf is the kernel of the map of local rings.** For a
 morphism of schemes whose base map is an embedding, the stalk at `j z` of the ideal sheaf of
 sections dying in `j_* O_Z` is the kernel of `O_{X, j z} ⟶ O_{Z, z}`. -/
@@ -77,45 +113,9 @@ theorem stalkIdeal_definingIdealOfHom_eq_ker {Z X : Scheme.{u}} (j : Z ⟶ X) [I
     simp [hs0]
   · intro a ha
     obtain ⟨U, hxU, s, rfl⟩ := X.presheaf.exists_germ_eq a
-    have hzU : z ∈ j ⁻¹ᵁ U := by simpa using hxU
-    have hzero : Z.presheaf.germ (j ⁻¹ᵁ U) z hzU (j.app U s) = 0 := by
-      calc
-        Z.presheaf.germ (j ⁻¹ᵁ U) z hzU (j.app U s) =
-            (j.stalkMap z) (X.presheaf.germ U (j.base z) hxU s) :=
-          (Scheme.Hom.germ_stalkMap_apply j U z hxU s).symm
-        _ = 0 := ha
-    have hzero' : Z.presheaf.germ (j ⁻¹ᵁ U) z hzU (j.app U s) =
-        Z.presheaf.germ ⊤ z trivial (0 : Z.presheaf.obj (op ⊤)) := by
-      simpa using hzero
-    obtain ⟨W, hzW, iWU, iWtop, hW⟩ :=
-      Z.presheaf.germ_eq z hzU (by trivial) (j.app U s)
-        (0 : Z.presheaf.obj (op ⊤)) hzero'
-    obtain ⟨V, hV, hpre⟩ := j.isEmbedding.isInducing.isOpen_iff.mp W.2
-    let V' : X.Opens := ⟨V ∩ U, hV.inter U.2⟩
-    have hV'U : V' ≤ U := inf_le_right (a := (V : Set X)) (b := (U : Set X))
-    have hpreV' : j ⁻¹ᵁ V' = W := by
-      ext w
-      change j.base w ∈ V ∩ U ↔ w ∈ W.1
-      rw [Set.mem_inter_iff]
-      refine ⟨fun h => ?_, fun hw => ⟨?_, iWU.le hw⟩⟩
-      · rw [← hpre]; exact h.1
-      · have : w ∈ j.base ⁻¹' V := by simpa [hpre] using hw
-        exact this
-    subst hpreV'
-    have hs' : X.presheaf.map (homOfLE hV'U).op s ∈
-        (definingIdealOfHom j).obj (op V') := by
-      refine (mem_definingIdealOfHom j V' _).2 ?_
-      change (j.app V').hom (X.presheaf.map (homOfLE hV'U).op s) = 0
-      have hnat : (j.app V').hom (X.presheaf.map (homOfLE hV'U).op s) =
-          (Z.presheaf.map ((Opens.map j.base).map (homOfLE hV'U)).op).hom
-            ((j.app U).hom s) := by
-        simp
-      have hW0 : (Z.presheaf.map iWU.op).hom ((j.app U).hom s) = 0 := by
-        simpa [Scheme.Hom.appLE] using hW
-      refine hnat.trans ?_
-      rw [show ((Opens.map j.base).map (homOfLE hV'U)) = iWU from Subsingleton.elim _ _]
-      exact hW0
-    refine Ideal.subset_span ⟨V', hzW, X.presheaf.map (homOfLE hV'U).op s, hs', ?_⟩
+    obtain ⟨V', hV'U, hzW, hs'⟩ := exists_le_app_map_eq_zero j U hxU s ha
+    refine Ideal.subset_span ⟨V', hzW, X.presheaf.map (homOfLE hV'U).op s,
+      (mem_definingIdealOfHom j V' _).2 hs', ?_⟩
     exact TopCat.Presheaf.germ_res_apply X.presheaf (homOfLE hV'U) _ _ s
 
 end DCAG.AlgebraicGeometry.RegularIdealSheaf

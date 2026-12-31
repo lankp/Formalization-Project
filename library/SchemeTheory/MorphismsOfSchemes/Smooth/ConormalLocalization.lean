@@ -63,7 +63,7 @@ Geometrically the two localizations are Mathlib's instance
 `Γ(X, ⊤)` away from `r` for `X` affine, with structure map the restriction `D(r).ι.appTop`. On the
 source side the basic open is `T'.basicOpen g` on the nose; on the target side it is
 `i ⁻¹ᵁ T'.basicOpen g`, which is `T.basicOpen (i.appTop g)` by
-`DCAG.Smooth.preimage_basicOpen_appTop`. The compatibility of `π` and `πg` with the two
+`AlgebraicGeometry.Scheme.preimage_basicOpen_top`. The compatibility of `π` and `πg` with the two
 restriction maps is `AlgebraicGeometry.morphismRestrict_ι` on global sections.
 
 The algebraic statement is over the ring `A'`, whereas the Čech argument runs over `A`. The

@@ -42,7 +42,6 @@ namespace DCAG.Perfectness
 open DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicSpace.isTriangulated_dbCoh
   Affine.isNoetherianRing_globalSections
 

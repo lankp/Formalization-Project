@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ConormalSequenceRight/SchemeShortExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules;
+proofs.
 -/
 module
 
@@ -74,14 +75,6 @@ The middle term of the sequence is `i^*Ω_{X/S}`, whose stalk is naturally a bas
 Rather than compare the two local rings, the proof is run entirely over `W`, through the
 comparison isomorphism `j^*Ω_{W/S} ≅ i^*Ω_{X/S}` of
 `DCAG.ConormalSequenceRight.coborderPullbackDifferentialsIso`.
-
-The three base points `(i ≫ p) z`, `(j ≫ q) z` and `q (j z)` of `S` are equal, but only
-propositionally, and the local rings at them are therefore different terms. They are made
-definitionally equal by proving the stalkwise statement for a variable `r : Z ⟶ S` together with
-an equation `j ≫ q = r`, and substituting it; composition of morphisms of schemes is
-definitionally associative and definitionally composition on base points, so after the
-substitution the three stalks of `𝒪_S` are the same term. This is the device already used for
-`DCAG.ConormalSequenceRight.facPullbackDifferentialsIso`.
 
 The middle object and the two arrows out of the conormal sheaf are left abstract in the
 stalkwise lemma, pinned only by how they act on the conormal class of a local section of the
@@ -160,6 +153,36 @@ theorem stalkAb_map_germ {M N : Z.Modules} (φ : M ⟶ N) (z : Z)
   TopCat.Presheaf.stalkFunctor_map_germ_apply U z hz
     ((PresheafOfModules.toPresheaf Z.ringCatSheaf.obj).map φ.val) m
 
+/-- The stalk of a map `c` out of the conormal sheaf, on the conormal class of a local section `f`
+of the defining ideal sheaf, if `c` carries this class to the image of `1 ⊗ d f` under a given
+identification `e` of `j^*Ω_{W/S}` with the target. -/
+theorem stalkAb_map_germ_unit {q : i.coborderRange.toScheme ⟶ S} {M : Z.Modules}
+    (e : (Scheme.Modules.pullback i.liftCoborder).obj (Scheme.Hom.relativeDifferentials q) ≅ M)
+    (c : (Scheme.Modules.pullback i.liftCoborder).obj ((definingIdeal i).toSheafOfModules) ⟶ M)
+    (z : Z) (V : Opens i.coborderRange.toScheme) (hz : i.liftCoborder.base z ∈ V)
+    (s : (idealPresheaf (definingIdealOfHom i.liftCoborder)).obj (op V))
+    (hc : (c.val.app (op (i.liftCoborder ⁻¹ᵁ V))).hom
+        (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
+          ((definingIdeal i).toSheafOfModules)).val.app (op V) s) =
+      (e.hom.val.app (op (i.liftCoborder ⁻¹ᵁ V))).hom
+        (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
+          (Scheme.Hom.relativeDifferentials q)).val.app (op V)
+          ((Scheme.Hom.universalRelativeDerivation q).d s.1))) :
+    (stalkAb Z z).map c (TopCat.Presheaf.germ (C := Ab.{u}) (conormalRetyped i).presheaf
+        (i.liftCoborder ⁻¹ᵁ V) z hz
+        (((modulePullbackPushforwardAdjunction i.liftCoborder.toLRSHom.toShHom).unit.app
+          ((definingIdeal i).toSheafOfModules)).val.app (op V) s)) =
+      (stalkAb Z z).map e.hom (TopCat.Presheaf.germ (C := Ab.{u})
+        ((Scheme.Modules.pullback i.liftCoborder).obj
+          (Scheme.Hom.relativeDifferentials q)).val.presheaf (i.liftCoborder ⁻¹ᵁ V) z hz
+        (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
+          (Scheme.Hom.relativeDifferentials q)).val.app (op V)
+          ((Scheme.Hom.universalRelativeDerivation q).d s.1))) := by
+  refine Eq.trans (stalkAb_map_germ c z (i.liftCoborder ⁻¹ᵁ V) hz _) ?_
+  refine Eq.trans (congrArg (TopCat.Presheaf.germ (C := Ab.{u}) M.val.presheaf
+    (i.liftCoborder ⁻¹ᵁ V) z hz) hc) ?_
+  exact (stalkAb_map_germ e.hom z (i.liftCoborder ⁻¹ᵁ V) hz _).symm
+
 /-- **The conormal sequence of an immersion is exact at its middle term**, in the model in which
 that term is presented through the closed factor `j = i.liftCoborder` into the coborder
 neighbourhood.
@@ -193,73 +216,34 @@ theorem exact_of_closedFactorModel
     (ShortComplex.mk c g hzero).Exact := by
   classical
   subst hr
-  have key : ∀ z : Z, ∀ m, (stalkAb Z z).map g m = 0 → ∃ l, (stalkAb Z z).map c l = m := by
-    intro z
-    -- the tower of local rings at `z`
-    let A : Type u :=
-      ToType ((i.coborderRange.toScheme).presheaf.stalk (i.liftCoborder.base z))
+  have key (z : Z) (m) (hm : (stalkAb Z z).map g m = 0) : ∃ l, (stalkAb Z z).map c l = m := by
+    let A : Type u := ToType (i.coborderRange.toScheme.presheaf.stalk (i.liftCoborder.base z))
     let C : Type u := ToType (Z.presheaf.stalk z)
     let R : Type u := ToType (S.presheaf.stalk (q.base (i.liftCoborder.base z)))
     let : Algebra R A := algebraStalkMap q (i.liftCoborder.base z)
     let : Algebra A C := (i.liftCoborder.stalkMap z).hom.toAlgebra
     let : Algebra R C := algebraStalkMap (i.liftCoborder ≫ q) z
     let : IsScalarTower R A C := Scheme.Hom.isScalarTower_stalkMap i.liftCoborder q z
-    have hsurj : Function.Surjective (algebraMap A C) :=
-      i.liftCoborder.stalkMap_surjective z
-    -- the identifications of the three stalks
     obtain ⟨eM, heMgerm, heMbridge⟩ :=
       Scheme.Hom.exists_relativeDifferentialsPullbackStalkEquiv i.liftCoborder q z
-    have hψ : Function.Bijective ((stalkAb Z z).map e.hom) :=
-      ConcreteCategory.bijective_of_isIso ((stalkAb Z z).mapIso e).hom
-    -- the first arrow on the conormal class of a section of the ideal sheaf
-    have hcgerm : ∀ (V : Opens i.coborderRange.toScheme)
-        (hz : i.liftCoborder.base z ∈ V)
-        (s : (idealPresheaf (definingIdealOfHom i.liftCoborder)).obj (op V)),
-        (stalkAb Z z).map c (TopCat.Presheaf.germ (C := Ab.{u}) (conormalRetyped i).presheaf
-            (i.liftCoborder ⁻¹ᵁ V) z hz
-            (((modulePullbackPushforwardAdjunction i.liftCoborder.toLRSHom.toShHom).unit.app
-              ((definingIdeal i).toSheafOfModules)).val.app (op V) s)) =
-          (stalkAb Z z).map e.hom (TopCat.Presheaf.germ (C := Ab.{u})
-            ((Scheme.Modules.pullback i.liftCoborder).obj
-              (Scheme.Hom.relativeDifferentials q)).val.presheaf (i.liftCoborder ⁻¹ᵁ V) z hz
-            (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
-              (Scheme.Hom.relativeDifferentials q)).val.app (op V)
-              ((Scheme.Hom.universalRelativeDerivation q).d s.1))) := by
-      intro V hz s
-      refine Eq.trans (stalkAb_map_germ c z (i.liftCoborder ⁻¹ᵁ V) hz _) ?_
-      refine Eq.trans (congrArg (TopCat.Presheaf.germ (C := Ab.{u}) M.val.presheaf
-        (i.liftCoborder ⁻¹ᵁ V) z hz) (hc V s)) ?_
-      exact (stalkAb_map_germ e.hom z (i.liftCoborder ⁻¹ᵁ V) hz _).symm
-    -- exactness: the image is the kernel by Mathlib's exact sequence
-    intro m hm
-    obtain ⟨n, rfl⟩ := hψ.2 m
+    obtain ⟨n, rfl⟩ := (ConcreteCategory.bijective_of_isIso ((stalkAb Z z).mapIso e).hom).2 m
     have h1 : DCAG.Sheafify.ModuleStalkTensor.stalkLinearMapOfHom Z.sheaf.presheaf z
         (Scheme.Hom.relativeDifferentialsMap i.liftCoborder q (i.liftCoborder ≫ q) (𝟙 S)
-          (Category.comp_id (i.liftCoborder ≫ q)).symm).val n = 0 := by
-      have h0 : (stalkAb Z z).map (e.hom ≫ g) n = 0 :=
-        (ConcreteCategory.congr_hom (Functor.map_comp (stalkAb Z z) e.hom g) n).trans hm
-      rw [hg] at h0
-      exact h0
-    have hzeroM : KaehlerDifferential.mapBaseChange R A C (eM n) = 0 := by
-      refine (heMbridge n).trans ?_
-      rw [h1]
-      exact (DCAG.RelativeDifferentialStalkMap.relativeDifferentialsStalkKaehlerEquiv
-        (i.liftCoborder ≫ q) z).map_zero
-    obtain ⟨u, hu⟩ :=
-      (KaehlerDifferential.exact_kerCotangentToTensor_mapBaseChange R A C hsurj _).mp hzeroM
+          (Category.comp_id (i.liftCoborder ≫ q)).symm).val n = 0 :=
+      (ConcreteCategory.congr_hom (congrArg (stalkAb Z z).map hg) n).symm.trans
+        ((ConcreteCategory.congr_hom (Functor.map_comp (stalkAb Z z) e.hom g) n).trans hm)
+    obtain ⟨u, hu⟩ := (KaehlerDifferential.exact_kerCotangentToTensor_mapBaseChange R A C
+      (i.liftCoborder.stalkMap_surjective z) _).mp ((heMbridge n).trans ((congrArg _ h1).trans
+        (relativeDifferentialsStalkKaehlerEquiv (i.liftCoborder ≫ q) z).map_zero))
     obtain ⟨w, rfl⟩ := Ideal.toCotangent_surjective (RingHom.ker (algebraMap A C)) u
-    rw [KaehlerDifferential.kerCotangentToTensor_toCotangent] at hu
     obtain ⟨V, hz, s, hgerm⟩ := exists_germ_eq_of_mem_ker i.liftCoborder z w.1 w.2
-    refine ⟨TopCat.Presheaf.germ (C := Ab.{u}) (conormalRetyped i).presheaf
-      (i.liftCoborder ⁻¹ᵁ V) z hz
-      (((modulePullbackPushforwardAdjunction i.liftCoborder.toLRSHom.toShHom).unit.app
-        ((definingIdeal i).toSheafOfModules)).val.app (op V) s), ?_⟩
-    refine Eq.trans (hcgerm V hz s) (congrArg ((stalkAb Z z).map e.hom) (eM.injective ?_))
-    refine (heMgerm V hz s.1).trans (Eq.trans ?_ hu)
-    exact congrArg (fun y => (1 : C) ⊗ₜ[A] KaehlerDifferential.D R A y) hgerm
-  refine (AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact Z.ringCatSheaf
-    (ShortComplex.mk c g hzero)).2 fun z => ?_
-  exact (ShortComplex.ab_exact_iff _).2 fun m hm => key z m hm
+    refine ⟨_, (stalkAb_map_germ_unit i e c z V hz s (hc V s)).trans
+      (congrArg ((stalkAb Z z).map e.hom) (eM.injective ?_))⟩
+    exact (heMgerm V hz s.1).trans ((congrArg
+      (fun y ↦ (1 : C) ⊗ₜ[A] KaehlerDifferential.D R A y) hgerm).trans
+        ((KaehlerDifferential.kerCotangentToTensor_toCotangent R A C w).symm.trans hu))
+  exact (AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact Z.ringCatSheaf
+    (ShortComplex.mk c g hzero)).2 fun z ↦ (ShortComplex.ab_exact_iff _).2 (key z)
 
 /-- **[Stacks, Tag 01UZ], exactness at the middle term of the conormal sequence,
 unconditionally.** For an immersion of schemes `i : Z ⟶ X` over `p : X ⟶ S` the conormal

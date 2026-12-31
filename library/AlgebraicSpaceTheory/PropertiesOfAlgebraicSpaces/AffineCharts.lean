@@ -9,7 +9,6 @@ import SchemeTheory.Divisors.ReflexiveStalk.Basic
 import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
 import SchemeTheory.Divisors.NormInvertible.Recognition
 import SchemeTheory.Descent.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
 import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
 import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense

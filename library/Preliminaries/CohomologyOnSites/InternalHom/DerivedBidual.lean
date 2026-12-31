@@ -9,6 +9,7 @@ module
 
 public import Preliminaries.CohomologyOnSites.DerivedTensor.CanonicalBifunctorComparison
 public import Preliminaries.CohomologyOnSites.DerivedTensor.DerivedSymmetryAndUnit
+public import Preliminaries.CohomologyOnSites.DerivedTensor.RightTExactness
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedEvaluation
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorDual
 import Preliminaries.Tags.EgaSgaAttribute
@@ -51,7 +52,7 @@ def derivedBidual
     (K : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) :
     K ⟶ derivedDual X (derivedDual X K) :=
   (DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.leftUnitIso X
-      (derivedTensorProductDatumOfSite X T) K).inv ≫
+      T.toRingedSiteDerivedTensorProduct K).inv ≫
     (T.tensor.map (derivedStructureSheafHomIso X (derivedStructureSheaf X)).inv).app K ≫
     derivedSheafHomEvaluation X T (derivedInternalHomOfBifunctor X) K
       (derivedStructureSheaf X) (derivedStructureSheaf X)

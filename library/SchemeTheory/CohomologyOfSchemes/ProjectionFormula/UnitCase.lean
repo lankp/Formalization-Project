@@ -42,8 +42,7 @@ So the first factor is invertible too.
 The identity itself is three moves.  Writing the projection-formula map through the adjunction,
 its argument is `c ≫ (ε ⊗ 𝟙)`; naturality of `ρ` moves `ε` out past the unit constraint; what is
 left is the coherence of the pullback tensor comparison with the **right** unit constraints
-(`comparisonTranspose_comp_structureUnitorRight`, proved on sections exactly as
-`DCAG.AffineProjectionFormula.comparisonTranspose_comp_structureUnitor` is for the left ones);
+(`comparisonTranspose_comp_structureUnitorRight`, proved on sections);
 and that leaves `η_{f_*𝒢} ≫ f_*ε`, which is the triangle identity of the adjunction.  So the only
 new mathematics is the right-hand coherence, and the invertibility is the triangle identity.
 
@@ -71,25 +70,12 @@ new mathematics is the right-hand coherence, and the invertibility is the triang
 
 ## Implementation notes
 
-**Place in Tag 01E8.** What is proved here is the degree-zero projection formula at the unit
-`ℋ = 𝒪_X`, the starting point of the source's argument for [Stacks, Tag 01E8]. Additivity in `ℋ`
-(`DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_biproduct`, in
-`ProjectionFormula/FiniteFree.lean`) passes to `𝒪_X^{⊕ n}`, and locality on the target
-(`ProjectionFormula/LocalityRingedSpace.lean`) to a finite locally free module, which is
-`isIso_projectionFormulaMap_of_isFiniteLocallyFree_class_ringedSpace` (in the namespace
-`DCAG.AffineProjectionFormula`).
-The tag itself, in every degree and in `D⁺`, for an arbitrary morphism of ringed spaces, is
-`DCAG.ProjectionFormula.higherDirectImageProjectionFormulaRingedSpaceIso` and
-`DCAG.ProjectionFormula.derivedPushforwardTensorRightRingedSpacePlusIso` in
-`ProjectionFormula/HigherDirectImageRingedSpace.lean`.
-
-**The right unit constraint is a declared return type, as the left one is.** The generic
+**The right unit constraint is a declared return type.** The generic
 `DCAG.SheafOfModules.Invertible.tensorProductRightUnitor` is stated over
 `DCAG.SheafOfModules.TensorSheafification.structureSheaf`; `structureUnitorRight` re-declares it
   with its codomain at
 `DCAG.RingedSpace.structureRingSheaf`, which is the reducible abbreviation carrying the
-`CommRing` instance the `TensorProduct` lemmas need.  This is the same cure, for the same
-reason, as `DCAG.AffineProjectionFormula.structureUnitor`.
+`CommRing` instance the `TensorProduct` lemmas need.
 
 **Naturality of the right unit constraint had to be proved, and it is proved on sections**
 rather than from naturality of the presheaf-level constraint and of the sheafification counit.
@@ -179,9 +165,8 @@ abbrev structureUnitorRight {W : RingedSpace.{u', u'}}
 /-- **The right unit constraint on the sheafification-unit image of a pure tensor**: it carries
 `m ⊗ a` to `a • m`, the unit being that of the sealed
 `DCAG.SheafOfModules.Tensor.sheafificationAdjunction`.  The first tensor factor's partner is a
-free variable `a'` named by `ha`, as
-in `DCAG.AffineProjectionFormula.structureUnitor_tensorSheafUnit_tmul`, so that the lemma
-applies without a rewrite having to locate the closed term the computation produces. -/
+free variable `a'` named by `ha`, so that the lemma applies without a rewrite having to locate the
+closed term the computation produces. -/
 theorem structureUnitorRight_tensorSheafUnit_tmul {W : RingedSpace.{u', u'}}
     (M : SheafOfModules.{u'} (structureRingSheaf W)) (U : (Opens W.carrier)ᵒᵖ)
     (a : ToType ((structureRingSheaf W).obj.obj U)) (m : ToType (M.val.obj U))
@@ -219,37 +204,13 @@ theorem structureUnitorRight_naturality {W : RingedSpace.{u', u'}}
       (structureUnitorRight M).hom ≫ u := by
   refine DCAG.SheafOfModules.Tensor.sheafification_hom_ext
     (PresheafOfModules.tensorObj_hom_ext fun U m a => ?_)
-  have key : ∀ (m : ToType (M.val.obj U)) (a : ToType ((structureModule W).val.obj U)),
-      Hom.app (structureUnitorRight N).hom.val U
-          (Hom.app (((Functor.uncurry.obj
-              (DCAG.SheafOfModules.Tensor.sheafTensor.{u', u', u', u', u'} W.sheaf))).map
-                (u ×ₘ 𝟙 (structureModule W))).val U
-            (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction W.sheaf).unit.app
-              (PresheafOfModules.tensorObj (O := (W).presheaf) (M).val ((structureModule W)).val))
-              U (m ⊗ₜ a)))
-        = Hom.app u.val U
-            (Hom.app (structureUnitorRight M).hom.val U
-              (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction W.sheaf).unit.app
-                (PresheafOfModules.tensorObj (O := (W).presheaf) (M).val ((structureModule W)).val))
-                U (m ⊗ₜ a))) := by
-    intro m a
-    have b1 : Hom.app (((Functor.uncurry.obj
-            (DCAG.SheafOfModules.Tensor.sheafTensor.{u', u', u', u', u'} W.sheaf))).map
-              (u ×ₘ 𝟙 (structureModule W))).val U
-          (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction W.sheaf).unit.app
-            (PresheafOfModules.tensorObj (O := (W).presheaf) (M).val ((structureModule W)).val))
-            U (m ⊗ₜ a))
-        = Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction W.sheaf).unit.app
-            (PresheafOfModules.tensorObj (O := (W).presheaf) (N).val ((structureModule W)).val)) U
-            (Hom.app u.val U m ⊗ₜ a) :=
-      tensorSheaf_map_unit_tmul W u (𝟙 (structureModule W)) U _ _
-    have b2 := structureUnitorRight_tensorSheafUnit_tmul N U
-      (a : ToType ((structureRingSheaf W).obj.obj U)) (Hom.app u.val U m) a rfl
-    have b3 := structureUnitorRight_tensorSheafUnit_tmul M U
-      (a : ToType ((structureRingSheaf W).obj.obj U)) m a rfl
-    rw [b1, b2, b3]
-    exact ((Hom.app u.val U).hom.map_smul a m).symm
-  exact key m a
+  exact (congrArg (Hom.app (structureUnitorRight N).hom.val U)
+    (tensorSheaf_map_unit_tmul W u (𝟙 (structureModule W)) U _ _)).trans
+    ((structureUnitorRight_tensorSheafUnit_tmul N U
+      (a : ToType ((structureRingSheaf W).obj.obj U)) (Hom.app u.val U m) a rfl).trans
+    (((Hom.app u.val U).hom.map_smul a m).symm.trans (congrArg (Hom.app u.val U)
+      (structureUnitorRight_tensorSheafUnit_tmul M U
+        (a : ToType ((structureRingSheaf W).obj.obj U)) m a rfl).symm)))
 
 /-- The sheaf tensor product functor sends `𝟙 A ×ₘ g` to an isomorphism when `g` is one. -/
 private theorem isIso_tensor_map_id_prod {W : RingedSpace.{u', u'}}
@@ -273,8 +234,7 @@ A morphism out of a sheaf tensor product is determined by its effect on the shea
 images of pure tensors, and on `x ⊗ y` both sides are `f^♯y · η x`: on the left by
 `DCAG.RingedSpace.comparisonTranspose_unit_tmul` and
 `DCAG.AffineProjectionFormula.pullbackStructureComparison_pullbackUnit`, on the right by
-`DCAG.RingedSpace.pullbackUnit_smul`.  This is the mirror of
-`DCAG.AffineProjectionFormula.comparisonTranspose_comp_structureUnitor`. -/
+`DCAG.RingedSpace.pullbackUnit_smul`. -/
 theorem comparisonTranspose_comp_structureUnitorRight
     (A : SheafOfModules.{u'} (structureRingSheaf X)) :
     comparisonTranspose f A (structureModule X) ≫
@@ -286,59 +246,22 @@ theorem comparisonTranspose_comp_structureUnitorRight
       (structureUnitorRight A).hom ≫ (pullbackAdjunction f).unit.app A := by
   refine DCAG.SheafOfModules.Tensor.sheafification_hom_ext
     (PresheafOfModules.tensorObj_hom_ext fun U x y => ?_)
-  have key : ∀ (x : ToType (A.val.obj U)) (y : ToType ((structureModule X).val.obj U)),
-      Hom.app (structureUnitorRight ((pullbackFunctor f).obj A)).hom.val
-          ((opensMap f).op.obj U)
-          (Hom.app (((Functor.uncurry.obj
-            (DCAG.SheafOfModules.Tensor.sheafTensor.{u', u', u', u', u'} Z.sheaf))).map
-              (𝟙 ((pullbackFunctor f).obj A) ×ₘ pullbackStructureComparison f)).val
-            ((opensMap f).op.obj U)
-            (Hom.app (comparisonTranspose f A (structureModule X)).val U
-              (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app
-                (PresheafOfModules.tensorObj (O := (X).presheaf) (A).val ((structureModule X)).val))
-                U (x ⊗ₜ y))))
-        = Hom.app ((pullbackAdjunction f).unit.app A).val U
-            (Hom.app (structureUnitorRight A).hom.val U
-              (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app
-                (PresheafOfModules.tensorObj (O := (X).presheaf) (A).val ((structureModule X)).val))
-                U (x ⊗ₜ y))) := by
-    intro x y
-    have a1 : Hom.app (comparisonTranspose f A (structureModule X)).val U
-          (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app
-            (PresheafOfModules.tensorObj (O := (X).presheaf) (A).val ((structureModule X)).val))
-            U (x ⊗ₜ y))
-        = Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction Z.sheaf).unit.app
-            (PresheafOfModules.tensorObj (O := (Z).presheaf) (((pullbackFunctor f).obj A)).val
-              (((pullbackFunctor f).obj (structureModule X))).val)) ((opensMap f).op.obj U)
-            (pullbackUnit f A U x ⊗ₜ pullbackUnit f (structureModule X) U y) :=
-      comparisonTranspose_unit_tmul f A (structureModule X) U x y
-    have a2 : Hom.app (((Functor.uncurry.obj
-        (DCAG.SheafOfModules.Tensor.sheafTensor.{u', u', u', u', u'} Z.sheaf))).map
-            (𝟙 ((pullbackFunctor f).obj A) ×ₘ pullbackStructureComparison f)).val
-          ((opensMap f).op.obj U)
-          (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction Z.sheaf).unit.app
-            (PresheafOfModules.tensorObj (O := (Z).presheaf) (((pullbackFunctor f).obj A)).val
-              (((pullbackFunctor f).obj (structureModule X))).val)) ((opensMap f).op.obj U)
-            (pullbackUnit f A U x ⊗ₜ pullbackUnit f (structureModule X) U y))
-        = Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction Z.sheaf).unit.app
-            (PresheafOfModules.tensorObj (O := (Z).presheaf) (((pullbackFunctor f).obj A)).val
-              ((structureModule Z)).val))
-            ((opensMap f).op.obj U)
-            (pullbackUnit f A U x ⊗ₜ
-              Hom.app (pullbackStructureComparison f).val ((opensMap f).op.obj U)
-                (pullbackUnit f (structureModule X) U y)) :=
-      tensorSheaf_map_unit_tmul Z (𝟙 ((pullbackFunctor f).obj A))
-        (pullbackStructureComparison f) ((opensMap f).op.obj U) _ _
-    have a3 := structureUnitorRight_tensorSheafUnit_tmul ((pullbackFunctor f).obj A)
-      ((opensMap f).op.obj U) (sharp f U y) (pullbackUnit f A U x)
-      (Hom.app (pullbackStructureComparison f).val ((opensMap f).op.obj U)
-        (pullbackUnit f (structureModule X) U y))
-      (pullbackStructureComparison_pullbackUnit f U y)
-    have a4 := structureUnitorRight_tensorSheafUnit_tmul A U
-      (y : ToType ((structureRingSheaf X).obj.obj U)) x y rfl
-    rw [a1, a2, a3, a4]
-    exact (pullbackUnit_smul f A U y x).symm
-  exact key x y
+  let V := (opensMap f).op.obj U
+  let A' := (pullbackFunctor f).obj A
+  let T := (Functor.uncurry.obj
+    (DCAG.SheafOfModules.Tensor.sheafTensor.{u', u', u', u', u'} Z.sheaf)).map
+      (𝟙 A' ×ₘ pullbackStructureComparison f)
+  refine (congrArg (fun z ↦ Hom.app (structureUnitorRight A').hom.val V (Hom.app T.val V z))
+    (comparisonTranspose_unit_tmul f A (structureModule X) U x y)).trans ?_
+  refine (congrArg (Hom.app (structureUnitorRight A').hom.val V)
+    (tensorSheaf_map_unit_tmul Z (𝟙 A') (pullbackStructureComparison f) V _ _)).trans ?_
+  refine (structureUnitorRight_tensorSheafUnit_tmul A' V (sharp f U y) (pullbackUnit f A U x)
+    (Hom.app (pullbackStructureComparison f).val V (pullbackUnit f (structureModule X) U y))
+    (pullbackStructureComparison_pullbackUnit f U y)).trans ?_
+  exact (pullbackUnit_smul f A U y x).symm.trans
+    (congrArg (Hom.app ((pullbackAdjunction f).unit.app A).val U)
+      (structureUnitorRight_tensorSheafUnit_tmul A U
+        (y : ToType ((structureRingSheaf X).obj.obj U)) x y rfl).symm)
 
 /-- The projection-formula map as the adjoint transpose of the pullback tensor comparison
 followed by the counit of `f^* ⊣ f_*` in the first factor.  This is its definition, with the
@@ -351,6 +274,31 @@ theorem projectionFormulaMap_eq_homEquiv (G : SheafOfModules.{u'} (structureRing
           ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u', u', u', u', u'}
             Z.sheaf))).map ((pullbackAdjunction f).counit.app G ×ₘ
             𝟙 ((pullbackFunctor f).obj H))) := rfl
+
+private theorem map_counit_comp_structureUnitorRight
+    (G : SheafOfModules.{u'} (structureRingSheaf Z)) :
+    ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u', u', u', u', u'}
+      Z.sheaf))).map ((pullbackAdjunction f).counit.app G ×ₘ
+          𝟙 ((pullbackFunctor f).obj (structureModule X))) ≫
+        (((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u', u', u', u', u'}
+          Z.sheaf))).map (𝟙 G ×ₘ pullbackStructureComparison f) ≫
+          (structureUnitorRight G).hom) =
+      (((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u', u', u', u', u'}
+        Z.sheaf))).map (𝟙 ((pullbackFunctor f).obj ((pushforwardFunctor f).obj G)) ×ₘ
+            pullbackStructureComparison f) ≫
+          (structureUnitorRight
+            ((pullbackFunctor f).obj ((pushforwardFunctor f).obj G))).hom) ≫
+        (pullbackAdjunction f).counit.app G := by
+  have hprod :
+      ((pullbackAdjunction f).counit.app G ×ₘ
+          𝟙 ((pullbackFunctor f).obj (structureModule X))) ≫
+        (𝟙 G ×ₘ pullbackStructureComparison f) =
+      (𝟙 ((pullbackFunctor f).obj ((pushforwardFunctor f).obj G)) ×ₘ
+          pullbackStructureComparison f) ≫
+        ((pullbackAdjunction f).counit.app G ×ₘ 𝟙 (structureModule Z)) := by
+    simp
+  rw [← Category.assoc, ← Functor.map_comp, hprod, Functor.map_comp, Category.assoc,
+    structureUnitorRight_naturality, ← Category.assoc]
 
 /-- **The projection-formula map at `ℋ = 𝒪_X` is the right unit constraint**, after the two
 canonical identifications `f^*𝒪_X ≅ 𝒪_Z` and `𝒢 ⊗ 𝒪_Z ≅ 𝒢` upstairs.
@@ -366,29 +314,6 @@ theorem projectionFormulaMap_comp_structureUnitorRight
             Z.sheaf))).map (𝟙 G ×ₘ pullbackStructureComparison f) ≫
             (structureUnitorRight G).hom) =
       (structureUnitorRight ((pushforwardFunctor f).obj G)).hom := by
-  have hprod :
-      ((pullbackAdjunction f).counit.app G ×ₘ
-          𝟙 ((pullbackFunctor f).obj (structureModule X))) ≫
-        (𝟙 G ×ₘ pullbackStructureComparison f) =
-      (𝟙 ((pullbackFunctor f).obj ((pushforwardFunctor f).obj G)) ×ₘ
-          pullbackStructureComparison f) ≫
-        ((pullbackAdjunction f).counit.app G ×ₘ 𝟙 (structureModule Z)) := by
-    simp
-  have step1 :
-      ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u', u', u', u', u'}
-        Z.sheaf))).map ((pullbackAdjunction f).counit.app G ×ₘ
-            𝟙 ((pullbackFunctor f).obj (structureModule X))) ≫
-          (((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u', u', u', u', u'}
-            Z.sheaf))).map (𝟙 G ×ₘ pullbackStructureComparison f) ≫
-            (structureUnitorRight G).hom) =
-        (((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u', u', u', u', u'}
-          Z.sheaf))).map (𝟙 ((pullbackFunctor f).obj ((pushforwardFunctor f).obj G)) ×ₘ
-              pullbackStructureComparison f) ≫
-            (structureUnitorRight
-              ((pullbackFunctor f).obj ((pushforwardFunctor f).obj G))).hom) ≫
-          (pullbackAdjunction f).counit.app G := by
-    rw [← Category.assoc, ← Functor.map_comp, hprod, Functor.map_comp, Category.assoc,
-      structureUnitorRight_naturality, ← Category.assoc]
   rw [projectionFormulaMap_eq_homEquiv]
   refine ((pullbackAdjunction f).homEquiv_naturality_right
     (comparison f ((pushforwardFunctor f).obj G) (structureModule X) ≫
@@ -398,7 +323,8 @@ theorem projectionFormulaMap_comp_structureUnitorRight
     ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u', u', u', u', u'}
       Z.sheaf)).map (𝟙 G ×ₘ pullbackStructureComparison f) ≫
         (structureUnitorRight G).hom)).symm.trans ?_
-  rw [Category.assoc, step1, ← Category.assoc, Adjunction.homEquiv_naturality_right,
+  rw [Category.assoc, map_counit_comp_structureUnitorRight, ← Category.assoc,
+    Adjunction.homEquiv_naturality_right,
     Adjunction.homEquiv_naturality_right, homEquiv_comparison,
     comparisonTranspose_comp_structureUnitorRight, Category.assoc,
     Adjunction.right_triangle_components, Category.comp_id]

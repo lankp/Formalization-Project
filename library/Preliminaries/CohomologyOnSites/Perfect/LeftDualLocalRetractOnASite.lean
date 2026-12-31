@@ -293,6 +293,48 @@ theorem nonempty_retract_restrictOver (W : X.C)
     (SheafOfModules.cocycleHomOver_comp
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O) W t ht s))).symm
 
+omit [∀ W : X.C, HasSheafify (X.J.over W) AddCommGrpCat.{u}]
+  [∀ W : X.C, (X.J.over W).WEqualsLocallyBijective AddCommGrpCat.{u}] in
+private theorem exists_lift_tensorComplexSection {W : X.C}
+    {Mc Nc K : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O}
+    (j : K ⟶ Mc) [Mono ((j ▷ Nc).f 1)] {κ : Type} [Fintype κ] (tdeg rdeg : κ → ℤ)
+    (hdeg : ∀ i, tdeg i + rdeg i = 0) (a : ∀ i, (Mc.X (tdeg i)).val.obj (op W))
+    (b : ∀ i, (Nc.X (rdeg i)).val.obj (op W))
+    (hlift : ∀ i, ∃ y : (K.X (tdeg i)).val.obj (op W), (j.f (tdeg i)).val.app (op W) y = a i)
+    (t : ((Mc ⊗ Nc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O).X 0).val.obj (op W))
+    (ht : ((Mc ⊗ Nc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O).d
+      0 1).val.app (op W) t = 0)
+    (hab : t = ∑ i, tensorComplexSection X (tdeg i) (rdeg i) 0 (hdeg i) (a i) (b i)) :
+    ∃ s : ((K ⊗ Nc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O).X 0).val.obj (op W),
+      ((j ▷ Nc : (K ⊗ Nc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O) ⟶
+        Mc ⊗ Nc).f 0).val.app (op W) s = t ∧
+      ((K ⊗ Nc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O).d
+        0 1).val.app (op W) s = 0 := by
+  choose y hy using hlift
+  have hv : ∀ (P : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O)
+      (c : ∀ i, (P.X (tdeg i)).val.obj (op W)),
+      ∃ v : κ → ((P ⊗ Nc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O).X 0).val.obj
+        (op W), ∀ i, v i = tensorComplexSection X (tdeg i) (rdeg i) 0 (hdeg i) (c i) (b i) :=
+    fun P c => ⟨fun i => tensorComplexSection X (tdeg i) (rdeg i) 0 (hdeg i) (c i) (b i),
+      fun _ => rfl⟩
+  obtain ⟨vK, hvK⟩ := hv K y
+  obtain ⟨vM, hvM⟩ := hv Mc a
+  have hab' : t = ∑ i, vM i :=
+    hab.trans (Finset.sum_congr rfl fun i _ => (hvM i).symm)
+  have hsu : ((j ▷ Nc : (K ⊗ Nc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O) ⟶
+          Mc ⊗ Nc).f 0).val.app (op W) (∑ i, vK i) =
+      t := by
+    rw [hab', map_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [hvK i, hvM i]
+    exact (whiskerRight_f_tensorComplexSection X j (tdeg i) (rdeg i) 0 (hdeg i) (y i) (b i)).trans
+      (congrArg (fun x => tensorComplexSection X (tdeg i) (rdeg i) 0 (hdeg i) x (b i)) (hy i))
+  have hu : ((K ⊗ Nc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O).d
+      0 1).val.app (op W) (∑ i, vK i) = 0 :=
+    SheafOfModules.d_zero_of_mono_f_one (j ▷ Nc) _
+      (by rw [hsu]; exact ht)
+  exact ⟨_, hsu, hu⟩
+
 /-- **The local retract of Stacks 0FPV, on a ringed site.** Let `N` be a left dual of `M` in
 `D(O)`, represented by K-flat complexes `M^•` and `N^•`, and let `V` be an object of `C`. There
 is a covering family of `V` along each member `W` of which there are finitely many sections `a`
@@ -323,12 +365,9 @@ theorem exists_presieve_localRetract (V : X.C)
   obtain ⟨S₁, hS₁, hdata⟩ := exists_coveringSieve_coevaluationSection X V Mc Nc hM hN
     (η_ M N ≫ (eM.inv ⊗ₘ eN.inv))
   refine ⟨fun {W} _ =>
-    ∃ (κ : Type) (_ : Fintype κ) (deg : κ → ℤ)
-      (a : ∀ i, (Mc.X (deg i)).val.obj (op W)),
-      ∀ (K : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O) (j : K ⟶ Mc),
-        Mono ((j ▷ Nc).f 1) →
-        (∀ i, ∃ y : (K.X (deg i)).val.obj (op W),
-          (j.f (deg i)).val.app (op W) y = a i) →
+    ∃ (κ : Type) (_ : Fintype κ) (deg : κ → ℤ) (a : ∀ i, (Mc.X (deg i)).val.obj (op W)),
+      ∀ (K : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O) (j : K ⟶ Mc), Mono ((j ▷ Nc).f 1) →
+        (∀ i, ∃ y : (K.X (deg i)).val.obj (op W), (j.f (deg i)).val.app (op W) y = a i) →
         Nonempty (Retract ((restriction X W).mapDerivedCategory.obj M)
           ((restriction X W).mapDerivedCategory.obj (DerivedCategory.Q.obj K))),
     ?_, fun _ _ hh => hh⟩
@@ -338,34 +377,12 @@ theorem exists_presieve_localRetract (V : X.C)
   refine X.J.superset_covering (fun {W} g hg => ?_) hT
   obtain ⟨κ, hκ, tdeg, rdeg, hdeg, a, b, hab⟩ := hsum g hg
   refine ⟨W, 𝟙 W, g ≫ f, ⟨κ, hκ, tdeg, a, fun K j hjm hlift => ?_⟩, Category.id_comp _⟩
-  choose y hy using hlift
   let := hjm
   obtain ⟨Θ, hΘ⟩ := DCAG.SheafOfModules.DerivedMonoidal.exists_iso_whiskerRight_comp X.O j hM hN
-  have hv : ∀ (P : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O)
-      (c : ∀ i, (P.X (tdeg i)).val.obj (op W)),
-      ∃ v : κ → ((P ⊗ Nc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O).X 0).val.obj
-        (op W), ∀ i, v i = tensorComplexSection X (tdeg i) (rdeg i) 0 (hdeg i) (c i) (b i) :=
-    fun P c => ⟨fun i => tensorComplexSection X (tdeg i) (rdeg i) 0 (hdeg i) (c i) (b i),
-      fun _ => rfl⟩
-  obtain ⟨vK, hvK⟩ := hv K y
-  obtain ⟨vM, hvM⟩ := hv Mc a
-  have hab' : ((Mc ⊗ Nc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O).X 0).val.map g.op t
-      = ∑ i, vM i :=
-    hab.trans (Finset.sum_congr rfl fun i _ => (hvM i).symm)
-  have hsu : ((j ▷ Nc : (K ⊗ Nc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O) ⟶
-          Mc ⊗ Nc).f 0).val.app (op W) (∑ i, vK i) =
-      ((Mc ⊗ Nc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O).X 0).val.map g.op t := by
-    rw [hab', map_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hvK i, hvM i]
-    exact (whiskerRight_f_tensorComplexSection X j (tdeg i) (rdeg i) 0 (hdeg i) (y i) (b i)).trans
-      (congrArg (fun x => tensorComplexSection X (tdeg i) (rdeg i) 0 (hdeg i) x (b i)) (hy i))
-  have hu : ((K ⊗ Nc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O).d
-      0 1).val.app (op W) (∑ i, vK i) = 0 :=
-    SheafOfModules.d_zero_of_mono_f_one (j ▷ Nc) _
-      (by rw [hsu]; exact SheafOfModules.d_zero_map_of_d_zero _ g t ht)
+  obtain ⟨s, hsu, hu⟩ := exists_lift_tensorComplexSection X j tdeg rdeg hdeg a b hlift _
+    (SheafOfModules.d_zero_map_of_d_zero _ g t ht) hab
   refine nonempty_retract_restrictOver X W M N pair Mc Nc eM eN hM hN K (K ⊗ Nc) j
-    (j ▷ Nc) Θ hΘ (∑ i, vK i) hu _
+    (j ▷ Nc) Θ hΘ s hu _
     (SheafOfModules.d_zero_map_of_d_zero (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g t ht)
     hsu ?_
   refine (mapDerivedCategory_map_eq_restrictComplexMapAlong X g

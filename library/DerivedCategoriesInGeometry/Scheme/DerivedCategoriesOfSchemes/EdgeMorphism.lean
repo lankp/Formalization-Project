@@ -54,7 +54,7 @@ hypercohomology spectral sequence of $K$ has only its column $p = 0$ non-zero.
 ## Implementation notes
 
 The functor $R\Gamma$ is any right derived functor of
-`AlgebraicGeometry.Scheme.Modules.globalSections`, for instance that of the hypercohomology
+`AlgebraicGeometry.moduleGlobalSections`, for instance that of the hypercohomology
 spectral sequence of AxiomMath.  The edge morphism is
 `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.derivedHomologyComparison` for global
 sections ([Stacks, Tag 0BKZ]).  AxiomMath's convergence of the spectral sequence
@@ -93,7 +93,7 @@ sequence of $K \in D(X)$, the cohomology being the right derived functors of glo
 theorem nonempty_iso_page_two_hypercohomologySpectralSequence (K : DerivedCategory X.Modules)
     (p : ℕ) (q : ℤ) :
     Nonempty (((hypercohomologySpectralSequence X.toRingedSpace K).spectralSequence.page 2).X
-        (p, q) ≅ ((Scheme.Modules.globalSections X).rightDerived p).obj
+        (p, q) ≅ ((moduleGlobalSections X).rightDerived p).obj
         ((DerivedCategory.homologyFunctor X.Modules q).obj K)) := by
   obtain ⟨e⟩ := hypercohomologySpectralSequence_e₂ X.toRingedSpace K p q
   let T := (hypercohomologySpectralSequence X.toRingedSpace K).truncation
@@ -104,7 +104,7 @@ theorem nonempty_iso_page_two_hypercohomologySpectralSequence (K : DerivedCatego
         ((DerivedCategory.homologyFunctor X.Modules q).obj K)⟩
 
 variable (RΓ : DerivedCategory X.Modules ⥤ DerivedCategory (ModuleCat.{u} Γ(X, ⊤)))
-  (α : (Scheme.Modules.globalSections X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+  (α : (moduleGlobalSections X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RΓ)
   (hα : RΓ.IsRightDerivedFunctor α (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)))
 
@@ -113,8 +113,8 @@ $H^n(R\Gamma(X, K)) \to \Gamma(X, \mathcal{H}^n(K))$ of $\Gamma(X, \mathcal{O}_X
 natural in $K \in D(X)$. -/
 def homologyRightDerivedGlobalSectionsEdge (n : ℤ) :
     RΓ ⋙ DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, ⊤)) n ⟶
-      DerivedCategory.homologyFunctor X.Modules n ⋙ Scheme.Modules.globalSections X :=
-  derivedHomologyComparison (Scheme.Modules.globalSections X) RΓ α
+      DerivedCategory.homologyFunctor X.Modules n ⋙ moduleGlobalSections X :=
+  derivedHomologyComparison (moduleGlobalSections X) RΓ α
     (exists_quasiIso_isKInjective_sheafOfModules X.ringCatSheaf) n
 
 /-- If the edge morphism $H^n(R\Gamma(X, K)) \to \Gamma(X, \mathcal{H}^n(K))$ is an isomorphism for
@@ -124,15 +124,15 @@ theorem isIso_homologyComparison_of_isIso_homologyRightDerivedGlobalSectionsEdge
     (K : CochainComplex X.Modules ℤ) (hK : K.IsKInjective)
     (h : IsIso ((homologyRightDerivedGlobalSectionsEdge X RΓ α hα n).app
       (DerivedCategory.Q.obj K))) :
-    IsIso (homologyComparison (Scheme.Modules.globalSections X) K n) :=
+    IsIso (homologyComparison (moduleGlobalSections X) K n) :=
   isIso_homologyComparison_of_isIso_derivedHomologyComparison_app
-    (Scheme.Modules.globalSections X) RΓ α
+    (moduleGlobalSections X) RΓ α
     (exists_quasiIso_isKInjective_sheafOfModules X.ringCatSheaf) n K hK
       ((NatTrans.isIso_app_iff_of_iso _ ((DerivedCategory.quotientCompQhIso X.Modules).app K)).2 h)
 
 variable [CompactSpace X] [QuasiSeparatedSpace X] (K : DerivedCategory X.Modules)
   (hK : ∀ q : ℤ, ((DerivedCategory.homologyFunctor X.Modules q).obj K).IsQuasicoherent)
-  (hz : ∀ (q : ℤ) (p : ℕ), 0 < p → IsZero (((Scheme.Modules.globalSections X).rightDerived p).obj
+  (hz : ∀ (q : ℤ) (p : ℕ), 0 < p → IsZero (((moduleGlobalSections X).rightDerived p).obj
     ((DerivedCategory.homologyFunctor X.Modules q).obj K)))
 
 include hα hK hz in
@@ -184,13 +184,13 @@ theorem isIso_homologyRightDerivedGlobalSectionsEdge_app (n : ℤ) :
       exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
         (hO.iso (Y.isZero_of_isLE (n - 1) q (by lia))) hO'
   have hYz (q : ℤ) (p : ℕ) (hp : 0 < p) :
-      IsZero (((Scheme.Modules.globalSections X).rightDerived p).obj
+      IsZero (((moduleGlobalSections X).rightDerived p).obj
         ((DerivedCategory.homologyFunctor X.Modules q).obj Y)) := by
     rcases lt_or_ge q n with hq | hq
     · obtain ⟨e⟩ := iso q hq
-      exact (hz q p hp).of_iso (((Scheme.Modules.globalSections X).rightDerived p).mapIso e)
+      exact (hz q p hp).of_iso (((moduleGlobalSections X).rightDerived p).mapIso e)
     · exact (DCAG.DerivedIndexing.isZero_rightDerived_obj_iff _ p _).2
-        (((Scheme.Modules.globalSections X).rightDerivedPlus p).map_isZero
+        (((moduleGlobalSections X).rightDerivedPlus p).map_isZero
           (Y.isZero_of_isLE (n - 1) q (by lia)))
   have : (Triangle.mk f g h).obj₁.IsLE (n - 1) := hY'
   have : (Triangle.mk f g h).obj₃.IsGE n := hZ'

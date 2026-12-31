@@ -28,7 +28,7 @@ This file proves that the four local rings at `z'`, `g z'`, `i' z'` and `i (g z'
 square of commutative rings, that is, `𝒪_{Z', z'} = 𝒪_{Z, g z'} ⊗_{𝒪_{X, x}} 𝒪_{X', i' z'}`.
 
 This is the hypothesis `Algebra.IsPushout` of Stacks 0661
-(`RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent`), which is the
+(`RingTheory.TorIndependence.isIso_derivedBaseChangeComparison_of_torIndependent`), which is the
 algebraic input of Stacks 0E23.
 
 ## Main results

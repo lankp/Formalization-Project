@@ -67,7 +67,6 @@ open DCAG.Duality DCAG.Examples DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 -- AxiomMath has several proofs of these properties; one is chosen here, so that the statements are
 -- the same terms in the challenge and in its solution, whatever they import

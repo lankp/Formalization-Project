@@ -8,6 +8,7 @@ module
 
 public import SchemeTheory.MoreOnMorphisms.Thickenings
 import Preliminaries.Tags.EgaSgaAttribute
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Formally smooth morphisms of schemes
@@ -41,7 +42,7 @@ namespace AlgebraicGeometry
 
 /-- A morphism of schemes has lifts against every first-order thickening of affine schemes over
 its target. -/
-@[sga "3 XI 1.1"]
+@[stacks 02H0, ega "IV 17.1.1", sga "3 XI 1.1", sga "3 XVII 5.7.1"]
 public abbrev FormallySmooth {X S : Scheme.{u}} (f : X ⟶ S) : Prop :=
   ∀ {T T' : Scheme.{u}} (_ : IsAffine T) (_ : IsAffine T') (i : T ⟶ T'),
     IsFirstOrderThickening i →

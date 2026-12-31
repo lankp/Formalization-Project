@@ -43,7 +43,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on
 -- additive functors.
 attribute [-instance] ObjectProperty.instHasZeroMorphismsFullSubcategory
@@ -53,7 +52,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `D^b_coh(X)` is stable under the shifts. As a named instance it enters the shift structure of
 `D^b_coh(X)` in the same form in every definition. -/
-instance (priority := high) isStableUnderShift_dbCoh (X : AlgebraicSpaces B S hS) :
+instance (priority := high) instIsStableUnderShiftDbCoh (X : AlgebraicSpaces B S hS) :
     (DbCoh X).IsStableUnderShift ℤ :=
   inferInstance
 
@@ -61,7 +60,7 @@ section Restriction
 
 variable {Y₁ Y₂ Z : AlgebraicSpaces B S hS} {g₁ : Y₁ ⟶ Z} {g₂ : Y₂ ⟶ Z}
 
-instance isTriangulated_transformDb {K : D B S hS (pullback g₁ g₂)}
+instance instIsTriangulatedTransformDb {K : D B S hS (pullback g₁ g₂)}
     (hK : preservesDbCoh g₁ g₂ K) : (transformDb hK).IsTriangulated :=
   ObjectProperty.isTriangulated_lift _ _ _
 
@@ -111,7 +110,7 @@ theorem transformDbMap_add {K L : D B S hS (pullback g₁ g₂)} (hK : preserves
   exact spanTransformMap_add_app _ _ w w' A.obj
 
 /-- **The restriction of `Φ_w` to `D^b_coh` commutes with the shifts.** -/
-instance commShift_transformDbMap {K L : D B S hS (pullback g₁ g₂)}
+instance instCommShiftTransformDbMap {K L : D B S hS (pullback g₁ g₂)}
     (hK : preservesDbCoh g₁ g₂ K) (hL : preservesDbCoh g₁ g₂ L) (w : K ⟶ L) :
     NatTrans.CommShift (transformDbMap hK hL w) ℤ :=
   ObjectProperty.commShift_preimage_whiskeringRight _
@@ -172,24 +171,24 @@ variable {K L : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K)
 instance instCommShiftPtTransformDbBicone : (transformDbBicone hK hL).pt.CommShift ℤ :=
   instCommShiftTransformDb (preservesDbCoh_biprod hK hL)
 
-instance isTriangulated_transformDbBicone_pt : (transformDbBicone hK hL).pt.IsTriangulated :=
-  isTriangulated_transformDb (preservesDbCoh_biprod hK hL)
+instance instIsTriangulatedTransformDbBiconePt : (transformDbBicone hK hL).pt.IsTriangulated :=
+  instIsTriangulatedTransformDb (preservesDbCoh_biprod hK hL)
 
-instance commShift_transformDbBicone_fst :
+instance instCommShiftTransformDbBiconeFst :
     NatTrans.CommShift (transformDbBicone hK hL).fst ℤ :=
-  commShift_transformDbMap _ hK biprod.fst
+  instCommShiftTransformDbMap _ hK biprod.fst
 
-instance commShift_transformDbBicone_snd :
+instance instCommShiftTransformDbBiconeSnd :
     NatTrans.CommShift (transformDbBicone hK hL).snd ℤ :=
-  commShift_transformDbMap _ hL biprod.snd
+  instCommShiftTransformDbMap _ hL biprod.snd
 
-instance commShift_transformDbBicone_inl :
+instance instCommShiftTransformDbBiconeInl :
     NatTrans.CommShift (transformDbBicone hK hL).inl ℤ :=
-  commShift_transformDbMap hK _ biprod.inl
+  instCommShiftTransformDbMap hK _ biprod.inl
 
-instance commShift_transformDbBicone_inr :
+instance instCommShiftTransformDbBiconeInr :
     NatTrans.CommShift (transformDbBicone hK hL).inr ℤ :=
-  commShift_transformDbMap hL _ biprod.inr
+  instCommShiftTransformDbMap hL _ biprod.inr
 
 end Bicone
 
@@ -222,10 +221,10 @@ theorem diagShiftDbTrans_app_hom (n : ℤ) (h : preservesDbCoh f f ((diagKernel 
   ObjectProperty.homOfRestrict_app_hom _ _ _ A
 
 /-- The comparison `Φ_{RΔ_*𝒪_Y⟦n⟧} ⟶ shiftFunctor n` on `D^b_coh(Y)` commutes with the shifts. -/
-instance commShift_diagShiftDbTrans (n : ℤ) (h : preservesDbCoh f f ((diagKernel f)⟦n⟧)) :
+instance instCommShiftDiagShiftDbTrans (n : ℤ) (h : preservesDbCoh f f ((diagKernel f)⟦n⟧)) :
     NatTrans.CommShift (diagShiftDbTrans f n h) ℤ :=
   have : NatTrans.CommShift ((DbCoh Y).ι.commShiftIso n).hom ℤ :=
-    Functor.commShift_commShiftIso_hom (DbCoh Y).ι n
+    Functor.instCommShiftCommShiftIsoHom (DbCoh Y).ι n
   ObjectProperty.commShift_homOfRestrict _ (diagShiftTrans f n) ((DbCoh Y).ι.commShiftIso n)
 
 /-- The comparison `Φ_{RΔ_*𝒪_Y⟦n⟧} ⟶ shiftFunctor n` on `D^b_coh(Y)` is invertible, if `f` is
@@ -249,7 +248,7 @@ theorem diagDbTrans_app_hom (h : preservesDbCoh f f (diagKernel f))
     ((congr_arg (_ ≫ ·) (Category.comp_id _)).trans (Category.comp_id _))
 
 /-- The comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭` on `D^b_coh(Y)` commutes with the shifts. -/
-instance commShift_diagDbTrans (h : preservesDbCoh f f (diagKernel f)) :
+instance instCommShiftDiagDbTrans (h : preservesDbCoh f f (diagKernel f)) :
     NatTrans.CommShift (diagDbTrans f h) ℤ :=
   have : NatTrans.CommShift
       ((DbCoh Y).ι.leftUnitor ≪≫ (DbCoh Y).ι.rightUnitor.symm).hom ℤ :=

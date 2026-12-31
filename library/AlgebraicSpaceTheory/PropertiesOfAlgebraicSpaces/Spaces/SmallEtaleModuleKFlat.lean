@@ -56,8 +56,6 @@ pullback, pushforward, tensor product and internal Hom on ringed sites and topoi
 on it, so the statements here must be too. -/
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}
 

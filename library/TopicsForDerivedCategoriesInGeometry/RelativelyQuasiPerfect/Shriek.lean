@@ -68,7 +68,6 @@ open DCAG.Duality
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -94,7 +93,7 @@ theorem exists_isGE_upperShriek_obj_uniform {Y X : AlgebraicSpaces B S hS} {f : 
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     ∃ N : ℤ, ∀ (E : (Dqc X).FullSubcategory) (a : ℤ), E.obj.IsGE a →
       ((upperShriek c hXqc hXqs).obj E).obj.IsGE (a - N) := by
-  obtain ⟨N, hN⟩ := upperTimes_isGE c.p (c.isQcqsHom_p hXqc hXqs) hXqc
+  obtain ⟨N, hN⟩ := exists_forall_isGE_upperTimes c.p (c.isQcqsHom_p hXqc hXqs) hXqc
   refine ⟨N, fun E a hE ↦ ?_⟩
   rw [upperShriek_eq c hXqc hXqs (c.isQcqsHom_p hXqc hXqs)]
   exact isGE_pull_of_isFlat c.j

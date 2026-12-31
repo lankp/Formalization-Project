@@ -26,9 +26,9 @@ as triangulated functors.
 
 ## Main results
 
-* `DCAG.IntegralTransform.commShift_spanTransformShiftIso`:
+* `DCAG.IntegralTransform.instCommShiftSpanTransformShiftIso`:
   `Φ_{K⟦n⟧} ≅ Φ_K ⋙ shiftFunctor n` commutes with the shifts.
-* `DCAG.IntegralTransform.commShift_diagShiftTrans`,
+* `DCAG.IntegralTransform.instCommShiftDiagShiftTrans`,
   `DCAG.IntegralTransform.isIso_diagShiftTrans_app`: the comparison for the diagonal
   commutes with the shifts and is invertible at the objects of `D_qc(Y)`.
 * `DCAG.IntegralTransform.diagShiftTrans_app`: its components are `diagShiftCounit`.
@@ -49,7 +49,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] shiftFunctorSignedCommShift
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -60,22 +59,22 @@ private theorem comp_eq_id_comp_comp {C : Type*} [Category* C] {X Y Z : C} (f : 
 
 /-- **`Φ_{K⟦n⟧} ≅ Φ_K ⋙ shiftFunctor n` commutes with the shifts**, for the sign `(-1)^(m * n)` in
 the structure of the shift by `n`. -/
-instance commShift_spanTransformShiftIso {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁)
+instance instCommShiftSpanTransformShiftIso {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁)
     (q : W ⟶ Y₂) (K : D B S hS W) (n : ℤ) :
     NatTrans.CommShift (spanTransformShiftIso p q K n).hom ℤ := by
   let _ : (tensor W).CommShift₂Int := (smallEtaleDerivedTensorProduct B S hS W).commShift₂
   let a := (tensor W).flipObjShiftIso K n
-  have ha : NatTrans.CommShift a.hom ℤ := Functor.commShift_flipObjShiftIso (tensor W) K n
+  have ha : NatTrans.CommShift a.hom ℤ := Functor.instCommShiftFlipObjShiftIso (tensor W) K n
   let b : shiftFunctor (D B S hS W) n ⋙ push q ≅ push q ⋙ shiftFunctor (D B S hS Y₂) n :=
     (push q).commShiftIso n
-  have hb : NatTrans.CommShift b.hom ℤ := Functor.commShift_commShiftIso_hom (push q) n
+  have hb : NatTrans.CommShift b.hom ℤ := Functor.instCommShiftCommShiftIsoHom (push q) n
   let c : pull p ⋙ (tensor W).flip.obj (K⟦n⟧) ⋙ push q ⟶
       (pull p ⋙ (tensor W).flip.obj K ⋙ push q) ⋙ shiftFunctor (D B S hS Y₂) n :=
     Functor.whiskerLeft (pull p) (Functor.whiskerRight a.hom (push q) ≫
       (Functor.associator _ _ _).hom ≫ Functor.whiskerLeft ((tensor W).flip.obj K) b.hom ≫
         (Functor.associator _ _ _).inv) ≫ (Functor.associator _ _ _).inv
   have hc : NatTrans.CommShift c ℤ := inferInstance
-  have h₁ := spanTransformIsoComp_hom_commShift p q (K⟦n⟧)
+  have h₁ := instCommShiftSpanTransformIsoCompHom p q (K⟦n⟧)
   have h₂ : NatTrans.CommShift (spanTransformIsoComp p q K).inv ℤ := inferInstance
   have h : (spanTransformShiftIso p q K n).hom = (spanTransformIsoComp p q (K⟦n⟧)).hom ≫ c ≫
       Functor.whiskerRight (spanTransformIsoComp p q K).inv (shiftFunctor (D B S hS Y₂) n) := by
@@ -101,8 +100,9 @@ def diagShiftTrans (n : ℤ) :
 
 /-- **The comparison `Φ_{RΔ_*𝒪_Y⟦n⟧} ⟶ shiftFunctor n` commutes with the shifts**, for the sign
 `(-1)^(m * n)` in the structure of the shift by `n`. -/
-instance commShift_diagShiftTrans (n : ℤ) : NatTrans.CommShift (diagShiftTrans f n) ℤ := by
-  have h₁ := commShift_spanTransformShiftIso (pullback.fst f f) (pullback.snd f f) (diagKernel f) n
+instance instCommShiftDiagShiftTrans (n : ℤ) : NatTrans.CommShift (diagShiftTrans f n) ℤ := by
+  have h₁ := instCommShiftSpanTransformShiftIso (pullback.fst f f) (pullback.snd f f) (diagKernel f)
+    n
   have h₀ : NatTrans.CommShift (diagTransLeft f) ℤ := inferInstance
   have h₂ : NatTrans.CommShift (Functor.whiskerRight (diagTransLeft f)
       (shiftFunctor (D B S hS Y) n) ≫ (Functor.leftUnitor _).hom) ℤ := inferInstance

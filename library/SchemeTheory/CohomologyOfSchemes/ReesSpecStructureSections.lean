@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FormalFunctions/ReesSpecStructureSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: revised to the conventions of this library; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules and proofs.
 -/
 module
 
@@ -191,8 +191,8 @@ theorem appTop_reesClosedImmersion_eq :
         (baseReesComapPullbackHom I X).right.hom.app (op ⊤) ≫
         (pushforwardAlgebraIso
           (reesAlgebraSheaf (baseIdealSheaf A I X.hom))).inv.right.hom.app (op ⊤) := by
-  rw [← appTop_reesClosedImmersion, pushforwardAlgebraMap_reesClosedImmersionOver]
-  rfl
+  exact (appTop_reesClosedImmersion I X).symm.trans <|
+    congrArg (fun φ ↦ φ.right.hom.app (op ⊤)) (pushforwardAlgebraMap_reesClosedImmersionOver I X)
 
 /-- The unit of the inverse image of algebras is natural, on global sections. -/
 theorem unit_app_top_naturality :

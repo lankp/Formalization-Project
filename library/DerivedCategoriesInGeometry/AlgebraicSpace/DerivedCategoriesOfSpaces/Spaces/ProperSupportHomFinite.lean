@@ -50,8 +50,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Let `f : X ⟶ Y` and `h : Y ⟶ T` be morphisms with `T` a scheme, `M` a module on `Y` and `x` a

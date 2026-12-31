@@ -7,7 +7,6 @@ this library needs; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.ModulesOnSites.Sheaf.OnSpaceMonoidal
 public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafBraidingSections
 

@@ -33,7 +33,6 @@ sections `RΓ(U, K)` over the chart, read as complexes of `R`-modules, are the d
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 universe u

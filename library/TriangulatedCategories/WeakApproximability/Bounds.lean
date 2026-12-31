@@ -23,7 +23,7 @@ compact, zero-detecting, `G ∈ t^{≤A}`, `Hom(G, t^{≤-A}) = 0`, and the appr
 
 ## Main results
 
-* `exists_factor_step`: one approximation step.  If `X ∈ t^{≤m}` and
+* `exists_factorization_le_sub_one`: one approximation step.  If `X ∈ t^{≤m}` and
   `Hom(G[-k], V) = 0` for `m - A ≤ k ≤ m + A`, every `X ⟶ V` factors through an
   object of `t^{≤m-1}`.
 * `le_of_distTriang_of_eq_comp`: if the first map of a truncation triangle at level `n`
@@ -119,7 +119,7 @@ lemma WeakApproximationData.hom_shift_eq_zero_of_ge {n q : ℤ} (h : W.A - n < q
 /-- **One approximation step.**  If `X ∈ t^{≤m}` and `Hom(G[-k], V) = 0` for
 `m - A ≤ k ≤ m + A`, then every `f : X ⟶ V` factors through some
 `D ∈ t^{≤m-1}`. The proof uses Lemma 3.1(4). -/
-theorem exists_factor_step {m : ℤ} {X V : C} (hX : W.t.le m X)
+theorem exists_factorization_le_sub_one {m : ℤ} {X V : C} (hX : W.t.le m X)
     (hV : ∀ k : ℤ, m - W.A ≤ k → k ≤ m + W.A → ∀ f : W.G⟦-k⟧ ⟶ V, f = 0)
     (f : X ⟶ V) : ∃ (D : C) (p : X ⟶ D) (q : D ⟶ V), W.t.le (m - 1) D ∧ f = p ≫ q := by
   have hX0 : W.t.le 0 (X⟦m⟧) := W.t.le_shift m m 0 (by lia) X hX
@@ -138,7 +138,7 @@ theorem exists_factor_step {m : ℤ} {X V : C} (hX : W.t.le m X)
 
 /-- Iterated approximation: `j` steps down, provided the `Hom` vanishing holds
 on each window. -/
-theorem exists_factor_iter {V : C} :
+theorem exists_factorization_le_sub {V : C} :
     ∀ (j : ℕ) {m : ℤ} {X : C}, W.t.le m X →
       (∀ k : ℤ, m - j + 1 - W.A ≤ k → k ≤ m + W.A → ∀ f : W.G⟦-k⟧ ⟶ V, f = 0) →
       ∀ f : X ⟶ V, ∃ (D : C) (p : X ⟶ D) (q : D ⟶ V), W.t.le (m - j) D ∧ f = p ≫ q := by
@@ -150,7 +150,7 @@ theorem exists_factor_iter {V : C} :
   | succ j ih =>
     intro m X hX hV f
     obtain ⟨D, p, q, hD, hf⟩ := ih hX (fun k hk₁ hk₂ g ↦ hV k (by push_cast; lia) hk₂ g) f
-    obtain ⟨D', p', q', hD', hq⟩ := exists_factor_step W hD
+    obtain ⟨D', p', q', hD', hq⟩ := exists_factorization_le_sub_one W hD
       (fun k hk₁ hk₂ g ↦ hV k (by push_cast; lia) (by lia) g) q
     refine ⟨D', p ≫ p', q', by push_cast; simpa [sub_sub] using hD', ?_⟩
     rw [hf, hq, Category.assoc]
@@ -167,7 +167,7 @@ theorem le_of_forall_hom_shift_neg_eq_zero {Y : C} {N : ℤ}
   obtain ⟨A₀, B, hA₀, hB, ι, π, δ, hT⟩ := W.t.exists_triangle Y K (K + 1) rfl
   -- `ι` factors through `t^{≤ N + A - 1}`
   have hj : (0 : ℤ) ≤ K - (N + W.A - 1) := by lia
-  obtain ⟨D, p, r, hD, hpr⟩ := exists_factor_iter W (K - (N + W.A - 1)).toNat hA₀
+  obtain ⟨D, p, r, hD, hpr⟩ := exists_factorization_le_sub W (K - (N + W.A - 1)).toNat hA₀
     (fun k hk₁ _ g ↦ hY k (by rw [Int.toNat_of_nonneg hj] at hk₁; lia) g) ι
   rw [Int.toNat_of_nonneg hj, show K - (K - (N + W.A - 1)) = N + W.A - 1 by ring] at hD
   have hA₀' : W.t.le (N + W.A - 1) A₀ :=
@@ -199,7 +199,7 @@ theorem ge_of_hom_vanishing {V : C} {c : ℤ}
   obtain ⟨X, B, hX, hB, ι, π, δ, hT⟩ := W.t.exists_triangle V (c - W.A) (c - W.A + 1) rfl
   have hXall : ∀ j : ℕ, W.t.le (c - W.A - j) X := by
     intro j
-    obtain ⟨D, p, r, hD, hpr⟩ := exists_factor_iter W j hX
+    obtain ⟨D, p, r, hD, hpr⟩ := exists_factorization_le_sub W j hX
       (fun k _ hk₂ g ↦ hV k (by lia) g) ι
     exact le_of_distTriang_of_eq_comp W.t hT (by lia) hX hB hD p r hpr
   have hXz : IsZero X := by

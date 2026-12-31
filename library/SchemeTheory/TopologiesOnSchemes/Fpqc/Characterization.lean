@@ -87,6 +87,39 @@ private lemma iUnion_image_inf_preimage_eq {ι : Type*} {X : ι → Scheme.{u}} 
   rw [← Set.iUnion_inter]
   exact Set.inter_eq_right.mpr h
 
+private theorem mem_fpqcPrecoverage_iff_isCompactOpenCovered_aux {T : Scheme} {I : Type v}
+    {X : I → Scheme} {f : (i : I) → X i ⟶ T} :
+    Presieve.ofArrows X f ∈ Scheme.qcPrecoverage.coverings T ∧
+        Presieve.ofArrows X f ∈ (Scheme.precoverage @Flat).coverings T →
+      (∀ (i : I), Flat (f i)) ∧
+        ∀ (U : T.Opens), IsAffineOpen U → IsCompactOpenCovered (fun (i : I) ↦ ⇑(f i)) ↑U := by
+  rintro ⟨hqc, hflat⟩
+  have hflat' := (Scheme.ofArrows_mem_precoverage_iff @Flat).mp hflat
+  refine ⟨hflat'.2, ?_⟩
+  rw [Scheme.qcPrecoverage, Scheme.qcCoverFamily,
+    PreZeroHypercoverFamily.mem_precoverage_iff] at hqc
+  obtain ⟨E, hE, hEq⟩ := hqc
+  intro U hU
+  have hE' := (Scheme.quasiCompactCover_iff T E).mp hE
+  have hle : E.presieve₀ ≤ Presieve.ofArrows X f := by rw [← hEq]
+  have hfac : ∀ j : E.I₀, ∃ i : I, ∃ g : E.X j ⟶ X i, E.f j = g ≫ f i := by
+    intro j
+    let hmem : Presieve.ofArrows X f (E.f j) := hle _ _ (E.presieve₀_f j)
+    let i := hmem.idx
+    let g : E.X j ⟶ X i := eqToHom hmem.obj_idx.symm
+    refine ⟨i, g, ?_⟩
+    simpa [i, g] using hmem.eq_eqToHom_comp_hom_idx
+  choose a g hg using hfac
+  have hEcov : IsCompactOpenCovered (fun j ↦ (E.f j).base) (U : Set T) :=
+    QuasiCompactCover.isCompactOpenCovered_of_isAffineOpen hU
+  exact IsCompactOpenCovered.of_comp (g := fun j ↦ (E.f j).base) (a := a)
+    (fun j ↦ g j) (fun j ↦ by fun_prop)
+    (fun j ↦ by
+      funext x
+      change (E.f j) x = (f (a j)) ((g j) x)
+      exact congrArg (fun q : E.X j ⟶ T ↦ q x) (hg j))
+    (fun i ↦ (f i).continuous) U.2 hEcov
+
 /-- A family is an fpqc covering if and only if its members are flat and every affine open of `T` is
 the union of the images of finitely many quasi-compact opens. -/
 lemma mem_fpqcPrecoverage_iff_isCompactOpenCovered :
@@ -98,32 +131,7 @@ lemma mem_fpqcPrecoverage_iff_isCompactOpenCovered :
   change (Presieve.ofArrows X f ∈ Scheme.qcPrecoverage T ∧
       Presieve.ofArrows X f ∈ Scheme.precoverage @Flat T) ↔ _
   constructor
-  · rintro ⟨hqc, hflat⟩
-    have hflat' := (Scheme.ofArrows_mem_precoverage_iff @Flat).mp hflat
-    refine ⟨hflat'.2, ?_⟩
-    rw [Scheme.qcPrecoverage, Scheme.qcCoverFamily,
-      PreZeroHypercoverFamily.mem_precoverage_iff] at hqc
-    obtain ⟨E, hE, hEq⟩ := hqc
-    intro U hU
-    have hE' := (Scheme.quasiCompactCover_iff T E).mp hE
-    have hle : E.presieve₀ ≤ Presieve.ofArrows X f := by rw [← hEq]
-    have hfac : ∀ j : E.I₀, ∃ i : I, ∃ g : E.X j ⟶ X i, E.f j = g ≫ f i := by
-      intro j
-      let hmem : Presieve.ofArrows X f (E.f j) := hle _ _ (E.presieve₀_f j)
-      let i := hmem.idx
-      let g : E.X j ⟶ X i := eqToHom hmem.obj_idx.symm
-      refine ⟨i, g, ?_⟩
-      simpa [i, g] using hmem.eq_eqToHom_comp_hom_idx
-    choose a g hg using hfac
-    have hEcov : IsCompactOpenCovered (fun j ↦ (E.f j).base) (U : Set T) :=
-      QuasiCompactCover.isCompactOpenCovered_of_isAffineOpen hU
-    exact IsCompactOpenCovered.of_comp (g := fun j ↦ (E.f j).base) (a := a)
-      (fun j ↦ g j) (fun j ↦ by fun_prop)
-      (fun j ↦ by
-        funext x
-        change (E.f j) x = (f (a j)) ((g j) x)
-        exact congrArg (fun q : E.X j ⟶ T ↦ q x) (hg j))
-      (fun i ↦ (f i).continuous) U.2 hEcov
+  · exact mem_fpqcPrecoverage_iff_isCompactOpenCovered_aux
   · rintro ⟨hflat, hcov⟩
     let E : PreZeroHypercover.{v} T := ⟨I, X, f⟩
     have hE : QuasiCompactCover E := ⟨fun {U} hU ↦ by simpa [E] using hcov U hU⟩
@@ -144,6 +152,42 @@ lemma mem_fpqcPrecoverage_iff_isCompactOpenCovered :
       exact ⟨i, y, hxy⟩
     exact ⟨hqc, (Scheme.ofArrows_mem_precoverage_iff @Flat).mpr ⟨hsurj, hflat⟩⟩
 
+private theorem mem_fpqcPrecoverage_iff_affine_finite_support_aux {T : Scheme} {I : Type v}
+    {X : I → Scheme} {f : (i : I) → X i ⟶ T} :
+    ((∀ (i : I), Flat (f i)) ∧
+        ∀ (U : T.Opens),
+          IsAffineOpen U → IsCompactOpenCovered (fun (i : I) ↦ ⇑(f i)) (↑U : Set ↥T)) →
+      (∀ (i : I), Flat (f i)) ∧
+        ∀ (U : T.Opens),
+          IsAffineOpen U →
+            ∃ (V : (i : I) → (X i).Opens),
+              (∀ (i : I), IsCompact (↑(V i) : Set ↥(X i))) ∧
+                {i : I | V i ≠ ⊥}.Finite ∧
+                  ⋃ (i : I), ⇑(f i) '' (↑(V i) : Set ↥(X i)) = (↑U : Set ↥T) := by
+  rintro ⟨hflat, hcov⟩
+  refine ⟨hflat, fun U hU ↦ ?_⟩
+  obtain ⟨s, hs, W, hW, hcover⟩ := hcov U hU
+  classical
+  let V (i : I) : (X i).Opens := if hi : i ∈ s then W i hi else ⊥
+  have hVcompact (i : I) : IsCompact (V i : Set (X i)) := by
+    dsimp [V]
+    split_ifs with hi
+    exacts [hW i hi, isCompact_empty]
+  have hVfinite : ({i | V i ≠ ⊥} : Set I).Finite :=
+    hs.subset fun i hi ↦ by_contra fun hnot ↦ hi (by simp [V, hnot])
+  have hEq : (⋃ i, (f i) '' (V i : Set (X i))) =
+      ⋃ i, ⋃ hi : i ∈ s, (f i) '' (W i hi : Set (X i)) := by
+    ext x
+    simp only [Set.mem_iUnion, Set.mem_image]
+    constructor
+    · rintro ⟨i, y, hy, hxy⟩
+      by_cases hi : i ∈ s
+      · exact ⟨i, hi, y, by simpa [V, hi] using hy, hxy⟩
+      · simp [V, hi] at hy
+    · rintro ⟨i, hi, y, hy, hxy⟩
+      exact ⟨i, y, by simpa [V, hi] using hy, hxy⟩
+  exact ⟨V, hVcompact, hVfinite, hEq.trans hcover⟩
+
 /-- A family is an fpqc covering if and only if its members are flat and every affine open of `T` is
 the union of the images of quasi-compact opens `V i`, all but finitely many of them empty. -/
 lemma mem_fpqcPrecoverage_iff_affine_finite_support :
@@ -156,29 +200,7 @@ lemma mem_fpqcPrecoverage_iff_affine_finite_support :
                 ⋃ i, f i '' (V i : Set (X i)) = (U : Set T)))) := by
   rw [mem_fpqcPrecoverage_iff_isCompactOpenCovered]
   constructor
-  · rintro ⟨hflat, hcov⟩
-    refine ⟨hflat, fun U hU ↦ ?_⟩
-    obtain ⟨s, hs, W, hW, hcover⟩ := hcov U hU
-    classical
-    let V (i : I) : (X i).Opens := if hi : i ∈ s then W i hi else ⊥
-    have hVcompact (i : I) : IsCompact (V i : Set (X i)) := by
-      dsimp [V]
-      split_ifs with hi
-      exacts [hW i hi, isCompact_empty]
-    have hVfinite : ({i | V i ≠ ⊥} : Set I).Finite :=
-      hs.subset fun i hi ↦ by_contra fun hnot ↦ hi (by simp [V, hnot])
-    have hEq : (⋃ i, (f i) '' (V i : Set (X i))) =
-        ⋃ i, ⋃ hi : i ∈ s, (f i) '' (W i hi : Set (X i)) := by
-      ext x
-      simp only [Set.mem_iUnion, Set.mem_image]
-      constructor
-      · rintro ⟨i, y, hy, hxy⟩
-        by_cases hi : i ∈ s
-        · exact ⟨i, hi, y, by simpa [V, hi] using hy, hxy⟩
-        · simp [V, hi] at hy
-      · rintro ⟨i, hi, y, hy, hxy⟩
-        exact ⟨i, y, by simpa [V, hi] using hy, hxy⟩
-    exact ⟨V, hVcompact, hVfinite, hEq.trans hcover⟩
+  · exact mem_fpqcPrecoverage_iff_affine_finite_support_aux
   · rintro ⟨hflat, hU⟩
     refine ⟨hflat, fun U hUaff ↦ ?_⟩
     obtain ⟨V, hV, hs, hcover⟩ := hU U hUaff
@@ -200,6 +222,75 @@ lemma mem_fpqcPrecoverage_iff_affine_finite_support :
           simp [hbot] at hy
     exact IsCompactOpenCovered.of_finite (fun j : s ↦ j.1) (fun j ↦ V j.1)
       (fun j ↦ hV j.1) (hEq.trans hcover)
+
+open Classical in
+private theorem mem_fpqcPrecoverage_iff_exists_affine_open_cover_aux1 {T : Scheme} {I : Type v}
+    {X : I → Scheme} {f : (i : I) → X i ⟶ T} {A : Type u} {U : A → T.Opens}
+    (hUa : ∀ (a : A), IsAffineOpen (U a)) {n : A → ℕ} {i : (a : A) → Fin (n a) → I}
+    {V : (a : A) → (j : Fin (n a)) → (X (i a j)).Opens}
+    (hV : ∀ (a : A) (j : Fin (n a)), IsCompact (↑(V a j) : Set ↥(X (i a j)))) (hUa_eq : ∀ (a : A),
+      ⋃ (j : Fin (n a)), ⇑(f (i a j)) '' (↑(V a j) : Set ↥(X (i a j))) = (↑(U a) : Set ↥T)) {a : A}
+    {W' : T.Opens} (hWa : W' ≤ U a) (hW'compact : IsCompact (W' : Set T)) {j : Fin (n a)} :
+    let V' : (j : Fin (n a)) → (X (i a j)).Opens := fun (j : Fin (n a)) ↦ V a j ⊓ f (i a j) ⁻¹ᵁ W'
+    IsCompact (↑(V' j) : Set ↥(X (i a j))) := by
+  intro V'
+  classical
+  change IsCompact ((V a j : Set (X (i a j))) ∩
+    (f (i a j)) ⁻¹' (W' : Set T))
+  exact compact_inter_preimage_of_affine (f (i a j)) (U a) (V a j) W'
+    (hUa a) (hV a j) (by
+      change (V a j : Set (X (i a j))) ⊆ (f (i a j)) ⁻¹' (U a : Set T)
+      intro x hx
+      have himg : (f (i a j)) '' (V a j : Set (X (i a j))) ⊆ (U a : Set T) := by
+        rw [← hUa_eq a]
+        exact Set.subset_iUnion_of_subset j Set.Subset.rfl
+      exact himg ⟨x, hx, rfl⟩)
+    hW'compact hWa
+
+private theorem mem_fpqcPrecoverage_iff_exists_affine_open_cover_aux2 {T : Scheme} {I : Type v}
+    {X : I → Scheme} {f : (i : I) → X i ⟶ T} :
+    ((∀ (i : I), Flat (f i)) ∧
+        ∃ (A : Type u) (U : A → T.Opens),
+          (∀ (a : A), IsAffineOpen (U a)) ∧
+            ⋃ (a : A), (↑(U a) : Set ↥T) = Set.univ ∧
+              ∀ (a : A),
+                ∃ (n : ℕ) (i : Fin n → I) (V : (j : Fin n) → (X (i j)).Opens),
+                  (∀ (j : Fin n), IsCompact (↑(V j) : Set ↥(X (i j)))) ∧
+                    ⋃ (j : Fin n), ⇑(f (i j)) '' (↑(V j) : Set ↥(X (i j))) =
+                      (↑(U a) : Set ↥T)) →
+      (∀ (i : I), Flat (f i)) ∧
+        ∀ (U : T.Opens),
+          IsAffineOpen U → IsCompactOpenCovered (fun (i : I) ↦ ⇑(f i)) (↑U : Set ↥T) := by
+  rintro ⟨hflat, A, U, hUa, hcover, hfinite⟩
+  refine ⟨hflat, fun W hW ↦ ?_⟩
+  classical
+  choose n i V hV hUa_eq using hfinite
+  let J := Σ a : A, {W' : T.Opens // IsAffineOpen W' ∧ W' ≤ W ∧ W' ≤ U a}
+  let localOpen (p : J) : T.Opens := p.2.1
+  have hJcovers (x : T) (hx : x ∈ W) : ∃ p : J, x ∈ localOpen p := by
+    obtain ⟨a, hxa⟩ := Set.mem_iUnion.mp (Set.eq_univ_iff_forall.mp hcover x)
+    obtain ⟨W', hW', hxW', hW'sub⟩ := exists_isAffineOpen_mem_and_subset
+      (show x ∈ W ⊓ U a from ⟨hx, hxa⟩)
+    refine ⟨⟨a, ⟨W', hW', hW'sub.trans inf_le_left, hW'sub.trans inf_le_right⟩⟩, hxW'⟩
+  obtain ⟨s, hsJ, hsFin, hfiniteCover⟩ :=
+    hW.isCompact.elim_finite_subcover_image (b := Set.univ)
+      (c := fun p ↦ (localOpen p : Set T)) (fun p _ ↦ (localOpen p).2)
+      (fun x hx ↦ Set.mem_iUnion.mpr <| (hJcovers x hx).imp fun _ h ↦
+        Set.mem_iUnion.mpr ⟨trivial, h⟩)
+  let : Finite s := hsFin.to_subtype
+  have hlocal (p : s) : IsCompactOpenCovered (fun k ↦ (f k).base) (localOpen p.1 : Set T) := by
+    rcases p.1 with ⟨a, ⟨W', hW'aff, hWsub, hWa⟩⟩
+    let V' (j : Fin (n a)) : (X (i a j)).Opens := V a j ⊓ (f (i a j)) ⁻¹ᵁ W'
+    have hV'compact (j : Fin (n a)) : IsCompact (V' j : Set (X (i a j))) :=
+      mem_fpqcPrecoverage_iff_exists_affine_open_cover_aux1 hUa hV hUa_eq hWa
+        hW'aff.isCompact
+    exact IsCompactOpenCovered.of_finite (i a) V' hV'compact
+      (iUnion_image_inf_preimage_eq (fun j ↦ f (i a j)) (V a) W' (hUa_eq a ▸ hWa))
+  have hWcover : (⋃ p : s, (localOpen p.1 : Set T)) = (W : Set T) :=
+    (Set.iUnion_subtype _ _).trans <| Set.Subset.antisymm
+      (Set.iUnion_subset fun p ↦ Set.iUnion_subset fun hp ↦ p.2.2.2.1) hfiniteCover
+  exact IsCompactOpenCovered.of_iUnion_eq_of_finite (fun p : s ↦ (localOpen p.1 : Set T))
+    hWcover hlocal
 
 /-- A family is an fpqc covering if and only if its members are flat and `T` has an affine open
 covering each member of which is the union of the images of finitely many quasi-compact opens. -/
@@ -226,52 +317,7 @@ lemma mem_fpqcPrecoverage_iff_exists_affine_open_cover :
         (hcov a.1 a.2).exists_mem_of_isBasis (fun j ↦ (X j).isBasis_affineOpens)
           (fun j W hW ↦ hW.isCompact)
       exact ⟨n, i, V, fun j ↦ hV j |>.isCompact, hEq⟩
-  · rintro ⟨hflat, A, U, hUa, hcover, hfinite⟩
-    refine ⟨hflat, fun W hW ↦ ?_⟩
-    classical
-    choose n i V hV hUa_eq using hfinite
-    let J := Σ a : A, {W' : T.Opens // IsAffineOpen W' ∧ W' ≤ W ∧ W' ≤ U a}
-    let localOpen (p : J) : T.Opens := p.2.1
-    have hJcovers (x : T) (hx : x ∈ W) : ∃ p : J, x ∈ localOpen p := by
-      obtain ⟨a, hxa⟩ := Set.mem_iUnion.mp (Set.eq_univ_iff_forall.mp hcover x)
-      obtain ⟨W', hW', hxW', hW'sub⟩ := exists_isAffineOpen_mem_and_subset
-        (show x ∈ W ⊓ U a from ⟨hx, hxa⟩)
-      refine ⟨⟨a, ⟨W', hW', hW'sub.trans inf_le_left, hW'sub.trans inf_le_right⟩⟩, hxW'⟩
-    have hcoverLocal : (W : Set T) ⊆ ⋃ p : J, (localOpen p : Set T) :=
-      fun x hx ↦ Set.mem_iUnion.mpr (hJcovers x hx)
-    obtain ⟨s, hsJ, hsFin, hfiniteCover⟩ :=
-      hW.isCompact.elim_finite_subcover_image (b := Set.univ)
-        (c := fun p ↦ (localOpen p : Set T)) (fun p _ ↦ (localOpen p).2)
-        (by simpa using hcoverLocal)
-    let : Finite s := hsFin.to_subtype
-    have hlocal (p : s) : IsCompactOpenCovered (fun k ↦ (f k).base) (localOpen p.1 : Set T) := by
-      rcases p.1 with ⟨a, ⟨W', hW'aff, hWsub, hWa⟩⟩
-      have hW'compact : IsCompact (W' : Set T) := hW'aff.isCompact
-      let V' (j : Fin (n a)) : (X (i a j)).Opens :=
-        V a j ⊓ (f (i a j)) ⁻¹ᵁ W'
-      have hV'compact (j : Fin (n a)) : IsCompact (V' j : Set (X (i a j))) := by
-        change IsCompact ((V a j : Set (X (i a j))) ∩
-          (f (i a j)) ⁻¹' (W' : Set T))
-        exact compact_inter_preimage_of_affine (f (i a j)) (U a) (V a j) W'
-          (hUa a) (hV a j) (by
-            change (V a j : Set (X (i a j))) ⊆ (f (i a j)) ⁻¹' (U a : Set T)
-            intro x hx
-            have himg : (f (i a j)) '' (V a j : Set (X (i a j))) ⊆ (U a : Set T) := by
-              rw [← hUa_eq a]
-              exact Set.subset_iUnion_of_subset j Set.Subset.rfl
-            exact himg ⟨x, hx, rfl⟩)
-          hW'compact hWa
-      have hlocalEq :
-          ⋃ j, (f (i a j)) '' (V' j : Set (X (i a j))) = (W' : Set T) := by
-        exact iUnion_image_inf_preimage_eq (fun j ↦ f (i a j)) (V a) W' (hUa_eq a ▸ hWa)
-      exact IsCompactOpenCovered.of_finite (i a) V' hV'compact hlocalEq
-    have hWcover : (⋃ p : s, (localOpen p.1 : Set T)) = (W : Set T) := by
-      rw [Set.iUnion_subtype]
-      exact Set.Subset.antisymm
-        (Set.iUnion_subset fun p ↦ Set.iUnion_subset fun hp ↦ p.2.2.2.1)
-        hfiniteCover
-    exact IsCompactOpenCovered.of_iUnion_eq_of_finite (fun p : s ↦ (localOpen p.1 : Set T))
-      hWcover hlocal
+  · exact mem_fpqcPrecoverage_iff_exists_affine_open_cover_aux2
 
 end Characterization
 

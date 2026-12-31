@@ -57,6 +57,34 @@ private theorem comap_map_eq_of_ker_le {R S : Type*} [CommRing R] [CommRing S] {
   rw [Ideal.comap_map_of_surjective _ hf, sup_eq_left, ← RingHom.ker_eq_comap_bot]
   exact hker
 
+private theorem Ideal.height_map_quotient_le_ringKrullDim_fiber_aux {A B : Type*} [CommRing A]
+    [CommRing B] [Algebra A B] {M : Ideal B} [M.IsPrime] :
+    let 𝔮 := M.under A
+    let J := 𝔮.map (algebraMap A B)
+    ∀ [hP : (M.map (Ideal.Quotient.mk J)).IsPrime]
+      (hcomap : comap (Quotient.mk J) (map (Quotient.mk J) M) = M),
+    let x : PrimeSpectrum (B ⧸ J) := ⟨_, hP⟩
+    let f : Set.Iic x → PrimeSpectrum (𝔮.Fiber B) := fun P ↦
+      PrimeSpectrum.primesOverOrderIsoFiber A B 𝔮
+        ⟨P.1.asIdeal.comap (Ideal.Quotient.mk J), Ideal.comap_isPrime _ _, ⟨le_antisymm
+          (fun a ha ↦ by
+            change algebraMap A B a ∈ P.1.asIdeal.comap (Ideal.Quotient.mk J)
+            rw [Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_map_of_mem _ ha)]
+            exact P.1.asIdeal.zero_mem)
+          (fun a ha ↦ by
+            have : P.1.asIdeal.comap (Ideal.Quotient.mk J) ≤ M :=
+              hcomap ▸ Ideal.comap_mono P.2
+            exact this ha)⟩⟩
+    StrictMono f := by
+  intro 𝔮 J hP hcomap x f P P' hlt
+  refine (PrimeSpectrum.primesOverOrderIsoFiber A B 𝔮).strictMono ?_
+  change P.1.asIdeal.comap (Ideal.Quotient.mk J) < P'.1.asIdeal.comap (Ideal.Quotient.mk J)
+  refine lt_of_le_of_ne (Ideal.comap_mono (show P.1.asIdeal ≤ P'.1.asIdeal from hlt.le))
+    fun h ↦ hlt.ne (Subtype.ext (PrimeSpectrum.ext ?_))
+  have := congrArg (Ideal.map (Ideal.Quotient.mk J)) h
+  rwa [Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective,
+    Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective] at this
+
 /-- Let `A → B` be a ring map, `M` a prime of `B` and `𝔮 = M ∩ A`. The height of `M/𝔮B` in `B/𝔮B` is
 at most the dimension of the fibre `κ(𝔮) ⊗_A B`. -/
 theorem Ideal.height_map_quotient_le_ringKrullDim_fiber {A B : Type*} [CommRing A] [CommRing B]
@@ -82,15 +110,7 @@ theorem Ideal.height_map_quotient_le_ringKrullDim_fiber {A B : Type*} [CommRing 
           have : P.1.asIdeal.comap (Ideal.Quotient.mk J) ≤ M :=
             hcomap ▸ Ideal.comap_mono P.2
           exact this ha)⟩⟩
-  have hf : StrictMono f := by
-    intro P P' hlt
-    refine (PrimeSpectrum.primesOverOrderIsoFiber A B 𝔮).strictMono ?_
-    change P.1.asIdeal.comap (Ideal.Quotient.mk J) < P'.1.asIdeal.comap (Ideal.Quotient.mk J)
-    refine lt_of_le_of_ne (Ideal.comap_mono (show P.1.asIdeal ≤ P'.1.asIdeal from hlt.le))
-      fun h ↦ hlt.ne (Subtype.ext (PrimeSpectrum.ext ?_))
-    have := congrArg (Ideal.map (Ideal.Quotient.mk J)) h
-    rwa [Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective,
-      Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective] at this
+  have hf : StrictMono f := Ideal.height_map_quotient_le_ringKrullDim_fiber_aux hcomap
   calc ((M.map (Ideal.Quotient.mk J)).height : WithBot ℕ∞)
       = (Order.height x : WithBot ℕ∞) := by rw [← PrimeSpectrum.height_eq_orderHeight]
     _ = Order.krullDim (Set.Iic x) := by rw [Order.height_eq_krullDim_Iic]

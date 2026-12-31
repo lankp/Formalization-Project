@@ -62,7 +62,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Z Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ Z) (f₂ : Y₂ ⟶ Z) (a : Z ⟶ Y₁) (ha : a ≫ f₁ = 𝟙 Z)
@@ -107,7 +106,7 @@ theorem nonempty_transformOver_push_section_iso (hqc : IsQuasiCompact B S hS a.h
   have hp : IsFlatHom (pullback.fst f₁ f₂) :=
     isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ f₂).flip hfl
   have := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _ sq hqc hqs
-    (Duality.torIndependent_of_isFlat a hp) (structureObj Z) (Dqc_structureObj Z)
+    (Duality.torIndependent_of_isFlat a hp) (structureObj Z) (dqc_structureObj Z)
   -- `Lp₁^*Ra_*𝒪 ≅ Rj_*𝒪`
   let e₁ : (pull (pullback.fst f₁ f₂)).obj ((push a).obj (structureObj Z)) ≅
       (push j).obj (structureObj Y₂) :=
@@ -116,7 +115,7 @@ theorem nonempty_transformOver_push_section_iso (hqc : IsQuasiCompact B S hS a.h
     (push j).mapIso (smallEtaleDerivedModulePullbackUnitIso f₂)
   -- `Rj_*𝒪 ⊗ K ≅ Rj_*Lj^*K`
   have := isIso_smallEtaleProjectionFormulaMap B S hS j hjqc hjqs (structureObj Y₂)
-    (Dqc_structureObj Y₂) K hK
+    (dqc_structureObj Y₂) K hK
   let e₂ : tensorObj ((push j).obj (structureObj Y₂)) K ≅ (push j).obj ((pull j).obj K) :=
     asIso (smallEtaleProjectionFormulaMap B S hS j (structureObj Y₂) K) ≪≫
       (push j).mapIso ((tensorLeftUnitor Y₂).app ((pull j).obj K))

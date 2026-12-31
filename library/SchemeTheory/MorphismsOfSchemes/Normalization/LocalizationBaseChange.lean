@@ -8,7 +8,6 @@ this library needs; names of modules.
 module
 
 public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
 public import Preliminaries.ModulesOnSites.Sheaf.Abelian

@@ -7,7 +7,6 @@ this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensor
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleCounit
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleExactAssociatedModule

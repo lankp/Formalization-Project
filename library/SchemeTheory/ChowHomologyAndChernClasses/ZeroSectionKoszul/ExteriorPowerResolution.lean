@@ -59,9 +59,7 @@ public import Preliminaries.ModulesOnSites.Constructions.DirectSumQuasiCompactSe
 public import Preliminaries.ModulesOnSites.ExtendScalarsBaseRing
 public import Preliminaries.ModulesOnSites.LocallyBijective
 public import Preliminaries.ModulesOnSites.Sheaf.DirectSumSeparated
-public import Preliminaries.ModulesOnSites.Sheaf.EtaSheafFunctor
 public import Preliminaries.ModulesOnSites.Sheaf.ExteriorDeterminantTopPower
-public import Preliminaries.ModulesOnSites.Sheaf.FlatIdealTorsionFree
 public import Preliminaries.ModulesOnSites.Sheaf.GeneratedByGlobalSections
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
 public import Preliminaries.ModulesOnSites.Sheaf.RingPresheaf

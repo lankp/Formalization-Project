@@ -86,13 +86,13 @@ abbrev siteGlobalSections (X : Scheme.{u}) : X.Modules ⥤ ModuleCat.{u} Γ(X, �
 
 /-- The functor of global sections is additive. -/
 instance instAdditiveSiteGlobalSections : (siteGlobalSections X).Additive :=
-  inferInstanceAs (Scheme.Modules.globalSections X ⋙
+  inferInstanceAs (moduleGlobalSections X ⋙
     ModuleCat.restrictScalars (RingHom.id Γ(X, ⊤))).Additive
 
 /-- The functor of global sections is left exact. -/
 instance instPreservesFiniteLimitsSiteGlobalSections :
     PreservesFiniteLimits (siteGlobalSections X) :=
-  inferInstanceAs (PreservesFiniteLimits (Scheme.Modules.globalSections X ⋙
+  inferInstanceAs (PreservesFiniteLimits (moduleGlobalSections X ⋙
     ModuleCat.restrictScalars (RingHom.id Γ(X, ⊤))))
 
 /-- The complex of global sections of $\mathcal{H}om^\bullet(A, I)$.  It is an abbreviation so that
@@ -252,7 +252,7 @@ theorem isIso_homologyComparison_of_isIso_localToGlobalEdge
   obtain ⟨h1, h2⟩ := (isIso_homologyComparison_iff _ _ _).1 h
   have h3 := h1.map (ModuleCat.restrictScalars (RingHom.id Γ(X, ⊤)))
   have h4 := (ModuleCat.restrictScalars (RingHom.id Γ(X, ⊤))).map_epi
-    (cyclesHomologyShortComplex (Scheme.Modules.globalSections X) (homComplex A I) q).g
+    (cyclesHomologyShortComplex (moduleGlobalSections X) (homComplex A I) q).g
   exact (isIso_homologyComparison_iff _ _ _).2 ⟨h3, h4⟩
 
 /-- When $H^q(\Gamma(X, \mathcal{H}om^\bullet(A, I))) \to \Gamma(X,

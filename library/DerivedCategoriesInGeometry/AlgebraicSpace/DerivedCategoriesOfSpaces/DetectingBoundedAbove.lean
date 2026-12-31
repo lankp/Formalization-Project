@@ -27,7 +27,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.Flat
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposHom
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Descent.FlatBaseChange
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Divisors.ReflexiveStalk.Basic
@@ -142,8 +141,6 @@ private theorem subsingleton_hom_obj₂ {T : Triangle C} (hT : T ∈ distTriang 
   rw [hv, h₁.elim v 0, zero_comp]
 
 end CategoryTheory.Pretriangulated
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 

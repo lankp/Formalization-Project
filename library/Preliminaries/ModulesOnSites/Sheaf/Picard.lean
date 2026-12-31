@@ -92,15 +92,9 @@ noncomputable def picardGroupData : PicardGroupData O hO := by
       (L)).obj (N)), hLN⟩
   change Additive.ofMul (eShrink (toSkeleton A)) + Additive.ofMul (eShrink (toSkeleton B)) =
     Additive.ofMul (eShrink (toSkeleton T))
-  refine Additive.ofMul.injective ?_
-  calc eShrink (toSkeleton A) * eShrink (toSkeleton B)
-      = eShrink (picardSkeletonMul O hO (toSkeleton A) (toSkeleton B)) := by
-        have hm (x y : S) : eShrink x * eShrink y = eShrink (x * y) := by
-          change eShrink (eShrink.symm (eShrink x) * eShrink.symm (eShrink y)) = _
-          simp
-        rw [hm]
-        rfl
-    _ = eShrink (toSkeleton T) := congrArg eShrink (picardSkeletonMul_toSkeleton O hO A B)
+  exact congrArg Additive.ofMul ((congrArg₂ (fun x y ↦ eShrink (picardSkeletonMul O hO x y))
+    (eShrink.symm_apply_apply _) (eShrink.symm_apply_apply _)).trans
+      (congrArg eShrink (picardSkeletonMul_toSkeleton O hO A B)))
 
 /-- The Picard group of `O`: the group of isomorphism classes of
 invertible sheaves of `O`-modules, as a small type. -/

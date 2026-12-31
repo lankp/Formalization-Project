@@ -204,6 +204,33 @@ private noncomputable abbrev toIntegers :
     ((BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u) :=
   OverShriek.relocalizePresheafFunctor (⟨terminal.from S⟩ : B.obj hS ⟶ B.obj B.contains_terminal)
 
+private theorem isAbsolutelyZariskiLocallyQuasiSeparated_of_isZariskiCover_aux {B : BigFppfSite}
+    {S : Scheme} (hS : B.Contains S) {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {I : Type u}
+    {Xᵢ : I → Subfunctor X} {K : I → Type u}
+    {U : (i : I) → K i → Subfunctor (viewOverIntegers B S hS (Xᵢ i).toFunctor)}
+    (hU : ∀ (i : I), IsZariskiCover B (⊤_ Scheme) (BigFppfSite.contains_terminal B) (K i) (U i))
+    (ι₀ : (i : I) → viewOverIntegers B S hS (Xᵢ i).toFunctor ⟶ viewOverIntegers B S hS X)
+    [hfsurj : Presheaf.IsLocallySurjective
+      (BigFppfOver.topology B (⊤_ Scheme) (BigFppfSite.contains_terminal B)) (Sigma.desc ι₀)] :
+    let a := fun p : Σ i, K i ↦ (U p.1 p.2).ι ≫ ι₀ p.1
+    Presheaf.IsLocallySurjective
+      (BigFppfOver.topology B (⊤_ Scheme) (BigFppfSite.contains_terminal B))
+      (Sigma.desc fun (i : (i : I) × K i) ↦
+        ((fun (p : (i : I) × K i) ↦ Subfunctor.range (a p)) i).ι) := by
+  intro a
+  classical
+  have hstep := Presheaf.isLocallySurjective_sigmaDesc_comp
+    (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal) ι₀
+    (fun i j ↦ (U i j).ι) hfsurj fun i ↦ (hU i).2
+  constructor
+  intro A x
+  refine (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal).superset_covering ?_
+    (hstep.imageSieve_mem x)
+  intro T t ht
+  obtain ⟨p, y, hy⟩ := (Presheaf.imageSieve_sigmaDesc_apply_iff a x t).mp ht
+  exact (Presheaf.imageSieve_sigmaDesc_apply_iff (fun p ↦ (Subfunctor.range (a p)).ι) x t).mpr
+    ⟨p, (Subfunctor.toRange (a p)).app _ y, hy⟩
+
 /-- An algebraic space that is covered by Zariski locally quasi-separated open subspaces is Zariski
 locally quasi-separated: the case `(ζ)` of [Stacks, Tag 03KE]. -/
 @[stacks 03KE "the case (zeta)"]
@@ -229,17 +256,7 @@ theorem isAbsolutelyZariskiLocallyQuasiSeparated_of_isZariskiCover
   refine ⟨Σ i, K i, fun p ↦ Subfunctor.range (a p), ⟨fun p ↦ ?_, ?_⟩, fun p ↦ ?_⟩
   · exact isOpenSubspace_range_of_open B (⊤_ Scheme.{u}) B.contains_terminal (a p)
       ((hU p.1).1 p.2).1 (haOpen p)
-  · have hstep := Presheaf.isLocallySurjective_sigmaDesc_comp
-      (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal) ι₀
-      (fun i j ↦ (U i j).ι) hfsurj fun i ↦ (hU i).2
-    constructor
-    intro A x
-    refine (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal).superset_covering ?_
-      (hstep.imageSieve_mem x)
-    intro T t ht
-    obtain ⟨p, y, hy⟩ := (Presheaf.imageSieve_sigmaDesc_apply_iff a x t).mp ht
-    exact (Presheaf.imageSieve_sigmaDesc_apply_iff (fun p ↦ (Subfunctor.range (a p)).ι) x t).mpr
-      ⟨p, (Subfunctor.toRange (a p)).app _ y, hy⟩
+  · exact isAbsolutelyZariskiLocallyQuasiSeparated_of_isZariskiCover_aux hS hU ι₀
   · exact isQuasiSeparatedOver_of_iso B (⊤_ Scheme.{u}) B.contains_terminal
       (asIso (Subfunctor.toRange (a p))) (hq p.1 p.2)
 

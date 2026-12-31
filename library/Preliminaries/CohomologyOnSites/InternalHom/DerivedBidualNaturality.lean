@@ -8,6 +8,7 @@ this library needs; names, docstrings and proofs.
 module
 
 public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftUnitorNaturality
+public import Preliminaries.CohomologyOnSites.DerivedTensor.RightTExactness
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedBidual
 
 /-!
@@ -50,16 +51,16 @@ theorem derivedBidual_naturality
         (((derivedSheafHomBifunctor X).map f.op).app (derivedStructureSheaf X)).op).app
           (derivedStructureSheaf X) := by
   have hl := DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.leftUnitIso_naturality X
-    (derivedTensorProductDatumOfSite X T) f
+    T.toRingedSiteDerivedTensorProduct f
   have hl' : f ≫ (DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.leftUnitIso X
-        (derivedTensorProductDatumOfSite X T) K').inv =
+        T.toRingedSiteDerivedTensorProduct K').inv =
       (DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.leftUnitIso X
-        (derivedTensorProductDatumOfSite X T) K).inv ≫
-        ((derivedTensorProductDatumOfSite X T).tensor.obj
+        T.toRingedSiteDerivedTensorProduct K).inv ≫
+        (T.toRingedSiteDerivedTensorProduct.tensor.obj
           (DCAG.DerivedTensor.RingedSite.unitObject X)).map f := by
     rw [Iso.eq_inv_comp, ← Category.assoc, ← hl, Category.assoc, Iso.hom_inv_id,
       Category.comp_id]
-  have hs : ((derivedTensorProductDatumOfSite X T).tensor.obj
+  have hs : (T.toRingedSiteDerivedTensorProduct.tensor.obj
         (DCAG.DerivedTensor.RingedSite.unitObject X)).map f ≫
         (T.tensor.map (derivedStructureSheafHomIso X (derivedStructureSheaf X)).inv).app K' =
       (T.tensor.map (derivedStructureSheafHomIso X (derivedStructureSheaf X)).inv).app K ≫

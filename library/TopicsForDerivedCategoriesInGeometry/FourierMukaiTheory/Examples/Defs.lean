@@ -6,7 +6,6 @@ Authors: Pat Lank
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
 public import Mathlib.FieldTheory.RatFunc.Basic

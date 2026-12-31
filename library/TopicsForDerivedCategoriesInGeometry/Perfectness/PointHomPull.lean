@@ -55,7 +55,6 @@ open DCAG.AlgebraicSpace DCAG.RelativelyQuasiPerfect
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -108,8 +107,8 @@ theorem dbqc_sheafHomObj_push_of_triangEnvelope {U T W : AlgebraicSpaces B S hS}
   have : ((AlgebraicSpace.sheafHom U).obj (op P)).IsTriangulated :=
     (tensorSheafHomAdj P).isTriangulated_rightAdjoint
   let _ : (push r).CommShift ℤ := instCommShiftPush r
-  have := push_isTriangulated r
-  have := Dbqc_isTriangulated U
+  have := instIsTriangulatedPush r
+  have := isTriangulated_dbqc U
   have : (Dbqc U).IsStableUnderRetracts :=
     DerivedCategoryB.derivedCategoryBBounded_isStableUnderRetracts _
       (isWeakSerre_isQuasicoherentOnSite U)

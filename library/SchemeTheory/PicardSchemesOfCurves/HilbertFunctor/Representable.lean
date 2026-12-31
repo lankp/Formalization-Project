@@ -6,6 +6,7 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 -/
 module
 
+public import SchemeTheory.GroupoidSchemes.InvariantOpenSubgroupoid
 public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctor.Affine
 public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctor.AffineFibres
 
@@ -80,10 +81,10 @@ theorem exists_representsHilbertFunctorOfRank_of_affineFibres_of_closedInAmbient
   refine exists_representsHilbertFunctorOfRank_of_isOpenSubfunctor X d
     (fun U : X.left.affineOpens ↦ supportedIn X d U.1)
     (fun U ↦ isOpenSubfunctor_supportedIn X d U.1) (fun U ↦ ?_) (fun k _ g Z ↦ ?_)
-  · have : IsAffine (restrictOver X U.1).left := U.2
+  · have : IsAffine (Groupoids.openOver X U.1).left := U.2
     have := hc U.1
     obtain ⟨⟨H, h⟩⟩ := exists_representsHilbertFunctorOfRank_of_isAffine_of_isAffine
-      (restrictOver X U.1) d
+      (Groupoids.openOver X U.1) d
     exact ⟨H, ⟨supportedInRepresentableBy h.representableBy⟩⟩
   · obtain ⟨U, hU, hZ⟩ := exists_isAffineOpen_mem_supportedIn_of_specField X d hX k g Z
     exact ⟨⟨U, hU⟩, hZ⟩

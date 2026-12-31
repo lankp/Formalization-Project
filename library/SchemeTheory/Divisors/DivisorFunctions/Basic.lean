@@ -232,18 +232,15 @@ theorem divisorFunctions_ne_bot_and_fg :
     ((X.mem_basicOpen (U := ⊤) c _ trivial).1 hc).ne_zero
   have key (x : X) (hx : coheight x = 1) : |D x| ≤ X.ord (X.germToFunctionField ⊤ c) x := by
     by_cases h : D x = 0
-    · rw [h, abs_zero]
-      exact Scheme.ord_germToFunctionField_nonneg c x
+    · exact (abs_eq_zero.2 h).trans_le (Scheme.ord_germToFunctionField_nonneg c x)
     · exact Int.natCast_natAbs (D x) ▸ hc' x ⟨h, hx⟩
   constructor
   · refine (Submodule.ne_bot_iff _).2 ⟨_, fun _ x _ hx ↦ ?_, hc0⟩
     linarith [key x hx, neg_abs_le (D x)]
   · let φ : X.functionField →ₗ[Γ(X, ⊤)] X.functionField := LinearMap.lsmul _ _ c
-    have hφ : Function.Injective φ := fun a b h ↦ mul_left_cancel₀ hc0 h
-    refine Submodule.fg_of_fg_map_injective φ hφ ?_
-    have h1 : (1 : Submodule Γ(X, ⊤) X.functionField).FG := by
-      rw [Submodule.one_eq_span]
-      exact Submodule.fg_span_singleton _
+    refine Submodule.fg_of_fg_map_injective φ (fun a b h ↦ mul_left_cancel₀ hc0 h) ?_
+    have h1 : (1 : Submodule Γ(X, ⊤) X.functionField).FG :=
+      ⟨{1}, by rw [Finset.coe_singleton, Submodule.one_eq_span]⟩
     refine h1.of_le (Submodule.map_le_iff_le_comap.2 fun f hf ↦ ?_)
     refine Scheme.mem_one_iff_forall_ord_nonneg.2 fun x hx ↦ ?_
     change 0 ≤ X.ord (c • f) x
@@ -290,6 +287,16 @@ theorem exists_mem_divisorFunctions_ord_eq {x : X} (hx : coheight x = 1) :
   exact ⟨_, ht, h0, by rw [Scheme.ord_smul t f h0, Scheme.ord_eq_zero_of_mem_basicOpen hxt, h,
     zero_add]⟩
 
+omit [IsNormal X] [IsLocallyNoetherian X] [IsAffine X] in
+/-- A left inverse `b` of the germ of `t` at `x` cancels `t` on rational functions. -/
+private theorem smul_smul_eq_of_mul_germ_eq_one {x : X} {t : Γ(X, ⊤)} {b : X.presheaf.stalk x}
+    (hb : b * X.presheaf.germ ⊤ x trivial t = 1) (f : X.functionField) : b • t • f = f := by
+  rw [Algebra.smul_def, Algebra.smul_def, ← mul_assoc]
+  refine (congrArg (· * f) ?_).trans (one_mul f)
+  refine (congrArg (_ * ·) (Scheme.algebraMap_germ_eq_germToFunctionField X (U := ⊤) (x := x)
+    trivial t).symm).trans ?_
+  rw [← map_mul, hb, map_one]
+
 /-- **Lemma 9.30 (2)** (`lem:vanishing-divisorial-base-change-stalk`).
 
 Source statement: "Let $P$ be a prime divisor of $\operatorname{Spec}(S)$ with generic point $\xi$.
@@ -330,13 +337,7 @@ theorem mem_span_stalk_divisorFunctions_iff {x : X} (hx : coheight x = 1) {f : X
     obtain ⟨t, hxt, ht⟩ := exists_mem_basicOpen_smul_mem_divisorFunctions D hx
       (by linarith [hf.resolve_left h0])
     obtain ⟨b, hb⟩ := ((X.mem_basicOpen (U := ⊤) t x trivial).1 hxt).exists_left_inv
-    have e : b • t • f = f := by
-      rw [Algebra.smul_def, Algebra.smul_def, ← mul_assoc]
-      refine (congrArg (· * f) ?_).trans (one_mul f)
-      refine (congrArg (_ * ·) (Scheme.algebraMap_germ_eq_germToFunctionField X (U := ⊤) (x := x)
-        trivial t).symm).trans ?_
-      rw [← map_mul, hb, map_one]
-    exact e ▸ Submodule.smul_mem _ b (Submodule.subset_span ht)
+    exact smul_smul_eq_of_mul_germ_eq_one hb f ▸ Submodule.smul_mem _ b (Submodule.subset_span ht)
 
 /-- The module of `D` consists of the elements of the function field which multiply the module of
 `-D` into the ring. -/

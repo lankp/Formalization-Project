@@ -14,19 +14,11 @@ public import Preliminaries.SheavesOfModules.PullbackTensor.UniversalGradedAlgeb
 public import Preliminaries.CohomologyOfSheaves.ProjectionFormulaMap.Basic
 
 /-!
-# Pullback of exterior powers and of the wedge maps
+# The tensor product of two morphisms of sheaves of modules on a ringed space
 
-Let `f : X ⟶ Y` be a morphism of ringed spaces, `K ⟶ F` a morphism of sheaves of `𝒪_Y`-modules
-and `K' ⟶ F'` one of `𝒪_X`-modules, identified with the pullback of the first by isomorphisms
-`f^* K ≅ K'` and `f^* F ≅ F'`. The pullbacks of the exterior powers of `K` and `F` are the
-exterior powers of `K'` and `F'`, compatibly with the induced maps on exterior powers, with the
-products, and with the wedge maps `⋀ʳ K ⊗ F ⟶ ⋀ʳ⁺¹ F / ⋀ʳ⁺¹ K` of
-`DCAG.SheafOfModules.WedgeQuotient`.
+## Main definitions
 
-## Main results
-
-* `DCAG.AlgebraicGeometry.ProjectiveBundleCohomology.extPullbackIso_extPowMap`: compatibility
-  with the maps induced on exterior powers.
+* `DCAG.AlgebraicGeometry.ProjectiveBundleCohomology.tensorMap`
 -/
 
 @[expose] public noncomputable section

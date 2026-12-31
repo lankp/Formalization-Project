@@ -69,8 +69,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /- The filtered colimits used to form the étale sheafification, through Mathlib's instance, so that

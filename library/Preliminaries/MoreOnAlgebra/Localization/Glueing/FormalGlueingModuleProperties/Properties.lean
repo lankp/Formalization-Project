@@ -64,7 +64,7 @@ private theorem baseChange_hom_ext
 
 /-- A functor out of the transported symmetric monoidal structure is braided as soon as its
 precomposition with the equivalence is isomorphic to a braided functor. -/
-private noncomputable abbrev braidedProjection_of_iso
+private noncomputable abbrev braidedProjectionOfIso
     {C D E : Type*} [Category C] [MonoidalCategory C] [SymmetricCategory C] [Category D]
     [Category E] [MonoidalCategory E] [SymmetricCategory E]
     (e : C ≌ D) (P : D ⥤ E) {Q : C ⥤ E} [Q.Braided] (i : Q ≅ e.functor ⋙ P) :
@@ -91,7 +91,6 @@ private theorem isMonoidal_transport
   exact Equivalence.isMonoidal_symm (e := (Monoidal.equivalenceTransported e).symm)
 
 -- Tensor coherence involves several nested scalar extensions and their module structures.
-set_option backward.isDefEq.respectTransparency false in
 @[instance_reducible]
 private noncomputable def finiteScalarExtensionMonoidal
     (R S : Type u) [CommRing R] [CommRing S] [Algebra R S] :
@@ -161,7 +160,6 @@ private noncomputable def finiteScalarExtensionMonoidal
         rw [one_smul]))
 
 -- Normalize the two tensor flips through extension of scalars.
-set_option backward.isDefEq.respectTransparency false in
 @[instance_reducible]
 private noncomputable def finiteScalarExtensionBraided
     (R S : Type u) [CommRing R] [CommRing S] [Algebra R S] :
@@ -234,11 +232,10 @@ private theorem finiteScalarComparison_isMonoidal
           (τ.app (M ⊗ N) ((1 : U) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] (m ⊗ₜ[R] n)))) =
         (τ.app M ((1 : U) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m))) ⊗ₜ[U]
           (τ.app N ((1 : U) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] n)))
-      rw [hτ, hτ, hτ]
-      rfl
+      exact (congrArg (Functor.OplaxMonoidal.δ G M N) (hτ (M ⊗ N) (m ⊗ₜ[R] n))).trans
+        (congrArg₂ (· ⊗ₜ[U] ·) (hτ M m) (hτ N n)).symm
 
 -- Assemble the three equivalences with their dependent monoidal structures.
-set_option backward.isDefEq.respectTransparency false in
 /-- Formal glueing detects finite generation, finite presentation, flatness and projectivity on
 components, is symmetric monoidal for the tensor product by components, and induces an equivalence
 of categories of commutative algebras.  The three parts are the equivalence for a finite family, the
@@ -436,7 +433,7 @@ theorem formalGlueing_preserves_moduleProperties_tensor_and_algebras :
         scalarExtensionBraided.{u, v, max u v w} (algebraMap R S)
       let iso : e.functor ⋙ genericProjection S f c ≅
           ModuleCat.extendScalars (algebraMap R S) := he ▸ canonicalGenericIso S f
-      exact braidedProjection_of_iso e _ iso.symm
+      exact braidedProjectionOfIso e _ iso.symm
     · intro i
       let : (ModuleCat.extendScalars.{u, u, max u v w}
           (algebraMap R (Localization.Away (f i)))).Braided :=
@@ -445,7 +442,7 @@ theorem formalGlueing_preserves_moduleProperties_tensor_and_algebras :
       let iso : e.functor ⋙ localProjection S f c i ≅
           ModuleCat.extendScalars (algebraMap R (Localization.Away (f i))) :=
         he ▸ canonicalLocalIso S f i
-      exact braidedProjection_of_iso e _ iso.symm
+      exact braidedProjectionOfIso e _ iso.symm
     · intro M
       rw [he]
       have h (k : Fin 4) : moduleProperty k R M ↔
@@ -504,9 +501,9 @@ theorem formalGlueing_preserves_moduleProperties_tensor_and_algebras :
     have hm : e.IsMonoidal := isMonoidal_transport e
     let := hm
     have hπ₁ : (CategoricalPullback.π₁ genericOverlap localOverlap).Braided :=
-      braidedProjection_of_iso e _ (Q := generic) (Iso.refl _)
+      braidedProjectionOfIso e _ (Q := generic) (Iso.refl _)
     have hπ₂ : (CategoricalPullback.π₂ genericOverlap localOverlap).Braided :=
-      braidedProjection_of_iso e _ (Q := localPiece) (Iso.refl _)
+      braidedProjectionOfIso e _ (Q := localPiece) (Iso.refl _)
     refine ⟨symm, inferInstance, inferInstance, inferInstance, inferInstance, ?_,
       hπ₁, hπ₂, hf, hf, hi, hm, rfl, ?_, e.mapCommMon, rfl⟩
     · exact scalarComparison_isMonoidal.{max u v w, u, v, u, v}
@@ -580,9 +577,9 @@ theorem formalGlueing_preserves_moduleProperties_tensor_and_algebras :
     have hm : e.IsMonoidal := isMonoidal_transport e
     let := hm
     have hπ₁ : (CategoricalPullback.π₁ completionOverlap localOverlap).Braided :=
-      braidedProjection_of_iso e _ (Q := completion) (Iso.refl _)
+      braidedProjectionOfIso e _ (Q := completion) (Iso.refl _)
     have hπ₂ : (CategoricalPullback.π₂ completionOverlap localOverlap).Braided :=
-      braidedProjection_of_iso e _ (Q := localPiece) (Iso.refl _)
+      braidedProjectionOfIso e _ (Q := localPiece) (Iso.refl _)
     refine ⟨symm, inferInstance, inferInstance, inferInstance, inferInstance, hcMon,
       hπ₁, hπ₂, hf, hf, hi, hm, rfl, ?_, e.mapCommMon, rfl⟩
     intro M

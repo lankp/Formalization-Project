@@ -43,16 +43,6 @@ scheme-theoretically it is supported on the `c`-th thickening of the exceptional
   of finite type the annihilator ideal sheaf is the ideal sheaf of the scheme-theoretic support,
   and the closed subset it cuts out is the support of the module.
 
-## Implementation notes
-
-Modules annihilated by `I ^ n` are presented as modules over `A / I ^ n`, which is what lets
-the relative projectivity hypothesis be stated for the extended ideal `I ^ c / I ^ n`.
-Everything is checked on an affine open of the blowup, where pullback of an associated sheaf is
-extension of scalars (Stacks 01I9) and the sections of the exceptional ideal are the image of
-the sections of `I`; the comparison of sections used for that reduction is
-`AlgebraicGeometry.affinePullbackSectionsBaseChangeIso`, together with its naturality in the
-module, `AlgebraicGeometry.affinePullbackSectionsBaseChangeIso_natural`.
-
 ## References
 
 * [Stacks Project, Tag 05JU](https://stacks.math.columbia.edu/tag/05JU)

@@ -184,6 +184,63 @@ theorem _root_.RingHom.Flat.tensorProduct_lift_swap {R S A C : Type*} [CommRing 
 universe uR uS uA uB uC uD
 attribute [local instance] ULift.algebra'
 
+private theorem isIso_torExtensionMap_of_flat_aux {R : Type uR} {R' : Type uS} {A : Type uA}
+    {B : Type uB} {A' : Type uC} {B' : Type uD} [CommRing R] [CommRing R'] [CommRing A] [CommRing B]
+    [CommRing A'] [CommRing B'] [Algebra R R'] [Algebra R A] [Algebra R B] [Algebra R A']
+    [Algebra R B'] [Algebra R' A'] [Algebra R' B'] [IsScalarTower R R' A'] [IsScalarTower R R' B']
+    {fA : A →ₐ[R] A'} {fB : B →ₐ[R] B'}
+    (hB' : (Algebra.TensorProduct.lift (IsScalarTower.toAlgHom R R' B') fB fun (x : R') (x_1 : B) ↦
+      Commute.all ((IsScalarTower.toAlgHom R R' B') x) (fB x_1)).Flat) {i : ℕ} :
+    let RU := ULift.{max uR uS uA uB uC uD} R
+    let SU := ULift.{max uR uS uA uB uC uD} R'
+    let CU := ULift.{max uR uS uA uB uC uD} A'
+    RingHom.Flat (algebraMap RU SU) →
+    ((Algebra.TensorProduct.lift
+      (AlgHom.ulift.{max (max (max (max (max uA uB) uC) uD) uR) uS,
+      max (max (max (max (max uA uB) uC) uD) uR) uS,
+      max (max (max (max (max uA uB) uC) uD) uR) uS, uR, uA, uC}
+      fA)
+      (IsScalarTower.toAlgHom RU SU CU)
+      fun (x : ULift.{max (max (max (max (max uA uB) uC) uD) uR) uS, uA} A) (x_1 : SU) ↦
+      Commute.all
+      ((AlgHom.ulift.{max (max (max (max (max uA uB) uC) uD) uR) uS,
+      max (max (max (max (max uA uB) uC) uD) uR) uS,
+      max (max (max (max (max uA uB) uC) uD) uR) uS, uR, uA, uC}
+      fA)
+      x)
+      ((IsScalarTower.toAlgHom RU SU CU) x_1)).Flat) →
+    IsIso
+      (TorChangeOfRings.extensionMap (ULift.{max uR uS uA uB uC uD, uR} R)
+        (ULift.{max uR uS uA uB uC uD, uS} R') (ULift.{max uR uS uA uB uC uD, uA} A)
+        (ULift.{max uR uS uA uB uC uD, uB} B) (ULift.{max uR uS uA uB uC uD, uC} A')
+        (ULift.{max uR uS uA uB uC uD, uD} B') i
+        (AlgHom.ulift.{max (max (max (max (max uA uB) uC) uD) uR) uS,
+            max (max (max (max (max uA uB) uC) uD) uR) uS,
+            max (max (max (max (max uA uB) uC) uD) uR) uS, uR, uA, uC}
+          fA)
+        (AlgHom.ulift.{max (max (max (max (max uA uB) uC) uD) uR) uS,
+            max (max (max (max (max uA uB) uC) uD) uR) uS,
+            max (max (max (max (max uA uB) uC) uD) uR) uS, uR, uB, uD}
+          fB)) := by
+  intro RU SU CU hR hA
+  let AU := ULift.{max uR uS uA uB uC uD} A
+  let BU := ULift.{max uR uS uA uB uC uD} B
+  let DU := ULift.{max uR uS uA uB uC uD} B'
+  let eB : ULift.{max uR uS uA uB uC uD} (R' ⊗[R] B) ≃ₐ[R] SU ⊗[RU] BU :=
+    Algebra.TensorProduct.uliftEquiv R R R' B
+  have hB : RingHom.Flat (Algebra.TensorProduct.lift
+      (IsScalarTower.toAlgHom RU SU DU) (fB.ulift : BU →ₐ[RU] DU)
+      (fun _ _ ↦ Commute.all _ _)).toRingHom := by
+    have he : (Algebra.TensorProduct.lift (IsScalarTower.toAlgHom RU SU DU)
+        (fB.ulift : BU →ₐ[RU] DU) (fun _ _ ↦ Commute.all _ _)).toRingHom =
+        (Algebra.TensorProduct.lift (IsScalarTower.toAlgHom R R' B') fB
+          (fun _ _ ↦ Commute.all _ _)).toRingHom.ulift.comp eB.symm.toRingHom := by
+      ext r <;> rfl
+    rw [he]
+    exact (RingHom.Flat.of_bijective eB.symm.bijective).comp
+      (RingHom.Flat.ulift_iff.mpr hB')
+  exact TorChangeOfRings.isIso_extensionMap_of_flat RU SU AU BU CU DU fA.ulift fB.ulift hR hA hB i
+
 /-- If `R'` is flat over `R`, `A'` over `A ⊗[R] R'` and `B'` over `R' ⊗[R] B`, then the map from the
 base change of `Torᵢ(A, B)` over `R` to `Torᵢ(A', B')` over `R'` is an isomorphism. The rings are
 lifted to one universe. -/
@@ -227,18 +284,7 @@ theorem isIso_torExtensionMap_of_flat
     rw [he]
     exact (RingHom.Flat.of_bijective eA.symm.bijective).comp
       (RingHom.Flat.ulift_iff.mpr hA')
-  have hB : RingHom.Flat (Algebra.TensorProduct.lift
-      (IsScalarTower.toAlgHom RU SU DU) (fB.ulift : BU →ₐ[RU] DU)
-      (fun _ _ ↦ Commute.all _ _)).toRingHom := by
-    have he : (Algebra.TensorProduct.lift (IsScalarTower.toAlgHom RU SU DU)
-        (fB.ulift : BU →ₐ[RU] DU) (fun _ _ ↦ Commute.all _ _)).toRingHom =
-        (Algebra.TensorProduct.lift (IsScalarTower.toAlgHom R R' B') fB
-          (fun _ _ ↦ Commute.all _ _)).toRingHom.ulift.comp eB.symm.toRingHom := by
-      ext r <;> rfl
-    rw [he]
-    exact (RingHom.Flat.of_bijective eB.symm.bijective).comp
-      (RingHom.Flat.ulift_iff.mpr hB')
-  exact TorChangeOfRings.isIso_extensionMap_of_flat RU SU AU BU CU DU fA.ulift fB.ulift hR hA hB i
+  exact isIso_torExtensionMap_of_flat_aux hB' hR hA
 
 end
 

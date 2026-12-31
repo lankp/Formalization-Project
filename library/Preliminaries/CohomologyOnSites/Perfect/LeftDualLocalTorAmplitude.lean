@@ -141,6 +141,62 @@ local instance torHasMapBifunctor' (W : X.C)
       (DCAG.SheafOfModules.Tensor.sheafTensor (X.over W).O) (ComplexShape.up ℤ) :=
   hTorBifunctor W K L
 
+private theorem isIso_ιStupidTrunc_f_of_le
+    {A : Type*} [Category* A] [Abelian A] (Mc : CochainComplex A ℤ) {c p : ℤ}
+    (hp : c ≤ p) : IsIso ((Mc.ιStupidTrunc (embeddingUpIntGE c)).f p) :=
+  Mc.isIso_ιStupidTrunc_f (embeddingUpIntGE c)
+    (i := (p - c).toNat) (by change c + ((p - c).toNat : ℤ) = p; lia)
+
+private theorem isZero_stupidTrunc_X_of_lt
+    {A : Type*} [Category* A] [Abelian A] (Mc : CochainComplex A ℤ) {c i : ℤ}
+    (hi : i < c) : IsZero ((Mc.stupidTrunc (embeddingUpIntGE c)).X i) :=
+  Mc.isZero_stupidTrunc_X (embeddingUpIntGE c) i
+    (by rw [ComplexShape.notMem_range_embeddingUpIntGE_iff]; lia)
+
+private theorem mono_ιStupidTrunc_f
+    {A : Type*} [Category* A] [Abelian A] (Mc : CochainComplex A ℤ) (c p : ℤ) :
+    Mono ((Mc.ιStupidTrunc (embeddingUpIntGE c)).f p) := by
+  by_cases hp : c ≤ p
+  · have := isIso_ιStupidTrunc_f_of_le Mc hp
+    infer_instance
+  · exact (isZero_stupidTrunc_X_of_lt Mc (not_le.1 hp)).mono _
+
+omit [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
+  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
+  [∀ (K L : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O),
+    HomologicalComplex.HasMapBifunctor K L (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
+      (ComplexShape.up ℤ)] in
+/-- The brutal truncation of a complex of flat modules is flat and concentrated in `[c, b]`. -/
+private theorem hasTorAmplitude_stupidTrunc
+    (Mc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O) (b c : ℤ)
+    [Mc.IsStrictlyLE b]
+    (hMflat : ∀ i, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.O) (Mc.X i))
+    (W : X.C) (T : DCAG.SheafOfModules.DerivedTensorProduct (X.over W)) :
+    HasTorAmplitude T ((restriction X W).mapDerivedCategory.obj
+      (DerivedCategory.Q.obj (Mc.stupidTrunc (embeddingUpIntGE c)))) c b := by
+  have hz : ∀ i, i < c → IsZero ((Mc.stupidTrunc (embeddingUpIntGE c)).X i) := fun _ ↦
+    isZero_stupidTrunc_X_of_lt Mc
+  have hflatT : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.O)
+      ((Mc.stupidTrunc (embeddingUpIntGE c)).X i) := by
+    intro i
+    by_cases hi : c ≤ i
+    · exact AlgebraicGeometry.SheafOfModules.IsFlat.of_iso X.O
+        (DCAG.StupidTruncation.stupidTruncGEXIso Mc c i hi).symm (hMflat i)
+    · exact AlgebraicGeometry.SheafOfModules.IsFlat.of_isZero X.O (hz i (not_le.1 hi))
+  have hzeroT : ∀ i : ℤ, i ∉ Set.Icc c b →
+      IsZero ((Mc.stupidTrunc (embeddingUpIntGE c)).X i) := by
+    intro i hi
+    by_cases hic : c ≤ i
+    · exact (Mc.isZero_of_isStrictlyLE b i (not_le.1 fun hib => hi ⟨hic, hib⟩)).of_iso
+        (DCAG.StupidTruncation.stupidTruncGEXIso Mc c i hic)
+    · exact hz i (not_le.1 hic)
+  exact hasTorAmplitude_of_flatRepresentative T _ c b
+    (X.restrictComplex (Mc.stupidTrunc (embeddingUpIntGE c)) W)
+    (fun i => DCAG.SheafOfModules.FlatRestriction.isFlat_over X W _ (hflatT i))
+    (fun i hi => (restriction X W).map_isZero (hzeroT i hi))
+    (((restriction X W).mapDerivedCategoryFactors.app
+      (Mc.stupidTrunc (embeddingUpIntGE c))).symm)
+
 /-- **The finite Tor amplitude of the proof of Stacks 0FPV, on a ringed site.** If `M` has a left
 dual in `D(O)` and is concentrated in degrees `≤ b`, then every object `V` of `C` admits a
 covering family over each member `W` of which `M|_W` has Tor amplitude in `[c, b]` for some `c`:
@@ -175,57 +231,19 @@ theorem exists_presieve_hasTorAmplitude_of_exactPairing (V : X.C)
     (asIso (DerivedCategory.Q.map pN) ≪≫ DerivedCategory.Q.objObjPreimageIso N) hMk hNk
   refine ⟨S, hS, fun {W} h hh => ?_⟩
   obtain ⟨κ, hκ, deg, a, hR⟩ := hdata h hh
-  obtain ⟨c, hc⟩ : ∃ c : ℤ, ∀ i, c ≤ deg i :=
-    ⟨-(∑ i : κ, |deg i|), fun i => neg_le.1 ((neg_le_abs _).trans
-      (Finset.single_le_sum (f := fun i : κ => |deg i|) (fun _ _ => abs_nonneg _)
-        (Finset.mem_univ i)))⟩
-  refine ⟨c, ?_⟩
-  -- the truncation vanishes below `c` and its inclusion is an isomorphism from `c` on
-  have hz : ∀ i, i < c → IsZero ((Mc.stupidTrunc (embeddingUpIntGE c)).X i) := fun i hi =>
-    Mc.isZero_stupidTrunc_X (embeddingUpIntGE c) i
-      (by rw [ComplexShape.notMem_range_embeddingUpIntGE_iff]; omega)
-  have hiso : ∀ p, c ≤ p → IsIso ((Mc.ιStupidTrunc (embeddingUpIntGE c)).f p) := fun p hp =>
-    Mc.isIso_ιStupidTrunc_f (embeddingUpIntGE c)
-      (i := (p - c).toNat) (by change c + ((p - c).toNat : ℤ) = p; omega)
-  -- the inclusion of the brutal truncation is a degreewise monomorphism
-  let : ∀ p, Mono ((Mc.ιStupidTrunc (embeddingUpIntGE c)).f p) := fun p => by
-    by_cases hp : c ≤ p
-    · have := hiso p hp
-      infer_instance
-    · exact (hz p (not_le.1 hp)).mono _
+  obtain ⟨c, hc⟩ := (Set.finite_range deg).bddBelow
+  have hiso : ∀ i, IsIso ((Mc.ιStupidTrunc (embeddingUpIntGE c)).f (deg i)) := fun i ↦
+    isIso_ιStupidTrunc_f_of_le Mc (hc ⟨i, rfl⟩)
+  have := mono_ιStupidTrunc_f Mc c
   have hmono : Mono ((Mc.ιStupidTrunc (embeddingUpIntGE c) ▷ Nc).f 1) :=
     DCAG.Cohomology.LeftDualPerfect.mono_mapBifunctorMap_f_general
       (Mc.ιStupidTrunc (embeddingUpIntGE c)) hNflat 1
   obtain ⟨r⟩ := hR (Mc.stupidTrunc (embeddingUpIntGE c))
     (Mc.ιStupidTrunc (embeddingUpIntGE c)) hmono fun i =>
-    ⟨(@inv _ _ _ _ ((Mc.ιStupidTrunc (embeddingUpIntGE c)).f (deg i))
-        (hiso _ (hc i))).val.app (op W) (a i),
-      congrArg (fun ψ => ψ.val.app (op W) (a i)) (@IsIso.inv_hom_id _ _ _ _ _ (hiso _ (hc i)))⟩
-  -- the truncation is a complex of flat modules concentrated in `[c, b]`
-  have hflatT : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.O)
-      ((Mc.stupidTrunc (embeddingUpIntGE c)).X i) := by
-    intro i
-    by_cases hi : c ≤ i
-    · exact AlgebraicGeometry.SheafOfModules.IsFlat.of_iso X.O
-        (DCAG.StupidTruncation.stupidTruncGEXIso Mc c i hi).symm (hMflat i)
-    · exact AlgebraicGeometry.SheafOfModules.IsFlat.of_isZero X.O (hz i (not_le.1 hi))
-  have hzeroT : ∀ i : ℤ, i ∉ Set.Icc c b →
-      IsZero ((Mc.stupidTrunc (embeddingUpIntGE c)).X i) := by
-    intro i hi
-    by_cases hic : c ≤ i
-    · exact (Mc.isZero_of_isStrictlyLE b i (not_le.1 fun hib => hi ⟨hic, hib⟩)).of_iso
-        (DCAG.StupidTruncation.stupidTruncGEXIso Mc c i hic)
-    · exact hz i (not_le.1 hic)
-  have hamp : HasTorAmplitude (T W)
-      ((restriction X W).mapDerivedCategory.obj
-        (DerivedCategory.Q.obj (Mc.stupidTrunc (embeddingUpIntGE c)))) c b :=
-    hasTorAmplitude_of_flatRepresentative (T W) _ c b
-      (X.restrictComplex (Mc.stupidTrunc (embeddingUpIntGE c)) W)
-      (fun i => DCAG.SheafOfModules.FlatRestriction.isFlat_over X W _ (hflatT i))
-      (fun i hi => (restriction X W).map_isZero (hzeroT i hi))
-      (((restriction X W).mapDerivedCategoryFactors.app
-        (Mc.stupidTrunc (embeddingUpIntGE c))).symm)
-  exact hasTorAmplitude_of_retract (T W) r.i r.r r.retract c b hamp
+    ⟨(@inv _ _ _ _ _ (hiso i)).val.app (op W) (a i),
+      congrArg (fun ψ => ψ.val.app (op W) (a i)) (@IsIso.inv_hom_id _ _ _ _ _ (hiso i))⟩
+  have hamp := hasTorAmplitude_stupidTrunc X Mc b c hMflat W (T W)
+  exact ⟨c, hasTorAmplitude_of_retract (T W) r.i r.r r.retract c b hamp⟩
 
 /-- **An object of `D(O)` with a left dual which is bounded above locally has finite Tor
 dimension**, Stacks 08FZ (3), which is the form the perfectness criterion of Stacks 08G8 consumes.

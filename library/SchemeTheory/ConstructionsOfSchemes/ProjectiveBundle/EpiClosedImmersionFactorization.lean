@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveBundle/EpiClosedImmersionFactorization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: names of modules; proofs.
 -/
 module
 
@@ -33,8 +33,6 @@ tautological quotients (`DCAG.RelativeProj.tautologicalDatumTwistMapOfEpiIso_spe
 
 * `DCAG.Modules.overBase_comp_coherence`: the pasting coherence of the pullback pseudofunctor
   for a composite `h ≫ i` over the base.
-* `DCAG.RelativeProj.TautologicalDatum.overQuotientMap_projectiveBundleMapOfEpi`: the
-  quotient that `h ≫ i` pulls back is `g^*u` followed by the quotient `h` pulls back.
 * `DCAG.RelativeProj.exists_comp_projectiveBundleMapOfEpi_iff`: **the factorization
   criterion.**
 
@@ -176,16 +174,17 @@ theorem pullback_map_eq_zero_of_comp_projectiveBundleMapOfEpi {N : X.Modules} (�
     Iso.app_hom,
     ← n, h0, Functor.map_zero, zero_comp, comp_zero]
 
-/-- A morphism along which the hyperplane section pulls back to zero factors through the closed
-immersion of the quotient. -/
-theorem exists_comp_projectiveBundleMapOfEpi_of_eq_zero {N : X.Modules} (σ : N ⟶ F) (τ : F ⟶ N)
+omit [G.IsQuasicoherent] [Epi u] in
+/-- If the hyperplane section pulls back to zero along `f`, the quotient which `f` classifies is the
+pullback of `u` followed by an epimorphism. -/
+private theorem exists_epi_comp_eq_overQuotientMap {N : X.Modules} (σ : N ⟶ F) (τ : F ⟶ N)
     (σ' : G ⟶ F) (hsplit : τ ≫ σ + u ≫ σ' = 𝟙 F) {T : Scheme.{u}}
     (f : T ⟶ projectiveBundle X F)
     (H : (Scheme.Modules.pullback f).map
         ((Scheme.Modules.pullback (projectiveBundleToBase X F)).map σ ≫
-          tautologicalDatumUniv F) = 0) :
-    ∃ h : T ⟶ projectiveBundle X G, h ≫ projectiveBundleMapOfEpi u = f := by
-  obtain ⟨g, hg⟩ : ∃ g, f ≫ projectiveBundleToBase X F = g := ⟨_, rfl⟩
+          tautologicalDatumUniv F) = 0) (g : T ⟶ X) (hg : f ≫ projectiveBundleToBase X F = g) :
+    ∃ q', Epi q' ∧ (Scheme.Modules.pullback g).map u ≫ q' =
+      (tautologicalDatum F).overQuotientMap f hg := by
   have hσQ : (Scheme.Modules.pullback g).map σ ≫
       (tautologicalDatum F).overQuotientMap f hg = 0 := by
     have n₁ := (Scheme.Modules.pullbackCongr hg).inv.naturality σ
@@ -208,10 +207,21 @@ theorem exists_comp_projectiveBundleMapOfEpi_of_eq_zero {N : X.Modules} (σ : N 
   have hepi₀ : Epi ((tautologicalDatum F).overQuotientMap f hg) :=
     (tautologicalDatum F).epi_overQuotientMap f hg
   have hepi : Epi q' := by
-    have : Epi ((Scheme.Modules.pullback g).map u ≫ q') := by
-      rw [hq]
-      exact hepi₀
+    have : Epi ((Scheme.Modules.pullback g).map u ≫ q') := hq ▸ hepi₀
     exact epi_of_epi ((Scheme.Modules.pullback g).map u) q'
+  exact ⟨q', hepi, hq⟩
+
+/-- A morphism along which the hyperplane section pulls back to zero factors through the closed
+immersion of the quotient. -/
+theorem exists_comp_projectiveBundleMapOfEpi_of_eq_zero {N : X.Modules} (σ : N ⟶ F) (τ : F ⟶ N)
+    (σ' : G ⟶ F) (hsplit : τ ≫ σ + u ≫ σ' = 𝟙 F) {T : Scheme.{u}}
+    (f : T ⟶ projectiveBundle X F)
+    (H : (Scheme.Modules.pullback f).map
+        ((Scheme.Modules.pullback (projectiveBundleToBase X F)).map σ ≫
+          tautologicalDatumUniv F) = 0) :
+    ∃ h : T ⟶ projectiveBundle X G, h ≫ projectiveBundleMapOfEpi u = f := by
+  obtain ⟨g, hg⟩ : ∃ g, f ≫ projectiveBundleToBase X F = g := ⟨_, rfl⟩
+  obtain ⟨q', hepi, hq⟩ := exists_epi_comp_eq_overQuotientMap u σ τ σ' hsplit f H g hg
   let Q' : DCAG.Divisors.InvertibleQuotient T ((Scheme.Modules.pullback g).obj G) :=
     ⟨_, ((tautologicalDatum F).overQuotient ((Scheme.Modules.pullback g).obj F) (Iso.refl _) f
       hg).invertible, q', hepi⟩

@@ -37,7 +37,6 @@ universe u
 namespace DCAG.Examples.ArithmeticConic
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u})
 

@@ -88,7 +88,6 @@ open DCAG.BaseChange
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {S' Y₁ Y₂ Y₃ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (f₃ : Y₃ ⟶ S')
@@ -280,7 +279,7 @@ lemma isIso_whiskerLeft_whiskerRight_app {C₁ C₂ C₃ C₄ : Type*} [Category
 quasi-compact and quasi-separated, for `θ_□` of `tensorPullPushData`: from AxiomMath's
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat` (Stacks 0A1K/08IR) and
 `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq` (Stacks 0D6D), as in
-`flatBaseChangeRightQc_of_isFlat`. -/
+`isIso_theta_app_sq₂_of_isFlat`. -/
 theorem isIso_theta_app
     {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X}
     (sq : IsPullback g' f' f g) (hqc : IsQuasiCompact B S hS f.hom)

@@ -9,6 +9,7 @@ module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Base change and composition of immersions of algebraic spaces
@@ -73,8 +74,8 @@ private theorem presheaf_inverseImage_comp (P : MorphismProperty Scheme.{u}) [P.
   MorphismProperty.comp_mem _ f g hf hg
 
 /-- **[Stacks, Tag 02YW], closed immersions.** A base change of a closed immersion of algebraic
-spaces over `S` is a closed immersion. See also [EGA, I 4.3.2]. -/
-@[stacks 02YW "closed immersions"]
+spaces over `S` is a closed immersion. -/
+@[stacks 02YW "closed immersions", ega "I 4.3.2" "closed immersion"]
 theorem isClosedImmersion_of_isPullback {F G H P : AlgebraicSpaces B S hS}
     {f : F ⟶ H} {g : G ⟶ H} {fst : P ⟶ F} {snd : P ⟶ G} (sq : IsPullback fst snd f g)
     (hf : IsClosedImmersion B S hS f.hom) :
@@ -82,8 +83,8 @@ theorem isClosedImmersion_of_isPullback {F G H P : AlgebraicSpaces B S hS}
   presheaf_inverseImage_snd B S hS _ sq hf
 
 /-- **[Stacks, Tag 02YW], open immersions.** A base change of an open immersion of algebraic spaces
-over `S` is an open immersion. See also [EGA, I 4.3.2]. -/
-@[stacks 02YW "open immersions"]
+over `S` is an open immersion. -/
+@[stacks 02YW "open immersions", ega "I 4.3.2" "open immersion"]
 theorem isOpenImmersion_of_isPullback {F G H P : AlgebraicSpaces B S hS}
     {f : F ⟶ H} {g : G ⟶ H} {fst : P ⟶ F} {snd : P ⟶ G} (sq : IsPullback fst snd f g)
     (hf : IsOpenImmersion B S hS f.hom) :
@@ -106,27 +107,25 @@ instance : (openImmersionProperty B S hS).IsStableUnderBaseChange where
 instance : (closedImmersionProperty B S hS).IsStableUnderBaseChange where
   of_isPullback sq hf := isClosedImmersion_of_isPullback B S hS sq hf
 
-/-- **[Stacks, Tag 02YV], part (1).** A composite of open immersions is an open immersion. See also
-[EGA, I 4.2.5]. -/
-@[stacks 02YV "part (1): open immersions"]
+/-- **[Stacks, Tag 02YV], part (1).** A composite of open immersions is an open immersion. -/
+@[stacks 02YV "part (1): open immersions", ega "I 4.2.5" "open immersions"]
 theorem isOpenImmersion_comp {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (f : F ⟶ G) (g : G ⟶ H)
     (hf : IsOpenImmersion B S hS f) (hg : IsOpenImmersion B S hS g) :
     IsOpenImmersion B S hS (f ≫ g) :=
   presheaf_inverseImage_comp B S hS _ hf hg
 
-/-- **[Stacks, Tag 02YV], part (2).** A composite of closed immersions is a closed immersion. See
-also [EGA, I 4.2.5]. -/
-@[stacks 02YV "part (2): closed immersions"]
+/-- **[Stacks, Tag 02YV], part (2).** A composite of closed immersions is a closed immersion. -/
+@[stacks 02YV "part (2): closed immersions", ega "I 4.2.5" "closed immersions",
+  ega "I 4.1.6" "closed subprescheme"]
 theorem isClosedImmersion_comp {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (f : F ⟶ G) (g : G ⟶ H)
     (hf : IsClosedImmersion B S hS f) (hg : IsClosedImmersion B S hS g) :
     IsClosedImmersion B S hS (f ≫ g) :=
   presheaf_inverseImage_comp B S hS _ hf hg
 
-/-- **[Stacks, Tag 02YV], part (3).** A composite of immersions is an immersion. See also [EGA, I
-4.2.5]. -/
-@[stacks 02YV "part (3): immersions"]
+/-- **[Stacks, Tag 02YV], part (3).** A composite of immersions is an immersion. -/
+@[stacks 02YV "part (3): immersions", ega "I 4.2.5" "immersions", ega "I 4.1.6" "subprescheme case"]
 theorem isImmersion_comp {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (f : F ⟶ G) (g : G ⟶ H)
     (hf : IsImmersion B S hS f) (hg : IsImmersion B S hS g) :

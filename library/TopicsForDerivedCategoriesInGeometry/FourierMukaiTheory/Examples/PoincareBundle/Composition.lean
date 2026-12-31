@@ -50,7 +50,6 @@ namespace DCAG.Examples
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] BigFppfSite.hasPullbacks_schemes
   Space.preservesLimitsOfShape_walkingCospan_toScheme
 
@@ -154,7 +153,7 @@ theorem _root_.DCAG.AlgebraicSpace.dqc_representedModuleSingle [M.IsQuasicoheren
     Dqc (schemeSpace T) (representedModuleSingle T M) := by
   obtain ⟨h, _⟩ := isEquivalenceOn_dqc_schemeAssociated T
   have : (Dqc (schemeSpace T)).IsClosedUnderIsomorphisms :=
-    AlgebraicSpace.isClosedUnderIsomorphisms_dqc (schemeSpace T)
+    AlgebraicSpace.instIsClosedUnderIsomorphismsDqc (schemeSpace T)
   exact (Dqc _).prop_of_iso (representedModuleSingleIsoAssociated T M).symm
     (h _ (derivedQuasiCoherent_single T M))
 
@@ -419,7 +418,7 @@ theorem nonempty_convolution_iso_pull_push :
     isFlat_yoneda_map B S hS (siteHom hS hk σ (fst A A))
       (inferInstanceAs (Flat (pullback.fst A.hom A.hom)))
   have hdqc : Dqc _ ((pull (squareIso hS hk σ A).hom).obj (poincareKernel hS hk σ A)) :=
-    Dqc_of_iso e.symm (dqc_representedModuleSingle_poincareSheaf hS hk σ A hA)
+    dqc_of_iso e.symm (dqc_representedModuleSingle_poincareSheaf hS hk σ A hA)
   obtain ⟨c⟩ := nonempty_pull_push_iso (isPullback_spaceHom hS hk σ (isPullback_kernelAdd A))
     hsq (.inl hfl) hdqc
   let M := convMiddle πA πA πA (poincareKernel hS hk σ A) (poincareKernel hS hk σ A)
@@ -440,7 +439,7 @@ include hA in
 theorem dqc_poincareKernel : Dqc _ (poincareKernel hS hk σ A) := by
   obtain ⟨e⟩ := nonempty_pull_squareIso_poincareKernel hS hk σ A hA
   exact (dqc_pull_iso_iff (squareIso hS hk σ A) _).1
-    (Dqc_of_iso e.symm (dqc_representedModuleSingle_poincareSheaf hS hk σ A hA))
+    (dqc_of_iso e.symm (dqc_representedModuleSingle_poincareSheaf hS hk σ A hA))
 
 include hA in
 /-- The Poincaré kernel is perfect. -/
@@ -520,7 +519,7 @@ theorem isEquivalenceOn_transformOver_graph :
   have κ : (push (graphHom hS hk σ A)).obj (structureObj _) ≅ (pull t.hom).obj (diagKernel πA) :=
     (eqToIso (congrArg push hΓ)).app _ ≪≫ (canonicalPushComp _ t.inv).app _ ≪≫
       (pushIsoPull t.symm).app _
-  exact DCAG.Openness.fFOrEquivOn_spanTransform_of_iso true (fun X ↦ DbCoh X)
+  exact DCAG.Openness.ffOrEquivOn_spanTransform_of_iso true (fun X ↦ DbCoh X)
     (fun _ ↦ inferInstance) (fun e _ hE ↦ dbCoh_pull_iso e hE) (pullback.fst πA πA)
     (pullback.snd πA πA) (diagKernel πA) _ _ _ (Iso.refl _) i t (by simp [t]) (by simp [t, i]) κ
     (isEquivalenceOn_diag (isProperHom_structure hS hk σ A))
@@ -582,7 +581,7 @@ theorem nonempty_convolution_iso_graph :
     exact congrArg CommaMorphism.left (isPullback_graph A).w
   have hμ : IsFlatHom (sA μ[A]) :=
     isFlat_yoneda_map B S hS (siteHom hS hk σ μ[A]) (flat_mul_left A)
-  obtain ⟨b⟩ := nonempty_pull_push_iso sq.flip hη (.inr hμ) (Dqc_structureObj _)
+  obtain ⟨b⟩ := nonempty_pull_push_iso sq.flip hη (.inr hμ) (dqc_structureObj _)
   let b' := b ≪≫ (push (sA (lift (𝟙 A) ι[A]))).mapIso
     (DCAG.IntegralTransform.Elliptic.pullStructureIso πA)
   exact ⟨c ≪≫ (push (squareIso hS hk σ A).hom).mapIso ((pull (sA μ[A])).mapIso d ≪≫

@@ -21,9 +21,9 @@ any shape, and closure under extensions.
 
 ## Main results
 
-* `DCAG.WeakApproximability.TStructure.le_isClosedUnderColimitsOfShape`: Every existent
+* `DCAG.WeakApproximability.TStructure.isClosedUnderColimitsOfShape_le`: Every existent
   colimit of objects in an aisle again lies in that aisle.
-* `DCAG.WeakApproximability.TStructure.le_isTriangulatedClosed₂`: A fixed degree of a
+* `DCAG.WeakApproximability.TStructure.isTriangulatedClosed₂_le`: A fixed degree of a
   t-structure is closed under extensions.
 * `DCAG.WeakApproximability.coprod_le_tStructure_le`,
   `DCAG.WeakApproximability.coprod_shiftTail_le`: the closure under coproducts and
@@ -46,7 +46,7 @@ variable {C : Type uD} [Category.{vD} C] [Preadditive C] [HasZeroObject C]
   [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 
 /-- Every existent colimit of objects in an aisle again lies in that aisle. -/
-theorem TStructure.le_isClosedUnderColimitsOfShape (t : TStructure C) (n : ℤ)
+theorem TStructure.isClosedUnderColimitsOfShape_le (t : TStructure C) (n : ℤ)
     (J : Type uU) [Category.{vU} J] : (t.le n).IsClosedUnderColimitsOfShape J where
   colimitsOfShape_le := by
     rintro X ⟨p⟩
@@ -59,7 +59,7 @@ theorem TStructure.le_isClosedUnderColimitsOfShape (t : TStructure C) (n : ℤ)
       ⟨p.prop_diag_obj j⟩ Y (p.ι.app j ≫ f) hY
 
 /-- A fixed degree of a t-structure is closed under extensions. -/
-theorem TStructure.le_isTriangulatedClosed₂ (t : TStructure C) (n : ℤ) :
+theorem TStructure.isTriangulatedClosed₂_le (t : TStructure C) (n : ℤ) :
     (t.le n).IsTriangulatedClosed₂ :=
   .mk' fun T hT h₁ h₃ ↦ (t.isLE₂ T hT n ⟨h₁⟩ ⟨h₃⟩).le
 
@@ -68,8 +68,8 @@ theorem TStructure.le_isTriangulatedClosed₂ (t : TStructure C) (n : ℤ) :
 theorem coprod_le_tStructure_le (t : TStructure C) {n : ℤ} {Q : ObjectProperty C}
     (hQ : Q ≤ t.le n) : Coprod.{w} Q ≤ t.le n := by
   have (J : Type w) : (t.le n).IsClosedUnderColimitsOfShape (Discrete J) :=
-    TStructure.le_isClosedUnderColimitsOfShape t n (Discrete J)
-  have : (t.le n).IsTriangulatedClosed₂ := TStructure.le_isTriangulatedClosed₂ t n
+    TStructure.isClosedUnderColimitsOfShape_le t n (Discrete J)
+  have : (t.le n).IsTriangulatedClosed₂ := TStructure.isTriangulatedClosed₂_le t n
   exact Coprod.le hQ
 
 /-- If `H` lies in `D^{≤n}`, so does every object of the closure of its shifts `H[m]`, `m ≥ 0`,

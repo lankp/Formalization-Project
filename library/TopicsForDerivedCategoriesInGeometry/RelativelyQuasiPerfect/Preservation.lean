@@ -83,7 +83,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform DCAG.RelativelyPerfect
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -102,7 +101,7 @@ instance : (pushTensorPerf f E).IsClosedUnderIsomorphisms where
 
 instance : (pushTensorPerf f E).ContainsZero where
   exists_zero := ⟨0, isZero_zero _,
-    Perf_of_isZero (isZero_push_obj f (isZero_tensorObj_right E (isZero_zero _)))⟩
+    perf_of_isZero (isZero_push_obj f (isZero_tensorObj_right E (isZero_zero _)))⟩
 
 instance : (pushTensorPerf f E).IsStableUnderShift ℤ where
   isStableUnderShiftBy a := ⟨fun Q (h : Perf X ((push f).obj (tensorObj E Q))) ↦ by
@@ -117,7 +116,7 @@ instance : (pushTensorPerf f E).IsStableUnderShift ℤ where
 instance : (pushTensorPerf f E).IsTriangulatedClosed₂ :=
   ObjectProperty.IsTriangulatedClosed₂.mk' (fun T hT h₁ h₃ ↦ by
     have hT₁ := ((smallEtaleDerivedTensorProduct B S hS Y).exact_right E).map_distinguished T hT
-    have hT₂ := (push_isTriangulated f).map_distinguished _ hT₁
+    have hT₂ := (instIsTriangulatedPush f).map_distinguished _ hT₁
     exact RingedSite.isPerfect_obj₂_of_distinguished_general (smallEtaleRingedSite B S hS X.1 X.2)
       _ hT₂ h₁ h₃)
 
@@ -284,7 +283,8 @@ theorem isQuasiPerfect_snd_iff_perf_transformOver_obj
     IsQuasiPerfect (pullback.snd f₁ f₂) E ↔
       ∀ A : D B S hS Y₁, Perf Y₁ A → Perf Y₂ ((transformOver f₁ f₂ E).obj A) := by
   refine ⟨fun h ↦ perf_transformOver_obj_of_isQuasiPerfect_snd f₁ f₂ h, fun h ↦ ?_⟩
-  obtain ⟨hWqc, hWqs⟩ := pullback_isQcqs f₁ f₂ hS'qs hY₁qc hY₁qs hY₂qc hY₂qs
+  obtain ⟨hWqc, hWqs⟩ := isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_pullback f₁ f₂ hS'qs
+    hY₁qc hY₁qs hY₂qc hY₂qs
   have hp₂qc : IsQuasiCompact B S hS (pullback.snd f₁ f₂).hom :=
     (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) Y₂.2
       hY₂qs hWqc

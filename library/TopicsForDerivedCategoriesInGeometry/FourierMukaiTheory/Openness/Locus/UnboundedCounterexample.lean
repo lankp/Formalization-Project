@@ -54,7 +54,6 @@ open DCAG.BaseChange DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 
 /-! ### The endomorphisms of the structure sheaf -/
@@ -85,7 +84,7 @@ local instance instLinearDerivedCategoryGlobalFunctions : Linear (globalFunction
     (DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)))
 
 /-- The shifts of `D(𝒪_X)` are linear over the global functions. -/
-local instance linear_shiftFunctor_globalFunctions (n : ℤ) :
+local instance instLinearShiftFunctorGlobalFunctions (n : ℤ) :
     (shiftFunctor (D B S hS X) n).Linear (globalFunctions X) :=
   inferInstanceAs ((shiftFunctor
     (DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) n).Linear (globalFunctions X))
@@ -237,7 +236,7 @@ theorem not_fullyFaithfulOn_fibreTransform (hp : Function.Injective p) (n : ℕ+
         (primeSkyscraperKernel B p)) := by
   obtain ⟨i⟩ := nonempty_fibreTransform_iso B p x hp n h
   intro hF
-  have h₁ := fFOrEquivOn_of_iso false i.symm hF
+  have h₁ := ffOrEquivOn_of_iso false i.symm hF
   exact not_bijective_map_id_biprod_shift (not_isZero_structureDerived_pullback B x) n (n + 1)
     ((Equivalence.fullyFaithfulOn_iff.1 h₁).2 _ _ hP hP)
 
@@ -248,8 +247,8 @@ theorem not_fullyFaithfulOn_dqc_fibreTransform (hp : Function.Injective p) (n : 
       (IntegralTransform.fibreTransform (𝟙 (BaseChange.specIntSpace B)) (𝟙 _) x.hom
         (primeSkyscraperKernel B p)) :=
   have : (Dqc (pullback (𝟙 (BaseChange.specIntSpace B)) x.hom)).IsClosedUnderIsomorphisms :=
-    AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
-  not_fullyFaithfulOn_fibreTransform B p x hp n h (IntegralTransform.Dqc_structureObj _)
+    AlgebraicSpace.instIsClosedUnderIsomorphismsDqc _
+  not_fullyFaithfulOn_fibreTransform B p x hp n h (IntegralTransform.dqc_structureObj _)
 
 /-- **The fibre of `Φ_K` at the points other than the `p_n` is an equivalence.** -/
 theorem isEquivalenceOn_fibreTransform_of_forall_ne
@@ -259,8 +258,8 @@ theorem isEquivalenceOn_fibreTransform_of_forall_ne
         (primeSkyscraperKernel B p)) := by
   obtain ⟨i⟩ := nonempty_fibreTransform_iso_of_forall_ne B p x h
   have : (Dqc (pullback (𝟙 (BaseChange.specIntSpace B)) x.hom)).IsClosedUnderIsomorphisms :=
-    AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
-  exact fFOrEquivOn_of_iso true i (isEquivalenceOn_id _)
+    AlgebraicSpace.instIsClosedUnderIsomorphismsDqc _
+  exact ffOrEquivOn_of_iso true i (isEquivalenceOn_id _)
 
 /-- The fibres of `Φ_K` at the points of `Spec ℤ`, for the pullback to `S ×_S S` of any complex `K`
 isomorphic to `primeSkyscraperSum B p`: the identity at the points other than the `p_n`, and
@@ -296,11 +295,11 @@ theorem fibres_of_iso_primeSkyscraperSum (hp : Function.Injective p)
       (nonempty_fibreTransform_iso B p x hp n h).map (ix ≪≫ ·), fun hF ↦ ?_, fun hF ↦ ?_⟩⟩
   · have :
       (Dqc (pullback (𝟙 (BaseChange.specIntSpace B)) x.hom)).IsClosedUnderIsomorphisms :=
-      AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
+      AlgebraicSpace.instIsClosedUnderIsomorphismsDqc _
     exact not_fullyFaithfulOn_dqc_fibreTransform B p x hp n h
-      (fFOrEquivOn_of_iso false ix.symm hF)
+      (ffOrEquivOn_of_iso false ix.symm hF)
   · exact not_fullyFaithfulOn_fibreTransform B p x hp n h
-      (Elliptic.dbCoh_structureObj _) (fFOrEquivOn_of_iso false ix.symm hF)
+      (Elliptic.dbCoh_structureObj _) (ffOrEquivOn_of_iso false ix.symm hF)
 
 end Fibre
 

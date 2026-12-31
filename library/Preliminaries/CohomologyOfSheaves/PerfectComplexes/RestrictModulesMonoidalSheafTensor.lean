@@ -9,7 +9,6 @@ module
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.RestrictModulesMonoidal
 public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Defs
 public import Preliminaries.ModulesOnSites.Sheaf.MonoidalStrictSheafTensorAgree
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Restriction of modules to an open is monoidal for the tensor product sheaf

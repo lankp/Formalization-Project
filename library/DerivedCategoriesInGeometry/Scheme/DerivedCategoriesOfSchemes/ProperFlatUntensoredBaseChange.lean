@@ -13,7 +13,6 @@ public import Preliminaries.CohomologyOfSheaves.DerivedQCoh.StructureSheafAsADer
 public import Preliminaries.CohomologyOnSites.DerivedTensor.CanonicalBifunctorComparison
 public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftUnitorNaturality
 public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentatives
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.PropertiesOfSchemes.FinitePresentationPullbackScheme
 
 /-!

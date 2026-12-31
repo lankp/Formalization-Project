@@ -187,7 +187,7 @@ end CategoryTheory.Adjunction
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] modulesMonoidalCategory
-attribute [local instance 5000] SheafOfModules.instPreadditive SheafOfModules.instAbelian
+attribute [local instance 5000] SheafOfModules.instPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

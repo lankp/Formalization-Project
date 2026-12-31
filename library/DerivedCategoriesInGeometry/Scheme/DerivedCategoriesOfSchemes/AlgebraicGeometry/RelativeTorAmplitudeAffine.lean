@@ -41,7 +41,6 @@ public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ProjResKFlat
 public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
 public import Preliminaries.SheavesOfModules.StalkRestrictScalars
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 public import Preliminaries.SitesAndSheaves.Point.OpensConservativeFamily
 public import Preliminaries.SitesAndSheaves.Point.OpensPointModuleFiberStalk
 public import SchemeTheory.MoreOnMorphisms.Perfect.TorIndependence

@@ -7,7 +7,6 @@ docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Categories.Adjunction.SelfAdjointOnTheRight
 public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
 public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits

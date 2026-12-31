@@ -17,7 +17,7 @@ kernels", proofs of Lemma 12.2, Corollary 12.4 and Theorem 12.9).
 For functors `F : C ⥤ D`, `F' : C' ⥤ D'` and fully faithful `G₁ : C' ⥤ C`, `G₂ : D ⥤ D'` with
 `F' ≅ G₁ ⋙ F ⋙ G₂`, and object properties `P'`, `P`, `Q`, `Q'` matched by `G₁`, `G₂` up to
 isomorphism: if `F` restricts to a fully faithful functor (resp. an equivalence) `P → Q`, then
-`F'` restricts to one `P' → Q'` (`fFOrEquivOn_conj`).  The notions are
+`F'` restricts to one `P' → Q'` (`ffOrEquivOn_conj`).  The notions are
 `CategoricalPreliminaries.FullyFaithfulOn`, `IsEquivalenceOn`, `FFOrEquivOn`.
 -/
 
@@ -75,7 +75,7 @@ theorem isEquivalenceOn_conj {P' : ObjectProperty C'} {P : ObjectProperty C}
 
 /-- **Conjugation by fully faithful functors** (`fullyFaithfulOn_conj`, `isEquivalenceOn_conj`),
 for GL26's "fully faithful (resp. an equivalence)". -/
-theorem fFOrEquivOn_conj (equiv : Bool) {P' : ObjectProperty C'} {P : ObjectProperty C}
+theorem ffOrEquivOn_conj (equiv : Bool) {P' : ObjectProperty C'} {P : ObjectProperty C}
     {Q : ObjectProperty D} {Q' : ObjectProperty D'} [Q'.IsClosedUnderIsomorphisms]
     (G₁ : C' ⥤ C) [G₁.Full] [G₁.Faithful] (G₂ : D ⥤ D') [G₂.Full] [G₂.Faithful] {F : C ⥤ D}
     {F' : C' ⥤ D'} (e : F' ≅ G₁ ⋙ F ⋙ G₂) (hP : ∀ X, P' X → P (G₁.obj X))
@@ -89,10 +89,10 @@ theorem fFOrEquivOn_conj (equiv : Bool) {P' : ObjectProperty C'} {P : ObjectProp
 
 /-- Let `F' ≅ F`.  If `F` restricts to a fully faithful functor (resp. an equivalence) `P → Q`, so
 does `F'`. -/
-theorem fFOrEquivOn_of_iso (equiv : Bool) {P : ObjectProperty C} {Q : ObjectProperty D}
+theorem ffOrEquivOn_of_iso (equiv : Bool) {P : ObjectProperty C} {Q : ObjectProperty D}
     [Q.IsClosedUnderIsomorphisms] {F F' : C ⥤ D} (e : F' ≅ F) (h : FFOrEquivOn equiv P Q F) :
     FFOrEquivOn equiv P Q F' :=
-  fFOrEquivOn_conj equiv (𝟭 C) (𝟭 D) (e ≪≫ F.rightUnitor.symm ≪≫ (F ⋙ 𝟭 D).leftUnitor.symm)
+  ffOrEquivOn_conj equiv (𝟭 C) (𝟭 D) (e ≪≫ F.rightUnitor.symm ≪≫ (F ⋙ 𝟭 D).leftUnitor.symm)
     (fun _ h ↦ h) (fun X h ↦ ⟨X, h, ⟨Iso.refl _⟩⟩) (fun _ h ↦ h) (fun X h ↦ ⟨X, h, ⟨Iso.refl _⟩⟩) h
 
 end DCAG.Openness

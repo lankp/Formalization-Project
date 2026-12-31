@@ -44,10 +44,7 @@ implementation notes.
 ## Main definitions
 
 * `DCAG.Chow.lineConstantSection`: the section `S ⟶ ℙ¹_S` cut out by an integral point of
-  `ℙ¹_ℤ`, with `DCAG.Chow.lineZeroSection` and `DCAG.Chow.lineInfinitySection` its two
-  distinguished instances. These are the sections of `ℙ¹_S` over `S`; the sections of
-  `X ×_S ℙ¹_S` over `X` of `DCAG.Chow.FibreCycles` are their pullbacks, by
-  `DCAG.Chow.zeroSection_comp_snd`.
+  `ℙ¹_ℤ`.
 * `DCAG.AlgebraicGeometry.GenericPointDecomposition.affineLineOver`, `DCAG.Chow.affineChart`
   and `DCAG.Chow.affineCoordinate`: the affine line `𝔸¹_S`, its canonical open immersion into
   `ℙ¹_S`, and its coordinate `T₁/T₀`.
@@ -60,9 +57,7 @@ implementation notes.
 * `DCAG.Chow.isOpenImmersion_affineChart`: `𝔸¹_S ⟶ ℙ¹_S` is an open immersion, being a base
   change of the chart `𝔸¹_ℤ ⟶ ℙ¹_ℤ`.
 * `DCAG.Chow.isClosedImmersion_lineConstantSection`: a constant section of `ℙ¹_S ⟶ S` is a
-  closed immersion, and `DCAG.Chow.isIso_lineZeroDivisor_over`,
-  `DCAG.Chow.isIso_lineInfinityDivisor_over`: consequently `D₀ ⟶ S` and `D_∞ ⟶ S` are
-  isomorphisms.
+  closed immersion.
 
 ## Implementation notes
 
@@ -81,17 +76,6 @@ source.
 The constructions are stated for an arbitrary section of an arbitrary open; the integrality of
 `X`, the density of `U` and the invertibility of the section are needed only from part (3)
 onwards. In particular part (1) holds at that generality.
-
-Part (2) is proved here for `U ⟶ X` quasi-compact. Every statement identifying `Scheme.Hom.ker`
-with the sectionwise kernel — `Scheme.Hom.ker_apply`, `Scheme.Hom.support_ker`,
-`Scheme.Hom.toImage_app_injective`, `AlgebraicGeometry.ker_morphismRestrict_eq_comap` — assumes the
-morphism is quasi-compact, and without it `Scheme.Hom.image` need not be the closure of the range.
-In a Chow situation the hypothesis is automatic, `X` being locally of finite type over a locally
-Noetherian base, so that every open of `X` has quasi-compact inclusion (Tag 01OX); the statements
-of Tag 02RQ in that situation are in
-`StacksFrontier.AlgebraicGeometry.Chow.UniversalPrincipalDivisorCycles.GraphConstruction`. From the
-hypothesis, `DCAG.Chow.quasiCompact_sectionGraph` derives quasi-compactness of the graph morphism
-itself.
 
 Properness of `p` is *not* proved by exhibiting a valuative criterion: the projection
 `X ×_S ℙ¹_S ⟶ X` is a base change of `ℙ¹_ℤ ⟶ Spec ℤ`, whose properness is

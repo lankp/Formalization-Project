@@ -175,64 +175,10 @@ lemma totalSingleIso_hom_naturality_second (K : CochainComplex A ℤ) {M M' : B}
     HomologicalComplex.mapBifunctorMap (𝟙 K)
           ((HomologicalComplex.single B (ComplexShape.up ℤ) 0).map g) F (ComplexShape.up ℤ) ≫
         (totalSingleIso F K M').hom =
-      (totalSingleIso F K M).hom ≫ rowComplexMapSecond F K g := by
-  let _hT : (DCAG.TotalSingleRow.singleRow (rowComplex F K M) 0).HasTotal
-      (ComplexShape.up ℤ) :=
-    HomologicalComplex₂.hasTotal_of_iso (mapBifunctorSingleIso F K M 0) _
-  let _hT' : (DCAG.TotalSingleRow.singleRow (rowComplex F K M') 0).HasTotal
-      (ComplexShape.up ℤ) :=
-    HomologicalComplex₂.hasTotal_of_iso (mapBifunctorSingleIso F K M' 0) _
-  have : IsIso (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K M) 0) :=
-    DCAG.TotalSingleRow.isIso_totalSingleRowUnit _ _
-  have : IsIso (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K M') 0) :=
-    DCAG.TotalSingleRow.isIso_totalSingleRowUnit _ _
-  have hM : (totalSingleIso F K M).hom =
-      HomologicalComplex₂.total.map (mapBifunctorSingleIso F K M 0).hom (ComplexShape.up ℤ) ≫
-        CategoryTheory.inv
-            (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K M) 0) ≫
-          (CategoryTheory.shiftFunctorZero' (CochainComplex D ℤ) (-0 : ℤ) neg_zero).hom.app
-            (rowComplex F K M) := rfl
-  have hM' : (totalSingleIso F K M').hom =
-      HomologicalComplex₂.total.map (mapBifunctorSingleIso F K M' 0).hom (ComplexShape.up ℤ) ≫
-        CategoryTheory.inv
-            (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K M') 0) ≫
-          (CategoryTheory.shiftFunctorZero' (CochainComplex D ℤ) (-0 : ℤ) neg_zero).hom.app
-            (rowComplex F K M') := rfl
-  have hid : ((F.mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
-            (ComplexShape.up ℤ)).map (𝟙 K)).app
-          ((HomologicalComplex.single B (ComplexShape.up ℤ) 0).obj M) ≫
-        ((F.mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
-            (ComplexShape.up ℤ)).obj K).map
-          ((HomologicalComplex.single B (ComplexShape.up ℤ) 0).map g) =
-      ((F.mapBifunctorHomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).map
-        ((HomologicalComplex.single B (ComplexShape.up ℤ) 0).map g) := by
+      (totalSingleIso F K M).hom ≫ rowComplexMapSecond F K g :=
+  mapBifunctorMap_comp_totalSingleIso_hom F (𝟙 K) _ _ (by
     rw [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp]
-  have h0 : HomologicalComplex.mapBifunctorMap (𝟙 K)
-        ((HomologicalComplex.single B (ComplexShape.up ℤ) 0).map g) F (ComplexShape.up ℤ) =
-      HomologicalComplex₂.total.map
-        (((F.mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
-            (ComplexShape.up ℤ)).obj K).map
-          ((HomologicalComplex.single B (ComplexShape.up ℤ) 0).map g))
-        (ComplexShape.up ℤ) :=
-    congrArg (fun m ↦ HomologicalComplex₂.total.map m (ComplexShape.up ℤ)) hid
-  have h1 : HomologicalComplex₂.total.map
-          (((HomologicalComplex.single D (ComplexShape.up ℤ) 0).mapHomologicalComplex
-            (ComplexShape.up ℤ)).map (rowComplexMapSecond F K g)) (ComplexShape.up ℤ) ≫
-        CategoryTheory.inv
-          (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K M') 0) =
-      CategoryTheory.inv
-          (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K M) 0) ≫
-        (CategoryTheory.shiftFunctor (CochainComplex D ℤ) (-0 : ℤ)).map
-          (rowComplexMapSecond F K g) := by
-    rw [IsIso.comp_inv_eq, Category.assoc,
-      DCAG.TotalSingleRow.totalSingleRowUnit_naturality (rowComplexMapSecond F K g) 0,
-      IsIso.inv_hom_id_assoc]
-  have h2 := (CategoryTheory.shiftFunctorZero' (CochainComplex D ℤ) (-0 : ℤ)
-    neg_zero).hom.naturality (rowComplexMapSecond F K g)
-  rw [h0, hM, hM', ← Category.assoc, ← HomologicalComplex₂.total.map_comp,
-    mapBifunctorSingleIso_naturality_second F K g 0, HomologicalComplex₂.total.map_comp,
-    Category.assoc, reassoc_of% h1, h2, Category.assoc, Category.assoc]
-  exact rfl
+    exact mapBifunctorSingleIso_naturality_second F K g 0)
 
 end CochainComplex.KFlatBifunctor
 

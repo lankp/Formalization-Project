@@ -74,47 +74,19 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Pseu
 public import SchemeTheory.MorphismsOfSchemes.Support.StalkIdeal
 
 /-!
-# Uniqueness of the identity Fourier-Mukai kernel: Tag 0G0E
+# The derived direct image of a module with finite support
 
-Let `k` be a field, let `X` be a smooth proper `k`-scheme and let `K` be a perfect object of
-`D(𝒪_{X ×_k X})`.  If the Fourier-Mukai functor `Φ_K` induces on `D_perf(𝒪_X)` an endofunctor
-isomorphic to the identity, then `K ≅ Δ_*𝒪_X`.  This file completes the third step of the
-source's proof and assembles the four steps into [Stacks, Tag 0G0E].
+The morphism `p` need not be affine. It is affine on the closed subscheme cut out by the annihilator
+ideal of `𝒦`, from which `𝒦` is a direct image.
 
 ## Main results
 
-* `AlgebraicGeometry.nonempty_derivedPushforwardSingleIso_of_isFinite_subschemeι` —
-  `R p_*(𝒦[0]) ≅ (p_*𝒦)[0]` for a module whose scheme-theoretic support is finite over the
-  target, `p` being affine there even when it is not affine.
-
-## Implementation notes
-
-*Why the degree-zero pushforward is available.* `pr_2` is not affine, and the library has
-`H^0(R f_*(M[0])) ≅ f_*M` only for an affine morphism and for a closed embedding. It is not needed
-in that generality: `𝒦` is the direct image along the closed immersion `i` cutting out its
-annihilator ideal of a quasi-coherent module `𝒢`
-(`Scheme.Modules.exists_isQuasicoherent_isFiniteType_pushforward_annihilatorIdeal`), and `i ≫ pr_2`
-is finite by `DCAG.Duality.isFinite_subschemeι_comp_snd`, hence affine. So
-`R pr_{2,*}(𝒦[0]) ≅ R pr_{2,*}(R i_*(𝒢[0])) ≅ R(i ≫ pr_2)_*(𝒢[0]) ≅ ((i ≫ pr_2)_*𝒢)[0]` and
-`(i ≫ pr_2)_*𝒢 ≅ pr_{2,*}𝒦`.
-
-*The invertibility.*  `Φ_K(𝒪_X[0]) ≅ 𝒪_X[0]` reads `R pr_{2,*}K ≅ 𝒪_X[0]` once
-`L pr_1^*𝒪_X[0]` is identified with `𝒪_{X × X}[0]` — `pr_1` is flat, so this is
-`AlgebraicGeometry.derivedPullbackSingleIsoOfFlat` followed by
-`DCAG.PullbackAlgebra.pullbackUnitIso` — and the structure sheaf in degree zero is the
-monoidal unit, `AlgebraicGeometry.dtenLeftUnitIso`.  With the previous paragraph this gives
-`(pr_{2,*}𝒦)[0] ≅ 𝒪_X[0]`, hence `pr_{2,*}𝒦 ≅ 𝒪_X` by `H^0`, hence invertibility.
-
-*The assembly.*  Steps 1 and 2 put `K` in the heart, so `K ≅ 𝒦[0]`; step 3 is
-[Stacks, Tag 0FZP] at `𝒦` and `pr_2`, whose two hypotheses are the finiteness and the
-invertibility above; and step 4 is
-`DCAG.Duality.iso_diagonalFourierMukaiKernel_of_exists_section`.
+* `AlgebraicGeometry.nonempty_derivedPushforwardSingleIso_of_isFinite_subschemeι`: `R p_*(𝒦[0]) ≅
+  (p_*𝒦)[0]` for a module whose scheme-theoretic support is finite over the target.
 
 ## References
 
 * [Stacks Project, Tag 0G0E](https://stacks.math.columbia.edu/tag/0G0E)
-* [Stacks Project, Tag 0FZP](https://stacks.math.columbia.edu/tag/0FZP)
-* [Stacks Project, Tag 05JU](https://stacks.math.columbia.edu/tag/05JU)
 -/
 
 @[expose] public noncomputable section

@@ -10,8 +10,8 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Stalk
 public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationComparison
 public import Preliminaries.CohomologyOfSheaves.RelativeMayerVietoris.RestrictionAlongAnOpenImmersion
+public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
 public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZero
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationIsomorphisms
 import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
 
@@ -52,8 +52,9 @@ theorem modulePullbackIso_isEquivalence {X Y : RingedSpace.{u, u}} (e : X ≅ Y)
     (modulePullback e.hom).IsEquivalence :=
   Functor.IsEquivalence.mk' (modulePullback e.inv)
     ((DCAG.PullbackPseudofunctor.modulePullbackIdIso Y).symm ≪≫
-      (eqToIso (congrArg modulePullback e.inv_hom_id)).symm ≪≫ pullbackComp e.inv e.hom)
-    ((pullbackComp e.hom e.inv).symm ≪≫ eqToIso (congrArg modulePullback e.hom_inv_id) ≪≫
+      (eqToIso (congrArg modulePullback e.inv_hom_id)).symm ≪≫ modulePullbackComp e.inv e.hom)
+    ((modulePullbackComp e.hom e.inv).symm ≪≫
+      eqToIso (congrArg modulePullback e.hom_inv_id) ≪≫
       DCAG.PullbackPseudofunctor.modulePullbackIdIso X)
 
 namespace RelativeMayerVietoris
@@ -131,7 +132,8 @@ def modulePullbackOpenImmersionIso
         modulePullback (openImmersionImageIso i).hom :=
   (eqToIso (congrArg (fun k : U ⟶ X ↦ modulePullback k)
       (openImmersionImageIso_hom_comp i).symm)).trans
-    (pullbackComp (openImmersionImageIso i).hom (openSubspaceInclusion X (immImage i)))
+    (modulePullbackComp (openImmersionImageIso i).hom
+      (openSubspaceInclusion X (immImage i)))
 
 /-- Pullback along an open immersion preserves injective objects. -/
 theorem modulePullback_preservesInjectiveObjects
@@ -157,7 +159,7 @@ def restrictedPushforwardIso
         modulePushforward (X.ofRestrict U.isOpenEmbedding ≫ f) :=
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (moduleRestriction X U)
-      (pushforwardComp (X.ofRestrict U.isOpenEmbedding) f).symm ≪≫
+      (modulePushforwardComp (X.ofRestrict U.isOpenEmbedding) f) ≪≫
     Functor.isoWhiskerRight (modulePullbackOpenInclusionIso X U)
       (modulePushforward (X.ofRestrict U.isOpenEmbedding ≫ f))
 
@@ -176,11 +178,11 @@ def restrictedPushforwardOpenImmersionIso
   have hipush : i ≫ f = e.hom ≫ (j ≫ f) := by rw [← Category.assoc, he]
   have epullback : modulePullback i ≅ modulePullback j ⋙ modulePullback e.hom :=
     (eqToIso (congrArg (fun k : U ⟶ X ↦ modulePullback k) he.symm)).trans
-      (pullbackComp e.hom j)
+      (modulePullbackComp e.hom j)
   have epushforward : modulePushforward (i ≫ f) ≅
       modulePushforward e.hom ⋙ modulePushforward (j ≫ f) :=
     (eqToIso (congrArg modulePushforward hipush)).trans
-      (pushforwardComp e.hom (j ≫ f))
+      (modulePushforwardComp e.hom (j ≫ f)).symm
   let ecancel := modulePullbackPushforwardIso e
   let eAssoc₁ := Functor.associator (modulePullback j) (modulePullback e.hom)
     (modulePushforward e.hom ⋙ modulePushforward (j ≫ f))

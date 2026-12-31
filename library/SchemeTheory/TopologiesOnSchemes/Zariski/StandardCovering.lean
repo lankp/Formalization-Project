@@ -34,6 +34,26 @@ universe u v
 
 namespace AlgebraicGeometry.Scheme
 
+private theorem OpenCover.exists_isStandardZariski_refinement_aux {T : Scheme}
+    {𝒰 : T.OpenCover.{v}} :
+    let β := Σ i, {f : Γ(T, ⊤) // T.basicOpen f ≤ (𝒰.f i).opensRange}
+    ∀ (t : Finset β),
+    Set.univ ⊆ ⋃ i ∈ t, (↑(T.basicOpen (↑i.snd : (↑Γ(T, ⊤) : Type u))) : Set ↥T) →
+    let φ : Fin t.card → β := fun j ↦ t.equivFin.symm j
+    let U : ULift.{v} (Fin t.card) → T.Opens := fun j ↦ T.basicOpen (φ j.down).2.1
+    IsOpenCover U := by
+  intro β t ht φ U
+  apply IsOpenCover.mk
+  apply Opens.ext
+  ext x
+  simp only [Opens.coe_iSup, Set.mem_iUnion, Opens.coe_top, Set.mem_univ, iff_true]
+  obtain ⟨b, hb, hxb⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
+  refine ⟨ULift.up (t.equivFin ⟨b, hb⟩), ?_⟩
+  have hφ : φ (t.equivFin ⟨b, hb⟩) = b := by simp [φ]
+  change x ∈ T.basicOpen (φ (t.equivFin ⟨b, hb⟩)).2.1
+  rw [hφ]
+  exact hxb
+
 /-- Every Zariski covering of an affine scheme has a refinement by finitely many standard opens. -/
 @[stacks 020Q]
 theorem OpenCover.exists_isStandardZariski_refinement {T : Scheme.{u}} [IsAffine T]
@@ -54,17 +74,7 @@ theorem OpenCover.exists_isStandardZariski_refinement {T : Scheme.{u}} [IsAffine
     (fun b ↦ (T.basicOpen b.2.1).isOpen) hcov
   let φ : Fin t.card → β := fun j ↦ t.equivFin.symm j
   let U : ULift.{v} (Fin t.card) → T.Opens := fun j ↦ T.basicOpen (φ j.down).2.1
-  have hU : IsOpenCover U := by
-    apply IsOpenCover.mk
-    apply Opens.ext
-    ext x
-    simp only [Opens.coe_iSup, Set.mem_iUnion, Opens.coe_top, Set.mem_univ, iff_true]
-    obtain ⟨b, hb, hxb⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
-    refine ⟨ULift.up (t.equivFin ⟨b, hb⟩), ?_⟩
-    have hφ : φ (t.equivFin ⟨b, hb⟩) = b := by simp [φ]
-    change x ∈ T.basicOpen (φ (t.equivFin ⟨b, hb⟩)).2.1
-    rw [hφ]
-    exact hxb
+  have hU : IsOpenCover U := OpenCover.exists_isStandardZariski_refinement_aux t ht
   let 𝒱 : T.OpenCover.{v} := T.openCoverOfIsOpenCover U hU
   let refinement : 𝒱 ⟶ 𝒰 :=
     { s₀ := fun j ↦ (φ j.down).1

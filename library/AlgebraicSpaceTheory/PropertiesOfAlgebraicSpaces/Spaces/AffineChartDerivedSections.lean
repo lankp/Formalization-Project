@@ -38,8 +38,6 @@ functor of the sections `Γ(U, -) : Mod(𝒪_X) ⥤ Ab` on the unbounded derived
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

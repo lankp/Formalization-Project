@@ -7,7 +7,6 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 module
 
 import SchemeTheory.PropertiesOfSchemes.FreeSections
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
 import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.CoveringComparison
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasCovering

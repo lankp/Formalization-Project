@@ -139,8 +139,7 @@ variable {R : Type u} [CommRing R]
 theorem dehomCoeff_zero_X_succ (i : Fin 2) :
     DCAG.ProjectiveChart.dehomCoeff R 0 (X i.succ) = X i := by
   have h : finSuccEquiv' (0 : Fin 3) i.succ = some i := by fin_cases i <;> decide
-  rw [DCAG.ProjectiveChart.dehomCoeff_eq_aeval, aeval_X, h]
-  rfl
+  rw [DCAG.ProjectiveChart.dehomCoeff_eq_aeval, aeval_X, h, Option.elim_some]
 
 /-- The locus in the chart `T₀ ≠ 0` of `ℙ²_R` at which the coordinate function `Tᵢ₊₁/T₀` does not
 vanish is the intersection with the chart `Tᵢ₊₁ ≠ 0`. -/
@@ -192,11 +191,10 @@ theorem exists_isOpenImmersion_chartZero (a : R) :
     rw [Scheme.Hom.comp_preimage, h']
     ext q
     change e.symm (e _) ∉ q.asIdeal ↔ _
-    rw [e.symm_apply_apply]
-    rfl
+    exact iff_of_eq (congrArg (· ∉ q.asIdeal) (e.symm_apply_apply _))
 
 /-- The ideal `(π, x, y)` of `R[x, y]` is prime if `(π)` is a maximal ideal of `R`. -/
-instance isPrime_nodalOriginIdeal {π : R} [h : (Ideal.span {π}).IsMaximal] :
+instance instIsPrimeNodalOriginIdeal {π : R} [h : (Ideal.span {π}).IsMaximal] :
     (nodalOriginIdeal R π).IsPrime :=
   (isMaximal_nodalOriginIdeal h).isPrime
 
@@ -206,6 +204,11 @@ private theorem comap_C_nodalOriginIdeal (π : R) [h : (Ideal.span {π}).IsMaxim
     (nodalOriginIdeal R π).comap C = Ideal.span {π} := by
   refine (h.eq_of_le (Ideal.IsPrime.comap _).ne_top ?_).symm
   exact (Ideal.span_singleton_le_iff_mem _).2 (C_mem_nodalOriginIdeal π)
+
+omit [IsNoetherianRing R] in
+/-- The equation of the nodal curve is not zero. -/
+private theorem nodalEquation_ne_zero [Nontrivial R] (a : R) : nodalEquation R a ≠ 0 := fun h ↦ by
+  simpa [nodalEquation_def] using congrArg (MvPolynomial.eval ![1, a + 1]) h
 
 /-- **The singular point of the conic `T₁T₂ = πᵐT₀²`, `m ≥ 2`.**  Let `R` be a Noetherian domain and
 `(π)` a maximal ideal at which `R` is regular.  The chart `T₀ ≠ 0` of the conic is the spectrum of
@@ -240,7 +243,6 @@ theorem exists_stalk_ringEquiv_and_not_isRegularLocalRing [IsDomain R] {π : R}
     (Ideal.pow_le_self two_ne_zero h2)
   let v : Spec (.of (MvPolynomial (Fin 2) R ⧸ Ideal.span {nodalEquation R (π ^ m)})) := ⟨q, hq⟩
   obtain ⟨E₂⟩ := IsOpenImmersion.nonempty_stalk_ringEquiv j v
-  have E := E₂.trans E₁
   have hv (i : Fin 2) :
       j v ∉ PlaneCurveModel.chart _ (isHomogeneous_conicEquation (π ^ m)) i.succ := by
     rw [← Scheme.Hom.mem_preimage, hchart]
@@ -255,15 +257,13 @@ theorem exists_stalk_ringEquiv_and_not_isRegularLocalRing [IsDomain R] {π : R}
   have : IsRegularLocalRing (Localization.AtPrime ((nodalOriginIdeal R π).comap C)) := by
     convert hreg
   have := MvPolynomial.isRegularLocalRing_localization_atPrime (nodalOriginIdeal R π)
-  have h0 : nodalEquation R (π ^ m) ≠ 0 := fun h ↦ by
-    simpa [nodalEquation_def] using congrArg (MvPolynomial.eval ![1, π ^ m + 1]) h
   have h2' : algebraMap _ (Localization.AtPrime (nodalOriginIdeal R π)) (nodalEquation R (π ^ m)) ∈
       IsLocalRing.maximalIdeal (Localization.AtPrime (nodalOriginIdeal R π)) ^ 2 := by
     rw [← IsLocalization.AtPrime.map_eq_maximalIdeal (nodalOriginIdeal R π), ← Ideal.map_pow]
     exact Ideal.mem_map_of_mem _ h2
-  refine ⟨j, hj, v, hrange, hover, hmap, hv 0, hv 1, hbase, ⟨E⟩, this, h2', fun h ↦ ?_⟩
-  refine (IsRegularLocalRing.quotient_span_singleton_iff (Ideal.pow_le_self two_ne_zero h2')
-    fun h ↦ h0 ?_).1 (.of_ringEquiv E) h2'
+  refine ⟨j, hj, v, hrange, hover, hmap, hv 0, hv 1, hbase, ⟨E₂.trans E₁⟩, this, h2', fun h ↦
+    (IsRegularLocalRing.quotient_span_singleton_iff (Ideal.pow_le_self two_ne_zero h2')
+      fun h ↦ nodalEquation_ne_zero (π ^ m) ?_).1 (.of_ringEquiv (E₂.trans E₁)) h2'⟩
   exact IsLocalization.injective (Localization.AtPrime (nodalOriginIdeal R π))
     (Ideal.primeCompl_le_nonZeroDivisors (nodalOriginIdeal R π)) (h.trans (map_zero _).symm)
 

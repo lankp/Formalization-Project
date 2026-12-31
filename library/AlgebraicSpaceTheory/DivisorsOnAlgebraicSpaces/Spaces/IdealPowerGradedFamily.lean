@@ -17,7 +17,6 @@ public import Mathlib.Topology.Sheaves.Abelian
 public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionLinear
 public import Preliminaries.ModulesOnSites.IdealTensorVanishing
 public import Preliminaries.ModulesOnSites.Sheaf.SubmoduleFactorThru
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeExtension
 
 /-!
@@ -46,8 +45,6 @@ open DCAG.Cohomology.SiteModules (globalSmul)
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 

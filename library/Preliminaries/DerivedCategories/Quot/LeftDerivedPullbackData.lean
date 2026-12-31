@@ -16,7 +16,6 @@ public import Preliminaries.ModulesOnSites.FiniteLocallyFreeOfRank
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposEquivalencePullback
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesCompIso
 public import Preliminaries.ModulesOnSites.ToposThickening.PushforwardComparison.Basic
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Transport of a pullback datum

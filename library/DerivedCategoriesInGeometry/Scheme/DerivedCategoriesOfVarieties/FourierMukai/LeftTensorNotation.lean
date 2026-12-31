@@ -18,7 +18,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.FlatUnit
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorCoherence
 public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat

@@ -26,7 +26,7 @@ hold for identity morphisms and for the zero kernel.
   `isRelativelyPerfect_iff_transformOver_preserves_dbCoh`): over an affine, locally Noetherian base
   scheme `S`, the base space is Noetherian, its identity is proper, and the zero kernel on `S ×_S S`
   is in `D_qc`, pseudo-coherent and `p₁`-perfect (`setup_hypotheses_satisfiable`);
-  `D^b_coh` contains the zero object (`DbCoh_of_isZero`).
+  `D^b_coh` contains the zero object (`dbCoh_of_isZero`).
   `nonVacuity_isRelativelyPerfect_iff_transformOver_preserves_dbCoh`.  Condition (2) of the
   proposition holds for the zero kernel (`nonVacuity_transformOver_preserves_dbCoh_of_isZero`), and
   the notion of compact generator in Lemma 6.1 (`exists_isGE_iff_forall_shift_hom_eq_zero`,
@@ -111,7 +111,6 @@ open DCAG.AlgebraicSpace DCAG.RelativelyPerfect
 open DCAG.IntegralTransform DCAG.Openness
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -147,7 +146,7 @@ theorem nonVacuity_isRelativelyPerfect_iff_transformOver_preserves_dbCoh [IsAffi
       ∀ A : D B S hS (AlgebraicSpace.baseSpace B S hS), IsZero A → DbCoh _ A :=
   have h := setup_hypotheses_satisfiable B S hS
   ⟨h.1, h.2.1, fun K hK ↦ ⟨(h.2.2.2.2.2 K hK).1, (h.2.2.2.2.2 K hK).2.1,
-    (h.2.2.2.2.2 K hK).2.2.2.1⟩, fun _ hA ↦ DbCoh_of_isZero hA⟩
+    (h.2.2.2.2.2 K hK).2.2.2.1⟩, fun _ hA ↦ dbCoh_of_isZero hA⟩
 
 /-- **Non-vacuity of Lemma 6.12**: over an affine, locally Noetherian base scheme, `𝟙 S'` is a
 proper morphism to a Noetherian space, `Z = |S'|` is closed and zero objects lie in
@@ -170,7 +169,7 @@ theorem nonVacuity_transformOver_preserves_dbCoh_of_isZero {S' Y₁ Y₂ : Algeb
     Y₁ ⟶ S')
     (f₂ : Y₂ ⟶ S') {K : D B S hS (pullback f₁ f₂)} (hK : IsZero K) (A : D B S hS Y₁) :
     DbCoh Y₂ ((transformOver f₁ f₂ K).obj A) :=
-  DbCoh_of_isZero (isZero_spanTransform_obj _ _ hK A)
+  dbCoh_of_isZero (isZero_spanTransform_obj _ _ hK A)
 
 /-- **Non-vacuity of Lemma 6.13**: for a zero kernel `K`, every representative `x` of every point
 satisfies the hypothesis `[x] ∉ (f₁ ∘ p₁)(Supp(K))` (`p₁ = pullback.fst f₁ f₂`), since
@@ -200,7 +199,7 @@ theorem nonVacuity_isRelPerfOver_of_baseChangeKernel {S' Y₁ Y₂ T : Algebraic
       IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
         (IntegralTransform.baseChangeKernel f₁ f₂ t K) :=
   have hz : IsZero (IntegralTransform.baseChangeKernel f₁ f₂ t K) := isZero_pull_obj _ hK
-  ⟨DbCoh_of_isZero hK, isRelativelyPerfect_of_isZero _ hz, isRelativelyPerfect_of_isZero _ hz⟩
+  ⟨dbCoh_of_isZero hK, isRelativelyPerfect_of_isZero _ hz, isRelativelyPerfect_of_isZero _ hz⟩
 
 /-- **Non-vacuity of Lemma 6.14 and of Theorem 6.16**: a zero kernel lies in
 `D^-_coh(Y₁ ×_{S'} Y₂)` and in `D^b_coh(Y₁ ×_{S'} Y₂)` and is relatively perfect over `Y₁` and over
@@ -209,7 +208,7 @@ theorem nonVacuity_fibreTransform_preserves_dbCoh_and_perf {S' Y₁ Y₂ : Algeb
     Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     {K : D B S hS (pullback f₁ f₂)} (hK : IsZero K) :
     DminusCoh _ K ∧ DbCoh _ K ∧ IsRelPerfOverFst f₁ f₂ K ∧ IsRelPerfOverSnd f₁ f₂ K :=
-  ⟨DminusCoh_of_isZero hK, DbCoh_of_isZero hK, isRelativelyPerfect_of_isZero _ hK,
+  ⟨dminusCoh_of_isZero hK, dbCoh_of_isZero hK, isRelativelyPerfect_of_isZero _ hK,
     isRelativelyPerfect_of_isZero _ hK⟩
 
 end DCAG.Examples

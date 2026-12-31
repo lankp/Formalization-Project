@@ -19,7 +19,6 @@ public import Preliminaries.DerivedCategories.ComponentIso
 public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
 public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
 public import Preliminaries.ModulesOnSites.Sheaf.ToSheafFiniteColimits
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MonoHomologyProjection
 public import Preliminaries.SitesAndSheaves.GlobalSections

@@ -90,19 +90,6 @@ produced below. Nothing here asserts that the isomorphisms are coherent with com
 category itself is not built, because two of the four clauses of its construction are not
 available in this library — see below.
 
-*No `@[stacks 0G0F]` attribute.* Tag 0G0F is the assertion that the category exists. Of its
-construction, clause (4) — perfectness of the identity kernel — is
-`AlgebraicGeometry.isPerfect_diagonalKernel_ringedSpace` in
-`StacksFrontier/AlgebraicGeometry/DerivedVarieties/FourierMukai/DiagonalKernelPerfect.lean`, and the
-unit laws are here. Clause (3), that the convolution of two perfect kernels is perfect, is the
-perfectness half of [Stacks, Tag 0B91] at a general base, which this library does not carry (see
-the attribute note at
-`Scheme/DerivedCategoriesOfSchemes/ProperFlatPushforwardBaseChange.lean:233`); and
-associativity runs on [Stacks, Tag 08IB], carried as the hypothesis
-`AlgebraicGeometry.DerivedBaseChangeIsIsoOnQuasicoherent` throughout
-`Scheme/DerivedCategoriesOfVarieties/FourierMukai/Composition.lean`. So no declaration
-here states the tag.
-
 *The model of the derived categories.* As in
 `Scheme/DerivedCategoriesOfVarieties/FourierMukai/Composition.lean`, everything is
 read at `CategoryTheory.HasDerivedCategory.standard`, given a raised local instance priority so

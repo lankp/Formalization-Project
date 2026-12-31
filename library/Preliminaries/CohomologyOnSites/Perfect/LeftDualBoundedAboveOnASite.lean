@@ -109,15 +109,12 @@ theorem exists_presieve_isLE (V : X.C)
     (resolve M pM) (resolve N pN) hMk hNk
   refine ⟨S, hS, fun {W} h hh => ?_⟩
   obtain ⟨κ, hκ, deg, a, hR⟩ := hdata h hh
-  obtain ⟨c, hc⟩ : ∃ c : ℤ, ∀ i, deg i ≤ c :=
-    ⟨∑ i : κ, |deg i|, fun i => (le_abs_self _).trans
-      (Finset.single_le_sum (f := fun i : κ => |deg i|) (fun _ _ => abs_nonneg _)
-        (Finset.mem_univ i))⟩
+  obtain ⟨c, hc⟩ := (Set.finite_range deg).bddAbove
   refine ⟨c + 1, ?_⟩
   have hmono : Mono ((Mc.ιTruncLE (c + 1) ▷ Nc).f 1) :=
     DCAG.Cohomology.LeftDualPerfect.mono_mapBifunctorMap_f_general (Mc.ιTruncLE (c + 1)) hNflat 1
   have hiso : ∀ i : κ, IsIso ((Mc.ιTruncLE (c + 1)).f (deg i)) := fun i =>
-    CochainComplex.isIso_ιTruncLE_f_of_lt Mc (c + 1) _ (by have := hc i; lia)
+    CochainComplex.isIso_ιTruncLE_f_of_lt Mc (c + 1) _ (by have := hc ⟨i, rfl⟩; lia)
   obtain ⟨r⟩ := hR (Mc.truncLE (c + 1)) (Mc.ιTruncLE (c + 1)) hmono fun i =>
     ⟨(@inv _ _ _ _ ((Mc.ιTruncLE (c + 1)).f (deg i)) (hiso i)).val.app (op W) (a i),
       congrArg (fun ψ => ψ.val.app (op W) (a i))

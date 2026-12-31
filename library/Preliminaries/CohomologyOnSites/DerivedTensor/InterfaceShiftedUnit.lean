@@ -52,6 +52,27 @@ variable {A B D : Type*} [Category A] [Category B] [Category D]
       (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
       K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)]
 
+private lemma mapBifunctorMap_id_right_eq {K K' : CochainComplex A ℤ} (f : K ⟶ K') (M : B)
+    (q : ℤ) :
+    HomologicalComplex.mapBifunctorMap f
+        (𝟙 ((HomologicalComplex.single B (ComplexShape.up ℤ) q).obj M)) F
+        (ComplexShape.up ℤ) =
+      HomologicalComplex₂.total.map
+        (((F.mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
+            (ComplexShape.up ℤ)).map f).app
+          ((HomologicalComplex.single B (ComplexShape.up ℤ) q).obj M))
+        (ComplexShape.up ℤ) := by
+  have hid : ((F.mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
+            (ComplexShape.up ℤ)).map f).app
+          ((HomologicalComplex.single B (ComplexShape.up ℤ) q).obj M) ≫
+        ((F.mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
+            (ComplexShape.up ℤ)).obj K').map
+          (𝟙 ((HomologicalComplex.single B (ComplexShape.up ℤ) q).obj M)) =
+      ((F.mapBifunctorHomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)).map f).app
+        ((HomologicalComplex.single B (ComplexShape.up ℤ) q).obj M) := by
+    rw [CategoryTheory.Functor.map_id, Category.comp_id]
+  exact congrArg (fun m ↦ HomologicalComplex₂.total.map m (ComplexShape.up ℤ)) hid
+
 /-- `CochainComplex.KFlatBifunctor.totalSingleShiftIso` is natural in the first complex. -/
 lemma totalSingleShiftIso_hom_naturality {K K' : CochainComplex A ℤ} (f : K ⟶ K') (M : B)
     (q : ℤ) :
@@ -79,37 +100,9 @@ lemma totalSingleShiftIso_hom_naturality {K K' : CochainComplex A ℤ} (f : K �
       HomologicalComplex₂.total.map (mapBifunctorSingleIso F K' M q).hom (ComplexShape.up ℤ) ≫
         CategoryTheory.inv
             (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K' M) q) := rfl
-  have hid : ((F.mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
-            (ComplexShape.up ℤ)).map f).app
-          ((HomologicalComplex.single B (ComplexShape.up ℤ) q).obj M) ≫
-        ((F.mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
-            (ComplexShape.up ℤ)).obj K').map
-          (𝟙 ((HomologicalComplex.single B (ComplexShape.up ℤ) q).obj M)) =
-      ((F.mapBifunctorHomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)).map f).app
-        ((HomologicalComplex.single B (ComplexShape.up ℤ) q).obj M) := by
-    rw [CategoryTheory.Functor.map_id, Category.comp_id]
-  have h0 : HomologicalComplex.mapBifunctorMap f
-        (𝟙 ((HomologicalComplex.single B (ComplexShape.up ℤ) q).obj M)) F
-        (ComplexShape.up ℤ) =
-      HomologicalComplex₂.total.map
-        (((F.mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
-            (ComplexShape.up ℤ)).map f).app
-          ((HomologicalComplex.single B (ComplexShape.up ℤ) q).obj M))
-        (ComplexShape.up ℤ) :=
-    congrArg (fun m ↦ HomologicalComplex₂.total.map m (ComplexShape.up ℤ)) hid
-  have h1 : HomologicalComplex₂.total.map
-          (((HomologicalComplex.single D (ComplexShape.up ℤ) q).mapHomologicalComplex
-            (ComplexShape.up ℤ)).map (rowComplexMap F f M)) (ComplexShape.up ℤ) ≫
-        CategoryTheory.inv
-          (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K' M) q) =
-      CategoryTheory.inv
-          (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K M) q) ≫
-        (CategoryTheory.shiftFunctor (CochainComplex D ℤ) (-q)).map
-          (rowComplexMap F f M) := by
-    rw [IsIso.comp_inv_eq, Category.assoc,
-      DCAG.TotalSingleRow.totalSingleRowUnit_naturality (rowComplexMap F f M) q,
-      IsIso.inv_hom_id_assoc]
-  rw [h0, hK, hK', ← Category.assoc, ← HomologicalComplex₂.total.map_comp,
+  have h1 := DCAG.TotalSingleRow.total_map_comp_inv_totalSingleRowUnit
+    (rowComplexMap F f M) q
+  rw [mapBifunctorMap_id_right_eq, hK, hK', ← Category.assoc, ← HomologicalComplex₂.total.map_comp,
     mapBifunctorSingleIso_naturality F f M q, HomologicalComplex₂.total.map_comp,
     Category.assoc, h1, Category.assoc]
 

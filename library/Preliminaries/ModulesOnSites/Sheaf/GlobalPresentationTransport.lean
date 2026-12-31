@@ -61,6 +61,47 @@ def isColimitCofanPrecompose
     rw [Cofan.IsColimit.fac h (fun i ↦ e.inv ≫ s.inj i) i]
     simpa [Category.assoc] using congrArg (fun g ↦ e.inv ≫ g) hi
 
+private theorem hasGlobalPresentation_of_functor_aux {C : Type u} [Category.{v, u} C]
+    {J : GrothendieckTopology C} {R : Sheaf J RingCat} {C' : Type u} [Category.{v, u} C']
+    {J' : GrothendieckTopology C'} {R' : Sheaf J' RingCat.{w}} {M : SheafOfModules.{w} R}
+    {F₀ : SheafOfModules.{w} R ⥤ SheafOfModules.{w} R'}
+    {F : SheafOfModules.{max u v w} R ⥤ SheafOfModules.{max u v w} R'}
+    (η₁ : F.obj (SheafOfModules.uliftForPresentation.{u, v, w, w, max u v w}
+      (SheafOfModules.unit R)) ≅
+      SheafOfModules.uliftForPresentation.{u, v, w, w, max u v w} (SheafOfModules.unit R'))
+    (ηM : F.obj (SheafOfModules.uliftForPresentation.{u, v, w, w, max u v w} M) ≅
+      SheafOfModules.uliftForPresentation.{u, v, w, w, max u v w} (F₀.obj M))
+    [PreservesColimitsOfSize.{max u v w, max u v w, max (max u v) w, max (max u v) w,
+        max (max (u + 1) (v + 1)) (w + 1), max (max (u + 1) (v + 1)) (w + 1)}
+      F] [F.PreservesZeroMorphisms] {I K : Type (max u v w)} {P Q : SheafOfModules R}
+    (ι : I → ((SheafOfModules.unit R).uliftForPresentation ⟶ P))
+    (κ : K → ((SheafOfModules.unit R).uliftForPresentation ⟶ Q)) {a : Q ⟶ P}
+    {b : P ⟶ M.uliftForPresentation} (hab : a ≫ b = 0)
+    [hc : Nonempty (IsColimit (CokernelCofork.ofπ b hab))]
+    [hP' : Nonempty (IsColimit (Cofan.mk (F.obj P) fun (i : I) ↦ η₁.inv ≫ F.map (ι i)))]
+    [hQ' : Nonempty (IsColimit (Cofan.mk (F.obj Q) fun (i : K) ↦ η₁.inv ≫ F.map (κ i)))] :
+    let b' : F.obj P ⟶ SheafOfModules.uliftForPresentation.{u, v, w, w, max u v w} (F₀.obj M) :=
+      F.map b ≫ ηM.hom
+    F.map a ≫ b' = 0 → (F₀.obj M).HasGlobalPresentation := by
+  intro b' hab'
+  classical
+  let c' := CokernelCofork.ofπ b' hab'
+  have hcMap : IsColimit (F.mapCocone (CokernelCofork.ofπ b hab)) :=
+    isColimitOfPreserves F hc.some
+  have hc' : IsColimit c' := by
+    let d := (parallelPair a 0) ⋙ F
+    let i₁ : d ≅ parallelPair (F.map a) (F.map 0) := by
+      refine NatIso.ofComponents (fun j ↦ ?_) ?_
+      · cases j <;> exact Iso.refl _
+      rintro _ _ (_ | _ | _) <;> simp [d]
+    let i₂ : parallelPair (F.map a) (F.map 0) ≅ parallelPair (F.map a) 0 :=
+      parallelPairIsoMk (Iso.refl (F.obj Q)) (Iso.refl (F.obj P))
+    let i := i₁ ≪≫ i₂
+    exact (IsColimit.equivOfNatIsoOfIso i (F.mapCocone (CokernelCofork.ofπ b hab)) c'
+      (Cocone.ext ηM (by rintro (_ | _) <;>
+        simp [c', b', d, i, i₁, i₂, parallelPairIsoMk, NatIso.ofComponents_inv_app]))).toFun hcMap
+  exact ⟨I, K, F.obj P, F.obj Q, _, _, hP', hQ', F.map a, b', hab', ⟨hc'⟩⟩
+
 /-- A functor that preserves colimits and zero morphisms and takes the structure sheaf to the
 structure sheaf preserves global presentations. -/
 theorem hasGlobalPresentation_of_functor
@@ -93,22 +134,7 @@ theorem hasGlobalPresentation_of_functor
     F.map b ≫ ηM.hom
   have hmap : F.map a ≫ F.map b = 0 := by simpa using congrArg F.map hab
   have hab' : F.map a ≫ b' = 0 := by simp [b', reassoc_of% hmap]
-  let c' := CokernelCofork.ofπ b' hab'
-  have hcMap : IsColimit (F.mapCocone (CokernelCofork.ofπ b hab)) :=
-    isColimitOfPreserves F hc.some
-  have hc' : IsColimit c' := by
-    let d := (parallelPair a 0) ⋙ F
-    let i₁ : d ≅ parallelPair (F.map a) (F.map 0) := by
-      refine NatIso.ofComponents (fun j ↦ ?_) ?_
-      · cases j <;> exact Iso.refl _
-      rintro _ _ (_ | _ | _) <;> simp [d]
-    let i₂ : parallelPair (F.map a) (F.map 0) ≅ parallelPair (F.map a) 0 :=
-      parallelPairIsoMk (Iso.refl (F.obj Q)) (Iso.refl (F.obj P))
-    let i := i₁ ≪≫ i₂
-    exact (IsColimit.equivOfNatIsoOfIso i (F.mapCocone (CokernelCofork.ofπ b hab)) c'
-      (Cocone.ext ηM (by rintro (_ | _) <;>
-        simp [c', b', d, i, i₁, i₂, parallelPairIsoMk, NatIso.ofComponents_inv_app]))).toFun hcMap
-  exact ⟨I, K, F.obj P, F.obj Q, _, _, hP', hQ', F.map a, b', hab', ⟨hc'⟩⟩
+  exact hasGlobalPresentation_of_functor_aux η₁ ηM ι κ hab hab'
 
 end Transport
 
@@ -128,6 +154,29 @@ noncomputable def pushforwardUliftIso
         ((SheafOfModules.pushforward.{w} φ).obj N) :=
   (SheafOfModules.fullyFaithfulForget _).preimageIso
     (PresheafOfModules.isoMk (fun _ ↦ Iso.refl _) (by intro X Y f; ext x; rfl))
+
+private theorem hasGlobalPresentation_overMap_aux {C : Type u} [Category.{v, u} C]
+    {J : GrothendieckTopology C} {R : Sheaf J RingCat} {M : SheafOfModules.{w} R} {X Y : C}
+    {f : X ⟶ Y} (h : (M.over Y).HasGlobalPresentation)
+    [hF : PreservesColimitsOfSize.{max u v w, max u v w}
+      (SheafOfModules.overMap.{max u v w} R f)]
+    [hF₀ : (SheafOfModules.overMap.{max u v w} R f).PreservesZeroMorphisms]
+    (hη₁ : (SheafOfModules.overMap.{max u v w} R f).obj
+      (SheafOfModules.uliftForPresentation.{max u v, v, w, w, max u v w}
+      (SheafOfModules.unit (R.over Y))) ≅
+      SheafOfModules.uliftForPresentation.{max u v, v, w, w, max u v w}
+      (SheafOfModules.unit (R.over X))) :
+    (M.over X).HasGlobalPresentation := by
+  have hηM : (SheafOfModules.overMap.{max u v w} R f).obj
+      (SheafOfModules.uliftForPresentation.{max u v, v, w, w, max u v w} (M.over Y)) ≅
+      SheafOfModules.uliftForPresentation.{max u v, v, w, w, max u v w}
+        ((SheafOfModules.overMap.{w} R f).obj (M.over Y)) :=
+    pushforwardUliftIso.{max u v, v, w, max u v w} (Sheaf.pushforwardOverMapIso R f).inv
+      (M.over Y)
+  exact SheafOfModules.HasGlobalPresentation.of_iso ((SheafOfModules.overFunctorMap R f).app M)
+    (hasGlobalPresentation_of_functor.{max u v, v, w} (M.over Y)
+      (F₀ := SheafOfModules.overMap.{w} R f)
+      (F := SheafOfModules.overMap.{max u v w} R f) hF hF₀ hη₁ hηM h)
 
 /-- If `M|_Y` has a global presentation, then so does `M|_X` for `X ⟶ Y`. -/
 theorem hasGlobalPresentation_overMap (M : SheafOfModules.{w} R) {X Y : C} (f : X ⟶ Y)
@@ -155,16 +204,7 @@ theorem hasGlobalPresentation_overMap (M : SheafOfModules.{w} R) {X Y : C} (f : 
         (SheafOfModules.unit (R.over Y)) ≪≫
       SheafOfModules.uliftForPresentationMapIso.{max u v, v, w, w, max u v w}
         (SheafOfModules.overMapUnitIso f)
-  have hηM : (SheafOfModules.overMap.{max u v w} R f).obj
-      (SheafOfModules.uliftForPresentation.{max u v, v, w, w, max u v w} (M.over Y)) ≅
-      SheafOfModules.uliftForPresentation.{max u v, v, w, w, max u v w}
-        ((SheafOfModules.overMap.{w} R f).obj (M.over Y)) :=
-    pushforwardUliftIso.{max u v, v, w, max u v w} (Sheaf.pushforwardOverMapIso R f).inv
-      (M.over Y)
-  exact SheafOfModules.HasGlobalPresentation.of_iso ((SheafOfModules.overFunctorMap R f).app M)
-    (hasGlobalPresentation_of_functor.{max u v, v, w} (M.over Y)
-      (F₀ := SheafOfModules.overMap.{w} R f)
-      (F := SheafOfModules.overMap.{max u v w} R f) hF hF₀ hη₁ hηM h)
+  exact hasGlobalPresentation_overMap_aux h hη₁
 
 end Restriction
 

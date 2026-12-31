@@ -65,8 +65,6 @@ namespace DCAG.AlgebraicSpace.Affine
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The algebraic space `h_U = yoneda.obj U` represented by an object `U` of the big fppf site
@@ -124,18 +122,18 @@ def associatedAdjunction (U : BigFppfOver B S hS)
           ((BigFppfOver.toScheme B S hS).obj U) U.left.property)).toAdjunction))
 
 /-- The sections functor is additive, being a right adjoint. -/
-instance additive_sections (U : BigFppfOver B S hS)
+instance instAdditiveSections (U : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] : (sections U).Additive :=
   have := (associatedAdjunction U).rightAdjoint_preservesLimits
   Functor.additive_of_preserves_binary_products _
 
 /-- The associated-module functor is additive, being a left adjoint. -/
-instance additive_associated (U : BigFppfOver B S hS)
+instance instAdditiveAssociated (U : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] : (associated U).Additive :=
   (associatedAdjunction U).left_adjoint_additive
 
 /-- The associated-module functor preserves finite colimits, being a left adjoint. -/
-instance preservesFiniteColimits_associated (U : BigFppfOver B S hS)
+instance instPreservesFiniteColimitsAssociated (U : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] :
     PreservesFiniteColimits (associated U) :=
   have := (associatedAdjunction U).leftAdjoint_preservesColimits

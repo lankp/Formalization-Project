@@ -45,7 +45,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 section Site
 
@@ -71,16 +70,16 @@ theorem isEquivalenceOn_dqc_transformOver_schemeKernel_iff
   have : QuasiSeparated ((toScheme B S hS).map (BigFppfOver.fibreProductSnd f g)) :=
     inferInstanceAs (QuasiSeparated (pullback.snd ((toScheme B S hS).map f) _))
   have (X : AlgebraicSpaces B S hS) : (Dqc X).IsClosedUnderIsomorphisms :=
-    AlgebraicSpace.isClosedUnderIsomorphisms_dqc X
+    AlgebraicSpace.instIsClosedUnderIsomorphismsDqc X
   let e := schemeSpaceFibreProductIso f g
-  refine (((fFOrEquivOn_true _ _ _).symm.to_iff.trans
-    (fFOrEquivOn_spanTransform_iff true (fun X ↦ Dqc X) (fun _ ↦ inferInstance)
+  refine (((ffOrEquivOn_true _ _ _).symm.to_iff.trans
+    (ffOrEquivOn_spanTransform_iff true (fun X ↦ Dqc X) (fun _ ↦ inferInstance)
     (fun i _ hE ↦ (dqc_pull_iso_iff i _).2 hE) _ _ _
     (schemeSpaceMap (BigFppfOver.fibreProductFst f g))
     (schemeSpaceMap (BigFppfOver.fibreProductSnd f g))
     ((schemeAssociated (BigFppfOver.fibreProduct f g)).obj K)
     (Iso.refl _) (Iso.refl _) e ?_ ?_ (pullPullInvIso e _).symm).symm).trans
-      (fFOrEquivOn_true _ _ _).to_iff).trans
+      (ffOrEquivOn_true _ _ _).to_iff).trans
     (isEquivalenceOn_iff_of_square (isEquivalenceOn_dqc_schemeAssociated T₁)
       (isEquivalenceOn_dqc_schemeAssociated T₂)
       (representedDerivedAssociatedModuleSpanIso (BigFppfOver.fibreProductFst f g)

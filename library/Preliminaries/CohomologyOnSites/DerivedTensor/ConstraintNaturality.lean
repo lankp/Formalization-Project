@@ -71,8 +71,7 @@ lemma tensorComplexFlipIso_hom_naturality
       (Tensor.tensorComplexFlipIso R K₁ K₂).hom ≫
         HomologicalComplex.mapBifunctorMapReg φ₂ φ₁ (Tensor.sheafTensor R)
           (ComplexShape.up ℤ) := by
-  have hnat : HomologicalComplex.mapBifunctorMap φ₁ φ₂ (Tensor.sheafTensor R)
-          (ComplexShape.up ℤ) ≫
+  have hnat : HomologicalComplex.mapBifunctorMap φ₁ φ₂ (Tensor.sheafTensor R) (ComplexShape.up ℤ) ≫
         (HomologicalComplex.mapBifunctorNatIso L₁ L₂ (ComplexShape.up ℤ)
           (Tensor.sheafTensorBraiding R)).hom =
       (HomologicalComplex.mapBifunctorNatIso K₁ K₂ (ComplexShape.up ℤ)
@@ -89,8 +88,7 @@ lemma tensorComplexFlipIso_hom_naturality
       HomologicalComplex.ι_mapBifunctorMap, HomologicalComplex.ι_mapBifunctorNatIso_hom]
     rw [reassoc_of% (((Tensor.sheafTensorBraiding R).hom.app (L₁.X i₁)).naturality (φ₂.f i₂)),
       reassoc_of% ha]
-  change HomologicalComplex.mapBifunctorMap φ₁ φ₂ (Tensor.sheafTensor R)
-          (ComplexShape.up ℤ) ≫
+  change HomologicalComplex.mapBifunctorMap φ₁ φ₂ (Tensor.sheafTensor R) (ComplexShape.up ℤ) ≫
         (HomologicalComplex.mapBifunctorNatIso L₁ L₂ (ComplexShape.up ℤ)
               (Tensor.sheafTensorBraiding R)).hom ≫
           (HomologicalComplex.mapBifunctorFlipIso L₂ L₁ (Tensor.sheafTensor R)

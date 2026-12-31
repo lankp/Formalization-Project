@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/RelativelyPerfectHomDescentLocalization.lean
+StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/
+RelativelyPerfectHomDescentLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
 this library needs; names, docstrings and proofs.
@@ -59,7 +60,6 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 section Adjunction

@@ -27,7 +27,6 @@ public import Preliminaries.SheavesOfModules.ClosedImmersion.Defs
 public import Preliminaries.SheavesOfModules.ClosedPushforward.Basic
 public import Preliminaries.SheavesOfModules.TensorAndDuals.FlatPullback
 public import Preliminaries.SheavesOfModules.TensorExactness
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 public import Preliminaries.SheavesOnSpaces.RingedSpace.Thickening
 public import Preliminaries.SitesAndSheaves.GlobalSections
 

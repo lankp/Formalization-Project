@@ -117,8 +117,54 @@ public theorem coe_twistChartEmptyLinearEquiv_single {d : ℤ} (hd : 0 ≤ d)
     {m : Fin (n + 1) →₀ ℕ | m.degree = d.toNat}).symm
       (Finsupp.single (laurentMonomialsEmptyEquiv n hd e) (1 : R)) :
         (Fin (n + 1) →₀ ℕ) →₀ R) = _
-  rw [Finsupp.supportedEquivFinsupp_symm_single (M := R) (R := R)]
-  rfl
+  exact congrArg AddMonoidAlgebra.ofCoeff
+    (Finsupp.supportedEquivFinsupp_symm_single (M := R) (R := R) _ _ _)
+
+private theorem coe_twistChartEquivTwistSections_inclusion_empty_aux {R : Type u} [CommRing R]
+    {n k : ℕ} {s : Finset (Fin (n + 1))} :
+    let L₁ : twistChart R n (k : ℤ) (∅ : Set (Fin (n + 1))) →ₗ[R]
+        LocalizedModule.Away (chartDenom R n s) (MvPolynomial (Fin (n + 1)) R) :=
+      (twistSections R n (k : ℤ) s).subtype ∘ₗ
+        (twistChartEquivTwistSections R n (k : ℤ) s).toLinearMap ∘ₗ
+          Submodule.inclusion (twistChart_mono (R := R) (d := (k : ℤ))
+            (Set.empty_subset (↑s : Set (Fin (n + 1)))))
+    let L₂ : twistChart R n (k : ℤ) (∅ : Set (Fin (n + 1))) →ₗ[R]
+        LocalizedModule.Away (chartDenom R n s) (MvPolynomial (Fin (n + 1)) R) :=
+      ((LocalizedModule.mkLinearMap (Submonoid.powers (chartDenom R n s))
+          (MvPolynomial (Fin (n + 1)) R)).restrictScalars R) ∘ₗ
+        (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R (k : ℤ).toNat).subtype ∘ₗ
+          (twistChartEmptyLinearEquiv (R := R) n (Int.natCast_nonneg k)).toLinearMap
+    L₁ = L₂ := by
+  intro L₁ L₂
+  refine ((Finsupp.basisSingleOne).map
+    (Finsupp.supportedEquivFinsupp (M := R) (R := R)
+      (laurentMonomials n (k : ℤ) (∅ : Set (Fin (n + 1))))).symm).ext fun e => ?_
+  have he := mem_laurentMonomials.mp e.2
+  have hnn : ∀ i, 0 ≤ (e : Fin (n + 1) → ℤ) i := fun i => he.2 i (by simp)
+  rw [Module.Basis.map_apply, Finsupp.coe_basisSingleOne]
+  set b : twistChart R n (k : ℤ) (∅ : Set (Fin (n + 1))) :=
+    (Finsupp.supportedEquivFinsupp (M := R) (R := R)
+      (laurentMonomials n (k : ℤ) (∅ : Set (Fin (n + 1))))).symm (Finsupp.single e 1) with hb
+  change ((twistChartEquivTwistSections R n (k : ℤ) s
+      (Submodule.inclusion (twistChart_mono (R := R) (d := (k : ℤ))
+        (Set.empty_subset (↑s : Set (Fin (n + 1))))) b) :
+      LocalizedModule.Away (chartDenom R n s) (MvPolynomial (Fin (n + 1)) R))) =
+    LocalizedModule.mk ((twistChartEmptyLinearEquiv (R := R) n (Int.natCast_nonneg k) b :
+        MvPolynomial (Fin (n + 1)) R)) 1
+  rw [coe_twistChartEquivTwistSections_single R n (k : ℤ) s
+    (laurentMonomials_mono (Set.empty_subset _) e.2) _ (by
+      exact Finsupp.supportedEquivFinsupp_symm_single (M := R) (R := R) _ _ _)]
+  rw [laurentFrac_eq_mk (R := R) (N := 0) (fun i _ => hnn i) (fun i _ => by simpa using hnn i)]
+  have hE : ((twistChartEmptyLinearEquiv (R := R) n (Int.natCast_nonneg k) b :
+      MvPolynomial (Fin (n + 1)) R)) = MvPolynomial.monomial (numExp s e 0) 1 := by
+    refine (coe_twistChartEmptyLinearEquiv_single (Int.natCast_nonneg k) e).trans ?_
+    have hm : (laurentMonomialsEmptyEquiv n (Int.natCast_nonneg k) e :
+        Fin (n + 1) →₀ ℕ) = numExp s (e : Fin (n + 1) → ℤ) 0 := by
+      ext i
+      simp [laurentMonomialsEmptyEquiv, numExp]
+    rw [hm]
+  rw [hE]
+  congr 1
 
 /-- **A polynomial, read in a chart, is the fraction `p / 1`.** The polynomial chart of degree
 `k` included into the chart of `s` and read in `R[T₀, …, Tₙ][1/∏_{i ∈ s} Tᵢ]` is the fraction
@@ -143,36 +189,7 @@ public theorem coe_twistChartEquivTwistSections_inclusion_empty (k : ℕ)
         (MvPolynomial (Fin (n + 1)) R)).restrictScalars R) ∘ₗ
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R (k : ℤ).toNat).subtype ∘ₗ
         (twistChartEmptyLinearEquiv (R := R) n (Int.natCast_nonneg k)).toLinearMap
-  have hL : L₁ = L₂ := by
-    refine ((Finsupp.basisSingleOne).map
-      (Finsupp.supportedEquivFinsupp (M := R) (R := R)
-        (laurentMonomials n (k : ℤ) (∅ : Set (Fin (n + 1))))).symm).ext fun e => ?_
-    have he := mem_laurentMonomials.mp e.2
-    have hnn : ∀ i, 0 ≤ (e : Fin (n + 1) → ℤ) i := fun i => he.2 i (by simp)
-    rw [Module.Basis.map_apply, Finsupp.coe_basisSingleOne]
-    set b : twistChart R n (k : ℤ) (∅ : Set (Fin (n + 1))) :=
-      (Finsupp.supportedEquivFinsupp (M := R) (R := R)
-        (laurentMonomials n (k : ℤ) (∅ : Set (Fin (n + 1))))).symm (Finsupp.single e 1) with hb
-    change ((twistChartEquivTwistSections R n (k : ℤ) s
-        (Submodule.inclusion (twistChart_mono (R := R) (d := (k : ℤ))
-          (Set.empty_subset (↑s : Set (Fin (n + 1))))) b) :
-        LocalizedModule.Away (chartDenom R n s) (MvPolynomial (Fin (n + 1)) R))) =
-      LocalizedModule.mk ((twistChartEmptyLinearEquiv (R := R) n (Int.natCast_nonneg k) b :
-          MvPolynomial (Fin (n + 1)) R)) 1
-    rw [coe_twistChartEquivTwistSections_single R n (k : ℤ) s
-      (laurentMonomials_mono (Set.empty_subset _) e.2) _ (by
-        exact Finsupp.supportedEquivFinsupp_symm_single (M := R) (R := R) _ _ _)]
-    rw [laurentFrac_eq_mk (R := R) (N := 0) (fun i _ => hnn i) (fun i _ => by simpa using hnn i)]
-    have hE : ((twistChartEmptyLinearEquiv (R := R) n (Int.natCast_nonneg k) b :
-        MvPolynomial (Fin (n + 1)) R)) = MvPolynomial.monomial (numExp s e 0) 1 := by
-      refine (coe_twistChartEmptyLinearEquiv_single (Int.natCast_nonneg k) e).trans ?_
-      have hm : (laurentMonomialsEmptyEquiv n (Int.natCast_nonneg k) e :
-          Fin (n + 1) →₀ ℕ) = numExp s (e : Fin (n + 1) → ℤ) 0 := by
-        ext i
-        simp [laurentMonomialsEmptyEquiv, numExp]
-      rw [hm]
-    rw [hE]
-    congr 1
+  have hL : L₁ = L₂ := coe_twistChartEquivTwistSections_inclusion_empty_aux
   exact DFunLike.congr_fun hL w
 
 /-- The homogeneous polynomial of degree `k` attached to an element of the polynomial chart. -/

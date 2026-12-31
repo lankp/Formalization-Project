@@ -94,10 +94,8 @@ theorem hasFiniteGlobalPresentation_overMap (M : SheafOfModules.{w} R) {X Y : C}
     ⟨GrothendieckTopology.hasSheafify_addCommGrpCat.{max u v w, v, max u v} (J.over W),
       AlgebraicGeometry.SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{max u v w,
         max u v, v} (J.over W)⟩
-  have := (hW X).1
-  have := (hW X).2
-  have := (hW Y).1
-  have := (hW Y).2
+  obtain ⟨_, _⟩ := hW X
+  obtain ⟨_, _⟩ := hW Y
   have hF : PreservesColimitsOfSize.{max u v w, max u v w}
       (SheafOfModules.overMap.{max u v w} R f) :=
     DCAG.SheafOfModules.overMap_preservesColimits.{u, v, max u v w, w} R f

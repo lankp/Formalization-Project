@@ -34,7 +34,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace AlgebraicGeometry.Space
 

@@ -49,7 +49,7 @@ number of $\kappa(x)$ over $\mathcal{O}_{X,x}$.
 The derived categories are the standard model.  The category $D(X)$ is linear over $k$ by
 `AlgebraicGeometry.modulesLinearOverField`, and $D(\mathcal{O}_{X,x})$ is linear over
 $\mathcal{O}_{X,x}$; the field $k$ acts on an $\mathcal{O}_{X,x}$-module through the ring map
-$k \to \mathcal{O}_{X,x}$ of `AlgebraicGeometry.Scheme.stalkStructureMap`.
+$k \to \mathcal{O}_{X,x}$ of `AlgebraicGeometry.fieldToStalk`.
 
 The passage to the stalk at $x$ is bijective by the local-to-global Ext spectral sequence.  For an
 affine open neighborhood $U = \operatorname{Spec}(R)$ of $x$, with $\mathfrak{m} \subset R$ the
@@ -182,7 +182,7 @@ def homSkyscraperObjLinearEquiv (n : ℤ) :
         ((DerivedCategory.singleFunctor (ModuleCat.{u} (X.presheaf.stalk x)) 0).obj
           (ModuleCat.of (X.presheaf.stalk x)
             (IsLocalRing.ResidueField (X.presheaf.stalk x))))⟦n⟧)
-      (Scheme.stalkStructureMap k f x)
+      (fieldToStalk f x).hom
     (skyscraperObj X x ⟶ (skyscraperObj X x)⟦n⟧) ≃ₗ[k]
       ((DerivedCategory.singleFunctor (ModuleCat.{u} (X.presheaf.stalk x)) 0).obj
           (ModuleCat.of (X.presheaf.stalk x) (IsLocalRing.ResidueField (X.presheaf.stalk x))) ⟶
@@ -196,7 +196,7 @@ def homSkyscraperObjLinearEquiv (n : ℤ) :
       ((DerivedCategory.singleFunctor (ModuleCat.{u} (X.presheaf.stalk x)) 0).obj
         (ModuleCat.of (X.presheaf.stalk x)
           (IsLocalRing.ResidueField (X.presheaf.stalk x))))⟦n⟧)
-    (Scheme.stalkStructureMap k f x)
+    (fieldToStalk f x).hom
   have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k f
   let T := (modulesStalkFunctor X x).mapDerivedCategory
   let e := derivedStalkSkyscraperObjIso x hx
@@ -251,7 +251,7 @@ theorem finite_and_finrank_hom_skyscraperObj (n : ℕ) :
             (IsLocalRing.ResidueField (X.presheaf.stalk x)) n := by
   let := modulesLinearOverField k f
   let := Scheme.residueFieldAlgebraOfStalkStructureMap k f x
-  let : Algebra k (X.presheaf.stalk x) := (Scheme.stalkStructureMap k f x).toAlgebra
+  let : Algebra k (X.presheaf.stalk x) := (fieldToStalk f x).hom.toAlgebra
   have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k f
   let e := Scheme.residueFieldAlgEquivResidueFieldStalk k f x
   have : Module.Finite k (IsLocalRing.ResidueField (X.presheaf.stalk x)) :=

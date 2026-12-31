@@ -71,8 +71,7 @@ theorem isRegularLocalRing_localization_of_det_pderiv_notMem (v : ι → MvPolyn
     have : P.jacobiMatrix = Matrix.of fun i j ↦ pderiv (a i) (v j) := by
       ext1 i j
       exact P.jacobiMatrix_apply i j
-    rw [this]
-    rfl
+    exact congrArg (fun M : Matrix ι ι _ ↦ algebraMap P.Ring _ M.det) this
   rw [← hP] at hq
   let T := Localization.Away P.jacobian
   let Q := PreSubmersivePresentation.localizationAway T P.jacobian

@@ -7,7 +7,6 @@ this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteAlgebraColimits
 public import Preliminaries.ModulesOnSites.QuotientRingSheaf
 

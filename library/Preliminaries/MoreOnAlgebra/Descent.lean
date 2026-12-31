@@ -13,7 +13,6 @@ public import Preliminaries.MoreOnAlgebra.Ideal
 public import Mathlib.RingTheory.Ideal.CotangentBaseChange
 public import Preliminaries.MoreOnAlgebra.Homotopy
 public import Preliminaries.MoreOnAlgebra.FlatQuotient
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
 public import Preliminaries.MoreOnAlgebra.FlatBaseChange
 

@@ -288,7 +288,7 @@ theorem lem_vanishing_divisorial_base_change_stalk (D : AlgebraicCycle X ℤ) {x
 theorem lem_vanishing_divisorial_base_change_regular {X' : Scheme.{u}}
     [AlgebraicGeometry.IsIntegral X'] [IsNormal X'] [IsLocallyNoetherian X'] [IsAffine X']
     {q : X' ⟶ X} [IsMaximallyDominating q] (hq : q.IsRegular) (D : AlgebraicCycle X ℤ) :
-    Submodule.span Γ(X', ⊤) (functionFieldMap q '' divisorFunctions D (⊤ : X.Opens)) =
+    Submodule.span Γ(X', ⊤) (q.functionFieldMap.hom '' divisorFunctions D (⊤ : X.Opens)) =
       divisorFunctions (D.regularPullback hq) (⊤ : X'.Opens) :=
   span_image_divisorFunctions_eq hq D
 

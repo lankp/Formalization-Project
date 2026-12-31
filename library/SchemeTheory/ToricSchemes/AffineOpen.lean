@@ -62,10 +62,8 @@ theorem eq_top_of_forall_rescale_preimage_eq [Infinite k] [Module.Free ℤ M] [M
   have h1 : ∃ f ∈ J, f ≠ 0 := by
     by_contra! H
     have h2 : (PrimeSpectrum.vanishingIdeal C : Ideal _) = ⊥ := eq_bot_iff.2 fun f hf ↦ H f hf
-    have h3 : (x : PrimeSpectrum (AddMonoidAlgebra k M)) ∈ C := by
-      rw [← hC, h2, PrimeSpectrum.zeroLocus_bot]
-      trivial
-    exact h3 hx
+    rw [h2, PrimeSpectrum.zeroLocus_bot] at hC
+    exact hC.le (Set.mem_univ x) hx
   obtain ⟨f, hf, hf0⟩ := h1
   obtain ⟨m, hm⟩ := Finsupp.support_nonempty_iff.2
     fun h ↦ hf0 (AddMonoidAlgebra.coeff_injective h)
@@ -73,8 +71,7 @@ theorem eq_top_of_forall_rescale_preimage_eq [Infinite k] [Module.Free ℤ M] [M
   have h3 : (1 : AddMonoidAlgebra k M) ∈ PrimeSpectrum.vanishingIdeal C := by
     have := (PrimeSpectrum.vanishingIdeal C).mul_mem_left (AddMonoidAlgebra.single (-m) (1 : k)) h2
     simpa [AddMonoidAlgebra.single_mul_single, ← AddMonoidAlgebra.one_def] using this
-  refine TopologicalSpace.Opens.ext (Set.compl_empty_iff.1 ?_)
-  refine hC.symm.trans ?_
+  refine TopologicalSpace.Opens.ext (Set.compl_empty_iff.1 (hC.symm.trans ?_))
   rw [(Ideal.eq_top_iff_one _).2 h3]
   exact PrimeSpectrum.zeroLocus_univ
 

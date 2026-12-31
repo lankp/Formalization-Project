@@ -10,7 +10,6 @@ public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic

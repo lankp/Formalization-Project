@@ -184,8 +184,7 @@ theorem exists_isLimit_finitePresentation_over_integers
   have hE : ∀ i, IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal
     ((arrowPullbackSystem f c e).obj i) :=
     fun i ↦ isAlgebraicSpace_pullback B (⊤_ Scheme.{u}) B.contains_terminal _ _
-      (R.isAlgebraicSpace_left i) hV.1
-      (R.isAlgebraicSpace_right i)
+      (R.isAlgebraicSpace_left i) hV.1 (R.isAlgebraicSpace_right i)
   have hVfp : IsFinitePresentation B (⊤_ Scheme.{u}) B.contains_terminal V.ι :=
     ⟨isLocallyOfFinitePresentation_of_isOpenImmersion B (⊤_ Scheme.{u}) B.contains_terminal hV.2,
       isQuasiCompact_of_isQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal hY hYqs hVqc V.ι,

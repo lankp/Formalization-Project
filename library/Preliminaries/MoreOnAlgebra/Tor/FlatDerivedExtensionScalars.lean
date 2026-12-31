@@ -34,7 +34,7 @@ applies to `ModuleCat.extendScalars f` itself.
 * `RingTheory.TorIndependence.totalDerivedExtensionScalarsIsoMapDerivedCategory_app_comp_factors`:
   the isomorphism is compatible with the two comparisons with the degreewise functor.
 *
-  `CochainComplex.DerivedExtensionScalars.TotalDerivedExtensionScalars.isIso_comparison_app_of_flat`:
+  `DerivedExtensionScalars.TotalDerivedExtensionScalars.isIso_comparison_app_of_flat`:
   for `f` flat, the comparison is an isomorphism at every complex.
 
 ## References

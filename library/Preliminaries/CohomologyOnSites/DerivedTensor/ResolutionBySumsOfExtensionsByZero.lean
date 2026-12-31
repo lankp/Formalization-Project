@@ -113,6 +113,14 @@ section Colimit
 
 variable {A : Type*} [Category A] [Abelian A]
 
+private lemma isIso_homologyMap_comp_ιTruncLE {X Q : CochainComplex A ℤ} {i m : ℤ}
+    (f : Q ⟶ X.truncLE m) (hf : QuasiIso f) (hi : i ≤ m) :
+    IsIso ((HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) i).map
+      (f ≫ X.ιTruncLE m)) := by
+  rw [Functor.map_comp]
+  exact IsIso.comp_isIso' ((quasiIsoAt_iff_isIso_homologyMap _ i).1 ((quasiIso_iff _).1 hf i))
+    ((quasiIsoAt_iff_isIso_homologyMap _ i).1 (CochainComplex.quasiIsoAt_ιTruncLE X m i hi))
+
 /-- **A sequential colimit of quasi-isomorphisms onto a cofinal family of upper truncations
 is a quasi-isomorphism.** The bounds `b n` are only required to be monotone and unbounded
 above, which is what lets the ladder be indexed with a shift. -/
@@ -130,14 +138,8 @@ private lemma quasiIso_of_isColimit_of_quasiIso_truncLE
   set H := HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) i
   have := DCAG.HomologyColimit.preservesColimitsOfShape_homologyFunctor (A := A) (J := ℕ)
     (ComplexShape.up ℤ) i
-  have hqis : ∀ {K L : CochainComplex A ℤ} (φ : K ⟶ L), QuasiIsoAt φ i → IsIso (H.map φ) :=
-    fun φ h ↦ (quasiIsoAt_iff_isIso_homologyMap φ i).1 h
-  have hiso : ∀ n : ℕ, i ≤ b n → IsIso (H.map (c.ι.app n ≫ α)) := by
-    intro n hn
-    have h₁ := hqis _ ((quasiIso_iff _).1 (hf n) i)
-    have h₂ := hqis _ (CochainComplex.quasiIsoAt_ιTruncLE X (b n) i hn)
-    rw [(congrArg H.map (hα n)).trans (H.map_comp _ _)]
-    exact IsIso.comp_isIso' h₁ h₂
+  have hiso (n : ℕ) (hn : i ≤ b n) : IsIso (H.map (c.ι.app n ≫ α)) :=
+    (hα n) ▸ isIso_homologyMap_comp_ιTruncLE (f n) (hf n) hn
   have w : ∀ j j' (φ : j ⟶ j'), (Functor.ofSequence g ⋙ H).map φ ≫ H.map (c.ι.app j' ≫ α)
       = H.map (c.ι.app j ≫ α) := fun j j' φ ↦ by
     rw [Functor.comp_map, ← H.map_comp, ← Category.assoc, c.w φ]
@@ -147,8 +149,7 @@ private lemma quasiIso_of_isColimit_of_quasiIso_truncLE
     have := hiso j (hn₀.trans (hbmono (leOfHom φ)))
     have := hiso n₀ hn₀
     exact IsIso.of_isIso_fac_right (w _ _ φ)
-  let v : Cocone (Functor.ofSequence g ⋙ H) :=
-    Cocone.mk (H.obj X)
+  let v : Cocone (Functor.ofSequence g ⋙ H) := Cocone.mk (H.obj X)
       { app := fun n ↦ H.map (c.ι.app n ≫ α)
         naturality := fun j j' φ ↦ by simp }
   have hv₀ : IsIso (v.ι.app n₀) := hiso n₀ hn₀
@@ -168,7 +169,7 @@ because that complex is already strictly `≤ n+2`. -/
 noncomputable def truncationTransition (G : CochainComplex A ℤ) (n : ℕ) :
     G.truncLE ((n + 1 : ℕ) : ℤ) ⟶ G.truncLE ((n + 1 + 1 : ℕ) : ℤ) := by
   have := CochainComplex.isStrictlyLE_of_le (K := G.truncLE ((n + 1 : ℕ) : ℤ))
-    ((n + 1 : ℕ) : ℤ) ((n + 1 + 1 : ℕ) : ℤ) (by push_cast; omega)
+    ((n + 1 : ℕ) : ℤ) ((n + 1 + 1 : ℕ) : ℤ) (by push_cast; lia)
   exact inv ((G.truncLE ((n + 1 : ℕ) : ℤ)).ιTruncLE ((n + 1 + 1 : ℕ) : ℤ)) ≫
     CochainComplex.truncLEMap (G.ιTruncLE ((n + 1 : ℕ) : ℤ)) ((n + 1 + 1 : ℕ) : ℤ)
 
@@ -179,6 +180,14 @@ lemma truncationTransition_ιTruncLE (G : CochainComplex A ℤ) (n : ℕ) :
       = G.ιTruncLE ((n + 1 : ℕ) : ℤ) := by
   dsimp only [truncationTransition]
   rw [Category.assoc, CochainComplex.ιTruncLE_naturality, IsIso.inv_hom_id_assoc]
+
+private lemma comp_eq_comp_truncationTransition {G K L : CochainComplex A ℤ} {n : ℕ} {g : K ⟶ L}
+    {f : K ⟶ G.truncLE ((n + 1 : ℕ) : ℤ)} {f' : L ⟶ G.truncLE ((n + 1 + 1 : ℕ) : ℤ)}
+    (h : g ≫ f' ≫ G.ιTruncLE ((n + 1 + 1 : ℕ) : ℤ) = f ≫ G.ιTruncLE ((n + 1 : ℕ) : ℤ)) :
+    g ≫ f' = f ≫ truncationTransition G n :=
+  (cancel_mono (G.ιTruncLE ((n + 1 + 1 : ℕ) : ℤ))).1
+    ((Category.assoc _ _ _).trans (h.trans ((congrArg (fun φ ↦ f ≫ φ)
+      (truncationTransition_ιTruncLE G n)).symm.trans (Category.assoc _ _ _).symm)))
 
 /-- **The whole ladder, over an abstract abelian category.** This is 06XX's conclusion
 reindexed so that index `n` carries the truncation bound `n + 1`, with the transition maps
@@ -217,15 +226,7 @@ private theorem exists_shiftedLadder [HasColimitsOfShape ℕ A] [HasExactColimit
     ?_, fun n ↦ hq (n + 1), fun n i ↦ hepi (n + 1) i,
     fun n ↦ ⟨((n + 1 : ℕ) : ℤ), hLE (n + 1)⟩, fun n i ↦ hQP (n + 1) i, ?_, ?_,
     fun n ↦ (colimit.isColimit _).fac _ n, ?_⟩
-  · intro n
-    have key : (Functor.ofSequence (fun m : ℕ ↦ g (m + 1))).map (homOfLE (Nat.le_succ n)) ≫
-        f (n + 1 + 1) ≫ G.ιTruncLE ((n + 1 + 1 : ℕ) : ℤ)
-          = f (n + 1) ≫ G.ιTruncLE ((n + 1 : ℕ) : ℤ) := by
-      rw [hmap n]
-      exact hladder (n + 1)
-    exact (cancel_mono (G.ιTruncLE ((n + 1 + 1 : ℕ) : ℤ))).1
-      ((Category.assoc _ _ _).trans (key.trans ((congrArg (fun φ ↦ f (n + 1) ≫ φ)
-        (truncationTransition_ιTruncLE G n)).symm.trans (Category.assoc _ _ _).symm)))
+  · exact fun n ↦ comp_eq_comp_truncationTransition ((hmap n).symm ▸ hladder (n + 1))
   · intro n i
     rw [hmap n]
     obtain ⟨T, _, e, he⟩ := hsplit (n + 1) i
@@ -237,16 +238,9 @@ private theorem exists_shiftedLadder [HasColimitsOfShape ℕ A] [HasExactColimit
     obtain ⟨T, hT, e, he⟩ := hsplit (n + 1) i
     exact hiso T _ (cokernel.mapIso ((g (n + 1)).f i) biprod.inl (Iso.refl _) e
       (by simpa using he) ≪≫ cokernelBiprodInlIso).symm hT
-  · have hmono : Monotone (fun n : ℕ ↦ ((n + 1 : ℕ) : ℤ)) := fun a b hab ↦ by
-      push_cast
-      omega
-    have htop : ∀ i : ℤ, ∃ n : ℕ, i ≤ ((n + 1 : ℕ) : ℤ) := fun i ↦
-      ⟨i.toNat, by
-        have := Int.self_le_toNat i
-        push_cast
-        omega⟩
-    exact quasiIso_of_isColimit_of_quasiIso_truncLE
-      (b := fun n : ℕ ↦ ((n + 1 : ℕ) : ℤ)) hmono htop
+  · have hmono : Monotone (fun n : ℕ ↦ ((n + 1 : ℕ) : ℤ)) := fun a b hab ↦ by push_cast; lia
+    have htop (i : ℤ) : ∃ n : ℕ, i ≤ ((n + 1 : ℕ) : ℤ) := ⟨i.toNat, by lia⟩
+    exact quasiIso_of_isColimit_of_quasiIso_truncLE (b := fun n : ℕ ↦ ((n + 1 : ℕ) : ℤ)) hmono htop
       (fun n ↦ f (n + 1)) (fun n ↦ hq (n + 1)) (colimit.isColimit _) _
       (fun n ↦ (colimit.isColimit _).fac _ n)
 
@@ -288,7 +282,7 @@ private theorem containsZero_isSum : ObjectProperty.ContainsZero
     (SheafOfModules.extensionByZero
         (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) (U₀ i)).obj
       (SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).over (U₀ i)))
-  exact ⟨∐ E, (DCAG.Cohomology.isInitial_coproduct_of_isEmpty E).isZero,
+  exact ⟨∐ E, (DCAG.Cohomology.isInitialCoproductOfIsEmpty E).isZero,
     PEmpty.{u + 1}, U₀, ⟨Iso.refl _⟩⟩
 
 /-- A biproduct of two such sums is again one: concatenate the index types. -/

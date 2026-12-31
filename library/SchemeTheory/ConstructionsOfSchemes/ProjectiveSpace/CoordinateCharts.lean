@@ -47,8 +47,7 @@ theorem toProjectiveSpaceOver_projectiveSpaceCoordSection (n : ℕ) (S : Scheme.
   have h : toProjectiveSpaceAtUniverse (projectiveSpaceCoordSection n S)
       (generatesStalks_projectiveSpaceCoordSection n S) =
         projectiveSpaceOver.toIntegralAtUniverse n S := by
-    rw [← pointsEquiv_symm_mk', Equiv.symm_apply_eq]
-    rfl
+    exact (pointsEquiv_symm_mk' ..).symm.trans ((Equiv.symm_apply_eq _).mpr rfl)
   refine pullback.hom_ext ?_ ?_
   · refine (toProjectiveSpaceOver_fst _ _ _).trans ?_
     exact (Category.id_comp _).symm
@@ -134,6 +133,6 @@ theorem exists_ringEquiv_ratio_projectiveSpaceCoordSection (i : Fin (n + 1)) :
       simp [e₀]
     change chartPullback s hs f i (e₀ (MvPolynomial.X j)) = _
     rw [h, chartPullback_eq, MvPolynomial.eval₂Hom_X']
-    rfl
+    exact congrArg (ratio s i) (congrArg Subtype.val (finSuccAboveEquiv_apply i j))
 
 end AlgebraicGeometry

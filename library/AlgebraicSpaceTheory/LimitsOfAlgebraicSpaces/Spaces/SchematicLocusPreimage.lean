@@ -15,7 +15,6 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubsp
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DenseSchematicLocusEquivalence
 public import Mathlib.AlgebraicGeometry.Sites.ConstantSheaf
 public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The schematic locus under preimage along an affine morphism

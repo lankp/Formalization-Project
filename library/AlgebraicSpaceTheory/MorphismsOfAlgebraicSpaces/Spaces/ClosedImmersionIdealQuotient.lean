@@ -22,7 +22,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraSheafification
 public import Preliminaries.ModulesOnSites.Sheaf.PushforwardEssentialSurjectivity
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic

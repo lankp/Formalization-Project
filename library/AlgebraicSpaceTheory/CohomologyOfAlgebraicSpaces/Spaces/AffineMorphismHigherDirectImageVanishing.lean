@@ -65,8 +65,6 @@ attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 2000]
   HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 

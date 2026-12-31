@@ -19,7 +19,6 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Tens
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.RingTensor
 public import Preliminaries.DerivedCategories.DerivedQCoh.DerivedEquivalence
 public import Preliminaries.DerivedCategories.LocalizedModuleHomology
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 
 /-!

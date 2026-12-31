@@ -20,7 +20,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.InternalHomRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.Picard
 public import Preliminaries.ModulesOnSites.Sheaf.TensorHomAdjunction
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforward
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TorsionFree
 public import Preliminaries.SheavesOfModules.Coherent
 public import Preliminaries.SheavesOfModules.ReflexiveHull.LocalKernelPresentation

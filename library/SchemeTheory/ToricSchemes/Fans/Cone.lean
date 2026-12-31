@@ -462,10 +462,9 @@ private theorem exists_finset_forall_nonneg_iff_exists_sub (hσ : IsRationalCone
   · induction hv using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨w, hw, rfl⟩ := hx
-      obtain hw | hw := Finset.mem_union.1 hw
+      obtain hw | ⟨w, hw', rfl⟩ := (Finset.mem_union.1 hw).imp_right Finset.mem_image.1
       · exact ⟨_, Submodule.subset_span ⟨w, hw, rfl⟩, 0, zero_mem _, sub_zero _⟩
-      · obtain ⟨w, hw', rfl⟩ := Finset.mem_image.1 hw
-        exact ⟨0, zero_mem _, _, Submodule.subset_span ⟨w, hw', rfl⟩, by
+      · exact ⟨0, zero_mem _, _, Submodule.subset_span ⟨w, hw', rfl⟩, by
           simp [TensorProduct.tmul_neg]⟩
     | zero => exact ⟨0, zero_mem _, 0, zero_mem _, sub_zero _⟩
     | add v w _ _ hv hw =>

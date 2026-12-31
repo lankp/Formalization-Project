@@ -352,8 +352,8 @@ lemma extendScalarsStalkObjIso_hom_one_tmul (m : ↑(moduleFiber Φ A₁ G)) :
       toStalkAdd θ G Φ m := by
   let : Algebra (ringFiber Φ A₁) (ringFiber Φ A₂) := stalkAlgebra θ Φ
   change changeOfRingsStalkEquiv θ G Φ rfl ((1 : ringFiber Φ A₂) ⊗ₜ[ringFiber Φ A₁] m) = _
-  rw [changeOfRingsStalkEquiv_tmul, one_smul]
-  rfl
+  rw [changeOfRingsStalkEquiv_tmul]
+  exact (one_smul ..)
 
 end Comparison
 

@@ -14,7 +14,6 @@ public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.FaithfullyFlatDe
 public import Preliminaries.CommutativeAlgebra.Nagata.FiniteType
 public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Naturality
 public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Homotopy
 public import Preliminaries.SheavesOfModules.SectionOfTop
 public import Preliminaries.SheavesOnSpaces.ClosedImmersion.RingedSpaceComorphism

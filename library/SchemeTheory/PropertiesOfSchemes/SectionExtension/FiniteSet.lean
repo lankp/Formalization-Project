@@ -162,7 +162,7 @@ private lemma exists_sections_common_power {ι : Type*} [Finite ι] (m : ι → 
     ∃ N : ℕ, 1 ≤ N ∧
       ∃ u : ι → Mpow[N].val.obj (op (⊤ : _root_.TopologicalSpace.Opens Y.carrier)),
         ∀ i, NV[N, DCAG.SheafOfModules.sectionsOfTop Mpow[N] (u i)] = NV[m i, s i] := by
-  cases nonempty_fintype ι
+  let := Fintype.ofFinite ι
   have hN : 0 < ∏ i, m i := Finset.prod_pos fun i _ ↦ hm i
   have hd (i : ι) : m i ∣ ∏ j, m j := Finset.dvd_prod_of_mem _ (Finset.mem_univ i)
   refine ⟨∏ i, m i, hN, fun i ↦ (sectionsCongr Y.toRingedSpace.presheaf

@@ -198,8 +198,7 @@ theorem isMaximallyDominating_of_comp_eq_id {A B : Scheme.{u}} [IsIntegral A] [I
     have h2 : (a : A) ⤳ u (genericPoint B) := ha ▸ genericPoint_specializes _
     have h3 := h2.map q.continuous
     have h4 : q (u (genericPoint B)) = genericPoint B := by
-      rw [← Scheme.Hom.comp_apply, h]
-      rfl
+      exact congrArg (fun g : B ⟶ B ↦ g (genericPoint B)) h
     rwa [h4] at h3
   exact (h1.antisymm (genericPoint_specializes _)).eq
 
@@ -243,8 +242,15 @@ theorem genericPullback_genericPullback {A B C : Scheme.{u}} (q : A ⟶ B) (g : 
   subst h
   funext ζ
   change _ = (q ≫ g).stalkMap ζ.1 _
-  rw [Scheme.Hom.stalkMap_comp]
-  rfl
+  exact (ConcreteCategory.congr_hom (Scheme.Hom.stalkMap_comp q g ζ.1) _).symm
+
+/-- The pullback of units of the rational functions along a composition. -/
+private theorem unitsMap_genericPullback {A B C : Scheme.{u}} (q : A ⟶ B)
+    (g : B ⟶ C) (hq : IsMaximallyDominating q) (hg : IsMaximallyDominating g) {r : A ⟶ C}
+    (hr : IsMaximallyDominating r) (h : q ≫ g = r) (v : C.GenericFunctionsˣ) :
+    Units.map (q.genericPullback hq).toMonoidHom (Units.map (g.genericPullback hg).toMonoidHom v) =
+      Units.map (r.genericPullback hr).toMonoidHom v :=
+  Units.ext (genericPullback_genericPullback q g hq hg r hr h _)
 
 /-- The morphism `α (x, s, t) = (t x, s)` of `X × T × T`. -/
 noncomputable def torusShearMap (Φ : pullback f (torusMap k M) ≅ pullback f (torusMap k M))
@@ -453,38 +459,29 @@ private theorem genericPullback_chart_eq_torusCocycleQuotient_mul
   set p := pullback.fst f (torusMap k M) with hp
   set r := pullback.fst f (torusMap k (M × M)) with hr
   set σ := Φ.hom ≫ p with hσ
-  set e := torusUnitSection f (M := M) with he
   have hrmax : IsMaximallyDominating r :=
     isMaximallyDominating_of_comp_eq_id _ r (torusUnitSection_fst f)
   have hμσmax : IsMaximallyDominating (torusProductMap f Δ[M] ≫ σ) :=
-    isMaximallyDominating_comp_of_sections (torusProductMap f (AddMonoidHom.fst M M)) e
+    isMaximallyDominating_comp_of_sections (torusProductMap f (AddMonoidHom.fst M M)) _
       (torusProductMap_comp_eq_id f (M := M) rfl) hΦe
   have hπσmax : IsMaximallyDominating (torusProductMap f (AddMonoidHom.inr M M) ≫ σ) :=
-    isMaximallyDominating_comp_of_sections (torusProductMap f (AddMonoidHom.snd M M)) e
+    isMaximallyDominating_comp_of_sections (torusProductMap f (AddMonoidHom.snd M M)) _
       (torusProductMap_comp_eq_id f (M := M) rfl) hΦe
   have c₁ : Units.map ((torusProductMap f Δ[M]).genericPullback hμ).toMonoidHom (P h₂) =
       Units.map (r.genericPullback hrmax).toMonoidHom h₂ :=
-    Units.ext (genericPullback_genericPullback (torusProductMap f Δ[M]) p hμ hpmax r hrmax
-      (torusProductMap_fst f _) _)
-  have c₂ : Units.map ((torusProductMap f (AddMonoidHom.inr M M)).genericPullback hπ).toMonoidHom (P
-    h₂) =
-      Units.map (r.genericPullback hrmax).toMonoidHom h₂ :=
-    Units.ext (genericPullback_genericPullback (torusProductMap f (AddMonoidHom.inr M M)) p hπ hpmax
-      r hrmax (torusProductMap_fst f _) _)
+    unitsMap_genericPullback _ p hμ hpmax hrmax (torusProductMap_fst f _) h₂
+  have c₂ : Units.map ((torusProductMap f (AddMonoidHom.inr M M)).genericPullback hπ).toMonoidHom
+      (P h₂) = Units.map (r.genericPullback hrmax).toMonoidHom h₂ :=
+    unitsMap_genericPullback _ p hπ hpmax hrmax (torusProductMap_fst f _) h₂
   have c₃ : Units.map ((torusShearMap f Φ hΦf).genericPullback hα).toMonoidHom (S h₁) =
       Units.map ((torusProductMap f Δ[M]).genericPullback hμ).toMonoidHom (S h₁) :=
-    Units.ext ((genericPullback_genericPullback (torusShearMap f Φ hΦf) σ hα hσmax ((torusProductMap
-      f Δ[M]) ≫ σ) hμσmax hass.symm _).trans
-      (genericPullback_genericPullback (torusProductMap f Δ[M]) σ hμ hσmax ((torusProductMap f Δ[M])
-        ≫ σ) hμσmax rfl _).symm)
+    (unitsMap_genericPullback _ σ hα hσmax hμσmax hass.symm h₁).trans
+      (unitsMap_genericPullback _ σ hμ hσmax hμσmax rfl h₁).symm
   have c₄ : Units.map ((torusShearMap f Φ hΦf).genericPullback hα).toMonoidHom (P h₃) =
-      Units.map ((torusProductMap f (AddMonoidHom.inr M M)).genericPullback hπ).toMonoidHom (S
-        h₃) :=
-    Units.ext ((genericPullback_genericPullback (torusShearMap f Φ hΦf) p hα hpmax ((torusProductMap
-      f (AddMonoidHom.inr M M)) ≫ σ) hπσmax
-      (torusShearMap_fst f Φ hΦf) _).trans
-      (genericPullback_genericPullback (torusProductMap f (AddMonoidHom.inr M M)) σ hπ hσmax
-        ((torusProductMap f (AddMonoidHom.inr M M)) ≫ σ) hπσmax rfl _).symm)
+      Units.map ((torusProductMap f (AddMonoidHom.inr M M)).genericPullback hπ).toMonoidHom
+        (S h₃) :=
+    (unitsMap_genericPullback _ p hα hpmax hπσmax (torusShearMap_fst f Φ hΦf) h₃).trans
+      (unitsMap_genericPullback _ σ hπ hσmax hπσmax rfl h₃).symm
   rw [torusCocycleQuotient]
   simp only [map_mul, map_inv, c₁, c₂, c₃, c₄]
   exact mul_mul_inv_eq_mul_inv_mul _ _ _ _ _ _
@@ -683,9 +680,8 @@ private theorem germ_mul_germ_eq_one_of_section
       (torusProductMap f Δ[M]) W g y hμw, h1] at hy'
   have hid : (pullback f (torusMap k M)).presheaf.germ ((u ≫ (torusProductMap f Δ[M])) ⁻¹ᵁ W) y hμ'
       ((u ≫ (torusProductMap f Δ[M])).app W g) = (pullback f (torusMap k M)).presheaf.germ W y hyW
-        g := by
-    rw [germ_app_congr huμ W g y hμ' hyW]
-    rfl
+        g :=
+    germ_app_congr huμ W g y hμ' hyW
   have hχy : u.stalkMap y ((pullback f (torusMap k (M × M))).presheaf.germ ⊤ (u y) trivial
         (torusCharacterSection f m)) =
       (pullback f (torusMap k M)).presheaf.germ ⊤ y trivial (torusCharacterSection f n) := by
@@ -792,21 +788,13 @@ private theorem germ_eq_one_and_torusCharacterSection_fst_eq_one
     rw [← Scheme.Hom.comp_apply, torusUnitSection_fst]; rfl
   have hyV : p (torusUnitSection f zX.1) ∈ V := by rw [hpy]; exact hV
   have hg0 : (pullback f (torusMap k M)).presheaf.germ W (torusUnitSection f zX.1) hyW g ≠ 0 :=
-    fun h0 ↦ by
-      rw [h0, map_zero] at hc₁
-      exact zero_ne_one hc₁
+    fun h0 ↦ zero_ne_one ((map_zero _).symm.trans ((congrArg _ h0).symm.trans hc₁))
   have hmem {q : pullback f (torusMap k M) ⟶ pullback f (torusMap k M)}
       (hq : q (torusUnitSection f zX.1) = torusUnitSection f zX.1) :
-      torusUnitSection f zX.1 ∈ q ⁻¹ᵁ W := by
-    change q (torusUnitSection f zX.1) ∈ W
-    rw [hq]
-    exact hyW
+      torusUnitSection f zX.1 ∈ q ⁻¹ᵁ W :=
+    (congrArg (· ∈ W) hq).mpr hyW
   have hqey : (p ≫ torusUnitSection f (M := M)) (torusUnitSection f zX.1) =
       torusUnitSection f zX.1 := by rw [Scheme.Hom.comp_apply, hpy]
-  have hgy : (pullback f (torusMap k M)).presheaf.germ
-      ((𝟙 (pullback f (torusMap k M))) ⁻¹ᵁ W) (torusUnitSection f zX.1) (hmem (q := 𝟙 _) rfl)
-      ((𝟙 (pullback f (torusMap k M)) :).app W g) =
-        (pullback f (torusMap k M)).presheaf.germ W (torusUnitSection f zX.1) hyW g := rfl
   have H := germ_mul_germ_eq_one_of_section f Φ hΦf φ hμ hα hπ hrmax ham W g η hηW hgη V a₀
     zX hV ha₀ u₁ (torusProductMap_fst f _) (torusProductMap_comp_eq_id f (M := M) rfl) m.1
     (torusProductMap_appTop_character f (AddMonoidHom.fst M M) m) (torusUnitSection f zX.1)
@@ -815,7 +803,7 @@ private theorem germ_eq_one_and_torusCharacterSection_fst_eq_one
     (by change torusUnitSection f zX.1 ∈ (u₁ ≫ π) ⁻¹ᵁ W; rw [h1π]; exact hmem hqey)
     ((congrArg₂ (· * ·) (germ_app_congr h1α W g (torusUnitSection f zX.1) _ (hmem (q := 𝟙 _) rfl))
       (germ_app_eq_one_of_eq_comp_torusUnitSection f W g zX.1 hyW hc₁ (u₁ ≫ π) p h1π _ hpy _)).trans
-      ((mul_one _).trans hgy))
+      (mul_one _))
   exact germ_eq_one_and_torusCharacterSection_eq_one f V a₀ zX hV m.1 hyV H
 
 /-- Restricting `pr₁^* a ⋅ χ^m` along the section `(x, t) ↦ (x, 1, t)` shows `a = 1` and
@@ -858,23 +846,14 @@ private theorem germ_eq_one_and_torusCharacterSection_snd_eq_one
     rw [← Scheme.Hom.comp_apply, torusUnitSection_fst]; rfl
   have hyV : p (torusUnitSection f zX.1) ∈ V := by rw [hpy]; exact hV
   have hg0 : (pullback f (torusMap k M)).presheaf.germ W (torusUnitSection f zX.1) hyW g ≠ 0 :=
-    fun h0 ↦ by
-      rw [h0, map_zero] at hc₁
-      exact zero_ne_one hc₁
+    fun h0 ↦ zero_ne_one ((map_zero _).symm.trans ((congrArg _ h0).symm.trans hc₁))
   have hmem {q : pullback f (torusMap k M) ⟶ pullback f (torusMap k M)}
       (hq : q (torusUnitSection f zX.1) = torusUnitSection f zX.1) :
-      torusUnitSection f zX.1 ∈ q ⁻¹ᵁ W := by
-    change q (torusUnitSection f zX.1) ∈ W
-    rw [hq]
-    exact hyW
-  have hσy : σ (torusUnitSection f zX.1) = zX.1 := by
-    rw [← Scheme.Hom.comp_apply, show torusUnitSection f ≫ σ = 𝟙 X from hΦe]; rfl
+      torusUnitSection f zX.1 ∈ q ⁻¹ᵁ W :=
+    (congrArg (· ∈ W) hq).mpr hyW
+  have hσy : σ (torusUnitSection f zX.1) = zX.1 := congr($hΦe zX.1)
   have hqey : (σ ≫ torusUnitSection f (M := M)) (torusUnitSection f zX.1) =
       torusUnitSection f zX.1 := by rw [Scheme.Hom.comp_apply, hσy]
-  have hgy : (pullback f (torusMap k M)).presheaf.germ
-      ((𝟙 (pullback f (torusMap k M))) ⁻¹ᵁ W) (torusUnitSection f zX.1) (hmem (q := 𝟙 _) rfl)
-      ((𝟙 (pullback f (torusMap k M)) :).app W g) =
-        (pullback f (torusMap k M)).presheaf.germ W (torusUnitSection f zX.1) hyW g := rfl
   have H := germ_mul_germ_eq_one_of_section f Φ hΦf φ hμ hα hπ hrmax ham W g η hηW hgη V a₀
     zX hV ha₀ u₂ (torusProductMap_fst f _) (torusProductMap_comp_eq_id f (M := M) rfl) m.2
     (torusProductMap_appTop_character f (AddMonoidHom.snd M M) m) (torusUnitSection f zX.1)
@@ -884,7 +863,7 @@ private theorem germ_eq_one_and_torusCharacterSection_snd_eq_one
     ((congrArg₂ (· * ·)
       (germ_app_eq_one_of_eq_comp_torusUnitSection f W g zX.1 hyW hc₁ (u₂ ≫ α) σ h2α _ hσy _)
       (germ_app_congr h2π W g (torusUnitSection f zX.1) _ (hmem (q := 𝟙 _) rfl))).trans
-      ((one_mul _).trans hgy))
+      (one_mul _))
   exact germ_eq_one_and_torusCharacterSection_eq_one f V a₀ zX hV m.2 hyV H
 
 /-- Restricting `F = pr₁^* a ⋅ χ^m` along the two unit sections shows `a = 1` and `χ^m = 1`,
@@ -1020,20 +999,18 @@ theorem linearization_cocycle {M : Type u} [AddCommGroup M] [Module.Free ℤ M]
     isMaximallyDominating_of_comp_eq_id _ _ (torusUnitSection_fst f)
   obtain ⟨a, m, ham⟩ := exists_genericPullback_torusMulMap_eq f Φ hΦf hΦe hass hloc φ hφ₁ hμ hα
     hπ hrmax
-  -- restrict along the two unit sections, at the generic point of the unit section
   let η : genericPoints ↥(pullback f (torusMap k M)) :=
     ⟨genericPoint _, Scheme.genericPoint_mem_genericPoints _⟩
   let zX : genericPoints X := ⟨genericPoint X, Scheme.genericPoint_mem_genericPoints _⟩
   have hη : (η : ↥(pullback f (torusMap k M))) ⤳ torusUnitSection f zX.1 :=
     genericPoint_specializes _
   obtain ⟨c₀, hc₀, hc₁⟩ := hφ₂ zX η hη
-  obtain ⟨W, hyW, g, hg⟩ := (pullback f (torusMap k M)).presheaf.exists_germ_eq c₀
+  obtain ⟨W, hyW, g, rfl⟩ := (pullback f (torusMap k M)).presheaf.exists_germ_eq c₀
   have hηW : (η : ↥(pullback f (torusMap k M))) ∈ W := hη.mem_open W.isOpen hyW
   have hgη : (pullback f (torusMap k M)).presheaf.germ W η.1 hηW g =
       (φ : (pullback f (torusMap k M)).GenericFunctions) η := by
-    rw [← hc₀, ← hg]
+    rw [← hc₀]
     exact (TopCat.Presheaf.germ_stalkSpecializes_apply _ _ _ _).symm
-  rw [← hg] at hc₁
   obtain ⟨ha, hχ⟩ := apply_eq_one_and_torusCharacterSection_eq_one f Φ hΦf φ hμ hα hπ hrmax ham
     hΦe zX η W g hηW hgη hyW hc₁
   have ha1 : (a : X.GenericFunctions) = 1 := by

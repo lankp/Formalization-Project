@@ -59,7 +59,7 @@ def allOnesPointAtUniverse (S : Scheme.{u}) (n : ℕ) : S ⟶ projectiveSpaceAtU
     (Localization.awayLift ε x hx).comp
       (algebraMap (HomogeneousLocalization.Away 𝒜 x) (Localization.Away x))
   exact specULiftZIsTerminal.from S ≫ Spec.map (CommRingCat.ofHom e) ≫
-    Proj.awayι 𝒜 x (MvPolynomial.isHomogeneous_X R 0) (by omega)
+    Proj.awayι 𝒜 x (MvPolynomial.isHomogeneous_X R 0) (by lia)
 
 /-- The section of `ℙⁿ_S ⟶ S` named by the point all of whose homogeneous coordinates
 are `1`. -/

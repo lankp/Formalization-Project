@@ -144,9 +144,9 @@ theorem isIso_restrictionQuotientMap_cohenMacaulayOpen
   intro W gW H
   have hcomp : (reachSourceIsoTargetPreimage W).hom ≫
       ((G.target.left ⁻¹ᵁ W).ι ≫ G.source.left) =
-      pullback.snd gW.left G.target.left ≫ G.source.left := by
-    rw [← Category.assoc, reachSourceIsoTargetPreimage_hom_comp]
-    rfl
+      pullback.snd gW.left G.target.left ≫ G.source.left :=
+    (Category.assoc _ _ _).symm.trans
+      (congrArg (· ≫ G.source.left) (reachSourceIsoTargetPreimage_hom_comp W))
   have transfer : ∀ P : MorphismProperty Scheme.{u}, P.IsStableUnderBaseChange →
       P ((G.target.left ⁻¹ᵁ W).ι ≫ G.source.left) →
         P (pullback.snd gW.left G.target.left ≫ G.source.left) := fun P hP h => by

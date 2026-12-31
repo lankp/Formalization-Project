@@ -58,9 +58,8 @@ variable (s : Situation.{u}) {M μ : s.base.Opens → Type u}
       (ℳ V) (ℳ (s.base.basicOpen g)) (res (s.base.basicOpen_le g)) (s.sectionRingBaseMap V g))
   (hmem : ∀ {U V : s.base.Opens} (h : U ≤ V) (i : ℤ) {z : M V}, z ∈ ℳ V i → res h z ∈ ℳ U i)
 
-omit [∀ U, DirectSum.Decomposition (ℳ U)]
-  [∀ U, SetLike.GradedSMul (s.sectionRingGrading U) (ℳ U)]
-  [∀ U, AddSubgroupClass (μ U) (M U)] in
+omit [∀ U, AddSubgroupClass (μ U) (M U)] [∀ U, DirectSum.Decomposition (ℳ U)]
+  [∀ U, SetLike.GradedSMul (s.sectionRingGrading U) (ℳ U)] in
 include hloc in
 /-- If `W` is a basic open `D(g)` of `W'`, then `ℳ(W') → ℳ(W)` is a degreewise localization at `g`.
 -/
@@ -72,9 +71,8 @@ private theorem isAwayDegreewiseModule_of_eq_basicOpen {W W' : s.base.Opens}
   subst hWeq
   exact hloc hW' g
 
-omit [∀ U, DirectSum.Decomposition (ℳ U)]
-  [∀ U, SetLike.GradedSMul (s.sectionRingGrading U) (ℳ U)]
-  [∀ U, AddSubgroupClass (μ U) (M U)] in
+omit [∀ U, AddSubgroupClass (μ U) (M U)] [∀ U, DirectSum.Decomposition (ℳ U)]
+  [∀ U, SetLike.GradedSMul (s.sectionRingGrading U) (ℳ U)] in
 include hloc in
 /-- For a basic open `D(g)` of `W'` contained in `W`, the map `ℳ(W) → ℳ(D(g))` is a degreewise
 localization at the image of `g`. -/

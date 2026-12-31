@@ -10,7 +10,6 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Pseu
 public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Locality
 public import Preliminaries.DerivedCategories.Duality.DerivedAmplitude.UpperBounds
 public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.Tags.StacksAttribute
 
 /-!

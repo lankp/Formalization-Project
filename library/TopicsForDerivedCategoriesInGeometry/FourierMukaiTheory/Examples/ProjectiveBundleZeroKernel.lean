@@ -54,7 +54,6 @@ namespace DCAG.Examples
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppfOver B S hS)
 
@@ -136,14 +135,14 @@ theorem not_isEquivalence_and_isEquivalence_fibreTransformSg
     let hfl : IsFlatHom f := isFlatHom_projectiveBundleHom T ℰ hℰ
     let h₀ := isZero_zero (D B S hS (Limits.pullback f f))
     (¬ IsRegularSpace (yonedaSpace B S hS (projectiveBundleObject T ℰ)) ∧
-      ¬ (transformSg f f hN hf hf (DbCoh_of_isZero h₀) (isRelativelyPerfect_of_isZero _ h₀)
+      ¬ (transformSg f f hN hf hf (dbCoh_of_isZero h₀) (isRelativelyPerfect_of_isZero _ h₀)
         (isRelativelyPerfect_of_isZero _ h₀)).IsEquivalence) ∧
     ∀ y : (BigFppfOver.toScheme B S hS).obj T,
       IsRegularSpace (Limits.pullback f (AlgebraicSpace.residueFieldHom T y)) ∧
         (∀ A : Dsg (Limits.pullback f (AlgebraicSpace.residueFieldHom T y)), IsZero A) ∧
         (fibreTransformSg f f (AlgebraicSpace.residueFieldHom T y) hN
           (isNoetherianSpace_residueFieldObject y)
-          (isQuasiAffineHom_residueFieldHom T hN y) hf hfl hf hfl (DbCoh_of_isZero h₀)
+          (isQuasiAffineHom_residueFieldHom T hN y) hf hfl hf hfl (dbCoh_of_isZero h₀)
           (isRelativelyPerfect_of_isZero _ h₀)
           (isRelativelyPerfect_of_isZero _ h₀)).IsEquivalence := by
   intro f hN hf hfl h₀

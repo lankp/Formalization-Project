@@ -303,6 +303,61 @@ theorem tensorSheafAssociator_eq_tensorProductAssociator
       (((sheafifyIsoSheafification O hO).hom.naturality_assoc _ _).trans
         (tensorSheafAssocLeft_hom_comp_tensorProductAssociator_hom O hO M N P).symm)))
 
+private theorem tensorObjIso_associativity_aux {C : Type u} [Category.{v, u} C]
+    {J : GrothendieckTopology C} {O : Cᵒᵖ ⥤ CommRingCat} (hO : Presheaf.IsSheaf J (ringPresheaf O))
+    [J.WEqualsLocallyBijective AddCommGrpCat] [HasWeakSheafify J AddCommGrpCat]
+    {M N P : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)} :
+    let leftComparison := (tensorObjIso O hO M N ⊗ᵢ Iso.refl P) ≪≫
+      tensorObjIso O hO
+        (((Tensor.sheafTensor.{u, v, w, w, w}
+          ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat)
+            hO⟩).obj M).obj N) P
+    let rightComparison := (Iso.refl M ⊗ᵢ tensorObjIso O hO N P) ≪≫
+      tensorObjIso O hO M
+        (((Tensor.sheafTensor.{u, v, w, w, w}
+          ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj N).obj P)
+    leftComparison.hom ≫ (Invertible.tensorProductAssociator O hO M N P).hom =
+      (α_ M N P).hom ≫ rightComparison.hom →
+    (tensorObjIso O hO M N).hom ▷ P ≫
+        (tensorObjIso O hO
+              (((Tensor.sheafTensor
+                        { obj := O,
+                          property :=
+                            Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat)
+                              hO }).obj
+                    M).obj
+                N)
+              P).hom ≫
+          (Invertible.tensorProductAssociator O hO M N P).hom =
+      (α_ M N P).hom ≫
+        M ◁ (tensorObjIso O hO N P).hom ≫
+          (tensorObjIso O hO M
+              (((Tensor.sheafTensor
+                        { obj := O,
+                          property :=
+                            Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat)
+                              hO }).obj
+                    N).obj
+                P)).hom := by
+  intro leftComparison rightComparison coherence
+  have leftHom : leftComparison.hom = (tensorObjIso O hO M N).hom ▷ P ≫
+      (tensorObjIso O hO
+        (((Tensor.sheafTensor.{u, v, w, w, w}
+          ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj M).obj N)
+        P).hom :=
+    congrArg (· ≫ _) (@MonoidalCategory.tensorHom_id _ _ (monoidalCategory O hO)
+      _ _ (tensorObjIso O hO M N).hom P)
+  have rightHom : rightComparison.hom = M ◁ (tensorObjIso O hO N P).hom ≫
+      (tensorObjIso O hO M
+        (((Tensor.sheafTensor.{u, v, w, w, w}
+          ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj N).obj
+          P)).hom :=
+    congrArg (· ≫ _) (@MonoidalCategory.id_tensorHom _ _ (monoidalCategory O hO)
+      M _ _ (tensorObjIso O hO N P).hom)
+  exact ((Category.assoc _ _ _).symm.trans
+    ((congrArg (· ≫ (Invertible.tensorProductAssociator O hO M N P).hom) leftHom).symm.trans
+      coherence)).trans (congrArg ((α_ M N P).hom ≫ ·) rightHom)
+
 /-- The comparison carries the localized associator to the fixed associativity constraint of the
 sheaf tensor product. -/
 theorem tensorObjIso_associativity
@@ -330,23 +385,7 @@ theorem tensorObjIso_associativity
       (associator_eq_tensorSheafAssociator O hO M N P)).trans
         (tensorSheafAssociator_eq_tensorProductAssociator O hO M N P))
   have coherence := ((Iso.inv_comp_eq leftComparison).mp constraintHom).symm
-  have leftHom : leftComparison.hom = (tensorObjIso O hO M N).hom ▷ P ≫
-      (tensorObjIso O hO
-        (((Tensor.sheafTensor.{u, v, w, w, w}
-          ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj M).obj N)
-        P).hom :=
-    congrArg (· ≫ _) (@MonoidalCategory.tensorHom_id _ _ (monoidalCategory O hO)
-      _ _ (tensorObjIso O hO M N).hom P)
-  have rightHom : rightComparison.hom = M ◁ (tensorObjIso O hO N P).hom ≫
-      (tensorObjIso O hO M
-        (((Tensor.sheafTensor.{u, v, w, w, w}
-          ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj N).obj
-          P)).hom :=
-    congrArg (· ≫ _) (@MonoidalCategory.id_tensorHom _ _ (monoidalCategory O hO)
-      M _ _ (tensorObjIso O hO N P).hom)
-  exact ((Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ (Invertible.tensorProductAssociator O hO M N P).hom) leftHom).symm.trans
-      coherence)).trans (congrArg ((α_ M N P).hom ≫ ·) rightHom)
+  exact tensorObjIso_associativity_aux hO coherence
 
 /-- The comparison carries the localized left unitor to the fixed left unit constraint. -/
 theorem tensorObjIso_leftUnitor

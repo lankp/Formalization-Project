@@ -180,16 +180,13 @@ theorem transposedSectionEquiv_comp_eq (U : Z.Cᵒᵖ) (N : Sheaf X.J (Type w))
       (f.toToposHom.adj.homEquiv _ N).symm
         (transposedSectionEquiv g U (f.toToposHom.pushforward.obj N) s) := by
   have hsection : transposedSectionEquiv (g.comp f) U N s =
-      f.toToposHom.inverseImage.map (g.toToposHom.inverseImage.map
-          (sectionEquivSmall Z.J U
+      f.toToposHom.inverseImage.map (g.toToposHom.inverseImage.map (sectionEquivSmall Z.J U
             (g.toToposHom.pushforward.obj (f.toToposHom.pushforward.obj N)) s)) ≫
         (g.comp f).toToposHom.adj.counit.app N :=
     Adjunction.homEquiv_counit (g.comp f).toToposHom.adj
       ((presheafToSheaf Z.J (Type w)).obj (shrinkYoneda.{w}.obj U.unop)) N
-      (sectionEquivSmall Z.J U
-        (g.toToposHom.pushforward.obj (f.toToposHom.pushforward.obj N)) s)
-  have hcounit : (g.comp f).toToposHom.adj.counit.app N =
-      f.toToposHom.inverseImage.map
+      (sectionEquivSmall Z.J U (g.toToposHom.pushforward.obj (f.toToposHom.pushforward.obj N)) s)
+  have hcounit : (g.comp f).toToposHom.adj.counit.app N = f.toToposHom.inverseImage.map
           (g.toToposHom.adj.counit.app (f.toToposHom.pushforward.obj N)) ≫
         f.toToposHom.adj.counit.app N :=
     Adjunction.comp_counit_app g.toToposHom.adj f.toToposHom.adj N

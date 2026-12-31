@@ -11,6 +11,7 @@ public import Mathlib.Algebra.Homology.DerivedCategory.KInjective
 import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorsOnDerivedCategories
 public import Preliminaries.DerivedCategories.Resolution.Defs.InjectiveResolution
 public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Injective resolutions of complexes, and morphisms into K-injective complexes
@@ -74,7 +75,7 @@ variable {A : Type u} [Category.{v} A] [Abelian A]
 /-- Let `K` be a cochain complex with `Hⁿ(K) = 0` for `n < a` in an abelian category with enough
 injectives. Then `K` has an injective resolution `R` with `Rⁿ = 0` for `n < a`. If moreover `Kⁿ = 0`
 for `n < a`, then `R` can be chosen so that `Kⁿ ⟶ Rⁿ` is a monomorphism for every `n`. -/
-@[stacks 013K]
+@[stacks 013K, sga "4½ Etat_0 4.2.3.1" "Corollary 1"]
 theorem exists_injectiveResolution_isStrictlyGE [EnoughInjectives A] (a : ℤ)
     (K : CochainComplex A ℤ) [K.IsGE a] :
     ∃ (R : K.InjectiveResolution) (_ : K.IsStrictlyGE a → ∀ n, Mono (R.ι.f n)),

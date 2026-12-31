@@ -40,8 +40,6 @@ open CategoryTheory CategoryTheory.Limits
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 open DCAG.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace DCAG.Cohomology.SiteModules.ModelComparison
 
 universe w m u₁ v₁ u₂ v₂ w₀ a b a' b'

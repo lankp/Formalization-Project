@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/InternalHomPullbackFlatPseudoCoherent.lean
+StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/
+InternalHomPullbackFlatPseudoCoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
@@ -18,7 +19,6 @@ public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DerivedPullback
 public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DirectSummands
 public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Pushforward
 public import Preliminaries.DerivedCategories.StrictlyPerfectRestrictionOfLE
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.PseudoCoherentRelative.TildeConverse
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.KoszulPushforward
@@ -79,7 +79,7 @@ theorem isIso_map_derivedPullbackSheafHomMap_iff_of_iso {E : Type*} [Category E]
   have sq := Transpose.homComparison_naturality_source (derivedPullbackFunctor h)
     (DCAG.SheafOfModules.derivedSheafHom Y.sheaf) (DCAG.SheafOfModules.derivedSheafHom X.sheaf)
     (internalHomTensorUncurried Y) (internalHomTensorUncurried X)
-    (tensorHomBijection Y) (tensorHomBijection X) (pullbackTensorIso h)
+    (tensorHomEquiv Y) (tensorHomEquiv X) (pullbackTensorIso h)
     (tensorHomEquivNaturalLeft_ringedSpace Y) (tensorHomEquivDinatural_ringedSpace Y)
     (tensorHomEquivNaturalLeft_ringedSpace X) (tensorHomEquivDinatural_ringedSpace X) e.hom M
   have h₁ : IsIso (Φ.map ((derivedPullbackFunctor h).map

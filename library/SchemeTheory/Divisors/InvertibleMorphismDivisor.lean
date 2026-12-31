@@ -98,8 +98,7 @@ private theorem unitHomEquiv_eval_top_eq_zero_iff {M : X.Modules} (φ : 𝟙_ X.
   constructor
   · intro H
     refine M.unitHomEquiv.injective (Scheme.Modules.sections_ext_of_eval_top ?_)
-    rw [H]
-    rfl
+    exact H
   · rintro rfl
     rfl
 

@@ -8,7 +8,6 @@ module
 import SchemeTheory.Divisors.ReflexiveStalk.Basic
 import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperTrace.Defs
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.StalkMaps.Defs
 public import SchemeTheory.MorphismsOfSchemes.Birational.Defs

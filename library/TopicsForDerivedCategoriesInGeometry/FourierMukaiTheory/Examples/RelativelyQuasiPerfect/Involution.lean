@@ -36,7 +36,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform DCAG.RelativelyPerfect
 open DCAG.Duality
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -48,7 +47,7 @@ morphism `𝟙` of a quasi-compact quasi-separated affine space satisfying `IsQc
 coherator), all its hypotheses are met. -/
 theorem isIso_bidualNu_zero {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q) :
-    IsIso (bidualNu f hf adjY ⟨0, Dqc_of_isZero (isZero_zero _)⟩) :=
+    IsIso (bidualNu f hf adjY ⟨0, dqc_of_isZero (isZero_zero _)⟩) :=
   isIso_bidualNu_of_isQuasiPerfect f hf adjY _ (isQuasiPerfect_of_isZero f (isZero_zero _))
 
 end DCAG.Examples

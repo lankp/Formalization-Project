@@ -14,7 +14,6 @@ public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Descent.FlatBaseChange
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Divisors.ReflexiveStalk.Basic
@@ -39,12 +38,12 @@ that `Lf^*` (a total left derived functor; AxiomMath's
 `instCommShiftSmallEtaleDerivedModulePullback`)
 and `Rf_*` (`instCommShiftPush`) carry:
 
-* `delta_pullComp f g`: `d_{f,g} : L(f ≫ g)^* ≅ Lf^* Lg^*` (Stacks 0D6D; `pullComp`) commutes
+* `commShift_pullComp f g`: `d_{f,g} : L(f ≫ g)^* ≅ Lf^* Lg^*` (Stacks 0D6D; `pullComp`) commutes
   with the shifts;
-* `delta_pullId X`: `L(𝟙)^* ≅ 𝟭` commutes with the shifts;
-* `delta_pushComp f g`: `c_{f,g} : R(f ≫ g)_* ≅ Rg_* Rf_*` (Stacks 0D6E; the conjugate of
+* `commShift_pullId X`: `L(𝟙)^* ≅ 𝟭` commutes with the shifts;
+* `commShift_pushComp f g`: `c_{f,g} : R(f ≫ g)_* ≅ Rg_* Rf_*` (Stacks 0D6E; the conjugate of
   `d_{f,g}`) commutes with the shifts;
-* `delta_pushId X`: `R(𝟙)_* ≅ 𝟭` commutes with the shifts.
+* `commShift_pushId X`: `R(𝟙)_* ≅ 𝟭` commutes with the shifts.
 
 "Commutes with the shifts" is Mathlib's `NatTrans.CommShift _ ℤ`: the natural transformation is
 compatible with the isomorphisms `F(E[n]) ≅ F(E)[n]` of the two functors, which is the condition
@@ -92,7 +91,6 @@ open DCAG.BaseChange
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -300,14 +298,14 @@ variable {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: the composition isomorphism
 `d_{f,g} : L(f ≫ g)^* ≅ Lf^* Lg^*` of Stacks 0D6D (`pullComp`, the inverse of AxiomMath's
 canonical identification) is an isomorphism of `Δ`-functors: it commutes with the shifts. -/
-theorem delta_pullComp : NatTrans.CommShift (pullComp B S hS f g).hom ℤ := by
+theorem commShift_pullComp : NatTrans.CommShift (pullComp B S hS f g).hom ℤ := by
   have := Delta.commShift_canonical_iso f g (f ≫ g) rfl
   exact inferInstanceAs (NatTrans.CommShift
     ((DerivedPullbackComposition.canonical B S hS).iso f g (f ≫ g) rfl).inv ℤ)
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: the unit isomorphism `L(𝟙)^* ≅ 𝟭` of
 the pseudofunctor `L(-)^*` commutes with the shifts. -/
-theorem delta_pullId (X : AlgebraicSpaces B S hS) :
+theorem commShift_pullId (X : AlgebraicSpaces B S hS) :
     NatTrans.CommShift ((DerivedPullbackComposition.canonical B S hS).idIso X).hom ℤ := by
   have := Delta.commShift_modulePullbackIdIso X
   have := Delta.commShift_canonical_iso (𝟙 X) (𝟙 X) (𝟙 X) (Category.id_comp _)
@@ -320,24 +318,24 @@ theorem delta_pullId (X : AlgebraicSpaces B S hS) :
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: the composition isomorphism
 `c_{f,g} : R(f ≫ g)_* ≅ Rg_* Rf_*` of Stacks 0D6E (the conjugate of `d_{f,g}`,
 `PullPseudofunctor.pushComp`) is an isomorphism of `Δ`-functors: it commutes with the shifts. -/
-theorem delta_pushComp :
+theorem commShift_pushComp :
     NatTrans.CommShift (((pullPseudofunctor B S hS).pushComp f g).hom :
       push (f ≫ g) ⟶ push f ⋙ push g) ℤ := by
   have := delta_adj f
   have := delta_adj g
   have := delta_adj (f ≫ g)
-  have := delta_pullComp f g
+  have := commShift_pullComp f g
   have h := commShift_conjugateEquiv (A := ℤ) (pullPushAdj (f ≫ g))
     ((pullPushAdj g).comp (pullPushAdj f)) (pullComp B S hS f g).inv
   rwa [CategoricalPreliminaries.PullPseudofunctor.pushComp_hom]
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: the unit isomorphism `R(𝟙)_* ≅ 𝟭` of
 the pseudofunctor `R(-)_*` (the conjugate of `L(𝟙)^* ≅ 𝟭`) commutes with the shifts. -/
-theorem delta_pushId (X : AlgebraicSpaces B S hS) :
+theorem commShift_pushId (X : AlgebraicSpaces B S hS) :
     NatTrans.CommShift (((pullPseudofunctor B S hS).pushId X).hom :
       push (𝟙 X) ⟶ 𝟭 (D B S hS X)) ℤ := by
   have := delta_adj (𝟙 X)
-  have := delta_pullId X
+  have := commShift_pullId X
   have h := commShift_conjugateEquiv (A := ℤ) (pullPushAdj (𝟙 X)) Adjunction.id
     ((DerivedPullbackComposition.canonical B S hS).idIso X).inv
   rwa [CategoricalPreliminaries.PullPseudofunctor.pushId_hom]

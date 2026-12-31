@@ -127,8 +127,7 @@ theorem ker_stalkMap_mem_minimalPrimes {T : Scheme.{u}} {Z : Closeds T}
   refine ⟨⟨hp, bot_le⟩, fun q ⟨hq, _⟩ hqp ↦ ?_⟩
   have hη : F ⟨_, hp⟩ = i (genericPoint _) := by
     have h : (⟨_, hp⟩ : PrimeSpectrum _) = Spec.map (i.stalkMap z) (genericPoint (Spec _)) := by
-      rw [genericPoint_eq_bot_of_affine]
-      rfl
+      exact (congrArg (Spec.map (i.stalkMap z)) (genericPoint_eq_bot_of_affine _)).symm
     rw [h, ← Scheme.Hom.comp_apply, Scheme.SpecMap_stalkMap_fromSpecStalk, Scheme.Hom.comp_apply,
       fromSpecStalk_genericPoint]
   have hs : F ⟨q, hq⟩ ⤳ F ⟨_, hp⟩ :=

@@ -231,9 +231,7 @@ theorem simple_of_isDualizingComplex_field
             (ComplexShape.up ℤ) 0 B).inv ≫
               HomologicalComplex.cyclesMap (homothety I) 0 ≫ z) hmc).trans hgmap')
       have hhom : (homothety I).f 0 x =
-          ULift.up (x.down • CochainComplex.HomComplex.Cochain.ofHom (𝟙 I)) := by
-        simp only [homothety]
-        rfl
+          ULift.up (x.down • CochainComplex.HomComplex.Cochain.ofHom (𝟙 I)) := rfl
       have hg : g x = ULift.up (h.cyclesIso.inv c) := by
         apply ULift.ext
         apply (AddCommGrpCat.mono_iff_injective S.iCycles).mp inferInstance

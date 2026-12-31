@@ -49,7 +49,6 @@ universe u
 namespace DCAG.DirectImageLocalization
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {U : BigFppfOver B S hS}
@@ -151,7 +150,7 @@ theorem dbCohSupported_koszul (hY : IsNoetherianSpace Y) {C : D B S hS Y} (hC : 
         (((tensor Y).obj ((pullAffine f).obj
           (DerivedCategory.Koszul.dualObj (x.map (· ^ n))))).obj C) := by
   have := isTriangulated_dbCoh Y
-  have := isClosedUnderIsomorphisms_dbCoh Y
+  have := instIsClosedUnderIsomorphismsDbCoh Y
   have h := DerivedCategory.Koszul.prop_map_obj_and_prop_map_dualObj (pullAffineTensor f C)
     (DbCoh Y) ((DbCoh Y).prop_of_iso ((tensorPullAffineUnitIso f).app C).symm hC) (x.map (· ^ n))
   have hx {y} (hy : y ∈ x) : y ^ n ∈ x.map (· ^ n) := List.mem_map_of_mem hy

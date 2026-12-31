@@ -78,7 +78,7 @@ theorem isDualizingComplex_single_self_of_isRegularRing (A : Type u) [CommRing A
   rcases subsingleton_or_nontrivial A with hA | hA
   · have : HasInjectiveDimensionLT (ModuleCat.of A A) 0 :=
       (ModuleCat.isZero_of_subsingleton _).hasInjectiveDimensionLT_zero
-    exact ⟨0, hasInjectiveDimensionLT_of_ge _ 0 1 (by omega)⟩
+    exact ⟨0, hasInjectiveDimensionLT_of_ge _ 0 1 (by lia)⟩
   · obtain ⟨e, he⟩ := WithBot.ne_bot_iff_exists.mp
       (ne_bot_of_le_ne_bot WithBot.zero_ne_bot (ringKrullDim_nonneg_of_nontrivial (R := A)))
     have hne : e ≠ ⊤ := by

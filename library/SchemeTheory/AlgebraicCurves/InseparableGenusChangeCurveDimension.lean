@@ -53,19 +53,9 @@ and the depth of a regular local ring at its maximal ideal is its Krull dimensio
 theorem isCohenMacaulayRing_of_isRegularRing (B : Type*) [CommRing B] [IsRegularRing B] :
     IsCohenMacaulayRing B := by
   rw [isCohenMacaulayRing_iff]
-  intro q _
-  let R := Localization.AtPrime q
-  have hne : IsLocalRing.maximalIdeal R • (⊤ : Submodule R R) ≠ ⊤ := by
-    simpa using (IsLocalRing.maximalIdeal.isMaximal R).ne_top
-  have hd : localRingDepth R =
-      Module.depth R (IsLocalRing.maximalIdeal R) R := by
-    rw [localRingDepth, Module.depth, ite_eq_right hne]
-    exact le_antisymm (iSup_le fun s => le_iSup₂_of_le s.val s.property le_rfl)
-      (iSup_le fun rs => iSup_le fun hrs => le_iSup_of_le ⟨rs, hrs⟩ le_rfl)
-  change (localRingDepth R : WithBot ℕ∞) = ringKrullDim R
-  rw [hd]
-  exact_mod_cast
-    (IsRegularLocalRing.isRegular_and_isRegularLocalRing_quotient_and_isMaximalCohenMacaulay R).2
+  exact fun q _ ↦
+    (IsRegularLocalRing.isRegular_and_isRegularLocalRing_quotient_and_isMaximalCohenMacaulay
+      (Localization.AtPrime q)).2
 
 /-- **A regular scheme is Cohen–Macaulay**, [Stacks, Tag 02IS] implies [Stacks, Tag 02IO]. Each
 point has an affine open on which the ring of sections is regular, and a regular ring is

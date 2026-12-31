@@ -43,32 +43,15 @@ public import SchemeTheory.MorphismsOfSchemes.FiniteTypeAtLocally
 public import SchemeTheory.PropertiesOfSchemes.FinitePresentationPullbackScheme
 
 /-!
-# Object-wise Orlov: a derived equivalence agrees object-wise with a Fourier-Mukai functor
+# The derived pullback along a section
 
-Let `K` be a field and `X`, `Y` smooth proper `K`-schemes with a `K`-linear exact equivalence
-`F : D_perf(𝒪_X) ≌ D_perf(𝒪_Y)`. This file reduces
-`AlgebraicGeometry.ObjectwiseFourierMukaiOfEquivalence K` — the statement that `F` agrees object
-by object with the Fourier-Mukai functor of a perfect kernel — to the two halves of the source's
-argument ([Stacks, Tag 0G0B] and [Stacks, Tag 0G27]), each stated object-wise:
+## Main definitions
 
-* `AlgebraicGeometry.FourierMukaiAgreesOnZeroDimensional K` (**part A**, the construction of
-  [Stacks, Section 0G07]): for a `K`-linear exact fully faithful `F` there is a perfect kernel `P`
-  on `X ×_K Y` with `Φ_P(𝓕) ≅ F(𝓕)` for every coherent `𝓕` with zero-dimensional support;
-* `AlgebraicGeometry.TwistOfFixingZeroDimensional K` (**part B**, [Stacks, Tag 0G27] read over a
-  field over which the automorphism it produces is the identity): a `K`-linear exact
-  endofunctor `H` of `D_perf(𝒪_X)` with `H(𝓕) ≅ 𝓕` for every such `𝓕` is object-wise tensoring
-  with an invertible object `L` of `D_perf(𝒪_X)`.
-
-Given both, put `H = F⁻¹ ∘ Φ_P`; part B gives `H(E) ≅ E ⊗ L`, so for every perfect `E`,
-`F(E) ≅ F(H(E ⊗ L⁻¹)) ≅ Φ_P(E ⊗ L⁻¹) ≅ Φ_{L pr_1^*L⁻¹ ⊗ P}(E)`, the last step being the
-compatibility of the derived pullback with the derived tensor product
-(`AlgebraicGeometry.fourierMukaiTwistIso`).
+* `AlgebraicGeometry.dpullCompIsoIdOfCompEqId`: `L r^* ⋙ L p^* ≅ 𝟭` when `p ≫ r = 𝟙`.
 
 ## References
 
-* [Stacks Project, Tag 0G0B](https://stacks.math.columbia.edu/tag/0G0B)
-* [Stacks Project, Tag 0G27](https://stacks.math.columbia.edu/tag/0G27)
-* [Stacks Project, Tag 0G0Y](https://stacks.math.columbia.edu/tag/0G0Y)
+* [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
 -/
 
 @[expose] public noncomputable section

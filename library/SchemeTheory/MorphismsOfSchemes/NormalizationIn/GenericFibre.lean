@@ -51,8 +51,8 @@ theorem integralClosure.isLocalization_of_isIntegral (A K E : Type*) [CommRing A
   · obtain ⟨m, hm⟩ := IsIntegral.exists_multiple_integral_of_isLocalization
       (nonZeroDivisors A) z (Algebra.IsIntegral.isIntegral (R := K) z)
     refine ⟨⟨⟨m • z, hm⟩, _, m, m.2, rfl⟩, ?_⟩
-    rw [← IsScalarTower.algebraMap_apply, mul_comm, ← Algebra.smul_def]
-    rfl
+    rw [← IsScalarTower.algebraMap_apply]
+    exact (mul_comm _ _).trans (Algebra.smul_def (m : A) z).symm
   · rw [Subtype.ext h]
 
 namespace AlgebraicGeometry.Scheme
@@ -126,7 +126,8 @@ theorem specOfFunctionField_app {U : W.Opens} (hU : genericPoint W ∈ U) :
         (Spec L).presheaf.map (homOfLE le_top).op := by
   rw [specOfFunctionField_eq, Scheme.Hom.comp_app, fromSpecStalk_app hU]
   simp only [Category.assoc, Scheme.Hom.naturality, Scheme.ΓSpecIso_inv_naturality_assoc]
-  rfl
+  exact congrArg (fun ψ ↦ _ ≫ _ ≫ (Spec.map φ).appTop ≫ ψ) (congrArg (Spec L).presheaf.map
+    (Subsingleton.elim _ _))
 
 /-- **`L` is a localization of the coordinate rings of the normalization of `W` in `L`**: for every
 nonempty affine open subscheme $\operatorname{Spec}(B_0)$ of `W`, the ring `L` is the localization

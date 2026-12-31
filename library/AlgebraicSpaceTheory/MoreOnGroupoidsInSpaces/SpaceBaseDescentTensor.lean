@@ -32,7 +32,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesCompIso
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackModulesComp
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackTensorComp
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import Preliminaries.SitesAndSheaves.RingedLocalization.RingedToposHomModulesComparison

@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackTensorCommShiftRightComparison.lean
+StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/
+PullbackTensorCommShiftRightComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
@@ -9,7 +10,6 @@ module
 public import Preliminaries.Categories.Shift.CommShiftTwoDataTransport
 public import Preliminaries.Categories.Shift.CommShiftTwoInv
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorCommShiftAssemblyFlip
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TotalComplexTransportShift
 
 /-!

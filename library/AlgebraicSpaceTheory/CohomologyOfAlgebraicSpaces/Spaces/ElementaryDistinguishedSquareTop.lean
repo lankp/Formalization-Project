@@ -30,8 +30,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
   etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback

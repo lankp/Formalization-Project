@@ -1267,7 +1267,7 @@ theorem rem_abstract_nonsense_for_base_change6
   rw [hθ]
   refine ⟨T.dual_theta sq, T.dual_xi sq, fun {_} ↦ ?_⟩
   have : IsIso (T.theta sq.flip) := ‹_›
-  exact ⟨T.isIso_dual_theta sq, T.dual_beta sq⟩
+  exact ⟨T.instIsIsoDualTheta sq, T.dual_beta sq⟩
 
 end
 

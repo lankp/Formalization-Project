@@ -7,8 +7,8 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
+public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
 public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 public import SchemeTheory.MorphismsOfSchemes.Etale.Basic
 public import SchemeTheory.MorphismsOfSchemes.Flat.Module
 public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.BaseChange

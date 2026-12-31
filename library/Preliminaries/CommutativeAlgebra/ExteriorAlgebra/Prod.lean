@@ -192,26 +192,35 @@ theorem exteriorProdEquivTensor_left_inv (r s : ℕ) :
   rw [ExteriorAlgebra.map_apply_ι, ExteriorAlgebra.map_apply_ι, jVAppend, jWAppend, ← map_add]
   simp
 
+private theorem exteriorProdEquivTensor_right_inv_aux {R : Type*} [CommRing R] {r s : ℕ} :
+    ((exteriorProdToTensor r s).comp (tensorToExteriorProd r s)).comp
+        (GradedTensorProduct.includeLeft (fun (p : ℕ) ↦ ⋀[R]^p (Fin r → R)) fun (q : ℕ) ↦
+          ⋀[R]^q (Fin s → R)) =
+      (AlgHom.id R (gradedTensorAppend R r s)).comp
+        (GradedTensorProduct.includeLeft (fun (p : ℕ) ↦ ⋀[R]^p (Fin r → R)) fun (q : ℕ) ↦
+          ⋀[R]^q (Fin s → R)) := by
+  apply ExteriorAlgebra.hom_ext
+  apply LinearMap.ext
+  intro v
+  simp only [AlgHom.comp_toLinearMap, LinearMap.coe_comp, Function.comp_apply,
+    AlgHom.toLinearMap_apply, AlgHom.id_apply]
+  rw [GradedTensorProduct.includeLeft_apply, tensorToExteriorProd,
+    GradedTensorProduct.lift_tmul]
+  simp only [map_one, mul_one]
+  rw [ExteriorAlgebra.map_apply_ι, jVAppend, exteriorProdToTensor,
+    ExteriorAlgebra.lift_ι_apply]
+  simp only [etaAppend, LinearMap.add_apply, LinearMap.coe_comp, Function.comp_apply,
+    AlgHom.toLinearMap_apply, LinearMap.fst_apply, LinearMap.snd_apply,
+    LinearMap.inl_apply, map_zero]
+  rw [GradedTensorProduct.includeLeft_apply]
+  simp
+
 /-- `F ∘ G = id`: `tensorToExteriorProd` is a right inverse of `exteriorProdToTensor`. -/
 theorem exteriorProdEquivTensor_right_inv (r s : ℕ) :
     (exteriorProdToTensor r s).comp (tensorToExteriorProd (R := R) r s)
       = AlgHom.id R _ := by
   apply GradedTensorProduct.algHom_ext
-  · apply ExteriorAlgebra.hom_ext
-    apply LinearMap.ext
-    intro v
-    simp only [AlgHom.comp_toLinearMap, LinearMap.coe_comp, Function.comp_apply,
-      AlgHom.toLinearMap_apply, AlgHom.id_apply]
-    rw [GradedTensorProduct.includeLeft_apply, tensorToExteriorProd,
-      GradedTensorProduct.lift_tmul]
-    simp only [map_one, mul_one]
-    rw [ExteriorAlgebra.map_apply_ι, jVAppend, exteriorProdToTensor,
-      ExteriorAlgebra.lift_ι_apply]
-    simp only [etaAppend, LinearMap.add_apply, LinearMap.coe_comp, Function.comp_apply,
-      AlgHom.toLinearMap_apply, LinearMap.fst_apply, LinearMap.snd_apply,
-      LinearMap.inl_apply, map_zero]
-    rw [GradedTensorProduct.includeLeft_apply]
-    simp
+  · exact exteriorProdEquivTensor_right_inv_aux
   · apply ExteriorAlgebra.hom_ext
     apply LinearMap.ext
     intro w

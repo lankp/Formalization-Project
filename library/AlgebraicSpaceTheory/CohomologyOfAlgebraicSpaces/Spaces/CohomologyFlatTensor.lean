@@ -23,8 +23,6 @@ is the sheafification of `U ↦ ℱ(U) ⊗_A N`. It commutes with colimits in `N
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
 open DCAG.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] HasDerivedCategory.standard
 
 universe u

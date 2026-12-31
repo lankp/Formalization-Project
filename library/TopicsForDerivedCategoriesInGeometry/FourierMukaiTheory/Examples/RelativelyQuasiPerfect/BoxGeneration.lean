@@ -135,7 +135,8 @@ theorem isZero_of_orthogonal_box_unit_iff_nonVacuity
   set X := Space.representedSpace T₀
   obtain ⟨hXqc, hXqs, -, -⟩ := nonVacuity_affine_univ T₀ hT₀
   obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc X hXqc hXqs
-  obtain ⟨hWqc, hWqs⟩ := pullback_isQcqs (𝟙 X) (𝟙 X) hXqs hXqc hXqs hXqc hXqs
+  obtain ⟨hWqc, hWqs⟩ := isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_pullback (𝟙 X) (𝟙 X)
+    hXqs hXqc hXqs hXqc hXqs
   exact ⟨P, hP, isZero_of_orthogonal_box_unit_iff (𝟙 X) (𝟙 X) (qcObj P) hP.2
     ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) X.2
       hXqs hWqc _)

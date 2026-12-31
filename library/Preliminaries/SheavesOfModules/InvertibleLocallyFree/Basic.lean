@@ -13,144 +13,18 @@ public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
 public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
-# Invertible sheaves of modules and local freeness of rank one
-
-Let `O` be a sheaf of commutative rings on a site `(C, J)`. Stacks Tag 0B8M has three clauses:
-a sheaf of `O`-modules that is locally free of rank one is invertible; the converse holds when
-every stalk of `O` is a local ring; and the converse fails in general, as a one-point space with
-a ring of nontrivial Picard group shows.
-
-This file does the whole of clause 1 except its final descent step, and isolates that step as a
-single named hypothesis. Concretely: a sheaf of modules that is finite locally free of rank one
-is shown to be *locally* invertible, on a covering of the terminal object, with invertibility
-read on the restricted site in the sense of
-`AlgebraicGeometry.SheafOfModules.IsInvertible`. Going from there to invertibility on `(C, J)`
-is the descent step, and it is supplied here as the hypothesis
-`DCAG.InvertibleLocallyFree.InvertibleIsLocal`; see the implementation notes for why the route
-sketched in this file cannot discharge it.
-
-**That hypothesis is now proved, elsewhere.** `DCAG.SheafOfModules.invertibleIsLocal`
-(`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InvertibleLocalDual.lean`) proves
-`InvertibleIsLocal` on an arbitrary site at the module universe `max u v`, and
-`DCAG.SheafOfModules.invertibleIsLocal_opens`
-(`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InvertibleLocalSpace.lean`) specializes it to the
-site of opens of a topological space, where its sheafification hypotheses are automatic. Neither
-of those files can be imported here — they depend on the dual sheaf, which depends on this file
-— so the hypothesis stays in the statements below, but it is no longer open: pass
-`DCAG.SheafOfModules.invertibleIsLocal` for it.
-
-Along the way the trivial case is settled unconditionally and over the library class: the
-structure sheaf, viewed as a module over itself, is invertible, and so is anything isomorphic to
-it. These statements are stated against `AlgebraicGeometry.SheafOfModules.IsInvertible`.
+# Modules that are locally free of a fixed rank are finite locally free
 
 ## Main results
 
-* `DCAG.InvertibleLocallyFree.isInvertible_of_iso_unit` and
-  `DCAG.InvertibleLocallyFree.isInvertible_of_isTrivial`: a trivial sheaf of modules is
-  invertible. This is a statement about Tag 01CS, not about Tag 0B8M. That the structure sheaf
-  itself is invertible is `DCAG.SheafOfModules.isInvertible_unit` of
-  `library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/InvertibleRankOne.lean`, imported
-  here.
-* `InvertibleLocallyFree.isFiniteLocallyFree_of_isFiniteLocallyFreeOfRank` and
-  `InvertibleLocallyFree.finiteLocallyFree_isFiniteLocallyFree_of_isFiniteLocallyFreeOfRank`:
-  bridges from fixed rank to the two copies of finite local freeness that the repository carries,
-  so that the Tag 05P2 consequences hanging off
-  `DCAG.FiniteLocallyFree.IsFiniteLocallyFree` apply to a rank-one sheaf.
-* `InvertibleLocallyFree.isFiniteLocallyFreeOfRank_iff_invertible_isFiniteLocallyFreeOfRank`:
-  the two copies of fixed-rank finite local freeness in the repository agree.
-
-## Implementation notes
-
-**Which `IsFiniteLocallyFree` is used.** All results are stated over the library class
-`AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank`
-(`library/Preliminaries/SheavesOfModules/LocallyFree.lean`). It is the only rank-indexed one in a
-library namespace, it carries the Stacks attribute for Tag 01C6 (3), and it is the one
-`curveDegree` consumes. The repository has two further copies with the same body —
-`DCAG.SheafOfModules.Invertible.IsFiniteLocallyFreeOfRank` in the draft tree and the
-rank-unindexed `DCAG.FiniteLocallyFree.IsFiniteLocallyFree`, off which the Tag 05P2
-consequences hang. Both are reached from the library class by the bridges listed above, whose
-proofs are nothing but the anonymous constructor, so no content is lost by the choice.
-
-**Why the route through effective descent fails, and why clause 1 does not need it.**
-`InvertibleIsLocal` — local invertibility implies invertibility — cannot be proved the way this
-file's constructions suggest, namely by descending the equivalence. Every
-one of the three properties making a functor an equivalence descends only against effective
-descent for sheaves of modules: faithfulness and fullness need gluing of morphisms, essential
-surjectivity needs gluing of objects. Mathlib has the vocabulary for this,
-`CategoryTheory.Pseudofunctor.IsPrestack` and `CategoryTheory.Pseudofunctor.IsStack`, and
-instantiates it at no pseudofunctor at all; this repository instantiates it only over the
-category of schemes, and only for the Zariski topology —
-`DCAG.Descent.isPrestack_qcohPseudofunctor`
-and `DCAG.Descent.isPrestack_modulePullbackPseudofunctor` in
-`library/SchemeTheory/Descent/QuasiCoherent/ZariskiGluing.lean`, and
-`DCAG.Descent.isStack_qcohPseudofunctor` in
-`StacksFrontier/AlgebraicGeometry/Descent/QuasiCoherent/ZariskiStack.lean`. None of those transports
-to a general site: there is no pseudofunctor `X ↦ SheafOfModules (𝒪.over X)` anywhere, and the
-transport machinery of `library/Preliminaries/Stacks/Sites/Stack/` needs a comparison that does
-not exist here. So that route is a dead end — which is why `InvertibleIsLocal` is proved by a
-different one, the source's own, in
-`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InvertibleLocalDual.lean`: the dual sheaf is a
-global construction, so no object has to be glued, and all that descends is local bijectivity
-of the evaluation pairing. Nothing is descended as an equivalence anywhere in that proof.
-
-**Clause 1, however, does not go through it, and is proved unconditionally** in
-`library/Preliminaries/SheavesOfModules/InvertibleLocallyFree/DualBasis.lean`. The source's own
-route
-produces an inverse outright rather than gluing one: the inverse of `L` is the dual sheaf
-`L^∨ = SheafHom(L, 𝒪)`, which is a global construction, and the pairing `L^∨ ⊗ L ⟶ 𝒪` is
-inverted by sheafification because it is bijective on a covering. The dual sheaf, the pairing
-and the criterion `DCAG.SheafOfModules.isInvertible_of_dualBasisOne` are all in this
-repository already, over an arbitrary site, in
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/SheafHom.lean`; so is a monoidal
-structure on
-`SheafOfModules` over an arbitrary site, in
-`library/Preliminaries/ModulesOnSites/Sheaf/Monoidal.lean`. What was missing was only the
-conversion of a rank-one trivialization into the dual-basis data, and that is what `DualBasis.lean`
-supplies. The results in *this* file are therefore a second, independent partial route, kept
-because they are what makes invertibility on the restricted site expressible, not because
-clause 1 depends on them.
-
-It remains true that Mathlib itself has no monoidal structure on `SheafOfModules` and no
-comparison between the native left tensor actions on `(C, J)` and on `(Over X, J.over X)`; the
-presheaf-level half of such a comparison does exist, since
-`PresheafOfModules.pushforward₀OfCommRingCat` is monoidal, but the sheafification half is absent
-from Mathlib. The dual-sheaf proof of `InvertibleIsLocal` does not need the sheafification half:
-it compares the *presheaf*-level pairings and lets local bijectivity, not the tensor functor, do
-the descending.
-
-**Which clauses of Tag 0B8M are proved.** In *this file*, clause 1 only, and only modulo
-`InvertibleIsLocal`; clause 1 is proved unconditionally, by the dual-sheaf route and at the
-forced universe `w = max u v`, in
-`library/Preliminaries/SheavesOfModules/InvertibleLocallyFree/DualBasis.lean`, which is where the
-Tag 0B8M attribute sits.
-Clause 2, the converse under the hypothesis that the stalks of `O` are local rings, is untouched:
-it needs the finite presentation of an invertible module, which the Stacks proof takes from Tag
-0B8K. Clause 3 is a counterexample construction and is also untouched. No
-Stacks attribute for Tag 0B8M is attached anywhere in this file, because nothing here asserts a
-clause of it unconditionally.
-
-**Transparency gotchas.** `DCAG.SheafOfModules.TensorSheafification.structureSheaf` is a plain
-  `def`, so
-`(DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO).obj` is definitionally
-  `DCAG.ringPresheaf O`
-only at default transparency. The monoidal structure on presheaves of modules over the structure
-sheaf therefore has to be introduced by hand, with `change` followed by `infer_instance`, exactly
-as the library file does; `infer_instance` alone fails. The same `def` is what makes
-`structureSheaf_over` worth stating: the identification is a `rfl`, but it is not available to
-instance search, and without it the restricted sheaf of modules `L.over X` cannot be fed to
-`IsInvertible` on the restricted site. No transparency pragma is used; the `change` route
-suffices throughout, and no banned `backward.isDefEq.respectTransparency` escape was needed.
-
-**The `include` clauses.** `isSheaf_over` mentions the sheaf condition `hO` only in its proof, so
-`hO` has to be pulled in explicitly; the statement itself is about the restricted presheaf alone.
+* `DCAG.InvertibleLocallyFree.isFiniteLocallyFree_of_isFiniteLocallyFreeOfRank`: for the class
+  `AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree`.
+* `DCAG.InvertibleLocallyFree.finiteLocallyFree_isFiniteLocallyFree_of_isFiniteLocallyFreeOfRank`:
+  for `DCAG.FiniteLocallyFree.IsFiniteLocallyFree`.
 
 ## References
 
-* [Stacks Project, Tag 0B8M](https://stacks.math.columbia.edu/tag/0B8M)
-* [Stacks Project, Tag 01CS](https://stacks.math.columbia.edu/tag/01CS)
 * [Stacks Project, Tag 01C6](https://stacks.math.columbia.edu/tag/01C6)
-* [Stacks Project, Tag 0B8K](https://stacks.math.columbia.edu/tag/0B8K)
-* [Stacks Project, Tag 05NA](https://stacks.math.columbia.edu/tag/05NA)
 -/
 
 @[expose] public section
@@ -168,12 +42,6 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (hO : Presheaf.IsSheaf J (ringPresheaf O))
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-
-section Trivial
-
-variable [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
-
-end Trivial
 
 section Rank
 

@@ -14,12 +14,10 @@ import Preliminaries.Tags.EgaSgaAttribute
 # The graded pieces of a quasi-regular ideal are free on the monomials of their degree
 
 Let `R` be a commutative ring and `f : Fin c → R` a quasi-regular sequence generating the ideal
-`J`.  `DCAG.RingTheory.QuasiRegular.symPowEquivTcomp` identifies `J^n/J^{n+1}` with
-`Symⁿ_{R/J}(J/J²)`, and `J/J²` is free on the classes of the `f i`; so `J^n/J^{n+1}` is a free
-`R/J`-module on the monomials of degree `n` in `c` variables.  That is
-`DCAG.RingTheory.QuasiRegular.basisTcomp`.
+`J`.  Then `J^n/J^{n+1}` is `Symⁿ_{R/J}(J/J²)`, and `J/J²` is free on the classes of the `f i`; so
+`J^n/J^{n+1}` is a free `R/J`-module on the monomials of degree `n` in `c` variables.
 
-The rest of the file packages this for use where the quotient `J^n/J^{n+1}` is met not as a
+This file packages this for use where the quotient `J^n/J^{n+1}` is met not as a
 quotient but through a *presentation*: an additive surjection `g : J^n ↠ N` onto a module over a
 ring `S`, with kernel exactly `J^{n+1}` and semilinear over a surjection `ψ : R ↠ S` with kernel
 `J`.  This is exactly the shape of the local associated-graded presentations of the conormal

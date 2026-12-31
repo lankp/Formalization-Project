@@ -399,6 +399,43 @@ public theorem exists_targetSquares (F : FinitePartUniversalOpen G)
   obtain ⟨-, j₂, sq₂, hj₂⟩ := spec₂
   exact ⟨_, j₁, j₂, sq₁, sq₂, hj₁, hj₂⟩
 
+private theorem exists_lift_targetPair_iff_aux {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {F : FinitePartUniversalOpen G} {V : AlgebraicGeometry.BigFppfOver C S hS}
+    {k : yoneda.obj V ⟶ pullback F.targetPair.toBase.hom G.source.hom}
+    {q : FiniteOpenSubspace C S hS G.source (schemeSpace V)}
+    {j₁ : q.subspace.toFunctor ⟶ F.universalOpen.subspace.toFunctor}
+    {j₂ : q.subspace.toFunctor ⟶ F.targetPair.subspace.toFunctor}
+    (sq₁ : IsPullback (q.subspace.ι ≫ pullback.fst q.toBase.hom G.source.hom) j₁
+      ((k ≫ pullback.fst F.targetPair.toBase.hom G.source.hom) ≫ F.target.hom)
+      (F.universalOpen.subspace.ι ≫ pullback.fst F.universalOpen.toBase.hom G.source.hom))
+    (sq₂ : IsPullback (q.subspace.ι ≫ pullback.fst q.toBase.hom G.source.hom) j₂
+      (k ≫ pullback.fst F.targetPair.toBase.hom G.source.hom)
+      (F.targetPair.subspace.ι ≫ pullback.fst F.targetPair.toBase.hom G.source.hom))
+    (hj₁ : j₁ ≫ F.universalOpen.subspace.ι ≫ pullback.snd F.universalOpen.toBase.hom G.source.hom =
+      q.subspace.ι ≫ pullback.snd q.toBase.hom G.source.hom)
+    (hj₂ : j₂ ≫ F.targetPair.subspace.ι ≫ pullback.snd F.targetPair.toBase.hom G.source.hom =
+      q.subspace.ι ≫ pullback.snd q.toBase.hom G.source.hom) :
+    (∃ (m : yoneda.obj V ⟶ F.targetPair.subspace.toFunctor), m ≫ F.targetPair.subspace.ι = k) →
+      ∃ (n : yoneda.obj V ⟶ F.universalOpen.subspace.toFunctor),
+        n ≫ F.universalOpen.subspace.ι = k ≫ F.targetAmbientLift := by
+  rintro ⟨m, hm⟩
+  have hcond : 𝟙 (yoneda.obj V) ≫
+      (k ≫ pullback.fst F.targetPair.toBase.hom G.source.hom) =
+      m ≫ F.targetPair.subspace.ι ≫
+        pullback.fst F.targetPair.toBase.hom G.source.hom := by
+    rw [Category.id_comp, ← hm, Category.assoc]
+  have e₁ : sq₂.lift (𝟙 (yoneda.obj V)) m hcond ≫
+      q.subspace.ι ≫ pullback.fst q.toBase.hom G.source.hom = 𝟙 (yoneda.obj V) :=
+    sq₂.lift_fst _ _ _
+  have e₂ : sq₂.lift (𝟙 (yoneda.obj V)) m hcond ≫ j₂ = m := sq₂.lift_snd _ _ _
+  refine ⟨sq₂.lift (𝟙 (yoneda.obj V)) m hcond ≫ j₁, pullback.hom_ext ?_ ?_⟩
+  · rw [F.comp_targetAmbientLift_fst, Category.assoc, Category.assoc, ← sq₁.w]
+    exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) e₁).trans (Category.id_comp _))
+  · rw [F.comp_targetAmbientLift_snd]
+    simp only [Category.assoc]
+    rw [hj₁, ← hj₂, reassoc_of% e₂, reassoc_of% hm]
+
 /-- **A section of the twisted pair is a section of `Z_univ` at the target.** A morphism from a
 representable presheaf to the ambient fibre product of the twisted pair factors through the open
 subspace of that pair exactly when, read at the target, it factors through the universal open
@@ -413,22 +450,7 @@ public theorem exists_lift_targetPair_iff (F : FinitePartUniversalOpen G)
   obtain ⟨q, j₁, j₂, sq₁, sq₂, hj₁, hj₂⟩ := F.exists_targetSquares V
     (k ≫ pullback.fst F.targetPair.toBase.hom G.source.hom)
   constructor
-  · rintro ⟨m, hm⟩
-    have hcond : 𝟙 (yoneda.obj V) ≫
-        (k ≫ pullback.fst F.targetPair.toBase.hom G.source.hom) =
-        m ≫ F.targetPair.subspace.ι ≫
-          pullback.fst F.targetPair.toBase.hom G.source.hom := by
-      rw [Category.id_comp, ← hm, Category.assoc]
-    have e₁ : sq₂.lift (𝟙 (yoneda.obj V)) m hcond ≫
-        q.subspace.ι ≫ pullback.fst q.toBase.hom G.source.hom = 𝟙 (yoneda.obj V) :=
-      sq₂.lift_fst _ _ _
-    have e₂ : sq₂.lift (𝟙 (yoneda.obj V)) m hcond ≫ j₂ = m := sq₂.lift_snd _ _ _
-    refine ⟨sq₂.lift (𝟙 (yoneda.obj V)) m hcond ≫ j₁, pullback.hom_ext ?_ ?_⟩
-    · rw [F.comp_targetAmbientLift_fst, Category.assoc, Category.assoc, ← sq₁.w]
-      exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) e₁).trans (Category.id_comp _))
-    · rw [F.comp_targetAmbientLift_snd]
-      simp only [Category.assoc]
-      rw [hj₁, ← hj₂, reassoc_of% e₂, reassoc_of% hm]
+  · exact exists_lift_targetPair_iff_aux hS sq₁ sq₂ hj₁ hj₂
   · rintro ⟨n, hn⟩
     have hcond : 𝟙 (yoneda.obj V) ≫
         ((k ≫ pullback.fst F.targetPair.toBase.hom G.source.hom) ≫ F.target.hom) =
@@ -585,7 +607,6 @@ ambient fibre products of the base change along the source. -/
 public theorem targetPair_subspace_preimage (F : FinitePartUniversalOpen G) :
     F.targetPair.subspace =
       F.universalOpen.subspace.preimage (F.untwistAmbient ≫ F.baseChangeAmbient) := by
-  rw [Subfunctor.preimage_comp]
   rfl
 
 /-- The section of the ambient fibre product of the universal pair underlying the composition:
@@ -661,6 +682,37 @@ public theorem comp_composable_app (F : FinitePartUniversalOpen G)
   rw [hs, ht]
   exact congrArg (fun k => F.objectProjection.hom.app V (k.app V p)) F.comp_condition
 
+private theorem comp_arrowMap_app_aux {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {F : FinitePartUniversalOpen G} {V : (AlgebraicGeometry.BigFppfOver C S hS)ᵒᵖ}
+    {p : (AlgebraicGeometry.AlgebraicSpaces.fiberProduct C S hS F.source F.target).obj.obj V} :
+    let w := (untwistPair G F.arrowMap F.targetPair.toBase F.targetPair_toBase.symm).app V
+      (F.compTwistedSection.app V p)
+    F.arrowMap.hom.app V (F.comp.hom.app V p) = G.comp.hom.app V w := by
+  intro w
+  have h₁ : F.arrowMap.hom.app V (F.comp.hom.app V p) =
+      (pullback.snd F.universalOpen.toBase.hom G.source.hom).app V
+        (F.arrowsInclusion.app V (F.comp.hom.app V p)) :=
+    congrArg (fun k => k.app V (F.comp.hom.app V p)) F.arrowMap_hom_eq
+  have h₂ : F.arrowsInclusion.app V (F.comp.hom.app V p) = F.compAmbient.app V p :=
+    congrArg (fun k => k.app V p) F.comp_hom_comp_arrowsInclusion
+  have h₃ : (pullback.snd F.universalOpen.toBase.hom G.source.hom).app V
+      (F.compAmbient.app V p) = G.comp.hom.app V w := by
+    have e₁ : (pullback.snd F.universalOpen.toBase.hom G.source.hom).app V
+        (F.compAmbient.app V p) =
+        (pullback.snd (F.source ≫ F.universalOpen.toBase).hom G.source.hom).app V
+          (F.untwistAmbient.app V (F.compTwistedSection.app V p)) :=
+      congrArg (fun k => k.app V p)
+        (show F.compAmbient ≫ pullback.snd F.universalOpen.toBase.hom G.source.hom =
+            F.compTwistedSection ≫ F.untwistAmbient ≫
+              pullback.snd (F.source ≫ F.universalOpen.toBase).hom G.source.hom by
+          simp only [compAmbient, Category.assoc, F.baseChangeAmbient_snd])
+    have e₂ : (pullback.snd (F.source ≫ F.universalOpen.toBase).hom G.source.hom).app V
+        (F.untwistAmbient.app V (F.compTwistedSection.app V p)) = G.comp.hom.app V w :=
+      congrArg (fun k => k.app V (F.compTwistedSection.app V p)) F.untwistAmbient_snd
+    exact e₁.trans e₂
+  rw [h₁, h₂, h₃]
+
 /-- **The arrow of a composite is the composite of the arrows.** This is the compatibility of
 the composition of the finite part with the composition of the given groupoid, which is the
 condition on arrows of the canonical morphism of groupoids. -/
@@ -673,29 +725,8 @@ public theorem comp_arrowMap_app (F : FinitePartUniversalOpen G)
         (F.arrowMap.hom.app V (F.compSnd.app V p)) (F.comp_composable_app V p) := by
   set w := (untwistPair G F.arrowMap F.targetPair.toBase F.targetPair_toBase.symm).app V
     (F.compTwistedSection.app V p) with hw
-  have hamb : F.arrowMap.hom.app V (F.comp.hom.app V p) = G.comp.hom.app V w := by
-    have h₁ : F.arrowMap.hom.app V (F.comp.hom.app V p) =
-        (pullback.snd F.universalOpen.toBase.hom G.source.hom).app V
-          (F.arrowsInclusion.app V (F.comp.hom.app V p)) :=
-      congrArg (fun k => k.app V (F.comp.hom.app V p)) F.arrowMap_hom_eq
-    have h₂ : F.arrowsInclusion.app V (F.comp.hom.app V p) = F.compAmbient.app V p :=
-      congrArg (fun k => k.app V p) F.comp_hom_comp_arrowsInclusion
-    have h₃ : (pullback.snd F.universalOpen.toBase.hom G.source.hom).app V
-        (F.compAmbient.app V p) = G.comp.hom.app V w := by
-      have e₁ : (pullback.snd F.universalOpen.toBase.hom G.source.hom).app V
-          (F.compAmbient.app V p) =
-          (pullback.snd (F.source ≫ F.universalOpen.toBase).hom G.source.hom).app V
-            (F.untwistAmbient.app V (F.compTwistedSection.app V p)) :=
-        congrArg (fun k => k.app V p)
-          (show F.compAmbient ≫ pullback.snd F.universalOpen.toBase.hom G.source.hom =
-              F.compTwistedSection ≫ F.untwistAmbient ≫
-                pullback.snd (F.source ≫ F.universalOpen.toBase).hom G.source.hom by
-            simp only [compAmbient, Category.assoc, F.baseChangeAmbient_snd])
-      have e₂ : (pullback.snd (F.source ≫ F.universalOpen.toBase).hom G.source.hom).app V
-          (F.untwistAmbient.app V (F.compTwistedSection.app V p)) = G.comp.hom.app V w :=
-        congrArg (fun k => k.app V (F.compTwistedSection.app V p)) F.untwistAmbient_snd
-      exact e₁.trans e₂
-    rw [h₁, h₂, h₃]
+  have hamb : F.arrowMap.hom.app V (F.comp.hom.app V p) = G.comp.hom.app V w :=
+    comp_arrowMap_app_aux hS
   have hfst : (pullback.fst G.source.hom G.target.hom).app V w =
       F.arrowMap.hom.app V (F.compFst.app V p) := by
     have e₁ : (pullback.fst G.source.hom G.target.hom).app V w =
@@ -838,6 +869,51 @@ public theorem sourceUnitSection_comp_baseChangeAmbient (F : FinitePartUniversal
       F.unitAmbient_snd]
     rw [ObjectProperty.FullSubcategory.comp_hom, Category.assoc]
 
+private theorem inverseSection_comp_untwistPair_comp_aux {C : BigFppfSite} {S : Scheme}
+    (hS : C.Contains S) {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {F : FinitePartUniversalOpen G} {V : (BigFppfOver C S hS)ᵒᵖ} {y : F.arrows.obj.obj V}
+    (hfstP : (pullback.fst G.source.hom G.target.hom).app V
+      ((untwistPair G F.arrowMap F.targetPair.toBase F.targetPair_toBase.symm).app V
+      (F.inverseSection.app V y)) =
+      Deformation.inverseArrow G.toGroupoidInFunctors V (F.arrowMap.hom.app V y))
+    (hsndP : (pullback.snd G.source.hom G.target.hom).app V
+      ((untwistPair G F.arrowMap F.targetPair.toBase F.targetPair_toBase.symm).app V
+      (F.inverseSection.app V y)) = F.arrowMap.hom.app V y)
+    (hcond : (ConcreteCategory.hom (G.source.hom.app V))
+        ((ConcreteCategory.hom ((pullback.fst G.source.hom G.target.hom).app V))
+          ((ConcreteCategory.hom
+              ((untwistPair G F.arrowMap F.targetPair.toBase
+                    (Eq.symm (targetPair_toBase F))).app
+                V))
+            ((ConcreteCategory.hom (F.inverseSection.app V)) y))) =
+      (ConcreteCategory.hom (G.target.hom.app V))
+        ((ConcreteCategory.hom ((pullback.snd G.source.hom G.target.hom).app V))
+          ((ConcreteCategory.hom
+              ((untwistPair G F.arrowMap F.targetPair.toBase
+                    (Eq.symm (targetPair_toBase F))).app
+                V))
+            ((ConcreteCategory.hom (F.inverseSection.app V)) y)))) (hinv : G.source.hom.app V
+      (Deformation.inverseArrow G.toGroupoidInFunctors V (F.arrowMap.hom.app V y)) =
+      G.target.hom.app V (F.arrowMap.hom.app V y)) :
+    (ConcreteCategory.hom
+            ((F.inverseSection ≫
+                  untwistPair G F.arrowMap F.targetPair.toBase (Eq.symm (targetPair_toBase F)) ≫
+                    G.comp.hom).app
+              V)).toFun
+        y =
+      (ConcreteCategory.hom
+            (((F.source ≫ F.universalOpen.toBase).hom ≫ F.unit.hom).app V)).toFun
+        y := by
+  have hbase : (F.source ≫ F.universalOpen.toBase).hom.app V y =
+      G.source.hom.app V (F.arrowMap.hom.app V y) :=
+    (congrArg (fun k : F.arrows ⟶ G.objects => k.hom.app V y) F.arrowMap_comp_source').symm
+  change G.comp.hom.app V
+      ((untwistPair G F.arrowMap F.targetPair.toBase F.targetPair_toBase.symm).app V
+        (F.inverseSection.app V y)) =
+    F.unit.hom.app V ((F.source ≫ F.universalOpen.toBase).hom.app V y)
+  rw [comp_hom_app G V _ hcond, compose_congr G V _ _ _ _ hcond hinv hfstP hsndP,
+    compose_inverseArrow_app G V (F.arrowMap.hom.app V y) hinv, F.unit_identity, hbase]
+
 /-- **The cancellation `c(i(z), z) = e(u)`** on the sections of the arrow space of the finite
 part: composing the inverse of the tautological arrow with the tautological arrow returns the
 unit at the object part of a triple. -/
@@ -873,15 +949,7 @@ public theorem inverseSection_comp_untwistPair_comp (F : FinitePartUniversalOpen
       G.target.hom.app V (F.arrowMap.hom.app V y) := by
     rw [← hfstP, ← hsndP]
     exact hcond
-  have hbase : (F.source ≫ F.universalOpen.toBase).hom.app V y =
-      G.source.hom.app V (F.arrowMap.hom.app V y) :=
-    (congrArg (fun k : F.arrows ⟶ G.objects => k.hom.app V y) F.arrowMap_comp_source').symm
-  change G.comp.hom.app V
-      ((untwistPair G F.arrowMap F.targetPair.toBase F.targetPair_toBase.symm).app V
-        (F.inverseSection.app V y)) =
-    F.unit.hom.app V ((F.source ≫ F.universalOpen.toBase).hom.app V y)
-  rw [comp_hom_app G V _ hcond, compose_congr G V _ _ _ _ hcond hinv hfstP hsndP,
-    compose_inverseArrow_app G V (F.arrowMap.hom.app V y) hinv, F.unit_identity, hbase]
+  exact inverseSection_comp_untwistPair_comp_aux hS hfstP hsndP hcond hinv
 
 /-- Untwisting the inverse section gives the unit section of the base-changed pair: on sections
 this is the cancellation `c(i(z), z) = e(u)`. -/

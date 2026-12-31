@@ -150,51 +150,30 @@ noncomputable def baseScalar (R : Type u) [CommRing R]
       ext x
       exact ((f.val.app U).hom.map_smul _ x).symm }
 
+/-- Two elements of the center of the category of sheaves of modules are equal if they act equally
+on all sections. -/
+theorem catCenter_ext {X : Scheme.{u}} {s t : CatCenter (SheafOfModules.{u} X.ringCatSheaf)}
+    (h : ∀ M U x, ((s.app M).val.app U).hom x = ((t.app M).val.app U).hom x) : s = t :=
+  CatCenter.ext _ _ fun M ↦ SheafOfModules.hom_ext <| PresheafOfModules.hom_ext fun U ↦
+    ModuleCat.hom_ext <| LinearMap.ext (h M U)
+
 /-- The action of the base ring on the category of sheaves of modules. -/
 @[simps]
 noncomputable def baseRingToCenter (R : Type u) [CommRing R]
     (X : Over (Spec (.of R))) :
     R →+* CatCenter (SheafOfModules.{u} X.left.ringCatSheaf) where
   toFun := baseScalar R X
-  map_one' := by
-    apply CatCenter.ext
-    intro M
-    apply SheafOfModules.hom_ext
-    apply PresheafOfModules.hom_ext
-    intro U
-    apply ModuleCat.hom_ext
-    ext x
+  map_one' := catCenter_ext fun M U x ↦ by
     change baseRingToSections R X U 1 • x = x
     simp
-  map_mul' r s := by
-    apply CatCenter.ext
-    intro M
-    apply SheafOfModules.hom_ext
-    apply PresheafOfModules.hom_ext
-    intro U
-    apply ModuleCat.hom_ext
-    ext x
+  map_mul' r s := catCenter_ext fun M U x ↦ by
     change baseRingToSections R X U (r * s) • x =
       baseRingToSections R X U r • (baseRingToSections R X U s • x)
     simp [mul_smul]
-  map_zero' := by
-    apply CatCenter.ext
-    intro M
-    apply SheafOfModules.hom_ext
-    apply PresheafOfModules.hom_ext
-    intro U
-    apply ModuleCat.hom_ext
-    ext x
+  map_zero' := catCenter_ext fun M U x ↦ by
     change baseRingToSections R X U 0 • x = 0
     simp
-  map_add' r s := by
-    apply CatCenter.ext
-    intro M
-    apply SheafOfModules.hom_ext
-    apply PresheafOfModules.hom_ext
-    intro U
-    apply ModuleCat.hom_ext
-    ext x
+  map_add' r s := catCenter_ext fun M U x ↦ by
     change baseRingToSections R X U (r + s) • x =
       baseRingToSections R X U r • x + baseRingToSections R X U s • x
     simp [add_smul]

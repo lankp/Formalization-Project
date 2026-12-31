@@ -6,7 +6,6 @@ Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleMorphismConverse
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineQuadrupleRoundTrip
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.LaurentAlgebraCongr
@@ -42,6 +41,7 @@ strictly equivalent.
 @[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace Opposite
+open DCAG.SectionProduct (hStruct)
 open CategoryTheory.MonoidalCategory (tensorPow)
 open AlgebraicGeometry DCAG.RingedSpace
 open AlgebraicGeometry.Proj (degreeOpen)

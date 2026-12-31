@@ -72,6 +72,8 @@ private theorem exists_finset_fiber_containing_image
   refine ⟨Finset.univ.image l, fun a ↦ ⟨l a, Finset.mem_image.mpr ⟨a, by simp, rfl⟩, ?_⟩⟩
   exact (congrArg Subtype.val ((f.fiberHomeo y).apply_symm_apply ⟨g a, hg a⟩)).symm
 
+/-- If `T` is a point and `Z` an open subscheme of `T ×_Y X` finite over `T`, then the image of `Z`
+in `X` lies in a finite set of points of the fibre of `f` over the image of `T`. -/
 theorem exists_finset_fiber_containing_finite_open
     {X Y T : Scheme.{u}} (f : X ⟶ Y) (b : T ⟶ Y) [Subsingleton T]
     (t : T) (Z : (pullback b f).Opens)
@@ -93,6 +95,10 @@ theorem exists_finset_fiber_containing_finite_open
   exact exists_finset_fiber_containing_image (A := Z.toScheme) f (b t)
     (fun z : Z ↦ (Z.ι ≫ pullback.snd b f) z) hg
 
+/-- Let `f : X ⟶ Y` be separated and locally quasi-finite and `s` a finite set of points of the
+fibre over `y`. After an étale base change `U ⟶ Y` around `y`, the scheme `X ×_Y U` is covered by an
+open `W` that contains no point of `s` over the point of `U`, and finitely many disjoint opens that
+are finite over `U` with a single, purely inseparable point over it. -/
 theorem exists_etale_decomposition_of_locallyQuasiFinite
     {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f]
     [IsSeparated f] [LocallyQuasiFinite f] (y : Y) (s : Finset (f.fiber y)) :
@@ -152,6 +158,46 @@ private theorem exists_subset_eq_union_of_subsingleton
     obtain ⟨⟨y, hy, hyD⟩, hxD⟩ := Set.mem_iUnion.mp hi
     exact (hD i hxD hyD) ▸ hy
 
+private theorem spec_hom_ext_of_purelyInseparable_aux {X Y : Scheme.{u}} {f : X ⟶ Y} {x : X}
+    (hf : (f.residueFieldMap x).hom.IsPurelyInseparable) {K : Type u} [Field K]
+    {g₁ g₂ : Spec (.of K) ⟶ X} (h₁ : g₁ (IsLocalRing.closedPoint K) = x) (_hg : g₁ ≫ f = g₂ ≫ f)
+    (e : (g₁ ≫ f) (IsLocalRing.closedPoint K) = (g₂ ≫ f) (IsLocalRing.closedPoint K))
+    (h : Scheme.descResidueField (Scheme.stalkClosedPointTo (g₁ ≫ f)) =
+      (Scheme.residueFieldCongr e).hom ≫
+        Scheme.descResidueField (Scheme.stalkClosedPointTo (g₂ ≫ f)))
+    (he : g₁ (IsLocalRing.closedPoint K) = g₂ (IsLocalRing.closedPoint K))
+    (hsplit₁ : f.residueFieldMap (g₁ (IsLocalRing.closedPoint K)) ≫
+      Scheme.descResidueField (Scheme.stalkClosedPointTo g₁) =
+      Scheme.descResidueField (Scheme.stalkClosedPointTo (g₁ ≫ f)))
+    (hsplit₂ : (Y.residueFieldCongr e).hom ≫
+      Scheme.descResidueField (Scheme.stalkClosedPointTo (g₂ ≫ f)) =
+      (Y.residueFieldCongr e).hom ≫
+      f.residueFieldMap (g₂ (IsLocalRing.closedPoint K)) ≫
+      Scheme.descResidueField (Scheme.stalkClosedPointTo g₂)) :
+    (Scheme.SpecToEquivOfField K X) g₁ = (Scheme.SpecToEquivOfField K X) g₂ := by
+  have hmove : (Y.residueFieldCongr e).hom ≫
+      f.residueFieldMap (g₂ (IsLocalRing.closedPoint K)) ≫
+        Scheme.descResidueField (Scheme.stalkClosedPointTo g₂) =
+      f.residueFieldMap (g₁ (IsLocalRing.closedPoint K)) ≫
+        (X.residueFieldCongr he).hom ≫
+          Scheme.descResidueField (Scheme.stalkClosedPointTo g₂) :=
+    (Scheme.Hom.residueFieldMap_congr'_assoc he _).symm
+  have hkey : f.residueFieldMap (g₁ (IsLocalRing.closedPoint K)) ≫
+      Scheme.descResidueField (Scheme.stalkClosedPointTo g₁) =
+      f.residueFieldMap (g₁ (IsLocalRing.closedPoint K)) ≫
+        (X.residueFieldCongr he).hom ≫
+          Scheme.descResidueField (Scheme.stalkClosedPointTo g₂) :=
+    hsplit₁.trans (h.trans (hsplit₂.trans hmove))
+  rw [Scheme.SpecToEquivOfField_eq_iff]
+  have hfx : (f.residueFieldMap (g₁ (IsLocalRing.closedPoint K))).hom.IsPurelyInseparable :=
+    h₁.symm ▸ hf
+  algebraize [(f.residueFieldMap (g₁ (IsLocalRing.closedPoint K))).hom]
+  refine ⟨he, CommRingCat.hom_ext ?_⟩
+  exact IsPurelyInseparable.injective_comp_algebraMap
+    (Y.residueField (f (g₁ (IsLocalRing.closedPoint K))))
+    (X.residueField (g₁ (IsLocalRing.closedPoint K))) _
+    (CommRingCat.hom_ext_iff.mp hkey)
+
 private theorem spec_hom_ext_of_purelyInseparable
     {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X)
     (hf : (f.residueFieldMap x).hom.IsPurelyInseparable)
@@ -181,28 +227,7 @@ private theorem spec_hom_ext_of_purelyInseparable
           Scheme.descResidueField (Scheme.stalkClosedPointTo g₂) :=
     congrArg (fun t ↦ (Y.residueFieldCongr e).hom ≫ t)
       (Scheme.descResidueField_stalkClosedPointTo_comp f g₂)
-  have hmove : (Y.residueFieldCongr e).hom ≫
-      f.residueFieldMap (g₂ (IsLocalRing.closedPoint K)) ≫
-        Scheme.descResidueField (Scheme.stalkClosedPointTo g₂) =
-      f.residueFieldMap (g₁ (IsLocalRing.closedPoint K)) ≫
-        (X.residueFieldCongr he).hom ≫
-          Scheme.descResidueField (Scheme.stalkClosedPointTo g₂) :=
-    (Scheme.Hom.residueFieldMap_congr'_assoc he _).symm
-  have hkey : f.residueFieldMap (g₁ (IsLocalRing.closedPoint K)) ≫
-      Scheme.descResidueField (Scheme.stalkClosedPointTo g₁) =
-      f.residueFieldMap (g₁ (IsLocalRing.closedPoint K)) ≫
-        (X.residueFieldCongr he).hom ≫
-          Scheme.descResidueField (Scheme.stalkClosedPointTo g₂) :=
-    hsplit₁.trans (h.trans (hsplit₂.trans hmove))
-  rw [Scheme.SpecToEquivOfField_eq_iff]
-  have hfx : (f.residueFieldMap (g₁ (IsLocalRing.closedPoint K))).hom.IsPurelyInseparable :=
-    h₁.symm ▸ hf
-  algebraize [(f.residueFieldMap (g₁ (IsLocalRing.closedPoint K))).hom]
-  refine ⟨he, CommRingCat.hom_ext ?_⟩
-  exact IsPurelyInseparable.injective_comp_algebraMap
-    (Y.residueField (f (g₁ (IsLocalRing.closedPoint K))))
-    (X.residueField (g₁ (IsLocalRing.closedPoint K))) _
-    (CommRingCat.hom_ext_iff.mp hkey)
+  exact spec_hom_ext_of_purelyInseparable_aux hf h₁ hg e h he hsplit₁ hsplit₂
 
 private theorem subsingleton_pullback_of_singleton_purelyInseparable_fiber
     {X T Y : Scheme.{u}} (f : X ⟶ Y) (a : T ⟶ Y) [Subsingleton T]
@@ -238,6 +263,8 @@ private theorem subsingleton_pullback_of_singleton_fiber_residueFieldCongr
   apply subsingleton_pullback_of_singleton_purelyInseparable_fiber f a (f x) x ha hf
   simpa using hpure
 
+/-- If an open subscheme `D` is finite over the base, then so is its inverse image in a base change.
+-/
 theorem isFinite_preimage_open_of_isPullback
     {P A T U : Scheme.{u}} (k : P ⟶ A) (a : P ⟶ T) (b : A ⟶ U) (c : T ⟶ U)
     (sq : IsPullback k a b c) (D : A.Opens) (hD : IsFinite (D.ι ≫ b)) :
@@ -282,6 +309,41 @@ private theorem exists_subset_preimage_eq_of_singleton_purelyInseparable_fibers
     (fun i ↦ ((k ⁻¹ᵁ D i : P.Opens) : Set P)) hsub Z hZ
   exact ⟨J, SetLike.coe_injective (by simpa using hJ)⟩
 
+private theorem exists_subset_of_etale_decomposition_aux {X Y : Scheme.{u}} {f : X ⟶ Y} {y : Y}
+    {s : Finset (f.fiber y)} {U : EtaleNeighborhood Y y} {I : Type u}
+    {W : (Limits.pullback f U.toBase).Opens} {D : I → (Limits.pullback f U.toBase).Opens}
+    (hcover : ((W : Set (pullback f U.toBase : Scheme.{u})) ∪
+      ⋃ i, (D i : Set (pullback f U.toBase : Scheme.{u}))) = Set.univ)
+    (hW : ∀ w : W, (W.ι ≫ pullback.snd f U.toBase) w = U.point →
+      ∀ x ∈ s, (W.ι ≫ pullback.fst f U.toBase) w ≠ f.fiberι y x) {K : Type u} [Field K]
+    {b : Spec ↧K ⟶ Y} {Z : (Limits.pullback b f).Opens} (hZ : ∀ z : Z, ∃ x ∈ s,
+      (Z.ι ≫ pullback.snd b f) z = f.fiberι y x) {l : Spec ↧K ⟶ U.scheme}
+    {k : Limits.pullback b f ⟶ Limits.pullback f U.toBase}
+    (hkfst : k ≫ pullback.fst f U.toBase = pullback.snd b f)
+    (hksnd : k ≫ pullback.snd f U.toBase = pullback.fst b f ≫ l)
+    (hlpoint : ∀ (t : Spec (.of K)), l t = U.point) :
+    (Z : Set (pullback b f : Scheme.{u})) ⊆
+      ⋃ i, ((k ⁻¹ᵁ D i : (pullback b f).Opens) : Set (pullback b f : Scheme.{u})) := by
+  intro z hz
+  have hmem : k z ∈ (W : Set (pullback f U.toBase : Scheme.{u})) ∪
+      ⋃ i, (D i : Set (pullback f U.toBase : Scheme.{u})) := by rw [hcover]; trivial
+  rcases hmem with hw | hd
+  · obtain ⟨x, hx, hzx⟩ := hZ ⟨z, hz⟩
+    have hwpoint : (W.ι ≫ pullback.snd f U.toBase) ⟨k z, hw⟩ = U.point := by
+      change (k ≫ pullback.snd f U.toBase) z = U.point
+      rw [hksnd]
+      exact hlpoint _
+    refine (hW ⟨k z, hw⟩ hwpoint x hx ?_).elim
+    change (k ≫ pullback.fst f U.toBase) z = f.fiberι y x
+    rw [hkfst]
+    exact hzx
+  · obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hd
+    exact Set.mem_iUnion.mpr ⟨i, hi⟩
+
+/-- Let `U` be an étale neighbourhood of `y` with a decomposition of `X ×_Y U` as in
+`exists_etale_decomposition_of_locallyQuasiFinite`, and `b` a geometric point over `y`. Then `b`
+lifts to `U`, and an open of the fibre over `b` whose points lie over the finite set `s` is the
+inverse image of a union of the pieces `D i`. -/
 theorem exists_subset_of_etale_decomposition
     {X Y : Scheme.{u}} (f : X ⟶ Y) (y : Y) (s : Finset (f.fiber y))
     (U : EtaleNeighborhood Y y) {I : Type u}
@@ -321,22 +383,8 @@ theorem exists_subset_of_etale_decomposition
   have hlpoint (t : Spec (.of K)) : l t = U.point :=
     (congrArg l (Subsingleton.elim t default)).trans hlu
   have hZcover : (Z : Set (pullback b f : Scheme.{u})) ⊆
-      ⋃ i, ((k ⁻¹ᵁ D i : (pullback b f).Opens) : Set (pullback b f : Scheme.{u})) := by
-    intro z hz
-    have hmem : k z ∈ (W : Set (pullback f U.toBase : Scheme.{u})) ∪
-        ⋃ i, (D i : Set (pullback f U.toBase : Scheme.{u})) := by rw [hcover]; trivial
-    rcases hmem with hw | hd
-    · obtain ⟨x, hx, hzx⟩ := hZ ⟨z, hz⟩
-      have hwpoint : (W.ι ≫ pullback.snd f U.toBase) ⟨k z, hw⟩ = U.point := by
-        change (k ≫ pullback.snd f U.toBase) z = U.point
-        rw [hksnd]
-        exact hlpoint _
-      refine (hW ⟨k z, hw⟩ hwpoint x hx ?_).elim
-      change (k ≫ pullback.fst f U.toBase) z = f.fiberι y x
-      rw [hkfst]
-      exact hzx
-    · obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hd
-      exact Set.mem_iUnion.mpr ⟨i, hi⟩
+      ⋃ i, ((k ⁻¹ᵁ D i : (pullback b f).Opens) : Set (pullback b f : Scheme.{u})) :=
+    exists_subset_of_etale_decomposition_aux hcover hW hZ hkfst hksnd hlpoint
   obtain ⟨J, hJ⟩ := exists_subset_preimage_eq_of_singleton_purelyInseparable_fibers
     k (pullback.fst b f) (pullback.snd f U.toBase) l sq U.point hlpoint D hD Z hZcover
   exact ⟨l, k, J, hl, hlu, hkfst, hksnd, hJ⟩

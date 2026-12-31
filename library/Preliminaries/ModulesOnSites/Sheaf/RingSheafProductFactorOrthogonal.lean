@@ -34,8 +34,8 @@ theorem restrictScalars_smul_eq_self {A B : RingCat.{w}} (f : A ⟶ B)
 theorem _root_.ModuleCat.restrictScalars.smul_eq_zero_of_map_eq_zero {R : Type*}
     {S : Type*} [Ring R] [Ring S] (f : R →+* S) {M : ModuleCat S} (r : R) (hr : f r = 0)
     (m : (ModuleCat.restrictScalars f).obj M) : r • m = 0 := by
-  rw [ModuleCat.restrictScalars.smul_def, hr, zero_smul]
-  rfl
+  rw [ModuleCat.restrictScalars.smul_def, hr]
+  exact (zero_smul ..)
 
 /-- If `e` acts as the identity on `M` and as zero on `N`, then `M ⊗ N = 0`. -/
 theorem subsingleton_tensorProduct_of_smul {A : Type*} [CommRing A]

@@ -10,7 +10,6 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.MoreMorphisms.SteinFactorization.NormalBase
 public import Preliminaries.CohomologyOfSheaves.Sheaves.ClosedImmersion.AbelianCohomology
 public import Preliminaries.CommutativeAlgebra.Category.Ring.UnitsFunctor
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.TensorAndDuals.InternalHom
 public import Preliminaries.SheavesOfModules.TensorProductSections
 public import SchemeTheory.AlgebraicCurves.GlueingSquishing.GlueingPicardSequence

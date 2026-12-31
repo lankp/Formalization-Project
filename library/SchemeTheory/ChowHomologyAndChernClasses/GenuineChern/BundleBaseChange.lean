@@ -240,6 +240,30 @@ theorem baseChangeGradedHom_of (W : X.AffineZariskiSite) (W' : X'.AffineZariskiS
       (s' := symSituation E') g (DCAG.RelativeProj.symmetricSituationPullbackHom g E E' hE)
       W.toOpens W'.toOpens h n a)).trans (situationSectionRingHomInv_of E' hqc' W'.toOpens _)
 
+private theorem map_presentationInv_comp_map (W : X.AffineZariskiSite) (W' : X'.AffineZariskiSite)
+    (h : W'.toOpens ≤ g ⁻¹ᵁ W.toOpens) :
+    let φ := DCAG.RelativeProj.Situation.gradedBaseChange (s := symSituation E)
+      (s' := symSituation E') g (DCAG.RelativeProj.symmetricSituationPullbackHom g E E' hE)
+      W.toOpens W'.toOpens h
+    ∀ hφ, AlgebraicGeometry.Proj.map (baseChangeGradedHom g E hqc E' hqc' hE W W' h)
+        (irrelevant_le_baseChangeGradedHom g E hqc E' hqc' hE W W' h) =
+      AlgebraicGeometry.Proj.map (presentationInv E' hqc' W')
+          (DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (presentation_hnm E' hqc' W')) ≫
+        AlgebraicGeometry.Proj.map φ hφ ≫
+          AlgebraicGeometry.Proj.map (situationGradedHom E hqc W.toOpens)
+            (DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (presentation_hmn E hqc W)) := by
+  intro φ hφ
+  have e4 := AlgebraicGeometry.Proj.map_comp (φ.comp (situationGradedHom E hqc W.toOpens))
+    (presentationInv E' hqc' W') (HomogeneousIdeal.irrelevant_le_map_comp
+      (DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (presentation_hmn E hqc W))
+      hφ)
+    (DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (presentation_hnm E' hqc' W'))
+  have e5 := AlgebraicGeometry.Proj.map_comp (situationGradedHom E hqc W.toOpens) φ
+    (DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (presentation_hmn E hqc W))
+    hφ
+  exact e4.trans (congrArg (fun k ↦ AlgebraicGeometry.Proj.map (presentationInv E' hqc' W') _ ≫ k)
+    e5)
+
 /-- The base-change morphism on charts: over affine opens `W' ⊆ g⁻¹W` it is `Proj` of the graded
 ring map of sections followed by the chart over `W`. -/
 theorem chart_baseChangeHom (W : X.AffineZariskiSite) (W' : X'.AffineZariskiSite)
@@ -268,14 +292,7 @@ theorem chart_baseChangeHom (W : X.AffineZariskiSite) (W' : X'.AffineZariskiSite
     (presentationIso E hqc).inv) (chart_presentationIso_hom E' hqc' W')
   have e2 := congrArg (fun k ↦ k ≫ (presentationIso E hqc).inv) h2
   have e3 := relativeProjChart_presentationIso_inv E hqc W
-  have e4 := AlgebraicGeometry.Proj.map_comp (φ.comp (situationGradedHom E hqc W.toOpens))
-    (presentationInv E' hqc' W') (HomogeneousIdeal.irrelevant_le_map_comp
-      (DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (presentation_hmn E hqc W))
-      hφ)
-    (DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (presentation_hnm E' hqc' W'))
-  have e5 := AlgebraicGeometry.Proj.map_comp (situationGradedHom E hqc W.toOpens) φ
-    (DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (presentation_hmn E hqc W))
-    hφ
+  have e4 := map_presentationInv_comp_map g E hqc E' hqc' hE W W' h hφ
   simp only [Category.assoc] at e1 e2 e3
   refine e1.trans ?_
   refine (congrArg (fun k ↦ AlgebraicGeometry.Proj.map (presentationInv E' hqc' W') _ ≫ k)
@@ -284,8 +301,7 @@ theorem chart_baseChangeHom (W : X.AffineZariskiSite) (W' : X'.AffineZariskiSite
     AlgebraicGeometry.Proj.map φ _ ≫ k) e3).trans ?_
   refine Eq.trans ?_ (congrArg (fun k ↦
       k ≫ chart (situationSheafGradedAlgebra E hqc).toGradedAlgebra W)
-    (e4.trans (congrArg (fun k ↦ AlgebraicGeometry.Proj.map (presentationInv E' hqc' W') _ ≫ k)
-      e5))).symm
+    e4).symm
   exact ((Category.assoc _ _ _).trans (congrArg (fun k ↦ _ ≫ k) (Category.assoc _ _ _))).symm
 
 omit [E.IsQuasicoherent] [E'.IsQuasicoherent] in

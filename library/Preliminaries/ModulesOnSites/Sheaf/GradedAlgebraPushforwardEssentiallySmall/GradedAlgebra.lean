@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPushforwardEssentiallySmall/GradedAlgebra.lean
+StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPushforwardEssentiallySmall/
+GradedAlgebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
 this library needs; names of modules, docstrings.
@@ -149,8 +150,8 @@ private lemma pushedUnitSection_apply
   change (transposedSectionEquiv f U _
     ((f.toToposHom.pushforward.map (unitSheafMap A)).hom.app U
       ((pushforwardTerminalIso f).inv.hom.app U terminalElement))).hom.app V element = _
-  rw [transposedSectionEquiv_comp, sheaf_comp_apply]
-  rfl
+  rw [transposedSectionEquiv_comp]
+  exact sheaf_comp_apply ..
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}] in
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -237,8 +238,8 @@ theorem isPushforwardGradedAlgebra_pushforwardGradedAlgebra
     · change (pushforwardUnitMap f A ≫
         (pushedPieceUnderlyingIso f (A.piece 0)).inv) ≫
         (pushedPieceUnderlyingIso f (A.piece 0)).hom = _
-      rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-      rfl
+      exact (Category.assoc _ _ _).trans
+        ((congrArg _ (Iso.inv_hom_id _)).trans (Category.comp_id _))
 
 /-! ### The direct image of graded algebras as a functor -/
 

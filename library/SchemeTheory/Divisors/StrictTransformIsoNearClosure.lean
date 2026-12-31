@@ -15,8 +15,7 @@ public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.OpcyclesFiniteP
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedPullback
 public import Preliminaries.DerivedCategories.AdjointsForExactFunctors
 public import Preliminaries.DerivedCategories.Duality.QuasiCoherentPushforwardAdjoint
-public import Preliminaries.ModulesOnSites.Sheaf.EtaSheafFunctor
-public import Preliminaries.ModulesOnSites.Sheaf.FlatIdealTorsionFree
+public import Preliminaries.ModulesOnSites.Sheaf.FlatOpenRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType

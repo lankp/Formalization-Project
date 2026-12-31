@@ -7,7 +7,6 @@ this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Topology.Specialization.Lifting
 public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
 public import SchemeTheory.PropertiesOfSchemes.AffineNonvanishing.Basic

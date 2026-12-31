@@ -88,13 +88,11 @@ theorem unitScalar_add (r s : Γ(X, ⊤)) : unitScalar (r + s) = unitScalar r + 
 
 theorem unitScalar_one : unitScalar (1 : Γ(X, ⊤)) = 𝟙 _ := by
   apply unitModule_end_ext
-  rw [unitScalar_app_one]
-  rfl
+  exact unitScalar_app_one 1
 
 theorem unitScalar_zero : unitScalar (0 : Γ(X, ⊤)) = 0 := by
   apply unitModule_end_ext
-  rw [unitScalar_app_one]
-  rfl
+  exact unitScalar_app_one 0
 
 theorem unitScalar_neg (r : Γ(X, ⊤)) : unitScalar (-r) = -unitScalar r := by
   rw [eq_neg_iff_add_eq_zero, ← unitScalar_add, neg_add_cancel, unitScalar_zero]

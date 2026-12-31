@@ -78,7 +78,6 @@ open DCAG.AlgebraicSpace DCAG.RelativelyPerfect
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -92,7 +91,7 @@ theorem isZero_sheafHomObj_right {X : AlgebraicSpaces B S hS} (P : D B S hS X)
 /-- A zero object of `D(X)` is bounded pseudo-coherent. -/
 theorem isBoundedPseudoCoherent_of_isZero {X : AlgebraicSpaces B S hS} {E : D B S hS X}
     (hE : IsZero E) : IsBoundedPseudoCoherent E :=
-  ⟨(Dbqc_of_isZero hE).1, IsPseudoCoherent_of_isZero hE⟩
+  ⟨(dbqc_of_isZero hE).1, isPseudoCoherent_of_isZero hE⟩
 
 /-- **Non-vacuity of Definition 8.1**: `0` is derived `0`-reflexive, on every algebraic space. -/
 theorem isDerivedReflexive_zero (X : AlgebraicSpaces B S hS) :
@@ -113,8 +112,8 @@ theorem tfae_isDerivedReflexive_pull_hypotheses_satisfiable
       DbCoh (AlgebraicSpace.baseSpace B S hS) 0 ∧ IsBoundedPseudoCoherent
         (0 : D B S hS (AlgebraicSpace.baseSpace B S hS)) ∧
       IsBoundedPseudoCoherent (sheafHomObj (0 : D B S hS (AlgebraicSpace.baseSpace B S hS)) 0) :=
-  ⟨isNoetherianSpace_baseSpace B S hS, DbCoh_of_isZero (isZero_zero _),
-    DbCoh_of_isZero (isZero_zero _), isBoundedPseudoCoherent_of_isZero (isZero_zero _),
+  ⟨isNoetherianSpace_baseSpace B S hS, dbCoh_of_isZero (isZero_zero _),
+    dbCoh_of_isZero (isZero_zero _), isBoundedPseudoCoherent_of_isZero (isZero_zero _),
     isBoundedPseudoCoherent_of_isZero (isZero_sheafHomObj_right _ (isZero_zero _))⟩
 
 variable (B S hS) in
@@ -131,7 +130,7 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_hypotheses_satisfiabl
   ⟨(nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS).1,
     (nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS).2.1,
     (nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS).2.2,
-    isRelativelyPerfect_of_isZero _ (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _)⟩
+    isRelativelyPerfect_of_isZero _ (isZero_zero _), isPseudoCoherent_of_isZero (isZero_zero _)⟩
 
 variable (B S hS) in
 /-- **The hypotheses of Example 8.4 are jointly satisfiable**

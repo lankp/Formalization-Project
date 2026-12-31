@@ -9,6 +9,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Preliminaries.SheavesOfModules.FiniteType
+public import SchemeTheory.MorphismsOfSchemes.Support.Pullback
 
 /-!
 # Pullback of modules of finite type
@@ -37,13 +38,6 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 Tag 01B6]). -/
 lemma isFiniteType_pullback (M : Y.Modules) (hM : M.IsFiniteType) :
     ((Scheme.Modules.pullback f).obj M).IsFiniteType :=
-  @AlgebraicGeometry.SheafOfModules.pullback_isFiniteType
-    X.toLocallyRingedSpace.toRingedSpace Y.toLocallyRingedSpace.toRingedSpace
-    f.toLRSHom.toShHom M hM
-
-/-- The pullback of a module of finite type is of finite type. -/
-instance instIsFiniteTypePullbackObj (M : Y.Modules) [h : M.IsFiniteType] :
-    ((Scheme.Modules.pullback f).obj M).IsFiniteType :=
-  isFiniteType_pullback f M h
+  Scheme.Modules.instIsFiniteTypePullbackObj f M
 
 end DCAG.Modules

@@ -7,7 +7,6 @@ this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingHomEquivNaturality
 public import Preliminaries.CohomologyOnSites.Perfect.EssentiallySmallDerivedDual
 public import Preliminaries.CohomologyOnSites.Perfect.EssentiallySmallTensorPerfect
@@ -157,6 +156,29 @@ attribute [local instance] continuous_equivSmallModel_symm_functor
   smallModelRingedSiteSheafTensorAdditive smallModelRingedSiteSheafTensorObjAdditive
   smallModelRingedSiteHasMapBifunctor
 
+/-- Restriction to the small model is compatible with the total tensor complex of a K-flat complex
+and `L`. -/
+def smallModelKFlatTensorComplexIso
+    (L : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    let R := DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.reindexMod (smallTopology X)
+      (equivSmallModel.{u} X.C).symm X.O
+    let Φc := R.functor.mapHomologicalComplex (ComplexShape.up ℤ)
+    (DCAG.SheafOfModules.kFlatComplexes X).ι ⋙
+        (DCAG.SheafOfModules.Tensor.tensorComplex X.O).flip.obj L ⋙ Φc ≅
+      (DCAG.SheafOfModules.kFlatComplexes X).ι ⋙ Φc ⋙
+        (DCAG.SheafOfModules.Tensor.tensorComplex
+          (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O).flip.obj (Φc.obj L) :=
+  NatIso.ofComponents (fun A =>
+    DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.reindexModTensorComplexIso
+      (smallTopology X) (equivSmallModel.{u} X.C).symm X.O A.obj L)
+    (fun f => by
+      open DCAG.SheafOfModules.SiteEquivalenceDerivedTensor in
+      have h := reindexModTensorComplexIso_hom_naturality_left
+        (smallTopology X) (equivSmallModel.{u} X.C).symm X.O f.hom L
+      refine Eq.trans ?_ (h.trans ?_)
+      · rfl
+      · rfl)
+
 /-- The restriction of the derived tensor product with a fixed complex `L`, on K-flat first
 factors: `Φ(A ⊗^𝐋 L) ≅ Φ A ⊗^𝐋 Φ L` for `A` K-flat, naturally in `A`. -/
 def smallModelKFlatTensorRightIso
@@ -179,25 +201,10 @@ def smallModelKFlatTensorRightIso
     ObjectProperty.lift _ ((DCAG.SheafOfModules.kFlatComplexes X).ι ⋙ Φc) fun A =>
       DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.kFlat_reindexMod_map (smallTopology X)
         (equivSmallModel.{u} X.C).symm X.O A.obj A.2
-  let e3 : (DCAG.SheafOfModules.kFlatComplexes X).ι ⋙
-        (DCAG.SheafOfModules.Tensor.tensorComplex X.O).flip.obj L ⋙ Φc ≅
-      (DCAG.SheafOfModules.kFlatComplexes X).ι ⋙ Φc ⋙
-        (DCAG.SheafOfModules.Tensor.tensorComplex
-          (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O).flip.obj (Φc.obj L) :=
-    NatIso.ofComponents (fun A =>
-      DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.reindexModTensorComplexIso
-        (smallTopology X) (equivSmallModel.{u} X.C).symm X.O A.obj L)
-      (fun f => by
-        open DCAG.SheafOfModules.SiteEquivalenceDerivedTensor in
-        have h := reindexModTensorComplexIso_hom_naturality_left
-          (smallTopology X) (equivSmallModel.{u} X.C).symm X.O f.hom L
-        refine Eq.trans ?_ (h.trans ?_)
-        · rfl
-        · rfl)
   Functor.isoWhiskerRight (kFlatComplexQTensorRightIso X L) _ ≪≫
     Functor.isoWhiskerLeft ((DCAG.SheafOfModules.kFlatComplexes X).ι ⋙
       (DCAG.SheafOfModules.Tensor.tensorComplex X.O).flip.obj L) fac.symm ≪≫
-    Functor.isoWhiskerRight e3 DerivedCategory.Q ≪≫
+    Functor.isoWhiskerRight (smallModelKFlatTensorComplexIso X L) DerivedCategory.Q ≪≫
     (Functor.isoWhiskerLeft Lift (kFlatComplexQTensorRightIso
       (AlgebraicGeometry.RingedSite.denseRestrictSmall X) (Φc.obj L))).symm ≪≫
     Functor.isoWhiskerRight (Functor.isoWhiskerLeft (DCAG.SheafOfModules.kFlatComplexes X).ι fac)

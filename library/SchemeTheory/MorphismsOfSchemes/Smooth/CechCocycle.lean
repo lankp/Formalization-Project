@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Smooth/CechCocycle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: names of modules; proofs.
 -/
 module
 
@@ -182,37 +182,6 @@ theorem liftDiffDerivation_spec_restrict_chart [LocallyOfFinitePresentation f]
   have hV'' : (⊤ : ((T'.basicOpen c' : T'.Opens) : Scheme.{u}).Opens)
       ≤ ((T'.basicOpen c').ι ≫ h) ⁻¹ᵁ V := fun x _ ↦
     hV' (Set.mem_univ (⟨x.1, hcc' x.2⟩ : ((T'.basicOpen c : T'.Opens) : Scheme.{u})))
-  let := algebraAppLE f hWV
-  let := algebraAppLE f hW₂V₂
-  let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c))
-  let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c'))
-  let := isAffine_preimage_of_isAffine hi (T'.basicOpen c)
-  let := isAffine_preimage_of_isAffine hi (T'.basicOpen c')
-  let := moduleOfOpensAppTop (i ⁻¹ᵁ T'.basicOpen c)
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := moduleOfOpensAppTop (i ⁻¹ᵁ T'.basicOpen c')
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := moduleOfAppLE ((i ⁻¹ᵁ T'.basicOpen c).ι ≫ a) hUWt
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := moduleOfAppLE ((i ⁻¹ᵁ T'.basicOpen c').ι ≫ a) hUWt''
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := moduleOfAppLE ((i ⁻¹ᵁ T'.basicOpen c').ι ≫ a) hUWt₂'
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := moduleOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c).ι ≫ a) hWV hUWt
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := moduleOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c').ι ≫ a) hWV hUWt''
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := moduleOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c').ι ≫ a) hW₂V₂ hUWt₂'
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := isScalarTowerOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c).ι ≫ a) hWV hUWt
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := isScalarTowerOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c').ι ≫ a) hWV hUWt''
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := isScalarTowerOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen c').ι ≫ a) hW₂V₂ hUWt₂'
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c) (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c') (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := moduleOfLE (pullbackCotangentSheaf f a) hpre
   have hstep : ∀ (W' : X.Opens) (e : i ⁻¹ᵁ T'.basicOpen c ≤ a ⁻¹ᵁ W')
       (e' : i ⁻¹ᵁ T'.basicOpen c' ≤ a ⁻¹ᵁ W') (y : Γ(X, W')),
       ψ (pullbackD f a W' e' y) = conormalResLE hi hcc' (θ (pullbackD f a W' e y)) :=
@@ -373,9 +342,8 @@ variable {X S T T' : Scheme.{u}} (f : X ⟶ S) {V : S.Opens} {W : X.Opens} [IsAf
   {b₁ b₂ b₃ : T' ⟶ X}
 
 /-- **The cocycle identity for the differences of solutions of a lifting problem, on values.**
-This is `DCAG.Smooth.liftDiffDerivation_add` evaluated at a section, which is the form the Čech
-computation uses: the three differences are compared as elements of the conormal module rather
-than as derivations. -/
+The three differences are compared as elements of the conormal module, the form the Čech computation
+uses. -/
 theorem liftDiffDerivation_add_apply (hcomm : a ≫ f = i ≫ h) (hb₁f : b₁ ≫ f = h)
     (hb₂f : b₂ ≫ f = h) (hb₃f : b₃ ≫ f = h) (hb₁a : i ≫ b₁ = a) (hb₂a : i ≫ b₂ = a)
     (hb₃a : i ≫ b₃ = a) (hb₁ : (⊤ : T'.Opens) ≤ b₁ ⁻¹ᵁ W) (hb₂ : (⊤ : T'.Opens) ≤ b₂ ⁻¹ᵁ W)

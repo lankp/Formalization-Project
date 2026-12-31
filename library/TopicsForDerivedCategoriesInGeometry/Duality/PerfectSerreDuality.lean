@@ -52,7 +52,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace DCAG.Duality
 
@@ -230,7 +229,7 @@ theorem bijective_perfTrace_comp (hQ : Dqc X Q) :
   intro t ht
   refine (congrArg Function.Bijective (funext fun g ↦ LinearMap.ext fun s ↦ ?_)).mpr
     ((homLinearEquivSheafHom k p h P Q).dualMap.bijective.comp
-      ((ht _ (sheafHomObj_mem_Dqc_of_perfect hP hQ)).comp
+      ((ht _ (dqc_sheafHomObj_of_perf hP hQ)).comp
         (homEquivSheafHomTensor P Q ω hP).symm.bijective))
   exact perfTrace_comp hP t s g
 

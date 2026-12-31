@@ -17,7 +17,6 @@ public import Preliminaries.DerivedCategories.DerivedCategory.InverseLimitHelper
 public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
 public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
 public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction

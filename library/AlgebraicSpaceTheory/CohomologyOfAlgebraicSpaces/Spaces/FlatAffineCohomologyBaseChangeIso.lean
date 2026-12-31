@@ -31,7 +31,6 @@ open DCAG.SheafOfModules.Tensor (ringSheaf)
 open DCAG.Cohomology.SiteModules
 open DCAG.FlatDevissage
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
 
 universe v w u
@@ -129,18 +128,14 @@ def affineCohomologyBaseChangeIso
   have hY : IsAffineSpace B S hS D.Y.1 := isAffineSpace_of_isIso_chart B S hS D.Y V₀
   have hY' : IsAffineSpace B S hS D.Y'.1 := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
   have hg' : yoneda.relativelyRepresentable D.g'.hom := D.relativelyRepresentable_g' hY hY'
-  have hXqc : IsQuasiCompactSpace B S hS D.X.1 :=
-    isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS D.f.hom hY hqc
+  have hXqc := isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS D.f.hom hY hqc
   have hXqs : IsAbsolutelyQuasiSeparated B S hS D.X.1 :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated_of_isAffineSpace B S hS D.f.hom
       D.X.property hY hqs
   haveI := D.flat_baseModule hg V₀ V₀'
-  haveI : IsIso ((cohomologyTensorComparison B S hS D.f hV₀ hXqc hXqs D.F i).app
-      (D.baseModule V₀ V₀')) :=
-    isIso_cohomologyTensorComparison_app_of_flat B S hS D.f hV₀ hXqc hXqs D.F i
-      (D.baseModule V₀ V₀')
-  exact
-    tensorLeftObjIso (cohomologyTensorFunctorUnitIso B S hS D.f hV₀ D.F i).symm
+  haveI := isIso_cohomologyTensorComparison_app_of_flat B S hS D.f hV₀ hXqc hXqs D.F i
+    (D.baseModule V₀ V₀')
+  exact tensorLeftObjIso (cohomologyTensorFunctorUnitIso B S hS D.f hV₀ D.F i).symm
         (D.baseModule V₀ V₀') ≪≫
       asIso ((cohomologyTensorComparison B S hS D.f hV₀ hXqc hXqs D.F i).app
         (D.baseModule V₀ V₀')) ≪≫

@@ -7,7 +7,6 @@ this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
 public import SchemeTheory.TopologiesOnSchemes.Fppf
 public import SchemeTheory.Schemes.ResidueFieldMapFromSpec

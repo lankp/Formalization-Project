@@ -122,26 +122,66 @@ end AlgebraicGeometry.Space
 namespace DCAG.Groupoids.GroupoidScheme
 
 open AlgebraicGeometry.Space AlgebraicGeometry.GroupoidInAlgebraicSpaces in
+/-- The source of the realization of a groupoid scheme with flat source is flat. -/
+private theorem isFlat_realization_source {T : Scheme.{u}}
+    (G : GroupoidScheme T) (C : AlgebraicGeometry.BigFppfSite.{u})
+    (hS : C.Contains T) (hU : C.Contains G.objects.left) (hR : C.Contains G.arrows.left)
+    (hP : C.Contains (pullback G.source G.target).left)
+    (hflat : AlgebraicGeometry.Flat G.source.left) :
+    AlgebraicGeometry.Space.IsFlat C T hS (G.realization C hS hU hR hP).source.hom := by
+  rw [G.realization_source C hS hU hR hP]
+  refine isFlat_yoneda_map C T hS _ ?_
+  rw [toScheme_map_schemeSiteMap_eq]
+  exact hflat
+
+open AlgebraicGeometry.Space AlgebraicGeometry.GroupoidInAlgebraicSpaces in
+/-- The source of the realization of a groupoid scheme with source locally of finite presentation is
+locally of finite presentation. -/
+private theorem isLocallyOfFinitePresentation_realization_source {T : Scheme.{u}}
+    (G : GroupoidScheme T) (C : AlgebraicGeometry.BigFppfSite.{u})
+    (hS : C.Contains T) (hU : C.Contains G.objects.left) (hR : C.Contains G.arrows.left)
+    (hP : C.Contains (pullback G.source G.target).left)
+    (hfp : AlgebraicGeometry.LocallyOfFinitePresentation G.source.left) :
+    IsLocallyOfFinitePresentation C T hS (G.realization C hS hU hR hP).source.hom := by
+  rw [G.realization_source C hS hU hR hP]
+  refine isLocallyOfFinitePresentation_yoneda_map C T hS _ ?_
+  rw [toScheme_map_schemeSiteMap_eq]
+  exact hfp
+
+open AlgebraicGeometry.Space AlgebraicGeometry.GroupoidInAlgebraicSpaces in
+/-- The objects of the finite part of the realization are representable. -/
+private theorem isRepresentable_realizationFinitePart_objects {T : Scheme.{u}}
+    (G : GroupoidScheme T) [AlgebraicGeometry.IsSeparated G.source.left]
+    [AlgebraicGeometry.IsSeparated G.target.left] [LocallyOfFiniteType G.source.left]
+    [LocallyOfFiniteType G.target.left] (C : AlgebraicGeometry.BigFppfSite.{u})
+    (hS : C.Contains T) (hU : C.Contains G.objects.left) (hR : C.Contains G.arrows.left)
+    (hP : C.Contains (pullback G.source G.target).left)
+    (hflat : AlgebraicGeometry.Flat G.source.left)
+    (hfp : AlgebraicGeometry.LocallyOfFinitePresentation G.source.left) :
+    (realizationFinitePart G C hS hU hR hP).objects.obj.IsRepresentable := by
+  have hrep : (finitePartWithSection C T hS (G.realization C hS hU hR hP).source
+      (realizationFinitePart G C hS hU hR hP).unit
+      (realizationFinitePart G C hS hU hR
+        hP).unit_source).toSubfunctor.toFunctor.IsRepresentable :=
+    isRepresentable_finitePartWithSection C T hS _ (realizationFinitePart G C hS hU hR hP).unit
+      (realizationFinitePart G C hS hU hR hP).unit_source
+      (isSeparated_realization_source G C hS hU hR hP)
+      (isFlat_realization_source G C hS hU hR hP hflat)
+      (isLocallyOfFinitePresentation_realization_source G C hS hU hR hP hfp)
+      (inferInstanceAs (yoneda.obj (schemeSiteObject C hS hU)).IsRepresentable)
+  exact Functor.IsRepresentable.mk' ((finitePartWithSection C T hS
+    (G.realization C hS hU hR hP).source (realizationFinitePart G C hS hU hR hP).unit
+    (realizationFinitePart G C hS hU hR hP).unit_source).toSubfunctor.toFunctor.reprW ≪≫
+      (realizationFinitePart G C hS hU hR hP).objectsEquiv.symm)
+
+open AlgebraicGeometry.Space AlgebraicGeometry.GroupoidInAlgebraicSpaces in
 /-- **Stacks Project, Tag 04RY.**
 
 In the quasi-splitting situation of Stacks 04RV, with the source in addition flat and locally
 of finite presentation, there are a scheme `U'`, a separated étale morphism `g : U' ⟶ U`, and a
 point `u'` of `U'` over `u` with `κ(u) = κ(u')`, such that `R' = R|_{U'}` is quasi-split over
 `u'`. -/
-@[stacks 04RY "ALL FOUR ASSERTIONS PRODUCED, in Situation 04RV with the source flat and \
-locally of finite presentation: U' is a SCHEME (delivered as representability of the \
-neighbourhood), U' -> U is SEPARATED as well as etale, there is a point u' of U' over u with \
-k(u) = k(u') -- recorded both as a Spec k(u)-valued section v of U' over the canonical \
-Spec k(u) -> U, and, on any scheme X' representing U' with any morphism of schemes X' -> U \
-inducing g, as a point u' of X' with image u at which the residue field map is an ISOMORPHISM \
--- and R|_{U'} is QUASI-SPLIT over u'. Each of the four is constructed, none of them an input. \
-The neighbourhood, the point and the quasi-splitting are Tag 04RW, proved in \
-library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/QuasiSplittingEtaleLocalization.lean; the \
-scheme-ness and the separatedness are Tags 04RI and 04RR applied to the finite part \
-(R_s/U, e)_fin. Flatness and local finite presentation are required of the SOURCE alone, where \
-the tag requires them of the target too, so these hypotheses are WEAKER than the tag's. Beyond \
-Situation 04RV the remaining requirements are that the big fppf site contains the base, object, \
-arrow and composable-pair schemes and Spec k(u), this library's standing ambient requirement"]
+@[stacks 04RY "flatness and finite presentation are asked of the source only"]
 theorem exists_quasiSplit_separated_scheme_of_quasiSplittingSituation
     (D : AlgebraicGeometry.Space.QuasiSplittingSituation.{u})
     (C : AlgebraicGeometry.BigFppfSite.{u}) (hS : C.Contains D.S)
@@ -172,28 +212,13 @@ theorem exists_quasiSplit_separated_scheme_of_quasiSplittingSituation
             IsIso (((AlgebraicGeometry.BigFppfOver.toScheme C D.S hS).map
               gS).residueFieldMap u') := by
   obtain ⟨W, hWid, hWfin⟩ := D.exists_fiberOpens_identity
-  have hsep' : IsSeparated C D.S hS (D.groupoid.realization C hS hU hR hP).source.hom :=
-    isSeparated_realization_source D.groupoid C hS hU hR hP
-  have hflat' : AlgebraicGeometry.Space.IsFlat C D.S hS
-      (D.groupoid.realization C hS hU hR hP).source.hom := by
-    rw [D.groupoid.realization_source C hS hU hR hP]
-    refine isFlat_yoneda_map C D.S hS _ ?_
-    rw [toScheme_map_schemeSiteMap_eq]
-    exact hflat
-  have hfp' : IsLocallyOfFinitePresentation C D.S hS
-      (D.groupoid.realization C hS hU hR hP).source.hom := by
-    rw [D.groupoid.realization_source C hS hU hR hP]
-    refine isLocallyOfFinitePresentation_yoneda_map C D.S hS _ ?_
-    rw [toScheme_map_schemeSiteMap_eq]
-    exact hfp
-  have hUrep : (D.groupoid.realization C hS hU hR hP).objects.obj.IsRepresentable :=
-    inferInstanceAs (yoneda.obj (schemeSiteObject C hS hU)).IsRepresentable
   have hmem := unitFibrePoint_mem_identity D.groupoid C hS hU hR D.u hK hP
     (realizationFinitePart D.groupoid C hS hU hR hP) W hWid
   have hlies := lies_over_fibrePointOfMem D.groupoid C hS hU hR D.u hK hP
     (realizationFinitePart D.groupoid C hS hU hR hP) W hmem hWfin
   refine ⟨(realizationFinitePart D.groupoid C hS hU hR hP).objects,
-    (realizationFinitePart D.groupoid C hS hU hR hP).objectProjection, ?_,
+    (realizationFinitePart D.groupoid C hS hU hR hP).objectProjection,
+    isRepresentable_realizationFinitePart_objects D.groupoid C hS hU hR hP hflat hfp,
     (realizationFinitePart D.groupoid C hS hU hR hP).objectProjection_etale, ?_,
     etaleLocalFibrePointOfMem D.groupoid C hS hU hR D.u hK hP
       (realizationFinitePart D.groupoid C hS hU hR hP) W hmem hWfin, hlies,
@@ -203,26 +228,16 @@ theorem exists_quasiSplit_separated_scheme_of_quasiSplittingSituation
       (realizationFinitePart D.groupoid C hS hU hR hP).objects
       (realizationFinitePart D.groupoid C hS hU hR hP).objectProjection.hom _ hlies
       X' ε gS hgS⟩
-  · have hrep : (finitePartWithSection C D.S hS
-        (D.groupoid.realization C hS hU hR hP).source
-        (realizationFinitePart D.groupoid C hS hU hR hP).unit
-        (realizationFinitePart D.groupoid C hS hU hR
-          hP).unit_source).toSubfunctor.toFunctor.IsRepresentable :=
-      isRepresentable_finitePartWithSection C D.S hS _
-        (realizationFinitePart D.groupoid C hS hU hR hP).unit
-        (realizationFinitePart D.groupoid C hS hU hR hP).unit_source hsep' hflat' hfp' hUrep
-    exact Functor.IsRepresentable.mk'
-      ((finitePartWithSection C D.S hS (D.groupoid.realization C hS hU hR hP).source
-        (realizationFinitePart D.groupoid C hS hU hR hP).unit
-        (realizationFinitePart D.groupoid C hS hU hR hP).unit_source).toSubfunctor.toFunctor.reprW
-        ≪≫ (realizationFinitePart D.groupoid C hS hU hR hP).objectsEquiv.symm)
-  · rw [(realizationFinitePart D.groupoid C hS hU hR hP).objectProjection_spec]
-    exact isSeparated_comp C D.S hS _ _
-      (isSeparated_of_isIso C D.S hS
-        (realizationFinitePart D.groupoid C hS hU hR hP).objectsEquiv.hom)
-      (isSeparated_ι_comp_baseMap_finitePartWithSection C D.S hS _
-        (realizationFinitePart D.groupoid C hS hU hR hP).unit
-        (realizationFinitePart D.groupoid C hS hU hR hP).unit_source hsep' hflat' hfp')
+  rw [(realizationFinitePart D.groupoid C hS hU hR hP).objectProjection_spec]
+  exact isSeparated_comp C D.S hS _ _
+    (isSeparated_of_isIso C D.S hS
+      (realizationFinitePart D.groupoid C hS hU hR hP).objectsEquiv.hom)
+    (isSeparated_ι_comp_baseMap_finitePartWithSection C D.S hS _
+      (realizationFinitePart D.groupoid C hS hU hR hP).unit
+      (realizationFinitePart D.groupoid C hS hU hR hP).unit_source
+      (isSeparated_realization_source D.groupoid C hS hU hR hP)
+      (isFlat_realization_source D.groupoid C hS hU hR hP hflat)
+      (isLocallyOfFinitePresentation_realization_source D.groupoid C hS hU hR hP hfp))
 
 end DCAG.Groupoids.GroupoidScheme
 

@@ -6,7 +6,6 @@ Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
 public import Preliminaries.MoreOnAlgebra.EtaleCohomology.HenselianRings.HenselizationTower
 public import SchemeTheory.MoreOnFlatness.EtaleLocalization.TorAmplitudeHenselization

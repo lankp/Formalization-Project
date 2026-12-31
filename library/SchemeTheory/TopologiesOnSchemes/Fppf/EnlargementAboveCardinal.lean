@@ -9,7 +9,6 @@ Lank in 2026.
 module
 
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.TopologiesOnSchemes.BigSites.ChangeOfBigSites
 public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.CommonBigSites
 public import SchemeTheory.TopologiesOnSchemes.Fppf.ContainingSet

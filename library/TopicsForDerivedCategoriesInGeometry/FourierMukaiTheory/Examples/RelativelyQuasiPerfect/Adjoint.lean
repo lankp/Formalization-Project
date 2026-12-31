@@ -55,7 +55,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -67,6 +66,6 @@ theorem nonVacuity_pushTensorQcHomDualizingAdjPullTensor {Y X : AlgebraicSpaces 
     RelativelyPerfect.IsQuasiPerfect f (0 : D B S hS Y) ∧ AlgebraicSpace.IsPseudoCoherent Y
       (0 : D B S hS Y) :=
   ⟨AlgebraicSpace.isQuasiPerfect_of_isZero f (isZero_zero _),
-    AlgebraicSpace.IsPseudoCoherent_of_isZero (isZero_zero _)⟩
+    AlgebraicSpace.isPseudoCoherent_of_isZero (isZero_zero _)⟩
 
 end DCAG.Examples

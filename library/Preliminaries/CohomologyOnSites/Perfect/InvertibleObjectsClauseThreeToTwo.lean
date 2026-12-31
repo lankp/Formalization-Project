@@ -286,6 +286,40 @@ end Invertible
 attribute [local instance] DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
   DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
 
+private theorem goodSieve_mem_of_hasLocalInvertibleDegree
+    [∀ V : X.C, HasSheafify (X.J.over V) AddCommGrpCat.{u}]
+    [∀ V : X.C, (X.J.over V).WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [HasDerivedCategory.{d} (Mod X.O)] {M : DerivedCategory (Mod X.O)}
+    {E : CochainComplex (Mod X.O) ℤ} (eM : DerivedCategory.Q.obj E ≅ M)
+    (hM : HasLocalInvertibleDegree X M) (hX : IsLocallyRinged X) (U : X.C) :
+    goodSieve E U ∈ X.J U := by
+  obtain ⟨S, hS, hdata⟩ := hM U
+  refine X.J.superset_covering ?_ hS
+  rintro W _ ⟨V, g, f, hf, rfl⟩
+  obtain ⟨n, L, hL, hiso⟩ := hdata f hf
+  let := HasDerivedCategory.standard
+    (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V))
+  obtain ⟨ψ⟩ := hiso
+  refine (goodSieve E U).downward_closed ?_ g
+  let ψ' : DerivedCategory.Q.obj (X.restrictComplex E V) ≅
+      DerivedCategory.Q.obj ((CochainComplex.singleFunctor _ n).obj L) :=
+    restrictComplexDerivedIso X eM ≪≫ ψ ≪≫ (DerivedCategory.singleFunctorIsoCompQ
+      (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V)) n).app L
+  let φ : ∀ k, (E.homology k).over V ≅
+      ((CochainComplex.singleFunctor _ n).obj L).homology k := fun k =>
+    (restrictComplexHomologyIso E V k).symm ≪≫
+      ((DerivedCategory.homologyFunctorFactors _ k).app _).symm ≪≫
+        (DerivedCategory.homologyFunctor _ k).mapIso ψ' ≪≫
+          (DerivedCategory.homologyFunctorFactors _ k).app _
+  refine ⟨n, fun k hk W' g' m => ?_, ?_⟩
+  · refine eq_zero_of_isZero_over ?_ g' m
+    exact (HomologicalComplex.isZero_single_obj_homology _ _ _ _ hk).of_iso (φ k)
+  · refine genSieve_mem_of_isInvertibleModuleOver hX (E.homology n) V ?_
+    have : DCAG.SheafOfModules.IsInvertible (X.O.over V).obj
+        ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V).property L := hL
+    exact DCAG.SheafOfModules.isInvertible_of_iso _ _
+      ((HomologicalComplex.singleObjHomologySelfIso _ _ L).symm ≪≫ (φ n).symm)
+
 /-- **The implication `(3) ⟹ (2)` of Stacks 0FPY.** Let `(C, O)` be a locally ringed site and let
 `M` be an object of `D(O)` which, over each member of a covering of every object, is an invertible
 module placed in a single degree — clause (3). Then there is a locally finite direct product
@@ -298,34 +332,7 @@ theorem hasInvertibleModuleDecomposition_of_hasLocalInvertibleDegree
     HasInvertibleModuleDecomposition X M := by
   let E := DerivedCategory.Q.objPreimage M
   let eM : DerivedCategory.Q.obj E ≅ M := DerivedCategory.Q.objObjPreimageIso M
-  have hgood : ∀ U : X.C, goodSieve E U ∈ X.J U := by
-    intro U
-    obtain ⟨S, hS, hdata⟩ := hM U
-    refine X.J.superset_covering ?_ hS
-    rintro W _ ⟨V, g, f, hf, rfl⟩
-    obtain ⟨n, L, hL, hiso⟩ := hdata f hf
-    let := HasDerivedCategory.standard
-      (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V))
-    obtain ⟨ψ⟩ := hiso
-    refine (goodSieve E U).downward_closed ?_ g
-    let ψ' : DerivedCategory.Q.obj (X.restrictComplex E V) ≅
-        DerivedCategory.Q.obj ((CochainComplex.singleFunctor _ n).obj L) :=
-      restrictComplexDerivedIso X eM ≪≫ ψ ≪≫ (DerivedCategory.singleFunctorIsoCompQ
-        (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V)) n).app L
-    let φ : ∀ k, (E.homology k).over V ≅
-        ((CochainComplex.singleFunctor _ n).obj L).homology k := fun k =>
-      (restrictComplexHomologyIso E V k).symm ≪≫
-        ((DerivedCategory.homologyFunctorFactors _ k).app _).symm ≪≫
-          (DerivedCategory.homologyFunctor _ k).mapIso ψ' ≪≫
-            (DerivedCategory.homologyFunctorFactors _ k).app _
-    refine ⟨n, fun k hk W' g' m => ?_, ?_⟩
-    · refine eq_zero_of_isZero_over ?_ g' m
-      exact (HomologicalComplex.isZero_single_obj_homology _ _ _ _ hk).of_iso (φ k)
-    · refine genSieve_mem_of_isInvertibleModuleOver hX (E.homology n) V ?_
-      have : DCAG.SheafOfModules.IsInvertible (X.O.over V).obj
-          ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V).property L := hL
-      exact DCAG.SheafOfModules.isInvertible_of_iso _ _
-        ((HomologicalComplex.singleObjHomologySelfIso _ _ L).symm ≪≫ (φ n).symm)
+  have hgood := goodSieve_mem_of_hasLocalInvertibleDegree eM hM hX
   obtain ⟨D, H, hH, ⟨e⟩⟩ := hasInvertibleModuleDecomposition_of_idempotents
     (actsOnHomology_glueIdempotents (splittingSieve_mem hgood))
     (isInvertibleModule_factorModule hgood)

@@ -37,8 +37,8 @@ AxiomMath; with it, the two changes give
 
 ## Main definitions
 
-* `DCAG.WeakApproximability.BoundedEnvelope`: the objects of some `⟨H⟩^[-n,n]`.
-* `DCAG.WeakApproximability.HomVanishesBelow`: the objects with eventually vanishing Homs
+* `DCAG.WeakApproximability.boundedEnvelope`: the objects of some `⟨H⟩^[-n,n]`.
+* `DCAG.WeakApproximability.homVanishesBelow`: the objects with eventually vanishing Homs
   into the aisles of a `t`-structure.
 
 ## Main results
@@ -83,7 +83,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 /-! ### The bounded coproduct envelope `⋃ₙ ⟨H⟩^[-n,n]` -/
 
 /-- Objects lying in some symmetric coproduct envelope `⟨H⟩^[-n,n]`. -/
-def BoundedEnvelope (H : C) : ObjectProperty C := fun X ↦
+def boundedEnvelope (H : C) : ObjectProperty C := fun X ↦
   ∃ n : ℤ, 0 ≤ n ∧ envelope.{v} H (-n) n X
 
 /-- The zero object lies in the envelope `⟨H⟩^[0,0]`. -/
@@ -92,10 +92,10 @@ lemma zero_mem_envelope_zero (H : C) : envelope.{v} H 0 0 (0 : C) := by
     Coprod.of_mem _ (shiftInterval_iff.mpr ⟨0, le_rfl, le_rfl, ⟨Iso.refl _⟩⟩), ⟨?_⟩⟩
   exact ⟨0, 0, (isZero_zero C).eq_of_src _ _⟩
 
-instance (H : C) : (BoundedEnvelope H).ContainsZero :=
+instance (H : C) : (boundedEnvelope H).ContainsZero :=
   ⟨⟨0, isZero_zero C, 0, le_rfl, zero_mem_envelope_zero H⟩⟩
 
-instance (H : C) : (BoundedEnvelope H).IsStableUnderShift ℤ where
+instance (H : C) : (boundedEnvelope H).IsStableUnderShift ℤ where
   isStableUnderShiftBy a := ObjectProperty.IsStableUnderShiftBy.mk <| by
     intro X hX
     obtain ⟨n, hn, hX⟩ := hX
@@ -105,14 +105,14 @@ instance (H : C) : (BoundedEnvelope H).IsStableUnderShift ℤ where
     exact envelope_mono H (by have := le_abs_self a; lia)
       (by have := neg_abs_le a; lia) _ h
 
-instance (H : C) : (BoundedEnvelope H).IsStableUnderRetracts where
+instance (H : C) : (boundedEnvelope H).IsStableUnderRetracts where
   of_retract := by
     intro X Y r hY
     obtain ⟨n, hn, hY⟩ := hY
     have := envelope_isStableUnderRetracts H (-n) n
     exact ⟨n, hn, ObjectProperty.prop_of_retract _ r hY⟩
 
-instance (H : C) : (BoundedEnvelope H).IsTriangulatedClosed₂ := by
+instance (H : C) : (boundedEnvelope H).IsTriangulatedClosed₂ := by
   apply ObjectProperty.IsTriangulatedClosed₂.mk'
   intro T hT h₁ h₃
   obtain ⟨n₁, hn₁, h₁⟩ := h₁
@@ -124,11 +124,11 @@ instance (H : C) : (BoundedEnvelope H).IsTriangulatedClosed₂ := by
     (envelope_mono H (by have := le_max_left n₁ n₃; lia) (le_max_left _ _) _ h₁)
     (envelope_mono H (by have := le_max_right n₁ n₃; lia) (le_max_right _ _) _ h₃)
 
-instance (H : C) : (BoundedEnvelope H).IsTriangulated where
+instance (H : C) : (boundedEnvelope H).IsTriangulated where
 
 /-- The finite thick envelope of `H` lies in a bounded coproduct envelope. -/
 theorem triangEnvelope_le_boundedEnvelope (H : C) :
-    (ObjectProperty.singleton H).triangEnvelope ≤ BoundedEnvelope H := by
+    (ObjectProperty.singleton H).triangEnvelope ≤ boundedEnvelope H := by
   rw [ObjectProperty.triangEnvelope_le_iff, ObjectProperty.singleton_le_iff]
   exact ⟨0, le_rfl, by simpa using self_mem_envelope_zero H⟩
 
@@ -151,13 +151,13 @@ theorem envelope_le_envelope_of_mem [HasCoproducts.{v} C] {G H : C} {n : ℤ}
 /-! ### Eventual Hom vanishing into a `t`-structure -/
 
 /-- Objects all of whose maps into `t^{≤ -N}` vanish, for some `N`. -/
-def HomVanishesBelow (t : TStructure C) : ObjectProperty C := fun X ↦
+def homVanishesBelow (t : TStructure C) : ObjectProperty C := fun X ↦
   ∃ N : ℤ, ∀ ⦃Y : C⦄, t.le (-N) Y → ∀ f : X ⟶ Y, f = 0
 
-instance (t : TStructure C) : (HomVanishesBelow t).ContainsZero :=
+instance (t : TStructure C) : (homVanishesBelow t).ContainsZero :=
   ⟨⟨0, isZero_zero C, 0, fun _ _ _ ↦ (isZero_zero C).eq_of_src _ _⟩⟩
 
-instance (t : TStructure C) : (HomVanishesBelow t).IsStableUnderShift ℤ where
+instance (t : TStructure C) : (homVanishesBelow t).IsStableUnderShift ℤ where
   isStableUnderShiftBy a := ObjectProperty.IsStableUnderShiftBy.mk <| by
     intro X hX
     obtain ⟨N, hN⟩ := hX
@@ -168,7 +168,7 @@ instance (t : TStructure C) : (HomVanishesBelow t).IsStableUnderShift ℤ where
       exact t.le_monotone (by have := le_abs_self a; lia) _ h
     exact homZeroLeft_iff.mp ((homZeroLeft_shift_iff _ _ _).2 (homZeroLeft_iff.mpr (hN hY'))) f
 
-instance (t : TStructure C) : (HomVanishesBelow t).IsStableUnderRetracts where
+instance (t : TStructure C) : (homVanishesBelow t).IsStableUnderRetracts where
   of_retract := by
     intro X Y r hY
     obtain ⟨N, hN⟩ := hY
@@ -177,7 +177,7 @@ instance (t : TStructure C) : (HomVanishesBelow t).IsStableUnderRetracts where
       _ = r.i ≫ (r.r ≫ f) := Category.assoc _ _ _
       _ = 0 := by rw [hN hZ (r.r ≫ f), comp_zero]
 
-instance (t : TStructure C) : (HomVanishesBelow t).IsTriangulatedClosed₂ := by
+instance (t : TStructure C) : (homVanishesBelow t).IsTriangulatedClosed₂ := by
   apply ObjectProperty.IsTriangulatedClosed₂.mk'
   intro T hT h₁ h₃
   obtain ⟨N₁, hN₁⟩ := h₁
@@ -188,13 +188,13 @@ instance (t : TStructure C) : (HomVanishesBelow t).IsTriangulatedClosed₂ := by
   obtain ⟨g, hg⟩ := Triangle.yoneda_exact₂ T hT f (hN₁ hY₁ _)
   rw [hg, hN₃ hY₃ g, comp_zero]
 
-instance (t : TStructure C) : (HomVanishesBelow t).IsTriangulated where
+instance (t : TStructure C) : (homVanishesBelow t).IsTriangulated where
 
 /-- Eventual vanishing into `t^{≤ -N}` propagates along a finite thick
 envelope. -/
 theorem triangEnvelope_le_homVanishesBelow (t : TStructure C) {G : C}
-    (hG : HomVanishesBelow t G) :
-    (ObjectProperty.singleton G).triangEnvelope ≤ HomVanishesBelow t := by
+    (hG : homVanishesBelow t G) :
+    (ObjectProperty.singleton G).triangEnvelope ≤ homVanishesBelow t := by
   rw [ObjectProperty.triangEnvelope_le_iff, ObjectProperty.singleton_le_iff]
   exact hG
 
@@ -213,7 +213,7 @@ theorem exists_changeGenerator
   have hGminus : W.t.minus W.G := ⟨W.A, ⟨W.G_mem_le⟩⟩
   obtain ⟨a, ha⟩ := (((ObjectProperty.singleton W.G).triangEnvelope_le_iff
     (Q := W.t.minus)).mpr (ObjectProperty.singleton_le_iff.mpr hGminus)) H hHG
-  have hGvan : HomVanishesBelow W.t W.G := ⟨W.A, fun _ hY f ↦ W.hom_vanishing hY f⟩
+  have hGvan : homVanishesBelow W.t W.G := ⟨W.A, fun _ hY f ↦ W.hom_vanishing hY f⟩
   obtain ⟨N, hN⟩ := triangEnvelope_le_homVanishesBelow W.t hGvan H hHG
   let A' : ℤ := max (max (W.A + n) a) (max N 1)
   have hA₁ : W.A + n ≤ A' := le_trans (le_max_left _ _) (le_max_left _ _)

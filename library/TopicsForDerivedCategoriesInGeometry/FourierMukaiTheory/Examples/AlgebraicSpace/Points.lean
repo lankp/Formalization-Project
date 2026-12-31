@@ -58,7 +58,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))
 
@@ -98,6 +97,6 @@ theorem isQuasiAffineHom_of_isQuasiAffine_nonVacuity
 theorem isZero_pull_iff_of_point_eq_nonVacuity :
     Dqc (specSpace k B hk) 0 ∧
       (tautological hk hk (𝟙 _)).point = (tautological hk hk (𝟙 (Spec (.of k)))).point :=
-  ⟨Dqc_of_isZero (isZero_zero _), rfl⟩
+  ⟨dqc_of_isZero (isZero_zero _), rfl⟩
 
 end DCAG.Examples

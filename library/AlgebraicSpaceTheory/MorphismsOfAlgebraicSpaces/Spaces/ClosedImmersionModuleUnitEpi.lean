@@ -10,9 +10,8 @@ module
 public import Preliminaries.ModulesOnSites.Sheaf.EpiImageSubsheaf
 public import Preliminaries.SheavesOfModules.ClosedImmersion.Defs
 public import Preliminaries.SheavesOfModules.ClosedPushforward.Basic
-public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforward
+public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
 public import Preliminaries.SheavesOnSpaces.RingedSpace.Thickening
 
 /-!

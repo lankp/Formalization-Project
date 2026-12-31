@@ -47,9 +47,8 @@ theorem kerCotangentHom_smul (r : R) (x : ↥(RingHom.ker φ ^ 1)) :
     kerCotangentHom φ (r • x) = φ r • kerCotangentHom φ x := by
   let := cotangentKerModule φ hφ
   have h : (RingHom.quotientKerEquivOfSurjective hφ).symm (φ r) =
-      algebraMap R (R ⧸ RingHom.ker φ) r := by
-    rw [RingEquiv.symm_apply_eq]
-    rfl
+      algebraMap R (R ⧸ RingHom.ker φ) r :=
+    (RingEquiv.symm_apply_eq _).mpr rfl
   rw [LinearMap.map_smul]
   change _ = (RingHom.quotientKerEquivOfSurjective hφ).symm (φ r) •
     (kerCotangentHom φ x : (RingHom.ker φ).Cotangent)

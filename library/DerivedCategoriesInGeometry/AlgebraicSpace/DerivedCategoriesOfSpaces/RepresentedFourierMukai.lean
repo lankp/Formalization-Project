@@ -45,7 +45,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- `Lp^*(-) ⊗^L K : D_qc(X) ⥤ D_qc(Y)`, for a morphism of schemes `p : Y ⟶ X` and
 `K ∈ D_qc(Y)` ([Stacks, Tag 08DW], [Stacks, Tag 08DX]). -/

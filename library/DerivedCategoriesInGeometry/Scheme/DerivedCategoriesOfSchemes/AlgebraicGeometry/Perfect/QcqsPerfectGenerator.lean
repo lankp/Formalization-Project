@@ -22,7 +22,6 @@ public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
 public import SchemeTheory.Descent.FlatBaseChange

@@ -133,8 +133,7 @@ theorem monoidalTensorIso_hom_app_app (K L : CochainComplex (Modules.{w, u, u} Y
     T.tensor (Iso.refl _).hom
     (⟨K, hK⟩ : (DerivedMonoidal.KFlatComplexes Y.O).FullSubcategory)
     (⟨L, hL⟩ : (DerivedMonoidal.KFlatComplexes Y.O).FullSubcategory)).trans ?_
-  simp only [Iso.refl_hom, NatTrans.id_app, Category.id_comp]
-  rfl
+  exact congrArg (_ ≫ ·) (Category.id_comp _)
 
 /-- **`D(Mod(O))` is monoidal with a prescribed derived tensor product as its tensor product**,
 on the nose, and the structure sheaf in degree zero as its unit. The coherence is that of

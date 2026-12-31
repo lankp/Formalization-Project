@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/ClosedImmersionBaseChangeLocalIdentity.lean
+StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/
+ClosedImmersionBaseChangeLocalIdentity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: names of modules.
 -/
@@ -175,7 +176,61 @@ variable {Z' X' Z X : Scheme.{u}} {i' : Z' ⟶ X'} {g : Z' ⟶ Z} {f : X' ⟶ X}
 
 attribute [local instance] isLeftDerived_alphaG isLeftDerived_alphaH
 
+/-- Derived extension of scalars along a homomorphism of rings. -/
+local notation "Lext" φ:max => totalDerivedExtensionScalars φ
+
+/-- Extension of scalars along a homomorphism of rings. -/
+local notation "extS" φ:max => ModuleCat.extendScalars φ
+
+/-- The shape of cochain complexes. -/
+local notation "cxZ" => ComplexShape.up ℤ
+
+/-- The complex of the stalks of `P` at `g w`. -/
+local macro "stalkCx" g:term:max w:term:max P:term:max : term =>
+  `((Functor.mapHomologicalComplex (DCAG.ModuleSkyscraper.modulesStalkFunctor _ ($g $w))
+      (ComplexShape.up ℤ)).obj $P)
+
 open DCAG.Cohomology.DerivedBaseChange in
+/-- The derived pushforward of `P` along `i`. -/
+local macro "RiQ" i:term:max P:term:max : term =>
+  `((derivedPushforward (Scheme.Hom.toLRSHom $i).toShHom).obj (DerivedCategory.Q.obj $P))
+
+/-- The complex of the stalks of `P` at `g w`, over the local ring at `i (g w)`. -/
+local macro "resCx" i:term:max g:term:max w:term:max P:term:max : term =>
+  `((Functor.mapHomologicalComplex (ModuleCat.restrictScalars (Scheme.Hom.stalkMap $i ($g $w)).hom)
+      (ComplexShape.up ℤ)).obj (stalkCx $g $w $P))
+
+/-- The derived stalk of `P` at `g w`, over the local ring at `i (g w)`, is the complex of
+stalks. -/
+local macro "resFactors" i:term:max g:term:max w:term:max P:term:max : term =>
+  `((ModuleCat.restrictScalars (Scheme.Hom.stalkMap $i ($g $w)).hom).mapDerivedCategory.map
+        ((DCAG.ModuleSkyscraper.modulesStalkFunctor _
+          ($g $w)).mapDerivedCategoryFactors.hom.app $P) ≫
+      (ModuleCat.restrictScalars
+        (Scheme.Hom.stalkMap $i ($g $w)).hom).mapDerivedCategoryFactors.hom.app (stalkCx $g $w $P))
+
+/-- Two degreewise extensions of scalars are one along the composite. -/
+local macro "extCompCx" φ:term:max ψ:term:max : term =>
+  `(Functor.mapHomologicalComplexCompIso (ModuleCat.extendScalarsComp $φ $ψ).symm
+      (ComplexShape.up ℤ))
+
+open DCAG.Cohomology.DerivedBaseChange in
+/-- The derived stalks at `w` for the two sides of the square are equal. -/
+local macro "squareTransport" sq:term:max w:term:max P:term:max : term =>
+  `(eqToHom (congrArg (fun ψ : Z' ⟶ X =>
+      (totalDerivedExtensionScalars (Scheme.Hom.stalkMap ψ $w).hom).functor.obj
+        ((AlgebraicGeometry.derivedStalkFunctor (ψ $w)).obj (RiQ i $P)))
+      (CommSq.w (IsPullback.toCommSq $sq))))
+
+open DCAG.Cohomology.DerivedBaseChange in
+/-- The derived stalk of `Lf^* Ri_* P` at `i' w`, computed by the stalks of `P`. -/
+local macro "sourceChain" sq:term:max w:term:max P:term:max : term =>
+  `((AlgebraicGeometry.derivedPullbackStalkIso f (i' $w)).inv.app (RiQ i $P) ≫
+      (derivedStalkSourceIso $w (ptEq $sq $w)).hom.app (DerivedCategory.Q.obj $P) ≫
+        (Lg $w (ptEq $sq $w)).map (resFactors i g $w $P))
+
+open AlgebraicGeometry DCAG.Cohomology.DerivedBaseChange DCAG.ModuleSkyscraper in
+open DerivedCategory (Q) in
 /-- The *merge–counit identity* at `w` and `P`: the residual local identity of Stacks 0E23 with
 the unit of the germ adjunction for `i'` and the underived comparison of Stacks 065Z removed.
 
@@ -194,84 +249,34 @@ abbrev MergeCounitIdentityAt (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (w : Z')
     (P : CochainComplex Z.Modules ℤ) : Prop :=
   letI := isClosedImmersion_of_isPullback sq
-  (AlgebraicGeometry.derivedStalkExtensionCompIso i' f w).hom.app
-        ((AlgebraicGeometry.derivedStalkFunctor (f (i' w))).obj
-          ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P))) ≫
-      eqToHom (congrArg (fun ψ : Z' ⟶ X =>
-          (totalDerivedExtensionScalars.{u, u, u} (ψ.stalkMap w).hom).functor.obj
-            ((AlgebraicGeometry.derivedStalkFunctor (ψ w)).obj
-              ((derivedPushforward i.toLRSHom.toShHom).obj
-                (DerivedCategory.Q.obj P)))) sq.w) ≫
-        (AlgebraicGeometry.derivedStalkExtensionCompIso g i w).inv.app
-            ((AlgebraicGeometry.derivedStalkFunctor (i (g w))).obj
-              ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P))) ≫
-          (totalDerivedExtensionScalars.{u, u, u} (g.stalkMap w).hom).functor.map
-              ((totalDerivedExtensionScalars.{u, u, u} (i.stalkMap (g w)).hom).functor.map
-                  ((AlgebraicGeometry.derivedStalkDerivedPushforwardIsoOfSchemesLocalRing
-                    i (g w)).hom.app (DerivedCategory.Q.obj P)) ≫
-                (AlgebraicGeometry.derivedStalkGermAdjunction i (g w)).counit.app
-                  ((AlgebraicGeometry.derivedStalkFunctor (g w)).obj
-                    (DerivedCategory.Q.obj P))) ≫
-            (totalDerivedExtensionScalars.{u, u, u} (g.stalkMap w).hom).functor.map
-                ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                  (g w)).mapDerivedCategoryFactors.hom.app P) ≫
-              (totalDerivedExtensionScalars.{u, u, u} (g.stalkMap w).hom).comparison.app
-                (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                  (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) =
-    (totalDerivedExtensionScalars.{u, u, u} (i'.stalkMap w).hom).functor.map
-        ((AlgebraicGeometry.derivedPullbackStalkIso f (i' w)).inv.app
-            ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P)) ≫
-          (derivedStalkSourceIso w (ptEq sq w)).hom.app (DerivedCategory.Q.obj P) ≫
-            (Lg w (ptEq sq w)).map
-                ((ModuleCat.restrictScalars.{u, u, u}
-                    (i.stalkMap (g w)).hom).mapDerivedCategory.map
-                    ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                      (g w)).mapDerivedCategoryFactors.hom.app P) ≫
-                  (ModuleCat.restrictScalars.{u, u, u}
-                      (i.stalkMap (g w)).hom).mapDerivedCategoryFactors.hom.app
-                    (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                      (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) ≫
-              (alphaG w (ptEq sq w)).app
-                (((ModuleCat.restrictScalars.{u, u, u}
-                    (i.stalkMap (g w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                  (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                    (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P))) ≫
-      (AlgebraicGeometry.germAlpha i' w).app
-          (((ModuleCat.extendScalars.{u, u, u} (ringRR' w (ptEq sq w))).mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj
-            (((ModuleCat.restrictScalars.{u, u, u} (i.stalkMap (g w)).hom).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj
-              (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P))) ≫
-        DerivedCategory.Q.map
-          (((Functor.mapHomologicalComplexCompIso
-                      (ModuleCat.extendScalarsComp (ringRR' w (ptEq sq w))
-                        (i'.stalkMap w).hom).symm (ComplexShape.up ℤ)).hom.app
-                (((ModuleCat.restrictScalars.{u, u, u}
-                    (i.stalkMap (g w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                  (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                    (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) ≫
-              eqToHom (congrArg (fun φ =>
-                  ((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-                      (ComplexShape.up ℤ)).obj
-                    (((ModuleCat.restrictScalars.{u, u, u}
-                        (i.stalkMap (g w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                      (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                        (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)))
-                (stalkMap_ringHom_square sq w (ptEq sq w)).symm) ≫
-                (Functor.mapHomologicalComplexCompIso
-                        (ModuleCat.extendScalarsComp (i.stalkMap (g w)).hom
-                          (g.stalkMap w).hom).symm (ComplexShape.up ℤ)).inv.app
-                  (((ModuleCat.restrictScalars.{u, u, u}
-                      (i.stalkMap (g w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                    (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                      (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P))) ≫
-            ((ModuleCat.extendScalars.{u, u, u} (g.stalkMap w).hom).mapHomologicalComplex
-                  (ComplexShape.up ℤ)).map
-              (((ModuleCat.extendRestrictScalarsAdj.{u, u, u}
-                      (i.stalkMap (g w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).counit.app
-                (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                  (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)))
+  (derivedStalkExtensionCompIso i' f w).hom.app ((derivedStalkFunctor (f (i' w))).obj (RiQ i P)) ≫
+  squareTransport sq w P ≫
+  (derivedStalkExtensionCompIso g i w).inv.app ((derivedStalkFunctor (i (g w))).obj (RiQ i P)) ≫
+  (Lext (g.stalkMap w).hom).functor.map
+    ((Lext (i.stalkMap (g w)).hom).functor.map
+       ((derivedStalkDerivedPushforwardIsoOfSchemesLocalRing i (g w)).hom.app (Q.obj P)) ≫
+     (derivedStalkGermAdjunction i (g w)).counit.app ((derivedStalkFunctor (g w)).obj (Q.obj P))) ≫
+  (Lext (g.stalkMap w).hom).functor.map
+    ((modulesStalkFunctor Z (g w)).mapDerivedCategoryFactors.hom.app P) ≫
+  (Lext (g.stalkMap w).hom).comparison.app (stalkCx g w P) =
+    (Lext (i'.stalkMap w).hom).functor.map
+      ((derivedPullbackStalkIso f (i' w)).inv.app (RiQ i P) ≫
+       (derivedStalkSourceIso w (ptEq sq w)).hom.app (Q.obj P) ≫
+       (Lg w (ptEq sq w)).map (resFactors i g w P) ≫
+       (alphaG w (ptEq sq w)).app (resCx i g w P)) ≫
+    (germAlpha i' w).app
+      (((extS (ringRR' w (ptEq sq w))).mapHomologicalComplex cxZ).obj (resCx i g w P)) ≫
+    Q.map
+      (((extCompCx (ringRR' w (ptEq sq w)) (i'.stalkMap w).hom).hom.app (resCx i g w P) ≫
+        eqToHom
+          (congrArg (fun φ => ((extS φ).mapHomologicalComplex cxZ).obj (resCx i g w P))
+             (stalkMap_ringHom_square sq w (ptEq sq w)).symm) ≫
+        (Functor.mapHomologicalComplexCompIso
+           (ModuleCat.extendScalarsComp (i.stalkMap (g w)).hom (g.stalkMap w).hom).symm cxZ).inv.app
+          (resCx i g w P)) ≫
+       ((extS (g.stalkMap w).hom).mapHomologicalComplex cxZ).map
+         (((ModuleCat.extendRestrictScalarsAdj.{u, u, u}
+              (i.stalkMap (g w)).hom).mapHomologicalComplex cxZ).counit.app (stalkCx g w P)))
 
 open DCAG.Cohomology.DerivedBaseChange DCAG.DerivedStalkLocalIdentityChase in
 /-- The merge–counit identity implies the residual local identity
@@ -309,7 +314,8 @@ theorem localBaseChangeIdentityAt_of_mergeCounit (sq : IsPullback i' g f i)
     ((ModuleCat.restrictScalars.{u, u, u}
       (i'.stalkMap w).hom).mapDerivedCategoryFactors.hom.naturality _) rfl hmc
 
-open DCAG.Cohomology.DerivedBaseChange in
+open AlgebraicGeometry DCAG.Cohomology.DerivedBaseChange in
+open DerivedCategory (Q) in
 /-- The *merge identity* at `w` and `P`: `MergeCounitIdentityAt` with the counit of the germ
 adjunction for `i` removed as well.
 
@@ -327,91 +333,31 @@ abbrev MergeIdentityAt (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (w : Z')
     (P : CochainComplex Z.Modules ℤ) : Prop :=
   letI := isClosedImmersion_of_isPullback sq
-  (AlgebraicGeometry.derivedStalkExtensionCompIso i' f w).hom.app
-        ((AlgebraicGeometry.derivedStalkFunctor (f (i' w))).obj
-          ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P))) ≫
-      eqToHom (congrArg (fun ψ : Z' ⟶ X =>
-          (totalDerivedExtensionScalars.{u, u, u} (ψ.stalkMap w).hom).functor.obj
-            ((AlgebraicGeometry.derivedStalkFunctor (ψ w)).obj
-              ((derivedPushforward i.toLRSHom.toShHom).obj
-                (DerivedCategory.Q.obj P)))) sq.w) ≫
-        (AlgebraicGeometry.derivedStalkExtensionCompIso g i w).inv.app
-            ((AlgebraicGeometry.derivedStalkFunctor (i (g w))).obj
-              ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P))) ≫
-          (totalDerivedExtensionScalars.{u, u, u} (g.stalkMap w).hom).functor.map
-              ((totalDerivedExtensionScalars.{u, u, u} (i.stalkMap (g w)).hom).functor.map
-                ((AlgebraicGeometry.derivedStalkDerivedPushforwardIsoOfSchemesLocalRing
-                      i (g w)).hom.app (DerivedCategory.Q.obj P) ≫
-                  (ModuleCat.restrictScalars.{u, u, u}
-                      (i.stalkMap (g w)).hom).mapDerivedCategory.map
-                      ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                        (g w)).mapDerivedCategoryFactors.hom.app P) ≫
-                    (ModuleCat.restrictScalars.{u, u, u}
-                        (i.stalkMap (g w)).hom).mapDerivedCategoryFactors.hom.app
-                      (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                        (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P))) ≫
-            (totalDerivedExtensionScalars.{u, u, u} (g.stalkMap w).hom).functor.map
-                ((AlgebraicGeometry.germAlpha i (g w)).app
-                  (((ModuleCat.restrictScalars.{u, u, u}
-                      (i.stalkMap (g w)).hom).mapHomologicalComplex
-                      (ComplexShape.up ℤ)).obj
-                    (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                      (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P))) ≫
-              (totalDerivedExtensionScalars.{u, u, u} (g.stalkMap w).hom).comparison.app
-                (((ModuleCat.extendScalars.{u, u, u}
-                    (i.stalkMap (g w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                  (((ModuleCat.restrictScalars.{u, u, u}
-                      (i.stalkMap (g w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                    (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                      (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P))) =
-    (totalDerivedExtensionScalars.{u, u, u} (i'.stalkMap w).hom).functor.map
-        ((AlgebraicGeometry.derivedPullbackStalkIso f (i' w)).inv.app
-            ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P)) ≫
-          (derivedStalkSourceIso w (ptEq sq w)).hom.app (DerivedCategory.Q.obj P) ≫
-            (Lg w (ptEq sq w)).map
-                ((ModuleCat.restrictScalars.{u, u, u}
-                    (i.stalkMap (g w)).hom).mapDerivedCategory.map
-                    ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                      (g w)).mapDerivedCategoryFactors.hom.app P) ≫
-                  (ModuleCat.restrictScalars.{u, u, u}
-                      (i.stalkMap (g w)).hom).mapDerivedCategoryFactors.hom.app
-                    (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                      (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) ≫
-              (alphaG w (ptEq sq w)).app
-                (((ModuleCat.restrictScalars.{u, u, u}
-                    (i.stalkMap (g w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                  (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                    (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P))) ≫
-      (AlgebraicGeometry.germAlpha i' w).app
-          (((ModuleCat.extendScalars.{u, u, u} (ringRR' w (ptEq sq w))).mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj
-            (((ModuleCat.restrictScalars.{u, u, u} (i.stalkMap (g w)).hom).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj
-              (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P))) ≫
-        DerivedCategory.Q.map
-          ((Functor.mapHomologicalComplexCompIso
-                    (ModuleCat.extendScalarsComp (ringRR' w (ptEq sq w))
-                      (i'.stalkMap w).hom).symm (ComplexShape.up ℤ)).hom.app
-                (((ModuleCat.restrictScalars.{u, u, u}
-                    (i.stalkMap (g w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                  (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                    (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) ≫
-              eqToHom (congrArg (fun φ =>
-                  ((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-                      (ComplexShape.up ℤ)).obj
-                    (((ModuleCat.restrictScalars.{u, u, u}
-                        (i.stalkMap (g w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                      (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                        (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)))
-                (stalkMap_ringHom_square sq w (ptEq sq w)).symm) ≫
-                (Functor.mapHomologicalComplexCompIso
-                        (ModuleCat.extendScalarsComp (i.stalkMap (g w)).hom
-                          (g.stalkMap w).hom).symm (ComplexShape.up ℤ)).inv.app
-                  (((ModuleCat.restrictScalars.{u, u, u}
-                      (i.stalkMap (g w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                    (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                      (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)))
+  (derivedStalkExtensionCompIso i' f w).hom.app ((derivedStalkFunctor (f (i' w))).obj (RiQ i P)) ≫
+  squareTransport sq w P ≫
+  (derivedStalkExtensionCompIso g i w).inv.app ((derivedStalkFunctor (i (g w))).obj (RiQ i P)) ≫
+  (Lext (g.stalkMap w).hom).functor.map
+    ((Lext (i.stalkMap (g w)).hom).functor.map
+       ((derivedStalkDerivedPushforwardIsoOfSchemesLocalRing i (g w)).hom.app (Q.obj P) ≫
+        resFactors i g w P)) ≫
+  (Lext (g.stalkMap w).hom).functor.map ((germAlpha i (g w)).app (resCx i g w P)) ≫
+  (Lext (g.stalkMap w).hom).comparison.app
+    (((extS (i.stalkMap (g w)).hom).mapHomologicalComplex cxZ).obj (resCx i g w P)) =
+    (Lext (i'.stalkMap w).hom).functor.map
+      ((derivedPullbackStalkIso f (i' w)).inv.app (RiQ i P) ≫
+       (derivedStalkSourceIso w (ptEq sq w)).hom.app (Q.obj P) ≫
+       (Lg w (ptEq sq w)).map (resFactors i g w P) ≫
+       (alphaG w (ptEq sq w)).app (resCx i g w P)) ≫
+    (germAlpha i' w).app
+      (((extS (ringRR' w (ptEq sq w))).mapHomologicalComplex cxZ).obj (resCx i g w P)) ≫
+    Q.map
+      ((extCompCx (ringRR' w (ptEq sq w)) (i'.stalkMap w).hom).hom.app (resCx i g w P) ≫
+       eqToHom
+         (congrArg (fun φ => ((extS φ).mapHomologicalComplex cxZ).obj (resCx i g w P))
+            (stalkMap_ringHom_square sq w (ptEq sq w)).symm) ≫
+       (Functor.mapHomologicalComplexCompIso
+          (ModuleCat.extendScalarsComp (i.stalkMap (g w)).hom (g.stalkMap w).hom).symm cxZ).inv.app
+         (resCx i g w P))
 
 open DCAG.Cohomology.DerivedBaseChange DCAG.DerivedStalkLocalIdentityChase in
 /-- The merge identity implies the merge–counit identity. -/
@@ -431,7 +377,9 @@ theorem mergeCounitIdentityAt_of_merge (sq : IsPullback i' g f i)
     ((totalDerivedExtensionScalars.{u, u, u} (g.stalkMap w).hom).comparison.naturality _)
     (DerivedCategory.Q.map_comp _ _) hm
 
-open DCAG.Cohomology.DerivedBaseChange in
+open AlgebraicGeometry DCAG.Cohomology.DerivedBaseChange DCAG.DerivedExtensionScalarsComp
+  DCAG.ModuleSkyscraper in
+open DerivedCategory (Q) in
 /-- The *merge coherence* at `w` and `P`: `MergeIdentityAt` with the two comparisons of derived
 with degreewise extension of scalars removed as well.
 
@@ -453,59 +401,20 @@ abbrev MergeCoherenceAt (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (w : Z')
     (P : CochainComplex Z.Modules ℤ) : Prop :=
   letI := isClosedImmersion_of_isPullback sq
-  (AlgebraicGeometry.derivedStalkExtensionCompIso i' f w).hom.app
-        ((AlgebraicGeometry.derivedStalkFunctor (f (i' w))).obj
-          ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P))) ≫
-      eqToHom (congrArg (fun ψ : Z' ⟶ X =>
-          (totalDerivedExtensionScalars.{u, u, u} (ψ.stalkMap w).hom).functor.obj
-            ((AlgebraicGeometry.derivedStalkFunctor (ψ w)).obj
-              ((derivedPushforward i.toLRSHom.toShHom).obj
-                (DerivedCategory.Q.obj P)))) sq.w) ≫
-        eqToHom (congrArg (fun φ =>
-            (totalDerivedExtensionScalars.{u, u, u} φ).functor.obj
-              ((AlgebraicGeometry.derivedStalkFunctor (i (g w))).obj
-                ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P))))
-          (DCAG.ModuleSkyscraper.stalkMap_hom_comp g i w)) ≫
-          (totalDerivedExtensionScalars.{u, u, u}
-                ((g.stalkMap w).hom.comp (i.stalkMap (g w)).hom)).functor.map
-              ((AlgebraicGeometry.derivedStalkDerivedPushforwardIsoOfSchemesLocalRing
-                    i (g w)).hom.app (DerivedCategory.Q.obj P) ≫
-                (ModuleCat.restrictScalars.{u, u, u}
-                    (i.stalkMap (g w)).hom).mapDerivedCategory.map
-                    ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                      (g w)).mapDerivedCategoryFactors.hom.app P) ≫
-                  (ModuleCat.restrictScalars.{u, u, u}
-                      (i.stalkMap (g w)).hom).mapDerivedCategoryFactors.hom.app
-                    (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                      (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) =
-    (totalDerivedExtensionScalars.{u, u, u} (i'.stalkMap w).hom).functor.map
-        ((AlgebraicGeometry.derivedPullbackStalkIso f (i' w)).inv.app
-            ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P)) ≫
-          (derivedStalkSourceIso w (ptEq sq w)).hom.app (DerivedCategory.Q.obj P) ≫
-            (Lg w (ptEq sq w)).map
-              ((ModuleCat.restrictScalars.{u, u, u}
-                  (i.stalkMap (g w)).hom).mapDerivedCategory.map
-                  ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                    (g w)).mapDerivedCategoryFactors.hom.app P) ≫
-                (ModuleCat.restrictScalars.{u, u, u}
-                    (i.stalkMap (g w)).hom).mapDerivedCategoryFactors.hom.app
-                  (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                    (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P))) ≫
-      (DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompIso
-            (ringRR' w (ptEq sq w)) (i'.stalkMap w).hom).hom.app
-          (DerivedCategory.Q.obj
-            (((ModuleCat.restrictScalars.{u, u, u} (i.stalkMap (g w)).hom).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj
-              (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P))) ≫
-        eqToHom (congrArg (fun χ =>
-            (totalDerivedExtensionScalars.{u, u, u} χ).functor.obj
-              (DerivedCategory.Q.obj
-                (((ModuleCat.restrictScalars.{u, u, u}
-                    (i.stalkMap (g w)).hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                  (((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-                    (g w)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P))))
-          (stalkMap_ringHom_square sq w (ptEq sq w)).symm)
+  (derivedStalkExtensionCompIso i' f w).hom.app ((derivedStalkFunctor (f (i' w))).obj (RiQ i P)) ≫
+  squareTransport sq w P ≫
+  eqToHom
+    (congrArg (fun φ => (Lext φ).functor.obj ((derivedStalkFunctor (i (g w))).obj (RiQ i P)))
+       (stalkMap_hom_comp g i w)) ≫
+  (Lext ((g.stalkMap w).hom.comp (i.stalkMap (g w)).hom)).functor.map
+    ((derivedStalkDerivedPushforwardIsoOfSchemesLocalRing i (g w)).hom.app (Q.obj P) ≫
+     resFactors i g w P) =
+    (Lext (i'.stalkMap w).hom).functor.map (sourceChain sq w P) ≫
+    (derivedExtensionScalarsCompIso (ringRR' w (ptEq sq w)) (i'.stalkMap w).hom).hom.app
+      (Q.obj (resCx i g w P)) ≫
+    eqToHom
+      (congrArg (fun χ => (Lext χ).functor.obj (Q.obj (resCx i g w P)))
+         (stalkMap_ringHom_square sq w (ptEq sq w)).symm)
 
 open DCAG.Cohomology.DerivedBaseChange DCAG.DerivedStalkLocalIdentityChase in
 /-- The merge coherence implies the merge identity. -/

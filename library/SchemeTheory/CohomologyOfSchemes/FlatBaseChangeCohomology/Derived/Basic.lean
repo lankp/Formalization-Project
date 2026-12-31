@@ -130,11 +130,9 @@ theorem squarePushforwardIso_eq :
     DCAG.Cohomology.FlatBaseChange.squarePushforwardIso f.toLRSHom.toShHom
       f'.toLRSHom.toShHom g.toLRSHom.toShHom g'.toLRSHom.toShHom
       (congrArg (fun h ↦ h.toLRSHom.toShHom) w) =
-    DCAG.AlgebraicGeometry.AffinePushforward.pushforwardSquareIso w := by
-  unfold DCAG.Cohomology.FlatBaseChange.squarePushforwardIso
-    DCAG.AlgebraicGeometry.AffinePushforward.pushforwardSquareIso
-  rw [← eqToIso_eq_pushforwardCongr w]
-  rfl
+    DCAG.AlgebraicGeometry.AffinePushforward.pushforwardSquareIso w :=
+  congrArg (fun e ↦ Scheme.Modules.pushforwardComp g' f ≪≫ e ≪≫
+    (Scheme.Modules.pushforwardComp f' g).symm) (eqToIso_eq_pushforwardCongr w)
 
 /-- The underived base change map of the square of ringed spaces is the base change morphism
 of the square of schemes. -/

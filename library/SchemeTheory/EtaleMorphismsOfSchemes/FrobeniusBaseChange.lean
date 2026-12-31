@@ -48,11 +48,6 @@ in `D(A)`, given cohomology and base change for the structure sheaf over an affi
 * `DCAG.EtaleFrobenius.derivedStructureSheaf` — the structure sheaf of a scheme, placed in
   degree zero of the unbounded derived category of its modules.
 
-## Main results
-
-* `DCAG.EtaleFrobenius.isIso_frobeniusTwistComparison` states that the relative Frobenius of an
-  étale `A`-scheme is an isomorphism.
-
 ## References
 
 * [Stacks Project, Tag 0EC9](https://stacks.math.columbia.edu/tag/0EC9)

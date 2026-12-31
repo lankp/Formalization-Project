@@ -8,7 +8,8 @@ library does not need; docstrings and proofs.
 module
 
 public import Preliminaries.ModulesOnSites.Presheaf.WellPowered
-public import Preliminaries.ModulesOnSites.Sheaf.FlatIdealTorsionFree
+public import Preliminaries.CohomologyOfSheaves.Category.ModuleCat.Sheaf.EtaSheaf
+public import Preliminaries.ModulesOnSites.Sheaf.FlatOpenRestriction
 public import Preliminaries.SheavesOfModules.Cohomology.GlobalGeneration.Stalks
 public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
 public import Preliminaries.SheavesOfModules.SupportedSectionsSheaf

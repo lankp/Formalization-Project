@@ -35,7 +35,7 @@ and direct image.
   (Stacks 08D5 (2), 073H).
 * `Perfectness.dqc_push_of_isAffineHom`: `Rf_*` maps `D_qc(X)` into `D_qc(Y)` for `f` affine (Stacks
   08FA).
-* `IntegralTransform.Dqc_of_iso`: `D_qc(X)` is closed under isomorphisms (as AxiomMath's instance
+* `IntegralTransform.dqc_of_iso`: `D_qc(X)` is closed under isomorphisms (as AxiomMath's instance
   for `QcohDerived`).
 * `BaseChange.dqc_of_dminusCoh`: `D^-_coh(Y) ⊆ D_qc(Y)`: coherent modules are quasi-coherent.
 * `BaseChange.dminusCoh_of_isPseudoCoherent`: Stacks 08IK, the converse: on a Noetherian algebraic
@@ -73,7 +73,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -152,7 +151,7 @@ open scoped CategoryTheory.Prod
 variable (X : AlgebraicSpaces B S hS)
 
 /-- `D_qc(X)` is closed under isomorphisms (as AxiomMath's instance for `QcohDerived`). -/
-theorem Dqc_of_iso {X : AlgebraicSpaces B S hS} {E E' : D B S hS X} (e : E ≅ E')
+theorem dqc_of_iso {X : AlgebraicSpaces B S hS} {E E' : D B S hS X} (e : E ≅ E')
     (h : Dqc X E) : Dqc X E' := fun n ↦
   SheafOfModules.IsQuasicoherentOnSite.of_iso ((DerivedCategory.homologyFunctor _ n).mapIso e)
     (h n)

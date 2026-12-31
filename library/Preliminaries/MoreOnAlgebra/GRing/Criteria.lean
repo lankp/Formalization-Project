@@ -11,7 +11,6 @@ public import Preliminaries.CommutativeAlgebra.CompleteLocalRing.Regular
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.SystemOfParameters
 public import Preliminaries.MoreOnAlgebra.AdicCompletion.PermanenceOfProperties
 public import Preliminaries.MoreOnAlgebra.AdicLifting
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Derivation.Regularity
 public import Preliminaries.MoreOnAlgebra.FlatQuotient
 public import Preliminaries.MoreOnAlgebra.FormalFibres.QuasiFinite

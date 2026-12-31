@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.AssociatedShiftFunctionRestrict
 public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.IntegralSupport
 public import SchemeTheory.CohomologyOfSchemes.IdealPowerSmul.Splitting
 public import Preliminaries.DerivedCategories.InternalHomComplex
@@ -45,6 +46,7 @@ the first to the second.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
+open DCAG.Duality (restrictComplex)
 open DCAG.Cohomology.RightDerivedCoEdge (homologyToMapHomology)
 open DCAG.SheafOfModules (ringedSite)
 open DCAG.SheafOfModules.Tensor (ringSheaf)
@@ -67,11 +69,6 @@ variable {X U : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j] {E F : DerivedCate
 abbrev homComplex {Z : Scheme.{u}} (P J : CochainComplex Z.Modules ℤ) :
     CochainComplex Z.Modules ℤ :=
   (RingedSite.sheafHomComplex (ringedSite Z.sheaf) P J).obj
-
-/-- The restriction of a complex to $U$.  It is an abbreviation so that the lemmas on
-`CategoryTheory.Functor.mapHomologicalComplex` apply. -/
-abbrev restrictComplex (A : CochainComplex X.Modules ℤ) : CochainComplex U.Modules ℤ :=
-  ((Scheme.Modules.restrictFunctor j).mapHomologicalComplex (ComplexShape.up ℤ)).obj A
 
 /-- The restriction of the complex $\mathcal{H}om^\bullet(A, I)$ to $U$.  It is an
 abbreviation so that the lemmas on `restrictComplex` apply. -/

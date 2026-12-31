@@ -11,7 +11,6 @@ public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentAb
 public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.AnnihilatedByIdealPower
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullback
 public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The pullback of modules on algebraic spaces preserves colimits

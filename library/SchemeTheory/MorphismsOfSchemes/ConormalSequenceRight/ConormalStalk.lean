@@ -33,15 +33,9 @@ kernel of the map of local rings `𝒪_{W, j z} ⟶ 𝒪_{Z, z}`.
 
 ## Main results
 
-* `DCAG.ConormalSequenceRight.stalkIdealEquiv_germ`,
-  `DCAG.ConormalSequenceRight.definingIdealStalkEquiv_coe` and
-  `DCAG.ConormalSequenceRight.tensorKerEquivCotangent_tmul_one`: the three identifications on
-  generators. Each is pinned on germs, respectively on the generator `1 ⊗ a`, so that none of
-  them can be altered by an automorphism of its target.
-* `DCAG.ConormalSequenceRight.exists_conormalSheafStalkCotangentEquiv`: **the stalk of the
-  conormal sheaf of an immersion at `z` is `J/J²` for `J = ker (𝒪_{W, j z} ⟶ 𝒪_{Z, z})`**, by an
-  isomorphism carrying the conormal class of a local section `f` of the defining ideal sheaf to
-  the class of the germ of `f`.
+* `DCAG.ConormalSequenceRight.definingIdealStalkEquiv_coe` and
+  `DCAG.ConormalSequenceRight.tensorKerEquivCotangent_tmul_one`: the identifications on germs,
+  respectively on the generator `1 ⊗ a`.
 
 ## Route
 
@@ -299,19 +293,16 @@ theorem exists_conormalSheafStalkCotangentEquiv :
           (s : (idealPresheaf (definingIdealOfHom i.liftCoborder)).obj (op V)),
           e (TopCat.Presheaf.germ (C := Ab.{u}) (conormalRetyped i).presheaf
               (i.liftCoborder ⁻¹ᵁ V) z hz
-              (((modulePullbackPushforwardAdjunction
-                  i.liftCoborder.toLRSHom.toShHom).unit.app
+              (((modulePullbackPushforwardAdjunction i.liftCoborder.toLRSHom.toShHom).unit.app
                 ((definingIdeal i).toSheafOfModules)).val.app (op V) s)) =
-            (1 : ToType (Z.presheaf.stalk z)) ⊗ₜ
-              TopCat.Presheaf.germ (C := Ab.{u})
+            (1 : ToType (Z.presheaf.stalk z)) ⊗ₜ TopCat.Presheaf.germ (C := Ab.{u})
                 (idealPresheaf (definingIdealOfHom i.liftCoborder)).presheaf V
                 (i.liftCoborder.base z) hz s :=
     RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv
       i.liftCoborder.toLRSHom.toShHom ((definingIdeal i).toSheafOfModules) z
   refine ⟨e₀.toAddEquiv.trans ((TensorProduct.congr (LinearEquiv.refl _ _)
       (definingIdealStalkEquiv i.liftCoborder z)).toAddEquiv.trans
-    (tensorKerEquivCotangent (i.liftCoborder.stalkMap_surjective z)).toAddEquiv), ?_⟩
-  intro V hz s
+    (tensorKerEquivCotangent (i.liftCoborder.stalkMap_surjective z)).toAddEquiv), fun V hz s => ?_⟩
   refine Eq.trans (congrArg (fun y =>
     (tensorKerEquivCotangent (i.liftCoborder.stalkMap_surjective z))
       ((TensorProduct.congr (LinearEquiv.refl _ _)

@@ -153,20 +153,17 @@ private theorem exists_linearIndependent_mk_of_le_finrank [Finite (MaximalSpectr
         (f i)).restrictScalars R |>.comap N.subtype
     have hP (i) : IsLocalRing.maximalIdeal R • ⊤ ≤ P i := by
       refine Submodule.smul_le.2 fun r hr x _ ↦ ?_
-      have hr' : algebraMap R S r ∈ i.asIdeal := by
-        rw [Ring.jacobson_eq_sInf_isMaximal] at hmS
-        exact hmS.trans (sInf_le i.isMaximal) (Ideal.mem_map_of_mem _ hr)
-      have h0 : f i (algebraMap R S r • (x : M)) = 0 := by
-        rw [← LinearMap.mem_ker, LinearMap.ker_tensorProductMk]
-        exact Submodule.smul_mem_smul hr' trivial
+      have hr' : algebraMap R S r ∈ i.asIdeal :=
+        (Ring.jacobson_eq_sInf_isMaximal S ▸ hmS).trans (sInf_le i.isMaximal)
+          (Ideal.mem_map_of_mem _ hr)
+      have h0 : f i (algebraMap R S r • (x : M)) = 0 :=
+        (LinearMap.ker_tensorProductMk (Q := M)).ge (Submodule.smul_mem_smul hr' trivial)
       change f i (r • (x : M)) ∈ Submodule.span _ _
-      rw [← algebraMap_smul S r (x : M), h0]
-      exact zero_mem _
+      exact (algebraMap_smul S r (x : M) ▸ h0).symm ▸ zero_mem _
     obtain ⟨x, hx⟩ : ∃ x : N, ∀ i, x ∉ P i := by
       by_contra h
-      push Not at h
-      obtain ⟨i, hi⟩ := exists_eq_top_of_iUnion_eq_univ hP
-        (Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.2 (h x))
+      obtain ⟨i, hi⟩ := exists_eq_top_of_iUnion_eq_univ hP (Set.eq_univ_of_forall fun x ↦
+        Set.mem_iUnion.2 (not_forall_not.mp (not_exists.mp h x)))
       have := i.isMaximal
       obtain ⟨x, hx, h⟩ := exists_mk_notMem_span_of_lt_finrank hN i.asIdeal hn v
       exact h (hi ▸ Submodule.mem_top : (⟨x, hx⟩ : N) ∈ P i)
@@ -174,9 +171,8 @@ private theorem exists_linearIndependent_mk_of_le_finrank [Finite (MaximalSpectr
     · refine Fin.lastCases (by simp) (fun j ↦ by simpa using hvN j) j
     · have := i.isMaximal
       let _ := Ideal.Quotient.field i.asIdeal
-      have := (hv i).finSnoc (x := f i x) (hx i)
-      convert this using 1
-      exact (Fin.comp_snoc (f i) v (x : M))
+      convert (hv i).finSnoc (x := f i x) (hx i) using 1
+      exact Fin.comp_snoc (f i) v (x : M)
 
 /-- **Stacks 03C1.** Let `R → S` be a map from a local ring with maximal ideal `m` and infinite
 residue field to a semi-local ring such that `m S` lies in the Jacobson radical of `S`, and let `M`

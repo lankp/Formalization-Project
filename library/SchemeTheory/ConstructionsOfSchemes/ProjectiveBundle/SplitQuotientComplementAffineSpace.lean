@@ -17,8 +17,7 @@ modules (`DCAG.RelativeProj.UnitSplitting`: `σ : 𝒪_X ⟶ F`, `u : F ⟶ G`, 
 `τ : F ⟶ 𝒪_X`, `σ' : G ⟶ F`), so that `F = G ⊕ 𝒪_X`. Let `i : 𝐏(G) ⟶ 𝐏(F)` be the closed
 immersion of `DCAG.RelativeProj.projectiveBundleMapOfEpi u` and `U = 𝐏(F) ∖ i(𝐏(G))` its open
 complement (`DCAG.RelativeProj.splitQuotientComplement`). If `G` is free with basis
-`e : 𝒪_X^{⊕ ι} ≅ G`, then `U ≅ 𝔸(ι; X)` over `X`
-(`DCAG.RelativeProj.UnitSplitting.splitQuotientComplementIso`), the `j`-th coordinate being
+`e : 𝒪_X^{⊕ ι} ≅ G`, then `U ≅ 𝔸(ι; X)` over `X`, the `j`-th coordinate being
 `λ(σ'(k_j)) / λ(σ)`, with `k_j = e(e_j)` and `λ : π^*F ⟶ 𝒪(1)` the tautological quotient.
 
 The proof is Yoneda with Tag 01O4. A morphism `f : T ⟶ 𝐏(F)` over `g : T ⟶ X` pulls back a

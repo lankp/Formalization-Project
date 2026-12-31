@@ -15,7 +15,7 @@ public import Mathlib.RingTheory.Noetherian.Basic
 
 ## Main results
 
-* `ModuleCat.isSerreClass_isFG`: over a Noetherian ring the finite modules contain zero and are
+* `ModuleCat.instIsSerreClassIsFG`: over a Noetherian ring the finite modules contain zero and are
   closed under submodules, quotients and extensions.
 
 ## References
@@ -32,7 +32,7 @@ namespace ModuleCat
 universe v u
 
 /-- Over a Noetherian ring the finite modules form a Serre class of the category of modules. -/
-instance isSerreClass_isFG (R : Type u) [Ring R] [IsNoetherianRing R] :
+instance instIsSerreClassIsFG (R : Type u) [Ring R] [IsNoetherianRing R] :
     (isFG.{v} R).IsSerreClass where
   exists_zero := ⟨of R PUnit, isZero_of_subsingleton _, Module.Finite.of_finite⟩
   prop_of_mono f _ hY := by

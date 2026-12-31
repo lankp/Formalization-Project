@@ -86,14 +86,11 @@ theorem isFiniteType_of_coversTop_of_moduleFinite (M : Modules.{u, m} B S hS F h
   refine ⟨fun i ↦ chartRestrict (hF := hF) α (d i), ?_⟩
   have hstep : ∀ i, chartRestrict (hF := hF) α (d i) •
       chartRestrictLinear M ((α ≫ ι' j) ≫ ρ) (s i) =
-      chartRestrictLinear M α (d i • chartRestrictLinear M (ι' j ≫ ρ) (s i)) := by
-    intro i
-    have h1 : chartRestrictLinear M ((α ≫ ι' j) ≫ ρ) (s i) =
-        chartRestrictLinear M α (chartRestrictLinear M (ι' j ≫ ρ) (s i)) :=
-      (congrArg (fun ψ ↦ chartRestrictLinear M ψ (s i)) (Category.assoc _ _ _)).trans
-        (chartRestrictLinear_comp M (ι' j ≫ ρ) α (s i))
-    rw [h1]
-    exact (chartRestrictLinear_smul M α (d i) _).symm
+      chartRestrictLinear M α (d i • chartRestrictLinear M (ι' j ≫ ρ) (s i)) := fun i ↦
+    (congrArg (chartRestrict (hF := hF) α (d i) • ·)
+      ((congrArg (fun ψ ↦ chartRestrictLinear M ψ (s i)) (Category.assoc _ _ _)).trans
+        (chartRestrictLinear_comp M (ι' j ≫ ρ) α (s i)))).trans
+          (chartRestrictLinear_smul M α (d i) _).symm
   calc ∑ i, chartRestrict (hF := hF) α (d i) •
         chartRestrictLinear M ((α ≫ ι' j) ≫ ρ) (s i)
       = ∑ i, chartRestrictLinear M α (d i • chartRestrictLinear M (ι' j ≫ ρ) (s i)) :=

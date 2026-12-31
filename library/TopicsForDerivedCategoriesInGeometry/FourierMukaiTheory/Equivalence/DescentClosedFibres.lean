@@ -67,7 +67,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-! ### Full faithfulness from the unit -/
 
@@ -162,7 +161,7 @@ Lemma 10.9 over `Spec k`: it is pseudo-coherent (Stacks 08H4) and relatively per
 factors (`isRelPerfOver*_baseChangeKernel`, `x` being quasi-affine by Stacks 09TF,
 `AlgebraicSpace.Representative.isQuasiAffineHom_hom`).  Only `D_qc` and pseudo-coherence are used on
 the fibre (no boundedness of `L(x')^*K`). -/
-theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_representative (hS' : IsNoetherianSpace S') (hf₁ :
+theorem ffOrEquivOn_dqc_dbCoh_perf_representative_tfae (hS' : IsNoetherianSpace S') (hf₁ :
     IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
@@ -180,7 +179,7 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_representative (hS' : IsNoetherianSpace 
   have hT' := isNoetherianSpace_space x
   have hxqa := AlgebraicSpace.Representative.isQuasiAffineHom_hom hS'.2.1 x
   rw [IntegralTransform.fibreTransform_eq]
-  exact tfae_fFOrEquivOn_dqc_dbCoh_perf_core
+  exact ffOrEquivOn_dqc_dbCoh_perf_core_tfae
     (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom) hT'
     (isNoetherianSpace_of_isProperHom _ hT' (isProperHom_snd hf₁))
     (isNoetherianSpace_of_isProperHom _ hT' (isProperHom_snd hf₂)) (isProperHom_snd hf₁)
@@ -210,7 +209,7 @@ theorem isIso_pull_map_unit_and_counit_representative (hS' : IsNoetherianSpace S
     (IsEquivalenceOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K.obj) →
       ∀ A, IsIso ((pull (pullback.fst f₂ x.hom)).map (adj.counit.app A).hom)) := by
   intro adj
-  have hTl := tfae_fFOrEquivOn_dqc_dbCoh_perf_representative f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂
+  have hTl := ffOrEquivOn_dqc_dbCoh_perf_representative_tfae f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂
     K.property hKpc h1 h2 x
   have hdesc := isIso_pullQcP_map_unit_and_counit f₁ f₂ x.hom hS' (isNoetherianSpace_space x)
     hf₁ hfl₁ hf₂ hfl₂ (AlgebraicSpace.Representative.isQuasiAffineHom_hom hS'.2.1 x) K hKpc h2 hY₂
@@ -222,7 +221,8 @@ theorem isIso_pull_map_unit_and_counit_representative (hS' : IsNoetherianSpace S
 /-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`), for fixed data: if the
 fibre transforms at the finite-type representatives of closed points are fully faithful (resp.
 equivalences) on `D^b_coh`, so is `Φ_K`. -/
-theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
+theorem fullyFaithfulOn_and_isEquivalenceOn_dbCoh_of_forall_closedFibre (hS' : IsNoetherianSpace S')
+    (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) :
@@ -234,7 +234,7 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace S') (hf₁ : Is
       IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K)) := by
   have hY₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
   have hW := isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
-  have : (Dqc Y₂).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc
+  have : (Dqc Y₂).IsClosedUnderIsomorphisms := AlgebraicSpace.instIsClosedUnderIsomorphismsDqc
     Y₂
   let Kq : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨K, hKq⟩
   have hqp := (isQuasiPerfect_snd_and_dbCoh_of_isRelPerfOverSnd f₁ f₂ hY₂ hf₁ hKq hKpc h2).1
@@ -291,11 +291,12 @@ theorem descent_dbCoh_closedFibres (hS' : IsNoetherianSpace S') (hf₁ : IsPrope
     (h : ∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
       FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)) :
     FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) := by
-  have hc := descent_dbCoh_closedFibres_core f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
+  have hc := fullyFaithfulOn_and_isEquivalenceOn_dbCoh_of_forall_closedFibre f₁ f₂ hS' hf₁ hfl₁ hf₂
+    hfl₂ hKq hKpc h1 h2
   cases equiv
-  · simp only [fFOrEquivOn_false] at h ⊢
+  · simp only [ffOrEquivOn_false] at h ⊢
     exact hc.1 h
-  · simp only [fFOrEquivOn_true] at h ⊢
+  · simp only [ffOrEquivOn_true] at h ⊢
     exact hc.2 h
 
 end Proof

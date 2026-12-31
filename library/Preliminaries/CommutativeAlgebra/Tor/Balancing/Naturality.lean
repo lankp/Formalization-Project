@@ -421,7 +421,7 @@ theorem torIsoTor'.oneIsoTK_R_sq {M M' : ModuleCat.{u} R} (f : M ⟶ M')
   rw [ProjectiveResolution.leftDerived_app_eq ((tensoringLeft (ModuleCat.{u} R)).map f)
       (projectiveResolution N) 1]
   rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rfl
+  exact Category.assoc _ _ _
 
 /-- Naturality of `e3` in `M` on the `Tor` side. -/
 theorem torIsoTor'.oneIsoTKE3_sq {M M' : ModuleCat.{u} R} (f : M ⟶ M') (N : ModuleCat.{u} R) :

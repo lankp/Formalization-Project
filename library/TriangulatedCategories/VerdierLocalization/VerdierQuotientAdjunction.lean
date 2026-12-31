@@ -38,8 +38,8 @@ morphisms whose cone lies in `A`.
 * `CategoryTheory.Adjunction.full_and_faithful_mapVerdierQuotient_iff`,
   `…_rightAdjoint_iff`: the induced functors are fully faithful if and only if the cones of the
   unit, respectively of the counit, lie in the thick subcategory.
-* `CategoryTheory.NatTrans.isTriangulated_coneMem`, `…isStableUnderRetracts_coneMem`: for a natural
-  transformation `τ` of exact functors, the objects at which the cone of `τ` lies in a thick
+* `CategoryTheory.NatTrans.instIsTriangulatedConeMem`, `…instIsStableUnderRetractsConeMem`: for a
+  natural transformation `τ` of exact functors, the objects at which the cone of `τ` lies in a thick
   subcategory form a thick subcategory.
 
 ## References
@@ -123,7 +123,7 @@ theorem NatTrans.coneMem_of_coneMem_pi {J : Type*} [Finite J] (Z : J → C) [Has
 
 /-- The objects at which the cone of a natural transformation of exact functors lies in a thick
 subcategory are closed under direct summands. -/
-instance NatTrans.isStableUnderRetracts_coneMem : (τ.coneMem A).IsStableUnderRetracts where
+instance NatTrans.instIsStableUnderRetractsConeMem : (τ.coneMem A).IsStableUnderRetracts where
   of_retract {X Y} r hY := by
     obtain ⟨X', g, h, hT⟩ := distinguished_cocone_triangle r.i
     have h₀ : h = 0 := by
@@ -150,7 +150,7 @@ instance NatTrans.isStableUnderRetracts_coneMem : (τ.coneMem A).IsStableUnderRe
 
 /-- The objects at which the cone of a natural transformation of exact functors, compatible with the
 shifts, lies in a thick subcategory form a triangulated subcategory. -/
-instance NatTrans.isTriangulated_coneMem [IsTriangulated D] [NatTrans.CommShift τ ℤ] :
+instance NatTrans.instIsTriangulatedConeMem [IsTriangulated D] [NatTrans.CommShift τ ℤ] :
     (τ.coneMem A).IsTriangulated where
   exists_zero := by
     obtain ⟨Z, hZ⟩ := HasZeroObject.zero (C := C)
@@ -216,7 +216,7 @@ variable [HasShift C' ℤ] [HasShift D' ℤ] [q.CommShift ℤ] [q'.CommShift ℤ
 instance instCommShiftMapVerdierQuotient : (F.mapVerdierQuotient hF q q').CommShift ℤ :=
   commShiftOfLocalization q A.trW ℤ (F ⋙ q') _
 
-instance commShift_mapVerdierQuotientIso_hom :
+instance instCommShiftMapVerdierQuotientIsoHom :
     NatTrans.CommShift (F.mapVerdierQuotientIso hF q q').hom ℤ :=
   NatTrans.commShift_iso_hom_of_localization q A.trW ℤ (F ⋙ q') _
 

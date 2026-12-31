@@ -99,8 +99,9 @@ lemma moduleSectionSheafMap_sectionOfUnderlyingMap
   have heta : e.hom = (terminalIsTerminal (C := Sheaf X.J (Type w))).from
       (Sheaf.terminal X.J Types.isTerminalPUnit) :=
     (terminalIsTerminal (C := Sheaf X.J (Type w))).hom_ext _ _
-  rw [heta]
-  rfl
+  exact (congrArg (fun φ ↦ (moduleSectionSheafMap M (sectionOfUnderlyingMap M s)).hom.app U
+    (φ.hom.app U PUnit.unit)) heta).trans
+      (congrArg (fun φ ↦ s.hom.app U (φ.hom.app U PUnit.unit)) heta.symm)
 
 /-- The direct image of sheaves of sets preserves products. -/
 noncomputable def pushforwardProductIso

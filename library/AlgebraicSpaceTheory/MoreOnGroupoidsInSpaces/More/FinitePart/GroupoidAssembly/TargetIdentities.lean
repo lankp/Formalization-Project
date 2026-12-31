@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidAssembly/TargetIdentities.lean
+StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidAssembly/
+TargetIdentities.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
 -/
@@ -354,6 +355,73 @@ variable {C : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contai
 
 /-! ### Reading the twisted pair through the universal open subspace -/
 
+private theorem targetPair_preimage_untwist_aux1 {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {F : FinitePartUniversalOpen G} {Amb : (AlgebraicGeometry.BigFppfOver C S hS)ᵒᵖ ⥤ Type u}
+    {φ : Amb ⟶ F.arrows.obj} {ψ : Amb ⟶ G.arrows.obj}
+    (hM : φ ≫ F.targetPair.toBase.hom = ψ ≫ G.source.hom) :
+    (pullback.lift φ ψ hM ≫ F.untwistAmbient ≫ F.baseChangeAmbient) ≫
+        pullback.fst F.universalOpen.toBase.hom G.source.hom =
+      φ ≫ F.source.hom := by
+  calc (pullback.lift φ ψ hM ≫ F.untwistAmbient ≫ F.baseChangeAmbient) ≫
+        pullback.fst F.universalOpen.toBase.hom G.source.hom
+      = pullback.lift φ ψ hM ≫ F.untwistAmbient ≫ F.baseChangeAmbient ≫
+          pullback.fst F.universalOpen.toBase.hom G.source.hom := by
+            simp only [Category.assoc]
+    _ = pullback.lift φ ψ hM ≫ F.untwistAmbient ≫
+          pullback.fst (F.source ≫ F.universalOpen.toBase).hom G.source.hom ≫
+            F.source.hom := by rw [F.baseChangeAmbient_fst]
+    _ = pullback.lift φ ψ hM ≫ (F.untwistAmbient ≫
+          pullback.fst (F.source ≫ F.universalOpen.toBase).hom G.source.hom) ≫
+            F.source.hom := by simp only [Category.assoc]
+    _ = pullback.lift φ ψ hM ≫
+          pullback.fst F.targetPair.toBase.hom G.source.hom ≫ F.source.hom := by
+            rw [F.untwistAmbient_fst]
+    _ = (pullback.lift φ ψ hM ≫
+          pullback.fst F.targetPair.toBase.hom G.source.hom) ≫ F.source.hom :=
+          (Category.assoc _ _ _).symm
+    _ = φ ≫ F.source.hom := by rw [pullback.lift_fst]
+
+private theorem targetPair_preimage_untwist_aux2 {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {F : FinitePartUniversalOpen G} {Amb : (AlgebraicGeometry.BigFppfOver C S hS)ᵒᵖ ⥤ Type u}
+    {φ : Amb ⟶ F.arrows.obj} {ψ : Amb ⟶ G.arrows.obj}
+    (hM : φ ≫ F.targetPair.toBase.hom = ψ ≫ G.source.hom)
+    (hc : ψ ≫ G.source.hom = (φ ≫ F.arrowMap.hom) ≫ G.target.hom) (h1 : pullback.lift φ ψ hM ≫
+      pullback.snd F.targetPair.toBase.hom G.source.hom = ψ) (h2 : pullback.lift φ ψ hM ≫
+      (pullback.fst F.targetPair.toBase.hom G.source.hom ≫ F.arrowMap.hom) =
+      φ ≫ F.arrowMap.hom) (hc' : (pullback.lift φ ψ hM ≫
+      pullback.snd F.targetPair.toBase.hom G.source.hom) ≫ G.source.hom =
+      (pullback.lift φ ψ hM ≫
+      (pullback.fst F.targetPair.toBase.hom G.source.hom ≫ F.arrowMap.hom)) ≫
+      G.target.hom) :
+    (pullback.lift φ ψ hM ≫ F.untwistAmbient ≫ F.baseChangeAmbient) ≫
+        pullback.snd F.universalOpen.toBase.hom G.source.hom =
+      composeMor G ψ (φ ≫ F.arrowMap.hom) hc := by
+  calc (pullback.lift φ ψ hM ≫ F.untwistAmbient ≫ F.baseChangeAmbient) ≫
+        pullback.snd F.universalOpen.toBase.hom G.source.hom
+      = pullback.lift φ ψ hM ≫ F.untwistAmbient ≫ F.baseChangeAmbient ≫
+          pullback.snd F.universalOpen.toBase.hom G.source.hom := by
+            simp only [Category.assoc]
+    _ = pullback.lift φ ψ hM ≫ F.untwistAmbient ≫
+          pullback.snd (F.source ≫ F.universalOpen.toBase).hom G.source.hom := by
+            rw [F.baseChangeAmbient_snd]
+    _ = pullback.lift φ ψ hM ≫ (F.untwistAmbient ≫
+          pullback.snd (F.source ≫ F.universalOpen.toBase).hom G.source.hom) := rfl
+    _ = pullback.lift φ ψ hM ≫ composeMor G
+          (pullback.snd F.targetPair.toBase.hom G.source.hom)
+          (pullback.fst F.targetPair.toBase.hom G.source.hom ≫ F.arrowMap.hom)
+          F.targetPair_ambient_condition := by
+            rw [F.untwistAmbient_snd_composeMor]
+    _ = composeMor G
+          (pullback.lift φ ψ hM ≫
+            pullback.snd F.targetPair.toBase.hom G.source.hom)
+          (pullback.lift φ ψ hM ≫
+            (pullback.fst F.targetPair.toBase.hom G.source.hom ≫ F.arrowMap.hom))
+          hc' := comp_composeMor G _ _ _ _ hc'
+    _ = composeMor G ψ (φ ≫ F.arrowMap.hom) hc :=
+          composeMor_congr G _ _ _ _ hc' hc h1 h2
+
 /-- The preimage of the open subspace of the twisted pair under a section of its ambient fibre
 product is the preimage of the universal open subspace under untwisting: the section `(y, r)`
 lies in the twisted pair exactly when `(s'(y), c(r, z(y)))` lies in `Z_univ`. -/
@@ -385,47 +453,8 @@ public theorem targetPair_preimage_untwist (F : FinitePartUniversalOpen G)
     rw [h1, h2]
     exact hc
   refine eq_pullback_lift _ _ _ ?_ ?_ hU
-  · calc (pullback.lift φ ψ hM ≫ F.untwistAmbient ≫ F.baseChangeAmbient) ≫
-          pullback.fst F.universalOpen.toBase.hom G.source.hom
-        = pullback.lift φ ψ hM ≫ F.untwistAmbient ≫ F.baseChangeAmbient ≫
-            pullback.fst F.universalOpen.toBase.hom G.source.hom := by
-              simp only [Category.assoc]
-      _ = pullback.lift φ ψ hM ≫ F.untwistAmbient ≫
-            pullback.fst (F.source ≫ F.universalOpen.toBase).hom G.source.hom ≫
-              F.source.hom := by rw [F.baseChangeAmbient_fst]
-      _ = pullback.lift φ ψ hM ≫ (F.untwistAmbient ≫
-            pullback.fst (F.source ≫ F.universalOpen.toBase).hom G.source.hom) ≫
-              F.source.hom := by simp only [Category.assoc]
-      _ = pullback.lift φ ψ hM ≫
-            pullback.fst F.targetPair.toBase.hom G.source.hom ≫ F.source.hom := by
-              rw [F.untwistAmbient_fst]
-      _ = (pullback.lift φ ψ hM ≫
-            pullback.fst F.targetPair.toBase.hom G.source.hom) ≫ F.source.hom :=
-            (Category.assoc _ _ _).symm
-      _ = φ ≫ F.source.hom := by rw [pullback.lift_fst]
-  · calc (pullback.lift φ ψ hM ≫ F.untwistAmbient ≫ F.baseChangeAmbient) ≫
-          pullback.snd F.universalOpen.toBase.hom G.source.hom
-        = pullback.lift φ ψ hM ≫ F.untwistAmbient ≫ F.baseChangeAmbient ≫
-            pullback.snd F.universalOpen.toBase.hom G.source.hom := by
-              simp only [Category.assoc]
-      _ = pullback.lift φ ψ hM ≫ F.untwistAmbient ≫
-            pullback.snd (F.source ≫ F.universalOpen.toBase).hom G.source.hom := by
-              rw [F.baseChangeAmbient_snd]
-      _ = pullback.lift φ ψ hM ≫ (F.untwistAmbient ≫
-            pullback.snd (F.source ≫ F.universalOpen.toBase).hom G.source.hom) := rfl
-      _ = pullback.lift φ ψ hM ≫ composeMor G
-            (pullback.snd F.targetPair.toBase.hom G.source.hom)
-            (pullback.fst F.targetPair.toBase.hom G.source.hom ≫ F.arrowMap.hom)
-            F.targetPair_ambient_condition := by
-              rw [F.untwistAmbient_snd_composeMor]
-      _ = composeMor G
-            (pullback.lift φ ψ hM ≫
-              pullback.snd F.targetPair.toBase.hom G.source.hom)
-            (pullback.lift φ ψ hM ≫
-              (pullback.fst F.targetPair.toBase.hom G.source.hom ≫ F.arrowMap.hom))
-            hc' := comp_composeMor G _ _ _ _ hc'
-      _ = composeMor G ψ (φ ≫ F.arrowMap.hom) hc :=
-            composeMor_congr G _ _ _ _ hc' hc h1 h2
+  · exact targetPair_preimage_untwist_aux1 hS hM
+  · exact targetPair_preimage_untwist_aux2 hS hM hc h1 h2 hc'
 
 /-- The preimage of the open subspace of the twisted pair under a section of its ambient fibre
 product is the preimage of the universal open subspace read at the target: the section `(y, r)`
@@ -443,6 +472,59 @@ public theorem targetPair_preimage_target (F : FinitePartUniversalOpen G)
   refine eq_pullback_lift _ _ _ ?_ ?_ hU
   · rw [Category.assoc, F.targetAmbientLift_fst, ← Category.assoc, pullback.lift_fst]
   · rw [Category.assoc, F.targetAmbientLift_snd, pullback.lift_snd]
+
+private theorem targetPair_preimage_lift_eq_aux {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {F : FinitePartUniversalOpen G} {Amb : (AlgebraicGeometry.BigFppfOver C S hS)ᵒᵖ ⥤ Type u}
+    {φ₁ φ₂ φ₃ : Amb ⟶ F.arrows.obj} {ψ : Amb ⟶ G.arrows.obj}
+    (hM₁ : φ₁ ≫ F.targetPair.toBase.hom = ψ ≫ G.source.hom)
+    (hM₂ : φ₂ ≫ F.targetPair.toBase.hom = ψ ≫ G.source.hom)
+    (hsrc : φ₁ ≫ F.source.hom = φ₃ ≫ F.source.hom) (hcond : φ₃ ≫ F.target.hom = φ₂ ≫ F.source.hom)
+    (hc₁ : ψ ≫ G.source.hom = (φ₁ ≫ F.arrowMap.hom) ≫ G.target.hom)
+    (hc₂ : ψ ≫ G.source.hom = (φ₂ ≫ F.arrowMap.hom) ≫ G.target.hom)
+    (hU₁ : (φ₁ ≫ F.source.hom) ≫ F.universalOpen.toBase.hom =
+      composeMor G ψ (φ₁ ≫ F.arrowMap.hom) hc₁ ≫ G.source.hom)
+    (hU₄ : (φ₂ ≫ F.source.hom) ≫ F.universalOpen.toBase.hom =
+      composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂ ≫ G.source.hom) (hN : φ₃ ≫ F.targetPair.toBase.hom =
+      composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂ ≫ G.source.hom)
+    (hc₃ : composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂ ≫ G.source.hom =
+      (φ₃ ≫ F.arrowMap.hom) ≫ G.target.hom)
+    (hU₂ : (φ₃ ≫ F.source.hom) ≫ F.universalOpen.toBase.hom =
+      composeMor G (composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂) (φ₃ ≫ F.arrowMap.hom) hc₃ ≫
+        G.source.hom) (hU₃ : (φ₃ ≫ F.target.hom) ≫ F.universalOpen.toBase.hom =
+      composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂ ≫ G.source.hom)
+    (hBeq : composeMor G ψ (φ₁ ≫ F.arrowMap.hom) hc₁ =
+      composeMor G (composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂)
+      (φ₃ ≫ F.arrowMap.hom) hc₃) :
+    F.targetPair.subspace.preimage (pullback.lift φ₁ ψ hM₁) =
+      F.targetPair.subspace.preimage (pullback.lift φ₂ ψ hM₂) := by
+  calc F.targetPair.subspace.preimage (pullback.lift φ₁ ψ hM₁)
+      = F.universalOpen.subspace.preimage
+          (pullback.lift (φ₁ ≫ F.source.hom)
+            (composeMor G ψ (φ₁ ≫ F.arrowMap.hom) hc₁) hU₁) :=
+        F.targetPair_preimage_untwist φ₁ ψ hM₁ hc₁ hU₁
+    _ = F.universalOpen.subspace.preimage
+          (pullback.lift (φ₃ ≫ F.source.hom)
+            (composeMor G (composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂)
+              (φ₃ ≫ F.arrowMap.hom) hc₃) hU₂) :=
+        congrArg (fun m => F.universalOpen.subspace.preimage m)
+          (pullback_lift_congr _ _ _ _ hU₁ hU₂ hsrc hBeq)
+    _ = F.targetPair.subspace.preimage
+          (pullback.lift φ₃ (composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂) hN) :=
+        (F.targetPair_preimage_untwist φ₃
+          (composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂) hN hc₃ hU₂).symm
+    _ = F.universalOpen.subspace.preimage
+          (pullback.lift (φ₃ ≫ F.target.hom)
+            (composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂) hU₃) :=
+        F.targetPair_preimage_target φ₃
+          (composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂) hN hU₃
+    _ = F.universalOpen.subspace.preimage
+          (pullback.lift (φ₂ ≫ F.source.hom)
+            (composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂) hU₄) :=
+        congrArg (fun m => F.universalOpen.subspace.preimage m)
+          (pullback_lift_congr _ _ _ _ hU₃ hU₄ hcond rfl)
+    _ = F.targetPair.subspace.preimage (pullback.lift φ₂ ψ hM₂) :=
+        (F.targetPair_preimage_untwist φ₂ ψ hM₂ hc₂ hU₄).symm
 
 /-- **The cocycle identity.** For three morphisms into the arrow space of the finite part with
 `φ₃ ≫ t' = φ₂ ≫ s'`, `φ₁ ≫ s' = φ₃ ≫ s'` and arrow `φ₁ ≫ z = c(φ₂ ≫ z, φ₃ ≫ z)`, the twisted
@@ -484,33 +566,8 @@ public theorem targetPair_preimage_lift_eq (F : FinitePartUniversalOpen G)
     (composeMor_congr G _ _ _ _ hc₁ h₄ rfl harr).trans
       (composeMor_assoc G ψ (φ₂ ≫ F.arrowMap.hom) (φ₃ ≫ F.arrowMap.hom)
         hc₂ harrc hc₃ h₄).symm
-  calc F.targetPair.subspace.preimage (pullback.lift φ₁ ψ hM₁)
-      = F.universalOpen.subspace.preimage
-          (pullback.lift (φ₁ ≫ F.source.hom)
-            (composeMor G ψ (φ₁ ≫ F.arrowMap.hom) hc₁) hU₁) :=
-        F.targetPair_preimage_untwist φ₁ ψ hM₁ hc₁ hU₁
-    _ = F.universalOpen.subspace.preimage
-          (pullback.lift (φ₃ ≫ F.source.hom)
-            (composeMor G (composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂)
-              (φ₃ ≫ F.arrowMap.hom) hc₃) hU₂) :=
-        congrArg (fun m => F.universalOpen.subspace.preimage m)
-          (pullback_lift_congr _ _ _ _ hU₁ hU₂ hsrc hBeq)
-    _ = F.targetPair.subspace.preimage
-          (pullback.lift φ₃ (composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂) hN) :=
-        (F.targetPair_preimage_untwist φ₃
-          (composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂) hN hc₃ hU₂).symm
-    _ = F.universalOpen.subspace.preimage
-          (pullback.lift (φ₃ ≫ F.target.hom)
-            (composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂) hU₃) :=
-        F.targetPair_preimage_target φ₃
-          (composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂) hN hU₃
-    _ = F.universalOpen.subspace.preimage
-          (pullback.lift (φ₂ ≫ F.source.hom)
-            (composeMor G ψ (φ₂ ≫ F.arrowMap.hom) hc₂) hU₄) :=
-        congrArg (fun m => F.universalOpen.subspace.preimage m)
-          (pullback_lift_congr _ _ _ _ hU₃ hU₄ hcond rfl)
-    _ = F.targetPair.subspace.preimage (pullback.lift φ₂ ψ hM₂) :=
-        (F.targetPair_preimage_untwist φ₂ ψ hM₂ hc₂ hU₄).symm
+  exact targetPair_preimage_lift_eq_aux hS hM₁ hM₂ hsrc hcond hc₁ hc₂ hU₁ hU₄ hN hc₃ hU₂ hU₃
+      hBeq
 
 /-- The cocycle identity, read after precomposition with a morphism of presheaves. -/
 private theorem targetPair_preimage_lift_eq_comp (F : FinitePartUniversalOpen G)
@@ -613,6 +670,69 @@ public theorem targetClassify_app_eq_of_composable (F : FinitePartUniversalOpen 
         (F.targetClassify.app (op V) (yonedaEquiv h))).toBase.hom G.source.hom)
     h k k₂ _ hcond hsrc harrc harr _ _
 
+private theorem comp_hom_comp_targetClassify_aux1 {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {F : FinitePartUniversalOpen G} {V : (BigFppfOver C S hS)ᵒᵖ}
+    {p : (AlgebraicSpaces.fiberProduct C S hS F.source F.target).obj.obj V}
+    (harrc : (yonedaEquiv.symm (F.compFst.app V p) ≫ F.arrowMap.hom) ≫ G.source.hom =
+      (yonedaEquiv.symm (F.compSnd.app V p) ≫ F.arrowMap.hom) ≫ G.target.hom)
+    (hnat : ∀ (m : (AlgebraicGeometry.AlgebraicSpaces.fiberProduct C S hS
+      F.source F.target).obj ⟶ F.arrows.obj)
+      (V' : (AlgebraicGeometry.BigFppfOver C S hS)ᵒᵖ)
+      (w : (yoneda.obj V.unop).obj V'),
+      (yonedaEquiv.symm (m.app V p) ≫ F.arrowMap.hom).app V' w =
+      F.arrowMap.hom.app V' (m.app V'
+      ((AlgebraicGeometry.AlgebraicSpaces.fiberProduct C S hS
+      F.source F.target).obj.map w.op p))) :
+    yonedaEquiv.symm (F.comp.hom.app V p) ≫ F.arrowMap.hom =
+      composeMor G (yonedaEquiv.symm (F.compFst.app V p) ≫ F.arrowMap.hom)
+      (yonedaEquiv.symm (F.compSnd.app V p) ≫ F.arrowMap.hom) harrc := by
+  ext V' w
+  have hx : G.source.hom.app V'
+      ((yonedaEquiv.symm (F.compFst.app V p) ≫ F.arrowMap.hom).app V' w) =
+      G.target.hom.app V'
+        ((yonedaEquiv.symm (F.compSnd.app V p) ≫ F.arrowMap.hom).app V' w) :=
+    congrArg (fun z => z.app V' w) harrc
+  change (yonedaEquiv.symm (F.comp.hom.app V p) ≫ F.arrowMap.hom).app V' w =
+    (composeMor G (yonedaEquiv.symm (F.compFst.app V p) ≫ F.arrowMap.hom)
+      (yonedaEquiv.symm (F.compSnd.app V p) ≫ F.arrowMap.hom) harrc).app V' w
+  refine ((hnat F.comp.hom V' w).trans ?_).trans
+    (composeMor_app G _ _ harrc V' w hx).symm
+  refine (F.comp_arrowMap_app V' _).trans ?_
+  exact compose_congr G V' _ _ _ _ (F.comp_composable_app V' _) hx
+    (hnat F.compFst V' w).symm (hnat F.compSnd V' w).symm
+
+private theorem comp_hom_comp_targetClassify_aux2 {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {F : FinitePartUniversalOpen G} {V : (BigFppfOver C S hS)ᵒᵖ}
+    {p : (AlgebraicSpaces.fiberProduct C S hS F.source F.target).obj.obj V}
+    (hcond : yonedaEquiv.symm (F.compSnd.app V p) ≫ F.target.hom =
+      yonedaEquiv.symm (F.compFst.app V p) ≫ F.source.hom)
+    (hsrc : yonedaEquiv.symm (F.comp.hom.app V p) ≫ F.source.hom =
+      yonedaEquiv.symm (F.compSnd.app V p) ≫ F.source.hom)
+    (harrc : (yonedaEquiv.symm (F.compFst.app V p) ≫ F.arrowMap.hom) ≫ G.source.hom =
+      (yonedaEquiv.symm (F.compSnd.app V p) ≫ F.arrowMap.hom) ≫ G.target.hom)
+    (hnat : ∀ (m : (AlgebraicGeometry.AlgebraicSpaces.fiberProduct C S hS
+      F.source F.target).obj ⟶ F.arrows.obj)
+      (V' : (AlgebraicGeometry.BigFppfOver C S hS)ᵒᵖ)
+      (w : (yoneda.obj V.unop).obj V'),
+      (yonedaEquiv.symm (m.app V p) ≫ F.arrowMap.hom).app V' w =
+      F.arrowMap.hom.app V' (m.app V'
+      ((AlgebraicGeometry.AlgebraicSpaces.fiberProduct C S hS
+      F.source F.target).obj.map w.op p))) :
+    (ConcreteCategory.hom ((F.comp.hom ≫ F.targetClassify).app V)).toFun p =
+      (ConcreteCategory.hom ((F.compFst ≫ F.targetClassify).app V)).toFun p := by
+  have harr : yonedaEquiv.symm (F.comp.hom.app V p) ≫ F.arrowMap.hom =
+      composeMor G (yonedaEquiv.symm (F.compFst.app V p) ≫ F.arrowMap.hom)
+        (yonedaEquiv.symm (F.compSnd.app V p) ≫ F.arrowMap.hom) harrc :=
+    comp_hom_comp_targetClassify_aux1 hS harrc hnat
+  have key := F.targetClassify_app_eq_of_composable V.unop
+    (yonedaEquiv.symm (F.comp.hom.app V p))
+    (yonedaEquiv.symm (F.compFst.app V p))
+    (yonedaEquiv.symm (F.compSnd.app V p)) hcond hsrc harrc harr
+  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at key
+  exact key
+
 /-- **Stacks 04RU, clause (3).** The target of a composite is the target of its first entry;
 on points this is the cocycle identity `c(c(Z₂, i ∘ z₂), i ∘ z₁) = c(Z₂, i ∘ c(z₁, z₂))`
 between open subspaces. -/
@@ -646,29 +766,7 @@ public theorem comp_hom_comp_targetClassify (F : FinitePartUniversalOpen G) :
     change F.arrowMap.hom.app V' (F.arrows.obj.map w.op (m.app V p)) = _
     exact congrArg (fun z => F.arrowMap.hom.app V' z)
       (NatTrans.naturality_apply m w.op p).symm
-  have harr : yonedaEquiv.symm (F.comp.hom.app V p) ≫ F.arrowMap.hom =
-      composeMor G (yonedaEquiv.symm (F.compFst.app V p) ≫ F.arrowMap.hom)
-        (yonedaEquiv.symm (F.compSnd.app V p) ≫ F.arrowMap.hom) harrc := by
-    ext V' w
-    have hx : G.source.hom.app V'
-        ((yonedaEquiv.symm (F.compFst.app V p) ≫ F.arrowMap.hom).app V' w) =
-        G.target.hom.app V'
-          ((yonedaEquiv.symm (F.compSnd.app V p) ≫ F.arrowMap.hom).app V' w) :=
-      congrArg (fun z => z.app V' w) harrc
-    change (yonedaEquiv.symm (F.comp.hom.app V p) ≫ F.arrowMap.hom).app V' w =
-      (composeMor G (yonedaEquiv.symm (F.compFst.app V p) ≫ F.arrowMap.hom)
-        (yonedaEquiv.symm (F.compSnd.app V p) ≫ F.arrowMap.hom) harrc).app V' w
-    refine ((hnat F.comp.hom V' w).trans ?_).trans
-      (composeMor_app G _ _ harrc V' w hx).symm
-    refine (F.comp_arrowMap_app V' _).trans ?_
-    exact compose_congr G V' _ _ _ _ (F.comp_composable_app V' _) hx
-      (hnat F.compFst V' w).symm (hnat F.compSnd V' w).symm
-  have key := F.targetClassify_app_eq_of_composable V.unop
-    (yonedaEquiv.symm (F.comp.hom.app V p))
-    (yonedaEquiv.symm (F.compFst.app V p))
-    (yonedaEquiv.symm (F.compSnd.app V p)) hcond hsrc harrc harr
-  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at key
-  exact key
+  exact comp_hom_comp_targetClassify_aux2 hS hcond hsrc harrc hnat
 
 /-- The inclusion of the object space of the finite part into the finite part presheaf is a
 monomorphism, being an isomorphism followed by the inclusion of a subfunctor. -/

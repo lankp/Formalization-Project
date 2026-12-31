@@ -199,17 +199,8 @@ private lemma algebraMap_mem_nonZeroDivisors {U : (Spec (.of A)).Opens} (hU : Is
         ((mem_nonZeroDivisors_iff.1 hfnzd).1 _ (by
           rw [← algebraMap_algebraMap, ← map_mul, hb, map_zero]))
       exact ⟨k, hmemJ _ (by simpa [Algebra.smul_def] using hk)⟩
-    have hJtop : J = ⊤ := by
-      have hspan : Ideal.span ((algebraMap A Γ(Spec (.of A), U)) '' (maximalIdeal A : Set A))
-          ≤ J.radical := by
-        rw [Ideal.span_le]
-        rintro _ ⟨g, hg, rfl⟩
-        exact hrad g hg
-      have hone : (1 : Γ(Spec (.of A), U)) ∈ J.radical :=
-        (hmB ▸ hspan : (⊤ : Ideal Γ(Spec (.of A), U)) ≤ J.radical) Submodule.mem_top
-      obtain ⟨n, hn⟩ := hone
-      rw [one_pow] at hn
-      exact Ideal.eq_top_of_isUnit_mem _ hn isUnit_one
+    have hJtop : J = ⊤ := Ideal.radical_eq_top.1 (top_le_iff.1 (hmB ▸
+      Ideal.map_le_iff_le_comap.2 hrad))
     have hb1 : (1 : Γ(Spec (.of A), U)) ∈ J := hJtop ▸ Submodule.mem_top
     rw [hJ, LinearMap.mem_ker] at hb1
     simpa [LinearMap.toSpanSingleton] using hb1
@@ -287,28 +278,9 @@ theorem isAffineOpen_puncturedSpectrum_quotient (I : Ideal A) [IsLocalRing (A �
 
 variable [IsNoetherianRing A]
 
-/-- If the punctured spectrum of a Noetherian local ring of positive dimension is affine, then some
-element of the maximal ideal has the maximal ideal as its only prime, so the maximal ideal is
-minimal over a principal ideal.
-
-The ring is replaced by its reduction, whose punctured spectrum is again affine; there an element
-of the maximal ideal avoiding every minimal prime is a nonzerodivisor, so the previous theorem
-applies, and primes are unchanged by passing to the reduction. -/
-theorem exists_mem_maximalIdeal_maximalIdeal_mem_minimalPrimes
-    (hU : IsAffineOpen (puncturedSpectrum A)) (h0 : ¬ Ring.KrullDimLE 0 A) :
-    ∃ f ∈ maximalIdeal A, maximalIdeal A ∈ (Ideal.span {f}).minimalPrimes := by
-  obtain ⟨f, hfm, hf⟩ := exists_mem_maximalIdeal_notMem_minimalPrimes A h0
-  have hnil : nilradical A ≤ maximalIdeal A := nilradical_le_prime _
-  have hnt : Nontrivial (A ⧸ nilradical A) :=
-    Ideal.Quotient.nontrivial_iff.mpr fun h =>
-      (maximalIdeal.isMaximal A).ne_top (top_le_iff.1 (h ▸ hnil))
-  have hloc : IsLocalRing (A ⧸ nilradical A) :=
-    .of_surjective' _ Ideal.Quotient.mk_surjective
-  have hU' := isAffineOpen_puncturedSpectrum_quotient (nilradical A) hU
-  have hcm := comap_maximalIdeal_quotient (A := A) (nilradical A)
-  have hf'm : Ideal.Quotient.mk (nilradical A) f ∈ maximalIdeal (A ⧸ nilradical A) := by
-    rw [← hcm] at hfm
-    exact hfm
+private lemma mk_nilradical_mem_nonZeroDivisors {A : Type*} [CommRing A] {f : A}
+    (hf : ∀ Q ∈ minimalPrimes A, f ∉ Q) :
+    Ideal.Quotient.mk (nilradical A) f ∈ nonZeroDivisors (A ⧸ nilradical A) := by
   have hmain : ∀ x : A, Ideal.Quotient.mk (nilradical A) f * Ideal.Quotient.mk (nilradical A) x
       = 0 → Ideal.Quotient.mk (nilradical A) x = 0 := by
     intro x hx
@@ -327,11 +299,32 @@ theorem exists_mem_maximalIdeal_maximalIdeal_mem_minimalPrimes
       · exact absurd (hQp.mem_of_pow_mem n h) (hf Q hQ)
       · exact h
     exact hQp.mem_of_pow_mem n this
-  have hf'nzd : Ideal.Quotient.mk (nilradical A) f ∈ nonZeroDivisors (A ⧸ nilradical A) := by
-    refine mem_nonZeroDivisors_iff.2 ⟨fun y hy => ?_, fun y hy => ?_⟩ <;>
-      obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective y
-    · exact hmain x hy
-    · exact hmain x (by rw [mul_comm]; exact hy)
+  refine mem_nonZeroDivisors_iff.2 ⟨fun y hy => ?_, fun y hy => ?_⟩ <;>
+    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective y
+  · exact hmain x hy
+  · exact hmain x (by rw [mul_comm]; exact hy)
+
+/-- If the punctured spectrum of a Noetherian local ring of positive dimension is affine, then some
+element of the maximal ideal has the maximal ideal as its only prime, so the maximal ideal is
+minimal over a principal ideal.
+
+The ring is replaced by its reduction, whose punctured spectrum is again affine; there an element
+of the maximal ideal avoiding every minimal prime is a nonzerodivisor, so the previous theorem
+applies, and primes are unchanged by passing to the reduction. -/
+theorem exists_mem_maximalIdeal_maximalIdeal_mem_minimalPrimes
+    (hU : IsAffineOpen (puncturedSpectrum A)) (h0 : ¬ Ring.KrullDimLE 0 A) :
+    ∃ f ∈ maximalIdeal A, maximalIdeal A ∈ (Ideal.span {f}).minimalPrimes := by
+  obtain ⟨f, hfm, hf⟩ := exists_mem_maximalIdeal_notMem_minimalPrimes A h0
+  have hnil : nilradical A ≤ maximalIdeal A := nilradical_le_prime _
+  have hnt : Nontrivial (A ⧸ nilradical A) := Ideal.Quotient.nontrivial_iff.mpr fun h =>
+      (maximalIdeal.isMaximal A).ne_top (top_le_iff.1 (h ▸ hnil))
+  have hloc : IsLocalRing (A ⧸ nilradical A) := .of_surjective' _ Ideal.Quotient.mk_surjective
+  have hU' := isAffineOpen_puncturedSpectrum_quotient (nilradical A) hU
+  have hcm := comap_maximalIdeal_quotient (A := A) (nilradical A)
+  have hf'm : Ideal.Quotient.mk (nilradical A) f ∈ maximalIdeal (A ⧸ nilradical A) := by
+    rw [← hcm] at hfm
+    exact hfm
+  have hf'nzd := mk_nilradical_mem_nonZeroDivisors hf
   have key : ∀ p : Ideal A, p.IsPrime → f ∈ p → p = maximalIdeal A := by
     intro p hp hfp
     have hker : nilradical A ≤ p := nilradical_le_prime (H := hp) _
@@ -400,10 +393,7 @@ private lemma fromSpecStalk_preimage_eq_puncturedSpectrum (U : X.Opens)
   · intro hp
     by_contra hpU
     set y : ↑((U : Set X)ᶜ) := ⟨f p, hpU⟩ with hy
-    have hspec : (f p) ⤳ (ξ : X) := by
-      have hrange : f p ∈ Set.range f := ⟨p, rfl⟩
-      rw [Scheme.range_fromSpecStalk] at hrange
-      exact hrange
+    have hspec : (f p) ⤳ (ξ : X) := (Scheme.range_fromSpecStalk (x := (ξ : X))).le ⟨p, rfl⟩
     have hspec' : y ⤳ ξ := Topology.IsInducing.subtypeVal.specializes_iff.1 hspec
     obtain ⟨W, hW, hCW⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
       (closure ({y} : Set ↑((U : Set X)ᶜ))) isIrreducible_singleton.closure
@@ -442,6 +432,15 @@ theorem krullDimLE_one_stalk_at_genericPoint_compl_affineOpenImmersion
   (isAffineOpen_puncturedSpectrum_iff_krullDimLE_one _).1 <|
     fromSpecStalk_preimage_eq_puncturedSpectrum U hZ hξ ▸ isAffineOpen_fromSpecStalk_preimage U _
 
+private lemma closure_setOf_val_mem_eq_univ {Y : Type*} [TopologicalSpace Y] (W : Set Y) :
+    closure {c : closure W | (c : Y) ∈ W} = Set.univ := by
+  rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image]
+  have himage : Subtype.val '' {c : closure W | (c : Y) ∈ W} = W := by
+    ext y
+    exact ⟨fun ⟨_, hzW, hz⟩ => hz ▸ hzW, fun hyW => ⟨⟨y, subset_closure hyW⟩, hyW, rfl⟩⟩
+  rw [himage]
+  exact Set.eq_univ_iff_forall.2 fun c => c.2
+
 /-- A point in the closure of an open subscheme of a locally Noetherian scheme is specialized to
 by a point of that open.
 
@@ -452,17 +451,13 @@ private lemma exists_mem_open_specializes_of_mem_closure
     (X : Scheme.{u}) [IsLocallyNoetherian X] (U : X.Opens) {ξ : X}
     (hξ : ξ ∈ closure (U : Set X)) : ∃ η : X, η ∈ U ∧ η ⤳ ξ := by
   classical
-  obtain ⟨V, hVaff, hξV, -⟩ :=
-    exists_isAffineOpen_mem_and_subset (x := ξ) (U := ⊤) (Set.mem_univ ξ)
+  obtain ⟨V, hVaff, hξV, -⟩ := exists_isAffineOpen_mem_and_subset (x := ξ) (U := ⊤) (Set.mem_univ ξ)
   set Y := V.toScheme
   set xV : Y := ⟨ξ, hξV⟩ with hxV
   set W : Y.Opens := V.ι ⁻¹ᵁ U with hW
-  have hclV : xV ∈ closure (W : Set Y) := by
-    refine mem_closure_iff.2 fun O hO hxO => ?_
-    obtain ⟨y, hyO, hyU⟩ := mem_closure_iff.1 hξ (Subtype.val '' O)
-      (V.2.isOpenEmbedding_subtypeVal.isOpenMap O hO) ⟨xV, hxO, rfl⟩
-    obtain ⟨z, hzO, rfl⟩ := hyO
-    exact ⟨z, hzO, hyU⟩
+  have hclV : xV ∈ closure (W : Set Y) :=
+    (V.2.isOpenEmbedding_subtypeVal.isOpenMap.preimage_closure_eq_closure_preimage
+      continuous_subtype_val (U : Set X)).le hξ
   have : IsNoetherianRing Γ(X, V) := IsLocallyNoetherian.component_noetherian ⟨V, hVaff⟩
   have : NoetherianSpace Y := noetherianSpace_of_isAffineOpen V hVaff
   set C : Set Y := closure (W : Set Y) with hC
@@ -476,13 +471,7 @@ private lemma exists_mem_open_specializes_of_mem_closure
   have hηD : IsGenericPoint η.1 D := genericPoints.isGenericPoint_ofComponent ⟨D, hD⟩
   set W' : Set C := {c | (c.1 : Y) ∈ W} with hW'
   have hW'open : IsOpen W' := W.2.preimage continuous_subtype_val
-  have hW'dense : closure W' = Set.univ := by
-    rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image]
-    have himage : Subtype.val '' W' = (W : Set Y) := by
-      ext y
-      exact ⟨fun ⟨_, hzW, hz⟩ => hz ▸ hzW, fun hyW => ⟨⟨y, subset_closure hyW⟩, hyW, rfl⟩⟩
-    rw [himage]
-    exact Set.eq_univ_iff_forall.2 fun c => c.2
+  have hW'dense : closure W' = Set.univ := closure_setOf_val_mem_eq_univ (W : Set Y)
   obtain ⟨O, hOopen, hOne, hOD⟩ :=
     NoetherianSpace.exists_isOpen_nonempty_subset_irreducibleComponent D hD
   obtain ⟨c, hcW, hcO⟩ := (closure_inter_open_nonempty_iff hOopen).1

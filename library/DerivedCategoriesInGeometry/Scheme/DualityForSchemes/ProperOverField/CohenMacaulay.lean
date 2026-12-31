@@ -9,7 +9,6 @@ module
 
 public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 public import SchemeTheory.Divisors.NormInvertible.Recognition
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CohenMacaulayLocus
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverField.DualizingComplex
 public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.HomModuleBaseChange

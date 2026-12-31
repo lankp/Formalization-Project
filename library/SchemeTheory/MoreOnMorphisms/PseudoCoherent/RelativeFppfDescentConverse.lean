@@ -39,7 +39,6 @@ public import Preliminaries.CommutativeAlgebra.Localization.Glueing.Functions
 public import Preliminaries.CommutativeAlgebra.Noetherian.ULift
 public import Preliminaries.DifferentialGradedAlgebra.Module.BalancedTensorProduct
 public import Preliminaries.ModulesOnSites.Sheaf.ModuleStalkFunctor
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ExactEquivalence
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
 public import Preliminaries.MoreOnAlgebra.Perfect.BaseChangeTorAmplitude

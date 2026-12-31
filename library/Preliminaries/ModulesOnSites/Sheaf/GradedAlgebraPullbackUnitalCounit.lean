@@ -55,8 +55,11 @@ theorem pushforward_oneSheafHom_eq
     exact (ht U z).trans (sections_oneSheafHom (pushforwardGradedAlgebra f A) U z).symm
   have hpc : (pieceComparison f A (pushforwardGradedAlgebra f A) h 0).hom = 𝟙 _ := by
     have he : eqToHom (h 0) = 𝟙 ((pushforwardGradedAlgebra f A).piece 0) := eqToHom_refl _ (h 0)
-    simp only [pieceComparison, Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, he]
-    rfl
+    rw [pieceComparison]
+    exact (congrArg (fun φ ↦ (Sheaf.moduleSheafFunctor
+      (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).map φ ≫
+        (f.pushforwardModulesUnderlyingIso.app (A.piece 0)).hom) he).trans
+      ((congrArg (· ≫ _) (CategoryTheory.Functor.map_id _ _)).trans (Category.id_comp _))
   have hterm : f.toToposHom.adj.unit.app _ ≫ f.toToposHom.pushforward.map (terminal.from _) =
       tI.inv := by
     rw [← cancel_mono tI.hom, Iso.inv_hom_id]

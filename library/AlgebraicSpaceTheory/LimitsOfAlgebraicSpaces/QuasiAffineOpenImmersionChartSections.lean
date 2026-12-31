@@ -20,7 +20,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.Presheaf.WellPowered
 public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.IdealSheafResolution
 public import SchemeTheory.Divisors.FittingIdeals.Basic
 public import SchemeTheory.Divisors.NormInvertible.Recognition

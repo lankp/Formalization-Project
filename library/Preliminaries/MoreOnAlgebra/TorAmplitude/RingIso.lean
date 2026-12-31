@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/EtaleCohomology/ConstructibleComplexes/StalkwiseFiniteTor.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/EtaleCohomology/ConstructibleComplexes/
+StalkwiseFiniteTor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; moved; reduced to the declarations
 that this library needs; shorter proof; docstrings.

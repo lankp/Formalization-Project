@@ -3,7 +3,7 @@ From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FormalFunctions/CohomologyReesSystemGraded.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
-this library needs; names of modules.
+this library needs; names of modules and proofs.
 -/
 module
 
@@ -278,8 +278,7 @@ theorem smulSectionsHom_reesGradedModule_coe (k n : ℕ) (a : A) (ha : a ∈ I ^
           (baseReesSection I X k a ha)).val.app U) x).1 =
       DCAG.Blowup.reesPieceAmbient (baseIdealSheaf A I X.hom) (k : ℤ) U.unop
         ((baseReesSection I X k a ha).eval U) • (x.1 : F.val.obj U) := rfl
-  rw [h, reesPieceAmbient_baseReesSection]
-  rfl
+  exact h.trans (congrArg (· • (x.1 : F.val.obj U)) (reesPieceAmbient_baseReesSection I X k a ha _))
 
 /-- The piece of degree `n` of `⨁ₙ ℐⁿℱ` is the `n`th term of the filtration of `ℱ` by powers of `ℐ`.
 -/

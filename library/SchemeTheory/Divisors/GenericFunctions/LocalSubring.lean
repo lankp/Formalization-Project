@@ -78,7 +78,7 @@ order, prime divisor, function field, birational morphism
 
 public section
 
-open Order
+open CategoryTheory Order
 
 universe u
 
@@ -90,13 +90,14 @@ variable {V V' X : Scheme.{u}} [IsIntegral V] [IsIntegral V'] [IsIntegral X]
 theorem genericFunctionsEquiv_genericPullback (ρ : V ⟶ X) [IsDominant ρ]
     (hh : IsMaximallyDominating ρ) (f : X.GenericFunctions) :
     V.genericFunctionsEquiv (ρ.genericPullback hh f) =
-      dominantFunctionFieldMap ρ (X.genericFunctionsEquiv f) := by
+      ρ.functionFieldMap (X.genericFunctionsEquiv f) := by
   have key : ∀ (z : X) (e : ρ (genericPoint V) = z) (hz : z ∈ genericPoints X),
       ρ.genericPullback hh f ⟨_, genericPoint_mem_genericPoints V⟩ =
-        (e ▸ ρ.stalkMap (genericPoint V)).hom (f ⟨z, hz⟩) := by
+        ((X.presheaf.stalkCongr (.of_eq e.symm)).hom ≫ ρ.stalkMap (genericPoint V))
+          (f ⟨z, hz⟩) := by
     rintro _ rfl _
-    exact Hom.genericPullback_apply ..
-  exact key _ _ (genericPoint_mem_genericPoints X)
+    simp
+  exact key _ (genericPoint_eq_of_isDominant ρ) (genericPoint_mem_genericPoints X)
 
 /-- If the local rings of `V` at `y` and of `V'` at `y'` are the same subring of the function field
 of `X`, then the order of a rational function on `X` is the same at `y` and at `y'`. -/
@@ -117,11 +118,11 @@ theorem orderAt_genericPullback_eq_of_localSubring_eq [IsNormal V] [IsLocallyNoe
       (RingEquiv.subringCongr h (Hom.stalkEquivLocalSubring hρ y a)))
   have hE (a : V.presheaf.stalk y) : E (algebraMap _ V.functionField a) =
       algebraMap _ V'.functionField (e a) :=
-    (congrArg (dominantFunctionFieldMap ρ') (he a).symm).trans
-      (Hom.dominantFunctionFieldMap_stalkToFunctionField hρ' y' (e a))
-  have hf : E (dominantFunctionFieldMap ρ (X.genericFunctionsEquiv f)) =
-      dominantFunctionFieldMap ρ' (X.genericFunctionsEquiv f) :=
-    congrArg (dominantFunctionFieldMap ρ') ((Hom.functionFieldEquiv hρ).symm_apply_apply _)
+    (congrArg ρ'.functionFieldMap (he a).symm).trans
+      (Hom.functionFieldMap_stalkToFunctionField hρ' y' (e a))
+  have hf : E (ρ.functionFieldMap (X.genericFunctionsEquiv f)) =
+      ρ'.functionFieldMap (X.genericFunctionsEquiv f) :=
+    congrArg ρ'.functionFieldMap ((Hom.functionFieldEquiv hρ).symm_apply_apply _)
   have := krullDimLE_of_coheight_le hy.le
   have := krullDimLE_of_coheight_le hy'.le
   rw [orderAt_eq_ord, orderAt_eq_ord, genericFunctionsEquiv_genericPullback,

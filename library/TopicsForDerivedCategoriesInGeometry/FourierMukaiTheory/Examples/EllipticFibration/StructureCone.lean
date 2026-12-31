@@ -78,7 +78,6 @@ open DCAG.BaseChange DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -239,7 +238,7 @@ theorem nonempty_pull_structureCone_iso
     (hqs : IsQuasiSeparated B S hS f.hom) (hTor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom) :
     Nonempty ((pull g).obj (structureCone f) ≅ structureCone f') := by
   have hθ := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _ sq hqc hqs hTor _
-    (Dqc_structureObj X)
+    (dqc_structureObj X)
   let e₂ : (pull g).obj ((push f).obj (structureObj X)) ≅ (push f').obj (structureObj X') :=
     asIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w (structureObj X)) ≪≫
       (push f').mapIso (pullStructureIso g')

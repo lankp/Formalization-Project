@@ -10,7 +10,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.OverRat.Defs
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricPoints
 public import Mathlib.AlgebraicGeometry.Sites.Proetale
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ChartOfOpenMorphismLift
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CohomologyBaseChange
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerQuasicoherent

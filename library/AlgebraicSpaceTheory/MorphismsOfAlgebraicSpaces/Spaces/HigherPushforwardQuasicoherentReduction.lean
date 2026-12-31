@@ -48,8 +48,6 @@ all affine étale charts of `Y` are quasi-coherent, then so are the higher direc
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
 universe u

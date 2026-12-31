@@ -73,7 +73,6 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X X' : AlgebraicSpaces B S hS}
@@ -376,7 +375,7 @@ theorem pushDbCoh_full_faithful_isTriangulated (hj : IsOpenImmersion B S hS j.ho
 
 /-- The essential image of $\mathbf{R}j_*$ on $D^b_{\mathrm{coh}}$, for an open and closed subspace,
 is a triangulated subcategory. -/
-instance isTriangulated_essImage_pushDbCoh (hj : IsOpenImmersion B S hS j.hom)
+instance instIsTriangulatedEssImagePushDbCoh (hj : IsOpenImmersion B S hS j.hom)
     (hc : IsClosed (Set.range (ptsMap j))) : (pushDbCoh j hj hc).essImage.IsTriangulated := by
   obtain ⟨_, _, _⟩ := pushDbCoh_full_faithful_isTriangulated j hj hc
   infer_instance

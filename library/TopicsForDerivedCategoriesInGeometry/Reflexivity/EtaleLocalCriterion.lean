@@ -93,7 +93,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
@@ -342,7 +341,7 @@ theorem isDerivedReflexive_of_nonempty_iso_bidual
     (hα : Nonempty (E ≅ sheafHomObj (sheafHomObj E A) A)) : IsDerivedReflexive E A := by
   have hEqc : AlgebraicSpace.Dqc X E := by
     have : (AlgebraicSpace.Dqc X).IsClosedUnderIsomorphisms :=
-      AlgebraicSpace.isClosedUnderIsomorphisms_dqc X
+      AlgebraicSpace.instIsClosedUnderIsomorphismsDqc X
     obtain ⟨α⟩ := hα
     exact (AlgebraicSpace.Dqc X).prop_of_iso α.symm
       (sheafHomObj_mem_Dqc_of_isPseudoCoherent hDb.isPseudoCoherent

@@ -27,13 +27,13 @@ added with the manuscripts that need them.
 
 | # | Part | Files | What is in it |
 |---|---|---|---|
-| 1 | [Preliminaries](library/Preliminaries/) | 5186 | General results on categories, rings, complexes, derived categories and sheaves on sites |
-| 2 | [Scheme theory](library/SchemeTheory/) | 4726 | Schemes, their modules and their cohomology |
+| 1 | [Preliminaries](library/Preliminaries/) | 5179 | General results on categories, rings, complexes, derived categories and sheaves on sites |
+| 2 | [Scheme theory](library/SchemeTheory/) | 4724 | Schemes, their modules and their cohomology |
 | 3 | [Algebraic space theory](library/AlgebraicSpaceTheory/) | 2470 | Algebraic spaces, their points, morphisms, modules and cohomology |
 | 4 | [Triangulated categories](library/TriangulatedCategories/) | 139 | Triangulated categories in the preprints: generation, the 2-category, abstract weak approximability |
-| 5 | [Derived categories in geometry](library/DerivedCategoriesInGeometry/) | 1861 | Derived categories and duality for schemes and for algebraic spaces, with weak approximability |
+| 5 | [Derived categories in geometry](library/DerivedCategoriesInGeometry/) | 1860 | Derived categories and duality for schemes and for algebraic spaces, with weak approximability |
 | 6 | [Topics for derived categories in geometry](library/TopicsForDerivedCategoriesInGeometry/) | 871 | The subjects of the preprints |
-| | all | 15253 | |
+| | all | 15243 | |
 
 ### 1. Preliminaries
 
@@ -42,22 +42,22 @@ added with the manuscripts that need them.
 | [`SetTheory/`](library/Preliminaries/SetTheory/) | 3 | 21 | bounded categories of schemes, cardinal bounds |
 | [`Categories/`](library/Preliminaries/Categories/) | 4 | 328 | adjunctions and mates, bicategories, functors, limits, monoidal categories, full subcategories |
 | [`Topology/`](library/Preliminaries/Topology/) | 5 | 72 | closed and generic points, irreducible components |
-| [`SheavesOnSpaces/`](library/Preliminaries/SheavesOnSpaces/) | 6 | 81 | stalks, pushforward and pullback, sheaves of rings and of modules |
+| [`SheavesOnSpaces/`](library/Preliminaries/SheavesOnSpaces/) | 6 | 80 | stalks, pushforward and pullback, sheaves of rings and of modules |
 | [`SitesAndSheaves/`](library/Preliminaries/SitesAndSheaves/) | 7 | 137 | sites, sheafification, morphisms of sites and topoi, localization, points |
 | [`Stacks/`](library/Preliminaries/Stacks/) | 8 | 3 | descent data and stacks over a site |
 | [`Fields/`](library/Preliminaries/Fields/) | 9 | 9 | Kummer extensions |
-| [`CommutativeAlgebra/`](library/Preliminaries/CommutativeAlgebra/) | 10 | 882 | rings and modules, base change, linear algebra, regular sequences and regular local rings, polynomial growth |
+| [`CommutativeAlgebra/`](library/Preliminaries/CommutativeAlgebra/) | 10 | 883 | rings and modules, base change, linear algebra, regular sequences and regular local rings, polynomial growth |
 | [`HomologicalAlgebra/`](library/Preliminaries/HomologicalAlgebra/) | 12 | 98 | additive categories, complexes, exact sequences, projective resolutions, spectral sequences |
 | [`DerivedCategories/`](library/Preliminaries/DerivedCategories/) | 13 | 446 | shifts, triangles, homotopy categories, derived categories and functors, derived categories of modules over a ring |
 | [`SimplicialMethods/`](library/Preliminaries/SimplicialMethods/) | 14 | 2 | simplicial objects |
-| [`MoreOnAlgebra/`](library/Preliminaries/MoreOnAlgebra/) | 15 | 764 | derived tensor products, Ext and Tor over rings, Koszul and perfect complexes, projective dimension, minimal resolutions |
+| [`MoreOnAlgebra/`](library/Preliminaries/MoreOnAlgebra/) | 15 | 762 | derived tensor products, Ext and Tor over rings, Koszul and perfect complexes, projective dimension, minimal resolutions |
 | [`SheavesOfModules/`](library/Preliminaries/SheavesOfModules/) | 17 | 278 | quasi-coherent, coherent, flat and locally free sheaves of modules; tensor product and sheaf hom |
-| [`ModulesOnSites/`](library/Preliminaries/ModulesOnSites/) | 18 | 680 | graded sheaves of modules and algebras, doubled degrees |
+| [`ModulesOnSites/`](library/Preliminaries/ModulesOnSites/) | 18 | 677 | graded sheaves of modules and algebras, doubled degrees |
 | [`Injectives/`](library/Preliminaries/Injectives/) | 19 | 23 | enough injectives, Grothendieck abelian categories |
 | [`CohomologyOfSheaves/`](library/Preliminaries/CohomologyOfSheaves/) | 20 | 511 | morphisms from the cohomology of the derived sheaf hom |
-| [`CohomologyOnSites/`](library/Preliminaries/CohomologyOnSites/) | 21 | 484 | derived tensor product and sheaf hom on a ringed site, right derived sections |
+| [`CohomologyOnSites/`](library/Preliminaries/CohomologyOnSites/) | 21 | 483 | derived tensor product and sheaf hom on a ringed site, right derived sections |
 | [`DifferentialGradedAlgebra/`](library/Preliminaries/DifferentialGradedAlgebra/) | 22 | 185 | differential graded algebras and modules: bar construction, semi-free modules, tensor products |
-| [`DividedPowerAlgebra/`](library/Preliminaries/DividedPowerAlgebra/) | 23 | 153 | divided powers, Tate resolutions, Γ-derivations, acyclic closures |
+| [`DividedPowerAlgebra/`](library/Preliminaries/DividedPowerAlgebra/) | 23 | 152 | divided powers, Tate resolutions, Γ-derivations, acyclic closures |
 | [`DifferentialGradedSheaves/`](library/Preliminaries/DifferentialGradedSheaves/) | 24 | 15 | sheaves of differential graded algebras and modules |
 | [`Hypercoverings/`](library/Preliminaries/Hypercoverings/) | 25 | 1 | hypercoverings |
 | [`Combinatorics/`](library/Preliminaries/Combinatorics/) |  | 5 | tuples, finite products and supports, binomial coefficients, choices by well-founded recursion |
@@ -68,10 +68,10 @@ added with the manuscripts that need them.
 
 | Folder | Chapter | Files | Contents |
 |---|---|---|---|
-| [`Schemes/`](library/SchemeTheory/Schemes/) | 26 | 175 | fibres, affine charts, residue fields, algebras of sections, modules on a scheme and their stalks |
+| [`Schemes/`](library/SchemeTheory/Schemes/) | 26 | 174 | fibres, affine charts, residue fields, algebras of sections, modules on a scheme and their stalks |
 | [`ConstructionsOfSchemes/`](library/SchemeTheory/ConstructionsOfSchemes/) | 27 | 653 | the relative `Proj` and its twists, projective bundles, projective space |
 | [`PropertiesOfSchemes/`](library/SchemeTheory/PropertiesOfSchemes/) | 28 | 362 | Noetherian schemes, regularity, flat morphisms and dimension |
-| [`MorphismsOfSchemes/`](library/SchemeTheory/MorphismsOfSchemes/) | 29 | 558 | birational morphisms, normalization, cyclic covers, quasi-excellence, local complete intersections |
+| [`MorphismsOfSchemes/`](library/SchemeTheory/MorphismsOfSchemes/) | 29 | 557 | birational morphisms, normalization, cyclic covers, quasi-excellence, local complete intersections |
 | [`CohomologyOfSchemes/`](library/SchemeTheory/CohomologyOfSchemes/) | 30 | 360 | vanishing above the dimension, growth of the cohomology of twists, high twists, the Leray spectral sequence |
 | [`Divisors/`](library/SchemeTheory/Divisors/) | 31 | 561 | Cartier and Weil divisors, divisors with rational coefficients, ramification, normal crossings, meromorphic sections, zero schemes |
 | [`LimitsOfSchemes/`](library/SchemeTheory/LimitsOfSchemes/) | 32 | 167 | limits of affine schemes |
@@ -148,7 +148,7 @@ added with the manuscripts that need them.
 
 | Folder | Chapter | Files | Contents |
 |---|---|---|---|
-| [`Scheme/DerivedCategoriesOfSchemes/`](library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/) | 36 | 625 | derived direct and inverse images, derived global sections, supports, perfect complexes |
+| [`Scheme/DerivedCategoriesOfSchemes/`](library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/) | 36 | 624 | derived direct and inverse images, derived global sections, supports, perfect complexes |
 | [`Scheme/DualizingComplexes/`](library/DerivedCategoriesInGeometry/Scheme/DualizingComplexes/) | 47 | 125 | normalized dualizing complexes, the derived category with supports of a ring |
 | [`Scheme/DualityForSchemes/`](library/DerivedCategoriesInGeometry/Scheme/DualityForSchemes/) | 48 | 390 | Gorenstein morphisms, dualizing complexes over a field, the adjoint triple |
 | [`Scheme/DerivedCategoriesOfVarieties/`](library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfVarieties/) | 57 | 97 | Beilinson's resolution, resolutions of the diagonal, finiteness of morphisms, points of curves |

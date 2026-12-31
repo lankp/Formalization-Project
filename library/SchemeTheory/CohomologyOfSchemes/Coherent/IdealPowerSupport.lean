@@ -15,20 +15,12 @@ import all SchemeTheory.MorphismsOfSchemes.FlatMorphisms.GenericFlatness
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A power of an ideal sheaf kills a coherent module exactly on the closed subscheme it cuts out
-
-Let `X` be a Noetherian scheme, `F` a coherent `𝒪_X`-module and `I` a quasi-coherent sheaf of
-ideals, cutting out the closed subscheme supported on `I.support`. Then `I ^ n F = 0` for some
-`n` if and only if the support of `F` is contained in `I.support`.
+# Points of an affine open and primes of its ring of functions
 
 ## Main results
 
-* `DCAG.IdealPowerSupport.exists_idealPowerMultiple_eq_bot_iff_supp_subset`.
-
-## References
-
-* [Stacks Project, Tag 01Y9](https://stacks.math.columbia.edu/tag/01Y9)
-* [Stacks Project, Tag 00L6](https://stacks.math.columbia.edu/tag/00L6)
+* `DCAG.IdealPowerSupport.exists_primeIdealOf`: every prime of the ring of functions on an affine
+  open is the prime of a point of that open.
 -/
 
 @[expose] public noncomputable section

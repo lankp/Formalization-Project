@@ -40,7 +40,6 @@ public import Preliminaries.MoreOnAlgebra.TensorComplex.BifunctorSingleRightComp
 public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
 public import Preliminaries.MoreOnAlgebra.Tor.Flat
 public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.KoszulPushforward
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae

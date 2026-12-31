@@ -56,7 +56,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
@@ -284,6 +283,26 @@ theorem isPseudoCoherent_derivedModulePushforward_of_isProper
   exact (isPseudoCoherent_iff_isCoherent_homology Y hY
     ⟨_, fun i => (hfL.2 i).toIsQuasicoherentOnSite⟩).2 ⟨hfL.1, hfL.2⟩
 
+/-- An object isomorphic to a pseudo-coherent one is pseudo-coherent. -/
+private theorem isPseudoCoherent_of_iso {X : AlgebraicSpaces B S hS}
+    {E E' : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} (ε : E ≅ E')
+    (h : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) :
+    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E' := by
+  obtain ⟨K, hK, ⟨eK⟩⟩ := h
+  exact ⟨K, hK, ⟨eK ≪≫ ε⟩⟩
+
+/-- An algebraic space that is proper over a Noetherian affine scheme is Noetherian. -/
+private theorem isNoetherian_of_isProper_yoneda {U : BigFppfOver B S hS}
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] {X : AlgebraicSpaces B S hS}
+    (f : X ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩) (hf : IsProper B S hS f.hom)
+    (hY : IsNoetherian B S hS (yoneda.obj U)) : IsNoetherian B S hS X.1 :=
+  have hYa := isAffineSpace_yoneda B S hS U inferInstance
+  ⟨isQuasiCompactSpace_of_isQuasiCompact_hom_of_isAffineSpace B S hS f hf.2.1.2 hYa,
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS f
+      (isQuasiSeparated_of_isSeparated B S hS hf.1) hYa,
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 (isAlgebraicSpace_yoneda B S hS U)
+      f.hom hf.2.1.1 hY.2.2⟩
+
 /-- Let `g : U' ⟶ U` be a morphism of affine schemes given by a ring map of finite Tor dimension,
 with `U` Noetherian. Let `f : X ⟶ U` be proper, with `X` and `U'` Tor independent over `U`. Then
 `L(g')^* a(K) ⟶ a'(Lg^* K)` is an isomorphism for every bounded below `K` in `D_QCoh(𝒪_U)`. -/
@@ -312,25 +331,17 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_hasFiniteTorD
         (isAffineSpace_yoneda B S hS U' inferInstance)) hTor).app K) := by
   have hYa := isAffineSpace_yoneda B S hS U inferInstance
   have hY'a := isAffineSpace_yoneda B S hS U' inferInstance
-  have hXqc := isQuasiCompactSpace_of_isQuasiCompact_hom_of_isAffineSpace B S hS f hf.2.1.2 hYa
   have hfqs := isQuasiSeparated_of_isSeparated B S hS hf.1
-  have hXqs :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS f hfqs hYa
-  have hXN : IsNoetherian B S hS X.1 := ⟨hXqc, hXqs,
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 (isAlgebraicSpace_yoneda B S hS U)
-      f.hom hf.2.1.1 hY.2.2⟩
-  have hfqc : IsQuasiCompact B S hS f.hom := hf.2.1.2
-  obtain ⟨G, hGp, hG⟩ := exists_isPerfect_isWeakTriangulatedGenerator_of_qcqs X hXqc hXqs
-  have hGpc :=
-    RingedSite.isPseudoCoherent_of_isPerfect_general (smallEtaleRingedSite B S hS X.1 X.2) hGp
+  have hXN := isNoetherian_of_isProper_yoneda f hf hY
+  obtain ⟨G, hGp, hG⟩ := exists_isPerfect_isWeakTriangulatedGenerator_of_qcqs X hXN.1 hXN.2.1
+  have hGpc := RingedSite.isPseudoCoherent_of_isPerfect_general _ hGp
   have hfGpc := isPseudoCoherent_derivedModulePushforward_of_isProper f hf hXN hY G hGpc
   have hg := isAffineHom_of_isAffineSpace B S hS (representedSpaceMap B S hS g₀).hom hY'a hYa
-  have hBC := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS f _ f' g' sq hfqc hfqs
-    hTor G.obj G.property
+  have hBC := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS f _ f' g' sq hf.2.1.2
+    hfqs hTor G.obj G.property
   have hgK := isBoundedBelow_smallEtaleDerivedModulePullback_representedSpaceMap B S hS g₀ hR
     K.obj K.property hK
-  have hfin := hasFiniteTorDimension_smallEtaleModelDerivedEquivalence_functor_obj B S hS
-    ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ _
+  have hfin := hasFiniteTorDimension_smallEtaleModelDerivedEquivalence_functor_obj B S hS _ _
     (DCAG.SheafOfModules.canonicalDerivedTensorProduct
       (smallEtaleModelRingedSite B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))) _
     (hasFiniteTorDimension_derivedPushforward_structureDerived_representedSpaceMap B S hS g₀ hR)
@@ -340,9 +351,8 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_hasFiniteTorD
       hYa.isQuasiCompactSpace hK hGpc hfGpc
   · refine isIso_smallEtalePushforwardTrace_of_isPseudoCoherent f' _ _ _ _ _
       hY'a.isQuasiCompactSpace hgK (isPseudoCoherent_smallEtaleDerivedModulePullback g' _ hGpc) ?_
-    obtain ⟨P, hP, ⟨e⟩⟩ := isPseudoCoherent_smallEtaleDerivedModulePullback
-      (representedSpaceMap B S hS g₀) _ hfGpc
-    exact ⟨P, hP, ⟨e ≪≫ @asIso _ _ _ _ _ hBC⟩⟩
+    exact isPseudoCoherent_of_iso (@asIso _ _ _ _ _ hBC)
+      (isPseudoCoherent_smallEtaleDerivedModulePullback (representedSpaceMap B S hS g₀) _ hfGpc)
   · exact isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom_of_isPseudoCoherent _ hg _ K.obj
       hfGpc ⟨hK, K.property⟩ hgK hfin
 

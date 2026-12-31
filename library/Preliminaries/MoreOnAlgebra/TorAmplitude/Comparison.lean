@@ -143,8 +143,11 @@ public noncomputable def tensorSingleInclusion (M : ModuleCat.{u} R)
       HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _
         (show n + 1 = n + 1 from rfl) 0 (n + 1) (add_zero _),
       HomologicalComplex.mapBifunctor.d₂_eq _ _ _ _ n (show (0 : ℤ) + 1 = 1 from rfl) (n + 1) rfl]
-    simp
-    rfl
+    simp only [curriedTensor_obj_obj, ComplexShape.ε₁_def, curriedTensor_map_app, one_smul,
+      ComplexShape.ε₂_def, ComplexShape.ε_up_ℤ, CochainComplex.singleFunctor_obj_d,
+      curriedTensor_obj_map, MonoidalPreadditive.whiskerLeft_zero, zero_comp, smul_zero, add_zero,
+      mapHomologicalComplex_obj_X, flip_obj_obj, mapHomologicalComplex_obj_d, flip_obj_map]
+    exact (Category.comp_id _).symm
 
 /-- The inclusion of the summand is an isomorphism in each degree. -/
 private theorem tensorSingleInclusion_f_isIso {M : ModuleCat.{u} R}

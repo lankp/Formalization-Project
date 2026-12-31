@@ -74,6 +74,17 @@ private lemma isNilpotent_span_range {A ι : Type*} [CommRing A] [_root_.Finite 
   (Ideal.FG.isNilpotent_iff_le_nilradical (Submodule.fg_span (Set.finite_range a))).2 <|
     Ideal.span_le.2 <| by rintro _ ⟨i, rfl⟩; exact ha i
 
+private theorem FormallySmoothNAdic.mvPowerSeries_C_comp_aux {R : Type w} [CommRing R] {n : ℕ}
+    {A : Type u} [CommRing A] {J : Ideal A} (hJ : J ^ 2 = ⊥) {ψ : MvPowerSeries (Fin n) R →+* A ⧸ J}
+    {a : Fin n → A} (ha : ∀ (i : Fin n), (Ideal.Quotient.mk J) (a i) = ψ (MvPowerSeries.X i))
+    (hψX : ∀ (i : Fin n), IsNilpotent (ψ (MvPowerSeries.X i))) {i : Fin n} :
+    IsNilpotent (a i) := by
+  obtain ⟨m, hm⟩ := hψX i
+  refine ⟨m * 2, ?_⟩
+  rw [← ha, ← map_pow, Ideal.Quotient.eq_zero_iff_mem] at hm
+  rw [pow_mul, ← Ideal.mem_bot, ← hJ]
+  exact Ideal.pow_mem_pow hm 2
+
 /-- If `R₀ → R` is formally smooth for the topology of the maximal ideal of `R`, then so is the
 composite with `R → R⟦X₁, …, Xₙ⟧` for the topology of the maximal ideal of the power series ring. -/
 theorem FormallySmoothNAdic.mvPowerSeries_C_comp {R₀ : Type v} {R : Type w} [CommRing R₀]
@@ -95,12 +106,8 @@ theorem FormallySmoothNAdic.mvPowerSeries_C_comp {R₀ : Type v} {R : Type w} [C
   choose a ha using fun i ↦ Ideal.Quotient.mk_surjective (ψ (MvPowerSeries.X i))
   have hψX (i : Fin n) : IsNilpotent (ψ (MvPowerSeries.X i)) :=
     ⟨k, by rw [← map_pow]; exact hψ (Ideal.pow_mem_pow (hX i) k)⟩
-  have haX (i : Fin n) : IsNilpotent (a i) := by
-    obtain ⟨m, hm⟩ := hψX i
-    refine ⟨m * 2, ?_⟩
-    rw [← ha, ← map_pow, Ideal.Quotient.eq_zero_iff_mem] at hm
-    rw [pow_mul, ← Ideal.mem_bot, ← hJ]
-    exact Ideal.pow_mem_pow hm 2
+  have haX (i : Fin n) : IsNilpotent (a i) :=
+    FormallySmoothNAdic.mvPowerSeries_C_comp_aux hJ ha hψX
   have := IsAdicComplete.of_isNilpotent _ (isNilpotent_span_range haX)
   have := IsAdicComplete.of_isNilpotent _ (isNilpotent_span_range hψX)
   obtain ⟨g, hgX, hgC⟩ := exists_eval₂Hom

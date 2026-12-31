@@ -356,12 +356,11 @@ theorem Algebra.IsSeparable.pi {K : Type*} [Field K] {I : Type*} [Finite I] {Ai 
   rw [h, map_prod]
   exact Finset.prod_eq_zero (Finset.mem_image_of_mem _ (Finset.mem_univ i)) (minpoly.aeval K (z i))
 
-/-- For a filtered colimit `C` of étale `K`-algebras over a field `K` and a maximal ideal `m` of
-`C`, the residue field `C ⧸ m` is a separable extension of `K`. -/
+/-- For a filtered colimit `C` of étale `K`-algebras over a field `K` and an ideal `m` of
+`C`, for instance a maximal one, the algebra `C ⧸ m` is separable over `K`. -/
 theorem Algebra.IsFilteredColimitEtale.isSeparable_quotient {K : Type u} {C : Type v} [Field K]
     [CommRing C]
-    [Algebra K C] (hC : Algebra.IsFilteredColimitEtale.{u, v, x, y} K C) (m : Ideal C)
-      [m.IsMaximal] :
+    [Algebra K C] (hC : Algebra.IsFilteredColimitEtale.{u, v, x, y} K C) (m : Ideal C) :
     Algebra.IsSeparable K (C ⧸ m) := by
   obtain ⟨ι, _, _, _, G, _, _, hEt, f, _, g, _, hsurj, _⟩ := hC
   rw [Algebra.isSeparable_def]
@@ -376,12 +375,11 @@ theorem Algebra.IsFilteredColimitEtale.isSeparable_quotient {K : Type u} {C : Ty
   exact (Algebra.IsSeparable.isSeparable K y).of_dvd
     (minpoly.dvd K _ (by rw [Polynomial.aeval_algHom_apply, minpoly.aeval, map_zero]))
 
-/-- For a filtered colimit `C` of étale `K`-algebras over a field `K` and a maximal ideal `m` of
-`C`, the residue field `C ⧸ m` is algebraic over `K`. -/
+/-- For a filtered colimit `C` of étale `K`-algebras over a field `K` and an ideal `m` of
+`C`, for instance a maximal one, the algebra `C ⧸ m` is algebraic over `K`. -/
 theorem Algebra.IsFilteredColimitEtale.isAlgebraic_quotient {K : Type u} {C : Type v} [Field K]
     [CommRing C]
-    [Algebra K C] (hC : Algebra.IsFilteredColimitEtale.{u, v, x, y} K C) (m : Ideal C)
-      [m.IsMaximal] :
+    [Algebra K C] (hC : Algebra.IsFilteredColimitEtale.{u, v, x, y} K C) (m : Ideal C) :
     Algebra.IsAlgebraic K (C ⧸ m) := by
   have := hC.isSeparable_quotient m
   exact Algebra.IsSeparable.isAlgebraic K (C ⧸ m)
@@ -402,11 +400,11 @@ private theorem Ideal.fiber_residue_surjective {A : Type u} {B : Type v} [CommRi
     (hfield : IsField Φ_A.toRingHom.range)
     (hQmem : ∀ c : B ⧸ (q : Ideal B), algebraMap (B ⧸ (q : Ideal B)) (q : Ideal B).ResidueField c ∈
       Φ_A.toRingHom.range) : Function.Surjective Φ_A := by
-  let R : Subring (q : Ideal B).ResidueField := Φ_A.toRingHom.range
+  let R : Subring (q:Ideal B).ResidueField := Φ_A.toRingHom.range
   rw [← AlgHom.range_eq_top, eq_top_iff]
   rintro y -
-  obtain ⟨x, d, hd, hxd⟩ := IsFractionRing.div_surjective (A := B ⧸ (q : Ideal B)) y
-  have hadne : algebraMap (B ⧸ (q : Ideal B)) (q : Ideal B).ResidueField d ≠ 0 := by
+  obtain ⟨x, d, hd, hxd⟩ := IsFractionRing.div_surjective (A := B ⧸ (q:Ideal B)) y
+  have hadne : algebraMap (B ⧸ (q:Ideal B)) (q:Ideal B).ResidueField d ≠ 0 := by
     simp only [ne_eq, map_eq_zero_iff _ (IsFractionRing.injective _ _)]
     exact nonZeroDivisors.ne_zero hd
   rw [← hxd, div_eq_mul_inv]
@@ -417,11 +415,10 @@ private theorem Ideal.quotient_algebraMap_residueField_mem {A : Type u} {B : Typ
     [CommRing A] [CommRing B] [Algebra A B] {p : Ideal A} {q : p.primesOver B}
     {R : Subring (q : Ideal B).ResidueField}
     (hBmem : ∀ b : B, algebraMap B (q : Ideal B).ResidueField b ∈ R) (c : B ⧸ (q : Ideal B)) :
-    algebraMap (B ⧸ (q : Ideal B)) (q : Ideal B).ResidueField c ∈ R := by
+    algebraMap (B ⧸ (q:Ideal B)) (q:Ideal B).ResidueField c ∈ R := by
   obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective c
-  rw [show algebraMap (B ⧸ (q : Ideal B)) (q : Ideal B).ResidueField
-        (Ideal.Quotient.mk (q : Ideal B) b)
-      = algebraMap B (q : Ideal B).ResidueField b by
+  rw [show algebraMap (B ⧸ (q:Ideal B)) (q:Ideal B).ResidueField (Ideal.Quotient.mk (q:Ideal B) b)
+      = algebraMap B (q:Ideal B).ResidueField b by
       rw [← Ideal.Quotient.algebraMap_eq, ← IsScalarTower.algebraMap_apply]]
   exact hBmem b
 
@@ -429,13 +426,11 @@ private theorem Ideal.quotient_algebraMap_residueField_mem {A : Type u} {B : Typ
 private theorem Ideal.algebraMap_residueField_mem_range {A : Type u} {B : Type v} [CommRing A]
     [CommRing B] [Algebra A B] {p : Ideal A} [p.IsPrime] {q : p.primesOver B}
     (φ1 : p.ResidueField →ₐ[A] (q : Ideal B).ResidueField) (b : B) :
-    algebraMap B (q : Ideal B).ResidueField b ∈
-      (Algebra.TensorProduct.lift φ1 (IsScalarTower.toAlgHom A B (q : Ideal B).ResidueField)
+    algebraMap B (q:Ideal B).ResidueField b ∈
+      (Algebra.TensorProduct.lift φ1 (IsScalarTower.toAlgHom A B (q:Ideal B).ResidueField)
       (fun _ _ ↦ mul_comm _ _)).toRingHom.range := by
-  let φ2 : B →ₐ[A] (q : Ideal B).ResidueField :=
-    IsScalarTower.toAlgHom A B (q : Ideal B).ResidueField
-  let Φ_A : p.ResidueField ⊗[A] B →ₐ[A] (q : Ideal B).ResidueField :=
-    Algebra.TensorProduct.lift φ1 φ2
+  let φ2 : B →ₐ[A] (q:Ideal B).ResidueField := IsScalarTower.toAlgHom A B (q:Ideal B).ResidueField
+  let Φ_A : p.ResidueField ⊗[A] B →ₐ[A] (q:Ideal B).ResidueField := Algebra.TensorProduct.lift φ1 φ2
     (fun _ _ ↦ mul_comm _ _)
   refine ⟨Algebra.TensorProduct.includeRight b, ?_⟩
   change Φ_A ((1 : p.ResidueField) ⊗ₜ[A] b) = _
@@ -446,16 +441,15 @@ private theorem Ideal.algebraMap_residueField_mem_range {A : Type u} {B : Type v
 private theorem Ideal.fiber_residue_algebraMap_comp {A : Type u} {B : Type v} [CommRing A]
     [CommRing B] [Algebra A B] {p : Ideal A} [p.IsPrime] {q : p.primesOver B}
     (hlo : (q : Ideal B).LiesOver p) (φ2 : B →ₐ[A] (q : Ideal B).ResidueField) :
-    letI : Algebra p.ResidueField (q : Ideal B).ResidueField :=
+    letI : Algebra p.ResidueField (q:Ideal B).ResidueField :=
       (Ideal.ResidueField.map p _ (algebraMap A B) hlo.over).toAlgebra; ∀ r : p.ResidueField,
       (Algebra.TensorProduct.lift
-      (Ideal.ResidueField.mapₐ p (q : Ideal B) (Algebra.ofId A B) hlo.over) φ2
+      (Ideal.ResidueField.mapₐ p (q:Ideal B) (Algebra.ofId A B) hlo.over) φ2
       (fun _ _ ↦ mul_comm _ _)).toRingHom (algebraMap p.ResidueField (p.ResidueField ⊗[A] B) r)
-      = algebraMap p.ResidueField (q : Ideal B).ResidueField r := by
-  let φ1 : p.ResidueField →ₐ[A] (q : Ideal B).ResidueField :=
-    Ideal.ResidueField.mapₐ p (q : Ideal B) (Algebra.ofId A B) hlo.over
-  let Φ_A : p.ResidueField ⊗[A] B →ₐ[A] (q : Ideal B).ResidueField :=
-    Algebra.TensorProduct.lift φ1 φ2
+      = algebraMap p.ResidueField (q:Ideal B).ResidueField r := by
+  let φ1 : p.ResidueField →ₐ[A] (q:Ideal B).ResidueField := Ideal.ResidueField.mapₐ p (q:Ideal B)
+    (Algebra.ofId A B) hlo.over
+  let Φ_A : p.ResidueField ⊗[A] B →ₐ[A] (q:Ideal B).ResidueField := Algebra.TensorProduct.lift φ1 φ2
     (fun _ _ ↦ mul_comm _ _)
   intro r
   rw [Algebra.TensorProduct.algebraMap_apply]
@@ -478,18 +472,17 @@ theorem Ideal.nonempty_fiber_residue_algEquiv {A : Type u} {B : Type v} [CommRin
     Nonempty ((p.Fiber B ⧸ P.asIdeal) ≃ₐ[p.ResidueField]
       ((q : Ideal B)).ResidueField) := by
   let hlo : (q : Ideal B).LiesOver p := Ideal.primesOver.liesOver p q
-  let algκ : Algebra p.ResidueField (q : Ideal B).ResidueField :=
+  let algκ : Algebra p.ResidueField (q:Ideal B).ResidueField :=
     (Ideal.ResidueField.map p _ (algebraMap A B) hlo.over).toAlgebra
-  let φ1 : p.ResidueField →ₐ[A] (q : Ideal B).ResidueField :=
-    Ideal.ResidueField.mapₐ p (q : Ideal B) (Algebra.ofId A B) hlo.over
-  let φ2 : B →ₐ[A] (q : Ideal B).ResidueField :=
-    IsScalarTower.toAlgHom A B (q : Ideal B).ResidueField
-  let Φ_A : p.ResidueField ⊗[A] B →ₐ[A] (q : Ideal B).ResidueField :=
+  let φ1 : p.ResidueField →ₐ[A] (q:Ideal B).ResidueField :=
+    Ideal.ResidueField.mapₐ p (q:Ideal B) (Algebra.ofId A B) hlo.over
+  let φ2 : B →ₐ[A] (q:Ideal B).ResidueField := IsScalarTower.toAlgHom A B (q:Ideal B).ResidueField
+  let Φ_A : p.ResidueField ⊗[A] B →ₐ[A] (q:Ideal B).ResidueField :=
     Algebra.TensorProduct.lift φ1 φ2 (fun _ _ ↦ mul_comm _ _)
   have hker : P.asIdeal = RingHom.ker Φ_A.toRingHom := by rw [← hq]; rfl
-  let Φ : p.ResidueField ⊗[A] B →ₐ[p.ResidueField] (q : Ideal B).ResidueField :=
+  let Φ : p.ResidueField ⊗[A] B →ₐ[p.ResidueField] (q:Ideal B).ResidueField :=
     { Φ_A.toRingHom with commutes' := (Ideal.fiber_residue_algebraMap_comp hlo φ2) }
-  set R : Subring (q : Ideal B).ResidueField := Φ_A.toRingHom.range
+  set R : Subring (q:Ideal B).ResidueField := Φ_A.toRingHom.range
   have hfield : IsField R :=
     MulEquiv.isField ((Ideal.Quotient.maximal_ideal_iff_isField_quotient _).mp inferInstance)
       ((Ideal.quotEquivOfEq hker).trans (RingHom.quotientKerEquivRange _)).symm.toMulEquiv

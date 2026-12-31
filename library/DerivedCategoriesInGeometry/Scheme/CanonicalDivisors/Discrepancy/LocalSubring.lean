@@ -53,17 +53,12 @@ generic point is the local ring at `y` in the function field of `W`. -/
 theorem localRingInFunctionField_eq_localSubring [IsLocallyNoetherian Y] (h : Y ⟶ W) [IsDominant h]
     (y : Y) (hη : h (Y.componentGenericPoint y) = genericPoint W) :
     localRingInFunctionField h y hη = h.localSubring y := by
-  have key : ∀ (z : W) (e : h (genericPoint Y) = z) (f : W.presheaf.stalk z),
-      h.stalkMap _ (W.presheaf.stalkSpecializes (specializes_of_eq e) f) =
-        (e ▸ h.stalkMap (genericPoint Y)).hom f := by
-    rintro _ rfl f
-    simp
   have hg : h (genericPoint Y) = genericPoint W :=
     ((tfae_isDominant_of_isIntegral h).out 1 2).1 ‹_›
   ext f
-  rw [mem_localRingInFunctionField_iff_of_specializes hη Y.genericPoint_mem_genericPoints
-    (genericPoint_specializes y) hg, Scheme.Hom.mem_localSubring_iff, key]
-  rfl
+  exact (mem_localRingInFunctionField_iff_of_specializes hη Y.genericPoint_mem_genericPoints
+    (genericPoint_specializes y) hg).trans
+      (Scheme.Hom.mem_localSubring_iff h).symm
 
 /-- **Lemma 9.13 (1)** for a separated integral scheme `W`: if the local rings of `Y` at `y` and of
 `Y'` at `y'` are the same subring of the function field of `W`, then the discrepancies at `y` and at

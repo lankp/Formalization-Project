@@ -56,7 +56,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
@@ -82,7 +81,7 @@ theorem isZero_upperTimes_of_range_subset {Z Y X : AlgebraicSpaces B S hS} (h : 
   let adj := upperTimesAdj h hh
   have hA : CohomologySupportedOn B S hS X.1 X.2 (Set.range (pointsMap B S hS Z.1 h.hom))
       ((pushQc h hh.qc hh.qs).obj ((upperTimes h hh).obj C)).obj :=
-    push_supported _ h hcl (fun i ↦ by
+    cohomologySupportedOn_push _ h hcl (fun i ↦ by
       rw [Set.preimage_range]
       exact Set.subset_univ _)
   have h1 : (adj.counit.app C).hom = 0 :=

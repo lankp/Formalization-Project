@@ -10,7 +10,6 @@ module
 public import Mathlib.AlgebraicGeometry.Birational.Dominant
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Topology.Specialization.Lifting
 public import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
 public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage

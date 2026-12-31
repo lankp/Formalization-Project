@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
 import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
@@ -49,7 +48,6 @@ universe u
 namespace DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Z V : AlgebraicSpaces B S hS}
 

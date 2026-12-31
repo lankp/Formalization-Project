@@ -22,7 +22,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardCoherence
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Preliminaries.ModulesOnSites.Sheaf.ToposInverseImageExact
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Descent.GermSourceAndTarget.Flat
 
 /-!

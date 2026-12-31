@@ -7,7 +7,6 @@ this library needs.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.LaurentPullback
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.QuadruplePullback
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.Union

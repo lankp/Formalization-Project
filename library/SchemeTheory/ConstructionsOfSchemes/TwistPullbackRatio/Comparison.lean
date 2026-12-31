@@ -28,6 +28,7 @@ public import SchemeTheory.ConstructionsOfSchemes.ChartTransNonNested.TwistSecti
 public import SchemeTheory.ConstructionsOfSchemes.CommonDegreeTwist.AffineSectionBasis
 public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Basic
 public import SchemeTheory.Descent.EffectiveEpi.QuasicoherentSections
+public import SchemeTheory.PropertiesOfSchemes.ModuleSectionExtension.Localization
 
 /-!
 # The pullback of `𝒪(1)` along the morphism defined by generating sections
@@ -65,7 +66,7 @@ X ⟶ ℙⁿ_ℤ` the morphism given on `X_{sᵢ}` by the ratios `sₖ / sᵢ`. 
   `𝒪(1)` along the morphism to `ℙⁿ_ℤ` which they define.
 * `div_add`: division by a nonvanishing section is additive.
 * `div_smul_scalar`: division by a nonvanishing section is linear.
-* `resO_div`: division by a nonvanishing section commutes with restriction.
+* `resR_div`: division by a nonvanishing section commutes with restriction.
 * `div_smul_self`: the quotient of a multiple of the divisor is the multiplier.
 
 ## References
@@ -81,6 +82,7 @@ X ⟶ ℙⁿ_ℤ` the morphism given on `X_{sᵢ}` by the ratios `sₖ / sᵢ`. 
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace Opposite
+open DCAG.ModuleSectionExtension (resR)
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open HomogeneousLocalization
 open DCAG.ProjGlobalSectionsAppTop
@@ -371,7 +373,7 @@ theorem appLE_apply {X Z : Scheme.{u}} (g : X ⟶ Z) (D : Z.Opens) (W : X.Opens)
 /-- A relation `t = a • u` between restrictions of global sections restricts to a smaller open. -/
 private theorem resT_eq_smul_of_le {X : Scheme.{u}} {L : X.Modules} {W W' : X.Opens} (h : W' ≤ W)
     {a : Γ(X, W)} {t u : Γ(L, ⊤)} (H : resT W t = a • resT W u) :
-    resT W' t = resO h a • resT W' u := by
+    resT W' t = resR h a • resT W' u := by
   have h2 := congrArg (resM h) H
   rwa [resM_smul, resM_resT, resM_resT] at h2
 
@@ -389,7 +391,7 @@ theorem resT_pullbackCoordSection {X : Scheme.{u}} {n : ℕ} {M : X.Modules}
     (coordGlobalSection_res_eq.{u} n i j)
   rw [pullbackSectionOn_smul, pullbackGlobalSections_res, pullbackGlobalSections_res] at key
   have h2 := resT_eq_smul_of_le hle key
-  have hs : resO hle
+  have hs : resR hle
       ((AlgebraicGeometry.Proj.awayToSection (coordGrading.{u} n)
         (MvPolynomial.X i)).hom (coordFrac.{u} i j) |>
           (g.app (AlgebraicGeometry.Proj.basicOpen (coordGrading.{u} n)
@@ -415,8 +417,8 @@ theorem div_smul_scalar (t : Γ(L, ⊤)) {W : X.Opens} (hW : W ≤ nvOpen L t) (
   (eq_div t hW (by rw [mul_smul, div_smul])).symm
 
 /-- Division by a nonvanishing section commutes with restriction. -/
-theorem resO_div (t : Γ(L, ⊤)) {W W' : X.Opens} (hW : W ≤ nvOpen L t) (h : W' ≤ W)
-    (a : Γ(L, W)) : resO h (div t hW a) = div t (h.trans hW) (resM h a) :=
+theorem resR_div (t : Γ(L, ⊤)) {W W' : X.Opens} (hW : W ≤ nvOpen L t) (h : W' ≤ W)
+    (a : Γ(L, W)) : resR h (div t hW a) = div t (h.trans hW) (resM h a) :=
   eq_div t (h.trans hW) (by rw [← resM_resT h t, ← resM_smul, div_smul])
 
 /-- The quotient of a multiple of the divisor is the multiplier. -/
@@ -474,9 +476,9 @@ theorem div_pullbackCoordSection_eq {i j : Fin (n + 1)}
       (pullbackCoordSection.{u} g j))
     (x : Γ((Scheme.Modules.pullback g).obj (twistingSheafAtUniverse.{u} n), V)) :
     div (pullbackCoordSection.{u} g j) hj x =
-      div (pullbackCoordSection.{u} g i) hi x * resO hVj (ratio s j i) := by
+      div (pullbackCoordSection.{u} g i) hi x * resR hVj (ratio s j i) := by
   have hE : resT V (pullbackCoordSection.{u} g i) =
-      resO hVj (ratio s j i) • resT V (pullbackCoordSection.{u} g j) :=
+      resR hVj (ratio s j i) • resT V (pullbackCoordSection.{u} g j) :=
     resT_eq_smul_of_le hVj (resT_pullbackCoordSection s g j i hpj)
   refine (eq_div _ _ ?_).symm
   rw [mul_smul, ← hE, div_smul]
@@ -497,7 +499,7 @@ theorem chartApp_res (i : Fin (n + 1))
     (V W : X.Opens) (hV : V ≤ nvCover s i) (hWV : W ≤ V)
     (x : Γ((Scheme.Modules.pullback g).obj (twistingSheafAtUniverse.{u} n), V)) :
     chartApp s g i hpi W (hWV.trans hV) (resM hWV x) = resM hWV (chartApp s g i hpi V hV x) := by
-  rw [chartApp_apply, chartApp_apply, resM_smul, resO_div, resM_resT]
+  rw [chartApp_apply, chartApp_apply, resM_smul, resR_div, resM_resT]
 
 /-- Over an open inside `X_{sᵢ}` and `X_{sⱼ}`, the maps `chartApp` for `i` and for `j` are equal. -/
 theorem chartApp_agree (i j : Fin (n + 1))

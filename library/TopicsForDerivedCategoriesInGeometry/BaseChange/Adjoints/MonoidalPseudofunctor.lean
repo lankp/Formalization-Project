@@ -34,7 +34,7 @@ monoidal natural isomorphisms.
   Stacks 0B6C, `BaseChange.pushPairing_eq_μ`): they are conjugate to `L(𝟙)^* ≅ 𝟭` and
   `d_{f,g}⁻¹` (`conj_id`, `conj_comp_inv`), hence monoidal by doctrinal adjunction
   (`BaseChange.isMonoidal_conjugateEquiv`).
-* `dqcPullPushData_isMonoidal`: **Lemma 2.13, the monoidal pseudofunctor clauses** together, with
+* `isMonoidal_dqcPullPushData`: **Lemma 2.13, the monoidal pseudofunctor clauses** together, with
   the compatibility of `Lf^* ⊣ Rf_*` with the monoidal structures (`Adjunction.IsMonoidal`).
 
 The other monoidal clauses of Lemma 2.13: `D_qc(X)` symmetric monoidal (`monoidalDqc`,
@@ -107,7 +107,6 @@ end General
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -216,7 +215,7 @@ product of Stacks 0B6C):
 and the adjunctions are
 `library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/DeltaQc.lean`.
 -/
-theorem dqcPullPushData_isMonoidal :
+theorem isMonoidal_dqcPullPushData :
     (∀ Y : Sp B S hS,
       letI := monoidalDqc Y.obj
       letI := pullQcMonoidal (𝟙 Y : Y ⟶ Y).hom

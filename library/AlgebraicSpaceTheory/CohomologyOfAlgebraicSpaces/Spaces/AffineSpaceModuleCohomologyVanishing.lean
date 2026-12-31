@@ -21,7 +21,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
 public import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.ChangeOfRings
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
@@ -39,8 +38,6 @@ public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 open DCAG.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.AssociatedShiftFunctionRestrict
 public import Preliminaries.DerivedCategories.Functors.MapDerivedCategoryModelComp
 public import Preliminaries.DerivedCategories.HomotopyCategory.HomComplexShift
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.SheafExtCocycleSections
@@ -40,6 +41,7 @@ and for $U'$ commute with restriction from $U$ to $U'$.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
+open DCAG.Duality (restrictComplex)
 open CochainComplex.HomComplex
 open DCAG.SheafOfModules (ringedSite)
 

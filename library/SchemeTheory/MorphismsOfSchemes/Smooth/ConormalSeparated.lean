@@ -30,12 +30,8 @@ to be glued back up from a covering. See the implementation notes of
 
 * `DCAG.Smooth.eq_of_conormalResLE_eq`: two elements of the conormal module of `i ∣_ U'` whose
   restrictions to the members of an open covering of `U'` by affine opens agree are equal.
-* `DCAG.Smooth.eq_of_conormalResLE_basicOpen_eq` and
-  `DCAG.Smooth.linearMap_ext_of_conormalResLE_basicOpen`: the two statements above for a
-  covering by basic opens of `T'`, which is the shape in which the Čech step uses them, because
-  `DCAG.Smooth.homCompare_restrictₗ` is stated for an inclusion of basic opens.
-* `DCAG.Smooth.exists_basicOpen_le_cover`: any open of an affine scheme is covered by basic
-  opens subordinate to a prescribed family of neighbourhoods of its points.
+* `DCAG.Smooth.eq_of_conormalResLE_basicOpen_eq`: the statement above for a covering by basic opens
+  of `T'`, the shape in which the Čech step uses it.
 
 ## Implementation notes
 

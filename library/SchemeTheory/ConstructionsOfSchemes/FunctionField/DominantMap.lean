@@ -10,14 +10,15 @@ module
 public import Mathlib.AlgebraicGeometry.Birational.Composition
 public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.AlgebraicGeometry.ResidueField
+public import SchemeTheory.MorphismsOfSchemes.DimensionFormula.FunctionField
 public import SchemeTheory.Varieties.Varieties.FunctionFieldEquivalence.Basic
 
 /-!
 # The extension of function fields of a dominant morphism
 
 A dominant morphism `f : X ⟶ Y` of integral schemes sends the generic point to the generic point.
-Its stalk map there is a homomorphism from the function field of `Y` to the function field of `X`.
-It agrees with the map of residue fields at the generic point.
+Its homomorphism of function fields `f.functionFieldMap` agrees with the map of residue fields at
+the generic point.
 
 ## Main definitions
 
@@ -25,7 +26,6 @@ It agrees with the map of residue fields at the generic point.
   field at its generic point.
 * `AlgebraicGeometry.genericResidueEquivOfDominant`: the function field of `Y` is the residue field
   at the image of the generic point of `X`.
-* `AlgebraicGeometry.functionFieldMap`: the homomorphism of function fields of a dominant morphism.
 
 ## Main results
 
@@ -82,20 +82,13 @@ def genericResidueEquivOfDominant {X Y : Scheme.{u}} (f : X ⟶ Y)
         (Inseparable.of_eq (map_genericPoint_of_isDominant f).symm)).commRingCatIsoToRingEquiv.trans
     (stalkResidueEquiv Y (f (genericPoint X)) (isField_stalk_map_genericPoint f))
 
-/-- The homomorphism from the function field of `Y` to that of `X` given by a dominant morphism
-`f : X ⟶ Y` of integral schemes: the stalk map at the generic point. -/
-def functionFieldMap {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIntegral X] [IsIntegral Y]
-    [IsDominant f] : Y.functionField →+* X.functionField :=
-  ((Y.presheaf.stalkCongr (Inseparable.of_eq (map_genericPoint_of_isDominant f).symm)).hom ≫
-    f.stalkMap (genericPoint X)).hom
-
 /-- The homomorphism of function fields of a dominant morphism agrees with the map of residue fields
 at the generic point. -/
 theorem residueFieldMap_comp_genericResidueEquivOfDominant {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsIntegral X] [IsIntegral Y] [IsDominant f] :
     (f.residueFieldMap (genericPoint X)).hom.comp
         (genericResidueEquivOfDominant f).toRingHom =
-      (genericResidueEquiv X).toRingHom.comp (functionFieldMap f) := by
+      (genericResidueEquiv X).toRingHom.comp f.functionFieldMap.hom := by
   have hnatural := congrArg CommRingCat.Hom.hom
     (Scheme.residue_residueFieldMap f (genericPoint X))
   change (f.residueFieldMap (genericPoint X)).hom.comp
@@ -103,7 +96,7 @@ theorem residueFieldMap_comp_genericResidueEquivOfDominant {X Y : Scheme.{u}} (f
     (X.residue (genericPoint X)).hom.comp
       (f.stalkMap (genericPoint X)).hom at hnatural
   simpa only [genericResidueEquivOfDominant, RingEquiv.toRingHom_trans, RingEquiv.toRingHom_trans',
-    genericResidueEquiv, functionFieldMap, stalkResidueEquiv_toRingHom,
+    genericResidueEquiv, f.functionFieldMap_eq_stalkCongr_comp, stalkResidueEquiv_toRingHom,
     TopCat.Presheaf.stalkCongr_hom, commRingCatIsoToRingEquiv_toRingHom,
     CategoryTheory.Iso.commRingCatIsoToRingEquiv_toRingHom,
     ← CommRingCat.hom_comp, Category.assoc, RingHom.comp_assoc,
@@ -116,12 +109,11 @@ theorem residueFieldMap_comp_genericResidueEquivOfDominant {X Y : Scheme.{u}} (f
 and the morphisms from the spectra of the function fields. -/
 theorem functionFieldMap_fromSpecStalk {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsIntegral X] [IsIntegral Y] [IsDominant f] :
-    Spec.map (CommRingCat.ofHom (functionFieldMap f)) ≫
+    Spec.map f.functionFieldMap ≫
         Y.fromSpecStalk (genericPoint Y) =
       X.fromSpecStalk (genericPoint X) ≫ f := by
-  simp only [functionFieldMap, CommRingCat.ofHom_hom, Spec.map_comp,
-    Category.assoc, TopCat.Presheaf.stalkCongr_hom]
-  rw [← Scheme.SpecMap_stalkMap_fromSpecStalk]
+  rw [f.functionFieldMap_eq_stalkCongr_comp, Spec.map_comp, Category.assoc,
+    TopCat.Presheaf.stalkCongr_hom, ← Scheme.SpecMap_stalkMap_fromSpecStalk]
   congr 1
   exact Scheme.SpecMap_stalkSpecializes_fromSpecStalk _
 

@@ -164,6 +164,56 @@ theorem toTensor_comp_kFlatResMap
           (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).map (kFlatResMap X K)).app L) := by
   rw [toTensor, IsIso.hom_inv_id_assoc]
 
+omit [HasDerivedCategory.{d}
+  (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))] in
+/-- A map `a : A ⟶ K` factors through the chosen K-flat resolution of `K`, up to homotopy and after
+a quasi-isomorphism from a K-flat complex. -/
+private theorem exists_isKFlat_quasiIso_homotopic
+    {A K : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    (a : A ⟶ K) :
+    ∃ (W : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+      (_ : IsKFlat X.O W) (w : W ⟶ A) (v : W ⟶ kFlatRes X K), QuasiIso w ∧
+        (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map (w ≫ a) =
+          (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map (v ≫ kFlatResMap X K) := by
+  obtain ⟨hsat, _⟩ :=
+    CochainComplex.KFlatBifunctor.quasiIso_isSaturated_and_isCompatibleWithTriangulation
+      (SheafOfModules (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+  have := hsat.hasRightCalculusOfFractions
+  obtain ⟨ψ, hψ⟩ := MorphismProperty.HasRightCalculusOfFractions.exists_rightFraction
+    (W := HomotopyCategory.quasiIso
+      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (ComplexShape.up ℤ))
+    (MorphismProperty.LeftFraction.mk
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map a)
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map (kFlatResMap X K))
+      ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 (quasiIso_kFlatResMap X K)))
+  obtain ⟨W', ρ, hW', hρ⟩ := exists_kFlat_quasiIso X ψ.X'.as
+  obtain ⟨s₀, hs₀⟩ := (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map_surjective ψ.s
+  obtain ⟨f₀, hf₀⟩ := (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map_surjective ψ.f
+  have hs₀Q : QuasiIso s₀ := by
+    refine (HomotopyCategory.quotient_map_mem_quasiIso_iff s₀).1 ?_
+    rw [hs₀]
+    exact ψ.hs
+  have hρQ : QuasiIso ρ := hρ
+  refine ⟨W', hW', ρ ≫ s₀, ρ ≫ f₀, inferInstance, ?_⟩
+  have h1 : (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map (s₀ ≫ a) =
+      (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map (f₀ ≫ kFlatResMap X K) := by
+    rw [Functor.map_comp, Functor.map_comp, hs₀, hf₀]
+    exact hψ
+  rw [Category.assoc, Category.assoc, Functor.map_comp _ ρ (s₀ ≫ a),
+    Functor.map_comp _ ρ (f₀ ≫ kFlatResMap X K), h1]
+
+/-- Homotopic maps give the same map of total tensor products in the derived category. -/
+private theorem Q_map_tensorComplex_map_app_eq
+    {W K : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {f g : W ⟶ K} (h : (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map f =
+      (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map g)
+    (L : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    DerivedCategory.Q.map (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).map f).app L) =
+      DerivedCategory.Q.map (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).map g).app L) :=
+  DerivedCategory.Q_map_eq_of_homotopy _ (HomotopyCategory.homotopyOfEq _ _
+    (congrArg (DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhiR
+      (DCAG.SheafOfModules.Tensor.sheafTensor X.O) L).map h))
+
 /-- **The defining property of `toTensor`.** For *any* map `a : A ⟶ K` out of a K-flat
 complex `A`, precomposing `toTensor` with the induced map of derived tensor products gives the
 comparison at `A` followed by the ordinary total tensor of `a`. In particular the value of
@@ -176,49 +226,7 @@ theorem toTensor_comp_of_kFlat
           (DerivedCategory.Q.obj L) ≫ toTensor X K L =
       (kFlatComparison X A hA L).hom ≫
         DerivedCategory.Q.map (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).map a).app L) := by
-  obtain ⟨hsat, _⟩ :=
-    CochainComplex.KFlatBifunctor.quasiIso_isSaturated_and_isCompatibleWithTriangulation
-      (SheafOfModules (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
-  have := hsat.hasRightCalculusOfFractions
-  obtain ⟨ψ, hψ⟩ := MorphismProperty.HasRightCalculusOfFractions.exists_rightFraction
-    (W := HomotopyCategory.quasiIso
-      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (ComplexShape.up ℤ))
-    (MorphismProperty.LeftFraction.mk
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map a)
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map (kFlatResMap X K))
-      ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 (quasiIso_kFlatResMap X K)))
-  have hψ' : ψ.s ≫ (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map a =
-      ψ.f ≫ (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map (kFlatResMap X K) := hψ
-  obtain ⟨W', ρ, hW', hρ⟩ := exists_kFlat_quasiIso X ψ.X'.as
-  obtain ⟨s₀, hs₀⟩ := (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map_surjective ψ.s
-  obtain ⟨f₀, hf₀⟩ := (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map_surjective ψ.f
-  have hs₀Q : QuasiIso s₀ := by
-    refine (HomotopyCategory.quotient_map_mem_quasiIso_iff s₀).1 ?_
-    rw [hs₀]
-    exact ψ.hs
-  obtain ⟨w, v, hwQ, hsq⟩ : ∃ (w : W' ⟶ A) (v : W' ⟶ kFlatRes X K), QuasiIso w ∧
-      (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map (w ≫ a) =
-        (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map (v ≫ kFlatResMap X K) := by
-    have hρQ : QuasiIso ρ := hρ
-    refine ⟨ρ ≫ s₀, ρ ≫ f₀, inferInstance, ?_⟩
-    have h1 : (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map (s₀ ≫ a) =
-        (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map (f₀ ≫ kFlatResMap X K) := by
-      rw [Functor.map_comp, Functor.map_comp, hs₀, hf₀]
-      exact hψ'
-    rw [Category.assoc, Category.assoc, Functor.map_comp _ ρ (s₀ ≫ a),
-      Functor.map_comp _ ρ (f₀ ≫ kFlatResMap X K), h1]
-  have htot : DerivedCategory.Q.map
-        (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).map (w ≫ a)).app L) =
-      DerivedCategory.Q.map
-        (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).map (v ≫ kFlatResMap X K)).app L) := by
-    refine DerivedCategory.Q_map_eq_of_homotopy _ (HomotopyCategory.homotopyOfEq _ _ ?_)
-    have e : ∀ f : W' ⟶ K,
-        (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
-            (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).map f).app L) =
-          (DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhiR
-              (DCAG.SheafOfModules.Tensor.sheafTensor X.O) L).map
-            ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map f) := fun _ ↦ rfl
-    rw [e, e, hsq]
+  obtain ⟨W', hW', w, v, hwQ, hsq⟩ := exists_isKFlat_quasiIso_homotopic X a
   have hQ : DerivedCategory.Q.map (w ≫ a) =
       DerivedCategory.Q.map (v ≫ kFlatResMap X K) :=
     DerivedCategory.Q_map_eq_of_homotopy _ (HomotopyCategory.homotopyOfEq _ _ hsq)
@@ -246,7 +254,8 @@ theorem toTensor_comp_of_kFlat
       kFlatComparison_naturality_left X hW' (isKFlat_kFlatRes X K) v, Category.assoc,
       ← Functor.map_comp, ← NatTrans.comp_app, ← Functor.map_comp]
   rw [← cancel_epi (((derivedTensorBifunctor X).map
-    (DerivedCategory.Q.map w)).app (DerivedCategory.Q.obj L)), key₁, key₂, htot]
+    (DerivedCategory.Q.map w)).app (DerivedCategory.Q.obj L)), key₁, key₂,
+    Q_map_tensorComplex_map_app_eq X hsq L]
 
 /-- The comparison isomorphism is natural in the arbitrary variable alone. -/
 theorem kFlatComparison_naturality_right

@@ -7,7 +7,6 @@ library does not need; docstrings and proofs.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Varieties.Curves.PrescribedLowCohomology
 
 /-!

@@ -137,7 +137,7 @@ theorem isQuasicoherent_homology_derivedPushforward_singleFunctor (M : X.Modules
     ((((derivedPushforwardModules f).commShiftIso (-c)).app
       ((DerivedCategory.singleFunctor X.Modules 0).obj M)).symm ≪≫
     (derivedPushforwardModules f).mapIso
-      (((DerivedCategory.singleFunctors X.Modules).shiftIso (-c) c 0 (by omega)).app M)) hshift i
+      (((DerivedCategory.singleFunctors X.Modules).shiftIso (-c) c 0 (by lia)).app M)) hshift i
 
 end AlgebraicGeometry
 

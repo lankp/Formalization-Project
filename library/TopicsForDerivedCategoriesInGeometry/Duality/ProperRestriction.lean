@@ -85,7 +85,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -109,7 +108,8 @@ private theorem pull_hom_eq_zero_of_forall_exists_comp_eq_zero
     {d : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2} (hd : IsCompactObject.{u} d)
     (y : (quasicoherentDerivedModulePullback v).obj d ⟶
       (quasicoherentDerivedModulePullback v).obj E) : y = 0 := by
-  obtain ⟨K, hKc, hLK, hloc⟩ := openKernel v hv hvqc hXqc hXqs
+  obtain ⟨K, hKc, hLK, hloc⟩ := exists_isCompactObject_isZero_pull_forall_isIso_unit v hv hvqc hXqc
+    hXqs
   have := isIso_openAdj_counit v hv hvqc
   have : (quasicoherentDerivedModulePullback v).IsTriangulated :=
     (openAdj v hv hvqc).isTriangulated_leftAdjoint
@@ -259,7 +259,7 @@ theorem exists_comp_eq_zero_upperTimes_of_annihilator (sq : IsPullback u f g v)
   let Dd := chiData g hg
   let adj := upperTimesQAdj g hg
   let O : Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2 :=
-    ⟨structureObj Z, Dqc_structureObj Z⟩
+    ⟨structureObj Z, dqc_structureObj Z⟩
   let θa : ((tensor X).obj ((pull g).obj (structureObj Z))).obj c.obj ≅ c.obj :=
     ((tensor X).mapIso (DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullbackUnitIsoGeneral
       (smallEtaleRingedToposHom B S hS g))).app c.obj ≪≫ (tensorLeftUnitor X).app c.obj

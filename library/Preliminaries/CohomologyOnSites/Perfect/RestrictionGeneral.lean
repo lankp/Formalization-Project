@@ -67,13 +67,9 @@ theorem isPerfectComplex_restrictComplex_general
   intro Z
   obtain ⟨S₁, hS₁, hdata⟩ := hK Z.left
   refine ⟨Presieve.functorPullback (Over.forget V) S₁, ?_, ?_⟩
-  · have hmem : (Sieve.overEquiv Z).symm (Sieve.generate S₁) ∈ (X.J.over V) Z := by
-      rw [X.J.mem_over_iff]
-      simpa using hS₁
-    rw [show Sieve.generate (Presieve.functorPullback (Over.forget V) S₁) =
-      (Sieve.overEquiv Z).symm (Sieve.generate S₁) from
-        (Sieve.overEquiv_symm_generate S₁).symm]
-    exact hmem
+  · rw [show Sieve.generate (Presieve.functorPullback (Over.forget V) S₁) =
+      (Sieve.overEquiv Z).symm (Sieve.generate S₁) from (Sieve.overEquiv_symm_generate S₁).symm]
+    exact (X.J.mem_over_iff _).mpr (by simpa using hS₁)
   · intro W f hf
     obtain ⟨P, hP, α, hα⟩ := hdata (Over.Hom.left f) hf
     let Fe := (DCAG.SheafOfModules.sliceEquiv
@@ -88,15 +84,12 @@ theorem isPerfectComplex_restrictComplex_general
         (Functor.mapHomologicalComplexCompIso (DCAG.SheafOfModules.sliceEquivOverMapFunctorIso
           (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V W) (ComplexShape.up ℤ)).app
           (X.restrictComplex K V)
-    have : PreservesFiniteLimits Fe := inferInstance
-    have : PreservesFiniteColimits Fe := inferInstance
     have : Fe.PreservesHomology := Functor.preservesHomologyOfExact Fe
     have h1 : QuasiIso ((Fe.mapHomologicalComplex (ComplexShape.up ℤ)).map α) :=
       HomologicalComplex.quasiIso_map_of_preservesHomology α Fe
-    have h4 : IsIso e.hom := Iso.isIso_hom e
-    have h3 : QuasiIso e.hom := quasiIso_of_isIso e.hom
-    have h2 : QuasiIso ((Fe.mapHomologicalComplex (ComplexShape.up ℤ)).map α ≫ e.hom) :=
-      quasiIso_comp _ _
+    have := e.isIso_hom
+    have : QuasiIso e.hom := quasiIso_of_isIso e.hom
+    have h2 := quasiIso_comp ((Fe.mapHomologicalComplex (ComplexShape.up ℤ)).map α) e.hom
     exact ⟨Fec.obj P,
       SheafOfModules.isStrictlyPerfect_map Fe (DCAG.SheafOfModules.sliceEquivUnitIso
         (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V W) hP,

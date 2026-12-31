@@ -408,8 +408,7 @@ public theorem isPseudoCoherentFrom_over_of_gap (k : ℕ) :
   | succ k ih =>
     intro m V 𝒦 hét hvan
     refine RingedSite.isPseudoCoherentFrom_over_restrictComplex_of_locally
-      S.zariskiRingedSite 𝒦 m V _
-      ((RingedSite.isPseudoCoherentComplexFrom_over_iff
+      S.zariskiRingedSite 𝒦 m V _ ((RingedSite.isPseudoCoherentComplexFrom_over_iff
         S.zariskiRingedSite 𝒦 (m + (k : ℤ) + 1) V).1
         (isPseudoCoherentComplexFrom_over_of_sliceEtaleClause B S hS V 𝒦 m (m + (k : ℤ) + 1)
           (by lia) (hét V le_rfl) fun j hj ↦ hvan j (by push_cast; lia))) ?_
@@ -424,8 +423,7 @@ public theorem isPseudoCoherentFrom_over_of_gap (k : ℕ) :
       sliceEtaleClause_of_distinguished B S hS (homOfLE hW') 𝒦 𝒞 m hP hT eC
         (hét W' (hW'.trans (leOfHom g)))) fun j hj ↦ ?_) eC.symm
     refine ((DerivedCategory.isLE_iff _ _).1
-      (DerivedCategory.triangle_obj₃_isLE_of_approximation _ hT
-      (m + (k : ℤ) + 1)
+      (DerivedCategory.triangle_obj₃_isLE_of_approximation _ hT (m + (k : ℤ) + 1)
       (fun j hj ↦ (DerivedCategory.isIso_homologyFunctor_map_Q_map_iff α j).2 (hαiso j hj))
       ((DerivedCategory.epi_homologyFunctor_map_Q_map_iff α (m + (k : ℤ) + 1)).2 hαepi))
       j (by lia)).of_iso ?_

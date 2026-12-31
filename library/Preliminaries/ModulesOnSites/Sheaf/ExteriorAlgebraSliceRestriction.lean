@@ -16,7 +16,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
 public import Preliminaries.ModulesOnSites.Sheaf.GradedSliceRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleEquivalence
 public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionMonoidal
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 
 /-!

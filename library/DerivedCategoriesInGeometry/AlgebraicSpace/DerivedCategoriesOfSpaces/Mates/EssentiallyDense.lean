@@ -73,7 +73,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -113,7 +112,7 @@ lemma diag_p₁ : diag s ≫ p₁ s = 𝟙 Y :=
 lemma diag_p₂ : diag s ≫ p₂ s = 𝟙 Y :=
   ObjectProperty.hom_ext _ (pullback.diagonal_snd s.hom)
 
-instance mono_diag : Mono (diag s) := mono_of_mono_fac (diag_p₁ s)
+instance instMonoDiag : Mono (diag s) := mono_of_mono_fac (diag_p₁ s)
 
 attribute [local instance] pointTopology
 
@@ -263,9 +262,9 @@ functor `Ls^* : D_qc(X) ⥤ D_qc(Y)` is essentially dense (`EssentiallyDense₀`
 GL26 Lemma 2.3 (3) (`lem:prewhiskering_by_ess_dense_reflects_isos`). -/
 theorem essentiallyDense₀_pull {Y X : Sp B S hS} (s : Y ⟶ X)
     (het : IsEtale B S hS s.hom.hom) (hsep : IsSeparated B S hS s.hom.hom) :
-    haveI := dqcRestriction_isTriangulated (S := S) (hS := hS)
+    haveI := isTriangulated_dqcRestriction (S := S) (hS := hS)
     EssentiallyDense₀ (dqcRestriction.pull s) :=
-  haveI := dqcRestriction_isTriangulated (S := S) (hS := hS)
+  haveI := isTriangulated_dqcRestriction (S := S) (hS := hS)
   essentiallyDense₀_of_retract _ fun F ↦
     essentialDensity s het hsep F
 

@@ -77,8 +77,9 @@ theorem smul_val_app_terminal (T : C) (hT : IsTerminal T) (φ : A →+* R.obj.ob
     letI := linearOfTerminalSection R A T hT φ
     (a • g).val.app (op T) x = φ a • g.val.app (op T) x := by
   refine (smul_val_app R A T hT φ a g (op T) x).trans ?_
-  rw [show hT.from (op T).unop = 𝟙 T from hT.hom_ext _ _, op_id, R.obj.map_id]
-  rfl
+  have h : R.obj.map (hT.from T).op = 𝟙 _ :=
+    (congrArg (fun t ↦ R.obj.map (Quiver.Hom.op t)) (hT.hom_ext _ (𝟙 T))).trans (R.obj.map_id _)
+  exact congrArg (· • g.val.app (op T) x) (ConcreteCategory.congr_hom h (φ a))
 
 end DCAG.SheafOfModules
 

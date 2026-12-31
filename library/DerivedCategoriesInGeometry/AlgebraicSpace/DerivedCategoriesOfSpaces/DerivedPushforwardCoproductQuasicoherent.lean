@@ -26,7 +26,6 @@ public import Preliminaries.Injectives.KInjective.FunctorialResolution
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.KFlat.FilteredColimitShifts
 public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
 public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
@@ -54,7 +53,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback

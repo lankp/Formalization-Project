@@ -67,6 +67,20 @@ lemma totalSingleRowUnit_naturality {W W' : CochainComplex A ℤ} (φ : W ⟶ W'
   simp only [Functor.mapHomologicalComplex_map_f, HomologicalComplex.single_map_f_self,
     Category.assoc, Iso.inv_hom_id_assoc]
 
+/-- The inverse of the isomorphism of `W⟦-q⟧` with the total complex of the double complex with the
+single row `W` in degree `q` is natural in `W`. -/
+lemma total_map_comp_inv_totalSingleRowUnit {W W' : CochainComplex A ℤ} (φ : W ⟶ W') (q : ℤ)
+    [(singleRow W q).HasTotal (ComplexShape.up ℤ)]
+    [(singleRow W' q).HasTotal (ComplexShape.up ℤ)]
+    [IsIso (totalSingleRowUnit W q)] [IsIso (totalSingleRowUnit W' q)] :
+    HomologicalComplex₂.total.map
+        (((HomologicalComplex.single A (ComplexShape.up ℤ) q).mapHomologicalComplex
+          (ComplexShape.up ℤ)).map φ) (ComplexShape.up ℤ) ≫
+        CategoryTheory.inv (totalSingleRowUnit W' q) =
+      CategoryTheory.inv (totalSingleRowUnit W q) ≫
+        (CategoryTheory.shiftFunctor (CochainComplex A ℤ) (-q)).map φ := by
+  rw [IsIso.comp_inv_eq, Category.assoc, totalSingleRowUnit_naturality φ q, IsIso.inv_hom_id_assoc]
+
 end DCAG.TotalSingleRow
 
 namespace CochainComplex.KFlatBifunctor
@@ -105,7 +119,7 @@ variable [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
 
 /-- The isomorphism `totalSingleIso` commutes with the morphisms given by `f : K ⟶ K'` and
 `g : M[0] ⟶ M'[0]` if `mapBifunctorSingleIso` does. -/
-private theorem mapBifunctorMap_comp_totalSingleIso_hom {K K' : CochainComplex A ℤ} {M M' : B}
+theorem mapBifunctorMap_comp_totalSingleIso_hom {K K' : CochainComplex A ℤ} {M M' : B}
     (f : K ⟶ K') (g : (HomologicalComplex.single B (ComplexShape.up ℤ) 0).obj M ⟶
       (HomologicalComplex.single B (ComplexShape.up ℤ) 0).obj M')
     (ψ : rowComplex F K M ⟶ rowComplex F K' M')
@@ -135,14 +149,7 @@ private theorem mapBifunctorMap_comp_totalSingleIso_hom {K K' : CochainComplex A
         inv (totalSingleRowUnit (rowComplex F K' M') 0) ≫
           (CategoryTheory.shiftFunctorZero' (CochainComplex D ℤ) (-0 : ℤ) neg_zero).hom.app
             (rowComplex F K' M') := rfl
-  have h1 : HomologicalComplex₂.total.map
-          (((HomologicalComplex.single D (ComplexShape.up ℤ) 0).mapHomologicalComplex
-            (ComplexShape.up ℤ)).map ψ) (ComplexShape.up ℤ) ≫
-        inv (totalSingleRowUnit (rowComplex F K' M') 0) =
-      inv (totalSingleRowUnit (rowComplex F K M) 0) ≫
-        (CategoryTheory.shiftFunctor (CochainComplex D ℤ) (-0 : ℤ)).map ψ := by
-    rw [IsIso.comp_inv_eq, Category.assoc, totalSingleRowUnit_naturality ψ 0,
-      IsIso.inv_hom_id_assoc]
+  have h1 := total_map_comp_inv_totalSingleRowUnit ψ 0
   rw [show HomologicalComplex.mapBifunctorMap f g F (ComplexShape.up ℤ) =
       HomologicalComplex₂.total.map _ (ComplexShape.up ℤ) from rfl, hK, hK', ← Category.assoc,
     ← HomologicalComplex₂.total.map_comp, h, HomologicalComplex₂.total.map_comp, Category.assoc,

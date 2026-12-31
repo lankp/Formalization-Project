@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Smooth/CechHomBridge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: names of modules; proofs.
 -/
 module
 
@@ -247,6 +247,46 @@ private theorem isUnit_algebraMap_powers_of_isLocalizedModule {A M N : Type*} [C
   isUnit_algebraMap_powers_of_dvd hd
     (IsLocalizedModule.map_units g (⟨b', Submonoid.mem_powers b'⟩ : Submonoid.powers b')) s
 
+/-- Two homogeneous maps out of a localization away from `b` are equal if they agree on the image of
+the module and the powers of `b` act invertibly on the target. -/
+private theorem eq_of_isLocalizedModule {A M M' N : Type*} [CommRing A] [AddCommGroup M]
+    [AddCommGroup M'] [AddCommGroup N] [Module A M] [Module A M'] [Module A N] {b : A}
+    (g : M →ₗ[A] M') [IsLocalizedModule (Submonoid.powers b) g] {P Q : M' → N}
+    (hu : ∀ s : Submonoid.powers b, IsUnit (algebraMap A (Module.End A N) (s : A)))
+    (hP : ∀ (s : A) x, P (s • x) = s • P x) (hQ : ∀ (s : A) x, Q (s • x) = s • Q x)
+    (h : ∀ y, P (g y) = Q (g y)) (w : M') : P w = Q w := by
+  obtain ⟨⟨y, s⟩, hy⟩ := IsLocalizedModule.surj (Submonoid.powers b) g w
+  have hy' : (s : A) • w = g y := hy
+  refine ((Module.End.isUnit_iff _).1 (hu s)).1 ?_
+  change (s : A) • P w = (s : A) • Q w
+  rw [← hP, ← hQ, hy', h]
+
+/-- The compatibility of `DCAG.Smooth.homRes` with restriction, on restrictions of global
+sections. -/
+private theorem homRes_conormalResLE_restrictₗ (c c' : Γ(T', (⊤ : T'.Opens)))
+    (hcc' : T'.basicOpen c' ≤ T'.basicOpen c)
+    (ν : letI := thickeningKerModule hi
+      Γ(pullbackCotangentSheaf f a, (⊤ : T.Opens)) →ₗ[Γ(T, (⊤ : T.Opens))]
+        RingHom.ker i.appTop.hom)
+    (y : Γ(pullbackCotangentSheaf f a, (⊤ : T.Opens))) :
+    letI : IsAffine ((T'.basicOpen c : T'.Opens) : Scheme.{u}) :=
+      (isAffineOpen_top T').basicOpen c
+    letI : IsAffine ((T'.basicOpen c' : T'.Opens) : Scheme.{u}) :=
+      (isAffineOpen_top T').basicOpen c'
+    letI := thickeningKerModule hi
+    letI := moduleOfLE (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤)
+    letI := moduleOfLE (pullbackCotangentSheaf f a)
+      (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx)
+    homRes f a hi c' ν (restrictₗ (pullbackCotangentSheaf f a)
+        (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx)
+        (restrictₗ (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤) y))
+      = conormalResLE hi hcc' (homRes f a hi c ν
+        (restrictₗ (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤) y)) :=
+  ((congrArg (homRes f a hi c' ν) (restrictₗ_restrictₗ (pullbackCotangentSheaf f a) _ _ y)).trans
+    (homRes_apply f a hi c' ν y)).trans
+    ((congrArg (conormalResLE hi hcc') (homRes_apply f a hi c ν y)).trans
+      (conormalResLE_comp_conormalResOpens hi hcc' (ν y))).symm
+
 /-- **The localization map `DCAG.Smooth.homRes` is compatible with restriction of sections.**
 For `D(c') ≤ D(c)` with the image of `c` dividing the image of `c'`, the localization of a
 global linear map `ν` to `D(c')`, evaluated at the restriction of a section over `i ⁻¹ᵁ D(c)`, is
@@ -272,60 +312,34 @@ theorem homRes_conormalResLE (c c' : Γ(T', (⊤ : T'.Opens)))
     homRes f a hi c' ν (restrictₗ (pullbackCotangentSheaf f a)
         (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx) w)
       = conormalResLE hi hcc' (homRes f a hi c ν w) := by
-  have hci : IsClosedImmersion i := hi.1
-  have hTa : IsAffine T := (IsClosedImmersion.isAffine_surjective_of_isAffine i).1
-  let : IsAffine ((T'.basicOpen c : T'.Opens) : Scheme.{u}) := (isAffineOpen_top T').basicOpen c
-  let : IsAffine ((T'.basicOpen c' : T'.Opens) : Scheme.{u}) := (isAffineOpen_top T').basicOpen c'
-  let := isAffine_preimage_of_isAffine hi (T'.basicOpen c)
-  let := isAffine_preimage_of_isAffine hi (T'.basicOpen c')
   let := thickeningKerModule hi
-  let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c))
-  let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c'))
-  let := moduleOfOpensAppTop (i ⁻¹ᵁ T'.basicOpen c)
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := moduleOfOpensAppTop (i ⁻¹ᵁ T'.basicOpen c')
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := moduleOfLE (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤)
-  let := moduleOfLE (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c' ≤ ⊤)
-  let := algebraOfLE T (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤)
-  let := algebraOfLE T (le_top : i ⁻¹ᵁ T'.basicOpen c' ≤ ⊤)
-  let := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c) (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c') (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := isScalarTowerOfLE (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤)
-  let := isScalarTowerOfLE (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c' ≤ ⊤)
-  let := isScalarTower_moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c)
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := isScalarTower_moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c')
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := moduleOfLE (pullbackCotangentSheaf f a)
-    (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx)
-  let := isScalarTowerOfLE_of_le (pullbackCotangentSheaf f a)
-    (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤)
-    (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx)
+  let _ (d : Γ(T', ⊤)) := thickeningKerModule
+    (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen d))
+  let _ (d : Γ(T', ⊤)) := moduleOfOpensAppTop (i ⁻¹ᵁ T'.basicOpen d)
+    (RingHom.ker (i ∣_ T'.basicOpen d).appTop.hom)
+  let _ (d : Γ(T', ⊤)) := algebraOfLE T (le_top : i ⁻¹ᵁ T'.basicOpen d ≤ ⊤)
+  let _ (d : Γ(T', ⊤)) := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen d)
+    (RingHom.ker (i ∣_ T'.basicOpen d).appTop.hom)
+  let _ (d : Γ(T', ⊤)) := isScalarTower_moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen d)
+    (RingHom.ker (i ∣_ T'.basicOpen d).appTop.hom)
+  let _ (d : Γ(T', ⊤)) := moduleOfLE (pullbackCotangentSheaf f a)
+    (le_top : i ⁻¹ᵁ T'.basicOpen d ≤ ⊤)
+  let _ (d : Γ(T', ⊤)) := isScalarTowerOfLE (pullbackCotangentSheaf f a)
+    (le_top : i ⁻¹ᵁ T'.basicOpen d ≤ ⊤)
+  have hle : i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c := fun _ hx ↦ hcc' hx
+  let := moduleOfLE (pullbackCotangentSheaf f a) hle
+  let := isScalarTowerOfLE_of_le (pullbackCotangentSheaf f a) le_top hle
   let := isLocalizedModule_conormalResOpens_eq hi c' b' hb'
   let := isLocalizedModule_restrictₗ_eq f a hi c b hb
-  have hunit := isUnit_algebraMap_powers_of_isLocalizedModule hd
-    (conormalResOpens hi (T'.basicOpen c'))
-  have key : ((homRes f a hi c' ν).restrictScalars Γ(T, (⊤ : T.Opens))).comp
-        ((restrictₗ (pullbackCotangentSheaf f a)
-          (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from
-            fun _ hx ↦ hcc' hx)).restrictScalars Γ(T, (⊤ : T.Opens)))
-      = (conormalResLE hi hcc').comp
-          ((homRes f a hi c ν).restrictScalars Γ(T, (⊤ : T.Opens))) := by
-    refine IsLocalizedModule.ext (Submonoid.powers b)
-      (restrictₗ (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤)) hunit
-      (LinearMap.ext fun y ↦ ?_)
-    change homRes f a hi c' ν (restrictₗ (pullbackCotangentSheaf f a) _
-        (restrictₗ (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤) y))
-      = conormalResLE hi hcc' (homRes f a hi c ν
-        (restrictₗ (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤) y))
-    exact ((congrArg (homRes f a hi c' ν)
-        (restrictₗ_restrictₗ (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤)
-          (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx) y)).trans
-      (homRes_apply f a hi c' ν y)).trans
-      ((congrArg (conormalResLE hi hcc') (homRes_apply f a hi c ν y)).trans
-        (conormalResLE_comp_conormalResOpens hi hcc' (ν y))).symm
-  exact LinearMap.congr_fun key w
+  exact eq_of_isLocalizedModule (restrictₗ (pullbackCotangentSheaf f a) le_top)
+    (isUnit_algebraMap_powers_of_isLocalizedModule hd (conormalResOpens hi (T'.basicOpen c')))
+    (P := fun w ↦ homRes f a hi c' ν (restrictₗ (pullbackCotangentSheaf f a) hle w))
+    (Q := fun w ↦ conormalResLE hi hcc' (homRes f a hi c ν w))
+    (((homRes f a hi c' ν).restrictScalars Γ(T, (⊤ : T.Opens))).comp
+      ((restrictₗ (pullbackCotangentSheaf f a) hle).restrictScalars Γ(T, (⊤ : T.Opens)))).map_smul
+    ((conormalResLE hi hcc').comp
+      ((homRes f a hi c ν).restrictScalars Γ(T, (⊤ : T.Opens)))).map_smul
+    (homRes_conormalResLE_restrictₗ f a hi c c' hcc' ν) w
 
 /-- **The Čech coefficient module at a basic open.** For `b` any element of `Γ(T, ⊤)` equal to
 the image of `c`, the localization of `N = Γ(a^*Ω_{X/S}, ⊤) →ₗ[Γ(T, ⊤)] 𝒞_{T/T'}` at the powers
@@ -440,67 +454,31 @@ theorem cechHom_resAway (c c' : Γ(T', (⊤ : T'.Opens)))
     Φ' (resAway _ hd z) (restrictₗ (pullbackCotangentSheaf f a)
         (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx) w)
       = conormalResLE hi hcc' (Φ z w) := by
-  have hci : IsClosedImmersion i := hi.1
-  have hTa : IsAffine T := (IsClosedImmersion.isAffine_surjective_of_isAffine i).1
-  let : IsAffine ((T'.basicOpen c : T'.Opens) : Scheme.{u}) := (isAffineOpen_top T').basicOpen c
-  let : IsAffine ((T'.basicOpen c' : T'.Opens) : Scheme.{u}) := (isAffineOpen_top T').basicOpen c'
   let := thickeningKerModule hi
-  let := isAffine_preimage_of_isAffine hi (T'.basicOpen c)
-  let := isAffine_preimage_of_isAffine hi (T'.basicOpen c')
-  let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c))
-  let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c'))
-  let := moduleOfOpensAppTop (i ⁻¹ᵁ T'.basicOpen c)
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := moduleOfOpensAppTop (i ⁻¹ᵁ T'.basicOpen c')
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := algebraOfLE T (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤)
-  let := algebraOfLE T (le_top : i ⁻¹ᵁ T'.basicOpen c' ≤ ⊤)
-  let := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c) (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c') (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := isScalarTower_moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c)
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := isScalarTower_moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c')
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := moduleOfLE (pullbackCotangentSheaf f a)
-    (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx)
+  let _ (d : Γ(T', ⊤)) := thickeningKerModule
+    (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen d))
+  let _ (d : Γ(T', ⊤)) := moduleOfOpensAppTop (i ⁻¹ᵁ T'.basicOpen d)
+    (RingHom.ker (i ∣_ T'.basicOpen d).appTop.hom)
+  let _ (d : Γ(T', ⊤)) := algebraOfLE T (le_top : i ⁻¹ᵁ T'.basicOpen d ≤ ⊤)
+  let _ (d : Γ(T', ⊤)) := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen d)
+    (RingHom.ker (i ∣_ T'.basicOpen d).appTop.hom)
+  let _ (d : Γ(T', ⊤)) := isScalarTower_moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen d)
+    (RingHom.ker (i ∣_ T'.basicOpen d).appTop.hom)
   let := isLocalizedModule_conormalResOpens_eq hi c' b' hb'
-  induction z using LocalizedModule.induction_on with
-  | _ ν s =>
-    have hunit := isUnit_algebraMap_powers_of_isLocalizedModule hd
-      (conormalResOpens hi (T'.basicOpen c')) s
-    have hsν : ((s : Γ(T, (⊤ : T.Opens))) • LocalizedModule.mk ν s :
-        AwayLoc (Γ(pullbackCotangentSheaf f a, (⊤ : T.Opens)) →ₗ[Γ(T, (⊤ : T.Opens))]
-          RingHom.ker i.appTop.hom) b) = LocalizedModule.mk ν 1 := by
-      rw [LocalizedModule.smul'_mk, ← Submonoid.smul_def, LocalizedModule.mk_cancel]
-    have e1 : (s : Γ(T, (⊤ : T.Opens))) • resAway _ hd (LocalizedModule.mk ν s)
-        = LocalizedModule.mk ν 1 :=
-      (map_smul (resAway _ hd) (s : Γ(T, (⊤ : T.Opens)))
-          (LocalizedModule.mk ν s)).symm.trans
-        ((congrArg (resAway _ hd) hsν).trans (resAway_mk_one hd ν))
-    have e2 : (s : Γ(T, (⊤ : T.Opens))) • Φ' (resAway _ hd (LocalizedModule.mk ν s))
-        = homRes f a hi c' ν :=
-      (map_smul Φ' (s : Γ(T, (⊤ : T.Opens)))
-          (resAway _ hd (LocalizedModule.mk ν s))).symm.trans
-        ((congrArg Φ' e1).trans (hΦ' ν))
-    have e3 : (s : Γ(T, (⊤ : T.Opens))) • Φ (LocalizedModule.mk ν s) = homRes f a hi c ν :=
-      (map_smul Φ (s : Γ(T, (⊤ : T.Opens))) (LocalizedModule.mk ν s)).symm.trans
-        ((congrArg Φ hsν).trans (hΦ ν))
-    have hL : (s : Γ(T, (⊤ : T.Opens))) • (Φ' (resAway _ hd (LocalizedModule.mk ν s))
-          (restrictₗ (pullbackCotangentSheaf f a)
-          (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx) w))
-        = homRes f a hi c' ν (restrictₗ (pullbackCotangentSheaf f a)
-          (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx) w) :=
-      (LinearMap.smul_apply _ _ _).symm.trans (congrArg (fun φ ↦ φ (restrictₗ
-        (pullbackCotangentSheaf f a) (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from
-          fun _ hx ↦ hcc' hx) w)) e2)
-    have hR : (s : Γ(T, (⊤ : T.Opens))) • conormalResLE hi hcc' (Φ (LocalizedModule.mk ν s) w)
-        = conormalResLE hi hcc' (homRes f a hi c ν w) :=
-      (map_smul (conormalResLE hi hcc') (s : Γ(T, (⊤ : T.Opens)))
-          (Φ (LocalizedModule.mk ν s) w)).symm.trans
-        (congrArg (conormalResLE hi hcc')
-          ((LinearMap.smul_apply _ _ _).symm.trans (congrArg (fun φ ↦ φ w) e3)))
-    exact ((Module.End.isUnit_iff _).mp hunit).1
-      (hL.trans ((homRes_conormalResLE f a hi c c' hcc' b b' hb hb' hd ν w).trans hR.symm))
+  have hle : i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c := fun _ hx ↦ hcc' hx
+  let := moduleOfLE (pullbackCotangentSheaf f a) hle
+  refine eq_of_isLocalizedModule (LocalizedModule.mkLinearMap (Submonoid.powers b) _)
+    (isUnit_algebraMap_powers_of_isLocalizedModule hd (conormalResOpens hi (T'.basicOpen c')))
+    (P := fun z ↦ Φ' (resAway _ hd z) (restrictₗ (pullbackCotangentSheaf f a) hle w))
+    (Q := fun z ↦ conormalResLE hi hcc' (Φ z w)) (fun s x ↦ ?_) (fun s x ↦ ?_) (fun ν ↦ ?_) z
+  · exact congrArg (fun φ ↦ φ (restrictₗ (pullbackCotangentSheaf f a) hle w))
+      ((Φ'.toLinearMap.comp (resAway _ hd)).map_smul s x)
+  · exact (congrArg (fun φ ↦ conormalResLE hi hcc' (φ w)) (Φ.map_smul s x)).trans
+      ((conormalResLE hi hcc').map_smul s (Φ x w))
+  · exact (congrArg (fun φ ↦ φ (restrictₗ (pullbackCotangentSheaf f a) hle w))
+      ((congrArg Φ' (resAway_mk_one hd ν)).trans (hΦ' ν))).trans
+      ((homRes_conormalResLE f a hi c c' hcc' b b' hb hb' hd ν w).trans
+        (congrArg (fun φ ↦ conormalResLE hi hcc' (φ w)) (hΦ ν)).symm)
 
 end DCAG.Smooth
 

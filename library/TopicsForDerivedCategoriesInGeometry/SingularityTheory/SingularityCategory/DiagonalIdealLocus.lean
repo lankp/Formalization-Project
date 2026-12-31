@@ -95,7 +95,6 @@ open AlgebraicSpace DCAG.BaseChange DCAG.Examples.Elliptic
 open DCAG.BaseChange (dbCoh_le_dqc)
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- Isomorphic kernels induce isomorphic functors on singularity categories. -/
 def transformSgIso {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
@@ -117,7 +116,7 @@ theorem isIso_structureUnit_snd {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (hf 
     IsIso (structureUnit (pullback.snd f t)) := by
   have sq := IsPullback.of_hasPullback f t
   have := isIso_smallEtaleDerivedBaseChangeMap_of_isFlat sq hf.2.1.2
-    (isQuasiSeparated_of_isProper hf) hfl _ (Dqc_structureObj Y)
+    (isQuasiSeparated_of_isProper hf) hfl _ (dqc_structureObj Y)
   have hu := structureUnit_baseChange sq.w
   exact IsIso.of_isIso_fac_left hu.symm
 

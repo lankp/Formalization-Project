@@ -144,7 +144,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkColimits
 public import Preliminaries.ModulesOnSites.Sheaf.TerminalObjectFreeResolution
 public import Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.HomFromSingleProjectiveDetection
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.KInjectiveProducts
@@ -365,7 +364,7 @@ end DCAG.DerivedSingleCounit
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] HasDerivedCategory.standard SheafOfModules.instAbelian
+attribute [local instance] HasDerivedCategory.standard
 
 /-- Moving `R(d)` past the counit of `L ⊣ R`: if `L(b) ≫ ε = r₁ ≫ r₂` then
 `L(a ≫ (e ≫ b) ≫ R(d)) ≫ ε = L(a ≫ e) ≫ r₁ ≫ r₂ ≫ d`, by naturality of the counit. -/

@@ -23,7 +23,7 @@ Hence the functor `𝟭 ⊕ (G ⊕ H)` is not bijective on the endomorphisms of 
 
 ## Main results
 
-* `CategoryTheory.Functor.linear_biprod`: a sum of two linear functors is linear (AxiomMath's
+* `CategoryTheory.Functor.instLinearBiprod`: a sum of two linear functors is linear (AxiomMath's
   `CategoryTheory.Functor.additive_biprod` for "additive").
 * `CategoryTheory.three_le_rank_end_biprod`: the rank of `End(X ⊕ G(X) ⊕ H(X))` is at least `3`.
 * `CategoryTheory.not_bijective_map_id_biprod`: `𝟭 ⊕ (G ⊕ H)` is not bijective on `End(X)`.
@@ -40,7 +40,7 @@ variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive 
   [CategoryTheory.Linear R D]
 
 /-- A sum of two linear functors is linear. -/
-instance Functor.linear_biprod (F G : C ⥤ D) [F.Linear R] [G.Linear R] : (F ⊞ G).Linear R where
+instance Functor.instLinearBiprod (F G : C ⥤ D) [F.Linear R] [G.Linear R] : (F ⊞ G).Linear R where
   map_smul f r := by
     simp only [Functor.biprod_map_eq, Functor.map_smul, Linear.comp_smul, Linear.smul_comp,
       smul_add]

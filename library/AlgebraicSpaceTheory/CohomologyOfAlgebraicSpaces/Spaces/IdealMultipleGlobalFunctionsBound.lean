@@ -36,8 +36,6 @@ open CategoryTheory CategoryTheory.Limits Opposite DirectSum
 open DCAG.Cohomology.SiteModules DCAG.Blowup DCAG.RingTheory
 open scoped IsMulCommutative
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

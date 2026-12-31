@@ -8,7 +8,6 @@ proofs.
 module
 
 public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import SchemeTheory.Descent.Morphisms.SyntomicScheme
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherentMorphism.Composition

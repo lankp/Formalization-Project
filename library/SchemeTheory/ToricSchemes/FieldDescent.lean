@@ -263,8 +263,7 @@ theorem isBaseChangeOf_iff {U₁ : Z₁.left.Opens} {U₂ : Z₂.left.Opens}
     fieldExtension_map_left_comp_proj, IsBaseChangeOf,
     ← cancel_epi (fieldExtensionOverOpenIso K U₁).hom.left,
     fieldExtensionOverOpenIso_hom_left_comp_assoc]
-  simp only [Over.comp_left, Category.assoc]
-  rfl
+  simp only [Over.comp_left, Category.assoc, overOpenι, Over.homMk_left]
 
 omit [Field k] in
 /-- The product of a morphism with an object is a base change of this morphism. -/

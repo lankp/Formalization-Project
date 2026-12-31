@@ -20,7 +20,6 @@ public import Preliminaries.CohomologyOnSites.Perfect.PerfectnessAlongACocontinu
 public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleEquivalence
 public import Preliminaries.ModulesOnSites.Sheaf.SiteEquivalenceTransport
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimits
 
 /-!

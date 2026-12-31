@@ -70,7 +70,7 @@ def IsLocalizationAtPrimeOfBaseChange
 
 /-- Let `P` be the colimit of a directed system of `K`-modules `G i`. An element of `G i ⊗ M` which
 is zero in `P ⊗ M` is zero at a later stage. -/
-theorem TensorProduct.exists_rTensor_eq_zero {K Λ : Type*} [CommRing K] [Preorder Λ] [Nonempty Λ]
+theorem TensorProduct.exists_rTensor_eq_zero {K Λ : Type*} [CommRing K] [Preorder Λ]
     [IsDirected Λ (· ≤ ·)] {G : Λ → Type*} [∀ i, AddCommGroup (G i)]
     [∀ i, Module K (G i)] {P M : Type*} [AddCommGroup P] [Module K P] [AddCommGroup M] [Module K M]
     (f : ∀ i j, i ≤ j → G i →ₗ[K] G j) [DirectedSystem G fun i j h ↦ f i j h] (g : ∀ i, G i →ₗ[K] P)
@@ -317,6 +317,98 @@ end Colimit
 end IsLocalRing.LocalizationComap
 
 open IsLocalRing LocalizationComap in
+open Classical in
+private theorem _root_.IsLocalRing.exists_directedSystem_of_isLocalization_aux {R S : Type u}
+    [CommRing R] [CommRing S] [IsLocalRing S] [Algebra R S] [IsLocalHom (algebraMap R S)]
+    {R₀ : Subring R} {P : Type u} [CommRing P] [Algebra (↥R₀) P] [Algebra.FiniteType (↥R₀) P]
+    {Λ : Type u} [Preorder Λ] [Nonempty Λ] [IsDirected Λ fun (x1 x2 : Λ) ↦ x1 ≤ x2] {G : Λ → Type u}
+    [(i : Λ) → CommRing (G i)] [∀ (i : Λ), IsLocalRing (G i)] [(i : Λ) → Algebra (↥R₀) (G i)]
+    {f : (i j : Λ) → i ≤ j → G i →ₐ[↥R₀] G j} {g : (i : Λ) → G i →ₐ[↥R₀] R}
+    [hdir : DirectedSystem G fun (i j : Λ) (h : i ≤ j) ↦ (⇑(f i j h) : G i → G j)]
+    [hf : ∀ (i j : Λ) (h : i ≤ j), IsLocalHom (f i j h).toRingHom]
+    [∀ (i : Λ), IsLocalHom (g i).toRingHom] [hess : ∀ (i : Λ), Algebra.EssFiniteType ℤ (G i)]
+    {eR : (Ring.DirectLimit G fun (i j : Λ) (h : i ≤ j) ↦ (⇑(f i j h).toRingHom : G i → G j)) ≃+* R}
+    (heR : ∀ (i : Λ) (x : G i),
+      (eR :
+            (Ring.DirectLimit G fun (i j : Λ) (h : i ≤ j) ↦
+                (⇑(f i j h).toRingHom : G i → G j)) →
+              R)
+          ((Ring.DirectLimit.of G
+                (fun (i j : Λ) (h : i ≤ j) ↦ (⇑(f i j h).toRingHom : G i → G j)) i :
+              G i →
+                Ring.DirectLimit G fun (i j : Λ) (h : i ≤ j) ↦
+                  (⇑(f i j h).toRingHom : G i → G j))
+            x) =
+        ((g i).toRingHom : G i → R) x) {β : (s : Λ) → G s ⊗[↥R₀] P →ₐ[↥R₀] S}
+    (hβ : ∀ (i j : Λ) (h : i ≤ j),
+      (β j).comp (Algebra.TensorProduct.map (f i j h) (AlgHom.id (↥R₀) P)) = β i)
+    {eS : (Ring.DirectLimit (fun (i : Λ) ↦ LocalizationComap (β i)) fun (i j : Λ) (h : i ≤ j) ↦
+        (⇑(map (Algebra.TensorProduct.map (f i j h) (AlgHom.id (↥R₀) P)) (hβ i j h)) :
+          LocalizationComap (β i) → LocalizationComap (β j))) ≃+*
+      S} (heS : ∀ (i : Λ) (x : LocalizationComap (β i)),
+      (eS :
+            (Ring.DirectLimit (fun (i : Λ) ↦ LocalizationComap (β i))
+                fun (i j : Λ) (h : i ≤ j) ↦
+                (⇑(map (Algebra.TensorProduct.map (f i j h) (AlgHom.id (↥R₀) P)) (hβ i j h)) :
+                  LocalizationComap (β i) → LocalizationComap (β j))) →
+              S)
+          ((Ring.DirectLimit.of (fun (i : Λ) ↦ LocalizationComap (β i))
+                (fun (i j : Λ) (h : i ≤ j) ↦
+                  (⇑(map (Algebra.TensorProduct.map (f i j h) (AlgHom.id (↥R₀) P)) (hβ i j h)) :
+                    LocalizationComap (β i) → LocalizationComap (β j)))
+                i :
+              LocalizationComap (β i) →
+                Ring.DirectLimit (fun (i : Λ) ↦ LocalizationComap (β i))
+                  fun (i j : Λ) (h : i ≤ j) ↦
+                  (⇑(map (Algebra.TensorProduct.map (f i j h) (AlgHom.id (↥R₀) P)) (hβ i j h)) :
+                    LocalizationComap (β i) → LocalizationComap (β j)))
+            x) =
+        (toRing (β i) : LocalizationComap (β i) → S) x) (hψ : ∀ (i : Λ) (a : G i),
+      (β i : G i ⊗[↥R₀] P → S) (a ⊗ₜ[↥R₀] 1) = (algebraMap R S : R → S) ((g i : G i → R) a))
+    [DirectedSystem (fun (i : Λ) ↦ G i ⊗[↥R₀] P) fun (i j : Λ) (h : i ≤ j) ↦
+      (⇑(Algebra.TensorProduct.map (f i j h) (AlgHom.id (↥R₀) P)) : G i ⊗[↥R₀] P → G j ⊗[↥R₀] P)] :
+    ∃ (Λ : Type u) (_x : Preorder Λ) (_ : Nonempty Λ) (_ :
+      IsDirected Λ fun (x1 x2 : Λ) ↦ x1 ≤ x2) (Robj : Λ → Type u) (Sobj : Λ → Type u) (_x_3 :
+      (i : Λ) → CommRing (Robj i)) (_x_4 : (i : Λ) → CommRing (Sobj i)) (_ :
+      ∀ (i : Λ), IsLocalRing (Robj i)) (_ : ∀ (i : Λ), IsLocalRing (Sobj i)) (fR :
+      (i j : Λ) → i ≤ j → Robj i →+* Robj j) (fS : (i j : Λ) → i ≤ j → Sobj i →+* Sobj j) (ψ :
+      (i : Λ) → Robj i →+* Sobj i) (comm :
+      ∀ (i j : Λ) (hij : i ≤ j), (ψ j).comp (fR i j hij) = (fS i j hij).comp (ψ i)),
+      (DirectedSystem Robj fun (i j : Λ) (h : i ≤ j) ↦ (⇑(fR i j h) : Robj i → Robj j)) ∧
+        (DirectedSystem Sobj fun (i j : Λ) (h : i ≤ j) ↦ (⇑(fS i j h) : Sobj i → Sobj j)) ∧
+          (∀ (i j : Λ) (hij : i ≤ j), IsLocalHom (fR i j hij)) ∧
+            (∀ (i j : Λ) (hij : i ≤ j), IsLocalHom (fS i j hij)) ∧
+              (∀ (i : Λ), IsLocalHom (ψ i)) ∧
+                (∃ (eR :
+                    (Ring.DirectLimit Robj fun (i j : Λ) (h : i ≤ j) ↦
+                        (⇑(fR i j h) : Robj i → Robj j)) ≃+*
+                      R)
+                    (eS :
+                    (Ring.DirectLimit Sobj fun (i j : Λ) (h : i ≤ j) ↦
+                        (⇑(fS i j h) : Sobj i → Sobj j)) ≃+*
+                      S),
+                    (algebraMap R S).comp eR.toRingHom =
+                      eS.toRingHom.comp (Ring.DirectLimit.map ψ comm)) ∧
+                  (∀ (i : Λ), Algebra.EssFiniteType ℤ (Robj i)) ∧
+                    (∀ (i : Λ), (ψ i).EssFiniteType) ∧
+                      ∀ (i j : Λ) (hij : i ≤ j),
+                        IsLocalizationAtPrimeOfBaseChange fR fS ψ comm i j hij := by
+  classical
+  refine ⟨Λ, inferInstance, inferInstance, inferInstance, G, fun i ↦ LocalizationComap (β i),
+    inferInstance, inferInstance, inferInstance, inferInstance, fun i j h ↦ (f i j h).toRingHom,
+    fun i j h ↦ (map _ (hβ i j h)).toRingHom, fun i ↦ (includeLeft (β i)).toRingHom,
+    fun i j h ↦ RingHom.ext fun x ↦ (map_includeLeft _ (hβ i j h) x).symm, hdir,
+    directedSystem _ hβ, hf, fun _ _ _ ↦ isLocalHom_map _ _,
+    fun i ↦ isLocalHom_includeLeft (g i) (hψ i), ⟨eR, eS, ?_⟩, hess,
+    fun i ↦ essFiniteType_includeLeft _, ?_⟩
+  · exact Ring.DirectLimit.comp_eq_comp_map _ _ _ _ _ fun i x ↦
+      (congrArg _ (heR i x)).trans <| (hψ i x).symm.trans <|
+        (toRing_includeLeft _ x).symm.trans (heS i _).symm
+  · exact isLocalizationAtPrimeOfBaseChange_of_tensorProduct
+      (fun i ↦ (maximalIdeal S).comap (β i)) f _ _ (fun _ _ ↦ rfl)
+      (fun i j h x ↦ map_algebraMap _ (hβ i j h) x) _
+
+open IsLocalRing LocalizationComap in
 /-- Let `R → S` be a local homomorphism of local rings and `S` a localization of a finitely
 presented `R`-algebra. There is a directed system of local homomorphisms `R_λ → S_λ` of local rings
 such that:
@@ -376,16 +468,6 @@ theorem _root_.IsLocalRing.exists_directedSystem_of_isLocalization
   have hψ i a : β i (a ⊗ₜ 1) = algebraMap R S (g i a) := by
     simp [← hβe, e, Algebra.IsPushout.equiv_tmul, ← IsScalarTower.algebraMap_apply]
   have := DirectedSystem.tensorProduct_map P f
-  refine ⟨Λ, inferInstance, inferInstance, inferInstance, G, fun i ↦ LocalizationComap (β i),
-    inferInstance, inferInstance, inferInstance, inferInstance, fun i j h ↦ (f i j h).toRingHom,
-    fun i j h ↦ (map _ (hβ i j h)).toRingHom, fun i ↦ (includeLeft (β i)).toRingHom,
-    fun i j h ↦ RingHom.ext fun x ↦ (map_includeLeft _ (hβ i j h) x).symm, hdir,
-    directedSystem _ hβ, hf, fun _ _ _ ↦ isLocalHom_map _ _,
-    fun i ↦ isLocalHom_includeLeft (g i) (hψ i), ⟨eR, eS, ?_⟩, hess,
-    fun i ↦ essFiniteType_includeLeft _, ?_⟩
-  · exact Ring.DirectLimit.comp_eq_comp_map _ _ _ _ _ fun i x ↦
-      (congrArg _ (heR i x)).trans <| (hψ i x).symm.trans <|
-        (toRing_includeLeft _ x).symm.trans (heS i _).symm
-  · exact isLocalizationAtPrimeOfBaseChange_of_tensorProduct
-      (fun i ↦ (maximalIdeal S).comap (β i)) f _ _ (fun _ _ ↦ rfl)
-      (fun i j h x ↦ map_algebraMap _ (hβ i j h) x) _
+  exact _root_.IsLocalRing.exists_directedSystem_of_isLocalization_aux (R := R) (S := S)
+      (R₀ := R₀) (P := P) (Λ := Λ) (G := G) (f := f) (g := g) (eR := eR) (β := β)
+      (eS := eS) heR hβ heS hψ

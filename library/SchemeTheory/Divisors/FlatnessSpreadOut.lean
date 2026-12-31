@@ -14,7 +14,6 @@ public import SchemeTheory.Divisors.StalkIdeal
 public import SchemeTheory.Descent.GermSourceAndTarget.Flat
 public import SchemeTheory.Descent.Germ.Local
 public import SchemeTheory.Descent.Germ.Flat
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
 public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial

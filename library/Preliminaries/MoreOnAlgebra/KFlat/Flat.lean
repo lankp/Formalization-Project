@@ -420,8 +420,6 @@ noncomputable def truncLESequence {C : Type*} [Category* C] [Abelian C]
     ℕ ⥤ CochainComplex C ℤ :=
   Functor.ofSequence (truncLEMapSucc L)
 
--- The terms of the sequence are truncations; they agree after unfolding.
-set_option backward.isDefEq.respectTransparency false in
 /-- The cocone with vertex `L` over the sequence of its truncations. -/
 noncomputable def truncLECocone {C : Type*} [Category* C] [Abelian C]
     (L : CochainComplex C ℤ) : Cocone (truncLESequence L) :=
@@ -429,8 +427,8 @@ noncomputable def truncLECocone {C : Type*} [Category* C] [Abelian C]
     (NatTrans.ofSequence (F := truncLESequence L)
       (G := (Functor.const ℕ).obj L)
       (fun n ↦ L.ιTruncLE (n : ℤ))
-      (fun n ↦ by
-        simpa [truncLESequence] using truncLEMapSucc_comp_ι L n))
+      (fun n ↦ (congrArg (· ≫ _) (Functor.ofSequence_map_homOfLE_succ _ n)).trans
+        ((truncLEMapSucc_comp_ι L n).trans (Category.comp_id _).symm)))
 
 /-- A complex is the colimit of its truncations `τ_{≤ n} L`. -/
 noncomputable def isColimitTruncLECocone {C : Type*} [Category* C] [Abelian C]

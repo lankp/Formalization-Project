@@ -137,16 +137,14 @@ theorem map_preimage_opensRange_ι (h : IsRefinement Δ' Δ) (σ : Δ) :
     let ν : Δ' := ⟨τ.1 ⊓ σ.1, hmem⟩
     have hρ : ρ.1 ≤ σ₁.1 := inf_le_left
     have hν : ν.1 ≤ τ.1 := inf_le_left
-    have hσ₁ := IsFan.isRationalCone σ' hσ'
-    have hτ' := IsFan.isRationalCone τ.1 τ.2
-    obtain ⟨_, r⟩ := hσ₁.opensRange_affineToricMap R hm e hρ
-    obtain ⟨_, r'⟩ := hτ'.opensRange_affineToricMap R (dualMonoid_anti hτ hm) e' hν
+    obtain ⟨_, r⟩ := (IsFan.isRationalCone σ' hσ').opensRange_affineToricMap R hm e hρ
+    obtain ⟨_, r'⟩ :=
+      (IsFan.isRationalCone _ τ.2).opensRange_affineToricMap R (dualMonoid_anti hτ hm) e' hν
     have hy : affineToricMap R hτ y ∈ (affineToricMap R hρ).opensRange := by
       have h1 : ι R Δ σ₁ (affineToricMap R hτ y) ∈ (ι R Δ ρ).opensRange := by
         rw [← opensRange_ι_inf R (σ := σ₁) (τ := σ) rfl]
         refine ⟨⟨_, rfl⟩, ?_⟩
-        rw [← Scheme.Hom.comp_apply, ← ι_map R h (σ := σ₁) hτ]
-        exact hx
+        rwa [← Scheme.Hom.comp_apply, ← ι_map R h (σ := σ₁) hτ]
       obtain ⟨z, hz⟩ := h1
       exact ⟨z, (ι R Δ σ₁).isOpenEmbedding.injective ((ι_affineToricMap_apply hρ z).trans hz)⟩
     have hy' : y ∈ (affineToricMap R hν).opensRange := by

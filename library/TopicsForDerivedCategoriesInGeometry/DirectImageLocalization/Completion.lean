@@ -189,7 +189,6 @@ private theorem range_ptsMap_residueField {V : BigFppfOver B S hS} {t' : V ⟶ T
   exact Set.eq_singleton_iff_unique_mem.2 ⟨⟨s, key s⟩, by rintro _ ⟨s, rfl⟩; exact key s⟩
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 
 /-! ### The equivalences -/

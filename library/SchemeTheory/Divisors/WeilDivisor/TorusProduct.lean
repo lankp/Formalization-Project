@@ -329,8 +329,8 @@ private theorem exists_units_apply_sub_principalCycle_eq_zero [IsIntegral X] [Is
   have := hiso v
   rw [principalCycle_apply]
   refine Eq.trans ?_ (Scheme.orderAt_genericPullback (h := j) hjmax _ v)
-  rw [hpull, ← principalCycle_apply, hψ]
-  rfl
+  rw [hpull, ← principalCycle_apply]
+  exact (DFunLike.congr_fun hψ v).symm
 
 omit [Module.Finite ℤ M] [LocallyOfFiniteType f] in
 /-- Over a point of codimension one of `X` lies only one point of codimension one of `X × T`. -/
@@ -631,7 +631,6 @@ private theorem eq_genericPullback_mul_torusCharacter_of_monomial [IsIntegral X]
     exact h2.trans h1.symm
   have := hiso ξ.1
   refine (ConcreteCategory.bijective_of_isIso (j.stalkMap ξ.1)).1 ?_
-  -- the two factors on the torus over the function field
   have hA := stalkMap_genericPullback_fst_eq_germ (R := .of (AddMonoidAlgebra X.functionField M))
     f hpmax j hjmax hjp a φ hφ ξ
   have hB := stalkMap_germ_torusMonomial f _ j hjt ξ.1 m
@@ -801,8 +800,7 @@ private theorem regularPullback_translate_sub [IsLocallyNoetherian X]
       (cycleComap a D - D).regularPullback hreg (Φ.hom y) := by
   set p := pullback.fst f (torusMap k M) with hp
   have hpa : p (Φ.hom (τ.hom y)) = a.hom (p (Φ.hom y)) := by
-    rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, h2]
-    rfl
+    exact congrArg (fun g : pullback f (torusMap k M) ⟶ X ↦ g y) h2
   have hco : coheight (Φ.hom (τ.hom y)) = coheight (Φ.hom y) := by
     rw [coheight_iso_apply Φ, coheight_iso_apply Φ, coheight_iso_apply τ]
   have hco' : coheight (p (Φ.hom (τ.hom y))) = coheight (p (Φ.hom y)) := by

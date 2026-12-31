@@ -200,16 +200,14 @@ lemma RingHom.EssentiallyOfFinitePresentation.ulift {R : Type u} {S : Type v}
   let eA : ULift.{max u v x y} A ≃+* A := ULift.ringEquiv
   let algR'A' : Algebra (ULift.{x} R) (ULift.{max u v x y} A) :=
     ULift.algebra' R (ULift.{max u v x y} A)
-  let algA'S' : Algebra (ULift.{max u v x y} A) (ULift.{y} S) :=
-    ULift.algebra' A (ULift.{y} S)
+  let algA'S' : Algebra (ULift.{max u v x y} A) (ULift.{y} S) := ULift.algebra' A (ULift.{y} S)
   let algR'S'' : Algebra (ULift.{x} R) (ULift.{y} S) :=
     (algebraMap (ULift.{x} R) (ULift.{y} S)).toAlgebra
   have hftRR' : Algebra.FiniteType R (ULift.{x} R) :=
     Algebra.FiniteType.of_surjective (Algebra.ofId R (ULift.{x} R)) fun z ↦ ⟨z.down, rfl⟩
   have hfpRA' : Algebra.FinitePresentation R (ULift.{max u v x y} A) :=
     Algebra.FinitePresentation.equiv (ULift.algEquiv (R := R) (A := A)).symm
-  have htowRR'A' : IsScalarTower R (ULift.{x} R) (ULift.{max u v x y} A) :=
-    ⟨fun a b c ↦ by
+  have htowRR'A' : IsScalarTower R (ULift.{x} R) (ULift.{max u v x y} A) := ⟨fun a b c ↦ by
       ext
       exact mul_smul a b.down c.down⟩
   have hfpR'A' : Algebra.FinitePresentation (ULift.{x} R) (ULift.{max u v x y} A) :=

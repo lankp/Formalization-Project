@@ -29,11 +29,6 @@ pullback is built, with its comparison isomorphisms for identities and composite
 * `AlgebraicGeometry.Space.toposPullbackData`: the same for the pullback along the morphism of
   ringed topoi `AlgebraicGeometry.Space.smallEtaleRingedToposHom`.
 
-## Implementation notes
-
-The instance `SheafOfModules.instAbelian` is off, since it leaves a universe
-undetermined.
-
 ## References
 
 * [Stacks, Tags 03LU, 06YY and 0D6D]

@@ -38,8 +38,6 @@ Let `X` be a quasi-compact and quasi-separated algebraic space over a scheme `S`
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

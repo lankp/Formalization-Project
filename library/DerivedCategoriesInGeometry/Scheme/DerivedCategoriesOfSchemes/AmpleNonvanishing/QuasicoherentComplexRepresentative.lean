@@ -7,7 +7,6 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDiagonalEquivalence
 
 /-!

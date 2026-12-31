@@ -24,7 +24,6 @@ public import Preliminaries.DerivedCategories.HigherDirectImage.RightDerivedPlus
 public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
 public import Preliminaries.Injectives.Spaltenstein.RightDerivedFunctor
 public import Preliminaries.ModulesOnSites.Presheaf.SliceExtensionExact
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SitesAndSheaves.LocallyBijectiveUniverse
 public import Preliminaries.SitesAndSheaves.Point.UniverseChange
 public import Preliminaries.Topology.Compact.LocallyQuasiCompact

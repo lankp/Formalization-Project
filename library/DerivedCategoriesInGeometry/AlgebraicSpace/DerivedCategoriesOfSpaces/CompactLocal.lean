@@ -53,8 +53,6 @@ distinguished square and to `U ×_W V` are.
 
 open CategoryTheory CategoryTheory.Limits Pretriangulated
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

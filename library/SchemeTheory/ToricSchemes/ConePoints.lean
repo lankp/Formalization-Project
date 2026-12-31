@@ -148,6 +148,20 @@ private theorem exists_nat_mul_eq {x c : ℚ} (hc : 0 < c) (hx : 0 ≤ x) (h : �
     have : 0 < z := by exact_mod_cast pos_of_mul_pos_left (lt_of_le_of_ne hx (Ne.symm h0)) hc.le
     exact ⟨z.toNat, by lia, fun _ ↦ by rw [← Int.cast_natCast, Int.toNat_of_nonneg this.le]⟩
 
+/-- If `x = a c` and `N = a b`, then `c = b (N⁻¹ x)`. -/
+private theorem eq_natCast_mul_inv_mul {a b N : ℕ} {c x : ℚ} (ha : 0 < a) (hN : (0 : ℚ) < N)
+    (hb : N = a * b) (hx : x = a * c) : c = b * ((N : ℚ)⁻¹ * x) := by
+  have : (0 : ℚ) < a := by exact_mod_cast ha
+  have hb' : (N : ℚ) = a * b := by exact_mod_cast hb
+  have hb0 : (b : ℚ) ≠ 0 := by rintro h; simp [hb', h] at hN
+  rw [hx, hb']
+  field_simp
+
+/-- A positive integral multiple of a positive number is at least that number. -/
+private theorem le_intCast_mul {z : ℤ} {x : ℚ} (hx : 0 < x) (h : 0 < z * x) : x ≤ z * x := by
+  have : 0 < z := by exact_mod_cast pos_of_mul_pos_left h hx.le
+  exact le_mul_of_one_le_left hx.le (by exact_mod_cast this)
+
 omit [Fintype ι] in
 /-- **3.4.3** of [Dan78]: let the values of each form on `Λ` be multiples of a positive number, and
 let `e₀ ∈ Λ` be a point of the cone.  Then there are a subgroup `Λ' ⊇ Λ` with the same property and
@@ -172,19 +186,14 @@ theorem exists_addSubgroup_forall_apply_le [Finite ι]
     obtain ⟨z, hz⟩ := hΛ i x hx
     obtain ⟨b, hb⟩ : a i ∣ N := Finset.dvd_prod_of_mem a (Finset.mem_univ i)
     refine ⟨z * b + m, ?_⟩
-    have h1 : c i = b * w i e := by
-      have : (0 : ℚ) < a i := by exact_mod_cast ha i
-      have hb' : (N : ℚ) = a i * b := by exact_mod_cast hb
-      have hb0 : (b : ℚ) ≠ 0 := by rintro h; simp [hb', h] at hN
-      simp only [e, map_smul, smul_eq_mul, ha' i hi, hb']
-      field_simp
+    have h1 : c i = b * w i e := (eq_natCast_mul_inv_mul (ha i) hN hb (ha' i hi)).trans
+      (by simp [e])
     simp [hz, h1]
     ring
   have he (i) (hi : w i e₀ ≠ 0) : 0 < w i e := by
     simpa [e] using mul_pos (inv_pos.2 hN) (lt_of_le_of_ne (hpos i) hi.symm)
-  refine ⟨Λ ⊔ .zmultiples e, le_sup_left, fun i ↦ ?_, e,
-    le_sup_right (a := Λ) (AddSubgroup.mem_zmultiples e),
-    ⟨_, inv_pos.2 hN, rfl⟩, fun i hi v hv hv' ↦ ?_⟩
+  refine ⟨Λ ⊔ .zmultiples e, le_sup_left, fun i ↦ ?_, e, le_sup_right (a := Λ)
+    (AddSubgroup.mem_zmultiples e), ⟨_, inv_pos.2 hN, rfl⟩, fun i hi v hv hv' ↦ ?_⟩
   · by_cases hi : w i e₀ = 0
     · refine ⟨c i, hc i, fun v hv ↦ ?_⟩
       obtain ⟨x, hx, y, ⟨m, rfl⟩, rfl⟩ := AddSubgroup.mem_sup.1 hv
@@ -193,11 +202,7 @@ theorem exists_addSubgroup_forall_apply_le [Finite ι]
     · exact ⟨w i e, he i hi, key i hi⟩
   · have hi : w i e₀ ≠ 0 := fun h ↦ hi (by simp [e, h])
     obtain ⟨z, hz⟩ := key i hi v hv
-    have : 0 < z := by
-      rw [hz] at hv'
-      exact_mod_cast pos_of_mul_pos_left hv' (he i hi).le
-    rw [hz]
-    exact le_mul_of_one_le_left (he i hi).le (by exact_mod_cast this)
+    exact hz ▸ le_intCast_mul (he i hi) (hz ▸ hv')
 
 section Face
 

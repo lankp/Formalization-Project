@@ -205,9 +205,8 @@ private lemma exists_isIntegralElem_app_map (hc : IsLimit c)
     (P.eval₂ φ x) (by rw [Polynomial.hom_eval₂]; exact hPx)
   exact ⟨k, g, P, hP, hg⟩
 
-omit [∀ i, QuasiSeparatedSpace (D.obj i)] in
 open DCAG.RingTheory.EventualFiniteness in
-omit [∀ i, CompactSpace (D.obj i)] in
+omit [∀ i, CompactSpace (D.obj i)] [∀ i, QuasiSeparatedSpace (D.obj i)] in
 include c in
 /-- Let `U` be an affine open of a stage. If a ring map of finite type to `Γ(Dⱼ, U)` becomes
 integral in the limit, it does so at a later stage. -/

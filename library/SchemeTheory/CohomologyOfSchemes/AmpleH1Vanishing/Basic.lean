@@ -241,6 +241,46 @@ private theorem epi_map_comp_of_comp_eq_comp {C D : Type*} [Category C] [Categor
   infer_instance
 
 open scoped CategoryTheory.Prod in
+private theorem epi_globalSections_map_unit_app_tensorRight_unit_aux {Z X : Scheme.{u}} {i : Z ⟶ X}
+    [IsClosedImmersion i]
+    {P : _root_.SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf))}
+    [SheafOfModules.IsInvertible X.presheaf (structureSheafRing X.toRingedSpace).property P]
+    (hzero : IsZero (((AlgebraicGeometry.moduleGlobalSections X).rightDerived 1).obj
+      ((((DCAG.SheafOfModules.Tensor.sheafTensor
+      ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj
+      ((DCAG.ClosedImmersion.idealSheaf i.toLRSHom.toShHom))).obj (P)))))
+    [hk : IsIso ((RingedSpaceModuleAdjunction.modulePushforward i.toLRSHom.toShHom).map
+      ((DCAG.RingedSpace.comparisonNatTrans i.toLRSHom.toShHom).app
+      (_root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)), P)))] :
+    Epi
+      ((moduleGlobalSections X).map
+        ((RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction
+                (LocallyRingedSpace.Hom.toShHom (Scheme.Hom.toLRSHom i))).unit.app
+          (((SheafOfModules.Tensor.sheafTensor X.sheaf).flip.obj P).obj
+            (SheafOfModules.unit (SheafOfModules.Tensor.ringSheaf X.sheaf))))) := by
+  refine epi_map_of_epi_map_of_comp_eq (AlgebraicGeometry.moduleGlobalSections X) _ _ _ rfl hk
+    (epi_map_comp_of_comp_eq_comp (AlgebraicGeometry.moduleGlobalSections X)
+    ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).flip.obj (P))).map
+      ((RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction i.toLRSHom.toShHom).unit.app
+        (_root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)))))
+    (DCAG.AffineProjectionFormula.closedImmersionProjectionFormulaIso i
+      ((DCAG.RingedSpace.pullbackFunctor i.toLRSHom.toShHom).obj
+        (_root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)))) P).hom
+    _ _ ?_ (Iso.isIso_hom _)
+    (epi_tensorRight_globalSections_map_unit_app_unit i P hzero))
+  have h := (DCAG.AffineProjectionFormula.closedImmersionProjectionFormulaIso_hom_natural_unit
+    i (_root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf))) P).trans
+      ((RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction
+        i.toLRSHom.toShHom).homEquiv_unit _ _ _)
+  let tensor := DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf
+  let η :=
+    (RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction i.toLRSHom.toShHom).unit.app
+      (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf))
+  have hid := (congrArg ((tensor.map η).app P ≫ ·) ((tensor.obj _).map_id P)).trans
+    (Category.comp_id ((tensor.map η).app P))
+  exact (congrArg (· ≫ _) hid.symm).trans h
+
+open scoped CategoryTheory.Prod in
 /-- If `H¹(X, ℐ ⊗ 𝓛) = 0`, then `Γ(X, 𝒪_X ⊗ 𝓛) ⟶ Γ(X, i_* i^* (𝒪_X ⊗ 𝓛))` is surjective. -/
 theorem epi_globalSections_map_unit_app_tensorRight_unit
     {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
@@ -265,27 +305,7 @@ theorem epi_globalSections_map_unit_app_tensorRight_unit
       (@asIso _ _ _ _ ((DCAG.RingedSpace.comparisonNatTrans i.toLRSHom.toShHom).app
         (_root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)), P))
           hc)).isIso_hom
-  refine epi_map_of_epi_map_of_comp_eq (AlgebraicGeometry.moduleGlobalSections X) _ _ _ rfl hk
-    (epi_map_comp_of_comp_eq_comp (AlgebraicGeometry.moduleGlobalSections X)
-    ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).flip.obj (P))).map
-      ((RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction i.toLRSHom.toShHom).unit.app
-        (_root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)))))
-    (DCAG.AffineProjectionFormula.closedImmersionProjectionFormulaIso i
-      ((DCAG.RingedSpace.pullbackFunctor i.toLRSHom.toShHom).obj
-        (_root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)))) P).hom
-    _ _ ?_ (Iso.isIso_hom _)
-    (epi_tensorRight_globalSections_map_unit_app_unit i P hzero))
-  have h := (DCAG.AffineProjectionFormula.closedImmersionProjectionFormulaIso_hom_natural_unit
-    i (_root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf))) P).trans
-      ((RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction
-        i.toLRSHom.toShHom).homEquiv_unit _ _ _)
-  let tensor := DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf
-  let η :=
-    (RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction i.toLRSHom.toShHom).unit.app
-      (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf))
-  have hid := (congrArg ((tensor.map η).app P ≫ ·) ((tensor.obj _).map_id P)).trans
-    (Category.comp_id ((tensor.map η).app P))
-  exact (congrArg (· ≫ _) hid.symm).trans h
+  exact epi_globalSections_map_unit_app_tensorRight_unit_aux hzero
 
 /-- Let `i : Z ⟶ X` be a closed immersion with ideal `ℐ` and `𝓛` an invertible `𝒪_X`-module with
 `H¹(X, ℐ ⊗ 𝓛) = 0`.  Then `Γ(X, 𝓛) ⟶ Γ(Z, i^* 𝓛)` is surjective. -/

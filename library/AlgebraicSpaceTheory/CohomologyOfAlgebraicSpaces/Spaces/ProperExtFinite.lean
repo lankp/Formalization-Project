@@ -66,8 +66,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable (A : Type u) [CommRing A] (B : BigFppfSite.{u}) (hA : B.Contains (Spec (.of A)))
     (X : (BigFppfOver B (Spec (.of A)) hA)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B (Spec (.of A)) hA X)

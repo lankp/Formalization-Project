@@ -147,7 +147,7 @@ section LocallySmall
 variable [HasDerivedCategory.{u} (ModuleCat.{u} A)]
 
 /-- `D(A)` has coproducts indexed by `Type u` ([Stacks, Tag 07D9]). -/
-instance hasCoproducts_derivedCategory :
+instance instHasCoproductsDerivedCategory :
     HasCoproducts.{u} (DerivedCategory (ModuleCat.{u} A)) :=
   DCAG.SmallDerivedCategory.hasCoproducts_derivedCategory _
 

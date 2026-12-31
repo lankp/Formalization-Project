@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Conormal/Stalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules;
+proofs.
 -/
 module
 
@@ -130,10 +131,8 @@ private def tensorKerEquivCotangent :
   letI : Module S (RingHom.ker φ).Cotangent :=
     Module.compHom (RingHom.ker φ).Cotangent
       (RingHom.quotientKerEquivOfSurjective hφ).symm.toRingHom
-  have hsmulS : ∀ (r : R) (s : S), (φ r) • s = r • s := by
-    intro r s
-    rw [Algebra.smul_def, RingHom.algebraMap_toAlgebra]
-    rfl
+  have hsmulS : ∀ (r : R) (s : S), (φ r) • s = r • s :=
+    fun r s ↦ (Algebra.smul_def r s).symm
   have hsmulT : ∀ (r : R) (t : TensorProduct R S (RingHom.ker φ)), (φ r) • t = r • t := by
     intro r t
     induction t using TensorProduct.inductionOn with
@@ -144,19 +143,12 @@ private def tensorKerEquivCotangent :
     change (RingHom.quotientKerEquivOfSurjective hφ).symm (φ r) • c = r • c
     rw [RingHom.quotientKerEquivOfSurjective_symm_apply, ← Ideal.Quotient.algebraMap_eq,
       algebraMap_smul]
-  refine
-    { __ := ((TensorProduct.congr (targetQuotLinearEquiv φ hφ)
-        (LinearEquiv.refl R (RingHom.ker φ))).trans
-          ((RingHom.ker φ).quotTensorEquivCotangent.restrictScalars R)).toAddEquiv
-      map_smul' := ?_ }
-  intro s t
+  let e := (TensorProduct.congr (targetQuotLinearEquiv φ hφ)
+    (LinearEquiv.refl R (RingHom.ker φ))).trans
+      ((RingHom.ker φ).quotTensorEquivCotangent.restrictScalars R)
+  refine { __ := e.toAddEquiv, map_smul' := fun s t ↦ ?_ }
   obtain ⟨r, rfl⟩ := hφ s
-  change ((TensorProduct.congr (targetQuotLinearEquiv φ hφ)
-      (LinearEquiv.refl R (RingHom.ker φ))).trans
-        ((RingHom.ker φ).quotTensorEquivCotangent.restrictScalars R)) (φ r • t) =
-    φ r • ((TensorProduct.congr (targetQuotLinearEquiv φ hφ)
-      (LinearEquiv.refl R (RingHom.ker φ))).trans
-        ((RingHom.ker φ).quotTensorEquivCotangent.restrictScalars R)) t
+  change e (φ r • t) = φ r • e t
   rw [hsmulT, hsmulC, LinearEquiv.map_smul]
 
 end Algebra

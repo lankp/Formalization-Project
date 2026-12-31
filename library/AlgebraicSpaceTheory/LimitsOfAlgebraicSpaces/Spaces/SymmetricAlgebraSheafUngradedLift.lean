@@ -21,7 +21,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPullbackCommutative
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Scheme
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 
 /-!

@@ -35,7 +35,7 @@ isomorphisms
 * **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`): `theta` (right mate of `λ_□`),
   `thetaLeftMate` (left mate of `ρ_□`), and `thetaLeftMate_eq_theta`: they agree.
 * **Definition 7.14** (`def:lower_star_upper_cross_bc`): `xi`, the right conjugate of `θ_□` for
-  given right adjoints `Rp_* ⊣ p^×`, `Rp'_* ⊣ (p')^×`; `isIso_xi`, `isIso_theta_of_isIso_xi`.
+  given right adjoints `Rp_* ⊣ p^×`, `Rp'_* ⊣ (p')^×`; `instIsIsoXi`, `isIso_theta_of_isIso_xi`.
 * **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`): `beta` (right mate of `θ_□⁻¹`),
   `betaLeftMate` (left mate of `ξ_□⁻¹`), and `betaLeftMate_eq_beta`: they agree.
 * **Lemma 7.17** (`lem:base_change_mates_pasting`): `theta_vert_comp` (item (1), the `^*`-`_*`
@@ -46,7 +46,7 @@ isomorphisms
 
 Non-vacuity: `constPullPushData S C` (every space ↦ a fixed category `C`, `pull = push = 𝟭`,
 identity adjunctions) satisfies all axioms, for an arbitrary `S`, and has invertible `θ_□` for every
-square (`constPullPushData_isIso_theta`); `Adjunction.id` supplies the right adjoints `f^×`.
+square (`instConstPullPushDataIsIsoTheta`); `Adjunction.id` supplies the right adjoints `f^×`.
 
 ## Implementation notes
 * Abstract setting: the derived categories, the functors and Lemma 2.13 are replaced by the data
@@ -362,11 +362,11 @@ theorem beta_eq_mateEquiv (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : 
     [IsIso (P.theta sq)] : P.beta sq cp cp' = mateEquiv cp cp' (inv (P.theta sq)) := rfl
 
 /-- `ξ_□` is invertible when `θ_□` is (Lemma 7.11(1)). -/
-instance isIso_xi (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp')
+instance instIsIsoXi (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp')
     [IsIso (P.theta sq)] : IsIso (P.xi sq cp cp') := by
   rw [xi_eq_conjugateEquiv]; infer_instance
 
-/-- `θ_□` is invertible when `ξ_□` is (Lemma 7.11(1)); with `isIso_xi`, the "equivalently" of
+/-- `θ_□` is invertible when `ξ_□` is (Lemma 7.11(1)); with `instIsIsoXi`, the "equivalently" of
 Lemma-Definition 7.15. -/
 lemma isIso_theta_of_isIso_xi (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp)
     (cp' : P.push p' ⊣ Cp') [IsIso (P.xi sq cp cp')] : IsIso (P.theta sq) := by
@@ -590,7 +590,7 @@ def constPullPushData : PullPushData.{v, u, v₁, u₁} S where
 
 /-- In the constant example, `θ_□` is invertible for every commutative square, so the
 hypothesis of Lemma-Definition 7.15 is satisfiable. -/
-instance constPullPushData_isIso_theta {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'}
+instance instConstPullPushDataIsIsoTheta {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'}
     {q' : X' ⟶ X} (sq : CommSq p' q' q p) : IsIso ((constPullPushData S C).theta sq) := by
   have hu : IsIso (Adjunction.id (C := C)).unit := by
     rw [Adjunction.id_unit]; infer_instance

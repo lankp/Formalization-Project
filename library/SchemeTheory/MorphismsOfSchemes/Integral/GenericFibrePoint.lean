@@ -29,21 +29,13 @@ being closed in its own fibre.
 
 This is the comparison the reduced fibre theorem needs between its two bases.  Its conclusion
 speaks of the fibres of `Y ⟶ Spec B`, while the transport of the generic-point condition down
-to the scheme below
-(`AlgebraicGeometry.mem_genericPoints_asFiber_normalization_pullbackFst`) asks for the condition
-over `Spec A`; the two agree because `Spec B ⟶ Spec A` is finite.
+to the scheme below asks for the condition over `Spec A`; the two agree because `Spec B ⟶ Spec A` is
+finite.
 
 ## Main results
 
 * `AlgebraicGeometry.eq_of_specializes_of_base_eq_of_isIntegralHom`: two points of the source of
   an integral morphism related by a specialization and lying over the same point are equal.
-
-## Implementation notes
-
-The generic-point condition is used in the ambient form of
-`AlgebraicGeometry.mem_genericPoints_asFiber_iff` — no proper generalization of the point lies
-in the same fibre — in which the comparison of the two fibres is immediate: a generalization
-lying in the `g ≫ i`-fibre lies in the `g`-fibre by the first result.
 
 ## References
 

@@ -64,7 +64,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange DCAG.IntegralTransform
   DCAG.IntegralTransform.Elliptic DCAG.RelativelyQuasiPerfect
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Y' Y : AlgebraicSpaces B S hS} (g : Y' ⟶ Y)
@@ -123,7 +122,7 @@ theorem exists_iso_unit_app_eq (hqc : IsQuasiCompact B S hS g.hom)
     ∃ σ : tensorObj ((push g).obj (structureObj Y')) E ≅ (push g).obj ((pull g).obj E),
       (pullPushAdj g).unit.app E = (tensorLeftUnitor Y).inv.app E ≫
         ((tensor Y).map (structureUnit g)).app E ≫ σ.hom := by
-  have := isIso_smallEtaleProjectionFormulaMap B S hS g hqc hqs _ (Dqc_structureObj Y') E hE
+  have := isIso_smallEtaleProjectionFormulaMap B S hS g hqc hqs _ (dqc_structureObj Y') E hE
   exact ⟨asIso (smallEtaleProjectionFormulaMap B S hS g (structureObj Y') E) ≪≫
     (push g).mapIso ((tensorLeftUnitor Y').app ((pull g).obj E)), unit_app_eq g E⟩
 

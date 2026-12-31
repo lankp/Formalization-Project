@@ -92,7 +92,8 @@ private theorem not_isZero_of_isInvertibleModule {X : Scheme.{u}} [Nonempty X] (
 private theorem exists_ne_zero_of_generatingSections {X : Scheme.{u}} [Nonempty X] (M : X.Modules)
     [DCAG.Ample.IsInvertibleModule X M] (σ : M.GeneratingSections) :
     ∃ i, (σ.s i).eval (op ⊤) ≠ 0 := by
-  by_contra! h
+  by_contra h
+  push Not at h
   have hs : σ.s = fun i ↦ SheafOfModules.sectionsMap (0 : M ⟶ M) (σ.s i) := by
     funext i
     ext V
@@ -105,6 +106,12 @@ private theorem exists_ne_zero_of_generatingSections {X : Scheme.{u}} [Nonempty 
   exact not_isZero_of_isInvertibleModule M
     ((IsZero.iff_id_eq_zero M).2 (σ.epi.left_cancellation _ _ hzero))
 
+private theorem isCoherent_of_ampleIsInvertible {X : Scheme.{u}} [IsLocallyNoetherian X]
+    (M : X.Modules) [DCAG.Ample.IsInvertibleModule X M] : SheafOfModules.IsCoherent M := by
+  have : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M :=
+    ‹DCAG.Ample.IsInvertibleModule X M›
+  exact DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isInvertible X M
+
 /-- An invertible sheaf $\mathcal{L}$ on a nonempty proper scheme over a field has a twist
 $\mathcal{L} \otimes \mathcal{B}^{\otimes n}$, $n \ge 0$, by a power of an ample sheaf with $H^1 =
 0$ and $H^0 \neq 0$. -/
@@ -116,10 +123,7 @@ private theorem exists_hasPrescribedLowCohomology_tensorPowModule (K : Type u) [
       (DCAG.RelativeVeryAmple.tensorModules X L (DCAG.Ample.tensorPowModule X B n)) (t + 1) := by
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  have : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L :=
-    ‹DCAG.Ample.IsInvertibleModule X L›
-  have hL : SheafOfModules.IsCoherent L :=
-    DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isInvertible X L
+  have hL : SheafOfModules.IsCoherent L := isCoherent_of_ampleIsInvertible L
   obtain ⟨d, hd⟩ :=
     DCAG.AlgebraicGeometry.ProperAmpleCohomology.exists_isZero_Hgroup_tensorPowTwist f L B hB
   obtain ⟨n₀, hn₀⟩ := DCAG.AmpleLocalGeneration.isEventuallyGloballyGenerated_of_isAmple B
@@ -129,10 +133,7 @@ private theorem exists_hasPrescribedLowCohomology_tensorPowModule (K : Type u) [
   let T : X.Modules := DCAG.RelativeVeryAmple.tensorModules X L (DCAG.Ample.tensorPowModule X B n)
   have : DCAG.Ample.IsInvertibleModule X T :=
     DCAG.SheafOfModules.tensorProduct_isInvertible X.presheaf _ L _
-  have : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property T :=
-    inferInstanceAs (DCAG.Ample.IsInvertibleModule X T)
-  have : SheafOfModules.IsCoherent T :=
-    DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isInvertible X T
+  have : SheafOfModules.IsCoherent T := isCoherent_of_ampleIsInvertible T
   have hfd := finiteDimensional_cohomologyOverField_of_isProper K f T 0
   let e := DCAG.TensorSheafSpellingIso.monoidalTensorIso X L (DCAG.Ample.tensorPowModule X B n)
   have : DCAG.Ample.IsInvertibleModule X (L ⊗ DCAG.Ample.tensorPowModule X B n) :=

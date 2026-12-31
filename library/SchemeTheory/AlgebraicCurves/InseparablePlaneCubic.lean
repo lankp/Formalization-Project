@@ -113,15 +113,15 @@ theorem planeCubicChartParam_tmul_mk (l : L) (p : MvPolynomial (Fin 2) k) :
 of the affine curve `x² = y³ - a` over `L` sends the coordinate `x` to `s³`. -/
 theorem planeCubicChartParam_X :
     planeCubicChartParam k a hb (planeCubicX k a) = Polynomial.X ^ 3 := by
-  rw [planeCubicX, planeCubicChartParam_tmul_mk, map_one, one_mul, MvPolynomial.aeval_X]
-  rfl
+  rw [planeCubicX, planeCubicChartParam_tmul_mk, map_one, one_mul, MvPolynomial.aeval_X,
+    Matrix.cons_val_zero]
 
 /-- Let `k` have characteristic 3 and let `b³ = a` in the extension `L` of `k`. The parametrization
 of the affine curve `x² = y³ - a` over `L` sends the coordinate `y` to `s² + b`. -/
 theorem planeCubicChartParam_Y :
     planeCubicChartParam k a hb (planeCubicY k a) = Polynomial.X ^ 2 + Polynomial.C b := by
-  rw [planeCubicY, planeCubicChartParam_tmul_mk, map_one, one_mul, MvPolynomial.aeval_X]
-  rfl
+  rw [planeCubicY, planeCubicChartParam_tmul_mk, map_one, one_mul, MvPolynomial.aeval_X,
+    Matrix.cons_val_one, Matrix.cons_val_zero]
 
 include hb in
 /-- Over `L` the equation of the curve is `x² = (y - b)³`. -/
@@ -248,7 +248,7 @@ theorem not_smooth_planeCubicCurve (k : Type u) [Field k] [CharP k 3] (a : k) :
 /-! ### The plane cubic `T₁²T₀ + T₂³ - tT₀³ = 0` -/
 
 /-- The polynomial `T₁²T₀ + T₂³ - tT₀³` is homogeneous of degree three. -/
-theorem negPlaneCubic_isHomogeneous (k : Type u) [CommRing k] (t : k) :
+theorem isHomogeneous_negPlaneCubic (k : Type u) [CommRing k] (t : k) :
     (negPlaneCubic k t).IsHomogeneous 3 :=
   (((MvPolynomial.isHomogeneous_X_pow (R := k) 1 2).mul
       (MvPolynomial.isHomogeneous_X (R := k) 0)).add

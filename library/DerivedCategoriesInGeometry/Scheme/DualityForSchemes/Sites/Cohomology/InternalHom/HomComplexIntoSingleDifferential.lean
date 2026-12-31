@@ -76,13 +76,13 @@ theorem evalSingle_d (U V : X.C) (i : V ⟶ U) (n p : ℤ) (hp : p + (n + 1) = 0
     evalSingle X E M U V i (n + 1) p hp
         (((sheafHomComplex X E _).obj.d n (n + 1)).val.app (op U) s) y =
       (n + 1).negOnePow •
-        evalSingle X E M U V i n (p + 1) (by omega) s ((E.d p (p + 1)).val.app (op V) y) := by
+        evalSingle X E M U V i n (p + 1) (by lia) s ((E.d p (p + 1)).val.app (op V) y) := by
   rw [evalSingle, applyHomSectionOver_differential X _ U V i n p (p + n) (p + (n + 1)) rfl
-    (by omega) s y, HomologicalComplex.single_obj_d,
+    (by lia) s y, HomologicalComplex.single_obj_d,
     DCAG.SheafOfModules.zero_val_app_apply, zero_add, Units.smul_def, map_zsmul,
     Units.smul_def]
   exact congrArg _ (eqToHom_single_applyHomSectionOver X E M U V i n (p + 1) _ _ _ rfl
-    (by omega) (by omega) s _)
+    (by lia) (by lia) s _)
 
 /-- Transport of the target of an internal Hom sheaf along an equality, on evaluations. -/
 theorem eqToHom_internalHomSheaf_target_app
@@ -128,7 +128,7 @@ theorem homDegreeIsoSingle_hom_app (n : ℤ) (U V : X.C) (i : V ⟶ U)
         (ComplexShape.up ℤ) 0).obj M)).obj.X n).val.obj (op U))
     (y : (E.X (-n)).val.obj (op V)) :
     ((homDegreeIsoSingle X E M n).hom.val.app (op U) s).app (op (Over.mk i)) y =
-      evalSingle X E M U V i n (-n) (by omega) s y := by
+      evalSingle X E M U V i n (-n) (by lia) s y := by
   have e : ((HomologicalComplex.single
       (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (ComplexShape.up ℤ)
       0).obj M).X (n - n) = M := by rw [sub_self]; rfl
@@ -137,7 +137,7 @@ theorem homDegreeIsoSingle_hom_app (n : ℤ) (U V : X.C) (i : V ⟶ U)
   refine (eqToHom_over_app X e U V i _).trans ?_
   refine (congrArg (fun z => (eqToHom e).val.app (op V) z)
     (homDegreeProjection_app_eq_applyHomSectionOver X E _ n n U V i s y)).trans ?_
-  exact eqToHom_single_applyHomSectionOver X E M U V i n (-n) _ _ _ _ (by omega) (by omega) s y
+  exact eqToHom_single_applyHomSectionOver X E M U V i n (-n) _ _ _ _ (by lia) (by lia) s y
 
 /-- Evaluation does not depend on how the source degree is written. -/
 theorem evalSingle_congr (U V : X.C) (i : V ⟶ U) (n p₁ p₂ : ℤ) (h : p₁ = p₂)

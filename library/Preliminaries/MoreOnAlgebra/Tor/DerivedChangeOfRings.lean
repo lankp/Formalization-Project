@@ -138,7 +138,6 @@ end Tensor
 
 variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The complex of `R`-modules `(K ⊗_R A) ⊗_A N` is `K ⊗_R N`. -/
 def tensorUnderlyingIso (f : R →+* A) (N : CochainComplex (ModuleCat.{max v uR uA} A) ℤ) :
     (extendScalarsLarge.{v, uR, uA} f ⋙ tensorRightLarge.{uA, max v uR} N) ⋙

@@ -59,8 +59,6 @@ functor of the direct image.
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe w u
 
 namespace AlgebraicGeometry.Space

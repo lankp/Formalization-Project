@@ -82,7 +82,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -175,7 +174,7 @@ def pullbackIsoOfIso : pullback π π ≅ pullback (e.hom ≫ π) (e.hom ≫ π)
 `π : C ⟶ P`, if `Φ_{C_{π'}}` is an autoequivalence of `D^b_coh(C')` for `π' = e ≫ π`, then
 `Φ_{C_π}` is one of `D^b_coh(C)`.  The cone base-changes along the isomorphism
 `C ×_P C ≅ C' ×_P C'` (`nonempty_pull_structureCone_iso`), and integral transforms of isomorphic
-spans are conjugate (`Openness.fFOrEquivOn_spanTransform_of_iso`). -/
+spans are conjugate (`Openness.ffOrEquivOn_spanTransform_of_iso`). -/
 theorem isEquivalenceOn_transform_diagCone_of_iso (hπ' : IsProperHom (e.hom ≫ π))
     (h : IsEquivalenceOn (DbCoh C') (DbCoh C')
       (transformOver (e.hom ≫ π) (e.hom ≫ π) (diagCone (e.hom ≫ π)))) :
@@ -188,8 +187,8 @@ theorem isEquivalenceOn_transform_diagCone_of_iso (hπ' : IsProperHom (e.hom ≫
     (AlgebraicGeometry.Space.TorIndependent.symm B S hS
       (AlgebraicGeometry.Space.torIndependent_of_isFlat_left (pullbackIsoOfIso π e).hom
         (pullback.diagonal (e.hom ≫ π)) (Openness.isFlatHom_of_iso (pullbackIsoOfIso π e))))
-  rw [← fFOrEquivOn_true] at h ⊢
-  exact Openness.fFOrEquivOn_spanTransform_of_iso true (fun X ↦ DbCoh X)
+  rw [← ffOrEquivOn_true] at h ⊢
+  exact Openness.ffOrEquivOn_spanTransform_of_iso true (fun X ↦ DbCoh X)
     (fun _ ↦ inferInstance)
     (fun i E hE ↦ Openness.dbCoh_pull_iso i hE)
     (pullback.fst (e.hom ≫ π) (e.hom ≫ π)) (pullback.snd (e.hom ≫ π) (e.hom ≫ π))
@@ -206,7 +205,7 @@ theorem dbCoh_transformOver_structureObj
     {C P : AlgebraicSpaces B S hS} (π : C ⟶ P) (hP : IsNoetherianSpace P)
     (hπ : IsProperHom π) (hfl : IsFlatHom π) (A : D B S hS C) (hA : DbCoh C A) :
     DbCoh C ((transformOver π π (structureObj (pullback π π))).obj A) :=
-  transformOver_preserves_dbCoh_of_isRelativelyPerfect π π hP hπ hπ (Dqc_structureObj _)
+  transformOver_preserves_dbCoh_of_isRelativelyPerfect π π hP hπ hπ (dqc_structureObj _)
     (dbCoh_structureObj _).isPseudoCoherent
     (RelativelyPerfect.isRelativelyPerfect_structureObj_of_isFlatHom _
       (isFlatHom_of_isPullback (IsPullback.of_hasPullback π π).flip hfl)) A hA
@@ -333,7 +332,7 @@ theorem isEquivalenceOn_transformOver_diagIdeal
   have h := Equivalence.tfae_descentAscent f f hf.isNoetherian_base hf.isProper hfl
     hf.isProper hfl (diagIdeal f)
     hI.dqc hI.isPseudoCoherent h1 h2 true
-  simp only [fFOrEquivOn_true] at h
+  simp only [ffOrEquivOn_true] at h
   refine (h.out 1 4).2 fun p _ ↦ ?_
   obtain ⟨x, C, e, hx, hs, hd⟩ :=
     exists_isSphericalFibre_and_upperTimes_iso_of_isEllipticFibration f hf p

@@ -86,6 +86,7 @@ import Preliminaries.CommutativeAlgebra.CategoryOfModules.ExtendScalarsPushout
 import Preliminaries.CommutativeAlgebra.CategoryOfModules.LinearForm
 import Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalars
 import Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalarsBaseChange
+import Preliminaries.CommutativeAlgebra.CategoryOfModules.MulLeftHom
 import Preliminaries.CommutativeAlgebra.CategoryOfModules.QuotSMulTop
 import Preliminaries.CommutativeAlgebra.CategoryOfModules.QuotientSpanSingleton
 import Preliminaries.CommutativeAlgebra.CategoryOfModules.RestrictScalars
@@ -262,7 +263,6 @@ import SchemeTheory.Schemes.GraphSection
 import SchemeTheory.Schemes.GraphSection.Defs
 import SchemeTheory.Schemes.Modules.GenericSheaf.Defs
 import SchemeTheory.Schemes.Modules.ResidueField
-import SchemeTheory.Schemes.Modules.Sheaf
 import SchemeTheory.Schemes.Modules.StalkImage.Defs
 import SchemeTheory.Schemes.OpenImmersionSpec
 import SchemeTheory.Schemes.OpenImmersionStalk

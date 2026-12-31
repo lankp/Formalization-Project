@@ -7,6 +7,8 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
 
 /-!
 # Coherence on a basis of open sets
@@ -55,7 +57,7 @@ theorem isFiniteType_over_of_isFiniteType_over {M : SheafOfModules.{u} R} {U V :
   have h2 := DCAG.SheafOfModules.isFiniteType_overOverEquivalence_inverse_obj
     (R := R) U (Over.mk f) h1
   exact DCAG.SheafOfModules.isFiniteType_of_iso.{u}
-    (DCAG.SheafOfModules.overOverIso M U (Over.mk f))
+    (DCAG.SheafOfModules.Site.overOverIso M U (Over.mk f))
 
 end Site
 
@@ -77,23 +79,23 @@ theorem isFiniteType_kernel_over_of_kernel_free {M : SheafOfModules.{u} R} (U : 
       (kernel ψ).IsFiniteType) :
     ((kernel φ).over Z).IsFiniteType := by
   have key : (kernel (φ.over Z)).IsFiniteType := by
-    let e := DCAG.SheafOfModules.overOverEquivalence (R := R) U Z
+    let e := DCAG.SheafOfModules.Site.overOverEquivalence (R := R) U Z
     let τ : (((free A : SheafOfModules.{u} (R.over U)).over Z)).GeneratingSections :=
       (free.generatingSections (R := R.over U) A).map (overFunctor (R.over U) Z) (by rfl)
     let σ := τ.map e.inverse (Iso.refl (unit (R.over Z.left)))
     have hfin : Finite σ.I := inferInstanceAs (Finite A)
     have h1 := hZ σ.I hfin (σ.π ≫ (e.inverse.map (φ.over Z) ≫
-      (DCAG.SheafOfModules.overOverIso M U Z).hom))
+      (DCAG.SheafOfModules.Site.overOverIso M U Z).hom))
     have h2 : (kernel (e.inverse.map (φ.over Z) ≫
-        (DCAG.SheafOfModules.overOverIso M U Z).hom)).IsFiniteType :=
+        (DCAG.SheafOfModules.Site.overOverIso M U Z).hom)).IsFiniteType :=
       DCAG.SheafOfModules.isFiniteType_kernel_of_epi_comp σ.π _ h1
     have h3 : (kernel (e.inverse.map (φ.over Z))).IsFiniteType :=
       DCAG.SheafOfModules.isFiniteType_of_iso.{u}
         (M := kernel (e.inverse.map (φ.over Z) ≫
-          (DCAG.SheafOfModules.overOverIso M U Z).hom))
+          (DCAG.SheafOfModules.Site.overOverIso M U Z).hom))
         (N := kernel (e.inverse.map (φ.over Z)))
         (kernel.mapIso _ (e.inverse.map (φ.over Z)) (Iso.refl _)
-          (DCAG.SheafOfModules.overOverIso M U Z).symm (by simp))
+          (DCAG.SheafOfModules.Site.overOverIso M U Z).symm (by simp))
     have h4 : (e.inverse.obj (kernel (φ.over Z))).IsFiniteType :=
       DCAG.SheafOfModules.isFiniteType_of_iso.{u}
         (PreservesKernel.iso e.inverse (φ.over Z)).symm

@@ -14,28 +14,12 @@ public import Preliminaries.MoreOnAlgebra.Perfect.CompactObjectAnyModel
 public import SchemeTheory.Divisors.Transform.PerfectComplexCharts
 
 /-!
-# Perfect objects of `D_QCoh(𝒪_X)` are compact
-
-Let `X` be a quasi-compact and quasi-separated scheme. An object of `D_QCoh(𝒪_X)` is compact if and
-only if it is perfect ([Stacks, Tag 09M1]). This file proves the implication from perfectness to
-compactness at the locally small model `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory` of
-the derived category, where compactness is tested against direct sums indexed by the morphism
-universe; the converse is `DCAG.Duality.SupportedGeneration.isPerfect_of_isCompactObject`.
+# Quasi-coherent complexes on the empty scheme
 
 ## Main results
 
-* `DCAG.Duality.PerfectCompact.isPerfect_derivedRestrict` — restriction along an open immersion
-  preserves perfectness, at the locally small model.
-* `DCAG.Duality.PerfectCompact.isCompactObject_of_isPerfect_spec` — the affine case.
-* `DCAG.Duality.PerfectCompact.isCompactObject_of_step` — compactness is local for a cover by a
-  quasi-compact open and an affine open.
-* `DCAG.Duality.PerfectCompact.isCompactObject_of_isPerfect` — a perfect object of
-  `D_QCoh(𝒪_X)` is compact, for `X` quasi-compact and quasi-separated.
-
-## References
-
-* [Stacks Project, Tag 09M1](https://stacks.math.columbia.edu/tag/09M1)
-* [Stacks Project, Tag 08EB](https://stacks.math.columbia.edu/tag/08EB)
+* `DCAG.Duality.PerfectCompact.isZero_of_isEmpty`: every object of `D_QCoh(𝒪_Y)` is zero if `Y` is
+  empty.
 -/
 
 -- This file uses the locally small derived-category models below, which are not
@@ -57,25 +41,6 @@ universe u
 namespace DCAG.Duality.PerfectCompact
 
 open DCAG.Duality.OpenImmersion DCAG.Duality.QcqsGeneration
-
-section Standard
-
-attribute [local instance 10000] HasDerivedCategory.standard
-
-end Standard
-
-section Step
-
-open DCAG.Koszul.Truncation
-
-variable {Y : Scheme.{u}} [QuasiSeparatedSpace Y] [CompactSpace Y]
-  {U : Scheme.{u}} [CompactSpace U] [QuasiSeparatedSpace U] (jU : U ⟶ Y) [IsOpenImmersion jU]
-  {A : Type u} [CommRing A] (jV : Spec (CommRingCat.of A) ⟶ Y) [IsOpenImmersion jV]
-  {r : ℕ} (f : Fin r → A) (iU : (openComplement f).toScheme ⟶ U) [IsOpenImmersion iU]
-  (hsq : IsPullback iU (openComplement f).ι jU jV)
-  (hcov : ∀ y : Y, (∃ x, jU x = y) ∨ (∃ x, jV x = y))
-
-end Step
 
 /-- An object of `D_QCoh(𝒪_Y)` over the empty scheme is zero. -/
 theorem isZero_of_isEmpty {Y : Scheme.{u}} [IsEmpty Y]

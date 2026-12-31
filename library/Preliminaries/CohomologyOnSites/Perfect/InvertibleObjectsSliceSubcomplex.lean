@@ -240,8 +240,7 @@ theorem exists_lift_sliceGenSubcomplex (i : κ) :
   rw [show biprod.inl ≫ genTot deg a e (deg i) = genMap L deg a (deg i) from biprod.inl_desc _ _,
     ιFree_genMap, unitHomOfTerminal_val_app]
   change ((L.XIsoOfEq rfl).hom).val.app _ (a i) = a i
-  rw [L.XIsoOfEq_rfl]
-  rfl
+  simp
 
 /-- **In every degree where `ℰ ⟶ ℒ` is invertible the subcomplex is all of `ℒ`.** -/
 theorem isIso_sliceGenSubcomplexι_f (n : ℤ) (hn : IsIso (e.f n)) :
@@ -272,6 +271,41 @@ theorem isDirectSummandOfFiniteFree_free {W : X.C} (I : Type u) [Finite I] :
     (R := DCAG.SheafOfModules.Tensor.ringSheaf (X.over W).O)).mapIso eq.toIso
   exact ⟨Fintype.card I, e.hom, e.inv, e.hom_inv_id⟩
 
+private theorem stupidTrunc_finiteFree_data {W : X.C} {K L : Complexes (X.over W).O} (m : ℤ)
+    (hKL : ∀ i, m ≤ i → Nonempty (K.X i ≅ L.X i))
+    (hfree : ∀ i, m ≤ i →
+      IsDirectSummandOfFiniteFree (DCAG.SheafOfModules.Tensor.ringSheaf (X.over W).O) (L.X i))
+    (b : ℤ) (hb : ∀ i, b < i → IsZero (L.X i)) :
+    (∀ i : ℤ, i < m - 1 →
+      IsZero ((K.stupidTrunc (ComplexShape.embeddingUpIntGE (m - 1))).X i)) ∧
+    {i : ℤ | ¬ IsZero ((K.stupidTrunc
+      (ComplexShape.embeddingUpIntGE (m - 1))).X i)}.Finite ∧
+    ∀ i : ℤ, m - 1 < i →
+      IsDirectSummandOfFiniteFree (DCAG.SheafOfModules.Tensor.ringSheaf (X.over W).O)
+        ((K.stupidTrunc (ComplexShape.embeddingUpIntGE (m - 1))).X i) := by
+  have hzero : ∀ i : ℤ, i < m - 1 →
+      IsZero ((K.stupidTrunc (ComplexShape.embeddingUpIntGE (m - 1))).X i) := fun i hi =>
+    K.isZero_stupidTrunc_X _ i (fun j => by
+      rw [ComplexShape.embeddingUpIntGE_f]; lia)
+  have hiso' : ∀ i, m ≤ i →
+      Nonempty ((K.stupidTrunc (ComplexShape.embeddingUpIntGE (m - 1))).X i ≅ L.X i) :=
+    fun i hi => by
+      have := K.isIso_ιStupidTrunc_embeddingUpIntGE_f (m - 1) i (by lia)
+      exact ⟨asIso ((K.ιStupidTrunc (ComplexShape.embeddingUpIntGE (m - 1))).f i) ≪≫
+        (hKL i hi).some⟩
+  refine ⟨hzero, ?_, fun i hi => ?_⟩
+  · refine (Set.finite_Icc (m - 1) (max b (m - 1))).subset fun i hi => ?_
+    simp only [Set.mem_ofPred_eq] at hi
+    simp only [Set.mem_Icc]
+    refine ⟨?_, ?_⟩
+    · by_contra h
+      exact hi (hzero i (by lia))
+    · by_contra h
+      obtain ⟨e'⟩ := hiso' i (by lia)
+      exact hi ((hb i (by lia)).of_iso e')
+  · obtain ⟨e'⟩ := hiso' i (by lia)
+    exact IsDirectSummandOfFiniteFree.of_iso _ e' (hfree i (by lia))
+
 /-- **The subcomplex of the inductive step is `(m - 1)`-pseudo-coherent.** Suppose that `ℰ`
 vanishes below `m`, that `ℰ ⟶ ℒ` is invertible in every degree `≥ m`, that `ℒ` vanishes above
 some degree and that its terms in degrees `≥ m` are direct summands of finite free modules. Then
@@ -298,34 +332,12 @@ theorem isPseudoCoherentFrom_sliceGenSubcomplex {W : X.C} {L : Complexes (X.over
   have hA : IsDirectSummandOfFiniteFree (DCAG.SheafOfModules.Tensor.ringSheaf (X.over W).O)
       (genSrc deg (E := E) (m - 1)) :=
     IsDirectSummandOfFiniteFree.biprod _ (isDirectSummandOfFiniteFree_free _)
-      (IsDirectSummandOfFiniteFree.of_isZero (hE0 _ (by omega)))
+      (IsDirectSummandOfFiniteFree.of_isZero (hE0 _ (by lia)))
   have := hαf (m - 1) le_rfl
-  have hzero : ∀ i : ℤ, i < m - 1 →
-      IsZero ((K.stupidTrunc (ComplexShape.embeddingUpIntGE (m - 1))).X i) := fun i hi =>
-    K.isZero_stupidTrunc_X _ i (fun j => by
-      rw [ComplexShape.embeddingUpIntGE_f]; omega)
-  have hiso' : ∀ i, m ≤ i →
-      Nonempty ((K.stupidTrunc (ComplexShape.embeddingUpIntGE (m - 1))).X i ≅ L.X i) :=
-    fun i hi => by
-      have := hαf i (by omega)
+  obtain ⟨hzero, hbdd, hterm⟩ := stupidTrunc_finiteFree_data (K := K) (L := L) m
+    (fun i hi => by
       have := hιf i hi
-      exact ⟨asIso (α.f i) ≪≫ asIso ((sliceGenSubcomplexι deg a e).f i)⟩
-  have hbdd : {i : ℤ | ¬ IsZero ((K.stupidTrunc
-      (ComplexShape.embeddingUpIntGE (m - 1))).X i)}.Finite := by
-    refine (Set.finite_Icc (m - 1) (max b (m - 1))).subset fun i hi => ?_
-    simp only [Set.mem_ofPred_eq] at hi
-    simp only [Set.mem_Icc]
-    refine ⟨?_, ?_⟩
-    · by_contra h
-      exact hi (hzero i (by omega))
-    · by_contra h
-      obtain ⟨e'⟩ := hiso' i (by omega)
-      exact hi ((hb i (by omega)).of_iso e')
-  have hterm : ∀ i : ℤ, m - 1 < i →
-      IsDirectSummandOfFiniteFree (DCAG.SheafOfModules.Tensor.ringSheaf (X.over W).O)
-        ((K.stupidTrunc (ComplexShape.embeddingUpIntGE (m - 1))).X i) := fun i hi => by
-    obtain ⟨e'⟩ := hiso' i (by omega)
-    exact IsDirectSummandOfFiniteFree.of_iso _ e' (hfree i (by omega))
+      exact ⟨asIso ((sliceGenSubcomplexι deg a e).f i)⟩) hfree b hb
   obtain ⟨P, hP, β, hβiso, hβepi⟩ := exists_isStrictlyPerfect_isApproximation_of_epi
     (R := DCAG.SheafOfModules.Tensor.ringSheaf (X.over W).O) (m - 1) hzero hbdd hterm hA
     (π ≫ inv (α.f (m - 1))) inferInstance α

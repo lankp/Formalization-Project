@@ -56,8 +56,6 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS) (A : SmallEtale B S hS X.1)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 5000] enoughInjectives_sheaf_smallEtale SmallEtale.instHasSheafify
   SmallEtale.instWEqualsLocallyBijective
 

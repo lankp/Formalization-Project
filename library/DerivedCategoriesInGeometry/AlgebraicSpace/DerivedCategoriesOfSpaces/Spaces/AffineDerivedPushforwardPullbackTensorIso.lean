@@ -43,8 +43,6 @@ algebraic spaces is quasi-compact and quasi-separated.
 open CategoryTheory CategoryTheory.Limits
 open DCAG.Cohomology.DerivedPushforward (derivedPushforward)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

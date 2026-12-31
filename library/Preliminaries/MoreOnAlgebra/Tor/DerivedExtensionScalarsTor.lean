@@ -242,6 +242,76 @@ def singleDerivedExtensionIsoLeftDerivedOfResolution (f : R →+* R') {M : Modul
       (ComplexShape.embeddingDownNat_f i) ≪≫
     isoLeftDerivedObjHomology f P i
 
+private theorem singleDerivedExtensionIsoLeftDerivedOfResolution_hom_naturality_aux {R R' : Type u}
+    [CommRing R] [CommRing R'] [HasDerivedCategory (ModuleCat R)]
+    [HasDerivedCategory (ModuleCat R')] {f : R →+* R'} {M N : ModuleCat.{u} R} {g : M ⟶ N}
+    {P : ProjectiveResolution M} {P' : ProjectiveResolution N} {φ : P.complex ⟶ P'.complex}
+    (comm : φ.f 0 ≫ P'.π.f 0 = P.π.f 0 ≫ g) {i : ℕ}
+    (k1 : (DerivedCategory.homologyFunctor (ModuleCat R') (-(↑i : ℤ))).map
+          ((totalDerivedExtensionScalars f).functor.map
+            ((DerivedCategory.singleFunctor (ModuleCat R) 0).map g)) ≫
+        (DerivedCategory.homologyFunctor (ModuleCat R') (-(↑i : ℤ))).map
+          ((totalDerivedExtensionScalars f).functor.map
+            (projectiveResolutionIsoSingle P').inv) =
+      (DerivedCategory.homologyFunctor (ModuleCat R') (-(↑i : ℤ))).map
+          ((totalDerivedExtensionScalars f).functor.map (projectiveResolutionIsoSingle P).inv) ≫
+        (DerivedCategory.homologyFunctor (ModuleCat R') (-(↑i : ℤ))).map
+          ((totalDerivedExtensionScalars f).functor.map
+            (DerivedCategory.Q.map
+              (HomologicalComplex.extendMap φ ComplexShape.embeddingDownNat))))
+    (k2 : (DerivedCategory.homologyFunctor (ModuleCat R') (-(↑i : ℤ))).map
+          ((totalDerivedExtensionScalars f).functor.map
+            (DerivedCategory.Q.map
+              (HomologicalComplex.extendMap φ ComplexShape.embeddingDownNat))) ≫
+        (DerivedCategory.homologyFunctor (ModuleCat R') (-(↑i : ℤ))).map
+          (derivedExtensionComparisonIso f
+              (HomologicalComplex.extend P'.complex ComplexShape.embeddingDownNat)).hom =
+      (DerivedCategory.homologyFunctor (ModuleCat R') (-(↑i : ℤ))).map
+          (derivedExtensionComparisonIso f
+              (HomologicalComplex.extend P.complex ComplexShape.embeddingDownNat)).hom ≫
+        (DerivedCategory.homologyFunctor (ModuleCat R') (-(↑i : ℤ))).map
+          (DerivedCategory.Q.map
+            (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).map
+              (HomologicalComplex.extendMap φ ComplexShape.embeddingDownNat))))
+    (k3 : (DerivedCategory.homologyFunctor (ModuleCat R') (-(↑i : ℤ))).map
+          (DerivedCategory.Q.map
+            (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).map
+              (HomologicalComplex.extendMap φ ComplexShape.embeddingDownNat))) ≫
+        (derivedHomologyIso (-(↑i : ℤ))
+            (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+              (HomologicalComplex.extend P'.complex ComplexShape.embeddingDownNat))).hom =
+      (derivedHomologyIso (-(↑i : ℤ))
+            (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+              (HomologicalComplex.extend P.complex ComplexShape.embeddingDownNat))).hom ≫
+        HomologicalComplex.homologyMap
+          (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).map
+            (HomologicalComplex.extendMap φ ComplexShape.embeddingDownNat))
+          (-(↑i : ℤ))) (k4 : HomologicalComplex.homologyMap
+          (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).map
+            (HomologicalComplex.extendMap φ ComplexShape.embeddingDownNat))
+          (-(↑i : ℤ)) ≫
+        (extendComplexIso f P'.complex (-(↑i : ℤ))).hom =
+      (extendComplexIso f P.complex (-(↑i : ℤ))).hom ≫
+        HomologicalComplex.homologyMap
+          (HomologicalComplex.extendMap
+            (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.down ℕ)).map φ)
+            ComplexShape.embeddingDownNat)
+          (-(↑i : ℤ))) :
+    (DerivedCategory.homologyFunctor (ModuleCat R') (-(↑i : ℤ))).map
+          ((totalDerivedExtensionScalars f).functor.map
+            ((DerivedCategory.singleFunctor (ModuleCat R) 0).map g)) ≫
+        (singleDerivedExtensionIsoLeftDerivedOfResolution f P' i).hom =
+      (singleDerivedExtensionIsoLeftDerivedOfResolution f P i).hom ≫
+        ((ModuleCat.extendScalars f).leftDerived i).map g := by
+  have k5 := HomologicalComplex.extendHomologyIso_hom_naturality
+    (((ModuleCat.extendScalars.{u, u, u} f).mapHomologicalComplex
+      (ComplexShape.down ℕ)).map φ) _ (ComplexShape.embeddingDownNat_f i)
+  have k6 := isoLeftDerivedObjHomology_hom_naturality f g P P' φ comm i
+  dsimp only [singleDerivedExtensionIsoLeftDerivedOfResolution, Iso.trans_hom,
+    Functor.mapIso_hom, Iso.symm_hom]
+  simp only [Category.assoc]
+  rw [reassoc_of% k1, reassoc_of% k2, reassoc_of% k3, reassoc_of% k4, reassoc_of% k5, k6]
+
 /-- The isomorphism `singleDerivedExtensionIsoLeftDerivedOfResolution` is natural in `M`, along a
 morphism of resolutions that lifts `g`. -/
 theorem singleDerivedExtensionIsoLeftDerivedOfResolution_hom_naturality (f : R →+* R')
@@ -284,14 +354,7 @@ theorem singleDerivedExtensionIsoLeftDerivedOfResolution_hom_naturality (f : R �
     (((ModuleCat.extendScalars.{u, u, u} f).mapHomologicalComplex (ComplexShape.up ℤ)).map
       (HomologicalComplex.extendMap φ ComplexShape.embeddingDownNat))
   have k4 := extendComplexIso_hom_naturality f φ (-(i : ℤ))
-  have k5 := HomologicalComplex.extendHomologyIso_hom_naturality
-    (((ModuleCat.extendScalars.{u, u, u} f).mapHomologicalComplex
-      (ComplexShape.down ℕ)).map φ) _ (ComplexShape.embeddingDownNat_f i)
-  have k6 := isoLeftDerivedObjHomology_hom_naturality f g P P' φ comm i
-  dsimp only [singleDerivedExtensionIsoLeftDerivedOfResolution, Iso.trans_hom,
-    Functor.mapIso_hom, Iso.symm_hom]
-  simp only [Category.assoc]
-  rw [reassoc_of% k1, reassoc_of% k2, reassoc_of% k3, reassoc_of% k4, reassoc_of% k5, k6]
+  exact singleDerivedExtensionIsoLeftDerivedOfResolution_hom_naturality_aux comm k1 k2 k3 k4
 
 omit [HasDerivedCategory.{w} (ModuleCat.{u} R)] in
 /-- The lift of `g` to two projective resolutions, extended to complexes indexed by `ℤ`, is

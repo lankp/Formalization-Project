@@ -8,7 +8,6 @@ this library needs; names of modules.
 module
 
 public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
 public import SchemeTheory.CohomologyOfSchemes.SchemeOpenRestriction.Basic
 public import SchemeTheory.PropertiesOfSchemes.Category.ModuleCat.Sheaf.NonvanishingSections.LocalizationMap

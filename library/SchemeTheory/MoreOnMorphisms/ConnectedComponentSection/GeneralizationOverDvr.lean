@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/ConnectedComponentSection/GeneralizationOverDvr.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: revised to the conventions of this library; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules and proofs.
 -/
 module
 
@@ -190,9 +190,8 @@ theorem mem_locus_of_specializes_over_dvr {X : Scheme.{u}} (f : X ⟶ Spec (Comm
     exact ⟨z, hz, hzx⟩
   have hsL : s σ ∈ f.fiberι σ '' D.fiberComponent σ :=
     ⟨D.sectionPoint σ, D.sectionPoint_mem_fiberComponent σ, D.fiberι_sectionPoint σ⟩
-  have hx'C : x' ∈ (f.fiberι σ '' (D.fiberComponent σ)ᶜ)ᶜ := by
-    rintro ⟨a, -, rfl⟩
-    exact ne_of_eq hσ hη (hx'0.symm.trans (f.apply_fiberι σ a))
+  have hx'C : x' ∈ (f.fiberι σ '' (D.fiberComponent σ)ᶜ)ᶜ := fun ⟨a, _, h⟩ ↦
+    ne_of_eq hσ hη (hx'0.symm.trans (h ▸ f.apply_fiberι σ a))
   have hx'W : x' ∈ connectedComponentIn (f.fiberι σ '' (D.fiberComponent σ)ᶜ)ᶜ (s σ) :=
     mem_connectedComponentIn_of_specializes (isConnected_connectedComponent.image _
       (f.fiberι σ).continuous.continuousOn).isPreconnected hsub hsL hxL hx'C hspec

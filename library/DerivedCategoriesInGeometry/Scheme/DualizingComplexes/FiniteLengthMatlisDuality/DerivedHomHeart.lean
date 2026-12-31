@@ -120,7 +120,7 @@ lemma finiteCohomology_single
     have hz : Limits.IsZero N := by
       by_cases hlt : i < 0
       · exact DerivedCategory.Plus.isZero_homology_of_isGE _ 0 i hlt
-      · have hgt : 0 < i := by omega
+      · have hgt : 0 < i := by lia
         exact DerivedCategory.Plus.isZero_homology_of_isLE _ 0 i hgt
     have hzero : ∀ x : N, x = 0 := fun x => by
       have hh := congrArg (fun f : N ⟶ N => f x) (hz.eq_of_tgt (0 : N ⟶ N) (𝟙 N))

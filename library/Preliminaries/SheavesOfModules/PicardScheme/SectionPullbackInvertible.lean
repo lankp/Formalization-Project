@@ -8,7 +8,6 @@ this library needs; names of modules.
 module
 
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.TopologiesOnSchemes.Syntomic.Coverings
 public import SchemeTheory.TopologiesOnSchemes.Fppf.Coverings
 public import SchemeTheory.TopologiesOnSchemes.Fppf

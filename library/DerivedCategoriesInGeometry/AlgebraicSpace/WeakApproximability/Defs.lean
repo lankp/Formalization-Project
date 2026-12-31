@@ -11,7 +11,6 @@ public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
 public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation

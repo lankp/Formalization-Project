@@ -8,7 +8,6 @@ this library needs; names of modules.
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.CohomologyOfSchemes.ProjKoszulOverBase.Acyclic
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwistTensorPow
 public import SchemeTheory.ConstructionsOfSchemes.ProjRepresentsF1.Basic

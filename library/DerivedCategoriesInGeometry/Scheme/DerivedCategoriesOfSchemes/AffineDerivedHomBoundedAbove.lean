@@ -192,13 +192,6 @@ theorem isLE_derivedSheafHom_derivedTilde_of_injectiveAmplitude (R : CommRingCat
     [IsNoetherianRing R]
     [HasSheafify (Opens.grothendieckTopology (Spec R)) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology (Spec R)).WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Spec R).sheaf).Additive]
-    [∀ M,
-      ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Spec R).sheaf).obj M).Additive]
-    [∀ (K₁ K₂ : CochainComplex
-        (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} (Spec R).sheaf)) ℤ),
-      HomologicalComplex.HasMapBifunctor K₁ K₂
-        (DCAG.SheafOfModules.Tensor.sheafTensor (Spec R).sheaf) (ComplexShape.up ℤ)]
     (E ω : DerivedCategory (ModuleCat.{u} R)) (k a b : ℤ) (hE : E.IsGE k)
     (hω : DCAG.InjectiveDimension.HasInjectiveAmplitude ω a b) :
     (((DCAG.SheafOfModules.derivedSheafHom (Spec R).sheaf).obj

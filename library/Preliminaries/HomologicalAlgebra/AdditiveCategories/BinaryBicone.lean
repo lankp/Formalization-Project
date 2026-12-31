@@ -180,19 +180,19 @@ instance instCommShiftPtOfIso : (b.ofIso e₁ e₂).pt.CommShift A :=
 variable [F₁.CommShift A] [F₂.CommShift A] [G₁.CommShift A] [G₂.CommShift A]
   [NatTrans.CommShift e₁.hom A] [NatTrans.CommShift e₂.hom A]
 
-instance commShift_ofIso_fst [NatTrans.CommShift b.fst A] :
+instance instCommShiftOfIsoFst [NatTrans.CommShift b.fst A] :
     NatTrans.CommShift (b.ofIso e₁ e₂).fst A :=
   inferInstanceAs (NatTrans.CommShift (b.fst ≫ e₁.hom) A)
 
-instance commShift_ofIso_snd [NatTrans.CommShift b.snd A] :
+instance instCommShiftOfIsoSnd [NatTrans.CommShift b.snd A] :
     NatTrans.CommShift (b.ofIso e₁ e₂).snd A :=
   inferInstanceAs (NatTrans.CommShift (b.snd ≫ e₂.hom) A)
 
-instance commShift_ofIso_inl [NatTrans.CommShift b.inl A] :
+instance instCommShiftOfIsoInl [NatTrans.CommShift b.inl A] :
     NatTrans.CommShift (b.ofIso e₁ e₂).inl A :=
   inferInstanceAs (NatTrans.CommShift (e₁.inv ≫ b.inl) A)
 
-instance commShift_ofIso_inr [NatTrans.CommShift b.inr A] :
+instance instCommShiftOfIsoInr [NatTrans.CommShift b.inr A] :
     NatTrans.CommShift (b.ofIso e₁ e₂).inr A :=
   inferInstanceAs (NatTrans.CommShift (e₂.inv ≫ b.inr) A)
 
@@ -211,11 +211,11 @@ instance instCommShiftPtWhiskerLeft : (b.whiskerLeft F).pt.CommShift A :=
 
 variable [G₁.CommShift A] [G₂.CommShift A]
 
-instance commShift_whiskerLeft_inl [NatTrans.CommShift b.inl A] :
+instance instCommShiftWhiskerLeftInl [NatTrans.CommShift b.inl A] :
     NatTrans.CommShift (b.whiskerLeft F).inl A :=
   inferInstanceAs (NatTrans.CommShift (Functor.whiskerLeft F b.inl) A)
 
-instance commShift_whiskerLeft_inr [NatTrans.CommShift b.inr A] :
+instance instCommShiftWhiskerLeftInr [NatTrans.CommShift b.inr A] :
     NatTrans.CommShift (b.whiskerLeft F).inr A :=
   inferInstanceAs (NatTrans.CommShift (Functor.whiskerLeft F b.inr) A)
 
@@ -231,11 +231,11 @@ instance instCommShiftPtWhiskerRight : (b.whiskerRight G).pt.CommShift A :=
 
 variable [F₁.CommShift A] [F₂.CommShift A]
 
-instance commShift_whiskerRight_inl [NatTrans.CommShift b.inl A] :
+instance instCommShiftWhiskerRightInl [NatTrans.CommShift b.inl A] :
     NatTrans.CommShift (b.whiskerRight G).inl A :=
   inferInstanceAs (NatTrans.CommShift (Functor.whiskerRight b.inl G) A)
 
-instance commShift_whiskerRight_inr [NatTrans.CommShift b.inr A] :
+instance instCommShiftWhiskerRightInr [NatTrans.CommShift b.inr A] :
     NatTrans.CommShift (b.whiskerRight G).inr A :=
   inferInstanceAs (NatTrans.CommShift (Functor.whiskerRight b.inr G) A)
 
@@ -250,7 +250,7 @@ theorem commShift_isoOfIsBilimit_hom [∀ a : A, (shiftFunctor D a).Additive] {F
     (hb' : b'.IsBilimit) [b.pt.CommShift A] [b'.pt.CommShift A] [NatTrans.CommShift b.fst A]
     [NatTrans.CommShift b.snd A] [NatTrans.CommShift b'.inl A] [NatTrans.CommShift b'.inr A] :
     NatTrans.CommShift (isoOfIsBilimit hb hb').hom A :=
-  NatTrans.CommShift.add (b.fst ≫ b'.inl) (b.snd ≫ b'.inr)
+  NatTrans.CommShift.instAdd (b.fst ≫ b'.inl) (b.snd ≫ b'.inr)
 
 end Shift
 

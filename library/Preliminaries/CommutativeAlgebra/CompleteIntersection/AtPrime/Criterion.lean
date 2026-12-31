@@ -150,7 +150,7 @@ private theorem finrank_tensorProduct_prod_pi {T K X ν : Type*} [CommRing T] [F
     [Algebra T K] [AddCommGroup X] [Module T X] [Module.Finite K (K ⊗[T] X)] [Finite ν] :
     Module.finrank K (K ⊗[T] (X × (ν → T))) = Module.finrank K (K ⊗[T] X) + Nat.card ν := by
   classical
-  cases nonempty_fintype ν
+  let := Fintype.ofFinite ν
   rw [((TensorProduct.prodRight T K K X (ν → T)).trans
     ((LinearEquiv.refl K _).prodCongr (TensorProduct.piScalarRight T K K ν))).finrank_eq,
     Module.finrank_prod, Module.finrank_fintype_fun_eq_card, Nat.card_eq_fintype_card]

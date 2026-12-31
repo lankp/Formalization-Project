@@ -41,14 +41,14 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms DCAG.IntegralTransform.isZero_transformOver_of_isZero
 -- Non-vacuity
 #print axioms DCAG.AlgebraicSpace.baseSpace
-#print axioms DCAG.AlgebraicSpace.Dqc_of_isZero
-#print axioms DCAG.AlgebraicSpace.Dbqc_of_isZero
-#print axioms DCAG.AlgebraicSpace.DminusQc_of_isZero
-#print axioms DCAG.AlgebraicSpace.DminusCoh_of_isZero
-#print axioms DCAG.AlgebraicSpace.Perf_of_isZero
-#print axioms DCAG.AlgebraicSpace.IsPseudoCoherent_of_isZero
-#print axioms DCAG.AlgebraicSpace.DbCoh_of_isZero
-#print axioms DCAG.AlgebraicSpace.DqcSupported_univ_of_isZero
+#print axioms DCAG.AlgebraicSpace.dqc_of_isZero
+#print axioms DCAG.AlgebraicSpace.dbqc_of_isZero
+#print axioms DCAG.AlgebraicSpace.dminusQc_of_isZero
+#print axioms DCAG.AlgebraicSpace.dminusCoh_of_isZero
+#print axioms DCAG.AlgebraicSpace.perf_of_isZero
+#print axioms DCAG.AlgebraicSpace.isPseudoCoherent_of_isZero
+#print axioms DCAG.AlgebraicSpace.dbCoh_of_isZero
+#print axioms DCAG.AlgebraicSpace.dqcSupported_univ_of_isZero
 #print axioms DCAG.AlgebraicSpace.isRelativelyPerfect_of_isZero
 #print axioms DCAG.AlgebraicSpace.isQuasiPerfect_of_isZero
 #print axioms DCAG.AlgebraicSpace.isCoherentOnSite_of_isZero
@@ -361,7 +361,7 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms DCAG.WeakApproximability.Affine.singleFunctor_regularModule_mem_le_zero
 #print axioms DCAG.WeakApproximability.Affine.singleFunctor_regularModule_hom_eq_zero
 #print axioms DCAG.WeakApproximability.Affine.eventuallyHomZero_singleFunctor_regularModule
-#print axioms DCAG.WeakApproximability.Affine.hasCoproducts_derivedCategory
+#print axioms DCAG.WeakApproximability.Affine.instHasCoproductsDerivedCategory
 #print axioms DCAG.WeakApproximability.Affine.isCompactAb_singleFunctor_regularModule
 #print axioms DCAG.WeakApproximability.Affine.isCompactAb_iff_isPerfect
 #print axioms DCAG.WeakApproximability.Affine.le_zero_eq_coprod_shiftTail_regularModule
@@ -372,15 +372,15 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms DCAG.WeakApproximability.Affine.inPreferredClass_tStructure
 -- `D_QCoh(𝒪_X)` at the spelling `X.Modules`
 #print axioms
-    DCAG.AlgebraicGeometry.QuasicoherentWeakSerre.isTriangulated_derivedCategoryB_modules
+    DCAG.AlgebraicGeometry.QuasicoherentWeakSerre.instIsTriangulatedDerivedCategoryBModules
 #print axioms
-    DCAG.AlgebraicGeometry.QuasicoherentWeakSerre.isClosedUnderIsomorphisms_derivedCategoryB_modules
+    DCAG.AlgebraicGeometry.QuasicoherentWeakSerre.instIsClosedUnderIsomorphismsDerivedCategoryBModules
 -- the modules of the small étale ringed topos
 #print axioms AlgebraicGeometry.Space.sheafOfModules_ringedToposStructureRingSheaf
 -- `D_{V(I)}(A)` with its standard `t`-structure and its coreflectivity
-#print axioms Dualizing.isStableUnderRetracts_derivedPowerTorsionProperty
+#print axioms Dualizing.instIsStableUnderRetractsDerivedPowerTorsionProperty
 #print axioms
-    DCAG.WeakApproximability.Affine.hasInducedTStructure_derivedPowerTorsionProperty
+    DCAG.WeakApproximability.Affine.instHasInducedTStructureDerivedPowerTorsionProperty
 #print axioms DCAG.WeakApproximability.Affine.instCoreflectiveιDerivedPowerTorsionProperty
 -- Transport of span transforms
 -- (`FourierMukaiTheory/IntegralTransform/Transport.lean`)

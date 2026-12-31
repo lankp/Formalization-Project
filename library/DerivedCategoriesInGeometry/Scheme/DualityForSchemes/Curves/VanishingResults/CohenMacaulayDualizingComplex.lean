@@ -45,7 +45,6 @@ public import Preliminaries.DerivedCategories.DerivedCategory.KGroup
 public import Preliminaries.DerivedCategories.DerivedCategory.QuasiIsoFromDerivedIso
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHomSections
-public import Preliminaries.ModulesOnSites.Sheaf.EtaSheafFunctor
 public import Preliminaries.ModulesOnSites.Sheaf.EvaluationConservative
 public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerRestrictOpen
 public import Preliminaries.ModulesOnSites.Sites.OverMapComp

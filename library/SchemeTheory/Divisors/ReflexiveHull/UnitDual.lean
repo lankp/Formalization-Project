@@ -20,41 +20,6 @@ into the isomorphism of sheaves of modules itself.
 Neither integrality nor local Noetherianity of `X` is used, and no coherence hypothesis: the
 isomorphism exists for an arbitrary scheme.
 
-## Why this is wanted
-
-The remaining input of the reflexive-hull adjunction of
-[Stacks, Tag 0EBH](https://stacks.math.columbia.edu/tag/0EBH) was the first assertion
-of [Stacks, Tag 01CQ](https://stacks.math.columbia.edu/tag/01CQ) at `𝒢 = 𝒪_X`, recorded as
-`HasLocalKernelPresentationDual` in
-`StacksFrontier/AlgebraicGeometry/ReflexiveHull/CoherentDual.lean`: that the dual of a module of
-finite presentation is, locally, the kernel of a map between two finite direct sums of copies of
-`𝒪_X`.  Dualizing a presentation `𝒪_U^{⊕ m} ⟶ 𝒪_U^{⊕ n} ⟶ F|_U ⟶ 0` produces the kernel of a map
-between `SheafHom(𝒪_U^{⊕ n}, 𝒪_U)` and `SheafHom(𝒪_U^{⊕ m}, 𝒪_U)`, so the statement of Tag 01CQ
-is reached only after those two internal Homs have been identified with `𝒪_U^{⊕ n}` and
-`𝒪_U^{⊕ m}`.  The present file is the rank-one case of that identification over a scheme.
-
-**Two claims that used to stand here are struck.**  The input is no longer missing: it is
-`DCAG.AlgebraicGeometry.ReflexiveModules.dualSheaf_hasLocalKernelPresentation` of
-`library/Preliminaries/SheavesOfModules/ReflexiveHull/LocalKernelPresentation.lean`, unconditional
-for
-every scheme.  And the passage from rank one to finite rank does **not** need the first-variable
-continuity of the internal Hom at sheaf level (Tag 03EN): it is
-`DCAG.PresheafOfModules.InternalHom.internalHomBiproductIso`, which splits a finite biproduct
-in the first variable using nothing but additivity and contravariant functoriality of
-precomposition.  No sheafification and no smallness condition appears in it.
-
-Consequently this file is **off** the route to Tag 01CQ, and `unitDualIso` is not used by it:
-the rank-one identification that the dualized presentation consumes is
-`DCAG.PresheafOfModules.InternalHom.unitInternalHomIso` of
-`StacksFrontier/AlgebraicGeometry/InternalHomCokernel/Unit.lean`, the formula-free version over
-an arbitrary site.  What this file supplies is the explicit section formula over a scheme, which
-is what the reflexivity arguments of `StructureSheaf.lean` and `DualStalk.lean` consume.
-
-`StructureSheaf.lean` deliberately avoided this isomorphism, proving reflexivity of `𝒪_X` by
-exhibiting a two-sided inverse of `toDoubleDual` instead; its implementation notes say so.  That
-was the cheaper route to reflexivity, but it leaves `𝒪_X^∨` uncomputed, and the computation is
-what a dualized presentation needs.
-
 ## Main definitions
 
 * `unitToDual X`: the morphism `𝒪_X ⟶ 𝒪_X^∨` sending a function to multiplication by it.
@@ -142,8 +107,8 @@ public theorem map_mulFunctional {U V : X.Opens} (hle : V ≤ U) (a : Γ(X, U)) 
   congr 1
   change (X.presheaf.map (W.hom ≫ homOfLE hle).op).hom a =
     (X.presheaf.map W.hom.op).hom ((X.presheaf.map (homOfLE hle).op).hom a)
-  rw [op_comp, X.presheaf.map_comp]
-  rfl
+  rw [op_comp]
+  simp [X.presheaf.map_comp]
 
 /-- Evaluating multiplication by `a` at the unit section returns `a`. -/
 @[simp] public theorem evalAt_mulFunctional {U : X.Opens} (a : Γ(X, U)) :

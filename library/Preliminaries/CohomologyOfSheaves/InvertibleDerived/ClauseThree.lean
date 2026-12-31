@@ -6,7 +6,6 @@ Changed by Pat Lank: revised to the conventions of this library; names, docstrin
 -/
 module
 
-import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.TensorRestrictScalars

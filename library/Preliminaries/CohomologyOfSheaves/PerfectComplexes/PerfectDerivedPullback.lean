@@ -29,7 +29,6 @@ public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
 public import Preliminaries.ModulesOnSites.OverFunctorFree
 public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
 public import Preliminaries.MoreOnAlgebra.KFlat.Iso
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 public import Preliminaries.SheavesOnSpaces.RingedSpace.StalkModulePullback
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
 import Preliminaries.Categories.Functor.NatIsoMonoEpi

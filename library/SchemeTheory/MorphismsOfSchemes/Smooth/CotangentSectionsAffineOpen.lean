@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Smooth/CotangentSectionsAffineOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules and
+proofs.
 -/
 module
 
@@ -112,8 +113,8 @@ theorem toPullbackSectionsHom_smul (b : Γ(X, U)) (s : Γ(cotangentSheaf f, U)) 
   change ((pullbackCotangentSheaf f U.ι).presheaf.map
       (homOfLE (le_of_eq U.ι_preimage_self.symm)).op).hom
     ((pullbackCotangentUnitApp f U.ι U).hom (b • s)) = _
-  rw [pullbackCotangentUnitApp_smul, Scheme.Modules.map_smul]
-  rfl
+  exact (congrArg _ (pullbackCotangentUnitApp_smul f U.ι U b s)).trans
+    (Scheme.Modules.map_smul _ _ _ _)
 
 /-- The comparison `DCAG.Smooth.toPullbackSectionsHom` is bijective. -/
 theorem bijective_toPullbackSections :
@@ -212,12 +213,10 @@ theorem existsUnique_linearMap_comp_universalD (hU : IsAffineOpen U) (hV : IsAff
       (⊤ : (U : Scheme.{u}).Opens)) →+* Γ(X, U))
   have hM : ∀ (r : Γ(X, U)) (m : M), r • m = ρ r • m := fun r m ↦ by
     change r • m = U.topIso.hom.hom (U.topIso.inv.hom r) • m
-    rw [← CommRingCat.comp_apply, U.topIso.inv_hom_id]
-    rfl
+    exact (congrArg (· • m) (ConcreteCategory.congr_hom U.topIso.inv_hom_id r)).symm
   have hρ : ∀ r : Γ(X, U),
-      ρ r = (U.ι.appLE U ⊤ (le_of_eq U.ι_preimage_self.symm)).hom r := fun r ↦ by
-    rw [opens_ι_appLE_top (W := U)]
-    rfl
+      ρ r = (U.ι.appLE U ⊤ (le_of_eq U.ι_preimage_self.symm)).hom r := fun r ↦
+    (ConcreteCategory.congr_hom (opens_ι_appLE_top (W := U)) r).symm
   refine existsUnique_linearMap_of_ringEquiv ρ hM (toPullbackSectionsAddEquiv f)
     (fun r x ↦ ?_) (universalD f U) (pullbackD f U.ι U (le_of_eq U.ι_preimage_self.symm))
     (fun b ↦ toPullbackSectionsHom_universalD f b) δ
@@ -250,9 +249,7 @@ theorem bijective_cotangentSectionsMap (hU : IsAffineOpen U) (hV : IsAffineOpen 
     (KaehlerDifferential.D Γ(S, V) Γ(X, U)).leibniz
   have hleft : θ ∘ₗ cotangentSectionsMap f hUV = LinearMap.id := by
     refine kaehlerDifferential_linearMap_ext _ _ fun b ↦ ?_
-    change θ (cotangentSectionsMap f hUV (KaehlerDifferential.D Γ(S, V) Γ(X, U) b)) = _
-    rw [cotangentSectionsMap_D f hUV b, hθ b]
-    rfl
+    exact (congrArg θ (cotangentSectionsMap_D f hUV b)).trans (hθ b)
   have hright : cotangentSectionsMap f hUV ∘ₗ θ = LinearMap.id := by
     obtain ⟨ξ, -, huniq⟩ := existsUnique_linearMap_comp_universalD f hU hV hUV
       Γ(cotangentSheaf f, U) (universalD f U) (fun x y ↦ map_add _ x y)

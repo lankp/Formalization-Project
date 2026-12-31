@@ -138,7 +138,7 @@ theorem associator_eq_strict :
   refine reseatedFormula.trans ?_
   refine Eq.trans ?_ strictFormula.symm
   simp only [Category.assoc]
-  rfl
+  exact (Category.comp_id _).symm
 
 end Data
 

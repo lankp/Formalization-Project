@@ -129,6 +129,29 @@ private lemma cardFit_eq_stdFit {R : Type u} {M : Type v} [CommRing R]
       rw [hdet]
       exact Ideal.zero_mem _
 
+private theorem moduleTFAE_aux {R : Type u} {M : Type v} [CommRing R] [AddCommGroup M] [Module R M]
+    [Module.Finite R M] {r : ℕ} :
+    let P2 := Module.fittingIdeal (R := R) (M := M) ((r : ℤ) - 1) = ⊥ ∧
+      Module.fittingIdeal (R := R) (M := M) (r : ℤ) = ⊤
+    P2 ↔
+      ((r = 0 ∨ moduleFittingIdeal R M (r - 1) = ⊥) ∧
+      moduleFittingIdeal R M r = ⊤) := by
+  intro P2
+  constructor
+  · rintro ⟨hpred, hr⟩
+    refine ⟨or_iff_not_imp_left.mpr fun hzero => ?_,
+      (cardFit_eq_stdFit (R := R) (M := M) r).trans hr⟩
+    have hindex : ((r : ℤ) - 1) = ((r - 1 : ℕ) : ℤ) := by lia
+    exact (cardFit_eq_stdFit (R := R) (M := M) (r - 1)).trans (by simpa [hindex] using hpred)
+  · rintro ⟨hpred, hr⟩
+    refine ⟨?_, (cardFit_eq_stdFit (R := R) (M := M) r).symm.trans hr⟩
+    by_cases hzero : r = 0
+    · subst r
+      simp [Module.fittingIdeal]
+    · have hindex : ((r : ℤ) - 1) = ((r - 1 : ℕ) : ℤ) := by lia
+      rw [hindex, ← cardFit_eq_stdFit (R := R) (M := M) (r - 1)]
+      exact hpred.resolve_left hzero
+
 private lemma moduleTFAE {R : Type u} {M : Type v} [CommRing R]
     [AddCommGroup M] [Module R M] [Module.Finite R M] (r : ℕ) :
     List.TFAE [
@@ -143,21 +166,7 @@ private lemma moduleTFAE {R : Type u} {M : Type v} [CommRing R]
     (∀ k : ℤ, (r : ℤ) ≤ k → Module.fittingIdeal (R := R) (M := M) k = ⊤)
   have hpair : P2 ↔
       ((r = 0 ∨ moduleFittingIdeal R M (r - 1) = ⊥) ∧
-        moduleFittingIdeal R M r = ⊤) := by
-    constructor
-    · rintro ⟨hpred, hr⟩
-      refine ⟨or_iff_not_imp_left.mpr fun hzero => ?_,
-        (cardFit_eq_stdFit (R := R) (M := M) r).trans hr⟩
-      have hindex : ((r : ℤ) - 1) = ((r - 1 : ℕ) : ℤ) := by omega
-      exact (cardFit_eq_stdFit (R := R) (M := M) (r - 1)).trans (by simpa [hindex] using hpred)
-    · rintro ⟨hpred, hr⟩
-      refine ⟨?_, (cardFit_eq_stdFit (R := R) (M := M) r).symm.trans hr⟩
-      by_cases hzero : r = 0
-      · subst r
-        simp [Module.fittingIdeal]
-      · have hindex : ((r : ℤ) - 1) = ((r - 1 : ℕ) : ℤ) := by omega
-        rw [hindex, ← cardFit_eq_stdFit (R := R) (M := M) (r - 1)]
-        exact hpred.resolve_left hzero
+        moduleFittingIdeal R M r = ⊤) := moduleTFAE_aux
   have hall : P3 ↔
       ((∀ k < r, moduleFittingIdeal R M k = ⊥) ∧
         (∀ k, r ≤ k → moduleFittingIdeal R M k = ⊤)) := by
@@ -170,10 +179,10 @@ private lemma moduleTFAE {R : Type u} {M : Type v} [CommRing R]
       refine ⟨fun k hk => ?_, fun k hk => ?_⟩
       · by_cases hk0 : 0 ≤ k
         · rw [← Int.toNat_of_nonneg hk0, ← cardFit_eq_stdFit]
-          exact hbot k.toNat (by omega)
-        · simp [Module.fittingIdeal, show k < 0 by omega]
-      · rw [← Int.toNat_of_nonneg (show 0 ≤ k by omega), ← cardFit_eq_stdFit]
-        exact htop k.toNat (by omega)
+          exact hbot k.toNat (by lia)
+        · simp [Module.fittingIdeal, show k < 0 by lia]
+      · rw [← Int.toNat_of_nonneg (show 0 ≤ k by lia), ← cardFit_eq_stdFit]
+        exact htop k.toNat (by lia)
   have hstd := Module.finiteLocallyFreeOfRank_fittingIdeal_tfae (R := R) (M := M) r
   tfae_have 1 ↔ 2 := (hstd.out 1 2).trans hpair
   tfae_have 2 ↔ 3 := hpair.symm.trans ((hstd.out 2 3).trans hall)
@@ -381,6 +390,27 @@ private lemma moduleRank_iso {R : Type u} {M N : Type u} [CommRing R]
       Module.IsFiniteLocallyFreeOfRank R N r :=
   ⟨moduleRank_of_linearEquiv e r, moduleRank_of_linearEquiv e.symm r⟩
 
+private theorem schemeRank_at_of_restrict_aux {X : Scheme.{u}} {F : X.Modules} {U : X.Opens}
+    [IsOpenImmersion U.ι] {x : X} {r : ℕ} {W : (↑U : Scheme).Opens}
+    (eFreeWitness : ((Scheme.Modules.restrictFunctor U.ι).obj F).restrict W.ι ≅
+      SheafOfModules.free (ULift.{u, 0} (Fin r))) {V : X.Opens} [IsOpenImmersion W.ι]
+    {eRange : (↑W : Scheme) ≅ (↑V : Scheme)} (hmem : x ∈ V) (eRestore : F.restrict V.ι ≅
+      (Scheme.Modules.restrictFunctor eRange.inv).obj
+        ((Scheme.Modules.restrictFunctor eRange.hom).obj (F.restrict V.ι))) :
+    let FU := (Scheme.Modules.restrictFunctor U.ι).obj F
+    ∀ (_eNested : (F.restrict V.ι).restrict eRange.hom ≅ FU.restrict W.ι),
+    ∃ (V : X.Opens),
+      x ∈ V ∧ Nonempty (F.restrict V.ι ≅ SheafOfModules.free (ULift.{u, 0} (Fin r))) := by
+  intro FU eNested
+  let eResult : F.restrict V.ι ≅
+      SheafOfModules.free (R := V.toScheme.ringCatSheaf) (ULift (Fin r)) := by
+    let eOnW : (F.restrict V.ι).restrict eRange.hom ≅
+        SheafOfModules.free (R := W.toScheme.ringCatSheaf) (ULift (Fin r)) :=
+      eNested ≪≫ eFreeWitness
+    exact eRestore ≪≫ (Scheme.Modules.restrictFunctor eRange.inv).mapIso eOnW ≪≫
+      (freeRestrictIso eRange.inv (ULift (Fin r))).symm
+  exact ⟨V, hmem, ⟨eResult⟩⟩
+
 private lemma schemeRank_at_of_restrict
     {X : Scheme.{u}} (F : X.Modules) (U : X.Opens) [IsOpenImmersion U.ι]
     (x : X) (hx : x ∈ U) (r : ℕ)
@@ -413,14 +443,7 @@ private lemma schemeRank_at_of_restrict
       (Scheme.Modules.restrictFunctor eRange.inv).obj
         ((Scheme.Modules.restrictFunctor eRange.hom).obj (F.restrict V.ι)) :=
     ePullId.symm ≪≫ ePullComp
-  let eResult : F.restrict V.ι ≅
-      SheafOfModules.free (R := V.toScheme.ringCatSheaf) (ULift (Fin r)) := by
-    let eOnW : (F.restrict V.ι).restrict eRange.hom ≅
-        SheafOfModules.free (R := W.toScheme.ringCatSheaf) (ULift (Fin r)) :=
-      eNested ≪≫ eFreeWitness
-    exact eRestore ≪≫ (Scheme.Modules.restrictFunctor eRange.inv).mapIso eOnW ≪≫
-      (freeRestrictIso eRange.inv (ULift (Fin r))).symm
-  exact ⟨V, hmem, ⟨eResult⟩⟩
+  exact schemeRank_at_of_restrict_aux eFreeWitness hmem eRestore eNested
 
 private lemma schemeRank_spec_iff_moduleSections
     {R : Type u} [CommRing R] (G : (Spec (CommRingCat.of R)).Modules)
@@ -588,6 +611,35 @@ private lemma fittingCondition3_iff_affineModules
       fun k hk => Scheme.IdealSheafData.ext (funext fun U =>
         sheaf_eq_of_moduleFit_eq F U r k ((h U).2 r le_rfl) ((h U).2 k hk))⟩
 
+private theorem finiteLocallyFreeOfRank_tfae_fittingIdeal_aux1 {X : Scheme} (F : X.Modules) (r : ℕ)
+    :
+    let P1 : X.affineOpens → Prop := fun U =>
+      Module.IsFiniteLocallyFreeOfRank Γ(X, U.1) Γ(F, U.1) r
+    let P2 : X.affineOpens → Prop := fun U =>
+      moduleCondition2 (R := Γ(X, U.1)) (M := Γ(F, U.1)) r
+    (∀ U, P1 U) ↔ (∀ U, P2 U) := by
+  intro P1 P2
+  refine ⟨fun h U => ?_, fun h U => ?_⟩
+  · let : Module.Finite Γ(X, U.1) Γ(F, U.1) := moduleFinite_of_isFiniteLocallyFreeOfRank r (h U)
+    exact ((moduleTFAE (R := Γ(X, U.1)) (M := Γ(F, U.1)) r).out 1 2).mp (h U)
+  · let : Module.Finite Γ(X, U.1) Γ(F, U.1) := moduleFinite_of_cardFit_top r (h U).2
+    exact ((moduleTFAE (R := Γ(X, U.1)) (M := Γ(F, U.1)) r).out 1 2).mpr (h U)
+
+private theorem finiteLocallyFreeOfRank_tfae_fittingIdeal_aux2 {X : Scheme} (F : X.Modules) (r : ℕ)
+    :
+    let P2 : X.affineOpens → Prop := fun U =>
+      moduleCondition2 (R := Γ(X, U.1)) (M := Γ(F, U.1)) r
+    let P3 : X.affineOpens → Prop := fun U =>
+      moduleCondition3 (R := Γ(X, U.1)) (M := Γ(F, U.1)) r
+    (∀ U, P2 U) ↔ (∀ U, P3 U) := by
+  intro P2 P3
+  refine ⟨fun h U => ?_, fun h U => ?_⟩
+  · let : Module.Finite Γ(X, U.1) Γ(F, U.1) := moduleFinite_of_cardFit_top r (h U).2
+    exact ((moduleTFAE (R := Γ(X, U.1)) (M := Γ(F, U.1)) r).out 2 3).mp (h U)
+  · let : Module.Finite Γ(X, U.1) Γ(F, U.1) :=
+      moduleFinite_of_cardFit_top r ((h U).2 r le_rfl)
+    exact ((moduleTFAE (R := Γ(X, U.1)) (M := Γ(F, U.1)) r).out 2 3).mpr (h U)
+
 /-- **Stacks Project, Tag 0C3G.** A finite type quasicoherent module is finite
 locally free of rank `r` if and only if its Fitting ideals vanish below `r`
 and are the unit ideal from `r` onward. -/
@@ -618,19 +670,8 @@ public lemma finiteLocallyFreeOfRank_tfae_fittingIdeal
       ((∀ k < r, AlgebraicGeometry.fittingIdeal F k = ⊥) ∧
         (∀ k, r ≤ k → AlgebraicGeometry.fittingIdeal F k = ⊤)) ↔ ∀ U, P3 U :=
     fittingCondition3_iff_affineModules F r
-  have h12 : (∀ U, P1 U) ↔ (∀ U, P2 U) := by
-    refine ⟨fun h U => ?_, fun h U => ?_⟩
-    · let : Module.Finite Γ(X, U.1) Γ(F, U.1) := moduleFinite_of_isFiniteLocallyFreeOfRank r (h U)
-      exact ((moduleTFAE (R := Γ(X, U.1)) (M := Γ(F, U.1)) r).out 1 2).mp (h U)
-    · let : Module.Finite Γ(X, U.1) Γ(F, U.1) := moduleFinite_of_cardFit_top r (h U).2
-      exact ((moduleTFAE (R := Γ(X, U.1)) (M := Γ(F, U.1)) r).out 1 2).mpr (h U)
-  have h23 : (∀ U, P2 U) ↔ (∀ U, P3 U) := by
-    refine ⟨fun h U => ?_, fun h U => ?_⟩
-    · let : Module.Finite Γ(X, U.1) Γ(F, U.1) := moduleFinite_of_cardFit_top r (h U).2
-      exact ((moduleTFAE (R := Γ(X, U.1)) (M := Γ(F, U.1)) r).out 2 3).mp (h U)
-    · let : Module.Finite Γ(X, U.1) Γ(F, U.1) :=
-        moduleFinite_of_cardFit_top r ((h U).2 r le_rfl)
-      exact ((moduleTFAE (R := Γ(X, U.1)) (M := Γ(F, U.1)) r).out 2 3).mpr (h U)
+  have h12 : (∀ U, P1 U) ↔ (∀ U, P2 U) := finiteLocallyFreeOfRank_tfae_fittingIdeal_aux1 F r
+  have h23 : (∀ U, P2 U) ↔ (∀ U, P3 U) := finiteLocallyFreeOfRank_tfae_fittingIdeal_aux2 F r
   have hLocal : List.TFAE [∀ U, P1 U, ∀ U, P2 U, ∀ U, P3 U] := by
     tfae_have 1 ↔ 2 := h12
     tfae_have 2 ↔ 3 := h23

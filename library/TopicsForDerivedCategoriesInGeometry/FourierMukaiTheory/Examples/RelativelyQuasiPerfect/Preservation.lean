@@ -72,7 +72,6 @@ open DCAG.AlgebraicSpace DCAG.Duality
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -90,7 +89,7 @@ theorem isZero_iff_isZero_push_tensorObj_nonVacuity
   obtain ⟨hqc, hqs, -, -⟩ := AlgebraicSpace.nonVacuity_affine_univ T₀ hT₀
   exact ⟨hqc, hqs, isQcqsHom_id hqc hqs,
     exists_isCompactGeneratorQc _ hqc hqs,
-    Dqc_of_isZero (isZero_zero _)⟩
+    dqc_of_isZero (isZero_zero _)⟩
 
 /-- **Lemma 5.14, non-vacuity**: over an affine locally Noetherian base `S`, `𝟙` of the base space
 is a separated morphism of finite presentation between Noetherian spaces with a Nagata
@@ -113,7 +112,7 @@ theorem isQuasiPerfect_snd_iff_perf_transformOver_obj_nonVacuity
       IsQuasiSeparatedSpace (Space.representedSpace T₀) ∧
       Dqc (pullback (𝟙 (Space.representedSpace T₀)) (𝟙 (Space.representedSpace T₀))) 0 :=
   let h := AlgebraicSpace.nonVacuity_affine_univ T₀ hT₀
-  ⟨h.1, h.2.1, Dqc_of_isZero (isZero_zero _)⟩
+  ⟨h.1, h.2.1, dqc_of_isZero (isZero_zero _)⟩
 
 /-- **Lemma 5.10, non-vacuity**: on an affine space `X = h_{T₀}`, with `f = 𝟙`, `E = 0` and
 `P = 0`, all hypotheses of `isQuasiPerfect_sheafHomObj_upperTimes_of_perf` hold. -/
@@ -127,8 +126,8 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity
       Perf (Space.representedSpace T₀) (zeroQc (Space.representedSpace T₀)).obj := by
   obtain ⟨hqc, hqs, -, -⟩ := AlgebraicSpace.nonVacuity_affine_univ T₀ hT₀
   exact ⟨hqc, hqs, isQcqsHom_id hqc hqs,
-    isQuasiPerfect_of_isZero _ (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _),
-    Perf_of_isZero (isZero_zero _)⟩
+    isQuasiPerfect_of_isZero _ (isZero_zero _), isPseudoCoherent_of_isZero (isZero_zero _),
+    perf_of_isZero (isZero_zero _)⟩
 
 /-- **Lemma 5.11, non-vacuity**: on an affine space `X = h_{T₀}`, with `f = 𝟙`, a coherator
 `adjY : i ⊣ Q` of `X` exists and `0 ∈ D_qc(X)`, so all hypotheses of
@@ -144,6 +143,6 @@ theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity
       Dqc (Space.representedSpace T₀) 0 := by
   obtain ⟨hqc, hqs, -, -⟩ := AlgebraicSpace.nonVacuity_affine_univ T₀ hT₀
   exact ⟨hqc, hqs, isQcqsHom_id hqc hqs,
-    ⟨_, ⟨coheratorAdj _ hqc hqs⟩⟩, Dqc_of_isZero (isZero_zero _)⟩
+    ⟨_, ⟨coheratorAdj _ hqc hqs⟩⟩, dqc_of_isZero (isZero_zero _)⟩
 
 end DCAG.Examples

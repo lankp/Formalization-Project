@@ -73,11 +73,8 @@ it produces.
 
 * `DCAG.RelativeProj.TautologicalDatum.epi_overQuotientMap`: the quotient map a morphism over
   the base pulls back is surjective. No hypothesis.
-* `DCAG.RelativeProj.TautologicalDatum.isUniversalOver_of_isEmpty` and
-  `DCAG.RelativeProj.isUniversalOver_tautologicalDatumUnit_empty`: **an unconditional
-  inhabitant of `IsUniversalOver`**, so nothing above is vacuous. It is as degenerate as the
-  inhabitant of `IsUniversal` in `ProjectiveBundle/Universal.lean` and for the same reason: a
-  scheme with a morphism to a scheme with no points has no points either.
+* `DCAG.RelativeProj.TautologicalDatum.isUniversalOver_of_isEmpty`: over a scheme with no points
+  every tautological datum is universal over the base.
 
 ## Implementation notes
 
@@ -95,67 +92,6 @@ halves of Tag 01O4's mapping-in property — existence of a classifying morphism
 uniqueness — are the two halves of `IsUniversal` for the base-changed datum, transported. No
 third ingredient enters, and in particular no twist and no graded-algebra computation: those are
 inside `IsUniversal`, where `Sections.lean` already records what inhabiting them costs.
-
-**`π^{-1}(T)` is spelled `CategoryTheory.Limits.pullback f π`,** the fibre product of `f` with
-the projection, and the section is `Limits.pullback.lift (𝟙 T) h`. The alternative spelling
-`𝐏(F')` is isomorphic to it over `T` by
-`DCAG.RelativeProj.projectiveBundleBaseChangeIsoFlip`, but the Chow material takes the fibre
-over a subscheme as a fibre product, so that is the spelling produced here.
-
-## What is not done
-
-**No `@[stacks 01O4]` attribute is attached, and none is claimed.** Tag 01O4 asserts the
-representability outright; every statement here carries `IsUniversalOver`, which is Tag 0B3V at
-every base change of the bundle, and whose only inhabitant is over a base with no points. What is
-proved is the *reduction* of Tag 01O4's mapping-in property to that, and the reduction is
-unconditional: `overMorphismEquivSection` and the quotient of a morphism over the base assume
-nothing.
-
-**What `IsUniversalOver` still costs, unchanged by this file.** Inhabiting it non-degenerately
-means inhabiting `TautologicalDatum.IsUniversal` for the bundle of a module of rank at least two.
-The ingredients on the side of the twist are available. The twist exists
-unconditionally (`DCAG.SymGraded.projectiveBundleTwist`, invertible by
-`DCAG.SymGraded.isInvertible_projectiveBundleTwist`), degree-one generation is a theorem
-(`DCAG.SymGraded.isGeneratedInDegreeOne_schemeSheafGradedAlgebra`), and Tag 01CG's
-sheafification assertion is proved and tagged
-(`SheafOfModules.symmetricPower_isSheafification`); see the implementation notes of
-`Sections.lean`.
-
-What stands between here and a non-degenerate inhabitant was two separate things, and the first
-of them is now settled. The *datum* exists at arbitrary rank with no hypothesis:
-`DCAG.SymGraded.nonempty_tautologicalDatum` of
-`StacksFrontier/AlgebraicGeometry/ProjectiveBundleTwists/LocalGeneration.lean`, whose fourth field
-comes from `DCAG.SymGraded.exists_local_bundleSection` there — the local generation of
-`𝒪_{𝐏(E)}(1)` by Tag 01OB's sections from the base that
-`DCAG.SymGraded.exists_tautologicalDatum_of_exists_bundleSection` of
-`StacksFrontier/AlgebraicGeometry/ProjectiveBundleTwists/Epi.lean` had reduced the clause to.
-
-What remains is the second and much the larger: `IsUniversal` itself, the mapping-in half of Tag
-01O4, i.e. producing a morphism *into* the bundle from an invertible quotient. Nothing in the twist
-material bears on that; `DCAG.AlgebraicGeometry.ProjRepresentsF1.F1Representation`, which states
-it at the graded-algebra level, has no term in this repository either. The *absolute* mapping-in
-property is proved and tagged — `DCAG.AlgebraicGeometry.ProjDegreeOneRepresents`
-`.existsUnique_classifies`, Tag 01NA, for an arbitrary scheme and an arbitrary invertible module —
-so the relative statement is not blocked on the absolute one. Three separate things block the
-descent of 01NA to the relative setting, each recorded where it lives: the graded map
-`Sym(E) ⟶ ⨁ₙ L^{⊗n}` cannot be built from invertibility of `L` alone at this pin, because the
-tensor algebra of a sheaf of modules is a hypothesis rather than a construction (the implementation
-notes of `library/SchemeTheory/ConstructionsOfSchemes/ProjF1Dehomogenization/Basic.lean`); the local
-morphisms
-are not glued over a cover of the test scheme (`ProjF1DegreeOneChart/Relative.lean`); and
-`DCAG.AlgebraicGeometry.ProjChartCocycle.ratioOf` is not known to commute with restriction along
-an open immersion, which is what glueing over a cover of the *base* needs
-(`Constructions/RelativeProjMorphismFromSections.lean`).
-
-**The direct and the base-changed description of the classified quotient are not identified
-here.** `TautologicalDatum.overQuotient` is `h^*𝒪(1)` with the map pulled back along `h`
-directly, whereas `classifies_classifyingMorphismOver` states the normalisation through the
-base-changed datum on `𝐏(F')`. The two agree — the comparison is
-`Scheme.Modules.pullbackComp σ b` together with
-`TautologicalDatum.tautologicalBaseChangeIso_hom_comp_baseChange_univ` — but the equation is a
-pseudofunctor coherence chase that is not performed here, so `overQuotient` is used by no
-statement below; it is the honest name of the quotient a morphism over the base carries, and the
-normalisation is stated at the spelling where it is proved.
 
 ## References
 

@@ -55,7 +55,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -70,7 +69,7 @@ instance instCommShiftTensorLeft (E : D B S hS X) : (tensorLeft E).CommShift ℤ
   (smallEtaleDerivedTensorProduct B S hS X).commShift_right E
 
 /-- The tensor product of `D(𝒪_X)` is triangulated in the second variable. -/
-instance isTriangulated_tensorLeft (E : D B S hS X) : (tensorLeft E).IsTriangulated :=
+instance instIsTriangulatedTensorLeft (E : D B S hS X) : (tensorLeft E).IsTriangulated :=
   (smallEtaleDerivedTensorProduct B S hS X).exact_right E
 
 /-- The tensor product of `D(𝒪_X)` commutes with shifts in the first variable. -/
@@ -78,11 +77,11 @@ instance instCommShiftTensorRight (E : D B S hS X) : (tensorRight E).CommShift �
   (smallEtaleDerivedTensorProduct B S hS X).commShift_left E
 
 /-- The tensor product of `D(𝒪_X)` is triangulated in the first variable. -/
-instance isTriangulated_tensorRight (E : D B S hS X) : (tensorRight E).IsTriangulated :=
+instance instIsTriangulatedTensorRight (E : D B S hS X) : (tensorRight E).IsTriangulated :=
   (smallEtaleDerivedTensorProduct B S hS X).exact_left E
 
 /-- The tensor product of `D(𝒪_X)` is additive in each variable. -/
-instance monoidalPreadditive_monoidalD : MonoidalPreadditive (D B S hS X) where
+instance instMonoidalPreadditiveMonoidalD : MonoidalPreadditive (D B S hS X) where
   whiskerLeft_zero {E F G} := (tensorLeft E).map_zero F G
   zero_whiskerRight {E F G} := (tensorRight E).map_zero F G
   whiskerLeft_add {E _ _} f g := (tensorLeft E).map_add (f := f) (g := g)
@@ -99,9 +98,9 @@ local instance instMonoidalCategoryDYonedaSpace :
   Mates.monoidalD (yonedaSpace B S hS U)
 
 /-- The tensor product of `D(𝒪_X)`, for `X` represented by `U`, is additive in each variable. -/
-local instance monoidalPreadditiveDYonedaSpace :
+local instance instMonoidalPreadditiveDYonedaSpace :
     MonoidalPreadditive (D B S hS (yonedaSpace B S hS U)) :=
-  monoidalPreadditive_monoidalD (yonedaSpace B S hS U)
+  instMonoidalPreadditiveMonoidalD (yonedaSpace B S hS U)
 
 /-- The object of `D(𝒪_X)`, for `X = Spec R`, given by an `R`-module in degree zero.  An
 abbreviation, so that the additivity of the composite applies. -/
@@ -110,7 +109,7 @@ abbrev moduleObj : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) �
   representedAffineAssociated B S hS U ⋙ DerivedCategory.singleFunctor _ 0
 
 /-- The functor `moduleObj` is additive. -/
-instance additive_moduleObj : (moduleObj U).Additive :=
+instance instAdditiveModuleObj : (moduleObj U).Additive :=
   inferInstanceAs
     (representedAffineAssociated B S hS U ⋙ DerivedCategory.singleFunctor _ 0).Additive
 
@@ -143,8 +142,8 @@ theorem exists_unitPowMap_comp_moduleObj_eq_zero
       (moduleObj U).map (ModuleCat.ofHom I.mkQ) = 0 := by
   let (Z : D B S hS (yonedaSpace B S hS U)) := instCommShiftTensorLeft _ Z
   let (Z : D B S hS (yonedaSpace B S hS U)) := instCommShiftTensorRight _ Z
-  have (Z : D B S hS (yonedaSpace B S hS U)) := isTriangulated_tensorLeft _ Z
-  have (Z : D B S hS (yonedaSpace B S hS U)) := isTriangulated_tensorRight _ Z
+  have (Z : D B S hS (yonedaSpace B S hS U)) := instIsTriangulatedTensorLeft _ Z
+  have (Z : D B S hS (yonedaSpace B S hS U)) := instIsTriangulatedTensorRight _ Z
   refine exists_unitPowMap_comp_map_mkQ_eq_zero (Q := moduleObj U) DerivedCategory.TStructure.t
     (moduleObjUnitIso U) ?_ (fun N ↦ ?_) (fun N ↦ ?_) (exists_distinguished_moduleObj U) h I hI
   · intro E F hE hF

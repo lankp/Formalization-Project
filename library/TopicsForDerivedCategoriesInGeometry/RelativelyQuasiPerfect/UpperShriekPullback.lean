@@ -38,7 +38,7 @@ natural in `G` and `B`, is an isomorphism
 * `DCAG.RelativelyQuasiPerfect.preservesCoproducts_tensorQc`: `M ⊗^L -` preserves small
   coproducts of `D_qc(X)`: up to the symmetry of `⊗^L`, it is the left adjoint `- ⊗^L M` of the
   internal Hom.
-* `DCAG.RelativelyQuasiPerfect.rhomUpper_isTriangulated`: `𝐑𝓗om(E, f^×(-))` is
+* `DCAG.RelativelyQuasiPerfect.isTriangulated_rhomUpper`: `𝐑𝓗om(E, f^×(-))` is
   triangulated, as the right adjoint of the triangulated `Rf_*(- ⊗^L E)` (Mathlib's
   `Adjunction.isTriangulated_rightAdjoint`).
 * `DCAG.RelativelyQuasiPerfect.isIso_tensorComparisonQcNatTrans_of_generator`: the
@@ -110,7 +110,6 @@ open DCAG.Duality
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -121,14 +120,14 @@ variable {X : AlgebraicSpaces B S hS}
 variable {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 
 /-- `Lf^*` on `D_qc` is triangulated. -/
-instance pullQc_isTriangulated : (pullQc f).IsTriangulated :=
+instance instIsTriangulatedPullQc : (pullQc f).IsTriangulated :=
   haveI : (pull f).IsTriangulated := isTriangulated_smallEtaleDerivedModulePullback B S hS f
   ObjectProperty.isTriangulated_lift (Dqc Y) ((Dqc X).ι ⋙ pull f) fun E ↦
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f E.obj
     E.property
 
 /-- `Rf_*` on `D_qc` is triangulated, for `f` quasi-compact and quasi-separated. -/
-instance pushQc_isTriangulated (hfqc : IsQuasiCompact B S hS f.hom)
+instance instIsTriangulatedPushQc (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) : (pushQc f hfqc hfqs).IsTriangulated :=
   ObjectProperty.isTriangulated_lift (Dqc X) ((Dqc Y).ι ⋙ push f)
     fun E ↦ AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs
@@ -176,7 +175,7 @@ def rhomUpperCommShift : (rhomUpper f hf adjY E).CommShift ℤ :=
 
 /-- `𝐑𝓗om(E, f^×(-))` is triangulated, as the right adjoint of the triangulated `Rf_*(- ⊗^L E)`
 (Mathlib's `Adjunction.isTriangulated_rightAdjoint`). -/
-theorem rhomUpper_isTriangulated :
+theorem isTriangulated_rhomUpper :
     letI := rhomUpperCommShift f hf adjY E
     (rhomUpper f hf adjY E).IsTriangulated := by
   let := rhomUpperCommShift f hf adjY E
@@ -206,7 +205,7 @@ theorem isIso_tensorComparisonQcNatTrans_of_generator (G : (Dqc X).FullSubcatego
     IsIso (tensorComparisonQcNatTrans f hf adjY E
       G) := by
   let := rhomUpperCommShift f hf adjY E
-  have := rhomUpper_isTriangulated f hf adjY E
+  have := isTriangulated_rhomUpper f hf adjY E
   have heq : ObjectProperty.ofObj (fun _ : PUnit.{u + 1} ↦ P) = ObjectProperty.singleton P := by
     ext K
     simp [ObjectProperty.ofObj_iff]

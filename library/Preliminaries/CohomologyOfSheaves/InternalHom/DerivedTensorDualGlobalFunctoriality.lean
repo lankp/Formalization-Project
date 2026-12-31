@@ -15,7 +15,6 @@ public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsNatural
 public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
 public import Preliminaries.CohomologyOnSites.Perfect.DualityPairing
 public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Effaceable
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 
 /-!

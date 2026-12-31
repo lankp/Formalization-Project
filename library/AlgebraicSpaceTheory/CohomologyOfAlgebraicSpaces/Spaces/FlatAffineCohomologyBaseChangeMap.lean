@@ -54,7 +54,6 @@ open CategoryTheory CategoryTheory.Limits
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 open DCAG.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
 
 noncomputable section

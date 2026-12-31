@@ -13,7 +13,6 @@ public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
 public import Mathlib.CategoryTheory.Sites.Descent.DescentDataPrime
 public import Mathlib.CategoryTheory.Sites.Descent.Precoverage
 public import Mathlib.CategoryTheory.Sites.PseudofunctorSheafOver
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
 public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
 public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic

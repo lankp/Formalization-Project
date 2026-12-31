@@ -103,7 +103,6 @@ open DCAG DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -137,7 +136,7 @@ theorem lem_equivalences_induced (hS' : IsNoetherianSpace S') (hf₁ : IsProperH
   ⟨h false, h true⟩
 
 /-- **Lemma 10.9**, the last sentence, by
-`DCAG.Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf_generator`. -/
+`DCAG.Equivalence.ffOrEquivOn_dqc_dbCoh_perf_generator_tfae`. -/
 theorem lem_equivalences_induced_generator (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (_hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (_hfl₂ : IsFlatHom f₂)
     (K : (Dqc (Limits.pullback f₁ f₂)).FullSubcategory) (hK : DbCoh _ K.obj)
@@ -156,7 +155,7 @@ theorem lem_equivalences_induced_generator (hS' : IsNoetherianSpace S')
     ((BaseChange.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
           hp₂.qc hp₂.qs K).IsEquivalence ↔
       IsIso (adj.unit.app G₁) ∧ IsIso (adj.counit.app G₂)) :=
-  Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf_generator f₁ f₂
+  Equivalence.ffOrEquivOn_dqc_dbCoh_perf_generator_tfae f₁ f₂
     (BaseChange.isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
     (BaseChange.isNoetherianSpace_of_isProperHom f₂ hS' hf₂) hf₁ K hK.2 h₂ hp₂ adj
     (Equivalence.isCompactAb_and_isZeroDetecting hG₁).1

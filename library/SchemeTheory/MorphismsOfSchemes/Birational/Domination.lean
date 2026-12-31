@@ -6,7 +6,6 @@ Authors: Pat Lank
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
 public import SchemeTheory.ConstructionsOfSchemes.Nagata
 public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic

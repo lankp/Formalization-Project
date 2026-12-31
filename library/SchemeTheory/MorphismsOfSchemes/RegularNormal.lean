@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
 import Preliminaries.MoreOnAlgebra.AscentAlongRegularRingHom

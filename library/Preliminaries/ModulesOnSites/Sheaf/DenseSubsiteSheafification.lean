@@ -78,8 +78,8 @@ theorem pushforwardSheafifyHom_eq (P : PresheafOfModules.{w} R.obj) :
         ((sheafPushforwardFunctor.{w} J G R).obj
           ((PresheafOfModules.sheafification.{w} (𝟙 R.obj)).obj P))).symm
       (pushforwardUnit.{w} J G R P) := by
-  rw [sheafificationAdjunction_homEquiv_eq]
-  rfl
+  exact congrArg (fun e ↦ (Equiv.symm e) (pushforwardUnit.{w} J G R P))
+    (sheafificationAdjunction_homEquiv_eq ..).symm
 
 omit [G.IsCocontinuous J K] in
 /-- `pushforwardSheafifyHom` is natural. -/

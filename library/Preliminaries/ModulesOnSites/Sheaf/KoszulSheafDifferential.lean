@@ -248,8 +248,7 @@ theorem dTotal_incl_homogeneousProdLeft (U : Cᵒᵖ) (n : ℕ) :
     norm_num
   | succ m ih =>
     intro z g hz
-    have hrhs : ∑ k : Fin (m + 1 + 1),
-          ((-1 : (toRingCat J Osharp).obj.obj U) ^ (k : ℕ) * g k) •
+    have hrhs : ∑ k : Fin (m + 1 + 1), ((-1 : (toRingCat J Osharp).obj.obj U) ^ (k : ℕ) * g k) •
             (extTotal A).incl ((m + 1 : ℕ) : ℤ)
               ((extTotal A).homogeneousProdLeft U (m + 1) fun j ↦ z (k.succAbove j)) =
         g 0 • (extTotal A).incl ((m + 1 : ℕ) : ℤ)
@@ -451,8 +450,7 @@ theorem exteriorKoszulStalkEquiv_stalkLin (n : ℕ) (x : ↥X)
           (DCAG.SheafOfModules.exteriorKoszulStalkEquiv A (n + 1) x).symm.toLinearMap) =
       Koszul.d (Koszul.seqDual fun k ↦
         TopCat.Presheaf.germ Osharp.obj (⊤ : Opens ↥X) x (Opens.mem_top x) (f k)) n := by
-    refine Module.Basis.ext (wedgeBasis ↑(TopCat.Presheaf.stalk Osharp.obj x) r (n + 1))
-      fun t ↦ ?_
+    refine Module.Basis.ext (wedgeBasis ↑(TopCat.Presheaf.stalk Osharp.obj x) r (n + 1)) fun t ↦ ?_
     have hb : (wedgeBasis ↑(TopCat.Presheaf.stalk Osharp.obj x) r (n + 1)) t =
         exteriorPower.ιMulti ↑(TopCat.Presheaf.stalk Osharp.obj x) (n + 1)
           fun j ↦ Pi.single (wedgeIndex (n + 1) t j) 1 :=

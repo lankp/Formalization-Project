@@ -300,17 +300,12 @@ $\Delta_{u_1,\ldots,u_r} = \Delta^\prime_{u_1,\ldots,u_r}$." -/
 theorem IsRefinement.exists_foldl_cutFan_eq [IsFan Δ] [IsFan Δ'] (h : IsRefinement Δ' Δ) :
     ∃ l : List M, l ≠ [] ∧ l.foldl cutFan Δ = l.foldl cutFan Δ' := by
   classical
-  have h1 (τ) : ∃ a : Finset M, τ ∈ Δ' → ∀ v, v ∈ τ ↔ ∀ m ∈ a, 0 ≤ characterPairing K m v := by
-    by_cases hτ : τ ∈ Δ'
-    · obtain ⟨-, a, ha⟩ := isRationalCone_iff.1 (IsFan.isRationalCone τ hτ)
-      exact ⟨a, fun _ ↦ ha⟩
-    · exact ⟨∅, fun h ↦ absurd h hτ⟩
-  choose a ha using h1
+  choose! a ha using fun τ (hτ : τ ∈ Δ') ↦
+    (isRationalCone_iff.1 (IsFan.isRationalCone τ hτ)).2
   let A := insert 0 ((IsFan.finite (Δ := Δ')).toFinset.biUnion a)
   have hA (τ) (hτ : τ ∈ Δ') (m) (hm : m ∈ a τ) : m ∈ A.toList := Finset.mem_toList.2
     (Finset.mem_insert_of_mem (Finset.mem_biUnion.2 ⟨τ, by simpa using hτ, hm⟩))
-  refine ⟨A.toList, List.ne_nil_of_mem (Finset.mem_toList.2 (Finset.mem_insert_self _ _)),
-    Set.Subset.antisymm (fun ρ hρ ↦ ?_) fun ρ hρ ↦ ?_⟩
+  refine ⟨A.toList, by simp [A], Set.Subset.antisymm (fun ρ hρ ↦ ?_) fun ρ hρ ↦ ?_⟩
   · obtain ⟨σ, hσ, s, hs⟩ := (mem_foldl_cutFan A.nodup_toList).1 hρ
     obtain ⟨τ, hτ, hle, hρτ⟩ := h.exists_ge hσ ha hA hs
     exact (mem_foldl_cutFan A.nodup_toList).2 ⟨τ, hτ, s, fun v ↦
@@ -328,9 +323,7 @@ theorem IsRefinement.exists_foldl_cutFan_eq [IsFan Δ] [IsFan Δ'] (h : IsRefine
     · have h3 := hv' u (hA τ hτ u hu)
       by_cases h2 : s u = 1
       · simpa [h2] using h3
-      · simp only [hu, h2, ne_eq, not_false_eq_true, and_self, ite_true,
-          mem_signedHalfSpace_zero] at h3
-        exact h3.ge
+      · exact (mem_signedHalfSpace_zero.1 (by simpa [hu, h2] using h3)).ge
     · have h3 := hv' u hu
       dsimp only at h3
       split_ifs at h3 with h2

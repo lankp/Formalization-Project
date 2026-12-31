@@ -133,11 +133,10 @@ summand. -/
 theorem associatedGradedMap_X_eq (f : Fin c → R) (i : Fin c) :
     associatedGradedMap f (MvPolynomial.X i)
       = DirectSum.lof (qrRbar f) ℕ (fun n => Tcomp R f n) 1 (generatorClass f i) := by
-  rw [associatedGradedMap_X, imgTargetLin_eq_gradedClass,
-    gradedClass_congr f (show qrMdeg (Finsupp.single i 1) = 1 by
-      simp [qrMdeg, Finsupp.single_apply]) _ ⟨f i, mem_JpowM_one f i⟩
-      (by simp [fpow, Finsupp.single_apply])]
-  rfl
+  rw [associatedGradedMap_X, imgTargetLin_eq_gradedClass]
+  exact gradedClass_congr f (show qrMdeg (Finsupp.single i 1) = 1 by
+    simp [qrMdeg, Finsupp.single_apply]) _ ⟨f i, mem_JpowM_one f i⟩
+    (by simp [fpow, Finsupp.single_apply])
 
 /-- The scalar `a mod J` acts on the generator class `f̄ᵢ` as the class of `a · f i`. -/
 theorem smul_generatorClass (f : Fin c → R) (a : R) (i : Fin c)
@@ -147,8 +146,7 @@ theorem smul_generatorClass (f : Fin c → R) (a : R) (i : Fin c)
   have h : (Ideal.Quotient.mk (Jid f) a) • generatorClass f i = a • generatorClass f i := by
     rw [show (Ideal.Quotient.mk (Jid f) a) = a • (1 : qrRbar f) by
       simp [Algebra.smul_def, Ideal.Quotient.algebraMap_eq], smul_assoc, one_smul]
-  rw [h, generatorClass, ← Submodule.mkQ_apply, ← Submodule.mkQ_apply, ← map_smul]
-  rfl
+  exact h.trans (map_smul (Submodule.mkQ _) a _).symm
 
 /-- **The classes of the generators span `J/J²` over `R/J`**, for any finite sequence: an element
 of `J` is a combination `∑ᵢ aᵢ f i`, and its class is the matching combination of the classes. -/

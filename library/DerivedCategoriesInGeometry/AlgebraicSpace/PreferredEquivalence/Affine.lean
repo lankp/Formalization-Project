@@ -91,8 +91,8 @@ theorem powerTorsionStandardTStructure_le_zero_eq_coprod
     (powerTorsionStandardTStructure A _ (Ideal.fg_span_range f)).le 0 = tK.le 0 := by
   let t := powerTorsionStandardTStructure A _ (Ideal.fg_span_range f)
   have hle : tK.le 0 ≤ t.le 0 := by
-    have := TStructure.le_isTriangulatedClosed₂ t 0
-    have (J : Type u) := TStructure.le_isClosedUnderColimitsOfShape t 0 (Discrete J)
+    have := TStructure.isTriangulatedClosed₂_le t 0
+    have (J : Type u) := TStructure.isClosedUnderColimitsOfShape_le t 0 (Discrete J)
     rw [htK]
     refine Coprod.le ?_
     intro X hX
@@ -102,7 +102,7 @@ theorem powerTorsionStandardTStructure_le_zero_eq_coprod
   refine le_antisymm (fun F hF ↦ ?_) hle
   obtain ⟨X, Y, hX, hY, g, p, q, hT⟩ := tK.exists_triangle_zero_one F
   have hY₀ : t.le 0 Y := by
-    have := TStructure.le_isTriangulatedClosed₂ t 0
+    have := TStructure.isTriangulatedClosed₂_le t 0
     exact (t.le 0).ext_of_isTriangulatedClosed₂ _ (rot_of_distTriang _ hT) hF
       (t.le_monotone (by lia) _ (t.le_shift 0 1 (-1) (by lia) _ (hle _ hX)))
   have hYz : IsZero Y := isZero_of_forall_supportedKoszul_shift_hom_eq_zero f hY₀

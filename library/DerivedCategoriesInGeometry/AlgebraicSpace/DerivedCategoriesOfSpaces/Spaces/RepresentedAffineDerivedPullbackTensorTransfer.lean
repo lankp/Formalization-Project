@@ -38,8 +38,6 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace DCAG.Generic
 
 /-- The transfer of Stacks 0DKH along Stacks 07A4, for arbitrary morphisms: the compatibility `hD`

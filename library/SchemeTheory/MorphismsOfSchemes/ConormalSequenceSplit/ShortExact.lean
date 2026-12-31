@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ConormalSequenceSplit/ShortExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules;
+proofs.
 -/
 module
 
@@ -52,12 +53,11 @@ every point, the splitting of its second arrow over such a neighbourhood being i
 
 Exactness at the middle term and surjectivity on the right are already known for every
 immersion, by `DCAG.ConormalSequenceRight.conormalShortComplex_exact` and
-`DCAG.ConormalSequenceRight.epi_conormalShortComplex_g`, and splitness of the second arrow is
-`DCAG.ConormalSequenceSplit.isSplitEpi_differentialsMapOver_of_retraction`. What the left
+`DCAG.ConormalSequenceRight.epi_conormalShortComplex_g`, and the second arrow is split by the left
+inverse. What the left
 inverse is needed for is **injectivity of the first arrow**, and that is the content below.
 
-Injectivity is checked on stalks, in the model of
-`DCAG.ConormalSequenceRight.conormalShortComplex_shortExact_of_formallySmooth`: write
+Injectivity is checked on stalks: write
 `W = i.coborderRange` for the coborder neighbourhood, `j = i.liftCoborder : Z ⟶ W` for the closed
 factor and `q = ι ≫ p : W ⟶ S`, and at a point `z` of `Z` put `A = 𝒪_{W, j z}`, `C = 𝒪_{Z, z}`
 and `R = 𝒪_{S, q (j z)}`, a tower `R ⟶ A ⟶ C` whose second map is surjective. Under the
@@ -88,21 +88,15 @@ results is global.
 
 [Stacks, Tag 0474] states its hypothesis and conclusion as *"(locally) has a left inverse"* and
 *"(locally) split exact"*. Under the local hypothesis the sequence is proved **short exact**,
-which is more than the source claims there, its second arrow is proved **split over a
-neighbourhood of every point** by
-`DCAG.ConormalSequenceSplit.forall_exists_isSplitEpi_restrict_of_localRetraction`, and the two
-combine into a `CategoryTheory.ShortComplex.Splitting` of the sequence **restricted to such a
-neighbourhood**. The combination needs the restriction of the sequence along an open immersion to
-be known short exact, which is
+which is more than the source claims there, its second arrow is **split over a neighbourhood of
+every point**, and the two combine into a `CategoryTheory.ShortComplex.Splitting` of the sequence
+**restricted to such a neighbourhood**. The combination needs the restriction of the sequence along
+an open immersion to be known short exact, which is
 `AlgebraicGeometry.Scheme.Modules.shortExact_map_restrictFunctor`: restriction along an open
 immersion is a left adjoint and preserves finite limits, hence is exact.
 
-Restriction is spelled `AlgebraicGeometry.Scheme.Modules.restrictFunctor V.ι` rather than
-`AlgebraicGeometry.Scheme.Modules.pullback V.ι`, matching
-`AlgebraicGeometry.Scheme.Modules.exists_nonempty_splitting_restrict`, the library's other local
-splitting statement; the two functors are naturally isomorphic and the splitness of the second
-arrow is carried between them by
-`DCAG.ConormalSequenceSplit.isSplitEpi_differentialsMapOver_restrictFunctor_of_localRetraction`.
+Restriction is `AlgebraicGeometry.Scheme.Modules.restrictFunctor V.ι`, which is naturally isomorphic
+to `AlgebraicGeometry.Scheme.Modules.pullback V.ι`.
 
 ## References
 
@@ -227,69 +221,35 @@ theorem mono_conormalDifferential_of_stalkSection {Z X S : Scheme.{u}} (i : Z �
           (i.coborderRange.ι ≫ p).stalkMap (i.liftCoborder.base z)) :
     Mono (conormalDifferential i p) := by
   classical
-  set q : i.coborderRange.toScheme ⟶ S := i.coborderRange.ι ≫ p with hqdef
-  have key : ∀ z : Z, Function.Injective ((stalkAb Z z).map (conormalDifferential i p)) := by
-    intro z
-    -- the tower of local rings at `z`
-    let A : Type u :=
-      ToType ((i.coborderRange.toScheme).presheaf.stalk (i.liftCoborder.base z))
-    let C : Type u := ToType (Z.presheaf.stalk z)
-    let R : Type u := ToType (S.presheaf.stalk (q.base (i.liftCoborder.base z)))
-    let : Algebra R A := algebraStalkMap q (i.liftCoborder.base z)
-    let : Algebra A C := (i.liftCoborder.stalkMap z).hom.toAlgebra
-    let : Algebra R C := algebraStalkMap (i.liftCoborder ≫ q) z
-    let : IsScalarTower R A C := Scheme.Hom.isScalarTower_stalkMap i.liftCoborder q z
-    -- the algebraic input: `kerCotangentToTensor` is injective
-    obtain ⟨σ, hσ, hσR⟩ := hsec z
-    have hinj : Function.Injective (KaehlerDifferential.kerCotangentToTensor R A C) :=
-      injective_kerCotangentToTensor_of_section σ.hom
-        (CommRingCat.hom_ext_iff.mp hσR) (CommRingCat.hom_ext_iff.mp hσ)
-    -- the identifications of the three stalks
-    obtain ⟨eL, heL⟩ := exists_conormalSheafStalkCotangentEquiv i z
-    obtain ⟨eM, heMgerm, -⟩ :=
-      Scheme.Hom.exists_relativeDifferentialsPullbackStalkEquiv i.liftCoborder q z
-    have hψ : Function.Bijective
-        ((stalkAb Z z).map (coborderPullbackDifferentialsIso i p).hom) :=
-      ConcreteCategory.bijective_of_isIso
-        ((stalkAb Z z).mapIso (coborderPullbackDifferentialsIso i p)).hom
-    -- the first arrow on the conormal class of a section of the ideal sheaf
-    have hcgerm : ∀ (V : Opens i.coborderRange.toScheme)
-        (hz : i.liftCoborder.base z ∈ V)
-        (s : (idealPresheaf (definingIdealOfHom i.liftCoborder)).obj (op V)),
-        (stalkAb Z z).map (conormalDifferential i p)
-            (TopCat.Presheaf.germ (C := Ab.{u}) (conormalRetyped i).presheaf
-            (i.liftCoborder ⁻¹ᵁ V) z hz
-            (((modulePullbackPushforwardAdjunction i.liftCoborder.toLRSHom.toShHom).unit.app
-              ((definingIdeal i).toSheafOfModules)).val.app (op V) s)) =
-          (stalkAb Z z).map (coborderPullbackDifferentialsIso i p).hom
-            (TopCat.Presheaf.germ (C := Ab.{u})
-            ((Scheme.Modules.pullback i.liftCoborder).obj
-              (Scheme.Hom.relativeDifferentials q)).val.presheaf (i.liftCoborder ⁻¹ᵁ V) z hz
-            (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
-              (Scheme.Hom.relativeDifferentials q)).val.app (op V)
-              ((Scheme.Hom.universalRelativeDerivation q).d s.1))) := by
-      intro V hz s
-      refine Eq.trans (stalkAb_map_germ (conormalDifferential i p) z
-        (i.liftCoborder ⁻¹ᵁ V) hz _) ?_
-      refine Eq.trans (congrArg (TopCat.Presheaf.germ (C := Ab.{u})
-        ((Scheme.Modules.pullback i).obj (Scheme.Hom.relativeDifferentials p)).val.presheaf
-        (i.liftCoborder ⁻¹ᵁ V) z hz)
-        (congrArg (fun m => (m.val.app (op V)).hom s)
-          (conormalComparison_comp_conormalDifferential i p))) ?_
-      exact (stalkAb_map_germ (coborderPullbackDifferentialsIso i p).hom z
-        (i.liftCoborder ⁻¹ᵁ V) hz _).symm
-    intro x₁ x₂ hx
-    obtain ⟨V₁, hz₁, s₁, rfl⟩ := exists_germ_unit_eq i z x₁
-    obtain ⟨V₂, hz₂, s₂, rfl⟩ := exists_germ_unit_eq i z x₂
-    have hx' := (hcgerm V₁ hz₁ s₁).symm.trans (hx.trans (hcgerm V₂ hz₂ s₂))
-    have h2 := congrArg eM (hψ.1 hx')
-    refine eL.injective (Eq.trans (heL V₁ hz₁ s₁) (Eq.trans (hinj ?_) (heL V₂ hz₂ s₂).symm))
-    refine Eq.trans (KaehlerDifferential.kerCotangentToTensor_toCotangent R A C _)
-      (Eq.trans ?_ (KaehlerDifferential.kerCotangentToTensor_toCotangent R A C _).symm)
-    exact (heMgerm V₁ hz₁ s₁.1).symm.trans (h2.trans (heMgerm V₂ hz₂ s₂.1))
-  exact (SheafOfModules.toSheaf Z.ringCatSheaf).mono_of_mono_map
-    ((TopCat.Presheaf.mono_iff_stalk_mono _).2 fun z =>
-      (AddCommGrpCat.mono_iff_injective _).2 (key z))
+  let q : i.coborderRange.toScheme ⟶ S := i.coborderRange.ι ≫ p
+  refine (SheafOfModules.toSheaf Z.ringCatSheaf).mono_of_mono_map
+    ((TopCat.Presheaf.mono_iff_stalk_mono _).2 fun z ↦ (AddCommGrpCat.mono_iff_injective _).2 ?_)
+  let A : Type u := ToType (i.coborderRange.toScheme.presheaf.stalk (i.liftCoborder.base z))
+  let C : Type u := ToType (Z.presheaf.stalk z)
+  let R : Type u := ToType (S.presheaf.stalk (q.base (i.liftCoborder.base z)))
+  let : Algebra R A := algebraStalkMap q (i.liftCoborder.base z)
+  let : Algebra A C := (i.liftCoborder.stalkMap z).hom.toAlgebra
+  let : Algebra R C := algebraStalkMap (i.liftCoborder ≫ q) z
+  let : IsScalarTower R A C := Scheme.Hom.isScalarTower_stalkMap i.liftCoborder q z
+  obtain ⟨σ, hσ, hσR⟩ := hsec z
+  have hinj := injective_kerCotangentToTensor_of_section (R := R) (A := A) (C := C) σ.hom
+    (CommRingCat.hom_ext_iff.mp hσR) (CommRingCat.hom_ext_iff.mp hσ)
+  obtain ⟨eL, heL⟩ := exists_conormalSheafStalkCotangentEquiv i z
+  obtain ⟨eM, heMgerm, -⟩ :=
+    Scheme.Hom.exists_relativeDifferentialsPullbackStalkEquiv i.liftCoborder q z
+  have hcgerm (V hz s) := stalkAb_map_germ_unit i (coborderPullbackDifferentialsIso i p)
+    (conormalDifferential i p) z V hz s (congrArg (fun m ↦ (m.val.app (op V)).hom s)
+      (conormalComparison_comp_conormalDifferential i p))
+  intro x₁ x₂ hx
+  obtain ⟨V₁, hz₁, s₁, rfl⟩ := exists_germ_unit_eq i z x₁
+  obtain ⟨V₂, hz₂, s₂, rfl⟩ := exists_germ_unit_eq i z x₂
+  have h2 := congrArg eM ((ConcreteCategory.bijective_of_isIso ((stalkAb Z z).mapIso
+    (coborderPullbackDifferentialsIso i p)).hom).1
+      ((hcgerm V₁ hz₁ s₁).symm.trans (hx.trans (hcgerm V₂ hz₂ s₂))))
+  refine eL.injective (Eq.trans (heL V₁ hz₁ s₁) (Eq.trans (hinj ?_) (heL V₂ hz₂ s₂).symm))
+  refine Eq.trans (KaehlerDifferential.kerCotangentToTensor_toCotangent R A C _)
+    (Eq.trans ?_ (KaehlerDifferential.kerCotangentToTensor_toCotangent R A C _).symm)
+  exact (heMgerm V₁ hz₁ s₁.1).symm.trans (h2.trans (heMgerm V₂ hz₂ s₂.1))
 
 /-- **A left inverse makes the first arrow of the conormal sequence a monomorphism.** If
 `g : X ⟶ Z` is a left inverse of the immersion `i : Z ⟶ X` over `S`, then

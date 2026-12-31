@@ -28,7 +28,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
 public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionColimits
 public import Preliminaries.ModulesOnSites.Tensor
 public import Preliminaries.ModulesOnSites.Topologies.GlobalPresentationComparison
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
 public import SchemeTheory.Descent.BigSiteColimits.AffineCechSheafCondition
 public import SchemeTheory.Descent.BigSiteColimits.AffineCokernelDescent

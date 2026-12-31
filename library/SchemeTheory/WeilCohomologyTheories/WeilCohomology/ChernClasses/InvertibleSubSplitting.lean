@@ -44,9 +44,8 @@ projective bundle formula, which is condition (4).
 On `P = 𝐏(ℰ^∨)` the tautological sequence is `0 ⟶ 𝓖 ⟶ p^*(ℰ^∨) ⟶ 𝒪_P(1) ⟶ 0` with `𝓖` of rank
 `r + 1`. Dualizing it gives `0 ⟶ 𝒪_P(1)^∨ ⟶ (p^*(ℰ^∨))^∨ ⟶ 𝓖^∨ ⟶ 0`, and
 `(p^*(ℰ^∨))^∨ ≅ p^*ℰ`: pullback commutes with the dual of a finite locally free module
-(`DCAG.FundamentalGroup.pullbackDualSheafIso`) and a finite locally free module is reflexive
-(`DCAG.FundamentalGroup.ExtendedEtale.isReflexive_of_isFiniteLocallyFree'`). So `ℒ := 𝒪_P(1)^∨`
-is an invertible submodule of `p^*ℰ` with `ℰ' := 𝓖^∨` as quotient, of rank `r + 1`.
+(`DCAG.FundamentalGroup.pullbackDualSheafIso`) and a finite locally free module is reflexive. So `ℒ
+:= 𝒪_P(1)^∨` is an invertible submodule of `p^*ℰ` with `ℰ' := 𝓖^∨` as quotient, of rank `r + 1`.
 
 For `ℱ` the same module is used. Dualizing the given sequence on `X` and pulling back along the
 flat `p` gives `0 ⟶ p^*(𝒢^∨) ⟶ p^*(ℱ^∨) ⟶ p^*(ℰ^∨) ⟶ 0`, so the composite
@@ -57,21 +56,8 @@ flat `p` gives `0 ⟶ p^*(𝒢^∨) ⟶ p^*(ℱ^∨) ⟶ p^*(ℰ^∨) ⟶ 0`, so
 `ℱ' := 𝒦^∨`; so `ℱ/ℒ` is obtained as the dual of a **kernel** and never as a cokernel, which is
 what makes its local freeness available.
 
-Finally `𝒦` is the kernel of a composite, so `CategoryTheory.shortExact_kernelComp` gives
+Finally `𝒦` is the kernel of a composite, which gives
 `0 ⟶ p^*(𝒢^∨) ⟶ 𝒦 ⟶ 𝓖 ⟶ 0`; dualizing that is `0 ⟶ ℰ' ⟶ ℱ' ⟶ p^*𝒢 ⟶ 0`, the third sequence.
-
-## Why the ranks are constant
-
-The source states this step for modules of constant rank, and so does this file. The field of
-`ChernSituation` that it replaces asked only that `ℱ` and `𝒢` be finite locally free while still
-demanding a *constant* rank of `ℱ/ℒ`, and that is not satisfiable: over an `X` with two open and
-closed pieces on which `ℱ` has ranks `5` and `17` the quotient has ranks `4` and `16`, and one
-cannot escape by choosing `p` to meet one piece only, because condition (2) makes
-`A(X) = A(U) × A(V)` and so destroys injectivity of `p^*`. A field that cannot be inhabited makes
-every theorem over it vacuous, which is worse than an unproved hypothesis because no check of the
-axioms used detects it. The sole consumer,
-`DCAG.WeilCohomology.ChernSituation.chernSeries_mul_of_shortExact`, has all three ranks
-constant in hand, so nothing downstream is lost.
 
 ## References
 

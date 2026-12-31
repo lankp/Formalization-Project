@@ -171,16 +171,13 @@ private lemma depth_localizedModule_eq_of_bijective {A B : Type*} [CommRing A] [
     algebraMapSubmonoid_primeCompl hbij q
   set E : Localization.AtPrime p ≃+* Localization.AtPrime q :=
     IsLocalization.ringEquivOfRingEquiv (Localization.AtPrime p) (Localization.AtPrime q) e
-      hmapmon with
-    hEdef
+      hmapmon with hEdef
   let : Algebra (Localization.AtPrime p) (Localization.AtPrime q) :=
     (E : Localization.AtPrime p →+* Localization.AtPrime q).toAlgebra
   let : Module (Localization.AtPrime p) (LocalizedModule q.primeCompl X) :=
     Module.compHom _ (E : Localization.AtPrime p →+* Localization.AtPrime q)
-  have htower :
-    IsScalarTower (Localization.AtPrime p) (Localization.AtPrime q)
-      (LocalizedModule q.primeCompl X) :=
-    ⟨fun a b x ↦ mul_smul (E a) b x⟩
+  have htower : IsScalarTower (Localization.AtPrime p) (Localization.AtPrime q)
+      (LocalizedModule q.primeCompl X) := ⟨fun a b x ↦ mul_smul (E a) b x⟩
   have hE (a : A) : E (algebraMap A (Localization.AtPrime p) a) =
       algebraMap B (Localization.AtPrime q) (algebraMap A B a) := by simp [hEdef, he]
   have htower2 : IsScalarTower A (Localization.AtPrime p) (LocalizedModule q.primeCompl X) :=
@@ -188,21 +185,16 @@ private lemma depth_localizedModule_eq_of_bijective {A B : Type*} [CommRing A] [
       change E (a • r) • x = a • (E r • x)
       rw [Algebra.smul_def, map_mul, mul_smul, hE, IsScalarTower.algebraMap_smul,
         IsScalarTower.algebraMap_smul]⟩
-  have hbijE :
-    Function.Surjective (algebraMap (Localization.AtPrime p) (Localization.AtPrime q)) :=
-    E.surjective
   have := isLocalizedModule_restrictScalars hbij X q
-  have Ψ :
-    LocalizedModule p.primeCompl X ≃ₗ[Localization.AtPrime p] LocalizedModule q.primeCompl X :=
-    (IsLocalizedModule.isBaseChange p.primeCompl (Localization.AtPrime p)
-          (LocalizedModule.mkLinearMap p.primeCompl X)).equiv.symm.trans
+  have Ψ := (IsLocalizedModule.isBaseChange p.primeCompl (Localization.AtPrime p)
+    (LocalizedModule.mkLinearMap p.primeCompl X)).equiv.symm.trans
       (IsLocalizedModule.isBaseChange p.primeCompl (Localization.AtPrime p)
-          ((LocalizedModule.mkLinearMap q.primeCompl X).restrictScalars A)).equiv
-  constructor
-  · rw [Module.depth_eq_depth_of_linearEquiv _ Ψ, Module.depth_eq_depth_map_algebraMap hbijE]
-    exact congrArg (Module.depth _ · _) (IsLocalRing.map_ringEquiv_maximalIdeal E)
-  · rw [Module.supportDim_eq_of_equiv Ψ]
-    exact supportDim_eq_of_bijective_algebraMap E.bijective _
+        ((LocalizedModule.mkLinearMap q.primeCompl X).restrictScalars A)).equiv
+  refine ⟨?_, (Module.supportDim_eq_of_equiv Ψ).trans
+    (supportDim_eq_of_bijective_algebraMap E.bijective _)⟩
+  rw [Module.depth_eq_depth_of_linearEquiv _ Ψ,
+    Module.depth_eq_depth_map_algebraMap (B := Localization.AtPrime q) E.surjective]
+  exact congrArg (Module.depth _ · _) (IsLocalRing.map_ringEquiv_maximalIdeal E)
 
 /-- Cohen–Macaulayness is unchanged by restriction of scalars along a bijective algebra map. -/
 private lemma isCohenMacaulay_of_bijective_algebraMap {A B : Type*} [CommRing A] [CommRing B]

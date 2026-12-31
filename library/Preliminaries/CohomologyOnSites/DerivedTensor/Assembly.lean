@@ -99,11 +99,27 @@ def toTensorCurried :
       simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp] at h
       exact h)
 
+/-- The components of `toTensorCurried X` are the maps `toTensor X K L`. -/
 @[simp]
 theorem toTensorCurried_app_app
     (K L : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
     ((toTensorCurried X).app K).app L = toTensor X K L :=
   rfl
+
+/-- The comparison `toTensor` is natural in both complexes, for the map of total complexes that the
+interface uses. -/
+theorem toTensor_naturality_mapBifunctorMapReg {K K' L L' : CochainComplex
+      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    (f : K ⟶ K') (g : L ⟶ L') :
+    ((derivedTensorBifunctor X).map (DerivedCategory.Q.map f)).app (DerivedCategory.Q.obj L) ≫
+        ((derivedTensorBifunctor X).obj (DerivedCategory.Q.obj K')).map (DerivedCategory.Q.map g) ≫
+        toTensor X K' L' =
+      toTensor X K L ≫ DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMapReg f g
+        (DCAG.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) := by
+  refine (toTensor_naturality X f g).trans ?_
+  congr 2
+  exact HomologicalComplex.mapBifunctorMap_eq_map₂_comp
+    (DCAG.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ) f g
 
 /-- The derived tensor product assembled from the given shift coherence, exactness and
 commutation of the canonical map with the shifts, with its canonical natural map to the total
@@ -121,33 +137,17 @@ def derivedTensorProductOfExact
   { tensor := derivedTensorBifunctor X
     comparison := fun K L _ hL ↦
       @asIso _ _ _ _ _ (isIso_toTensor_of_kFlat_right X K L hL)
-    comparison_naturality := fun f g _ _ _ _ ↦ by
-      refine (toTensor_naturality X f g).trans ?_
-      congr 2
-      exact HomologicalComplex.mapBifunctorMap_eq_map₂_comp
-        (DCAG.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ) f g
+    comparison_naturality := fun f g _ _ _ _ ↦ toTensor_naturality_mapBifunctorMapReg X f g
     comparisonRight := fun K L hL ↦
       @asIso _ _ _ _ _ (isIso_toTensor_of_kFlat_right X K L hL)
-    comparisonRight_naturality := fun f g _ _ ↦ by
-      refine (toTensor_naturality X f g).trans ?_
-      congr 2
-      exact HomologicalComplex.mapBifunctorMap_eq_map₂_comp
-        (DCAG.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ) f g
+    comparisonRight_naturality := fun f g _ _ ↦ toTensor_naturality_mapBifunctorMapReg X f g
     comparisonRight_eq_comparison := fun _ _ _ _ ↦ rfl
     comparisonLeft := fun K L hK ↦
       @asIso _ _ _ _ _ (isIso_toTensor_of_kFlat_left X K L hK)
-    comparisonLeft_naturality := fun f g _ _ ↦ by
-      refine (toTensor_naturality X f g).trans ?_
-      congr 2
-      exact HomologicalComplex.mapBifunctorMap_eq_map₂_comp
-        (DCAG.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ) f g
+    comparisonLeft_naturality := fun f g _ _ ↦ toTensor_naturality_mapBifunctorMapReg X f g
     comparisonLeft_eq_comparison := fun _ _ _ _ ↦ rfl
     toTensor := toTensor X
-    toTensor_naturality := fun f g ↦ by
-      refine (toTensor_naturality X f g).trans ?_
-      congr 2
-      exact HomologicalComplex.mapBifunctorMap_eq_map₂_comp
-        (DCAG.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ) f g
+    toTensor_naturality := fun f g ↦ toTensor_naturality_mapBifunctorMapReg X f g
     toTensor_eq_comparisonRight := fun _ _ _ ↦ rfl
     toTensor_eq_comparisonLeft := fun _ _ _ ↦ rfl
     commShift₂ := hcs

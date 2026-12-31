@@ -64,18 +64,13 @@ comparison of models is needed anywhere below.
 product is canonical in the statements below: the ring-level one is the structure
 `CochainComplex.DerivedTensor.DerivedTensorProduct 𝒪_{W,z}` that the Mittag--Leffler and
 completion theorem consumes, and the sheaf-level one is an arbitrary bifunctor `T` on
-`D(𝒪_W)` — the shape in which [Stacks, Tag 06YU] supplies it, and the shape
-`AlgebraicGeometry.SheafOfModules.hasTorAmplitudeIn_iff_forall_stalk` already takes it. The
-isomorphism
+`D(𝒪_W)` — the shape in which [Stacks, Tag 06YU] supplies it. The isomorphism
 
 `((T.obj E).obj F)_z ≅ E_z ⊗ᴸ_{𝒪_{W,z}} F_z`
 
 between the stalk of the sheaf-level derived tensor product and the ring-level one is therefore
 a hypothesis, the derived form of [Stacks, Tag 01CB]; it is quantified over both of its
-arguments and mentions no interval, no vanishing and no particular complex. It is the same
-hypothesis `AlgebraicGeometry.SheafOfModules.hasTorAmplitudeIn_iff_forall_stalk` carries, with
-the stalk-level bifunctor pinned to the one of the `DerivedTensorProduct` structure rather than
-left arbitrary.
+arguments and mentions no interval, no vanishing and no particular complex.
 
 *How much of that hypothesis is genuinely needed.* Only its underived form. If `P` is a K-flat
 complex of `𝒪_W`-modules and `Tot` computes the sheaf-level derived tensor product of `P` with

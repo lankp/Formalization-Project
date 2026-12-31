@@ -75,13 +75,12 @@ namespace DCAG.Mates
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `𝒪_X` as an object of `D_qc(X)` (the value of Lemma 2.13 at `X`). -/
 def structureQc (X : Sp B S hS) : dqcPullPushData.obj X :=
-  ⟨IntegralTransform.structureObj X.obj, IntegralTransform.Dqc_structureObj X.obj⟩
+  ⟨IntegralTransform.structureObj X.obj, IntegralTransform.dqc_structureObj X.obj⟩
 
 /-- The object of `D(𝒪_X)` underlying the structure sheaf as an object of `D_qc(X)` is the structure
 sheaf `𝒪_X` in degree `0`. -/

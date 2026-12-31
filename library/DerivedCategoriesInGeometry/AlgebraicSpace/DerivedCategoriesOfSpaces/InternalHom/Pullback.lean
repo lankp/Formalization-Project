@@ -76,7 +76,6 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS}
@@ -131,7 +130,7 @@ theorem isIso_qcHomPullbackMap_of_perf
     (E G : (Dqc X).FullSubcategory) (hE : Perf X E.obj) :
     IsIso (qcHomPullbackMap f adjX adjY E G) :=
   isIso_qcHomPullbackMap_of_isIso f adjX adjY E G
-    (sheafHomObj_mem_Dqc_of_perfect hE G.property)
+    (dqc_sheafHomObj_of_perf hE G.property)
       (AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect f E.obj hE
       G.obj)
 

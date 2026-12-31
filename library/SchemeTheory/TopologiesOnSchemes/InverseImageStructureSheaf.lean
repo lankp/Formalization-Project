@@ -28,8 +28,6 @@ relative Tor dimension are conditions of this kind.
 
 * `AlgebraicGeometry.Scheme.Hom.inverseImageStructureSheaf` is `f⁻¹𝒪_Y`, a sheaf of commutative
   rings on `X`.
-* `AlgebraicGeometry.Scheme.Hom.inverseImageRingCatSheaf` is `f⁻¹𝒪_Y` with commutativity
-  forgotten, the sheaf of rings over which sheaves of `f⁻¹𝒪_Y`-modules are taken.
 
 ## Implementation notes
 
@@ -43,14 +41,6 @@ Nothing about the structure map is reconstructed: `AlgebraicGeometry.inverseImag
 the adjunct of `f.c`, and `inverseImageRingCatSheafMap` is its image under `sheafCompose` of the
 forgetful functor to rings, which is exactly the shape
 `SheafOfModules.restrictScalars` consumes.
-
-The target of `inverseImageRingCatSheafMap` is `AlgebraicGeometry.Scheme.ringCatSheaf`, Mathlib's
-sheaf of rings of a scheme, so that the category of `𝒪_X`-modules it restricts from is
-`AlgebraicGeometry.Scheme.Modules`.  That spelling and the `ringSheaf` of the Zariski ringed site
-of `X` have the same underlying presheaf and a `Prop`-valued sheaf condition, so they agree
-however the sheaf condition was produced and no bridge isomorphism is needed; the same
-observation is recorded for the other ringed-site structure of the tree as
-`DCAG.CategoryTheory.RingedSite.ringSheaf_ofScheme`.
 
 The sheaf of rings is called `inverseImageRingCatSheaf`, after
 `AlgebraicGeometry.Scheme.ringCatSheaf`, because the name `inverseImageRingSheaf` is taken in this

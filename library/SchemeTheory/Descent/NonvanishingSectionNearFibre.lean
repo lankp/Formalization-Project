@@ -7,7 +7,6 @@ this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
 public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.Basic
 public import SchemeTheory.MoreOnFlatness.PureModules.Purity

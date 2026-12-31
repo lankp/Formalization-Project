@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.Divisors.GenericFunctions.GenericPoints
@@ -167,8 +166,8 @@ private theorem exists_spec_hom [IsNormal Y] {h : Y ⟶ W} (hh : IsBirational h)
         W.presheaf.stalkSpecializes (specializes_of_eq hη) ≫ h.stalkMap _ =
           Y.presheaf.stalkSpecializes (Y.componentGenericPoint_specializes y) :=
       CommRingCat.hom_ext (RingHom.ext fun a ↦ hφ a)
-    simp only [← hs, specGeneric, Spec.map_comp, Category.assoc]
-    rfl
+    simp only [← hs, specGeneric, Spec.map_comp]
+    exact Eq.symm ((Category.assoc _ _ _).trans (Category.assoc _ _ _))
 
 /-- The image under `h` of a morphism as in `exists_spec_hom` is the morphism of the generic point
 of `W`. -/

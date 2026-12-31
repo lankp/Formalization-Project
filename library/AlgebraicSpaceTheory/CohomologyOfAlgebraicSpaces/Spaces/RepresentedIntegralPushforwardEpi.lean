@@ -9,7 +9,6 @@ module
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
 public import Mathlib.AlgebraicGeometry.Sites.Proetale
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.EtaleCohomology.Descent.FiniteCaseAssembly
 public import SchemeTheory.EtaleCohomology.Descent.FiniteCaseDecomposition
 public import SchemeTheory.EtaleCohomology.Descent.FiniteCaseIdempotents
@@ -51,6 +50,39 @@ private theorem isDenseSubsite_inverse_of_inducedTopology_eq {C D : Type*} [Cate
   rw [← h]
   exact inferInstanceAs (e.symm.functor.IsDenseSubsite K (e.symm.inverse.inducedTopology K))
 
+/-- Let `L` and `R` be continuous functors that agree up to equivalences of the sites. If the direct
+image along `R` preserves epimorphisms, so does that along `L`. -/
+private theorem preservesEpimorphisms_sheafPushforwardContinuous_of_iso {C C' D D' : Type*}
+    [Category C] [Category C'] [Category D] [Category D'] (A : Type*) [Category A]
+    {J : GrothendieckTopology C} {J' : GrothendieckTopology C'} {K : GrothendieckTopology D}
+    {K' : GrothendieckTopology D'} (e : C ≌ D) (e' : C' ≌ D') (L : C ⥤ C') (R : D ⥤ D')
+    (i : L ⋙ e'.functor ≅ e.functor ⋙ R) [L.IsContinuous J J'] [R.IsContinuous K K']
+    [e.inverse.IsDenseSubsite K J] [e'.inverse.IsDenseSubsite K' J']
+    (h : (R.sheafPushforwardContinuous A K K').PreservesEpimorphisms) :
+    (L.sheafPushforwardContinuous A J J').PreservesEpimorphisms := by
+  have : (L ⋙ e'.functor).IsContinuous J K' := Functor.isContinuous_comp _ _ J J' K'
+  have : (e.functor ⋙ R).IsContinuous J K' := Functor.isContinuous_comp _ _ J K K'
+  have hiso : e'.functor.sheafPushforwardContinuous A J' K' ⋙
+        L.sheafPushforwardContinuous A J J' ≅
+      R.sheafPushforwardContinuous A K K' ⋙ e.functor.sheafPushforwardContinuous A J K :=
+    Functor.sheafPushforwardContinuousComp' (F := L) (G := e'.functor) (Iso.refl _) A J J' K' ≪≫
+      Functor.sheafPushforwardContinuousIso i A J K' ≪≫
+      (Functor.sheafPushforwardContinuousComp' (F := e.functor) (G := R) (Iso.refl _) A J K K').symm
+  have : (e.functor.sheafPushforwardContinuous A J K).IsEquivalence :=
+    inferInstanceAs (Equivalence.sheafCongr J K e A).inverse.IsEquivalence
+  have := CategoryTheory.Functor.preservesEpimorphisms_comp
+    (R.sheafPushforwardContinuous A K K') (e.functor.sheafPushforwardContinuous A J K)
+  have hequiv : (e'.functor.sheafPushforwardContinuous A J' K').IsEquivalence :=
+    inferInstanceAs (Equivalence.sheafCongr J' K' e' A).inverse.IsEquivalence
+  let eq' := (e'.functor.sheafPushforwardContinuous A J' K').asEquivalence
+  have : (eq'.functor ⋙ L.sheafPushforwardContinuous A J J').PreservesEpimorphisms :=
+    Functor.PreservesEpimorphisms.of_iso hiso.symm
+  have := CategoryTheory.Functor.preservesEpimorphisms_comp eq'.inverse
+    (eq'.functor ⋙ L.sheafPushforwardContinuous A J J')
+  exact Functor.PreservesEpimorphisms.of_iso
+    ((Functor.associator _ _ _).symm ≪≫
+      Functor.isoWhiskerRight eq'.counitIso _ ≪≫ Functor.leftUnitor _)
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
   (hg : yoneda.relativelyRepresentable (yoneda.map g))
@@ -66,58 +98,24 @@ theorem representedSmallBaseChange_pushforward_preservesEpimorphisms
       (Type (u + 1)) (SmallEtale.topology B S hS (yoneda.obj T))
       (SmallEtale.topology B S hS (yoneda.obj T'))).PreservesEpimorphisms := by
   have := isContinuous_smallBaseChange B S hS (representedSpaceMap B S hS g) hg
-  set A := Type (u + 1) with hA
-  set E := associatedBigEtaleSite B with hE
-  set φ := representedSpaceMap B S hS g with hφ
-  set e' := representedSmallEtaleEquivalence B S hS T' with he'
-  set e'' := representedSmallEtaleEquivalence B S hS T with he''
-  set L := smallBaseChange B S hS φ hg with hLdef
-  set R := _root_.AlgebraicGeometry.smallEtaleBaseChange E g.left with hRdef
-  set J := SmallEtale.topology B S hS (yoneda.obj T) with hJ
-  set J' := SmallEtale.topology B S hS (yoneda.obj T') with hJ'
-  set K := _root_.AlgebraicGeometry.SmallEtale.topology E
-    ((BigFppfOver.toScheme B S hS).obj T) T.left.property with hK
-  set K' := _root_.AlgebraicGeometry.SmallEtale.topology E
-    ((BigFppfOver.toScheme B S hS).obj T') T'.left.property with hK'
-  -- the two identifications are dense subsite inclusions, hence equivalences on sheaves
-  have hds : e''.inverse.IsDenseSubsite K J :=
-    isDenseSubsite_inverse_of_inducedTopology_eq e'' K J
-      (representedSmallEtaleEquivalence_topology B S hS T)
-  have hds' : e'.inverse.IsDenseSubsite K' J' :=
-    isDenseSubsite_inverse_of_inducedTopology_eq e' K' J'
-      (representedSmallEtaleEquivalence_topology B S hS T')
-  have hR : R.IsContinuous K K' :=
-    _root_.AlgebraicGeometry.smallEtaleBaseChange_isContinuous E g.left
-  have hLe' : (L ⋙ e'.functor).IsContinuous J K' := Functor.isContinuous_comp _ _ J J' K'
-  have he''R : (e''.functor ⋙ R).IsContinuous J K' := Functor.isContinuous_comp _ _ J K K'
-  -- the comparison of the direct images, from the comparison of the base changes
-  have hiso :
-      e'.functor.sheafPushforwardContinuous A J' K' ⋙ L.sheafPushforwardContinuous A J J' ≅
-        R.sheafPushforwardContinuous A K K' ⋙ e''.functor.sheafPushforwardContinuous A J K :=
-    Functor.sheafPushforwardContinuousComp' (F := L) (G := e'.functor) (Iso.refl _) A J J' K' ≪≫
-      Functor.sheafPushforwardContinuousIso
-        (representedSmallEtaleBaseChangeIso B S hS g hg) A J K' ≪≫
-      (Functor.sheafPushforwardContinuousComp' (F := e''.functor) (G := R)
-        (Iso.refl _) A J K K').symm
-  -- the right-hand composite preserves epimorphisms
-  have hintE : _root_.AlgebraicGeometry.IsIntegralHom (E.inclusion.map g.left) := hint
-  have hRepi : (R.sheafPushforwardContinuous A K K').PreservesEpimorphisms :=
-    _root_.AlgebraicGeometry.SmallEtale.smallEtaleBaseChange_pushforward_preservesEpimorphisms
-      E g.left
-  have hrhs := CategoryTheory.Functor.preservesEpimorphisms_comp
-    (R.sheafPushforwardContinuous A K K')
-    (e''.functor.sheafPushforwardContinuous A J K)
-  have hlhs := Functor.PreservesEpimorphisms.of_iso hiso.symm
-  -- cancel the equivalence on the left
-  have hequiv : (e'.functor.sheafPushforwardContinuous A J' K').IsEquivalence :=
-    inferInstanceAs (Equivalence.sheafCongr J' K' e' A).inverse.IsEquivalence
-  let eq' := (e'.functor.sheafPushforwardContinuous A J' K').asEquivalence
-  have : (eq'.functor ⋙ L.sheafPushforwardContinuous A J J').PreservesEpimorphisms := hlhs
-  have hcancel := CategoryTheory.Functor.preservesEpimorphisms_comp eq'.inverse
-    (eq'.functor ⋙ L.sheafPushforwardContinuous A J J')
-  exact Functor.PreservesEpimorphisms.of_iso
-    ((Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight eq'.counitIso _ ≪≫ Functor.leftUnitor _)
+  have := isDenseSubsite_inverse_of_inducedTopology_eq (representedSmallEtaleEquivalence B S hS T)
+    _ _ (representedSmallEtaleEquivalence_topology B S hS T)
+  have := isDenseSubsite_inverse_of_inducedTopology_eq (representedSmallEtaleEquivalence B S hS T')
+    _ _ (representedSmallEtaleEquivalence_topology B S hS T')
+  let K := _root_.AlgebraicGeometry.SmallEtale.topology (associatedBigEtaleSite B)
+    ((BigFppfOver.toScheme B S hS).obj T) T.left.property
+  let K' := _root_.AlgebraicGeometry.SmallEtale.topology (associatedBigEtaleSite B)
+    ((BigFppfOver.toScheme B S hS).obj T') T'.left.property
+  have : (_root_.AlgebraicGeometry.smallEtaleBaseChange (associatedBigEtaleSite B)
+      g.left).IsContinuous K K' :=
+    _root_.AlgebraicGeometry.smallEtaleBaseChange_isContinuous (associatedBigEtaleSite B) g.left
+  have : _root_.AlgebraicGeometry.IsIntegralHom
+    ((associatedBigEtaleSite B).inclusion.map g.left) := hint
+  exact preservesEpimorphisms_sheafPushforwardContinuous_of_iso _ (K := K) (K' := K')
+    (representedSmallEtaleEquivalence B S hS T) (representedSmallEtaleEquivalence B S hS T') _ _
+    (representedSmallEtaleBaseChangeIso B S hS g hg)
+    (_root_.AlgebraicGeometry.SmallEtale.smallEtaleBaseChange_pushforward_preservesEpimorphisms
+      (associatedBigEtaleSite B) g.left)
 
 /-- For an integral morphism `g : T' ⟶ T` of schemes, the direct image of sheaves of sets on the
 small étale sites of the algebraic spaces preserves epimorphisms. -/

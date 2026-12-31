@@ -7,7 +7,6 @@ this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
 import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels

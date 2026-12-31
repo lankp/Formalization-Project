@@ -160,6 +160,25 @@ private lemma isIso_homologyMap_of_eq_comp_ιTruncLE
   rw [hφ, HomologicalComplex.homologyMap_comp]
   exact IsIso.comp_isIso' h₁ h₂
 
+private theorem quasiIso_of_isColimit_of_quasiIso_truncLE_succ_aux {A : Type v} [Category.{u, v} A]
+    [Abelian A] {K : CochainComplex A ℤ} {Q : ℕ → CochainComplex A ℤ} {g : ∀ n : ℕ, Q n ⟶ Q (n + 1)}
+    {c : Cocone (Functor.ofSequence g)} {α : c.pt ⟶ K} {i : ℤ} :
+    let H := HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) i
+    let v : Cocone (Functor.ofSequence g ⋙ H) := Cocone.mk (H.obj K)
+      { app := fun n => H.map (c.ι.app n ≫ α)
+        naturality := fun j j' φ => by
+          dsimp
+          rw [Category.comp_id, ← H.map_comp, ← Category.assoc, c.w φ] }
+    ∀ (_hv : IsColimit v) (_hHc : IsColimit (H.mapCocone c)),
+    IsIso (HomologicalComplex.homologyMap α i) := by
+  intro H v hv hHc
+  have heq : H.map α = (hHc.coconePointUniqueUpToIso hv).hom := hHc.hom_ext fun n => by
+    rw [IsColimit.comp_coconePointUniqueUpToIso_hom]
+    exact (H.map_comp _ _).symm
+  change IsIso (H.map α)
+  rw [heq]
+  infer_instance
+
 private lemma quasiIso_of_isColimit_of_quasiIso_truncLE_succ
     {A : Type v} [Category.{u} A] [Abelian A]
     [HasColimitsOfShape ℕ A] [HasExactColimitsOfShape ℕ A]
@@ -182,7 +201,7 @@ private lemma quasiIso_of_isColimit_of_quasiIso_truncLE_succ
   let n₀ := i.toNat
   have hn₀ : i ≤ (n₀ : ℤ) + 1 := by
     have h := Int.self_le_toNat i
-    omega
+    lia
   let v : Cocone (Functor.ofSequence g ⋙ H) := Cocone.mk (H.obj K)
     { app := fun n => H.map (c.ι.app n ≫ α)
       naturality := fun j j' φ => by
@@ -193,23 +212,18 @@ private lemma quasiIso_of_isColimit_of_quasiIso_truncLE_succ
     intro j φ
     have : IsIso (v.ι.app j) := hiso j (by
       have := leOfHom φ
-      omega)
+      lia)
     exact IsIso.of_isIso_fac_right (v.w φ)
   have hv : IsColimit v := hev.isColimitOfIsIso v
   have hHc : IsColimit (H.mapCocone c) := isColimitOfPreserves H hc
-  have heq : H.map α = (hHc.coconePointUniqueUpToIso hv).hom := hHc.hom_ext fun n => by
-    rw [IsColimit.comp_coconePointUniqueUpToIso_hom]
-    exact (H.map_comp _ _).symm
-  change IsIso (H.map α)
-  rw [heq]
-  infer_instance
+  exact quasiIso_of_isColimit_of_quasiIso_truncLE_succ_aux hv hHc
 
 private noncomputable def truncationTransition
     {A : Type v} [Category.{u} A] [Abelian A]
     (G : CochainComplex A ℤ) (n : ℕ) :
     G.truncLE ((n : ℤ) + 1) ⟶ G.truncLE ((n : ℤ) + 2) :=
   haveI : (G.truncLE ((n : ℤ) + 1)).IsStrictlyLE ((n : ℤ) + 2) :=
-    CochainComplex.isStrictlyLE_of_le _ ((n : ℤ) + 1) _ (by omega)
+    CochainComplex.isStrictlyLE_of_le _ ((n : ℤ) + 1) _ (by lia)
   inv ((G.truncLE ((n : ℤ) + 1)).ιTruncLE ((n : ℤ) + 2)) ≫
     CochainComplex.truncLEMap (G.ιTruncLE ((n : ℤ) + 1)) ((n : ℤ) + 2)
 
@@ -243,7 +257,7 @@ theorem isSumOfExtensionByZeroStructureSheaves_containsZero :
     ObjectProperty.ContainsZero (IsSumOfExtensionByZeroStructureSheaves X) := by
   let U₀ : PEmpty.{u + 1} → X.C := fun i => nomatch i
   exact ⟨∐ extensionByZeroUnit X U₀,
-    (DCAG.Cohomology.isInitial_coproduct_of_isEmpty _).isZero, PEmpty.{u + 1}, U₀,
+    (DCAG.Cohomology.isInitialCoproductOfIsEmpty _).isZero, PEmpty.{u + 1}, U₀,
     ⟨Iso.refl _⟩⟩
 
 /-- Direct sums of extensions by zero are closed under binary biproducts. -/
@@ -350,9 +364,8 @@ private lemma ofSequence_map_comp_eq_comp_truncationTransition
       f n ≫ truncationTransition G n := by
   apply (cancel_mono (G.ιTruncLE ((n : ℤ) + 2))).1
   have hstep : (Functor.ofSequence g).map (homOfLE (Nat.le_succ n)) ≫ f (n + 1) =
-      g n ≫ f (n + 1) := by
-    rw [Functor.ofSequence_map_homOfLE_succ]
-    rfl
+      g n ≫ f (n + 1) :=
+    congrArg (· ≫ f (n + 1)) (Functor.ofSequence_map_homOfLE_succ g n)
   exact (hstep =≫ _).trans <| (Category.assoc _ _ _).trans <| (hladder n).trans <|
     (f n ≫= truncationTransition_comp_ιTruncLE G n).symm.trans (Category.assoc _ _ _).symm
 
@@ -373,6 +386,75 @@ private lemma exists_colimit_desc_quasiIso
   exact ⟨colimit.desc _ s, fun n => colimit.ι_desc s n,
     quasiIso_of_isColimit_of_quasiIso_truncLE_succ f hf (colimit.isColimit _) _
       fun n => colimit.ι_desc s n⟩
+
+open Classical in
+private theorem exists_resolutionByDirectSumsExtensionsByZero_aux1
+    {X : AlgebraicGeometry.RingedSite} :
+    let A := SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    let P : ObjectProperty A := IsSumOfExtensionByZeroStructureSheaves X
+    ∀ (Q : ℕ → CochainComplex A ℤ) (g : (n : ℕ) → Q n ⟶ Q (n + 1)),
+    (∀ (n : ℕ) (i : ℤ),
+      ∃ (C : A) (_ : P C) (e : (Q (n + 1)).X i ≅ (Q n).X i ⊞ C), (g n).f i ≫ e.hom = biprod.inl) →
+    let Q' : ℕ → CochainComplex A ℤ := fun n => Q (n + 1)
+    let g' : ∀ n : ℕ, Q' n ⟶ Q' (n + 1) := fun n => g (n + 1)
+    ∀ (n : ℕ) (i : ℤ),
+      IsSplitMono (((Functor.ofSequence g').map (homOfLE (Nat.le_succ n))).f i) := by
+  intro A P Q g hsplit Q' g'
+  classical
+  intro n i
+  rw [Functor.ofSequence_map_homOfLE_succ]
+  obtain ⟨C, -, e, he⟩ := hsplit (n + 1) i
+  refine IsSplitMono.mk' ⟨e.hom ≫ biprod.fst, ?_⟩
+  change (g (n + 1)).f i ≫ e.hom ≫ biprod.fst = 𝟙 ((Q (n + 1)).X i)
+  rw [← Category.assoc, he]
+  simp
+
+open Classical in
+private theorem exists_resolutionByDirectSumsExtensionsByZero_aux2
+    {X : AlgebraicGeometry.RingedSite}
+    {G : CochainComplex (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O))) ℤ} :
+    let A := SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    let P : ObjectProperty A := IsSumOfExtensionByZeroStructureSheaves X
+    ∀ (Q : ℕ → CochainComplex A ℤ) (f : (n : ℕ) → Q n ⟶ G.truncLE (↑n : ℤ))
+      (g : (n : ℕ) → Q n ⟶ Q (n + 1)) [_hq : ∀ (n : ℕ), QuasiIso (f n)]
+      [_hepi : ∀ (n : ℕ) (i : ℤ), Epi ((f n).f i)] [_hLE : ∀ (n : ℕ), (Q n).IsStrictlyLE (↑n : ℤ)],
+    (∀ (n : ℕ) (i : ℤ), P ((Q n).X i)) →
+    (∀ (n : ℕ) (i : ℤ),
+      ∃ (C : A) (_ : P C) (e : (Q (n + 1)).X i ≅ (Q n).X i ⊞ C), (g n).f i ≫ e.hom = biprod.inl) →
+    let Q' : ℕ → CochainComplex A ℤ := fun n => Q (n + 1)
+    let f' : ∀ n : ℕ, Q' n ⟶ G.truncLE ((n : ℤ) + 1) := fun n => f (n + 1)
+    let g' : ∀ n : ℕ, Q' n ⟶ Q' (n + 1) := fun n => g (n + 1)
+    (∀ n : ℕ, g' n ≫ f' (n + 1) ≫ G.ιTruncLE (((n + 1 : ℕ) : ℤ) + 1) =
+      f' n ≫ G.ιTruncLE ((n : ℤ) + 1)) →
+    ∀ (α : colimit (Functor.ofSequence g') ⟶ G),
+    (∀ (n : ℕ), colimit.ι (Functor.ofSequence g') n ≫ α = f' n ≫ G.ιTruncLE ((↑n : ℤ) + 1)) →
+    ∀ [_hαq : QuasiIso α], Nonempty (ResolutionByDirectSumsExtensionsByZero X G) := by
+  intro A P Q f g hq hepi hLE hP hsplit Q' f' g' hladder' α hα hαq
+  classical
+  refine ⟨{
+    system := Functor.ofSequence g'
+    toTruncation := f'
+    truncationTransition := truncationTransition G
+    truncationTransition_ι := truncationTransition_comp_ιTruncLE G
+    square := ofSequence_map_comp_eq_comp_truncationTransition f' g' hladder'
+    quasiIso := fun n => hq (n + 1)
+    epi_f := fun n i => hepi (n + 1) i
+    boundedAbove := fun n => ⟨(n : ℤ) + 2, by
+      have : (Q (n + 1)).IsStrictlyLE ((n + 1 : ℕ) : ℤ) := hLE (n + 1)
+      exact CochainComplex.isStrictlyLE_of_le (Q (n + 1)) ((n + 1 : ℕ) : ℤ)
+        ((n : ℤ) + 2) (by lia)⟩
+    term_isSum := fun n i => hP (n + 1) i
+    transition_splitMono := ?_
+    transition_cokernel_isSum := ?_
+    colimitComparison := α
+    colimitComparison_fac := hα
+    colimit_quasiIso := hαq
+  }⟩
+  · exact exists_resolutionByDirectSumsExtensionsByZero_aux1 Q g hsplit
+  · intro n i
+    rw [Functor.ofSequence_map_homOfLE_succ]
+    obtain ⟨C, hC, e, he⟩ := hsplit (n + 1) i
+    exact isSumOfExtensionByZeroStructureSheaves_cokernel X hC e he
 
 /-- A complex of modules on a ringed site admits a compatible resolution by direct
 sums of extensions by zero, whose colimit is quasi-isomorphic to the complex. -/
@@ -401,36 +483,8 @@ theorem exists_resolutionByDirectSumsExtensionsByZero
     AB5OfSize_shrink _
   have : HasExactColimitsOfShape ℕ A := AB5OfSize.ofShape ℕ
   obtain ⟨α, hα, hαq⟩ := exists_colimit_desc_quasiIso f' (fun n => hq (n + 1)) hladder'
-  refine ⟨{
-    system := Functor.ofSequence g'
-    toTruncation := f'
-    truncationTransition := truncationTransition G
-    truncationTransition_ι := truncationTransition_comp_ιTruncLE G
-    square := ofSequence_map_comp_eq_comp_truncationTransition f' g' hladder'
-    quasiIso := fun n => hq (n + 1)
-    epi_f := fun n i => hepi (n + 1) i
-    boundedAbove := fun n => ⟨(n : ℤ) + 2, by
-      have : (Q (n + 1)).IsStrictlyLE ((n + 1 : ℕ) : ℤ) := hLE (n + 1)
-      exact CochainComplex.isStrictlyLE_of_le (Q (n + 1)) ((n + 1 : ℕ) : ℤ)
-        ((n : ℤ) + 2) (by omega)⟩
-    term_isSum := fun n i => hP (n + 1) i
-    transition_splitMono := ?_
-    transition_cokernel_isSum := ?_
-    colimitComparison := α
-    colimitComparison_fac := hα
-    colimit_quasiIso := hαq
-  }⟩
-  · intro n i
-    rw [Functor.ofSequence_map_homOfLE_succ]
-    obtain ⟨C, -, e, he⟩ := hsplit (n + 1) i
-    refine IsSplitMono.mk' ⟨e.hom ≫ biprod.fst, ?_⟩
-    change (g (n + 1)).f i ≫ e.hom ≫ biprod.fst = 𝟙 ((Q (n + 1)).X i)
-    rw [← Category.assoc, he]
-    simp
-  · intro n i
-    rw [Functor.ofSequence_map_homOfLE_succ]
-    obtain ⟨C, hC, e, he⟩ := hsplit (n + 1) i
-    exact isSumOfExtensionByZeroStructureSheaves_cokernel X hC e he
+  exact exists_resolutionByDirectSumsExtensionsByZero_aux2 (X := X) (G := G) Q f g hP hsplit
+      hladder' α hα
 
 end DCAG.SheafOfModules
 

@@ -331,8 +331,7 @@ theorem exists_modulePullback_productSpaceConeMap_iso_of_isFlatOver
   obtain ⟨j₁, -, N, hNfp, ⟨ι⟩⟩ := exists_modulePullback_productSpaceConeMap_iso X₀ c hcS
     (op (Classical.arbitrary J)) (hqc _) (hqs _) G
     (isFinitePresentationOnSite_of_isFinitePresentation' G hG)
-  have hNfp' : N.IsFinitePresentation :=
-    SheafOfModules.isFinitePresentation_of_isFinitePresentationOnSite N hNfp
+  have hNfp' := SheafOfModules.isFinitePresentation_of_isFinitePresentationOnSite N hNfp
   -- Stacks 08K2: proper support over a later stage
   obtain ⟨j₂, h₁₂, hlft₂, hP₂⟩ := exists_hasProperSupport_productSpaceMap T hc hcS X₀ j₁.unop
     (hqc _) (hqs _) (hlft _) N

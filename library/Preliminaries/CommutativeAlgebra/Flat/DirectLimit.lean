@@ -8,6 +8,7 @@ this library needs; names of modules.
 module
 
 public import Mathlib.RingTheory.Flat.Basic
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Flatness and directed colimits
@@ -65,7 +66,8 @@ end DCAG.ColimitRingsFlat
 
 open scoped Classical in
 /-- A directed colimit of flat `R`-modules is flat. See also [SGA, 3 V 4.1.2], [SGA, 4 V 1.2],
-[SGA, 4 VI 8.6.4], [SGA, 4 XVII 5.5.1.2], [EGA, 0 6.1.2], [EGA, 0 6.2.3]. -/
+[SGA, 4 VI 8.6.4], [SGA, 4 XVII 5.5.1.2], [EGA, 0 6.2.3]. -/
+@[ega "0 6.1.2" "directed colimits"]
 theorem directLimit_flat
     {R : Type*} [CommRing R] {ι : Type*} [Preorder ι] [IsDirectedOrder ι] [Nonempty ι]
     [DecidableEq ι]

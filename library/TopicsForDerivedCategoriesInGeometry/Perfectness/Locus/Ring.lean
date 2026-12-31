@@ -51,8 +51,8 @@ Stacks 0BYP is
 `DCAG.Perfect.exists_away_bounded_free_complex_representing_of_fibre_vanishing_below`.
 No flatness of `f` is needed.  Boundedness: `K` bounded below is a hypothesis of the second
 statement (it is used by Stacks 0BYP); the fibre of a perfect complex is bounded below by
-perfectness.  The vanishing `homology_isZero_below_of_isPerfect` is a private lemma of AxiomMath's
-`library/Preliminaries/MoreOnAlgebra/Perfect/Local.lean`, so it is stated here.
+perfectness.  The vanishing `exists_forall_isZero_homology_of_isPerfect` is a private lemma of
+AxiomMath's `library/Preliminaries/MoreOnAlgebra/Perfect/Local.lean`, so it is stated here.
 Non-vacuity: `DCAG.Examples.exists_away_isPerfect_nonVacuity`.
 
 ## References
@@ -78,8 +78,8 @@ namespace DCAG.Perfectness
 open DCAG.Perfect
 
 /-- A perfect object of `D(R)` has no cohomology in all sufficiently low degrees (the argument of
-AxiomMath's private `homology_isZero_below_of_isPerfect`). -/
-theorem homology_isZero_below_of_isPerfect {R : Type u} [CommRing R]
+AxiomMath's private `exists_forall_isZero_homology_of_isPerfect`). -/
+theorem exists_forall_isZero_homology_of_isPerfect {R : Type u} [CommRing R]
     (K : DerivedCategory (ModuleCat.{u} R)) (hK : IsPerfect K) :
     ∃ a : ℤ, ∀ i : ℤ, i < a →
       IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K) := by
@@ -102,7 +102,7 @@ theorem fibreCohomologyVanishes_of_isPerfect_baseChange {R R' : Type u} [CommRin
     ∃ a : ℤ, ∀ i : ℤ, i < a → FibreCohomologyVanishes.{u, u} (q'.comap f) K i := by
   let g' := algebraMap R' q'.ResidueField
   -- the fibre of the perfect complex `K ⊗^L R'` at `q'` is bounded below
-  obtain ⟨a, ha⟩ := homology_isZero_below_of_isPerfect _
+  obtain ⟨a, ha⟩ := exists_forall_isZero_homology_of_isPerfect _
     (isPerfect_derivedExtensionScalars.{u, u, u} g' _ hperf)
   let e := (totalDerivedExtensionScalarsComp.{u, u} f g').app K
   -- it is `K ⊗^L κ(q')`, and `R → κ(q')` has kernel `q' ∩ R`

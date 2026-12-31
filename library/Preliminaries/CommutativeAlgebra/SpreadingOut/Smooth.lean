@@ -179,6 +179,33 @@ section FormallySmoothCriterion
 
 open MvPolynomial
 
+private theorem formallySmooth_quotient_iff_aux {S : Type*} [CommRing S] {σ : Type*}
+    {K : Ideal (MvPolynomial σ S)} (hk : RingHom.ker (Ideal.Quotient.mkₐ S K).toRingHom = K) :
+    Algebra.FormallySmooth S (MvPolynomial σ S ⧸ K) →
+      ∃ (y : σ → MvPolynomial σ S), (∀ (k : σ), y k - X k ∈ K) ∧ ∀ g ∈ K, (aeval y) g ∈ K ^ 2 := by
+  intro h
+  obtain ⟨g, hg⟩ := (Algebra.FormallySmooth.iff_split_surjection
+    (Ideal.Quotient.mkₐ S K) Ideal.Quotient.mk_surjective).mp h
+  choose y hy using fun k : σ ↦
+    Ideal.Quotient.mk_surjective (I := RingHom.ker (Ideal.Quotient.mkₐ S K).toRingHom ^ 2)
+      (g (Ideal.Quotient.mk K (X k)))
+  have hcomp : (Ideal.Quotient.mkₐ S
+      (RingHom.ker (Ideal.Quotient.mkₐ S K).toRingHom ^ 2)).comp (aeval y) =
+      g.comp (Ideal.Quotient.mkₐ S K) := by
+    refine MvPolynomial.algHom_ext fun k ↦ ?_
+    simp only [AlgHom.comp_apply, MvPolynomial.aeval_X, Ideal.Quotient.mkₐ_eq_mk]
+    exact hy k
+  refine ⟨y, fun k ↦ ?_, fun p hp ↦ ?_⟩
+  · have h1 := AlgHom.congr_fun hg (Ideal.Quotient.mk K (X k))
+    rw [AlgHom.comp_apply, ← hy k, AlgHom.kerSquareLift_mk] at h1
+    exact Ideal.Quotient.eq.mp h1
+  · have h2 := AlgHom.congr_fun hcomp p
+    rw [AlgHom.comp_apply, AlgHom.comp_apply,
+      show (Ideal.Quotient.mkₐ S K) p = 0 from Ideal.Quotient.eq_zero_iff_mem.mpr hp,
+      map_zero] at h2
+    rw [← hk]
+    exact Ideal.Quotient.eq_zero_iff_mem.mp h2
+
 /-- A quotient `P ⧸ K` of a polynomial ring is formally smooth over the base if and only if there
 are elements `y_k` congruent to `X k` modulo `K` at which every element of `K` vanishes modulo
 `K ^ 2`. -/
@@ -188,28 +215,7 @@ theorem formallySmooth_quotient_iff {S : Type*} [CommRing S] {σ : Type*}
       ∃ y : σ → MvPolynomial σ S, (∀ k, y k - X k ∈ K) ∧ ∀ g ∈ K, aeval y g ∈ K ^ 2 := by
   have hk : RingHom.ker (Ideal.Quotient.mkₐ S K).toRingHom = K := Ideal.mk_ker
   constructor
-  · intro h
-    obtain ⟨g, hg⟩ := (Algebra.FormallySmooth.iff_split_surjection
-      (Ideal.Quotient.mkₐ S K) Ideal.Quotient.mk_surjective).mp h
-    choose y hy using fun k : σ ↦
-      Ideal.Quotient.mk_surjective (I := RingHom.ker (Ideal.Quotient.mkₐ S K).toRingHom ^ 2)
-        (g (Ideal.Quotient.mk K (X k)))
-    have hcomp : (Ideal.Quotient.mkₐ S
-        (RingHom.ker (Ideal.Quotient.mkₐ S K).toRingHom ^ 2)).comp (aeval y) =
-        g.comp (Ideal.Quotient.mkₐ S K) := by
-      refine MvPolynomial.algHom_ext fun k ↦ ?_
-      simp only [AlgHom.comp_apply, MvPolynomial.aeval_X, Ideal.Quotient.mkₐ_eq_mk]
-      exact hy k
-    refine ⟨y, fun k ↦ ?_, fun p hp ↦ ?_⟩
-    · have h1 := AlgHom.congr_fun hg (Ideal.Quotient.mk K (X k))
-      rw [AlgHom.comp_apply, ← hy k, AlgHom.kerSquareLift_mk] at h1
-      exact Ideal.Quotient.eq.mp h1
-    · have h2 := AlgHom.congr_fun hcomp p
-      rw [AlgHom.comp_apply, AlgHom.comp_apply,
-        show (Ideal.Quotient.mkₐ S K) p = 0 from Ideal.Quotient.eq_zero_iff_mem.mpr hp,
-        map_zero] at h2
-      rw [← hk]
-      exact Ideal.Quotient.eq_zero_iff_mem.mp h2
+  · exact formallySmooth_quotient_iff_aux hk
   · rintro ⟨y, hy1, hy2⟩
     have hmk : (Ideal.Quotient.mkₐ S K).comp (aeval y) = Ideal.Quotient.mkₐ S K := by
       refine MvPolynomial.algHom_ext fun k ↦ ?_
@@ -418,6 +424,30 @@ lemma exists_map_rTensor_subtype_eq_zero (M : Type*) [AddCommGroup M] [Module R 
       rw [map_add, map_add, rTensor_map_comp pres M g₁ m₁, hg₁, map_zero, zero_add]
       rw [hm, rTensor_map_comp pres M g₂ m₂, hg₂, map_zero]
 
+private theorem exists_map_rTensor_rangeRestrict_eq_zero_aux {R : Type u} [CommRing R] {J : Type w}
+    [Category.{t, w} J] [IsFiltered J] {A : CommAlgCat R} {pres : ColimitPresentation J A}
+    {M : Type*} [AddCommGroup M] [Module R M] {i : J} {w : ↥(pres.diag.obj i) ⊗[R] M}
+    {L : ↑(pres.diag.obj i) →ₗ[R] ↑A} {w' : ↥L.range ⊗[R] M}
+    (hw' : w' = (LinearMap.rTensor M L.rangeRestrict) w) {N : Submodule R ↑A} (hNle : N ≤ L.range)
+    {y : ↥N ⊗[R] M} (hy : w' = (LinearMap.rTensor M (Submodule.inclusion hNle)) y) {j : J}
+    (hNk : N ≤ LinearMap.range (pres.ι.app (IsFiltered.max i j)).hom.toLinearMap)
+    (hyk : LinearMap.rTensor M (Submodule.inclusion hNk) y = 0) (hle2 : LinearMap.range L ≤
+      LinearMap.range (pres.ι.app (IsFiltered.max i j)).hom.toLinearMap)
+    (hmid : (pres.ι.app (IsFiltered.max i j)).hom.toLinearMap.rangeRestrict ∘ₗ
+      (pres.diag.map (IsFiltered.leftToMax i j)).hom.toLinearMap =
+      Submodule.inclusion hle2 ∘ₗ L.rangeRestrict) :
+    (LinearMap.rTensor M
+          (CommAlgCat.Hom.hom (pres.ι.app (IsFiltered.max i j))).toLinearMap.rangeRestrict)
+        ((LinearMap.rTensor M
+            (CommAlgCat.Hom.hom (pres.diag.map (IsFiltered.leftToMax i j))).toLinearMap)
+          w) =
+      0 := by
+  rw [← LinearMap.rTensor_comp_apply, hmid, LinearMap.rTensor_comp_apply, ← hw', hy,
+    ← LinearMap.rTensor_comp_apply]
+  have hfac2 : (Submodule.inclusion hle2).comp (Submodule.inclusion hNle) =
+      Submodule.inclusion hNk := rfl
+  rw [hfac2, hyk]
+
 /-- If an element of `Aᵢ ⊗[R] M` dies in `A ⊗[R] M`, then at some later stage `Aₖ` it dies in
 `Bₖ ⊗[R] M`, where `Bₖ` is the image of `Aₖ` in `A`. -/
 private lemma exists_map_rTensor_rangeRestrict_eq_zero (M : Type*) [AddCommGroup M] [Module R M]
@@ -452,11 +482,7 @@ private lemma exists_map_rTensor_rangeRestrict_eq_zero (M : Type*) [AddCommGroup
       Submodule.inclusion hle2 ∘ₗ L.rangeRestrict := by
     ext x
     exact app_map_apply pres (IsFiltered.leftToMax i j) x
-  rw [← LinearMap.rTensor_comp_apply, hmid, LinearMap.rTensor_comp_apply, ← hw', hy,
-    ← LinearMap.rTensor_comp_apply]
-  have hfac2 : (Submodule.inclusion hle2).comp (Submodule.inclusion hNle) =
-      Submodule.inclusion hNk := rfl
-  rw [hfac2, hyk]
+  exact exists_map_rTensor_rangeRestrict_eq_zero_aux hw' hNle hy hNk hyk hle2 hmid
 
 /-- An element of `Aᵢ ⊗[R] M` that dies in `A ⊗[R] M` already dies at a later stage. -/
 lemma exists_map_rTensor_eq_zero (M : Type*) [AddCommGroup M] [Module R M] {i : J}

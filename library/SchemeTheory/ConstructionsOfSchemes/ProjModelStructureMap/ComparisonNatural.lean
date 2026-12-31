@@ -12,7 +12,6 @@ public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation

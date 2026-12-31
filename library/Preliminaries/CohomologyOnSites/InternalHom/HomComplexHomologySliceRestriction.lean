@@ -14,62 +14,18 @@ public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
 # The cohomology sheaves of an internal Hom complex commute with restriction to a slice site
 
 Let `X` be a ringed site, `U` an object of its underlying category and `K`, `M` complexes of
-`O`-modules. Restriction of sheaves of modules to the slice site over `U` is exact, so it
-commutes with the cohomology of a complex, and it carries the internal Hom complex to the
-internal Hom complex of the restrictions by
-`AlgebraicGeometry.RingedSite.sheafHomRestrictionComplexIso`. Composing the two:
-
-`Hⁿ(SheafHom(K, M))|_U ≅ Hⁿ(SheafHom(K|_U, M|_U))`.
-
-These are the *pieces* of the graded algebra that the composition product of
-`Preliminaries.CohomologyOfSheaves.InternalHom.HomComplexCohomologyProduct` is built on —
-the cohomology sheaves of the internal Hom complex itself, not the Ext sheaves of the derived
-internal Hom. The two agree when the complex is a suitable resolution, but they are different
-objects, and the comparison for the Ext sheaves,
-`DCAG.SheafOfModules.derivedSheafExtRestrictionIso`, is not this one.
+`O`-modules.  Restriction to the slice site over `U` is exact, and it carries the internal Hom
+complex to that of the restrictions.  So `Hⁿ(SheafHom(K, M))|_U ≅ Hⁿ(SheafHom(K|_U, M|_U))`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.sheafHomHomologyOverIso`: the comparison above.
-* `AlgebraicGeometry.RingedSite.sheafHomCyclesOverMap`: the same comparison with cycles in
-  place of cohomology.
+* `AlgebraicGeometry.RingedSite.sheafHomHomologyOverIso`: this isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.sheafHomHomologyOverIso_hom`: the comparison written out as the
-  composite of the two isomorphisms it is built from.
-* `AlgebraicGeometry.RingedSite.sheafHomHomologyOverIso_natural`: it is natural in both
-  variables, which is what makes it *the* comparison rather than an unspecified isomorphism of
-  the two sheaves.
-* `AlgebraicGeometry.RingedSite.map_homologyπ_sheafHomHomologyOverIso` and its form on local
-  sections `AlgebraicGeometry.RingedSite.sheafHomHomologyOverIso_hom_app_homologyπ`: **the
-  comparison carries the class of a cocycle to the class of the corresponding cocycle.** Without
-  this an isomorphism of cohomology sheaves says nothing about any particular section of either.
-* `AlgebraicGeometry.RingedSite.sheafHomCyclesOverMap_iCycles` and
-  `AlgebraicGeometry.RingedSite.sheafHomCyclesOverMap_iCycles_app`: that comparison on cycles,
-  read inside the complex, where it is the chain-level comparison of Stacks 08JB.
-
-## Implementation notes
-
-Nothing here is proved twice. Exactness of restriction to a slice is
-`DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits` together with
-`DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits`; that an exact additive
-functor commutes with the cohomology of a complex is `DCAG.Homology.exactHomologyIso`; and the
-comparison of the internal Hom complexes is the chain-level form of Stacks 08JB. The naturality
-statement is the naturality of each of those two in turn, so it is an identity of composites and
-not a computation.
-
-The exactness and additivity of restriction are supplied as local instances. They are theorems
-rather than instances in the library because their hypotheses mention the sheafification of
-abelian groups on the slice site, which instance search cannot discharge on its own at the
-universe-degenerate spelling a ringed site carries.
-
-The statements about a class of a cocycle are proved in term mode. Their proofs pass through
-`ShortComplex.mapCyclesIso` of the degree-`n` short complex of a complex, so the identification
-of `(K.sc n).cycles` with `K.cycles n` and of `(K.sc n).map F` with the degree-`n` short complex
-of the complex of `F`-images occurs in the middle of every chain; `HomologicalComplex.cycles`
-and `AlgebraicGeometry.RingedSite.sheafHomComplex` are not unfolded at the transparency a
-rewrite uses, so each step is a `congrArg` rather than a `rw`.
+* `AlgebraicGeometry.RingedSite.sheafHomHomologyOverIso_hom`: it is the composite of the two
+  comparisons.
+* `AlgebraicGeometry.RingedSite.sheafHomHomologyOverIso_natural`: it is natural in `K` and `M`.
 
 ## References
 

@@ -11,7 +11,6 @@ public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.RingColimit
 import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
 import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.ExtensionScalars
-import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.RingColimit
 
 /-!
 # Descent of modules with idempotents and of flatness

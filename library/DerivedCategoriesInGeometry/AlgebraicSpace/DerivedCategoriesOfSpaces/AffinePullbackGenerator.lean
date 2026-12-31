@@ -37,8 +37,6 @@ Let `g : X ⟶ X₀` be an affine morphism of algebraic spaces and `G` a compact
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

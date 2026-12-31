@@ -25,8 +25,6 @@ public import Preliminaries.MoreOnAlgebra.Tor.UniverseChange
 public import Preliminaries.MoreOnAlgebra.Tor.VanishingResolution
 public import Preliminaries.Tags.StacksAttribute
 
-set_option maxRecDepth 4096
-
 /-!
 # Tor-independent base change
 
@@ -59,7 +57,6 @@ namespace RingTheory.TorIndependence
 
 universe uR uA uB uRp uAp v w
 
-set_option backward.isDefEq.respectTransparency false in
 /-- For a pushout square, `R' ⊗[R] M ⟶ A' ⊗[A] M` is an isomorphism. -/
 private theorem isIso_baseChange_of_isPushout
     {R : Type uR} {A : Type uA} {B : Type uB} {S : Type uAp}
@@ -91,7 +88,10 @@ private theorem isIso_baseChange_of_isPushout
       | tmul b m =>
         refine (hτ M b m).trans (w.injective ?_)
         exact (Algebra.IsPushout.cancelBaseChange_symm_tmul R B A S M b m).symm
-      | add x y hx hy => rw [map_add, hx, hy]; simp
+      | add x y hx hy =>
+        exact ((τ.app M).hom.map_add x y).trans ((congrArg₂ (· + ·) hx hy).trans
+          ((congrArg w.symm ((congrArg c (map_add u x y)).trans (map_add c _ _))).trans
+            (map_add w.symm _ _)).symm)
     rw [he]
     exact w.symm.bijective.comp (c.bijective.comp u.bijective)
   exact NatIso.isIso_of_isIso_app τ
@@ -249,7 +249,6 @@ private abbrev lower (R : Type uR) [CommRing R] :
 
 attribute [local instance] ULift.algebra'
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Extension of scalars to `A` of a module `lower M`, restricted to `R`, is `lower` of the tensor
 product of `ULift A` and `M`. -/
 private def lowerExtendScalarsIso
@@ -303,6 +302,23 @@ open CochainComplex.DerivedTensor CochainComplex.KFlat
 attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
   ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive ULift.algebra'
 
+private theorem quasiIso_map_cochainComplex_π' {C D : Type*} [Category* C] [Abelian C]
+    [Category* D] [Abelian D] (Ext : C ⥤ D) [Ext.Additive] {M : C} (P : ProjectiveResolution M)
+    (hπ : QuasiIso ((Ext.mapHomologicalComplex (ComplexShape.down ℕ)).map P.π)) :
+    QuasiIso ((Ext.mapHomologicalComplex (ComplexShape.up ℤ)).map P.π') := by
+  have := quasiIso_map_extendMap Ext ComplexShape.embeddingDownNat P.π
+  change QuasiIso ((Ext.mapHomologicalComplex (ComplexShape.up ℤ)).map
+    (HomologicalComplex.extendMap P.π ComplexShape.embeddingDownNat ≫
+      (HomologicalComplex.extendSingleIso ComplexShape.embeddingDownNat _ 0 0 (by simp)).hom))
+  rw [Functor.map_comp]
+  infer_instance
+private noncomputable def lowerULiftEquivRestrictScalars (R : Type uR) (B : Type uB) [CommRing R]
+    [CommRing B] [Algebra R B] :
+    (lower.{uR, v, max uR uA uB} R).obj (ModuleCat.of _ (ULift.{max uR uA uB} B)) ≃ₗ[R]
+      (ModuleCat.restrictScalars (algebraMap R B)).obj (ModuleCat.of B (ULift.{max v uR uA} B)) :=
+  { (AddEquiv.ulift.trans AddEquiv.ulift).trans AddEquiv.ulift.symm with
+    map_smul' r x := congrArg ULift.up (Algebra.smul_def (R := R) (A := B) r x.down.down) }
+
 /-- If `A` and `B` are Tor independent over `R`, then the tensor unit over `B`, restricted to `R`,
 has a K-flat resolution that extension of scalars to `A` sends to a quasi-isomorphism. -/
 private theorem exists_kFlat_resolution_tensor_unit_of_torIndependent
@@ -323,8 +339,7 @@ private theorem exists_kFlat_resolution_tensor_unit_of_torIndependent
     ModuleCat.liftedModuleMonoidalStruct.{uB, max v uR uA}
   let : MonoidalCategory (ModuleCat.{max v uR uA uB} B) :=
     ModuleCat.liftedModuleMonoidal.{uB, max v uR uA}
-  let P₀ := projectiveResolution
-    (ModuleCat.of (ULift.{max uR uA uB} R) (ULift.{max uR uA uB} B))
+  let P₀ := projectiveResolution (ModuleCat.of (ULift.{max uR uA uB} R) (ULift.{max uR uA uB} B))
   let P := (lower.{uR, v, max uR uA uB} R).mapProjectiveResolution P₀
   let Ext := ModuleCat.extendScalars.{uR, uA, max v uR uA uB} (algebraMap R A)
   have hπ : QuasiIso ((Ext.mapHomologicalComplex (ComplexShape.down ℕ)).map P.π) := by
@@ -333,17 +348,8 @@ private theorem exists_kFlat_resolution_tensor_unit_of_torIndependent
     dsimp only [P, Functor.mapProjectiveResolution]
     rw [Functor.map_comp]
     exact quasiIso_comp (hφ := this) (hφ' := quasiIso_of_isIso _) _ _
-  have hπ' : QuasiIso ((Ext.mapHomologicalComplex (ComplexShape.up ℤ)).map P.π') := by
-    have := quasiIso_map_extendMap Ext ComplexShape.embeddingDownNat P.π
-    change QuasiIso ((Ext.mapHomologicalComplex (ComplexShape.up ℤ)).map
-      (HomologicalComplex.extendMap P.π ComplexShape.embeddingDownNat ≫
-        (HomologicalComplex.extendSingleIso ComplexShape.embeddingDownNat _ 0 0 (by simp)).hom))
-    rw [Functor.map_comp]
-    infer_instance
-  let b : (lower.{uR, v, max uR uA uB} R).obj (ModuleCat.of _ (ULift.{max uR uA uB} B)) ≃ₗ[R]
-      (ModuleCat.restrictScalars (algebraMap R B)).obj (ModuleCat.of B (ULift.{max v uR uA} B)) :=
-    { (AddEquiv.ulift.trans AddEquiv.ulift).trans AddEquiv.ulift.symm with
-      map_smul' r x := congrArg ULift.up (Algebra.smul_def (R := R) (A := B) r x.down.down) }
+  have hπ' := quasiIso_map_cochainComplex_π' Ext P hπ
+  let b := lowerULiftEquivRestrictScalars.{uR, uA, uB, v} R B
   let t := (HomologicalComplex.single (ModuleCat.{max v uR uA uB} R)
       (ComplexShape.up ℤ) 0).mapIso b.toModuleIso ≪≫
     ((HomologicalComplex.singleMapHomologicalComplex
@@ -487,10 +493,8 @@ theorem isIso_derivedBaseChangeComparison_of_torIndependent
   let i := algebraMap R' A'
   let sq : h.comp f = i.comp g :=
     (IsScalarTower.algebraMap_eq R A A').symm.trans (IsScalarTower.algebraMap_eq R R' A')
-  change IsIso (derivedBaseChangeComparison f g h i sq
-    L_g L_h alpha_g alpha_h).2.1
-  generalize hc_eq : derivedBaseChangeComparison f g h i sq
-    L_g L_h alpha_g alpha_h = c
+  change IsIso (derivedBaseChangeComparison f g h i sq L_g L_h alpha_g alpha_h).2.1
+  generalize hc_eq : derivedBaseChangeComparison f g h i sq L_g L_h alpha_g alpha_h = c
   have hc : IsIso c.1 := isIso_baseChange_of_isPushout c.1 c.2.2.1
   refine DCAG.DerivedExtensionScalarsModelComp.isIso_of_isIso_app_kFlat.{uA, max v uR uRp uAp} c.2.1
     fun K hK ↦ ?_

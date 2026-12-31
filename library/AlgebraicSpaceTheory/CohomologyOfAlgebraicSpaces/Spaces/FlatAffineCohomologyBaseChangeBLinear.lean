@@ -9,7 +9,6 @@ module
 
 public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 public import SchemeTheory.Divisors.NormInvertible.Recognition
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -48,7 +47,6 @@ open DCAG.FlatDevissage
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 open DCAG.TensorByBaseModule hiding ringSheaf
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
 
 universe v w u
@@ -379,16 +377,19 @@ theorem pushforwardTensorIso_hom (_hV₀' : IsTerminal V₀')
         (D.pushforwardTensorComparison hg' V₀ V₀') :=
   rfl
 
-/-- The isomorphism `𝓕 ⊗_A B ≅ g'_* 𝓕'` commutes with multiplication by `b`. -/
-theorem pushforwardTensorIso_globalSmul (hV₀' : IsTerminal V₀')
-    [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')]
-    (b : baseChartRing B S hS D.Y' V₀') :
-    (tensorByBaseModuleOfHom (baseChartRing B S hS D.Y V₀)
-          (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
-          (geometricCoefficientMap B S hS D.f V₀)).map (D.baseModuleMul V₀ V₀' b) ≫
-        (D.pushforwardTensorIso hg' V₀ V₀').hom =
-      (D.pushforwardTensorIso hg' V₀ V₀').hom ≫
-        (smallBaseChangeModulePushforward B S hS D.g' hg').map (D.pulledBackMul V₀' hV₀' b) := by
+/-- The isomorphism `pr_* pr^* 𝓕 ≅ 𝓕 ⊗_A B` is the sheafification of the comparison of presheaves,
+followed by the counit. -/
+theorem pushforwardTensorIso_hom_eq_map_comp_counit (hV₀' : IsTerminal V₀')
+    [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] :
+    (D.pushforwardTensorIso hg' V₀ V₀').hom =
+    (PresheafOfModules.sheafification.{u}
+        (𝟙 (DCAG.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
+          (structureSheaf B S hS D.X.1 D.X.2)).obj)).map
+        (D.pushforwardTensorComparison hg' V₀ V₀') ≫
+      (PresheafOfModules.sheafificationAdjunction.{u}
+        (𝟙 (DCAG.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
+          (structureSheaf B S hS D.X.1 D.X.2)).obj)).counit.app
+        (D.pushforwardPulledBack hg') := by
   have hHE : (PresheafOfModules.sheafificationHomEquiv.{u}
         (𝟙 (DCAG.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
           (structureSheaf B S hS D.X.1 D.X.2)).obj)
@@ -400,17 +401,20 @@ theorem pushforwardTensorIso_globalSmul (hV₀' : IsTerminal V₀')
         (𝟙 (DCAG.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
           (structureSheaf B S hS D.X.1 D.X.2)).obj)).homEquiv _ _ :=
     Equiv.ext fun _ ↦ rfl
-  have hhom : (D.pushforwardTensorIso hg' V₀ V₀').hom =
-      (PresheafOfModules.sheafification.{u}
-          (𝟙 (DCAG.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
-            (structureSheaf B S hS D.X.1 D.X.2)).obj)).map
-          (D.pushforwardTensorComparison hg' V₀ V₀') ≫
-        (PresheafOfModules.sheafificationAdjunction.{u}
-          (𝟙 (DCAG.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
-            (structureSheaf B S hS D.X.1 D.X.2)).obj)).counit.app
-          (D.pushforwardPulledBack hg') := by
-    rw [D.pushforwardTensorIso_hom hg' V₀ V₀' hV₀', hHE]
-    rfl
+  rw [D.pushforwardTensorIso_hom hg' V₀ V₀' hV₀', hHE]
+  exact Adjunction.homEquiv_counit _ _ _ _
+
+/-- The isomorphism `𝓕 ⊗_A B ≅ g'_* 𝓕'` commutes with multiplication by `b`. -/
+theorem pushforwardTensorIso_globalSmul (hV₀' : IsTerminal V₀')
+    [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')]
+    (b : baseChartRing B S hS D.Y' V₀') :
+    (tensorByBaseModuleOfHom (baseChartRing B S hS D.Y V₀)
+          (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
+          (geometricCoefficientMap B S hS D.f V₀)).map (D.baseModuleMul V₀ V₀' b) ≫
+        (D.pushforwardTensorIso hg' V₀ V₀').hom =
+      (D.pushforwardTensorIso hg' V₀ V₀').hom ≫
+        (smallBaseChangeModulePushforward B S hS D.g' hg').map (D.pulledBackMul V₀' hV₀' b) := by
+  have hhom := D.pushforwardTensorIso_hom_eq_map_comp_counit hg' V₀ V₀' hV₀'
   have hmap : (tensorByBaseModuleOfHom (baseChartRing B S hS D.Y V₀)
         (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
         (geometricCoefficientMap B S hS D.f V₀)).map (D.baseModuleMul V₀ V₀' b) =

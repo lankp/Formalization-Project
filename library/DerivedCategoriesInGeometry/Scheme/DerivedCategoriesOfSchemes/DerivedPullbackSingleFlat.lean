@@ -28,13 +28,6 @@ degreewise pullback:
 
 ## Implementation notes
 
-The three steps are `CategoryTheory.DerivedCategory.singleFunctorIsoCompQ` at either end —
-which replaces the single object of the derived category by the class of the single complex —
-`DCAG.Cohomology.derivedPullbackIsoPullbackOfKFlat` in the middle, and
-`CategoryTheory.Functor.mapCochainComplexSingleFunctor` for the degreewise pullback of a single
-complex. K-flatness of the single complex is the base case of [Stacks, Tag 06YQ],
-`DCAG.SheafOfModules.KFlatResolution.kFlat_single_of_isFlat`.
-
 The flatness predicate is `AlgebraicGeometry.SheafOfModules.IsFlat` at `O := Y.sheaf`, which is
 the one the K-flatness development consumes; it is produced for an invertible module by
 `DCAG.AmpleNonvanishing.isFlat_of_isInvertibleModule`.

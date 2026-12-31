@@ -59,7 +59,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback isClosedUnderIsomorphisms_dbCohSupported
 

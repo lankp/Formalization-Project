@@ -138,7 +138,7 @@ private theorem range_subset_range_preimage_ι_iff {T Z S : Scheme.{u}} (a : T �
     Set.range a.base ⊆ Set.range (g ⁻¹ᵁ O).ι.base ↔
       Set.range (a ≫ g).base ⊆ Set.range O.ι.base := by
   simp only [Scheme.Opens.range_ι, Set.range_subset_iff, Scheme.Hom.comp_apply]
-  rfl
+  simp
 
 /-- A scheme `T` over `S` maps over `S` to the Fitting closed subscheme of index `r - 1` exactly
 when `r = 0` or the Fitting ideal sheaf of index `r - 1` pulls back to zero on `T`. -/
@@ -151,8 +151,36 @@ private theorem exists_factorsThrough_fittingClosedSubscheme_iff {S T : Scheme.{
   · subst hr
     rw [fittingClosedSubscheme_neg F _ (by norm_num)]
     exact iff_of_true ⟨f, by simp⟩ (Or.inl rfl)
-  · rw [fittingClosedSubscheme_of_nonneg F (by omega)]
+  · rw [fittingClosedSubscheme_of_nonneg F (by lia)]
     exact (factorsThrough_idealSubscheme_iff_comap_eq_bot _ f).trans (or_iff_right hr).symm
+
+private theorem finiteLocallyFreeOfRank_iff_nonempty_stratumHom_aux {S : Scheme.{u}}
+    (F : S.Modules) [SheafOfModules.IsFiniteType F] [SheafOfModules.IsQuasicoherent F] {r : ℕ}
+    {T : Over S} :
+    let G := (Scheme.Modules.pullback T.hom).obj F
+    let Z := fittingClosedSubscheme F ((r : ℤ) - 1)
+    let O := fittingGeneratorOpen F r
+    let U := Z.hom ⁻¹ᵁ O
+    ∀ [SheafOfModules.IsFiniteType G] [SheafOfModules.IsQuasicoherent G],
+    (SheafOfModules.IsFiniteLocallyFreeOfRank G r ↔
+      (r = 0 ∨ fittingIdeal G (↑r - 1) = ⊥) ∧ fittingIdeal G ↑r = ⊤) →
+    SheafOfModules.IsFiniteLocallyFreeOfRank G r → Nonempty (T ⟶ Over.mk (U.ι ≫ Z.hom)) := by
+  intro G Z O U _ _ hiff
+  classical
+  intro hrank
+  have hchar := hiff.mp hrank
+  have hgenerated : ∀ x : T.left, IsGeneratedByNear G r x :=
+    (fittingIdeal_eq_top_iff_forall_generated G r).mp (by simpa using hchar.2)
+  obtain ⟨b, hb, -⟩ :=
+    (locallyGenerated_iff_factorsThrough_fittingGeneratorOpen F r T.hom).mp hgenerated
+  obtain ⟨a, ha⟩ := (exists_factorsThrough_fittingClosedSubscheme_iff F r T.hom).2
+    (by rw [fittingIdeal_comap]; exact hchar.1)
+  have hRangeU : Set.range a.base ⊆ Set.range U.ι.base := by
+    rw [range_subset_range_preimage_ι_iff, ha, ← hb]
+    exact Set.range_comp_subset_range b.base O.ι.base
+  refine ⟨Over.homMk (IsOpenImmersion.lift U.ι a hRangeU) ?_⟩
+  change IsOpenImmersion.lift U.ι a hRangeU ≫ U.ι ≫ Z.hom = T.hom
+  rw [← Category.assoc, IsOpenImmersion.lift_fac, ha]
 
 /-- A scheme `T` over `S` pulls `F` back to a module that is finite locally free of rank `r`
 exactly when `T` admits a morphism over `S` to the rank `r` Fitting stratum of `F`. -/
@@ -172,20 +200,7 @@ private theorem finiteLocallyFreeOfRank_iff_nonempty_stratumHom {S : Scheme.{u}}
       ‹F.IsQuasicoherent›
   have hiff := (finiteLocallyFreeOfRank_tfae_fittingIdeal G r).out 1 2
   constructor
-  · intro hrank
-    have hchar := hiff.mp hrank
-    have hgenerated : ∀ x : T.left, IsGeneratedByNear G r x :=
-      (fittingIdeal_eq_top_iff_forall_generated G r).mp (by simpa using hchar.2)
-    obtain ⟨b, hb, -⟩ :=
-      (locallyGenerated_iff_factorsThrough_fittingGeneratorOpen F r T.hom).mp hgenerated
-    obtain ⟨a, ha⟩ := (exists_factorsThrough_fittingClosedSubscheme_iff F r T.hom).2
-      (by rw [fittingIdeal_comap]; exact hchar.1)
-    have hRangeU : Set.range a.base ⊆ Set.range U.ι.base := by
-      rw [range_subset_range_preimage_ι_iff, ha, ← hb]
-      exact Set.range_comp_subset_range b.base O.ι.base
-    refine ⟨Over.homMk (IsOpenImmersion.lift U.ι a hRangeU) ?_⟩
-    change IsOpenImmersion.lift U.ι a hRangeU ≫ U.ι ≫ Z.hom = T.hom
-    rw [← Category.assoc, IsOpenImmersion.lift_fac, ha]
+  · exact finiteLocallyFreeOfRank_iff_nonempty_stratumHom_aux F hiff
   · rintro ⟨h⟩
     have ha : (h.left ≫ U.ι) ≫ Z.hom = T.hom := by simpa using h.w
     have hRangeO : Set.range T.hom.base ⊆ Set.range O.ι.base := by

@@ -14,7 +14,7 @@ A linear functor with values in a full subcategory is linear as a functor to tha
 
 ## Main results
 
-* `CategoryTheory.ObjectProperty.linear_lift`: `P.lift F hF` is `R`-linear if `F` is.
+* `CategoryTheory.ObjectProperty.instLinearLift`: `P.lift F hF` is `R`-linear if `F` is.
 -/
 
 @[expose] public section
@@ -24,7 +24,7 @@ namespace CategoryTheory.ObjectProperty
 variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive D]
 
 /-- The functor to a full subcategory induced by an `R`-linear functor is `R`-linear. -/
-instance linear_lift (P : ObjectProperty D) (F : C ⥤ D) (hF : ∀ X, P (F.obj X)) (R : Type*)
+instance instLinearLift (P : ObjectProperty D) (F : C ⥤ D) (hF : ∀ X, P (F.obj X)) (R : Type*)
     [Semiring R] [Linear R C] [Linear R D] [F.Linear R] : (P.lift F hF).Linear R where
   map_smul f r := P.hom_ext (F.map_smul r f)
 

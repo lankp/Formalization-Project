@@ -47,8 +47,7 @@ spells the target one way is quoted through a `have` that spells it the other.)
 
 Both sides are maps into the total left derived functor of degreewise extension of scalars along
 `χ ∘ ψ ∘ ε`, so `CategoryTheory.Functor.leftDerived_ext` reduces the equation to an equation
-below the localization functor, exactly as
-`CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalarsComp_assoc` is proved.  There
+below the localization functor.  There
 the characterizing equations of the two isomorphisms —
 `comparison_comp_comparison_comp_mapHomologicalComplexCompIso` in
 `DCAG.DerivedExtensionScalarsComp` and
@@ -265,6 +264,30 @@ theorem extendScalarsRestrictComplexApp_comp_extendScalarsCompInvApp (ψ : R₂ 
   ext i : 1
   exact extendScalarsRestrictIso_hom_app_comp_extendScalarsComp_inv_app ε ε' h₁ h₂ ψ χ (P.X i)
 
+private theorem restrictIsoApp_comp_compIsoApp_comparisonApp (ψ : R₂ →+* R') (χ : R' →+* R'')
+    (P : CochainComplex (ModuleCat.{u} R) ℤ) :
+    (totalDerivedExtensionScalars.{u, u, u} χ).functor.map
+          (restrictIsoApp ε ε' h₁ h₂ ψ (DerivedCategory.Q.obj P)) ≫
+        compIsoApp (ψ.comp ε) χ (DerivedCategory.Q.obj P) ≫ comparisonApp (χ.comp (ψ.comp ε)) P =
+      compIsoApp ψ χ ((ModuleCat.restrictScalars.{u, u, u} ε').mapDerivedCategory.obj
+            (DerivedCategory.Q.obj P)) ≫
+        restrictIsoApp ε ε' h₁ h₂ (χ.comp ψ) (DerivedCategory.Q.obj P) ≫
+          comparisonApp (χ.comp (ψ.comp ε)) P := by
+  have eR : restrictIsoApp ε ε' h₁ h₂ (χ.comp ψ) (DerivedCategory.Q.obj P) ≫
+        comparisonApp (χ.comp (ψ.comp ε)) P = _ :=
+    restrictIsoApp_comparisonApp ε ε' h₁ h₂ (χ.comp ψ) P
+  rw [compIsoApp_comparisonApp (ψ.comp ε) χ P, ← Functor.map_comp_assoc,
+    restrictIsoApp_comparisonApp ε ε' h₁ h₂ ψ P, eR,
+    ← reassoc_of% compIsoApp_naturality ψ χ (restrictFactorsApp ε' P),
+    reassoc_of% compIsoApp_comparisonApp ψ χ
+      (((ModuleCat.restrictScalars.{u, u, u} ε').mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj P)]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [reassoc_of% comparisonApp_naturality χ (extendScalarsRestrictComplexApp ε ε' h₁ h₂ ψ P),
+    ← Functor.map_comp,
+    extendScalarsRestrictComplexApp_comp_extendScalarsCompInvApp ε ε' h₁ h₂ ψ χ P,
+    Functor.map_comp]
+
 /-- **The coherence between the two presentations of derived extension of scalars along
 `χ ∘ ψ ∘ ε`.**  Absorbing the isomorphism `ε` into `ψ` and then merging with `χ` agrees with
 merging `ψ` with `χ` and then absorbing `ε`.
@@ -298,29 +321,7 @@ theorem derivedExtensionScalarsRestrictIso_comp_compIso (ψ : R₂ →+* R') (χ
   have key := totalDerivedExtensionScalars_hom_ext_app (χ.comp (ψ.comp ε)) A B (fun P => by
     dsimp [A, B]
     simp only [Category.id_comp, Category.assoc]
-    change (totalDerivedExtensionScalars.{u, u, u} χ).functor.map
-            (restrictIsoApp ε ε' h₁ h₂ ψ (DerivedCategory.Q.obj P)) ≫
-          compIsoApp (ψ.comp ε) χ (DerivedCategory.Q.obj P) ≫
-            comparisonApp (χ.comp (ψ.comp ε)) P =
-        compIsoApp ψ χ
-            ((ModuleCat.restrictScalars.{u, u, u} ε').mapDerivedCategory.obj
-              (DerivedCategory.Q.obj P)) ≫
-          restrictIsoApp ε ε' h₁ h₂ (χ.comp ψ) (DerivedCategory.Q.obj P) ≫
-            comparisonApp (χ.comp (ψ.comp ε)) P
-    have eR : restrictIsoApp ε ε' h₁ h₂ (χ.comp ψ) (DerivedCategory.Q.obj P) ≫
-          comparisonApp (χ.comp (ψ.comp ε)) P = _ :=
-      restrictIsoApp_comparisonApp ε ε' h₁ h₂ (χ.comp ψ) P
-    rw [compIsoApp_comparisonApp (ψ.comp ε) χ P, ← Functor.map_comp_assoc,
-      restrictIsoApp_comparisonApp ε ε' h₁ h₂ ψ P, eR,
-      ← reassoc_of% compIsoApp_naturality ψ χ (restrictFactorsApp ε' P),
-      reassoc_of% compIsoApp_comparisonApp ψ χ
-        (((ModuleCat.restrictScalars.{u, u, u} ε').mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj P)]
-    simp only [Functor.map_comp, Category.assoc]
-    rw [reassoc_of% comparisonApp_naturality χ (extendScalarsRestrictComplexApp ε ε' h₁ h₂ ψ P),
-      ← Functor.map_comp,
-      extendScalarsRestrictComplexApp_comp_extendScalarsCompInvApp ε ε' h₁ h₂ ψ χ P,
-      Functor.map_comp]) X
+    exact restrictIsoApp_comp_compIsoApp_comparisonApp ε ε' h₁ h₂ ψ χ P) X
   simpa [A, B] using key
 
 end Coherence
@@ -409,13 +410,11 @@ theorem restrictIsoApp_of_eq_id (σ : R →+* R) (hσ : σ = RingHom.id R)
   have key := totalDerivedExtensionScalars_hom_ext_app (ψ.comp σ) A B (fun P => by
     dsimp [A, B]
     simp only [Category.id_comp, Category.assoc, eqToHom_app]
-    change restrictIsoApp σ σ k₁ k₂ ψ (DerivedCategory.Q.obj P) ≫
-          comparisonApp (ψ.comp σ) P =
+    change restrictIsoApp σ σ k₁ k₂ ψ (DerivedCategory.Q.obj P) ≫ comparisonApp (ψ.comp σ) P =
         (totalDerivedExtensionScalars.{u, u, u} ψ).functor.map
             ((restrictScalarsIdDerivedIso.{u} σ hσ).hom.app (DerivedCategory.Q.obj P)) ≫
           eqToHom (congrArg (fun ρ =>
-              (totalDerivedExtensionScalars.{u, u, u} ρ).functor.obj
-                (DerivedCategory.Q.obj P))
+              (totalDerivedExtensionScalars.{u, u, u} ρ).functor.obj (DerivedCategory.Q.obj P))
             ((congrArg ψ.comp hσ).trans (RingHom.comp_id ψ)).symm) ≫
             comparisonApp (ψ.comp σ) P
     rw [restrictIsoApp_comparisonApp σ σ k₁ k₂ ψ P,

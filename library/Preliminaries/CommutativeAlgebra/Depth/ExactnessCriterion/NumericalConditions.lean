@@ -224,6 +224,23 @@ private lemma detIdeal_not_le_of_exact (e : ℕ) (n : ℕ → ℕ)
   exact (IsLocalRing.maximalIdeal.isMaximal (Localization.AtPrime q)).ne_top
     (top_le_iff.mp hle2)
 
+private theorem exact_map_mk_of_nonzerodivisor_aux {R : Type*} [CommRing R] {e : ℕ} {n : ℕ → ℕ}
+    {φ : ∀ i, (Fin (n (i + 1)) → R) →ₗ[R] (Fin (n i) → R)} (hinj : Function.Injective (φ (e + 1)))
+    (hex : ∀ k < e + 1, Function.Exact (φ (k + 1)) (φ k))
+    (hmv : ∀ (i), (LinearMap.toMatrix' (φ i)).mulVecLin = φ i)
+    {A : (i : ℕ) → Matrix (Fin (n i)) (Fin (n (i + 1))) R}
+    (hA : ∀ (i) (_hi : i ≤ e + 1), A i = LinearMap.toMatrix' (φ i))
+    (hA₀ : ∀ (i) (_hi : e + 1 < i), A i = 0) {i : ℕ} (hi : i < e + 2) :
+    ExactAtSucc n A i := by
+  change LinearMap.ker (A i).mulVecLin = LinearMap.range (A (i + 1)).mulVecLin
+  rw [hA i (by lia), hmv]
+  rcases Nat.lt_or_ge i (e + 1) with h | h
+  · rw [hA (i + 1) (by lia), hmv, ← LinearMap.exact_iff]
+    exact hex i h
+  · obtain rfl : i = e + 1 := by lia
+    rw [hA₀ (e + 1 + 1) (by lia), Matrix.mulVecLin_zero, LinearMap.range_zero,
+      LinearMap.ker_eq_bot.mpr hinj]
+
 omit [IsNoetherianRing R] [IsLocalRing R] in
 /-- Let `0 → R^{n_{e+2}} → ⋯ → R^{n_0}` be a complex that is exact except at `R^{n_0}`, and let `x`
 be a nonzerodivisor. Then the reduction modulo `x` is exact except at `(R/x)^{n_1}` and
@@ -249,15 +266,8 @@ private lemma exact_map_mk_of_nonzerodivisor (e : ℕ) (n : ℕ → ℕ)
     rcases le_or_gt i e with hi | hi
     · rw [hA i (by lia), hA (i + 1) (by lia), hmul i (by lia)]
     · rw [hA₀ (i + 1) (by lia), Matrix.mul_zero]
-  have hAe (i) (hi : i < e + 2) : ExactAtSucc n A i := by
-    change LinearMap.ker (A i).mulVecLin = LinearMap.range (A (i + 1)).mulVecLin
-    rw [hA i (by lia), hmv]
-    rcases Nat.lt_or_ge i (e + 1) with h | h
-    · rw [hA (i + 1) (by lia), hmv, ← LinearMap.exact_iff]
-      exact hex i h
-    · obtain rfl : i = e + 1 := by lia
-      rw [hA₀ (e + 1 + 1) (by lia), Matrix.mulVecLin_zero, LinearMap.range_zero,
-        LinearMap.ker_eq_bot.mpr hinj]
+  have hAe (i) (hi : i < e + 2) : ExactAtSucc n A i :=
+    exact_map_mk_of_nonzerodivisor_aux hinj hex hmv hA hA₀ hi
   have hker (k) (hk : k < e + 1) : LinearMap.ker (ψ k) =
       LinearMap.range ((A (k + 1 + 1)).map (Ideal.Quotient.mk (Ideal.span {x}))).mulVecLin := by
     rw [hψ, ← hA (k + 1) (by lia)]

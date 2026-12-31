@@ -11,45 +11,18 @@ public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategory
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomologyCompare
 
 /-!
-# "An exact functor commutes with `Hⁿ`" against composition and against an isomorphism
+# The comparison of an exact functor with cohomology on the image of a cochain complex
 
 An exact additive functor `F` between abelian categories with derived categories commutes with
-the degree-`n` cohomology of the derived category, and the project carries four copies of that
-comparison: `CategoryTheory.Functor.mapDerivedCategoryHomologyIso`,
-`CategoryTheory.Functor.mapDerivedCategoryHomologyFunctorIso`,
-`DCAG.Cohomology.SupportedComplexes.exactFunctorDerivedHomologyIso` — these three already
-identified with each other — and `DCAG.DerivedFunctor.derivedHomologyIso`.  This file
-identifies the fourth with the first three, and uses the identification to carry two structural
-laws across:
-
-* the comparison is compatible with **composition** of exact functors, which is
-  `DCAG.DerivedFunctor.derivedHomologyIso_comp_hom_app` read through
-  `DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso`;
-* the comparison is compatible with an **isomorphism** of exact functors, read through
-  `DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso`.
-
-Together the two laws compute the degree-`n` cohomology of any isomorphism of derived functors
-assembled out of those two constructions, such as
-`DCAG.Cohomology.ModulePushforwardComparison.derivedModulePushforwardCompToSheafIso`.
+the degree-`n` cohomology of the derived category, by
+`CategoryTheory.Functor.mapDerivedCategoryHomologyFunctorIso`.  This file computes this comparison
+on the image of a cochain complex.
 
 ## Main results
 
 * `CategoryTheory.Functor.mapDerivedCategoryHomologyFunctorIso_hom_app_Q`: the comparison at the
   image of a cochain complex, in terms of the two canonical factorizations and
   `CategoryTheory.ShortComplex.mapHomologyIso`.
-
-## Implementation notes
-
-Both laws are proved first as equalities of natural transformations out of
-`F.mapDerivedCategory ⋙ Hⁿ` and then evaluated at an object: a natural transformation out of a
-derived category is determined by its restriction along `DerivedCategory.Q`
-(`CategoryTheory.Localization.natTrans_ext`), and that is the only way in.  On the image of
-`DerivedCategory.Q` every comparison involved has a closed form, and what is left is the
-corresponding statement on cochain complexes — for composition
-`DCAG.DerivedFunctor.complexHomologyIso_comp_hom_app`, and for an isomorphism Mathlib's
-`CategoryTheory.ShortComplex.homologyMap_mapNatTrans`.
-
-**No `@[stacks ...]` attribute is attached to any declaration here.**
 -/
 
 @[expose] public noncomputable section

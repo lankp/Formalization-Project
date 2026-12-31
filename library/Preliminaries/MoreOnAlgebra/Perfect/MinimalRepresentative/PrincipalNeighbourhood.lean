@@ -7,19 +7,15 @@ Changed by Pat Lank: names of modules.
 module
 
 public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.LocalRing
-import all Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.ElementarySplitting
 import all Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.LocalRing
 
 /-!
-# Minimal representatives on a principal neighbourhood of a prime
+# Extension of scalars of a standard free module
 
-The minimal free model over the local ring at a prime `p` descends to a principal neighbourhood of
-`p`: a perfect object has there a bounded free representative whose ranks are the dimensions of
-the cohomology of its derived fibre at `p` (`exists_away_bounded_free_complex_representing`,
-[stacks 0BCD]), and a bounded below pseudo-coherent object whose derived fibre at `p` has no
-cohomology below `a` is perfect there, with such a representative concentrated in degrees `≥ a`
-(`exists_away_bounded_free_complex_representing_of_fibre_vanishing_below`, [stacks 0BYP]). Both
-have general forms, suffixed `_of_datum`, for arbitrary total derived extension-of-scalars data.
+## Main results
+
+* `DCAG.Perfect.extendScalars_standard_free_iso`: extension of scalars carries the standard free
+  module of rank `n` to that of rank `n`.
 -/
 
 @[expose] public section
@@ -34,7 +30,6 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace DCAG.Perfect
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Extension of scalars carries the standard finite free module to the standard finite free
 module of the same rank: base change of the standard basis is a basis. -/
 theorem extendScalars_standard_free_iso {A B : Type u} [CommRing A] [CommRing B]

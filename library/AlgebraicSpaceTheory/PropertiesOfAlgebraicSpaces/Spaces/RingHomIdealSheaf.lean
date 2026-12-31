@@ -31,8 +31,6 @@ image of multiplication by the elements of `φ(I)` (`AlgebraicGeometry.Space.rin
 open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

@@ -48,8 +48,6 @@ quasi-coherent `𝒪_X`-module.  Then `H^p(U, 𝓜) = 0` for `p > 0`.  The proof
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u w
 
 namespace AlgebraicGeometry.Space

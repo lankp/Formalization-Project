@@ -316,8 +316,7 @@ theorem comparisonRight_naturality_left
         DerivedCategory.Q.map
           (((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
             (ComplexShape.up ℤ)).map f).app L) := by
-  have hA : ((derivedBifunctor F).map (DerivedCategory.Q.map f)).app
-          (DerivedCategory.Q.obj L) ≫
+  have hA : ((derivedBifunctor F).map (DerivedCategory.Q.map f)).app (DerivedCategory.Q.obj L) ≫
         ((derivedBifunctor F).obj (DerivedCategory.Q.obj K')).map
           ((DerivedCategory.quotientCompQhIso B).inv.app L) =
       ((derivedBifunctor F).obj (DerivedCategory.Q.obj K)).map
@@ -339,8 +338,7 @@ theorem comparisonRight_naturality_left
   have hC : ((totalToDerivedRight F).map f).app
           ⟨(HomotopyCategory.quotient B (ComplexShape.up ℤ)).obj L, hL⟩ ≫
         (totalComplexQhIso F K' L).hom =
-      (totalComplexQhIso F K L).hom ≫
-        DerivedCategory.Q.map
+      (totalComplexQhIso F K L).hom ≫ DerivedCategory.Q.map
           (((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
             (ComplexShape.up ℤ)).map f).app L) :=
     totalComplexQhIso_naturality_left F f L
@@ -364,14 +362,12 @@ theorem comparisonRight_naturality_right
         DerivedCategory.Q.map
           (((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
             (ComplexShape.up ℤ)).obj K).map g) := by
-  have hA : ((derivedBifunctor F).obj (DerivedCategory.Q.obj K)).map
-          (DerivedCategory.Q.map g) ≫
+  have hA : ((derivedBifunctor F).obj (DerivedCategory.Q.obj K)).map (DerivedCategory.Q.map g) ≫
         ((derivedBifunctor F).obj (DerivedCategory.Q.obj K)).map
           ((DerivedCategory.quotientCompQhIso B).inv.app L') =
       ((derivedBifunctor F).obj (DerivedCategory.Q.obj K)).map
           ((DerivedCategory.quotientCompQhIso B).inv.app L) ≫
-        ((derivedBifunctor F).obj (DerivedCategory.Q.obj K)).map
-          ((DerivedCategory.Qh (C := B)).map
+        ((derivedBifunctor F).obj (DerivedCategory.Q.obj K)).map ((DerivedCategory.Qh (C := B)).map
             ((HomotopyCategory.quotient B (ComplexShape.up ℤ)).map g)) := by
     rw [← Functor.map_comp, ← Functor.map_comp]
     exact congrArg _ (DerivedCategory.quotientCompQhIso_inv_naturality g)

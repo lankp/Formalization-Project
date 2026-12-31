@@ -147,8 +147,7 @@ theorem hasCompactification_of_isSeparated_of_isFiniteType_specInt
     HasCompactification B (⊤_ Scheme.{u}) B.contains_terminal f := by
   obtain ⟨X', i, f', hX', hi, hf'sep, hf'fp, rfl⟩ :=
     exists_isClosedImmersion_isSeparated_isFinitePresentation_of_isFiniteType B _
-      B.contains_terminal hX hY f hft
-      hsep hYqc hYqs
+      B.contains_terminal hX hY f hft hsep hYqc hYqs
   refine HasCompactification.of_isClosedImmersion i hX' hY hi ?_
   obtain ⟨U, a, -, has, hae⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B (⊤_ Scheme.{u})

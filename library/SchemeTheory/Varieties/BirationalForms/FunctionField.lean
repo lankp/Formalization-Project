@@ -37,17 +37,6 @@ theorem stalkMap_comp_algebraMap (z : Z') :
 
 variable [IsIntegral Z] [IsIntegral Z']
 
-/-- The map on function fields is compatible with the maps on local rings. -/
-theorem functionFieldMap_algebraMap [IsDominant g] (z : Z') (r : Z.presheaf.stalk (g z)) :
-    g.functionFieldMap (algebraMap (Z.presheaf.stalk (g z)) Z.functionField r) =
-      algebraMap (Z'.presheaf.stalk z) Z'.functionField (g.stalkMap z r) := by
-  have h : Z.presheaf.stalkSpecializes ((genericPoint_spec Z).specializes trivial) ≫
-      g.functionFieldMap = g.stalkMap z ≫
-        Z'.presheaf.stalkSpecializes ((genericPoint_spec Z').specializes trivial) := by
-    rw [Scheme.Hom.functionFieldMap, TopCat.Presheaf.stalkSpecializes_comp_assoc,
-      Scheme.Hom.stalkSpecializes_stalkMap]
-  exact congr($h r)
-
 /-- The map on function fields induced by a dominant morphism over `k` is `k`-linear. -/
 theorem isScalarTower_functionFieldMap [IsDominant g] :
     letI : Algebra k Z.functionField := algebraStalkOfField k f (genericPoint Z)

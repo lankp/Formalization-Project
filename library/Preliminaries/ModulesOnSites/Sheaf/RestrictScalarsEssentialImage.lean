@@ -245,8 +245,8 @@ theorem map_smul_liftedSMul ⦃X Y : Cᵒᵖ⦄ (f : X ⟶ Y) (a : R'.obj.obj X)
     (fun Z g hg ↦ ?_)
   obtain ⟨b, hb⟩ := hg
   have hb' : (α.hom.app (op Z)).hom b = (R'.obj.map g.op).hom ((R'.obj.map f).hom a) := by
-    rw [hb, op_comp, R'.obj.map_comp, ConcreteCategory.comp_apply]
-    rfl
+    rw [hb, op_comp, R'.obj.map_comp]
+    simp
   rw [sectionRestrict_sectionRestrict, map_liftedSMul α G hG a m (g ≫ f.unop) b hb,
     map_liftedSMul α G hG _ _ g b hb', sectionRestrict_sectionRestrict]
 

@@ -75,10 +75,8 @@ open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries
 
 universe u
 
--- The abelian structure on the modules of a ringed site and the choice of derived categories are
--- those of the library
+-- The choice of derived categories is that of the library
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 -- AxiomMath has several proofs of these properties; one is chosen here, so that the statements are
 -- the same terms in the challenge and in its solution, whatever they import

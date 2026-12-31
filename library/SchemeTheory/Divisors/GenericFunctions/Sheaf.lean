@@ -128,8 +128,7 @@ theorem genericValues_apply_of_mem {U : W.Opens} (s : Γ(W.genericFunctionsSheaf
       genericPointStalkModuleValue hη ((Pi.π (genericPointStalkModule W) η).app U s) := by
   classical
   change (dite _ _ _ : _ →+ W.presheaf.stalk η.1) s = _
-  rw [dite_eq_left hη]
-  rfl
+  exact DFunLike.congr_fun (dite_eq_left hη) s
 
 theorem genericValues_apply_of_notMem {U : W.Opens} (s : Γ(W.genericFunctionsSheaf, U))
     {η : genericPoints W} (hη : η.1 ∉ U) : genericValues U s η = 0 := by

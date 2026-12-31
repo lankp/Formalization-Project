@@ -34,7 +34,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.HomologicalAlgebra.Abelian.Basic
 public import Preliminaries.ModulesOnSites.LocallyBijective
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.RlimBasic
 public import Preliminaries.SitesAndSheaves.GlobalSections.ConstantSheafCorepresentation
 public import Preliminaries.SitesAndSheaves.GlobalSections.ModuleCohomologyComparisonDef
@@ -69,8 +68,6 @@ constant sheaf `ℤ` represents the global sections.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -171,50 +168,30 @@ def isLimitModuleSectionsCone (M : Modules.{u, u} B S hS X.1 X.2) :
     PresheafOfModules.sections_ext _ _ fun U ↦
       congrArg ULift.down (ConcreteCategory.congr_hom (hm U) x)
 
+/-- The comparison of two limit cones is natural in the diagram. -/
+private theorem comp_conePointUniqueUpToIso_hom {J C : Type*} [Category J] [Category C]
+    {F G : J ⥤ C} (α : F ⟶ G) {s s' : Cone F} {t t' : Cone G} (hs : IsLimit s) (hs' : IsLimit s')
+    (ht : IsLimit t) (ht' : IsLimit t') (a : s.pt ⟶ t.pt) (b : s'.pt ⟶ t'.pt)
+    (ha : ∀ j, a ≫ t.π.app j = s.π.app j ≫ α.app j)
+    (hb : ∀ j, b ≫ t'.π.app j = s'.π.app j ≫ α.app j) :
+    a ≫ (ht.conePointUniqueUpToIso ht').hom = (hs.conePointUniqueUpToIso hs').hom ≫ b :=
+  ht'.hom_ext fun j ↦ by
+    rw [Category.assoc, Category.assoc, IsLimit.conePointUniqueUpToIso_hom_comp, ha, hb,
+      IsLimit.conePointUniqueUpToIso_hom_comp_assoc]
+
 /-- The global sections of a module are those of its sheaf of abelian groups. -/
 def globalSectionsForgetIsoModuleToAbelianSheaf :
     globalSectionsFunctor.{u + 1, u, u, u}
         (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⋙
         forget₂ _ AddCommGrpCat.{u + 1} ≅
       moduleToAbelianSheaf B S hS X ⋙
-        Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} := by
-  refine NatIso.ofComponents (fun M ↦
-    (isLimitModuleSectionsCone B S hS X M).conePointUniqueUpToIso
-      (Sheaf.isLimitConeΓ ((moduleToAbelianSheaf B S hS X).obj M))) ?_
-  intro M N f
-  let T := moduleToAbelianSheaf B S hS X
-  let hM := isLimitModuleSectionsCone B S hS X M
-  let hN := isLimitModuleSectionsCone B S hS X N
-  let qM := Sheaf.isLimitConeΓ (T.obj M)
-  let qN := Sheaf.isLimitConeΓ (T.obj N)
-  apply qN.hom_ext
-  intro U
-  have h1 := IsLimit.conePointUniqueUpToIso_hom_comp hN qN U
-  have h2 := IsLimit.conePointUniqueUpToIso_hom_comp hM qM U
-  have hnat := Sheaf.ΓRes_naturality (T.map f) U
-  have h3 : (globalSectionsFunctor.{u + 1, u, u, u}
-      (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⋙
-        forget₂ _ AddCommGrpCat.{u + 1}).map f ≫ (moduleSectionsCone B S hS X N).π.app U =
-      (moduleSectionsCone B S hS X M).π.app U ≫ (T.map f).hom.app U := by
-    ext s
-    rfl
-  let F := globalSectionsFunctor.{u + 1, u, u, u}
-    (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⋙
-      forget₂ _ AddCommGrpCat.{u + 1}
-  let eM := hM.conePointUniqueUpToIso qM
-  let eN := hN.conePointUniqueUpToIso qN
-  have e1 : (F.map f ≫ eN.hom) ≫ (Sheaf.coneΓ (T.obj N)).π.app U =
-      F.map f ≫ (moduleSectionsCone B S hS X N).π.app U :=
-    (Category.assoc _ _ _).trans (congrArg (fun g ↦ F.map f ≫ g) h1)
-  have e3 : (moduleSectionsCone B S hS X M).π.app U ≫ (T.map f).hom.app U =
-      (eM.hom ≫ (Sheaf.coneΓ (T.obj M)).π.app U) ≫ (T.map f).hom.app U :=
-    congrArg (fun g ↦ g ≫ (T.map f).hom.app U) h2.symm
-  have e4 : (eM.hom ≫ (Sheaf.coneΓ (T.obj M)).π.app U) ≫ (T.map f).hom.app U =
-      (eM.hom ≫ (T ⋙ Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).map f) ≫
-        (Sheaf.coneΓ (T.obj N)).π.app U :=
-    (Category.assoc _ _ _).trans
-      ((congrArg (fun g ↦ eM.hom ≫ g) hnat.symm).trans (Category.assoc _ _ _).symm)
-  exact e1.trans (h3.trans (e3.trans e4))
+        Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} :=
+  NatIso.ofComponents (fun M ↦ (isLimitModuleSectionsCone B S hS X M).conePointUniqueUpToIso
+      (Sheaf.isLimitConeΓ ((moduleToAbelianSheaf B S hS X).obj M))) fun f ↦ by
+    exact comp_conePointUniqueUpToIso_hom ((moduleToAbelianSheaf B S hS X).map f).hom
+      (isLimitModuleSectionsCone B S hS X _) (Sheaf.isLimitConeΓ _)
+      (isLimitModuleSectionsCone B S hS X _) (Sheaf.isLimitConeΓ _) _ _ (fun U ↦ by ext s; rfl)
+      (Sheaf.ΓRes_naturality ((moduleToAbelianSheaf B S hS X).map f))
 
 /-! ### Injective and exact functors -/
 

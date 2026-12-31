@@ -67,7 +67,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -75,7 +74,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 theorem derivedCategoryBBounded_coh_of_isZero {X : AlgebraicSpaces B S hS}
     {E : D B S hS X} (hE : IsZero E) : DerivedCategoryB.derivedCategoryBBounded (coh X) E :=
   ⟨DerivedCategoryB.isBounded_of_isZero hE, fun n ↦
-    ⟨Dqc_of_isZero hE n, DCAG.SheafOfModules.isCoherentOnSite_zero (isZero_homology_of_isZero hE
+    ⟨dqc_of_isZero hE n, DCAG.SheafOfModules.isCoherentOnSite_zero (isZero_homology_of_isZero hE
       n)⟩⟩
 
 /-- The zero object lies in `D^+_coh(X)`. -/

@@ -90,10 +90,12 @@ public noncomputable def doubleDualMap {F G : X.Modules} (f : F ⟶ G) :
     dualSheaf (dualSheaf F) ⟶ dualSheaf (dualSheaf G) :=
   dualMap (dualMap f)
 
+/-- The double dual of the identity is the identity. -/
 @[simp] public theorem doubleDualMap_id (F : X.Modules) :
     doubleDualMap (𝟙 F) = 𝟙 (dualSheaf (dualSheaf F)) :=
   hom_ext_dualSheaf (fun _ _ _ _ => rfl)
 
+/-- The double dual of a composite is the composite of the double duals. -/
 public theorem doubleDualMap_comp {F G H : X.Modules} (f : F ⟶ G) (g : G ⟶ H) :
     doubleDualMap (f ≫ g) = doubleDualMap f ≫ doubleDualMap g := by
   rw [doubleDualMap, dualMap_comp, dualMap_comp, doubleDualMap, doubleDualMap]

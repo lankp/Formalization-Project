@@ -32,7 +32,6 @@ public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
 public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
 public import Preliminaries.ModulesOnSites.Sheaf.RingSheafProductFactorLimit
 public import Preliminaries.ModulesOnSites.Sheaf.SheafifiedDirectSum
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
 public import Preliminaries.SheavesOfModules.Divisors.IdealSheafSections.DualBasisOne
 public import Preliminaries.SheavesOfModules.MeromorphicGenericPointDecomposition.Coproduct
@@ -326,6 +325,27 @@ def proj (n : ℤ) : X.O ⟶ E.factor n :=
         ext s
         exact (E.toCorner_naturality n f s).symm }
 
+/-- Over an object split by `T`, the `m`-th idempotent cuts the restriction of the `m`-th member out
+of a sum of restrictions of members of the corners. -/
+theorem e_val_mul_sum {U W : X.C} (a : ∀ n, E.Corner n (op U)) (m : ℤ) (h : W ⟶ U) {T : Finset ℤ}
+    (hsW : E.IsSplitOn W T) : (E.e m).val (op W) * ∑ n ∈ T, X.O.obj.map h.op (a n).1 =
+      X.O.obj.map h.op (a m).1 := by
+  rw [Finset.mul_sum]
+  have hterm : ∀ n, (E.e m).val (op W) * X.O.obj.map h.op (a n).1 =
+      if n = m then X.O.obj.map h.op (a m).1 else 0 := by
+    intro n
+    have han := E.mem_corner n (a n)
+    split_ifs with hnm
+    · subst hnm
+      rw [← (E.e n).map_val h.op, ← map_mul, han]
+    · rw [← han, map_mul, (E.e n).map_val, ← mul_assoc, E.ortho m n (Ne.symm hnm),
+        zero_mul]
+  simp_rw [hterm]
+  rw [Finset.sum_ite_eq']
+  split_ifs with hm
+  · rfl
+  · rw [← E.mem_corner m (a m), map_mul, (E.e m).map_val, hsW.1 m hm, zero_mul]
+
 /-- **The sections of `O` are the products of the sections of the factors**: the projections
 `O ⟶ O_n` exhibit `O` as the product of the corner sheaves. -/
 def productPresentation :
@@ -345,23 +365,8 @@ def productPresentation :
         (g : W ⟶ V), (E.e m).val (op W) * X.O.obj.map g.op (x f hf) =
           X.O.obj.map (g ≫ f).op (a m).1 := by
       intro V f hf m W g
-      have hsW : E.IsSplitOn W (T V f hf) := (hT V f hf).map E g
-      simp only [x, map_sum, Finset.mul_sum]
-      simp_rw [← ConcreteCategory.comp_apply, ← X.O.obj.map_comp, ← op_comp]
-      have hterm : ∀ n, (E.e m).val (op W) * X.O.obj.map (g ≫ f).op (a n).1 =
-          if n = m then X.O.obj.map (g ≫ f).op (a m).1 else 0 := by
-        intro n
-        have han := E.mem_corner n (a n)
-        split_ifs with hnm
-        · subst hnm
-          rw [← (E.e n).map_val (g ≫ f).op, ← map_mul, han]
-        · rw [← han, map_mul, (E.e n).map_val, ← mul_assoc, E.ortho m n (Ne.symm hnm),
-            zero_mul]
-      simp_rw [hterm]
-      rw [Finset.sum_ite_eq']
-      split_ifs with hm
-      · rfl
-      · rw [← E.mem_corner m (a m), map_mul, (E.e m).map_val, hsW.1 m hm, zero_mul]
+      have h := E.e_val_mul_sum a m (g ≫ f) ((hT V f hf).map E g)
+      simpa only [x, map_sum, op_comp, X.O.obj.map_comp, ConcreteCategory.comp_apply] using h
     obtain ⟨s, hs⟩ := exists_glue (E.splitSieve_mem U) x
       (fun V₁ V₂ W g₁ g₂ f₁ f₂ h₁ h₂ w => E.eq_of_mul_eq fun m => by
         rw [hcomp f₁ h₁ m g₁, hcomp f₂ h₂ m g₂, w])

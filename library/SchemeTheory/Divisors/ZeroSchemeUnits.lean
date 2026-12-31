@@ -10,8 +10,7 @@ public import Preliminaries.CohomologyOfSheaves.KFlat.OnARingedSpace
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
 public import Preliminaries.DerivedCategories.Localization.IndexCategory
 public import Preliminaries.DerivedCategories.Localization.Resolutions
-public import Preliminaries.ModulesOnSites.Sheaf.EtaSheafFunctor
-public import Preliminaries.ModulesOnSites.Sheaf.FlatIdealTorsionFree
+public import Preliminaries.ModulesOnSites.Sheaf.FlatOpenRestriction
 public import SchemeTheory.CohomologyOfSchemes.Duality.DerivedPushforward.QuasicoherentWeakSerre
 public import SchemeTheory.Divisors.CartierAffineLocal.Basic
 public import SchemeTheory.Divisors.Chow.ZeroSchemePullback.ZeroSchemeIdeal

@@ -55,7 +55,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -75,7 +74,7 @@ theorem isEquivalenceOn_dqc_fibreTransform
     IsEquivalenceOn (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ t K) := by
   -- `Φ_K` is an equivalence on `D^b_coh` (Lemma 10.9)
   have hKb : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) :=
-    ((tfae_fFOrEquivOn_dqc_dbCoh_perf_core f₁ f₂ hS'
+    ((ffOrEquivOn_dqc_dbCoh_perf_core_tfae f₁ f₂ hS'
       (isNoetherianSpace_of_isProperHom f₁ hS' hf₁)
       (isNoetherianSpace_of_isProperHom f₂ hS' hf₂) hf₁ hf₂ hK.1.2 hK.2 h1 h2).2.2.out 1 2).1 h
   -- so is `Φ_{L(t')^*K}` (Corollary 12.5 (1))
@@ -83,7 +82,7 @@ theorem isEquivalenceOn_dqc_fibreTransform
     (fFOrEquivOn_dbCoh_baseChange_and_surjective_descent
       f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ hK.1.2 hK.2 h1 h2 true).1 hKb
   -- `L(t')^*K` over `T` satisfies the hypotheses of Lemma 10.9 (Corollary 6.18)
-  exact (tfae_fFOrEquivOn_dqc_dbCoh_perf_core (pullback.snd f₁ t) (pullback.snd f₂ t) hT
+  exact (ffOrEquivOn_dqc_dbCoh_perf_core_tfae (pullback.snd f₁ t) (pullback.snd f₂ t) hT
     (isNoetherianSpace_of_isProperHom _ hT (isProperHom_snd hf₁))
     (isNoetherianSpace_of_isProperHom _ hT (isProperHom_snd hf₂)) (isProperHom_snd hf₁)
     (isProperHom_snd hf₂)

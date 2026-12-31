@@ -36,48 +36,26 @@ public import Preliminaries.DerivedCategories.Absolute
 public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
 
 /-!
-# The stalk of the restriction of relative differential forms to a subscheme
-
-Let `i : Z ⟶ X` be a morphism of schemes and let `π : X ⟶ S`. The restriction of relative
-differential forms `AlgebraicGeometry.Scheme.Hom.formRestriction`,
-
-`Ω^p_{X/S} ⟶ i_*Ω^p_{Z/S}`,
-
-is the adjoint transpose of the canonical map of [Stacks, Tag 01UV] in degree `p`. This file
-identifies its stalk at a point `i z` of `X` with `KaehlerDifferential.mapExteriorPower`, the
-`p`-th exterior power of the comparison of Kähler differentials of the local rings, through the
-identification of the stalk of `Ω^p_{X/S}` with `⋀^p_{𝒪_{X,x}} Ω[𝒪_{X,x}⁄𝒪_{S,π x}]`.
+# The stalks of the sheaves of relative differential forms
 
 ## Main definitions
 
-* `DCAG.RelativeDifferentialStalkMap.relativeDifferentialFormsStalkEquiv`: the stalk of
-  `Ω^p_{X/S}` is the `p`-th exterior power of the stalk of `Ω_{X/S}`, Tag 01CH in degree `p`.
-* `DCAG.RelativeDifferentialStalkMap.relativeDifferentialFormsStalkKaehlerEquiv`: **the stalk
-  of `Ω^p_{X/S}` at `x` is `⋀^p_{𝒪_{X,x}} Ω[𝒪_{X,x}⁄𝒪_{S,π x}]`**, the previous identification
-  followed by the `p`-th exterior power of
-  `DCAG.RelativeDifferentialStalkMap.relativeDifferentialsStalkKaehlerEquiv`.
+* `DCAG.RelativeDifferentialStalkMap.relativeDifferentialFormsStalkEquiv`: the stalk at `x` of
+  `Ω^p_{X/S}` is the `p`-th exterior power of the stalk of `Ω_{X/S}`.
+* `DCAG.RelativeDifferentialStalkMap.relativeDifferentialFormsStalkKaehlerEquiv`: the stalk at `x`
+  of `Ω^p_{X/S}` is `⋀^p_{𝒪_{X,x}} Ω[𝒪_{X,x}⁄𝒪_{S,f x}]`.
 
 ## Main results
 
-* `DCAG.RelativeDifferentialStalkMap.relativeDifferentialFormsStalkKaehlerEquiv_germ`: **the
-  identification on the germ of an exact wedge.** The germ at `x` of the local section
-  `d b₁ ∧ ⋯ ∧ d b_p` goes to `D(germ b₁) ∧ ⋯ ∧ D(germ b_p)`. Such germs generate the stalk, so
-  this formula determines the identification.
-
-## What this does not do
-
-Nothing here is about log poles or about effective Cartier divisors. The consumer of
-`DCAG.GysinStalk.formsStalkMapEquation` is the identification of the stalk of the subsheaf
-`AlgebraicGeometry.Scheme.Hom.formRestrictionKernel` of forms vanishing on a divisor with
-`DCAG.LogPoles.logSubmodule`, which this file does not carry out: that needs the kernel-stalk
-comparison `DCAG.SheafOfModules.TensorStalkRingedSpace.kernelStalkLinearEquiv` on top of the
-square proved here.
+* `DCAG.RelativeDifferentialStalkMap.relativeDifferentialFormsStalkKaehlerEquiv_germ`: the
+  identification on germs.
+* `DCAG.RelativeDifferentialStalkMap.exists_germ_eq_of_fin`: finitely many germs at a point come
+  from one open neighbourhood.
 
 ## References
 
 * [Stacks Project, Tag 01CH](https://stacks.math.columbia.edu/tag/01CH)
 * [Stacks Project, Tag 01V0](https://stacks.math.columbia.edu/tag/01V0)
-* [Stacks Project, Tag 01UV](https://stacks.math.columbia.edu/tag/01UV)
 -/
 
 @[expose] public noncomputable section

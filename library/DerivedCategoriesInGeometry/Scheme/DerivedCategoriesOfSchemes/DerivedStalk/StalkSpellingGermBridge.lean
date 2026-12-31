@@ -23,15 +23,7 @@ constructed twice in the library, over two different spellings of the stalk ring
   functors `f_* ⋙ (−)_{f x} ⟶ (−)_x ⋙ restrictScalars (f^♯_x)`.  It is the mate of the stalk
   formula of Tag 0098 under `f^* ⊣ f_*`, so it is the spelling in which the comparison is tied to
   the pullback-pushforward adjunction — `DCAG.ModuleSkyscraper.pushStalkMap_germ` identifies it
-  as the germ map and
-  `DCAG.ModuleSkyscraper.extendScalars_map_pushStalkMap_comp_counit` is the compatibility with
-  the counit that the derived theory consumes.
-* `DCAG.ClosedImmersion.stalkPushforwardModuleMap`, over the **`RingCat`-valued stalk** of the
-  sheaf of rings, with its germ formula
-  `DCAG.ClosedImmersion.stalkPushforwardModuleMap_germ`.  It is the spelling in which the
-  comparison is known to be *invertible* on the image of a closed embedding
-  (`DCAG.ClosedImmersion.isIso_stalkPushforwardModuleMap`) and the one that the closed-immersion
-  computation of a derived pushforward stalk descends from.
+  as the germ map.
 
 No lemma related the two, so the counit compatibility and the invertibility could not be used in a
 single chain.  This file identifies them.

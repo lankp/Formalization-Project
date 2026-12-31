@@ -52,8 +52,6 @@ integer with `R^pF(M) = 0` for all quasi-coherent `M` and `p ≥ N`.
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open DCAG.DerivedLimit DCAG.SmallDerivedCategory
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 /-- The triangle that relates the truncations `τ_{≥ a} E` and `τ_{≥ b} E` for `b = a + 1`. -/

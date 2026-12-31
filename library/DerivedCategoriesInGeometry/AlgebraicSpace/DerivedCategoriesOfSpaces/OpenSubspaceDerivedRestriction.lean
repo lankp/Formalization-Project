@@ -50,8 +50,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.PushforwardMayerVietoris
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

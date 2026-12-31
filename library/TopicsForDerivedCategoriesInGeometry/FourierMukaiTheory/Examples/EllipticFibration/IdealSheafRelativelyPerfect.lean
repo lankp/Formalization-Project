@@ -82,7 +82,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -104,11 +103,11 @@ theorem isAffineHom_diagonal (hf : IsProperHom f) :
 /-- **`C_f ∈ D_qc(Y ×_X Y)`** for `f` separated (e.g. proper). -/
 theorem dqc_diagCone (hf : IsProperHom f) : Dqc (pullback f f) (diagCone f) := by
   have : (Dqc (pullback f f)).IsClosedUnderIsomorphisms :=
-    AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
+    AlgebraicSpace.instIsClosedUnderIsomorphismsDqc _
   exact (Dqc (pullback f f)).ext_of_isTriangulatedClosed₃ _
-    (mk_structureUnit_distinguished (pullback.diagonal f)) (Dqc_structureObj _)
+    (mk_structureUnit_distinguished (pullback.diagonal f)) (dqc_structureObj _)
     (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS _
-      (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) _ (Dqc_structureObj Y))
+      (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) _ (dqc_structureObj Y))
 
 /-- **`C_f` is relatively perfect over `r`** for a flat `r : Y ×_X Y ⟶ Y` with `Δ_f ≫ r = 𝟙` (either
 projection), `f` separated (e.g. proper): a step of Lemma 11.1. -/
@@ -124,7 +123,7 @@ theorem isRelativelyPerfect_diagCone (hf : IsProperHom f) (r : pullback f f ⟶ 
   · exact Perfectness.dbqc_of_iso ((tensorLeftUnitor _).app _).symm hK
   · have hpf : IsIso (smallEtaleProjectionFormulaMap B S hS Δ (structureObj Y) ((pull r).obj A)) :=
       isIso_smallEtaleProjectionFormulaMap B S hS Δ (isQuasiCompact_diagonal f hf)
-        (isQuasiSeparated_diagonal f) _ (Dqc_structureObj Y)
+        (isQuasiSeparated_diagonal f) _ (dqc_structureObj Y)
         _ hK.2
     have hA' : Dbqc Y ((pull Δ).obj ((pull r).obj A)) :=
       Perfectness.dbqc_of_iso ((sectionPullIso Δ r hΔr).app A).symm hA

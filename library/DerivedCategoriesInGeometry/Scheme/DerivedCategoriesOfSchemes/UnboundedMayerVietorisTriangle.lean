@@ -57,22 +57,6 @@ distinguished triangle; and the three terms are identified with `Rj_{W,*}(K|_W)`
 restriction to an open subscheme preserves K-injectivity ([Stacks, Tag 08BS]) and a K-injective
 complex computes `Rj_{W,*}` ([Stacks, Tag 070K]).
 
-The two `exists_distTriang` results assert only the existence of the three maps.
-`DCAG.Duality.Coherator.mayerVietorisDerivedTriangle` names them: the first is stated without
-reference to a model, while the restriction maps and the connecting map are read on the
-K-injective model `DCAG.Duality.Coherator.kInjectiveModel K` of `K`, where `Rj_{W,*}(K|_W)` is
-the naive complex `j_{W,*}(I|_W)` (`DCAG.Duality.Coherator.pushRestrictDerivedIso`), and the
-connecting map is that of the short exact sequence
-`0 ⟶ I ⟶ j_{U,*}(I|_U) ⊕ j_{V,*}(I|_V) ⟶ j_{U ∩ V,*}(I|_{U ∩ V}) ⟶ 0`
-(`DCAG.Duality.Coherator.mvSelfShortComplex`).
-
-The statements carry no `[HasDerivedCategory.{w}]` binder and are therefore at the locally small
-model `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`, as the vocabulary of
-[Stacks, Tag 0CR2] is. The ringed-space form of the triangle,
-`DCAG.Cohomology.MayerVietoris.exists_distinguished_triangle_of_cover`, uses
-`HasDerivedCategory.standard` and derives the endofunctors `j_{W,*} j_W^*` as single functors
-rather than as the composites `Rj_{W,*} ∘ j_W^*` across the open subschemes.
-
 ## References
 
 * [Stacks Project, Tag 08BV](https://stacks.math.columbia.edu/tag/08BV)

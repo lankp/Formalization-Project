@@ -136,7 +136,8 @@ theorem arrowSection_arrowsToArrows (T : (BigFppfOver C S hS)ᵒᵖ)
   refine (congrArg _ (app_comp_eq_of_comp_eq
     (restrictionArrowsIsoOfIso_hom_comp_arrowsToArrows G C hS hU hR hP hX p U' g e he hA hB hRA)
     T ((yonedaSchemePointEquiv C hS hRA T).symm a))).trans ?_
-  erw [yonedaSchemePointEquiv_map, Equiv.apply_symm_apply]
+  exact (yonedaSchemePointEquiv_map C hS _ _ _ T _).trans
+    (congrArg (· ≫ AlgebraicGeometry.restrictionArrowsToArrows G p) (Equiv.apply_symm_apply _ _))
 
 include he in
 /-- The source of `DCAG.Groupoids.GroupoidScheme.arrowSection` is the source of the
@@ -150,7 +151,7 @@ theorem arrowSection_source (T : (BigFppfOver C S hS)ᵒᵖ)
   refine (app_comp_eq_of_comp_eq
     (restrictionArrowsIsoOfIso_hom_comp_source G C hS hU hR hP hX p U' g e he hA hB hRA)
     T ((yonedaSchemePointEquiv C hS hRA T).symm a)).trans ?_
-  erw [NatTrans.comp_app_apply, yonedaSchemePointEquiv_symm_comp]
+  exact congrArg (fun y ↦ e.hom.app T y) (yonedaSchemePointEquiv_symm_comp C hS _ _ _ T _)
 
 include he in
 /-- The target of `DCAG.Groupoids.GroupoidScheme.arrowSection` is the target of the
@@ -164,7 +165,7 @@ theorem arrowSection_target (T : (BigFppfOver C S hS)ᵒᵖ)
   refine (app_comp_eq_of_comp_eq
     (restrictionArrowsIsoOfIso_hom_comp_target G C hS hU hR hP hX p U' g e he hA hB hRA)
     T ((yonedaSchemePointEquiv C hS hRA T).symm a)).trans ?_
-  erw [NatTrans.comp_app_apply, yonedaSchemePointEquiv_symm_comp]
+  exact congrArg (fun y ↦ e.hom.app T y) (yonedaSchemePointEquiv_symm_comp C hS _ _ _ T _)
 
 /-! ### The open subscheme cut out by an open subspace -/
 

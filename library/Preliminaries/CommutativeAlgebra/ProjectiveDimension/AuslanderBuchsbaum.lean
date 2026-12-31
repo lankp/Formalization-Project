@@ -200,8 +200,7 @@ private theorem depth_self_le_add_depth [Small.{v} R] (n : ℕ) :
   | zero =>
     intro N _ _ _ _ h
     have := free_of_hasProjectiveDimensionLE_zero N h
-    rw [depth_eq_depth_self_of_free N]
-    simp
+    simp [depth_eq_depth_self_of_free N]
   | succ m ih =>
     intro N _ _ _ _ h
     obtain ⟨F, _, _, _, _, p, hp⟩ := Module.exists_finite_presentation R N
@@ -212,13 +211,11 @@ private theorem depth_self_le_add_depth [Small.{v} R] (n : ℕ) :
       (N' := LinearMap.ker p) (N := F) (N'' := N)
       p.exact_subtype_ker_map (LinearMap.ker p).injective_subtype hp
     rcases min_le_iff.mp hex.2.1 with h1 | h1
-    · rw [hdF] at h1
-      exact h1.trans le_add_self
+    · exact (hdF ▸ h1).trans le_add_self
     · rcases subsingleton_or_nontrivial (LinearMap.ker p) with hs | hs
       · have e : F ≃ₗ[R] N := LinearEquiv.ofBijective p
           ⟨LinearMap.ker_eq_bot.mp Submodule.eq_bot_of_subsingleton, hp⟩
-        rw [← depth_congr (maximalIdeal R) e, hdF]
-        exact le_add_self
+        exact hdF ▸ depth_congr (maximalIdeal R) e ▸ le_add_self
       · have : Module.Finite R (LinearMap.ker p) :=
           Module.Finite.of_injective (LinearMap.ker p).subtype (LinearMap.ker p).injective_subtype
         have hK : Module.depth R (maximalIdeal R) (LinearMap.ker p)
@@ -227,9 +224,7 @@ private theorem depth_self_le_add_depth [Small.{v} R] (n : ℕ) :
             ≤ (m : ℕ∞) + Module.depth R (maximalIdeal R) (LinearMap.ker p) :=
               ih _ (hasProjectiveDimensionLE_ker hp m h)
           _ ≤ (m : ℕ∞) + (Module.depth R (maximalIdeal R) N + 1) := by gcongr
-          _ = ((m + 1 : ℕ) : ℕ∞) + Module.depth R (maximalIdeal R) N := by
-            push_cast
-            ring
+          _ = ((m + 1 : ℕ) : ℕ∞) + Module.depth R (maximalIdeal R) N := by push_cast; ring
 
 /-- `depth_𝔪(R) ≤ pd_R(N) + depth_𝔪(N)` for a nonzero finite module `N` over a Noetherian local
 ring. -/

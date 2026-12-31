@@ -31,7 +31,6 @@ public import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
 public import Preliminaries.MoreOnAlgebra.PseudoCoherentRelative.TildePseudoCoherent
 public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
 public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
 public import SchemeTheory.MorphismsOfSchemes.Pullback.StalkCartesian

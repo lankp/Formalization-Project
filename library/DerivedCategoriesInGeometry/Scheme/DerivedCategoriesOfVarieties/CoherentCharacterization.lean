@@ -72,8 +72,7 @@ private theorem isLE_derivedTensor (X : Scheme.{u}) (K L : DerivedCategory X.Mod
       (hL' : L'.IsLE b) :
       (((DCAG.SheafOfModules.derivedTensor X.sheaf).obj K').obj L').IsLE (a + b) :=
     DCAG.DerivedTensor.RingedSite.isLE_derivedTensorProduct X.sheaf
-      (_root_.AlgebraicGeometry.RingedSite.derivedTensorProductDatumOfSite
-        (DCAG.SheafOfModules.ringedSite X.sheaf)
+      (DCAG.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct.{u, u + 1}
         (DCAG.SheafOfModules.canonicalDerivedTensorProduct
           (DCAG.SheafOfModules.ringedSite X.sheaf)))
       K' L' a b

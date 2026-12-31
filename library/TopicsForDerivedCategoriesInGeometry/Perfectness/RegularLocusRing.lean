@@ -88,12 +88,13 @@ abbrev perfectComplexes : ObjectProperty (DerivedCategory (ModuleCat.{u} R)) :=
   IsPerfect
 
 /-- The perfect complexes form a triangulated subcategory of `D(R)`, the thick envelope of `R`. -/
-instance isTriangulated_perfectComplexes : (perfectComplexes R).IsTriangulated := by
+instance instIsTriangulatedPerfectComplexes : (perfectComplexes R).IsTriangulated := by
   rw [perfectComplexes, isPerfect_eq_triangEnvelope_singleton_regularModule]
   infer_instance
 
 /-- A direct summand of a perfect complex is perfect. -/
-instance isStableUnderRetracts_perfectComplexes : (perfectComplexes R).IsStableUnderRetracts := by
+instance instIsStableUnderRetractsPerfectComplexes :
+    (perfectComplexes R).IsStableUnderRetracts := by
   rw [perfectComplexes, isPerfect_eq_triangEnvelope_singleton_regularModule]
   infer_instance
 
@@ -112,12 +113,12 @@ theorem mem_perfectLocus_iff (K : DerivedCategory (ModuleCat.{u} R)) (p : PrimeS
 variable [IsNoetherianRing R]
 
 /-- `Dᵇ(mod R)` is a triangulated subcategory of `D(R)`. -/
-instance isTriangulated_boundedFinite : (boundedFinite R).IsTriangulated :=
+instance instIsTriangulatedBoundedFinite : (boundedFinite R).IsTriangulated :=
   DerivedCategoryB.derivedCategoryBBounded_isTriangulated _
     (WeakSerre.isWeakSerre_of_isWeakSerreClass _)
 
 /-- `Dᵇ(mod R)` is closed under isomorphisms in `D(R)`. -/
-instance isClosedUnderIsomorphisms_boundedFinite : (boundedFinite R).IsClosedUnderIsomorphisms :=
+instance instIsClosedUnderIsomorphismsBoundedFinite : (boundedFinite R).IsClosedUnderIsomorphisms :=
   DerivedCategoryB.derivedCategoryBBounded_isClosedUnderIsomorphisms _
     (WeakSerre.isWeakSerre_of_isWeakSerreClass _)
 
@@ -214,7 +215,7 @@ instance instCommShiftBoundedLocalization (p : Ideal R) [p.IsPrime] :
   ObjectProperty.commShiftLift _ _ _
 
 /-- Localization at a prime is a triangulated functor. -/
-instance isTriangulated_boundedLocalization (p : Ideal R) [p.IsPrime] :
+instance instIsTriangulatedBoundedLocalization (p : Ideal R) [p.IsPrime] :
     (boundedLocalization (R := R) p).IsTriangulated :=
   ObjectProperty.isTriangulated_lift _ _ _
 

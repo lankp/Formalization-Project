@@ -160,6 +160,50 @@ private theorem exists_seq_injective_of_specializes {R U : Type*} [TopologicalSp
   rcases lt_trichotomy m n with hmn | hmn | hmn
   exacts [absurd h (hlt hmn), hmn, absurd h.symm (hlt hmn)]
 
+private theorem eq_of_specializes_of_pointsMap_eq_aux {B : BigFppfSite} {S : Scheme}
+    (hS : B.Contains S) {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {x : points B S hS X}
+    (hfinite : ∀ (V : BigFppfOver B S hS),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj V) →
+        ∀ (ψ : yoneda.obj V ⟶ X),
+          (MorphismProperty.inverseImage (@Etale) (BigFppfOver.toScheme B S hS)).presheaf ψ →
+            (pointsMap B S hS (yoneda.obj V) ψ ⁻¹' {x}).Finite) {U : BigFppfOver B S hS}
+    {φ : yoneda.obj U ⟶ X}
+    (hφ : (MorphismProperty.inverseImage (@Etale) (BigFppfOver.toScheme B S hS)).presheaf φ)
+    {R : BigFppfOver B S hS} {t s : R ⟶ U} (hrel : yoneda.map t ≫ φ = yoneda.map s ≫ φ)
+    {r₀ : points B S hS (yoneda.obj R)}
+    (hu : pointsMap B S hS (yoneda.obj U) φ (pointsMap B S hS (yoneda.obj R) (yoneda.map t) r₀) = x)
+    {r : ℕ → points B S hS (yoneda.obj R)} (hr0 : r 0 = r₀) (hrt : ∀ (n : ℕ),
+      pointsMap B S hS (yoneda.obj R) (yoneda.map t) (r (n + 1)) =
+        pointsMap B S hS (yoneda.obj R) (yoneda.map s) (r n)) (hdesc : ∀ (n : ℕ),
+      pointsMap B S hS (yoneda.obj R) (yoneda.map t) (r (n + 1)) ⤳
+        pointsMap B S hS (yoneda.obj R) (yoneda.map t) (r n))
+    (hinj : Function.Injective fun (n : ℕ) ↦ pointsMap B S hS (yoneda.obj R) (yoneda.map t) (r n))
+    {V : BigFppfOver B S hS} {j : V ⟶ U} {v : points B S hS (yoneda.obj V)}
+    [hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
+    (hj : (MorphismProperty.inverseImage (@Etale) (BigFppfOver.toScheme B S hS)).presheaf
+      (yoneda.map j)) (hjv : pointsMap B S hS (yoneda.obj V) (yoneda.map j) v =
+      pointsMap B S hS (yoneda.obj R) (yoneda.map t) (r 0)) :
+    False := by
+  have hrange (n : ℕ) : pointsMap B S hS (yoneda.obj R) (yoneda.map t) (r n) ∈
+      Set.range (pointsMap B S hS (yoneda.obj V) (yoneda.map j)) := by
+    induction n with
+    | zero => exact ⟨v, hjv⟩
+    | succ n ih =>
+      exact (hdesc n).mem_open (isOpenMap_pointsMap_of_presheafEtale B S hS _ hj).isOpen_range ih
+  have himage (n : ℕ) : pointsMap B S hS (yoneda.obj U) φ
+      (pointsMap B S hS (yoneda.obj R) (yoneda.map t) (r n)) = x := by
+    induction n with
+    | zero => rw [hr0, hu]
+    | succ n ih => rw [hrt, ← pointsMap_apply_comm B S hS hrel, ih]
+  choose w hw using hrange
+  refine (Set.infinite_range_of_injective (f := w) fun m n h ↦ hinj ?_).not_finite
+    ((hfinite V hV _ (etale_comp_of_scheme B S hS j φ
+      ((AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS
+      @AlgebraicGeometry.Etale.{u} j).1 hj) hφ)).subset ?_)
+  · simpa only [hw] using congrArg (pointsMap B S hS (yoneda.obj V) (yoneda.map j)) h
+  · rintro _ ⟨n, rfl⟩
+    rw [Set.mem_preimage, pointsMap_comp_apply, hw, himage, Set.mem_singleton_iff]
+
 /-- Let `x` be a point of an algebraic space `X` such that every étale chart by an affine scheme has
 a finite fibre over `x`. If two points `u` and `u'` of an étale chart of `X` lie over `x` and `u` is
 a specialization of `u'`, then `u = u'` ([Stacks, Tag 03IM]). -/
@@ -191,25 +235,9 @@ theorem eq_of_specializes_of_pointsMap_eq {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     (fun a b ↦ eq_of_specializes_of_pointsMap_yonedaMap_eq B S hS s hsEt a b) hs (Ne.symm hne)
   obtain ⟨V, j, v, hV, hj, hjv⟩ := exists_isAffine_etaleChart_pointsMap_eq B S hS U
     (pointsMap B S hS (yoneda.obj R) (yoneda.map t) (r 0))
-  have hrange (n : ℕ) : pointsMap B S hS (yoneda.obj R) (yoneda.map t) (r n) ∈
-      Set.range (pointsMap B S hS (yoneda.obj V) (yoneda.map j)) := by
-    induction n with
-    | zero => exact ⟨v, hjv⟩
-    | succ n ih =>
-      exact (hdesc n).mem_open (isOpenMap_pointsMap_of_presheafEtale B S hS _ hj).isOpen_range ih
-  have himage (n : ℕ) : pointsMap B S hS (yoneda.obj U) φ
-      (pointsMap B S hS (yoneda.obj R) (yoneda.map t) (r n)) = x := by
-    induction n with
-    | zero => rw [hr0, hu]
-    | succ n ih => rw [hrt, ← pointsMap_apply_comm B S hS hrel, ih]
-  choose w hw using hrange
-  refine (Set.infinite_range_of_injective (f := w) fun m n h ↦ hinj ?_).not_finite
-    ((hfinite V hV _ (etale_comp_of_scheme B S hS j φ
-      ((AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS
-      @AlgebraicGeometry.Etale.{u} j).1 hj) hφ)).subset ?_)
-  · simpa only [hw] using congrArg (pointsMap B S hS (yoneda.obj V) (yoneda.map j)) h
-  · rintro _ ⟨n, rfl⟩
-    rw [Set.mem_preimage, pointsMap_comp_apply, hw, himage, Set.mem_singleton_iff]
+  exact eq_of_specializes_of_pointsMap_eq_aux (B := B) (S := S) (X := X) (x := x) (U := U)
+      (φ := φ) (R := R) (t := t) (s := s) (r₀ := r₀) (r := r) (V := V) (j := j) (v := v)
+      hS hfinite hφ hrel hu hr0 hrt hdesc hinj hj hjv
 
 /-- Let `X` be an algebraic space whose étale charts by affine schemes have finite fibres, for
 example a decent one. Two points of an étale chart of `X` with the same image in `X`, one a

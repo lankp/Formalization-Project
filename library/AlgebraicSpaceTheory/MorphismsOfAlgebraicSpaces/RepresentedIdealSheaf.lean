@@ -43,8 +43,6 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 /-- The kernel of the structure map `𝒪_Y ⟶ f_*𝒪_X` of a morphism `f` of algebraic spaces, as a
 submodule of `𝒪_Y`, is AxiomMath's kernel ideal sheaf of `f`. -/

@@ -27,7 +27,6 @@ public import Preliminaries.DerivedCategories.DerivedCategory.RightAcyclicCompos
 public import Preliminaries.ModulesOnSites.Sheaf.EvaluationConservative
 public import Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences
 public import Preliminaries.MoreOnAlgebra.CompositeCollapse
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Grothendieck.Determinant
 public import Preliminaries.MoreOnAlgebra.Grothendieck.PerfectComplex
 public import Preliminaries.MoreOnAlgebra.RegularLocalRing.UniqueFactorization

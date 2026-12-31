@@ -1,25 +1,25 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/Homology/Perfect/MinimalRepresentative/LocalRing.lean
+StacksFrontier/Homology/Perfect/MinimalRepresentative/LocalRing.lean,
+StacksFrontier/Homology/Perfect/MinimalRepresentative/ElementarySplitting.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: the two files as one, reduced to the declarations that this library needs;
+names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.ElementarySplitting
+public import Mathlib.LinearAlgebra.TensorProduct.Free
+public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.ReductionModNonzerodivisor
+public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.TrivialIsoOfExact
+public import Preliminaries.CommutativeAlgebra.Tor.TorOneBaseChange
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
+public import Preliminaries.MoreOnAlgebra.Perfect.FibreCriterion.FibreCohomologyVanishing
 public import Preliminaries.MoreOnAlgebra.Perfect.Lifting
-import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.ReductionModNonzerodivisor
-import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.TrivialIsoOfExact
-import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
 import Preliminaries.MoreOnAlgebra.LiftAcyclicComplex
-import Preliminaries.MoreOnAlgebra.Perfect.FibreCriterion.FibreCohomologyVanishing
 import Preliminaries.MoreOnAlgebra.Projective.Nakayama
 import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
 import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
-public import Mathlib.LinearAlgebra.TensorProduct.Free
-public import Preliminaries.CommutativeAlgebra.Tor.TorOneBaseChange
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
-import all Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.ElementarySplitting
 
 /-!
 # Minimal representatives over a local ring
@@ -42,6 +42,60 @@ universe u v
 attribute [local instance] HasDerivedCategory.standard
 
 namespace DCAG.Perfect
+
+private theorem homotopyEquivOfDerivedIso
+    {R : Type u} [CommRing R]
+    (M N : CochainComplex (ModuleCat.{max v u} R) ℤ)
+    [M.IsKProjective] [N.IsKProjective]
+    (e : (DerivedCategory.Q).obj M ≅ (DerivedCategory.Q).obj N) :
+    Nonempty (HomotopyEquiv M N) := by
+  let E : (DerivedCategory.Qh).obj ((HomotopyCategory.quotient _ _).obj M) ≅
+      (DerivedCategory.Qh).obj ((HomotopyCategory.quotient _ _).obj N) :=
+    (DerivedCategory.quotientCompQhIso _).app M ≪≫ e ≪≫
+      ((DerivedCategory.quotientCompQhIso _).app N).symm
+  obtain ⟨f, hf⟩ :=
+    (CochainComplex.IsKProjective.Qh_map_bijective M
+      ((HomotopyCategory.quotient _ _).obj N)).surjective E.hom
+  obtain ⟨g, hg⟩ :=
+    (CochainComplex.IsKProjective.Qh_map_bijective N
+      ((HomotopyCategory.quotient _ _).obj M)).surjective E.inv
+  have hfg : f ≫ g = 𝟙 _ :=
+    (CochainComplex.IsKProjective.Qh_map_bijective M
+      ((HomotopyCategory.quotient _ _).obj M)).injective (by
+      rw [Functor.map_comp, hf, hg, E.hom_inv_id]
+      simp)
+  have hgf : g ≫ f = 𝟙 _ :=
+    (CochainComplex.IsKProjective.Qh_map_bijective N
+      ((HomotopyCategory.quotient _ _).obj N)).injective (by
+      rw [Functor.map_comp, hg, hf, E.inv_hom_id]
+      simp)
+  exact ⟨HomotopyCategory.homotopyEquivOfIso
+    { hom := f, inv := g, hom_inv_id := hfg, inv_hom_id := hgf }⟩
+
+private lemma isIso_of_isIso_reduction
+    {R : Type u} [CommRing R] (I : Ideal R)
+    (hI : ∀ x ∈ I, IsUnit (1 + x))
+    {M N : ModuleCat.{max v u} R}
+    [Module.Finite R M] [Module.Finite R N] [Module.Projective R N]
+    (f : M ⟶ N) [IsIso ((ModuleCat.extendScalars (Ideal.Quotient.mk I)).map f)] :
+    IsIso f := by
+  rw [ConcreteCategory.isIso_iff_bijective]
+  apply LinearMap.bijective_of_inducedQuot_bijective I hI f.hom
+  let eM := TensorProduct.quotTensorEquivQuotSMul M I
+  let eN := TensorProduct.quotTensorEquivQuotSMul N I
+  have h : LinearMap.inducedQuot I f.hom =
+      eN.toLinearMap ∘ₗ
+        ((f.hom.baseChange (R ⧸ I)).restrictScalars R) ∘ₗ
+          eM.symm.toLinearMap := by
+    apply LinearMap.ext
+    intro x
+    obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+    simp [eM, eN, LinearMap.inducedQuot]
+  rw [h]
+  have ht : Function.Bijective (f.hom.baseChange (R ⧸ I)) :=
+    (ConcreteCategory.isIso_iff_bijective
+      ((ModuleCat.extendScalars (Ideal.Quotient.mk I)).map f)).mp inferInstance
+  exact eN.bijective.comp (ht.comp eM.symm.bijective)
 
 /-- Termwise extension of scalars along a homomorphism of rings in a common universe is additive,
 which is what makes the induced functor on cochain complexes available. -/
@@ -194,6 +248,69 @@ private theorem surjective_of_surjective_extendScalars {R : Type u} [CommRing R]
   obtain ⟨x, hx⟩ := hf (e₂.symm y)
   exact ⟨e₁ x, (hnat x).trans (by rw [hx, e₂.apply_symm_apply])⟩
 
+private theorem exists_boundedAbove_isStablyFree_lift_aux1 {R : Type u} [CommRing R] {I : Ideal R}
+    {E : CochainComplex (ModuleCat.{max v u} (R ⧸ I)) ℤ} (hI : ∀ x : R, x ∈ I → IsUnit (1 + x))
+    {P : CochainComplex (ModuleCat R) ℤ}
+    (eRed : ((ModuleCat.extendScalars (Ideal.Quotient.mk I)).mapHomologicalComplex
+            (ComplexShape.up ℤ)).obj
+        P ≅
+      E) {i : ℤ} [Module.Finite R ↑(P.X i)] [Module.Projective R ↑(P.X i)]
+    [Module.Finite (R ⧸ I) ↑(E.X i)] [Module.Free (R ⧸ I) ↑(E.X i)] [hq : Nontrivial (R ⧸ I)] :
+    Module.Free R ↑(P.X i) := by
+  classical
+  let : Nontrivial (R ⧸ I) := hq
+  let ι := Module.Free.ChooseBasisIndex (R ⧸ I) (E.X i)
+  let bE := Module.Free.chooseBasis (R ⧸ I) (E.X i)
+  let : Finite ι := Module.Finite.finite_basis bE
+  let Fr := ModuleCat.of R (ι →₀ R)
+  let : Module.Finite R Fr := inferInstance
+  let : Module.Free R Fr := inferInstance
+  let : Module.Projective R Fr := Module.Projective.of_free
+  let ei := ((HomologicalComplex.eval _ _ i).mapIso eRed).toLinearEquiv
+  let bR := Finsupp.basisSingleOne (R := R) (ι := ι)
+  let eF : ((ModuleCat.extendScalars.{u, u, max v u} (Ideal.Quotient.mk I)).obj Fr) ≃ₗ[R ⧸ I]
+      E.X i :=
+    (Algebra.TensorProduct.equivFinsuppOfBasis (R ⧸ I) bR).trans bE.repr.symm
+  have hquot : Nonempty ((P.X i ⧸ I • (⊤ : Submodule R (P.X i))) ≃ₗ[R]
+      (Fr ⧸ I • (⊤ : Submodule R Fr))) :=
+    ⟨(((quotTensorEquiv.{u, v} I (P.X i)).symm.trans ei).trans
+      (eF.symm.trans (quotTensorEquiv.{u, v} I Fr))).restrictScalars R⟩
+  obtain ⟨ePF⟩ := Module.nonempty_linearEquiv_of_quotient_smul_top I hI hquot
+  exact Module.Free.of_equiv ePF.symm
+
+private theorem exists_boundedAbove_isStablyFree_lift_aux2 {R : Type u} [CommRing R] {I : Ideal R}
+    (hI : ∀ x : R, x ∈ I → IsUnit (1 + x)) {P : CochainComplex (ModuleCat R) ℤ} {i : ℤ}
+    (hq : ¬Nontrivial (R ⧸ I)) :
+    Module.Free R ↑(P.X i) := by
+  classical
+  have hminus : (-1 : R) ∈ I := by
+    rw [← Ideal.Quotient.eq_zero_iff_mem]
+    exact @Subsingleton.elim (R ⧸ I) (not_nontrivial_iff_subsingleton.mp hq) _ _
+  have hzero : IsUnit (0 : R) := by simpa using hI (-1) hminus
+  let : Subsingleton R := subsingleton_of_zero_eq_one (isUnit_zero_iff.mp hzero)
+  exact Module.Free.of_subsingleton' R (P.X i)
+
+private theorem exists_boundedAbove_isStablyFree_lift_aux3 {R : Type u} [CommRing R] {I : Ideal R}
+    {E : CochainComplex (ModuleCat.{max v u} (R ⧸ I)) ℤ}
+    (hEterms : ∀ i, Module.Finite (R ⧸ I) (E.X i) ∧ Module.IsStablyFree (R ⧸ I) (E.X i))
+    (hI : ∀ x : R, x ∈ I → IsUnit (1 + x)) {P : CochainComplex (ModuleCat R) ℤ}
+    (eRed : ((ModuleCat.extendScalars (Ideal.Quotient.mk I)).mapHomologicalComplex
+            (ComplexShape.up ℤ)).obj
+        P ≅
+      E) {i : ℤ} [hEfree : Module.Free (R ⧸ I) ↑(E.X i)] [Module.Finite R ↑(P.X i)] :
+    let Pcls : ModuleCat.{max v u} R → Prop := fun M =>
+      Module.Finite R M ∧ Module.IsStablyFree R M
+    (∀ (i : ℤ), Pcls (P.X i)) → Module.Free R ↑(P.X i) := by
+  intro Pcls hPterms
+  classical
+  let := (hPterms i).2
+  let : Module.Projective R (P.X i) := inferInstance
+  let := (hEterms i).1
+  let : Module.Free (R ⧸ I) (E.X i) := hEfree
+  by_cases hq : Nontrivial (R ⧸ I)
+  · exact exists_boundedAbove_isStablyFree_lift_aux1 hI eRed
+  · exact exists_boundedAbove_isStablyFree_lift_aux2 hI hq
+
 /-- **Stacks 0BCB** in the form the minimal representative consumes: a bounded above complex of
 finite stably free `R ⧸ I`-modules representing the derived reduction of a pseudo-coherent object
 lifts to a bounded above complex of finite stably free `R`-modules representing that object, and
@@ -243,36 +360,7 @@ private theorem exists_boundedAbove_isStablyFree_lift
       hErep hKrep
   refine ⟨P, hPterms, hPbdd, eRed, ⟨eK⟩, fun i hEfree => ?_⟩
   let := (hPterms i).1
-  let := (hPterms i).2
-  let : Module.Projective R (P.X i) := inferInstance
-  let := (hEterms i).1
-  let : Module.Free (R ⧸ I) (E.X i) := hEfree
-  by_cases hq : Nontrivial (R ⧸ I)
-  · let : Nontrivial (R ⧸ I) := hq
-    let ι := Module.Free.ChooseBasisIndex (R ⧸ I) (E.X i)
-    let bE := Module.Free.chooseBasis (R ⧸ I) (E.X i)
-    let : Finite ι := Module.Finite.finite_basis bE
-    let Fr := ModuleCat.of R (ι →₀ R)
-    let : Module.Finite R Fr := inferInstance
-    let : Module.Free R Fr := inferInstance
-    let : Module.Projective R Fr := Module.Projective.of_free
-    let ei := ((HomologicalComplex.eval _ _ i).mapIso eRed).toLinearEquiv
-    let bR := Finsupp.basisSingleOne (R := R) (ι := ι)
-    let eF : ((ModuleCat.extendScalars.{u, u, max v u} (Ideal.Quotient.mk I)).obj Fr) ≃ₗ[R ⧸ I]
-        E.X i :=
-      (Algebra.TensorProduct.equivFinsuppOfBasis (R ⧸ I) bR).trans bE.repr.symm
-    have hquot : Nonempty ((P.X i ⧸ I • (⊤ : Submodule R (P.X i))) ≃ₗ[R]
-        (Fr ⧸ I • (⊤ : Submodule R Fr))) :=
-      ⟨(((quotTensorEquiv.{u, v} I (P.X i)).symm.trans ei).trans
-        (eF.symm.trans (quotTensorEquiv.{u, v} I Fr))).restrictScalars R⟩
-    obtain ⟨ePF⟩ := Module.nonempty_linearEquiv_of_quotient_smul_top I hI hquot
-    exact Module.Free.of_equiv ePF.symm
-  · have hminus : (-1 : R) ∈ I := by
-      rw [← Ideal.Quotient.eq_zero_iff_mem]
-      exact @Subsingleton.elim (R ⧸ I) (not_nontrivial_iff_subsingleton.mp hq) _ _
-    have hzero : IsUnit (0 : R) := by simpa using hI (-1) hminus
-    let : Subsingleton R := subsingleton_of_zero_eq_one (isUnit_zero_iff.mp hzero)
-    exact Module.Free.of_subsingleton' R (P.X i)
+  exact exists_boundedAbove_isStablyFree_lift_aux3 hEterms hI eRed hPterms
 
 /-- A complex whose homology is projective in every degree receives a quasi-isomorphism from the
 complex of its own homology modules, taken with zero differentials. -/
@@ -360,7 +448,6 @@ private theorem isUnit_one_add_of_mem_maximalIdeal {R : Type u} [CommRing R] [Is
     simpa using (IsLocalRing.maximalIdeal R).sub_mem h hx
   exact (IsLocalRing.maximalIdeal.isMaximal R).ne_top ((Ideal.eq_top_iff_one _).2 hone)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Extension of scalars does not change the rank of a free module. -/
 private theorem finrank_extendScalars {R A : Type u} [CommRing R] [CommRing A]
     [Nontrivial R] [Nontrivial A] (f : R →+* A) (M : ModuleCat.{max v u} R) [Module.Free R M] :
@@ -391,7 +478,294 @@ private theorem isIso_homotopyEquiv_hom_f_of_zero_differentials {k : Type u} [Fi
   exact (ConcreteCategory.isIso_iff_bijective _).mpr
     ⟨(LinearMap.injective_iff_surjective_of_finrank_eq_finrank hrank).mpr hs, hs⟩
 
-set_option backward.isDefEq.respectTransparency false in
+private theorem exists_unique_boundedAbove_free_complex_representing_of_datum_aux1
+    {R : Type u} [CommRing R] [IsLocalRing R]
+    (D : TotalDerivedExtensionScalars.{u, v, u} (IsLocalRing.residue R))
+    (K : DerivedCategory (ModuleCat R))
+    {E : CochainComplex (ModuleCat (IsLocalRing.ResidueField R)) ℤ} (hEd : ∀ (i j : ℤ), E.d i j = 0)
+    [hEH : ∀ (i : ℤ),
+      Nonempty
+      (E.X i ≅
+      (DerivedCategory.homologyFunctor (ModuleCat (IsLocalRing.ResidueField R)) i).obj
+      (D.functor.obj K))] (hI : ∀ x ∈ IsLocalRing.maximalIdeal R, IsUnit (1 + x))
+    {P : CochainComplex (ModuleCat R) ℤ} (hPE : ((ModuleCat.extendScalars
+      (Ideal.Quotient.mk (IsLocalRing.maximalIdeal R))).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj
+      P ≅
+      E) [∀ (i : ℤ), Module.Finite R ↑(P.X i)] [∀ (i : ℤ), Module.Free R ↑(P.X i)]
+    {Fc : CochainComplex (ModuleCat R) ℤ} (eFP : (i : ℤ) → Fc.X i ≅ P.X i)
+    [hFfin : ∀ (i : ℤ), Module.Finite R (Fc.X i)] [∀ (i : ℤ), Module.Finite R ↑(Fc.X i)]
+    [∀ (i : ℤ), Module.Free R ↑(Fc.X i)] {e : HomotopyEquiv Fc P} {i : ℤ} :
+    let k := IsLocalRing.ResidueField R
+    let H : ℤ → ModuleCat k :=
+      fun (i : ℤ) ↦ (DerivedCategory.homologyFunctor (ModuleCat k) i).obj (D.functor.obj K)
+    ∀ [_hEfin : ∀ (i : ℤ), Module.Finite k ↑(E.X i)],
+    (∀ (i : ℤ), Module.finrank R ↑(P.X i) = Module.finrank k ↑(H i)) → IsIso (e.hom.f i) := by
+  intro k H hEfin hPrank
+  let red := ModuleCat.extendScalars.{u, u, max v u} (IsLocalRing.residue R)
+  let redC := red.mapHomologicalComplex (ComplexShape.up ℤ)
+  let er : HomotopyEquiv (redC.obj Fc) E :=
+    (red.mapHomotopyEquiv e).trans (HomotopyEquiv.ofIso hPE)
+  classical
+  have hredfin : Module.Finite k ((redC.obj Fc).X i) :=
+    finite_extendScalars.{u, v} (IsLocalRing.residue R) (Fc.X i) (hFfin i)
+  let := hredfin
+  let := hEfin i
+  have hrank : Module.finrank k ((redC.obj Fc).X i) = Module.finrank k (E.X i) := by
+    change Module.finrank k (red.obj (Fc.X i)) = _
+    rw [finrank_extendScalars.{u, v} (IsLocalRing.residue R) (Fc.X i),
+      (eFP i).toLinearEquiv.finrank_eq, hPrank i]
+    exact (hEH i).some.toLinearEquiv.finrank_eq.symm
+  have heiso := isIso_homotopyEquiv_hom_f_of_zero_differentials.{u, v} er hEd i hrank
+  let ePi : red.obj (P.X i) ≅ E.X i := HomologicalComplex.Hom.isoApp hPE i
+  have h₁ : IsIso (red.map (e.hom.f i) ≫ ePi.hom) := heiso
+  have h₂ : IsIso (red.map (e.hom.f i)) := IsIso.of_isIso_comp_right _ ePi.hom
+  have h₃ : IsIso ((ModuleCat.extendScalars.{u, u, max v u} (Ideal.Quotient.mk
+      (IsLocalRing.maximalIdeal R))).map (e.hom.f i)) := h₂
+  let := h₃
+  let : Module.Projective R (Fc.X i) := Module.Projective.of_free
+  let : Module.Projective R (P.X i) := Module.Projective.of_free
+  exact isIso_of_isIso_reduction.{u, v} (IsLocalRing.maximalIdeal R) hI (e.hom.f i)
+
+private theorem exists_unique_boundedAbove_free_complex_representing_of_datum_aux2
+    {R : Type u} [CommRing R] [IsLocalRing R]
+    (D : TotalDerivedExtensionScalars.{u, v, u} (IsLocalRing.residue R))
+    {K : DerivedCategory (ModuleCat R)}
+    {E : CochainComplex (ModuleCat (IsLocalRing.ResidueField R)) ℤ} (hEd : ∀ (i j : ℤ), E.d i j = 0)
+    [∀ (i : ℤ),
+      Nonempty
+      (E.X i ≅
+      (DerivedCategory.homologyFunctor (ModuleCat (IsLocalRing.ResidueField R)) i).obj
+      (D.functor.obj K))] (hI : ∀ x ∈ IsLocalRing.maximalIdeal R, IsUnit (1 + x))
+    {P : CochainComplex (ModuleCat R) ℤ} (c : ℤ) [P.IsStrictlyLE c] (hPE : ((ModuleCat.extendScalars
+      (Ideal.Quotient.mk (IsLocalRing.maximalIdeal R))).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj
+      P ≅
+      E) (hPK : DerivedCategory.Q.obj P ≅ K) [∀ (i : ℤ), Module.Finite R ↑(P.X i)]
+    [∀ (i : ℤ), Module.Free R ↑(P.X i)] {Fc : CochainComplex (ModuleCat R) ℤ}
+    (hFK : DerivedCategory.Q.obj Fc ≅ K) (eFP : (i : ℤ) → Fc.X i ≅ P.X i)
+    [∀ (i : ℤ), Module.Finite R (Fc.X i)]
+    [∀ (i : ℤ), Module.Free R ↑(Fc.X i)] [hFLE : Fc.IsStrictlyLE c] :
+    let k := IsLocalRing.ResidueField R
+    let H : ℤ → ModuleCat k :=
+      fun (i : ℤ) ↦ (DerivedCategory.homologyFunctor (ModuleCat k) i).obj (D.functor.obj K)
+    ∀ [∀ (i : ℤ), Module.Finite k ↑(E.X i)],
+    (∀ (i : ℤ), Module.finrank R ↑(P.X i) = Module.finrank k ↑(H i)) → Nonempty (Fc ≅ P) := by
+  intro k H _ hPrank
+  let red := ModuleCat.extendScalars.{u, u, max v u} (IsLocalRing.residue R)
+  let redC := red.mapHomologicalComplex (ComplexShape.up ℤ)
+  classical
+  let := hFLE
+  have hKproj (X : CochainComplex (ModuleCat.{max v u} R) ℤ) [∀ i, Module.Free R (X.X i)]
+      [X.IsStrictlyLE c] : X.IsKProjective :=
+    have (i : ℤ) : Projective (X.X i) :=
+      ModuleCat.projective_of_free (Module.Free.chooseBasis R _)
+    CochainComplex.isKProjective_of_projective X c
+  let := hKproj Fc
+  let := hKproj P
+  obtain ⟨e⟩ := homotopyEquivOfDerivedIso.{u, v} Fc P (hFK ≪≫ hPK.symm)
+  let er : HomotopyEquiv (redC.obj Fc) E :=
+    (red.mapHomotopyEquiv e).trans (HomotopyEquiv.ofIso hPE)
+  have hiso (i : ℤ) : IsIso (e.hom.f i) :=
+    exists_unique_boundedAbove_free_complex_representing_of_datum_aux1 D K hEd
+      hI hPE eFP hPrank
+  let := hiso
+  have : IsIso e.hom := HomologicalComplex.Hom.isIso_of_components e.hom
+  exact ⟨asIso e.hom⟩
+
+private theorem exists_unique_boundedAbove_free_complex_representing_of_datum_aux3 {R : Type u}
+    [CommRing R] [IsLocalRing R]
+    (D : TotalDerivedExtensionScalars.{u, v, u} (IsLocalRing.residue R))
+    {K : DerivedCategory (ModuleCat R)}
+    {E : CochainComplex (ModuleCat (IsLocalRing.ResidueField R)) ℤ} (hEd : ∀ (i j : ℤ), E.d i j = 0)
+    [hEH : ∀ (i : ℤ),
+      Nonempty
+      (E.X i ≅
+      (DerivedCategory.homologyFunctor (ModuleCat (IsLocalRing.ResidueField R)) i).obj
+      (D.functor.obj K))] (hI : ∀ x ∈ IsLocalRing.maximalIdeal R, IsUnit (1 + x))
+    {P : CochainComplex (ModuleCat R) ℤ} (c : ℤ) [P.IsStrictlyLE c] (hPE : ((ModuleCat.extendScalars
+      (Ideal.Quotient.mk (IsLocalRing.maximalIdeal R))).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj
+      P ≅
+      E) (hPK : DerivedCategory.Q.obj P ≅ K) [∀ (i : ℤ), Module.Finite R ↑(P.X i)]
+    [∀ (i : ℤ), Module.Free R ↑(P.X i)] :
+    let k := IsLocalRing.ResidueField R
+    let H : ℤ → ModuleCat k :=
+      fun (i : ℤ) ↦ (DerivedCategory.homologyFunctor (ModuleCat k) i).obj (D.functor.obj K)
+    ∀ [_hEfin : ∀ (i : ℤ), Module.Finite k ↑(E.X i)],
+    (∀ (i : ℤ), Module.finrank R ↑(P.X i) = Module.finrank k ↑(H i)) →
+    ∀ [_hPiso : ∀ (i : ℤ), Nonempty (P.X i ≅ ↧(ULift.{v, u} (Fin (Module.finrank k ↑(H i)) → R)))],
+    ∀ Fc : CochainComplex (ModuleCat.{max v u} R) ℤ,
+      (∀ i, Nonempty (Fc.X i ≅
+      ModuleCat.of R (ULift.{v} (Fin (Module.finrank k (H i)) → R)))) →
+      Nonempty (DerivedCategory.Q.obj Fc ≅ K) → Nonempty (Fc ≅ P) := by
+  intro k H hEfin hPrank hPiso
+  let red := ModuleCat.extendScalars.{u, u, max v u} (IsLocalRing.residue R)
+  let redC := red.mapHomologicalComplex (ComplexShape.up ℤ)
+  classical
+  intro Fc hFiso hFKn
+  obtain ⟨hFK⟩ := hFKn
+  let eFP (i : ℤ) : Fc.X i ≅ P.X i := (hFiso i).some ≪≫ (hPiso i).some.symm
+  have hFfin (i : ℤ) : Module.Finite R (Fc.X i) :=
+    Module.Finite.equiv (eFP i).symm.toLinearEquiv
+  have hFfr (i : ℤ) : Module.Free R (Fc.X i) :=
+    Module.Free.of_equiv (eFP i).symm.toLinearEquiv
+  let := hFfin
+  let := hFfr
+  have hFLE : Fc.IsStrictlyLE c := (CochainComplex.isStrictlyLE_iff Fc c).2
+    (fun i hi => (P.isZero_of_isStrictlyLE c i hi).of_iso (eFP i))
+  exact exists_unique_boundedAbove_free_complex_representing_of_datum_aux2 D hEd hI
+      c hPE hPK hFK eFP hPrank
+
+private theorem exists_unique_boundedAbove_free_complex_representing_of_datum_aux4 {R : Type u}
+    [CommRing R] [IsLocalRing R]
+    {D : TotalDerivedExtensionScalars.{u, v, u} (IsLocalRing.residue R)}
+    {K : DerivedCategory (ModuleCat.{max v u} R)}
+    {E : CochainComplex (ModuleCat (IsLocalRing.ResidueField R)) ℤ} (hEd : ∀ (i j : ℤ), E.d i j = 0)
+    [hEH : ∀ (i : ℤ),
+      Nonempty
+        (E.X i ≅
+          (DerivedCategory.homologyFunctor (ModuleCat (IsLocalRing.ResidueField R)) i).obj
+            (D.functor.obj K))] (hI : ∀ x ∈ IsLocalRing.maximalIdeal R, IsUnit (1 + x))
+    {P : CochainComplex (ModuleCat R) ℤ} (c : ℤ) [P.IsStrictlyLE c] (hPE : ((ModuleCat.extendScalars
+                (Ideal.Quotient.mk (IsLocalRing.maximalIdeal R))).mapHomologicalComplex
+            (ComplexShape.up ℤ)).obj
+        P ≅
+      E) (hPK : DerivedCategory.Q.obj P ≅ K) [∀ (i : ℤ), Module.Finite R ↑(P.X i)]
+    [∀ (i : ℤ), Module.Free R ↑(P.X i)] :
+    let k := IsLocalRing.ResidueField R
+    let H : ℤ → ModuleCat k :=
+      fun (i : ℤ) ↦ (DerivedCategory.homologyFunctor (ModuleCat k) i).obj (D.functor.obj K)
+    ∀ [_hEfin : ∀ (i : ℤ), Module.Finite k ↑(E.X i)],
+    (∀ (i : ℤ), Module.finrank R (P.X i) = Module.finrank k (H i)) →
+    ∀ [_hPiso : ∀ (i : ℤ), Nonempty (P.X i ≅
+      ModuleCat.of R (ULift.{v} (Fin (Module.finrank k (H i)) → R)))],
+    ∀ (F G : CochainComplex (ModuleCat R) ℤ),
+      (∀ (i : ℤ),
+            Nonempty
+              (F.X i ≅
+                ↧(ULift.{v, u}
+                    (Fin
+                        (Module.finrank (IsLocalRing.ResidueField R)
+                          ↑((DerivedCategory.homologyFunctor
+                                  (ModuleCat (IsLocalRing.ResidueField R)) i).obj
+                              (D.functor.obj K))) →
+                      R)))) ∧
+          Nonempty (DerivedCategory.Q.obj F ≅ K) →
+        (∀ (i : ℤ),
+              Nonempty
+                (G.X i ≅
+                  ↧(ULift.{v, u}
+                      (Fin
+                          (Module.finrank (IsLocalRing.ResidueField R)
+                            ↑((DerivedCategory.homologyFunctor
+                                    (ModuleCat (IsLocalRing.ResidueField R)) i).obj
+                                (D.functor.obj K))) →
+                        R)))) ∧
+            Nonempty (DerivedCategory.Q.obj G ≅ K) →
+          Nonempty (F ≅ G) := by
+  intro k H hEfin hPrank hPiso
+  let red := ModuleCat.extendScalars.{u, u, max v u} (IsLocalRing.residue R)
+  let redC := red.mapHomologicalComplex (ComplexShape.up ℤ)
+  classical
+  have hcompare : ∀ Fc : CochainComplex (ModuleCat.{max v u} R) ℤ,
+      (∀ i, Nonempty (Fc.X i ≅
+        ModuleCat.of R (ULift.{v} (Fin (Module.finrank k (H i)) → R)))) →
+      Nonempty (DerivedCategory.Q.obj Fc ≅ K) → Nonempty (Fc ≅ P) :=
+    exists_unique_boundedAbove_free_complex_representing_of_datum_aux3 D hEd hI c hPE
+      hPK hPrank
+  intro Fc G hF hG
+  exact ⟨(hcompare Fc hF.1 hF.2).some ≪≫ (hcompare G hG.1 hG.2).some.symm⟩
+
+private theorem exists_unique_boundedAbove_free_complex_representing_of_datum_aux5 {R : Type u}
+    [CommRing R] [IsLocalRing R]
+    {D : TotalDerivedExtensionScalars.{u, v, u} (IsLocalRing.residue R)}
+    {K : DerivedCategory (ModuleCat.{max v u} R)} [hHfin : ∀ (i : ℤ),
+      Module.Finite (IsLocalRing.ResidueField R)
+        ↑((DerivedCategory.homologyFunctor (ModuleCat (IsLocalRing.ResidueField R)) i).obj
+            (D.functor.obj K))] (b : ℤ)
+    {E : CochainComplex (ModuleCat (IsLocalRing.ResidueField R)) ℤ} [E.IsStrictlyLE b]
+    (hEd : ∀ (i j : ℤ), E.d i j = 0) [hEH : ∀ (i : ℤ),
+      Nonempty
+        (E.X i ≅
+          (DerivedCategory.homologyFunctor (ModuleCat (IsLocalRing.ResidueField R)) i).obj
+            (D.functor.obj K))] (hI : ∀ x ∈ IsLocalRing.maximalIdeal R, IsUnit (1 + x))
+    {P : CochainComplex (ModuleCat R) ℤ} (c : ℤ) [P.IsStrictlyLE c] (hPE : ((ModuleCat.extendScalars
+                (Ideal.Quotient.mk (IsLocalRing.maximalIdeal R))).mapHomologicalComplex
+            (ComplexShape.up ℤ)).obj
+        P ≅
+      E) (hPK : DerivedCategory.Q.obj P ≅ K) [∀ (i : ℤ), Module.Finite R ↑(P.X i)]
+    [∀ (i : ℤ), Module.Free R ↑(P.X i)] :
+    let k := IsLocalRing.ResidueField R
+    let H : ℤ → ModuleCat k :=
+      fun (i : ℤ) ↦ (DerivedCategory.homologyFunctor (ModuleCat k) i).obj (D.functor.obj K)
+    ∀ [∀ (i : ℤ), Module.Finite k ↑(E.X i)],
+    (∀ (i : ℤ), Module.finrank R (P.X i) = Module.finrank k (H i)) →
+    (∀ (i : ℤ),
+        Module.Finite (IsLocalRing.ResidueField R)
+          ↑((DerivedCategory.homologyFunctor (ModuleCat (IsLocalRing.ResidueField R)) i).obj
+              (D.functor.obj K))) ∧
+      ∃ (b : ℤ),
+        (∀ (i : ℤ),
+            b < i →
+              IsZero
+                ((DerivedCategory.homologyFunctor (ModuleCat (IsLocalRing.ResidueField R))
+                      i).obj
+                  (D.functor.obj K))) ∧
+          ∃ (P : CochainComplex (ModuleCat R) ℤ),
+            P.IsStrictlyLE b ∧
+              ((∀ (i : ℤ),
+                    Nonempty
+                      (P.X i ≅
+                        ↧(ULift.{v, u}
+                            (Fin
+                                (Module.finrank (IsLocalRing.ResidueField R)
+                                  ↑((DerivedCategory.homologyFunctor
+                                          (ModuleCat (IsLocalRing.ResidueField R)) i).obj
+                                      (D.functor.obj K))) →
+                              R)))) ∧
+                  Nonempty (DerivedCategory.Q.obj P ≅ K)) ∧
+                ∀ (F G : CochainComplex (ModuleCat R) ℤ),
+                  (∀ (i : ℤ),
+                        Nonempty
+                          (F.X i ≅
+                            ↧(ULift.{v, u}
+                                (Fin
+                                    (Module.finrank (IsLocalRing.ResidueField R)
+                                      ↑((DerivedCategory.homologyFunctor
+                                              (ModuleCat (IsLocalRing.ResidueField R)) i).obj
+                                          (D.functor.obj K))) →
+                                  R)))) ∧
+                      Nonempty (DerivedCategory.Q.obj F ≅ K) →
+                    (∀ (i : ℤ),
+                          Nonempty
+                            (G.X i ≅
+                              ↧(ULift.{v, u}
+                                  (Fin
+                                      (Module.finrank (IsLocalRing.ResidueField R)
+                                        ↑((DerivedCategory.homologyFunctor
+                                                (ModuleCat (IsLocalRing.ResidueField R)) i).obj
+                                            (D.functor.obj K))) →
+                                    R)))) ∧
+                        Nonempty (DerivedCategory.Q.obj G ≅ K) →
+                      Nonempty (F ≅ G) := by
+  intro k H _ hPrank
+  let red := ModuleCat.extendScalars.{u, u, max v u} (IsLocalRing.residue R)
+  let redC := red.mapHomologicalComplex (ComplexShape.up ℤ)
+  classical
+  have hPiso (i : ℤ) : Nonempty (P.X i ≅
+      ModuleCat.of R (ULift.{v} (Fin (Module.finrank k (H i)) → R))) := by
+    rw [← hPrank i]
+    exact finite_free_iso.{u, v} (P.X i)
+  refine ⟨hHfin, max b c, ?_, P,
+    CochainComplex.isStrictlyLE_of_le P c (max b c) (le_max_right _ _),
+    ⟨hPiso, ⟨hPK⟩⟩, ?_⟩
+  · intro i hi
+    exact (E.isZero_of_isStrictlyLE b i (lt_of_le_of_lt (le_max_left _ _) hi)).of_iso
+      (hEH i).some.symm
+  · exact exists_unique_boundedAbove_free_complex_representing_of_datum_aux4 hEd hI c hPE hPK
+        hPrank
+
 /-- The general form of [stacks 0BCC], for an arbitrary total derived extension-of-scalars datum
 `D` along the residue map of a local ring: let `K` be a pseudo-coherent object of the derived
 category of a commutative local ring `R` with residue field `κ`. The cohomology of `D.functor.obj
@@ -446,67 +820,8 @@ theorem exists_unique_boundedAbove_free_complex_representing_of_datum
     rw [← finrank_extendScalars.{u, v} (IsLocalRing.residue R) (P.X i)]
     exact ((HomologicalComplex.eval (ModuleCat.{max v u} k) _ i).mapIso hPE ≪≫
       (hEH i).some).toLinearEquiv.finrank_eq
-  have hPiso (i : ℤ) : Nonempty (P.X i ≅
-      ModuleCat.of R (ULift.{v} (Fin (Module.finrank k (H i)) → R))) := by
-    rw [← hPrank i]
-    exact finite_free_iso.{u, v} (P.X i)
-  refine ⟨hHfin, max b c, ?_, P,
-    CochainComplex.isStrictlyLE_of_le P c (max b c) (le_max_right _ _),
-    ⟨hPiso, ⟨hPK⟩⟩, ?_⟩
-  · intro i hi
-    exact (E.isZero_of_isStrictlyLE b i (lt_of_le_of_lt (le_max_left _ _) hi)).of_iso
-      (hEH i).some.symm
-  · have hcompare : ∀ Fc : CochainComplex (ModuleCat.{max v u} R) ℤ,
-        (∀ i, Nonempty (Fc.X i ≅
-          ModuleCat.of R (ULift.{v} (Fin (Module.finrank k (H i)) → R)))) →
-        Nonempty (DerivedCategory.Q.obj Fc ≅ K) → Nonempty (Fc ≅ P) := by
-      intro Fc hFiso hFKn
-      obtain ⟨hFK⟩ := hFKn
-      let eFP (i : ℤ) : Fc.X i ≅ P.X i := (hFiso i).some ≪≫ (hPiso i).some.symm
-      have hFfin (i : ℤ) : Module.Finite R (Fc.X i) :=
-        Module.Finite.equiv (eFP i).symm.toLinearEquiv
-      have hFfr (i : ℤ) : Module.Free R (Fc.X i) :=
-        Module.Free.of_equiv (eFP i).symm.toLinearEquiv
-      let := hFfin
-      let := hFfr
-      have hFLE : Fc.IsStrictlyLE c := (CochainComplex.isStrictlyLE_iff Fc c).2
-        (fun i hi => (P.isZero_of_isStrictlyLE c i hi).of_iso (eFP i))
-      let := hFLE
-      have hKproj (X : CochainComplex (ModuleCat.{max v u} R) ℤ) [∀ i, Module.Free R (X.X i)]
-          [X.IsStrictlyLE c] : X.IsKProjective :=
-        have (i : ℤ) : Projective (X.X i) :=
-          ModuleCat.projective_of_free (Module.Free.chooseBasis R _)
-        CochainComplex.isKProjective_of_projective X c
-      let := hKproj Fc
-      let := hKproj P
-      obtain ⟨e⟩ := homotopyEquivOfDerivedIso.{u, v} Fc P (hFK ≪≫ hPK.symm)
-      let er : HomotopyEquiv (redC.obj Fc) E :=
-        (red.mapHomotopyEquiv e).trans (HomotopyEquiv.ofIso hPE)
-      have hiso (i : ℤ) : IsIso (e.hom.f i) := by
-        have hredfin : Module.Finite k ((redC.obj Fc).X i) :=
-          finite_extendScalars.{u, v} (IsLocalRing.residue R) (Fc.X i) (hFfin i)
-        let := hredfin
-        let := hEfin i
-        have hrank : Module.finrank k ((redC.obj Fc).X i) = Module.finrank k (E.X i) := by
-          change Module.finrank k (red.obj (Fc.X i)) = _
-          rw [finrank_extendScalars.{u, v} (IsLocalRing.residue R) (Fc.X i),
-            (eFP i).toLinearEquiv.finrank_eq, hPrank i]
-          exact (hEH i).some.toLinearEquiv.finrank_eq.symm
-        have heiso := isIso_homotopyEquiv_hom_f_of_zero_differentials.{u, v} er hEd i hrank
-        let ePi : red.obj (P.X i) ≅ E.X i := HomologicalComplex.Hom.isoApp hPE i
-        have h₁ : IsIso (red.map (e.hom.f i) ≫ ePi.hom) := heiso
-        have h₂ : IsIso (red.map (e.hom.f i)) := IsIso.of_isIso_comp_right _ ePi.hom
-        have h₃ : IsIso ((ModuleCat.extendScalars.{u, u, max v u} (Ideal.Quotient.mk
-            (IsLocalRing.maximalIdeal R))).map (e.hom.f i)) := h₂
-        let := h₃
-        let : Module.Projective R (Fc.X i) := Module.Projective.of_free
-        let : Module.Projective R (P.X i) := Module.Projective.of_free
-        exact isIso_of_isIso_reduction.{u, v} (IsLocalRing.maximalIdeal R) hI (e.hom.f i)
-      let := hiso
-      have : IsIso e.hom := HomologicalComplex.Hom.isIso_of_components e.hom
-      exact ⟨asIso e.hom⟩
-    intro Fc G hF hG
-    exact ⟨(hcompare Fc hF.1 hF.2).some ≪≫ (hcompare G hG.1 hG.2).some.symm⟩
+  exact exists_unique_boundedAbove_free_complex_representing_of_datum_aux5 b hEd hI c hPE hPK
+      hPrank
 
 /-- **Stacks 0BCC.** Let `K` be a pseudo-coherent object of the derived category of a commutative
 local ring `R` with residue field `κ`. Its cohomology after derived extension of scalars to `κ` is

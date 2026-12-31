@@ -360,14 +360,8 @@ public theorem comp_hom_app (T : (AlgebraicGeometry.BigFppfOver C S hS)ᵒᵖ)
       ⟨((pullback.fst G.source.hom G.target.hom).app T y,
         (pullback.snd G.source.hom G.target.hom).app T y), h⟩ = y := by
     refine pullback_obj_ext G.source.hom G.target.hom T _ y ?_ ?_
-    · change ((AlgebraicGeometry.composableToPullback G.source.hom G.target.hom ≫
-        pullback.fst G.source.hom G.target.hom).app T) _ = _
-      rw [AlgebraicGeometry.composableToPullback, pullback.lift_fst]
-      rfl
-    · change ((AlgebraicGeometry.composableToPullback G.source.hom G.target.hom ≫
-        pullback.snd G.source.hom G.target.hom).app T) _ = _
-      rw [AlgebraicGeometry.composableToPullback, pullback.lift_snd]
-      rfl
+    · exact AlgebraicGeometry.composableToPullback_app_fst _ _ T _
+    · exact AlgebraicGeometry.composableToPullback_app_snd _ _ T _
   exact congrArg (fun z => G.comp.hom.app T z) hback.symm
 
 /-- The source of a composite of sections of the arrow space is the source of its second
@@ -599,6 +593,120 @@ public theorem untwistMap_snd (z : T ⟶ G.arrows) (u a : T ⟶ G.objects)
       untwistPair G z a ha ≫ G.comp.hom :=
   pullback.lift_snd _ _ _
 
+private theorem twistMap_untwistMap_aux1 {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {T : AlgebraicSpaces C S hS} {z : T ⟶ G.arrows} {u a : T ⟶ G.objects} (hu : z ≫ G.source = u)
+    (ha : z ≫ G.target = a) {T' : (BigFppfOver C S hS)ᵒᵖ} {y : (pullback u.hom G.source.hom).obj T'}
+    (h₁ : G.source.hom.app T' ((pullback.snd u.hom G.source.hom).app T' y) =
+      G.target.hom.app T' (Deformation.inverseArrow G.toGroupoidInFunctors T'
+      (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y))))
+    (h₂ : G.source.hom.app T' (G.toGroupoidInFunctors.compose T'
+      ((pullback.snd u.hom G.source.hom).app T' y)
+      (Deformation.inverseArrow G.toGroupoidInFunctors T'
+      (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y))) h₁) =
+      G.target.hom.app T'
+      (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y)))
+    (hfstUp : (pullback.fst G.source.hom G.target.hom).app T'
+      ((untwistPair G z a ha).app T' ((twistMap G z u a hu ha).app T' y)) =
+      G.toGroupoidInFunctors.compose T'
+      ((pullback.snd u.hom G.source.hom).app T' y)
+      (Deformation.inverseArrow G.toGroupoidInFunctors T'
+      (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y))) h₁)
+    (hsndUp : (pullback.snd G.source.hom G.target.hom).app T'
+      ((untwistPair G z a ha).app T' ((twistMap G z u a hu ha).app T' y)) =
+      z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y)) :
+    (ConcreteCategory.hom
+            ((twistMap G z u a hu ha ≫ untwistPair G z a ha ≫ G.comp.hom).app T')).toFun
+        y =
+      (ConcreteCategory.hom ((pullback.snd u.hom G.source.hom).app T')).toFun y := by
+  change G.comp.hom.app T'
+      ((untwistPair G z a ha).app T' ((twistMap G z u a hu ha).app T' y)) =
+    (pullback.snd u.hom G.source.hom).app T' y
+  exact (comp_hom_app_eq_compose G T' _ _ _ hfstUp hsndUp h₂).trans
+    (compose_compose_inverseHom_app G T' _ _ h₁ h₂)
+
+private theorem twistMap_untwistMap_aux2 {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {T : AlgebraicSpaces C S hS} {z : T ⟶ G.arrows} {u a : T ⟶ G.objects} (hu : z ≫ G.source = u)
+    (ha : z ≫ G.target = a) {T' : (BigFppfOver C S hS)ᵒᵖ} {y : (pullback u.hom G.source.hom).obj T'}
+    (hfstTw : (pullback.fst a.hom G.source.hom).app T'
+      ((twistMap G z u a hu ha).app T' y) =
+      (pullback.fst u.hom G.source.hom).app T' y) (hsndTw : (pullback.snd a.hom G.source.hom).app T'
+      ((twistMap G z u a hu ha).app T' y) =
+      G.comp.hom.app T' ((twistPair G z u hu).app T' y))
+    (hfstTp : (pullback.fst G.source.hom G.target.hom).app T'
+      ((twistPair G z u hu).app T' y) = (pullback.snd u.hom G.source.hom).app T' y)
+    (hsndTp : (pullback.snd G.source.hom G.target.hom).app T'
+      ((twistPair G z u hu).app T' y) =
+      Deformation.inverseArrow G.toGroupoidInFunctors T'
+      (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y)))
+    (h₁ : G.source.hom.app T' ((pullback.snd u.hom G.source.hom).app T' y) =
+      G.target.hom.app T' (Deformation.inverseArrow G.toGroupoidInFunctors T'
+      (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y)))) :
+    (ConcreteCategory.hom
+            ((twistMap G z u a hu ha ≫ untwistPair G z a ha ≫ G.comp.hom).app T')).toFun
+        y =
+      (ConcreteCategory.hom ((pullback.snd u.hom G.source.hom).app T')).toFun y := by
+  have h₂ : G.source.hom.app T' (G.toGroupoidInFunctors.compose T'
+        ((pullback.snd u.hom G.source.hom).app T' y)
+        (Deformation.inverseArrow G.toGroupoidInFunctors T'
+          (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y))) h₁) =
+      G.target.hom.app T'
+        (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y)) :=
+    (source_comp_hom_app G T' _ _ h₁).trans (inverseArrow_app_source G T' _)
+  have hinner : G.comp.hom.app T' ((twistPair G z u hu).app T' y) =
+      G.toGroupoidInFunctors.compose T'
+        ((pullback.snd u.hom G.source.hom).app T' y)
+        (Deformation.inverseArrow G.toGroupoidInFunctors T'
+          (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y))) h₁ :=
+    comp_hom_app_eq_compose G T' _ _ _ hfstTp hsndTp h₁
+  have hfstUp : (pullback.fst G.source.hom G.target.hom).app T'
+      ((untwistPair G z a ha).app T' ((twistMap G z u a hu ha).app T' y)) =
+      G.toGroupoidInFunctors.compose T'
+        ((pullback.snd u.hom G.source.hom).app T' y)
+        (Deformation.inverseArrow G.toGroupoidInFunctors T'
+          (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y))) h₁ :=
+    ((congrArg (fun k => k.app T' ((twistMap G z u a hu ha).app T' y))
+      (untwistPair_fst G z a ha)).trans hsndTw).trans hinner
+  have hsndUp : (pullback.snd G.source.hom G.target.hom).app T'
+      ((untwistPair G z a ha).app T' ((twistMap G z u a hu ha).app T' y)) =
+      z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y) :=
+    (congrArg (fun k => k.app T' ((twistMap G z u a hu ha).app T' y))
+      (untwistPair_snd G z a ha)).trans (congrArg (fun q => z.hom.app T' q) hfstTw)
+  exact twistMap_untwistMap_aux1 hS hu ha h₁ h₂ hfstUp hsndUp
+
+private theorem twistMap_untwistMap_aux3 {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {T : AlgebraicSpaces C S hS} {z : T ⟶ G.arrows} {u a : T ⟶ G.objects} (hu : z ≫ G.source = u)
+    (ha : z ≫ G.target = a) :
+    (twistMap G z u a hu ha ≫ untwistMap G z u a hu ha) ≫ pullback.snd u.hom G.source.hom =
+      𝟙 (pullback u.hom G.source.hom) ≫ pullback.snd u.hom G.source.hom := by
+  rw [Category.assoc, untwistMap_snd, Category.id_comp]
+  ext T' y
+  have hfstTw : (pullback.fst a.hom G.source.hom).app T'
+      ((twistMap G z u a hu ha).app T' y) =
+      (pullback.fst u.hom G.source.hom).app T' y :=
+    congrArg (fun k => k.app T' y) (twistMap_fst G z u a hu ha)
+  have hsndTw : (pullback.snd a.hom G.source.hom).app T'
+      ((twistMap G z u a hu ha).app T' y) =
+      G.comp.hom.app T' ((twistPair G z u hu).app T' y) :=
+    congrArg (fun k => k.app T' y) (twistMap_snd G z u a hu ha)
+  have hfstTp : (pullback.fst G.source.hom G.target.hom).app T'
+      ((twistPair G z u hu).app T' y) = (pullback.snd u.hom G.source.hom).app T' y :=
+    congrArg (fun k => k.app T' y) (twistPair_fst G z u hu)
+  have hsndTp : (pullback.snd G.source.hom G.target.hom).app T'
+      ((twistPair G z u hu).app T' y) =
+      Deformation.inverseArrow G.toGroupoidInFunctors T'
+        (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y)) :=
+    (congrArg (fun k => k.app T' y) (twistPair_snd G z u hu)).trans
+      (inverseHom_app G T' _)
+  have h₁ : G.source.hom.app T' ((pullback.snd u.hom G.source.hom).app T' y) =
+      G.target.hom.app T' (Deformation.inverseArrow G.toGroupoidInFunctors T'
+        (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y))) := by
+    rw [← hfstTp, ← hsndTp]
+    exact pullback_condition_app G.source.hom G.target.hom T' _
+  exact twistMap_untwistMap_aux2 hS hu ha hfstTw hsndTw hfstTp hsndTp h₁
+
 /-- Twisting by the inverse of `z` and then by `z` is the identity: on sections this is the
 cancellation `c(c(r, i ∘ z), z) = r`. -/
 public theorem twistMap_untwistMap (z : T ⟶ G.arrows) (u a : T ⟶ G.objects)
@@ -606,61 +714,94 @@ public theorem twistMap_untwistMap (z : T ⟶ G.arrows) (u a : T ⟶ G.objects)
     twistMap G z u a hu ha ≫ untwistMap G z u a hu ha = 𝟙 _ := by
   apply pullback.hom_ext
   · rw [Category.assoc, untwistMap_fst, twistMap_fst, Category.id_comp]
-  · rw [Category.assoc, untwistMap_snd, Category.id_comp]
-    ext T' y
-    have hfstTw : (pullback.fst a.hom G.source.hom).app T'
-        ((twistMap G z u a hu ha).app T' y) =
-        (pullback.fst u.hom G.source.hom).app T' y :=
-      congrArg (fun k => k.app T' y) (twistMap_fst G z u a hu ha)
-    have hsndTw : (pullback.snd a.hom G.source.hom).app T'
-        ((twistMap G z u a hu ha).app T' y) =
-        G.comp.hom.app T' ((twistPair G z u hu).app T' y) :=
-      congrArg (fun k => k.app T' y) (twistMap_snd G z u a hu ha)
-    have hfstTp : (pullback.fst G.source.hom G.target.hom).app T'
-        ((twistPair G z u hu).app T' y) = (pullback.snd u.hom G.source.hom).app T' y :=
-      congrArg (fun k => k.app T' y) (twistPair_fst G z u hu)
-    have hsndTp : (pullback.snd G.source.hom G.target.hom).app T'
-        ((twistPair G z u hu).app T' y) =
-        Deformation.inverseArrow G.toGroupoidInFunctors T'
-          (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y)) :=
-      (congrArg (fun k => k.app T' y) (twistPair_snd G z u hu)).trans
-        (inverseHom_app G T' _)
-    have h₁ : G.source.hom.app T' ((pullback.snd u.hom G.source.hom).app T' y) =
-        G.target.hom.app T' (Deformation.inverseArrow G.toGroupoidInFunctors T'
-          (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y))) := by
-      rw [← hfstTp, ← hsndTp]
-      exact pullback_condition_app G.source.hom G.target.hom T' _
-    have h₂ : G.source.hom.app T' (G.toGroupoidInFunctors.compose T'
-          ((pullback.snd u.hom G.source.hom).app T' y)
-          (Deformation.inverseArrow G.toGroupoidInFunctors T'
-            (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y))) h₁) =
-        G.target.hom.app T'
-          (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y)) :=
-      (source_comp_hom_app G T' _ _ h₁).trans (inverseArrow_app_source G T' _)
-    have hinner : G.comp.hom.app T' ((twistPair G z u hu).app T' y) =
-        G.toGroupoidInFunctors.compose T'
-          ((pullback.snd u.hom G.source.hom).app T' y)
-          (Deformation.inverseArrow G.toGroupoidInFunctors T'
-            (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y))) h₁ :=
-      comp_hom_app_eq_compose G T' _ _ _ hfstTp hsndTp h₁
-    have hfstUp : (pullback.fst G.source.hom G.target.hom).app T'
-        ((untwistPair G z a ha).app T' ((twistMap G z u a hu ha).app T' y)) =
-        G.toGroupoidInFunctors.compose T'
-          ((pullback.snd u.hom G.source.hom).app T' y)
-          (Deformation.inverseArrow G.toGroupoidInFunctors T'
-            (z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y))) h₁ :=
-      ((congrArg (fun k => k.app T' ((twistMap G z u a hu ha).app T' y))
-        (untwistPair_fst G z a ha)).trans hsndTw).trans hinner
-    have hsndUp : (pullback.snd G.source.hom G.target.hom).app T'
-        ((untwistPair G z a ha).app T' ((twistMap G z u a hu ha).app T' y)) =
-        z.hom.app T' ((pullback.fst u.hom G.source.hom).app T' y) :=
-      (congrArg (fun k => k.app T' ((twistMap G z u a hu ha).app T' y))
-        (untwistPair_snd G z a ha)).trans (congrArg (fun q => z.hom.app T' q) hfstTw)
-    change G.comp.hom.app T'
-        ((untwistPair G z a ha).app T' ((twistMap G z u a hu ha).app T' y)) =
-      (pullback.snd u.hom G.source.hom).app T' y
-    exact (comp_hom_app_eq_compose G T' _ _ _ hfstUp hsndUp h₂).trans
-      (compose_compose_inverseHom_app G T' _ _ h₁ h₂)
+  · exact twistMap_untwistMap_aux3 hS hu ha
+
+private theorem untwistMap_twistMap_aux1 {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {T : AlgebraicSpaces C S hS} {z : T ⟶ G.arrows} {u a : T ⟶ G.objects} (hu : z ≫ G.source = u)
+    (ha : z ≫ G.target = a) {T' : (BigFppfOver C S hS)ᵒᵖ} {y : (pullback a.hom G.source.hom).obj T'}
+    (hfstUw : (pullback.fst u.hom G.source.hom).app T'
+      ((untwistMap G z u a hu ha).app T' y) =
+      (pullback.fst a.hom G.source.hom).app T' y) (hsndUw : (pullback.snd u.hom G.source.hom).app T'
+      ((untwistMap G z u a hu ha).app T' y) =
+      G.comp.hom.app T' ((untwistPair G z a ha).app T' y))
+    (hfstUp : (pullback.fst G.source.hom G.target.hom).app T'
+      ((untwistPair G z a ha).app T' y) = (pullback.snd a.hom G.source.hom).app T' y)
+    (hsndUp : (pullback.snd G.source.hom G.target.hom).app T'
+      ((untwistPair G z a ha).app T' y) =
+      z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y))
+    (h₁ : G.source.hom.app T' ((pullback.snd a.hom G.source.hom).app T' y) =
+      G.target.hom.app T' (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y)))
+    (h₂ : G.source.hom.app T' (G.toGroupoidInFunctors.compose T'
+      ((pullback.snd a.hom G.source.hom).app T' y)
+      (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y)) h₁) =
+      G.target.hom.app T' (Deformation.inverseArrow G.toGroupoidInFunctors T'
+      (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y)))) :
+    (ConcreteCategory.hom
+            ((untwistMap G z u a hu ha ≫ twistPair G z u hu ≫ G.comp.hom).app T')).toFun
+        y =
+      (ConcreteCategory.hom ((pullback.snd a.hom G.source.hom).app T')).toFun y := by
+  have hinner : G.comp.hom.app T' ((untwistPair G z a ha).app T' y) =
+      G.toGroupoidInFunctors.compose T'
+        ((pullback.snd a.hom G.source.hom).app T' y)
+        (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y)) h₁ :=
+    comp_hom_app_eq_compose G T' _ _ _ hfstUp hsndUp h₁
+  have hfstTp : (pullback.fst G.source.hom G.target.hom).app T'
+      ((twistPair G z u hu).app T' ((untwistMap G z u a hu ha).app T' y)) =
+      G.toGroupoidInFunctors.compose T'
+        ((pullback.snd a.hom G.source.hom).app T' y)
+        (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y)) h₁ :=
+    ((congrArg (fun k => k.app T' ((untwistMap G z u a hu ha).app T' y))
+      (twistPair_fst G z u hu)).trans hsndUw).trans hinner
+  have hsndTp : (pullback.snd G.source.hom G.target.hom).app T'
+      ((twistPair G z u hu).app T' ((untwistMap G z u a hu ha).app T' y)) =
+      Deformation.inverseArrow G.toGroupoidInFunctors T'
+        (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y)) :=
+    ((congrArg (fun k => k.app T' ((untwistMap G z u a hu ha).app T' y))
+      (twistPair_snd G z u hu)).trans (inverseHom_app G T' _)).trans
+      (congrArg (fun q => Deformation.inverseArrow G.toGroupoidInFunctors T'
+        (z.hom.app T' q)) hfstUw)
+  change G.comp.hom.app T'
+      ((twistPair G z u hu).app T' ((untwistMap G z u a hu ha).app T' y)) =
+    (pullback.snd a.hom G.source.hom).app T' y
+  exact (comp_hom_app_eq_compose G T' _ _ _ hfstTp hsndTp h₂).trans
+    (compose_compose_self_app G T' _ _ h₁ h₂)
+
+private theorem untwistMap_twistMap_aux2 {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {T : AlgebraicSpaces C S hS} {z : T ⟶ G.arrows} {u a : T ⟶ G.objects} (hu : z ≫ G.source = u)
+    (ha : z ≫ G.target = a) :
+    (untwistMap G z u a hu ha ≫ twistMap G z u a hu ha) ≫ pullback.snd a.hom G.source.hom =
+      𝟙 (pullback a.hom G.source.hom) ≫ pullback.snd a.hom G.source.hom := by
+  rw [Category.assoc, twistMap_snd, Category.id_comp]
+  ext T' y
+  have hfstUw : (pullback.fst u.hom G.source.hom).app T'
+      ((untwistMap G z u a hu ha).app T' y) =
+      (pullback.fst a.hom G.source.hom).app T' y :=
+    congrArg (fun k => k.app T' y) (untwistMap_fst G z u a hu ha)
+  have hsndUw : (pullback.snd u.hom G.source.hom).app T'
+      ((untwistMap G z u a hu ha).app T' y) =
+      G.comp.hom.app T' ((untwistPair G z a ha).app T' y) :=
+    congrArg (fun k => k.app T' y) (untwistMap_snd G z u a hu ha)
+  have hfstUp : (pullback.fst G.source.hom G.target.hom).app T'
+      ((untwistPair G z a ha).app T' y) = (pullback.snd a.hom G.source.hom).app T' y :=
+    congrArg (fun k => k.app T' y) (untwistPair_fst G z a ha)
+  have hsndUp : (pullback.snd G.source.hom G.target.hom).app T'
+      ((untwistPair G z a ha).app T' y) =
+      z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y) :=
+    congrArg (fun k => k.app T' y) (untwistPair_snd G z a ha)
+  have h₁ : G.source.hom.app T' ((pullback.snd a.hom G.source.hom).app T' y) =
+      G.target.hom.app T' (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y)) := by
+    rw [← hfstUp, ← hsndUp]
+    exact pullback_condition_app G.source.hom G.target.hom T' _
+  have h₂ : G.source.hom.app T' (G.toGroupoidInFunctors.compose T'
+        ((pullback.snd a.hom G.source.hom).app T' y)
+        (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y)) h₁) =
+      G.target.hom.app T' (Deformation.inverseArrow G.toGroupoidInFunctors T'
+        (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y))) :=
+    (source_comp_hom_app G T' _ _ h₁).trans
+      (inverseArrow_app_target G T' _).symm
+  exact untwistMap_twistMap_aux1 hS hu ha hfstUw hsndUw hfstUp hsndUp h₁ h₂
 
 /-- Twisting by `z` and then by the inverse of `z` is the identity: on sections this is the
 cancellation `c(c(r, z), i ∘ z) = r`. -/
@@ -669,59 +810,7 @@ public theorem untwistMap_twistMap (z : T ⟶ G.arrows) (u a : T ⟶ G.objects)
     untwistMap G z u a hu ha ≫ twistMap G z u a hu ha = 𝟙 _ := by
   apply pullback.hom_ext
   · rw [Category.assoc, twistMap_fst, untwistMap_fst, Category.id_comp]
-  · rw [Category.assoc, twistMap_snd, Category.id_comp]
-    ext T' y
-    have hfstUw : (pullback.fst u.hom G.source.hom).app T'
-        ((untwistMap G z u a hu ha).app T' y) =
-        (pullback.fst a.hom G.source.hom).app T' y :=
-      congrArg (fun k => k.app T' y) (untwistMap_fst G z u a hu ha)
-    have hsndUw : (pullback.snd u.hom G.source.hom).app T'
-        ((untwistMap G z u a hu ha).app T' y) =
-        G.comp.hom.app T' ((untwistPair G z a ha).app T' y) :=
-      congrArg (fun k => k.app T' y) (untwistMap_snd G z u a hu ha)
-    have hfstUp : (pullback.fst G.source.hom G.target.hom).app T'
-        ((untwistPair G z a ha).app T' y) = (pullback.snd a.hom G.source.hom).app T' y :=
-      congrArg (fun k => k.app T' y) (untwistPair_fst G z a ha)
-    have hsndUp : (pullback.snd G.source.hom G.target.hom).app T'
-        ((untwistPair G z a ha).app T' y) =
-        z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y) :=
-      congrArg (fun k => k.app T' y) (untwistPair_snd G z a ha)
-    have h₁ : G.source.hom.app T' ((pullback.snd a.hom G.source.hom).app T' y) =
-        G.target.hom.app T' (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y)) := by
-      rw [← hfstUp, ← hsndUp]
-      exact pullback_condition_app G.source.hom G.target.hom T' _
-    have h₂ : G.source.hom.app T' (G.toGroupoidInFunctors.compose T'
-          ((pullback.snd a.hom G.source.hom).app T' y)
-          (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y)) h₁) =
-        G.target.hom.app T' (Deformation.inverseArrow G.toGroupoidInFunctors T'
-          (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y))) :=
-      (source_comp_hom_app G T' _ _ h₁).trans
-        (inverseArrow_app_target G T' _).symm
-    have hinner : G.comp.hom.app T' ((untwistPair G z a ha).app T' y) =
-        G.toGroupoidInFunctors.compose T'
-          ((pullback.snd a.hom G.source.hom).app T' y)
-          (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y)) h₁ :=
-      comp_hom_app_eq_compose G T' _ _ _ hfstUp hsndUp h₁
-    have hfstTp : (pullback.fst G.source.hom G.target.hom).app T'
-        ((twistPair G z u hu).app T' ((untwistMap G z u a hu ha).app T' y)) =
-        G.toGroupoidInFunctors.compose T'
-          ((pullback.snd a.hom G.source.hom).app T' y)
-          (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y)) h₁ :=
-      ((congrArg (fun k => k.app T' ((untwistMap G z u a hu ha).app T' y))
-        (twistPair_fst G z u hu)).trans hsndUw).trans hinner
-    have hsndTp : (pullback.snd G.source.hom G.target.hom).app T'
-        ((twistPair G z u hu).app T' ((untwistMap G z u a hu ha).app T' y)) =
-        Deformation.inverseArrow G.toGroupoidInFunctors T'
-          (z.hom.app T' ((pullback.fst a.hom G.source.hom).app T' y)) :=
-      ((congrArg (fun k => k.app T' ((untwistMap G z u a hu ha).app T' y))
-        (twistPair_snd G z u hu)).trans (inverseHom_app G T' _)).trans
-        (congrArg (fun q => Deformation.inverseArrow G.toGroupoidInFunctors T'
-          (z.hom.app T' q)) hfstUw)
-    change G.comp.hom.app T'
-        ((twistPair G z u hu).app T' ((untwistMap G z u a hu ha).app T' y)) =
-      (pullback.snd a.hom G.source.hom).app T' y
-    exact (comp_hom_app_eq_compose G T' _ _ _ hfstTp hsndTp h₂).trans
-      (compose_compose_self_app G T' _ _ h₁ h₂)
+  · exact untwistMap_twistMap_aux2 hS hu ha
 
 /-- **The twisting isomorphism.** For an algebraic space `T` and a section `z : T ⟶ R` of the
 arrow space, composition with the inverse of `z` is an isomorphism

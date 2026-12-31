@@ -195,16 +195,20 @@ theorem isField_stalk_genericPoint (Z : Scheme.{u}) [IsIntegral Z] :
 
 /-- For `h : g.base z = w`, the dimension of the stalk of `Z` at `z` over the stalk of `W` at
 `g.base z` equals its dimension over the stalk of `W` at `w`, the module structures being given by
-the stalk map of `g` transported along `h`. -/
+the stalk map of `g` after the isomorphism of stalks that `h` gives. -/
 private theorem finrank_compHom_transport {Z W : Scheme.{u}} (g : Z ⟶ W) (z : Z) {w : W}
     (h : g.base z = w) :
     let : Module (W.presheaf.stalk (g.base z)) (Z.presheaf.stalk z) :=
       Module.compHom _ (g.stalkMap z).hom
     let : Algebra (W.presheaf.stalk w) (Z.presheaf.stalk z) :=
-      (h ▸ g.stalkMap z).hom.toAlgebra
+      (W.presheaf.stalkSpecializes (specializes_of_eq h) ≫ g.stalkMap z).hom.toAlgebra
     Module.finrank (W.presheaf.stalk (g.base z)) (Z.presheaf.stalk z) =
       Module.finrank (W.presheaf.stalk w) (Z.presheaf.stalk z) := by
   cases h
+  generalize hφ : W.presheaf.stalkSpecializes (specializes_of_eq rfl) ≫ g.stalkMap z = φ
+  obtain rfl : g.stalkMap z = φ :=
+    ((congrArg (· ≫ g.stalkMap z) (TopCat.Presheaf.stalkSpecializes_refl _ _)).trans
+      (Category.id_comp _)).symm.trans hφ
   rfl
 
 /-- Let `g : Z ⟶ W` be a dominant morphism locally of finite type of integral schemes that maps the
@@ -218,8 +222,7 @@ theorem finrank_stalk_genericPoint_eq_degreeOver {Z W : Scheme.{u}} (g : Z ⟶ W
       Module.compHom _ (g.stalkMap (genericPoint (Z : Type u))).hom
     Module.finrank (W.presheaf.stalk (g.base (genericPoint (Z : Type u))))
         (Z.presheaf.stalk (genericPoint (Z : Type u))) = degreeOver g := by
-  let : Algebra W.functionField Z.functionField :=
-    (hgen ▸ g.stalkMap (genericPoint (Z : Type u))).hom.toAlgebra
+  let : Algebra W.functionField Z.functionField := g.functionFieldMap.hom.toAlgebra
   rw [degreeOver_eq_finrank g rfl]
   exact finrank_compHom_transport g (genericPoint (Z : Type u)) hgen
 

@@ -54,8 +54,8 @@ The proof uses AxiomMath's `qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5) a
 
 ### Non-vacuity
 
-The zero object is perfect (`AlgebraicSpace.Perf_of_isZero`) and lies in `D_qc(X)`
-(`AlgebraicSpace.Dqc_of_isZero`);
+The zero object is perfect (`AlgebraicSpace.perf_of_isZero`) and lies in `D_qc(X)`
+(`AlgebraicSpace.dqc_of_isZero`);
 `FourierMukaiTheory/Examples/RelativelyQuasiPerfect/UpperShriekPullback.lean`.
 
 ## References
@@ -78,7 +78,6 @@ open DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -120,7 +119,7 @@ section Dqc
 /-- **The dual `E^∨ = R𝓗om(E, 𝒪_X)` of a perfect object of `D_qc(X)`**, as an object of
 `D_qc(X)` (Stacks 0A8A).  An abbreviation, so that its underlying object is `dual E.obj`. -/
 abbrev dualQc (E : (Dqc X).FullSubcategory) (hE : Perf X E.obj) : (Dqc X).FullSubcategory :=
-  ⟨dual E.obj, sheafHomObj_mem_Dqc_of_perfect hE (Dqc_structureObj X)⟩
+  ⟨dual E.obj, dqc_sheafHomObj_of_perf hE (dqc_structureObj X)⟩
 
 /-- **A perfect object of `D_qc(X)` is dualizable, with dual `E^∨ = R𝓗om(E, 𝒪_X)`**
 (Stacks 0FPU): the exact pairing `(E, E^∨)` in the monoidal category `D_qc(X)` (`monoidalDqc`),

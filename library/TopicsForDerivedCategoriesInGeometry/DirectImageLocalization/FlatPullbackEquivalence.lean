@@ -64,7 +64,6 @@ open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries DCAG.Equivalence
   DCAG.IntegralTransform.Elliptic
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Y Y' Z : AlgebraicSpaces B S hS} {q : Y' ⟶ Y} {i : Z ⟶ Y} {i' : Z ⟶ Y'}
@@ -93,7 +92,7 @@ private theorem isIso_pull_map_structureUnit (sq : IsPullback i' (𝟙 Z) q i) (
     IsIso ((pull i).map (structureUnit q)) := by
   have h := structureUnit_baseChange (f := q) (g := i) sq.w
   have := isIso_smallEtaleDerivedBaseChangeMap_of_isFlat sq hqc hqs hq _
-    (Dqc_structureObj Y')
+    (dqc_structureObj Y')
   have := isIso_structureUnit_id Z
   have h₁ := IsIso.of_isIso_fac_right h
   exact h₁
@@ -107,9 +106,9 @@ private theorem isZero_tensorObj_push (sq : IsPullback i' (𝟙 Z) q i) (hq : Is
     (hK : Triangle.mk (structureUnit q) k d ∈ distTriang _) {G : D B S hS Z} (hG : Dqc Z G) :
     IsZero (tensorObj K ((push i).obj G)) := by
   have hKq : Dqc Y K := by
-    have := isClosedUnderIsomorphisms_dqc Y
-    exact (Dqc Y).ext_of_isTriangulatedClosed₃ _ hK (Dqc_structureObj Y)
-      (qcohDerived_derivedModulePushforward_obj B S hS q hqc hqs _ (Dqc_structureObj Y'))
+    have := instIsClosedUnderIsomorphismsDqc Y
+    exact (Dqc Y).ext_of_isTriangulatedClosed₃ _ hK (dqc_structureObj Y)
+      (qcohDerived_derivedModulePushforward_obj B S hS q hqc hqs _ (dqc_structureObj Y'))
   have := isIso_pull_map_structureUnit sq hq hqc hqs
   have h₀ : IsZero ((pull i).obj K) :=
     (Triangle.isZero₃_iff_isIso₁ _ ((pull i).map_distinguished _ hK)).2 this
@@ -129,7 +128,7 @@ theorem isIso_unit_app_of_dbCohSupported (hY : IsNoetherianSpace Y)
   have hip := isProper_of_isClosedImmersion B S hS Z.2 Y.2 i.hom hi
   have hZ := BaseChange.isNoetherianSpace_of_isProperHom i hY hip
   obtain ⟨K, k, d, hK⟩ := distinguished_cocone_triangle (structureUnit q)
-  have := RelativelyQuasiPerfect.tensorObj_isTriangulated K
+  have := RelativelyQuasiPerfect.instIsTriangulatedTensorObj K
   have := (Functor.isTriangulated_and_isSaturated_kernel ((tensor Y).obj K)).1
   have h : DbCohSupported Y (Set.range (ptsMap i)) ≤ ((tensor Y).obj K).kernel :=
     dbCohSupported_range_le_of_forall_push_single hY i hi _ fun G hG ↦

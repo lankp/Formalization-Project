@@ -117,6 +117,61 @@ end Abelian
 /-! ### Stacks 00O7 -/
 
 open CategoryTheory Limits IsLocalRing in
+private theorem exists_leftResolution_free_finite_aux1
+    {R : Type u} [CommRing R] [IsRegularLocalRing R] {d : ℕ}
+    (hdim : ringKrullDim R = (((maximalIdeal R).spanFinrank : ℕ) : WithBot ℕ∞))
+    (hd₀ : (maximalIdeal R).spanFinrank ≤ d) {M : ModuleCat R} [Module.Finite R (↑M : Type u)]
+    {e : ℕ} (he : (↑e : ℕ∞) ≤ Module.depth R (maximalIdeal R) (↑M : Type u))
+    [Nontrivial (↑M : Type u)] :
+    HasProjectiveDimensionLE M (d - e) := by
+  obtain ⟨e₀, he₀⟩ := ENat.ne_top_iff_exists.mp (Module.depth_lt_top R (maximalIdeal R)
+    (M : Type u) (Module.maximalIdeal_smul_top_ne_top _)).ne
+  replace he₀ := he₀.symm
+  obtain ⟨S, hSright, hSexact, hSmono, hSepi, hSfin, hSfree, hSleft⟩ :=
+    (isRegular_and_isRegularLocalRing_quotient_and_isMaximalCohenMacaulay
+      R).2.exists_composableArrows_free_isMaximalCohenMacaulay_left M hdim he₀
+  have hfree : ∀ X : ModuleCat.{u} R, Module.Free R X → Projective X := fun X _ ↦
+    ModuleCat.projective_of_free (Module.Free.chooseBasis R X)
+  have hproj : ∀ (i : ℕ) (_ : i ≤ (maximalIdeal R).spanFinrank - e₀),
+      Projective (S.obj' i (by lia)) := by
+    intro i hi
+    rcases i with _ | j
+    · have : Module.Finite R (S.left : Type u) := hSfin _
+      exact hfree _ hSleft.free_of_isRegularLocalRing
+    · exact hfree _ (hSfree j (by lia))
+  have hker : HasProjectiveDimensionLT (kernel (S.map' 0 1)) 0 := by
+    have := hSmono
+    exact (isZero_kernel_of_mono _).hasProjectiveDimensionLT_zero
+  have hbound := hasProjectiveDimensionLT_right_of_exact
+    ((maximalIdeal R).spanFinrank - e₀) (S := S) 0 hSexact hSepi hproj hker
+  rw [hSright] at hbound
+  have hle : (maximalIdeal R).spanFinrank - e₀ ≤ d - e := by
+    have hee : e ≤ e₀ := by
+      have h' := he₀ ▸ he
+      exact_mod_cast h'
+    lia
+  exact hasProjectiveDimensionLT_of_ge M (0 + ((maximalIdeal R).spanFinrank - e₀) + 1)
+    (d - e + 1) (by lia)
+
+open CategoryTheory Limits IsLocalRing in
+private theorem exists_leftResolution_free_finite_aux2
+    {R : Type u} [CommRing R] [IsRegularLocalRing R] {d : ℕ}
+    (hdim : ringKrullDim R = (((maximalIdeal R).spanFinrank : ℕ) : WithBot ℕ∞))
+    (hd₀ : (maximalIdeal R).spanFinrank ≤ d) :
+    ∀ (M : ModuleCat R),
+      Module.Finite R (↑M : Type u) →
+        ∀ (e : ℕ),
+          (↑e : ℕ∞) ≤ Module.depth R (maximalIdeal R) (↑M : Type u) →
+            HasProjectiveDimensionLE M (d - e) := by
+  intro M _ e he
+  by_cases hM : Nontrivial (M : Type u)
+  · exact exists_leftResolution_free_finite_aux1
+        hdim hd₀ he
+  · have hsub : Subsingleton (M : Type u) := not_nontrivial_iff_subsingleton.1 hM
+    have := ((ModuleCat.isZero_iff_subsingleton (M := M)).2 hsub).hasProjectiveDimensionLT_zero
+    exact hasProjectiveDimensionLT_of_ge M 0 (d - e + 1) (by lia)
+
+open CategoryTheory Limits IsLocalRing in
 /-- **Stacks 00O7.** Let `R` be a regular local ring of dimension at most `d`. Every finite
 `R`-module `M` whose `𝔪`-depth is at least `e` has a resolution `0 → F_{d-e} → ⋯ → F_0 → M → 0`
 by finite free `R`-modules, and every `R`-module has projective dimension at most `d`; that is,
@@ -143,40 +198,9 @@ theorem
     exact_mod_cast h
   -- the bound on finite modules
   have key : ∀ (M : ModuleCat.{u} R) (_ : Module.Finite R M) (e : ℕ),
-      (e : ℕ∞) ≤ Module.depth R (maximalIdeal R) M → HasProjectiveDimensionLE M (d - e) := by
-    intro M _ e he
-    by_cases hM : Nontrivial (M : Type u)
-    · obtain ⟨e₀, he₀⟩ := ENat.ne_top_iff_exists.mp (Module.depth_lt_top R (maximalIdeal R)
-        (M : Type u) (Module.maximalIdeal_smul_top_ne_top _)).ne
-      replace he₀ := he₀.symm
-      obtain ⟨S, hSright, hSexact, hSmono, hSepi, hSfin, hSfree, hSleft⟩ :=
-        (isRegular_and_isRegularLocalRing_quotient_and_isMaximalCohenMacaulay
-          R).2.exists_composableArrows_free_isMaximalCohenMacaulay_left M hdim he₀
-      have hfree : ∀ X : ModuleCat.{u} R, Module.Free R X → Projective X := fun X _ ↦
-        ModuleCat.projective_of_free (Module.Free.chooseBasis R X)
-      have hproj : ∀ (i : ℕ) (_ : i ≤ (maximalIdeal R).spanFinrank - e₀),
-          Projective (S.obj' i (by lia)) := by
-        intro i hi
-        rcases i with _ | j
-        · have : Module.Finite R (S.left : Type u) := hSfin _
-          exact hfree _ hSleft.free_of_isRegularLocalRing
-        · exact hfree _ (hSfree j (by lia))
-      have hker : HasProjectiveDimensionLT (kernel (S.map' 0 1)) 0 := by
-        have := hSmono
-        exact (isZero_kernel_of_mono _).hasProjectiveDimensionLT_zero
-      have hbound := hasProjectiveDimensionLT_right_of_exact
-        ((maximalIdeal R).spanFinrank - e₀) (S := S) 0 hSexact hSepi hproj hker
-      rw [hSright] at hbound
-      have hle : (maximalIdeal R).spanFinrank - e₀ ≤ d - e := by
-        have hee : e ≤ e₀ := by
-          have h' := he₀ ▸ he
-          exact_mod_cast h'
-        lia
-      exact hasProjectiveDimensionLT_of_ge M (0 + ((maximalIdeal R).spanFinrank - e₀) + 1)
-        (d - e + 1) (by lia)
-    · have hsub : Subsingleton (M : Type u) := not_nontrivial_iff_subsingleton.1 hM
-      have := ((ModuleCat.isZero_iff_subsingleton (M := M)).2 hsub).hasProjectiveDimensionLT_zero
-      exact hasProjectiveDimensionLT_of_ge M 0 (d - e + 1) (by lia)
+      (e : ℕ∞) ≤ Module.depth R (maximalIdeal R) M → HasProjectiveDimensionLE M (d - e) :=
+    exists_leftResolution_free_finite_aux2
+      hdim hd₀
   refine ⟨fun M _ e he ↦ ?_, fun M ↦ ?_⟩
   · exact (ModuleCat.hasProjectiveDimensionLE_iff_exists_leftResolution_free_finite
       M (d - e)).1 (key M ‹_› e he)

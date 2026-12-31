@@ -42,17 +42,12 @@ variable {X : Scheme.{u}}
 
 /-! ### The sections over an affine open as the module of condition (4) -/
 
-/-- The restrictions of `F` along `Spec Γ(X, V) ⟶ X` and to `V ≅ Spec Γ(X, V)` agree. -/
-noncomputable def fromSpecRestrictIso (F : X.Modules) {V : X.Opens} (hV : IsAffineOpen V) :
-    F.restrict hV.fromSpec ≅ specRestrict F hV :=
-  (Scheme.Modules.restrictFunctorComp hV.isoSpec.inv V.ι).app F
-
 /-- The sections of `F` over an affine open `V` are the global sections of its restriction to
 `Spec Γ(X, V)`. -/
 noncomputable def specModuleLinearEquiv (F : X.Modules) {V : X.Opens} (hV : IsAffineOpen V) :
     Γ(F, V) ≃ₗ[Γ(X, V)] specModule F hV :=
   (affineSectionsLinearEquiv F hV).symm.trans
-    (moduleSpecΓFunctor.mapIso (fromSpecRestrictIso F hV)).toLinearEquiv
+    (moduleSpecΓFunctor.mapIso (CoherentFinite.specRestrictIso F hV)).toLinearEquiv
 
 /-- If the sections of `F` over an affine open `V` are a finite module, then so are the global
 sections of the restriction of `F` to `Spec Γ(X, V)`. -/

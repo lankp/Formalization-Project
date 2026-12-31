@@ -6,7 +6,6 @@ Changed by Pat Lank: revised to the conventions of this library; names, docstrin
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Sheaves.Cohomology.InternalHom.DerivedTensorHomDiagonalPerfect
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCompositionPerfect
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorDual

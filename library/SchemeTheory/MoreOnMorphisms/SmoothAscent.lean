@@ -9,7 +9,6 @@ module
 
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Witnesses
 public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.RegularLocalRing
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Grothendieck.Determinant
 public import Preliminaries.MoreOnAlgebra.Grothendieck.PerfectComplex
 public import Preliminaries.MoreOnAlgebra.Projective.Invertible

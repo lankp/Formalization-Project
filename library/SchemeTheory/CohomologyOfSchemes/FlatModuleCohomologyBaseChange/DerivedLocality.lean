@@ -24,7 +24,6 @@ public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Defs
 public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
 public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorComparison
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
 public import Preliminaries.SheavesOfModules.Quasicoherent

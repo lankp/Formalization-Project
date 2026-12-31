@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/ProjectionFormulaOpenImmersionBaseChange.lean
+StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/
+ProjectionFormulaOpenImmersionBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
 and revised to its conventions.
@@ -24,7 +25,7 @@ complexes, then so is the restriction to `Y'` of that for `f`.  This is a step i
 ## Main results
 
 *
-  `DCAG.Cohomology.DerivedProjectionFormula.isIso_derivedPullback_map_projectionFormulaMap_of_isOpenImmersion`:
+  `DerivedProjectionFormula.isIso_derivedPullback_map_projectionFormulaMap_of_isOpenImmersion`:
   this statement.
 
 ## References

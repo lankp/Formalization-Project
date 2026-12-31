@@ -22,35 +22,12 @@ public import SchemeTheory.Varieties.Defs.Basic
 public import SchemeTheory.Varieties.NumericalIntersectionLeadingTerm
 
 /-!
-# Top cohomology vanishes when no top-dimensional component is proper
-
-Let `X` be a separated scheme of finite type over a field `k` with `dim X = d`. This file proves
-the implication (3) ⇒ (1) of [Stacks, Tag 0G5F] — if no irreducible component of `X` of dimension
-`d` is proper over `k`, then `H^d(X, F) = 0` for every coherent `F` — from
-[Stacks, Tag 0G5E], taken here as a hypothesis and discharged where the theorem is assembled.
-
-The argument is the source's. By the dévissage of
-`DCAG.Duality.Lichtenbaum.isZero_rightDerived_of_forall_integral_ideal` it suffices to show
-`H^d(Z, 𝓘) = 0` for an integral closed subscheme `i : Z ⟶ X` and a nonzero coherent ideal
-`𝓘 ⊆ 𝒪_Z`. `Z` is a variety over `k`; were `H^d(Z, 𝓘)` nonzero, [Stacks, Tag 0G5E] would give
-`dim Z ≥ d`, hence `dim Z = d` since `dim Z ≤ dim X`, and `Z` proper over `k`. An integral closed
-subset of `X` of the full dimension `d` is an irreducible component, and `Z` is the reduced
-induced closed subscheme on it, so that component would be proper over `k`.
+# The dimension of a scheme of finite type over a field
 
 ## Main results
 
-* `DCAG.Duality.Lichtenbaum.exists_topologicalKrullDim_eq_natCast`: a nonempty scheme of
-  finite type over a field has a natural number as its dimension.
-
-## Implementation notes
-
-An irreducible component `X' ⊆ X` is viewed, as in the source, as an integral closed subscheme
-through its reduced induced structure `(Scheme.IdealSheafData.vanishingIdeal X').subscheme`.
-
-## References
-
-* [Stacks Project, Tag 0G5F](https://stacks.math.columbia.edu/tag/0G5F)
-* [Stacks Project, Tag 0G5E](https://stacks.math.columbia.edu/tag/0G5E)
+* `DCAG.Duality.Lichtenbaum.exists_topologicalKrullDim_eq_natCast`: the dimension of a nonempty
+  scheme of finite type over a field is a natural number.
 -/
 
 @[expose] public section

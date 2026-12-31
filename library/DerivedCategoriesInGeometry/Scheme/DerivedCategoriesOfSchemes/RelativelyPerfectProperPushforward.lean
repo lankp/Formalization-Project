@@ -33,10 +33,10 @@ Let `f : X ⟶ S` be a proper and flat morphism of finite presentation with `S` 
 ## Main results
 
 *
-  `DCAG.AlgebraicGeometry.RelativelyPerfectProperPushforward.isCoherent_homology_and_bounds_of_isPerfectRelativeTo`:
+  `RelativelyPerfectProperPushforward.isCoherent_homology_and_bounds_of_isPerfectRelativeTo`:
   `E` is bounded with coherent cohomology.
 *
-  `DCAG.AlgebraicGeometry.RelativelyPerfectProperPushforward.isPerfect_derivedPushforward_of_isPerfectRelativeTo`:
+  `RelativelyPerfectProperPushforward.isPerfect_derivedPushforward_of_isPerfectRelativeTo`:
   `Rf_* E` is perfect.
 
 ## References

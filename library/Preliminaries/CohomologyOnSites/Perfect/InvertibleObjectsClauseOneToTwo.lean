@@ -147,6 +147,26 @@ def restrictDerivedIso (V : X.C) {A B : CochainComplex (Mod X.O) ℤ}
   ((ovF X V).mapDerivedCategoryFactors.app A).symm ≪≫ (ovF X V).mapDerivedCategory.mapIso e ≪≫
     (ovF X V).mapDerivedCategoryFactors.app B
 
+omit [HasDerivedCategory.{d} (Mod X.O)] in
+private theorem pairedPresieve_mem_of_over {E E' : CochainComplex (Mod X.O) ℤ} {V : X.C}
+    {PY PY' : CochainComplex (Mod (X.over V).O) ℤ} (qY : PY ⟶ restrictMod E V)
+    (qY' : PY' ⟶ restrictMod E' V) [QuasiIso qY] [QuasiIso qY']
+    (hY : Sieve.generate (pairedPresieve (X := X.over V) PY PY' (Over.mk (𝟙 V))) ∈
+      (X.over V).J (Over.mk (𝟙 V))) :
+    Sieve.generate (pairedPresieve E E' V) ∈ X.J V := by
+  have hY' := (GrothendieckTopology.mem_over_iff (J := X.J) (X := V) _).mp hY
+  refine X.J.superset_covering ?_ hY'
+  intro W g hg
+  rw [Sieve.overEquiv_iff] at hg
+  obtain ⟨W'', a, b, ⟨A⟩, hab⟩ := hg
+  let ΘE : ∀ k, PY.homology k ≅ (ovF X V).obj (E.homology k) := fun k =>
+    asIso (HomologicalComplex.homologyMap qY k) ≪≫ restrictModHomologyIso E V k
+  let ΘE' : ∀ k, PY'.homology k ≅ (ovF X V).obj (E'.homology k) := fun k =>
+    asIso (HomologicalComplex.homologyMap qY' k) ≪≫ restrictModHomologyIso E' V k
+  refine ⟨W''.left, a.left, W''.hom, ⟨A.descend ΘE ΘE'⟩, ?_⟩
+  have := Over.w a
+  simp
+
 /-- **Over an object with strictly perfect models, the derived pairing gives paired splittings
 on a covering.** -/
 theorem pairedPresieve_mem_of_goodModels {E E' Mc Nc : CochainComplex (Mod X.O) ℤ}
@@ -160,8 +180,6 @@ theorem pairedPresieve_mem_of_goodModels {E E' Mc Nc : CochainComplex (Mod X.O) 
   let : HasDerivedCategory (Mod (X.over V).O) := HasDerivedCategory.standard _
   let PY : CochainComplex (Mod (X.over V).O) ℤ := P
   let PY' : CochainComplex (Mod (X.over V).O) ℤ := P'
-  have hPY : IsStrictlyPerfect (DCAG.SheafOfModules.Tensor.ringSheaf (X.over V).O) PY := hP
-  have hPY' : IsStrictlyPerfect (DCAG.SheafOfModules.Tensor.ringSheaf (X.over V).O) PY' := hP'
   let qY : PY ⟶ restrictMod E V := q
   let qY' : PY' ⟶ restrictMod E' V := q'
   have : QuasiIso qY := hq
@@ -170,12 +188,11 @@ theorem pairedPresieve_mem_of_goodModels {E E' Mc Nc : CochainComplex (Mod X.O) 
     asIso (DerivedCategory.Q.map qY) ≪≫ restrictDerivedIso V αE
   let φ' : DerivedCategory.Q.obj PY' ≅ DerivedCategory.Q.obj (restrictMod Nc V) :=
     asIso (DerivedCategory.Q.map qY') ≪≫ restrictDerivedIso V αE'
-  have hKM : KFlat (X.over V).O (restrictMod Mc V) :=
-    DCAG.Cohomology.DerivedRestriction.kFlat_restriction X V Mc hMc
+  have hKM := DCAG.Cohomology.DerivedRestriction.kFlat_restriction X V Mc hMc
   have hKN : KFlat (X.over V).O (restrictMod Nc V) :=
     DCAG.Cohomology.DerivedRestriction.kFlat_restriction X V Nc hNc
-  have hKP : KFlat (X.over V).O PY := kFlat_of_isStrictlyPerfect (X.over V) PY hPY
-  have hKP' : KFlat (X.over V).O PY' := kFlat_of_isStrictlyPerfect (X.over V) PY' hPY'
+  have hKP : KFlat (X.over V).O PY := kFlat_of_isStrictlyPerfect (X.over V) PY hP
+  have hKP' : KFlat (X.over V).O PY' := kFlat_of_isStrictlyPerfect (X.over V) PY' hP'
   let := derivedMonoidal (X.over V).O
   let cmp := (symmetricMonoidalDerived (X.over V).O).comparison
   let γV : DerivedCategory.Q.obj (((DCAG.SheafOfModules.Tensor.tensorComplex (X.over V).O).obj
@@ -187,19 +204,8 @@ theorem pairedPresieve_mem_of_goodModels {E E' Mc Nc : CochainComplex (Mod X.O) 
       restrictDerivedIso V γg ≪≫
       DerivedCategory.Q.mapIso ((HomologicalComplex.singleMapHomologicalComplex (ovF X V)
         (ComplexShape.up ℤ) 0).app _)
-  have hY := pairedPresieve_mem (Z := X.over V) PY PY' hPY hPY' γV (Over.mk (𝟙 V))
-  have hY' := (GrothendieckTopology.mem_over_iff (J := X.J) (X := V) _).mp hY
-  refine X.J.superset_covering ?_ hY'
-  intro W g hg
-  rw [Sieve.overEquiv_iff] at hg
-  obtain ⟨W'', a, b, ⟨A⟩, hab⟩ := hg
-  let ΘE : ∀ k, PY.homology k ≅ (ovF X V).obj (E.homology k) := fun k =>
-    asIso (HomologicalComplex.homologyMap qY k) ≪≫ restrictModHomologyIso E V k
-  let ΘE' : ∀ k, PY'.homology k ≅ (ovF X V).obj (E'.homology k) := fun k =>
-    asIso (HomologicalComplex.homologyMap qY' k) ≪≫ restrictModHomologyIso E' V k
-  refine ⟨W''.left, a.left, W''.hom, ⟨A.descend ΘE ΘE'⟩, ?_⟩
-  have := Over.w a
-  simp
+  exact pairedPresieve_mem_of_over qY qY'
+    (pairedPresieve_mem (Z := X.over V) PY PY' hP hP' γV (Over.mk (𝟙 V)))
 
 /-- **Clause (1) of Stacks 0FPY implies clause (2), for perfect objects.** Let `M` and `N` be
 perfect objects of `D(O)` with `M ⊗^L N ≅ O`. Then `M` admits a locally finite direct product

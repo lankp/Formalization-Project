@@ -54,7 +54,6 @@ open DCAG.IntegralTransform
 open DCAG.Duality
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 section PerfTransform
 
@@ -100,7 +99,7 @@ theorem isEquivalenceOn_dqc_and_perf (hS' : IsNoetherianSpace S') (hf₁ : IsPro
   obtain ⟨h₁, h₂⟩ := isRelPerfOver_of_isEquivalenceOn_dbCoh hS' hf₁ hf₂ hK h
   have htfae := Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hK
     h₁ h₂ true
-  simp only [fFOrEquivOn_true] at htfae
+  simp only [ffOrEquivOn_true] at htfae
   exact ⟨⟨h₁, h₂⟩, (htfae.out 1 2).2 h, (htfae.out 2 3).1 h⟩
 
 variable {f₁ f₂}

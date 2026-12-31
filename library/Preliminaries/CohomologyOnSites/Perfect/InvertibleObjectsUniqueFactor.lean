@@ -6,7 +6,6 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjects
 public import Preliminaries.ModulesOnSites.LocallyRingedSites.Defs
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomSlice
@@ -125,6 +124,56 @@ private theorem subsingleton_factor_of_hom {n : ℤ} {V W : X.C} (g : W ⟶ V)
   DCAG.SheafOfModules.subsingleton_of_subsingleton_of_le
     (T := DCAG.SheafOfModules.Tensor.ringSheaf (D.factor n)) g h
 
+open Classical in
+private theorem exists_mem_forall_subsingleton_of_ne_aux1 {X : RingedSite}
+    {D : ProductDecomposition X} {V : X.C}
+    (hfin : {n : ℤ | ¬Subsingleton (↑((D.factor n).obj.obj (op V)) : Type u)}.Finite) {W : X.C}
+    {g : W ⟶ V} {n : ℤ} {b : DCAG.Sheaves.LocallyRingedSite.sections X.O W} :
+    let k : ℕ := hfin.toFinset.card
+    let ε : Fin hfin.toFinset.card ≃ ↥hfin.toFinset := hfin.toFinset.equivFin.symm
+    let fs : Fin k → DCAG.Sheaves.LocallyRingedSite.sections X.O V :=
+      fun (i : Fin k) ↦ D.idemSection (↑((ε : Fin hfin.toFinset.card → ↥hfin.toFinset) i) : ℤ) V
+    ∀ (i : Fin k),
+    (n ≠ (↑((ε : Fin hfin.toFinset.card → ↥hfin.toFinset) i) : ℤ)) →
+    ((ConcreteCategory.hom ((D.presentation.π n).hom.app (op W)) :
+      (↑(X.O.obj.obj (op W)) : Type u) → (↑((D.factor n).obj.obj (op W)) : Type u))
+      b *
+      (ConcreteCategory.hom ((D.presentation.π n).hom.app (op W)) :
+      (↑(X.O.obj.obj (op W)) : Type u) → (↑((D.factor n).obj.obj (op W)) : Type u))
+      (DCAG.Sheaves.LocallyRingedSite.restrict X.O g (fs i)) =
+      1) → Subsingleton (↑((D.factor n).obj.obj (op W)) : Type u) := by
+  intro k ε fs i hn hcomp
+  classical
+  have hzero : (D.presentation.π n).hom.app (op W)
+      (DCAG.Sheaves.LocallyRingedSite.restrict X.O g (fs i)) = 0 := by
+    rw [show DCAG.Sheaves.LocallyRingedSite.restrict X.O g (fs i)
+        = X.O.obj.map g.op (D.idemSection ((ε i : ℤ)) V) from rfl,
+      D.presentation.app_map n g.op, D.app_idemSection_of_ne hn V, map_zero]
+  rw [hzero, mul_zero] at hcomp
+  exact subsingleton_of_zero_eq_one hcomp
+
+private theorem exists_mem_forall_subsingleton_of_ne_aux2 {X : RingedSite}
+    {D : ProductDecomposition X} {V : X.C}
+    (hfin : {n : ℤ | ¬ Subsingleton ((D.factor n).obj.obj (op V))}.Finite) {W : X.C} {g : W ⟶ V}
+    {n : ℤ} :
+    let k := hfin.toFinset.card
+    let ε : Fin hfin.toFinset.card ≃ ↥hfin.toFinset := hfin.toFinset.equivFin.symm
+    let fs : Fin k → DCAG.Sheaves.LocallyRingedSite.sections X.O V :=
+      fun i => D.idemSection ((ε i : ℤ)) V
+    ∀ (i : Fin k),
+    DCAG.Sheaves.LocallyRingedSite.Invertible X.O
+      (DCAG.Sheaves.LocallyRingedSite.restrict X.O g (fs i)) → n ≠ ↑(ε i) →
+    Subsingleton ↑((D.factor n).obj.obj (op W)) := by
+  intro k ε fs i hi hn
+  classical
+  obtain ⟨b, hb⟩ := hi.exists_left_inv
+  have hcomp : (D.presentation.π n).hom.app (op W)
+      (b * DCAG.Sheaves.LocallyRingedSite.restrict X.O g (fs i))
+      = (D.presentation.π n).hom.app (op W) 1 := by rw [hb]
+  rw [map_mul, map_one] at hcomp
+  exact exists_mem_forall_subsingleton_of_ne_aux1 (X := X) (D := D) (V := V) (W := W) (g := g)
+      (n := n) (b := b) hfin i hn hcomp
+
 /-- **A covering of an object on each member of which at most one factor survives.** Over an
 object `V` outside a finite set of indices all of whose complementary factors are trivial, the
 idempotents of that finite set generate the unit ideal; the locally-ringed condition in the form
@@ -162,18 +211,7 @@ theorem exists_mem_forall_subsingleton_of_ne (hX : AlgebraicGeometry.RingedSite.
   refine ⟨S, hS, fun {W} g hg => ?_⟩
   obtain ⟨i, hi⟩ := hprop g hg
   refine ⟨(ε i : ℤ), fun n hn => ?_⟩
-  obtain ⟨b, hb⟩ := hi.exists_left_inv
-  have hcomp : (D.presentation.π n).hom.app (op W)
-      (b * DCAG.Sheaves.LocallyRingedSite.restrict X.O g (fs i))
-      = (D.presentation.π n).hom.app (op W) 1 := by rw [hb]
-  rw [map_mul, map_one] at hcomp
-  have hzero : (D.presentation.π n).hom.app (op W)
-      (DCAG.Sheaves.LocallyRingedSite.restrict X.O g (fs i)) = 0 := by
-    rw [show DCAG.Sheaves.LocallyRingedSite.restrict X.O g (fs i)
-        = X.O.obj.map g.op (D.idemSection ((ε i : ℤ)) V) from rfl,
-      D.presentation.app_map n g.op, D.app_idemSection_of_ne hn V, map_zero]
-  rw [hzero, mul_zero] at hcomp
-  exact subsingleton_of_zero_eq_one hcomp
+  exact exists_mem_forall_subsingleton_of_ne_aux2 hfin i hi hn
 
 /-- **On a locally ringed site the sieve of objects over which at most one factor survives is a
 covering sieve.** Local finiteness covers every object by objects on which only finitely many

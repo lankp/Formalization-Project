@@ -21,8 +21,8 @@ every point of `|S'|`, and if and only if it is so at every closed point.
 
 ## Main results
 
-* `DCAG.SingularityCategory.tfae_full_and_faithful_transformSg`,
-  `…tfae_isEquivalence_transformSg`: Proposition 6.2 for given classical generators.
+* `DCAG.SingularityCategory.full_and_faithful_transformSg_tfae`,
+  `…isEquivalence_transformSg_tfae`: Proposition 6.2 for given classical generators.
 * `DCAG.SingularityCategory.tfae_full_and_faithful_transformSg_of_isQuasiExcellentSpace`,
   `…tfae_isEquivalence_transformSg_of_isQuasiExcellentSpace`: Proposition 6.2.
 
@@ -50,7 +50,6 @@ open Pretriangulated (Triangle)
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -99,7 +98,7 @@ include hfl₁ hfl₂ hR₁ hR₂ in
 /-- **Proposition 6.2** for a given classical generator `G₁` of `D^b_coh(Y₁)`, full faithfulness: in
 Setup 4.2 the following are equivalent: `Φ_E^sg` is fully faithful; it is fully faithful at every
 `p ∈ |S'|`, that is, `p ∈ fm_sg(E)`; it is fully faithful at every closed point `p` of `|S'|`. -/
-theorem tfae_full_and_faithful_transformSg {G₁ : D B S hS Y₁}
+theorem full_and_faithful_transformSg_tfae {G₁ : D B S hS Y₁}
     (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁) :
     [(transformSg f₁ f₂ hS' hf₁ hf₂ hE hE₁ hE₂).Full ∧
         (transformSg f₁ f₂ hS' hf₁ hf₂ hE hE₁ hE₂).Faithful,
@@ -195,7 +194,7 @@ include hfl₁ hfl₂ hR₁ hR₂ in
 /-- **Proposition 6.2** for given classical generators `G_i` of `D^b_coh(Y_i)`, equivalences: in
 Setup 4.2 the following are equivalent: `Φ_E^sg` is an equivalence; it is an equivalence at every
 `p ∈ |S'|`, that is, `p ∈ FM_sg(E)`; it is an equivalence at every closed point `p` of `|S'|`. -/
-theorem tfae_isEquivalence_transformSg {G₁ : D B S hS Y₁} {G₂ : D B S hS Y₂}
+theorem isEquivalence_transformSg_tfae {G₁ : D B S hS Y₁} {G₂ : D B S hS Y₂}
     (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁)
     (hgen₂ : (ObjectProperty.singleton G₂).triangEnvelope = DbCoh Y₂) :
     [(transformSg f₁ f₂ hS' hf₁ hf₂ hE hE₁ hE₂).IsEquivalence,
@@ -244,7 +243,7 @@ theorem tfae_full_and_faithful_transformSg_of_isQuasiExcellentSpace :
       ∀ p : Pts S', IsClosedPt p →
         p ∈ fullyFaithfulLocus f₁ f₂ E.obj].TFAE := by
   obtain ⟨G₁, hgen₁⟩ := exists_triangEnvelope_singleton_eq_of_isProperHom hS' hqe f₁ hf₁
-  exact tfae_full_and_faithful_transformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
+  exact full_and_faithful_transformSg_tfae f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂
     hgen₁
 
 include hfl₁ hfl₂ hR₁ hR₂ hqe in
@@ -261,7 +260,7 @@ theorem tfae_isEquivalence_transformSg_of_isQuasiExcellentSpace :
         p ∈ equivalenceLocus f₁ f₂ E.obj].TFAE := by
   obtain ⟨G₁, hgen₁⟩ := exists_triangEnvelope_singleton_eq_of_isProperHom hS' hqe f₁ hf₁
   obtain ⟨G₂, hgen₂⟩ := exists_triangEnvelope_singleton_eq_of_isProperHom hS' hqe f₂ hf₂
-  exact tfae_isEquivalence_transformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ hgen₁
+  exact isEquivalence_transformSg_tfae f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ hgen₁
     hgen₂
 
 end Criterion

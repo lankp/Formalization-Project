@@ -85,8 +85,6 @@ Let `U` be an object of the big fppf site over a scheme `S`, with underlying sch
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

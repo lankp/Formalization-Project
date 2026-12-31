@@ -12,7 +12,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.BaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardIdIso
 public import Preliminaries.Categories.Functor.ConjugateHom
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Fibre products of represented algebraic spaces

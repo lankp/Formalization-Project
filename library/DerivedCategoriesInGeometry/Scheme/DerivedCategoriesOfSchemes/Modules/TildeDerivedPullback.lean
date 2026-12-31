@@ -12,7 +12,6 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
 public import Preliminaries.CohomologyOfSheaves.KFlat.TildeStalkKFlat
 public import SchemeTheory.Schemes.QuasiCoherent.AffineTildeComplexes
 public import SchemeTheory.CohomologyOfSchemes.CompactOpenInduction.Basic
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.TildeDerivedTensor
 
 /-!

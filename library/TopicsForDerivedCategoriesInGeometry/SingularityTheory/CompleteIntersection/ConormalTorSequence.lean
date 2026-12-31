@@ -101,7 +101,7 @@ theorem exact_torOne_kerTensorToRing :
   obtain ⟨h₂, h₃⟩ := exact_and_epi_whiskerRight hS N
   have h₄ : torOneToTensor hS N ≫ kerTensorToRing P = 0 := by rw [h₀, Limits.comp_zero]
   have h₅ : kerTensorToRing P ≫ ringToTensorSelf P = 0 := by rw [h₀, Limits.zero_comp]
-  refine ⟨mono_torOneToTensor hS N, ⟨h₄, ?_⟩, h₀, ⟨h₅, ?_⟩, ?_⟩
+  refine ⟨instMonoTorOneToTensor hS N, ⟨h₄, ?_⟩, h₀, ⟨h₅, ?_⟩, ?_⟩
   · let T := ShortComplex.mk _ _ (torOneToTensor_comp_whiskerRight hS N)
     exact ShortComplex.exact_of_iso (S₁ := T) (ShortComplex.isoMk (Iso.refl T.X₁) (Iso.refl T.X₂)
       (λ_ N) ((Category.id_comp _).trans (Category.comp_id _).symm) (Category.id_comp _))

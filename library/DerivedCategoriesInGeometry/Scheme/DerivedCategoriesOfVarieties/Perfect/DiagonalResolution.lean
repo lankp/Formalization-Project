@@ -21,7 +21,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
 public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentWeakSerre
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
 public import Preliminaries.SheavesOfModules.TensorCoherence.Basic

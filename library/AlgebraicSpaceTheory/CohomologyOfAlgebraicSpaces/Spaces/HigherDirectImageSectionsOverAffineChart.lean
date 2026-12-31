@@ -32,8 +32,6 @@ public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
 open CategoryTheory CategoryTheory.Limits
 open DCAG.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

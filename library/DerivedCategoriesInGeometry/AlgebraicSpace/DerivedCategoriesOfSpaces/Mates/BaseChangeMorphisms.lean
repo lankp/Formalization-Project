@@ -9,7 +9,6 @@ public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -180,7 +179,7 @@ theorem betaLeftMate_eq_beta_qc (sq : CommSq p' q' q p) [IsIso (thetaQc sq)] :
     rw [← thetaQc_eq]
     infer_instance
   simp only [xiQc_eq, betaQc_eq]
-  exact ⟨dqcPullPushData.isIso_xi sq _ _, dqcPullPushData.betaLeftMate_eq_beta sq _ _⟩
+  exact ⟨dqcPullPushData.instIsIsoXi sq _ _, dqcPullPushData.betaLeftMate_eq_beta sq _ _⟩
 
 end Square
 

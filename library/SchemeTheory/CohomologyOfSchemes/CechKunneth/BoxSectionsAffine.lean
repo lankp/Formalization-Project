@@ -55,7 +55,7 @@ public import Preliminaries.SheavesOfModules.Divisors.IdealSheafSections.DualBas
 public import Preliminaries.SheavesOfModules.MeromorphicGenericPointDecomposition.Coproduct
 public import Preliminaries.SheavesOfModules.TensorAndDuals.FlatPullback
 public import Preliminaries.SheavesOfModules.TensorExactness
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
+public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
 public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
 public import Preliminaries.Topology.Dimension.DimensionFunctionDifference
 public import Preliminaries.Topology.Dimension.DimensionFunctionObstruction

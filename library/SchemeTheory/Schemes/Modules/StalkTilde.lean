@@ -170,7 +170,7 @@ prime $\mathfrak{p} \subseteq R$.  This is the isomorphism of $R_{\mathfrak{p}}$
 $G_{j(x)} \cong N \otimes_R R_{\mathfrak{p}}$, the ring $R_{\mathfrak{p}}$ acting on the stalk
 through $R_{\mathfrak{p}} \cong \mathcal{O}_{\operatorname{Spec}(R), x} \cong
 \mathcal{O}_{X, j(x)}$: `stalkLinearEquivLocalizedModule` followed by $N_{\mathfrak{p}} \cong
-N \otimes_R R_{\mathfrak{p}}$ (`extendScalars_iso_localizedModuleFunctor`). -/
+N \otimes_R R_{\mathfrak{p}}$ (`extendScalarsIsoLocalizedModuleFunctor`). -/
 def stalkIsoExtendScalarsLocalization :
     (ModuleCat.restrictScalars ((Spec.stalkIso R x).inv ≫ inv (j.stalkMap x)).hom).obj
         (ModuleCat.of (X.presheaf.stalk (j x))
@@ -179,6 +179,6 @@ def stalkIsoExtendScalarsLocalization :
   ((stalkLinearEquivLocalizedModule R j G N e x).trans
       (Shrink.linearEquiv.{u} (Localization.AtPrime x.asIdeal)
         (LocalizedModule x.asIdeal.primeCompl N)).symm).toModuleIso ≪≫
-    ((extendScalars_iso_localizedModuleFunctor.{u, u} x.asIdeal.primeCompl).app N).symm
+    ((extendScalarsIsoLocalizedModuleFunctor.{u, u} x.asIdeal.primeCompl).app N).symm
 
 end AlgebraicGeometry.Scheme.Modules

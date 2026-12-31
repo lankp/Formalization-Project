@@ -47,7 +47,7 @@ Every hypothesis-carrying notion of
 * `homologicallyFinite_of_perf`, `perf_of_homologicallyFinite` (`Perfect.lean`): a zero object is
   perfect, lies in `D^b_coh` and is homologically finite (`homologicallyFinite_of_isZero`).
 * **Remark 2.7** (`isRelPerfOver_of_isEquivalenceOn`): proper morphisms of Noetherian algebraic
-  spaces exist (identities), the zero kernel lies in `D^-_coh` (`DminusCoh_of_isZero`), and "`Φ_K`
+  spaces exist (identities), the zero kernel lies in `D^-_coh` (`dminusCoh_of_isZero`), and "`Φ_K`
   induces an equivalence on `𝒮`" is satisfiable as a notion
   (`CategoricalPreliminaries.isEquivalenceOn_id`); no kernel inducing an equivalence is constructed
   here.  It uses GL26 Remark 2.6 and Corollary 1.4
@@ -89,7 +89,6 @@ open DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 section Categorical
 

@@ -149,9 +149,8 @@ theorem Scheme.mem_maximalIdeal_pow_iff_le_orderAt {f : W.GenericFunctions} {x :
     f (W.componentGenericPoint x) := ha
   by_cases h0 : a = 0
   · simp [← ha', h0]
-  have hf : f (W.componentGenericPoint x) ≠ 0 := by
-    rw [← ha']
-    exact (map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 h0
+  have hf : f (W.componentGenericPoint x) ≠ 0 :=
+    ha' ▸ (map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 h0
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible (W.presheaf.stalk x)
   obtain ⟨k, u, rfl⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible h0 hϖ
   have e : genericOrdHom (W.componentGenericPoint x).2 hs hx (f (W.componentGenericPoint x)) =
@@ -165,7 +164,7 @@ theorem Scheme.mem_maximalIdeal_pow_iff_le_orderAt {f : W.GenericFunctions} {x :
     rw [h1, h2, one_mul, ← WithZero.exp_nsmul, nsmul_one]
   have hk : W.orderAt f x = k := by
     rw [orderAt_eq f hx _ hs, e]
-    rfl
+    exact toAdd_ofAdd _
   rw [hk, Nat.cast_le, hϖ.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.mem_span_singleton,
     Units.dvd_mul_left, pow_dvd_pow_iff hϖ.ne_zero hϖ.not_isUnit]
   exact ⟨fun h _ ↦ h, fun h ↦ h hf⟩
@@ -291,6 +290,19 @@ theorem exists_idealSheafSection_eq_iff_isDivisorSection {D : AlgebraicCycle W �
       ((map_zero _).trans (map_zero _).symm)
 
 open DCAG.Divisors in
+/-- For a divisor `D ≤ 0`, a section of the ideal sheaf of `D` is a section of $\mathcal{O}_W(D)$
+with the same rational function. -/
+private theorem exists_divisorSheafValues_eq_germ_idealSheafSection {D : AlgebraicCycle W ℤ}
+    (h0 : D ≤ 0) (V : W.Opens) (y : (idealSheafOfModules (divisorIdeal D)).val.obj (op V)) :
+    ∃ s : (divisorSheaf D : _root_.SheafOfModules.{u} (structureSheafRing W.toRingedSpace)).val.obj
+        (op V), ∀ (η : genericPoints W) (hη : η.1 ∈ V), divisorSheafValues D V s η =
+          W.presheaf.germ V η.1 hη (idealSheafSection (divisorIdeal D) y) := by
+  obtain ⟨f, hf⟩ := Scheme.exists_genericFunctions_germ_eq (idealSheafSection (divisorIdeal D) y)
+  obtain ⟨s, hs⟩ := exists_divisorSheafValues_eq
+    ((exists_idealSheafSection_eq_iff_isDivisorSection h0 hf).1 ⟨y, rfl⟩)
+  exact ⟨s, fun η hη ↦ (hs η hη).trans (hf η hη).symm⟩
+
+open DCAG.Divisors in
 /-- The inclusion of the ideal sheaf of a divisor `D ≤ 0` into the rational functions has values in
 $\mathcal{O}_W(D)$. -/
 private theorem exists_idealSheafOfModules_hom_divisorSheaf {D : AlgebraicCycle W ℤ} (h0 : D ≤ 0) :
@@ -301,14 +313,7 @@ private theorem exists_idealSheafOfModules_hom_divisorSheaf {D : AlgebraicCycle 
   let I := divisorIdeal D
   let N := idealSheafOfModules I
   let F : _root_.SheafOfModules.{u} (structureSheafRing W.toRingedSpace) := divisorSheaf D
-  have key (V : W.Opens) (y : N.val.obj (op V)) : ∃ s : F.val.obj (op V),
-      ∀ (η : genericPoints W) (hη : η.1 ∈ V),
-        divisorSheafValues D V s η = W.presheaf.germ V η.1 hη (idealSheafSection I y) := by
-    obtain ⟨f, hf⟩ := Scheme.exists_genericFunctions_germ_eq (idealSheafSection I y)
-    obtain ⟨s, hs⟩ := exists_divisorSheafValues_eq
-      ((exists_idealSheafSection_eq_iff_isDivisorSection h0 hf).1 ⟨y, rfl⟩)
-    exact ⟨s, fun η hη ↦ (hs η hη).trans (hf η hη).symm⟩
-  choose φ hφ using key
+  choose φ hφ using exists_divisorSheafValues_eq_germ_idealSheafSection h0
   let g : N ⟶ F := ⟨
     { app V := ModuleCat.ofHom (X := N.val.obj V) (Y := F.val.obj V)
         { toFun := φ V.unop
@@ -323,9 +328,8 @@ private theorem exists_idealSheafOfModules_hom_divisorSheaf {D : AlgebraicCycle 
             refine divisorSheaf_section_ext fun η hη ↦ (hφ _ _ η hη).trans ?_
             refine (congrArg (W.presheaf.germ V.unop η.1 hη)
               (idealSheafSection_smulSectionMap I y r)).trans ?_
-            refine (map_mul _ _ _).trans ?_
-            exact (congrArg _ (hφ _ y η hη)).symm.trans
-              (divisorSheafValues_smul (D := D) r (φ V.unop y) hη).symm }
+            exact (map_mul _ _ _).trans ((congrArg _ (hφ _ y η hη)).symm.trans
+              (divisorSheafValues_smul (D := D) r (φ V.unop y) hη).symm) }
       naturality {V V'} i := by
         ext y
         refine divisorSheaf_section_ext fun η hη ↦ (hφ _ _ η hη).trans ?_

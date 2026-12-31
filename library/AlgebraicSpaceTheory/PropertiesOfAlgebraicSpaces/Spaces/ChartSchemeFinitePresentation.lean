@@ -22,7 +22,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.PullbackContinuousUnivLE
 public import Preliminaries.ModulesOnSites.Stacks.ChartLocalRestrictionIdentification
 public import Preliminaries.ModulesOnSites.Topologies.FiniteTypeOnSiteKernel
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import Preliminaries.SitesAndSheaves.Localization.RingedSiteLocalization

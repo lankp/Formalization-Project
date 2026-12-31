@@ -135,8 +135,7 @@ private theorem flat_stalk_restrictMod {X : TopCat.{u}} (U : Opens X)
         (commRingRestrict U O).obj (⟨x, hU⟩ : (U : Type u))))
       (ToType (TopCat.Presheaf.stalk M.val.presheaf x)) :=
     isFlat_of_ringEquiv (hM := (isFlat_iff_stalk_flat O M).1 hM x) e (fun _ _ ↦ rfl)
-  obtain ⟨eL⟩ :=
-    LocallyFreeRank.Trivialization.stalk_restrictMod_linearEquiv X O M x (U := U) hU
+  obtain ⟨eL⟩ := LocallyFreeRank.Trivialization.stalk_restrictMod_linearEquiv X O M x (U := U) hU
   let eA : (ToType (TopCat.Presheaf.stalk (X := TopCat.of (U : Type u))
         (LocallyFreeRank.restrictMod X U (LocallyFreeRank.toRingSheaf X O) M).val.presheaf
         (⟨x, hU⟩ : (U : Type u)))) ≃+

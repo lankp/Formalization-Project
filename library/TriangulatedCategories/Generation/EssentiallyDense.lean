@@ -76,7 +76,7 @@ variable {D' : Type*} [Category D']
 
 /-- The closure under retracts of a property closed under binary products is closed under
 binary products. -/
-theorem retractClosure_isClosedUnderBinaryProducts [HasBinaryProducts D']
+theorem isClosedUnderBinaryProducts_retractClosure [HasBinaryProducts D']
     (Q : ObjectProperty D') [Q.IsClosedUnderBinaryProducts] :
     Q.retractClosure.IsClosedUnderBinaryProducts where
   limitsOfShape_le := by
@@ -107,10 +107,10 @@ theorem essentiallyDense₀_iff {L : C ⥤ D} :
   Iff.rfl
 
 /-- `⟨P⟩₁` (`P.triangEnvelopeIter 0`) is closed under binary products. -/
-instance triangEnvelopeIter_zero_isClosedUnderBinaryProducts (P : ObjectProperty D) :
+instance instIsClosedUnderBinaryProductsTriangEnvelopeIterZero (P : ObjectProperty D) :
     (P.triangEnvelopeIter 0).IsClosedUnderBinaryProducts := by
   rw [ObjectProperty.triangEnvelopeIter_zero]
-  exact retractClosure_isClosedUnderBinaryProducts _
+  exact isClosedUnderBinaryProducts_retractClosure _
 
 /-- If `Y ∈ ⟨P⟩₁` then `⟨Y⟩₁ ⊆ ⟨P⟩₁`. -/
 theorem singleton_triangEnvelopeIter_zero_le {P : ObjectProperty D} {Y : D}

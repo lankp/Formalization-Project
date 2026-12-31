@@ -309,6 +309,78 @@ private theorem exists_map_eq_comp_of_isMittagLeffler
 
 end Heart
 
+open Classical in
+private theorem _root_.CategoryTheory.Functor.tfae_isMittagLefflerSystem_aux {R : Type u}
+    [CommRing R] {J : Type w} [Preorder J] {F : J ⥤ ModuleCat.{w} R}
+    [∀ (i : J), Module.FinitePresentation R (↑(F.obj i) : Type w)] {c : Cocone F}
+    (tfae_1_to_2 : (∀ (P : ModuleCat R) [Module.FinitePresentation R (↑P : Type w)] (f : P ⟶ c.pt),
+        ∃ (Q : ModuleCat R) (_ : Module.FinitePresentation R (↑Q : Type w)) (g : P ⟶ Q),
+          ∀ (T : ModuleCat R),
+            (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom f)).ker =
+              (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom g)).ker) →
+      ∀ (i : J),
+        ∃ (j : J) (u : i ⟶ j),
+          ∀ (T : ModuleCat R),
+            (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom (c.ι.app i))).ker ≤
+              (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom (F.map u))).ker)
+    (tfae_2_to_1 : (∀ (i : J),
+        ∃ (j : J) (u : i ⟶ j),
+          ∀ (T : ModuleCat R),
+            (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom (c.ι.app i))).ker ≤
+              (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom (F.map u))).ker) →
+      ∀ (P : ModuleCat R) [Module.FinitePresentation R (↑P : Type w)] (f : P ⟶ c.pt),
+        ∃ (Q : ModuleCat R) (_ : Module.FinitePresentation R (↑Q : Type w)) (g : P ⟶ Q),
+          ∀ (T : ModuleCat R),
+            (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom f)).ker =
+              (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom g)).ker)
+    (tfae_2_to_3 : (∀ (i : J),
+        ∃ (j : J) (u : i ⟶ j),
+          ∀ (T : ModuleCat R),
+            (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom (c.ι.app i))).ker ≤
+              (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom (F.map u))).ker) →
+      ∀ (i : J),
+        ∃ (j : J) (u : i ⟶ j),
+          ∀ (k : J) (v : i ⟶ k), ∃ (h : F.obj k ⟶ F.obj j), F.map u = F.map v ≫ h)
+    (tfae_3_to_2 : (∀ (i : J),
+        ∃ (j : J) (u : i ⟶ j),
+          ∀ (k : J) (v : i ⟶ k), ∃ (h : F.obj k ⟶ F.obj j), F.map u = F.map v ≫ h) →
+      ∀ (i : J),
+        ∃ (j : J) (u : i ⟶ j),
+          ∀ (T : ModuleCat R),
+            (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom (c.ι.app i))).ker ≤
+              (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom (F.map u))).ker) :
+    [∀ (P : ModuleCat R) [Module.FinitePresentation R (↑P : Type w)] (f : P ⟶ c.pt),
+        ∃ (Q : ModuleCat R) (_ : Module.FinitePresentation R (↑Q : Type w)) (g : P ⟶ Q),
+          ∀ (T : ModuleCat R),
+            (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom f)).ker =
+              (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom g)).ker,
+      ∀ (i : J),
+        ∃ (j : J) (u : i ⟶ j),
+          ∀ (T : ModuleCat R),
+            (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom (c.ι.app i))).ker ≤
+              (LinearMap.rTensor (↑T : Type w) (ModuleCat.Hom.hom (F.map u))).ker,
+      ∀ (i : J),
+        ∃ (j : J) (u : i ⟶ j),
+          ∀ (k : J) (v : i ⟶ k), ∃ (h : F.obj k ⟶ F.obj j), F.map u = F.map v ≫ h,
+      F.IsMittagLefflerSystem,
+      (F.op ⋙ yoneda.obj ↧((s : J) → (↑(F.obj s) : Type w))).IsMittagLeffler].TFAE := by
+  classical
+  tfae_have 3 → 4 := by
+    intro h3
+    refine ⟨fun j ↦ inferInstance, fun N jo ↦ ?_⟩
+    obtain ⟨i₀⟩ := jo
+    obtain ⟨j₀, u, hu⟩ := h3 i₀
+    refine ⟨Opposite.op j₀, u.op, fun ko g ↦ ?_⟩
+    rintro x ⟨ψ, rfl⟩
+    obtain ⟨h, hh⟩ := hu ko.unop g.unop
+    refine ⟨h ≫ ψ, ?_⟩
+    simp only [Functor.comp_map, Functor.op_map, yoneda_obj_map, Quiver.Hom.unop_op]
+    rw [hh]
+    simp
+  tfae_have 4 → 5 := fun h4 ↦ h4.2 _
+  tfae_have 5 → 3 := exists_map_eq_comp_of_isMittagLeffler
+  tfae_finish
+
 /-- **Stacks 059E.** Let `M` be the colimit of a directed system of finitely presented modules
 `M i`, with transition maps `f i j : M i → M j` and maps `f i : M i → M`. The following are
 equivalent:
@@ -362,21 +434,8 @@ theorem _root_.CategoryTheory.Functor.tfae_isMittagLefflerSystem {R : Type u} [C
     obtain ⟨h, hh⟩ := hu k v
     simp only [LinearMap.mem_ker, hh, ModuleCat.hom_comp, LinearMap.rTensor_comp,
       LinearMap.coe_comp, Function.comp_apply, hv, map_zero]
-  tfae_have 3 → 4 := by
-    intro h3
-    refine ⟨fun j ↦ inferInstance, fun N jo ↦ ?_⟩
-    obtain ⟨i₀⟩ := jo
-    obtain ⟨j₀, u, hu⟩ := h3 i₀
-    refine ⟨Opposite.op j₀, u.op, fun ko g ↦ ?_⟩
-    rintro x ⟨ψ, rfl⟩
-    obtain ⟨h, hh⟩ := hu ko.unop g.unop
-    refine ⟨h ≫ ψ, ?_⟩
-    simp only [Functor.comp_map, Functor.op_map, yoneda_obj_map, Quiver.Hom.unop_op]
-    rw [hh]
-    simp
-  tfae_have 4 → 5 := fun h4 ↦ h4.2 _
-  tfae_have 5 → 3 := exists_map_eq_comp_of_isMittagLeffler
-  tfae_finish
+  exact _root_.CategoryTheory.Functor.tfae_isMittagLefflerSystem_aux tfae_1_to_2 tfae_2_to_1
+      tfae_2_to_3 tfae_3_to_2
 
 end DCAG.MittagLeffler.SystemCriterion
 

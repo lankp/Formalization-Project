@@ -152,8 +152,7 @@ theorem isZero_of_isZero_extendScalars_obj_of_locallyFaithfullyFlat_comp
       ⟨h.eq_of_src⟩)
   set u₂ := (PresheafOfModules.sheafificationAdjunction
     (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app ((changeOfRings (a ≫ θ)).obj P)
-  have h2 : Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (ringPresheaf O)).map
+  have h2 : Presheaf.IsLocallyInjective J ((PresheafOfModules.toPresheaf (ringPresheaf O)).map
         ((restrictScalars (a ≫ θ)).map u₂)) :=
     inferInstanceAs (Presheaf.IsLocallyInjective J
       ((PresheafOfModules.toPresheaf (ringPresheaf A₂)).map u₂))
@@ -168,14 +167,11 @@ theorem isZero_of_isZero_extendScalars_obj_of_locallyFaithfullyFlat_comp
   have hgli := (Presheaf.isLocallyInjective_iff_of_fac J fac).2
     (isLocallyInjective_changeOfRingsAdjunction_unit_app J (a ≫ θ) hσ P)
   have hinj : ∀ (V : Cᵒᵖ), Function.Injective ((0 : M ⟶ W).val.app V) := fun V x y _ ↦ by
-    refine M.isSheaf.isSeparated _ _ (hgli.equalizerSieve_mem x y ?_) x y
-      (fun _ _ hf ↦ by exact hf)
-    rw [hsubP.elim g 0]
-    simp
-    rfl
+    refine M.isSheaf.isSeparated _ _ (hgli.equalizerSieve_mem x y ?_) x y (fun _ _ hf ↦ by exact hf)
+    rw [hsubP.elim g 0, Functor.map_zero]
+    exact (AddMonoidHom.zero_apply x).trans (AddMonoidHom.zero_apply y).symm
   have hmono : Mono (0 : M ⟶ W) := SheafOfModules.mono_of_sectionwise_injective _ hinj
-  rw [IsZero.iff_id_eq_zero]
-  exact (cancel_mono (0 : M ⟶ W)).1 (by simp)
+  exact (IsZero.iff_id_eq_zero M).mpr ((cancel_mono (0 : M ⟶ W)).1 (by simp))
 
 end ComparisonPresheaf
 

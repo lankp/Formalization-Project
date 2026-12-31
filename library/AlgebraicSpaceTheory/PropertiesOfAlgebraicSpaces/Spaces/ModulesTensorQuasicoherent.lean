@@ -20,7 +20,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
 public import Preliminaries.ModulesOnSites.Sheaf.UliftSectionsSelf
 public import Preliminaries.ModulesOnSites.Sheaf.UniverseLift
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
 public import Preliminaries.SheavesOfModules.GradedSectionRing.Preadditive
 

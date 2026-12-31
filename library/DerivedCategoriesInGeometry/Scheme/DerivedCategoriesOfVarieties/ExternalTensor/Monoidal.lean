@@ -9,7 +9,6 @@ module
 
 public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensor
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.CohomologyOfSchemes.DerivedVarieties.ExternalTensor.Basic
 public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
 public import SchemeTheory.LimitsOfSchemes.AlgebraicGeometry.ModuleLimits.Basic

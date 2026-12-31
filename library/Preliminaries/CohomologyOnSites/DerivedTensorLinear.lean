@@ -42,8 +42,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Ri
 
 universe v c u d
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace DCAG.SheafOfModules
 
 /-- **The functor `- ⊗_𝒪 M` is `R`-linear**, for `R` acting through a ring homomorphism

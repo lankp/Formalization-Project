@@ -208,8 +208,7 @@ private lemma IsQuasiregularOn.insert_of_isSMulRegular {s : Finset ι}
     (hs : IsQuasiregularOn f M s) {a : ι} (ha : a ∉ s)
     (hg : IsSMulRegular (M ⧸ Ideal.span (f '' s) • (⊤ : Submodule R M)) (f a)) :
     IsQuasiregularOn f M (insert a s) := by
-  have hle : Ideal.span (f '' s) ≤ Ideal.span (f '' (insert a s : Finset ι)) :=
-    Ideal.span_mono (Set.image_mono (by simp))
+  have hle := Ideal.span_mono (Set.image_mono (f := f) (Finset.coe_subset.2 (s.subset_insert a)))
   intro n
   induction n with
   | zero => simp [monomial]
@@ -227,21 +226,18 @@ private lemma IsQuasiregularOn.insert_of_isSMulRegular {s : Finset ι}
     have hy := hs.mem_pow_smul_top_of_smul_mem hg (n + 1) (eq_neg_of_add_eq_zero_right h0 ▸
       Submodule.neg_mem _ (Submodule.sum_mem _ fun I hI ↦
         Submodule.smul_mem_smul (monomial_mem_pow f hI) Submodule.mem_top))
-    have hdrop := ih _ (Submodule.smul_mono_left (Ideal.pow_right_mono hle _) hy)
     obtain ⟨v, -, hv⟩ := exists_sum_monomial_smul_eq f ⊤ s (n + 1) hy
     rw [← hv, Finset.smul_sum, ← Finset.sum_add_distrib] at h0
     have hlow := hs (n + 1) (fun I ↦ m I + f a • v I) (by
-      simp only [smul_add, smul_comm _ (f a)]
-      rw [h0]
-      exact Submodule.zero_mem _)
+      simp only [smul_add, smul_comm _ (f a), h0, Submodule.zero_mem])
     intro I hI
     by_cases hIa : I a = 0
-    · have hIs := (mem_piAntidiag_iff_mem_insert ha).mpr ⟨hI, hIa⟩
-      refine (Submodule.add_mem_iff_left _ (Submodule.smul_mem_smul
+    · refine (Submodule.add_mem_iff_left _ (Submodule.smul_mem_smul
         (Ideal.subset_span (Set.mem_image_of_mem f (by simp))) Submodule.mem_top)).mp
-        (Submodule.smul_mono_left hle (hlow I hIs))
+        (Submodule.smul_mono_left hle (hlow I
+          ((mem_piAntidiag_iff_mem_insert ha).mpr ⟨hI, hIa⟩)))
     · obtain ⟨I', hI', rfl⟩ := exists_add_single_eq hI hIa
-      exact hdrop I' hI'
+      exact ih _ (Submodule.smul_mono_left (Ideal.pow_right_mono hle _) hy) I' hI'
 
 end Family
 

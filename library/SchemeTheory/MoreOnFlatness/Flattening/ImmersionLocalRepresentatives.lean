@@ -24,7 +24,6 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Preliminaries.Categories.TwoFibreProductOver
 public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.IsDirectedColimit
 public import Preliminaries.CommutativeAlgebra.Category.Ring.FinitePresentation
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
 public import Preliminaries.SitesAndSheaves.Gerbe.Equivalence
 public import Preliminaries.SitesAndSheaves.InheritedTopology.Functoriality

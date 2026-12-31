@@ -6,7 +6,6 @@ Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualityPullbackComparison
 public import Mathlib.CategoryTheory.Adjunction.Mates
 

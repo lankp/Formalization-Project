@@ -13,7 +13,6 @@ public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Preliminaries.HomologicalAlgebra.Abelian.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import Preliminaries.ModulesOnSites.Tensor
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
 public import Preliminaries.SheavesOfModules.RingedSpace.Flat
 public import SchemeTheory.Descent.Finiteness.PushforwardFinite

@@ -344,7 +344,7 @@ build.
 #print axioms AlgebraicGeometry.Scheme.Hom.localSubring_comp_of_isIso_stalkMap
 #print axioms AlgebraicGeometry.Scheme.Hom.functionFieldEquiv
 #print axioms AlgebraicGeometry.Scheme.Hom.stalkToFunctionField
-#print axioms AlgebraicGeometry.Scheme.Hom.dominantFunctionFieldMap_stalkToFunctionField
+#print axioms AlgebraicGeometry.Scheme.Hom.functionFieldMap_stalkToFunctionField
 #print axioms AlgebraicGeometry.Scheme.Hom.injective_stalkToFunctionField
 #print axioms AlgebraicGeometry.Scheme.Hom.range_stalkToFunctionField
 #print axioms AlgebraicGeometry.Scheme.Hom.stalkEquivLocalSubring
@@ -583,13 +583,13 @@ build.
 -- (`library/SchemeTheory/MorphismsOfSchemes/NormalizationIn/Birational.lean`):
 #print axioms AlgebraicGeometry.Scheme.Hom.isIso_normalizationMap_morphismRestrict
 #print axioms AlgebraicGeometry.Scheme.existsUnique_normalizationIn_hom
-#print axioms AlgebraicGeometry.Scheme.exists_isIntegral_and_bijective_dominantFunctionFieldMap
+#print axioms AlgebraicGeometry.Scheme.exists_isIntegral_and_bijective_functionFieldMap
 #print axioms AlgebraicGeometry.Scheme.isProper_and_isBirational_of_comp_fromNormalizationIn
 -- (`library/SchemeTheory/MorphismsOfSchemes/NormalizationIn/Dominant.lean`):
 #print axioms AlgebraicGeometry.Scheme.exists_iso_normalizationIn_of_iso
 #print axioms AlgebraicGeometry.Scheme.specOfFunctionField_injective
 #print axioms AlgebraicGeometry.Scheme.specOfFunctionField_comp
-#print axioms AlgebraicGeometry.Scheme.exists_iso_normalizationIn_dominantFunctionFieldMap
+#print axioms AlgebraicGeometry.Scheme.exists_iso_normalizationIn_functionFieldMap
 #print axioms AlgebraicGeometry.Scheme.exists_iso_normalizationIn_connectedComponent
 -- (`library/DerivedCategoriesInGeometry/Scheme/DualityForSchemes/Dualizing.lean`):
 #print axioms AlgebraicGeometry.Scheme.exists_isDualizingComplex_properShriek_of_isProper

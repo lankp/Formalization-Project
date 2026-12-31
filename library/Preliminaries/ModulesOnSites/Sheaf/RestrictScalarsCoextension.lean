@@ -113,7 +113,7 @@ theorem coextRestrFun_app (φ : O ⟶ O') (F : PresheafOfModules.{u} O.obj) {X Y
   rw [show (baseRingIso Y.unop X.unop f.unop).inv = 𝟙 ((Over.forget Y.unop).op ⋙ O.obj) from by
     ext W; simp [baseRingIso, Over.mapForget]]
   simp only [Functor.comp_obj, Functor.comp_map, PresheafOfModules.restrictScalars_map_app]
-  rfl
+  exact heq_of_eq (funext fun x ↦ ModuleCat.restrictScalars.map_apply _ _ x)
 
 /-! ### Naturality of `coextSecEquiv`: assembling into an isomorphism of presheaves of types -/
 
@@ -122,8 +122,8 @@ private theorem coextMap_apply_eq (φ : O ⟶ O') (F : PresheafOfModules.{u} O.o
     (coextObj φ.hom F).map f ψ = coextRestrFun φ.hom F f ψ := by
   change (ModuleCat.semilinearMapAddEquiv (RingCat.Hom.hom (O'.obj.map f)) _ _
     (coextRestrSemilinear φ.hom F f)) ψ = _
-  rw [ModuleCat.semilinearMapAddEquiv_apply]
-  rfl
+  exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
+    (ModuleCat.semilinearMapAddEquiv_apply _ _ _ (coextRestrSemilinear φ.hom F f))) ψ
 
 /-- The presheaf of the coextension of scalars is that of the `O`-linear morphisms. -/
 noncomputable def coextIsoLinSub (φ : O ⟶ O') (F : PresheafOfModules.{u} O.obj) :

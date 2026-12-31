@@ -3,7 +3,7 @@ From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/FittingIdeals/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
-this library needs; names of modules.
+this library needs; names of modules and proofs.
 -/
 module
 
@@ -89,6 +89,21 @@ private theorem span_range_comp_equiv_eq_top {R M N ι : Type*} [Semiring R] [Ad
     Submodule.span_image, hg, Submodule.map_top]
   exact LinearMap.range_eq_top.mpr e.surjective
 
+private theorem exists_generatingSections_of_span_sections_aux {R : CommRingCat.{u}}
+    {F : (Spec R).Modules} {ι : Type u} (qhom : ↧(ι →₀ ↑R) ⟶ ↧↑Γ(F, ⊤))
+    (e₁ : tilde ↧(ι →₀ ↑R) ≅ SheafOfModules.free ι) (e₂ : (tilde.functor R).obj ↧↑Γ(F, ⊤) ≅ F)
+    [Epi e₁.inv] [Epi e₂.hom] [Epi ((tilde.functor R).map qhom)] :
+    let ψ : SheafOfModules.free (R := (Spec R).ringCatSheaf) ι ⟶ F :=
+      e₁.inv ≫ (AlgebraicGeometry.tilde.functor R).map qhom ≫ e₂.hom
+    Epi ψ := by
+  intro ψ
+  classical
+  change Epi (e₁.inv ≫ (AlgebraicGeometry.tilde.functor R).map qhom ≫ e₂.hom)
+  exact epi_comp'
+    (show Epi e₁.inv from inferInstance)
+    (epi_comp' (show Epi ((AlgebraicGeometry.tilde.functor R).map qhom) from inferInstance)
+      (show Epi e₂.hom from inferInstance))
+
 private theorem exists_generatingSections_of_span_sections
     {R : CommRingCat.{u}} (F : (Spec R).Modules) [F.IsQuasicoherent]
     (r : ℕ) (g : Fin r → Γ(F, ⊤))
@@ -117,14 +132,23 @@ private theorem exists_generatingSections_of_span_sections
   have : Epi e₂.hom := IsIso.epi_of_iso _
   have : Epi ((AlgebraicGeometry.tilde.functor R).map qhom) :=
     Functor.map_epi _ qhom
-  have : Epi ψ := by
-    change Epi (e₁.inv ≫ (AlgebraicGeometry.tilde.functor R).map qhom ≫ e₂.hom)
-    exact epi_comp'
-      (show Epi e₁.inv from inferInstance)
-      (epi_comp' (show Epi ((AlgebraicGeometry.tilde.functor R).map qhom) from inferInstance)
-        (show Epi e₂.hom from inferInstance))
+  have : Epi ψ := exists_generatingSections_of_span_sections_aux qhom e₁ e₂
   exact ⟨(SheafOfModules.free.generatingSections (R := (Spec R).ringCatSheaf) ι).ofEpi ψ,
     ⟨Equiv.ulift.{u, 0}⟩⟩
+
+/-- The localization of a module away from `f` is its extension of scalars. -/
+private noncomputable def localizedModuleEquivExtendScalars {R : CommRingCat.{u}} (f : R)
+    (M : ModuleCat.{u} R) :
+    LocalizedModule.Away f M ≃ₗ[Localization.Away f]
+      (ModuleCat.extendScalars (algebraMap R (Localization.Away f))).obj M :=
+  let A := Localization.Away f
+  let B : ModuleCat R := (ModuleCat.restrictScalars (algebraMap R A)).obj (ModuleCat.of A A)
+  letI : Module A (B : Type u) := inferInstanceAs (Module A A)
+  letI : IsScalarTower R A (B : Type u) := IsScalarTower.of_algebraMap_smul fun _ _ ↦
+    (ModuleCat.restrictScalars.smul_def ..).symm
+  let eB : A ≃ₗ[A] (B : Type u) := LinearEquiv.refl A A
+  (LocalizedModule.equivTensorProduct (Submonoid.powers f) M).trans
+    (TensorProduct.AlgebraTensorModule.congr eB (LinearEquiv.refl R M))
 
 open Scheme.Modules in
 private theorem exists_generatingSections_of_localized_span
@@ -143,11 +167,8 @@ private theorem exists_generatingSections_of_localized_span
   let : Module (Localization.Away f) Γ(F.restrict ψ, ⊤) :=
     @instModuleCarrierCarrierObjOppositeOpensCarrierCarrierCommRingCatSpecAbPresheafOp
       A (F.restrict ψ) ⊤
-  have : IsIso F.fromTildeΓ :=
-    Scheme.Modules.isIso_fromTildeΓ_of_isQuasicoherent F
   let eFrom : (AlgebraicGeometry.tilde.functor R).obj M ≅ F :=
-    @asIso _ _ _ _ F.fromTildeΓ
-      (Scheme.Modules.isIso_fromTildeΓ_of_isQuasicoherent F)
+    @asIso _ _ _ _ F.fromTildeΓ (Scheme.Modules.isIso_fromTildeΓ_of_isQuasicoherent F)
   let ePull := (pullbackTildeIso R A φ).app M
   let eTilde : (AlgebraicGeometry.tilde.functor A).obj M' ≅
     F.restrict ψ :=
@@ -157,32 +178,13 @@ private theorem exists_generatingSections_of_localized_span
       ModuleCat.of A (Γ(F.restrict ψ, ⊤)) :=
     (AlgebraicGeometry.tilde.toTildeΓNatIso (R := A)).app M' ≪≫
       (AlgebraicGeometry.moduleSpecΓFunctor (R := A)).mapIso eTilde
-  let eLoc : LocalizedModule.Away f Γ(F, ⊤) ≃ₗ[A]
-      Γ(F.restrict ψ, ⊤) := by
-    let S : Type u := Localization.Away f
-    let e₁ : LocalizedModule.Away f Γ(F, ⊤) ≃ₗ[A]
-        (S ⊗[R] (M : Type u)) :=
-      LocalizedModule.equivTensorProduct (Submonoid.powers f) (M : Type u)
-    let B : ModuleCat R :=
-      (ModuleCat.restrictScalars φ.hom).obj (ModuleCat.of A A)
-    let : Module A (B : Type u) := inferInstanceAs (Module A A)
-    let : IsScalarTower R A (B : Type u) :=
-      IsScalarTower.of_algebraMap_smul (R := R) (A := A) (M := (B : Type u))
-        fun r x => by
-          rw [ModuleCat.restrictScalars.smul_def]
-          rfl
-    let eB : A ≃ₗ[A] (B : Type u) := LinearEquiv.refl A A
-    let eTensor : (A ⊗[R] (M : Type u)) ≃ₗ[A]
-        TensorProduct R B (M : Type u) :=
-      TensorProduct.AlgebraTensorModule.congr eB (LinearEquiv.refl R (M : Type u))
-    let e₂ : TensorProduct R B (M : Type u) ≃ₗ[A]
-        Γ(F.restrict ψ, ⊤) := eSectIso.toLinearEquiv
-    exact e₁.trans (eTensor.trans e₂)
+  let eLoc : LocalizedModule.Away f Γ(F, ⊤) ≃ₗ[A] Γ(F.restrict ψ, ⊤) :=
+    (localizedModuleEquivExtendScalars f M).trans eSectIso.toLinearEquiv
   let g' : Fin r → Γ(F.restrict ψ, ⊤) := fun i ↦ eLoc (g i)
   exact exists_generatingSections_of_span_sections (F := F.restrict ψ) r g'
     (span_range_comp_equiv_eq_top eLoc g hg)
 
-private noncomputable def generatingSections_of_equivalence
+private noncomputable def generatingSectionsMapEquivalence
     {C D : Type u} [Category.{u, u} C] [Category.{u, u} D]
     {J : GrothendieckTopology C} {K : GrothendieckTopology D}
     {R : Sheaf J RingCat.{u}} {S : Sheaf K RingCat.{u}}
@@ -224,7 +226,7 @@ private noncomputable def affineOpenToSpecEquiv
   exact (Scheme.Modules.overEquiv U.1).trans (restrictEquivOfIso
     (IsOpenImmersion.isoOfRangeEq U.2.fromSpec U.1.ι (U.2.range_fromSpec.trans U.1.range_ι.symm)))
 
-private noncomputable def restrictFunctor_free_iso
+private noncomputable def restrictFunctorFreeIso
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] (I : Type u) :
     (Scheme.Modules.restrictFunctor f).obj (SheafOfModules.free.{u} I) ≅
       SheafOfModules.free.{u} I := by
@@ -248,7 +250,7 @@ private noncomputable def freeOverEquivIsoX
     Functor.instPreservesColimitsOfShapeOfIsLeftAdjoint.{u, u, u, u + 1, u, u + 1} F
   exact @SheafOfModules.mapFreeIso _ _ _ _ _ _ _ _ _ _ _ _ F I this (Iso.refl _)
 
-private noncomputable def overEquiv_free_inverse_iso
+private noncomputable def overEquivFreeInverseIso
     {X : Scheme.{u}} (U : X.Opens) (I : Type u) :
     SheafOfModules.free (R := X.ringCatSheaf.over U) I ≅
       (Scheme.Modules.overEquiv U).inverse.obj
@@ -285,9 +287,9 @@ private noncomputable def restrictGeneratingSections
     isoComp.symm ≪≫ (Scheme.Modules.restrictFunctorCongr hi).app F ≪≫
       ((Scheme.Modules.overFunctorEquiv W).app F).symm
   let σW' := σW.equivOfIso isoToW
-  exact generatingSections_of_equivalence EW (overEquiv_free_inverse_iso W) σW'
+  exact generatingSectionsMapEquivalence EW (overEquivFreeInverseIso W) σW'
 
-private noncomputable def affineOpen_equiv_free_inverse_iso
+private noncomputable def affineOpenEquivFreeInverseIso
     {X : Scheme.{u}} (U : X.affineOpens) (I : Type u) :
     SheafOfModules.free (R := X.ringCatSheaf.over U.1) I ≅
       (affineOpenToSpecEquiv U).inverse.obj
@@ -295,11 +297,11 @@ private noncomputable def affineOpen_equiv_free_inverse_iso
   letI : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
   let e := IsOpenImmersion.isoOfRangeEq U.2.fromSpec U.1.ι
     (U.2.range_fromSpec.trans U.1.range_ι.symm)
-  exact overEquiv_free_inverse_iso U.1 I ≪≫
-    (Scheme.Modules.overEquiv U.1).inverse.mapIso (restrictFunctor_free_iso e.inv I).symm
+  exact overEquivFreeInverseIso U.1 I ≪≫
+    (Scheme.Modules.overEquiv U.1).inverse.mapIso (restrictFunctorFreeIso e.inv I).symm
 
 /-- The equivalence `affineOpenToSpecEquiv` sends `F.over U` to `F` restricted to `Spec Γ(X, U)`. -/
-private noncomputable def affineOpenToSpecEquiv_obj_over_iso
+private noncomputable def affineOpenToSpecEquivObjOverIso
     {X : Scheme.{u}} (F : X.Modules) (U : X.affineOpens) :
     (affineOpenToSpecEquiv U).functor.obj (F.over U.1) ≅
       haveI : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
@@ -313,7 +315,7 @@ private noncomputable def affineOpenToSpecEquiv_obj_over_iso
     ((Scheme.Modules.restrictFunctorComp e.hom U.1.ι).app F).symm ≪≫
     (Scheme.Modules.restrictFunctorCongr hfac).app F
 
-private noncomputable def generatingSections_on_range_of_openImmersion
+private noncomputable def generatingSectionsOnRangeOfOpenImmersion
     {X Y : Scheme.{u}} (i : Y ⟶ X) [IsOpenImmersion i]
     (F : X.Modules) (G : (F.restrict i).GeneratingSections) :
     (F.over i.opensRange).GeneratingSections := by
@@ -326,10 +328,10 @@ private noncomputable def generatingSections_on_range_of_openImmersion
     ((Scheme.Modules.restrictFunctorComp e.hom W.ι).app F).symm ≪≫
       (Scheme.Modules.restrictFunctorCongr hfac).app F
   let G' := G.equivOfIso htarget.symm
-  let G'' := generatingSections_of_equivalence E
-    (fun I ↦ (restrictFunctor_free_iso e.inv I).symm) G'
-  exact generatingSections_of_equivalence (Scheme.Modules.overEquiv W)
-    (overEquiv_free_inverse_iso W)
+  let G'' := generatingSectionsMapEquivalence E
+    (fun I ↦ (restrictFunctorFreeIso e.inv I).symm) G'
+  exact generatingSectionsMapEquivalence (Scheme.Modules.overEquiv W)
+    (overEquivFreeInverseIso W)
     (G''.equivOfIso ((Scheme.Modules.overFunctorEquiv W).app F).symm)
 
 private theorem map_top_iff_not_le_prime_of_localization
@@ -405,16 +407,16 @@ private theorem exists_span_sections_of_generatingSections_over_affine
   let Fspec := F.restrict U.2.fromSpec
   have : Fspec.IsQuasicoherent := inferInstance
   let E := affineOpenToSpecEquiv U
-  let htarget := affineOpenToSpecEquiv_obj_over_iso F U
+  let htarget := affineOpenToSpecEquivObjOverIso F U
   let hfree : ∀ I : Type u,
       SheafOfModules.free (R := (Spec (CommRingCat.of Γ(X, U.1))).ringCatSheaf) I ≅
         E.functor.obj
           (SheafOfModules.free (R := X.ringCatSheaf.over U.1) I) := fun I =>
     ((E.counitIso.app
       (SheafOfModules.free (R := (Spec (CommRingCat.of Γ(X, U.1))).ringCatSheaf) I)).symm ≪≫
-      E.functor.mapIso (affineOpen_equiv_free_inverse_iso U I).symm)
+      E.functor.mapIso (affineOpenEquivFreeInverseIso U I).symm)
   let G₁ := G.equivOfIso (E.unitIso.app (F.over U.1))
-  let G₂ := generatingSections_of_equivalence E.symm hfree G₁
+  let G₂ := generatingSectionsMapEquivalence E.symm hfree G₁
   let Gspec := G₂.equivOfIso htarget
   obtain ⟨g₀, hg₀⟩ := span_sections_of_generatingSections_on_spec Fspec Gspec
   let := Classical.decEq Gspec.I
@@ -441,6 +443,41 @@ some open neighbourhood of `s`. -/
 public def IsGeneratedByNear {X : Scheme.{u}} (F : X.Modules) (r : ℕ) (s : X) : Prop :=
   ∃ U : X.Opens, s ∈ U ∧
     ∃ g : (F.over U).GeneratingSections, Nonempty (g.I ≃ Fin r)
+
+private theorem isGeneratedByNear_iff_fittingIdeal_stalk_eq_top_aux {X : Scheme.{u}}
+    {F : X.Modules} [SheafOfModules.IsFiniteType F] [SheafOfModules.IsQuasicoherent F] {r : ℕ}
+    {s : X} :
+    IdealSheafData.stalk (fittingIdeal F ↑r) s = ⊤ → IsGeneratedByNear F r s := by
+  intro hstalk
+  obtain ⟨_, ⟨Uopen, hU, rfl⟩, hsU, -⟩ :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ s) isOpen_univ
+  let U : X.affineOpens := ⟨Uopen, by simpa [Scheme.affineOpens] using hU⟩
+  have : Module.Finite (Γ(X, U.1)) Γ(F, U.1) := moduleFinite_sections_on_affine F U.1 U.2
+  let p := (U.2.primeIdealOf ⟨s, hsU⟩).asIdeal
+  have hnot : ¬ Module.fittingIdeal (R := Γ(X, U.1)) (M := Γ(F, U.1)) (r : ℤ) ≤ p :=
+    (fittingIdeal_stalk_eq_top_iff_not_le_on_affine F r s U hsU).mp hstalk
+  obtain ⟨f, hfp, g, hg⟩ :=
+    ((Module.fittingIdeal_local_generation_tfae (M := Γ(F, U.1)) r p).out 1 4).mp hnot
+  have : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
+  let Fspec := F.restrict U.2.fromSpec
+  let eSect := affineSectionsLinearEquiv F U.2
+  let eLoc := localizedLinearEquiv (S := Submonoid.powers f) eSect.symm
+  let gloc : Fin r → LocalizedModule.Away f Γ(Fspec, ⊤) := fun i => eLoc (g i)
+  obtain ⟨Gspec, hI⟩ := exists_generatingSections_of_localized_span Fspec f r gloc
+    (span_range_comp_equiv_eq_top eLoc g hg)
+  let A : CommRingCat := CommRingCat.of Γ(X, U.1)
+  let φ : A ⟶ CommRingCat.of (Localization.Away f) :=
+    CommRingCat.ofHom (algebraMap (Γ(X, U.1)) (Localization.Away f))
+  let ψ : Spec (CommRingCat.of (Localization.Away f)) ⟶ Spec A := Spec.map φ
+  let i := ψ ≫ U.2.fromSpec
+  let G' := Gspec.equivOfIso
+    ((Scheme.Modules.restrictFunctorComp ψ U.2.fromSpec).app F).symm
+  let y : Spec A := U.2.primeIdealOf ⟨s, hsU⟩
+  have hsRange : s ∈ i.opensRange := by
+    rw [Scheme.Hom.opensRange_comp]
+    exact ⟨y, by rwa [Scheme.Hom.opensRange_localizationAway],
+      U.2.fromSpec_primeIdealOf ⟨s, hsU⟩⟩
+  exact ⟨i.opensRange, hsRange, generatingSectionsOnRangeOfOpenImmersion i F G', hI⟩
 
 /-- A finite type quasicoherent module is generated by `r` sections near a
 point if and only if the stalk of its `r`th Fitting ideal is the unit ideal. -/
@@ -469,35 +506,6 @@ public theorem isGeneratedByNear_iff_fittingIdeal_stalk_eq_top
         Submodule.span (Localization.AtPrime p) (Set.range q) = ⊤ := ⟨_, hloc⟩
     exact (fittingIdeal_stalk_eq_top_iff_not_le_on_affine F r s U hsU).mpr
       (((Module.fittingIdeal_local_generation_tfae (M := Γ(F, U.1)) r p).out 3 1).mp hgen)
-  · intro hstalk
-    obtain ⟨_, ⟨Uopen, hU, rfl⟩, hsU, -⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ s) isOpen_univ
-    let U : X.affineOpens := ⟨Uopen, by simpa [Scheme.affineOpens] using hU⟩
-    have : Module.Finite (Γ(X, U.1)) Γ(F, U.1) := moduleFinite_sections_on_affine F U.1 U.2
-    let p := (U.2.primeIdealOf ⟨s, hsU⟩).asIdeal
-    have hnot : ¬ Module.fittingIdeal (R := Γ(X, U.1)) (M := Γ(F, U.1)) (r : ℤ) ≤ p :=
-      (fittingIdeal_stalk_eq_top_iff_not_le_on_affine F r s U hsU).mp hstalk
-    obtain ⟨f, hfp, g, hg⟩ :=
-      ((Module.fittingIdeal_local_generation_tfae (M := Γ(F, U.1)) r p).out 1 4).mp hnot
-    have : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
-    let Fspec := F.restrict U.2.fromSpec
-    let eSect := affineSectionsLinearEquiv F U.2
-    let eLoc := localizedLinearEquiv (S := Submonoid.powers f) eSect.symm
-    let gloc : Fin r → LocalizedModule.Away f Γ(Fspec, ⊤) := fun i => eLoc (g i)
-    obtain ⟨Gspec, hI⟩ := exists_generatingSections_of_localized_span Fspec f r gloc
-      (span_range_comp_equiv_eq_top eLoc g hg)
-    let A : CommRingCat := CommRingCat.of Γ(X, U.1)
-    let φ : A ⟶ CommRingCat.of (Localization.Away f) :=
-      CommRingCat.ofHom (algebraMap (Γ(X, U.1)) (Localization.Away f))
-    let ψ : Spec (CommRingCat.of (Localization.Away f)) ⟶ Spec A := Spec.map φ
-    let i := ψ ≫ U.2.fromSpec
-    let G' := Gspec.equivOfIso
-      ((Scheme.Modules.restrictFunctorComp ψ U.2.fromSpec).app F).symm
-    let y : Spec A := U.2.primeIdealOf ⟨s, hsU⟩
-    have hsRange : s ∈ i.opensRange := by
-      rw [Scheme.Hom.opensRange_comp]
-      exact ⟨y, by rwa [Scheme.Hom.opensRange_localizationAway],
-        U.2.fromSpec_primeIdealOf ⟨s, hsU⟩⟩
-    exact ⟨i.opensRange, hsRange, generatingSections_on_range_of_openImmersion i F G', hI⟩
+  · exact isGeneratedByNear_iff_fittingIdeal_stalk_eq_top_aux
 
 end AlgebraicGeometry

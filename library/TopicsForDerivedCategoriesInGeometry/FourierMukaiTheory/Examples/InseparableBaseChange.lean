@@ -55,7 +55,6 @@ namespace DCAG.Examples
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 /-- Every element `t` of a field `k` of characteristic `3` is a cube in a finite purely inseparable
@@ -73,7 +72,7 @@ theorem exists_isPurelyInseparable_pow_three_eq (k : Type u) [Field k] [CharP k 
   rw [pow_one, hb]
 
 /-- The spectrum of a finite extension of a field is proper over the spectrum of the field. -/
-instance isProper_specMap_of_finite (k L : Type u) [Field k] [Field L] [Algebra k L]
+instance instIsProperSpecMapOfFinite (k L : Type u) [Field k] [Field L] [Algebra k L]
     [Module.Finite k L] : IsProper (Spec.map (CommRingCat.ofHom (algebraMap k L))) := by
   have : IsFinite (Spec.map (CommRingCat.ofHom (algebraMap k L))) :=
     (IsFinite.SpecMap_iff _).2 (RingHom.finite_algebraMap.2 ‹_›)
@@ -213,7 +212,7 @@ theorem exists_isEquivalence_and_not_isEquivalence_fibreTransformSg
     let hf : IsProperHom f := isProperHom_overFieldHom hk σ _
     let hfl : IsFlatHom f := isFlatHom_overFieldHom hk σ _
     let h₀ := isZero_zero (D B S hS (pullback f f))
-    (transformSg f f hT hf hf (DbCoh_of_isZero h₀) (isRelativelyPerfect_of_isZero _ h₀)
+    (transformSg f f hT hf hf (dbCoh_of_isZero h₀) (isRelativelyPerfect_of_isZero _ h₀)
         (isRelativelyPerfect_of_isZero _ h₀)).IsEquivalence ∧
       ∃ (L : Type u) (_ : Field L) (_ : Algebra RatFuncThree.{u} L)
         (_ : Module.Finite RatFuncThree.{u} L), IsPurelyInseparable RatFuncThree.{u} L ∧
@@ -221,7 +220,7 @@ theorem exists_isEquivalence_and_not_isEquivalence_fibreTransformSg
               (overFieldHom hS hk σ (Spec.map (CommRingCat.ofHom (algebraMap RatFuncThree.{u} L))))
               hT (BaseChange.isNoetherianSpace_of_isProperHom _ hT
                 (isProperHom_overFieldHom hk σ _))
-              (isQuasiAffineHom_overFieldHom_specMap hk σ L) hf hfl hf hfl (DbCoh_of_isZero h₀)
+              (isQuasiAffineHom_overFieldHom_specMap hk σ L) hf hfl hf hfl (dbCoh_of_isZero h₀)
               (isRelativelyPerfect_of_isZero _ h₀)
               (isRelativelyPerfect_of_isZero _ h₀)).IsEquivalence := by
   have hk := Space.contains_spec_of_countable B RatFuncThree.{u}

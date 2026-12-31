@@ -63,6 +63,53 @@ theorem tensorHomEquiv_apply
           (x ⊗ₜ[O.obj.obj (op U)] y)) :=
   sheafTensorHomEquivPlain_apply J O G' F H b U x y
 
+private theorem sheafTensorHomEquivPlain_symm_naturality_left_aux {C : Type u} [Category.{u, u} C]
+    {J : GrothendieckTopology C} [J.WEqualsLocallyBijective AddCommGrpCat]
+    [HasWeakSheafify J AddCommGrpCat] {O : Sheaf J CommRingCat}
+    {F X' X Y : SheafOfModules (Tensor.ringSheaf O)} {f : X' ⟶ X}
+    {g : X ⟶ DCAG.SheafOfModules.InternalHom.siteSheafInternalHom J O F Y}
+    {e : (((sheafTensor O).obj X).obj F ⟶ Y) ≃ (X ⟶ InternalHom.siteSheafInternalHom J O F Y)}
+    {U : Cᵒᵖ} {x : ↑(X'.val.obj U)} {y : ↑(F.val.obj U)} (hright : (ModuleCat.Hom.hom
+          (((ConcreteCategory.hom (g.val.app U)) ((ConcreteCategory.hom (f.val.app U)) x)).app
+            (op (Over.mk (𝟙 (unop U))))))
+        y =
+      (ConcreteCategory.hom ((e.symm g).val.app (op (unop U))))
+        ((ConcreteCategory.hom
+            (((sheafificationForgetAdjunction O).unit.app
+                  (((PresheafOfModules.tensorBifunctor O.obj).flip.obj F.val).obj X.val)).app
+              (op (unop U))))
+          ((ConcreteCategory.hom (f.val.app U)) x ⊗ₜ[↑(O.obj.obj (op (unop U)))] y)))
+    (hcomp : ((((f ≫ g).val.app U x).app (op (Over.mk (𝟙 (unop U))))).hom y) =
+      ((((g.val.app U) (f.val.app U x)).app
+      (op (Over.mk (𝟙 (unop U))))).hom y)) :
+    let shAdj := sheafificationForgetAdjunction O
+    let tensor := ((_root_.PresheafOfModules.tensorBifunctor.{u, u, u, u, u} O.obj).flip.obj F.val)
+    let e' := sheafTensorHomEquivPlain J O X' F Y
+    ((ModuleCat.Hom.hom
+      (((ConcreteCategory.hom ((f ≫ g).val.app U)) x).app (op (Over.mk (𝟙 (unop U))))))
+      y =
+      (ConcreteCategory.hom ((e'.symm (f ≫ g)).val.app (op (unop U))))
+      ((ConcreteCategory.hom
+      (((sheafificationForgetAdjunction O).unit.app
+      (((PresheafOfModules.tensorBifunctor O.obj).flip.obj F.val).obj X'.val)).app
+      (op (unop U))))
+      (x ⊗ₜ[↑(O.obj.obj (op (unop U)))] y))) →
+    (ModuleCat.Hom.hom
+          (((shAdj.homEquiv (tensor.obj X'.val) Y)
+                ((sheafTensorHomEquivPlain J O X' F Y).symm (f ≫ g))).app
+            U))
+        (x ⊗ₜ[↑((O.obj ⋙ forget₂ CommRingCat RingCat).obj U)] y) =
+      (ModuleCat.Hom.hom
+          ((tensor.map f.val ≫ (shAdj.homEquiv (tensor.obj X.val) Y) (e.symm g)).app U))
+        (x ⊗ₜ[↑((O.obj ⋙ forget₂ CommRingCat RingCat).obj U)] y) := by
+  intro shAdj tensor e' hleft
+  have hright' := by
+    have h := shAdj.homEquiv_unit (tensor.obj X.val) Y (e.symm g)
+    exact congrArg
+      (fun k ↦ (k.app U).hom ((tensor.map f.val).app U
+        (x ⊗ₜ[O.obj.obj U] y))) h |>.symm
+  exact hleft.symm.trans (hcomp.trans (hright.trans hright'))
+
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The bijection between the morphisms `G ⊗ F ⟶ H` and `G ⟶ Hom(F, H)` is natural in `G`. -/
 private theorem sheafTensorHomEquivPlain_symm_naturality_left
@@ -98,12 +145,7 @@ private theorem sheafTensorHomEquivPlain_symm_naturality_left
       ((((f ≫ g).val.app U x).app (op (Over.mk (𝟙 (unop U))))).hom y) =
         ((((g.val.app U) (f.val.app U x)).app
           (op (Over.mk (𝟙 (unop U))))).hom y) := rfl
-  have hright' := by
-    have h := shAdj.homEquiv_unit (tensor.obj X.val) Y (e.symm g)
-    exact congrArg
-      (fun k ↦ (k.app U).hom ((tensor.map f.val).app U
-        (x ⊗ₜ[O.obj.obj U] y))) h |>.symm
-  exact hleft.symm.trans (hcomp.trans (hright.trans hright'))
+  exact sheafTensorHomEquivPlain_symm_naturality_left_aux hright hcomp hleft
 
 /-- The functor `F ⊗ -` is left adjoint to `Hom(F, -)`. -/
 noncomputable def sheafTensorHomAdjunction

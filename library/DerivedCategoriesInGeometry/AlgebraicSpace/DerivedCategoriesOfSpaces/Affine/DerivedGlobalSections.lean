@@ -47,7 +47,6 @@ namespace DCAG.AlgebraicSpace.Affine
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] isGrothendieckAbelian_modules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -86,7 +85,7 @@ def pushCompDerivedSectionsIso : push f ⋙ derivedSections U ≅ derivedGlobalS
   have := modulePushforward_additive B S hS f
   have : F.Additive := Functor.additive_of_iso (F := modulePushforward B S hS f)
     (pushforwardModulesIsoModulePushforward B S hS f).symm
-  have : G.Additive := additive_sections U
+  have : G.Additive := instAdditiveSections U
   derivedCompIsoOfComputes F G (globalSections U f)
     (Functor.isoWhiskerRight (pushforwardModulesIsoModulePushforward B S hS f) (sections U))
     ((Space.smallEtaleRingedToposHom B S hS f).computesSecond_of_corepresented G _

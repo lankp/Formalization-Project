@@ -88,8 +88,7 @@ theorem pushedSectionEquiv_one_app
       ((presheafToSheaf Y.J (Type w)).obj (shrinkYoneda.{w}.obj U.unop))).obj.obj V) :
     (pushedSectionEquiv f (A.piece 0) U ((pushforwardGradedAlgebra f A).one.eval U)).hom.app V e =
       A.one.eval V := by
-  rw [pushedSectionEquiv_one]
-  rfl
+  exact congrArg (fun φ ↦ φ.hom.app V e) (pushedSectionEquiv_one f A U)
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 /-- The direct image of a unital homomorphism is unital. -/

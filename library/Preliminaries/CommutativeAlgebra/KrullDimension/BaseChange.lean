@@ -75,6 +75,23 @@ private theorem ringKrullDim_eq_of_isPushout [Module.Flat R S] [FaithfulSMul R R
 
 end IsPushout
 
+private theorem ringKrullDim_eq_natCard_of_aeval_injective_finite_aux {σ : Type*} [Finite σ]
+    (k K S : Type*) {T : Type*} [CommRing k] [Field K] [CommRing S] [CommRing T] [Algebra k K]
+    [Algebra S T] [Module.Flat k K] [Algebra (MvPolynomial σ k) S] [Algebra (MvPolynomial σ K) T]
+    [Algebra (MvPolynomial σ k) T] [IsScalarTower (MvPolynomial σ k) S T]
+    [Algebra.IsIntegral (MvPolynomial σ k) S] [FaithfulSMul (MvPolynomial σ k) S] :
+    let _ : Algebra (MvPolynomial σ k) (MvPolynomial σ K) := algebraMvPolynomial
+    ∀ [IsScalarTower (MvPolynomial σ k) (MvPolynomial σ K) T]
+      [Algebra.IsPushout (MvPolynomial σ k) (MvPolynomial σ K) S T],
+    ringKrullDim T = ↑(Nat.card σ) := by
+  intro _ _ _
+  have : Module.Flat (MvPolynomial σ k) (MvPolynomial σ K) :=
+    flat_of_isPushout k (MvPolynomial σ k) K (MvPolynomial σ K)
+  rw [← ringKrullDim_eq_of_isPushout (MvPolynomial σ k) (MvPolynomial σ K) S T,
+    MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field, zero_add,
+    ENat.card_eq_coe_natCard]
+  rfl
+
 /-- Let `K` be a field, flat over a commutative ring `k`, let `S` be a `k`-algebra and let
 `T = K ⊗_k S` be its base change. If finitely many elements `y : σ → S` normalize `S`, that is, the
 `k`-algebra map `k[X_i : i ∈ σ] → S`, `X_i ↦ y i`, is injective and makes `S` a finite module, then
@@ -114,12 +131,7 @@ private theorem ringKrullDim_eq_natCard_of_aeval_injective_finite {σ : Type*} [
   have : FaithfulSMul (MvPolynomial σ k) S :=
     (faithfulSMul_iff_algebraMap_injective ..).mpr
       (by simpa [RingHom.algebraMap_toAlgebra] using hinj)
-  have : Module.Flat (MvPolynomial σ k) (MvPolynomial σ K) :=
-    flat_of_isPushout k (MvPolynomial σ k) K (MvPolynomial σ K)
-  rw [← ringKrullDim_eq_of_isPushout (MvPolynomial σ k) (MvPolynomial σ K) S T,
-    MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field, zero_add,
-    ENat.card_eq_coe_natCard]
-  rfl
+  exact ringKrullDim_eq_natCard_of_aeval_injective_finite_aux k K S
 
 /-- **Stacks 00P3.** Let `k` be a field, let `S` be a `k`-algebra of finite type and let `K/k` be a
 field extension. Then `S` and its base change `T = K ⊗_k S` have the same Krull dimension. -/
@@ -211,6 +223,49 @@ private lemma height_map_quotient_comap_eq {A B : Type*} [CommRing A] [CommRing 
       ← Ideal.map_map, Ideal.map_comap_of_surjective f hf]
   exact (RingEquiv.height_map e _).symm.trans (congrArg Ideal.height hmap)
 
+private theorem topologicalKrullDimAt_comap_eq_of_presentation_aux {k K S T P PK : Type*} [Field k]
+    [Field K] [CommRing S] [CommRing T] [CommRing P] [CommRing PK] [Algebra k S] [Algebra K T]
+    [Algebra S T] [Algebra k P] [Algebra K PK] [Algebra P PK] [Algebra.FiniteType k P]
+    [Algebra.FiniteType K PK] [IsDomain P] [IsDomain PK] (hdim : ringKrullDim P = ringKrullDim PK)
+    {φ : P →ₐ[k] S} (hφ : Function.Surjective φ) {ψ : PK →ₐ[K] T} (hψ : Function.Surjective ψ)
+    (hsq : ψ.toRingHom.comp (algebraMap P PK) = (algebraMap S T).comp φ.toRingHom)
+    (hker : RingHom.ker ψ.toRingHom = (RingHom.ker φ.toRingHom).map (algebraMap P PK))
+    {xK : PrimeSpectrum T} [IsNoetherianRing PK] (hON1 : xK.asIdeal.height =
+      (Ideal.comap (algebraMap S T) xK.asIdeal).height +
+        (Ideal.map
+            (Ideal.Quotient.mk
+              (Ideal.map (algebraMap S T) (Ideal.comap (algebraMap S T) xK.asIdeal)))
+            xK.asIdeal).height) (hON2 : (Ideal.comap ψ.toRingHom xK.asIdeal).height =
+      (Ideal.comap φ.toRingHom (Ideal.comap (algebraMap S T) xK.asIdeal)).height +
+        (Ideal.map
+            (Ideal.Quotient.mk
+              (Ideal.map (algebraMap P PK)
+                (Ideal.comap φ.toRingHom (Ideal.comap (algebraMap S T) xK.asIdeal))))
+            (Ideal.comap ψ.toRingHom xK.asIdeal)).height) (hfib : (Ideal.map
+          (Ideal.Quotient.mk
+            (Ideal.comap ψ.toRingHom
+              (Ideal.map (algebraMap S T) (Ideal.comap (algebraMap S T) xK.asIdeal))))
+          (Ideal.comap ψ.toRingHom xK.asIdeal)).height =
+      (Ideal.map
+          (Ideal.Quotient.mk
+            (Ideal.map (algebraMap S T) (Ideal.comap (algebraMap S T) xK.asIdeal)))
+          xK.asIdeal).height) :
+    topologicalKrullDimAt (PrimeSpectrum S) (PrimeSpectrum.comap (algebraMap S T) xK) =
+      topologicalKrullDimAt (PrimeSpectrum T) xK := by
+  rw [comap_map_eq_map_comap_of_ker_eq_map hφ hψ hsq hker] at hfib
+  -- Lemma 00P2 on the two rows, the polynomial rings having local dimension `dim P` everywhere
+  have h2a := PrimeSpectrum.topologicalKrullDimAt_comap_add_height_eq
+    k φ hφ (PrimeSpectrum.comap (algebraMap S T) xK)
+  have h2b := PrimeSpectrum.topologicalKrullDimAt_comap_add_height_eq
+    K ψ hψ xK
+  rw [topologicalKrullDimAt_eq_ringKrullDim k P] at h2a
+  rw [topologicalKrullDimAt_eq_ringKrullDim K PK, ← hdim] at h2b
+  simp only [PrimeSpectrum.comap_asIdeal] at h2a h2b
+  -- the two height formulas, subtracted: cancel the finite height of `q_K'`
+  refine add_right_cancel_coe (c := (Ideal.comap ψ.toRingHom xK.asIdeal).height)
+    Ideal.height_ne_top_of_isPrime ?_
+  rw [← h2b, hON2, hfib, hON1, WithBot.coe_add, WithBot.coe_add, ← add_assoc, ← add_assoc, ← h2a]
+
 /-- Stacks 00P4 for a presentation `S = k[x_1, …, x_n]/I` and its base change to `K`. -/
 private lemma topologicalKrullDimAt_comap_eq_of_presentation
     (k K S T P PK : Type*) [Field k] [Field K] [CommRing S] [CommRing T]
@@ -256,19 +311,7 @@ private lemma topologicalKrullDimAt_comap_eq_of_presentation
   -- the two vertical arrows have the same fibre ring, hence the same fibre height
   have hfib := height_map_quotient_comap_eq ψ.toRingHom hψ
     ((Ideal.comap (algebraMap S T) xK.asIdeal).map (algebraMap S T)) xK.asIdeal
-  rw [comap_map_eq_map_comap_of_ker_eq_map hφ hψ hsq hker] at hfib
-  -- Lemma 00P2 on the two rows, the polynomial rings having local dimension `dim P` everywhere
-  have h2a := PrimeSpectrum.topologicalKrullDimAt_comap_add_height_eq
-    k φ hφ (PrimeSpectrum.comap (algebraMap S T) xK)
-  have h2b := PrimeSpectrum.topologicalKrullDimAt_comap_add_height_eq
-    K ψ hψ xK
-  rw [topologicalKrullDimAt_eq_ringKrullDim k P] at h2a
-  rw [topologicalKrullDimAt_eq_ringKrullDim K PK, ← hdim] at h2b
-  simp only [PrimeSpectrum.comap_asIdeal] at h2a h2b
-  -- the two height formulas, subtracted: cancel the finite height of `q_K'`
-  refine add_right_cancel_coe (c := (Ideal.comap ψ.toRingHom xK.asIdeal).height)
-    Ideal.height_ne_top_of_isPrime ?_
-  rw [← h2b, hON2, hfib, hON1, WithBot.coe_add, WithBot.coe_add, ← add_assoc, ← add_assoc, ← h2a]
+  exact topologicalKrullDimAt_comap_eq_of_presentation_aux hdim hφ hψ hsq hker hON1 hON2 hfib
 
 /-- **Stacks 00P4.** Let `k` be a field, let `S` be a finite type `k`-algebra, let `K/k` be a
 field extension and let `T = K ⊗_k S` be the base change, presented as a pushout square. Let

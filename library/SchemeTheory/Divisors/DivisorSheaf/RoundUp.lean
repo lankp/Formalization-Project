@@ -206,6 +206,26 @@ theorem existsUnique_divisorSheafValues_eq_genericPullback (U : W.Opens)
       divisorSheafValues_apply_of_notMem s (η := ⟨h η.1, hh.bijOn.mapsTo η.2⟩) hη, map_zero]
 
 include hA hA' in
+/-- A morphism $\mathcal{O}_W(N) \to h_*\mathcal{O}_Y(\lceil h^*N + A \rceil)$ which is the pullback
+of rational functions on the sections is an isomorphism. -/
+private theorem isIso_of_divisorSheafValues_eq_genericPullback
+    (φ : divisorSheaf N ⟶ (Scheme.Modules.pushforward h).obj
+      (divisorSheaf (ratCartierPullback h hh.isMaximallyDominating hN + A).roundUp))
+    (hφ : ∀ (U : W.Opens) (s : Γ(divisorSheaf N, U)), divisorSheafValues _ (h ⁻¹ᵁ U) (φ.app U s) =
+      h.genericPullback hh.isMaximallyDominating (divisorSheafValues N U s)) : IsIso φ := by
+  refine Scheme.Modules.Hom.isIso_iff_isIso_app.2 fun U ↦ ?_
+  rw [ConcreteCategory.isIso_iff_bijective]
+  refine ⟨fun s t hst ↦ divisorSheaf_section_ext fun η _ ↦ congrFun
+    (hh.bijective_genericPullback.1 ?_) η, fun t ↦ ?_⟩
+  · exact (hφ U s).symm.trans ((congrArg (divisorSheafValues _ (h ⁻¹ᵁ U)) hst).trans (hφ U t))
+  · obtain ⟨f, hf⟩ := hh.bijective_genericPullback.2 (divisorSheafValues _ (h ⁻¹ᵁ U) t)
+    obtain ⟨s, hs⟩ := exists_divisorSheafValues_eq ((isDivisorSection_roundUp_iff h hh hN hA hA' U
+      f).1 (hf ▸ isDivisorSection_divisorSheafValues t))
+    refine ⟨s, divisorSheaf_section_ext fun η hη ↦ (congrFun (hφ U s) η).trans ?_⟩
+    rw [← hf, Scheme.Hom.genericPullback_apply, hs ⟨h η.1, hh.bijOn.mapsTo η.2⟩ hη,
+      Scheme.Hom.genericPullback_apply]
+
+include hA hA' in
 /-- **Lemma 9.23** (`lem:vanishing-round-up`), the sheaves: there is exactly one isomorphism
 $\mathcal{O}_W(N) \cong h_*\mathcal{O}_Y(\lceil h^*N + A \rceil)$ which is the pullback of rational
 functions on the sections.
@@ -238,18 +258,7 @@ theorem existsUnique_divisorSheaf_iso_pushforward_roundUp :
         refine Eq.trans ?_ (divisorSheafValues_map (homOfLE (h.preimage_mono i)) (g V s) hη).symm
         rw [hg, hg, Scheme.Hom.genericPullback_apply, Scheme.Hom.genericPullback_apply,
           divisorSheafValues_map (homOfLE i) s (η := ⟨h η.1, hh.bijOn.mapsTo η.2⟩) hη])
-  have hφ (U : W.Opens) : IsIso (φ.app U) := by
-    rw [ConcreteCategory.isIso_iff_bijective]
-    refine ⟨fun s t hst ↦ divisorSheaf_section_ext fun η _ ↦ congrFun
-      (hh.bijective_genericPullback.1 ?_) η, fun t ↦ ?_⟩
-    · exact (hg U s).symm.trans ((congrArg (divisorSheafValues E (h ⁻¹ᵁ U)) hst).trans (hg U t))
-    · obtain ⟨f, hf⟩ := hh.bijective_genericPullback.2 (divisorSheafValues E (h ⁻¹ᵁ U) t)
-      obtain ⟨s, hs⟩ := exists_divisorSheafValues_eq ((isDivisorSection_roundUp_iff h hh hN hA hA' U
-        f).1 (hf ▸ isDivisorSection_divisorSheafValues t))
-      refine ⟨s, divisorSheaf_section_ext fun η hη ↦ (congrFun (hg U s) η).trans ?_⟩
-      rw [← hf, Scheme.Hom.genericPullback_apply, hs ⟨h η.1, hh.bijOn.mapsTo η.2⟩ hη,
-        Scheme.Hom.genericPullback_apply]
-  have := Scheme.Modules.Hom.isIso_iff_isIso_app.2 hφ
+  have := isIso_of_divisorSheafValues_eq_genericPullback h hh hN hA hA' φ hg
   refine ⟨asIso φ, hg, fun e he ↦ Iso.ext (Scheme.Modules.hom_ext _ _ fun U ↦ ?_)⟩
   ext s
   exact hg' U s _ (he U s)

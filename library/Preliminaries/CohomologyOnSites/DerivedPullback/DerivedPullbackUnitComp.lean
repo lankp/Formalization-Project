@@ -10,7 +10,6 @@ module
 public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackRightUnitor
 public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackTensorComposition
 public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackUnit
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The derived pull-back of the structure sheaf along a composite

@@ -46,7 +46,6 @@ namespace DCAG.AlgebraicSpace.Affine
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (U : BigFppfOver B S hS)
   [IsAffine ((toScheme B S hS).obj U)]

@@ -58,9 +58,12 @@ public import Preliminaries.CommutativeAlgebra.Depth.RingEquiv
 * `IsCohenMacaulayModule`: `depth_𝔪(M) = dim(Supp(M))`, for a finite module over a Noetherian local
   ring.
 * `IsCohenMacaulayLocalRing`: a Noetherian local ring that is Cohen–Macaulay over itself.
-* `localRingDepth`: the depth of a local ring along its maximal ideal.
-* `IsCohenMacaulayLocalRingPropForm`: a Noetherian local ring whose depth is its dimension.
 * `IsCohenMacaulayRing`: a Noetherian ring all of whose localizations at primes are Cohen–Macaulay.
+
+## Main results
+
+* `isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay`: a Noetherian local ring is Cohen–Macaulay
+  if and only if it is a maximal Cohen–Macaulay module over itself.
 
 ## Implementation notes
 
@@ -166,38 +169,32 @@ theorem isCohenMacaulayLocalRing_iff_isCohenMacaulayModule_self
     IsCohenMacaulayLocalRing R ↔ IsCohenMacaulayModule R R :=
   Iff.rfl
 
+/-- A Noetherian local ring is Cohen–Macaulay if and only if it is a maximal Cohen–Macaulay module
+over itself. -/
+theorem isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay (R : Type*) [CommRing R]
+    [IsNoetherianRing R] [IsLocalRing R] :
+    IsCohenMacaulayLocalRing R ↔ Module.IsMaximalCohenMacaulay R R := by
+  rw [IsCohenMacaulayLocalRing, IsCohenMacaulayModule, Module.IsMaximalCohenMacaulay,
+    Module.depthSup_eq_depth _ _
+      (by simpa using (IsLocalRing.maximalIdeal.isMaximal R).ne_top),
+    ← Module.supportDim_self_eq_ringKrullDim, Module.supportDim]
+
 end
 
 end
 
 /-! ## Cohen–Macaulay rings -/
 
-/-- The depth of a (Noetherian local) commutative ring `R` is the supremum,
-taken in `ℕ∞`, of the lengths of `R`-regular sequences whose entries all lie
-in the maximal ideal of `R`. -/
-@[ega "0 16.4.5" "special case", sga "2 III 2.8" "special case"]
-noncomputable def localRingDepth (R : Type*) [CommRing R] [IsLocalRing R] : ℕ∞ :=
-  ⨆ (s : { s : List R // (∀ x ∈ s, x ∈ IsLocalRing.maximalIdeal R) ∧
-                          RingTheory.Sequence.IsRegular R s }),
-    (s.val.length : ℕ∞)
-
-/-- A Noetherian local ring is *Cohen–Macaulay* if its depth equals its Krull
-dimension. -/
-@[ega "0 16.5.1", ega "IV 5.7.1", ega "IV 7.5.3"]
-def IsCohenMacaulayLocalRingPropForm (R : Type*) [CommRing R] [IsLocalRing R]
-    [IsNoetherianRing R] : Prop :=
-  (localRingDepth R : WithBot ℕ∞) = ringKrullDim R
-
 /-- A Noetherian ring `R` is *Cohen–Macaulay* if every localisation `R_𝔭` at a
 prime ideal `𝔭` is a Cohen–Macaulay local ring. -/
 @[stacks 00NC, ega "0 16.5.13", ega "IV 7.5.3"]
 def IsCohenMacaulayRing (R : Type*) [CommRing R] [IsNoetherianRing R] : Prop :=
-  ∀ (P : Ideal R) [P.IsPrime],
-    IsCohenMacaulayLocalRingPropForm (Localization.AtPrime P)
+  ∀ (P : Ideal R) [P.IsPrime], IsCohenMacaulayLocalRing (Localization.AtPrime P)
 
 /-- A Noetherian ring `R` is Cohen–Macaulay if and only if every localisation `R_𝔭` at a prime
 ideal `𝔭` is a Cohen–Macaulay local ring. -/
 theorem isCohenMacaulayRing_iff (R : Type*) [CommRing R] [IsNoetherianRing R] :
     IsCohenMacaulayRing R ↔
       ∀ (P : Ideal R) [P.IsPrime],
-        IsCohenMacaulayLocalRingPropForm (Localization.AtPrime P) := Iff.rfl
+        Module.IsMaximalCohenMacaulay (Localization.AtPrime P) (Localization.AtPrime P) :=
+  forall₂_congr fun _ _ ↦ isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay _

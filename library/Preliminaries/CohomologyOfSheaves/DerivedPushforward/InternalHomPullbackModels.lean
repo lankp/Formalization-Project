@@ -169,7 +169,7 @@ theorem evaluation_sheafHomComplexBifunctor
 /-- `derivedCurryHomEquiv_toEquiv_homComplexComparison` at the internal Hom complex object. -/
 theorem tensorHomBijection_homComplexComparison
     (A B : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ) :
-    tensorHomBijection Z (DerivedCategory.Q.obj (homComplexObj Z A B)) (DerivedCategory.Q.obj A)
+    tensorHomEquiv Z (DerivedCategory.Q.obj (homComplexObj Z A B)) (DerivedCategory.Q.obj A)
         (DerivedCategory.Q.obj B) (homComplexComparison Z A B) =
       internalHomToTensor Z (homComplexObj Z A B) A ≫
         DerivedCategory.Q.map (cochainEvaluationPair Z A B) := by
@@ -252,7 +252,7 @@ theorem isIso_derivedPullbackSheafHomMap_of_models (h : X ⟶ Y)
   refine Transpose.isIso_homComparison_of_models (P := derivedPullbackFunctor h)
     (H₁ := derivedSheafHom Y.sheaf) (H₂ := derivedSheafHom X.sheaf)
     (T₁ := internalHomTensorUncurried Y) (T₂ := internalHomTensorUncurried X)
-    (e₁ := tensorHomBijection Y) (e₂ := tensorHomBijection X)
+    (e₁ := tensorHomEquiv Y) (e₂ := tensorHomEquiv X)
     (m := pullbackTensorIso h) (p := pullbackComplex h)
     (Hc₁ := sheafHomComplexBifunctor (ringedSite Y.sheaf))
     (Hc₂ := sheafHomComplexBifunctor (ringedSite X.sheaf))

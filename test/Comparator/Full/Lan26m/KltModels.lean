@@ -306,7 +306,7 @@ theorem lem_klt_models_birational {B : BigFppfSite.{u}} {S : Scheme.{u}}
     [_root_.AlgebraicGeometry.IsIntegral ((BigFppfOver.toScheme B S hS).obj T)]
     [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map ψ)]
     [IsDominant ((BigFppfOver.toScheme B S hS).map ψ)]
-    (h : Function.Bijective (functionFieldMap ((BigFppfOver.toScheme B S hS).map ψ))) :
+    (h : Function.Bijective ((BigFppfOver.toScheme B S hS).map ψ).functionFieldMap.hom) :
     DCAG.AlgebraicSpace.IsBirationalHom (schemeSpaceMap ψ) :=
   DCAG.AlgebraicSpace.isBirationalHom_schemeSpaceMap_of_bijective_functionFieldMap ψ h
 

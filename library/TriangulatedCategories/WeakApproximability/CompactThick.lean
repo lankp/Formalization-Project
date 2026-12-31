@@ -27,7 +27,7 @@ on the pretriangulated category is needed.
 
 * `DCAG.WeakApproximability.leftComp_comp_sumMap`: The comparison squares for finite-support
   direct sums commute.
-* `DCAG.WeakApproximability.dfinsupp_exact`: Exactness is preserved by finite-support direct
+* `DCAG.WeakApproximability.exact_dfinsupp`: Exactness is preserved by finite-support direct
   sums.
 * `DCAG.WeakApproximability.isCompactAb_obj₃`: Compactness passes to the cone of a morphism
   between compact objects.
@@ -69,7 +69,7 @@ lemma leftComp_comp_sumMap {J : Type w} [DecidableEq J] {X Y : C} (t : X ⟶ Y)
     ((Category.assoc _ _ _).symm.trans (h₂.symm.trans (congrArg (sumMap X c) h₃.symm)))
 
 /-- Exactness is preserved by finite-support direct sums. -/
-lemma dfinsupp_exact {J : Type w}
+lemma exact_dfinsupp {J : Type w}
     {A B D : J → Type v} [∀ j, AddCommGroup (A j)] [∀ j, AddCommGroup (B j)]
     [∀ j, AddCommGroup (D j)]
     (f₁ : ∀ j, A j →+ B j) (f₂ : ∀ j, B j →+ D j)
@@ -156,9 +156,9 @@ lemma isCompactAb_obj₃ (T : Triangle C) (hT : T ∈ distTriang C)
     (leftComp_comp_sumMap T.mor₃ c)
     (leftComp_comp_sumMap T.mor₂ c)
     (leftComp_comp_sumMap T.mor₁ c)
-    (dfinsupp_exact _ _ (fun j ↦ exact_precomp_rotate_mor₃_mor₃ T hT (f j)))
-    (dfinsupp_exact _ _ (fun j ↦ exact_precomp_mor₃_mor₂ T hT (f j)))
-    (dfinsupp_exact _ _ (fun j ↦ exact_precomp_mor₂_mor₁ T hT (f j)))
+    (exact_dfinsupp _ _ (fun j ↦ exact_precomp_rotate_mor₃_mor₃ T hT (f j)))
+    (exact_dfinsupp _ _ (fun j ↦ exact_precomp_mor₃_mor₂ T hT (f j)))
+    (exact_dfinsupp _ _ (fun j ↦ exact_precomp_mor₂_mor₁ T hT (f j)))
     (exact_precomp_rotate_mor₃_mor₃ T hT c.pt)
     (exact_precomp_mor₃_mor₂ T hT c.pt)
     (exact_precomp_mor₂_mor₁ T hT c.pt)

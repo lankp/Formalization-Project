@@ -30,8 +30,6 @@ Let `V` be affine, `A = Γ(V)`, `J ⊆ A` an ideal, `X` an algebraic space over 
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
 open DCAG.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u v
 
 /-! ### `A / J` as a cokernel -/
@@ -319,6 +317,37 @@ def sectionsTensorIdealQuotientIso :
         Iso.inv_hom_id_assoc, Category.comp_id]
     exact Cofork.IsColimit.hom_ext (isColimitModuleToAbelianSheafIdealQuotientπ B S hS p F J) h
 
+/-- The projection `ℱ ⊗_A A ⟶ ℱ ⊗_A (A / J)`, followed by multiplication by `a` and by
+`ℱ ⊗_A (A / J) ⟶ ℱ / J ℱ`, is `ℱ ⊗_A A ≅ ℱ`, followed by multiplication by `a` and by the projection
+`ℱ ⟶ ℱ / J ℱ`. -/
+private theorem sectionsTensorSheaf_map_mkQ_comp_map_idealQuotientMul
+    (a : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
+    (sectionsTensorSheaf B S hS X (baseFunctionsToGlobalSections B S hS p) F).map
+        (ModuleCat.idealQuotientMk J) ≫
+      (sectionsTensorSheaf B S hS X (baseFunctionsToGlobalSections B S hS p) F).map
+        (ModuleCat.idealQuotientMul J a) ≫ sectionsTensorIdealQuotientHom B S hS p F J =
+      (sectionsTensorSheafUnitIso B S hS X (baseFunctionsToGlobalSections B S hS p) F).hom ≫
+        (moduleToAbelianSheaf B S hS X).map
+          (globalSmul _ (baseFunctionsToGlobalSections B S hS p a) F) ≫
+        (moduleToAbelianSheaf B S hS X).map
+          (idealQuotientπ (baseFunctionsToGlobalSections B S hS p) F J) :=
+  calc _ = (sectionsTensorSheaf B S hS X (baseFunctionsToGlobalSections B S hS p) F).map
+          (ModuleCat.ofHom (LinearMap.toSpanSingleton _ _ a)) ≫
+        (sectionsTensorSheaf B S hS X (baseFunctionsToGlobalSections B S hS p) F).map
+          (ModuleCat.idealQuotientMk J) ≫ sectionsTensorIdealQuotientHom B S hS p F J := by
+        rw [← Functor.map_comp_assoc
+            (sectionsTensorSheaf B S hS X (baseFunctionsToGlobalSections B S hS p) F)
+            (ModuleCat.idealQuotientMk J),
+          ModuleCat.idealQuotientMk_comp_idealQuotientMul, Functor.map_comp_assoc]
+    _ = (sectionsTensorSheafUnitIso B S hS X (baseFunctionsToGlobalSections B S hS p) F).hom ≫
+          (moduleToAbelianSheaf B S hS X).map
+            (globalSmul _ (baseFunctionsToGlobalSections B S hS p a) F) ≫
+          (moduleToAbelianSheaf B S hS X).map
+            (idealQuotientπ (baseFunctionsToGlobalSections B S hS p) F J) := by
+        rw [sectionsTensorSheaf_map_mkQ_comp_sectionsTensorIdealQuotientHom B S hS p F J]
+        exact (reassoc_of%
+          (sectionsTensorSheaf_map_toSpanSingleton_comp_unitIso_hom B S hS p F a)) _
+
 /-- The isomorphism `ℱ ⊗_A (A / J) ≅ ℱ / J ℱ` commutes with the actions of `A`. -/
 theorem sectionsTensorIdealQuotientIso_hom_naturality
     (a : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
@@ -336,22 +365,12 @@ theorem sectionsTensorIdealQuotientIso_hom_naturality
         (moduleToAbelianSheaf B S hS X).map
           (globalSmul _ (baseFunctionsToGlobalSections B S hS p a)
             (idealQuotient (baseFunctionsToGlobalSections B S hS p) F J)) :=
-    calc _ = (sectionsTensorSheaf B S hS X (baseFunctionsToGlobalSections B S hS p) F).map
-            (ModuleCat.ofHom (LinearMap.toSpanSingleton _ _ a)) ≫
-          (sectionsTensorSheaf B S hS X (baseFunctionsToGlobalSections B S hS p) F).map
-            (ModuleCat.idealQuotientMk J) ≫ sectionsTensorIdealQuotientHom B S hS p F J := by
-          rw [← Functor.map_comp_assoc
-              (sectionsTensorSheaf B S hS X (baseFunctionsToGlobalSections B S hS p) F)
-              (ModuleCat.idealQuotientMk J),
-            ModuleCat.idealQuotientMk_comp_idealQuotientMul, Functor.map_comp_assoc]
-      _ = (sectionsTensorSheafUnitIso B S hS X (baseFunctionsToGlobalSections B S hS p) F).hom ≫
+    calc _ = (sectionsTensorSheafUnitIso B S hS X (baseFunctionsToGlobalSections B S hS p) F).hom ≫
             (moduleToAbelianSheaf B S hS X).map
               (globalSmul _ (baseFunctionsToGlobalSections B S hS p a) F) ≫
             (moduleToAbelianSheaf B S hS X).map
-              (idealQuotientπ (baseFunctionsToGlobalSections B S hS p) F J) := by
-          rw [sectionsTensorSheaf_map_mkQ_comp_sectionsTensorIdealQuotientHom B S hS p F J]
-          exact (reassoc_of%
-            (sectionsTensorSheaf_map_toSpanSingleton_comp_unitIso_hom B S hS p F a)) _
+              (idealQuotientπ (baseFunctionsToGlobalSections B S hS p) F J) :=
+          sectionsTensorSheaf_map_mkQ_comp_map_idealQuotientMul B S hS p F J a
       _ = (sectionsTensorSheafUnitIso B S hS X (baseFunctionsToGlobalSections B S hS p) F).hom ≫
             (moduleToAbelianSheaf B S hS X).map
               (idealQuotientπ (baseFunctionsToGlobalSections B S hS p) F J) ≫

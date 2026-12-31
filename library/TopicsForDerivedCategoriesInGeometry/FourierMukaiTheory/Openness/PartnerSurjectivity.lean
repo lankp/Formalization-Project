@@ -39,7 +39,7 @@ over each `Y_i`.
   (`equiv = true`), from the results listed below.
 * `ffLocus_eq_univ_iff`: `Φ_K` is fully faithful (an equivalence) on `D^b_coh` iff
   `fm(K) = |S|` (resp. `FM(K) = |S|`).
-* `fibreTransform_dqc_of_dbCoh`, `fibreTransform_dbCoh_of_dqc`: Lemma 10.9
+* `ffOrEquivOn_dqc_fibreTransform_of_dbCoh`, `ffOrEquivOn_dbCoh_fibreTransform_of_dqc`: Lemma 10.9
   (`lem:equivalences_induced`) for the fibre of `Φ_K` at a representative.
 
 The "in particular" clause of part 1 (Fourier–Mukai partners) rests on Remark 2.7
@@ -72,7 +72,6 @@ open DCAG.BaseChange DCAG.CategoricalPreliminaries DCAG.Equivalence
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -105,15 +104,15 @@ section Fibre
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
 /-- The fibre of `Φ_K` at a representative: fully faithful (an equivalence) on `D^b_coh` implies
-so on `D_qc` (`Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf_representative`). -/
-theorem fibreTransform_dqc_of_dbCoh (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
+so on `D_qc` (`Equivalence.ffOrEquivOn_dqc_dbCoh_perf_representative_tfae`). -/
+theorem ffOrEquivOn_dqc_fibreTransform_of_dbCoh (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) (x : Representative S')
     (equiv : Bool)
     (h : FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)) :
     FFOrEquivOn equiv (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K) := by
-  have hL := tfae_fFOrEquivOn_dqc_dbCoh_perf_representative
+  have hL := ffOrEquivOn_dqc_dbCoh_perf_representative_tfae
     f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc
     h1 h2 x
   cases equiv
@@ -121,16 +120,16 @@ theorem fibreTransform_dqc_of_dbCoh (hS' : IsNoetherianSpace S') (hf₁ : IsProp
   · exact hL.2.1 h
 
 /-- The fibre of `Φ_K` at a representative: fully faithful (an equivalence) on `D_qc` implies so
-on `D^b_coh` (`Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf_representative`; Corollary 9.4,
+on `D^b_coh` (`Equivalence.ffOrEquivOn_dqc_dbCoh_perf_representative_tfae`; Corollary 9.4,
 `dbCoh_obj_of_adjunction_transformOver`, for "an equivalence"). -/
-theorem fibreTransform_dbCoh_of_dqc (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
+theorem ffOrEquivOn_dbCoh_fibreTransform_of_dqc (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) (x : Representative S')
     (equiv : Bool)
     (h : FFOrEquivOn equiv (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)) :
     FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K) := by
-  have hL := tfae_fFOrEquivOn_dqc_dbCoh_perf_representative
+  have hL := ffOrEquivOn_dqc_dbCoh_perf_representative_tfae
     f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc
     h1 h2 x
   cases equiv
@@ -151,7 +150,7 @@ theorem ffLocus_eq_univ_iff (hS' : IsNoetherianSpace S')
       ffLocus f₁ f₂ equiv K = Set.univ := by
   refine ⟨fun h ↦ Set.eq_univ_of_forall fun p ↦ ?_, fun h ↦ ?_⟩
   · obtain ⟨x, hx⟩ : ∃ x : Representative S', x.Represents p := Quot.exists_rep p
-    exact ⟨x, hx, fibreTransform_dqc_of_dbCoh
+    exact ⟨x, hx, ffOrEquivOn_dqc_fibreTransform_of_dbCoh
       f₁ f₂ hS' hf₁
       hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 x equiv
       (Equivalence.ascent_dbCoh_quasiAffine f₁ f₂ x.hom hS' (isNoetherianSpace_space x) hf₁
@@ -161,7 +160,7 @@ theorem ffLocus_eq_univ_iff (hS' : IsNoetherianSpace S')
       equiv).out 4 1).1
       fun p _ ↦ ?_
     obtain ⟨x, hx, hxK⟩ : p ∈ ffLocus f₁ f₂ equiv K := h ▸ Set.mem_univ p
-    exact ⟨x, hx, fibreTransform_dbCoh_of_dqc
+    exact ⟨x, hx, ffOrEquivOn_dbCoh_fibreTransform_of_dqc
       f₁ f₂ hS' hf₁
       hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 x equiv hxK⟩
 

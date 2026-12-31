@@ -13,7 +13,7 @@ public import SchemeTheory.Varieties.GlobalFunctionsOverField.Defs
 # The local rings and residue fields of a scheme over a field, as algebras over the field
 
 For a scheme $f \colon X \to \operatorname{Spec}(k)$ over a field and a point $x$ of $X$, the
-ring map $k \to \mathcal{O}_{X,x}$ of `AlgebraicGeometry.Scheme.stalkStructureMap` is the map
+ring map $k \to \mathcal{O}_{X,x}$ of `AlgebraicGeometry.fieldToStalk` is the map
 $k \to \Gamma(X, \mathcal{O}_X)$ followed by the germ at $x$, and it makes the residue field
 $\kappa(x)$ a $k$-algebra,
 `AlgebraicGeometry.Scheme.residueFieldAlgebraOfStalkStructureMap`.
@@ -25,7 +25,7 @@ $\kappa(x)$ a $k$-algebra,
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.stalkStructureMap_eq_comp`: the map $k \to \mathcal{O}_{X,x}$ is
+* `AlgebraicGeometry.Scheme.hom_fieldToStalk`: the map $k \to \mathcal{O}_{X,x}$ is
   $k \to \Gamma(X, \mathcal{O}_X)$ followed by the germ at $x$.
 * `AlgebraicGeometry.Scheme.finite_residueField_of_isClosed`: $\kappa(x)$ is finite over $k$ at a
   closed point of a scheme locally of finite type.
@@ -45,15 +45,15 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X
 
 /-- The ring map $k \to \mathcal{O}_{X,x}$ of a scheme over a field $k$ is the map
 $k \to \Gamma(X, \mathcal{O}_X)$ followed by the germ at $x$. -/
-theorem stalkStructureMap_eq_comp :
-    stalkStructureMap k f x =
+theorem hom_fieldToStalk :
+    (fieldToStalk f x).hom =
       (X.presheaf.germ ⊤ x trivial).hom.comp (baseFieldToGlobalFunctions k f) :=
   rfl
 
 /-- The image of $c \in k$ in $\mathcal{O}_{X,x}$ is the germ at $x$ of its image in
 $\Gamma(X, \mathcal{O}_X)$. -/
-theorem stalkStructureMap_apply (c : k) :
-    stalkStructureMap k f x c =
+theorem hom_fieldToStalk_apply (c : k) :
+    (fieldToStalk f x).hom c =
       (X.presheaf.germ ⊤ x trivial).hom (baseFieldToGlobalFunctions k f c) :=
   rfl
 
@@ -67,13 +67,13 @@ theorem finite_residueField_of_isClosed [LocallyOfFiniteType f] (hx : IsClosed {
 
 /-- For a point $x$ of a scheme over a field $k$, the residue field $\kappa(x)$ of the scheme
 at $x$ is the residue field of the local ring $\mathcal{O}_{X,x}$, as $k$-algebras, the local
-ring being a $k$-algebra along `stalkStructureMap`. -/
+ring being a $k$-algebra along `fieldToStalk`. -/
 def residueFieldAlgEquivResidueFieldStalk :
     letI := residueFieldAlgebraOfStalkStructureMap k f x
-    letI := (stalkStructureMap k f x).toAlgebra
+    letI := (fieldToStalk f x).hom.toAlgebra
     X.residueField x ≃ₐ[k] IsLocalRing.ResidueField (X.presheaf.stalk x) :=
   letI := residueFieldAlgebraOfStalkStructureMap k f x
-  letI := (stalkStructureMap k f x).toAlgebra
+  letI := (fieldToStalk f x).hom.toAlgebra
   AlgEquiv.ofRingEquiv (f := RingEquiv.refl _) fun _ ↦ rfl
 
 end AlgebraicGeometry.Scheme

@@ -94,7 +94,7 @@ theorem exists_section_iff_forall_orderAt_nonneg (U : W.Opens) (f : W.GenericFun
     have h := W.componentGenericPoint_specializes x
     by_cases h0 : f (W.componentGenericPoint x) = 0
     · rw [orderAt_eq f h1 _ h, h0, map_zero]
-      rfl
+      exact toAdd_one.ge
     · exact (orderAt_nonneg_iff h1 h h0).2 ⟨W.presheaf.germ U x hx s,
         (W.presheaf.germ_stalkSpecializes_apply hx h s).trans (hs _ (h.mem_open U.isOpen hx))⟩
   · intro hf

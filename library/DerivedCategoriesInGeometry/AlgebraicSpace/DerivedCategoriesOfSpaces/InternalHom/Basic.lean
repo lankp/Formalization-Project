@@ -61,7 +61,7 @@ subsection `sec:prelim_stacks_internal_homs`, over an algebraic space `X`:
   (`lem:internal_hom`): last sentence (Stacks 0A8A,
   `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`): for `E` pseudo-coherent and `L
   ∈ D^+_qc(X)`, `R𝓗om(E, L)` has quasi-coherent cohomology.
-* `DCAG.AlgebraicSpace.sheafHomObj_mem_Dqc_of_perfect`: the perfect case of Stacks 0A8A
+* `DCAG.AlgebraicSpace.dqc_sheafHomObj_of_perf`: the perfect case of Stacks 0A8A
   (`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`): for `E` perfect and `L ∈
   D_qc(X)`, `R𝓗om(E, L)` has quasi-coherent cohomology.
 
@@ -89,7 +89,6 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -200,7 +199,7 @@ theorem sheafHomObj_mem_Dqc_of_isPseudoCoherent
 (`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`): for `E` perfect and `L ∈
 D_qc(X)`,
 `R𝓗om(E, L)` has quasi-coherent cohomology. -/
-theorem sheafHomObj_mem_Dqc_of_perfect {X : AlgebraicSpaces B S hS}
+theorem dqc_sheafHomObj_of_perf {X : AlgebraicSpaces B S hS}
     {E L : D B S hS X} (hE : Perf X E) (hL : Dqc X L) : Dqc X (sheafHomObj E L) :=
   AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom X E L (Or.inr ⟨hE, hL⟩)
 

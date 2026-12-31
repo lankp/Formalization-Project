@@ -41,8 +41,6 @@ to affine algebraic spaces vanish. The proof is an induction over elementary dis
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

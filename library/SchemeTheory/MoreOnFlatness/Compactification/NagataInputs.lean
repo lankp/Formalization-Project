@@ -8,7 +8,6 @@ this library needs.
 module
 
 public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.ConstructionsOfSchemes.RestrictIso
 public import SchemeTheory.Descent.Etale.FpqcDescentApplication.OpenImmersion
 public import SchemeTheory.Divisors.AdmissibleDominating

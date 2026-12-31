@@ -85,7 +85,6 @@ open _root_.DerivedCategory (isZero_iff_forall_isZero_homology)
 attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
   CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

@@ -57,7 +57,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange
 open scoped ZeroObject
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology isTriangulated_dbCoh isTriangulated_dbCohSupported
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -185,7 +184,7 @@ theorem triangEnvelope_singleton_lift_pull_eq_top
     (e : (pull j).obj E.obj ≅ G) :
     (ObjectProperty.singleton (((DbCoh U).lift ((DbCoh X).ι ⋙ pull j)
       (dbCoh_ι_comp_pull_obj hX j hj)).obj E)).triangEnvelope = ⊤ := by
-  have : (DbCoh U).IsClosedUnderIsomorphisms := isClosedUnderIsomorphisms_dbCoh U
+  have : (DbCoh U).IsClosedUnderIsomorphisms := instIsClosedUnderIsomorphismsDbCoh U
   refine triangEnvelope_singleton_eq_top_of_le (DbCoh U) _ (hG.ge.trans ?_)
   rw [triangEnvelope_le_iff, singleton_le_iff]
   exact prop_of_iso _ e (le_triangEnvelope _ _ ((singleton_iff _ _).2 rfl))

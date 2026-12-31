@@ -11,6 +11,7 @@ public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtalePresentation
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.KernelPairRelation
 public import Preliminaries.SitesAndSheaves.Localization.Relocalize
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Restriction of an algebraic space along a change of base scheme
@@ -52,7 +53,8 @@ universe v u
 variable {C : Type u} [Category.{v} C] {X Y : C} (g : X ⟶ Y)
 
 /-- Morphisms from the presheaf of `V` over `X` to the restriction of `G` are morphisms to `G` from
-the presheaf of `V` over `Y`. See also [SGA, 3 I 1.6.1]. -/
+the presheaf of `V` over `Y`. -/
+@[sga "3 I 1.6.1"]
 def restrictYonedaEquiv (V : Over X) (G : (Over Y)ᵒᵖ ⥤ Type v) :
     (yoneda.obj V ⟶ (relocalizeRestrict g).obj G) ≃
       (yoneda.obj ((Over.map g).obj V) ⟶ G) :=

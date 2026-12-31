@@ -43,7 +43,6 @@ open CochainComplex.DerivedExtensionScalars
 open DCAG.AlgebraicSpace DCAG.AlgebraicSpace.DerivedNakayama
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- **Derived fibres at the primes that contain the annihilator**: let `N` be a bounded object of
 `D(R)` with finitely generated cohomology.  At a prime `p` that contains the annihilator of the

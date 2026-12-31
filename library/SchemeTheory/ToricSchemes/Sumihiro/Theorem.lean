@@ -155,8 +155,7 @@ omit [Module.Free ℤ M] [Module.Finite ℤ M] [ModObj (splitTorus k M) X]
 private theorem fst_torusPointSection_genericPoint (t : Multiplicative M →* k) :
     (pullback.fst X.hom (torusMap k M))
       (torusPointSection (X := X) t (genericPoint X.left)) = genericPoint X.left := by
-  rw [← Scheme.Hom.comp_apply, torusPointSection_fst]
-  rfl
+  exact congrArg (fun g : X.left ⟶ X.left ↦ g (genericPoint X.left)) (torusPointSection_fst t)
 
 omit [Module.Free ℤ M] [Module.Finite ℤ M] [LocallyOfFiniteType X.hom] [IsNormal X.left]
   [IsLocallyNoetherian X.left] in
@@ -277,8 +276,7 @@ private theorem stalkMap_torusPointSection_character (t : Multiplicative M →* 
   refine congrArg (X.left.presheaf.germ ⊤ gp trivial) (h2.trans ?_)
   have h5 : X.left.presheaf.map (homOfLE (le_top : (⊤ : X.left.Opens) ≤ ⊤)).op = 𝟙 _ :=
     X.left.presheaf.map_id _
-  rw [h5]
-  rfl
+  exact (ConcreteCategory.congr_hom h5 _).symm
 
 /-- A unit of the local ring at the generic point is a unit rational function. -/
 private theorem exists_unit_genericFunctions_apply {A : Scheme.{u}} [IsIntegral A]
@@ -291,8 +289,7 @@ private theorem exists_unit_genericFunctions_apply {A : Scheme.{u}} [IsIntegral 
     hv.map (A.presheaf.stalkSpecializes (specializes_of_eq (val_genericPoints_eq ζ))).hom
   refine ⟨hg.unit, ?_⟩
   change A.presheaf.stalkSpecializes _ v = v
-  rw [TopCat.Presheaf.stalkSpecializes_refl]
-  rfl
+  exact ConcreteCategory.congr_hom (TopCat.Presheaf.stalkSpecializes_refl _ _) v
 
 omit [IsNormal X.left] in
 /-- **The linearization at a point of the torus**: restricted to `X × {t}`, the factor of the
@@ -341,16 +338,12 @@ theorem exists_unit_forall_translate_eq [IsIntegral (pullback X.hom (torusMap k 
     c W s ζ₀ hW hs ζ₀ hσW
   have e2 := stalkMap_germ_app_eq_genericPullback sec p _ (torusPointSection_fst t)
     (isMaximallyDominating_of_flat _) c W s ζ₀ hW hs ζ₀ hpW
-  rw [genericPullback_id] at e2
   have h4 := congrArg (sec.stalkMap gp).hom key
   rw [map_mul, map_mul, map_pow] at h4
   change sec.stalkMap gp a ^ n * sec.stalkMap gp _ =
     sec.stalkMap gp _ * sec.stalkMap gp _ at h4
-  rw [e1, e2, stalkMap_torusPointSection_character] at h4
-  change ((g : X.left.GenericFunctions) ^ n) ζ₀ *
-    (translation (X := X) t).hom.genericPullback hτ c ζ₀ = _
-  rw [Pi.pow_apply, hg, h4, mul_comm]
-  rfl
+  rw [e1, e2, genericPullback_id, stalkMap_torusPointSection_character] at h4
+  exact (congrArg (· ^ n * _) hg).trans (h4.trans (mul_comm _ _))
 
 /-- **The linearization**: a function `φ` linearizing the divisor on the complement of `B`, for
 which every section of `n D` is a sum of semi-invariant sections of `n D`. -/
@@ -536,9 +529,7 @@ private theorem exists_charts_of_decomposition [X.left.IsSeparated] {n r : ℕ} 
     sum_mem fun _ _ ↦ MvPolynomial.isHomogeneous_X _ _
   let one (i : Fin r) : Σ i : Fin r, s i := ⟨i, 1, hone i⟩
   have hFG (i) : evalRat X.hom hN (F (one i)) = G i := by
-    rw [hF]
-    change ratOfSection (V i) (hgp i) 1 * _ = _
-    rw [map_one, _root_.one_mul]
+    exact (hF _).trans ((congrArg (· * _) (map_one _)).trans (_root_.one_mul _))
   have hchart (i : Fin r) : IsChartForm X.hom hN (V i) (F (one i)) := by
     have : Nontrivial X.left.GenericFunctions := Pi.nontrivial_at
       (⟨genericPoint X.left, Scheme.genericPoint_mem_genericPoints _⟩ : genericPoints X.left)
@@ -548,10 +539,10 @@ private theorem exists_charts_of_decomposition [X.left.IsSeparated] {n r : ℕ} 
   have hsurj (i : Fin r) : Function.Surjective (hchart i).chartHom := by
     refine (hchart i).surjective_chartHom (s i : Set Γ(X.left, V i)) (hgen i) fun b hb ↦
       ⟨1, F ⟨i, b, hb⟩, by rw [one_smul]; exact hFmem _, by rw [pow_one, hFG, hF]⟩
-  refine ⟨N, hN, fun l ↦ l.2.1, fun i ↦ S (one i), hchart, hsurj, fun i j a ha ↦ ?_,
+  exact ⟨N, hN, fun l ↦ l.2.1, fun i ↦ S (one i), hchart, hsurj, fun i j a ha ↦
+    basicOpen_le_of_ratOfSection_mul_eq hn (V i) (V j) (haff i) (hgp i) (hgp j) (G i) (G j)
+      (hord i) (hord j) a ((congrArg _ (hFG j).symm).trans (ha.trans (hFG i))),
     fun l ↦ hcQ l.1 l.2.1⟩
-  exact basicOpen_le_of_ratOfSection_mul_eq hn (V i) (V j) (haff i) (hgp i) (hgp j) (G i) (G j)
-    (hord i) (hord j) a ((congrArg _ (hFG j).symm).trans (ha.trans (hFG i)))
 
 /-- **The coordinates**: finitely many charts of `X` in semi-invariant coordinates. -/
 theorem exists_semiInvariant_charts [IsAlgClosed k]
@@ -693,6 +684,22 @@ theorem exists_torusData (B : X.left.Opens) [Nonempty B]
       g := g
       semi := fun t l ↦ hg t (hN l) (w l) (hcrel hσmax hpmax l) }, rfl⟩
 
+omit [IsNormal X.left] [LocallyOfFiniteType X.hom] [AlgebraicGeometry.IsIntegral X.left]
+  [IsLocallyNoetherian X.left] in
+/-- If sections over an open subset add up to one, then every point of this subset is in the
+nonvanishing locus of one of them. -/
+private theorem exists_mem_basicOpen_of_sum_eq_one {N : Type*} {s : Finset N} {V : X.left.Opens}
+    (a : N → Γ(X.left, V)) (h : ∑ m ∈ s, a m = 1) {x : X.left} (hx : x ∈ V) :
+    ∃ m ∈ s, x ∈ X.left.basicOpen (a m) := by
+  by_contra h0
+  push Not at h0
+  have h2 : X.left.presheaf.germ V x hx (∑ m ∈ s, a m) ∈
+      IsLocalRing.maximalIdeal (X.left.presheaf.stalk x) := by
+    rw [map_sum]
+    exact sum_mem fun m hm hu ↦ h0 m hm ((X.left.mem_basicOpen (a m) x hx).2 hu)
+  rw [h, map_one] at h2
+  exact h2 isUnit_one
+
 omit [LocallyOfFiniteType X.hom] [IsNormal X.left] [IsLocallyNoetherian X.left]
   [ModObj (splitTorus k M) X] [Module.Free ℤ M] [Module.Finite ℤ M] [AddCommGroup M] in
 /-- At each point of a chart, some weight component of the form of the chart does not vanish. -/
@@ -727,17 +734,8 @@ private theorem exists_mem_basicOpen_weightForm [DecidableEq M] {N : Type u}
       rwa [pow_one (evalRat X.hom hN (∑ l ∈ S, MvPolynomial.X l)), map_pow,
         pow_one (evalRat X.hom hN (TorusData.weightForm w S m))] at this
     rw [Finset.sum_congr rfl fun m _ ↦ h2 m, ← map_sum, ← hFw]
-  suffices h : ∃ m ∈ S.image w, x ∈ X.left.basicOpen (a m) by
-    obtain ⟨m, -, hxm⟩ := h
-    exact ⟨m, hmem m, hxm⟩
-  by_contra h0
-  push Not at h0
-  have h2 : X.left.presheaf.germ V x hx (∑ m ∈ S.image w, a m) ∈
-      IsLocalRing.maximalIdeal (X.left.presheaf.stalk x) := by
-    rw [map_sum]
-    exact sum_mem fun m hm hu ↦ h0 m hm ((X.left.mem_basicOpen (a m) x hx).2 hu)
-  rw [hasum, map_one] at h2
-  exact h2 isUnit_one
+  obtain ⟨m, -, hxm⟩ := exists_mem_basicOpen_of_sum_eq_one a hasum hx
+  exact ⟨m, hmem m, hxm⟩
 
 omit [LocallyOfFiniteType X.hom] [IsNormal X.left] [IsLocallyNoetherian X.left]
   [ModObj (splitTorus k M) X] [Module.Free ℤ M] [Module.Finite ℤ M] [AddCommGroup M] in

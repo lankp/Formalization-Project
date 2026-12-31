@@ -39,6 +39,23 @@ universe u
 
 namespace AlgebraicGeometry
 
+/-- A nonempty open subset of an affine space over `K`, with coordinates in `I`, has a point at
+which all but finitely many coordinates vanish. -/
+private theorem exists_finset_forall_mem_basicOpen_X {K I : Type u} [Field K]
+    (V : Opens (PrimeSpectrum (MvPolynomial I K))) {t : PrimeSpectrum (MvPolynomial I K)}
+    (ht : t ∈ V) :
+    ∃ (σ : Finset I) (t' : PrimeSpectrum (MvPolynomial I K)), t' ∈ V ∧
+      ∀ i, t' ∈ PrimeSpectrum.basicOpen (MvPolynomial.X i) → i ∈ σ := by
+  classical
+  obtain ⟨_, ⟨g, rfl⟩, htg, hle⟩ := Opens.isBasis_iff_nbhd.mp isBasis_basic_opens ht
+  let φ : MvPolynomial I K →+* MvPolynomial I K :=
+    (MvPolynomial.aeval fun i ↦ if i ∈ g.vars then MvPolynomial.X i else 0).toRingHom
+  have hφ : φ g = g := aeval_ite_mem_eq_self g subset_rfl
+  refine ⟨g.vars, PrimeSpectrum.comap φ t, hle (show φ g ∉ t.asIdeal from hφ.symm ▸ htg),
+    fun i hi ↦ by_contra fun h ↦ hi ?_⟩
+  change φ (MvPolynomial.X i) ∈ t.asIdeal
+  simp [φ, h]
+
 /-- A scheme `X` over a field is quasi-compact if the base change of its structure morphism to the
 affine space with one coordinate for each affine open of `X` is closed. -/
 private theorem compactSpace_of_affineCoverPolynomial_closed
@@ -47,7 +64,6 @@ private theorem compactSpace_of_affineCoverPolynomial_closed
       (pullback.snd f (Spec.map (CommRingCat.ofHom
         (MvPolynomial.C : K →+* MvPolynomial X.directedAffineCover.I₀ K))))) :
     CompactSpace X := by
-  classical
   let 𝒰 : X.OpenCover := X.directedAffineCover
   have (i : 𝒰.I₀) : IsAffine (𝒰.X i) := i.2
   have (i : 𝒰.I₀) : CompactSpace (𝒰.X i) := Scheme.compactSpace_of_isAffine _
@@ -57,50 +73,23 @@ private theorem compactSpace_of_affineCoverPolynomial_closed
   let Ti (i : 𝒰.I₀) : T.Opens := basicOpen (MvPolynomial.X i)
   let fT : pullback f q ⟶ T := pullback.snd f q
   let p : pullback f q ⟶ X := pullback.fst f q
-  let Z : Set (pullback f q :) :=
-    (⨆ i : 𝒰.I₀, fT ⁻¹ᵁ (Ti i) ⊓ p ⁻¹ᵁ (U i) : (pullback f q).Opens)ᶜ
-  have hZ : IsClosed Z := by
-    simp only [Z, isClosed_compl_iff, Opens.coe_iSup, Opens.coe_inf, Opens.map_coe]
-    exact isOpen_iUnion fun i ↦ (fT.continuous.1 _ (Ti i).2).inter
-      (p.continuous.1 _ (U i).2)
-  let Zc : T.Opens := ⟨(fT '' Z)ᶜ, (hclosed _ hZ).isOpen_compl⟩
+  let V : (pullback f q).Opens := ⨆ i : 𝒰.I₀, fT ⁻¹ᵁ (Ti i) ⊓ p ⁻¹ᵁ (U i)
+  let Zc : T.Opens := ⟨(fT '' (V : Set (pullback f q :))ᶜ)ᶜ,
+    (hclosed _ V.isOpen.isClosed_compl).isOpen_compl⟩
   let ψ : MvPolynomial 𝒰.I₀ K →ₐ[K] K := MvPolynomial.aeval (fun _ ↦ 1)
   let t : T := Spec.map (CommRingCat.ofHom ψ.toRingHom) default
   have ht (i : 𝒰.I₀) : t ∈ Ti i := show ψ (.X i) ≠ 0 by simp [ψ]
-  have htZc : t ∈ Zc := by
-    rintro ⟨z, hz, hzt⟩
-    change z ∉ (⨆ i : 𝒰.I₀, fT ⁻¹ᵁ Ti i ⊓ p ⁻¹ᵁ U i : (pullback f q).Opens) at hz
-    apply hz
-    apply TopologicalSpace.Opens.mem_iSup.mpr
-    refine ⟨𝒰.idx (p z), ?_⟩
-    constructor
-    · change fT z ∈ Ti (𝒰.idx (p z))
-      rw [hzt]
-      exact ht _
-    · simpa [U] using 𝒰.covers (p z)
-  obtain ⟨U', ⟨g, rfl⟩, htU', hU'le⟩ :=
-    Opens.isBasis_iff_nbhd.mp isBasis_basic_opens htZc
-  let σ : Finset 𝒰.I₀ := MvPolynomial.vars g
-  let φ : MvPolynomial 𝒰.I₀ K →+* MvPolynomial 𝒰.I₀ K :=
-    (MvPolynomial.aeval fun i : 𝒰.I₀ ↦ if i ∈ σ then MvPolynomial.X i else 0).toRingHom
-  let t' : T := Spec.map (CommRingCat.ofHom φ) t
-  have ht'g : t' ∈ PrimeSpectrum.basicOpen g :=
-    show φ g ∉ t.asIdeal from
-      (show φ g = g from aeval_ite_mem_eq_self g subset_rfl).symm ▸ htU'
-  have h : t' ∉ fT '' Z := hU'le ht'g
+  have htZc : t ∈ Zc := fun ⟨z, hz, hzt⟩ ↦ hz <| Opens.mem_iSup.mpr
+    ⟨𝒰.idx (p z), show fT z ∈ Ti _ from hzt ▸ ht _, by simpa [U] using 𝒰.covers (p z)⟩
+  obtain ⟨σ, t', ht', hσ⟩ := exists_finset_forall_mem_basicOpen_X Zc htZc
   suffices ⋃ i ∈ σ, (U i).1 = Set.univ from
     ⟨this ▸ Finset.isCompact_biUnion _ fun i _ ↦ isCompact_range (𝒰.f i).continuous⟩
-  rw [Set.iUnion₂_eq_univ_iff]
-  contrapose! h
-  obtain ⟨x, hx⟩ := h
+  refine Set.iUnion₂_eq_univ_iff.mpr fun x ↦ by_contra fun h ↦ ?_
   obtain ⟨z, rfl, hzr⟩ :=
-    Scheme.Pullback.exists_preimage_pullback x t' (Subsingleton.elim (f x) (q t'))
-  suffices ∀ i, t ∈ (Ti i).comap ⟨_, continuous_comap φ⟩ → p z ∉ U i from
-    ⟨z, by simpa [Z, p, fT, hzr]⟩
-  intro i hi₁ hi₂
-  rw [comap_basicOpen, show φ (.X i) = 0 by simpa [φ] using (hx i · hi₂),
-    basicOpen_zero] at hi₁
-  exact hi₁.elim
+    Scheme.Pullback.exists_preimage_pullback (g := q) x t' (Subsingleton.elim (f x) (q t'))
+  refine ht' ⟨z, fun hz ↦ ?_, hzr⟩
+  obtain ⟨i, hi, hi'⟩ := Opens.mem_iSup.mp hz
+  exact h ⟨i, hσ i (hzr ▸ hi), hi'⟩
 
 /-- Let `X` and `Spec K` be in a big fppf site. The affine space over `K` with one coordinate for
 each affine open of `X` is in the site. -/
@@ -113,11 +102,9 @@ theorem affineCoverPolynomial_size_lt (B : BigFppfSite.{u})
   have hWsum : Wsum.size < B.cutoff := by
     apply Scheme.size_sigmaObj_lt B.aleph0_lt_cutoff B.aleph0_lt_cutoff_cof
       (ι := ULift.{u} WalkingPair) (Y := A) (by simp)
-    intro b
-    rcases b with ⟨b⟩
-    cases b with
-    | left => simpa [A] using hX
-    | right => simpa [A] using hK
+    rintro ⟨_ | _⟩
+    · simpa [A] using hX
+    · simpa [A] using hK
   let W : Scheme := X ⨿ Spec (.of K)
   have hW : W.size < B.cutoff := by
     rwa [Scheme.size_congr (coprodIsoSigma X (Spec (.of K)))]
@@ -194,13 +181,8 @@ theorem universallyClosed_of_bounded_closed_baseChanges
     (isProperMap_iff_isClosedMap_and_compact_fibers).2
       ⟨f.continuous, hclosedF, hcompactFiber⟩
   have : QuasiCompact f := ⟨fun _ _ hK ↦ hproper.isCompact_preimage hK⟩
-  have htest : ∀ n : ℕ, IsClosedMap (AffineSpace.map (ULift.{u} (Fin n)) f) := by
-    intro n
-    let Z := AffineSpace (ULift.{u} (Fin n)) Y
-    let proj : Z ⟶ Y := AffineSpace (ULift.{u} (Fin n)) Y ↘ Y
-    have hZ : B.Contains Z := B.contains_affineSpace hY n
-    exact isClosedMap_of_isPullback (AffineSpace.isPullback_map (n := ULift.{u} (Fin n)) f).flip
-      (hclosed Z hZ proj)
-  exact ((universallyClosed_tfae f).out 3 1).mp htest
+  exact ((universallyClosed_tfae f).out 3 1).mp fun n ↦
+    isClosedMap_of_isPullback (AffineSpace.isPullback_map (n := ULift.{u} (Fin n)) f).flip
+      (hclosed _ (B.contains_affineSpace hY n) (AffineSpace (ULift.{u} (Fin n)) Y ↘ Y))
 
 end AlgebraicGeometry

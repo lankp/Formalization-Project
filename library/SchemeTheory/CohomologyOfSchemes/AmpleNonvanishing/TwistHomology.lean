@@ -29,7 +29,6 @@ Let `X` be a scheme and `L` an invertible `𝒪_X`-module.  Then `- ⊗ L` is ex
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open DCAG.Ample
-open DCAG.SheafOfModules.Tensor (sheafTensor)
 
 universe u
 
@@ -37,18 +36,17 @@ namespace DCAG.AmpleNonvanishing
 
 /-- The functor `- ⊗ L` is additive. -/
 instance sheafTensorFlipObj_additive (X : Scheme.{u}) (L : X.Modules) :
-    ((sheafTensor.{u, u, u, u, u} X.toRingedSpace.sheaf).flip.obj L).Additive where
-  map_add := by
-    intro M N f g
-    change ((sheafTensor.{u, u, u, u, u} X.toRingedSpace.sheaf).map (f + g)).app L = _
-    rw [Functor.map_add]
-    rfl
+    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.toRingedSpace.sheaf).flip.obj
+      L).Additive where
+  map_add {_ _ f g} := congrArg (fun φ ↦ φ.app L)
+    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.toRingedSpace.sheaf).map_add
+      (f := f) (g := g))
 
 /-- The functor `- ⊗ L` is exact for an invertible module `L`. -/
 theorem exactFunctor_sheafTensorFlipObj_of_isInvertibleModule (X : Scheme.{u}) (L : X.Modules)
     [IsInvertibleModule X L] :
     exactFunctor _ _
-      ((sheafTensor.{u, u, u, u, u} X.toRingedSpace.sheaf).flip.obj L) :=
+      ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.toRingedSpace.sheaf).flip.obj L) :=
   DCAG.SheafOfModules.exactFunctor_sheafTensorFlip_of_isFlat _ L
     (isFlat_of_isInvertibleModule X L)
 
@@ -56,15 +54,17 @@ theorem exactFunctor_sheafTensorFlipObj_of_isInvertibleModule (X : Scheme.{u}) (
 def termwiseTwistHomologyIso (X : Scheme.{u}) (L : X.Modules) [IsInvertibleModule X L]
     (K : DCAG.Duality.TensorComplex X) (p : ℤ) :
     (termwiseTwist X L K).homology p ≅
-      ((sheafTensor.{u, u, u, u, u} X.toRingedSpace.sheaf).obj
+      ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.toRingedSpace.sheaf).obj
         (K.homology p)).obj L :=
   letI hex := exactFunctor_sheafTensorFlipObj_of_isInvertibleModule X L
   letI : PreservesFiniteLimits
-      ((sheafTensor.{u, u, u, u, u} X.toRingedSpace.sheaf).flip.obj L) := hex.1
+      ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.toRingedSpace.sheaf).flip.obj
+        L) := hex.1
   letI : PreservesFiniteColimits
-      ((sheafTensor.{u, u, u, u, u} X.toRingedSpace.sheaf).flip.obj L) := hex.2
+      ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.toRingedSpace.sheaf).flip.obj
+        L) := hex.2
   (DCAG.DerivedCategoryHomology.mapHomologicalComplexHomologyIso
-    ((sheafTensor.{u, u, u, u, u} X.toRingedSpace.sheaf).flip.obj L)
+    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.toRingedSpace.sheaf).flip.obj L)
     (ComplexShape.up ℤ) p).app K
 
 end DCAG.AmpleNonvanishing

@@ -27,7 +27,6 @@ public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
 import Preliminaries.CohomologyOfSheaves.RestrictExact
 import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
 import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.PullbackOnRingedSpaces
-import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 
 /-!
 # Coherent modules on a regular scheme are perfect

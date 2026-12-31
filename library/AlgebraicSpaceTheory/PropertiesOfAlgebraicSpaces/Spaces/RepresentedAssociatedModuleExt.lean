@@ -76,8 +76,6 @@ the Zariski site, and the unit is an isomorphism at quasi-coherent modules.
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe w w' u
 
 namespace AlgebraicGeometry.Space

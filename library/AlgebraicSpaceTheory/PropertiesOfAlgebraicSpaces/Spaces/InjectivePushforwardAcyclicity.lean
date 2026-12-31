@@ -44,8 +44,6 @@ Let `f : X ⟶ Y` be a morphism of algebraic spaces and `I` an injective `𝒪_X
 open CategoryTheory CategoryTheory.Limits
 open DCAG.Topos.AbelianPushforward
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

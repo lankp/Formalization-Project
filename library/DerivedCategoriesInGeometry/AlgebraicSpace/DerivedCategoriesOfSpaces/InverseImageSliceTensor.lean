@@ -49,7 +49,6 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
   (f : X ⟶ Y)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
 /-- The tensor bifunctor of sheaves of modules on a slice of the inverse-image ringed site is

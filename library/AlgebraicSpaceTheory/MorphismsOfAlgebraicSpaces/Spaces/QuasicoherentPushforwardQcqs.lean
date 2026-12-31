@@ -42,8 +42,6 @@ quasi-coherence (Stacks 03M9).
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

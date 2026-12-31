@@ -149,12 +149,7 @@ variable {Z X : Scheme.{u}} (f : Z ⟶ X)
   (H : SheafOfModules.{u} (structureRingSheaf X.toRingedSpace))
 
 /-- **The restriction of the projection-formula map to an open on which the module on the target
-agrees with one at which the map is already invertible is invertible.**  This is
-`DCAG.AffineProjectionFormula.isIso_openRestrictHom_projectionFormulaMap` with the comparison
-module arbitrary: the three transports along
-`DCAG.AffineProjectionFormula.isIso_pullback_projectionFormulaMap_congr` never used that it was
-a finite biproduct of copies of `𝒪_X`, only that the projection-formula map was invertible
-there. -/
+agrees with one at which the map is already invertible is invertible.** -/
 theorem isIso_openRestrictHom_projectionFormulaMap_of_isIso (V : X.Opens)
     (E : SheafOfModules.{u} (structureRingSheaf X.toRingedSpace))
     (hE : IsIso (projectionFormulaMap f.toLRSHom.toShHom G E))

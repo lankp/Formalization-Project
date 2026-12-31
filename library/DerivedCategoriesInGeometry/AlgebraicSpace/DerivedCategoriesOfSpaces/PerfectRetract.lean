@@ -41,8 +41,6 @@ public import Preliminaries.DerivedCategories.LocallySmallCompactEnvelope
 open CategoryTheory CategoryTheory.Limits
 open scoped ZeroObject
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

@@ -14,7 +14,6 @@ import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
 import Preliminaries.MoreOnAlgebra.FiniteTorDimension
 import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
 import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.MoreOnAlgebra.BaseChange
 import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -182,7 +181,6 @@ end TrivialRecollement
 section D
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

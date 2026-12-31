@@ -159,8 +159,6 @@ attribute [local instance] isTriangulated_qcohDerived
 
 section NotIsZero
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 /-- Let `X` be a Noetherian algebraic space and `T ⊆ |X|` a nonempty closed subset.  Then
 `D_{qc,T}(X)` is not zero: it contains a perfect object supported at a closed point of `T`. -/
 theorem exists_dqcZ_not_isZero (hX : IsNoetherianSpace X) {T : Set (points B S hS X.1)}

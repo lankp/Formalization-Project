@@ -9,7 +9,6 @@ public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -94,7 +93,6 @@ namespace DCAG.AlgebraicSpace.Affine
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] isGrothendieckAbelian_modules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (U : BigFppfOver B S hS)
@@ -156,7 +154,7 @@ def globalSections :
 instance additive_globalSections : (globalSections U f).Additive where
   map_add :=
     (congrArg (sections U).map (modulePushforward_additive B S hS f).map_add).trans
-      (additive_sections U).map_add
+      (instAdditiveSections U).map_add
 
 /-- The functor `RΓ(Y, -) : D(Y) ⥤ D(A)` for a morphism `f : Y ⟶ X` to an affine scheme with ring of
 global functions `A`: the right derived functor of `Γ(Y, -)`. -/

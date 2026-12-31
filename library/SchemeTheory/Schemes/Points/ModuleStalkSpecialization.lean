@@ -367,6 +367,33 @@ theorem stalkSpecializesₗ_germ (F : X.Modules) {U : X.Opens} {x y : X} (hx : x
       = F.presheaf.germ U y (h.mem_open U.isOpen hx) s :=
   germ_stalkSpecializes_apply F hx h s
 
+/-- On an affine open the prime ideal of a generization is contained in that of the point. -/
+private theorem primeIdealOf_le_of_specializes {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
+    {x y : X} (hx : x ∈ U) (hy : y ∈ U) (h : y ⤳ x) :
+    (hU.primeIdealOf ⟨y, hy⟩).asIdeal ≤ (hU.primeIdealOf ⟨x, hx⟩).asIdeal :=
+  (PrimeSpectrum.le_iff_specializes _ _).mpr <|
+    ((subtype_specializes_iff (⟨y, hy⟩ : U) ⟨x, hx⟩).mpr h).map
+      (Scheme.homeoOfIso hU.isoSpec).continuous
+
+/-- Let `q ≤ p` be primes of `R`, and `A` and `B` the localizations of `R` at `p` and `q`. If
+`f : M → P` is a localization at `p`, `g : P → Q` is `A`-linear and `g ∘ f` is a localization at
+`q`, then `g` is a localization at the prime of `A` under the maximal ideal of `B`. -/
+private theorem isLocalizedModule_atPrime_under_maximalIdeal {R A M P Q : Type*} [CommRing R]
+    [CommRing A] [Algebra R A] {p q : Ideal R} [p.IsPrime] [q.IsPrime] (hqp : q ≤ p)
+    [IsLocalization.AtPrime A p] (B : Type*) [CommRing B] [IsLocalRing B] [Algebra R B]
+    [IsLocalization.AtPrime B q] [Algebra A B] [IsScalarTower R A B] [AddCommGroup M] [Module R M]
+    [AddCommGroup P] [Module R P] [Module A P] [IsScalarTower R A P] [AddCommGroup Q] [Module R Q]
+    [Module A Q] [IsScalarTower R A Q] {f : M →ₗ[R] P} (hf : IsLocalizedModule p.primeCompl f)
+    (g : P →ₗ[A] Q) (hg : IsLocalizedModule q.primeCompl (g.restrictScalars R ∘ₗ f)) :
+    IsLocalizedModule.AtPrime ((IsLocalRing.maximalIdeal B).under A) g := by
+  have : (q.map (algebraMap R A)).IsPrime := StalkSpecialization.isPrime_map_of_le hqp _
+  have : IsLocalization.AtPrime B (q.map (algebraMap R A)) :=
+    StalkSpecialization.isLocalization_atPrime_map_of_le hqp A B
+  exact isLocalizedModule_atPrime_of_eq
+    (IsLocalization.AtPrime.under_maximalIdeal B (q.map (algebraMap R A))).symm
+    (isLocalizedModule_atPrime_map_of_submonoid_le (N := p.primeCompl)
+      (fun _ ha hqa ↦ ha (hqp hqa)) A f g)
+
 /-- For a quasi-coherent module `F` and `y ⤳ x`, the map `F_x ⟶ F_y` is the localization of the
 `𝒪_{X,x}`-module `F_x` at the inverse image of the maximal ideal of `𝒪_{X,y}`. -/
 theorem isLocalizedModule_atPrime_stalkSpecializes (F : X.Modules) [F.IsQuasicoherent]
@@ -390,16 +417,10 @@ theorem isLocalizedModule_atPrime_stalkSpecializes (F : X.Modules) [F.IsQuasicoh
   let : Algebra Γ(X, U) (X.presheaf.stalk y) := (X.presheaf.germ U y hyU).hom.toAlgebra
   let := sectionsStalkModule F hxU
   let := sectionsStalkModule F hyU
-  let pp : Ideal Γ(X, U) := (hU.primeIdealOf ⟨x, hxU⟩).asIdeal
-  let qq : Ideal Γ(X, U) := (hU.primeIdealOf ⟨y, hyU⟩).asIdeal
-  have : pp.IsPrime := (hU.primeIdealOf ⟨x, hxU⟩).isPrime
-  have : qq.IsPrime := (hU.primeIdealOf ⟨y, hyU⟩).isPrime
-  have hlocx : IsLocalization.AtPrime (X.presheaf.stalk x) pp := hU.isLocalization_stalk _
-  have hlocy : IsLocalization.AtPrime (X.presheaf.stalk y) qq := hU.isLocalization_stalk _
-  have hqp : qq ≤ pp := (PrimeSpectrum.le_iff_specializes _ _).mpr (by
-    change (Scheme.homeoOfIso hU.isoSpec) ⟨y, hyU⟩ ⤳ (Scheme.homeoOfIso hU.isoSpec) ⟨x, hxU⟩
-    exact ((subtype_specializes_iff (⟨y, hyU⟩ : U) ⟨x, hxU⟩).mpr h).map
-      (Scheme.homeoOfIso hU.isoSpec).continuous)
+  have : IsLocalization.AtPrime (X.presheaf.stalk x) (hU.primeIdealOf ⟨x, hxU⟩).asIdeal :=
+    hU.isLocalization_stalk _
+  have : IsLocalization.AtPrime (X.presheaf.stalk y) (hU.primeIdealOf ⟨y, hyU⟩).asIdeal :=
+    hU.isLocalization_stalk _
   have : IsScalarTower Γ(X, U) (X.presheaf.stalk x) (X.presheaf.stalk y) :=
     IsScalarTower.of_algebraMap_eq'
       (RingHom.ext fun r ↦ (ringGerm_stalkSpecializes_apply hxU h r).symm)
@@ -407,24 +428,10 @@ theorem isLocalizedModule_atPrime_stalkSpecializes (F : X.Modules) [F.IsQuasicoh
     isScalarTower_sectionsStalk F hxU
   have : IsScalarTower Γ(X, U) (X.presheaf.stalk x) (F.presheaf.stalk y) :=
     isScalarTower_stalkSpecializes F hxU h
-  have hf : IsLocalizedModule pp.primeCompl (germₗ F hxU) := isLocalizedModule_germₗ F hU hxU
   have hcomp : (stalkSpecializesₗ F h).restrictScalars Γ(X, U) ∘ₗ germₗ F hxU = germₗ F hyU :=
     LinearMap.ext fun s ↦ germ_stalkSpecializes_apply F hxU h s
-  have hg : IsLocalizedModule qq.primeCompl
-      ((stalkSpecializesₗ F h).restrictScalars Γ(X, U) ∘ₗ germₗ F hxU) := by
-    rw [hcomp]
-    exact isLocalizedModule_germₗ F hU hyU
-  have hprime : (Ideal.map (algebraMap Γ(X, U) (X.presheaf.stalk x)) qq).IsPrime :=
-    StalkSpecialization.isPrime_map_of_le hqp _
-  have hring : IsLocalization.AtPrime (X.presheaf.stalk y)
-      (Ideal.map (algebraMap Γ(X, U) (X.presheaf.stalk x)) qq) :=
-    StalkSpecialization.isLocalization_atPrime_map_of_le hqp
-      (X.presheaf.stalk x) (X.presheaf.stalk y)
-  exact isLocalizedModule_atPrime_of_eq
-    (IsLocalization.AtPrime.under_maximalIdeal (X.presheaf.stalk y)
-      (Ideal.map (algebraMap Γ(X, U) (X.presheaf.stalk x)) qq)).symm
-    (isLocalizedModule_atPrime_map_of_submonoid_le (N := pp.primeCompl)
-      (fun _ ha hqa ↦ ha (hqp hqa)) (X.presheaf.stalk x) (germₗ F hxU)
-      (stalkSpecializesₗ F h))
+  exact isLocalizedModule_atPrime_under_maximalIdeal (primeIdealOf_le_of_specializes hU hxU hyU h)
+    (X.presheaf.stalk y) (isLocalizedModule_germₗ F hU hxU) (stalkSpecializesₗ F h)
+    (hcomp ▸ isLocalizedModule_germₗ F hU hyU)
 
 end DCAG.ModuleStalkSpecialization

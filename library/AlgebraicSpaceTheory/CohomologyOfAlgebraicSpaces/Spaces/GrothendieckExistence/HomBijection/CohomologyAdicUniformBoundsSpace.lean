@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/GrothendieckExistence/HomBijection/CohomologyAdicUniformBoundsSpace.lean
+StacksFrontier/AlgebraicGeometry/Spaces/GrothendieckExistence/HomBijection/
+CohomologyAdicUniformBoundsSpace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
 this library needs; names of modules, docstrings.
@@ -44,7 +45,6 @@ namespace AlgebraicGeometry.Space
 open CategoryTheory.Limits DCAG.Cohomology.SiteModules
 open scoped IsMulCommutative
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] hasInjectiveResolutions_modules HasDerivedCategory.standard
 
 section Tower

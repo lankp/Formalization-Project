@@ -138,6 +138,36 @@ theorem Ideal.Fiber.exists_finite_aeval_one_tmul {R S : Type*} [CommRing R] [Com
   obtain ⟨y, σ, -, h⟩ := Ideal.Fiber.exists_algEquiv_comp_eq_aeval_one_tmul p φ
   exact ⟨y, h ▸ hfin.comp (RingHom.Finite.of_surjective _ σ.surjective)⟩
 
+private theorem Algebra.WeaklyQuasiFiniteAt.of_finite_baseChange_aux {A B C K : Type*} [CommRing A]
+    [CommRing B] [CommRing C] [CommRing K] [Algebra A B] [Algebra B C] [Algebra A C]
+    [IsScalarTower A B C] [Algebra A K]
+    (h : (Algebra.TensorProduct.map (AlgHom.id K K) (IsScalarTower.toAlgHom A B C)).Finite)
+    {q : Ideal C} [q.IsPrime] (θ : K →ₐ[A] (q.under B).ResidueField) :
+    let p := q.under B
+    Module.Finite p.ResidueField (p.Fiber C) := by
+  intro p
+  let := (Algebra.TensorProduct.map (AlgHom.id K K) (IsScalarTower.toAlgHom A B C)).toAlgebra
+  have : Module.Finite (K ⊗[A] B) (K ⊗[A] C) := h
+  let := (Algebra.TensorProduct.lift θ (IsScalarTower.toAlgHom A B p.ResidueField)
+    fun _ _ ↦ .all _ _).toAlgebra
+  let ψ : K ⊗[A] C →ₐ[A] p.Fiber C := Algebra.TensorProduct.lift
+    (((Algebra.TensorProduct.includeLeft : p.ResidueField →ₐ[B] p.Fiber C).restrictScalars
+      A).comp θ) (Algebra.TensorProduct.includeRight.restrictScalars A) fun _ _ ↦ .all _ _
+  let ψ' : K ⊗[A] C →ₐ[K ⊗[A] B] p.Fiber C := { ψ.toRingHom with
+    commutes' := fun x ↦ by
+      induction x using TensorProduct.inductionOn with
+      | tmul a b => simp [ψ, RingHom.algebraMap_toAlgebra]
+      | add x y hx hy => simp_all [map_add] }
+  let χ : p.ResidueField ⊗[K ⊗[A] B] (K ⊗[A] C) →ₐ[p.ResidueField] p.Fiber C :=
+    Algebra.TensorProduct.lift (Algebra.ofId _ _) ψ' fun _ _ ↦ .all _ _
+  refine Module.Finite.of_surjective χ.toLinearMap fun x ↦ ?_
+  induction x using TensorProduct.inductionOn with
+  | tmul a c => exact ⟨a ⊗ₜ (1 ⊗ₜ c), by simp [χ, ψ', ψ]⟩
+  | add x y hx hy =>
+    obtain ⟨x, rfl⟩ := hx
+    obtain ⟨y, rfl⟩ := hy
+    exact ⟨x + y, map_add _ _ _⟩
+
 /-- Let `A → B → C` and `A → K` be ring maps such that `K ⊗_A C` is finite over `K ⊗_A B`. Let `𝔮`
 be a prime of `C` over the prime `𝔭` of `B` such that `A → κ(𝔭)` factors through `K`. Then `C` is
 quasi-finite over `B` at `𝔮`. -/
@@ -149,28 +179,8 @@ theorem Algebra.WeaklyQuasiFiniteAt.of_finite_baseChange {A B C K : Type*} [Comm
     Algebra.WeaklyQuasiFiniteAt B q := by
   set p := q.under B
   have : q.LiesOver p := ⟨rfl⟩
-  have : Module.Finite p.ResidueField (p.Fiber C) := by
-    let := (Algebra.TensorProduct.map (AlgHom.id K K) (IsScalarTower.toAlgHom A B C)).toAlgebra
-    have : Module.Finite (K ⊗[A] B) (K ⊗[A] C) := h
-    let := (Algebra.TensorProduct.lift θ (IsScalarTower.toAlgHom A B p.ResidueField)
-      fun _ _ ↦ .all _ _).toAlgebra
-    let ψ : K ⊗[A] C →ₐ[A] p.Fiber C := Algebra.TensorProduct.lift
-      (((Algebra.TensorProduct.includeLeft : p.ResidueField →ₐ[B] p.Fiber C).restrictScalars
-        A).comp θ) (Algebra.TensorProduct.includeRight.restrictScalars A) fun _ _ ↦ .all _ _
-    let ψ' : K ⊗[A] C →ₐ[K ⊗[A] B] p.Fiber C := { ψ.toRingHom with
-      commutes' := fun x ↦ by
-        induction x using TensorProduct.inductionOn with
-        | tmul a b => simp [ψ, RingHom.algebraMap_toAlgebra]
-        | add x y hx hy => simp_all [map_add] }
-    let χ : p.ResidueField ⊗[K ⊗[A] B] (K ⊗[A] C) →ₐ[p.ResidueField] p.Fiber C :=
-      Algebra.TensorProduct.lift (Algebra.ofId _ _) ψ' fun _ _ ↦ .all _ _
-    refine Module.Finite.of_surjective χ.toLinearMap fun x ↦ ?_
-    induction x using TensorProduct.inductionOn with
-    | tmul a c => exact ⟨a ⊗ₜ (1 ⊗ₜ c), by simp [χ, ψ', ψ]⟩
-    | add x y hx hy =>
-      obtain ⟨x, rfl⟩ := hx
-      obtain ⟨y, rfl⟩ := hy
-      exact ⟨x + y, map_add _ _ _⟩
+  have : Module.Finite p.ResidueField (p.Fiber C) :=
+    Algebra.WeaklyQuasiFiniteAt.of_finite_baseChange_aux h θ
   let h : p.Fiber C →ₐ[B] q.ResidueField :=
     Algebra.TensorProduct.lift (Ideal.ResidueField.mapₐ p q (Algebra.ofId B C) rfl)
       (IsScalarTower.toAlgHom B C _) fun _ _ ↦ .all _ _

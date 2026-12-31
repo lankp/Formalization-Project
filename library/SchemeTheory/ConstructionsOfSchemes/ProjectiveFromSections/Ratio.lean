@@ -7,6 +7,7 @@ this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.ModuleSectionExtension.Localization
 public import SchemeTheory.PropertiesOfSchemes.NonvanishingSpelling.Trivialize
 public import SchemeTheory.PropertiesOfSchemes.SectionProduct.Basic
 import Preliminaries.Tags.EgaSgaAttribute
@@ -47,6 +48,7 @@ the `sᵢ` generate `L`.
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace Opposite
+open DCAG.ModuleSectionExtension (resR)
 open DCAG.ModuleStalk
 
 universe u
@@ -59,16 +61,12 @@ variable {X : Scheme.{u}} {L : X.Modules}
 abbrev resM {W W' : X.Opens} (h : W' ≤ W) (u : Γ(L, W)) : Γ(L, W') :=
   L.presheaf.map (homOfLE h).op u
 
-/-- Restriction of a section of the structure sheaf to a smaller open. -/
-abbrev resO {W W' : X.Opens} (h : W' ≤ W) (a : Γ(X, W)) : Γ(X, W') :=
-  X.presheaf.map (homOfLE h).op a
-
 /-- Restriction of a global section of an `𝒪_X`-module. -/
 abbrev resT (W : X.Opens) (s : Γ(L, ⊤)) : Γ(L, W) := resM (le_top : W ≤ ⊤) s
 
 /-- Restriction of a scalar multiple is the multiple by the restricted scalar. -/
 theorem resM_smul {W W' : X.Opens} (h : W' ≤ W) (a : Γ(X, W)) (u : Γ(L, W)) :
-    resM h (a • u) = resO h a • resM h u :=
+    resM h (a • u) = resR h a • resM h u :=
   L.val.map_smul (homOfLE h).op a u
 
 /-- Restricting the restriction of a global section is its restriction to the smaller open. -/
@@ -126,7 +124,7 @@ theorem ratio_smul (s : ι → Γ(L, ⊤)) (i k : ι) :
 
 /-- On every open where `sᵢ` does not vanish, `(sₖ / sᵢ) · sᵢ = sₖ`. -/
 theorem resO_ratio_smul (s : ι → Γ(L, ⊤)) {i : ι} {W : X.Opens} (hi : W ≤ nvCover s i) (k : ι) :
-    resO hi (ratio s i k) • resT W (s i) = resT W (s k) := by
+    resR hi (ratio s i k) • resT W (s i) = resT W (s k) := by
   have h := congrArg (resM hi) (ratio_smul s i k)
   rwa [resM_smul, resM_resT, resM_resT] at h
 
@@ -138,14 +136,14 @@ theorem resO_ratio_smul (s : ι → Γ(L, ⊤)) {i : ι} {W : X.Opens} (hi : W �
 `sⱼ` vanishes. -/
 theorem ratio_cocycle (s : ι → Γ(L, ⊤)) {i j : ι} {W : X.Opens} (hi : W ≤ nvCover s i)
     (hj : W ≤ nvCover s j) (k : ι) :
-    resO hi (ratio s i k) = resO hi (ratio s i j) * resO hj (ratio s j k) := by
+    resR hi (ratio s i k) = resR hi (ratio s i j) * resR hj (ratio s j k) := by
   refine eq_of_smul_eq_smul (s i) hi ?_
   rw [resO_ratio_smul s hi k, mul_comm, mul_smul, resO_ratio_smul s hi j, resO_ratio_smul s hj k]
 
 /-- On every open where neither `sᵢ` nor `sⱼ` vanishes, `(sⱼ / sᵢ) · (sᵢ / sⱼ) = 1`. -/
 theorem resO_ratio_mul_resO_ratio (s : ι → Γ(L, ⊤)) {i j : ι} {W : X.Opens}
     (hi : W ≤ nvCover s i) (hj : W ≤ nvCover s j) :
-    resO hi (ratio s i j) * resO hj (ratio s j i) = 1 := by
+    resR hi (ratio s i j) * resR hj (ratio s j i) = 1 := by
   rw [← ratio_cocycle s hi hj i, ratio_self]
   exact map_one (X.presheaf.map (homOfLE hi).op).hom
 

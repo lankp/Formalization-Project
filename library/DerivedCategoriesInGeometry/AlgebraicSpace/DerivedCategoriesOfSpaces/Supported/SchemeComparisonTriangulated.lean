@@ -31,7 +31,7 @@ generators of the two forms of [GL26, Example 2.2],
 
 ## Main results
 
-* `DCAG.AlgebraicSpace.isTriangulated_quasiCoherentSupportedEquivalence`: the equivalence
+* `DCAG.AlgebraicSpace.instIsTriangulatedQuasiCoherentSupportedEquivalence`: the equivalence
   is triangulated.
 * `DCAG.AlgebraicSpace.isZeroDetecting_quasiCoherentSupportedEquivalence_functor_obj_iff`,
   `triangEnvelope_quasiCoherentSupportedEquivalence_functor_obj_eq_isCompactObject_iff`:
@@ -67,7 +67,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppf
 
 /-- `D_{qc,W}(h_T)` is a triangulated subcategory of `D_qc(h_T)`.  This is the instance for an
 algebraic space `X`, stated for `X = h_T`, for which instance search does not find it. -/
-instance isTriangulated_quasicoherentDerivedSupportedOn_representedSpace
+instance instIsTriangulatedQuasicoherentDerivedSupportedOnRepresentedSpace
     (W : Set (points B S hS (representedSpace T).1)) :
     (quasicoherentDerivedSupportedOn (representedSpace T) W).IsTriangulated :=
   have h (X : AlgebraicSpaces B S hS) (W : Set (points B S hS X.1)) :
@@ -89,7 +89,7 @@ noncomputable instance instCommShiftιCompRepresentedDerivedAssociatedModule :
 
 /-- The restriction of `ε^*` to `D_{QCoh,Z}(𝒪_T)` is triangulated, as `ε^*` and the inclusion
 are. -/
-instance isTriangulated_ιCompRepresentedDerivedAssociatedModule :
+instance instIsTriangulatedΙCompRepresentedDerivedAssociatedModule :
     ((DCAG.Duality.quasiCoherentSupported ((BigFppfOver.toScheme B S hS).obj T) Z).ι ⋙
       representedDerivedAssociatedModule B S hS T).IsTriangulated :=
   let i : DCAG.Duality.QuasiCoherentSupportedDerivedCategory _ Z ⥤
@@ -109,7 +109,7 @@ noncomputable instance instCommShiftQuasiCoherentSupportedEquivalenceFunctor :
 
 /-- The identification of the functor of `quasiCoherentSupportedEquivalence` with `ε^*` on
 underlying objects is compatible with the shifts. -/
-instance commShift_quasiCoherentSupportedEquivalenceFunctorCompιIso_hom :
+instance instCommShiftQuasiCoherentSupportedEquivalenceFunctorCompιIsoHom :
     NatTrans.CommShift (quasiCoherentSupportedEquivalenceFunctorCompιIso T Z).hom ℤ :=
   Functor.CommShift.ofComp_compatibility _ ℤ
 
@@ -120,7 +120,7 @@ noncomputable instance instCommShiftQuasiCoherentSupportedEquivalenceInverse :
   (quasiCoherentSupportedEquivalence T Z).commShiftInverse ℤ
 
 /-- The unit and the counit of `quasiCoherentSupportedEquivalence` commute with the shifts. -/
-instance commShift_quasiCoherentSupportedEquivalence :
+instance instCommShiftQuasiCoherentSupportedEquivalence :
     (quasiCoherentSupportedEquivalence T Z).CommShift ℤ :=
   (quasiCoherentSupportedEquivalence T Z).commShift_of_functor ℤ
 
@@ -128,7 +128,7 @@ instance commShift_quasiCoherentSupportedEquivalence :
 of `D_{QCoh,Z}(𝒪_T)` is distinguished if and only if its image is.  On underlying objects the
 functor is `ε^*`, which is triangulated (AxiomMath's
 `isTriangulated_representedDerivedAssociatedModule`). -/
-instance isTriangulated_quasiCoherentSupportedEquivalence :
+instance instIsTriangulatedQuasiCoherentSupportedEquivalence :
     (quasiCoherentSupportedEquivalence T Z).IsTriangulated :=
   .mk' _ <| (Functor.isTriangulated_iff_comp_right
     (quasiCoherentSupportedEquivalenceFunctorCompιIso T Z)).2 inferInstance

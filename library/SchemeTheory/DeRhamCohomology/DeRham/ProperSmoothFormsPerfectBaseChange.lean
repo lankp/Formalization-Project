@@ -22,65 +22,19 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Prop
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.VectorBundleComparison
 
 /-!
-# The relative differential forms of a smooth morphism
-
-Let `f : X ⟶ S` be a smooth morphism of schemes. The sheaf `Ω^p_{X/S}` of relative differential
-`p`-forms is the degree-`p` exterior power of `Ω_{X/S}`, which is finite locally free by
-[Stacks, Tag 02G1]. This file proves that every exterior power of a finite locally free sheaf of
-modules is again finite locally free, and reads off the properties of `Ω^p_{X/S}` that the
-proofs of [Stacks, Tag 0FM0] use: finite local freeness, finite presentation, flatness over
-`S`, perfectness of `Ω^p_{X/S}` placed in degree zero as an object of `D(𝒪_X)`, and the vanishing
-of the forms of high degree over a quasi-compact open.
+# Exterior powers of a finite locally free sheaf of modules
 
 ## Main results
 
-* `AlgebraicGeometry.ProperSmoothDeRham.isFiniteLocallyFree_exteriorPower`: on any site, every
-  exterior power of a finite locally free sheaf of modules is finite locally free. This is
-  clause (6) of [Stacks, Tag 01CK] for the exterior power in the finite locally free case;
-  `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFreeOfRank_exteriorPower` is the version
-  that tracks the rank and therefore needs the rank to be constant, which it need not be for an
-  unranked finite locally free sheaf.
-
-The four assertions of [Stacks, Tag 0FM0] are
-`AlgebraicGeometry.ProperSmoothDeRham.isPerfect_derivedPushforward_forms` and
-`AlgebraicGeometry.ProperSmoothDeRham.isIso_derivedBaseChangeMap_forms` for `Rf_*Ω^p_{X/S}`,
-and `AlgebraicGeometry.ProperSmoothDeRham.isPerfect_derivedPushforward_deRhamComplex` and
-`AlgebraicGeometry.ProperSmoothDeRham.isIso_derivedBaseChangeMap_deRhamComplex` for
-`Rf_*Ω^•_{X/S}`.
-
-## Implementation notes
-
-**The exterior power of a finite locally free sheaf.** The proof is the proof of
-`DCAG.SheafOfModules.isFiniteLocallyFreeOfRank_exteriorPower` with the rank bookkeeping
-deleted. Finite local freeness of `F` gives local generators data `q` whose projections
-`free (γ i) ⟶ F|_{X i}` are invertible with `γ i` finite; the composite of
-`DCAG.SheafOfModules.exteriorPowerOverIso` — which passes from the exterior power computed on
-the site to the one computed on the slice site over `X i` — with
-`DCAG.SheafOfModules.exteriorPowerFreeIsoOfIsoAnyIndex` — which computes the exterior power of
-a free sheaf on an arbitrary index type, well-ordered here to supply the linear order Mathlib's
-exterior basis needs — trivialises `⋀ⁿ F` over `X i` on the `n`-element subsets of `γ i`, of
-which there are finitely many. That trivialisation is turned back into generators by
-`SheafOfModules.GeneratingSections.ofEpi` of the canonical basis of the free sheaf, exactly as
-`AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_iff` does for a single open.
-
-**The two copies of finite local freeness.** The statement is at
-`AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree`, the class carrying [Stacks, Tag 01C6]
-(2), which is the one [Stacks, Tag 02G1] concludes. The finite-presentation and perfectness
-results consume the other copy, `DCAG.FiniteLocallyFree.IsFiniteLocallyFree`; the two are
-crossed by `DCAG.StalkFreeBridge.finiteLocallyFree_isFiniteLocallyFree`.
-
-**Flatness over the base.** `Ω^p_{X/S}` is finite locally free over `𝒪_X` and `𝒪_X` is flat
-over `𝒪_S` because `f` is flat ([Stacks, Tag 02N3], and a smooth morphism is flat), so the
-stalks of `Ω^p_{X/S}` are flat over the stalks of `𝒪_S`. That composition is
-`AlgebraicGeometry.VectorBundleCodimensionOne.isFlatOver_of_isFiniteLocallyFree`.
+* `AlgebraicGeometry.ProperSmoothDeRham.exists_exteriorPower_over_iso_free`: a trivialising covering
+  of a finite locally free sheaf of modules trivialises its exterior powers.
+* `AlgebraicGeometry.ProperSmoothDeRham.isFiniteLocallyFree_exteriorPower` and
+  `AlgebraicGeometry.ProperSmoothDeRham.isFiniteLocallyFree_exteriorPower_scheme`: every exterior
+  power of a finite locally free sheaf of modules is finite locally free.
 
 ## References
 
-* [Stacks Project, Tag 0FM0](https://stacks.math.columbia.edu/tag/0FM0)
-* [Stacks Project, Tag 02G1](https://stacks.math.columbia.edu/tag/02G1)
-* [Stacks Project, Tag 01C6](https://stacks.math.columbia.edu/tag/01C6)
 * [Stacks Project, Tag 01CK](https://stacks.math.columbia.edu/tag/01CK)
-* [Stacks Project, Tag 05P2](https://stacks.math.columbia.edu/tag/05P2)
 -/
 
 @[expose] public noncomputable section

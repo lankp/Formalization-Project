@@ -25,7 +25,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.OverFiniteFree
 public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
 public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
 public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerBridge
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerCoherence
 public import Preliminaries.SheavesOfModules.GradedSectionRing.Preadditive
 public import Preliminaries.Topology.Noetherian.Defs

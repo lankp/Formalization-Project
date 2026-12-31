@@ -153,21 +153,9 @@ theorem rightDerivedSections_map_smul_id (a : (ringSheaf Y.O).obj.obj (op T))
 
 variable [HasSheafify Y.J AddCommGrpCat.{u}]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (ringSheaf.{u, u, u} Y.O))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor Y.O)
-      (ComplexShape.up ℤ)]
 
 /-! ### The identification and its naturality in the covariant variable -/
 
-omit [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (ringSheaf.{u, u, u} Y.O))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor Y.O)
-      (ComplexShape.up ℤ)]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive] in
 /-- **The degree-$n$ cohomology of the global derived hom is natural in the covariant
 variable**: the map induced by $\psi : L \to L'$ on the cohomology of
 $R\Gamma(R\mathcal{H}om(K, -))$ corresponds to composition with $\psi[n]$.  This is
@@ -202,12 +190,6 @@ def homologyRightDerivedSectionsDerivedSheafHomAddEquiv
       (((derivedSheafHomBifunctor Y).obj (op K)).obj L)).addCommGroupIsoToAddEquiv).trans
     (globalDerivedHomModulesDegreeEquiv Y K L n)
 
-omit [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (ringSheaf.{u, u, u} Y.O))
-    (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor Y.O)
-    (ComplexShape.up ℤ)]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive] in
 /-- The identification
 $H^n(R\Gamma(R\mathcal{H}om(K, L))) \simeq \operatorname{Hom}_{D(\mathcal O)}(K, L[n])$ is
 natural in $L$: the map induced by $g : L \to L'$ corresponds to composition with $g[n]$. -/
@@ -243,12 +225,6 @@ theorem homologyRightDerivedSectionsDerivedSheafHomAddEquiv_comp_map
 
 /-! ### Linearity -/
 
-omit [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (ringSheaf.{u, u, u} Y.O))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor Y.O)
-      (ComplexShape.up ℤ)] in
 include α hα in
 /-- The functor $L \mapsto H^n(R\Gamma(R\mathcal{H}om(K, L)))$ carries multiplication by a
 section $a \in \Gamma(T, \mathcal O)$ on $L$ to multiplication by $a$. -/
@@ -267,12 +243,6 @@ theorem homology_rightDerivedSections_derivedSheafHom_map_smul_id
       (((DerivedCategory.homologyFunctor_linear _ n).map_smul _ a).trans
         (congrArg (a • ·) (CategoryTheory.Functor.map_id _ _)))
 
-omit [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (ringSheaf.{u, u, u} Y.O))
-    (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor Y.O)
-    (ComplexShape.up ℤ)]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive] in
 /-- **The identification
 $H^n(R\Gamma(R\mathcal{H}om(K, L))) \simeq \operatorname{Hom}_{D(\mathcal O)}(K, L[n])$ commutes
 with multiplication by a section over the terminal object**: multiplication by

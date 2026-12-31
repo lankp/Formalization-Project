@@ -116,8 +116,6 @@ theorem projectiveSpaceOver_properties (k : Type u) [Field k] (n : ℕ) :
 
 section Spaces
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 /-- A nonempty proper scheme over a field has a closed point `y`, and `Spec κ(y) ⟶ Y` is a closed
 immersion. -/
 theorem exists_isClosedImmersion_fromSpecResidueField {k : Type u} [Field k] {Y : Scheme.{u}}

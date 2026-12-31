@@ -160,13 +160,12 @@ private theorem finitePartBigFppfOverHasPullbacks (B : BigFppfSite.{u})
 
 attribute [local instance] finitePartBigFppfOverHasPullbacks
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for limits in presheaves on `BigFppfOver B S hS` exceeds the default budget
 /-- Products of presheaves on the big fppf site over `S` indexed by a small type (instance
 search times out without this shortcut). -/
 local instance finitePartPresheafHasLimitsOfShapeDiscrete (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) (J : Type) :
-    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
 
 private theorem isFlat_schemeSpaceMap_of_flat
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -352,8 +351,7 @@ private noncomputable def overPullbackFst : overPullback B S hS e g ⟶ X := by
   rw [← e.w, ← g.w]
   change pullback.fst (G.map e) (G.map g) ≫ G.map e ≫ B.inclusion.map (Over.hom V) =
     pullback.snd (G.map e) (G.map g) ≫ G.map g ≫ B.inclusion.map (Over.hom V)
-  rw [← Category.assoc, pullback.condition]
-  rfl
+  simp [← Category.assoc, pullback.condition]
 
 private lemma overPullback_condition :
     overPullbackFst B S hS e g ≫ e = overPullbackSnd B S hS e g ≫ g :=
@@ -504,8 +502,7 @@ private lemma exists_pairBaseChange {T U : AlgebraicSpaces B S hS}
       (q := ObjectProperty.homMk _) (p := ObjectProperty.homMk _)
       (g := g) hj.flip p.finite_projection
   refine ⟨⟨a, Z, hZ, hfin⟩, rfl, p.subspace.fromPreimage m, hj, ?_⟩
-  simp only [Subfunctor.fromPreimage_ι_assoc, m, pullbackBaseMap_snd]
-  rfl
+  simp only [Subfunctor.fromPreimage_ι_assoc, m, Z, pullbackBaseMap_snd]
 
 private lemma pairBaseChange_comp {T U V : AlgebraicSpaces B S hS}
     {g : U ⟶ T} {h : V ⟶ U}
@@ -519,6 +516,79 @@ private lemma pairBaseChange_comp {T U V : AlgebraicSpaces B S hS}
   refine ⟨by simp only [ObjectProperty.FullSubcategory.comp_hom, Category.assoc, hbr, hbq],
     k ≫ j, hk.paste_vert hj, ?_⟩
   simpa only [Category.assoc, hXj] using hXk
+
+private theorem pairBaseChange_overlap_aux1 {B : BigFppfSite} {S : Scheme} (hS : B.Contains S)
+    {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} {T U V R : AlgebraicSpaces B S hS} {r : R ⟶ U}
+    {a : T ⟶ Y} {p : FiniteOpenSubspace B S hS f U} {q : FiniteOpenSubspace B S hS f V}
+    {z : FiniteOpenSubspace B S hS f R} (hzp : PairBaseChange B S hS f r p z)
+    {mi : Limits.pullback p.toBase.hom f.hom ⟶ Limits.pullback a.hom f.hom}
+    {mj : Limits.pullback q.toBase.hom f.hom ⟶ Limits.pullback a.hom f.hom}
+    {l : Limits.pullback mi mj ⟶ Limits.pullback p.toBase.hom f.hom}
+    {k : Limits.pullback mi mj ⟶ R.obj} (hk₁ : k ≫ r.hom = l ≫ pullback.fst p.toBase.hom f.hom) :
+    let t : pullback mi mj ⟶ pullback z.toBase.hom f.hom :=
+      pullback.lift k (l ≫ pullback.snd p.toBase.hom f.hom) (by
+        rw [hzp.1, ← Category.assoc, hk₁, Category.assoc, pullback.condition]
+        simp only [Category.assoc])
+    t ≫ pullbackBaseMap p.toBase.hom z.toBase.hom f.hom r.hom hzp.1 = l := by
+  intro t
+  apply pullback.hom_ext
+  · simp only [Category.assoc, pullbackBaseMap_fst]
+    rw [← Category.assoc, show t ≫ pullback.fst _ _ = k from pullback.lift_fst _ _ _, hk₁]
+  · simp only [Category.assoc, pullbackBaseMap_snd]
+    exact pullback.lift_snd _ _ _
+
+private theorem pairBaseChange_overlap_aux2 {B : BigFppfSite} {S : Scheme} (hS : B.Contains S)
+    {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} {T U V R : AlgebraicSpaces B S hS} {r : R ⟶ U}
+    {s : R ⟶ V} {a : T ⟶ Y} {p : FiniteOpenSubspace B S hS f U} {q : FiniteOpenSubspace B S hS f V}
+    {z : FiniteOpenSubspace B S hS f R} (hzp : PairBaseChange B S hS f r p z)
+    (hzq : PairBaseChange B S hS f s q z)
+    {mi : Limits.pullback p.toBase.hom f.hom ⟶ Limits.pullback a.hom f.hom}
+    {mj : Limits.pullback q.toBase.hom f.hom ⟶ Limits.pullback a.hom f.hom}
+    {l : Limits.pullback mi mj ⟶ Limits.pullback p.toBase.hom f.hom}
+    {n : Limits.pullback mi mj ⟶ Limits.pullback q.toBase.hom f.hom}
+    {k : Limits.pullback mi mj ⟶ R.obj} (hk₁ : k ≫ r.hom = l ≫ pullback.fst p.toBase.hom f.hom)
+    (hk₂ : k ≫ s.hom = n ≫ pullback.fst q.toBase.hom f.hom)
+    (hX : l ≫ pullback.snd p.toBase.hom f.hom =
+      n ≫ pullback.snd q.toBase.hom f.hom) :
+    let t : pullback mi mj ⟶ pullback z.toBase.hom f.hom :=
+      pullback.lift k (l ≫ pullback.snd p.toBase.hom f.hom) (by
+        rw [hzp.1, ← Category.assoc, hk₁, Category.assoc, pullback.condition]
+        simp only [Category.assoc])
+    t ≫ pullbackBaseMap q.toBase.hom z.toBase.hom f.hom s.hom hzq.1 = n := by
+  intro t
+  apply pullback.hom_ext
+  · simp only [Category.assoc, pullbackBaseMap_fst]
+    rw [← Category.assoc, show t ≫ pullback.fst _ _ = k from pullback.lift_fst _ _ _, hk₂]
+  · simp only [Category.assoc, pullbackBaseMap_snd]
+    exact (pullback.lift_snd _ _ _).trans hX
+
+private theorem pairBaseChange_overlap_aux3 {B : BigFppfSite} {S : Scheme} (hS : B.Contains S)
+    {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} {T U V R : AlgebraicSpaces B S hS} {i : U ⟶ T}
+    {j : V ⟶ T} {r : R ⟶ U} {s : R ⟶ V} {a : T ⟶ Y} {p : FiniteOpenSubspace B S hS f U}
+    {q : FiniteOpenSubspace B S hS f V} {z : FiniteOpenSubspace B S hS f R}
+    (hp : p.toBase.hom = i.hom ≫ a.hom) (hq : q.toBase.hom = j.hom ≫ a.hom)
+    (hzp : PairBaseChange B S hS f r p z) (hzq : PairBaseChange B S hS f s q z) :
+    let mi := pullbackBaseMap a.hom p.toBase.hom f.hom i.hom hp
+    let mj := pullbackBaseMap a.hom q.toBase.hom f.hom j.hom hq
+    let l := pullback.fst mi mj
+    let n := pullback.snd mi mj
+    ∀ (t : Limits.pullback mi mj ⟶ Limits.pullback z.toBase.hom f.hom),
+    t ≫ pullbackBaseMap p.toBase.hom z.toBase.hom f.hom r.hom hzp.1 = l →
+    t ≫ pullbackBaseMap q.toBase.hom z.toBase.hom f.hom s.hom hzq.1 = n →
+    p.subspace.preimage
+        (pullback.fst (pullbackBaseMap a.hom p.toBase.hom f.hom i.hom hp)
+          (pullbackBaseMap a.hom q.toBase.hom f.hom j.hom hq)) =
+      q.subspace.preimage
+        (pullback.snd (pullbackBaseMap a.hom p.toBase.hom f.hom i.hom hp)
+          (pullbackBaseMap a.hom q.toBase.hom f.hom j.hom hq)) := by
+  intro mi mj l n t ht₁ ht₂
+  have h₁ := congrArg (fun Z => Subfunctor.preimage Z t)
+    (pairBaseChange_subspace B S hS f hzp)
+  have h₂ := congrArg (fun Z => Subfunctor.preimage Z t)
+    (pairBaseChange_subspace B S hS f hzq)
+  rw [← Subfunctor.preimage_comp, ht₁] at h₁
+  rw [← Subfunctor.preimage_comp, ht₂] at h₂
+  exact h₁.symm.trans h₂
 
 private lemma pairBaseChange_overlap
     {T U V R : AlgebraicSpaces B S hS}
@@ -559,25 +629,11 @@ private lemma pairBaseChange_overlap
     pullback.lift k (l ≫ pullback.snd p.toBase.hom f.hom) (by
       rw [hzp.1, ← Category.assoc, hk₁, Category.assoc, pullback.condition]
       simp only [Category.assoc])
-  have ht₁ : t ≫ pullbackBaseMap p.toBase.hom z.toBase.hom f.hom r.hom hzp.1 = l := by
-    apply pullback.hom_ext
-    · simp only [Category.assoc, pullbackBaseMap_fst]
-      rw [← Category.assoc, show t ≫ pullback.fst _ _ = k from pullback.lift_fst _ _ _, hk₁]
-    · simp only [Category.assoc, pullbackBaseMap_snd]
-      exact pullback.lift_snd _ _ _
-  have ht₂ : t ≫ pullbackBaseMap q.toBase.hom z.toBase.hom f.hom s.hom hzq.1 = n := by
-    apply pullback.hom_ext
-    · simp only [Category.assoc, pullbackBaseMap_fst]
-      rw [← Category.assoc, show t ≫ pullback.fst _ _ = k from pullback.lift_fst _ _ _, hk₂]
-    · simp only [Category.assoc, pullbackBaseMap_snd]
-      exact (pullback.lift_snd _ _ _).trans hX
-  have h₁ := congrArg (fun Z => Subfunctor.preimage Z t)
-    (pairBaseChange_subspace B S hS f hzp)
-  have h₂ := congrArg (fun Z => Subfunctor.preimage Z t)
-    (pairBaseChange_subspace B S hS f hzq)
-  rw [← Subfunctor.preimage_comp, ht₁] at h₁
-  rw [← Subfunctor.preimage_comp, ht₂] at h₂
-  exact h₁.symm.trans h₂
+  have ht₁ : t ≫ pullbackBaseMap p.toBase.hom z.toBase.hom f.hom r.hom hzp.1 = l :=
+    pairBaseChange_overlap_aux1 hS hzp hk₁
+  have ht₂ : t ≫ pullbackBaseMap q.toBase.hom z.toBase.hom f.hom s.hom hzq.1 = n :=
+    pairBaseChange_overlap_aux2 hS hzp hzq hk₁ hk₂ hX
+  exact pairBaseChange_overlap_aux3 hS hp hq hzp hzq t ht₁ ht₂
 
 private lemma isPullback_algebraicSpaces
     {P U V T : AlgebraicSpaces B S hS}
@@ -850,14 +906,11 @@ private noncomputable def finitePairToNatTrans
     · exact (exists_pairBaseChange B S hS f
         (ObjectProperty.homMk (yonedaEquiv.symm (T.obj.map h x)) :
           schemeSpace V.unop ⟶ T) p).choose_spec
-    · have hp := (exists_pairBaseChange B S hS f
-        (ObjectProperty.homMk (yonedaEquiv.symm x) :
-          schemeSpace U.unop ⟶ T) p).choose_spec
+    · have hp := (exists_pairBaseChange B S hS f (ObjectProperty.homMk (yonedaEquiv.symm x) :
+        schemeSpace U.unop ⟶ T) p).choose_spec
       have hq := P.map_isBaseChange h.unop
-        ((P.sections U.unop).symm
-          (exists_pairBaseChange B S hS f
-            (ObjectProperty.homMk (yonedaEquiv.symm x) :
-              schemeSpace U.unop ⟶ T) p).choose)
+        ((P.sections U.unop).symm (exists_pairBaseChange B S hS f
+          (ObjectProperty.homMk (yonedaEquiv.symm x) : schemeSpace U.unop ⟶ T) p).choose)
       rw [Equiv.apply_symm_apply] at hq
       have hc := pairBaseChange_comp B S hS f hp hq
       convert hc using 1
@@ -948,8 +1001,8 @@ private lemma exists_pair_of_atlas
   have hz : z.toBase.hom = a ≫ b.hom := by
     rw [← P.baseMap_spec]
     apply yonedaEquiv.injective
-    simp only [Equiv.apply_symm_apply, b, ObjectProperty.homMk_hom, yonedaEquiv_comp]
-    rfl
+    simp only [Equiv.apply_symm_apply, b, ObjectProperty.homMk_hom]
+    exact (yonedaEquiv_comp _ _).symm
   let R := hsurj.rep.pullback a
   let r := hsurj.rep.fst' a
   let s := hsurj.rep.snd a

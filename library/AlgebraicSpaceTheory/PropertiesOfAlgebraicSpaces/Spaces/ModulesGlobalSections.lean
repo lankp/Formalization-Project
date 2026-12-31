@@ -42,9 +42,6 @@ public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsCorepresenta
 
 open CategoryTheory CategoryTheory.Limits
 
--- The instances of `DCAG.Cohomology.SiteModules` are tried first; their universes do not fit.
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
 universe u

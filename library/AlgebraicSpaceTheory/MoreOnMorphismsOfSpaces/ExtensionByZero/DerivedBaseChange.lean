@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/ExtensionByZeroBaseChangeComparison.lean,
+StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/
+ExtensionByZeroBaseChangeComparison.lean,
 ExtensionByZeroHomotopyBaseChange.lean,
 ExtensionByZeroDerivedBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -57,7 +58,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

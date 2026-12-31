@@ -82,7 +82,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] modulePushforward_additive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -108,7 +107,7 @@ theorem pushReflectsBounded_of_isAffineHom
     PushReflectsBounded p := by
   intro E hE h
   obtain ⟨⟨a, b, ha, hb⟩, -⟩ := (Perfectness.dbqc_iff _).1 h
-  have : (Dqc P).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc P
+  have : (Dqc P).IsClosedUnderIsomorphisms := AlgebraicSpace.instIsClosedUnderIsomorphismsDqc P
   have htr' : ∀ (K : D B S hS P) (n : ℤ), Dqc P K →
       Dqc P ((DerivedCategory.TStructure.t.truncLE n).obj K) ∧
         Dqc P ((DerivedCategory.TStructure.t.truncGT n).obj K) := fun K n hK ↦

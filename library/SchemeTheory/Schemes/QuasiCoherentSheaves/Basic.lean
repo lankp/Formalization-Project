@@ -69,13 +69,10 @@ noncomputable def tildeAssociatedSheafNatIso (R : CommRingCat.{u}) :
   have h' := congrArg (fun f ↦ f m) h
   let G := constantModulePresheaf X M
   let : Algebra R (X.presheaf.obj (op ⊤)) := (θ.app (op ⊤)).hom.toAlgebra
-  have hCR : (adjCR.unit.app G).app (op ⊤) m =
-      (1 : X.presheaf.obj (op ⊤)) ⊗ₜ[R] m :=
+  have hCR : (adjCR.unit.app G).app (op ⊤) m = (1 : X.presheaf.obj (op ⊤)) ⊗ₜ[R] m :=
     DCAG.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction_unit_app_apply θ G (op ⊤) m
-  change ((e.hom.app M).val.app (op ⊤)) (tilde.toOpen M ⊤ m) =
-    (adjA.unit.app M) m at h'
-  have hunitA : (adjA.unit.app M) m =
-      tensorUnitSection (X := (Spec R).toRingedSpace)
+  change ((e.hom.app M).val.app (op ⊤)) (tilde.toOpen M ⊤ m) = (adjA.unit.app M) m at h'
+  have hunitA : (adjA.unit.app M) m = tensorUnitSection (X := (Spec R).toRingedSpace)
         (Scheme.ΓSpecIso R).inv.hom M (op ⊤) m := by
     simp only [adjA]
     change ((PresheafOfModules.sheafificationAdjunction
@@ -83,8 +80,7 @@ noncomputable def tildeAssociatedSheafNatIso (R : CommRingCat.{u}) :
       (𝟙 (structureSheafRing X).obj)).unit.app
         ((DCAG.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj G)).app (op ⊤)
         (((adjCR.unit.app G).app (op ⊤)) m) = _
-    rw [hCR]
-    rfl
+    exact congrArg _ hCR
   simpa only [hunitA] using h'
 
 add_to_stacks 01I7 "quasi-coherence"

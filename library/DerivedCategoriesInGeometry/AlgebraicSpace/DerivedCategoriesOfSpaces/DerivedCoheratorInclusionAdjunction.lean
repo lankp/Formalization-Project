@@ -54,8 +54,6 @@ The adjunction is constructed with `CategoryTheory.Adjunction.derived` at the lo
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

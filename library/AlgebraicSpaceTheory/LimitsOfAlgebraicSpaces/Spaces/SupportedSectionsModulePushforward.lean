@@ -8,7 +8,6 @@ module
 
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.SupportedSectionsPushforward
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleCompIso
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import all AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.SupportedSectionsPushforward
 
 /-!

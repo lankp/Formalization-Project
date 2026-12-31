@@ -9,7 +9,6 @@ import SchemeTheory.Divisors.ReflexiveStalk.Basic
 import SchemeTheory.Divisors.NormInvertible.Recognition
 import SchemeTheory.Divisors.Meromorphic.TorsionSections
 public import SchemeTheory.Descent.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
 import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperTrace.Defs

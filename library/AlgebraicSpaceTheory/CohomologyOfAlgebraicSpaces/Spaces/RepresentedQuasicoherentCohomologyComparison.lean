@@ -31,7 +31,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.Injectives.GabrielPopescu
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.MoreOnAlgebra.CompositeCollapse
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import Preliminaries.SheavesOfModules.Bridge.EssentialImage

@@ -137,8 +137,7 @@ private theorem hasRelativeApproximation_of_iso_changeBigSite
   let ι := ObjectProperty.ι (IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal)
   have hlim : IsLimit (ι.mapArrow.mapCone (Cone.mk _ ρ)) := Comma.fstSndJointlyReflectLimit
     (isLimitOfIsLimitChangeBigSite B B' h _ B.contains_terminal
-      (Arrow.leftFunc.mapCone (Cone.mk _ ρ))
-      (Arrow.isLimitLeftOfIsLimit hρ))
+      (Arrow.leftFunc.mapCone (Cone.mk _ ρ)) (Arrow.isLimitLeftOfIsLimit hρ))
     (isLimitOfIsLimitChangeBigSite B B' h _ B.contains_terminal
       (Arrow.rightFunc.mapCone (Cone.mk _ ρ))
       (Arrow.isLimitRightOfIsLimit initialIsInitial hρ))

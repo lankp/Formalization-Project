@@ -68,7 +68,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
@@ -128,7 +127,7 @@ theorem transformOverMapQc_app_hom
 /-- **Definition C.3** (`cmp:def:induced`), the clause "`Φ_w` is a 2-morphism in `Triang`": the
 restriction of `Φ_w` to `D_qc` commutes with the shifts.  Its whiskering by the fully faithful
 inclusion `D_qc(Y₂) ⊆ D(𝒪_{Y₂})` is `transformOverMap` (which commutes with the shifts,
-`transformOverMap_commShift`) whiskered by `D_qc(Y₁) ⊆ D(𝒪_{Y₁})`. -/
+`instCommShiftTransformOverMap`) whiskered by `D_qc(Y₁) ⊆ D(𝒪_{Y₁})`. -/
 theorem commShift_transformOverMapQc [(Dqc Y₁).IsStableUnderShift ℤ]
     [(Dqc Y₂).IsStableUnderShift ℤ]
     (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)

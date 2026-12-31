@@ -48,7 +48,7 @@ support are stated (`D_eq_derivedModules` below), the categories of modules bein
 * `D X`: `D(𝒪_X)`.
 * `Dqc X`: `D_qc(X)`, objects whose cohomology sheaves are all quasi-coherent (Stacks
   06UP/071X); `Dqc X` *as a property* is AxiomMath's `QcohDerived`, and its full
-  subcategory is AxiomMath's `QuasicoherentDerivedCategory` (`Dqc_fullSubcategory_eq`).
+  subcategory is AxiomMath's `QuasicoherentDerivedCategory` (`dqc_fullSubcategory_eq`).
 * `Dbqc X`: `D^b_qc(X)`; `DminusCoh X`: `D^-_coh(X)`; `DbCoh X`: `D^b_coh(X)`;
   `Perf X`: `Perf(X)` (Stacks 08G5); `IsPseudoCoherent X` (Stacks 08FT).
 * `supp X E`: the support `⋃ⱼ Supp Hʲ(E) ⊆ |X|`; `DqcSupported X T`: `D_{qc,T}(X)`.
@@ -80,7 +80,6 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -93,7 +92,7 @@ theorem D_eq_derivedModules (X : AlgebraicSpaces B S hS) :
 variable {B S hS}
 
 /-- The full subcategory of `Dqc X` is AxiomMath's `QuasicoherentDerivedCategory`. -/
-theorem Dqc_fullSubcategory_eq (X : AlgebraicSpaces B S hS) :
+theorem dqc_fullSubcategory_eq (X : AlgebraicSpaces B S hS) :
     (Dqc X).FullSubcategory = Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 := rfl
 
 /-- Pseudo-coherence (Stacks 08FT) is invariant under isomorphism in `D(𝒪_X)`. -/
@@ -112,7 +111,7 @@ theorem cohomologySupportedOn_iff_supp_subset (X : AlgebraicSpaces B S hS)
 /-! ### An algebraic space exists -/
 
 /-- The scheme underlying `baseObject B S hS` is `S`, hence affine when `S` is. -/
-instance isAffine_baseObject (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+instance instIsAffineBaseObject (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     [IsAffine S] : IsAffine ((BigFppfOver.toScheme B S hS).obj (baseObject B S hS)) :=
   inferInstanceAs (IsAffine S)
 
@@ -134,12 +133,12 @@ theorem isZero_homology_of_isZero {E : D B S hS X} (hE : IsZero E) (n : ℤ) :
   (DerivedCategory.homologyFunctor _ n).map_isZero hE
 
 /-- A zero object of `D(𝒪_X)` lies in `D_qc(X)`. -/
-theorem Dqc_of_isZero {E : D B S hS X} (hE : IsZero E) : Dqc X E :=
+theorem dqc_of_isZero {E : D B S hS X} (hE : IsZero E) : Dqc X E :=
   fun n ↦ SheafOfModules.IsQuasicoherentOnSite.of_isZero (isZero_homology_of_isZero hE n)
 
 /-- A zero object of `D(𝒪_X)` lies in `D^b_qc(X)`. -/
-theorem Dbqc_of_isZero {E : D B S hS X} (hE : IsZero E) : Dbqc X E :=
-  ⟨DerivedCategoryB.isBounded_of_isZero hE, Dqc_of_isZero hE⟩
+theorem dbqc_of_isZero {E : D B S hS X} (hE : IsZero E) : Dbqc X E :=
+  ⟨DerivedCategoryB.isBounded_of_isZero hE, dqc_of_isZero hE⟩
 
 /-- A zero complex is strictly perfect (Stacks 08FL). -/
 theorem isStrictlyPerfect_of_isZero {C : Type*} [Category* C] {J : GrothendieckTopology C}
@@ -172,7 +171,7 @@ theorem generate_top_mem (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
   exact GrothendieckTopology.top_mem _ _
 
 /-- **A zero object of `D(X)` is pseudo-coherent** (Stacks 08FT). -/
-theorem IsPseudoCoherent_of_isZero {E : D B S hS X} (hE : IsZero E) : IsPseudoCoherent X E :=
+theorem isPseudoCoherent_of_isZero {E : D B S hS X} (hE : IsZero E) : IsPseudoCoherent X E :=
   ⟨0, fun _ U ↦ ⟨⊤, generate_top_mem U, fun V _ _ ↦
     ⟨0, isStrictlyPerfect_of_isZero (isZero_zero _), 0,
       have := isIso_zero_restrictComplex_zero V
@@ -180,8 +179,8 @@ theorem IsPseudoCoherent_of_isZero {E : D B S hS X} (hE : IsZero E) : IsPseudoCo
     ⟨(DerivedCategory.Q.map_isZero (isZero_zero _)).iso hE⟩⟩
 
 /-- A zero object of `D(𝒪_X)` lies in `D^b_coh(X)`. -/
-theorem DbCoh_of_isZero {E : D B S hS X} (hE : IsZero E) : DbCoh X E :=
-  ⟨Dbqc_of_isZero hE, IsPseudoCoherent_of_isZero hE⟩
+theorem dbCoh_of_isZero {E : D B S hS X} (hE : IsZero E) : DbCoh X E :=
+  ⟨dbqc_of_isZero hE, isPseudoCoherent_of_isZero hE⟩
 
 end Zero
 

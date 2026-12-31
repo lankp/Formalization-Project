@@ -35,18 +35,7 @@ open DCAG.CohenMacaulay.BaseFieldExtension
 itself. -/
 theorem isCohenMacaulayRing_iff_isCohenMacaulay (R : Type*) [CommRing R] [IsNoetherianRing R] :
     IsCohenMacaulayRing R ↔ Module.IsCohenMacaulay R R := by
-  rw [isCohenMacaulay_self_iff, IsCohenMacaulayRing]
-  refine forall_congr' fun P ↦ forall_congr' fun _ ↦ ?_
-  have hne : IsLocalRing.maximalIdeal (Localization.AtPrime P) •
-      (⊤ : Submodule (Localization.AtPrime P) (Localization.AtPrime P)) ≠ ⊤ := by
-    simpa using (IsLocalRing.maximalIdeal.isMaximal (Localization.AtPrime P)).ne_top
-  have h : localRingDepth (Localization.AtPrime P) = Module.depth (Localization.AtPrime P)
-      (IsLocalRing.maximalIdeal (Localization.AtPrime P)) (Localization.AtPrime P) := by
-    rw [localRingDepth, Module.depth, ite_eq_right hne]
-    exact le_antisymm (iSup_le fun s ↦ le_iSup₂_of_le s.val s.property le_rfl)
-      (iSup_le fun rs ↦ iSup_le fun hrs ↦ le_iSup_of_le ⟨rs, hrs⟩ le_rfl)
-  rw [IsCohenMacaulayLocalRingPropForm, h]
-  rfl
+  rw [isCohenMacaulay_self_iff, isCohenMacaulayRing_iff]
 
 namespace Module.IsCohenMacaulay
 

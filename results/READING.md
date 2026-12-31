@@ -114,6 +114,6 @@ $\mathcal{O}_X$-modules for the Zariski topology:
 | `Openness.AreFourierMukaiPartners f₁ f₂` | some $K \in D^b_{\mathrm{coh}}(Y_1 \times_{S'} Y_2)$ gives an equivalence $D_{\mathrm{qc}}(Y_1) \to D_{\mathrm{qc}}(Y_2)$: "partners" in [GL26] | `TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/Defs.lean` |
 
 So "$\Phi_K$ is an equivalence" is `IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K)`.
-$\Phi_K$ is a triangulated functor (`isTriangulated_transformOver`).  For proper morphisms to a
+$\Phi_K$ is a triangulated functor (`instIsTriangulatedTransformOver`).  For proper morphisms to a
 Noetherian `S'` the two notions of partners agree, by [GL26, Remark 2.6].  None of these definitions
 asks that $f_1$ and $f_2$ be proper or flat; a theorem that needs it says so.

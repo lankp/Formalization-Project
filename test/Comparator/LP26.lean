@@ -603,7 +603,7 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
 
 /-- **Setup 4.4**, what it asserts, by
 `DCAG.WeakApproximability.GluingSetup.tD_le_zero_eq_coprod`, `G_mem_le_zero`,
-`P_coproducts`, `P_extensions` and `jShriek_GU_mem_envelope_zero`, and
+`isClosedUnderColimitsOfShape_P`, `isTriangulatedClosed₂_P` and `jShriek_GU_mem_envelope_zero`, and
 `DCAG.PreferredEquivalence.inPreferredClass_of_compactlyGenerated`. -/
 theorem setup_standing_assertions (S : GluingSetup DZ D DU) [HasCoproducts.{v} D] :
     S.tD.le 0 = Coprod.{v} (shiftTail (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) 0) ∧
@@ -620,7 +620,7 @@ theorem setup_standing_assertions (S : GluingSetup DZ D DU) [HasCoproducts.{v} D
       S.GU_compact S.GU_isZeroDetecting S.tU_compactlyGenerated,
     DCAG.PreferredEquivalence.inPreferredClass_of_compactlyGenerated S.tZ
       (S.R.iStar.obj S.G) S.iStar_G_compact S.iStar_G_isZeroDetecting S.tZ_le_zero_eq_coprod,
-    S.P_coproducts, S.P_extensions, S.jShriek_GU_mem_envelope_zero⟩
+    S.isClosedUnderColimitsOfShape_P, S.isTriangulatedClosed₂_P, S.jShriek_GU_mem_envelope_zero⟩
 
 /-- **Proposition 4.8**, by
 `DCAG.WeakApproximability.GluingSetup.liftableClass_closure`. -/

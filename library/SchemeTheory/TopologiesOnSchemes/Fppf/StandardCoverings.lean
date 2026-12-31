@@ -78,6 +78,38 @@ private lemma map_exists_iso_of_eqToHom {C : Type u} [Category.{v} C] {D : Type*
     change G.map (eqToHom (hα i)) ≫ G.map (F.f (α i)) = G.map (E.f i)
     rw [← Functor.map_comp, h]⟩⟩
 
+private theorem exists_isCovering_tautologicallyEquivalent_of_sources_iso_aux1
+    {B : AlgebraicGeometry.BigFppfSite.{u}} {T : B.Schemes}
+    {U : PreZeroHypercover.{w} (B.inclusion.obj T)} {X : U.I₀ → B.Schemes}
+    {g : (i : U.I₀) → X i ⟶ T} {e : (i : U.I₀) → U.X i ≅ B.inclusion.obj (X i)}
+    (he : ∀ (i : U.I₀), (e i).hom ≫ B.inclusion.map (g i) = U.f i) :
+    let W : PreZeroHypercover.{w} T :=
+      { I₀ := U.I₀
+        X := X
+        f := g }
+    PreZeroHypercover.TautologicallyEquivalent U (W.map B.inclusion) := by
+  intro W
+  classical
+  constructor
+  · refine ⟨id, fun i ↦ ⟨e i, ?_⟩⟩
+    change (e i).hom ≫ B.inclusion.map (g i) = U.f i
+    exact he i
+  · refine ⟨id, fun i ↦ ⟨(e i).symm, ?_⟩⟩
+    change (e i).inv ≫ U.f i = B.inclusion.map (g i)
+    rw [← he i, Iso.inv_hom_id_assoc]
+
+private theorem exists_isCovering_tautologicallyEquivalent_of_sources_iso_aux2
+    {B : AlgebraicGeometry.BigFppfSite.{u}} {T : B.Schemes} {W : PreZeroHypercover T} :
+    PreZeroHypercover.TautologicallyEquivalent
+      (W.map B.inclusion) (W.shrink.map B.inclusion) := by
+  classical
+  constructor
+  · refine map_exists_iso_of_eqToHom _ W.toShrink.s₀ (fun i ↦ rfl) fun i ↦ ?_
+    exact W.toShrink.w₀ i
+  · refine map_exists_iso_of_eqToHom _ W.fromShrink.s₀
+      (fun i ↦ (Presieve.ofArrows_surj W.f i.1.2 i.2).choose_spec.1.symm) fun i ↦ ?_
+    exact W.fromShrink.w₀ i
+
 /-- An fppf covering family whose sources are represented, over the target, by objects of a
 big fppf site is tautologically equivalent to one of the site's chosen coverings. -/
 theorem exists_isCovering_tautologicallyEquivalent_of_sources_iso
@@ -96,35 +128,20 @@ theorem exists_isCovering_tautologicallyEquivalent_of_sources_iso
     { I₀ := U.I₀
       X := X
       f := g }
-  have hUW : PreZeroHypercover.TautologicallyEquivalent U (W.map B.inclusion) := by
-    constructor
-    · refine ⟨id, fun i ↦ ⟨e i, ?_⟩⟩
-      change (e i).hom ≫ B.inclusion.map (g i) = U.f i
-      exact he i
-    · refine ⟨id, fun i ↦ ⟨(e i).symm, ?_⟩⟩
-      change (e i).inv ≫ U.f i = B.inclusion.map (g i)
-      rw [← he i, Iso.inv_hom_id_assoc]
+  have hUW : PreZeroHypercover.TautologicallyEquivalent U (W.map B.inclusion) :=
+    exists_isCovering_tautologicallyEquivalent_of_sources_iso_aux1 he
   have hW : (W.map B.inclusion).presieve₀ ∈ Scheme.fppfPrecoverage (B.inclusion.obj T) :=
     mem_precoverage_of_tautologicallyEquivalent _ hUW hU
   have hWshrink : PreZeroHypercover.TautologicallyEquivalent
-      (W.map B.inclusion) (W.shrink.map B.inclusion) := by
-    constructor
-    · refine map_exists_iso_of_eqToHom _ W.toShrink.s₀ (fun i ↦ rfl) fun i ↦ ?_
-      exact W.toShrink.w₀ i
-    · refine map_exists_iso_of_eqToHom _ W.fromShrink.s₀
-        (fun i ↦ (Presieve.ofArrows_surj W.f i.1.2 i.2).choose_spec.1.symm) fun i ↦ ?_
-      exact W.fromShrink.w₀ i
+      (W.map B.inclusion) (W.shrink.map B.inclusion) :=
+    exists_isCovering_tautologicallyEquivalent_of_sources_iso_aux2
   have hWs : (W.shrink.map B.inclusion).presieve₀ ∈
       Scheme.fppfPrecoverage (B.inclusion.obj T) :=
     mem_precoverage_of_tautologicallyEquivalent _ hWshrink hW
   have hWs' : AlgebraicGeometry.IsFppfCovering ⟨T, W.shrink⟩ := by
-    rw [AlgebraicGeometry.IsFppfCovering, Precoverage.mem_comap_iff,
+    rwa [AlgebraicGeometry.IsFppfCovering, Precoverage.mem_comap_iff,
       ← PreZeroHypercover.presieve₀_map]
-    exact hWs
-  obtain ⟨Vcov, hV, hcombCov⟩ :=
-    B.fppf_has_representative ⟨T, W.shrink⟩ hWs'
-  rcases Vcov with ⟨T', V⟩
-  rcases hcombCov with ⟨htarget, hcomb⟩
+  obtain ⟨⟨T', V⟩, hV, htarget, hcomb⟩ := B.fppf_has_representative ⟨T, W.shrink⟩ hWs'
   cases htarget
   refine ⟨V, hV, ?_⟩
   apply PreZeroHypercover.tautologicallyEquivalent_trans U (W.map B.inclusion)
@@ -181,6 +198,61 @@ private lemma exists_affine_neighborhood_subordinate {X Y : Scheme.{u}} (f : X �
     (x := x) (U := f ⁻¹ᵁ V) hxV
   exact ⟨U, hU, V, hV, hxU, hUsub⟩
 
+private theorem exists_isCovering_refining_fppfCovering_aux1 {B : AlgebraicGeometry.BigFppfSite.{u}}
+    {T : B.Schemes} {E : PreZeroHypercover.{w} (B.inclusion.obj T)}
+    (hdata : (∀ (x : ↥(B.inclusion.obj T)), ∃ (i : E.I₀), x ∈ Set.range ⇑(E.f i)) ∧
+      ∀ (i : E.I₀), (@Flat ⊓ @LocallyOfFinitePresentation) (E.f i)) :
+    let S := B.inclusion.obj T
+    ∀ (i : ↥S → E.I₀) (y : (x : ↥S) → ↥(E.X (i x))),
+    (∀ (x : ↥S), (E.f (i x)) (y x) = x) →
+    ∀ (A : (x : ↥S) → (E.X (i x)).Opens),
+    (∀ (x : ↥S), y x ∈ A x) →
+    let E' : PreZeroHypercover.{u + 1} S :=
+      { I₀ := ULift.{u + 1} S
+        X := fun x ↦ (A x.down).toScheme
+        f := fun x ↦ (A x.down).ι ≫ E.f (i x.down) }
+    E'.presieve₀ ∈ Scheme.fppfPrecoverage S := by
+  intro S i y hy A hxA E'
+  classical
+  refine (Scheme.presieve₀_mem_precoverage_iff E').2 ⟨?_, ?_⟩
+  · intro x
+    refine ⟨ULift.up x, ⟨y x, hxA x⟩, ?_⟩
+    change E.f (i x) ((A x).ι ⟨y x, hxA x⟩) = x
+    simpa using hy x
+  · intro z
+    let : Flat (E.f (i z.down)) := hdata.2 (i z.down) |>.1
+    let : LocallyOfFinitePresentation (E.f (i z.down)) :=
+      hdata.2 (i z.down) |>.2
+    exact ⟨inferInstance, inferInstance⟩
+
+private theorem exists_isCovering_refining_fppfCovering_aux2 {B : AlgebraicGeometry.BigFppfSite.{u}}
+    {T : B.Schemes} {E : PreZeroHypercover.{w} (B.inclusion.obj T)}
+    (hdata : (∀ (x : ↥(B.inclusion.obj T)), ∃ (i : E.I₀), x ∈ Set.range ⇑(E.f i)) ∧
+      ∀ (i : E.I₀), (@Flat ⊓ @LocallyOfFinitePresentation) (E.f i)) :
+    let S := B.inclusion.obj T
+    ∀ (i : ↥S → E.I₀) (A : (x : ↥S) → (E.X (i x)).Opens),
+    (∀ (x : ↥S), IsAffineOpen (A x)) →
+    ∀ (W : ↥S → (B.inclusion.obj T).Opens),
+    (∀ (x : ↥S), IsAffineOpen (W x)) → (∀ (x : ↥S), A x ≤ E.f (i x) ⁻¹ᵁ W x) →
+    let E' : PreZeroHypercover.{u + 1} S :=
+      { I₀ := ULift.{u + 1} S
+        X := fun x ↦ (A x.down).toScheme
+        f := fun x ↦ (A x.down).ι ≫ E.f (i x.down) }
+    ∀ z, (E'.X z).size < B.cutoff := by
+  intro S i A hA W hW hAW E'
+  classical
+  intro z
+  let f := E.f (i z.down)
+  let q : (A z.down).toScheme ⟶ (W z.down).toScheme :=
+    (E.X (i z.down)).homOfLE (hAW z.down) ≫ f ∣_ (W z.down)
+  let : LocallyOfFinitePresentation f := hdata.2 (i z.down) |>.2
+  let : IsAffine (A z.down).toScheme := hA z.down
+  let : IsAffine (W z.down).toScheme := hW z.down
+  let : IsAffineHom q := inferInstance
+  let : QuasiCompact q := inferInstance
+  exact Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact q
+    (Scheme.size_lt_of_isOpenImmersion (W z.down).ι T.2)
+
 /-- An arbitrary fppf covering of an object of a big fppf site is refined by a covering
 belonging to that site. -/
 @[stacks 03WX "site_refinement"]
@@ -205,29 +277,10 @@ theorem exists_isCovering_refining_fppfCovering
     { I₀ := ULift.{u + 1} S
       X := fun x ↦ (A x.down).toScheme
       f := fun x ↦ (A x.down).ι ≫ E.f (i x.down) }
-  have hE' : E'.presieve₀ ∈ Scheme.fppfPrecoverage S := by
-    refine (Scheme.presieve₀_mem_precoverage_iff E').2 ⟨?_, ?_⟩
-    · intro x
-      refine ⟨ULift.up x, ⟨y x, hxA x⟩, ?_⟩
-      change E.f (i x) ((A x).ι ⟨y x, hxA x⟩) = x
-      simpa using hy x
-    · intro z
-      let : Flat (E.f (i z.down)) := hdata.2 (i z.down) |>.1
-      let : LocallyOfFinitePresentation (E.f (i z.down)) :=
-        hdata.2 (i z.down) |>.2
-      exact ⟨inferInstance, inferInstance⟩
-  have hsize : ∀ z, (E'.X z).size < B.cutoff := by
-    intro z
-    let f := E.f (i z.down)
-    let q : (A z.down).toScheme ⟶ (W z.down).toScheme :=
-      (E.X (i z.down)).homOfLE (hAW z.down) ≫ f ∣_ (W z.down)
-    let : LocallyOfFinitePresentation f := hdata.2 (i z.down) |>.2
-    let : IsAffine (A z.down).toScheme := hA z.down
-    let : IsAffine (W z.down).toScheme := hW z.down
-    let : IsAffineHom q := inferInstance
-    let : QuasiCompact q := inferInstance
-    exact Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact q
-      (Scheme.size_lt_of_isOpenImmersion (W z.down).ι T.2)
+  have hE' : E'.presieve₀ ∈ Scheme.fppfPrecoverage S :=
+    exists_isCovering_refining_fppfCovering_aux1 hdata i y hy A hxA
+  have hsize : ∀ z, (E'.X z).size < B.cutoff :=
+    exists_isCovering_refining_fppfCovering_aux2 hdata i A hA W hW hAW
   obtain ⟨V, hV, htaut⟩ :=
     exists_isCovering_tautologicallyEquivalent_of_sources_iso B T E' hE'
       (fun z ↦ ⟨⟨E'.X z, hsize z⟩, ⟨E'.f z⟩, Iso.refl _, rfl⟩)

@@ -102,6 +102,7 @@ the structure sheaf. -/
 def Situation.laurentAlgebra : SheafOfModules.GradedAlgebra.{u, u} D.X.ringCatSheaf :=
   DCAG.SheafOfModules.TensorPower.laurentAlgebra D.X.sheaf.obj D.X.ringCatSheaf.property D.L
 
+/-- The piece of degree `n` of the Laurent algebra is the `n`-th tensor power. -/
 @[simp]
 theorem Situation.laurentAlgebra_piece (n : ℤ) :
     D.laurentAlgebra.piece n = D.tensorPower n :=

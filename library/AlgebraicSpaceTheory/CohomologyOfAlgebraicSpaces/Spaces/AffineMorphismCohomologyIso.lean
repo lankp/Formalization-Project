@@ -51,8 +51,6 @@ Let `f : X ⟶ Y` be an affine morphism of algebraic spaces over `S` and `𝓕` 
 open CategoryTheory CategoryTheory.Limits
 open DCAG.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 noncomputable section
 
 universe u

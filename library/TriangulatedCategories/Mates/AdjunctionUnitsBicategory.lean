@@ -33,10 +33,10 @@ This file formalizes, from
 instance
   `𝒯 = Triang` (Definition B.8,
   `library/TriangulatedCategories/TwoCategory/Triangulated.lean`).  In terms of functors:
-  - `Adjunction.twist_commShift`: if `F ⊣ G` is a triadjunction (unit and counit commute with
+  - `Adjunction.instCommShiftTwist`: if `F ⊣ G` is a triadjunction (unit and counit commute with
     the shifts, Mathlib's `Adjunction.CommShift`; Definition B.9) and `β : G ≅ G` is
     trinatural, the twisted adjunction of part (1) is a triadjunction;
-  - `Adjunction.unitsComparison_commShift`: the comparison `β` of two triadjunction structures
+  - `Adjunction.instCommShiftUnitsComparison`: the comparison `β` of two triadjunction structures
     on `F ⊣ G` is trinatural, so it is a 2-isomorphism of `Triang`, and it is the unique one
     satisfying the formulas of part (2) (`Triang.twist_and_unitsComparisonIso_spec`; uniqueness
     among all
@@ -442,7 +442,7 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
 /-- **Lemma C.1 (1)** (`cmp:lem:units`) in `Triang`: if the unit and counit of `F ⊣ G` commute
 with the shifts and `β : G ≅ G` does, then so do the unit `(βF) ∘ η` and counit `ε ∘ (Fβ⁻¹)` of
 the twisted adjunction. -/
-instance twist_commShift (adj : F ⊣ G) [adj.CommShift ℤ] (β : G ≅ G)
+instance instCommShiftTwist (adj : F ⊣ G) [adj.CommShift ℤ] (β : G ≅ G)
     [NatTrans.CommShift β.hom ℤ] : (twist adj β).CommShift ℤ :=
   CategoryTheory.Adjunction.CommShift.mk' _ ℤ
     (inferInstanceAs (NatTrans.CommShift (adj.unit ≫ whiskerLeft F β.hom) ℤ))
@@ -458,7 +458,7 @@ theorem unitsComparison_eq (adj adj' : F ⊣ G) :
 /-- **Lemma C.1 (2)** (`cmp:lem:units`) in `Triang`: the comparison `β = (Gε) ∘ (η'G)` of two
 adjunction structures on `F ⊣ G` whose units and counits commute with the shifts commutes with
 the shifts, i.e. is a (trinatural) 2-morphism of `Triang`. -/
-instance unitsComparison_commShift (adj adj' : F ⊣ G) [adj.CommShift ℤ] [adj'.CommShift ℤ] :
+instance instCommShiftUnitsComparison (adj adj' : F ⊣ G) [adj.CommShift ℤ] [adj'.CommShift ℤ] :
     NatTrans.CommShift (unitsComparison adj adj') ℤ := by
   rw [unitsComparison_eq]; infer_instance
 

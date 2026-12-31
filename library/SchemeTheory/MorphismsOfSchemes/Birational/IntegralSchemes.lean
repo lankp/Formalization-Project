@@ -37,7 +37,7 @@ namespace AlgebraicGeometry
 /-- A dominant morphism of integral schemes is birational if it is an isomorphism on function
 fields. -/
 theorem isBirational_of_bijective_functionFieldMap {X Y : Scheme.{u}} [IsIntegral X]
-    [IsIntegral Y] (f : X ⟶ Y) [IsDominant f] (hff : Function.Bijective (functionFieldMap f)) :
+    [IsIntegral Y] (f : X ⟶ Y) [IsDominant f] (hff : Function.Bijective f.functionFieldMap.hom) :
     IsBirational f := by
   refine ⟨?_, fun x hx ↦ ?_⟩
   · simpa only [genericPoints_eq_singleton] using

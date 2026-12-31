@@ -14,7 +14,6 @@ public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -51,8 +50,6 @@ theorem CategoryTheory.Functor.totalRightDerived_eq_of_eq {C D H : Type*} [Categ
   rfl
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 

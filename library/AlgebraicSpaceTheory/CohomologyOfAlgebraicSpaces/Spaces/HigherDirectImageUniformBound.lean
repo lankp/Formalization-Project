@@ -65,8 +65,6 @@ Mayer–Vietoris sequence.  In general one passes to an affine étale cover of `
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 /-! ### Sections over an object covered by objects with no sections -/

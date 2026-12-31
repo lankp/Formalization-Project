@@ -140,6 +140,21 @@ theorem yonedaToTotalPresheaf_app_left {Y T : Over S} (φ : yoneda.obj Y ⟶ P) 
   exact congrArg totalMk ((NatTrans.naturality_apply φ a.op (𝟙 Y)).symm.trans
     (congrArg _ (Category.comp_id a)))
 
+/-- Points of `Y` and of `T` over `S` have the same image in the total presheaf if and only if they
+have the same image in `P`. -/
+private theorem yonedaToTotalPresheaf_app_eq_iff {Y : Over S} (φ : yoneda.obj Y ⟶ P)
+    {T : Scheme.{u}} {t : T ⟶ S} (x : P.obj (op (Over.mk t))) {W : Over S} (α : W ⟶ Y)
+    (β : W ⟶ Over.mk t) :
+    (yonedaToTotalPresheaf φ).app (op W.left) α.left =
+        (yonedaEquiv.symm (totalMk (T := Over.mk t) x)).app (op W.left) β.left ↔
+      φ.app (op W) α = (yonedaEquiv.symm x : yoneda.obj (Over.mk t) ⟶ P).app (op W) β := by
+  have h : (yonedaEquiv.symm (totalMk (T := Over.mk t) x)).app (op W.left) β.left =
+      totalMk ((yonedaEquiv.symm x : yoneda.obj (Over.mk t) ⟶ P).app (op W) β) :=
+    (yonedaEquiv_symm_app_apply _ _ _).trans ((totalPresheaf_map_left β x).trans
+      (congrArg totalMk (yonedaEquiv_symm_app_apply x (op W) β).symm))
+  rw [yonedaToTotalPresheaf_app_left, h]
+  exact totalMk_injective.eq_iff
+
 /-- If `φ : yoneda.obj Y ⟶ P` is relatively representable by open immersions over `S`, then the
 induced morphism to the presheaf of pairs is relatively representable by open immersions. -/
 theorem isOpenImmersion_presheaf_yonedaToTotalPresheaf {Y : Over S} (φ : yoneda.obj Y ⟶ P)
@@ -151,21 +166,11 @@ theorem isOpenImmersion_presheaf_yonedaToTotalPresheaf {Y : Over S} (φ : yoneda
   obtain ⟨q, rfl⟩ := yoneda.map_surjective q
   have hp : IsOpenImmersion p.left := hφ.property _ _ _ hpq
   refine ⟨Z.left, yoneda.map q.left, p.left, ?_, hp⟩
-  have hval {W : Over S} (α : W ⟶ Y) (β : W ⟶ Over.mk t) :
-      (yonedaToTotalPresheaf φ).app (op W.left) α.left =
-        (yonedaEquiv.symm (totalMk (T := Over.mk t) x)).app (op W.left) β.left ↔
-      φ.app (op W) α = (yonedaEquiv.symm x : yoneda.obj (Over.mk t) ⟶ P).app (op W) β := by
-    have h : (yonedaEquiv.symm (totalMk (T := Over.mk t) x)).app (op W.left) β.left =
-        totalMk ((yonedaEquiv.symm x : yoneda.obj (Over.mk t) ⟶ P).app (op W) β) :=
-      (yonedaEquiv_symm_app_apply _ _ _).trans ((totalPresheaf_map_left β x).trans
-        (congrArg totalMk (yonedaEquiv_symm_app_apply x (op W) β).symm))
-    rw [yonedaToTotalPresheaf_app_left, h]
-    exact totalMk_injective.eq_iff
   have hw : yoneda.map q.left ≫ yonedaToTotalPresheaf φ =
       yoneda.map p.left ≫ yonedaEquiv.symm (totalMk (T := Over.mk t) x) := by
     refine yonedaEquiv.injective ?_
     rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map, yonedaEquiv_yoneda_map]
-    refine (hval q p).2 ?_
+    refine (yonedaToTotalPresheaf_app_eq_iff φ x q p).2 ?_
     have h := congrArg yonedaEquiv hpq.w
     rwa [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map, yonedaEquiv_yoneda_map] at h
   refine IsPullback.of_forall_isPullback_app fun W ↦ (Types.isPullback_iff _ _ _ _).mpr
@@ -179,7 +184,7 @@ theorem isOpenImmersion_presheaf_yonedaToTotalPresheaf {Y : Over S} (φ : yoneda
     exact h₂.symm.trans ((congrArg Sigma.fst h).symm.trans h₁)
   obtain ⟨c, hc, hc'⟩ := ((Types.isPullback_iff _ _ _ _).mp
     (hpq.map ((CategoryTheory.evaluation _ _).obj (op (Over.mk (α ≫ Y.hom)))))).2.2
-    (Over.homMk α rfl) (Over.homMk β hb) ((hval _ _).1 h)
+    (Over.homMk α rfl) (Over.homMk β hb) ((yonedaToTotalPresheaf_app_eq_iff φ x _ _).1 h)
   exact ⟨c.left, congrArg CommaMorphism.left hc, congrArg CommaMorphism.left hc'⟩
 
 /-- If every point of a scheme with a section of `P` lies in the image of a scheme over which the

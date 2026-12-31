@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Smooth/SmoothFormallySmoothTag.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules;
+proofs.
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.FormallySmooth.Defs
 public import SchemeTheory.MorphismsOfSchemes.Smooth.CechCocycle
 import Preliminaries.Tags.EgaSgaAttribute
 
@@ -13,10 +15,8 @@ import Preliminaries.Tags.EgaSgaAttribute
 # The infinitesimal lifting criterion for smoothness
 
 A morphism of schemes is smooth if and only if it is locally of finite presentation and formally
-smooth. This is [Stacks Project, Tag 02H6], and this file completes its proof: the hard
-direction `DCAG.Smooth.smooth_of_formallySmoothScheme` is proved elsewhere, and the remaining
-implication — a smooth morphism, with no affineness hypothesis, is formally smooth — is step (II)
-of the Stacks proof, carried out here.
+smooth [Stacks Project, Tag 02H6].  This file proves that a smooth morphism is formally smooth, step
+(II) of the Stacks proof.
 
 ## Main results
 
@@ -32,32 +32,13 @@ over each member a solution `b j` of the restricted problem mapping into an affi
 `f` lying over an affine open `V j` of `S`. The solutions need not agree on the overlaps, and the
 whole of step (II) is the statement that they can be corrected so that they do.
 
-The differences are organized by the Čech complex of the family `g` with coefficients in the
-single `Γ(T, ⊤)`-module `N = Γ(a^*Ω_{X/S}, ⊤) →ₗ[Γ(T, ⊤)] 𝒞_{T/T'}`. Over the member attached to
-a tuple `x` the difference of two of the solutions is a `Γ(T, i ⁻¹ᵁ D(x))`-linear map out of
-`Γ(a^*Ω_{X/S}, i ⁻¹ᵁ D(x))`, by
-`DCAG.Smooth.existsUnique_linearMap_liftDiffDerivation`, and
-`DCAG.Smooth.exists_cechHom` identifies the module of those maps with the Čech term of `N` at
-that tuple, compatibly with the Čech restriction maps
-(`DCAG.Smooth.cechHom_resAway`). The resulting 1-cochain is a cocycle: at a triple overlap the
-three differences being compared live over three different members and in the charts of two
-different indices, and `DCAG.Smooth.liftDiffDerivation_spec_restrict_chart` brings all three
-into the chart of the first index over the triple overlap, where
-`DCAG.Smooth.liftDiffDerivation_add` applies. Then
-`DCAG.RingTheory.CechAcyclicity.cech_exact` at `p = 0` writes the cocycle as a coboundary,
-`DCAG.Smooth.derivationOfLinearMapOpensTop` turns each component of the 0-cochain back into a
-derivation in the chart of its member, `DCAG.Smooth.exists_lift_of_derivation` corrects the
-local solutions by those derivations,
-`DCAG.Smooth.eq_of_liftDiffDerivation_eq_zero` shows that the corrected solutions agree on the
-overlaps and `DCAG.Smooth.exists_lift_of_isOpenCover` glues them.
-
 Two indexing points. The member of the covering attached to a tuple is cut out by
 `DCAG.Smooth.cechSection`, which carries the factor `1` that the untwisted Čech complex
 localizes at; so the member attached to a one-element tuple is `D(g j)` only up to the equality
 `DCAG.Smooth.basicOpen_cechSection_single`, and the solutions are restricted to it rather than
 used directly. And the local solutions are indexed by an element of `Fin n` rather than by a
-position in the tuple, `DCAG.Smooth.cechLiftAt`, because the position occurs in the type of the
-solution and so could not be rewritten along the face maps.
+position in the tuple, because the position occurs in the type of the solution and so could not be
+rewritten along the face maps.
 
 ## References
 
@@ -78,151 +59,248 @@ universe u
 
 namespace DCAG.Smooth
 
-/-! ### The local solutions, restricted to the members of the Čech covering -/
+/-! ### Differences of local solutions -/
 
-section Assembly
+section LocalLift
 
-variable {X S T T' : Scheme.{u}} (f : X ⟶ S) [IsAffine T'] {i : T ⟶ T'}
+variable {X S T T' : Scheme.{u}} {f : X ⟶ S} {i : T ⟶ T'}
   (hi : Thickenings.IsFirstOrderThickening i) {a : T ⟶ X} {h : T' ⟶ S}
-  {n : ℕ} (g : Fin n → Γ(T', (⊤ : T'.Opens))) {V : Fin n → S.Opens} {W : Fin n → X.Opens}
-  (b : ∀ j, ((T'.basicOpen (g j) : T'.Opens) : Scheme.{u}) ⟶ X)
-  (hbf : ∀ j, b j ≫ f = (T'.basicOpen (g j)).ι ≫ h)
-  (hba : ∀ j, (i ∣_ T'.basicOpen (g j)) ≫ b j = (i ⁻¹ᵁ T'.basicOpen (g j)).ι ≫ a)
-  (hbW : ∀ j, (⊤ : ((T'.basicOpen (g j) : T'.Opens) : Scheme.{u}).Opens) ≤ (b j) ⁻¹ᵁ W j)
-
-/-- **The local solution of index `j`, restricted to the member of the Čech covering attached to
-a tuple.** The index `j` is an explicit argument rather than a position in the tuple because it
-occurs in the type of the solution, so a statement indexed by a position could not be rewritten
-along the face maps of the Čech complex. -/
-noncomputable def cechLiftAt {m : ℕ} (x : Fin (m + 1) → Fin n) (j : Fin n)
-    (hj : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j)) :
-    ((T'.basicOpen (cechSection g x) : T'.Opens) : Scheme.{u}) ⟶ X :=
-  T'.homOfLE hj ≫ b j
+  {V V₂ : S.Opens} {W W₂ : X.Opens} [IsAffine T'] {c c' : Γ(T', (⊤ : T'.Opens))}
+  {b₁ b₂ b₃ : ((T'.basicOpen c : T'.Opens) : Scheme.{u}) ⟶ X}
 
 omit [IsAffine T'] in
-/-- The restrictions of one local solution to two nested members of the Čech covering are
-compatible. -/
-theorem homOfLE_comp_cechLiftAt {m m' : ℕ} (x : Fin (m + 1) → Fin n) (y : Fin (m' + 1) → Fin n)
-    (hxy : T'.basicOpen (cechSection g y) ≤ T'.basicOpen (cechSection g x)) (j : Fin n)
-    (hjx : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j))
-    (hjy : T'.basicOpen (cechSection g y) ≤ T'.basicOpen (g j)) :
-    T'.homOfLE hxy ≫ cechLiftAt g b x j hjx = cechLiftAt g b y j hjy := by
-  rw [cechLiftAt, cechLiftAt, ← Category.assoc, Scheme.homOfLE_homOfLE]
+/-- Restricting twice is restricting once. -/
+private theorem homOfLE_homOfLE_comp {U U' U'' : T'.Opens} (h₁ : U'' ≤ U') (h₂ : U' ≤ U)
+    (b : (U : Scheme.{u}) ⟶ X) :
+    T'.homOfLE h₁ ≫ T'.homOfLE h₂ ≫ b = T'.homOfLE (h₁.trans h₂) ≫ b := by
+  rw [← Category.assoc, Scheme.homOfLE_homOfLE]
 
-omit [IsAffine T'] in
-/-- A restricted local solution still lies over `h`. -/
-theorem cechLiftAt_comp (hbf : ∀ j, b j ≫ f = (T'.basicOpen (g j)).ι ≫ h) {m : ℕ}
-    (x : Fin (m + 1) → Fin n) (j : Fin n)
-    (hj : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j)) :
-    cechLiftAt g b x j hj ≫ f = (T'.basicOpen (cechSection g x)).ι ≫ h := by
-  rw [cechLiftAt, Category.assoc, hbf, ← Category.assoc, Scheme.homOfLE_ι]
+/-- The difference of two local solutions in one affine chart is induced by a linear map. -/
+private theorem exists_isDiff (hV : IsAffineOpen V) (hW : IsAffineOpen W) (hWV : W ≤ f ⁻¹ᵁ V)
+    (h₁ : IsLocalLift f i a h W b₁) (h₂ : IsLocalLift f i a h W b₂) :
+    ∃ θ : ConormalHom f a hi c, IsDiff hi hWV h₁ h₂ θ :=
+  exists_linearMap_liftDiffDerivation_basicOpen f hi c hV hW hWV h₁.le_preimage h₁.top_le_comp
+    (h₁.top_le_base hWV) h₁.comm h₁.comp h₂.comp h₁.restrict_comp h₂.restrict_comp h₁.top_le
+    h₂.top_le
 
-omit [IsAffine T'] in
-/-- A restricted local solution still solves the restricted lifting problem. -/
-theorem morphismRestrict_comp_cechLiftAt
-    (hba : ∀ j, (i ∣_ T'.basicOpen (g j)) ≫ b j = (i ⁻¹ᵁ T'.basicOpen (g j)).ι ≫ a) {m : ℕ}
-    (x : Fin (m + 1) → Fin n) (j : Fin n)
-    (hj : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j)) :
-    (i ∣_ T'.basicOpen (cechSection g x)) ≫ cechLiftAt g b x j hj
-      = (i ⁻¹ᵁ T'.basicOpen (cechSection g x)).ι ≫ a := by
-  rw [cechLiftAt, ← Category.assoc, morphismRestrict_comp_homOfLE, Category.assoc, hba,
-    ← Category.assoc, Scheme.homOfLE_ι]
+namespace IsDiff
 
-omit [IsAffine T'] in
-/-- A restricted local solution maps into its own chart. -/
-theorem top_le_preimage_cechLiftAt_self
-    (hbW : ∀ j, (⊤ : ((T'.basicOpen (g j) : T'.Opens) : Scheme.{u}).Opens) ≤ (b j) ⁻¹ᵁ W j)
-    {m : ℕ} (x : Fin (m + 1) → Fin n) (j : Fin n)
-    (hj : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j)) :
-    (⊤ : ((T'.basicOpen (cechSection g x) : T'.Opens) : Scheme.{u}).Opens) ≤
-      (cechLiftAt g b x j hj) ⁻¹ᵁ W j := by
-  intro y _
-  change (b j).base ((T'.homOfLE hj).base y) ∈ W j
-  exact hbW j (Set.mem_univ _)
+variable {hWV : W ≤ f ⁻¹ᵁ V} {hi}
 
-omit [IsAffine T'] in
-include hi in
-/-- **A restricted local solution maps into the chart of every index of the covering.** All the
-restricted solutions over one member of the covering solve the same restricted lifting problem,
-so by the rigidity `DCAG.Smooth.le_preimage_of_lift` of the underlying map of a solution they
-all map wherever any one of them maps. -/
-theorem top_le_preimage_cechLiftAt
-    (hba : ∀ j, (i ∣_ T'.basicOpen (g j)) ≫ b j = (i ⁻¹ᵁ T'.basicOpen (g j)).ι ≫ a)
-    (hbW : ∀ j, (⊤ : ((T'.basicOpen (g j) : T'.Opens) : Scheme.{u}).Opens) ≤ (b j) ⁻¹ᵁ W j)
-    {m : ℕ} (x : Fin (m + 1) → Fin n) (j : Fin n)
-    (hj : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j)) (j' : Fin n)
-    (hj' : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j')) :
-    (⊤ : ((T'.basicOpen (cechSection g x) : T'.Opens) : Scheme.{u}).Opens) ≤
-      (cechLiftAt g b x j hj) ⁻¹ᵁ W j' :=
-  le_preimage_of_lift
-    (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen (cechSection g x))).isThickening.2
-    (morphismRestrict_comp_cechLiftAt g b hba x j' hj')
-    (morphismRestrict_comp_cechLiftAt g b hba x j hj)
-    (top_le_preimage_cechLiftAt_self g b hbW x j' hj')
+/-- Only one linear map induces a given difference. -/
+private theorem unique (hV : IsAffineOpen V) (hW : IsAffineOpen W)
+    {h₁ : IsLocalLift f i a h W b₁} {h₂ : IsLocalLift f i a h W b₂}
+    {θ θ' : ConormalHom f a hi c}
+    (hθ : IsDiff hi hWV h₁ h₂ θ) (hθ' : IsDiff hi hWV h₁ h₂ θ') : θ = θ' := by
+  have : IsAffine ((T'.basicOpen c : T'.Opens) : Scheme.{u}) :=
+    (isAffineOpen_top T').basicOpen c
+  let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c))
+  let := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c) (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
+  exact hom_ext_pullbackD f a (isAffine_preimage_of_isAffine hi (T'.basicOpen c)) hV hW hWV
+    h₁.le_preimage _ fun bb ↦ (hθ bb).trans (hθ' bb).symm
 
-omit [IsAffine T'] in
-include hi in
-/-- The closed subscheme cut out by a member of the Čech covering maps into the chart of every
-index of the covering. -/
-theorem top_le_preimage_comp_cechSection
-    (hba : ∀ j, (i ∣_ T'.basicOpen (g j)) ≫ b j = (i ⁻¹ᵁ T'.basicOpen (g j)).ι ≫ a)
-    (hbW : ∀ j, (⊤ : ((T'.basicOpen (g j) : T'.Opens) : Scheme.{u}).Opens) ≤ (b j) ⁻¹ᵁ W j)
-    {m : ℕ} (x : Fin (m + 1) → Fin n) (j : Fin n)
-    (hj : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j)) (j' : Fin n)
-    (hj' : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j')) :
-    (⊤ : ((i ⁻¹ᵁ T'.basicOpen (cechSection g x) : T.Opens) : Scheme.{u}).Opens) ≤
-      ((i ⁻¹ᵁ T'.basicOpen (cechSection g x)).ι ≫ a) ⁻¹ᵁ W j' := by
-  intro y _
-  rw [← morphismRestrict_comp_cechLiftAt g b hba x j hj]
-  exact top_le_preimage_cechLiftAt hi g b hba hbW x j hj j' hj' (Set.mem_univ _)
+/-- The differences of three local solutions add up. -/
+private theorem add {h₁ : IsLocalLift f i a h W b₁} {h₂ : IsLocalLift f i a h W b₂}
+    {h₃ : IsLocalLift f i a h W b₃} {θ θ' : ConormalHom f a hi c}
+    (hθ : IsDiff hi hWV h₁ h₂ θ) (hθ' : IsDiff hi hWV h₂ h₃ θ') :
+    IsDiff hi hWV h₁ h₃ (θ + θ') := by
+  have : IsAffine ((T'.basicOpen c : T'.Opens) : Scheme.{u}) :=
+    (isAffineOpen_top T').basicOpen c
+  exact fun bb ↦ (congrArg₂ (· + ·) (hθ bb) (hθ' bb)).trans
+    (liftDiffDerivation_add_apply f _ hWV _ _ _ _ h₂.comp _ _ h₂.restrict_comp _ _ h₂.top_le _
+      bb).symm
 
-omit [IsAffine T'] in
-include hi in
-/-- A member of the Čech covering is carried by `a` into the chart of every index. -/
-theorem le_preimage_cechSection
-    (hba : ∀ j, (i ∣_ T'.basicOpen (g j)) ≫ b j = (i ⁻¹ᵁ T'.basicOpen (g j)).ι ≫ a)
-    (hbW : ∀ j, (⊤ : ((T'.basicOpen (g j) : T'.Opens) : Scheme.{u}).Opens) ≤ (b j) ⁻¹ᵁ W j)
-    {m : ℕ} (x : Fin (m + 1) → Fin n) (j : Fin n)
-    (hj : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j)) (j' : Fin n)
-    (hj' : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j')) :
-    i ⁻¹ᵁ T'.basicOpen (cechSection g x) ≤ a ⁻¹ᵁ W j' := fun y hy ↦
-  top_le_preimage_comp_cechSection hi g b hba hbW x j hj j' hj'
-    (Set.mem_univ (⟨y, hy⟩ : ((i ⁻¹ᵁ T'.basicOpen (cechSection g x) : T.Opens) : Scheme.{u})))
+/-- Interchanging the two solutions changes the sign. -/
+private theorem neg {h₁ : IsLocalLift f i a h W b₁} {h₂ : IsLocalLift f i a h W b₂}
+    {θ : ConormalHom f a hi c} (hθ : IsDiff hi hWV h₁ h₂ θ) : IsDiff hi hWV h₂ h₁ (-θ) := by
+  have : IsAffine ((T'.basicOpen c : T'.Opens) : Scheme.{u}) :=
+    (isAffineOpen_top T').basicOpen c
+  exact fun bb ↦ (congrArg Neg.neg (hθ bb)).trans
+    (liftDiffDerivation_neg_apply f _ hWV _ _ _ _ _ _ _ _ _ bb).symm
 
-omit [IsAffine T'] in
-include hi in
-/-- A member of the Čech covering lies over the affine open of `S` attached to every index. -/
-theorem top_le_preimage_base_cechSection
-    (hbf : ∀ j, b j ≫ f = (T'.basicOpen (g j)).ι ≫ h)
-    (hba : ∀ j, (i ∣_ T'.basicOpen (g j)) ≫ b j = (i ⁻¹ᵁ T'.basicOpen (g j)).ι ≫ a)
-    (hbW : ∀ j, (⊤ : ((T'.basicOpen (g j) : T'.Opens) : Scheme.{u}).Opens) ≤ (b j) ⁻¹ᵁ W j)
-    (hWV : ∀ j, W j ≤ f ⁻¹ᵁ V j) {m : ℕ} (x : Fin (m + 1) → Fin n) (j : Fin n)
-    (hj : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j)) (j' : Fin n)
-    (hj' : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j')) :
-    (⊤ : ((T'.basicOpen (cechSection g x) : T'.Opens) : Scheme.{u}).Opens) ≤
-      ((T'.basicOpen (cechSection g x)).ι ≫ h) ⁻¹ᵁ V j' :=
-  top_le_preimage_of_comp f (cechLiftAt_comp f g b hbf x j hj) (hWV j')
-    (top_le_preimage_cechLiftAt hi g b hba hbW x j hj j' hj')
+/-- Two local solutions with difference zero are equal. -/
+private theorem eq_of_zero (hW : IsAffineOpen W) {h₁ : IsLocalLift f i a h W b₁}
+    {h₂ : IsLocalLift f i a h W b₂}
+    (hθ : IsDiff hi hWV h₁ h₂ (0 : ConormalHom f a hi c)) : b₁ = b₂ := by
+  have : IsAffine ((T'.basicOpen c : T'.Opens) : Scheme.{u}) :=
+    (isAffineOpen_top T').basicOpen c
+  exact eq_of_liftDiffDerivation_eq_zero f _ hWV h₁.top_le_comp (h₁.top_le_base hWV) hW h₁.comm
+    h₁.comp h₂.comp h₁.restrict_comp h₂.restrict_comp h₁.top_le h₂.top_le
+    (DFunLike.ext _ _ fun bb ↦ (hθ bb).symm)
 
-omit [IsAffine T'] in
-/-- The restricted lifting problem over a member of the Čech covering commutes. -/
-theorem comm_cechSection (hbf : ∀ j, b j ≫ f = (T'.basicOpen (g j)).ι ≫ h)
-    (hba : ∀ j, (i ∣_ T'.basicOpen (g j)) ≫ b j = (i ⁻¹ᵁ T'.basicOpen (g j)).ι ≫ a) {m : ℕ}
-    (x : Fin (m + 1) → Fin n) (j : Fin n)
-    (hj : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j)) :
-    ((i ⁻¹ᵁ T'.basicOpen (cechSection g x)).ι ≫ a) ≫ f
-      = (i ∣_ T'.basicOpen (cechSection g x)) ≫
-        ((T'.basicOpen (cechSection g x)).ι ≫ h) := by
-  rw [← cechLiftAt_comp f g b hbf x j hj, ← Category.assoc,
-    morphismRestrict_comp_cechLiftAt g b hba x j hj]
+end IsDiff
 
-end Assembly
+/-- A local solution can be changed by any linear map. -/
+private theorem exists_isLocalLift_isDiff (hV : IsAffineOpen V) (hW : IsAffineOpen W)
+    (hWV : W ≤ f ⁻¹ᵁ V) (h₂ : IsLocalLift f i a h W b₂)
+    (θ : ConormalHom f a hi c) :
+    ∃ (b : ((T'.basicOpen c : T'.Opens) : Scheme.{u}) ⟶ X) (h₁ : IsLocalLift f i a h W b),
+      IsDiff hi hWV h₁ h₂ θ := by
+  have : IsAffine ((T'.basicOpen c : T'.Opens) : Scheme.{u}) :=
+    (isAffineOpen_top T').basicOpen c
+  let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c))
+  obtain ⟨b, hb, hbf, hba, hd⟩ := exists_lift_of_derivation f
+    (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c)) hWV h₂.top_le_comp
+    (h₂.top_le_base hWV) hV hW h₂.comm (derivationOfLinearMapOpensTop f a hWV h₂.le_preimage
+      h₂.top_le_comp (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom) θ)
+    h₂.comp h₂.restrict_comp h₂.top_le
+  exact ⟨b, ⟨hbf, hba, hb⟩, fun bb ↦ (congrArg (fun d ↦ d bb) hd).symm⟩
+
+/-- The restriction of a linear map induces the difference of the restricted solutions, in any
+chart into which they map. -/
+private theorem IsDiff.restrict [LocallyOfFinitePresentation f] {hi} (hV : IsAffineOpen V)
+    (hW : IsAffineOpen W) {hWV : W ≤ f ⁻¹ᵁ V} (hW₂V₂ : W₂ ≤ f ⁻¹ᵁ V₂)
+    {h₁ : IsLocalLift f i a h W b₁} {h₂ : IsLocalLift f i a h W b₂} {θ : ConormalHom f a hi c}
+    (hθ : IsDiff hi hWV h₁ h₂ θ) (hcc' : T'.basicOpen c' ≤ T'.basicOpen c)
+    {b₁' b₂' : ((T'.basicOpen c' : T'.Opens) : Scheme.{u}) ⟶ X}
+    (h₁' : IsLocalLift f i a h W₂ b₁') (h₂' : IsLocalLift f i a h W₂ b₂')
+    (e₁ : T'.homOfLE hcc' ≫ b₁ = b₁') (e₂ : T'.homOfLE hcc' ≫ b₂ = b₂')
+    {ψ : ConormalHom f a hi c'} (hψ : IsRes hi hcc' θ ψ) : IsDiff hi hW₂V₂ h₁' h₂' ψ :=
+  liftDiffDerivation_spec_restrict_chart f hi c c' hcc' hV hW hWV hW₂V₂ h₁.le_preimage
+    h₁.top_le_comp (h₁.top_le_base hWV) h₁.comm h₁.comp h₂.comp h₁.restrict_comp h₂.restrict_comp
+    h₁.top_le h₂.top_le e₁ e₂ h₁'.le_preimage h₁'.top_le_comp (h₁'.top_le_base hW₂V₂) h₁'.comm
+    h₁'.comp h₂'.comp h₁'.restrict_comp h₂'.restrict_comp h₁'.top_le h₂'.top_le θ hθ ψ hψ
+
+/-- The differences of three local solutions, taken over the overlaps in the charts of the first
+solution of each, satisfy the cocycle identity after restriction. -/
+private theorem IsDiff.cocycle [LocallyOfFinitePresentation f] {hi} {n : ℕ}
+    {g : Fin n → Γ(T', (⊤ : T'.Opens))} {V : Fin n → S.Opens} {W : Fin n → X.Opens}
+    (hV : ∀ j, IsAffineOpen (V j)) (hW : ∀ j, IsAffineOpen (W j)) {hWV : ∀ j, W j ≤ f ⁻¹ᵁ V j}
+    {b : ∀ j, ((T'.basicOpen (g j) : T'.Opens) : Scheme.{u}) ⟶ X}
+    (L : ∀ j, IsLocalLift f i a h (W j) (b j))
+    {θ : ∀ x : Fin 2 → Fin n, ConormalHom f a hi (cechSection g x)}
+    (hθ : ∀ x, IsDiff hi (hWV (x 0)) ((L (x 0)).restrict (basicOpen_cechSection_le g x 0))
+      (((L (x 1)).restrict (basicOpen_cechSection_le g x 1)).chart hi
+        ((L (x 0)).restrict (basicOpen_cechSection_le g x 0))) (θ x))
+    (y : Fin 3 → Fin n) {ψ : Fin 3 → ConormalHom f a hi (cechSection g y)}
+    (hψ : ∀ k, IsRes hi (basicOpen_cechSection_le_face g y k)
+      (θ fun l ↦ y (k.succAbove l)) (ψ k)) :
+    ψ 0 - ψ 1 + ψ 2 = 0 := by
+  have M (k : Fin 3) := ((L (y k)).restrict (basicOpen_cechSection_le g y k)).chart hi
+    ((L (y 0)).restrict (basicOpen_cechSection_le g y 0))
+  have d (k : Fin 3) : IsDiff hi (hWV (y 0)) (M (k.succAbove 0)) (M (k.succAbove 1)) (ψ k) :=
+    (hθ fun l ↦ y (k.succAbove l)).restrict (hV _) (hW _) _ (basicOpen_cechSection_le_face g y k)
+      _ _ (homOfLE_homOfLE_comp _ _ _) (homOfLE_homOfLE_comp _ _ _) (hψ k)
+  have d₀ : IsDiff hi (hWV (y 0)) (M 1) (M 2) (ψ 0) := d 0
+  have d₁ : IsDiff hi (hWV (y 0)) (M 0) (M 2) (ψ 1) := d 1
+  have d₂ : IsDiff hi (hWV (y 0)) (M 0) (M 1) (ψ 2) := d 2
+  have key {G : Type u} [AddCommGroup G] {p q r : G} (h : r + p = q) : p - q + r = 0 := by
+    rw [← h]
+    abel
+  exact key ((d₂.add d₀).unique (hV _) (hW _) d₁)
+
+/-- Two corrected local solutions agree over `O = D(c)` if the restrictions of the corrections
+differ by the difference of the solutions which they correct. -/
+private theorem IsDiff.homOfLE_comp_eq [LocallyOfFinitePresentation f] {hi} (hV : IsAffineOpen V)
+    (hW : IsAffineOpen W) (hV₂ : IsAffineOpen V₂) (hW₂ : IsAffineOpen W₂) {hWV : W ≤ f ⁻¹ᵁ V}
+    {hW₂V₂ : W₂ ≤ f ⁻¹ᵁ V₂} {c₁ c₂ : Γ(T', (⊤ : T'.Opens))}
+    (h₁ : T'.basicOpen c ≤ T'.basicOpen c₁) (h₂ : T'.basicOpen c ≤ T'.basicOpen c₂)
+    {p₁ q₁ : ((T'.basicOpen c₁ : T'.Opens) : Scheme.{u}) ⟶ X}
+    {p₂ q₂ : ((T'.basicOpen c₂ : T'.Opens) : Scheme.{u}) ⟶ X}
+    {P₁ : IsLocalLift f i a h W p₁} {Q₁ : IsLocalLift f i a h W q₁}
+    {P₂ : IsLocalLift f i a h W₂ p₂} {Q₂ : IsLocalLift f i a h W₂ q₂}
+    {φ₁ : ConormalHom f a hi c₁} {φ₂ : ConormalHom f a hi c₂}
+    (hφ₁ : IsDiff hi hWV P₁ Q₁ φ₁) (hφ₂ : IsDiff hi hW₂V₂ P₂ Q₂ φ₂)
+    {R₁ : IsLocalLift f i a h W b₁} {R₂ : IsLocalLift f i a h W b₂}
+    (e₁ : T'.homOfLE h₁ ≫ q₁ = b₁) (e₂ : T'.homOfLE h₂ ≫ q₂ = b₂)
+    {θ ψ₁ ψ₂ : ConormalHom f a hi c} (hθ : IsDiff hi hWV R₁ R₂ θ)
+    (hψ₁ : IsRes hi h₁ φ₁ ψ₁) (hψ₂ : IsRes hi h₂ φ₂ ψ₂) (e : ψ₂ - ψ₁ = θ)
+    {O : T'.Opens} (hO : O = T'.basicOpen c) :
+    T'.homOfLE (hO.le.trans h₁) ≫ p₁ = T'.homOfLE (hO.le.trans h₂) ≫ p₂ := by
+  subst hO
+  have d₁ := hφ₁.restrict hV hW hWV h₁ (P₁.restrict h₁) R₁ rfl e₁ hψ₁
+  have d₂ := hφ₂.restrict hV₂ hW₂ hWV h₂ ((P₂.restrict h₂).chart hi R₁) R₂ rfl e₂ hψ₂
+  have key {G : Type u} [AddCommGroup G] {p q r : G} (h : q - p = r) : p + r + -q = 0 := by
+    rw [← h]
+    abel
+  have d := (d₁.add hθ).add d₂.neg
+  rw [key e] at d
+  exact d.eq_of_zero hW
+
+end LocalLift
 
 /-! ### The infinitesimal lifting criterion -/
 
+/-- The inverse images of sections which generate the unit ideal generate the unit ideal. -/
+private theorem span_range_appTop_eq_top {T T' : Scheme.{u}} (i : T ⟶ T') {n : ℕ}
+    {g : Fin n → Γ(T', (⊤ : T'.Opens))} (hspan : Ideal.span (Set.range g) = ⊤) :
+    Ideal.span (Set.range fun j ↦ i.appTop.hom (g j)) = ⊤ := by
+  rw [show (Set.range fun j ↦ i.appTop.hom (g j)) = i.appTop.hom '' Set.range g from
+    Set.range_comp _ _, ← Ideal.map_span, hspan, Ideal.map_top]
+
+/-- The basic opens of one-element tuples cover an affine scheme if the sections generate the unit
+ideal. -/
+private theorem isOpenCover_basicOpen_cechSection {T' : Scheme.{u}} [IsAffine T'] {n : ℕ}
+    {g : Fin n → Γ(T', (⊤ : T'.Opens))} (hspan : Ideal.span (Set.range g) = ⊤) :
+    TopologicalSpace.IsOpenCover fun c : Fin 1 → Fin n ↦ T'.basicOpen (cechSection g c) := by
+  refine top_le_iff.mp fun z _ ↦ ?_
+  obtain ⟨j, hj⟩ := TopologicalSpace.Opens.mem_iSup.mp
+    (((iSup_basicOpen_eq_top_iff_span_range_eq_top g).mpr hspan).ge
+      (TopologicalSpace.Opens.mem_top z))
+  exact TopologicalSpace.Opens.mem_iSup.mpr
+    ⟨fun _ ↦ j, (basicOpen_cechSection_single g (fun _ ↦ j)).ge hj⟩
+
+/-- Two one-element tuples are the faces of a two-element tuple. -/
+private theorem exists_eq_succAbove {α : Type*} (c c' : Fin 1 → α) :
+    ∃ x : Fin 2 → α, (fun m ↦ x ((1 : Fin 2).succAbove m)) = c ∧
+      (fun m ↦ x ((0 : Fin 2).succAbove m)) = c' :=
+  ⟨![c 0, c' 0], funext fun m ↦ (congrArg (fun k ↦ ![c 0, c' 0] ((1 : Fin 2).succAbove k))
+      (Subsingleton.elim m 0)).trans (congrArg c (Subsingleton.elim 0 m)),
+    funext fun m ↦ (congrArg (fun k ↦ ![c 0, c' 0] ((0 : Fin 2).succAbove k))
+      (Subsingleton.elim m 0)).trans (congrArg c' (Subsingleton.elim 0 m))⟩
+
+/-- The overlap of the members of the two faces of a two-element tuple is the member of the
+tuple. -/
+private theorem basicOpen_cechSection_face_inf {T' : Scheme.{u}} {n : ℕ}
+    (g : Fin n → Γ(T', (⊤ : T'.Opens))) (x : Fin 2 → Fin n) :
+    T'.basicOpen (cechSection g fun m ↦ x ((1 : Fin 2).succAbove m)) ⊓
+        T'.basicOpen (cechSection g fun m ↦ x ((0 : Fin 2).succAbove m)) =
+      T'.basicOpen (cechSection g x) :=
+  (congrArg₂ (· ⊓ ·) (basicOpen_cechSection_single g _) (basicOpen_cechSection_single g _)).trans
+    (basicOpen_cechSection_double g x).symm
+
+/-- A linear map of an alternating sum of two terms. -/
+private theorem map_alternatingSum_two {A M N : Type*} [CommRing A] [AddCommGroup M]
+    [AddCommGroup N] {_ : Module A M} {_ : Module A N} (φ : M ≃ₗ[A] N) (r : Fin 2 → M) :
+    φ (∑ j : Fin 2, (-1 : A) ^ (j : ℕ) • r j) = φ (r 0) - φ (r 1) := by
+  simp [Fin.sum_univ_two, sub_eq_add_neg]
+
+/-- A linear map of an alternating sum of three terms. -/
+private theorem map_alternatingSum_three {A M N : Type*} [CommRing A] [AddCommGroup M]
+    [AddCommGroup N] {_ : Module A M} {_ : Module A N} (φ : M ≃ₗ[A] N) (r : Fin 3 → M) :
+    φ (∑ j : Fin 3, (-1 : A) ^ (j : ℕ) • r j) = φ (r 0) - φ (r 1) + φ (r 2) := by
+  simp [Fin.sum_univ_three, sub_eq_add_neg]
+
+/-- If the differences of the local solutions of a covering are the coboundary of the linear maps
+`φ`, the solutions corrected by these maps glue to a solution of the lifting problem. -/
+private theorem exists_lift_of_isDiff {X S T T' : Scheme.{u}} {f : X ⟶ S} [IsAffine T'] {i : T ⟶ T'}
+    {hi : Thickenings.IsFirstOrderThickening i} {a : T ⟶ X} {h : T' ⟶ S}
+    [LocallyOfFinitePresentation f] {n : ℕ} {g : Fin n → Γ(T', (⊤ : T'.Opens))}
+    (hspan : Ideal.span (Set.range g) = ⊤) {V : Fin n → S.Opens} {W : Fin n → X.Opens}
+    (hV : ∀ j, IsAffineOpen (V j)) (hW : ∀ j, IsAffineOpen (W j)) {hWV : ∀ j, W j ≤ f ⁻¹ᵁ V j}
+    {b : ∀ j, ((T'.basicOpen (g j) : T'.Opens) : Scheme.{u}) ⟶ X}
+    (L : ∀ j, IsLocalLift f i a h (W j) (b j))
+    {θ : ∀ x : Fin 2 → Fin n, ConormalHom f a hi (cechSection g x)}
+    (hθ : ∀ x, IsDiff hi (hWV (x 0)) ((L (x 0)).restrict (basicOpen_cechSection_le g x 0))
+      (((L (x 1)).restrict (basicOpen_cechSection_le g x 1)).chart hi
+        ((L (x 0)).restrict (basicOpen_cechSection_le g x 0))) (θ x))
+    {φ : ∀ x : Fin 1 → Fin n, ConormalHom f a hi (cechSection g x)}
+    {ψ : ∀ x : Fin 2 → Fin n, Fin 2 → ConormalHom f a hi (cechSection g x)}
+    (hψ : ∀ x k, IsRes hi (basicOpen_cechSection_le_face g x k)
+      (φ fun l ↦ x (k.succAbove l)) (ψ x k))
+    (e : ∀ x, ψ x 0 - ψ x 1 = θ x) : ∃ g' : T' ⟶ X, g' ≫ f = h ∧ i ≫ g' = a := by
+  choose b' hb' hd using fun x : Fin 1 → Fin n ↦ exists_isLocalLift_isDiff hi (hV (x 0))
+    (hW (x 0)) (hWV (x 0)) ((L (x 0)).restrict (basicOpen_cechSection_le g x 0)) (φ x)
+  refine exists_lift_of_isOpenCover f i a h _ (isOpenCover_basicOpen_cechSection hspan) b'
+    (fun x ↦ (hb' x).comp) (fun x ↦ (hb' x).restrict_comp) fun c c' ↦ ?_
+  obtain ⟨x, rfl, rfl⟩ := exists_eq_succAbove c c'
+  exact IsDiff.homOfLE_comp_eq (hV _) (hW _) (hV _) (hW _) (basicOpen_cechSection_le_face g x 1)
+    (basicOpen_cechSection_le_face g x 0) (hd _) (hd _) (homOfLE_homOfLE_comp _ _ _)
+    (homOfLE_homOfLE_comp _ _ _) (hθ x) (hψ x 1) (hψ x 0) (e x)
+    (basicOpen_cechSection_face_inf g x)
+
 /-- **A smooth morphism of schemes is formally smooth.** This is step (II) of the proof of
-[Stacks Project, Tag 02H6], and with
-`DCAG.Smooth.smooth_of_formallySmoothScheme` it completes that tag.
+[Stacks Project, Tag 02H6].
 
 Step (I), `DCAG.Smooth.exists_fin_basicOpen_chart_lift`, solves the lifting problem over the
 members of a standard covering of the affine thickening, inside an affine chart of `f` for each
@@ -233,8 +311,7 @@ of the covering with coefficients in the module of `Γ(T, ⊤)`-linear maps
 `DCAG.Smooth.exists_cechHom` and of the Čech restriction maps
 `DCAG.Smooth.cechHom_resAway`. It is a cocycle because, after
 `DCAG.Smooth.liftDiffDerivation_spec_restrict_chart` has brought the three differences at a
-triple overlap into one chart over that overlap,
-`DCAG.Smooth.liftDiffDerivation_add` applies; so
+triple overlap into one chart over that overlap, they add up; so
 `DCAG.RingTheory.CechAcyclicity.cech_exact` writes it as a coboundary.
 `DCAG.Smooth.derivationOfLinearMapOpensTop` turns the components of the resulting 0-cochain
 into derivations in the charts of their members and
@@ -243,436 +320,35 @@ solutions agree on the overlaps, by `DCAG.Smooth.eq_of_liftDiffDerivation_eq_zer
 `DCAG.Smooth.exists_lift_of_isOpenCover` glues them. -/
 @[ega "IV 17.14.1" "partial", sga "3 III 0.16" "more general", sga "3 III 0.17" "more general"]
 theorem formallySmoothScheme_of_smooth {X S : Scheme.{u}} (f : X ⟶ S)
-    [AlgebraicGeometry.Smooth f] : FormallySmoothScheme f := by
+    [AlgebraicGeometry.Smooth f] : AlgebraicGeometry.FormallySmooth f := by
   intro T T' hT hT' i hi a h hcomm
-  have hci : IsClosedImmersion i := hi.1
   let := thickeningKerModule hi
   obtain ⟨n, g, hspan, hdata⟩ := exists_fin_basicOpen_chart_lift f hi a h hcomm
   choose V W hV hW hWV b hbf hba hbW using hdata
-  have hGspan : Ideal.span (Set.range fun j ↦ i.appTop.hom (g j)) = ⊤ := by
-    refine (Ideal.eq_top_iff_one _).mpr ?_
-    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp
-      (hspan.ge (Submodule.mem_top : (1 : Γ(T', (⊤ : T'.Opens))) ∈ ⊤))
-    refine (Submodule.mem_span_range_iff_exists_fun _).mpr ⟨fun j ↦ i.appTop.hom (c j), ?_⟩
-    simp only [smul_eq_mul] at hc ⊢
-    rw [← map_one i.appTop.hom, ← hc, map_sum]
-    exact Finset.sum_congr rfl fun j _ ↦ (map_mul i.appTop.hom (c j) (g j)).symm
-  -- the derived data of the restricted lifting problem over each member of the covering
-  have hUWa : ∀ (m : ℕ) (x : Fin (m + 1) → Fin n) (j' : Fin n)
-      (_ : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j')),
-      i ⁻¹ᵁ T'.basicOpen (cechSection g x) ≤ a ⁻¹ᵁ W j' := fun m x j' hj' ↦
-    le_preimage_cechSection hi g b hba hbW x (x 0) (basicOpen_cechSection_le g x 0) j' hj'
-  have hUWt : ∀ (m : ℕ) (x : Fin (m + 1) → Fin n) (j' : Fin n)
-      (_ : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j')),
-      (⊤ : ((i ⁻¹ᵁ T'.basicOpen (cechSection g x) : T.Opens) : Scheme.{u}).Opens) ≤
-        ((i ⁻¹ᵁ T'.basicOpen (cechSection g x)).ι ≫ a) ⁻¹ᵁ W j' := fun m x j' hj' ↦
-    top_le_preimage_comp_cechSection hi g b hba hbW x (x 0)
-      (basicOpen_cechSection_le g x 0) j' hj'
-  have hVb : ∀ (m : ℕ) (x : Fin (m + 1) → Fin n) (j' : Fin n)
-      (_ : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j')),
-      (⊤ : ((T'.basicOpen (cechSection g x) : T'.Opens) : Scheme.{u}).Opens) ≤
-        ((T'.basicOpen (cechSection g x)).ι ≫ h) ⁻¹ᵁ V j' := fun m x j' hj' ↦
-    top_le_preimage_base_cechSection f hi g b hbf hba hbW hWV x (x 0)
-      (basicOpen_cechSection_le g x 0) j' hj'
-  have hcm : ∀ (m : ℕ) (x : Fin (m + 1) → Fin n),
-      ((i ⁻¹ᵁ T'.basicOpen (cechSection g x)).ι ≫ a) ≫ f
-        = (i ∣_ T'.basicOpen (cechSection g x)) ≫
-          ((T'.basicOpen (cechSection g x)).ι ≫ h) := fun m x ↦
-    comm_cechSection f g b hbf hba x (x 0) (basicOpen_cechSection_le g x 0)
-  have hBf : ∀ (m : ℕ) (x : Fin (m + 1) → Fin n) (k : Fin n)
-      (hk : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g k)),
-      cechLiftAt g b x k hk ≫ f = (T'.basicOpen (cechSection g x)).ι ≫ h := fun m x k hk ↦
-    cechLiftAt_comp f g b hbf x k hk
-  have hBa : ∀ (m : ℕ) (x : Fin (m + 1) → Fin n) (k : Fin n)
-      (hk : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g k)),
-      (i ∣_ T'.basicOpen (cechSection g x)) ≫ cechLiftAt g b x k hk
-        = (i ⁻¹ᵁ T'.basicOpen (cechSection g x)).ι ≫ a := fun m x k hk ↦
-    morphismRestrict_comp_cechLiftAt g b hba x k hk
-  have hBW : ∀ (m : ℕ) (x : Fin (m + 1) → Fin n) (k : Fin n)
-      (hk : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g k)) (j' : Fin n)
-      (_ : T'.basicOpen (cechSection g x) ≤ T'.basicOpen (g j')),
-      (⊤ : ((T'.basicOpen (cechSection g x) : T'.Opens) : Scheme.{u}).Opens) ≤
-        (cechLiftAt g b x k hk) ⁻¹ᵁ W j' := fun m x k hk j' hj' ↦
-    top_le_preimage_cechLiftAt hi g b hba hbW x k hk j' hj'
-  -- the chart-local differences over the overlaps
+  have L (j) : IsLocalLift f i a h (W j) (b j) := ⟨hbf j, hba j, hbW j⟩
+  have L' {m : ℕ} (x : Fin (m + 1) → Fin n) (k) :=
+    (L (x k)).restrict (basicOpen_cechSection_le g x k)
   choose θ hθ using fun x : Fin 2 → Fin n ↦
-    exists_linearMap_liftDiffDerivation_basicOpen f hi (cechSection g x) (hV (x 0)) (hW (x 0))
-      (hWV (x 0)) (hUWa 1 x (x 0) (basicOpen_cechSection_le g x 0))
-      (hUWt 1 x (x 0) (basicOpen_cechSection_le g x 0))
-      (hVb 1 x (x 0) (basicOpen_cechSection_le g x 0)) (hcm 1 x)
-      (hBf 1 x (x 0) (basicOpen_cechSection_le g x 0))
-      (hBf 1 x (x 1) (basicOpen_cechSection_le g x 1))
-      (hBa 1 x (x 0) (basicOpen_cechSection_le g x 0))
-      (hBa 1 x (x 1) (basicOpen_cechSection_le g x 1))
-      (hBW 1 x (x 0) (basicOpen_cechSection_le g x 0) (x 0) (basicOpen_cechSection_le g x 0))
-      (hBW 1 x (x 1) (basicOpen_cechSection_le g x 1) (x 0) (basicOpen_cechSection_le g x 0))
-  choose Φ hΦ using fun (c : Γ(T', (⊤ : T'.Opens))) (bb : Γ(T, (⊤ : T.Opens)))
-    (hbb : i.appTop.hom c = bb) ↦ exists_cechHom f a hi c bb hbb
-  have hcocycle : cechD _ (fun j ↦ i.appTop.hom (g j)) 1 1
-      (fun x ↦ (Φ (cechSection g x) _ (appTop_cechSection i g x)).symm (θ x)) = 0 := by
-    refine funext fun y ↦ ?_
-    have hOA : IsAffine ((T'.basicOpen (cechSection g y) : T'.Opens) : Scheme.{u}) :=
-      (isAffineOpen_top T').basicOpen (cechSection g y)
-    let := algebraAppLE f (hWV (y 0))
-    let := thickeningKerModule
-      (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen (cechSection g y)))
-    let := moduleOfAppLE ((i ⁻¹ᵁ T'.basicOpen (cechSection g y)).ι ≫ a)
-      (hUWt 2 y (y 0) (basicOpen_cechSection_le g y 0))
-      (RingHom.ker (i ∣_ T'.basicOpen (cechSection g y)).appTop.hom)
-    let := moduleOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen (cechSection g y)).ι ≫ a) (hWV (y 0))
-      (hUWt 2 y (y 0) (basicOpen_cechSection_le g y 0))
-      (RingHom.ker (i ∣_ T'.basicOpen (cechSection g y)).appTop.hom)
-    let := isScalarTowerOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen (cechSection g y)).ι ≫ a) (hWV (y 0))
-      (hUWt 2 y (y 0) (basicOpen_cechSection_le g y 0))
-      (RingHom.ker (i ∣_ T'.basicOpen (cechSection g y)).appTop.hom)
-    let := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen (cechSection g y))
-      (RingHom.ker (i ∣_ T'.basicOpen (cechSection g y)).appTop.hom)
-    have hres := fun (k : Fin 3) w ↦ (cechHom_resAway f a hi (cechSection g
-      (fun l ↦ y (k.succAbove l)))
-        (cechSection g y) (basicOpen_cechSection_le_face g y k) _ _
-        (appTop_cechSection i g (fun l ↦ y (k.succAbove l))) (appTop_cechSection i g y)
-        (dvd_face (fun j ↦ i.appTop.hom (g j)) 1 y k)
-        (Φ (cechSection g (fun l ↦ y (k.succAbove l))) _ (appTop_cechSection i g
-          (fun l ↦ y (k.succAbove l))))
-        (hΦ (cechSection g (fun l ↦ y (k.succAbove l))) _ (appTop_cechSection i g
-          (fun l ↦ y (k.succAbove l))))
-        (Φ (cechSection g y) _ (appTop_cechSection i g y))
-        (hΦ (cechSection g y) _ (appTop_cechSection i g y))
-        ((Φ (cechSection g (fun l ↦ y (k.succAbove l))) _ (appTop_cechSection i g
-          (fun l ↦ y (k.succAbove l)))).symm
-          (θ (fun l ↦ y (k.succAbove l)))) w).trans
-      (congrArg (conormalResLE hi (basicOpen_cechSection_le_face g y k))
-        (congrArg (fun φ ↦ φ w) ((Φ (cechSection g (fun l ↦ y (k.succAbove l))) _
-          (appTop_cechSection i g (fun l ↦ y (k.succAbove l)))).apply_symm_apply (θ
-            (fun l ↦ y (k.succAbove l))))))
-    have hspec := fun k : Fin 3 ↦ liftDiffDerivation_spec_restrict_chart f hi (cechSection g
-      (fun l ↦ y (k.succAbove l)))
-      (cechSection g y) (basicOpen_cechSection_le_face g y k) (hV (y (k.succAbove 0)))
-      (hW (y (k.succAbove 0))) (hWV (y (k.succAbove 0))) (hWV (y 0))
-      (hUWa 1 (fun l ↦ y (k.succAbove l)) (y (k.succAbove 0))
-        (basicOpen_cechSection_le g (fun l ↦ y (k.succAbove l)) 0))
-      (hUWt 1 (fun l ↦ y (k.succAbove l)) (y (k.succAbove 0))
-        (basicOpen_cechSection_le g (fun l ↦ y (k.succAbove l)) 0))
-      (hVb 1 (fun l ↦ y (k.succAbove l)) (y (k.succAbove 0))
-        (basicOpen_cechSection_le g (fun l ↦ y (k.succAbove l)) 0))
-      (hcm 1 (fun l ↦ y (k.succAbove l)))
-      (hBf 1 (fun l ↦ y (k.succAbove l)) (y (k.succAbove 0))
-        (basicOpen_cechSection_le g (fun l ↦ y (k.succAbove l)) 0))
-      (hBf 1 (fun l ↦ y (k.succAbove l)) (y (k.succAbove 1))
-        (basicOpen_cechSection_le g (fun l ↦ y (k.succAbove l)) 1))
-      (hBa 1 (fun l ↦ y (k.succAbove l)) (y (k.succAbove 0))
-        (basicOpen_cechSection_le g (fun l ↦ y (k.succAbove l)) 0))
-      (hBa 1 (fun l ↦ y (k.succAbove l)) (y (k.succAbove 1))
-        (basicOpen_cechSection_le g (fun l ↦ y (k.succAbove l)) 1))
-      (hBW 1 (fun l ↦ y (k.succAbove l)) (y (k.succAbove 0))
-        (basicOpen_cechSection_le g (fun l ↦ y (k.succAbove l)) 0) (y (k.succAbove 0))
-        (basicOpen_cechSection_le g (fun l ↦ y (k.succAbove l)) 0))
-      (hBW 1 (fun l ↦ y (k.succAbove l)) (y (k.succAbove 1))
-        (basicOpen_cechSection_le g (fun l ↦ y (k.succAbove l)) 1) (y (k.succAbove 0))
-        (basicOpen_cechSection_le g (fun l ↦ y (k.succAbove l)) 0))
-      (homOfLE_comp_cechLiftAt g b (fun l ↦ y (k.succAbove l)) y
-        (basicOpen_cechSection_le_face g y k) (y (k.succAbove 0))
-        (basicOpen_cechSection_le g (fun l ↦ y (k.succAbove l)) 0)
-        (basicOpen_cechSection_le g y (k.succAbove 0)))
-      (homOfLE_comp_cechLiftAt g b (fun l ↦ y (k.succAbove l)) y
-        (basicOpen_cechSection_le_face g y k) (y (k.succAbove 1))
-        (basicOpen_cechSection_le g (fun l ↦ y (k.succAbove l)) 1)
-        (basicOpen_cechSection_le g y (k.succAbove 1)))
-      (hUWa 2 y (y 0) (basicOpen_cechSection_le g y 0))
-      (hUWt 2 y (y 0) (basicOpen_cechSection_le g y 0))
-      (hVb 2 y (y 0) (basicOpen_cechSection_le g y 0)) (hcm 2 y)
-      (hBf 2 y (y (k.succAbove 0)) (basicOpen_cechSection_le g y (k.succAbove 0)))
-      (hBf 2 y (y (k.succAbove 1)) (basicOpen_cechSection_le g y (k.succAbove 1)))
-      (hBa 2 y (y (k.succAbove 0)) (basicOpen_cechSection_le g y (k.succAbove 0)))
-      (hBa 2 y (y (k.succAbove 1)) (basicOpen_cechSection_le g y (k.succAbove 1)))
-      (hBW 2 y (y (k.succAbove 0)) (basicOpen_cechSection_le g y (k.succAbove 0)) (y 0)
-        (basicOpen_cechSection_le g y 0))
-      (hBW 2 y (y (k.succAbove 1)) (basicOpen_cechSection_le g y (k.succAbove 1)) (y 0)
-        (basicOpen_cechSection_le g y 0))
-      (θ (fun l ↦ y (k.succAbove l))) (hθ (fun l ↦ y (k.succAbove l)))
-      ((Φ (cechSection g y) _ (appTop_cechSection i g y))
-        (resAway _ (dvd_face (fun j ↦ i.appTop.hom (g j)) 1 y k)
-          ((Φ (cechSection g (fun l ↦ y (k.succAbove l))) _ (appTop_cechSection i g
-            (fun l ↦ y (k.succAbove l)))).symm (θ
-            (fun l ↦ y (k.succAbove l))))))
-      (hres k)
-    refine (cechD_apply (fun j ↦ i.appTop.hom (g j)) 1 1 _ y).trans ?_
-    refine (Φ (cechSection g y) _ (appTop_cechSection i g y)).injective ?_
-    refine (map_sum _ _ _).trans (Eq.trans ?_ (map_zero _).symm)
-    refine hom_ext_pullbackD f a
-      (isAffine_preimage_of_isAffine hi (T'.basicOpen (cechSection g y))) (hV (y 0)) (hW (y 0))
-      (hWV (y 0)) (hUWa 2 y (y 0) (basicOpen_cechSection_le g y 0)) _ fun bb ↦ ?_
-    refine ((LinearMap.sum_apply _ _ _).trans (Fin.sum_univ_three _)).trans
-      (Eq.trans ?_ (LinearMap.zero_apply _).symm)
-    have hd := fun (k : Fin 3) ↦ liftDiffDerivation_apply f
-      (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen (cechSection g y))) (hWV (y 0))
-      (hUWt 2 y (y 0) (basicOpen_cechSection_le g y 0))
-      (hVb 2 y (y 0) (basicOpen_cechSection_le g y 0)) (hcm 2 y)
-      (hBf 2 y (y (k.succAbove 0)) (basicOpen_cechSection_le g y (k.succAbove 0)))
-      (hBf 2 y (y (k.succAbove 1)) (basicOpen_cechSection_le g y (k.succAbove 1)))
-      (hBa 2 y (y (k.succAbove 0)) (basicOpen_cechSection_le g y (k.succAbove 0)))
-      (hBa 2 y (y (k.succAbove 1)) (basicOpen_cechSection_le g y (k.succAbove 1)))
-      (hBW 2 y (y (k.succAbove 0)) (basicOpen_cechSection_le g y (k.succAbove 0)) (y 0)
-        (basicOpen_cechSection_le g y 0))
-      (hBW 2 y (y (k.succAbove 1)) (basicOpen_cechSection_le g y (k.succAbove 1)) (y 0)
-        (basicOpen_cechSection_le g y 0)) bb
-    simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one, one_smul, neg_one_smul,
-      neg_one_sq, map_neg, LinearMap.neg_apply, hspec _ bb]
-    refine Subtype.ext ?_
-    simp only [ZeroMemClass.coe_zero, AddMemClass.coe_add, NegMemClass.coe_neg, hd]
-    simp only [Fin.succAbove_zero_apply, Fin.one_succAbove_zero, Fin.one_succAbove_one,
-      Fin.succ_zero_eq_one, Fin.succ_one_eq_two, show (Fin.succAbove 2 0 : Fin 3) = 0 from rfl,
-      show (Fin.succAbove 2 1 : Fin 3) = 1 from rfl]
-    ring
-  obtain ⟨u, hu⟩ := cech_exact (fun j ↦ i.appTop.hom (g j)) hGspan 1 0 _ hcocycle
-  choose b' hb'W hb'f hb'a hb'd using fun c : Fin 1 → Fin n ↦
-    let : IsAffine ((T'.basicOpen (cechSection g c) : T'.Opens) : Scheme.{u}) :=
-      (isAffineOpen_top T').basicOpen (cechSection g c)
-    let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi
-      (T'.basicOpen (cechSection g c)))
-    exists_lift_of_derivation f
-      (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen (cechSection g c)))
-      (hWV (c 0)) (hUWt 0 c (c 0) (basicOpen_cechSection_le g c 0))
-      (hVb 0 c (c 0) (basicOpen_cechSection_le g c 0)) (hV (c 0)) (hW (c 0)) (hcm 0 c)
-      (derivationOfLinearMapOpensTop f a (hWV (c 0))
-        (hUWa 0 c (c 0) (basicOpen_cechSection_le g c 0))
-        (hUWt 0 c (c 0) (basicOpen_cechSection_le g c 0))
-        (RingHom.ker (i ∣_ T'.basicOpen (cechSection g c)).appTop.hom)
-        ((Φ (cechSection g c) _ (appTop_cechSection i g c)) (u c)))
-      (hBf 0 c (c 0) (basicOpen_cechSection_le g c 0))
-      (hBa 0 c (c 0) (basicOpen_cechSection_le g c 0))
-      (hBW 0 c (c 0) (basicOpen_cechSection_le g c 0) (c 0) (basicOpen_cechSection_le g c 0))
-  have hagree : ∀ (x : Fin 2 → Fin n) (c c' : Fin 1 → Fin n),
-      c = (fun m ↦ x ((1 : Fin 2).succAbove m)) → c' = (fun m ↦ x ((0 : Fin 2).succAbove m)) →
-      ∀ (O : T'.Opens) (h₁ : O ≤ T'.basicOpen (cechSection g c))
-        (h₂ : O ≤ T'.basicOpen (cechSection g c')),
-      O = T'.basicOpen (cechSection g x) →
-      T'.homOfLE h₁ ≫ b' c = T'.homOfLE h₂ ≫ b' c' := by
-    rintro x c c' rfl rfl O h₁ h₂ rfl
-    have hOA : IsAffine ((T'.basicOpen (cechSection g x) : T'.Opens) : Scheme.{u}) :=
-      (isAffineOpen_top T').basicOpen (cechSection g x)
-    have hOAj : IsAffine ((T'.basicOpen (cechSection g (fun m ↦ x ((1 : Fin 2).succAbove m))) :
-      T'.Opens) : Scheme.{u}) :=
-      (isAffineOpen_top T').basicOpen (cechSection g (fun m ↦ x ((1 : Fin 2).succAbove m)))
-    have hOAk : IsAffine ((T'.basicOpen (cechSection g (fun m ↦ x ((0 : Fin 2).succAbove m))) :
-      T'.Opens) : Scheme.{u}) :=
-      (isAffineOpen_top T').basicOpen (cechSection g (fun m ↦ x ((0 : Fin 2).succAbove m)))
-    let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi
-      (T'.basicOpen (cechSection g (fun m ↦ x ((1 : Fin 2).succAbove m)))))
-    let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi
-      (T'.basicOpen (cechSection g (fun m ↦ x ((0 : Fin 2).succAbove m)))))
-    let := algebraAppLE f (hWV (x 0))
-    let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi
-      (T'.basicOpen (cechSection g x)))
-    let := moduleOfAppLE ((i ⁻¹ᵁ T'.basicOpen (cechSection g x)).ι ≫ a)
-      (hUWt 1 x (x 0) (basicOpen_cechSection_le g x 0))
-        (RingHom.ker (i ∣_ T'.basicOpen (cechSection g x)).appTop.hom)
-    let := moduleOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen (cechSection g x)).ι ≫ a) (hWV (x 0))
-      (hUWt 1 x (x 0) (basicOpen_cechSection_le g x 0))
-        (RingHom.ker (i ∣_ T'.basicOpen (cechSection g x)).appTop.hom)
-    let := isScalarTowerOfAppLEBase f ((i ⁻¹ᵁ T'.basicOpen (cechSection g x)).ι ≫ a)
-      (hWV (x 0)) (hUWt 1 x (x 0) (basicOpen_cechSection_le g x 0))
-        (RingHom.ker (i ∣_ T'.basicOpen (cechSection g x)).appTop.hom)
-    let := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen (cechSection g x))
-      (RingHom.ker (i ∣_ T'.basicOpen (cechSection g x)).appTop.hom)
-    have hp : (T'.homOfLE h₁ ≫ b' (fun m ↦ x ((1 : Fin 2).succAbove m))) ≫ f =
-      (T'.basicOpen (cechSection g x)).ι ≫ h := by
-      rw [Category.assoc, hb'f (fun m ↦ x ((1 : Fin 2).succAbove m)), ← Category.assoc,
-        Scheme.homOfLE_ι]
-    have ht : (T'.homOfLE h₂ ≫ b' (fun m ↦ x ((0 : Fin 2).succAbove m))) ≫ f =
-      (T'.basicOpen (cechSection g x)).ι ≫ h := by
-      rw [Category.assoc, hb'f (fun m ↦ x ((0 : Fin 2).succAbove m)), ← Category.assoc,
-        Scheme.homOfLE_ι]
-    have hpa : (i ∣_ T'.basicOpen (cechSection g x)) ≫ (T'.homOfLE h₁ ≫ b'
-      (fun m ↦ x ((1 : Fin 2).succAbove m)))
-        = (i ⁻¹ᵁ T'.basicOpen (cechSection g x)).ι ≫ a := by
-      rw [← Category.assoc, morphismRestrict_comp_homOfLE, Category.assoc, hb'a
-        (fun m ↦ x ((1 : Fin 2).succAbove m)),
-        ← Category.assoc, Scheme.homOfLE_ι]
-    have hta : (i ∣_ T'.basicOpen (cechSection g x)) ≫ (T'.homOfLE h₂ ≫ b'
-      (fun m ↦ x ((0 : Fin 2).succAbove m)))
-        = (i ⁻¹ᵁ T'.basicOpen (cechSection g x)).ι ≫ a := by
-      rw [← Category.assoc, morphismRestrict_comp_homOfLE, Category.assoc, hb'a
-        (fun m ↦ x ((0 : Fin 2).succAbove m)),
-        ← Category.assoc, Scheme.homOfLE_ι]
-    have hpW : (⊤ : ((T'.basicOpen (cechSection g x) : T'.Opens) : Scheme.{u}).Opens) ≤
-        (T'.homOfLE h₁ ≫ b' (fun m ↦ x ((1 : Fin 2).succAbove m))) ⁻¹ᵁ W (x 0) := fun _ _ ↦ hb'W
-          (fun m ↦ x ((1 : Fin 2).succAbove m)) (Set.mem_univ _)
-    have htW : (⊤ : ((T'.basicOpen (cechSection g x) : T'.Opens) : Scheme.{u}).Opens) ≤
-        (T'.homOfLE h₂ ≫ b' (fun m ↦ x ((0 : Fin 2).succAbove m))) ⁻¹ᵁ W (x 0) :=
-          le_preimage_of_lift (isFirstOrderThickening_morphismRestrict hi
-          (T'.basicOpen (cechSection g x))).isThickening.2 hpa hta hpW
-    have hspecj := liftDiffDerivation_spec_restrict_chart f hi (cechSection g
-      (fun m ↦ x ((1 : Fin 2).succAbove m)))
-      (cechSection g x) h₁ (hV ((fun m ↦ x ((1 : Fin 2).succAbove m)) 0)) (hW
-        ((fun m ↦ x ((1 : Fin 2).succAbove m)) 0)) (hWV ((fun m ↦ x ((1 : Fin 2).succAbove m)) 0))
-        (hWV (x 0))
-      (hUWa 0 (fun m ↦ x ((1 : Fin 2).succAbove m)) ((fun m ↦ x ((1 : Fin 2).succAbove m)) 0)
-        (basicOpen_cechSection_le g (fun m ↦ x ((1 : Fin 2).succAbove m)) 0)) (hUWt 0
-        (fun m ↦ x ((1 : Fin 2).succAbove m)) ((fun m ↦ x ((1 : Fin 2).succAbove m)) 0)
-        (basicOpen_cechSection_le g (fun m ↦ x ((1 : Fin 2).succAbove m)) 0)) (hVb 0
-        (fun m ↦ x ((1 : Fin 2).succAbove m)) ((fun m ↦ x ((1 : Fin 2).succAbove m)) 0)
-        (basicOpen_cechSection_le g (fun m ↦ x ((1 : Fin 2).succAbove m)) 0))
-      (hcm 0 (fun m ↦ x ((1 : Fin 2).succAbove m))) (hb'f (fun m ↦ x ((1 : Fin 2).succAbove m)))
-        (hBf 0 (fun m ↦ x ((1 : Fin 2).succAbove m)) ((fun m ↦ x ((1 : Fin 2).succAbove m)) 0)
-        (basicOpen_cechSection_le g (fun m ↦ x ((1 : Fin 2).succAbove m)) 0)) (hb'a
-        (fun m ↦ x ((1 : Fin 2).succAbove m)))
-      (hBa 0 (fun m ↦ x ((1 : Fin 2).succAbove m)) ((fun m ↦ x ((1 : Fin 2).succAbove m)) 0)
-        (basicOpen_cechSection_le g (fun m ↦ x ((1 : Fin 2).succAbove m)) 0)) (hb'W
-        (fun m ↦ x ((1 : Fin 2).succAbove m))) (hBW 0 (fun m ↦ x ((1 : Fin 2).succAbove m))
-        ((fun m ↦ x ((1 : Fin 2).succAbove m)) 0) (basicOpen_cechSection_le g
-        (fun m ↦ x ((1 : Fin 2).succAbove m)) 0) ((fun m ↦ x ((1 : Fin 2).succAbove m)) 0)
-        (basicOpen_cechSection_le g (fun m ↦ x ((1 : Fin 2).succAbove m)) 0)) rfl
-      (homOfLE_comp_cechLiftAt g b (fun m ↦ x ((1 : Fin 2).succAbove m)) x h₁ (x 0)
-        (basicOpen_cechSection_le g (fun m ↦ x ((1 : Fin 2).succAbove m)) 0)
-        (basicOpen_cechSection_le g x 0))
-      (hUWa 1 x (x 0) (basicOpen_cechSection_le g x 0)) (hUWt 1 x (x 0) (basicOpen_cechSection_le g
-        x 0)) (hVb 1 x (x 0) (basicOpen_cechSection_le g x 0)) (hcm 1 x)
-      hp (hBf 1 x (x 0) (basicOpen_cechSection_le g x 0)) hpa (hBa 1 x (x 0)
-        (basicOpen_cechSection_le g x 0)) hpW (hBW 1 x (x 0) (basicOpen_cechSection_le g x 0) (x 0)
-        (basicOpen_cechSection_le g x 0))
-      ((Φ (cechSection g (fun m ↦ x ((1 : Fin 2).succAbove m))) _ (appTop_cechSection i g
-        (fun m ↦ x ((1 : Fin 2).succAbove m)))) (u (fun m ↦ x ((1 : Fin 2).succAbove m))))
-      (fun bb ↦ (derivationOfLinearMapOpensTop_apply f a (hWV ((fun m ↦ x ((1 : Fin 2).succAbove m))
-        0))
-        (hUWa 0 (fun m ↦ x ((1 : Fin 2).succAbove m)) ((fun m ↦ x ((1 : Fin 2).succAbove m)) 0)
-          (basicOpen_cechSection_le g (fun m ↦ x ((1 : Fin 2).succAbove m)) 0)) (hUWt 0
-          (fun m ↦ x ((1 : Fin 2).succAbove m)) ((fun m ↦ x ((1 : Fin 2).succAbove m)) 0)
-          (basicOpen_cechSection_le g (fun m ↦ x ((1 : Fin 2).succAbove m)) 0))
-        (RingHom.ker (i ∣_ T'.basicOpen (cechSection g
-          (fun m ↦ x ((1 : Fin 2).succAbove m)))).appTop.hom)
-        ((Φ (cechSection g (fun m ↦ x ((1 : Fin 2).succAbove m))) _ (appTop_cechSection i g
-          (fun m ↦ x ((1 : Fin 2).succAbove m)))) (u (fun m ↦ x ((1 : Fin 2).succAbove m))))
-          bb).symm.trans (congrArg (fun d ↦ d bb) (hb'd
-          (fun m ↦ x ((1 : Fin 2).succAbove m))).symm))
-      ((Φ (cechSection g x) _ (appTop_cechSection i g x)) (resAway _ (dvd_face (fun j₀ ↦
-        i.appTop.hom (g j₀)) 1 x 1) (u (fun m ↦ x ((1 : Fin 2).succAbove m)))))
-      (fun w ↦ cechHom_resAway f a hi (cechSection g (fun m ↦ x ((1 : Fin 2).succAbove m)))
-        (cechSection g x) h₁ _ _
-        (appTop_cechSection i g (fun m ↦ x ((1 : Fin 2).succAbove m))) (appTop_cechSection i g x)
-          (dvd_face (fun j₀ ↦ i.appTop.hom (g j₀)) 1 x 1)
-        (Φ (cechSection g (fun m ↦ x ((1 : Fin 2).succAbove m))) _ (appTop_cechSection i g
-          (fun m ↦ x ((1 : Fin 2).succAbove m)))) (hΦ (cechSection g
-          (fun m ↦ x ((1 : Fin 2).succAbove m))) _ (appTop_cechSection i g
-          (fun m ↦ x ((1 : Fin 2).succAbove m))))
-        (Φ (cechSection g x) _ (appTop_cechSection i g x)) (hΦ (cechSection g x) _
-          (appTop_cechSection i g x)) (u (fun m ↦ x ((1 : Fin 2).succAbove m))) w)
-    have hspeck := liftDiffDerivation_spec_restrict_chart f hi (cechSection g
-      (fun m ↦ x ((0 : Fin 2).succAbove m)))
-      (cechSection g x) h₂ (hV ((fun m ↦ x ((0 : Fin 2).succAbove m)) 0)) (hW
-        ((fun m ↦ x ((0 : Fin 2).succAbove m)) 0)) (hWV ((fun m ↦ x ((0 : Fin 2).succAbove m)) 0))
-        (hWV (x 0))
-      (hUWa 0 (fun m ↦ x ((0 : Fin 2).succAbove m)) ((fun m ↦ x ((0 : Fin 2).succAbove m)) 0)
-        (basicOpen_cechSection_le g (fun m ↦ x ((0 : Fin 2).succAbove m)) 0)) (hUWt 0
-        (fun m ↦ x ((0 : Fin 2).succAbove m)) ((fun m ↦ x ((0 : Fin 2).succAbove m)) 0)
-        (basicOpen_cechSection_le g (fun m ↦ x ((0 : Fin 2).succAbove m)) 0)) (hVb 0
-        (fun m ↦ x ((0 : Fin 2).succAbove m)) ((fun m ↦ x ((0 : Fin 2).succAbove m)) 0)
-        (basicOpen_cechSection_le g (fun m ↦ x ((0 : Fin 2).succAbove m)) 0))
-      (hcm 0 (fun m ↦ x ((0 : Fin 2).succAbove m))) (hb'f (fun m ↦ x ((0 : Fin 2).succAbove m)))
-        (hBf 0 (fun m ↦ x ((0 : Fin 2).succAbove m)) ((fun m ↦ x ((0 : Fin 2).succAbove m)) 0)
-        (basicOpen_cechSection_le g (fun m ↦ x ((0 : Fin 2).succAbove m)) 0)) (hb'a
-        (fun m ↦ x ((0 : Fin 2).succAbove m)))
-      (hBa 0 (fun m ↦ x ((0 : Fin 2).succAbove m)) ((fun m ↦ x ((0 : Fin 2).succAbove m)) 0)
-        (basicOpen_cechSection_le g (fun m ↦ x ((0 : Fin 2).succAbove m)) 0)) (hb'W
-        (fun m ↦ x ((0 : Fin 2).succAbove m))) (hBW 0 (fun m ↦ x ((0 : Fin 2).succAbove m))
-        ((fun m ↦ x ((0 : Fin 2).succAbove m)) 0) (basicOpen_cechSection_le g
-        (fun m ↦ x ((0 : Fin 2).succAbove m)) 0) ((fun m ↦ x ((0 : Fin 2).succAbove m)) 0)
-        (basicOpen_cechSection_le g (fun m ↦ x ((0 : Fin 2).succAbove m)) 0)) rfl
-      (homOfLE_comp_cechLiftAt g b (fun m ↦ x ((0 : Fin 2).succAbove m)) x h₂ (x 1)
-        (basicOpen_cechSection_le g (fun m ↦ x ((0 : Fin 2).succAbove m)) 0)
-        (basicOpen_cechSection_le g x 1))
-      (hUWa 1 x (x 0) (basicOpen_cechSection_le g x 0)) (hUWt 1 x (x 0) (basicOpen_cechSection_le g
-        x 0)) (hVb 1 x (x 0) (basicOpen_cechSection_le g x 0)) (hcm 1 x)
-      ht (hBf 1 x (x 1) (basicOpen_cechSection_le g x 1)) hta (hBa 1 x (x 1)
-        (basicOpen_cechSection_le g x 1)) htW (hBW 1 x (x 1) (basicOpen_cechSection_le g x 1) (x 0)
-        (basicOpen_cechSection_le g x 0))
-      ((Φ (cechSection g (fun m ↦ x ((0 : Fin 2).succAbove m))) _ (appTop_cechSection i g
-        (fun m ↦ x ((0 : Fin 2).succAbove m)))) (u (fun m ↦ x ((0 : Fin 2).succAbove m))))
-      (fun bb ↦ (derivationOfLinearMapOpensTop_apply f a (hWV ((fun m ↦ x ((0 : Fin 2).succAbove m))
-        0))
-        (hUWa 0 (fun m ↦ x ((0 : Fin 2).succAbove m)) ((fun m ↦ x ((0 : Fin 2).succAbove m)) 0)
-          (basicOpen_cechSection_le g (fun m ↦ x ((0 : Fin 2).succAbove m)) 0)) (hUWt 0
-          (fun m ↦ x ((0 : Fin 2).succAbove m)) ((fun m ↦ x ((0 : Fin 2).succAbove m)) 0)
-          (basicOpen_cechSection_le g (fun m ↦ x ((0 : Fin 2).succAbove m)) 0))
-        (RingHom.ker (i ∣_ T'.basicOpen (cechSection g
-          (fun m ↦ x ((0 : Fin 2).succAbove m)))).appTop.hom)
-        ((Φ (cechSection g (fun m ↦ x ((0 : Fin 2).succAbove m))) _ (appTop_cechSection i g
-          (fun m ↦ x ((0 : Fin 2).succAbove m)))) (u (fun m ↦ x ((0 : Fin 2).succAbove m))))
-          bb).symm.trans (congrArg (fun d ↦ d bb) (hb'd
-          (fun m ↦ x ((0 : Fin 2).succAbove m))).symm))
-      ((Φ (cechSection g x) _ (appTop_cechSection i g x)) (resAway _ (dvd_face (fun j₀ ↦
-        i.appTop.hom (g j₀)) 1 x 0) (u (fun m ↦ x ((0 : Fin 2).succAbove m)))))
-      (fun w ↦ cechHom_resAway f a hi (cechSection g (fun m ↦ x ((0 : Fin 2).succAbove m)))
-        (cechSection g x) h₂ _ _
-        (appTop_cechSection i g (fun m ↦ x ((0 : Fin 2).succAbove m))) (appTop_cechSection i g x)
-          (dvd_face (fun j₀ ↦ i.appTop.hom (g j₀)) 1 x 0)
-        (Φ (cechSection g (fun m ↦ x ((0 : Fin 2).succAbove m))) _ (appTop_cechSection i g
-          (fun m ↦ x ((0 : Fin 2).succAbove m)))) (hΦ (cechSection g
-          (fun m ↦ x ((0 : Fin 2).succAbove m))) _ (appTop_cechSection i g
-          (fun m ↦ x ((0 : Fin 2).succAbove m))))
-        (Φ (cechSection g x) _ (appTop_cechSection i g x)) (hΦ (cechSection g x) _
-          (appTop_cechSection i g x)) (u (fun m ↦ x ((0 : Fin 2).succAbove m))) w)
-    have e7 : θ x = ((Φ (cechSection g x) _ (appTop_cechSection i g x)) (resAway _ (dvd_face (fun j₀
-      ↦ i.appTop.hom (g j₀)) 1 x 0) (u (fun m ↦ x ((0 : Fin 2).succAbove m))))) - ((Φ (cechSection g
-      x) _ (appTop_cechSection i g x)) (resAway _ (dvd_face (fun j₀ ↦ i.appTop.hom (g j₀)) 1 x 1) (u
-      (fun m ↦ x ((1 : Fin 2).succAbove m))))) :=
-      ((Φ (cechSection g x) _ (appTop_cechSection i g x)).apply_symm_apply (θ x)).symm.trans
-        ((congrArg (fun z ↦ (Φ (cechSection g x) _ (appTop_cechSection i g x)) z) (congrFun hu
-          x).symm).trans
-          ((congrArg (fun z ↦ (Φ (cechSection g x) _ (appTop_cechSection i g x)) z)
-              (cechD_apply (fun j ↦ i.appTop.hom (g j)) 1 0 u x)).trans
-            ((map_sum (Φ (cechSection g x) _ (appTop_cechSection i g x)) _ Finset.univ).trans
-              ((Fin.sum_univ_two _).trans (by
-                simp only [Fin.isValue, Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul,
-                  neg_one_smul, map_neg, sub_eq_add_neg])))))
-    refine eq_of_liftDiffDerivation_eq_zero f (isFirstOrderThickening_morphismRestrict hi
-      (T'.basicOpen (cechSection g x))) (hWV (x 0)) (hUWt 1 x (x 0) (basicOpen_cechSection_le g x
-      0))
-      (hVb 1 x (x 0) (basicOpen_cechSection_le g x 0)) (hW (x 0)) (hcm 1 x) hp ht hpa hta hpW htW ?_
-    refine Derivation.ext fun bb ↦ ?_
-    have e1 := liftDiffDerivation_add_apply f (isFirstOrderThickening_morphismRestrict hi
-      (T'.basicOpen (cechSection g x))) (hWV (x 0)) (hUWt 1 x (x 0) (basicOpen_cechSection_le g x
-      0))
-      (hVb 1 x (x 0) (basicOpen_cechSection_le g x 0)) (hcm 1 x) hp (hBf 1 x (x 0)
-        (basicOpen_cechSection_le g x 0)) ht hpa (hBa 1 x (x 0) (basicOpen_cechSection_le g x 0))
-        hta
-      hpW (hBW 1 x (x 0) (basicOpen_cechSection_le g x 0) (x 0) (basicOpen_cechSection_le g x 0))
-        htW bb
-    have e2 := liftDiffDerivation_add_apply f (isFirstOrderThickening_morphismRestrict hi
-      (T'.basicOpen (cechSection g x))) (hWV (x 0)) (hUWt 1 x (x 0) (basicOpen_cechSection_le g x
-      0))
-      (hVb 1 x (x 0) (basicOpen_cechSection_le g x 0)) (hcm 1 x) (hBf 1 x (x 0)
-        (basicOpen_cechSection_le g x 0)) (hBf 1 x (x 1) (basicOpen_cechSection_le g x 1)) ht
-      (hBa 1 x (x 0) (basicOpen_cechSection_le g x 0)) (hBa 1 x (x 1) (basicOpen_cechSection_le g x
-        1)) hta (hBW 1 x (x 0) (basicOpen_cechSection_le g x 0) (x 0) (basicOpen_cechSection_le g x
-        0))
-      (hBW 1 x (x 1) (basicOpen_cechSection_le g x 1) (x 0) (basicOpen_cechSection_le g x 0)) htW bb
-    have e3 := liftDiffDerivation_neg_apply f (isFirstOrderThickening_morphismRestrict hi
-      (T'.basicOpen (cechSection g x))) (hWV (x 0)) (hUWt 1 x (x 0) (basicOpen_cechSection_le g x
-      0))
-      (hVb 1 x (x 0) (basicOpen_cechSection_le g x 0)) (hcm 1 x) ht (hBf 1 x (x 1)
-        (basicOpen_cechSection_le g x 1)) hta (hBa 1 x (x 1) (basicOpen_cechSection_le g x 1)) htW
-      (hBW 1 x (x 1) (basicOpen_cechSection_le g x 1) (x 0) (basicOpen_cechSection_le g x 0)) bb
-    have e4 := hspecj bb
-    have e5 := hθ x bb
-    have e6 := hspeck bb
-    simp only [Derivation.zero_apply, e1, e2, e3, ← e4, ← e5, ← e6, e7, LinearMap.sub_apply]
-    abel
-  refine exists_lift_of_isOpenCover f i a h (fun c : Fin 1 → Fin n ↦ T'.basicOpen (cechSection g c))
-    ?_ b' hb'f hb'a ?_
-  · refine top_le_iff.mp fun z _ ↦ ?_
-    obtain ⟨j, hj⟩ := TopologicalSpace.Opens.mem_iSup.mp
-      (((iSup_basicOpen_eq_top_iff_span_range_eq_top g).mpr hspan).ge
-        (TopologicalSpace.Opens.mem_top z))
-    exact TopologicalSpace.Opens.mem_iSup.mpr
-      ⟨fun _ ↦ j, (basicOpen_cechSection_single g (fun _ ↦ j)).ge hj⟩
-  · intro c c'
-    refine hagree (fun l : Fin 2 ↦ if l = 0 then c 0 else c' 0) c c'
-      (funext fun m ↦ by rw [Subsingleton.elim m 0]; rfl) (funext fun m ↦ by
-        rw [Subsingleton.elim m 0]; rfl) _ inf_le_left inf_le_right ?_
-    rw [basicOpen_cechSection_single, basicOpen_cechSection_single,
-      basicOpen_cechSection_double]
-    rfl
+    exists_isDiff hi (hV (x 0)) (hW (x 0)) (hWV (x 0)) (L' x 0) ((L' x 1).chart hi (L' x 0))
+  choose Φ hΦ using fun {m : ℕ} (x : Fin (m + 1) → Fin n) ↦
+    exists_cechHom f a hi (cechSection g x) _ (appTop_cechSection i g x)
+  have hres {m : ℕ} (y : Fin (m + 2) → Fin n) (k) (z) := cechHom_resAway f a hi _ _
+    (basicOpen_cechSection_le_face g y k) _ _ (appTop_cechSection i g _) (appTop_cechSection i g y)
+    (dvd_face (fun j ↦ i.appTop.hom (g j)) 1 y k) (Φ _) (hΦ _) (Φ y) (hΦ y) z
+  have hcocycle : cechD _ (fun j ↦ i.appTop.hom (g j)) 1 1 (fun x ↦ (Φ x).symm (θ x)) = 0 := by
+    refine funext fun y ↦ (Φ y).injective (Eq.trans ?_ (map_zero (Φ y)).symm)
+    have hψ (k) : IsRes hi (basicOpen_cechSection_le_face g y k) (θ fun l ↦ y (k.succAbove l))
+        (Φ y (resAway _ (dvd_face _ 1 y k) ((Φ _).symm (θ fun l ↦ y (k.succAbove l))))) :=
+      fun w ↦ (hres y k _ w).trans (congrArg (fun φ : ConormalHom f a hi _ ↦
+        conormalResLE hi (basicOpen_cechSection_le_face g y k) (φ w)) ((Φ _).apply_symm_apply _))
+    exact (congrArg (Φ y) (cechD_apply _ _ _ _ y)).trans
+      ((map_alternatingSum_three (Φ y) _).trans (IsDiff.cocycle hV hW L hθ y hψ))
+  obtain ⟨u, hu⟩ := cech_exact (fun j ↦ i.appTop.hom (g j)) (span_range_appTop_eq_top i hspan) 1 0 _
+    hcocycle
+  refine exists_lift_of_isDiff hspan hV hW L hθ (φ := fun x ↦ Φ x (u x))
+    (ψ := fun x k ↦ Φ x (resAway _ (dvd_face _ 1 x k) (u _))) (fun x k ↦ hres x k _) fun x ↦ ?_
+  exact (map_alternatingSum_two (Φ x) _).symm.trans ((congrArg (Φ x)
+    ((cechD_apply _ _ _ u x).symm.trans (congrFun hu x))).trans ((Φ x).apply_symm_apply (θ x)))
 
 end DCAG.Smooth
 

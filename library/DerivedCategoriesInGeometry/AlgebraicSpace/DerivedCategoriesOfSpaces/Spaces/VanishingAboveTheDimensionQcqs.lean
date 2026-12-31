@@ -103,7 +103,6 @@ public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Weak
 public import Preliminaries.Injectives.KInjective.FunctorialResolution
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.MoreOnAlgebra.CompositeCollapse
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SitesAndSheaves.Continuous
 public import Preliminaries.SitesAndSheaves.CoverLifting
 public import Preliminaries.SitesAndSheaves.GlobalSections.CohomologyAtTheTerminalObject
@@ -178,8 +177,6 @@ theorem isEmpty_points_of_dimension_le_bot (B : BigFppfSite.{u}) (S : Scheme.{u}
     ⟨⟨closure {x}, isIrreducible_singleton.closure, isClosed_closure⟩⟩
   have h0 : (0 : WithBot ℕ∞) ≤ ⊥ := Order.krullDim_nonneg.trans hk
   simp at h0
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
 

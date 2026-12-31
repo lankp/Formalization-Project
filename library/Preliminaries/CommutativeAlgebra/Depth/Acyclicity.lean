@@ -127,6 +127,24 @@ private theorem add_two_le_depth_ker {R : Type u} [CommRing R] [IsNoetherianRing
         (le_trans (le_of_eq (by push_cast; ring)) (ih (m + 1) (by lia) (by lia)))
 
 open CategoryTheory Limits in
+private theorem _root_.Module.one_le_depth_homology_of_forall_le_depth_of_isGreatest_not_exactAt_aux
+    {R : Type u} [CommRing R] [IsNoetherianRing R] {C : ChainComplex (ModuleCat.{v} R) ℕ}
+    [∀ (j : ℕ), Module.Finite R ↑(C.X j)] {𝔪 : Ideal R}
+    (hX : ∀ j : ℕ, (j : ℕ∞) ≤ Module.depth R 𝔪 (C.X j)) {n : ℕ}
+    (hZ : ∀ (m : ℕ), n + 1 ≤ m → ↑m + 2 ≤ Module.depth R 𝔪 ↥(ModuleCat.Hom.hom (C.d (m + 1) m)).ker)
+    {f : ↑(C.X (n + 2)) →ₗ[R] ↥(ModuleCat.Hom.hom (C.d (n + 1) n)).ker} (hf : f =
+      LinearMap.codRestrict (ModuleCat.Hom.hom (C.d (n + 1) n)).ker
+        (ModuleCat.Hom.hom (C.d (n + 2) (n + 1))) (ChainComplex.hom_d_mem_ker C n)) :
+    2 ≤ Module.depth R 𝔪 (LinearMap.range f) := by
+  have h3 : (3 : ℕ∞) ≤ Module.depth R 𝔪 (LinearMap.ker f) := by
+    rw [hf, LinearMap.ker_codRestrict]
+    refine le_trans ?_ (hZ (n + 1) (by lia))
+    exact_mod_cast (show (3 : ℕ) ≤ n + 1 + 2 by lia)
+  exact le_depth_range 𝔪 f
+    (le_trans (by exact_mod_cast (show (2 : ℕ) ≤ n + 2 by lia)) (hX (n + 2)))
+    (le_trans (by norm_num) h3)
+
+open CategoryTheory Limits in
 /-- **Stacks 00N0** (acyclicity lemma). Let `R` be a Noetherian local ring and let
 `0 → M_e → M_{e-1} → ⋯ → M_0` be a complex of finite `R`-modules with `depth(M_i) ≥ i`. If `i > 0`
 is the largest index at which the complex is not exact, then its homology at `M_i` has depth at
@@ -157,14 +175,9 @@ theorem _root_.Module.one_le_depth_homology_of_forall_le_depth_of_isGreatest_not
   set f : C.X (n + 2) →ₗ[R] LinearMap.ker (C.d (n + 1) n).hom :=
     (C.d (n + 2) (n + 1)).hom.codRestrict (LinearMap.ker (C.d (n + 1) n).hom)
       (C.hom_d_mem_ker n) with hf
-  have hB : 2 ≤ Module.depth R 𝔪 (LinearMap.range f) := by
-    have h3 : (3 : ℕ∞) ≤ Module.depth R 𝔪 (LinearMap.ker f) := by
-      rw [hf, LinearMap.ker_codRestrict]
-      refine le_trans ?_ (hZ (n + 1) (by lia))
-      exact_mod_cast (show (3 : ℕ) ≤ n + 1 + 2 by lia)
-    exact le_depth_range 𝔪 f
-      (le_trans (by exact_mod_cast (show (2 : ℕ) ≤ n + 2 by lia)) (hX (n + 2)))
-      (le_trans (by norm_num) h3)
+  have hB : 2 ≤ Module.depth R 𝔪 (LinearMap.range f) :=
+    _root_.Module.one_le_depth_homology_of_forall_le_depth_of_isGreatest_not_exactAt_aux
+      hX hZ hf
   have hZi : 1 ≤ Module.depth R 𝔪 (LinearMap.ker (C.d (n + 1) n).hom) :=
     one_le_depth_submodule 𝔪 _
       (le_trans (by exact_mod_cast Nat.one_le_iff_ne_zero.2 (by lia)) (hX (n + 1)))

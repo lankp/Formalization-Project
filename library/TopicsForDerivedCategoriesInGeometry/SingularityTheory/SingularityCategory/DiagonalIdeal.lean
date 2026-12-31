@@ -59,7 +59,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange DCAG.Examples.Elliptic
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -71,7 +70,7 @@ theorem isIso_pullPushAdj_unit_app {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X
     (h : IsIso (structureUnit g)) {A : D B S hS X} (hA : Dqc X A) :
     IsIso ((pullPushAdj g).unit.app A) := by
   have hp : IsIso (smallEtaleProjectionFormulaMap B S hS g (structureObj X') A) :=
-    isIso_smallEtaleProjectionFormulaMap B S hS _ hqc hqs _ (Dqc_structureObj X') _ hA
+    isIso_smallEtaleProjectionFormulaMap B S hS _ hqc hqs _ (dqc_structureObj X') _ hA
   have h₁ : IsIso ((pullPushAdj g).unit.app (tensorObj A (structureObj X))) := by
     have key := structureUnit_projectionFormulaMap g A
     have : IsIso (((tensor X).obj A).map (structureUnit g) ≫

@@ -68,6 +68,38 @@ private lemma smoothAt_iff_formallySmooth_stalkMap
   ⟨InfinitesimalLifting.SmoothAt.formallySmooth_stalkMap f x,
     InfinitesimalLifting.formallySmooth_stalkMap_smoothAt f x⟩
 
+private theorem smoothAt_locus_eq_regular_locus_aux {k : Type u} [Field k] {X : Scheme.{u}}
+    {f : X ⟶ Spec (.of k)} [LocallyOfFiniteType f] {x : ↥X} {V : TopologicalSpace.Opens ↥X}
+    (hV : V ∈ X.affineOpens) (hxV : x ∈ ↑V) :
+    let U : (Spec (.of k)).Opens := ⊤
+    IsAffineOpen U →
+    ∀ (hVU' : V ≤ f ⁻¹ᵁ U),
+    let _ : Field ↑Γ(Spec ↧k, U) := (MulEquiv.isField (Field.toIsField k)
+      (Scheme.ΓSpecIso ↧k).commRingCatIsoToRingEquiv.toMulEquiv).toField
+    ∀ [PerfectField ↑Γ(Spec ↧k, U)],
+    let _ : Algebra ↑Γ(Spec ↧k, U) ↑Γ(X, V) :=
+      (CommRingCat.Hom.hom (Scheme.Hom.appLE f U V hVU')).toAlgebra
+    x ∈ {x : ↥X | InfinitesimalLifting.SmoothAt f x} ↔
+      x ∈ {x : ↥X | IsRegularLocalRing ↑(X.presheaf.stalk x)} := by
+  intro U hU hVU' _ _ _
+  have : Algebra.FiniteType Γ(Spec (.of k), U) Γ(X, V) :=
+    f.finiteType_appLE hU hV hVU'
+  let q := (hV.primeIdealOf ⟨x, hxV⟩).asIdeal
+  have : q.IsPrime := (hV.primeIdealOf ⟨x, hxV⟩).isPrime
+  let _ : Algebra Γ(X, V) (X.presheaf.stalk x) :=
+    X.presheaf.algebra_section_stalk ⟨x, hxV⟩
+  have : IsLocalization.AtPrime (X.presheaf.stalk x) q :=
+    hV.isLocalization_stalk ⟨x, hxV⟩
+  have : Algebra.IsSeparableExtension Γ(Spec (.of k), U) q.ResidueField :=
+    ⟨fun L' _ => by
+      obtain ⟨s, hs, hsep⟩ :=
+        exists_isTranscendenceBasis_and_isSeparable_of_perfectField Γ(Spec (.of k), U) L'
+      exact ⟨(s : Set L'), hs, hsep⟩⟩
+  change InfinitesimalLifting.SmoothAt f x ↔ IsRegularLocalRing (X.presheaf.stalk x)
+  rw [← Algebra.isSmoothAt_iff_isRegularLocalRing (k := Γ(Spec (.of k), U)) q (X.presheaf.stalk x)]
+  exact (smoothAt_iff_formallySmooth_stalkMap k f x).trans
+    (formallySmooth_stalkMap_iff U hU V hV hVU' hxV)
+
 /-- Over a perfect field, the points where a locally finite type scheme is smooth are exactly
 the points whose local rings are regular. -/
 @[stacks 0B8X "equality of the smooth and regular loci",
@@ -95,23 +127,7 @@ public theorem smoothAt_locus_eq_regular_locus
       (Scheme.ΓSpecIso (.of k)).commRingCatIsoToRingEquiv.symm
   let _ : Algebra Γ(Spec (.of k), U) Γ(X, V) :=
     (f.appLE U V hVU').hom.toAlgebra
-  have : Algebra.FiniteType Γ(Spec (.of k), U) Γ(X, V) :=
-    f.finiteType_appLE hU hV hVU'
-  let q := (hV.primeIdealOf ⟨x, hxV⟩).asIdeal
-  have : q.IsPrime := (hV.primeIdealOf ⟨x, hxV⟩).isPrime
-  let _ : Algebra Γ(X, V) (X.presheaf.stalk x) :=
-    X.presheaf.algebra_section_stalk ⟨x, hxV⟩
-  have : IsLocalization.AtPrime (X.presheaf.stalk x) q :=
-    hV.isLocalization_stalk ⟨x, hxV⟩
-  have : Algebra.IsSeparableExtension Γ(Spec (.of k), U) q.ResidueField :=
-    ⟨fun L' _ => by
-      obtain ⟨s, hs, hsep⟩ :=
-        exists_isTranscendenceBasis_and_isSeparable_of_perfectField Γ(Spec (.of k), U) L'
-      exact ⟨(s : Set L'), hs, hsep⟩⟩
-  change InfinitesimalLifting.SmoothAt f x ↔ IsRegularLocalRing (X.presheaf.stalk x)
-  rw [← Algebra.isSmoothAt_iff_isRegularLocalRing (k := Γ(Spec (.of k), U)) q (X.presheaf.stalk x)]
-  exact (smoothAt_iff_formallySmooth_stalkMap k f x).trans
-    (formallySmooth_stalkMap_iff U hU V hV hVU' hxV)
+  exact smoothAt_locus_eq_regular_locus_aux hV hxV hU hVU'
 
 /-- The locus where a morphism of schemes is smooth is open. -/
 @[stacks 0B8X "openness of the smooth locus"]

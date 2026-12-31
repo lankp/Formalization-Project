@@ -23,7 +23,7 @@ public import Preliminaries.CommutativeAlgebra.Blowup.RegularSurfaceBlowup
 public import Preliminaries.CommutativeAlgebra.Length.RingEquiv
 public import Preliminaries.CommutativeAlgebra.NodalChart.Regularity
 public import Preliminaries.CommutativeAlgebra.UnitsNormalProper.Hartogs
-public import Preliminaries.ModulesOnSites.Sheaf.FlatIdealTorsionFree
+public import Preliminaries.ModulesOnSites.Sheaf.FlatOpenRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.OnSpaceMonoidal
 public import Preliminaries.MoreOnAlgebra.Blowup
 public import Preliminaries.MoreOnAlgebra.Dualizing.GorensteinRegularElement

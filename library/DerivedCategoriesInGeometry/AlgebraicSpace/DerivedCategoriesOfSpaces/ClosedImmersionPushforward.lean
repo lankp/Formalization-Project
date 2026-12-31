@@ -18,7 +18,6 @@ public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.Descent.FlatBaseChange
 public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
@@ -64,7 +63,6 @@ universe u
 namespace DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {W X : AlgebraicSpaces B S hS}
   (i : W ⟶ X) (hi : IsClosedImmersion B S hS i.hom)

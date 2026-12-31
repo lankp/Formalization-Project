@@ -5,14 +5,12 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.DerivedCategories.Duality.DerivedAmplitude.UpperBounds
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Cohomology.HypercohomologySpectralSequence.Convergence
 public import Preliminaries.DerivedCategories.DerivedGlobalSections
 public import Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology
 public import Preliminaries.ModulesOnSites.Sheaf.EvaluationConservative
 public import SchemeTheory.Schemes.ModuleGlobalSections
-public import SchemeTheory.Schemes.Modules.Sheaf
 
 /-!
 # Right derived functors of global sections on a scheme
@@ -62,16 +60,16 @@ $\operatorname{Spec}(\Gamma(X, \mathcal{O}_X))$ along the canonical morphism: th
 $\Gamma(X, \mathcal{O}_X) \cong \Gamma(\operatorname{Spec}(\Gamma(X, \mathcal{O}_X)), \mathcal{O})
 \to \Gamma(X, \mathcal{O}_X)$ is the identity. -/
 def globalSectionsIsoGlobalSectionsOverToSpecΓ :
-    Scheme.Modules.globalSections X ≅ globalSectionsOver (A := Γ(X, ⊤)) X.toSpecΓ :=
+    moduleGlobalSections X ≅ globalSectionsOver (A := Γ(X, ⊤)) X.toSpecΓ :=
   have h : ((Scheme.ΓSpecIso (.of Γ(X, ⊤))).inv ≫ X.toSpecΓ.appTop).hom = RingHom.id _ := by
     rw [Scheme.toSpecΓ_appTop]
     exact congrArg CommRingCat.Hom.hom (Scheme.ΓSpecIso Γ(X, ⊤)).inv_hom_id
   (Functor.rightUnitor _).symm ≪≫
-    Functor.isoWhiskerLeft (Scheme.Modules.globalSections X)
+    Functor.isoWhiskerLeft (moduleGlobalSections X)
       (ModuleCat.restrictScalarsId' _ h).symm
 
 variable (RΓ : DerivedCategory X.Modules ⥤ DerivedCategory (ModuleCat.{u} Γ(X, ⊤)))
-  (α : (Scheme.Modules.globalSections X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+  (α : (moduleGlobalSections X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RΓ)
   (hα : RΓ.IsRightDerivedFunctor α (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)))
 

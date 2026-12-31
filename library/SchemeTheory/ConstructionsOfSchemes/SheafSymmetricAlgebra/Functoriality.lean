@@ -38,19 +38,6 @@ the relative Proj construction consumes.
 
 ## Implementation notes
 
-The only new mathematics is the sectionwise map: it is `DCAG.SymGraded.gradedMapₛₗ` along the
-identity ring homomorphism, and its naturality is two applications of
-`SymmetricAlgebra.mapₛₗ_eq_comp` through the common composite
-`Γ(E₁, U) → Γ(E₂, U) → Γ(E₂, V)`, the two factorizations of which agree by the naturality of
-`u`. Multiplicativity and unitality are `DCAG.SymGraded.gradedMapₛₗ_symMulₗ` and
-`DCAG.SymGraded.gradedMapₛₗ_oneG`.
-
-Everything after that is already in the library: the transport across the degreewise
-sheafification is `DCAG.GradedAlgebra.sheafifyGradedHom`, and the bridge to
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra` is definitional, by
-`DCAG.SymGraded.schemeSheafGradedAlgebra_piece` and
-`DCAG.SymGraded.schemeSheafGradedAlgebra_mul_app`.
-
 `DCAG.GradedAlgebra.sheafifyGradedHom` asks only for multiplicativity, so the unit law has to
 be proved separately; it is the naturality of the sheafification unit applied to the sectionwise
 unit.

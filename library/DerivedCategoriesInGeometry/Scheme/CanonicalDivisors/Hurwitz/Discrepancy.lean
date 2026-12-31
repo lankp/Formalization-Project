@@ -88,7 +88,7 @@ theorem canonicalDivisor_apply_of_isFieldTraceSection {y : Z} (hy : coheight y =
       gY.ramificationIndex y * canonicalDivisor h hh hω s (gY y) +
         (gY.ramificationIndex y - 1) := by
   obtain ⟨_, -, -, -⟩ :=
-    exists_isIntegral_and_bijective_dominantFunctionFieldMap hW.isExcellent h hh
+    exists_isIntegral_and_bijective_functionFieldMap hW.isExcellent h hh
   have hY : IsExcellentOverRat Y := hW.of_locallyOfFiniteType h
   have : CharZero Y.functionField := hY.charZero_stalk _
   have hgY := isMaximallyDominating_of_comp_eq hsq hg hh hhL

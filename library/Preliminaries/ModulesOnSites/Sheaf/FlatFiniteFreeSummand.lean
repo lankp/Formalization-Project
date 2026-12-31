@@ -139,8 +139,8 @@ private lemma sectionsOfIsTerminal_val {M : _root_.SheafOfModules.{w} R}
     (sectionsOfIsTerminal T hT s).val (op T) = s := by
   change (M.val.presheaf ⋙ forget AddCommGrpCat.{w}).map (hT.from T).op
     (show (M.val.presheaf ⋙ forget AddCommGrpCat.{w}).obj (op T) from s) = _
-  rw [hT.from_self, op_id, CategoryTheory.Functor.map_id]
-  rfl
+  rw [hT.from_self, op_id]
+  exact ConcreteCategory.congr_hom (CategoryTheory.Functor.map_id ..) _
 
 /-- Two morphisms from the unit sheaf that agree over a terminal object are equal. -/
 private lemma unitHom_ext_isTerminal {M : _root_.SheafOfModules.{w} R}
@@ -574,6 +574,113 @@ private lemma sum_presentationMatrix_comp_scalarHom_eq_zero (O : Sheaf J CommRin
   rw [scalarHomOfSection_restrict, scalarHomOfSection_comp_val]
   exact ringSheaf_mul_comm O _ (B i)
 
+private theorem exists_coveringSieve_retract_free_of_presentation_aux1 {C : Type u}
+    [Category.{v, u} C] {J : GrothendieckTopology C}
+    [J.HasSheafCompose (forget₂ CommRingCat RingCat)]
+    [∀ (T : C), HasWeakSheafify (J.over T) AddCommGrpCat]
+    [∀ (T : C), (J.over T).WEqualsLocallyBijective AddCommGrpCat] {O : Sheaf J CommRingCat}
+    {F : _root_.SheafOfModules.{w} (commRingSheafToRingSheaf O)} {W : C}
+    {P : (F.over W).Presentation} [Fintype P.generators.I] [Fintype P.relations.I]
+    (eI : P.generators.I ≃ Fin (Fintype.card P.generators.I))
+    (eJ : P.relations.I ≃ Fin (Fintype.card P.relations.I)) {V : C} {f : V ⟶ W} {l : ℕ}
+    {t : Fin l → ↑(F.val.obj (op V))}
+    {B : Fin l → Fin (Fintype.card P.generators.I) → ↑((commRingSheafToRingSheaf O).obj.obj (op V))}
+    :
+    let A : Fin (Fintype.card P.generators.I) → Fin (Fintype.card P.relations.I) →
+        (commRingSheafToRingSheaf O).obj.obj (op W) := fun i j ↦
+      ((_root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over W)).unitHomEquiv
+        (presentationMatrix P (eJ.symm j) (eI.symm i))).val (op (Over.mk (𝟙 W)))
+    let s : Fin (Fintype.card P.generators.I) → F.val.obj (op W) := fun i ↦
+      ((F.over W).unitHomEquiv
+        (_root_.SheafOfModules.ιFree (eI.symm i) ≫ P.generators.π)).val (op (Over.mk (𝟙 W)))
+    (∀ (i : Fin (Fintype.card P.generators.I)),
+      (ModuleCat.Hom.hom (F.val.map f.op)) (s i) = ∑ k : Fin l, B k i • t k) →
+    (∀ (k : Fin l) (j : Fin (Fintype.card P.relations.I)),
+      ∑ i : Fin (Fintype.card P.generators.I),
+      B k i * (RingCat.Hom.hom ((commRingSheafToRingSheaf O).obj.map f.op)) (A i j) =
+      0) →
+    let G := _root_.SheafOfModules.overMap.{w} (commRingSheafToRingSheaf O) f
+    ∀ [PreservesFiniteColimits G],
+    ∃ (I : Type w),
+      Finite I ∧
+        ∃ (i : F.over V ⟶ SheafOfModules.free I) (r : SheafOfModules.free I ⟶ F.over V),
+          i ≫ r = 𝟙 (F.over V) := by
+  intro A s ht hB G _
+  let L := ULift.{w} (Fin l)
+  let η := (_root_.SheafOfModules.overMapUnitIso
+    (R := commRingSheafToRingSheaf O) f).symm
+  let ε := (_root_.SheafOfModules.overFunctorMap (commRingSheafToRingSheaf O) f).app F
+  let b : L → P.generators.I →
+      (_root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over V) ⟶
+        _root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over V)) :=
+    fun k i ↦ scalarHomOfSection (commRingSheafToRingSheaf O) V (B k.down (eI i))
+  let t' : L → (_root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over V) ⟶
+      G.obj (F.over W)) :=
+    fun k ↦ moduleHomOfSection V (t k.down) ≫ ε.inv
+  classical
+  have hfac (i : P.generators.I) :
+      η.hom ≫ G.map (_root_.SheafOfModules.ιFree i ≫ P.generators.π) =
+        ∑ k, b k i ≫ t' k := by
+    refine overMap_map_eq_sum_scalarHom_comp O f _ (fun k : L ↦ B k.down (eI i))
+      (fun k ↦ t k.down) (Eq.trans ?_ ((ht (eI i)).trans (Equiv.sum_comp (Equiv.ulift : L ≃ Fin l)
+        (fun k ↦ B k (eI i) • t k)).symm))
+    simp only [s, Equiv.symm_apply_apply]
+  have hmat (k : L) (j : P.relations.I) :
+      ∑ i, (η.hom ≫ G.map (presentationMatrix P j i) ≫ η.inv) ≫ b k i = 0 := by
+    refine sum_presentationMatrix_comp_scalarHom_eq_zero O f P j
+      (fun i ↦ B k.down (eI i)) (Eq.trans ?_ ((Equiv.sum_comp eI (fun i ↦ B k.down i *
+        ((commRingSheafToRingSheaf O).obj.map f.op).hom (A i (eJ j)))).trans (hB k.down (eJ j))))
+    simp only [A, Equiv.symm_apply_apply]
+  obtain ⟨i, r, hir⟩ := exists_retract_free_of_factorization G η P b t' hfac hmat
+  exact ⟨L, inferInstance, ε.inv ≫ i, r ≫ ε.hom, by
+    simp only [Category.assoc, ← Category.assoc i r, hir, Category.id_comp, Iso.inv_hom_id]⟩
+
+private theorem exists_coveringSieve_retract_free_of_presentation_aux2 {C : Type u}
+    [Category.{v, u} C] {J : GrothendieckTopology C}
+    [J.HasSheafCompose (forget₂ CommRingCat RingCat)]
+    [∀ (T : C), HasWeakSheafify (J.over T) AddCommGrpCat]
+    [∀ (T : C), (J.over T).WEqualsLocallyBijective AddCommGrpCat] {O : Sheaf J CommRingCat}
+    {F : _root_.SheafOfModules.{w} (commRingSheafToRingSheaf O)} {W : C}
+    {P : (F.over W).Presentation} [Fintype P.generators.I] [Fintype P.relations.I]
+    (eI : P.generators.I ≃ Fin (Fintype.card P.generators.I))
+    (eJ : P.relations.I ≃ Fin (Fintype.card P.relations.I)) {V : C} {f : V ⟶ W} {l : ℕ}
+    {t : Fin l → ↑(F.val.obj (op V))}
+    {B : Fin l → Fin (Fintype.card P.generators.I) → ↑((commRingSheafToRingSheaf O).obj.obj (op V))}
+    :
+    let A : Fin (Fintype.card P.generators.I) → Fin (Fintype.card P.relations.I) →
+        (commRingSheafToRingSheaf O).obj.obj (op W) := fun i j ↦
+      ((_root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over W)).unitHomEquiv
+        (presentationMatrix P (eJ.symm j) (eI.symm i))).val (op (Over.mk (𝟙 W)))
+    let s : Fin (Fintype.card P.generators.I) → F.val.obj (op W) := fun i ↦
+      ((F.over W).unitHomEquiv
+        (_root_.SheafOfModules.ιFree (eI.symm i) ≫ P.generators.π)).val (op (Over.mk (𝟙 W)))
+    (∀ (i : Fin (Fintype.card P.generators.I)),
+      (ModuleCat.Hom.hom (F.val.map f.op)) (s i) = ∑ k : Fin l, B k i • t k) →
+    (∀ (k : Fin l) (j : Fin (Fintype.card P.relations.I)),
+      ∑ i : Fin (Fintype.card P.generators.I),
+      B k i * (RingCat.Hom.hom ((commRingSheafToRingSheaf O).obj.map f.op)) (A i j) =
+      0) →
+    ∃ (I : Type w),
+      Finite I ∧
+        ∃ (i : F.over V ⟶ SheafOfModules.free I) (r : SheafOfModules.free I ⟶ F.over V),
+          i ≫ r = 𝟙 (F.over V) := by
+  intro A s ht hB
+  let L := ULift.{w} (Fin l)
+  let G := _root_.SheafOfModules.overMap.{w} (commRingSheafToRingSheaf O) f
+  let η := (_root_.SheafOfModules.overMapUnitIso
+    (R := commRingSheafToRingSheaf O) f).symm
+  let ε := (_root_.SheafOfModules.overFunctorMap (commRingSheafToRingSheaf O) f).app F
+  let b : L → P.generators.I →
+      (_root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over V) ⟶
+        _root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over V)) :=
+    fun k i ↦ scalarHomOfSection (commRingSheafToRingSheaf O) V (B k.down (eI i))
+  classical
+  let t' : L → (_root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over V) ⟶
+      G.obj (F.over W)) :=
+    fun k ↦ moduleHomOfSection V (t k.down) ≫ ε.inv
+  let : PreservesFiniteColimits G := overMap_preservesFiniteColimits f
+  exact exists_coveringSieve_retract_free_of_presentation_aux1 eI eJ ht hB
+
 /-- A finitely presented sheaf of modules whose relations factor locally through finite free ones is
 locally a direct summand of a finite free sheaf. -/
 theorem exists_coveringSieve_retract_free_of_presentation
@@ -613,26 +720,7 @@ theorem exists_coveringSieve_retract_free_of_presentation
       (_root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over V) ⟶
         _root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over V)) :=
     fun k i ↦ scalarHomOfSection (commRingSheafToRingSheaf O) V (B k.down (eI i))
-  let t' : L → (_root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over V) ⟶
-      G.obj (F.over W)) :=
-    fun k ↦ moduleHomOfSection V (t k.down) ≫ ε.inv
-  let : PreservesFiniteColimits G := overMap_preservesFiniteColimits f
-  have hfac (i : P.generators.I) :
-      η.hom ≫ G.map (_root_.SheafOfModules.ιFree i ≫ P.generators.π) =
-        ∑ k, b k i ≫ t' k := by
-    refine overMap_map_eq_sum_scalarHom_comp O f _ (fun k : L ↦ B k.down (eI i))
-      (fun k ↦ t k.down) (Eq.trans ?_ ((ht (eI i)).trans (Equiv.sum_comp (Equiv.ulift : L ≃ Fin l)
-        (fun k ↦ B k (eI i) • t k)).symm))
-    simp only [s, Equiv.symm_apply_apply]
-  have hmat (k : L) (j : P.relations.I) :
-      ∑ i, (η.hom ≫ G.map (presentationMatrix P j i) ≫ η.inv) ≫ b k i = 0 := by
-    refine sum_presentationMatrix_comp_scalarHom_eq_zero O f P j
-      (fun i ↦ B k.down (eI i)) (Eq.trans ?_ ((Equiv.sum_comp eI (fun i ↦ B k.down i *
-        ((commRingSheafToRingSheaf O).obj.map f.op).hom (A i (eJ j)))).trans (hB k.down (eJ j))))
-    simp only [A, Equiv.symm_apply_apply]
-  obtain ⟨i, r, hir⟩ := exists_retract_free_of_factorization G η P b t' hfac hmat
-  exact ⟨L, inferInstance, ε.inv ≫ i, r ≫ ε.hom, by
-    simp only [Category.assoc, ← Category.assoc i r, hir, Category.id_comp, Iso.inv_hom_id]⟩
+  exact exists_coveringSieve_retract_free_of_presentation_aux2 eI eJ ht hB
 
 end Local
 

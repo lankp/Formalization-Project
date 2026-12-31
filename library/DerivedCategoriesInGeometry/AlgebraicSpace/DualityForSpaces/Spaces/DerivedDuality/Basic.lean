@@ -45,7 +45,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
 public import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TensorComplex.BifunctorSingleRightComplex
 public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorComparisonLeft

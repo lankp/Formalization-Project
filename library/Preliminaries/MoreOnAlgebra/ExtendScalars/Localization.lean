@@ -29,7 +29,7 @@ open scoped ChangeOfRings
 
 /-- Extension of scalars along `R → Localization T` is localization of modules at `T`. -/
 @[ega "0 1.5.4" "partial"]
-def extendScalars_iso_localizedModuleFunctor {R : Type u} [CommRing R] (T : Submonoid R) :
+def extendScalarsIsoLocalizedModuleFunctor {R : Type u} [CommRing R] (T : Submonoid R) :
     ModuleCat.extendScalars.{u, u, max v u} (algebraMap R (Localization T)) ≅
       ModuleCat.localizedModuleFunctor.{max v u} T := by
   let S := Localization T

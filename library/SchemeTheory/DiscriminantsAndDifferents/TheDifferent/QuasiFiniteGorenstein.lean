@@ -28,19 +28,6 @@ exactly when `ω_{Y/X}` is an invertible `𝒪_Y`-module, and this file collects
   scheme is exactly a quasi-coherent module whose sections over every affine open form an
   invertible module over the functions there.
 
-## Implementation notes
-
-The statements about the different are made for a flat quasi-finite morphism with invertible
-`ω_{Y/X}`, the setting of [Stacks, Tag 0BWA]; invertibility is condition (3) of
-[Stacks, Tag 0C16], which
-`DCAG.Discriminant.isInvertible_iff_exists_chart_dualizingModule_invertible` relates to the
-chartwise condition (4).  Conditions (1) and (2) of that tag, Gorensteinness of `f` and
-Gorensteinness of its fibres, are related to each other by
-`AlgebraicGeometry.Scheme.Hom.isGorenstein_iff_flat_and_isGorenstein_fiber`, and (1) implies (3)
-is `DCAG.Discriminant.isInvertible_of_isGorenstein`, downstream of this file.  The parts of
-[Stacks, Tag 0C17], for a quasi-finite Gorenstein morphism, are deduced from the statements here
-in `StacksFrontier.AlgebraicGeometry.Different.TheDifferent.GorensteinInvertible`.
-
 ## References
 
 * [Stacks Project, Tag 0C17](https://stacks.math.columbia.edu/tag/0C17)

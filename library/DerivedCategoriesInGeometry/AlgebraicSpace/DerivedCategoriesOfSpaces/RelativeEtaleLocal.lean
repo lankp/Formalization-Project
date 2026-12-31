@@ -10,7 +10,6 @@ public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -204,6 +203,18 @@ open AlgebraicGeometry.BaseChangeTorAmplitude (hasTorAmplitudeCanonical_of_iso)
 variable {X' X Y' Y : AlgebraicSpaces B S hS} (a : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y)
   (b : Y' ⟶ Y)
 
+/-- Every object of `D(𝒪_X)` is given by a K-flat complex. -/
+private theorem exists_smallEtaleModuleKFlat_iso
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    ∃ P : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ,
+      smallEtaleModuleKFlat B S hS X ((HomotopyCategory.quotient _ _).obj P) ∧
+        Nonempty (DerivedCategory.Q.obj P ≅ E) := by
+  obtain ⟨P, s, hs, hP, -⟩ :=
+    exists_kFlat_resolution_kFlat_geometricStalks X (DerivedCategory.Q.objPreimage E)
+  exact ⟨P, hP, ⟨@asIso _ _ _ _ (DerivedCategory.Q.map s)
+    ((DerivedCategory.isIso_Q_map_iff_quasiIso _ s).2 hs) ≪≫
+      DerivedCategory.Q.objObjPreimageIso E⟩⟩
+
 /-- Let `f ∘ a = b ∘ f'` with `a` and `b` étale. The stalk of `La^* E` at a geometric point `x'` of
 `X'` has Tor amplitude in `[lo, hi]` over the stalk of `f'⁻¹ 𝒪_{Y'}` if and only if the stalk of `E`
 at `a x'` has it over the stalk of `f⁻¹ 𝒪_Y`. -/
@@ -220,12 +231,7 @@ theorem hasTorAmplitudeCanonical_relativeStalk_smallEtaleDerivedModulePullback_i
           (inverseImageRingedSite B S hS f).O).obj ((derivedScalarRestriction B S hS f).obj E))
         lo hi := by
   let x := geometricPointMap a.hom x'
-  obtain ⟨P, s, hs, hP, -⟩ :=
-    exists_kFlat_resolution_kFlat_geometricStalks X (DerivedCategory.Q.objPreimage E)
-  let eP : DerivedCategory.Q.obj P ≅ E :=
-    @asIso _ _ _ _ (DerivedCategory.Q.map s)
-        ((DerivedCategory.isIso_Q_map_iff_quasiIso _ s).2 hs) ≪≫
-      DerivedCategory.Q.objObjPreimageIso E
+  obtain ⟨P, hP, ⟨eP⟩⟩ := exists_smallEtaleModuleKFlat_iso E
   let M := stalkComplex x P
   let e₁ := (DCAG.derivedModuleFiber (etaleSitePoint B S hS X'.1 x' X'.2)
         (inverseImageRingedSite B S hS f').O).mapIso

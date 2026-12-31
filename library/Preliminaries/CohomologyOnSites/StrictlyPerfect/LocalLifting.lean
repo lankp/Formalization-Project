@@ -1,11 +1,15 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/LocalNullHomotopy.lean,
-StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/LocalLiftingThroughCohomologyIsomorphisms.lean,
-StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/LocalNullHomotopyOfDerivedZeroGeneral.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/
+LocalLiftingThroughCohomologyIsomorphisms.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/
+LocalNullHomotopyOfDerivedZeroGeneral.lean,
 StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/LocalComplexMapOfARetraction.lean,
-StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/LocalRepresentationOfADerivedMap.lean,
-StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/LocalRepresentationOfADerivedMapGeneral.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/
+LocalRepresentationOfADerivedMap.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/
+LocalRepresentationOfADerivedMapGeneral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; one statement for each lemma, along
 the morphisms of the site; proofs without iterated slices; docstrings.

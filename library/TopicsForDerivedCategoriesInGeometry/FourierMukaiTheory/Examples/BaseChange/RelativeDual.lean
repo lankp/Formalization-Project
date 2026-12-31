@@ -62,7 +62,6 @@ open DCAG.AlgebraicSpace DCAG.Mates
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -83,9 +82,9 @@ theorem isIso_relativeDualBaseChange_nonVacuity
   have hN := isNoetherianSpace_baseSpace B S hS
   exact ⟨⟨AlgebraicSpace.baseSpace B S hS, hN.1, hN.2.1⟩, hN, isProperHom_id _,
     isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS _), isQuasiAffineHom_id _,
-    ⟨_, ⟨coheratorAdj _ hN.1 hN.2.1⟩⟩, DbCoh_of_isZero (Limits.isZero_zero _),
+    ⟨_, ⟨coheratorAdj _ hN.1 hN.2.1⟩⟩, dbCoh_of_isZero (Limits.isZero_zero _),
     isRelativelyPerfect_of_isZero _ (Limits.isZero_zero _),
     isQuasiPerfect_of_isZero _ (Limits.isZero_zero _),
-    IsPseudoCoherent_of_isZero (Limits.isZero_zero _)⟩
+    isPseudoCoherent_of_isZero (Limits.isZero_zero _)⟩
 
 end DCAG.Examples

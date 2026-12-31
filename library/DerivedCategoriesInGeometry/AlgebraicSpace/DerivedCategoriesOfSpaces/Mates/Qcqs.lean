@@ -104,7 +104,7 @@ derived form of (3.6.2).
   (`isMonoidal_pullComp_qc`);
   `library/TopicsForDerivedCategoriesInGeometry/BaseChange/Adjoints/MonoidalPseudofunctor.lean`: so
   are `L(𝟙)^* ≅ 𝟭`,
-  `R(𝟙)_* ≅ 𝟭` and `c_{f,g}` (`dqcPullPushData_isMonoidal`) for the lax monoidal structure of `Rf_*`
+  `R(𝟙)_* ≅ 𝟭` and `c_{f,g}` (`isMonoidal_dqcPullPushData`) for the lax monoidal structure of `Rf_*`
   as right adjoint of `Lf^*` (`Adjunction.rightAdjointLaxMonoidal`), whose tensorator is the
   relative cup product (Stacks 0B6C, `BaseChange.pushPairing_eq_μ`); the projection maps are
   invertible (Stacks 08IN, `BaseChange.isIso_projectionFormulaMap_dqcPullPushData`).
@@ -147,7 +147,6 @@ open DCAG.BaseChange
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

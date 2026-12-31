@@ -6,6 +6,7 @@ Changed by Pat Lank: revised to the conventions of this library; names, docstrin
 -/
 module
 
+public import Preliminaries.Categories.Adjunction.BaseChangeSquare
 public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Mathlib.AlgebraicGeometry.OpenImmersion
 public import Preliminaries.CohomologyOfSheaves.CechAndResolutions.KInjectiveRestriction
@@ -158,7 +159,7 @@ private theorem mate_derivedBaseChangeMap_eq
     (adjf : Lf ⊣ Rf) (adjf' : Lf' ⊣ Rf') (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc)
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
     Mate.derivedBaseChangeMap adjf adjf' eg ef K =
-      (mateEquiv adjf adjf' (Mate.derivedPullbackSquare eg ef)).app K :=
+      (mateEquiv adjf adjf' (DCAG.CategoryTheory.BaseChange.pullbackComparison eg ef)).app K :=
   rfl
 
 /-- The base change map is the mate of the comparison of the two iterated derived pullbacks. -/
@@ -166,7 +167,7 @@ theorem derivedBaseChangeMap_eq_mateEquiv_app
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
     derivedBaseChangeMap g' f' f g sq K =
       (mateEquiv (derivedAdjunction f) (derivedAdjunction f')
-        (Mate.derivedPullbackSquare (derivedPullbackCompIsoLeft g' f' f g sq)
+        (DCAG.CategoryTheory.BaseChange.pullbackComparison (derivedPullbackCompIsoLeft g' f' f g sq)
           (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical g' f))).app K :=
   (rfl : _ = Mate.derivedBaseChangeMap (derivedAdjunction f) (derivedAdjunction f')
     (derivedPullbackCompIsoLeft g' f' f g sq)
@@ -191,9 +192,10 @@ theorem isIso_derivedBaseChangeMap_of_isOpenImmersions {X' X S' S : RingedSpace.
     IsIso (derivedBaseChangeMap g' f' f g sq.w K) := by
   have := isIso_derivedAdjunction_counit_of_isOpenImmersion g
   have := isIso_derivedAdjunction_counit_of_isOpenImmersion g'
-  have : IsIso (Mate.derivedPullbackSquare (derivedPullbackCompIsoLeft g' f' f g sq.w)
+  have : IsIso (DCAG.CategoryTheory.BaseChange.pullbackComparison
+      (derivedPullbackCompIsoLeft g' f' f g sq.w)
       (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical g' f)) := by
-    dsimp only [Mate.derivedPullbackSquare, TwoSquare.mk]
+    dsimp only [DCAG.CategoryTheory.BaseChange.pullbackComparison, TwoSquare.mk]
     infer_instance
   rw [derivedBaseChangeMap_eq_mateEquiv_app g' f' f g sq.w K]
   exact isIso_mateEquiv_app_of_isIso_counit (derivedAdjunction f) (derivedAdjunction f')

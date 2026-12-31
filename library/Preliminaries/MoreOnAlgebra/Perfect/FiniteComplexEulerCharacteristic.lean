@@ -50,6 +50,22 @@ private theorem finsum_negOnePow_mul_sub_one (r : ℤ → ℤ) :
       rw [← finsum_neg_distrib]
       exact finsum_congr fun i ↦ by simp [Int.negOnePow_succ]
 
+private theorem homologyEulerChar_eq_eulerChar_aux {k : Type u} [Field k]
+    {C : CochainComplex (ModuleCat.{v} k) ℤ} [hfin : ∀ i : ℤ, Module.Finite k (C.X i)] {i : ℤ} :
+    let r (i : ℤ) : ℤ := Module.finrank k (C.d i (i + 1)).hom.range
+    ↑i.negOnePow * ↑(Module.finrank k ↑(C.X i)) =
+      ↑i.negOnePow * ↑(Module.finrank k ↑(HomologicalComplex.homology C i)) +
+          ↑i.negOnePow * r (i - 1) +
+        ↑i.negOnePow * r i := by
+  intro r
+  have := hfin i
+  have hi : r (i - 1) = Module.finrank k (C.d (i - 1) i).hom.range := by
+    simp only [r]
+    rw [sub_add_cancel]
+  rw [hi, ← finrank_homology_add_finrank_range C (i - 1) i (i + 1) (by lia) rfl]
+  push_cast
+  ring
+
 /-- The Euler characteristic of a bounded complex of finite-dimensional vector spaces is that of its
 cohomology: `∑ (-1)^i dim H^i(C) = ∑ (-1)^i dim C^i`. -/
 @[ega "0 11.10.2" "special case",
@@ -79,14 +95,7 @@ theorem homologyEulerChar_eq_eulerChar {k : Type u} [Field k]
       simp [Module.finrank_zero_of_subsingleton]
   have h (i : ℤ) : (i.negOnePow : ℤ) * Module.finrank k (C.X i) =
       (i.negOnePow : ℤ) * Module.finrank k (C.homology i) + (i.negOnePow : ℤ) * r (i - 1) +
-        (i.negOnePow : ℤ) * r i := by
-    have := hfin i
-    have hi : r (i - 1) = Module.finrank k (C.d (i - 1) i).hom.range := by
-      simp only [r]
-      rw [sub_add_cancel]
-    rw [hi, ← finrank_homology_add_finrank_range C (i - 1) i (i + 1) (by lia) rfl]
-    push_cast
-    ring
+        (i.negOnePow : ℤ) * r i := homologyEulerChar_eq_eulerChar_aux
   have hsum : ∑ᶠ i : ℤ, (i.negOnePow : ℤ) * Module.finrank k (C.X i) =
       ∑ᶠ i : ℤ, (i.negOnePow : ℤ) * Module.finrank k (C.homology i) := by
     rw [finsum_congr h, finsum_add_distrib ((hh.union hr').subset (Function.support_add _ _)) hr,

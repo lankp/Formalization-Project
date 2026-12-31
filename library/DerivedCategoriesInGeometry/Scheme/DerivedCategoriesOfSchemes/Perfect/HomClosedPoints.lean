@@ -88,7 +88,7 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 /-- `M ↦ M~` is faithful on derived categories: the unit `M ⟶ RΓ(Spec L, M~)` is an isomorphism
 ([Stacks, Tag 06Z0]). -/
-instance faithful_mapDerivedCategory_tilde (L : CommRingCat.{u}) :
+instance instFaithfulMapDerivedCategoryTilde (L : CommRingCat.{u}) :
     (tilde.functor L).mapDerivedCategory.Faithful := by
   have := isIso_derivedTildeGlobalSectionsAdjunction_unit L
   exact (Adjunction.fullyFaithfulLOfIsIsoUnit

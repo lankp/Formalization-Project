@@ -80,8 +80,6 @@ theorem RingedSite.preservesLimitsOfShape_derivedSheafHom_flip (X : RingedSite.{
 
 namespace Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X : AlgebraicSpaces B S hS)
 
 /-- **`R𝓗om(-, G)` turns direct sums indexed by a type into products** on an algebraic space. -/

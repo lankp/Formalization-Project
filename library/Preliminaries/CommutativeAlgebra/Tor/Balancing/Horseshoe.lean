@@ -734,7 +734,7 @@ theorem torIsoTor'.oneIsoP_naturality (M : ModuleCat.{u} R) {N N' : ModuleCat.{u
       (torIsoTor'.horseshoe R M).resK 0 (X := torIsoTor'.syzygy R M)
     rw [h]
     simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-    rfl
+    exact (Category.comp_id _).symm
   dsimp only [torIsoTor'.oneIsoP]
   simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Functor.leftDerivedZeroIsoSelf_hom,
     Category.assoc]

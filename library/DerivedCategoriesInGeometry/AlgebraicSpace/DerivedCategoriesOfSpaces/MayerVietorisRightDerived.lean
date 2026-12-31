@@ -184,10 +184,6 @@ namespace AlgebraicGeometry.Space
 
 open CategoryTheory.PushforwardMayerVietoris
 
--- Instance search otherwise tries the abelian structure of module sheaves at a module universe
--- `max (u + 1) ?w` first and gets stuck on the universe constraint.
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
   HasDerivedCategory.standard

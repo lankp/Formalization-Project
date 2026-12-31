@@ -66,7 +66,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.FlatUnit
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkAdditive
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import Preliminaries.MoreOnAlgebra.Devissage.CompactGeneratedNatTransLocallySmall
 public import Preliminaries.MoreOnAlgebra.Devissage.IsoLocusOfNatTrans
@@ -101,8 +100,6 @@ attribute [local instance] ModuleCat.hasDerivedCategory
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 

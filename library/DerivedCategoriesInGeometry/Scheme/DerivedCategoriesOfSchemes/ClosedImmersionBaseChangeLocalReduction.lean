@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/ClosedImmersionBaseChangeLocalReduction.lean
+StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/
+ClosedImmersionBaseChangeLocalReduction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: names of modules.
 -/
@@ -28,14 +29,6 @@ local rings of the square implies the open equality
 The adjoint of the derived base change map is never written out as a composite:
 `AlgebraicGeometry.derivedStalk_transposeSplit_comp_derivedStalkPushforward` takes the three
 factors the transpose splits into as separate arguments, assigned by unification.
-
-The transpose is described by `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_eq_split`,
-not `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_eq`: the kernel cannot convert the
-`DCAG.Cohomology.DerivedBaseChange.derivedPullbackCompIsoLeft` factor of the latter into a copy
-elaborated here (see `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_adjoint_split`),
-while the split form carries it as
-`DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical` and a
-`CategoryTheory.eqToHom`, which do convert.
 
 ## References
 
@@ -100,8 +93,7 @@ theorem derivedStalkBaseChangeEqQAt_of_local (sq : IsPullback i' g f i)
             ((derivedAdjunction i.toLRSHom.toShHom).counit.app (DerivedCategory.Q.obj P))) ≫
         (AlgebraicGeometry.derivedStalkFunctor w).map
           (AlgebraicGeometry.pullbackComparisonOnComplex g P)))
-  have h9 := (Adjunction.unit_naturality
-    (AlgebraicGeometry.derivedStalkGermAdjunction i' w)
+  have h9 := (Adjunction.unit_naturality (AlgebraicGeometry.derivedStalkGermAdjunction i' w)
       ((AlgebraicGeometry.derivedPullbackStalkIso f (i' w)).hom.app
         ((derivedPushforward i.toLRSHom.toShHom).obj (DerivedCategory.Q.obj P)))).symm
   refine combine _ _ _ _ _ _ _ _ _ _ _ ?_ (rhsChaseGeom (i' := i') (f := f) (i := i) w P) hloc

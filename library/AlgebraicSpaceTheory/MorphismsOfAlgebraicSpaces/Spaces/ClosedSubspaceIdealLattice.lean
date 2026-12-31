@@ -7,7 +7,6 @@ this library needs; names, statements and docstrings revised.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Mathlib.CategoryTheory.ObjectProperty.Kernels
 public import Preliminaries.ModulesOnSites.Sheaf.SubmoduleKer
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian

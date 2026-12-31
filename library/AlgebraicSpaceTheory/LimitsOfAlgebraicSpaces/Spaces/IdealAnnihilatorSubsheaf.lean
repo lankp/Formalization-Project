@@ -15,7 +15,6 @@ public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposLowerShriekUnit
 public import Preliminaries.ModulesOnSites.ToposThickening.RestrictScalarsEssentialImage
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SitesAndSheaves.Density
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 

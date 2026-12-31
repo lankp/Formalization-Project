@@ -36,7 +36,7 @@ universe uI uJ uR uA uM
 
 /-- The map from a directed colimit of algebras to `R` is bijective if every element of `R` comes
 from some term and every element of a term that is zero in `R` is zero in a later term. -/
-private theorem directLimit_algebra_lift_bijective.{w, u, v}
+theorem directLimit_algebra_lift_bijective.{w, u, v}
     {J : Type w} [Preorder J] [Nonempty J] [IsDirectedOrder J] {A : Type u} [CommRing A]
     {S : J → Type v} [∀ j, CommRing (S j)] [∀ j, Algebra A (S j)]
     (f : ∀ i j, i ≤ j → S i →ₐ[A] S j) [DirectedSystem S fun i j h ↦ ⇑(f i j h)]
@@ -57,15 +57,6 @@ private theorem directLimit_algebra_lift_bijective.{w, u, v}
   · obtain ⟨j, s, rfl⟩ := hsurj r
     exact ⟨DirectLimit.Algebra.of S f j s,
       DirectLimit.Algebra.lift_of (G := S) (f := f) R g hf j s⟩
-
-/-- A filtered category of any size has a final functor from a directed order. -/
-private theorem exists_directed_final (I : Type uI) [Category.{uJ} I] [IsFiltered I] :
-    ∃ (J : Type (max uI uJ)) (_ : PartialOrder J) (_ : IsDirected J (· ≤ ·))
-      (_ : Nonempty J) (G : J ⥤ I), G.Final := by
-  let e : I ≌ AsSmall.{0} I := AsSmall.equiv
-  have : IsFiltered (AsSmall.{0} I) := IsFiltered.of_equivalence e
-  obtain ⟨J, _, _, _, G, _⟩ := IsFiltered.exists_directed (AsSmall.{0} I)
-  exact ⟨J, inferInstance, inferInstance, inferInstance, G ⋙ e.inverse, inferInstance⟩
 
 /-- A cocone of rings under a diagram of algebras whose structure maps agree is a cocone of
 algebras. -/
@@ -132,7 +123,7 @@ private def isColimitForgetULift {R₀ : Type uR} [CommRing R₀]
     (isColimitForgetCommAlgCat hc)
 
 /-- Every element of `R` comes from some `R_i`. -/
-private theorem exists_stage_element {R₀ : Type uR} [CommRing R₀]
+theorem exists_stage_element {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     {F : I ⥤ CommAlgCat.{uR} R₀} {c : Cocone F}
     (hc : IsColimit ((CommAlgCat.uliftFunctor.{max uI uJ, uR, uR} R₀).mapCocone c))
@@ -141,7 +132,7 @@ private theorem exists_stage_element {R₀ : Type uR} [CommRing R₀]
   exact ⟨i, y.down, congrArg ULift.down hy⟩
 
 /-- Two elements of `R_i` and `R_j` agree in `R` if and only if they agree in some `R_k`. -/
-private theorem stage_elements_eq_iff {R₀ : Type uR} [CommRing R₀]
+theorem stage_elements_eq_iff {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     {F : I ⥤ CommAlgCat.{uR} R₀} {c : Cocone F}
     (hc : IsColimit ((CommAlgCat.uliftFunctor.{max uI uJ, uR, uR} R₀).mapCocone c))
@@ -191,7 +182,7 @@ private theorem exists_stage_finite_equalities {R₀ : Type uR} [CommRing R₀]
   exact congrArg (fun z ↦ (F.map (s.ι.app ⟨a⟩).right).hom z) (hf a)
 
 /-- The composition `A_i → A_j → A` is `A_i → A`. -/
-private theorem stageToLimitMap_comp_stageMap {R₀ : Type uR} [CommRing R₀]
+theorem stageToLimitMap_comp_stageMap {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] {F : I ⥤ CommAlgCat.{uR} R₀} (c : Cocone F)
     (A₀ : Type uA) [CommRing A₀] [Algebra R₀ A₀] {i j : I} (f : i ⟶ j)
     (y : stageAlgebra F A₀ i) :
@@ -219,7 +210,7 @@ private theorem exists_stage_tensor_element {R₀ : Type uR} [CommRing R₀]
     rw [map_add, stageToLimitMap_comp_stageMap, stageToLimitMap_comp_stageMap]
 
 /-- A diagram of algebras over an order is a directed system. -/
-private theorem directedSystem_commAlgCat {R₀ : Type*} [CommRing R₀] {K : Type*} [Preorder K]
+theorem directedSystem_commAlgCat {R₀ : Type*} [CommRing R₀] {K : Type*} [Preorder K]
     (F : K ⥤ CommAlgCat.{uR} R₀) :
     DirectedSystem (fun k ↦ F.obj k) fun _ _ h ↦ ⇑(F.map (homOfLE h)).hom where
   map_self k x := by
@@ -229,7 +220,7 @@ private theorem directedSystem_commAlgCat {R₀ : Type*} [CommRing R₀] {K : Ty
     rw [← CommAlgCat.comp_apply, ← F.map_comp, homOfLE_comp]
 
 /-- The homomorphisms `A_i → A_j` over the directed order `K`. -/
-private def stageDirectedMap {R₀ : Type uR} [CommRing R₀]
+def stageDirectedMap {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] (F : I ⥤ CommAlgCat.{uR} R₀)
     (A₀ : Type uA) [CommRing A₀] [Algebra R₀ A₀]
     {K : Type*} [PartialOrder K] (G : K ⥤ I) (j k : K) (h : j ≤ k) :
@@ -254,7 +245,7 @@ private theorem stageMap_comp {R₀ : Type uR} [CommRing R₀]
   | add z w hz hw => simp only [map_add, hz, hw]
 
 /-- The rings `A_i` over the directed order `K` form a directed system. -/
-private theorem stageDirectedSystem {R₀ : Type uR} [CommRing R₀]
+theorem stageDirectedSystem {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] (F : I ⥤ CommAlgCat.{uR} R₀)
     (A₀ : Type uA) [CommRing A₀] [Algebra R₀ A₀]
     {K : Type*} [PartialOrder K] (G : K ⥤ I) :
@@ -337,7 +328,7 @@ private def isColimitForgetStageUnderCocone {R₀ : Type uR} [CommRing R₀]
     exact sub_eq_zero.mp (by simpa only [map_sub] using hf)
 
 /-- Two parallel morphisms into `G k` agree after a morphism `G k → G k'`. -/
-private theorem final_exists_coeq_le {I : Type uI} [Category.{uJ} I] {K : Type*}
+theorem final_exists_coeq_le {I : Type uI} [Category.{uJ} I] {K : Type*}
     [PartialOrder K] [IsDirectedOrder K] [Nonempty K] (G : K ⥤ I) [G.Final] {i : I} {k : K}
     (s s' : i ⟶ G.obj k) : ∃ (k' : K) (h : k ≤ k'),
       s ≫ G.map (homOfLE h) = s' ≫ G.map (homOfLE h) := by
@@ -395,7 +386,7 @@ private theorem stage_directLimit_lift_bijective {R₀ : Type uR} [CommRing R₀
     (fun k y hy ↦ exists_directed_stage_tensor_eq_zero hc A₀ G y hy)
 
 /-- A finitely presented module over `A` is the base change of one over some `A_i` (Stacks 05N7). -/
-private theorem exists_directed_stage_finitePresentation_baseChange {R₀ : Type uR} [CommRing R₀]
+theorem exists_directed_stage_finitePresentation_baseChange {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
     (hc : IsColimit ((CommAlgCat.uliftFunctor.{max uI uJ, uR, uR} R₀).mapCocone c))
@@ -424,14 +415,14 @@ private theorem exists_directed_stage_finitePresentation_baseChange {R₀ : Type
   exact ⟨k, Mk, inferInstance, inferInstance, hfp, ⟨e⟩⟩
 
 /-- The elements above a given one in a directed order are directed. -/
-private theorem isDirectedOrder_upperSet {K : Type*} [PartialOrder K] [IsDirectedOrder K]
+theorem isDirectedOrder_upperSet {K : Type*} [PartialOrder K] [IsDirectedOrder K]
     (k : K) : IsDirectedOrder {l : K // k ≤ l} := by
   refine ⟨fun a b ↦ ?_⟩
   obtain ⟨m, ha, hb⟩ := directed_of (· ≤ ·) a.1 b.1
   exact ⟨⟨m, a.2.trans ha⟩, ha, hb⟩
 
 /-- The algebra `A` over `A_k` is the directed colimit of the `A_l` with `l` above `k`. -/
-private theorem stage_above_directLimit_lift_bijective {R₀ : Type uR} [CommRing R₀]
+theorem stage_above_directLimit_lift_bijective {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
     (hc : IsColimit ((CommAlgCat.uliftFunctor.{max uI uJ, uR, uR} R₀).mapCocone c))
@@ -456,8 +447,7 @@ private theorem stage_above_directLimit_lift_bijective {R₀ : Type uR} [CommRin
       Function.Bijective (DirectLimit.Algebra.lift _ f _ g hf) := by
   let := isDirectedOrder_upperSet k
   let := stageDirectedSystem F A₀ G
-  let := fun l : {l : K // k ≤ l} ↦
-    (stageDirectedMap F A₀ G k l.1 l.2).toRingHom.toAlgebra
+  let := fun l : {l : K // k ≤ l} ↦ (stageDirectedMap F A₀ G k l.1 l.2).toRingHom.toAlgebra
   let := (stageToLimitMap c A₀ (G.obj k)).toAlgebra
   have hmm := fun (a b d : K) (h₁ : a ≤ b) (h₂ : b ≤ d) (y : stageAlgebra F A₀ (G.obj a)) ↦
     DirectedSystem.map_map (f := fun j k h ↦ ⇑(stageDirectedMap F A₀ G j k h)) h₁ h₂ y
@@ -469,8 +459,7 @@ private theorem stage_above_directLimit_lift_bijective {R₀ : Type uR} [CommRin
   let g : ∀ l : {l : K // k ≤ l}, stageAlgebra F A₀ (G.obj l.1) →ₐ[stageAlgebra F A₀ (G.obj k)]
       c.pt ⊗[R₀] A₀ := fun l ↦
     { stageToLimitMap c A₀ (G.obj l.1) with
-      commutes' := fun y ↦
-        stageToLimitMap_comp_stageMap c A₀ (G.map (homOfLE l.2)) y }
+      commutes' := fun y ↦ stageToLimitMap_comp_stageMap c A₀ (G.map (homOfLE l.2)) y }
   have hf : ∀ l l' h y, g l' (f l l' h y) = g l y := fun l l' h y ↦
     stageToLimitMap_comp_stageMap c A₀ (G.map (homOfLE h)) y
   have hds : DirectedSystem (fun l : {l : K // k ≤ l} ↦ stageAlgebra F A₀ (G.obj l.1))
@@ -489,7 +478,7 @@ private theorem stage_above_directLimit_lift_bijective {R₀ : Type uR} [CommRin
 
 /-- A map over `A` between base changes of modules over `A_k`, the first finitely presented, comes
 from some `A_l`, and two maps over `A_k` that agree over `A` agree over some `A_l` (Stacks 05N7). -/
-private theorem stage_above_finitePresentation_baseChange.{uM', uN'} {R₀ : Type uR}
+theorem stage_above_finitePresentation_baseChange.{uM', uN'} {R₀ : Type uR}
     [CommRing R₀] {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
     (hc : IsColimit ((CommAlgCat.uliftFunctor.{max uI uJ, uR, uR} R₀).mapCocone c))

@@ -359,7 +359,7 @@ theorem dual_xi (sq : CommSq p' q' q p) :
   rwa [PullPushData.xi_eq_mateEquiv_rho, dual_rho_hom]
 
 /-- `θ` of the dual triple is invertible when `θ` of the transposed square is. -/
-instance isIso_dual_theta (sq : CommSq p' q' q p) [IsIso (T.theta sq.flip)] :
+instance instIsIsoDualTheta (sq : CommSq p' q' q p) [IsIso (T.theta sq.flip)] :
     IsIso (T.dual.theta sq) := by
   rw [T.dual_theta sq]
   exact (NatIso.op (asIso (T.xi sq.flip (T.adjCross q) (T.adjCross q')))).isIso_hom
@@ -418,7 +418,7 @@ the hypothesis of `AdjointTriple.dual_beta` is satisfiable. -/
 example {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
     (sq : CommSq p' q' q p) : IsIso ((constAdjointTriple S C).dual.theta sq) :=
   have : IsIso ((constAdjointTriple S C).theta sq.flip) :=
-    constPullPushData_isIso_theta S C sq.flip
+    instConstPullPushDataIsIsoTheta S C sq.flip
   inferInstance
 
 end Example

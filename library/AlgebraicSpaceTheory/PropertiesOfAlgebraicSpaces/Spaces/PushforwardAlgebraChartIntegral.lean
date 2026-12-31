@@ -20,7 +20,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Topologies.SpacesEtaleStructureMorphism
 public import Mathlib.CategoryTheory.Sites.PseudofunctorSheafOver
 public import Preliminaries.ModulesOnSites.Sheaf.ToposRingImageComposition
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.EtaleCohomology.Descent.PropertyC
 public import SchemeTheory.MoreOnMorphisms.Thickenings
 

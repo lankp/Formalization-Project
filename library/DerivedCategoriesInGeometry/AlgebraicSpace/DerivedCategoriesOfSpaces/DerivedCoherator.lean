@@ -44,8 +44,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
   CategoryTheory.ObjectProperty
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe w u
 
 namespace AlgebraicGeometry.Space

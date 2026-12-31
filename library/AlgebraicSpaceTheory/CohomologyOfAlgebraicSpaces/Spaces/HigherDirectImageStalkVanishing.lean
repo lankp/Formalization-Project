@@ -36,8 +36,6 @@ cohomology of the infinitesimal neighbourhoods of the fibre, which vanishes.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 /-! ### A finite module with vanishing completion -/
@@ -197,20 +195,18 @@ private theorem specMap_lift_comp_idealQuotientSpecMap
   rw [CommRingCat.comp_apply, CommRingCat.comp_apply] at h1
   change (Spec.map (CommRingCat.ofHom ψ)).appTop _ =
     (Spec.map (CommRingCat.ofHom (etaleLocalRingModelEval Y y))).appTop b
-  rw [← h1, ← h2]
-  rfl
+  exact h1.symm.trans h2
 
-/-- Let `R` be the ring of functions on `Spec 𝒪_{Y, ȳ}` and `J` an ideal in its maximal ideal. Some
-point of `Spec (R / J)` maps to the point of `Y` under `ȳ`. -/
-theorem exists_pointsMap_idealQuotientSpec_eq_class
+/-- For an ideal `J` in the maximal ideal of `R`, the point `Spec κ(ȳ) ⟶ U₀` of the chosen
+neighbourhood `U₀` factors through a morphism of schemes `Spec κ(ȳ) ⟶ Spec (R / J)`. -/
+private theorem exists_comp_map_idealQuotientSpecMap_comp_eq_map_point
     (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj (etaleLocalRingSpecObject (y := y) hY), ⊤))
     (hJ : J ≤ maximalIdeal _) :
-    ∃ t : points B S hS (yoneda.obj (idealQuotientSpecObject B S hS J)),
-      pointsMap B S hS _ (schemeSpaceMap (idealQuotientSpecMap B S hS J) ≫
-        schemeSpaceMap (etaleLocalRingSpecToChart (y := y) hY) ≫
-        chartToSpace B S hS Y (affineEtaleNeighborhood Y y).chart).hom t =
-        y.val.class B S hS Y.1 := by
-  let U₀ := affineEtaleNeighborhood Y y
+    ∃ g : Spec (.of y.val.carrier) ⟶
+        (BigFppfOver.toScheme B S hS).obj (idealQuotientSpecObject B S hS J),
+      (g ≫ (BigFppfOver.toScheme B S hS).map (idealQuotientSpecMap B S hS J)) ≫
+        (BigFppfOver.toScheme B S hS).map (etaleLocalRingSpecToChart (y := y) hY) =
+      (BigFppfOver.toScheme B S hS).map (affineEtaleNeighborhood Y y).point := by
   let ψ : (_ ⧸ J) →+* y.val.carrier := Ideal.Quotient.lift J (etaleLocalRingSpecFunctionsEval y hY)
     fun a ha ↦ etaleLocalRingSpecFunctionsEval_eq_zero y hY (hJ ha)
   let g : Spec (.of y.val.carrier) ⟶
@@ -221,11 +217,20 @@ theorem exists_pointsMap_idealQuotientSpec_eq_class
     specMap_lift_comp_idealQuotientSpecMap y hY J hJ
   have hj : (BigFppfOver.toScheme B S hS).map (etaleLocalRingSpecToChart (y := y) hY) =
       etaleLocalRingSpecToChartScheme Y y := rfl
-  have hg : (g ≫ (BigFppfOver.toScheme B S hS).map (idealQuotientSpecMap B S hS J)) ≫
-      (BigFppfOver.toScheme B S hS).map (etaleLocalRingSpecToChart (y := y) hY) =
-      (BigFppfOver.toScheme B S hS).map U₀.point := by
-    rw [hgq, hj]
-    exact etaleLocalRingSpecGeometricPoint_comp Y y
+  refine ⟨g, ?_⟩
+  rw [hgq, hj]
+  exact etaleLocalRingSpecGeometricPoint_comp Y y
+
+/-- For an ideal `J` in the maximal ideal of `R`, the point `Spec κ(ȳ) ⟶ U₀` of the chosen
+neighbourhood `U₀` factors through a morphism `Spec κ(ȳ) ⟶ Spec (R / J)` of the site. -/
+private theorem exists_comp_idealQuotientSpecMap_comp_eq_point
+    (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj (etaleLocalRingSpecObject (y := y) hY), ⊤))
+    (hJ : J ≤ maximalIdeal _) :
+    ∃ τ : y.val.siteObject B S hS Y.1 ⟶ idealQuotientSpecObject B S hS J,
+      (τ ≫ idealQuotientSpecMap B S hS J) ≫ etaleLocalRingSpecToChart (y := y) hY =
+        (affineEtaleNeighborhood Y y).point := by
+  let U₀ := affineEtaleNeighborhood Y y
+  obtain ⟨g, hg⟩ := exists_comp_map_idealQuotientSpecMap_comp_eq_map_point y hY J hJ
   have e1 : (idealQuotientSpecObject B S hS J).hom.hom =
       (BigFppfOver.toScheme B S hS).map (idealQuotientSpecMap B S hS J) ≫
         (etaleLocalRingSpecObject (y := y) hY).hom.hom := rfl
@@ -241,17 +246,28 @@ theorem exists_pointsMap_idealQuotientSpec_eq_class
       change g ≫ (idealQuotientSpecObject B S hS J).hom.hom = _
       rw [e1, e2, ← Category.assoc, ← Category.assoc, hg]
       exact e3))
-  have hτ : (τ ≫ idealQuotientSpecMap B S hS J) ≫ etaleLocalRingSpecToChart (y := y) hY =
-      U₀.point :=
-    Over.OverMorphism.ext (ObjectProperty.hom_ext _ hg)
+  exact ⟨τ, Over.OverMorphism.ext (ObjectProperty.hom_ext _ hg)⟩
+
+/-- Let `R` be the ring of functions on `Spec 𝒪_{Y, ȳ}` and `J` an ideal in its maximal ideal. Some
+point of `Spec (R / J)` maps to the point of `Y` under `ȳ`. -/
+theorem exists_pointsMap_idealQuotientSpec_eq_class
+    (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj (etaleLocalRingSpecObject (y := y) hY), ⊤))
+    (hJ : J ≤ maximalIdeal _) :
+    ∃ t : points B S hS (yoneda.obj (idealQuotientSpecObject B S hS J)),
+      pointsMap B S hS _ (schemeSpaceMap (idealQuotientSpecMap B S hS J) ≫
+        schemeSpaceMap (etaleLocalRingSpecToChart (y := y) hY) ≫
+        chartToSpace B S hS Y (affineEtaleNeighborhood Y y).chart).hom t =
+        y.val.class B S hS Y.1 := by
+  obtain ⟨τ, hτ⟩ := exists_comp_idealQuotientSpecMap_comp_eq_point y hY J hJ
   have hv : (schemeSpaceMap (idealQuotientSpecMap B S hS J) ≫
       schemeSpaceMap (etaleLocalRingSpecToChart (y := y) hY) ≫
       chartToSpace B S hS Y (affineEtaleNeighborhood Y y).chart).hom.app
         (Opposite.op (y.val.siteObject B S hS Y.1)) τ = y.val.value := by
-    change U₀.chart.obj.hom.app (Opposite.op (y.val.siteObject B S hS Y.1))
+    change (affineEtaleNeighborhood Y y).chart.obj.hom.app
+      (Opposite.op (y.val.siteObject B S hS Y.1))
       ((τ ≫ idealQuotientSpecMap B S hS J) ≫ etaleLocalRingSpecToChart (y := y) hY) = _
     rw [hτ]
-    exact U₀.point_comp
+    exact (affineEtaleNeighborhood Y y).point_comp
   exact ⟨FieldValuedPoint.class B S hS _
       { carrier := y.val.carrier, contained := y.val.contained, toBase := y.val.toBase,
         value := τ },

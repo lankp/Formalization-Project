@@ -30,7 +30,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp
 public import Preliminaries.ModulesOnSites.Stacks.CoherentLocallyNoetherian
 public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible

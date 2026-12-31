@@ -25,7 +25,6 @@ public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFuncto
 public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
 public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
 public import Preliminaries.ModulesOnSites.OverFunctorFree
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 
 /-!
 # Restriction to an open subspace and tensor products

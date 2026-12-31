@@ -105,7 +105,7 @@ theorem isQuasiIsomorphism_hypersurfaceAugmentation (hf : IsSMulRegular Q f) :
       exact ⟨0, zero_mem _, map_zero _⟩
 
 /-- The graded pieces of $\bigoplus_jU_j$ are free if the $U_j$ are. -/
-instance free_totalGrading [∀ j, Module.Free Q (U j)] (n : ℤ) :
+instance instFreeTotalGrading [∀ j, Module.Free Q (U j)] (n : ℤ) :
     Module.Free Q (totalGrading (Q := Q) U n) := by
   by_cases hn : ∃ j : ℕ, n = -(j : ℤ)
   · obtain ⟨j, rfl⟩ := hn
@@ -888,7 +888,7 @@ theorem shamash_exact :
           (descend (smul_eq_zero_of_module_quotient (f := f) (M := M)) ε)) ∧
       Function.Surjective (augmentation
         (descend (smul_eq_zero_of_module_quotient (f := f) (M := M)) ε)) := by
-  have : ∀ n, Module.Free Q ((W).grading n) := free_totalGrading
+  have : ∀ n, Module.Free Q ((W).grading n) := instFreeTotalGrading
   have hε : ε ∘ₗ del 0 = 0 := LinearMap.range_le_ker_iff.1 hexact₀.le
   have hU (k : ℤ) (hk : 0 < k) : (W).grading k = ⊥ := (Submodule.eq_bot_iff _).2 fun x hx ↦ by
     obtain rfl | ⟨j, u, hj, -⟩ := eq_zero_or_exists_eq_lof U hx

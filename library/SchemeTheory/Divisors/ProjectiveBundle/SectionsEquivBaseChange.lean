@@ -8,7 +8,6 @@ names, docstrings and proofs.
 module
 
 public import Preliminaries.HomologicalAlgebra.Abelian.Basic
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.TautologicalDatumBaseChangeSpec
 public import SchemeTheory.Divisors.ProjectiveBundle.ClassifiesDescent.Uniqueness
 public import SchemeTheory.Divisors.ProjectiveBundle.Sections

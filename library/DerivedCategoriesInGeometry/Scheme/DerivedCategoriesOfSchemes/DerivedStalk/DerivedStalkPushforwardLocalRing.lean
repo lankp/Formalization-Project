@@ -142,6 +142,7 @@ theorem derivedStalkDerivedPushforwardIsoOfSchemesLocalRing_hom_app
       _ ≫ CategoryStruct.id _ ≫ _ ≫ CategoryStruct.id _ ≫ _ ≫ CategoryStruct.id _ ≫ _).trans
     (DCAG.DerivedStalkComponentChase.comp_id_comp₄ _ _ _ _)
 
+open DCAG.DerivedStalkComponentChase DCAG.ClosedImmersion in
 /-- **The derived stalk of a derived pushforward along a closed immersion, at a complex.**  For a
 closed immersion of schemes `i : Z ⟶ X`, a point `z` of `Z` and a cochain complex `C` of
 `𝒪_Z`-modules, the component of
@@ -172,92 +173,34 @@ theorem derivedStalkDerivedPushforwardIsoOfSchemesLocalRing_hom_app_Q
             (i.toLRSHom.toShHom.hom.stalkMap z).hom).mapDerivedCategory.map
           ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
             z).mapDerivedCategoryFactors.inv.app C) := by
-  have h₀ := derivedStalkDerivedPushforwardIsoOfSchemesLocalRing_hom_app i z
-    (DerivedCategory.Q.obj C)
-  have h₁ := (congrArg (fun t => (ModuleCat.restrictScalars.{u, u, u}
-        (ringCatStalkRingEquiv
-          (i.toLRSHom.toShHom.hom.base z)).symm.toRingHom).mapDerivedCategory.map t)
-      (DCAG.ClosedImmersion.derivedStalkDerivedPushforwardIso_hom_app_Q
-        i.toLRSHom.toShHom z
-        (DCAG.ClosedImmersion.isClosedEmbedding_base_toShHom i).isInducing C)).trans
-    (DCAG.DerivedStalkComponentChase.map_comp₆ _ _ _ _ _ _ _)
-  have h₂ := ((derivedStalkSpellingFunctorIsoOfRingSheaf
-      (i.toLRSHom.toShHom.hom.base z)).hom.naturality
-    ((DCAG.ClosedImmersion.derivedPushforwardIsoMapDerivedCategory
-        i.toLRSHom.toShHom).hom.app (DerivedCategory.Q.obj C) ≫
-      (modulePushforward i.toLRSHom.toShHom).mapDerivedCategoryFactors.hom.app C)).symm
-  have h₂' := DCAG.DerivedStalkComponentChase.comp_map_comp₂
-    (AlgebraicGeometry.SheafOfModules.derivedStalkFunctor (structureSheafRing X.toRingedSpace)
-      (i.toLRSHom.toShHom.hom.base z))
-    (ModuleCat.restrictScalars.{u, u, u}
-      (ringCatStalkRingEquiv (i.toLRSHom.toShHom.hom.base z)).symm.toRingHom).mapDerivedCategory
-    ((DCAG.ClosedImmersion.derivedPushforwardIsoMapDerivedCategory
-      i.toLRSHom.toShHom).hom.app (DerivedCategory.Q.obj C))
-    ((modulePushforward i.toLRSHom.toShHom).mapDerivedCategoryFactors.hom.app C)
-  have h₂'' := DCAG.DerivedStalkComponentChase.map_comp₂
-    (AlgebraicGeometry.derivedStalkFunctor (i.toLRSHom.toShHom.hom.base z))
-    ((DCAG.ClosedImmersion.derivedPushforwardIsoMapDerivedCategory
-      i.toLRSHom.toShHom).hom.app (DerivedCategory.Q.obj C))
-    ((modulePushforward i.toLRSHom.toShHom).mapDerivedCategoryFactors.hom.app C)
-  have h₃ := derivedStalkSpellingFunctorIsoOfRingSheaf_hom_app_Q
-    (i.toLRSHom.toShHom.hom.base z)
-    (((Scheme.Modules.pushforward i).mapHomologicalComplex (ComplexShape.up ℤ)).obj C)
-  have h₄ := DCAG.DerivedStalkComponentChase.map_inv_hom
-    (ModuleCat.restrictScalars.{u, u, u}
-      (ringCatStalkRingEquiv (i.toLRSHom.toShHom.hom.base z)).symm.toRingHom).mapDerivedCategory
-    _ _ (Iso.inv_hom_id_app
-      (modulesRingCatStalkFunctor (i.toLRSHom.toShHom.hom.base z)).mapDerivedCategoryFactors
-      (((Scheme.Modules.pushforward i).mapHomologicalComplex (ComplexShape.up ℤ)).obj C))
-  have h₅ := (restrictScalarsStalkMapSquareDerivedIso i z).hom.naturality
-    ((modulesRingCatStalkFunctor z).mapDerivedCategoryFactors.inv.app C)
-  have h₆ := restrictScalarsStalkMapSquareDerivedIso_hom_app_Q i z
-    (((modulesRingCatStalkFunctor z).mapHomologicalComplex (ComplexShape.up ℤ)).obj C)
-  have h₇ := DCAG.DerivedStalkComponentChase.map_inv_hom
-    (ModuleCat.restrictScalars.{u, u, u}
-      (ringCatStalkRingEquiv (i.toLRSHom.toShHom.hom.base z)).symm.toRingHom).mapDerivedCategory
-    _ _ (Iso.inv_hom_id_app
-      (ModuleCat.restrictScalars.{u, u, u}
-        (DCAG.RingedSpace.stalkRingMap i.toLRSHom.toShHom z).hom).mapDerivedCategoryFactors
-      (((modulesRingCatStalkFunctor z).mapHomologicalComplex (ComplexShape.up ℤ)).obj C))
-  have h₈ := (congrArg (fun t => (ModuleCat.restrictScalars.{u, u, u}
+  have hi := (isClosedEmbedding_base_toShHom i).isInducing
+  exact localRingComponentChase
+    (derivedStalkDerivedPushforwardIsoOfSchemesLocalRing_hom_app i z (DerivedCategory.Q.obj C))
+    ((congrArg (fun t => (ModuleCat.restrictScalars.{u, u, u} (ringCatStalkRingEquiv
+        (i.toLRSHom.toShHom.hom.base z)).symm.toRingHom).mapDerivedCategory.map t)
+      (derivedStalkDerivedPushforwardIso_hom_app_Q i.toLRSHom.toShHom z hi C)).trans
+        (map_comp₆ _ _ _ _ _ _ _))
+    ((derivedStalkSpellingFunctorIsoOfRingSheaf (i.toLRSHom.toShHom.hom.base z)).hom.naturality
+      ((derivedPushforwardIsoMapDerivedCategory i.toLRSHom.toShHom).hom.app _ ≫
+        (modulePushforward i.toLRSHom.toShHom).mapDerivedCategoryFactors.hom.app C)).symm
+    (comp_map_comp₂ _ _ _ _) (map_comp₂ _ _ _)
+    (derivedStalkSpellingFunctorIsoOfRingSheaf_hom_app_Q (i.toLRSHom.toShHom.hom.base z) _)
+    (map_inv_hom _ _ _ (Iso.inv_hom_id_app _ _))
+    ((restrictScalarsStalkMapSquareDerivedIso i z).hom.naturality
+      ((modulesRingCatStalkFunctor z).mapDerivedCategoryFactors.inv.app C))
+    (restrictScalarsStalkMapSquareDerivedIso_hom_app_Q i z _)
+    (map_inv_hom _ _ _ (Iso.inv_hom_id_app _ _))
+    ((congrArg (fun t => (ModuleCat.restrictScalars.{u, u, u}
         (i.toLRSHom.toShHom.hom.stalkMap z).hom).mapDerivedCategory.map t)
-      (derivedStalkSpellingFunctorIsoOfRingSheaf_inv_app_Q z C)).trans
-    (DCAG.DerivedStalkComponentChase.map_comp₄ _ _ _ _ _).symm
-  have h₉ := DCAG.DerivedStalkComponentChase.map_map_inv_hom
-    (ModuleCat.restrictScalars.{u, u, u}
-      (i.toLRSHom.toShHom.hom.stalkMap z).hom).mapDerivedCategory
-    (ModuleCat.restrictScalars.{u, u, u}
-      (ringCatStalkRingEquiv z).symm.toRingHom).mapDerivedCategory
-    _ _ (Iso.inv_hom_id_app (modulesRingCatStalkFunctor z).mapDerivedCategoryFactors C)
-  have h₁₀ := DCAG.DerivedStalkComponentChase.map_inv_hom
-    (ModuleCat.restrictScalars.{u, u, u}
-      (i.toLRSHom.toShHom.hom.stalkMap z).hom).mapDerivedCategory
-    _ _ (Iso.inv_hom_id_app
-      (ModuleCat.restrictScalars.{u, u, u}
-        (ringCatStalkRingEquiv z).symm.toRingHom).mapDerivedCategoryFactors
-      (((modulesRingCatStalkFunctor z).mapHomologicalComplex (ComplexShape.up ℤ)).obj C))
-  have h₁₁ := ((ModuleCat.restrictScalars.{u, u, u}
-      (i.toLRSHom.toShHom.hom.stalkMap z).hom).mapDerivedCategoryFactors.inv.naturality
-    ((NatIso.mapHomologicalComplex (modulesRingCatStalkFunctorIso z)
-      (ComplexShape.up ℤ)).hom.app C)).symm
-  have h₁₂ := (ModuleCat.restrictScalars.{u, u, u}
-      (ringCatStalkRingEquiv
-        (i.toLRSHom.toShHom.hom.base z)).symm.toRingHom).mapDerivedCategoryFactors.hom.naturality
-    ((NatIso.mapHomologicalComplex
-      (DCAG.ClosedImmersion.stalkPushforwardModuleFunctorIso i.toLRSHom.toShHom z
-        (DCAG.ClosedImmersion.isClosedEmbedding_base_toShHom i).isInducing)
-      (ComplexShape.up ℤ)).hom.app C)
-  have h₁₃ := Iso.inv_hom_id_app
-    (ModuleCat.restrictScalars.{u, u, u}
-      (ringCatStalkRingEquiv
-        (i.toLRSHom.toShHom.hom.base z)).symm.toRingHom).mapDerivedCategoryFactors
-    (((modulesRingCatStalkFunctor (i.toLRSHom.toShHom.hom.base z)).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj
-        (((Scheme.Modules.pushforward i).mapHomologicalComplex (ComplexShape.up ℤ)).obj C))
-  have h₁₄ := (DCAG.DerivedStalkComponentChase.map_comp₄ DerivedCategory.Q _ _ _ _).trans
-    (congrArg (fun t => DerivedCategory.Q.map t) (derivedStalkPushforwardTail i z C))
-  exact DCAG.DerivedStalkComponentChase.localRingComponentChase h₀ h₁ h₂ h₂' h₂'' h₃ h₄ h₅
-    h₆ h₇ h₈ h₉ h₁₀ h₁₁ h₁₂ h₁₃ h₁₄
+      (derivedStalkSpellingFunctorIsoOfRingSheaf_inv_app_Q z C)).trans (map_comp₄ _ _ _ _ _).symm)
+    (map_map_inv_hom _ _ _ _ (Iso.inv_hom_id_app _ _))
+    (map_inv_hom _ _ _ (Iso.inv_hom_id_app _ _))
+    (NatTrans.naturality _ _).symm
+    ((ModuleCat.restrictScalars.{u, u, u} (ringCatStalkRingEquiv
+      (i.toLRSHom.toShHom.hom.base z)).symm.toRingHom).mapDerivedCategoryFactors.hom.naturality _)
+    (Iso.inv_hom_id_app _ _)
+    ((map_comp₄ DerivedCategory.Q _ _ _ _).trans
+      (congrArg (fun t => DerivedCategory.Q.map t) (derivedStalkPushforwardTail i z C)))
 
 end AlgebraicGeometry
 

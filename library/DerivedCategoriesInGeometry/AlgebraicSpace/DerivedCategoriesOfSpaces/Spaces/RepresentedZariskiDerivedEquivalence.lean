@@ -118,8 +118,6 @@ instance additive_representedZariskiModulePullback :
 
 section
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 /-- The functor `ε^*` on complexes preserves quasi-isomorphisms. -/
 theorem quasiIso_isInvertedBy_representedZariskiPullbackOnHomotopy :
     MorphismProperty.IsInvertedBy
@@ -229,8 +227,6 @@ abbrev representedZariskiDerivedAdjunction :
     (representedZariskiRingedToposHom B S hS U)
 
 section
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- For a K-injective complex `I` with quasi-coherent cohomology, `ε^* ε_* I ⟶ I` is a
 quasi-isomorphism. -/

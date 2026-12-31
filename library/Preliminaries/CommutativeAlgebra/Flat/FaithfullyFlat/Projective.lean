@@ -429,9 +429,8 @@ end Main
 
 /-- Let `R → S` be a faithfully flat ring map and let `M` be an `R`-module. If the `S`-module
 `S ⊗_R M` is projective, then `M` is projective. This is the projective analogue of
-`Module.Flat.of_flat_tensorProduct`, and it assumes no finiteness of `M`. See also
-[SGA, 3 VIB 11.8.1]. -/
-@[stacks 05A9, sga "3 VIB 11.8.2"]
+`Module.Flat.of_flat_tensorProduct`, and it assumes no finiteness of `M`. -/
+@[stacks 05A9, sga "3 VIB 11.8.2", sga "3 VIB 11.8.1" "(ii)"]
 theorem _root_.Module.Projective.of_projective_tensorProduct {R : Type*} [CommRing R]
     {M : Type*}
     [AddCommGroup M] [Module R M] (S : Type*) [CommRing S] [Algebra R S]

@@ -75,41 +75,33 @@ theorem exists_affine_elementaryEtaleNeighborhood_completeDevissageAt_globalSect
         (U.scheme.isoSpec.hom U.point).asIdeal) := by
   obtain ⟨U, V, h, hU, hV, hsq, hpt, hft, hq, hfin, ⟨D⟩⟩ :=
     hasEtaleNeighborhoodCompleteDevissageAt f F x
-  have : LocallyOfFiniteType h := hft
-  have : ((Scheme.Modules.pullback U.toBase).obj F).IsQuasicoherent := hq
-  have : ((Scheme.Modules.pullback U.toBase).obj F).IsFiniteType := hfin
   cases D with
   | empty hz =>
-    obtain ⟨W', hW'aff, hW', -⟩ :=
+    obtain ⟨W', (hW'aff : IsAffine W'.toScheme), hW', -⟩ :=
       exists_isAffineOpen_mem_and_subset (X := V.scheme) (x := V.point) (U := ⊤) (by simp)
-    obtain ⟨W, hWaff, hW, hWW'⟩ := exists_isAffineOpen_mem_and_subset (X := U.scheme)
-      (x := U.point) (U := h ⁻¹ᵁ W') (show h U.point ∈ W' from hpt ▸ hW')
-    replace hWW' : W ≤ h ⁻¹ᵁ W' := hWW'
-    have : IsAffine W.toScheme := hWaff
-    have : IsAffine W'.toScheme := hW'aff
+    obtain ⟨W, (hWaff : IsAffine W.toScheme), hW, (hWW' : W ≤ h ⁻¹ᵁ W')⟩ :=
+      exists_isAffineOpen_mem_and_subset (x := U.point) (U := h ⁻¹ᵁ W')
+        (show h U.point ∈ W' from hpt ▸ hW')
     have : IsAffine (V.restrictOpen W' hW').scheme := hW'aff
-    have hft₁ : LocallyOfFiniteType (h.resLE W' W hWW') := inferInstance
-    have hq₁ : ((Scheme.Modules.pullback (W.ι ≫ U.toBase)).obj F).IsQuasicoherent := inferInstance
-    have hf₁ : ((Scheme.Modules.pullback (W.ι ≫ U.toBase)).obj F).IsFiniteType :=
+    have hl : LocallyOfFiniteType (h.resLE W' W hWW') := inferInstance
+    have hq' : ((Scheme.Modules.pullback (W.ι ≫ U.toBase)).obj F).IsQuasicoherent := inferInstance
+    have hf : ((Scheme.Modules.pullback (W.ι ≫ U.toBase)).obj F).IsFiniteType :=
       SheafOfModules.pullback_isFiniteType (W.ι ≫ U.toBase).toLRSHom.toShHom F
-    have hz₁ : IsZero ((Scheme.Modules.pullback (W.ι ≫ U.toBase)).obj F) :=
-      IsZero.of_iso ((Scheme.Modules.pullback W.ι).map_isZero hz)
-        ((Scheme.Modules.pullbackComp W.ι U.toBase).app F).symm
     refine ⟨V.restrictOpen W' hW', U.restrictOpen W hW, h.resLE W' W hWW', hV.restrictOpen W' hW',
       hU.restrictOpen W hW, ?_, Subtype.ext ((Scheme.Hom.coe_resLE_apply _ _ _).trans hpt), hWaff,
-      hW'aff, hft₁, hq₁, hf₁, ?_⟩
+      hW'aff, hl, hq', hf, ?_⟩
     · change h.resLE W' W hWW' ≫ W'.ι ≫ V.toBase = (W.ι ≫ U.toBase) ≫ f
       rw [← Category.assoc, Scheme.Hom.resLE_comp_ι h hWW', Category.assoc, Category.assoc, ← hsq]
     · exact Module.nonempty_completeDevissageAt_of_completeDevissageAt (f := h.resLE W' W hWW')
-        (hl := hft₁) (hq := hq₁) (ht := hf₁) _
-        (W.toScheme.isoSpec.hom ⟨U.point, hW⟩).isPrime rfl (.empty hz₁)
+        (hl := hl) (hq := hq') (ht := hf) _
+        (W.toScheme.isoSpec.hom ⟨U.point, hW⟩).isPrime rfl <| .empty <|
+          IsZero.of_iso ((Scheme.Modules.pullback W.ι).map_isZero hz)
+            ((Scheme.Modules.pullbackComp W.ι U.toBase).app F).symm
   | nonempty data =>
-    have hUaff : IsAffine U.scheme :=
-      isAffine_source_of_devissageChain data.toNonemptyCompleteDevissage.chain
-    have hVaff : IsAffine V.scheme :=
-      isAffine_of_devissageChain data.toNonemptyCompleteDevissage.chain
-    refine ⟨V, U, h, hV, hU, hsq.symm, hpt, hUaff, hVaff, hft, hq, hfin, ?_⟩
-    exact Module.nonempty_completeDevissageAt_of_completeDevissageAt _
-      (U.scheme.isoSpec.hom U.point).isPrime rfl (.nonempty data)
+    have hUaff := isAffine_source_of_devissageChain data.toNonemptyCompleteDevissage.chain
+    have hVaff := isAffine_of_devissageChain data.toNonemptyCompleteDevissage.chain
+    exact ⟨V, U, h, hV, hU, hsq.symm, hpt, hUaff, hVaff, hft, hq, hfin,
+      Module.nonempty_completeDevissageAt_of_completeDevissageAt _
+        (U.scheme.isoSpec.hom U.point).isPrime rfl (.nonempty data)⟩
 
 end AlgebraicGeometry

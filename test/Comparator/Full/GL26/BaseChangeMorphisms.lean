@@ -97,7 +97,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -143,7 +142,7 @@ theorem def_upper_star_upper_cross_bc_iff (sq : CommSq p' q' q p) :
 theorem def_upper_star_upper_cross_bc (sq : CommSq p' q' q p) [IsIso (thetaQc sq)] :
     ∃ _ : IsIso (xiQc sq), (mateEquiv (adjQc q) (adjQc q')).symm (inv (xiQc sq)) = betaQc sq := by
   have h : IsIso (dqcPullPushData.theta sq) := ‹_›
-  exact ⟨dqcPullPushData.isIso_xi sq _ _, dqcPullPushData.betaLeftMate_eq_beta sq _ _⟩
+  exact ⟨dqcPullPushData.instIsIsoXi sq _ _, dqcPullPushData.betaLeftMate_eq_beta sq _ _⟩
 
 /-- **Remark 7.16**, the composite, by Lemma-Definition 7.15 and the formula for the left mate. -/
 theorem remark_7_16_composite (sq : CommSq p' q' q p) [IsIso (thetaQc sq)] :

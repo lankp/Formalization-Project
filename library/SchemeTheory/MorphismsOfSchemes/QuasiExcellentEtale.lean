@@ -90,7 +90,7 @@ theorem IsQuasiExcellentScheme.of_etale_of_surjective {X Y : Scheme.{u}} [IsAffi
     ⟨fun x ↦ ⟨⟨⊤, isAffineOpen_top _⟩, trivial, hG⟩, .of_etale_of_surjective f h.isJ2⟩
 
 /-- The property of being quasi-excellent is local in the Zariski topology. -/
-instance isLocal_isQuasiExcellentScheme_zariski :
+instance instIsLocalIsQuasiExcellentSchemeZariski :
     ObjectProperty.IsLocal IsQuasiExcellentScheme.{u} Scheme.zariskiPrecoverage :=
   have : ObjectProperty.IsClosedUnderIsomorphisms IsQuasiExcellentScheme.{u} :=
     ⟨fun e h ↦ (isQuasiExcellentScheme_and_isExcellentScheme_of_locallyOfFiniteType e.inv).1 h⟩

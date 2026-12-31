@@ -81,7 +81,6 @@ def geometricCoefficientMap (f : X ⟶ Y) (V₀ : SmallEtale B S hS Y.1) [IsIso 
   naturality {U W} g := by
     refine (Category.id_comp _).trans (CommRingCat.hom_ext (RingHom.ext fun a ↦ ?_))
     conv_lhs => rw [← toOver_map_comp_baseChartHom B S hS f V₀ g.unop]
-    rw [Functor.map_comp, Scheme.Hom.comp_appTop]
     rfl
 
 /-- The morphisms `baseChartCoefficientMap` and `geometricCoefficientMap` are equal. -/

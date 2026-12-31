@@ -104,6 +104,33 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 attribute [local instance 10000] modulesAbelianSmallEtale
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
 
+/-- The pullback map `Hⁿ(Y, G) ⟶ Hⁿ(X, f^* G)` is `Hⁿ(Y, -)` of the unit `G ⟶ f_* f^* G`, followed
+by `Hⁿ(Y, f_* f^* G) ≅ Hⁿ(X, f^* G)`, written as a composition of three maps. -/
+private theorem cohomologyPullbackMap_eq_comp (f : X ⟶ Y)
+    (haff : IsAffineHom B S hS f.hom) (hflat : IsFlat B S hS f.hom)
+    (G : Modules.{u, u} B S hS Y.1 Y.2) (hG : G.IsQuasicoherentOnSite) (n : ℕ) :
+    have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS Y.1 Y.2
+    have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS X.1 X.2
+    cohomologyPullbackMap B S hS f haff hflat G hG n =
+      ((globalSectionsFunctor.{u + 1, u, u, u}
+          (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).rightDerived n).map
+          ((modulePullbackAdjunction B S hS f).unit.app G) ≫
+        (DCAG.RightDerivedComp.objIsoOfAcyclicImage (modulePushforward B S hS f)
+          (globalSectionsFunctor.{u + 1, u, u, u}
+            (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+          (fun n hn ↦
+            isZero_rightDerived_modulePushforward_of_isAffineHom_of_isQuasicoherentOnSite
+              B S hS f haff _
+              (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f G hG) n hn)
+          (acyclicPushforwardOfInjective B S hS f) n).inv ≫
+        (NatTrans.rightDerived (globalSectionsPushforwardIsoSite B S hS f).hom n).app
+          ((modulePullback B S hS f).obj G) ≫
+        ((globalSectionsFunctor.{u + 1, u, u, u}
+          (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerivedCompIso
+            (globalSectionsRestrictScalars B S hS f) n).hom.app
+          ((modulePullback B S hS f).obj G) :=
+  rfl
+
 /-- Let `γ` be a morphism from an injective resolution of `G` to the direct image of one of `f^* G`
 that extends the unit `G ⟶ f_* f^* G`. The pullback map `Hⁿ(Y, G) ⟶ Hⁿ(X, f^* G)` is induced by `γ`.
 -/
@@ -152,24 +179,10 @@ theorem isoRightDerivedObj_inv_comp_cohomologyPullbackMap (f : X ⟶ Y)
   have hC := DCAG.RightDerivedComp.isoRightDerivedObj_inv_comp_rightDerivedCompIso_hom_app
     (globalSectionsFunctor.{u + 1, u, u, u} (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
     (globalSectionsRestrictScalars B S hS f) n ((modulePullback B S hS f).obj G)
-  have e1 : cohomologyPullbackMap B S hS f haff hflat G hG n =
-      ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).rightDerived n).map
-          ((modulePullbackAdjunction B S hS f).unit.app G) ≫
-        (DCAG.RightDerivedComp.objIsoOfAcyclicImage (modulePushforward B S hS f)
-          (globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
-          hZ (acyclicPushforwardOfInjective B S hS f) n).inv ≫
-        (NatTrans.rightDerived (globalSectionsPushforwardIsoSite B S hS f).hom n).app
-          ((modulePullback B S hS f).obj G) ≫
-        ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerivedCompIso
-            (globalSectionsRestrictScalars B S hS f) n).hom.app
-          ((modulePullback B S hS f).obj G) :=
-    rfl
   refine (congrArg (((injectiveResolution G).isoRightDerivedObj
     (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) n).inv ≫ ·) e1).trans ?_
+      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) n).inv ≫ ·)
+    (cohomologyPullbackMap_eq_comp B S hS f haff hflat G hG n)).trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (congrArg (· ≫ _) ((Category.assoc _ _ _).trans hA)).trans ?_

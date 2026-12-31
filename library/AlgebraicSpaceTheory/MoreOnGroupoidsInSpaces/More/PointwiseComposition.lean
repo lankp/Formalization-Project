@@ -68,6 +68,60 @@ namespace PointwiseGroupoid
 variable {U R : Type w} {source target : R → U}
   {comp : { p : R × R // source p.1 = target p.2 } → R}
 
+open Classical in
+private theorem isPullback_comp_fst_aux {U R : Type w} {source target : R → U}
+    {comp : { p : R × R // source p.1 = target p.2 } → R} (H : PointwiseGroupoid source target comp)
+    :
+    let _inst := H.groupoid
+    ∀ (x₁ y₁ : (fun (X : Type w) ↦ X) { p : R × R // source p.1 = target p.2 }),
+      (ConcreteCategory.hom
+                  (↾fun (p : { p : R × R // source p.1 = target p.2 }) ↦ (↑p : R × R).1) :
+                (fun (X : Type w) ↦ X) { p : R × R // source p.1 = target p.2 } →
+                  (fun (X : Type w) ↦ X) R)
+              x₁ =
+            (ConcreteCategory.hom
+                  (↾fun (p : { p : R × R // source p.1 = target p.2 }) ↦ (↑p : R × R).1) :
+                (fun (X : Type w) ↦ X) { p : R × R // source p.1 = target p.2 } →
+                  (fun (X : Type w) ↦ X) R)
+              y₁ ∧
+          (ConcreteCategory.hom (↾comp) :
+                (fun (X : Type w) ↦ X) { p : R × R // source p.1 = target p.2 } →
+                  (fun (X : Type w) ↦ X) R)
+              x₁ =
+            (ConcreteCategory.hom (↾comp) :
+                (fun (X : Type w) ↦ X) { p : R × R // source p.1 = target p.2 } →
+                  (fun (X : Type w) ↦ X) R)
+              y₁ →
+        x₁ = y₁ := by
+  intro _inst
+  classical
+  rintro ⟨⟨a, b⟩, hab⟩ ⟨⟨a', b'⟩, hab'⟩ ⟨hfst, hcomp⟩
+  change a = a' at hfst
+  subst hfst
+  change comp ⟨(a, b), hab⟩ = comp ⟨(a, b'), hab'⟩ at hcomp
+  have hs : source b = source b' :=
+    (H.source_comp a b hab).symm.trans
+      ((congrArg source hcomp).trans (H.source_comp a b' hab'))
+  let α : source a ⟶ target a := (H.arrowEquiv (source a) (target a)).symm ⟨a, rfl, rfl⟩
+  let β : source b ⟶ source a := (H.arrowEquiv (source b) (source a)).symm ⟨b, rfl, hab.symm⟩
+  let β' : source b ⟶ source a :=
+    (H.arrowEquiv (source b) (source a)).symm ⟨b', hs.symm, hab'.symm⟩
+  have hcat : β ≫ α = β' ≫ α := by
+    apply (H.arrowEquiv (source b) (target a)).injective
+    apply Subtype.ext
+    calc (H.arrowEquiv (source b) (target a) (β ≫ α)).1 = comp ⟨(a, b), hab⟩ := by
+          simpa [α, β] using H.comp_eq β α
+      _ = comp ⟨(a, b'), hab'⟩ := hcomp
+      _ = (H.arrowEquiv (source b) (target a) (β' ≫ α)).1 := by
+          simpa [α, β'] using (H.comp_eq β' α).symm
+  have hb : b = b' := by
+    have heq : (⟨b, rfl, hab.symm⟩ : {r : R // source r = source b ∧ target r = source a}) =
+        ⟨b', hs.symm, hab'.symm⟩ := by
+      simpa [β, β'] using
+        congrArg (H.arrowEquiv (source b) (source a)) ((cancel_mono α).1 hcat)
+    exact congrArg Subtype.val heq
+  exact Subtype.ext (Prod.ext rfl hb)
+
 /-- Composition and the first projection out of the set of composable pairs form a cartesian
 square with two copies of the target map: a composable pair is determined by its first arrow
 together with its composite, and every pair of an arrow and a composite with matching targets
@@ -83,32 +137,7 @@ theorem isPullback_comp_fst (H : PointwiseGroupoid source target comp) :
   refine ⟨?_, ?_, ?_⟩
   · ext p
     exact (H.target_comp p.1.1 p.1.2 p.2).symm
-  · rintro ⟨⟨a, b⟩, hab⟩ ⟨⟨a', b'⟩, hab'⟩ ⟨hfst, hcomp⟩
-    change a = a' at hfst
-    subst hfst
-    change comp ⟨(a, b), hab⟩ = comp ⟨(a, b'), hab'⟩ at hcomp
-    have hs : source b = source b' :=
-      (H.source_comp a b hab).symm.trans
-        ((congrArg source hcomp).trans (H.source_comp a b' hab'))
-    let α : source a ⟶ target a := (H.arrowEquiv (source a) (target a)).symm ⟨a, rfl, rfl⟩
-    let β : source b ⟶ source a := (H.arrowEquiv (source b) (source a)).symm ⟨b, rfl, hab.symm⟩
-    let β' : source b ⟶ source a :=
-      (H.arrowEquiv (source b) (source a)).symm ⟨b', hs.symm, hab'.symm⟩
-    have hcat : β ≫ α = β' ≫ α := by
-      apply (H.arrowEquiv (source b) (target a)).injective
-      apply Subtype.ext
-      calc (H.arrowEquiv (source b) (target a) (β ≫ α)).1 = comp ⟨(a, b), hab⟩ := by
-            simpa [α, β] using H.comp_eq β α
-        _ = comp ⟨(a, b'), hab'⟩ := hcomp
-        _ = (H.arrowEquiv (source b) (target a) (β' ≫ α)).1 := by
-            simpa [α, β'] using (H.comp_eq β' α).symm
-    have hb : b = b' := by
-      have heq : (⟨b, rfl, hab.symm⟩ : {r : R // source r = source b ∧ target r = source a}) =
-          ⟨b', hs.symm, hab'.symm⟩ := by
-        simpa [β, β'] using
-          congrArg (H.arrowEquiv (source b) (source a)) ((cancel_mono α).1 hcat)
-      exact congrArg Subtype.val heq
-    exact Subtype.ext (Prod.ext rfl hb)
+  · exact isPullback_comp_fst_aux H
   · intro a d had
     change target a = target d at had
     let α : source a ⟶ target a := (H.arrowEquiv (source a) (target a)).symm ⟨a, rfl, rfl⟩
@@ -127,6 +156,33 @@ theorem isPullback_comp_fst (H : PointwiseGroupoid source target comp) :
 end PointwiseGroupoid
 
 namespace GroupoidInFunctors
+
+private theorem map_identity_aux {C : Type u} [Category.{v, u} C]
+    {D : GroupoidInFunctors.{u, v, w} C} {X Y : C} {f : X ⟶ Y} {x : D.objects.obj X} :
+    let _instY : Groupoid (D.objects.obj Y) := D.evaluationGroupoid Y
+    let a := D.identity X x
+    let b := D.arrows.map f a
+    let y := D.objects.map f x
+    ∀ (haS : D.source.app X a = x) (haT : D.target.app X a = x),
+    D.source.app Y b = y → D.target.app Y b = y → D.compose X a a (haS.trans haT.symm) = a →
+    (ConcreteCategory.hom (D.arrows.map f)) (D.identity X x) =
+      D.identity Y ((ConcreteCategory.hom (D.objects.map f)) x) := by
+  intro _instY a b y haS haT hbS hbT hmulA
+  have hmulB : D.compose Y b b (hbS.trans hbT.symm) = b := by
+    have hn := NatTrans.naturality_apply D.comp f ⟨(a, a), haS.trans haT.symm⟩
+    change D.compose Y b b (hbS.trans hbT.symm) =
+      D.arrows.map f (D.compose X a a (haS.trans haT.symm)) at hn
+    rwa [hmulA] at hn
+  let β : y ⟶ y := (D.evaluationArrowEquiv Y y y).symm ⟨b, hbS, hbT⟩
+  have hβ : β ≫ β = β := by
+    apply (D.evaluationArrowEquiv Y y y).injective
+    apply Subtype.ext
+    rw [D.evaluationArrowEquiv_comp]
+    simpa only [β, Equiv.apply_symm_apply] using hmulB
+  have hβid : β = 𝟙 y := (cancel_mono β).1 (by rw [hβ, Category.id_comp])
+  have h := congrArg (fun k : y ⟶ y => (D.evaluationArrowEquiv Y y y k).1) hβid
+  simp only [β, Equiv.apply_symm_apply] at h
+  exact h
 
 /-- The identity arrow is natural: transporting a point of the object functor along `f` and
 taking its identity arrow gives the transport along `f` of its identity arrow.
@@ -152,21 +208,7 @@ theorem map_identity {C : Type u} [Category.{v} C] (D : GroupoidInFunctors.{u, v
   have hmulA : D.compose X a a (haS.trans haT.symm) = a := by
     simpa only [a, identity, Category.id_comp] using
       (D.evaluationArrowEquiv_comp X (𝟙 x) (𝟙 x)).symm
-  have hmulB : D.compose Y b b (hbS.trans hbT.symm) = b := by
-    have hn := NatTrans.naturality_apply D.comp f ⟨(a, a), haS.trans haT.symm⟩
-    change D.compose Y b b (hbS.trans hbT.symm) =
-      D.arrows.map f (D.compose X a a (haS.trans haT.symm)) at hn
-    rwa [hmulA] at hn
-  let β : y ⟶ y := (D.evaluationArrowEquiv Y y y).symm ⟨b, hbS, hbT⟩
-  have hβ : β ≫ β = β := by
-    apply (D.evaluationArrowEquiv Y y y).injective
-    apply Subtype.ext
-    rw [D.evaluationArrowEquiv_comp]
-    simpa only [β, Equiv.apply_symm_apply] using hmulB
-  have hβid : β = 𝟙 y := (cancel_mono β).1 (by rw [hβ, Category.id_comp])
-  have h := congrArg (fun k : y ⟶ y => (D.evaluationArrowEquiv Y y y k).1) hβid
-  simp only [β, Equiv.apply_symm_apply] at h
-  exact h
+  exact map_identity_aux haS haT hbS hbT hmulA
 
 end GroupoidInFunctors
 

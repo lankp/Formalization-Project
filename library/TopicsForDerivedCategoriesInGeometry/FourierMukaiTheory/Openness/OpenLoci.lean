@@ -51,7 +51,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -106,9 +105,9 @@ private theorem fibreTransform_iff_isIso_unit_counit (hY₁T : IsNoetherianSpace
       (IsEquivalenceOn (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ t Kq.obj) ↔
         IsIso (adj'.unit.app H₁) ∧ IsIso (adj'.counit.app H₂)) := by
   have : (Dqc (pullback f₂ t)).IsClosedUnderIsomorphisms :=
-    AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
+    AlgebraicSpace.instIsClosedUnderIsomorphismsDqc _
   let e' := fibreTransformDqcIso f₁ f₂ t hp.qc hp.qs Kq
-  obtain ⟨hff, heq⟩ := tfae_fFOrEquivOn_dqc_dbCoh_perf_generator (pullback.snd f₁ t)
+  obtain ⟨hff, heq⟩ := ffOrEquivOn_dqc_dbCoh_perf_generator_tfae (pullback.snd f₁ t)
     (pullback.snd f₂ t) hY₁T hY₂T (isProperHom_snd hf₁) _ hKpc h2T hp adj' hH₁.1 hH₁.2 hH₂.1 hH₂.2
   exact ⟨((fullyFaithfulOn_iff_of_iso e' le_rfl).trans
       (fullyFaithfulOn_iff_of_forall (fun X ↦ X.property) (fun Y ↦ Y.property))).trans hff,
@@ -195,7 +194,7 @@ private theorem exists_dbCoh_cones_unit_counit (hS' : IsNoetherianSpace S')
           IsZero ((pull (pullback.fst f₂ x.hom)).obj C₂)) := by
   have hY₁ := isNoetherianSpace_of_isProperHom f₁ hS' hf₁
   have hY₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
-  have : (DbCoh Y₂).IsClosedUnderIsomorphisms := isClosedUnderIsomorphisms_dbCoh Y₂
+  have : (DbCoh Y₂).IsClosedUnderIsomorphisms := instIsClosedUnderIsomorphismsDbCoh Y₂
   have hDb : ∀ A : (Dqc Y₁).FullSubcategory, DbCoh Y₁ A.obj → DbCoh Y₂ (F.obj A).obj := fun A hA ↦
     (DbCoh Y₂).prop_of_iso (e.app A).symm (transformOver_preserves_dbCoh_of_isRelativelyPerfect
       f₁ f₂ hS' hf₁ hf₂ Kq.property hKpc h1 A.obj hA)

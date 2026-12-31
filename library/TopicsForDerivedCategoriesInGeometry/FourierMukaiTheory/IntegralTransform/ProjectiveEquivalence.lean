@@ -138,7 +138,7 @@ theorem linear_perfectRestriction {k : Type u} [Field k] (A B : Over (Spec (.of 
   let _ := modulesLinear k A
   let _ := modulesLinear k B
   have : (perfectToBoundedCoherent A.left).Linear k := { map_smul := fun _ _ ↦ rfl }
-  exact ObjectProperty.linear_lift _ _ _ k
+  exact ObjectProperty.instLinearLift _ _ _ k
 
 end Restriction
 

@@ -118,7 +118,7 @@ public theorem nonempty_iso_singleSelfLifted_of_isNormalizedDualizingComplex_fie
     exact (isNormalizedDualizingComplex_congr.{u, 0} en).1 hL
   have hne : -n = 0 :=
     (isNormalizedDualizingComplex_shift_iff_eq.{u, 0} (singleSelfLifted k) 0 hzero (-n)).1 hn
-  have hn0 : n = 0 := by omega
+  have hn0 : n = 0 := by lia
   subst hn0
   exact ⟨en ≪≫ (shiftFunctorZero (DerivedCategory (ModuleCat.{u} k)) ℤ).app
     (singleSelfLifted k)⟩

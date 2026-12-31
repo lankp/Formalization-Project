@@ -57,7 +57,6 @@ open DCAG.AlgebraicSpace DCAG.RelativelyQuasiPerfect
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-! ### Representatives and quasi-separated spaces -/
 
@@ -89,7 +88,7 @@ variable {X : AlgebraicSpaces B S hS} {E : D B S hS X}
 
 /-- The zero object has finite flat dimension. -/
 theorem hasFiniteFlatDimension_of_isZero (hE : IsZero E) : HasFiniteFlatDimension X E :=
-  ⟨Dqc_of_isZero hE, fun A _ ↦ Dbqc_of_isZero (isZero_tensorObj_left hE A)⟩
+  ⟨dqc_of_isZero hE, fun A _ ↦ dbqc_of_isZero (isZero_tensorObj_left hE A)⟩
 
 /-- `R𝓗om(0, A) ≅ 0`: the internal Hom out of a zero object vanishes (`R𝓗om(0, -)` is right
 adjoint to `- ⊗^L 0 ≅ 0`). -/
@@ -106,14 +105,14 @@ theorem conditions_of_isZero (hE : IsZero E) :
       TensorPointBounded X E ∧ FibreBounded X E ∧ FibreBoundedSome X E ∧
       FibreBoundedClosed X E ∧ FibreBoundedSomeClosed X E ∧ HomBounded X E ∧
       HomPointBounded X E ∧ FibreUniformlyBoundedBelow X E := by
-  have hF : FibreBounded X E := fun x ↦ Dbqc_of_isZero (isZero_pull_obj x.hom hE)
-  exact ⟨Perf_of_isZero hE, IsPseudoCoherent_of_isZero hE, Dbqc_of_isZero hE,
+  have hF : FibreBounded X E := fun x ↦ dbqc_of_isZero (isZero_pull_obj x.hom hE)
+  exact ⟨perf_of_isZero hE, isPseudoCoherent_of_isZero hE, dbqc_of_isZero hE,
     hasFiniteFlatDimension_of_isZero hE,
-    fun x ↦ Dbqc_of_isZero (isZero_tensorObj_left hE _), hF, fibreBoundedSome_of_fibreBounded hF,
+    fun x ↦ dbqc_of_isZero (isZero_tensorObj_left hE _), hF, fibreBoundedSome_of_fibreBounded hF,
     fibreBoundedClosed_of_fibreBounded hF, fibreBoundedSomeClosed_of_fibreBoundedSome
         (fibreBoundedSome_of_fibreBounded hF),
-    fun A _ ↦ Dbqc_of_isZero (isZero_sheafHomObj_of_isZero hE A),
-    fun x ↦ Dbqc_of_isZero (isZero_sheafHomObj_of_isZero hE _),
+    fun A _ ↦ dbqc_of_isZero (isZero_sheafHomObj_of_isZero hE A),
+    fun x ↦ dbqc_of_isZero (isZero_sheafHomObj_of_isZero hE _),
     ⟨0, fun x ↦ (DerivedCategory.isGE_iff _ 0).2 fun i _ ↦
       (DerivedCategory.homologyFunctor _ i).map_isZero (isZero_pull_obj x.hom hE)⟩⟩
 

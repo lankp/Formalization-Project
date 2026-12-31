@@ -191,6 +191,31 @@ private lemma exists_isUnit_det_submatrix {N m : ℕ} (T : Matrix (Fin N) (Fin m
     rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> rw [h] at hu <;>
       simpa using hu
 
+open Classical in
+private theorem exists_leftInverse_and_factorization_aux {R : Type*} [CommRing R] {N m : ℕ}
+    {T : Matrix (Fin N) (Fin m) R} {ρ : Fin m → Fin N} {L : Matrix (Fin m) (Fin N) R}
+    {e : Fin (N - m) ≃ { x : Fin N // x ∉ Set.range ρ }}
+    (hrow : ∀ (a : Fin m) (y : Fin N), (1 - T * L : Matrix (Fin N) (Fin N) R) (ρ a) y = 0) :
+    (Matrix.submatrix 1 id fun (b : Fin (N - m)) ↦
+          (↑((e : Fin (N - m) → { x : Fin N // x ∉ Set.range ρ }) b) : Fin N)) *
+        (1 - T * L).submatrix
+          (fun (b : Fin (N - m)) ↦
+            (↑((e : Fin (N - m) → { x : Fin N // x ∉ Set.range ρ }) b) : Fin N))
+          id =
+      1 - T * L := by
+  classical
+  ext x y
+  rw [Matrix.mul_apply]
+  by_cases hx : x ∈ Set.range ρ
+  · obtain ⟨a, rfl⟩ := hx
+    rw [hrow]
+    refine Finset.sum_eq_zero fun b _ ↦ ?_
+    rw [Matrix.submatrix_apply, id, Matrix.one_apply_ne fun h ↦ (e b).2 ⟨a, h⟩, zero_mul]
+  · rw [Finset.sum_eq_single (e.symm ⟨x, hx⟩) (fun b _ hb ↦ ?_) (by simp)]
+    · simp [Matrix.one_apply]
+    · rw [Matrix.submatrix_apply, id, Matrix.one_apply_ne fun h ↦
+        hb (e.symm_apply_eq.2 (Subtype.ext h)).symm, zero_mul]
+
 omit [IsNoetherianRing R] in
 /-- If the ideal of minors of `T : R^m → R^N` is the unit ideal and its rank is `m`, then `T` has a
 left inverse `L`, and the projection `1 - T L` factors through a free module of rank `N - m`. -/
@@ -218,16 +243,7 @@ private lemma exists_leftInverse_and_factorization {N m : ℕ} (T : Matrix (Fin 
     simp only [Fintype.card_fin] at this
     lia
   · rw [Matrix.mul_assoc, hJ, Matrix.nonsing_inv_mul _ hB]
-  · ext x y
-    rw [Matrix.mul_apply]
-    obtain ⟨a, rfl⟩ | hx := em (x ∈ Set.range ρ)
-    · rw [hrow]
-      refine Finset.sum_eq_zero fun b _ ↦ ?_
-      rw [Matrix.submatrix_apply, id, Matrix.one_apply_ne fun h ↦ (e b).2 ⟨a, h⟩, zero_mul]
-    · rw [Finset.sum_eq_single (e.symm ⟨x, hx⟩) (fun b _ hb ↦ ?_) (by simp)]
-      · simp [Matrix.one_apply]
-      · have h : x ≠ e b := fun h ↦ hb (e.symm_apply_eq.2 (Subtype.ext h)).symm
-        simp [Matrix.one_apply, h]
+  · exact exists_leftInverse_and_factorization_aux hrow
 
 omit [IsNoetherianRing R] [IsLocalRing R] in
 /-- Let `A B = 0` and let `V U` be an endomorphism of the middle module with `A V U = A` and

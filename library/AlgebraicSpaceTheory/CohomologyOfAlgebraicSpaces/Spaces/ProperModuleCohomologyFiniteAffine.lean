@@ -14,7 +14,6 @@ public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.CohomologyOfSchemes.Algebraization
 public import SchemeTheory.Descent.FlatBaseChange
 public import SchemeTheory.Divisors.NormInvertible.Recognition
@@ -44,8 +43,6 @@ variable (B : BigFppfSite.{u})
 section AffineTarget
 
 open CategoryTheory.Limits Opposite DCAG.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {S : Scheme.{u}} {hS : B.Contains S} (V : BigFppfOver B S hS)
 
@@ -124,6 +121,18 @@ def globalSectionsOverAffineIso {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSp
       ext s
       exact globalSectionsEquivPushforwardSections_sectionsMap (S := S) (hS := hS) V f φ s)
 
+/-- A finite module over `R'` is finite over `R` for a surjective ring homomorphism `φ : R ⟶ R'`. -/
+private theorem moduleFinite_restrictScalars_of_surjective {R R' : Type u} [CommRing R]
+    [CommRing R'] (φ : R →+* R') (hφ : Function.Surjective φ) (M : ModuleCat.{u} R')
+    (hM : Module.Finite R' M) :
+    Module.Finite R ((ModuleCat.restrictScalars.{u} φ).obj M) := by
+  let l : ((ModuleCat.restrictScalars.{u} φ).obj M) →ₛₗ[φ] M :=
+    { toFun := id
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
+  have : RingHomSurjective φ := ⟨hφ⟩
+  exact (l.finite_iff_of_bijective Function.bijective_id).2 hM
+
 attribute [local instance] hasInjectiveResolutions_modules in
 /-- Let `f : X ⟶ V` be proper, `V` affine and Noetherian and `F` coherent. Then `Hⁱ(X, F)` is a
 finite module over the functions on `V`. -/
@@ -151,10 +160,8 @@ theorem moduleFinite_cohomology_of_isProper_of_isAffine
     SheafOfModules.evaluation.{u}
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
         (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)).O)) (op (idEtaleChart B S hS V))
-  have : Q.Additive := ⟨fun {M N a b} ↦ by
-    change ((modulePushforward B S hS f).map (a + b)).val.app _ = _
-    rw [Functor.map_add]
-    rfl⟩
+  have : Q.Additive := ⟨fun {M N a b} ↦ congrArg (fun φ ↦ φ.val.app (op (idEtaleChart B S hS V)))
+    ((modulePushforward B S hS f).map_add (f := a) (g := b))⟩
   let Γ' := globalSectionsFunctor.{u + 1, u, u, u}
     ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
   have e₁ := (Functor.rightDerivedCompIso Γ'
@@ -163,26 +170,12 @@ theorem moduleFinite_cohomology_of_isProper_of_isAffine
     (F := Γ' ⋙ ModuleCat.restrictScalars.{u + 1} (pullbackRingHom B V f))
     (G := Q ⋙ E) (globalSectionsOverAffineIso B V f) i).app F
   have e₃ := (Functor.rightDerivedCompIso Q E i).app F
-  have h₁ : Module.Finite Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      ((ModuleCat.restrictScalars.{u} (idChartRingHom B V)).obj ((Q.rightDerived i).obj F)) := by
-    let l : ((ModuleCat.restrictScalars.{u} (idChartRingHom B V)).obj
-        ((Q.rightDerived i).obj F)) →ₛₗ[idChartRingHom B V] ((Q.rightDerived i).obj F) :=
-      { toFun := id
-        map_add' := fun _ _ ↦ rfl
-        map_smul' := fun _ _ ↦ rfl }
-    have : RingHomSurjective (idChartRingHom B V) := ⟨(bijective_idChartRingHom B V).2⟩
-    exact (l.finite_iff_of_bijective Function.bijective_id).2 hfin
+  have h₁ := moduleFinite_restrictScalars_of_surjective (idChartRingHom B V)
+    (bijective_idChartRingHom B V).2 ((Q.rightDerived i).obj F) hfin
   have h₂ : Module.Finite Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
       ((Q.rightDerived i ⋙ E).obj F) :=
     Module.Finite.equiv ULift.moduleEquiv.symm
-  have h₃ : Module.Finite Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      (((Q ⋙ E).rightDerived i).obj F) :=
-    Module.Finite.equiv e₃.symm.toLinearEquiv
-  have h₄ : Module.Finite Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      (((Γ' ⋙ ModuleCat.restrictScalars.{u + 1}
-        (pullbackRingHom B V f)).rightDerived i).obj F) :=
-    Module.Finite.equiv e₂.symm.toLinearEquiv
-  exact Module.Finite.equiv e₁.toLinearEquiv
+  exact Module.Finite.equiv (e₁.symm ≪≫ e₂ ≪≫ e₃).symm.toLinearEquiv
 
 end AffineTarget
 

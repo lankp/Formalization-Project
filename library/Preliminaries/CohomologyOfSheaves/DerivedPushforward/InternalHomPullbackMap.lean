@@ -194,8 +194,8 @@ def tensorBridge : pullbackTensorUncurried Z ≅ internalHomTensorUncurried Z :=
     (tensorBridgeModels Z)
 
 /-- The bijection `Hom(A, RSheafHom(B, C)) ≃ Hom(A ⊗^L B, C)` in `D(O_Z)`, with the tensor product
-as a functor on pairs. -/
-def tensorHomEquiv
+as a functor on pairs.  An abbreviation of `derivedCurryHomEquiv`, so that its lemmas apply. -/
+abbrev tensorHomEquiv
     (A B C : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z)) :
     (A ⟶ ((DCAG.SheafOfModules.derivedSheafHom Z.sheaf).obj (op B)).obj C) ≃
       ((internalHomTensorUncurried Z).obj (A, B) ⟶ C) :=

@@ -297,7 +297,7 @@ private theorem lift_comp_d_eq_zero {E : CochainComplex (ModuleCat.{v} R) ℤ} {
     {s : ∀ j, E.X (j + 1) ⟶ E.X j}
     (hkey : s (i + 1) ≫ E.d (i + 1) (i + 1 + 1) =
       𝟙 (E.X (i + 1 + 1)) - E.d (i + 1 + 1) (i + 1 + 1 + 1) ≫ s (i + 1 + 1)) :
-    (𝟙 (E.X (i + 1)) - E.d (i + 1) (i + 1 + 1) ≫ s (i + 1)) ≫ E.d (i + 1) (i + 1 + 1) = 0 := by
+    (𝟙 (E.X (i+1)) - E.d (i+1) (i+1+1) ≫ s (i+1)) ≫ E.d (i+1) (i+1+1) = 0 := by
   rw [Preadditive.sub_comp, Category.id_comp, Category.assoc, hkey,
     Preadditive.comp_sub, Category.comp_id, ← Category.assoc, E.d_comp_d, Limits.zero_comp,
     sub_zero, sub_self]

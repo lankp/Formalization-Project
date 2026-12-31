@@ -42,7 +42,6 @@ public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Divisors.AssociatedPoints.StructureSheafStalk
 public import SchemeTheory.PropertiesOfSchemes.CohenMacaulayCharacterization
 public import SchemeTheory.PropertiesOfSchemes.Dimension
-public import Preliminaries.ModulesOnSites.Sheaf.FlatIdealTorsionFree
 public import Preliminaries.Topology.Dimension.Equidimensional
 public import SchemeTheory.Divisors.ProjChartKernel.Localization
 public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Smooth

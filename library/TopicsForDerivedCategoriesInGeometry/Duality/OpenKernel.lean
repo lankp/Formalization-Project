@@ -40,8 +40,9 @@ The proofs use AxiomMath's `isIso_etaleDerivedModuleAdjunction_counit_of_mono`,
   quasi-compact).
 * `hom_shift_eq_zero_of_distTriang_unit`: if `Lv^*P = 0` and every `P[n] ⟶ E` is zero, so is every
   morphism from `P[n]` to the cone of `E ⟶ Rv_*Lv^*E`.
-* `openKernel`: the kernel of `Lv^* : D_qc(X) ⥤ D_qc(V)` is detected by a compact object `K` killed
-  by `Lv^*`: if every map `K⟦n⟧ ⟶ E` vanishes, the unit `E ⟶ Rv_*Lv^*E` is invertible.
+* `exists_isCompactObject_isZero_pull_forall_isIso_unit`: the kernel of `Lv^* : D_qc(X) ⥤ D_qc(V)`
+  is detected by a compact object `K` killed by `Lv^*`: if every map `K⟦n⟧ ⟶ E` vanishes, the unit
+  `E ⟶ Rv_*Lv^*E` is invertible.
 * `exists_kill_open`: a map `α : c ⟶ E` in `D_qc(X)` from a compact `c` to an `E` vanishing on `V`
   is killed by some `s : c' ⟶ c` with `c'` compact and `Lv^*s` invertible (the core of Stacks 0A9C
   for algebraic spaces).
@@ -71,8 +72,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] pointTopology
 
@@ -164,7 +163,7 @@ include hXqc hXqs in
 /-- **The kernel of `Lv^* : D_qc(X) ⥤ D_qc(V)` is detected by one compact object killed by
 `Lv^*`**: the perfect generator `K` of `D_{qc,T}(X)`, `T = |X| ∖ |V|` (Stacks 0AEC, 09M8); an
 object `E` with `Hom(K⟦n⟧, E) = 0` for all `n` has invertible unit `E ⟶ Rv_*Lv^*E`. -/
-theorem openKernel :
+theorem exists_isCompactObject_isZero_pull_forall_isIso_unit :
     ∃ K : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2, IsCompactObject.{u} K ∧
       IsZero ((quasicoherentDerivedModulePullback v).obj K) ∧
       ∀ E, (∀ (n : ℤ) (g : K⟦n⟧ ⟶ E), g = 0) → IsIso ((openAdj v hv hvqc).unit.app E) := by
@@ -194,7 +193,7 @@ theorem openKernel :
         E.property)
   obtain ⟨Z', hZ', ⟨eZ⟩⟩ := (AlgebraicSpace.Dqc X).ext_of_isTriangulatedClosed₃' _ hT E.property
     hEqc
-  have hCqc : AlgebraicSpace.Dqc X C := DCAG.IntegralTransform.Dqc_of_iso eZ.symm hZ'
+  have hCqc : AlgebraicSpace.Dqc X C := DCAG.IntegralTransform.dqc_of_iso eZ.symm hZ'
   have hz : IsZero C := (hPgen ⟨C, hCqc⟩ hCT).2 fun n g ↦
     hom_shift_eq_zero_of_distTriang_unit v hLP hT hE' n g
   have hη : IsIso ((pullPushAdj v).unit.app E.obj) := (Triangle.isZero₃_iff_isIso₁ _ hT).1 hz
@@ -213,7 +212,8 @@ theorem exists_kill_open {c E : Space.QuasicoherentDerivedCategory.{u, u} B S hS
     ∃ (c' : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (s : c' ⟶ c),
       IsCompactObject.{u} c' ∧ IsIso ((quasicoherentDerivedModulePullback v).map s) ∧
         s ≫ α = 0 := by
-  obtain ⟨K, hKc, hLK, hloc⟩ := openKernel v hv hvqc hXqc hXqs
+  obtain ⟨K, hKc, hLK, hloc⟩ := exists_isCompactObject_isZero_pull_forall_isIso_unit v hv hvqc hXqc
+    hXqs
   have := isIso_openAdj_counit v hv hvqc
   have : (quasicoherentDerivedModulePullback v).IsTriangulated :=
     (openAdj v hv hvqc).isTriangulated_leftAdjoint
@@ -231,7 +231,8 @@ theorem exists_isCompactObject_hom_biprod_shift
     (hP : IsCompactObject.{u} ((quasicoherentDerivedModulePullback v).obj P)) :
     ∃ (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (α : G ⟶ P ⊞ P⟦(1 : ℤ)⟧),
       IsCompactObject.{u} G ∧ IsIso ((quasicoherentDerivedModulePullback v).map α) := by
-  obtain ⟨K, hKc, hLK, hloc⟩ := openKernel v hv hvqc hXqc hXqs
+  obtain ⟨K, hKc, hLK, hloc⟩ := exists_isCompactObject_isZero_pull_forall_isIso_unit v hv hvqc hXqc
+    hXqs
   have := isIso_openAdj_counit v hv hvqc
   have : (quasicoherentDerivedModulePullback (B := B) (S := S) (hS := hS) v).IsTriangulated :=
     (openAdj v hv hvqc).isTriangulated_leftAdjoint
@@ -268,5 +269,5 @@ end Kernel
 end DCAG.Duality
 
 #print axioms DCAG.Duality.isIso_openAdj_counit
-#print axioms DCAG.Duality.openKernel
+#print axioms DCAG.Duality.exists_isCompactObject_isZero_pull_forall_isIso_unit
 #print axioms DCAG.Duality.exists_kill_open

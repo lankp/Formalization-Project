@@ -178,19 +178,16 @@ theorem mem_faceSpan_of_minimal {J K : Finset ι} (hJ : IsFace w J)
     (hK : Minimal (· ∈ properFaces w J) K)
     {i : ι} (hi : i ∈ K) (hi' : i ∉ J) {v : V} (hv : v ∈ faceSpan w J) (hvi : w i v = 0) :
     v ∈ faceSpan w K := by
-  classical
   by_contra hvK
   wlog hneg : ∃ j ∈ K, w j v < 0 generalizing v
   · refine this (neg_mem hv) (by simp [hvi]) (by simpa using hvK) ?_
-    simp only [mem_faceSpan, not_forall] at hvK
-    obtain ⟨j, hj, hj'⟩ := hvK
+    obtain ⟨j, hj, hj'⟩ : ∃ j ∈ K, w j v ≠ 0 := by simpa [mem_faceSpan] using hvK
     exact ⟨j, hj, by
-      have := lt_of_le_of_ne (not_lt.1 fun h ↦ hneg ⟨j, hj, h⟩) (Ne.symm hj')
-      simpa using this⟩
+      simpa using lt_of_le_of_ne (not_lt.1 fun h ↦ hneg ⟨j, hj, h⟩) (Ne.symm hj')⟩
   obtain ⟨q, hq, rfl⟩ := hJ
   obtain ⟨⟨r, hr, rfl⟩, hJK⟩ := hK.prop
   obtain ⟨c, j, hj, hjv, huj, hu⟩ := exists_apply_add_smul_eq_zero hq hneg
-  set u := q + c • v with hudef
+  set u := q + c • v
   obtain ⟨N, hN, h⟩ := exists_forall_lt_mul (w · r) (fun l ↦ - w l u)
   have hG (l) (hl : l ∉ zeros w r) : 0 < w l (N • r + u) := by
     have := h l (lt_of_le_of_ne (hr l) fun h ↦ hl ((mem_zeros w).2 h.symm))
@@ -203,13 +200,11 @@ theorem mem_faceSpan_of_minimal {J K : Finset ι} (hJ : IsFace w J)
       simp [u, (mem_zeros w).1 hl, mem_faceSpan.1 hv l hl]
     · rw [mem_zeros, hG' j hj, huj]
     · exact mem_faceSpan.1 hv j h1
-  have h1 : zeros w (N • r + u) ⊆ zeros w r := fun l hl ↦ by
-    by_contra h2
-    exact (hG l h2).ne' ((mem_zeros w).1 hl)
+  have h1 : zeros w (N • r + u) ⊆ zeros w r :=
+    fun l hl ↦ by_contra fun h2 ↦ (hG l h2).ne' ((mem_zeros w).1 hl)
   have h2 := hK.le_of_le (y := zeros w (N • r + u)) ⟨⟨_, fun l ↦ ?_, rfl⟩, hJG⟩ h1 hi
   · rw [mem_zeros, hG' i hi] at h2
-    refine hi' ?_
-    simpa [u, hvi] using h2
+    exact hi' (by simpa [u, hvi] using h2)
   · by_cases hl : l ∈ zeros w r
     · exact (hu l hl).trans_eq (hG' l hl).symm
     · exact (hG l hl).le
@@ -426,23 +421,31 @@ theorem isAcyclic_subfaces_of_isGenerator {J : Finset ι} (hJ : IsFace w J)
   · rw [map_add, faceDiff_single, ← h4, h3]
     simp
 
+/-- If the proper faces of `J` other than a minimal one `K` form an acyclic set, then the boundary
+of `K` is the differential of a chain of faces of the dimension of `K` in that set. -/
+private theorem exists_faceDiff_eq_boundary {J K : Finset ι}
+    (hK : Minimal (· ∈ properFaces w J) K) (h : IsAcyclic w k (properFaces w J \ {K})) :
+    ∃ b : Finset ι → k, b.support ⊆ properFaces w J \ {K} ∧
+      (∀ G, b G ≠ 0 → faceDim w G = faceDim w K) ∧ faceDiff w k b = boundary w k K := by
+  have hsub : properFaces w K ⊆ properFaces w J \ {K} := fun G hG ↦
+    ⟨properFaces_subset_of_mem hK.prop hG, hG.2.ne'⟩
+  obtain ⟨b, hb, hb'⟩ := h (c := boundary w k K)
+    (fun G hG ↦ hsub (of_boundary_ne_zero hG).1) (by simp)
+  refine ⟨{G | faceDim w G = faceDim w K}.indicator b, ?_,
+    fun G hG ↦ by_contra fun h1 ↦ hG (Set.indicator_of_notMem
+      (s := {G | faceDim w G = faceDim w K}) h1 b), ?_⟩
+  · rw [Set.support_indicator]
+    exact Set.inter_subset_right.trans hb
+  · rw [faceDiff_indicator, hb', Set.indicator_eq_self]
+    exact fun G hG ↦ (of_boundary_ne_zero hG).2
+
 /-- A face with a facet whose complement in the boundary is acyclic has a generator. -/
 theorem isGenerator_boundary_of_minimal [FiniteDimensional ℚ V] {J K : Finset ι} (hJ : IsFace w J)
     (hK : Minimal (· ∈ properFaces w J) K) (h : IsAcyclic w k (properFaces w J \ {K})) :
     IsGenerator w (faceDiff w k) J (boundary w k J) := by
   classical
   refine isGenerator_boundary ?_
-  have hsub : properFaces w K ⊆ properFaces w J \ {K} := fun G hG ↦
-    ⟨properFaces_subset_of_mem hK.prop hG, hG.2.ne'⟩
-  obtain ⟨b, hb, hb'⟩ := h (c := boundary w k K)
-    (fun G hG ↦ hsub (of_boundary_ne_zero hG).1) (by simp)
-  let b' := {G | faceDim w G = faceDim w K}.indicator b
-  have hb1 : b'.support ⊆ properFaces w J \ {K} := by
-    rw [Set.support_indicator]
-    exact Set.inter_subset_right.trans hb
-  have hb2 : faceDiff w k b' = boundary w k K := by
-    rw [faceDiff_indicator, hb', Set.indicator_eq_self]
-    exact fun G hG ↦ (of_boundary_ne_zero hG).2
+  obtain ⟨b', hb1, hb3, hb2⟩ := exists_faceDiff_eq_boundary hK h
   have hbK : b' K = 0 := by by_contra h; exact (hb1 h).2 rfl
   let z := Pi.single K 1 - b'
   have hz : faceDiff w k z = 0 := by simp [z, hb2]
@@ -452,10 +455,7 @@ theorem isGenerator_boundary_of_minimal [FiniteDimensional ℚ V] {J K : Finset 
     refine support_sub' (fun G hG ↦ ?_) fun G hG ↦ ⟨(hb1 hG).1, ?_⟩
     · obtain rfl : G = K := by by_contra h; simp [h] at hG
       exact ⟨hK.prop, hdim⟩
-    · have : faceDim w G = faceDim w K := by
-        by_contra h1
-        exact hG (Set.indicator_of_notMem (s := {G | faceDim w G = faceDim w K}) h1 b)
-      rw [this, hdim]
+    · rw [hb3 G hG, hdim]
   refine ⟨z, hzs, hz, fun c hc h0 ↦ ?_, fun c hc h0 ↦ ?_⟩
   · have hs : (c - c K • z).support ⊆ properFaces w J \ {K} := fun G hG ↦ ⟨support_sub' hc
       ((Function.support_const_smul_subset _ _).trans (hzs.trans fun _ ↦ And.left)) hG,
@@ -465,6 +465,14 @@ theorem isGenerator_boundary_of_minimal [FiniteDimensional ℚ V] {J K : Finset 
   · obtain ⟨G, h1, h2, -⟩ := exists_of_faceDiff_ne_zero (w := w) (c := c) (H := K)
       (by rw [h0, hzK]; exact one_ne_zero)
     exact h2.2.not_subset (hK.le_of_le (hc h1) h2.2.1)
+
+/-- The equation `n a + b = 0` with `b ≠ 0` has finitely many solutions `n`. -/
+private theorem finite_setOf_mul_add_eq_zero {a b : ℚ} (hb : b ≠ 0) :
+    {n : ℚ | n * a + b = 0}.Finite := by
+  refine Set.Subsingleton.finite fun n (hn : n * a + b = 0) m (hm : m * a + b = 0) ↦ ?_
+  have h1 : (n - m) * a = 0 := by linarith
+  refine sub_eq_zero.1 ((mul_eq_zero.1 h1).resolve_right fun h2 ↦ hb ?_)
+  simpa [h2] using hn
 
 /-- A point inside a face, from which the segment to `p` meets the hyperplanes of two forms at the
 same time only if the forms have the same zeros on the face. -/
@@ -478,14 +486,8 @@ theorem exists_zeros_eq_forall_mul_eq {J : Finset ι} (hJ : IsFace w J) (p : V) 
   obtain ⟨r, hr, hr'⟩ := Module.Dual.exists_forall_mem_ne_zero_of_forall_exists
     (faceSpan w (zeros w q)) (fun x : s ↦ φ x) fun x ↦ x.2
   obtain ⟨N, hN, h⟩ := exists_forall_lt_mul (w · q) (fun i ↦ - w i r)
-  have hfin : (⋃ x : s, {n : ℚ | n * φ x q + φ x r = 0}).Finite := by
-    refine Set.finite_iUnion fun x ↦ Set.Subsingleton.finite fun n hn m hm ↦ ?_
-    have h1 : (n - m) * φ x q = 0 := by
-      have h2 : n * φ x q + φ x r = 0 := hn
-      have h3 : m * φ x q + φ x r = 0 := hm
-      linarith
-    refine sub_eq_zero.1 ((mul_eq_zero.1 h1).resolve_right fun h2 ↦ hr' x ?_)
-    simpa [h2] using hn
+  have hfin : (⋃ x : s, {n : ℚ | n * φ x q + φ x r = 0}).Finite :=
+    Set.finite_iUnion fun x ↦ finite_setOf_mul_add_eq_zero (hr' x)
   obtain ⟨n, hn, hn'⟩ := ((Set.Ioi_infinite N).sdiff hfin).nonempty
   have hz (i) (hi : i ∈ zeros w q) : w i (n • q + r) = 0 := by
     simp [(mem_zeros w).1 hi, mem_faceSpan.1 hr i hi]
@@ -495,14 +497,11 @@ theorem exists_zeros_eq_forall_mul_eq {J : Finset ι} (hJ : IsFace w J) (p : V) 
     have h3 := mul_lt_mul_of_pos_right (Set.mem_Ioi.1 hn) h1
     simp only [map_add, map_smul, smul_eq_mul]
     linarith
-  refine ⟨n • q + r, fun i ↦ ?_, ?_, fun i j hij v hv ↦ ?_⟩
-  · by_cases hi : i ∈ zeros w q
-    · exact (hz i hi).ge
-    · exact (hpos i hi).le
+  refine ⟨n • q + r, fun i ↦ if hi : i ∈ zeros w q then (hz i hi).ge else (hpos i hi).le, ?_,
+    fun i j hij v hv ↦ ?_⟩
   · ext i
-    refine ⟨fun hi ↦ ?_, fun hi ↦ (mem_zeros w).2 (hz i hi)⟩
-    by_contra h1
-    exact (hpos i h1).ne' ((mem_zeros w).1 hi)
+    exact ⟨fun hi ↦ by_contra fun h1 ↦ (hpos i h1).ne' ((mem_zeros w).1 hi),
+      fun hi ↦ (mem_zeros w).2 (hz i hi)⟩
   · by_contra h1
     have hs : (i, j) ∈ s := ⟨v, hv, fun h2 ↦ h1 (by simp [φ] at h2; linarith)⟩
     refine hn' (Set.mem_iUnion.2 ⟨⟨_, hs⟩, ?_⟩)
@@ -614,6 +613,32 @@ private theorem isAcyclic_visibleFaces_union {J K : Finset ι} (hJK : K ∈ prop
     ext G
     exact ⟨fun h ↦ ⟨h.1.1, h.2.2, h.1.2.2⟩, fun h ↦ ⟨⟨h.1, hJK.2.1.trans h.2.1, h.2.2⟩, h.1, h.2.1⟩⟩
 
+/-- Let `q` be a point with zeros `J` and `p` a point of the span of `J` with a negative coordinate.
+On the segment from `q` to `p` there is a last point `p'` at which a coordinate that is negative at
+`p` is zero; it has the listed properties. -/
+private theorem exists_mem_faceSpan_zero {J : Finset ι} {q p : V} (hq : ∀ i, 0 ≤ w i q)
+    (hqJ : zeros w q = J) (hp : p ∈ faceSpan w J) (h0 : ∃ i, w i p < 0) :
+    ∃ i p', w i p < 0 ∧ p' ∈ faceSpan w J ∧ w i p' = 0 ∧ (∀ j, 0 < w j p → 0 < w j p') ∧
+      (∀ j, w j p' < 0 → w j p < 0) ∧
+      (∀ j, w j p < 0 → 0 ≤ w j p' → w i q * w j p = w j q * w i p) ∧
+      ∀ a b, w a q * w b p' = w b q * w a p' → w a q * w b p = w b q * w a p := by
+  obtain ⟨i, hi, t, ht0, ht1, hit, hcross⟩ := exists_last_zero hq (fun j hj ↦
+    lt_of_le_of_ne (hq j) fun h ↦ hj.ne (mem_faceSpan.1 hp j (hqJ ▸ (mem_zeros w).2 h.symm))) h0
+  let p' := (1 - t) • q + t • p
+  have hp'w (j) : w j p' = (1 - t) * w j q + t * w j p := by simp [p']
+  have hq' : q ∈ faceSpan w J := mem_faceSpan.2 fun i hi ↦ (mem_zeros w).1 (hqJ ▸ hi)
+  have hqt (j) : 0 ≤ (1 - t) * w j q := mul_nonneg (by linarith) (hq j)
+  refine ⟨i, p', hi, add_mem (Submodule.smul_mem _ _ hq') (Submodule.smul_mem _ _ hp),
+    (hp'w i).trans hit, fun j hj ↦ ?_, fun j hj ↦ ?_, fun j hj hj' ↦
+      hcross j hj (hj'.trans_eq (hp'w j)), fun a b hab ↦ ?_⟩
+  · rw [hp'w]
+    exact add_pos_of_nonneg_of_pos (hqt j) (mul_pos ht0 hj)
+  · by_contra h1
+    have := mul_nonneg ht0.le (not_lt.1 h1)
+    linarith [hp'w j, hqt j]
+  · rw [hp'w, hp'w] at hab
+    exact mul_left_cancel₀ ht0.ne' (by linarith)
+
 /-- One step on the way from `q` to `p`: the visible faces grow by all faces of one face. -/
 private theorem isAcyclic_visibleFaces_of_segment {J : Finset ι}
     (ih : ∀ K ∈ properFaces w J, IsAcyclicVisible w k K ∧ (K ≠ univ → IsAcyclic w k (subfaces w K)))
@@ -631,36 +656,20 @@ private theorem isAcyclic_visibleFaces_of_segment {J : Finset ι}
     ext G
     simp only [Set.mem_empty_iff_false, iff_false]
     exact fun ⟨_, _, i, _, hi⟩ ↦ h0 ⟨i, hi⟩
-  obtain ⟨i, hi, t, ht0, ht1, hit, hcross⟩ := exists_last_zero hq (fun j hj ↦
-    lt_of_le_of_ne (hq j) fun h ↦ hj.ne (mem_faceSpan.1 hp j (hqJ ▸ (mem_zeros w).2 h.symm))) h0
-  let p' := (1 - t) • q + t • p
-  have hp'w (j) : w j p' = (1 - t) * w j q + t * w j p := by simp [p']
-  have hq' : q ∈ faceSpan w J := mem_faceSpan.2 fun i hi ↦ (mem_zeros w).1 (hqJ ▸ hi)
-  have hp' : p' ∈ faceSpan w J := add_mem (Submodule.smul_mem _ _ hq') (Submodule.smul_mem _ _ hp)
-  have hip' : w i p' = 0 := (hp'w i).trans hit
-  have hqt (j) : 0 ≤ (1 - t) * w j q := mul_nonneg (by linarith) (hq j)
-  have hi₀p' : 0 < w i₀ p' := by
-    rw [hp'w]
-    exact add_pos_of_nonneg_of_pos (hqt i₀) (mul_pos ht0 hi₀)
-  have hneg (j) (hj : w j p' < 0) : w j p < 0 := by
-    by_contra h1
-    have := mul_nonneg ht0.le (not_lt.1 h1)
-    linarith [hp'w j, hqt j]
+  obtain ⟨i, p', hi, hp', hip', hpos, hneg, hcross, hmul⟩ := exists_mem_faceSpan_zero hq hqJ hp h0
   have hcard : #{i | w i p' < 0} < n := by
     rw [← hn]
     refine card_lt_card ((ssubset_iff_of_subset fun j hj ↦ ?_).2
       ⟨i, by simpa using hi, by simp [hip']⟩)
     simpa using hneg j (by simpa using hj)
-  have hac := ihn _ hcard p' hp' ⟨i₀, hi₀p'⟩ rfl fun a b ha hb hab ↦
-    hgen a b (hneg a ha) (hneg b hb) (by
-      rw [hp'w, hp'w] at hab
-      exact mul_left_cancel₀ ht0.ne' (by linarith))
+  have hac := ihn _ hcard p' hp' ⟨i₀, hpos i₀ hi₀⟩ rfl fun a b ha hb hab ↦
+    hgen a b (hneg a ha) (hneg b hb) (hmul a b hab)
   obtain ⟨K, hK, hAK, hKmin⟩ := exists_isFace_forall_subset (w := w) (insert i J)
   have hJK : K ∈ properFaces w J :=
     ⟨hK, (ssubset_insert fun h ↦ hi.ne (mem_faceSpan.1 hp i h)).trans_subset hAK⟩
   rw [visibleFaces_eq_union hJK.2.1 (hAK (mem_insert_self i J)) hKmin hi hneg fun j hj hj' ↦
-    hgen j i hj hi (hcross j hj (hj'.trans_eq (hp'w j))).symm]
-  exact isAcyclic_visibleFaces_union hJK (ih K hJK) hi₀p' hac
+    hgen j i hj hi (hcross j hj hj').symm]
+  exact isAcyclic_visibleFaces_union hJK (ih K hJK) (hpos i₀ hi₀) hac
     (mem_faceSpan_of_forall_nonneg hK hKmin hp' hip' hAK)
 
 /-- The induction on the dimension of the face. -/
@@ -741,25 +750,20 @@ theorem exists_eq_add_faceDiff [FiniteDimensional ℚ V] {J Z : Finset ι} (hJ :
     ?_, fun H hH ↦ ?_⟩
   · rw [Set.support_indicator]
     exact fun G hG ↦ ⟨hb hG.2, hG.1⟩
-  · have h2 : e H = 0 := by by_contra h; exact (he h).2 hH
+  · have h2 : e H = 0 := by_contra fun h ↦ (he h).2 hH
     have h3 : c H = a * boundary w k J H + faceDiff w k b H := by
       simpa [h2] using congrFun h1 H
+    have h4 (h : boundary w k J H ≠ 0) := (of_boundary_ne_zero h).2
     rw [faceDiff_indicator]
     by_cases hn : faceDim w H = n
     · rw [Set.indicator_of_mem (by simp [hn]), h3]
-      split_ifs with h4
+      split_ifs with h
       · rfl
-      · have h5 : boundary w k J H = 0 := by
-          by_contra h; exact h4 (hn ▸ (of_boundary_ne_zero h).2)
-        simp [h5]
+      · simp [not_not.1 fun h5 ↦ h (hn ▸ h4 h5)]
     · rw [Set.indicator_of_notMem (by simpa using hn),
-        show c H = 0 by by_contra h; exact hn (hc h).2]
-      split_ifs with h4
-      · have h5 : boundary w k J H = 0 := by
-          by_contra h
-          have := (of_boundary_ne_zero h).2
-          lia
-        simp [h5]
+        show c H = 0 from by_contra fun h ↦ hn (hc h).2]
+      split_ifs with h
+      · simp [not_not.1 fun h5 ↦ hn (by have := h4 h5; lia)]
       · simp
 
 /-- The boundary of `J` has a nonzero coefficient at a face that contains the face of `Z`. -/

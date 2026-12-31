@@ -55,7 +55,6 @@ theorem HomologicalComplex.prop_single_obj_X {C ι : Type*} [Category* C] [HasZe
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Stacks 0A1K for `E ⊗^L 𝒢^•`, with the comparison built from

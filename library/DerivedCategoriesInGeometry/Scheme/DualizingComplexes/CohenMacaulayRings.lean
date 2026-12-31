@@ -287,22 +287,22 @@ private noncomputable def extModuleLinearEquivDualizingModule {A : Type u} [Comm
         ULift.{max 1 (u + 1)} (dualizingModule K) := by
   let d := localRingDimension A
   let P := (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)
-  let omega := dualizingModule K
-  let eK : K ≅ (DerivedCategory.singleFunctor (ModuleCat.{u} A) (-(d : ℤ))).obj omega :=
+  let ω := dualizingModule K
+  let eK : K ≅ (DerivedCategory.singleFunctor (ModuleCat.{u} A) (-(d : ℤ))).obj ω :=
     Classical.choice (((isCohenMacaulay_tfae_dualizingComplex K hK).out 1 3).mp hA)
   let eShift : (shiftFunctor (DerivedCategory (ModuleCat.{u} A)) (-(d : ℤ))).obj K ≅
-      (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj omega :=
+      (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj ω :=
     (shiftFunctor (DerivedCategory (ModuleCat.{u} A)) (-(d : ℤ))).mapIso eK ≪≫
       ((DerivedCategory.singleFunctors (ModuleCat.{u} A)).shiftIso (-(d : ℤ)) 0 (-(d : ℤ))
-        (by dsimp [d]; omega)).app omega
+        (by dsimp [d]; lia)).app ω
   have eHom : (P ⟶ (shiftFunctor (DerivedCategory (ModuleCat.{u} A)) (-(d : ℤ))).obj K) ≃ₗ[A]
-      (P ⟶ (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj omega) :=
+      (P ⟶ (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj ω) :=
     Linear.homCongr A (Iso.refl P) eShift
   dsimp [extIntoDualizingComplex]
   change (P ⟶ (shiftFunctor (DerivedCategory (ModuleCat.{u} A)) (-(d : ℤ))).obj K) ≃ₗ[A]
-    ULift.{u + 1} omega
-  exact eHom.trans ((singleHomLinearEquiv omega).symm.trans
-    ((unitHomLinearEquiv omega).trans ULift.moduleEquiv.symm))
+    ULift.{u + 1} ω
+  exact eHom.trans ((singleHomLinearEquiv ω).symm.trans
+    ((unitHomLinearEquiv ω).trans ULift.moduleEquiv.symm))
 
 /-- The depth of a subsingleton module is `⊤`. -/
 private lemma depth_eq_top_of_subsingleton {R : Type*} [CommRing R] (I : Ideal R)

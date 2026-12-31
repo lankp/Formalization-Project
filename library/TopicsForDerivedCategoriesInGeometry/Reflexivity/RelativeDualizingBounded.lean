@@ -54,7 +54,6 @@ open DCAG.AlgebraicSpace DCAG.RelativelyPerfect
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -114,7 +113,7 @@ theorem dbCoh_upperShriek_structureQcObj_of_isFlatHom
   have hqp : IsQuasiPerfect f (IntegralTransform.structureObj Y) :=
     (BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh f hX
       hY hfp _ (BaseChange.dminusCoh_of_isPseudoCoherent
-        hY (IntegralTransform.Dqc_structureObj Y) hpc)).1.1
+        hY (IntegralTransform.dqc_structureObj Y) hpc)).1.1
       (RelativelyPerfect.isRelativelyPerfect_structureObj_of_isFlatHom f hfl)
   -- `Rf_*P ≅ Rf_*(𝒪_Y ⊗^L P)`
   have hpush : IsQuasiPerfectHom f := RelativelyPerfect.isQuasiPerfectHom_iff.2 fun P hP ↦

@@ -39,7 +39,7 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
 #print axioms DCAG.Examples.Elliptic.DerivedSplitting.exists_isColimit_cofan_shift
 -- `FourierMukaiTheory/Examples/EllipticFibration/DescentPremises.lean`:
 #print axioms DCAG.Examples.Elliptic.isRelativelyPerfect_shift
-#print axioms DCAG.Examples.Elliptic.IsEllipticFibration.descentAscent_hypotheses_diagIdeal
+#print axioms DCAG.Examples.Elliptic.IsEllipticFibration.isFlatHom_and_isPseudoCoherent_and_isRelPerfOver_diagIdeal
 -- `FourierMukaiTheory/Examples/EllipticFibration/DiagonalIdeal.lean`:
 #print axioms DCAG.Examples.Elliptic.diagIdealTriangle_distinguished
 -- `FourierMukaiTheory/Examples/EllipticFibration/EllipticFibre.lean`:
@@ -130,7 +130,7 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
 -- `library/Preliminaries/HomologicalAlgebra/AdditiveCategories/BiprodEndomorphism.lean`:
 #print axioms CategoryTheory.not_bijective_map_id_biprod
 -- `FourierMukaiTheory/IntegralTransform/Kernels/KernelTriangle.lean`:
-#print axioms DCAG.IntegralTransform.kernelFunctorMap_commShift
+#print axioms DCAG.IntegralTransform.instCommShiftKernelFunctorMap
 #print axioms DCAG.IntegralTransform.spanTransformShiftIso
 #print axioms DCAG.IntegralTransform.spanTransform_distinguished
 -- `FourierMukaiTheory/IntegralTransform/MonoKernel.lean`:

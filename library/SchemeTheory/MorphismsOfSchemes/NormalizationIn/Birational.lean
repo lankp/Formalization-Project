@@ -6,11 +6,10 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
 public import SchemeTheory.MorphismsOfSchemes.Birational.Defs
-public import SchemeTheory.MorphismsOfSchemes.Dominant.FunctionFieldMap
+public import SchemeTheory.MorphismsOfSchemes.DimensionFormula.FunctionField
 public import SchemeTheory.MorphismsOfSchemes.Normalization.Functorial
 public import SchemeTheory.MorphismsOfSchemes.NormalizationIn.Defs
 public import SchemeTheory.MorphismsOfSchemes.Properties.Excellent
@@ -42,7 +41,7 @@ morphism is again proper and birational.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.exists_isIntegral_and_bijective_dominantFunctionFieldMap`: `Y` is
+* `AlgebraicGeometry.Scheme.exists_isIntegral_and_bijective_functionFieldMap`: `Y` is
   integral and excellent, with the function field of `W`.
 * `AlgebraicGeometry.Scheme.existsUnique_normalizationIn_hom`: the morphism $h_L$ exists and is
   unique.
@@ -108,25 +107,20 @@ theorem Hom.isIso_normalizationMap_morphismRestrict {X : Scheme.{u}} (f : X ⟶ 
     rintro _ ⟨x, rfl⟩
     simpa using (hU.ge (Set.mem_univ x) : x ∈ f₁ ⁻¹ᵁ U))
   have hf' : f' ≫ U.ι = f₁ := IsOpenImmersion.lift_fac ..
-  have hfj : f' ≫ j = f := by
-    have h₂ := hj.lift_snd f f' (hf.trans hf'.symm)
-    rw [Category.comp_id] at h₂
-    exact h₂ ▸ hj.lift_fst f f' (hf.trans hf'.symm)
-  have : QuasiCompact f' := by
-    have : QuasiCompact (f' ≫ U.ι) := hf' ▸ inferInstance
-    exact .of_comp f' U.ι
-  have : QuasiSeparated f' := by
-    have : QuasiSeparated (f' ≫ U.ι) := hf' ▸ inferInstance
-    exact .of_comp f' U.ι
+  have hfj : f' ≫ j = f :=
+    ((Category.comp_id _).symm.trans (hj.lift_snd f f' (hf.trans hf'.symm))) ▸ hj.lift_fst f f' _
+  have : QuasiCompact (f' ≫ U.ι) := hf' ▸ inferInstance
+  have : QuasiCompact f' := .of_comp f' U.ι
+  have : QuasiSeparated (f' ≫ U.ι) := hf' ▸ inferInstance
+  have : QuasiSeparated f' := .of_comp f' U.ι
   have s₁ := isPullback_id_of_mono hf'
   have s₂ := isPullback_id_of_mono hfj
   have p₁ := isPullback_normalizationMap_of_smooth f₁ U.ι s₁
-  have p₂ := isPullback_normalizationMap_of_smooth f j s₂
   refine isIso_morphismRestrict_of_isPullback p₁ (n := normalizationMap f f' (𝟙 X) j s₂.w)
     (IsPullback.of_bot (v₂₁ := f'.fromNormalization) (v₂₂ := f₁.fromNormalization) (h₃₁ := U.ι)
       ?_ ?_ p₁)
   · rw [normalizationMap_fromNormalization]
-    simpa using p₂.paste_vert hj
+    simpa using (isPullback_normalizationMap_of_smooth f j s₂).paste_vert hj
   · rw [Category.id_comp]
     refine normalizationMap_unique _ _ _ _ s₁.w _ ?_ ?_
     · rw [← Category.assoc, toNormalization_normalizationMap, Category.assoc,
@@ -157,7 +151,7 @@ field of `Y`. -/
 @[paper Lan26m "lem:vanishing-finite-models" "(the morphism h_L)"]
 theorem existsUnique_normalizationIn_hom (h : Y ⟶ W) [IsDominant h] (ψ : Y.functionField ⟶ L) :
     ∃! hL : normalizationIn ψ ⟶
-        normalizationIn (CommRingCat.ofHom (dominantFunctionFieldMap h) ≫ ψ),
+        normalizationIn (h.functionFieldMap ≫ ψ),
       hL ≫ fromNormalizationIn _ = fromNormalizationIn ψ ≫ h ∧
         toNormalizationIn ψ ≫ hL = toNormalizationIn _ := by
   have hf := specOfFunctionField_comp h ψ
@@ -171,11 +165,11 @@ theorem existsUnique_normalizationIn_hom (h : Y ⟶ W) [IsDominant h] (ψ : Y.fu
 Source statement: "[…] let $h\colon Y \to W$ be a proper birational morphism with $Y$ normal.  Then
 $Y$ is integral and excellent, and $h$ identifies its function field with $K$." -/
 @[paper Lan26m "lem:vanishing-finite-models" "(the scheme Y)"]
-theorem exists_isIntegral_and_bijective_dominantFunctionFieldMap {W Y : Scheme.{u}}
+theorem exists_isIntegral_and_bijective_functionFieldMap {W Y : Scheme.{u}}
     [AlgebraicGeometry.IsIntegral W] (hW : IsExcellentScheme W) [IsNormal Y] (h : Y ⟶ W)
     [LocallyOfFiniteType h] (hh : IsBirational h) :
     ∃ (_ : AlgebraicGeometry.IsIntegral Y) (_ : IsDominant h),
-      Function.Bijective (dominantFunctionFieldMap h) ∧ IsExcellentScheme Y := by
+      Function.Bijective h.functionFieldMap.hom ∧ IsExcellentScheme Y := by
   obtain ⟨η, hη, hηW⟩ := hh.bijOn.surjOn (genericPoint_mem_genericPoints W)
   have hs (y : Y) : η ⤳ y := by
     have hy := hh.bijOn.mapsTo (Y.componentGenericPoint y).2
@@ -191,7 +185,7 @@ theorem exists_isIntegral_and_bijective_dominantFunctionFieldMap {W Y : Scheme.{
   have hd : IsDominant h := ⟨fun w ↦ closure_mono (Set.singleton_subset_iff.2
     (show genericPoint W ∈ Set.range h from ⟨η, hηW⟩))
       (specializes_iff_mem_closure.1 (genericPoint_specializes w))⟩
-  exact ⟨hY, hd, DCAG.Chow.bijective_dominantFunctionFieldMap_of_isBirational h hh,
+  exact ⟨hY, hd, DCAG.Chow.bijective_functionFieldMap_of_isBirational h hh,
     (isQuasiExcellentScheme_and_isExcellentScheme_of_locallyOfFiniteType h).2 hW⟩
 
 /-- **Lemma 9.17** (`lem:vanishing-finite-models`), the properties of $h_L$.
@@ -205,7 +199,7 @@ which $h_L$ is an isomorphism.  It suffices that `W` is quasi-excellent. -/
 theorem isProper_and_isBirational_of_comp_fromNormalizationIn [IsNoetherian W] [IsNormal W]
     (hW : IsQuasiExcellentScheme W) (h : Y ⟶ W) [IsProper h] [IsDominant h] (hh : IsBirational h)
     [_root_.IsReduced L] (ψ : Y.functionField ⟶ L) (hψ : ψ.hom.Finite)
-    {hL : normalizationIn ψ ⟶ normalizationIn (CommRingCat.ofHom (dominantFunctionFieldMap h) ≫ ψ)}
+    {hL : normalizationIn ψ ⟶ normalizationIn (h.functionFieldMap ≫ ψ)}
     (h₁ : hL ≫ fromNormalizationIn _ = fromNormalizationIn ψ ≫ h)
     (h₂ : toNormalizationIn ψ ≫ hL = toNormalizationIn _) :
     IsProper hL ∧ IsBirational hL ∧ fromNormalizationIn _ ⁻¹ᵁ h.isoOpen ≤ hL.isoOpen := by
@@ -225,9 +219,9 @@ theorem isProper_and_isBirational_of_comp_fromNormalizationIn [IsNoetherian W] [
     rw [← Hom.normalizationMap_unique _ _ _ _ (by rw [Category.id_comp, hf]) hL
       (h₂.trans (Category.id_comp _).symm) h₁] at this
     exact hL.isGreatest_isoOpen.2 this
-  have hφ : (CommRingCat.ofHom (dominantFunctionFieldMap h) ≫ ψ).hom.Finite :=
+  have hφ : (h.functionFieldMap ≫ ψ).hom.Finite :=
     hψ.comp (.of_surjective _
-      (DCAG.Chow.bijective_dominantFunctionFieldMap_of_isBirational h hh).surjective)
+      (DCAG.Chow.bijective_functionFieldMap_of_isBirational h hh).surjective)
   refine ⟨hp, isBirational_of_bijOn_of_isIso_stalkMap hL ?_ fun y hy ↦ ?_, hU⟩
   · exact bijOn_of_bijOn_comp (bijOn_toNormalizationIn ψ hψ)
       ((bijOn_toNormalizationIn _ hφ).congr fun p _ ↦ congr($(h₂.symm) p))
@@ -236,7 +230,7 @@ theorem isProper_and_isBirational_of_comp_fromNormalizationIn [IsNoetherian W] [
     have hp' : hL (toNormalizationIn ψ p) = toNormalizationIn _ p := congr($h₂ p)
     rw [hp']
     have hg := fromNormalizationIn_toNormalizationIn_apply
-      (CommRingCat.ofHom (dominantFunctionFieldMap h) ≫ ψ) p
+      (h.functionFieldMap ≫ ψ) p
     exact (hg.symm ▸ hη :)
 
 end FunctionField

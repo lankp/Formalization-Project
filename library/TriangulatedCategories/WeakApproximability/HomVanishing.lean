@@ -37,7 +37,7 @@ second claim, only the closure under coproducts uses compactness.
 * `DCAG.WeakApproximability.hom_zero_of_mem_envelope`: Lemma 3.1(4), first part: If `H⟦-k⟧`
   has no nonzero maps to `Y` for `a ≤ k ≤ b`, then no object of `⟨H⟩^[a,b]` has a nonzero map to
   `Y`.
-* `DCAG.WeakApproximability.homZeroRight_closedUnderSmallCoproducts`: Lemma 3.1(4),
+* `DCAG.WeakApproximability.instClosedUnderSmallCoproductsHomZeroRight`: Lemma 3.1(4),
   compactness part: for a compact object `H` (`IsCompactAb`), `{Y | Hom(H,Y) = 0}` is closed
   under small coproducts.
 * `DCAG.WeakApproximability.homZeroRight_closed`: Lemma 3.1(4), compactness part, combined:
@@ -70,7 +70,7 @@ omit [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Addit
 theorem homZeroLeft_iff {X Y : C} : homZeroLeft Y X ↔ ∀ f : X ⟶ Y, f = 0 :=
   .rfl
 
-instance homZeroLeft_isClosedUnderIsomorphisms (Y : C) :
+instance instIsClosedUnderIsomorphismsHomZeroLeft (Y : C) :
     (homZeroLeft Y).IsClosedUnderIsomorphisms where
   of_iso e h := by
     intro f
@@ -78,7 +78,7 @@ instance homZeroLeft_isClosedUnderIsomorphisms (Y : C) :
     exact h _
 
 /-- The objects `X` with `Hom(X, Y) = 0` are closed under coproducts. -/
-instance homZeroLeft_isClosedUnderSmallCoproducts (Y : C) (J : Type w) :
+instance instIsClosedUnderSmallCoproductsHomZeroLeft (Y : C) (J : Type w) :
     (homZeroLeft Y).IsClosedUnderColimitsOfShape (Discrete J) where
   colimitsOfShape_le := by
     rintro X ⟨p⟩ f
@@ -87,14 +87,14 @@ instance homZeroLeft_isClosedUnderSmallCoproducts (Y : C) (J : Type w) :
     rw [comp_zero]
     exact p.prop_diag_obj j _
 
-instance homZeroLeft_isTriangulatedClosed₂ (Y : C) :
+instance instIsTriangulatedClosed₂HomZeroLeft (Y : C) :
     (homZeroLeft Y).IsTriangulatedClosed₂ :=
   ObjectProperty.IsTriangulatedClosed₂.mk' (fun T hT h₁ h₃ ↦ by
     intro f
     obtain ⟨g, rfl⟩ := Triangle.yoneda_exact₂ T hT f (h₁ _)
     rw [h₃ g, comp_zero])
 
-instance homZeroLeft_isStableUnderRetracts (Y : C) :
+instance instIsStableUnderRetractsHomZeroLeft (Y : C) :
     (homZeroLeft Y).IsStableUnderRetracts where
   of_retract r h := by
     intro f
@@ -130,21 +130,21 @@ theorem hom_zero_of_mem_envelope {H X Y : C} {a b : ℤ}
   rw [← cancel_epi e.inv, comp_zero]
   exact h k hak hkb _
 
-instance homZeroRight_isClosedUnderIsomorphisms (H : C) :
+instance instIsClosedUnderIsomorphismsHomZeroRight (H : C) :
     (homZeroRight H).IsClosedUnderIsomorphisms where
   of_iso e h := by
     refine homZeroRight_iff.mpr fun f ↦ ?_
     rw [← cancel_mono e.inv, zero_comp]
     exact homZeroRight_iff.mp h _
 
-instance homZeroRight_isTriangulatedClosed₂ (H : C) :
+instance instIsTriangulatedClosed₂HomZeroRight (H : C) :
     (homZeroRight H).IsTriangulatedClosed₂ :=
   ObjectProperty.IsTriangulatedClosed₂.mk' (fun T hT h₁ h₃ ↦ by
     refine homZeroRight_iff.mpr fun f ↦ ?_
     obtain ⟨g, rfl⟩ := Triangle.coyoneda_exact₂ T hT f (homZeroRight_iff.mp h₃ _)
     rw [homZeroRight_iff.mp h₁ g, zero_comp])
 
-instance homZeroRight_isStableUnderRetracts (H : C) :
+instance instIsStableUnderRetractsHomZeroRight (H : C) :
     (homZeroRight H).IsStableUnderRetracts where
   of_retract r h := by
     refine homZeroRight_iff.mpr fun f ↦ ?_
@@ -155,7 +155,7 @@ omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangul
   [HasShift C ℤ] in
 /-- **Lemma 3.1(4), compactness part: coproducts.** For a compact object `H`
 (`IsCompactAb`), `{Y | Hom(H,Y) = 0}` is closed under small coproducts. -/
-instance homZeroRight_closedUnderSmallCoproducts (H : C) [IsCompactAb.{w} H]
+instance instClosedUnderSmallCoproductsHomZeroRight (H : C) [IsCompactAb.{w} H]
     (J : Type w) : (homZeroRight H).IsClosedUnderColimitsOfShape (Discrete J) where
   colimitsOfShape_le := by
     classical
@@ -183,6 +183,6 @@ theorem homZeroRight_closed (H : C) [IsCompactAb.{v} H] :
     (∀ J : Type v, (homZeroRight H).IsClosedUnderColimitsOfShape (Discrete J)) ∧
       (homZeroRight H).IsTriangulatedClosed₂ ∧
       (homZeroRight H).IsStableUnderRetracts :=
-  ⟨homZeroRight_closedUnderSmallCoproducts H, inferInstance, inferInstance⟩
+  ⟨instClosedUnderSmallCoproductsHomZeroRight H, inferInstance, inferInstance⟩
 
 end DCAG.WeakApproximability

@@ -133,7 +133,7 @@ theorem pointFive_ne_pointTwo : pointFive B ≠ pointTwo B := by
     rw [← (eq_pointTwo_iff B).1 h, (eq_pointFive_iff B).1 rfl]
     exact Ideal.mem_span_singleton_self _
   have h2 : (2 : BaseRing.{u}) ∈ basePrimeTwo.{u} := two_mem_basePrimeTwo
-  refine (isMaximal_basePrimeTwo.{u}).ne_top ((Ideal.eq_top_iff_one _).2 ?_)
+  refine (instIsMaximalBasePrimeTwo.{u}).ne_top ((Ideal.eq_top_iff_one _).2 ?_)
   have h1 := basePrimeTwo.{u}.sub_mem h5 (basePrimeTwo.{u}.mul_mem_left 2 h2)
   norm_num at h1
   exact h1

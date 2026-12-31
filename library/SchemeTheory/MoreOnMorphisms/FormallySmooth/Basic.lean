@@ -36,8 +36,7 @@ The base change of `f : X ⟶ S` along `g : S' ⟶ S` is represented by the cano
 `CategoryTheory.Limits.pullback.snd f g : X ×[S] S' ⟶ S'`, and the restriction of `f` to opens
 `U ≤ f ⁻¹ᵁ V` by `AlgebraicGeometry.Scheme.Hom.resLE`.
 
-`AlgebraicGeometry.FormallySmooth` and `DCAG.Smooth.FormallySmoothScheme` unfold to the same
-lifting property, and `DCAG.Smooth.formallySmoothScheme_iff` identifies it with the
+`DCAG.Smooth.formallySmoothScheme_iff` identifies `AlgebraicGeometry.FormallySmooth` with the
 ring-theoretic `DCAG.Smooth.FormallySmooth`, which quantifies over surjections of rings with
 square-zero kernel instead of over affine thickenings.
 

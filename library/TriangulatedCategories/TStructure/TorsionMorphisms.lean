@@ -80,7 +80,7 @@ theorem killedBy_ext₂ {C : ModuleCat.{u} R} (A : Triangle T) (hA : A ∈ distT
     rw [Linear.smul_comp, Category.id_comp, smul_smul]
   rw [this, Q.map_comp, Functor.map_comp, ← Category.assoc, hy, Category.assoc, hs0', comp_zero]
 
-instance killedBy_isStableUnderRetracts {C : ModuleCat.{u} R} :
+instance instIsStableUnderRetractsKilledBy {C : ModuleCat.{u} R} :
     (killedBy Q P C).IsStableUnderRetracts where
   of_retract r hY i x := by
     obtain ⟨s, hs, hs0⟩ := hY i (r.r ≫ x)
@@ -88,7 +88,7 @@ instance killedBy_isStableUnderRetracts {C : ModuleCat.{u} R} :
     rw [← Category.id_comp x, ← r.retract, Category.assoc, Category.assoc, ← Category.assoc r.r,
       hs0, comp_zero]
 
-instance killedBy_isTriangulated {C : ModuleCat.{u} R} : (killedBy Q P C).IsTriangulated where
+instance instIsTriangulatedKilledBy {C : ModuleCat.{u} R} : (killedBy Q P C).IsTriangulated where
   exists_zero := ⟨0, isZero_zero T, fun _ x ↦ ⟨1, P.one_mem, by
     rw [(isZero_zero T).eq_of_src x 0, zero_comp]⟩⟩
   isStableUnderShiftBy a := ⟨fun _ hM ↦ killedBy_shift hM a⟩

@@ -14,7 +14,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointTopol
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
 import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ConditionComparisons

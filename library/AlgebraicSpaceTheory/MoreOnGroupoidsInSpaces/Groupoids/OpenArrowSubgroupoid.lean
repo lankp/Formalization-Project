@@ -89,10 +89,12 @@ abbrev openArrowSource : openOver G.arrows W ⟶ G.objects := openOverι G.arrow
 scheme. -/
 abbrev openArrowTarget : openOver G.arrows W ⟶ G.objects := openOverι G.arrows W ≫ G.target
 
+/-- The restricted source lies over the source of the groupoid scheme. -/
 theorem openArrowSource_ι :
     openArrowSource W ≫ 𝟙 G.objects = openOverι G.arrows W ≫ G.source :=
   Category.comp_id _
 
+/-- The restricted target lies over the target of the groupoid scheme. -/
 theorem openArrowTarget_ι :
     openArrowTarget W ≫ 𝟙 G.objects = openOverι G.arrows W ≫ G.target :=
   Category.comp_id _
@@ -140,18 +142,24 @@ def monoSubgroupoidOfOpens (h : IsArrowSubgroupoid W) : MonoSubgroupoid G where
   inverse_ι := openOverLift_comp_openOverι _ _ _
   comp_ι := openOverLift_comp_openOverι _ _ _
 
+/-- The subgroupoid given by an open subscheme of the arrows has the objects of the groupoid. -/
 @[simp]
 theorem monoSubgroupoidOfOpens_objects (h : IsArrowSubgroupoid W) :
     (monoSubgroupoidOfOpens W h).objects = G.objects := rfl
 
+/-- The arrows of the subgroupoid given by an open subscheme `W` of the arrows are `W`. -/
 @[simp]
 theorem monoSubgroupoidOfOpens_arrows (h : IsArrowSubgroupoid W) :
     (monoSubgroupoidOfOpens W h).arrows = openOver G.arrows W := rfl
 
+/-- The source of the subgroupoid given by an open subscheme of the arrows is the restricted source.
+-/
 @[simp]
 theorem monoSubgroupoidOfOpens_source (h : IsArrowSubgroupoid W) :
     (monoSubgroupoidOfOpens W h).source = openArrowSource W := rfl
 
+/-- The target of the subgroupoid given by an open subscheme of the arrows is the restricted target.
+-/
 @[simp]
 theorem monoSubgroupoidOfOpens_target (h : IsArrowSubgroupoid W) :
     (monoSubgroupoidOfOpens W h).target = openArrowTarget W := rfl
@@ -172,11 +180,15 @@ def openFiniteSubgroupoidOfOpens (h : IsArrowSubgroupoid W)
   source_finite := hs
   target_finite := ht
 
+/-- The arrows of the open finite subgroupoid given by an open subscheme `W` of the arrows are `W`.
+-/
 @[simp]
 theorem openFiniteSubgroupoidOfOpens_subgroupoid_arrows (h : IsArrowSubgroupoid W)
     (hs : IsFinite (openArrowSource W).left) (ht : IsFinite (openArrowTarget W).left) :
     (openFiniteSubgroupoidOfOpens W h hs ht).subgroupoid.arrows = openOver G.arrows W := rfl
 
+/-- The inclusion of the open finite subgroupoid given by an open subscheme of the arrows is, on
+arrows, the open immersion. -/
 @[simp]
 theorem openFiniteSubgroupoidOfOpens_inclusion_mapArrows (h : IsArrowSubgroupoid W)
     (hs : IsFinite (openArrowSource W).left) (ht : IsFinite (openArrowTarget W).left) :

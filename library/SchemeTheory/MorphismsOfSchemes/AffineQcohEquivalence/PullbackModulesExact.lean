@@ -18,7 +18,6 @@ public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensio
 public import Preliminaries.DerivedCategories.ComponentIso
 public import Preliminaries.DerivedCategories.DerivableOfInverts
 public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimits
 public import Preliminaries.SheavesOnSpaces.OpenImmersion.Restriction
 public import Preliminaries.SheavesOnSpaces.RingedSpace.FlatModulePullback

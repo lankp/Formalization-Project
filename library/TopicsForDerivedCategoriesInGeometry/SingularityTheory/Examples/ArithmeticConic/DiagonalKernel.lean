@@ -56,7 +56,6 @@ universe u
 namespace DCAG.Examples.ArithmeticConic
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u})
 
@@ -100,7 +99,7 @@ theorem isZero_fibreTransform_structureObj_conic (x : Representative (base hR)) 
     (isFlatHom_conic B)
   constructor
   · have h0 := isZero_transformOver_idealSheaf_pull f' (isProperHom_snd (isProperHom_conic B))
-      (BaseChange.isFlatHom_snd _ _ (isFlatHom_conic B)) h (Dqc_structureObj x.space)
+      (BaseChange.isFlatHom_snd _ _ (isFlatHom_conic B)) h (dqc_structureObj x.space)
     rw [IntegralTransform.fibreTransform_eq]
     exact h0.of_iso ((transformOverMapIso f' f' e).app _ ≪≫
       (transformOver f' f' (idealSheaf f')).mapIso (pullStructureIso f').symm)
@@ -153,10 +152,10 @@ theorem fmLocus_eq_empty_and_FMLocus_eq_empty_conic :
       FMLocus (conic hR) (conic hR) (idealSheaf (conic hR)) = ∅ :=
   ⟨Set.eq_empty_of_forall_notMem fun _ hp ↦
       let ⟨x, _, h⟩ := mem_fmLocus_iff.1 hp
-      not_fullyFaithfulOn_fibreTransform_conic B x (Dqc_structureObj _) h,
+      not_fullyFaithfulOn_fibreTransform_conic B x (dqc_structureObj _) h,
     Set.eq_empty_of_forall_notMem fun _ hp ↦
       let ⟨x, _, h⟩ := mem_FMLocus_iff.1 hp
-      not_fullyFaithfulOn_fibreTransform_conic B x (Dqc_structureObj _) h.fullyFaithfulOn⟩
+      not_fullyFaithfulOn_fibreTransform_conic B x (dqc_structureObj _) h.fullyFaithfulOn⟩
 
 /-! ### The loci of the singularity categories -/
 

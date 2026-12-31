@@ -40,19 +40,6 @@ Consequently `div_L(s)` and `div_N(f s)` are the same Weil divisor, and the comp
   `DCAG.Divisors.IsTrivializedNear.mapStalkLinearMap` — bases and trivializations transport.
 * `DCAG.Divisors.IsCoordinateAt.mapStalkLinearMap` — coordinates transport unchanged.
 
-## Implementation notes
-
-The transport is along `AlgebraicGeometry.stalkLinearMap`, the stalk map of a morphism of
-sheaves of modules read as a linear map over the local ring, and the only two facts used about
-it are that it is bijective for an isomorphism
-(`AlgebraicGeometry.bijective_stalkLinearMap`) and that it commutes with specialization
-(`AlgebraicGeometry.stalkLinearMap_stalkSpecializes`). Both are already available, so nothing
-here reopens the construction of the stalk map.
-
-The companion statement for the `AlgebraicGeometry.MeromorphicSection` flavour of the order of
-vanishing is `AlgebraicGeometry.orderOfVanishingMeromorphic_mapMeromorphicSection`; this file is
-the same transport for the generic-stalk model that chapter 42 uses.
-
 ## References
 
 * [Stacks Project, Tag 02SF](https://stacks.math.columbia.edu/tag/02SF)

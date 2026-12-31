@@ -455,9 +455,9 @@ private lemma map_braiding (K L : CochainComplex (ModuleCat.{u} R) ℤ) (hK : K.
   rw [Iso.eq_inv_comp, ← Iso.comp_inv_eq, Category.assoc]
   exact (braiding_comparison K L hK hL).symm
 
+-- The body names private declarations.
 /-- **Stacks 0BYI.** The derived tensor product, with its symmetry: functorial in both complexes,
 and on `K^p ⊗ L^q` for K-flat `K` and `L` the symmetry of modules times `(-1) ^ (p * q)`. -/
--- The body names private declarations.
 @[stacks 0BYI, no_expose]
 def canonicalSymmetricDerivedTensorProduct (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)] : SymmetricDerivedTensorProduct R where
@@ -471,8 +471,8 @@ abbrev canonicalDerivedTensorProduct
     (R : Type u) [CommRing R] [HasDerivedCategory (ModuleCat.{u} R)] : DerivedTensorProduct R :=
   (canonicalSymmetricDerivedTensorProduct R).tensorProduct
 
-/-- The derived tensor product is the derived bifunctor of the tensor product of modules. -/
 -- The body depends on that of `canonicalSymmetricDerivedTensorProduct`.
+/-- The derived tensor product is the derived bifunctor of the tensor product of modules. -/
 @[no_expose]
 def derivedBifunctorCanonicalTensorIso (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)] :
@@ -566,10 +566,10 @@ private def tensorLifting (T : DerivedTensorProduct R) :
 
 attribute [local instance] tensorLifting
 
+-- The body names private declarations.
 /-- The associator of a derived tensor product, as an isomorphism of functors of three variables:
 the one that the associator of K-flat complexes induces.  `derivedAssociatorIso_comparison`
 determines it. -/
--- The body names private declarations.
 @[no_expose]
 def derivedAssociator (T : DerivedTensorProduct R) :
     uncurry₃.obj (bifunctorComp₁₂ T.tensor T.tensor) ≅

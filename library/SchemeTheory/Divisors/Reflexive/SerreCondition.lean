@@ -99,8 +99,7 @@ private theorem free_stalk_of_coheight_le_one [IsLocallyNoetherian X] [IsIntegra
     Module.Free (X.presheaf.stalk x) (F.presheaf.stalk x) := by
   obtain h | h := Order.le_one_iff.mp hx
   · have : Ring.KrullDimLE 0 (X.presheaf.stalk x) := by
-      rw [Ring.krullDimLE_iff, ringKrullDim_stalk_eq_coheight, h]
-      rfl
+      rw [Ring.krullDimLE_iff, ringKrullDim_stalk_eq_coheight, h, WithBot.coe_zero, Nat.cast_zero]
     let := (Ring.KrullDimLE.isField_of_isDomain (R := X.presheaf.stalk x)).toField
     exact Module.Free.of_divisionRing (X.presheaf.stalk x) _
   · have := UnitsNormalProper.isDiscreteValuationRing_stalk h

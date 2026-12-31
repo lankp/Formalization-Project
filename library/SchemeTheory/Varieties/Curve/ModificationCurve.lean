@@ -43,7 +43,7 @@ namespace AlgebraicGeometry
 function field of `Y` to that of `X`. -/
 theorem IsBirational.surjective_functionFieldMap {X Y : Scheme.{u}} [IsIntegral X]
     [IsIntegral Y] {f : X ⟶ Y} [IsDominant f] (hf : IsBirational f) :
-    Function.Surjective (functionFieldMap f) := by
+    Function.Surjective f.functionFieldMap.hom := by
   have : IsIso (f.stalkMap (genericPoint X)) := hf.isIso_stalkMap _ (by
     rw [genericPoints_eq_singleton]
     rfl)
@@ -58,7 +58,7 @@ theorem IsBirational.topologicalKrullDim_eq_of_isClosedMap {X Y : Scheme.{u}}
     (hf : IsBirational f) (hcl : IsClosedMap f) :
     topologicalKrullDim X = topologicalKrullDim Y := by
   have := hf.isDominant
-  let := (functionFieldMap f).toAlgebra
+  let := f.functionFieldMap.hom.toAlgebra
   have : Algebra.IsAlgebraic Y.functionField X.functionField := ⟨fun x ↦ by
     obtain ⟨a, rfl⟩ := hf.surjective_functionFieldMap x
     exact isAlgebraic_algebraMap a⟩

@@ -209,14 +209,14 @@ have the transcendence degree of the function fields, which is finite. -/
 private lemma trdeg_functionField_eq {X S : Scheme.{u}} [IsIntegral X] [IsIntegral S]
     [IsLocallyNoetherian S] (hS : Scheme.IsUniversallyCatenary S) (f : X ⟶ S)
     [LocallyOfFiniteType f] [IsDominant f] :
-    letI := (dominantFunctionFieldMap f).toAlgebra
+    letI := f.functionFieldMap.hom.toAlgebra
     letI := (f.residueFieldMap (genericPoint X)).hom.toAlgebra
     Algebra.trdeg S.functionField X.functionField < Cardinal.aleph0 ∧
       Cardinal.toNat (Algebra.trdeg (S.residueField (f (genericPoint X)))
           (X.residueField (genericPoint X))) =
         Cardinal.toNat (Algebra.trdeg S.functionField X.functionField) := by
   let η := genericPoint X
-  let : Algebra S.functionField X.functionField := (dominantFunctionFieldMap f).toAlgebra
+  let : Algebra S.functionField X.functionField := f.functionFieldMap.hom.toAlgebra
   let : Algebra (S.residueField (f η)) (X.residueField η) := (f.residueFieldMap η).hom.toAlgebra
   have : Algebra.EssFiniteType (S.residueField (f η)) (X.residueField η) :=
     residueField_essFiniteType_of_locallyOfFiniteType f η
@@ -254,7 +254,7 @@ public theorem relativeDimension_drop_eq_localDimension
   let ηS := genericPoint S
   have hη : f η = ηS :=
     ((tfae_isDominant_of_isIntegral f).out 1 2).mp (inferInstance : IsDominant f)
-  let : Algebra S.functionField X.functionField := (dominantFunctionFieldMap f).toAlgebra
+  let : Algebra S.functionField X.functionField := f.functionFieldMap.hom.toAlgebra
   let : ∀ z : X, Algebra (S.residueField (f z)) (X.residueField z) := fun z =>
     (f.residueFieldMap z).hom.toAlgebra
   have : Algebra.EssFiniteType (S.residueField (f x)) (X.residueField x) :=

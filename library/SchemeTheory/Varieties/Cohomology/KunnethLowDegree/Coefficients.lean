@@ -216,8 +216,7 @@ theorem isZero_H1_tensor_pullback [IsProper fX] (N : X.Modules) [N.IsCoherent] (
   have (n : ℕ) := (hR n).1
   have := (hR 1).2
   let π := pullback.snd fX fY
-  let G := schemeTensor (pullback fX fY)
-    ((modulePullback (pullback.fst fX fY).toLRSHom.toShHom).obj N)
+  let G := schemeTensor _ ((modulePullback (pullback.fst fX fY).toLRSHom.toShHom).obj N)
     ((modulePullback π.toLRSHom.toShHom).obj M)
   have e (n : ℕ) := rightDerivedTensorPullbackIso π
     ((modulePullback (pullback.fst fX fY).toLRSHom.toShHom).obj N) M hM n ≪≫

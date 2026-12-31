@@ -37,8 +37,6 @@ quasi-coherent cohomology. The derived direct image is any right derived functor
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

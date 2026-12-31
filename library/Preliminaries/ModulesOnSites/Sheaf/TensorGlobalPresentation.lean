@@ -79,6 +79,15 @@ private noncomputable def isColimitTensorCofan (R : Sheaf J CommRingCat.{w})
     (fun _ ↦ Cofan.mk _ (fun i ↦ ιF i ≫ (rightUnitorRaisedIso.{u, v, w, max u v w} R F).inv))
     (fun _ ↦ hc1) _ hc2
 
+private theorem comp_comp_eq_zero_of_coprod {C : Type*} [Category* C] [HasZeroMorphisms C]
+    {Y V X Z W Z' : C} [HasBinaryCoproduct Y V] {d : Y ⨿ V ⟶ X} {f : Y ⟶ X} {g : V ⟶ X}
+    {p : X ⟶ Z} {q : Z ⟶ W} {b : V ⟶ Z'} {a : Z' ⟶ Z} (hf : coprod.inl ≫ d = f)
+    (hg : coprod.inr ≫ d = g) (hp : f ≫ p = 0) (hs : g ≫ p = b ≫ a) (hq : a ≫ q = 0) :
+    d ≫ p ≫ q = 0 := by
+  refine coprod.hom_ext ?_ ?_
+  · rw [comp_zero, ← Category.assoc, hf, ← Category.assoc, hp, zero_comp]
+  · rw [comp_zero, ← Category.assoc, hg, ← Category.assoc, hs, Category.assoc, hq, comp_zero]
+
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- The tensor product of two sheaves of modules with global presentations has a global
 presentation. -/
@@ -99,15 +108,12 @@ theorem hasGlobalPresentation_of_tensorIso (R : Sheaf J CommRingCat.{w})
   let T := DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R
   let p₁ := (T.obj P).map b'
   let q := (T.map b).app uB
-  have hyp₁ : (T.obj P).map a' ≫ p₁ = 0 := by
-    rw [← Functor.map_comp, hab', Functor.map_zero]
+  have hyp₁ : (T.obj P).map a' ≫ p₁ = 0 := by rw [← Functor.map_comp, hab', Functor.map_zero]
   have hwq : (T.map a).app uB ≫ q = 0 := by
     change (T.flip.obj uB).map a ≫ (T.flip.obj uB).map b = 0
     rw [← Functor.map_comp, hab, Functor.map_zero]
-  have hcp₁ : IsColimit (CokernelCofork.ofπ p₁ hyp₁) :=
-    isColimitCoforkMapOfIsColimit' (T.obj P) hab' hc'.some
-  have hcq : IsColimit (CokernelCofork.ofπ q hwq) :=
-    isColimitCoforkMapOfIsColimit' (T.flip.obj uB) hab hc.some
+  have hcp₁ := isColimitCoforkMapOfIsColimit' (T.obj P) hab' hc'.some
+  have hcq := isColimitCoforkMapOfIsColimit' (T.flip.obj uB) hab hc.some
   have hb'epi : Epi b' := by simpa using epi_of_isColimit_cofork hc'.some
   have hepi : Epi ((T.obj Q).map b') := preserves_epi_of_preservesColimit (T.obj Q) b'
   have hsq : (T.map a).app P' ≫ p₁ = (T.obj Q).map b' ≫ (T.map a).app uB :=
@@ -116,10 +122,7 @@ theorem hasGlobalPresentation_of_tensorIso (R : Sheaf J CommRingCat.{w})
     coprod.desc ((T.obj P).map a') ((T.map a).app P')
   have hjY : coprod.inl ≫ d = (T.obj P).map a' := coprod.inl_desc _ _
   have hjV : coprod.inr ≫ d = (T.map a).app P' := coprod.inr_desc _ _
-  have hd : d ≫ p₁ ≫ q = 0 := by
-    refine coprod.hom_ext ?_ ?_
-    · rw [comp_zero, ← Category.assoc, hjY, ← Category.assoc, hyp₁, zero_comp]
-    · rw [comp_zero, ← Category.assoc, hjV, ← Category.assoc, hsq, Category.assoc, hwq, comp_zero]
+  have hd : d ≫ p₁ ≫ q = 0 := comp_comp_eq_zero_of_coprod hjY hjV hyp₁ hsq hwq
   have hcoker := isColimitCokernelComp hcp₁ hcq hsq hjY hjV hd
   have hd' : d ≫ (p₁ ≫ q) ≫ e.inv = 0 := by rw [← Category.assoc, hd, zero_comp]
   have hcoker' := isColimitCokernelCompIso e.symm hcoker hd'

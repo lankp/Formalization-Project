@@ -470,47 +470,25 @@ theorem eval_top_tensorInverseHomSection_ne_zero (N L : X.Modules)
     [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N] (φ : N ⟶ L)
     (hφ : φ ≠ 0) : (tensorInverseHomSection N L φ).eval (op ⊤) ≠ 0 := by
   have hinv := isInvertible_tensorPowerModule_neg_one N
-  have hEq : ((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
-          ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).flip.obj
-      (tensorPowerModule N (-1))).IsEquivalence := inferInstance
-  have hAdd : ((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
-          ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).flip.obj
-      (tensorPowerModule N (-1))).Additive := inferInstance
+  let K := tensorPowerModule N (-1)
+  let T := DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+    ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩
+  let G := T.flip.obj K
+  have hEq : (T.flip.obj K).IsEquivalence := inferInstance
+  have hAdd : (T.flip.obj K).Additive := inferInstance
   intro h
-  have hzero : (((DCAG.SheafOfModules.Tensor.sheafTensor
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj L).obj
-      (tensorPowerModule N (-1))).unitHomEquiv
-      0 = 0 :=
-    Scheme.Modules.sections_ext_of_eval_top rfl
-  have hs : tensorInverseHomSection N L φ =
-      (((DCAG.SheafOfModules.Tensor.sheafTensor
-          ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj L).obj
-          (tensorPowerModule N (-1))).unitHomEquiv 0 := by
+  have hzero : ((T.obj L).obj K).unitHomEquiv 0 = 0 := Scheme.Modules.sections_ext_of_eval_top rfl
+  have hs : tensorInverseHomSection N L φ = ((T.obj L).obj K).unitHomEquiv 0 := by
     rw [hzero]
     exact Scheme.Modules.sections_ext_of_eval_top h
-  have hψ : (mulNegOneIso X.presheaf X.ringCatSheaf.property N).inv ≫
-      ((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
-          ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).flip.obj
-        (tensorPowerModule N (-1))).map φ =
+  have hψ : (mulNegOneIso X.presheaf X.ringCatSheaf.property N).inv ≫ G.map φ =
       (0 : SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf
-            ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩) ⟶
-          ((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
-              ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).flip.obj
-            (tensorPowerModule N (-1))).obj L) :=
-    (((DCAG.SheafOfModules.Tensor.sheafTensor
-        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj L).obj
-        (tensorPowerModule N (-1))).unitHomEquiv.injective hs
-  have hmap : ((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
-          ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).flip.obj
-      (tensorPowerModule N (-1))).map φ = 0 :=
+        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩) ⟶ G.obj L) :=
+    ((T.obj L).obj K).unitHomEquiv.injective hs
+  have hmap : G.map φ = 0 :=
     ((Iso.inv_comp_eq (mulNegOneIso X.presheaf X.ringCatSheaf.property N)).mp hψ).trans
       Limits.comp_zero
-  exact hφ (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
-          ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).flip.obj
-    (tensorPowerModule N (-1))).map_injective
-      (hmap.trans (Functor.map_zero ((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
-          ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).flip.obj
-        (tensorPowerModule N (-1))) N L).symm))
+  exact hφ (G.map_injective (hmap.trans (G.map_zero N L).symm))
 
 /-- **If multiplication by the section attached to `φ` is an isomorphism then so is `φ`.** -/
 theorem isIso_of_isIso_unitHomEquiv_symm_tensorInverseHomSection (N L : X.Modules)
@@ -591,7 +569,7 @@ theorem invertibleCurveDegree_le_of_hom_ne_zero [IsCurve k f] [IsProper f]
     (hL := isInvertible_tensorSheaf_tensorPowerModule_neg_one L N)
     (tensorInverseHomSection N L φ) (eval_top_tensorInverseHomSection_ne_zero N L φ hφ)
   rw [invertibleCurveDegree_tensorSheaf_tensorPowerModule_neg_one k f hdim N L] at hnn
-  omega
+  lia
 
 /-- **A nonzero morphism of invertible modules of equal degree is an isomorphism**, on a proper
 curve over a field. -/
@@ -608,7 +586,7 @@ theorem isIso_of_invertibleCurveDegree_eq_of_hom_ne_zero [IsCurve k f] [IsProper
           (tensorPowerModule N (-1)))
       (isInvertible_tensorSheaf_tensorPowerModule_neg_one L N) ≤ 0 := by
     rw [invertibleCurveDegree_tensorSheaf_tensorPowerModule_neg_one k f hdim N L, heq]
-    omega
+    lia
   exact isIso_of_isIso_unitHomEquiv_symm_tensorInverseHomSection N L φ
     (isIso_unitHomEquiv_symm_of_invertibleCurveDegree_nonpos k f hdim
       (((DCAG.SheafOfModules.Tensor.sheafTensor

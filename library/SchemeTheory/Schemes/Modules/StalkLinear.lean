@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimits
 import Preliminaries.Categories.MorphismProperty.NatIsoTransport
 import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
@@ -57,7 +56,7 @@ $\mathcal{O}_{X,x}$. -/
 theorem modulesStalkFunctor_map_smul (c : k) {M N : X.Modules} (φ : M ⟶ N) :
     letI := modulesLinearOverField k f
     (modulesStalkFunctor X x).map (c • φ) =
-      stalkStructureMap k f x c • (modulesStalkFunctor X x).map φ := by
+      (fieldToStalk f x).hom c • (modulesStalkFunctor X x).map φ := by
   let := modulesLinearOverField k f
   ext m
   obtain ⟨V, hV, s, rfl⟩ := TopCat.Presheaf.exists_germ_eq M.presheaf m
@@ -68,7 +67,7 @@ theorem modulesStalkFunctor_map_smul (c : k) {M N : X.Modules} (φ : M ⟶ N) :
   have h3 : ((c • φ).val.app (op V)).hom s =
       r • (show N.val.obj (op V) from (φ.val.app (op V)).hom s) :=
     (φ.val.app (op V)).hom.map_smul r s
-  have h4 : X.presheaf.germ V x hV r = stalkStructureMap k f x c :=
+  have h4 : X.presheaf.germ V x hV r = (fieldToStalk f x).hom c :=
     X.presheaf.germ_res_apply (homOfLE (le_top : V ≤ ⊤)) x hV (baseFieldToGlobalFunctions k f c)
   refine h1.trans ((congrArg _ h3).trans ?_)
   refine (PresheafOfModules.germ_smul N.val x V hV r _).trans ?_
@@ -81,14 +80,14 @@ $\mathcal{O}_{X,x}$. -/
 theorem derivedStalk_map_smul (c : k) {E F : DerivedCategory X.Modules} (u : E ⟶ F) :
     letI := modulesLinearOverField k f
     (modulesStalkFunctor X x).mapDerivedCategory.map (c • u) =
-      stalkStructureMap k f x c • (modulesStalkFunctor X x).mapDerivedCategory.map u := by
+      (fieldToStalk f x).hom c • (modulesStalkFunctor X x).mapDerivedCategory.map u := by
   let := modulesLinearOverField k f
-  let : Algebra k (X.presheaf.stalk x) := (stalkStructureMap k f x).toAlgebra
+  let : Algebra k (X.presheaf.stalk x) := (fieldToStalk f x).hom.toAlgebra
   let : Linear k (ModuleCat.{u} (X.presheaf.stalk x)) := ModuleCat.Algebra.instLinear
   have : (modulesStalkFunctor X x).Linear k :=
     ⟨fun φ c ↦ (modulesStalkFunctor_map_smul k f x c φ).trans (by ext m; rfl)⟩
   rw [Functor.map_smul]
-  exact DerivedCategory.smul_eq_smul_of_forall c (stalkStructureMap k f x c)
+  exact DerivedCategory.smul_eq_smul_of_forall c ((fieldToStalk f x).hom c)
     (fun B ↦ by ext m; rfl) _
 
 end AlgebraicGeometry.Scheme

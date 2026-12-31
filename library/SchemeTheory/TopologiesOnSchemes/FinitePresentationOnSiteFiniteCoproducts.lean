@@ -12,7 +12,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Quasicoher
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsEpiFullyFaithful
 public import Preliminaries.ModulesOnSites.Stacks.CoherentLocallyNoetherian
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Descent.Germ.EtaleLocalCriterion
 public import SchemeTheory.Descent.LocalOnSource.Fpqc
 public import SchemeTheory.Descent.LocalProperties.Noetherian

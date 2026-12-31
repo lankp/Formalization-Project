@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/ClosedImmersionBaseChangeStalkSource.lean
+StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/
+ClosedImmersionBaseChangeStalkSource.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: names of modules.
 -/
@@ -167,6 +168,58 @@ theorem derivedStalkFunctorCongr_inv_app_Q {a b : Y} (h : a = b)
         (Y.presheaf.stalkCongr (Inseparable.of_eq h)).hom.hom) P)
     (Iso.inv_hom_id_app _ P)
 
+private theorem derivedStalkFunctorCongr_self_aux {Y : Scheme} {a : Y} (h : a = a)
+    {P : CochainComplex Y.Modules ℤ} (hnat : (ModuleCat.restrictScalars.{u, u, u}
+      (Y.presheaf.stalkCongr (Inseparable.of_eq h)).hom.hom).mapDerivedCategory.map
+      ((DCAG.ModuleSkyscraper.modulesStalkFunctor Y
+      a).mapDerivedCategoryFactors.hom.app P) ≫
+      (DCAG.DerivedRingIso.restrictScalarsIdDerivedIso.{u}
+      (Y.presheaf.stalkCongr (Inseparable.of_eq h)).hom.hom
+      (stalkCongr_self_hom_hom h)).hom.app
+      (DerivedCategory.Q.obj (((DCAG.ModuleSkyscraper.modulesStalkFunctor Y
+      a).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) =
+      (DCAG.DerivedRingIso.restrictScalarsIdDerivedIso.{u}
+      (Y.presheaf.stalkCongr (Inseparable.of_eq h)).hom.hom
+      (stalkCongr_self_hom_hom h)).hom.app
+      ((DCAG.ModuleSkyscraper.modulesStalkFunctor Y a).mapDerivedCategory.obj
+      (DerivedCategory.Q.obj P)) ≫
+      (DCAG.ModuleSkyscraper.modulesStalkFunctor Y
+      a).mapDerivedCategoryFactors.hom.app P) :
+    (derivedStalkFunctorCongr h).hom.app (DerivedCategory.Q.obj P) =
+      ((ModuleSkyscraper.modulesStalkFunctor Y a).mapDerivedCategory.isoWhiskerLeft
+              (DerivedRingIso.restrictScalarsIdDerivedIso
+                (CommRingCat.Hom.hom (Y.presheaf.stalkCongr (Inseparable.of_eq h)).hom)
+                (stalkCongr_self_hom_hom h))).hom.app
+        (DerivedCategory.Q.obj P) := by
+  have key : (ModuleCat.restrictScalars.{u, u, u}
+            (Y.presheaf.stalkCongr (Inseparable.of_eq h)).hom.hom).mapDerivedCategory.map
+          ((DCAG.ModuleSkyscraper.modulesStalkFunctor Y
+            a).mapDerivedCategoryFactors.hom.app P) ≫
+        (ModuleCat.restrictScalars.{u, u, u}
+              (Y.presheaf.stalkCongr
+                (Inseparable.of_eq h)).hom.hom).mapDerivedCategoryFactors.hom.app
+            (((DCAG.ModuleSkyscraper.modulesStalkFunctor Y a).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj P) ≫
+          DerivedCategory.Q.map ((NatIso.mapHomologicalComplex (modulesStalkFunctorCongr h)
+              (ComplexShape.up ℤ)).hom.app P) ≫
+            (DCAG.ModuleSkyscraper.modulesStalkFunctor Y
+              a).mapDerivedCategoryFactors.inv.app P =
+      (DCAG.DerivedRingIso.restrictScalarsIdDerivedIso.{u}
+            (Y.presheaf.stalkCongr (Inseparable.of_eq h)).hom.hom
+            (stalkCongr_self_hom_hom h)).hom.app
+        ((DCAG.ModuleSkyscraper.modulesStalkFunctor Y a).mapDerivedCategory.obj
+          (DerivedCategory.Q.obj P)) := by
+    rw [mapHomologicalComplex_modulesStalkFunctorCongr_hom_app_self h P,
+      ← reassoc_of% DCAG.DerivedRingIso.restrictScalarsIdDerivedIso_hom_app_Q
+        (Y.presheaf.stalkCongr (Inseparable.of_eq h)).hom.hom (stalkCongr_self_hom_hom h)
+        (((DCAG.ModuleSkyscraper.modulesStalkFunctor Y a).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj P),
+      reassoc_of% hnat, Iso.hom_inv_id_app]
+    exact Category.comp_id _
+  rw [derivedStalkFunctorCongr_hom_app_Q h P]
+  simp only [Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app]
+  exact key
+
 /-- For `h : a = a`, `derivedStalkFunctorCongr h` is the derived stalk functor whiskered with
 `DCAG.DerivedRingIso.restrictScalarsIdDerivedIso` at the germ comparison of `a` with
 itself. -/
@@ -202,34 +255,7 @@ theorem derivedStalkFunctorCongr_self {a : Y} (h : a = a) :
     (DCAG.DerivedRingIso.restrictScalarsIdDerivedIso.{u}
       (Y.presheaf.stalkCongr (Inseparable.of_eq h)).hom.hom
       (stalkCongr_self_hom_hom h)).hom.naturality _
-  have key : (ModuleCat.restrictScalars.{u, u, u}
-            (Y.presheaf.stalkCongr (Inseparable.of_eq h)).hom.hom).mapDerivedCategory.map
-          ((DCAG.ModuleSkyscraper.modulesStalkFunctor Y
-            a).mapDerivedCategoryFactors.hom.app P) ≫
-        (ModuleCat.restrictScalars.{u, u, u}
-              (Y.presheaf.stalkCongr
-                (Inseparable.of_eq h)).hom.hom).mapDerivedCategoryFactors.hom.app
-            (((DCAG.ModuleSkyscraper.modulesStalkFunctor Y a).mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj P) ≫
-          DerivedCategory.Q.map ((NatIso.mapHomologicalComplex (modulesStalkFunctorCongr h)
-              (ComplexShape.up ℤ)).hom.app P) ≫
-            (DCAG.ModuleSkyscraper.modulesStalkFunctor Y
-              a).mapDerivedCategoryFactors.inv.app P =
-      (DCAG.DerivedRingIso.restrictScalarsIdDerivedIso.{u}
-            (Y.presheaf.stalkCongr (Inseparable.of_eq h)).hom.hom
-            (stalkCongr_self_hom_hom h)).hom.app
-        ((DCAG.ModuleSkyscraper.modulesStalkFunctor Y a).mapDerivedCategory.obj
-          (DerivedCategory.Q.obj P)) := by
-    rw [mapHomologicalComplex_modulesStalkFunctorCongr_hom_app_self h P,
-      ← reassoc_of% DCAG.DerivedRingIso.restrictScalarsIdDerivedIso_hom_app_Q
-        (Y.presheaf.stalkCongr (Inseparable.of_eq h)).hom.hom (stalkCongr_self_hom_hom h)
-        (((DCAG.ModuleSkyscraper.modulesStalkFunctor Y a).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj P),
-      reassoc_of% hnat, Iso.hom_inv_id_app]
-    exact Category.comp_id _
-  rw [derivedStalkFunctorCongr_hom_app_Q h P]
-  simp only [Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app]
-  exact key
+  exact derivedStalkFunctorCongr_self_aux h hnat
 
 /-- For `h : a = b`, derived extension of scalars along `ψ` of the derived stalk at `b` and
 derived extension of scalars along `ψ ∘ ε` of the derived stalk at `a`, for `ε` the germ

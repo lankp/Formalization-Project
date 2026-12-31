@@ -546,6 +546,99 @@ private theorem mem_arrows_of_inverse
 
 /-! ### The composition -/
 
+private theorem mem_arrows_of_compose_aux {S : Scheme} {G : GroupoidScheme S} {C : BigFppfSite}
+    (hS : C.Contains S) (hU : C.Contains G.objects.left) (hR : C.Contains G.arrows.left)
+    (hP : C.Contains (Limits.pullback G.source G.target).left) {X : Over S} (hX : C.Contains X.left)
+    {p : X ⟶ G.objects} {U' : AlgebraicSpaces C S hS}
+    {g : U' ⟶ (G.realization C hS hU hR hP).objects}
+    {e : yoneda.obj (schemeSiteObject C hS hX) ≅ U'.obj}
+    (he : e.hom ≫ g.hom = yoneda.map (schemeSiteMap C hS hX hU p))
+    (hA : C.Contains (Limits.pullback p G.target).left)
+    (hB : C.Contains (Limits.pullback G.source p).left)
+    (hRA : C.Contains (restrictionArrows G p).left)
+    {P : GroupoidInAlgebraicSpaces.OpenFiniteSubgroupoid
+      (GroupoidInAlgebraicSpaces.restrict (G.realization C hS hU hR hP) g).groupoid} {Y : Over S}
+    (hY : C.Contains Y.left) {a b₁ b₂ : Y ⟶ AlgebraicGeometry.restrictionArrows G p}
+    (w : (b₁ ≫ AlgebraicGeometry.restrictionArrowsToArrows G p) ≫ G.source =
+      (b₂ ≫ AlgebraicGeometry.restrictionArrowsToArrows G p) ≫ G.target)
+    (hs : a ≫ AlgebraicGeometry.restrictionSource G p =
+      b₂ ≫ AlgebraicGeometry.restrictionSource G p)
+    (ht : a ≫ AlgebraicGeometry.restrictionTarget G p =
+      b₁ ≫ AlgebraicGeometry.restrictionTarget G p)
+    (har : a ≫ AlgebraicGeometry.restrictionArrowsToArrows G p =
+      G.compose (b₁ ≫ AlgebraicGeometry.restrictionArrowsToArrows G p)
+      (b₂ ≫ AlgebraicGeometry.restrictionArrowsToArrows G p) w)
+    (hb₁ : arrowSection G C hS hU hR hP hX p U' g e he hA hB hRA
+      (Opposite.op (schemeSiteObject C hS hY)) b₁ ∈
+      P.arrows.obj (Opposite.op (schemeSiteObject C hS hY)))
+    (hb₂ : arrowSection G C hS hU hR hP hX p U' g e he hA hB hRA
+      (Opposite.op (schemeSiteObject C hS hY)) b₂ ∈
+      P.arrows.obj (Opposite.op (schemeSiteObject C hS hY)))
+    (h₁ : (yonedaSchemePointEquiv C hS hR (Opposite.op (schemeSiteObject C hS hY)))
+        ((ConcreteCategory.hom
+            (((G.realization C hS hU hR hP).restrictionArrowsToArrows g).hom.app
+              (Opposite.op (schemeSiteObject C hS hY))))
+          (G.arrowSection C hS hU hR hP hX p U' g e he hA hB hRA
+            (Opposite.op (schemeSiteObject C hS hY)) b₁)) =
+      b₁ ≫ restrictionArrowsToArrows G p)
+    (h₂ : (yonedaSchemePointEquiv C hS hR (Opposite.op (schemeSiteObject C hS hY)))
+        ((ConcreteCategory.hom
+            (((G.realization C hS hU hR hP).restrictionArrowsToArrows g).hom.app
+              (Opposite.op (schemeSiteObject C hS hY))))
+          (G.arrowSection C hS hU hR hP hX p U' g e he hA hB hRA
+            (Opposite.op (schemeSiteObject C hS hY)) b₂)) =
+      b₂ ≫ restrictionArrowsToArrows G p) (hcs : (GroupoidInAlgebraicSpaces.restrictionSource
+      (G.realization C hS hU hR hP) g).hom.app
+      (Opposite.op (schemeSiteObject C hS hY))
+      (arrowSection G C hS hU hR hP hX p U' g e he hA hB hRA
+      (Opposite.op (schemeSiteObject C hS hY)) b₁) =
+      (GroupoidInAlgebraicSpaces.restrictionTarget
+      (G.realization C hS hU hR hP) g).hom.app
+      (Opposite.op (schemeSiteObject C hS hY))
+      (arrowSection G C hS hU hR hP hX p U' g e he hA hB hRA
+      (Opposite.op (schemeSiteObject C hS hY)) b₂))
+    (hwa : (yonedaSchemePointEquiv C hS hR (Opposite.op (schemeSiteObject C hS hY)))
+          ((ConcreteCategory.hom
+              (((G.realization C hS hU hR hP).restrictionArrowsToArrows g).hom.app
+                (Opposite.op (schemeSiteObject C hS hY))))
+            (G.arrowSection C hS hU hR hP hX p U' g e he hA hB hRA
+              (Opposite.op (schemeSiteObject C hS hY)) b₁)) ≫
+        G.source =
+      (yonedaSchemePointEquiv C hS hR (Opposite.op (schemeSiteObject C hS hY)))
+          ((ConcreteCategory.hom
+              (((G.realization C hS hU hR hP).restrictionArrowsToArrows g).hom.app
+                (Opposite.op (schemeSiteObject C hS hY))))
+            (G.arrowSection C hS hU hR hP hX p U' g e he hA hB hRA
+              (Opposite.op (schemeSiteObject C hS hY)) b₂)) ≫
+        G.target) :
+    G.arrowSection C hS hU hR hP hX p U' g e he hA hB hRA
+        (Opposite.op (schemeSiteObject C hS hY)) a ∈
+      P.arrows.obj (Opposite.op (schemeSiteObject C hS hY)) := by
+  have heq : arrowSection G C hS hU hR hP hX p U' g e he hA hB hRA
+        (Opposite.op (schemeSiteObject C hS hY)) a =
+      (GroupoidInAlgebraicSpaces.restrict (G.realization C hS hU hR hP)
+          g).groupoid.toGroupoidInFunctors.compose
+        (Opposite.op (schemeSiteObject C hS hY))
+        (arrowSection G C hS hU hR hP hX p U' g e he hA hB hRA
+          (Opposite.op (schemeSiteObject C hS hY)) b₁)
+        (arrowSection G C hS hU hR hP hX p U' g e he hA hB hRA
+          (Opposite.op (schemeSiteObject C hS hY)) b₂) hcs := by
+    refine arrowSection_eq G C hS hU hR hP hX p U' g e he hA hB hRA
+      (Opposite.op (schemeSiteObject C hS hY)) a _ hs ht ?_ ?_ ?_
+    · exact (compose_source (GroupoidInAlgebraicSpaces.restrict
+        (G.realization C hS hU hR hP) g).groupoid.toGroupoidInFunctors _ _ _ hcs).trans
+        (arrowSection_source G C hS hU hR hP hX p U' g e he hA hB hRA
+          (Opposite.op (schemeSiteObject C hS hY)) b₂)
+    · exact (compose_target (GroupoidInAlgebraicSpaces.restrict
+        (G.realization C hS hU hR hP) g).groupoid.toGroupoidInFunctors _ _ _ hcs).trans
+        (arrowSection_target G C hS hU hR hP hX p U' g e he hA hB hRA
+          (Opposite.op (schemeSiteObject C hS hY)) b₁)
+    · exact (yonedaSchemePointEquiv_arrowsToArrows_compose G C hS hU hR hP U' g _ _ _ hcs
+        hwa).trans ((AlgebraicGeometry.groupoidCompose_arrow_eq _ _ _ _ hwa w h₁ h₂).trans
+          har.symm)
+  rw [heq]
+  exact mem_compose_of_openFiniteSubgroupoid P _ _ _ hb₁ hb₂ hcs
+
 include he in
 /-- **A generalized arrow of the restriction which is the composite of two sections of an open
 finite subgroupoid of the restricted realization is again a section of the subgroupoid.** -/
@@ -594,30 +687,8 @@ private theorem mem_arrows_of_compose
         (arrowSection_target G C hS hU hR hP hX p U' g e he hA hB hRA
           (Opposite.op (schemeSiteObject C hS hY)) b₂).symm)
   have hwa := (h₁ =≫ G.source).trans (w.trans (h₂ =≫ G.target).symm)
-  have heq : arrowSection G C hS hU hR hP hX p U' g e he hA hB hRA
-        (Opposite.op (schemeSiteObject C hS hY)) a =
-      (GroupoidInAlgebraicSpaces.restrict (G.realization C hS hU hR hP)
-          g).groupoid.toGroupoidInFunctors.compose
-        (Opposite.op (schemeSiteObject C hS hY))
-        (arrowSection G C hS hU hR hP hX p U' g e he hA hB hRA
-          (Opposite.op (schemeSiteObject C hS hY)) b₁)
-        (arrowSection G C hS hU hR hP hX p U' g e he hA hB hRA
-          (Opposite.op (schemeSiteObject C hS hY)) b₂) hcs := by
-    refine arrowSection_eq G C hS hU hR hP hX p U' g e he hA hB hRA
-      (Opposite.op (schemeSiteObject C hS hY)) a _ hs ht ?_ ?_ ?_
-    · exact (compose_source (GroupoidInAlgebraicSpaces.restrict
-        (G.realization C hS hU hR hP) g).groupoid.toGroupoidInFunctors _ _ _ hcs).trans
-        (arrowSection_source G C hS hU hR hP hX p U' g e he hA hB hRA
-          (Opposite.op (schemeSiteObject C hS hY)) b₂)
-    · exact (compose_target (GroupoidInAlgebraicSpaces.restrict
-        (G.realization C hS hU hR hP) g).groupoid.toGroupoidInFunctors _ _ _ hcs).trans
-        (arrowSection_target G C hS hU hR hP hX p U' g e he hA hB hRA
-          (Opposite.op (schemeSiteObject C hS hY)) b₁)
-    · exact (yonedaSchemePointEquiv_arrowsToArrows_compose G C hS hU hR hP U' g _ _ _ hcs
-        hwa).trans ((AlgebraicGeometry.groupoidCompose_arrow_eq _ _ _ _ hwa w h₁ h₂).trans
-          har.symm)
-  rw [heq]
-  exact mem_compose_of_openFiniteSubgroupoid P _ _ _ hb₁ hb₂ hcs
+  exact mem_arrows_of_compose_aux hS hU hR hP hX he hA hB hRA hY w hs ht har hb₁ hb₂ h₁ h₂
+      hcs hwa
 
 /-! ### The groupoid-scheme side of the comparison -/
 
@@ -738,6 +809,44 @@ private theorem openArrowComposables_mapArrows_source (W : R'.groupoid.arrows.le
   simpa only [Category.assoc] using
     openArrowComposables_fst_source G p R' W =≫ R'.hom.mapObjects
 
+private theorem openArrowComposables_comp_arrowsToArrows_aux {S : Scheme} {G : GroupoidScheme S}
+    {X : Over S} {p : X ⟶ G.objects} {R' : GroupoidScheme.Restriction G p}
+    {W : R'.groupoid.arrows.left.Opens}
+    (hmc : (openArrowComposables W ≫ R'.groupoid.comp) ≫ R'.hom.mapArrows =
+      G.compose
+        ((openArrowComposables W ≫ pullback.fst R'.groupoid.source R'.groupoid.target) ≫
+          R'.hom.mapArrows)
+        ((openArrowComposables W ≫ pullback.snd R'.groupoid.source R'.groupoid.target) ≫
+          R'.hom.mapArrows)
+        (openArrowComposables_mapArrows_source G p R' W)) (hb₁ : (openArrowComposables W ≫
+      pullback.fst R'.groupoid.source R'.groupoid.target) ≫ R'.hom.mapArrows =
+      ((pullback.fst (openArrowSource W) (openArrowTarget W) ≫
+      openOverι R'.groupoid.arrows W) ≫ eqToHom R'.arrows_eq) ≫
+      AlgebraicGeometry.restrictionArrowsToArrows G p) :
+    ((openArrowComposables W ≫ R'.groupoid.comp) ≫ eqToHom R'.arrows_eq) ≫
+        restrictionArrowsToArrows G p =
+      G.compose
+        (((pullback.fst (openArrowSource W) (openArrowTarget W) ≫
+              openOverι R'.groupoid.arrows W) ≫
+            eqToHom R'.arrows_eq) ≫
+          restrictionArrowsToArrows G p)
+        (((pullback.snd (openArrowSource W) (openArrowTarget W) ≫
+              openOverι R'.groupoid.arrows W) ≫
+            eqToHom R'.arrows_eq) ≫
+          restrictionArrowsToArrows G p)
+        (openArrowComposables_arrows_source_eq_target G p R' W) := by
+  have hb₂ : (openArrowComposables W ≫
+        pullback.snd R'.groupoid.source R'.groupoid.target) ≫ R'.hom.mapArrows =
+      ((pullback.snd (openArrowSource W) (openArrowTarget W) ≫
+        openOverι R'.groupoid.arrows W) ≫ eqToHom R'.arrows_eq) ≫
+        AlgebraicGeometry.restrictionArrowsToArrows G p := by
+    rw [openArrowComposables_snd G p R' W]
+    simp only [Category.assoc, eqToHom_comp_restrictionArrowsToArrows G p R']
+  refine Eq.trans ?_ (AlgebraicGeometry.groupoidCompose_arrow_eq _ _ _ _
+    (openArrowComposables_mapArrows_source G p R' W)
+    (openArrowComposables_arrows_source_eq_target G p R' W) hb₁ hb₂)
+  rwa [Category.assoc, eqToHom_comp_restrictionArrowsToArrows]
+
 /-- The ambient arrow underlying the composite of a composable pair of arrows of an open is the
 composite of the two underlying ambient arrows. -/
 private theorem openArrowComposables_comp_arrowsToArrows (W : R'.groupoid.arrows.left.Opens) :
@@ -774,17 +883,7 @@ private theorem openArrowComposables_comp_arrowsToArrows (W : R'.groupoid.arrows
         AlgebraicGeometry.restrictionArrowsToArrows G p := by
     rw [openArrowComposables_fst G p R' W]
     simp only [Category.assoc, eqToHom_comp_restrictionArrowsToArrows G p R']
-  have hb₂ : (openArrowComposables W ≫
-        pullback.snd R'.groupoid.source R'.groupoid.target) ≫ R'.hom.mapArrows =
-      ((pullback.snd (openArrowSource W) (openArrowTarget W) ≫
-        openOverι R'.groupoid.arrows W) ≫ eqToHom R'.arrows_eq) ≫
-        AlgebraicGeometry.restrictionArrowsToArrows G p := by
-    rw [openArrowComposables_snd G p R' W]
-    simp only [Category.assoc, eqToHom_comp_restrictionArrowsToArrows G p R']
-  refine Eq.trans ?_ (AlgebraicGeometry.groupoidCompose_arrow_eq _ _ _ _
-    (openArrowComposables_mapArrows_source G p R' W)
-    (openArrowComposables_arrows_source_eq_target G p R' W) hb₁ hb₂)
-  rwa [Category.assoc, eqToHom_comp_restrictionArrowsToArrows]
+  exact openArrowComposables_comp_arrowsToArrows_aux hmc hb₁
 
 /-! ### Sections of the subgroupoid and points of the open -/
 
@@ -856,6 +955,47 @@ theorem mem_identity_subgroupoidOpens
     R'.groupoid.identity (mem_arrows_of_identity G C hS hU hR hP hX p U' g e he hA hB hRA P hY
       (eqToHom R'.objects_eq) (R'.groupoid.identity ≫ eqToHom R'.arrows_eq) hs ht har)
 
+private theorem mem_inverse_subgroupoidOpens_aux {S : Scheme} {G : GroupoidScheme S}
+    {C : BigFppfSite} (hS : C.Contains S) (hU : C.Contains G.objects.left)
+    (hR : C.Contains G.arrows.left) (hP : C.Contains (Limits.pullback G.source G.target).left)
+    {X : Over S} (hX : C.Contains X.left) {p : X ⟶ G.objects} {U' : AlgebraicSpaces C S hS}
+    {g : U' ⟶ (G.realization C hS hU hR hP).objects}
+    {e : yoneda.obj (schemeSiteObject C hS hX) ≅ U'.obj}
+    (he : e.hom ≫ g.hom = yoneda.map (schemeSiteMap C hS hX hU p))
+    (hA : C.Contains (Limits.pullback p G.target).left)
+    (hB : C.Contains (Limits.pullback G.source p).left)
+    (hRA : C.Contains (restrictionArrows G p).left) {R' : GroupoidScheme.Restriction G p}
+    {P : GroupoidInAlgebraicSpaces.OpenFiniteSubgroupoid
+      (GroupoidInAlgebraicSpaces.restrict (G.realization C hS hU hR hP) g).groupoid}
+    {W : R'.groupoid.arrows.left.Opens} (hW : ∀ x, x ∈ W ↔ (eqToHom R'.arrows_eq).left.base x ∈
+      subgroupoidOpens G C hS hU hR hP hX p U' g e he hA hB hRA P)
+    (hYw : C.Contains (openOver R'.groupoid.arrows W).left)
+    (hb : arrowSection G C hS hU hR hP hX p U' g e he hA hB hRA
+      (Opposite.op (schemeSiteObject C hS hYw))
+      (openOverι R'.groupoid.arrows W ≫ eqToHom R'.arrows_eq) ∈
+      P.arrows.obj (Opposite.op (schemeSiteObject C hS hYw)))
+    (hs : ((openOverι R'.groupoid.arrows W ≫ R'.groupoid.inverse) ≫
+      eqToHom R'.arrows_eq) ≫ AlgebraicGeometry.restrictionSource G p =
+      (openOverι R'.groupoid.arrows W ≫ eqToHom R'.arrows_eq) ≫
+      AlgebraicGeometry.restrictionTarget G p)
+    (ht : ((openOverι R'.groupoid.arrows W ≫ R'.groupoid.inverse) ≫
+      eqToHom R'.arrows_eq) ≫ AlgebraicGeometry.restrictionTarget G p =
+      (openOverι R'.groupoid.arrows W ≫ eqToHom R'.arrows_eq) ≫
+      AlgebraicGeometry.restrictionSource G p) :
+    ∀ (x : ↥(openOver R'.groupoid.arrows W).left),
+      (Over.Hom.left (openOverι R'.groupoid.arrows W ≫ R'.groupoid.inverse)) x ∈ W := by
+  have har : ((openOverι R'.groupoid.arrows W ≫ R'.groupoid.inverse) ≫
+        eqToHom R'.arrows_eq) ≫ AlgebraicGeometry.restrictionArrowsToArrows G p =
+      ((openOverι R'.groupoid.arrows W ≫ eqToHom R'.arrows_eq) ≫
+        AlgebraicGeometry.restrictionArrowsToArrows G p) ≫ G.inverse := by
+    simp only [Category.assoc, eqToHom_comp_restrictionArrowsToArrows G p R']
+    rw [AlgebraicGeometry.groupoidHom_map_inverse]
+  exact forall_mem_of_mem_arrows G C hS hU hR hP hX p U' g e he hA hB hRA R' P W hW hYw
+    (openOverι R'.groupoid.arrows W ≫ R'.groupoid.inverse)
+    (mem_arrows_of_inverse G C hS hU hR hP hX p U' g e he hA hB hRA P hYw
+      ((openOverι R'.groupoid.arrows W ≫ R'.groupoid.inverse) ≫ eqToHom R'.arrows_eq)
+      (openOverι R'.groupoid.arrows W ≫ eqToHom R'.arrows_eq) hs ht har hb)
+
 include he in
 /-- **The second condition: the open is stable under the inverse.**  The inverse of an arrow of
 the open, read as a generalized arrow of the chosen iterated fibre product, has the endpoints of
@@ -891,17 +1031,7 @@ theorem mem_inverse_subgroupoidOpens
     simp only [Category.assoc, eqToHom_comp_restrictionSource G p R',
       eqToHom_comp_restrictionTarget G p R']
     rw [← Category.assoc R'.groupoid.inverse R'.groupoid.target, R'.groupoid.target_inverse]
-  have har : ((openOverι R'.groupoid.arrows W ≫ R'.groupoid.inverse) ≫
-        eqToHom R'.arrows_eq) ≫ AlgebraicGeometry.restrictionArrowsToArrows G p =
-      ((openOverι R'.groupoid.arrows W ≫ eqToHom R'.arrows_eq) ≫
-        AlgebraicGeometry.restrictionArrowsToArrows G p) ≫ G.inverse := by
-    simp only [Category.assoc, eqToHom_comp_restrictionArrowsToArrows G p R']
-    rw [AlgebraicGeometry.groupoidHom_map_inverse]
-  exact forall_mem_of_mem_arrows G C hS hU hR hP hX p U' g e he hA hB hRA R' P W hW hYw
-    (openOverι R'.groupoid.arrows W ≫ R'.groupoid.inverse)
-    (mem_arrows_of_inverse G C hS hU hR hP hX p U' g e he hA hB hRA P hYw
-      ((openOverι R'.groupoid.arrows W ≫ R'.groupoid.inverse) ≫ eqToHom R'.arrows_eq)
-      (openOverι R'.groupoid.arrows W ≫ eqToHom R'.arrows_eq) hs ht har hb)
+  exact mem_inverse_subgroupoidOpens_aux hS hU hR hP hX he hA hB hRA hW hYw hb hs ht
 
 include he in
 /-- **The third condition: the open is stable under the composition of its own composable

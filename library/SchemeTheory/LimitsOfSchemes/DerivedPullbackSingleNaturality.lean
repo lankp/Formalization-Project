@@ -48,16 +48,6 @@ homotopy-category single functor, and `β` the identification `α` at `X`.  So t
 formal consequence of theirs, and `app_comp_naturality` is that consequence with the four
 transformations arbitrary.
 
-Stating it that way is not only tidier: at the concrete spelling
-`SheafOfModules (structureSheafRing _)` the rewrites that chain the four naturality squares run
-into the same deterministic `isDefEq` timeout that
-`DCAG.AlgebraicGeometry.TopDegreeBaseChange.homologyDerivedPullbackSingleMap_eq` records for
-distributing `H^d` over the same composite — a cost, not a wall, and one that disappears when the
-categories are abstract.  Instantiating the abstract lemma is then a single term.  The
-naturality itself is
-`DCAG.AlgebraicGeometry.TopDegreeBaseChange.derivedToOrdinaryPullbackSingle_naturality`, in
-`SchemeTheory.LimitsOfSchemes.TopDegreeTensorNaturality`.
-
 *The degree-`d` statement.*  Passing to `H^d` needs only that
 `DCAG.AlgebraicGeometry.TopDegreeBaseChange.homologySingleIso` is the component of a natural
 isomorphism, which is `...homologySingleIso_hom`: it is

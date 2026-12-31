@@ -88,8 +88,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-set_option synthInstance.maxHeartbeats 400000 in
--- scoped from the former file-wide `synthInstance.maxHeartbeats 400000` of this file
 private theorem yoneda_subfunctor_lift_iff
     {C : Type*} [Category C] {F : Cᵒᵖ ⥤ Type u} (Z : Subfunctor F)
     (U : C) (α : yoneda.obj U ⟶ F) :
@@ -102,8 +100,6 @@ private theorem yoneda_subfunctor_lift_iff
     have h' : Subfunctor.range α ≤ Z := by simpa [Subfunctor.range_eq_ofSection] using h
     exact ⟨Subfunctor.lift α h', Subfunctor.lift_ι α h'⟩
 
-set_option synthInstance.maxHeartbeats 400000 in
--- scoped from the former file-wide `synthInstance.maxHeartbeats 400000` of this file
 /-- A finite open pair contains the section induced by `σ`. -/
 public def ContainsSection
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -115,8 +111,38 @@ public def ContainsSection
       pullback.lift (𝟙 T.obj) (p.toBase.hom ≫ σ.hom) (by
         simp only [Category.id_comp, Category.assoc, hσ, Category.comp_id])
 
-set_option synthInstance.maxHeartbeats 400000 in
--- scoped from the former file-wide `synthInstance.maxHeartbeats 400000` of this file
+section Graph
+
+variable {C : Type*} [Category* C] [HasPullbacks C] {T T' X Y U V : C} {b : T ⟶ Y} {b' : T' ⟶ Y}
+  {f : X ⟶ Y} {σ : Y ⟶ X} {k : T' ⟶ T} {i : U ⟶ pullback b f} {i' : V ⟶ pullback b' f} {j : V ⟶ U}
+
+/-- Let `V` over `T'` be the base change of `U` along `k`. A morphism `l : T' ⟶ V` over the graph of
+a section over `T'` gives one to `U` over the graph over `T`. -/
+private theorem comp_graph_of_comp_graph (hσ : σ ≫ f = 𝟙 Y) (hb : b' = k ≫ b)
+    (hw : i' ≫ pullback.fst b' f ≫ k = j ≫ i ≫ pullback.fst b f)
+    (hX : j ≫ i ≫ pullback.snd b f = i' ≫ pullback.snd b' f) {l : T' ⟶ V}
+    (hl : l ≫ i' = pullback.lift (𝟙 T') (b' ≫ σ) (by simp [hσ])) :
+    (l ≫ j) ≫ i = k ≫ pullback.lift (𝟙 T) (b ≫ σ) (by simp [hσ]) := by
+  apply pullback.hom_ext
+  · rw [Category.assoc, Category.assoc, ← hw, reassoc_of% hl, pullback.lift_fst_assoc,
+      Category.assoc, pullback.lift_fst, Category.id_comp, Category.comp_id]
+  · rw [Category.assoc, Category.assoc, hX, reassoc_of% hl, pullback.lift_snd, Category.assoc,
+      pullback.lift_snd, hb, Category.assoc]
+
+/-- The converse of `comp_graph_of_comp_graph`, for a morphism `l` over `T'`. -/
+private theorem graph_of_comp_graph (hσ : σ ≫ f = 𝟙 Y) (hb : b' = k ≫ b)
+    (hX : j ≫ i ≫ pullback.snd b f = i' ≫ pullback.snd b' f) {l : T' ⟶ V}
+    (hfst : l ≫ i' ≫ pullback.fst b' f = 𝟙 T')
+    (hl : (l ≫ j) ≫ i = k ≫ pullback.lift (𝟙 T) (b ≫ σ) (by simp [hσ])) :
+    l ≫ i' = pullback.lift (𝟙 T') (b' ≫ σ) (by simp [hσ]) := by
+  apply pullback.hom_ext
+  · rw [Category.assoc, hfst, pullback.lift_fst]
+  · have h := congrArg (· ≫ pullback.snd b f) hl
+    simp only [Category.assoc, pullback.lift_snd] at h
+    rw [Category.assoc, ← hX, h, pullback.lift_snd, hb, Category.assoc]
+
+end Graph
+
 /-- Containing the section after restriction is equivalent to factorization of the
 restricted section through the original finite open subspace. -/
 public theorem containsSection_restrict_iff_factor
@@ -134,81 +160,18 @@ public theorem containsSection_restrict_iff_factor
             (𝟙 (schemeSpace T).obj)
             ((P.sections T x).toBase.hom ≫ σ.hom) (by
               simp only [Category.assoc, hσ, Category.id_comp, Category.comp_id]) := by
-  classical
-  let p := P.sections T x
-  let q := P.sections T' (P.toFunctor.map h.op x)
   obtain ⟨hbase, j, hpb, hX⟩ := P.map_isBaseChange h x
-  let hmap := (schemeSpaceMap h).hom
-  have hbase' : q.toBase.hom = hmap ≫ p.toBase.hom := hbase
-  have hpbw : q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom ≫ hmap =
-      j ≫ p.subspace.ι ≫ pullback.fst p.toBase.hom f.hom := hpb.w
-  let sP := pullback.lift (f := p.toBase.hom) (g := f.hom)
-    (𝟙 (schemeSpace T).obj) (p.toBase.hom ≫ σ.hom)
-    (by simp only [Category.id_comp, Category.assoc, hσ, Category.comp_id])
-  let sQ := pullback.lift (f := q.toBase.hom) (g := f.hom)
-    (𝟙 (schemeSpace T').obj) (q.toBase.hom ≫ σ.hom)
-    (by simp only [Category.id_comp, Category.assoc, hσ, Category.comp_id])
-  have hsPfst : sP ≫ pullback.fst p.toBase.hom f.hom =
-      𝟙 (schemeSpace T).obj := pullback.lift_fst _ _ _
-  have hsPsnd : sP ≫ pullback.snd p.toBase.hom f.hom =
-      p.toBase.hom ≫ σ.hom := pullback.lift_snd _ _ _
-  have hsQfst : sQ ≫ pullback.fst q.toBase.hom f.hom =
-      𝟙 (schemeSpace T').obj := pullback.lift_fst _ _ _
-  have hsQsnd : sQ ≫ pullback.snd q.toBase.hom f.hom =
-      q.toBase.hom ≫ σ.hom := pullback.lift_snd _ _ _
   constructor
   · rintro ⟨l, hl⟩
-    refine ⟨l ≫ j, ?_⟩
-    apply pullback.hom_ext
-    · calc
-        (l ≫ j) ≫ p.subspace.ι ≫ pullback.fst p.toBase.hom f.hom
-            = l ≫ (q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom) ≫
-                hmap := by simpa [Category.assoc] using congrArg (fun k => l ≫ k) hpbw.symm
-        _ = hmap := by
-          change l ≫ q.subspace.ι = sQ at hl
-          simpa only [← Category.assoc, hsQfst, Category.id_comp] using
-            congrArg (fun k => k ≫ pullback.fst q.toBase.hom f.hom ≫ hmap) hl
-        _ = hmap ≫ sP ≫ pullback.fst p.toBase.hom f.hom := by rw [hsPfst, Category.comp_id]
-    · calc
-        (l ≫ j) ≫ p.subspace.ι ≫ pullback.snd p.toBase.hom f.hom
-            = l ≫ (q.subspace.ι ≫ pullback.snd q.toBase.hom f.hom) := by
-                simpa [Category.assoc] using congrArg (fun k => l ≫ k) hX
-        _ = sQ ≫ pullback.snd q.toBase.hom f.hom :=
-              congrArg (fun k => k ≫ pullback.snd q.toBase.hom f.hom) hl
-        _ = hmap ≫ sP ≫ pullback.snd p.toBase.hom f.hom := by
-              rw [hsQsnd, hbase', Category.assoc, hsPsnd]
+    exact ⟨l ≫ j, comp_graph_of_comp_graph hσ hbase hpb.w hX hl⟩
   · rintro ⟨l, hl⟩
-    have hfirst : 𝟙 (schemeSpace T').obj ≫ hmap =
-        l ≫ p.subspace.ι ≫ pullback.fst p.toBase.hom f.hom := by
-      have hh := congrArg (fun k => k ≫ pullback.fst p.toBase.hom f.hom) hl.symm
-      change hmap ≫ sP ≫ pullback.fst p.toBase.hom f.hom =
-        l ≫ p.subspace.ι ≫ pullback.fst p.toBase.hom f.hom at hh
-      simpa only [Category.id_comp, ← Category.assoc, hsPfst, Category.comp_id] using hh
-    let l' := hpb.lift (𝟙 (schemeSpace T').obj) l hfirst
-    refine ⟨l', ?_⟩
-    apply pullback.hom_ext
-    · calc
-        l' ≫ q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom =
-            𝟙 (schemeSpace T').obj :=
-              hpb.lift_fst (𝟙 (schemeSpace T').obj) l hfirst
-        _ = sQ ≫ pullback.fst q.toBase.hom f.hom := by rw [hsQfst]
-    · have h₂ := hpb.lift_snd (𝟙 (schemeSpace T').obj) l hfirst
-      have hsnd := congrArg (fun k => k ≫ pullback.snd p.toBase.hom f.hom) hl
-      calc
-        l' ≫ q.subspace.ι ≫ pullback.snd q.toBase.hom f.hom
-            = l' ≫ j ≫ p.subspace.ι ≫ pullback.snd p.toBase.hom f.hom := by
-                simpa only [Category.assoc] using congrArg (fun k => l' ≫ k) hX.symm
-        _ = l ≫ p.subspace.ι ≫ pullback.snd p.toBase.hom f.hom := by
-              simpa [Category.assoc] using congrArg
-                (fun k => k ≫ p.subspace.ι ≫ pullback.snd p.toBase.hom f.hom) h₂
-        _ = hmap ≫ sP ≫ pullback.snd p.toBase.hom f.hom := by
-              simpa only [Category.assoc] using hsnd
-        _ = hmap ≫ (p.toBase.hom ≫ σ.hom) := by rw [hsPsnd]
-        _ = q.toBase.hom ≫ σ.hom := by rw [hbase', Category.assoc]
-        _ = sQ ≫ pullback.snd q.toBase.hom f.hom := hsQsnd.symm
+    have hfirst : 𝟙 (schemeSpace T').obj ≫ (schemeSpaceMap h).hom =
+        l ≫ (P.sections T x).subspace.ι ≫
+          pullback.fst (P.sections T x).toBase.hom f.hom := by
+      rw [reassoc_of% hl, pullback.lift_fst, Category.id_comp, Category.comp_id]
+    refine ⟨hpb.lift _ l hfirst, graph_of_comp_graph hσ hbase hX (hpb.lift_fst _ l hfirst) ?_⟩
+    exact (congrArg (· ≫ (P.sections T x).subspace.ι) (hpb.lift_snd _ l hfirst)).trans hl
 
-set_option synthInstance.maxHeartbeats 400000 in
--- scoped from the former file-wide `synthInstance.maxHeartbeats 400000` of this file
 /-- The finite-part functor with the condition that its open subspace contains
 the given section. The pointwise equivalence fixes the subfunctor uniquely. -/
 public structure FinitePartWithSection
@@ -225,8 +188,6 @@ public structure FinitePartWithSection
       ContainsSection B S hS f σ hσ
         ((Space.finiteOpenSubspacePresheaf B S hS f).sections T p)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- scoped from the former file-wide `synthInstance.maxHeartbeats 400000` of this file
 /-- The canonical transformation from finite open pairs containing a section
 to all finite open pairs, with its pointwise characterization. -/
 @[stacks 04RR "the transformation"]
@@ -246,8 +207,6 @@ public noncomputable def finitePartWithSection
   · intro T x
     rfl
 
-set_option synthInstance.maxHeartbeats 400000 in
--- scoped from the former file-wide `synthInstance.maxHeartbeats 400000` of this file
 private theorem preimage_finitePartWithSection
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicGeometry.AlgebraicSpaces B S hS}
@@ -291,8 +250,6 @@ private theorem preimage_finitePartWithSection
       yoneda_subfunctor_lift_iff p.subspace V.unop _
     _ ↔ s.app V z ∈ p.subspace.obj V := by rw [heval]
 
-set_option synthInstance.maxHeartbeats 400000 in
--- scoped from the former file-wide `synthInstance.maxHeartbeats 400000` of this file
 private theorem presheaf_ι_of_preimage
     {C : Type (u + 1)} [Category.{u} C] {F : Cᵒᵖ ⥤ Type u}
     (Q : MorphismProperty C) [Q.RespectsIso] [Q.presheaf.IsStableUnderBaseChange]
@@ -308,8 +265,6 @@ private theorem presheaf_ι_of_preimage
   exact ⟨(h U g).1.pullback idU, i ≫ H.fromPreimage g, j,
     hpb.paste_horiz (Subfunctor.isPullback_preimage g H), (h U g).2 idU i j hpb⟩
 
-set_option synthInstance.maxHeartbeats 400000 in
--- scoped from the former file-wide `synthInstance.maxHeartbeats 400000` of this file
 private theorem finitePartWithSection_property
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicGeometry.AlgebraicSpaces B S hS}
@@ -330,8 +285,6 @@ private theorem finitePartWithSection_property
   rw [preimage_finitePartWithSection B S hS f σ hσ U g]
   exact Q.presheaf.of_isPullback (Subfunctor.isPullback_preimage s p.subspace) (hp U p)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- scoped from the former file-wide `synthInstance.maxHeartbeats 400000` of this file
 /-- The transformation is representable by open immersions. -/
 @[stacks 04RR "part (1)"]
 public theorem isOpenImmersion_finitePartWithSection
@@ -346,8 +299,6 @@ public theorem isOpenImmersion_finitePartWithSection
   have : Q.presheaf.IsStableUnderBaseChange := MorphismProperty.relative_isStableUnderBaseChange Q
   exact finitePartWithSection_property B S hS f σ hσ Q (fun _ p => p.isOpen.2)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- scoped from the former file-wide `synthInstance.maxHeartbeats 400000` of this file
 /-- If the finite-part functor is an algebraic space, the section-containing
 subfunctor is an open algebraic subspace of it. -/
 @[stacks 04RR "part (3)"]
@@ -363,8 +314,6 @@ public theorem isOpenSubspace_finitePartWithSection
     (isOpenImmersion_finitePartWithSection B S hS f σ hσ).1 hfin,
     isOpenImmersion_finitePartWithSection B S hS f σ hσ⟩
 
-set_option synthInstance.maxHeartbeats 400000 in
--- scoped from the former file-wide `synthInstance.maxHeartbeats 400000` of this file
 /-- A scheme representing the finite-part functor contains the
 section-containing functor as a compatible open subscheme. -/
 @[stacks 04RR "part (4)"]

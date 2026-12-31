@@ -197,6 +197,23 @@ def representedGlobalSectionsIsoAlong
       exact ULift.ext (PresheafOfModules.naturality_apply φ.val
         (representedTopToIdChartAlong B S hS U).op (s.eval (op (idChart B S hS U)))).symm)
 
+/-- Let `E` be an equivalence, `T` a left exact functor and `G` an exact one. Then `G Rⁿ T (E X)` is
+the `n`-th right derived functor of `G ∘ T ∘ E` at `X`. -/
+def rightDerivedObjIsoOfEquivalence {C D M N : Type*} [Category C] [Category D] [Category M]
+    [Category N] [Abelian C] [Abelian D] [Abelian M] [Abelian N] [HasInjectiveResolutions C]
+    [EnoughInjectives D] (E : C ≌ D) [E.functor.Additive] (T : D ⥤ M) [hT : T.Additive]
+    [hT' : PreservesFiniteLimits T] (G : M ⥤ N) [G.Additive] [PreservesFiniteLimits G]
+    [PreservesFiniteColimits G] (X : C) (n : ℕ) :
+    G.obj ((T.rightDerived n).obj (E.functor.obj X)) ≅
+      ((E.functor ⋙ T ⋙ G).rightDerived n).obj X :=
+  have := Functor.preservesHomologyOfExact G
+  (DCAG.Cohomology.ModuleComparison.rightDerivedCompIso T G (T ⋙ G) (Iso.refl _) n).app _ ≪≫
+    (DCAG.RightDerivedComp.objIsoOfAcyclicImage E.functor (T ⋙ G)
+      (fun p hp ↦ Functor.isZero_rightDerived_of_exact E.functor _ p hp)
+      (fun Y _ ↦
+        have := Injective.injective_of_adjoint E.symm.toAdjunction Y
+        DCAG.RightDerivedComp.acyclic_of_injective _ _) n).symm
+
 /-- For a quasi-coherent `𝓕` on `T`, the isomorphism of `A`-modules of `Hⁿ(T, 𝓕)` with the
 cohomology of the module of `𝓕` on the algebraic space of `T`. -/
 def representedCohomologyAssociatedModuleIsoAlong
@@ -225,76 +242,29 @@ def representedCohomologyAssociatedModuleIsoAlong
   have : EnoughInjectives (SheafOfModules.{u} (representedSchemeStructureSheaf B S hS U)) :=
     _root_.AlgebraicGeometry.SmallEtale.enoughInjectives_sheafOfModules_structureSheaf
       (associatedBigEtaleSite B) _ U.left.property
-  have : HasInjectiveResolutions
-      (SheafOfModules.{u} (representedSchemeStructureSheaf B S hS U)) :=
+  have : HasInjectiveResolutions (SheafOfModules.{u} (representedSchemeStructureSheaf B S hS U)) :=
     ⟨fun _ ↦ inferInstance⟩
-  let E := representedSmallEtaleModuleEquivalence B S hS U
-  have : (ModuleCat.restrictScalars.{u + 1} ψ).PreservesHomology :=
-    Functor.preservesHomologyOfExact _
-  have : (ModuleCat.uliftFunctor.{u + 1} A).PreservesHomology :=
-    Functor.preservesHomologyOfExact _
-  have : ((DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-      (representedStructureRingSheaf B S hS U)) ⋙ (ModuleCat.restrictScalars.{u + 1}
-          (ψ))).Additive := ⟨by intros; ext; rfl⟩
-  have : (ModuleCat.restrictScalars.{u + 1} (ψ)).Additive :=
+  have := Functor.preservesHomologyOfExact (ModuleCat.uliftFunctor.{u + 1, u} A)
+  have : (ModuleCat.restrictScalars.{u + 1} ψ).Additive := ⟨by intros; ext; rfl⟩
+  have : (DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
+      (representedStructureRingSheaf B S hS U) ⋙ ModuleCat.restrictScalars.{u + 1} ψ).Additive :=
     ⟨by intros; ext; rfl⟩
-  have hΓ : PreservesFiniteLimits
-      (DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-          (representedStructureRingSheaf B S hS U)) :=
-    preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS
-      (yoneda.obj U) (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U)
-  have hR : PreservesFiniteLimits (ModuleCat.restrictScalars.{u + 1} (ψ)) :=
-    DCAG.PseudoCoherence.restrictScalars_preservesFiniteLimits _
-  have : PreservesFiniteLimits
-      ((DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-          (representedStructureRingSheaf B S hS U)) ⋙
-              (ModuleCat.restrictScalars.{u + 1} ψ)) :=
-    @comp_preservesFiniteLimits _ _ _ _ _ _ _ _ hΓ hR
   have : (_root_.AlgebraicGeometry.SmallEtale.restrictModuleOfSheaf (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj U) U.left.property).Additive := ⟨rfl⟩
-  have : E.functor.Additive := ⟨rfl⟩
-  have hA' : ∀ p, 0 < p → IsZero ((E.functor.rightDerived p).obj
-      ((_root_.AlgebraicGeometry.SmallEtale.associatedModuleOfSheaf (associatedBigEtaleSite B)
-        ((BigFppfOver.toScheme B S hS).obj U) U.left.property).obj F)) :=
-    fun p hp ↦ Functor.isZero_rightDerived_of_exact E.functor _ p hp
-  have hGT : ∀ Y : SheafOfModules.{u} (representedSchemeStructureSheaf B S hS U),
-      Injective Y → DCAG.RightDerivedComp.acyclic
-          ((DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-              (representedStructureRingSheaf B S hS U)) ⋙
-                  (ModuleCat.restrictScalars.{u + 1} (ψ)))
-                          (E.functor.obj Y) := fun Y _ ↦
-    have := Injective.injective_of_adjoint E.symm.toAdjunction Y
-    DCAG.RightDerivedComp.acyclic_of_injective _ _
-  exact ((@DCAG.Cohomology.ModuleComparison.rightDerivedCompIso _ _ _ _ _ _ _ _ _ _
-      (DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-          (representedStructureRingSheaf B S hS U)) (ModuleCat.restrictScalars.{u + 1}
-              (ψ))
-      ((DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-          (representedStructureRingSheaf B S hS U)) ⋙
-              (ModuleCat.restrictScalars.{u + 1} (ψ))) _
-                      ⟨by intros; ext; rfl⟩ _
-      (@Functor.preservesHomologyOfExact _ _ _ _ _ _ (ModuleCat.restrictScalars.{u + 1}
-          (ψ)) _ hR
-        (DCAG.PseudoCoherence.restrictScalars_preservesFiniteColimits _))
-      (Iso.refl _) n).app _) ≪≫
-    (DCAG.RightDerivedComp.objIsoOfAcyclicImage E.functor
-        ((DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-            (representedStructureRingSheaf B S hS U)) ⋙
-                (ModuleCat.restrictScalars.{u + 1} (ψ))) hA' hGT n).symm ≪≫
-    (Functor.rightDerivedIsoOfNatIso
-      (representedGlobalSectionsIsoAlong B S hS U A ψ ρ hψρ) n).app _ ≪≫
+  have : (representedSmallEtaleModuleEquivalence B S hS U).functor.Additive := ⟨rfl⟩
+  exact rightDerivedObjIsoOfEquivalence (representedSmallEtaleModuleEquivalence B S hS U) _
+      (hT := ⟨by intros; ext; rfl⟩)
+      (hT' := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS
+        (yoneda.obj U) (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U)) _ _ n ≪≫
+    (Functor.rightDerivedIsoOfNatIso (representedGlobalSectionsIsoAlong _ _ _ _ A _ _ hψρ) n).app
+      _ ≪≫
     ((DCAG.Cohomology.ModuleComparison.rightDerivedCompIso
-        ((_root_.AlgebraicGeometry.SmallEtale.restrictModuleOfSheaf (associatedBigEtaleSite B)
-            ((BigFppfOver.toScheme B S hS).obj U) U.left.property) ⋙
-                (zariskiSectionsOver ((BigFppfOver.toScheme B S hS).obj U)
-                    (ρ))) (ModuleCat.uliftFunctor.{u + 1} A)
-      ((_root_.AlgebraicGeometry.SmallEtale.restrictModuleOfSheaf (associatedBigEtaleSite B)
-          ((BigFppfOver.toScheme B S hS).obj U) U.left.property) ⋙
-              (zariskiSectionsOver ((BigFppfOver.toScheme B S hS).obj U)
-                  (ρ)) ⋙ (ModuleCat.uliftFunctor.{u + 1} A))
-                      (Functor.associator _ _ _) n).app _).symm ≪≫
+      (_root_.AlgebraicGeometry.SmallEtale.restrictModuleOfSheaf (associatedBigEtaleSite B)
+        ((BigFppfOver.toScheme B S hS).obj U) U.left.property ⋙
+          zariskiSectionsOver _ ρ) (ModuleCat.uliftFunctor.{u + 1} A) _
+            (Functor.associator _ _ _) n).app _).symm ≪≫
     (ModuleCat.uliftFunctor.{u + 1} A).mapIso
-        (_root_.AlgebraicGeometry.SmallEtale.rightDerivedRestrictModuleCompAssociatedModuleIso
-      (associatedBigEtaleSite B) _ U.left.property (ρ) F hF n)
+      (_root_.AlgebraicGeometry.SmallEtale.rightDerivedRestrictModuleCompAssociatedModuleIso
+        (associatedBigEtaleSite B) _ U.left.property ρ F hF n)
 
 end AlgebraicGeometry.Space

@@ -71,7 +71,6 @@ open DCAG.BaseChange DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {C P W : AlgebraicSpaces B S hS}
@@ -205,7 +204,8 @@ theorem map_tensorRightUnitor_inv_comp_sectionEval (F : D B S hS C) :
   rw [sectionEval, NatTrans.comp_app, spanTransformMap_app, sectionTrans_app]
   have hk := structureUnit_projectionFormulaMap Δ ((pull p).obj F)
   rw [← unitTensorPullIso_hom_app Δ ((pull p).obj F)] at hk
-  have h := congrArg (fun t ↦ (push q).map t ≫ (sectionStep₃ Δ p q hp hq).hom.app F) hk
+  have h := congrArg (fun t ↦ (push q).map t ≫ (pullPushTensorStructureIso Δ p q hp hq).hom.app F)
+    hk
   simp only [Functor.map_comp, Category.assoc] at h
   -- the unit is natural, and the unit laws of `⊗^L` cancel
   have hn := (pullPushAdj Δ).unit.naturality ((tensorRightUnitor W).inv.app ((pull p).obj F))

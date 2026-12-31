@@ -9,7 +9,6 @@ module
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SectionsColimitDescent
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.RingTheory.Etale.Finite
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Elementwise filtered colimits of commutative rings

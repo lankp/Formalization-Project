@@ -265,7 +265,7 @@ theorem ker_residueTwo : RingHom.ker residueTwo = primeTwo := by
 theorem residueTwo_surjective : Function.Surjective residueTwo := ZMod.ringHom_surjective _
 
 /-- The ideal `(2, 1 + √-3)` is maximal. -/
-instance isMaximal_primeTwo : primeTwo.IsMaximal :=
+instance instIsMaximalPrimeTwo : primeTwo.IsMaximal :=
   ker_residueTwo ▸ RingHom.ker_isMaximal_of_surjective _ residueTwo_surjective
 
 /-- **Example 8.5** (`ex:arithmetic_conic_bundle`), the residue field at `𝔭₂`. The residue field of
@@ -286,7 +286,7 @@ $2$." -/
 @[paper Lan26g "ex:arithmetic_conic_bundle" "(prime over 2)"]
 theorem eq_primeTwo_of_two_mem {p : Ideal (ℤ√(-3))} [hp : p.IsPrime] (h : (2 : ℤ√(-3)) ∈ p) :
     p = primeTwo := by
-  refine (isMaximal_primeTwo.eq_of_le hp.ne_top (primeTwo_le_iff.2 ⟨h, ?_⟩)).symm
+  refine (instIsMaximalPrimeTwo.eq_of_le hp.ne_top (primeTwo_le_iff.2 ⟨h, ?_⟩)).symm
   refine hp.mem_of_pow_mem 2 ?_
   rw [show (⟨1, 1⟩ : ℤ√(-3)) ^ 2 = 2 * ⟨-1, 1⟩ by ext <;> simp [pow_two]]
   exact Ideal.mul_mem_right _ _ h

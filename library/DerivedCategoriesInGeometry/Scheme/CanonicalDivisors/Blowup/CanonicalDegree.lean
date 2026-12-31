@@ -64,7 +64,6 @@ import Preliminaries.DerivedCategories.DerivedCategory.KGroup
 import Preliminaries.DerivedCategories.Resolution.ProjectiveDimensionTruncation
 import Preliminaries.DerivedCategories.SingleUniqueness
 import Preliminaries.DerivedCategories.TricomplexRotation
-import Preliminaries.ModulesOnSites.Sheaf.EtaSheafFunctor
 import Preliminaries.ModulesOnSites.Sheaf.FreeSectionsTuples
 import Preliminaries.ModulesOnSites.Sheaf.TensorPowerRestrictOpen
 import Preliminaries.MoreOnAlgebra.AffineBlowup.RegularLocalRing

@@ -9,6 +9,7 @@ module
 public import SchemeTheory.MorphismsOfSchemes.AmpleChartsOverBase.Basic
 public import SchemeTheory.MorphismsOfSchemes.ChartDegreeEqualisation.Basic
 public import SchemeTheory.MorphismsOfSchemes.ChartDictionary.Basic
+public import SchemeTheory.Schemes.Schemes.ZariskiAndSeparation.IntersectionGeneration
 
 /-!
 # Some power of an ample module gives an immersion into projective space
@@ -32,6 +33,7 @@ numerators of generators of the rings of the charts.
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
+open DCAG.ModuleSectionExtension (resR)
 open DCAG.Ample DCAG.ProjectiveFromSections
 
 universe u
@@ -81,29 +83,21 @@ section Restriction
 variable {X : Scheme.{u}}
 
 /-- Two successive restrictions of a function are one restriction. -/
-theorem resO_resO {W₁ W₂ W₃ : X.Opens} (h₁₂ : W₂ ≤ W₁) (h₂₃ : W₃ ≤ W₂) (a : Γ(X, W₁)) :
-    resO h₂₃ (resO h₁₂ a) = resO (h₂₃.trans h₁₂) a := by
+theorem resR_resR {W₁ W₂ W₃ : X.Opens} (h₁₂ : W₂ ≤ W₁) (h₂₃ : W₃ ≤ W₂) (a : Γ(X, W₁)) :
+    resR h₂₃ (resR h₁₂ a) = resR (h₂₃.trans h₁₂) a := by
   change (X.presheaf.map (homOfLE h₂₃).op).hom ((X.presheaf.map (homOfLE h₁₂).op).hom a) = _
   rw [← CommRingCat.comp_apply, ← X.presheaf.map_comp]
   exact congrArg (fun q ↦ (X.presheaf.map q).hom a) (Subsingleton.elim _ _)
 
 /-- The restriction of a function to its own domain is the function. -/
-theorem resO_self {W : X.Opens} (h : W ≤ W) (a : Γ(X, W)) : resO h a = a := by
-  simp [resO]
+theorem resR_self {W : X.Opens} (h : W ≤ W) (a : Γ(X, W)) : resR h a = a := by
+  simp [resR]
 
 /-- The restriction of functions between equal opens is surjective. -/
-theorem surjective_resO_of_eq {W W' : X.Opens} (h : W = W') (h' : W ≤ W') :
-    Function.Surjective fun a : Γ(X, W') ↦ resO h' a := by
+theorem surjective_resR_of_eq {W W' : X.Opens} (h : W = W') (h' : W ≤ W') :
+    Function.Surjective fun a : Γ(X, W') ↦ resR h' a := by
   subst h
-  exact fun a ↦ ⟨a, resO_self h' a⟩
-
-/-- The restriction of functions as a ring homomorphism. -/
-def resOHom {W W' : X.Opens} (h : W' ≤ W) : Γ(X, W) →+* Γ(X, W') :=
-  (X.presheaf.map (homOfLE h).op).hom
-
-/-- The value of `resOHom h` at a function is its restriction. -/
-@[simp] theorem resOHom_apply {W W' : X.Opens} (h : W' ≤ W) (a : Γ(X, W)) :
-    resOHom h a = resO h a := rfl
+  exact fun a ↦ ⟨a, resR_self h' a⟩
 
 end Restriction
 
@@ -117,7 +111,7 @@ variable {X : Scheme.{u}} {L : X.Modules} [DCAG.Ample.IsInvertibleModule X L]
 ratios of `s`. -/
 theorem ratio_reindex {ι ι' : Type*} (s : ι → Γ(L, ⊤)) (s' : ι' → Γ(L, ⊤)) (φ : ι → ι')
     (hφ : ∀ i, s' (φ i) = s i) (i k : ι) :
-    ratio s' (φ i) (φ k) = resO (le_of_eq (congrArg (nvOpen L) (hφ i))) (ratio s i k) := by
+    ratio s' (φ i) (φ k) = resR (le_of_eq (congrArg (nvOpen L) (hφ i))) (ratio s i k) := by
   have hle := le_of_eq (congrArg (nvOpen L) (hφ i))
   refine (eq_div (s' (φ i)) le_rfl ?_).symm
   have h := resO_ratio_smul s hle k
@@ -125,7 +119,7 @@ theorem ratio_reindex {ι ι' : Type*} (s : ι → Γ(L, ⊤)) (s' : ι' → Γ(
     congrArg _ (hφ i)
   have e₂ : resT (nvCover s' (φ i)) (s' (φ k)) = resT (nvCover s' (φ i)) (s k) :=
     congrArg _ (hφ k)
-  exact (congrArg (fun z ↦ resO hle (ratio s i k) • z) e₁).trans (h.trans e₂.symm)
+  exact (congrArg (fun z ↦ resR hle (ratio s i k) • z) e₁).trans (h.trans e₂.symm)
 
 /-- If `s' ∘ φ = s`, the nonvanishing open of `s'` at `φ i` is that of `s` at `i`. -/
 theorem nvCover_reindex {ι ι' : Type*} (s : ι → Γ(L, ⊤)) (s' : ι' → Γ(L, ⊤)) (φ : ι → ι')
@@ -209,12 +203,12 @@ theorem forall_mem_closure_chart {U W : X.Opens} (hWU : W = U) {V : S.Opens}
     (hleU : U ≤ f ⁻¹ᵁ V) (hleW : W ≤ f ⁻¹ᵁ V) {t : Set Γ(X, U)}
     (ht : ∀ y : Γ(X, U), y ∈ Subring.closure
       (Set.range (fun r ↦ (f.appLE V U hleU).hom r) ∪ t))
-    {T : Set Γ(X, W)} (hT : resO hWU.le '' t ⊆ T) (y : Γ(X, W)) :
+    {T : Set Γ(X, W)} (hT : resR hWU.le '' t ⊆ T) (y : Γ(X, W)) :
     y ∈ Subring.closure (Set.range (fun r ↦ (f.appLE V W hleW).hom r) ∪ T) := by
-  have hcomp : (resOHom hWU.le).comp (f.appLE V U hleU).hom = (f.appLE V W hleW).hom :=
+  have hcomp : (sectionsRestrict hWU.le).comp (f.appLE V U hleU).hom = (f.appLE V W hleW).hom :=
     congrArg CommRingCat.Hom.hom (Scheme.Hom.appLE_map f hleU (homOfLE hWU.le).op)
-  have h := forall_mem_closure_map (f.appLE V U hleU).hom (resOHom hWU.le)
-    (surjective_resO_of_eq hWU hWU.le) ht y
+  have h := forall_mem_closure_map (f.appLE V U hleU).hom (sectionsRestrict hWU.le)
+    (surjective_resR_of_eq hWU hWU.le) ht y
   rw [hcomp] at h
   exact Subring.closure_mono (Set.union_subset_union_right _ hT) h
 
@@ -267,7 +261,7 @@ private theorem exists_family_mem_closure (f : X ⟶ S) [LocallyOfFiniteType f] 
     (exists_mem_nvCover_of_generatesStalks s₀ hgen₀ x).imp fun i hi ↦ (hU i).ge hi
   obtain ⟨N₁, s₁, hnv, hN₁, -, hr⟩ :=
     DCAG.ChartDegreeEqualisation.exists_family_ratio_eq L hL hN₀ a (hcov ha)
-      fun i (j : {x : Γ(X, nvCover s₀ i) // x ∈ t i}) ↦ resO (ha i).le j.1
+      fun i (j : {x : Γ(X, nvCover s₀ i) // x ∈ t i}) ↦ resR (ha i).le j.1
   obtain ⟨n, s, φ, hφ, -⟩ := DCAG.AmpleChartsOverBase.exists_fin_family s₁
   have hW (i) : nvCover s (φ (Sum.inl i)) = nvCover s₀ i :=
     (nvCover_reindex s₁ s φ hφ (Sum.inl i)).trans ((hnv i).trans (ha i))
@@ -277,7 +271,7 @@ private theorem exists_family_mem_closure (f : X ⟶ S) [LocallyOfFiniteType f] 
   rintro z ⟨w, hw, rfl⟩
   refine ⟨φ (Sum.inr ⟨i, w, hw⟩), ?_⟩
   rw [ratio_reindex s₁ s φ hφ (Sum.inl i) (Sum.inr ⟨i, w, hw⟩), hr i ⟨w, hw⟩]
-  simp only [resO_resO]
+  simp only [resR_resR]
 
 /-- Let `ℒ` be ample on `X` and `f : X ⟶ S` locally of finite type. Some positive power of `ℒ` has
 generating sections whose morphism to `ℙⁿ_S` is an immersion. -/

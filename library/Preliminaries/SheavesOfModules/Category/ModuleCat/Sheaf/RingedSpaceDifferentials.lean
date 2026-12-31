@@ -180,13 +180,11 @@ along `f^♯`. -/
 noncomputable def pushforwardDerivation :
     SDerivation h
       ((RingedSpaceModuleAdjunction.modulePushforward f).obj (moduleOfDifferentials h')) where
-  d {U} := ((universalDerivation h').d
-      (X := .op ((Opens.map f.hom.base).obj U.unop))).comp
+  d {U} := ((universalDerivation h').d (X := .op ((Opens.map f.hom.base).obj U.unop))).comp
     ((f.hom.c.app U).hom).toAddMonoidHom
   d_mul {U} a b := by
-    refine Eq.trans (congrArg (fun z => (universalDerivation h').d z)
-      (map_mul (f.hom.c.app U).hom a b)) ?_
-    exact (universalDerivation h').d_mul _ _
+    exact Eq.trans (congrArg (fun z => (universalDerivation h').d z)
+      (map_mul (f.hom.c.app U).hom a b)) ((universalDerivation h').d_mul _ _)
   d_map {U V} i x := by
     have heq : (f.hom.c.app V).hom ((X.presheaf.map i).hom x)
         = ((f.hom.base _* X'.presheaf).map i).hom ((f.hom.c.app U).hom x) := by
@@ -195,8 +193,8 @@ noncomputable def pushforwardDerivation :
         (f.hom.c.naturality i)
       simp only [CommRingCat.hom_comp] at hnn
       exact hnn
-    refine Eq.trans (congrArg (fun z => (universalDerivation h').d z) heq) ?_
-    exact (universalDerivation h').d_map _ _
+    exact Eq.trans (congrArg (fun z => (universalDerivation h').d z) heq)
+      ((universalDerivation h').d_map _ _)
   d_app {U} a := by
     obtain ⟨ψ, hψ⟩ := exists_inverseImageComparison f h h' g hcomm
     have hsq : (inverseImageStructureMap h).hom ≫ (structureSheafMap f).hom
@@ -523,8 +521,7 @@ theorem moduleOfDifferentials_eq_zero_iff {h : X ⟶ S}
       (ψ.val.app U).hom ((universalDerivation h).d a) = 0 := by
   refine ⟨fun hψ U a => by rw [hψ]; rfl, fun e => moduleOfDifferentials_hom_ext ?_⟩
   intro U a
-  rw [e U a]
-  rfl
+  exact (e U a)
 
 /-- The universal derivation of `X` over `Y` annihilates every section of `𝒪_X` pulled back
 from `𝒪_Y`. -/
@@ -557,7 +554,7 @@ theorem toRelativeDifferentials_eq (f : X ⟶ Y) (g : Y ⟶ S) :
     Adjunction.homEquiv_unit, SheafOfModules.pullbackId,
     Adjunction.leftAdjointIdIso_inv_app]
   simp only [SheafOfModules.pushforwardId, Iso.refl_hom, NatTrans.id_app]
-  rfl
+  exact (Category.comp_id _).symm
 
 /-- The canonical map `Ω_{X/S} ⟶ Ω_{X/Y}` sends `d_{X/S} a` to `d_{X/Y} a`. -/
 theorem toRelativeDifferentials_val_app_d (f : X ⟶ Y) (g : Y ⟶ S)

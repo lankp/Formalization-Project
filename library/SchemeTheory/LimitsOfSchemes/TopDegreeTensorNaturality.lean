@@ -22,7 +22,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
 public import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
 public import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
 public import Preliminaries.ModulesOnSites.ToposThickening.PushforwardComparison.Basic
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
 public import Preliminaries.SitesAndSheaves.Localization.RingedSiteLocalization

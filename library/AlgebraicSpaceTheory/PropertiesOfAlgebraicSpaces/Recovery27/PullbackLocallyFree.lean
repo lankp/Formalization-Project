@@ -50,6 +50,40 @@ namespace AlgebraicGeometry.Grassmannian
 
 open Limits TopologicalSpace
 
+/-- The preimage functor on opens preserves 1-hypercovers. -/
+private theorem preservesOneHypercovers_opens_map {X Y : TopCat.{u}} (f : X ⟶ Y) :
+    (Opens.map f).PreservesOneHypercovers.{u}
+      (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X) :=
+  have : PreservesFiniteLimits (Opens.map f) := preservesFiniteLimits_of_flat _
+  Functor.PreservesOneHypercovers.of_coverPreserving (coverPreserving_opens_map f)
+
+/-- The functor `V ↦ f⁻¹(U ∩ V)` from the opens of `Y` to those of `f⁻¹(U)` is continuous. -/
+private theorem isContinuous_star_comp_post {X Y : TopCat.{u}} (f : X ⟶ Y) (U : Opens Y) :
+    (Over.star U ⋙ Over.post (Opens.map f)).IsContinuous (Opens.grothendieckTopology Y)
+      ((Opens.grothendieckTopology X).over ((Opens.map f).obj U)) :=
+  have : PreservesFiniteLimits (Opens.map f) := preservesFiniteLimits_of_flat _
+  have : (Opens.map f).PreservesOneHypercovers.{u} _ _ := preservesOneHypercovers_opens_map f
+  Functor.isContinuous_comp _ _ _ ((Opens.grothendieckTopology Y).over U) _
+
+/-- The functor `V ↦ f⁻¹(U) ∩ f⁻¹(V)` from the opens of `Y` to those of `f⁻¹(U)` is
+continuous. -/
+private theorem isContinuous_map_comp_star {X Y : TopCat.{u}} (f : X ⟶ Y) (U : Opens Y) :
+    (Opens.map f ⋙ Over.star ((Opens.map f).obj U)).IsContinuous (Opens.grothendieckTopology Y)
+      ((Opens.grothendieckTopology X).over ((Opens.map f).obj U)) :=
+  Functor.isContinuous_comp _ _ _ (Opens.grothendieckTopology X) _
+
+/-- A morphism `φ : S ⟶ f_*R` commutes with restriction from `V` to `U ∩ V`. -/
+private theorem app_comp_map_prodComparison {X Y : TopCat.{u}} (f : X ⟶ Y)
+    {S : Sheaf (Opens.grothendieckTopology Y) RingCat.{u}}
+    {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
+    (φ : S ⟶ ((Opens.map f).sheafPushforwardContinuous RingCat _ _).obj R)
+    (U : Opens Y) (V : (Opens Y)ᵒᵖ) :
+    φ.hom.app V ≫ R.obj.map prod.snd.op ≫
+        R.obj.map (prodComparison (Opens.map f) U V.unop).op =
+      S.obj.map prod.snd.op ≫ φ.hom.app _ := by
+  rw [← R.obj.map_comp, ← op_comp, prodComparison_snd]
+  exact (φ.hom.naturality prod.snd.op).symm
+
 /-- Over a fixed open `U` of the target, the pullback of sheaves of modules along `φ` is
 computed by a colimit-preserving functor between the slice sites which matches the unit
 objects. -/
@@ -67,10 +101,7 @@ public theorem exists_pullbackRestrictionData {X Y : TopCat.{u}} (f : X ⟶ Y)
         ((SheafOfModules.pullback φ).obj M).over ((Opens.map f).obj U)) := by
   let F := Opens.map f
   have : PreservesFiniteLimits F := preservesFiniteLimits_of_flat F
-  have : F.PreservesOneHypercovers.{u}
-      (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X) :=
-    Functor.PreservesOneHypercovers.of_coverPreserving
-      (coverPreserving_opens_map f)
+  have : F.PreservesOneHypercovers.{u} _ _ := preservesOneHypercovers_opens_map f
   let φU : S.over U ⟶
       ((Over.post F).sheafPushforwardContinuous RingCat
         ((Opens.grothendieckTopology Y).over U)
@@ -78,12 +109,8 @@ public theorem exists_pullbackRestrictionData {X Y : TopCat.{u}} (f : X ⟶ Y)
     ((Over.forget U).sheafPushforwardContinuous RingCat _ _).map φ
   let e : Over.star U ⋙ Over.post F ≅ F ⋙ Over.star (F.obj U) :=
     NatIso.ofComponents (fun V ↦ Over.isoMk (PreservesLimitPair.iso F U V))
-  have : (Over.star U ⋙ Over.post F).IsContinuous (Opens.grothendieckTopology Y)
-      ((Opens.grothendieckTopology X).over (F.obj U)) :=
-    Functor.isContinuous_comp _ _ _ ((Opens.grothendieckTopology Y).over U) _
-  have : (F ⋙ Over.star (F.obj U)).IsContinuous (Opens.grothendieckTopology Y)
-      ((Opens.grothendieckTopology X).over (F.obj U)) :=
-    Functor.isContinuous_comp _ _ _ (Opens.grothendieckTopology X) _
+  have := isContinuous_star_comp_post f U
+  have := isContinuous_map_comp_star f U
   let eR :
       SheafOfModules.pushforward (SheafOfModules.pushforwardOver (R := R) (F.obj U)) ⋙
         SheafOfModules.pushforward φ ≅
@@ -93,11 +120,7 @@ public theorem exists_pullbackRestrictionData {X Y : TopCat.{u}} (f : X ⟶ Y)
       SheafOfModules.pushforwardCongr₂ _ e (by
         ext : 2
         funext V
-        change φ.hom.app V ≫ R.obj.map prod.snd.op ≫
-          R.obj.map (prodComparison F U V.unop).op =
-            S.obj.map prod.snd.op ≫ φ.hom.app _
-        rw [← R.obj.map_comp, ← op_comp, prodComparison_snd]
-        exact (φ.hom.naturality prod.snd.op).symm) ≪≫
+        exact app_comp_map_prodComparison f φ U V) ≪≫
       (SheafOfModules.pushforwardComp _ _).symm
   let eL := ((conjugateIsoEquiv
     ((SheafOfModules.pullbackPushforwardAdjunction φ).comp

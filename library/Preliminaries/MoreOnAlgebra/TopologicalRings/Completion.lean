@@ -387,3 +387,5 @@ theorem isFormallySmooth_iff_adicCompletion.{u, v, w}
       Continuous fhat ∧ RingHom.FormallySmoothTop.{u} fhat)
   exact ⟨⟨fun h ↦ ⟨hto, htarget.mp h.2⟩, fun h ↦ ⟨hf, htarget.mpr h.2⟩⟩,
     ⟨fun h ↦ ⟨hfhat, hsource.mp h.2⟩, fun h ↦ ⟨hto, hsource.mpr h.2⟩⟩⟩
+
+end

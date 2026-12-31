@@ -25,8 +25,6 @@ and for `d ≥ -n` both sides vanish.
 
 * `DCAG.AlgebraicGeometry.ProjectiveBundleCohomology.isZero_dualSheaf_of_isZero`: the dual of a
   zero module is zero.
-* `DCAG.AlgebraicGeometry.ProjectiveBundleCohomology.isZero_topRow_of_lt`: both sides vanish for
-  `d ≥ -n`.
 -/
 
 @[expose] public noncomputable section

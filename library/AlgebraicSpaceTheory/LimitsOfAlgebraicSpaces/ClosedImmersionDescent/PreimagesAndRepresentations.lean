@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/Limits/ClosedImmersionDescent/PreimagesAndRepresentations.lean
+StacksFrontier/AlgebraicGeometry/Spaces/Limits/ClosedImmersionDescent/
+PreimagesAndRepresentations.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; names of modules; revised, the part
 on representations is in `EventualImmersion`.

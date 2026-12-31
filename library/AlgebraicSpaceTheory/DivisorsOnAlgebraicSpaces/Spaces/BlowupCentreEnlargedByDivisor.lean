@@ -8,7 +8,6 @@ this library needs; names of modules; docstrings.
 module
 
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.AdmissibleBlowupDominating
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Enlarging the centre of a blowup by an effective Cartier divisor

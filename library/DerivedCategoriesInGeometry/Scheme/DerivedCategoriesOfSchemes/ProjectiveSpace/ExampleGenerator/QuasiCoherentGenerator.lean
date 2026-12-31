@@ -60,18 +60,6 @@ non-positive, which is what makes the *finite* window of Koszul's `twist_neg_mem
 * `DCAG.AlgebraicGeometry.ExampleGenerator.isWeakTriangulatedGenerator_twistSumQCoh` —
   **[Stacks, Tag 0A9V] on `D_QCoh(𝒪_X)`.**
 
-## Implementation notes
-
-*Two spellings of the category of `𝒪_X`-modules.* Koszul.lean works in
-`SheafOfModules (projRingSheaf (polyGrading A n))`, the spelling the twisting sheaves carry,
-while `DCAG.Duality.quasiCoherentDerivedCategory` is stated over `X.Modules`. The two are
-equal by `DCAG.AlgebraicGeometry.ProjTrivialization.ringCatSheaf_eq`, and crossing between
-them costs nothing in term position; it does, however, defeat instance search, which compares
-types at reducible transparency and cannot unfold the semireducible
-`AlgebraicGeometry.Scheme.Modules`. That is why `twistModule` and `twistFamily` are introduced:
-they name the twisting sheaves at the `X.Modules` spelling, so that the direct sum over them
-finds its `HasBiproduct` instance.
-
 ## References
 
 * [Stacks Project, Tag 0A9V](https://stacks.math.columbia.edu/tag/0A9V)
@@ -286,7 +274,8 @@ theorem isWeakTriangulatedGenerator_twistSumQCoh :
   classical
   refine (ObjectProperty.singleton (twistSumQCoh A n)).isWeakTriangulatedGenerator_iff.mpr ?_
   intro K hK
-  by_contra! hf
+  by_contra hf
+  push Not at hf
   have hvanish := DCAG.AmpleNonvanishing.hom_obj_eq_zero_of_hom_eq_zero
     (twistSumQCoh A n) K (fun p g => hf (twistSumQCoh A n) (by simp) p g)
   have hgen := (hom_vanishing_iff_gen (twistSumQCoh A n).obj K.obj).1 hvanish
@@ -296,7 +285,7 @@ theorem isWeakTriangulatedGenerator_twistSumQCoh :
   · intro F hqc hft
     obtain ⟨r, d, hd, φ, hφ⟩ := exists_epi_coproduct_twist_nonpos A n F hqc hft
     refine ⟨r, fun j => twistModule A n (d j), fun j => ⟨(d j).natAbs, ?_⟩, φ, hφ⟩
-    have hdj : -((d j).natAbs : ℤ) = d j := by have := hd j; omega
+    have hdj : -((d j).natAbs : ℤ) = d j := by have := hd j; lia
     rw [hdj]
   · rintro M ⟨m, rfl⟩ p f
     refine hgen _ ?_ f

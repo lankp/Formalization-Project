@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPushforwardEssentiallySmall/Specification.lean
+StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPushforwardEssentiallySmall/
+Specification.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
 this library needs; names of modules, docstrings.
@@ -83,40 +84,29 @@ def IsPushforwardGradedAlgebra
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
     (B : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite Y).O)) :
     Prop :=
-  ∃ h : ∀ n, B.piece n =
-      f.pushforwardModules.obj
-        (A.piece n),
-    (∀ i j : ℤ, ∃ (sourceMul :
+  ∃ h : ∀ n, B.piece n = f.pushforwardModules.obj (A.piece n), (∀ i j : ℤ, ∃ (sourceMul :
         underlyingPiece A i ⨯ underlyingPiece A j ⟶ underlyingPiece A (i + j))
-      (targetMul :
-        underlyingPiece B i ⨯ underlyingPiece B j ⟶ underlyingPiece B (i + j))
-      (productIso :
-        f.toToposHom.pushforward.obj
-            (underlyingPiece A i ⨯ underlyingPiece A j) ≅
+      (targetMul : underlyingPiece B i ⨯ underlyingPiece B j ⟶ underlyingPiece B (i + j))
+      (productIso : f.toToposHom.pushforward.obj (underlyingPiece A i ⨯ underlyingPiece A j) ≅
           f.toToposHom.pushforward.obj (underlyingPiece A i) ⨯
             f.toToposHom.pushforward.obj (underlyingPiece A j)),
       (∀ (U : X.Cᵒᵖ) (z : (underlyingPiece A i ⨯ underlyingPiece A j).obj.obj U),
-        sourceMul.hom.app U z =
-          (A.mul i j).app U
+        sourceMul.hom.app U z = (A.mul i j).app U
             ((Limits.prod.fst : underlyingPiece A i ⨯ underlyingPiece A j ⟶
               underlyingPiece A i).hom.app U z)
             ((Limits.prod.snd : underlyingPiece A i ⨯ underlyingPiece A j ⟶
               underlyingPiece A j).hom.app U z)) ∧
       (∀ (U : Y.Cᵒᵖ) (z : (underlyingPiece B i ⨯ underlyingPiece B j).obj.obj U),
-        targetMul.hom.app U z =
-          (B.mul i j).app U
+        targetMul.hom.app U z = (B.mul i j).app U
             ((Limits.prod.fst : underlyingPiece B i ⨯ underlyingPiece B j ⟶
               underlyingPiece B i).hom.app U z)
             ((Limits.prod.snd : underlyingPiece B i ⨯ underlyingPiece B j ⟶
               underlyingPiece B j).hom.app U z)) ∧
-      (productIso.hom ≫ Limits.prod.fst =
-        f.toToposHom.pushforward.map (Limits.prod.fst :
+      (productIso.hom ≫ Limits.prod.fst = f.toToposHom.pushforward.map (Limits.prod.fst :
           underlyingPiece A i ⨯ underlyingPiece A j ⟶ underlyingPiece A i)) ∧
-      (productIso.hom ≫ Limits.prod.snd =
-        f.toToposHom.pushforward.map (Limits.prod.snd :
+      (productIso.hom ≫ Limits.prod.snd = f.toToposHom.pushforward.map (Limits.prod.snd :
           underlyingPiece A i ⨯ underlyingPiece A j ⟶ underlyingPiece A j)) ∧
-      (targetMul ≫ (pieceComparison f A B h (i + j)).hom =
-        Limits.prod.lift
+      (targetMul ≫ (pieceComparison f A B h (i + j)).hom = Limits.prod.lift
           (Limits.prod.fst ≫ (pieceComparison f A B h i).hom)
           (Limits.prod.snd ≫ (pieceComparison f A B h j).hom) ≫
           productIso.inv ≫ f.toToposHom.pushforward.map sourceMul)) ∧
@@ -137,8 +127,7 @@ noncomputable def multiplicationSheafMap
     (i j : ℤ) :
     underlyingPiece A i ⨯ underlyingPiece A j ⟶ underlyingPiece A (i + j) := by
   refine ObjectProperty.homMk { app := fun U ↦ ?_, naturality := ?_ }
-  · exact ↾fun z ↦ (A.mul i j).app U
-      ((Limits.prod.fst : underlyingPiece A i ⨯ underlyingPiece A j ⟶
+  · exact ↾fun z ↦ (A.mul i j).app U ((Limits.prod.fst : underlyingPiece A i ⨯ underlyingPiece A j ⟶
         underlyingPiece A i).hom.app U z)
       ((Limits.prod.snd : underlyingPiece A i ⨯ underlyingPiece A j ⟶
         underlyingPiece A j).hom.app U z)
@@ -151,15 +140,12 @@ noncomputable def multiplicationSheafMap
       ((Limits.prod.snd : underlyingPiece A i ⨯ underlyingPiece A j ⟶
         underlyingPiece A j).hom.naturality g)
     simp only [CategoryTheory.comp_apply] at hf hs
-    change (A.mul i j).app V
-      ((Limits.prod.fst : underlyingPiece A i ⨯ underlyingPiece A j ⟶
+    change (A.mul i j).app V ((Limits.prod.fst : underlyingPiece A i ⨯ underlyingPiece A j ⟶
         underlyingPiece A i).hom.app V
         ((underlyingPiece A i ⨯ underlyingPiece A j).obj.map g z))
-      ((Limits.prod.snd : underlyingPiece A i ⨯ underlyingPiece A j ⟶
-        underlyingPiece A j).hom.app V
+      ((Limits.prod.snd : underlyingPiece A i ⨯ underlyingPiece A j ⟶ underlyingPiece A j).hom.app V
         ((underlyingPiece A i ⨯ underlyingPiece A j).obj.map g z)) =
-      (underlyingPiece A (i + j)).obj.map g
-        ((A.mul i j).app U
+      (underlyingPiece A (i + j)).obj.map g ((A.mul i j).app U
           ((Limits.prod.fst : underlyingPiece A i ⨯ underlyingPiece A j ⟶
             underlyingPiece A i).hom.app U z)
           ((Limits.prod.snd : underlyingPiece A i ⨯ underlyingPiece A j ⟶

@@ -35,7 +35,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   * (3) ⇒ (1): Proposition 10.11 (2) (`descent_dbCoh_closedFibres`);
   * (3) ⇒ (4): every closed point has a representative of finite type
     (`DCAG.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt`);
-  * (4) ⇒ (3): `fFOrEquivOn_dbCoh_fibreTransform_of_point_eq`, Proposition 10.12 from `Spec k` to
+  * (4) ⇒ (3): `ffOrEquivOn_dbCoh_fibreTransform_of_point_eq`, Proposition 10.12 from `Spec k` to
     `Spec ℓ` and Proposition 10.11 (1) from `Spec ℓ` to `Spec k'`, as in GL26.
 
 ## Implementation notes
@@ -108,7 +108,7 @@ relatively perfect over each `Y_i`, a representative `x : Spec k ⟶ S'` and a m
 Spec k` of field spectra, `Φ_{L(x')^*K}` is fully faithful (resp. an equivalence) on `D^b_coh` iff
 its base change along `b` is.  It ascends along `b` by Proposition 10.12 (`prop:ascending`) and
 descends along the affine faithfully flat `b` by Proposition 10.11 (1) (`prop:descent`). -/
-theorem fFOrEquivOn_dbCoh_fibreTransform_fieldMap_iff (hS' : IsNoetherianSpace S')
+theorem ffOrEquivOn_dbCoh_fibreTransform_fieldMap_iff (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) (equiv : Bool)
@@ -149,7 +149,7 @@ Propositions 10.11 (1) and 10.12.
 
 Corollary 9.4 (`BaseChange.dbCoh_obj_of_adjunction_transformOver`) is used only for "an
 equivalence". -/
-theorem fFOrEquivOn_dbCoh_fibreTransform_of_point_eq
+theorem ffOrEquivOn_dbCoh_fibreTransform_of_point_eq
     (hS' : IsNoetherianSpace
         S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
@@ -160,11 +160,11 @@ theorem fFOrEquivOn_dbCoh_fibreTransform_of_point_eq
     FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ y.hom K) := by
   obtain ⟨r, b, a, hb, ha⟩ := AlgebraicSpace.exists_common_representative x y hxy
   -- ascent along `b`, `t ∘ b = h ∘ a`, and descent along `a`
-  rw [← fFOrEquivOn_dbCoh_fibreTransform_fieldMap_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
-      equiv b, Openness.fFOrEquivOn_dbCoh_fibreTransform_comp_iff] at h
-  rw [← fFOrEquivOn_dbCoh_fibreTransform_fieldMap_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
-      equiv a, Openness.fFOrEquivOn_dbCoh_fibreTransform_comp_iff]
-  exact (Openness.fFOrEquivOn_fibreTransform_congr f₁ f₂ (hb.trans ha.symm) equiv
+  rw [← ffOrEquivOn_dbCoh_fibreTransform_fieldMap_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
+      equiv b, Openness.ffOrEquivOn_dbCoh_fibreTransform_comp_iff] at h
+  rw [← ffOrEquivOn_dbCoh_fibreTransform_fieldMap_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
+      equiv a, Openness.ffOrEquivOn_dbCoh_fibreTransform_comp_iff]
+  exact (Openness.ffOrEquivOn_fibreTransform_congr f₁ f₂ (hb.trans ha.symm) equiv
     (fun X ↦ DbCoh X) K).1 h
 
 /-- **Theorem 10.13** (`thm:descent_ascent`).  In Setup 2.20, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be
@@ -222,7 +222,7 @@ theorem tfae_descentAscent (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f�
     exact ⟨x, hx, h x (by rw [hx]; exact hp) hxft⟩
   tfae_have 4 → 3 := fun h x hx _ ↦ by
     obtain ⟨y, hy, hyf⟩ := h x.point hx
-    exact fFOrEquivOn_dbCoh_fibreTransform_of_point_eq
+    exact ffOrEquivOn_dbCoh_fibreTransform_of_point_eq
       f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
       equiv y x hy hyf
   tfae_finish

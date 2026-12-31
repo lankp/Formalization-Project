@@ -64,16 +64,6 @@ be irreducible.
 
 ## Implementation notes
 
-### What this leaves open, and why no tag is placed
-
-`DCAG.Chow.properPushforward_principalDivisorCycle_eq_zero_of_relativeProjectiveLine` of
-`StacksFrontier.AlgebraicGeometry.Chow.ProperPushforwardPrincipal.Graph` carries four hypotheses
-that Tag 02RU does not state: integrality of `ℙ¹_S`, the value `1` of its delta-dimension, the
-statement itself for `ℙ¹_S`, and dominance of the second projection out of the graph closure.
-This file discharges the first of the four; the remaining three are untouched, so the primed
-form here is still a reduction and not the tag, and no declaration in this file bears a Stacks
-attribute. See the implementation notes of that file for what each of the other three needs.
-
 ### The index type of the affine space
 
 `AlgebraicGeometry.AffineSpace` takes its index type in `Type u`, the same universe as the
@@ -221,9 +211,9 @@ def laurentEvalOne :
     CommRingCat.of (LaurentPolynomial (ULift.{u} ℤ)) ⟶ CommRingCat.of (ULift.{u} ℤ) :=
   CommRingCat.ofHom (LaurentPolynomial.eval₂ (RingHom.id (ULift.{u} ℤ)) 1)
 
-/-- The point `T = 1` of `ℙ¹_ℤ`. Unlike `DCAG.Chow.integralZeroSection` and
-`DCAG.Chow.integralInfinitySection`, which are the origins of the two charts, this point lies
-on the punctured line and hence on both charts. -/
+/-- The point `T = 1` of `ℙ¹_ℤ`. Unlike the points `0` and `∞`,
+which are the origins of the two charts, this point lies on the punctured line and hence on both
+charts. -/
 def integralOneSection : (⊤_ Scheme.{u}) ⟶ projectiveLine (ULift.{u} ℤ) :=
   specULiftZIsTerminal.from (⊤_ Scheme.{u}) ≫ Spec.map laurentEvalOne ≫
     projectiveLinePuncturedChart (ULift.{u} ℤ) ≫ projectiveLineXChart (ULift.{u} ℤ)
@@ -313,10 +303,7 @@ theorem isReduced_relativeProjectiveLine (S : Scheme.{u}) [IsIntegral S] :
     inferInstanceAs (IsReduced (affineLineOver S))
   exact IsReduced.of_openCover _ (chartCover S)
 
-/-- **The relative projective line over an integral scheme is integral.** This is the first of
-the four hypotheses that
-`DCAG.Chow.properPushforward_principalDivisorCycle_eq_zero_of_relativeProjectiveLine` adds to
-Tag 02RU. -/
+/-- **The relative projective line over an integral scheme is integral.** -/
 @[ega "II 7.4.14" "more general"]
 instance isIntegral_relativeProjectiveLine (S : Scheme.{u}) [IsIntegral S] :
     IsIntegral (relativeProjectiveLine S) := by

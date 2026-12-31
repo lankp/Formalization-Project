@@ -15,7 +15,6 @@ public import Preliminaries.CommutativeAlgebra.Etale.Lifting
 public import Preliminaries.CommutativeAlgebra.Localization.Glueing.Functions
 public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.IrreducibleFibres
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Variety.CompleteLocal.StrictlyHenselian
 public import Preliminaries.MoreOnAlgebra.ZariskiPair
 public import Preliminaries.SitesAndSheaves.LocallyBijective

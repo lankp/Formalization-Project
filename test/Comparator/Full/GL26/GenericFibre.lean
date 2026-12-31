@@ -96,7 +96,6 @@ open DCAG DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 section GenericFibre
 
@@ -182,7 +181,7 @@ theorem ex_generic_elliptic_fibration_integers {η : (⊤_ Scheme.{u} : Scheme.{
   have : IsProper ((BigFppfOver.toScheme B _ B.contains_terminal).map p) := ‹IsProper f›
   have : Flat ((BigFppfOver.toScheme B _ B.contains_terminal).map p) := ‹Flat f›
   have : IsNoetherian ((BigFppfOver.toScheme B _ B.contains_terminal).obj X) :=
-    isNoetherian_terminal
+    instIsNoetherianTerminal
   have hF : IsProperHom F := (DCAG.Examples.Elliptic.isProper_yoneda_map_iff p).2 ‹_›
   have hfl : IsFlatHom F := isFlat_yoneda_map B _ B.contains_terminal p ‹_›
   have hN : IsNoetherianSpace (schemeSpace X) :=

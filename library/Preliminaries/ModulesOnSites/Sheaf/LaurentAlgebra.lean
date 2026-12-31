@@ -83,43 +83,28 @@ theorem mulBilinear_assoc (n m k : ℤ) (U : Cᵒᵖ)
     (z : (tensorPower O hO L k).val.obj U) :
     HEq ((mulBilinear O hO L (n + m) k).app U ((mulBilinear O hO L n m).app U x y) z)
       ((mulBilinear O hO L n (m + k)).app U x ((mulBilinear O hO L m k).app U y z)) := by
-  let α := Invertible.tensorProductAssociator O hO
-    (tensorPower O hO L n) (tensorPower O hO L m) (tensorPower O hO L k)
+  let T (i : ℤ) := tensorPower O hO L i
+  let s {M N} := tensorSectionsAt O hO U M N
   let μ₁ := coherentMulIso O hO L n m
   let μ₂ := coherentMulIso O hO L (n + m) k
   let μ₃ := coherentMulIso O hO L m k
   let μ₄ := coherentMulIso O hO L n (m + k)
   let ρ := tensorPowerReindex O hO L (Int.add_assoc n m k).symm
-  let S := tensorSectionsAt O hO U
-    ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
-      ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj
-          ((tensorPower O hO L n))).obj ((tensorPower O hO L m))))
-    (tensorPower O hO L k)
-    (tensorSectionsAt O hO U (tensorPower O hO L n) (tensorPower O hO L m) x y) z
-  have happ := congrArg (fun f ↦ (f.val.app U) S)
+  have happ := congrArg (fun f ↦ (f.val.app U) (s (s x y) z))
     (congrArg Iso.hom (coherentMulIso_assoc O hO L n m k))
   change (μ₂.hom.val.app U)
-      ((Invertible.tensorProductIso O hO μ₁ (Iso.refl _)).hom.val.app U S) =
-    (ρ.hom.val.app U)
-      ((μ₄.hom.val.app U)
-        ((Invertible.tensorProductIso O hO (Iso.refl _) μ₃).hom.val.app U
-          (α.hom.val.app U S))) at happ
-  have leftProduct := tensorSections_tensorProductIsoAt O hO U _ _ _ _ μ₁
-    (Iso.refl (tensorPower O hO L k))
-    (tensorSectionsAt O hO U (tensorPower O hO L n) (tensorPower O hO L m) x y) z
-  have associatorSections := tensorSections_associatorAt O hO U
-    (tensorPower O hO L n) (tensorPower O hO L m) (tensorPower O hO L k) x y z
+      ((Invertible.tensorProductIso O hO μ₁ (Iso.refl _)).hom.val.app U (s (s x y) z)) =
+    (ρ.hom.val.app U) ((μ₄.hom.val.app U)
+      ((Invertible.tensorProductIso O hO (Iso.refl _) μ₃).hom.val.app U
+        ((Invertible.tensorProductAssociator O hO (T n) (T m) (T k)).hom.val.app U
+          (s (s x y) z)))) at happ
+  have leftProduct := tensorSections_tensorProductIsoAt O hO U _ _ _ _ μ₁ (Iso.refl (T k)) (s x y) z
   have rightProduct := (congrArg
-    ((Invertible.tensorProductIso O hO (Iso.refl (tensorPower O hO L n)) μ₃).hom.val.app U)
-    associatorSections).trans
-      (tensorSections_tensorProductIsoAt O hO U _ _ _ _
-        (Iso.refl (tensorPower O hO L n)) μ₃ x
-        (tensorSectionsAt O hO U (tensorPower O hO L m) (tensorPower O hO L k) y z))
-  have multiplicationEquality :=
-    (congrArg (μ₂.hom.val.app U) leftProduct).symm.trans
-      (happ.trans (congrArg (fun value ↦ (ρ.hom.val.app U) ((μ₄.hom.val.app U) value))
-        rightProduct))
-  exact heq_of_eq_reindex O hO L multiplicationEquality
+    ((Invertible.tensorProductIso O hO (Iso.refl (T n)) μ₃).hom.val.app U)
+    (tensorSections_associatorAt O hO U (T n) (T m) (T k) x y z)).trans
+      (tensorSections_tensorProductIsoAt O hO U _ _ _ _ (Iso.refl (T n)) μ₃ x (s y z))
+  exact heq_of_eq_reindex O hO L ((congrArg (μ₂.hom.val.app U) leftProduct).symm.trans
+    (happ.trans (congrArg (fun v ↦ (ρ.hom.val.app U) ((μ₄.hom.val.app U) v)) rightProduct)))
 
 /-- `oneSection` is a left unit. -/
 theorem mulBilinear_one_mul (n : ℤ) (U : Cᵒᵖ) (x : (tensorPower O hO L n).val.obj U) :

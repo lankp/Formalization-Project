@@ -151,6 +151,22 @@ theorem finitePresentation_pullbackCotangentSheaf_isAffineOpen {U : T.Opens} (hU
         (finitePresentation_pullbackCotangentSheaf f (U.ι ≫ a) hV hW hWV hUW' hfp))
   exact U.ι_image_top ▸ key
 
+private theorem span_setOf_basicOpen_le_eq_top [IsAffine T] :
+    Ideal.span {c : Γ(T, (⊤ : T.Opens)) | ∃ (V : S.Opens) (W : X.Opens),
+      IsAffineOpen V ∧ IsAffineOpen W ∧ W ≤ f ⁻¹ᵁ V ∧ T.basicOpen c ≤ a ⁻¹ᵁ W} = ⊤ := by
+  set P : Γ(T, (⊤ : T.Opens)) → Prop := fun c ↦ ∃ (V : S.Opens) (W : X.Opens),
+    IsAffineOpen V ∧ IsAffineOpen W ∧ W ≤ f ⁻¹ᵁ V ∧ T.basicOpen c ≤ a ⁻¹ᵁ W
+  have hcov : ⨆ c : {c // P c}, T.basicOpen (c : Γ(T, (⊤ : T.Opens))) = ⊤ := by
+    refine top_le_iff.mp fun x _ ↦ ?_
+    obtain ⟨V, hV, hxV, -⟩ :=
+      exists_isAffineOpen_mem_and_subset (Opens.mem_top (f.base (a.base x)))
+    obtain ⟨W, hW, hxW, hWV⟩ :=
+      exists_isAffineOpen_mem_and_subset (U := f ⁻¹ᵁ V) (x := a.base x) hxV
+    obtain ⟨c, hc₁, hc₂⟩ :=
+      (isAffineOpen_top T).exists_basicOpen_le (V := a ⁻¹ᵁ W) ⟨x, hxW⟩ trivial
+    exact Opens.mem_iSup.mpr ⟨⟨c, V, W, hV, hW, hWV, hc₁⟩, hc₂⟩
+  exact ((isAffineOpen_top T).iSup_basicOpen_eq_self_iff (s := {c | P c})).mp hcov
+
 /-- **The global sections of `a^*Ω_{X/S}` are finitely presented, for an arbitrary `a`.** Let
 `f : X ⟶ S` be locally of finite presentation, let `T` be an affine scheme and let `a : T ⟶ X` be
 any morphism. Then `Γ(a^*Ω_{X/S}, ⊤)` is a finitely presented `Γ(T, ⊤)`-module.
@@ -174,17 +190,7 @@ theorem finitePresentation_pullbackCotangentSheaf_of_isAffine [IsAffine T]
   classical
   set P : Γ(T, (⊤ : T.Opens)) → Prop := fun c ↦ ∃ (V : S.Opens) (W : X.Opens),
     IsAffineOpen V ∧ IsAffineOpen W ∧ W ≤ f ⁻¹ᵁ V ∧ T.basicOpen c ≤ a ⁻¹ᵁ W
-  have hcov : ⨆ c : {c // P c}, T.basicOpen (c : Γ(T, (⊤ : T.Opens))) = ⊤ := by
-    refine top_le_iff.mp fun x _ ↦ ?_
-    obtain ⟨V, hV, hxV, -⟩ :=
-      exists_isAffineOpen_mem_and_subset (Opens.mem_top (f.base (a.base x)))
-    obtain ⟨W, hW, hxW, hWV⟩ :=
-      exists_isAffineOpen_mem_and_subset (U := f ⁻¹ᵁ V) (x := a.base x) hxV
-    obtain ⟨c, hc₁, hc₂⟩ :=
-      (isAffineOpen_top T).exists_basicOpen_le (V := a ⁻¹ᵁ W) ⟨x, hxW⟩ trivial
-    exact Opens.mem_iSup.mpr ⟨⟨c, V, W, hV, hW, hWV, hc₁⟩, hc₂⟩
-  have hspan : Ideal.span {c | P c} = ⊤ :=
-    ((isAffineOpen_top T).iSup_basicOpen_eq_self_iff (s := {c | P c})).mp hcov
+  have hspan : Ideal.span {c | P c} = ⊤ := span_setOf_basicOpen_le_eq_top f a
   have : ∀ g : {c | P c}, IsLocalization.Away (g : Γ(T, (⊤ : T.Opens)))
       Γ(T, T.basicOpen (g : Γ(T, (⊤ : T.Opens)))) :=
     fun g ↦ (isAffineOpen_top T).isLocalization_basicOpen _

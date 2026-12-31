@@ -8,7 +8,6 @@ this library needs; names, proofs, docstrings.
 module
 
 public import Preliminaries.Injectives.DerivedCategory.ProductsAndCoproducts
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.IdempotentSplitting
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.KProjectiveHomotopyEquiv
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.Invertible

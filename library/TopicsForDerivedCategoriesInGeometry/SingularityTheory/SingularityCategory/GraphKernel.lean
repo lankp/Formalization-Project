@@ -66,7 +66,6 @@ open AlgebraicSpace (IsQuasiExcellentSpace)
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -100,7 +99,7 @@ theorem isIso_graphTrans_app (hqc : IsQuasiCompact B S hS Γ.hom)
     (hqs : IsQuasiSeparated B S hS Γ.hom) {A : D B S hS W} (hA : Dqc W A) :
     IsIso ((graphTrans Γ p q hp).app A) := by
   have : IsIso (smallEtaleProjectionFormulaMap B S hS Γ (structureObj W) ((pull p).obj A)) :=
-    isIso_smallEtaleProjectionFormulaMap B S hS _ hqc hqs _ (Dqc_structureObj W) _
+    isIso_smallEtaleProjectionFormulaMap B S hS _ hqc hqs _ (dqc_structureObj W) _
       (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ A hA)
   have : IsIso ((Functor.whiskerLeft (pull p)
       (Functor.whiskerRight (projNatRight Γ (structureObj W)) (push q))).app A) :=

@@ -30,7 +30,6 @@ public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximat
 public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
 public import Preliminaries.ModulesOnSites.OverFunctorFree
 public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 
 /-!
 # Base change for the Betti numbers of the derived fibres

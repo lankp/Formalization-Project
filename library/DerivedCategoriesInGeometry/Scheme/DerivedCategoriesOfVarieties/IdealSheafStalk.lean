@@ -28,8 +28,7 @@ of `𝓘'_yⁿ` in `𝒪_z`.
 
 ## Main results
 
-* `AlgebraicGeometry.IdealSheafData.stalk_mul` and
-  `AlgebraicGeometry.IdealSheafData.stalk_pow`: the stalk of a product, and of a power.
+* `AlgebraicGeometry.IdealSheafData.stalk_pow`: the stalk of a power of an ideal sheaf.
 
 ## Implementation notes
 

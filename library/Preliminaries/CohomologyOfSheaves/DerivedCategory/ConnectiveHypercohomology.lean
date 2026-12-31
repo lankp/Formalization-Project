@@ -18,19 +18,16 @@ public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 
 Let `M` be an object of the unbounded derived category of `O_X`-modules on a ringed space whose
 cohomology sheaves vanish in negative degrees. Then its hypercohomology over every open
-vanishes in negative degrees, and its degree-zero hypercohomology over an open is the module of
-sections there of its degree-zero cohomology sheaf.
+vanishes in negative degrees.
 
 ## Main results
 
-* `DCAG.Cohomology.Connective.isZero_homology_rightDerived_and_nonempty_zerothIso`,
-  `DCAG.Cohomology.Connective.isZero_homology_rightDerived_of_isGE` and
-  `DCAG.Cohomology.Connective.nonempty_zerothHomologyRightDerivedIso`: the statement for an
+* `DCAG.Cohomology.Connective.isZero_homology_rightDerived_and_nonempty_zerothIso` and
+  `DCAG.Cohomology.Connective.isZero_homology_rightDerived_of_isGE`: the statement for an
   arbitrary left-exact additive functor out of a Grothendieck abelian category and an arbitrary
   right derived functor of it.
-* `DCAG.Cohomology.Connective.isZero_homology_derivedSections_of_isZero_negative` and
-  `DCAG.Cohomology.Connective.nonempty_zerothDerivedSectionsIsoSections`: the two
-  consequences for derived sections over an open of a ringed space.
+* `DCAG.Cohomology.Connective.isZero_homology_derivedSections_of_isZero_negative`: the consequence
+  for derived sections over an open of a ringed space.
 
 ## References
 
@@ -53,6 +50,39 @@ variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [IsGrothendieckAbelian.
   [HasDerivedCategory.{dC} C]
   {D : Type u₂} [Category.{v₂} D] [Abelian D] [HasDerivedCategory.{dD} D]
 
+omit [IsGrothendieckAbelian.{w} C] [HasDerivedCategory C] [HasDerivedCategory D] in
+private theorem preservesLeftHomologyOf_sc_zero (F : C ⥤ D) [F.Additive]
+    [PreservesFiniteLimits F] (I : CochainComplex C ℤ) (hZero : ∀ n : ℤ, n < 0 → IsZero (I.X n)) :
+    F.PreservesLeftHomologyOf (I.sc 0) := by
+  have hX₁ : IsZero (I.sc 0).X₁ := by
+    dsimp [HomologicalComplex.sc, HomologicalComplex.shortComplexFunctor]
+    exact hZero _ (by simp)
+  have hpres : (I.sc 0).leftHomologyData.IsPreservedBy F :=
+    { g := inferInstance
+      f' := by rw [hX₁.eq_of_src (I.sc 0).leftHomologyData.f' 0]; infer_instance }
+  let := hpres
+  exact Functor.PreservesLeftHomologyOf.mk' (F := F) (S := I.sc 0) (I.sc 0).leftHomologyData
+
+private theorem nonempty_rightDerived_iso_of_isKInjective (F : C ⥤ D) [F.Additive]
+    (RF : DerivedCategory C ⥤ DerivedCategory D)
+    (α : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
+      DerivedCategory.Qh ⋙ RF)
+    [RF.IsRightDerivedFunctor α (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))]
+    (I : CochainComplex C ℤ) [hIK : I.IsKInjective] :
+    Nonempty (RF.obj (DerivedCategory.Q.obj I) ≅
+      DerivedCategory.Q.obj ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)) := by
+  have hα : IsIso (α.app ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I)) :=
+    (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
+      (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
+      (fun K => ⟨(DCAG.Injectives.kInjectiveResolutionFunctor C).obj K,
+        (DCAG.Injectives.kInjectiveResolutionInclusion C).app K, inferInstance,
+        inferInstance⟩)).2 DerivedCategory.Qh RF α I hIK
+  exact ⟨RF.mapIso ((DerivedCategory.quotientCompQhIso C).app I).symm ≪≫
+      (asIso (α.app ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I))).symm ≪≫
+      DerivedCategory.Qh.mapIso ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).app I) ≪≫
+      (DerivedCategory.quotientCompQhIso D).app
+        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)⟩
+
 /-- Let `F` be a left-exact additive functor out of a Grothendieck abelian category with right
 derived functor `RF`, and let `M` be an object of the derived category with no cohomology in
 negative degrees. Then `RF M` has no cohomology in negative degrees, and its degree-zero
@@ -73,50 +103,25 @@ theorem isZero_homology_rightDerived_and_nonempty_zerothIso (F : C ⥤ D) [F.Add
   obtain ⟨L, hL, ⟨ePlus⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso Mplus 0
   have _ : L.obj.IsStrictlyGE 0 := hL
   let I : CochainComplex C ℤ := ((InjectiveObject.ι C).mapCochainComplexPlus.obj L).obj
-  have hIge : I.IsStrictlyGE 0 :=
-    (CochainComplex.isStrictlyGE_mapHomologicalComplex_obj_iff
+  have hIge : I.IsStrictlyGE 0 := (CochainComplex.isStrictlyGE_mapHomologicalComplex_obj_iff
       (K := L.obj) (InjectiveObject.ι C) 0).2 hL
-  have hZero : ∀ n : ℤ, n < 0 → IsZero (I.X n) :=
-    fun n hn => I.isZero_of_isStrictlyGE 0 n hn
+  have hZero : ∀ n : ℤ, n < 0 → IsZero (I.X n) := fun n hn => I.isZero_of_isStrictlyGE 0 n hn
   have hIinj : ∀ n : ℤ, Injective (I.X n) := fun n => (L.obj.X n).property
   have ePlusFull : DerivedCategory.Q.obj I ≅ M := DerivedCategory.Plus.ι.mapIso ePlus
-  have hIK : I.IsKInjective :=
-    let : ∀ n : ℤ, Injective (I.X n) := hIinj
+  have hIK : I.IsKInjective := let : ∀ n : ℤ, Injective (I.X n) := hIinj
     CochainComplex.isKInjective_of_injective I 0
-  have hα : IsIso (α.app ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I)) :=
-    (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
-      (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
-      (fun K => ⟨(DCAG.Injectives.kInjectiveResolutionFunctor C).obj K,
-        (DCAG.Injectives.kInjectiveResolutionInclusion C).app K, inferInstance,
-        inferInstance⟩)).2 DerivedCategory.Qh RF α I hIK
-  have eDerived : RF.obj M ≅
-      DerivedCategory.Q.obj ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
-    let := hα
-    RF.mapIso ePlusFull |>.symm ≪≫
-      RF.mapIso ((DerivedCategory.quotientCompQhIso C).app I).symm ≪≫
-      (asIso (α.app ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I))).symm ≪≫
-      DerivedCategory.Qh.mapIso ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).app I) ≪≫
-      (DerivedCategory.quotientCompQhIso D).app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
+  obtain ⟨eI⟩ := nonempty_rightDerived_iso_of_isKInjective F RF α I
+  have eDerived := RF.mapIso ePlusFull.symm ≪≫ eI
   refine ⟨fun i hi => ?_, ⟨?_⟩⟩
   · have hIC : CochainComplex.IsStrictlyGE
         ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) 0 :=
       (CochainComplex.isStrictlyGE_iff _ 0).2 fun n hn => F.map_isZero (hZero n hn)
-    have _ : (DerivedCategory.Q.obj
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).IsGE 0 :=
+    have _ : (DerivedCategory.Q.obj ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).IsGE 0 :=
       (DerivedCategory.isGE_Q_obj_iff _ 0).2 inferInstance
-    exact (DerivedCategory.isZero_of_isGE _ 0 i (by omega)).of_iso
+    exact (DerivedCategory.isZero_of_isGE _ 0 i (by lia)).of_iso
       ((DerivedCategory.homologyFunctor _ i).mapIso eDerived)
   · refine ((DerivedCategory.homologyFunctor D 0).mapIso eDerived).trans ?_
-    have hX₁ : IsZero (I.sc 0).X₁ := by
-      dsimp [HomologicalComplex.sc, HomologicalComplex.shortComplexFunctor]
-      exact hZero _ (by simp)
-    have hpres : (I.sc 0).leftHomologyData.IsPreservedBy F :=
-      { g := inferInstance
-        f' := by rw [hX₁.eq_of_src (I.sc 0).leftHomologyData.f' 0]; infer_instance }
-    have _ : F.PreservesLeftHomologyOf (I.sc 0) :=
-      let := hpres
-      Functor.PreservesLeftHomologyOf.mk' (F := F) (S := I.sc 0) (I.sc 0).leftHomologyData
+    have _ := preservesLeftHomologyOf_sc_zero F I hZero
     refine ((DerivedCategory.homologyFunctorFactors D 0).app
         ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).trans ?_
     exact ((I.sc 0).mapHomologyIso F).trans

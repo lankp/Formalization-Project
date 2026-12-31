@@ -24,7 +24,6 @@ import Preliminaries.DerivedCategories.AdjointsForExactFunctors
 import Preliminaries.DerivedCategories.DerivableOfInverts
 import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
 import Preliminaries.DerivedCategories.RightDerivedCoEdge
-import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
 import Preliminaries.MoreOnAlgebra.Tor.Independence
 import SchemeTheory.CohomologyOfSchemes.AffineVanishingQuasicoherentComplex

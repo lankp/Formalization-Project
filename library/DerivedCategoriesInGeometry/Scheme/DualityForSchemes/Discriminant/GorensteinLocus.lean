@@ -141,7 +141,7 @@ private noncomputable def awayDualEquiv {k F : Type u} [Field k] [CommRing F] [A
   (LinearEquiv.baseChange F (Localization.Away h) _ _ selfFactorizationDualEquiv.symm).trans
     ((LocalizedModule.isBaseChange (Submonoid.powers h)
       (dualizingModule (selfFactorization k F))).equiv.trans
-        ((localizedModule_dualizingModule_equiv h (selfFactorization k F)
+        ((localizedModuleDualizingModuleEquiv h (selfFactorization k F)
           (selfFactorization k (Localization.Away h)) (LocalizedModule.mkLinearMap _ _)
           inferInstance).trans selfFactorizationDualEquiv))
 

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Smooth/CechTorsorAssembly.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules;
+proofs.
 -/
 module
 
@@ -71,8 +72,8 @@ The three localization inputs are available:
 module. Two bookkeeping steps are needed to put them in one shape. First, the two sides speak of
 different opens of `T`: the sheaf side of `T.basicOpen (i.appTop c)` and the conormal side of
 `i ⁻¹ᵁ T'.basicOpen c`. These are the same open by
-`DCAG.Smooth.preimage_basicOpen_appTop`, and everything is stated for the latter — the shape in
-which the difference of two lifts actually arises — with the two localization hypotheses
+`AlgebraicGeometry.Scheme.preimage_basicOpen_top`, and everything is stated for the latter — the
+shape in which the difference of two lifts actually arises — with the two localization hypotheses
 transported by a `rintro O rfl` on that equality of opens
 (`DCAG.Smooth.isLocalization_preimage_basicOpen` and
 `DCAG.Smooth.isLocalizedModule_restrictₗ_preimage_basicOpen`). Second, the conormal module
@@ -94,43 +95,6 @@ of `DCAG.Smooth.homCompare_apply` clears the denominator of `θ` and compares th
 `𝒪_{T'}` along `AlgebraicGeometry.Scheme.homOfLE`, its compatibility with
 `DCAG.Smooth.conormalResOpens` is `AlgebraicGeometry.Scheme.homOfLE_ι` on global sections — no
 comparison of a basic open of a basic open with a basic open of `T'` is needed anywhere.
-
-### How the unrestricted Tag 02H6 was completed
-
-**Tag 02H6 is now proved and tagged**, as
-`DCAG.Smooth.smooth_iff_locallyOfFinitePresentation_and_formallySmooth` in
-`SchemeTheory.MorphismsOfSchemes.Smooth.SmoothFormallySmoothTag`. The account below was
-written while it was still open; it is kept because it names, in order, the inputs the
-assembly consumes, which is the clearest description of how this file is used.
-
-The Čech cocycle itself is **not** constructed here, and the implication
-`Smooth f → DCAG.Smooth.FormallySmoothScheme f` is still open. With the present file the
-remaining obstruction is a single statement, which is *not* an instance of the localization
-bookkeeping above:
-
-> **Chart independence.** For `U` an affine open of `T` and two solutions of one lifting problem
-> over `U` mapping into two affine charts `W` and `W₂` of `X` at once, the linear map
-> `Γ(a^*Ω_{X/S}, U) ⟶ 𝒞` produced by
-> `DCAG.Smooth.existsUnique_linearMap_liftDiffDerivation` from the chart `W` is the one
-> produced from the chart `W₂`.
-
-It is needed because the Čech differential of the family of pairwise differences compares, at a
-triple overlap `D(g j) ⊓ D(g k) ⊓ D(g l)`, three differences formed in the charts attached to
-`j`, `j` and `k`: the two formed in the chart of `j` combine by the cocycle identity
-`DCAG.Smooth.liftDiffDerivation_add`, and what is left over is exactly the comparison of the
-chart of `j` with the chart of `k` for one and the same pair of solutions. No choice of covering
-avoids this, since the Čech condition quantifies over unordered triples.
-
-Two of the three ingredients of a proof are in this file. The comparison of the chart `W` with a
-smaller affine chart `W₃ ≤ W` is immediate from `DCAG.Smooth.pullbackD_shrink` and
-`DCAG.Smooth.hom_ext_pullbackD`: the solution for `W₃` satisfies the defining equation for `W`
-as well, hence equals the solution for `W` by uniqueness, so two charts admitting a common
-affine refinement containing the image give the same map. Shrinking `U` so that such a
-refinement exists is possible, and `DCAG.Smooth.homCompare_restrictₗ` identifies the
-restriction of the map for `W` over `U` with the map for `W` over the smaller open. The missing
-ingredient is the separatedness statement that closes the local-to-global step: that the
-restriction maps `DCAG.Smooth.conormalResLE` of the conormal module to the members of a
-basic-open covering of `U` are jointly injective.
 
 ## References
 
@@ -193,8 +157,7 @@ theorem restrictₗ_restrictₗ {Y : Scheme.{u}} (M : Y.Modules) {U' U V : Y.Ope
   let := moduleOfLE M (h'.trans h)
   change (M.presheaf.map (homOfLE h').op) ((M.presheaf.map (homOfLE h).op) y)
     = (M.presheaf.map (homOfLE (h'.trans h)).op) y
-  rw [← Functor.map_comp_apply]
-  rfl
+  exact (ConcreteCategory.congr_hom (M.presheaf.map_comp (homOfLE h).op (homOfLE h').op) y).symm
 
 /-- The scalar tower `Γ(Y, V) → Γ(Y, U) → Γ(M, U')` for nested opens `U' ≤ U ≤ V`: the two
 restrictions of scalars of the sections of a sheaf of modules are compatible. -/
@@ -210,8 +173,8 @@ theorem isScalarTowerOfLE_of_le {Y : Scheme.{u}} (M : Y.Modules) {U' U V : Y.Ope
   refine IsScalarTower.of_algebraMap_smul fun r m ↦ ?_
   change ((Y.presheaf.map (homOfLE h').op).hom ((Y.presheaf.map (homOfLE h).op).hom r)) • m
     = ((Y.presheaf.map (homOfLE (h'.trans h)).op).hom r) • m
-  rw [← CommRingCat.comp_apply, ← Functor.map_comp]
-  rfl
+  exact congrArg (· • m)
+    (ConcreteCategory.congr_hom (Y.presheaf.map_comp (homOfLE h).op (homOfLE h').op) r).symm
 
 /-! ### Shrinking the chart -/
 
@@ -503,7 +466,7 @@ variable {X S T T' : Scheme.{u}} (f : X ⟶ S) (a : T ⟶ X)
 `Γ(T, ⊤) ⟶ Γ(T, i ⁻¹ᵁ T'.basicOpen c)` exhibits its target as the localization of its source away
 from the image of `c`. This is
 `AlgebraicGeometry.isLocalization_away_of_isAffine` read on `i ⁻¹ᵁ T'.basicOpen c`, which is a
-basic open of `T` by `DCAG.Smooth.preimage_basicOpen_appTop`. -/
+basic open of `T` by `AlgebraicGeometry.Scheme.preimage_basicOpen_top`. -/
 theorem isLocalization_preimage_basicOpen [IsAffine T] (i : T ⟶ T')
     (c : Γ(T', (⊤ : T'.Opens))) :
     letI := algebraOfLE T (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤)
@@ -676,55 +639,35 @@ theorem homCompare_restrictₗ [LocallyOfFinitePresentation f] (c c' : Γ(T', (�
           (restrictₗ (pullbackCotangentSheaf f a)
             (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx) x)
         = conormalResLE hi hcc' (θ x) := by
-  have hci : IsClosedImmersion i := hi.1
-  have hTa : IsAffine T := (IsClosedImmersion.isAffine_surjective_of_isAffine i).1
-  let : IsAffine ((T'.basicOpen c : T'.Opens) : Scheme.{u}) :=
-    (isAffine_basicOpen_of_isFirstOrderThickening hi c).1
-  let : IsAffine ((T'.basicOpen c' : T'.Opens) : Scheme.{u}) :=
-    (isAffine_basicOpen_of_isFirstOrderThickening hi c').1
-  let := isAffine_preimage_of_isAffine hi (T'.basicOpen c)
-  let := isAffine_preimage_of_isAffine hi (T'.basicOpen c')
+  have : IsClosedImmersion i := hi.1
+  have : IsAffine T := (IsClosedImmersion.isAffine_surjective_of_isAffine i).1
   let := thickeningKerModule hi
-  let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c))
-  let := thickeningKerModule (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen c'))
-  let := moduleOfOpensAppTop (i ⁻¹ᵁ T'.basicOpen c)
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := moduleOfOpensAppTop (i ⁻¹ᵁ T'.basicOpen c')
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := moduleOfLE (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤)
-  let := moduleOfLE (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c' ≤ ⊤)
-  let := algebraOfLE T (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤)
-  let := algebraOfLE T (le_top : i ⁻¹ᵁ T'.basicOpen c' ≤ ⊤)
-  let := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c)
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c')
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := isScalarTowerOfLE (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤)
-  let := isScalarTowerOfLE (pullbackCotangentSheaf f a) (le_top : i ⁻¹ᵁ T'.basicOpen c' ≤ ⊤)
-  let := isScalarTower_moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c)
-    (RingHom.ker (i ∣_ T'.basicOpen c).appTop.hom)
-  let := isScalarTower_moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen c')
-    (RingHom.ker (i ∣_ T'.basicOpen c').appTop.hom)
-  let := isLocalization_preimage_basicOpen i c
-  let := isLocalization_preimage_basicOpen i c'
-  let := isLocalizedModule_restrictₗ_preimage_basicOpen f a i c
-  let := isLocalizedModule_restrictₗ_preimage_basicOpen f a i c'
-  let := isLocalizedModule_conormalResOpens_basicOpen hi c
-  let := isLocalizedModule_conormalResOpens_basicOpen hi c'
+  let _ (d : Γ(T', ⊤)) : IsAffine ((T'.basicOpen d : T'.Opens) : Scheme.{u}) :=
+    (isAffine_basicOpen_of_isFirstOrderThickening hi d).1
+  let _ (d : Γ(T', ⊤)) := thickeningKerModule
+    (isFirstOrderThickening_morphismRestrict hi (T'.basicOpen d))
+  let _ (d : Γ(T', ⊤)) := moduleOfOpensAppTop (i ⁻¹ᵁ T'.basicOpen d)
+    (RingHom.ker (i ∣_ T'.basicOpen d).appTop.hom)
+  let _ (d : Γ(T', ⊤)) := moduleOfLE (pullbackCotangentSheaf f a)
+    (le_top : i ⁻¹ᵁ T'.basicOpen d ≤ ⊤)
+  let _ (d : Γ(T', ⊤)) := algebraOfLE T (le_top : i ⁻¹ᵁ T'.basicOpen d ≤ ⊤)
+  let _ (d : Γ(T', ⊤)) := moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen d)
+    (RingHom.ker (i ∣_ T'.basicOpen d).appTop.hom)
+  let _ (d : Γ(T', ⊤)) := isScalarTowerOfLE (pullbackCotangentSheaf f a)
+    (le_top : i ⁻¹ᵁ T'.basicOpen d ≤ ⊤)
+  let _ (d : Γ(T', ⊤)) := isScalarTower_moduleOfTopIso (i ⁻¹ᵁ T'.basicOpen d)
+    (RingHom.ker (i ∣_ T'.basicOpen d).appTop.hom)
+  let _ (d : Γ(T', ⊤)) := isLocalization_preimage_basicOpen i d
+  let _ (d : Γ(T', ⊤)) := isLocalizedModule_restrictₗ_preimage_basicOpen f a i d
+  let _ (d : Γ(T', ⊤)) := isLocalizedModule_conormalResOpens_basicOpen hi d
   have := finitePresentation_pullbackCotangentSheaf_of_isAffine f a
-  let := moduleOfLE (pullbackCotangentSheaf f a)
-    (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx)
-  let := isScalarTowerOfLE_of_le (pullbackCotangentSheaf f a)
-    (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤)
-    (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from fun _ hx ↦ hcc' hx)
-  intro θ x
+  have hle : i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c := fun _ hx ↦ hcc' hx
+  let := moduleOfLE (pullbackCotangentSheaf f a) hle
+  let := isScalarTowerOfLE_of_le (pullbackCotangentSheaf f a) le_top hle
   exact homCompare_apply (R₂ := Γ(T, i ⁻¹ᵁ T'.basicOpen c')) _ _ _ _ hd
-    ((restrictₗ (pullbackCotangentSheaf f a)
-      (show i ⁻¹ᵁ T'.basicOpen c' ≤ i ⁻¹ᵁ T'.basicOpen c from
-        fun _ hx ↦ hcc' hx)).restrictScalars Γ(T, (⊤ : T.Opens)))
-    (fun y ↦ restrictₗ_restrictₗ (pullbackCotangentSheaf f a)
-      (le_top : i ⁻¹ᵁ T'.basicOpen c ≤ ⊤) _ y)
-    (conormalResLE hi hcc') (fun z ↦ conormalResLE_comp_conormalResOpens hi hcc' z) θ x
+    ((restrictₗ (pullbackCotangentSheaf f a) hle).restrictScalars Γ(T, (⊤ : T.Opens)))
+    (restrictₗ_restrictₗ (pullbackCotangentSheaf f a) le_top _)
+    (conormalResLE hi hcc') (conormalResLE_comp_conormalResOpens hi hcc')
 
 end HomLocalization
 

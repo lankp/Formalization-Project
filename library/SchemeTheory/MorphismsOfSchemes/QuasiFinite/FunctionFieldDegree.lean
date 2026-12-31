@@ -50,7 +50,7 @@ is `0` if the extension is infinite. -/
 @[stacks 02NY]
 noncomputable def degreeOver (f : X ⟶ Y) [IsIntegral X] [IsIntegral Y]
     [LocallyOfFiniteType f] [IsDominant f] : ℕ :=
-  letI := (dominantFunctionFieldMap f).toAlgebra
+  letI := f.functionFieldMap.hom.toAlgebra
   Module.finrank Y.functionField X.functionField
 
 variable [IsIntegral X] [IsIntegral Y] [LocallyOfFiniteType f] [IsDominant f]
@@ -58,7 +58,7 @@ variable [IsIntegral X] [IsIntegral Y] [LocallyOfFiniteType f] [IsDominant f]
 /-- The degree of `X` over `Y` is the dimension of `R(X)` over `R(Y)` for every algebra structure
 whose structure map is the one induced by `f`. -/
 theorem degreeOver_eq_finrank [Algebra Y.functionField X.functionField]
-    (hf : algebraMap Y.functionField X.functionField = dominantFunctionFieldMap f) :
+    (hf : algebraMap Y.functionField X.functionField = f.functionFieldMap.hom) :
     degreeOver f = Module.finrank Y.functionField X.functionField := by
   unfold degreeOver
   congr 1

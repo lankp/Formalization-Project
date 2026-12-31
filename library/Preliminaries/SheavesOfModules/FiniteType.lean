@@ -19,7 +19,6 @@ public import Mathlib.Geometry.RingedSpace.OpenImmersion
 public import Mathlib.CategoryTheory.Sites.Spaces
 public import Mathlib.Topology.Sheaves.Module
 public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.CohomologyOfSheaves.CechAndResolutions.KInjectiveRestriction
 
@@ -214,9 +213,9 @@ noncomputable def modulePullbackOpenPreimageIso
   have hfac : jU ≫ f = g ≫ jV := (openPreimageFactorization f V).fac
   exact AlgebraicGeometry.SheafOfModules.overFunctorIsoPullback X U
       ((modulePullback f).obj M) ≪≫
-    ((pullbackComp jU f).app M).symm ≪≫
+    ((modulePullbackComp jU f).app M).symm ≪≫
     eqToIso (by rw [hfac]) ≪≫
-    (pullbackComp g jV).app M ≪≫
+    (modulePullbackComp g jV).app M ≪≫
     (modulePullback g).mapIso
       (AlgebraicGeometry.SheafOfModules.overFunctorIsoPullback Y V M).symm
 
@@ -280,11 +279,14 @@ private theorem isFiniteType_modulePullback {X Y : RingedSpace.{u, u}} (f : X �
     exact (gen i).2
   exact _root_.SheafOfModules.IsFiniteType.mk.{u, u, u} ⟨data, hdata⟩
 
-/-- The pullback of a finite type module along a morphism of ringed spaces is of finite type. -/
+/-- The pullback of a finite type module along a morphism of ringed spaces is of finite type.
+The structure sheaf of `Y` is written as in `AlgebraicGeometry.Scheme.ringCatSheaf`, so that the
+instance applies to schemes. -/
 @[stacks 01B6]
 noncomputable instance pullback_isFiniteType {X Y : RingedSpace.{u}} (f : X ⟶ Y)
-    (G : _root_.Modules Y) [G.IsFiniteType] :
-    ((_root_.pullback f).obj G).IsFiniteType := by
+    (G : _root_.SheafOfModules.{u} ((sheafCompose _ (forget₂ CommRingCat RingCat.{u})).obj Y.sheaf))
+    [G.IsFiniteType] :
+    ((modulePullback f).obj G).IsFiniteType := by
   let _ : _root_.SheafOfModules.IsFiniteType (R := structureSheafRing Y) G := by assumption
   exact isFiniteType_modulePullback f G
 

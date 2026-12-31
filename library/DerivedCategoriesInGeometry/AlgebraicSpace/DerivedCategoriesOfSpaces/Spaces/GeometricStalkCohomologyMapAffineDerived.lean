@@ -28,8 +28,6 @@ a geometric point of `yoneda.obj U`. Then `(Φ K)_x ≅ K ⊗ᴸ_A 𝒪_x`, natu
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 namespace AlgebraicGeometry.Space

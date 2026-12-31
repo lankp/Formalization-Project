@@ -57,8 +57,6 @@ every object of `D_QCoh(𝒪_X)` in place of `a(𝒪_Y)`, so it does not depend 
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space.UncoheratedTrace

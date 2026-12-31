@@ -72,6 +72,7 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
 open DCAG.AlgebraicGeometry.CartesianQuasicoherent
+open scoped DCAG.ModulesOnACategory.QuasiCoherentEquivalence
 
 universe u
 

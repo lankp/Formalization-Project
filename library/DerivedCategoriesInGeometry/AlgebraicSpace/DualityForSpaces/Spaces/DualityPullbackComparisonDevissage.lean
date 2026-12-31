@@ -39,7 +39,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
 public import Preliminaries.MoreOnAlgebra.Devissage.CompactGeneratedNatTransLocallySmall
 public import Preliminaries.MoreOnAlgebra.Devissage.IsoLocusOfNatTrans
@@ -81,8 +80,6 @@ is an isomorphism for all `K` if it is one for perfect `K`.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated.K0
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 

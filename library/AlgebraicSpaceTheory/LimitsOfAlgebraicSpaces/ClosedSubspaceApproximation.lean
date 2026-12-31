@@ -12,7 +12,6 @@ public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCar
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ClosedImmersions
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
 public import Mathlib.RingTheory.Etale.Finite
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.GroupoidSchemes.InvariantSubobject
 public import SchemeTheory.Schemes.IdealSheafComapMul
 

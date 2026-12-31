@@ -12,7 +12,6 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPu
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackMap
 public import Preliminaries.CohomologyOfSheaves.ToRingedSite
 public import Preliminaries.CohomologyOnSites.InternalHom.CurryingHomEquiv
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The comparison of pullback and internal Hom complexes

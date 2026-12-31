@@ -202,6 +202,25 @@ theorem smallEtale_presieve_map_injective
   have hfac' : a = g := (SmallEtale.inclusion B T hT).map_injective (by simpa using hfac)
   simpa [hfac'] using ha
 
+private theorem smallEtale_precoverage_eq_comap_aux {B : BigEtaleSite} {T : B.Scheme}
+    {X : SmallEtale B T.obj T.property}
+    {E : PreZeroHypercover ((SmallEtale.inclusion B T.obj T.property).obj X)}
+    (hcover : (PreZeroHypercover.map (BigEtaleOver.toScheme B T.obj T.property) E).presieve₀ ∈
+        Scheme.jointlySurjectivePrecoverage.coverings
+          ((BigEtaleOver.toScheme B T.obj T.property).obj
+            ((SmallEtale.inclusion B T.obj T.property).obj X)) ∧
+      (PreZeroHypercover.map (BigEtaleOver.toScheme B T.obj T.property) E).presieve₀ ∈
+        (MorphismProperty.precoverage @Etale).coverings
+          ((BigEtaleOver.toScheme B T.obj T.property).obj
+            ((SmallEtale.inclusion B T.obj T.property).obj X))) {i : E.I₀} :
+    Etale (B.inclusion.map (Over.hom (E.X i))) := by
+  rw [← Over.w (E.f i), Functor.map_comp]
+  have : Etale (B.inclusion.map (E.f i).left) :=
+    MorphismProperty.ofArrows_mem_precoverage.mp hcover.2 i
+  have : Etale (B.inclusion.map ((SmallEtale.inclusion B T.obj T.property).obj X).hom) :=
+    X.property
+  infer_instance
+
 /-- A family in the small étale site of `T` is a covering exactly if it is one in the big étale site
 over `T`. -/
 theorem smallEtale_precoverage_eq_comap
@@ -221,13 +240,8 @@ theorem smallEtale_precoverage_eq_comap
     Scheme.jointlySurjectivePrecoverage _ ∧
       (E.map (BigEtaleOver.toScheme B T.obj T.property)).presieve₀ ∈
         (MorphismProperty.precoverage @Etale) _ at hcover
-  have hEtale (i : E.I₀) : Etale (B.inclusion.map (E.X i).hom) := by
-    rw [← Over.w (E.f i), Functor.map_comp]
-    have : Etale (B.inclusion.map (E.f i).left) :=
-      MorphismProperty.ofArrows_mem_precoverage.mp hcover.2 i
-    have : Etale (B.inclusion.map ((SmallEtale.inclusion B T.obj T.property).obj X).hom) :=
-      X.property
-    infer_instance
+  have hEtale (i : E.I₀) : Etale (B.inclusion.map (E.X i).hom) :=
+    smallEtale_precoverage_eq_comap_aux hcover
   let E' : PreZeroHypercover.{u + 1} X :=
     ⟨E.I₀, fun i ↦ ⟨E.X i, hEtale i⟩, fun i ↦ ObjectProperty.homMk (E.f i)⟩
   have hmap : E'.map (SmallEtale.inclusion B T.obj T.property) = E := by

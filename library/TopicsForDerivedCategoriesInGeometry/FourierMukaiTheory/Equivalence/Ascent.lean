@@ -184,7 +184,7 @@ variable {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
 omit [Preadditive A'] [HasZeroObject A'] [∀ n : ℤ, (shiftFunctor A' n).Additive]
   [Pretriangulated A'] in
 /-- The essential image of a functor commuting with the shift is stable under the shift. -/
-theorem essImage_isStableUnderShift (F : A ⥤ A') [F.CommShift ℤ] :
+theorem isStableUnderShift_essImage (F : A ⥤ A') [F.CommShift ℤ] :
     F.essImage.IsStableUnderShift ℤ where
   isStableUnderShiftBy n := ⟨fun _ ⟨Y, ⟨e⟩⟩ ↦
     ⟨Y⟦n⟧, ⟨(F.commShiftIso n).app Y ≪≫ (shiftFunctor A' n).mapIso e⟩⟩⟩
@@ -215,7 +215,7 @@ theorem fullyFaithful_of_mates [Preadditive A] [t₁.Additive]
     (hα : ∀ B₀, IsIso (α.app B₀)) (hβ : ∀ X, IsIso ((mateEquiv pp₁ pp₂ α).app X))
     (hcons : ∀ Y : A', IsZero (u₁.obj Y) → IsZero Y) {R' : B' ⥤ A'} (adj' : Φ' ⊣ R')
     [Φ.Full] [Φ.Faithful] : Φ'.Full ∧ Φ'.Faithful := by
-  have := essImage_isStableUnderShift t₁
+  have := isStableUnderShift_essImage t₁
   have hη : ∀ X, IsIso (adj'.unit.app X) := fun X ↦ by
     refine CategoricalPreliminaries.ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero
       (P := t₁.essImage)
@@ -244,7 +244,7 @@ theorem isEquivalence_of_mates [Preadditive A] [t₁.Additive] [Preadditive B] [
     [Φ.IsEquivalence] : Φ'.IsEquivalence := by
   obtain ⟨_, _⟩ := fullyFaithful_of_mates pp₁ pp₂ α hα hβ hcons₁ adj'
   have hη : IsIso adj'.unit := adj'.unit_isIso_of_L_fully_faithful
-  have := essImage_isStableUnderShift t₂
+  have := isStableUnderShift_essImage t₂
   have hε : ∀ Y, IsIso (adj'.counit.app Y) := fun Y ↦ by
     refine CategoricalPreliminaries.ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero
       (P := t₂.essImage)

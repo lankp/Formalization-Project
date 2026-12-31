@@ -46,7 +46,7 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000]
   DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 
 /-- **The convolution of pseudo-coherent kernels is pseudo-coherent** ([GL26, Remark 2.27], for
@@ -156,7 +156,7 @@ theorem isEquivalenceOn_derivedQuasiCoherent_fourierMukai_site (hE : boundedCohe
   have htfae := Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf _ _ hP
     (isNoetherian_yoneda_of_isNoetherian T₁) (isNoetherian_yoneda_of_isNoetherian T₂) hf hg _ hK
     h₁' h₂' true
-  simp only [fFOrEquivOn_true] at htfae
+  simp only [ffOrEquivOn_true] at htfae
   exact (isEquivalenceOn_dqc_transformOver_schemeKernel_iff f g E hEq).1 ((htfae.out 1 2).2 hΦ)
 
 end Site

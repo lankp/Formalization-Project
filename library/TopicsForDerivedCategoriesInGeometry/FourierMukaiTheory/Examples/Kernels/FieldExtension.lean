@@ -57,7 +57,6 @@ open SingularityCategory AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -109,7 +108,7 @@ separable extension `L` of `k` is the functor `Φ_{K_L}^sg` an equivalence. -/
 theorem not_isEquivalence_extensionTransformSg_of_isZero (hY : ¬ IsRegularSpace Y)
     {K : D B S hS (pullback f f)} (h₀ : IsZero K) (L : Type u) [Field L] [Algebra k L]
     [Module.Finite k L] [Algebra.IsSeparable k L] :
-    ¬ (extensionTransformSg hk σ f f hf hfl hf hfl (DbCoh_of_isZero h₀)
+    ¬ (extensionTransformSg hk σ f f hf hfl hf hfl (dbCoh_of_isZero h₀)
       (isRelativelyPerfect_of_isZero _ h₀) (isRelativelyPerfect_of_isZero _ h₀)
         L).IsEquivalence := by
   intro h
@@ -118,7 +117,7 @@ theorem not_isEquivalence_extensionTransformSg_of_isZero (hY : ¬ IsRegularSpace
     (BaseChange.isNoetherianSpace_of_isProperHom _ hS' hf)
       (BaseChange.isProperHom_fst (f₁ := f) hf)
   let adjZ := coheratorAdj (pullback f f) hP.1 hP.2.1
-  have hK := DbCoh_of_isZero h₀
+  have hK := dbCoh_of_isZero h₀
   have hR := isZero_properRightAdjointKernel hS' hf hf adjZ (K := ⟨K, hK.1.2⟩) h₀
   have t := (tfae_isEquivalence_transformSg_extension hk σ f f hf hfl hf hfl ⟨K, hK.1.2⟩ hK
     (isRelativelyPerfect_of_isZero _ h₀) (isRelativelyPerfect_of_isZero _ h₀) adjZ
@@ -142,7 +141,7 @@ theorem extensionTransformSg_projectiveSpaceObject (r : ℕ) :
       ∀ (L : Type u) [Field L] [Algebra k L] [Module.Finite k L] [Algebra.IsSeparable k L],
         (extensionTransformSg hk σ f f hf hfl hf hfl hK h₁ h₂
             L).IsEquivalence ∧
-          ¬ (extensionTransformSg hk σ f f hf hfl hf hfl (DbCoh_of_isZero h₀)
+          ¬ (extensionTransformSg hk σ f f hf hfl hf hfl (dbCoh_of_isZero h₀)
             (isRelativelyPerfect_of_isZero _ h₀) (isRelativelyPerfect_of_isZero _ h₀)
               L).IsEquivalence := by
   intro f h₀

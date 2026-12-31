@@ -49,7 +49,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
   DCAG.IntegralTransform.Elliptic DCAG.Examples.Elliptic
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -110,7 +109,7 @@ theorem isSplitMono_structureUnit_fst (hc : (toScheme B S hS).map c ≫ e.hom =
   have hp := isProperHom_representedSpaceMap hc
   have h₂ := isIso_smallEtaleDerivedBaseChangeMap_of_isFlat
     (IsPullback.of_hasPullback f (representedSpaceMap B S _ c)).flip (isQuasiCompact_of_isProper hp)
-    (isQuasiSeparated_of_isProper hp) (isFlatHom_representedSpaceMap hc) _ (Dqc_structureObj _)
+    (isQuasiSeparated_of_isProper hp) (isFlatHom_representedSpaceMap hc) _ (dqc_structureObj _)
   rw [(Iso.eq_inv_comp _).2 (structureUnit_baseChange (f := representedSpaceMap B S _ c) (g := f)
     pullback.condition.symm).symm]
   infer_instance

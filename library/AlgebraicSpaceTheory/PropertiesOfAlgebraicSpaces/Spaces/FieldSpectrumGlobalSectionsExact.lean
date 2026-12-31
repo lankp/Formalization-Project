@@ -23,7 +23,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsEssentialImage
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
@@ -591,8 +590,6 @@ end Exact
 /-! ### Vanishing of the higher cohomology -/
 
 section Vanishing
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B S hS K V}
 variable (hV : IsAlgebraicSpace B S hS (yoneda.obj V))

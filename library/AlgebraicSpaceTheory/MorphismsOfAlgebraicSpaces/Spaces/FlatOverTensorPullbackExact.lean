@@ -184,8 +184,7 @@ instance additive_tensorPullbackFunctor : (tensorPullbackFunctor f G).Additive :
 theorem preservesFiniteLimits_tensorPullbackFunctor
     (hG : ∀ x, IsFlatOverAtGeometricPoint B S hS f G x) :
     PreservesFiniteLimits (tensorPullbackFunctor f G) := by
-  refine (Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono _).2
-    fun σ hσ ↦ ⟨?_, ?_⟩
+  refine (Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono _).2 fun σ hσ ↦ ⟨?_, ?_⟩
   · refine (DCAG.exact_iff_forall_exact_map_sheafModuleFiberOfCommRing
       (smallEtaleRingedTopos B S hS X).O
       (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2) _).2 ?_
@@ -199,10 +198,9 @@ theorem preservesFiniteLimits_tensorPullbackFunctor
       ShortComplex.mk (0 : (tensorPullbackFunctor f G).obj σ.X₁ ⟶
           (tensorPullbackFunctor f G).obj σ.X₁)
         ((tensorPullbackFunctor f G).map σ.f) zero_comp
-    refine (T.exact_iff_mono rfl).1 ?_
-    refine (DCAG.exact_iff_forall_exact_map_sheafModuleFiberOfCommRing
+    refine (T.exact_iff_mono rfl).1 ((DCAG.exact_iff_forall_exact_map_sheafModuleFiberOfCommRing
       (smallEtaleRingedTopos B S hS X).O
-      (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2) _).2 ?_
+      (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2) _).2 ?_)
     rintro ⟨Φ, hΦ⟩
     obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
     have h₁ := preservesFiniteLimits_tensorPullbackFunctor_comp_stalk f G x (hG x)

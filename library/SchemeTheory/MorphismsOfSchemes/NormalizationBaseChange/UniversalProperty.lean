@@ -3,7 +3,7 @@ From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NormalizationBaseChange/UniversalProperty.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
-this library needs; names of modules.
+this library needs; names of modules and proofs.
 -/
 module
 
@@ -119,6 +119,7 @@ noncomputable def IsNormalRing.liftIntegralClosureFractionRing {A B : Type u}
       IsNormalRing.algebraMap_liftIntegralClosureFractionRingValue]
     exact map_add _ x.1 y.1
 
+/-- The values of `IsNormalRing.liftIntegralClosureFractionRing`. -/
 @[simp]
 theorem IsNormalRing.liftIntegralClosureFractionRing_apply {A B : Type u}
     [CommRing A] [CommRing B] (φ : A →+* B)
@@ -281,6 +282,54 @@ private noncomputable def affineLiftToNormalization {X V : Scheme.{u}} [IsReduce
   exact V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom lift) ≫ c.inv ≫
     (X.normalization hX ⁻¹ᵁ U).ι
 
+private theorem affineLiftToNormalization_fac_aux1 {X : Scheme.{u}} [IsReduced X]
+    (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite) {U : X.Opens}
+    (hU : IsAffineOpen U) :
+    let A := Γ(X, U)
+    let W := X.normalization hX ⁻¹ᵁ U
+    let c : W.toScheme ≅ Spec (.of (integralClosure A (FractionRing A))) :=
+      preimageNormalizationIsoSpecIntegralClosure hX U hU.isoSpec.symm
+    c.inv ≫ X.normalization hX ∣_ U ≫ hU.isoSpec.hom =
+      Spec.map (CommRingCat.ofHom (algebraMap ↑A ↥(integralClosure (↑A) (FractionRing ↑A)))) := by
+  intro A W c
+  have hchart := preimageNormalizationIsoSpecIntegralClosure_hom_comp hX U hU.isoSpec.symm
+  change c.hom ≫ Spec.map (CommRingCat.ofHom
+      (algebraMap A (integralClosure A (FractionRing A)))) =
+    (X.normalization hX ∣_ U) ≫ hU.isoSpec.hom at hchart
+  calc
+    _ = c.inv ≫ c.hom ≫ Spec.map
+        (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) := by
+          rw [← hchart]
+    _ = _ := by simp
+
+private theorem affineLiftToNormalization_fac_aux2 {X V : Scheme.{u}} [IsAffine V] [IsNormal V]
+    (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite) {U : X.Opens}
+    (hU : IsAffineOpen U) {φ : Γ(X, U) →+* Γ(V, ⊤)}
+    (hmap : ∀ q ∈ minimalPrimes Γ(V, ⊤), Ideal.comap φ q ∈ minimalPrimes Γ(X, U)) :
+    let A := Γ(X, U)
+    let lift := IsNormalRing.liftIntegralClosureFractionRing φ
+      (map_mem_nonZeroDivisors_of_comap_minimalPrimes φ hmap) isNormalRing_sections_top
+    let W := X.normalization hX ⁻¹ᵁ U
+    ∀ (c : ↑W ≅ Spec ↧↥(integralClosure (↑A) (FractionRing ↑A))),
+    c.inv ≫ X.normalization hX ∣_ U ≫ hU.isoSpec.hom =
+      Spec.map (CommRingCat.ofHom (algebraMap ↑A ↥(integralClosure (↑A) (FractionRing ↑A)))) →
+    V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom lift) ≫ c.inv ≫ X.normalization hX ∣_ U =
+      V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) ≫ hU.isoSpec.inv := by
+  intro A lift W c hc
+  apply (cancel_mono hU.isoSpec.hom).1
+  calc
+    _ = V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom lift) ≫
+        (c.inv ≫ (X.normalization hX ∣_ U) ≫ hU.isoSpec.hom) := by
+          simp only [Category.assoc]
+    _ = V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom lift) ≫
+        Spec.map (CommRingCat.ofHom
+          (algebraMap A (integralClosure A (FractionRing A)))) := by rw [hc]
+    _ = V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) := by
+          rw [← Spec.map_comp, ← CommRingCat.ofHom_comp,
+            IsNormalRing.liftIntegralClosureFractionRing_comp_algebraMap]
+    _ = (V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) ≫ hU.isoSpec.inv) ≫
+        hU.isoSpec.hom := by simp
+
 /-- The affine-local lift lies over the given morphism. -/
 private theorem affineLiftToNormalization_fac {X V : Scheme.{u}} [IsReduced X]
     [IsAffine V] [IsNormal V]
@@ -297,34 +346,14 @@ private theorem affineLiftToNormalization_fac {X V : Scheme.{u}} [IsReduced X]
   let c : W.toScheme ≅ Spec (.of (integralClosure A (FractionRing A))) :=
     preimageNormalizationIsoSpecIntegralClosure hX U hU.isoSpec.symm
   have hc : c.inv ≫ (X.normalization hX ∣_ U) ≫ hU.isoSpec.hom =
-      Spec.map (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) := by
-    have hchart := preimageNormalizationIsoSpecIntegralClosure_hom_comp hX U hU.isoSpec.symm
-    change c.hom ≫ Spec.map (CommRingCat.ofHom
-        (algebraMap A (integralClosure A (FractionRing A)))) =
-      (X.normalization hX ∣_ U) ≫ hU.isoSpec.hom at hchart
-    calc
-      _ = c.inv ≫ c.hom ≫ Spec.map
-          (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) := by
-            rw [← hchart]
-      _ = _ := by simp
+      Spec.map (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) :=
+    affineLiftToNormalization_fac_aux1 hX hU
   dsimp [affineLiftToNormalization, A, lift, W, c]
   simp only [Category.assoc]
   have hlocal : V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom lift) ≫ c.inv ≫
       (X.normalization hX ∣_ U) =
-        V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) ≫ hU.isoSpec.inv := by
-    apply (cancel_mono hU.isoSpec.hom).1
-    calc
-      _ = V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom lift) ≫
-          (c.inv ≫ (X.normalization hX ∣_ U) ≫ hU.isoSpec.hom) := by
-            simp only [Category.assoc]
-      _ = V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom lift) ≫
-          Spec.map (CommRingCat.ofHom
-            (algebraMap A (integralClosure A (FractionRing A)))) := by rw [hc]
-      _ = V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) := by
-            rw [← Spec.map_comp, ← CommRingCat.ofHom_comp,
-              IsNormalRing.liftIntegralClosureFractionRing_comp_algebraMap]
-      _ = (V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) ≫ hU.isoSpec.inv) ≫
-          hU.isoSpec.hom := by simp
+        V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) ≫ hU.isoSpec.inv :=
+    affineLiftToNormalization_fac_aux2 hX hU hmap c hc
   rw [← morphismRestrict_ι]
   calc
     _ = (V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom lift) ≫ c.inv ≫
@@ -333,6 +362,140 @@ private theorem affineLiftToNormalization_fac {X V : Scheme.{u}} [IsReduced X]
           congrArg (fun k : V ⟶ U.toScheme => k ≫ U.ι) hlocal
     _ = V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) ≫ hU.fromSpec := by
           simp [Category.assoc]
+
+private theorem affineLift_unique_aux1 {X V : Scheme.{u}} [IsAffine V]
+    (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite) {U : X.Opens}
+    (hU : IsAffineOpen U) {f : V ⟶ X} {φ : Γ(X, U) →+* Γ(V, ⊤)}
+    (hφ : V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) ≫ hU.fromSpec = f)
+    {g : V ⟶ X.normalizationScheme hX} (hg : g ≫ X.normalization hX = f)
+    {W : (X.normalizationScheme hX).Opens} {gW : V ⟶ ↑W} (hgW : gW ≫ W.ι = g) :
+    let A := Γ(X, U)
+    let B := Γ(V, ⊤)
+    ∀ (c : ↑W ≅ Spec ↧↥(integralClosure (↑A) (FractionRing ↑A))),
+    let m : Spec (.of B) ⟶ Spec (.of (integralClosure A (FractionRing A))) :=
+      V.isoSpec.inv ≫ gW ≫ c.hom
+    c.hom ≫
+      Spec.map (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) ≫
+      hU.fromSpec = W.ι ≫ X.normalization hX →
+    m ≫ Spec.map
+      (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) =
+      Spec.map (CommRingCat.ofHom φ) := by
+  intro A B c m hchart'
+  classical
+  apply (cancel_mono hU.fromSpec).1
+  calc
+    _ = V.isoSpec.inv ≫ gW ≫
+        (c.hom ≫ Spec.map (CommRingCat.ofHom
+          (algebraMap A (integralClosure A (FractionRing A)))) ≫ hU.fromSpec) := by
+            simp only [m, Category.assoc]
+    _ = V.isoSpec.inv ≫ gW ≫ W.ι ≫ X.normalization hX := by
+      simpa only [Category.assoc] using
+        congrArg (fun k => V.isoSpec.inv ≫ gW ≫ k) hchart'
+    _ = V.isoSpec.inv ≫ f := by rw [← Category.assoc gW, hgW, hg]
+    _ = Spec.map (CommRingCat.ofHom φ) ≫ hU.fromSpec := by
+      rw [← hφ]; simp
+    _ = _ := rfl
+
+private theorem affineLift_unique_aux2 {X V : Scheme.{u}} {U : X.Opens} {φ : Γ(X, U) →+* Γ(V, ⊤)} :
+    let A := Γ(X, U)
+    let B := Γ(V, ⊤)
+    ∀ (m : Spec ↧↑B ⟶ Spec ↧↥(integralClosure (↑A) (FractionRing ↑A))),
+    m ≫ Spec.map
+      (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) =
+      Spec.map (CommRingCat.ofHom φ) →
+    let ψ : CommRingCat.of (integralClosure A (FractionRing A)) ⟶ CommRingCat.of B :=
+      Spec.homEquiv m
+    CommRingCat.ofHom
+      (ψ.hom.comp (algebraMap A (integralClosure A (FractionRing A)))) =
+      CommRingCat.ofHom φ := by
+  intro A B m hspec ψ
+  classical
+  apply (Spec.map_injective).eq_iff.mp
+  calc
+    Spec.map (CommRingCat.ofHom
+        (ψ.hom.comp (algebraMap A (integralClosure A (FractionRing A))))) =
+        Spec.map ψ ≫ Spec.map
+          (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) := by
+            rw [← Spec.map_comp]; rfl
+    _ = m ≫ Spec.map
+        (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) := by
+          simp [ψ]
+    _ = Spec.map (CommRingCat.ofHom φ) := hspec
+
+private theorem affineLift_unique_aux3 {X V : Scheme.{u}} [IsReduced X] [IsAffine V]
+    [IsNormal V] (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
+    {U : X.Opens} (hU : IsAffineOpen U) {φ : Γ(X, U) →+* Γ(V, ⊤)}
+    (hmap : ∀ q ∈ minimalPrimes Γ(V, ⊤), Ideal.comap φ q ∈ minimalPrimes Γ(X, U))
+    {g : V ⟶ X.normalizationScheme hX} :
+    let A := Γ(X, U)
+    let W : (X.normalizationScheme hX).Opens := X.normalization hX ⁻¹ᵁ U
+    let c : W.toScheme ≅ Spec (.of (integralClosure A (FractionRing A))) :=
+      preimageNormalizationIsoSpecIntegralClosure hX U hU.isoSpec.symm
+    ∀ (gW : V ⟶ ↑W),
+    gW ≫ W.ι = g →
+    let B := Γ(V, ⊤)
+    let m : Spec (.of B) ⟶ Spec (.of (integralClosure A (FractionRing A))) :=
+      V.isoSpec.inv ≫ gW ≫ c.hom
+    let ψ : CommRingCat.of (integralClosure A (FractionRing A)) ⟶ CommRingCat.of B :=
+      Spec.homEquiv m
+    CommRingCat.Hom.hom ψ =
+      IsNormalRing.liftIntegralClosureFractionRing φ
+      (map_mem_nonZeroDivisors_of_comap_minimalPrimes φ hmap) isNormalRing_sections_top →
+    g = affineLiftToNormalization hX U hU φ hmap := by
+  intro A W c gW hgW B m ψ hψ
+  let lift := IsNormalRing.liftIntegralClosureFractionRing φ
+    (map_mem_nonZeroDivisors_of_comap_minimalPrimes φ hmap) isNormalRing_sections_top
+  classical
+  have hm : m = Spec.map (CommRingCat.ofHom lift) := by
+    apply Spec.homEquiv.injective
+    simpa [ψ, lift] using congrArg CommRingCat.ofHom hψ
+  calc
+    g = gW ≫ W.ι := hgW.symm
+    _ = V.isoSpec.hom ≫ m ≫ c.inv ≫ W.ι := by simp [m]
+    _ = V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom lift) ≫ c.inv ≫ W.ι := by rw [hm]
+
+private theorem affineLift_unique_aux4 {X V : Scheme.{u}} [IsReduced X] [IsAffine V] [IsNormal V]
+    (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite) {U : X.Opens}
+    (hU : IsAffineOpen U) {f : V ⟶ X} {φ : Γ(X, U) →+* Γ(V, ⊤)}
+    (hφ : V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) ≫ hU.fromSpec = f)
+    (hmap : ∀ q ∈ minimalPrimes Γ(V, ⊤), Ideal.comap φ q ∈ minimalPrimes Γ(X, U))
+    {g : V ⟶ X.normalizationScheme hX} (hg : g ≫ X.normalization hX = f) :
+    let A := Γ(X, U)
+    let W : (X.normalizationScheme hX).Opens := X.normalization hX ⁻¹ᵁ U
+    let c : W.toScheme ≅ Spec (.of (integralClosure A (FractionRing A))) :=
+      preimageNormalizationIsoSpecIntegralClosure hX U hU.isoSpec.symm
+    c.hom ≫
+      Spec.map (CommRingCat.ofHom (algebraMap ↑A ↥(integralClosure (↑A) (FractionRing ↑A)))) =
+      X.normalization hX ∣_ U ≫ hU.isoSpec.hom →
+    ∀ (gW : V ⟶ ↑W),
+    gW ≫ W.ι = g → g = affineLiftToNormalization hX U hU φ hmap := by
+  intro A W c hchart gW hgW
+  let B := Γ(V, ⊤)
+  let lift := IsNormalRing.liftIntegralClosureFractionRing φ
+    (map_mem_nonZeroDivisors_of_comap_minimalPrimes φ hmap) isNormalRing_sections_top
+  let m : Spec (.of B) ⟶ Spec (.of (integralClosure A (FractionRing A))) :=
+    V.isoSpec.inv ≫ gW ≫ c.hom
+  classical
+  have hchart' : c.hom ≫
+      Spec.map (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) ≫
+      hU.fromSpec = W.ι ≫ X.normalization hX := by
+    rw [← Category.assoc, hchart]
+    simp only [Category.assoc, hU.isoSpec_hom_fromSpec]
+    exact morphismRestrict_ι (X.normalization hX) U
+  have hspec : m ≫ Spec.map
+      (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) =
+      Spec.map (CommRingCat.ofHom φ) := affineLift_unique_aux1 hX hU hφ hg hgW c hchart'
+  let ψ : CommRingCat.of (integralClosure A (FractionRing A)) ⟶ CommRingCat.of B :=
+    Spec.homEquiv m
+  have hψAcat : CommRingCat.ofHom
+      (ψ.hom.comp (algebraMap A (integralClosure A (FractionRing A)))) =
+      CommRingCat.ofHom φ := affineLift_unique_aux2 m hspec
+  have hψA : ψ.hom.comp (algebraMap A (integralClosure A (FractionRing A))) = φ :=
+    congrArg CommRingCat.Hom.hom hψAcat
+  have hψ := IsNormalRing.liftIntegralClosureFractionRing_unique φ
+    (map_mem_nonZeroDivisors_of_comap_minimalPrimes φ hmap) isNormalRing_sections_top
+    ψ.hom hψA
+  exact affineLift_unique_aux3 hX hU hmap gW hgW hψ
 
 /-- The affine-local lift is the only lift. -/
 private theorem affineLift_unique {X V : Scheme.{u}} [IsReduced X] [IsAffine V] [IsNormal V]
@@ -366,56 +529,7 @@ private theorem affineLift_unique {X V : Scheme.{u}} [IsReduced X] [IsAffine V] 
   have hgW : gW ≫ W.ι = g := IsOpenImmersion.lift_fac _ _ _
   let m : Spec (.of B) ⟶ Spec (.of (integralClosure A (FractionRing A))) :=
     V.isoSpec.inv ≫ gW ≫ c.hom
-  have hchart' : c.hom ≫
-      Spec.map (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) ≫
-      hU.fromSpec = W.ι ≫ X.normalization hX := by
-    rw [← Category.assoc, hchart]
-    simp only [Category.assoc, hU.isoSpec_hom_fromSpec]
-    exact morphismRestrict_ι (X.normalization hX) U
-  have hspec : m ≫ Spec.map
-      (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) =
-      Spec.map (CommRingCat.ofHom φ) := by
-    apply (cancel_mono hU.fromSpec).1
-    calc
-      _ = V.isoSpec.inv ≫ gW ≫
-          (c.hom ≫ Spec.map (CommRingCat.ofHom
-            (algebraMap A (integralClosure A (FractionRing A)))) ≫ hU.fromSpec) := by
-              simp only [m, Category.assoc]
-      _ = V.isoSpec.inv ≫ gW ≫ W.ι ≫ X.normalization hX := by
-        simpa only [Category.assoc] using
-          congrArg (fun k => V.isoSpec.inv ≫ gW ≫ k) hchart'
-      _ = V.isoSpec.inv ≫ f := by rw [← Category.assoc gW, hgW, hg]
-      _ = Spec.map (CommRingCat.ofHom φ) ≫ hU.fromSpec := by
-        rw [← hφ]; simp
-      _ = _ := rfl
-  let ψ : CommRingCat.of (integralClosure A (FractionRing A)) ⟶ CommRingCat.of B :=
-    Spec.homEquiv m
-  have hψAcat : CommRingCat.ofHom
-      (ψ.hom.comp (algebraMap A (integralClosure A (FractionRing A)))) =
-      CommRingCat.ofHom φ := by
-    apply (Spec.map_injective).eq_iff.mp
-    calc
-      Spec.map (CommRingCat.ofHom
-          (ψ.hom.comp (algebraMap A (integralClosure A (FractionRing A))))) =
-          Spec.map ψ ≫ Spec.map
-            (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) := by
-              rw [← Spec.map_comp]; rfl
-      _ = m ≫ Spec.map
-          (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A)))) := by
-            simp [ψ]
-      _ = Spec.map (CommRingCat.ofHom φ) := hspec
-  have hψA : ψ.hom.comp (algebraMap A (integralClosure A (FractionRing A))) = φ :=
-    congrArg CommRingCat.Hom.hom hψAcat
-  have hψ := IsNormalRing.liftIntegralClosureFractionRing_unique φ
-    (map_mem_nonZeroDivisors_of_comap_minimalPrimes φ hmap) isNormalRing_sections_top
-    ψ.hom hψA
-  have hm : m = Spec.map (CommRingCat.ofHom lift) := by
-    apply Spec.homEquiv.injective
-    simpa [ψ, lift] using congrArg CommRingCat.ofHom hψ
-  calc
-    g = gW ≫ W.ι := hgW.symm
-    _ = V.isoSpec.hom ≫ m ≫ c.inv ≫ W.ι := by simp [m]
-    _ = V.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom lift) ≫ c.inv ≫ W.ι := by rw [hm]
+  exact affineLift_unique_aux4 hX hU hφ hmap hg hchart gW hgW
 
 /-! ### Gluing the affine-local lifts -/
 
@@ -480,55 +594,33 @@ private noncomputable def normalizationLiftOnIndex {X Z : Scheme.{u}} [IsReduced
   affineLiftToNormalization hX i.1.1 i.2.1 (normalizationLiftChartHom f i)
     (normalizationLiftChartHom_comap_minimalPrimes f hgeneric i)
 
+/-- For affine opens `V` of `Z` and `U` of `X` with `f V ⊆ U`, the map `Γ(X, U) → Γ(V, ⊤)` induces
+the restriction of `f` to `V`. -/
+private theorem isoSpec_hom_comp_specMap_appLE {X Z : Scheme.{u}} (f : Z ⟶ X) {U : X.Opens}
+    {V : Z.Opens} (hU : IsAffineOpen U) (hV : IsAffineOpen V) (hVU : V ≤ f ⁻¹ᵁ U)
+    [IsAffine V.toScheme] :
+    V.toScheme.isoSpec.hom ≫
+        Spec.map (CommRingCat.ofHom (V.topIso.inv.hom.comp (f.appLE U V hVU).hom)) ≫ hU.fromSpec =
+      V.ι ≫ f := by
+  have hchart : V.toScheme.isoSpec.hom ≫ Spec.map V.topIso.inv = hV.isoSpec.hom := rfl
+  have hmap : Spec.map (CommRingCat.ofHom (V.topIso.inv.hom.comp (f.appLE U V hVU).hom)) =
+      Spec.map V.topIso.inv ≫ Spec.map (f.appLE U V hVU) :=
+    Spec.map_comp (f.appLE U V hVU) V.topIso.inv
+  refine (congrArg (fun φ ↦ V.toScheme.isoSpec.hom ≫ φ ≫ hU.fromSpec) hmap).trans ?_
+  rw [Category.assoc, reassoc_of% hchart, IsAffineOpen.SpecMap_appLE_fromSpec f hU hV hVU,
+    IsAffineOpen.isoSpec_hom_fromSpec_assoc]
+
 /-- The local lift lies over the given morphism. -/
 private theorem normalizationLiftOnIndex_fac {X Z : Scheme.{u}} [IsReduced X] [IsNormal Z]
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
     (f : Z ⟶ X) (hgeneric : ∀ η : genericPoints Z, f η.1 ∈ genericPoints X)
     (i : normalizationLiftIndex f) :
     normalizationLiftOnIndex hX f hgeneric i ≫ X.normalization hX = (i.1.2).ι ≫ f := by
-  let U : X.Opens := i.1.1
-  let V : Z.Opens := i.1.2
-  have hU : IsAffineOpen U := i.2.1
-  have hV : IsAffineOpen V := i.2.2.1
-  have hVU : V ≤ f ⁻¹ᵁ U := i.2.2.2
-  let  : IsAffine V.toScheme := hV
-  let  : IsNormal V.toScheme := isNormal_open V
-  let φ : Γ(X, U) →+* Γ(V, ⊤) := normalizationLiftChartHom f i
-  have hchartV : V.toScheme.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom V.topIso.inv.hom) =
-      hV.isoSpec.hom := by
-    simp only [Scheme.isoSpec, asIso_hom, IsAffineOpen.isoSpec, Iso.trans_hom,
-      Functor.mapIso_hom, Iso.op_hom]
-    rfl
-  have hφ : V.toScheme.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) ≫ hU.fromSpec =
-      V.ι ≫ f := by
-    have hmapφ : Spec.map (CommRingCat.ofHom φ) =
-        Spec.map (CommRingCat.ofHom V.topIso.inv.hom) ≫
-          Spec.map (CommRingCat.ofHom (f.appLE U V hVU).hom) := by
-      change Spec.map (CommRingCat.ofHom
-          (V.topIso.inv.hom.comp (f.appLE U V hVU).hom)) = _
-      rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
-    have hmapφ' : V.toScheme.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) =
-        V.toScheme.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom V.topIso.inv.hom) ≫
-          Spec.map (CommRingCat.ofHom (f.appLE U V hVU).hom) :=
-      congrArg (fun k => V.toScheme.isoSpec.hom ≫ k) hmapφ
-    calc
-      _ = (V.toScheme.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom V.topIso.inv.hom)) ≫
-          Spec.map (CommRingCat.ofHom (f.appLE U V hVU).hom) ≫ hU.fromSpec := by
-            simpa only [Category.assoc] using congrArg (fun k => k ≫ hU.fromSpec) hmapφ'
-      _ = hV.isoSpec.hom ≫
-          Spec.map (CommRingCat.ofHom (f.appLE U V hVU).hom) ≫ hU.fromSpec := by
-            rw [hchartV]
-      _ = hV.isoSpec.hom ≫ (hV.fromSpec ≫ f) := by
-            simpa only [CommRingCat.ofHom_hom, Category.assoc] using
-              congrArg (fun k => hV.isoSpec.hom ≫ k)
-                (IsAffineOpen.SpecMap_appLE_fromSpec f hU hV hVU)
-      _ = V.ι ≫ f := by simp
-  calc
-    normalizationLiftOnIndex hX f hgeneric i ≫ X.normalization hX
-        = V.toScheme.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ) ≫ hU.fromSpec :=
-      affineLiftToNormalization_fac hX U hU φ
-        (normalizationLiftChartHom_comap_minimalPrimes f hgeneric i)
-    _ = V.ι ≫ f := hφ
+  let : IsAffine i.1.2.toScheme := i.2.2.1
+  let : IsNormal i.1.2.toScheme := isNormal_open i.1.2
+  exact (affineLiftToNormalization_fac hX i.1.1 i.2.1 (normalizationLiftChartHom f i)
+    (normalizationLiftChartHom_comap_minimalPrimes f hgeneric i)).trans
+      (isoSpec_hom_comp_specMap_appLE f i.2.1 i.2.2.1 i.2.2.2)
 
 /-- The local lift on one member of the cover is the only lift there. -/
 private theorem normalizationLiftOnIndex_unique {X Z : Scheme.{u}} [IsReduced X] [IsNormal Z]
@@ -675,6 +767,45 @@ theorem exists_normalizationScheme_iso_reduction (X : Scheme.{u})
   rw [he.2]
   exact f.normalizationDesc_comp (E.inv ≫ f') α hfactor
 
+private theorem existsUnique_lift_normalization_aux {X Z : Scheme.{u}}
+    (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite) {f : Z ⟶ X}
+    {f' : Z ⟶ X.nilradical.subscheme} (hf' : f' ≫ X.nilradical.subschemeι = f)
+    {e : X.normalizationScheme hX ≅
+      X.nilradical.subscheme.normalizationScheme (finite_irreducibleComponents_reduction X hX)}
+    (he : e.hom ≫
+        X.nilradical.subscheme.normalization (finite_irreducibleComponents_reduction X hX) ≫
+          X.nilradical.subschemeι =
+      X.normalization hX)
+    {g : Z ⟶
+      X.nilradical.subscheme.normalizationScheme (finite_irreducibleComponents_reduction X hX)}
+    (huniq : ∀
+      (y :
+        Z ⟶
+          X.nilradical.subscheme.normalizationScheme
+            (finite_irreducibleComponents_reduction X hX)),
+      (fun
+              (g :
+                Z ⟶
+                  X.nilradical.subscheme.normalizationScheme
+                    (finite_irreducibleComponents_reduction X hX)) ↦
+            g ≫
+                X.nilradical.subscheme.normalization
+                  (finite_irreducibleComponents_reduction X hX) =
+              f')
+          y →
+        y = g) :
+    ∀ (y : Z ⟶ X.normalizationScheme hX),
+      (fun (g : Z ⟶ X.normalizationScheme hX) ↦ g ≫ X.normalization hX = f) y → y = g ≫ e.inv := by
+  let α := X.nilradical.subschemeι
+  intro g' hg'
+  have hcomp : (g' ≫ e.hom) ≫ X.nilradical.subscheme.normalization
+      (X.finite_irreducibleComponents_reduction hX) = f' := by
+    apply (cancel_mono α).1
+    simpa only [α, Category.assoc, he, hf'] using hg'
+  calc
+    g' = (g' ≫ e.hom) ≫ e.inv := by simp
+    _ = g ≫ e.inv := by rw [huniq (g' ≫ e.hom) hcomp]
+
 /-- **Stacks Project, Tag 035Q part (4).** A morphism to `X` from a normal scheme each of whose
 irreducible components dominates an irreducible component of `X` factors uniquely through the
 normalization of `X`. -/
@@ -709,14 +840,7 @@ theorem existsUnique_lift_normalization {X Z : Scheme.{u}}
   · rw [← he]
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
     rw [← Category.assoc, hg, hf']
-  · intro g' hg'
-    have hcomp : (g' ≫ e.hom) ≫ X.nilradical.subscheme.normalization
-        (X.finite_irreducibleComponents_reduction hX) = f' := by
-      apply (cancel_mono α).1
-      simpa only [α, Category.assoc, he, hf'] using hg'
-    calc
-      g' = (g' ≫ e.hom) ≫ e.inv := by simp
-      _ = g ≫ e.inv := by rw [huniq (g' ≫ e.hom) hcomp]
+  · exact existsUnique_lift_normalization_aux hX hf' he huniq
 
 end Scheme
 

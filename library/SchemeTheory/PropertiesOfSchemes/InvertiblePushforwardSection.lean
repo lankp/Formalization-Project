@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QuasiCoherent/InvertiblePushforwardSection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules and
+proofs.
 -/
 module
 
@@ -78,9 +79,8 @@ private theorem annihilatorIdeal_eq_annihilatorSheaf :
 module of sections there. -/
 private theorem annihilatorIdeal_ideal (U : X.affineOpens) :
     (Scheme.Modules.annihilatorIdeal F).ideal U =
-      Module.annihilator Γ(X, U.1) Γ(F, U.1) := by
-  rw [annihilatorIdeal_eq_annihilatorSheaf]
-  rfl
+      Module.annihilator Γ(X, U.1) Γ(F, U.1) :=
+  congrArg (fun I ↦ I.ideal U) (annihilatorIdeal_eq_annihilatorSheaf F)
 
 /-- A function on an affine open that vanishes on the scheme-theoretic support of `F`
 annihilates the sections of `F` there. -/
@@ -137,7 +137,7 @@ private def pushforwardPullbackAnnihilatorIso :
 
 /-- Any module on the scheme-theoretic support of `F` whose direct image is `F` is isomorphic to
 the pullback of `F`. -/
-private def isoPullback_of_pushforwardIso_annihilatorIdeal
+private def isoPullbackOfPushforwardIsoAnnihilatorIdeal
     (G : (Scheme.Modules.annihilatorIdeal F).subscheme.Modules)
     (e : (Scheme.Modules.pushforward
       (Scheme.Modules.annihilatorIdeal F).subschemeι).obj G ≅ F) :
@@ -185,7 +185,7 @@ private theorem module_on_annihilatorIdeal_isFiniteType
     (e : (Scheme.Modules.pushforward
       (Scheme.Modules.annihilatorIdeal F).subschemeι).obj G ≅ F) :
     G.IsFiniteType :=
-  isFiniteType_of_scheme_iso (isoPullback_of_pushforwardIso_annihilatorIdeal F G e).symm
+  isFiniteType_of_scheme_iso (isoPullbackOfPushforwardIsoAnnihilatorIdeal F G e).symm
 
 /-! ### Sections of an invertible module over an affine open -/
 
@@ -325,6 +325,43 @@ private theorem annihilatorIdeal_on_support_eq_bot
   rw [show Scheme.Modules.annihilatorIdeal G = K from rfl, ← K.ker_subschemeι]
   exact Scheme.Hom.ker_eq_bot_of_isIso k
 
+private theorem isIso_subschemeι_comp_of_rank_one {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
+    [IsFinite ((Scheme.Modules.annihilatorIdeal F).subschemeι ≫ f)]
+    (G : (Scheme.Modules.annihilatorIdeal F).subscheme.Modules) [G.IsQuasicoherent]
+    [G.IsFiniteType]
+    (e : (Scheme.Modules.pushforward (Scheme.Modules.annihilatorIdeal F).subschemeι).obj G ≅ F)
+    [((Scheme.Modules.pushforward
+      ((Scheme.Modules.annihilatorIdeal F).subschemeι ≫ f)).obj G).IsQuasicoherent]
+    (hHrank : ((Scheme.Modules.pushforward
+      ((Scheme.Modules.annihilatorIdeal F).subschemeι ≫ f)).obj G).IsFiniteLocallyFreeOfRank 1) :
+    IsIso ((Scheme.Modules.annihilatorIdeal F).subschemeι ≫ f) := by
+  let I := Scheme.Modules.annihilatorIdeal F
+  let g : I.subscheme ⟶ Y := I.subschemeι ≫ f
+  let H : Y.Modules := (Scheme.Modules.pushforward g).obj G
+  apply isIso_of_affineOpen_app_bijective g
+  intro U hU
+  let V : I.subscheme.Opens := g ⁻¹ᵁ U
+  let A := Γ(Y, U)
+  let B := Γ(I.subscheme, V)
+  let M := Γ(G, V)
+  let Vaff : I.subscheme.affineOpens := ⟨V, hU.preimage g⟩
+  let : Algebra A B := (g.app U).hom.toAlgebra
+  let : Module B M := inferInstance
+  let : Module A M := Module.compHom (M := M) (algebraMap A B)
+  let : IsScalarTower A B M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  let : SMulCommClass B A M := inferInstance
+  have hInvM : Module.Invertible A M := by
+    change Module.Invertible A Γ(H, U)
+    exact invertible_sections_of_rank_one H hHrank ⟨U, hU⟩
+  let : Module.Invertible A M := hInvM
+  have hAnn : Module.annihilator B M = ⊥ := by
+    rw [← annihilatorIdeal_ideal G Vaff, annihilatorIdeal_on_support_eq_bot F G e]
+    simp
+  let : FaithfulSMul B M := Module.annihilator_eq_bot.mp hAnn
+  change Function.Bijective (g.app U).hom
+  exact algebraMap_bijective_of_faithful_invertible (A := A) (B := B) (M := M)
+
 /-- Let `f : X ⟶ Y` be a separated morphism of finite type and let `F` be a quasi-coherent
 `𝒪_X`-module of finite type whose scheme-theoretic support is finite over `Y`. If the direct
 image `f_* F` is invertible, then `f` admits a section `s`, and `F` is the direct image along `s`
@@ -357,29 +394,7 @@ public theorem exists_section_iso_pushforward_of_invertible_pushforward
   let : L.IsQuasicoherent := hLqc
   let : H.IsQuasicoherent :=
     (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso eH.symm inferInstance
-  have hIso : IsIso g := by
-    apply isIso_of_affineOpen_app_bijective g
-    intro U hU
-    let V : I.subscheme.Opens := g ⁻¹ᵁ U
-    let A := Γ(Y, U)
-    let B := Γ(I.subscheme, V)
-    let M := Γ(G, V)
-    let Vaff : I.subscheme.affineOpens := ⟨V, hU.preimage g⟩
-    let : Algebra A B := (g.app U).hom.toAlgebra
-    let : Module B M := inferInstance
-    let : Module A M := Module.compHom (M := M) (algebraMap A B)
-    let : IsScalarTower A B M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-    let : SMulCommClass B A M := inferInstance
-    have hInvM : Module.Invertible A M := by
-      change Module.Invertible A Γ(H, U)
-      exact invertible_sections_of_rank_one H hHrank ⟨U, hU⟩
-    let : Module.Invertible A M := hInvM
-    have hAnn : Module.annihilator B M = ⊥ := by
-      rw [← annihilatorIdeal_ideal G Vaff, annihilatorIdeal_on_support_eq_bot F G e]
-      simp
-    let : FaithfulSMul B M := Module.annihilator_eq_bot.mp hAnn
-    change Function.Bijective (g.app U).hom
-    exact algebraMap_bijective_of_faithful_invertible (A := A) (B := B) (M := M)
+  have hIso : IsIso g := isIso_subschemeι_comp_of_rank_one f F G e hHrank
   exact exists_section_iso_of_isIso_map f i F G e hIso
 
 end AlgebraicGeometry.Scheme.Modules

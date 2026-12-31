@@ -44,7 +44,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -70,7 +69,7 @@ def tensorShiftIso (N : D B S hS X) (n : ℤ) :
 
 /-- The derived tensor product is additive in its second variable, as a functor to the category of
 endofunctors of `D(𝒪_X)`. -/
-instance additive_tensor_flip : (tensor X).flip.Additive where
+instance instAdditiveTensorFlip : (tensor X).flip.Additive where
   map_add {_ _ f g} := by
     ext E
     exact ((tensor X).obj E).map_add

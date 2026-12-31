@@ -8,113 +8,24 @@ module
 
 public import Mathlib.AlgebraicGeometry.Gluing
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
+public import SchemeTheory.MorphismsOfSchemes.FormallySmooth.Defs
 public import SchemeTheory.MorphismsOfSchemes.Smooth.FormallySmoothScheme
 
 /-!
-# Local lifts along a thickening, and formal smoothness of a smooth morphism
+# Lifts along a thickening
 
-Let `f : X ⟶ S` be a morphism of schemes. Formal smoothness of `f`,
-`DCAG.Smooth.FormallySmoothScheme`, asks that every square
-
-```
-T  --a--→ X
-|         |
-i         f
-↓         ↓
-T' --h--→ S
-```
-
-with `i : T ⟶ T'` a first-order thickening of affine schemes admit a diagonal filler. The
-direction `locally of finite presentation + formally smooth → smooth` of
-[Stacks Project, Tag 02H6] is `DCAG.Smooth.smooth_of_formallySmoothScheme`, and the converse
-is proved there only for an affine morphism. This file carries out, for an arbitrary smooth
-morphism, the two *local* halves of the Stacks proof of the converse: a filler exists over an
-affine open neighbourhood of every point of `T'`, and a family of fillers that agrees on
-overlaps glues to a global filler. Combining them needs a correction step that is not available
-here (see the implementation notes), but they already combine when fillers are unique, which
-gives formal smoothness of every étale morphism.
+Let `f : X ⟶ S` be a morphism of schemes and let `i : T ⟶ T'` be a first-order thickening. A lifting
+problem for `f` is a commutative square of `a : T ⟶ X` and `h : T' ⟶ S`, and a solution is a
+diagonal `T' ⟶ X`.
 
 ## Main results
 
-* `DCAG.Smooth.isFirstOrderThickening_morphismRestrict`: a first-order thickening restricts to
-  a first-order thickening over any open of the ambient scheme.
-* `DCAG.Smooth.exists_lift_of_range_subset`: for `f` smooth and `T'` affine, the lifting
-  problem has a solution as soon as `a` maps into a single affine open of `X` lying over an
-  affine open of `S`.
-* `DCAG.Smooth.exists_lift_of_isOpenCover`: solutions of the lifting problem over the members
-  of an open cover of `T'` that agree on pairwise intersections glue to a global solution. This
-  is the gluing step of the Stacks proof.
-
-## Implementation notes
-
-A thickening `i : T ⟶ T'` is a closed immersion with nilpotent kernel ideal sheaf, hence a
-homeomorphism on points. Two consequences are used throughout. First, an open `V'` of `T'`
-determines the open `i ⁻¹ᵁ V'` of `T` and the restricted thickening
-`i ∣_ V' : (i ⁻¹ᵁ V' : Scheme) ⟶ V'`; that this is again a first-order thickening is
-`DCAG.Smooth.isFirstOrderThickening_morphismRestrict`, proved by reading the kernel ideal
-sheaf of `i ∣_ V'` off that of `i` with `AlgebraicGeometry.Scheme.ker_morphismRestrict_ideal`.
-Second, in `DCAG.Smooth.exists_isAffineOpen_lift` the open of `T'` over which a lift is
-produced is cut out by pushing an open of `T` forward along `i`, which is legitimate because `i`
-is an open map; this is how one arranges that `i ⁻¹ᵁ V'` map into a chosen affine open `W` of
-`X` lying over a chosen affine open `V` of `S`. On such a `V'` both `V'` and `i ⁻¹ᵁ V'` are
-affine — the latter because it is a closed subscheme of the affine `V'` — and the affine case
-`DCAG.Smooth.formallySmoothScheme_of_formallySmooth` applies to `f.resLE V W`, which is smooth
-because smoothness is Zariski-local at source and target. That last step is isolated as
-`DCAG.Smooth.exists_lift_of_range_subset`; note that there the hypothesis that `V'` lie over
-`V` is not needed, since a thickening is surjective on points and so `h` and `a ≫ f` have the
-same image.
-
-The gluing step is `AlgebraicGeometry.Scheme.Cover.glueMorphisms` for the open cover of `T'`.
-Its compatibility hypothesis is phrased on `U j ⊓ U k` rather than on the pullback of the two
-open immersions; the translation factors the pullback through the intersection with
-`AlgebraicGeometry.IsOpenImmersion.lift`.
-
-What is missing for the unrestricted equivalence of Tag 02H6 is the correction step, step (II)
-of the Stacks proof: the local lifts of `DCAG.Smooth.exists_isAffineOpen_lift` need not agree
-on overlaps, and to make them agree one must know that the sheaf of lifts is a *trivial* torsor
-under `SheafHom(a^*Ω_{X/S}, I)`, where `I` is the kernel ideal of the thickening. The
-ingredients of that argument are available:
-
-* the torsor structure at ring level, in the form of the bijection between lifts into a
-  square-zero extension and derivations, is `derivationToSquareZeroEquivLift`;
-* the localization of a `Hom` module along a finitely presented module is
-  `Module.FinitePresentation.isLocalizedModule_map`, which is what turns the local differences
-  into a Čech cochain for the standard covering; and
-* the vanishing of the first Čech cohomology of a module over a ring with respect to a family
-  generating the unit ideal is `DCAG.RingTheory.CechAcyclicity.cech_exact`.
-
-The fourth ingredient is the sheaf of relative differentials itself, and it too is available:
-`DCAG.Smooth.cotangentSheaf` is `Ω_{X/S}` as an object of `AlgebraicGeometry.Scheme.Modules`
-and `DCAG.Smooth.pullbackCotangentSheaf` is `a^*Ω_{X/S}`.
-
-So what remains is one quantitative statement, the affine computation of `Ω` — Stacks Project,
-Tag 01UM — in the form the Čech step consumes. Spelled out: for `f : X ⟶ S`, affine opens
-`V ⊆ S` and `W ⊆ X` with `W ≤ f ⁻¹ᵁ V`, an affine scheme `T` and `a : T ⟶ X` with
-`Set.range a.base ⊆ W`, writing `R = Γ(S, V)`, `B = Γ(X, W)`, `A = Γ(T, ⊤)` and `α : B →+* A`
-for the induced map, an isomorphism of `A`-modules
-`Γ(a^*Ω_{X/S}, ⊤) ≅ Ω[B⁄R] ⊗[B] A` carrying the pullback of the universal derivation of a
-section to `d · ⊗ 1`, naturally in restriction to the basic opens of `T`.
-
-That one statement closes the argument, as follows. Over a basic open of `T'` on which `a` maps
-into `W`, lifts are the same thing as `R`-algebra maps `B ⟶ A'` lifting `B ⟶ A`, so they form a
-torsor under `Derivation R B I ≃ Hom_A(Ω[B⁄R] ⊗[B] A, I)` by `derivationToSquareZeroEquivLift`;
-the displayed isomorphism identifies that group with the sections of
-`Hom(a^*Ω_{X/S}, 𝒞_{T/T'})`, which makes the group independent of the chart and so provides the
-comparison of the chart of `j` with the chart of `k` over their overlap — the one thing the
-chart description by itself cannot supply. `Ω[B⁄R]` is finitely presented because `R ⟶ B` is
-smooth, so `Module.FinitePresentation.isLocalizedModule_map` makes those groups localize, the
-differences of the local lifts become a Čech 1-cocycle, `cech_exact` writes it as a coboundary,
-and correcting the local lifts by the resulting 0-cochain makes them agree, at which point
-`DCAG.Smooth.exists_lift_of_isOpenCover` finishes. Nothing in that chain needs a single global
-module over `Γ(T, ⊤)`, and nothing needs sheaf cohomology.
-
-Tags 01V3 and 02G1 — finite presentation, respectively finite local freeness, of `Ω_{X/S}` —
-are the statements usually quoted at this point. They are not proved here. In the shape
-`SheafOfModules.IsFinitePresentation` they would not
-be enough on their own: that class gives a local presentation over *some* covering of the site,
-with no identification of sections over a basic open with a localization, so it would still have
-to be combined with the affine dictionary for quasi-coherent sheaves. The displayed computation
-is what is actually needed, and 01V3 and 02G1 would both be proved from it.
+* `DCAG.Smooth.isFirstOrderThickening_morphismRestrict`: a first-order thickening restricts to a
+  first-order thickening over any open of the ambient scheme.
+* `DCAG.Smooth.exists_lift_of_range_subset`: for `f` smooth and `T'` affine, the lifting problem has
+  a solution as soon as `a` maps into a single affine open of `X` lying over an affine open of `S`.
+* `DCAG.Smooth.exists_lift_of_isOpenCover`: solutions over the members of an open cover of `T'` that
+  agree on pairwise intersections glue to a global solution.
 
 ## References
 
@@ -217,7 +128,7 @@ theorem exists_lift_of_range_subset {X S T T' : Scheme.{u}} (f : X ⟶ S)
     HasRingHomProperty.instIsZariskiLocalAtTarget _
   have hsm : AlgebraicGeometry.Smooth (f.resLE V W hWV) :=
     IsZariskiLocalAtSource.resLE hWV inferInstance
-  have hfs : FormallySmoothScheme (f.resLE V W hWV) :=
+  have hfs : AlgebraicGeometry.FormallySmooth (f.resLE V W hWV) :=
     formallySmoothScheme_of_formallySmooth ((smooth_iff_of_isAffine _).mp hsm).1
   obtain ⟨b₀, hb₁, hb₂⟩ := hfs (T := T) (T' := T') inferInstance inferInstance i hi
     (IsOpenImmersion.lift W.ι a (by rwa [Scheme.Opens.range_ι]))

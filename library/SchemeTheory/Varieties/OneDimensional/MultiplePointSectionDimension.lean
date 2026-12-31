@@ -13,7 +13,6 @@ public import Mathlib.Tactic
 public import Preliminaries.CohomologyOfSheaves.CechToCohomology.DegreeOneFlasqueVanishing
 public import Preliminaries.CommutativeAlgebra.Category.Ring.UnitsFunctor
 public import Preliminaries.Injectives.Sheaves.Cohomology.Leray.LowDegreeSequence
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.TensorProductSections
 public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
 public import Preliminaries.Topology.Specialization.Lifting

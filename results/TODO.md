@@ -66,4 +66,4 @@ The numbered results and generalizations that are open: 44 items.
 
 | what | where |
 |---|---|
-| 44 declarations have an assumption that nothing uses | files taken from AxiomMath; `unusedArguments` in `scripts/nolints.json` |
+| 36 declarations have an assumption that nothing uses | files taken from AxiomMath; `unusedArguments` in `scripts/nolints.json` |

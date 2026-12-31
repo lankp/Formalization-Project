@@ -94,7 +94,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] Space.isGrothendieckAbelian_modules
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] SmallEtale.instHasSheafify
   SmallEtale.instWEqualsLocallyBijective
 
@@ -291,7 +290,7 @@ section Sum
 
 variable {B} in
 /-- The derived category of an algebraic space has coproducts indexed by the positive integers. -/
-instance hasCoproductsOfShape_pnat_D {S : Scheme.{u}} {hS : B.Contains S}
+instance instHasCoproductsOfShapePnatD {S : Scheme.{u}} {hS : B.Contains S}
     (X : AlgebraicSpaces B S hS) : HasCoproductsOfShape ℕ+ (D B S hS X) :=
   have : IsGrothendieckAbelian.{u} (Space.Modules.{u, u} B S hS X.1 X.2) :=
     Space.isGrothendieckAbelian_modules B S hS X.1 X.2
@@ -306,8 +305,8 @@ abbrev primeSkyscraperSummand (n : ℕ+) : D B _ B.contains_terminal (specIntSpa
   ((push (primeFieldHom B (p n))).obj (structureDerived (primeFieldSpace B (p n))))⟦(n : ℤ)⟧
 
 /-- The coproduct `⨁_{n ≥ 1} (t_n)_*𝒪[n]` exists. -/
-instance hasCoproduct_primeSkyscraperSummand : HasCoproduct (primeSkyscraperSummand B p) :=
-  (hasCoproductsOfShape_pnat_D (specIntSpace B)).has_colimit _
+instance instHasCoproductPrimeSkyscraperSummand : HasCoproduct (primeSkyscraperSummand B p) :=
+  (instHasCoproductsOfShapePnatD (specIntSpace B)).has_colimit _
 
 /-- The complex `K = 𝒪 ⊕ ⨁_{n ≥ 1} (t_n)_*𝒪[n]` on `Spec ℤ` of [GL26], Example 6.17
 (`ex:relative_perf_counterexample`), where `t_n : Spec 𝔽_{p n} ⟶ Spec ℤ` is the closed immersion
@@ -318,9 +317,9 @@ def primeSkyscraperSum : D B _ B.contains_terminal (specIntSpace B) :=
 variable (x : Representative (specIntSpace B))
 
 /-- The coproduct of the derived pullbacks of the `(t_n)_*𝒪[n]` exists. -/
-instance hasCoproduct_pull_primeSkyscraperSummand :
+instance instHasCoproductPullPrimeSkyscraperSummand :
     HasCoproduct fun n ↦ (pull x.hom).obj (primeSkyscraperSummand B p n) :=
-  (hasCoproductsOfShape_pnat_D x.space).has_colimit _
+  (instHasCoproductsOfShapePnatD x.space).has_colimit _
 
 /-- The derived pullback of `(t_n)_*𝒪[n]` to a field-valued point other than `p n` is zero. -/
 theorem isZero_pull_primeSkyscraperSummand (n : ℕ+) (h : (p n : x.carrier) ≠ 0) :

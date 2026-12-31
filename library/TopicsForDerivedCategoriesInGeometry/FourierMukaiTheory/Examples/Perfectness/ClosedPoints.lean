@@ -54,7 +54,6 @@ open _root_.CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry Algebr
 open DCAG.Perfectness
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 open CochainComplex.DerivedExtensionScalars ZeroObject DCAG.AlgebraicSpace
 
@@ -83,7 +82,7 @@ theorem exists_dbCoh_pull_iff_forall_generalization_nonVacuity
     AlgebraicSpace.nonVacuity_affine_univ T₀ hT₀
   obtain ⟨p, hp, -⟩ := DCAG.AlgebraicSpace.exists_isClosedPt_mem_closure hqc hqs
     ((pointsEquivScheme B S hS T₀).symm z)
-  exact ⟨hqc, hqs, ⟨p, hp⟩, Dbqc_of_isZero (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero
+  exact ⟨hqc, hqs, ⟨p, hp⟩, dbqc_of_isZero (isZero_zero _), isPseudoCoherent_of_isZero (isZero_zero
       _)⟩
 
 end DCAG.Examples

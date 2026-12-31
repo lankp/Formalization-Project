@@ -45,9 +45,8 @@ pushed into `X`, cover `X`, and clause 1 applies on `X` itself.
 * `DCAG.Modules.exists_mem_restrict_iso_unit_of_isInvertible_restrict`: if `L|_U` is
   invertible then every point of `U` has an open neighbourhood inside `U` on which `L` is
   isomorphic to the structure sheaf.
-* `DCAG.Modules.isInvertible_of_isInvertible_restrict_of_iSup_eq_top` and
-  `DCAG.Modules.isInvertible_of_isInvertible_restrict_isOpenCover`: **invertibility is local
-  on the base.**  A module whose restriction to each member of an open cover is invertible is
+* `DCAG.Modules.isInvertible_of_isInvertible_restrict_of_iSup_eq_top`: **invertibility is local on
+  the base.**  A module whose restriction to each member of an open cover is invertible is
   invertible.
 
 ## Implementation notes

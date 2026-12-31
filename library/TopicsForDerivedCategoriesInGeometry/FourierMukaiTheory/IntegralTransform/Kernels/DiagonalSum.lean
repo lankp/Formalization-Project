@@ -65,7 +65,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on
 -- additive functors.
 attribute [-instance] ObjectProperty.instHasZeroMorphismsFullSubcategory
@@ -105,12 +104,12 @@ theorem diagShiftDbIso_hom_app_hom (n : ℤ) (A : (DbCoh Y).FullSubcategory) :
       (diagShiftTrans f n).app A.obj ≫ ((DbCoh Y).ι.commShiftIso n).inv.app A :=
   diagShiftDbTrans_app_hom f n _ A
 
-instance commShift_diagDbIso_hom : NatTrans.CommShift (diagDbIso hf).hom ℤ :=
-  commShift_diagDbTrans f _
+instance instCommShiftDiagDbIsoHom : NatTrans.CommShift (diagDbIso hf).hom ℤ :=
+  instCommShiftDiagDbTrans f _
 
-instance commShift_diagShiftDbIso_hom (n : ℤ) :
+instance instCommShiftDiagShiftDbIsoHom (n : ℤ) :
     NatTrans.CommShift (diagShiftDbIso hf n).hom ℤ :=
-  commShift_diagShiftDbTrans f n _
+  instCommShiftDiagShiftDbTrans f n _
 
 /-- **The transform with kernel `RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦n⟧` is `𝟭 ⊕ [n]`** on `D^b_coh(Y)`. -/
 abbrev diagSumBicone (n : ℤ) : BinaryBicone (𝟭 (DbCoh Y).FullSubcategory)
@@ -137,7 +136,7 @@ theorem diagSumBaseAdjunction_eq :
       (isBilimitDiagSumBicone hf 1) (isBilimitDiagSumBicone hf (-1)) :=
   rfl
 
-instance commShift_diagSumBaseAdjunction : (diagSumBaseAdjunction hf).CommShift ℤ :=
+instance instCommShiftDiagSumBaseAdjunction : (diagSumBaseAdjunction hf).CommShift ℤ :=
   Adjunction.commShift_biprod _ _ _ _
 
 /-- The automorphism `τ` of `Φ_{Kʳ} ≅ 𝟭 ⊕ [-1]` with matrix `(1, ζ; 0, 1)`. -/
@@ -177,7 +176,7 @@ theorem diagSumAdjunction_eq_twist (ζ : 𝟭 (DbCoh Y).FullSubcategory ⟶
 variable (ζ : 𝟭 (DbCoh Y).FullSubcategory ⟶ shiftFunctor (DbCoh Y).FullSubcategory (1 : ℤ))
 
 /-- **The automorphism `τ` commutes with the shifts** if `ζ` does. -/
-instance commShift_diagSumAut_hom [NatTrans.CommShift ζ ℤ] :
+instance instCommShiftDiagSumAutHom [NatTrans.CommShift ζ ℤ] :
     NatTrans.CommShift (diagSumAut hf ζ).hom ℤ :=
   Adjunction.commShift_unipotent_hom (isBilimitDiagSumBicone hf (-1)) _ _
 
@@ -302,7 +301,7 @@ theorem diagCompositeIso_hom_snd (A : (DbCoh Y).FullSubcategory) :
       (isBilimitDiagSumBicone hf m)))
 
 /-- The isomorphism `DCAG.IntegralTransform.diagSumShiftIso` commutes with the shifts. -/
-instance commShift_diagSumShiftIso_hom : NatTrans.CommShift (diagSumShiftIso hf n m hnm).hom ℤ :=
+instance instCommShiftDiagSumShiftIsoHom : NatTrans.CommShift (diagSumShiftIso hf n m hnm).hom ℤ :=
   have : NatTrans.CommShift (diagShiftDbIso hf m ≪≫ (Functor.leftUnitor _).symm).hom ℤ :=
     inferInstanceAs (NatTrans.CommShift
       ((diagShiftDbIso hf m).hom ≫ (Functor.leftUnitor _).inv) ℤ)
@@ -320,7 +319,7 @@ instance commShift_diagSumShiftIso_hom : NatTrans.CommShift (diagSumShiftIso hf 
 
 /-- **The isomorphism `DCAG.IntegralTransform.diagCompositeIso` commutes with the shifts.**
 -/
-instance commShift_diagCompositeIso_hom :
+instance instCommShiftDiagCompositeIsoHom :
     NatTrans.CommShift (diagCompositeIso hf n m hnm).hom ℤ :=
   have : NatTrans.CommShift
       (Functor.rightUnitor (transformDb (preservesDbCoh_diagSum hf n))).symm.hom ℤ :=

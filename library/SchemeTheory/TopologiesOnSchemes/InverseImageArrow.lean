@@ -203,8 +203,8 @@ theorem inverseImageArrowMap_comp {a b c : Arrow RingedSpace.{u, u}} (u : a ⟶ 
   have hq : inverseImageProjection a.right a.hom.hom.base ≫ (u ≫ v).right =
       inverseImageArrowMap u ≫
         (inverseImageProjection b.right b.hom.hom.base ≫ v.right) := by
-    rw [← Category.assoc, inverseImageArrowMap_comp_projection, Category.assoc]
-    rfl
+    rw [← Category.assoc, inverseImageArrowMap_comp_projection]
+    simp [Category.assoc]
   have h2 : (inverseImageArrowMap u ≫
       (inverseImageProjection b.right b.hom.hom.base ≫ v.right)).hom.base =
       (u ≫ v).left.hom.base ≫ c.hom.hom.base := by

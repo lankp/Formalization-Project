@@ -65,7 +65,6 @@ open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 
 /-- A smooth proper geometrically connected curve of genus one over a field is a geometrically
@@ -272,7 +271,7 @@ theorem isClosedPt_primeFieldPoint (B : BigFppfSite.{u}) (ℓ : ℕ) [Fact ℓ.P
   let i := (BigFppfOver.toScheme B _ B.contains_terminal).map (primeFieldObjectHom B ℓ)
   have : IsClosedImmersion i := by
     rw [show i = terminal.from (Spec (.of (PrimeField.{u} ℓ))) from terminal.hom_ext _ _]
-    exact isClosedImmersion_terminal_from_spec_zmod ℓ
+    exact instIsClosedImmersionTerminalFromSpecZmod ℓ
   let h := schemePointsHomeomorph B _ B.contains_terminal
     (baseObject B _ B.contains_terminal)
   have hr : h '' {primeFieldPoint B ℓ} = Set.range i := by
@@ -302,10 +301,10 @@ theorem finite_setOf_primeFieldPoint_notMem_FMLocus
         (idealSheaf (schemeSpaceMap p))}.Finite := by
   have : IsIntegral ((BigFppfOver.toScheme B _ B.contains_terminal).obj
     (baseObject B _ B.contains_terminal)) :=
-    isIntegral_terminal
+    instIsIntegralTerminal
   have : IsNoetherian ((BigFppfOver.toScheme B _ B.contains_terminal).obj
     (baseObject B _ B.contains_terminal)) :=
-    isNoetherian_terminal
+    instIsNoetherianTerminal
   have h := isOpen_FMLocus_idealSheaf_of_genericFibre p topologicalKrullDim_terminal.le
     hd hg sq
   refine (h.2.2.2.preimage (primeFieldPoint_injective B).injOn).subset fun ℓ hℓ ↦ ?_
@@ -344,7 +343,7 @@ theorem finite_setOf_not_isEquivalenceOn_fibreTransform
   have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
   have : IsNoetherian ((BigFppfOver.toScheme B _ B.contains_terminal).obj
     (baseObject B _ B.contains_terminal)) :=
-    isNoetherian_terminal
+    instIsNoetherianTerminal
   have hF : IsProperHom F := (isProper_yoneda_map_iff p).2 ‹_›
   have hfl : IsFlatHom F := isFlat_yoneda_map B _ B.contains_terminal p ‹_›
   have hN : IsNoetherianSpace (BaseChange.specIntSpace B) :=

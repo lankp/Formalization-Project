@@ -56,8 +56,6 @@ with `g_*𝓕 = 0` is zero, and an object `E` of `D_QCoh(𝒪_W)` with `Rg_*E = 
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 /-- The truncation `τ_{≤ i} τ_{≥ i} E` is `Hⁱ(E)` in degree `i`. -/

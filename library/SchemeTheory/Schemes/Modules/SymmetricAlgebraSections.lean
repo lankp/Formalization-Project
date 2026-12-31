@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.ModulesOnSites.DoubleDegrees
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExteriorSymmetricConstruction
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.SymmetricAlgebraAffinePieces
@@ -153,8 +152,8 @@ theorem doubledSections_apply (i m : ℤ) (h : 2 * i = m) (y) :
     doubledSections E hV m y = symPieceSections E hV i
       (((𝒮).doubledPieceIso i m h).hom.val.app (op V) y) := by
   obtain rfl : i = m / 2 := by lia
-  rw [doubledSections, dite_eq_left (h ▸ even_two_mul _)]
-  rfl
+  rw [doubledSections]
+  exact DFunLike.congr_fun (dite_eq_left (h ▸ even_two_mul _)) y
 
 /-- For $m = 2i$ every element of $\operatorname{Sym}^i(\Gamma(V, E))$ is a value of
 `doubledSections` in degree $m$. -/

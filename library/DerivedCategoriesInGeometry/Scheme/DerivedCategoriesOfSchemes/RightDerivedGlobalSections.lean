@@ -38,7 +38,7 @@ namespace AlgebraicGeometry
 
 variable (X : Scheme.{u})
   (RΓ : DerivedCategory X.Modules ⥤ DerivedCategory (ModuleCat.{u} Γ(X, ⊤)))
-  (α : (Scheme.Modules.globalSections X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+  (α : (moduleGlobalSections X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RΓ)
   (hα : RΓ.IsRightDerivedFunctor α (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)))
 
@@ -48,17 +48,17 @@ computed by an injective resolution. -/
 def homologyRightDerivedGlobalSectionsSingleIso (p : ℕ) (M : X.Modules) :
     (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, ⊤)) p).obj
       (RΓ.obj ((DerivedCategory.singleFunctor X.Modules 0).obj M)) ≅
-      ((Scheme.Modules.globalSections X).rightDerived p).obj M :=
+      ((moduleGlobalSections X).rightDerived p).obj M :=
   have := hα
   (DCAG.DerivedFunctor.singleCompDerivedCompHomologyIsoRightDerived
-    (Scheme.Modules.globalSections X) RΓ α (Scheme.Modules.exists_quasiIso_isKInjective X) p).app M
+    (moduleGlobalSections X) RΓ α (Scheme.Modules.exists_quasiIso_isKInjective X) p).app M
 
 /-- For a scheme $X$ over a field $k$, the cohomology $H^p(X, M)$ over $\Gamma(X, \mathcal{O}_X)$,
 with its scalars restricted to $k$, is the cohomology over $k$. -/
 def restrictScalarsIsoCohomologyOverField (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (M : X.Modules) (p : ℕ) :
     (ModuleCat.restrictScalars.{u} ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom).obj
-      (((Scheme.Modules.globalSections X).rightDerived p).obj M) ≅ cohomologyOverField k f M p :=
+      (((moduleGlobalSections X).rightDerived p).obj M) ≅ cohomologyOverField k f M p :=
   (ModuleCat.restrictScalarsCongr (congrArg
     (fun m : Γ(Spec (.of k), ⊤) ⟶ Γ(X, ⊤) ↦ ((Scheme.ΓSpecIso (.of k)).inv ≫ m).hom)
       (Scheme.Hom.app_eq_appLE f (U := ⊤)))).app _

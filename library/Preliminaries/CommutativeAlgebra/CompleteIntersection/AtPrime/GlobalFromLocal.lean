@@ -320,6 +320,19 @@ private theorem exists_nonempty_algEquiv_quotient_span_range {k S ι : Type*} [F
     (map_eq_map_of_mul_mem hx hu (Localization.Away u)).symm).trans <|
       e₃.symm.trans <| e₂.trans e₁⟩⟩
 
+private theorem exists_isGlobalCompleteIntersection_away_aux
+    {k : Type u} [Field k] {S : Type v} [CommRing S] [Algebra k S] {ι : Type w}
+    {P : Algebra.Generators k S ι} {q : Ideal S} [hq : q.IsPrime] {u w : P.Ring}
+    (hdim : topologicalKrullDim ↑↑(PrimeSpectrum.basicOpen ((algebraMap P.Ring S) w)) ≤
+      topologicalKrullDimAt (PrimeSpectrum S) { asIdeal := q, isPrime := hq }) :
+    ringKrullDim (Localization.Away (algebraMap P.Ring S (w * u))) ≤
+      topologicalKrullDimAt (PrimeSpectrum S) ⟨q, hq⟩ := by
+  refine (PrimeSpectrum.ringKrullDim_le_topologicalKrullDim_basicOpen
+    (algebraMap P.Ring S (w * u)) _).trans
+    ((topologicalKrullDim_le_of_subset ?_).trans hdim)
+  rw [map_mul, PrimeSpectrum.basicOpen_mul]
+  exact Set.inter_subset_left
+
 /-- Let `S = k[x_i]/I` with finitely many variables over a field `k`. Let `q` be a prime of `S` and
 `q'` the corresponding prime of `k[x_i]`, with `height q' = height q + c`. If `I_{q'}` is generated
 by `c` elements, then `S_g` is a global complete intersection over `k` for some `g ∉ q`. -/
@@ -347,12 +360,9 @@ theorem Algebra.Generators.exists_isGlobalCompleteIntersection_away_of_spanFinra
   obtain ⟨hcn, hd⟩ := WithBot.le_and_eq_tsub_of_add_natCast_eq
     (P.topologicalKrullDimAt_add_eq_natCard q hc)
   have hle : ringKrullDim (Localization.Away (algebraMap P.Ring S (w * u))) ≤
-      topologicalKrullDimAt (PrimeSpectrum S) ⟨q, hq⟩ := by
-    refine (PrimeSpectrum.ringKrullDim_le_topologicalKrullDim_basicOpen
-      (algebraMap P.Ring S (w * u)) _).trans
-      ((topologicalKrullDim_le_of_subset ?_).trans hdim)
-    rw [map_mul, PrimeSpectrum.basicOpen_mul]
-    exact Set.inter_subset_left
+      topologicalKrullDimAt (PrimeSpectrum S) ⟨q, hq⟩ :=
+    exists_isGlobalCompleteIntersection_away_aux
+      hdim
   have : Nontrivial (Localization.Away (algebraMap P.Ring S (w * u))) :=
     not_subsingleton_iff_nontrivial.mp fun h ↦ by
       obtain ⟨n, hn⟩ := (IsLocalization.subsingleton_iff

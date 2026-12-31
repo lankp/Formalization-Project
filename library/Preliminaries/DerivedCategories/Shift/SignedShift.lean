@@ -25,7 +25,7 @@ structure is a triangulated functor.
 ## Main results
 
 * `CategoryTheory.isTriangulated_shiftFunctor`: the shift by `n` is a triangulated functor.
-* `CategoryTheory.commShift_shiftAdjunction`: the adjunction commutes with the shifts.
+* `CategoryTheory.instCommShiftShiftAdjunction`: the adjunction commutes with the shifts.
 -/
 
 @[expose] public noncomputable section
@@ -134,7 +134,7 @@ theorem shiftFunctorSigned_commShiftIso_inv_app (m n : ℤ) (X : C) :
 
 /-- The unit `X ⟶ (X⟦n⟧)⟦n'⟧` of the equivalence given by the shifts by `n` and `n' = -n` commutes
 with the shifts. -/
-instance commShift_shiftFunctorCompIsoId_inv (n n' : ℤ) (h : n + n' = 0) :
+instance instCommShiftShiftFunctorCompIsoIdInv (n n' : ℤ) (h : n + n' = 0) :
     NatTrans.CommShift (shiftFunctorCompIsoId C n n' h).inv ℤ where
   shift_comm m := by
     ext X
@@ -192,8 +192,8 @@ theorem shiftAdjunction_counit_app (n n' : ℤ) (h : n + n' = 0) (X : C) :
       (shiftFunctorCompIsoId C n' n (by lia)).hom.app X := rfl
 
 /-- **The adjunction between the shifts by `n` and `-n` commutes with the shifts.** -/
-instance commShift_shiftAdjunction (n n' : ℤ) (h : n + n' = 0) :
+instance instCommShiftShiftAdjunction (n n' : ℤ) (h : n + n' = 0) :
     (shiftAdjunction C n n' h).CommShift ℤ :=
-  Adjunction.CommShift.mk' _ _ (commShift_shiftFunctorCompIsoId_inv C n n' h)
+  Adjunction.CommShift.mk' _ _ (instCommShiftShiftFunctorCompIsoIdInv C n n' h)
 
 end CategoryTheory

@@ -174,6 +174,24 @@ private lemma finiteOpenSubspace_eq_of_common_source {X Y T : AlgebraicSpaces B 
   subst Z'
   rfl
 
+/-- A subpresheaf `Q` of `T ×_Y X` whose projection to `X` lands in `U` is its inverse image in
+`T ×_Y U`. -/
+private lemma isIso_fromPreimage_pullbackMap {C : Type*} [Category* C]
+    {T X Y : Cᵒᵖ ⥤ Type u} [HasPullbacks (Cᵒᵖ ⥤ Type u)] (a : T ⟶ Y) (f : X ⟶ Y) (U : Subfunctor X)
+    (Q : Subfunctor (pullback a f)) (hle : Q ≤ U.preimage (pullback.snd a f)) :
+    IsIso (Q.fromPreimage (pullback.map a (U.ι ≫ f) a f (𝟙 _) U.ι (𝟙 _) (by simp) (by simp))) := by
+  have hfac : Subfunctor.range (Q.ι ≫ pullback.snd a f) ≤ U := by
+    rintro i z ⟨x, rfl⟩
+    exact hle i x.property
+  let c := Subfunctor.lift (Q.ι ≫ pullback.snd a f) hfac
+  let b := pullback.lift (f := a) (g := U.ι ≫ f) (Q.ι ≫ pullback.fst a f) c (by
+    rw [← Category.assoc c, Subfunctor.lift_ι, Category.assoc, Category.assoc,
+      pullback.condition])
+  have : Mono (pullback.map a (U.ι ≫ f) a f (𝟙 _) U.ι (𝟙 _) (by simp) (by simp)) :=
+    mono_pullbackMap_of_mono a U.ι f
+  exact isIso_fromPreimage_of_factor Q _ b (by
+    apply pullback.hom_ext <;> simp [b, pullback.map, Category.assoc, c])
+
 /-- A finite open pair of Stacks 04PC whose open subspace lands in an open subspace `U` of the
 target of the morphism comes from a finite open pair for the restriction of the morphism to
 `U`, with the same morphism to `Y` and an isomorphic open subspace.
@@ -207,23 +225,8 @@ private lemma exists_finiteOpenSubspace_of_le_preimage {X Y : AlgebraicSpaces B 
       (isAlgebraicSpace_pullback B S hS q.toBase.hom (j.hom ≫ f.hom) T.property X'.property
         Y.property)
       q.isOpen
-  have hfac : Subfunctor.range (q.subspace.ι ≫ pullback.snd q.toBase.hom f.hom) ≤ U.1 := by
-    intro i z hz
-    obtain ⟨x, rfl⟩ := hz
-    exact hle i x.property
-  let c := Subfunctor.lift (q.subspace.ι ≫ pullback.snd q.toBase.hom f.hom) hfac
-  let b := pullback.lift (f := q.toBase.hom) (g := j.hom ≫ f.hom)
-    (q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom) c (by
-      change (q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom) ≫ q.toBase.hom =
-        c ≫ U.1.ι ≫ f.hom
-      rw [← Category.assoc c, Subfunctor.lift_ι, Category.assoc, Category.assoc,
-        pullback.condition])
-  have hb : b ≫ g = q.subspace.ι := by
-    apply pullback.hom_ext <;>
-      simp [b, g, pullback.map, Category.assoc, c, j]
-  have _ : Mono g := mono_pullbackMap_of_mono q.toBase.hom j.hom f.hom
   have hiso : IsIso (q.subspace.fromPreimage g) :=
-    isIso_fromPreimage_of_factor q.subspace g b hb
+    isIso_fromPreimage_pullbackMap q.toBase.hom f.hom U.1 q.subspace hle
   let e : W.toFunctor ≅ q.subspace.toFunctor := asIso (q.subspace.fromPreimage g)
   have he : e.hom ≫ q.subspace.ι = W.ι ≫ g := Subfunctor.fromPreimage_ι _ _
   have hfst : e.hom ≫ q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom =

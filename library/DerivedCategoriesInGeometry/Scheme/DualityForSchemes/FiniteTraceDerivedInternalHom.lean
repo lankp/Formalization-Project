@@ -35,23 +35,18 @@ R ℰom_{𝒪_X}(f₊ 𝒪_Y, K)            -->          K
 
 with both vertical edges equalities.  The right edge is an identity.  The left edge is the
 identification of [Stacks, Tag 0AX2]: here it is the canonical comparison map
-`AlgebraicGeometry.pushforwardRightAdjointToDerivedInternalHom`,
 `Rf_* a(K) ⟶ R ℰom_{𝒪_X}(f₊ 𝒪_Y, K)`, the transpose of the trace along the adjunction of
 [Stacks, Tag 0BV0] read through the factorisation of `Rf_*` of [Stacks, Tag 0AVW].  The lower
 horizontal edge is the map induced by `𝒪_X ⟶ f₊ 𝒪_Y`, defined directly as the right derived
-functor of evaluation at `1`, `ℰom_{𝒪_X}(f₊ 𝒪_Y, F) ⟶ F`, `φ ↦ φ(1)`
-(`AlgebraicGeometry.derivedInternalHomPushforwardEvaluationOne`).  The adjunction of
+functor of evaluation at `1`, `ℰom_{𝒪_X}(f₊ 𝒪_Y, F) ⟶ F`, `φ ↦ φ(1)`.  The adjunction of
 [Stacks, Tag 0BV0] is constructed as the derived adjunction of
 `restriction of scalars ⊣ ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` of [Stacks, Tag 0BUZ], whose counit is
-evaluation at `1`, and its counit, read through [Stacks, Tag 0BV1], is proved equal to that
-lower edge (`AlgebraicGeometry.derivedInternalHomPushforwardEvaluation_eq_evaluationOne`).
+evaluation at `1`.
 
-This file builds the edges and proves that the square commutes, which holds for every affine
-morphism and every `K` in `D_QCoh(𝒪_X)`.  That the left edge is an *isomorphism* when `f` is
-finite, `X` is locally Noetherian and `K` lies in `D_QCoh^+(𝒪_X)` — so that it may be drawn as
+This file constructs the adjunction and the transpose of the trace.  That the left edge is an
+isomorphism when `f` is finite and pseudo-coherent and `K` lies in `D_QCoh^+(𝒪_X)` is proved in
 an equality — is proved in
-`Scheme/DualityForSchemes/FiniteTraceDerivedInternalHomIso.lean`, where
-[Stacks, Tag 0AX3] is registered on the two assertions together.
+`Scheme/DualityForSchemes/FiniteTraceDerivedInternalHomIso.lean`.
 
 ## Main definitions
 
@@ -62,19 +57,6 @@ an equality — is proved in
 * `AlgebraicGeometry.pushforwardTraceTranspose` — the adjunct of the trace.
 
 ## Implementation notes
-
-*What the content of the square is.*  The comparison map of [Stacks, Tag 0AX2] is, here as in
-the source, the transpose of the trace: the source proves that tag by uniqueness of adjoints,
-and the isomorphism uniqueness of adjoints produces between two right adjoints of one functor is
-by construction built from the counits.  So, with the lower arrow read as the counit, the
-square is the mate identity — the triangle `L(adjunct of u) ≫ ε = u` of the adjunction of
-[Stacks, Tag 0BV0].  The geometric inputs that make it a statement about the source's square are
-that this counit is the map induced by `𝒪_X ⟶ f₊ 𝒪_Y`, i.e. the right derived functor of
-evaluation at `1` (`AlgebraicGeometry.derivedInternalHomPushforwardEvaluation_eq_evaluationOne`,
-which uses that the adjunction is the derived adjunction of [Stacks, Tag 0BUZ] and not an
-arbitrary one: between two fixed functors the counit is determined only up to an automorphism of
-the right adjoint), and that `Rf_*` is `Φ` followed by restriction of scalars along
-`𝒪_X ⟶ f₊ 𝒪_Y` ([Stacks, Tag 0AVW]).
 
 *Why affineness suffices for the square.*  What the commutativity needs of `f` is only that
 `Rf_*` carry `D_QCoh` into `D_QCoh`, so that there is a functor for `a` to be adjoint to at all;
@@ -133,8 +115,7 @@ left adjoint to `R ℰom(f₊ 𝒪_Y, -)`.  This is the specific adjunction
 `AlgebraicGeometry.derivedRestrictScalarsHomAdjunction` obtained by deriving the adjunction
 `restriction of scalars ⊣ ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` of [Stacks, Tag 0BUZ], not an arbitrary witness
 of `AlgebraicGeometry.derivedRestriction_adj_derivedHomSheaf`: its counit is induced by the
-underived counit, which is evaluation at the section `1`
-(`AlgebraicGeometry.derivedRestrictScalarsHomAdjunction_counit_fac`).  This matters: the counit
+underived counit, which is evaluation at the section `1`.  This matters: the counit
 of an adjunction between two fixed functors is only determined up to an automorphism of the right
 adjoint, and it is the counit that the square of [Stacks, Tag 0AX3] is about. -/
 def derivedRestrictionHomSheafAdjunction :

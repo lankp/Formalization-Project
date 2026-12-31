@@ -221,8 +221,8 @@ theorem yonedaSchemePointEquiv_map {X Y : Over S} (hX : C.Contains X.left)
     yonedaSchemePointEquiv C hS hY T ((yoneda.map (schemeSiteMap C hS hX hY f)).app T a) =
       yonedaSchemePointEquiv C hS hX T a ≫ f := by
   change (siteToOver C hS).map (a ≫ schemeSiteMap C hS hX hY f) = (siteToOver C hS).map a ≫ f
-  rw [Functor.map_comp, siteToOver_map_schemeSiteMap]
-  rfl
+  exact ((siteToOver C hS).map_comp _ _).trans
+    (congrArg (_ ≫ ·) (siteToOver_map_schemeSiteMap C hS hX hY f))
 
 /-- A fibre product of schemes over `S` which the site contains, regarded in the site, with its
 two projections. -/
@@ -236,7 +236,7 @@ noncomputable def schemeSitePullbackCone {X Y Z : Over S} (hX : C.Contains X.lef
 
 /-- The square `AlgebraicGeometry.Space.schemeSitePullbackCone` is a pullback square in the
 site. -/
-noncomputable def schemeSitePullbackCone_isLimit {X Y Z : Over S} (hX : C.Contains X.left)
+noncomputable def isLimitSchemeSitePullbackCone {X Y Z : Over S} (hX : C.Contains X.left)
     (hY : C.Contains Y.left) (hZ : C.Contains Z.left) (f : X ⟶ Z) (g : Y ⟶ Z)
     (hP : C.Contains (pullback f g).left) :
     IsLimit (schemeSitePullbackCone C hS hX hY hZ f g hP) := by
@@ -278,7 +278,7 @@ noncomputable def yonedaSchemePullbackIso {X Y Z : Over S} (hX : C.Contains X.le
       yoneda.obj (schemeSiteObject C hS hP) :=
   let c := schemeSitePullbackCone C hS hX hY hZ f g hP
   let hc := (c.isLimitMapConeEquiv yoneda).1
-    (isLimitOfPreserves yoneda (schemeSitePullbackCone_isLimit C hS hX hY hZ f g hP))
+    (isLimitOfPreserves yoneda (isLimitSchemeSitePullbackCone C hS hX hY hZ f g hP))
   (pullback.isLimit _ _).conePointUniqueUpToIso hc
 
 /-- The identification of `AlgebraicGeometry.Space.yonedaSchemePullbackIso` is compatible with
@@ -308,20 +308,16 @@ presheaf fibre product. -/
 theorem composableToPullback_fst_app
     {U R : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (s t : R ⟶ U) (T : (BigFppfOver C S hS)ᵒᵖ)
     (p : (Deformation.composableArrows U R s t).obj T) :
-    (pullback.fst s t).app T ((composableToPullback s t).app T p) = p.1.1 := by
-  change ((composableToPullback s t ≫ pullback.fst s t).app T) p = _
-  simp only [composableToPullback, pullback.lift_fst]
-  rfl
+    (pullback.fst s t).app T ((composableToPullback s t).app T p) = p.1.1 :=
+  composableToPullback_app_fst s t T p
 
 /-- The second component of a composable pair of arrows, read through the comparison with the
 presheaf fibre product. -/
 theorem composableToPullback_snd_app
     {U R : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (s t : R ⟶ U) (T : (BigFppfOver C S hS)ᵒᵖ)
     (p : (Deformation.composableArrows U R s t).obj T) :
-    (pullback.snd s t).app T ((composableToPullback s t).app T p) = p.1.2 := by
-  change ((composableToPullback s t ≫ pullback.snd s t).app T) p = _
-  simp only [composableToPullback, pullback.lift_snd]
-  rfl
+    (pullback.snd s t).app T ((composableToPullback s t).app T p) = p.1.2 :=
+  composableToPullback_app_snd s t T p
 
 end AlgebraicGeometry.Space
 
@@ -381,15 +377,7 @@ theorem realizationComp_app (T : (BigFppfOver C S hS)ᵒᵖ)
             (realizationComp G C hS hU hR hP).hom).app T p) =
       G.compose (yonedaSchemePointEquiv C hS hR T p.1.1)
         (yonedaSchemePointEquiv C hS hR T p.1.2) w := by
-  have hstep : ((composableToPullback (realizationSource G C hS hU hR).hom
-          (realizationTarget G C hS hU hR).hom ≫
-          (realizationComp G C hS hU hR hP).hom).app T) p =
-      (yoneda.map (schemeSiteMap C hS hP hR G.comp)).app T
-        ((yonedaSchemePullbackIso C hS hR hR hU G.source G.target hP).hom.app T
-          ((composableToPullback (realizationSource G C hS hU hR).hom
-            (realizationTarget G C hS hU hR).hom).app T p)) := rfl
-  rw [hstep, yonedaSchemePointEquiv_map]
-  refine congrArg (fun k => k ≫ G.comp) ?_
+  refine (yonedaSchemePointEquiv_map C hS hP hR G.comp T _).trans (congrArg (· ≫ G.comp) ?_)
   have key : ∀ (pr : pullback G.source G.target ⟶ G.arrows)
       (π : pullback (yoneda.map (schemeSiteMap C hS hR hU G.source))
         (yoneda.map (schemeSiteMap C hS hR hU G.target)) ⟶

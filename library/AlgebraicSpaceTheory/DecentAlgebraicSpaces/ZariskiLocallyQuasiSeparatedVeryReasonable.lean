@@ -163,6 +163,66 @@ private theorem isQuasiCompact_pullback_fst_snd_of_factorsThrough
   exact ⟨isQuasiCompact_of_domainIso B S hS hsq.isoPullback hsq.isoPullback_hom_fst (hqc _),
     isQuasiCompact_of_domainIso B S hS hsq.isoPullback hsq.isoPullback_hom_snd (hqc _)⟩
 
+private theorem exists_affineOpen_factorsThrough_of_isZariskiCover_aux {B : BigFppfSite}
+    {S : Scheme} (hS : B.Contains S) {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Jz : Type u}
+    {Y : Jz → Subfunctor (viewOverIntegers B S hS X)}
+    (hYcov : IsZariskiCover B (⊤_ Scheme) (BigFppfSite.contains_terminal B) Jz Y)
+    {A : BigFppfOver B S hS} {c : yoneda.obj A ⟶ X} {y : (BigFppfOver.toScheme B S hS).obj A}
+    (hLX : IsAlgebraicSpace B (⊤_ Scheme) (BigFppfSite.contains_terminal B)
+      (viewOverIntegers B S hS X))
+    {V : Jz →
+      Set
+        ↥((BigFppfOver.toScheme B (⊤_ Scheme) (BigFppfSite.contains_terminal B)).obj
+            ((Over.map (integersHom B S hS)).obj A))} (hVopen : ∀ (j : Jz), IsOpen (V j))
+    (hVmem : ∀ (j : Jz)
+      (p :
+        FieldValuedPoint B (⊤_ Scheme) (BigFppfSite.contains_terminal B)
+          (yoneda.obj ((Over.map (integersHom B S hS)).obj A))),
+      FieldValuedPoint.class B (⊤_ Scheme) (BigFppfSite.contains_terminal B)
+            (yoneda.obj ((Over.map (integersHom B S hS)).obj A)) p ∈
+          pointsMap B (⊤_ Scheme) (BigFppfSite.contains_terminal B)
+              (yoneda.obj ((Over.map (integersHom B S hS)).obj A))
+              (viewChartOverIntegers B S hS c) ⁻¹'
+            Set.range
+              (pointsMap B (⊤_ Scheme) (BigFppfSite.contains_terminal B) (Y j).toFunctor
+                (Y j).ι) ↔
+        schemePoint B (⊤_ Scheme) (BigFppfSite.contains_terminal B)
+            ((Over.map (integersHom B S hS)).obj A) p ∈
+          V j) {p : FieldValuedPoint B (⊤_ Scheme) (BigFppfSite.contains_terminal B)
+      (yoneda.obj ((Over.map (integersHom B S hS)).obj A))}
+    (hp : schemePoint B (⊤_ Scheme) (BigFppfSite.contains_terminal B)
+        ((Over.map (integersHom B S hS)).obj A) p =
+      y) {j : Jz} (hj : pointsMap B (⊤_ Scheme) (BigFppfSite.contains_terminal B)
+        (yoneda.obj ((Over.map (integersHom B S hS)).obj A)) (viewChartOverIntegers B S hS c)
+        (FieldValuedPoint.class B (⊤_ Scheme) (BigFppfSite.contains_terminal B)
+          (yoneda.obj ((Over.map (integersHom B S hS)).obj A)) p) ∈
+      Set.range
+        (pointsMap B (⊤_ Scheme) (BigFppfSite.contains_terminal B) (Y j).toFunctor (Y j).ι)) :
+    ∃ (O : ((BigFppfOver.toScheme B S hS).obj A).Opens) (j : Jz),
+      IsAffineOpen O ∧
+        y ∈ O ∧
+          ∃ (ξ :
+            yoneda.obj ((Over.map (integersHom B S hS)).obj (openSiteObject B S hS A O)) ⟶
+              (Y j).toFunctor),
+            ξ ≫ (Y j).ι =
+              viewChartOverIntegers B S hS (yoneda.map (openSiteObjectHom B S hS A O) ≫ c) := by
+  classical
+  have hyV : y ∈ V j := hp ▸ (hVmem j p).1 hj
+  obtain ⟨O, hOaff, hyO, hOsub⟩ :=
+    _root_.AlgebraicGeometry.exists_isAffineOpen_mem_and_subset
+      (X := (BigFppfOver.toScheme B S hS).obj A) (x := y) (U := ⟨V j, hVopen j⟩) hyV
+  refine ⟨O, j, hOaff, hyO, ?_⟩
+  refine (factorsThrough_openSubspace_iff_points B (⊤_ Scheme.{u}) B.contains_terminal hLX
+    (isAlgebraicSpace_yoneda B (⊤_ Scheme.{u}) B.contains_terminal _) (Y j) (hYcov.1 j) _).2 ?_
+  rw [viewChartOverIntegers_yoneda_map_comp, pointsMap_comp]
+  rintro z ⟨w, rfl⟩
+  obtain ⟨q, rfl⟩ := Quot.exists_rep w
+  refine (hVmem j (FieldValuedPoint.map B (⊤_ Scheme.{u}) B.contains_terminal _
+    (yoneda.map ((Over.map (integersHom B S hS)).map (openSiteObjectHom B S hS A O))) q)).2 ?_
+  rw [schemePoint_map_yoneda]
+  exact hOsub (schemePoint B (⊤_ Scheme.{u}) B.contains_terminal
+    ((Over.map (integersHom B S hS)).obj (openSiteObject B S hS A O)) q).2
+
 /-- Let `c : h_A ⟶ X` be a morphism from a scheme and `Y_j` a Zariski cover of `X` over the terminal
 scheme. Every point of `A` has an affine open neighbourhood whose morphism to `X` factors through
 some `Y_j`. -/
@@ -194,21 +254,8 @@ private theorem exists_affineOpen_factorsThrough_of_isZariskiCover
   obtain ⟨j, hj⟩ := Set.mem_iUnion.1
     (hYpoints.ge (Set.mem_univ (pointsMap B (⊤_ Scheme.{u}) B.contains_terminal _
     (viewChartOverIntegers B S hS c) (p.class B (⊤_ Scheme.{u}) B.contains_terminal _))))
-  have hyV : y ∈ V j := hp ▸ (hVmem j p).1 hj
-  obtain ⟨O, hOaff, hyO, hOsub⟩ :=
-    _root_.AlgebraicGeometry.exists_isAffineOpen_mem_and_subset
-      (X := (BigFppfOver.toScheme B S hS).obj A) (x := y) (U := ⟨V j, hVopen j⟩) hyV
-  refine ⟨O, j, hOaff, hyO, ?_⟩
-  refine (factorsThrough_openSubspace_iff_points B (⊤_ Scheme.{u}) B.contains_terminal hLX
-    (isAlgebraicSpace_yoneda B (⊤_ Scheme.{u}) B.contains_terminal _) (Y j) (hYcov.1 j) _).2 ?_
-  rw [viewChartOverIntegers_yoneda_map_comp, pointsMap_comp]
-  rintro z ⟨w, rfl⟩
-  obtain ⟨q, rfl⟩ := Quot.exists_rep w
-  refine (hVmem j (FieldValuedPoint.map B (⊤_ Scheme.{u}) B.contains_terminal _
-    (yoneda.map ((Over.map (integersHom B S hS)).map (openSiteObjectHom B S hS A O))) q)).2 ?_
-  rw [schemePoint_map_yoneda]
-  exact hOsub (schemePoint B (⊤_ Scheme.{u}) B.contains_terminal
-    ((Over.map (integersHom B S hS)).obj (openSiteObject B S hS A O)) q).2
+  exact exists_affineOpen_factorsThrough_of_isZariskiCover_aux hS hYcov hLX hVopen hVmem hp
+      hj
 
 /-! ### Zariski locally quasi-separated spaces are very reasonable -/
 

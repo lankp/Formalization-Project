@@ -66,8 +66,6 @@ The cohomology of `X` is the right derived functor of `Γ(Y, f_* -)`.
 open CategoryTheory CategoryTheory.Limits
 open DCAG.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 noncomputable section
 
 universe u

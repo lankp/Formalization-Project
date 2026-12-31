@@ -65,13 +65,9 @@ variable {X : Scheme.{u}}
 /-- The inclusion of a submodule. -/
 noncomputable def submoduleι {M : X.Modules} (N : M.Submodule) : subMod N ⟶ M := N.ι
 
-/-- The inclusion of a submodule in a larger one. -/
-noncomputable def submoduleHomOfLE {M : X.Modules} {N₁ N₂ : M.Submodule} (h : N₁ ≤ N₂) :
-    subMod N₁ ⟶ subMod N₂ := SheafOfModules.Submodule.homOfLE h
-
 /-- The inclusion `N₁ ⟶ N₂` followed by `N₂ ⟶ M` is the inclusion `N₁ ⟶ M`. -/
 theorem submoduleHomOfLE_ι {M : X.Modules} {N₁ N₂ : M.Submodule} (h : N₁ ≤ N₂) :
-    submoduleHomOfLE h ≫ submoduleι N₂ = submoduleι N₁ := rfl
+    subInclusion h ≫ submoduleι N₂ = submoduleι N₁ := rfl
 
 /-- The inclusion of a submodule is a monomorphism. -/
 instance mono_submoduleι {M : X.Modules} (N : M.Submodule) : Mono (submoduleι N) :=
@@ -84,7 +80,7 @@ noncomputable def subobjectOfSubmodule {M : X.Modules} (N : M.Submodule) : Subob
 /-- A larger submodule gives a larger subobject. -/
 theorem subobjectOfSubmodule_mono {M : X.Modules} :
     Monotone (subobjectOfSubmodule (M := M)) := fun _ _ h ↦
-  Subobject.mk_le_mk_of_comm (submoduleHomOfLE h) (submoduleHomOfLE_ι h)
+  Subobject.mk_le_mk_of_comm (subInclusion h) (submoduleHomOfLE_ι h)
 
 /-- If the subobject of `N₁` is contained in that of `N₂`, then `N₁ ≤ N₂`. -/
 theorem le_of_subobjectOfSubmodule_le {M : X.Modules} {N₁ N₂ : M.Submodule}

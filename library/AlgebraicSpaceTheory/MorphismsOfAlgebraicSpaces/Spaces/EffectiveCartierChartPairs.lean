@@ -14,7 +14,6 @@ import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 import SchemeTheory.Divisors.ZeroSchemeExactSequence
 public import SchemeTheory.Descent.GermSourceAndTarget.Flat
 import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.MoreOnAlgebra.BaseChange
 import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation

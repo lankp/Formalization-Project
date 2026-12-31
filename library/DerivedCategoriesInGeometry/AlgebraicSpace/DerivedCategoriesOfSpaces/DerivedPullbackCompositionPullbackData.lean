@@ -15,7 +15,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.In
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.PseudoCoherentPullbackRepresentable
 public import Preliminaries.Categories.PullbackData.LimitHomSystem
 public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The derived pullbacks of algebraic spaces as a system of pullback functors
@@ -44,8 +43,6 @@ open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry.Space
 
 universe u v
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

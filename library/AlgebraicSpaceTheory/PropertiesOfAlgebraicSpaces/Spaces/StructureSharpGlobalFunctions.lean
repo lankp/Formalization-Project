@@ -13,7 +13,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureM
 public import Mathlib.AlgebraicGeometry.Sites.Proetale
 public import Mathlib.CategoryTheory.Limits.Final.Type
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Topology.Noetherian.Defs
 public import Preliminaries.Topology.Noetherian.LocallyConnected
 

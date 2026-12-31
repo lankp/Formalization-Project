@@ -240,6 +240,50 @@ private theorem finiteOpenImagePair_iso
   · exact toRange_ι_comp_comp _ _ _ _ (finiteOpenAmbientMap_fst B S hS p.toBase j f' f hj)
   · exact toRange_ι_comp_comp _ _ _ _ (finiteOpenAmbientMap_snd B S hS p.toBase j f' f hj)
 
+private theorem finiteOpenImagePair_isBaseChange_aux {B : AlgebraicGeometry.BigFppfSite.{u}}
+    {S : Scheme.{u}} (hS : B.Contains S) {X' X Y : AlgebraicGeometry.AlgebraicSpaces B S hS}
+    {j : X' ⟶ X} {f' : X' ⟶ Y} {f : X ⟶ Y} (hj : j ≫ f = f')
+    (hjOpen : AlgebraicGeometry.Space.IsOpenImmersion B S hS j.hom)
+    {T T' : AlgebraicGeometry.BigFppfOver B S hS}
+    {p : AlgebraicGeometry.Space.FiniteOpenSubspace B S hS f'
+      (AlgebraicGeometry.schemeSpace T)} {q : AlgebraicGeometry.Space.FiniteOpenSubspace B S hS f'
+      (AlgebraicGeometry.schemeSpace T')} {k : q.subspace.toFunctor ⟶ p.subspace.toFunctor}
+    (hX : k ≫ p.subspace.ι ≫ pullback.snd p.toBase.hom f'.hom =
+      q.subspace.ι ≫ pullback.snd q.toBase.hom f'.hom)
+    {eP : p.subspace.toFunctor ≅
+      (finiteOpenImagePair B S hS T j f' f hj hjOpen p).subspace.toFunctor}
+    (hPsnd : eP.hom ≫
+        (finiteOpenImagePair B S hS T j f' f hj hjOpen p).subspace.ι ≫
+          pullback.snd p.toBase.hom f.hom =
+      p.subspace.ι ≫ pullback.snd p.toBase.hom f'.hom ≫ j.hom)
+    {eQ : q.subspace.toFunctor ≅
+      (finiteOpenImagePair B S hS T' j f' f hj hjOpen q).subspace.toFunctor}
+    (hQsnd : eQ.hom ≫
+        (finiteOpenImagePair B S hS T' j f' f hj hjOpen q).subspace.ι ≫
+          pullback.snd q.toBase.hom f.hom =
+      q.subspace.ι ≫ pullback.snd q.toBase.hom f'.hom ≫ j.hom) :
+    let k' := eQ.inv ≫ k ≫ eP.hom
+    k' ≫
+      (finiteOpenImagePair B S hS T j f' f hj hjOpen p).subspace.ι ≫
+      pullback.snd p.toBase.hom f.hom =
+      (finiteOpenImagePair B S hS T' j f' f hj hjOpen q).subspace.ι ≫
+      pullback.snd q.toBase.hom f.hom := by
+  intro k'
+  dsimp [k']
+  calc
+    (eQ.inv ≫ k ≫ eP.hom) ≫
+        (finiteOpenImagePair B S hS T j f' f hj hjOpen p).subspace.ι ≫
+          pullback.snd p.toBase.hom f.hom =
+      eQ.inv ≫ (k ≫ p.subspace.ι ≫ pullback.snd p.toBase.hom f'.hom ≫ j.hom) := by
+        simpa only [Category.assoc] using
+          congrArg (fun t => eQ.inv ≫ k ≫ t) hPsnd
+    _ = eQ.inv ≫ (q.subspace.ι ≫ pullback.snd q.toBase.hom f'.hom ≫ j.hom) :=
+        congrArg (fun z => eQ.inv ≫ (z ≫ j.hom)) hX
+    _ = (finiteOpenImagePair B S hS T' j f' f hj hjOpen q).subspace.ι ≫
+          pullback.snd q.toBase.hom f.hom := by
+        rw [← hQsnd]
+        simp
+
 private theorem finiteOpenImagePair_isBaseChange
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X' X Y : AlgebraicGeometry.AlgebraicSpaces B S hS}
@@ -273,21 +317,8 @@ private theorem finiteOpenImagePair_isBaseChange
       (finiteOpenImagePair B S hS T j f' f hj hjOpen p).subspace.ι ≫
         pullback.snd p.toBase.hom f.hom =
       (finiteOpenImagePair B S hS T' j f' f hj hjOpen q).subspace.ι ≫
-        pullback.snd q.toBase.hom f.hom := by
-    dsimp [k']
-    calc
-      (eQ.inv ≫ k ≫ eP.hom) ≫
-          (finiteOpenImagePair B S hS T j f' f hj hjOpen p).subspace.ι ≫
-            pullback.snd p.toBase.hom f.hom =
-        eQ.inv ≫ (k ≫ p.subspace.ι ≫ pullback.snd p.toBase.hom f'.hom ≫ j.hom) := by
-          simpa only [Category.assoc] using
-            congrArg (fun t => eQ.inv ≫ k ≫ t) hPsnd
-      _ = eQ.inv ≫ (q.subspace.ι ≫ pullback.snd q.toBase.hom f'.hom ≫ j.hom) :=
-          congrArg (fun z => eQ.inv ≫ (z ≫ j.hom)) hX
-      _ = (finiteOpenImagePair B S hS T' j f' f hj hjOpen q).subspace.ι ≫
-            pullback.snd q.toBase.hom f.hom := by
-          rw [← hQsnd]
-          simp
+        pullback.snd q.toBase.hom f.hom :=
+    finiteOpenImagePair_isBaseChange_aux hS hj hjOpen hX hPsnd hQsnd
   exact ⟨hbase, k', hpb', hX'⟩
 
 private theorem finiteOpenSubspace_eq_of_isBaseChange
@@ -392,6 +423,51 @@ private theorem finiteOpenImagePair_map
   exact finiteOpenSubspace_eq_of_isBaseChange B S hS f h _ _ _
     (finiteOpenImagePair_isBaseChange B S hS j f' f hj hjOpen h p q Hsource) Hmapped
 
+private theorem finiteOpenSubspaceMap_aux {B : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}}
+    (hS : B.Contains S) {X' X Y : AlgebraicGeometry.AlgebraicSpaces B S hS} {j : X' ⟶ X}
+    {f' : X' ⟶ Y} {f : X ⟶ Y} (hj : j ≫ f = f')
+    (hjOpen : AlgebraicGeometry.Space.IsOpenImmersion B S hS j.hom) :
+    let P := AlgebraicGeometry.Space.finiteOpenSubspacePresheaf B S hS f'
+    let Q := AlgebraicGeometry.Space.finiteOpenSubspacePresheaf B S hS f
+    let component (T : AlgebraicGeometry.BigFppfOver B S hS)
+        (s : P.toFunctor.obj (op T)) :=
+      (Q.sections T).symm (finiteOpenImagePair B S hS T j f' f hj hjOpen
+        (P.sections T s))
+    let m : P.toFunctor ⟶ Q.toFunctor := {
+      app := fun T => ↾fun s => component T.unop s
+      naturality := by
+        intro T T' g
+        ext s
+        change component T'.unop (P.toFunctor.map g s) =
+          Q.toFunctor.map g (component T.unop s)
+        apply (Q.sections T'.unop).injective
+        simpa [component, P, Q] using finiteOpenImagePair_map B S hS j f' f hj hjOpen g.unop s }
+    ∀ (T : BigFppfOver B S hS)
+      (s : (finiteOpenSubspacePresheaf B S hS f').toFunctor.obj (op T)),
+      let p := ((finiteOpenSubspacePresheaf B S hS f').sections T) s;
+      let q :=
+        ((finiteOpenSubspacePresheaf B S hS f).sections T)
+          ((ConcreteCategory.hom (m.app (op T))) s);
+      p.toBase = q.toBase ∧
+        ∃ (k : p.subspace.toFunctor ⟶ q.subspace.toFunctor),
+          IsIso k ∧
+            k ≫ q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom =
+                p.subspace.ι ≫ pullback.fst p.toBase.hom f'.hom ∧
+              k ≫ q.subspace.ι ≫ pullback.snd q.toBase.hom f.hom =
+                p.subspace.ι ≫ pullback.snd p.toBase.hom f'.hom ≫ j.hom := by
+  intro P Q component m
+  classical
+  intro T s
+  let p := P.sections T s
+  let q := Q.sections T (m.app (op T) s)
+  have hq : q = finiteOpenImagePair B S hS T j f' f hj hjOpen p := by
+    simp [q, m, component, P, Q, p, Equiv.apply_symm_apply]
+  dsimp only [q, Q] at hq
+  dsimp only
+  rw [hq]
+  obtain ⟨e, he₁, he₂⟩ := finiteOpenImagePair_iso B S hS j f' f hj hjOpen T p
+  exact ⟨rfl, e.hom, inferInstance, he₁, he₂⟩
+
 /-- The canonical injective map `(X'/Y)₍fin₎ ⟶ (X/Y)₍fin₎` induced by an
 open immersion `X' ⟶ X` over `Y`. Its specification identifies each image
 finite open pair over a test scheme. -/
@@ -440,16 +516,7 @@ public noncomputable def finiteOpenSubspaceMap
     apply (P.sections T.unop).injective
     apply finiteOpenImagePair_injective B S hS j f' f hj hjOpen T.unop
     simpa [m, component] using congrArg (Q.sections T.unop) hst
-  · intro T s
-    let p := P.sections T s
-    let q := Q.sections T (m.app (op T) s)
-    have hq : q = finiteOpenImagePair B S hS T j f' f hj hjOpen p := by
-      simp [q, m, component, P, Q, p, Equiv.apply_symm_apply]
-    dsimp only [q, Q] at hq
-    dsimp only
-    rw [hq]
-    obtain ⟨e, he₁, he₂⟩ := finiteOpenImagePair_iso B S hS j f' f hj hjOpen T p
-    exact ⟨rfl, e.hom, inferInstance, he₁, he₂⟩
+  · exact finiteOpenSubspaceMap_aux hS hj hjOpen
 
 end AlgebraicGeometry.Space
 

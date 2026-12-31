@@ -8,7 +8,6 @@ this library needs; names of modules; proofs, docstrings.
 module
 
 public import SchemeTheory.Divisors.NormInvertible.Recognition
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
 public import SchemeTheory.MorphismsOfSchemes.Projective.AffineBase
 public import SchemeTheory.MorphismsOfSchemes.Proper.Projective

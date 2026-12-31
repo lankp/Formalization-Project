@@ -6,7 +6,6 @@ Authors: Pat Lank
 module
 
 import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.MoreOnAlgebra.BaseChange
 import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation

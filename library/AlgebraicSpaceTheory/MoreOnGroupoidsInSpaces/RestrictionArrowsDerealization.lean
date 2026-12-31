@@ -113,18 +113,21 @@ noncomputable def pullbackIsoOfIsoLeft {V W Y Z : 𝒞} (i : V ≅ W) (q : V ⟶
     pullback q g ≅ pullback f g :=
   (IsPullback.of_hasPullback q g).isoIsPullback _ _ (isPullback_isoLeft i q f g hq)
 
+/-- The first projection of `pullbackIsoOfIsoLeft`, composed with the inverse isomorphism. -/
 theorem pullbackIsoOfIsoLeft_hom_fst_comp_inv {V W Y Z : 𝒞} (i : V ≅ W) (q : V ⟶ Y)
     (f : W ⟶ Y) (g : Z ⟶ Y) (hq : i.hom ≫ f = q) [HasPullback q g] [HasPullback f g] :
     (pullbackIsoOfIsoLeft i q f g hq).hom ≫ pullback.fst f g ≫ i.inv = pullback.fst q g :=
   IsPullback.isoIsPullback_hom_fst _ _ (IsPullback.of_hasPullback q g)
     (isPullback_isoLeft i q f g hq)
 
+/-- The first projection of `pullbackIsoOfIsoLeft`. -/
 theorem pullbackIsoOfIsoLeft_hom_fst {V W Y Z : 𝒞} (i : V ≅ W) (q : V ⟶ Y) (f : W ⟶ Y)
     (g : Z ⟶ Y) (hq : i.hom ≫ f = q) [HasPullback q g] [HasPullback f g] :
     (pullbackIsoOfIsoLeft i q f g hq).hom ≫ pullback.fst f g = pullback.fst q g ≫ i.hom := by
   rw [← pullbackIsoOfIsoLeft_hom_fst_comp_inv i q f g hq, Category.assoc, Category.assoc,
     Iso.inv_hom_id, Category.comp_id]
 
+/-- The second projection of `pullbackIsoOfIsoLeft`. -/
 theorem pullbackIsoOfIsoLeft_hom_snd {V W Y Z : 𝒞} (i : V ≅ W) (q : V ⟶ Y) (f : W ⟶ Y)
     (g : Z ⟶ Y) (hq : i.hom ≫ f = q) [HasPullback q g] [HasPullback f g] :
     (pullbackIsoOfIsoLeft i q f g hq).hom ≫ pullback.snd f g = pullback.snd q g :=
@@ -137,18 +140,21 @@ noncomputable def pullbackIsoOfIsoRight {V W Y Z : 𝒞} (i : V ≅ W) (f : Z �
     pullback f q ≅ pullback f g :=
   (IsPullback.of_hasPullback f q).isoIsPullback _ _ (isPullback_isoRight i f q g hq)
 
+/-- The first projection of `pullbackIsoOfIsoRight`. -/
 theorem pullbackIsoOfIsoRight_hom_fst {V W Y Z : 𝒞} (i : V ≅ W) (f : Z ⟶ Y) (q : V ⟶ Y)
     (g : W ⟶ Y) (hq : i.hom ≫ g = q) [HasPullback f q] [HasPullback f g] :
     (pullbackIsoOfIsoRight i f q g hq).hom ≫ pullback.fst f g = pullback.fst f q :=
   IsPullback.isoIsPullback_hom_fst _ _ (IsPullback.of_hasPullback f q)
     (isPullback_isoRight i f q g hq)
 
+/-- The second projection of `pullbackIsoOfIsoRight`, composed with the inverse isomorphism. -/
 theorem pullbackIsoOfIsoRight_hom_snd_comp_inv {V W Y Z : 𝒞} (i : V ≅ W) (f : Z ⟶ Y)
     (q : V ⟶ Y) (g : W ⟶ Y) (hq : i.hom ≫ g = q) [HasPullback f q] [HasPullback f g] :
     (pullbackIsoOfIsoRight i f q g hq).hom ≫ pullback.snd f g ≫ i.inv = pullback.snd f q :=
   IsPullback.isoIsPullback_hom_snd _ _ (IsPullback.of_hasPullback f q)
     (isPullback_isoRight i f q g hq)
 
+/-- The second projection of `pullbackIsoOfIsoRight`. -/
 theorem pullbackIsoOfIsoRight_hom_snd {V W Y Z : 𝒞} (i : V ≅ W) (f : Z ⟶ Y) (q : V ⟶ Y)
     (g : W ⟶ Y) (hq : i.hom ≫ g = q) [HasPullback f q] [HasPullback f g] :
     (pullbackIsoOfIsoRight i f q g hq).hom ≫ pullback.snd f g =
@@ -205,6 +211,7 @@ noncomputable def targetLegIso :
   DCAG.Groupoids.pullbackIsoOfIsoLeft e (yoneda.map (schemeSiteMap C hS hX hU p)) g.hom
     (yoneda.map (schemeSiteMap C hS hR hU G.target)) he
 
+/-- The first projection of `targetLegIso`. -/
 theorem targetLegIso_hom_fst :
     (targetLegIso G C hS hU hR hP hX p U' g e he).hom ≫
         pullback.fst g.hom (yoneda.map (schemeSiteMap C hS hR hU G.target)) =
@@ -212,6 +219,7 @@ theorem targetLegIso_hom_fst :
         (yoneda.map (schemeSiteMap C hS hR hU G.target)) ≫ e.hom :=
   DCAG.Groupoids.pullbackIsoOfIsoLeft_hom_fst e _ g.hom _ he
 
+/-- The second projection of `targetLegIso`. -/
 theorem targetLegIso_hom_snd :
     (targetLegIso G C hS hU hR hP hX p U' g e he).hom ≫
         pullback.snd g.hom (yoneda.map (schemeSiteMap C hS hR hU G.target)) =
@@ -228,6 +236,7 @@ noncomputable def sourceLegIso :
   DCAG.Groupoids.pullbackIsoOfIsoRight e (yoneda.map (schemeSiteMap C hS hR hU G.source))
     (yoneda.map (schemeSiteMap C hS hX hU p)) g.hom he
 
+/-- The first projection of `sourceLegIso`. -/
 theorem sourceLegIso_hom_fst :
     (sourceLegIso G C hS hU hR hP hX p U' g e he).hom ≫
         pullback.fst (yoneda.map (schemeSiteMap C hS hR hU G.source)) g.hom =
@@ -235,6 +244,7 @@ theorem sourceLegIso_hom_fst :
         (yoneda.map (schemeSiteMap C hS hX hU p)) :=
   DCAG.Groupoids.pullbackIsoOfIsoRight_hom_fst e _ _ g.hom he
 
+/-- The second projection of `sourceLegIso`. -/
 theorem sourceLegIso_hom_snd :
     (sourceLegIso G C hS hU hR hP hX p U' g e he).hom ≫
         pullback.snd (yoneda.map (schemeSiteMap C hS hR hU G.source)) g.hom =
@@ -311,6 +321,7 @@ noncomputable def restrictionArrowsIsoOfIso :
   (isPullback_restrictionArrowsOfIso G C hS hU hR hP hX p U' g e he hA hB hRA).isoIsPullback _ _
     (IsPullback.of_hasPullback _ _)
 
+/-- The first projection of `restrictionArrowsIsoOfIso`. -/
 theorem restrictionArrowsIsoOfIso_hom_comp_fst :
     (restrictionArrowsIsoOfIso G C hS hU hR hP hX p U' g e he hA hB hRA).hom ≫
         pullback.fst (pullback.snd g.hom (yoneda.map (schemeSiteMap C hS hR hU G.target)))
@@ -321,6 +332,7 @@ theorem restrictionArrowsIsoOfIso_hom_comp_fst :
     (isPullback_restrictionArrowsOfIso G C hS hU hR hP hX p U' g e he hA hB hRA)
     (IsPullback.of_hasPullback _ _)
 
+/-- The second projection of `restrictionArrowsIsoOfIso`. -/
 theorem restrictionArrowsIsoOfIso_hom_comp_snd :
     (restrictionArrowsIsoOfIso G C hS hU hR hP hX p U' g e he hA hB hRA).hom ≫
         pullback.snd (pullback.snd g.hom (yoneda.map (schemeSiteMap C hS hR hU G.target)))

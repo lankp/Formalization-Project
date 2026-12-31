@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineCohomologyComparison/Natural.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: revised to the conventions of this library; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules and proofs.
 -/
 module
 
@@ -181,8 +181,9 @@ theorem rightDerived_map_baseSmul_hom (F : Y.left.Modules) (n : ℕ) (r : R)
       exact fun s ↦ congr(($(Y.left.ringCatSheaf.obj.map_id (op ⊤))).hom s)
     change AlgebraicGeometry.baseRingToSections R Y (op ⊤) r = _
     exact hres _
-  rw [Functor.map_smul, CategoryTheory.Functor.map_id, ← halg]
-  rfl
+  let H := (moduleGlobalSections Y.left).rightDerived n
+  exact (congrArg (fun φ : H.obj F ⟶ H.obj F ↦ φ.hom z) ((H.map_smul r (𝟙 F)).trans
+    (congrArg (r • ·) (H.map_id F)))).trans (congrArg (· • z) halg)
 
 /-- For a scheme `Y` over `Spec R` and an affine `f : Y ⟶ S`, `cohomologyIsoPushforward` takes the
 action of `r ∈ R` on `H^n(Y, F)` to `H^n(S, f_*(r • 𝟙))`. -/

@@ -140,6 +140,20 @@ theorem gradedRestrictₗ_coe (N : X.Modules) {U V : X.Opens} (h : U ≤ V) (n :
 
 /-! ### The base change property -/
 
+/-- On a product of degree one elements, the base change of a symmetric algebra followed by the map
+of a linear map `e` is the semilinear map which `e` induces. -/
+private theorem mapₛₗ_symAlgBaseChangeHom_prod_ι {A B M M' : Type u} [CommRing A] [CommRing B]
+    [Algebra A B] [AddCommGroup M] [Module A M] [AddCommGroup M'] [Module B M']
+    (e : B ⊗[A] M →ₗ[B] M') (r : M →ₛₗ[algebraMap A B] M') (he : ∀ m, e (1 ⊗ₜ[A] m) = r m) {n : ℕ}
+    (s : Fin n → M) :
+    SymmetricAlgebra.mapₛₗ (RingHom.id B) e (SymPow.symAlgBaseChangeHom B M
+        ((1 : B) ⊗ₜ[A] ∏ i : Fin n, SymmetricAlgebra.ι A M (s i))) =
+      SymmetricAlgebra.mapₛₗ (algebraMap A B) r (∏ i : Fin n, SymmetricAlgebra.ι A M (s i)) := by
+  rw [SymPow.symAlgBaseChangeHom_one_tmul_prod_ι, map_prod, map_prod]
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
+  rw [SymmetricAlgebra.mapₛₗ_ι, SymmetricAlgebra.mapₛₗ_ι]
+  exact congrArg (SymmetricAlgebra.ι B M') (he (s i))
+
 /-- For affine opens `U ≤ U'` and a quasi-coherent module `N`, restriction makes `Sym^n(Γ(N, U))`
 the base change of `Sym^n(Γ(N, U'))`. -/
 theorem isBaseChange_gradedRestrictₗ (N : X.Modules) [N.IsQuasicoherent] {U U' : X.Opens}
@@ -166,34 +180,18 @@ theorem isBaseChange_gradedRestrictₗ (N : X.Modules) [N.IsQuasicoherent] {U U'
           (SymPow.symAlgBaseChangeHom Γ(X, U) Γ(N, U')
             ((1 : Γ(X, U)) ⊗ₜ[Γ(X, U')] (y : SymmetricAlgebra Γ(X, U') Γ(N, U')))) :=
     fun _ ↦ rfl
-  refine IsBaseChange.of_equiv E ?_
   let g : SymPow.symmetricPower n Γ(X, U') Γ(N, U') →ₛₗ[(X.presheaf.map (homOfLE h).op).hom]
       gradedPiece (R := Γ(X, U)) Γ(N, U) (n : ℤ) := {
     toFun := fun x ↦ E ((1 : Γ(X, U)) ⊗ₜ[Γ(X, U')] x)
     map_add' := fun x y ↦ by rw [TensorProduct.tmul_add, map_add E]
-    map_smul' := fun a x ↦ by
-      have hB : (1 : Γ(X, U)) ⊗ₜ[Γ(X, U')] (a • x) =
-          (X.presheaf.map (homOfLE h).op).hom a • ((1 : Γ(X, U)) ⊗ₜ[Γ(X, U')] x) := by
-        rw [← TensorProduct.smul_tmul, TensorProduct.smul_tmul', smul_eq_mul, mul_one,
-          Algebra.smul_def, mul_one]
-        rfl
-      rw [hB, map_smul E] }
+    map_smul' := fun a x ↦ (congrArg E ((TensorProduct.tmul_smul a _ x).trans
+      (algebraMap_smul Γ(X, U) a _).symm)).trans (map_smul E (algebraMap Γ(X, U') Γ(X, U) a) _) }
   have key : g = gradedMapₛₗ (n : ℤ) (X.presheaf.map (homOfLE h).op).hom
       (restrictSemilinear N h) := by
     refine SymPow.ext_of_prod_ι fun s ↦ Subtype.ext ?_
-    refine Eq.trans (hE ⟨_, SymmetricAlgebra.prod_ι_mem _ s⟩) ?_
-    change SymmetricAlgebra.mapₛₗ (RingHom.id Γ(X, U)) hbc.equiv.toLinearMap
-        (SymPow.symAlgBaseChangeHom Γ(X, U) Γ(N, U')
-          ((1 : Γ(X, U)) ⊗ₜ[Γ(X, U')] ∏ i : Fin n,
-            SymmetricAlgebra.ι Γ(X, U') Γ(N, U') (s i))) =
-      SymmetricAlgebra.mapₛₗ (X.presheaf.map (homOfLE h).op).hom (restrictSemilinear N h)
-        (∏ i : Fin n, SymmetricAlgebra.ι Γ(X, U') Γ(N, U') (s i))
-    rw [SymPow.symAlgBaseChangeHom_one_tmul_prod_ι, map_prod, map_prod]
-    refine Finset.prod_congr rfl fun i _ ↦ ?_
-    rw [SymmetricAlgebra.mapₛₗ_ι, SymmetricAlgebra.mapₛₗ_ι]
-    exact congrArg (SymmetricAlgebra.ι Γ(X, U) Γ(N, U)) (he (s i))
-  intro x
-  exact DFunLike.congr_fun key x
+    exact (hE ⟨_, SymmetricAlgebra.prod_ι_mem _ s⟩).trans
+      (mapₛₗ_symAlgBaseChangeHom_prod_ι _ _ he s)
+  exact IsBaseChange.of_equiv E fun x ↦ DFunLike.congr_fun key x
 
 /-- In a negative degree both parts are zero, and restriction is a base change. -/
 theorem isBaseChange_gradedRestrictₗ_of_neg (N : X.Modules) {U U' : X.Opens} (h : U ≤ U')

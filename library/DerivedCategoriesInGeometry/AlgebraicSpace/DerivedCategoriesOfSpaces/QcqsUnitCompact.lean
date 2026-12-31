@@ -55,8 +55,6 @@ degree zero, is a compact object of `D_QCoh(𝒪_X)`.
 
 open CategoryTheory CategoryTheory.Limits Pretriangulated
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

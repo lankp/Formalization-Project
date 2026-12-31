@@ -25,7 +25,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] enoughInjectives_modules
 
 attribute [local instance] degreewiseBaseChangeHasDerivedCategory

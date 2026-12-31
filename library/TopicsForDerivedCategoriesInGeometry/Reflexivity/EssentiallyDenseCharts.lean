@@ -86,10 +86,12 @@ universe u
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The fibre product in `AlgebraicSpaces` of two morphisms of `Sp` is quasi-compact and
-quasi-separated (Stacks 073B, `RelativelyQuasiPerfect.pullback_isQcqs`). -/
+quasi-separated (Stacks 073B,
+`RelativelyQuasiPerfect.isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_pullback`). -/
 theorem isQcqs_pullback {Y₁ Y₂ T : Sp B S hS} (f₁ : Y₁ ⟶ T) (f₂ : Y₂ ⟶ T) :
     IsQcqs (pullback f₁.hom f₂.hom) :=
-  isQcqs_iff.2 <| RelativelyQuasiPerfect.pullback_isQcqs f₁.hom f₂.hom
+  isQcqs_iff.2 <| RelativelyQuasiPerfect.isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_pullback
+    f₁.hom f₂.hom
     T.property.isQuasiSeparatedSpace Y₁.property.isQuasiCompactSpace
     Y₁.property.isQuasiSeparatedSpace Y₂.property.isQuasiCompactSpace
     Y₂.property.isQuasiSeparatedSpace
@@ -193,7 +195,6 @@ namespace DCAG.Mates
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -334,7 +335,6 @@ open CategoryTheory.Functor
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

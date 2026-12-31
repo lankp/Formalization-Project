@@ -223,7 +223,7 @@ This is `DCAG.ClosedImmersion.derivedStalkDerivedPushforwardIsoOfSchemes`, which
 `RingCat`-stalk spelling, carried across `derivedStalkSpellingFunctorIsoOfRingSheaf` at both points
 and then along `restrictScalarsStalkMapSquareIso`.  It is the form in which the computation mates
 with `AlgebraicGeometry.derivedPullbackStalkIso` and with Stacks 0661,
-`RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent`, which live over
+`RingTheory.TorIndependence.isIso_derivedBaseChangeComparison_of_torIndependent`, which live over
 the local rings; with it the chain of isomorphisms Stacks 0E23 needs is a single diagram of
 functors. -/
 def derivedStalkDerivedPushforwardIsoOfSchemesLocalRing {Z X : Scheme.{u}} (i : Z ⟶ X)

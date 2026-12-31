@@ -209,9 +209,7 @@ theorem prodRightMk_comp_prodRightProj (n : ℕ) :
   set e : M × R := (0, 1) with he
   set b : Fin (n + 1) → M × R := fun i ↦ LinearMap.inl R M R (u i).1 with hb
   set t : Fin (n + 1) → R := fun i ↦ (u i).2 with ht
-  have hu : (fun i ↦ b i + t i • e) = u := by
-    funext i
-    refine Prod.ext ?_ ?_ <;> simp [hb, ht, he]
+  have hu : (fun i ↦ b i + t i • e) = u := by funext i; refine Prod.ext ?_ ?_ <;> simp [hb, ht, he]
   have hsnd (i : Fin (n + 1)) : LinearMap.snd R M R (u i) = t i := rfl
   have hcomp (i : Fin (n + 1)) :
       (LinearMap.inl R M R) ∘ ((LinearMap.fst R M R) ∘ i.removeNth u) = i.removeNth b := rfl
@@ -223,9 +221,8 @@ theorem prodRightMk_comp_prodRightProj (n : ℕ) :
       ← AlternatingMap.neg_one_pow_smul_map_insertNth (ιMulti R (n + 1)) i e (i.removeNth b),
       smul_smul, ← pow_add, Even.neg_one_pow ⟨(i : ℕ), rfl⟩, one_smul, Fin.insertNth_removeNth]
   have hleft : map (n + 1) (LinearMap.inl R M R)
-      (map (n + 1) (LinearMap.fst R M R) (ιMulti R (n + 1) u)) = ιMulti R (n + 1) b := by
-    rw [map_apply_ιMulti, map_apply_ιMulti]
-    rfl
+      (map (n + 1) (LinearMap.fst R M R) (ιMulti R (n + 1) u)) = ιMulti R (n + 1) b :=
+    (congrArg _ (map_apply_ιMulti ..)).trans (map_apply_ιMulti ..)
   have hright : wedgeLeft e n (map n (LinearMap.inl R M R) (map n (LinearMap.fst R M R)
       (contraction (LinearMap.snd R M R) n (ιMulti R (n + 1) u)))) =
       ∑ i : Fin (n + 1), t i • ιMulti R (n + 1) (update b i e) := by
@@ -233,13 +230,11 @@ theorem prodRightMk_comp_prodRightProj (n : ℕ) :
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     simp only [map_zsmul, map_smul, map_apply_ιMulti, wedgeLeft_ιMulti, hsnd, hcomp]
     rw [smul_comm, hsign]
-  have hmk (w : ⋀[R]^(n + 1) (M × R)) :
-      prodRightMk R M n (prodRightProj R M n w) =
-        map (n + 1) (LinearMap.inl R M R) (map (n + 1) (LinearMap.fst R M R) w) +
-          wedgeLeft e n (map n (LinearMap.inl R M R) (map n (LinearMap.fst R M R)
-            (contraction (LinearMap.snd R M R) n w))) := rfl
-  change prodRightMk R M n (prodRightProj R M n (ιMulti R (n + 1) u)) = ιMulti R (n + 1) u
-  rw [hmk, hleft, hright, ← AlternatingMap.map_add_smul_const (ιMulti R (n + 1)) b t e, hu]
+  change map (n + 1) (LinearMap.inl R M R) (map (n + 1) (LinearMap.fst R M R)
+      (ιMulti R (n + 1) u)) + wedgeLeft e n (map n (LinearMap.inl R M R)
+        (map n (LinearMap.fst R M R) (contraction (LinearMap.snd R M R) n (ιMulti R (n + 1) u)))) =
+    ιMulti R (n + 1) u
+  rw [hleft, hright, ← AlternatingMap.map_add_smul_const (ιMulti R (n + 1)) b t e, hu]
 
 /-- The splitting `⋀[R]^(n + 1) (M × R) ≃ₗ[R] ⋀[R]^(n + 1) M × ⋀[R]^n M` of the exterior power of a
 module with a free rank-one summand, given by contraction against the projection `M × R → R` and

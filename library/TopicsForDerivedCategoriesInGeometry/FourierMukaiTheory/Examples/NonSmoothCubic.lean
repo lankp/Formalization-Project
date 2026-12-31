@@ -59,7 +59,6 @@ namespace DCAG.Examples
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -146,12 +145,12 @@ abbrev planeCubicHom (a : k) : planeCubicCurve k a ⟶ Spec (.of k) :=
   planeCubicEmbedding k a ≫ projToSpecCoeff k 2
 
 /-- The plane cubic `T₁²T₀ - T₂³ + aT₀³ = 0` is proper over `k`. -/
-instance isProper_planeCubicHom (a : k) : IsProper (planeCubicHom a) := by
+instance instIsProperPlaneCubicHom (a : k) : IsProper (planeCubicHom a) := by
   have := DCAG.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff k 2
   infer_instance
 
 /-- The plane cubic `T₁²T₀ + T₂³ - tT₀³ = 0` is proper over `k`. -/
-instance isProper_negPlaneCubicHom (t : k) : IsProper (negPlaneCubicHom t) := by
+instance instIsProperNegPlaneCubicHom (t : k) : IsProper (negPlaneCubicHom t) := by
   have := DCAG.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff k 2
   infer_instance
 

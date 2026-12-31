@@ -7,7 +7,6 @@ this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
 public import Preliminaries.SitesAndSheaves.Continuous
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation

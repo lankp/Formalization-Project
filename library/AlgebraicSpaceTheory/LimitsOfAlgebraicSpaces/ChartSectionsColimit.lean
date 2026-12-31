@@ -10,7 +10,6 @@ module
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.StagesReindex
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.RingTheory.Etale.Finite
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The regular functions on the chart of a limit are the colimit of those on the stage charts

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Differentials/Triangle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: names of modules and proofs.
 -/
 module
 
@@ -156,8 +156,7 @@ theorem toRelativeDifferentials_eq_sectionwise (f : X ⟶ Y) (g : Y ⟶ S) :
     relativeDifferentialsMap_eq_sectionwise (𝟙 X) (f ≫ g) f g (Category.id_comp (f ≫ g)),
     toSectionwiseRelativeDifferentials,
     DCAG.Sheaves.RingedSpaceDifferentials.toRelativeDifferentials, ← Category.assoc, hnat]
-  simp only [Category.assoc]
-  rfl
+  exact Category.assoc _ _ _
 
 /-- In the sheafified description the canonical map `Ω_{X/S} ⟶ Ω_{X/Y}` of a composable pair is
 an epimorphism. This is Stacks Project, Tag 0H79 for the underlying ringed spaces, read as a

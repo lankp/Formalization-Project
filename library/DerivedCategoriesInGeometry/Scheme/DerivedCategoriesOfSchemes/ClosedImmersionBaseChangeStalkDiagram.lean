@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/ClosedImmersionBaseChangeStalkDiagram.lean
+StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/
+ClosedImmersionBaseChangeStalkDiagram.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
 -/
@@ -43,11 +44,9 @@ targets.  Stacks 0E23 is then equivalent — under Tor independence — to the s
 `DerivedStalkBaseChangeEq`: that the derived stalk of the base change map, read through those two
 chains, *is* the comparison of Stacks 0661.
 
-Nothing in this file carries the tag of Stacks 0E23.  What is proved here is the reduction of it to
-one equality of morphisms, together with the two inputs that equality needs in order to be stated at
-all.  Stacks 0E23 itself is proved without that equality, as
-`DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareAsIso` in
-`ClosedImmersionBaseChangeTorIndependent.lean`, in this directory.
+This file proves the reduction to this equality.  Stacks 0E23 is
+`DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIso` in
+`ClosedImmersionBaseChangeMergeCoherence.lean`.
 
 ## Main definitions
 
@@ -118,30 +117,6 @@ germ maps are then mutually inverse by `stalkCongr_symm_hom_hom_apply` and
 `stalkCongr_hom_symm_hom_apply`, which are again proved by substitution and so must be stated for
 a free equation of points, not for `hpt` itself.
 
-*About `DerivedStalkBaseChangeEq`.*  Stacks 0E23 is proved without it.  Its two sides are
-characterized by counit equations — the base change map by
-`DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_adjoint` together with
-`DCAG.Cohomology.ExactPushforwardAdjunction.derivedAdjunction_counit_app_eq`, the ring
-comparison by `RingTheory.TorIndependence.derivedBaseChangeComparison_snd_app_comp_counit` — and
-the underived bridge between them is
-`DCAG.ModuleSkyscraper.extendScalars_map_pushStalkMap_comp_counit`, carried to a K-flat
-resolution by `AlgebraicGeometry.derivedPullbackStalkIso_hom_app_eq_of_kFlatResolution`.
-
-The two compatibilities that this paragraph used to name as missing are both available now, and
-neither is the obstruction any more.  That
-`DCAG.ClosedImmersion.stalkPushforwardModuleMap` is the germ map
-`DCAG.ModuleSkyscraper.pushStalkMap` across the two spellings of the stalk of the sheaf of
-rings is
-`AlgebraicGeometry.pushStalkMap_app_eq_restrictScalarsStalkPushforwardMap`; the compatibility of
-`AlgebraicGeometry.derivedPullbackStalkIso` with the composition isomorphism of derived pullbacks
-of Tag 0D5S — which is what
-`DCAG.Cohomology.DerivedBaseChange.derivedPullbackCompIsoLeft` contributes to the adjoint
-description of the base change map — is `AlgebraicGeometry.derivedPullbackStalkCompIso_eq`, now
-unconditional.  The unit half of the mate correspondence is
-`AlgebraicGeometry.map_unit_comp_restrictScalarsStalkPushforwardMap`, and the derived unit of
-`Lf^* ⊣ Rf_*` is computed on a K-flat complex by
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction_unit_app_eq_of_isKFlat`.
-
 Both chains are now described at a complex.  The target chain is computed against the comparison
 tail of Stacks 0661, unconditionally, by
 `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkTargetIso_hom_app_Q_comp_comparison`;
@@ -153,179 +128,7 @@ the description below `DerivedCategory.Q` of the derived stalk of `Ri_*` on the 
 *The compatibility of the source chain's last step with Stacks 0661 is available now.*  It is
 `derivedExtensionStalkIso_hom_app_Q_comp_alphaG`, which is
 `DCAG.DerivedRingIso.derivedExtensionScalarsRestrictIso_hom_app_Q_comp_comparison` at the
-germ comparison.  This used to be the second of the two statements the equality was waiting on,
-and it was blocked by the *construction* of
-`DCAG.DerivedRingIso.derivedExtensionScalarsRestrictIso`, which was an
-`CategoryTheory.Adjunction.leftAdjointUniq` of two adjunctions and so characterized only by their
-units — nothing about the isomorphism below `DerivedCategory.Q`.  That isomorphism is now built as
-the unique comparison of two total left derived functors of termwise extension of scalars along
-the composite germ map, which carries the equation by construction; see the implementation notes
-of `library/Preliminaries/MoreOnAlgebra/Tor/DerivedExtensionScalarsRingIso.lean`.
-
-*What the equality still waits on.*  Not a description of
-`(AlgebraicGeometry.derivedPullbackStalkIso f (i' w)).hom.app (DerivedCategory.Q.obj (i_* P))`.
-Earlier notes in this file recorded that description as the obstruction, and recorded as
-*unverified* a route that would avoid it by composing with its own comparison tail instead.  That
-route holds.  It is
-`DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkSourceIso_hom_app_Q_comp_alphaG`, in
-`ClosedImmersionBaseChangeStalkSourceComparison.lean` in this directory:
-composing the source chain with the comparison `alphaG` of Stacks 0661 — which is what the counit
-equation `RingTheory.TorIndependence.derivedBaseChangeComparison_snd_app_comp_counit` puts there
-anyway — turns the whole tail after `AlgebraicGeometry.derivedPullbackStalkIso` into the left-hand
-side of the *unconditional*
-`AlgebraicGeometry.derivedPullbackStalkIso_comp_comparison`.  The comparison at `i_* P` is
-therefore never described, only composed with its own comparison, and no K-flat resolution of
-`i_* P` is needed.  The identification of the two spellings of the stalk complex of `i_* P` that
-this needs is
-`DCAG.Cohomology.ClosedImmersionBaseChange.germTransport_comp_restrictFactors`, which rests on
-`AlgebraicGeometry.pushStalkMap_app_eq_restrictScalarsStalkPushforwardMap`.
-
-*Where the equality now stands.*  `DerivedStalkBaseChangeEq` is still open, but it is no longer
-the frontier.  `ClosedImmersionBaseChangeStalkEquality.lean`, in this directory,
-composes both of its sides with the comparison tail of Stacks 0661 and cancels it — the tail is
-invertible on a K-flat complex, and every object of the derived category is `DerivedCategory.Q`
-of one — so `DerivedStalkBaseChangeEq` follows from
-`DCAG.Cohomology.ClosedImmersionBaseChange.DerivedStalkBaseChangeEqQ` by
-`DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkBaseChangeEq_of_Q`, and Stacks 0E23 by
-`DCAG.Cohomology.ClosedImmersionBaseChange.isIso_derivedBaseChangeSquare_of_Q`.  No isomorphism
-of functors occurs in `DerivedStalkBaseChangeEqQ`: what is left is one equation whose only
-undescribed ingredient is the derived stalk at `i' w` of the derived base change map itself.
-
-That equation only has to be proved at a K-flat complex.
-`DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkBaseChangeEqQ_of_eq` runs the tail
-argument backwards — composing with the comparison tail instead of cancelling it, which needs no
-hypothesis — so `DCAG.Cohomology.ClosedImmersionBaseChange.DerivedStalkBaseChangeEqQKFlat`,
-the equality asked for only at the K-flat complexes, already implies
-`DerivedStalkBaseChangeEqQ` at every complex, by
-`DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkBaseChangeEqQ_of_kFlat`, and Stacks 0E23
-by `DCAG.Cohomology.ClosedImmersionBaseChange.isIso_derivedBaseChangeSquare_of_Q_kFlat`.  At a
-K-flat `P` the canonical map `AlgebraicGeometry.pullbackComparisonOnComplex g P` to the degreewise
-pullback is invertible as well, by
-`AlgebraicGeometry.isIso_pullbackComparisonOnComplex_of_kFlat`.
-Discharging it is the counit chase —
-`DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_adjoint` with
-`DCAG.Cohomology.ExactPushforwardAdjunction.derivedAdjunction_counit_app_eq` on one side,
-bridged to the underived `DCAG.ModuleSkyscraper.extendScalars_map_pushStalkMap_comp_counit` by
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction_unit_app_eq_of_isKFlat`,
-`AlgebraicGeometry.map_unit_comp_restrictScalarsStalkPushforwardMap` and
-`AlgebraicGeometry.derivedPullbackStalkCompIso_eq`.
-
-*Four further ingredients that chase will want, and one route that is NOT verified.*  The
-adjunction the chase has to be phrased against exists:
-`CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction` makes any model of
-total derived extension of scalars — `Lg` and `Lh` here, and the model at the germ map of `i'` —
-left adjoint to derived restriction of scalars, and
-`CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction_counit_app_eq` computes
-its counit at `DerivedCategory.Q` of a complex.  The derived counit of `Li'^* ⊣ Ri'_*` is
-available at `DerivedCategory.Q` of a complex and not only at `DerivedCategory.Qh` of one, by
-`derivedCounit_pushforwardComparisonQ` in
-`DCAG.Cohomology.CupProductAndDerivedPushforwardOnRingedSpaces`, and translating between the two
-spellings of the comparison `i'_* ⟶ Ri'_*` is
-`DCAG.ClosedImmersion.derivedPushforwardUnit_app_comp_derivedPushforwardIsoMapDerivedCategory`
-together with `CategoryTheory.Functor.mapHomologicalComplexUpToQuasiIsoFactorsh_hom_app`, which
-is the only statement in the library relating `Functor.mapDerivedCategoryFactors` to
-`Functor.mapDerivedCategoryFactorsh`.
-
-The shape of the chase is to transpose across the adjunction at the germ map of `i'` — both
-sides are morphisms into derived restriction of scalars — so that the unit of
-`Li'^* ⊣ Ri'_*`, which `derivedBaseChangeMap_eq` puts in front of everything and which the
-library describes only on a K-flat complex, disappears against the unit square.  What that
-reading needs in its place is the counit half of a mate correspondence for
-`AlgebraicGeometry.derivedStalkDerivedPushforwardIsoOfSchemesLocalRing`: that derived extension
-of scalars of its component, followed by the counit of
-`derivedExtensionScalarsAdjunction`, is `AlgebraicGeometry.derivedPullbackStalkIso` for `i'` at
-`w` read backwards at `Ri'_*` of the object, followed by the derived stalk of the counit of
-`Li'^* ⊣ Ri'_*`.  That statement is the derived form of
-`DCAG.ModuleSkyscraper.extendScalars_map_pushStalkMap_comp_counit`.
-
-*That counit statement is now stated and reduced*, in
-`Scheme/DerivedCategoriesOfSchemes/DerivedStalkPushforwardMate.lean`.  It
-is `AlgebraicGeometry.extendScalars_map_derivedStalkPushforward_comp_counit`, and it holds at
-every object of `D(𝒪_{Z'})` as soon as the *unit* square
-`AlgebraicGeometry.DerivedStalkPushforwardUnitSquareAt` of the same two comparisons does — the
-mate identification being `AlgebraicGeometry.derivedStalkDerivedPushforwardIso_eq_mateEquiv`,
-and the passage from the unit square to the counit square being
-`CategoryTheory.map_counit_comp_of_unit`.  The unit square in turn has only to be checked at
-`DerivedCategory.Q` of a K-flat complex, by
-`AlgebraicGeometry.derivedStalkPushforwardUnitSquare_of_kFlat`.
-
-*That unit square is now proved*, in
-`DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalkPushforwardUnitSquare`:
-`AlgebraicGeometry.derivedStalkPushforwardUnitSquareAt_all` holds at every object of `D(𝒪_X)`,
-so the counit half
-`AlgebraicGeometry.extendScalars_map_derivedStalkPushforward_comp_counit_of_schemes` and the mate
-identification `AlgebraicGeometry.derivedStalkDerivedPushforwardIso_eq_mate` are unconditional.
-The route was to transpose the square (`derivedStalkPushforwardUnitSquareAt_iff`), restrict to a
-K-flat complex, and then compose with the right-hand side of
-`AlgebraicGeometry.derivedPullbackStalkIso_comp_comparison` — invertible exactly because the
-complex is K-flat — which removes the `Classical.choose` from `derivedPullbackStalkIso.inv`;
-four transports then carry what remains to the degreewise
-`AlgebraicGeometry.map_unit_comp_restrictScalarsStalkPushforwardMap`.  The `Q`/`Qh` bridge for
-the unit of `Li'^* ⊣ Ri'_*` cost no new unfolding of `liftingLocalizedFunctor`:
-`DCAG.DerivedFunctor.mapDerivedCategoryFactorsh_hom_app_comp_quotientCompQhIso` already
-related the two factorizations.
-
-*The first rungs of the counit chase are now proved*, in
-`ClosedImmersionBaseChangeCounitChase.lean` in this directory.
-These are machine-checked:
-
-* `AlgebraicGeometry.derivedStalk_transpose_comp_derivedStalkPushforward` **removes the unit of
-  `Li'^* ⊣ Ri'_*`.**  The derived stalk at `i' w` of a transpose `M ⟶ Ri'_* Y₀`, followed by the
-  derived stalk of `Ri'_*` of a morphism `Y₀ ⟶ Y` and by
-  `derivedStalkDerivedPushforwardIsoOfSchemesLocalRing` for `i'` at `w`, is the unit of
-  `AlgebraicGeometry.derivedStalkGermAdjunction` followed by derived restriction of scalars of
-  `AlgebraicGeometry.derivedPullbackStalkIso` for `i'` read backwards and the derived stalk at
-  `w` of the adjoint.  Fed `derivedBaseChangeMap_eq` as the transpose and
-  `AlgebraicGeometry.pullbackComparisonOnComplex g P` as the morphism, this is the left-hand
-  side of `DerivedStalkBaseChangeEqQAt` with its one undescribed ingredient gone.
-* `AlgebraicGeometry.derivedPullbackStalkIso_inv_comp_derivedStalk_compIso` and
-  `AlgebraicGeometry.derivedStalk_compIso_inv_comp_derivedPullbackStalkIso` **dispose of the two
-  Tag 0D5S isomorphisms** that the adjoint of the base change map carries: they are
-  `derivedPullbackStalkCompIso_hom_eq` solved for the two shapes in which those isomorphisms
-  occur there.
-* `AlgebraicGeometry.derivedPullbackStalkIso_inv_comp_eqToHom_comp` **disposes of the transport**
-  between the two readings `Lf^* ⋙ Li'^*` and `Li^* ⋙ Lg^*` of the derived pullback along the
-  diagonal, which is what `derivedPullbackCompIsoLeft` contributes.
-
-*What remains, and is the whole of what Stacks 0E23 waits on.*  On paper — this part is **not**
-machine-checked — the three rungs above together with
-`AlgebraicGeometry.extendScalars_map_derivedStalkPushforward_comp_counit_of_schemes` for `i` at
-`g w` (which disposes of the counit of `Li^* ⊣ Ri_*`) and
-`AlgebraicGeometry.derivedPullbackStalkIso_comp_comparison` for `g` at `w` and for `f` at
-`i' w` bring both sides of `DerivedStalkBaseChangeEqQAt` to a common leading factor
-`(derivedPullbackStalkIso f (i' w)).hom.app (Ri_* (DerivedCategory.Q.obj P))`.  What is left
-after that factor is a **degreewise, ring-level** identity: it mentions no geometry beyond
-`derivedStalkDerivedPushforwardIsoOfSchemesLocalRing` for `i` at `g w`, which
-`derivedStalkDerivedPushforwardIsoOfSchemesLocalRing_hom_app_Q` computes below
-`DerivedCategory.Q`, and otherwise only the unit and counit of
-`CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction` at the two germ maps,
-`AlgebraicGeometry.derivedStalkExtensionCompIso`, the comparisons `alphaG` and `alphaH`, the
-factorizations of restriction of scalars,
-`DCAG.DerivedRingIso.extendScalarsRestrictIso`, and the *underived* comparison
-`(derivedBaseChangeComparison …).1` of Stacks 065Z.
-
-That last ingredient was the obstruction.  Its only equation is
-`RingTheory.TorIndependence.derivedBaseChangeComparison_fst_app_tmul`, which says it carries
-`r' ⊗ m` to `i r' ⊗ m`, so the residual identity has to be checked on pure tensors.  In words
-it is: *the unit of extension of scalars along `𝒪_{X',i'w}` applied to
-`𝒪_{X',i'w} ⊗_{𝒪_{X,i(gw)}} M`, followed by the merge of the two extensions of scalars and by
-extension along `g^♯_w` of the counit at `M`, is the comparison of Stacks 065Z* — the underived
-mate identity for the ring square.
-
-*That identity is now proved*, at the ring level, in
-`library/Preliminaries/MoreOnAlgebra/Tor/BaseChangeIndependence/ComparisonEquations.lean`:
-`RingTheory.TorIndependence.derivedBaseChangeComparison_fst_app_eq_unit_comp_counit` states it
-with the merge as a hypothesis — all that is used of the merge is that it carries
-`1 ⊗ (1 ⊗ m)` to `1 ⊗ (1 ⊗ m)`, which is as much as a consumer coming from geometry can be asked
-to present, since the four local rings sit in four universes as the comparison is stated and
-`ModuleCat.extendScalarsComp` needs them in one — and, in the same namespace,
-`derivedBaseChangeComparison_fst_app_eq_unit_comp_counit_extendScalarsComp`
-discharges that hypothesis for the canonical merge where the rings do share a universe, which is
-the case the local rings of a cartesian square of schemes present.
-
-What Stacks 0E23 still waits on is therefore no longer a missing statement but two transfers:
-the ring-level identity read degreewise at each `K.X n` of the stalk complex, and the assembly
-above — the part marked *not* machine-checked — carried out in Lean.
+germ comparison.
 
 ## References
 

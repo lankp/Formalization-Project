@@ -111,13 +111,10 @@ theorem existsUnique_linearMap_comp_pullbackD [IsAffine T] (M : T.Modules) (hV :
         = θ₂ (E (1 ⊗ₜ KaehlerDifferential.D Γ(S, V) Γ(X, W) b))
       rw [hE2 b, h₁ b, h₂ b]
     refine LinearMap.ext fun y ↦ ?_
-    have h := LinearMap.congr_fun hc (E.symm y)
-    change θ₁ (E (E.symm y)) = θ₂ (E (E.symm y)) at h
-    rwa [E.apply_symm_apply] at h
+    exact E.apply_symm_apply y ▸ LinearMap.congr_fun hc (E.symm y)
   refine ⟨(δ.liftKaehlerDifferential.liftBaseChange Γ(T, ⊤)) ∘ₗ E.symm.toLinearMap,
     fun b ↦ ?_, fun θ hθ ↦ huniq θ _ hθ fun b ↦ ?_⟩ <;>
-  · change (δ.liftKaehlerDifferential.liftBaseChange Γ(T, ⊤))
-      (E.symm (pullbackD f a W hUW b)) = δ b
+  · change (δ.liftKaehlerDifferential.liftBaseChange Γ(T, ⊤)) (E.symm (pullbackD f a W hUW b)) = δ b
     rw [hE1, LinearMap.liftBaseChange_one_tmul, Derivation.liftKaehlerDifferential_comp_D]
 
 end DCAG.Smooth

@@ -174,7 +174,7 @@ theorem isIso_iStar_map_of_distTriang_jShriek_obj (R : Recollement DZ D DU) {W :
     (hT : Triangle.mk α β γ ∈ distTriang D) : IsIso (R.iStar.map β) := by
   let T := R.iStar.mapTriangle.obj (Triangle.mk α β γ)
   have hT' : T ∈ distTriang DZ := R.iStar.map_distinguished _ hT
-  exact (T.isZero₁_iff_isIso₂ hT').1 (R.iStar_jShriek_isZero W)
+  exact (T.isZero₁_iff_isIso₂ hT').1 (R.isZero_iStar_jShriek W)
 
 omit [IsTriangulated D] in
 /-- An extension of `G⟦n⟧`, `-A-1 ≤ n ≤ A`, by an object of `⟨G⟩^[-3A,3A] ∩ D^{≤A+1}` is in

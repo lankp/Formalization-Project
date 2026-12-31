@@ -10,7 +10,6 @@ public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -56,7 +55,7 @@ outside which the cohomology sheaves of `E ⊗^L Lf^*M` vanish, for every quasi-
 ## Main results
 
 * `DCAG.RelativelyPerfect.isRelativelyPerfect_iff_exists_bounds`: Remark 4.2 (3).
-* `DCAG.RelativelyPerfect.Dbqc_isTriangulated`: `D^b_qc(X)` is a triangulated subcategory of
+* `DCAG.RelativelyPerfect.isTriangulated_dbqc`: `D^b_qc(X)` is a triangulated subcategory of
   `D(X)`.
 * `DCAG.RelativelyPerfect.dbqc_singleFunctor_obj`: a quasi-coherent module placed in one
   degree lies in `D^b_qc(X)`.
@@ -96,7 +95,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS}
@@ -104,7 +102,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- `D^b_qc(X)` is a triangulated subcategory of `D(X)`: AxiomMath's
 `DerivedCategoryB.derivedCategoryBBounded_isTriangulated` for the weak Serre subcategory of
 quasi-coherent modules (Stacks 03M1). -/
-theorem Dbqc_isTriangulated (X : AlgebraicSpaces B S hS) : (Dbqc X).IsTriangulated :=
+theorem isTriangulated_dbqc (X : AlgebraicSpaces B S hS) : (Dbqc X).IsTriangulated :=
   DerivedCategoryB.derivedCategoryBBounded_isTriangulated _ (isWeakSerre_isQuasicoherentOnSite X)
 
 /-- A quasi-coherent `𝒪_X`-module placed in a single degree lies in `D^b_qc(X)`. -/

@@ -111,7 +111,6 @@ theorem isCoherentOnSite_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) :
 end Coherent
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -120,11 +119,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS}
 
 /-- A zero object of `D(𝒪_X)` lies in `D^-_qc(X)`. -/
-theorem DminusQc_of_isZero {E : D B S hS X} (hE : IsZero E) : DminusQc X E :=
-  ⟨DerivedCategoryB.isBoundedAbove_of_isZero hE, Dqc_of_isZero hE⟩
+theorem dminusQc_of_isZero {E : D B S hS X} (hE : IsZero E) : DminusQc X E :=
+  ⟨DerivedCategoryB.isBoundedAbove_of_isZero hE, dqc_of_isZero hE⟩
 
 /-- A zero object of `D(𝒪_X)` lies in `D^-_coh(X)`. -/
-theorem DminusCoh_of_isZero {E : D B S hS X} (hE : IsZero E) : DminusCoh X E :=
+theorem dminusCoh_of_isZero {E : D B S hS X} (hE : IsZero E) : DminusCoh X E :=
   ⟨DerivedCategoryB.isBoundedAbove_of_isZero hE, fun n ↦
     ⟨SheafOfModules.IsQuasicoherentOnSite.of_isZero (isZero_homology_of_isZero hE n),
       isCoherentOnSite_of_isZero (isZero_homology_of_isZero hE n)⟩⟩
@@ -132,7 +131,7 @@ theorem DminusCoh_of_isZero {E : D B S hS X} (hE : IsZero E) : DminusCoh X E :=
 /-- **A zero object of `D(X)` is perfect** (Stacks 08G5): it is the image of the zero
 complex, which is locally (on the maximal covering of every object) isomorphic to the zero
 complex, a strictly perfect one. -/
-theorem Perf_of_isZero {E : D B S hS X} (hE : IsZero E) : Perf X E :=
+theorem perf_of_isZero {E : D B S hS X} (hE : IsZero E) : Perf X E :=
   ⟨0, fun U ↦ ⟨⊤, generate_top_mem U, fun V _ _ ↦
     ⟨0, isStrictlyPerfect_of_isZero (isZero_zero _), 0,
       have := isIso_zero_restrictComplex_zero V; inferInstance⟩⟩,
@@ -140,9 +139,9 @@ theorem Perf_of_isZero {E : D B S hS X} (hE : IsZero E) : Perf X E :=
 
 /-- A zero object lies in `D_{qc,T}(X)` for `T = |X|` (see the module docstring for general
 `T`). -/
-theorem DqcSupported_univ_of_isZero {E : D B S hS X} (hE : IsZero E) :
+theorem dqcSupported_univ_of_isZero {E : D B S hS X} (hE : IsZero E) :
     DqcSupported X Set.univ E :=
-  ⟨Dqc_of_isZero hE, fun _ ↦ Set.subset_univ _⟩
+  ⟨dqc_of_isZero hE, fun _ ↦ Set.subset_univ _⟩
 
 /-! ### Relative perfectness -/
 
@@ -150,13 +149,13 @@ theorem DqcSupported_univ_of_isZero {E : D B S hS X} (hE : IsZero E) :
 every morphism `f`. -/
 theorem isRelativelyPerfect_of_isZero (f : Y ⟶ X) {E : D B S hS Y} (hE : IsZero E) :
     RelativelyPerfect.IsRelativelyPerfect f E :=
-  ⟨Dqc_of_isZero hE, fun _ _ ↦ Dbqc_of_isZero (isZero_tensorObj_left hE _)⟩
+  ⟨dqc_of_isZero hE, fun _ _ ↦ dbqc_of_isZero (isZero_tensorObj_left hE _)⟩
 
 /-- **A zero object is `f`-quasi-perfect** (GL26 Definition 5.1, `def:quasi_perf`), for every
 morphism `f`. -/
 theorem isQuasiPerfect_of_isZero (f : Y ⟶ X) {E : D B S hS Y} (hE : IsZero E) :
     IsQuasiPerfect f E :=
-  ⟨Dqc_of_isZero hE, fun P _ ↦ Perf_of_isZero (isZero_push_obj f (isZero_tensorObj_left hE P))⟩
+  ⟨dqc_of_isZero hE, fun P _ ↦ perf_of_isZero (isZero_push_obj f (isZero_tensorObj_left hE P))⟩
 
 /-- The notions are inhabited on an actual algebraic space and an actual morphism: the
 identity of the base space, with the zero object. -/
@@ -164,6 +163,6 @@ example : RelativelyPerfect.IsRelativelyPerfect (𝟙 (baseSpace B S hS)) 0 ∧ 
     (𝟙 (baseSpace B S hS)) 0 ∧
     DbCoh (baseSpace B S hS) 0 ∧ DminusCoh (baseSpace B S hS) 0 :=
   ⟨isRelativelyPerfect_of_isZero _ (isZero_zero _), isQuasiPerfect_of_isZero _ (isZero_zero _),
-    DbCoh_of_isZero (isZero_zero _), DminusCoh_of_isZero (isZero_zero _)⟩
+    dbCoh_of_isZero (isZero_zero _), dminusCoh_of_isZero (isZero_zero _)⟩
 
 end DCAG.AlgebraicSpace

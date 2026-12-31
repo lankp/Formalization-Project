@@ -190,9 +190,7 @@ theorem IsRationalCone.exists_finset_isRayGenerator (hσ : IsRationalCone σ) :
   classical
   let e (w : Dual ℤ M) : K ⊗[ℤ] Dual ℤ M := (1 : K) ⊗ₜ[ℤ] w
   obtain ⟨J, hJ, herase⟩ := hσ.exists_finset_forall_notMem
-  have hne (j) (hj : j ∈ J) : j ≠ 0 := by
-    rintro rfl
-    exact (herase 0 hj).2 (by simp)
+  have hne (j) (hj : j ∈ J) : j ≠ 0 := fun h ↦ (herase j hj).2 (by simp [h])
   choose! g hg0 hgr hgn using fun j (hj : j ∈ J) ↦ exists_hull_eq_of_ne_zero (K := K) (hne j hj)
   have hray (j) (hj : j ∈ J) : IsRayGenerator σ (g j) :=
     ⟨hg0 j hj, hgr j hj ▸ isFaceOf_hull_singleton hσ.salient (herase j hj).1 (herase j hj).2,
@@ -200,13 +198,11 @@ theorem IsRationalCone.exists_finset_isRayGenerator (hσ : IsRationalCone σ) :
   refine ⟨J.image g, fun w ↦ ⟨fun hw ↦ ?_, fun hw ↦ ?_⟩, ?_⟩
   · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 hw
     exact hray j hj
-  · obtain ⟨j, hj, hjw⟩ : ∃ j ∈ J, e j ∈ hull K {e w} := by
-      have hface : (hull K {e w}).IsFaceOf (hull K (e '' (J : Set (Dual ℤ M)))) :=
-        hJ.symm ▸ hw.isFaceOf
-      obtain ⟨_, ⟨j, hj, rfl⟩, h⟩ := hface.exists_mem_of_mem_hull
-        (Submodule.mem_span_singleton_self _) fun h ↦
-          hw.ne_zero (one_tmul_injective K M (h.trans (TensorProduct.tmul_zero _ _).symm))
-      exact ⟨j, hj, h⟩
+  · have hface : (hull K {e w}).IsFaceOf (hull K (e '' (J : Set (Dual ℤ M)))) :=
+      hJ.symm ▸ hw.isFaceOf
+    obtain ⟨_, ⟨j, hj, rfl⟩, hjw⟩ := hface.exists_mem_of_mem_hull
+      (Submodule.mem_span_singleton_self _) fun h ↦
+        hw.ne_zero (one_tmul_injective K M (h.trans (TensorProduct.tmul_zero _ _).symm))
     have h1 : e (g j) ∈ hull K {e w} := by
       refine (Submodule.span_le.2 (Set.singleton_subset_iff.2 hjw) : hull K {e j} ≤ _) ?_
       have h : e (g j) ∈ hull K {e (g j)} := Submodule.mem_span_singleton_self _
@@ -216,11 +212,11 @@ theorem IsRationalCone.exists_finset_isRayGenerator (hσ : IsRationalCone σ) :
   · rw [← hJ, Finset.coe_image, Set.image_image]
     refine le_antisymm (Submodule.span_le.2 ?_) (Submodule.span_le.2 ?_)
     · rintro _ ⟨j, hj, rfl⟩
-      have h : e (g j) ∈ hull K {e j} := hgr j hj ▸ Submodule.mem_span_singleton_self _
-      exact Submodule.span_mono (Set.singleton_subset_iff.2 (Set.mem_image_of_mem _ hj)) h
+      exact Submodule.span_mono (Set.singleton_subset_iff.2 (Set.mem_image_of_mem _ hj))
+        (hgr j hj ▸ Submodule.mem_span_singleton_self _ : e (g j) ∈ hull K {e j})
     · rintro _ ⟨j, hj, rfl⟩
-      have h : e j ∈ hull K {e (g j)} := hgr j hj ▸ Submodule.mem_span_singleton_self _
-      exact Submodule.span_mono (Set.singleton_subset_iff.2 (Set.mem_image_of_mem _ hj)) h
+      exact Submodule.span_mono (Set.singleton_subset_iff.2 (Set.mem_image_of_mem _ hj))
+        (hgr j hj ▸ Submodule.mem_span_singleton_self _ : e j ∈ hull K {e (g j)})
 
 /-- The elements of $σ^∨ ∩ M$ are those that are nonnegative on a set of generators of `σ`. -/
 theorem mem_dualMonoid_iff_of_hull_eq {t : Set (Dual ℤ M)}
@@ -242,6 +238,33 @@ theorem IsRationalCone.mem_dualMonoid_iff (hσ : IsRationalCone σ) {u : M} :
   obtain ⟨t, ht, h⟩ := hσ.exists_finset_isRayGenerator
   simp [mem_dualMonoid_iff_of_hull_eq h, ht]
 
+/-- If a character is positive on the nonzero elements of `s`, then it is positive on the nonzero
+elements of the cone they generate. -/
+private theorem eq_zero_or_characterPairing_pos {u : M} {s : Set (Dual ℤ M)}
+    (hs : ∀ w ∈ s, w ≠ 0 → 0 < w u) {x : K ⊗[ℤ] Dual ℤ M}
+    (hx : x ∈ hull K ((fun w : Dual ℤ M ↦ (1 : K) ⊗ₜ[ℤ] w) '' s)) :
+    x = 0 ∨ 0 < characterPairing K u x := by
+  induction hx using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨w, hw, rfl⟩ := hx
+    rcases eq_or_ne w 0 with rfl | h
+    · simp
+    · exact .inr (by simpa using hs w hw h)
+  | zero => exact .inl rfl
+  | add x y _ _ hx hy =>
+    rcases hx with rfl | hx
+    · simpa using hy
+    · rcases hy with rfl | hy
+      · simpa using .inr hx
+      · exact .inr (by simpa using add_pos hx hy)
+  | smul a x _ hx =>
+    rcases hx with rfl | hx
+    · exact .inl (smul_zero a)
+    · rcases a.2.eq_or_lt with ha | ha
+      · exact .inl ((congrArg (· • x) ha.symm).trans (zero_smul K x))
+      · exact .inr ((mul_pos ha hx).trans_eq
+          (map_smul (characterPairing K u) (a : K) x).symm)
+
 /-- The lattice points in the interior of the dual cone are those that are positive on the nonzero
 elements of any set of lattice points which generates `σ`. -/
 theorem IsRationalCone.mem_positiveCharacters_iff (hσ : IsRationalCone σ) {t : Set (Dual ℤ M)}
@@ -249,29 +272,7 @@ theorem IsRationalCone.mem_positiveCharacters_iff (hσ : IsRationalCone σ) {t :
     u ∈ positiveCharacters σ ↔ ∀ w ∈ t, w ≠ 0 → 0 < w u := by
   have key {s : Set (Dual ℤ M)} (hs : ∀ w ∈ s, w ≠ 0 → 0 < w u) {v : Dual ℤ M} (hv0 : v ≠ 0)
       (hv : (1 : K) ⊗ₜ[ℤ] v ∈ hull K ((fun w ↦ (1 : K) ⊗ₜ[ℤ] w) '' s)) : 0 < v u := by
-    have h (x) (hx : x ∈ hull K ((fun w : Dual ℤ M ↦ (1 : K) ⊗ₜ[ℤ] w) '' s)) :
-        x = 0 ∨ 0 < characterPairing K u x := by
-      induction hx using Submodule.span_induction with
-      | mem x hx =>
-        obtain ⟨w, hw, rfl⟩ := hx
-        rcases eq_or_ne w 0 with rfl | h
-        · simp
-        · exact .inr (by simpa using hs w hw h)
-      | zero => exact .inl rfl
-      | add x y _ _ hx hy =>
-        rcases hx with rfl | hx
-        · simpa using hy
-        · rcases hy with rfl | hy
-          · simpa using .inr hx
-          · exact .inr (by simpa using add_pos hx hy)
-      | smul a x _ hx =>
-        rcases hx with rfl | hx
-        · exact .inl (smul_zero a)
-        · rcases a.2.eq_or_lt with ha | ha
-          · exact .inl ((congrArg (· • x) ha.symm).trans (zero_smul K x))
-          · exact .inr ((mul_pos ha hx).trans_eq
-            (map_smul (characterPairing K u) (a : K) x).symm)
-    rcases h _ hv with h | h
+    rcases eq_zero_or_characterPairing_pos hs hv with h | h
     · exact absurd (one_tmul_injective K M (h.trans (TensorProduct.tmul_zero _ _).symm)) hv0
     · simpa using h
   obtain ⟨r, hr, h⟩ := hσ.exists_finset_isRayGenerator

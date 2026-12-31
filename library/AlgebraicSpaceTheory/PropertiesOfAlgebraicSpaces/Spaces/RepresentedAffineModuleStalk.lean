@@ -55,8 +55,6 @@ such a functor $G$ from $A$-modules to $O$-modules with $G(A) \cong O$ is an ext
 open CategoryTheory CategoryTheory.Limits Opposite
 open scoped ChangeOfRings TensorProduct
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace DCAG

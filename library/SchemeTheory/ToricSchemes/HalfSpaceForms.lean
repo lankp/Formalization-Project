@@ -77,9 +77,9 @@ theorem mem_supportedForms_iff [IsScalarTower k k[M] K] {b : Basis (Fin d) ℤ M
       (IsScalarTower.toAlgHom k k[M] K).toLinearMap
   have h : supportedForms k K b P = (AddMonoidAlgebra.supported k k P).map F := by
     rw [supported_eq_span_single, Submodule.map_span, supportedForms, Set.image_image]
-    rfl
-  rw [h, Submodule.mem_map]
-  rfl
+    exact congrArg (Submodule.span k) (Set.image_congr fun u _ ↦ rfl)
+  rw [h]
+  exact Submodule.mem_map
 
 variable {k K} {N : Type u} [AddCommMonoid N] [Algebra k[N] K] [IsScalarTower k k[N] K]
 
@@ -131,8 +131,7 @@ theorem integralForms_le_supportedForms (b : Basis (Fin d) ℤ M) (i : N →+ M)
           (fun _ ↦ D) (fun j ↦ AddMonoidAlgebra.basis N k (v j)) = exteriorPower.ιMulti K d
             fun j ↦ KaehlerDifferential.D k K (character k K (i (v j))) := by
         change exteriorPower.ιMulti K d (fun j ↦ D (AddMonoidAlgebra.basis N k (v j))) = _
-        congr 1
-        funext j
+        refine congrArg _ (funext fun j ↦ ?_)
         rw [← hi]
         simp [D]
       rw [h, ιMulti_D_character, ιMulti_dlogCharacter k K b fun j ↦ i (v j)]
@@ -141,8 +140,7 @@ theorem integralForms_le_supportedForms (b : Basis (Fin d) ℤ M) (i : N →+ M)
         rw [h0, zero_smul, smul_zero]; exact zero_mem _
       · rw [smul_comm, ← Int.cast_smul_eq_zsmul k]
         exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, hP v h0, rfl⟩)
-    have := congr($hf a)
-    exact (Submodule.Quotient.mk_eq_zero _).1 this
+    exact (Submodule.Quotient.mk_eq_zero _).1 congr($hf a)
   | zero => exact zero_mem _
   | add x y _ _ hx hy => exact add_mem hx hy
   | smul a x _ hx => exact smul_mem_supportedForms i hi hadd a hx

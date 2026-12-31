@@ -7,7 +7,6 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 module
 
 public import SchemeTheory.Descent.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Schemes.DerivedQCoh.QuasiCoherentAbelian
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeOnAffineOpen
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation

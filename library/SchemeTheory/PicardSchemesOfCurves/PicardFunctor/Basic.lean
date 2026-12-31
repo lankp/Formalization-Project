@@ -11,7 +11,6 @@ proofs.
 module
 
 public import Mathlib.CategoryTheory.Sites.Sheafification
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.PicardSchemesOfCurves.GaloisDescent.Pullback
 public import SchemeTheory.TopologiesOnSchemes.Fppf
 import Preliminaries.Tags.EgaSgaAttribute

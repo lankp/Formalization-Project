@@ -61,6 +61,11 @@ def toGS (r : GammaRing X) : GlobalSection X where
   val U := r.1 U
   map_val _ _ f := r.2 f
 
+private theorem projective_gamma {M : Mod X.O} (hM : _root_.IsDirectSummandOfFiniteFree _ M) :
+    Projective ((gammaF X).obj M) :=
+  (IsProjective.iff_projective (R := GammaRing X) (P := (gammaF X).obj M)).mp
+    (gamma_finite_projective X M hM).2
+
 /-- **The ring-level splitting.** -/
 theorem exists_ring_splitting
     (E F : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
@@ -82,12 +87,8 @@ theorem exists_ring_splitting
       ∀ n, Nonempty (P.homology n ⊗ P'.homology (-n) ≅
         splitObj ((scalarNatTrans (f n)).app (ModuleCat.of (GammaRing X) (GammaRing X)))) := by
   intro P P'
-  have hPproj : ∀ i, Projective (P.X i) := fun i =>
-    (IsProjective.iff_projective (R := GammaRing X) (P := P.X i)).mp
-      (gamma_finite_projective X (E.X i) (hE i)).2
-  have hP'proj : ∀ i, Projective (P'.X i) := fun i =>
-    (IsProjective.iff_projective (R := GammaRing X) (P := P'.X i)).mp
-      (gamma_finite_projective X (F.X i) (hF i)).2
+  have hPproj : ∀ i, Projective (P.X i) := fun i => projective_gamma X (hE i)
+  have hP'proj : ∀ i, Projective (P'.X i) := fun i => projective_gamma X (hF i)
   have : CochainComplex.IsStrictlyLE P b :=
     (CochainComplex.isStrictlyLE_iff P b).mpr fun i hi =>
     (gammaF X).map_isZero (hEz i (Or.inr hi))
@@ -229,6 +230,26 @@ private theorem mem_ideal_of_iso_splitObj {R : Type u} [CommRing R] (I : Ideal R
     rw [splitπ_splitι, scalarNatTrans_app_apply, smul_eq_mul, mul_one]
   exact e ▸ hmem
 
+open DCAG.Cohomology.InvertibleDerived in
+private theorem nonempty_tensor_iso_splitObj {M N : Mod X.O} {P P' : ModuleCat.{u} (GammaRing X)}
+    (r : GammaRing X) (hr : IsIdempotentElem r) (θ : M ≅ (assocF X).obj P)
+    (θ' : N ≅ (assocF X).obj P')
+    (π : P ⊗ P' ≅ splitObj ((scalarNatTrans r).app (ModuleCat.of (GammaRing X) (GammaRing X)))) :
+    Nonempty (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj M).obj N ≅
+      splitObj (C := Mod X.O) (smulHom (toGS r) (SheafOfModules.unit _))) := by
+  let RR := ModuleCat.of (GammaRing X) (GammaRing X)
+  have hidem : (scalarNatTrans r).app RR ≫ (scalarNatTrans r).app RR =
+      (scalarNatTrans r).app RR := by
+    rw [← NatTrans.comp_app, scalarNatTrans_comp, hr.eq]
+  let uI := assocUnitIso X
+  have hu : uI.hom ≫ smulHom (toGS r) (SheafOfModules.unit _) =
+      smulHom (toGS r) ((assocF X).obj RR) ≫ uI.hom := smulHom_naturality (toGS r) uI.hom
+  exact ⟨((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).mapIso θ).app _ ≪≫
+    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj _).mapIso θ' ≪≫
+    (assocTensorIso _ _).symm ≪≫ (assocF X).mapIso π ≪≫
+    mapSplitObjIso (assocF X) hidem ≪≫ splitObjCongr (assocF_map_scalarNatTrans RR r) ≪≫
+    DerivedCategory.Invertible.splitObjIsoOfIso uI hu⟩
+
 variable (X) in
 open DCAG.Cohomology.InvertibleDerived in
 /-- **A chain-level tensor pairing of finite free summands splits the cohomology sheaves.** -/
@@ -276,17 +297,7 @@ theorem exists_sheaf_splitting
     exact (mul_one t).symm.trans h1
   refine ⟨S, f, fidem, fortho, fzero, fsum, fun n k => smulHom_eq_of_iso (Θ k) (fact n k),
     fun n k => smulHom_eq_of_iso (Θ' k) (by simpa only [neg_neg] using gact (-n) k),
-    faithful, fun n => ?_⟩
-  obtain ⟨π⟩ := pair n
-  let uI := assocUnitIso X
-  have hu : uI.hom ≫ smulHom (toGS (f n)) (SheafOfModules.unit _) =
-      smulHom (toGS (f n)) ((assocF X).obj RR) ≫ uI.hom := smulHom_naturality (toGS (f n)) uI.hom
-  exact ⟨((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).mapIso (Θ n)).app _ ≪≫
-    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj _).mapIso (Θ' (-n)) ≪≫
-    (assocTensorIso _ _).symm ≪≫ (assocF X).mapIso π ≪≫
-    mapSplitObjIso (assocF X) (hidem n) ≪≫
-    splitObjCongr (assocF_map_scalarNatTrans RR (f n)) ≪≫
-    DerivedCategory.Invertible.splitObjIsoOfIso uI hu⟩
+    faithful, fun n => nonempty_tensor_iso_splitObj _ (fidem n) (Θ n) (Θ' (-n)) (pair n).some⟩
 
 end AlgebraicGeometry.RingedSite.InvertibleDerived
 

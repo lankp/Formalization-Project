@@ -283,8 +283,6 @@ private abbrev HasCanonicalTensorGlueingEquivalence (R S T V : Type u)
         (extendScalarsOfAlgebra S V) (extendScalarsOfAlgebra T V) (ModuleCat.{u} R)).obj
         ⟨extendScalarsOfAlgebra R S, extendScalarsOfAlgebra R T, e⟩).IsEquivalence
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.defeqAttrib.useBackward true in
 /-- Over a Noetherian ring, finitely generated modules are equivalent to pairs of finitely
 generated modules over the `f`-adic completion and over `R[1 / f]`, identified over the
 localization of the completion at `f`. -/

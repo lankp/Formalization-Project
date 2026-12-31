@@ -116,10 +116,8 @@ private theorem isMaximalCohenMacaulay_of_forall_mem (hS : ∀ u, u ∈ S ↔ �
     exact (smul_eq_zero.1 hu.symm).resolve_left (by exact_mod_cast hn.ne')
   · rintro _ ⟨u, rfl⟩
     exact ⟨w i u, by simp [w', extendForm_coordinates]⟩
-  · rw [Ideal.mem_comap]
-    have h2 : E' (single u 1) = single (e.symm u) 1 := domCongr_single (R := k) e.symm u 1
-    rw [h2]
-    exact hp _ (by simpa using hu)
+  · have h2 : E' (single u 1) = single (e.symm u) 1 := domCongr_single (R := k) e.symm u 1
+    exact Ideal.mem_comap.2 (h2 ▸ hp _ (by simpa using hu))
 
 end Vertex
 

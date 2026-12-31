@@ -115,7 +115,7 @@ theorem span_five_eq_comap : Ideal.span {(5 : BaseRing.{u})} =
     Ideal.map_span, Set.image_singleton, map_ofNat]
 
 /-- The ideal `(5)` of `BaseRing` is maximal. -/
-instance isMaximal_span_five_baseRing : (Ideal.span {(5 : BaseRing.{u})}).IsMaximal :=
+instance instIsMaximalSpanFiveBaseRing : (Ideal.span {(5 : BaseRing.{u})}).IsMaximal :=
   span_five_eq_comap ▸ Ideal.comap_isMaximal_of_surjective _ (RingEquiv.surjective _)
 
 /-- **Example 8.5** (`ex:arithmetic_conic_bundle`), the fibre over `(5)` is the pair of lines
@@ -182,7 +182,7 @@ theorem exists_stalk_conic_over_five :
 /-! ### The fibre over `𝔭₂` -/
 
 /-- The ideal `𝔭₂ = (2, 1 + √-3)` of `BaseRing` is maximal. -/
-instance isMaximal_basePrimeTwo : basePrimeTwo.{u}.IsMaximal := by
+instance instIsMaximalBasePrimeTwo : basePrimeTwo.{u}.IsMaximal := by
   rw [basePrimeTwo_eq]
   exact Ideal.comap_isMaximal_of_surjective _ (RingEquiv.surjective _)
 

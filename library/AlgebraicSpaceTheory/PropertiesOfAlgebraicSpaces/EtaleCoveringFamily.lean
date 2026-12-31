@@ -13,7 +13,6 @@ public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Descent.FlatBaseChange
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
@@ -137,8 +136,6 @@ theorem isZero_of_forall_isZero_etaleModulePullback_of_forall_mem_range
   exact h₀.of_iso (((SheafOfModules.toSheaf _).obj M).obj.mapIso e.op)
 
 section Morphisms
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- A morphism that exact functors `F i` send to isomorphisms is an isomorphism, if an object is
 zero as soon as its images under all `F i` are: this holds for its kernel and its cokernel. -/

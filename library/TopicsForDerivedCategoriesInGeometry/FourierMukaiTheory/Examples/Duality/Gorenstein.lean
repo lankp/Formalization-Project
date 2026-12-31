@@ -46,7 +46,6 @@ open DCAG.IntegralTransform
 open DCAG.Duality (ftsHomToBase)
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- **Non-vacuity of [GL26b, Lemma 4.3]** (`lem:Gorenstein_morphism_iff_invertible`): over an affine
 locally Noetherian base `S`, the identity of the space of `S` is a proper flat morphism of

@@ -132,7 +132,6 @@ end Scheme
 section Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 open AlgebraicGeometry.Space DCAG.AlgebraicSpace DCAG.IntegralTransform
 

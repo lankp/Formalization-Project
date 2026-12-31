@@ -21,24 +21,12 @@ public import SchemeTheory.LimitsOfSchemes.ClosedImmersionFinitePresentationLimi
 public import Preliminaries.CommutativeAlgebra.Separable.PerfectField
 
 /-!
-# Reducing the reducedness of group schemes in characteristic zero to the unit of a nice group
+# Lifting a morphism from a reduced scheme along a closed immersion
 
-Let `G` be a group scheme over a field `k` of characteristic zero. This file reduces the
-statement "`G` is reduced" to the local ring at the unit of a group scheme `H` over an
-algebraically closed field `Ω` of characteristic zero which is irreducible, Jacobson, and whose
-closed points are `Ω`-rational:
+## Main results
 
-* every local ring of `G` maps by a flat local homomorphism to the local ring at the unit of a
-  group scheme over a field extension of `k`
-  (`AlgebraicGeometry.exists_flat_localHom_stalk_identity`), and reducedness descends along flat
-  local homomorphisms (they are faithfully flat, hence injective);
-* the local ring at the unit of a group scheme `H` over `K` maps by a flat local homomorphism to
-  that of its base change to a large algebraically closed field `Ω`, which is Jacobson with
-  rational closed points ([Stacks, Tag 0479]);
-* the local ring at the unit is that of the identity component ([Stacks, Tag 0B7R]), which is
-  connected, hence irreducible ([Stacks, Tag 0B7Q]); closed points of the identity component are
-  closed points of the ambient group, and rational points lift along the closed immersion since
-  `Spec Ω` is reduced.
+* `AlgebraicGeometry.exists_lift_of_isClosedImmersion`: a morphism from a reduced scheme whose image
+  lies in the image of a closed immersion factors through it.
 -/
 
 @[expose] public section

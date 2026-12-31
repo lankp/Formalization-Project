@@ -75,6 +75,18 @@ theorem isConnected_setOf_specializes_ne [IsLocallyNoetherian Z] (z : Z)
     exact ⟨range_fromSpecStalk.le ⟨q, rfl⟩,
       fun h ↦ hq (hinj (h.trans fromSpecStalk_closedPoint.symm))⟩
 
+/-- If a point `z` lies on two irreducible components `A ≠ B`, then `A` has a point other than `z`
+that specializes to `z`, namely its generic point. -/
+private theorem nonempty_specializes_ne_inter {A B : Set Z} (hA : A ∈ irreducibleComponents Z)
+    (hB : B ∈ irreducibleComponents Z) (hAB : A ≠ B) {z : Z} (hzA : z ∈ A) (hzB : z ∈ B) :
+    ({y | y ⤳ z ∧ y ≠ z} ∩ A).Nonempty := by
+  obtain ⟨a, ha⟩ := QuasiSober.sober hA.1 (isClosed_of_mem_irreducibleComponents A hA)
+  refine ⟨a, ⟨ha.specializes hzA, ?_⟩, ha.mem⟩
+  rintro rfl
+  have hle : A ⊆ B := ha.def ▸ closure_minimal (singleton_subset_iff.mpr hzB)
+    (isClosed_of_mem_irreducibleComponents B hB)
+  exact hAB (hle.antisymm (hA.2 hB.1 hle))
+
 /-- **Lemma 4.16** (`lem:connected`).
 
 Source statement: "Let $S$ be an irreducible component of a connected Noetherian scheme $Z$ which
@@ -107,19 +119,11 @@ theorem eq_univ_of_mem_irreducibleComponents [IsNoetherian Z] [ConnectedSpace Z]
     have hdim : (2 : WithBot ℕ∞) ≤ ringKrullDim (Z.presheaf.stalk z) :=
       (ENat.WithBot.add_one_le_iff (n := 1)).mpr (not_le.mp fun hd ↦ hTS (h z hzS hd T hT hzT))
     exact WithBot.coe_le_coe.mp ((le_min le_rfl hdim).trans (hZ z))
-  -- the generic points of two components through `z` are not `z`
-  have key {A B : Set Z} (hA : A ∈ irreducibleComponents Z) (hB : B ∈ irreducibleComponents Z)
-      (hAB : A ≠ B) (hzA : z ∈ A) (hzB : z ∈ B) : ({y | y ⤳ z ∧ y ≠ z} ∩ A).Nonempty := by
-    obtain ⟨a, ha⟩ := QuasiSober.sober hA.1 (isClosed_of_mem_irreducibleComponents A hA)
-    refine ⟨a, ⟨ha.specializes hzA, ?_⟩, ha.mem⟩
-    rintro rfl
-    have hle : A ⊆ B := ha.def ▸ closure_minimal (singleton_subset_iff.mpr hzB)
-      (isClosed_of_mem_irreducibleComponents B hB)
-    exact hAB (hle.antisymm (hA.2 hB.1 hle))
   obtain ⟨y, ⟨hyz, hne⟩, hy⟩ := isPreconnected_closed_iff.mp
     (isConnected_setOf_specializes_ne z hdepth).isPreconnected S W hSc hWc
-    ((subset_univ _).trans hcov) (key hS hT (Ne.symm hTS) hzS hzT)
-    ((key hT hS hTS hzT hzS).mono (inter_subset_inter_right _ (subset_sUnion_of_mem ⟨hT, hTS⟩)))
+    ((subset_univ _).trans hcov) (nonempty_specializes_ne_inter hS hT (Ne.symm hTS) hzS hzT)
+    ((nonempty_specializes_ne_inter hT hS hTS hzT hzS).mono
+      (inter_subset_inter_right _ (subset_sUnion_of_mem ⟨hT, hTS⟩)))
   exact hne (hz y hy hyz)
 
 end AlgebraicGeometry.Scheme

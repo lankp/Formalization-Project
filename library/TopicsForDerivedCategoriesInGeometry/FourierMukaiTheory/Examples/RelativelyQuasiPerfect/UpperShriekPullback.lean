@@ -58,7 +58,6 @@ open DCAG.Duality
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -76,7 +75,7 @@ theorem isIso_tensorComparisonQc_of_perf_nonVacuity
   obtain ⟨hqc, hqs, h1, h2, -⟩ :=
       isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity T₀
       hT₀
-  exact ⟨h1, h2, Perf_of_isZero (isZero_zero _)⟩
+  exact ⟨h1, h2, perf_of_isZero (isZero_zero _)⟩
 
 /-- **Non-vacuity of Proposition 5.12 at the structure sheaf**: on an affine `X = h_{T₀}` with
 `f = 𝟙`, `IsQcqsHom` holds, a coherator exists, `E = 𝒪_X` is `𝟙`-quasi-perfect and `B = 𝒪_X` is
@@ -92,7 +91,7 @@ theorem isIso_tensorComparisonQc_structureObj_nonVacuity
       AlgebraicSpace.Perf (Space.representedSpace T₀)
         (IntegralTransform.structureObj (Space.representedSpace T₀)) := by
   obtain ⟨h₁, h₂, -⟩ := isIso_tensorComparisonQc_of_perf_nonVacuity T₀ hT₀
-  refine ⟨h₁, h₂, ⟨IntegralTransform.Dqc_structureObj _, fun P hP ↦ ?_⟩, perf_structureObj _⟩
+  refine ⟨h₁, h₂, ⟨IntegralTransform.dqc_structureObj _, fun P hP ↦ ?_⟩, perf_structureObj _⟩
   exact RingedSite.IsPerfect.of_iso _ hP
     ((derivedModulePushforwardIdIso B S hS _).app _ ≪≫
       (IntegralTransform.tensorLeftUnitor (X := Space.representedSpace T₀)).app P).symm

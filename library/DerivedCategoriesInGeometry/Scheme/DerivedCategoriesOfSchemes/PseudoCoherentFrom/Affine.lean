@@ -311,8 +311,8 @@ private theorem finite_homology_of_isPseudoCoherentFrom_tilde {A : Type u} [Comm
       IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) j).obj K))
     (hS : IsPseudoCoherentFrom (X := (Spec (CommRingCat.of A)).toRingedSpace)
       ((tilde.functor (CommRingCat.of A) :
-      ModuleCat.{u} A ⥤ OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace).mapDerivedCategory.obj
-        K) m) :
+        ModuleCat.{u} A ⥤
+          OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace).mapDerivedCategory.obj K) m) :
     Module.Finite A ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).obj K) := by
   let F : ModuleCat.{u} A ⥤ OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace :=
     tilde.functor (CommRingCat.of A)
@@ -342,12 +342,12 @@ private theorem isPseudoCoherentFrom_tilde_cone {A : Type u} [CommRing A] (m : �
     (hT : Pretriangulated.Triangle.mk α β γ ∈ Pretriangulated.distinguishedTriangles)
     (hS : IsPseudoCoherentFrom (X := (Spec (CommRingCat.of A)).toRingedSpace)
       ((tilde.functor (CommRingCat.of A) :
-      ModuleCat.{u} A ⥤ OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace).mapDerivedCategory.obj
-        K) m) :
+        ModuleCat.{u} A ⥤
+          OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace).mapDerivedCategory.obj K) m) :
     IsPseudoCoherentFrom (X := (Spec (CommRingCat.of A)).toRingedSpace)
       ((tilde.functor (CommRingCat.of A) :
-      ModuleCat.{u} A ⥤ OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace).mapDerivedCategory.obj
-        C) m := by
+        ModuleCat.{u} A ⥤ OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace
+        ).mapDerivedCategory.obj C) m := by
   let F : ModuleCat.{u} A ⥤ OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace :=
     tilde.functor (CommRingCat.of A)
   let : F.Additive := tilde_functor_additive A
@@ -367,8 +367,8 @@ private theorem module_isPseudoCoherentFrom_of_tilde_of_window {A : Type u} [Com
       IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) j).obj K))
     (hS : IsPseudoCoherentFrom (X := (Spec (CommRingCat.of A)).toRingedSpace)
       ((tilde.functor (CommRingCat.of A) :
-      ModuleCat.{u} A ⥤ OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace).mapDerivedCategory.obj
-        K) m) :
+        ModuleCat.{u} A ⥤
+          OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace).mapDerivedCategory.obj K) m) :
     DCAG.PseudoCoherence.IsPseudoCoherentFrom K m := by
   induction d generalizing K with
   | zero =>

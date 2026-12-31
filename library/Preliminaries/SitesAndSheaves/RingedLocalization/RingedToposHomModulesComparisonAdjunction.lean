@@ -1,13 +1,13 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/RingedLocalization/RingedToposHomModulesComparisonAdjunction.lean
+StacksFrontier/CategoryTheory/Sites/RingedLocalization/
+RingedToposHomModulesComparisonAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
 public import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback

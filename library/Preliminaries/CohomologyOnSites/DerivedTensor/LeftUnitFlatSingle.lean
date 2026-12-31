@@ -195,6 +195,48 @@ variable (X : RingedSite.{u, u, u})
 
 /-! ## The Koszul flip exchanges the two collapses -/
 
+private lemma tensorComplexFlipIso_comp_totalSingleIso_hom_f (L : CochainComplex (Modules X.O) ℤ)
+    (j : ℤ) :
+    ((DCAG.SheafOfModules.Tensor.tensorComplexFlipIso X.O (unitComplex X) L).hom ≫
+        (CochainComplex.KFlatBifunctor.totalSingleIso
+          (DCAG.SheafOfModules.Tensor.sheafTensor X.O) L
+          (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).hom).f j =
+      ((HomologicalComplex.mapBifunctorNatIso (unitComplex X) L (ComplexShape.up ℤ)
+            (DCAG.SheafOfModules.Tensor.sheafTensorBraiding X.O)).hom.f j ≫
+          (HomologicalComplex.mapBifunctorFlipIso L (unitComplex X)
+            (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
+            (ComplexShape.up ℤ)).hom.f j) ≫
+        (CochainComplex.KFlatBifunctor.totalSingleIso
+          (DCAG.SheafOfModules.Tensor.sheafTensor X.O) L
+          (_root_.SheafOfModules.unit
+            (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).hom.f j := rfl
+
+private lemma ιMapBifunctor_singleLeftXIso_hom_braiding (L : CochainComplex (Modules X.O) ℤ)
+    (j : ℤ) (hij : (0 : ℤ) + j = j) :
+    HomologicalComplex.ιMapBifunctor (unitComplex X) L
+          (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
+          (ComplexShape.up ℤ) 0 j j hij ≫
+        (HomologicalComplex.singleLeftXIso (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
+            (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) L j).hom ≫
+          ((DCAG.SheafOfModules.Tensor.sheafTensorBraiding X.O).hom.app
+            (_root_.SheafOfModules.unit
+              (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).app (L.X j) =
+      ((DCAG.SheafOfModules.Tensor.sheafTensorBraiding X.O).hom.app ((unitComplex X).X 0)).app
+        (L.X j) ≫
+        ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X j)).map
+          (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
+            (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).hom := by
+    rw [← Category.assoc]
+    exact (HomologicalComplex.singleLeftι_singleLeftXIso_hom
+          (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
+          (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) L j =≫
+        ((DCAG.SheafOfModules.Tensor.sheafTensorBraiding X.O).hom.app
+          (_root_.SheafOfModules.unit
+            (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).app (L.X j)).trans
+      (NatTrans.congr_app ((DCAG.SheafOfModules.Tensor.sheafTensorBraiding X.O).hom.naturality
+        (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
+          (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).hom) (L.X j))
+
 /-- **The Koszul flip exchanges the single-row collapse with the single-column collapse.**  Both
 sides are maps out of `Tot(𝒪[0] ⊗_𝒪 L)`, so both are determined by their restriction to each
 summand, and all summands of bidegree `(i, j)` with `i ≠ 0` vanish by
@@ -224,22 +266,6 @@ lemma tensorComplexFlipIso_totalSingleIso (L : CochainComplex (Modules X.O) ℤ)
   by_cases hi : i = 0
   · subst hi
     obtain rfl : j = n := by simpa using hij
-    -- `DCAG.SheafOfModules.Tensor.tensorComplexFlipIso` is built from `map₂HomologicalComplex`
-    -- and the collapses from `mapBifunctor`; the two spellings are separated once here, at the
-    -- level of the degree-`j` component of the whole composite, rather than once per factor.
-    have hdecomp : ((DCAG.SheafOfModules.Tensor.tensorComplexFlipIso X.O (unitComplex X) L).hom ≫
-          (CochainComplex.KFlatBifunctor.totalSingleIso
-            (DCAG.SheafOfModules.Tensor.sheafTensor X.O) L
-            (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).hom).f j =
-        ((HomologicalComplex.mapBifunctorNatIso (unitComplex X) L (ComplexShape.up ℤ)
-              (DCAG.SheafOfModules.Tensor.sheafTensorBraiding X.O)).hom.f j ≫
-            (HomologicalComplex.mapBifunctorFlipIso L (unitComplex X)
-              (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-              (ComplexShape.up ℤ)).hom.f j) ≫
-          (CochainComplex.KFlatBifunctor.totalSingleIso
-            (DCAG.SheafOfModules.Tensor.sheafTensor X.O) L
-            (_root_.SheafOfModules.unit
-              (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).hom.f j := rfl
     have hright : (((HomologicalComplex.mapBifunctorSingleLeftNatIso
               (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
               (_root_.SheafOfModules.unit
@@ -253,39 +279,12 @@ lemma tensorComplexFlipIso_totalSingleIso (L : CochainComplex (Modules X.O) ℤ)
           ((DCAG.SheafOfModules.Tensor.sheafTensorBraiding X.O).hom.app
             (_root_.SheafOfModules.unit
               (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).app (L.X j) := rfl
-    -- `singleLeftι` is stated for `(CochainComplex.singleFunctor _ 0).obj 𝒪` and `unitComplex`
-    -- for `(HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj 𝒪`; those are equal at
-    -- default transparency but not at reducible, so the step is whiskered as a term rather
-    -- than rewritten.
-    have hRval : HomologicalComplex.ιMapBifunctor (unitComplex X) L
-            (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-            (ComplexShape.up ℤ) 0 j j hij ≫
-          (HomologicalComplex.singleLeftXIso (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-              (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) L j).hom ≫
-            ((DCAG.SheafOfModules.Tensor.sheafTensorBraiding X.O).hom.app
-              (_root_.SheafOfModules.unit
-                (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).app (L.X j) =
-        ((DCAG.SheafOfModules.Tensor.sheafTensorBraiding X.O).hom.app ((unitComplex X).X 0)).app
-          (L.X j) ≫
-          ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X j)).map
-            (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-              (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).hom := by
-      rw [← Category.assoc]
-      exact (HomologicalComplex.singleLeftι_singleLeftXIso_hom
-            (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-            (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) L j =≫
-          ((DCAG.SheafOfModules.Tensor.sheafTensorBraiding X.O).hom.app
-            (_root_.SheafOfModules.unit
-              (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).app (L.X j)).trans
-        (NatTrans.congr_app ((DCAG.SheafOfModules.Tensor.sheafTensorBraiding X.O).hom.naturality
-          (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-            (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).hom) (L.X j))
-    rw [hdecomp, hright, Category.assoc,
+    rw [tensorComplexFlipIso_comp_totalSingleIso_hom_f, hright, Category.assoc,
       HomologicalComplex.ι_mapBifunctorNatIso_hom_assoc,
       HomologicalComplex.ι_mapBifunctorFlipIso_hom_assoc,
       show (ComplexShape.up ℤ).σ (ComplexShape.up ℤ) (ComplexShape.up ℤ) j 0 = 1 by simp,
       one_smul, CochainComplex.KFlatBifunctor.ι_totalSingleIso_hom_f]
-    exact hRval.symm
+    exact (ιMapBifunctor_singleLeftXIso_hom_braiding X L j hij).symm
   · exact (HomologicalComplex.isZero_obj_obj_single_obj_X_left
       (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
       (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) L i j hi).eq_of_src
@@ -331,8 +330,7 @@ factors are their own transformations there, by `braidingIso_hom_eq` and
 `rightUnitIso_hom_eq`, and `leftUnitIso` is their composite by definition. -/
 lemma leftUnitTrans_app (A : DerivedModules X.O) :
     (leftUnitTrans X T).app A = (T.leftUnitIso X A).hom := by
-  rw [leftUnitTrans, NatTrans.comp_app, ← braidingIso_hom_eq, ← rightUnitIso_hom_eq]
-  rfl
+  exact congrArg₂ (· ≫ ·) (braidingIso_hom_eq ..).symm (rightUnitIso_hom_eq ..).symm
 
 /-- **At the class of a K-flat complex the left unit constraint is model-free**: it is the
 K-flat comparison of `(𝒪[0], L)` followed by the Koszul flip of total complexes and the unit

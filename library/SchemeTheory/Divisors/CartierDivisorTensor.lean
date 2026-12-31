@@ -169,8 +169,7 @@ theorem exists_isDivisorEmbedding [IsIntegral X] (L : X.Modules)
     have h₁ : e.hom.val.app (op V) (appK j V (a • g)) = e.hom.val.app (op V) (toK V b) := by
       refine (hj V _).trans (hab.symm.trans
         ((meromorphicSectionMul_val_app X L s (op V) b).trans ?_))
-      rw [hs]
-      rfl
+      exact congr(($hs).val.app (op V) (toK V b))
     have h₂ : appK j V (a • g) = toK V b :=
       (Function.LeftInverse.injective (g := e.inv.val.app (op V)) fun x ↦
         congrArg (fun k ↦ k.val.app (op V) x) e.hom_inv_id) h₁
@@ -416,6 +415,11 @@ private theorem resK_localEquation_mul_eq {j₁ : L ⟶ (totalQuotientSheafAsMod
   rw [map_mul, map_mul, map_mul, map_mul, e₁, e₂, e₃, map_mul]
   ring
 
+/-- In a commutative group, `(a b c)⁻¹ c (a b) = 1`. -/
+private theorem inv_mul_mul_mul_cancel {G : Type*} [CommGroup G] (a b c : G) :
+    (a * b * c)⁻¹ * c * (a * b) = 1 := by
+  rw [mul_assoc, mul_comm c, inv_mul_cancel]
+
 /-- **[GW20, (11.12.4)]**: on an integral scheme, embeddings of modules `L` and `N` in
 `𝒦_X` with divisors `D₁` and `D₂` give an embedding of `L ⊗ N` with divisor `D₁ + D₂`; so
 `𝒪_X(D₁) ⊗ 𝒪_X(D₂) ≅ 𝒪_X(D₁ + D₂)`. -/
@@ -431,9 +435,7 @@ theorem IsDivisorEmbedding.exists_tensor [IsIntegral X]
   have : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 T :=
     DCAG.SheafOfModules.tensorProduct_isInvertible X.presheaf X.ringCatSheaf.2 L N
   obtain ⟨D', j', hj'⟩ := exists_isDivisorEmbedding T
-  have hloc := h₁.exists_generator_sectionTmul h₂ hj'
-  choose V hx l n v w c hv hw hl hn hc hgl hgn hgT using hloc
-  -- the ratios glue
+  choose V hx l n v w c hv hw hl hn hc hgl hgn hgT using h₁.exists_generator_sectionTmul h₂ hj'
   obtain ⟨d, hd, -⟩ := TopCat.Sheaf.existsUnique_gluing' X.totalQuotientSheaf V ⊤
     (fun i ↦ homOfLE le_top) (fun x _ ↦ Opens.mem_iSup.2 ⟨x, hx x⟩)
     (fun x ↦ (((v x * w x * c x)⁻¹ : 𝒦(X, V x)ˣ) : 𝒦(X, V x))) (fun x y ↦ by
@@ -456,9 +458,7 @@ theorem IsDivisorEmbedding.exists_tensor [IsIntegral X]
     rw [← resK_resK (le_top : V x ≤ ⊤) (inf_le_right : W ⊓ V x ≤ V x), hd' x]
     exact ((v x * w x * c x)⁻¹).isUnit.map (resK inf_le_right)
   · rw [hjapp, hd' x, hc x, ← Units.val_mul, ← Units.val_mul]
-    refine congrArg Units.val (?_ : _ = (1 : 𝒦(X, V x)ˣ))
-    rw [mul_inv_rev, mul_comm (c x)⁻¹, mul_assoc, mul_assoc, mul_comm (c x) (v x * w x),
-      mul_comm (c x)⁻¹, mul_assoc, mul_inv_cancel, mul_one, inv_mul_cancel]
+    exact congrArg Units.val (inv_mul_mul_mul_cancel (v x) (w x) (c x))
 
 end Tensor
 

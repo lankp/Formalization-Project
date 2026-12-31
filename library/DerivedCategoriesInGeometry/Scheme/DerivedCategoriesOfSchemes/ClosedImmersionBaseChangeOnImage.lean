@@ -110,12 +110,6 @@ hence two statements.  `stalkCongr_hom_eq_eqToHom` identifies them, and
 `torIndependent_stalkMap_of_torIndependent` moves the Tor statement to the pushout's spelling, so
 that one set of instances serves Stacks 0661.
 
-*Where Stacks 0E23 is proved.*  Nothing in this file carries the tag.  The on-image clause
-consumed by `isIso_derivedBaseChangeSquare_of_onImage` is
-`DCAG.Cohomology.ClosedImmersionBaseChange.isIso_derivedStalk_derivedBaseChangeMap_onImage`, and
-Stacks 0E23 itself is `DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareAsIso`,
-both in `ClosedImmersionBaseChangeTorIndependent.lean`.
-
 ## References
 
 * [Stacks Project, Tag 00AE](https://stacks.math.columbia.edu/tag/00AE)

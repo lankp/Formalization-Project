@@ -9,7 +9,6 @@ module
 
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedAboveApproximations
 public import Preliminaries.CohomologyOnSites.Perfect.LocalNatureAnySite
-public import Preliminaries.CohomologyOnSites.Perfect.LocalNatureGeneral
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectnessAlongAnExactFunctor
 
 /-!
@@ -159,6 +158,17 @@ variable (v : ∀ i, (Y i).C ⥤ X.C)
   [∀ i W, (H i W).Additive] [∀ i W, PreservesFiniteLimits (H i W)]
   [∀ i W, PreservesFiniteColimits (H i W)]
 
+/-- An exact functor carries an isomorphism in the derived category between two complexes to one
+between their images. -/
+private def mapQIso {A : Type*} {B : Type*} [Category* A] [Abelian A] [Category* B] [Abelian B]
+    [HasDerivedCategory A] [HasDerivedCategory B] (G : A ⥤ B) [G.Additive]
+    [PreservesFiniteLimits G] [PreservesFiniteColimits G] {K L : CochainComplex A ℤ}
+    (θ : DerivedCategory.Q.obj K ≅ DerivedCategory.Q.obj L) :
+    DerivedCategory.Q.obj ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≅
+      DerivedCategory.Q.obj ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj L) :=
+  (G.mapDerivedCategoryFactors.app K).symm ≪≫ G.mapDerivedCategory.mapIso θ ≪≫
+    G.mapDerivedCategoryFactors.app L
+
 /-- **A local model on `Y_i` over `W` gives a derived model of `E` over `v_i W`.** -/
 theorem hasStrictlyPerfectDerivedModel_of_square (i : ι) (W : (Y i).C)
     (ηH : (H i W).obj (SheafOfModules.unit
@@ -180,22 +190,11 @@ theorem hasStrictlyPerfectDerivedModel_of_square (i : ι) (W : (Y i).C)
   let oV := SheafOfModules.overFunctor.{w} RX ((v i).obj W)
   obtain ⟨L, eL⟩ : Σ' L : CochainComplex (SheafOfModules.{w} RX) ℤ, DerivedCategory.Q.obj L ≅ E :=
     ⟨DerivedCategory.Q.objPreimage E, DerivedCategory.Q.objObjPreimageIso E⟩
-  -- `K` and `F L` represent the same object of `D(O_i)`.
   let θ' : DerivedCategory.Q.obj K ≅
       DerivedCategory.Q.obj (((F i).mapHomologicalComplex (ComplexShape.up ℤ)).obj L) :=
     θ ≪≫ (F i).mapDerivedCategory.mapIso eL.symm ≪≫ (F i).mapDerivedCategoryFactors.app L
   -- Restrict that comparison to `W` and carry it across by `H`.
-  let θW : DerivedCategory.Q.obj ((oW.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≅
-      DerivedCategory.Q.obj ((oW.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        (((F i).mapHomologicalComplex (ComplexShape.up ℤ)).obj L)) :=
-    (oW.mapDerivedCategoryFactors.app K).symm ≪≫ oW.mapDerivedCategory.mapIso θ' ≪≫
-      oW.mapDerivedCategoryFactors.app _
-  let θH : DerivedCategory.Q.obj (Hc.obj ((oW.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) ≅
-      DerivedCategory.Q.obj (Hc.obj ((oW.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        (((F i).mapHomologicalComplex (ComplexShape.up ℤ)).obj L))) :=
-    ((H i W).mapDerivedCategoryFactors.app _).symm ≪≫ (H i W).mapDerivedCategory.mapIso θW ≪≫
-      (H i W).mapDerivedCategoryFactors.app _
-  -- The square, read on complexes.
+  let θH := mapQIso (H i W) (mapQIso oW θ')
   let sqc : Hc.obj ((oW.mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (((F i).mapHomologicalComplex (ComplexShape.up ℤ)).obj L)) ≅
       (oV.mapHomologicalComplex (ComplexShape.up ℤ)).obj L :=

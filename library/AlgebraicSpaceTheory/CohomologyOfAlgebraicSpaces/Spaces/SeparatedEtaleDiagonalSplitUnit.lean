@@ -93,8 +93,8 @@ theorem diagonalExtendByZero_add (V : SmallEtale B S hS (selfFibreSquare B S hS 
         diagonalExtendByZero B S hS f het hsep M V s' := by
   refine (eq_diagonalExtendByZero B S hS f het hsep M V (s + s') _ ?_ ?_).symm
   · refine Eq.trans (map_add _ _ _) ?_
-    rw [diagonalExtendByZero_res, diagonalExtendByZero_res]
-    rfl
+    exact congrArg₂ (· + ·) (diagonalExtendByZero_res B S hS f het hsep M V s)
+      (diagonalExtendByZero_res B S hS f het hsep M V s')
   · refine Eq.trans (map_add _ _ _) ?_
     rw [diagonalExtendByZero_res_complement, diagonalExtendByZero_res_complement, add_zero]
 

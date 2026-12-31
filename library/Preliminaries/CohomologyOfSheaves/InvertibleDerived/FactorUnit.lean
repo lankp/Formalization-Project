@@ -6,7 +6,6 @@ Changed by Pat Lank: revised to the conventions of this library; names, docstrin
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.IdempotentSplitting
 import Preliminaries.Tags.EgaSgaAttribute
 

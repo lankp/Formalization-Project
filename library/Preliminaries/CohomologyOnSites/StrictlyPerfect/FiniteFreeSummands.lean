@@ -3,7 +3,8 @@ From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/FinitePresentationOfSummands.lean,
 StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/FlatFinitelyPresentedSummands.lean,
 StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/FlatnessOfFiniteFreeSummands.lean,
-StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/FlatnessOfFiniteFreeSummandsGeneral.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/
+FlatnessOfFiniteFreeSummandsGeneral.lean,
 StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/IteratedSliceFiniteFreeSummands.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; the statements on flatness and

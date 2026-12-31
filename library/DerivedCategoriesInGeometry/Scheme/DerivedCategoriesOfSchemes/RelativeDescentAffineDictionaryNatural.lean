@@ -456,10 +456,9 @@ theorem hasFiniteTorDimension_of_isAvatarOver
       (tilde.functor Γ(V₀.toScheme, ⊤)).mapDerivedCategoryFactors.app M
   have h4 := RingedSpace.locallyHasFiniteTorDimension_canonicalCertificate_of_iso
     ((Scheme.Hom.derivedScalarRestriction (Spec.map f.appTop)).mapIso e2) h3
-  have h5 := (AffinePerfectDescent.locallyHasFiniteTorDimension_tildeObj_iff Γ(W₀.toScheme, ⊤)
+  have h := (AffinePerfectDescent.locallyHasFiniteTorDimension_tildeObj_iff Γ(W₀.toScheme, ⊤)
     Γ(V₀.toScheme, ⊤) M).1 h4
-  obtain ⟨a, b, hab⟩ :=
-    (hasFiniteTorDimensionCanonical_iff_exists_hasTorAmplitudeCanonical _ _).1 h5
+  obtain ⟨a, b, hab⟩ := (hasFiniteTorDimensionCanonical_iff_exists_hasTorAmplitudeCanonical _ _).1 h
   let ρ := ModuleCat.restrictScalars (algebraMap Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤))
   exact (hasFiniteTorDimensionCanonical_iff_exists_hasTorAmplitudeCanonical _ _).2
     ⟨a, b, AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso

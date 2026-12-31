@@ -170,15 +170,12 @@ private lemma finiteSupport_of_quasiCompact (W : C) (hW : J.IsQuasiCompactObject
   choose t ht using hi
   let e : Finset ι := hfin.toFinset.biUnion t
   refine ⟨e, ?_⟩
-  apply V.ext_of_isSeparatedFor
-    (Presieve.isSeparatedFor_iff_generate.2
+  apply V.ext_of_isSeparatedFor (Presieve.isSeparatedFor_iff_generate.2
       ((DCAG.SheafOfModules.isSheaf_forgetPresheaf c.pt).isSeparated _ hV))
   intro j
-  change c.pt.val.map (V.f j).op ((projector F c hc e).val.app (op W) x) =
-    c.pt.val.map (V.f j).op x
+  change c.pt.val.map (V.f j).op ((projector F c hc e).val.app (op W) x) = c.pt.val.map (V.f j).op x
   rw [← φ.w₀ j]
-  change c.pt.val.map ((φ.h₀ j) ≫ (φ.s₀ j).1.2).op
-    ((projector F c hc e).val.app (op W) x) = _
+  change c.pt.val.map ((φ.h₀ j) ≫ (φ.s₀ j).1.2).op ((projector F c hc e).val.app (op W) x) = _
   have hx := fixed_of_subset F c hc
     (show t (φ.s₀ j) ⊆ e from Finset.subset_biUnion_of_mem t
       (hfin.mem_toFinset.mpr ⟨j, rfl⟩)) _ _ (ht (φ.s₀ j))

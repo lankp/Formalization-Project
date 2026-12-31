@@ -271,8 +271,6 @@ represents to the Zariski site of `T`.
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] AlgebraicGeometry.Space.enoughInjectives_sheaf_smallEtale
   AlgebraicGeometry.Space.hasExt_sheaf_smallEtale
   AlgebraicGeometry.Space.enoughInjectives_sheaf_smallEtaleRingedSite

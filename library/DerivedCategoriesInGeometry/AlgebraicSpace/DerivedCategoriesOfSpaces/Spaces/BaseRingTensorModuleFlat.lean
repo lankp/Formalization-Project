@@ -26,7 +26,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.InvertibleFinitePresentation
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.Topology.Dimension.Krull
 

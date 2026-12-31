@@ -104,6 +104,76 @@ theorem tensorKaehlerDifferential_linearMap_ext {R B A P : Type*} [CommRing R] [
 
 variable {X S T : Scheme.{u}} (f : X ⟶ S) (a : T ⟶ X) {V : S.Opens} {W : X.Opens}
 
+private theorem bijective_cotangentComparison_aux1 {X S T : Scheme} {f : X ⟶ S} {a : T ⟶ X}
+    {V : S.Opens} {W : X.Opens} (hWV : W ≤ f ⁻¹ᵁ V) (hUW : (⊤ : T.Opens) ≤ a ⁻¹ᵁ W) {N : T.Modules}
+    {φ : pullbackCotangentSheaf f a ⟶ N} :
+    let _ : Algebra ↑Γ(S, V) ↑Γ(X, W) := algebraAppLE f hWV
+    let _ : Algebra ↑Γ(X, W) ↑Γ(T, ⊤) := algebraAppLE a hUW
+    ∀ (e : ↑Γ(T, ⊤) ⊗[↑Γ(X, W)] Ω[↑Γ(X, W)⁄↑Γ(S, V)] ≃ₗ[↑Γ(T, ⊤)] ↑Γ(N, ⊤)),
+    (∀ (b : ↑Γ(X, W)),
+      (AddCommGrpCat.Hom.hom (Scheme.Modules.Hom.app φ ⊤)) ((pullbackD f a W hUW) b) =
+      e (1 ⊗ₜ[↑Γ(X, W)] (KaehlerDifferential.D ↑Γ(S, V) ↑Γ(X, W)) b)) →
+    let ψ : Γ(pullbackCotangentSheaf f a, (⊤ : T.Opens)) →ₗ[Γ(T, ⊤)] Γ(N, (⊤ : T.Opens)) :=
+      { toFun := fun x ↦ (φ.app ⊤).hom x
+        map_add' := fun x y ↦ map_add (φ.app ⊤).hom x y
+        map_smul' := fun r x ↦ Scheme.Modules.Hom.app_smul φ r x }
+    e.symm.toLinearMap ∘ₗ (ψ ∘ₗ cotangentComparison f a W hWV hUW)
+      = LinearMap.id := by
+  intro _ _ e hφ ψ
+  refine tensorKaehlerDifferential_linearMap_ext _ _ fun b ↦ ?_
+  change e.symm (φ.app ⊤ (cotangentComparison f a W hWV hUW
+      (1 ⊗ₜ KaehlerDifferential.D Γ(S, V) Γ(X, W) b))) = _
+  rw [cotangentComparison_one_tmul_D, hφ b]
+  simp [e.symm_apply_apply]
+
+private theorem bijective_cotangentComparison_aux2 {X S T : Scheme} {f : X ⟶ S} {a : T ⟶ X}
+    {V : S.Opens} {W : X.Opens} (hW : IsAffineOpen W) (hWV : W ≤ f ⁻¹ᵁ V)
+    (hUW : (⊤ : T.Opens) ≤ a ⁻¹ᵁ W) {N : T.Modules} {φ : pullbackCotangentSheaf f a ⟶ N}
+    {χ : N ⟶ pullbackCotangentSheaf f a} :
+    let _ : Algebra ↑Γ(S, V) ↑Γ(X, W) := algebraAppLE f hWV
+    let _ : Algebra ↑Γ(X, W) ↑Γ(T, ⊤) := algebraAppLE a hUW
+    ∀ (e : ↑Γ(T, ⊤) ⊗[↑Γ(X, W)] Ω[↑Γ(X, W)⁄↑Γ(S, V)] ≃ₗ[↑Γ(T, ⊤)] ↑Γ(N, ⊤)),
+    (∀ (b : ↑Γ(X, W)),
+      (AddCommGrpCat.Hom.hom (Scheme.Modules.Hom.app φ ⊤)) ((pullbackD f a W hUW) b) =
+      e (1 ⊗ₜ[↑Γ(X, W)] (KaehlerDifferential.D ↑Γ(S, V) ↑Γ(X, W)) b)) →
+    (∀ (m : ↑Γ(T, ⊤) ⊗[↑Γ(X, W)] Ω[↑Γ(X, W)⁄↑Γ(S, V)]),
+      (ConcreteCategory.hom (Scheme.Modules.Hom.app χ ⊤)) (e m) =
+      (cotangentComparison f a W hWV hUW) m) → φ ≫ χ = 𝟙 (pullbackCotangentSheaf f a) := by
+  intro _ _ e hφ hχ
+  refine pullbackCotangentSheaf_hom_ext f a _ hW hUW fun b ↦ ?_
+  change (χ.app ⊤).hom ((φ.app ⊤).hom (pullbackD f a W hUW b)) = _
+  rw [hφ b, hχ (1 ⊗ₜ KaehlerDifferential.D Γ(S, V) Γ(X, W) b),
+    cotangentComparison_one_tmul_D]
+  rfl
+
+private theorem bijective_cotangentComparison_aux3 {X S T : Scheme} {f : X ⟶ S} {a : T ⟶ X}
+    {V : S.Opens} {W : X.Opens} (hW : IsAffineOpen W) (hWV : W ≤ f ⁻¹ᵁ V)
+    (hUW : (⊤ : T.Opens) ≤ a ⁻¹ᵁ W) {N : T.Modules} {φ : pullbackCotangentSheaf f a ⟶ N}
+    {χ : N ⟶ pullbackCotangentSheaf f a} :
+    let _ : Algebra ↑Γ(S, V) ↑Γ(X, W) := algebraAppLE f hWV
+    let _ : Algebra ↑Γ(X, W) ↑Γ(T, ⊤) := algebraAppLE a hUW
+    ∀ (e : ↑Γ(T, ⊤) ⊗[↑Γ(X, W)] Ω[↑Γ(X, W)⁄↑Γ(S, V)] ≃ₗ[↑Γ(T, ⊤)] ↑Γ(N, ⊤)),
+    (∀ (b : ↑Γ(X, W)),
+      (AddCommGrpCat.Hom.hom (Scheme.Modules.Hom.app φ ⊤)) ((pullbackD f a W hUW) b) =
+      e (1 ⊗ₜ[↑Γ(X, W)] (KaehlerDifferential.D ↑Γ(S, V) ↑Γ(X, W)) b)) →
+    let ψ : Γ(pullbackCotangentSheaf f a, (⊤ : T.Opens)) →ₗ[Γ(T, ⊤)] Γ(N, (⊤ : T.Opens)) :=
+      { toFun := fun x ↦ (φ.app ⊤).hom x
+        map_add' := fun x y ↦ map_add (φ.app ⊤).hom x y
+        map_smul' := fun r x ↦ Scheme.Modules.Hom.app_smul φ r x }
+    e.symm.toLinearMap ∘ₗ (ψ ∘ₗ cotangentComparison f a W hWV hUW)
+      = LinearMap.id →
+    (∀ (m : ↑Γ(T, ⊤) ⊗[↑Γ(X, W)] Ω[↑Γ(X, W)⁄↑Γ(S, V)]),
+      (ConcreteCategory.hom (Scheme.Modules.Hom.app χ ⊤)) (e m) =
+      (cotangentComparison f a W hWV hUW) m) →
+    Function.Bijective ⇑(cotangentComparison f a W hWV hUW) := by
+  intro _ _ e hφ ψ hretract hχ
+  have hsection : φ ≫ χ = 𝟙 _ := bijective_cotangentComparison_aux2 hW hWV hUW e hφ hχ
+  refine ⟨Function.LeftInverse.injective (g := fun z ↦ e.symm (ψ z))
+    (fun m ↦ LinearMap.congr_fun hretract m), fun y ↦ ⟨e.symm (ψ y), ?_⟩⟩
+  rw [← hχ, e.apply_symm_apply]
+  change ((φ ≫ χ).app ⊤).hom y = y
+  simp [hsection]
+
 /-- **The affine computation of `Ω_{X/S}`.** Let `f : X ⟶ S` be a morphism of schemes, let `V` be
 an affine open of `S` and `W` an affine open of `X` with `W ≤ f ⁻¹ᵁ V`, and let `a : T ⟶ X` be a
 morphism from an affine scheme `T` mapping into `W`. Then the comparison map
@@ -143,26 +213,10 @@ theorem bijective_cotangentComparison [IsAffine T] (hV : IsAffineOpen V) (hW : I
       map_smul' := fun r x ↦ Scheme.Modules.Hom.app_smul φ r x }
   -- `e⁻¹ ∘ φ.app ⊤` is a retraction of the comparison map
   have hretract : e.symm.toLinearMap ∘ₗ (ψ ∘ₗ cotangentComparison f a W hWV hUW)
-      = LinearMap.id := by
-    refine tensorKaehlerDifferential_linearMap_ext _ _ fun b ↦ ?_
-    change e.symm (φ.app ⊤ (cotangentComparison f a W hWV hUW
-        (1 ⊗ₜ KaehlerDifferential.D Γ(S, V) Γ(X, W) b))) = _
-    rw [cotangentComparison_one_tmul_D, hφ b, e.symm_apply_apply]
-    rfl
+      = LinearMap.id := bijective_cotangentComparison_aux1 hWV hUW e hφ
   -- the morphism adjoint to the comparison map is a section of `φ`
   obtain ⟨χ, hχ⟩ := hlift (pullbackCotangentSheaf f a) (cotangentComparison f a W hWV hUW)
-  have hsection : φ ≫ χ = 𝟙 _ := by
-    refine pullbackCotangentSheaf_hom_ext f a _ hW hUW fun b ↦ ?_
-    change (χ.app ⊤).hom ((φ.app ⊤).hom (pullbackD f a W hUW b)) = _
-    rw [hφ b, hχ (1 ⊗ₜ KaehlerDifferential.D Γ(S, V) Γ(X, W) b),
-      cotangentComparison_one_tmul_D]
-    rfl
-  refine ⟨Function.LeftInverse.injective (g := fun z ↦ e.symm (ψ z))
-    (fun m ↦ LinearMap.congr_fun hretract m), fun y ↦ ⟨e.symm (ψ y), ?_⟩⟩
-  rw [← hχ, e.apply_symm_apply]
-  change ((φ ≫ χ).app ⊤).hom y = y
-  rw [hsection]
-  rfl
+  exact bijective_cotangentComparison_aux3 hW hWV hUW e hφ hretract hχ
 
 /-- **The affine computation of `Ω_{X/S}`, as a linear equivalence.** For `V` and `W` affine
 opens with `W ≤ f ⁻¹ᵁ V` and `a : T ⟶ X` a morphism from an affine scheme mapping into `W`, the

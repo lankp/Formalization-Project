@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/GenericFibre/MonicModelOverField.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: revised to the conventions of this library; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules and proofs.
 -/
 module
 
@@ -120,6 +120,12 @@ private theorem isFractionRing_of_comp_mkₐ_eq_aeval {K : Type u} [Field K] {L 
     (fun a ↦ ⟨_, φ.commutes a⟩) (Set.range_subset_iff.2 fun i ↦
       ⟨Ideal.Quotient.mk _ (X i), (DFunLike.congr_fun hφ (X i)).trans (aeval_X v i)⟩)
 
+/-- The inverse of `finLastEquiv` commutes with a change of the coefficients. -/
+private theorem finLastEquiv_symm_map {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B) {r : ℕ}
+    (Q : Polynomial (MvPolynomial (Fin r) A)) :
+    (finLastEquiv B r).symm (Q.map (MvPolynomial.map f)) = ((finLastEquiv A r).symm Q).map f := by
+  rw [AlgEquiv.symm_apply_eq, MvPolynomial.map_finLastEquiv, AlgEquiv.apply_symm_apply]
+
 /-- Let `A` be a domain with fraction field `K`, let `L` be a finitely generated field extension of
 `K` which is geometrically reduced over `K`, and let `K̄` be a field extension of `K` such that `L
 ⊗[K] K̄` is a domain. Then there are a natural number `n`, a family `v : Fin (n + 1) → L` generating
@@ -156,9 +162,7 @@ theorem exists_monic_mvPolynomial_model_of_isDomain_tensor (A : Type u) [CommRin
   obtain ⟨c, Q, hc, hQ, hker⟩ := exists_monic_ker_aeval_smul A halg
   let w : Fin (r + 1) → L := Fin.snoc (fun i : Fin r ↦ v i.castSucc) (θ c * v (Fin.last r))
   let P := (finLastEquiv A r).symm Q
-  have hmap : (finLastEquiv K r).symm (Q.map (MvPolynomial.map (algebraMap A K))) =
-      P.map (algebraMap A K) := by
-    rw [AlgEquiv.symm_apply_eq, MvPolynomial.map_finLastEquiv, AlgEquiv.apply_symm_apply]
+  have hmap : _ = P.map (algebraMap A K) := finLastEquiv_symm_map (algebraMap A K) Q
   have hw : RingHom.ker (aeval (R := K) w).toRingHom = Ideal.span {P.map (algebraMap A K)} := by
     refine hmap ▸ MvPolynomial.ker_aeval_eq_span_finLastEquiv_symm w (fun i ↦ ?_) ?_
     · exact (aeval_X _ i).trans (Fin.snoc_castSucc (α := fun _ ↦ L) (θ c * v (Fin.last r))

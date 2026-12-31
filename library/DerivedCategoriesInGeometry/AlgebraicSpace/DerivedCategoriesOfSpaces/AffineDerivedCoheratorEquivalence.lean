@@ -73,8 +73,6 @@ attribute [local instance] ModuleCat.hasDerivedCategory
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 -- These module-universe-polymorphic instances would be tried before the standard model and
 -- stick at a universe constraint.
 attribute [-instance] DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory

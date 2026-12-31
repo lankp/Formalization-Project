@@ -579,7 +579,7 @@ theorem derivedPullbackSheafHomMap_comp
               f g).hom.app M) := by
   have h₁ := Transpose.homComparison_congr' (DCAG.SheafOfModules.derivedSheafHom Z.sheaf)
     (DCAG.SheafOfModules.derivedSheafHom X.sheaf) (internalHomTensorUncurried Z)
-    (internalHomTensorUncurried X) (tensorHomBijection Z) (tensorHomBijection X)
+    (internalHomTensorUncurried X) (tensorHomEquiv Z) (tensorHomEquiv X)
     (Transpose.compTensorIso (derivedPullbackFunctor g) (derivedPullbackFunctor f)
       (internalHomTensorUncurried Z) (internalHomTensorUncurried Y) (internalHomTensorUncurried X)
       (pullbackTensorIso g) (pullbackTensorIso f))
@@ -598,8 +598,8 @@ theorem derivedPullbackSheafHomMap_comp
   have h₂ := Transpose.homComparison_comp (derivedPullbackFunctor g) (derivedPullbackFunctor f)
     (DCAG.SheafOfModules.derivedSheafHom Z.sheaf) (DCAG.SheafOfModules.derivedSheafHom Y.sheaf)
     (DCAG.SheafOfModules.derivedSheafHom X.sheaf) (internalHomTensorUncurried Z)
-    (internalHomTensorUncurried Y) (internalHomTensorUncurried X) (tensorHomBijection Z)
-    (tensorHomBijection Y) (tensorHomBijection X) (pullbackTensorIso g) (pullbackTensorIso f)
+    (internalHomTensorUncurried Y) (internalHomTensorUncurried X) (tensorHomEquiv Z)
+    (tensorHomEquiv Y) (tensorHomEquiv X) (pullbackTensorIso g) (pullbackTensorIso f)
     (tensorHomEquivNaturalLeft_ringedSpace Y) (tensorHomEquivNaturalLeft_ringedSpace X) K M
   refine h₁.trans ?_
   congr 2

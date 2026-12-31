@@ -68,7 +68,6 @@ private theorem homEquiv_tensorDualHom
             ((derivedHomData (R := R)).tensorUnitLeft L).hom :=
   AddEquiv.apply_symm_apply _ _
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem tensorHom_natural
     (K : DerivedCategory (ModuleCat.{max u v} (ULift.{v} R)))
     {L L' : DerivedCategory (ModuleCat.{max u v} (ULift.{v} R))} (f : L ⟶ L') :
@@ -101,11 +100,7 @@ private theorem isPerfect_derivedDual (K : DerivedCategory (ModuleCat.{max u v} 
 
 section ModelComparison
 
-set_option backward.isDefEq.respectTransparency.types false
-
 variable {S : Type u} [CommRing S]
-
-set_option backward.isDefEq.respectTransparency false
 
 private theorem tensorHomEquiv_eq_uncurry
     (A P M : CochainComplex (ModuleCat S) ℤ) (f : A ⟶ HomComplexR S P M) :
@@ -114,8 +109,6 @@ private theorem tensorHomEquiv_eq_uncurry
 end ModelComparison
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 private theorem tensorHom_natural_left
     {K K' : DerivedCategory (ModuleCat.{max u v} (ULift.{v} R))} (f : K ⟶ K')
     (L : DerivedCategory (ModuleCat.{max u v} (ULift.{v} R))) :
@@ -156,6 +149,56 @@ private theorem tensorHomComplex_apply
   exact congrArg ((ρ_ L).hom.f b)
     (TensorHomComparison.theta_apply L (unitComplex (R := R)) P n p q hpq x φ a b hab m)
 
+private theorem uncurry_tensorHomComplex_aux {R : Type u} [CommRing R]
+    {P L : CochainComplex (ModuleCat.{max u v} (ULift.{v} R)) ℤ} {n p q r : ℤ} (h : p + q + r = n)
+    {z : ↑(L.X p ⊗ (HomComplexR (ULift.{v, u} R) P unitComplex).X q)} {m : ↑(P.X r)} :
+    let E := HomComplexR (ULift.{v} R) P (unitComplex (R := R))
+    (ModuleCat.Hom.hom
+          ((GradedObject.Monoidal.ιTensorObj L.X E.X p q (p + q) rfl ▷ P.X r ≫
+              GradedObject.Monoidal.ιTensorObj (GradedObject.Monoidal.tensorObj L.X E.X) P.X
+                (p + q) r n
+                h) ≫
+            (uncurryComplex (tensorHomComplex P L)).f n))
+        (z ⊗ₜ[ULift.{v, u} R] m) =
+      (ModuleCat.Hom.hom
+          ((α_ (L.X p) (E.X q) (P.X r)).hom ≫
+            (L.X p ◁ GradedObject.Monoidal.ιTensorObj E.X P.X q r (q + r) rfl ≫
+                GradedObject.Monoidal.ιTensorObj L.X (GradedObject.Monoidal.tensorObj E.X P.X) p
+                  (q + r) n
+                  ((add_assoc p q r).symm.trans h)) ≫
+              (L ◁ uncurryComplex (𝟙 E)).f n ≫ (ρ_ L).hom.f n))
+        (z ⊗ₜ[ULift.{v, u} R] m) := by
+  intro E
+  induction z using TensorProduct.inductionOn with
+  | add z z' hz hz' => simpa only [TensorProduct.add_tmul, map_add] using congrArg₂ (· + ·) hz hz'
+  | tmul x φ =>
+    change (uncurryComplex (tensorHomComplex P L)).f n ((ιTensorObj (L ⊗ E) P (p+q) r n h).hom
+        ((ιTensorObj L E p q (p+q) rfl).hom (x ⊗ₜ[ULift.{v} R] φ)
+          ⊗ₜ[ULift.{v} R] m)) = _
+    rw [uncurryComplex_apply, tensorHomComplex_apply]
+    have hw := ConcreteCategory.congr_hom
+      (CochainComplex.ιTensorObj_whiskerLeft L (L := E ⊗ P) (M := unitComplex (R := R))
+        (uncurryComplex (𝟙 E)) p (q+r) n (by lia))
+      (x ⊗ₜ[ULift.{v} R]
+        (ιTensorObj E P q r (q+r) rfl).hom (φ ⊗ₜ[ULift.{v} R] m))
+    simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.whiskerLeft_apply] at hw
+    change _ = (ρ_ L).hom.f n
+      ((L ◁ uncurryComplex (𝟙 E)).f n
+        ((ιTensorObj L (E ⊗ P) p (q+r) n (by lia)).hom
+          (x ⊗ₜ[ULift.{v} R]
+            (ιTensorObj E P q r (q+r) rfl).hom (φ ⊗ₜ[ULift.{v} R] m))))
+    refine Eq.trans ?_ (congrArg (fun z ↦ (ρ_ L).hom.f n z) hw).symm
+    rw [uncurryComplex_apply]
+    have hv (s : ℤ) (hs : p + s = n) (hrs : r + q = s) :
+        (ρ_ L).hom.f n ((ιTensorObj L (unitComplex (R := R)) p s n hs).hom
+          (x ⊗ₜ[ULift.{v} R] (φ.v r s hrs).hom m)) =
+        (ρ_ L).hom.f n ((ιTensorObj L (unitComplex (R := R)) p (q+r) n
+          (by lia)).hom (x ⊗ₜ[ULift.{v} R] (φ.v r (q+r) (by lia)).hom m)) := by
+      have hs' : s = q+r := by lia
+      subst hs'
+      rfl
+    exact hv (n-p) (by lia) (by lia)
+
 omit [HasDerivedCategory.{w} (ModuleCat.{max u v} (ULift.{v} R))] in
 private theorem uncurry_tensorHomComplex
     (P L : CochainComplex (ModuleCat.{max u v} (ULift.{v} R)) ℤ) :
@@ -180,37 +223,25 @@ private theorem uncurry_tensorHomComplex
   apply ModuleCat.hom_ext
   apply TensorProduct.ext'
   intro z m
-  induction z using TensorProduct.inductionOn with
-  | add z z' hz hz' =>
-    simpa only [TensorProduct.add_tmul, map_add] using congrArg₂ (· + ·) hz hz'
-  | tmul x φ =>
-    change (uncurryComplex (tensorHomComplex P L)).f n
-      ((ιTensorObj (L ⊗ E) P (p+q) r n h).hom
-        ((ιTensorObj L E p q (p+q) rfl).hom (x ⊗ₜ[ULift.{v} R] φ)
-          ⊗ₜ[ULift.{v} R] m)) = _
-    rw [uncurryComplex_apply, tensorHomComplex_apply]
-    have hw := ConcreteCategory.congr_hom
-      (CochainComplex.ιTensorObj_whiskerLeft L (L := E ⊗ P) (M := unitComplex (R := R))
-        (uncurryComplex (𝟙 E)) p (q+r) n (by lia))
-      (x ⊗ₜ[ULift.{v} R]
-        (ιTensorObj E P q r (q+r) rfl).hom (φ ⊗ₜ[ULift.{v} R] m))
-    simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.whiskerLeft_apply] at hw
-    change _ = (ρ_ L).hom.f n
-      ((L ◁ uncurryComplex (𝟙 E)).f n
-        ((ιTensorObj L (E ⊗ P) p (q+r) n (by lia)).hom
-          (x ⊗ₜ[ULift.{v} R]
-            (ιTensorObj E P q r (q+r) rfl).hom (φ ⊗ₜ[ULift.{v} R] m))))
-    erw [hw]
-    rw [uncurryComplex_apply]
-    have hv (s : ℤ) (hs : p + s = n) (hrs : r + q = s) :
-        (ρ_ L).hom.f n ((ιTensorObj L (unitComplex (R := R)) p s n hs).hom
-          (x ⊗ₜ[ULift.{v} R] (φ.v r s hrs).hom m)) =
-        (ρ_ L).hom.f n ((ιTensorObj L (unitComplex (R := R)) p (q+r) n
-          (by lia)).hom (x ⊗ₜ[ULift.{v} R] (φ.v r (q+r) (by lia)).hom m)) := by
-      have hs' : s = q+r := by lia
-      subst hs'
-      rfl
-    exact hv (n-p) (by lia) (by lia)
+  exact uncurry_tensorHomComplex_aux h
+
+private theorem tensorHomComplex_isIso_of_exactPairing_aux {R : Type u} [CommRing R]
+    {P N : CochainComplex (ModuleCat.{max u v} (ULift.{v} R)) ℤ} [ExactPairing P N]
+    {X : CochainComplex (ModuleCat.{max u v} (ULift.{v} R)) ℤ} :
+    let a := tensorRightAdjunction P N
+    let b := CochainComplex.LeftDual.tensorHomAdjunction P
+    let e := a.rightAdjointUniq b
+    uncurryComplex (e.hom.app X) = (α_ X N P).hom ≫ X ◁ ε_ P N ≫ (ρ_ X).hom := by
+  intro a b e
+  have h := Adjunction.homEquiv_symm_rightAdjointUniq_hom_app a b X
+  change ((CochainComplex.LeftDual.tensorHomAdjunction P).homEquiv (X ⊗ N) X).symm
+    (e.hom.app X) = a.counit.app X at h
+  rw [CochainComplex.LeftDual.tensorHomAdjunction, Adjunction.mkOfHomEquiv_homEquiv] at h
+  change uncurryComplex (e.hom.app X) = a.counit.app X at h
+  rw [h]
+  change (𝟙 (X ⊗ N) ▷ P) ≫ _ = _
+  rw [id_whiskerRight]
+  simp [Category.id_comp]
 
 omit [HasDerivedCategory.{w} (ModuleCat.{max u v} (ULift.{v} R))] in
 private theorem tensorHomComplex_isIso_of_exactPairing
@@ -223,16 +254,7 @@ private theorem tensorHomComplex_isIso_of_exactPairing
   let i : N ≅ E := (λ_ N).symm ≪≫ e.app (unitComplex (R := R))
   have he (X : CochainComplex (ModuleCat.{max u v} (ULift.{v} R)) ℤ) :
       uncurryComplex (e.hom.app X) =
-        (α_ X N P).hom ≫ (X ◁ ε_ P N) ≫ (ρ_ X).hom := by
-    have h := Adjunction.homEquiv_symm_rightAdjointUniq_hom_app a b X
-    change ((CochainComplex.LeftDual.tensorHomAdjunction P).homEquiv (X ⊗ N) X).symm
-      (e.hom.app X) = a.counit.app X at h
-    rw [CochainComplex.LeftDual.tensorHomAdjunction, Adjunction.mkOfHomEquiv_homEquiv] at h
-    change uncurryComplex (e.hom.app X) = a.counit.app X at h
-    rw [h]
-    change (𝟙 (X ⊗ N) ▷ P) ≫ _ = _
-    rw [id_whiskerRight, Category.id_comp]
-    rfl
+        (α_ X N P).hom ≫ (X ◁ ε_ P N) ≫ (ρ_ X).hom := tensorHomComplex_isIso_of_exactPairing_aux
   have hn {A B M : CochainComplex (ModuleCat.{max u v} (ULift.{v} R)) ℤ}
       (f : A ⟶ B) (g : B ⟶ HomComplexR (ULift.{v} R) P M) :
       uncurryComplex (f ≫ g) = (f ▷ P) ≫ uncurryComplex g := by
@@ -312,7 +334,6 @@ private theorem evaluation_projective_model
     D.homEquiv _ _ _ (𝟙 _)
   rw [Iso.hom_inv_id]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem tensorHom_projective_model_flat
     (P L : CochainComplex (ModuleCat.{max u v} (ULift.{v} R)) ℤ)
     (b : ℤ) [P.IsStrictlyLE b]
@@ -333,10 +354,8 @@ private theorem tensorHom_projective_model_flat
     intro acyclic acyclicProof
     exact HomologicalComplex.Acyclic.of_iso (α_ acyclic E P)
       (hP (acyclic ⊗ E) (hE acyclic acyclicProof))
-  have ha := derivedHomAdjunction_tensorAssoc_comparison
-    L E P hL hE hP hEP
-  have hn := D.tensorIso_naturality (𝟙 L) (uncurryComplex (𝟙 E))
-    hEP DerivedHomData.unit_kFlat
+  have ha := derivedHomAdjunction_tensorAssoc_comparison L E P hL hE hP hEP
+  have hn := D.tensorIso_naturality (𝟙 L) (uncurryComplex (𝟙 E)) hEP DerivedHomData.unit_kFlat
   simp only [CategoryTheory.Functor.map_id, id_tensorHom] at hn
   apply (D.homEquiv _ _ _).injective
   rw [D.homEquiv_naturality_left, D.homEquiv_naturality_left,
@@ -355,8 +374,7 @@ private theorem tensorHom_projective_model_flat
     congrArg (fun (morphism : D.tensor.obj
       (derivedDual (DerivedCategory.Q.obj P), DerivedCategory.Q.obj P) ⟶
       unitObject (R := R)) ↦ D.tensor.map
-      (show (DerivedCategory.Q.obj L, D.tensor.obj
-        (derivedDual (DerivedCategory.Q.obj P),
+      (show (DerivedCategory.Q.obj L, D.tensor.obj (derivedDual (DerivedCategory.Q.obj P),
           DerivedCategory.Q.obj P)) ⟶
         (DerivedCategory.Q.obj L, unitObject (R := R)) from
         (𝟙 (DerivedCategory.Q.obj L), morphism)) ≫

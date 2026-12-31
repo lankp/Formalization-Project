@@ -75,6 +75,47 @@ structure FinitePartPresheaf (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Cont
     FiniteOpenSubspace.IsBaseChange B S hS f h (sections T p)
       (sections T' (toFunctor.map h.op p))
 
+/-- The presheaf whose sections over a scheme `T` are the finite open pairs over `T`, with base
+change as restriction. The set of pairs is small, and is replaced by a set in `Type u`. -/
+noncomputable def finiteOpenSubspaceFunctor (B : BigFppfSite.{u}) (S : Scheme.{u})
+    (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
+    (BigFppfOver B S hS)ᵒᵖ ⥤ Type u where
+  obj T :=
+    haveI := small_finiteOpenSubspace B S hS f T.unop
+    Shrink.{u} (FiniteOpenSubspace B S hS f (schemeSpace T.unop))
+  map {T T'} h :=
+    haveI := small_finiteOpenSubspace B S hS f T.unop
+    haveI := small_finiteOpenSubspace B S hS f T'.unop
+    TypeCat.ofHom fun p ↦
+      equivShrink _ (restrictFinitePair B S hS f h.unop ((equivShrink _).symm p))
+  map_id T := by
+    ext p
+    simp [restrictFinitePair_id]
+  map_comp {T T' T''} h k := by
+    have (T : (BigFppfOver B S hS)ᵒᵖ) := small_finiteOpenSubspace B S hS f T.unop
+    ext p
+    simp only [TypeCat.hom_ofHom, TypeCat.Fun.toFun_apply, TypeCat.Fun.coe_mk, unop_comp]
+    simpa [Category.comp_apply] using
+      (restrictFinitePair_comp B S hS f h.unop k.unop ((equivShrink _).symm p)).symm
+
+/-- The sections of `finiteOpenSubspaceFunctor` over `T` are the finite open pairs over `T`. -/
+noncomputable def finiteOpenSubspaceFunctorEquiv (B : BigFppfSite.{u}) (S : Scheme.{u})
+    (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (T : BigFppfOver B S hS) :
+    (finiteOpenSubspaceFunctor B S hS f).obj (op T) ≃
+      FiniteOpenSubspace B S hS f (schemeSpace T) :=
+  haveI := small_finiteOpenSubspace B S hS f T
+  (equivShrink _).symm
+
+/-- Restriction in `finiteOpenSubspaceFunctor` is the base change of pairs. -/
+theorem finiteOpenSubspaceFunctorEquiv_map (B : BigFppfSite.{u}) (S : Scheme.{u})
+    (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) {T T' : BigFppfOver B S hS}
+    (h : T' ⟶ T) (p : (finiteOpenSubspaceFunctor B S hS f).obj (op T)) :
+    finiteOpenSubspaceFunctorEquiv B S hS f T'
+        ((finiteOpenSubspaceFunctor B S hS f).map h.op p) =
+      restrictFinitePair B S hS f h (finiteOpenSubspaceFunctorEquiv B S hS f T p) :=
+  haveI := small_finiteOpenSubspace B S hS f T'
+  Equiv.symm_apply_apply (equivShrink _) _
+
 /-- **Stacks 04PD.** The finite part `(X/Y)_fin` of a morphism `f : X ⟶ Y` of algebraic spaces
 over `S`: the presheaf whose sections over a scheme `T` are the pairs consisting of a morphism
 `T ⟶ Y` and an open subspace of `T ×_Y X` finite over `T`, with restriction given by base
@@ -82,49 +123,22 @@ change. -/
 @[stacks 04PD]
 noncomputable def finiteOpenSubspacePresheaf (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
-    FinitePartPresheaf B S hS f := by
-  classical
-  let pair (T : BigFppfOver B S hS) := FiniteOpenSubspace B S hS f (schemeSpace T)
-  let _ : ∀ T, Small.{u} (pair T) := fun T => small_finiteOpenSubspace B S hS f T
-  let e (T : BigFppfOver B S hS) : pair T ≃ Shrink.{u} (pair T) := equivShrink (pair T)
-  let F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u :=
-    { obj := fun T => Shrink.{u} (pair T.unop)
-      map := fun {T T'} h => TypeCat.ofHom (fun p =>
-        (e T'.unop) (restrictFinitePair B S hS f h.unop ((e T.unop).symm p)))
-      map_id := by
-        intro T
+    FinitePartPresheaf B S hS f where
+  toFunctor := finiteOpenSubspaceFunctor B S hS f
+  sections := finiteOpenSubspaceFunctorEquiv B S hS f
+  baseMap :=
+    { app := fun T ↦ TypeCat.ofHom fun p ↦
+        yonedaEquiv (finiteOpenSubspaceFunctorEquiv B S hS f T.unop p).toBase.hom
+      naturality := fun T T' h ↦ by
         ext p
-        simp [e, restrictFinitePair_id]
-      map_comp := by
-        intro T T' T'' h k
-        ext p
-        simp only [TypeCat.hom_ofHom, TypeCat.Fun.toFun_apply, TypeCat.Fun.coe_mk, unop_comp]
-        apply (e T''.unop).injective
-        simpa [e, Category.comp_apply] using
-          (restrictFinitePair_comp B S hS f h.unop k.unop ((e T.unop).symm p)).symm }
-  let sec (T : BigFppfOver B S hS) : F.obj (op T) ≃ pair T := (e T).symm
-  let bm : F ⟶ Y.obj :=
-    { app := fun T => TypeCat.ofHom (fun p => yonedaEquiv ((e T.unop).symm p).toBase.hom)
-      naturality := by
-        intro T T' h
-        ext p
-        change yonedaEquiv ((e T'.unop).symm ((F.map h) p)).toBase.hom =
-          (Y.obj.map h) (yonedaEquiv (((e T.unop).symm p).toBase.hom))
-        rw [show (e T'.unop).symm ((F.map h) p) =
-            restrictFinitePair B S hS f h.unop ((e T.unop).symm p) by simp [F, e]]
-        exact (congrArg yonedaEquiv
-          (restrictFinitePair_isBaseChange B S hS f h.unop ((e T.unop).symm p)).1).trans
-            (yonedaEquiv_naturality' ((e T.unop).symm p).toBase.hom h).symm }
-  exact
-    { toFunctor := F
-      sections := sec
-      baseMap := bm
-      baseMap_spec := fun T p => Equiv.symm_apply_apply yonedaEquiv _
-      map_isBaseChange := by
-        intro T T' h p
-        change FiniteOpenSubspace.IsBaseChange B S hS f h (sec T p) (sec T' (F.map h.op p))
-        simp only [F, TypeCat.hom_ofHom, TypeCat.Fun.coe_mk, sec, Equiv.symm_apply_apply]
-        exact restrictFinitePair_isBaseChange B S hS f h (sec T p) }
+        exact (congrArg (fun q ↦ yonedaEquiv q.toBase.hom)
+          (finiteOpenSubspaceFunctorEquiv_map B S hS f h.unop p)).trans
+          ((congrArg yonedaEquiv (restrictFinitePair_isBaseChange B S hS f h.unop _).1).trans
+            (yonedaEquiv_naturality' _ h).symm) }
+  baseMap_spec _ _ := Equiv.symm_apply_apply yonedaEquiv _
+  map_isBaseChange h p := by
+    rw [finiteOpenSubspaceFunctorEquiv_map]
+    exact restrictFinitePair_isBaseChange B S hS f h _
 
 end AlgebraicGeometry.Space
 

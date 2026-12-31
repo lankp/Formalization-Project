@@ -14,7 +14,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
 public import Preliminaries.ModulesOnSites.Sheaf.FlatRelationSheaves
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.InternalHomCoherent.LocalKernel
 public import SchemeTheory.ChowHomologyAndChernClasses.Modules.DualExactPairing
 public import SchemeTheory.ChowHomologyAndChernClasses.Modules.FiniteLocallyFree

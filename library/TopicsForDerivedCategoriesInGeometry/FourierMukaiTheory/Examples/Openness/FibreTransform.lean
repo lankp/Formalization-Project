@@ -55,7 +55,7 @@ Every hypothesis-carrying notion of `FourierMukai/Openness/` is satisfiable.
   on `D_qc` (`CategoricalPreliminaries.isEquivalenceOn_id` for the notion); the hypotheses of the
   base change statement are those of Corollary 12.5.  No pair of partners is constructed here.
 * **Theorem 12.3, the supports** (`loci_eq_compl_of_cones`, `isZero_pull_fst_iff`,
-  `isClosed_supp_of_dbCoh`): zero objects lie in `D^b_coh(Y_i)` (`DbCoh_of_isZero`) and are
+  `isClosed_supp_of_dbCoh`): zero objects lie in `D^b_coh(Y_i)` (`dbCoh_of_isZero`) and are
   pseudo-coherent objects of `D_qc`; `FullyFaithfulOn`, `IsEquivalenceOn` are satisfiable
   (`CategoricalPreliminaries.isEquivalenceOn_id`).  The two hypotheses of `loci_eq_compl_of_cones`
   on the fibre transforms hold in Theorem 12.3 for the cones of the unit and the counit; no instance
@@ -65,7 +65,7 @@ Every hypothesis-carrying notion of `FourierMukai/Openness/` is satisfiable.
   zero kernel lies in `D_qc`, is pseudo-coherent, relatively perfect over each `Y_i`
   (`fFOrEquivOn_fibreTransform_iff_of_point_eq_nonVacuity`), quasi-perfect
   (`isQuasiPerfect_of_isZero`) and in `D^b_coh`
-  (`DbCoh_of_isZero`); compact generators of `D_qc(Y_i)` exist
+  (`dbCoh_of_isZero`); compact generators of `D_qc(Y_i)` exist
   (`RelativelyQuasiPerfect.exists_isCompactGeneratorQc`); a quasi-affine `t` from a Noetherian `T`
   exists (an identity, or a representative `Spec k ⟶ S'`:
   `AlgebraicSpace.Representative.isQuasiAffineHom_hom`, `BaseChange.isNoetherianSpace_space`).
@@ -76,7 +76,7 @@ Every hypothesis-carrying notion of `FourierMukai/Openness/` is satisfiable.
   hypotheses on `t` are satisfiable; the hypotheses on `K` are those of Lemma 12.2.
 * `pullEquivalence`, `spanTransformIso`, `cubeIso`: isomorphisms of algebraic spaces exist
   (identities), and `cubeIso` is defined for every pair of composable morphisms.
-* `fFOrEquivOn_conj`: identity functors and `𝟭 ⋙ F ⋙ 𝟭 ≅ F`.
+* `ffOrEquivOn_conj`: identity functors and `𝟭 ⋙ F ⋙ 𝟭 ≅ F`.
 
 ## Main results
 
@@ -106,7 +106,6 @@ open DCAG.BaseChange DCAG.RelativelyPerfect
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

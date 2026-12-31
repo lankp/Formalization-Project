@@ -302,8 +302,7 @@ private lemma exists_lTensor_residueField_eq_of_isZero_homology
       exact (ShortComplex.moduleCat_exact_iff _).mp hex x hx
     · rintro ⟨y, rfl⟩
       change (Pκ.d (i - 1) i ≫ Pκ.d i (i + 1)).hom y = 0
-      rw [Pκ.d_comp_d]
-      rfl
+      simp [Pκ.d_comp_d]
   change (let := (algebraMap R κ).toAlgebra;
     Function.Exact (LinearMap.baseChange κ (P.d (i - 1) i).hom)
       (LinearMap.baseChange κ (P.d i (i + 1)).hom)) at hexf
@@ -400,8 +399,7 @@ private lemma exists_away_projective_opcycles_and_subsingleton_homology
     rw [map_smul, map_zero]
     apply hker
     change (P.homologyι i ≫ P.fromOpcycles i (i + 1)).hom h = 0
-    rw [P.homologyι_comp_fromOpcycles]
-    rfl
+    simp [P.homologyι_comp_fromOpcycles]
 
 /-! ### Bounded finite projective representatives of the upper truncation -/
 

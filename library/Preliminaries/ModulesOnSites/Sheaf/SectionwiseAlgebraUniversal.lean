@@ -74,8 +74,8 @@ private theorem exists_incl_of_mem_pow_range (X : Cᵒᵖ) {A : Type*} [Semiring
       obtain ⟨p, hp⟩ := ih
       obtain ⟨m₀, rfl⟩ := hm
       refine ⟨(D.mul (i : ℤ) 1).app X p (lam.app X m₀), ?_⟩
-      rw [map_mul, hp, h₁, D.incl_mul_incl]
-      rfl
+      rw [map_mul, hp, h₁]
+      simp [D.incl_mul_incl]
 
 /-- A value in degree `n` is its component in degree `n`. -/
 private theorem incl_proj_of_exists_incl (X : Cᵒᵖ) {A : Type*} [Semiring A] (φ : A →+* D.Total X)
@@ -211,16 +211,16 @@ theorem exteriorAlgebraTotalLift_smul (X : Cᵒᵖ) (r : (O ⋙ forget₂ _ Ring
 theorem exteriorAlgebraTotalLift_algebraMap (X : Cᵒᵖ)
     (r : (O ⋙ forget₂ _ RingCat).obj X) :
     exteriorAlgebraTotalLift F D lam hsq X (algebraMap _ _ r) = D.structureMap X r := by
-  rw [Algebra.algebraMap_eq_smul_one, exteriorAlgebraTotalLift_smul, map_one]
-  rfl
+  rw [Algebra.algebraMap_eq_smul_one, exteriorAlgebraTotalLift_smul]
+  exact congrArg _ (map_one ..)
 
 /-- `exteriorAlgebraTotalLift` sends a scalar `r` to `r • 1` in degree zero. -/
 theorem exteriorAlgebraTotalLift_algebraMap_incl (X : Cᵒᵖ)
     (r : (O ⋙ forget₂ _ RingCat).obj X) :
     exteriorAlgebraTotalLift F D lam hsq X (algebraMap _ _ r) =
       D.incl 0 (r • D.one.eval X) := by
-  rw [exteriorAlgebraTotalLift_algebraMap, D.incl_smul, ← D.one_eq_incl]
-  rfl
+  rw [exteriorAlgebraTotalLift_algebraMap, D.incl_smul]
+  exact congrArg (r • ·) (D.one_eq_incl X)
 
 /-- `exteriorAlgebraTotalLift` sends degree `n` to degree `n`. -/
 theorem exists_incl_exteriorAlgebraTotalLift (X : Cᵒᵖ) (n : ℕ)
@@ -451,16 +451,16 @@ theorem symmetricAlgebraTotalLift_smul (X : Cᵒᵖ) (r : (O ⋙ forget₂ _ Rin
 theorem symmetricAlgebraTotalLift_algebraMap (X : Cᵒᵖ)
     (r : (O ⋙ forget₂ _ RingCat).obj X) :
     symmetricAlgebraTotalLift F D lam hcomm X (algebraMap _ _ r) = D.structureMap X r := by
-  rw [Algebra.algebraMap_eq_smul_one, symmetricAlgebraTotalLift_smul, map_one]
-  rfl
+  rw [Algebra.algebraMap_eq_smul_one, symmetricAlgebraTotalLift_smul]
+  exact congrArg _ (map_one ..)
 
 /-- `symmetricAlgebraTotalLift` sends a scalar `r` to `r • 1` in degree zero. -/
 theorem symmetricAlgebraTotalLift_algebraMap_incl (X : Cᵒᵖ)
     (r : (O ⋙ forget₂ _ RingCat).obj X) :
     symmetricAlgebraTotalLift F D lam hcomm X (algebraMap _ _ r) =
       D.incl 0 (r • D.one.eval X) := by
-  rw [symmetricAlgebraTotalLift_algebraMap, D.incl_smul, ← D.one_eq_incl]
-  rfl
+  rw [symmetricAlgebraTotalLift_algebraMap, D.incl_smul]
+  exact congrArg (r • ·) (D.one_eq_incl X)
 
 /-- `symmetricAlgebraTotalLift` sends degree `n` to degree `n`. -/
 theorem exists_incl_symmetricAlgebraTotalLift (X : Cᵒᵖ) (n : ℕ)

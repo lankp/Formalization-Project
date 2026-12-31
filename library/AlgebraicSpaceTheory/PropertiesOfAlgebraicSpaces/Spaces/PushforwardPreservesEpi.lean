@@ -18,7 +18,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
 public import Preliminaries.ModulesOnSites.Sites.Topos.AbelianPushforwardExact
 public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 public import Preliminaries.SitesAndSheaves.Topos.PushforwardEquality
 

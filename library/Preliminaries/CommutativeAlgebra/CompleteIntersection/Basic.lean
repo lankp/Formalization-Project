@@ -53,6 +53,21 @@ theorem IsGlobalCompleteIntersection.finiteType {A : Type*} [CommRing A] [Algebr
     exact Module.Finite.finiteType A
   · exact Algebra.FiniteType.of_surjective e.symm.toAlgHom e.symm.surjective
 
+private theorem exists_algEquiv_localizationAway_quotient_span_range_aux {k : Type*} [Field k]
+    {S : Type*} [CommRing S] [Algebra k S] {g : S} {n c : ℕ}
+    {QP : Algebra.Presentation k (Localization.Away g) (Unit ⊕ Fin n) (Unit ⊕ Fin c)}
+    {eσ : Unit ⊕ Fin c ≃ Fin (c + 1)}
+    {ren : MvPolynomial (Unit ⊕ Fin n) k ≃ₐ[k] MvPolynomial (Fin (n + 1)) k} :
+    Ideal.span (Set.range (fun i ↦ ren (QP.relation (eσ.symm i))))
+      = Ideal.map ren.toAlgHom.toRingHom (Ideal.span (Set.range QP.relation)) := by
+  classical
+  rw [Ideal.map_span]
+  congr 1
+  rw [show (fun i ↦ ren (QP.relation (eσ.symm i)))
+        = (fun x ↦ ren (QP.relation x)) ∘ eσ.symm from rfl, Set.range_comp,
+      eσ.symm.surjective.range_eq, Set.image_univ, ← Set.range_comp]
+  rfl
+
 /-- Inverting one element adds one variable and one relation to a presentation: if `S` is
 presented over `k` by `n` variables and `c` relations, `S ≃ₐ[k] k[x₁, …, xₙ]/(f₁, …, f_c)`, then
 for any `g ∈ S` the localization `S_g` is presented by `n + 1` variables and `c + 1` relations,
@@ -85,13 +100,8 @@ theorem exists_algEquiv_localizationAway_quotient_span_range
       (MvPolynomial (Unit ⊕ Fin n) k ⧸ Ideal.span (Set.range QP.relation)) :=
     Ideal.quotientEquivAlgOfEq k QP.span_range_relation_eq_ker.symm
   have hmap : Ideal.span (Set.range (fun i ↦ ren (QP.relation (eσ.symm i))))
-      = Ideal.map ren.toAlgHom.toRingHom (Ideal.span (Set.range QP.relation)) := by
-    rw [Ideal.map_span]
-    congr 1
-    rw [show (fun i ↦ ren (QP.relation (eσ.symm i)))
-          = (fun x ↦ ren (QP.relation x)) ∘ eσ.symm from rfl, Set.range_comp,
-        eσ.symm.surjective.range_eq, Set.image_univ, ← Set.range_comp]
-    rfl
+      = Ideal.map ren.toAlgHom.toRingHom (Ideal.span (Set.range QP.relation)) :=
+    exists_algEquiv_localizationAway_quotient_span_range_aux
   let s3 : (MvPolynomial (Unit ⊕ Fin n) k ⧸ Ideal.span (Set.range QP.relation)) ≃ₐ[k]
       (MvPolynomial (Fin (n + 1)) k ⧸
         Ideal.span (Set.range (fun i ↦ ren (QP.relation (eσ.symm i))))) :=

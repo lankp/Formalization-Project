@@ -38,8 +38,6 @@ subcategory (Stacks 0754).
 open CategoryTheory CategoryTheory.Limits
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

@@ -43,62 +43,12 @@ namespace AlgebraicGeometry
 
 section Transport
 
-/-- The two definitions of the depth of a local ring agree. -/
-private lemma localRingDepth_eq_depthSup (R : Type*) [CommRing R] [IsLocalRing R] :
-    localRingDepth R = Module.depthSup R (maximalIdeal R) R := by
-  unfold localRingDepth Module.depthSup
-  apply le_antisymm
-  · refine iSup_le fun s ↦ ?_
-    apply le_sSup
-    exact ⟨s.val, rfl, s.property⟩
-  · refine sSup_le fun n hn ↦ ?_
-    obtain ⟨rs, hlen, hmem, hreg⟩ := hn
-    rw [← hlen]
-    exact le_iSup_of_le ⟨rs, hmem, hreg⟩ le_rfl
-
 /-- A local ring is Cohen–Macaulay if and only if it is a maximal Cohen–Macaulay module over itself.
 -/
 private alias localCohenMacaulay_iff_maximal := isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay
 
-/-- A local ring has depth equal to its dimension if and only if it is a maximal Cohen–Macaulay
-module over itself. -/
-private lemma localCohenMacaulayPropForm_iff_maximal (R : Type*) [CommRing R]
-    [IsNoetherianRing R] [IsLocalRing R] :
-    IsCohenMacaulayLocalRingPropForm R ↔ Module.IsMaximalCohenMacaulay R R := by
-  change (localRingDepth R : WithBot ℕ∞) = ringKrullDim R ↔ _
-  rw [localRingDepth_eq_depthSup, ← depth_eq_depthSup_of_isLocalRing,
-    Module.IsMaximalCohenMacaulay]
-
-/-- The two definitions of Cohen–Macaulay local rings agree. -/
-private lemma isCohenMacaulayLocalRing_iff_propForm (R : Type*) [CommRing R]
-    [IsNoetherianRing R] [IsLocalRing R] :
-    IsCohenMacaulayLocalRing R ↔ IsCohenMacaulayLocalRingPropForm R :=
-  (localCohenMacaulay_iff_maximal R).trans (localCohenMacaulayPropForm_iff_maximal R).symm
-
-/-- For isomorphic local rings, one has depth equal to its dimension if and only if the other has.
--/
-private lemma propForm_ringEquiv_iff {A B : Type*} [CommRing A] [CommRing B]
-    [IsNoetherianRing A] [IsNoetherianRing B] [IsLocalRing A] [IsLocalRing B]
-    (e : A ≃+* B) :
-    IsCohenMacaulayLocalRingPropForm A ↔ IsCohenMacaulayLocalRingPropForm B :=
-  ((localCohenMacaulayPropForm_iff_maximal A).trans
-    (Module.isMaximalCohenMacaulay_self_iff_of_ringEquiv e)).trans
-      (localCohenMacaulayPropForm_iff_maximal B).symm
-
 /-- For isomorphic local rings, one is Cohen–Macaulay if and only if the other is. -/
 private alias localCohenMacaulay_ringEquiv := isCohenMacaulayLocalRing_iff_of_ringEquiv
-
-/-- A localization of a Noetherian ring at a prime `P` has depth equal to its dimension if and only
-if `Localization.AtPrime P` has. -/
-private lemma localPropForm_iff_of_isLocalizationAtPrime {R S : Type*} [CommRing R]
-    [CommRing S] (P : Ideal R) [P.IsPrime] [Algebra R S] [IsLocalRing S]
-    [IsLocalization.AtPrime S P] [IsNoetherianRing R] [IsNoetherianRing S] :
-    IsCohenMacaulayLocalRingPropForm S ↔
-      IsCohenMacaulayLocalRingPropForm (Localization.AtPrime P) := by
-  let e := IsLocalization.algEquiv P.primeCompl S (Localization.AtPrime P)
-  let : IsNoetherianRing (Localization.AtPrime P) :=
-    isNoetherianRing_of_ringEquiv S e.toRingEquiv
-  exact propForm_ringEquiv_iff e.toRingEquiv
 
 /-- The stalk at a point of a Noetherian affine open is Cohen–Macaulay if and only if the
 localization at the corresponding prime is. -/
@@ -106,13 +56,15 @@ private lemma stalk_iff_localization {X : Scheme.{u}} {U : X.Opens} (hU : IsAffi
     [IsNoetherianRing Γ(X, U)] (x : U) :
     (∃ h : IsNoetherianRing (X.presheaf.stalk x),
       @IsCohenMacaulayLocalRing (X.presheaf.stalk x) _ h _) ↔
-      IsCohenMacaulayLocalRingPropForm (Localization.AtPrime (hU.primeIdealOf x).asIdeal) := by
+      Module.IsMaximalCohenMacaulay (Localization.AtPrime (hU.primeIdealOf x).asIdeal)
+        (Localization.AtPrime (hU.primeIdealOf x).asIdeal) := by
   let P := (hU.primeIdealOf x).asIdeal
   let : IsLocalization.AtPrime (X.presheaf.stalk x) P := hU.isLocalization_stalk x
   have : IsNoetherianRing (X.presheaf.stalk x) :=
     IsLocalization.isNoetherianRing P.primeCompl _ inferInstance
-  rw [exists_prop_of_true this, isCohenMacaulayLocalRing_iff_propForm,
-    localPropForm_iff_of_isLocalizationAtPrime (R := Γ(X, U)) P]
+  rw [exists_prop_of_true this, localCohenMacaulay_iff_maximal]
+  exact Module.isMaximalCohenMacaulay_self_iff_of_ringEquiv
+    (IsLocalization.algEquiv P.primeCompl _ (Localization.AtPrime P)).toRingEquiv
 
 /-- The ring of sections of a Noetherian affine open is Cohen–Macaulay if and only if the stalks at
 its points are. -/
@@ -121,7 +73,8 @@ private lemma affine_sections_iff_stalks {X : Scheme.{u}} {U : X.Opens}
     IsCohenMacaulayRing Γ(X, U) ↔ ∀ x : U,
       ∃ h : IsNoetherianRing (X.presheaf.stalk x),
         @IsCohenMacaulayLocalRing (X.presheaf.stalk x) _ h _ := by
-  refine ⟨fun h x ↦ (stalk_iff_localization hU x).mpr (h _), fun h P hP ↦ ?_⟩
+  refine ⟨fun h x ↦ (stalk_iff_localization hU x).mpr ((isCohenMacaulayRing_iff _).1 h _),
+    fun h ↦ (isCohenMacaulayRing_iff _).2 fun P hP ↦ ?_⟩
   obtain ⟨x, hx⟩ : ∃ x : U, hU.primeIdealOf x = ⟨P, hP⟩ :=
     ⟨hU.isoSpec.inv ⟨P, hP⟩, congr($(hU.isoSpec.inv_hom_id).base ⟨P, hP⟩)⟩
   obtain rfl : (hU.primeIdealOf x).asIdeal = P := congrArg PrimeSpectrum.asIdeal hx

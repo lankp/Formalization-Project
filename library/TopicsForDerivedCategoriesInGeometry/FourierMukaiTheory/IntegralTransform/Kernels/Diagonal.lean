@@ -55,8 +55,8 @@ diagonal `Δ : Y → Y ×_S Y`,
   (Stacks 0D6D), `Δ ≫ p = 𝟙` and `L(𝟙)^* ≅ 𝟭`.
 * `DCAG.IntegralTransform.sectionPushIso`: `RΔ_* ⋙ Rq_* ≅ 𝟭`, from `R(Δ ≫ q)_* ≅ Rq_*RΔ_*`
   (Stacks 0D6E), `Δ ≫ q = 𝟙` and `R(𝟙)_* ≅ 𝟭`.
-* `DCAG.IntegralTransform.sectionStep₃`: third step: the unit law and pseudofunctoriality,
-  `Rq_*RΔ_*(𝒪_Y ⊗ LΔ^*Lp^*(-)) ≅ R(qΔ)_*L(pΔ)^* = 𝟭`.
+* `DCAG.IntegralTransform.pullPushTensorStructureIso`: third step: the unit law and
+  pseudofunctoriality, `Rq_*RΔ_*(𝒪_Y ⊗ LΔ^*Lp^*(-)) ≅ R(qΔ)_*L(pΔ)^* = 𝟭`.
 * `DCAG.IntegralTransform.sectionTrans`: the transform with kernel `RΔ_*𝒪_Y`, for a
   section `Δ : Y ⟶ W` of `p, q : W ⟶ Y`: the comparison `Rq_*(Lp^*(-) ⊗^L RΔ_*𝒪_Y) ⟶ 𝟭` on
   `D(𝒪_Y)`.
@@ -115,7 +115,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
@@ -203,7 +202,7 @@ theorem conjugateEquiv_sectionPullIso_hom :
   (pullPushData B S hS).conjugateEquiv_sectionPullIso_hom Δ q hq
 
 /-- First step: `Rq_*(Lp^*(-) ⊗ K) ≅ Rq_*(K ⊗ Lp^*(-))` for `K = RΔ_*𝒪_Y` (symmetry of `⊗^L`). -/
-def sectionStep₁ :
+def spanTransformPushIso :
     spanTransform p q ((push Δ).obj (structureObj Y)) ≅
       pull p ⋙ (tensor W).obj ((push Δ).obj (structureObj Y)) ⋙ push q :=
   Functor.isoWhiskerLeft (pull p) (Functor.isoWhiskerRight
@@ -211,7 +210,7 @@ def sectionStep₁ :
 
 /-- Second step: the projection map for `Δ` at `𝒪_Y`,
 `Rq_*(RΔ_*𝒪_Y ⊗ A) ⟶ Rq_*RΔ_*(𝒪_Y ⊗ LΔ^*A)` at `A = Lp^*E` (Stacks 08IN). -/
-def sectionStep₂ :
+def pullTensorPushToPushTensor :
     pull p ⋙ (tensor W).obj ((push Δ).obj (structureObj Y)) ⋙ push q ⟶
       pull p ⋙ (pull Δ ⋙ (tensor Y).obj (structureObj Y) ⋙ push Δ) ⋙ push q :=
   Functor.whiskerLeft (pull p)
@@ -219,13 +218,13 @@ def sectionStep₂ :
 
 /-- Third step: the unit law and pseudofunctoriality,
 `Rq_*RΔ_*(𝒪_Y ⊗ LΔ^*Lp^*(-)) ≅ R(qΔ)_*L(pΔ)^* = 𝟭`. -/
-def sectionStep₃ :
+def pullPushTensorStructureIso :
     pull p ⋙ (pull Δ ⋙ (tensor Y).obj (structureObj Y) ⋙ push Δ) ⋙ push q ≅ 𝟭 (D B S hS Y) :=
   sectionCompIso (tensorLeftUnitor Y) (sectionPushIso Δ q hq) (sectionPullIso Δ p hp)
 
-/-- The components of `sectionStep₃`. -/
+/-- The components of `pullPushTensorStructureIso`. -/
 theorem sectionStep₃_hom_app (E : D B S hS Y) :
-    (sectionStep₃ Δ p q hp hq).hom.app E =
+    (pullPushTensorStructureIso Δ p q hp hq).hom.app E =
       (push q).map ((push Δ).map ((tensorLeftUnitor Y).hom.app ((pull Δ).obj ((pull p).obj E)))) ≫
         (sectionPushIso Δ q hq).hom.app ((pull Δ).obj ((pull p).obj E)) ≫
           (sectionPullIso Δ p hp).hom.app E :=
@@ -234,20 +233,23 @@ theorem sectionStep₃_hom_app (E : D B S hS Y) :
 /-- **The transform with kernel `RΔ_*𝒪_Y`**, for a section `Δ : Y ⟶ W` of `p, q : W ⟶ Y`: the
 comparison `Rq_*(Lp^*(-) ⊗^L RΔ_*𝒪_Y) ⟶ 𝟭` on `D(𝒪_Y)`. -/
 def sectionTrans : spanTransform p q ((push Δ).obj (structureObj Y)) ⟶ 𝟭 (D B S hS Y) :=
-  (sectionStep₁ Δ p q).hom ≫ sectionStep₂ Δ p q ≫ (sectionStep₃ Δ p q hp hq).hom
+  (spanTransformPushIso Δ p q).hom ≫ pullTensorPushToPushTensor Δ p q ≫
+    (pullPushTensorStructureIso Δ p q hp hq).hom
 
 /-- The comparison for a section as the composite of its three steps. -/
 theorem sectionTrans_eq : sectionTrans Δ p q hp hq =
-    (sectionStep₁ Δ p q).hom ≫ sectionStep₂ Δ p q ≫ (sectionStep₃ Δ p q hp hq).hom :=
+    (spanTransformPushIso Δ p q).hom ≫ pullTensorPushToPushTensor Δ p q ≫
+    (pullPushTensorStructureIso Δ p q hp hq).hom :=
   rfl
 
-/-- The components of `sectionTrans`: the symmetry, the projection map and `sectionStep₃`. -/
+/-- The components of `sectionTrans`: the symmetry, the projection map and
+`pullPushTensorStructureIso`. -/
 theorem sectionTrans_app (E : D B S hS Y) :
     (sectionTrans Δ p q hp hq).app E =
       (push q).map (((tensorBraiding W).inv.app ((push Δ).obj (structureObj Y))).app
           ((pull p).obj E)) ≫
         (push q).map (smallEtaleProjectionFormulaMap B S hS Δ (structureObj Y)
-          ((pull p).obj E)) ≫ (sectionStep₃ Δ p q hp hq).hom.app E :=
+          ((pull p).obj E)) ≫ (pullPushTensorStructureIso Δ p q hp hq).hom.app E :=
   rfl
 
 /-- The comparison `sectionTrans` is invertible at every `E ∈ D_qc(Y)`, for `Δ` quasi-compact and
@@ -258,9 +260,9 @@ theorem isIso_sectionTrans_app (hqc : IsQuasiCompact B S hS Δ.hom)
     (hqs : IsQuasiSeparated B S hS Δ.hom) {E : D B S hS Y} (hE : Dqc Y E) :
     IsIso ((sectionTrans Δ p q hp hq).app E) := by
   have : IsIso (smallEtaleProjectionFormulaMap B S hS Δ (structureObj Y) ((pull p).obj E)) :=
-    isIso_smallEtaleProjectionFormulaMap B S hS _ hqc hqs _ (Dqc_structureObj Y) _
+    isIso_smallEtaleProjectionFormulaMap B S hS _ hqc hqs _ (dqc_structureObj Y) _
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ E hE)
-  have : IsIso ((sectionStep₂ Δ p q).app E) :=
+  have : IsIso ((pullTensorPushToPushTensor Δ p q).app E) :=
     inferInstanceAs (IsIso ((push q).map
       (smallEtaleProjectionFormulaMap B S hS Δ (structureObj Y) ((pull p).obj E))))
   rw [sectionTrans, NatTrans.comp_app, NatTrans.comp_app]
@@ -300,7 +302,7 @@ def diagKernelTransformIso (hf : IsProperHom f) :
 theorem transform_diagKernel_mem
     (hf : IsProperHom f) (E : D B S hS Y) (hE : Dqc Y E) :
     Dqc Y ((transformOver f f (diagKernel f)).obj E) :=
-  Dqc_of_iso ((diagKernelTransformIso f hf).app ⟨E, hE⟩).symm hE
+  dqc_of_iso ((diagKernelTransformIso f hf).app ⟨E, hE⟩).symm hE
 
 /-- **Lemma 2.25** (`lem:funct_on_kernel`), for the induced functor `D_qc(Y) ⥤ D_qc(Y)`:
 `Φ_{RΔ_*𝒪_Y}|_{D_qc} ≅ 𝟭`. -/

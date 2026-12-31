@@ -9,6 +9,7 @@ module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.SeparatedQuasiFiniteEtaleDescent
 public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Descent of a property along a covering sieve
@@ -127,8 +128,8 @@ end BigFppfOver
 
 /-! ### Descent of monomorphisms -/
 
-/-- Monomorphisms of schemes satisfy fppf descent. See also [EGA, IV 2.7.1] and [SGA, 3 IV 2.4
-(a)]. -/
+/-- Monomorphisms of schemes satisfy fppf descent. See also [EGA, IV 2.7.1]. -/
+@[sga "3 IV 2.4" "(a)"]
 theorem monomorphisms_descendsAlong_fppf :
     (MorphismProperty.monomorphisms Scheme.{u}).DescendsAlong
       (@Surjective ⊓ @Flat ⊓ @LocallyOfFinitePresentation) :=

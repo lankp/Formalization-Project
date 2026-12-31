@@ -110,8 +110,8 @@ theorem stalkAbFunctor_map_chain_d (x : ↥X) (n : ℕ) :
       ((stalkAbFunctor Osharp x).mapIso (eqToIso (K.chain_X ((n + 1 : ℕ) : ℤ)))).hom ≫
         (stalkAbFunctor Osharp x).map (K.dNat n) ≫
           ((stalkAbFunctor Osharp x).mapIso (eqToIso (K.chain_X ((n : ℕ) : ℤ)))).inv := by
-  rw [chain_d_eq_dNat, Functor.map_comp, Functor.map_comp]
-  rfl
+  rw [chain_d_eq_dNat]
+  exact (Functor.map_comp _ _ _).trans (congrArg (_ ≫ ·) (Functor.map_comp _ _ _))
 
 /-- The stalk of the chain complex in degree `n` is the term of the Koszul complex over the stalk
 ring. -/

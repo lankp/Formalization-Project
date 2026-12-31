@@ -160,35 +160,30 @@ The universal property of `AlgebraicGeometry.restrictionArrows` as an iterated f
 the two halves used below: a generalized point is *built* from a source, a target and an ambient
 arrow, and it is *determined* by them. -/
 
-/-- The generalized point of the arrow scheme of a restriction with prescribed source, target and
-underlying arrow of the ambient groupoid. -/
-def restrictionLift {U' T : Over S} (g : U' ⟶ H.objects) (s t : T ⟶ U')
-    (a : T ⟶ H.arrows) (hs : s ≫ g = a ≫ H.source) (ht : t ≫ g = a ≫ H.target) :
-    T ⟶ restrictionArrows H g :=
-  pullback.lift (pullback.lift t a ht) (pullback.lift a s hs.symm)
-    ((pullback.lift_snd _ _ _).trans (pullback.lift_fst _ _ _).symm)
-
-/-- The source of `DCAG.Groupoids.GroupoidScheme.restrictionLift` is the prescribed one. -/
+/-- The source of `AlgebraicGeometry.GroupoidScheme.restrictionArrowsLift` is the prescribed one. -/
 private theorem restrictionLift_source {U' T : Over S} (g : U' ⟶ H.objects) (s t : T ⟶ U')
     (a : T ⟶ H.arrows) (hs : s ≫ g = a ≫ H.source) (ht : t ≫ g = a ≫ H.target) :
-    restrictionLift g s t a hs ht ≫ restrictionSource H g = s :=
+    AlgebraicGeometry.GroupoidScheme.restrictionArrowsLift g s t a hs ht ≫
+      restrictionSource H g = s :=
   (Category.assoc _ _ _).symm.trans
     ((congrArg (· ≫ pullback.snd H.source g) (pullback.lift_snd _ _ _)).trans
       (pullback.lift_snd _ _ _))
 
-/-- The target of `DCAG.Groupoids.GroupoidScheme.restrictionLift` is the prescribed one. -/
+/-- The target of `AlgebraicGeometry.GroupoidScheme.restrictionArrowsLift` is the prescribed one. -/
 private theorem restrictionLift_target {U' T : Over S} (g : U' ⟶ H.objects) (s t : T ⟶ U')
     (a : T ⟶ H.arrows) (hs : s ≫ g = a ≫ H.source) (ht : t ≫ g = a ≫ H.target) :
-    restrictionLift g s t a hs ht ≫ restrictionTarget H g = t :=
+    AlgebraicGeometry.GroupoidScheme.restrictionArrowsLift g s t a hs ht ≫
+      restrictionTarget H g = t :=
   (Category.assoc _ _ _).symm.trans
     ((congrArg (· ≫ pullback.fst g H.target) (pullback.lift_fst _ _ _)).trans
       (pullback.lift_fst _ _ _))
 
-/-- The underlying ambient arrow of `DCAG.Groupoids.GroupoidScheme.restrictionLift` is the
+/-- The underlying ambient arrow of `AlgebraicGeometry.GroupoidScheme.restrictionArrowsLift` is the
 prescribed one. -/
 private theorem restrictionLift_arrow {U' T : Over S} (g : U' ⟶ H.objects) (s t : T ⟶ U')
     (a : T ⟶ H.arrows) (hs : s ≫ g = a ≫ H.source) (ht : t ≫ g = a ≫ H.target) :
-    restrictionLift g s t a hs ht ≫ restrictionArrowsToArrows H g = a :=
+    AlgebraicGeometry.GroupoidScheme.restrictionArrowsLift g s t a hs ht ≫
+      restrictionArrowsToArrows H g = a :=
   (Category.assoc _ _ _).symm.trans
     ((congrArg (· ≫ pullback.snd g H.target) (pullback.lift_fst _ _ _)).trans
       (pullback.lift_snd _ _ _))
@@ -248,8 +243,7 @@ transport along the equality of object schemes. -/
 private theorem restriction_mapObjects_left {U' : Over S} (g : U' ⟶ H.objects)
     (R : AlgebraicGeometry.GroupoidScheme.Restriction H g) :
     R.hom.mapObjects.left = (eqToHom R.objects_eq).left ≫ g.left := by
-  rw [R.mapObjects_eq]
-  rfl
+  rw [R.mapObjects_eq, Over.comp_left]
 
 /-- The morphism to the ambient arrow scheme of an arbitrary groupoid scheme realizing a
 restriction along an open immersion is an open immersion. -/
@@ -321,8 +315,7 @@ private theorem isFiniteLocallyFree_openFiniteSubgroupoid {a : P.subgroupoid.arr
     IsFiniteLocallyFree a.left := by
   have hopen := P.arrows_open
   have heq : a.left = P.inclusion.mapArrows.left ≫ b.left ≫ (eqToHom P.objects_eq.symm).left := by
-    rw [hab]
-    rfl
+    rw [hab, Over.comp_left, Over.comp_left]
   refine (isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation _).mpr
     ⟨hfin, ?_, ?_⟩ <;> rw [heq] <;> infer_instance
 
@@ -390,6 +383,49 @@ private theorem invariantOpen_identity_comp :
     ← (restrictInvariantOpenHom P.subgroupoid V hV).map_identity, Category.assoc,
     ← P.inclusion.map_identity, ← Category.assoc]
 
+private theorem invariantOpen_compose_comp_aux {S : Scheme} {H : GroupoidScheme S}
+    {P : H.OpenFiniteSubgroupoid} {V : P.subgroupoid.objects.left.Opens}
+    (hV : IsInvariantOpen P.subgroupoid V) {T : Over S}
+    {f g : T ⟶ (restrictInvariantOpen P.subgroupoid V hV).arrows}
+    (w : f ≫ (restrictInvariantOpen P.subgroupoid V hV).source =
+      g ≫ (restrictInvariantOpen P.subgroupoid V hV).target)
+    (w' : (f ≫ invariantOpenToArrows P V hV) ≫ H.source =
+      (g ≫ invariantOpenToArrows P V hV) ≫ H.target)
+    (hk : ∀ k : T ⟶ (restrictInvariantOpen P.subgroupoid V hV).arrows,
+      k ≫ invariantOpenToArrows P V hV =
+      (k ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫ P.inclusion.mapArrows)
+    (hfa : f ≫ invariantOpenToArrows P V hV =
+      (f ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫ P.inclusion.mapArrows)
+    (hga : g ≫ invariantOpenToArrows P V hV =
+      (g ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫ P.inclusion.mapArrows)
+    (hw₁ : (f ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫
+      P.subgroupoid.source =
+      (g ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫
+      P.subgroupoid.target) :
+    (restrictInvariantOpen P.subgroupoid V hV).compose f g w ≫ invariantOpenToArrows P V hV =
+      H.compose (f ≫ invariantOpenToArrows P V hV) (g ≫ invariantOpenToArrows P V hV) w' := by
+  have hw₂ : ((f ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫
+      P.inclusion.mapArrows) ≫ H.source =
+        ((g ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫
+          P.inclusion.mapArrows) ≫ H.target := by
+    rw [← hfa, ← hga]
+    exact w'
+  calc (restrictInvariantOpen P.subgroupoid V hV).compose f g w ≫ invariantOpenToArrows P V hV
+      = ((restrictInvariantOpen P.subgroupoid V hV).compose f g w ≫
+          (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫ P.inclusion.mapArrows :=
+        hk _
+    _ = P.subgroupoid.compose (f ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows)
+          (g ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) hw₁ ≫
+          P.inclusion.mapArrows := by
+        rw [(restrictInvariantOpenHom P.subgroupoid V hV).map_comp T f g w hw₁]
+    _ = H.compose ((f ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫
+          P.inclusion.mapArrows)
+          ((g ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫
+            P.inclusion.mapArrows) hw₂ :=
+        P.inclusion.map_comp T _ _ hw₁ hw₂
+    _ = H.compose (f ≫ invariantOpenToArrows P V hV) (g ≫ invariantOpenToArrows P V hV) w' :=
+        compose_congr H hfa.symm hga.symm hw₂ w'
+
 /-- The morphism to the ambient arrow scheme takes composites of composable generalized arrows of
 the restricted subgroupoid to composites. -/
 private theorem invariantOpen_compose_comp {T : Over S}
@@ -414,27 +450,7 @@ private theorem invariantOpen_compose_comp {T : Over S}
       (restrictInvariantOpenHom P.subgroupoid V hV).map_source,
       (restrictInvariantOpenHom P.subgroupoid V hV).map_target, ← Category.assoc,
       ← Category.assoc, w]
-  have hw₂ : ((f ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫
-      P.inclusion.mapArrows) ≫ H.source =
-        ((g ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫
-          P.inclusion.mapArrows) ≫ H.target := by
-    rw [← hfa, ← hga]
-    exact w'
-  calc (restrictInvariantOpen P.subgroupoid V hV).compose f g w ≫ invariantOpenToArrows P V hV
-      = ((restrictInvariantOpen P.subgroupoid V hV).compose f g w ≫
-          (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫ P.inclusion.mapArrows :=
-        hk _
-    _ = P.subgroupoid.compose (f ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows)
-          (g ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) hw₁ ≫
-          P.inclusion.mapArrows := by
-        rw [(restrictInvariantOpenHom P.subgroupoid V hV).map_comp T f g w hw₁]
-    _ = H.compose ((f ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫
-          P.inclusion.mapArrows)
-          ((g ≫ (restrictInvariantOpenHom P.subgroupoid V hV).mapArrows) ≫
-            P.inclusion.mapArrows) hw₂ :=
-        P.inclusion.map_comp T _ _ hw₁ hw₂
-    _ = H.compose (f ≫ invariantOpenToArrows P V hV) (g ≫ invariantOpenToArrows P V hV) w' :=
-        compose_congr H hfa.symm hga.symm hw₂ w'
+  exact invariantOpen_compose_comp_aux hV w w' hk hfa hga hw₁
 
 /-- The source morphism of the restriction of an open finite subgroupoid to an invariant open is
 finite: it is the restriction of a finite morphism to an open of its target, and being finite is
@@ -473,7 +489,7 @@ of the ambient groupoid along the invariant open: the generalized point of the a
 the restriction with the prescribed source, target and ambient arrow. -/
 def invariantOpenMapArrows :
     (restrictInvariantOpen P.subgroupoid V hV).arrows ⟶ R.groupoid.arrows :=
-  restrictionLift (invariantOpenToObjects P V hV)
+  AlgebraicGeometry.GroupoidScheme.restrictionArrowsLift (invariantOpenToObjects P V hV)
       (restrictInvariantOpen P.subgroupoid V hV).source
       (restrictInvariantOpen P.subgroupoid V hV).target (invariantOpenToArrows P V hV)
       (invariantOpen_source_comp P V hV) (invariantOpen_target_comp P V hV) ≫
@@ -536,6 +552,100 @@ theorem invariantOpen_map_identity :
       rw [Category.assoc, invariantOpenMapArrows_arrow, invariantOpen_identity_comp]
     rw [hL, hR]
 
+private theorem invariantOpen_map_comp_aux1 {S : Scheme} {H : GroupoidScheme S}
+    {P : H.OpenFiniteSubgroupoid} {V : P.subgroupoid.objects.left.Opens}
+    (hV : IsInvariantOpen P.subgroupoid V)
+    {R : GroupoidScheme.Restriction H (invariantOpenToObjects P V hV)} {T : Over S}
+    {f g : T ⟶ (restrictInvariantOpen P.subgroupoid V hV).arrows}
+    (w : f ≫ (restrictInvariantOpen P.subgroupoid V hV).source =
+      g ≫ (restrictInvariantOpen P.subgroupoid V hV).target)
+    (w' : (f ≫ invariantOpenMapArrows P V hV R) ≫ R.groupoid.source =
+      (g ≫ invariantOpenMapArrows P V hV R) ≫ R.groupoid.target) :
+    ((restrictInvariantOpen P.subgroupoid V hV).compose f g w ≫
+          invariantOpenMapArrows P V hV R) ≫
+        R.groupoid.source =
+      R.groupoid.compose (f ≫ invariantOpenMapArrows P V hV R)
+          (g ≫ invariantOpenMapArrows P V hV R) w' ≫
+        R.groupoid.source := by
+  have hL : ((restrictInvariantOpen P.subgroupoid V hV).compose f g w ≫
+      invariantOpenMapArrows P V hV R) ≫ R.groupoid.source =
+      g ≫ (restrictInvariantOpen P.subgroupoid V hV).source ≫
+        eqToHom R.objects_eq.symm := by
+    rw [Category.assoc, invariantOpenMapArrows_source, ← Category.assoc,
+      compose_comp_source, Category.assoc]
+  have hR : (R.groupoid.compose (f ≫ invariantOpenMapArrows P V hV R)
+      (g ≫ invariantOpenMapArrows P V hV R) w') ≫ R.groupoid.source =
+      g ≫ (restrictInvariantOpen P.subgroupoid V hV).source ≫
+        eqToHom R.objects_eq.symm := by
+    rw [compose_comp_source R.groupoid, Category.assoc, invariantOpenMapArrows_source]
+  rw [hL, hR]
+
+private theorem invariantOpen_map_comp_aux2 {S : Scheme} {H : GroupoidScheme S}
+    {P : H.OpenFiniteSubgroupoid} {V : P.subgroupoid.objects.left.Opens}
+    (hV : IsInvariantOpen P.subgroupoid V)
+    {R : GroupoidScheme.Restriction H (invariantOpenToObjects P V hV)} {T : Over S}
+    {f g : T ⟶ (restrictInvariantOpen P.subgroupoid V hV).arrows}
+    (w : f ≫ (restrictInvariantOpen P.subgroupoid V hV).source =
+      g ≫ (restrictInvariantOpen P.subgroupoid V hV).target)
+    (w' : (f ≫ invariantOpenMapArrows P V hV R) ≫ R.groupoid.source =
+      (g ≫ invariantOpenMapArrows P V hV R) ≫ R.groupoid.target) :
+    ((restrictInvariantOpen P.subgroupoid V hV).compose f g w ≫
+          invariantOpenMapArrows P V hV R) ≫
+        R.groupoid.target =
+      R.groupoid.compose (f ≫ invariantOpenMapArrows P V hV R)
+          (g ≫ invariantOpenMapArrows P V hV R) w' ≫
+        R.groupoid.target := by
+  have hL : ((restrictInvariantOpen P.subgroupoid V hV).compose f g w ≫
+      invariantOpenMapArrows P V hV R) ≫ R.groupoid.target =
+      f ≫ (restrictInvariantOpen P.subgroupoid V hV).target ≫
+        eqToHom R.objects_eq.symm := by
+    rw [Category.assoc, invariantOpenMapArrows_target, ← Category.assoc,
+      compose_comp_target, Category.assoc]
+  have hR : (R.groupoid.compose (f ≫ invariantOpenMapArrows P V hV R)
+      (g ≫ invariantOpenMapArrows P V hV R) w') ≫ R.groupoid.target =
+      f ≫ (restrictInvariantOpen P.subgroupoid V hV).target ≫
+        eqToHom R.objects_eq.symm := by
+    rw [compose_comp_target R.groupoid, Category.assoc, invariantOpenMapArrows_target]
+  rw [hL, hR]
+
+private theorem invariantOpen_map_comp_aux3 {S : Scheme} {H : GroupoidScheme S}
+    {P : H.OpenFiniteSubgroupoid} {V : P.subgroupoid.objects.left.Opens}
+    (hV : IsInvariantOpen P.subgroupoid V)
+    {R : GroupoidScheme.Restriction H (invariantOpenToObjects P V hV)} {T : Over S}
+    {f g : T ⟶ (restrictInvariantOpen P.subgroupoid V hV).arrows}
+    (w : f ≫ (restrictInvariantOpen P.subgroupoid V hV).source =
+      g ≫ (restrictInvariantOpen P.subgroupoid V hV).target)
+    (w' : (f ≫ invariantOpenMapArrows P V hV R) ≫ R.groupoid.source =
+      (g ≫ invariantOpenMapArrows P V hV R) ≫ R.groupoid.target)
+    (e1 : f ≫ invariantOpenToArrows P V hV =
+      (f ≫ invariantOpenMapArrows P V hV R) ≫ R.hom.mapArrows)
+    (e2 : g ≫ invariantOpenToArrows P V hV =
+      (g ≫ invariantOpenMapArrows P V hV R) ≫ R.hom.mapArrows)
+    (hw₃ : ((f ≫ invariantOpenMapArrows P V hV R) ≫ R.hom.mapArrows) ≫ H.source =
+      ((g ≫ invariantOpenMapArrows P V hV R) ≫ R.hom.mapArrows) ≫ H.target)
+    (hw₂ : (f ≫ invariantOpenToArrows P V hV) ≫ H.source =
+      (g ≫ invariantOpenToArrows P V hV) ≫ H.target) :
+    ((restrictInvariantOpen P.subgroupoid V hV).compose f g w ≫
+          invariantOpenMapArrows P V hV R) ≫
+        R.hom.mapArrows =
+      R.groupoid.compose (f ≫ invariantOpenMapArrows P V hV R)
+          (g ≫ invariantOpenMapArrows P V hV R) w' ≫
+        R.hom.mapArrows := by
+  have hL : ((restrictInvariantOpen P.subgroupoid V hV).compose f g w ≫
+      invariantOpenMapArrows P V hV R) ≫ R.hom.mapArrows =
+      H.compose (f ≫ invariantOpenToArrows P V hV) (g ≫ invariantOpenToArrows P V hV)
+        hw₂ := by
+    rw [Category.assoc, invariantOpenMapArrows_arrow,
+      invariantOpen_compose_comp P V hV f g w hw₂]
+  have hR : (R.groupoid.compose (f ≫ invariantOpenMapArrows P V hV R)
+      (g ≫ invariantOpenMapArrows P V hV R) w') ≫ R.hom.mapArrows =
+      H.compose (f ≫ invariantOpenToArrows P V hV) (g ≫ invariantOpenToArrows P V hV)
+        hw₂ := by
+    rw [R.hom.map_comp T (f ≫ invariantOpenMapArrows P V hV R)
+      (g ≫ invariantOpenMapArrows P V hV R) w' hw₃]
+    exact compose_congr H e1.symm e2.symm hw₃ hw₂
+  rw [hL, hR]
+
 /-- The composition axiom for the inclusion of the restricted subgroupoid. -/
 theorem invariantOpen_map_comp (T : Over S)
     (f g : T ⟶ (restrictInvariantOpen P.subgroupoid V hV).arrows)
@@ -564,44 +674,9 @@ theorem invariantOpen_map_comp (T : Over S)
     rw [e1, e2]
     exact hw₃
   refine restriction_hom_ext' (invariantOpenToObjects P V hV) R _ _ ?_ ?_ ?_
-  · have hL : ((restrictInvariantOpen P.subgroupoid V hV).compose f g w ≫
-        invariantOpenMapArrows P V hV R) ≫ R.groupoid.source =
-        g ≫ (restrictInvariantOpen P.subgroupoid V hV).source ≫
-          eqToHom R.objects_eq.symm := by
-      rw [Category.assoc, invariantOpenMapArrows_source, ← Category.assoc,
-        compose_comp_source, Category.assoc]
-    have hR : (R.groupoid.compose (f ≫ invariantOpenMapArrows P V hV R)
-        (g ≫ invariantOpenMapArrows P V hV R) w') ≫ R.groupoid.source =
-        g ≫ (restrictInvariantOpen P.subgroupoid V hV).source ≫
-          eqToHom R.objects_eq.symm := by
-      rw [compose_comp_source R.groupoid, Category.assoc, invariantOpenMapArrows_source]
-    rw [hL, hR]
-  · have hL : ((restrictInvariantOpen P.subgroupoid V hV).compose f g w ≫
-        invariantOpenMapArrows P V hV R) ≫ R.groupoid.target =
-        f ≫ (restrictInvariantOpen P.subgroupoid V hV).target ≫
-          eqToHom R.objects_eq.symm := by
-      rw [Category.assoc, invariantOpenMapArrows_target, ← Category.assoc,
-        compose_comp_target, Category.assoc]
-    have hR : (R.groupoid.compose (f ≫ invariantOpenMapArrows P V hV R)
-        (g ≫ invariantOpenMapArrows P V hV R) w') ≫ R.groupoid.target =
-        f ≫ (restrictInvariantOpen P.subgroupoid V hV).target ≫
-          eqToHom R.objects_eq.symm := by
-      rw [compose_comp_target R.groupoid, Category.assoc, invariantOpenMapArrows_target]
-    rw [hL, hR]
-  · have hL : ((restrictInvariantOpen P.subgroupoid V hV).compose f g w ≫
-        invariantOpenMapArrows P V hV R) ≫ R.hom.mapArrows =
-        H.compose (f ≫ invariantOpenToArrows P V hV) (g ≫ invariantOpenToArrows P V hV)
-          hw₂ := by
-      rw [Category.assoc, invariantOpenMapArrows_arrow,
-        invariantOpen_compose_comp P V hV f g w hw₂]
-    have hR : (R.groupoid.compose (f ≫ invariantOpenMapArrows P V hV R)
-        (g ≫ invariantOpenMapArrows P V hV R) w') ≫ R.hom.mapArrows =
-        H.compose (f ≫ invariantOpenToArrows P V hV) (g ≫ invariantOpenToArrows P V hV)
-          hw₂ := by
-      rw [R.hom.map_comp T (f ≫ invariantOpenMapArrows P V hV R)
-        (g ≫ invariantOpenMapArrows P V hV R) w' hw₃]
-      exact compose_congr H e1.symm e2.symm hw₃ hw₂
-    rw [hL, hR]
+  · exact invariantOpen_map_comp_aux1 hV w w'
+  · exact invariantOpen_map_comp_aux2 hV w w'
+  · exact invariantOpen_map_comp_aux3 hV w w' e1 e2 hw₃ hw₂
 
 /-- The inclusion of the restricted subgroupoid into the restriction of the ambient groupoid
 along the invariant open. -/
@@ -663,6 +738,83 @@ private theorem etale_residueFieldMap_invariantOpenToObjects {G : GroupoidScheme
       exact hiso
     exact IsIso.comp_isIso' h1 inferInstance
 
+private theorem exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid_aux1 {S : Scheme}
+    {G : GroupoidScheme S} [IsAffine G.objects.left] {U' : Over S} {g : U' ⟶ G.objects}
+    {R' : AlgebraicGeometry.GroupoidScheme.Restriction G g} {P : OpenFiniteSubgroupoid R'.groupoid}
+    {x : R'.groupoid.objects.left} [IsFiniteLocallyFree (Over.Hom.left P.subgroupoid.source)]
+    [IsFiniteLocallyFree (Over.Hom.left P.subgroupoid.target)]
+    [IsSeparated (P.inclusion.mapObjects ≫ R'.hom.mapObjects).left]
+    [LocallyOfFiniteType (Over.Hom.left (P.inclusion.mapObjects ≫ R'.hom.mapObjects))]
+    [LocallyQuasiFinite (Over.Hom.left (P.inclusion.mapObjects ≫ R'.hom.mapObjects))]
+    (hpointMap : P.inclusion.mapObjects.left.base
+      ((eqToHom P.objects_eq.symm).left.base x) = x) [IsFinite P.subgroupoid.source.left] :
+    ∃ (V : P.subgroupoid.objects.left.Opens) (hV : IsInvariantOpen P.subgroupoid V) (w :
+      ↥(restrictInvariantOpen P.subgroupoid V hV).objects.left),
+      IsAffineOpen V ∧ (Over.Hom.left (invariantOpenToObjects P V hV)) w = x := by
+  have horbit : (P.subgroupoid.target.left.base ''
+      (P.subgroupoid.source.left.base ⁻¹'
+        {(eqToHom P.objects_eq.symm).left.base x})).Finite :=
+    (P.subgroupoid.source.left.finite_preimage_singleton _).image _
+  obtain ⟨W, hWaff, hWsub⟩ := exists_isAffineOpen_containing_finite_of_locallyQuasiFinite
+    (P.inclusion.mapObjects ≫ R'.hom.mapObjects).left horbit
+  -- Stacks 03JE produces the invariant affine open
+  obtain ⟨V, hVinv, hVaff, hVu⟩ :=
+    AlgebraicGeometry.GroupoidScheme.exists_isInvariantOpen_isAffineOpen_mem
+      P.subgroupoid ((eqToHom P.objects_eq.symm).left.base x) ⟨W, hWaff, hWsub⟩
+  obtain ⟨w, hw⟩ : ∃ w,
+      (restrictInvariantOpenHom P.subgroupoid V hVinv).mapObjects.left.base w =
+        (eqToHom P.objects_eq.symm).left.base x :=
+    Scheme.Hom.mem_opensRange.mp (by
+      rw [opensRange_restrictInvariantOpenHom_mapObjects P.subgroupoid V hVinv]
+      exact hVu)
+  refine ⟨V, hVinv, w, hVaff, ?_⟩
+  have h := congrArg
+    (fun k : (restrictInvariantOpen P.subgroupoid V hVinv).objects ⟶ R'.groupoid.objects =>
+      k.left.base w)
+    (show invariantOpenToObjects P V hVinv =
+      (restrictInvariantOpenHom P.subgroupoid V hVinv).mapObjects ≫
+        P.inclusion.mapObjects from rfl)
+  simp only [Over.comp_left, Scheme.Hom.comp_apply] at h
+  rw [h, hw, hpointMap]
+
+private theorem exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid_aux2 {S : Scheme}
+    {G : GroupoidScheme S} [IsAffine G.objects.left] {U' : Over S} {g : U' ⟶ G.objects}
+    [IsSeparated (Over.Hom.left g)] [Etale (Over.Hom.left g)]
+    {R' : AlgebraicGeometry.GroupoidScheme.Restriction G g} {P : OpenFiniteSubgroupoid R'.groupoid}
+    {x : R'.groupoid.objects.left} [Flat R'.groupoid.source.left]
+    [LocallyOfFinitePresentation R'.groupoid.source.left] [Flat R'.groupoid.target.left]
+    [LocallyOfFinitePresentation R'.groupoid.target.left] :
+    ∃ (V : P.subgroupoid.objects.left.Opens) (hV : IsInvariantOpen P.subgroupoid V) (w :
+      ↥(restrictInvariantOpen P.subgroupoid V hV).objects.left),
+      IsAffineOpen V ∧ (Over.Hom.left (invariantOpenToObjects P V hV)) w = x := by
+  have hQsource := isFiniteLocallyFree_openFiniteSubgroupoid_source P
+  have hQtarget := isFiniteLocallyFree_openFiniteSubgroupoid_target P
+  -- the morphism from the object scheme of the subgroupoid to `U` is separated étale
+  have hmoSep : IsSeparated R'.hom.mapObjects.left := by
+    rw [restriction_mapObjects_left]
+    infer_instance
+  have hmoEt : Etale R'.hom.mapObjects.left := by
+    rw [restriction_mapObjects_left]
+    infer_instance
+  have hisoIncl : IsIso P.inclusion.mapObjects.left :=
+    isIso_openFiniteSubgroupoid_mapObjects P
+  have hqSep : IsSeparated (P.inclusion.mapObjects ≫ R'.hom.mapObjects).left := by
+    rw [Over.comp_left]
+    infer_instance
+  have hqEt : Etale (P.inclusion.mapObjects ≫ R'.hom.mapObjects).left := by
+    rw [Over.comp_left]
+    infer_instance
+  obtain ⟨hqLft, hqLqf⟩ := locallyQuasiFinite_of_etale
+    (P.inclusion.mapObjects ≫ R'.hom.mapObjects).left
+  -- the given point read on the object scheme of the subgroupoid
+  have hpointMap : P.inclusion.mapObjects.left.base
+      ((eqToHom P.objects_eq.symm).left.base x) = x := by
+    rw [P.mapObjects_eq]
+    exact over_eqToHom_apply_symm P.objects_eq x
+  -- its orbit under the subgroupoid is finite, and lies in an affine open by Stacks 07S0
+  have hQfin : IsFinite P.subgroupoid.source.left := P.source_finite
+  exact exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid_aux1 hpointMap
+
 /-- **The construction common to the proofs of Stacks 04RZ and Stacks 04S0.**  Let `R` be a
 groupoid scheme with affine object scheme whose source and target are flat and locally of finite
 presentation, let `g : U' ⟶ U` be a separated étale morphism to its object scheme, let `R'`
@@ -713,57 +865,7 @@ theorem exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid
   have hLfpTarget : LocallyOfFinitePresentation R'.groupoid.target.left :=
     AlgebraicGeometry.restriction_target_mem G g R' @LocallyOfFinitePresentation hcompLfp
   -- hence the source and target of the subgroupoid are finite locally free, by Stacks 02KB
-  have hQsource := isFiniteLocallyFree_openFiniteSubgroupoid_source P
-  have hQtarget := isFiniteLocallyFree_openFiniteSubgroupoid_target P
-  -- the morphism from the object scheme of the subgroupoid to `U` is separated étale
-  have hmoSep : IsSeparated R'.hom.mapObjects.left := by
-    rw [restriction_mapObjects_left]
-    infer_instance
-  have hmoEt : Etale R'.hom.mapObjects.left := by
-    rw [restriction_mapObjects_left]
-    infer_instance
-  have hisoIncl : IsIso P.inclusion.mapObjects.left :=
-    isIso_openFiniteSubgroupoid_mapObjects P
-  have hqSep : IsSeparated (P.inclusion.mapObjects ≫ R'.hom.mapObjects).left := by
-    rw [Over.comp_left]
-    infer_instance
-  have hqEt : Etale (P.inclusion.mapObjects ≫ R'.hom.mapObjects).left := by
-    rw [Over.comp_left]
-    infer_instance
-  obtain ⟨hqLft, hqLqf⟩ := locallyQuasiFinite_of_etale
-    (P.inclusion.mapObjects ≫ R'.hom.mapObjects).left
-  -- the given point read on the object scheme of the subgroupoid
-  have hpointMap : P.inclusion.mapObjects.left.base
-      ((eqToHom P.objects_eq.symm).left.base x) = x := by
-    rw [P.mapObjects_eq]
-    exact over_eqToHom_apply_symm P.objects_eq x
-  -- its orbit under the subgroupoid is finite, and lies in an affine open by Stacks 07S0
-  have hQfin : IsFinite P.subgroupoid.source.left := P.source_finite
-  have horbit : (P.subgroupoid.target.left.base ''
-      (P.subgroupoid.source.left.base ⁻¹'
-        {(eqToHom P.objects_eq.symm).left.base x})).Finite :=
-    (P.subgroupoid.source.left.finite_preimage_singleton _).image _
-  obtain ⟨W, hWaff, hWsub⟩ := exists_isAffineOpen_containing_finite_of_locallyQuasiFinite
-    (P.inclusion.mapObjects ≫ R'.hom.mapObjects).left horbit
-  -- Stacks 03JE produces the invariant affine open
-  obtain ⟨V, hVinv, hVaff, hVu⟩ :=
-    AlgebraicGeometry.GroupoidScheme.exists_isInvariantOpen_isAffineOpen_mem
-      P.subgroupoid ((eqToHom P.objects_eq.symm).left.base x) ⟨W, hWaff, hWsub⟩
-  obtain ⟨w, hw⟩ : ∃ w,
-      (restrictInvariantOpenHom P.subgroupoid V hVinv).mapObjects.left.base w =
-        (eqToHom P.objects_eq.symm).left.base x :=
-    Scheme.Hom.mem_opensRange.mp (by
-      rw [opensRange_restrictInvariantOpenHom_mapObjects P.subgroupoid V hVinv]
-      exact hVu)
-  refine ⟨V, hVinv, w, hVaff, ?_⟩
-  have h := congrArg
-    (fun k : (restrictInvariantOpen P.subgroupoid V hVinv).objects ⟶ R'.groupoid.objects =>
-      k.left.base w)
-    (show invariantOpenToObjects P V hVinv =
-      (restrictInvariantOpenHom P.subgroupoid V hVinv).mapObjects ≫
-        P.inclusion.mapObjects from rfl)
-  simp only [Over.comp_left, Scheme.Hom.comp_apply] at h
-  rw [h, hw, hpointMap]
+  exact exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid_aux2
 
 /-! ### Stacks 04S0 -/
 

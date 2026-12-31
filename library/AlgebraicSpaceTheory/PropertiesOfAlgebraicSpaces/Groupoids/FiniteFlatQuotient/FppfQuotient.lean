@@ -310,6 +310,58 @@ private theorem iSup_invariantAffineIndex {S : Scheme.{u}} (G : GroupoidScheme S
   exact iSup_le fun x ↦ le_iSup (fun i : invariantAffineIndex G ↦ (i : G.objects.left.Opens))
     ⟨⟨V x, hVaff x⟩, hVinv x⟩
 
+private theorem exists_schemeQuotient_aux {B : BigFppfSite.{u}} {S : Scheme.{u}}
+    (hS : B.Contains S) {G : GroupoidScheme S} [IsFiniteLocallyFree (Over.Hom.left G.source)]
+    [IsEquivalenceRelation G.target G.source] (hU : B.Contains G.objects.left)
+    [Nonempty (invariantAffineIndex G)]
+    (hι : Cardinal.mk (invariantAffineIndex G) ≤ G.objects.left.size)
+    {V X : invariantAffineIndex G → BigFppfOver B S hS}
+    {v : (i : invariantAffineIndex G) → V i ⟶ objectsSite B S hS G hU}
+    {c : (i : invariantAffineIndex G) → V i ⟶ X i} {f : (i : invariantAffineIndex G) →
+      yoneda.obj (X i) ⟶
+        (quotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
+            (groupoidPreRelation G)).obj} (hX : ∀ (i : invariantAffineIndex G),
+      ((BigFppfOver.toScheme B S hS).obj (X i)).size ≤ G.objects.left.size)
+    [hflf : ∀ (i : invariantAffineIndex G),
+      IsFiniteLocallyFree (Over.Hom.left ((Over.post B.inclusion).map (c i)))]
+    [hsurj : ∀ (i : invariantAffineIndex G),
+      Surjective (Over.Hom.left ((Over.post B.inclusion).map (c i)))]
+    (hsq : ∀ (i : invariantAffineIndex G),
+      IsPullback (yoneda.map (c i)) (yoneda.map (v i)) (f i) (yonedaToQuotientSheaf B S hS G hU))
+    {Y : BigFppfOver B S hS}
+    {e : (quotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
+          (groupoidPreRelation G)).obj ≅
+      yoneda.obj Y} {g : (i : invariantAffineIndex G) → X i ⟶ Y}
+    (hfg : ∀ (i : invariantAffineIndex G), f i ≫ e.hom = yoneda.map (g i))
+    [∀ (i : invariantAffineIndex G), IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (g i))]
+    (hgcov : ∀ (y : ↥((BigFppfOver.toScheme B S hS).obj Y)),
+      ∃ (i : invariantAffineIndex G), y ∈ Set.range ⇑((BigFppfOver.toScheme B S hS).map (g i))) :
+    ∃ (M : Over S) (p : G.objects ⟶ M) (hp :
+      (groupoidPreRelation G).target ≫ p = (groupoidPreRelation G).source ≫ p) (hM :
+      Presheaf.IsSheaf (BigFppfOver.topology B S hS) (points (Over.post B.inclusion) M)),
+      M.left.size ≤ G.objects.left.size ∧
+        IsFiniteLocallyFree (Over.Hom.left p) ∧
+          Surjective (Over.Hom.left p) ∧
+            IsPullback G.target G.source p p ∧
+              IsIso
+                (quotientSheafToPoints (BigFppfOver.topology B S hS) (Over.post B.inclusion)
+                  (groupoidPreRelation G) p hp hM) := by
+  classical
+  obtain ⟨p, hp⟩ := yoneda.map_surjective (yonedaToQuotientSheaf B S hS G hU ≫ e.hom)
+  have hpb := isPullback_map_of_iso_quotientSheaf B S hS G hU p e hp
+  have hsq' (i) := isPullback_map_toScheme_of_iso (hsq i) e (hfg i) hp
+  have hY : ⨆ i, ((BigFppfOver.toScheme B S hS).map (g i)).opensRange = ⊤ :=
+    eq_top_iff.2 fun y _ ↦ TopologicalSpace.Opens.mem_iSup.2 (hgcov y)
+  have hflfp := of_isPullback_of_isOpenImmersion @IsFiniteLocallyFree hsq' hY hflf
+  have hsurjp := of_isPullback_of_isOpenImmersion @Surjective hsq' hY hsurj
+  refine ⟨_, (Over.post B.inclusion).map p, ?_,
+    BigFppfOver.isSheaf_post_inclusion_op_comp_yoneda_obj B S hS _,
+    (Scheme.size_le_of_iSup_eq_top _ hY).trans (max_le hι (ciSup_le' fun i ↦ ?_)), hflfp, hsurjp,
+    hpb, isIso_quotientSheafToPoints_of_isPullback B S hS G _ hflfp hsurjp hpb _⟩
+  · simpa only [groupoidPreRelation_target, groupoidPreRelation_source] using hpb.w
+  · exact (Scheme.size_congr
+      ((BigFppfOver.toScheme B S hS).map (g i)).isoOpensRange).symm.trans_le (hX i)
+
 /-- Let $(U, R, s, t, c)$ be a groupoid scheme over $S$ such that $s$ and $t$ are finite locally
 free, $(t, s)$ is an equivalence relation, and every nonempty closed subset of $U$ contains a
 point whose equivalence class lies in an affine open. Then there are a scheme $M$ over $S$, no
@@ -346,20 +398,7 @@ theorem exists_schemeQuotient (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Con
       (groupoidPreRelation G)).property hf (isLocallySurjective_sigmaDesc_of_isPullback B S hS G hU
         hsq (BigFppfOver.ofArrows_mem_topology_of_isOpenImmersion B S hS v hv hcov))
     (hι.trans_lt hU) hU hX
-  obtain ⟨p, hp⟩ := yoneda.map_surjective (yonedaToQuotientSheaf B S hS G hU ≫ e.hom)
-  have hpb := isPullback_map_of_iso_quotientSheaf B S hS G hU p e hp
-  have hsq' (i) := isPullback_map_toScheme_of_iso (hsq i) e (hfg i) hp
-  have hY : ⨆ i, ((BigFppfOver.toScheme B S hS).map (g i)).opensRange = ⊤ :=
-    eq_top_iff.2 fun y _ ↦ TopologicalSpace.Opens.mem_iSup.2 (hgcov y)
-  have hflfp := of_isPullback_of_isOpenImmersion @IsFiniteLocallyFree hsq' hY hflf
-  have hsurjp := of_isPullback_of_isOpenImmersion @Surjective hsq' hY hsurj
-  refine ⟨_, (Over.post B.inclusion).map p, ?_,
-    BigFppfOver.isSheaf_post_inclusion_op_comp_yoneda_obj B S hS _,
-    (Scheme.size_le_of_iSup_eq_top _ hY).trans (max_le hι (ciSup_le' fun i ↦ ?_)), hflfp, hsurjp,
-    hpb, isIso_quotientSheafToPoints_of_isPullback B S hS G _ hflfp hsurjp hpb _⟩
-  · simpa only [groupoidPreRelation_target, groupoidPreRelation_source] using hpb.w
-  · exact (Scheme.size_congr
-      ((BigFppfOver.toScheme B S hS).map (g i)).isoOpensRange).symm.trans_le (hX i)
+  exact exists_schemeQuotient_aux hS hU hι hX hsq hfg hgcov
 
 /-- Let $t, s : R → U$ be finite locally free morphisms of schemes over $S$ that form an
 equivalence relation, such that every finite set of points of $U$ lies in an affine open. Then

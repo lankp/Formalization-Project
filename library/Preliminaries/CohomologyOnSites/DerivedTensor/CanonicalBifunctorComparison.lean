@@ -7,6 +7,7 @@ Changed by Pat Lank: corrected; names of modules. It was changed by Pat Lank in 
 module
 
 public import Preliminaries.CohomologyOnSites.DerivedTensor.Existence
+public import Preliminaries.CohomologyOnSites.DerivedTensor.RightTExactness
 public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalDerivedTensorComparison
 
 /-!
@@ -22,9 +23,6 @@ bifunctors are distinct terms. This file identifies them.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.derivedTensorProductDatumOfSite`: a derived tensor product
-  indexed by a ringed site, read as one indexed by its structure sheaf, with the same
-  bifunctor.
 * `AlgebraicGeometry.RingedSite.derivedTensorFunctorIso`: the isomorphism
   `DCAG.SheafOfModules.derivedTensorProductFunctor X ≅
   DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.O`.
@@ -36,8 +34,9 @@ The isomorphism factors through `CochainComplex.KFlatBifunctor.derivedBifunctor`
 `DCAG.SheafOfModules.DerivedMonoidal.derivedBifunctorTensorIso` compares with the bifunctor of
 an *arbitrary* structure-sheaf-indexed derived tensor product, using only its K-flat comparison
 and the naturality of that comparison. Those two fields are shared verbatim by the
-site-indexed structure, so `derivedTensorProductDatumOfSite` is a field-by-field reading and
-the comparison is applied twice, with no new descent.
+site-indexed structure, so
+`DCAG.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct` is a field-by-field
+reading and the comparison is applied twice, with no new descent.
 
 No declaration here carries a Stacks tag. Both sides are the derived tensor product of Stacks
 06YU, which is proved and tagged at
@@ -73,29 +72,6 @@ variable (X : RingedSite.{u, u, u})
       (ComplexShape.up ℤ)]
   [HasDerivedCategory.{d} (Modules.{u, u, u} X)]
 
-/-- A derived tensor product indexed by a ringed site is one indexed by its structure sheaf,
-with the same bifunctor and the same comparisons with the total tensor complex. -/
-def derivedTensorProductDatumOfSite
-    (T : DCAG.SheafOfModules.DerivedTensorProduct.{u, u, u, d} X) :
-    DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.{d, u} X.O where
-  tensor := T.tensor
-  comparison := T.comparison
-  comparison_naturality := T.comparison_naturality
-  comparisonRight := T.comparisonRight
-  comparisonRight_naturality := T.comparisonRight_naturality
-  comparisonRight_eq_comparison := T.comparisonRight_eq_comparison
-  comparisonLeft := T.comparisonLeft
-  comparisonLeft_naturality := T.comparisonLeft_naturality
-  comparisonLeft_eq_comparison := T.comparisonLeft_eq_comparison
-  toTensor := T.toTensor
-  toTensor_naturality := T.toTensor_naturality
-  toTensor_eq_comparisonRight := T.toTensor_eq_comparisonRight
-  toTensor_eq_comparisonLeft := T.toTensor_eq_comparisonLeft
-  commShift₂ := T.commShift₂
-  exact_left := T.exact_left
-  exact_right := T.exact_right
-  toTensor_commShift₂ := T.toTensor_commShift₂
-
 /-- **The canonical derived tensor bifunctor of a ringed site is the canonical derived tensor
 bifunctor of its structure sheaf.** Both descend the total tensor complex of K-flat complexes
 along the same localization, so each is isomorphic to
@@ -104,7 +80,7 @@ def derivedTensorFunctorIso :
     DCAG.SheafOfModules.derivedTensorProductFunctor.{u, u, d} X ≅
       DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.O :=
   (DCAG.SheafOfModules.DerivedMonoidal.derivedBifunctorTensorIso X.O
-      (derivedTensorProductDatumOfSite X
+      (DCAG.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
         (DCAG.SheafOfModules.canonicalDerivedTensorProduct.{u, u, d} X))).symm ≪≫
     DCAG.SheafOfModules.DerivedMonoidal.derivedBifunctorTensorIso X.O
       (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct X.O)

@@ -393,6 +393,25 @@ private theorem subsingleton_kaehlerDifferential_quotient_of_forall_pderiv_mem {
   · simpa [Ideal.Quotient.algebraMap_eq, RingHom.mem_ker] using hgJ i
   · rwa [KaehlerDifferential.kerCotangentToTensor_toCotangent]
 
+private theorem exists_gUnramified_surjective_of_unramified_aux {R : Type u} [CommRing R]
+    {S : Type v} [CommRing S] [Algebra R S] {n : ℕ} {φ : MvPolynomial (Fin n) R →ₐ[R] S}
+    (hφ : Function.Surjective ⇑φ) :
+    let A := MvPolynomial (Fin n) R
+    let I : Ideal A := RingHom.ker φ.toRingHom
+    ∀ (g : Fin n → A) (J : Ideal A),
+    (∀ i, g i ∈ J) → (∀ i k, MvPolynomial.pderiv k (g i - MvPolynomial.X i) ∈ J) → J ≤ I →
+    J.FG →
+    ∃ (S' : Type u) (_x : CommRing S') (_x_1 : Algebra R S') (f : S' →ₐ[R] S),
+      GUnramified R S' ∧ Function.Surjective ⇑f := by
+  intro A I g J hgJ hpdJ hJI hJfg
+  classical
+  refine ⟨A ⧸ J, inferInstance, inferInstance,
+    Ideal.Quotient.liftₐ J φ (fun a ha ↦ hJI ha),
+    ⟨⟨subsingleton_kaehlerDifferential_quotient_of_forall_pderiv_mem J g hgJ hpdJ⟩,
+      Algebra.FinitePresentation.quotient hJfg⟩, fun x ↦ ?_⟩
+  obtain ⟨y, rfl⟩ := hφ x
+  exact ⟨Ideal.Quotient.mk J y, rfl⟩
+
 /-- An unramified algebra is a quotient of a G-unramified one. -/
 private theorem exists_gUnramified_surjective_of_unramified {R : Type u} [CommRing R]
     {S : Type v} [CommRing S] [Algebra R S] (h : Algebra.Unramified R S) :
@@ -423,12 +442,7 @@ private theorem exists_gUnramified_surjective_of_unramified {R : Type u} [CommRi
     · exact (one_tmul_D_eq_zero_iff_pderiv_mem I _).mp (hgD p.1) p.2
   have hJfg : J.FG :=
     Submodule.fg_span (Set.Finite.union (Set.finite_range g) (Set.finite_range _))
-  refine ⟨A ⧸ J, inferInstance, inferInstance,
-    Ideal.Quotient.liftₐ J φ (fun a ha ↦ hJI ha),
-    ⟨⟨subsingleton_kaehlerDifferential_quotient_of_forall_pderiv_mem J g hgJ hpdJ⟩,
-      Algebra.FinitePresentation.quotient hJfg⟩, fun x ↦ ?_⟩
-  obtain ⟨y, rfl⟩ := hφ x
-  exact ⟨Ideal.Quotient.mk J y, rfl⟩
+  exact exists_gUnramified_surjective_of_unramified_aux hφ g J hgJ hpdJ hJI hJfg
 
 /-- An unramified algebra is a quotient of a base change of an unramified algebra over a
 `ℤ`-subalgebra of the base of finite type. -/
@@ -445,6 +459,21 @@ private theorem exists_finiteType_int_surjective_of_unramified {R : Type u} [Com
   exact hfs.comp e.symm.surjective
 
 end Jacobian
+
+private theorem _root_.Algebra.unramified_and_gUnramified_properties_aux :
+    ∀ {R : Type u} {S : Type v} [_inst : CommRing R] [_inst_1 : CommRing S]
+      [_inst_2 : Algebra R S],
+      ((∀ (q : Ideal S) [q.IsPrime], ∃ g ∉ q, Unramified R (Localization.Away g)) →
+          Unramified R S) ∧
+        ((∀ (q : Ideal S) [q.IsPrime], ∃ g ∉ q, GUnramified R (Localization.Away g)) →
+          GUnramified R S) := by
+  intro R S _ _ _
+  exact ⟨fun H ↦ unramified_of_span_eq_top
+      (s := {g | Unramified R (Localization.Away g)})
+      (span_setOf_eq_top fun q hq ↦ have := hq; H q) fun g hg ↦ hg,
+    fun H ↦ gUnramified_of_span_eq_top
+      (s := {g | GUnramified R (Localization.Away g)})
+      (span_setOf_eq_top fun q hq ↦ have := hq; H q) fun g hg ↦ hg⟩
 
 /-- **Stacks 00UV.** Properties of unramified and of G-unramified ring maps: (1) base change, (2)
 composition, (3) principal localizations, (4) quotients, (5) étale maps, (6)–(9) criteria at a prime
@@ -521,58 +550,34 @@ theorem _root_.Algebra.unramified_and_gUnramified_properties :
           (f : (R ⊗[R₀] S₀) →ₐ[R] S),
           FiniteType ℤ R₀ ∧ Unramified R₀ S₀ ∧ Function.Surjective f) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  -- (1) base change
   · exact fun R' ↦ ⟨fun h ↦ have := h; inferInstance,
       fun h ↦ have := h; ⟨FormallyUnramified.base_change R', FinitePresentation.baseChange R'⟩⟩
-  -- (2) composition
   · intro R S T _ _ _ _ _ _ _
     exact ⟨fun h h' ↦ have := h; have := h'; .comp R S T,
-      fun h h' ↦ have := h; have := h';
-        ⟨FormallyUnramified.comp R S T, FinitePresentation.trans R S T⟩⟩
-  -- (3) a principal localization
+      fun h h' ↦ have := h; have := h'; ⟨.comp R S T, .trans R S T⟩⟩
   · intro R _ f Rf _ _ _
     have : FinitePresentation R Rf := IsLocalization.Away.finitePresentation f
     exact ⟨⟨FormallyUnramified.of_isLocalization (Submonoid.powers f), inferInstance⟩,
       .of_isLocalization_Away f⟩
-  -- (4) a quotient
   · exact fun I ↦ ⟨⟨FormallyUnramified.quotient I, inferInstance⟩,
       fun hI ↦ ⟨FormallyUnramified.quotient I, FinitePresentation.quotient hI⟩⟩
-  -- (5) an étale map
   · exact ⟨⟨inferInstance, inferInstance⟩, inferInstance⟩
-  -- (6) the stalk of the differentials at the prime vanishes
-  · intro R S _ _ _ q _ hq
-    exact exists_away_of_isUnramifiedAt q fun _ ↦
+  · exact fun q _ hq ↦ exists_away_of_isUnramifiedAt q fun _ ↦
       (isUnramifiedAt_iff_subsingleton_localizedModule q).mpr hq
-  -- (7) the fibre of the differentials at the prime vanishes
   · intro R S _ _ _ q _ hq
-    exact exists_away_of_isUnramifiedAt q fun hft ↦
-      have := hft
+    exact exists_away_of_isUnramifiedAt q fun hft ↦ have := hft;
       (isUnramifiedAt_iff_subsingleton_localizedModule q).mpr
         ((subsingleton_localizedModule_iff_subsingleton_fiber q).mpr hq)
-  -- (8) the stalk of the differentials of the fibre over `p` vanishes
   · intro R S _ _ _ p _ q _ hq
-    exact exists_away_of_isUnramifiedAt _ fun hft ↦
-      have := hft
+    exact exists_away_of_isUnramifiedAt _ fun hft ↦ have := hft;
       isUnramifiedAt_comap_includeRight_of_subsingleton_fiber p q
         ((subsingleton_localizedModule_iff_subsingleton_fiber q).mp hq)
-  -- (9) the fibre at `q` of the differentials of the fibre over `p` vanishes
   · intro R S _ _ _ p _ q _ hq
-    exact exists_away_of_isUnramifiedAt _ fun hft ↦
-      have := hft
+    exact exists_away_of_isUnramifiedAt _ fun hft ↦ have := hft;
       isUnramifiedAt_comap_includeRight_of_subsingleton_fiber p q hq
-  -- (10) descent along a cover of `Spec S` by principal opens
   · exact fun s hs ↦ ⟨unramified_of_span_eq_top hs, gUnramified_of_span_eq_top hs⟩
-  -- (11) unramified at every prime
-  · intro R S _ _ _
-    exact ⟨fun H ↦ unramified_of_span_eq_top
-        (s := {g | Unramified R (Localization.Away g)})
-        (span_setOf_eq_top fun q hq ↦ have := hq; H q) fun g hg ↦ hg,
-      fun H ↦ gUnramified_of_span_eq_top
-        (s := {g | GUnramified R (Localization.Away g)})
-        (span_setOf_eq_top fun q hq ↦ have := hq; H q) fun g hg ↦ hg⟩
-  -- (12) a G-unramified map is a base change of one over a finite type `Z`-algebra
+  · exact _root_.Algebra.unramified_and_gUnramified_properties_aux
   · exact exists_finiteType_int_baseChange_of_gUnramified
-  -- (13) an unramified map is a quotient of a base change of one over a finite type `Z`-algebra
   · exact exists_finiteType_int_surjective_of_unramified
 
 end DCAG.Unramified.PermanenceProperties

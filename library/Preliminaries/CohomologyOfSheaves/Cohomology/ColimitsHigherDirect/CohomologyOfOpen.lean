@@ -35,10 +35,7 @@ the cohomology of its restriction to that open subspace.
 
 In `AlgebraicGeometry.cohomologyOverNatIsoRestriction` both sides are right-derived section
 functors with their module values forgotten to abelian groups, so that they have the same target
-category. In `AlgebraicGeometry.cohomologyOverModuleNatIsoRestriction` the two target categories
-agree on the nose: the sections of `𝒪_X` over `(jFun X U).obj ⊤` are the global sections of `𝒪_U`
-by `rfl`, because `phiSh X U` is the identity. The open is spelled `(jFun X U).obj ⊤` rather than
-`U` there; `AlgebraicGeometry.jFun_obj_top` identifies the two.
+category.
 
 Restriction to the open subspace is a left adjoint that preserves injective objects, so the
 derived functor of the composite is the composite of the derived functors.
@@ -56,6 +53,47 @@ universe u
 
 namespace AlgebraicGeometry
 
+/-- The open subset of `X` that is the image of the whole subspace `U` is `U`. -/
+theorem jFun_obj_top (X : SheafedSpace RingCat.{u}) (U : Opens X.carrier) :
+    (jFun X U).obj (⊤ : Opens U) = U := by
+  apply Opens.ext
+  change (Subtype.val '' Set.univ : Set X.carrier) = (U : Set X.carrier)
+  rw [Set.image_univ, Subtype.range_coe]
+
+/-- Sections over an open of a sheaf of modules agree with global sections of its restriction
+to that open subspace. -/
+noncomputable def sectionsObjIso (X : SheafedSpace RingCat.{u}) (U : Opens X.carrier)
+    (M : SheafOfModules.{u} (OXSh X)) :
+    ((SheafOfModules.evaluation (OXSh X) (op U) ⋙
+      forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op U))) AddCommGrpCat.{u})).obj M ≅
+    (restMod X U ⋙
+      (SheafOfModules.evaluation (OUSh X U) (op (⊤ : Opens U)) ⋙
+        forget₂ (ModuleCat.{u} ((OUSh X U).obj.obj (op (⊤ : Opens U))))
+          AddCommGrpCat.{u})).obj M := by
+  let V : Opens X.carrier := (jFun X U).obj (⊤ : Opens ((Opens.toTopCat X.carrier).obj U))
+  have hscU :
+      (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op U))) AddCommGrpCat.{u}).obj
+        (M.val.obj (op U)) =
+      (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op U))) AddCommGrpCat.{u}).obj
+        ((ModuleCat.restrictScalars (RingHom.id _)).obj (M.val.obj (op U))) := by rfl
+  let eU :
+      (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op U))) AddCommGrpCat.{u}).obj
+        ((ModuleCat.restrictScalars (RingHom.id _)).obj (M.val.obj (op U))) =
+      (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op V))) AddCommGrpCat.{u}).obj
+        ((ModuleCat.restrictScalars (RingHom.id _)).obj (M.val.obj (op V))) :=
+    congrArg (fun W : Opens X.carrier =>
+      (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op W))) AddCommGrpCat.{u}).obj
+        ((ModuleCat.restrictScalars (RingHom.id _)).obj (M.val.obj (op W)))) (jFun_obj_top X U).symm
+  have hsc :
+      (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op V))) AddCommGrpCat.{u}).obj
+        (M.val.obj (op V)) =
+      (forget₂ (ModuleCat.{u} ((OUSh X U).obj.obj (op (⊤ : Opens U))))
+        AddCommGrpCat.{u}).obj
+        ((ModuleCat.restrictScalars ((phiSh X U).hom.app (op (⊤ : Opens U))).hom).obj
+          (M.val.obj (op V))) := by
+    rfl
+  exact eqToIso (hscU.trans (eU.trans hsc))
+
 /-- Sections over an open of a sheaf of modules agree with global sections of its restriction
 to that open subspace, naturally in the sheaf. -/
 public noncomputable def sectionsNatIso (X : SheafedSpace RingCat.{u})
@@ -65,45 +103,18 @@ public noncomputable def sectionsNatIso (X : SheafedSpace RingCat.{u})
     restMod X U ⋙
       (SheafOfModules.evaluation (OUSh X U) (op (⊤ : Opens U)) ⋙
         forget₂ (ModuleCat.{u} ((OUSh X U).obj.obj (op (⊤ : Opens U)))) AddCommGrpCat.{u}) := by
-  have hU : (jFun X U).obj (⊤ : Opens U) = U := by
-    apply Opens.ext
-    change (Subtype.val '' Set.univ : Set X.carrier) = (U : Set X.carrier)
-    rw [Set.image_univ, Subtype.range_coe]
-  refine NatIso.ofComponents (fun M => ?_) ?_
-  · let V : Opens X.carrier := (jFun X U).obj (⊤ : Opens ((Opens.toTopCat X.carrier).obj U))
-    have hscU :
-        (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op U))) AddCommGrpCat.{u}).obj
-          (M.val.obj (op U)) =
-        (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op U))) AddCommGrpCat.{u}).obj
-          ((ModuleCat.restrictScalars (RingHom.id _)).obj (M.val.obj (op U))) := by rfl
-    let eU :
-        (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op U))) AddCommGrpCat.{u}).obj
-          ((ModuleCat.restrictScalars (RingHom.id _)).obj (M.val.obj (op U))) =
+  refine NatIso.ofComponents (sectionsObjIso X U) ?_
+  intro M N f
+  let z : ∀ V : Opens X.carrier,
+      (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op V))) AddCommGrpCat.{u}).obj
+          ((ModuleCat.restrictScalars (RingHom.id _)).obj (M.val.obj (op V))) ⟶
         (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op V))) AddCommGrpCat.{u}).obj
-          ((ModuleCat.restrictScalars (RingHom.id _)).obj (M.val.obj (op V))) :=
-      congrArg (fun W : Opens X.carrier =>
-        (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op W))) AddCommGrpCat.{u}).obj
-          ((ModuleCat.restrictScalars (RingHom.id _)).obj (M.val.obj (op W)))) hU.symm
-    have hsc :
-        (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op V))) AddCommGrpCat.{u}).obj
-          (M.val.obj (op V)) =
-        (forget₂ (ModuleCat.{u} ((OUSh X U).obj.obj (op (⊤ : Opens U))))
-          AddCommGrpCat.{u}).obj
-          ((ModuleCat.restrictScalars ((phiSh X U).hom.app (op (⊤ : Opens U))).hom).obj
-            (M.val.obj (op V))) := by
-      rfl
-    exact eqToIso (hscU.trans (eU.trans hsc))
-  · intro M N f
-    let z : ∀ V : Opens X.carrier,
-        (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op V))) AddCommGrpCat.{u}).obj
-            ((ModuleCat.restrictScalars (RingHom.id _)).obj (M.val.obj (op V))) ⟶
-          (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op V))) AddCommGrpCat.{u}).obj
-            ((ModuleCat.restrictScalars (RingHom.id _)).obj (N.val.obj (op V))) :=
-      fun V => (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op V))) AddCommGrpCat.{u}).map
-        ((ModuleCat.restrictScalars (RingHom.id _)).map (f.val.app (op V)))
-    let V : Opens X.carrier := (jFun X U).obj (⊤ : Opens ((Opens.toTopCat X.carrier).obj U))
-    convert CategoryTheory.eqToHom_naturality z hU.symm using 1
-    all_goals rfl
+          ((ModuleCat.restrictScalars (RingHom.id _)).obj (N.val.obj (op V))) :=
+    fun V => (forget₂ (ModuleCat.{u} ((OXSh X).obj.obj (op V))) AddCommGrpCat.{u}).map
+      ((ModuleCat.restrictScalars (RingHom.id _)).map (f.val.app (op V)))
+  let V : Opens X.carrier := (jFun X U).obj (⊤ : Opens ((Opens.toTopCat X.carrier).obj U))
+  convert CategoryTheory.eqToHom_naturality z (jFun_obj_top X U).symm using 1
+  all_goals rfl
 
 /-- Sheaves of modules over a sheaf of rings on a space form a category with enough
 injectives. -/

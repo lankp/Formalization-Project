@@ -130,7 +130,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -145,7 +144,7 @@ theorem isIso_chi_and_isIso_sigma_of_perf_nonVacuity [IsAffine S]
         IsIso (chi (𝟙 _) hf.isQcqsHom (zeroQc _) (zeroQc _)) ∧
         IsIso (sigma c hf.noetherian_target.1 hf.noetherian_target.2.1 (zeroQc _) (zeroQc _)) := by
   obtain ⟨hf, -, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
-  have h0 : AlgebraicSpace.Perf _ (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj := Perf_of_isZero
+  have h0 : AlgebraicSpace.Perf _ (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj := perf_of_isZero
     (isZero_zero _)
   exact ⟨hf, c, h0, isIso_chi_and_isIso_sigma_of_perf hf c _ _ h0⟩
 

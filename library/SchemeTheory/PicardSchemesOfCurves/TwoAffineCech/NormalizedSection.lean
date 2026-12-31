@@ -138,7 +138,8 @@ private theorem exists_section_tmul_ne_zero (y : PrimeSpectrum A) :
   set M := LinearMap.ker (cechD fT (sqCover U gT) L)
   have hdim := finrank_residueField_tensor_ker_eq_one fX U hU hUaff gT fT hT L h1 h0
   obtain ⟨m, hm⟩ : ∃ m : M, (1 : y.asIdeal.ResidueField) ⊗ₜ[A] m ≠ 0 := by
-    by_contra! h
+    by_contra h
+    push Not at h
     have hid : (LinearMap.id : y.asIdeal.ResidueField ⊗[A] M →ₗ[y.asIdeal.ResidueField] _) = 0 := by
       ext m
       exact h m

@@ -293,6 +293,62 @@ theorem exists_kFlat_isStrictlyLE_resolution
   exact ⟨F, s, AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.kFlat_of_boundedAbove_of_flat Y F
     ⟨d, hFLE⟩ hFflat, hFLE, hs⟩
 
+private theorem isIso_homologyFunctor_map_derivedPullbackComparison_app_aux {X Y : RingedSpace}
+    {f : X ⟶ Y} {P : CochainComplex (SheafOfModules.{u} (structureSheafRing Y)) ℤ} {d : ℤ}
+    {F : CochainComplex (Modules Y) ℤ} {s : F ⟶ P} [hcompF : IsIso
+      ((Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f).app
+        ((HomotopyCategory.quotient (SheafOfModules (structureSheafRing Y))
+              (ComplexShape.up ℤ)).obj
+          F))] [hψ : IsIso ((homologyFunctor (SheafOfModules.{u} (structureSheafRing X)) d).map
+      ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy f).map
+      ((HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing Y))
+      (ComplexShape.up ℤ)).map s)))]
+    [IsIso ((homologyFunctor (SheafOfModules.{u} (structureSheafRing X)) d).map
+      ((DerivedCategory.Qh ⋙ DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
+      f).map
+      ((HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing Y))
+      (ComplexShape.up ℤ)).map s)))]
+    (nat : (Qh ⋙ Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).map
+          ((HomotopyCategory.quotient (SheafOfModules (structureSheafRing Y))
+                (ComplexShape.up ℤ)).map
+            s) ≫
+        (Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f).app
+          ((HomotopyCategory.quotient (SheafOfModules (structureSheafRing Y))
+                (ComplexShape.up ℤ)).obj
+            P) =
+      (Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f).app
+          ((HomotopyCategory.quotient (SheafOfModules (structureSheafRing Y))
+                (ComplexShape.up ℤ)).obj
+            F) ≫
+        (Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy f).map
+          ((HomotopyCategory.quotient (SheafOfModules (structureSheafRing Y))
+                (ComplexShape.up ℤ)).map
+            s)) :
+    IsIso
+      ((homologyFunctor (SheafOfModules (structureSheafRing X)) d).map
+        ((Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f).app
+          ((HomotopyCategory.quotient (SheafOfModules (structureSheafRing Y))
+                (ComplexShape.up ℤ)).obj
+            P))) := by
+  have hRHS : IsIso ((homologyFunctor (SheafOfModules.{u} (structureSheafRing X)) d).map
+      ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f).app
+          ((HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing Y))
+            (ComplexShape.up ℤ)).obj F) ≫
+        (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy f).map
+          ((HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing Y))
+            (ComplexShape.up ℤ)).map s))) := by
+    rw [Functor.map_comp]
+    exact (@asIso _ _ _ _ _
+        (((homologyFunctor (SheafOfModules.{u} (structureSheafRing X)) d).mapIso
+          (@asIso _ _ _ _ _ hcompF)).isIso_hom) ≪≫ @asIso _ _ _ _ _ hψ).isIso_hom
+  rw [← nat, Functor.map_comp] at hRHS
+  exact IsIso.of_isIso_comp_left
+    ((homologyFunctor (SheafOfModules.{u} (structureSheafRing X)) d).map
+      ((DerivedCategory.Qh ⋙ DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
+        f).map
+        ((HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing Y))
+          (ComplexShape.up ℤ)).map s))) _
+
 /-- **The comparison `Lf^*(Q P) ⟶ Q(f^* P)` is invertible on degree-`d` cohomology for every
 complex `P` with zero terms above `d`.**
 `DCAG.Cohomology.KFlatDerivedPullback.isIso_derivedPullbackComparison_app_of_kFlat` gives this
@@ -339,24 +395,7 @@ theorem isIso_homologyFunctor_map_derivedPullbackComparison_app
     f).naturality
       ((HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing Y))
         (ComplexShape.up ℤ)).map s)
-  have hRHS : IsIso ((homologyFunctor (SheafOfModules.{u} (structureSheafRing X)) d).map
-      ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f).app
-          ((HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing Y))
-            (ComplexShape.up ℤ)).obj F) ≫
-        (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy f).map
-          ((HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing Y))
-            (ComplexShape.up ℤ)).map s))) := by
-    rw [Functor.map_comp]
-    exact (@asIso _ _ _ _ _
-        (((homologyFunctor (SheafOfModules.{u} (structureSheafRing X)) d).mapIso
-          (@asIso _ _ _ _ _ hcompF)).isIso_hom) ≪≫ @asIso _ _ _ _ _ hψ).isIso_hom
-  rw [← nat, Functor.map_comp] at hRHS
-  exact IsIso.of_isIso_comp_left
-    ((homologyFunctor (SheafOfModules.{u} (structureSheafRing X)) d).map
-      ((DerivedCategory.Qh ⋙ DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
-        f).map
-        ((HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing Y))
-          (ComplexShape.up ℤ)).map s))) _
+  exact isIso_homologyFunctor_map_derivedPullbackComparison_app_aux nat
 
 /-- The canonical map `Lf^*(M[-d]) ⟶ (f^* M)[-d]`. -/
 def derivedToOrdinaryPullbackSingle (M : SheafOfModules.{u} (structureSheafRing Y)) (d : ℤ) :

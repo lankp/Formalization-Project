@@ -74,8 +74,6 @@ scheme.  Then morphisms `𝒪_X[0] ⟶ E⟦q⟧` are the global sections of `H�
 open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.SheafOfModules.FiniteTypeKernel (sectionsEquivOfTerminal)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

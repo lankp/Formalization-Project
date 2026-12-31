@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Cohomology/HypercohomologySpectralSequence/DerivedGlobalSections.lean
+StacksFrontier/AlgebraicGeometry/Cohomology/HypercohomologySpectralSequence/
+DerivedGlobalSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
@@ -278,8 +279,7 @@ theorem isIso_homology_RΓ_map_truncLEι
           ((DerivedCategory.TStructure.t.truncLE a).obj E) i).hom ≫
         (sectionsToGroup X).map ((DerivedCategory.homologyFunctor _ i).map
           (T.RΓ.map ((DerivedCategory.TStructure.t.truncLEι a).app E)))) := by
-    erw [← hnat]
-    exact @IsIso.comp_isIso _ _ _ _ _ _ _ hgroup _
+    exact (congrArg IsIso hnat).mp (@IsIso.comp_isIso _ _ _ _ _ _ _ hgroup _)
   have : IsIso ((sectionsToGroup X).map ((DerivedCategory.homologyFunctor _ i).map
       (T.RΓ.map ((DerivedCategory.TStructure.t.truncLEι a).app E)))) :=
     IsIso.of_isIso_comp_left (groupHypercohomologyIso X L T

@@ -37,8 +37,8 @@ before 0AED (`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
 
 ## Main results
 
-* `isClosedUnderIsomorphisms_dqc`: `D_qc(X)` is closed under isomorphisms.
-* `isTriangulated_dqcSupported`: `D_{qc,T}(X)` is a triangulated subcategory of `D(𝒪_X)`.
+* `instIsClosedUnderIsomorphismsDqc`: `D_qc(X)` is closed under isomorphisms.
+* `instIsTriangulatedDqcSupported`: `D_{qc,T}(X)` is a triangulated subcategory of `D(𝒪_X)`.
 
 ## Implementation notes
 
@@ -65,20 +65,19 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `D_qc(X)` is closed under isomorphisms.  This is AxiomMath's instance for `QcohDerived`, stated
 for `Dqc`, for which instance search does not find it. -/
-instance isClosedUnderIsomorphisms_dqc (X : AlgebraicSpaces B S hS) :
+instance instIsClosedUnderIsomorphismsDqc (X : AlgebraicSpaces B S hS) :
     (Dqc X).IsClosedUnderIsomorphisms :=
   inferInstanceAs (QcohDerived B S hS X).IsClosedUnderIsomorphisms
 
 /-- `D_{qc,T}(X)` is a triangulated subcategory of `D(𝒪_X)`: it is the intersection of `D_qc(X)`
 (`Dqc_isTriangulated`) and of the complexes supported on `T` (AxiomMath's
 `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`). -/
-instance isTriangulated_dqcSupported (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
+instance instIsTriangulatedDqcSupported (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
     (DqcSupported X T).IsTriangulated :=
   let P : ObjectProperty (D B S hS X) := Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2 T
   have : P.IsTriangulated := isTriangulated_cohomologySupportedOn X T

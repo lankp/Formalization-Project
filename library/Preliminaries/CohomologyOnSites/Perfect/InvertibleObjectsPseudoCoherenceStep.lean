@@ -107,7 +107,7 @@ theorem isZero_homology_obj₃_of_triangle (T : Triangle (DerivedCategory A))
     · have := hiso i h
       infer_instance
   have hmono : Mono ((homologyFunctor A (i + 1)).map T.mor₁) := by
-    have := hiso (i + 1) (by omega)
+    have := hiso (i + 1) (by lia)
     infer_instance
   exact (HomologySequence.exact₃ T hT i (i + 1)).isZero_X₂
     ((HomologySequence.epi_homologyMap_mor₁_iff T hT i).1 hepi')
@@ -148,20 +148,16 @@ theorem exists_kFlat_splice (M : DCAG.SheafOfModules.DerivedMonoidal.DerivedModu
   have hL : L.IsLE (m - 1) := by
     rw [DerivedCategory.isLE_iff]
     exact fun i hi => DerivedCategory.isZero_homology_obj₃_of_triangle _ hT m hiso hepi i
-      (by omega)
+      (by lia)
   obtain ⟨Lc, hLflat, hLle, ⟨eL⟩⟩ :=
     DCAG.SheafOfModules.DerivedTensorProduct.exists_flat_isStrictlyLE L (m - 1)
   obtain ⟨Mc, ι, π, hι, hπ, hdist⟩ :=
     CochainComplex.exists_splice_triangle E Lc m (eL.hom ≫ g)
   let e := isoTriangleOfIso₁₃ _ _ hdist hT (Iso.refl _) eL (by simp)
-  obtain ⟨b, hb⟩ : ∃ b : ℤ, ∀ i, b < i → IsZero (E.X i) := by
-    obtain ⟨S, hS⟩ := hE.bounded.bddAbove
-    refine ⟨max S m, fun i hi => ?_⟩
-    by_contra h
-    exact absurd (hS h) (by omega)
+  obtain ⟨b, hb⟩ := hE.bounded.bddAbove
   have hMb : ∀ i, max b m < i → IsZero (Mc.X i) := fun i hi => by
-    have := hι i (by omega)
-    exact (hb i (by omega)).of_iso (asIso (ι.f i)).symm
+    have := hι i (by lia)
+    exact (not_not.1 fun h => absurd (hb h) (by lia)).of_iso (asIso (ι.f i)).symm
   have hflat : ∀ i, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u}
       (O := X.O) (Mc.X i) := fun i => by
     rcases lt_or_ge i m with h | h
@@ -174,7 +170,7 @@ theorem exists_kFlat_splice (M : DCAG.SheafOfModules.DerivedMonoidal.DerivedModu
     ⟨fun i hi => hMb i (by
       by_contra h
       exact hi ((max b m - i).toNat) (by
-        rw [ComplexShape.embeddingUpIntLE_f]; omega))⟩
+        rw [ComplexShape.embeddingUpIntLE_f]; lia))⟩
   exact ⟨Mc, ι, hι, DCAG.SheafOfModules.kFlat_of_boundedAbove_of_flat X.O Mc ⟨_, hle⟩ hflat,
     ⟨max b m, hMb⟩, ⟨Triangle.π₂.mapIso e⟩⟩
 
@@ -195,7 +191,7 @@ theorem whiskerRight_sum_eq_sliceTensorIso (W : X.C) (Mc Nc : Complexes X.O)
       ((sliceTensorIso W Mc Nc).hom.f 0).val.app (op (Over.mk (𝟙 W)))
         (∑ i, tensorComplexSection X (tdeg i) (rdeg i) 0 (hdeg i) (a i) (b' i)) := by
   refine Eq.trans ?_ (tensorComplexOverIso_hom_sum Mc Nc tdeg rdeg hdeg a b').symm
-  erw [map_sum]
+  refine (map_sum (ModuleCat.Hom.hom _) _ _).trans ?_
   refine Finset.sum_congr rfl fun i _ => ?_
   refine (whiskerRight_f_tensorComplexSection (X.over W) (Nc := restrictMod Nc W) ι' (tdeg i)
     (rdeg i) 0 (hdeg i) (y i)
@@ -245,17 +241,14 @@ theorem isPseudoCoherentFrom_slice_step (W : X.C) (m : ℤ) (Mc Nc : Complexes X
   obtain ⟨hE0, hEfree⟩ := restrictMod_strictlyPerfect_data W m E hE
   let e' : restrictMod E W ⟶ restrictMod Mc W :=
     ((ovF X W).mapHomologicalComplex (ComplexShape.up ℤ)).map ι
-  have he' : ∀ i, m ≤ i → IsIso (e'.f i) := fun i hi => by
-    have := hι i hi
-    exact inferInstanceAs (IsIso ((ovF X W).map (ι.f i)))
+  have he' : ∀ i, m ≤ i → IsIso (e'.f i) := fun i hi =>
+    @Functor.map_isIso _ _ _ _ _ _ (ovF X W) (ι.f i) (hι i hi)
   have hfree : ∀ i, m ≤ i → IsDirectSummandOfFiniteFree
       (DCAG.SheafOfModules.Tensor.ringSheaf (X.over W).O) ((restrictMod Mc W).X i) :=
-    fun i hi => by
-      have := he' i hi
-      exact IsDirectSummandOfFiniteFree.of_iso _ (asIso (e'.f i)).symm (hEfree i)
-  have hb' : ∀ i, b < i → IsZero ((restrictMod Mc W).X i) := fun i hi =>
-    (ovF X W).map_isZero (hb i hi)
-  have hK' := isPseudoCoherentFrom_sliceGenSubcomplex tdeg a e' m hE0 he' hfree b hb'
+    fun i hi => IsDirectSummandOfFiniteFree.of_iso _
+      (@asIso _ _ _ _ (e'.f i) (he' i hi)).symm (hEfree i)
+  have hK' := isPseudoCoherentFrom_sliceGenSubcomplex tdeg a e' m hE0 he' hfree b
+    fun i hi => (ovF X W).map_isZero (hb i hi)
   choose y hy using exists_lift_sliceGenSubcomplex (L := restrictMod Mc W) tdeg a e'
   have hNflat' : ∀ q, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u}
       (O := (X.over W).O) ((restrictMod Nc W).X q) := fun q =>
@@ -269,13 +262,40 @@ theorem isPseudoCoherentFrom_slice_step (W : X.C) (m : ℤ) (Mc Nc : Complexes X
     DCAG.Cohomology.LeftDualPerfect.mono_mapBifunctorMap_f_general _ hNflat' 1
   have hs := (whiskerRight_sum_eq_sliceTensorIso W Mc Nc
     (sliceGenSubcomplexι (L := restrictMod Mc W) tdeg a e') tdeg rdeg hdeg a b' y hy).trans
-    (congrArg (((sliceTensorIso W Mc Nc).hom.f 0).val.app
-    (op (Over.mk (𝟙 W)))) (hab.symm.trans (sliceCocycleOf_sliceCocycleHom W _ t ht).symm))
+    (congrArg (((sliceTensorIso W Mc Nc).hom.f 0).val.app (op (Over.mk (𝟙 W))))
+      (hab.symm.trans (sliceCocycleOf_sliceCocycleHom W _ t ht).symm))
   obtain ⟨r⟩ := nonempty_retract_restrictMod_of_tensorIsoUnit W Mc Nc hMk hNk γ t ht hβ _
     (sliceGenSubcomplexι (L := restrictMod Mc W) tdeg a e') _ hs
   obtain ⟨Z, eZ, -⟩ := Pretriangulated.exists_iso_biprod_of_retraction r.i r.r r.retract
-  exact isPseudoCoherentFrom_left_of_biprod (X.over W) _ Z (m - 1)
-    (isPseudoCoherentFrom_of_iso (X.over W) (m - 1) hK' eZ.symm)
+  exact isPseudoCoherentFrom_left_of_biprod _ _ Z _ (isPseudoCoherentFrom_of_iso _ _ hK' eZ.symm)
+
+omit [∀ W : X.C, HasSheafify (X.J.over W) AddCommGrpCat.{u}]
+  [∀ W : X.C, (X.J.over W).WEqualsLocallyBijective AddCommGrpCat.{u}] in
+private theorem exists_kFlat_flat_model
+    (N : DCAG.SheafOfModules.DerivedMonoidal.DerivedModules X.O) :
+    ∃ Nc : Complexes X.O, KFlat X.O Nc ∧
+      (∀ q, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.O) (Nc.X q)) ∧
+      Nonempty (DerivedCategory.Q.obj Nc ≅ N) := by
+  obtain ⟨Nc, pN, hNk, hNflat, hpN, -⟩ :=
+    DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution X.O
+      (DerivedCategory.Q.objPreimage N)
+  have : IsIso (DerivedCategory.Q.map pN) :=
+    (DerivedCategory.isIso_Q_map_iff_quasiIso (C := Mod X.O) pN).2 hpN
+  exact ⟨Nc, hNk, hNflat,
+    ⟨asIso (DerivedCategory.Q.map pN) ≪≫ DerivedCategory.Q.objObjPreimageIso N⟩⟩
+
+omit [∀ W : X.C, HasSheafify (X.J.over W) AddCommGrpCat.{u}]
+  [∀ W : X.C, (X.J.over W).WEqualsLocallyBijective AddCommGrpCat.{u}] in
+private theorem exists_coevaluationUnitHom_eq (Mc Nc : Complexes X.O) (hMk : KFlat X.O Mc)
+    (hNk : KFlat X.O Nc) (δ : DerivedCategory.Q.obj X.structureSheafComplex ⟶
+      DerivedCategory.Q.obj (Mc ⊗ Nc : Complexes X.O)) :
+    ∃ η, coevaluationUnitHom X Mc Nc hMk hNk η = δ := by
+  let := derivedMonoidal X.O
+  let cmp := (symmetricMonoidalDerived X.O).comparison Mc Nc hMk hNk
+  refine ⟨(symmetricMonoidalDerived X.O).unitIso.hom ≫ δ ≫ cmp.inv, ?_⟩
+  change (symmetricMonoidalDerived X.O).unitIso.inv ≫
+    ((symmetricMonoidalDerived X.O).unitIso.hom ≫ δ ≫ cmp.inv) ≫ cmp.hom = δ
+  simp
 
 /-- **The inductive step, given the approximation on the whole site.** Let `M` be invertible in
 `D(O)` with inverse `N`, let `ℰ` be a strictly perfect complex vanishing below `m` and let
@@ -291,24 +311,12 @@ theorem isPseudoCoherentFrom_sub_one_of_approximation
     X.IsPseudoCoherentFrom M (m - 1) := by
   let := derivedMonoidal X.O
   obtain ⟨Mc, ι, hι, hMk, ⟨b, hb⟩, ⟨eM⟩⟩ := exists_kFlat_splice M m E hE α hiso hepi
-  obtain ⟨Nc, pN, hNk, hNflat, hpN, -⟩ :=
-    DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution X.O
-      (DerivedCategory.Q.objPreimage N)
-  have : IsIso (DerivedCategory.Q.map pN) :=
-    (DerivedCategory.isIso_Q_map_iff_quasiIso (C := Mod X.O) pN).2 hpN
-  let eN : DerivedCategory.Q.obj Nc ≅ N :=
-    asIso (DerivedCategory.Q.map pN) ≪≫ DerivedCategory.Q.objObjPreimageIso N
-  let cmp := (symmetricMonoidalDerived X.O).comparison Mc Nc hMk hNk
+  obtain ⟨Nc, hNk, hNflat, ⟨eN⟩⟩ := exists_kFlat_flat_model N
   let γ : DerivedCategory.Q.obj (Mc ⊗ Nc : Complexes X.O) ≅
       DerivedCategory.Q.obj X.structureSheafComplex :=
-    cmp.symm ≪≫ tensorIso eM eN ≪≫ e ≪≫ (symmetricMonoidalDerived X.O).unitIso
-  let η : 𝟙_ (DCAG.SheafOfModules.DerivedMonoidal.DerivedModules X.O) ⟶
-      DerivedCategory.Q.obj Mc ⊗ DerivedCategory.Q.obj Nc :=
-    (symmetricMonoidalDerived X.O).unitIso.hom ≫ γ.inv ≫ cmp.inv
-  have hη : coevaluationUnitHom X Mc Nc hMk hNk η = γ.inv := by
-    change (symmetricMonoidalDerived X.O).unitIso.inv ≫
-      ((symmetricMonoidalDerived X.O).unitIso.hom ≫ γ.inv ≫ cmp.inv) ≫ cmp.hom = γ.inv
-    simp
+    ((symmetricMonoidalDerived X.O).comparison Mc Nc hMk hNk).symm ≪≫ tensorIso eM eN ≪≫ e ≪≫
+      (symmetricMonoidalDerived X.O).unitIso
+  obtain ⟨η, hη⟩ := exists_coevaluationUnitHom_eq Mc Nc hMk hNk γ.inv
   refine isPseudoCoherentFrom_of_locally X M (m - 1) (fun U => ?_)
   obtain ⟨S₁, hS₁, hdata⟩ := exists_coveringSieve_coevaluationSection X U Mc Nc hMk hNk η
   refine ⟨fun {W} _ => (X.over W).IsPseudoCoherentFrom

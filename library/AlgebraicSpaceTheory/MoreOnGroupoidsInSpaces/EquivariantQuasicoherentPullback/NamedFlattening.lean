@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/EquivariantQuasicoherentPullback/NamedFlattening.lean
+StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/EquivariantQuasicoherentPullback/
+NamedFlattening.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
 this library needs; names of modules.
@@ -325,35 +326,15 @@ theorem modulePullbackReindex_cocycle_of_flatten
   have K₄ : (Q ≫ b') ≫ g = Q' ≫ b := comp_comp_eq_of_matched_left g m hb.symm hQ
   have K₅ : (R ≫ b') ≫ g = R' ≫ b := comp_comp_eq_of_matched_left g m hb.symm hR
   modulePullbackFlatten'_injective g K₀ K₅ <|
-    calc modulePullbackFlatten' g K₀ K₅ (modulePullbackReindex R β)
-        = modulePullbackReindex R' α :=
-          modulePullbackFlatten'_reindex_of_flatten g m F α β hβ R R' hR K₀ K₅
-      _ = pullbackTransport F ht' ≫ modulePullbackReindex P' α ≫
-            pullbackTransport F hm' ≫ modulePullbackReindex Q' α ≫
-            pullbackTransport F hs'.symm := hcoc.trans (comp_assoc₅ _ _ _ _ _)
-      _ = modulePullbackFlatten' g K₀ K₁
-              (pullbackTransport ((modulePullback 𝒞 S hS g).obj F) ht) ≫
-            modulePullbackFlatten' g K₁ K₂ (modulePullbackReindex P β) ≫
-            modulePullbackFlatten' g K₂ K₃
-              (pullbackTransport ((modulePullback 𝒞 S hS g).obj F) hm) ≫
-            modulePullbackFlatten' g K₃ K₄ (modulePullbackReindex Q β) ≫
-            modulePullbackFlatten' g K₄ K₅
-              (pullbackTransport ((modulePullback 𝒞 S hS g).obj F) hs.symm) :=
-          comp₅_congr (modulePullbackFlatten'_pullbackTransport g K₀ K₁ ht F ht').symm
-            (modulePullbackFlatten'_reindex_of_flatten g m F α β hβ P P' hP K₁
-              K₂).symm
-            (modulePullbackFlatten'_pullbackTransport g K₂ K₃ hm F hm').symm
-            (modulePullbackFlatten'_reindex_of_flatten g m F α β hβ Q Q' hQ K₃
-              K₄).symm
-            (modulePullbackFlatten'_pullbackTransport g K₄ K₅ hs.symm F hs'.symm).symm
-      _ = modulePullbackFlatten' g K₀ K₅
-            (pullbackTransport ((modulePullback 𝒞 S hS g).obj F) ht ≫
-              (modulePullbackReindex P β ≫
-                pullbackTransport ((modulePullback 𝒞 S hS g).obj F) hm ≫
-                modulePullbackReindex Q β) ≫
-              pullbackTransport ((modulePullback 𝒞 S hS g).obj F) hs.symm) :=
-          (modulePullbackFlatten'_comp₅ g K₀ K₁ K₂ K₃ K₄ K₅ _ _ _ _ _).symm.trans
-            (congrArg (modulePullbackFlatten' g K₀ K₅) (comp_assoc₅ _ _ _ _ _).symm)
+    (modulePullbackFlatten'_reindex_of_flatten g m F α β hβ R R' hR K₀ K₅).trans <|
+    (hcoc.trans (comp_assoc₅ _ _ _ _ _)).trans <|
+    (comp₅_congr (modulePullbackFlatten'_pullbackTransport g K₀ K₁ ht F ht').symm
+      (modulePullbackFlatten'_reindex_of_flatten g m F α β hβ P P' hP K₁ K₂).symm
+      (modulePullbackFlatten'_pullbackTransport g K₂ K₃ hm F hm').symm
+      (modulePullbackFlatten'_reindex_of_flatten g m F α β hβ Q Q' hQ K₃ K₄).symm
+      (modulePullbackFlatten'_pullbackTransport g K₄ K₅ hs.symm F hs'.symm).symm).trans <|
+    (modulePullbackFlatten'_comp₅ g K₀ K₁ K₂ K₃ K₄ K₅ _ _ _ _ _).symm.trans
+      (congrArg (modulePullbackFlatten' g K₀ K₅) (comp_assoc₅ _ _ _ _ _).symm)
 
 end FlattenNamed
 

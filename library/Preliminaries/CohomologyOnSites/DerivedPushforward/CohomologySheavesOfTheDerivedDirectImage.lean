@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/CohomologySheavesOfTheDerivedDirectImage.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/
+CohomologySheavesOfTheDerivedDirectImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
@@ -45,7 +46,7 @@ namespace DCAG.Cohomology.UnboundedHigherDirectImageOnSites
 
 universe u
 
-attribute [local instance 2000] HasDerivedCategory.standard
+attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
 variable {X Y : RingedSite.{u, u, u}} (f : RingedSite.Hom X Y)

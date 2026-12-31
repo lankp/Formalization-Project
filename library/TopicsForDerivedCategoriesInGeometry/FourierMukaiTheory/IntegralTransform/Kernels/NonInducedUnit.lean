@@ -68,7 +68,6 @@ open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on
 -- additive functors.
 attribute [-instance] ObjectProperty.instHasZeroMorphismsFullSubcategory
@@ -123,7 +122,7 @@ theorem exists_natTrans_shift_one_notMem_dbCoh :
   intro V _
   let E := (boundedCoherentAssociated T).asEquivalence
   let _ : E.functor.CommShift ℤ := instCommShiftBoundedCoherentAssociated T
-  have : E.functor.IsTriangulated := isTriangulated_boundedCoherentAssociated T
+  have : E.functor.IsTriangulated := instIsTriangulatedBoundedCoherentAssociated T
   have : E.functor.Linear k := linear_boundedCoherentAssociated T k p q
   exact E.exists_natTrans_shift_notMem (k := k) 1 (Duality.exists_natTrans_shift_one_notMem X) V
 
@@ -239,7 +238,7 @@ def transformHomBaseAdjunction :
     Bicategory.Adjunction (transformHom (preservesDbCoh_diagSum hf 1))
       (transformHom (preservesDbCoh_diagSum hf (-1))) :=
   have (n : ℤ) : (diagSumBicone hf n).pt.IsTriangulated :=
-    isTriangulated_transformDb (preservesDbCoh_diagSum hf n)
+    instIsTriangulatedTransformDb (preservesDbCoh_diagSum hf n)
   (Triang.adjunctionOf (diagSumBaseAdjunction hf) :)
 
 variable (ζ : 𝟭 (DbCoh Y).FullSubcategory ⟶ shiftFunctor (DbCoh Y).FullSubcategory (1 : ℤ))
@@ -250,7 +249,7 @@ transformation `ζ : 𝟭 ⟶ [1]` that commutes with the shifts. -/
 def transformHomAut : transformHom (preservesDbCoh_diagSum hf (-1)) ≅
     transformHom (preservesDbCoh_diagSum hf (-1)) :=
   have : (diagSumBicone hf (-1)).pt.IsTriangulated :=
-    isTriangulated_transformDb (preservesDbCoh_diagSum hf (-1))
+    instIsTriangulatedTransformDb (preservesDbCoh_diagSum hf (-1))
   (Triang.isoOf (diagSumAut hf ζ) :)
 
 theorem transformHomAut_hom_τ : (transformHomAut hf ζ).hom.τ = (diagSumAut hf ζ).hom :=

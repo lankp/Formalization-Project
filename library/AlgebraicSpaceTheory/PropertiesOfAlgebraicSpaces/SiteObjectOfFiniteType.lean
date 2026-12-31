@@ -13,7 +13,6 @@ import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 import SchemeTheory.Descent.GermSourceAndTarget.Flat
 import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
-import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.MoreOnAlgebra.BaseChange
 import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation

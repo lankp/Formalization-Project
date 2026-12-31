@@ -63,10 +63,9 @@ private theorem isIso_of_comp_eq_id {C D : Type*} [Category* C] [Category* D] [H
   exact ⟨r, h, by rw [← he, h1, F.map_id]⟩
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] Mates.monoidalD
 attribute [local instance] DCAG.Perfectness.instMonoidalCategoryDYonedaSpace
-  DCAG.Perfectness.monoidalPreadditiveDYonedaSpace
+  DCAG.Perfectness.instMonoidalPreadditiveDYonedaSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

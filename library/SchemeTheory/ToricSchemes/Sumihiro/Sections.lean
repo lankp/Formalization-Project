@@ -150,8 +150,7 @@ theorem exists_finset_closure_eq_top {V : X.left.Opens} (hV : IsAffineOpen V) :
     refine Subring.subset_closure (Or.inl ⟨(Scheme.ΓSpecIso (.of k)).hom r, ?_⟩)
     change (X.hom.appLE ⊤ V le_top) ((Scheme.ΓSpecIso (.of k)).inv
       ((Scheme.ΓSpecIso (.of k)).hom r)) = _
-    rw [Iso.hom_inv_id_apply]
-    rfl
+    exact congrArg (X.hom.appLE ⊤ V le_top) (Iso.hom_inv_id_apply (Scheme.ΓSpecIso (.of k)) r)
   | add y z _ _ hy hz => exact add_mem hy hz
   | mul y z _ _ hy hz => exact mul_mem hy hz
 

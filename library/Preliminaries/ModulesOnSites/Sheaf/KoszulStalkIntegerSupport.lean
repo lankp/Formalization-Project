@@ -90,8 +90,8 @@ theorem natToIntAb_d_natCast (K : ChainComplex (ModuleCat.{u} R) ℕ) (n : ℕ) 
   have h : ((natToIntAbFunctor R).obj K).d ((n + 1 : ℕ) : ℤ) (n : ℤ) =
       (forget₂ (ModuleCat.{u} R) AddCommGrpCat.{u}).map
         ((natToInt K).d ((n + 1 : ℕ) : ℤ) (n : ℤ)) := rfl
-  rw [h, natToInt_d_natCast, Functor.map_comp, Functor.map_comp]
-  rfl
+  rw [h, natToInt_d_natCast]
+  exact (Functor.map_comp _ _ _).trans (congrArg (_ ≫ ·) (Functor.map_comp _ _ _))
 
 /-- A complex of abelian groups that vanishes in negative degrees and agrees with `K` in nonnegative
 degrees is that of `K`. -/

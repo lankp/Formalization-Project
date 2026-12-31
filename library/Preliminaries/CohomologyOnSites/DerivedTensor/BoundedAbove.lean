@@ -114,7 +114,7 @@ theorem isStrictlyLE_mapBifunctor (P Q : CochainComplex (Modules R) ℤ) (a b : 
     · exact ((DCAG.SheafOfModules.Tensor.sheafTensor R).map_isZero
         (P.isZero_of_isStrictlyLE a p hp)).obj _
     · exact ((DCAG.SheafOfModules.Tensor.sheafTensor R).obj (P.X p)).map_isZero
-        (Q.isZero_of_isStrictlyLE b q (by dsimp at hpq; omega))
+        (Q.isZero_of_isStrictlyLE b q (by dsimp at hpq; lia))
   exact hz.eq_of_src _ _
 
 variable [HasDerivedCategory.{d} (Modules R)]

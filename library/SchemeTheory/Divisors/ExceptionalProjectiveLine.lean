@@ -8,7 +8,6 @@ names, docstrings and proofs.
 module
 
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.AssociatedGradedPolynomial
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.ConstructionsOfSchemes.ProjModelStructureMap.BaseChange
 public import SchemeTheory.Divisors.ExceptionalCartier
 public import SchemeTheory.Divisors.ReesAssociatedGraded

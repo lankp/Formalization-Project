@@ -51,7 +51,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -193,7 +192,8 @@ theorem perf_transformOver_obj_of_perf
     hY₂.2.1 ⟨G₁, hq₁⟩ ⟨G₂, hq₂⟩
     (isCompactGeneratorQc_of_triangEnvelope_eq_perf hY₁.1 hY₁.2.1 hG₁)
     (isCompactGeneratorQc_of_triangEnvelope_eq_perf hY₂.1 hY₂.2.1 hG₂)
-  obtain ⟨hWqc, hWqs⟩ := pullback_isQcqs f₁ f₂ hS'.2.1 hY₁.1 hY₁.2.1 hY₂.1 hY₂.2.1
+  obtain ⟨hWqc, hWqs⟩ := isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_pullback f₁ f₂ hS'.2.1
+    hY₁.1 hY₁.2.1 hY₂.1 hY₂.2.1
   -- the transform with kernel the generator
   have hbox := perf_transformOver_boxObj_obj f₂ hS' hreg hf₁ hfl₁ hP₁ hP₂ hE
   rw [spanTransform_obj] at hbox
@@ -225,7 +225,7 @@ theorem isRegularSpace_of_perf
     (.inr (.inr (.inl h)))
   have hT := Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hK hK₁
     hK₂ true
-  simp only [fFOrEquivOn_true] at hT
+  simp only [ffOrEquivOn_true] at hT
   have hp := (hT.out 2 3).1 h
   have h₂ : DbCoh Y₂ ≤ Perf Y₂ := le_of_isEquivalenceOn h
     (fun _ hE ↦ perf_transformOver_obj_of_perf hS' hreg hf₁ hfl₁ hf₂ hperf hE) le_rfl

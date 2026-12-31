@@ -51,7 +51,6 @@ open DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -121,7 +120,7 @@ section Affine
 
 variable (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
 
-attribute [local instance] instMonoidalCategoryDYonedaSpace monoidalPreadditiveDYonedaSpace
+attribute [local instance] instMonoidalCategoryDYonedaSpace instMonoidalPreadditiveDYonedaSpace
 
 /-- The spectrum of a quotient of the ring of `T` lies in the site. -/
 theorem contains_spec_quotient (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :
@@ -240,7 +239,7 @@ theorem triangEnvelope_of_supp_subset
         (comp_distTriang_mor_zero₁₂ _ hT))
   have hi := isAffineHom_representedSpaceMap (quotientHom T I)
   have h₁ := tensor_push_map_eq_zero _ (isQuasiCompact_of_isAffineHom_hom _ hi)
-    (isQuasiSeparated_of_isAffineHom_hom _ hi) (Dqc_structureObj _) _
+    (isQuasiSeparated_of_isAffineHom_hom _ hi) (dqc_structureObj _) _
     (comp_unit_app_eq_zero_of_comp_moduleObj_mkQ T I (unitPowMap h m) hm) hK'
   exact triangEnvelope_of_whiskerLeft_unitPowMap_coevaluation_eq_zero hX hP hK hT m
     (whiskerLeft_eq_zero_of_iso e h₁)

@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/BifunctorReductionMachinery/LeftFactorTriangulated.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/BifunctorReductionMachinery/
+LeftFactorTriangulated.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: names of modules.
 -/
@@ -291,7 +292,7 @@ noncomputable def bifunctorMapTriangleIso
         have hpq' : p + q = n + 1 := hpq
         rw [Linear.units_smul_comp, Category.assoc, Category.assoc,
           CochainComplex.ι_mapBifunctorShift₂Iso_hom_f G K F 1 p (q + -1) n
-            (by omega) q (n + 1) (by omega) (by omega)]
+            (by lia) q (n + 1) (by lia) (by lia)]
         -- compute the rightShift cochains on both sides
         rw [CochainComplex.HomComplex.Cocycle.homOf_f,
           CochainComplex.HomComplex.Cocycle.rightShift_coe,
@@ -329,8 +330,7 @@ noncomputable def bifunctorMapTriangleIso
             (HomologicalComplex.mapBifunctorMap (𝟙 G) φ F (ComplexShape.up ℤ)) (n + 1) n (by ring)]
         rw [smul_smul, ← Int.negOnePow_add]
         ring_nf
-        rw [Int.negOnePow_zero, one_smul]
-        rfl
+        exact (congrArg (· • _) Int.negOnePow_zero).trans (one_smul _ _)
       · rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ← Category.assoc,
           ← Category.assoc]
         simp only [bifunctorMappingConeIso]
@@ -352,7 +352,7 @@ noncomputable def bifunctorMapTriangleIso
           CochainComplex.mappingCone.inr_f_fst_v, Limits.zero_comp, neg_zero]
       )
 
-/-- **C3 (homotopy assembly).**  Assemble `bifunctorPhi_mapTrianglehIso` from C2
+/-- **C3 (homotopy assembly).**  Assemble `bifunctorPhiMapTrianglehIso` from C2
 (`bifunctorMapTriangleIso`) by transporting across the homotopy quotient via
 `bifunctorPhiFactors`, mirroring the body of
 `#print CochainComplex.mappingCone.mapTrianglehIso`:
@@ -368,7 +368,7 @@ bifunctorPhi F G = quotient ⋙ Φ`, `Φ.mapTriangle` and the `CommShift` data r
 `bifunctorXi F G` in scope.  This step should be essentially mechanical once C2
 exists (it is the verbatim shape of the Mathlib model with the three substitutions).
 DEPENDENCY: built from C2 (`bifunctorMapTriangleIso`). -/
-noncomputable def bifunctorPhi_mapTrianglehIso_C3
+noncomputable def bifunctorPhiMapTrianglehIsoC3
     (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
     [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
         (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
@@ -437,7 +437,7 @@ abstractly.  Use the `mapBifunctorMap`/`ιMapBifunctor` API (cf.
 `map₂HomologicalComplex_obj_additive`) — this is the bifunctor analogue of
 `CochainComplex.HomComplex.Cochain.map` (`z ↦ Cochain.mk (fun p q h => Φ.map (z.v …))`,
 which exists only for `Φ.mapHomologicalComplex`). -/
-noncomputable def bifunctorPhi_mapTrianglehIso
+noncomputable def bifunctorPhiMapTrianglehIso
     (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
     [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
         (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
@@ -460,7 +460,7 @@ noncomputable def bifunctorPhi_mapTrianglehIso
   -- where `Ψ := (F.map₂HomologicalComplex …).obj G` and `triangle φ` is the
   -- complex-level `mappingCone.triangle φ`. The mapTriangleCompIso/mapTriangleIso
   -- steps need the CommShift compatibility carried by `bifunctorXi`.
-  exact bifunctorPhi_mapTrianglehIso_C3 F G φ
+  exact bifunctorPhiMapTrianglehIsoC3 F G φ
 
 omit [HasZeroObject A] [HasBinaryBiproducts A] in
 /-- **CRUX (left case).**  `Φ`, equipped with `ξ = bifunctorXi`, is a
@@ -509,7 +509,7 @@ theorem bifunctorPhi_isTriangulated
     (G : HomologicalComplex A (ComplexShape.up ℤ)) :
     letI := bifunctorXi F G; (bifunctorPhi F G).IsTriangulated := by
   -- SANITY CHECK PASSED (statement is verbatim tag 0G6E, a published true theorem).
-  -- Reduced to the single kernel `bifunctorPhi_mapTrianglehIso` (the bifunctor
+  -- Reduced to the single kernel `bifunctorPhiMapTrianglehIso` (the bifunctor
   -- mapping-cone triangle comparison), exactly as Mathlib's single-variable instance
   -- `HomotopyCategory.instIsTriangulatedIntUpMapHomotopyCategory` is built from
   -- `mappingCone.mapTrianglehIso`.
@@ -517,7 +517,7 @@ theorem bifunctorPhi_isTriangulated
   apply Functor.IsTriangulated.mk
   rintro T ⟨K, L, φ, ⟨e⟩⟩
   exact ⟨_, _, _, ⟨(bifunctorPhi F G).mapTriangle.mapIso e ≪≫
-    bifunctorPhi_mapTrianglehIso F G φ⟩⟩
+    bifunctorPhiMapTrianglehIso F G φ⟩⟩
 
 end Reduction
 

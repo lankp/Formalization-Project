@@ -87,17 +87,6 @@ preserves limits. This is the same package
 uses for Tag 01E7, so no new flatness theory is needed and the competing `IsFlat` spellings are not
 touched.
 
-*The monoidal spelling and the bifunctor spelling.* `tensorRightInvertible` is tensoring on the
-right in the tensor-product *bifunctor* `DCAG.RingedSpace.tensorSheaf`, while the dual and its
-adjunctions live in the *monoidal* structure `DCAG.SheafOfModules.OnSpace.monoidal`. The two
-agree: on objects by `rfl` (`DCAG.ProjectionFormula.tensorRightInvertible_obj` and
-`monoidal_tensorObj`), and on morphisms by
-`DCAG.SheafOfModules.OnSpace.tensorHom_eq`. `tensorRightOfIsoTensorRight` is that
-identification, and it is the only new plumbing in this file. Crossing it, and crossing the
-finite-local-freeness hypothesis, is done by supplying the instance arguments positionally: the
-two spellings of the structure sheaf of rings are equal by `rfl`, so a `@`-application
-typechecks, while instance *synthesis* does not cross between them.
-
 *Which of the several spellings of Tag 01C6 is the hypothesis.* The class
 `AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree`, the one carrying the attribute for
 [Stacks, Tag 01C6], is used, because it is what Tag 01E7 and the pullback statement
@@ -185,13 +174,9 @@ agree by `rfl`; on morphisms
 `CategoryTheory.MonoidalCategory.tensorHom_id` rewrites the monoidal whiskering to the same
 thing.
 
-The ambient category is ascribed at the
-`DCAG.SheafOfModules.TensorStalkRingedSpace.structureSheafRing` spelling, because that is the
-one carrying the monoidal instance; left to itself, `tensorRightOf` at
-`DCAG.RingedSpace.tensorSheaf` would fix it at `DCAG.RingedSpace.structureRingSheaf`, which
-is the same sheaf of rings by `rfl` but a different key for instance synthesis. The naturality
-square is assembled as a term rather than by `rw`, because a rewrite motive is checked at a
-transparency at which those two spellings are not yet equal. -/
+The ambient category is ascribed at
+`DCAG.SheafOfModules.TensorStalkRingedSpace.structureSheafRing`, the spelling of the structure sheaf
+of rings that carries the monoidal instance. -/
 def tensorRightOfIsoTensorRight (W : AlgebraicGeometry.RingedSpace.{u, u})
     (E : SheafOfModules.{u} (structureSheafRing W)) :
     tensorRightOf (C := SheafOfModules.{u} (structureSheafRing W))

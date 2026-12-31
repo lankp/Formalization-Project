@@ -67,6 +67,15 @@ def chartPullbackIso :
   ((Scheme.Modules.restrictFunctorIsoPullback ((relativeProj A).chart W hW)).app _).symm ≪≫
     D.chartData.chartIso W hW ((1 : ℕ) : ℤ)
 
+private theorem restrictFunctorIsoPullback_inv_pullbackGlobalSections {X Y : Scheme.{u}}
+    (c : X ⟶ Y) [IsOpenImmersion c] (L : Y.Modules) (t : Γ(L, ⊤)) :
+    Scheme.Modules.Hom.app ((Scheme.Modules.restrictFunctorIsoPullback c).inv.app L) ⊤
+      (pullbackGlobalSections c L t) = L.val.map (homOfLE (c.image_preimage_le ⊤)).op t := by
+  refine (congrArg (CategoryTheory.ConcreteCategory.hom (Scheme.Modules.Hom.app
+    ((Scheme.Modules.restrictFunctorIsoPullback c).inv.app L) ⊤))
+    (pullbackGlobalSections_eq_unitSection c L _)).trans ?_
+  exact Scheme.Modules.restrictFunctorIsoPullback_inv_unit c L ⊤ _
+
 /-- The identification `chartPullbackIso` carries the pullback along the chart of the global section
 `ψ₁(T)` of `𝒪(1)` to the degree-one section of the absolute twist attached to the restriction of `T`
 to `W`. -/
@@ -80,13 +89,7 @@ theorem chartPullbackIso_hom_psi (T : A.sectionPieces ⊤ 1) :
   set c := (relativeProj A).chart W hW
   set L : (relativeProj A).scheme.Modules := D.algebra.piece ((1 : ℕ) : ℤ)
   set a := A.resPiece (le_top : W ≤ ⊤) 1 T
-  have h₁ : Scheme.Modules.Hom.app ((Scheme.Modules.restrictFunctorIsoPullback c).inv.app L) ⊤
-      (pullbackGlobalSections c L ((D.ψ 1).val.app (op ⊤) T)) =
-        L.val.map (homOfLE (c.image_preimage_le ⊤)).op ((D.ψ 1).val.app (op ⊤) T) := by
-    refine (congrArg (CategoryTheory.ConcreteCategory.hom (Scheme.Modules.Hom.app
-      ((Scheme.Modules.restrictFunctorIsoPullback c).inv.app L) ⊤))
-      (pullbackGlobalSections_eq_unitSection c L _)).trans ?_
-    exact Scheme.Modules.restrictFunctorIsoPullback_inv_unit c L ⊤ _
+  have h₁ := restrictFunctorIsoPullback_inv_pullbackGlobalSections c L ((D.ψ 1).val.app (op ⊤) T)
   have hnat : (D.ψ 1).val.app (op W) a =
       L.val.map (homOfLE (le_top : (relativeProj A).toBase ⁻¹ᵁ W ≤ ⊤)).op
         ((D.ψ 1).val.app (op ⊤) T) :=
@@ -94,9 +97,7 @@ theorem chartPullbackIso_hom_psi (T : A.sectionPieces ⊤ 1) :
   have heq := DCAG.AlgebraicGeometry.RelativeProjDegreeOne.map_eqRec (M := L)
     (D.chartData.chart_range W hW) ((D.ψ 1).val.app (op W) a) (le_refl (c ''ᵁ ⊤))
     (D.chartData.chart_range W hW).le
-  have hid : L.presheaf.map (homOfLE (le_refl (c ''ᵁ ⊤))).op = 𝟙 _ := by
-    rw [show (homOfLE (le_refl (c ''ᵁ ⊤))).op = 𝟙 _ from rfl]
-    exact L.presheaf.map_id _
+  have hid : L.presheaf.map (homOfLE (le_refl (c ''ᵁ ⊤))).op = 𝟙 _ := L.presheaf.map_id _
   have hres : L.val.map (homOfLE (c.image_preimage_le ⊤)).op ((D.ψ 1).val.app (op ⊤) T) =
       ((D.chartData.chart_range W hW).symm ▸ (D.ψ 1).val.app (op W) a : Γ(L, c ''ᵁ ⊤)) := by
     refine Eq.trans ?_ (((CategoryTheory.ConcreteCategory.congr_hom hid _).trans

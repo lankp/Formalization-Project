@@ -273,6 +273,50 @@ private theorem res_injective {a b : α} (h : a ≤ b) (h' : b ≤ a) (x y : P b
   have e' := congrArg (res h') e
   rwa [res_res, res_res] at e'
 
+include res_res res_refl in
+/-- A section over the union of the opens `V i` that restricts to `a i` agrees with a section `c`
+over `U` on the intersection with `U`, if each `a i` does and sections over the union of the
+`V i ⊓ U` glue uniquely. -/
+private theorem res_inf_eq_of_existsUnique {ι : Type*} (s : Finset ι) (V : ι → α) (U : α)
+    (a : ∀ i, P (V i)) (c : P U) (φ : P (s.sup V))
+    (hφ : ∀ i (hi : i ∈ s), res (Finset.le_sup hi) φ = a i)
+    (hc : ∀ i ∈ s, res (inf_le_left : V i ⊓ U ≤ V i) (a i) = res (inf_le_right : V i ⊓ U ≤ U) c)
+    (h : ∃! ψ : P (s.sup fun i ↦ V i ⊓ U), ∀ i (hi : i ∈ s),
+      res (Finset.le_sup (f := fun i ↦ V i ⊓ U) hi) ψ = res inf_le_left (a i)) :
+    res (inf_le_left : s.sup V ⊓ U ≤ s.sup V) φ = res (inf_le_right : s.sup V ⊓ U ≤ U) c := by
+  have hm : s.sup (fun i => V i ⊓ U) = s.sup V ⊓ U := (Finset.sup_inf_distrib_right s V U).symm
+  obtain ⟨_, _, hu⟩ := h
+  refine res_injective P res res_res res_refl hm.le hm.ge _ _ ?_
+  refine (hu _ fun i hi => ?_).trans (hu _ fun i hi => ?_).symm
+  · rw [res_res, res_res, ← hφ i hi, res_res]
+  · rw [res_res, res_res, ← hc i hi]
+
+include res_res glue uniq in
+/-- Sections that glue uniquely over the opens of `s` glue uniquely over those of `insert j s`, if
+the glued section agrees with the one over `V j`. -/
+private theorem existsUnique_res_eq_insert {ι : Type*} [DecidableEq ι] (s : Finset ι) (j : ι)
+    (V : ι → α) (hj : Good (s.sup V ⊓ V j)) (a : ∀ i, P (V i)) (φs : P (s.sup V))
+    (hφs : ∀ i (hi : i ∈ s), res (Finset.le_sup hi) φs = a i)
+    (hus : ∀ ψ : P (s.sup V), (∀ i (hi : i ∈ s), res (Finset.le_sup hi) ψ = a i) → ψ = φs)
+    (hcompat : res (inf_le_left : s.sup V ⊓ V j ≤ s.sup V) φs =
+      res (inf_le_right : s.sup V ⊓ V j ≤ V j) (a j)) :
+    ∃! φ : P ((insert j s).sup V),
+      ∀ i (hi : i ∈ insert j s), res (Finset.le_sup hi) φ = a i := by
+  have hjY : V j ≤ (insert j s).sup V := Finset.le_sup (Finset.mem_insert_self j s)
+  have hsY : s.sup V ≤ (insert j s).sup V := Finset.sup_mono (Finset.subset_insert j s)
+  have hYle : (insert j s).sup V ≤ s.sup V ⊔ V j := by rw [Finset.sup_insert, sup_comm]
+  obtain ⟨φ, hφ₁, hφ₂⟩ := glue hsY hjY hYle φs (a j) hcompat
+  refine ⟨φ, fun i hi => ?_, fun ψ hψ => uniq hsY hjY hYle hj ψ φ ?_ ?_⟩
+  · rcases Finset.mem_insert.mp hi with rfl | hi'
+    · exact hφ₂
+    · rw [← hφs i hi', ← hφ₁, res_res]
+  · rw [hφ₁]
+    refine hus _ fun i hi => ?_
+    rw [res_res]
+    exact hψ i (Finset.mem_insert_of_mem hi)
+  · rw [hφ₂]
+    exact hψ j (Finset.mem_insert_self j s)
+
 include res_res res_refl glue uniq hbot in
 /-- **Glueing over a finite family of opens**, for a presheaf on a frame which glues along two
 members, uniquely when their intersection is good. -/
@@ -287,18 +331,14 @@ theorem existsUnique_res_eq_of_finset {ι : Type*} (s : Finset ι) (V : ι → �
     obtain ⟨⟨z⟩, hz⟩ := hbot _ Finset.sup_empty
     exact ⟨z, fun i hi => absurd hi (Finset.notMem_empty i), fun y _ => hz.elim _ _⟩
   | @insert j s hj ih =>
-    have hjY : V j ≤ (insert j s).sup V := Finset.le_sup (Finset.mem_insert_self j s)
-    have hsY : s.sup V ≤ (insert j s).sup V := Finset.sup_mono (Finset.subset_insert j s)
-    have hYle : (insert j s).sup V ≤ s.sup V ⊔ V j := by
-      rw [Finset.sup_insert, sup_comm]
     obtain ⟨φs, hφs, hus⟩ := ih V
       (fun w ⟨i, hi, hw⟩ => hGood w ⟨i, Finset.mem_insert_of_mem hi, hw⟩) a
       (fun i hi k hk => ha i (Finset.mem_insert_of_mem hi) k (Finset.mem_insert_of_mem hk))
-    have hcompat : res (inf_le_left : s.sup V ⊓ V j ≤ s.sup V) φs =
-        res (inf_le_right : s.sup V ⊓ V j ≤ V j) (a j) := by
-      have hm : s.sup (fun i => V i ⊓ V j) = s.sup V ⊓ V j :=
-        (Finset.sup_inf_distrib_right s V (V j)).symm
-      obtain ⟨_, _, hu'⟩ := ih (fun i => V i ⊓ V j)
+    refine existsUnique_res_eq_insert P res res_res Good glue uniq s j V
+      (hGood _ ⟨j, Finset.mem_insert_self j s, inf_le_right⟩) a φs hφs hus ?_
+    refine res_inf_eq_of_existsUnique P res res_res res_refl s V (V j) a (a j) φs hφs
+      (fun i hi => ha i (Finset.mem_insert_of_mem hi) j (Finset.mem_insert_self j s))
+      (ih (fun i => V i ⊓ V j)
         (fun w ⟨i, hi, hw⟩ => hGood w ⟨i, Finset.mem_insert_of_mem hi, hw.trans inf_le_left⟩)
         (fun i => res (inf_le_left : V i ⊓ V j ≤ V i) (a i))
         (fun i hi k hk => by
@@ -306,25 +346,7 @@ theorem existsUnique_res_eq_of_finset {ι : Type*} (s : Finset ι) (V : ι → �
             inf_le_inf inf_le_left inf_le_left))
             (ha i (Finset.mem_insert_of_mem hi) k (Finset.mem_insert_of_mem hk))
           simp only [res_res] at e ⊢
-          exact e)
-      refine res_injective P res res_res res_refl hm.le hm.ge _ _ ?_
-      refine (hu' _ fun i hi => ?_).trans (hu' _ fun i hi => ?_).symm
-      · rw [res_res, res_res, ← hφs i hi, res_res]
-      · rw [res_res, res_res, ← ha i (Finset.mem_insert_of_mem hi) j
-          (Finset.mem_insert_self j s)]
-    obtain ⟨φ, hφ₁, hφ₂⟩ := glue hsY hjY hYle φs (a j) hcompat
-    refine ⟨φ, fun i hi => ?_, fun ψ hψ => ?_⟩
-    · rcases Finset.mem_insert.mp hi with rfl | hi'
-      · exact hφ₂
-      · rw [← hφs i hi', ← hφ₁, res_res]
-    · refine uniq hsY hjY hYle
-        (hGood _ ⟨j, Finset.mem_insert_self j s, inf_le_right⟩) ψ φ ?_ ?_
-      · rw [hφ₁]
-        refine hus _ fun i hi => ?_
-        rw [res_res]
-        exact hψ i (Finset.mem_insert_of_mem hi)
-      · rw [hφ₂]
-        exact hψ j (Finset.mem_insert_self j s)
+          exact e))
 
 end Abstract
 

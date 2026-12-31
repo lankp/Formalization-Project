@@ -64,7 +64,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section D
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- **`D(𝒪_X)` is locally `u`-small** (Stacks 079Q,
 `DerivedCategory.locallySmall_of_isGrothendieckAbelian`): AxiomMath's derived

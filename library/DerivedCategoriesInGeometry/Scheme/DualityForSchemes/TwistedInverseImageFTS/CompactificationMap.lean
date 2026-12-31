@@ -196,7 +196,7 @@ def upperShriekCompactificationMapSrcIso : schemeShriek f c₁ ≅
     Functor.isoWhiskerLeft _ (restrictedDerivedRestrictAdjointIso c₁.immersion).symm ≪≫
       Functor.associator _ _ _
 
-/-- `c₂^* ∘ a_{𝟙_X} ∘ ... ≅ c₂^* ∘ ā₂`: the twisted inverse image of the identity is the identity
+/-- `a_{𝟙_X} ∘ c₂^* ∘ ā₂ ≅ c₂^* ∘ ā₂`: the twisted inverse image of the identity is the identity
 (`DCAG.Duality.twistedInverseImageIdIsoOfComp`), and restriction is `Lc₂^*` through the
 comparison of the two left adjoints of `Rc₂_*`. -/
 def upperShriekCompactificationMapTgtIso :

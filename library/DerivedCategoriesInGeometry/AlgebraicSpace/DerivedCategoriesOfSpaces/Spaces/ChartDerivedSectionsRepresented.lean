@@ -44,8 +44,6 @@ and the sections over the self chart of `u^*G` are the sections of `G` over `U`.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

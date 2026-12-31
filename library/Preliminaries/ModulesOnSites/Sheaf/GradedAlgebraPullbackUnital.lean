@@ -48,8 +48,8 @@ theorem transportHom_map_one
   change (Φ ⋙ sectionsFunctor J X).map ((moduleSheafFunctor O).map (g.app 0))
       ((Φ ⋙ sectionsFunctor J X).map (oneSheafHom A) default) =
     (Φ ⋙ sectionsFunctor J X).map (oneSheafHom B) default
-  rw [← oneSheafHom_comp_map g hg, Functor.map_comp]
-  rfl
+  rw [← oneSheafHom_comp_map g hg]
+  exact (ConcreteCategory.congr_hom (Functor.map_comp (Φ ⋙ sectionsFunctor J X) _ _) _).symm
 
 end DCAG.Sheaves.GradedAlgebraInverseImage
 

@@ -58,7 +58,6 @@ open DCAG.AlgebraicSpace DCAG.Examples.Elliptic DCAG.IntegralTransform
   DCAG.IntegralTransform.Elliptic
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y X' : AlgebraicSpaces B S hS} (f : Y ⟶ X) (g : X' ⟶ X)
@@ -163,7 +162,7 @@ theorem IsStructureUnitIso.pullback_snd (h : IsStructureUnitIso f) (hf : IsPrope
     (hg : IsFlatHom g) : IsStructureUnitIso (pullback.snd f g) := by
   have : IsIso (structureUnit f) := h
   have := isIso_baseChangeMap f g (isQuasiCompact_of_isProper hf)
-    (isQuasiSeparated_of_isProper hf) (.inr hg) (E := structureObj Y) (Dqc_structureObj Y)
+    (isQuasiSeparated_of_isProper hf) (.inr hg) (E := structureObj Y) (dqc_structureObj Y)
   rw [IsStructureUnitIso, structureUnit_snd_eq]
   infer_instance
 

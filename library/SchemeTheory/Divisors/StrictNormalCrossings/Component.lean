@@ -6,7 +6,6 @@ Authors: Pat Lank
 module
 
 public import SchemeTheory.Divisors.Meromorphic.FittingIdeals
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Mathlib.Order.KrullDimension
 public import Mathlib.RingTheory.Regular.RegularSequence
 public import SchemeTheory.Divisors.FittingIdeals.Basic

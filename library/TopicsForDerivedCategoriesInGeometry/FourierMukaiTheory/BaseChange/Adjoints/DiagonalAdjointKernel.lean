@@ -44,7 +44,6 @@ open DCAG.Duality DCAG.IntegralTransform DCAG.RelativelyQuasiPerfect
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Y Z : AlgebraicSpaces B S hS} {f : Y ⟶ Z}
@@ -63,7 +62,7 @@ def pushDiagSumIso (f : Y ⟶ Z) (n : ℤ) :
 /-- The kernel `RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦n⟧` as an object of `D_qc(Y ×_Z Y)`, for `f : Y ⟶ Z` proper. -/
 def diagSumQc (hf : IsProperHom f) (n : ℤ) : (Dqc (pullback f f)).FullSubcategory :=
   ⟨diagKernel f ⊞ (diagKernel f)⟦n⟧,
-    Dqc_of_iso (pushDiagSumIso f n)
+    dqc_of_iso (pushDiagSumIso f n)
       ((pushQc (pullback.diagonal f) (isQuasiCompact_diagonal f hf)
         (isQuasiSeparated_diagonal f)).obj (structureQcObj Y ⊞ (structureQcObj Y)⟦n⟧)).property⟩
 

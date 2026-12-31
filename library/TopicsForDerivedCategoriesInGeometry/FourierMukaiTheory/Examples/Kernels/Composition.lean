@@ -23,8 +23,8 @@ The hypotheses of GL26's Lemma 2.25 (`lem:funct_on_kernel`,
 kernels in `D_qc`) are met by the identity of the base space `S` (an affine locally Noetherian
 scheme, e.g. `Spec k`) with zero kernels, by `setup_hypotheses_satisfiable`
 (`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Examples/Openness/Setup.lean`) and
-`Dqc_of_isZero`; the objects of `D_qc` at which the
-isomorphisms are evaluated include the zero object and `𝒪_Y` (`Dqc_structureObj`).  So both lemmas
+`dqc_of_isZero`; the objects of `D_qc` at which the
+isomorphisms are evaluated include the zero object and `𝒪_Y` (`dqc_structureObj`).  So both lemmas
 apply (`nonempty_transformOver_diagKernel_iso_nonVacuity`,
 `nonempty_transformOver_comp_iso_convolution_nonVacuity`).
 
@@ -55,7 +55,6 @@ open DCAG.BaseChange DCAG.Openness
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -81,6 +80,6 @@ theorem nonempty_transformOver_comp_iso_convolution_nonVacuity
   let h := setup_hypotheses_satisfiable B S hS
   nonempty_transformOver_comp_iso_convolution_of_isProper (f₁ := 𝟙 _) (f₂ := 𝟙 _) (f₃ := 𝟙 _)
     h.2.1 h.2.2.1 h.2.1
-    (Dqc_of_isZero (isZero_zeroObj _)) (Dqc_of_isZero (isZero_zeroObj _))
+    (dqc_of_isZero (isZero_zeroObj _)) (dqc_of_isZero (isZero_zeroObj _))
 
 end DCAG.Examples

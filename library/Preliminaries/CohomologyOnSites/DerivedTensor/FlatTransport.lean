@@ -70,7 +70,7 @@ theorem IsFlat.of_isZero
     (hM : IsZero M) : IsFlat.{u, u, u, u} (O := R) M := by
   let E : PEmpty.{u + 1} →
       SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) := fun i ↦ nomatch i
-  exact IsFlat.of_iso R (IsZero.iso (DCAG.Cohomology.isInitial_coproduct_of_isEmpty E).isZero hM)
+  exact IsFlat.of_iso R (IsZero.iso (DCAG.Cohomology.isInitialCoproductOfIsEmpty E).isZero hM)
     (DCAG.SheafOfModules.FlatCoproduct.isFlat_coproduct.{u, u} E (fun i ↦ nomatch i))
 
 end AlgebraicGeometry.SheafOfModules

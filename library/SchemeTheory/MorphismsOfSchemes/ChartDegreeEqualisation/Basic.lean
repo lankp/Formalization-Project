@@ -45,6 +45,7 @@ all of them. So the denominators and numerators are sections of one power of `�
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace Opposite MonoidalCategory
+open DCAG.ModuleSectionExtension (resR)
 open DCAG.Ample DCAG.NonvanishingOpen
 open DCAG.AmpleFiniteAvoidance
 open DCAG.GradedSections (powSections mul powCongr powCongr_rfl)
@@ -217,12 +218,12 @@ theorem ratio_eq_of_resTop_eq {ι : Type*} (s : ι → Γ(M, ⊤)) (i k : ι) {U
     (hU : DCAG.ProjectiveFromSections.nvCover s i = U) (g : Γ(X, U))
     (h : resTop U (s k) = g • resTop U (s i)) :
     DCAG.ProjectiveFromSections.ratio s i k
-      = DCAG.ProjectiveFromSections.resO (le_of_eq hU) g := by
+      = resR (le_of_eq hU) g := by
   subst hU
-  have hid : DCAG.ProjectiveFromSections.resO
+  have hid : resR
       (le_of_eq (rfl : DCAG.ProjectiveFromSections.nvCover s i
         = DCAG.ProjectiveFromSections.nvCover s i)) g = g := by
-    simp [DCAG.ProjectiveFromSections.resO]
+    simp [resR]
   rw [hid]
   exact (DCAG.ProjectiveFromSections.eq_div (s i) le_rfl h.symm).symm
 
@@ -255,7 +256,7 @@ theorem exists_family_ratio_eq (hL : IsAmple X L) {d : ℕ} (hd : 1 ≤ d)
       1 ≤ N ∧ DCAG.ProjectiveFromSections.GeneratesStalks s ∧
         ∀ (i : ι) (j : κ i),
           DCAG.ProjectiveFromSections.ratio s (Sum.inl i) (Sum.inr (Sigma.mk i j))
-            = DCAG.ProjectiveFromSections.resO (le_of_eq (hnv i)) (g i j) := by
+            = resR (le_of_eq (hnv i)) (g i j) := by
   obtain ⟨N, σ, b, hN, hnvσ, hratio⟩ := exists_common_exponent_ratio_tensorPow L hL hd a g
   refine ⟨N, Sum.elim σ fun q ↦ b q.1 q.2, hnvσ, hN, ?_, fun i j ↦ ?_⟩
   · refine DCAG.AmpleImmersionReduction.generatesStalks_of_forall_exists_mem _ fun x ↦ ?_

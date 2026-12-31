@@ -123,9 +123,7 @@ theorem nonempty_tensor_divisorSheaf_iso {D D' : AlgebraicCycle W ℤ} (hD : D.I
   choose a' ha' hbij' using fun x ↦ (hψ' x).exists_bijective_smul
   let s (x : W) : GeneratorSections W.toRingedSpace (divisorSheaf D) (U x) := ⟨a x, hbij x⟩
   let s' (x : W) : GeneratorSections W.toRingedSpace (divisorSheaf D') (U' x) := ⟨a' x, hbij' x⟩
-  have hsum : (D + D').toRat = D.toRat + D'.toRat := by
-    ext x
-    exact Int.cast_add _ _
+  have hsum : (D + D').toRat = D.toRat + D'.toRat := DFunLike.ext _ _ fun x ↦ Int.cast_add _ _
   refine nonempty_iso_divisorSheaf (W := W) _ (fun x ↦ U x ⊓ U' x) (fun x ↦ ⟨hU x, hU' x⟩)
     (fun x ↦ tmulGenerator (generatorRestrict _ inf_le_left (s x))
       (generatorRestrict _ inf_le_right (s' x))) (fun x ↦ ψ x * ψ' x)
@@ -175,8 +173,7 @@ theorem nonempty_pullback_divisorSheaf_iso {D : AlgebraicCycle W ℤ} {E : Algeb
   let s (x : W) : GeneratorSections W.toRingedSpace (divisorSheaf D) (U x) := ⟨a x, hbij x⟩
   refine nonempty_iso_divisorSheaf (W := Y) _ (fun y ↦ h ⁻¹ᵁ U (h y)) (fun y ↦ hU (h y))
     (fun y ↦ pullbackGenerator h (divisorSheaf D) hL (U (h y)) (s (h y)))
-    (fun y ↦ h.genericPullback hh (ψ (h y)))
-    (fun y ↦ hE ▸ isLocalEquation_ratCartierPullback h hh hD' (hψ (h y)))
+    _ (fun y ↦ hE ▸ isLocalEquation_ratCartierPullback h hh hD' (hψ (h y)))
     fun x y A hx hy r hr η hη ↦ ?_
   let V : W.Opens := U (h x) ⊓ U (h y)
   have hA : A ≤ h ⁻¹ᵁ V := le_inf hx hy
@@ -190,13 +187,12 @@ theorem nonempty_pullback_divisorSheaf_iso {D : AlgebraicCycle W ℤ} {E : Algeb
   have e : r = h.appLE V A hA r' := hr.trans (congrArg Units.val
     ((congrArg₂ (generatorRatioUnit (X := Y.toRingedSpace) _ A) (key _ inf_le_right hy)
       (key _ inf_le_left hx)).trans
-        (DCAG.Divisors.generatorRatioUnit_restrict_pullbackGenerator h (divisorSheaf D) hL hA
-          _ _)))
+        (DCAG.Divisors.generatorRatioUnit_restrict_pullbackGenerator h _ hL hA _ _)))
   have hη' : h η.1 ∈ V := hA hη
-  have h₁ : W.presheaf.germ V (h η.1) hη' r' * ψ (h x) ⟨h η.1, hh.mapsTo η.2⟩ =
-      ψ (h y) ⟨h η.1, hh.mapsTo η.2⟩ :=
-    germ_mul_eq_of_divisorSheafValues_mul_eq_one (η := ⟨h η.1, hh.mapsTo η.2⟩) _ _ hη'
-      (ha _ _ hη'.1) (ha _ _ hη'.2) rfl
+  let ζ : genericPoints W := ⟨h η.1, hh.mapsTo η.2⟩
+  have h₁ : W.presheaf.germ V (h η.1) hη' r' * ψ (h x) ζ = ψ (h y) ζ :=
+    germ_mul_eq_of_divisorSheafValues_mul_eq_one (η := ζ) _ _ hη' (ha _ ζ hη'.1) (ha _ ζ hη'.2)
+      rfl
   have h₂ : Y.presheaf.germ A η.1 hη r = h.stalkMap η.1 (W.presheaf.germ V (h η.1) hη' r') := by
     rw [e, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, h.germ_stalkMap,
       Scheme.Hom.appLE, Category.assoc, Y.presheaf.germ_res]

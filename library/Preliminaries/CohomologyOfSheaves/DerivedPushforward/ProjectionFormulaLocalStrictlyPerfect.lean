@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/ProjectionFormulaLocalStrictlyPerfect.lean
+StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/
+ProjectionFormulaLocalStrictlyPerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
@@ -14,7 +15,6 @@ public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
 public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.DerivedRestrictModules
 public import Preliminaries.DerivedCategories.StrictlyPerfectRestrictionOfLE
 public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
 
 /-!

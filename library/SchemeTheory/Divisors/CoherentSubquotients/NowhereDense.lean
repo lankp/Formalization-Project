@@ -433,6 +433,30 @@ private lemma isCoherent_kernelSubobject {X : Scheme.{u}} [IsLocallyNoetherian X
       inferInstance
   exact DCAG.AlgebraicGeometry.CoherentSubquotients.isCoherent_of_mono (kernelSubobject f).arrow
 
+private theorem supportedSections_ι_eq_zero_aux {X : Scheme.{u}} {F : X.Modules} {K : Subobject F}
+    (hK : IsNowhereDenseCoherentSubobject F K) {Z : Set X}
+    (hZnd : IsNowhereDense {y : ↥((⟨F.val, F.isSheaf⟩ :
+      RingedSpace.ModuleSheaf X.toRingedSpace).supp) | (y : X) ∈ Z}) :
+    let Q := cokernel K.arrow
+    let H := AlgebraicGeometry.Scheme.Modules.supportedSectionsSubmodule Z Q
+    let H₀ : X.Modules := H.toSheafOfModules
+    ∀ (hι : H₀ ⟶ Q),
+    let L : Subobject F := kernelSubobject (cokernel.π K.arrow ≫ cokernel.π hι)
+    (kernelSubobject (cokernel.π K.arrow ≫ cokernel.π hι)).arrow ≫
+      cokernel.π K.arrow ≫ cokernel.π hι =
+      0 →
+    IsNowhereDense {y : ↥((⟨F.val, F.isSheaf⟩ :
+      RingedSpace.ModuleSheaf X.toRingedSpace).supp) | (y : X) ∈
+      (⟨(L : X.Modules).val, (L : X.Modules).isSheaf⟩ :
+      RingedSpace.ModuleSheaf X.toRingedSpace).supp} := by
+  intro Q H H₀ hι L hLcond
+  classical
+  apply (hK.2.union hZnd).mono
+  intro y hy
+  by_contra hn
+  exact not_mem_support_of_comp_cokernel_π_eq_zero K L hι hLcond (fun h ↦ hn (Or.inl h))
+    (supportedSections_stalk_isZero Z Q fun h ↦ hn (Or.inr h)) hy
+
 private lemma supportedSections_ι_eq_zero {X : Scheme.{u}} [IsLocallyNoetherian X]
     (F : X.Modules) [F.IsCoherent] (K : Subobject F)
     (hK : IsNowhereDenseCoherentSubobject F K)
@@ -465,12 +489,8 @@ private lemma supportedSections_ι_eq_zero {X : Scheme.{u}} [IsLocallyNoetherian
   have hLnd : IsNowhereDense {y : ↥((⟨F.val, F.isSheaf⟩ :
       RingedSpace.ModuleSheaf X.toRingedSpace).supp) | (y : X) ∈
       (⟨(L : X.Modules).val, (L : X.Modules).isSheaf⟩ :
-        RingedSpace.ModuleSheaf X.toRingedSpace).supp} := by
-    apply (hK.2.union hZnd).mono
-    intro y hy
-    by_contra hn
-    exact not_mem_support_of_comp_cokernel_π_eq_zero K L hι hLcond (fun h ↦ hn (Or.inl h))
-      (supportedSections_stalk_isZero Z Q fun h ↦ hn (Or.inr h)) hy
+        RingedSpace.ModuleSheaf X.toRingedSpace).supp} :=
+    supportedSections_ι_eq_zero_aux hK hZnd hι hLcond
   exact eq_zero_of_kernel_comp_cokernel_π_le K L hι
     (kernelSubobjectIso _).inv (kernelSubobject_arrow' _)
     (hmax L ⟨isCoherent_kernelSubobject _, hLnd⟩)

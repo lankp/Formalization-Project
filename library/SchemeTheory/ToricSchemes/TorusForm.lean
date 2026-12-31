@@ -115,8 +115,8 @@ theorem exists_basis_eq_dlogCharacter (b : Basis (Fin d) ℤ M) :
     change _ = mapDomain f (single 0 c)
     simp
   have : IsScalarTower k P K := .of_algebraMap_eq fun c ↦ by
-    rw [IsScalarTower.algebraMap_apply k k[M] K, IsScalarTower.algebraMap_apply k P k[M]]
-    rfl
+    exact (IsScalarTower.algebraMap_apply k k[M] K c).trans
+      (congrArg (algebraMap k[M] K) (IsScalarTower.algebraMap_apply k P k[M] c))
   have : FaithfulSMul P K := by
     refine (faithfulSMul_iff_algebraMap_injective _ _).2 ?_
     exact (IsFractionRing.injective k[M] K).comp (mapDomain_injective (injective_exponentHom b))
@@ -130,7 +130,7 @@ theorem exists_basis_eq_dlogCharacter (b : Basis (Fin d) ℤ M) :
   rw [Basis.unitsSMul_apply, Basis.ofIsLocalizedModule_apply,
     KaehlerDifferential.mvPolynomialBasis_apply]
   rw [KaehlerDifferential.map_D, h3]
-  rfl
+  exact (dlogCharacter_apply k K (b i)).symm
 
 /-- The form $β$ is not zero. -/
 theorem torusForm_ne_zero (b : Basis (Fin d) ℤ M) : torusForm k K b ≠ 0 := by

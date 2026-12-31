@@ -54,7 +54,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -127,11 +126,11 @@ theorem dbqc_tensorObj_of_dbCoh_of_isField
     {E A : D B S hS (yonedaSpace B S hS U)} (hE : DbCoh _ E) (hA : Dbqc _ A) :
     Dbqc _ (tensorObj E A) := by
   let R := Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
-  have := Dbqc_isTriangulated (yonedaSpace B S hS U)
+  have := isTriangulated_dbqc (yonedaSpace B S hS U)
   have : (Dbqc (yonedaSpace B S hS U)).IsClosedUnderIsomorphisms := ⟨dbqc_of_iso⟩
   let T := (tensor (yonedaSpace B S hS U)).flip.obj A
   let : T.CommShift ℤ := RelativelyQuasiPerfect.instCommShiftTensorFlipObj A
-  have : T.IsTriangulated := RelativelyQuasiPerfect.tensorFlipObj_isTriangulated A
+  have : T.IsTriangulated := RelativelyQuasiPerfect.instIsTriangulatedTensorFlipObj A
   let Φ : DerivedCategory (ModuleCat.{u} R) ⥤ D B S hS (yonedaSpace B S hS U) :=
     representedAffineDerivedAssociated B S hS U
   let hΦ : Φ.CommShift ℤ :=
@@ -153,7 +152,7 @@ theorem dbqc_tensorObj_of_dbCoh_of_isField
       (fun X n h ↦ dbqc_of_iso
         (T.mapIso ((Φ.commShiftIso n).app X) ≪≫ (T.commShiftIso n).app (Φ.obj X)).symm
         (BaseChange.dbqc_shift h n)) hext
-      (fun X hX ↦ Dbqc_of_isZero (T.map_isZero (Φ.map_isZero hX)))
+      (fun X hX ↦ dbqc_of_isZero (T.map_isZero (Φ.map_isZero hX)))
       (dbqc_of_iso (T.mapIso (representedAffineDerivedAssociatedSingleUnitIso B S hS U 0) ≪≫
         RelativelyQuasiPerfect.leftUnitIso A).symm hA) _ a n hge hle hN)
 
@@ -176,7 +175,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- Finite flat dimension is invariant under isomorphisms in `D(𝒪_Y)`. -/
 theorem HasFiniteFlatDimension.of_iso {E F : D B S hS Y} (h : HasFiniteFlatDimension Y E)
     (e : E ≅ F) : HasFiniteFlatDimension Y F :=
-  have : (Dqc Y).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc Y
+  have : (Dqc Y).IsClosedUnderIsomorphisms := AlgebraicSpace.instIsClosedUnderIsomorphismsDqc Y
   ⟨(Dqc Y).prop_of_iso e h.1, fun A hA ↦
     dbqc_of_iso (((tensor Y).flip.obj A).mapIso e) (h.2 A hA)⟩
 

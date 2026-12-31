@@ -142,11 +142,9 @@ theorem contains_identityOnPoints_of_openFiniteSubgroupoid
   refine ⟨Space.FieldValuedPoint.class C S hS H.arrows.toFunctor
     { carrier := p.carrier, field := p.field, contained := p.contained,
       toBase := p.toBase, value := a }, ?_⟩
-  change Space.FieldValuedPoint.class C S hS G.arrows.obj
+  exact congrArg (fun v ↦ Space.FieldValuedPoint.class C S hS G.arrows.obj
     { carrier := p.carrier, field := p.field, contained := p.contained,
-      toBase := p.toBase, value := a.1 } = _
-  rw [← hid]
-  rfl
+      toBase := p.toBase, value := v }) hid.symm
 
 /-- An open finite subgroupoid of a groupoid in algebraic spaces is a quasi-splitting at every
 point of the object space: it contains the identity arrow there. -/

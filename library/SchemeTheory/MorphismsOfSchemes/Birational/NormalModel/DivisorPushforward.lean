@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Divisors.BirationalTransform.Basic
 public import SchemeTheory.Divisors.RatCartier.Support
 public import SchemeTheory.Divisors.RatLinearEquivalence.Basic
@@ -73,8 +72,8 @@ theorem Scheme.Hom.genericPullback_comp_apply {Y V W : Scheme.{u}} {h : Y ⟶ V}
     h.genericPullback hh (k.genericPullback hk f) = l.genericPullback hl f := by
   subst e
   funext η
-  simp only [Scheme.Hom.genericPullback_apply, Scheme.Hom.stalkMap_comp]
-  rfl
+  simp only [Scheme.Hom.genericPullback_apply]
+  exact (ConcreteCategory.congr_hom (Scheme.Hom.stalkMap_comp h k η.1) _).symm
 
 /-- The pullback of a rational function without zeros and poles has no zeros and poles: the function
 and its inverse are regular, so the function is a unit. -/

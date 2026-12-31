@@ -270,11 +270,9 @@ theorem exists_hilbertFamily_picardClass_eq {T : Scheme.{u}} (a : T ⟶ Spec (.o
   obtain ⟨s, V, hV, hyV, hs⟩ := DCAG.TwoAffineCech.exists_section_ne_zero_on_fieldPoints
     fX U hU hUaff _ _ (isPullback_fst_chart fX hR) (rep z)
     (fun r ↦ (hz r 1).trans (h1 _)) (fun r ↦ (hz r 0).trans (h0 _)) y
-  -- the image of the neighbourhood `V` of `y`
   let W : (Spec (.of R)).Opens := ⟨V, hV⟩
   let j : (ι ''ᵁ W : T.Opens).toScheme ⟶ Spec (.of R) := (ι.isoImage W).inv ≫ W.ι
   have hj : j ≫ ι = (ι ''ᵁ W).ι := (Category.assoc _ _ _).trans (ι.isoImage_inv_ι W)
-  have hjV (w) : j w ∈ V := W.range_ι.subset ⟨(ι.isoImage W).inv w, rfl⟩
   let g' : (Over.mk ((ι ''ᵁ W).ι ≫ a) : Over (Spec (.of k))) ⟶ Over.mk (ι ≫ a) :=
     Over.homMk j ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ a) hj))
   have hg : g' ≫ g = Over.homMk (ι ''ᵁ W).ι rfl := Over.OverMorphism.ext hj
@@ -287,7 +285,7 @@ theorem exists_hilbertFamily_picardClass_eq {T : Scheme.{u}} (a : T ⟶ Spec (.o
       ((classFibreRank_schemePullbackClass _ q _ _ hq z w n).trans (hz _ n))
   obtain ⟨D, hD⟩ := exists_hilbertFamily_picardClass_eq_of_section fX _ _ hL
     (pullbackGlobalSections q (rep z) s) (fun w ↦ pullbackGlobalSections_fiberι_ne_zero hq _ s w
-      fun K _ φ hφ _ f r hr ↦ hs K φ (j w) (hjV w) hφ f r hr)
+      fun K _ φ hφ _ f r hr ↦ hs K φ (j w) (W.range_ι.subset ⟨(ι.isoImage W).inv w, rfl⟩) hφ f r hr)
     (fun w ↦ (hrank w 1).trans (h1 _)) fun w ↦ (hrank w 0).trans (h0 _)
   refine ⟨ι ''ᵁ W, ⟨y, hyV, rfl⟩, D, hD.trans ?_⟩
   rw [← hg, DCAG.Hilbert.familyBaseChangeMap_comp, ← DCAG.Picard.schemePullbackClass_comp]

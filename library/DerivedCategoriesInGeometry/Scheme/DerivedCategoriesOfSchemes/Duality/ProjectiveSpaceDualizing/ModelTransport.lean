@@ -17,34 +17,16 @@ public import SchemeTheory.Schemes.QuasiCoherent.AffineIsoCriterion
 public import SchemeTheory.CohomologyOfSchemes.CoefficientScalars
 
 /-!
-# Carrying the twists of the `Proj` model of projective space to `ℙⁿ_S`
+# The derived direct image of a shifted quasi-coherent module along an affine morphism
 
-Over an affine base `S` with ring of global functions `A = Γ(S, ⊤)`, projective space has two
-models in this library: the homogeneous spectrum `P = Proj A[T₀, …, Tₙ]`, on which the generator
-`𝒪 ⊕ 𝒪(-1) ⊕ ⋯ ⊕ 𝒪(-n)` of [Stacks, Tag 0A9V] is stated, and the base change `X = ℙⁿ_S`, on
-which the dualizing complex of [Stacks, Tag 0A9W] is computed. They are identified by the
-isomorphism `DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage.projCompare`, which carries
-the twists to the twists. This file transports along it:
+## Main definitions
 
-* derived direct image along an isomorphism of schemes is an equivalence
-  `D_QCoh(𝒪_P) ≌ D_QCoh(𝒪_X)`, compatible with the shift;
-* along an affine morphism it carries a quasi-coherent module placed in a single degree to its
-  direct image placed in the same degree;
-* so the equivalence carries `⨁_{0 ≤ k ≤ n} 𝒪_P(-k)` to the object
-  `DCAG.Duality.ProjectiveSpaceDualizing.twistGenerator` of `D_QCoh(𝒪_X)`;
-* and a weak generator of a triangulated category is carried by an equivalence commuting with the
-  shift to a weak generator.
-
-## Main results
-
-* `DCAG.Duality.ProjectiveSpaceDualizing.derivedPushforwardSingleIsoOfIsAffineHom`:
-  `Rf_*(ℱ[a]) ≅ (f_*ℱ)[a]` for `f` affine and `ℱ` quasi-coherent.
+* `DCAG.Duality.ProjectiveSpaceDualizing.derivedPushforwardSingleIsoOfIsAffineHom`: `Rf_*(ℱ[a]) ≅
+  (f_*ℱ)[a]` for an affine morphism `f` and a quasi-coherent module `ℱ`.
 
 ## References
 
-* [Stacks Project, Tag 09SJ](https://stacks.math.columbia.edu/tag/09SJ)
-* [Stacks Project, Tag 0A9V](https://stacks.math.columbia.edu/tag/0A9V)
-* [Stacks Project, Tag 0A9W](https://stacks.math.columbia.edu/tag/0A9W)
+* [Stacks Project, Tag 01XC](https://stacks.math.columbia.edu/tag/01XC)
 -/
 
 -- This file uses the locally small derived-category models below, which are not

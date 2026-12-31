@@ -26,7 +26,7 @@ Two pieces of Mathlib infrastructure are proved here on the way, and are reusabl
 * the retract closure of a class closed under `Discrete J`-colimits is closed under
   them (an instance);
 * the retract closure of a class closed under extensions is closed under
-  extensions (`DCAG.WeakApproximability.retractClosure_isTriangulatedClosed₂`).
+  extensions (`DCAG.WeakApproximability.instIsTriangulatedClosed₂RetractClosure`).
 
 The six items of the lemma are stated for the `envelope` of
 `library/TriangulatedCategories/WeakApproximability/Defs.lean`.
@@ -122,7 +122,7 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
   [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 
 /-- Retract closure preserves closure under extensions in a pretriangulated category. -/
-instance retractClosure_isTriangulatedClosed₂ (P : ObjectProperty C)
+instance instIsTriangulatedClosed₂RetractClosure (P : ObjectProperty C)
     [P.IsTriangulatedClosed₂] [P.IsClosedUnderIsomorphisms] :
     P.retractClosure.IsTriangulatedClosed₂ := by
   apply ObjectProperty.IsTriangulatedClosed₂.mk'

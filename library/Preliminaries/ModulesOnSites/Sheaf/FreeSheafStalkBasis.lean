@@ -91,8 +91,8 @@ noncomputable def toStalkOfBasis (x : ↥X) :
 theorem toStalkOfBasis_apply (x : ↥X) (v : κ → ↑(TopCat.Presheaf.stalk R x)) :
     toStalkOfBasis M β x v =
       ∑ k : κ, v k • germAddHom M (⊤ : Opens ↥X) (Set.mem_univ x) (β ⊤ k) := by
-  rw [toStalkOfBasis, LinearMap.sum_apply]
-  rfl
+  rw [toStalkOfBasis]
+  exact LinearMap.sum_apply ..
 
 variable (hβ : ∀ {U V : Opens ↥X} (h : V ≤ U) (k : κ), resAddHom M h (β U k) = β V k)
 
@@ -140,13 +140,11 @@ theorem toStalkOfBasis_injective (x : ↥X) : Function.Injective (toStalkOfBasis
   set V : Opens ↥X := ⨅ k, W k with hV
   set c : κ → ↑((R ⋙ forget₂ CommRingCat RingCat).obj (op V)) :=
     fun k ↦ R.map (homOfLE (iInf_le _ k)).op (a k) with hc
-  have hcg : ∀ k : κ, R.germ V x hmem (c k) = v k := fun k ↦ by
-    rw [hc]
-    exact (R.germ_res_apply (homOfLE (iInf_le W k)) x hmem (a k)).trans (ha k)
+  have hcg : ∀ k : κ, R.germ V x hmem (c k) = v k := fun k ↦
+    (R.germ_res_apply (homOfLE (iInf_le W k)) x hmem (a k)).trans (ha k)
   have h1 : germAddHom M V hmem (∑ k : κ, c k • β V k) =
-      ∑ k : κ, v k • germAddHom M (⊤ : Opens ↥X) (Set.mem_univ x) (β ⊤ k) := by
-    rw [map_sum]
-    exact Finset.sum_congr rfl fun k _ ↦ by
+      ∑ k : κ, v k • germAddHom M (⊤ : Opens ↥X) (Set.mem_univ x) (β ⊤ k) :=
+    (map_sum _ _ _).trans <| Finset.sum_congr rfl fun k _ ↦ by
       rw [germAddHom_smul, hcg k, germAddHom_basis M β hβ V hmem k]
   have hs : germAddHom M V hmem (∑ k : κ, c k • β V k) = 0 := by
     rw [h1, ← toStalkOfBasis_apply]; exact hv

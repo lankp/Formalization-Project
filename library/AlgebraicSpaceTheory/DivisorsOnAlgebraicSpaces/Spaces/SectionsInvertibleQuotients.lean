@@ -13,7 +13,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 public import Preliminaries.Categories.Functor.ConjugateHom
 public import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
 public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.PicardSchemesOfCurves.Group
 
 /-!

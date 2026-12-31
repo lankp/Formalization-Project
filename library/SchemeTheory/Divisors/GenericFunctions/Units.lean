@@ -116,7 +116,7 @@ theorem orderAt_eq_one_of_irreducible (hx : coheight x = 1) (ha : Irreducible a)
   have e : genericOrdHom η.2 h hx (W.presheaf.stalkSpecializes h a) = WithZero.exp 1 :=
     Ring.ordFrac_irreducible ha
   rw [orderAt_eq f hx η h, ← h', e]
-  rfl
+  exact toAdd_ofAdd _
 
 omit a in
 /-- A rational function of order zero at a point of codimension one comes from a unit of the local

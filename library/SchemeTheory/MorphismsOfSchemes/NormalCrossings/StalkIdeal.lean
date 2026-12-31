@@ -8,7 +8,6 @@ this library needs; names of modules.
 module
 
 public import SchemeTheory.Divisors.EffectiveCartierStalk.Stalkwise
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import Preliminaries.ModulesOnSites.Sheaf.Abelian

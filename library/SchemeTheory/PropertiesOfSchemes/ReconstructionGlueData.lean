@@ -19,76 +19,12 @@ public import Preliminaries.MoreOnAlgebra.Fitting.Basic
 public import Preliminaries.SheavesOfModules.Colimits
 
 /-!
-# The descent datum assembled from the local functors of Gabriel–Rosenberg reconstruction
-
-Let `X` and `Y` be quasi-compact and quasi-separated schemes and let
-`e : QCoh(𝒪_X) ≌ QCoh(𝒪_Y)` be an equivalence.  Step 6 of [Stacks, Tag 0GPJ] produces, for a
-quasi-compact open `U ⊆ X` and an open `V ⊆ Y` whose closed complements are matched by `e`, an
-equivalence `QCoh(𝒪_U) ≌ QCoh(𝒪_V)`; combined with restriction to `U` this gives a functor
-`QCoh(𝒪_X) ⥤ QCoh(𝒪_V)` for each such pair.  Step 3 then has to glue the functors obtained from
-a *family* of such pairs into a single functor out of `QCoh(𝒪_X)` over `Y`.
-
-This file assembles the descent datum that
-`DCAG.AlgebraicGeometry.ModuleFunctorDescent.FunctorGlueData` consumes, for a family of pairs
-`(U i, V i)`.  The `i`-th local functor is
-
-`M ↦ (e (((U i).ι)_* (M|_{U i})))|_{V i}`,
-
-that is: the explicit bottom functor `AlgebraicGeometry.restrictionSquareFunctor` of step 6
-precomposed with restriction to `U i`, read as a sheaf of `𝒪_{V i}`-modules.  The comparison over
-an open `W` of `Y` contained in `V i` and in `V j` is
-
-`(η j)|_W ∘ ((η i)|_W)⁻¹`,  where  `η i := e ((quasicoherentRestrictionUnit (U i).ι).app M)`,
-
-both factors being invertible on the sections over `W` by
-`AlgebraicGeometry.isIso_app_map_unit_of_le`.  Because every leg is built from the *same* module
-`e M` by one of these maps, the cocycle condition telescopes.
+# The unit of restriction and pushforward along an open immersion
 
 ## Main results
 
-* `AlgebraicGeometry.ReconstructionGlue.isIso_restrictAdjunctionUnit_app` — the unit of the
-  restriction–pushforward adjunction is invertible on the sections over an open contained in the
-  image of the open immersion.
-
-## Implementation notes
-
-**Transitions are indexed by opens of the ambient scheme.**  A transition is indexed by an open `W`
-of the *ambient* scheme `Y` together with two containments `W ≤ V i` and `W ≤ V j`, never by an
-open of `V i ⊓ V j`; both its source and its target are modules over `𝒪_Y(W)`, so no transport
-appears.  The cocycle condition is then literally the telescoping of
-`chartCompare j ∘ (chartCompare i)⁻¹` with `chartCompare k ∘ (chartCompare j)⁻¹`, which is
-`AlgebraicGeometry.ReconstructionGlue.transOf_trans`, one application of
-`LinearEquiv.symm_apply_apply`.
-
-**Why the comparison has two factors.**  The sections of `((V i).ι)_* ((chartFunctor i).obj M)`
-over `W` are by definition the sections of `e (((U i).ι)_* (M|_{U i}))` over
-`(V i).ι ''ᵁ ((V i).ι ⁻¹ᵁ W)`, an open *equal* to `W` but not definitionally so.  The second
-factor `AlgebraicGeometry.ReconstructionGlue.chartUnit` is exactly the restriction map between
-those two opens: it is the unit of `AlgebraicGeometry.Scheme.Modules.restrictAdjunction` for
-`(V i).ι`, whose formula on sections is that restriction map, and it is invertible over
-`W ≤ V i` because then the two opens agree.  Putting the identification inside the comparison
-rather than beside it is what keeps the datum free of `eqToHom`.
-
-**No `rw` on composites of these types.**  `AlgebraicGeometry.Scheme.Modules.restrictFunctor` is
-not reducible, so a composite whose type mentions it is not type-correct at the `implicit`
-transparency level and `rw [Category.assoc]` on it fails.  Every reassociation below is
-therefore done in term mode, with `CategoryTheory.Category.assoc` and `congrArg`, and every
-elementwise step goes through `AlgebraicGeometry.ReconstructionGlue.square_app_apply`.
-
-**One spelling of the module category.**  The category of quasi-coherent modules is a full
-subcategory of `SheafOfModules Y.ringCatSheaf`, while the descent machinery is stated for
-`AlgebraicGeometry.Scheme.Modules`.  The two are the same category but not reducibly so, and
-field notation resolves against the head symbol of a type, so the crossing is confined to
-`AlgebraicGeometry.qcohUnderlying` and `AlgebraicGeometry.qcohUnderlyingHom`:
-`AlgebraicGeometry.ReconstructionGlue.extendModules` is a hand-built functor whose object and
-morphism assignments are those two abbreviations applied to
-`AlgebraicGeometry.ReconstructionGlue.extendFunctor`, rather than a composite with
-`CategoryTheory.ObjectProperty.ι`.
-
-## References
-
-* [Stacks Project, Proposition 56.6.6 (Tag 0GPJ)](https://stacks.math.columbia.edu/tag/0GPJ)
-* [Stacks Project, Lemma 00AM](https://stacks.math.columbia.edu/tag/00AM)
+* `AlgebraicGeometry.ReconstructionGlue.isIso_restrictAdjunctionUnit_app`: it is invertible on the
+  sections over an open contained in the image of the open immersion.
 -/
 
 @[expose] public noncomputable section

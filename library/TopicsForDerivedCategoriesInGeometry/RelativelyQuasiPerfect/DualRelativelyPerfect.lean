@@ -73,7 +73,6 @@ open DCAG.Duality
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -96,11 +95,12 @@ theorem exists_isGE_of_perf {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactS
 
 /-- **`f^× P ∈ D^+_qc(Y)` for `P` perfect** (Stacks 0E56): `P` is bounded below
 (`exists_isGE_of_perf`) and `f^×` shifts lower bounds by a constant
-(`RelativelyQuasiPerfect.upperTimes_isGE`), for `f` as in Stacks 0E55 with quasi-compact target. -/
+(`RelativelyQuasiPerfect.exists_forall_isGE_upperTimes`), for `f` as in Stacks 0E55 with
+quasi-compact target. -/
 theorem dplusQc_upperTimes_obj_of_perf {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsQcqsHom f) (hXqc : IsQuasiCompactSpace B S hS X.1) (P : (Dqc X).FullSubcategory)
     (hP : Perf X P.obj) : DplusQc Y ((upperTimes f hf).obj P).obj := by
-  obtain ⟨N, hN⟩ := upperTimes_isGE f hf hXqc
+  obtain ⟨N, hN⟩ := exists_forall_isGE_upperTimes f hf hXqc
   obtain ⟨a, ha⟩ := exists_isGE_of_perf hXqc hP
   exact ⟨⟨a - N, fun i hi ↦ DerivedCategory.isZero_of_isGE _ (a - N) i hi (hX := hN P a ha)⟩,
     ((upperTimes f hf).obj P).property⟩
@@ -123,7 +123,7 @@ theorem perf_push_sheafHomObj_upperTimes {Y X : AlgebraicSpaces B S hS} (f : Y �
   have e₂ := (Dqc X).ι.mapIso (pushQcQcHomUpperTimesIsoApp f hf adjX adjY M P)
   have e₃ : (Dqc X).ι.obj ((qcHom adjX K).obj P) ≅ sheafHomObj K.obj P.obj :=
     tensorQcRightAdjointObjIsoSheafHomObjOfDqc adjX K (tensorQcRightQcHomAdj adjX K) P
-      (sheafHomObj_mem_Dqc_of_perfect hM P.property)
+      (dqc_sheafHomObj_of_perf hM P.property)
   have hfin : Perf X (sheafHomObj K.obj P.obj) :=
     RingedSite.IsPerfect.of_iso _ (perf_tensorObj hP (perf_dual hM))
       ((sheafHomIsoTensorDualRight K.obj hM).app P.obj).symm

@@ -16,7 +16,6 @@ import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Triangulated
 import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.DerivedExtensionPseudofunctor
 import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.ExtensionScalars
 import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.RelativelyPerfectDiagram
-import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.RingColimit
 
 /-!
 # Relatively perfect complexes over a filtered colimit of rings

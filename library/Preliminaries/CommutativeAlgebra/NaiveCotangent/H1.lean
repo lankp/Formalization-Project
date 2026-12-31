@@ -37,7 +37,6 @@ conormal module `I/I² = I.Cotangent`.
 
 variable (A B : Type*) [CommRing A] [CommRing B] [Algebra A B]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- For a surjective `algebraMap A B`, the first homology `Algebra.H1Cotangent A B` of the naive
 cotangent complex is `B`-linearly isomorphic to the first homology of the extension
 `Algebra.Extension.ofSurjective (Algebra.ofId A B) h`, whose ring is `A`. -/
@@ -68,11 +67,8 @@ theorem h1Cotangent_self_equiv_ofSurjective
       · simp [Function.surjInv_eq h]
   have f₂ : P₀.Hom P₁ := by
     refine ⟨(algebraMap A P₁.Ring : P₀.Ring →+* P₁.Ring), fun x ↦ ?_, fun x ↦ ?_⟩
-    · rw [Algebra.algebraMap_self]
-      simp [RingHom.algebraMap_toAlgebra]
-    · change (algebraMap P₁.Ring B) ((algebraMap A P₁.Ring) x)
-        = (algebraMap B B) ((algebraMap A B) x)
-      simp [← IsScalarTower.algebraMap_apply A P₁.Ring B]
+    · exact congrArg (algebraMap A P₁.Ring) (RingHom.congr_fun Algebra.algebraMap_self x)
+    · exact (IsScalarTower.algebraMap_apply A P₁.Ring B x).symm
   exact ⟨Algebra.Extension.H1Cotangent.equiv f₁ f₂⟩
 
 /-- For a surjective `algebraMap A B`, the first homology of the naive cotangent complex of the

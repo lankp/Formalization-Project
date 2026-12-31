@@ -48,12 +48,6 @@ detected at a single point of a nonempty scheme.
 
 ## Implementation notes
 
-The conormal sheaf of [Stacks Project, Tag 04F4] is `DCAG.Thickenings.universalConormalSheaf`,
-built from the conormal sheaf of an *immersion*; the morphism of conormal sheaves induced by a
-commutative square is therefore taken in the matching spelling
-`DCAG.Thickenings.universalImmersionConormalSheafMap`, whose invertibility under a flat base
-change is `DCAG.Thickenings.isIso_immersionConormalSheafMap_of_isPullback_of_flat`.
-
 No flatness is used for the comparison of ranks: once the conormal sheaf of `h'` is identified
 with a pullback of the conormal sheaf of `h`, the rank of the pullback is the rank of the
 original for *any* morphism, and the two candidate ranks are compared at the chosen point `z'`

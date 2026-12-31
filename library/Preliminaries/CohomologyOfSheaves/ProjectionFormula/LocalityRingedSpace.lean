@@ -27,7 +27,6 @@ public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
 public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
 public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorComparison
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Fitting.Basic
 public import Preliminaries.MoreOnAlgebra.Projective.Invertible
 public import Preliminaries.MoreOnAlgebra.Pushout.AffineGluing

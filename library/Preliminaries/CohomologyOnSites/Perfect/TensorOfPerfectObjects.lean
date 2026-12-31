@@ -206,6 +206,31 @@ private def localModelIso (V : X.C)
 
 /-! ### Stacks 09JB -/
 
+omit [(sheafTensor.{u, u, u, u, u} X.O).Additive]
+  [∀ M, ((sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
+  [∀ K₁ K₂ : CochainComplex (DCAG.DerivedTensor.RingedSite.Modules X.O) ℤ,
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor X.O) (ComplexShape.up ℤ)]
+  [∀ V : X.C, (sheafTensor.{u, u, u, u, u} (X.O.over V)).Additive]
+  [∀ (V : X.C) (M : DCAG.DerivedTensor.RingedSite.Modules (X.O.over V)),
+    ((sheafTensor.{u, u, u, u, u} (X.O.over V)).obj M).Additive]
+  [∀ (V : X.C) (K₁ K₂ : CochainComplex
+      (DCAG.DerivedTensor.RingedSite.Modules (X.O.over V)) ℤ),
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor (X.O.over V)) (ComplexShape.up ℤ)] in
+private theorem exists_strictlyPerfect_of_arrow
+    {A E : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    (p : A ⟶ E) (hp : QuasiIso p) {V W : X.C} (g : W ⟶ V)
+    {P : CochainComplex
+      (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V)) ℤ}
+    (hP : IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V) P)
+    (α : P ⟶ restrictComplex X E V) (hα : QuasiIso α) :
+    ∃ Q : CochainComplex
+        (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W)) ℤ,
+      IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W) Q ∧
+        Nonempty (DerivedCategory.Q.obj Q ≅ DerivedCategory.Q.obj (restrictComplex X A W)) :=
+  ⟨_, SheafOfModules.isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hP,
+    ⟨modelOfArrow X E g P (_root_.CochainComplex.derivedIsoOfQuasiIso α hα) ≪≫
+      (restrictDerivedIsoOfQuasiIso X p hp W).symm⟩⟩
+
 /-- **Stacks 09JB.** Let `(C, O)` be a ringed site whose objects, morphisms and sections lie in
 one universe.  If `K` and `L` are perfect objects of `D(O)`, then so is `K ⊗^{𝐋}_O L`.
 
@@ -229,10 +254,8 @@ theorem isPerfect_tensor_of_isPerfect
   obtain ⟨F, hF, ⟨eL⟩⟩ := hL
   obtain ⟨A, p, hpq, hA, hAV⟩ := exists_sliceKFlat_resolution X E
   obtain ⟨B, q, hqq, hB, hBV⟩ := exists_sliceKFlat_resolution X F
-  have eG : DerivedCategory.Q.obj (((tensorComplex X.O).obj A).obj B) ≅
-      (T.tensor.obj K).obj L :=
-    (T.comparison A B hA hB).symm ≪≫
-      (T.tensor.mapIso
+  have eG : DerivedCategory.Q.obj (((tensorComplex X.O).obj A).obj B) ≅ (T.tensor.obj K).obj L :=
+    (T.comparison A B hA hB).symm ≪≫ (T.tensor.mapIso
           (_root_.CochainComplex.derivedIsoOfQuasiIso p hpq ≪≫ eK)).app
         (DerivedCategory.Q.obj B) ≪≫
       (T.tensor.obj K).mapIso (_root_.CochainComplex.derivedIsoOfQuasiIso q hqq ≪≫ eL)
@@ -245,22 +268,8 @@ theorem isPerfect_tensor_of_isPerfect
   · rintro V g ⟨⟨V₁, u₁, f₁, hf₁, -⟩, ⟨V₂, u₂, f₂, hf₂, -⟩⟩
     obtain ⟨P₁, hP₁, α, hα⟩ := hd₁ f₁ hf₁
     obtain ⟨P₂, hP₂, β, hβ⟩ := hd₂ f₂ hf₂
-    let Q₁ := ((SheafOfModules.overMap.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
-      u₁).mapHomologicalComplex (ComplexShape.up ℤ)).obj P₁
-    let Q₂ := ((SheafOfModules.overMap.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
-      u₂).mapHomologicalComplex (ComplexShape.up ℤ)).obj P₂
-    have hQ₁ : IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V) Q₁ :=
-      SheafOfModules.isStrictlyPerfect_overMap
-        (DCAG.SheafOfModules.Tensor.ringSheaf X.O) u₁ hP₁
-    have hQ₂ : IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V) Q₂ :=
-      SheafOfModules.isStrictlyPerfect_overMap
-        (DCAG.SheafOfModules.Tensor.ringSheaf X.O) u₂ hP₂
-    have e₁ : DerivedCategory.Q.obj Q₁ ≅ DerivedCategory.Q.obj (restrictComplex X A V) :=
-      modelOfArrow X E u₁ P₁ (_root_.CochainComplex.derivedIsoOfQuasiIso α hα) ≪≫
-        (restrictDerivedIsoOfQuasiIso X p hpq V).symm
-    have e₂ : DerivedCategory.Q.obj Q₂ ≅ DerivedCategory.Q.obj (restrictComplex X B V) :=
-      modelOfArrow X F u₂ P₂ (_root_.CochainComplex.derivedIsoOfQuasiIso β hβ) ≪≫
-        (restrictDerivedIsoOfQuasiIso X q hqq V).symm
+    obtain ⟨Q₁, hQ₁, ⟨e₁⟩⟩ := exists_strictlyPerfect_of_arrow X p hpq u₁ hP₁ α hα
+    obtain ⟨Q₂, hQ₂, ⟨e₂⟩⟩ := exists_strictlyPerfect_of_arrow X q hqq u₂ hP₂ β hβ
     exact ⟨((tensorComplex (X.O.over V)).obj Q₁).obj Q₂,
       DCAG.SheafOfModules.Tensor.isStrictlyPerfect_tensorComplex (X.O.over V) Q₁ Q₂ hQ₁ hQ₂,
       ⟨localModelIso X V

@@ -120,15 +120,15 @@ complex vanishes in every degree `i ≠ -d`. -/
 private theorem ext_subsingleton_off_depth
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max u v)} [AddCommGroup M] [Module A M]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega)
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω)
     (d : ℕ) (hcm : Module.Finite A M ∧
       Module.IsCohenMacaulayAtMaximalIdeal A M ∧
       Module.depth A (IsLocalRing.maximalIdeal A) M = (d : ℕ∞))
     (hnt : Nontrivial M) (i : ℤ) (hi : i ≠ -(d : ℤ)) :
     Subsingleton (DerivedCategory.Ext
       ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
-        (ModuleCat.of A M)) omega i) := by
+        (ModuleCat.of A M)) ω i) := by
   let : Nontrivial M := hnt
   rcases hcm with ⟨_, hcm, hdepth⟩
   have hdim : Module.supportDim A M = ((d : ℕ∞) : WithBot ℕ∞) := by
@@ -136,7 +136,7 @@ private theorem ext_subsingleton_off_depth
     rw [hdepth] at hcm
     exact hcm.symm
   have hthird :=
-    ((isCohenMacaulay_iff_ext_concentrated (A := A) (M := M) omega homega).out 1 3).mp hcm
+    ((isCohenMacaulay_iff_ext_concentrated (A := A) (M := M) ω hω).out 1 3).mp hcm
   have hnot : ¬ (0 ≤ -i ∧ Module.supportDim A M =
       (((-i).toNat : ℕ∞) : WithBot ℕ∞)) := by
     intro hdeg
@@ -144,7 +144,7 @@ private theorem ext_subsingleton_off_depth
       apply_mod_cast hdim.symm.trans hdeg.2
     have hEq : (d : ℤ) = -i := by
       simpa [hcast] using (Int.toNat_of_nonneg hdeg.1)
-    exact hi (by omega)
+    exact hi (by lia)
   simpa using hthird (-i) hnot
 
 /-- The cohomology of `RHom_A(M, ω)` vanishes outside degree `-d` for a nonzero finite
@@ -152,23 +152,23 @@ Cohen--Macaulay module of depth `d`, that cohomology being `Ext^i_A(M, ω)`. -/
 private theorem dualizingHomology_isZero_off_depth
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max u v)} [AddCommGroup M] [Module A M] [Module.Finite A M]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega)
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω)
     (d : ℕ) (hcm : Module.Finite A M ∧
       Module.IsCohenMacaulayAtMaximalIdeal A M ∧
       Module.depth A (IsLocalRing.maximalIdeal A) M = (d : ℕ∞))
     (hnt : Nontrivial M) (i : ℤ) (hi : i ≠ -(d : ℤ)) :
     CategoryTheory.Limits.IsZero
       ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) i).obj
-      ((dualizingDerivedHomFunctor A omega).obj
+      ((dualizingDerivedHomFunctor A ω).obj
         (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
           (ModuleCat.of A M))))) := by
   let : Subsingleton (DerivedCategory.Ext
       ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
-        (ModuleCat.of A M)) omega i) :=
-    ext_subsingleton_off_depth omega homega d hcm hnt i hi
+        (ModuleCat.of A M)) ω i) :=
+    ext_subsingleton_off_depth ω hω d hcm hnt i hi
   exact ModuleCat.isZero_iff_subsingleton.mpr
-    (Equiv.subsingleton.symm (extDerivedHomLinearEquiv A omega i
+    (Equiv.subsingleton.symm (extDerivedHomLinearEquiv A ω i
       ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
         (ModuleCat.of A M))).toEquiv)
 
@@ -177,36 +177,36 @@ depth `d`. -/
 private theorem dualizingHom_isGE_of_cm_depth
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max u v)} [AddCommGroup M] [Module A M] [Module.Finite A M]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega)
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω)
     (d : ℕ) (hcm : Module.Finite A M ∧
       Module.IsCohenMacaulayAtMaximalIdeal A M ∧
       Module.depth A (IsLocalRing.maximalIdeal A) M = (d : ℕ∞))
     (hnt : Nontrivial M) :
-    ((dualizingDerivedHomFunctor A omega).obj
+    ((dualizingDerivedHomFunctor A ω).obj
       (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
         (ModuleCat.of A M)))).IsGE (-(d : ℤ)) := by
   rw [DerivedCategory.isGE_iff]
   intro i hi
-  exact dualizingHomology_isZero_off_depth omega homega d hcm hnt i (by omega)
+  exact dualizingHomology_isZero_off_depth ω hω d hcm hnt i (by lia)
 
 /-- `RHom_A(M, ω)` is bounded above by `-d` for a nonzero finite Cohen--Macaulay module of
 depth `d`. -/
 private theorem dualizingHom_isLE_of_cm_depth
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max u v)} [AddCommGroup M] [Module A M] [Module.Finite A M]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega)
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω)
     (d : ℕ) (hcm : Module.Finite A M ∧
       Module.IsCohenMacaulayAtMaximalIdeal A M ∧
       Module.depth A (IsLocalRing.maximalIdeal A) M = (d : ℕ∞))
     (hnt : Nontrivial M) :
-    ((dualizingDerivedHomFunctor A omega).obj
+    ((dualizingDerivedHomFunctor A ω).obj
       (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
         (ModuleCat.of A M)))).IsLE (-(d : ℤ)) := by
   rw [DerivedCategory.isLE_iff]
   intro i hi
-  exact dualizingHomology_isZero_off_depth omega homega d hcm hnt i (by omega)
+  exact dualizingHomology_isZero_off_depth ω hω d hcm hnt i (by lia)
 
 /-- A complex isomorphic to a module `H` placed in degree `n` has degree `n` cohomology `H`. -/
 private noncomputable def homologyIsoOfIsoSingle
@@ -251,13 +251,13 @@ private theorem singleFunctorCompHomologyFunctorIso_hom_app_eq
 `RHom_A(RHom_A(M, ω), ω)`, by biduality on objects with finite cohomology. -/
 private noncomputable def singleBidualIso
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega)
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω)
     (M : ModuleCat.{max u v} A) [Module.Finite A M] :
     (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj M ≅
-      (dualizingDerivedHomFunctor A omega).obj (.op ((dualizingDerivedHomFunctor A omega).obj
+      (dualizingDerivedHomFunctor A ω).obj (.op ((dualizingDerivedHomFunctor A ω).obj
         (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj M)))) :=
-  (ObjectProperty.ι _).mapIso ((coherentDerivedBidualityIso A omega homega.1).app
+  (ObjectProperty.ι _).mapIso ((coherentDerivedBidualityIso A ω hω.1).app
     ⟨_, finiteCohomology_single A M⟩)
 
 /-- The property of being finite, Cohen--Macaulay and of depth `d` transports along a linear
@@ -279,72 +279,38 @@ isomorphic to a finite module placed in degree `-d`. -/
 private theorem exists_dualizing_homology_iso_single
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max u v)} [AddCommGroup M] [Module A M] [Module.Finite A M]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega)
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω)
     (d : ℕ) (hcm : Module.Finite A M ∧
       Module.IsCohenMacaulayAtMaximalIdeal A M ∧
       Module.depth A (IsLocalRing.maximalIdeal A) M = (d : ℕ∞))
     (hnt : Nontrivial M) :
     ∃ H : ModuleCat.{max u v} A,
-      Module.Finite A H ∧ Nonempty (((dualizingDerivedHomFunctor A omega).obj
+      Module.Finite A H ∧ Nonempty (((dualizingDerivedHomFunctor A ω).obj
         (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
           (ModuleCat.of A M)))) ≅
         (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj H) := by
   let X := (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
     (ModuleCat.of A M)
   have hX := finiteCohomology_single A (ModuleCat.of A M)
-  have hfinite := dualizingDerivedHom_finiteCohomology A omega homega.1 X hX
-  let D := (dualizingDerivedHomFunctor A omega).obj (.op X)
-  let : D.IsGE (-(d : ℤ)) := dualizingHom_isGE_of_cm_depth omega homega d hcm hnt
-  let : D.IsLE (-(d : ℤ)) := dualizingHom_isLE_of_cm_depth omega homega d hcm hnt
+  have hfinite := dualizingDerivedHom_finiteCohomology A ω hω.1 X hX
+  let D := (dualizingDerivedHomFunctor A ω).obj (.op X)
+  let : D.IsGE (-(d : ℤ)) := dualizingHom_isGE_of_cm_depth ω hω d hcm hnt
+  let : D.IsLE (-(d : ℤ)) := dualizingHom_isLE_of_cm_depth ω hω d hcm hnt
   obtain ⟨H, ⟨e⟩⟩ :=
     DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE D (-(d : ℤ))
   refine ⟨H, ?_, ⟨e⟩⟩
   exact (Module.Finite.equiv_iff (homologyIsoOfIsoSingle e).toLinearEquiv).mp
     (hfinite (-(d : ℤ)))
 
-/-- The degree `-d` cohomology of `RHom_A(M, ω)` is nonzero for a nonzero finite Cohen--Macaulay
-module of depth `d`, since otherwise biduality would force `M` to vanish. -/
-private theorem dualizingHomology_nontrivial_of_cm_depth
-    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    {M : Type (max u v)} [AddCommGroup M] [Module A M] [Module.Finite A M]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega)
-    (d : ℕ) (hcm : Module.Finite A M ∧
-      Module.IsCohenMacaulayAtMaximalIdeal A M ∧
-      Module.depth A (IsLocalRing.maximalIdeal A) M = (d : ℕ∞))
-    (hnt : Nontrivial M) :
-    Nontrivial ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj
-      ((dualizingDerivedHomFunctor A omega).obj
-        (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
-          (ModuleCat.of A M))))) := by
-  obtain ⟨H, hHfin, ⟨e⟩⟩ :=
-    exists_dualizing_homology_iso_single omega homega d hcm hnt
-  by_contra hnot
-  have hDsub : Subsingleton
-      ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj
-        ((dualizingDerivedHomFunctor A omega).obj
-          (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
-            (ModuleCat.of A M))))) := not_nontrivial_iff_subsingleton.mp hnot
-  have hH : Subsingleton H := ⟨fun x y => by
-    apply (homologyIsoOfIsoSingle e).toLinearEquiv.symm.injective
-    exact Subsingleton.elim _ _⟩
-  have hSingle : CategoryTheory.Limits.IsZero
-      ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj H) :=
-    (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).map_isZero
-      (ModuleCat.isZero_iff_subsingleton.mpr hH)
-  have hD : CategoryTheory.Limits.IsZero
-      ((dualizingDerivedHomFunctor A omega).obj
-        (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
-          (ModuleCat.of A M)))) := hSingle.of_iso e
-  let X : CoherentDerivedCategory A :=
-    ⟨(DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj (ModuleCat.of A M),
-      finiteCohomology_single A (ModuleCat.of A M)⟩
-  let F := coherentDualizingDerivedHomFunctor A omega homega.1
-  let : F.IsEquivalence := coherentDualizingDerivedHom_isEquivalence A omega homega.1
-  have hFX : CategoryTheory.Limits.IsZero (F.obj (Opposite.op X)) :=
-    CategoryTheory.Limits.IsZero.of_full_of_faithful_of_isZero
-      (ObjectProperty.ι _) (F.obj (Opposite.op X)) hD
+private theorem dualizingHomology_nontrivial_of_cm_depth_aux {A : Type u} [CommRing A]
+    (M : Type (max u v)) [AddCommGroup M] [Module A M] [Module.Finite A M] [hnt : Nontrivial M]
+    {F : (CoherentDerivedCategory A)ᵒᵖ ⥤ CoherentDerivedCategory A} [F.IsEquivalence] :
+    let X : CoherentDerivedCategory A :=
+      ⟨(DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj (ModuleCat.of A M),
+        finiteCohomology_single A (ModuleCat.of A M)⟩
+    CategoryTheory.Limits.IsZero (F.obj (Opposite.op X)) → False := by
+  intro X hFX
   have hXop : CategoryTheory.Limits.IsZero (Opposite.op X) :=
     CategoryTheory.Limits.IsZero.of_full_of_faithful_of_isZero F (Opposite.op X) hFX
   have hX : CategoryTheory.Limits.IsZero X := hXop.unop
@@ -355,86 +321,106 @@ private theorem dualizingHomology_nontrivial_of_cm_depth
       (ModuleCat.of A M) hSX
   exact (not_nontrivial_iff_subsingleton.mpr (ModuleCat.isZero_iff_subsingleton.mp hMzero)) hnt
 
+/-- The degree `-d` cohomology of `RHom_A(M, ω)` is nonzero for a nonzero finite Cohen--Macaulay
+module of depth `d`, since otherwise biduality would force `M` to vanish. -/
+private theorem dualizingHomology_nontrivial_of_cm_depth
+    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
+    {M : Type (max u v)} [AddCommGroup M] [Module A M] [Module.Finite A M]
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω)
+    (d : ℕ) (hcm : Module.Finite A M ∧
+      Module.IsCohenMacaulayAtMaximalIdeal A M ∧
+      Module.depth A (IsLocalRing.maximalIdeal A) M = (d : ℕ∞))
+    (hnt : Nontrivial M) :
+    Nontrivial ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj
+      ((dualizingDerivedHomFunctor A ω).obj
+        (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
+          (ModuleCat.of A M))))) := by
+  obtain ⟨H, hHfin, ⟨e⟩⟩ :=
+    exists_dualizing_homology_iso_single ω hω d hcm hnt
+  by_contra hnot
+  have hDsub : Subsingleton
+      ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj
+        ((dualizingDerivedHomFunctor A ω).obj
+          (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
+            (ModuleCat.of A M))))) := not_nontrivial_iff_subsingleton.mp hnot
+  have hH : Subsingleton H := ⟨fun x y => by
+    apply (homologyIsoOfIsoSingle e).toLinearEquiv.symm.injective
+    exact Subsingleton.elim _ _⟩
+  have hSingle : CategoryTheory.Limits.IsZero
+      ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj H) :=
+    (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).map_isZero
+      (ModuleCat.isZero_iff_subsingleton.mpr hH)
+  have hD : CategoryTheory.Limits.IsZero
+      ((dualizingDerivedHomFunctor A ω).obj
+        (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
+          (ModuleCat.of A M)))) := hSingle.of_iso e
+  let X : CoherentDerivedCategory A :=
+    ⟨(DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj (ModuleCat.of A M),
+      finiteCohomology_single A (ModuleCat.of A M)⟩
+  let F := coherentDualizingDerivedHomFunctor A ω hω.1
+  let : F.IsEquivalence := coherentDualizingDerivedHom_isEquivalence A ω hω.1
+  have hFX : CategoryTheory.Limits.IsZero (F.obj (Opposite.op X)) :=
+    CategoryTheory.Limits.IsZero.of_full_of_faithful_of_isZero
+      (ObjectProperty.ι _) (F.obj (Opposite.op X)) hD
+  exact dualizingHomology_nontrivial_of_cm_depth_aux M hFX
+
+/-- Maps out of `X[d]` are maps into `Y[-d]`, linearly, by the adjunction between the shifts. -/
+private noncomputable def shiftHomLinearEquiv {A : Type u} [CommRing A]
+    (X Y : DerivedCategory (ModuleCat.{max u v} A)) (d : ℤ) :
+    ((shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) d).obj X ⟶ Y) ≃ₗ[A]
+      (X ⟶ (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) (-d)).obj Y) := by
+  let adj := shiftEquiv (DerivedCategory (ModuleCat.{max u v} A)) d
+  letI : adj.functor.Additive :=
+    inferInstanceAs (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) d).Additive
+  letI : adj.inverse.Linear A :=
+    inferInstanceAs ((shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) (-d)).Linear A)
+  let adj' := adj.toAdjunction
+  exact (adj'.homAddEquiv X Y).toLinearEquiv (by
+    intro a f
+    let f' : adj.functor.obj X ⟶ Y := f
+    change adj'.homEquiv X Y (a • f') = a • adj'.homEquiv X Y f'
+    rw [CategoryTheory.Adjunction.homEquiv_apply, CategoryTheory.Adjunction.homEquiv_apply]
+    simp only [Functor.map_smul, Linear.comp_smul])
+
 /-- `Ext^i` out of a module placed in degree `-d` is `Ext^{i-d}` out of the same module placed in
 degree zero, by the adjunction between the shifts. -/
 private noncomputable def extShiftedSourceLinearEquiv
     {A : Type u} [CommRing A]
     (E : Type (max u v)) [AddCommGroup E] [Module A E]
-    (omega : DerivedCategory (ModuleCat.{max u v} A)) (d : ℕ) (i : ℤ) :
+    (ω : DerivedCategory (ModuleCat.{max u v} A)) (d : ℕ) (i : ℤ) :
     DerivedCategory.Ext
         (DerivedCategory.Q.obj
           ((CochainComplex.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj
-            (ModuleCat.of A E))) omega i ≃ₗ[A]
+            (ModuleCat.of A E))) ω i ≃ₗ[A]
       DerivedCategory.Ext
         ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj (ModuleCat.of A E))
-        omega (i - (d : ℤ)) := by
-  let eSrc := (DerivedCategory.singleFunctors (ModuleCat.{max u v} A)).shiftIso
-      (d : ℤ) (-(d : ℤ)) 0 (by simp)
-  let X0 := (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
-    (ModuleCat.of A E)
-  let Xd := DerivedCategory.Q.obj
-    ((CochainComplex.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj
-      (ModuleCat.of A E))
+        ω (i - (d : ℤ)) := by
+  let X0 := (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj (ModuleCat.of A E)
+  let Xd := DerivedCategory.Q.obj ((CochainComplex.singleFunctor (ModuleCat.{max u v} A)
+    (-(d : ℤ))).obj (ModuleCat.of A E))
+  let Y := (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) i).obj ω
   have hsource : Xd = (DerivedCategory.singleFunctor
       (ModuleCat.{max u v} A) (-(d : ℤ))).obj (ModuleCat.of A E) := rfl
-  let e0Lin : DerivedCategory.Ext Xd omega i ≃ₗ[A]
-      (Xd ⟶ (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) i).obj omega) :=
-    LinearEquiv.refl A _
-  let e1Lin : (Xd ⟶ (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) i).obj omega) ≃ₗ[A]
-      ((shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) (d : ℤ)).obj X0 ⟶
-        (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) i).obj omega) :=
-    CategoryTheory.Linear.homCongr A
-      ((eqToIso hsource) ≪≫ (eSrc.app (ModuleCat.of A E)).symm) (Iso.refl _)
-  let adj := shiftEquiv (DerivedCategory (ModuleCat.{max u v} A)) (d : ℤ)
-  letI : adj.functor.Additive := by
-    change (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) (d : ℤ)).Additive
-    infer_instance
-  let adj' := adj.toAdjunction
-  letI : adj.inverse.Linear A := by
-    change (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A))
-      (-(d : ℤ))).Linear A
-    infer_instance
-  let Y := (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) i).obj omega
-  let e2 : (((shiftFunctor (DerivedCategory (ModuleCat.{max u v} A))
-      (d : ℤ)).obj X0) ⟶ Y) ≃+ (X0 ⟶
-        (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) (-(d : ℤ))).obj Y) :=
-    CategoryTheory.Adjunction.homAddEquiv (adj := adj') X0 Y
-  let e2Lin : (((shiftFunctor (DerivedCategory (ModuleCat.{max u v} A))
-      (d : ℤ)).obj X0) ⟶ Y) ≃ₗ[A] (X0 ⟶
-        (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) (-(d : ℤ))).obj Y) :=
-    e2.toLinearEquiv (by
-      intro a f
-      let f' : adj.functor.obj X0 ⟶ Y := f
-      change adj'.homAddEquiv X0 Y (a • f') = a • adj'.homAddEquiv X0 Y f'
-      change adj'.homEquiv X0 Y (a • f') = a • adj'.homEquiv X0 Y f'
-      rw [CategoryTheory.Adjunction.homEquiv_apply,
-        CategoryTheory.Adjunction.homEquiv_apply]
-      simp only [Functor.map_smul, Linear.comp_smul])
-  let eK : ((shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) (-(d : ℤ))).obj Y) ≅
-      (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) (i - (d : ℤ))).obj omega :=
+  let e : Xd ≅ (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) (d : ℤ)).obj X0 :=
+    eqToIso hsource ≪≫ (((DerivedCategory.singleFunctors (ModuleCat.{max u v} A)).shiftIso
+      (d : ℤ) (-(d : ℤ)) 0 (by simp)).app (ModuleCat.of A E)).symm
+  let e' : (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) (-(d : ℤ))).obj Y ≅
+      (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) (i - (d : ℤ))).obj ω :=
     (shiftFunctorAdd' (DerivedCategory (ModuleCat.{max u v} A)) i (-(d : ℤ))
-      (i - (d : ℤ)) (by ring)).symm.app omega
-  let e3Lin : (X0 ⟶ (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A))
-      (-(d : ℤ))).obj Y) ≃ₗ[A] (X0 ⟶
-        (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A))
-          (i - (d : ℤ))).obj omega) :=
-    CategoryTheory.Linear.homCongr A (Iso.refl _) eK
-  let e4Lin : DerivedCategory.Ext
-      ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj (ModuleCat.of A E))
-      omega (i - (d : ℤ)) ≃ₗ[A] (X0 ⟶
-        (shiftFunctor (DerivedCategory (ModuleCat.{max u v} A))
-          (i - (d : ℤ))).obj omega) := LinearEquiv.refl A _
-  exact e0Lin.trans (e1Lin.trans (e2Lin.trans (e3Lin.trans e4Lin.symm)))
+      (i - (d : ℤ)) (by ring)).symm.app ω
+  exact (CategoryTheory.Linear.homCongr A e (Iso.refl Y)).trans
+    ((shiftHomLinearEquiv X0 Y d).trans (CategoryTheory.Linear.homCongr A (Iso.refl X0) e'))
 
 /-- The module `Ext^{-d}_A(M, ω)`, taken in the universe of the derived category as the degree
 `-d` cohomology of `RHom_A(M, ω)`. -/
 private noncomputable abbrev dualModuleOf
     {A : Type u} [CommRing A] {M : Type (max u v)}
     [AddCommGroup M] [Module A M]
-    (omega : DerivedCategory (ModuleCat.{max u v} A)) (d : ℕ) :
+    (ω : DerivedCategory (ModuleCat.{max u v} A)) (d : ℕ) :
     ModuleCat.{max u v} A :=
   (DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj
-    ((dualizingDerivedHomFunctor A omega).obj
+    ((dualizingDerivedHomFunctor A ω).obj
       (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
         (ModuleCat.of A M))))
 
@@ -442,113 +428,146 @@ private noncomputable abbrev dualModuleOf
 back to degree zero. -/
 private noncomputable def shiftedDualHomologyLinearEquiv
     {A : Type u} [CommRing A]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
     (E : Type (max u v)) [AddCommGroup E] [Module A E] (d : ℕ) :
     (((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) 0).obj
-      ((dualizingDerivedHomFunctor A omega).obj
+      ((dualizingDerivedHomFunctor A ω).obj
         (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj
           (ModuleCat.of A E))))) : Type (max u v)) ≃ₗ[A]
-      dualModuleOf (M := E) omega d := by
+      dualModuleOf (M := E) ω d := by
   let Ld := (CochainComplex.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj
     (ModuleCat.of A E)
   let L0 := (CochainComplex.singleFunctor (ModuleCat.{max u v} A) 0).obj
     (ModuleCat.of A E)
-  let e0 := extDerivedHomLinearEquiv A omega 0 (DerivedCategory.Q.obj Ld)
-  let e1 := extDerivedHomLinearEquiv A omega (-(d : ℤ)) (DerivedCategory.Q.obj L0)
-  let es := extShiftedSourceLinearEquiv (A := A) E omega d 0
+  let e0 := extDerivedHomLinearEquiv A ω 0 (DerivedCategory.Q.obj Ld)
+  let e1 := extDerivedHomLinearEquiv A ω (-(d : ℤ)) (DerivedCategory.Q.obj L0)
+  let es := extShiftedSourceLinearEquiv (A := A) E ω d 0
   have es' : DerivedCategory.Ext
-      (DerivedCategory.Q.obj Ld) omega 0 ≃ₗ[A]
+      (DerivedCategory.Q.obj Ld) ω 0 ≃ₗ[A]
       DerivedCategory.Ext
         ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj (ModuleCat.of A E))
-        omega (-(d : ℤ)) := by
-    have hdeg : (0 : ℤ) - (d : ℤ) = -(d : ℤ) := by omega
+        ω (-(d : ℤ)) := by
+    have hdeg : (0 : ℤ) - (d : ℤ) = -(d : ℤ) := by lia
     exact Eq.mp (congrArg (fun j : ℤ =>
-      DerivedCategory.Ext (DerivedCategory.Q.obj Ld) omega 0 ≃ₗ[A]
+      DerivedCategory.Ext (DerivedCategory.Q.obj Ld) ω 0 ≃ₗ[A]
         DerivedCategory.Ext
           ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
-            (ModuleCat.of A E)) omega j) hdeg) (by simpa [Ld] using es)
+            (ModuleCat.of A E)) ω j) hdeg) (by simpa [Ld] using es)
   exact e0.symm.trans (es'.trans e1)
+
+private theorem dualizingHomology_isCM_and_depth_aux1 {A : Type u} [CommRing A] (M : Type (max u v))
+    [AddCommGroup M] [Module A M] {ω : DerivedCategory (ModuleCat.{max u v} A)} (d : ℕ)
+    {H : ModuleCat A} {S : DerivedCategory (ModuleCat A)}
+    {F : (DerivedCategory (ModuleCat A))ᵒᵖ ⥤ DerivedCategory (ModuleCat A)}
+    [hExtEquiv : ∀ n : ℤ, Nonempty (DerivedCategory.Ext
+      ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj (ModuleCat.of A H)) ω n ≃
+      (DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (n + (d : ℤ))).obj
+      (F.obj (.op S)))] :
+    let X := (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
+      (ModuleCat.of A M)
+    ∀ (_hcohIso : ∀ m : ℤ, ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) m).obj
+      (F.obj (.op S))) ≃ ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) m).obj X)),
+    ∀ i j : ℤ,
+      Nontrivial (DerivedCategory.Ext
+      ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
+      (ModuleCat.of A H)) ω i) →
+      Nontrivial (DerivedCategory.Ext
+      ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
+      (ModuleCat.of A H)) ω j) → i = j := by
+  intro X hcohIso
+  have hforced : ∀ n : ℤ, Nontrivial (DerivedCategory.Ext
+      ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
+        (ModuleCat.of A H)) ω n) → n = -(d : ℤ) := by
+    intro n hn
+    by_contra hne
+    have hdegree : n + (d : ℤ) ≠ 0 := fun h => hne (by lia)
+    have hzero : CategoryTheory.Limits.IsZero
+        ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (n + (d : ℤ))).obj X) := by
+      rcases lt_or_gt_of_ne hdegree with hlt | hgt
+      · exact DerivedCategory.isZero_of_isGE X 0 (n + (d : ℤ)) hlt
+      · exact DerivedCategory.isZero_of_isLE X 0 (n + (d : ℤ)) hgt
+    have hsub := (Equiv.subsingleton_congr (hExtEquiv n).some).mpr
+      ((Equiv.subsingleton_congr (hcohIso _)).mpr (ModuleCat.isZero_iff_subsingleton.mp hzero))
+    exact (not_subsingleton_iff_nontrivial.mpr hn) hsub
+  intro i j hi hj
+  exact (hforced i hi).trans (hforced j hj).symm
+
+private theorem dualizingHomology_isCM_and_depth_aux2 {A : Type u} [CommRing A] (M : Type (max u v))
+    [AddCommGroup M] [Module A M] {ω : DerivedCategory (ModuleCat.{max u v} A)} {d : ℕ}
+    [hnt : Nontrivial M] {H : ModuleCat A} {S : DerivedCategory (ModuleCat A)}
+    {F : (DerivedCategory (ModuleCat A))ᵒᵖ ⥤ DerivedCategory (ModuleCat A)}
+    [hExtEquiv : ∀ n : ℤ, Nonempty (DerivedCategory.Ext
+      ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj (ModuleCat.of A H)) ω n ≃
+      (DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (n + (d : ℤ))).obj
+      (F.obj (.op S)))] :
+    let X := (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
+      (ModuleCat.of A M)
+    ∀ (_hcohIso : ∀ m : ℤ, ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) m).obj
+      (F.obj (.op S))) ≃ ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) m).obj X)),
+    Nontrivial (DerivedCategory.Ext
+      ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
+      (ModuleCat.of A H)) ω (-(d : ℤ))) := by
+  intro X hcohIso
+  refine (Equiv.nontrivial_congr (hExtEquiv _).some).mpr ?_
+  rw [neg_add_cancel]
+  refine (Equiv.nontrivial_congr (hcohIso 0)).mpr ?_
+  exact (Equiv.nontrivial_congr ((DerivedCategory.singleFunctorCompHomologyFunctorIso
+    (ModuleCat.{max u v} A) 0).app (ModuleCat.of A M)).toLinearEquiv.toEquiv).mpr hnt
+
+/-- `Ext^n(H, ω)` is the degree `n + d` cohomology of `RHom_A(H[d], ω)`. -/
+private theorem nonempty_ext_equiv_homology {A : Type u} [CommRing A]
+    (ω : DerivedCategory (ModuleCat.{max u v} A)) (d : ℕ) (H : ModuleCat.{max u v} A) (n : ℤ) :
+    Nonempty (DerivedCategory.Ext
+      ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj (ModuleCat.of A H)) ω n ≃
+      (DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (n + (d : ℤ))).obj
+        ((dualizingDerivedHomFunctor A ω).obj
+          (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj H)))) := by
+  have e := extShiftedSourceLinearEquiv (A := A) H ω d (n + (d : ℤ))
+  rw [add_sub_cancel_right] at e
+  exact ⟨e.symm.toEquiv.trans (extDerivedHomLinearEquiv A ω (n + (d : ℤ))
+    (DerivedCategory.Q.obj ((CochainComplex.singleFunctor (ModuleCat.{max u v} A)
+      (-(d : ℤ))).obj H))).toEquiv⟩
 
 /-- For a nonzero finite Cohen--Macaulay module `M` of depth `d`, the module `Ext^{-d}_A(M, ω)` is
 again Cohen--Macaulay of depth `d`. -/
 private theorem dualizingHomology_isCM_and_depth
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max u v)} [AddCommGroup M] [Module A M] [Module.Finite A M]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega)
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω)
     (d : ℕ) (hcm : Module.Finite A M ∧
       Module.IsCohenMacaulayAtMaximalIdeal A M ∧
       Module.depth A (IsLocalRing.maximalIdeal A) M = (d : ℕ∞))
     (hnt : Nontrivial M) :
-    Module.IsCohenMacaulayAtMaximalIdeal A (dualModuleOf (M := M) omega d) ∧
-    Module.depth A (IsLocalRing.maximalIdeal A) (dualModuleOf (M := M) omega d) = (d : ℕ∞) := by
+    Module.IsCohenMacaulayAtMaximalIdeal A (dualModuleOf (M := M) ω d) ∧
+    Module.depth A (IsLocalRing.maximalIdeal A) (dualModuleOf (M := M) ω d) = (d : ℕ∞) := by
   obtain ⟨H, hHfin, ⟨eD⟩⟩ :=
-    exists_dualizing_homology_iso_single omega homega d hcm hnt
-  let : Module.Finite A H := hHfin
+    exists_dualizing_homology_iso_single ω hω d hcm hnt
   let X := (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
     (ModuleCat.of A M)
   let S := (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj H
   let eHmod := homologyIsoOfIsoSingle eD
-  let : Module.Finite A (dualModuleOf (M := M) omega d) :=
+  let : Module.Finite A (dualModuleOf (M := M) ω d) :=
     (Module.Finite.equiv_iff eHmod.toLinearEquiv).mpr hHfin
-  have hDualne : Nontrivial (dualModuleOf (M := M) omega d) :=
-    dualizingHomology_nontrivial_of_cm_depth omega homega d hcm hnt
+  have hDualne : Nontrivial (dualModuleOf (M := M) ω d) :=
+    dualizingHomology_nontrivial_of_cm_depth ω hω d hcm hnt
   have hHne : Nontrivial H := by
     simpa using (Equiv.nontrivial_congr eHmod.toLinearEquiv.toEquiv).mp hDualne
-  let F := dualizingDerivedHomFunctor A omega
+  let F := dualizingDerivedHomFunctor A ω
   have eHdual : F.obj (.op S) ≅ X :=
-    F.mapIso eD.op ≪≫ (singleBidualIso omega homega (ModuleCat.of A M)).symm
-  let L := (CochainComplex.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj H
+    F.mapIso eD.op ≪≫ (singleBidualIso ω hω (ModuleCat.of A M)).symm
   have hcohIso : ∀ m : ℤ, ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) m).obj
       (F.obj (.op S))) ≃ ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) m).obj X) :=
     fun m => ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) m).mapIso
       eHdual).toLinearEquiv.toEquiv
-  have hExtEquiv : ∀ n : ℤ, Nonempty (DerivedCategory.Ext
-      ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj (ModuleCat.of A H)) omega n ≃
-      (DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (n + (d : ℤ))).obj
-        (F.obj (.op S))) := fun n => by
-    have e := extShiftedSourceLinearEquiv (A := A) H omega d (n + (d : ℤ))
-    rw [add_sub_cancel_right] at e
-    exact ⟨e.symm.toEquiv.trans
-      (extDerivedHomLinearEquiv A omega (n + (d : ℤ)) (DerivedCategory.Q.obj L)).toEquiv⟩
-  have hUnique : ∀ i j : ℤ,
-      Nontrivial (DerivedCategory.Ext
-        ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
-          (ModuleCat.of A H)) omega i) →
-      Nontrivial (DerivedCategory.Ext
-        ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
-          (ModuleCat.of A H)) omega j) → i = j := by
-    have hforced : ∀ n : ℤ, Nontrivial (DerivedCategory.Ext
-        ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
-          (ModuleCat.of A H)) omega n) → n = -(d : ℤ) := by
-      intro n hn
-      by_contra hne
-      have hdegree : n + (d : ℤ) ≠ 0 := fun h => hne (by omega)
-      have hzero : CategoryTheory.Limits.IsZero
-          ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (n + (d : ℤ))).obj X) := by
-        rcases lt_or_gt_of_ne hdegree with hlt | hgt
-        · exact DerivedCategory.isZero_of_isGE X 0 (n + (d : ℤ)) hlt
-        · exact DerivedCategory.isZero_of_isLE X 0 (n + (d : ℤ)) hgt
-      have hsub := (Equiv.subsingleton_congr (hExtEquiv n).some).mpr
-        ((Equiv.subsingleton_congr (hcohIso _)).mpr (ModuleCat.isZero_iff_subsingleton.mp hzero))
-      exact (not_subsingleton_iff_nontrivial.mpr hn) hsub
-    intro i j hi hj
-    exact (hforced i hi).trans (hforced j hj).symm
-  have hExtd : Nontrivial (DerivedCategory.Ext
-      ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
-        (ModuleCat.of A H)) omega (-(d : ℤ))) := by
-    refine (Equiv.nontrivial_congr (hExtEquiv _).some).mpr ?_
-    rw [neg_add_cancel]
-    refine (Equiv.nontrivial_congr (hcohIso 0)).mpr ?_
-    exact (Equiv.nontrivial_congr ((DerivedCategory.singleFunctorCompHomologyFunctorIso
-      (ModuleCat.{max u v} A) 0).app (ModuleCat.of A M)).toLinearEquiv.toEquiv).mpr hnt
+  have hExtEquiv := nonempty_ext_equiv_homology ω d H
+  have hUnique := dualizingHomology_isCM_and_depth_aux1 (ω := ω) (H := H) M d hcohIso
+  have hExtd := dualizingHomology_isCM_and_depth_aux2 (ω := ω) (d := d) (H := H) M hcohIso
   have hCM := ((isCohenMacaulay_iff_ext_concentrated
-      (A := A) (M := H) omega homega).out 2 1).mp hUnique
+      (A := A) (M := H) ω hω).out 2 1).mp hUnique
   have ⟨delta, hleast, hdepth⟩ :=
-    depth_eq_least_nonzero_negative_ext (M := H) omega homega hHne
-  have hdelta : delta = d := by
-    have hd' := hUnique (-(delta : ℤ)) (-(d : ℤ)) hleast.1 hExtd
-    omega
+    depth_eq_least_nonzero_negative_ext (M := H) ω hω hHne
+  have hdelta : delta = d := by have := hUnique _ _ hleast.1 hExtd; lia
   exact (finite_isCohenMacaulay_depth_of_linearEquiv eHmod.toLinearEquiv
     ⟨hHfin, hCM, by simpa [hdelta] using hdepth⟩).2
 
@@ -568,23 +587,23 @@ public abbrev CohenMacaulayModulesOfDepth
 depth `d`, realized through the degree `-d` cohomology of `RHom_A(M, ω)`. -/
 private noncomputable def cmHomologyFunctor
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega) (d : ℕ) :
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω) (d : ℕ) :
     (CohenMacaulayModulesOfDepth.{u, max u v} A d)ᵒᵖ ⥤
       CohenMacaulayModulesOfDepth.{u, max u v} A d where
   obj X := by
     let M := X.unop.obj
     letI : Module.Finite A M := X.unop.property.1
     have hnt := nontrivial_of_depth_eq_nat d X.unop.property.2.2
-    let H := dualModuleOf (M := M) omega d
-    have hHfin : Module.Finite A H := dualizingDerivedHom_finiteCohomology A omega homega.1
+    let H := dualModuleOf (M := M) ω d
+    have hHfin : Module.Finite A H := dualizingDerivedHom_finiteCohomology A ω hω.1
       ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
         (ModuleCat.of A M)) (finiteCohomology_single A (ModuleCat.of A M)) (-(d : ℤ))
     letI : Module.Finite A H := hHfin
-    have hH := dualizingHomology_isCM_and_depth omega homega d X.unop.property hnt
+    have hH := dualizingHomology_isCM_and_depth ω hω d X.unop.property hnt
     exact ⟨H, hHfin, hH.1, hH.2⟩
   map f := by
-    let g := dualizingDerivedHomFunctor A omega
+    let g := dualizingDerivedHomFunctor A ω
     exact ⟨(DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).map
       (g.map ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).map
         ((ObjectProperty.ι _).map f.unop)).op)⟩
@@ -602,34 +621,34 @@ private noncomputable def cmHomologyFunctor
 private noncomputable def cmHomologyDerivedIso
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max u v)} [AddCommGroup M] [Module A M]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega)
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω)
     (d : ℕ) (hcm : IsCohenMacaulayModuleOfDepth.{u, max u v} A d (ModuleCat.of A M))
     (hnt : Nontrivial M) :
-    (dualizingDerivedHomFunctor A omega).obj
+    (dualizingDerivedHomFunctor A ω).obj
         (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
           (ModuleCat.of A M))) ≅
       (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj
-        (ModuleCat.of A (dualModuleOf (M := M) omega d)) := by
+        (ModuleCat.of A (dualModuleOf (M := M) ω d)) := by
   letI : Module.Finite A M := hcm.1
   exact isoSingleHomology
     (Classical.choice (Classical.choose_spec
-      (exists_dualizing_homology_iso_single omega homega d hcm hnt)).2)
+      (exists_dualizing_homology_iso_single ω hω d hcm hnt)).2)
 
 /-- The comparison `single ⋙ homology ≅ 𝟭` is the inverse of the map induced on degree `-d`
 cohomology by `cmHomologyDerivedIso`. -/
 private theorem cmHomologyDerivedIso_homology
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max u v)} [AddCommGroup M] [Module A M]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega)
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω)
     (d : ℕ) (hcm : IsCohenMacaulayModuleOfDepth.{u, max u v} A d (ModuleCat.of A M))
     (hnt : Nontrivial M) :
     (DerivedCategory.singleFunctorCompHomologyFunctorIso
         (ModuleCat.{max u v} A) (-(d : ℤ))).hom.app
-        (ModuleCat.of A (dualModuleOf (M := M) omega d)) =
+        (ModuleCat.of A (dualModuleOf (M := M) ω d)) =
       (DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).map
-        (cmHomologyDerivedIso omega homega d hcm hnt).inv := by
+        (cmHomologyDerivedIso ω hω d hcm hnt).inv := by
   let : Module.Finite A M := hcm.1
   exact singleFunctorCompHomologyFunctorIso_hom_app_eq _
 
@@ -661,31 +680,53 @@ private theorem homology_map_injective_single
     _ = S.map (hFF.preimage g) := congrArg S.map hpre
     _ = g := hFF.map_preimage g
 
-/-- The isomorphisms `cmHomologyDerivedIso` are natural in the Cohen--Macaulay module. -/
-private theorem cmHomologyDerivedIso_naturality
-    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega)
-    (d : ℕ)
-    (X Y : CohenMacaulayModulesOfDepth.{u, max u v} A d) (f : Y ⟶ X) :
-    (cmHomologyDerivedIso omega homega d X.property
-      (nontrivial_of_depth_eq_nat d X.property.2.2)).hom ≫
-        (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).map
-          ((cmHomologyFunctor omega homega d).map f.op).hom =
-      (dualizingDerivedHomFunctor A omega).map
-        ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).map f.hom).op ≫
-          (cmHomologyDerivedIso omega homega d Y.property
-            (nontrivial_of_depth_eq_nat d Y.property.2.2)).hom := by
-  let G := cmHomologyFunctor omega homega d
-  let : Module.Finite A X.obj := X.property.1
-  let : Module.Finite A Y.obj := Y.property.1
-  let eM := cmHomologyDerivedIso omega homega d X.property
+private theorem cmHomologyDerivedIso_naturality_aux1 {A : Type u} [CommRing A] [IsLocalRing A]
+    {ω : DerivedCategory (ModuleCat.{max u v} A)} {d : ℕ}
+    {X Y : CohenMacaulayModulesOfDepth.{u, max u v} A d} {eM : (dualizingDerivedHomFunctor A ω).obj
+        (Opposite.op ((DerivedCategory.singleFunctor (ModuleCat A) 0).obj ↧↑X.1)) ≅
+      (DerivedCategory.singleFunctor (ModuleCat A) (-↑d)).obj ↧↑(dualModuleOf ω d)}
+    {eN : (dualizingDerivedHomFunctor A ω).obj
+        (Opposite.op ((DerivedCategory.singleFunctor (ModuleCat A) 0).obj ↧↑Y.1)) ≅
+      (DerivedCategory.singleFunctor (ModuleCat A) (-↑d)).obj ↧↑(dualModuleOf ω d)} :
+    let H := DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (-(d : ℤ))
+    let S := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))
+    let D := dualizingDerivedHomFunctor A ω
+    ∀ (fD : D.obj (Opposite.op ((DerivedCategory.singleFunctor (ModuleCat A) 0).obj X.obj)) ⟶
+      D.obj (Opposite.op ((DerivedCategory.singleFunctor (ModuleCat A) 0).obj Y.obj))),
+    let fG := H.map fD
+    H.map (S.map fG) ≫ H.map eN.inv =
+      H.map eM.inv ≫ fG → S.map fG = eM.inv ≫ fD ≫ eN.hom := by
+  intro H S D fD fG hnat
+  apply homology_map_injective_single (A := A) (n := -(d : ℤ))
+  apply (cancel_mono (H.map eN.inv)).1
+  calc
+    H.map (S.map fG) ≫ H.map eN.inv = H.map eM.inv ≫ fG := hnat
+    _ = H.map eM.inv ≫ H.map fD := by rfl
+    _ = H.map (eM.inv ≫ fD ≫ eN.hom) ≫ H.map eN.inv := by
+      rw [← H.map_comp, ← H.map_comp]
+      congr 1
+      rw [Category.assoc eM.inv (fD ≫ eN.hom) eN.inv, Category.assoc fD eN.hom eN.inv,
+        eN.hom_inv_id, Category.comp_id]
+
+private theorem cmHomologyDerivedIso_naturality_aux2 {A : Type u} [CommRing A] [IsNoetherianRing A]
+    [IsLocalRing A] {ω : DerivedCategory (ModuleCat.{max u v} A)}
+    (hω : IsNormalizedDualizingComplex ω) {d : ℕ}
+    {X Y : CohenMacaulayModulesOfDepth.{u, max u v} A d} {f : Y ⟶ X} :
+    (cmHomologyDerivedIso ω hω d X.property
+            (nontrivial_of_depth_eq_nat d X.property.right.right)).hom ≫
+        (DerivedCategory.singleFunctor (ModuleCat A) (-↑d)).map
+          ((cmHomologyFunctor ω hω d).map f.op).hom =
+      (dualizingDerivedHomFunctor A ω).map
+          ((DerivedCategory.singleFunctor (ModuleCat A) 0).map f.hom).op ≫
+        (cmHomologyDerivedIso ω hω d Y.property
+            (nontrivial_of_depth_eq_nat d Y.property.right.right)).hom := by
+  let eM := cmHomologyDerivedIso ω hω d X.property
     (nontrivial_of_depth_eq_nat d X.property.2.2)
-  let eN := cmHomologyDerivedIso omega homega d Y.property
+  let eN := cmHomologyDerivedIso ω hω d Y.property
     (nontrivial_of_depth_eq_nat d Y.property.2.2)
   let H := DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (-(d : ℤ))
   let S := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))
-  let D := dualizingDerivedHomFunctor A omega
+  let D := dualizingDerivedHomFunctor A ω
   let X₀ := (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj X.obj
   let Y₀ := (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj Y.obj
   let GM := H.obj (D.obj (.op X₀))
@@ -694,9 +735,9 @@ private theorem cmHomologyDerivedIso_naturality
   let fG := H.map fD
   let α := DerivedCategory.singleFunctorCompHomologyFunctorIso
     (ModuleCat.{max u v} A) (-(d : ℤ))
-  have hαM : α.hom.app GM = H.map eM.inv := cmHomologyDerivedIso_homology omega homega d X.property
+  have hαM : α.hom.app GM = H.map eM.inv := cmHomologyDerivedIso_homology ω hω d X.property
     (nontrivial_of_depth_eq_nat d X.property.2.2)
-  have hαN : α.hom.app GN = H.map eN.inv := cmHomologyDerivedIso_homology omega homega d Y.property
+  have hαN : α.hom.app GN = H.map eN.inv := cmHomologyDerivedIso_homology ω hω d Y.property
     (nontrivial_of_depth_eq_nat d Y.property.2.2)
   have hαG : H.map (S.map fG) ≫ α.hom.app GN =
       α.hom.app GM ≫ fG := by
@@ -704,46 +745,69 @@ private theorem cmHomologyDerivedIso_naturality
   have hnat : H.map (S.map fG) ≫ H.map eN.inv =
       H.map eM.inv ≫ fG := by
     rwa [hαN, hαM] at hαG
-  have hconj : S.map fG = eM.inv ≫ fD ≫ eN.hom := by
-    apply homology_map_injective_single (A := A) (n := -(d : ℤ))
-    apply (cancel_mono (H.map eN.inv)).1
-    calc
-      H.map (S.map fG) ≫ H.map eN.inv = H.map eM.inv ≫ fG := hnat
-      _ = H.map eM.inv ≫ H.map fD := by rfl
-      _ = H.map (eM.inv ≫ fD ≫ eN.hom) ≫ H.map eN.inv := by
-        rw [← H.map_comp, ← H.map_comp]
-        congr 1
-        rw [Category.assoc eM.inv (fD ≫ eN.hom) eN.inv, Category.assoc fD eN.hom eN.inv,
-          eN.hom_inv_id, Category.comp_id]
+  have hconj : S.map fG = eM.inv ≫ fD ≫ eN.hom := cmHomologyDerivedIso_naturality_aux1 fD hnat
   change eM.hom ≫ S.map fG = fD ≫ eN.hom
   rw [hconj, Iso.hom_inv_id_assoc]
+
+/-- The isomorphisms `cmHomologyDerivedIso` are natural in the Cohen--Macaulay module. -/
+private theorem cmHomologyDerivedIso_naturality
+    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω)
+    (d : ℕ)
+    (X Y : CohenMacaulayModulesOfDepth.{u, max u v} A d) (f : Y ⟶ X) :
+    (cmHomologyDerivedIso ω hω d X.property
+      (nontrivial_of_depth_eq_nat d X.property.2.2)).hom ≫
+        (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).map
+          ((cmHomologyFunctor ω hω d).map f.op).hom =
+      (dualizingDerivedHomFunctor A ω).map
+        ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).map f.hom).op ≫
+          (cmHomologyDerivedIso ω hω d Y.property
+            (nontrivial_of_depth_eq_nat d Y.property.2.2)).hom := by
+  let G := cmHomologyFunctor ω hω d
+  let : Module.Finite A X.obj := X.property.1
+  let : Module.Finite A Y.obj := Y.property.1
+  let eM := cmHomologyDerivedIso ω hω d X.property
+    (nontrivial_of_depth_eq_nat d X.property.2.2)
+  let eN := cmHomologyDerivedIso ω hω d Y.property
+    (nontrivial_of_depth_eq_nat d Y.property.2.2)
+  let H := DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (-(d : ℤ))
+  let S := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))
+  let D := dualizingDerivedHomFunctor A ω
+  let X₀ := (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj X.obj
+  let Y₀ := (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj Y.obj
+  let GM := H.obj (D.obj (.op X₀))
+  let GN := H.obj (D.obj (.op Y₀))
+  let fD := D.map ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).map f.hom).op
+  let fG := H.map fD
+  exact cmHomologyDerivedIso_naturality_aux2 hω
 
 /-- The value of `cmHomologyFunctor` is the degree `-d` cohomology of `RHom_A(M, ω)` on the
 nose. -/
 private noncomputable def cmHomologyDerivedHomologyIso
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (_homega : IsNormalizedDualizingComplex omega)
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (_homega : IsNormalizedDualizingComplex ω)
     (d : ℕ) (X : CohenMacaulayModulesOfDepth.{u, max u v} A d) :
     (DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj
-        ((dualizingDerivedHomFunctor A omega).obj
+        ((dualizingDerivedHomFunctor A ω).obj
           (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj X.obj))) ≅
-      ModuleCat.of A (dualModuleOf (M := X.obj) omega d) :=
+      ModuleCat.of A (dualModuleOf (M := X.obj) ω d) :=
   Iso.refl _
 
 /-- The identifications `cmHomologyDerivedHomologyIso` are natural in the Cohen--Macaulay
 module. -/
 private theorem cmHomologyDerivedHomologyIso_naturality
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega)
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω)
     (d : ℕ) (X Y : CohenMacaulayModulesOfDepth.{u, max u v} A d) (f : Y ⟶ X) :
-    (cmHomologyDerivedHomologyIso omega homega d X).hom ≫
-        ((cmHomologyFunctor omega homega d).map f.op).hom =
+    (cmHomologyDerivedHomologyIso ω hω d X).hom ≫
+        ((cmHomologyFunctor ω hω d).map f.op).hom =
     (DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).map
-          ((dualizingDerivedHomFunctor A omega).map
+          ((dualizingDerivedHomFunctor A ω).map
             ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).map f.hom).op) ≫
-    (cmHomologyDerivedHomologyIso omega homega d Y).hom := by
+    (cmHomologyDerivedHomologyIso ω hω d Y).hom := by
   dsimp [cmHomologyDerivedHomologyIso, cmHomologyFunctor]
   simp
 
@@ -752,54 +816,37 @@ private theorem cmHomologyDerivedHomologyIso_naturality
 private noncomputable def cmHomologyDoubleIso
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max u v)} [AddCommGroup M] [Module A M] [Module.Finite A M]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega)
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω)
     (d : ℕ) (hcm : IsCohenMacaulayModuleOfDepth.{u, max u v} A d (ModuleCat.of A M))
     (hnt : Nontrivial M) :
-    ModuleCat.of A (dualModuleOf (M := dualModuleOf (M := M) omega d) omega d) ≅
+    ModuleCat.of A (dualModuleOf (M := dualModuleOf (M := M) ω d) ω d) ≅
       ModuleCat.of A M := by
   let eHom := (DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) 0).mapIso
-      ((dualizingDerivedHomFunctor A omega).mapIso (cmHomologyDerivedIso omega homega d hcm hnt).op
-        ≪≫ (singleBidualIso omega homega (ModuleCat.of A M)).symm) ≪≫
+      ((dualizingDerivedHomFunctor A ω).mapIso (cmHomologyDerivedIso ω hω d hcm hnt).op
+        ≪≫ (singleBidualIso ω hω (ModuleCat.of A M)).symm) ≪≫
     (DerivedCategory.singleFunctorCompHomologyFunctorIso
       (ModuleCat.{max u v} A) 0).app (ModuleCat.of A M)
-  exact (shiftedDualHomologyLinearEquiv omega
-    (dualModuleOf (M := M) omega d) d).symm.trans eHom.toLinearEquiv |>.toModuleIso
+  exact (shiftedDualHomologyLinearEquiv ω
+    (dualModuleOf (M := M) ω d) d).symm.trans eHom.toLinearEquiv |>.toModuleIso
 
-/-- The duality functor is faithful, derived duality being an anti-equivalence on objects with
-finite cohomology. -/
-private theorem cmHomologyFunctor_faithful
-    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega) (d : ℕ) :
-    (cmHomologyFunctor omega homega d).Faithful := by
-  let G := cmHomologyFunctor omega homega d
-  let S0 := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0
-  let D := dualizingDerivedHomFunctor A omega
-  let F := coherentDualizingDerivedHomFunctor A omega homega.1
-  let : F.IsEquivalence := coherentDualizingDerivedHom_isEquivalence A omega homega.1
-  constructor
-  intro X Y f g h
-  let : Module.Finite A X.unop.obj := X.unop.property.1
-  let : Module.Finite A Y.unop.obj := Y.unop.property.1
+private theorem cmHomologyFunctor_faithful_aux {A : Type u} [CommRing A] [IsNoetherianRing A]
+    [IsLocalRing A] {ω : DerivedCategory (ModuleCat.{max u v} A)}
+    (hω : IsNormalizedDualizingComplex ω) {d : ℕ} {X Y : (CohenMacaulayModulesOfDepth A d)ᵒᵖ}
+    {f g : X ⟶ Y} [Module.Finite A ↑(Opposite.unop X).obj] [Module.Finite A ↑(Opposite.unop Y).obj]
+    :
+    let S0 := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0
+    let D := dualizingDerivedHomFunctor A ω
+    let F := coherentDualizingDerivedHomFunctor A ω hω.1
+    ∀ [F.IsEquivalence],
+    D.map ((S0.map f.unop.hom).op) = D.map ((S0.map g.unop.hom).op) → f = g := by
+  intro S0 D F _ hD
   let X₀ := S0.obj X.unop.obj
   let Y₀ := S0.obj Y.unop.obj
   let Xc : CoherentDerivedCategory A :=
     ⟨X₀, finiteCohomology_single A X.unop.obj⟩
   let Yc : CoherentDerivedCategory A :=
     ⟨Y₀, finiteCohomology_single A Y.unop.obj⟩
-  let eM := cmHomologyDerivedIso omega homega d X.unop.property
-    (nontrivial_of_depth_eq_nat d X.unop.property.2.2)
-  let eN := cmHomologyDerivedIso omega homega d Y.unop.property
-    (nontrivial_of_depth_eq_nat d Y.unop.property.2.2)
-  let S := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))
-  have hnat : ∀ k : X ⟶ Y, eM.hom ≫ S.map ((G.map k).hom) =
-      D.map ((S0.map k.unop.hom).op) ≫ eN.hom := fun k => by
-    simpa [G, S] using cmHomologyDerivedIso_naturality omega homega d X.unop Y.unop k.unop
-  have hmap : (G.map f).hom = (G.map g).hom := congrArg (fun q => q.hom) h
-  have hD : D.map ((S0.map f.unop.hom).op) = D.map ((S0.map g.unop.hom).op) := by
-    apply (cancel_mono eN.hom).1
-    rw [← hnat f, hmap, hnat g]
   let ι := ObjectProperty.ι (fun K : DerivedCategory (ModuleCat.{max u v} A) =>
     ∀ i : ℤ, Module.Finite A ((DerivedCategory.homologyFunctor
       (ModuleCat.{max u v} A) i).obj K))
@@ -820,36 +867,145 @@ private theorem cmHomologyFunctor_faithful
   apply ObjectProperty.hom_ext
   exact hlin
 
-/-- The duality functor is full: a map of the `Ext` modules comes from a map of derived duals,
-hence from a map of the modules themselves. -/
-private theorem cmHomologyFunctor_full
+/-- The duality functor is faithful, derived duality being an anti-equivalence on objects with
+finite cohomology. -/
+private theorem cmHomologyFunctor_faithful
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega) (d : ℕ) :
-    (cmHomologyFunctor omega homega d).Full := by
-  let G := cmHomologyFunctor omega homega d
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω) (d : ℕ) :
+    (cmHomologyFunctor ω hω d).Faithful := by
+  let G := cmHomologyFunctor ω hω d
+  let S0 := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0
+  let D := dualizingDerivedHomFunctor A ω
+  let F := coherentDualizingDerivedHomFunctor A ω hω.1
+  let : F.IsEquivalence := coherentDualizingDerivedHom_isEquivalence A ω hω.1
+  constructor
+  intro X Y f g h
+  let : Module.Finite A X.unop.obj := X.unop.property.1
+  let : Module.Finite A Y.unop.obj := Y.unop.property.1
+  let X₀ := S0.obj X.unop.obj
+  let Y₀ := S0.obj Y.unop.obj
+  let Xc : CoherentDerivedCategory A :=
+    ⟨X₀, finiteCohomology_single A X.unop.obj⟩
+  let Yc : CoherentDerivedCategory A :=
+    ⟨Y₀, finiteCohomology_single A Y.unop.obj⟩
+  let eM := cmHomologyDerivedIso ω hω d X.unop.property
+    (nontrivial_of_depth_eq_nat d X.unop.property.2.2)
+  let eN := cmHomologyDerivedIso ω hω d Y.unop.property
+    (nontrivial_of_depth_eq_nat d Y.unop.property.2.2)
+  let S := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))
+  have hnat : ∀ k : X ⟶ Y, eM.hom ≫ S.map ((G.map k).hom) =
+      D.map ((S0.map k.unop.hom).op) ≫ eN.hom := fun k => by
+    simpa [G, S] using cmHomologyDerivedIso_naturality ω hω d X.unop Y.unop k.unop
+  have hmap : (G.map f).hom = (G.map g).hom := congrArg (fun q => q.hom) h
+  have hD : D.map ((S0.map f.unop.hom).op) = D.map ((S0.map g.unop.hom).op) := by
+    apply (cancel_mono eN.hom).1
+    rw [← hnat f, hmap, hnat g]
+  exact cmHomologyFunctor_faithful_aux hω hD
+
+private theorem cmHomologyFunctor_full_aux1 {A : Type u} [CommRing A] [IsNoetherianRing A]
+    [IsLocalRing A] {ω : DerivedCategory (ModuleCat.{max u v} A)}
+    (hω : IsNormalizedDualizingComplex ω) {d : ℕ} {X Y : (CohenMacaulayModulesOfDepth A d)ᵒᵖ}
+    [Module.Finite A ↑(Opposite.unop X).obj] [Module.Finite A ↑(Opposite.unop Y).obj]
+    {q : (dualizingDerivedHomFunctor A ω).obj
+        (Opposite.op
+          ((DerivedCategory.singleFunctor (ModuleCat A) 0).obj ↧↑(Opposite.unop X).obj)) ⟶
+      (dualizingDerivedHomFunctor A ω).obj
+        (Opposite.op
+          ((DerivedCategory.singleFunctor (ModuleCat A) 0).obj ↧↑(Opposite.unop Y).obj))} :
+    let S0 := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0
+    let D := dualizingDerivedHomFunctor A ω
+    let F := coherentDualizingDerivedHomFunctor A ω hω.1
+    let ι := ObjectProperty.ι (fun K : DerivedCategory (ModuleCat.{max u v} A) =>
+      ∀ i : ℤ, Module.Finite A ((DerivedCategory.homologyFunctor
+        (ModuleCat.{max u v} A) i).obj K))
+    let Xc : CoherentDerivedCategory A :=
+      ⟨S0.obj X.unop.obj, finiteCohomology_single A X.unop.obj⟩
+    let Yc : CoherentDerivedCategory A :=
+      ⟨S0.obj Y.unop.obj, finiteCohomology_single A Y.unop.obj⟩
+    let qC : ι.obj (F.obj (Opposite.op Xc)) ⟶ ι.obj (F.obj (Opposite.op Yc)) := q
+    ∀ (fC : Opposite.op Xc ⟶ Opposite.op Yc),
+    let fD := (ι.op.map fC).unop
+    let fBase : Y.unop.obj ⟶ X.unop.obj :=
+      (Functor.FullyFaithful.ofFullyFaithful S0).preimage fD
+    F.map fC = ι.preimage qC → D.map ((S0.map fBase).op) = q := by
+  intro S0 D F ι Xc Yc qC fC fD fBase hFmap
+  have hSingle : S0.map fBase = fD :=
+    (Functor.FullyFaithful.ofFullyFaithful S0).map_preimage fD
+  rw [congrArg (fun a => D.map a.op) hSingle]
+  have htmp : ι.map (F.map fC) = q := by
+    rw [hFmap, ι.map_preimage]
+  change D.map (ι.op.map fC) = q
+  simpa [F, ι, coherentDualizingDerivedHomFunctor] using htmp
+
+private theorem cmHomologyFunctor_full_aux2 {A : Type u} [CommRing A] [IsNoetherianRing A]
+    [IsLocalRing A] {ω : DerivedCategory (ModuleCat.{max u v} A)}
+    (hω : IsNormalizedDualizingComplex ω) {d : ℕ} {X Y : (CohenMacaulayModulesOfDepth A d)ᵒᵖ}
+    {k : (cmHomologyFunctor ω hω d).obj X ⟶ (cmHomologyFunctor ω hω d).obj Y}
+    {fBase : (Opposite.unop Y).obj ⟶ (Opposite.unop X).obj} :
+    let G := cmHomologyFunctor ω hω d
+    let S0 := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0
+    let S := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))
+    let D := dualizingDerivedHomFunctor A ω
+    let eM : _ ≅ S.obj (G.obj X).obj := cmHomologyDerivedIso ω hω d X.unop.property
+      (nontrivial_of_depth_eq_nat d X.unop.property.2.2)
+    let eN : _ ≅ S.obj (G.obj Y).obj := cmHomologyDerivedIso ω hω d Y.unop.property
+      (nontrivial_of_depth_eq_nat d Y.unop.property.2.2)
+    let q := eM.hom ≫ S.map k.hom ≫ eN.inv
+    let fCM : Y.unop ⟶ X.unop := ⟨fBase⟩
+    D.map ((S0.map fBase).op) = q →
+    (cmHomologyDerivedIso ω hω d (Opposite.unop X).property
+      (nontrivial_of_depth_eq_nat d (Opposite.unop X).property.right.right)).hom ≫
+      (DerivedCategory.singleFunctor (ModuleCat A) (-↑d)).map
+      ((cmHomologyFunctor ω hω d).map fCM.op).hom =
+      (dualizingDerivedHomFunctor A ω).map
+      ((DerivedCategory.singleFunctor (ModuleCat A) 0).map fCM.hom).op ≫
+      (cmHomologyDerivedIso ω hω d (Opposite.unop Y).property
+      (nontrivial_of_depth_eq_nat d (Opposite.unop Y).property.right.right)).hom →
+    ∃ (a : X ⟶ Y), (cmHomologyFunctor ω hω d).map a = k := by
+  intro G S0 S D eM eN q fCM hDerived hnat
+  let f : X ⟶ Y := fCM.op
+  have hnat' : eM.hom ≫ S.map (G.map f).hom =
+      D.map ((S0.map fBase).op) ≫ eN.hom := by
+    simpa [G, S, f, fCM, eM, eN, cmHomologyFunctor] using hnat
+  have hS : S.map (G.map f).hom = S.map k.hom := by
+    apply (cancel_epi eM.hom).1
+    rw [hnat', hDerived]
+    simp [q]
+  have hObjX : (G.obj X).obj = ModuleCat.of A
+      (dualModuleOf (M := X.unop.obj) ω d) := rfl
+  have hObjY : (G.obj Y).obj = ModuleCat.of A
+      (dualModuleOf (M := Y.unop.obj) ω d) := rfl
+  have hModule : (G.map f).hom = k.hom := by
+    cases hObjX
+    cases hObjY
+    exact (Functor.FullyFaithful.ofFullyFaithful S).map_injective hS
+  refine ⟨f, ?_⟩
+  apply ObjectProperty.hom_ext
+  exact hModule
+
+private theorem cmHomologyFunctor_full_aux3 {A : Type u} [CommRing A] [IsNoetherianRing A]
+    [IsLocalRing A] {ω : DerivedCategory (ModuleCat.{max u v} A)}
+    (hω : IsNormalizedDualizingComplex ω) {d : ℕ} {X Y : (CohenMacaulayModulesOfDepth A d)ᵒᵖ}
+    {k : (cmHomologyFunctor ω hω d).obj X ⟶ (cmHomologyFunctor ω hω d).obj Y}
+    [Module.Finite A ↑(Opposite.unop X).obj] [Module.Finite A ↑(Opposite.unop Y).obj] :
+    let F := coherentDualizingDerivedHomFunctor A ω hω.1
+    ∀ [F.Full], ∃ (a : X ⟶ Y), (cmHomologyFunctor ω hω d).map a = k := by
+  intro F _
+  let G := cmHomologyFunctor ω hω d
   let S0 := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0
   let S := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))
-  let D := dualizingDerivedHomFunctor A omega
-  let F := coherentDualizingDerivedHomFunctor A omega homega.1
+  let D := dualizingDerivedHomFunctor A ω
   let ι := ObjectProperty.ι (fun K : DerivedCategory (ModuleCat.{max u v} A) =>
     ∀ i : ℤ, Module.Finite A ((DerivedCategory.homologyFunctor
       (ModuleCat.{max u v} A) i).obj K))
-  let : F.Full := by
-    let : F.IsEquivalence :=
-      coherentDualizingDerivedHom_isEquivalence A omega homega.1
-    infer_instance
-  constructor
-  intro X Y k
-  let : Module.Finite A X.unop.obj := X.unop.property.1
-  let : Module.Finite A Y.unop.obj := Y.unop.property.1
   let Xc : CoherentDerivedCategory A :=
     ⟨S0.obj X.unop.obj, finiteCohomology_single A X.unop.obj⟩
   let Yc : CoherentDerivedCategory A :=
     ⟨S0.obj Y.unop.obj, finiteCohomology_single A Y.unop.obj⟩
-  let eM : _ ≅ S.obj (G.obj X).obj := cmHomologyDerivedIso omega homega d X.unop.property
+  let eM : _ ≅ S.obj (G.obj X).obj := cmHomologyDerivedIso ω hω d X.unop.property
     (nontrivial_of_depth_eq_nat d X.unop.property.2.2)
-  let eN : _ ≅ S.obj (G.obj Y).obj := cmHomologyDerivedIso omega homega d Y.unop.property
+  let eN : _ ≅ S.obj (G.obj Y).obj := cmHomologyDerivedIso ω hω d Y.unop.property
     (nontrivial_of_depth_eq_nat d Y.unop.property.2.2)
   let q := eM.hom ≫ S.map k.hom ≫ eN.inv
   let qC : ι.obj (F.obj (Opposite.op Xc)) ⟶ ι.obj (F.obj (Opposite.op Yc)) := q
@@ -860,63 +1016,76 @@ private theorem cmHomologyFunctor_full
   let fCM : Y.unop ⟶ X.unop := ⟨fBase⟩
   let f : X ⟶ Y := fCM.op
   have hFmap : F.map fC = ι.preimage qC := F.map_preimage (ι.preimage qC)
-  have hDerived : D.map ((S0.map fBase).op) = q := by
-    have hSingle : S0.map fBase = fD :=
-      (Functor.FullyFaithful.ofFullyFaithful S0).map_preimage fD
-    rw [congrArg (fun a => D.map a.op) hSingle]
-    have htmp : ι.map (F.map fC) = q := by
-      rw [hFmap, ι.map_preimage]
-    change D.map (ι.op.map fC) = q
-    simpa [F, ι, coherentDualizingDerivedHomFunctor] using htmp
-  have hnat := cmHomologyDerivedIso_naturality omega homega d X.unop Y.unop fCM
-  have hnat' : eM.hom ≫ S.map (G.map f).hom =
-      D.map ((S0.map fBase).op) ≫ eN.hom := by
-    simpa [G, S, f, fCM, eM, eN, cmHomologyFunctor] using hnat
-  have hS : S.map (G.map f).hom = S.map k.hom := by
-    apply (cancel_epi eM.hom).1
-    rw [hnat', hDerived]
-    simp [q]
-  have hObjX : (G.obj X).obj = ModuleCat.of A
-      (dualModuleOf (M := X.unop.obj) omega d) := rfl
-  have hObjY : (G.obj Y).obj = ModuleCat.of A
-      (dualModuleOf (M := Y.unop.obj) omega d) := rfl
-  have hModule : (G.map f).hom = k.hom := by
-    cases hObjX
-    cases hObjY
-    exact (Functor.FullyFaithful.ofFullyFaithful S).map_injective hS
-  refine ⟨f, ?_⟩
-  apply ObjectProperty.hom_ext
-  exact hModule
+  have hDerived : D.map ((S0.map fBase).op) = q := cmHomologyFunctor_full_aux1 hω fC hFmap
+  have hnat := cmHomologyDerivedIso_naturality ω hω d X.unop Y.unop fCM
+  exact cmHomologyFunctor_full_aux2 hω hDerived hnat
+
+/-- The duality functor is full: a map of the `Ext` modules comes from a map of derived duals,
+hence from a map of the modules themselves. -/
+private theorem cmHomologyFunctor_full
+    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω) (d : ℕ) :
+    (cmHomologyFunctor ω hω d).Full := by
+  let G := cmHomologyFunctor ω hω d
+  let S0 := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0
+  let S := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))
+  let D := dualizingDerivedHomFunctor A ω
+  let F := coherentDualizingDerivedHomFunctor A ω hω.1
+  let ι := ObjectProperty.ι (fun K : DerivedCategory (ModuleCat.{max u v} A) =>
+    ∀ i : ℤ, Module.Finite A ((DerivedCategory.homologyFunctor
+      (ModuleCat.{max u v} A) i).obj K))
+  let : F.Full := by
+    let : F.IsEquivalence :=
+      coherentDualizingDerivedHom_isEquivalence A ω hω.1
+    infer_instance
+  constructor
+  intro X Y k
+  let : Module.Finite A X.unop.obj := X.unop.property.1
+  let : Module.Finite A Y.unop.obj := Y.unop.property.1
+  let Xc : CoherentDerivedCategory A :=
+    ⟨S0.obj X.unop.obj, finiteCohomology_single A X.unop.obj⟩
+  let Yc : CoherentDerivedCategory A :=
+    ⟨S0.obj Y.unop.obj, finiteCohomology_single A Y.unop.obj⟩
+  let eM : _ ≅ S.obj (G.obj X).obj := cmHomologyDerivedIso ω hω d X.unop.property
+    (nontrivial_of_depth_eq_nat d X.unop.property.2.2)
+  let eN : _ ≅ S.obj (G.obj Y).obj := cmHomologyDerivedIso ω hω d Y.unop.property
+    (nontrivial_of_depth_eq_nat d Y.unop.property.2.2)
+  let q := eM.hom ≫ S.map k.hom ≫ eN.inv
+  let qC : ι.obj (F.obj (Opposite.op Xc)) ⟶ ι.obj (F.obj (Opposite.op Yc)) := q
+  let fC : Opposite.op Xc ⟶ Opposite.op Yc := F.preimage (ι.preimage qC)
+  let fD := (ι.op.map fC).unop
+  exact cmHomologyFunctor_full_aux3 hω
 
 /-- The duality functor is essentially surjective, every object being the dual of its own
 dual. -/
 private theorem cmHomologyFunctor_essSurj
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega) (d : ℕ) :
-    (cmHomologyFunctor omega homega d).EssSurj := by
-  let G := cmHomologyFunctor omega homega d
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω) (d : ℕ) :
+    (cmHomologyFunctor ω hω d).EssSurj := by
+  let G := cmHomologyFunctor ω hω d
   constructor
   intro Y
   let : Module.Finite A Y.obj := Y.property.1
   have hnt := nontrivial_of_depth_eq_nat d Y.property.2.2
   let X := G.obj (Opposite.op Y)
-  have e := cmHomologyDoubleIso omega homega d Y.property hnt
+  have e := cmHomologyDoubleIso ω hω d Y.property hnt
   exact ⟨Opposite.op X, ⟨ObjectProperty.isoMk _ e⟩⟩
 
 /-- `Ext^{-d}_A(-, ω)` as an anti-autoequivalence of the Cohen--Macaulay modules of depth `d`
 taken in the universe of the derived category. -/
 private noncomputable def cmHomologyEquivalence
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega) (d : ℕ) :
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω) (d : ℕ) :
     (CohenMacaulayModulesOfDepth.{u, max u v} A d)ᵒᵖ ≌
       CohenMacaulayModulesOfDepth.{u, max u v} A d := by
-  let G := cmHomologyFunctor omega homega d
+  let G := cmHomologyFunctor ω hω d
   letI : G.IsEquivalence := {
-    full := cmHomologyFunctor_full omega homega d
-    faithful := cmHomologyFunctor_faithful omega homega d
-    essSurj := cmHomologyFunctor_essSurj omega homega d }
+    full := cmHomologyFunctor_full ω hω d
+    faithful := cmHomologyFunctor_faithful ω hω d
+    essSurj := cmHomologyFunctor_essSurj ω hω d }
   exact Functor.asEquivalence G
 
 /-- Universe lifting of the modules, as a functor between the two copies of the category of
@@ -983,7 +1152,6 @@ private noncomputable def cmUniverseLiftEquivalence
       · dsimp [F0, F1, J, K, L, cmUniverseLiftFunctor]
         exact Iso.refl (U.obj X.obj)
       intro X Y f
-      dsimp [F0, F1, J, K, L, U, cmUniverseLiftFunctor]
       rfl
     let hF1 := Functor.FullyFaithful.ofIso
       ((Functor.FullyFaithful.ofFullyFaithful J.ι).comp
@@ -1000,22 +1168,22 @@ private noncomputable def cmUniverseLiftEquivalence
 `RHom_A(-, ω)` lifted to the universe of `Ext`. -/
 private noncomputable def cmHomologyLiftIso
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega) (d : ℕ) :
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω) (d : ℕ) :
     ((IsCohenMacaulayModuleOfDepth.{u, max u v} A d).ι.op ⋙
         (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).op ⋙
-          dualizingDerivedHomFunctor A omega ⋙
+          dualizingDerivedHomFunctor A ω ⋙
             DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (-(d : ℤ)) ⋙
               ModuleCat.uliftFunctor.{max (u + 1) (v + 1), max u v} A) ≅
-      (cmHomologyFunctor omega homega d ⋙
+      (cmHomologyFunctor ω hω d ⋙
         cmUniverseLiftFunctor.{u, v} (A := A) d ⋙
           (IsCohenMacaulayModuleOfDepth.{u, max (u + 1) (v + 1)} A d).ι) := by
   let I := IsCohenMacaulayModuleOfDepth.{u, max u v} A d
   let J := IsCohenMacaulayModuleOfDepth.{u, max (u + 1) (v + 1)} A d
-  let G := cmHomologyFunctor omega homega d
+  let G := cmHomologyFunctor ω hω d
   let L := cmUniverseLiftFunctor.{u, v} (A := A) d
   let S0 := DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0
-  let D := dualizingDerivedHomFunctor A omega
+  let D := dualizingDerivedHomFunctor A ω
   let H := DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) (-(d : ℤ))
   let U := ModuleCat.uliftFunctor.{max (u + 1) (v + 1), max u v} A
   let C := I.ι.op ⋙ S0.op ⋙ D ⋙ H ⋙ U
@@ -1023,24 +1191,24 @@ private noncomputable def cmHomologyLiftIso
   refine NatIso.ofComponents (F := C) (G := B)
     (fun X => by
       simpa [C, B, I, J, G, L, U, cmHomologyFunctor, cmUniverseLiftFunctor] using
-        U.mapIso (cmHomologyDerivedHomologyIso omega homega d X.unop)) ?_
+        U.mapIso (cmHomologyDerivedHomologyIso ω hω d X.unop)) ?_
   intro X Y f
   change U.map (H.map (D.map ((S0.map f.unop.hom).op)) ≫
-        (cmHomologyDerivedHomologyIso omega homega d Y.unop).hom) =
-      U.map ((cmHomologyDerivedHomologyIso omega homega d X.unop).hom ≫
+        (cmHomologyDerivedHomologyIso ω hω d Y.unop).hom) =
+      U.map ((cmHomologyDerivedHomologyIso ω hω d X.unop).hom ≫
         (G.map f).hom)
   simpa only [Functor.map_comp, ObjectProperty.ι_map, Quiver.Hom.unop_op,
     G, I, cmHomologyFunctor] using
     congrArg U.map
-    (cmHomologyDerivedHomologyIso_naturality omega homega d X.unop Y.unop
+    (cmHomologyDerivedHomologyIso_naturality ω hω d X.unop Y.unop
       f.unop).symm
 
 /-- The contravariant functor `M ↦ Ext^{-d}_A(M, ω)` on all `A`-modules. -/
 public noncomputable def extIntoDualizingComplex
     {A : Type u} [CommRing A]
-    (omega : DerivedCategory (ModuleCat.{max u v} A)) (d : ℕ) :
+    (ω : DerivedCategory (ModuleCat.{max u v} A)) (d : ℕ) :
     (ModuleCat.{max u v} A)ᵒᵖ ⥤ ModuleCat.{max (u + 1) (v + 1)} A :=
-  extIntoOmegaAt A omega (-(d : ℤ))
+  extIntoOmegaAt A ω (-(d : ℤ))
 
 /-- **Cohen--Macaulay duality (Stacks Project, Tag 0B5A).** For a normalized dualizing complex,
 `Ext` in degree minus the depth induces an anti-autoequivalence of the category of finite
@@ -1048,31 +1216,31 @@ Cohen--Macaulay modules of that depth. -/
 @[stacks 0B5A "cm_duality, that CM_d is anti-autoequivalent to itself", no_expose]
 public noncomputable def cohenMacaulayExtDuality
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega) (d : ℕ) :
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω) (d : ℕ) :
     (CohenMacaulayModulesOfDepth.{u, max u v} A d)ᵒᵖ ≌
       CohenMacaulayModulesOfDepth.{u, max (u + 1) (v + 1)} A d :=
-  (cmHomologyEquivalence omega homega d).trans (cmUniverseLiftEquivalence (A := A) d)
+  (cmHomologyEquivalence ω hω d).trans (cmUniverseLiftEquivalence (A := A) d)
 
 /-- The duality functor, after forgetting the Cohen--Macaulay condition, is naturally the
 canonical contravariant `Ext^{-d}` functor. -/
 @[stacks 0B5A "cm_duality, that the anti-autoequivalence is M ↦ Ext^{-d}(M, ω)"]
 public theorem cohenMacaulayExtDuality_forget
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (omega : DerivedCategory (ModuleCat.{max u v} A))
-    (homega : IsNormalizedDualizingComplex omega) (d : ℕ) :
+    (ω : DerivedCategory (ModuleCat.{max u v} A))
+    (hω : IsNormalizedDualizingComplex ω) (d : ℕ) :
     Nonempty
-      ((cohenMacaulayExtDuality omega homega d).functor ⋙
+      ((cohenMacaulayExtDuality ω hω d).functor ⋙
           (IsCohenMacaulayModuleOfDepth.{u, max (u + 1) (v + 1)} A d).ι ≅
         (IsCohenMacaulayModuleOfDepth.{u, max u v} A d).ι.op ⋙
-          extIntoDualizingComplex omega d) := by
+          extIntoDualizingComplex ω d) := by
   let I := IsCohenMacaulayModuleOfDepth.{u, max u v} A d
   let J := IsCohenMacaulayModuleOfDepth.{u, max (u + 1) (v + 1)} A d
-  let G := cmHomologyFunctor omega homega d
+  let G := cmHomologyFunctor ω hω d
   let L := cmUniverseLiftFunctor.{u, v} (A := A) d
   let α := Functor.isoWhiskerLeft I.ι.op
-    (extIntoOmegaAtIso A omega (-(d : ℤ)))
-  let β := cmHomologyLiftIso omega homega d
+    (extIntoOmegaAtIso A ω (-(d : ℤ)))
+  let β := cmHomologyLiftIso ω hω d
   let γ := Functor.associator G L J.ι
   refine ⟨?_⟩
   simpa [cohenMacaulayExtDuality, extIntoDualizingComplex,

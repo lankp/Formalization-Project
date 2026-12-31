@@ -211,11 +211,9 @@ theorem exists_isSystemOfParameters_append_of_flat
     rw [Ideal.ofList_append, ← Ideal.map_ofList, hgen]
     exact sup_ofList_eq_maximalIdeal I (map_maximalIdeal_le (algebraMap A B)) ts
       (by rw [hmap, hspan, hmax])
-  have hdimF : ringKrullDim F = (ts.length : WithBot ℕ∞) := by
-    rw [← hF.spanFinrank_maximalIdeal]
-    congr 1
-    simp only [hts, List.length_map, Finset.length_toList, hcard]
-    rfl
+  have hdimF : ringKrullDim F = (ts.length : WithBot ℕ∞) :=
+    hF.spanFinrank_maximalIdeal.symm.trans (congrArg (Nat.cast : ℕ → WithBot ℕ∞)
+      ((List.length_map _).trans (s.length_toList.trans hcard)).symm)
   refine ⟨ts, ⟨?_, ?_⟩, hgenB⟩
   · rw [hgenB, (maximalIdeal.isMaximal B).isPrime.radical]
   · rw [ringKrullDim_eq_add_of_flat (A := A), hrs.2, hdimF]

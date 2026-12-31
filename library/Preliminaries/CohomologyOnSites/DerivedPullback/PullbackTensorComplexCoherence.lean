@@ -1,7 +1,9 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/DerivedPullbackTensorAssociativity.lean,
-StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/DerivedPullbackTensorAssociativityModels.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/
+DerivedPullbackTensorAssociativity.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/
+DerivedPullbackTensorAssociativityModels.lean,
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/DerivedPullbackTensorBraiding.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; the statements on complexes;

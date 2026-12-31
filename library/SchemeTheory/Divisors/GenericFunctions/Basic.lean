@@ -71,7 +71,7 @@ theorem genericOrdHom_ne_zero {η x : W} (hη : η ∈ genericPoints W) (h : η 
 theorem orderAt_one (x : W) : W.orderAt 1 x = 0 := by
   by_cases hx : coheight x = 1
   · rw [orderAt_eq 1 hx _ (W.componentGenericPoint_specializes x), Pi.one_apply, map_one]
-    rfl
+    exact toAdd_one
   · exact orderAt_of_coheight_ne_one _ hx
 
 /-- The order at `x` depends only on the value on the component of `x`. -/
@@ -87,7 +87,7 @@ theorem orderAt_eq_zero_of_apply_eq_zero {f : W.GenericFunctions} {x : W}
     (h : f (W.componentGenericPoint x) = 0) : W.orderAt f x = 0 := by
   by_cases hx : coheight x = 1
   · rw [orderAt_eq _ hx _ (W.componentGenericPoint_specializes x), h, map_zero]
-    rfl
+    exact toAdd_one
   · exact orderAt_of_coheight_ne_one _ hx
 
 /-- A rational function which comes from a unit of the local ring at `x` has order zero. -/
@@ -105,7 +105,7 @@ theorem orderAt_eq_zero_of_isUnit {f : W.GenericFunctions} {x : W} {a : W.preshe
     have e : genericOrdHom (W.componentGenericPoint x).2 hs hx
         (W.presheaf.stalkSpecializes hs a) = 1 := Ring.ordFrac_of_isUnit ha
     rw [orderAt_eq f hx _ hs, ← h, e]
-    rfl
+    exact toAdd_one
   · exact orderAt_of_coheight_ne_one _ hx
 
 /-- The order of a product is the sum of the orders. -/
@@ -118,7 +118,7 @@ theorem orderAt_mul {f g : W.GenericFunctions} {x : W} (hf : f (W.componentGener
     obtain ⟨a, ha⟩ := WithZero.ne_zero_iff_exists.1 (genericOrdHom_ne_zero _ h hx hf)
     obtain ⟨b, hb⟩ := WithZero.ne_zero_iff_exists.1 (genericOrdHom_ne_zero _ h hx hg)
     rw [← ha, ← hb, ← WithZero.coe_mul]
-    rfl
+    exact toAdd_mul a b
   · simp [orderAt_of_coheight_ne_one _ hx]
 
 omit [IsNormal W] [IsLocallyNoetherian W] in
@@ -247,7 +247,9 @@ theorem orderAt_opens (f : W.GenericFunctions) (x : V.toScheme) :
       (f ⟨_, genericPoint_opens_mem_genericPoints V⟩)) x = W.orderAt f (V.ι x) := by
   have := isLocallyNoetherian_of_isOpenImmersion V.ι
   rw [← orderAt_genericPullback V.ι (isMaximallyDominating_of_flat V.ι) f x, orderAt_eq_ord]
-  rfl
+  exact congrArg (V.toScheme.ord · x)
+    (Scheme.Hom.genericPullback_apply V.ι (isMaximallyDominating_of_flat V.ι) f
+      ⟨_, genericPoint_mem_genericPoints _⟩).symm
 
 end Integral
 
@@ -267,6 +269,19 @@ theorem orderAt_nonneg_iff {f : W.GenericFunctions} {x : W} (hx : coheight x = 1
   exact (map_ne_zero_iff _ (ConcreteCategory.bijective_of_isIso
     (V.ι.stalkMap (genericPoint V))).1).2 hf
 
+omit [IsLocallyNoetherian W] in
+open scoped Classical in
+/-- The rational function that is `a ≠ 0` on one component and `1` on the others is a unit. -/
+private theorem isUnit_update_one {η : genericPoints W} {a : W.presheaf.stalk η.1} (ha : a ≠ 0) :
+    IsUnit (Function.update (1 : W.GenericFunctions) η a) := by
+  refine isUnit_iff_forall_ne_zero.2 fun ζ ↦ ?_
+  by_cases h : ζ = η
+  · subst h
+    rwa [Function.update_self]
+  · have : Nontrivial (W.presheaf.stalk ζ.1) := inferInstance
+    rw [Function.update_of_ne h]
+    exact one_ne_zero
+
 /-- Every integer is the order of a rational function at a given point of codimension one. -/
 theorem exists_orderAt_eq {x : W} (hx : coheight x = 1) (n : ℤ) :
     ∃ f : W.GenericFunctionsˣ, W.orderAt f x = n := by
@@ -281,21 +296,15 @@ theorem exists_orderAt_eq {x : W} (hx : coheight x = 1) (n : ℤ) :
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible (W.presheaf.stalk x)
   let g : W.GenericFunctions := Function.update 1 (W.componentGenericPoint x) (algebraMap _ _ ϖ)
   have hg : g (W.componentGenericPoint x) = algebraMap _ _ ϖ := Function.update_self ..
-  have hu : IsUnit g := isUnit_iff_forall_ne_zero.2 fun η ↦ by
-    by_cases h : η = W.componentGenericPoint x
-    · subst h
-      rw [hg]
-      exact (map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 hϖ.ne_zero
-    · have : Nontrivial (W.presheaf.stalk η.1) := inferInstance
-      rw [show g η = 1 from Function.update_of_ne h _ _]
-      exact one_ne_zero
+  have hu : IsUnit g := isUnit_update_one <|
+    (map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 hϖ.ne_zero
   have h1 : W.orderAt hu.unit x = 1 := by
     have e : genericOrdHom (W.componentGenericPoint x).2 hs hx (g (W.componentGenericPoint x)) =
         WithZero.exp 1 := by
       rw [hg]
       exact Ring.ordFrac_irreducible hϖ
     rw [IsUnit.unit_spec, orderAt_eq g hx _ hs, e]
-    rfl
+    exact toAdd_ofAdd _
   refine ⟨hu.unit ^ n, ?_⟩
   have h2 (f g : W.GenericFunctionsˣ) : W.orderAt ↑(f * g) x = W.orderAt f x + W.orderAt g x :=
     orderAt_mul (isUnit_iff_forall_ne_zero.1 f.isUnit _) (isUnit_iff_forall_ne_zero.1 g.isUnit _)

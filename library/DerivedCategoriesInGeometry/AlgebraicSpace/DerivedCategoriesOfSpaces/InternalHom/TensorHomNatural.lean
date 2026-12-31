@@ -53,7 +53,6 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
@@ -83,7 +82,8 @@ theorem dualMap_comp {E'' E' E : D B S hS X} (g : E'' ⟶ E') (h : E' ⟶ E) :
 
 /-- A diagram chase: from `F δ ≫ J' = J ≫ h` and `m ≫ D' = D ≫ δ` (isomorphisms `J, J', D, D'`)
 follows `h ≫ J'⁻¹ ≫ F D'⁻¹ = J⁻¹ ≫ F D⁻¹ ≫ F m`. -/
-theorem chase1 {C C' : Type*} [Category C] [Category C'] (F : C ⥤ C') {a b : C'}
+theorem comp_inv_comp_map_inv_of_comm {C C' : Type*} [Category C] [Category C'] (F : C ⥤ C')
+    {a b : C'}
     {x y z c : C} (J : F.obj x ≅ a) (J' : F.obj y ≅ b) (h : a ⟶ b) (δ : x ⟶ y)
     (D : z ≅ x) (D' : c ≅ y) (m : z ⟶ c) (hJ : F.map δ ≫ J'.hom = J.hom ≫ h)
     (hD : m ≫ D'.hom = D.hom ≫ δ) :
@@ -98,7 +98,7 @@ theorem chase1 {C C' : Type*} [Category C] [Category C'] (F : C ⥤ C') {a b : C
 
 /-- The shape of `smallEtaleModelDerivedDualIso` (a counit followed by `H(-, s)`) is natural, for
 any equivalence `e`, bifunctor `H` and isomorphism `s`. -/
-theorem abstract_dualIso_nat {C C' : Type*} [Category C] [Category C'] (e : C ≌ C')
+theorem counitIso_trans_mapIso_naturality {C C' : Type*} [Category C] [Category C'] (e : C ≌ C')
     (H : C'ᵒᵖ ⥤ C' ⥤ C') (O : C) (O' : C') (s : e.functor.obj O ≅ O') {E' E : C} (g : E' ⟶ E) :
     e.functor.map (e.inverse.map ((H.map (e.functor.map g).op).app (e.functor.obj O))) ≫
         (e.counitIso.app _ ≪≫ (H.obj (op (e.functor.obj E'))).mapIso s).hom =
@@ -117,7 +117,7 @@ theorem modelDualIso_naturality {E' E : D B S hS X} (g : E' ⟶ E) :
         ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
           ((smallEtaleModelDerivedEquivalence B S hS X).functor.map g).op).app
             (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2)) :=
-  abstract_dualIso_nat (smallEtaleModelDerivedEquivalence B S hS X)
+  counitIso_trans_mapIso_naturality (smallEtaleModelDerivedEquivalence B S hS X)
     (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)) _ _
     (smallEtaleModelDerivedStructureSheafIso B S hS X) g
 
@@ -151,7 +151,7 @@ theorem derivedDualTensorSheafHomIso_inv_naturality {E' E : D B S hS X} (hE' : P
           (smallEtaleModelRingedSite B S hS X.1 X.2)).obj
           N).map
         ((smallEtaleModelDerivedEquivalence B S hS X).functor.map (dualMap g)) :=
-  chase1 _ _ _ _ _ _ _ _
+  comp_inv_comp_map_inv_of_comm _ _ _ _ _ _ _ _
     (RingedSite.derivedDualTensorSheafHomIso_naturality_dual _
       (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X E hE)
       (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X E' hE') _
@@ -160,7 +160,7 @@ theorem derivedDualTensorSheafHomIso_inv_naturality {E' E : D B S hS X} (hE' : P
 
 /-- The shape of `smallEtaleDerivedTensorRightIso` (a tensor product transported along an
 equivalence by an isomorphism `τ` of bifunctors) is natural in the tensor factor. -/
-theorem abstract_TRI_nat {C C' : Type*} [Category C] [Category C'] (e : C ≌ C')
+theorem flip_map_transport_naturality {C C' : Type*} [Category C] [Category C'] (e : C ≌ C')
     (T : C ⥤ C ⥤ C) (T' : C' ⥤ C' ⥤ C')
     (τ : Functor.uncurry.obj T ⋙ e.functor ≅ e.functor.prod e.functor ⋙ Functor.uncurry.obj T')
     {P P' : C} (p : P ⟶ P') :
@@ -202,7 +202,7 @@ theorem tensorRightIso_naturality {P P' : D B S hS X} (p : P ⟶ P') :
             (smallEtaleModelRingedSite B S hS X.1 X.2)).flip.map
               ((smallEtaleModelDerivedEquivalence B S hS X).functor.map p))
             (smallEtaleModelDerivedEquivalence B S hS X).inverse) :=
-  abstract_TRI_nat _ _ _ (smallEtaleModelDerivedTensorIso B S hS X) p
+  flip_map_transport_naturality _ _ _ (smallEtaleModelDerivedTensorIso B S hS X) p
 
 /-- A diagram chase: from `h ≫ n' ≫ d' = n ≫ d ≫ q` and `r ≫ m = G q ≫ r'` follows
 `G h ≫ G (n' ≫ d') ≫ r' = (G (n ≫ d) ≫ r) ≫ m`. -/
@@ -240,7 +240,7 @@ theorem sheafHomIsoTensorDualRight_naturality {E' E : D B S hS X} (hE' : Perf X 
 /-- The naturality of an isomorphism `(K^∨)^∨ ≅ K` whose image under an equivalence is a composite
 of duality isomorphisms and an inverted bidual map (`hbK`, `hbK'`), given the naturality of the
 pieces. -/
-theorem abstract_bidual_nat {C C' : Type*} [Category C] [Category C'] (e : C ≌ C')
+theorem preimageIso_bidual_naturality {C C' : Type*} [Category C] [Category C'] (e : C ≌ C')
     (H' : C'ᵒᵖ ⥤ C' ⥤ C') (O' : C') {K K' dK dK' ddK ddK' : C} (k : K ⟶ K') (dk : dK' ⟶ dK)
     (ddk : ddK ⟶ ddK') (bK : ddK ⟶ K) (bK' : ddK' ⟶ K')
     (dIK : e.functor.obj dK ≅ (H'.obj (op (e.functor.obj K))).obj O')
@@ -270,7 +270,7 @@ theorem bidualIso_naturality {K K' : D B S hS X} (hK : Perf X K) (hK' : Perf X K
     (k : K ⟶ K') :
     dualMap (dualMap k) ≫ (smallEtaleDerivedBidualIso B S hS X K' hK').hom =
       (smallEtaleDerivedBidualIso B S hS X K hK).hom ≫ k :=
-  abstract_bidual_nat (smallEtaleModelDerivedEquivalence B S hS X)
+  preimageIso_bidual_naturality (smallEtaleModelDerivedEquivalence B S hS X)
     (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)) _ k
     (dualMap k) (dualMap (dualMap k)) _ _ _ _ _ _ _ _
     (RingedSite.isIso_derivedBidual_of_isPerfect (smallEtaleModelRingedSite B S hS X.1 X.2)

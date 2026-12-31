@@ -288,20 +288,12 @@ theorem isPerfect_derivedDual
     isStrictlyPerfect_sheafHomComplex_structureSheaf (X.over V) P hP, ⟨?_⟩⟩
   have : IsIso (DerivedCategory.Q.map q) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso _ q).2 hq
-  -- the restriction of `K` to the slice over `V` is the class of the local model `P`
-  let a : (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
-        V).mapDerivedCategory.obj K ≅
-      DerivedCategory.Q.obj P :=
-    (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
-        V).mapDerivedCategory.mapIso eE.symm ≪≫
-      (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
-        V).mapDerivedCategoryFactors.app E ≪≫
+  let R := SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V
+  let a : R.mapDerivedCategory.obj K ≅ DerivedCategory.Q.obj P :=
+    R.mapDerivedCategory.mapIso eE.symm ≪≫ R.mapDerivedCategoryFactors.app E ≪≫
       (asIso (DerivedCategory.Q.map q)).symm
-  -- the restriction of the structure sheaf is the structure sheaf of the slice
-  let b : (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
-        V).mapDerivedCategory.obj (derivedStructureSheaf X) ≅ derivedStructureSheaf (X.over V) :=
-    (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
-        V).mapDerivedCategoryFactors.app (structureSheafComplex X) ≪≫
+  let b : R.mapDerivedCategory.obj (derivedStructureSheaf X) ≅ derivedStructureSheaf (X.over V) :=
+    R.mapDerivedCategoryFactors.app (structureSheafComplex X) ≪≫
       DerivedCategory.Q.mapIso (restrictStructureSheafComplexIso X V)
   let cmp := strictlyPerfectHomComparison (X.over V)
     (derivedInternalHomOfBifunctor (X.over V)) P (structureSheafComplex (X.over V))
@@ -311,8 +303,7 @@ theorem isPerfect_derivedDual
   exact @asIso _ _ _ _ cmp hcmp ≪≫
     ((derivedSheafHomBifunctor (X.over V)).mapIso a.op).app _ ≪≫
     ((derivedSheafHomBifunctor (X.over V)).obj
-        (op ((SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
-          V).mapDerivedCategory.obj K))).mapIso b.symm ≪≫
+        (op (R.mapDerivedCategory.obj K))).mapIso b.symm ≪≫
     (derivedHomRestrictionIso X V K (derivedStructureSheaf X)).symm
 
 end Perfect

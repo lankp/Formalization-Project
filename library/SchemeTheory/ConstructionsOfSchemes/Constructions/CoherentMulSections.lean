@@ -64,6 +64,7 @@ comparison of the two powers.
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory Opposite AlgebraicGeometry
+open DCAG.SectionProduct (hStruct)
 open DCAG (ringPresheaf)
 open CategoryTheory.MonoidalCategory (tensorPow)
 open DCAG.SheafOfModules.TensorSheafification (structureSheaf)
@@ -235,11 +236,6 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SectionRingGeometric.schemeBraidedCategory
 
 variable {Y : Scheme.{u}} (L : Y.Modules) [DCAG.Ample.IsInvertibleModule Y L]
-
-/-- The sheaf condition on the structure presheaf of rings of a scheme. -/
-abbrev hStruct (Y : Scheme.{u}) : Presheaf.IsSheaf (Opens.grothendieckTopology ↥Y)
-    (ringPresheaf Y.presheaf) :=
-  DCAG.SheafInternalHom.isSheaf_structureRingPresheaf Y
 
 /-- The comparison `L ^⊗ n ≅ L^{⊗ n}` of the iterated tensor products of an invertible
 `𝒪_Y`-module with its integer tensor powers, as an isomorphism of

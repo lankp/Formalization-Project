@@ -39,9 +39,9 @@ quasi-coherent modules
 
 In the namespace `DCAG.AlgebraicGeometry.QuasicoherentWeakSerre`:
 
-* `isTriangulated_derivedCategoryB_modules`: `D_QCoh(𝒪_X)` is a triangulated subcategory of
+* `instIsTriangulatedDerivedCategoryBModules`: `D_QCoh(𝒪_X)` is a triangulated subcategory of
   `D(𝒪_X)`;
-* `isClosedUnderIsomorphisms_derivedCategoryB_modules`: it is closed under isomorphisms.
+* `instIsClosedUnderIsomorphismsDerivedCategoryBModules`: it is closed under isomorphisms.
 
 ## Implementation notes
 
@@ -71,13 +71,13 @@ variable [HasDerivedCategory.{w} X.Modules]
 
 /-- `D_QCoh(𝒪_X)` is a triangulated subcategory of `D(𝒪_X)` (Stacks 06UQ), at any model of the
 derived category. -/
-instance isTriangulated_derivedCategoryB_modules :
+instance instIsTriangulatedDerivedCategoryBModules :
     (DerivedCategoryB.derivedCategoryB (A := X.Modules)
       (SheafOfModules.isQuasicoherent X.ringCatSheaf)).IsTriangulated :=
   DerivedCategoryB.derivedCategoryB_isTriangulated _ (isQuasicoherent_isWeakSerre X)
 
 /-- `D_QCoh(𝒪_X)` is closed under isomorphisms, at any model of the derived category. -/
-instance isClosedUnderIsomorphisms_derivedCategoryB_modules :
+instance instIsClosedUnderIsomorphismsDerivedCategoryBModules :
     (DerivedCategoryB.derivedCategoryB (A := X.Modules)
       (SheafOfModules.isQuasicoherent X.ringCatSheaf)).IsClosedUnderIsomorphisms :=
   DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms _ (isQuasicoherent_isWeakSerre X)

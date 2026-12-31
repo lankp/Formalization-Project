@@ -58,7 +58,6 @@ namespace DCAG.AlgebraicSpace.Affine
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -96,7 +95,7 @@ end Stalk
 variable (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
 
 /-- The pullback of `N^~` along `X_U ≅ Spec R` is quasi-coherent. -/
-instance isQuasicoherent_pullback_tilde
+instance instIsQuasicoherentPullbackTilde
     (N : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
     ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom).obj
       (tilde N)).IsQuasicoherent :=

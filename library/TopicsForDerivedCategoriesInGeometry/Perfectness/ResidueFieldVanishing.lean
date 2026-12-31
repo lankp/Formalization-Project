@@ -55,7 +55,6 @@ open DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -108,7 +107,7 @@ theorem pull_map_eq_zero_of_comp_coevaluation_eq_zero {X : AlgebraicSpaces B S h
   let _ := Mates.monoidalD (yonedaSpace B S hS T)
   let _ := Mates.pullMonoidal t
   let _ := Mates.exactPairingD P hP
-  have := monoidalPreadditive_monoidalD (yonedaSpace B S hS T)
+  have := instMonoidalPreadditiveMonoidalD (yonedaSpace B S hS T)
   have : (pull t).IsLeftAdjoint := (pullPushAdj t).isLeftAdjoint
   have : (pull t).PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have hE : Dqc X (P ⊗ dual P) := qcohDerived_smallEtaleDerivedTensor X _ _

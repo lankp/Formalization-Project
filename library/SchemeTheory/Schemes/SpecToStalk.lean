@@ -48,8 +48,8 @@ noncomputable def specToStalk (h : Y ⟶ Spec A) (y : Y) : A ⟶ Y.presheaf.stal
 theorem specToStalk_comp (g : Y' ⟶ Y) (h : Y ⟶ Spec A) (y : Y') :
     (g ≫ h).specToStalk y = h.specToStalk (g y) ≫ g.stalkMap y := by
   simp only [specToStalk, comp_appTop, Category.assoc]
-  rw [g.germ_stalkMap ⊤ y trivial]
-  rfl
+  exact congrArg (fun φ ↦ (Scheme.ΓSpecIso A).inv ≫ h.appTop ≫ φ)
+    (g.germ_stalkMap ⊤ y trivial).symm
 
 theorem specToStalk_comp_specMap (h : Y ⟶ Spec B) (φ : A ⟶ B) (y : Y) :
     (h ≫ Spec.map φ).specToStalk y = φ ≫ h.specToStalk y := by

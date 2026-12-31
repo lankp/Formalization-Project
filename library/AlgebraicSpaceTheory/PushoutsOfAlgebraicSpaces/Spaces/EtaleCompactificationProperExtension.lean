@@ -69,7 +69,6 @@ public import Preliminaries.MoreOnAlgebra.Duality.CompactGeneration
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedRestrictScalarsComp
 public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
 public import Preliminaries.SheavesOfModules.SchemeModulesSpelling.Basic
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOnSpaces.Category.ModuleCat.Sheaf.PullbackStalkColimit
 public import SchemeTheory.AlgebraicCurves.VanishingResults.GlobalSectionsGeneration
 public import SchemeTheory.CohomologyOfSchemes.SerreAffinenessCriterion.ClosedPoints

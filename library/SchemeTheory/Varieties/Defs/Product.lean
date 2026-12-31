@@ -12,54 +12,16 @@ public import SchemeTheory.MoreOnGroupoidSchemes.Groupoids.OverField.Morphisms.D
 public import SchemeTheory.Varieties.Defs.Basic
 
 /-!
-# Products of varieties
-
-Over an algebraically closed field the fibre product of two varieties is again a variety, and its
-dimension is the sum of the dimensions of the two factors. Over a field that is not algebraically
-closed the first assertion fails: the spectrum of the Gaussian rational field is a variety over
-`ℚ`, but its self-product over `Spec ℚ` is reducible, hence not a variety; in fact it is the
-disjoint union of two copies of the original spectrum.
-
-## Main definitions
-
-* `AlgebraicGeometry.GaussianRationals`: the field `ℚ(i)` inside `ℂ`.
-* `AlgebraicGeometry.gaussianRationalsToRat`: its structure morphism over `ℚ`.
+# Products of varieties over an algebraically closed field
 
 ## Main results
 
-* `AlgebraicGeometry.isVariety_pullback`: over an algebraically closed field, a product of
-  varieties is a variety.
-* `AlgebraicGeometry.isVariety_and_topologicalKrullDim_pullback`: over an algebraically closed
-  field, both assertions at once.
-* `AlgebraicGeometry.gaussianRationals_isVariety`: each factor is a variety.
-* `AlgebraicGeometry.gaussianRationals_product_reducible`: their product is reducible.
-* `AlgebraicGeometry.gaussianRationals_product_not_isVariety`: their product is not a variety.
-
-## Implementation notes
-
-A variety over `k` carries its structure morphism to `Spec k`, and its product is the categorical
-pullback of the two structure morphisms, with structure morphism the first projection followed by
-the structure morphism of the first factor.
-
-The dimension is the topological Krull dimension of the underlying space, valued in `WithBot ℕ∞`.
-The dimension formula is read off from the general product formula for schemes locally of finite
-type over a field, which a variety is; so, unlike the assertion that the product is a variety, it
-is stated over an arbitrary field, algebraic closedness of the ground field playing no part in it.
-The source fixes an algebraically closed ground field and asserts both at once, which is what
-`isVariety_and_topologicalKrullDim_pullback` states; its first conjunct is the product-variety
-result it cites.
-
-In the counterexample the two factors are the same spectrum. Reducibility there is witnessed by
-the idempotent decomposition of `ℚ(i) ⊗_ℚ ℚ(i)`, whose two factors are cut out by the evaluation
-map and its conjugate. Reducibility, failure to be a variety, and the disjoint-union isomorphism
-are stated separately.
+* `AlgebraicGeometry.isVariety_pullback`: the fibre product of two varieties over an algebraically
+  closed field is a variety.
 
 ## References
 
-* [Stacks Project, Tag 020G](https://stacks.math.columbia.edu/tag/020G)
 * [Stacks Project, Tag 05P3](https://stacks.math.columbia.edu/tag/05P3)
-* [Stacks Project, Tag 0AZM](https://stacks.math.columbia.edu/tag/0AZM)
-* [Stacks Project, Tag 0B2M](https://stacks.math.columbia.edu/tag/0B2M)
 -/
 
 @[expose] public section

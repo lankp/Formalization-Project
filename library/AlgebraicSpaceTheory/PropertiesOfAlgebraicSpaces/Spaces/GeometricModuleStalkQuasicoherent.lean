@@ -11,7 +11,6 @@ public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdeal
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealGeometricStalk
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedMinimalSupport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartOpenNeighborhood
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Fitting.Rank
 public import SchemeTheory.Divisors.Groupoids.FittingIdealSheaf
 

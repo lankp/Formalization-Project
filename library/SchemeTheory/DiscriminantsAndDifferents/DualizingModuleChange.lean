@@ -24,7 +24,7 @@ gives the same relative dualizing module `Hom_A(F, A) ⊗_F B ≅ Hom_A(D, A) �
 
 * `DCAG.Discriminant.dualAdjunction`: for a tower `A → F → C`, the `A`-linear dual of `C` is the
   module of `F`-linear maps from `C` to the `A`-linear dual of `F`.
-* `DCAG.Discriminant.dualizingModule_commonChange`: base change of the dual along a pushout square:
+* `DCAG.Discriminant.dualizingModuleCommonChange`: base change of the dual along a pushout square:
   for a tower `A → F → C` with `C` finitely presented over `F`, `B` flat over `F`, and
   `B ⊗_F C ≅ B`, the dual of `C` and the dual of `F` induce the same `B`-module after scalar
   extension.
@@ -81,6 +81,33 @@ theorem dualHomModule_smul_apply
     letI : Module C (C →ₗ[F] M) := dualHomModule
     (c • f) x = f (c * x) := rfl
 
+/-- An `A`-linear form on `C` is linear in the second factor `x : F` of `c * algebraMap F C x`. -/
+theorem dual_mul_algebraMap_smul
+    {A F C : Type*} [CommRing A] [CommRing F] [CommRing C]
+    [Algebra A F] [Algebra A C] [Algebra F C] [IsScalarTower A F C]
+    (φ : Module.Dual A C) (c : C) (a : A) (x : F) :
+    φ (c * algebraMap F C (a • x)) = a • φ (c * algebraMap F C x) := by
+  exact (congrArg (fun y ↦ φ (c * y)) (map_smul (IsScalarTower.toAlgHom A F C) a x)).trans
+    ((congrArg φ (mul_smul_comm a c _)).trans (φ.map_smul a _))
+
+/-- Each `F`-linear map from `C` to the `A`-linear dual of `F` comes from a linear form on `C`. -/
+theorem exists_dual_apply_mul_algebraMap
+    {A F C : Type*} [CommRing A] [CommRing F] [CommRing C]
+    [Algebra A F] [Algebra A C] [Algebra F C] [IsScalarTower A F C] :
+    letI : Module F (Module.Dual A F) := algebraDualModule A F
+    ∀ ψ : C →ₗ[F] Module.Dual A F, ∃ φ : Module.Dual A C,
+      ∀ (c : C) (a : F), φ (c * algebraMap F C a) = ψ c a := by
+  let : Module F (Module.Dual A F) := algebraDualModule A F
+  intro ψ
+  have h (c : C) (a x : F) : ψ (algebraMap F C a * c) x = ψ c (a * x) := by
+    rw [← Algebra.smul_def, ψ.map_smul, algebraDualModule_smul_apply]
+  refine ⟨{ toFun c := ψ c 1, map_add' c d := by rw [map_add, LinearMap.add_apply],
+             map_smul' a c := ?_ }, fun c a ↦ ?_⟩
+  · rw [← algebraMap_smul F a c, Algebra.smul_def, h, ← Algebra.smul_def, map_smul,
+      RingHom.id_apply]
+  · change ψ (c * algebraMap F C a) 1 = ψ c a
+    rw [mul_comm c, h, mul_one]
+
 /-- For a tower `A → F → C`, the `A`-linear dual of `C` is the module of `F`-linear maps from `C` to
 the `A`-linear dual of `F`. -/
 noncomputable def dualAdjunction
@@ -96,88 +123,21 @@ noncomputable def dualAdjunction
   let adj : Module.Dual A C → C →ₗ[F] Module.Dual A F := fun φ ↦
     { toFun := fun c ↦
         { toFun := fun a ↦ φ (c * algebraMap F C a)
-          map_add' := by intro a b; simp [map_add, mul_add]
-          map_smul' := by
-            intro a x
-            simp only [Algebra.smul_def]
-            change φ (c * algebraMap F C (algebraMap A F a * x)) =
-              algebraMap A A a * φ (c * algebraMap F C x)
-            rw [map_mul (algebraMap F C)]
-            have hmap : algebraMap F C (algebraMap A F a) = algebraMap A C a :=
-              congrArg (fun f : A →+* C ↦ f a) (IsScalarTower.algebraMap_eq A F C).symm
-            rw [hmap]
-            calc
-              φ (c * (algebraMap A C a * algebraMap F C x)) =
-                  φ (algebraMap A C a * (c * algebraMap F C x)) := by congr 1; ring
-              _ = algebraMap A A a * φ (c * algebraMap F C x) := by
-                  have hs := φ.map_smul a (c * algebraMap F C x)
-                  simpa [Algebra.smul_def] using hs }
-      map_add' := by
-        intro c d
-        ext x
-        simp [map_add, add_mul]
-      map_smul' := by
-        intro b c
-        ext x
-        simp only [Algebra.smul_def]
-        change φ ((algebraMap F C b * c) * algebraMap F C x) =
-          φ (c * algebraMap F C (b * x))
-        simp only [map_mul]
-        congr 1; ring }
-  let unadj : (C →ₗ[F] Module.Dual A F) → Module.Dual A C := fun ψ ↦
-    { toFun := fun c ↦ ψ c 1
-      map_add' := by intro c d; exact congrArg (fun f : Module.Dual A F ↦ f 1) (ψ.map_add c d)
-      map_smul' := by
-        intro a c
-        simp only [Algebra.smul_def]
-        have hs := congrArg (fun f : Module.Dual A F ↦ f 1) (ψ.map_smul (algebraMap A F a) c)
-        have hA := (ψ c).map_smul a (1 : F)
-        have hcomp : algebraMap F C (algebraMap A F a) = algebraMap A C a :=
-          congrArg (fun f : A →+* C ↦ f a) (IsScalarTower.algebraMap_eq A F C).symm
-        rw [Algebra.smul_def, hcomp, algebraDualModule_smul_apply] at hs
-        change ψ (algebraMap A C a * c) 1 = algebraMap A A a * ψ c 1
-        have hA' : ψ c (algebraMap A F a * 1) = algebraMap A A a * ψ c 1 := by
-          simpa [Algebra.smul_def] using hA
-        rw [← hA']
-        exact hs }
+          map_add' := fun a b ↦ by rw [map_add, mul_add, map_add]
+          map_smul' := dual_mul_algebraMap_smul φ c }
+      map_add' := fun c d ↦ LinearMap.ext fun x ↦ by simp [add_mul]
+      map_smul' := fun b c ↦ LinearMap.ext fun x ↦ congrArg φ (show
+        b • c * algebraMap F C x = c * algebraMap F C (b * x) by
+          rw [Algebra.smul_def, map_mul, mul_comm (algebraMap F C b), mul_assoc]) }
   let L : Module.Dual A C →ₗ[C] (C →ₗ[F] Module.Dual A F) :=
     { toFun := adj
-      map_add' := by
-        intro φ ψ
-        change adj (φ + ψ) = adj φ + adj ψ
-        apply LinearMap.ext
-        intro c
-        apply LinearMap.ext
-        intro a
-        rfl
-      map_smul' := by
-        intro d φ
-        change adj (d • φ) = d • adj φ
-        apply LinearMap.ext
-        intro c
-        apply LinearMap.ext
-        intro a
-        change φ (d * (c * algebraMap F C a)) = φ ((d * c) * algebraMap F C a)
-        congr 1; ring }
-  apply LinearEquiv.ofBijective L
-  constructor
-  · intro φ ψ h
-    apply LinearMap.ext
-    intro c
-    have h' := congrArg (fun f : C →ₗ[F] Module.Dual A F ↦ f c) h
-    have hz := congrArg (fun f : Module.Dual A F ↦ f 1) h'
-    simpa [L, adj] using hz
-  · intro ψ
-    refine ⟨unadj ψ, ?_⟩
-    dsimp [L, adj, unadj]
-    apply LinearMap.ext
-    intro c
-    apply LinearMap.ext
-    intro a
-    have hs := congrArg (fun f : Module.Dual A F ↦ f 1) (ψ.map_smul a c)
-    calc
-      ψ (c * algebraMap F C a) 1 = ψ (algebraMap F C a * c) 1 := by rw [mul_comm c]
-      _ = ψ c a := by simpa [Algebra.smul_def, algebraDualModule_smul_apply] using hs
+      map_add' := fun φ ψ ↦ LinearMap.ext fun c ↦ LinearMap.ext fun a ↦ rfl
+      map_smul' := fun d φ ↦ LinearMap.ext fun c ↦ LinearMap.ext fun a ↦
+        congrArg φ (mul_assoc d c (algebraMap F C a)).symm }
+  refine LinearEquiv.ofBijective L ⟨fun φ ψ h ↦ LinearMap.ext fun c ↦ ?_, fun ψ ↦ ?_⟩
+  · simpa [L, adj] using LinearMap.congr_fun (LinearMap.congr_fun h c) 1
+  · obtain ⟨φ, hφ⟩ := exists_dual_apply_mul_algebraMap ψ
+    exact ⟨φ, LinearMap.ext fun c ↦ LinearMap.ext fun a ↦ hφ c a⟩
 
 /-- The target of a finite-open factorization is flat over the intermediate algebra: the induced
 morphism of spectra is an open immersion. -/
@@ -235,13 +195,22 @@ theorem isPushout_of_flat_epi_of_injective
     rfl
   exact Algebra.IsPushout.mk (IsBaseChange.of_equiv e (fun c ↦ he c))
 
+/-- The actions of `F` and `C` on the `F`-linear maps out of `C` form a scalar tower. -/
+theorem isScalarTower_dualHomModule
+    {F C M : Type*} [CommRing F] [CommRing C] [AddCommGroup M] [Algebra F C] [Module F M] :
+    letI : Module C (C →ₗ[F] M) := dualHomModule
+    IsScalarTower F C (C →ₗ[F] M) := by
+  let : Module C (C →ₗ[F] M) := dualHomModule
+  exact ⟨fun f c ψ ↦ LinearMap.ext fun z ↦
+    (congrArg ψ (smul_mul_assoc f c z)).trans (ψ.map_smul f (c * z))⟩
+
 /-- Base change of the dual along a pushout square: for a tower `A → F → C` with `C` finitely
 presented over `F`, `B` flat over `F`, and `B ⊗_F C ≅ B`, the dual of `C` and the dual of `F` induce
 the same `B`-module after scalar extension. -/
-noncomputable def dualizingModule_commonChange
+noncomputable def dualizingModuleCommonChange
     {A F C B : Type*} [CommRing A] [CommRing F] [CommRing C] [CommRing B]
-    [Algebra A F] [Algebra A C] [Algebra A B] [Algebra F C] [Algebra F B] [Algebra C B]
-    [IsScalarTower A F C] [IsScalarTower A F B] [IsScalarTower F C B]
+    [Algebra A F] [Algebra A C] [Algebra F C] [Algebra F B] [Algebra C B]
+    [IsScalarTower A F C] [IsScalarTower F C B]
     [Module.Flat F B] [Module.FinitePresentation F C]
     (hpush : Algebra.IsPushout F B C B) :
     letI : Module F (Module.Dual A F) := algebraDualModule A F
@@ -255,72 +224,29 @@ noncomputable def dualizingModule_commonChange
   let : Module F (Module.Dual A F) := algebraDualModule A F
   let : Module C (Module.Dual A C) := algebraDualModule A C
   let : Module C (C →ₗ[F] Module.Dual A F) := dualHomModule
-  let : IsScalarTower F C (C →ₗ[F] Module.Dual A F) := ⟨by
-    intro f c ψ
-    ext z x
-    simp only [LinearMap.smul_apply, dualHomModule_smul_apply]
-    calc
-      ψ ((f • c) * z) x = ψ (f • (c * z)) x := by
-        congr 2
-        simp only [Algebra.smul_def]
-        ring
-      _ = (f • ψ (c * z)) x :=
-        congrArg (fun φ : Module.Dual A F ↦ φ x) (ψ.map_smul f (c * z))
-      _ = ψ (c * z) (f * x) := by simp [algebraDualModule_smul_apply]⟩
+  let : IsScalarTower F C (C →ₗ[F] Module.Dual A F) := isScalarTower_dualHomModule
   let : Module B (Module.Dual A C ⊗[C] B) :=
     (TensorProduct.comm C (Module.Dual A C) B).toAddEquiv.module B
   let : Module B (Module.Dual A F ⊗[F] B) :=
     (TensorProduct.comm F (Module.Dual A F) B).toAddEquiv.module B
-  let adj := dualAdjunction (A := A) (F := F) (C := C)
   let eSwap₁ : Module.Dual A C ⊗[C] B ≃ₗ[B] B ⊗[C] Module.Dual A C :=
-    (TensorProduct.comm C (Module.Dual A C) B).toAddEquiv.toLinearEquiv (by
-      intro b z
-      change (TensorProduct.comm C (Module.Dual A C) B).toAddEquiv
-        ((TensorProduct.comm C (Module.Dual A C) B).toAddEquiv.symm
-          (b • (TensorProduct.comm C (Module.Dual A C) B).toAddEquiv z)) = _
-      simp)
+    (TensorProduct.comm C (Module.Dual A C) B).toAddEquiv.toLinearEquiv
+      fun _ _ ↦ AddEquiv.apply_symm_apply _ _
   let eAdj : B ⊗[C] Module.Dual A C ≃ₗ[B] B ⊗[C] (C →ₗ[F] Module.Dual A F) :=
-    (TensorProduct.congr (LinearEquiv.refl C B) adj).toAddEquiv.toLinearEquiv (by
-      intro b z
-      induction z using TensorProduct.inductionOn with
-      | add z₁ z₂ hz₁ hz₂ => simp only [map_add, hz₁, hz₂, smul_add]
-      | tmul c φ => simp [TensorProduct.smul_tmul'])
+    TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl B B) dualAdjunction
   let : Algebra.IsPushout F B C B := hpush
-  let eCancel : B ⊗[C] (C →ₗ[F] Module.Dual A F) ≃ₗ[B]
-      B ⊗[F] (C →ₗ[F] Module.Dual A F) :=
+  let eCancel : B ⊗[C] (C →ₗ[F] Module.Dual A F) ≃ₗ[B] B ⊗[F] (C →ₗ[F] Module.Dual A F) :=
     Algebra.IsPushout.cancelBaseChange F B C B (C →ₗ[F] Module.Dual A F)
-  let hBC : IsBaseChange B (LinearMap.baseChangeHom F B C (Module.Dual A F)) :=
-    Module.FinitePresentation.isBaseChange_map F C (Module.Dual A F) B
   let eBase : B ⊗[F] (C →ₗ[F] Module.Dual A F) ≃ₗ[B]
       ((B ⊗[F] C) →ₗ[B] (B ⊗[F] Module.Dual A F)) :=
-    hBC.equiv
-  let ePush : B ⊗[F] C ≃ₐ[B] B := Algebra.IsPushout.equiv F B C B
-  let eArrow : ((B ⊗[F] C) →ₗ[B] (B ⊗[F] Module.Dual A F)) ≃ₗ[B]
-      (B →ₗ[B] (B ⊗[F] Module.Dual A F)) :=
-    LinearEquiv.arrowCongr ePush.toLinearEquiv (LinearEquiv.refl B (B ⊗[F] Module.Dual A F))
-  let eEval : (B →ₗ[B] (B ⊗[F] Module.Dual A F)) ≃ₗ[B]
-      (B ⊗[F] Module.Dual A F) :=
-    { toFun := fun f ↦ f 1
-      invFun := fun m ↦
-        { toFun := fun b ↦ b • m
-          map_add' := fun _ _ ↦ add_smul _ _ _
-          map_smul' := fun _ _ ↦ mul_smul _ _ _ }
-      left_inv := by
-        intro f
-        refine LinearMap.ext fun b ↦ ?_
-        simpa using (f.map_smul b (1 : B)).symm
-      right_inv := by intro m; simp
-      map_add' := by intro f g; rfl
-      map_smul' := by intro b f; rfl }
-  let eSwap₂ : B ⊗[F] Module.Dual A F ≃ₗ[B] Module.Dual A F ⊗[F] B :=
-    (TensorProduct.comm F (Module.Dual A F) B).symm.toAddEquiv.toLinearEquiv (by
-      intro b z
-      change (TensorProduct.comm F (Module.Dual A F) B).symm.toAddEquiv (b • z) =
-        (TensorProduct.comm F (Module.Dual A F) B).symm.toAddEquiv
-          (b • (TensorProduct.comm F (Module.Dual A F) B).toAddEquiv
-            ((TensorProduct.comm F (Module.Dual A F) B).symm.toAddEquiv z))
-      simp)
-  exact eSwap₁.trans (eAdj.trans (eCancel.trans (eBase.trans (eArrow.trans (eEval.trans eSwap₂)))))
+    (Module.FinitePresentation.isBaseChange_map F C (Module.Dual A F) B).equiv
+  let eEval : ((B ⊗[F] C) →ₗ[B] (B ⊗[F] Module.Dual A F)) ≃ₗ[B] (B ⊗[F] Module.Dual A F) :=
+    (LinearEquiv.arrowCongr (Algebra.IsPushout.equiv F B C B).toLinearEquiv
+      (LinearEquiv.refl B _)).trans (LinearMap.ringLmapEquivSelf B B _)
+  let eSwap₂ : Module.Dual A F ⊗[F] B ≃ₗ[B] B ⊗[F] Module.Dual A F :=
+    (TensorProduct.comm F (Module.Dual A F) B).toAddEquiv.toLinearEquiv
+      fun _ _ ↦ AddEquiv.apply_symm_apply _ _
+  exact eSwap₁.trans (eAdj.trans (eCancel.trans (eBase.trans (eEval.trans eSwap₂.symm))))
 
 /-- Computing the relative dualizing module of `F` through a larger finite algebra `D` that embeds
 in the target gives the same `B`-module. -/
@@ -373,12 +299,7 @@ noncomputable def finiteAlgebraChangeToF
     exact @isPushout_of_flat_epi_of_injective F.middle B D
       inferInstance inferInstance inferInstance inferInstance inferInstance inferInstance
       hTower inferInstance inferInstance hinj
-  exact @dualizingModule_commonChange A F.middle D B
-    inferInstance inferInstance inferInstance inferInstance
-    inferInstance inferInstance inferInstance
-    inferInstance inferInstance inferInstance
-    inferInstance inferInstance hTower
-    inferInstance inferInstance hpush
+  exact dualizingModuleCommonChange (A := A) hpush
 
 /-- The comparison of `finiteAlgebraChangeToF` for a finite subalgebra of the target. -/
 noncomputable def finiteSubalgebraChangeToF

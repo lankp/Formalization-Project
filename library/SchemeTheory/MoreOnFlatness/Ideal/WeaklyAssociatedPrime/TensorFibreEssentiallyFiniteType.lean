@@ -12,7 +12,6 @@ public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Tenso
 public import Preliminaries.ModulesOnSites.Presheaf.WellPowered
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
 public import SchemeTheory.Descent.FlatBaseChange
 public import SchemeTheory.Descent.GermSourceAndTarget.Flat

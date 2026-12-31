@@ -34,15 +34,16 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * **`eq_ff_descent`** (`eq:ff_descent1`, `eq:ff_descent2`): for `t` quasi-affine (not necessarily
   flat), `Lt₁^*(η_E)` is invertible iff `η'_{Lt₁^*E}` is, and `Lt₂^*(ε_A)` iff `ε'_{Lt₂^*A}`,
   through `α^{K'}` (Lemma 6.11) and `λ^K` (Proposition 10.5).
-* `descent_dqc`: if `Φ_{L(t')^*K}` is fully faithful (an equivalence) on `D_qc`, so is `Φ_K`,
-  for `t` quasi-affine, flat and surjective: `eq_ff_descent` and Lemma 2.14
-  (`lem:faithfully_flat_is_conservative`).
+* `fullyFaithfulOn_and_isEquivalenceOn_dqc_of_fibreTransform`: if `Φ_{L(t')^*K}` is fully faithful
+  (an equivalence) on `D_qc`, so is `Φ_K`, for `t` quasi-affine, flat and surjective:
+  `eq_ff_descent` and Lemma 2.14 (`lem:faithfully_flat_is_conservative`).
 * **`descent_dbCoh_quasiAffine_faithfullyFlat`: Proposition 10.11 (1)**
   (`prop:descent`, case
   `prop:descent1`): the fully faithful case, and the equivalence case from Corollary 9.4
   (`BaseChange.dbCoh_obj_of_adjunction_transformOver`).
-  Proof: Lemma 10.9 over `T` (`D^b_coh` ⇒ `D_qc`), `descent_dqc`, Lemma 10.9 over `S'`
-  (`D_qc` ⇒ `D^b_coh`).
+  Proof: Lemma 10.9 over `T` (`D^b_coh` ⇒ `D_qc`),
+  `fullyFaithfulOn_and_isEquivalenceOn_dqc_of_fibreTransform`, Lemma 10.9 over `S'` (`D_qc` ⇒
+  `D^b_coh`).
 
 ## Implementation notes
 
@@ -77,7 +78,6 @@ open DCAG.CategoricalPreliminaries DCAG.IntegralTransform DCAG.Mates
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -350,7 +350,8 @@ theorem isIso_of_isIso_pullQcP_fst_map {Y : AlgebraicSpaces B S hS} (f : Y ⟶ S
 with `t` quasi-affine and faithfully flat, for `K ∈ D_qc` pseudo-coherent and relatively perfect
 over `Y₂`, if `Φ_{L(t')^*K}` is fully faithful (resp. an equivalence) on `D_qc` so is `Φ_K`.
 The proof uses Lemma 2.14 and Proposition 6.2. -/
-theorem descent_dqc (hS' : IsNoetherianSpace S') (hT' : IsNoetherianSpace T)
+theorem fullyFaithfulOn_and_isEquivalenceOn_dqc_of_fibreTransform (hS' : IsNoetherianSpace S')
+    (hT' : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (ht : AlgebraicSpace.IsQuasiAffineHom t) (htfl : IsFlatHom t) (hts : IsSurjective B S hS t.hom)
     {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
@@ -362,8 +363,8 @@ theorem descent_dqc (hS' : IsNoetherianSpace S') (hT' : IsNoetherianSpace T)
   have hY₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
   have hW := isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   have : (Dqc (pullback f₂ t)).IsClosedUnderIsomorphisms :=
-    AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
-  have : (Dqc Y₂).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc
+    AlgebraicSpace.instIsClosedUnderIsomorphismsDqc _
+  have : (Dqc Y₂).IsClosedUnderIsomorphisms := AlgebraicSpace.instIsClosedUnderIsomorphismsDqc
     Y₂
   let Kq : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨K, hKq⟩
   have hqp := (isQuasiPerfect_snd_and_dbCoh_of_isRelPerfOverSnd f₁ f₂ hY₂ hf₁ hKq hKpc h2).1
@@ -392,7 +393,8 @@ theorem descent_dqc (hS' : IsNoetherianSpace S') (hT' : IsNoetherianSpace T)
 /-- **Proposition 10.11 (1)** (`prop:descent`, `prop:descent1`), both cases: the fully faithful
 case, and the equivalence case from Corollary 9.4. The proof uses Lemma 10.9 and Stacks 08H4, and
 for equivalences Corollary 9.4. -/
-theorem descent_dbCoh_quasiAffine_faithfullyFlat_core (hS' : IsNoetherianSpace S') (hT' :
+theorem fullyFaithfulOn_and_isEquivalenceOn_dbCoh_of_fibreTransform_of_isFlatHom
+    (hS' : IsNoetherianSpace S') (hT' :
     IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (ht : AlgebraicSpace.IsQuasiAffineHom t) (htfl : IsFlatHom t) (hts : IsSurjective B S hS t.hom)
@@ -406,18 +408,18 @@ theorem descent_dbCoh_quasiAffine_faithfullyFlat_core (hS' : IsNoetherianSpace S
   have hY₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
   have hY₁T := isNoetherianSpace_of_isProperHom (pullback.snd f₁ t) hT' (isProperHom_snd hf₁)
   have hY₂T := isNoetherianSpace_of_isProperHom (pullback.snd f₂ t) hT' (isProperHom_snd hf₂)
-  have hbase := tfae_fFOrEquivOn_dqc_dbCoh_perf_core
+  have hbase := ffOrEquivOn_dqc_dbCoh_perf_core_tfae
     f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ hKq hKpc h1 h2
   have h1T := isRelPerfOverFst_baseChangeKernel
     f₁ f₂ t hS' hT' hf₁ hf₂ hfl₂ ht h1
   have h2T := isRelPerfOverSnd_baseChangeKernel
     f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ ht h2
-  have hTl := tfae_fFOrEquivOn_dqc_dbCoh_perf_core
+  have hTl := ffOrEquivOn_dqc_dbCoh_perf_core_tfae
     (pullback.snd f₁ t) (pullback.snd f₂ t) hT' hY₁T hY₂T
     (isProperHom_snd hf₁) (isProperHom_snd hf₂)
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hKq)
       (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ K hKpc) h1T h2T
-  have hdesc := descent_dqc
+  have hdesc := fullyFaithfulOn_and_isEquivalenceOn_dqc_of_fibreTransform
     f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h2
   rw [IntegralTransform.fibreTransform_eq] at hdesc ⊢
   exact ⟨fun h ↦ (hbase.1.out 1 2).1 (hdesc.1 ((hTl.1.out 1 2).2 h)),
@@ -447,12 +449,12 @@ theorem descent_dbCoh_quasiAffine_faithfullyFlat (hS' : IsNoetherianSpace S')
     (equiv : Bool)
     (h : FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ t K)) :
     FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) := by
-  have hc := descent_dbCoh_quasiAffine_faithfullyFlat_core
+  have hc := fullyFaithfulOn_and_isEquivalenceOn_dbCoh_of_fibreTransform_of_isFlatHom
     f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h1 h2
   cases equiv
-  · simp only [fFOrEquivOn_false] at h ⊢
+  · simp only [ffOrEquivOn_false] at h ⊢
     exact hc.1 h
-  · simp only [fFOrEquivOn_true] at h ⊢
+  · simp only [ffOrEquivOn_true] at h ⊢
     exact hc.2 h
 
 end Descent

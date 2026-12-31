@@ -23,10 +23,10 @@ the spectrum of `ℤ ⧸ m` is given by a surjective ring map whose kernel is ge
 
 ## Main results
 
-* `AlgebraicGeometry.isIntegral_terminal`, `AlgebraicGeometry.isNoetherian_terminal`,
+* `AlgebraicGeometry.instIsIntegralTerminal`, `AlgebraicGeometry.instIsNoetherianTerminal`,
   `AlgebraicGeometry.topologicalKrullDim_terminal`: the terminal scheme is integral, Noetherian
   and of dimension one.
-* `AlgebraicGeometry.isClosedImmersion_terminal_from_spec_zmod`: `Spec (ℤ ⧸ m) ⟶ Spec ℤ` is a
+* `AlgebraicGeometry.instIsClosedImmersionTerminalFromSpecZmod`: `Spec (ℤ ⧸ m) ⟶ Spec ℤ` is a
   closed immersion.
 * `RingHom.ker_eq_span_natCast_of_zmodEquiv`: the kernel of `ℤ ⟶ ℤ ⧸ m`, for rings isomorphic to
   its source and target.
@@ -86,7 +86,7 @@ noncomputable def intRingEquivΓTerminal : ℤ ≃+* Γ(⊤_ Scheme.{u}, ⊤) :=
 end Scheme
 
 /-- For every natural number `m`, the morphism `Spec (ℤ ⧸ m) ⟶ Spec ℤ` is a closed immersion. -/
-instance isClosedImmersion_terminal_from_spec_zmod (m : ℕ) :
+instance instIsClosedImmersionTerminalFromSpecZmod (m : ℕ) :
     IsClosedImmersion (terminal.from (Spec (.of (ULift.{u} (ZMod m))))) := by
   let φ : CommRingCat.of (ULift.{u} ℤ) ⟶ .of (ULift.{u} (ZMod m)) :=
     CommRingCat.ofHom (ULift.ringEquiv.symm.toRingHom.comp
@@ -99,14 +99,14 @@ instance isClosedImmersion_terminal_from_spec_zmod (m : ℕ) :
   infer_instance
 
 /-- The terminal scheme `Spec ℤ` is integral. -/
-instance isIntegral_terminal : IsIntegral (⊤_ Scheme.{u}) :=
+instance instIsIntegralTerminal : IsIntegral (⊤_ Scheme.{u}) :=
   have : IsDomain (ULift.{u} ℤ) := ULift.ringEquiv.toMulEquiv.isDomain
   have : Nonempty (⊤_ Scheme.{u}) :=
     (Scheme.homeoOfIso Scheme.specULiftIntIsoTerminal).toEquiv.nonempty_congr.1 inferInstance
   isIntegral_of_isOpenImmersion Scheme.specULiftIntIsoTerminal.inv
 
 /-- The terminal scheme `Spec ℤ` is Noetherian. -/
-instance isNoetherian_terminal : IsNoetherian (⊤_ Scheme.{u}) :=
+instance instIsNoetherianTerminal : IsNoetherian (⊤_ Scheme.{u}) :=
   have : IsNoetherianRing (ULift.{u} ℤ) := isNoetherianRing_of_ringEquiv ℤ ULift.ringEquiv.symm
   have := isLocallyNoetherian_of_isOpenImmersion Scheme.specULiftIntIsoTerminal.inv
   { }

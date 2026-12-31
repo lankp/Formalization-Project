@@ -40,8 +40,7 @@ map is the homogeneous-section map `ψ 1` of the twist datum, read through the i
 
 * `DCAG.SymGraded.projectiveBundleTwist`: the twist `𝒪_{𝐏(E)}(n)`, the degree-`n` piece of the
   glued algebra of `DCAG.SymGraded.projectiveBundleTwistData`.
-* `DCAG.SymGraded.bundleComparison`, `DCAG.SymGraded.bundleTwist` and
-  `DCAG.SymGraded.bundleTwistUniv`: the same twist and the same universal map carried across
+* `DCAG.SymGraded.bundleComparison` and `DCAG.SymGraded.bundleTwist`: the same twist carried across
   `AlgebraicGeometry.projectiveBundlePresentationsAgree` onto
   `DCAG.RelativeProj.projectiveBundle`.
 
@@ -56,11 +55,6 @@ is the canonical one, and the `…OfQuasicoherent` declarations are the speciali
 of `Proj_X(Sym E)` are isomorphic over `X`, so `DCAG.SymGraded.bundleComparison` is a chosen
 witness. Nothing depends on which witness is chosen, only on
 `DCAG.SymGraded.bundleComparison_hom_comp_toBase`.
-
-The twist is `D.algebra.piece n` with no transport: the glued graded algebra of a twist datum
-lives over the sheaf of rings of the ringed site of the relative `Proj`, and
-`DCAG.CategoryTheory.RingedSite.ringSheaf_ofScheme` makes that `Scheme.ringCatSheaf` on the
-nose, so a homogeneous piece is already an object of the scheme's category of modules.
 
 `TwistData.ψ` is indexed by `n : ℕ` and lands in degree `((n : ℕ) : ℤ)`, which at `n = 1` is the
 integer `1` definitionally, so the composite with the degree-one generator needs no transport.
@@ -80,11 +74,7 @@ assumed), the projective bundle `π : 𝐏(E) = Proj_S(Sym(E)) ⟶ S` and the tw
 `𝒪_{𝐏(E)}(n)`, which are the invertible modules of Tag 01O4. Tag 01O4's `𝒪_X(n)` are the
 twists Tag 01NR constructs on the relative `Proj`, i.e. the homogeneous pieces of the glued
 algebra of the canonical twist datum `twistDataOfGradedAlgebra`, and Tag 01O4 proves them
-invertible because `Sym(E)` is generated in degree one. All of the definition is carried, at one
-presentation of the bundle, by the four declarations of the section `Definition01OB` below:
-`DCAG.SymGraded.projectiveBundleOfQuasicoherent`,
-`DCAG.SymGraded.projectiveBundleProjection`, `DCAG.SymGraded.twistOfQuasicoherent` and
-`DCAG.SymGraded.isInvertible_twistOfQuasicoherent`. The same bundle in the
+invertible because `Sym(E)` is generated in degree one. The same bundle in the
 `DCAG.RelativeProj.Situation` presentation is `DCAG.RelativeProj.projectiveBundle`, and the
 twists carried over to it are `DCAG.SymGraded.bundleTwist`.
 -/

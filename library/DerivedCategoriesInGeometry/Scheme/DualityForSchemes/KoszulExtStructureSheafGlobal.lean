@@ -366,8 +366,94 @@ theorem openSubspaceRestrictQuotientModelIso_hom (d : KoszulPresentation Y J) :
   dsimp only [openSubspaceRestrictQuotientModelIso, openSubspaceRestrictSingleDerivedIso,
     Iso.trans_hom, Iso.symm_hom, Iso.trans_inv, Iso.symm_inv, Functor.mapIso_hom,
     Functor.mapIso_inv]
-  simp only [Category.assoc]
-  rfl
+  exact Category.assoc _ _ _
+
+private theorem restrict_comp_eq_quotientDerivedπ_aux1 {Y : RingedSpace}
+    {J : (RingedSpace.structureSheafModule Y).Submodule}
+    [HasSheafify (Opens.grothendieckTopology (↑(↑Y.toPresheafedSpace : TopCat) : Type u))
+      AddCommGrpCat] [(Opens.grothendieckTopology
+          (↑(↑Y.toPresheafedSpace : TopCat) : Type u)).WEqualsLocallyBijective
+      AddCommGrpCat] [∀ (V : Opens (↑(↑Y.toPresheafedSpace : TopCat) : Type u)),
+      HasSheafify
+        ((Opens.grothendieckTopology (↑(↑Y.toPresheafedSpace : TopCat) : Type u)).over V)
+        AddCommGrpCat] [∀ (V : Opens (↑(↑Y.toPresheafedSpace : TopCat) : Type u)),
+      ((Opens.grothendieckTopology (↑(↑Y.toPresheafedSpace : TopCat) : Type u)).over
+            V).WEqualsLocallyBijective
+        AddCommGrpCat] [∀ (V : Opens (↑(↑Y.toPresheafedSpace : TopCat) : Type u)),
+      HasSheafify (Opens.grothendieckTopology ↥V) AddCommGrpCat]
+    [∀ (V : Opens (↑(↑Y.toPresheafedSpace : TopCat) : Type u)),
+      (Opens.grothendieckTopology ↥V).WEqualsLocallyBijective AddCommGrpCat]
+    {I : CochainComplex (SheafOfModules (structureSheafRing Y)) ℤ} [hI : I.IsKInjective]
+    {e : DerivedCategory.Q.obj
+        ((single (SheafOfModules (structureSheafRing Y)) (ComplexShape.up ℤ) 0).obj
+          (SheafOfModules.unit (structureSheafRing Y))) ≅
+      DerivedCategory.Q.obj I} {Qc : CochainComplex (SheafOfModules (structureSheafRing Y)) ℤ}
+    [hQc : Qc.IsKInjective] {eQ : DerivedCategory.Q.obj
+        ((single (SheafOfModules (structureSheafRing Y)) (ComplexShape.up ℤ) 0).obj
+          (cokernel J.ι)) ≅
+      DerivedCategory.Q.obj Qc} {d : KoszulPresentation Y J} {g : I ⟶ Qc} [I.IsKInjective]
+    [Qc.IsKInjective] (hnat' : DerivedCategory.Q.map
+          (openSubspaceRestrictComplexMap d.U
+            ((single (SheafOfModules (structureSheafRing Y)) (ComplexShape.up ℤ) 0).map
+              (quotientπ J))) ≫
+        DerivedCategory.Q.map (openSubspaceRestrictSingleIso d.U (cokernel J.ι) 0).hom =
+      DerivedCategory.Q.map
+          (openSubspaceRestrictSingleIso d.U (SheafOfModules.unit (structureSheafRing Y))
+              0).hom ≫
+        DerivedCategory.Q.map
+          ((single
+                (SheafOfModules
+                  (Tensor.ringSheaf
+                    (ringedSite (SheafedSpace.sheaf (SheafOfModules.openSubspace d.U))).O))
+                (ComplexShape.up ℤ) 0).map
+            ((openSubspaceEquiv d.U).functor.map
+              ((SheafOfModules.overFunctor (structureSheafRing Y) d.U).map (quotientπ J)))))
+    (skel : ∀ {C : Type (u + 1)} [Category.{u + 1} C] {S R R' S' T IU QU : C}
+      (q1 : S ⟶ R) (r : R ⟶ S) (p : R ⟶ R') (q2 : R' ⟶ S') (m : S ⟶ S') (q3 : S' ⟶ T)
+      (k : S ⟶ T) (s : R ⟶ IU) (g : IU ⟶ QU) (t : R' ≅ QU),
+      q1 ≫ r = 𝟙 S → p ≫ q2 = r ≫ m → m ≫ q3 = k → s ≫ g = p ≫ t.hom →
+      (q1 ≫ s) ≫ g ≫ t.inv ≫ q2 ≫ q3 = k) :
+    let sI := CochainComplex.realizeDerivedIso _ I e
+    let tQ := CochainComplex.realizeDerivedIso _ Qc eQ
+    DerivedCategory.Q.map (openSubspaceRestrictComplexMap d.U sI) ≫
+      DerivedCategory.Q.map (openSubspaceRestrictComplexMap d.U g) =
+      DerivedCategory.Q.map
+      (openSubspaceRestrictComplexMap d.U
+      ((single (SheafOfModules (structureSheafRing Y)) (ComplexShape.up ℤ) 0).map
+      (quotientπ J))) ≫
+      DerivedCategory.Q.map (openSubspaceRestrictComplexMap d.U tQ) →
+    (DerivedCategory.Q.map
+            (openSubspaceRestrictSingleIso d.U (SheafOfModules.unit (structureSheafRing Y))
+                0).inv ≫
+          (openSubspaceRestrictDerivedIso d.U
+              ((single (SheafOfModules (structureSheafRing Y)) (ComplexShape.up ℤ) 0).obj
+                (SheafOfModules.unit (structureSheafRing Y)))
+              I hI e).hom) ≫
+        DerivedCategory.Q.map (openSubspaceRestrictComplexMap d.U g) ≫
+          (openSubspaceRestrictDerivedIso d.U
+                ((single (SheafOfModules (structureSheafRing Y)) (ComplexShape.up ℤ) 0).obj
+                  (cokernel J.ι))
+                Qc hQc eQ).inv ≫
+            DerivedCategory.Q.map (openSubspaceRestrictSingleIso d.U (cokernel J.ι) 0).hom ≫
+              DerivedCategory.Q.map
+                ((single
+                      (SheafOfModules
+                        (Tensor.ringSheaf
+                          (ringedSite
+                              (SheafedSpace.sheaf (SheafOfModules.openSubspace d.U))).O))
+                      (ComplexShape.up ℤ) 0).map
+                  (koszulRestrictedQuotientIso d.U d.f J.ι fun (W : (Over d.U)ᵒᵖ) ↦
+                      sectionIdeal_sliceIdealOfSections_eq d.U d.f J d.generated W).hom) =
+      KoszulChainData.quotientDerivedπ (SheafedSpace.sheaf (SheafOfModules.openSubspace d.U)) := by
+  intro sI tQ hloc
+  refine skel _ _ _ _ _ _ _ _ _ (openSubspaceRestrictDerivedIso d.U _ Qc hQc eQ)
+    (DerivedCategory.Q.mapIso (openSubspaceRestrictSingleIso d.U
+      (_root_.SheafOfModules.unit (structureSheafRing Y)) 0)).inv_hom_id hnat' ?_ hloc
+  refine (Functor.map_comp _ _ _).symm.trans ?_
+  refine (congrArg DerivedCategory.Q.map
+    ((single _ (ComplexShape.up ℤ) 0).map_comp _ _).symm).trans ?_
+  exact congrArg (fun φ => DerivedCategory.Q.map ((single _ (ComplexShape.up ℤ) 0).map φ))
+    (openSubspaceRestrict_π_comp_koszulRestrictedQuotientIso J d)
 
 include hQc in
 /-- A morphism of K-injective models lying over the quotient map `O_Y ⟶ O_Y/J` restricts, over
@@ -408,14 +494,7 @@ theorem restrict_comp_eq_quotientDerivedπ (d : KoszulPresentation Y J) (g : I �
     intro C _ S R R' S' T IU QU q1 r p q2 m q3 k s g t e1 e2 e3 e4
     rw [Category.assoc, reassoc_of% e4, Iso.hom_inv_id_assoc, reassoc_of% e2,
       reassoc_of% e1, e3]
-  refine skel _ _ _ _ _ _ _ _ _ (openSubspaceRestrictDerivedIso d.U _ Qc hQc eQ)
-    (DerivedCategory.Q.mapIso (openSubspaceRestrictSingleIso d.U
-      (_root_.SheafOfModules.unit (structureSheafRing Y)) 0)).inv_hom_id hnat' ?_ hloc
-  refine (Functor.map_comp _ _ _).symm.trans ?_
-  refine (congrArg DerivedCategory.Q.map
-    ((single _ (ComplexShape.up ℤ) 0).map_comp _ _).symm).trans ?_
-  exact congrArg (fun φ => DerivedCategory.Q.map ((single _ (ComplexShape.up ℤ) 0).map φ))
-    (openSubspaceRestrict_π_comp_koszulRestrictedQuotientIso J d)
+  exact restrict_comp_eq_quotientDerivedπ_aux1 hnat' skel hloc
 
 include eL hI e hQc eQ in
 /-- **Over a Koszul presentation of `J` of length `r`, a morphism of K-injective models lying

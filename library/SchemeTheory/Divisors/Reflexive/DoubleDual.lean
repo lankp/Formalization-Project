@@ -160,9 +160,7 @@ public theorem toDoubleDual_val_app_apply (F : X.Modules) (U : X.Opens) (f : Γ(
     (lam : Γ(dualSheaf F, U)) :
     ((((toDoubleDual F).val.app (op U)).hom f).app (op (Over.mk (𝟙 U)))).hom lam =
       (lam.app (op (Over.mk (𝟙 U)))).hom f := by
-  change evalAt F (V := U) lam (F.presheaf.map (𝟙 (op U)) f) = _
-  rw [F.presheaf.map_id]
-  rfl
+  exact congrArg (evalAt F (V := U) lam) (ConcreteCategory.congr_hom (F.presheaf.map_id (op U)) f)
 
 /-- A module on a scheme is *reflexive* if the canonical map to its double dual is an
 isomorphism. -/

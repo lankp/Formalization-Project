@@ -259,6 +259,31 @@ theorem _root_.Algebra.isMaximalCohenMacaulay_quotient_map_under_localizationAtP
 
 /-! ### Passing to `S̄ = S/(f₁, …, f_i)` -/
 
+private theorem ringKrullDim_fiberLocalRing_quotient_aux {R S : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] {I : Ideal S} {Q : Ideal (S ⧸ I)} [Q.IsPrime] :
+    let q : Ideal S := Ideal.comap (Ideal.Quotient.mk I) Q
+    ∀ [q.IsPrime],
+    let Sq := Localization.AtPrime q
+    ∀ (I' : Ideal Sq),
+    I' = Ideal.map (algebraMap S Sq) I →
+    let P' : Ideal Sq := (q.under R).map (algebraMap R Sq)
+    ringKrullDim (fiberLocalRing R Q)
+      = ringKrullDim ((Sq ⧸ I') ⧸ (q.under R).map (algebraMap R (Sq ⧸ I'))) →
+    ringKrullDim ((Sq ⧸ I') ⧸ (q.under R).map (algebraMap R (Sq ⧸ I')))
+      = ringKrullDim (Sq ⧸ (I' ⊔ P')) →
+    ringKrullDim (fiberLocalRing R Q) =
+      ringKrullDim
+        (fiberLocalRing R (Ideal.comap (Ideal.Quotient.mk I) Q) ⧸
+          Ideal.map (algebraMap S (fiberLocalRing R (Ideal.comap (Ideal.Quotient.mk I) Q))) I) := by
+  intro q _ Sq I' hI' P' step1 step2
+  have step3 : ringKrullDim (fiberLocalRing R q ⧸ I.map (algebraMap S (fiberLocalRing R q)))
+      = ringKrullDim (Sq ⧸ (P' ⊔ I')) := by
+    have hid : I.map (algebraMap S (fiberLocalRing R q)) = I'.map (Ideal.Quotient.mk P') := by
+      rw [hI', Ideal.map_map]; rfl
+    rw [hid]
+    exact ringKrullDim_eq_of_ringEquiv (DoubleQuot.quotQuotEquivQuotSup P' I')
+  rw [step1, step2, step3, sup_comm]
+
 /-- Let `Q` be a prime of `S/I` and `𝔮 = Q ∩ S`. The local ring of the fibre of `S/I` at `Q` has the
 dimension of the quotient by `I` of the local ring of the fibre of `S` at `𝔮`. -/
 theorem ringKrullDim_fiberLocalRing_quotient (R : Type*) {S : Type*} [CommRing R]
@@ -293,13 +318,7 @@ theorem ringKrullDim_fiberLocalRing_quotient (R : Type*) {S : Type*} [CommRing R
       rw [hP', Ideal.map_map]; rfl
     rw [hid]
     exact ringKrullDim_eq_of_ringEquiv (DoubleQuot.quotQuotEquivQuotSup I' P')
-  have step3 : ringKrullDim (fiberLocalRing R q ⧸ I.map (algebraMap S (fiberLocalRing R q)))
-      = ringKrullDim (Sq ⧸ (P' ⊔ I')) := by
-    have hid : I.map (algebraMap S (fiberLocalRing R q)) = I'.map (Ideal.Quotient.mk P') := by
-      rw [hI', Ideal.map_map]; rfl
-    rw [hid]
-    exact ringKrullDim_eq_of_ringEquiv (DoubleQuot.quotQuotEquivQuotSup P' I')
-  rw [step1, step2, step3, sup_comm]
+  exact ringKrullDim_fiberLocalRing_quotient_aux I' hI' step1 step2
 
 /-! ### The fibre of the quotient -/
 
@@ -464,6 +483,37 @@ private theorem relativeDimensionAt_eq_of_fibresCM (hfib : FibresCM R S d) (q : 
       (q.under R).ResidueField
       h.2.1 (fiberPoint R q), h.2.2]
 
+private theorem isRegular_of_relativeDimensionAt_add_length_le_of_eq_aux {R S : Type*} [CommRing R]
+    [CommRing S] [Algebra R S] [Algebra.FiniteType R S] {d : ℕ} (hfib : FibresCM R S d) {f : List S}
+    {Q : PrimeSpectrum (S ⧸ Ideal.ofList f)} {q : Ideal S} [q.IsPrime]
+    (hQ : Algebra.relativeDimensionAt R Q.asIdeal + (↑f.length : WithBot ℕ∞) ≤ (↑d : WithBot ℕ∞))
+    (hstar : Algebra.relativeDimensionAt R q + ringKrullDim (fiberLocalRing R Q.asIdeal) =
+      Algebra.relativeDimensionAt R Q.asIdeal + ringKrullDim (fiberLocalRing R q))
+    (hAQ : ringKrullDim (fiberLocalRing R Q.asIdeal) =
+      ringKrullDim
+        (fiberLocalRing R q ⧸
+          Ideal.ofList
+            (List.map (⇑(algebraMap S (fiberLocalRing R q)) : S → fiberLocalRing R q) f)))
+    (hdQle : Algebra.relativeDimensionAt R Q.asIdeal ≤ (↑d : WithBot ℕ∞)) :
+    ringKrullDim
+          (fiberLocalRing R q ⧸
+            Ideal.ofList
+              (List.map (⇑(algebraMap S (fiberLocalRing R q)) : S → fiberLocalRing R q) f)) +
+        (↑(List.map (⇑(algebraMap S (fiberLocalRing R q)) : S → fiberLocalRing R q) f).length :
+          WithBot ℕ∞) ≤
+      ringKrullDim (fiberLocalRing R q) := by
+  rw [List.length_map, ← hAQ]
+  refine le_of_add_le_add_right_of_ne_bot_of_ne_top
+    (c := Algebra.relativeDimensionAt R Q.asIdeal) (fun hbot ↦ ?_) (fun htop ↦ ?_) ?_
+  · simpa [hbot] using Algebra.zero_le_relativeDimensionAt R Q.asIdeal
+  · exact natCast_ne_top_withBot d (top_le_iff.mp (htop ▸ hdQle))
+  · calc ringKrullDim (fiberLocalRing R Q.asIdeal) + (f.length : WithBot ℕ∞)
+          + Algebra.relativeDimensionAt R Q.asIdeal
+        = (Algebra.relativeDimensionAt R Q.asIdeal + f.length) +
+            ringKrullDim (fiberLocalRing R Q.asIdeal) := by ring
+      _ ≤ _ := add_le_add_left (hQ.trans_eq (relativeDimensionAt_eq_of_fibresCM hfib q).symm) _
+      _ = _ := hstar.trans (add_comm _ _)
+
 /-- Let the fibres of `R → S` be Cohen–Macaulay of dimension `d`, let `f_1, …, f_c ∈ S`, and let
 `𝔔` be a prime of `S/(f)` with preimage `𝔮` in `S`. If `dim_𝔔((S/(f))/R) + c ≤ d`, then
 `f_1, …, f_c` is a regular sequence in the local ring of the fibre at `𝔮`. -/
@@ -490,17 +540,8 @@ theorem isRegular_of_relativeDimensionAt_add_length_le_of_eq (hfib : FibresCM R 
     le_trans (le_add_of_nonneg_right (by exact_mod_cast Nat.zero_le f.length)) hQ
   refine (Module.IsMaximalCohenMacaulay.isRegular_iff_ringKrullDim_add_length_eq_ringKrullDim
     hCM _ hmem).1.mpr (le_antisymm ?_ ?_)
-  · rw [List.length_map, ← hAQ]
-    refine le_of_add_le_add_right_of_ne_bot_of_ne_top
-      (c := Algebra.relativeDimensionAt R Q.asIdeal) (fun hbot ↦ ?_) (fun htop ↦ ?_) ?_
-    · simpa [hbot] using Algebra.zero_le_relativeDimensionAt R Q.asIdeal
-    · exact natCast_ne_top_withBot d (top_le_iff.mp (htop ▸ hdQle))
-    · calc ringKrullDim (fiberLocalRing R Q.asIdeal) + (f.length : WithBot ℕ∞)
-            + Algebra.relativeDimensionAt R Q.asIdeal
-          = (Algebra.relativeDimensionAt R Q.asIdeal + f.length) +
-              ringKrullDim (fiberLocalRing R Q.asIdeal) := by ring
-        _ ≤ _ := add_le_add_left (hQ.trans_eq (relativeDimensionAt_eq_of_fibresCM hfib q).symm) _
-        _ = _ := hstar.trans (add_comm _ _)
+  · exact isRegular_of_relativeDimensionAt_add_length_le_of_eq_aux (R := R) (S := S) (d := d)
+        (f := f) (Q := Q) (q := q) hfib hQ hstar hAQ hdQle
   · rw [← IsLocalRing.maximalIdeal_height_eq_ringKrullDim]
     exact DCAG.CohenMacaulay.EquidimensionalCut.height_le_ringKrullDim_quotient_ofList_add_length
       (Submodule.span_le.mpr hmem)

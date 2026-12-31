@@ -7,7 +7,6 @@ module
 
 import SchemeTheory.PropertiesOfSchemes.Serre
 public import SchemeTheory.Divisors.Meromorphic.FittingIdeals
-import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.SheavesOnSpaces.ClosedImmersion.RingedSpaceComorphism
 import SchemeTheory.Divisors.FlatBaseChange
 import SchemeTheory.Divisors.KoszulRegularIdealSheaf.Algebra
@@ -86,8 +85,8 @@ omit [IsIntegral Y] [IsNoetherian Y] in
 private theorem ideal_eq_span_map_of_le {I : Y.IdealSheafData} {V W : Y.affineOpens}
     (hVW : V.1 ≤ W.1) {f : Γ(Y, W)} (hf : I.ideal W = Ideal.span {f}) :
     I.ideal V = Ideal.span {Y.presheaf.map (homOfLE hVW).op f} := by
-  rw [← map_ideal I hVW, hf, Ideal.map_span, Set.image_singleton]
-  rfl
+  rw [← map_ideal I hVW, hf]
+  exact (Ideal.map_span _ _).trans (congrArg Ideal.span Set.image_singleton)
 
 omit [IsNoetherian Y] in
 /-- A generator of the stalk at `y` of a sheaf of ideals is the germ of a section which generates

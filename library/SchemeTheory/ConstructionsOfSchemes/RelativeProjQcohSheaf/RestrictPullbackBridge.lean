@@ -8,7 +8,6 @@ this library needs; names of modules, docstrings.
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.LaurentAlgebraCongr
 
 /-!

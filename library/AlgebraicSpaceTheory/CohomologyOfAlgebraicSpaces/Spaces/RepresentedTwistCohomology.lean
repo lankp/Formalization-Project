@@ -97,8 +97,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 5000] enoughInjectives_modules
 
 /-- The functor from the open subsets of a scheme `U` of the site to the étale charts of `U` is

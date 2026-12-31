@@ -47,7 +47,6 @@ universe u
 namespace DCAG.Invariance
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -80,7 +79,7 @@ theorem dbCoh_baseChangeKernel_and_isEquivalenceOn_transformOver
         hE.isPseudoCoherent⟩, ?_⟩
   have h := Equivalence.tfae_descentAscent f₁ f₂ hS' hf₁ hfl₁
     hf₂ hfl₂ E hE.dqc hE.isPseudoCoherent h₁ h₂ true
-  simp only [fFOrEquivOn_true] at h
+  simp only [ffOrEquivOn_true] at h
   have hb := (h.out 1 2).1 hΦ
   rw [← IntegralTransform.fibreTransform_eq]
   exact hb _ s.hom hT (Representative.isQuasiAffineHom_hom hS'.2.1 s)

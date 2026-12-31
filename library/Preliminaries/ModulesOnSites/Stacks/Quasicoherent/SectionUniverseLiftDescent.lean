@@ -83,6 +83,84 @@ private theorem nonempty_isColimit_cokernelCofork_of_fullyFaithful {𝒞 𝒟 : 
   rw [L.map_comp, L.map_preimage, ← Category.id_comp (L.map π ≫ n), ← hjd, Category.assoc,
     ← Category.assoc d, hdb, hn', ← Category.assoc, hjd, Category.id_comp]
 
+open Classical in
+private theorem HasGlobalPresentation.of_uliftForPresentation'_aux1 {C : Type u} [Category.{v, u} C]
+    {J : GrothendieckTopology C} {R : Sheaf J RingCat} {M : SheafOfModules.{m} R}
+    {I K : Type (max u v r m t)} {P Q : SheafOfModules R}
+    {ι : I → ((unit R).uliftForPresentation ⟶ P)} {κ : K → ((unit R).uliftForPresentation ⟶ Q)}
+    {a : Q ⟶ P} {b : P ⟶ M.uliftForPresentation.uliftForPresentation}
+    [HasSheafify J AddCommGrpCat.{max u v r m}]
+    [J.WEqualsLocallyBijective AddCommGrpCat.{max u v r m}] :
+    let L := uliftForPresentationFunctor.{u, v, r, max u v r m, t} (R := R)
+    let unitV := uliftForPresentation.{u, v, r, r, max u v m} (SheafOfModules.unit R)
+    let MV := uliftForPresentation.{u, v, r, m, max u v r} M
+    let γ : L.obj unitV ≅ uliftForPresentation.{u, v, r, r, max u v t m} (SheafOfModules.unit R) :=
+      uliftForPresentationCompIso.{u, v, r, r, max u v m, t} (SheafOfModules.unit R)
+    let δ : L.obj MV ≅ uliftForPresentation.{u, v, r, max t m, max u v r}
+        (uliftForPresentation.{u, v, r, m, t} M) :=
+      uliftForPresentationCompIso.{u, v, r, m, max u v r, t} M ≪≫
+        (uliftForPresentationCompIso.{u, v, r, m, t, max u v r} M).symm
+    a ≫ b ≫ δ.inv = 0 →
+    ∀ (d : P ⟶
+      L.obj
+        (∐ fun (_x : ↑(Set.range fun (i : I) ↦ L.preimage (γ.hom ≫ ι i ≫ b ≫ δ.inv))) ↦ unitV)),
+    let π := Sigma.desc fun s : Set.range fun i ↦ L.preimage (γ.hom ≫ ι i ≫ b ≫ δ.inv) ↦ s.1
+    d ≫ L.map π = b ≫ δ.inv →
+    let α := Sigma.desc fun s : Set.range fun k ↦ L.preimage (γ.hom ≫ κ k ≫ a ≫ d) ↦ s.1
+    α ≫ π = 0 := by
+  intro L unitV MV γ δ hab₀ d π hdb α
+  classical
+  refine Sigma.hom_ext _ _ fun s ↦ ?_
+  obtain ⟨k, hk⟩ := s.2
+  rw [← Category.assoc, Sigma.ι_comp_desc, comp_zero, ← hk]
+  refine L.map_injective ?_
+  rw [L.map_comp, L.map_preimage, L.map_zero, Category.assoc, Category.assoc, Category.assoc,
+    hdb, hab₀, comp_zero, comp_zero]
+
+open Classical in
+private theorem HasGlobalPresentation.of_uliftForPresentation'_aux2 {C : Type u} [Category.{v, u} C]
+    {J : GrothendieckTopology C} {R : Sheaf J RingCat} {M : SheafOfModules.{m} R}
+    {I K : Type (max u v r m t)} {P Q : SheafOfModules R}
+    {ι : I → ((unit R).uliftForPresentation ⟶ P)} {κ : K → ((unit R).uliftForPresentation ⟶ Q)}
+    {a : Q ⟶ P} {b : P ⟶ M.uliftForPresentation.uliftForPresentation}
+    [HasSheafify J AddCommGrpCat.{max u v r m}]
+    [J.WEqualsLocallyBijective AddCommGrpCat.{max u v r m}] :
+    let L := uliftForPresentationFunctor.{u, v, r, max u v r m, t} (R := R)
+    let unitV := uliftForPresentation.{u, v, r, r, max u v m} (SheafOfModules.unit R)
+    let MV := uliftForPresentation.{u, v, r, m, max u v r} M
+    let γ : L.obj unitV ≅ uliftForPresentation.{u, v, r, r, max u v t m} (SheafOfModules.unit R) :=
+      uliftForPresentationCompIso.{u, v, r, r, max u v m, t} (SheafOfModules.unit R)
+    let δ : L.obj MV ≅ uliftForPresentation.{u, v, r, max t m, max u v r}
+        (uliftForPresentation.{u, v, r, m, t} M) :=
+      uliftForPresentationCompIso.{u, v, r, m, max u v r, t} M ≪≫
+        (uliftForPresentationCompIso.{u, v, r, m, t, max u v r} M).symm
+    ∀ (hab₀ : a ≫ b ≫ δ.inv = 0) (_hb₀ : IsColimit (CokernelCofork.ofπ (b ≫ δ.inv) hab₀)) (d : P ⟶
+      L.obj
+        (∐ fun (_x : ↑(Set.range fun (i : I) ↦ L.preimage (γ.hom ≫ ι i ≫ b ≫ δ.inv))) ↦ unitV))
+      (j : L.obj
+        (∐ fun (_x : ↑(Set.range fun (i : I) ↦ L.preimage (γ.hom ≫ ι i ≫ b ≫ δ.inv))) ↦ unitV) ⟶
+      P),
+    (j ≫ d =
+      𝟙
+      (L.obj
+      (∐ fun (_x : ↑(Set.range fun (i : I) ↦ L.preimage (γ.hom ≫ ι i ≫ b ≫ δ.inv))) ↦ unitV))) →
+    let π := Sigma.desc fun s : Set.range fun i ↦ L.preimage (γ.hom ≫ ι i ≫ b ≫ δ.inv) ↦ s.1
+    d ≫ L.map π = b ≫ δ.inv →
+    ∀
+      (ε : Q ⟶ L.obj (∐ fun (_x : ↑(Set.range fun (i : K) ↦
+        L.preimage (γ.hom ≫ κ i ≫ a ≫ d))) ↦ unitV)),
+    (ε ≫
+      L.map
+      (Sigma.desc fun (s : ↑(Set.range fun (i : K) ↦ L.preimage (γ.hom ≫ κ i ≫ a ≫ d))) ↦
+      ↑s) =
+      a ≫ d) → M.HasGlobalPresentation := by
+  intro L unitV MV γ δ hab₀ hb₀ d j hjd π hdb ε hεα
+  classical
+  set α := Sigma.desc fun s : Set.range fun k ↦ L.preimage (γ.hom ≫ κ k ≫ a ≫ d) ↦ s.1
+  have hαπ : α ≫ π = 0 := HasGlobalPresentation.of_uliftForPresentation'_aux1 hab₀ d hdb
+  exact ⟨_, _, _, _, _, _, ⟨coproductIsCoproduct _⟩, ⟨coproductIsCoproduct _⟩, α, π, hαπ,
+    nonempty_isColimit_cokernelCofork_of_fullyFaithful L hαπ hb₀ hdb hjd hεα⟩
+
 /-- If the lift of `M` to a larger universe has a global presentation, then so does `M`. -/
 theorem HasGlobalPresentation.of_uliftForPresentation' {M : SheafOfModules.{m} R}
     (h : (uliftForPresentation.{u, v, r, m, t} M).HasGlobalPresentation) :
@@ -115,16 +193,7 @@ theorem HasGlobalPresentation.of_uliftForPresentation' {M : SheafOfModules.{m} R
   obtain ⟨d, j, hdb, hjd⟩ := exists_comp_map_sigmaDesc_eq L γ hP (b ≫ δ.inv) rfl
   set π := Sigma.desc fun s : Set.range fun i ↦ L.preimage (γ.hom ≫ ι i ≫ b ≫ δ.inv) ↦ s.1
   obtain ⟨ε, _, hεα, _⟩ := exists_comp_map_sigmaDesc_eq L γ hQ (a ≫ d) rfl
-  set α := Sigma.desc fun s : Set.range fun k ↦ L.preimage (γ.hom ≫ κ k ≫ a ≫ d) ↦ s.1
-  have hαπ : α ≫ π = 0 := by
-    refine Sigma.hom_ext _ _ fun s ↦ ?_
-    obtain ⟨k, hk⟩ := s.2
-    rw [← Category.assoc, Sigma.ι_comp_desc, comp_zero, ← hk]
-    refine L.map_injective ?_
-    rw [L.map_comp, L.map_preimage, L.map_zero, Category.assoc, Category.assoc, Category.assoc,
-      hdb, hab₀, comp_zero, comp_zero]
-  exact ⟨_, _, _, _, _, _, ⟨coproductIsCoproduct _⟩, ⟨coproductIsCoproduct _⟩, α, π, hαπ,
-    nonempty_isColimit_cokernelCofork_of_fullyFaithful L hαπ hb₀ hdb hjd hεα⟩
+  exact HasGlobalPresentation.of_uliftForPresentation'_aux2 hab₀ hb₀ d j hjd hdb ε hεα
 
 /-- If the lift of `M` to a larger universe is quasi-coherent, then so is `M`. -/
 theorem IsQuasicoherentOnSite.of_uliftForPresentation' {M : SheafOfModules.{m} R}

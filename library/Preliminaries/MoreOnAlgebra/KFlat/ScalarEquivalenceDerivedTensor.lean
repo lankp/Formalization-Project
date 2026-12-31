@@ -82,10 +82,7 @@ Only the two one-variable naturality squares are proved, and both are checked on
 the comparison is the identity map on underlying elements, `e` acting on the scalars alone. In
 particular **no monoidal coherence is used**: the transport engine asks for a pairwise
 comparison and its two naturality squares, not for a monoidal structure on the functor, so the
-associator, the unitors and the braiding of neither tensor product appear anywhere below. This
-is why the comparison is available even though restriction of scalars along a ring isomorphism
-is not equipped with a `CategoryTheory.Functor.Monoidal` instance, which is what
-`CochainComplex.KFlatBifunctor.monoidalDerivedTransportIso` would require.
+associator, the unitors and the braiding of neither tensor product appear anywhere below.
 
 Everything is at one universe level: `R S : Type u` and modules in `ModuleCat.{u}`. The
 monoidal structure on `ModuleCat` needs the module universe to agree with the ring universe, so

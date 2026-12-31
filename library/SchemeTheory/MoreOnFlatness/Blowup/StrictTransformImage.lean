@@ -12,7 +12,6 @@ public import SchemeTheory.Divisors.Admissible
 public import SchemeTheory.Divisors.StrictTransform
 public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.SectionGraphClosure
 import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
-import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import SchemeTheory.Divisors.AdmissibleDominating
 import SchemeTheory.MorphismsOfSchemes.LimitMorphismAt.Dominant
 

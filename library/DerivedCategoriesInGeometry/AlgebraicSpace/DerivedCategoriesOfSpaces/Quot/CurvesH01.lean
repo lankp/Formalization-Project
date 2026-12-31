@@ -357,7 +357,6 @@ public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallyS
 public import Preliminaries.MoreOnAlgebra.Concatenation.GeneratorIndependence
 public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularAppend
 public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularQuotient
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Descent
 public import Preliminaries.MoreOnAlgebra.FinitePresentation.Transport
 public import Preliminaries.MoreOnAlgebra.FlatQuotient

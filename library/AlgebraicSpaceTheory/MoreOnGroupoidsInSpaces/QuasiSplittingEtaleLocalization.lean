@@ -166,9 +166,9 @@ is the identity arrow of the groupoid scheme, precomposed with `Spec κ(u) ⟶ U
 theorem toScheme_map_unitArrowSite_eq :
     (BigFppfOver.toScheme C S hS).map (unitArrowSite G C hS hU hR u hK hP F) =
       G.objects.left.fromSpecResidueField u ≫ G.identity.left := by
-  rw [unitArrowSite_eq, Functor.map_comp, toScheme_map_schemeSiteMap_eq,
-    toScheme_map_schemeSiteMap_eq]
-  rfl
+  rw [unitArrowSite_eq, Functor.map_comp]
+  exact congrArg₂ (· ≫ ·) (toScheme_map_schemeSiteMap_eq _ _ _ _ _)
+    (toScheme_map_schemeSiteMap_eq _ _ _ _ _)
 
 /-- Every point of `Spec κ(u)` is carried by the unit arrow of the finite part to the identity
 arrow `e(u)` of the groupoid scheme. -/
@@ -205,12 +205,8 @@ theorem unitFibreSection_range_le_of_mem :
   refine ⟨⟨(etaleLocalFibreIso G C hS hU hR u hK).hom
       ((BigFppfOver.toScheme C S hS).map (unitFibreSection G C hS hU hR u hK hP F) y),
     hmem y⟩, ?_⟩
-  change (etaleLocalFibreIso G C hS hU hR u hK).inv
-      ((etaleLocalFibreIso G C hS hU hR u hK).hom
-        ((BigFppfOver.toScheme C S hS).map (unitFibreSection G C hS hU hR u hK hP F) y)) =
-    (BigFppfOver.toScheme C S hS).map (unitFibreSection G C hS hU hR u hK hP F) y
-  rw [← Scheme.Hom.comp_apply, Iso.hom_inv_id]
-  rfl
+  exact congr($((etaleLocalFibreIso G C hS hU hR u hK).hom_inv_id)
+    ((BigFppfOver.toScheme C S hS).map (unitFibreSection G C hS hU hR u hK hP F) y))
 
 include hmem in
 /-- The factorization of the unit section through such an open, by the universal property of an

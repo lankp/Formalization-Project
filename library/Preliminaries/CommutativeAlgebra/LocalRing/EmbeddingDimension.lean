@@ -90,8 +90,7 @@ private theorem hasProjectiveDimensionLE_maximalIdeal {n : ℕ}
     (M := ModuleCat.of R (LinearMap.ker (maximalIdeal R).mkQ))
     (LinearEquiv.ofEq _ _ (maximalIdeal R).ker_mkQ) n
 
-omit [IsLocalRing R]
-  [IsNoetherianRing R] in
+omit [IsNoetherianRing R] [IsLocalRing R] in
 /-- If `x` is a nonzerodivisor on `M`, then `ker π / x ker π → F / x F` is injective for a map
 `π : F → M`. -/
 private lemma injective_quotSMulTop_map_ker {F M : Type*} [AddCommGroup F] [Module R F]

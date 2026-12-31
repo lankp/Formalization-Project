@@ -19,7 +19,7 @@ public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import SchemeTheory.ChowHomologyAndChernClasses.Modules.StalkBasis
 public import SchemeTheory.Divisors.AssociatedPoints
 public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
-public import SchemeTheory.MorphismsOfSchemes.Dominant.FunctionFieldMap
+public import SchemeTheory.MorphismsOfSchemes.Dominant.IntegralSchemes
 public import SchemeTheory.PropertiesOfSchemes.Normal
 public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 
@@ -32,8 +32,6 @@ Let `π : Y ⟶ X` be a dominant morphism of integral schemes.
 
 * `AlgebraicGeometry.SeparableGoUp.map_genericPoint`: the morphism `π` maps the generic point to the
   generic point.
-* `AlgebraicGeometry.SeparableGoUp.dominantFunctionFieldMap_germ`: the map of function fields sends
-  the germ of a section to the germ of its pullback.
 
 ## References
 
@@ -60,17 +58,5 @@ theorem genericPoint_mem_preimage [IsIntegral X] [IsIntegral Y] [IsDominant π] 
     (hU : genericPoint X ∈ U) : genericPoint Y ∈ π ⁻¹ᵁ U := by
   change π (genericPoint Y) ∈ U
   rwa [map_genericPoint π]
-
-/-- The map of function fields sends the germ of a section to the germ of its pullback. -/
-theorem dominantFunctionFieldMap_germ [IsIntegral X] [IsIntegral Y] [IsDominant π]
-    (U : X.Opens) (hU : genericPoint X ∈ U) (s : Γ(X, U)) :
-    dominantFunctionFieldMap π (X.presheaf.germ U (genericPoint X) hU s) =
-      Y.presheaf.germ (π ⁻¹ᵁ U) (genericPoint Y) (genericPoint_mem_preimage π U hU)
-        (π.app U s) := by
-  have : Nonempty U := ⟨⟨_, hU⟩⟩
-  have : Nonempty (π ⁻¹ᵁ U) := ⟨⟨_, genericPoint_mem_preimage π U hU⟩⟩
-  have h := dominantFunctionFieldMap_germToFunctionField_of_mem π (genericPoint Y) U
-    (genericPoint_mem_preimage π U hU) (π ⁻¹ᵁ U) (genericPoint_mem_preimage π U hU) le_rfl s
-  rwa [Scheme.Hom.appLE_eq_app] at h
 
 end AlgebraicGeometry.SeparableGoUp

@@ -35,7 +35,6 @@ open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace DCAG.Invariance
 
@@ -72,7 +71,7 @@ theorem isEquivalenceOn_dbCoh_of_dqc (hS' : IsNoetherianSpace S') (hf₁ : IsPro
     (BaseChange.dminusCoh_of_isPseudoCoherent hW hK.dqc hK.isPseudoCoherent) (.inl h)
   have htfae := Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hK
     h₁ h₂ true
-  simp only [fFOrEquivOn_true] at htfae
+  simp only [ffOrEquivOn_true] at htfae
   exact (htfae.out 1 2).1 h
 
 /-- **Theorem 1.3** (`thm:gorensteinness`).  Let `f_i : Y_i ⟶ S'` be proper flat morphisms of

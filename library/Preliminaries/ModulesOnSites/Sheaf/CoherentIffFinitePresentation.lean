@@ -136,7 +136,7 @@ private theorem kernel_free_map_isFiniteType_over
     (f : free (R := (R.over U).over V) I ⟶ free (R := (R.over U).over V) K) :
     (kernel f).IsFiniteType := by
   classical
-  set E := overOverEquivalence (R := R) U V with hE
+  set E := Site.overOverEquivalence (R := R) U V with hE
   have hpc : PreservesColimitsOfSize.{u, u} E.inverse := inferInstance
   set a := mapFreeIso E.inverse I (Iso.refl _) with ha
   set b := mapFreeIso E.inverse K (Iso.refl _) with hb
@@ -249,7 +249,7 @@ private theorem kernel_free_to_globalPresentation_over
     (P : N.Presentation) [P.IsFinite] (I : Type u) [Finite I]
     (f : free (R := (R.over U).over V) I ⟶ N) : (kernel f).IsFiniteType := by
   classical
-  set E := overOverEquivalence (R := R) U V with hE
+  set E := Site.overOverEquivalence (R := R) U V with hE
   have hpc : PreservesColimitsOfSize.{u, u} E.inverse := inferInstance
   set P' := P.map E.inverse (Iso.refl _) with hP'
   have : P'.IsFinite := by

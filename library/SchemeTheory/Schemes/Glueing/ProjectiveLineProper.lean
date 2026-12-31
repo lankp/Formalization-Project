@@ -40,8 +40,6 @@ proper as well, and properness is stable under base change, so the relative proj
 
 ## Main results
 
-* `AlgebraicGeometry.locallyOfFiniteType_projectiveLineAffineStructureMorphism`: the affine
-  chart `Spec k[X] ⟶ Spec k` is locally of finite type.
 * `AlgebraicGeometry.projectiveLine_locallyOfFiniteType`: the structure morphism of `ℙ¹_k` is
   locally of finite type.
 * `AlgebraicGeometry.projectiveLine_isProper`: the structure morphism of `ℙ¹_k` is proper, for an

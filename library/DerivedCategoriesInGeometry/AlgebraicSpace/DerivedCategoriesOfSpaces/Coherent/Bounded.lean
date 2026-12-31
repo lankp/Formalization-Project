@@ -8,7 +8,6 @@ module
 import SchemeTheory.Divisors.ReflexiveStalk.Basic
 import SchemeTheory.Divisors.NormInvertible.Recognition
 import SchemeTheory.Descent.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import SchemeTheory.ConstructionsOfSchemes.Morphism.Twist
 import SchemeTheory.ConstructionsOfSchemes.ModuleHomGlue.Pullback
 import Preliminaries.SitesAndSheaves.Simplicial.AbelianLowerShriek.Exact
@@ -69,8 +68,6 @@ algebraic space, and the direct image along a proper morphism.
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

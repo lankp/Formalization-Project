@@ -38,8 +38,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] etaleModulePullback_additive

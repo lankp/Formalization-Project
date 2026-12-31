@@ -28,7 +28,6 @@ open DCAG.FlatDevissage
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 open DCAG.TensorByBaseModule hiding ringSheaf
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
 
 universe u v
@@ -81,6 +80,24 @@ theorem affineCohomologyPullbackOverBase_hom_apply (hg : IsFlat B S hS D.g.hom)
 variable (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom]
   (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom]
 
+/-- On cohomology, `m ↦ m ⊗ 1` followed by the isomorphism `𝓕 ⊗_A B ≅ g'_* 𝓕'` is the unit of
+`g'^* ⊣ g'_*`. -/
+private theorem map_tensorOneMap_comp_map_inv (hg' : yoneda.relativelyRepresentable D.g'.hom)
+    [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
+    letI hV₀ := isTerminalOfIsIsoChart B S hS D.Y V₀
+    (cohomologyFunctorOverBaseChart B S hS D.f hV₀ i).map (D.tensorOneMap V₀ V₀' hV₀ ≫
+          (D.pushforwardTensorChartIso hg' V₀ V₀' hV₀).hom) ≫
+        (cohomologyFunctorOverBaseChart B S hS D.f hV₀ i).map
+          ((modulePushforwardChartIso B S hS D.g' hg').app D.pulledBack).inv =
+      (cohomologyFunctorOverBaseChart B S hS D.f hV₀ i).map
+        ((modulePullbackAdjunction B S hS D.g').unit.app D.F) := by
+  have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
+  exact ((cohomologyFunctorOverBaseChart B S hS D.f _ i).map_comp _ _).symm.trans
+    (congrArg (cohomologyFunctorOverBaseChart B S hS D.f _ i).map ((Iso.comp_inv_eq _).2
+      (D.tensorOneMap_comp_pushforwardTensorChartIso hg' V₀ V₀'
+        (isTerminalOfIsIsoChart B S hS D.Y V₀))))
+
 /-- The isomorphism `H^i(X, 𝓕) ⊗_A B ≅ H^i(X', 𝓕')` takes `h ⊗ 1` to the pullback of `h`. -/
 theorem affineCohomologyBaseChangeIso_hom_tmul_one
     (hg : IsFlat B S hS D.g.hom) (hqc : IsQuasiCompact B S hS D.f.hom)
@@ -108,34 +125,18 @@ theorem affineCohomologyBaseChangeIso_hom_tmul_one
   have hY : IsAffineSpace B S hS D.Y.1 := isAffineSpace_of_isIso_chart B S hS D.Y V₀
   have hY' : IsAffineSpace B S hS D.Y'.1 := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
   have hg' : yoneda.relativelyRepresentable D.g'.hom := D.relativelyRepresentable_g' hY hY'
-  have hiso : (D.tensorOneMap V₀ V₀' (isTerminalOfIsIsoChart B S hS D.Y V₀) ≫
-        (D.pushforwardTensorChartIso hg' V₀ V₀' (isTerminalOfIsIsoChart B S hS D.Y V₀)).hom) ≫
-      ((modulePushforwardChartIso B S hS D.g' hg').app D.pulledBack).inv =
-      (modulePullbackAdjunction B S hS D.g').unit.app D.F :=
-    (Iso.comp_inv_eq _).2
-      (D.tensorOneMap_comp_pushforwardTensorChartIso hg' V₀ V₀'
-        (isTerminalOfIsIsoChart B S hS D.Y V₀))
   have key := congrArg (fun m ↦ ModuleCat.Hom.hom m
       (h ⊗ₜ[baseChartRing B S hS D.Y V₀] (1 : baseChartRing B S hS D.Y V₀)))
     (D.spanHom_comp_affineCohomologyBaseChangeIso_hom V₀ V₀' hg hqc hqs i)
   refine Eq.trans ?_ (Eq.trans key ?_)
   · exact congrArg (fun z ↦ (D.affineCohomologyBaseChangeIso hg hqc hqs V₀ V₀' i).hom.hom
       (h ⊗ₜ[baseChartRing B S hS D.Y V₀] z)) (one_smul _ _).symm
-  · have hPhi := (((cohomologyFunctorOverBaseChart B S hS D.f
-          (isTerminalOfIsIsoChart B S hS D.Y V₀) i).map_comp
-        (D.tensorOneMap V₀ V₀' (isTerminalOfIsIsoChart B S hS D.Y V₀) ≫
-          (D.pushforwardTensorChartIso hg' V₀ V₀' (isTerminalOfIsIsoChart B S hS D.Y V₀)).hom)
-        ((modulePushforwardChartIso B S hS D.g' hg').app D.pulledBack).inv).symm.trans
-      (congrArg (cohomologyFunctorOverBaseChart B S hS D.f
-        (isTerminalOfIsIsoChart B S hS D.Y V₀) i).map hiso))
-    have hPhih := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hPhi)
+  · have hPhih := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom
+        (D.map_tensorOneMap_comp_map_inv V₀ V₀' hg' i))
       ((TensorProduct.rid (baseChartRing B S hS D.Y V₀)
         (D.affineCohomologyOverBaseChart V₀ i)).toModuleIso.hom.hom
           (h ⊗ₜ[baseChartRing B S hS D.Y V₀] (1 : baseChartRing B S hS D.Y V₀)))
-    have hr : (TensorProduct.rid (baseChartRing B S hS D.Y V₀)
-        (D.affineCohomologyOverBaseChart V₀ i)).toModuleIso.hom.hom
-          (h ⊗ₜ[baseChartRing B S hS D.Y V₀] (1 : baseChartRing B S hS D.Y V₀)) = h :=
-      (TensorProduct.rid_tmul h (1 : baseChartRing B S hS D.Y V₀)).trans (one_smul _ h)
+    have hr := (TensorProduct.rid_tmul h (1 : baseChartRing B S hS D.Y V₀)).trans (one_smul _ h)
     refine Eq.trans (congrArg (fun y ↦ ModuleCat.Hom.hom
         ((baseChartRestrictScalars B S hS D.Y (isTerminalOfIsIsoChart B S hS D.Y V₀)).map
           (D.restrictScalarsSquareIso.hom.app

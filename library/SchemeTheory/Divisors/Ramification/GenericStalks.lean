@@ -73,6 +73,17 @@ theorem functionFieldPullback_germ [Nonempty U] (hη : genericPoint W ∈ U) (b 
     (apply_specializes_genericPoint g hg ζ) b)).trans ?_
   exact Scheme.Hom.germ_stalkMap_apply ..
 
+omit [IsNormal W] [IsLocallyNoetherian W] in
+/-- A point of an affine open whose prime ideal is zero is the generic point. -/
+private theorem eq_genericPoint_of_primeIdealOf_eq_bot {U : W.Opens} (hU : IsAffineOpen U) {x : W}
+    (hx : x ∈ U) (h : (hU.primeIdealOf ⟨x, hx⟩).asIdeal = ⊥) : x = genericPoint W := by
+  have hη : genericPoint W ∈ U := (genericPoint_spec W).mem_open_set_iff U.2 |>.2 ⟨x, trivial, hx⟩
+  have h' : hU.primeIdealOf ⟨x, hx⟩ ⤳ hU.primeIdealOf ⟨_, hη⟩ :=
+    (PrimeSpectrum.le_iff_specializes _ _).1 (h.trans_le bot_le)
+  have := h'.map hU.fromSpec.continuous
+  rw [hU.fromSpec_primeIdealOf, hU.fromSpec_primeIdealOf] at this
+  exact (this.antisymm ((genericPoint_spec W).specializes trivial)).eq
+
 include hU in
 /-- Let `g : V ⟶ W` be finite, `W` integral and `U` affine.  An ideal of functions on $g^{-1}U$
 which is not contained in the prime ideal of a generic point of `V` contains a nonzero function
@@ -83,10 +94,8 @@ theorem exists_ne_zero_app_mem [Nonempty U] (I : Ideal Γ(V, g ⁻¹ᵁ U))
     ∃ b : Γ(W, U), b ≠ 0 ∧ g.app U b ∈ I := by
   by_contra! hI
   let : Algebra Γ(W, U) Γ(V, g ⁻¹ᵁ U) := (g.app U).hom.toAlgebra
-  have hint : Algebra.IsIntegral Γ(W, U) Γ(V, g ⁻¹ᵁ U) := by
-    have := (IsFinite.finite_app (f := g) U hU)
-    have : Module.Finite Γ(W, U) Γ(V, g ⁻¹ᵁ U) := this
-    infer_instance
+  have : Module.Finite Γ(W, U) Γ(V, g ⁻¹ᵁ U) := IsFinite.finite_app (f := g) U hU
+  have : Algebra.IsIntegral Γ(W, U) Γ(V, g ⁻¹ᵁ U) := inferInstance
   obtain ⟨P, hP, hPp, hP0⟩ := Ideal.exists_ideal_over_prime_of_isIntegral (⊥ : Ideal Γ(W, U)) I
     fun b hb ↦ by_contra fun h0 ↦ hI b h0 hb
   let hV := hU.preimage g
@@ -97,18 +106,10 @@ theorem exists_ne_zero_app_mem [Nonempty U] (I : Ideal Γ(V, g ⁻¹ᵁ U))
   have h1 := IsAffineOpen.comap_primeIdealOf_appLE (f := g) U hU _ hV le_rfl hz
   have h2 : hU.primeIdealOf ⟨g z, hz⟩ = ⊥ := by
     rw [← h1, hzP]
-    refine PrimeSpectrum.ext ?_
-    refine Eq.trans ?_ hP0
-    simp [Scheme.Hom.appLE]
-    rfl
-  have h3 : g z = genericPoint W := by
-    have hη : genericPoint W ∈ U := (genericPoint_spec W).mem_open_set_iff U.2 |>.2
-      ⟨g z, trivial, hz⟩
-    have h : hU.primeIdealOf ⟨g z, hz⟩ ⤳ hU.primeIdealOf ⟨_, hη⟩ :=
-      (PrimeSpectrum.le_iff_specializes _ _).1 (h2 ▸ bot_le)
-    have := h.map hU.fromSpec.continuous
-    rw [hU.fromSpec_primeIdealOf, hU.fromSpec_primeIdealOf] at this
-    exact (this.antisymm ((genericPoint_spec W).specializes trivial)).eq
+    exact PrimeSpectrum.ext
+      ((congrArg (fun φ : Γ(W, U) ⟶ Γ(V, g ⁻¹ᵁ U) ↦ Ideal.comap φ.hom P)
+        g.app_eq_appLE.symm).trans hP0)
+  have h3 := eq_genericPoint_of_primeIdealOf_eq_bot hU hz (congrArg PrimeSpectrum.asIdeal h2)
   have h4 : z ∈ genericPoints V := by
     refine (mem_genericPoints_iff_isMax _ _).2 (coheight_eq_zero.1 ?_)
     rw [← coheight_apply_of_isFinite g hg, h3]

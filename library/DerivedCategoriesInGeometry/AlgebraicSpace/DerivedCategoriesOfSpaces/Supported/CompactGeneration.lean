@@ -123,7 +123,7 @@ instance instCommShiftιZ (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X
   (inferInstance : ((quasicoherentDerivedSupportedOn X T).ι ⋙ (QcohDerived B S hS X).ι).CommShift ℤ)
 
 /-- `ιZ` is triangulated, as the composite of the two inclusions. -/
-instance isTriangulated_ιZ (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
+instance instIsTriangulatedΙZ (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
     (ιZ X T).IsTriangulated :=
   (inferInstance : ((quasicoherentDerivedSupportedOn X T).ι ⋙
     (QcohDerived B S hS X).ι).IsTriangulated)

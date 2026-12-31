@@ -8,7 +8,6 @@ module
 
 public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 public import SchemeTheory.Divisors.NormInvertible.Recognition
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.LimitsOfSchemes.CanonicalDescent
 public import SchemeTheory.LimitsOfSchemes.Descend
 public import SchemeTheory.LimitsOfSchemes.PullbackSectionCalculus

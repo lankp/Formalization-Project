@@ -176,8 +176,8 @@ theorem HasRegularCodimension.not_isIso [Nonempty D] (hP : IsCohenMacaulay P)
   have hι : IsLocallyPrincipal ι.ker := fun x ↦ by
     obtain ⟨U, hU, hx, -⟩ := exists_isAffineOpen_mem_and_subset (X := P) (U := ⊤) (x := x) trivial
     refine ⟨⟨U, hU⟩, hx, 0, ?_⟩
-    rw [Scheme.Hom.ker_eq_bot_of_isIso, Submodule.span_zero_singleton]
-    rfl
+    rw [Scheme.Hom.ker_eq_bot_of_isIso, Submodule.span_zero_singleton,
+      Scheme.IdealSheafData.ideal_bot, Pi.bot_apply]
   let x : D := Classical.arbitrary D
   obtain ⟨a, b, ha, -, hab⟩ := exists_stalk_ker_comp_eq hι hj x
   have : RingTheory.Sequence.IsWeaklyRegular (P.presheaf.stalk (ι (j x))) [a, b] :=

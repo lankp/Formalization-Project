@@ -7,7 +7,6 @@ this library needs; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TwistSectionRing
 import all Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TwistSectionRing
 import Preliminaries.Tags.EgaSgaAttribute
@@ -93,8 +92,7 @@ theorem actionOf_assoc
     refine twistActionHom_congr O hO L F (n + m) j ?_
     rw [globalSectionHom_apply, tensorPowerMulHom_apply, globalSectionHom_apply,
       globalSectionHom_apply]
-  rw [hcongr, twistActionHom_assoc]
-  rfl
+  exact hcongr.trans (twistActionHom_assoc ..)
 
 /-- Multiplication by `1` is the isomorphism of equal degrees. -/
 theorem actionOf_one

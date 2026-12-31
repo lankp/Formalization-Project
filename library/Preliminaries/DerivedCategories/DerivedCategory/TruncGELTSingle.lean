@@ -87,7 +87,7 @@ def truncGELTCompHomologyFunctorIso (q : ℤ) :
     TStructure.t.truncGELT q (q + 1) ⋙ homologyFunctor C q ≅ homologyFunctor C q :=
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (truncGECompHomologyFunctorIso q q le_rfl).symm ≪≫
-      truncLTCompHomologyFunctorIso (q + 1) q (by omega)
+      truncLTCompHomologyFunctorIso (q + 1) q (by lia)
 
 /-- The isomorphism `τ^{≥q} τ^{<q+1} X ≅ H^q(X)[-q]`, natural in `X`. -/
 def truncGELTIsoHomologyFunctorCompSingleFunctor (q : ℤ) :
@@ -170,7 +170,7 @@ def truncGELTCompHomologyFunctorIso (q : ℤ) :
     TStructure.t.truncGELT q (q + 1) ⋙ homologyFunctor C q ≅ homologyFunctor C q :=
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (truncGECompHomologyFunctorIso q q le_rfl).symm ≪≫
-      truncLTCompHomologyFunctorIso (q + 1) q (by omega)
+      truncLTCompHomologyFunctorIso (q + 1) q (by lia)
 
 /-- The isomorphism `τ^{≥q} τ^{<q+1} X ≅ H^q(X)[-q]`, natural in `X` in `D⁺(C)`. -/
 def truncGELTIsoHomologyFunctorCompSingleFunctor (q : ℤ) :
@@ -207,12 +207,12 @@ def singleFunctorCompHomologyFunctorShiftIsoOfEq (Φ : Plus A ⥤ Plus B) [Φ.Co
     (p q r : ℤ) (hr : p + q = r) :
     singleFunctor A q ⋙ Φ ⋙ homologyFunctor B r ≅
       singleFunctor A 0 ⋙ Φ ⋙ homologyFunctor B p :=
-  Functor.isoWhiskerRight ((singleFunctors A).shiftIso (-q) q 0 (by omega)).symm
+  Functor.isoWhiskerRight ((singleFunctors A).shiftIso (-q) q 0 (by lia)).symm
       (Φ ⋙ homologyFunctor B r) ≪≫
     Functor.isoWhiskerLeft (singleFunctor A 0)
       (Functor.isoWhiskerRight (Φ.commShiftIso (-q)) (homologyFunctor B r)) ≪≫
       Functor.isoWhiskerLeft (singleFunctor A 0) (Functor.isoWhiskerLeft Φ
-        ((homologyFunctor B 0).shiftIso (-q) r p (by omega)))
+        ((homologyFunctor B 0).shiftIso (-q) r p (by lia)))
 
 /-- The isomorphism `H^{p+q}(Φ(M[-q])) ≅ H^p(Φ(M[0]))`, natural in `M`. -/
 def singleFunctorCompHomologyFunctorShiftIso (Φ : Plus A ⥤ Plus B) [Φ.CommShift ℤ] (p q : ℤ) :

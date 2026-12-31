@@ -67,7 +67,7 @@ Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalars	def	Mod
 Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalars	def	ModuleCat.tensorLeftIsoExtendRestrictScalars	-
 Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalars	def	ModuleCat.tensorLeftIsoExtendRestrictScalarsApp	-
 Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalarsBaseChange	def	ModuleCat.extendScalarsTensorLeftIso	-
-Preliminaries.CommutativeAlgebra.CategoryOfModules.MonoidalExtendScalarsBaseChange	def	ModuleCat.mulLeftHom	-
+Preliminaries.CommutativeAlgebra.CategoryOfModules.MulLeftHom	def	ModuleCat.mulLeftHom	-
 Preliminaries.CommutativeAlgebra.CategoryOfModules.RetractTensor	def	ModuleCat.retractExtendIso	-
 Preliminaries.CommutativeAlgebra.CategoryOfModules.RetractTensor	def	ModuleCat.retractTensorComplexIso	-
 Preliminaries.CommutativeAlgebra.CategoryOfModules.RetractTensor	def	ModuleCat.retractTensorIso	-
@@ -116,7 +116,6 @@ Preliminaries.HomologicalAlgebra.ProjectiveResolution.LeftDerived	def	CategoryTh
 Preliminaries.HomologicalAlgebra.ShortComplex.ModuleCat	def	CategoryTheory.ShortComplex.moduleCatHomologyClass	-
 Preliminaries.HomologicalAlgebra.ShortComplex.ModuleCat	def	HomologicalComplex.moduleCatHomologyClass	-
 Preliminaries.MoreOnAlgebra.DerivedTensorProduct.DerivedTensorTotalComplex	def	CochainComplex.DerivedTensor.derivedTensorToTotalBifunctor	-
-Preliminaries.MoreOnAlgebra.Resolution.AlternatingResolution	def	ModuleCat.mulEnd	-
 Preliminaries.MoreOnAlgebra.Resolution.BarResolution	def	ModuleCat.barProjectiveResolution	-
 Preliminaries.MoreOnAlgebra.Resolution.BarResolution	def	ModuleCat.barResolution	-
 Preliminaries.MoreOnAlgebra.Resolution.BarResolution	def	ModuleCat.barResolutionAugmentation	-

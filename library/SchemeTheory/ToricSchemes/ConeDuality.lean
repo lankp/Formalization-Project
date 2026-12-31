@@ -56,6 +56,17 @@ theorem IsRationalCone.eq_of_dualMonoid_eq {σ τ : PointedCone K (K ⊗[ℤ] Mo
     (hσ : IsRationalCone σ) (hτ : IsRationalCone τ) (h : dualMonoid σ = dualMonoid τ) : σ = τ :=
   SetLike.ext fun v ↦ by rw [hσ.mem_iff, hτ.mem_iff, h]
 
+omit [Module.Free ℤ M] [Module.Finite ℤ M] in
+/-- A point at which the characters of a set are nonnegative is nonnegative on the monoid they
+generate. -/
+private theorem characterPairing_nonneg_of_mem_closure {s : Set M}
+    {v : K ⊗[ℤ] Module.Dual ℤ M} (h : ∀ u ∈ s, 0 ≤ characterPairing K u v) {u : M}
+    (hu : u ∈ AddSubmonoid.closure s) : 0 ≤ characterPairing K u v := by
+  induction hu using AddSubmonoid.closure_induction with
+  | mem u hu => exact h u hu
+  | zero => simp
+  | add x y _ _ hx hy => simpa using add_nonneg hx hy
+
 variable (K) in
 /-- A finitely generated submonoid `S` of a lattice `M` which generates the group `M` and is
 saturated, that is, contains `u` when it contains a positive multiple of `u`, is $σ^∨ ∩ M$ for
@@ -70,14 +81,10 @@ theorem existsUnique_isRationalCone_dualMonoid_eq {S : AddSubmonoid M} (hfg : Ad
   obtain ⟨t, ht⟩ := exists_finset_mem_hull_iff_forall_nonneg K s
   set σ := hull K (ι '' (t : Set (Module.Dual ℤ M))) with hσ
   have hpos {v} (hv : v ∈ σ) {u} (hu : u ∈ AddSubmonoid.closure (s : Set M)) :
-      0 ≤ characterPairing K u v := by
-    induction hu using AddSubmonoid.closure_induction with
-    | mem u hu => exact (ht v).1 hv u hu
-    | zero => simp
-    | add x y _ _ hx hy => simpa using add_nonneg hx hy
+      0 ≤ characterPairing K u v :=
+    characterPairing_nonneg_of_mem_closure ((ht v).1 hv) hu
   have h1 : IsRationalCone σ := by
-    refine ⟨⟨t, rfl⟩, fun v hv hv0 hv' ↦
-      hv0 (ext_characterPairing fun u ↦ ?_)⟩
+    refine ⟨⟨t, rfl⟩, fun v hv hv0 hv' ↦ hv0 (ext_characterPairing fun u ↦ ?_)⟩
     rw [map_zero]
     have hu : u ∈ AddSubgroup.closure (AddSubmonoid.closure (s : Set M) : Set M) :=
       hgen ▸ AddSubgroup.mem_top u

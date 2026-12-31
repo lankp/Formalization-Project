@@ -54,7 +54,6 @@ namespace DCAG.DirectImageLocalization
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {U : BigFppfOver B S hS}
   [IsAffine ((toScheme B S hS).obj U)] {Y : AlgebraicSpaces B S hS}
@@ -176,7 +175,7 @@ theorem tensor_map_pullAffine_smul_id_eq_zero_and_isIso (C : D B S hS Y)
   obtain ⟨k, hk⟩ := exists_iso_tensor_map_pullAffine_smul_id f A
   let := Mates.monoidalD Y
   let := Mates.symmetricD Y
-  have := Perfectness.monoidalPreadditive_monoidalD Y
+  have := Perfectness.instMonoidalPreadditiveMonoidalD Y
   have h₁ : (pullAffine f).map (r • 𝟙 A) ≫ k.inv = k.inv ≫
       ((tensor Y).map ((pullAffine f).map (r • 𝟙 (𝟙_ _)))).app ((pullAffine f).obj A) := by
     rw [Iso.comp_inv_eq, Category.assoc, hk, Iso.inv_hom_id_assoc]
@@ -228,7 +227,7 @@ private theorem conj_add_eq {𝒞 : Type*} [Category 𝒞] [Preadditive 𝒞] {X
 theorem mulNatTrans_add (r s : Γ((toScheme B S hS).obj U, ⊤)) :
     mulNatTrans f (r + s) = mulNatTrans f r + mulNatTrans f s := by
   let := Mates.monoidalD Y
-  have := Perfectness.monoidalPreadditive_monoidalD Y
+  have := Perfectness.instMonoidalPreadditiveMonoidalD Y
   have := additive_smallEtaleDerivedModulePullback B S hS f
   let a (t : Γ((toScheme B S hS).obj U, ⊤)) :
     𝟙_ (DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤))) ⟶ 𝟙_ _ := t • 𝟙 _

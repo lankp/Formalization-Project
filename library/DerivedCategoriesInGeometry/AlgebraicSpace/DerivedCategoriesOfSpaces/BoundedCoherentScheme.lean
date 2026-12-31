@@ -45,8 +45,8 @@ commutative ring `k` when `T` is a scheme over `Spec k`.
 * `DCAG.AlgebraicSpace.dbCoh_schemeAssociated_obj_iff`: an object `E` of `D_qc(T)` is in
   `D^b_coh(T)` if and only if `ε^*E` is in `D^b_coh(h_T)`.
 * `DCAG.AlgebraicSpace.isEquivalenceOn_schemeAssociated`,
-  `DCAG.AlgebraicSpace.isEquivalence_boundedCoherentAssociated`,
-  `DCAG.AlgebraicSpace.isTriangulated_boundedCoherentAssociated`: `ε^*` restricts to an
+  `DCAG.AlgebraicSpace.instIsEquivalenceBoundedCoherentAssociated`,
+  `DCAG.AlgebraicSpace.instIsTriangulatedBoundedCoherentAssociated`: `ε^*` restricts to an
   equivalence `D^b_coh(T) ⥤ D^b_coh(h_T)`, and the restriction is triangulated.
 * `DCAG.AlgebraicSpace.linear_schemeAssociated`,
   `DCAG.AlgebraicSpace.linear_boundedCoherentAssociated`: the two functors are `k`-linear.
@@ -74,7 +74,6 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppfOver B S hS)
 
@@ -190,7 +189,7 @@ def boundedCoherentAssociated : BoundedCoherentDerived ((BigFppfOver.toScheme B 
 
 /-- **`D^b_coh(T) ⥤ D^b_coh(h_T)` is an equivalence**, for a Noetherian scheme `T`
 (`isEquivalenceOn_schemeAssociated`). -/
-instance isEquivalence_boundedCoherentAssociated : (boundedCoherentAssociated T).IsEquivalence :=
+instance instIsEquivalenceBoundedCoherentAssociated : (boundedCoherentAssociated T).IsEquivalence :=
   (isEquivalenceOn_schemeAssociated T).2
 
 /-- The functor `D^b_coh(T) ⥤ D^b_coh(h_T)` commutes with the shifts, as `ε^*` does. -/
@@ -198,7 +197,7 @@ instance instCommShiftBoundedCoherentAssociated : (boundedCoherentAssociated T).
   ObjectProperty.commShiftLift _ _ _
 
 /-- The functor `D^b_coh(T) ⥤ D^b_coh(h_T)` is triangulated, as `ε^*` is. -/
-instance isTriangulated_boundedCoherentAssociated :
+instance instIsTriangulatedBoundedCoherentAssociated :
     (boundedCoherentAssociated T).IsTriangulated :=
   ObjectProperty.isTriangulated_lift _ _ _
 
@@ -214,6 +213,6 @@ theorem linear_boundedCoherentAssociated (k : Type u) [CommRing k] {P : BigFppfO
     AlgebraicGeometry.modulesLinear k (Over.mk ((BigFppfOver.toScheme B S hS).map q ≫ p))
   letI := modulesLinearOver k p (schemeSpaceMap q)
   have := linear_schemeAssociated T k p q
-  ObjectProperty.linear_lift _ _ _ k
+  ObjectProperty.instLinearLift _ _ _ k
 
 end DCAG.AlgebraicSpace

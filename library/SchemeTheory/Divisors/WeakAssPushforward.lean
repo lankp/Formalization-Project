@@ -22,9 +22,8 @@ associated to `f_* F`.
 The source proves this by base changing to `Spec 𝒪_{S, s}`, which makes `s` a closed point, so
 that the complement of `s` in the base is covered by the basic opens of the elements of the
 maximal ideal; flat base change (Tag 02KH) then identifies the stalk of the pushforward after
-the base change. Degree-zero flat base change itself *is* in Mathlib — it is
-`AlgebraicGeometry.isIso_pushoutSection_of_isQuasiSeparated_of_flat_right`, instantiated at the
-top open by `DCAG.AlgebraicGeometry.GlobalSectionsBaseChange.isPushout_appTop` — but its form
+the base change. Degree-zero flat base change itself is Mathlib's
+`AlgebraicGeometry.isIso_pushoutSection_of_isQuasiSeparated_of_flat_right`, but its form
 there needs the open of `X` to be quasi-separated as well as quasi-compact, which `QuasiCompact f`
 alone does not give. So that ingredient is not usable at these hypotheses, and the argument below
 avoids it: the reduction to a closed point is replaced by a direct commutative-algebra statement
@@ -79,8 +78,6 @@ open DCAG.AlgebraicGeometry.PushforwardRegularity
 
 /-- A point `x` is weakly associated to an `𝒪_X`-module `F` if the maximal ideal of `𝒪_{X,x}`
 is weakly associated to the stalk `F_x`. -/
--- No stacks attribute for 056L: that tag is already formalized elsewhere, so this is a
--- duplicate of its definition rather than new content.
 public def IsWeaklyAssociatedPoint {X : Scheme.{u}} (F : X.Modules) (x : X) : Prop :=
   IsWeaklyAssociatedPrime (X.presheaf.stalk x)
     (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x)
@@ -183,6 +180,89 @@ private lemma mem_inf_iInf_of_forall {ι : Type*} [Finite ι] {A : X.Opens} {U :
     {x : X} (hA : x ∈ A) (hU : ∀ i, x ∈ U i) : x ∈ A ⊓ ⨅ i, U i :=
   ⟨hA, by simpa only [SetLike.mem_coe, Opens.coe_iInf, Set.mem_iInter] using hU⟩
 
+private theorem exists_nbhd_germF_eq_zero_aux_aux1 {X S : Scheme} {f : X ⟶ S} {s : S} {V : S.Opens}
+    (hV : IsAffineOpen V) (hsV : s ∈ V) {W : Opens ↥X} (hWle : W ≤ f ⁻¹ᵁ V)
+    {t : (↑Γ(S, V) : Type u)} {n : ℕ} {c : Fin n → (↑Γ(X, W) : Type u)} {g : Fin n →
+      (↑((⇑(CommRingCat.Hom.hom (Scheme.Hom.appLE f V W hWle)) :
+              (↑Γ(S, V) : Type u) → (↑Γ(X, W) : Type u)) ''
+            (↑(hV.primeIdealOf ⟨s, hsV⟩).asIdeal : Set (↑Γ(S, V) : Type u))) :
+        Type u)} (hsum : ∑ i : Fin n, c i • (↑(g i) : (↑Γ(X, W) : Type u)) =
+      (CommRingCat.Hom.hom (Scheme.Hom.appLE f V W hWle) :
+          (↑Γ(S, V) : Type u) → (↑Γ(X, W) : Type u))
+        t) {a : Fin n → (↑Γ(S, V) : Type u)} (hga : ∀ (i : Fin n),
+      (CommRingCat.Hom.hom (Scheme.Hom.appLE f V W hWle) :
+            (↑Γ(S, V) : Type u) → (↑Γ(X, W) : Type u))
+          (a i) =
+        (↑(g i) : (↑Γ(X, W) : Type u))) {N : Fin n → ℕ} :
+    ∃ (M : ℕ),
+      (CommRingCat.Hom.hom (Scheme.Hom.appLE f V W hWle) :
+              (↑Γ(S, V) : Type u) → (↑Γ(X, W) : Type u))
+            t ^
+          M ∈
+        Ideal.span
+          (Set.range fun (i : Fin n) ↦
+            (CommRingCat.Hom.hom (Scheme.Hom.appLE f V W hWle) :
+                  (↑Γ(S, V) : Type u) → (↑Γ(X, W) : Type u))
+                (a i) ^
+              N i) := by
+  refine Ideal.mem_radical_iff.mp ?_
+  have hrep : ∑ i, c i * (f.appLE V W hWle).hom (a i) = (f.appLE V W hWle).hom t := by
+    rw [← hsum]
+    exact Finset.sum_congr rfl fun i _ => by rw [hga i, smul_eq_mul]
+  rw [← hrep]
+  refine Ideal.sum_mem _ fun i _ => Ideal.mul_mem_left _ _ ?_
+  exact Ideal.mem_radical_iff.mpr ⟨N i, Ideal.subset_span ⟨i, rfl⟩⟩
+
+private theorem exists_nbhd_germF_eq_zero_aux_aux2 {X S : Scheme} {f : X ⟶ S} {F : X.Modules}
+    {V : S.Opens} {ξ : Γ(F, f ⁻¹ᵁ V)} {W : Opens ↥X} (hWle : W ≤ f ⁻¹ᵁ V) {t : ↑Γ(S, V)} {n : ℕ}
+    {a : Fin n → ↑Γ(S, V)} {N : Fin n → ℕ} {V' : Fin n → S.Opens}
+    (hann : ∀ (i : Fin n) (y : ↥X) (hy : y ∈ f ⁻¹ᵁ V),
+      f y ∈ V' i → stalkPullback f V y hy (a i ^ N i) • germF F y hy ξ = 0) {y' : ↥X}
+    (hy'W : y' ∈ W) (hy'V : f y' ∈ S.basicOpen t ⊓ ⨅ (i : Fin n), V' i) :
+    ∀ i : Fin n,
+      X.presheaf.germ W y' hy'W ((f.appLE V W hWle).hom (a i) ^ N i)
+      • germF F y' (hWle hy'W) ξ = 0 := by
+  intro i
+  have h4 : f.base y' ∈ V' i :=
+    (show S.basicOpen t ⊓ ⨅ j, V' j ≤ V' i from inf_le_right.trans (iInf_le _ i)) hy'V
+  rw [germ_appLE_pow f hWle (a i) y' hy'W (N i)]
+  exact hann i y' (hWle hy'W) h4
+
+private theorem exists_nbhd_germF_eq_zero_aux_aux3 {X S : Scheme} {f : X ⟶ S} {F : X.Modules}
+    {V : S.Opens} {ξ : Γ(F, f ⁻¹ᵁ V)} {W : Opens ↥X} (hWle : W ≤ f ⁻¹ᵁ V) {t : ↑Γ(S, V)} {n : ℕ}
+    {a : Fin n → ↑Γ(S, V)} {N : Fin n → ℕ} {M : ℕ} {d : Fin n → ↑Γ(X, W)}
+    (hd : ∑ i : Fin n, d i • (CommRingCat.Hom.hom (Scheme.Hom.appLE f V W hWle)) (a i) ^ N i =
+      (CommRingCat.Hom.hom (Scheme.Hom.appLE f V W hWle)) t ^ M) {y' : ↥X} (hy'W : y' ∈ W)
+    (hzero : ∀ i : Fin n,
+      X.presheaf.germ W y' hy'W ((f.appLE V W hWle).hom (a i) ^ N i)
+      • germF F y' (hWle hy'W) ξ = 0) :
+    X.presheaf.germ W y' hy'W ((f.appLE V W hWle).hom t ^ M)
+      • germF F y' (hWle hy'W) ξ = 0 := by
+  rw [← hd, show X.presheaf.germ W y' hy'W
+        (∑ i, d i • ((f.appLE V W hWle).hom (a i) ^ N i))
+      = ∑ i, X.presheaf.germ W y' hy'W (d i • ((f.appLE V W hWle).hom (a i) ^ N i)) from
+    map_sum (X.presheaf.germ W y' hy'W).hom _ Finset.univ, Finset.sum_smul]
+  refine Finset.sum_eq_zero fun i _ => ?_
+  rw [show X.presheaf.germ W y' hy'W (d i • ((f.appLE V W hWle).hom (a i) ^ N i))
+      = X.presheaf.germ W y' hy'W (d i) *
+          X.presheaf.germ W y' hy'W ((f.appLE V W hWle).hom (a i) ^ N i) from
+    map_mul (X.presheaf.germ W y' hy'W).hom _ _, mul_smul, hzero i, smul_zero]
+
+private theorem exists_nbhd_germF_eq_zero_aux_aux4 {X S : Scheme} {f : X ⟶ S} {F : X.Modules}
+    {V : S.Opens} {ξ : Γ(F, f ⁻¹ᵁ V)} {W : Opens ↥X} (hWle : W ≤ f ⁻¹ᵁ V) {t : ↑Γ(S, V)} {n : ℕ}
+    {a : Fin n → ↑Γ(S, V)} {N : Fin n → ℕ} {M : ℕ} {d : Fin n → ↑Γ(X, W)}
+    (hd : ∑ i : Fin n, d i • (CommRingCat.Hom.hom (Scheme.Hom.appLE f V W hWle)) (a i) ^ N i =
+      (CommRingCat.Hom.hom (Scheme.Hom.appLE f V W hWle)) t ^ M) {y' : ↥X} (hy'W : y' ∈ W)
+    (hunit : IsUnit (stalkPullback f V y' (hWle hy'W) t)) (hzero : ∀ i : Fin n,
+      X.presheaf.germ W y' hy'W ((f.appLE V W hWle).hom (a i) ^ N i)
+      • germF F y' (hWle hy'W) ξ = 0) :
+    germF F y' (hWle hy'W) ξ = 0 := by
+  have hkey : X.presheaf.germ W y' hy'W ((f.appLE V W hWle).hom t ^ M)
+      • germF F y' (hWle hy'W) ξ = 0 := exists_nbhd_germF_eq_zero_aux_aux3 hWle hd hy'W hzero
+  -- The invertibility of `t` now forces the germ itself to vanish.
+  rw [germ_appLE_pow f hWle t y' hy'W M, stalkPullback_pow f y' (hWle hy'W) t M] at hkey
+  exact (hunit.pow M).smul_eq_zero.mp hkey
+
 /-- **The local step.** Let `s ∉ range f` lie in an affine open `V`, and let `ξ` be a section
 of `F` over `f⁻¹V` whose germ at every point over a suitable neighbourhood of `s` is killed by
 a power of each element of the prime of `s`. Then around every point of `f⁻¹V` there is an open
@@ -205,14 +285,8 @@ public lemma exists_nbhd_germF_eq_zero_aux {s : S} (hrange : s ∉ Set.range f.b
   choose N V' hsV' hann using fun i : Fin n => H (a i) (hap i)
   -- A power of the pullback of `t` lies in the ideal generated by the relevant powers.
   obtain ⟨M, hM⟩ : ∃ M : ℕ, (f.appLE V W hWle).hom t ^ M ∈
-      Ideal.span (Set.range fun i : Fin n => (f.appLE V W hWle).hom (a i) ^ N i) := by
-    refine Ideal.mem_radical_iff.mp ?_
-    have hrep : ∑ i, c i * (f.appLE V W hWle).hom (a i) = (f.appLE V W hWle).hom t := by
-      rw [← hsum]
-      exact Finset.sum_congr rfl fun i _ => by rw [hga i, smul_eq_mul]
-    rw [← hrep]
-    refine Ideal.sum_mem _ fun i _ => Ideal.mul_mem_left _ _ ?_
-    exact Ideal.mem_radical_iff.mpr ⟨N i, Ideal.subset_span ⟨i, rfl⟩⟩
+      Ideal.span (Set.range fun i : Fin n => (f.appLE V W hWle).hom (a i) ^ N i) :=
+    exists_nbhd_germF_eq_zero_aux_aux1 hV hsV hWle hsum hga
   obtain ⟨d, hd⟩ := (Submodule.mem_span_range_iff_exists_fun Γ(X, W)).mp hM
   refine ⟨W, hyW, hWle, S.basicOpen t ⊓ ⨅ i, V' i,
     mem_inf_iInf_of_forall (mem_basicOpen_of_notMem_primeIdealOf hV hsV t htp) hsV', ?_⟩
@@ -226,27 +300,9 @@ public lemma exists_nbhd_germF_eq_zero_aux {s : S} (hrange : s ∉ Set.range f.b
   -- Each relevant power of a pullback annihilates the germ.
   have hzero : ∀ i : Fin n,
       X.presheaf.germ W y' hy'W ((f.appLE V W hWle).hom (a i) ^ N i)
-        • germF F y' (hWle hy'W) ξ = 0 := by
-    intro i
-    have h4 : f.base y' ∈ V' i :=
-      (show S.basicOpen t ⊓ ⨅ j, V' j ≤ V' i from inf_le_right.trans (iInf_le _ i)) hy'V
-    rw [germ_appLE_pow f hWle (a i) y' hy'W (N i)]
-    exact hann i y' (hWle hy'W) h4
+        • germF F y' (hWle hy'W) ξ = 0 := exists_nbhd_germF_eq_zero_aux_aux2 hWle hann hy'W hy'V
   -- Hence so does the corresponding power of the pullback of `t`.
-  have hkey : X.presheaf.germ W y' hy'W ((f.appLE V W hWle).hom t ^ M)
-      • germF F y' (hWle hy'W) ξ = 0 := by
-    rw [← hd, show X.presheaf.germ W y' hy'W
-          (∑ i, d i • ((f.appLE V W hWle).hom (a i) ^ N i))
-        = ∑ i, X.presheaf.germ W y' hy'W (d i • ((f.appLE V W hWle).hom (a i) ^ N i)) from
-      map_sum (X.presheaf.germ W y' hy'W).hom _ Finset.univ, Finset.sum_smul]
-    refine Finset.sum_eq_zero fun i _ => ?_
-    rw [show X.presheaf.germ W y' hy'W (d i • ((f.appLE V W hWle).hom (a i) ^ N i))
-        = X.presheaf.germ W y' hy'W (d i) *
-            X.presheaf.germ W y' hy'W ((f.appLE V W hWle).hom (a i) ^ N i) from
-      map_mul (X.presheaf.germ W y' hy'W).hom _ _, mul_smul, hzero i, smul_zero]
-  -- The invertibility of `t` now forces the germ itself to vanish.
-  rw [germ_appLE_pow f hWle t y' hy'W M, stalkPullback_pow f y' (hWle hy'W) t M] at hkey
-  exact (hunit.pow M).smul_eq_zero.mp hkey
+  exact exists_nbhd_germF_eq_zero_aux_aux4 hWle hd hy'W hunit hzero
 
 /-- **The quasi-compact assembly.** Under the hypotheses of `exists_nbhd_germF_eq_zero_aux`,
 if `f` is quasi-compact then the germ of `ξ` in the stalk of `f_* F` at `s` vanishes. -/
@@ -279,6 +335,37 @@ public lemma pushforwardGerm_eq_zero_of_notMem_range [QuasiCompact f] {s : S}
   rw [← pushforwardGerm_res f F s hV₀V hsV₀ hpre ξ, hres]
   exact pushforwardGerm_zero f F s _ hsV₀
 
+private theorem not_isWeaklyAssociatedPoint_pushforward_of_not_mem_range_aux1 {X S : Scheme.{u}}
+    {f : X ⟶ S} {F : X.Modules} {s : S}
+    {x : ↑(TopCat.Presheaf.stalk ((Scheme.Modules.pushforward f).obj F).val.presheaf s)}
+    (hmin : IsLocalRing.maximalIdeal ↑(S.presheaf.stalk s) ∈
+      (↑(S.presheaf.stalk s) ∙ x).annihilator.minimalPrimes) :
+    ∀ α ∈ IsLocalRing.maximalIdeal (S.presheaf.stalk s), ∃ k : ℕ, α ^ k • x = 0 := by
+  intro α hα
+  have hrad : α ∈ (Submodule.span (S.presheaf.stalk s) {x}).annihilator.radical := by
+    rw [Ideal.radical_eq_sInf, Submodule.mem_sInf]
+    intro q hq
+    exact hmin.2 ⟨hq.2, hq.1⟩ (IsLocalRing.le_maximalIdeal hq.2.ne_top) hα
+  obtain ⟨k, hk⟩ := Ideal.mem_radical_iff.mp hrad
+  exact ⟨k, (Submodule.mem_annihilator_span_singleton _ _).mp hk⟩
+
+private theorem not_isWeaklyAssociatedPoint_pushforward_of_not_mem_range_aux2 {X S : Scheme.{u}}
+    {f : X ⟶ S} {F : X.Modules} {V : S.Opens} {ξ : ↑Γ(F, f ⁻¹ᵁ V)} {a : ↑Γ(S, V)} {k : ℕ}
+    {V₁ : Opens ↥S} (hpre : f ⁻¹ᵁ V₁ ≤ f ⁻¹ᵁ V)
+    (hres : F.val.map (homOfLE hpre).op ((f.app V (a ^ k)) • ξ) = 0) {z : ↥X} (hz : z ∈ f ⁻¹ᵁ V)
+    (hzV₁ : f z ∈ V₁) :
+    stalkPullback f V z hz (a ^ k) • germF F z hz ξ = 0 := by
+  have hzpre : z ∈ f ⁻¹ᵁ V₁ := hzV₁
+  have h1 : germF F z hz ((f.app V (a ^ k)) • ξ) = 0 :=
+    (germ_resF F hpre ((f.app V (a ^ k)) • ξ) z hzpre).symm.trans
+      ((congrArg (fun w => germF F z hzpre w) hres).trans (germF_zero F z hzpre))
+  have h2 : germF F z hz ((f.app V (a ^ k)) • ξ)
+      = stalkPullback f V z hz (a ^ k) • germF F z hz ξ := by
+    have h3 := germ_smul_appLE f F (le_refl (f ⁻¹ᵁ V)) (a ^ k) ξ z hz
+    rwa [f.appLE_eq_app (U := V)] at h3
+  rw [← h2]
+  exact h1
+
 /-- **Stacks Project, Tag 0AVN.** A point outside the image of a quasi-compact,
 quasi-separated morphism is not weakly associated to the pushforward of a quasi-coherent
 module.
@@ -297,14 +384,8 @@ public theorem not_isWeaklyAssociatedPoint_pushforward_of_not_mem_range
     exact (Submodule.annihilator_eq_top_iff.mpr (Submodule.span_zero_singleton _)).symm
   -- The maximal ideal is the only prime over the annihilator, so every element of it has a
   -- power annihilating `x`.
-  have hpow : ∀ α ∈ IsLocalRing.maximalIdeal (S.presheaf.stalk s), ∃ k : ℕ, α ^ k • x = 0 := by
-    intro α hα
-    have hrad : α ∈ (Submodule.span (S.presheaf.stalk s) {x}).annihilator.radical := by
-      rw [Ideal.radical_eq_sInf, Submodule.mem_sInf]
-      intro q hq
-      exact hmin.2 ⟨hq.2, hq.1⟩ (IsLocalRing.le_maximalIdeal hq.2.ne_top) hα
-    obtain ⟨k, hk⟩ := Ideal.mem_radical_iff.mp hrad
-    exact ⟨k, (Submodule.mem_annihilator_span_singleton _ _).mp hk⟩
+  have hpow : ∀ α ∈ IsLocalRing.maximalIdeal (S.presheaf.stalk s), ∃ k : ℕ, α ^ k • x = 0 :=
+    not_isWeaklyAssociatedPoint_pushforward_of_not_mem_range_aux1 hmin
   -- Represent `x` as the germ of a section over the preimage of an affine open.
   obtain ⟨V, hV, hsV, ξ, hξ⟩ := exists_pushforwardGerm_eq f F s x
   refine hx0 ?_
@@ -323,16 +404,7 @@ public theorem not_isWeaklyAssociatedPoint_pushforward_of_not_mem_range
   have hres : F.val.map (homOfLE hpre).op ((f.app V (a ^ k)) • ξ) = 0 :=
     he.trans (resF_zero F (show f ⁻¹ᵁ V₁ ≤ f ⁻¹ᵁ V from fun _ h => i₂.le h))
   refine ⟨k, V₁, hsV₁, fun z hz hzV₁ => ?_⟩
-  have hzpre : z ∈ f ⁻¹ᵁ V₁ := hzV₁
-  have h1 : germF F z hz ((f.app V (a ^ k)) • ξ) = 0 :=
-    (germ_resF F hpre ((f.app V (a ^ k)) • ξ) z hzpre).symm.trans
-      ((congrArg (fun w => germF F z hzpre w) hres).trans (germF_zero F z hzpre))
-  have h2 : germF F z hz ((f.app V (a ^ k)) • ξ)
-      = stalkPullback f V z hz (a ^ k) • germF F z hz ξ := by
-    have h3 := germ_smul_appLE f F (le_refl (f ⁻¹ᵁ V)) (a ^ k) ξ z hz
-    rwa [f.appLE_eq_app (U := V)] at h3
-  rw [← h2]
-  exact h1
+  exact not_isWeaklyAssociatedPoint_pushforward_of_not_mem_range_aux2 hpre hres hz hzV₁
 
 end DCAG.AlgebraicGeometry.WeakAssPushforward
 

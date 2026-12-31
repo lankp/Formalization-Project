@@ -61,7 +61,6 @@ open DCAG.RelativelyPerfect
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -74,7 +73,7 @@ variable {U U' : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).ob
   {x : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)}
 
 /-- `(R ⧸ x)^~` has quasi-coherent cohomology. -/
-theorem quotientDerived_mem_Dqc (x : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
+theorem dqc_quotientDerived (x : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
     Dqc (space U) (quotientDerived U x) :=
   qcohDerived_representedAffineDerivedAssociated_obj B S hS U _
 
@@ -123,7 +122,7 @@ theorem not_isIso_qcHomPullbackMap_of_sq_eq_zero (hx : x * x = 0)
     {QY : D B S hS (space U') ⥤ (Dqc (space U')).FullSubcategory}
     (adjY : (Dqc (space U')).ι ⊣ QY) :
     ¬ IsIso (qcHomPullbackMap (representedSpaceMap B S hS g₀) adjX adjY
-      ⟨quotientDerived U x, quotientDerived_mem_Dqc x⟩
+      ⟨quotientDerived U x, dqc_quotientDerived x⟩
       ⟨structureDerived (space U), qcohDerived_singleFunctor_structureModule⟩) := by
   intro hiso
   let g := representedSpaceMap B S hS g₀
@@ -131,7 +130,7 @@ theorem not_isIso_qcHomPullbackMap_of_sq_eq_zero (hx : x * x = 0)
   have hO : DplusQc (space U) (structureDerived (space U)) :=
     SheafHomBaseChangeCounterexample.derivedCategoryBPlus_structureDerived U
   have : (Dqc (space U')).IsClosedUnderIsomorphisms :=
-    isClosedUnderIsomorphisms_dqc (space U')
+    instIsClosedUnderIsomorphismsDqc (space U')
   have hY : Dqc (space U') (sheafHomObj ((pull g).obj (quotientDerived U x))
       ((pull g).obj (structureDerived (space U)))) :=
     (Dqc (space U')).prop_of_iso
@@ -140,7 +139,7 @@ theorem not_isIso_qcHomPullbackMap_of_sq_eq_zero (hx : x * x = 0)
       (sheafHomObj_mem_Dqc_of_isPseudoCoherent
         (isPseudoCoherent_smallEtaleDerivedModulePullback g _ hE)
         (SheafHomBaseChangeCounterexample.derivedCategoryBPlus_structureDerived U'))
-  let E : (Dqc (space U)).FullSubcategory := ⟨quotientDerived U x, quotientDerived_mem_Dqc x⟩
+  let E : (Dqc (space U)).FullSubcategory := ⟨quotientDerived U x, dqc_quotientDerived x⟩
   let G : (Dqc (space U)).FullSubcategory :=
     ⟨structureDerived (space U), qcohDerived_singleFunctor_structureModule⟩
   have h1 : IsIso (adjX.counit.app (sheafHomObj E.obj G.obj)) :=
@@ -379,7 +378,7 @@ theorem not_isIso_qcHomPullbackMap_dualNumber
       (Dqc (space (residueFieldObj k hA hk))).FullSubcategory}
     (adjY : (Dqc (space (residueFieldObj k hA hk))).ι ⊣ QY) :
     ¬ IsIso (qcHomPullbackMap (dualNumberClosedPoint k hA hk) adjX adjY
-      ⟨dualNumberResidue k hA, quotientDerived_mem_Dqc _⟩
+      ⟨dualNumberResidue k hA, dqc_quotientDerived _⟩
       ⟨structureDerived (space (baseObject B _ hA)), qcohDerived_singleFunctor_structureModule⟩) :=
   not_isIso_qcHomPullbackMap_of_sq_eq_zero (dualNumberClosedPointObj k hA hk)
     (dualNumberEps_mul_self k hA) (exists_dualNumberEps_mul_eq k hA)

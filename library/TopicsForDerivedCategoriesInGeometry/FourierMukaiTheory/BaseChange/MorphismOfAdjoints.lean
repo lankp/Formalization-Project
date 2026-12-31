@@ -95,7 +95,6 @@ open DCAG.Mates
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -404,13 +403,13 @@ theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat
       mateEquiv (adjQc C.t₁ hC.qc_t₁ hC.qs_t₁) (adjQc C.t₂ hC.qc_t₂ hC.qs_t₂)
         (alphaQc hC hK) = betaQc hC hK :=
   isIso_alphaQc_betaQc_and_mateEquiv_eq hC hK
-    (flatBaseChangeRightQc_of_isFlat C hfl₁ hC.qc_f'₁ hC.qs_f'₁)
+    (isIso_theta_app_sq₂_of_isFlat C hfl₁ hC.qc_f'₁ hC.qs_f'₁)
     (fun E hE ↦ (congrArg IsIso (theta_app_eq_baseChangeMap C.sq₁ C.isPullback₁.flip.w
       E)).mpr (isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _
         C.isPullback₁.flip hC.qc_t₁
         hC.qs_t₁ (Space.TorIndependent.symm B S hS
           (Space.torIndependent_of_isFlat_left C.f'₂ C.t₁ hfl₂)) E hE))
-    (projectionFormulaQc_of C hqc hqs)
+    (isIso_projMap_app_of_isQuasiCompact C hqc hqs)
 
 /-! ### Non-vacuity -/
 
@@ -426,20 +425,20 @@ theorem pushQcqs_constFMCube : PushQcqs (constFMCube (AlgebraicSpaces B S hS) X.
 
 /-- **Lemma 10.2 applies**: the identity cube on a quasi-compact quasi-separated algebraic space,
 at a zero kernel; all hypotheses of `isIso_alphaQc_betaQc_and_mateEquiv_eq` hold
-(`constFMCube_flatBaseChangeRightQc`,
-`constFMCube_flatBaseChangeLeftQc`, `constFMCube_projectionFormulaQc`). -/
+(`isIso_theta_app_sq₂_constFMCube`,
+`isIso_theta_app_sq₁_constFMCube`, `isIso_projMap_app_constFMCube`). -/
 theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_id :
-    IsIso (alphaQc (pushQcqs_constFMCube X) (Dqc_of_isZero (isZero_zeroObj X.obj))) ∧
+    IsIso (alphaQc (pushQcqs_constFMCube X) (dqc_of_isZero (isZero_zeroObj X.obj))) ∧
       IsIso (betaQc (pushQcqs_constFMCube X)
-        (Dqc_of_isZero (isZero_zeroObj X.obj))) ∧
+        (dqc_of_isZero (isZero_zeroObj X.obj))) ∧
       mateEquiv (adjQc _ (pushQcqs_constFMCube X).qc_t₁ (pushQcqs_constFMCube X).qs_t₁)
           (adjQc _ (pushQcqs_constFMCube X).qc_t₂ (pushQcqs_constFMCube X).qs_t₂)
-          (alphaQc (pushQcqs_constFMCube X) (Dqc_of_isZero (isZero_zeroObj X.obj))) =
-        betaQc (pushQcqs_constFMCube X) (Dqc_of_isZero (isZero_zeroObj X.obj)) :=
-  isIso_alphaQc_betaQc_and_mateEquiv_eq (pushQcqs_constFMCube X) (Dqc_of_isZero
+          (alphaQc (pushQcqs_constFMCube X) (dqc_of_isZero (isZero_zeroObj X.obj))) =
+        betaQc (pushQcqs_constFMCube X) (dqc_of_isZero (isZero_zeroObj X.obj)) :=
+  isIso_alphaQc_betaQc_and_mateEquiv_eq (pushQcqs_constFMCube X) (dqc_of_isZero
       (isZero_zeroObj X.obj))
-    (constFMCube_flatBaseChangeRightQc X.obj) (constFMCube_flatBaseChangeLeftQc X.obj)
-    (constFMCube_projectionFormulaQc X.obj)
+    (isIso_theta_app_sq₂_constFMCube X.obj) (isIso_theta_app_sq₁_constFMCube X.obj)
+    (isIso_projMap_app_constFMCube X.obj)
 
 end NonVacuity
 
@@ -454,7 +453,6 @@ open DCAG.Mates
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

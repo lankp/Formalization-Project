@@ -23,7 +23,7 @@ affine case of [Stacks, Tag 01ZR].
 * `DCAG.AlgebraicGeometry.ModuleLimits.exists_isFinitePresentation_pullback_iso_of_isLimit`: the
   case of affine stages.
 *
-  `DCAG.AlgebraicGeometry.ModuleLimits.exists_isFinitePresentation_pullback_iso_of_isLimit_of_isAffine_stage`:
+  `ModuleLimits.exists_isFinitePresentation_pullback_iso_of_isLimit_of_isAffine_stage`:
   the case of one affine stage.
 -/
 

@@ -14,7 +14,6 @@ public import Preliminaries.CommutativeAlgebra.UnitsNormalProper.Hartogs
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
 public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SetTheory.Basic
 public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
 public import SchemeTheory.Divisors.Meromorphic.TorsionSections

@@ -56,6 +56,19 @@ private theorem exists_iso_obj_of_syntomic_of_size_lt (B : BigSyntomicSite.{u})
   have := locallyOfFinitePresentation hf
   ⟨⟨X, (Scheme.size_le_of_locallyOfFiniteType f).trans_lt hY⟩, ⟨Iso.refl _⟩⟩
 
+/-- Refinements `R i` of the pullbacks of `E` to the members of `O` compose to a refinement of
+`E`. -/
+private noncomputable def homOfRefinements {C : Type*} [Category* C] [HasPullbacks C] {S : C}
+    (E : PreZeroHypercover S) (O : PreZeroHypercover S) (R : ∀ i, PreZeroHypercover (O.X i))
+    (φ : ∀ i, (R i).Hom (E.pullback₂ (O.f i))) :
+    PreZeroHypercover.Hom
+      { I₀ := Σ i, (R i).I₀, X k := (R k.1).X k.2, f k := (R k.1).f k.2 ≫ O.f k.1 } E where
+  s₀ k := (φ k.1).s₀ k.2
+  h₀ k := (φ k.1).h₀ k.2 ≫ pullback.fst (E.f ((φ k.1).s₀ k.2)) (O.f k.1)
+  w₀ := fun ⟨i, j⟩ ↦ (Category.assoc _ _ _).trans <|
+    (congrArg ((φ i).h₀ j ≫ ·) pullback.condition).trans <|
+      (Category.assoc _ _ _).symm.trans (congrArg (· ≫ O.f i) ((φ i).w₀ j))
+
 /-- Every syntomic covering of a scheme in a big syntomic site has a refinement by a covering of the
 site. -/
 @[stacks 03X2 "site_refinement"]
@@ -66,17 +79,14 @@ theorem exists_siteCovering_refining
     ∃ 𝒰 : PreZeroHypercover.{u + 1} T,
       B.IsCovering ⟨T, 𝒰⟩ ∧
         Nonempty ((𝒰.map B.inclusion).Hom E) := by
-  classical
   let S := B.inclusion.obj T
   let O : S.AffineOpenCover := S.affineOpenCover
   have hO : IsSyntomicCovering O.cover.toPreZeroHypercover.X O.cover.toPreZeroHypercover.f :=
     isSyntomicCovering_of_mem_zariskiPrecoverage O.cover.mem₀
-  let P (i : O.cover.I₀) := E.pullback₂ (O.cover.f i)
-  have hP (i : O.cover.I₀) : IsSyntomicCovering (P i).X (P i).f :=
-    isSyntomicCovering_pullback E.X E.f (O.cover.f i) hE
-  let (i : O.cover.I₀) : IsAffine (O.cover.X i) := Scheme.isAffine_affineOpenCover S O i
+  have (i : O.cover.I₀) : IsAffine (O.cover.X i) := Scheme.isAffine_affineOpenCover S O i
   choose R φ _ _ _ using fun i : O.cover.I₀ ↦
-    exists_finite_affine_standardSyntomic_refinement (P i) (hP i)
+    exists_finite_affine_standardSyntomic_refinement (E.pullback₂ (O.cover.f i))
+      (isSyntomicCovering_pullback E.X E.f (O.cover.f i) hE)
   let F : PreZeroHypercover.{u} S :=
     { I₀ := Σ i : O.cover.I₀, (R i).cover.I₀
       X k := (R k.1).cover.X k.2
@@ -88,25 +98,15 @@ theorem exists_siteCovering_refining
         (fun i ↦ (R i).cover.toPreZeroHypercover.f) fun i ↦ (R i).isSyntomicCovering
   have hrep : ∀ k, ∃ V : B.category, Nonempty (F.X k ≅ B.inclusion.obj V) := by
     rintro ⟨i, j⟩
-    have : IsAffine ((R i).cover.X j) := by
-      change IsAffine (Spec ((R i).X j))
-      infer_instance
+    have : IsAffine ((R i).cover.X j) := inferInstanceAs (IsAffine (Spec ((R i).X j)))
     exact exists_iso_obj_of_syntomic_of_size_lt B ((R i).cover.f j) ((R i).map_prop j)
       (Scheme.size_lt_of_isOpenImmersion (O.cover.f i) T.2)
-  have hFE : F.Hom E := by
-    refine ⟨fun k ↦ (φ k.1).s₀ k.2,
-      fun k ↦ (φ k.1).h₀ k.2 ≫ pullback.fst (E.f ((φ k.1).s₀ k.2)) (O.cover.f k.1), ?_⟩
-    rintro ⟨i, j⟩
-    have hw : (φ i).h₀ j ≫ pullback.snd (E.f ((φ i).s₀ j)) (O.cover.f i) = (R i).cover.f j :=
-      (φ i).w₀ j
-    change ((φ i).h₀ j ≫ pullback.fst _ _) ≫ E.f ((φ i).s₀ j) = (R i).cover.f j ≫ O.cover.f i
-    exact (Category.assoc _ _ _).trans <| (congrArg ((φ i).h₀ j ≫ ·) pullback.condition).trans <|
-      (Category.assoc _ _ _).symm.trans (congrArg (· ≫ O.cover.f i) hw)
   obtain ⟨𝒰, hcover, htaut⟩ :=
     BigSyntomicSite.exists_isCovering_tautologicallyEquivalent_of_sources_iso B T F hF hrep
   obtain ⟨⟨hF𝒰⟩, ⟨h𝒰F⟩⟩ :=
     CategoryTheory.PreZeroHypercover.nonempty_hom_and_nonempty_hom_of_tautologicallyEquivalent
       F (𝒰.map B.inclusion) htaut
-  exact ⟨𝒰, hcover, ⟨h𝒰F.comp hFE⟩⟩
+  exact ⟨𝒰, hcover, ⟨h𝒰F.comp (homOfRefinements E O.cover.toPreZeroHypercover
+    (fun i ↦ (R i).cover.toPreZeroHypercover) φ)⟩⟩
 
 end AlgebraicGeometry

@@ -47,7 +47,6 @@ open DCAG.BaseChange DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 attribute [local instance 6000] hasInjectiveResolutions_modules
 

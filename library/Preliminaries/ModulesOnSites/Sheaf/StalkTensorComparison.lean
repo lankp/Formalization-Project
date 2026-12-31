@@ -46,10 +46,6 @@ variable {C : Type u} [Category.{v} C] [LocallySmall.{w} C] {J : GrothendieckTop
 
 /-! ### The stalk of a presheaf of modules over the `CommRingCat`-valued stalk -/
 
-/-- The stalk at `Φ` of a presheaf of commutative rings. -/
-noncomputable abbrev commRingFiber : CommRingCat.{w} :=
-  (Φ.presheafFiber (A := CommRingCat.{w})).obj O
-
 /-- The germ map `M(U) →+ M_Φ` of `DCAG.moduleFiber`. -/
 noncomputable def moduleFiberGerm (M : PresheafOfModules.{w} (ringPresheaf O)) (U : C)
     (x : Φ.fiber.obj U) : M.obj (op U) →+ moduleFiber Φ O M :=
@@ -57,7 +53,7 @@ noncomputable def moduleFiberGerm (M : PresheafOfModules.{w} (ringPresheaf O)) (
 
 /-- The germ map `O(U) →+* O_Φ` into the `CommRingCat`-valued stalk. -/
 noncomputable def ringFiberGerm (U : C) (x : Φ.fiber.obj U) :
-    (ringPresheaf O).obj (op U) →+* commRingFiber Φ O :=
+    (ringPresheaf O).obj (op U) →+* ringFiber Φ O :=
   (commRingPresheafFiberIso Φ O).hom.hom.comp (Φ.toPresheafFiber U x (ringPresheaf O)).hom
 
 variable {Φ O}
@@ -129,8 +125,8 @@ variable (A F : PresheafOfModules.{w} (ringPresheaf O))
 
 /-- The germ of a pure tensor with a fixed first factor, as an additive map on the second. -/
 noncomputable def tensorFiberLegAux (X : C) (x : Φ.fiber.obj X) (a : A.obj (op X)) :
-    F.obj (op X) →+ (moduleFiber Φ O A ⊗[commRingFiber Φ O] moduleFiber Φ O F) :=
-  (TensorProduct.mk (commRingFiber Φ O) (moduleFiber Φ O A) (moduleFiber Φ O F)
+    F.obj (op X) →+ (moduleFiber Φ O A ⊗[ringFiber Φ O] moduleFiber Φ O F) :=
+  (TensorProduct.mk (ringFiber Φ O) (moduleFiber Φ O A) (moduleFiber Φ O F)
     (moduleFiberGerm Φ O A X x a)).toAddMonoidHom.comp (moduleFiberGerm Φ O F X x)
 
 /-- `DCAG.tensorFiberLegAux` sends `s` to the tensor product of the germs of `a` and `s`. -/
@@ -144,7 +140,7 @@ lemma tensorFiberLegAux_apply (X : C) (x : Φ.fiber.obj X) (a : A.obj (op X))
 /-- The germ of a pure tensor, as a biadditive map. -/
 noncomputable def tensorFiberLegHom (X : C) (x : Φ.fiber.obj X) :
     A.obj (op X) →+
-      (F.obj (op X) →+ (moduleFiber Φ O A ⊗[commRingFiber Φ O] moduleFiber Φ O F)) :=
+      (F.obj (op X) →+ (moduleFiber Φ O A ⊗[ringFiber Φ O] moduleFiber Φ O F)) :=
   AddMonoidHom.mk' (tensorFiberLegAux A F X x) (fun a a' =>
     AddMonoidHom.ext fun s => by
       rw [AddMonoidHom.add_apply, tensorFiberLegAux_apply, tensorFiberLegAux_apply,
@@ -154,7 +150,7 @@ noncomputable def tensorFiberLegHom (X : C) (x : Φ.fiber.obj X) :
 product over a neighbourhood of `Φ`. -/
 noncomputable def tensorFiberLeg (X : C) (x : Φ.fiber.obj X) :
     (A.obj (op X) ⊗[(ringPresheaf O).obj (op X)] F.obj (op X)) →+
-      (moduleFiber Φ O A ⊗[commRingFiber Φ O] moduleFiber Φ O F) :=
+      (moduleFiber Φ O A ⊗[ringFiber Φ O] moduleFiber Φ O F) :=
   TensorProduct.liftAddHom (tensorFiberLegHom A F X x) (fun r a s => by
     change tensorFiberLegAux A F X x (r • a) s = tensorFiberLegAux A F X x a (r • s)
     rw [tensorFiberLegAux_apply, tensorFiberLegAux_apply, moduleFiberGerm_smul,
@@ -214,9 +210,9 @@ lemma tensorFiberLeg_w {X Y : C} (f : X ⟶ Y) (x : Φ.fiber.obj X) :
 of the stalks. It sends the germ of `x ⊗ y` to the tensor product of the germs. -/
 noncomputable def tensorFiberCompare :
     moduleFiber Φ O (presheafTensorObj A F) →+
-      (moduleFiber Φ O A ⊗[commRingFiber Φ O] moduleFiber Φ O F) :=
+      (moduleFiber Φ O A ⊗[ringFiber Φ O] moduleFiber Φ O F) :=
   (Φ.presheafFiberDesc (P := (presheafTensorObj A F).presheaf)
-    (T := AddCommGrpCat.of (moduleFiber Φ O A ⊗[commRingFiber Φ O] moduleFiber Φ O F))
+    (T := AddCommGrpCat.of (moduleFiber Φ O A ⊗[ringFiber Φ O] moduleFiber Φ O F))
     (fun X x => AddCommGrpCat.ofHom (tensorFiberLeg A F X x))
     (fun _ _ f x => tensorFiberLeg_w A F f x)).hom
 
@@ -230,7 +226,7 @@ lemma tensorFiberCompare_germ_tmul (X : C) (x : Φ.fiber.obj X) (a : A.obj (op X
   DFunLike.congr_fun (congrArg AddCommGrpCat.Hom.hom
     (Φ.toPresheafFiber_presheafFiberDesc
       (P := (presheafTensorObj A F).presheaf)
-      (T := AddCommGrpCat.of (moduleFiber Φ O A ⊗[commRingFiber Φ O] moduleFiber Φ O F))
+      (T := AddCommGrpCat.of (moduleFiber Φ O A ⊗[ringFiber Φ O] moduleFiber Φ O F))
       (fun X x => AddCommGrpCat.ofHom (tensorFiberLeg A F X x))
       (fun _ _ f x => tensorFiberLeg_w A F f x) X x)) (a ⊗ₜ s)
 
@@ -246,7 +242,7 @@ lemma restrAddHom_comp (M : PresheafOfModules.{w} (ringPresheaf O)) {U V W : C} 
 /-- A finite family of elements of the stalks of two presheaves of modules and of the stalk of
 the structure presheaf consists of germs of sections over one common neighbourhood of `Φ`. -/
 lemma exists_germ_families {l k j : ℕ} (m : Fin l → moduleFiber Φ O A)
-    (n : Fin k → moduleFiber Φ O F) (c : Fin j → commRingFiber Φ O) :
+    (n : Fin k → moduleFiber Φ O F) (c : Fin j → ringFiber Φ O) :
     ∃ (X : C) (u : Φ.fiber.obj X) (a : Fin l → A.obj (op X)) (s : Fin k → F.obj (op X))
       (r : Fin j → (ringPresheaf O).obj (op X)),
       (∀ i, moduleFiberGerm Φ O A X u (a i) = m i) ∧
@@ -382,7 +378,7 @@ lemma tensorFiberBack_add_right (x : moduleFiber Φ O A) (y y' : moduleFiber Φ 
     (map_add _ _ _)
 
 /-- `DCAG.tensorFiberBack` is balanced over the stalk of `O`. -/
-lemma tensorFiberBack_smul (c : commRingFiber Φ O) (x : moduleFiber Φ O A)
+lemma tensorFiberBack_smul (c : ringFiber Φ O) (x : moduleFiber Φ O A)
     (y : moduleFiber Φ O F) :
     tensorFiberBack A F (c • x) y = tensorFiberBack A F x (c • y) := by
   obtain ⟨X, u, a, s, r, ha, hs, hr⟩ := exists_germ_families A F (fun _ : Fin 1 => x)
@@ -405,7 +401,7 @@ noncomputable def tensorFiberBackHom :
 
 /-- The inverse of `tensorFiberCompare`. -/
 noncomputable def tensorFiberCompareInv :
-    (moduleFiber Φ O A ⊗[commRingFiber Φ O] moduleFiber Φ O F) →+
+    (moduleFiber Φ O A ⊗[ringFiber Φ O] moduleFiber Φ O F) →+
       moduleFiber Φ O (presheafTensorObj A F) :=
   TensorProduct.liftAddHom (tensorFiberBackHom A F)
     (fun c x y => tensorFiberBack_smul A F c x y)
@@ -444,7 +440,7 @@ lemma tensorFiberCompare_injective :
 /-- The stalk functor on a morphism of presheaves of modules, as a linear map over the stalk of
 the structure presheaf. -/
 noncomputable def moduleFiberMap {M M' : PresheafOfModules.{w} (ringPresheaf O)} (g : M ⟶ M') :
-    moduleFiber Φ O M →ₗ[commRingFiber Φ O] moduleFiber Φ O M' :=
+    moduleFiber Φ O M →ₗ[ringFiber Φ O] moduleFiber Φ O M' :=
   ((ModuleCat.restrictScalars (commRingPresheafFiberIso Φ O).inv.hom).map
     ((presheafModuleFiber Φ (ringPresheaf O)).map g)).hom
 
@@ -487,7 +483,7 @@ lemma tensorFiberCompare_naturality {A' : PresheafOfModules.{w} (ringPresheaf O)
 lemma injective_moduleFiberMap_tensorRight_map
     {A' : PresheafOfModules.{w} (ringPresheaf O)} (g : A ⟶ A')
     (hg : Function.Injective (moduleFiberMap (Φ := Φ) (O := O) g))
-    (hF : Module.Flat (commRingFiber Φ O) (moduleFiber Φ O F)) :
+    (hF : Module.Flat (ringFiber Φ O) (moduleFiber Φ O F)) :
     Function.Injective (moduleFiberMap (Φ := Φ) (O := O) ((presheafTensorRight F).map g)) := by
   intro z z' h
   refine tensorFiberCompare_injective A F ?_
@@ -555,7 +551,7 @@ lemma mono_sheafModuleFiber_map_sheafTensorRight_map (Φ : J.Point.{w})
     {M N : SheafOfModules.{w} (commRingSheafToRingSheaf O)} (f : M ⟶ N) [Mono f] :
     Mono ((sheafModuleFiber Φ (commRingSheafToRingSheaf O)).map
       (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O).flip.obj F).map f)) := by
-  have hflat : Module.Flat (commRingFiber Φ O.obj) (moduleFiber Φ O.obj F.val) := hF
+  have hflat : Module.Flat (ringFiber Φ O.obj) (moduleFiber Φ O.obj F.val) := hF
   have hinj : Function.Injective (moduleFiberMap (Φ := Φ) (O := O.obj)
       ((SheafOfModules.forget (commRingSheafToRingSheaf O)).map f)) :=
     (mono_iff_injective_moduleFiberMap O Φ

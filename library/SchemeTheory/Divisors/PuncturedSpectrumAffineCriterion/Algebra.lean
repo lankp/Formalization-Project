@@ -137,6 +137,67 @@ private theorem exists_primeSpectrum_map_maximalIdeal_le [IsLocalRing A] {C : Ty
   obtain ⟨q, hq⟩ := hmem
   exact ⟨q, Ideal.map_le_iff_le_comap.2 (congrArg PrimeSpectrum.asIdeal hq).ge⟩
 
+private theorem span_singleton_eq_top_of_forall_exists_pow_smul_mem_range_aux1 {A B : Type*}
+    [CommRing A] [CommRing B] [Algebra A B] [IsLocalRing A] [IsNoetherianRing A] {f : A}
+    {T : Submodule A B} (htorQ : ∀ (q : B ⧸ T), ∀ g ∈ maximalIdeal A, ∃ N : ℕ, g ^ N • q = 0)
+    [hfinT : ∀ n : ℕ, Module.Finite A (Submodule.torsionBy A (B ⧸ T) (f ^ n))] :
+    IsArtinian A (Submodule.torsionBy A (B ⧸ T) f) := by
+  classical
+  have hfin := hfinT 1
+  rw [pow_one] at hfin
+  refine isArtinian_of_forall_exists_pow_smul_eq_zero fun g hg x => ?_
+  obtain ⟨N, hN⟩ := htorQ (x : B ⧸ T) g hg
+  exact ⟨N, Subtype.ext (by simpa using hN)⟩
+
+private theorem span_singleton_eq_top_of_forall_exists_pow_smul_mem_range_aux2 {A B : Type*}
+    [CommRing A] [CommRing B] [Algebra A B] [IsNoetherianRing A] {f : A}
+    (hfB : algebraMap A B f ∈ nonZeroDivisors B) {n₀ : ℕ}
+    (hgen : ∀ (b : B), ∃ s ∈ smulMemRange f n₀, ∃ (w : B), b = s + f • w) :
+    let I : Ideal B := Ideal.span {algebraMap A B f}
+    Module.Finite A (B ⧸ I) := by
+  intro I
+  classical
+  rw [Module.finite_def]
+  have htop : (⊤ : Submodule A (B ⧸ I)) =
+      Submodule.map (Ideal.Quotient.mkₐ A I).toLinearMap (smulMemRange (B := B) f n₀) := by
+    refine le_antisymm (fun c _ => ?_) le_top
+    obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective (I := I) c
+    obtain ⟨s, hs, w, rfl⟩ := hgen b
+    refine ⟨s, hs, ?_⟩
+    have hfw : f • w ∈ I := Ideal.mem_span_singleton.2 ⟨w, Algebra.smul_def f w⟩
+    simp only [AlgHom.toLinearMap_apply, Ideal.Quotient.mkₐ_eq_mk]
+    rw [map_add, show (Ideal.Quotient.mk I) (f • w) = 0 from
+      (Ideal.Quotient.eq_zero_iff_mem).2 hfw, add_zero]
+  rw [htop]
+  exact (Module.Finite.iff_fg.1 (finite_smulMemRange hfB n₀)).map _
+
+private theorem span_singleton_eq_top_of_forall_exists_pow_smul_mem_range_aux3 {A B : Type*}
+    [CommRing A] [CommRing B] [Algebra A B] [IsLocalRing A] [IsNoetherianRing A]
+    (hmB : Ideal.map (algebraMap A B) (maximalIdeal A) = ⊤) {f : A} (hfm : f ∈ maximalIdeal A)
+    (hfB : algebraMap A B f ∈ nonZeroDivisors B) :
+    let T := LinearMap.range (Algebra.linearMap A B)
+    (∀ (q : B ⧸ T), ∀ g ∈ maximalIdeal A, ∃ N : ℕ, g ^ N • q = 0) →
+    ∀ [∀ n : ℕ, Module.Finite A (Submodule.torsionBy A (B ⧸ T) (f ^ n))],
+    Ideal.span {(algebraMap A B) f} = ⊤ := by
+  intro T htorQ _
+  classical
+  have hart : IsArtinian A (Submodule.torsionBy A (B ⧸ T) f) :=
+    span_singleton_eq_top_of_forall_exists_pow_smul_mem_range_aux1 htorQ
+  obtain ⟨n₀, hn₀⟩ := exists_forall_eq_add_smul_of_isArtinian_torsionBy f
+    (fun q => htorQ q f hfm) hart
+  -- Hence `B = {b | f^{n₀} b ∈ A} + f B`.
+  have hgen := exists_mem_smulMemRange_add_smul hn₀
+  -- So `B ⧸ fB` is a finite `A`-module.
+  by_contra hne
+  set I : Ideal B := Ideal.span {algebraMap A B f}
+  have : Nontrivial (B ⧸ I) := Ideal.Quotient.nontrivial_iff.mpr hne
+  have hfin : Module.Finite A (B ⧸ I) :=
+    span_singleton_eq_top_of_forall_exists_pow_smul_mem_range_aux2 hfB hgen
+  -- Its spectrum has closed image in `Spec A`, which must contain the closed point.
+  obtain ⟨q, hle⟩ := exists_primeSpectrum_map_maximalIdeal_le (A := A) (C := B ⧸ I)
+  rw [IsScalarTower.algebraMap_eq A B (B ⧸ I), ← Ideal.map_map, hmB, Ideal.map_top] at hle
+  exact q.isPrime.ne_top (top_le_iff.1 hle)
+
 /-- **The algebraic core of the hard implication of Stacks 0BCR.**  Let `A` be a Noetherian local
 ring and `B` an `A`-algebra such that `𝔪 B = B` and such that every element of `B` is carried
 into the image of `A` by a power of each element of `𝔪`.  Then every
@@ -167,37 +228,6 @@ theorem span_singleton_eq_top_of_forall_exists_pow_smul_mem_range
     rw [hT, torsionBy_eq_map_smulMemRange]
     exact Module.Finite.of_fg ((Module.Finite.iff_fg.1 (finite_smulMemRange hfB n)).map _)
   -- The `f`-torsion is moreover Artinian: it is finite and supported at the closed point.
-  have hart : IsArtinian A (Submodule.torsionBy A (B ⧸ T) f) := by
-    have hfin := hfinT 1
-    rw [pow_one] at hfin
-    refine isArtinian_of_forall_exists_pow_smul_eq_zero fun g hg x => ?_
-    obtain ⟨N, hN⟩ := htorQ (x : B ⧸ T) g hg
-    exact ⟨N, Subtype.ext (by simpa using hN)⟩
-  obtain ⟨n₀, hn₀⟩ := exists_forall_eq_add_smul_of_isArtinian_torsionBy f
-    (fun q => htorQ q f hfm) hart
-  -- Hence `B = {b | f^{n₀} b ∈ A} + f B`.
-  have hgen := exists_mem_smulMemRange_add_smul hn₀
-  -- So `B ⧸ fB` is a finite `A`-module.
-  by_contra hne
-  set I : Ideal B := Ideal.span {algebraMap A B f}
-  have : Nontrivial (B ⧸ I) := Ideal.Quotient.nontrivial_iff.mpr hne
-  have hfin : Module.Finite A (B ⧸ I) := by
-    rw [Module.finite_def]
-    have htop : (⊤ : Submodule A (B ⧸ I)) =
-        Submodule.map (Ideal.Quotient.mkₐ A I).toLinearMap (smulMemRange (B := B) f n₀) := by
-      refine le_antisymm (fun c _ => ?_) le_top
-      obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective (I := I) c
-      obtain ⟨s, hs, w, rfl⟩ := hgen b
-      refine ⟨s, hs, ?_⟩
-      have hfw : f • w ∈ I := Ideal.mem_span_singleton.2 ⟨w, Algebra.smul_def f w⟩
-      simp only [AlgHom.toLinearMap_apply, Ideal.Quotient.mkₐ_eq_mk]
-      rw [map_add, show (Ideal.Quotient.mk I) (f • w) = 0 from
-        (Ideal.Quotient.eq_zero_iff_mem).2 hfw, add_zero]
-    rw [htop]
-    exact (Module.Finite.iff_fg.1 (finite_smulMemRange hfB n₀)).map _
-  -- Its spectrum has closed image in `Spec A`, which must contain the closed point.
-  obtain ⟨q, hle⟩ := exists_primeSpectrum_map_maximalIdeal_le (A := A) (C := B ⧸ I)
-  rw [IsScalarTower.algebraMap_eq A B (B ⧸ I), ← Ideal.map_map, hmB, Ideal.map_top] at hle
-  exact q.isPrime.ne_top (top_le_iff.1 hle)
+  exact span_singleton_eq_top_of_forall_exists_pow_smul_mem_range_aux3 hmB hfm hfB htorQ
 
 end DCAG.Divisors

@@ -25,9 +25,8 @@ canonical identification of residue fields, and therefore
 
 * `DCAG.Duality.exists_germ_eq_of_subsingleton` — on a one-point space every element of a stalk
   is the germ of a section over any neighbourhood of the point.
-* `DCAG.Duality.Γgerm_smul_congr_point` and `DCAG.Duality.Γgerm_ne_zero_congr_point` — a
-  relation between germs of global sections, and the nonvanishing of such a germ, transport along
-  an equality of points.
+* `DCAG.Duality.Γgerm_smul_congr_point` — a relation between germs of global sections transports
+  along an equality of points.
 * `DCAG.Duality.exists_hom_unitModule_app_top_eq` — every global section of a module is the
   value at `1` of a morphism out of `𝒪_X`.
 * `DCAG.Duality.exists_smul_unitApp_of_cyclic` and
@@ -213,8 +212,8 @@ theorem smul_eq_of_semilinear {A B : Type u} [CommRing A] [CommRing B] (σ : A �
     (hm : m' = c • m) (hn : n' = d • n) :
     (σ c * v) • n = (v * d) • n := by
   have e1 : (κ m' : N) = (σ c * v) • n := by
-    rw [hm, map_smul, h1, mul_smul]
-    rfl
+    rw [hm, map_smul, h1]
+    exact (mul_smul _ _ _).symm
   have e2 : (κ m' : N) = (v * d) • n := by rw [h2, hn, mul_smul]
   rw [← e1, e2]
 
@@ -321,8 +320,7 @@ theorem kappaHom_unitΓgerm :
       (DCAG.ModuleSkyscraper.modulesStalkFunctor X x).obj (DCAG.Ample.unitModule X)) =
       natIsoUnitScalar g θ x • unitΓgerm X x := by
   refine (unitStalkModuleEquiv X x).injective ?_
-  rw [unitStalkModuleEquiv_smul_unitΓgerm]
-  rfl
+  exact (unitStalkModuleEquiv_smul_unitΓgerm _ _).symm
 
 /-- **The scalar `natIsoUnitScalar g θ x` is a unit.** -/
 theorem isUnit_natIsoUnitScalar : IsUnit (natIsoUnitScalar g θ x) :=
@@ -354,12 +352,8 @@ theorem kappaHom_Γgerm (F : X.Modules) (hF : coherentObjects X F) (s : Γ(F, �
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hev
   rw [hmap] at hev
   rw [hev]
-  change (DCAG.ModuleSkyscraper.modulesStalkFunctor X x).map t
-      ((kappaHom g θ x (DCAG.Ample.unitModule X) (coherentObjects_unitModule X)
-        (unitΓgerm X (g.base x)) :
-      (DCAG.ModuleSkyscraper.modulesStalkFunctor X x).obj (DCAG.Ample.unitModule X))) = _
-  rw [kappaHom_unitΓgerm g θ x, map_smul, hmap]
-  rfl
+  exact (congrArg ((DCAG.ModuleSkyscraper.modulesStalkFunctor X x).map t).hom
+    (kappaHom_unitΓgerm g θ x)).trans ((map_smul _ _ _).trans (congrArg _ (hmap x)))
 
 end NatIso
 

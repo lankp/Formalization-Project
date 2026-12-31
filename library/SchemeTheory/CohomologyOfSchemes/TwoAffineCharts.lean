@@ -78,8 +78,7 @@ private theorem value_comp (i : C →+* C') (j : Spec (.of C) ⟶ W) {U : W.Open
     rw [Category.assoc, ← Scheme.ΓSpecIso_naturality,
       ← Scheme.Hom.appLE_comp_appLE _ _ U ⊤ ⊤ h le_top, Category.assoc]
     rfl
-  rw [e]
-  rfl
+  exact ConcreteCategory.congr_hom e s
 
 /-- On the image of an open immersion the value determines the function, and is arbitrary. -/
 private theorem bijective_value (j : Spec (.of C) ⟶ W) [IsOpenImmersion j] :

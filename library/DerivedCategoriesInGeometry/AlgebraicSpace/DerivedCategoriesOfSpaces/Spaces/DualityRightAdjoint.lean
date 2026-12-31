@@ -58,8 +58,6 @@ universe w w' u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] isGrothendieckAbelian_modules
 
 attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat

@@ -50,8 +50,6 @@ is separated, `g` is affine; in general `g` is separated.
 open CategoryTheory CategoryTheory.Limits
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

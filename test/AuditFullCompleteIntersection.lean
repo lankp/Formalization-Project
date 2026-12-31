@@ -19,7 +19,7 @@ It needs the full AxiomMath build.
 -- [Lan26l] §2.5, §2.6 and Lemma 3.1: the sheaf Ext of bounded coherent complexes, the
 -- local-to-global spectral sequence, the skyscraper sheaf of a closed point
 -- (`SingularityTheory/CompleteIntersection/Defs.lean`):
-#print axioms AlgebraicGeometry.Scheme.stalkStructureMap
+#print axioms AlgebraicGeometry.fieldToStalk
 #print axioms DCAG.CompleteIntersection.skyscraperObj
 -- (`library/Preliminaries/CommutativeAlgebra/CategoryOfModules/ResidueField.lean`):
 #print axioms ModuleCat.extendScalarsQuotientIsoResidueField
@@ -127,8 +127,8 @@ It needs the full AxiomMath build.
 #print axioms AlgebraicGeometry.Scheme.Modules.stalkLinearEquivLocalizedModule
 #print axioms AlgebraicGeometry.Scheme.Modules.stalkIsoExtendScalarsLocalization
 -- (`library/SchemeTheory/Varieties/StalkStructureMap.lean`):
-#print axioms AlgebraicGeometry.Scheme.stalkStructureMap_eq_comp
-#print axioms AlgebraicGeometry.Scheme.stalkStructureMap_apply
+#print axioms AlgebraicGeometry.Scheme.hom_fieldToStalk
+#print axioms AlgebraicGeometry.Scheme.hom_fieldToStalk_apply
 #print axioms AlgebraicGeometry.Scheme.residueFieldAlgebraOfStalkStructureMap
 #print axioms AlgebraicGeometry.Scheme.residueFieldAlgEquivResidueFieldStalk
 -- (`library/Preliminaries/MoreOnAlgebra/Ext/FlatBaseChange.lean`):
@@ -541,7 +541,7 @@ It needs the full AxiomMath build.
 #print axioms DCAG.CompleteIntersection.globalSectionsDerivedSheafExtLinearEquiv_restrict
 -- (`SingularityTheory/CompleteIntersection/SheafExtCocycle.lean`):
 #print axioms DCAG.CompleteIntersection.homComplex
-#print axioms DCAG.CompleteIntersection.restrictComplex
+#print axioms DCAG.Duality.restrictComplex
 #print axioms DCAG.CompleteIntersection.restrictHomComplex
 #print axioms DCAG.CompleteIntersection.derivedSheafHomRestrictModelIso
 #print axioms DCAG.CompleteIntersection.homComplexRestrictMap

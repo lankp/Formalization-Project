@@ -53,27 +53,6 @@ section outright.
   vanish at a point, in the sense that its pullback to the residue-field point is nonzero, is
   nonvanishing there. This is [Stacks, Tag 0H78](https://stacks.math.columbia.edu/tag/0H78)
   together with the previous item.
-* `AlgebraicGeometry.exists_mem_nonvanishingLocus_of_subsingleton`: on a one-point scheme an
-  invertible module has a global section nonvanishing at that point.
-* `AlgebraicGeometry.generatesStalks_of_forall_exists_mem_nonvanishingLocus`: a family of global
-  sections of an invertible module which at every point has a nonvanishing member generates the
-  stalks.
-
-## What is not proved here
-
-The morphism produced here realizes the linear system spanned by the finitely many generating
-sections, and nothing below shows that system to be *complete*: the criterion of
-[Stacks, Tag 0E8S](https://stacks.math.columbia.edu/tag/0E8S), as
-`AlgebraicGeometry.isClosedImmersion_of_surjectsOnDegreeTwo` consumes it, asks the family of
-sections to exhaust `H⁰(X, ℒ)`, because the separating section the degree-two hypothesis
-produces is an arbitrary global section and must itself be pulled back from the target. Closing
-that gap needs the finite-dimensionality of `H⁰(X, ℒ)` of
-[Stacks, Tag 02O6](https://stacks.math.columbia.edu/tag/02O6) — so that a `k`-basis can be taken
-as the generating family — together with the `k`-linearity of the comparison
-`H⁰(𝐏, 𝒪(1)) ⟶ H⁰(X, ℒ)` and of vanishing at a point, neither of which is available at the
-spelling in which the pullback of sections is stated here. So
-`AlgebraicGeometry.isRelativelyVeryAmple_of_surjectsOnDegreeTwo_of_complete` still takes its
-morphism, its twist isomorphism and its completeness hypothesis.
 
 ## References
 

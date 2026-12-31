@@ -19,6 +19,7 @@ public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.Corre
 public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictPushforward
 public import Preliminaries.DerivedCategories.DerivableOfInverts
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
+public import Preliminaries.SheavesOfModules.AffineSymmetricAlgebra.BaseChange
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
 public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.BoundedComplexes
 public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Triangle
@@ -256,17 +257,13 @@ theorem isPseudoCoherentFrom_of_strictlyPerfect_approximation
 
 variable {R : CommRingCat.{u}}
 
-/-- The standard open `D(g)` as an open subscheme of `Spec R`.  An abbreviation that fixes the type.
--/
-abbrev standardOpen (g : R) : (Spec R).Opens := PrimeSpectrum.basicOpen g
-
 /-- The localization map `R ⟶ R_g`, as an abbreviation for the morphism of `CommRingCat`. -/
 abbrev localizationAwayHom (g : R) : R ⟶ CommRingCat.of (Localization.Away g) :=
   CommRingCat.ofHom (algebraMap R (Localization.Away g))
 
 /-- The isomorphism `Spec R_g ≅ D(g)` followed by the inclusion of `D(g)` is `Spec (R ⟶ R_g)`. -/
 theorem basicOpenIsoSpecAway_inv_ι (g : R) :
-    (basicOpenIsoSpecAway g).inv ≫ (standardOpen g).ι =
+    (basicOpenIsoSpecAway g).inv ≫ (AffineBaseChange.specBasicOpen g).ι =
       Spec.map (localizationAwayHom g) := by
   rw [← basicOpenIsoSpecAway_hom_SpecMap g, Iso.inv_hom_id_assoc]
 
@@ -294,17 +291,17 @@ variable (M : CochainComplex (ModuleCat.{u} R) ℤ) (m : ℤ)
 then the localization `M^•_g` is `m`-pseudo-coherent over `R_g`. -/
 theorem isPseudoCoherentFrom_localizationAway_of_approximation (g : R)
     (P : CochainComplex (StrictlyPerfect.OXMod.{u, u}
-      ((Spec R).toRingedSpace.restrict (standardOpen g).isOpenEmbedding)) ℤ)
+      ((Spec R).toRingedSpace.restrict (AffineBaseChange.specBasicOpen g).isOpenEmbedding)) ℤ)
     (hP : StrictlyPerfect.IsStrictlyPerfect P)
     (β : P ⟶ RingedSpace.restrictComplex
-      (X := (Spec R).toRingedSpace) (tildeComplex M) (standardOpen g))
+      (X := (Spec R).toRingedSpace) (tildeComplex M) (AffineBaseChange.specBasicOpen g))
     (hβ : ∀ j : ℤ, m < j → IsIso (HomologicalComplex.homologyMap β j))
     (hβ₀ : Epi (HomologicalComplex.homologyMap β m)) :
     IsPseudoCoherentFrom (DerivedCategory.Q.obj
       (((ModuleCat.extendScalars (localizationAwayHom g).hom).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj M)) m := by
   have hcomp := RingedSpace.restrictComplexIsoRestrictFunctor
-      (standardOpen g) (basicOpenIsoSpecAway g).inv (tildeComplex M) ≪≫
+      (AffineBaseChange.specBasicOpen g) (basicOpenIsoSpecAway g).inv (tildeComplex M) ≪≫
     (NatIso.mapHomologicalComplex
       (Scheme.Modules.restrictFunctorCongr (basicOpenIsoSpecAway_inv_ι g))
       (ComplexShape.up ℤ)).app (tildeComplex M) ≪≫
@@ -325,7 +322,7 @@ theorem exists_basicOpen_isPseudoCoherentFrom_localizationAway
   obtain ⟨_, ⟨_, ⟨g, rfl⟩, rfl⟩, hg, hgU⟩ :=
     PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hxU U.isOpen
   obtain ⟨Q, hQ, β, hβ, hβ₀⟩ := RingedSpace.exists_restricted_approximation
-    (show (standardOpen g) ≤ U from hgU) (tildeComplex M) m P hP α hα hα₀
+    (show (AffineBaseChange.specBasicOpen g) ≤ U from hgU) (tildeComplex M) m P hP α hα hα₀
   exact ⟨g, hg, (isPseudoCoherentFrom_localizationAway_of_approximation M m g Q hQ β hβ hβ₀).of_iso
     (localizationAwayQIso g M).symm⟩
 

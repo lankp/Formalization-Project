@@ -134,8 +134,7 @@ private theorem toSheaf_map_unit_app_eq
     simp only [Category.assoc, ← CategoryTheory.Functor.map_comp, Iso.hom_inv_id_app,
       CategoryTheory.Functor.map_id]
     exact Category.comp_id _
-  rw [← hu', CategoryTheory.Functor.map_comp]
-  rfl
+  exact (congrArg _ hu').symm.trans (CategoryTheory.Functor.map_comp ..)
 
 omit [∀ x : C, (Over.post (X := x) F).IsEquivalence] in
 /-- The comparison on `M`, by the construction of the inverse image of modules. -/

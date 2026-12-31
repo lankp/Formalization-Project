@@ -64,8 +64,6 @@ distinguished squares.
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open CategoryTheory.PushforwardMayerVietoris
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [-instance] DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
   DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
 

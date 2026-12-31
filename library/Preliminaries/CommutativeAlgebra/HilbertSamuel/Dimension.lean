@@ -15,8 +15,6 @@ public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
 public import Preliminaries.CommutativeAlgebra.KrullDimension.Module
 
-@[expose] public section
-
 /-!
 # The Hilbert–Samuel degree of a finite module is the dimension of its support
 
@@ -74,6 +72,8 @@ place of `m ^ k` since neither the primality of `𝔭` nor Noetherianness is use
 
 * [StackProject 00L8](https://stacks.math.columbia.edu/tag/00L8)
 -/
+
+@[expose] public section
 
 @[expose] public section
 

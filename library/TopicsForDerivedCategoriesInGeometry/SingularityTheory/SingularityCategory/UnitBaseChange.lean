@@ -51,7 +51,6 @@ open DCAG.Equivalence
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
@@ -65,7 +64,7 @@ include hfl₁ ht in
 `E` be pseudo-coherent and relatively perfect over `Y₂`, with kernel `E_R` of the right adjoint of
 `Φ_E`.  The transforms with kernels `E_T` and `(E_R)_T` are adjoint on `D_qc` ([GL26, Proposition
 10.5]). -/
-theorem nonempty_adjunction_PhiTQc_baseChange
+theorem nonempty_adjunction_phiTQc_baseChange
     (E : (Dqc (pullback f₁ f₂)).FullSubcategory) (hE : AlgebraicSpace.IsPseudoCoherent _ E.obj)
     (h₂ : IsRelPerfOverSnd f₁ f₂ E.obj)
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
@@ -123,7 +122,7 @@ theorem exists_adjunction_trW_unit_app_iff
   have hC := pushQcqs_setupCube f₁ f₂ t hS' hT hf₁ hf₂
   have hC' := pushQcqs_swapCube_setupCube f₁ f₂ t hS' hT hf₁ hf₂
   let K := properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E
-  obtain ⟨adj'⟩ := nonempty_adjunction_PhiTQc_baseChange f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ E hE h₂ adjZ
+  obtain ⟨adj'⟩ := nonempty_adjunction_phiTQc_baseChange f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ E hE h₂ adjZ
   refine ⟨PhiTQc hC E.property, PhiTQc hC' K.property,
     Functor.isoWhiskerRight (phiTQcIso hC E.property) _ ≪≫ fibreTransformDqcIso f₁ f₂ t _ _ E,
     swapPhiTQcCompιIso hC' K.property, adj', ?_⟩

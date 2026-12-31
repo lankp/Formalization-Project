@@ -6,6 +6,7 @@ Changed by Pat Lank: revised to the conventions of this library; names, docstrin
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.DerivedTensor.RightTExactness
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedBidual
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedEvaluation
 public import Preliminaries.CohomologyOnSites.InternalHom.EvaluationRestriction
@@ -224,7 +225,7 @@ theorem isIso_derivedBidual_iff
       (T.tensor.map (derivedStructureSheafHomIso X (derivedStructureSheaf X)).inv) K
   exact (isIso_comp_left_iff
       (DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.leftUnitIso X
-        (derivedTensorProductDatumOfSite X T) K).inv _).trans
+        T.toRingedSiteDerivedTensorProduct K).inv _).trans
     (isIso_comp_left_iff
       ((T.tensor.map (derivedStructureSheafHomIso X (derivedStructureSheaf X)).inv).app K) _)
 

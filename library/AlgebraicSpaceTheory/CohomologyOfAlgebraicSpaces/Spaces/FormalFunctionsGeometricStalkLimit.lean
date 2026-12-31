@@ -34,8 +34,6 @@ theorem to an affine base.
 open CategoryTheory CategoryTheory.Limits IsLocalRing
 open DCAG.AdicTowerComparison DCAG.IntertwinedFiltration
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace DCAG.AdicTowerComparison

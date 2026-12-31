@@ -74,7 +74,6 @@ open DCAG.BaseChange
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -126,7 +125,7 @@ theorem isIso_of_isIso_pull_pair (hi : IsFlatHom i)
     {E F : D B S hS W} (φ : E ⟶ F) (hE : Dqc W E) (hF : Dqc W F)
     (h₁ : IsIso ((pull i).map φ)) (h₂ : IsIso ((pull j).map φ)) : IsIso φ := by
   obtain ⟨G, g, δ, hT⟩ := distinguished_cocone_triangle φ
-  have : (Dqc W).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc W
+  have : (Dqc W).IsClosedUnderIsomorphisms := AlgebraicSpace.instIsClosedUnderIsomorphismsDqc W
   have hG : Dqc W G := (Dqc W).ext_of_isTriangulatedClosed₃ _ hT hE hF
   have z₁ : IsZero ((pull i).obj G) :=
     (Triangle.isZero₃_iff_isIso₁ _ ((pull i).map_distinguished _ hT)).2 h₁
@@ -200,7 +199,7 @@ theorem isIso_unitPair_of_clopen_pair [Mono i] [Mono j] (hi : IsFlatHom i)
       (fun y x h ↦ hdisj x y h.symm) _ hGi
   have e₁ := isIso_map_unitPair (pullPushAdj i) (pullPushAdj j) G z₁
   have e₂ := isIso_map_unitPair_right (pullPushAdj i) (pullPushAdj j) G z₂
-  have : (Dqc W).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc W
+  have : (Dqc W).IsClosedUnderIsomorphisms := AlgebraicSpace.instIsClosedUnderIsomorphismsDqc W
   have hT : Dqc W ((push i).obj ((pull i).obj G) ⊞ (push j).obj ((pull j).obj G)) :=
     (Dqc W).prop_of_iso (biprod.isoProd _ _).symm
       ((Dqc W).prop_prod _ _ (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S
@@ -224,7 +223,7 @@ theorem exists_section_unit_of_clopen_pair [Mono i] [Mono j] (hi : IsFlatHom i)
     ∃ τ : (push i).obj ((pull i).obj G) ⟶ G, τ ≫ (pullPushAdj i).unit.app G = 𝟙 _ := by
   have := delta_pull i
   have := delta_pull j
-  have : (Dqc W).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc W
+  have : (Dqc W).IsClosedUnderIsomorphisms := AlgebraicSpace.instIsClosedUnderIsomorphismsDqc W
   have hGi : Dqc U ((pull i).obj G) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS i G hG
   have hP : Dqc W ((push i).obj ((pull i).obj G)) :=

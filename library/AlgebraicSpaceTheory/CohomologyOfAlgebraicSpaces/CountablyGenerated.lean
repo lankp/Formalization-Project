@@ -181,8 +181,6 @@ theorem exists_monotone_isCoherent_forall_le_imp_eq_top
 
 section WeakSerre
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 /-- A quasi-coherent submodule of a countably generated module on a locally Noetherian algebraic
 space is countably generated. -/
 theorem IsCountablyGenerated.of_mono

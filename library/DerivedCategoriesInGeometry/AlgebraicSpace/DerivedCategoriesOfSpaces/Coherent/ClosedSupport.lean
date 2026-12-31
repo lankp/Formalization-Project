@@ -68,7 +68,6 @@ namespace DCAG.AlgebraicSpace
 open DCAG.BaseChange
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -173,7 +172,7 @@ end Devissage
 theorem nonempty_map_push_dbCoh {Z X : AlgebraicSpaces B S hS} (i : Z ⟶ X) :
     ((DbCoh Z).map (push i)).Nonempty :=
   ObjectProperty.nonempty_of_prop
-    ((DbCoh Z).prop_map_obj (push i) (DbCoh_of_isZero (isZero_zero _)))
+    ((DbCoh Z).prop_map_obj (push i) (dbCoh_of_isZero (isZero_zero _)))
 
 /-- A coherent module on a Noetherian algebraic space $X$ that is annihilated by the ideal of a
 closed immersion $i \colon Z \to X$, placed in degree zero, is finitely built from

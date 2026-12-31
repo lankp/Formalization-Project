@@ -267,6 +267,30 @@ local instance {C : Type u} [Category.{v} C] (J : GrothendieckTopology C) (U : C
     PreservesFiniteLimits ((sheafSections J Ab.{s}).obj (op U)) :=
   preservesFiniteLimits_of_natIso (sheafSectionsNatIsoEvaluation J Ab.{s}).symm
 
+section GlobalSections
+
+variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C) [HasSheafify J Ab.{max u s}]
+
+/-- The constant sheaf on `ℤ` corepresents the global sections of abelian sheaves. -/
+def globalSectionsRepresentation :
+    Sheaf.Γ J Ab.{max u s} ≅ preadditiveCoyoneda.obj
+      (op ((constantSheaf J Ab.{max u s}).obj (AddCommGrpCat.of (ULift.{max u s} ℤ)))) := by
+  refine (NatIso.ofComponents (fun F ↦
+    (((constantSheafΓAdj J Ab.{max u s}).homAddEquiv
+      (AddCommGrpCat.of (ULift.{max u s} ℤ)) F).trans
+      (AddCommGrpCat.uliftZMultiplesAddEquiv _)).toAddCommGrpIso) ?_).symm
+  intro F G map
+  ext element
+  change ((constantSheaf J Ab.{max u s}).obj (AddCommGrpCat.of (ULift.{max u s} ℤ)) ⟶ F)
+    at element
+  change ((constantSheafΓAdj J Ab.{max u s}).homEquiv _ G (element ≫ map)) (ULift.up (1 : ℤ)) =
+    ((Sheaf.Γ J Ab.{max u s}).map map)
+      (((constantSheafΓAdj J Ab.{max u s}).homEquiv _ F element) (ULift.up (1 : ℤ)))
+  exact ConcreteCategory.congr_hom
+    (Adjunction.homEquiv_naturality_right _ element map) (ULift.up (1 : ℤ))
+
+end GlobalSections
+
 section SiteTensor
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
@@ -383,26 +407,6 @@ def tensorSheafHomIso (R : Sheaf J RingCat.{r})
     exact tensorSheafHom_naturality_aux J R P map element
 
 end SiteTensor
-
-universe w in
-/-- The constant sheaf on `ℤ` corepresents the global sections of abelian sheaves. -/
-def globalSectionsRepresentation {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-    [HasSheafify J Ab.{max u w}] :
-    Sheaf.Γ J Ab.{max u w} ≅ preadditiveCoyoneda.obj
-      (op ((constantSheaf J Ab.{max u w}).obj (AddCommGrpCat.of (ULift.{max u w} ℤ)))) := by
-  refine (NatIso.ofComponents (fun F ↦
-    (((constantSheafΓAdj J Ab.{max u w}).homAddEquiv
-      (AddCommGrpCat.of (ULift.{max u w} ℤ)) F).trans
-      (AddCommGrpCat.uliftZMultiplesAddEquiv _)).toAddCommGrpIso) ?_).symm
-  intro F G map
-  ext element
-  change ((constantSheaf J Ab.{max u w}).obj (AddCommGrpCat.of (ULift.{max u w} ℤ)) ⟶ F)
-    at element
-  change ((constantSheafΓAdj J Ab.{max u w}).homEquiv _ G (element ≫ map)) (ULift.up (1 : ℤ)) =
-    ((Sheaf.Γ J Ab.{max u w}).map map)
-      (((constantSheafΓAdj J Ab.{max u w}).homEquiv _ F element) (ULift.up (1 : ℤ)))
-  exact ConcreteCategory.congr_hom
-    (Adjunction.homEquiv_naturality_right _ element map) (ULift.up (1 : ℤ))
 
 section SiteGlobal
 

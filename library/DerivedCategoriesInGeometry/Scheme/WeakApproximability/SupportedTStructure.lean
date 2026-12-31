@@ -69,7 +69,7 @@ noncomputable section
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- The standard `t`-structure of `D(A)` induces a `t`-structure on `D_{V(I)}(A)`. -/
-instance hasInducedTStructure_derivedPowerTorsionProperty
+instance instHasInducedTStructureDerivedPowerTorsionProperty
     (A : Type u) [CommRing A] (I : Ideal A) (hI : I.FG) :
     (Dualizing.derivedPowerTorsionProperty.{u, u} A I hI).HasInducedTStructure
       (DerivedCategory.TStructure.t) := by

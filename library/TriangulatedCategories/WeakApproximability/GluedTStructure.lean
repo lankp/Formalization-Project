@@ -112,15 +112,15 @@ lemma exists_glued_triangle (A : D) :
   obtain ⟨X, x, _, hX⟩ := distinguished_cocone_triangle₁ (R.iStarAdj.homEquiv _ _ q')
   obtain ⟨eX⟩ := nonempty_obj_iso_of_adjunct R.iStarAdj hTZ hX
   have hjX : IsIso (R.jStar.map x) :=
-    (Triangle.isZero₃_iff_isIso₁ _ (R.jStar.map_distinguished _ hX)).1 (R.jStar_iLower_isZero Z₁)
+    (Triangle.isZero₃_iff_isIso₁ _ (R.jStar.map_distinguished _ hX)).1 (R.isZero_jStar_iLower Z₁)
   -- `X → A → B`, and the octahedron `i_* τ^{≥1} i^*Y → B → j_* τ^{≥1} j^*A`
   obtain ⟨B, _, _, hB⟩ := distinguished_cocone_triangle (x ≫ y)
   let O := someOctahedron rfl hX hY hB
   have hjB : IsIso (R.jStar.map O.m₃) :=
-    (Triangle.isZero₁_iff_isIso₂ _ (R.jStar.map_distinguished _ O.mem)).1 (R.jStar_iLower_isZero Z₁)
+    (Triangle.isZero₁_iff_isIso₂ _ (R.jStar.map_distinguished _ O.mem)).1 (R.isZero_jStar_iLower Z₁)
   have hiB : IsIso (R.iShriek.map O.m₁) :=
     (Triangle.isZero₃_iff_isIso₁ _ (R.iShriek.map_distinguished _ O.mem)).1
-      (R.iShriek_jUpper_isZero U₁)
+      (R.isZero_iShriek_jUpper U₁)
   exact ⟨X, B, gluedLe_iff.mpr ⟨(tZ.le 0).prop_of_iso eX.symm hZ₀,
       (tU.le 0).prop_of_iso (eY.symm ≪≫ (asIso (R.jStar.map x)).symm) hU₀⟩,
     ⟨(tZ.ge 1).prop_of_iso (asIso (R.iLowerAdj.unit.app Z₁) ≪≫ asIso (R.iShriek.map O.m₁)) hZ₁,

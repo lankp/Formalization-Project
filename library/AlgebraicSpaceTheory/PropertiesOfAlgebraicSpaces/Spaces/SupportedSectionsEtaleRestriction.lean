@@ -14,7 +14,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 public import Mathlib.CategoryTheory.Abelian.ShortExact
 public import Mathlib.Topology.Sheaves.Abelian
 public import Preliminaries.ModulesOnSites.Sheaf.ToposInverseImageExact
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeExtension
 
 /-!

@@ -24,8 +24,6 @@ public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsInitialForge
 
 open CategoryTheory CategoryTheory.Limits Opposite DCAG.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

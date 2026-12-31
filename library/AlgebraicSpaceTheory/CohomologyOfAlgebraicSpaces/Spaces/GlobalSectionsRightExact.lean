@@ -44,8 +44,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 /-- A morphism of modules that is surjective on the sections over every affine étale chart is an
 epimorphism. -/
 theorem epi_of_surjective_val_app_of_isAffine {X : AlgebraicSpaces B S hS}

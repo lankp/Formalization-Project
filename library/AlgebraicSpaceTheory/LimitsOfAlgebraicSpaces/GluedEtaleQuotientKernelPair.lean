@@ -118,8 +118,7 @@ theorem isEtaleCovering_kernelPair
   have hsq := AlgebraicSpaces.isPullback_fiberProduct B (⊤_ Scheme.{u}) B.contains_terminal i'
     (r₁ ≫ v')
   refine ⟨isAlgebraicSpace_pullback B (⊤_ Scheme.{u}) B.contains_terminal f f h.isAlgebraicSpace
-      h.isAlgebraicSpace hX,
-    ?_, ?_, ?_⟩
+      h.isAlgebraicSpace hX, ?_, ?_, ?_⟩
   · rintro (_ | _)
     · exact h.isAlgebraicSpace
     · exact T'.property
@@ -133,10 +132,8 @@ theorem isEtaleCovering_kernelPair
         (presheaf_etale_of_isOpenImmersion B (⊤_ Scheme.{u}) B.contains_terminal
         (isOpenImmersion_of_isPullback B (⊤_ Scheme.{u}) B.contains_terminal hsq
           h.isOpenSubspace.2))
-  · refine Set.eq_univ_iff_forall.mpr fun x ↦ ?_
-    obtain hx | hx := kernelPair_points_mem_range_diagonal_or_open B hX U f h x
-    · exact Set.mem_iUnion.mpr ⟨false, hx⟩
-    · exact Set.mem_iUnion.mpr ⟨true, hx⟩
+  · exact Set.eq_univ_iff_forall.mpr fun x ↦ Set.mem_iUnion.mpr
+      ((kernelPair_points_mem_range_diagonal_or_open B hX U f h x).elim (⟨false, ·⟩) (⟨true, ·⟩))
 
 variable {B : BigFppfSite.{u}}
   {X : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u}
@@ -239,8 +236,7 @@ theorem exists_comp_tgt_eq_and_comp_src_eq :
         (by rw [Category.assoc, Category.assoc, hg₁, hg₁, pullback.condition_assoc])
   have hV := h.isAlgebraicSpace.isSheaf
   exact ⟨ψ, hom_ext_of_isFppfCovering B (⊤_ Scheme.{u}) B.contains_terminal Xc cov hcov hV
-    fun b ↦ by
-      rw [reassoc_of% (hψ b), hg₁],
+    fun b ↦ by rw [reassoc_of% (hψ b), hg₁],
     hom_ext_of_isFppfCovering B (⊤_ Scheme.{u}) B.contains_terminal Xc cov hcov hV fun b ↦ by
       rw [reassoc_of% (hψ b), hg₂]⟩
 

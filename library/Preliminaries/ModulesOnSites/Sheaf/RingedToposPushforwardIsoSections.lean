@@ -35,8 +35,7 @@ lemma moduleSheafFunctor_map_toModulesPushforwardIso_hom_app_eq_id (f : RingedTo
     (Sheaf.moduleSheafFunctor (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).map
         (f.toModulesPushforwardIso.hom.app F) =
       𝟙 (f.toToposHom.pushforward.obj
-        (Sheaf.moduleSheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.O) F)) := by
-  rw [moduleSheafFunctor_map_toModulesPushforwardIso_hom_app]
-  rfl
+        (Sheaf.moduleSheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.O) F)) :=
+  moduleSheafFunctor_map_toModulesPushforwardIso_hom_app ..
 
 end AlgebraicGeometry.RingedToposHom

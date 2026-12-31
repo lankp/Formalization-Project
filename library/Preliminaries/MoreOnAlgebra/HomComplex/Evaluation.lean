@@ -123,6 +123,41 @@ theorem chainEvaluation_isIso_of_bounded (K J I : CochainComplex (ModuleCat.{u} 
   exact isIso_ihomEvaluation (N := N) (LeftDual.tensorHomAdjunction J)
     (LeftDual.tensorHomAdjunction K) (LeftDual.tensorHomAdjunction (HomComplexR R K J)) I
 
+private theorem chainEvaluation_isIso_of_boundedAbove_boundedBelow_aux {R : Type u} [CommRing R]
+    {K J I : CochainComplex (ModuleCat.{u} R) ℤ} [∀ (i : ℤ), Module.Finite R ↑(K.X i)]
+    [∀ (i : ℤ), Module.Projective R ↑(K.X i)] (a b d : ℤ) [K.IsStrictlyLE b] [J.IsStrictlyGE a]
+    [I.IsStrictlyLE d] {n : ℤ} :
+    IsIso ((chainEvaluation K J I).f n) := by
+  obtain ⟨K', i, _, _, _, _, hi⟩ := exists_boundedBelow_truncation K (a + n - d) b
+  have := chainEvaluation_isIso_of_bounded K' J I (a + n - d) b
+  have hI (q : ℤ) (hq : d < q) : IsZero (I.X q) := I.isZero_of_isStrictlyLE d q hq
+  have h₁ : IsIso ((precomp R _ _ I (precomp R K' K J i)).f n) :=
+    isIso_precomp_f _ n fun p q hpq ↦ by
+      by_cases hq : d < q
+      · exact .inr (hI q hq)
+      · exact .inl (isIso_precomp_f i p fun r s hrs ↦ by
+          by_cases hs : s < a
+          · exact .inr (J.isZero_of_isStrictlyGE a s hs)
+          · exact .inl (hi r (by lia)))
+  have h₂ : IsIso ((HomComplexR R J I ◁ i).f n) := by
+    rw [← id_tensorHom]
+    refine isIso_tensorHom_f _ _ n fun p q hpq ↦ ?_
+    by_cases hp : p ≤ d - a
+    · have := hi q (by lia)
+      rw [HomologicalComplex.id_f]
+      infer_instance
+    · have h0 : IsZero ((HomComplexR R J I).X p) := by
+        refine @ModuleCat.isZero_of_subsingleton _ _ _
+          ⟨fun z w ↦ Cochain.ext _ _ fun r s hrs ↦ ?_⟩
+        by_cases hr : r < a
+        · exact (J.isZero_of_isStrictlyGE a r hr).eq_of_src _ _
+        · exact (hI s (by lia)).eq_of_tgt _ _
+      exact ⟨0, ((tensorRight _).map_isZero h0).eq_of_src _ _,
+        ((tensorRight _).map_isZero h0).eq_of_src _ _⟩
+  have h := congr(($(chainEvaluation_naturality i J I)).f n)
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f] at h
+  exact IsIso.of_isIso_fac_left h
+
 /-- The evaluation map is an isomorphism if `K` is a bounded above complex of finite projective
 modules, `J` is bounded below, and `I` is bounded above. -/
 theorem chainEvaluation_isIso_of_boundedAbove_boundedBelow
@@ -130,36 +165,8 @@ theorem chainEvaluation_isIso_of_boundedAbove_boundedBelow
     [∀ i, Module.Projective R (K.X i)] (a b d : ℤ) [K.IsStrictlyLE b] [J.IsStrictlyGE a]
     [I.IsStrictlyLE d] : IsIso (chainEvaluation K J I) := by
   -- in degree `n` only the degrees of `K` from `a + n - d` on count
-  have (n : ℤ) : IsIso ((chainEvaluation K J I).f n) := by
-    obtain ⟨K', i, _, _, _, _, hi⟩ := exists_boundedBelow_truncation K (a + n - d) b
-    have := chainEvaluation_isIso_of_bounded K' J I (a + n - d) b
-    have hI (q : ℤ) (hq : d < q) : IsZero (I.X q) := I.isZero_of_isStrictlyLE d q hq
-    have h₁ : IsIso ((precomp R _ _ I (precomp R K' K J i)).f n) :=
-      isIso_precomp_f _ n fun p q hpq ↦ by
-        by_cases hq : d < q
-        · exact .inr (hI q hq)
-        · exact .inl (isIso_precomp_f i p fun r s hrs ↦ by
-            by_cases hs : s < a
-            · exact .inr (J.isZero_of_isStrictlyGE a s hs)
-            · exact .inl (hi r (by lia)))
-    have h₂ : IsIso ((HomComplexR R J I ◁ i).f n) := by
-      rw [← id_tensorHom]
-      refine isIso_tensorHom_f _ _ n fun p q hpq ↦ ?_
-      by_cases hp : p ≤ d - a
-      · have := hi q (by lia)
-        rw [HomologicalComplex.id_f]
-        infer_instance
-      · have h0 : IsZero ((HomComplexR R J I).X p) := by
-          refine @ModuleCat.isZero_of_subsingleton _ _ _
-            ⟨fun z w ↦ Cochain.ext _ _ fun r s hrs ↦ ?_⟩
-          by_cases hr : r < a
-          · exact (J.isZero_of_isStrictlyGE a r hr).eq_of_src _ _
-          · exact (hI s (by lia)).eq_of_tgt _ _
-        exact ⟨0, ((tensorRight _).map_isZero h0).eq_of_src _ _,
-          ((tensorRight _).map_isZero h0).eq_of_src _ _⟩
-    have h := congr(($(chainEvaluation_naturality i J I)).f n)
-    rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f] at h
-    exact IsIso.of_isIso_fac_left h
+  have (n : ℤ) : IsIso ((chainEvaluation K J I).f n) :=
+    chainEvaluation_isIso_of_boundedAbove_boundedBelow_aux a b d
   exact HomologicalComplex.Hom.isIso_of_components _
 
 end DCAG.HomComplex

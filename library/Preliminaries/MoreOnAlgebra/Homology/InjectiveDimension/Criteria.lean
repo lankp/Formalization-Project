@@ -204,7 +204,7 @@ private lemma exists_lift_cokernel_cycles (I : CochainComplex C ℤ) [I.IsKInjec
       I.d_comp_d, comp_zero]
   obtain ⟨g, hg⟩ := exists_eq_comp_d_of_single_hom_eq_zero I N (b + 1) h
     (f ≫ c) (by rw [Category.assoc, hd, comp_zero])
-  have hbb : b + 1 - 1 = b := by omega
+  have hbb : b + 1 - 1 = b := by lia
   refine ⟨g ≫ (I.XIsoOfEq hbb).hom, ?_⟩
   rw [← cancel_mono c, Category.assoc, Category.assoc, hc]
   simpa using hg

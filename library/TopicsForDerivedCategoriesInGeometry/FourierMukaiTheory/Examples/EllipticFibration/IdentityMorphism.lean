@@ -6,7 +6,6 @@ Authors: Pat Lank
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Smooth
 import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.RelativelyPerfect.IdentityMorphism
 

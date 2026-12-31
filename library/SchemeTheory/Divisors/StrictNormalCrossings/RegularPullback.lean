@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Divisors.StrictNormalCrossings.Defs
 public import SchemeTheory.MorphismsOfSchemes.Regular
 import Mathlib.RingTheory.KrullDimension.Regular
@@ -84,8 +83,8 @@ theorem pairwiseDisjoint_closure_singleton_of_isRegular [IsLocallyNoetherian X]
   have := hp.flat
   set i := (vanishingIdeal ⟨closure {t}, isClosed_closure⟩).subschemeι
   have hi : Set.range i = closure {t} := by
-    rw [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.coe_support_vanishingIdeal]
-    rfl
+    rw [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.coe_support_vanishingIdeal,
+      TopologicalSpace.Closeds.coe_mk]
   let j := pullback.fst p i
   have hj : Set.range j = p ⁻¹' closure {t} := by rw [Scheme.Pullback.range_fst, hi]
   have hX' : IsRegular (pullback p i) :=

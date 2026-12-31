@@ -75,8 +75,8 @@ lemma rightDerivedFunctorPlusComp_fac_app (K : HomotopyCategory.Plus C) :
           ((mapHomotopyCategoryPlusCompIso (Iso.refl (F ⋙ G))).inv.app K) ≫
         G.rightDerivedFunctorPlusUnith.app (F.mapHomotopyCategoryPlus.obj K) ≫
         G.rightDerivedFunctorPlus.map (F.rightDerivedFunctorPlusUnith.app K) := by
-  rw [← rightComparisonUnit_app F G K, ← rightDerivedFunctorPlusComp_fac F G]
-  rfl
+  rw [← rightComparisonUnit_app F G K]
+  simp [← rightDerivedFunctorPlusComp_fac F G]
 
 section PreservesInjectiveObjects
 

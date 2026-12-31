@@ -454,7 +454,7 @@ instance instCommShiftLiftQc [F.CommShift ℤ] :
 
 /-- The restriction of an exact functor to `D_{qc,T₁}(Y)` with values in `D_qc(X)` is exact
 (Mathlib's `ObjectProperty.isTriangulated_lift`). -/
-instance liftQc_isTriangulated [F.CommShift ℤ] [F.IsTriangulated] :
+instance instIsTriangulatedLiftQc [F.CommShift ℤ] [F.IsTriangulated] :
     ((QcohDerived B S hS X).lift (ιZ Y T₁ ⋙ F) h₁).IsTriangulated :=
   let G : DqcZ Y T₁ ⥤ DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2) := ιZ Y T₁ ⋙ F
   letI : G.CommShift ℤ := (inferInstance : (ιZ Y T₁ ⋙ F).CommShift ℤ)
@@ -467,7 +467,7 @@ instance instCommShiftLiftZ [hF : F.CommShift ℤ] : (liftZ F h₁ h₂).CommShi
 
 /-- The restriction of an exact functor is exact (Mathlib's `ObjectProperty.isTriangulated_lift`,
 twice). -/
-instance liftZ_isTriangulated [hF : F.CommShift ℤ] [hF' : F.IsTriangulated] :
+instance instIsTriangulatedLiftZ [hF : F.CommShift ℤ] [hF' : F.IsTriangulated] :
     (liftZ F h₁ h₂).IsTriangulated :=
   ObjectProperty.isTriangulated_lift _ _ _
 
@@ -516,7 +516,7 @@ instance instCommShiftPull : (pull j : DerivedCategory (Space.Modules.{u, u} B S
   instCommShiftSmallEtaleDerivedModulePullback B S hS j
 
 /-- `Lj^*` is exact (AxiomMath's instance). -/
-instance pull_isTriangulated : (pull j : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2) ⥤
+instance instIsTriangulatedPull : (pull j : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2) ⥤
     DerivedCategory (Space.Modules.{u, u} B S hS U.1 U.2)).IsTriangulated :=
   isTriangulated_smallEtaleDerivedModulePullback B S hS j
 
@@ -529,7 +529,7 @@ variable {U X : AlgebraicSpaces B S hS}
 
 /-- `Rf_*` sends objects supported on `|f|⁻¹ W` to objects supported on `W`, for `W` closed
 (Stacks 0AFJ; GL26 Lemma A.3, `lem:support_for_pushforward`, for the support). -/
-theorem push_supported {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hW : IsClosed W)
+theorem cohomologySupportedOn_push {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hW : IsClosed W)
     {E : DerivedCategory (Space.Modules.{u, u} B S hS Y.1 Y.2)}
     (hE : CohomologySupportedOn B S hS Y.1 Y.2 (pointsMap B S hS Y.1 f.hom ⁻¹' W) E) :
     CohomologySupportedOn B S hS X.1 X.2 W ((push f).obj E) := by
@@ -550,11 +550,11 @@ theorem qcohDerived_push_ιZ_obj (hjqc : IsQuasiCompact B S hS j.hom)
     E.obj.property
 
 /-- `Rj_*` sends `D_{qc,|j|⁻¹ W}(U)` to complexes with cohomology supported on `W`
-(`push_supported`). -/
+(`cohomologySupportedOn_push`). -/
 theorem cohomologySupportedOn_push_ιZ_obj (hW : IsClosed W)
     (E : DqcZ U (pointsMap B S hS U.1 j.hom ⁻¹' W)) :
     CohomologySupportedOn B S hS X.1 X.2 W ((push j).obj ((ιZ U _).obj E)) :=
-  push_supported W j hW E.property
+  cohomologySupportedOn_push W j hW E.property
 
 /-- `Lj^*` sends `D_{qc,W}(X)` into `D_qc(U)` (Stacks 08F4). -/
 theorem qcohDerived_pull_ιZ_obj (E : DqcZ X W) :
@@ -599,16 +599,16 @@ instance instCommShiftPushZ (hjqc : IsQuasiCompact B S hS j.hom)
     (pushZ j W hjqc hjqs hW).CommShift ℤ :=
   instCommShiftLiftZ (push j) _ _ (hF := instCommShiftPush j)
 
-instance pushZ_isTriangulated (hjqc : IsQuasiCompact B S hS j.hom)
+instance instIsTriangulatedPushZ (hjqc : IsQuasiCompact B S hS j.hom)
     (hjqs : IsQuasiSeparated B S hS j.hom) (hW : IsClosed W) :
     (pushZ j W hjqc hjqs hW).IsTriangulated :=
-  liftZ_isTriangulated (push j) _ _ (hF := instCommShiftPush j) (hF' := push_isTriangulated j)
+  instIsTriangulatedLiftZ (push j) _ _ (hF := instCommShiftPush j) (hF' := instIsTriangulatedPush j)
 
 instance instCommShiftPullZ : (pullZ j W).CommShift ℤ :=
   instCommShiftLiftZ (pull j) _ _ (hF := instCommShiftPull j)
 
-instance pullZ_isTriangulated : (pullZ j W).IsTriangulated :=
-  liftZ_isTriangulated (pull j) _ _ (hF := instCommShiftPull j) (hF' := pull_isTriangulated j)
+instance instIsTriangulatedPullZ : (pullZ j W).IsTriangulated :=
+  instIsTriangulatedLiftZ (pull j) _ _ (hF := instCommShiftPull j) (hF' := instIsTriangulatedPull j)
 
 /-- `Lj^* ⊣ Rj_*` restricted to `D_{qc,W}(X)` and `D_{qc,|j|⁻¹ W}(U)`. -/
 def pullPushZAdj (hjqc : IsQuasiCompact B S hS j.hom) (hjqs : IsQuasiSeparated B S hS j.hom)
@@ -627,7 +627,7 @@ instance instCommShiftInclZ (T : Set (points B S hS X.1)) : (inclZ W T).CommShif
   ObjectProperty.commShiftLift _ _ _
 
 /-- The inclusion is exact. -/
-instance inclZ_isTriangulated (T : Set (points B S hS X.1)) : (inclZ W T).IsTriangulated :=
+instance instIsTriangulatedInclZ (T : Set (points B S hS X.1)) : (inclZ W T).IsTriangulated :=
   ObjectProperty.isTriangulated_lift _ _ _
 
 /-- The inclusion followed by the inclusion into `D_qc(X)` is the inclusion. -/
@@ -1166,8 +1166,8 @@ theorem exists_triangulatedEquivalence_edsW
     instCommShiftPushZ (edsEtaleHom B S hS hsq) W (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
       (isQuasiSeparated_edsEtaleMap hsq hVqs) hW,
     Functor.IsTriangulated.instAdditive (pullZ (edsEtaleHom B S hS hsq) W),
-    pullZ_isTriangulated (edsEtaleHom B S hS hsq) W,
-    pushZ_isTriangulated (edsEtaleHom B S hS hsq) W (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
+    instIsTriangulatedPullZ (edsEtaleHom B S hS hsq) W,
+    instIsTriangulatedPushZ (edsEtaleHom B S hS hsq) W (isQuasiCompact_edsEtaleMap hsq hXqs hVqc)
       (isQuasiSeparated_edsEtaleMap hsq hVqs) hW, fun E n ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩⟩
   · exact ((standardTStructure X W).le n).prop_of_iso (asIso (adj.unit.app E)).symm
       ((hA6.2.2.2 _ n).1 ⟨h⟩).le

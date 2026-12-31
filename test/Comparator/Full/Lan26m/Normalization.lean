@@ -190,12 +190,12 @@ theorem lem_vanishing_hurwitz_finite_function_fields (hφ : φ.hom.Finite) (p : 
   isIso_stalkMap_toNormalizationIn φ hφ p
 
 /-- **Lemma 9.16 (1)**, by
-`AlgebraicGeometry.Scheme.exists_iso_normalizationIn_dominantFunctionFieldMap`. -/
+`AlgebraicGeometry.Scheme.exists_iso_normalizationIn_functionFieldMap`. -/
 theorem lem_vanishing_hurwitz_finite_covers {V : Scheme.{u}} [AlgebraicGeometry.IsIntegral V]
     [IsNormal V] (g : V ⟶ W) [IsFinite g] [IsDominant g] :
-    ∃ e : V ≅ normalizationIn (CommRingCat.ofHom (dominantFunctionFieldMap g)),
+    ∃ e : V ≅ normalizationIn g.functionFieldMap,
       e.hom ≫ fromNormalizationIn _ = g :=
-  exists_iso_normalizationIn_dominantFunctionFieldMap g
+  exists_iso_normalizationIn_functionFieldMap g
 
 end
 
@@ -247,12 +247,12 @@ section
 variable {W Y : Scheme.{u}}
 
 /-- **Lemma 9.17**, by
-`AlgebraicGeometry.Scheme.exists_isIntegral_and_bijective_dominantFunctionFieldMap`. -/
+`AlgebraicGeometry.Scheme.exists_isIntegral_and_bijective_functionFieldMap`. -/
 theorem lem_vanishing_finite_models [AlgebraicGeometry.IsIntegral W] (hW : IsExcellentScheme W)
     [IsNormal Y] (h : Y ⟶ W) [LocallyOfFiniteType h] (hh : IsBirational h) :
     ∃ (_ : AlgebraicGeometry.IsIntegral Y) (_ : IsDominant h),
-      Function.Bijective (dominantFunctionFieldMap h) ∧ IsExcellentScheme Y :=
-  exists_isIntegral_and_bijective_dominantFunctionFieldMap hW h hh
+      Function.Bijective h.functionFieldMap.hom ∧ IsExcellentScheme Y :=
+  exists_isIntegral_and_bijective_functionFieldMap hW h hh
 
 /-- **Lemma 9.17**, by
 `AlgebraicGeometry.Scheme.exists_isDualizingComplex_properShriek_of_isProper`. -/
@@ -268,7 +268,7 @@ variable [AlgebraicGeometry.IsIntegral W] [AlgebraicGeometry.IsIntegral Y] {L : 
 theorem lem_vanishing_finite_models_morphism (h : Y ⟶ W) [IsDominant h]
     (ψ : Y.functionField ⟶ L) :
     ∃! hL : normalizationIn ψ ⟶
-        normalizationIn (CommRingCat.ofHom (dominantFunctionFieldMap h) ≫ ψ),
+        normalizationIn (h.functionFieldMap ≫ ψ),
       hL ≫ fromNormalizationIn _ = fromNormalizationIn ψ ≫ h ∧
         toNormalizationIn ψ ≫ hL = toNormalizationIn _ :=
   existsUnique_normalizationIn_hom h ψ
@@ -278,7 +278,7 @@ theorem lem_vanishing_finite_models_morphism (h : Y ⟶ W) [IsDominant h]
 theorem lem_vanishing_finite_models_morphism_properties [AlgebraicGeometry.IsNoetherian W]
     [IsNormal W] (hW : IsQuasiExcellentScheme W) (h : Y ⟶ W) [IsProper h] [IsDominant h]
     (hh : IsBirational h) [_root_.IsReduced L] (ψ : Y.functionField ⟶ L) (hψ : ψ.hom.Finite)
-    {hL : normalizationIn ψ ⟶ normalizationIn (CommRingCat.ofHom (dominantFunctionFieldMap h) ≫ ψ)}
+    {hL : normalizationIn ψ ⟶ normalizationIn (h.functionFieldMap ≫ ψ)}
     (h₁ : hL ≫ fromNormalizationIn _ = fromNormalizationIn ψ ≫ h)
     (h₂ : toNormalizationIn ψ ≫ hL = toNormalizationIn _) :
     IsProper hL ∧ IsBirational hL ∧ fromNormalizationIn _ ⁻¹ᵁ h.isoOpen ≤ hL.isoOpen :=

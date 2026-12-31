@@ -8,7 +8,6 @@ module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtaleAtlasCriterion
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ApproximationSteps
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
 
 /-!

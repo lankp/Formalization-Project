@@ -41,6 +41,32 @@ private lemma finrank_le_of_surjective_pi {k B A : Type u} [Field k] [CommRing B
     LinearMap.finrank_le_finrank_of_surjective (f := f.restrictScalars k) hf
 
 open scoped Classical in
+private theorem exists_span_eq_top_of_algebraMap_eq_ite_aux {R M : Type u} [CommRing R]
+    [AddCommGroup M] [Module R M] {n : ℕ} {v : MaximalSpectrum R → Fin n → M}
+    {e : MaximalSpectrum R → R}
+    (he : ∀ (m j : MaximalSpectrum R), (algebraMap R (Localization.AtPrime j.asIdeal)) (e m) =
+      if j = m then 1 else 0) [Fintype (MaximalSpectrum R)] {j : Ideal R} [hj : j.IsMaximal]
+    {i : Fin n} :
+    let w (i : Fin n) : M := ∑ m : MaximalSpectrum R, e m • v m i
+    let m : MaximalSpectrum R := { asIdeal := j, isMaximal := hj }
+    (LocalizedModule.mkLinearMap j.primeCompl M) (w i) =
+      (LocalizedModule.mkLinearMap j.primeCompl M) (v m i) := by
+  intro w m
+  classical
+  have hsmul (a : R) (z : LocalizedModule j.primeCompl M) :
+      a • z = algebraMap R (Localization.AtPrime j) a • z :=
+    (IsScalarTower.algebraMap_smul (A := Localization.AtPrime j) a z).symm
+  have he' (x : MaximalSpectrum R) :
+      algebraMap R (Localization.AtPrime j) (e x) = if m = x then 1 else 0 := by
+    simpa [m] using he x m
+  simp only [w, map_sum, map_smul, hsmul]
+  rw [Finset.sum_eq_single m]
+  · simp [he']
+  · intro x _ hxm
+    simp [he', hxm.symm]
+  · simp
+
+open scoped Classical in
 private theorem exists_span_eq_top_of_algebraMap_eq_ite {R M : Type u} [CommRing R]
     [AddCommGroup M] [Module R M] [IsArtinianRing R] (n : ℕ)
     (v : MaximalSpectrum R → Fin n → M)
@@ -49,7 +75,8 @@ private theorem exists_span_eq_top_of_algebraMap_eq_ite {R M : Type u} [CommRing
     (e : MaximalSpectrum R → R)
     (he : ∀ (m j : MaximalSpectrum R), (algebraMap R (Localization.AtPrime j.asIdeal)) (e m) =
     if j = m then 1 else 0) : ∃ (v : Fin n → M), Submodule.span R (Set.range v) = ⊤ := by
-  have := Fintype.ofFinite (MaximalSpectrum R)
+  classical
+  let := Fintype.ofFinite (MaximalSpectrum R)
   let w (i : Fin n) : M := ∑ m : MaximalSpectrum R, e m • v m i
   refine ⟨w, ?_⟩
   apply Submodule.eq_top_of_localization_maximal
@@ -61,19 +88,8 @@ private theorem exists_span_eq_top_of_algebraMap_eq_ite {R M : Type u} [CommRing
   rw [Submodule.localized'_span]
   have hwi (i : Fin n) :
       LocalizedModule.mkLinearMap j.primeCompl M (w i) =
-        LocalizedModule.mkLinearMap j.primeCompl M (v m i) := by
-    have hsmul (a : R) (z : LocalizedModule j.primeCompl M) :
-        a • z = algebraMap R (Localization.AtPrime j) a • z :=
-      (IsScalarTower.algebraMap_smul (A := Localization.AtPrime j) a z).symm
-    have he' (x : MaximalSpectrum R) :
-        algebraMap R (Localization.AtPrime j) (e x) = if m = x then 1 else 0 := by
-      simpa [m] using he x m
-    simp only [w, map_sum, map_smul, hsmul]
-    rw [Finset.sum_eq_single m]
-    · simp [he']
-    · intro x _ hxm
-      simp [he', hxm.symm]
-    · simp
+        LocalizedModule.mkLinearMap j.primeCompl M (v m i) :=
+    exists_span_eq_top_of_algebraMap_eq_ite_aux he
   refine eq_top_mono (Submodule.span_le.2 ?_) (hv m)
   rintro x ⟨i, rfl⟩
   change LocalizedModule.mkLinearMap j.primeCompl M (v m i) ∈ _

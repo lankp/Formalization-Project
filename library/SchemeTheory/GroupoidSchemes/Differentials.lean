@@ -7,7 +7,6 @@ this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Schemes.FactorizationCriterion
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.Basic
 public import SchemeTheory.PropertiesOfSchemes.LocallySplitShortExact

@@ -81,7 +81,7 @@ sheaf of modules over an open carry one module structure through
 `AlgebraicGeometry.Scheme.Modules.instModule` and another through the `ModuleCat` that the
 underlying presheaf of modules records; the two are the same term, but the spellings of the ring
 of scalars differ and instance search, which unfolds only reducible definitions, does not bridge
-them. This is the same device as `DCAG.SymGraded.module_sections_siteRing`.
+them. This is the same device as `DCAG.SymGraded.moduleSectionsSiteRing`.
 
 ## References
 

@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/GroupoidSchemeDerealization/RestrictionIdentityInverse.lean
+StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/GroupoidSchemeDerealization/
+RestrictionIdentityInverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
 -/

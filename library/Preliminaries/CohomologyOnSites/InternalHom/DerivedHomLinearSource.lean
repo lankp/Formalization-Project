@@ -46,6 +46,11 @@ variable (X : RingedSite.{u, u, u})
 
 attribute [local instance] linearCatCenterRingSheaf
 
+private lemma comp_val_app {U : X.C}
+    {P Q R : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U)}
+    (φ : P ⟶ Q) (ψ : Q ⟶ R) (V : (Over U)ᵒᵖ) (y : P.val.obj V) :
+    ((φ ≫ ψ).val.app V) y = (ψ.val.app V) ((φ.val.app V) y) := rfl
+
 /-- **Multiplication by a global section passes through the internal Hom complex, in the
 source.** The map of internal Hom complexes induced by multiplication by a compatible family of
 local sections of `𝒪` in the source is multiplication by that same family. -/
@@ -58,17 +63,12 @@ lemma homMap_globalSectionToEnd_left
       DCAG.SheafOfModules.globalSectionToEnd (DCAG.SheafOfModules.Tensor.ringSheaf X.O) a •
         𝟙 (sheafHomComplex X A B).obj := by
   refine HomologicalComplex.hom_ext _ _ fun n => ?_
-  apply SheafOfModules.hom_ext
-  apply PresheafOfModules.hom_ext
+  refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext ?_)
   rintro ⟨U⟩
   ext s : 2
   apply ((sheafHomComplex X A B).sectionsEquiv U n).injective
   rw [homMap_f, sectionsEquiv_homDegreeMap]
-  refine Cochain.ext _ _ fun p q hpq => ?_
-  refine over_hom_ext X fun W g x => ?_
-  have hcomp : ∀ {P Q R : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U)}
-      (φ : P ⟶ Q) (ψ : Q ⟶ R) (V : (Over U)ᵒᵖ) (y : P.val.obj V),
-      ((φ ≫ ψ).val.app V) y = (ψ.val.app V) ((φ.val.app V) y) := fun _ _ _ _ => rfl
+  refine Cochain.ext _ _ fun p q hpq => over_hom_ext X fun W g x => ?_
   have hR0 : (ModuleCat.Hom.hom
       (((DCAG.SheafOfModules.globalSectionToEnd (DCAG.SheafOfModules.Tensor.ringSheaf X.O) a •
           𝟙 (sheafHomComplex X A B).obj).f n).val.app (op U))) s =
@@ -87,7 +87,7 @@ lemma homMap_globalSectionToEnd_left
       (show ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U).obj.obj (op (Over.mk g)) from
         a.val (op W)) :=
     a.property g.op
-  rw [cochainConj_v, hcomp, hcomp, hleft, map_smul,
+  rw [cochainConj_v, comp_val_app, comp_val_app, hleft, map_smul,
     hR0, (sheafHomComplex X A B).sectionsEquiv_smul U
       (show (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U) from a.val (op U))
       n p q hpq s g x, hsec]

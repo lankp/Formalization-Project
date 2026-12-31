@@ -8,7 +8,6 @@ this library needs.
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackCompMonoidal
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.SymmetricPullback.Commutes
 public import Preliminaries.SheavesOnSpaces.SymmetricPullback.Transpose
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.Restrict

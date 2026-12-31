@@ -8,6 +8,7 @@ this library needs; names of modules.
 module
 
 public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Pushforward and pullback of sheaves of modules along compositions
@@ -28,6 +29,7 @@ Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of ringed spaces.
 ## References
 
 * [Stacks Project, Tag 0096](https://stacks.math.columbia.edu/tag/0096)
+* [Stacks Project, Tag 0097](https://stacks.math.columbia.edu/tag/0097)
 * [Stacks Project, Tag 0095](https://stacks.math.columbia.edu/tag/0095)
 -/
 
@@ -42,6 +44,7 @@ namespace RingedSpaceModuleAdjunction
 variable {X Y Z : RingedSpace.{u, u}}
 
 /-- The morphism `(f ≫ g)^♯` is `g^♯` followed by the pushforward of `f^♯` along `g`. -/
+@[ega "0 4.1.1" "partial"]
 theorem structureSheafHom_comp (f : X ⟶ Y) (g : Y ⟶ Z) :
     structureSheafHom (f ≫ g) =
       structureSheafHom g ≫ ((opensMap g).sheafPushforwardContinuous RingCat.{u}
@@ -50,6 +53,7 @@ theorem structureSheafHom_comp (f : X ⟶ Y) (g : Y ⟶ Z) :
   rfl
 
 /-- The isomorphism `g_* f_* ≅ (f ≫ g)_*` for sheaves of modules. -/
+@[stacks 0097 "(1)", ega "0 4.2.6"]
 noncomputable def modulePushforwardComp (f : X ⟶ Y) (g : Y ⟶ Z) :
     modulePushforward f ⋙ modulePushforward g ≅ modulePushforward (f ≫ g) :=
   SheafOfModules.pushforwardComp (structureSheafHom g) (structureSheafHom f)
@@ -85,6 +89,7 @@ noncomputable def modulePullbackId (X : RingedSpace.{u, u}) :
   SheafOfModules.pullbackId (structureSheafRing X)
 
 /-- The isomorphism `(f ≫ g)^* ≅ f^* g^*` for sheaves of modules. -/
+@[stacks 0097 "(2)", ega "0 4.3.6"]
 noncomputable def modulePullbackComp (f : X ⟶ Y) (g : Y ⟶ Z) :
     modulePullback (f ≫ g) ≅ modulePullback g ⋙ modulePullback f :=
   (SheafOfModules.pullbackComp (structureSheafHom g) (structureSheafHom f)).symm

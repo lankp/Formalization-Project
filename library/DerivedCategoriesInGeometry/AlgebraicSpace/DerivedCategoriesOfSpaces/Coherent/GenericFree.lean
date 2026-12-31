@@ -32,7 +32,6 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
 public import SchemeTheory.Descent.FlatBaseChange
@@ -85,8 +84,6 @@ open AlgebraicGeometry AlgebraicGeometry.Space
 universe u
 
 namespace DCAG.AlgebraicSpace
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 

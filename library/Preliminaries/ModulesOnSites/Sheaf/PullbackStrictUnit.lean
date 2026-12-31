@@ -167,39 +167,23 @@ theorem adj1_unit_comp :
           ((pullbackFunctor f).map ((sheafifyUnitIso Y).hom) ≫
             DCAG.PullbackAlgebra.unitComparison f) =
       (forgetRestrict Y).map (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f)) :=
-  have hu : (adj1 f).unit.app (presUnit Y) =
-      (sheafAdj Y).unit.app (presUnit Y) ≫ (forgetRestrict Y).map
-        ((SheafOfModules.pullbackPushforwardAdjunction (structureSheafHom f)).unit.app
-          ((sheafifyFunctor Y).obj (presUnit Y))) :=
-    Adjunction.comp_unit_app _ _ _
-  have htri : (sheafAdj Y).unit.app (presUnit Y) ≫
-        (forgetRestrict Y).map ((sheafifyUnitIso Y).hom) = CategoryStruct.id (presUnit Y) :=
+  let r := forgetRestrict Y
+  let η := (sheafAdj Y).unit.app (presUnit Y)
+  let i := (sheafifyUnitIso Y).hom
+  let s := SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f)
+  let v := (pullbackFunctor f).map i ≫ DCAG.PullbackAlgebra.unitComparison f
+  let u := (SheafOfModules.pullbackPushforwardAdjunction (structureSheafHom f)).unit.app
+    ((sheafifyFunctor Y).obj (presUnit Y))
+  have hu : (adj1 f).unit.app (presUnit Y) = η ≫ r.map u := Adjunction.comp_unit_app _ _ _
+  have htri : η ≫ r.map i = CategoryStruct.id (presUnit Y) :=
     (sheafAdj Y).right_triangle_components (SheafOfModules.unit (structureRingSheaf Y))
-  have htail : (sheafAdj Y).unit.app (presUnit Y) ≫
-        (forgetRestrict Y).map ((sheafifyUnitIso Y).hom ≫
-          SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f)) =
-      (forgetRestrict Y).map
-        (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f)) :=
-    (comp_map_comp_of_eq (forgetRestrict Y) _ htri).trans (Category.id_comp _)
-  have hmid : (forgetRestrict Y).map
-          ((SheafOfModules.pullbackPushforwardAdjunction (structureSheafHom f)).unit.app
-            ((sheafifyFunctor Y).obj (presUnit Y))) ≫
-        (pushforwardFunctor f ⋙ forgetRestrict Y).map
-          ((pullbackFunctor f).map ((sheafifyUnitIso Y).hom) ≫
-            DCAG.PullbackAlgebra.unitComparison f) =
-      (forgetRestrict Y).map ((sheafifyUnitIso Y).hom ≫
-        SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f)) :=
-    (Functor.map_comp (forgetRestrict Y)
-        ((SheafOfModules.pullbackPushforwardAdjunction (structureSheafHom f)).unit.app
-          ((sheafifyFunctor Y).obj (presUnit Y)))
-        ((pushforwardFunctor f).map ((pullbackFunctor f).map ((sheafifyUnitIso Y).hom) ≫
-          DCAG.PullbackAlgebra.unitComparison f))).symm.trans
-      (congrArg (fun z ↦ (forgetRestrict Y).map z) (unit_app_comp_map_unitComparison f))
-  (congrArg (fun z ↦ z ≫ (pushforwardFunctor f ⋙ forgetRestrict Y).map
-        ((pullbackFunctor f).map ((sheafifyUnitIso Y).hom) ≫
-          DCAG.PullbackAlgebra.unitComparison f)) hu).trans
-    ((Category.assoc _ _ _).trans
-      ((congrArg (fun z ↦ (sheafAdj Y).unit.app (presUnit Y) ≫ z) hmid).trans htail))
+  have htail : η ≫ r.map (i ≫ s) = r.map s :=
+    (comp_map_comp_of_eq r _ htri).trans (Category.id_comp _)
+  have hmid : r.map u ≫ (pushforwardFunctor f ⋙ r).map v = r.map (i ≫ s) :=
+    (r.map_comp u ((pushforwardFunctor f).map v)).symm.trans
+      (congrArg (fun z ↦ r.map z) (unit_app_comp_map_unitComparison f))
+  (congrArg (fun z ↦ z ≫ (pushforwardFunctor f ⋙ r).map v) hu).trans
+    ((Category.assoc _ _ _).trans ((congrArg (fun z ↦ η ≫ z) hmid).trans htail))
 
 /-! ### The localized monoidal structure -/
 

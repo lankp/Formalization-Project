@@ -61,8 +61,6 @@ Leray spectral sequence.
 
 open CategoryTheory CategoryTheory.Limits DCAG.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
 universe u

@@ -61,7 +61,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-! ### Cones of a factorization -/
 
@@ -171,7 +170,7 @@ private theorem exists_hom_dbCoh_and_exists_comp_eq (hZ : IsNoetherianSpace Z)
       IsIso ((push p).map s) ∧ ∀ E : D B S hS Z, E.IsGE (-n) →
         ∀ g : (pullAffine p).obj N ⟶ E, ∃ α : Q ⟶ E, s ≫ α = g := by
   obtain ⟨b', hT'⟩ := exists_distinguished_pullAffine p hT
-  have := push_isTriangulated p
+  have := instIsTriangulatedPush p
   obtain ⟨Q, a', d, s, hQ, hs, hfac⟩ :=
     exists_hom_cone_and_exists_comp_eq (push p) hT' hc ht _ hτ
   refine ⟨Q, (DbCoh Z).ext_of_isTriangulatedClosed₃ _ hQ hG (dbCoh_pullAffine_of_isPerfect hZ p hA),

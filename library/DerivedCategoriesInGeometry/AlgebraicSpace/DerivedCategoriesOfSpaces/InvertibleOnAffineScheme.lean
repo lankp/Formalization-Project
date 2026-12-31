@@ -130,8 +130,6 @@ end AlgebraicGeometry.Scheme.Modules
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Let `V` be the affine scheme underlying `T`, with ring of functions `A`, and `N` an object of

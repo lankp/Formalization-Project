@@ -6,7 +6,6 @@ Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjFunctorSurjective
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleMorphismConverse
 public import SchemeTheory.ConstructionsOfSchemes.OrderedOpenCover

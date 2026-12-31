@@ -71,8 +71,6 @@ attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
 
 open MonoidalCategory HomologicalComplex
 
-set_option backward.isDefEq.respectTransparency false
-
 /-- The symmetry of the tensor product of modules, as an isomorphism from the double complex of `K`
 and `L` to the flipped one. -/
 def tensorBicomplexFlipIso {R : Type u} [CommRing R]
@@ -94,6 +92,41 @@ def tensorFlipIso {R : Type u} [CommRing R]
   HomologicalComplex₂.total.mapIso (tensorBicomplexFlipIso K L) (ComplexShape.up ℤ) ≪≫
     HomologicalComplex.mapBifunctorFlipIso L K
       (curriedTensor (ModuleCat.{max u v} R)) (ComplexShape.up ℤ)
+
+private theorem tensorFlipIso_naturality_aux {R : Type u} [CommRing R]
+    {K A B : CochainComplex (ModuleCat.{max u v} R) ℤ} {f : A ⟶ B} :
+    let F := curriedTensor (ModuleCat.{max u v} R)
+    (mapBifunctorMap (𝟙 K) f F.flip (ComplexShape.up ℤ) ≫
+      (mapBifunctorFlipIso B K F (ComplexShape.up ℤ)).hom =
+      (mapBifunctorFlipIso A K F (ComplexShape.up ℤ)).hom ≫
+      mapBifunctorMap f (𝟙 K) F (ComplexShape.up ℤ)) →
+    HomologicalComplex₂.total.map (tensorBicomplexFlipIso K A).hom (ComplexShape.up ℤ) ≫
+        HomologicalComplex₂.total.map
+            (((F.flip.mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
+                      (ComplexShape.up ℤ)).obj
+                  K).map
+              f)
+            (ComplexShape.up ℤ) ≫
+          (mapBifunctorFlipIso B K F (ComplexShape.up ℤ)).hom =
+      HomologicalComplex₂.total.map (tensorBicomplexFlipIso K A).hom (ComplexShape.up ℤ) ≫
+        (mapBifunctorFlipIso A K F (ComplexShape.up ℤ)).hom ≫
+          HomologicalComplex₂.total.map
+            (((F.mapBifunctorHomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)).map
+                  f).app
+              K)
+            (ComplexShape.up ℤ) := by
+  intro F hf
+  have hf' :
+      HomologicalComplex₂.total.map
+          (((F.flip.mapBifunctorHomologicalComplex
+            (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).map f) (ComplexShape.up ℤ) ≫
+        (mapBifunctorFlipIso B K F (ComplexShape.up ℤ)).hom =
+      (mapBifunctorFlipIso A K F (ComplexShape.up ℤ)).hom ≫
+        HomologicalComplex₂.total.map
+          (((F.mapBifunctorHomologicalComplex
+            (ComplexShape.up ℤ) (ComplexShape.up ℤ)).map f).app K) (ComplexShape.up ℤ) := by
+    simpa [mapBifunctorMap] using hf
+  rw [hf']
 
 /-- The isomorphism `tensorFlipIso` is natural in the other factor. -/
 lemma tensorFlipIso_naturality {R : Type u} [CommRing R]
@@ -124,17 +157,7 @@ lemma tensorFlipIso_naturality {R : Type u} [CommRing R]
   rw [HomologicalComplex₂.total.map_comp]
   simp only [Category.assoc]
   have hf := mapBifunctorFlipIso_hom_naturality f (𝟙 K) F (ComplexShape.up ℤ)
-  have hf' :
-      HomologicalComplex₂.total.map
-          (((F.flip.mapBifunctorHomologicalComplex
-            (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).map f) (ComplexShape.up ℤ) ≫
-        (mapBifunctorFlipIso B K F (ComplexShape.up ℤ)).hom =
-      (mapBifunctorFlipIso A K F (ComplexShape.up ℤ)).hom ≫
-        HomologicalComplex₂.total.map
-          (((F.mapBifunctorHomologicalComplex
-            (ComplexShape.up ℤ) (ComplexShape.up ℤ)).map f).app K) (ComplexShape.up ℤ) := by
-    simpa [mapBifunctorMap] using hf
-  rw [hf']
+  exact tensorFlipIso_naturality_aux hf
 
 /-- Tensoring with a K-flat complex on the right preserves quasi-isomorphisms. -/
 theorem quasiIso_tright_map {R : Type u} [CommRing R]

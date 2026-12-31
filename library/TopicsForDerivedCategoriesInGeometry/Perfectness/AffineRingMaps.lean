@@ -59,7 +59,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -93,7 +92,7 @@ def specOver : BigFppfOver B S hS :=
   Over.mk ((ObjectProperty.homMk (specOverMap T a) : B.obj hA ⟶ T.left) ≫ T.hom)
 
 /-- The spectrum of `A`, as an object of the site, is affine. -/
-instance isAffine_specOver : IsAffine ((BigFppfOver.toScheme B S hS).obj (specOver T hA a)) :=
+instance instIsAffineSpecOver : IsAffine ((BigFppfOver.toScheme B S hS).obj (specOver T hA a)) :=
   inferInstanceAs (IsAffine (Spec (.of A)))
 
 /-- The morphism `Spec A ⟶ T` of the site given by a ring map `Γ(T, 𝒪) ⟶ A`, for `T` affine. -/
@@ -188,7 +187,7 @@ private theorem eq_zero_of_iso {C : Type*} [Category* C] [HasZeroMorphisms C] {A
   rw [h₁, hx, zero_comp, comp_zero]
 
 /-- The functor from modules to `D(𝒪_T)` is full. -/
-instance full_moduleObj : (moduleObj T).Full :=
+instance instFullModuleObj : (moduleObj T).Full :=
   have := (representedAffineAssociatedFullyFaithful B S hS T).full
   inferInstanceAs (representedAffineAssociated B S hS T ⋙ DerivedCategory.singleFunctor _ 0).Full
 

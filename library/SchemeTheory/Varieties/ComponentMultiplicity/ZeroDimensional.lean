@@ -11,7 +11,7 @@ public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.Pullb
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
 public import Preliminaries.SheavesOfModules.Cohomology.GlobalGeneration.Stalks
 public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
+public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.CohomologyOfSchemes.GlobalGeneration.ZeroDimensionalSupport
 public import SchemeTheory.Varieties.ComponentDegrees.Basic

@@ -119,8 +119,6 @@ def representedAffineAssociatedModulePullbackIso (B : BigFppfSite.{u}) (S : Sche
 
 section Model
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
@@ -189,8 +187,6 @@ end Model
 /-! ### The sections of a perfect object on an affine represented space -/
 
 section Sections
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

@@ -183,9 +183,11 @@ identified with one functor `Lc`.  This is the morphism underlying
 compatibility below uses its inverse as well. -/
 def squareCompositeIso : Lg ⋙ Lf' ≅ Lf ⋙ Lg' := eg ≪≫ ef.symm
 
+/-- The components of `squareCompositeIso eg ef`. -/
 lemma squareCompositeIso_hom_app (X : S) :
     (squareCompositeIso eg ef).hom.app X = eg.hom.app X ≫ ef.inv.app X := rfl
 
+/-- The components of the inverse of `squareCompositeIso eg ef`. -/
 lemma squareCompositeIso_inv_app (X : S) :
     (squareCompositeIso eg ef).inv.app X = ef.hom.app X ≫ eg.inv.app X := rfl
 

@@ -83,7 +83,7 @@ private noncomputable def derivedExtensionScalarsLiftedUnitIso
   let P := (HomologicalComplex.single (ModuleCat.{max u v} R) (ComplexShape.up ℤ) 0).obj UR
   let : CochainComplex.IsStrictlyLE P 0 := by
     rw [CochainComplex.isStrictlyLE_iff]
-    exact fun i hi => HomologicalComplex.isZero_single_obj_X _ _ _ _ (by omega)
+    exact fun i hi => HomologicalComplex.isZero_single_obj_X _ _ _ _ (by lia)
   have : IsIso (D.comparison.app P) := D.comparison_isIso_of_projective P 0
   let e := asIso (D.comparison.app P)
   let eT : F.obj UR ≅ UB :=
@@ -117,7 +117,7 @@ private theorem shiftedUnit_isInvertible {R : Type u} [CommRing R] (n : ℤ) :
   let : D.functor.CommShift ℤ := D.commShift
   exact ⟨(D.functor.commShiftIso n).app U ≪≫
     (shiftFunctor _ n).mapIso eUnit ≪≫
-    ((DerivedCategory.singleFunctors (ModuleCat.{u} Rf)).shiftIso n (-n) 0 (by omega)).app
+    ((DerivedCategory.singleFunctors (ModuleCat.{u} Rf)).shiftIso n (-n) 0 (by lia)).app
       (ModuleCat.of Rf Rf)⟩
 
 /-- The coefficient equivalence to the universe-lifted ring carries the universe lift of `R` in
@@ -135,6 +135,35 @@ private noncomputable def scalarLiftSingleUnitIso
   let U := (ModuleCat.uliftFunctor.{v} R).obj (ModuleCat.of R R)
   exact mapSingleIsoOfComparison F G U (F.mapDerivedCategoryFactors.app _) ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso (Iso.refl _)
+
+private theorem gorenstein_on_basicOpen_of_trivialization_aux {A : Type u} [CommRing A]
+    [IsNoetherianRing A] {K : DerivedCategory (ModuleCat.{v} A)}
+    (hK : Dualizing.IsDualizingComplex K) {n : ℤ} {q : PrimeSpectrum A} :
+    let B := Localization.AtPrime q.asIdeal
+    let K' := (ModuleCat.uliftFunctor.{max u u, v} A).mapDerivedCategory.obj K
+    let DB := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, v}
+      (algebraMap A B)
+    let UB := (ModuleCat.uliftFunctor.{v} B).obj (ModuleCat.of B B)
+    ∀ (_eKB : DB.functor.obj K' ≅
+      (shiftFunctor (DerivedCategory (ModuleCat B)) (-n)).obj
+        ((DerivedCategory.singleFunctor (ModuleCat B) 0).obj UB)),
+    IsGorensteinLocalRing (Localization.AtPrime q.asIdeal) := by
+  intro B K' DB UB eKB
+  let F := DCAG.TorAmplitude.scalarLift.{u, v} (R := B)
+  let G := F.mapDerivedCategory
+  let U := (DerivedCategory.singleFunctor (ModuleCat.{max u v} B) 0).obj UB
+  let := Dualizing.derivedCategoryMonoidal.{u, v} B
+  let := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
+    (ULift.{v} B)).choose
+  have hShiftU : MonoidalCategory.IsInvertible (U⟦-n⟧) := by
+    apply (isInvertible_iff_scalarLift.{u, v} B (U⟦-n⟧)).mpr
+    let : G.CommShift ℤ := inferInstance
+    exact CategoryTheory.MonoidalCategory.isInvertible_of_iso
+      ((G.commShiftIso (-n)).app U ≪≫
+        (shiftFunctor _ (-n)).mapIso (scalarLiftSingleUnitIso.{v, u} (R := B))).symm
+      (shiftedUnit_isInvertible.{max u v} (-n))
+  exact (isGorensteinLocalRing_iff_isInvertible_localization.{u, v} K hK q.asIdeal).mpr
+    (CategoryTheory.MonoidalCategory.isInvertible_of_iso eKB.symm hShiftU)
 
 /-- If a dualizing complex becomes a shifted copy of the structure sheaf on `D(f)`, then the local
 ring at every prime of `D(f)` is Gorenstein: pushing the trivialization forward along
@@ -179,21 +208,7 @@ private theorem gorenstein_on_basicOpen_of_trivialization
       ((DerivedCategory.singleFunctor (ModuleCat.{max u v} B) 0).obj UB)⟦-n⟧ :=
     ecomp.symm ≪≫ DS.functor.mapIso eS ≪≫ eShift ≪≫
       (shiftFunctor _ (-n)).mapIso eUnit
-  let F := DCAG.TorAmplitude.scalarLift.{u, v} (R := B)
-  let G := F.mapDerivedCategory
-  let U := (DerivedCategory.singleFunctor (ModuleCat.{max u v} B) 0).obj UB
-  let := Dualizing.derivedCategoryMonoidal.{u, v} B
-  let := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
-    (ULift.{v} B)).choose
-  have hShiftU : MonoidalCategory.IsInvertible (U⟦-n⟧) := by
-    apply (isInvertible_iff_scalarLift.{u, v} B (U⟦-n⟧)).mpr
-    let : G.CommShift ℤ := inferInstance
-    exact CategoryTheory.MonoidalCategory.isInvertible_of_iso
-      ((G.commShiftIso (-n)).app U ≪≫
-        (shiftFunctor _ (-n)).mapIso (scalarLiftSingleUnitIso.{v, u} (R := B))).symm
-      (shiftedUnit_isInvertible.{max u v} (-n))
-  exact (isGorensteinLocalRing_iff_isInvertible_localization.{u, v} K hK q.asIdeal).mpr
-    (CategoryTheory.MonoidalCategory.isInvertible_of_iso eKB.symm hShiftU)
+  exact gorenstein_on_basicOpen_of_trivialization_aux hK eKB
 
 /-- **Stacks Project, Tag 0DW9 (1)(c).** If a Noetherian ring admits a dualizing complex, then the
 set of primes whose local ring is Gorenstein is open in the prime spectrum. -/

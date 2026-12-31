@@ -7,6 +7,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import SchemeTheory.MoreOnMorphisms.Thickenings
+public import SchemeTheory.MorphismsOfSchemes.FormallySmooth.Defs
 public import SchemeTheory.MorphismsOfSchemes.Smooth.FormallySmoothCriterion
 import Preliminaries.Tags.EgaSgaAttribute
 
@@ -15,27 +16,22 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 A morphism of schemes `f : X ⟶ S` is *formally smooth* when every morphism to `X` from the
 closed subscheme of an affine first-order thickening extends, over `S`, to the whole
-thickening. This file states that lifting property in the geometric language of thickenings
-and identifies it with the ring-theoretic presentation
+thickening. This file identifies that lifting property,
+`AlgebraicGeometry.FormallySmooth`, with the ring-theoretic presentation
 `DCAG.Smooth.FormallySmooth` already available, which lets the consequences proved there be
 restated in the geometric vocabulary.
-
-## Main definitions
-
-* `DCAG.Smooth.FormallySmoothScheme` is the infinitesimal lifting property, quantified over
-  first-order thickenings `i : T ⟶ T'` of affine schemes.
 
 ## Main results
 
 * `DCAG.Smooth.isFirstOrderThickening_specMap`: a surjection of rings with square-zero
   kernel induces a first-order thickening of affine schemes.
 * `DCAG.Smooth.formallySmoothScheme_iff`: the two presentations of formal smoothness agree,
-  `FormallySmoothScheme f ↔ FormallySmooth f`. Both directions are proved.
+  `AlgebraicGeometry.FormallySmooth f ↔ FormallySmooth f`. Both directions are proved.
 
 ## Implementation notes
 
 The two presentations of formal smoothness quantify over the same data in different shapes.
-`DCAG.Smooth.FormallySmoothScheme` takes a closed immersion `i : T ⟶ T'` of affine schemes
+`AlgebraicGeometry.FormallySmooth` takes a closed immersion `i : T ⟶ T'` of affine schemes
 with square-zero kernel ideal sheaf, while `DCAG.Smooth.FormallySmooth` takes a surjection of
 rings `φ : R ⟶ A` with square-zero kernel and uses `Spec.map φ`. Translating between them needs
 two dictionaries:
@@ -58,22 +54,11 @@ which holds for any ring map: a power of a pullback is contained in the pullback
 which here is the pullback of `⊥` along an injective map and so is `⊥`. The reverse inequality,
 which would need surjectivity, is not required.
 
-The direction `FormallySmooth f → FormallySmoothScheme f` replaces an affine thickening
+The direction `FormallySmooth f → AlgebraicGeometry.FormallySmooth f` replaces an affine thickening
 `i : T ⟶ T'` by `Spec.map i.appTop` using the canonical isomorphisms
 `AlgebraicGeometry.Scheme.isoSpec` and their naturality, rather than
 `DCAG.Smooth.FormallySmooth.of_iso`, because the source and target of the thickening are
 transported simultaneously with the lift.
-
-Nothing here carries `@[stacks 02H6]`; only the affine case and the hard direction are stated
-here. The unrestricted equivalence
-`Smooth f ↔ LocallyOfFinitePresentation f ∧ FormallySmoothScheme f` is proved in
-`SchemeTheory.MorphismsOfSchemes.Smooth.SmoothFormallySmoothTag`, as
-`DCAG.Smooth.smooth_iff_locallyOfFinitePresentation_and_formallySmooth`, which carries the
-tag. The missing half had been that a smooth morphism which is not affine is formally smooth:
-on a cover of the source one gets local lifts, but the set of lifts on an open is a torsor
-under the sections of `Hom(g^*Ω, I)`, so gluing them is obstructed by the first cohomology of a
-quasi-coherent sheaf on the affine thickening. That obstruction is what the Čech assembly in
-`SmoothFormallySmoothTag` discharges.
 
 ## References
 
@@ -89,32 +74,14 @@ universe u
 
 namespace DCAG.Smooth
 
-/-- A morphism of schemes `f : X ⟶ S` is **formally smooth** when it has the infinitesimal
-lifting property: for every first-order thickening `i : T ⟶ T'` of affine schemes, every
-commutative square
-```
-T  --g--→ X
-|         |
-i         f
-↓         ↓
-T' --h--→ S
-```
-has a diagonal filler `g' : T' ⟶ X`, that is a morphism with `g' ≫ f = h` and `i ≫ g' = g`. -/
-@[stacks 02H0, ega "IV 17.1.1", sga "3 XVII 5.7.1"]
-abbrev FormallySmoothScheme {X S : Scheme.{u}} (f : X ⟶ S) : Prop :=
-  ∀ {T T' : Scheme.{u}} (_ : IsAffine T) (_ : IsAffine T') (i : T ⟶ T'),
-    Thickenings.IsFirstOrderThickening i → ∀ (g : T ⟶ X) (h : T' ⟶ S), g ≫ f = i ≫ h →
-      ∃ g' : T' ⟶ X, (g' ≫ f = h) ∧ (i ≫ g' = g)
-
 /-- Over an affine target, a power of the kernel ideal sheaf of a quasi-compact morphism
 vanishes exactly when the corresponding power of the kernel of the map on global sections
 vanishes. Ideal sheaves on an affine scheme are determined by their ideal of global sections,
 and that ideal of the kernel ideal sheaf is the kernel on global sections. -/
 theorem ker_pow_eq_bot_iff_of_isAffine {T T' : Scheme.{u}} [IsAffine T'] (i : T ⟶ T')
     [QuasiCompact i] (n : ℕ) : i.ker ^ n = ⊥ ↔ RingHom.ker i.appTop.hom ^ n = ⊥ := by
-  have key : (i.ker ^ n).ideal ⟨⊤, isAffineOpen_top T'⟩ = RingHom.ker i.appTop.hom ^ n := by
-    simp
-    rfl
+  have key : (i.ker ^ n).ideal ⟨⊤, isAffineOpen_top T'⟩ = RingHom.ker i.appTop.hom ^ n :=
+    congrArg (· ^ n) (Scheme.Hom.ker_apply i ⟨⊤, isAffineOpen_top T'⟩)
   exact ⟨fun h => by rw [← key, h]; simp, fun h => Scheme.IdealSheafData.ext_of_isAffine
     (by rw [key, h]; simp)⟩
 
@@ -146,7 +113,7 @@ theorem isFirstOrderThickening_specMap {R A : CommRingCat.{u}} (φ : R ⟶ A)
 /-- The geometric lifting property implies the ring-theoretic one: a surjection of rings with
 square-zero kernel is an affine first-order thickening. -/
 theorem formallySmooth_of_formallySmoothScheme {X S : Scheme.{u}} {f : X ⟶ S}
-    (hf : FormallySmoothScheme f) : FormallySmooth f := by
+    (hf : AlgebraicGeometry.FormallySmooth f) : FormallySmooth f := by
   intro R A φ hφ hφ2 g h hcomm
   obtain ⟨g', hg1, hg2⟩ := hf (T := Spec A) (T' := Spec R) inferInstance inferInstance
     (Spec.map φ) (isFirstOrderThickening_specMap φ hφ hφ2) g h hcomm
@@ -156,7 +123,7 @@ theorem formallySmooth_of_formallySmoothScheme {X S : Scheme.{u}} {f : X ⟶ S}
 thickening `i : T ⟶ T'` is isomorphic, as an arrow, to `Spec.map i.appTop`, which is the
 spectrum of a surjection with square-zero kernel. -/
 theorem formallySmoothScheme_of_formallySmooth {X S : Scheme.{u}} {f : X ⟶ S}
-    (hf : FormallySmooth f) : FormallySmoothScheme f := by
+    (hf : FormallySmooth f) : AlgebraicGeometry.FormallySmooth f := by
   rintro T T' hT hT' i ⟨hci, hker⟩ g h hcomm
   obtain ⟨g₀, hg1, hg2⟩ := hf Γ(T', ⊤) Γ(T, ⊤) i.appTop
     (IsClosedImmersion.isAffine_surjective_of_isAffine i).2
@@ -172,7 +139,7 @@ theorem formallySmoothScheme_of_formallySmooth {X S : Scheme.{u}} {f : X ⟶ S}
 against affine first-order thickenings is the same condition as the ring-theoretic lifting
 property against spectra of ring surjections with square-zero kernel. -/
 theorem formallySmoothScheme_iff {X S : Scheme.{u}} (f : X ⟶ S) :
-    FormallySmoothScheme f ↔ FormallySmooth f :=
+    AlgebraicGeometry.FormallySmooth f ↔ FormallySmooth f :=
   ⟨formallySmooth_of_formallySmoothScheme, formallySmoothScheme_of_formallySmooth⟩
 
 end DCAG.Smooth

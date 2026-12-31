@@ -299,7 +299,7 @@ def step₃ : aBase g cg ⋙ ((aProj f g cg cfg ⋙ resFst f g cg cfg) ⋙ pullR
   Functor.whiskerLeft (aBase g cg)
     (Functor.whiskerRight (restrictionMap f g cg cfg) (pullRes f g cg cfg))
 
-/-- `g^! ∘ f^!` at `cg` and `Q`, unfolded. -/
+/-- `f^! ∘ g^!` at `Q` and `cg`, unfolded. -/
 def tgtIso : schemeShriek g cg ⋙ schemeShriek f (restrictCompactification f g cg cfg) ≅
     aBase g cg ⋙
       (quasiCoherentDerivedPullback' cg.immersion ⋙ aRes f g cg cfg ⋙ pullRes f g cg cfg) :=
@@ -312,7 +312,7 @@ def srcIso : schemeShriek (f ≫ g) (compactification f g cg cfg) ≅
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (aBase g cg) ((Functor.associator _ _ _).symm)
 
-/-- From the target of `step₃` to `g^! ∘ f^!`. -/
+/-- From the target of `step₃` to `f^! ∘ g^!`. -/
 def midIso : aBase g cg ⋙ ((resBase g cg ⋙ aRes f g cg cfg) ⋙ pullRes f g cg cfg) ≅
     schemeShriek g cg ⋙ schemeShriek f (restrictCompactification f g cg cfg) :=
   Functor.isoWhiskerLeft (aBase g cg) (Functor.associator _ _ _ ≪≫ compIso₃ f g cg cfg) ≪≫

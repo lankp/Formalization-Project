@@ -104,31 +104,24 @@ that of total complexes, for which it is exact in each variable and the canonica
 with the shifts (`CochainComplex.KFlatBifunctor.toTensorSecond_commShift` and
 `toTensorFirst_commShift`). -/
 def derivedTensorProductConstruction : DerivedTensorProduct R :=
+  let S := DCAG.SheafOfModules.Tensor.sheafTensor R
   have hres := exists_kFlat_quasiIso R
-  {
-    tensor := derivedBifunctor (DCAG.SheafOfModules.Tensor.sheafTensor R)
-    comparison := fun K L _ hL => comparisonRight (DCAG.SheafOfModules.Tensor.sheafTensor R) K L
-      hL
-    comparison_naturality := fun f g _ _ hL hL' =>
-      comparisonRight_naturality_merged (DCAG.SheafOfModules.Tensor.sheafTensor R) f g hL hL'
-    comparisonRight := fun K L hL => comparisonRight (DCAG.SheafOfModules.Tensor.sheafTensor R) K
-      L hL
-    comparisonRight_naturality := fun f g hL hL' =>
-      comparisonRight_naturality_merged (DCAG.SheafOfModules.Tensor.sheafTensor R) f g hL hL'
+  { tensor := derivedBifunctor S
+    comparison := fun K L _ hL => comparisonRight S K L hL
+    comparison_naturality := fun f g _ _ hL hL' => comparisonRight_naturality_merged S f g hL hL'
+    comparisonRight := fun K L hL => comparisonRight S K L hL
+    comparisonRight_naturality := fun f g hL hL' => comparisonRight_naturality_merged S f g hL hL'
     comparisonRight_eq_comparison := fun _ _ _ _ => rfl
     comparisonLeft := fun K L hK =>
-      @asIso _ _ _ _ (toTensor (DCAG.SheafOfModules.Tensor.sheafTensor R) hres K L)
-        (isIso_toTensor_of_kFlatLeft (DCAG.SheafOfModules.Tensor.sheafTensor R) hres
+      @asIso _ _ _ _ (toTensor S hres K L)
+        (isIso_toTensor_of_kFlatLeft S hres
           (kFlatLeft_of_kFlat R hK) L)
-    comparisonLeft_naturality := fun f g _ _ =>
-      toTensor_naturality (DCAG.SheafOfModules.Tensor.sheafTensor R) hres f g
+    comparisonLeft_naturality := fun f g _ _ => toTensor_naturality S hres f g
     comparisonLeft_eq_comparison := fun K _ _ hL =>
-      Iso.ext (toTensor_eq_comparisonRight (DCAG.SheafOfModules.Tensor.sheafTensor R) hres K hL)
-    toTensor := fun K L => toTensor (DCAG.SheafOfModules.Tensor.sheafTensor R) hres K L
-    toTensor_naturality := fun f g =>
-      toTensor_naturality (DCAG.SheafOfModules.Tensor.sheafTensor R) hres f g
-    toTensor_eq_comparisonRight := fun K _ hL =>
-      toTensor_eq_comparisonRight (DCAG.SheafOfModules.Tensor.sheafTensor R) hres K hL
+      Iso.ext (toTensor_eq_comparisonRight S hres K hL)
+    toTensor := fun K L => toTensor S hres K L
+    toTensor_naturality := fun f g => toTensor_naturality S hres f g
+    toTensor_eq_comparisonRight := fun K _ hL => toTensor_eq_comparisonRight S hres K hL
     toTensor_eq_comparisonLeft := fun _ _ _ => rfl
     commShift₂ := inferInstance
     exact_left := fun _ => inferInstance

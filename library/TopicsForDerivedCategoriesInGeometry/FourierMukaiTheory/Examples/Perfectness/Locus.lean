@@ -76,7 +76,6 @@ open _root_.CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry Algebr
   Opposite
 open DCAG.Perfectness
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
@@ -111,7 +110,6 @@ open DCAG.Perfectness
 open DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -124,7 +122,7 @@ attribute [local instance] pointTopology
 `DCAG.Examples.nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull`). -/
 theorem isOpen_setOf_exists_represents_perf_pull_nonVacuity (X : AlgebraicSpaces B S hS) : DbCoh X
     (0 : D B S hS X) :=
-  ⟨Dbqc_of_isZero (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _)⟩
+  ⟨dbqc_of_isZero (isZero_zero _), isPseudoCoherent_of_isZero (isZero_zero _)⟩
 
 end IsOpen
 

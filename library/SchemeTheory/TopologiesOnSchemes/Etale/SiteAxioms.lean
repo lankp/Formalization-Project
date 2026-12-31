@@ -48,6 +48,35 @@ private theorem isPullback_over_homMk {C : Type*} [Category C] {T : C} {A U V : 
       (Over.homMk π₂ : Over.mk (π₂ ≫ V.hom) ⟶ V) f g :=
   IsPullback.of_map_of_faithful (Over.forget T) h
 
+private theorem SmallEtale.isSite_aux {B : BigEtaleSite.{u}} {S : Scheme.{u}} (hS : B.Contains S) :
+    BaseChangeCond (IsCovering B S hS) := by
+  intro 𝒰 h𝒰 V g
+  let E : Covering B.Scheme :=
+    ⟨𝒰.1.obj.left,
+      𝒰.2.map (SmallEtale.inclusion B S hS ⋙ BigEtaleOver.forget B S hS)⟩
+  obtain ⟨P, p₁, p₂, hpb, hcov⟩ :=
+    B.coverings_isSite.2.2 E h𝒰 V.obj.left g.hom.left
+  dsimp [E, PreZeroHypercover.map] at P p₁ p₂ hpb hcov
+  have hEtale (i : 𝒰.2.I₀) : Etale (B.inclusion.map (p₂ i)) :=
+    ((Scheme.ofArrows_mem_precoverage_iff (@Etale)).mp (by
+      simpa only [IsEtaleCovering, Scheme.etalePrecoverage,
+        PreZeroHypercover.presieve₀, PreZeroHypercover.map] using hcov.1)).2 i
+  let Q (i : 𝒰.2.I₀) : SmallEtale B S hS :=
+    ⟨Over.mk (p₂ i ≫ V.obj.hom), by
+      change Etale (B.inclusion.map (p₂ i ≫ V.obj.hom))
+      rw [Functor.map_comp]
+      have := hEtale i
+      infer_instance⟩
+  have hpb' (i : 𝒰.2.I₀) : IsPullback (p₁ i) (p₂ i) (𝒰.2.f i).hom.left g.hom.left := hpb i
+  let q₁ (i : 𝒰.2.I₀) : Q i ⟶ 𝒰.2.X i :=
+    ObjectProperty.homMk (Over.homMk (p₁ i) (over_hom_comp_eq_of_isPullback _ _ (hpb' i)))
+  let q₂ (i : 𝒰.2.I₀) : Q i ⟶ V := ObjectProperty.homMk (Over.homMk (p₂ i) rfl)
+  refine ⟨Q, q₁, q₂, fun i ↦ ?_, ?_⟩
+  · exact IsPullback.of_map_of_faithful (SmallEtale.inclusion B S hS)
+      (isPullback_over_homMk _ _ (hpb' i))
+  · simpa [SmallEtale.IsCovering, BigEtaleOver.IsCovering, PreZeroHypercover.map, Q,
+      q₂] using hcov
+
 /-- The coverings of the small étale site satisfy the axioms of a site. -/
 @[stacks 021C "small_etale_site"]
 lemma SmallEtale.isSite (B : BigEtaleSite.{u}) (S : Scheme.{u})
@@ -61,31 +90,6 @@ lemma SmallEtale.isSite (B : BigEtaleSite.{u}) (S : Scheme.{u})
       PreZeroHypercover.bind, PreZeroHypercover.pushforward] using
       B.coverings_isSite.2.1 _ h𝒰 _ h𝒱 (fun i ↦
         congrArg (SmallEtale.inclusion B S hS ⋙ BigEtaleOver.forget B S hS).obj (h i))
-  · intro 𝒰 h𝒰 V g
-    let E : Covering B.Scheme :=
-      ⟨𝒰.1.obj.left,
-        𝒰.2.map (SmallEtale.inclusion B S hS ⋙ BigEtaleOver.forget B S hS)⟩
-    obtain ⟨P, p₁, p₂, hpb, hcov⟩ :=
-      B.coverings_isSite.2.2 E h𝒰 V.obj.left g.hom.left
-    dsimp [E, PreZeroHypercover.map] at P p₁ p₂ hpb hcov
-    have hEtale (i : 𝒰.2.I₀) : Etale (B.inclusion.map (p₂ i)) :=
-      ((Scheme.ofArrows_mem_precoverage_iff (@Etale)).mp (by
-        simpa only [IsEtaleCovering, Scheme.etalePrecoverage,
-          PreZeroHypercover.presieve₀, PreZeroHypercover.map] using hcov.1)).2 i
-    let Q (i : 𝒰.2.I₀) : SmallEtale B S hS :=
-      ⟨Over.mk (p₂ i ≫ V.obj.hom), by
-        change Etale (B.inclusion.map (p₂ i ≫ V.obj.hom))
-        rw [Functor.map_comp]
-        have := hEtale i
-        infer_instance⟩
-    have hpb' (i : 𝒰.2.I₀) : IsPullback (p₁ i) (p₂ i) (𝒰.2.f i).hom.left g.hom.left := hpb i
-    let q₁ (i : 𝒰.2.I₀) : Q i ⟶ 𝒰.2.X i :=
-      ObjectProperty.homMk (Over.homMk (p₁ i) (over_hom_comp_eq_of_isPullback _ _ (hpb' i)))
-    let q₂ (i : 𝒰.2.I₀) : Q i ⟶ V := ObjectProperty.homMk (Over.homMk (p₂ i) rfl)
-    refine ⟨Q, q₁, q₂, fun i ↦ ?_, ?_⟩
-    · exact IsPullback.of_map_of_faithful (SmallEtale.inclusion B S hS)
-        (isPullback_over_homMk _ _ (hpb' i))
-    · simpa [SmallEtale.IsCovering, BigEtaleOver.IsCovering, PreZeroHypercover.map, Q,
-        q₂] using hcov
+  · exact SmallEtale.isSite_aux hS
 
 end AlgebraicGeometry

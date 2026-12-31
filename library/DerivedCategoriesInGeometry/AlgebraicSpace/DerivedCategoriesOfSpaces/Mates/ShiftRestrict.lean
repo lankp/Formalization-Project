@@ -78,7 +78,7 @@ lemma liftCompLiftιIso_inv_app (E : P₃.FullSubcategory) :
     (liftCompLiftιIso P₁ P₂ P₃ hG hF).inv.app E = 𝟙 _ := by
   simp [liftCompLiftιIso, ObjectProperty.liftCompιIso]
 
-instance commShift_liftCompLiftιIso_hom :
+instance instCommShiftLiftCompLiftιIsoHom :
     NatTrans.CommShift (liftCompLiftιIso P₁ P₂ P₃ hG hF).hom M := by
   dsimp only [liftCompLiftιIso, Iso.trans_hom, isoWhiskerLeft_hom, isoWhiskerRight_hom,
     Iso.symm_hom]

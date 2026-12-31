@@ -11,7 +11,6 @@ public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.Canon
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.MemberSitePresheaf
 public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The two charts of `X` given by a chart of a fibre product

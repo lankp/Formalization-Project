@@ -130,18 +130,6 @@ end Statement
 
 /-! ### Right derivation along a natural isomorphism -/
 
-/-- Right derived functors of isomorphic functors are isomorphic. -/
-def rightDerivedMapIso {C D : Type*} [Category C] [Category D]
-    [Abelian C] [HasInjectiveResolutions C] [Abelian D]
-    {G₁ G₂ : C ⥤ D} [G₁.Additive] [G₂.Additive] (e : G₁ ≅ G₂) (n : ℕ) :
-    G₁.rightDerived n ≅ G₂.rightDerived n where
-  hom := NatTrans.rightDerived e.hom n
-  inv := NatTrans.rightDerived e.inv n
-  hom_inv_id := by
-    rw [← NatTrans.rightDerived_comp, e.hom_inv_id, NatTrans.rightDerived_id]
-  inv_hom_id := by
-    rw [← NatTrans.rightDerived_comp, e.inv_hom_id, NatTrans.rightDerived_id]
-
 /-! ### The short complex of functors on `Y` -/
 
 section Complex
@@ -304,7 +292,7 @@ def restrictedPushforwardRightDerivedIso
   have : PreservesFiniteColimits (modulePullback i) := inferInstance
   have : (modulePullback i).PreservesInjectiveObjects :=
     modulePullback_preservesInjectiveObjects i
-  exact rightDerivedMapIso (restrictedPushforwardOpenIso f i) n ≪≫
+  exact CompositeRightDerived.rightDerivedNatIso (restrictedPushforwardOpenIso f i) n ≪≫
     DCAG.Cohomology.CompositeRightDerived.compRightDerivedNatIso (modulePullback i)
       (modulePushforward (i ≫ f)) n
 
@@ -377,7 +365,7 @@ along the open immersion cutting out the intersection. -/
 def intersectionRightDerivedIso (n : ℕ) :
     (restrictedPushforwardOpen f (immImage iU ⊓ immImage iV)).rightDerived n ≅
       restrictedHigherDirectImage f iW n :=
-  rightDerivedMapIso (eqToIso (congrArg (restrictedPushforwardOpen f)
+  CompositeRightDerived.rightDerivedNatIso (eqToIso (congrArg (restrictedPushforwardOpen f)
       (openImmersionImages_cover_intersection iU iV iW cover intersection).2.symm)) n ≪≫
     restrictedPushforwardRightDerivedIso f iW n
 

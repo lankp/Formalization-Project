@@ -46,7 +46,7 @@ public theorem isZero_Hgroup_twistingSheaf_top (R : Type u) [CommRing R] (m : �
   have hbot : DCAG.ProjectiveSpace.Cohomology.twistChart R (m + 1) (-d - (((m + 1 : ℕ) : ℤ) + 1))
       (∅ : Set (Fin (m + 1 + 1))) = ⊥ :=
     DCAG.ProjectiveSpace.Cohomology.twistChart_eq_bot_of_neg (R := R) (m + 1)
-      (by push_cast at hd ⊢; omega)
+      (by push_cast at hd ⊢; lia)
   have h0 : IsZero (DCAG.ProjectiveSpace.Cohomology.twistCohomology R (m + 1) d (m + 1)) := by
     refine ((DCAG.ProjectiveSpace.Cohomology.serreTwistCohomology R m d).degreeTop).isZero_iff.mpr
       ?_
@@ -80,7 +80,7 @@ public theorem isZero_rightDerivedPlus_pushforward_twist_top {n : ℕ} (hn : 1 �
     IsZero (((Scheme.Modules.pushforward
         (relativeProj (DCAG.SymGraded.schemeSheafGradedAlgebra E hqc)).toBase).rightDerivedPlus
       (n : ℤ)).obj (D.algebra.piece d)) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
   exact isZero_rightDerivedPlus_pushforward_twist_of_poly E hqc (m + 1) hfree D d (m + 1)
     fun R => isZero_Hgroup_twistingSheaf_top R m d hd
 

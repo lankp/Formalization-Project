@@ -357,8 +357,9 @@ private theorem pullbackTensorStep2_μ
     ((pushforwardModules f).obj N) (M ⊗ N) ((pullbackAdjPushforwardModules f).counit.app M ⊗ₘ
       (pullbackAdjPushforwardModules f).counit.app N))
   unfold pushforwardModulesLaxMonoidal
-  rw [Adjunction.rightAdjointLaxMonoidal_μ, delta_pullbackMonoidal]
-  rfl
+  rw [Adjunction.rightAdjointLaxMonoidal_μ]
+  exact congrArg (fun φ ↦ (pullbackAdjPushforwardModules f).homEquiv _ _ (φ ≫ _))
+    (delta_pullbackMonoidal ..)
 
 open DCAG.SheafOfModules.RingedToposPullback DCAG.SheafOfModules in
 /-- The structure morphism `f_* M ⊗ f_* N ⟶ f_*(M ⊗ N)` takes `a ⊗ b` to `a ⊗ b`. -/
@@ -377,8 +378,7 @@ theorem prodComparison_comp_tensorPairing_comp_μ
           ((pushforwardModules f).obj M) ((pushforwardModules f).obj N) ≫
         (Sheaf.moduleSheafFunctor (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).map
           (Functor.LaxMonoidal.μ (pushforwardModules f) M N) :=
-    congrArg Subtype.val
-      ((congrArg (fun z ↦ pullbackTensorStep2 f ((pushforwardModules f).obj M)
+    congrArg Subtype.val ((congrArg (fun z ↦ pullbackTensorStep2 f ((pushforwardModules f).obj M)
           ((pushforwardModules f).obj N) (M ⊗ N) z)
           (Category.id_comp (Functor.LaxMonoidal.μ (pushforwardModules f) M N)).symm).trans
         (bilinearEquivTensorSheafHom_symm_naturality
@@ -388,8 +388,7 @@ theorem prodComparison_comp_tensorPairing_comp_μ
     (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)
     ((pushforwardModules f).obj M) ((pushforwardModules f).obj N)
     ((_root_.SheafOfModules.restrictScalars f.fSharpInverseImage).obj (M ⊗ N))
-    (invChainPairing f ((pushforwardModules f).obj M)
-          ((pushforwardModules f).obj N) (M ⊗ N)
+    (invChainPairing f ((pushforwardModules f).obj M) ((pushforwardModules f).obj N) (M ⊗ N)
           ((pullbackAdjPushforwardModules f).counit.app M ⊗ₘ
             (pullbackAdjPushforwardModules f).counit.app N))
   rw [invChainPairing_counit_tensorHom_counit] at h3

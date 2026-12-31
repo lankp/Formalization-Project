@@ -258,6 +258,27 @@ theorem isExteriorAlgebra_selfExtPushforward {M : _root_.SheafOfModules.{u}
       (F := _root_.SheafOfModules.restrictScalars.{u} (quotientRingIsoRing i)) (f := ι)) _ hd
       (isExteriorAlgebra_selfExt i hr))
 
+/-- A sheaf of `𝒪_Z`-modules whose pushforward to `X` is the degree-one piece of the self-Ext
+algebra is that piece over `i_*𝒪_Z`. -/
+def pushforwardPieceOneIso
+    (N : _root_.SheafOfModules.{u} (structureSheafRing Z.toRingedSpace))
+    (e1 : (modulePushforward (DCAG.Duality.closedQuotient i).i).obj N ≅
+      (selfExtModel i).piece 1) :
+    Iso (C := _root_.SheafOfModules.{u}
+        ((sheafCompose (Opens.grothendieckTopology X) (forget₂ CommRingCat RingCat)).obj
+          (pushforwardRing i)))
+      ((DCAG.SheafOfModules.PushforwardSheafification.sheafPushforwardFunctor.{u}
+        (Opens.grothendieckTopology X) (Opens.map i.base)
+        (toRingCat (Opens.grothendieckTopology Z) Z.sheaf)).obj N)
+      ((selfExtPushforward i hr).piece 1) :=
+  haveI : Presheaf.IsLocallySurjective
+      (Opens.grothendieckTopology X.toRingedSpace.toPresheafedSpace) (comorphismRing i).hom :=
+    isLocallySurjective_comorphismRing i
+  (DCAG.SheafOfModules.ChangeOfRings.fullyFaithfulOfIsLocallySurjective.{u}
+    (comorphismRing i)).preimageIso
+      (e1 ≪≫ (SheafOfModules.GradedAlgebra.restrictScalarsDescendPieceIso (comorphismRing i)
+        (selfExtModel i) (smul_selfExtModel_eq_zero' i hr) 1).symm)
+
 /-- **The exterior powers of a sheaf of `𝒪_Z`-modules `N`, pushed forward, are the pieces of
 the self-Ext algebra of `𝒪_X/J`**, as soon as the degree-one piece is `i_*N`. -/
 def pushforwardExteriorPowerIso
@@ -274,19 +295,7 @@ def pushforwardExteriorPowerIso
   haveI : Presheaf.IsLocallySurjective
       (Opens.grothendieckTopology X.toRingedSpace.toPresheafedSpace) (comorphismRing i).hom :=
     isLocallySurjective_comorphismRing i
-  let M : _root_.SheafOfModules.{u}
-      ((sheafCompose (Opens.grothendieckTopology X) (forget₂ CommRingCat RingCat)).obj
-        (pushforwardRing i)) :=
-    (DCAG.SheafOfModules.PushforwardSheafification.sheafPushforwardFunctor.{u}
-      (Opens.grothendieckTopology X) (Opens.map i.base)
-      (toRingCat (Opens.grothendieckTopology Z) Z.sheaf)).obj N
-  let e1' : (_root_.SheafOfModules.restrictScalars.{u} (comorphismRing i)).obj M ≅
-      (_root_.SheafOfModules.restrictScalars.{u} (comorphismRing i)).obj
-        ((selfExtPushforward i hr).piece 1) :=
-    e1 ≪≫ (SheafOfModules.GradedAlgebra.restrictScalarsDescendPieceIso (comorphismRing i)
-      (selfExtModel i) (smul_selfExtModel_eq_zero' i hr) 1).symm
-  let ι := ((DCAG.SheafOfModules.ChangeOfRings.fullyFaithfulOfIsLocallySurjective.{u}
-    (comorphismRing i)).preimageIso e1').hom
+  let ι := (pushforwardPieceOneIso i hr N e1).hom
   haveI (n : ℕ) : IsIso (DCAG.SheafOfModules.PushforwardSheafification.pushforwardSheafifyHom
       (Opens.grothendieckTopology X) (Opens.map i.base)
       (toRingCat (Opens.grothendieckTopology Z)
@@ -299,7 +308,7 @@ def pushforwardExteriorPowerIso
         (Opens.map i.base) N (Scheme.Modules.exteriorAlgebra N)
         (Scheme.Modules.exteriorGenerator N) (Scheme.Modules.isExteriorAlgebra_exteriorAlgebra N)
         (selfExtPushforward i hr) ι
-        (isExteriorAlgebra_selfExtPushforward i hr ι) n) ≪≫
+        (isExteriorAlgebra_selfExtPushforward i hr ι (hι := Iso.isIso_hom _)) n) ≪≫
     restrictScalarsDescendPieceIso (comorphismRing i)
       (selfExtModel i) (smul_selfExtModel_eq_zero' i hr) n
 

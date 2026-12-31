@@ -72,8 +72,8 @@ private theorem maximalIdeal_stalk_eq_span_toStalk (t : Spec R) {π : R}
   let := StructureSheaf.stalkAlgebra R (p := (t : PrimeSpectrum R))
   have := StructureSheaf.IsLocalization.to_stalk R (p := (t : PrimeSpectrum R))
   refine (IsLocalization.AtPrime.map_eq_maximalIdeal t.asIdeal _).symm.trans ?_
-  rw [← hspan, Ideal.map_span, Set.image_singleton]
-  rfl
+  exact (congrArg (Ideal.map _) hspan.symm).trans
+    ((Ideal.map_span _ _).trans (congrArg Ideal.span Set.image_singleton))
 
 omit [IsDomain R] [IsNoetherianRing R] [UniqueFactorizationMonoid R] [IsNormal (Spec R)] in
 /-- A generator of a prime divisor is invertible at every other prime divisor. -/

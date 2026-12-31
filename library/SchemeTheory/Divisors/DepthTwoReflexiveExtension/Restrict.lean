@@ -99,6 +99,17 @@ theorem germ_smul_scheme {Y : Scheme.{u}} (M : Y.Modules) (V : Y.Opens) (y : Y) 
         TopCat.Presheaf.germ (C := Ab.{u}) M.val.presheaf V y hy m :=
   PresheafOfModules.germ_smul (R := Y.presheaf) M.val y V hy r m
 
+/-- The scalar action on sections of `F.restrict U.ι` is that of `F` on the image open subset. -/
+theorem restrict_smul (U : X.Opens) (F : X.Modules) (V : U.toScheme.Opens)
+    (r : Γ(U.toScheme, V)) (m : Γ(F.restrict U.ι, V)) :
+    @SMul.smul _ _ ((F.restrict U.ι).val.obj (Opposite.op V)).isModule.toSMul r m =
+      @SMul.smul _ _ (F.val.obj (Opposite.op (U.ι ''ᵁ V))).isModule.toSMul r m := by
+  change @SMul.smul _ _ (F.val.obj (Opposite.op (U.ι ''ᵁ V))).isModule.toSMul
+    ((U.ι.appIso V).inv r) m = _
+  exact congrArg (fun φ : Γ(U.toScheme, V) ⟶ Γ(X, U.ι ''ᵁ V) ↦
+    @SMul.smul _ _ (F.val.obj (Opposite.op (U.ι ''ᵁ V))).isModule.toSMul
+      ((ConcreteCategory.hom φ) r) m) (congrArg Iso.inv (Scheme.Opens.ι_appIso U V))
+
 /-- **The stalk of the restriction of a module to an open subscheme is the stalk of the
 module**, semilinearly over the identification of the two local rings. -/
 noncomputable def restrictStalkSemilinearEquiv (U : X.Opens) (F : X.Modules) (x : U.toScheme) :
@@ -109,22 +120,18 @@ noncomputable def restrictStalkSemilinearEquiv (U : X.Opens) (F : X.Modules) (x 
   let e : TopCat.Presheaf.stalk (C := Ab.{u}) (F.restrict U.ι).val.presheaf x ≃+
       TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x.1 :=
     ((Scheme.Modules.restrictStalkNatIso U.ι x).app F).addCommGroupIsoToAddEquiv
-  refine { __ := e, map_smul' := ?_ }
-  intro r m
+  refine { __ := e, map_smul' := fun r m ↦ ?_ }
   obtain ⟨V, hxV, r₀, hr⟩ := U.toScheme.presheaf.exists_germ_eq r
-  obtain ⟨W, hxW, m₀, hm⟩ := TopCat.Presheaf.exists_germ_eq
-    (F.restrict U.ι).val.presheaf m
+  obtain ⟨W, hxW, m₀, hm⟩ := TopCat.Presheaf.exists_germ_eq (F.restrict U.ι).val.presheaf m
   have hx : x ∈ V ⊓ W := ⟨hxV, hxW⟩
-  let r₁ : Γ(U.toScheme, V ⊓ W) :=
-    U.toScheme.presheaf.map (homOfLE (show V ⊓ W ≤ V from inf_le_left)).op r₀
+  let r₁ : Γ(U.toScheme, V ⊓ W) := U.toScheme.presheaf.map (homOfLE inf_le_left).op r₀
   let m₁ : Γ(F.restrict U.ι, V ⊓ W) :=
-    (F.restrict U.ι).val.presheaf.map (homOfLE (show V ⊓ W ≤ W from inf_le_right)).op m₀
-  have hr₁ : U.toScheme.presheaf.germ (V ⊓ W) x hx r₁ = r :=
-    (U.toScheme.presheaf.germ_res_apply
-      (homOfLE (show V ⊓ W ≤ V from inf_le_left)) x hx r₀).trans hr
+    (F.restrict U.ι).val.presheaf.map (homOfLE inf_le_right).op m₀
+  have hr₁ : U.toScheme.presheaf.germ (V ⊓ W) x hx r₁ = r := (U.toScheme.presheaf.germ_res_apply
+      (homOfLE inf_le_left) x hx r₀).trans hr
   have hm₁ : TopCat.Presheaf.germ (F.restrict U.ι).val.presheaf (V ⊓ W) x hx m₁ = m :=
     (TopCat.Presheaf.germ_res_apply (F.restrict U.ι).val.presheaf
-      (homOfLE (show V ⊓ W ≤ W from inf_le_right)) x hx m₀).trans hm
+      (homOfLE inf_le_right) x hx m₀).trans hm
   rw [← hr₁, ← hm₁, ← germ_smul_scheme (F.restrict U.ι) (V ⊓ W) x hx r₁ m₁]
   have he (n : Γ(F.restrict U.ι, V ⊓ W)) :
       e (TopCat.Presheaf.germ (F.restrict U.ι).val.presheaf (V ⊓ W) x hx n) =
@@ -137,20 +144,9 @@ noncomputable def restrictStalkSemilinearEquiv (U : X.Opens) (F : X.Modules) (x 
   change (U.stalkIso x).hom (U.toScheme.presheaf.germ (V ⊓ W) x hx r₁) =
     X.presheaf.germ (U.ι ''ᵁ (V ⊓ W)) x.1 ⟨x, hx, rfl⟩ r₁ at hr₂
   rw [hr₂]
-  have hsmul :
-      @SMul.smul _ _ ((F.restrict U.ι).val.obj (Opposite.op (V ⊓ W))).isModule.toSMul
-          r₁ m₁ =
-        @SMul.smul _ _ (F.val.obj (Opposite.op (U.ι ''ᵁ (V ⊓ W)))).isModule.toSMul
-          r₁ m₁ := by
-    change @SMul.smul _ _
-      (F.val.obj (Opposite.op (U.ι ''ᵁ (V ⊓ W)))).isModule.toSMul
-      ((U.ι.appIso (V ⊓ W)).inv r₁) m₁ = _
-    rw [Scheme.Opens.ι_appIso]
-    rfl
   exact (congrArg (fun n ↦ TopCat.Presheaf.germ F.val.presheaf
-    (U.ι ''ᵁ (V ⊓ W)) x.1 ⟨x, hx, rfl⟩ n) hsmul).trans
-      (PresheafOfModules.germ_smul (R := X.presheaf) F.val x.1
-        (U.ι ''ᵁ (V ⊓ W)) ⟨x, hx, rfl⟩ r₁ m₁)
+    (U.ι ''ᵁ (V ⊓ W)) x.1 ⟨x, hx, rfl⟩ n) (restrict_smul U F (V ⊓ W) r₁ m₁)).trans
+      (PresheafOfModules.germ_smul (R := X.presheaf) F.val x.1 (U.ι ''ᵁ (V ⊓ W)) ⟨x, hx, rfl⟩ r₁ m₁)
 
 end DCAG.AlgebraicGeometry.DepthTwoReflexiveExtension
 

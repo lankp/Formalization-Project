@@ -35,6 +35,7 @@ resolution of the structure sheaf of the diagonal.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+open DCAG.ModuleSectionExtension (resR)
 open DCAG.AlgebraicGeometry.SectionsBaseChange
 open DCAG.AlgebraicGeometry.ReflexiveModules DCAG.ProjectiveFromSections DCAG.RelativeProj
 
@@ -50,7 +51,7 @@ namespace AlgebraicGeometry
 /-- Pulling a function back along `q` and then along a section `δ` of `q` restricts it. -/
 theorem app_appLE_of_comp_eq_id {X Y : Scheme.{u}} {δ : X ⟶ Y} {q : Y ⟶ X} (h : δ ≫ q = 𝟙 X)
     {U : X.Opens} {W : Y.Opens} (hW : W ≤ q ⁻¹ᵁ U) (hU : δ ⁻¹ᵁ W ≤ U) (a : Γ(X, U)) :
-    δ.app W (q.appLE U W hW a) = resO hU a := by
+    δ.app W (q.appLE U W hW a) = resR hU a := by
   have key : ∀ (g : X ⟶ X) (_ : g = 𝟙 X) (e : δ ⁻¹ᵁ W ≤ g ⁻¹ᵁ U),
       g.appLE U (δ ⁻¹ᵁ W) e = X.presheaf.map (homOfLE hU).op := by
     rintro _ rfl e
@@ -211,10 +212,10 @@ theorem diagonal_app_diagonalFunction {W : (pullback p p).Opens} (i j l : Fin (n
     rw [← Scheme.Hom.comp_preimage, pullback.diagonal_snd]
     rfl
   have e₁ (a : Γ(X, nvCover s i)) : (pullback.diagonal p).app W
-      ((pullback.fst p p).appLE (nvCover s i) W h₁ a) = resO k₁ a :=
+      ((pullback.fst p p).appLE (nvCover s i) W h₁ a) = resR k₁ a :=
     app_appLE_of_comp_eq_id (pullback.diagonal_fst p) h₁ k₁ a
   have e₂ (a : Γ(X, nvCover s j)) : (pullback.diagonal p).app W
-      ((pullback.snd p p).appLE (nvCover s j) W h₂ a) = resO k₂ a :=
+      ((pullback.snd p p).appLE (nvCover s j) W h₂ a) = resR k₂ a :=
     app_appLE_of_comp_eq_id (pullback.diagonal_snd p) h₂ k₂ a
   rw [diagonalFunction, map_sub, map_mul, e₁, e₂, e₂, ratio_cocycle s k₂ k₁ l, mul_comm, sub_self]
 

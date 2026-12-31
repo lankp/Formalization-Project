@@ -8,7 +8,6 @@ module
 
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.Comp
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
 public import SchemeTheory.Descent.LocalOnSourceTopologies.AffineCriteria

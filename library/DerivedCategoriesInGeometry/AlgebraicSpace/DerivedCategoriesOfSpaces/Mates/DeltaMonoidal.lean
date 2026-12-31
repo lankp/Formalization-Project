@@ -49,7 +49,7 @@ The rest of Lemma 2.13 (the adjoint pair `(^*, _*)` of monoidal `Δ`-pseudofunct
 (`library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/Qcqs.lean`),
 the results of
 `library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/DeltaQc.lean` on
-the shifts and `dqcPullPushData_isMonoidal`
+the shifts and `isMonoidal_dqcPullPushData`
 (`library/TopicsForDerivedCategoriesInGeometry/BaseChange/Adjoints/MonoidalPseudofunctor.lean`).
 
 ## Implementation notes
@@ -98,7 +98,6 @@ open DCAG.RelativelyQuasiPerfect
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -180,8 +179,8 @@ theorem closedDeltaCategory_dqc (X : Sp B S hS) :
       (∀ A, ((curriedTensor (Dqc X.obj).FullSubcategory).obj A).IsTriangulated) ∧
       (∀ B', ((curriedTensor (Dqc X.obj).FullSubcategory).flip.obj B').IsTriangulated) ∧
       Nonempty (MonoidalClosed (Dqc X.obj).FullSubcategory) :=
-  ⟨⟨symmetricDqc X.obj⟩, fun A ↦ tensorQc_isTriangulated A,
-    fun B' ↦ tensorQcRight_isTriangulated B',
+  ⟨⟨symmetricDqc X.obj⟩, fun A ↦ instIsTriangulatedTensorQc A,
+    fun B' ↦ instIsTriangulatedTensorQcRight B',
     ⟨monoidalClosedDqcOfQcqs X.obj X.property.isQuasiCompactSpace
       X.property.isQuasiSeparatedSpace⟩⟩
 

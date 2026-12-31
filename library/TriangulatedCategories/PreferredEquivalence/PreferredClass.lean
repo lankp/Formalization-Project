@@ -98,7 +98,7 @@ theorem inPreferredClass_of_compactlyGenerated (t : TStructure C) (G : C)
   inPreferredClass_iff.2 ⟨G, t, hGc, hGg, hgen, tStructureEquivalent_refl t⟩
 
 /-- The bounded-above objects of a `t`-structure are closed under retracts. -/
-instance minus_isStableUnderRetracts (t : TStructure C) :
+instance instIsStableUnderRetractsMinus (t : TStructure C) :
     t.minus.IsStableUnderRetracts where
   of_retract r hY := by
     obtain ⟨n, hn⟩ := hY

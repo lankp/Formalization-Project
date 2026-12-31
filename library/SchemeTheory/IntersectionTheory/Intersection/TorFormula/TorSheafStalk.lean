@@ -14,7 +14,6 @@ public import Preliminaries.DerivedCategories.Embedding.ExtendMap
 public import Preliminaries.ModulesOnSites.Presheaf.SheafInternalHomFirstVariable
 public import Preliminaries.ModulesOnSites.Sheaf.InternalHomRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.TensorHomAdjunction
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.KFlat.ProjectiveResolution
 public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleTensor
 public import Preliminaries.MoreOnAlgebra.Tor.InDegree

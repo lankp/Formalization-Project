@@ -8,7 +8,6 @@ this library needs; names of modules.
 module
 
 import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 import Preliminaries.ModulesOnSites.Sheaf.Abelian
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure

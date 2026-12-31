@@ -39,7 +39,7 @@ automatic. If `F` is the identity and `G` is isomorphic to the shift by `1`, it 
 * `CategoryTheory.NatTrans.ofShiftClosure_app`,
   `CategoryTheory.NatTrans.ofShiftClosure_app_shift`: its components at the objects of `I` and at
   their shifts.
-* `CategoryTheory.NatTrans.commShift_ofShiftClosure`: it commutes with the shifts.
+* `CategoryTheory.NatTrans.instCommShiftOfShiftClosure`: it commutes with the shifts.
 -/
 
 @[expose] public noncomputable section
@@ -199,7 +199,7 @@ theorem shiftConj_ofShiftClosure_app (X : C) (n : ℤ) :
   have he : j = e.hom ≫ e.inv ≫ j := by simp
   rw [he, Functor.comp_map, Functor.map_comp, F.map_comp, Category.assoc, Category.assoc, hj]
 
-instance commShift_ofShiftClosure : NatTrans.CommShift (ofShiftClosure ha hn hP) ℤ where
+instance instCommShiftOfShiftClosure : NatTrans.CommShift (ofShiftClosure ha hn hP) ℤ where
   shift_comm n := by
     ext X
     have h := shiftConj_ofShiftClosure_app ha hn hP X n

@@ -129,6 +129,23 @@ private theorem identitySection_spec
       G.toGroupoidInFunctors.identity T x :=
   fun T x => identityArrow_spec G.toGroupoidInFunctors T x
 
+private theorem isEtale_of_openImmersion_aux {C : AlgebraicGeometry.BigFppfSite.{u}}
+    {S : Scheme.{u}} (hS : C.Contains S) :
+    let Petale := MorphismProperty.inverseImage
+      (@Etale.{u} : MorphismProperty Scheme.{u})
+      (AlgebraicGeometry.BigFppfOver.toScheme C S hS)
+    Petale.IsStableUnderComposition := by
+  intro Petale
+  let : MorphismProperty.IsStableUnderComposition
+      (@Etale.{u} : MorphismProperty Scheme.{u}) := by
+    refine ⟨?_⟩
+    intro X Y Z f g hf hg
+    let : Etale f := hf
+    let : Etale g := hg
+    exact Etale.etale_comp f g
+  exact MorphismProperty.IsStableUnderComposition.inverseImage
+    (F := AlgebraicGeometry.BigFppfOver.toScheme C S hS)
+
 private theorem isEtale_of_openImmersion
     {C : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
     {F G : (AlgebraicGeometry.BigFppfOver C S hS)ᵒᵖ ⥤ Type u}
@@ -152,16 +169,7 @@ private theorem isEtale_of_openImmersion
     refine ⟨hf.1, ?_⟩
     intro X Y g fst snd hpull
     exact hle snd (hf.2 g fst snd hpull)
-  have hcomp : Petale.IsStableUnderComposition := by
-    let : MorphismProperty.IsStableUnderComposition
-        (@Etale.{u} : MorphismProperty Scheme.{u}) := by
-      refine ⟨?_⟩
-      intro X Y Z f g hf hg
-      let : Etale f := hf
-      let : Etale g := hg
-      exact Etale.etale_comp f g
-    exact MorphismProperty.IsStableUnderComposition.inverseImage
-      (F := AlgebraicGeometry.BigFppfOver.toScheme C S hS)
+  have hcomp : Petale.IsStableUnderComposition := isEtale_of_openImmersion_aux hS
   let : Petale.IsStableUnderComposition := hcomp
   let : Petale.presheaf.IsStableUnderComposition :=
     MorphismProperty.relative_isStableUnderComposition Petale
@@ -186,6 +194,215 @@ private theorem finiteOpenSubspaceEquiv_base
   have hp := congrArg yonedaEquiv (P.baseMap_spec V.unop (v.app V x))
   exact hb.symm.trans (by simpa using hp.symm)
 
+private theorem containsSection_of_range_le_aux1 {C : BigFppfSite} {S : Scheme}
+    (hS : C.Contains S) {X : AlgebraicSpaces C S hS} {Y : AlgebraicGeometry.AlgebraicSpaces C S hS}
+    {f : X ⟶ Y} {σ : Y ⟶ X} (hσ : σ.hom ≫ f.hom = 𝟙 Y.obj)
+    {T : AlgebraicGeometry.AlgebraicSpaces C S hS} {pair : FiniteOpenSubspace C S hS f T}
+    {V : (BigFppfOver C S hS)ᵒᵖ}
+    {xP : (fun (X : Type u) ↦ X) ((finiteOpenSubspacePresheaf C S hS f).toFunctor.obj V)} :
+    let iUnit : T.obj ⟶ pullback pair.toBase.hom f.hom :=
+      pullback.lift (𝟙 T.obj) (pair.toBase.hom ≫ σ.hom)
+        (by simp only [Category.id_comp, Category.assoc, hσ, Category.comp_id])
+    let U := V.unop
+    ∀ (g : schemeSpace U ⟶ T),
+    let p := (AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS f).sections U xP
+    ∀ (w : (schemeSpace U).obj ⟶
+      (((finiteOpenSubspacePresheaf C S hS f).sections U) xP).subspace.toFunctor)
+      (j : p.subspace.toFunctor ⟶ pair.subspace.toFunctor),
+    IsPullback (p.subspace.ι ≫ pullback.fst p.toBase.hom f.hom) j g.hom
+      (pair.subspace.ι ≫ pullback.fst pair.toBase.hom f.hom) →
+    w ≫ p.subspace.ι =
+      pullback.lift (𝟙 (schemeSpace U).obj) (p.toBase.hom ≫ σ.hom)
+      (of_eq_true
+      (Eq.trans
+      (congr (congrArg Eq (Category.id_comp p.toBase.hom))
+      (Eq.trans (Category.assoc p.toBase.hom σ.hom f.hom)
+      (Eq.trans (congrArg (CategoryStruct.comp p.toBase.hom) hσ)
+      (Category.comp_id p.toBase.hom))))
+      (eq_self p.toBase.hom))) →
+    (w ≫ j ≫ pair.subspace.ι) ≫ pullback.fst pair.toBase.hom f.hom =
+      (g.hom ≫ iUnit) ≫ pullback.fst pair.toBase.hom f.hom := by
+  intro iUnit U g p w j hpb hval
+  calc
+    (w ≫ j ≫ pair.subspace.ι) ≫
+        pullback.fst pair.toBase.hom f.hom =
+        w ≫ (j ≫ pair.subspace.ι ≫
+          pullback.fst pair.toBase.hom f.hom) := by
+            simp only [Category.assoc]
+    _ = w ≫ (p.subspace.ι ≫ pullback.fst p.toBase.hom f.hom ≫ g.hom) :=
+          congrArg (fun k => w ≫ k) hpb.w.symm
+    _ = (w ≫ p.subspace.ι) ≫
+          pullback.fst p.toBase.hom f.hom ≫ g.hom := by
+          simp only [Category.assoc]
+    _ = pullback.lift (𝟙 (AlgebraicGeometry.schemeSpace U).obj)
+          (p.toBase.hom ≫ σ.hom) (by
+            simp only [Category.id_comp, Category.assoc, Category.comp_id,
+              hσ]) ≫
+          pullback.fst p.toBase.hom f.hom ≫ g.hom := by rw [hval]
+    _ = 𝟙 (AlgebraicGeometry.schemeSpace U).obj ≫ g.hom := by
+          calc
+            _ = (pullback.lift (𝟙 (AlgebraicGeometry.schemeSpace U).obj)
+                (p.toBase.hom ≫ σ.hom) (by
+                  simp only [Category.id_comp, Category.assoc, Category.comp_id,
+                    hσ]) ≫
+                pullback.fst p.toBase.hom f.hom) ≫ g.hom := by
+                  simp only [← Category.assoc]
+            _ = 𝟙 (AlgebraicGeometry.schemeSpace U).obj ≫ g.hom := by
+                  rw [pullback.lift_fst]
+    _ = (g.hom ≫ iUnit) ≫
+          pullback.fst pair.toBase.hom f.hom := by
+          simp [iUnit, Category.assoc]
+
+private theorem containsSection_of_range_le_aux2 {C : BigFppfSite} {S : Scheme}
+    (hS : C.Contains S) {X Y : AlgebraicGeometry.AlgebraicSpaces C S hS} {f : X ⟶ Y} {σ : Y ⟶ X}
+    (hσ : σ.hom ≫ f.hom = 𝟙 Y.obj) {T : AlgebraicGeometry.AlgebraicSpaces C S hS}
+    {pair : FiniteOpenSubspace C S hS f T} {V : (BigFppfOver C S hS)ᵒᵖ}
+    {xP : (fun (X : Type u) ↦ X) ((finiteOpenSubspacePresheaf C S hS f).toFunctor.obj V)} :
+    let iUnit : T.obj ⟶ pullback pair.toBase.hom f.hom :=
+      pullback.lift (𝟙 T.obj) (pair.toBase.hom ≫ σ.hom)
+        (by simp only [Category.id_comp, Category.assoc, hσ, Category.comp_id])
+    let U := V.unop
+    ∀ (g : schemeSpace U ⟶ T),
+    let p := (AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS f).sections U xP
+    ∀ (w : (schemeSpace U).obj ⟶
+      (((finiteOpenSubspacePresheaf C S hS f).sections U) xP).subspace.toFunctor),
+    p.toBase.hom = g.hom ≫ pair.toBase.hom →
+    ∀ (j : p.subspace.toFunctor ⟶ pair.subspace.toFunctor),
+    IsPullback (p.subspace.ι ≫ pullback.fst p.toBase.hom f.hom) j g.hom
+      (pair.subspace.ι ≫ pullback.fst pair.toBase.hom f.hom) →
+    j ≫ pair.subspace.ι ≫ pullback.snd pair.toBase.hom f.hom =
+      p.subspace.ι ≫ pullback.snd p.toBase.hom f.hom →
+    (w ≫ p.subspace.ι) =
+      pullback.lift (𝟙 (AlgebraicGeometry.schemeSpace U).obj)
+      (p.toBase.hom ≫ σ.hom) (by
+      simp only [Category.id_comp, Category.assoc, Category.comp_id,
+      hσ]) → w ≫ j ≫ pair.subspace.ι = g.hom ≫ iUnit := by
+  intro iUnit U g p w hbaseV j hpb hj hval
+  apply pullback.hom_ext
+  · exact containsSection_of_range_le_aux1 hS hσ g w j hpb hval
+  · calc
+      (w ≫ j ≫ pair.subspace.ι) ≫
+          pullback.snd pair.toBase.hom f.hom =
+          w ≫ (j ≫ pair.subspace.ι ≫
+            pullback.snd pair.toBase.hom f.hom) := by
+              simp only [Category.assoc]
+      _ = w ≫ (p.subspace.ι ≫ pullback.snd p.toBase.hom f.hom) := by
+            rw [hj]
+      _ = (w ≫ p.subspace.ι) ≫
+            pullback.snd p.toBase.hom f.hom := by
+            simp only [Category.assoc]
+      _ = pullback.lift (𝟙 (AlgebraicGeometry.schemeSpace U).obj)
+            (p.toBase.hom ≫ σ.hom) (by
+              simp only [Category.id_comp, Category.assoc, Category.comp_id,
+                hσ]) ≫
+            pullback.snd p.toBase.hom f.hom := by rw [hval]
+      _ = (g.hom ≫ iUnit) ≫
+            pullback.snd pair.toBase.hom f.hom := by
+            simp [iUnit, hbaseV, Category.assoc]
+
+private theorem containsSection_of_range_le_aux3 {C : BigFppfSite} {S : Scheme}
+    (hS : C.Contains S) {X Y : AlgebraicGeometry.AlgebraicSpaces C S hS} {f : X ⟶ Y}
+    {T : AlgebraicGeometry.AlgebraicSpaces C S hS} {pair : FiniteOpenSubspace C S hS f T}
+    {iUnit : T.obj ⟶ Limits.pullback pair.toBase.hom f.hom} {V : (BigFppfOver C S hS)ᵒᵖ}
+    {x : T.obj.obj V}
+    {xP : (fun (X : Type u) ↦ X) ((finiteOpenSubspacePresheaf C S hS f).toFunctor.obj V)} :
+    let U := V.unop
+    ∀ (g : schemeSpace U ⟶ T),
+    yonedaEquiv g.hom = x →
+    let p := (AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS f).sections U xP
+    ∀ (w : (schemeSpace U).obj ⟶
+      (((finiteOpenSubspacePresheaf C S hS f).sections U) xP).subspace.toFunctor)
+      (j : p.subspace.toFunctor ⟶ pair.subspace.toFunctor),
+    w ≫ j ≫ pair.subspace.ι = g.hom ≫ iUnit → ((w ≫ j).app V (𝟙 U)).val = iUnit.app V x := by
+  intro U g hg p w j hmap
+  have h := congrArg (fun f => f.app V (𝟙 U)) hmap
+  change ((w ≫ j).app V (𝟙 U)).val = iUnit.app V (g.hom.app V (𝟙 U)) at h
+  have hg' : (ConcreteCategory.hom (g.hom.app V)) (𝟙 U) = x := by
+    change yonedaEquiv g.hom = x
+    exact hg
+  rw [hg'] at h
+  simpa only [Functor.map_id] using h
+
+private theorem containsSection_of_range_le_aux4 {C : BigFppfSite} {S : Scheme}
+    (hS : C.Contains S) {X Y : AlgebraicGeometry.AlgebraicSpaces C S hS} {f : X ⟶ Y} {σ : Y ⟶ X}
+    (hσ : σ.hom ≫ f.hom = 𝟙 Y.obj) {T : AlgebraicGeometry.AlgebraicSpaces C S hS}
+    {pair : FiniteOpenSubspace C S hS f T} {V : (BigFppfOver C S hS)ᵒᵖ} {x : T.obj.obj V}
+    {xP : (fun (X : Type u) ↦ X) ((finiteOpenSubspacePresheaf C S hS f).toFunctor.obj V)} :
+    let iUnit : T.obj ⟶ pullback pair.toBase.hom f.hom :=
+      pullback.lift (𝟙 T.obj) (pair.toBase.hom ≫ σ.hom)
+        (by simp only [Category.id_comp, Category.assoc, hσ, Category.comp_id])
+    let U := V.unop
+    ∀ (g : schemeSpace U ⟶ T),
+    yonedaEquiv g.hom = x →
+    let p := (AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS f).sections U xP
+    ∀ (w : (schemeSpace U).obj ⟶
+      (((finiteOpenSubspacePresheaf C S hS f).sections U) xP).subspace.toFunctor),
+    w ≫ (((finiteOpenSubspacePresheaf C S hS f).sections U) xP).subspace.ι =
+      pullback.lift (𝟙 (schemeSpace U).obj)
+      ((((finiteOpenSubspacePresheaf C S hS f).sections U) xP).toBase.hom ≫ σ.hom)
+      (by simp only [Category.id_comp, Category.assoc, hσ, Category.comp_id]) →
+    p.toBase.hom = g.hom ≫ pair.toBase.hom →
+    ∀ (j : p.subspace.toFunctor ⟶ pair.subspace.toFunctor),
+    IsPullback (p.subspace.ι ≫ pullback.fst p.toBase.hom f.hom) j g.hom
+      (pair.subspace.ι ≫ pullback.fst pair.toBase.hom f.hom) →
+    j ≫ pair.subspace.ι ≫ pullback.snd pair.toBase.hom f.hom =
+      p.subspace.ι ≫ pullback.snd p.toBase.hom f.hom →
+    (ConcreteCategory.hom (iUnit.app V)) x ∈ pair.subspace.obj V := by
+  intro iUnit U g hg p w hw hbaseV j hpb hj
+  have hval : (w ≫ p.subspace.ι) =
+      pullback.lift (𝟙 (AlgebraicGeometry.schemeSpace U).obj)
+        (p.toBase.hom ≫ σ.hom) (by
+          simp only [Category.id_comp, Category.assoc, Category.comp_id,
+            hσ]) := hw
+  have hmap : w ≫ j ≫ pair.subspace.ι = g.hom ≫ iUnit :=
+    containsSection_of_range_le_aux2 hS hσ g w hbaseV j hpb hj hval
+  have hpoint : ((w ≫ j).app V (𝟙 U)).val = iUnit.app V x :=
+    containsSection_of_range_le_aux3 hS g hg w j hmap
+  change iUnit.app V x ∈ pair.subspace.obj V
+  rw [← hpoint]
+  exact ((w ≫ j).app V (𝟙 U)).property
+
+private theorem containsSection_of_range_le_aux5 {C : AlgebraicGeometry.BigFppfSite.{u}}
+    {S : Scheme.{u}} (hS : C.Contains S) {X Y : AlgebraicGeometry.AlgebraicSpaces C S hS}
+    {f : X ⟶ Y} {σ : Y ⟶ X} (hσ : σ.hom ≫ f.hom = 𝟙 Y.obj)
+    {T : AlgebraicGeometry.AlgebraicSpaces C S hS}
+    {v : T.obj ⟶ (AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS f).toFunctor}
+    (hv : Subfunctor.range v ≤ (finitePartWithSection C S hS f σ hσ).toSubfunctor) :
+    let pair := (finiteOpenSubspaceEquiv C S hS f T).1 v
+    let iUnit : T.obj ⟶ pullback pair.toBase.hom f.hom :=
+      pullback.lift (𝟙 T.obj) (pair.toBase.hom ≫ σ.hom)
+        (by simp only [Category.id_comp, Category.assoc, hσ, Category.comp_id])
+    Subfunctor.range iUnit ≤ pair.subspace := by
+  intro pair iUnit V x hx
+  rcases hx with ⟨x, rfl⟩
+  let U := V.unop
+  let g : AlgebraicGeometry.schemeSpace U ⟶ T :=
+    ObjectProperty.homMk (yonedaEquiv.symm x)
+  have hg : yonedaEquiv g.hom = x := Equiv.apply_symm_apply _ _
+  let xg := yonedaEquiv g.hom
+  let xP := v.app V xg
+  let p := (AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS f).sections U xP
+  have hxP : xP ∈ (finitePartWithSection C S hS f σ hσ).toSubfunctor.obj V :=
+    hv V ⟨xg, rfl⟩
+  rcases ((finitePartWithSection C S hS f σ hσ).mem_iff U xP).1 hxP with ⟨w, hw⟩
+  have hspec := (finiteOpenSubspaceEquiv C S hS f T).2 v U g.hom
+  have hbaseV : p.toBase.hom = g.hom ≫ pair.toBase.hom := by
+    change ((AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS f).sections U
+        (v.app V (yonedaEquiv g.hom))).toBase.hom =
+      g.hom ≫
+        ((finiteOpenSubspaceEquiv C S hS f T).1 v).toBase.hom
+    exact hspec.1
+  have hspec2 : ∃ j : p.subspace.toFunctor ⟶ pair.subspace.toFunctor,
+        IsPullback (p.subspace.ι ≫ pullback.fst p.toBase.hom f.hom) j g.hom
+        (pair.subspace.ι ≫
+          pullback.fst pair.toBase.hom f.hom) ∧
+      j ≫ pair.subspace.ι ≫
+          pullback.snd pair.toBase.hom f.hom =
+        p.subspace.ι ≫ pullback.snd p.toBase.hom f.hom := by
+    simpa only [g] using hspec.2
+  rcases hspec2 with ⟨j, hpb, hj⟩
+  exact containsSection_of_range_le_aux4 hS hσ g hg w hw hbaseV j hpb hj
+
 /-- A morphism into the finite part of `f` whose sections all contain the induced section of
 `f` classifies a pair which contains the induced section. -/
 private theorem containsSection_of_range_le
@@ -201,101 +418,7 @@ private theorem containsSection_of_range_le
   let iUnit : T.obj ⟶ pullback pair.toBase.hom f.hom :=
     pullback.lift (𝟙 T.obj) (pair.toBase.hom ≫ σ.hom)
       (by simp only [Category.id_comp, Category.assoc, hσ, Category.comp_id])
-  have hle : Subfunctor.range iUnit ≤ pair.subspace := by
-    intro V x hx
-    rcases hx with ⟨x, rfl⟩
-    let U := V.unop
-    let g : AlgebraicGeometry.schemeSpace U ⟶ T :=
-      ObjectProperty.homMk (yonedaEquiv.symm x)
-    have hg : yonedaEquiv g.hom = x := Equiv.apply_symm_apply _ _
-    let xg := yonedaEquiv g.hom
-    let xP := v.app V xg
-    let p := (AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS f).sections U xP
-    have hxP : xP ∈ (finitePartWithSection C S hS f σ hσ).toSubfunctor.obj V :=
-      hv V ⟨xg, rfl⟩
-    rcases ((finitePartWithSection C S hS f σ hσ).mem_iff U xP).1 hxP with ⟨w, hw⟩
-    have hspec := (finiteOpenSubspaceEquiv C S hS f T).2 v U g.hom
-    have hbaseV : p.toBase.hom = g.hom ≫ pair.toBase.hom := by
-      change ((AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS f).sections U
-          (v.app V (yonedaEquiv g.hom))).toBase.hom =
-        g.hom ≫
-          ((finiteOpenSubspaceEquiv C S hS f T).1 v).toBase.hom
-      exact hspec.1
-    have hspec2 : ∃ j : p.subspace.toFunctor ⟶ pair.subspace.toFunctor,
-          IsPullback (p.subspace.ι ≫ pullback.fst p.toBase.hom f.hom) j g.hom
-          (pair.subspace.ι ≫
-            pullback.fst pair.toBase.hom f.hom) ∧
-        j ≫ pair.subspace.ι ≫
-            pullback.snd pair.toBase.hom f.hom =
-          p.subspace.ι ≫ pullback.snd p.toBase.hom f.hom := by
-      simpa only [g] using hspec.2
-    rcases hspec2 with ⟨j, hpb, hj⟩
-    have hval : (w ≫ p.subspace.ι) =
-        pullback.lift (𝟙 (AlgebraicGeometry.schemeSpace U).obj)
-          (p.toBase.hom ≫ σ.hom) (by
-            simp only [Category.id_comp, Category.assoc, Category.comp_id,
-              hσ]) := hw
-    have hmap : w ≫ j ≫ pair.subspace.ι = g.hom ≫ iUnit := by
-      apply pullback.hom_ext
-      · calc
-          (w ≫ j ≫ pair.subspace.ι) ≫
-              pullback.fst pair.toBase.hom f.hom =
-              w ≫ (j ≫ pair.subspace.ι ≫
-                pullback.fst pair.toBase.hom f.hom) := by
-                  simp only [Category.assoc]
-          _ = w ≫ (p.subspace.ι ≫ pullback.fst p.toBase.hom f.hom ≫ g.hom) :=
-                congrArg (fun k => w ≫ k) hpb.w.symm
-          _ = (w ≫ p.subspace.ι) ≫
-                pullback.fst p.toBase.hom f.hom ≫ g.hom := by
-                simp only [Category.assoc]
-          _ = pullback.lift (𝟙 (AlgebraicGeometry.schemeSpace U).obj)
-                (p.toBase.hom ≫ σ.hom) (by
-                  simp only [Category.id_comp, Category.assoc, Category.comp_id,
-                    hσ]) ≫
-                pullback.fst p.toBase.hom f.hom ≫ g.hom := by rw [hval]
-          _ = 𝟙 (AlgebraicGeometry.schemeSpace U).obj ≫ g.hom := by
-                calc
-                  _ = (pullback.lift (𝟙 (AlgebraicGeometry.schemeSpace U).obj)
-                      (p.toBase.hom ≫ σ.hom) (by
-                        simp only [Category.id_comp, Category.assoc, Category.comp_id,
-                          hσ]) ≫
-                      pullback.fst p.toBase.hom f.hom) ≫ g.hom := by
-                        simp only [← Category.assoc]
-                  _ = 𝟙 (AlgebraicGeometry.schemeSpace U).obj ≫ g.hom := by
-                        rw [pullback.lift_fst]
-          _ = (g.hom ≫ iUnit) ≫
-                pullback.fst pair.toBase.hom f.hom := by
-                simp [iUnit, Category.assoc]
-      · calc
-          (w ≫ j ≫ pair.subspace.ι) ≫
-              pullback.snd pair.toBase.hom f.hom =
-              w ≫ (j ≫ pair.subspace.ι ≫
-                pullback.snd pair.toBase.hom f.hom) := by
-                  simp only [Category.assoc]
-          _ = w ≫ (p.subspace.ι ≫ pullback.snd p.toBase.hom f.hom) := by
-                rw [hj]
-          _ = (w ≫ p.subspace.ι) ≫
-                pullback.snd p.toBase.hom f.hom := by
-                simp only [Category.assoc]
-          _ = pullback.lift (𝟙 (AlgebraicGeometry.schemeSpace U).obj)
-                (p.toBase.hom ≫ σ.hom) (by
-                  simp only [Category.id_comp, Category.assoc, Category.comp_id,
-                    hσ]) ≫
-                pullback.snd p.toBase.hom f.hom := by rw [hval]
-          _ = (g.hom ≫ iUnit) ≫
-                pullback.snd pair.toBase.hom f.hom := by
-                simp [iUnit, hbaseV, Category.assoc]
-    have hpoint : ((w ≫ j).app V (𝟙 U)).val = iUnit.app V x := by
-      have h := congrArg (fun f => f.app V (𝟙 U)) hmap
-      change ((w ≫ j).app V (𝟙 U)).val = iUnit.app V (g.hom.app V (𝟙 U)) at h
-      have hg' : (ConcreteCategory.hom (g.hom.app V)) (𝟙 U) = x := by
-        change yonedaEquiv g.hom = x
-        exact hg
-      rw [hg'] at h
-      simpa only [Functor.map_id] using h
-    change iUnit.app V x ∈ pair.subspace.obj V
-    rw [← hpoint]
-    exact ((w ≫ j).app V (𝟙 U)).property
+  have hle : Subfunctor.range iUnit ≤ pair.subspace := containsSection_of_range_le_aux5 hS hσ hv
   exact ⟨Subfunctor.lift iUnit hle, Subfunctor.lift_ι _ _⟩
 
 /-- **Stacks 04RU, clauses (1) and (2).** The two structure spaces of the finite part of a
@@ -343,6 +466,35 @@ public structure FinitePartUniversalOpen
   /-- It is also closed in the ambient fibre product. -/
   universalOpen_closed : AlgebraicGeometry.Space.IsClosedSubspace C S hS universalOpen.subspace
 
+/-- The pairs containing the unit form an open subspace of the finite part of the source. -/
+private theorem isOpenSubspace_finitePartWithSection_identitySection
+    {C : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
+    {B : AlgebraicGeometry.AlgebraicSpaces C S hS}
+    (G : AlgebraicGeometry.GroupoidInAlgebraicSpaces C S hS B)
+    (hs_sep : AlgebraicGeometry.Space.IsSeparated C S hS G.source.hom)
+    (hs_lft : AlgebraicGeometry.Space.IsLocallyOfFiniteType C S hS G.source.hom) :
+    AlgebraicGeometry.Space.IsOpenSubspace C S hS (finitePartWithSection C S hS G.source
+      (identitySection G) (identitySection_source G)).toSubfunctor :=
+  isOpenSubspace_finitePartWithSection C S hS G.source (identitySection G)
+    (identitySection_source G) (AlgebraicGeometry.Space.isAlgebraicSpace_finiteOpenSubspacePresheaf
+      C S hS G.source hs_sep hs_lft)
+
+/-- The projection of that open subspace to the objects is étale. -/
+private theorem isEtale_finitePartWithSection_identitySection
+    {C : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
+    {B : AlgebraicGeometry.AlgebraicSpaces C S hS}
+    (G : AlgebraicGeometry.GroupoidInAlgebraicSpaces C S hS B)
+    (hs_sep : AlgebraicGeometry.Space.IsSeparated C S hS G.source.hom)
+    (hs_lft : AlgebraicGeometry.Space.IsLocallyOfFiniteType C S hS G.source.hom) :
+    AlgebraicGeometry.Space.IsEtale C S hS ((finitePartWithSection C S hS G.source
+      (identitySection G) (identitySection_source G)).toSubfunctor.ι ≫
+        (AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS G.source).baseMap) :=
+  AlgebraicGeometry.Space.isEtale_comp C S hS
+    (isEtale_of_openImmersion _
+      (isOpenSubspace_finitePartWithSection_identitySection G hs_sep hs_lft).2)
+    (AlgebraicGeometry.Space.isEtale_baseMap_finiteOpenSubspacePresheaf C S hS G.source
+      hs_sep hs_lft)
+
 /-- **Stacks 04RU, clauses (1) and (2).** For a groupoid in algebraic spaces over `B` whose
 source and target are separated and locally of finite type, the object space `(R_s/U, e)_fin`
 with its étale projection to `U` and the universal open and closed subspace of
@@ -357,39 +509,25 @@ public noncomputable def finitePartUniversalOpen
     (hs_lft : AlgebraicGeometry.Space.IsLocallyOfFiniteType C S hS G.source.hom)
     (_ht_lft : AlgebraicGeometry.Space.IsLocallyOfFiniteType C S hS G.target.hom) :
     FinitePartUniversalOpen G := by
-  classical
-  let P := AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS G.source
-  let q := finitePartWithSection C S hS G.source
-    (identitySection G) (identitySection_source G)
-  have hP : AlgebraicGeometry.IsAlgebraicSpace C S hS P.toFunctor :=
-    AlgebraicGeometry.Space.isAlgebraicSpace_finiteOpenSubspacePresheaf C S hS G.source
-      hs_sep hs_lft
-  have hqOpen : AlgebraicGeometry.Space.IsOpenSubspace C S hS q.toSubfunctor :=
-    isOpenSubspace_finitePartWithSection C S hS G.source
-      (identitySection G) (identitySection_source G) hP
+  let q := finitePartWithSection C S hS G.source (identitySection G) (identitySection_source G)
   let objects : AlgebraicGeometry.AlgebraicSpaces C S hS :=
-    ⟨q.toSubfunctor.toFunctor, hqOpen.1⟩
+    ⟨q.toSubfunctor.toFunctor,
+      (isOpenSubspace_finitePartWithSection_identitySection G hs_sep hs_lft).1⟩
   let objectProjection : objects ⟶ G.objects :=
-    ObjectProperty.homMk (q.toSubfunctor.ι ≫ P.baseMap)
+    ObjectProperty.homMk (q.toSubfunctor.ι ≫
+      (AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS G.source).baseMap)
   let universalOpen : AlgebraicGeometry.Space.FiniteOpenSubspace C S hS G.source objects :=
     (finiteOpenSubspaceEquiv C S hS G.source objects).1 q.toSubfunctor.ι
   have hbase : universalOpen.toBase = objectProjection := by
     apply ObjectProperty.hom_ext
     exact finiteOpenSubspaceEquiv_base G.source objects q.toSubfunctor.ι
-  have hObjectProjectionEtale :
-      AlgebraicGeometry.Space.IsEtale C S hS objectProjection.hom := by
-    change AlgebraicGeometry.Space.IsEtale C S hS (q.toSubfunctor.ι ≫ P.baseMap)
-    exact AlgebraicGeometry.Space.isEtale_comp C S hS
-      (isEtale_of_openImmersion q.toSubfunctor.ι hqOpen.2)
-      (AlgebraicGeometry.Space.isEtale_baseMap_finiteOpenSubspacePresheaf C S hS G.source
-        hs_sep hs_lft)
   exact {
     unit := identitySection G
     unit_source := identitySection_source G
     unit_identity := identitySection_spec G
     objects := objects
     objectProjection := objectProjection
-    objectProjection_etale := hObjectProjectionEtale
+    objectProjection_etale := isEtale_finitePartWithSection_identitySection G hs_sep hs_lft
     objectsEquiv := Iso.refl _
     objectProjection_spec := by rfl
     universalOpen := universalOpen

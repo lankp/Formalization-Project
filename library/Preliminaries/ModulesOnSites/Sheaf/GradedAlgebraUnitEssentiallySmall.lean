@@ -396,10 +396,7 @@ theorem scalarExtension_submodule_eq_top
     refine Eq.trans (congrArg (fun k ↦ k ≫ (scalarRestrict f).map N.ι)
       (Equiv.apply_symm_apply ((scalarAdjunction f).homEquiv M N.toSheafOfModules) unitLift)) ?_
     exact Eq.trans hunit ((scalarAdjunction f).homEquiv_id _).symm
-  have equation :
-      ((((scalarAdjunction f).homEquiv M N.toSheafOfModules).symm unitLift).val.app U x).val =
-        x :=
-    congrArg (fun arrow ↦ arrow.val.app U x) lift_comp
+  have equation := congrArg (fun arrow ↦ arrow.val.app U x) lift_comp
   exact Eq.mp (congrArg (fun t ↦ t ∈ N.toSubmodule.obj U) equation)
     ((((scalarAdjunction f).homEquiv M N.toSheafOfModules).symm unitLift).val.app U x).property
 
@@ -539,9 +536,7 @@ private theorem unit_app_mul
         ((f.pullbackAdjPushforwardModulesViaComparison.unit.app (B.piece j)).val.app U y)))
       s).symm
   refine Eq.trans ?_ (transposedMultiplicationAt_apply f
-    (toposPullbackGradedAlgebra f.toRingedToposModulesHom B) i j U
-    ((f.pullbackAdjPushforwardModulesViaComparison.unit.app (B.piece i)).val.app U x)
-    ((f.pullbackAdjPushforwardModulesViaComparison.unit.app (B.piece j)).val.app U y) V s).symm
+    (toposPullbackGradedAlgebra f.toRingedToposModulesHom B) i j U _ _ V s).symm
   exact congrArg₂ (fun a b ↦
       ((toposPullbackGradedAlgebra f.toRingedToposModulesHom B).mul i j).app V a b)
     ((congrArg (fun k ↦ k.hom.app V s)

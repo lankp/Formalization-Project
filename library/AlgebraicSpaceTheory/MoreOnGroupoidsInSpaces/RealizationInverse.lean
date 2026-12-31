@@ -113,6 +113,40 @@ variable (C : BigFppfSite.{u}) (hS : C.Contains S) (hU : C.Contains G.objects.le
   (hR : C.Contains G.arrows.left) (hP : C.Contains (pullback G.source G.target).left)
 
 open AlgebraicGeometry.Space in
+private theorem realization_inverse_aux_aux {S : Scheme} {G : GroupoidScheme S} {C : BigFppfSite}
+    (hS : C.Contains S) (hU : C.Contains G.objects.left) (hR : C.Contains G.arrows.left)
+    (hP : C.Contains (Limits.pullback G.source G.target).left) {T : (BigFppfOver C S hS)ᵒᵖ}
+    {a b : (realization G C hS hU hR hP).arrows.obj.obj T}
+    (hab : yonedaSchemePointEquiv C hS hR T b =
+      yonedaSchemePointEquiv C hS hR T a ≫ G.inverse)
+    (hs : (realization G C hS hU hR hP).source.hom.app T b =
+      (realization G C hS hU hR hP).target.hom.app T a)
+    (ht : (realization G C hS hU hR hP).target.hom.app T b =
+      (realization G C hS hU hR hP).source.hom.app T a)
+    (hw : yonedaSchemePointEquiv C hS hR T b ≫ G.source =
+      yonedaSchemePointEquiv C hS hR T a ≫ G.target) :
+    Deformation.inverseArrow (G.realization C hS hU hR hP).toGroupoidInFunctors T a = b := by
+  have hxa : yonedaSchemePointEquiv C hS hU T
+        ((realization G C hS hU hR hP).toGroupoidInFunctors.source.app T a) =
+      yonedaSchemePointEquiv C hS hR T a ≫ G.source := by
+    have h : (realization G C hS hU hR hP).toGroupoidInFunctors.source.app T a =
+        (yoneda.map (schemeSiteMap C hS hR hU G.source)).app T a := rfl
+    rw [h, yonedaSchemePointEquiv_map C hS hR hU G.source T a]
+  have hid : (realization G C hS hU hR hP).toGroupoidInFunctors.identity T
+        ((realization G C hS hU hR hP).toGroupoidInFunctors.source.app T a) =
+      (yoneda.map (schemeSiteMap C hS hU hR G.identity)).app T
+        ((realization G C hS hU hR hP).toGroupoidInFunctors.source.app T a) :=
+    realization_identity_yonedaMap G C hS hU hR hP T _
+  refine Deformation.inverseArrow_eq_of_compose_eq_identity
+    (realization G C hS hU hR hP).toGroupoidInFunctors T a b hs ht ?_
+  refine (yonedaSchemePointEquiv C hS hR T).injective ?_
+  refine (realizationComp_app G C hS hU hR hP T ⟨(b, a), hs⟩ hw).trans ?_
+  refine (compose_inverse_self G (yonedaSchemePointEquiv C hS hR T b)
+    (yonedaSchemePointEquiv C hS hR T a) hab hw).trans ?_
+  rw [hid, yonedaSchemePointEquiv_map C hS hU hR G.identity T
+    ((realization G C hS hU hR hP).toGroupoidInFunctors.source.app T a), hxa, Category.assoc]
+
+open AlgebraicGeometry.Space in
 /-- A section of the arrow space of the realization of a groupoid scheme whose generalized point
 is the inverse of that of a given section is the inverse arrow of that section. -/
 private theorem realization_inverse_aux (T : (BigFppfOver C S hS)ᵒᵖ)
@@ -133,25 +167,7 @@ private theorem realization_inverse_aux (T : (BigFppfOver C S hS)ᵒᵖ)
   have hw : yonedaSchemePointEquiv C hS hR T b ≫ G.source =
       yonedaSchemePointEquiv C hS hR T a ≫ G.target := by
     rw [hab, Category.assoc, G.source_inverse]
-  have hxa : yonedaSchemePointEquiv C hS hU T
-        ((realization G C hS hU hR hP).toGroupoidInFunctors.source.app T a) =
-      yonedaSchemePointEquiv C hS hR T a ≫ G.source := by
-    have h : (realization G C hS hU hR hP).toGroupoidInFunctors.source.app T a =
-        (yoneda.map (schemeSiteMap C hS hR hU G.source)).app T a := rfl
-    rw [h, yonedaSchemePointEquiv_map C hS hR hU G.source T a]
-  have hid : (realization G C hS hU hR hP).toGroupoidInFunctors.identity T
-        ((realization G C hS hU hR hP).toGroupoidInFunctors.source.app T a) =
-      (yoneda.map (schemeSiteMap C hS hU hR G.identity)).app T
-        ((realization G C hS hU hR hP).toGroupoidInFunctors.source.app T a) :=
-    realization_identity_yonedaMap G C hS hU hR hP T _
-  refine Deformation.inverseArrow_eq_of_compose_eq_identity
-    (realization G C hS hU hR hP).toGroupoidInFunctors T a b hs ht ?_
-  refine (yonedaSchemePointEquiv C hS hR T).injective ?_
-  refine (realizationComp_app G C hS hU hR hP T ⟨(b, a), hs⟩ hw).trans ?_
-  refine (compose_inverse_self G (yonedaSchemePointEquiv C hS hR T b)
-    (yonedaSchemePointEquiv C hS hR T a) hab hw).trans ?_
-  rw [hid, yonedaSchemePointEquiv_map C hS hU hR G.identity T
-    ((realization G C hS hU hR hP).toGroupoidInFunctors.source.app T a), hxa, Category.assoc]
+  exact realization_inverse_aux_aux hS hU hR hP hab hs ht hw
 
 open AlgebraicGeometry.Space in
 /-- The inverse arrow of the realization of a groupoid scheme at a generalized arrow is the

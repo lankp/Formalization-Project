@@ -15,7 +15,6 @@ public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.RegularLoca
 public import Preliminaries.CommutativeAlgebra.NodalChart.Regularity
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Colimit
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Criteria
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Grothendieck.Determinant
 public import Preliminaries.MoreOnAlgebra.Grothendieck.PerfectComplex
 public import Preliminaries.MoreOnAlgebra.Projective.Invertible

@@ -38,8 +38,6 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 
 universe u c c'
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace DCAG.Generic
 
 /-- Inverting a commutative square of isomorphisms around one of its sides. -/

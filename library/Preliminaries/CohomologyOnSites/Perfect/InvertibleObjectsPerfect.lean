@@ -31,7 +31,7 @@ proved here for an invertible `M` along the lines of the proof of Stacks 0FPV:
   (`isPerfect_of_isPseudoCoherent_of_locallyHasFiniteTorDimension_general` in the namespace
   `DCAG.SheafOfModules.DerivedTensorProduct`);
 * perfectness descends along the covering
-  (`AlgebraicGeometry.RingedSite.isPerfect_of_locally_general`).
+  (`AlgebraicGeometry.RingedSite.isPerfect_of_locally_anySite`).
 
 Everything is stated with the derived categories of the modules on `C` and on its slices given by
 `HasDerivedCategory.standard`; the transport to an arbitrary model of `D(O)` is
@@ -138,14 +138,14 @@ ones. Locally `M` is concentrated in degrees `≤ b` for some `b`
 (`AlgebraicGeometry.RingedSite.exists_presieve_isLE`); on such a slice its restriction is again
 invertible (`AlgebraicGeometry.RingedSite.InvertibleDerived.restrictTensorIsoUnit`), hence
 perfect by `isPerfect_of_tensorIsoUnit_of_isLE`; and perfectness is local
-(`AlgebraicGeometry.RingedSite.isPerfect_of_locally_general`). -/
+(`AlgebraicGeometry.RingedSite.isPerfect_of_locally_anySite`). -/
 theorem isPerfect_of_isInvertibleObject_standard
     (M : DCAG.SheafOfModules.DerivedMonoidal.DerivedModules X.O)
     (hM : IsInvertibleObject X M) : X.IsPerfect M := by
   let := derivedMonoidal X.O
   obtain ⟨H⟩ := hM
   obtain ⟨N₁, ⟨p₁⟩⟩ := exists_exactPairing_of_isInvertibleObject X M ⟨H⟩
-  refine RingedSite.isPerfect_of_locally_general X M fun U => ?_
+  refine RingedSite.isPerfect_of_locally_anySite X M fun U => ?_
   obtain ⟨S, hS, hdata⟩ := RingedSite.exists_presieve_isLE X U M N₁ p₁
   refine ⟨S, hS, fun {W} f hf => ?_⟩
   obtain ⟨b, hb⟩ := hdata f hf

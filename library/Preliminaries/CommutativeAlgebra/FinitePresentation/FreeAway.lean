@@ -104,6 +104,37 @@ private theorem free_of_ringEquiv (e : A ≃+* B) (φ : N₁ ≃+ N₂)
     have h := mem_span_image hφ (Set.range b) (b.mem_span (φ.symm x))
     rwa [← Set.range_comp, φ.apply_symm_apply] at h
 
+private theorem finitePresentation_of_ringEquiv_aux1 {A B N₁ N₂ : Type*} [CommRing A] [CommRing B]
+    [AddCommGroup N₁] [AddCommGroup N₂] [Module A N₁] [Module B N₂] {e : A ≃+* B} {φ : N₁ ≃+ N₂}
+    (hφ : ∀ (a : A) (x : N₁), φ (a • x) = e a • φ x) {n : ℕ} {s : Fin n → N₁}
+    {p : (Fin n →₀ A) →ₗ[A] N₁} (hp : p = Finsupp.linearCombination A s)
+    {ψ : (Fin n →₀ A) ≃+ (Fin n →₀ B)} (hψdef : ψ = Finsupp.mapRange.addEquiv e.toAddEquiv)
+    {q : (Fin n →₀ B) →ₗ[B] N₂} (hq : q = Finsupp.linearCombination B fun (i : Fin n) ↦ φ (s i)) :
+    ∀ x : Fin n →₀ A, q (ψ x) = φ (p x) := by
+  classical
+  intro x
+  induction x using Finsupp.induction_linear with
+  | zero => simp [hq, hp]
+  | add x y hx hy => simp [map_add, hx, hy]
+  | single i a => simp [hq, hp, hψdef, Finsupp.mapRange.addEquiv_apply, hφ]
+
+private theorem finitePresentation_of_ringEquiv_aux2 {A B N₁ N₂ : Type*} [CommRing A] [CommRing B]
+    [AddCommGroup N₁] [AddCommGroup N₂] [Module A N₁] [Module B N₂] {e : A ≃+* B} {φ : N₁ ≃+ N₂}
+    {n : ℕ} {p : (Fin n →₀ A) →ₗ[A] N₁} {ψ : (Fin n →₀ A) ≃+ (Fin n →₀ B)}
+    (hψ : ∀ (a : A) (x : Fin n →₀ A), ψ (a • x) = e a • ψ x) {q : (Fin n →₀ B) →ₗ[B] N₂}
+    (hcomm : ∀ x : Fin n →₀ A, q (ψ x) = φ (p x)) {t : Finset (Fin n →₀ A)}
+    (ht : Submodule.span A ↑t = p.ker) :
+    q.ker ≤ Submodule.span B (⇑ψ '' ↑t) := by
+  classical
+  intro y hy
+  have hx : ψ.symm y ∈ LinearMap.ker p := by
+    rw [LinearMap.mem_ker]
+    apply φ.injective
+    rw [map_zero, ← hcomm, ψ.apply_symm_apply]
+    exact LinearMap.mem_ker.mp hy
+  have := mem_span_image (e := e) hψ (t : Set (Fin n →₀ A)) (ht ▸ hx)
+  rwa [ψ.apply_symm_apply] at this
+
 /-- Finite presentation of a module transports along a semilinear isomorphism. -/
 private theorem finitePresentation_of_ringEquiv (e : A ≃+* B) (φ : N₁ ≃+ N₂)
     (hφ : ∀ (a : A) (x : N₁), φ (a • x) = e a • φ x) [Module.FinitePresentation A N₁] :
@@ -119,12 +150,8 @@ private theorem finitePresentation_of_ringEquiv (e : A ≃+* B) (φ : N₁ ≃+ 
     ext i
     simp [hψdef, Finsupp.mapRange.addEquiv_apply]
   set q := Finsupp.linearCombination B (fun i ↦ φ (s i)) with hq
-  have hcomm : ∀ x : Fin n →₀ A, q (ψ x) = φ (p x) := by
-    intro x
-    induction x using Finsupp.induction_linear with
-    | zero => simp [hq, hp]
-    | add x y hx hy => simp [map_add, hx, hy]
-    | single i a => simp [hq, hp, hψdef, Finsupp.mapRange.addEquiv_apply, hφ]
+  have hcomm : ∀ x : Fin n →₀ A, q (ψ x) = φ (p x) :=
+    finitePresentation_of_ringEquiv_aux1 hφ hp hψdef hq
   have hqsurj : Function.Surjective q := fun y ↦ by
     obtain ⟨x, rfl⟩ := (φ.surjective.comp hpsurj) y
     exact ⟨ψ x, hcomm x⟩
@@ -138,14 +165,7 @@ private theorem finitePresentation_of_ringEquiv (e : A ≃+* B) (φ : N₁ ≃+ 
     have hxk : x ∈ LinearMap.ker p := ht ▸ Submodule.subset_span hx
     simp only [SetLike.mem_coe, LinearMap.mem_ker]
     rw [hcomm x, LinearMap.mem_ker.mp hxk, map_zero]
-  · intro y hy
-    have hx : ψ.symm y ∈ LinearMap.ker p := by
-      rw [LinearMap.mem_ker]
-      apply φ.injective
-      rw [map_zero, ← hcomm, ψ.apply_symm_apply]
-      exact LinearMap.mem_ker.mp hy
-    have := mem_span_image (e := e) hψ (t : Set (Fin n →₀ A)) (ht ▸ hx)
-    rwa [ψ.apply_symm_apply] at this
+  · exact finitePresentation_of_ringEquiv_aux2 hψ hcomm ht
 
 /-- Finite presentation of an algebra transports along a pair of ring isomorphisms commuting with
 the structure maps. -/
@@ -167,6 +187,23 @@ end Transport
 section Key
 
 variable {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S] [AddCommGroup M] [Module S M]
+
+private theorem isFinitePresentationFreeAway_transfer_aux {R S : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] (f : R) {S₁ : Type*} [CommRing S₁] [Algebra S S₁] {M₁ : Type*} [AddCommGroup M₁]
+    [Module S M₁] [Module S₁ M₁] [IsScalarTower S S₁ M₁] {S₂ : Type*} [CommRing S₂] [Algebra S S₂]
+    [IsLocalization.Away ((algebraMap R S) f) S₂] {M₂ : Type*} [AddCommGroup M₂] [Module S M₂]
+    [Module S₂ M₂] [IsScalarTower S S₂ M₂] {eS : S₁ ≃ₐ[S] S₂} {eM : M₁ ≃ₗ[S] M₂} :
+    ∀ (x : S₁) (m : M₁), eM (x • m) = eS x • eM m := by
+  let : Module S₂ M₁ := Module.compHom M₁ (eS.symm : S₂ →+* S₁)
+  have hsmul : ∀ (y : S₂) (m : M₁), y • m = eS.symm y • m := fun _ _ ↦ rfl
+  have : IsScalarTower S S₂ M₁ := ⟨fun s y m ↦ by
+    rw [hsmul, hsmul, Algebra.smul_def, map_mul, AlgEquiv.commutes, mul_smul, algebraMap_smul]⟩
+  have key := (eM.toLinearMap.extendScalarsOfIsLocalization
+    (Submonoid.powers (algebraMap R S f)) S₂).map_smul
+  intro x m
+  have h := key (eS x) m
+  rwa [LinearMap.extendScalarsOfIsLocalization_apply',
+    LinearMap.extendScalarsOfIsLocalization_apply', hsmul, AlgEquiv.symm_apply_apply] at h
 
 /-- If the four conditions of `Algebra.IsFinitePresentationFreeAway` hold for one choice of the
 localizations `R_f`, `S_f` and `M_f`, they hold for every other. -/
@@ -202,17 +239,8 @@ private theorem isFinitePresentationFreeAway_transfer (f : R)
       ((eS.restrictScalars R).toAlgHom.comp (IsScalarTower.toAlgHom R R₁ S₁))
       ((IsScalarTower.toAlgHom R R₂ S₂).comp eR.toAlgHom)) x
   -- `eM` is semilinear along `eS`, not merely `S`-linear.
-  have hM : ∀ (x : S₁) (m : M₁), eM (x • m) = eS x • eM m := by
-    let : Module S₂ M₁ := Module.compHom M₁ (eS.symm : S₂ →+* S₁)
-    have hsmul : ∀ (y : S₂) (m : M₁), y • m = eS.symm y • m := fun _ _ ↦ rfl
-    have : IsScalarTower S S₂ M₁ := ⟨fun s y m ↦ by
-      rw [hsmul, hsmul, Algebra.smul_def, map_mul, AlgEquiv.commutes, mul_smul, algebraMap_smul]⟩
-    have key := (eM.toLinearMap.extendScalarsOfIsLocalization
-      (Submonoid.powers (algebraMap R S f)) S₂).map_smul
-    intro x m
-    have h := key (eS x) m
-    rwa [LinearMap.extendScalarsOfIsLocalization_apply',
-      LinearMap.extendScalarsOfIsLocalization_apply', hsmul, AlgEquiv.symm_apply_apply] at h
+  have hM : ∀ (x : S₁) (m : M₁), eM (x • m) = eS x • eM m :=
+    isFinitePresentationFreeAway_transfer_aux f
   have hS' : ∀ (a : R₁) (x : S₁), eS (a • x) = eR a • eS x := by
     intro a x
     rw [Algebra.smul_def, Algebra.smul_def, map_mul, hcomp]

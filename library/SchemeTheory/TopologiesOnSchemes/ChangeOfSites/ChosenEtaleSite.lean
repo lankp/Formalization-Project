@@ -59,6 +59,29 @@ lemma schemePrecoverage_stableUnderBaseChange
     Scheme.isJointlySurjectivePreserving P
   infer_instance
 
+private theorem isSite_and_precoverage_aux {C : Type u} [Category.{v, u} C] {D : Type u'}
+    [Category.{v', u'} D] {F : C ⥤ D} {P : Covering.{u, v, max u v} C → Prop} {Q : Precoverage D}
+    [Q.HasIsos] [Q.IsStableUnderComposition] (hPComp : CompositionCond P) :
+    CompositionCond fun (E : Covering C) ↦
+      P E ∧ (PreZeroHypercover.map F E.snd).presieve₀ ∈ Q.coverings (F.obj E.fst) := by
+  intro 𝒰 h𝒰 𝒱 h𝒱 htargets
+  refine ⟨hPComp 𝒰 h𝒰.1 𝒱 (fun i ↦ (h𝒱 i).1) htargets, ?_⟩
+  have hComp := Q.comp_mem_coverings
+    (fun i ↦ F.map (𝒰.2.f i))
+    (by simpa [PreZeroHypercover.map] using h𝒰.2)
+    (fun i j ↦ F.map ((𝒱 i).2.f j) ≫ F.map (eqToHom (htargets i)))
+    (fun i ↦ by
+      have hi := (h𝒱 i).2
+      let Ei : Q.ZeroHypercover (F.obj (𝒱 i).1) := ⟨(𝒱 i).2.map F, hi⟩
+      have hf : Presieve.singleton (F.map (eqToHom (htargets i))) ∈
+          Q (F.obj (𝒰.2.X i)) :=
+        Precoverage.HasIsos.mem_coverings_of_isIso (J := Q) _
+      have hi' := (Ei.pushforward (F.map (eqToHom (htargets i))) hf).mem₀
+      simpa [Ei, PreZeroHypercover.presieve₀, PreZeroHypercover.pushforward,
+        Precoverage.ZeroHypercover.pushforward, PreZeroHypercover.map] using hi')
+  simpa [PreZeroHypercover.map, PreZeroHypercover.bind,
+    PreZeroHypercover.pushforward, Functor.map_comp, Category.assoc] using hComp
+
 /-- Conjoining a class of covering families satisfying the site axioms with the condition
 that the image family lies in a precoverage with isomorphisms, stable under composition and
 base change, again satisfies the site axioms. -/
@@ -77,23 +100,7 @@ lemma isSite_and_precoverage {C : Type u} [Category.{v} C]
     simpa [PreZeroHypercover.presieve₀, PreZeroHypercover.map,
       PreZeroHypercover.singleton, Presieve.ofArrows_pUnit] using
       Precoverage.HasIsos.mem_coverings_of_isIso (J := Q) (F.map f)
-  · intro 𝒰 h𝒰 𝒱 h𝒱 htargets
-    refine ⟨hPComp 𝒰 h𝒰.1 𝒱 (fun i ↦ (h𝒱 i).1) htargets, ?_⟩
-    have hComp := Q.comp_mem_coverings
-      (fun i ↦ F.map (𝒰.2.f i))
-      (by simpa [PreZeroHypercover.map] using h𝒰.2)
-      (fun i j ↦ F.map ((𝒱 i).2.f j) ≫ F.map (eqToHom (htargets i)))
-      (fun i ↦ by
-        have hi := (h𝒱 i).2
-        let Ei : Q.ZeroHypercover (F.obj (𝒱 i).1) := ⟨(𝒱 i).2.map F, hi⟩
-        have hf : Presieve.singleton (F.map (eqToHom (htargets i))) ∈
-            Q (F.obj (𝒰.2.X i)) :=
-          Precoverage.HasIsos.mem_coverings_of_isIso (J := Q) _
-        have hi' := (Ei.pushforward (F.map (eqToHom (htargets i))) hf).mem₀
-        simpa [Ei, PreZeroHypercover.presieve₀, PreZeroHypercover.pushforward,
-          Precoverage.ZeroHypercover.pushforward, PreZeroHypercover.map] using hi')
-    simpa [PreZeroHypercover.map, PreZeroHypercover.bind,
-      PreZeroHypercover.pushforward, Functor.map_comp, Category.assoc] using hComp
+  · exact isSite_and_precoverage_aux hPComp
   · intro 𝒰 h𝒰 V g
     obtain ⟨P₀, p₁, p₂, hp, hPcover⟩ := hPBC 𝒰 h𝒰.1 V g
     refine ⟨P₀, p₁, p₂, hp, hPcover, ?_⟩

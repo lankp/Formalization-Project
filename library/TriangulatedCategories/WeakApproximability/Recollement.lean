@@ -28,11 +28,11 @@ The definitions of this subject that the statements of [LP26] use are in
 
 ## Main results
 
-* `DCAG.WeakApproximability.Recollement.jStar_iLower_isZero`: Objectwise vanishing of
+* `DCAG.WeakApproximability.Recollement.isZero_jStar_iLower`: Objectwise vanishing of
   `j^* i_*`.
-* `DCAG.WeakApproximability.Recollement.iShriek_jUpper_isZero`: Objectwise vanishing of
+* `DCAG.WeakApproximability.Recollement.isZero_iShriek_jUpper`: Objectwise vanishing of
   `i^! j_*`.
-* `DCAG.WeakApproximability.Recollement.iStar_jShriek_isZero`: Objectwise vanishing of
+* `DCAG.WeakApproximability.Recollement.isZero_iStar_jShriek`: Objectwise vanishing of
   `i^* j_!`.
 
 ## References
@@ -77,15 +77,15 @@ def secondTriangle (X : D) : Triangle D :=
     (R.secondConnecting.app X)
 
 /-- Objectwise vanishing of `j^* i_*`. -/
-lemma jStar_iLower_isZero (X : DZ) : IsZero (R.jStar.obj (R.iLower.obj X)) :=
+lemma isZero_jStar_iLower (X : DZ) : IsZero (R.jStar.obj (R.iLower.obj X)) :=
   (Functor.zero_obj X).of_iso (R.iLowerCompJStarIso.app X)
 
 /-- Objectwise vanishing of `i^! j_*`. -/
-lemma iShriek_jUpper_isZero (X : DU) : IsZero (R.iShriek.obj (R.jUpper.obj X)) :=
+lemma isZero_iShriek_jUpper (X : DU) : IsZero (R.iShriek.obj (R.jUpper.obj X)) :=
   (Functor.zero_obj X).of_iso (R.jUpperCompIShriekIso.app X)
 
 /-- Objectwise vanishing of `i^* j_!`. -/
-lemma iStar_jShriek_isZero (X : DU) : IsZero (R.iStar.obj (R.jShriek.obj X)) :=
+lemma isZero_iStar_jShriek (X : DU) : IsZero (R.iStar.obj (R.jShriek.obj X)) :=
   (Functor.zero_obj X).of_iso (R.jShriekCompIStarIso.app X)
 
 end Recollement

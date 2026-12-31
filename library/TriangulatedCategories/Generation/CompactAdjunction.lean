@@ -48,7 +48,7 @@ This file proves the converse.
 Neeman asks for a *set* of compact generators; the argument here does not use that the
 generators form a set (that is needed for Brown representability, not for Theorem 5.1).  Neither
 functor is assumed triangulated: only `C` pretriangulated is used (`F` is then additive,
-`Adjunction.left_adjoint_additive_of_pretriangulated`).  As in the source, coproducts are not
+`Adjunction.additive_leftAdjoint_of_pretriangulated`).  As in the source, coproducts are not
 assumed to exist in `D`.
 
 ## References
@@ -153,7 +153,7 @@ variable [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).A
 include adj in
 /-- A left adjoint out of a pretriangulated category is additive: it preserves binary coproducts,
 which are biproducts. -/
-theorem left_adjoint_additive_of_pretriangulated : F.Additive := by
+theorem additive_leftAdjoint_of_pretriangulated : F.Additive := by
   have : F.IsLeftAdjoint := adj.isLeftAdjoint
   have : PreservesBinaryBiproducts F := preservesBinaryBiproducts_of_preservesBinaryCoproducts F
   exact Functor.additive_of_preservesBinaryBiproducts F
@@ -168,7 +168,7 @@ theorem preservesColimitsOfShape_of_isCompactAb {P : ObjectProperty C} [P.IsStab
     (hP : ∀ A : C, P A → IsCompactAb.{w} A)
     (hF : ∀ A : C, P A → IsCompactAb.{w} (F.obj A)) (J : Type w)
     [HasColimitsOfShape (Discrete J) C] : PreservesColimitsOfShape (Discrete J) G :=
-  have : F.Additive := left_adjoint_additive_of_pretriangulated adj
+  have : F.Additive := additive_leftAdjoint_of_pretriangulated adj
   preservesColimitsOfShape_of_detects adj P
     (fun _ _ φ hφ ↦ ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero hz φ hφ) hP hF J
 
@@ -197,7 +197,7 @@ theorem preservesColimitsOfShape_iff_of_isStableUnderShift [HasCoproducts.{w} C]
     (∀ J : Type w, PreservesColimitsOfShape (Discrete J) G) ↔
       ∀ A : C, P A → IsCompactAb.{w} (F.obj A) := by
   refine ⟨fun hG A hA ↦ ?_, fun hF J ↦ preservesColimitsOfShape_of_isCompactAb adj hz hP hF J⟩
-  have : F.Additive := left_adjoint_additive_of_pretriangulated adj
+  have : F.Additive := additive_leftAdjoint_of_pretriangulated adj
   have : G.Additive := adj.right_adjoint_additive
   exact isCompactAb_leftAdjoint_obj adj (hP A hA)
 
@@ -238,7 +238,7 @@ theorem preservesColimitsOfShape_iff_of_singlyCompactlyGenerated {C D : Type u�
     (∀ J : Type v, PreservesColimitsOfShape (Discrete J) G) ↔
       ∀ A : C, IsCompactAb.{v} A → IsCompactAb.{v} (F.obj A) :=
   preservesColimitsOfShape_iff adj fun _ h ↦
-    (compactObjects_isLocalizingGenerator hG₀).isZero_of_rightOrthogonal fun A g hA ↦
+    (isLocalizingGenerator_compactObjects hG₀).isZero_of_rightOrthogonal fun A g hA ↦
       h A (compactObjects_iff.1 hA) g
 
 end Adjunction

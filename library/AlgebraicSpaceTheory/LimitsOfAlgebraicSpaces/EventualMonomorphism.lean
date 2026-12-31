@@ -201,8 +201,7 @@ theorem eventually_mono_comp_limitπ
       (algebraicStage i₀) hgFT
   obtain ⟨j₀, hj₀⟩ := eventually_atTop.1 <| eventually_isIso_comp_limitπ B S contains
     (Z.obj (op i₀)) (hZalg (op i₀)) (G ⋙ Z) (fun j ↦ hZalg (op j.1))
-      (limitTailToStage Z (le_refl i₀))
-    (δ.whisker G)
+      (limitTailToStage Z (le_refl i₀)) (δ.whisker G)
     ((Functor.Initial.isLimitWhiskerEquiv G δ).symm (c.isLimitKernelPairDiagonalCone f isLimit))
     (δ.π.app (op i₀)) (whisker_limitTailForget_π_comp i₀ Z δ) Y algebraic (𝟙 Y) (IsIso.id Y)
     (fun j ↦ isQuasiCompactSpace_pullback B S contains _ _ algebraic

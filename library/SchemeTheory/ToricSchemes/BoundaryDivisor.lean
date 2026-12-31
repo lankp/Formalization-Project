@@ -56,13 +56,11 @@ theorem translateLeft_hom (p : 𝟙_ (Over (Spec (.of k))) ⟶ splitTorus k M) :
 @[simp]
 theorem translateLeft_one_apply (x : Z.left) :
     (translateLeft (1 : 𝟙_ (Over (Spec (.of k))) ⟶ splitTorus k M)).hom x = x := by
-  rw [translateLeft_hom, ModObj.translate_one]
-  rfl
+  exact congrArg (fun f : Z ⟶ Z ↦ f.left x) ModObj.translate_one
 
 theorem translateLeft_mul_apply (p q : 𝟙_ (Over (Spec (.of k))) ⟶ splitTorus k M) (x : Z.left) :
     (translateLeft (p * q)).hom x = (translateLeft p).hom ((translateLeft q).hom x) := by
-  rw [translateLeft_hom, ModObj.translate_mul]
-  rfl
+  exact congrArg (fun f : Z ⟶ Z ↦ f.left x) (ModObj.translate_mul p q)
 
 /-- The torus of a toric variety as an affine open subscheme, that is, the open immersion as a
 morphism from the spectrum of $k[M]$. -/

@@ -61,22 +61,15 @@ class StalkwiseUnramified {X Y : Scheme.{u}} (f : X ⟶ Y) [IsLocallyNoetherian 
   /-- The morphism is stalkwise unramified at every point of its source. -/
   unramifiedAt (x : X) : StalkwiseUnramifiedAt f x
 
-/-- For a locally finite type morphism to a locally Noetherian scheme, unramifiedness of the stalk
-map at a point extends to an affine neighbourhood. -/
-private theorem StalkwiseUnramifiedAt.unramifiedAt {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [IsLocallyNoetherian Y] [LocallyOfFiniteType f] (x : X) (H : StalkwiseUnramifiedAt f x) :
-    UnramifiedAt f x := by
-  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
-  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.2.preimage f.continuous)
-  have := f.finiteType_appLE hU hV hVU
-  algebraize [(f.appLE U V hVU).hom]
-  have : Algebra.IsUnramifiedAt Γ(Y, U) (hV.primeIdealOf ⟨x, hxV⟩).asIdeal :=
-    (formallyUnramified_stalkMap_iff U hU V hV hVU hxV).mp H
-  obtain ⟨r, hr, hur⟩ := Algebra.exists_unramified_of_isUnramifiedAt (R := Γ(Y, U))
-    (hV.primeIdealOf ⟨x, hxV⟩).asIdeal
-  let e : X.basicOpen r ≤ f ⁻¹ᵁ U := (X.basicOpen_le r).trans hVU
+private theorem StalkwiseUnramifiedAt.unramifiedAt_aux {X Y : Scheme.{u}} {f : X ⟶ Y}
+    [LocallyOfFiniteType f] {x : X} {U : TopologicalSpace.Opens ↥Y} (hU : U ∈ Y.affineOpens)
+    {V : TopologicalSpace.Opens ↥X} (hV : V ∈ X.affineOpens) (hxV : x ∈ ↑V)
+    (hVU : ↑V ⊆ ⇑f ⁻¹' U.carrier) {r : ↑Γ(X, V)}
+    (hr : r ∉ (IsAffineOpen.primeIdealOf hV ⟨x, hxV⟩).asIdeal) (e : X.basicOpen r ≤ f ⁻¹ᵁ U) :
+    let _ : Algebra ↑Γ(Y, U) ↑Γ(X, V) :=
+      (CommRingCat.Hom.hom (Scheme.Hom.appLE f U V hVU)).toAlgebra
+    ∀ [_hur : Algebra.Unramified (↑Γ(Y, U)) (Localization.Away r)], UnramifiedAt f x := by
+  intro _ hur
   refine ⟨X.basicOpen r, hV.basicOpen r, ?_, U, hU, e, ?_⟩
   · change (⟨x, hxV⟩ : V).1 ∈ X.basicOpen r
     rw [← hV.fromSpec_primeIdealOf ⟨x, hxV⟩]
@@ -99,6 +92,24 @@ private theorem StalkwiseUnramifiedAt.unramifiedAt {X Y : Scheme.{u}} (f : X ⟶
       (X.presheaf.map (homOfLE (X.basicOpen_le r)).op).hom ((f.appLE U V hVU).hom _)
     have happ := f.appLE_map hVU (homOfLE (X.basicOpen_le r)).op
     exact DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp happ.symm) _
+
+/-- For a locally finite type morphism to a locally Noetherian scheme, unramifiedness of the stalk
+map at a point extends to an affine neighbourhood. -/
+private theorem StalkwiseUnramifiedAt.unramifiedAt {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [IsLocallyNoetherian Y] [LocallyOfFiniteType f] (x : X) (H : StalkwiseUnramifiedAt f x) :
+    UnramifiedAt f x := by
+  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
+    Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
+  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.2.preimage f.continuous)
+  have := f.finiteType_appLE hU hV hVU
+  algebraize [(f.appLE U V hVU).hom]
+  have : Algebra.IsUnramifiedAt Γ(Y, U) (hV.primeIdealOf ⟨x, hxV⟩).asIdeal :=
+    (formallyUnramified_stalkMap_iff U hU V hV hVU hxV).mp H
+  obtain ⟨r, hr, hur⟩ := Algebra.exists_unramified_of_isUnramifiedAt (R := Γ(Y, U))
+    (hV.primeIdealOf ⟨x, hxV⟩).asIdeal
+  let e : X.basicOpen r ≤ f ⁻¹ᵁ U := (X.basicOpen_le r).trans hVU
+  exact StalkwiseUnramifiedAt.unramifiedAt_aux hU hV hxV hVU hr e
 
 /-- For a locally finite type morphism to a locally Noetherian scheme, the stalk-theoretic
 definition of unramifiedness at a point agrees with the affine-neighbourhood definition. -/

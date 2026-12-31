@@ -6,7 +6,6 @@ Changed by Pat Lank: revised to the conventions of this library; names, docstrin
 -/
 module
 
-import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
 public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Order.Interval.Basic

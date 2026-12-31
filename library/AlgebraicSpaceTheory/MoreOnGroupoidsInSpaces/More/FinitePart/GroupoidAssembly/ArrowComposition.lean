@@ -1,6 +1,7 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidAssembly/ArrowComposition.lean
+StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidAssembly/
+ArrowComposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: names of modules.
 -/
@@ -90,6 +91,54 @@ private theorem compose_congr' {D : Type v} [Category.{w} D]
   subst hb
   rfl
 
+private theorem compose_assoc_aux1 {D : Type v} [Category.{w, v} D]
+    {H : Deformation.GroupoidInFunctors.{v, w, u} D} {T : D} {a b d : H.arrows.obj T}
+    (hab : H.source.app T a = H.target.app T b) (hbd : H.source.app T b = H.target.app T d)
+    (h₁ : H.source.app T (H.compose T a b hab) = H.target.app T d) (hab' : H.compose T a b hab =
+      (H.evaluationArrowEquiv T (H.target.app T d) (H.target.app T a)
+      (evalMor H T b (H.target.app T d) (H.target.app T b) hbd rfl ≫
+      evalMor H T a (H.target.app T b) (H.target.app T a) hab rfl)).1)
+    (hs1 : (ConcreteCategory.hom (H.source.app T))
+        ((ConcreteCategory.hom (H.comp.app T)) ⟨(a, b), hab⟩) =
+      (ConcreteCategory.hom (H.target.app T)) d) (ht1 : (ConcreteCategory.hom (H.target.app T))
+        ((ConcreteCategory.hom (H.comp.app T)) ⟨(a, b), hab⟩) =
+      (ConcreteCategory.hom (H.target.app T)) a) :
+    H.compose T (H.compose T a b hab) d h₁ =
+      (H.evaluationArrowEquiv T (H.source.app T d) (H.target.app T a)
+      (evalMor H T d (H.source.app T d) (H.target.app T d) rfl rfl ≫
+      (evalMor H T b (H.target.app T d) (H.target.app T b) hbd rfl ≫
+      evalMor H T a (H.target.app T b) (H.target.app T a) hab rfl))).1 := by
+  rw [compose_eq_evalMor H T (H.compose T a b hab) d rfl rfl hs1 ht1 h₁]
+  exact congrArg (fun m => (H.evaluationArrowEquiv T (H.source.app T d)
+    (H.target.app T a)
+    (evalMor H T d (H.source.app T d) (H.target.app T d) rfl rfl ≫ m)).1)
+    (evalMor_eq H T (H.compose T a b hab) (H.target.app T d) (H.target.app T a)
+      hs1 ht1 _ hab')
+
+private theorem compose_assoc_aux2 {D : Type v} [Category.{w, v} D]
+    {H : Deformation.GroupoidInFunctors.{v, w, u} D} {T : D} {a b d : H.arrows.obj T}
+    (hab : H.source.app T a = H.target.app T b) (hbd : H.source.app T b = H.target.app T d)
+    (h₂ : H.source.app T a = H.target.app T (H.compose T b d hbd)) (hbd' : H.compose T b d hbd =
+      (H.evaluationArrowEquiv T (H.source.app T d) (H.target.app T b)
+      (evalMor H T d (H.source.app T d) (H.target.app T d) rfl rfl ≫
+      evalMor H T b (H.target.app T d) (H.target.app T b) hbd rfl)).1)
+    (hs2 : (ConcreteCategory.hom (H.source.app T))
+        ((ConcreteCategory.hom (H.comp.app T)) ⟨(b, d), hbd⟩) =
+      (ConcreteCategory.hom (H.source.app T)) d) (ht2 : (ConcreteCategory.hom (H.target.app T))
+        ((ConcreteCategory.hom (H.comp.app T)) ⟨(b, d), hbd⟩) =
+      (ConcreteCategory.hom (H.target.app T)) b) :
+    H.compose T a (H.compose T b d hbd) h₂ =
+      (H.evaluationArrowEquiv T (H.source.app T d) (H.target.app T a)
+      ((evalMor H T d (H.source.app T d) (H.target.app T d) rfl rfl ≫
+      evalMor H T b (H.target.app T d) (H.target.app T b) hbd rfl) ≫
+      evalMor H T a (H.target.app T b) (H.target.app T a) hab rfl)).1 := by
+  rw [compose_eq_evalMor H T a (H.compose T b d hbd) hs2 ht2 hab rfl h₂]
+  exact congrArg (fun m => (H.evaluationArrowEquiv T (H.source.app T d)
+    (H.target.app T a)
+    (m ≫ evalMor H T a (H.target.app T b) (H.target.app T a) hab rfl)).1)
+    (evalMor_eq H T (H.compose T b d hbd) (H.source.app T d) (H.target.app T b)
+      hs2 ht2 _ hbd')
+
 /-- **Associativity of the composition of a groupoid in functors**, read on sections of the
 arrow functor. -/
 private theorem compose_assoc {D : Type v} [Category.{w} D]
@@ -105,37 +154,25 @@ private theorem compose_assoc {D : Type v} [Category.{w} D]
         (evalMor H T b (H.target.app T d) (H.target.app T b) hbd rfl ≫
           evalMor H T a (H.target.app T b) (H.target.app T a) hab rfl)).1 :=
     compose_eq_evalMor H T a b hbd rfl hab rfl hab
-  have hs1 := ((H.pointwiseData T).source_comp a b hab).trans hbd
-  have ht1 := (H.pointwiseData T).target_comp a b hab
   have hbd' : H.compose T b d hbd =
       (H.evaluationArrowEquiv T (H.source.app T d) (H.target.app T b)
         (evalMor H T d (H.source.app T d) (H.target.app T d) rfl rfl ≫
           evalMor H T b (H.target.app T d) (H.target.app T b) hbd rfl)).1 :=
     compose_eq_evalMor H T b d rfl rfl hbd rfl hbd
-  have hs2 := (H.pointwiseData T).source_comp b d hbd
-  have ht2 := (H.pointwiseData T).target_comp b d hbd
   have hL : H.compose T (H.compose T a b hab) d h₁ =
       (H.evaluationArrowEquiv T (H.source.app T d) (H.target.app T a)
         (evalMor H T d (H.source.app T d) (H.target.app T d) rfl rfl ≫
           (evalMor H T b (H.target.app T d) (H.target.app T b) hbd rfl ≫
-            evalMor H T a (H.target.app T b) (H.target.app T a) hab rfl))).1 := by
-    rw [compose_eq_evalMor H T (H.compose T a b hab) d rfl rfl hs1 ht1 h₁]
-    exact congrArg (fun m => (H.evaluationArrowEquiv T (H.source.app T d)
-      (H.target.app T a)
-      (evalMor H T d (H.source.app T d) (H.target.app T d) rfl rfl ≫ m)).1)
-      (evalMor_eq H T (H.compose T a b hab) (H.target.app T d) (H.target.app T a)
-        hs1 ht1 _ hab')
+            evalMor H T a (H.target.app T b) (H.target.app T a) hab rfl))).1 :=
+    compose_assoc_aux1 hab hbd h₁ hab' (((H.pointwiseData T).source_comp a b hab).trans hbd)
+      ((H.pointwiseData T).target_comp a b hab)
   have hR : H.compose T a (H.compose T b d hbd) h₂ =
       (H.evaluationArrowEquiv T (H.source.app T d) (H.target.app T a)
         ((evalMor H T d (H.source.app T d) (H.target.app T d) rfl rfl ≫
             evalMor H T b (H.target.app T d) (H.target.app T b) hbd rfl) ≫
-          evalMor H T a (H.target.app T b) (H.target.app T a) hab rfl)).1 := by
-    rw [compose_eq_evalMor H T a (H.compose T b d hbd) hs2 ht2 hab rfl h₂]
-    exact congrArg (fun m => (H.evaluationArrowEquiv T (H.source.app T d)
-      (H.target.app T a)
-      (m ≫ evalMor H T a (H.target.app T b) (H.target.app T a) hab rfl)).1)
-      (evalMor_eq H T (H.compose T b d hbd) (H.source.app T d) (H.target.app T b)
-        hs2 ht2 _ hbd')
+          evalMor H T a (H.target.app T b) (H.target.app T a) hab rfl)).1 :=
+    compose_assoc_aux2 hab hbd h₂ hbd' ((H.pointwiseData T).source_comp b d hbd)
+      ((H.pointwiseData T).target_comp b d hbd)
   rw [hL, hR]
   exact congrArg (fun m => (H.evaluationArrowEquiv T (H.source.app T d)
     (H.target.app T a) m).1)
@@ -262,6 +299,33 @@ public theorem composeMor_comp_target
   rw [composeMor_app G α β h V x hx]
   exact target_comp_hom_app G V _ _ hx
 
+private theorem composeMor_assoc_aux {C : BigFppfSite} {S : Scheme} (hS : C.Contains S)
+    {B : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS B}
+    {X : (AlgebraicGeometry.BigFppfOver C S hS)ᵒᵖ ⥤ Type u} {α β δ : X ⟶ G.arrows.obj}
+    (h₁ : α ≫ G.source.hom = β ≫ G.target.hom) (h₂ : β ≫ G.source.hom = δ ≫ G.target.hom)
+    (h₃ : composeMor G α β h₁ ≫ G.source.hom = δ ≫ G.target.hom)
+    (h₄ : α ≫ G.source.hom = composeMor G β δ h₂ ≫ G.target.hom) {V : (BigFppfOver C S hS)ᵒᵖ}
+    {x : X.obj V} (e₁ : G.source.hom.app V (α.app V x) = G.target.hom.app V (β.app V x))
+    (e₂ : G.source.hom.app V (β.app V x) = G.target.hom.app V (δ.app V x))
+    (e₃ : G.source.hom.app V ((composeMor G α β h₁).app V x) =
+      G.target.hom.app V (δ.app V x)) (e₄ : G.source.hom.app V (α.app V x) =
+      G.target.hom.app V ((composeMor G β δ h₂).app V x)) (hA : (composeMor G α β h₁).app V x =
+      G.toGroupoidInFunctors.compose V (α.app V x) (β.app V x) e₁)
+    (hB : (composeMor G β δ h₂).app V x =
+      G.toGroupoidInFunctors.compose V (β.app V x) (δ.app V x) e₂) (f₃ : G.source.hom.app V
+      (G.toGroupoidInFunctors.compose V (α.app V x) (β.app V x) e₁) =
+      G.target.hom.app V (δ.app V x)) (f₄ : G.source.hom.app V (α.app V x) =
+      G.target.hom.app V
+      (G.toGroupoidInFunctors.compose V (β.app V x) (δ.app V x) e₂)) :
+    (ConcreteCategory.hom ((composeMor G (composeMor G α β h₁) δ h₃).app V)) x =
+      (ConcreteCategory.hom ((composeMor G α (composeMor G β δ h₂) h₄).app V)) x := by
+  exact ((composeMor_app G _ _ h₃ V x e₃).trans
+    ((compose_congr G V _ _ _ _ e₃ f₃ hA rfl).trans
+      ((compose_assoc G.toGroupoidInFunctors V (α.app V x) (β.app V x) (δ.app V x)
+          e₁ e₂ f₃ f₄).trans
+        (compose_congr G V _ _ _ _ f₄ e₄ rfl hB.symm)))).trans
+    (composeMor_app G _ _ h₄ V x e₄).symm
+
 /-- **Associativity of the composition**, read on morphisms into the arrow space. -/
 public theorem composeMor_assoc {X : (AlgebraicGeometry.BigFppfOver C S hS)ᵒᵖ ⥤ Type u}
     (α β δ : X ⟶ G.arrows.obj)
@@ -296,12 +360,7 @@ public theorem composeMor_assoc {X : (AlgebraicGeometry.BigFppfOver C S hS)ᵒ�
     rw [← hB]; exact e₄
   change (composeMor G (composeMor G α β h₁) δ h₃).app V x =
     (composeMor G α (composeMor G β δ h₂) h₄).app V x
-  exact ((composeMor_app G _ _ h₃ V x e₃).trans
-    ((compose_congr G V _ _ _ _ e₃ f₃ hA rfl).trans
-      ((compose_assoc G.toGroupoidInFunctors V (α.app V x) (β.app V x) (δ.app V x)
-          e₁ e₂ f₃ f₄).trans
-        (compose_congr G V _ _ _ _ f₄ e₄ rfl hB.symm)))).trans
-    (composeMor_app G _ _ h₄ V x e₄).symm
+  exact composeMor_assoc_aux hS h₁ h₂ h₃ h₄ e₁ e₂ e₃ e₄ hA hB f₃ f₄
 
 /-- Composing a morphism into the arrow space with the unit at its source returns it. -/
 public theorem composeMor_unit_right (e : G.objects ⟶ G.arrows)

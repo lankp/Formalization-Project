@@ -10,7 +10,6 @@ public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Representatives
 public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLifting
 public import Preliminaries.CohomologyOfSheaves.ToRingedSite
 public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsCorepresentable
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.MoreOnFlatness.Etale.ElementaryNeighborhood.ProjectiveSectionsFlatAtPoint
 public import SchemeTheory.MoreOnFlatness.Flattening.RaynaudGrusonInduction
 public import SchemeTheory.MoreOnFlatness.Flattening.StrictTransformSchemeFlattening

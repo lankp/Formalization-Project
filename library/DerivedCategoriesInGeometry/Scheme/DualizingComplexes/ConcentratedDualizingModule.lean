@@ -91,6 +91,21 @@ theorem exists_not_isZero_homology {A : Type u} [CommRing A] [IsNoetherianRing A
   exact ⟨-m + -(δ : ℤ), fun hz =>
     hleast.1 (isZero_homology_shift_of_isZero K (-m) _ _ rfl hz)⟩
 
+private theorem isMaximalCohenMacaulay_homology_of_concentrated_aux {A : Type u} [CommRing A]
+    [IsNoetherianRing A] [IsLocalRing A] {K : DerivedCategory (ModuleCat.{u} A)} {m : ℤ}
+    (e : (shiftFunctor (DerivedCategory (ModuleCat A)) (-m)).obj K ≅
+      (DerivedCategory.singleFunctor (ModuleCat A) (-↑(localRingDimension A))).obj
+        (dualizingModule ((shiftFunctor (DerivedCategory (ModuleCat A)) (-m)).obj K))) :
+    ∀ i : ℤ, i ≠ -(localRingDimension A : ℤ) →
+      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj (K⟦-m⟧)) := by
+  intro i hi
+  refine IsZero.of_iso ?_ ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).mapIso e)
+  exact (HomologicalComplex.isZero_single_obj_homology (ComplexShape.up ℤ)
+      (-(localRingDimension A : ℤ)) (dualizingModule (K⟦-m⟧)) i hi).of_iso
+    ((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} A) i).app
+      ((CochainComplex.singleFunctor (ModuleCat.{u} A)
+        (-(localRingDimension A : ℤ))).obj (dualizingModule (K⟦-m⟧))))
+
 /-- **Stacks Project, Tag 0AWS, the final assertion, with the normalization hypothesis removed.**
 If a dualizing complex over a Noetherian local ring has all its cohomology concentrated in one
 degree `n`, then that cohomology module is maximal Cohen--Macaulay.
@@ -110,7 +125,7 @@ theorem isMaximalCohenMacaulay_homology_of_concentrated {A : Type u} [CommRing A
   have hshift : ∀ i : ℤ, i ≠ n + m →
       IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj (K⟦-m⟧)) := by
     intro i hi
-    exact isZero_homology_shift_of_isZero K (-m) i _ rfl (hn _ (by omega))
+    exact isZero_homology_shift_of_isZero K (-m) i _ rfl (hn _ (by lia))
   -- Hence `A` is Cohen–Macaulay.
   have hconc : IsCohomologicallyConcentratedInOneDegree (K⟦-m⟧) := ⟨n + m, hshift⟩
   have hA : IsCohenMacaulayLocalRing A :=
@@ -118,14 +133,8 @@ theorem isMaximalCohenMacaulay_homology_of_concentrated {A : Type u} [CommRing A
   -- And the normalized shift is the dualizing module in degree `-dim A`.
   obtain ⟨e⟩ := ((isCohenMacaulay_tfae_dualizingComplex (K⟦-m⟧) hm).out 1 3).mp hA
   have hdim : ∀ i : ℤ, i ≠ -(localRingDimension A : ℤ) →
-      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj (K⟦-m⟧)) := by
-    intro i hi
-    refine IsZero.of_iso ?_ ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).mapIso e)
-    exact (HomologicalComplex.isZero_single_obj_homology (ComplexShape.up ℤ)
-        (-(localRingDimension A : ℤ)) (dualizingModule (K⟦-m⟧)) i hi).of_iso
-      ((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} A) i).app
-        ((CochainComplex.singleFunctor (ModuleCat.{u} A)
-          (-(localRingDimension A : ℤ))).obj (dualizingModule (K⟦-m⟧))))
+      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj (K⟦-m⟧)) :=
+    isMaximalCohenMacaulay_homology_of_concentrated_aux e
   -- The two single degrees agree, the complex being nonzero.
   obtain ⟨j, hj⟩ := exists_not_isZero_homology (K⟦-m⟧) hm.1
   have hj₁ : j = n + m := by by_contra hc; exact hj (hshift j hc)
@@ -134,7 +143,7 @@ theorem isMaximalCohenMacaulay_homology_of_concentrated {A : Type u} [CommRing A
   -- Transport along `H^{-dim A}(K⟦-m⟧) ≅ H^n(K)`.
   have eiso : dualizingModule (K⟦-m⟧) ≅
       (DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).obj K := by
-    refine Iso.trans ?_ (homologyShiftObjIsoOfEq K (-m) (n + m) n (by omega))
+    refine Iso.trans ?_ (homologyShiftObjIsoOfEq K (-m) (n + m) n (by lia))
     exact eqToIso (by rw [dualizingModule, ← hj₂, hj₁])
   exact Module.isMaximalCohenMacaulay_of_semilinearEquiv (RingEquiv.refl A)
     eiso.toLinearEquiv.toAddEquiv (fun a x => eiso.toLinearEquiv.map_smul a x) hmcm

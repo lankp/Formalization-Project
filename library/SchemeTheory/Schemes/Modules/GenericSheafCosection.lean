@@ -69,8 +69,8 @@ theorem exists_cosection_genericSheaf (N : SheafOfModules.Submodule (genericShea
   let ψ : Z.unitModule ⟶ genericSheaf Z V := Modules.unitHomEquivTop _ (genericSection Z V ⊤ β)
   have hψ (U : Z.Opens) [Nonempty U] (a : Γ(Z, U)) :
       ψ.app U a = genericSection Z V U (Z.germToFunctionField U a • β) := by
-    rw [← smul_genericSection]
-    rfl
+    have h : ψ.app U a = a • genericSection Z V U β := rfl
+    exact h.trans (smul_genericSection Z V U a β)
   have hψ' (U : Z.Opens) : Function.Injective (ψ.app U) := by
     obtain hU | hU := isEmpty_or_nonempty U
     · have := Modules.subsingleton_of_isEmpty Z.unitModule U

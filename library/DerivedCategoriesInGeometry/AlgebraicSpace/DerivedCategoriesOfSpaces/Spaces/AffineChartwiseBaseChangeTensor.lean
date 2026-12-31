@@ -35,8 +35,6 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace DCAG.Generic
 
 /-- The inverse of the comparison of the two composites around a square, for a composite

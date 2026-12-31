@@ -14,7 +14,6 @@ public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjects
 public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
 public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentatives
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # An invertible module over a factor is flat over the structure sheaf of a ringed site

@@ -17,7 +17,6 @@ public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
 public import Preliminaries.CommutativeAlgebra.Nagata.Finiteness
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.Localization
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.N1Criterion
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Grothendieck.Determinant
 public import Preliminaries.MoreOnAlgebra.Grothendieck.PerfectComplex
 public import Preliminaries.MoreOnAlgebra.Projective.Invertible
@@ -1006,10 +1005,9 @@ private lemma exists_component_generators
     obtain ⟨C, hC⟩ := componentIdeal_support_covers D y
     exact ⟨C, Finset.mem_map.mpr ⟨⟨C, hC⟩, Finset.mem_univ _, rfl⟩⟩
   have hex (C : S) : ∃ a : X.presheaf.stalk x,
-      IdealSheafData.stalk (componentIdeal D C.1) x = Ideal.span {a} := by
-    obtain ⟨a, _, _, ha⟩ := exists_regular_generator_at_support
-      (componentIdeal D C.1) x (hCartier C.1) C.2
-    exact ⟨a, ha⟩
+      IdealSheafData.stalk (componentIdeal D C.1) x = Ideal.span {a} :=
+    (exists_regular_generator_at_support (componentIdeal D C.1) x (hCartier C.1) C.2).imp
+      fun _ h ↦ h.2.2
   choose a ha using hex
   refine ⟨J, (Finset.univ : Finset S).toList.map a, hJ, ?_, by simp [J], ?_, ?_⟩
   · rw [componentIntersection_support_eq_iInter]
@@ -1023,13 +1021,9 @@ private lemma exists_component_generators
       exact ⟨a C, List.mem_map.mpr ⟨C, by simp, rfl⟩, ha C⟩
     · obtain ⟨C, _, rfl⟩ := List.mem_map.mp hb
       exact ⟨C.1, Finset.mem_map.mpr ⟨C, Finset.mem_univ _, rfl⟩, ha C⟩
-  · rw [idealStalk_eq_prod_component_stalks D hCartier y, ← prod_span_singleton_list]
-    calc
-      _ = ∏ C : S, Ideal.span {a C} := Finset.prod_congr (by ext; simp) fun C _ ↦ ha C
-      _ = _ := by
-        simp only [List.map_map]
-        convert (Finset.prod_map_toList Finset.univ _).symm
-        rfl
+  · rw [idealStalk_eq_prod_component_stalks D hCartier y, ← prod_span_singleton_list, List.map_map]
+    exact (Finset.prod_congr (by ext; simp) fun C _ ↦ ha C).trans
+      (Finset.prod_map_toList Finset.univ _).symm
 
 private lemma strictNormalCrossings_parameters_of_intersections
     {X : Scheme.{u}} [IsLocallyNoetherian X] (D : X.IdealSheafData)

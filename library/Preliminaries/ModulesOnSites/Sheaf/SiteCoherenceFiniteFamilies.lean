@@ -88,8 +88,8 @@ theorem isFiniteType_relations_of_isZero {Z : SheafOfModules.{m} R} (hZ : IsZero
     (fun hj ↦ absurd (Finset.mem_univ j) hj)).trans ?_
   · rw [relations_coe_restrict, zeroRelation_val, Pi.single_eq_of_ne (Ne.symm hlj), map_zero,
       mul_zero]
-  · rw [relations_coe_restrict, zeroRelation_val, Pi.single_eq_same, map_one, mul_one]
-    rfl
+  · rw [relations_coe_restrict, zeroRelation_val, Pi.single_eq_same, map_one]
+    exact (mul_one ..)
 
 /-- A zero sheaf of modules is coherent. -/
 theorem isCoherentOnSite_zero {Z : SheafOfModules.{m} R} (hZ : IsZero Z) :

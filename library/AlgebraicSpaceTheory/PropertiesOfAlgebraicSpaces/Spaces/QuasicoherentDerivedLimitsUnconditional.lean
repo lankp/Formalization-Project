@@ -29,8 +29,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Quasicoher
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space

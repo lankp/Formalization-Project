@@ -124,8 +124,8 @@ theorem sheafifyD_mul
     ((A.mul n (m - 1)).app (op Y) a₀ (Hom.app (dPre m) (op Y) b₀))
     (A.sheafify_mul_restrict α n (m - 1) f.op a _ a₀ (Hom.app (dPre m) (op Y) b₀) ha
       (A.sheafifyD_lift α dPre m f.op b b₀ hb)).symm
-  rw [hL, map_add, map_zsmul, hR₁, hR₂, hd n m (op Y) a₀ b₀, map_add, map_zsmul]
-  rfl
+  rw [hL, map_add, map_zsmul, hR₁, hR₂, hd n m (op Y) a₀ b₀, map_add]
+  exact congrArg _ (map_zsmul ..)
 
 /-- The morphism `sheafifyD` from degree `i` to degree `j` if `i = j + 1`, else zero. -/
 noncomputable def sheafifyDRel (i j : ℤ) :
@@ -162,8 +162,7 @@ noncomputable def sheafifyChain (hsq : ∀ n : ℤ, dPre n ≫ dPre (n - 1) = 0)
       rw [show A.sheafifyD α dPre i ≫ A.sheafifyD α dPre (i - 1) =
           (sheafification α).map (dPre i ≫ dPre (i - 1)) from (Functor.map_comp _ _ _).symm,
         hsq i]
-      simp
-      rfl
+      exact (sheafification α).map_zero _ _
     rw [sheafifyDRel, dite_eq_left_of_eq_true (eq_true hij₀),
       sheafifyDRel, dite_eq_left_of_eq_true (eq_true hjk₀), Category.assoc,
       ← Category.assoc (eqToHom _) (A.sheafifyD α dPre j) _,

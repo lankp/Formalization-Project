@@ -11,7 +11,8 @@ public import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 public import Mathlib.RingTheory.Ideal.UFD
 public import Mathlib.RingTheory.Lasker
 public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
-public import Preliminaries.ModulesOnSites.Sheaf.FlatIdealTorsionFree
+public import Preliminaries.CohomologyOfSheaves.Category.ModuleCat.Sheaf.EtaSheaf
+public import Preliminaries.ModulesOnSites.Sheaf.FlatOpenRestriction
 public import SchemeTheory.CohomologyOfSchemes.Coherent.Depth
 public import SchemeTheory.CohomologyOfSchemes.HypersurfaceCohomology
 public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyMonomial

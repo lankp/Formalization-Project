@@ -27,7 +27,6 @@ import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
 import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
 import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
 import Preliminaries.MoreOnAlgebra.BaseChange
-import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.SetTheory.Cutoff
 import Preliminaries.Topology.Specialization.Lifting
 import SchemeTheory.Descent.AffineFlatChartCandidate

@@ -45,7 +45,6 @@ open DCAG.IntegralTransform DCAG.Openness
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -59,6 +58,6 @@ theorem supp_eq_empty_of_isZero
 /-- A zero object lies in `D^b_{coh,Z}(X)` for `Z = |X|`. -/
 theorem dbCohSupported_of_isZero {X : AlgebraicSpaces B S hS} {E : D B S hS X} (hE : IsZero E) :
     DbCohSupported X Set.univ E :=
-  ⟨DbCoh_of_isZero hE, Set.subset_univ _⟩
+  ⟨dbCoh_of_isZero hE, Set.subset_univ _⟩
 
 end DCAG.BaseChange

@@ -72,6 +72,6 @@ theorem orderAt_specToGeneric (h : Y ⟶ Spec A) (a : A) {y : Y} (hy : coheight 
     exact Ring.ordMonoidWithZeroHom_eq_coe _ (mem_nonZeroDivisors_of_ne_zero ha)
       ((Ring.ord_eq_addVal _).trans hm)
   rw [orderAt_eq _ hy η hs, h₂]
-  rfl
+  exact toAdd_ofAdd _
 
 end AlgebraicGeometry.Scheme.Hom

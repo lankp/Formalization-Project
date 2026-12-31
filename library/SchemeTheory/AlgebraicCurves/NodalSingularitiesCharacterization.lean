@@ -9,7 +9,6 @@ module
 
 public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 public import SchemeTheory.Divisors.NormInvertible.Recognition
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure

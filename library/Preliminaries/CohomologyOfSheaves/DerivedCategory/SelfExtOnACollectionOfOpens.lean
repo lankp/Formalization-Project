@@ -234,12 +234,6 @@ instance jShriekTopCompRestriction_preservesFiniteColimits (U : Opens T) :
 
 end Top
 
-section Main
-
-attribute [local instance] HasDerivedCategory.standard
-
-end Main
-
 end DCAG.DerivedGlueing
 
 end

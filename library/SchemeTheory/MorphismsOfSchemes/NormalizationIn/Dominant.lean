@@ -5,17 +5,17 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import Preliminaries.Tags.Attribute
-public import SchemeTheory.MorphismsOfSchemes.Dominant.FunctionFieldMap
+public import SchemeTheory.MorphismsOfSchemes.DimensionFormula.FunctionField
 public import SchemeTheory.MorphismsOfSchemes.NormalizationIn.Defs
 public import SchemeTheory.MorphismsOfSchemes.Properties.Excellent
 public import SchemeTheory.PropertiesOfSchemes.Normal
 public import SchemeTheory.ResolutionOfSurfaces.Boundedness.SeparableGoUpTrace
 import Preliminaries.Topology.Sober.Generization
+import SchemeTheory.ConstructionsOfSchemes.FunctionField.DominantMap
 import SchemeTheory.Divisors.GenericFunctions.Basic
 import SchemeTheory.MorphismsOfSchemes.Normalization.RelativeSmoothBaseChange
 import SchemeTheory.MorphismsOfSchemes.NormalizationIn.Basic
@@ -34,7 +34,7 @@ of `W` in these fields.
 
 * `AlgebraicGeometry.Scheme.specOfFunctionField_comp`: the morphisms from the spectrum of `L`
   attached to a dominant morphism.
-* `AlgebraicGeometry.Scheme.exists_iso_normalizationIn_dominantFunctionFieldMap`: integral covers.
+* `AlgebraicGeometry.Scheme.exists_iso_normalizationIn_functionFieldMap`: integral covers.
 * `AlgebraicGeometry.Scheme.exists_iso_normalizationIn_connectedComponent`: the components.
 
 ## References
@@ -86,16 +86,11 @@ variable [AlgebraicGeometry.IsIntegral V]
 /-- The morphism $\operatorname{Spec}(L) \to V \to W$ is the one given by $K \to K(V) \to L$. -/
 theorem specOfFunctionField_comp (h : V ⟶ W) [IsDominant h] (ψ : V.functionField ⟶ L) :
     specOfFunctionField ψ ≫ h =
-      specOfFunctionField (CommRingCat.ofHom (dominantFunctionFieldMap h) ≫ ψ) := by
-  have key : ∀ (z : W) (hz : h (genericPoint V) = z),
-      Spec.map (CommRingCat.ofHom (hz ▸ h.stalkMap (genericPoint V)).hom) ≫ W.fromSpecStalk z =
-        V.fromSpecStalk (genericPoint V) ≫ h := by
-    rintro _ rfl
-    exact SpecMap_stalkMap_fromSpecStalk h
-  have hz := SeparableGoUp.map_genericPoint h
-  exact (Category.assoc _ _ _).trans <| (congrArg (Spec.map ψ ≫ ·) (key _ hz).symm).trans <|
-    (Category.assoc _ _ _).symm.trans
-      (congrArg (· ≫ W.fromSpecStalk (genericPoint W)) (Spec.map_comp _ ψ).symm)
+      specOfFunctionField (h.functionFieldMap ≫ ψ) := by
+  exact (Category.assoc _ _ _).trans <|
+    (congrArg (Spec.map ψ ≫ ·) (functionFieldMap_fromSpecStalk h).symm).trans <|
+      (Category.assoc _ _ _).symm.trans
+        (congrArg (· ≫ W.fromSpecStalk (genericPoint W)) (Spec.map_comp _ ψ).symm)
 
 /-- **Lemma 9.16 (1)** (`lem:vanishing-hurwitz`), the last claim: a finite dominant morphism from an
 integral normal scheme is the normalization of `W` in the function field of its source.
@@ -105,9 +100,9 @@ is the normalization of $W$ in the function field of its source."
 
 A surjective morphism is dominant.  The scheme `W` need not be normal or excellent. -/
 @[paper Lan26m "lem:vanishing-hurwitz" "(1, finite covers)"]
-theorem exists_iso_normalizationIn_dominantFunctionFieldMap [IsNoetherian W] [IsNormal V]
+theorem exists_iso_normalizationIn_functionFieldMap [IsNoetherian W] [IsNormal V]
     (g : V ⟶ W) [IsFinite g] [IsDominant g] :
-    ∃ e : V ≅ normalizationIn (CommRingCat.ofHom (dominantFunctionFieldMap g)),
+    ∃ e : V ≅ normalizationIn g.functionFieldMap,
       e.hom ≫ fromNormalizationIn _ = g := by
   have hg : IsMaximallyDominating g := by
     refine ⟨fun η hη ↦ ?_⟩
@@ -190,7 +185,7 @@ theorem exists_iso_normalizationIn_connectedComponent [IsNoetherian W]
   have : Surjective (U.ι ≫ fromNormalizationIn φ) := ⟨fun w ↦ by
     obtain ⟨x, hx, rfl⟩ := hUW.ge (Set.mem_univ w)
     exact ⟨⟨x, hx⟩, rfl⟩⟩
-  obtain ⟨e, he⟩ := exists_iso_normalizationIn_dominantFunctionFieldMap
+  obtain ⟨e, he⟩ := exists_iso_normalizationIn_functionFieldMap
     (U.ι ≫ fromNormalizationIn φ)
   obtain ⟨θ, hθ⟩ := exists_iso_functionField φ hφ p U (hUp.ge mem_connectedComponent)
   refine exists_iso_of_comp_eq e he θ (specOfFunctionField_injective ?_)

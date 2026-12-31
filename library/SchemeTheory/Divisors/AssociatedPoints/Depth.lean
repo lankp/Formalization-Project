@@ -3,7 +3,7 @@ From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/AssociatedPoints/Depth.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
-this library needs.
+this library needs; proofs.
 -/
 module
 
@@ -101,6 +101,90 @@ private lemma isIso_stalkFunctor_map_iff_bijective_schemeStalkLinearMap {X : Sch
       Function.Bijective (schemeStalkLinearMap f x).toFun := by
   exact ConcreteCategory.isIso_iff_bijective _
 
+private theorem localized_section_map_bijective_of_stalk_map_bijective_aux1 {X : Scheme.{u}}
+    {F G : X.Modules} (f : F ⟶ G) {U : X.Opens} (hU : IsAffineOpen U) {x : X} (hx : x ∈ U) :
+    let p := (hU.primeIdealOf ⟨x, hx⟩).asIdeal
+    let R := Γ(X, U)
+    let M := Γ(F, U)
+    let N := Γ(G, U)
+    let _ : Module ↑R ↑(F.presheaf.stalk x) := sectionsStalkModule F hx
+    let _ : Module ↑R ↑(G.presheaf.stalk x) := sectionsStalkModule G hx
+    let gF := germₗ F hx
+    let gG := germₗ G hx
+    ∀ [IsLocalizedModule p.primeCompl gF] [IsLocalizedModule p.primeCompl gG],
+    let eF := IsLocalizedModule.linearEquiv p.primeCompl
+      (LocalizedModule.mkLinearMap p.primeCompl M) gF
+    let eG := IsLocalizedModule.linearEquiv p.primeCompl
+      (LocalizedModule.mkLinearMap p.primeCompl N) gG
+    let φ := affineSectionsMapLinear f U
+    let locf := LocalizedModule.map p.primeCompl φ
+    let locfR := locf.restrictScalars R
+    let stalkf : F.presheaf.stalk x →ₗ[R] G.presheaf.stalk x :=
+      { toFun := (schemeStalkLinearMap f x).toFun
+        map_add' := (schemeStalkLinearMap f x).map_add
+        map_smul' := by
+          intro r z
+          change (schemeStalkLinearMap f x).toFun ((X.presheaf.germ U x hx).hom r • z) =
+            (X.presheaf.germ U x hx).hom r • (schemeStalkLinearMap f x).toFun z
+          exact (schemeStalkLinearMap f x).map_smul ((X.presheaf.germ U x hx).hom r) z }
+    eG.toLinearMap ∘ₗ locfR = stalkf ∘ₗ eF.toLinearMap := by
+  intro p R M N _ _ gF gG _ _ eF eG φ locf locfR stalkf
+  refine IsLocalizedModule.ext p.primeCompl (LocalizedModule.mkLinearMap p.primeCompl M)
+    (map_unit := isUnit_smul_stalk G hU hx) ?_
+  ext m
+  change eG (locf ((LocalizedModule.mkLinearMap p.primeCompl M) m)) =
+    stalkf (eF ((LocalizedModule.mkLinearMap p.primeCompl M) m))
+  dsimp [eG, eF]
+  have hmap : locf ((LocalizedModule.mkLinearMap p.primeCompl M) m) =
+      (LocalizedModule.mkLinearMap p.primeCompl N) (φ.toFun m) :=
+    IsLocalizedModule.map_apply p.primeCompl
+      (LocalizedModule.mkLinearMap p.primeCompl M)
+      (LocalizedModule.mkLinearMap p.primeCompl N) φ m
+  rw [hmap, IsLocalizedModule.linearEquiv_apply, IsLocalizedModule.linearEquiv_apply]
+  exact germₗ_affineSectionsMapLinear f U m x hx
+
+private theorem localized_section_map_bijective_of_stalk_map_bijective_aux2 {X : Scheme.{u}}
+    {F G : X.Modules} {f : F ⟶ G} {U : X.Opens} (hU : IsAffineOpen U) {x : X} (hx : x ∈ U) :
+    let p := (hU.primeIdealOf ⟨x, hx⟩).asIdeal
+    let R := Γ(X, U)
+    let _ : Module ↑R ↑(F.presheaf.stalk x) := sectionsStalkModule F hx
+    let _ : Module ↑R ↑(G.presheaf.stalk x) := sectionsStalkModule G hx
+    let gF := germₗ F hx
+    let gG := germₗ G hx
+    ∀ [IsLocalizedModule p.primeCompl gF] [IsLocalizedModule p.primeCompl gG],
+    Function.Bijective
+        ⇑((LocalizedModule.map (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl)
+            (affineSectionsMapLinear f U)) ↔
+      Function.Bijective (schemeStalkLinearMap f x).toFun := by
+  intro p R _ _ gF gG _ _
+  let M := Γ(F, U)
+  let N := Γ(G, U)
+  let eF := IsLocalizedModule.linearEquiv p.primeCompl
+    (LocalizedModule.mkLinearMap p.primeCompl M) gF
+  let eG := IsLocalizedModule.linearEquiv p.primeCompl
+    (LocalizedModule.mkLinearMap p.primeCompl N) gG
+  let φ := affineSectionsMapLinear f U
+  let locf := LocalizedModule.map p.primeCompl φ
+  let locfR := locf.restrictScalars R
+  let stalkf : F.presheaf.stalk x →ₗ[R] G.presheaf.stalk x :=
+    { toFun := (schemeStalkLinearMap f x).toFun
+      map_add' := (schemeStalkLinearMap f x).map_add
+      map_smul' := by
+        intro r z
+        change (schemeStalkLinearMap f x).toFun ((X.presheaf.germ U x hx).hom r • z) =
+          (X.presheaf.germ U x hx).hom r • (schemeStalkLinearMap f x).toFun z
+        exact (schemeStalkLinearMap f x).map_smul ((X.presheaf.germ U x hx).hom r) z }
+  have hjk : eG.toLinearMap ∘ₗ locfR = stalkf ∘ₗ eF.toLinearMap :=
+    localized_section_map_bijective_of_stalk_map_bijective_aux1 f hU hx
+  have heq : (fun z => eG (locf (eF.symm z))) = (schemeStalkLinearMap f x).toFun := by
+    funext z
+    have hz := LinearMap.congr_fun hjk (eF.symm z)
+    change eG (locf (eF.symm z)) = (schemeStalkLinearMap f x).toFun (eF (eF.symm z)) at hz
+    simpa only [LinearEquiv.apply_symm_apply] using hz
+  rw [← heq]
+  exact (Function.Bijective.of_comp_iff' eG.bijective locf).symm.trans
+    ((Function.Bijective.of_comp_iff _ eF.symm.bijective).symm)
+
 /-- On an affine open, bijectivity of the localized map on sections at the prime of `x` is
 bijectivity of the map on stalks at `x`. -/
 private lemma localized_section_map_bijective_of_stalk_map_bijective {X : Scheme.{u}}
@@ -152,36 +236,32 @@ private lemma localized_section_map_bijective_of_stalk_map_bijective {X : Scheme
   let φ := affineSectionsMapLinear f U
   let locf := LocalizedModule.map p.primeCompl φ
   let locfR := locf.restrictScalars R
-  let stalkf : F.presheaf.stalk x →ₗ[R] G.presheaf.stalk x :=
-    { toFun := (schemeStalkLinearMap f x).toFun
-      map_add' := (schemeStalkLinearMap f x).map_add
-      map_smul' := by
-        intro r z
-        change (schemeStalkLinearMap f x).toFun ((X.presheaf.germ U x hx).hom r • z) =
-          (X.presheaf.germ U x hx).hom r • (schemeStalkLinearMap f x).toFun z
-        exact (schemeStalkLinearMap f x).map_smul ((X.presheaf.germ U x hx).hom r) z }
-  have hjk : eG.toLinearMap ∘ₗ locfR = stalkf ∘ₗ eF.toLinearMap := by
-    refine IsLocalizedModule.ext p.primeCompl (LocalizedModule.mkLinearMap p.primeCompl M)
-      (map_unit := isUnit_smul_stalk G hU hx) ?_
-    ext m
-    change eG (locf ((LocalizedModule.mkLinearMap p.primeCompl M) m)) =
-      stalkf (eF ((LocalizedModule.mkLinearMap p.primeCompl M) m))
-    dsimp [eG, eF]
-    have hmap : locf ((LocalizedModule.mkLinearMap p.primeCompl M) m) =
-        (LocalizedModule.mkLinearMap p.primeCompl N) (φ.toFun m) :=
-      IsLocalizedModule.map_apply p.primeCompl
-        (LocalizedModule.mkLinearMap p.primeCompl M)
-        (LocalizedModule.mkLinearMap p.primeCompl N) φ m
-    rw [hmap, IsLocalizedModule.linearEquiv_apply, IsLocalizedModule.linearEquiv_apply]
-    exact germₗ_affineSectionsMapLinear f U m x hx
-  have heq : (fun z => eG (locf (eF.symm z))) = (schemeStalkLinearMap f x).toFun := by
-    funext z
-    have hz := LinearMap.congr_fun hjk (eF.symm z)
-    change eG (locf (eF.symm z)) = (schemeStalkLinearMap f x).toFun (eF (eF.symm z)) at hz
-    simpa only [LinearEquiv.apply_symm_apply] using hz
-  rw [← heq]
-  exact (Function.Bijective.of_comp_iff' eG.bijective locf).symm.trans
-    ((Function.Bijective.of_comp_iff _ eF.symm.bijective).symm)
+  exact localized_section_map_bijective_of_stalk_map_bijective_aux2 hU hx
+
+/-- The depth of a localized module does not depend on the choice of the localization at a prime. -/
+private lemma depth_eq_depth_localizedModule {R T M N : Type u} [CommRing R] [CommRing T]
+    [Algebra R T] (p : Ideal R) [p.IsPrime] [IsLocalization.AtPrime T p] [IsLocalRing T]
+    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module T N] [IsScalarTower R T N]
+    (g : M →ₗ[R] N) [IsLocalizedModule p.primeCompl g] :
+    Module.depth T (IsLocalRing.maximalIdeal T) N =
+      Module.depth (Localization.AtPrime p) (IsLocalRing.maximalIdeal (Localization.AtPrime p))
+        (LocalizedModule p.primeCompl M) := by
+  let S := Localization.AtPrime p
+  let e : S ≃ₐ[R] T := IsLocalization.algEquiv p.primeCompl S T
+  let : Algebra S T := e.toAlgHom.toAlgebra
+  let : Module S N := Module.compHom N (algebraMap S T)
+  let : IsScalarTower S T N := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  have hcomp (r : R) : algebraMap S T (algebraMap R S r) = algebraMap R T r := e.commutes r
+  let : IsScalarTower R S T := IsScalarTower.of_algebraMap_eq fun r ↦ (hcomp r).symm
+  let : IsScalarTower R S N := IsScalarTower.of_algebraMap_smul fun r n ↦
+    (congrArg (· • n) (hcomp r)).trans (algebraMap_smul T r n)
+  have hmax : Ideal.map (algebraMap S T) (IsLocalRing.maximalIdeal S) =
+      IsLocalRing.maximalIdeal T := IsLocalRing.map_ringEquiv_maximalIdeal e.toRingEquiv
+  have hdepth := Module.depth_eq_depth_map_algebraMap e.surjective (IsLocalRing.maximalIdeal S) N
+  rw [hmax] at hdepth
+  exact hdepth.symm.trans (Module.depth_eq_depth_of_linearEquiv (IsLocalRing.maximalIdeal S)
+    ((IsLocalizedModule.linearEquiv p.primeCompl (LocalizedModule.mkLinearMap p.primeCompl M)
+      g).extendScalarsOfIsLocalization p.primeCompl S)).symm
 
 /-- On an affine open, depth at least two of the stalk at `x` is depth at least two of the
 localization of the module of sections at the prime of `x`. -/
@@ -199,50 +279,52 @@ private lemma affine_depth_two_iff_localized {X : Scheme.{u}} [IsLocallyNoetheri
         (IsLocalRing.maximalIdeal
           (Localization.AtPrime (hU.primeIdealOf ⟨x, hx⟩).asIdeal))
         (LocalizedModule (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl Γ(F, U)) := by
-  let p := (hU.primeIdealOf ⟨x, hx⟩).asIdeal
-  let R := Γ(X, U)
-  let M := Γ(F, U)
-  let T := X.presheaf.stalk x
-  let N := F.presheaf.stalk x
-  let S := Localization.AtPrime p
-  let : Module T N :=
+  let : Module (X.presheaf.stalk x) (F.presheaf.stalk x) :=
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
       (R := X.presheaf) F.val x
-  let : Module R N := sectionsStalkModule F hx
-  let : Algebra R T := (X.presheaf.germ U x hx).hom.toAlgebra
-  let : IsScalarTower R T N := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  let : IsLocalization.AtPrime T p := hU.isLocalization_stalk ⟨x, hx⟩
-  let : IsLocalRing T := IsLocalization.AtPrime.isLocalRing T p
-  let e : S ≃ₐ[R] T := IsLocalization.algEquiv p.primeCompl S T
-  let : Algebra S T := e.toAlgHom.toAlgebra
-  let : Module S N := Module.compHom N (algebraMap S T)
-  let : IsScalarTower S T N := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have hcomp (r : R) : algebraMap S T (algebraMap R S r) = algebraMap R T r := e.commutes r
-  let : IsScalarTower R S T := IsScalarTower.of_algebraMap_smul fun r t => by
-    change algebraMap S T (algebraMap R S r) * t = algebraMap R T r * t
-    rw [hcomp]
-  let : IsScalarTower R S N := IsScalarTower.of_algebraMap_smul fun r n => by
-    change algebraMap S T (algebraMap R S r) • n = algebraMap R T r • n
-    rw [hcomp]
-  have hlocM : IsLocalizedModule p.primeCompl (germₗ F hx) :=
-    isLocalizedModule_germₗ F hU hx
-  let eM : LocalizedModule p.primeCompl M ≃ₗ[R] N :=
-    IsLocalizedModule.linearEquiv p.primeCompl (LocalizedModule.mkLinearMap p.primeCompl M)
-      (germₗ F hx)
-  let eM' : LocalizedModule p.primeCompl M ≃ₗ[S] N :=
-    eM.extendScalarsOfIsLocalization p.primeCompl S
-  have hdepthM : Module.depth S (IsLocalRing.maximalIdeal S)
-      (LocalizedModule p.primeCompl M) = Module.depth S (IsLocalRing.maximalIdeal S) N :=
-    Module.depth_eq_depth_of_linearEquiv (IsLocalRing.maximalIdeal S) eM'
-  have hmax : Ideal.map (algebraMap S T) (IsLocalRing.maximalIdeal S) =
-      IsLocalRing.maximalIdeal T :=
-    IsLocalRing.map_ringEquiv_maximalIdeal e.toRingEquiv
-  have hdepthST := Module.depth_eq_depth_map_algebraMap e.surjective
-    (IsLocalRing.maximalIdeal S) N
-  rw [hmax] at hdepthST
-  change (2 : ℕ∞) ≤ Module.depth T (IsLocalRing.maximalIdeal T) N ↔
-    (2 : ℕ∞) ≤ Module.depth S (IsLocalRing.maximalIdeal S) (LocalizedModule p.primeCompl M)
-  rw [← hdepthST, ← hdepthM]
+  let : Module Γ(X, U) (F.presheaf.stalk x) := sectionsStalkModule F hx
+  let : Algebra Γ(X, U) (X.presheaf.stalk x) := (X.presheaf.germ U x hx).hom.toAlgebra
+  let : IsScalarTower Γ(X, U) (X.presheaf.stalk x) (F.presheaf.stalk x) :=
+    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  let : IsLocalization.AtPrime (X.presheaf.stalk x) (hU.primeIdealOf ⟨x, hx⟩).asIdeal :=
+    hU.isLocalization_stalk ⟨x, hx⟩
+  let := isLocalizedModule_germₗ F hU hx
+  exact iff_of_eq (congrArg ((2 : ℕ∞) ≤ ·)
+    (depth_eq_depth_localizedModule (N := F.presheaf.stalk x)
+      (hU.primeIdealOf ⟨x, hx⟩).asIdeal (germₗ F hx)))
+
+private theorem bijective_localized_or_depth_two_of_affine_aux {X : Scheme.{u}}
+    [IsLocallyNoetherian X] {F G : X.Modules} [SheafOfModules.IsQuasicoherent F]
+    [SheafOfModules.IsQuasicoherent G] {f : F ⟶ G} {U : X.Opens} (hU : IsAffineOpen U)
+    {q : Ideal Γ(X, U)} [hq : q.IsPrime] [IsNoetherianRing ↑Γ(X, U)] {y : ↥X} (hyU : y ∈ U)
+    (hprimeEq : (⟨(hU.primeIdealOf ⟨y, hyU⟩).asIdeal, inferInstance⟩ :
+      {I : Ideal Γ(X, U) // I.IsPrime}) = ⟨q, hq⟩) (hdepth : 2 ≤
+      Module.depth (↑(X.presheaf.stalk y)) (IsLocalRing.maximalIdeal ↑(X.presheaf.stalk y))
+        ↑(TopCat.Presheaf.stalk F.val.presheaf y))
+    (hnotassoc : y ∉ DCAG.Divisors.associatedPoints G) :
+    let qs : PrimeSpectrum Γ(X, U) := ⟨q, hq⟩
+    hU.primeIdealOf ⟨y, hyU⟩ = qs →
+    Function.Bijective ⇑((LocalizedModule.map q.primeCompl) (affineSectionsMapLinear f U)) ∨
+      2 ≤
+          Module.depth (Localization.AtPrime q)
+            (IsLocalRing.maximalIdeal (Localization.AtPrime q))
+            (LocalizedModule q.primeCompl ↑Γ(F, U)) ∧
+        q ∉ associatedPrimes ↑Γ(X, U) ↑Γ(G, U) := by
+  intro qs hyq
+  right
+  have hdepth' := (affine_depth_two_iff_localized F U hU y hyU).1 hdepth
+  let depthAt : {I : Ideal Γ(X, U) // I.IsPrime} → Prop := fun I => by
+    let : I.1.IsPrime := I.2
+    exact (2 : ℕ∞) ≤ Module.depth (Localization.AtPrime I.1)
+      (IsLocalRing.maximalIdeal (Localization.AtPrime I.1))
+      (LocalizedModule I.1.primeCompl Γ(F, U))
+  have hdepthSub : depthAt ⟨(hU.primeIdealOf ⟨y, hyU⟩).asIdeal, inferInstance⟩ := hdepth'
+  refine ⟨(congrArg depthAt hprimeEq).mp hdepthSub, fun hmem => ?_⟩
+  have hmem' : (hU.primeIdealOf ⟨y, hyU⟩).asIdeal ∈ associatedPrimes Γ(X, U) Γ(G, U) := by
+    simpa [hyq] using hmem
+  exact hnotassoc
+    ((isAssociatedPrime_sections_iff_isAssociatedPoint_of_isLocallyNoetherian
+      G U hU hyU).mp ((isAssociatedPrimeStacks_iff_mem_associatedPrimes _).2 hmem'))
 
 /-- On an affine open `U`, the hypothesis of
 `AlgebraicGeometry.isIso_of_stalk_isIso_or_depth_two_and_not_associated` gives, at every prime of
@@ -293,20 +375,7 @@ private lemma bijective_localized_or_depth_two_of_affine {X : Scheme.{u}}
     rw [← hprimeComplEq]
     exact (localized_section_map_bijective_of_stalk_map_bijective f U hU y hyU).2
       ((isIso_stalkFunctor_map_iff_bijective_schemeStalkLinearMap f y).1 hIso)
-  · right
-    have hdepth' := (affine_depth_two_iff_localized F U hU y hyU).1 hdepth
-    let depthAt : {I : Ideal Γ(X, U) // I.IsPrime} → Prop := fun I => by
-      let : I.1.IsPrime := I.2
-      exact (2 : ℕ∞) ≤ Module.depth (Localization.AtPrime I.1)
-        (IsLocalRing.maximalIdeal (Localization.AtPrime I.1))
-        (LocalizedModule I.1.primeCompl Γ(F, U))
-    have hdepthSub : depthAt ⟨(hU.primeIdealOf ⟨y, hyU⟩).asIdeal, inferInstance⟩ := hdepth'
-    refine ⟨(congrArg depthAt hprimeEq).mp hdepthSub, fun hmem => ?_⟩
-    have hmem' : (hU.primeIdealOf ⟨y, hyU⟩).asIdeal ∈ associatedPrimes Γ(X, U) Γ(G, U) := by
-      simpa [hyq] using hmem
-    exact hnotassoc
-      ((isAssociatedPrime_sections_iff_isAssociatedPoint_of_isLocallyNoetherian
-        G U hU hyU).mp ((isAssociatedPrimeStacks_iff_mem_associatedPrimes _).2 hmem'))
+  · exact bijective_localized_or_depth_two_of_affine_aux hU hyU hprimeEq hdepth hnotassoc hyq
 
 /-- A map of `𝒪_X`-modules whose maps on stalks are all bijective is an isomorphism. -/
 private theorem isIso_of_bijective_schemeStalkLinearMap {X : Scheme.{u}} {F G : X.Modules}

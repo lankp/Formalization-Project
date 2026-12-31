@@ -74,7 +74,7 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
 #print axioms DCAG.RelativelyQuasiPerfect.boxObj
 #print axioms DCAG.RelativelyQuasiPerfect.perf_boxObj
 #print axioms DCAG.RelativelyQuasiPerfect.isQcqs_fst
-#print axioms DCAG.RelativelyQuasiPerfect.pullback_isQcqs
+#print axioms DCAG.RelativelyQuasiPerfect.isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_pullback
 #print axioms DCAG.RelativelyQuasiPerfect.perf_boxObj_and_isCompactObject
 #print axioms DCAG.RelativelyQuasiPerfect.leftUnitIso
 #print axioms DCAG.RelativelyQuasiPerfect.subsingleton_hom_of_isZero_push_sheafHom
@@ -90,7 +90,7 @@ only `propext`, `Classical.choice` and `Quot.sound`.  It needs the full AxiomMat
 #print axioms DCAG.RelativelyQuasiPerfect.conservative_of_isZero_of_orthogonal_box
 #print axioms DCAG.RelativelyQuasiPerfect.isZero_of_orthogonal_box_unit_iff
 #print axioms DCAG.RelativelyQuasiPerfect.exists_isCompactGeneratorQc
-#print axioms DCAG.Perfectness.homology_isZero_below_of_isPerfect
+#print axioms DCAG.Perfectness.exists_forall_isZero_homology_of_isPerfect
 #print axioms DCAG.Perfectness.isUnit_representedAffineCommRingCatHom_openSubHom
 #print axioms DCAG.Perfectness.isAffineHom_representative
 #print axioms DerivedCategory.exists_iso_biproduct_single_sigma_of_isField
@@ -334,7 +334,7 @@ open DCAG.BaseChange in
 #print axioms DCAG.Openness.isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd
 #print axioms DCAG.Openness.fullyFaithfulOn_conj
 #print axioms DCAG.Openness.isEquivalenceOn_conj
-#print axioms DCAG.Openness.fFOrEquivOn_conj
+#print axioms DCAG.Openness.ffOrEquivOn_conj
 #print axioms DCAG.Openness.pullEquivalence
 #print axioms DCAG.Openness.pushIsoPull
 #print axioms DCAG.Openness.pullInvPullIso
@@ -345,17 +345,17 @@ open DCAG.BaseChange in
 #print axioms DCAG.Openness.dbCoh_pull_iso
 #print axioms DCAG.Openness.pullTensorFlipIso
 #print axioms DCAG.Openness.spanTransformIso
-#print axioms DCAG.Openness.fFOrEquivOn_spanTransform_of_iso
-#print axioms DCAG.Openness.fFOrEquivOn_spanTransform_iff
+#print axioms DCAG.Openness.ffOrEquivOn_spanTransform_of_iso
+#print axioms DCAG.Openness.ffOrEquivOn_spanTransform_iff
 #print axioms DCAG.Openness.cubeIso
 #print axioms DCAG.Openness.cubeIso_hom_fst
 #print axioms DCAG.Openness.cubeIso_hom_snd
 #print axioms DCAG.Openness.cubeMap_comp
 #print axioms DCAG.Openness.baseChangeKernelCompIso
-#print axioms DCAG.Openness.fFOrEquivOn_fibreTransform_comp_iff
-#print axioms DCAG.Openness.fFOrEquivOn_dqc_fibreTransform_comp_iff
-#print axioms DCAG.Openness.fFOrEquivOn_dbCoh_fibreTransform_comp_iff
-#print axioms DCAG.Openness.fFOrEquivOn_fibreTransform_congr
+#print axioms DCAG.Openness.ffOrEquivOn_fibreTransform_comp_iff
+#print axioms DCAG.Openness.ffOrEquivOn_dqc_fibreTransform_comp_iff
+#print axioms DCAG.Openness.ffOrEquivOn_dbCoh_fibreTransform_comp_iff
+#print axioms DCAG.Openness.ffOrEquivOn_fibreTransform_congr
 #print axioms DCAG.Openness.isRelPerfOver_baseChangeKernel_congr
 #print axioms DCAG.Openness.isRelativelyPerfect_pull_of_isoSquare
 #print axioms DCAG.Openness.isRelPerfOverFst_baseChangeKernel_comp_iff
@@ -368,7 +368,7 @@ open DCAG.BaseChange in
 #print axioms DCAG.Openness.nonempty_fibreTransform_adjunction_symm
 #print axioms DCAG.Openness.isRelPerfOverSnd_symm_rightAdjointKernel
 #print axioms DCAG.Openness.isEquivalenceOn_fibreTransform_of_point_eq
-#print axioms DCAG.Openness.fFOrEquivOn_fibreTransform_of_point_eq
+#print axioms DCAG.Openness.ffOrEquivOn_fibreTransform_of_point_eq
 #print axioms DCAG.Openness.fFOrEquivOn_fibreTransform_iff_of_point_eq
 #print axioms DCAG.Openness.point_ofHom_comp
 #print axioms DCAG.Openness.mem_locus_baseChangeKernel_iff
@@ -378,8 +378,8 @@ open DCAG.BaseChange in
 #print axioms DCAG.Openness.ffLocus
 #print axioms DCAG.Openness.ffLocus_false
 #print axioms DCAG.Openness.ffLocus_true
-#print axioms DCAG.Openness.fibreTransform_dqc_of_dbCoh
-#print axioms DCAG.Openness.fibreTransform_dbCoh_of_dqc
+#print axioms DCAG.Openness.ffOrEquivOn_dqc_fibreTransform_of_dbCoh
+#print axioms DCAG.Openness.ffOrEquivOn_dbCoh_fibreTransform_of_dqc
 #print axioms DCAG.Openness.ffLocus_eq_univ_iff
 #print axioms DCAG.Openness.fFOrEquivOn_dbCoh_baseChange_and_surjective_descent
 #print axioms DCAG.Openness.derivedCategoryBMinus_totalRightDerived_modulePushforward
@@ -477,7 +477,7 @@ open DCAG.BaseChange in
 #print axioms DCAG.RelativelyQuasiPerfect.isCompactAb_iff_perf
 #print axioms
   DCAG.RelativelyQuasiPerfect.isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom
-#print axioms DCAG.RelativelyQuasiPerfect.rhomUpper_isTriangulated
+#print axioms DCAG.RelativelyQuasiPerfect.isTriangulated_rhomUpper
 #print axioms DCAG.RelativelyQuasiPerfect.isIso_tensorComparisonQcNatTrans_of_generator
 #print axioms
     DCAG.RelativelyQuasiPerfect.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom
@@ -605,16 +605,16 @@ open DCAG.BaseChange in
 #print axioms DCAG.Equivalence.isCompactAb_and_isZeroDetecting
 #print axioms DCAG.Equivalence.exists_compactGenerator
 #print axioms DCAG.Equivalence.transformDqcIso
-#print axioms DCAG.Equivalence.transform_isCompactAb
-#print axioms DCAG.Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf_generator
-#print axioms DCAG.Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf_core
+#print axioms DCAG.Equivalence.isCompactAb_transform
+#print axioms DCAG.Equivalence.ffOrEquivOn_dqc_dbCoh_perf_generator_tfae
+#print axioms DCAG.Equivalence.ffOrEquivOn_dqc_dbCoh_perf_core_tfae
 #print axioms DCAG.Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf
 #print axioms DCAG.Equivalence.isEquivalence_iff_isEquivalenceOn_compactObjectProperty
 #print axioms DCAG.Equivalence.fullyFaithful_iff_and_isEquivalence_iff_generator
 #print axioms DCAG.Equivalence.app_comp_map_eq
 #print axioms DCAG.Equivalence.bijective_map_of_mates
 #print axioms DCAG.Equivalence.isIso_mateEquiv_symm_of_isIso
-#print axioms DCAG.Equivalence.essImage_isStableUnderShift
+#print axioms DCAG.Equivalence.isStableUnderShift_essImage
 #print axioms DCAG.Equivalence.isZero_of_forall_essImage
 #print axioms DCAG.Equivalence.fullyFaithful_of_mates
 #print axioms DCAG.Equivalence.isEquivalence_of_mates
@@ -623,8 +623,8 @@ open DCAG.BaseChange in
 #print axioms DCAG.Equivalence.isIso_mateEquiv_symm_alphaQc
 #print axioms DCAG.Equivalence.isFlat_setupCube_f'₁
 #print axioms DCAG.Equivalence.isFlat_setupCube_f'₂
-#print axioms DCAG.Equivalence.ascent_dqc
-#print axioms DCAG.Equivalence.ascent_dbCoh_quasiAffine_core
+#print axioms DCAG.Equivalence.fullyFaithfulOn_and_isEquivalenceOn_dqc_fibreTransform_of_isQuasiAffineHom
+#print axioms DCAG.Equivalence.fullyFaithfulOn_and_isEquivalenceOn_dbCoh_fibreTransform_of_isQuasiAffineHom
 #print axioms DCAG.Equivalence.ascent_dbCoh_quasiAffine
 #print axioms DCAG.Equivalence.phiQcIso
 #print axioms DCAG.Equivalence.phiTQcIso
@@ -635,17 +635,17 @@ open DCAG.BaseChange in
 #print axioms DCAG.Equivalence.baseChangeDescentAdj
 #print axioms DCAG.Equivalence.fibreTransformDqcIso
 #print axioms DCAG.Equivalence.eq_ff_descent
-#print axioms DCAG.Equivalence.descent_dqc
-#print axioms DCAG.Equivalence.descent_dbCoh_quasiAffine_faithfullyFlat_core
+#print axioms DCAG.Equivalence.fullyFaithfulOn_and_isEquivalenceOn_dqc_of_fibreTransform
+#print axioms DCAG.Equivalence.fullyFaithfulOn_and_isEquivalenceOn_dbCoh_of_fibreTransform_of_isFlatHom
 #print axioms
   DCAG.Equivalence.descent_dbCoh_quasiAffine_faithfullyFlat
 #print axioms
   DCAG.Equivalence.fFOrEquivOn_dbCoh_iff_forall_quasiAffine
 #print axioms DCAG.Equivalence.fullyFaithfulOn_of_isIso_unit_app
 #print axioms DCAG.Equivalence.isIso_of_isIso_pull_closedPt
-#print axioms DCAG.Equivalence.descent_dbCoh_closedFibres_core
+#print axioms DCAG.Equivalence.fullyFaithfulOn_and_isEquivalenceOn_dbCoh_of_forall_closedFibre
 #print axioms DCAG.Equivalence.descent_dbCoh_closedFibres
-#print axioms DCAG.Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf_representative
+#print axioms DCAG.Equivalence.ffOrEquivOn_dqc_dbCoh_perf_representative_tfae
 #print axioms DCAG.Equivalence.tfae_descentAscent
 #print axioms DCAG.Equivalence.tfae_descentAscent_closedFibres
 #print axioms DCAG.BaseChange.pullMonoidal_μ
@@ -711,10 +711,10 @@ open DCAG.BaseChange in
 #print axioms DCAG.IntegralTransform.IsInducedByKernelMorphism
 #print axioms DCAG.IntegralTransform.spanTransformIsoComp
 #print axioms DCAG.IntegralTransform.instCommShiftSpanTransform
-#print axioms DCAG.IntegralTransform.spanTransformIsoComp_hom_commShift
+#print axioms DCAG.IntegralTransform.instCommShiftSpanTransformIsoCompHom
 #print axioms DCAG.IntegralTransform.instCommShiftTransformOver
-#print axioms DCAG.IntegralTransform.spanTransformMap_commShift
-#print axioms DCAG.IntegralTransform.transformOverMap_commShift
+#print axioms DCAG.IntegralTransform.instCommShiftSpanTransformMap
+#print axioms DCAG.IntegralTransform.instCommShiftTransformOverMap
 #print axioms DCAG.IntegralTransform.instCommShiftTransformOverQc
 #print axioms DCAG.IntegralTransform.transformOverMapQc
 #print axioms DCAG.IntegralTransform.transformOverMapQc_app_hom
@@ -744,8 +744,8 @@ open DCAG.BaseChange in
 #print axioms DCAG.AlgebraicSpace.Affine.mem_supportOfSheaf_associated_iff
 #print axioms DCAG.AlgebraicSpace.Affine.cohomologySupportedOn_iff
 #print axioms DCAG.AlgebraicSpace.Affine.dqcSupported_eq_map
-#print axioms DCAG.AlgebraicSpace.isTriangulated_dqcSupported
-#print axioms DCAG.AlgebraicSpace.Affine.isTriangulated_dqcSupported
+#print axioms DCAG.AlgebraicSpace.instIsTriangulatedDqcSupported
+#print axioms DCAG.AlgebraicSpace.Affine.instIsTriangulatedDqcSupported
 #print axioms DCAG.AlgebraicSpace.Affine.supportedComparison
 #print axioms DCAG.AlgebraicSpace.Affine.isEquivalence_supportedComparison
 #print axioms DCAG.WeakApproximability.small_nonzero
@@ -802,7 +802,7 @@ open DCAG.BaseChange in
     DCAG.AlgebraicSpace.isPerfect_quasiCoherentSupportedEquivalence_functor_obj_iff
 #print axioms
     DCAG.AlgebraicSpace.isCompactObject_quasiCoherentSupportedEquivalence_functor_obj_iff
-#print axioms DCAG.AlgebraicSpace.isTriangulated_quasiCoherentSupportedEquivalence
+#print axioms DCAG.AlgebraicSpace.instIsTriangulatedQuasiCoherentSupportedEquivalence
 #print axioms
     DCAG.AlgebraicSpace.isZeroDetecting_quasiCoherentSupportedEquivalence_functor_obj_iff
 open DCAG.AlgebraicSpace in
@@ -811,9 +811,9 @@ open DCAG.AlgebraicSpace in
 #print axioms DCAG.AlgebraicSpace.derivedQuasiCoherent_compactlyGenerated
 #print axioms DCAG.BaseChange.tensorPullPushData
 #print axioms DCAG.BaseChange.theta_app_eq_baseChangeMap
-#print axioms DCAG.BaseChange.flatBaseChangeRightQc_of_isFlat
+#print axioms DCAG.BaseChange.isIso_theta_app_sq₂_of_isFlat
 #print axioms DCAG.BaseChange.projMap_app_eq
-#print axioms DCAG.BaseChange.projectionFormulaQc_of
+#print axioms DCAG.BaseChange.isIso_projMap_app_of_isQuasiCompact
 #print axioms DCAG.BaseChange.isIso_alpha_app_of_flatBaseChangeRightQc
 #print axioms DCAG.BaseChange.isIso_alpha_app_of_isFlat
 #print axioms DCAG.BaseChange.isIso_beta_app_of_projectionFormulaQc
@@ -847,7 +847,7 @@ open DCAG.AlgebraicSpace in
 #print axioms DCAG.WeakApproximability.forall_homology_truncLE_truncGE
 #print axioms DCAG.WeakApproximability.supportOfSheaf_subset_of_isZero
 #print axioms DCAG.WeakApproximability.supportOfSheaf_subset_of_iso
-#print axioms DCAG.WeakApproximability.hasInducedTStructure_qcohDerived
+#print axioms DCAG.WeakApproximability.instHasInducedTStructureQcohDerived
 #print axioms DCAG.WeakApproximability.standardTStructureQc
 #print axioms DCAG.WeakApproximability.hasInducedTStructure_quasicoherentDerivedSupportedOn
 #print axioms DCAG.WeakApproximability.standardTStructure
@@ -912,7 +912,7 @@ open DCAG.AlgebraicSpace in
 #print axioms DCAG.AlgebraicSpace.sheafHomObj_mem_Dqc_of_isPseudoCoherent
 #print axioms AlgebraicGeometry.Space.exists_isLE_of_isPseudoCoherent
 #print axioms AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedSheafHom_of_isPseudoCoherent
-#print axioms DCAG.AlgebraicSpace.sheafHomObj_mem_Dqc_of_perfect
+#print axioms DCAG.AlgebraicSpace.dqc_sheafHomObj_of_perf
 #print axioms DCAG.AlgebraicSpace.sheafHomIsoTensorDualRight
 #print axioms DCAG.AlgebraicSpace.tensorBraiding
 #print axioms DCAG.AlgebraicSpace.tensorAssoc
@@ -943,13 +943,13 @@ open DCAG.AlgebraicSpace in
 #print axioms DCAG.RelativelyQuasiPerfect.pushQcQcHomUpperTimesIso
 #print axioms DCAG.RelativelyQuasiPerfect.pushQcQcHomUpperTimesIsoApp
 #print axioms DCAG.RelativelyQuasiPerfect.isQuasiPerfect_tensorObj_of_perf
-#print axioms DCAG.RelativelyQuasiPerfect.upperTimes_isGE
+#print axioms DCAG.RelativelyQuasiPerfect.exists_forall_isGE_upperTimes
 #print axioms DCAG.RelativelyQuasiPerfect.homEquivShift
 #print axioms DCAG.RelativelyQuasiPerfect.dplusQc_sheafHomObj_of_isPseudoCoherent
 #print axioms DCAG.RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE
 #print axioms DCAG.RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_structureQcObj
 #print axioms DCAG.IntegralTransform.tensorLeftUnitor
-#print axioms DCAG.IntegralTransform.Dqc_structureObj
+#print axioms DCAG.IntegralTransform.dqc_structureObj
 #print axioms DCAG.IntegralTransform.projNatRight
 #print axioms DCAG.IntegralTransform.isPullback_triple
 #print axioms DCAG.IntegralTransform.isQuasiCompact_diagonal
@@ -1013,17 +1013,17 @@ open DCAG.AlgebraicSpace in
 #print axioms DCAG.Mates.Delta.commShift_compTwoIso
 #print axioms DCAG.Mates.Delta.commShift_compIso
 #print axioms DCAG.Mates.Delta.commShift_canonical_iso
-#print axioms DCAG.Mates.delta_pullComp
-#print axioms DCAG.Mates.delta_pullId
-#print axioms DCAG.Mates.delta_pushComp
-#print axioms DCAG.Mates.delta_pushId
+#print axioms DCAG.Mates.commShift_pullComp
+#print axioms DCAG.Mates.commShift_pullId
+#print axioms DCAG.Mates.commShift_pushComp
+#print axioms DCAG.Mates.commShift_pushId
 #print axioms DCAG.Mates.DeltaRes.pullComp
 #print axioms DCAG.Mates.DeltaRes.pullId
 #print axioms DCAG.Mates.DeltaRes.adj
 #print axioms DCAG.Mates.DeltaRes.pushComp
 #print axioms DCAG.Mates.DeltaRes.pushId
-#print axioms DCAG.Mates.DeltaRes.pull_isTriangulated
-#print axioms DCAG.Mates.DeltaRes.push_isTriangulated
+#print axioms DCAG.Mates.DeltaRes.isTriangulated_pull
+#print axioms DCAG.Mates.DeltaRes.isTriangulated_push
 #print axioms DCAG.Mates.dqcRestriction_pull_isTriangulated
 #print axioms DCAG.Mates.dqcRestriction_push_isTriangulated
 #print axioms DCAG.Mates.dqcRestriction_adj_commShift
@@ -1050,7 +1050,7 @@ open DCAG.AlgebraicSpace in
 #print axioms DCAG.Mates.isMonoidal_pullId_qc
 #print axioms DCAG.Mates.isMonoidal_pushId_qc
 #print axioms DCAG.Mates.isMonoidal_pushComp_qc
-#print axioms DCAG.Mates.dqcPullPushData_isMonoidal
+#print axioms DCAG.Mates.isMonoidal_dqcPullPushData
 #print axioms DCAG.Mates.pullMonoidal
 #print axioms DCAG.Mates.pullQcMonoidal
 #print axioms DCAG.BaseChange.isMonoidal_smallEtaleDerivedModulePullbackCompIso_hom
@@ -1171,7 +1171,7 @@ open DCAG.AlgebraicSpace in
 #print axioms DCAG.CompleteIntersection.productIntegralTransform_map_diagonalExt
 #print axioms DCAG.CompleteIntersection.diagonalKernelTransformInv_app
 #print axioms DCAG.CompleteIntersection.productKernelTransform_map_productDiagonalMorphism
-#print axioms DCAG.CompleteIntersection.isIso_diagonalKernelTransformHom_app
+#print axioms DCAG.CompleteIntersection.instIsIsoDiagonalKernelTransformHomApp
 #print axioms DCAG.CompleteIntersection.instCommShiftGeometricDiagonalIsoHom
 #print axioms DCAG.CompleteIntersection.productKernelTransform_map_diagonalExt
 
@@ -1268,14 +1268,14 @@ open DCAG.AlgebraicSpace in
 -- `D^b_coh` of a scheme and of the space it represents
 -- (`AlgebraicSpace/DerivedCategoriesOfSpaces/BoundedCoherentScheme.lean`)
 #print axioms DCAG.AlgebraicSpace.dbCoh_schemeAssociated_obj_iff
-#print axioms DCAG.AlgebraicSpace.isEquivalence_boundedCoherentAssociated
+#print axioms DCAG.AlgebraicSpace.instIsEquivalenceBoundedCoherentAssociated
 #print axioms DCAG.AlgebraicSpace.isEquivalenceOn_schemeAssociated
-#print axioms DCAG.AlgebraicSpace.isTriangulated_boundedCoherentAssociated
+#print axioms DCAG.AlgebraicSpace.instIsTriangulatedBoundedCoherentAssociated
 #print axioms DCAG.AlgebraicSpace.linear_schemeAssociated
 #print axioms DCAG.AlgebraicSpace.linear_boundedCoherentAssociated
 -- Transforms between spaces represented by schemes
 -- (`FourierMukaiTheory/IntegralTransform/SchemeTransform.lean`)
-#print axioms DCAG.IntegralTransform.isTriangulated_spanTransform
+#print axioms DCAG.IntegralTransform.instIsTriangulatedSpanTransform
 #print axioms DCAG.IntegralTransform.exists_linear_equivalence_boundedCoherentDerived
 -- Spaces represented by schemes
 -- (`FourierMukaiTheory/IntegralTransform/SchemeTransform.lean`)
@@ -1297,7 +1297,7 @@ open DCAG.AlgebraicSpace in
 -- The shifts of the derived pushforward, and the Noetherian schemes of the site
 -- (`AlgebraicSpace/DerivedCategoriesOfSpaces/PushforwardShift.lean`,
 -- `PropertiesOfAlgebraicSpaces/Noetherian.lean`)
-#print axioms DCAG.AlgebraicSpace.push_isTriangulated
+#print axioms DCAG.AlgebraicSpace.instIsTriangulatedPush
 
 -- Étale charts at points and derived fibres along maps to fields
 -- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/EtaleChartsAtPoints.lean`,

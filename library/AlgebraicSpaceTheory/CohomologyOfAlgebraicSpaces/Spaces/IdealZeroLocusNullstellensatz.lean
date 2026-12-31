@@ -23,7 +23,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartIdeal
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianSpaces
 public import Preliminaries.DividedPowerAlgebra.Crystalline.BigSite.TrivialDividedPowers
 public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
 public import SchemeTheory.Descent.LocalOnTarget.Unramified
 public import SchemeTheory.MorphismsOfSchemes.Unramified.Diagonal

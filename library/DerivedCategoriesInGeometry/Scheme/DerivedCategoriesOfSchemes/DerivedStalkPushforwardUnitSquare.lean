@@ -27,8 +27,7 @@ unconditionally.
 
 Underived the square is one application of `CategoryTheory.unit_mateEquiv`:
 `DCAG.ModuleSkyscraper.pushStalkMap` is *defined* as the mate of
-`DCAG.ModuleSkyscraper.pullbackStalkIso`, which is
-`AlgebraicGeometry.map_unit_comp_restrictScalarsStalkPushforwardMap`.  Derived, the two
+`DCAG.ModuleSkyscraper.pullbackStalkIso`.  Derived, the two
 comparisons are built independently, and the square has to be transported down to that underived
 identity across four passages, each a naturality step followed by an inverse which exists
 because the complex is K-flat:
@@ -51,19 +50,10 @@ because the complex is K-flat:
   along the germ map of the stalk of the unit followed by the germ map, then the counit of
   `ModuleCat.extendRestrictScalarsAdj` and the stalk formula read backwards, is the identity.
 * `AlgebraicGeometry.mapHC_degreewise_glue`: the same, degreewise on cochain complexes.
-* `AlgebraicGeometry.unit_comp_derivedPushforwardIsoMapDerivedCategory_of_kFlat`: **the
-  `Q`/`Qh` passage for the unit of `Li^* ⊣ Ri_*`.**  On a K-flat complex the unit at
-  `DerivedCategory.Q.obj P`, followed by the derived pullback comparison and the two
-  factorizations of the derived pushforward, is `DerivedCategory.Q` of the degreewise unit.
-* `AlgebraicGeometry.derivedStalk_unit_comp_derivedStalkPushforward`: the same with the derived
-  stalk at `i z` applied, read down to `DerivedCategory.Q` of the degreewise mate datum.
 * `AlgebraicGeometry.derivedStalkPushforwardUnitSquareAt_Q_of_kFlat`: **the unit square at
   `DerivedCategory.Q` of a K-flat complex.**
 * `AlgebraicGeometry.derivedStalkPushforwardUnitSquareAt_all`: **the unit square at every object
   of `D(𝒪_X)`**, by `AlgebraicGeometry.derivedStalkPushforwardUnitSquare_of_kFlat`.
-* `AlgebraicGeometry.derivedStalkDerivedPushforwardIso_eq_mate` and
-  `AlgebraicGeometry.extendScalars_map_derivedStalkPushforward_comp_counit'`: the mate
-  identification and its counit half, now unconditional.
 
 ## Implementation notes
 
@@ -464,14 +454,12 @@ theorem derivedStalkPushforwardUnitSquareAt_Q_of_kFlat
   have : IsIso ((derivedStalkFunctor z).map (pullbackComparisonOnComplex i P)) :=
     ((derivedStalkFunctor z).mapIso
       (@asIso _ _ _ _ _ (isIso_pullbackComparisonOnComplex_of_kFlat i P hP))).isIso_hom
-  have g₂ : IsIso ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z
-      z).mapDerivedCategoryFactors.hom.app
-        (((Scheme.Modules.pullback i).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) :=
+  have g₂ : IsIso ((DCAG.ModuleSkyscraper.modulesStalkFunctor Z z).mapDerivedCategoryFactors.hom.app
+      (((Scheme.Modules.pullback i).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) :=
     inferInstance
   have g₃ : IsIso (DerivedCategory.Q.map
       ((NatIso.mapHomologicalComplex (DCAG.ModuleSkyscraper.pullbackStalkIso i z).symm
-        (ComplexShape.up ℤ)).hom.app P)) :=
-    inferInstance
+        (ComplexShape.up ℤ)).hom.app P)) := inferInstance
   have hmain := DCAG.DerivedStalkUnitSquareChase.counitChase
     ((derivedStalkGermAdjunction i z).counit.naturality
       ((derivedStalkFunctor z).map (pullbackComparisonOnComplex i P))).symm
@@ -502,8 +490,7 @@ theorem derivedStalkPushforwardUnitSquareAt_all (K : DerivedCategory X.Modules) 
   derivedStalkPushforwardUnitSquare_of_kFlat i z
     (fun P hP => derivedStalkPushforwardUnitSquareAt_Q_of_kFlat i z P hP) K
 
-/-- **The counit half of the mate correspondence, unconditionally.**  This is the derived form of
-`DCAG.ModuleSkyscraper.extendScalars_map_pushStalkMap_comp_counit`. -/
+/-- **The counit half of the mate correspondence, unconditionally.** -/
 theorem extendScalars_map_derivedStalkPushforward_comp_counit_of_schemes
     (K : DerivedCategory Z.Modules) :
     (totalDerivedExtensionScalars.{u, u, u} (i.stalkMap z).hom).functor.map

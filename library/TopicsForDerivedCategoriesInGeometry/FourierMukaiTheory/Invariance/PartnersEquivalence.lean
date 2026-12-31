@@ -44,7 +44,6 @@ open DCAG.CategoricalPreliminaries DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {S' Y Y₁ Y₂ Y₃ : AlgebraicSpaces B S hS}
@@ -57,7 +56,7 @@ theorem isEquivalenceOn_dqc_of_iso {F : D B S hS Y₁ ⥤ D B S hS Y₂}
     (e : F' ⋙ (AlgebraicSpace.Dqc Y₂).ι ≅ (AlgebraicSpace.Dqc Y₁).ι ⋙ F) :
     IsEquivalenceOn (AlgebraicSpace.Dqc Y₁) (AlgebraicSpace.Dqc Y₂) F := by
   have : (AlgebraicSpace.Dqc Y₂).IsClosedUnderIsomorphisms :=
-    AlgebraicSpace.isClosedUnderIsomorphisms_dqc Y₂
+    AlgebraicSpace.instIsClosedUnderIsomorphismsDqc Y₂
   exact (Equivalence.isEquivalenceOn_iff_of_iso e le_rfl le_rfl).2
     ((Equivalence.isEquivalenceOn_iff_of_forall (fun X ↦ X.property) fun X ↦ X.property).2
       inferInstance)

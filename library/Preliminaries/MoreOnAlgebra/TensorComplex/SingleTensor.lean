@@ -129,8 +129,7 @@ lemma singleTensorIso_naturality (N : C)
   change (singleTensorTermIso N D i).inv ≫
     (mapBifunctorMap (𝟙 _) f (curriedTensor C) (ComplexShape.up ℤ)).f i =
       (tensorLeft N).map (f.f i) ≫ (singleTensorTermIso N D' i).inv
-  rw [singleTensorTermIso_inv, singleTensorTermIso_inv, ι_mapBifunctorMap]
-  simp
-  rfl
+  rw [singleTensorTermIso_inv, singleTensorTermIso_inv]
+  exact CochainComplex.ι_tleftCochain_map _ f (zero_add i)
 
 end TotalTensorComplex.SingleTensor

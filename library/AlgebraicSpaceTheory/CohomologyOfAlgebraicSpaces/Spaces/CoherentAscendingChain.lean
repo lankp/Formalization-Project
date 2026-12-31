@@ -16,7 +16,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.RingTheory.Etale.Finite
 public import Preliminaries.ModulesOnSites.LocallyBijective
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Ascending chains of quasi-coherent submodules
@@ -270,6 +269,99 @@ private theorem exists_finite_coversTop_isNoetherianAffineChart_generates
 
 /-! ### The ascending chain condition -/
 
+/-- On finitely many Noetherian charts the submodules of coefficients of an ascending chain of
+subobjects are eventually constant. -/
+private theorem chartCoeffSubmodule_eventually_constant {B : BigFppfSite}
+    {S : Scheme} (hS : B.Contains S) {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B S hS F) {M : Modules.{u, u} B S hS F hF} {G : ℕ → Subobject M}
+    (hmono : Monotone G) {r : ℕ} {V : Fin r → SmallEtale B S hS F}
+    (hVN : ∀ (i : Fin r), IsNoetherianAffineChart B S hS F (V i)) {nn : Fin r → ℕ}
+    {ss : (i : Fin r) → Fin (nn i) → ↑(M.val.obj (op (V i)))} :
+    ∀ i : Fin r, ∃ N : ℕ, ∀ m, N ≤ m →
+      chartCoeffSubmodule B S hS F hF (ss i) (G N) =
+      chartCoeffSubmodule B S hS F hF (ss i) (G m) := by
+  classical
+  intro i
+  have : IsNoetherianRing (chartRing B S hS F hF (V i)) := (hVN i).2
+  exact monotone_stabilizes_iff_noetherian.2 inferInstance
+    ⟨fun m ↦ chartCoeffSubmodule B S hS F hF (ss i) (G m),
+      fun _ _ hm ↦ chartCoeffSubmodule_mono B S hS F hF (ss i) (hmono hm)⟩
+
+/-- An inclusion of two subobjects with the same coefficients on a covering by Noetherian charts is
+locally surjective. -/
+private theorem isLocallySurjective_ofLE_of_chartCoeffSubmodule_eq {B : BigFppfSite}
+    {S : Scheme} (hS : B.Contains S) {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B S hS F) {M : Modules.{u, u} B S hS F hF} {G : ℕ → Subobject M}
+    [Fact (HasEtaleLocalProperty B S hS F fun (V : Scheme) ↦ IsLocallyNoetherian V)]
+    (hMcart : IsCartesianOnAffineCharts M)
+    (hGcart : ∀ m, IsCartesianOnAffineCharts (G m : Modules.{u, u} B S hS F hF)) {r : ℕ}
+    {V : Fin r → SmallEtale B S hS F} (hcov : (smallEtaleRingedSite B S hS F hF).J.CoversTop V)
+    (hVN : ∀ (i : Fin r), IsNoetherianAffineChart B S hS F (V i)) {nn : Fin r → ℕ}
+    {ss : (i : Fin r) → Fin (nn i) → ↑(M.val.obj (op (V i)))}
+    (hss : ∀ (i : Fin r),
+      PresheafOfModules.Generates (smallEtaleRingedSite B S hS F hF).J M.val (ss i))
+    {k n₀ : ℕ} (heq : ∀ i, chartCoeffSubmodule B S hS F hF (ss i) (G k) =
+      chartCoeffSubmodule B S hS F hF (ss i) (G n₀)) (hle : G n₀ ≤ G k) :
+    let φ := Subobject.ofLE (G n₀) (G k) hle
+    PresheafOfModules.IsLocallySurjective
+      (smallEtaleRingedSite B S hS F hF).J φ.val := by
+  intro φ
+  classical
+  refine isLocallySurjective_of_liftSieve_mem B S hS F hF φ fun X x ↦ ?_
+  refine (smallEtaleRingedSite B S hS F hF).J.transitive (hcov X) _ ?_
+  intro Z h hh
+  obtain ⟨i, ⟨qZ⟩⟩ := (Sieve.mem_ofObjects_iff _ h).1 hh
+  have hyZ : chartRestrictLinear M h ((G k).arrow.val.app (op X) x) ∈
+      LinearMap.range ((G k).arrow.val.app (op Z)).hom :=
+    chartRestrictLinear_mem_range (G k) h ⟨x, rfl⟩
+  obtain ⟨Sv, hSv, hmem⟩ := exists_covering_mem_range_of_chartCoeffSubmodule_le
+    B S hS F hF hMcart (hVN i) (ss i) (hss i) (hGcart k) (le_of_eq (heq i)) qZ _ hyZ
+  refine (smallEtaleRingedSite B S hS F hF).J.superset_covering ?_ hSv
+  intro Y g hg
+  obtain ⟨t, ht⟩ := hmem g hg
+  refine ⟨t, DCAG.SheafOfModules.injective_app_of_mono (G k).arrow (op Y) ?_⟩
+  calc (G k).arrow.val.app (op Y) (φ.val.app (op Y) t)
+      = (G n₀).arrow.val.app (op Y) t := arrow_apply_ofLE hle (op Y) t
+    _ = chartRestrictLinear M g (chartRestrictLinear M h ((G k).arrow.val.app (op X) x)) := ht
+    _ = chartRestrictLinear M (g ≫ h) ((G k).arrow.val.app (op X) x) :=
+        (chartRestrictLinear_comp M h g _).symm
+    _ = (G k).arrow.val.app (op Y)
+          (chartRestrictLinear (G k : Modules.{u, u} B S hS F hF) (g ≫ h) x) :=
+        (arrow_app_chartRestrictLinear (G k) (g ≫ h) x).symm
+
+/-- Two subobjects, one in the other, with the same coefficients on a covering by Noetherian charts
+are equal. -/
+private theorem eq_of_chartCoeffSubmodule_eq {B : BigFppfSite}
+    {S : Scheme} (hS : B.Contains S) {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B S hS F) {M : Modules.{u, u} B S hS F hF} {G : ℕ → Subobject M}
+    [Fact (HasEtaleLocalProperty B S hS F fun (V : Scheme) ↦ IsLocallyNoetherian V)]
+    (hMcart : IsCartesianOnAffineCharts M)
+    (hGcart : ∀ m, IsCartesianOnAffineCharts (G m : Modules.{u, u} B S hS F hF)) {r : ℕ}
+    {V : Fin r → SmallEtale B S hS F} (hcov : (smallEtaleRingedSite B S hS F hF).J.CoversTop V)
+    (hVN : ∀ (i : Fin r), IsNoetherianAffineChart B S hS F (V i)) {nn : Fin r → ℕ}
+    {ss : (i : Fin r) → Fin (nn i) → ↑(M.val.obj (op (V i)))}
+    (hss : ∀ (i : Fin r),
+      PresheafOfModules.Generates (smallEtaleRingedSite B S hS F hF).J M.val (ss i))
+    {k n₀ : ℕ} (heq : ∀ i, chartCoeffSubmodule B S hS F hF (ss i) (G k) =
+      chartCoeffSubmodule B S hS F hF (ss i) (G n₀)) (hle : G n₀ ≤ G k) :
+    let φ := Subobject.ofLE (G n₀) (G k) hle
+    φ ≫ (G k).arrow = (G n₀).arrow →
+    ∀ [Mono φ], G k = G n₀ := by
+  intro φ hφ _
+  classical
+  have hinj : PresheafOfModules.IsLocallyInjective
+      (smallEtaleRingedSite B S hS F hF).J φ.val :=
+    Presheaf.isLocallyInjective_of_injective _ _
+      fun X ↦ DCAG.SheafOfModules.injective_app_of_mono φ X
+  have hsurj : PresheafOfModules.IsLocallySurjective
+      (smallEtaleRingedSite B S hS F hF).J φ.val :=
+    isLocallySurjective_ofLE_of_chartCoeffSubmodule_eq hS hF hMcart hGcart hcov hVN
+      hss heq hle
+  have : IsIso φ := DCAG.SheafOfModules.isIso_of_isLocallyBijective φ
+  symm
+  rw [← Subobject.mk_arrow (G n₀), ← Subobject.mk_arrow (G k)]
+  exact Subobject.mk_eq_mk_of_comm _ _ (asIso φ) hφ
+
 /-- On a Noetherian algebraic space every ascending sequence of quasi-coherent submodules of a
 coherent module is eventually constant. -/
 @[stacks 07UJ]
@@ -292,12 +384,8 @@ theorem exists_eventually_constant_quasicoherentSubobjects (hN : IsNoetherian B 
   choose nn ss hss using hVgen
   have hstab : ∀ i : Fin r, ∃ N : ℕ, ∀ m, N ≤ m →
       chartCoeffSubmodule B S hS F hF (ss i) (G N) =
-        chartCoeffSubmodule B S hS F hF (ss i) (G m) := by
-    intro i
-    have : IsNoetherianRing (chartRing B S hS F hF (V i)) := (hVN i).2
-    exact monotone_stabilizes_iff_noetherian.2 inferInstance
-      ⟨fun m ↦ chartCoeffSubmodule B S hS F hF (ss i) (G m),
-        fun _ _ hm ↦ chartCoeffSubmodule_mono B S hS F hF (ss i) (hmono hm)⟩
+        chartCoeffSubmodule B S hS F hF (ss i) (G m) :=
+    chartCoeffSubmodule_eventually_constant hS hF hmono hVN
   choose start hstart using hstab
   refine ⟨Finset.sup Finset.univ start, fun k hk ↦ ?_⟩
   set n₀ := Finset.sup Finset.univ start with hn₀def
@@ -309,36 +397,7 @@ theorem exists_eventually_constant_quasicoherentSubobjects (hN : IsNoetherian B 
   set φ := Subobject.ofLE (G n₀) (G k) hle with hφdef
   have hφ : φ ≫ (G k).arrow = (G n₀).arrow := Subobject.ofLE_arrow hle
   have : Mono φ := mono_of_mono_fac hφ
-  have hinj : PresheafOfModules.IsLocallyInjective
-      (smallEtaleRingedSite B S hS F hF).J φ.val :=
-    Presheaf.isLocallyInjective_of_injective _ _
-      fun X ↦ DCAG.SheafOfModules.injective_app_of_mono φ X
-  have hsurj : PresheafOfModules.IsLocallySurjective
-      (smallEtaleRingedSite B S hS F hF).J φ.val := by
-    refine isLocallySurjective_of_liftSieve_mem B S hS F hF φ fun X x ↦ ?_
-    refine (smallEtaleRingedSite B S hS F hF).J.transitive (hcov X) _ ?_
-    intro Z h hh
-    obtain ⟨i, ⟨qZ⟩⟩ := (Sieve.mem_ofObjects_iff _ h).1 hh
-    have hyZ : chartRestrictLinear M h ((G k).arrow.val.app (op X) x) ∈
-        LinearMap.range ((G k).arrow.val.app (op Z)).hom :=
-      chartRestrictLinear_mem_range (G k) h ⟨x, rfl⟩
-    obtain ⟨Sv, hSv, hmem⟩ := exists_covering_mem_range_of_chartCoeffSubmodule_le
-      B S hS F hF hMcart (hVN i) (ss i) (hss i) (hGcart k) (le_of_eq (heq i)) qZ _ hyZ
-    refine (smallEtaleRingedSite B S hS F hF).J.superset_covering ?_ hSv
-    intro Y g hg
-    obtain ⟨t, ht⟩ := hmem g hg
-    refine ⟨t, DCAG.SheafOfModules.injective_app_of_mono (G k).arrow (op Y) ?_⟩
-    calc (G k).arrow.val.app (op Y) (φ.val.app (op Y) t)
-        = (G n₀).arrow.val.app (op Y) t := arrow_apply_ofLE hle (op Y) t
-      _ = chartRestrictLinear M g (chartRestrictLinear M h ((G k).arrow.val.app (op X) x)) := ht
-      _ = chartRestrictLinear M (g ≫ h) ((G k).arrow.val.app (op X) x) :=
-          (chartRestrictLinear_comp M h g _).symm
-      _ = (G k).arrow.val.app (op Y)
-            (chartRestrictLinear (G k : Modules.{u, u} B S hS F hF) (g ≫ h) x) :=
-          (arrow_app_chartRestrictLinear (G k) (g ≫ h) x).symm
-  have : IsIso φ := DCAG.SheafOfModules.isIso_of_isLocallyBijective φ
-  symm
-  rw [← Subobject.mk_arrow (G n₀), ← Subobject.mk_arrow (G k)]
-  exact Subobject.mk_eq_mk_of_comm _ _ (asIso φ) hφ
+  exact eq_of_chartCoeffSubmodule_eq hS hF hMcart hGcart hcov hVN
+      hss heq hle hφ
 
 end AlgebraicGeometry.Space

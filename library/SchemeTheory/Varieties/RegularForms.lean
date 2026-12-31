@@ -115,8 +115,9 @@ private theorem isScalarTower_stalkMap (z : Z) :
   refine .of_algebraMap_eq' ?_
   change (fieldToStalk f z).hom = (((Scheme.ΓSpecIso (.of k)).inv ≫
     (Spec (.of k)).presheaf.germ ⊤ (f z) trivial) ≫ f.stalkMap z).hom
-  rw [Category.assoc, Scheme.Hom.germ_stalkMap (f := f) (U := ⊤) (x := z) (hx := by simp)]
-  rfl
+  rw [Category.assoc]
+  exact congrArg (fun φ ↦ ((Scheme.ΓSpecIso (.of k)).inv ≫ φ).hom)
+    (Scheme.Hom.germ_stalkMap (f := f) (U := ⊤) (x := z) (hx := by simp)).symm
 
 /-- The differentials of a local ring of `Z` over the field `k` map bijectively to its differentials
 over the local ring of `Spec k` [Stacks, Tag 00RT]. -/

@@ -50,7 +50,7 @@ def specGlobalSectionsIso (V : BigFppfOver B S hS) [IsAffine ((toScheme B S hS).
     specGlobalSections V ≅ V :=
   Over.isoMk (ObjectProperty.isoMk _ ((toScheme B S hS).obj V).isoSpec.symm) rfl
 
-instance isAffine_toScheme_specGlobalSections (V : BigFppfOver B S hS)
+instance instIsAffineToSchemeSpecGlobalSections (V : BigFppfOver B S hS)
     [IsAffine ((toScheme B S hS).obj V)] :
     IsAffine ((toScheme B S hS).obj (specGlobalSections V)) :=
   inferInstanceAs (IsAffine (Spec _))
