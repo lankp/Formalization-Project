@@ -21,9 +21,11 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.E
 /-!
 # Coherent modules on the spectrum of a field
 
-For GL26 §11, proof of **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`): a coherent
+A coherent
 module `M` on the small étale site of `Spec k` (a representative of a point of an algebraic space)
-is a finite direct sum of copies of `𝒪`.  Under the equivalence of Stacks 03DX with 01I7
+is a finite direct sum of copies of `𝒪` (used in GL26 §11, proof of **Theorem 1.7**,
+`thm:elliptic_fibration_autoequivalence`).  Under the equivalence of quasi-coherent modules with
+modules over the ring of functions
 (AxiomMath's `representedAffineAssociatedAdjunction`, whose counit is invertible on quasi-coherent
 modules), `M` is the associated module of its sections `Γ(M)`, a finite-dimensional `k`-vector
 space (AxiomMath's `moduleFinite_representedAffineSections` from the finiteness of the sections of

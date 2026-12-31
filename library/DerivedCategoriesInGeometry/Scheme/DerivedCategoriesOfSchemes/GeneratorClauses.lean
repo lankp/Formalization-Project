@@ -16,20 +16,20 @@ public import Preliminaries.DerivedCategories.GeneratorAdjunction
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The conditions of the remark hold for an affine morphism, an open immersion, and composites
+# Derived pullback of a generator along affine morphisms, open immersions, and composites
 
-[Stacks, Tag 0BQT] records three equivalent conditions on a morphism `f : X ⟶ Y` of
-quasi-compact and quasi-separated schemes, relative to a generator `E` of `D_QCoh(𝒪_Y)`:
+For a morphism `f : X ⟶ Y` of quasi-compact and quasi-separated schemes and a generator `E` of
+`D_QCoh(𝒪_Y)` three conditions are equivalent ([Stacks, Tag 0BQT]):
 
 1. an object `K` of `D_QCoh(𝒪_X)` is zero as soon as `Rf_*K` is zero;
 2. `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` reflects isomorphisms;
 3. `Lf^*E` is a generator of `D_QCoh(𝒪_X)`.
 
 The equivalence is `DCAG.Duality.DerivedPushforward.tfae_isZero_quasiCoherentDerivedPushforward`.
-The source then records that the conditions *hold* when `f` is affine, when `f` is an open
-immersion, and when `f` is a composition of such. This file proves that clause, for the class of
-morphisms `(IsAffineHom ⊔ IsOpenImmersion).multiplicativeClosure`, which is exactly the finite
-composites of affine morphisms and open immersions.
+They *hold* when `f` is affine, when `f` is an open immersion, and when `f` is a composition of
+such. This file proves that, for the class of morphisms
+`(IsAffineHom ⊔ IsOpenImmersion).multiplicativeClosure`, which is exactly the finite composites of
+affine morphisms and open immersions.
 
 For the two generating cases, condition (1) is proved and (3) follows by the equivalence:
 
@@ -39,11 +39,10 @@ For the two generating cases, condition (1) is proved and (3) follows by the equ
   `DCAG.Duality.DerivedPushforward.isZero_of_isZero_derivedPushforward_of_isOpenImmersion`.
 
 The composite is an induction on the multiplicative closure, carried out in the form (3): a
-generator pulls back to a generator along each factor, and
-`DCAG.Duality.derivedPullbackCompIso` identifies the iterated pullback with the pullback along
-the composite. The one real point is that the source's hypotheses are about the *endpoints* `X`
-and `Y`, while a factorization `f = f' ≫ g` passes through an intermediate scheme on which
-nothing is assumed. The induction is therefore strengthened: `f` is factored as `f_W ≫ i` with
+generator pulls back to a generator along each factor, and `DCAG.Duality.derivedPullbackCompIso`
+identifies the iterated pullback with the pullback along the composite. The hypotheses are about the
+*endpoints* `X` and `Y`, while a factorization `f = f' ≫ g` passes through an intermediate scheme on
+which nothing is assumed. The induction is therefore strengthened: `f` is factored as `f_W ≫ i` with
 `i : W ⟶ Y` an open immersion onto a quasi-compact open, and the conclusion is asserted for
 `f_W : X ⟶ W`. Each inner factor is then replaced by its restriction to a quasi-compact open
 subscheme, which is quasi-compact and quasi-separated because `W` is — so no hypothesis on an
@@ -54,14 +53,13 @@ intermediate scheme is ever needed.
 * `isWeakTriangulatedGenerator_quasiCoherentDerivedPullback_of_isAffineHom` and
   `..._of_isOpenImmersion`, in the namespace `DCAG.Duality.DerivedPushforward` — condition (3)
   in the two generating cases.
-* `DCAG.Duality.DerivedPushforward.conditions_of_multiplicativeClosure` —
-  **[Stacks, Tag 0BQT]**, the clause that the three conditions hold when `f` is affine, when `f`
-  is an open immersion, and when `f` is a composition of such.
+* `DCAG.Duality.DerivedPushforward.conditions_of_multiplicativeClosure` — the three conditions hold
+  when `f` is affine, when `f` is an open immersion, and when `f` is a composition of such.
 
 ## Implementation notes
 
 *Quasi-compactness and quasi-separatedness are carried on the schemes, not on the morphism.* The
-source's hypothesis is that `X` and `Y` are quasi-compact and quasi-separated schemes; from
+hypothesis is that `X` and `Y` are quasi-compact and quasi-separated schemes; from
 `[CompactSpace X]`, `[QuasiSeparatedSpace X]` and `[QuasiSeparatedSpace Y]` Mathlib's
 `AlgebraicGeometry.quasiCompact_of_compactSpace` and
 `AlgebraicGeometry.QuasiSeparated.of_quasiSeparatedSpace` supply `QuasiCompact f` and
@@ -120,11 +118,11 @@ section Affine
 
 variable {X Y : Scheme.{u}} [CompactSpace Y]
 
-/-- **Condition (1) of [Stacks, Tag 0BQT] for an affine morphism**, on `D_QCoh`. This is
-`DCAG.Duality.isZero_homology_of_isZero_homology_derivedPushforward_of_isAffineHom` in every
-degree, read through the inclusion `D_QCoh(𝒪_X) ⟶ D(𝒪_X)`, which is additive and fully faithful
-and so both preserves and reflects zero objects; an object of the derived category with no
-cohomology sheaves is a zero object. -/
+/-- **An object of `D_QCoh(𝒪_X)` with zero derived direct image along an affine morphism is zero.**
+This is `DCAG.Duality.isZero_homology_of_isZero_homology_derivedPushforward_of_isAffineHom` in every
+degree, read through the inclusion `D_QCoh(𝒪_X) ⟶ D(𝒪_X)`, which is additive and fully faithful and
+so both preserves and reflects zero objects; an object of the derived category with no cohomology
+sheaves is a zero object. -/
 theorem isZero_of_isZero_qcqsRestrictedDerivedPushforward_of_isAffineHom (f : X ⟶ Y)
     [IsAffineHom f] (K : DCAG.Duality.quasiCoherentDerivedCategory X)
     (h : IsZero ((qcqsRestrictedDerivedPushforward f).obj K)) : IsZero K :=
@@ -155,7 +153,8 @@ section OpenImmersion
 
 variable {X Y : Scheme.{u}} [CompactSpace X] [CompactSpace Y] [QuasiSeparatedSpace Y]
 
-/-- **Condition (1) of [Stacks, Tag 0BQT] for an open immersion**, on `D_QCoh`. -/
+/-- **An object of `D_QCoh(𝒪_X)` with zero derived direct image along an open immersion is zero.**
+-/
 theorem isZero_of_isZero_qcqsRestrictedDerivedPushforward_of_isOpenImmersion (f : X ⟶ Y)
     [IsOpenImmersion f] (K : DCAG.Duality.quasiCoherentDerivedCategory X)
     (h : IsZero ((qcqsRestrictedDerivedPushforward f).obj K)) : IsZero K :=

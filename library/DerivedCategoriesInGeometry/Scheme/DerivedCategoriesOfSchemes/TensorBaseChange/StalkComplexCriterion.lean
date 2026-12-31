@@ -12,12 +12,12 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Tens
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.SchemeToRing
 
 /-!
-# The map of [Stacks, Tag 0DJ7] at a map of complexes, on stalks
+# The base change map on cohomology at a map of complexes, on stalks
 
-For complexes `𝒩` on `X` and `𝒵` on `X'` and a map of complexes `g'^*𝒩 ⟶ 𝒵`, the map of
-[Stacks, Tag 0DJ7] at the composite `L(g')^*𝒩 ⟶ g'^*𝒩 ⟶ 𝒵` is invertible exactly when the
-ring-level map of [Stacks, Tag 0DJ7] at the stalk complexes is, the stalk of `g'^*𝒩` being
-identified with the base change of the stalk of `𝒩`.
+For complexes `𝒩` on `X` and `𝒵` on `X'` and a map of complexes `g'^*𝒩 ⟶ 𝒵`, the base change map on
+cohomology ([Stacks, Tag 0DJ7]) at the composite `L(g')^*𝒩 ⟶ g'^*𝒩 ⟶ 𝒵` is invertible exactly when
+the ring-level base change map at the stalk complexes is, the stalk of `g'^*𝒩` being identified
+with the base change of the stalk of `𝒩`.
 
 ## Main results
 
@@ -121,8 +121,10 @@ theorem derivedPullbackStalkIso_inv_comp_map (𝒩 : CochainComplex X.Modules �
       ((DCAG.ModuleSkyscraper.modulesStalkFunctor X' x').mapDerivedCategoryFactors.inv.naturality
         a).symm
 
-/-- The map of [Stacks, Tag 0DJ7] at a degreewise pullback followed by a map of complexes, read on
-the stalk complexes. -/
+/-- Let `a : g'^*𝒩 ⟶ 𝒵` be a map of complexes. The base change map
+`AlgebraicGeometry.baseChangeCohomologyMap` at the composite `L(g')^*𝒩 ⟶ g'^*𝒩 ⟶ 𝒵` is an
+isomorphism at `x'` in degree `n` if and only if the ring-level base change map of the stalk
+complexes is one. -/
 theorem isIso_baseChangeCohomologyMap_complex_iff (𝒩 : CochainComplex X.Modules ℤ)
     (𝒵 : CochainComplex X'.Modules ℤ)
     (a : ((Scheme.Modules.pullback g').mapHomologicalComplex (ComplexShape.up ℤ)).obj 𝒩 ⟶ 𝒵)

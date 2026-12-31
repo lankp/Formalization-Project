@@ -19,21 +19,9 @@ public import Preliminaries.CommutativeAlgebra.Kaehler.BaseChange
 public import Preliminaries.CommutativeAlgebra.Kaehler.Basic
 
 /-!
-# Affine space, coordinate shears and the sub-power graph
+# Smoothness at a point and on a neighbourhood
 
-The endomorphism of affine space with coordinates `xᵢ - xᵢ ^ p` is étale wherever the residue
-field of the image point has characteristic dividing `p`, and over a field the only nonempty
-open subset of affine `d`-space, `d ≥ 2`, invariant under it and under the elementary
-coordinate shears is the whole space. This file collects that geometry of affine space, in the
-form in which the locality criteria for properties of morphisms of schemes and of algebraic
-spaces use it.
-
-## Implementation notes
-
-Étaleness of the endomorphism with coordinates `xᵢ - xᵢ ^ p` is proved by presenting its graph
-as the zero scheme of the system `subPowGraphSituation` and applying the Jacobian criterion;
-`subPowGraphRingEquiv` identifies that zero scheme with affine space again. The index type of
-affine space is `ULift (Fin d)` wherever the ambient schemes must lie in a single universe.
+A morphism of schemes that is smooth at a point is smooth on an open neighbourhood of it.
 -/
 
 @[expose] public section

@@ -30,9 +30,11 @@ of `Y`.
 ## Implementation notes
 
 The points of codimension zero of `X` are those over the points of codimension zero of `Y`.  So `f`
-is finite over a dense open `V₀ ⊆ Y` (Stacks 0BBC).  By Stacks 0BBE it restricts to an isomorphism
-`U ⟶ V` of dense opens. Over `W = V₀ ∩ V` the inverse of this isomorphism gives a section that is
-an open immersion with dense image. The image is closed, since `f` is separated over `W`.
+is finite over a dense open `V₀ ⊆ Y` (Stacks 0BBC).  By
+`AlgebraicGeometry.Space.exists_dense_isOpenSubspace_isIso_of_isBirational` (Stacks 0BBE) it
+restricts to an isomorphism `U ⟶ V` of dense opens. Over `W = V₀ ∩ V` the inverse of this
+isomorphism gives a section that is an open immersion with dense image. The image is closed, since
+`f` is separated over `W`.
 
 ## References
 

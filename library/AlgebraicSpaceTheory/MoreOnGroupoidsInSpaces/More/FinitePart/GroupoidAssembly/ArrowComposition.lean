@@ -13,16 +13,12 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Composition of sections of the arrow space of a groupoid in algebraic spaces
 
-This is the first of the three parts of the proof that the finite part of a groupoid in
-algebraic spaces is a groupoid (Stacks 04RU, clause (3)); the other two are
-`TargetIdentities.lean` and `SectionGroupoid.lean`, in
-`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/More/FinitePart/GroupoidAssembly/`.
-For a groupoid in algebraic spaces `(U, R, s, t, c, e, i)` over `B`, this part records the
-identities of the composition `c` which the finite part needs, read on sections of the arrow
-space and on morphisms into the arrow space, and then the elementary identities of the
-structure morphisms `(U', Z_univ, s', t', c', e', i')` of the finite part, built in
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidStructure.lean` and
-`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/More/FinitePart/GroupoidComposition.lean`.
+Let `(U, R, s, t, c, e, i)` be a groupoid in algebraic spaces over `B`. This file has the identities
+of the composition `c`, read on sections of the arrow space and on morphisms into the arrow space,
+and the elementary identities of the structure morphisms `(U', Z_univ, s', t', c', e', i')` of the
+finite part (`AlgebraicGeometry.Space.FinitePartUniversalOpen`). They are used in
+`TargetIdentities.lean` and `SectionGroupoid.lean` to prove that the finite part is a groupoid
+([Stacks, Tag 04RU], (3)).
 
 ## Main definitions
 
@@ -43,30 +39,10 @@ structure morphisms `(U', Z_univ, s', t', c', e', i')` of the finite part, built
 
 ## Implementation notes
 
-No hypothesis beyond the groupoid itself, and for the elementary identities the data of a
-`AlgebraicGeometry.Space.FinitePartUniversalOpen G`, is carried by any declaration here.
-
-`compose_congr'` is the version of the public `AlgebraicGeometry.Space.compose_congr` for a
-general groupoid in functors, and `compose_assoc`, `compose_identity_right` and
-`compose_self_inverseArrow` are new: the twisting module proves the two *other* cancellation
-laws and the *left* unit law, not these.
-
-Comparisons of composites are never made by rewriting inside a composite of two arrows, whose
-third argument is a proof the type of the term depends on; `AlgebraicGeometry.Space.compose_congr`
-and `composeMor_congr` replace such rewriting.
-
-`AlgebraicGeometry.Space.composeMor` exists so that associativity can be used as an identity
-between *morphisms* rather than only between sections: the second component of an untwisted
-section of an ambient fibre product is literally such a composite, by
-`untwistAmbient_snd_composeMor`, and the cocycle argument of `TargetIdentities.lean` is then
-morphism algebra. Its arguments are ordered as in `Deformation.GroupoidInFunctors.compose`, so
-`composeMor G α β h` is "`α` after `β`"; `composeMor_comp_source` reads off the source of the
-second entry and `composeMor_comp_target` the target of the first.
-
-## References
-
-* [Stacks Project, Tag 043W](https://stacks.math.columbia.edu/tag/043W)
-* [Stacks Project, Tag 04RU](https://stacks.math.columbia.edu/tag/04RU)
+The arguments of `composeMor` are ordered as in `Deformation.GroupoidInFunctors.compose`, so
+`composeMor G α β h` is "`α` after `β`". Composites are compared by
+`AlgebraicGeometry.Space.compose_congr` and `composeMor_congr`, not by rewriting, because the third
+argument of a composite is a proof that depends on the two arrows.
 -/
 
 @[expose] public noncomputable section

@@ -15,8 +15,9 @@ import Preliminaries.MoreOnAlgebra.KunnethTopDegree
 /-!
 # Products with flat modules on the cohomology of a derived tensor product
 
-Let `R` be a commutative ring and `A`, `B` objects of `D(R)`.  The product of
-[Stacks, Tag 068G] is a map `Hⁿ(A) ⊗ H⁰(B) → Hⁿ(A ⊗ᴸ B)`.
+Let `R` be a commutative ring and `A`, `B` objects of `D(R)`.  The product of cohomology classes,
+`RingTheory.TorProducts.cohomologyTensorProduct`, is a map `Hⁿ(A) ⊗ H⁰(B) → Hⁿ(A ⊗ᴸ B)`
+([Stacks, Tag 068G]).
 
 ## Main results
 
@@ -40,7 +41,7 @@ open DCAG.TorAmplitudeTriangle (DerivedCat)
 
 universe u
 
--- the standard model of the derived category, above AxiomMath's global instances
+-- the standard model of the derived category, above the locally small ones
 attribute [local instance 10000] HasDerivedCategory.standard
 
 namespace RingTheory.TorProducts

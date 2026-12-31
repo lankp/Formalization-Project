@@ -15,8 +15,7 @@ public import Preliminaries.Tags.Attribute
 
 Let $B$ be a differential graded algebra that resolves $S = Q/(s_1, \dots, s_e)$ over a ring $Q$,
 let $x_1, \dots, x_e$ in $B_1$ satisfy $\partial x_i = s_i$, and let $f_1, \dots, f_r$ be a regular
-sequence of $Q$ with $f_j = \sum_i a_{ij} s_i$ and $R = Q/(f)$.  By [Avr98, Theorem 6.1.8], the
-algebra $S$ is resolved over $R$ by
+sequence of $Q$ with $f_j = \sum_i a_{ij} s_i$ and $R = Q/(f)$.  Then $S$ is resolved over $R$ by
 $C = \bar B\langle x_{e+1}, \dots, x_{e+r} \mid \partial x_{e+j} = \sum_i a_{ij} \bar x_i\rangle$,
 where $\bar B = R \otimes_Q B$ and the new variables are divided power variables of degree $2$.
 
@@ -28,7 +27,8 @@ In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
   $A\langle x_1, \dots, x_r\rangle$, with the value $0$ on the variables.
 * `projective_grade_adjoinEvenVariables`: if the $A_n$ are projective, so are the homogeneous
   pieces of $A\langle x_1, \dots, x_r\rangle$.
-* `exists_isQuasiIso_adjoinEvenVariables_baseChange`: [Avr98, Theorem 6.1.8].
+* `exists_isQuasiIso_adjoinEvenVariables_baseChange`: $C$ resolves $S$ over $R$ ([Avr98, Theorem
+  6.1.8]).
 
 ## References
 
@@ -220,8 +220,8 @@ include hz
 omit [Algebra R S] [IsScalarTower Q R S] in
 /-- The algebra $C = \bar B\langle x_{e+1}, \dots, x_{e+r} \mid \partial x_{e+j} = z_j\rangle$ has
 no homology in positive degrees: the classes $w_j$ form a regular sequence on $H(\bar B)$ and
-generate it in positive degrees, and $H(C) = H(\bar B)/(w_1, \dots, w_r)H(\bar B)$ by
-[Avr98, Proposition 6.1.7]. -/
+generate it in positive degrees, and $H(C) = H(\bar B)/(w_1, \dots, w_r)H(\bar B)$
+(`cycles_adjoinEvenVariables_le_boundaries`). -/
 theorem cycles_adjoinEvenVariables_baseChange_le_boundaries (n : ℕ) (hn : 0 < n) :
     (adjoinEvenVariables 1 odd_one r (B.baseChange R) z).cycles n ≤
       (adjoinEvenVariables 1 odd_one r (B.baseChange R) z).boundaries n :=

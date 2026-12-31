@@ -84,22 +84,15 @@ end
 
 universe uR uP uM uQ uN
 
-/-- (Stacks 10.88.7, tag 059F.) An `R`-module `M` is *Mittag-Leffler* if for
-every finitely presented `R`-module `P` and every `R`-linear map `f : P → M`,
-there exists a finitely presented `R`-module `Q` and an `R`-linear map
+/-- An `R`-module `M` is *Mittag-Leffler* if for every finitely presented `R`-module `P` and every
+`R`-linear map `f : P → M` there are a finitely presented `R`-module `Q` and an `R`-linear map
 `g : P → Q` such that `f` and `g` dominate each other: for every `R`-module `N` the kernels of
-`f ⊗_R id_N` and `g ⊗_R id_N` are equal as submodules of `P ⊗_R N`.
+`f ⊗_R id_N` and `g ⊗_R id_N` are equal as submodules of `P ⊗_R N` ([Stacks, Tag 059F]).
 
-This is condition (1) of Stacks Proposition 10.88.6 (tag 059E), which is
-equivalent to the other four conditions in that proposition. We choose this
-condition because it is intrinsic to `M` and does not depend on any auxiliary
-choice of a directed system writing `M` as a colimit of finitely presented
-modules.
+There are equivalent conditions on a directed system of finitely presented modules with colimit `M`
+([Stacks, Tag 059E]); this one does not depend on such a system.
 
-The universe parameters `uP`, `uQ`, `uN` are independent of `uR`, `uM`, so
-"for every finitely presented `R`-module `P`", "there exists ... `Q`", and
-"for every test module `N`" each range over their own arbitrary universe,
-matching the Stacks quantifications. -/
+The universes `uP`, `uQ`, `uN` of `P`, `Q` and `N` are independent of `uR` and `uM`. -/
 @[stacks 059F]
 def IsMittagLeffler (R : Type uR) [CommRing R] (M : Type uM)
     [AddCommGroup M] [Module R M] : Prop :=
@@ -111,11 +104,9 @@ def IsMittagLeffler (R : Type uR) [CommRing R] (M : Type uM)
       ∀ (N : Type uN) [AddCommGroup N] [Module R N],
         LinearMap.ker (f.rTensor N) = LinearMap.ker (g.rTensor N)
 
-/-- Characterization of `IsMittagLeffler` directly in terms of condition (1) of
-Stacks Proposition 10.88.6 (tag 059E): for every finitely presented `R`-module
-`P` and module map `f : P → M`, there exists a finitely presented `R`-module
-`Q` and module map `g : P → Q` such that for every `R`-module `N` the kernels
-of `f ⊗_R id_N` and `g ⊗_R id_N` coincide. -/
+/-- `M` is Mittag-Leffler if and only if for every finitely presented `R`-module `P` and module map
+`f : P → M` there are a finitely presented `R`-module `Q` and a module map `g : P → Q` such that for
+every `R`-module `N` the kernels of `f ⊗_R id_N` and `g ⊗_R id_N` coincide. -/
 theorem isMittagLeffler_def_iff (R : Type uR) [CommRing R]
     (M : Type uM) [AddCommGroup M] [Module R M] :
     IsMittagLeffler.{uR, uP, uM, uQ, uN} R M ↔

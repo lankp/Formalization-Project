@@ -15,17 +15,17 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Tens
 public import Preliminaries.DerivedCategories.LocalizedModuleHomology
 
 /-!
-# The map of [Stacks, Tag 0DJ7] on schemes and on rings
+# The base change map on cohomology for schemes and for rings
 
-The map of [Stacks, Tag 0DJ7] at a point of a commutative square of schemes is the map of the
-square of local rings, under the identification of the two module structures on the cohomology of a
-derived base change. Its invertibility is invariant under isomorphisms of the source and of the
-target.
+The base change map on cohomology at a point of a commutative square of schemes ([Stacks, Tag 0DJ7])
+is that of the square of local rings, under the identification of the two module structures on the
+cohomology of a derived base change. Its invertibility is invariant under isomorphisms of the source
+and of the target.
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_iff_ring`: the map of [Stacks, Tag 0DJ7] at a
-  point is invertible exactly when the ring-level base-change map of the stalks is.
+* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_iff_ring`: the base change map at a point is
+  invertible exactly when the ring-level base-change map of the stalks is.
 * `RingTheory.TorIndependence.isIso_chosenBaseChangeMap_iff_of_iso`: invertibility of the
   base-change map is preserved under isomorphisms of the source and of the target.
 
@@ -212,8 +212,8 @@ attribute [local instance] HasDerivedCategory.standard
 variable {X X' S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S) (f' : X' ⟶ S') (g' : X' ⟶ X)
   (w : g' ≫ f = f' ≫ g)
 
-/-- The map of [Stacks, Tag 0DJ7] at a point is invertible if and only if the base-change map of the
-stalks is. -/
+/-- The base change map `AlgebraicGeometry.baseChangeCohomologyMap` at a point is invertible if and
+only if the base-change map of the stalks is. -/
 theorem isIso_baseChangeCohomologyMap_iff_ring
     (K : DerivedCategory X.Modules) (K' : DerivedCategory X'.Modules)
     (φ : (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback

@@ -17,29 +17,29 @@ public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.UniversalOver
 # The canonical tautological datum is universal over every test scheme
 
 `DCAG.RelativeProj.TautologicalDatum.IsUniversalOver` asks that the base change of a tautological
-datum of `𝐏(F)` along every morphism `f : T ⟶ X` be universal (Tag 0B3V at every base change).
-For the canonical datum `DCAG.RelativeProj.tautologicalDatum F` this holds: its base change is
-isomorphic, as a tautological datum, to the canonical datum of `𝐏(F')` — see
-`DCAG.RelativeProj.tautologicalDatum_baseChange_univ_comp_tautologicalDatumTwistBaseChangeIso_hom`
-— which is universal (`DCAG.RelativeProj.isUniversal_tautologicalDatum`), and universality only
+datum of `𝐏(F)` along every morphism `f : T ⟶ X` be universal: its invertible quotients of
+`F' ≅ f^*F` correspond to the sections of `𝐏(F') ⟶ T`. This holds for the canonical datum
+`DCAG.RelativeProj.tautologicalDatum F`: its base change is isomorphic to the canonical datum of
+`𝐏(F')`, by
+`DCAG.RelativeProj.tautologicalDatum_baseChange_univ_comp_tautologicalDatumTwistBaseChangeIso_hom`,
+which is universal (`DCAG.RelativeProj.isUniversal_tautologicalDatum`), and universality only
 depends on the datum up to such an isomorphism.
 
-With this instance, Tag 01O4's mapping-in bijection
-`DCAG.RelativeProj.TautologicalDatum.overMorphismEquivInvertibleQuotients` holds for the
-canonical datum with no hypothesis. This file also computes that bijection on a morphism: it
-sends `h : T ⟶ 𝐏(F)` over `f` to the class of the invertible quotient `h^*𝒪(1)` it pulls back
-(`DCAG.RelativeProj.TautologicalDatum.overMorphismEquivInvertibleQuotients_apply`).
+So the bijection `DCAG.RelativeProj.TautologicalDatum.overMorphismEquivInvertibleQuotients` between
+the morphisms `T ⟶ 𝐏(F)` over `f` and the invertible quotients of `f^*F` holds for the canonical
+datum ([Stacks, Tag 01O4]). It sends `h : T ⟶ 𝐏(F)` to the class of the invertible quotient
+`h^*𝒪(1)`.
 
 ## Main results
 
 * `DCAG.RelativeProj.TautologicalDatum.classifies_iff_of_univ_comp`: two tautological data
   identified over the universal quotients classify the same quotients.
-* `DCAG.RelativeProj.isUniversalOver_tautologicalDatum`: **the canonical datum is universal
-  over every test scheme.**
-* `DCAG.RelativeProj.TautologicalDatum.overMorphismEquivInvertibleQuotients_apply`: the
-  mapping-in bijection on a morphism.
-* `DCAG.RelativeProj.TautologicalDatum.eq_of_overQuotient_isEquivalent`: two morphisms over the
-  base pulling back equivalent quotients are equal.
+* `DCAG.RelativeProj.isUniversalOver_tautologicalDatum`: the canonical datum is universal over every
+  test scheme.
+* `DCAG.RelativeProj.TautologicalDatum.overMorphismEquivInvertibleQuotients_apply`: the bijection on
+  a morphism.
+* `DCAG.RelativeProj.TautologicalDatum.eq_of_overQuotient_isEquivalent`: two morphisms over the base
+  pulling back equivalent quotients are equal.
 
 ## References
 

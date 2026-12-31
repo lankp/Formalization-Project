@@ -18,61 +18,18 @@ public import Preliminaries.SheavesOfModules.LocallyFree
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# A direct summand of a finite locally free sheaf of modules is finite locally free
+# The two actions of scalars on a stalk of a sheaf of modules
 
-Let `(X, 𝒪_X)` be a ringed space whose stalks `𝒪_{X,x}` are local rings, and let `H` be a
-finite locally free sheaf of `𝒪_X`-modules. A direct summand `F` of `H` — a categorical
-`CategoryTheory.Retract` of `H` in the category of sheaves of modules — is again finite locally
-free.
+The stalk of a sheaf of modules over a sheaf `𝒪` of commutative rings is a module over the stalk of
+`𝒪` as a presheaf of commutative rings, and over its stalk as a presheaf of rings. The two actions
+agree through the isomorphism `SemilinearStalk.commStalkRingEquiv` of the two rings.
 
-The argument is the one of the source, in three steps. First, `F` is of finite presentation: a
-retract of a free sheaf of modules on a finite index set is the cokernel of the idempotent
-complementary to the retraction, which presents it by finitely many generators and finitely many
-relations; applying this on the members of a local free presentation of `H` turns a retract of
-`H` into a sheaf with finite quasi-coherent presentation data. Second, at every point the stalk
-`F_x` is a free module of finite rank: it is a retract of `H_x`, which is finite free because
-`H` is trivialised near `x`, so `F_x` is finite and flat, and a finite flat module over a local
-ring is free. Third, [Stacks, Tag 0B8J] upgrades each of those free stalks to a free restriction
-of `F` on an open neighbourhood, and those neighbourhoods cover `X`.
+## Main results
 
-## Implementation notes
+* `AlgebraicGeometry.SheafOfModules.commStalkRingEquiv_smul_eq'`: the two actions agree.
 
-`CategoryTheory.Category (SheafOfModules R)` cannot be synthesised at the concrete site
-`Opens X`: the hom-universe of `SheafOfModules.instCategory` is a `max`, and the unification
-`max ?a ?b ≟ u` fails. The instance is therefore installed as a `local instance` with its levels
-written out, which is what lets the ordinary `≫`/`𝟙`/projection notation be used below. Nothing
-escapes the file, and at this site there is no competing route to the instance.
-
-The stalk of a sheaf of modules over `𝒪_X` carries two actions of scalars that are not the same
-term: one over the `RingCat`-valued stalk of `LocallyFreeRank.toRingSheaf X O`, which is what
-[Stacks, Tag 0B8J] is stated over, and one over the `CommRingCat`-valued stalk of `O`, which is
-what `LocallyFreeRank.Trivialization.stalk_linearEquiv_finsupp` and the local-ring hypothesis are
-stated over. `SemilinearStalk.commStalkRingEquiv` identifies the two rings and
-`commStalkRingEquiv_smul_eq'` below says the actions correspond, so the freeness obtained over the
-second is transported to the first by `linearEquivFinsuppOfRingEquiv`.
-
-`commStalkRingEquiv_smul_eq'` is `SemilinearStalk.comm_smul_eq` for a *sheaf* of commutative
-rings, reproved rather than derived. The reproof is no longer forced — the remark it used to
-carry, that `comm_smul_eq` was monomorphic at `TopCat.{0}`, is out of date now that
-`Topology/Sheaves/Functors/Module/SemilinearStalk.lean` declares `universe u` — so this
-declaration is a candidate for collapsing onto `SemilinearStalk.comm_smul_eq O.obj`. What was
-recorded against doing so is a heartbeat finding rather than a universe one: pulling the
-further instances of `AlgebraicGeometry/Divisors/AssociatedPoints/` into scope made
-`isFiniteLocallyFree_of_retract` die with a `whnf` heartbeat timeout, with no other change to
-the file.
-
-The rank theory of [Stacks, Tag 01C9] is not needed, although the source's argument goes through
-it. What the stalk computation requires of a trivialisation of `H` near `x` is only that its
-index set be finite, and taking the trivialisation that the finite locally free data of `H`
-itself provides on a cover member containing `x` makes that immediate: the index set is then
-`(q.generators j).I`, finite by `q.IsFiniteType`. So no well-definedness of the rank, and hence
-no nontriviality hypothesis on the stalks, enters.
-
-## References
-
-* [Stacks Project, Tag 0BCI](https://stacks.math.columbia.edu/tag/0BCI)
-* [Stacks Project, Tag 0B8J](https://stacks.math.columbia.edu/tag/0B8J)
-* [Stacks Project, Tag 01C6](https://stacks.math.columbia.edu/tag/01C6)
+A direct summand of a finite locally free sheaf of modules is finite locally free by
+`DCAG.SheafOfModules.isFiniteLocallyFree_of_retract`.
 -/
 
 @[expose] public noncomputable section
@@ -83,12 +40,9 @@ universe u
 
 namespace AlgebraicGeometry.SheafOfModules
 
-/-! ### Transporting a finsupp presentation along a ring equivalence of the scalars -/
-
 /-- The `CommRingCat`-valued and `RingCat`-valued stalk actions on the stalk of a presheaf of
-modules agree through `SemilinearStalk.commStalkRingEquiv`. This is
-`SemilinearStalk.comm_smul_eq` for a sheaf of commutative rings, reproved; see the
-implementation notes. -/
+modules agree through `SemilinearStalk.commStalkRingEquiv`. This is `SemilinearStalk.comm_smul_eq`
+for a sheaf of commutative rings. -/
 theorem commStalkRingEquiv_smul_eq' {X : TopCat.{u}} (O : TopCat.Sheaf CommRingCat.{u} X) (x : X)
     (M : PresheafOfModules.{u} (O.obj ⋙ forget₂ CommRingCat.{u} RingCat.{u}))
     (s : TopCat.Presheaf.stalk (C := RingCat.{u})
@@ -112,7 +66,11 @@ theorem commStalkRingEquiv_smul_eq' {X : TopCat.{u}} (O : TopCat.Sheaf CommRingC
   exact (PresheafOfModules.germ_smul M x (U₁ ⊓ U₂) hmem rr mm).symm.trans
     (PresheafOfModules.germ_ringCat_smul M x (U₁ ⊓ U₂) hmem rr mm)
 
-/-! ### Finite presentation of a retract -/
+/-!
+The actions of the `CommRingCat`-valued and of the `RingCat`-valued stalk on the stalk of a presheaf
+of modules agree through `SemilinearStalk.commStalkRingEquiv`. For a presheaf of rings this is
+`SemilinearStalk.comm_smul_eq`.
+-/
 
 section Space
 
@@ -127,7 +85,7 @@ local instance categorySheafOfModules (R : TopCat.Sheaf RingCat.{u} X) :
 
 end Space
 
-/-! ### Tag 0BCI -/
+/-! ### The category of sheaves of modules over a sheaf of commutative rings -/
 
 section Main
 

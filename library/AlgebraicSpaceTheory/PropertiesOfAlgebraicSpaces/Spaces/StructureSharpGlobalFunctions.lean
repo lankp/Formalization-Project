@@ -54,8 +54,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable (hV : IsIso ((comparisonFunctor B S hS Y).obj V).1.hom)
 
 /-- The cartesian base change of an identity chart is terminal. If the algebraic space over `Y`
-attached to the étale chart `V` by Stacks 03G1 has an invertible structure morphism, then its base
-change along `f` is a terminal object of the spaces-étale site of `X`. -/
+attached to the étale chart `V` (`AlgebraicGeometry.Space.comparisonFunctor`) has an invertible
+structure morphism, then its base change along `f` is a terminal object of the spaces-étale site of
+`X`. -/
 noncomputable def isTerminalChartBaseChange :
     IsTerminal (chartBaseChange B S hS f V) :=
   haveI := hV

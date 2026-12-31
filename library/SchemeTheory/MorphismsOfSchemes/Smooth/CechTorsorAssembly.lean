@@ -519,12 +519,12 @@ Then the module of `Γ(T, i ⁻¹ᵁ D(c))`-linear maps
 is the localization, away from the image of `c`, of the module of `Γ(T, ⊤)`-linear maps
 `Γ(a^*Ω_{X/S}, ⊤) ⟶ 𝒞_{T/T'}`, through `IsLocalizedModule.mapExtendScalars`.
 
-This is the coefficient input of the Čech step (II) of [Stacks Project, Tag 02H6]. The three
-ingredients are `DCAG.Smooth.finitePresentation_pullbackCotangentSheaf_of_isAffine`, which
-makes `Module.FinitePresentation.isLocalizedModule_mapExtendScalars` apply,
+The module is the coefficient module of the Čech complex by which local lifts along `i` are
+corrected to a global one ([Stacks Project, Tag 02H6]). The three ingredients are
+`DCAG.Smooth.finitePresentation_pullbackCotangentSheaf_of_isAffine`, which makes
+`Module.FinitePresentation.isLocalizedModule_mapExtendScalars` apply,
 `DCAG.Smooth.isLocalizedModule_restrictₗ_preimage_basicOpen` on the side of `a^*Ω_{X/S}` and
-`DCAG.Smooth.isLocalizedModule_conormalResOpens_basicOpen` on the side of the conormal
-module. -/
+`DCAG.Smooth.isLocalizedModule_conormalResOpens_basicOpen` on the side of the conormal module. -/
 theorem isLocalizedModule_homLoc_basicOpen [LocallyOfFinitePresentation f]
     (c : Γ(T', (⊤ : T'.Opens))) :
     haveI : IsClosedImmersion i := hi.1
@@ -581,10 +581,8 @@ of the module of `Γ(T, ⊤)`-linear maps `Γ(a^*Ω_{X/S}, ⊤) ⟶ 𝒞_{T/T'}`
 of sections on both sides: it carries `θ` to the map `x ↦ 𝒞-restriction of θ` applied to the
 restriction of `x`.
 
-Together with `DCAG.Smooth.homCompare_iso` this identifies
-`DCAG.RingTheory.CechAcyclicity.resAway` on the Čech term with restriction of sections, which
-is the compatibility that step (II) of [Stacks Project, Tag 02H6] needs in order to read the
-chart-local differences of lifts as a Čech cochain. -/
+So the chart-local differences of lifts can be read as a Čech cochain of this module
+([Stacks Project, Tag 02H6]). -/
 theorem homCompare_restrictₗ [LocallyOfFinitePresentation f] (c c' : Γ(T', (⊤ : T'.Opens)))
     (hcc' : T'.basicOpen c' ≤ T'.basicOpen c) (hd : i.appTop.hom c ∣ i.appTop.hom c') :
     haveI : IsClosedImmersion i := hi.1

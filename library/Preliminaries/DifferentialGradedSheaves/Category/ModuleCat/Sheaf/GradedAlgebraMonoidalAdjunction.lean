@@ -12,41 +12,33 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Sheaves of graded algebras and a monoidal adjunction
 
-Let `L ⊣ G` be an adjunction between categories of sheaves of modules, with `L` strong monoidal
-for the tensor product of Tag 01CA and `G` lax monoidal compatibly with the adjunction (which
-is automatic: `CategoryTheory.Adjunction.rightAdjointLaxMonoidal` produces exactly such a
-structure on the right adjoint). Then the two transports of
-`Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraFunctoriality` are
-themselves
-adjoint: **homomorphisms of sheaves of graded algebras `L(B) ⟶ A` correspond bijectively, and
-naturally in both arguments, to homomorphisms `B ⟶ G(A)`.**
+Let `L ⊣ G` be an adjunction between categories of sheaves of modules, with `L` strong monoidal for
+the tensor product of sheaves of modules. Then `G` is lax monoidal, compatibly with the adjunction
+(`CategoryTheory.Adjunction.rightAdjointLaxMonoidal`). Both functors map sheaves of graded algebras
+to such
+(`Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraFunctoriality`), and
+the two functors are adjoint: homomorphisms of sheaves of graded algebras `L(B) ⟶ A` correspond
+bijectively, and naturally in both arguments, to homomorphisms `B ⟶ G(A)`.
 
-This is part (3) of the functoriality of sheaves of graded algebras for a morphism of ringed
-topoi, in the generality in which its proof actually runs. The Stacks remark says part (3)
-"follows immediately from the usual adjunction between `f^*` and `f_*` on sheaves of modules";
-what makes that immediate is precisely that the adjunction is monoidal, and the two
-compatibilities `CategoryTheory.Adjunction.unit_app_tensor_comp_map_δ` and
-`CategoryTheory.Functor.LaxMonoidal.μ_natural` are the only facts about it that are used.
+For a morphism `f` of ringed topoi this is applied to the adjunction between `f^*` and `f_*`. The
+proof uses only that the adjunction is monoidal, by
+`CategoryTheory.Adjunction.unit_app_tensor_comp_map_δ` and
+`CategoryTheory.Functor.LaxMonoidal.μ_natural`.
 
 ## Main definitions
 
 * `DCAG.MonoidalGraded.mapMul_comp_iff`: for a monoidal adjunction, a square expressing
-  multiplicativity over `L` transposes to a square expressing multiplicativity over `G`. This
-  is pure category theory and is where the monoidality of the adjunction is consumed.
-* `SheafOfModules.GradedAlgebra.transportHomEquiv`: **the bijection
-  `(L(B) ⟶ A) ≃ (B ⟶ G(A))` between homomorphisms of sheaves of graded algebras.**
+  multiplicativity over `L` transposes to a square expressing multiplicativity over `G`.
+* `SheafOfModules.GradedAlgebra.transportHomEquiv`: the bijection `(L(B) ⟶ A) ≃ (B ⟶ G(A))` between
+  homomorphisms of sheaves of graded algebras.
 * `SheafOfModules.GradedAlgebra.transportAdjunction`: the same bijection as an adjunction
   between the two induced functors on categories of sheaves of graded algebras.
 
 ## References
 
-* [Stacks Project, Tag 0FQX](https://stacks.math.columbia.edu/tag/0FQX): functoriality of
-  sheaves of graded algebras for a morphism of ringed topoi; part (3) is the correspondence
-  between homomorphisms out of a pullback and homomorphisms into a pushforward.
-* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW): sheaves of graded
-  algebras and their homomorphisms.
-* [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7): the adjunction
-  between pullback and pushforward of sheaves of modules.
+* [Stacks Project, Tag 0FQX](https://stacks.math.columbia.edu/tag/0FQX)
+* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
+* [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
 -/
 
 @[expose] public section

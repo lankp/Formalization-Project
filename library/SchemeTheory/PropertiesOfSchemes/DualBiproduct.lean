@@ -10,19 +10,15 @@ public import SchemeTheory.ChowHomologyAndChernClasses.Modules.FiniteLocallyFree
 public import SchemeTheory.Divisors.Reflexive.DualMap
 
 /-!
-# Duality is additive, and turns a finite biproduct into a finite biproduct
+# Duality is additive
 
 Let `X` be a scheme. Taking the dual `F ↦ F^∨ = SheafHom(F, 𝒪_X)` of an `𝒪_X`-module is
-contravariant and *additive*: `(f + g)^∨ = f^∨ + g^∨` on morphisms. An additive contravariant
-functor carries a biproduct to a biproduct, because the one identity characterising a biproduct
-among bicones in a preadditive category — `∑ⱼ πⱼ ≫ ιⱼ = 𝟙` — is a sum of composites, and both
-sums and composites are preserved (composites with the order reversed, which exchanges the two
-families of structure maps of the bicone and so leaves the identity in the same shape).
+contravariant and *additive*: `(f + g)^∨ = f^∨ + g^∨` on morphisms.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ReflexiveModules.dualMap_add`, `dualMap_zero` and `dualMap_sum` —
-  additivity of duality on morphisms.
+* `DCAG.AlgebraicGeometry.ReflexiveModules.dualMap_add` and
+  `DCAG.AlgebraicGeometry.ReflexiveModules.dualMap_zero`: additivity of duality on morphisms.
 
 ## Implementation notes
 
@@ -32,10 +28,6 @@ pointwise on sections (`AlgebraicGeometry.Scheme.Modules.Hom.add_app`), and what
 additivity of one local functional, i.e. `map_add`. Vanishing is then deduced from additivity
 rather than proved again, since `dualPairing` at `0` needs the same unfolding with the type of
 the zero section supplied by hand.
-
-The biproduct statement is phrased with `CategoryTheory.Limits.isBilimitOfTotal`, whose
-hypothesis is exactly the sum identity above; the index type is `Finite` and the `Fintype`
-needed to form the sum is supplied classically.
 
 ## References
 

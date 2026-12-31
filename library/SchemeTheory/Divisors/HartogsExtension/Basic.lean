@@ -39,9 +39,9 @@ the open set `U`, so their restriction map is the presheaf map from `⊤` to `U`
 The module structure on a stalk is made explicit in the depth hypothesis.
 
 Quasi-coherence of the pushforward along `U.ι` is the quasi-compact quasi-separated case,
-`AlgebraicGeometry.pushforward_isQuasicoherent`: on a locally Noetherian scheme an open
-immersion is quasi-compact by [Stacks, Tag 01OX], and it is quasi-separated because it is a
-monomorphism, so both hypotheses of that instance are available here without being assumed.
+`AlgebraicGeometry.pushforward_isQuasicoherent`: on a locally Noetherian scheme an open immersion is
+quasi-compact, by an instance in Mathlib's `AlgebraicGeometry/Noetherian.lean`, and it is
+quasi-separated because it is a monomorphism.
 
 ## References
 

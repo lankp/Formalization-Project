@@ -43,7 +43,8 @@ morphism of complexes.
   the cover as a functor, in natural degrees, in integer degrees, and bounded below.
 * `cechBicomplex`, `cechAlpha`, `cechBeta`: the Čech bicomplex and its two augmentations.
 * `derivedGlobalSectionsFunctor`: the functor `RΓ(U, -)` on sheaves of modules.
-* `cechToDerivedGlobalSections`, `cechCohomologyToCohomology`: [Stacks, Tag 01EQ].
+* `cechToDerivedGlobalSections`, `cechCohomologyToCohomology`: the transformation
+  `Č•(Ui, F) ⟶ RΓ(U, F)` and its map on cohomology ([Stacks, Tag 01EQ]).
 
 ## References
 
@@ -216,7 +217,7 @@ theorem cechAugmentationInt_naturality {F G : SheafOfModules.{u} O} (f : F ⟶ G
   rw [cechAugmentationIntNat_app, cechAugmentationIntNat_app] at h
   exact h.symm
 
-/-! ### The hypotheses of Stacks 0133 for the column augmentation -/
+/-! ### The columns of the Čech bicomplex are resolutions -/
 
 /-- **The augmentation `α`**, as a morphism into the zeroth row of the Čech bicomplex: in
 resolution degree `q` it is the Čech augmentation of `J^q`. -/
@@ -288,8 +289,9 @@ lemma exactAt_cechBicomplex_X (J : CochainComplex (SheafOfModules.{u} O) ℤ)
     exact (HomologicalComplex.exactAt_iff_isZero_homology _ _).2
       (isZero_cechComplex_homology_of_injective U Ui hU (J.X q) p.toNat (by lia))
 
-/-- **The hypotheses of Stacks 0133 for the Čech bicomplex of a bounded-below complex of
-injective sheaves of modules**, with the Čech augmentation in each resolution degree. -/
+/-- **The columns of the Čech bicomplex of a bounded-below complex `J` of injective sheaves of
+modules are resolutions of the sections of `J` over `U`**, by the Čech augmentation in each
+degree. -/
 theorem hypotheses_cechAlphaRow (J : CochainComplex (SheafOfModules.{u} O) ℤ)
     [J.IsStrictlyGE 0] (hinj : ∀ q, Injective (J.X q)) :
     HomologicalComplex₂.IsColumnResolution

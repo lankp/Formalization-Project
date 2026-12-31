@@ -45,13 +45,12 @@ their API is in the files of their subjects
 (`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/Notions.lean`,
 `library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/`,
 `library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Smooth.lean`), which import this
-one.  Everything is built from AxiomMath's definitions (Stacks 02IS, 03BT, 03BU, 03BY, 025Z, 03E6,
-03MK, 03XP, 03ZC) and Mathlib.
+one.
 
 ## Main definitions
 
 * `DCAG.AlgebraicSpace.Pts`, `DCAG.AlgebraicSpace.instTopologicalSpacePts`,
-  `DCAG.AlgebraicSpace.ptsMap`: `|X|`, its topology, and `|f| : |X| → |Y|` (§2.2).
+  `DCAG.AlgebraicSpace.ptsMap`: `|X|`, its topology, and `|f| : |X| → |Y|`.
 * `DCAG.AlgebraicSpace.Representative` with `space`, `hom`, `point`, `Represents`: a
   representative `t : Spec k ⟶ X` of a point of `|X|`.
 * `DCAG.AlgebraicSpace.IsClosedPt`: a closed point of `|X|`.
@@ -65,7 +64,7 @@ one.  Everything is built from AxiomMath's definitions (Stacks 02IS, 03BT, 03BU,
   algebraic spaces.
 * `DCAG.AlgebraicSpace.fieldSpace`: `Spec k`, with a structure morphism to the base, as an
   algebraic space; `DCAG.AlgebraicSpace.ofHom`: the representative given by a morphism
-  `Spec k ⟶ X` (Lemma 2.8).
+  `Spec k ⟶ X`.
 
 ## References
 

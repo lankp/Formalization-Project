@@ -11,48 +11,28 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.QuasiSplittingEtaleSc
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.StrongSplittingAffineLocalization
 
 /-!
-# Assembling the output of Stacks 04RY into a scheme-level étale quasi-splitting
+# An étale quasi-splitting of a groupoid scheme
 
-Stacks 04RY produces, in the quasi-splitting situation of Stacks 04RV, an algebraic space `U'`
-étale and separated over the object space of the realization of the groupoid scheme, a point of
-`U'` over the chosen point with the same residue field, and a quasi-splitting of the restriction
-of the *realization* to `U'`.  The consumer of Stacks 04RY in this library,
-`DCAG.Groupoids.GroupoidScheme.EtaleQuasiSplitting`, asks instead for a *scheme* `U'` over `S`,
-a separated étale morphism of schemes `U' ⟶ U`, the restriction `R|_{U'}` as a groupoid *scheme*,
-and a quasi-splitting of that groupoid scheme.
+In a quasi-splitting situation, a groupoid scheme `(U, R, s, t, c)` with a point `u` of `U`
+(`AlgebraicGeometry.Space.QuasiSplittingSituation`), the groupoid in algebraic spaces represented by
+the groupoid scheme has a quasi-splitting after restriction to an algebraic space `U'` that is
+étale and separated over `U` and has a point over `u` with the same residue field
+([Stacks, Tag 04RY]).  An étale quasi-splitting
+(`DCAG.Groupoids.GroupoidScheme.EtaleQuasiSplitting`) asks for the same with a *scheme* `U'` over
+`S` and a quasi-splitting of the restricted groupoid *scheme*.  This file passes from the first to
+the second.
 
-This file assembles the first four of those from the first four of Stacks 04RY: the scheme and
-the étale morphism are
-`DCAG.Groupoids.GroupoidScheme.exists_etale_scheme_of_isRepresentable`, separatedness is
-`DCAG.Groupoids.GroupoidScheme.isSeparated_of_isSeparated_realizationIso`, the restriction is
-`AlgebraicGeometry.GroupoidScheme.restrict`, and the point is the fourth clause of Stacks 04RY
-read on the scheme produced by the de-realization.  The remaining field, the quasi-splitting, is
-supplied by the de-realization of an open finite subgroupoid, which is carried here as the
-hypothesis `hderealize` and proved elsewhere.
+The scheme `U'`, its étale morphism to `U` and its point come from
+`DCAG.Groupoids.GroupoidScheme.exists_quasiSplit_separated_scheme_of_quasiSplittingSituation` and
+`DCAG.Groupoids.GroupoidScheme.exists_etale_scheme_of_isRepresentable`.  The quasi-splitting is
+supplied by the hypothesis `hderealize`: an open finite subgroupoid of the restriction of the
+represented groupoid gives one of the restricted groupoid scheme.  It is proved in
+`DCAG.Groupoids.GroupoidScheme.nonempty_openFiniteSubgroupoid_of_realization`.
 
 ## Main results
 
-* `DCAG.Groupoids.GroupoidScheme.nonempty_etaleQuasiSplitting_of_derealization`: the output of
-  Stacks 04RY, assembled into an étale quasi-splitting, given the de-realization of an open
-  finite subgroupoid of a restricted realization.
-
-## Implementation notes
-
-The fourth clause of Stacks 04RY is stated for an arbitrary scheme of the site representing `U'`
-and an arbitrary morphism of the site inducing the projection; the de-realization supplies
-exactly such a pair, with the comparison isomorphism in the direction
-`yoneda.obj X' ≅ U'`, so it is applied to its inverse.
-
-The point of the object scheme of the restriction is the point of the neighbourhood transported
-along the equality of object schemes recorded by
-`AlgebraicGeometry.GroupoidScheme.Restriction`, and the two assertions about it — that it lies
-over the chosen point and that the residue field extension is trivial — are transported with
-`DCAG.Groupoids.GroupoidScheme.over_eqToHom_apply_symm` and
-`AlgebraicGeometry.Scheme.residueFieldMap_comp`, the transport itself being an isomorphism.
-
-Only the quasi-splitting needs the de-realization; the hypothesis is stated for an arbitrary
-realization of the restriction, so that the result applies to
-`AlgebraicGeometry.GroupoidScheme.restrict` and to any other.
+* `DCAG.Groupoids.GroupoidScheme.nonempty_etaleQuasiSplitting_of_derealization`: a quasi-splitting
+  situation has an étale quasi-splitting, given `hderealize`.
 
 ## References
 
@@ -104,8 +84,9 @@ private theorem nonempty_etaleQuasiSplitting_of_openFiniteSubgroupoid {S : Schem
         ((eqToHom R.objects_eq.symm).left.base u')) := inferInstance
     exact IsIso.comp_isIso' h1 h2
 
-/-- **The output of Stacks 04RY, assembled into a scheme-level étale quasi-splitting**, given the
-de-realization of an open finite subgroupoid of a restricted realization. -/
+/-- **A quasi-splitting situation has an étale quasi-splitting by a scheme**, if open finite
+subgroupoids of restrictions of the represented groupoid in algebraic spaces come from open finite
+subgroupoids of the restricted groupoid schemes ([Stacks, Tag 04RY]). -/
 theorem nonempty_etaleQuasiSplitting_of_derealization
     (D : AlgebraicGeometry.Space.QuasiSplittingSituation.{u})
     (C : AlgebraicGeometry.BigFppfSite.{u}) (hS : C.Contains D.S)

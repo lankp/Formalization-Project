@@ -17,11 +17,12 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Affi
 /-!
 # Dualizing complexes have no negative self-Ext
 
-Let `X` be a locally Noetherian scheme and `K` a dualizing complex on `X` ([Stacks, Tag 0A87]).
-Then `Ext^n(K|_W, K|_W) = 0` for every open `W ⊆ X` and every `n < 0`. Over an affine open `V`
-this holds for every `n ≠ 0`: `K|_V` is the complex associated to a dualizing complex `ω` over
-`Γ(X, V)`, and `Ext^n_{Γ(X, V)}(ω, ω)` is the degree-`n` cohomology of `R Hom(ω, ω) = Γ(X, V)`.
-Negative degrees then pass from the affine opens to every open by [Stacks, Tag 0D66], part (2).
+Let `X` be a locally Noetherian scheme and `K` a dualizing complex on `X` ([Stacks, Tag 0A87]). Then
+`Ext^n(K|_W, K|_W) = 0` for every open `W ⊆ X` and every `n < 0`. Over an affine open `V` this holds
+for every `n ≠ 0`: `K|_V` is the complex associated to a dualizing complex `ω` over `Γ(X, V)`, and
+`Ext^n_{Γ(X, V)}(ω, ω)` is the degree-`n` cohomology of `R Hom(ω, ω) = Γ(X, V)`. The vanishing in
+negative degrees passes from the affine opens, which form a basis, to every open
+([Stacks, Tag 0D66], part (2)).
 
 ## Main results
 
@@ -94,9 +95,10 @@ theorem subsingleton_shiftedHom_map_of_full {C D : Type*} [Category C] [Category
       F.preimage (g₂ ≫ (F.commShiftIso n).inv.app b) := h.elim _ _
   simpa only [Functor.map_preimage, cancel_mono] using congrArg F.map e
 
-/-- **Being a dualizing complex does not depend on the model of `D(𝒪_X)`**: a dualizing complex
-at the locally small model of [Stacks, Tag 079Q] is one at the standard model, the two models
-having the same objects and computing derived restriction to an open at the same object. -/
+/-- **Being a dualizing complex does not depend on the model of `D(𝒪_X)`**: a dualizing complex at
+the locally small model `DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian` is one at the
+standard model, the two models having the same objects and computing derived restriction to an open
+at the same object. -/
 theorem isDualizingComplex_standard_of_isDualizingComplex {X : Scheme.{u}} [IsLocallyNoetherian X]
     {K : DerivedCategory X.Modules} (hK : IsDualizingComplex K) :
     @IsDualizingComplex X _ (HasDerivedCategory.standard X.Modules)
@@ -180,11 +182,11 @@ theorem subsingleton_shiftedHom_overFunctor_of_isAffineOpen (V : X.Opens) (hV : 
   exact DCAG.DerivedGlueing.subsingleton_shiftedHom_of_faithful E.functor.mapDerivedCategory
     _ _ n (DCAG.DerivedGlueing.subsingleton_shiftedHom_of_iso i i n h₃)
 
-/-- **Negative self-Ext of a dualizing complex vanishes on every open.** For a dualizing complex
-`K` on a locally Noetherian scheme `X`, an open `W ⊆ X` and `n < 0`, `Ext^n(K|_W, K|_W) = 0`,
+/-- **Negative self-Ext of a dualizing complex vanishes on every open.** For a dualizing complex `K`
+on a locally Noetherian scheme `X`, an open `W ⊆ X` and `n < 0`, `Ext^n(K|_W, K|_W) = 0`,
 restriction being read on the slice site. The affine opens form a basis on which this holds
-(`DCAG.Duality.subsingleton_shiftedHom_overFunctor_of_isAffineOpen`), and negative Ext extends
-from a basis to every open by [Stacks, Tag 0D66], part (2). -/
+(`DCAG.Duality.subsingleton_shiftedHom_overFunctor_of_isAffineOpen`), and the vanishing of
+cohomology below a degree passes from a basis to every open ([Stacks, Tag 0D66], part (2)). -/
 theorem subsingleton_shiftedHom_overFunctor_of_isDualizingComplex
     (K : DerivedCategory X.Modules) (hK : IsDualizingComplex K) (W : X.Opens) {n : ℤ}
     (hn : n < 0) :

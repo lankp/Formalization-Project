@@ -26,21 +26,11 @@ Z' --i'--> X'
 Z --i-----> X
 ```
 
-with `i` a closed immersion.  Stacks 0E23 asserts that the canonical derived base change map
-`Lf^*(Ri_* K) ⟶ Ri'_*(Lg^* K)` of Stacks 08HY is an isomorphism for every `K` in `D(𝒪_Z)` when
-`Z` and `X'` are tor independent over `X`.  Invertibility in the derived category is detected on
-derived stalks, and the source's own proof computes that stalk at a point of `Z'`.  This file
-settles the *other* points: at a point of `X'` outside `Z'` both sides of the comparison have
-vanishing derived stalk, so the comparison is invertible there — with no tor independence
-needed, and with none of the identifications the on-image half requires.
-
-The underlying geometric input is that `Z'` is, as a subset of `X'`, exactly the preimage of
-`Z`: that is `range_eq_preimage_range_of_isPullback`, and it is what converts "off `Z'`" into
-"off `Z`" so that the vanishing of `Ri_* K` off the image can be used.
-
-## Main definitions
-
-There are no new definitions.
+with `i` a closed immersion.  The derived base change map `Lf^*(Ri_* K) ⟶ Ri'_*(Lg^* K)` is an
+isomorphism if its derived stalks are.  At a point of `X'` outside `Z'` both sides have vanishing
+derived stalk, because `Z'` is, as a subset of `X'`, the preimage of `Z`; so the derived stalk of
+the map is invertible there, for any cartesian square.  The points of `Z'` need Tor independence
+([Stacks, Tag 0E23]; `DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIso`).
 
 ## Main results
 
@@ -54,24 +44,15 @@ There are no new definitions.
   derived stalk of `Lf^*(Ri_* K)` — the source of the base change map — vanishes off `Z'`.
 * `DCAG.Cohomology.ClosedImmersionBaseChange.isZero_derivedStalk_pushforwardPullback`: the
   derived stalk of `Ri'_*(Lg^* K)` — its target — vanishes off `Z'`.
-* `DCAG.Cohomology.ClosedImmersionBaseChange.isIso_derivedStalk_derivedBaseChangeMap`: the
-  derived base change map of Stacks 08HY has invertible derived stalk at every point of `X'`
-  outside `Z'`.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.isIso_derivedStalk_derivedBaseChangeMap`: the derived
+  base change map has invertible derived stalk at every point of `X'` outside `Z'`.
 
 ## Implementation notes
 
-*Two spellings of the derived stalk.*  `AlgebraicGeometry.SheafOfModules.derivedStalkFunctor`
-takes modules over the `RingCat`-valued stalk of the ring sheaf, and is the spelling the
-vanishing of `Ri_* K` off the image is stated in;
-`AlgebraicGeometry.derivedStalkFunctor` takes modules over the local ring `𝒪_{X,x}`, and is the
-spelling the derived stalk of a derived pullback is computed in.  Both are
-`Functor.mapDerivedCategory` of an exact stalk functor on the *same* category of sheaves of
-modules, so an object of either derived category is an object of the other; only the target
-categories differ, by restriction of scalars along
-`AlgebraicGeometry.ringCatStalkRingEquiv`.  `isZero_derivedStalkFunctor_of_isZero` crosses
-between them, degree by degree through `AlgebraicGeometry.restrictScalarsStalkObjIso`, and is
-the only bridge the file needs.  It is stated in the one direction used; the converse would
-need restriction of scalars to reflect zero objects, which nothing here wants.
+`AlgebraicGeometry.SheafOfModules.derivedStalkFunctor` takes modules over the `RingCat`-valued stalk
+of the sheaf of rings, `AlgebraicGeometry.derivedStalkFunctor` modules over the local ring
+`𝒪_{X,x}`.  The vanishing of `Ri_* K` off the image is stated for the first, the derived stalk of a
+derived pullback for the second.  `isZero_derivedStalkFunctor_of_isZero` compares them.
 
 ## References
 
@@ -232,18 +213,16 @@ theorem isZero_derivedStalk_pushforwardPullback (sq : IsPullback i' g f i)
   exact isZero_derivedStalkFunctor_of_isZero _ _
     (DCAG.ClosedImmersion.isZero_derivedStalk_derivedPushforward_of_notMemRange i' _ x' hx')
 
-/-- **Stacks 0E23 away from the closed subscheme.**  In a cartesian square of schemes with `i` a
-closed immersion, the canonical derived base change map
-`Lf^*(Ri_* K) ⟶ Ri'_*(Lg^* K)` of Stacks 08HY has invertible derived stalk at every point of
-`X'` outside the image of `i'`.
+/-- **Base change along a closed immersion, away from the closed subscheme.** In a cartesian square
+of schemes with `i` a closed immersion, the canonical derived base change map
+`Lf^*(Ri_* K) ⟶ Ri'_*(Lg^* K)` has invertible derived stalk at every point of `X'` outside the image
+of `i'`.
 
 Both the source and the target are zero objects there, by
 `isZero_derivedStalk_pullbackPushforward` and `isZero_derivedStalk_pushforwardPullback`, and a
 morphism between zero objects agrees with the canonical isomorphism between them.
 
-This is *not* a clause of Stacks 0E23, which asserts invertibility of the comparison itself; it
-is the half of the stalkwise criterion that the source's proof passes over in silence, and it
-needs neither tor independence nor any identification of the comparison. -/
+Tor independence is needed only at the points of the image ([Stacks, Tag 0E23]). -/
 theorem isIso_derivedStalk_derivedBaseChangeMap (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i]
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z.toRingedSpace)))

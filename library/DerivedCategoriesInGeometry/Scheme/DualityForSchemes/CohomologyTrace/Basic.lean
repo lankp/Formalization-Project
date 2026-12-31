@@ -15,10 +15,9 @@ import SchemeTheory.CohomologyOfSchemes.Duality.DerivedPushforward.Quasicoherent
 # Duality for a finite morphism in the lowest degree
 
 Let `g : V ⟶ W` be a finite morphism of Noetherian schemes and `E` a bounded below object of
-$D_{qc}(W)$ with $H^i(E) = 0$ for $i < m$ over an affine open subset `U`.  The pairing
-$(c, n) \mapsto \mathrm{tr}(cn)$ identifies the sections of $H^m(g^!E)$ over $g^{-1}U$ with the
-linear maps $\Gamma(g^{-1}U, \mathcal{O}_V) \to \Gamma(U, H^m(E))$.  This is AxiomMath's duality for
-$E = \mathcal{O}_W$ (`DCAG.Duality.FiniteTrace.exists_trace_smul_eq`), for general `E`.
+$D_{qc}(W)$ with $H^i(E) = 0$ for $i < m$ over an affine open subset `U`.  The pairing $(c, n)
+\mapsto \mathrm{tr}(cn)$ identifies the sections of $H^m(g^!E)$ over $g^{-1}U$ with the linear maps
+$\Gamma(g^{-1}U, \mathcal{O}_V) \to \Gamma(U, H^m(E))$.
 
 ## Main results
 

@@ -41,76 +41,24 @@ public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
 public import Preliminaries.CohomologyOfSheaves.CechOfPresheavesOfModules.TermFunctorExactness
 
 /-!
-# The spellings of the cohomology of a module on a scheme agree as δ-functors
+# A δ-functor followed by an exact functor
 
-Let `X` be a scheme and `G` an `𝒪_X`-module. The cohomology `Hⁿ(X, G)` has several spellings in
-this library: the right derived functors of `R`-linear global sections, for any morphism
-`π : X ⟶ Spec R` (`Deformation.Artin.SectionsSheaf.cohomologyDeltaFunctor`, the spelling in which
-the obstruction modules of Stacks 07YH are built); the long exact cohomology sequence of the
-ringed space `X` (`DCAG.Cohomology.ModuleDelta.cohomologyDeltaFunctor`); and the cohomology of
-the underlying abelian sheaf (`DCAG.Cohomology.AbelianColimit.H'deltaFunctor`), which agrees
-with the others by Stacks 03FD. Once the module structures of the values are forgotten, all of
-them are universal cohomological δ-functors (Stacks 010S) on the category of `𝒪_X`-modules, with
-values in abelian groups and with global sections as degree-zero part. By Stacks 010U any two of
-them are therefore identified by a unique isomorphism of δ-functors which is the identity on
-global sections. In particular `|Hⁿ(X, -)|` does not depend on the affine base `Spec R` over
-which `X` is regarded (`spellingIso`).
-
-The same argument identifies the cohomology of `X` along an exact direct image: for a closed
-immersion `i : X' ⟶ X` — or any morphism whose direct image of modules is exact —
-`G ↦ |Hⁿ(X, i_* G)|` is a universal δ-functor on `𝒪_{X'}`-modules —
-`i_*` need not preserve injective objects, but it carries them to modules acyclic for global
-sections (Stacks 01EX, part (2)), which is all that universality needs — and the canonical
-comparison `|Hⁿ(X, i_* G)| ≅ |Hⁿ(X', G)|` is the unique isomorphism of δ-functors that is the
-identity `Γ(X, i_* G) = Γ(X', G)` in degree zero (`thickeningIso`).
-
-Forgetting module structures uses one general construction: a cohomological δ-functor followed
-by an exact functor is a cohomological δ-functor (`CategoryTheory.DeltaFunctor.postcomp`).
+A cohomological δ-functor followed by an exact functor is a cohomological δ-functor. It is
+effaceable, hence universal, if the first one is effaceable.
 
 ## Main definitions
 
-* `CategoryTheory.DeltaFunctor.postcomp`: the δ-functor `n ↦ Fⁿ ⋙ Φ` for an exact functor `Φ`,
-  with `postcompHom` and `postcompIso` on morphisms and isomorphisms.
+* `CategoryTheory.DeltaFunctor.postcomp`: the δ-functor `n ↦ Fⁿ ⋙ Φ` for an exact functor `Φ`.
 
 ## Main results
 
-* `CategoryTheory.DeltaFunctor.Effaceable.postcomp`: postcomposition with an exact functor
-  preserves effaceability, hence (Stacks 010T) yields a universal δ-functor.
-
-## Implementation notes
-
-The comparisons are made with values in abelian groups because that is the only common target:
-the `R`-linear and the `R'`-linear cohomologies of `X` land in different module categories, and
-the cohomology of the underlying abelian sheaf carries no module structure at all.
-
-Each comparison is pinned in degree zero only, as Stacks 010U pins it; no formula is claimed for
-its positive-degree components.
-
-`AlgebraicGeometry.Scheme.Modules` is a semireducible definition with its own `Category`
-instance, so instances stated for functors between categories `Scheme.Modules _` are not found
-for the same functors between the categories `SheafOfModules _.ringCatSheaf` in which the
-cohomology δ-functors are stated. `modulesPushforward` is `Scheme.Modules.pushforward` with source
-and target spelled `SheafOfModules`, and carries its additivity and exactness instances, so that
-`ShortComplex.map` and `CategoryTheory.DeltaFunctor.precomp` elaborate along it. The identity
-`Γ(X, i_* G) = Γ(X', G)` holds by unfolding the direct image; it is crossed once, in
-`pushforwardSecFIso`, so that every other statement is well typed without unfolding.
-
-For the same reason `abelianZeroIso` is written with source the degree-zero part of
-`DCAG.Cohomology.AbelianColimit.H'deltaFunctor` on the nose, through the corepresentation of
-global sections, rather than as `DCAG.Cohomology.ModuleSpacePullback.H'functorZeroIso`
-whiskered: the two agree by `rfl` (`abelianZeroIso_hom_app_apply`), but the kernel checks that
-agreement at the level of functors only by unfolding `Ext`, which takes about twenty
-seconds per declaration that relies on it.
+* `CategoryTheory.DeltaFunctor.Effaceable.postcomp`: postcomposition with an exact functor preserves
+  effaceability, hence yields a universal δ-functor ([Stacks, Tag 010T]).
 
 ## References
 
 * [Stacks Project, Tag 010Q](https://stacks.math.columbia.edu/tag/010Q)
-* [Stacks Project, Tag 010S](https://stacks.math.columbia.edu/tag/010S)
 * [Stacks Project, Tag 010T](https://stacks.math.columbia.edu/tag/010T)
-* [Stacks Project, Tag 010U](https://stacks.math.columbia.edu/tag/010U)
-* [Stacks Project, Tag 01EX](https://stacks.math.columbia.edu/tag/01EX)
-* [Stacks Project, Tag 03FD](https://stacks.math.columbia.edu/tag/03FD)
-* [Stacks Project, Tag 07YH](https://stacks.math.columbia.edu/tag/07YH)
 -/
 
 @[expose] public noncomputable section

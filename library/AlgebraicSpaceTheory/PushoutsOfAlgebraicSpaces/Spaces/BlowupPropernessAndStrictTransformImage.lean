@@ -57,7 +57,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The ambient fibre products of Stacks 0F49 -/
+/-! ### Closed subspaces of `X ×_T Y` and of its base change along `X' ⟶ X` -/
 
 section Ambient
 

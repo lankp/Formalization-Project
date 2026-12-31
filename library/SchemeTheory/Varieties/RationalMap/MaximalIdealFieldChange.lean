@@ -795,9 +795,11 @@ noncomputable def specialFibreRingEquiv :
         (ker_residueTensorToResidueField f y)))
 
 variable (k K) in
-/-- The isomorphism of [Stacks, Tag 0C4Y] is compatible with the maps from `𝒪_{X,x} ⊗[k] K`, written
-as the pushout of `𝒪_{X,x}` and `K` over `k`: the class of the image of `a` in `𝒪_{Y,y}` goes to the
-image of the reduction of `a` in `κ(x) ⊗[k] K`. This determines the isomorphism. -/
+/-- The isomorphism `specialFibreRingEquiv` of `𝒪_{Y,y}` modulo the extension of the maximal ideal
+of `𝒪_{X,x}` with a localization of `κ(x) ⊗[k] K` ([Stacks, Tag 0C4Y]) is compatible with the maps
+from `𝒪_{X,x} ⊗[k] K`, written as the pushout of `𝒪_{X,x}` and `K` over `k`: the class of the image
+of `a` in `𝒪_{Y,y}` goes to the image of the reduction of `a` in `κ(x) ⊗[k] K`. This determines the
+isomorphism. -/
 theorem specialFibreRingEquiv_mk_stalkBaseChangeToStalk
     (a : stalkBaseChangeRing (K := K) f (π y)) :
     letI : (RingHom.ker (Scheme.Pullback.ofPointTensor y).hom).IsPrime := RingHom.ker_isPrime _

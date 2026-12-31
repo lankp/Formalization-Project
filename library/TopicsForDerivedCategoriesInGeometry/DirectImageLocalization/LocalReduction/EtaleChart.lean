@@ -38,7 +38,7 @@ In the namespace `DCAG.DirectImageLocalization`:
 * `nonempty_adicCompletion_etaleLocalRing_ringEquiv`: the comparison with the étale local ring.
 * `HasFullyFaithfulDirectImagesAfterCompletion.stalk_of_isEtale`: independence of the chart.
 * `hasFullyFaithfulDirectImagesAt_iff_afterCompletion`: property (FF) for the completed étale local
-  ring, compared with the hypothesis of Theorem 5.10 for a chart.
+  ring, compared with that for the completed strict henselization of the completion of `𝒪_{U,u}`.
 * `exists_ringEquiv_adicCompletion_etaleLocalRing`: the completed étale local ring has a copy in the
   universe of the schemes, whose spectrum lies in the site.
 * `isRegularSpace_pullback_stalkHom_comp`: regularity of `Y ×_X Spec 𝒪_{U,u}`.
@@ -183,7 +183,7 @@ theorem hasFullyFaithfulDirectImagesAt_iff_of_image_eq {x x' : GeometricPoint B 
 /-- Let `a : U ⟶ X` be an étale morphism from a scheme to a Noetherian algebraic space, `u` a point
 of `U` and `x` a geometric point of `X` over the image of `u`.  The completion of `𝒪_{X,x}` has
 property (FF) if and only if the completed strict henselization of the completion of `𝒪_{U,u}` has
-it, which is the hypothesis of [Lan26m, Theorem 5.10]. -/
+it (`HasFullyFaithfulDirectImagesAfterCompletion`). -/
 theorem hasFullyFaithfulDirectImagesAt_iff_afterCompletion (hX : IsNoetherianSpace X)
     (ha : Space.IsEtale B S hS a.hom) {u : (toScheme B S hS).obj U} {x : GeometricPoint B S hS X.1}
     (hu : ptsMap a ((pointsEquivScheme B S hS U).symm u) = x.image) :

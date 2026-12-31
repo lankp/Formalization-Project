@@ -26,7 +26,9 @@ public import SchemeTheory.MorphismsOfSchemes.SectionRatioNoAmple.Pullback
 # Abelian varieties of dimension one exist
 
 Over every algebraically closed field there is an abelian variety of dimension one: the Jacobian of
-a smooth plane cubic. So the hypotheses of [Lan26k, Example 5.3] are satisfiable.
+a smooth plane cubic. So the statements on the Poincaré bundle of an abelian variety of dimension
+one, as `DCAG.Examples.isEquivalenceOn_transformOver_poincareKernel` ([Lan26k, Example 5.3]), are
+not empty.
 
 ## Main results
 

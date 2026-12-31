@@ -15,10 +15,11 @@ public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjUniversalCom
 /-!
 # The classifying morphism of a pulled-back triple
 
-Let `A = ⨁ 𝒜 n` be a graded ring and `d ≥ 1`.  The morphism `Y' ⟶ U_d` that
-[Stacks, Tag 01N8] attaches to the pullback of a triple on `Y` along `h : Y' ⟶ Y` is `h` followed by
-the morphism attached to the triple.  The morphism attached to the universal family on `U_d` is the
-identity.  So every morphism into `U_d` is attached to a triple.
+Let `A = ⨁ 𝒜 n` be a graded ring and `d ≥ 1`. A *triple* on a scheme `Y`,
+`DCAG.AlgebraicGeometry.ProjTripleClassifying.Triple`, defines a morphism `Y ⟶ U_d ⊆ Proj A`
+([Stacks, Tag 01N8]). The morphism defined by the pullback of a triple along `h : Y' ⟶ Y` is `h`
+followed by the morphism defined by the triple. The morphism defined by the universal family on
+`U_d` is the identity. So every morphism into `U_d` is defined by a triple.
 
 ## Main definitions
 
@@ -216,8 +217,8 @@ theorem isCompatible_pullbackSections {L : Y.Modules} [IsInvertibleModule Y L]
   ⟨fun x ↦ pullbackSections_toFun_one 𝒜 ψ p hp h x,
     resTop_pullbackSections_toFun 𝒜 ψ p hp h⟩
 
-/-- The morphism `Y' ⟶ U_d` attached by [Stacks, Tag 01N8] to the pullback of `ψ` along `h : Y' ⟶ Y`
-is `h` followed by the morphism attached to `ψ`. -/
+/-- The morphism `Y' ⟶ U_d` defined by the pullback of `ψ` along `h : Y' ⟶ Y` is `h` followed by the
+morphism defined by `ψ`. -/
 theorem classifyingHom_pullbackSections (hd : 0 < d) {L : Y.Modules} [IsInvertibleModule Y L]
     (ψ : VeroneseSections 𝒜 d L)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤) (h : Y' ⟶ Y) :
@@ -234,8 +235,7 @@ section Universal
 variable {S : Type u} {ς : Type w} [CommRing S] [SetLike ς S] [AddSubgroupClass ς S]
   (𝒮 : ℕ → ς) [GradedRing 𝒮]
 
-/-- The morphism attached by [Stacks, Tag 01N8] to the universal family on `U_d` is the identity of
-`U_d`. -/
+/-- The morphism defined by the universal family on `U_d` is the identity of `U_d`. -/
 theorem classifyingHom_universalVeroneseSections (d : ℕ) (hd : 0 < d) :
     ProjTripleClassifying.classifyingHom 𝒮 hd
         (universalVeroneseSections 𝒮 d)

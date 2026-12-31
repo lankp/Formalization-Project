@@ -14,10 +14,12 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.UnionFun
 /-!
 # Representability of the functor `F` from that of the functors `F_d`
 
-Let `S` be a scheme and `𝒜` a graded `𝒪_S`-algebra.  The functor `F` of [Stacks, Tag 01NX]
-sends a quasi-compact scheme `T` to the union `F(T)` of the sets `F_d(T)`, and any scheme to the
-limit over its quasi-compact opens.  Let a scheme `X` be the union of opens `U_d` that represent the
-functors `F_d`, compatibly with the transitions.  Then `X` represents `F`.
+Let `S` be a scheme and `𝒜` a graded `𝒪_S`-algebra. The set `F_d(T)` consists of the quadruples
+`(d, f, L, ψ)` up to strict equivalence, `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple`.
+The functor `F` ([Stacks, Tag 01NX]) sends a quasi-compact scheme `T` to the union `F(T)` of the
+sets `F_d(T)`, and any scheme to the limit over its quasi-compact opens. Let a scheme `X` be the
+union of opens `U_d` that represent the functors `F_d`, compatibly with the transitions. Then `X`
+represents `F`.
 
 ## Main definitions
 

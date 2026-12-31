@@ -18,18 +18,19 @@ public import SchemeTheory.ResolutionOfSurfaces.ImpliedProperties.LocalDomain
 /-!
 # A regular plane cubic which is not smooth
 
-Let `k` be a field of characteristic `3` and `a ∈ k`.  The plane cubic
-`T₁²T₀ - T₂³ + aT₀³ = 0` of [Stacks, Tag 0CD1] is regular if `a` is not a cube (AxiomMath's
-`DCAG.Curves.InseparableGenus.isRegular_planeCubicCurve`), and it is never smooth over `k`
-([Kol11, Remark 16]).  The same holds for the plane cubic `T₁²T₀ + T₂³ - tT₀³ = 0` with `t = -a`,
-which is isomorphic to it by `T₂ ↦ -T₂`.
+Let `k` be a field of characteristic `3` and `a ∈ k`. The plane cubic `T₁²T₀ - T₂³ + aT₀³ = 0`
+([Stacks, Tag 0CD1]) is regular if `a` is not a cube
+(`DCAG.Curves.InseparableGenus.isRegular_planeCubicCurve`), and it is never smooth over `k` ([Kol11,
+Remark 16]). The same holds for the plane cubic `T₁²T₀ + T₂³ - tT₀³ = 0` with `t = -a`, which is
+isomorphic to it by `T₂ ↦ -T₂`.
 
 ## Main definitions
 
 * `DCAG.Curves.InseparableGenus.negPlaneCubicCurve` (defined in
   `library/SchemeTheory/AlgebraicCurves/InseparablePlaneCubic/Defs.lean`):
   the plane cubic `T₁²T₀ + T₂³ - tT₀³ = 0`.
-* `DCAG.Curves.InseparableGenus.negPlaneCubicCurveIso`: its isomorphism with AxiomMath's.
+* `DCAG.Curves.InseparableGenus.negPlaneCubicCurveIso`: its isomorphism with
+  `DCAG.Curves.InseparableGenus.planeCubicCurve`.
 
 ## Main results
 

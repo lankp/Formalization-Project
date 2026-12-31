@@ -18,7 +18,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackProjectionBaseChange
 
 /-!
-# The map of Stacks 08I3 along an étale morphism of algebraic spaces, out of a perfect object
+# Pullback along an étale morphism of the derived internal Hom out of a perfect object
 
 Let `u : U ⟶ Z` be an étale morphism of algebraic spaces, so that the derived pullback `Lu^*`
 has the left adjoint `u_!` of extension by zero
@@ -27,10 +27,10 @@ has the left adjoint `u_!` of extension by zero
 
 `π(W, A) : u_!(W ⊗^L Lu^*A) ⟶ u_!W ⊗^L A`
 
-is the transpose of the unit followed by the comparison of Stacks 07A4
-(`DCAG.Cohomology.DerivedInternalHomPullback.Transpose.projectionMap`). The **derived projection
-formula** for `u` at perfect `A` says that `π(W, A)` is an isomorphism for every `W`. Consequently
-the canonical map of Stacks 08I3 along `u`,
+is the transpose of the unit followed by the isomorphism `Lu^*(B ⊗^L A) ≅ Lu^*B ⊗^L Lu^*A` for `B =
+u_!W` ([Stacks, Tag 07A4]; `DCAG.Cohomology.DerivedInternalHomPullback.Transpose.projectionMap`).
+The **derived projection formula** for `u` at perfect `A` says that `π(W, A)` is an isomorphism for
+every `W`. Consequently the canonical map along `u` ([Stacks, Tag 08I3]),
 
 `Lu^*R𝓗om(K, L) ⟶ R𝓗om(Lu^*K, Lu^*L)`,
 
@@ -38,9 +38,10 @@ is an isomorphism for every perfect `K` and every `L`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.squareIso_canonical_eq_squareCompositeIso`: the identification of the
-  two composites around a commutative square used by the base change map for extension by zero
-  is the one the compatibility of Stacks 07A4 around the square is stated for.
+* `AlgebraicGeometry.Space.squareIso_canonical_eq_squareCompositeIso`: for a commutative square the
+  library has two constructions of the isomorphism between the two composites of derived pullbacks:
+  one enters the base change map for extension by zero, the other the compatibility with tensor
+  products. They agree.
 * `AlgebraicGeometry.Space.isMateOf_extensionByZeroBaseChange`: the base change map for extension
   by zero is the mate of that identification.
 * `AlgebraicGeometry.Space.isIso_map_projectionMap_of_isPullback`: base change of the projection
@@ -48,7 +49,7 @@ is an isomorphism for every perfect `K` and every `L`.
 * `AlgebraicGeometry.Space.isIso_projectionMap_of_isEtale_of_isPerfect`: **the derived projection
   formula for an étale morphism of algebraic spaces**, at a perfect object.
 * `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale_of_isPerfect`:
-  **the map of Stacks 08I3 along an étale morphism is invertible out of a perfect object.**
+  **the canonical map along an étale morphism is invertible out of a perfect object.**
 
 ## References
 
@@ -193,8 +194,8 @@ theorem isIso_projectionMap_of_isEtale_of_isPerfect
   exact isIso_smallEtaleDerivedPullbackSheafHomMap_of_hasStrictlyPerfectModel _ (hSP g hg) L
 
 include hu in
-/-- **The map of Stacks 08I3 along an étale morphism of algebraic spaces is invertible out of a
-perfect object.** For `u : U ⟶ Z` étale, `K ∈ D(𝒪_Z)` perfect and `L ∈ D(𝒪_Z)`, the canonical
+/-- **Pullback along an étale morphism commutes with the derived internal Hom out of a perfect
+object.** For `u : U ⟶ Z` étale, `K ∈ D(𝒪_Z)` perfect and `L ∈ D(𝒪_Z)`, the canonical
 map `Lu^*R𝓗om(K, L) ⟶ R𝓗om(Lu^*K, Lu^*L)` is an isomorphism. -/
 theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale_of_isPerfect
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)))

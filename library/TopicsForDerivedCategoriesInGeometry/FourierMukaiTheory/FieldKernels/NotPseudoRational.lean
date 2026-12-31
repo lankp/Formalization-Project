@@ -65,9 +65,11 @@ Source statement: "By Proposition 4.18, the hypothesis on pseudo-rational singul
 Theorem 4.17 cannot be replaced by the condition that $Y_1$ is Cohen--Macaulay, or even a local
 complete intersection."
 
-The surfaces of Proposition 4.18 satisfy the other hypotheses of Theorem 4.17, and $Y_1$ is a local
-complete intersection, hence Cohen--Macaulay, but $Y_2$ is not normal.  Therefore $Y_1$ does not
-have pseudo-rational singularities. -/
+By Theorem 4.17 (`isNormal_of_isPartnerKernel`) a Fourier--Mukai partner $Y_2$ of a normal variety
+$Y_1$ with pseudo-rational singularities is normal, if a point of $Y_1$ is mapped to a shifted
+point. The surfaces of Proposition 4.18 (`exists_isPartnerKernel_isNormal_not_isNormal`) satisfy the
+other hypotheses of this theorem, and $Y_1$ is a local complete intersection, hence Cohen--Macaulay,
+but $Y_2$ is not normal.  Therefore $Y_1$ does not have pseudo-rational singularities. -/
 @[paper Lan26n "rem:not-normal"]
 theorem exists_isPartnerKernel_not_hasPseudoRationalSingularities (k : Type u) [Field k]
     [IsAlgClosed k] (h₂ : (2 : k) ≠ 0) (h₃ : (3 : k) ≠ 0) :

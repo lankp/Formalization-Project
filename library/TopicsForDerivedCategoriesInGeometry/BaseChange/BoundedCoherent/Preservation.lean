@@ -75,7 +75,9 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **`Lp₁^*A ⊗^L E ∈ D^b_coh(Y₁ ×_S Y₂)`** for `A ∈ D^b_coh(Y₁)` and a pseudo-coherent,
-`p₁`-perfect `E` (Stacks 08H4, 09J9).  Used for Proposition 6.8, (1) ⇒ (2). -/
+`p₁`-perfect `E`: the tensor product is bounded because `E` is `p₁`-perfect, and pseudo-coherent
+because pullbacks and tensor products of pseudo-coherent complexes are ([Stacks, Tags 08H4,
+09J9]). -/
 theorem dbCoh_tensorObj_pull {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     {E : D B S hS (pullback f₁ f₂)} (hEpc : AlgebraicSpace.IsPseudoCoherent _ E)
     (hrel : RelativelyPerfect.IsRelativelyPerfect (pullback.fst f₁ f₂) E)

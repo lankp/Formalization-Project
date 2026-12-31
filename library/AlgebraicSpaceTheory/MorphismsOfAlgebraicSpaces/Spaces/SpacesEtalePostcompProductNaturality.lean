@@ -13,9 +13,11 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SpacesEtale
 # Change of the étale morphism in a base change
 
 Let `U` and `R` be algebraic spaces étale over `X` and let `θ : R ⟶ U` be a morphism over `X`. The
-morphism `V ×_X R ⟶ V ×_X U` is natural in `V`. For a morphism `X ⟶ Y`, the morphism `V ×_Y R ⟶ V
-×_Y U` is the morphism of products `R ⨯ (V ×_Y X) ⟶ U ⨯ (V ×_Y X)` given by `θ`. For `R = U ×_X U`
-and its two projections these are the parallel arrows of Stacks 03M8.
+morphism `V ×_X R ⟶ V ×_X U` is natural in `V`. For a morphism `X ⟶ Y`, the morphism
+`V ×_Y R ⟶ V ×_Y U` is the morphism of products `R ⨯ (V ×_Y X) ⟶ U ⨯ (V ×_Y X)` given by `θ`. For
+`R = U ×_X U` and its two projections these are the two parallel arrows whose equalizer describes
+the direct image of a module by a chart `U`
+(`AlgebraicGeometry.Space.exact_moduleChartDirectImage`).
 
 ## References
 

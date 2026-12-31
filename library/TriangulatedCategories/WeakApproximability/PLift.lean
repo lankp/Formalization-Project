@@ -9,15 +9,12 @@ public import Preliminaries.Tags.Attribute
 public import TriangulatedCategories.WeakApproximability.Basic
 
 /-!
-# Definition 4.5: lifts through an object property
+# Lifts through an object property
 
-This file formalizes Definition 4.5 of Lank--Pauwels, *Gluing weak
-approximability along recollements*, and transports a lift along an isomorphism of `E'`.
-
-The functor written `iStar` below is arbitrary.  Instantiating it by the `iStar` field of
-`DCAG.WeakApproximability.Recollement` gives the definition in [LP26]; no property of the
-functor is needed for this definition or its API.  The commuting triangle is rendered by the
-equation `iStar.map q = θ.hom ≫ f'`, where `θ : iStar.obj E ≅ E'`.
+Let `iStar : D ⥤ DZ` be a functor and `P` a class of objects of `D`.  A *`P`-lift* of a morphism
+`f' : E' ⟶ iStar.obj Y` is a morphism `q : E ⟶ Y` with `E ∈ P` together with an isomorphism
+`θ : iStar.obj E ≅ E'` such that `iStar.map q = θ.hom ≫ f'` ([LP26, Definition 4.5]).  In the
+application `iStar` is the functor `i^*` of a recollement; no property of it is needed here.
 
 The structure `PLift` is defined in `library/TriangulatedCategories/WeakApproximability/Defs.lean`.
 

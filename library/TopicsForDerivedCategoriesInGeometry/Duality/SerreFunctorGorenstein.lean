@@ -49,7 +49,8 @@ Then $\operatorname{Perf}(Y)$ admits an $f$-Serre functor if, and only if, $f$ i
 
 Gorenstein morphisms are AxiomMath's `Space.IsGorenstein`.  The proof uses that `f` is Gorenstein if
 and only if `f^! 𝒪_X` is invertible (`isGorenstein_iff_isInvertible_upperShriek_structureQcObj`),
-the isomorphism `f^× ≅ f^!` of [GL26, Lemma 2.22] and `nonempty_serreFunctor_iff_isInvertible`.  The
+the isomorphism `f^× ≅ f^!` for proper `f` ([GL26, Lemma 2.22]) and
+`nonempty_serreFunctor_iff_isInvertible`.  The
 space `Y` is Noetherian because it is proper over `X`. -/
 @[paper GL26b "lem:Gorenstein_iff_serre_functor_relative"]
 theorem nonempty_serreFunctor_iff_isGorenstein (hX : IsNoetherianSpace X)

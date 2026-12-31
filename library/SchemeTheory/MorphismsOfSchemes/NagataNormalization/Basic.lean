@@ -171,11 +171,9 @@ end Scheme
 
 /-! ### The normalization of a locally algebraic scheme over a field -/
 
-/-- **Stacks Project, Tag 0BXR part (1), finiteness.** The normalization morphism of a scheme
-locally of finite type over a field is finite.
-
-The tag is withheld: part (1) also asserts that the normalization is a disjoint union of normal
-irreducible locally algebraic schemes, which is not proved here. -/
+/-- The normalization morphism of a scheme locally of finite type over a field is finite. This is a
+part of [Stacks, Tag 0BXR], part (1), which also describes the normalization as a disjoint union of
+normal irreducible schemes. -/
 theorem isFinite_normalizationOverField (k : Type u) [Field k] {X : Scheme.{u}}
     (p : X ⟶ Spec (.of k)) [LocallyOfFiniteType p] :
     IsFinite (normalizationOverField k p) :=

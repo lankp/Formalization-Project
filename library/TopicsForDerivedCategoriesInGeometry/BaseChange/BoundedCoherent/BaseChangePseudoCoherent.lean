@@ -33,8 +33,6 @@ base change along `t`.  Let `K ∈ D^b_coh(Y₁ ×_S Y₂)`.  The following are 
 6. `L(t')^*K` is relatively perfect over `Y₁ ×_S T` (resp. `Y₂ ×_S T`) for some faithfully flat
    morphism `t : T ⟶ S` of Noetherian algebraic spaces.
 
-(GL26's labels: `…_affine1`, `…_affine2`, `…_affine3`, `…_affine3_closed`,
-`…_affine3_closed_some`, `…_affine4`.)
 
 ## Main results
 
@@ -185,8 +183,8 @@ theorem isRelPerfOverSnd_iff_exists_faithfullyFlat_baseChangeKernel (hS' : IsNoe
 `Y₁`, from Proposition 6.2 (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`, used
 only for (5) ⇒ (1)).  Let `S'` be a Noetherian
 algebraic space, `f₁ : Y₁ ⟶ S'` proper, `f₂ : Y₂ ⟶ S'` proper and flat and
-`K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  The six conditions of the theorem for `Y₁` are equivalent (module
-docstring, in GL26's order).  As stated in GL26.
+`K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  The six conditions for `Y₁` of the introduction of this file are
+equivalent.
 
 Source statement: "Let $S$ be a Noetherian algebraic space, and let $f_1\colon Y_1 \to S$ and
 $f_2\colon Y_2 \to S$ be proper morphisms of algebraic spaces with $f_2$ (resp.\ $f_1$) flat. For a
@@ -249,8 +247,8 @@ theorem isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae (hS' : IsNoetherianSp
 `Y₂`, from Proposition 6.2 (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`, used
 only for (5) ⇒ (1)).  Let `S'` be a Noetherian
 algebraic space, `f₁ : Y₁ ⟶ S'` proper and flat, `f₂ : Y₂ ⟶ S'` proper and
-`K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  The six conditions of the theorem for `Y₂` are equivalent.  As
-stated in GL26.
+`K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  The six conditions for `Y₂` of the introduction of this file are
+equivalent.
 
 Source statement: "Let $S$ be a Noetherian algebraic space, and let $f_1\colon Y_1 \to S$ and
 $f_2\colon Y_2 \to S$ be proper morphisms of algebraic spaces with $f_2$ (resp.\ $f_1$) flat. For a

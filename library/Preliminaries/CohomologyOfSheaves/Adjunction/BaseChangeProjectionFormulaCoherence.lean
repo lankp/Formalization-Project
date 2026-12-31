@@ -35,7 +35,8 @@ Consider a square of adjunctions `Lf ⊣ Rf`, `Lf' ⊣ Rf'`, `Lg ⊣ Rg`, `Lg' �
 compatible comparisons of the four left adjoints with them. Let `J` be an object of `A` with an
 isomorphism `v : TB(Lf J, K) ⟶ K`. The base change map at `K`, after `Rg`, is then a
 projection-formula map up to isomorphisms. For the derived functors of a Tor-independent square of
-schemes and `J` the structure sheaf this is the step of [Stacks, Tag 08IB] over an affine base.
+schemes and `J` the structure sheaf, this deduces the base change isomorphism over an affine base
+from the projection formula ([Stacks, Tag 08IB]).
 
 ## Main definitions
 
@@ -356,8 +357,8 @@ theorem αf'_app_comp_targetUnit (adjf : Lf ⊣ Rf)
     IsIso.hom_inv_id_assoc]
 
 /-- The comparison `αf` at `(Rg (Lg J), Rf K)` followed by `targetTensorMap` at `Lf (Rf K)` is `Lf`
-of `sourceTensorMap` followed by `pullbackPushforwardSquare` at `Rf K`. This is the diagram of
-[Stacks, Tag 0B6B] for the transposed square. -/
+of `sourceTensorMap` followed by `pullbackPushforwardSquare` at `Rf K` ([Stacks, Tag 0B6B], for the
+transposed square). -/
 theorem αf_app_comp_targetTensorMap (adjf : Lf ⊣ Rf) (adjg : Lg ⊣ Rg) (adjg' : Lg' ⊣ Rg')
     (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc)
     (TA : A × A ⥤ A) (TB : B × B ⥤ B) (TA' : A' × A' ⥤ A') (TB' : B' × B' ⥤ B')

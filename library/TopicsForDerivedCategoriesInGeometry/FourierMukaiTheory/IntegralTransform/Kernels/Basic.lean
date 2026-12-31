@@ -27,16 +27,16 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Notions
 
 /-!
-# Kernels over algebraic spaces: the common ingredients of GL26 Lemmas 2.25 and 2.26
+# Kernels over algebraic spaces: the projection map and the triple fibre product
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.5,
-`sec:funct_on_kernel`: the ingredients of Lemma 2.25 (`lem:funct_on_kernel`,
-`FourierMukaiTheory/IntegralTransform/Kernels/Diagonal.lean`) and of Lemma 2.26 (`lem:convolution`,
-`FourierMukaiTheory/IntegralTransform/Kernels/Convolution.lean`). Among them are
+This file has what two theorems have in common: the structure sheaf of the diagonal is the kernel of
+the identity (`FourierMukaiTheory/IntegralTransform/Kernels/Diagonal.lean`, [GL26, Lemma 2.25]), and
+the composite of two transforms has the convolution of the kernels as its kernel
+(`FourierMukaiTheory/IntegralTransform/Kernels/Convolution.lean`, [GL26, Lemma 2.26]). Among it are
 
 * the projection map natural in the pulled-back variable (`projNatRight`): for fixed `E ∈ D(X)`, the
-  maps `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` of Stacks 08IN (AxiomMath's
-  `smallEtaleProjectionFormulaMap`) form a natural transformation in `K`
+  maps `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` of the projection formula
+  (`smallEtaleProjectionFormulaMap`) form a natural transformation in `K`
   (`smallEtaleProjectionFormulaMap_naturality_right`);
 * the triple fibre product `Y₁ ×_S Y₂ ×_S Y₃`, modelled as `(Y₁ ×_S Y₂) ×_{Y₂} (Y₂ ×_S Y₃)`, and the
   cartesian square exhibiting its projection to `Y₁ ×_S Y₃` as a base change of `Y₂ ⟶ S`
@@ -45,22 +45,13 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 ## Main results
 
 * `DCAG.IntegralTransform.structureObj_eq_structureDerived`: `structureObj X`, the
-  structure sheaf over the small étale site of `X`, is AxiomMath's `structureDerived X`, the
+  structure sheaf over the small étale site of `X`, is `structureDerived X`, the
   structure sheaf over the small étale ringed topos.
-
-## Implementation notes
-
-The proofs use AxiomMath's `isQuasiCompact_of_isClosedImmersion'` (Stacks 04CG),
-`isQuasiCompact_of_isPullback`, `isQuasiSeparated_of_isPullback` (Stacks 03HF),
-`isFlat_isStableUnderBaseChange` (Stacks 03MO), `SheafOfModules.isQuasicoherentOnSite_unit`
-(Stacks 03DL (6) for the structure sheaf), `AlgebraicSpaces.isPullback_hom` (Stacks 02X2) and
-`DerivedTensorProduct.unitNatIso` (Stacks 0FPT).
 
 ## References
 
 * [GL26] Lemmas 2.25 and 2.26.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 02X2, 03DL, 03HF, 03MO, 03XF, 04CG,
-  08IN, 0FPT.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03XF, 08IN.
 -/
 
 @[expose] public noncomputable section
@@ -86,8 +77,8 @@ section Structure
 
 variable (X : AlgebraicSpaces B S hS)
 
-/-- `structureObj X`, the structure sheaf over the small étale site of `X`, is AxiomMath's
-`structureDerived X`, the structure sheaf over the small étale ringed topos. -/
+/-- `structureObj X`, the structure sheaf over the small étale site of `X`, is `structureDerived X`,
+the structure sheaf over the small étale ringed topos. -/
 theorem structureObj_eq_structureDerived : structureObj X = structureDerived X := rfl
 
 /-- The right unit law of `⊗^L` is AxiomMath's `DerivedTensorProduct.unitNatIso`. -/

@@ -301,8 +301,8 @@ private theorem exists_homTransition_eq_map_comp (hX : D.HomDescent X L₀) (hY 
 
 end Helpers
 
-/-- **Descent of derived morphisms, the conclusion of [Stacks, Tag 0DI7], is invariant under an
-isomorphism of the first argument.** -/
+/-- **Descent of derived morphisms (`HomDescent`: `colim Hom(K_i, L_i) ⟶ Hom(K, L)` is bijective) is
+invariant under an isomorphism of the first argument.** -/
 theorem homDescent_of_iso_fst {K₀ K₀' : DerivedCategory (SheafOfModules.{u}
       (structureSheafRing D.X₀.left.toRingedSpace))} (e : K₀ ≅ K₀') (hd : D.HomDescent K₀ L₀) :
     D.HomDescent K₀' L₀ := by
@@ -367,8 +367,8 @@ private theorem exists_homTransition_eq_of_biprod {K₁ K₂ : DerivedCategory (
         (D.stagePullback k).map (biprod.snd : K₁ ⊞ K₂ ⟶ K₂) ≫ y) e₁ e₂).trans
         ((D.stagePullback k).eq_map_fst_comp_add_map_snd_comp _).symm)⟩
 
-/-- **Descent of derived morphisms, the conclusion of [Stacks, Tag 0DI7], is closed under binary
-biproducts in the first argument.** -/
+/-- **Descent of derived morphisms (`HomDescent`) is closed under binary biproducts in the first
+argument.** -/
 theorem homDescent_biprod (K₁ K₂ : DerivedCategory (SheafOfModules.{u}
       (structureSheafRing D.X₀.left.toRingedSpace)))
     (h₁ : D.HomDescent K₁ L₀) (h₂ : D.HomDescent K₂ L₀) : D.HomDescent (K₁ ⊞ K₂) L₀ :=

@@ -12,13 +12,13 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 public import TriangulatedCategories.ObjectPropertyLiftShift
 
 /-!
-# GL26 Definition C.3 as printed: `Φ_w` on `D_qc`
+# The 2-morphism `Φ_w` of a morphism of kernels, on `D_qc`
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
-Appendix C (`sec:cmp`), **Definition C.3** (`cmp:def:induced`): let `f_i : Y_i ⟶ S` be proper
-flat morphisms of Noetherian algebraic spaces and `p_i : Y₁ ×_S Y₂ ⟶ Y_i` the projections.  A
-morphism `w : M ⟶ N` in `D_qc(Y₁ ×_S Y₂)` induces a 2-morphism `Φ_w : Φ_M ⇒ Φ_N` in `Triang` with
-components `(Φ_w)_A = R(p₂)_*(L(p₁)^*A ⊗^L w)`, `A ∈ D_qc(Y₁)`.
+Let `f_i : Y_i ⟶ S` be proper flat morphisms of Noetherian algebraic spaces and
+`p_i : Y₁ ×_S Y₂ ⟶ Y_i` the projections.  A morphism `w : M ⟶ N` in `D_qc(Y₁ ×_S Y₂)` induces a
+2-morphism `Φ_w : Φ_M ⇒ Φ_N` in `Triang` with components `(Φ_w)_A = R(p₂)_*(L(p₁)^*A ⊗^L w)`,
+`A ∈ D_qc(Y₁)` ([GL26, Definition C.3]).  Here `Triang` is the 2-category of triangulated
+categories, exact functors and natural transformations compatible with the shifts.
 
 ## Main definitions
 
@@ -26,13 +26,13 @@ components `(Φ_w)_A = R(p₂)_*(L(p₁)^*A ⊗^L w)`, `A ∈ D_qc(Y₁)`.
   lift of `transformOver f₁ f₂ K` (definitionally `BaseChange.transform`, which shows
   that it preserves `D_qc`); it commutes with the shifts (Mathlib's
   `ObjectProperty.commShiftLift`).
-* `transformOverMapQc`: **Definition C.3** as printed, `Φ_w : Φ_M ⟶ Φ_N` on `D_qc`, with the
-  components of `transformOverMap` (`transformOverMapQc_app_hom`).
+* `transformOverMapQc`: `Φ_w : Φ_M ⟶ Φ_N` on `D_qc`, with the components of `transformOverMap`
+  (`transformOverMapQc_app_hom`).
 
 ## Main results
 
-* `commShift_transformOverMapQc`: `Φ_w` commutes with the shifts, i.e. is a 2-morphism of
-  `Triang` (GL26 Definition B.6).
+* `commShift_transformOverMapQc`: `Φ_w` commutes with the shifts, i.e. is a 2-morphism of `Triang`
+  ([GL26, Definition B.6]).
 
 ## Implementation notes
 
@@ -45,12 +45,9 @@ the shifts because its whiskering by the fully faithful inclusion `D_qc(Y₂) �
 Noetherian", "`f_i` flat" and "`f₂` proper" of the definition are not used; `f₁` proper gives `p₂`
 quasi-compact and quasi-separated, so that `R(p₂)_*` preserves `D_qc`.
 
-The proof uses Stacks 08F4, 08F5, 08FA (1) (through `BaseChange.transform`).
-
 ## References
 
 * [GL26] Definitions B.6 and C.3.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 08F4, 08F5, 08FA.
 
 ## Tags
 

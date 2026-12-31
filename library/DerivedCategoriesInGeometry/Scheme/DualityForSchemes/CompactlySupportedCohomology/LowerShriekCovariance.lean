@@ -19,34 +19,14 @@ public import SchemeTheory.CohomologyOfSchemes.Duality.ExtensionZeroCoherent.Del
 public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
 
 /-!
-# Covariance of compactly supported cohomology for open immersions and étale morphisms
+# The pullback of bounded coherent complexes along a flat morphism
 
-In Situation [Stacks, Tag 0F42] let `f : X ⟶ Y` be a morphism of `FTS_S`.
-
-* For an open `U ⊆ X` and `g = f|_U` there is a canonical morphism `Rg_!(K|_U) ⟶ Rf_! K`,
-functorial in `K` in `D^b_{Coh}(𝒪_X)` ([Stacks, Tag 0G56]).
-
-* For an étale `h : U ⟶ X` and `g = f ∘ h` there is a canonical morphism `Rg_!(h^* K) ⟶ Rf_! K`,
-functorial in `K` ([Stacks, Tag 0G57]).
-
-Under the adjunction of [Stacks, Tag 0G51] both correspond to
-`Hom_X(K, f^! L) ⟶ Hom_U(h^* K, h^* f^! L) = Hom_U(h^* K, g^! L)`.
+Let `h : U ⟶ X` be a flat morphism of schemes with `U` locally Noetherian. The derived pullback
+along `h` maps `D^b_{Coh}(𝒪_X)` into `D^b_{Coh}(𝒪_U)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.boundedCoherentPullback`: `h^* : D^b_{Coh}(𝒪_X) ⥤ D^b_{Coh}(𝒪_U)` for `h`
-  flat.
-
-## References
-
-* [Stacks Project, Tag 0ATX](https://stacks.math.columbia.edu/tag/0ATX)
-* [Stacks Project, Tag 0EBF](https://stacks.math.columbia.edu/tag/0EBF)
-* [Stacks Project, Tag 0F42](https://stacks.math.columbia.edu/tag/0F42)
-* [Stacks Project, Tag 0FWI](https://stacks.math.columbia.edu/tag/0FWI)
-* [Stacks Project, Tag 0G2X](https://stacks.math.columbia.edu/tag/0G2X)
-* [Stacks Project, Tag 0G51](https://stacks.math.columbia.edu/tag/0G51)
-* [Stacks Project, Tag 0G56](https://stacks.math.columbia.edu/tag/0G56)
-* [Stacks Project, Tag 0G57](https://stacks.math.columbia.edu/tag/0G57)
+* `AlgebraicGeometry.boundedCoherentPullback`: `h^* : D^b_{Coh}(𝒪_X) ⥤ D^b_{Coh}(𝒪_U)` for `h` flat.
 -/
 
 @[expose] public noncomputable section

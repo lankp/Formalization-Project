@@ -15,9 +15,10 @@ public import TriangulatedCategories.Mates.AdjunctionUnitsBicategory
 
 Let `F₁ ⊣ G₁` and `F₂ ⊣ G₂` be adjunctions of additive functors and `θ : 𝟭 ⟶ G₁ F₂` a natural
 transformation, with mate `ν : G₂ ⟶ G₁`. The direct sum of the two adjunctions, twisted by the
-automorphism `(1, ν; 0, 1)` of the direct sum of `G₁` and `G₂` as in [GL26, Lemma C.1 (1)], is an
-adjunction between the direct sums. The component `𝟭 ⟶ G₁ F₂` of its unit is `θ`. This is the
-construction of the adjunction of [GL26, Example-Claim C.4].
+automorphism `(1, ν; 0, 1)` of the direct sum of `G₁` and `G₂`
+(`DCAG.CategoricalPreliminaries.Adjunction.twist`, [GL26, Lemma C.1 (1)]), is an adjunction between
+the direct sums. The component `𝟭 ⟶ G₁ F₂` of its unit is `θ` (compare
+[GL26, Example-Claim C.4]).
 
 ## Main definitions
 

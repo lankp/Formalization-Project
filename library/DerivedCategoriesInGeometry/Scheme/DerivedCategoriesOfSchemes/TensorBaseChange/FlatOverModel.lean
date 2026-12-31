@@ -17,16 +17,17 @@ public import Preliminaries.DerivedCategories.LocalizedModuleHomology
 public import Preliminaries.SheavesOfModules.RingedSpace.Flat
 
 /-!
-# The map of [Stacks, Tag 0DJ7] at a complex flat over the base
+# The base change map on cohomology at a complex flat over the base
 
 Let `R → A`, `R → R'`, `A → A'`, `R' → A'` be a square of rings in which `A'` is a localization of
 `A ⊗_R R'`, and let `N` be a complex of `A`-modules that is K-flat over `R`. For every isomorphism
-`α : A' ⊗_A N ≅ Z` the map `H^n(N ⊗^L_R R') ⊗_{A ⊗_R R'} A' ⟶ H^n(Z)` of [Stacks, Tag 0DJ7] is an
+`α : A' ⊗_A N ≅ Z` the map `H^n(N ⊗^L_R R') ⊗_{A ⊗_R R'} A' ⟶ H^n(Z)` ([Stacks, Tag 0DJ7]) is an
 isomorphism in every degree.
 
 On the stalks of a cartesian square of schemes this gives: for a bounded-above complex `𝒢^•` of
-`𝒪_X`-modules flat over `S`, the comparison `L(g')^*𝒢^• ⟶ (g')^*𝒢^•` satisfies condition (1) of
-[Stacks, Tag 0DJ8].
+`𝒪_X`-modules flat over `S`, the base change map on cohomology of the comparison
+`L(g')^*𝒢^• ⟶ (g')^*𝒢^•` is an isomorphism at every point and in every degree ([Stacks, Tag 0DJ8],
+condition (1)).
 
 ## Main results
 
@@ -426,8 +427,9 @@ theorem isLocalizedModule_modelKappaRest_f (S : Submonoid (A ⊗[R] R'))
 include ε hF in
 /-- Let `A'` be the localization of `A ⊗_R R'` at `S`, let `R₀ ⟶ R'` be surjective and `ε : F ⟶ R'`
 a K-flat resolution over `R₀`. For a complex `N` of `A`-modules that is K-flat over `R` and an
-isomorphism `α : A' ⊗_A N ≅ Z`, the map of [Stacks, Tag 0DJ7] at `(N, Z, α)` is an isomorphism in
-every degree. -/
+isomorphism `α : A' ⊗_A N ≅ Z`, the base change map
+`RingTheory.TorIndependence.ringBaseChangeCohomologyMap` at `(N, Z, α)` is an isomorphism in every
+degree. -/
 theorem isIso_ringBaseChangeCohomologyMap_of_kFlat_of_model (S : Submonoid (A ⊗[R] R'))
     (hloc : letI := (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')).toAlgebra
       IsLocalization S A')
@@ -455,8 +457,9 @@ end Model
 section Unconditional
 
 /-- Let `A'` be the localization of `A ⊗_R R'` at `S`. For a complex `N` of `A`-modules that is
-K-flat over `R` and an isomorphism `α : A' ⊗_A N ≅ Z`, the map of [Stacks, Tag 0DJ7] at `(N, Z, α)`
-is an isomorphism in every degree. -/
+K-flat over `R` and an isomorphism `α : A' ⊗_A N ≅ Z`, the base change map
+`RingTheory.TorIndependence.ringBaseChangeCohomologyMap` at `(N, Z, α)` is an isomorphism in every
+degree. -/
 theorem isIso_ringBaseChangeCohomologyMap_of_kFlat (S : Submonoid (A ⊗[R] R'))
     (hloc : letI := (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')).toAlgebra
       IsLocalization S A')
@@ -517,8 +520,8 @@ theorem kFlat_stalk_of_isFlatOver (G : CochainComplex X.Modules ℤ)
   exact CochainComplex.KFlat.kFlat_of_flat.{u, u} P d
 
 /-- For a cartesian square of schemes and a bounded-above complex `𝒢^•` of `𝒪_X`-modules with terms
-flat over `S`, the map of [Stacks, Tag 0DJ7] at the comparison `L(g')^*𝒢^• ⟶ (g')^*𝒢^•` is an
-isomorphism at `x'` in degree `n`. -/
+flat over `S`, the base change map `AlgebraicGeometry.baseChangeCohomologyMap` at the comparison
+`L(g')^*𝒢^• ⟶ (g')^*𝒢^•` is an isomorphism at `x'` in degree `n`. -/
 @[stacks 0DJ8 "condition (1), for a bounded-above complex with terms flat over `S`"]
 theorem isIso_baseChangeCohomologyMap_derivedPullbackNatTrans_of_isFlatOver
     (hpb : IsPullback g' f' f g) (w : g' ≫ f = f' ≫ g) (G : CochainComplex X.Modules ℤ)

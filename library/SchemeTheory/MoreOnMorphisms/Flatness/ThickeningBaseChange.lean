@@ -11,20 +11,11 @@ public import Mathlib.RingTheory.RingHom.Flat
 public import SchemeTheory.MoreOnMorphisms.Thickenings
 
 /-!
-# Flatness across cartesian thickenings
+# Flatness along an isomorphism of rings
 
-Let `X ⊆ X'`, `Y ⊆ Y'` and `S ⊆ S'` be thickenings, let `f : X ⟶ Y` and `f' : X' ⟶ Y'` be compatible
-morphisms over `S` and `S'`, and assume both closed subschemes are the base change of the base
-thickening: `X = S ×_{S'} X'` and `Y = S ×_{S'} Y'`. If `X' → S'` is flat and locally of finite
-presentation, `Y' → S'` is locally of finite type and `f` is flat, then `f'` is flat; and at every
-point the local ring of `Y'` is flat and essentially of finite presentation over the local ring of
-`S'`.
-
-## References
-
-* [Stacks Project, Lemma 37.10.4 (Tag 0CF3)](https://stacks.math.columbia.edu/tag/0CF3)
-* [Stacks Project, Lemma 10.128.9 (Tag 05UV)](https://stacks.math.columbia.edu/tag/05UV)
-* [Stacks Project, Definition 37.2.1 (Tag 04EX)](https://stacks.math.columbia.edu/tag/04EX)
+Let `e : A ≃ A'` be an isomorphism of rings, `N` an `A`-module, `N'` an `A'`-module and `N ≃ N'` an
+additive isomorphism that is semilinear over `e`.  If `N'` is flat over `A'`, then `N` is flat over
+`A`.
 -/
 
 @[expose] public section

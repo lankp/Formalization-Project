@@ -121,8 +121,8 @@ theorem transitionHom_base_apply (D : DescentDatum B S hS Yi f)
         (((modulePullbackCompIso B S hS w vi).inv.app (D.F i)).val.app (.op U) m)))
 
 /-- Reading a section of an étale restriction along a composite back as a section of the iterated
-inverse image, through the comparison of [Stacks, Tag 03LU], is reading it back along the second
-factor over the induced chart. -/
+inverse image, through the comparison `modulePullbackCompIso` ([Stacks, Tag 03LU]), is reading it
+back along the second factor over the induced chart. -/
 theorem etaleSect_compIso_inv_etaleSectInv {C₁ T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T)
     (hw : IsEtale B S hS w.hom) (vi : T ⟶ C₁) (hvi : IsEtale B S hS vi.hom)
     (hwvi : IsEtale B S hS (w ≫ vi).hom) (M : Modules.{u, u} B S hS C₁.1 C₁.2)

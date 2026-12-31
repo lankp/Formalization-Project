@@ -20,8 +20,8 @@ restriction of sections.
 ## Main results
 
 * `ProjectiveSpectrum.awayToSection_degreeZeroRingMap`: Restriction of the structure sheaf of `Proj`
-  from `D₊(f)` to `D₊(g)` is, under the canonical maps from the degree-zero localizations, the
-  degree-zero ring map of Tag 01M4.
+  from `D₊(f)` to `D₊(g)` is, under the canonical maps from the degree-zero localizations, the ring
+  map `A₍f₎ → A₍g₎`.
 * `ProjectiveSpectrum.val_mapId`: Enlarging the denominator submonoid of a degree-zero fraction is,
   on the underlying localizations, the canonical localization map.
 * `ProjectiveSpectrum.map_localizedRingMap`: Both canonical maps into a common further localization
@@ -81,7 +81,7 @@ lemma map_localizedRingMap (f g : S)
   exact DFunLike.congr_fun key w
 
 /-- Restriction of the structure sheaf of `Proj` from `D₊(f)` to `D₊(g)` is, under the canonical
-maps from the degree-zero localizations, the degree-zero ring map of Tag 01M4. -/
+maps from the degree-zero localizations, the ring map `S₍f₎ → S₍g₎`. -/
 theorem awayToSection_degreeZeroRingMap (f g : S)
     (hf : ∃ d : ℕ, 0 < d ∧ f ∈ 𝒜 d) (hg : ∃ d : ℕ, 0 < d ∧ g ∈ 𝒜 d)
     (hfg : ProjectiveSpectrum.basicOpen 𝒜 g ≤ ProjectiveSpectrum.basicOpen 𝒜 f) :

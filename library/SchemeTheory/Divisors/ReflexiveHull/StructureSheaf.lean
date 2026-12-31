@@ -9,52 +9,34 @@ module
 public import SchemeTheory.Divisors.Reflexive.DoubleDual
 
 /-!
-# The structure sheaf is reflexive
+# The dual of the structure sheaf
 
-The dual `𝒪_X^∨ = SheafHom(𝒪_X, 𝒪_X)` of the structure sheaf of a scheme is a copy of `𝒪_X`: a
-local endomorphism of `𝒪_U` is multiplication by its value at `1`.  Consequently the canonical
-map `𝒪_X ⟶ 𝒪_X^∨∨` is an isomorphism, so the structure sheaf is reflexive.
-
-Neither integrality nor local Noetherianity of `X` is used; the result holds for an arbitrary
-scheme.  This is the input "`𝒪_X` is reflexive" that [Stacks, Tag
-0AY4](https://stacks.math.columbia.edu/tag/0AY4) needs in order to conclude that the dual of a
-coherent module is reflexive.  The Stacks Project obtains it from the affine-local criterion of
-Tag 0AY0; here it is proved directly from the defining formula of the dual, so no affine-local
-comparison of `SheafHom` with an algebraic `Hom` module is involved.
+The dual `𝒪_X^∨ = SheafHom(𝒪_X, 𝒪_X)` of the structure sheaf of a scheme is a copy of `𝒪_X`: a local
+endomorphism of `𝒪_U` is multiplication by its value at `1`.
 
 ## Main definitions
 
 * `unitModule X`: the structure sheaf of `X` as a module over itself, at the type `X.Modules`.
 * `oneSection X U`: the unit of `Γ(X, U)`, as a local section of `𝒪_X`.
 * `unitFunctional X U`: the identity endomorphism of `𝒪_U`, as a local section of `𝒪_X^∨`.
-* `dualDualUnit X`: evaluation at the identity functional, a morphism `𝒪_X^∨∨ ⟶ 𝒪_X`.
 
 ## Main results
 
 * `eq_smul_unitFunctional`: a local functional on the structure sheaf is the multiple of the
-  identity functional by its own value at `1`.  This is what makes `𝒪_X^∨` a copy of `𝒪_X`.
+  identity functional by its own value at `1`.
 
 ## Implementation notes
 
-The dual is `DCAG.AlgebraicGeometry.ReflexiveModules.dualSheaf`, whose sections over `U` are
-the morphisms `𝒪_U ⟶ 𝒪_U` of `𝒪_U`-modules over the slice site, so `unitFunctional` is literally
-an identity morphism and `dualPairing_unitFunctional` holds by definitional unfolding.
+The dual is `DCAG.AlgebraicGeometry.ReflexiveModules.dualSheaf`, whose sections over `U` are the
+morphisms `𝒪_U ⟶ 𝒪_U` of `𝒪_U`-modules over the slice site, so `unitFunctional` is an identity
+morphism.
 
-Reflexivity is proved by exhibiting a two-sided inverse of `toDoubleDual` rather than by
-constructing the isomorphism `𝒪_X^∨ ≅ 𝒪_X` and transporting along it.  That avoids building the
-multiplication morphism `𝒪_X ⟶ 𝒪_X^∨` as a morphism of sheaves of modules: only its value
-formula is needed, and that is `eq_smul_unitFunctional`.
-
-`unitModule` is an `abbrev`, and is load-bearing rather than cosmetic.
-`Γ(SheafOfModules.unit (structureSheaf X.sheaf), U)` and `Γ(X, U)` are the same type, but
-`structureSheaf X.sheaf` elaborates at `TopCat.Sheaf RingCat X.toPresheafedSpace` rather than at
-`Sheaf (Opens.grothendieckTopology X) RingCat`, so without the `X.Modules` ascription neither the
-`.presheaf` projection nor the module structure on sections is found by instance search.
+`unitModule` is an `abbrev`: without the type `X.Modules` instance search does not find the module
+structure on sections.
 
 ## References
 
 * [Stacks Project, Tag 0AVU](https://stacks.math.columbia.edu/tag/0AVU)
-* [Stacks Project, Tag 0AY0](https://stacks.math.columbia.edu/tag/0AY0)
 * [Stacks Project, Tag 0AY4](https://stacks.math.columbia.edu/tag/0AY4)
 -/
 

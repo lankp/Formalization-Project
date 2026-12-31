@@ -87,8 +87,8 @@ variable (X : RingedSite.{u, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The bijection of the adjunction `- ⊗ᴸ B ⊣ R𝓗om(B, -)` of [Stacks, Tag 08J8] is natural in
-`B`: precomposing `R𝓗om(B, Z) ⟶ R𝓗om(B', Z)` corresponds to tensoring with `B' ⟶ B`. -/
+/-- The bijection of the adjunction `- ⊗ᴸ B ⊣ R𝓗om(B, -)` ([Stacks, Tag 08J8]) is natural in `B`:
+precomposing `R𝓗om(B, Z) ⟶ R𝓗om(B', Z)` corresponds to tensoring with `B' ⟶ B`. -/
 theorem derivedTensorSheafHomAdjunction_homEquiv_symm_naturality_middle
     (A : DerivedCategory
       (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)))
@@ -123,7 +123,7 @@ variable (X : Scheme.{u})
 abbrev Std := DerivedCategory (SheafOfModules.{u}
   (DCAG.SheafOfModules.Tensor.ringSheaf (DCAG.SheafOfModules.ringedSite X.sheaf).O))
 
-/-- The derived tensor product of `D(𝒪_X)` at which [Stacks, Tag 08J8] is stated. -/
+/-- The derived tensor product `- ⊗ᴸ -` on `D(𝒪_X)`, at the standard model. -/
 abbrev tensor : Std X ⥤ Std X ⥤ Std X :=
   DCAG.SheafOfModules.derivedTensorProductFunctor (DCAG.SheafOfModules.ringedSite X.sheaf)
 
@@ -131,11 +131,12 @@ abbrev tensor : Std X ⥤ Std X ⥤ Std X :=
 abbrev sheafHom : (Std X)ᵒᵖ ⥤ Std X ⥤ Std X :=
   RingedSite.derivedSheafHomBifunctor (DCAG.SheafOfModules.ringedSite X.sheaf)
 
-/-- The adjunction `- ⊗ᴸ B ⊣ R𝓗om(B, -)` of [Stacks, Tag 08J8] on `D(𝒪_X)`. -/
+/-- The adjunction `- ⊗ᴸ B ⊣ R𝓗om(B, -)` on `D(𝒪_X)` ([Stacks, Tag 08J8]). -/
 abbrev tensorHomAdjunction (B : Std X) : (tensor X).flip.obj B ⊣ (sheafHom X).obj (op B) :=
   RingedSite.derivedTensorSheafHomAdjunction (DCAG.SheafOfModules.ringedSite X.sheaf) B
 
-/-- The tensor–internal-Hom bijection of [Stacks, Tag 08J8]. -/
+/-- The bijection between morphisms `A ⟶ R𝓗om(B, Z)` and morphisms `A ⊗ᴸ B ⟶ Z`
+([Stacks, Tag 08J8]). -/
 def curry (A B Z : Std X) :
     (A ⟶ ((sheafHom X).obj (op B)).obj Z) ≃ (((tensor X).obj A).obj B ⟶ Z) :=
   ((tensorHomAdjunction X B).homEquiv A Z).symm
@@ -175,8 +176,8 @@ abbrev push : Std X ⥤ Std Y :=
 abbrev pull : Std Y ⥤ Std X :=
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f.toLRSHom.toShHom
 
-/-- **The projection formula map** `Rf_*F ⊗ᴸ D ⟶ Rf_*(F ⊗ᴸ Lf^*D)` of [Stacks, Tag 08EU], read
-at the derived tensor product of [Stacks, Tag 08J8]. -/
+/-- **The projection formula map** `Rf_*F ⊗ᴸ D ⟶ Rf_*(F ⊗ᴸ Lf^*D)`, for the derived tensor product
+`tensor` ([Stacks, Tag 08EU]). -/
 def projectionMap (F : Std X) (D : Std Y) :
     ((tensor Y).obj ((push f).obj F)).obj D ⟶
       (push f).obj (((tensor X).obj F).obj ((pull f).obj D)) :=
@@ -257,7 +258,7 @@ theorem qcoh_of_isCoherent [IsLocallyNoetherian X] (E : Std X)
 theorem plusCoh_le_qcoh [IsLocallyNoetherian X] : plusCoh X ≤ qcoh X :=
   fun E h => qcoh_of_isCoherent E h.2
 
-/-- The biduality morphism `M ⟶ R𝓗om(R𝓗om(M, K), K)` of [Stacks, Tag 0A89]. -/
+/-- The biduality morphism `M ⟶ R𝓗om(R𝓗om(M, K), K)` ([Stacks, Tag 0A89]). -/
 def bidual (Y : Scheme.{u}) (K M : Std Y) :
     M ⟶ ((sheafHom Y).obj (op (((sheafHom Y).obj (op M)).obj K))).obj K :=
   RingedSite.derivedBiduality (DCAG.SheafOfModules.ringedSite Y.sheaf) K M
@@ -318,8 +319,9 @@ theorem isBoundedBelow_of_isDualizingComplex_standard [IsLocallyNoetherian Y] [C
     ((comparison Y).functor.obj K) i).1 (hn i hi)⟩
 
 /-- **`R𝓗om(Lf^* D_Y(M), A)` has quasi-coherent cohomology** for `M` in `D^+_Coh(𝒪_Y)` and `A` in
-`D^+_QCoh(𝒪_X)`: `D_Y(M)` is pseudo-coherent, so is its derived pullback ([Stacks, Tag 09U7]),
-and [Stacks, Tag 0A6H] part (1) applies. -/
+`D^+_QCoh(𝒪_X)`: `D_Y(M)` is pseudo-coherent, so is its derived pullback ([Stacks, Tag 09U7]), and
+`R𝓗om` from a pseudo-coherent object to one of `D^+_QCoh(𝒪_X)` has quasi-coherent cohomology
+([Stacks, Tag 0A6H], part (1)). -/
 theorem qcoh_sheafHom_pull [IsNoetherian Y] {K : Std Y} (hK : IsDualizingComplex K) (M : Std Y)
     (hM : plusCoh Y M) (A : Std X)
     (hA : qcohPlusProperty X ((comparison X).functor.obj A)) :
@@ -347,14 +349,15 @@ def pushModelIso :
       (comparison X).functor ⋙ DCAG.Duality.derivedPushforward f :=
   DCAG.DerivedModel.derivedPushforwardModelIso f.toLRSHom.toShHom
 
-/-- The twisted inverse image `a` of [Stacks, Tag 0A9E], read at the standard model. -/
+/-- The twisted inverse image `a`, the right adjoint of `Rf_*` on `D_QCoh` ([Stacks, Tag 0A9E]),
+with values in the standard model of `D(𝒪_X)`. -/
 abbrev rightAdjointStd : (qcoh Y).FullSubcategory ⥤ Std X :=
   DualityFormula.transportedRightAdjoint (comparison X) (comparison Y)
     (Coherator.quasiCoherentProp X) (Coherator.quasiCoherentProp Y)
     (twistedInverseImage f (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
 
-/-- The adjunction bijection `(Rf_* F ⟶ M) ≃ (F ⟶ a M)` of [Stacks, Tag 0A9E], read at the
-standard model. -/
+/-- The bijection `(Rf_* F ⟶ M) ≃ (F ⟶ a M)` of the adjunction `Rf_* ⊣ a`, at the standard model.
+-/
 abbrev adjunctionHomEquiv (M : (qcoh Y).FullSubcategory) (F : Std X) (hF : qcoh X F) :
     ((push f).obj F ⟶ M.obj) ≃ (F ⟶ (rightAdjointStd f).obj M) :=
   DualityFormula.transportedHomEquiv (comparison X) (comparison Y) (push f)
@@ -372,10 +375,9 @@ variable [IsNoetherian Y] {K : Std Y} (hK : IsDualizing K)
 abbrev dualizingObject (hK : IsDualizing K) : (qcoh Y).FullSubcategory :=
   ⟨K, qcoh_of_isDualizingComplex hK⟩
 
-/-- **The duality formula on a proper-type morphism, [Stacks, Tag 0AU2]**: for `f : X ⟶ Y` qcqs
-between qcqs schemes with `Y` Noetherian, `a` the right adjoint of `Rf_*` on `D_QCoh` and `K` a
-dualizing complex on `Y`, there is an isomorphism `a(M) ≅ R𝓗om(Lf^* R𝓗om(M, K), a(K))` natural
-in `M ∈ D^+_Coh(𝒪_Y)`. -/
+/-- **The duality formula** ([Stacks, Tag 0AU2]): for `f : X ⟶ Y` qcqs between qcqs schemes with
+`Y` Noetherian, `a` the right adjoint of `Rf_*` on `D_QCoh` and `K` a dualizing complex on `Y`,
+there is an isomorphism `a(M) ≅ R𝓗om(Lf^* R𝓗om(M, K), a(K))` natural in `M ∈ D^+_Coh(𝒪_Y)`. -/
 def dualityIso :
     ObjectProperty.ιOfLE plusCoh_le_qcoh ⋙ rightAdjointStd f ≅
       (plusCoh Y).ι ⋙ ((sheafHom Y).flip.obj K).rightOp ⋙ (pull f).op ⋙

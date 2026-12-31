@@ -15,32 +15,21 @@ public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.CategoryTheory.Limits.ExactFunctor
 import Preliminaries.Tags.StacksAttribute
 
-/-! # Reading flatness and right exactness off the tensor bifunctor of a ringed site
+/-! # Flatness and right exactness of the tensor product of modules on a ringed site
 
-The canonical tensor bifunctor `DCAG.SheafOfModules.Tensor.sheafTensor` is the one used by
-Tag 06YM and the K-flatness predicate of Tag 06Y9. Tag 05NB states preservation of colimits
-directly for its fixed-left-factor functor. This file combines that result with the right-tensor
-form of flatness from Tag 03ER (3) and the canonical braiding, so that the exactness and colimit
-statements can be used in either tensor order.
+The tensor product `DCAG.SheafOfModules.Tensor.sheafTensor` of sheaves of modules preserves colimits
+in each variable, and `- ⊗ X` is exact if and only if `X` is flat. By the symmetry of the tensor
+product both statements hold in either order of the factors.
 
 ## Main results
 
 * `DCAG.SheafOfModules.exactFunctor_sheafTensorFlip_of_isFlat` and its converse
   `isFlat_of_exactFunctor_sheafTensorFlip`: flatness read off the flipped `sheafTensor`.
-* `DCAG.SheafOfModules.preservesColimits_sheafTensorObj` and
-  `preservesColimits_sheafTensorFlipObj`: Tag 05NB in both tensor orders, with
-  `preservesFiniteColimits_sheafTensorObj` and `preservesFiniteColimits_sheafTensorFlipObj`
-  the right-exactness forms its consumers ask for.
+* `DCAG.SheafOfModules.preservesColimits_sheafTensorObj` and `preservesColimits_sheafTensorFlipObj`:
+  the tensor product preserves colimits in each variable; `preservesFiniteColimits_sheafTensorObj`
+  and `preservesFiniteColimits_sheafTensorFlipObj`: it is right exact.
 * `DCAG.SheafOfModules.exact_sheafTensorObj_of_isFlat`: tensoring on the left with a flat
   sheaf of modules is exact.
-
-## Implementation notes
-
-Colimit preservation is applied directly to the canonical fixed-factor functor, without a
-spelling isomorphism. The two flatness lemmas identify its flipped form with the functor used
-by `AlgebraicGeometry.SheafOfModules.IsFlat`.
-
-Passing between the two tensor orders is `DCAG.SheafOfModules.Tensor.sheafTensorBraiding`.
 
 ## References
 
@@ -66,8 +55,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 -- size-restricted instances do not supply the sheaf-condition composition used by `IsFlat`.
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
-/-- **Tag 05NB** for the tensor bifunctor of Tag 06YM: tensoring on the left with a fixed sheaf
-of modules preserves all colimits. -/
+/-- Tensoring on the left with a fixed sheaf of modules preserves all colimits ([Stacks, Tag 05NB]).
+-/
 lemma preservesColimits_sheafTensorObj
     (X : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     PreservesColimitsOfSize.{w, w} ((Tensor.sheafTensor.{u, v, w, w, w} R).obj X) :=
@@ -83,16 +72,16 @@ lemma preservesColimits_sheafTensorFlipObj
   have := preservesColimits_sheafTensorObj R X
   exact preservesColimits_of_natIso ((DCAG.SheafOfModules.Tensor.sheafTensorBraiding R).app X)
 
-/-- Tensoring on the left with a fixed sheaf of modules is right exact, preserving all
-colimits by Tag 05NB. -/
+/-- Tensoring on the left with a fixed sheaf of modules is right exact, since it preserves all
+colimits. -/
 lemma preservesFiniteColimits_sheafTensorObj
     (X : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     PreservesFiniteColimits ((Tensor.sheafTensor.{u, v, w, w, w} R).obj X) :=
   let := preservesColimits_sheafTensorObj R X
   PreservesColimitsOfSize.preservesFiniteColimits _
 
-/-- Tensoring on the right with a fixed sheaf of modules is right exact, preserving all
-colimits by Tag 05NB. -/
+/-- Tensoring on the right with a fixed sheaf of modules is right exact, since it preserves all
+colimits. -/
 @[ega "0 4.1.5" "partial"]
 lemma preservesFiniteColimits_sheafTensorFlipObj
     (X : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
@@ -107,9 +96,8 @@ attribute [local implicit_reducible] DCAG.SheafOfModules.Tensor.sheafTensor
     AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
   AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap
 
-/-- Flatness of a sheaf of modules, read off the tensor bifunctor of Tag 06YM: the endofunctor
-whose exactness it asserts is the one that bifunctor gives when the flat sheaf is the right
-tensor factor. -/
+/-- If a sheaf of modules `M` is flat, then the functor `- ⊗ M`, given by the tensor bifunctor
+`DCAG.SheafOfModules.Tensor.sheafTensor`, is exact. -/
 lemma exactFunctor_sheafTensorFlip_of_isFlat
     (M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R))
     (h : AlgebraicGeometry.SheafOfModules.IsFlat.{v, u, w, w} (O := R) M) :

@@ -31,8 +31,9 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Implementation notes
 
-The proof uses AxiomMath's `isEtale_of_isOpenImmersion` (Stacks 0CIP) and `isFlat_of_isEtale`
-(Stacks 0467).
+The functor `Lj^*` is exact for the standard t-structures, since an open immersion is étale
+(`isEtale_of_isOpenImmersion`, [Stacks, Tag 0CIP]) and an étale morphism is flat
+(`isFlat_of_isEtale`, [Stacks, Tag 0467]).
 
 ### Formal statements
 
@@ -52,7 +53,7 @@ The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_derivedModulePus
 ## References
 
 * [GL26] Lemma 5.14.
-* [Stacks Project](https://stacks.math.columbia.edu), Tag 0E56.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 0467, 0CIP and 0E56.
 -/
 
 public noncomputable section

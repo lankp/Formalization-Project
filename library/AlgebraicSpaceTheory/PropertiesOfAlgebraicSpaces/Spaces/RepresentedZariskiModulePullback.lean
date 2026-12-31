@@ -50,9 +50,9 @@ of algebraic spaces, `r^*(F|_{T_Zar}) ≅ (φ^*F)|_{T'_Zar}` for quasi-coherent 
   `𝒪`-module on the small étale site of `yoneda.obj U` is quasi-coherent on the small étale site of
   the scheme underlying `U`.
 * `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_representedSpaceMap`: the inverse
-  image of Stacks 03LU of a quasi-coherent module along a morphism of representable algebraic spaces
-  is quasi-coherent. For an arbitrary morphism of algebraic spaces this is
-  `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite`.
+  image `AlgebraicGeometry.Space.modulePullback` of a quasi-coherent module along a morphism of
+  representable algebraic spaces is quasi-coherent. For an arbitrary morphism of algebraic spaces
+  this is `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite`.
 -/
 
 @[expose] public section
@@ -89,8 +89,8 @@ variable {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
   (hg : yoneda.relativelyRepresentable (yoneda.map g))
 
 include hg in
-/-- **The inverse image of Stacks 03LU of a quasi-coherent module along a morphism of representable
-algebraic spaces is quasi-coherent.** -/
+/-- **The inverse image of a quasi-coherent module along a morphism of representable algebraic
+spaces is quasi-coherent.** -/
 theorem isQuasicoherentOnSite_modulePullback_representedSpaceMap
     (F : SheafOfModules.{u} (representedStructureRingSheaf B S hS T))
     (hF : F.IsQuasicoherentOnSite) :

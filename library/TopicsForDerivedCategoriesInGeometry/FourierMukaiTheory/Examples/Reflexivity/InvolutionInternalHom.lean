@@ -17,13 +17,15 @@ public import TopicsForDerivedCategoriesInGeometry.Reflexivity.InvolutionInterna
 /-!
 # Reflexivity with respect to the upper shriek of the structure sheaf: the identity
 
-The hypotheses of [GL26, Lemma 8.5] hold for the identity of the space of an affine Noetherian
-scheme and the zero object, and so does its conclusion.
+For a proper morphism `f : Y ⟶ X` of Noetherian algebraic spaces every `f`-perfect pseudo-coherent
+complex is derived `f^!𝒪_X`-reflexive (`isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect`,
+[GL26, Lemma 8.5]).  The hypotheses hold for the identity of the space of an affine Noetherian
+scheme and the zero object, and so does the conclusion.
 
 ## Main results
 
-* `DCAG.Examples.nonVacuity_isIso_reflexMap_and_isDerivedReflexive_upperShriek`:
-  non-vacuity of Lemma 8.5.
+* `DCAG.Examples.nonVacuity_isIso_reflexMap_and_isDerivedReflexive_upperShriek`: hypotheses and
+  conclusion for the identity and the zero object.
 
 ## References
 

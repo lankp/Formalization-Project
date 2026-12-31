@@ -11,106 +11,56 @@ public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingHomEqui
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Dinaturality of the tensor–internal-hom bijection of Tag 08DI on a ringed space
+# Dinaturality of the tensor–internal-hom bijection on a ringed space
 
-Let `(Z, 𝒪_Z)` be a ringed space.  Tag 08DI provides the bijection
+Let `(Z, 𝒪_Z)` be a ringed space.  The derived tensor product and the derived internal hom on
+`D(𝒪_Z)` are related by the bijection
 
 `Hom(A, R𝓗om_{𝒪_Z}(B, C)) ≃ Hom(A ⊗^L_{𝒪_Z} B, C)`
 
-on `D(𝒪_Z)`, and Tag 08J8 asserts it functorial in the three objects.  The clause in the *source*
-variable `A` is
+([Stacks, Tag 08DI]), which is `DCAG.SheafOfModules.derivedSheafHomTensorEquiv`.  It is functorial
+in the three objects ([Stacks, Tag 08J8]).  Its naturality in `A` is
 `DCAG.Cohomology.DerivedInternalHomPullback.tensorHomEquivNaturalLeft_ringedSpace` of
-`Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackInvertibility`.
-This file proves the clause in the variable `B`, which occurs contravariantly inside the internal
-hom on the left of the bijection and covariantly as a tensor factor on the right, so that the
-clause is a *dinaturality* identity rather than a naturality square: postcomposing
-`ψ : A ⟶ R𝓗om(B, C)` with the map induced by `φ : B' ⟶ B` corresponds to precomposing the
-transpose of `ψ` with `1 ⊗ φ`.
+`Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackInvertibility`. This file
+treats the variable `B`, which is contravariant on the left of the bijection and covariant on the
+right, so that the statement is a *dinaturality* identity: postcomposing `ψ : A ⟶ R𝓗om(B, C)` with
+the map induced by `φ : B' ⟶ B` corresponds to precomposing the transpose of `ψ` with `1 ⊗ φ`.
 
 ## Main definitions
 
 * `DCAG.Cohomology.DerivedInternalHomPullback.Transpose.TensorHomEquivDinatural`: dinaturality
-  of a tensor–internal-hom bijection in its internal-hom variable, over the abstract data of the
-  construction of Tag 08I3 — one category with an internal hom, a tensor product on pairs and a
-  bijection between them.  It is the companion of
-  `DCAG.Cohomology.DerivedInternalHomPullback.Transpose.TensorHomEquivNaturalLeft`, the clause
-  in the source variable.
+  of a tensor–internal-hom bijection in its internal-hom variable, for a category with an internal
+  hom, a tensor product on pairs and a bijection between them.  The corresponding notion for the
+  source variable is
+  `DCAG.Cohomology.DerivedInternalHomPullback.Transpose.TensorHomEquivNaturalLeft`.
 
 ## Main results
 
 * `DCAG.Cohomology.DerivedInternalHomPullback.uncurry_map_id_mkHom`: the uncurrying of a
   bifunctor at an identity paired with a morphism.
 * `DCAG.Cohomology.DerivedInternalHomPullback.derivedCurryHomEquiv_dinaturality_uncurried` and
-  `…_toEquiv`: Tag 08J8 in its internal-hom variable on a ringed space, at the uncurried spelling
-  of the derived tensor product, with the bijection read as an additive equivalence and as a
-  bijection respectively.
-* `DCAG.Cohomology.DerivedInternalHomPullback.tensorHomEquivDinatural_ringedSpace`: **the
-  bijection of Tag 08DI on a ringed space is dinatural in its internal-hom variable**, which is
-  `Transpose.TensorHomEquivDinatural` for it.
-
-## Why this clause is wanted
-
-Over a ring the tensor–internal-hom bijection is bundled as an adjunction,
-`DCAG.DerivedHom.DerivedHomAdjunction`, which carries naturality in the source,
-dinaturality in the internal-hom variable and naturality in the target together, and consumers
-use all three.  On a ringed space `DCAG.SheafOfModules.derivedSheafHomTensorEquiv` is a family
-of additive equivalences and not a bundled adjunction, so each clause has to be proved
-separately; until now only the source one was.  Two consumers ask for this one.
-
-* The implementation notes of
-  `StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomStalk` record the
-  dinaturality clause of Tag 08DI on a ringed space as the one new input the assembly of the
-  derived internal hom of a one-point ringed space into `RHom` over the local ring is waiting on:
-  that assembly turns the derived tensor comparison
-  `DCAG.Cohomology.DerivedSectionsOnAPoint.onePointDerivedTensorIso` into
-  `DCAG.Cohomology.DerivedInternalHomStalk.InternalHomComparison` by uniqueness of right
-  adjoints, which needs Tag 08DI on `Y` and Tag 0A63 over `𝒪_{X,x}` with their dinaturality
-  clauses.
-* The source's reduction of Tag 0GM7 at a general perfect `K` to the unit case needs the same
-  clause, the dévissage being carried out one tensor factor at a time.
+  `…_toEquiv`: the dinaturality for the derived tensor product as a functor on pairs, with the
+  bijection read as an additive equivalence and as a bijection.
+* `DCAG.Cohomology.DerivedInternalHomPullback.tensorHomEquivDinatural_ringedSpace`: the bijection
+  is dinatural in its internal-hom variable.
 
 ## Implementation notes
 
-*Why the proofs are terms and not tactic scripts,* and why the bijection is presented as the
-site-level `AlgebraicGeometry.RingedSite.derivedCurryHomEquiv` of
-`DCAG.SheafOfModules.ringedSite Z.sheaf` rather than as
-`DCAG.SheafOfModules.derivedSheafHomTensorEquiv Z.sheaf`: both are the disciplines the source
-clause is proved under, and the implementation notes of
-`…DerivedPushforward.InternalHomPullbackInvertibility` record the measurements behind them.  The
-two families of additive equivalences are equal by `rfl` unapplied and are not interchangeable
-within the elaborator's budget once a coercion is applied to them, so the family is written at the
-spelling Tag 08J8 is proved at; and every step below is applied at its arguments, a `rw` or a
-`simp only` with any of them having to match a pattern against terms of this size.
+The bijection is written as `AlgebraicGeometry.RingedSite.derivedCurryHomEquiv` of
+`DCAG.SheafOfModules.ringedSite Z.sheaf`, for which dinaturality is proved on every ringed site.  It
+is the same family of additive equivalences as
+`DCAG.SheafOfModules.derivedSheafHomTensorEquiv Z.sheaf`, but the elaborator does not identify the
+two once they are applied.
 
-*The uncurrying is affordable only in the abstract,* exactly as for the source clause:
-`uncurry_map_id_mkHom` is stated over three arbitrary categories, where both sides are small, and
-is never asked for inside a statement about derived categories of module sheaves.
-
-*Three declarations, not one.*  The dinaturality clause has one crossing more than the source
-clause: its argument contains the induced map `((derivedSheafHom Z.sheaf).map φ.op).app C`, whose
-spelling meets the site-level one of the theorem being applied *inside* the composite, and whose
-`φ.op` adds the `Category` instance of an opposite derived category to the identifications the
-elaborator must settle.  Carried out in a single declaration — the shape the source clause uses —
-that exhausts `maxRecDepth`, and raising the limit is not available.  So the crossings are paid
-one declaration at a time:
-
-1. `derivedCurryHomEquiv_dinaturality_uncurried` pays the object-spelling and uncurrying
-   crossings, by `convert … using 1`;
-2. `derivedCurryHomEquiv_dinaturality_uncurried_toEquiv` pays the `AddEquiv`-versus-`Equiv`
-   coercion, by `AddEquiv.coe_toEquiv` applied at its argument at each end;
-3. `tensorHomEquivDinatural_ringedSpace` pays the beta-reduction of the predicate's bijection
-   family, by `convert … using 1`.
-
-This is the "state the identification once, at the level where it is cheapest" discipline applied
-to a chain of three identifications rather than to one.
+The dinaturality is proved in three declarations, since a single one exceeds `maxRecDepth`: the
+first passes from the curried tensor product to the uncurried one, the second from the additive
+equivalence to the bijection, the third to the form of `Transpose.TensorHomEquivDinatural`.
 
 ## References
 
 * [Stacks Project, Tag 08DI](https://stacks.math.columbia.edu/tag/08DI)
 * [Stacks Project, Tag 08J8](https://stacks.math.columbia.edu/tag/08J8)
 * [Stacks Project, Tag 08I3](https://stacks.math.columbia.edu/tag/08I3)
-* [Stacks Project, Tag 0GM7](https://stacks.math.columbia.edu/tag/0GM7)
-* [Stacks Project, Tag 0GM8](https://stacks.math.columbia.edu/tag/0GM8)
 -/
 
 @[expose] public noncomputable section
@@ -158,21 +108,13 @@ def TensorHomEquivDinatural {D : Type*} [Category D] (H : Dᵒᵖ ⥤ D ⥤ D) (
 
 end Transpose
 
-/-! ### Tag 08J8 in its internal-hom variable, at a ringed space -/
+/-! ### Dinaturality on a ringed space -/
 
 section Dinaturality
 
 /-- **The uncurrying of a bifunctor at an identity paired with a morphism.**  For a bifunctor `F`
 and `φ : B' ⟶ B` the functor on pairs `Functor.uncurry.obj F` sends `𝟙 A ×ₘ φ` to
-`(F.obj A).map φ`: the first leg is an identity, so only the second survives.
-
-It is stated over three arbitrary categories, and that is what makes it affordable, for the reason
-recorded on its companion
-`CategoryTheory.uncurry_map_mkHom_id`: the identity is exactly the
-difference between the uncurried spelling of the derived tensor product that the abstract
-transpose construction is stated at and the curried spelling that Tag 08J8 is stated at, and
-carried out inside a statement about derived categories of module sheaves it exhausts the
-elaborator's budget, whereas here both sides are small. -/
+`(F.obj A).map φ`. -/
 theorem uncurry_map_id_mkHom {C D E : Type*} [Category C] [Category D] [Category E]
     (F : C ⥤ D ⥤ E) (A : C) {B B' : D} (φ : B' ⟶ B) :
     (Functor.uncurry.obj F).map ((𝟙 A) ×ₘ φ) = (F.obj A).map φ := by
@@ -189,22 +131,13 @@ section Crossing
 attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
   AlgebraicGeometry.SheafedSpace.sheaf
 
-/-- **Tag 08J8 in its internal-hom variable, read on a ringed space at the uncurried spelling of
-the derived tensor product.**  Postcomposing `ψ : A ⟶ R𝓗om(B, C)` with the map
-`R𝓗om(B, C) ⟶ R𝓗om(B', C)` induced by `φ : B' ⟶ B` corresponds, under the bijection of Tag 08DI,
-to precomposing the transpose of `ψ` with `1 ⊗ φ`.
+/-- **Dinaturality of the tensor–internal-hom bijection on a ringed space** ([Stacks, Tag 08J8]).
+Postcomposing `ψ : A ⟶ R𝓗om(B, C)` with the map `R𝓗om(B, C) ⟶ R𝓗om(B', C)` induced by `φ : B' ⟶ B`
+corresponds to precomposing the transpose of `ψ` with `1 ⊗ φ`.
 
 This is `AlgebraicGeometry.RingedSite.derivedCurryHomEquiv_dinaturality` at
-`DCAG.SheafOfModules.ringedSite Z.sheaf`, with the curried spelling of the derived tensor
-product traded for the uncurried one by `uncurry_map_id_mkHom`.
-
-`convert … using 1` rather than `exact`: the two statements differ in the spelling of the
-category of module sheaves — `AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z`
-against `SheafOfModules (DCAG.SheafOfModules.ringedSite Z.sheaf).ringSheaf` — and of the derived
-internal hom, and the congruence `convert` builds settles those argument by argument, whereas
-`exact` asks for one `isDefEq` on the whole equation and exhausts `maxRecDepth`.  See the
-implementation notes of this file for why the remaining crossings are paid in separate
-declarations. -/
+`DCAG.SheafOfModules.ringedSite Z.sheaf`, with the curried form of the derived tensor product
+replaced by the uncurried one through `uncurry_map_id_mkHom`. -/
 theorem derivedCurryHomEquiv_dinaturality_uncurried
     (A B B' C : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z))
     (φ : B' ⟶ B)
@@ -227,14 +160,8 @@ theorem derivedCurryHomEquiv_dinaturality_uncurried
   -- transparency — which is what this file's reducibility list is for, and what `rfl` uses.
   rfl
 
-/-- `derivedCurryHomEquiv_dinaturality_uncurried` with the additive equivalence of Tag 08DI read
-as a bijection, which is the shape `Transpose.TensorHomEquivDinatural` is stated at.
-
-The coercion is traded at each end by `AddEquiv.coe_toEquiv` applied at its argument: the
-unapplied equality of the two coercions costs nothing, whereas asking for the applied equality by
-`rfl` exceeds `maxRecDepth`, as the implementation notes of
-`…DerivedPushforward.InternalHomPullbackInvertibility` record for the same trade on the source
-clause. -/
+/-- `derivedCurryHomEquiv_dinaturality_uncurried` with the additive equivalence read as a bijection,
+as in `Transpose.TensorHomEquivDinatural`. -/
 theorem derivedCurryHomEquiv_dinaturality_uncurried_toEquiv
     (A B B' C : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z))
     (φ : B' ⟶ B)
@@ -257,33 +184,24 @@ end Crossing
 
 section Predicate
 
--- The predicate below fixes its category from the derived internal hom, so its three bound
--- objects arrive at the `Tensor.ringSheaf` spelling, and writing the bijection of Tag 08DI at
--- them asks *instance search* for the additive structure of a group of morphisms of `D(𝒪_Z)` —
--- the bijection is an `AddEquiv`.  `Tensor.ringSheaf` is a plain `def` and `SheafedSpace.sheaf`
--- is what exposes the presheaf its constructor shares with `structureSheafRing`, so search
--- reaches `Preadditive` only with these two unfolded at `instances` transparency.
--- `structureSheafRing` is left at its own `@[instance_reducible]`: listing it as
--- `implicit_reducible`, as the section above does, would move it *up* to the level at which
--- instance search stops seeing it, which is the other half of the same gap.
+-- The predicate below takes its category from the derived internal hom, so its three objects are
+-- modules over `Tensor.ringSheaf`.  The tensor–internal-hom bijection is an `AddEquiv`, and
+-- instance search finds the additive structure on its groups of morphisms only with
+-- `Tensor.ringSheaf` and `SheafedSpace.sheaf` unfolded at `instances` transparency.
+-- `structureSheafRing` stays `@[instance_reducible]`: as `implicit_reducible`, as in the section
+-- above, instance search would no longer see it.
 attribute [local implicit_reducible] CategoryTheory.sheafCompose
 attribute [local instance_reducible] DCAG.SheafOfModules.Tensor.ringSheaf
   AlgebraicGeometry.SheafedSpace.sheaf
 
-/-- **The bijection of Tag 08DI on a ringed space is dinatural in its internal-hom variable.**
-This is `Transpose.TensorHomEquivDinatural` for the bijection of Tag 08DI, the companion of
-`tensorHomEquivNaturalLeft_ringedSpace`, and it is the clause the assembly of
-`DCAG.Cohomology.DerivedInternalHomStalk.InternalHomComparison` and the dévissage of Tag 0GM7
-in the perfect variable both ask for.
+/-- **The tensor–internal-hom bijection on a ringed space is dinatural in its internal-hom
+variable** ([Stacks, Tag 08J8]).  This is `Transpose.TensorHomEquivDinatural` for the bijection
+`Hom(A, R𝓗om(B, C)) ≃ Hom(A ⊗^L B, C)`; the naturality in `A` is
+`tensorHomEquivNaturalLeft_ringedSpace`.
 
-The bijection is presented as the site-level `RingedSite.derivedCurryHomEquiv` of
-`DCAG.SheafOfModules.ringedSite Z.sheaf` rather than as
-`DCAG.SheafOfModules.derivedSheafHomTensorEquiv Z.sheaf`, which is the same family of additive
-equivalences; see the implementation notes of this file.  `convert … using 1` rather than `exact`
-for the reason recorded on `tensorHomEquivNaturalLeft_ringedSpace`: what is left to settle lives
-inside the `FunLike` instance of the coercion, where the two spellings of the derived tensor
-product and of the derived internal hom appear as instance arguments, and the congruence `convert`
-builds settles those argument by argument. -/
+The bijection is written as `RingedSite.derivedCurryHomEquiv` of
+`DCAG.SheafOfModules.ringedSite Z.sheaf`, the same family of additive equivalences as
+`DCAG.SheafOfModules.derivedSheafHomTensorEquiv Z.sheaf`. -/
 @[stacks 08J8 "dinaturality of the bijection of morphism groups of Tag 08DI in its internal-hom \
 variable, read on a ringed space at the uncurried spelling of the derived tensor product; the \
 companion clause in the source variable is tensorHomEquivNaturalLeft_ringedSpace"]

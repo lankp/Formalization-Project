@@ -35,8 +35,7 @@ site objects they induce.
 * `AlgebraicGeometry.Space.ValuativeSquare.Lift`: a dotted arrow filling in a valuative
   square.
 * `AlgebraicGeometry.Space.ValuativeSquare.DominatingExtension`: a valuative square
-  obtained from a given one by a field extension and a dominating valuation ring, with
-  `AlgebraicGeometry.Space.ValuativeSquare.idDominatingExtension` the identity one.
+  obtained from a given one by a field extension and a dominating valuation ring.
 * `AlgebraicGeometry.Space.ValuativeCriterion.Uniqueness` and
   `AlgebraicGeometry.Space.ValuativeCriterion.Existence`: the two halves of the criterion,
   and `AlgebraicGeometry.Space.ValuativeCriterion` their conjunction.

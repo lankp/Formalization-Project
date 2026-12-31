@@ -18,7 +18,8 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.Ps
 /-!
 # Faithfully flat pullback is conservative on `D_qc`
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.
+For a flat and surjective morphism `f : Y ⟶ X` of algebraic spaces and `E ∈ D_qc(X)`, `Lf^*E ≅ 0`
+implies `E ≅ 0` ([GL26, Lemmas 2.14 and 2.15]).
 
 ## Main definitions
 
@@ -41,8 +42,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   0`.
 * `DCAG.AlgebraicSpace.isZero_of_isZero_pull_of_isFlat_of_isSurjective`: Lemma 2.14
   (`lem:faithfully_flat_is_conservative`): for a faithfully flat (flat and surjective) morphism `f
-  : Y ⟶ X` of algebraic spaces, `Lf^*` is conservative on `D_qc(X)`, in the form "an object `E ∈
-  D_qc(X)` with `Lf^*E ≅ 0` is zero" (the meaning of "conservative" in GL26 Lemma 3.2).
+  : Y ⟶ X` of algebraic spaces, `Lf^*` is conservative on `D_qc(X)`: an object `E ∈ D_qc(X)` with
+  `Lf^*E ≅ 0` is zero.
 * `DCAG.AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`: Lemma 2.14
   (`lem:faithfully_flat_is_conservative`): as reflection of isomorphisms: for `f : Y ⟶ X`
   faithfully flat and `φ : E ⟶ F` a morphism of `D_qc(X)`, if `Lf^*φ` is an isomorphism then so is
@@ -193,9 +194,9 @@ theorem isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective {X Y :
     (h.of_iso (homologyPullIsoOfIsFlat f hf j E).symm)
 
 /-- **Lemma 2.14** (`lem:faithfully_flat_is_conservative`): for a faithfully flat (flat and
-surjective) morphism `f : Y ⟶ X` of algebraic spaces, `Lf^*` is conservative on `D_qc(X)`, in the
-form "an object `E ∈ D_qc(X)` with `Lf^*E ≅ 0` is zero" (the meaning of "conservative" in GL26 Lemma
-3.2).  The reflection of isomorphisms is `isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`. -/
+surjective) morphism `f : Y ⟶ X` of algebraic spaces, `Lf^*` is conservative on `D_qc(X)`: an object
+`E ∈ D_qc(X)` with `Lf^*E ≅ 0` is zero.  The reflection of isomorphisms is
+`isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`. -/
 @[paper GL26 "lem:faithfully_flat_is_conservative" "zero-object form"]
 theorem isZero_of_isZero_pull_of_isFlat_of_isSurjective {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsFlatHom f)

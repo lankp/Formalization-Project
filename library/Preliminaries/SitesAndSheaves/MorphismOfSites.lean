@@ -29,6 +29,10 @@ is continuous and whose pullback `f⁻¹` on sheaves of sets, the left adjoint o
   morphism of sites if and only if its pullback is left exact.
 * `CategoryTheory.Functor.isContinuous_id_of_le`: the identity functor is continuous from a
   topology to any finer one.
+
+## References
+
+* [Stacks Project, Tag 00WV](https://stacks.math.columbia.edu/tag/00WV)
 -/
 
 @[expose] public section
@@ -44,7 +48,8 @@ variable {C : Type u} [SmallCategory C] {D : Type u} [SmallCategory D] {E : Type
 
 /-- A functor `u : C ⥤ D` is a morphism of sites from `(D, K)` to `(C, J)` if it is continuous and
 its pullback on sheaves of sets is exact. Continuity means that restriction along `u` preserves
-sheaves; this is weaker than in Stacks 00WV. -/
+sheaves; this is weaker than continuity in [Stacks, Tag 00WV], which asks that `u` preserve
+coverings and the fibre products along their members. -/
 @[sga "4 IV 4.9.1"]
 structure IsMorphismOfSites (u : C ⥤ D) (J : GrothendieckTopology C)
     (K : GrothendieckTopology D) : Prop where

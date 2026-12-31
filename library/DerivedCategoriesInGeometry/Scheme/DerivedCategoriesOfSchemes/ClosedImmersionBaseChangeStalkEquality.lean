@@ -11,34 +11,35 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Clos
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeIndependence.ComparisonEquations
 
 /-!
-# The open equality of the stalk diagram, below `DerivedCategory.Q`
+# The equality of the stalk diagram, below `DerivedCategory.Q`
 
-Let `i' : Z' ⟶ X'`, `g : Z' ⟶ Z`, `f : X' ⟶ X`, `i : Z ⟶ X` be a pullback square of schemes with
-`i` a closed immersion. Composing both sides of the equality
-`DCAG.Cohomology.ClosedImmersionBaseChange.DerivedStalkBaseChangeEq` with the comparison tail of
-Stacks 0661 gives an equality `DerivedStalkBaseChangeEqQ` in which no isomorphism of functors
-occurs: on the left the derived stalk of the derived base change map of Stacks 08HY, the
-canonical map from the derived pullback along `g` to the degreewise pullback, the derived stalk of
-`Ri'_*` on the image, and `DerivedCategory.Q` of maps of complexes; on the right the same
-ingredients for `i` and `f` followed by `DerivedCategory.Q` of the *underived* comparison of
-Stacks 065Z. This file shows that the two equalities are equivalent, and that the equality below
-`DerivedCategory.Q` at the K-flat complexes already implies both, hence Stacks 0E23.
+Let `i' : Z' ⟶ X'`, `g : Z' ⟶ Z`, `f : X' ⟶ X`, `i : Z ⟶ X` be a pullback square of schemes with `i`
+a closed immersion. The equality `DerivedStalkBaseChangeEq` says that the derived stalk of the
+derived base change map `Lf^*Ri_* ⟶ Ri'_*Lg^*` is the comparison of the four local rings ([Stacks,
+Tag 065Z]). Composing both sides with the comparison of derived with degreewise extension of scalars
+gives an equality in `D(𝒪_{X',i'(w)})` in which no isomorphism of functors occurs: on the left the
+derived stalk of the derived base change map, the canonical map from the derived pullback along `g`
+to the degreewise pullback, the derived stalk of `Ri'_*` on the image, and `DerivedCategory.Q` of
+maps of complexes; on the right the same ingredients for `i` and `f` followed by `DerivedCategory.Q`
+of the *underived* comparison of the local rings. This file shows that the two equalities are
+equivalent, and that the equality below `DerivedCategory.Q` at the K-flat complexes already implies
+both, hence base change along a closed immersion ([Stacks, Tag 0E23]).
 
 ## Main definitions
 
-* `DCAG.Cohomology.ClosedImmersionBaseChange.DerivedStalkBaseChangeEqQAt`: the open equality
-  below `DerivedCategory.Q`, at one point and one complex.
-* `DCAG.Cohomology.ClosedImmersionBaseChange.DerivedStalkBaseChangeEqQKFlat`: the open equality
-  below `DerivedCategory.Q`, at every point and every K-flat complex.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.DerivedStalkBaseChangeEqQAt`: the equality below
+  `DerivedCategory.Q`, at one point and one complex.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.DerivedStalkBaseChangeEqQKFlat`: the equality below
+  `DerivedCategory.Q`, at every point and every K-flat complex.
 
 ## Main results
 
-* `DCAG.Cohomology.ClosedImmersionBaseChange.stalkComparison_app_Q_comp_counit`: the comparison
-  of Stacks 0661 at the four local rings, against its counit equation.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.stalkComparison_app_Q_comp_counit`: the comparison of
+  the four local rings, against its counit equation.
 * `DCAG.Cohomology.ClosedImmersionBaseChange.stalkComparison_app_derivedStalk_comp_counit`: the
   same at the derived stalk of a complex.
-* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkBaseChange_lhs_naturality`: the
-  left-hand side of the open equality is natural in the complex.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkBaseChange_lhs_naturality`: the left-hand
+  side of the equality is natural in the complex.
 
 ## Implementation notes
 
@@ -77,7 +78,7 @@ section Square
 
 variable {Z' X' Z X : Scheme.{u}} {i' : Z' ⟶ X'} {g : Z' ⟶ Z} {f : X' ⟶ X} {i : Z ⟶ X}
 
-/-- The comparison of Stacks 0661 at the four local rings, against its counit equation. -/
+/-- The comparison of the four local rings, against its counit equation. -/
 theorem stalkComparison_app_Q_comp_counit (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (w : Z') (hpt : i (g w) = f (i' w))
     (K' : CochainComplex (ModuleCat.{u} (ToType (Z.presheaf.stalk (g w)))) ℤ) :
@@ -135,10 +136,10 @@ theorem naturalityChase {A : Type*} [Category A] {x₁ y₁ z₁ t₁ x₂ y₂ 
   rw [← Category.assoc, hs, Category.assoc, ← Category.assoc b m₂ e₂, hm, Category.assoc, he]
   simp
 
-/-- The comparison of Stacks 0661 at the derived stalk of a complex `P`, composed with the
-comparison tail, equals the composite of the derived extension of scalars of the stalk
-factorizations, the comparison `alphaG`, and `DerivedCategory.Q` of the underived comparison of
-Stacks 065Z at the stalk complex of `P`. -/
+/-- The comparison of the local rings at the derived stalk of a complex `P`, composed with the
+comparison of derived with degreewise extension of scalars, equals the composite of the derived
+extension of scalars of the stalk factorizations, the comparison `alphaG`, and `DerivedCategory.Q`
+of the underived comparison of the local rings at the stalk complex of `P`. -/
 theorem stalkComparison_app_derivedStalk_comp_counit (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (w : Z') (hpt : i (g w) = f (i' w))
     (P : CochainComplex Z.Modules ℤ) :
@@ -255,7 +256,7 @@ local macro "germRestrict" sq:term:max w:term:max P:term:max : term =>
         (Scheme.Hom.stalkMap f (i' $w)).hom).hom (ComplexShape.up ℤ)).app (resCx i g $w $P))
 
 open DCAG.Cohomology.DerivedBaseChange in
-/-- The underived comparison of [Stacks, 065Z] at the stalks of `P`. -/
+/-- The underived comparison of the local rings ([Stacks, Tag 065Z]) at the stalks of `P`. -/
 local macro "underivedComparison" sq:term:max w:term:max P:term:max : term =>
   `((NatTrans.mapHomologicalComplex
       (derivedBaseChangeComparison (Scheme.Hom.stalkMap i (g $w)).hom
@@ -266,12 +267,12 @@ local macro "underivedComparison" sq:term:max w:term:max P:term:max : term =>
 open AlgebraicGeometry DCAG.ClosedImmersion DCAG.Cohomology.DerivedBaseChange
   DCAG.ModuleSkyscraper in
 open DerivedCategory (Q) in
-/-- The open equality below `DerivedCategory.Q` at one point and one complex: for a point `w` of
-`Z'` and a cochain complex `P` of `𝒪_Z`-modules, the derived stalk at `i' w` of the derived base
-change map of Stacks 08HY at `DerivedCategory.Q.obj P`, followed by the target chain computed
-against the comparison tail of Stacks 0661, is the source chain computed against that comparison,
-followed by `DerivedCategory.Q` of the underived comparison of Stacks 065Z at the stalk complex of
-`P`. -/
+/-- The equality of derived stalks below `DerivedCategory.Q` at one point and one complex: for a
+point `w` of `Z'` and a cochain complex `P` of `𝒪_Z`-modules, the derived stalk at `i' w` of the
+derived base change map at `DerivedCategory.Q.obj P`, followed by the target chain computed against
+the comparison of derived with degreewise extension of scalars, is the source chain computed against
+that comparison, followed by `DerivedCategory.Q` of the underived comparison of the local rings at
+the stalk complex of `P`. -/
 abbrev DerivedStalkBaseChangeEqQAt (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (w : Z')
     (P : CochainComplex Z.Modules ℤ) : Prop :=
@@ -302,7 +303,7 @@ abbrev DerivedStalkBaseChangeEqQAt (sq : IsPullback i' g f i)
      Q.map (germRestrict sq w P)) ≫
     Q.map (underivedComparison sq w P)
 
-/-- The open equality below `DerivedCategory.Q` at the K-flat complexes:
+/-- The equality of derived stalks below `DerivedCategory.Q` at the K-flat complexes:
 `DerivedStalkBaseChangeEqQAt` at every point of `Z'` and at every K-flat cochain complex of
 `𝒪_Z`-modules. -/
 abbrev DerivedStalkBaseChangeEqQKFlat (sq : IsPullback i' g f i)
@@ -312,7 +313,7 @@ abbrev DerivedStalkBaseChangeEqQKFlat (sq : IsPullback i' g f i)
       DerivedStalkBaseChangeEqQAt sq w P
 
 open DCAG.Cohomology.DerivedBaseChange in
-/-- The open equality of the stalk diagram at `DerivedCategory.Q.obj P` for a K-flat complex `P`,
+/-- The equality of the stalk diagram at `DerivedCategory.Q.obj P` for a K-flat complex `P`,
 assuming `DerivedStalkBaseChangeEqQAt` at `w` and `P`. -/
 theorem derivedStalkBaseChangeEq_app_Q_of_at (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] [AlgebraicGeometry.IsClosedImmersion i']
@@ -357,9 +358,9 @@ theorem derivedStalkBaseChangeEq_app_Q_of_at (sq : IsPullback i' g f i)
       · infer_instance)
 
 open DCAG.Cohomology.DerivedBaseChange in
-/-- The left-hand side of the open equality, the composite of the inverse of the source chain,
-the derived stalk of the derived base change map and the target chain, is natural in the object
-of the derived category. -/
+/-- The left-hand side of the equality of the stalk diagram, the composite of the inverse of the
+source chain, the derived stalk of the derived base change map and the target chain, is natural in
+the object of the derived category. -/
 theorem derivedStalkBaseChange_lhs_naturality (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] [AlgebraicGeometry.IsClosedImmersion i'] (w : Z')
     {K₁ K₂ : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z.toRingedSpace))}
@@ -387,7 +388,7 @@ theorem derivedStalkBaseChange_lhs_naturality (sq : IsPullback i' g f i)
         f.toLRSHom.toShHom (comp_toShHom_of_isPullback sq)).naturality u))
     ((derivedStalkTargetIso w).hom.naturality u)
 
-/-- `DerivedStalkBaseChangeEqQKFlat` implies the open equality `DerivedStalkBaseChangeEq`. -/
+/-- `DerivedStalkBaseChangeEqQKFlat` implies the equality `DerivedStalkBaseChangeEq`. -/
 private theorem derivedStalkBaseChangeEq_of_Q_kFlat_aux (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (h : DerivedStalkBaseChangeEqQKFlat sq) :
     DerivedStalkBaseChangeEq sq := by
@@ -410,8 +411,8 @@ private theorem derivedStalkBaseChangeEq_of_Q_kFlat_aux (sq : IsPullback i' g f 
     (derivedStalkBaseChangeEq_app_Q_of_at sq w P (h w P hP) hP)
 
 open DCAG.Cohomology.DerivedBaseChange in
-/-- `DerivedStalkBaseChangeEqQKFlat` implies the open equality `DerivedStalkBaseChangeEq` of the
-stalk diagram. -/
+/-- `DerivedStalkBaseChangeEqQKFlat` implies the equality `DerivedStalkBaseChangeEq` of the stalk
+diagram. -/
 theorem derivedStalkBaseChangeEq_of_Q_kFlat (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (h : DerivedStalkBaseChangeEqQKFlat sq) :
     DerivedStalkBaseChangeEq sq :=

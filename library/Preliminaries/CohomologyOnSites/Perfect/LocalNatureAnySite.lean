@@ -15,11 +15,10 @@ public import Preliminaries.CohomologyOnSites.TorAmplitude.LocallyFiniteTorDimen
 /-!
 # Perfectness of a derived object is local on the site, on a site of any size
 
-Let `(C, O)` be a ringed site and let `E` be an object of `D(O)`. If every object `U` of `C`
-admits a covering `{V → U}` such that each restriction `E|_V` is perfect on the localized ringed
-site `(C/V, O|_V)`, then `E` is itself perfect. This is the local-to-global half of Stacks 08G5
-read through the local models of Stacks 08G6, part (1), with the objects of the site, its
-morphisms and the sections of its structure sheaf in three independent universes.
+Let `(C, O)` be a ringed site and let `E` be an object of `D(O)`. If every object `U` of `C` admits
+a covering `{V → U}` such that each restriction `E|_V` is perfect on the localized ringed site
+`(C/V, O|_V)`, then `E` is itself perfect. The objects of the site, its morphisms and the sections
+of its structure sheaf lie in three independent universes.
 
 ## Main results
 
@@ -89,15 +88,7 @@ local instance perfGenOvWEqIterAll (X : RingedSite.{u, v, w})
   fun W => (inferInstance : ∀ (U : X.C) (W : Over U),
     ((X.J.over U).over W).WEqualsLocallyBijective AddCommGrpCat.{w}) U W
 
--- Exactness of restriction to a slice and of restriction along an arrow of the site. These are
--- the universe-general local instances `ovFunctorLimits`, `ovFunctorColimits`, `overMapLimits`
--- and `overMapColimits` of
--- `library/Preliminaries/CohomologyOnSites/PseudoCoherent/LocalNature.lean`, whose
--- declarations are imported, so only the instance attribute is re-enabled here. The
--- `AddCommGrpCat.{0}` instances of
--- `library/Preliminaries/CohomologyOnSites/PseudoCoherent/BoundedLocalApproximations.lean`,
--- which the statement pinned to `Type` borrows, restate the same content for sections in
--- `Type`.
+-- Exactness of restriction to a slice and of restriction along an arrow of the site.
 attribute [local instance] ovFunctorLimits ovFunctorColimits overMapLimits overMapColimits
 
 /-- Transport of sheaves of modules from an iterated slice `(C/V)/Z` down to `C/Z.left`
@@ -260,10 +251,8 @@ theorem exists_covering_strictlyPerfect_of_isPerfect_over (X : RingedSite.{u, v,
 
 /-- **Perfectness descends along a covering.** Let `E` be an object of `D(O)` and suppose that
 every object `U` of `C` admits a covering `{V → U}` over each member of which the restriction
-`E|_V` is perfect on the localized ringed site `(C/V, O|_V)`. Then `E` is perfect.
-
-This is the local-to-global half of Stacks 08G5 read through the local models of Stacks 08G6,
-part (1). -/
+`E|_V` is perfect on the localized ringed site `(C/V, O|_V)`. Then `E` is perfect
+([Stacks, Tag 08G5], [Stacks, Tag 08G6]). -/
 theorem isPerfect_of_locally_anySite (X : RingedSite.{u, v, w})
     [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{w}]

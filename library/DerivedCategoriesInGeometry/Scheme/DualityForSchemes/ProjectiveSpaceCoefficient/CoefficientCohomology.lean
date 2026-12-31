@@ -221,8 +221,8 @@ section Standard
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- `isZero_rightDerivedPlus_succ` for the standard derived category, the shape in which the
-Eilenberg–Watts package uses the vanishing above degree `n`. -/
+/-- For a quasi-coherent `F` on `ℙⁿ_R` one has `H^{n+1}(ℙⁿ_R, F) = 0`, for the right derived
+functors on the standard bounded below derived category. -/
 theorem isZero_rightDerivedPlus_succ_std (F : (P R n).Modules) (hF : F.IsQuasicoherent) :
     IsZero (((moduleGlobalSections (P R n)).rightDerivedPlus ((n : ℤ) + 1)).obj F) := by
   have := hF

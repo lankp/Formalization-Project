@@ -12,15 +12,14 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Basic
 public import SchemeTheory.Schemes.PicardScheme.Jacobian.OpenSubfunctor
 
 /-!
-# The translated charts of a group scheme obtained from Stacks 0B9Q
+# The translated charts of a group scheme
 
 The group-scheme criterion `AlgebraicGeometry.exists_grp_iso_of_representable_openSubfunctor`
 ([Stacks, Tag 0B9Q]) produces a group scheme `A` over a field `k` representing a Zariski sheaf of
 groups `G`, from an open subfunctor `F ⊆ G` represented by a scheme `Y` whose translates by
-`k`-rational points meet every field-valued point. Its proof shows more, and the source uses
-that more in [Stacks, Tag 0BA0]: `Y` is an open subscheme of `A`, and the translates of this open
-by the `k`-rational points of `A` cover `A`. This file proves that, for an arbitrary group scheme
-`A` representing `G`; so every property of `Y` over `k` which is local on the source, such as
+`k`-rational points meet every field-valued point. For every group scheme `A` that represents `G`,
+the scheme `Y` is an open subscheme of `A`, and the translates of this open by the `k`-rational
+points of `A` cover `A`. So every property of `Y` over `k` which is local on the source, such as
 smoothness or local finiteness of type, passes to `A`.
 
 ## Main results
@@ -106,9 +105,10 @@ instance (r : Over.mk (𝟙 (Spec (.of k))) ⟶ A.X) : IsIso (grpTranslate A r) 
   ⟨grpTranslate A r⁻¹, by rw [grpTranslate_comp_grpTranslate, inv_mul_cancel, grpTranslate_one],
     by rw [grpTranslate_comp_grpTranslate, mul_inv_cancel, grpTranslate_one]⟩
 
-/-- The translates of the chart cover the group scheme. Under the hypotheses of
-[Stacks, Tag 0B9Q], every point of a group scheme `A` representing `G` lies in the image of the
-chart `Y ⟶ A` followed by translation by a `k`-rational point. -/
+/-- The translates of the chart cover the group scheme. Let `F ⊆ G` be a subfunctor represented by a
+scheme `Y`, such that every field-valued point of `G` lies in the translate of `F` by a `k`-rational
+point. Then every point of a group scheme `A` representing `G` lies in the image of the chart `Y ⟶
+A` followed by translation by a `k`-rational point. -/
 theorem exists_translate_mem_range (F : Subfunctor (G ⋙ forget GrpCat)) (Y : Over (Spec (.of k)))
     (eF : yoneda.obj Y ≅ F.toFunctor) (j : Y ⟶ A.X)
     (hj : yoneda.map j ≫ (representingIsoOfGrp A e).hom = eF.hom ≫ F.ι)
@@ -149,11 +149,12 @@ theorem exists_translate_mem_range (F : Subfunctor (G ⋙ forget GrpCat)) (Y : O
   exact ⟨r⁻¹, t.left y, congrArg (fun φ : V ⟶ A.X ↦ φ.left y) hγ.symm⟩
 
 include e in
-/-- Properties local on the source pass from the chart to the group scheme. Under the
-hypotheses of [Stacks, Tag 0B9Q], if the scheme `Y` representing the open subfunctor `F` has a
-property `P` over `k` which is local on the source (smoothness, local finiteness of type, …),
-then so has every group scheme `A` representing `G`: `A` is covered by the translates of the
-open chart `Y ⟶ A` by its `k`-rational points, and translations are automorphisms over `k`. -/
+/-- Properties local on the source pass from the chart to the group scheme. Let `F ⊆ G` be an open
+subfunctor represented by a scheme `Y`, such that every field-valued point of `G` lies in the
+translate of `F` by a `k`-rational point. If `Y` has a property `P` over `k` which is local on the
+source (smoothness, local finiteness of type, …), then so has every group scheme `A` representing
+`G`: `A` is covered by the translates of the open chart `Y ⟶ A` by its `k`-rational points, and
+translations are automorphisms over `k`. -/
 theorem of_chart_of_isZariskiLocalAtSource (P : MorphismProperty Scheme.{u})
     [IsZariskiLocalAtSource P] (F : Subfunctor (G ⋙ forget GrpCat)) (Y : Over (Spec (.of k)))
     (eF : yoneda.obj Y ≅ F.toFunctor)

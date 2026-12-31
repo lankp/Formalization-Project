@@ -21,9 +21,12 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Ope
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Recollement
 
 /-!
-# GL26 Lemmas 2.18 and 3.2: quasi-affine morphisms
+# The direct image along a quasi-affine morphism is conservative
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2 and §3.
+Let `f : Y ⟶ X` be a quasi-affine morphism of algebraic spaces with `Y` quasi-compact
+quasi-separated and `X` quasi-separated.  For `E ∈ D_qc(Y)`, `Rf_*E ≅ 0` implies `E ≅ 0` ([GL26,
+Lemma 3.2]).  This is proved for the two factors of `f`, a quasi-compact open immersion and an
+affine morphism.
 
 ## Main results
 
@@ -42,11 +45,12 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 The proof uses AxiomMath's `isPullback_hom`.
 
-### Lemma 3.2 as stated
+### The factorization
 
 The factorization of a quasi-compact quasi-separated quasi-affine morphism into a quasi-compact open
-immersion and an affine morphism, through `\underline{Spec}_X(f_*𝒪_Y)`, is Stacks 081X and 086S:
-AxiomMath's `directImageSpec` and `isQuasiAffineHom_iff_isOpenImmersion_toDirectImageSpec`.
+immersion and an affine morphism, through the relative spectrum of `f_*𝒪_Y`, is AxiomMath's
+`directImageSpec` and `isQuasiAffineHom_iff_isOpenImmersion_toDirectImageSpec` ([Stacks, Tag 081X],
+[Stacks, Tag 086S]).
 
 ### Formal statements
 
@@ -65,7 +69,7 @@ The proof of Lemma 3.2 uses AxiomMath's
 
 ## References
 
-* [GL26] Lemmas 2.18 and 3.2.
+* [GL26] Lemma 3.2.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 03KS, 03WN, 03WO, 081X, 086S, 0D6E,
   0E4R.
 -/
@@ -82,10 +86,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### Lemma 2.18 -/
-
-/-! ### Lemma 3.2 -/
-
+/-! ### Quasi-affine morphisms -/
 /-- A fully faithful functor between categories with zero morphisms reflects zero objects. -/
 theorem isZero_of_fullyFaithful {C : Type*} [Category* C] [Preadditive C] {D : Type*}
     [Category* D] [Preadditive D] {F : C ⥤ D} [F.Additive] (hF : F.FullyFaithful) {E : C}
@@ -95,9 +96,9 @@ theorem isZero_of_fullyFaithful {C : Type*} [Category* C] [Preadditive C] {D : T
 
 /-- **Lemma 3.2** (`lem:quasi-affine_is_conservative`), **for a morphism given with its
 factorization** `f = j ≫ p` through a quasi-compact open immersion `j : Y ⟶ P` and an affine
-morphism `p : P ⟶ X`: for `E ∈ D_qc(Y)`, `R(j ≫ p)_*E ≅ 0` implies `E ≅ 0`.  By Stacks 081X and 086S
-every quasi-affine morphism of qcqs spaces has such a factorization, which gives GL26's Lemma 3.2 as
-printed (`isZero_of_isZero_push_of_isQuasiAffineHom`). -/
+morphism `p : P ⟶ X`: for `E ∈ D_qc(Y)`, `R(j ≫ p)_*E ≅ 0` implies `E ≅ 0`.  Every quasi-affine
+morphism of qcqs spaces has such a factorization ([Stacks, Tag 081X], [Stacks, Tag 086S]), which
+gives the lemma as printed (`isZero_of_isZero_push_of_isQuasiAffineHom`). -/
 theorem isZero_of_isZero_push_of_factorization
     {Y P X : AlgebraicSpaces B S hS}
     (j : Y ⟶ P) (p : P ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
@@ -118,7 +119,8 @@ morphism of algebraic spaces with `Y` quasi-compact quasi-separated and `X` quas
 `Rf_*` is conservative on
 `D_qc(Y)`: for `E ∈ D_qc(Y)`, `Rf_*E ≅ 0` implies `E ≅ 0`.
 
-The proof uses Stacks 081X, 086S, 03KS.
+The proof factors `f` into a quasi-compact open immersion into the relative spectrum of `f_*𝒪_Y` and
+the affine projection of the latter ([Stacks, Tag 081X], [Stacks, Tag 086S]).
 
 Source statement: Let $f\colon Y \to X$ be a quasi-affine morphism of algebraic spaces with $Y$
 quasi-compact quasi-separated and $X$ quasi-separated. Then $\mathbf{R}f_\ast\colon
@@ -136,15 +138,15 @@ theorem isZero_of_isZero_push_of_isQuasiAffineHom
   have hfqs : IsQuasiSeparated B S hS f.hom :=
     AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2 hYqs
     f.hom
-  -- the canonical factorization of Stacks 081X
+  -- the factorization of `f` through the relative spectrum of `f_*𝒪_Y` ([Stacks, Tag 081X])
   let P := directImageSpec B S hS f hfqc hfqs
   let j : Y ⟶ P.obj.left := (toDirectImageSpec B S hS f hfqc hfqs).left
   have hw : j ≫ P.obj.hom = f := Over.w (toDirectImageSpec B S hS f hfqc hfqs)
   have hp : IsAffineHom B S hS P.obj.hom.hom := P.property
-  -- Stacks 086S
+  -- `j` is an open immersion, since `f` is quasi-affine ([Stacks, Tag 086S])
   have hj : IsOpenImmersion B S hS j.hom :=
     (isQuasiAffineHom_iff_isOpenImmersion_toDirectImageSpec B S hS f hfqc hfqs).1 hf
-  -- Stacks 03KS, the affine `p` being separated
+  -- the affine morphism `p` is separated ([Stacks, Tag 03KS])
   have hpqs : IsQuasiSeparated B S hS P.obj.hom.hom :=
     isQuasiSeparated_of_isSeparated B S hS
       (isSeparated_of_isAffineHom B S hS P.obj.hom.hom P.obj.left.2 X.2 hp)

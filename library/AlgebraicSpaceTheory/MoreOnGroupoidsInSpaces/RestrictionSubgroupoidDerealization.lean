@@ -12,15 +12,14 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.RestrictionSubgroupoi
 /-!
 # De-realizing an open finite subgroupoid of a restricted realization
 
-An open finite subgroupoid of the restriction of the realization of a groupoid scheme, in the
-sense of conditions (a) and (b) of Stacks 04RK for a groupoid in algebraic spaces, cuts an open
-subscheme out of the arrow scheme of the restriction of the groupoid scheme, and that open
-subscheme is an open finite subgroupoid in the sense of the same conditions read for a groupoid
-scheme.
+An open finite subgroupoid is an open part of the arrows that is closed under composition and on
+which source and target are finite.  One of the restriction of the realization of a groupoid scheme
+(`AlgebraicGeometry.GroupoidInAlgebraicSpaces.OpenFiniteSubgroupoid`) cuts an open subscheme out of
+the arrow scheme of the restriction of the groupoid scheme, and that subscheme is an open finite
+subgroupoid of the groupoid scheme (`DCAG.Groupoids.GroupoidScheme.OpenFiniteSubgroupoid`).
 
-This is the comparison of the two readings of Stacks 04RK which the étale localization results
-of Stacks 04RX, 04RY, 04RZ and 04S0 need: those tags produce the neighbourhood and the
-subgroupoid in algebraic spaces, and state their conclusions about groupoid schemes.
+The étale localization of a groupoid scheme uses this: it constructs the neighbourhood and the
+subgroupoid in algebraic spaces.
 
 ## Main results
 

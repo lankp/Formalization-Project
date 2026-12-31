@@ -13,75 +13,37 @@ public import Preliminaries.CohomologyOfSheaves.ProjectionFormula.Locality
 /-!
 # The projection formula at a finite locally free module on the target
 
-For a morphism of ringed spaces `f : Z ⟶ X`,
-`library/SchemeTheory/CohomologyOfSchemes/ProjectionFormula/Basic.lean` builds the canonical map
+For a morphism of ringed spaces `f : Z ⟶ X`, an `𝒪_Z`-module `𝒢` and an `𝒪_X`-module `ℋ`, there is
+the canonical map
 
-`DCAG.AffineProjectionFormula.projectionFormulaMap f 𝒢 ℋ : f_*𝒢 ⊗_{𝒪_X} ℋ ⟶ f_*(𝒢 ⊗_{𝒪_Z} f^*ℋ)`
+`DCAG.AffineProjectionFormula.projectionFormulaMap f 𝒢 ℋ : f_*𝒢 ⊗_{𝒪_X} ℋ ⟶ f_*(𝒢 ⊗_{𝒪_Z} f^*ℋ)`.
 
-and `ProjectionFormula/Locality.lean` proves it invertible, for a morphism of schemes and with no
-hypothesis on `𝒢`, whenever `ℋ` is isomorphic on each member of an open covering of `X` to the
-restriction of a finite biproduct of copies of `𝒪_X`.  This file states the same conclusion from
-the hypothesis in the shape [Stacks, Tag 01C6] gives it — each point of `X` has a neighbourhood
-`V` on which `ℋ|_V` is isomorphic to a **free** sheaf of modules `SheafOfModules.free I` on a
-finite index type.  The `q = 0` clause of [Stacks, Tag 01E8] for an arbitrary morphism of ringed
-spaces is `isIso_projectionFormulaMap_of_isFiniteLocallyFree_class_ringedSpace`.
-
-## The argument
-
-Two identifications turn the local free model into the finite biproduct that
-`DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_biproduct_structureModule` handles.
-
-* On one ringed space, `SheafOfModules.free I` for a finite `I` *is* a finite biproduct of copies
-  of the structure sheaf: it is the coproduct of `I` copies of the unit, a finite coproduct is a
-  biproduct (`CategoryTheory.Limits.biproduct.isoCoproduct`), and the index type is transported
-  to `Fin (Nat.card I)` by `CategoryTheory.Limits.Sigma.whiskerEquiv`, which crosses universes.
-  So the projection-formula map is invertible at `SheafOfModules.free I` for an arbitrary
-  morphism of ringed spaces and a finite `I`.
-* The free sheaf restricts to the free sheaf on the same index type.  This is
-  `RingedSpaceModuleAdjunction.modulePullbackObjFreeIso`, the inverse image of a free module
-  along an arbitrary morphism of ringed spaces, read at the restriction functor of a scheme via
-  `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`.
-
-With those, the locality argument of `Locality.lean` applies verbatim with the free sheaf
-`SheafOfModules.free I` on `X` in the role its `freeStructureModule` played; the transport lemma
-is restated here for an arbitrary comparison module, which is the only change its proof needs.
+For a morphism of schemes it is invertible if `ℋ` is finite locally free: each point of `X` has a
+neighbourhood on which `ℋ` is isomorphic to `SheafOfModules.free I` for a finite `I`. A free module
+on a finite index type is a finite biproduct of copies of the structure sheaf, for which
+`DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_biproduct_structureModule` gives the
+invertibility, and the map is compatible with restriction to opens.
 
 ## Main definitions
 
 * `DCAG.AffineProjectionFormula.freeIsoBiproductStructureModule`: a free sheaf of modules on a
   finite index type is a finite biproduct of copies of the structure sheaf.
-* `DCAG.AffineProjectionFormula.openRestrictFreeIso`: the restriction of a free sheaf of
-  modules to an open of a scheme is the free sheaf of modules on the same index type.
+* `DCAG.AffineProjectionFormula.openRestrictFreeIso`: the restriction of a free sheaf of modules to
+  an open of a scheme is the free sheaf of modules on the same index type.
 
 ## Main results
 
-* `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_free`: the projection formula at a
-  free module of finite rank on the target, for an arbitrary morphism of ringed spaces.
-* `DCAG.AffineProjectionFormula.isIso_openRestrictHom_projectionFormulaMap_of_isIso`: the
-  transport of `Locality.lean`, with the comparison module arbitrary rather than a finite
-  biproduct of copies of `𝒪_X`.
-* `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_of_isFiniteLocallyFree`: the
-  projection formula at a finite locally free module, for a morphism of schemes.
+* `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_free`: the projection formula at a free
+  module of finite rank on the target, for any morphism of ringed spaces.
+* `DCAG.AffineProjectionFormula.isIso_openRestrictHom_projectionFormulaMap_of_isIso`: if the map is
+  invertible for a module that is isomorphic to `ℋ` on an open `V`, then the map for `ℋ` is
+  invertible on `V`.
+* `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_of_isFiniteLocallyFree`: the projection
+  formula at a finite locally free module, for a morphism of schemes.
 
 ## Implementation notes
 
-*The hypothesis is `AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFree`, written out.*  That
-definition — for every point an open neighbourhood `V`, a finite `I : Type u` and an isomorphism
-`ℋ|_V ≅ SheafOfModules.free I` — is the one this file's hypothesis spells, in the same order and
-with the same `SheafOfModules.free`.  It is not referred to by name because the file it lives in,
-`library/Preliminaries/CommutativeAlgebra/Module/LocallyFree/SheafBridge.lean`, carries a long list
-of unrelated
-Mathlib imports (analysis, number theory) that have no business under `ProjectionFormula/`.
-
-*The tag's conclusion is read with the two tensor factors exchanged.*  [Stacks, Tag 01E8] asserts
-`ℰ ⊗_{𝒪_Y} R^q f_*ℱ ≅ R^q f_*(f^*ℰ ⊗_{𝒪_X} ℱ)`, while `projectionFormulaMap f 𝒢 ℋ` goes
-`f_*𝒢 ⊗_{𝒪_X} ℋ ⟶ f_*(𝒢 ⊗_{𝒪_Z} f^*ℋ)`; the two differ by the symmetry of the tensor product on
-each side, which is an isomorphism of the source with the source and of the target with the
-target.
-
-*`IsIso` is supplied in argument position, never as an instance binder*, as in the three files
-this one builds on: `projectionFormulaMap` is a semireducible definition, so
-`IsIso (projectionFormulaMap …)` never matches `IsIso (?f ≫ ?g)` during instance search.
+The hypothesis is `AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFree ℋ`, written out.
 
 ## References
 
@@ -193,8 +155,7 @@ target**: for `𝒢` an arbitrary `𝒪_Z`-module and `ℋ` an `𝒪_X`-module s
 has a neighbourhood on which `ℋ` is free of finite rank, the canonical map
 `f_*𝒢 ⊗_{𝒪_X} ℋ ⟶ f_*(𝒢 ⊗_{𝒪_Z} f^*ℋ)` is an isomorphism.
 
-The condition on `ℋ` is `AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFree ℋ` written out,
-which is the finite local freeness of [Stacks, Tag 01C6]. -/
+The condition on `ℋ` is `AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFree ℋ` written out. -/
 theorem isIso_projectionFormulaMap_of_isFiniteLocallyFree
     (hH : ∀ x : X.carrier, ∃ (V : X.Opens) (_ : x ∈ V) (I : Type u) (_ : Finite I),
       Nonempty (openRestrictModule V H ≅ SheafOfModules.free.{u} I)) :

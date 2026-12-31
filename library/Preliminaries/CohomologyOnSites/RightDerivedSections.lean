@@ -16,17 +16,16 @@ public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 /-!
 # Right derived functors of sections over a terminal object
 
-Let $(\mathcal C, \mathcal O)$ be a ringed site with a terminal object $T$, for instance the site
-of open subsets of a ringed space $X$ with $T = X$.  AxiomMath has two models of derived global
-sections with values in modules: any right derived functor $R\Gamma$ of the functor
-$\Gamma(T, -)$ of sections over $T$, with values in $D(\Gamma(T, \mathcal O))$, as in the
-hypercohomology spectral sequence
-`DCAG.Cohomology.FilteredComplex.hypercohomologySpectralSequence`, and the functor
-`AlgebraicGeometry.RingedSite.derivedGlobalSectionsModules` of compatible families of sections,
-with values in the derived category of modules over the ring of compatible families of sections
-of $\mathcal O$, as in the global derived hom of [Stacks, Tag 0B6E].  This file identifies the
-two after the scalars are forgotten, and deduces that the cohomology of $R\Gamma$ of the derived
-sheaf hom of a ringed space computes the morphisms of its derived category.
+Let $(\mathcal C, \mathcal O)$ be a ringed site with a terminal object $T$, for instance the site of
+open subsets of a ringed space $X$ with $T = X$. The library has two models of derived global
+sections with values in modules: any right derived functor $R\Gamma$ of the functor $\Gamma(T, -)$
+of sections over $T$, with values in $D(\Gamma(T, \mathcal O))$, as in the hypercohomology spectral
+sequence `DCAG.Cohomology.FilteredComplex.hypercohomologySpectralSequence`, and the functor
+`AlgebraicGeometry.RingedSite.derivedGlobalSectionsModules` of compatible families of sections, with
+values in the derived category of modules over the ring of compatible families of sections of
+$\mathcal O$, as in the global derived hom `DCAG.SheafOfModules.globalDerivedHom`. This file
+identifies the two after the scalars are forgotten, and deduces that the cohomology of $R\Gamma$ of
+the derived sheaf hom of a ringed space computes the morphisms of its derived category.
 
 ## Main definitions
 

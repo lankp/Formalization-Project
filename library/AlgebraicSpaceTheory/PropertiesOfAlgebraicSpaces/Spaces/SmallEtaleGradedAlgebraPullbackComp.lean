@@ -21,7 +21,7 @@ those along `g` and `f`.
 ## Main definitions
 
 * `AlgebraicGeometry.Space.smallEtaleRingedToposHomComp`: the composite of the two morphisms of
-  small étale ringed topoi of Stacks 03G8.
+  small étale ringed topoi induced by `f` and `g`.
 * `AlgebraicGeometry.Space.gradedAlgebraPushforwardCompTransport`: the direct image of sheaves of
   graded algebras of that composite, identified with the direct image along the morphism of ringed
   topoi of the composite morphism of algebraic spaces.

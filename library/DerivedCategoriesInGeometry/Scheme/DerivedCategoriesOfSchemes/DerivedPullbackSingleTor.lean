@@ -51,7 +51,7 @@ theorem isIso_derivedToOrdinaryPullbackSingle_of_stalkTorVanishing
   AlgebraicGeometry.isIso_derivedToOrdinaryPullbackSingle f ℳ 0
     (isIso_derivedPullbackComparison_app_single_of_stalkTorVanishing f hTor)
 
-/-! ### The pushed-forward structure sheaf of [Stacks, Tag 08IB] -/
+/-! ### The direct image of the structure sheaf -/
 
 section Pushforward
 

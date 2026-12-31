@@ -16,7 +16,7 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.Ar
 # The conic `xy = 25z²` over `ℤ[√-3]`: definitions
 
 Let `R = ℤ[√-3]`, let `B` be a big fppf site that contains `Spec R`, and let `f : Y ⟶ Spec R` be the
-conic `Y = Proj (R[x, y, z]/(xy - 25z²))` of [Lan26g, Example 8.5].  It is of finite type, so `Y` is
+conic `Y = Proj (R[x, y, z]/(xy - 25z²))` ([Lan26g, Example 8.5]).  It is of finite type, so `Y` is
 in the site.  This file defines `f` as a morphism of schemes and as a morphism of algebraic spaces
 over `Spec R`; it holds definitions only.
 
@@ -30,8 +30,8 @@ over `Spec R`; it holds definitions only.
 
 ## Implementation notes
 
-In AxiomMath's notation `Y` is `DCAG.Models.GenusZero.conicScheme (25 : R)`, with coordinates
-`T₁ = x`, `T₂ = y` and `T₀ = z`.
+`Y` is `DCAG.Models.GenusZero.conicScheme (25 : R)`, with coordinates `T₁ = x`, `T₂ = y` and
+`T₀ = z`.
 
 ## References
 

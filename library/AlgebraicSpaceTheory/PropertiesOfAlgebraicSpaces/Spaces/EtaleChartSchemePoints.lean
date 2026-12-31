@@ -29,7 +29,8 @@ of $U$ gives the point of $F$ represented by $Spec κ(x) → U → F$.
 ## Main results
 
 * `AlgebraicGeometry.Space.chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm`: this map is the
-  map on points of $U → F$, up to the bijection of Tag 03BX (1).
+  map on points of $U → F$, up to the bijection `AlgebraicGeometry.Space.pointsEquivScheme` between
+  the points of a scheme and those of the algebraic space it represents.
 * `AlgebraicGeometry.Space.chartSchemeToPoints_map`: it is compatible with morphisms of étale
   charts.
 
@@ -87,7 +88,8 @@ theorem chartSchemeToPoints_eq_pointsMap (U : SmallEtale B S hS F) (x : chartSch
   rfl
 
 /-- The map from the points of the scheme of `U` to those of `F` is the map on points of the chart
-after the inverse of the bijection of Tag 03BX (1). -/
+after the inverse of the bijection between the points of the scheme and those of the space it
+represents. -/
 theorem chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm (U : SmallEtale B S hS F)
     (x : chartScheme U) :
     chartSchemeToPoints B S hS F U x =

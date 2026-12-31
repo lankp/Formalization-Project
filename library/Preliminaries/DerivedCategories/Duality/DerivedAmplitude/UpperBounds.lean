@@ -19,9 +19,9 @@ public import Preliminaries.DerivedCategories.Duality.AffineVanishing.UpperBound
 /-!
 # Upper bounds for the cohomology of a right derived functor on `X.Modules`
 
-The bounds of [Stacks, Tag 08D4] for a right derived functor `RF` of a functor `F` on the category
-`X.Modules` of modules on a scheme `X`: if `Rᵖ F` vanishes on quasi-coherent modules for `p ≥ N`,
-then `RF` raises upper bounds by at most `N - 1` on complexes with quasi-coherent cohomology.
+Let `RF` be a right derived functor of a functor `F` on the category `X.Modules` of modules on a
+scheme `X`. If `Rᵖ F` vanishes on quasi-coherent modules for `p ≥ N`, then `RF` raises upper bounds
+by at most `N - 1` on complexes with quasi-coherent cohomology.
 
 ## Main results
 

@@ -76,7 +76,7 @@ def extModuleFunctor (K : DerivedCategory X.left.Modules) :
   _root_.AlgebraicGeometry.derivedSheafHomFunctor X K ⋙
     derivedGlobalSectionsOver X.hom ⋙ DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0
 
-/-! ### Stacks 08DK over the base ring -/
+/-! ### Global sections of the derived internal Hom, over the base ring -/
 
 /-- The isomorphism of groups `H⁰(RΓ(X, R𝓗om(K, M))) ≅ Hom(K, M)` ([Stacks, Tag 08DK]). -/
 def extAddEquiv (K M : DerivedCategory X.left.Modules) :
@@ -188,7 +188,7 @@ theorem moduleFinite_homologyZero_derivedGlobalSections_of_proper [IsNoetherianR
       ((_root_.AlgebraicGeometry.derivedGlobalSectionsOverPushforwardIso
         X.hom).app H)).toLinearEquiv).symm
 
-/-! ### Stacks 0D0D -/
+/-! ### Finiteness of `Ext` -/
 
 /-- **[Stacks, Tag 0D0D].** Let `A` be a Noetherian ring, `X` a scheme proper over `A`, `K ∈
 D⁻_Coh(𝒪_X)` and `L ∈ D⁺_Coh(𝒪_X)`. Then the `A`-module `Extⁿ(K, L)` is finite for every `n`. -/

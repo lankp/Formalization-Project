@@ -42,16 +42,24 @@ Let `T` be a directed inverse system of affine schemes over `S` with limit `c.pt
 `X₀` be an algebraic space over `S`, and write `X_V = h_V ⨯ X₀` for the base change of `X₀` to a
 scheme `V` over `S`. For a quasi-coherent module `G` of finite type on `X_{T j₀}` whose pullback to
 `X_{c.pt}` has support proper over `c.pt`, the pullback of `G` to `X_{T j}` has support proper over
-`T j` for some `j ≥ j₀`. This is Stacks 08K2 for base changes along a limit of affine schemes.
+`T j` for some `j ≥ j₀`. This is the case of a base change along a limit of affine schemes of
+[Stacks, Tag 08K2].
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.productMorphismDescentData`: the situation of Stacks 084W attached to
-  `X_{T j₀} ⟶ h_{T j₀}`, with base the system `h_{T j}`.
+* `AlgebraicGeometry.Space.productMorphismDescentData`: the projection `X_{T j₀} ⟶ h_{T j₀}` over
+  the stage `j₀` of the system `h_{T j}`, as a situation for the descent of a morphism along a limit
+  of bases (`AlgebraicGeometry.Space.MorphismDescentSituation`, [Stacks, Tag 084W]).
 
 ## Main results
 
 * `AlgebraicGeometry.Space.exists_hasProperSupport_productSpaceMap`: the descent of proper support.
+
+## References
+
+* [Stacks Project, Tag 084W](https://stacks.math.columbia.edu/tag/084W)
+* [Stacks Project, Tag 08K2](https://stacks.math.columbia.edu/tag/08K2)
+* [Stacks Project, Tag 07SD](https://stacks.math.columbia.edu/tag/07SD)
 -/
 
 @[expose] public section
@@ -82,7 +90,8 @@ variable {J : Type u} [Preorder J] [IsDirected J (· ≤ ·)]
   (hqc : IsQuasiCompactSpace B S hS (productSpace X₀ (T.obj (op j₀))).1)
   (hqs : IsAbsolutelyQuasiSeparated B S hS (productSpace X₀ (T.obj (op j₀))).1)
 
-/-- **The situation of Stacks 084W attached to a base change along a limit of affine schemes.** The
+/-- **The descent situation attached to a base change along a limit of affine schemes** ([Stacks,
+Tag 084W]). The
 base is the system of the `h_{T j}`, with limit `h_{c.pt}`; the morphism over the stage `j₀` is the
 projection `X_{T j₀} ⟶ h_{T j₀}`, its target being the stage itself. -/
 noncomputable def productMorphismDescentData : MorphismDescentSituation B S hS J where
@@ -110,8 +119,8 @@ noncomputable def productMorphismDescentData : MorphismDescentSituation B S hS J
     ⟨_, inferInstance, ⟨Functor.RepresentableBy.yoneda _⟩⟩
 
 include hcS in
-/-- **The product situation satisfies the convention of tag 07SD.** The limits of the affine charts
-of the system `h_{T j}` are contained in the site. -/
+/-- **The limits of the affine charts of the system `h_{T j}` are contained in the site.** This is
+the convention of [Stacks, Tag 07SD] for the product situation. -/
 theorem siteContainsBaseChangeLimits_productMorphismDescentData :
     haveI : Nonempty J := ⟨j₀⟩
     haveI : IsFiltered J := inferInstance

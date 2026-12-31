@@ -72,8 +72,8 @@ def derivedTensorAsSiteDatum : DCAG.DerivedTensor.RingedSite.DerivedTensorProduc
     exact_right := T.exact_right
     toTensor_commShift₂ := T.toTensor_commShift₂ }
 
-/-- The tensor product of the monoidal derived category of Stacks 0FPT is the derived tensor
-product of `D(O_X)`, as an isomorphism of bifunctors. -/
+/-- The tensor product of the monoidal structure `DerivedMonoidal.derivedMonoidal` on `D(O_X)` is
+the derived tensor product, as an isomorphism of bifunctors. -/
 def derivedTensorMonoidalIso :
     @curriedTensor (DerivedCategory (StructureSheafModules Rc)) _
         (DerivedMonoidal.derivedMonoidal Rc) ≅

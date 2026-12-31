@@ -46,10 +46,10 @@ the canonical map `Hom_R(M, N) ⊗_R L → Hom_R(M, N ⊗_R L)` is bijective, an
 
 * `DCAG.PseudoCoherence.canonicalExtTensorComparison_bijective`: the Hom comparison is
   bijective for a finitely presented source, and the Ext comparison is bijective below the
-  pseudo-coherence cutoff, Stacks 087Q.
+  pseudo-coherence cutoff.
 * `DCAG.PseudoCoherence.baseChange_ext_bijective_of_pseudoCoherent`: the canonical Ext
   base-change comparison along a flat algebra, its uniqueness, its degree-zero identification
-  with the Hom base-change map, and its bijectivity ranges, Stacks 087R.
+  with the Hom base-change map, and its bijectivity ranges.
 
 ## References
 
@@ -357,7 +357,7 @@ private theorem canonicalExtTensorComparison_bijective_of_isNoetherianRing [IsNo
 
 end Ext
 
-/-! ### Stacks 087Q -/
+/-! ### Ext and the tensor product with a flat module -/
 
 /-- A resolution of a module is exact in the form needed by the inductive comparison. -/
 private theorem moduleResolution_exact
@@ -483,7 +483,7 @@ section BaseChange
 
 open CategoryTheory.Abelian
 
-/-! ### Stacks 087R -/
+/-! ### Ext and flat base change -/
 
 universe uR uS uM uN w
 

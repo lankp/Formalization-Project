@@ -21,13 +21,10 @@ Let `(C, O)` be a ringed site and let `K`, `L` be objects of `D(Mod(O))` with `H
 the derived tensor product is right t-exact in both variables for the canonical t-structure,
 with the two bounds added.
 
-The proof is the usual one. A bounded above object of the derived category is represented by a
-complex which is bounded above *strictly*, in the sense that its terms vanish above the bound,
-and whose terms are moreover flat: Stacks 05T7 resolves a representative by such a complex,
-and Stacks 06YQ makes it K-flat. On two K-flat representatives the derived tensor product is
-the ordinary total tensor complex, by the two-sided comparison of Stacks 06YU; and every
-summand `F^p ⊗_O G^q` of the term of that complex in a degree `i > a + b` has `p > a` or
-`q > b`, so one factor vanishes and the summand with it.
+A bounded above object of the derived category is represented by a complex of flat modules whose
+terms vanish above the bound, and such a complex is K-flat. On two such representatives the derived
+tensor product is the total tensor complex, and every summand `F^p ⊗_O G^q` of its term in a degree
+`i > a + b` has `p > a` or `q > b`, so it vanishes.
 
 ## Main definitions
 
@@ -43,21 +40,10 @@ summand `F^p ⊗_O G^q` of the term of that complex in a degree `i > a + b` has 
   complexes vanishing above `a` and above `b` vanishes above `a + b`.
 * `DCAG.DerivedTensor.RingedSite.exists_kFlat_isStrictlyLE_representative`: an object of
   `D^{≤ a}(Mod(O))` is represented by a K-flat complex whose terms vanish above `a`.
-* `DCAG.DerivedTensor.RingedSite.isLE_derivedTensorProduct`: **right t-exactness**, for an
-  arbitrary derived tensor product of Stacks 06YU.
+* `DCAG.DerivedTensor.RingedSite.isLE_derivedTensorProduct`: **right t-exactness**, for any
+  derived tensor product (`DCAG.SheafOfModules.DerivedTensorProduct`).
 * `DCAG.DerivedTensor.RingedSite.isLE_derivedTensorProductFunctor`: the same for the
   canonical one.
-
-## Implementation notes
-
-The hypotheses and universes are those of
-`DCAG.DerivedTensor.RingedSite.exists_derivedTensorProduct`, which is where the narrowing of
-the site to a small one with all four universes equal comes from; nothing is narrowed here.
-
-Flatness is carried as the object property `flatModules` rather than inline because Stacks
-05T7 asks for `CategoryTheory.ObjectProperty.ContainsZero`, which is an instance on a named
-property. The flat cover it also asks for is
-`DCAG.SheafOfModules.FlatTensorShortExact.exists_epi_from_flat`, used inline.
 
 ## References
 
@@ -84,8 +70,7 @@ variable [HasSheafify J AddCommGrpCat.{u}]
 abbrev flatModules : ObjectProperty (Modules R) :=
   fun M => AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R) M
 
-/-- **The zero sheaf of modules is flat**, so the flat sheaves of modules are a class of
-objects of the kind Stacks 05T7 resolves by. -/
+/-- **The zero sheaf of modules is flat.** -/
 instance containsZero_flatModules : (flatModules R).ContainsZero where
   exists_zero := ⟨0, isZero_zero _,
     AlgebraicGeometry.SheafOfModules.IsFlat.of_isZero R (isZero_zero _)⟩
@@ -119,10 +104,10 @@ theorem isStrictlyLE_mapBifunctor (P Q : CochainComplex (Modules R) ℤ) (a b : 
 
 variable [HasDerivedCategory.{d} (Modules R)]
 
-/-- **A bounded above object of `D(Mod(O))` has a K-flat representative with the same bound.**
-Stacks 05T7 resolves a representative by a complex with zero terms above `a` and flat terms —
-flatness being an object property which contains a zero object and with every sheaf of modules
-a quotient of a flat one — and Stacks 06YQ makes that complex K-flat. -/
+/-- **A bounded above object of `D(Mod(O))` has a K-flat representative with the same bound.** Every
+module is a quotient of a flat one, so a representative has a resolution by flat modules that vanish
+above `a` (`CochainComplex.exists_quasiIso_prop`). A bounded above complex of flat modules is
+K-flat. -/
 theorem exists_kFlat_isStrictlyLE_representative (K : DerivedModules R) (a : ℤ) [K.IsLE a] :
     ∃ F : CochainComplex (Modules R) ℤ,
       DCAG.SheafOfModules.KFlat R F ∧ F.IsStrictlyLE a ∧
@@ -144,8 +129,7 @@ theorem exists_kFlat_isStrictlyLE_representative (K : DerivedModules R) (a : ℤ
     ⟨asIso (DerivedCategory.Q.map f) ≪≫ eP⟩⟩
 
 /-- **The derived tensor product of two objects represented by K-flat complexes is the total
-tensor complex of those complexes.** This is the two-sided comparison of Stacks 06YU,
-transported along the two chosen representatives. -/
+tensor complex of those complexes** ([Stacks, Tag 06YU]). -/
 def derivedTensorProductIso (T : DerivedTensorProduct R) {K L : DerivedModules R}
     {F G : CochainComplex (Modules R) ℤ}
     (hF : DCAG.SheafOfModules.KFlat R F) (hG : DCAG.SheafOfModules.KFlat R G)

@@ -53,12 +53,10 @@ theorem dualStalkEquiv_germAt (F : X.Modules) [F.IsFinitePresentation] (x : X)
 
 /-! ### The compatibility square -/
 
-/-- **The stalk of the canonical map to the double dual is evaluation.**  Read through the
-identifications of Tag 01CP at `F^∨` and at `F`, the stalk at `x` of `toDoubleDual F` sends the
-germ `m` to the functional `λ ↦ λ m` on the dual of the stalk.
-
-This is the compatibility square underlying
-[Stacks, Tag 0AY3](https://stacks.math.columbia.edu/tag/0AY3). -/
+/-- **The stalk of the canonical map to the double dual is evaluation.** Read through the
+isomorphism `dualStalkEquiv` of the stalk of a dual with the dual of the stalk, for `F^∨` and for
+`F`, the stalk at `x` of `toDoubleDual F` sends the germ `m` to the functional `λ ↦ λ m` on the dual
+of the stalk. -/
 public theorem dualStalkEquiv_stalkHom_toDoubleDual (F : X.Modules) [F.IsFinitePresentation]
     [(dualSheaf F).IsFinitePresentation] (x : X) (m : modStalk F x)
     (lam : modStalk (dualSheaf F) x) :
@@ -97,8 +95,8 @@ public theorem dualModStalkEquiv_stalkHom_toDoubleDual (F : X.Modules) [F.IsFini
       = dualModStalkEquiv F x lam m :=
   dualStalkEquiv_stalkHom_toDoubleDual F x m lam
 
-/-- The identification of the stalk of `F^∨∨` with the double `𝒪_{X,x}`-dual of the stalk of
-`F`, obtained by applying Tag 01CP twice. -/
+/-- The identification of the stalk of `F^∨∨` with the double `𝒪_{X,x}`-dual of the stalk of `F`,
+obtained by applying `dualStalkEquiv` twice. -/
 public noncomputable def dualEvalEquiv (F : X.Modules) [F.IsFinitePresentation]
     [(dualSheaf F).IsFinitePresentation] (x : X) :
     modStalk (dualSheaf (dualSheaf F)) x ≃ₗ[ringStalk X.sheaf x]
@@ -127,9 +125,8 @@ public theorem bijective_stalkHom_toDoubleDual_iff (F : X.Modules) [F.IsFinitePr
   rw [← (dualEvalEquiv F x).bijective.of_comp_iff', hcomp]
   exact ⟨fun h ↦ ⟨h⟩, fun h ↦ h.bijective_dual_eval'⟩
 
-/-- A module whose every stalk is a reflexive module is reflexive.  This is the implication
-(2) ⟹ (1) of [Stacks, Tag 0AY3](https://stacks.math.columbia.edu/tag/0AY3), and needs no
-hypothesis on `X` beyond the finite presentation that Tag 01CP uses. -/
+/-- A module whose every stalk is a reflexive module is reflexive. See also [Stacks, Tag 0AY3], (2)
+⟹ (1). -/
 public theorem isReflexive_of_forall_modStalk (F : X.Modules) [F.IsFinitePresentation]
     [(dualSheaf F).IsFinitePresentation]
     (h : ∀ x : X, Module.IsReflexive (ringStalk X.sheaf x) (modStalk F x)) :

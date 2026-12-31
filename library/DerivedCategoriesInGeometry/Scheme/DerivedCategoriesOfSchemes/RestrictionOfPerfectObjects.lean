@@ -58,11 +58,11 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 namespace AlgebraicGeometry.RingedSpace
 
-/-- The derived restriction of a perfect object to an open subspace is perfect. The
-perfect-object companion of
-`AlgebraicGeometry.RingedSpace.isPseudoCoherent_derivedPullback`: restriction to `W` is the
-derived pullback along the inclusion of `W`, and the derived pullback of a perfect object is
-perfect by [Stacks, Tag 09UA]. -/
+/-- The derived restriction of a perfect object to an open subspace is perfect. The perfect-object
+companion of `AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.isPseudoCoherent_derivedPullback`:
+restriction to `W` is the derived pullback along the inclusion of `W`, and the derived pullback of a
+perfect object is perfect by
+`AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback`. -/
 public theorem isPerfect_derivedRestrictModules (X : RingedSpace.{u, u}) (W : Opens X.carrier)
     (E : DerivedCategory (OXMod.{u, u} X)) (hE : IsPerfect (X := X) E) :
     IsPerfect (X := X.restrict W.isOpenEmbedding) ((derivedRestrictModules X W).obj E) :=

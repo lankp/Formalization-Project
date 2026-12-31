@@ -13,87 +13,45 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # The derived tensor product on a ringed site exists
 
-Let `(C, O)` be a ringed site. This file proves Stacks 06YU: the derived tensor product of
-sheaves of `O`-modules exists, as a bifunctor on the unbounded derived category `D(Mod(O))`
-which is exact in each variable and which, together with its canonical natural map to the
-ordinary total tensor product and its two one-sided K-flat comparison isomorphisms, is the
-data recorded by `DCAG.SheafOfModules.DerivedTensorProduct`.
+Let `(C, O)` be a ringed site. The derived tensor product of sheaves of `O`-modules exists: a
+bifunctor on the unbounded derived category `D(Mod(O))`, exact in each variable, with a natural map
+to the total tensor product that is an isomorphism if one of the two complexes is K-flat. These data
+are recorded by `DCAG.SheafOfModules.DerivedTensorProduct`. They are constructed as follows:
 
-Every ingredient is proved elsewhere in the `DerivedTensor` modules of this directory:
-
-* the bifunctor, `DCAG.SheafOfModules.derivedTensorBifunctor`, obtained by descending the
-  total tensor product of complexes along the K-flat complexes (Stacks 06YS, 07A3, 0GSL) in
-  one variable and along all complexes (Stacks 06YP) in the other;
-* its comparison with the ordinary total tensor product on a K-flat factor, with naturality in
-  both variables, `DCAG.SheafOfModules.kFlatComparison_naturality`;
-* the canonical map `DCAG.SheafOfModules.toTensor` of Stacks 0FPH, its independence of the
-  chosen resolution in the strong form `toTensor_comp_of_kFlat`, its naturality, and that it
-  is invertible as soon as either factor is K-flat;
-* the two-variable shift coherence of Stacks 079U,
-  `DCAG.SheafOfModules.derivedTensorBifunctor_commShift₂Int`, and exactness in each variable
-  **at the commutation with the shift that coherence carries**,
-  `derivedTensorBifunctor_isTriangulated_obj` and `derivedTensorBifunctor_isTriangulated_flipObj`,
-  from Stacks 06YM.
-
-## Main results
-
-* `DCAG.SheafOfModules.exists_derivedTensorProduct`: the derived tensor product exists.
+* the bifunctor `DCAG.SheafOfModules.derivedTensorBifunctor` descends the total tensor product of
+  complexes, along the K-flat complexes in one variable and along all complexes in the other;
+* its comparison with the total tensor product on a K-flat factor is natural in both variables,
+  `DCAG.SheafOfModules.kFlatComparison_naturality`;
+* the canonical map `K ⊗^L L ⟶ Tot(K ⊗ L)`, `DCAG.SheafOfModules.toTensor`, does not depend on the
+  resolution (`toTensor_comp_of_kFlat`) and is invertible if a factor is K-flat;
+* the bifunctor commutes with the shifts in both variables,
+  `DCAG.SheafOfModules.derivedTensorBifunctor_commShift₂Int`, and with these commutations it is
+  exact in each variable, `derivedTensorBifunctor_isTriangulated_obj` and
+  `derivedTensorBifunctor_isTriangulated_flipObj`.
 
 ## Main definitions
 
 * `DCAG.SheafOfModules.canonicalDerivedTensorProduct`: the one built by
   `DCAG.SheafOfModules.derivedTensorProductOfExact`, opaque to the kernel (`irreducible_def`).
-* `DCAG.SheafOfModules.derivedTensorProductFunctor`: its bifunctor, for clients.
+* `DCAG.SheafOfModules.derivedTensorProductFunctor`: its bifunctor.
 
 ## Implementation notes
 
-**The objects of the site live in an arbitrary universe `c`, independent of the universe `u`
-of its morphisms and of the sections of its structure sheaf and its modules.**  That is the
-configuration of every small étale site — the small étale site of an algebraic space is an
-`AlgebraicGeometry.RingedSite.{u + 1, u, u}` — and it is not the configuration the K-flat
-machinery was originally available at.  What changed is the resolution: Stacks 06YS is taken
-here in the form `DCAG.SheafOfModules.exists_kFlat_quasiIso`, which now resolves by *flat
-modules supplied by a flat cover* rather than by the direct sums of extensions by zero
-`j_{U!}O_U` of Stacks 077J.  The 077J ladder passes through a sheafification comparison, Stacks
-03EV part (2), which pins the ring universe to the morphism universe of the site, and indexes
-its cover by a type in `max c u`, which asks for colimits of that size in `Mod(O)`; the flat
-cover does neither.  Nothing else in the chain — Stacks 06YM, 06YP, 06YQ, 07A3, 0GSL, and the
-localization theory they feed — ever related the three universes.
-
-The universe of the localization stays independent of all three, as `HasDerivedCategory.{d}`.
-
-Two hypotheses are *not* discharged here and are carried by the statement, because at `c ≠ u`
-they are not instances: sheafification and local bijectivity for `AddCommGrpCat.{u}` on a site
-whose objects sit in `c`.  On an essentially `u`-small site, which is what a small étale site
-is, Mathlib's `hasSheafifyEssentiallySmallSite` and
+The objects of the site live in a universe `c`, independent of the universe `u` of its morphisms, of
+its structure sheaf and of its modules, as for the small étale site of an algebraic space.
+`DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct` is the construction for a site in one
+universe. If `c ≠ u`, sheafification and local bijectivity for `AddCommGrpCat.{u}` are hypotheses;
+on an essentially `u`-small site Mathlib's `hasSheafifyEssentiallySmallSite` and
 `GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall` supply them.
 
-**Why `canonicalDerivedTensorProduct` is an `irreducible_def`.**  The kernel ignores
-reducibility attributes, and it compares arguments first only for applications of one constant
-with regular reducibility hints.  Derived tensor objects are reached through `abbrev`s such as
-`derivedTensorProductFunctor` and through structure projections such as `Functor.obj`, so with a
-transparent body every kernel check between two spellings of such an object evaluates the
-construction down to tensor products of modules: the kernel check of
-`DCAG.Cohomology.DerivedInternalHomPullback.tensorHomBijection_homComplexComparison` took
-45–49 s with a transparent body and 9–10 s with an opaque one.  An opaque body keeps the
-construction itself available through `canonicalDerivedTensorProduct_def`, which a
-`Classical.choice` body would not.
+`canonicalDerivedTensorProduct` is an `irreducible_def`, because with a transparent body the kernel
+unfolds the construction down to tensor products of modules when it compares two forms of a derived
+tensor product. `canonicalDerivedTensorProduct_def` is its defining equation.
 
 ## References
 
 * [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 * [Stacks Project, Tag 0FPH](https://stacks.math.columbia.edu/tag/0FPH)
-
-## Relation to the `DCAG.DerivedTensor.RingedSite` registration of 06YU
-
-`library/Preliminaries/CohomologyOnSites/DerivedTensor/ExistenceOnARingedSite.lean` carries
-`@[stacks 06YU "existence and characterization"]` on a statement for a site with `C : Type u`,
-`[SmallCategory.{u} C]` and a structure sheaf in `CommRingCat.{u}` — all four universes one `u`.
-Tag 06YU itself relates none of them.  That registration is left exactly as it stands, together
-with its development and its consumers; the statement below is the faithful one stated
-beside it, with the object universe of the site free, and it carries the tag with a comment
-string naming that shape.
-
 -/
 
 @[expose] public noncomputable section

@@ -216,9 +216,9 @@ theorem commShift_mapHomotopyCategoryIso {V W : Type*} [Category V] [Preadditive
 
 attribute [local instance] commShift_mapHomotopyCategoryIso
 
-/-- The isomorphism `L(g ∘ f)^* ≅ L(f ≫ g)^*` induced by the 2-isomorphism of Stacks 03G8
-between the composite of the morphisms of ringed topoi and the morphism of ringed topoi of the
-composite commutes with the shifts. -/
+/-- The isomorphism `L(g ∘ f)^* ≅ L(f ≫ g)^*` commutes with the shifts.  It is induced by the
+canonical 2-isomorphism between the composite of the morphisms of small étale ringed topoi of `f`
+and `g` and the morphism of ringed topoi of `f ≫ g` ([Stacks, Tag 03G8]). -/
 theorem commShift_compTwoIso :
     NatTrans.CommShift (derivedPullbackIsoOfTwoIso (X := smallEtaleRingedTopos B S hS X)
       (Y := smallEtaleRingedTopos B S hS Z) (smallEtaleRingedToposHomCompTwoIso B S hS f g)).hom

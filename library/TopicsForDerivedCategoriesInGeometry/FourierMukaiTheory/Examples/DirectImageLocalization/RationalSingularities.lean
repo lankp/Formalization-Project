@@ -20,7 +20,10 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.RationalSin
 /-!
 # Regular schemes have rational singularities
 
-A regular Noetherian scheme has rational singularities in the sense of [Lan26m, Definition 8.16].
+A Noetherian scheme has rational singularities if it is normal and has a proper birational
+morphism `h` from a regular scheme with `𝒪 ≅ Rh_*𝒪`
+(`HasRationalSingularitiesScheme`, [Lan26m, Definition 8.16]).  A regular one has them, with the
+identity for `h`.
 The algebraic space that the scheme represents has rational singularities as well.
 
 ## Main results

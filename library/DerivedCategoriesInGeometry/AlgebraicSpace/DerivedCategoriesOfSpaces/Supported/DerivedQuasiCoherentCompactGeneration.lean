@@ -69,14 +69,13 @@ quasi-compact quasi-separated scheme `X`, the category `D_qc(X) = D_QCoh(𝒪_X)
 sums, a single compact generator which is perfect and whose thick envelope is the subcategory of
 compact objects, and its compact objects are exactly the perfect ones: `D_qc(X)^c = Perf(X)`, and
 `Perf(X)` has a classical generator.  It is `quasiCoherentSupported_compactlyGenerated` for
-`Z = X`; perfectness is AxiomMath's `AlgebraicGeometry.RingedSpace.IsPerfect`
-([Stacks, Tag 08CM]) at the model in force, which is the perfectness of that theorem
-(`AlgebraicGeometry.RingedSpace.isPerfect_iff_perfectComplexes_isPerfect`).
+`Z = X`; perfectness is `AlgebraicGeometry.RingedSpace.IsPerfect`: locally isomorphic to a bounded
+complex of direct summands of finite free modules ([Stacks, Tag 08CM]).
 
-The last clause, compact if and only if perfect, is [Stacks, Tag 09M1]; AxiomMath has it at every
-model for `X.Modules` (`DCAG.Duality.isCompactObject_iff_isPerfect`).  It is about the objects of
-`D_qc(X)`, and every perfect object of `D(𝒪_X)` is one, by AxiomMath's
-`DCAG.DerivedQCoh.AnyModel.isDQCoh_of_isPerfect`. -/
+The last clause, compact if and only if perfect ([Stacks, Tag 09M1]), rests on
+`DCAG.Duality.Supported.isCompactObject_iff_isPerfect_of_isClosed`.  It is about the objects of
+`D_qc(X)`, and every perfect object of `D(𝒪_X)` is one, by
+`AlgebraicGeometry.isQCohAll_of_isPerfect`. -/
 theorem derivedQuasiCoherent_compactlyGenerated [CompactSpace X] [QuasiSeparatedSpace X] :
     HasCoproducts.{u} (derivedQuasiCoherent X).FullSubcategory ∧
       (∃ P : (derivedQuasiCoherent X).FullSubcategory,

@@ -18,7 +18,8 @@ import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
 
 Let $(X, \mathcal O_X)$ be a ringed space whose stalks are local rings.  An $\mathcal O_X$-module
 that is invertible on an open subset $U$ is generated freely by one section near every point of $U$.
-So the degrees in condition (3) of Stacks 0FPG are locally constant.
+So if an object of $D(\mathcal O_X)$ is locally an invertible module placed in one degree, this
+degree is locally constant.
 
 ## Main results
 

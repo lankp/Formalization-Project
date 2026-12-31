@@ -93,7 +93,8 @@ noncomputable def specSectionsToBase :
         (V : S.Opens) U.2 V.2 (leOfHom h)).w }
 
 /-- The relative gluing datum over the directed affine cover of `S` whose glued scheme is the
-relative spectrum of `A`. Its squares are cartesian by [Stacks, Tag 01LN]. -/
+relative spectrum of `A`. Its squares are cartesian by
+`DCAG.RelativeSpec.isPullback_specMap_restriction`. -/
 noncomputable def relativeSpecGluingData :
     Scheme.Cover.RelativeGluingData S.directedAffineCover where
   functor := specSectionsFunctor A

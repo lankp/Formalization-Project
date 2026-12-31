@@ -15,12 +15,13 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Supp
 
 Let `X` be a scheme, `D(ι) : D(QCoh(𝒪_X)) ⥤ D(𝒪_X)` the functor induced by the inclusion of the
 quasi-coherent modules and `RQ_X` a right adjoint of `D(ι)`.  The comparison functor `i_X :
-D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of [Stacks, Tag 06VT] reflects isomorphisms, and it is an equivalence if
+D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` ([Stacks, Tag 06VT]) reflects isomorphisms, and it is an equivalence if
 the counit of `D(ι) ⊣ RQ_X` is invertible on `D_QCoh(𝒪_X)`.  By dévissage it suffices that every
 object of `D_QCoh(𝒪_X)` supported on a closed `S` has, for each affine open `U`, a distinguished
 triangle whose second vertex has invertible counit and whose third is supported on `S ∖ U`.  The
-counit is invertible at `Rj_*E` for an affine open `j : U ⟶ X`.  These are the steps of the proof of
-[Stacks, Tag 09T6].
+counit is invertible at `Rj_*E` for an affine open `j : U ⟶ X`.  These are the steps of the proof
+that `i_X` is an equivalence if derived direct images from affine opens agree on quasi-coherent and
+on all modules ([Stacks, Tag 09T6]).
 
 ## Main results
 
@@ -107,7 +108,7 @@ theorem isIso_counit_app_of_restrictFullyFaithful {A B A' B' : Type*}
 
 /-! ### The comparison functor reflects isomorphisms -/
 
-/-- **The comparison functor of [Stacks, Tag 06VT] reflects isomorphisms.** -/
+/-- **The comparison functor `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` reflects isomorphisms.** -/
 theorem derivedQuasicoherentComparison_reflectsIsomorphisms (X : Scheme.{u}) :
     (derivedQuasicoherentComparison.{u} X).ReflectsIsomorphisms := by
   constructor
@@ -127,8 +128,8 @@ theorem derivedQuasicoherentComparison_reflectsIsomorphisms (X : Scheme.{u}) :
 
 /-! ### The equivalence from the dévissage triangles -/
 
-/-- The comparison functor of [Stacks, Tag 06VT] is an equivalence if the counit of `D(ι) ⊣ RQ_X` is
-invertible on `D_QCoh(𝒪_X)`. -/
+/-- The comparison functor `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is an equivalence if the counit of
+`D(ι) ⊣ RQ_X` is invertible on `D_QCoh(𝒪_X)`. -/
 private theorem derivedQuasicoherentComparison_isEquivalence_of_isIso_counit (X : Scheme.{u})
     (RQ : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) ⥤
       DerivedCategory (Scheme.QuasicoherentModules X))
@@ -161,13 +162,13 @@ private theorem derivedQuasicoherentComparison_isEquivalence_of_isIso_counit (X 
   have := derivedQuasicoherentComparison_reflectsIsomorphisms X
   exact isEquivalence_of_reflectsIsomorphisms_of_isIso_counit a
 
-/-- **The dévissage in the proof of [Stacks, Tag 09T6].** Let `X` be a quasi-compact scheme and let
-`RQ_X` be right adjoint to the functor of derived categories induced by the inclusion of the
-quasi-coherent modules. Suppose that for every affine open `U ⊆ X`, every closed `S ⊆ X` and
-every complex `E` with quasi-coherent cohomology supported on `S` there is a distinguished
-triangle starting at `E` whose middle vertex has invertible counit and whose third vertex again
-has quasi-coherent cohomology, now supported on `S ∖ U`. Then the comparison functor of
-[Stacks, Tag 06VT] is an equivalence. -/
+/-- **The comparison functor is an equivalence, by dévissage on the support** ([Stacks, Tag 09T6]).
+Let `X` be a quasi-compact scheme and let `RQ_X` be right adjoint to the functor of derived
+categories induced by the inclusion of the quasi-coherent modules. Suppose that for every affine
+open `U ⊆ X`, every closed `S ⊆ X` and every complex `E` with quasi-coherent cohomology supported on
+`S` there is a distinguished triangle starting at `E` whose middle vertex has invertible counit and
+whose third vertex again has quasi-coherent cohomology, now supported on `S ∖ U`. Then the
+comparison functor `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is an equivalence. -/
 theorem derivedQuasicoherentComparison_isEquivalence_of_supportedTriangles (X : Scheme.{u})
     [CompactSpace X]
     (RQ : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) ⥤
@@ -200,12 +201,12 @@ theorem derivedQuasicoherentComparison_isEquivalence_of_supportedTriangles (X : 
 
 /-! ### The dévissage step on an affine open -/
 
-/-- **The counit of the derived coherator adjunction is invertible on a derived direct image from
-an affine open.** Let `U ⊆ X` be an affine open with quasi-compact quasi-separated inclusion, let
+/-- **The counit of the derived coherator adjunction is invertible on a derived direct image from an
+affine open.** Let `U ⊆ X` be an affine open with quasi-compact quasi-separated inclusion, let
 `RQ_X` and `RQ_U` be right adjoints of the functors induced by the two inclusions of the
-quasi-coherent modules, and suppose that the square of [Stacks, Tag 09T6] commutes. Then the counit
-of `D(ι_X) ⊣ RQ_X` is invertible at `Rj_*E` for every complex `E` of `𝒪_U`-modules with
-quasi-coherent cohomology. -/
+quasi-coherent modules, and suppose that the right derived functors of `j_*` on quasi-coherent and
+on all modules agree under the comparison functors. Then the counit of `D(ι_X) ⊣ RQ_X` is invertible
+at `Rj_*E` for every complex `E` of `𝒪_U`-modules with quasi-coherent cohomology. -/
 theorem isIso_coheratorCounit_derivedOpenPushforward (X : Scheme.{u}) (U : X.Opens)
     (hU : IsAffineOpen U) [QuasiCompact U.ι] [QuasiSeparated U.ι]
     (RQ : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) ⥤

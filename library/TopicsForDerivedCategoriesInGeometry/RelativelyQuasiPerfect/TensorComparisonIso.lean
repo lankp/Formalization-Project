@@ -19,7 +19,7 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.Characterization
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.DualQuasiPerfect
 
 /-!
-# GL26 Proposition 5.12
+# The right adjoint of the pushforward and the tensor product
 
 For `f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)`
 `f`-quasi-perfect, the canonical morphism `𝐑𝓗om(E, f^×G) ⊗^L Lf^*B ⟶ 𝐑𝓗om(E, f^×(G ⊗^L B))` is an

@@ -21,7 +21,8 @@ public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 
 Let `f : X ⟶ S` be an affine morphism of schemes. For an object `E` of `D(𝒪_X)` with quasi-coherent
 cohomology `H^i(Rf_*E) = f_*H^i(E)`, and `f_*` is conservative on quasi-coherent modules. Hence
-`H^i(Rf_*E) = 0` if and only if `H^i(E) = 0`. This is the main step of [Stacks, Tag 08I8].
+`H^i(Rf_*E) = 0` if and only if `H^i(E) = 0`. So `Rf_*` reflects isomorphisms of objects with
+quasi-coherent cohomology ([Stacks, Tag 08I8]).
 
 ## Main results
 

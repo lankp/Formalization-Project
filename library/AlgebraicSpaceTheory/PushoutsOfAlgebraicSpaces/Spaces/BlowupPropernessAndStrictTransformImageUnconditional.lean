@@ -105,7 +105,7 @@ theorem range_le_of_definingIdealSheaf_eq_supportedSections
 
 end Generic
 
-/-! ### The ambient fibre products of Stacks 0F49 -/
+/-! ### The part of a base change `Xs ×_A A'` over the centre of a blowup `A' ⟶ A` -/
 
 section Ambient
 

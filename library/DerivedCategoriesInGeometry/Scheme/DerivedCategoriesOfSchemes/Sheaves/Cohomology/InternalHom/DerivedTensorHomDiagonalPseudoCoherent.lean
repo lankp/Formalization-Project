@@ -25,8 +25,8 @@ public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integr
 # The map `K ⊗ R𝓗om(M, L) ⟶ R𝓗om(M, K ⊗ L)` for pseudo-coherent `M`
 
 Let `K`, `L` and `M` be complexes of modules on a ringed site.  If `M` is pseudo-coherent, `L` is
-bounded below and `K` has finite Tor dimension, then the canonical map `K ⊗ R𝓗om(M, L) ⟶ R𝓗om(M, K
-⊗ L)` of [Stacks, Tag 0BYS] is an isomorphism.
+bounded below and `K` has finite Tor dimension, then the canonical map
+`K ⊗ R𝓗om(M, L) ⟶ R𝓗om(M, K ⊗ L)` ([Stacks, Tag 0BYS]) is an isomorphism.
 
 ## Main results
 
@@ -290,8 +290,8 @@ private theorem isIso_homologyMap_derivedTensorHomMapOfModels_over_of_approximat
 /-- Let `A` be K-flat over `U` with Tor amplitude in `[a, ∞)`, let `I` and `J` be K-injective and
 `I` without cohomology below `b`, and let `α : P ⟶ N|_U` be a map from a strictly perfect complex
 that is an isomorphism on cohomology above degree `m` and surjective in degree `m`.  Then the
-restriction to `U` of the map `Tot(A ⊗ 𝓗om(N, I)) ⟶ 𝓗om(N, J)` of [Stacks, Tag 0BYR] is an
-isomorphism on `Hⁿ` for `n < a + b - m`. -/
+restriction to `U` of the map `Tot(A ⊗ 𝓗om(N, I)) ⟶ 𝓗om(N, J)` given by a quasi-isomorphism
+`Tot(A ⊗ I) ⟶ J` ([Stacks, Tag 0BYR]) is an isomorphism on `Hⁿ` for `n < a + b - m`. -/
 public theorem isIso_homologyMap_restrictComplexMap_of_approximation
     (U : X.C)
     {A I N J : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
@@ -353,8 +353,8 @@ private theorem hasTorAmplitudeGE_restrictComplex (U : X.C)
       (restrictModelIso X U e)
 
 /-- Let `M` be pseudo-coherent, `L` bounded below and `K` of Tor amplitude in `[a, ∞)`.  Then the
-map `K ⊗ R𝓗om(M, L) ⟶ R𝓗om(M, K ⊗ L)` is an isomorphism.  This is [Stacks, Tag 0ATN], part (3),
-under a weaker assumption on `K`. -/
+map `K ⊗ R𝓗om(M, L) ⟶ R𝓗om(M, K ⊗ L)` is an isomorphism ([Stacks, Tag 0ATN], part (3), for `K` of
+finite Tor dimension). -/
 public theorem isIso_derivedTensorHomDiagonal_of_isPseudoCoherent_of_hasTorAmplitudeGE
     (K L M : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
     (a : ℤ)

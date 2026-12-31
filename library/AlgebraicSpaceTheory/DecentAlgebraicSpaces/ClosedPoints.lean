@@ -22,27 +22,21 @@ import Preliminaries.Tags.Attribute
 /-!
 # Closed points and field-valued points of algebraic spaces
 
-Facts on points used in GL26 §10 (`prop:descent`, case `prop:descent2_closed`, and
-`thm:descent_ascent`), Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic
-spaces*:
+Let `X` be a quasi-compact and quasi-separated algebraic space.  Its space of points `|X|` is
+spectral, so it is quasi-compact and T₀, and every nonempty closed subset contains a closed point.
+A morphism from the spectrum of a field to a quasi-separated algebraic space is affine, hence
+quasi-affine.  These facts serve to test complexes on the fibres over closed points.
 
-* `exists_isClosedPt_of_isClosed`: a nonempty closed subset of `|X|`, `X` Noetherian (indeed
-  quasi-compact and quasi-separated), contains a closed point.  `|X|` is a spectral space
-  (Stacks 0A4G, AxiomMath's
-  `spectralSpace_points_of_isQuasiCompactSpace_isAbsolutelyQuasiSeparated`), hence quasi-compact
-  and T₀, and Mathlib's `IsClosed.exists_closed_singleton` applies.
-* `exists_isClosedPt_mem_closure`: **Remark 3.11** (`rmk:topological_fact_for_stacks`), every
-  point of a quasi-compact quasi-separated algebraic space is a generalization of a closed point.
-* `isQuasiAffineHom_of_isAffineHom`: an affine morphism (Stacks 03WF) is quasi-affine.
+## Main results
+
+* `exists_isClosedPt_of_isClosed`: a nonempty closed subset of `|X|` contains a closed point.
+* `exists_isClosedPt_mem_closure`: every point of `X` is a generalization of a closed point.
+* `isQuasiAffineHom_of_isAffineHom`: an affine morphism is quasi-affine.
 * `Representative.isQuasiAffineHom_hom`: a morphism `Spec k ⟶ X` from the spectrum of a field to
-  a quasi-separated algebraic space is affine (**Stacks 09TF**, AxiomMath's
-  `isAffineHom_of_isArtinianRing`), hence quasi-affine.  GL26 uses this in the proof of
-  Proposition 10.11 (2) and of Theorem 10.13, (2) ⇒ (3).
-* `DCAG.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt`
-  (`library/TopicsForDerivedCategoriesInGeometry/BaseChange/Properness/CoherentTestObjects.lean`):
-  every closed point of a
-  Noetherian algebraic space has a representative of finite type.  GL26 uses it in the proof of
-  Proposition 10.11 (2) ("suppose `s : Spec k ⟶ Y₁` represents `p` and is of finite type").
+  a quasi-separated algebraic space is quasi-affine.
+
+Every closed point of a Noetherian algebraic space has a representative of finite type; this is
+`DCAG.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt`.
 
 ## References
 
@@ -50,7 +44,9 @@ spaces*:
 * [Stacks, Tag 005E]
 * [Stacks, Tag 03I7]
 * [Stacks, Tag 03K3]
+* [Stacks, Tag 03WF]
 * [Stacks, Tag 09TF]
+* [Stacks, Tag 0A4G]
 -/
 
 public noncomputable section
@@ -79,8 +75,7 @@ theorem exists_isClosedPt_of_isClosed
 algebraic space `X`, every point is a generalization of a closed point.  `X` is decent (Stacks 03I7,
 AxiomMath's `isDecentSpace_of_isAbsolutelyQuasiSeparated`), so `|X|` is a Kolmogorov space (Stacks
 03K3, AxiomMath's `t0Space_points_of_isDecentSpace`), and it is quasi-compact; so the closure of a
-point contains a closed point (Stacks 005E, Mathlib's `IsClosed.exists_closed_singleton`).  The
-hypothesis on `X` is the one of Proposition 3.12, where the remark is used.
+point contains a closed point (Stacks 005E, Mathlib's `IsClosed.exists_closed_singleton`).
 
 Source statement: By
 \cite[\href{https://stacks.math.columbia.edu/tag/03I7}{Tag 03I7}]{StacksProject}, a quasi-separated

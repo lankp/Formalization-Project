@@ -15,17 +15,18 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Rela
 public import Preliminaries.CohomologyOfSheaves.GlueingComplexes.PullbackCoherence
 
 /-!
-# The union step of the essential-surjectivity half of [Stacks, Tag 0DI8]
+# Descent of relatively perfect objects: the union of two opens
 
-In the relative descent situation of [Stacks, Tag 0DI6], an isomorphism over the limit between the
-pullbacks of two objects at a stage `i`, for which the comparison of derived morphism sets out of
-the colimit over the stages `k ≥ i` is bijective in all four directions, is the pullback of an
-isomorphism at some stage `k ≥ i`.
+In a relative descent situation (`AlgebraicGeometry.RelativeDescentSituation`) with stages `Xᵢ` over
+`X₀` and limit `X`, an isomorphism over the limit between the pullbacks of two objects at a stage
+`i`, for which the comparison of derived morphism sets out of the colimit over the stages `k ≥ i` is
+bijective in all four directions, is the pullback of an isomorphism at some stage `k ≥ i`.
 
-Together with the glueing of [Stacks, Tag 08DG] this gives the union step of the induction of
-[Stacks, Tag 08DR] for the essential-surjectivity half of [Stacks, Tag 0DI8]: if every object
-perfect relative to `S` on the restrictions to two quasi-compact opens `U₀`, `V₀` of `X₀` descends
-to a stage, and derived morphism sets between objects perfect at a stage descend, then every object
+Every object of `D(𝒪_X)` perfect relative to `S` descends to a stage ([Stacks, Tag 0DI8], the
+essential surjectivity).  This is proved by induction on quasi-compact opens ([Stacks, Tag 08DR]);
+glueing objects along two opens ([Stacks, Tag 08DG]) gives the union step: if every object perfect
+relative to `S` on the restrictions to two quasi-compact opens `U₀`, `V₀` of `X₀` descends to a
+stage, and derived morphism sets between objects perfect at a stage descend, then every object
 perfect relative to `S` on the restriction to `U₀ ∪ V₀` descends to a stage.
 
 ## Main results
@@ -35,8 +36,8 @@ perfect relative to `S` on the restriction to `U₀ ∪ V₀` descends to a stag
 * `AlgebraicGeometry.RelativeDescentSituation.exists_isPerfectAt_iso_of_cover`: the glueing step.
 * `AlgebraicGeometry.RelativeDescentSituation.perfectEssentiallySurjectiveCanonical_of_cover`,
   `restrictPerfectEssentiallySurjective_sup`: the union step.
-* `perfectEssentiallySurjectiveCanonical_of_fullyFaithful`: the essential-surjectivity half of
-  [Stacks, Tag 0DI8] from the descent of derived morphism sets between objects perfect at a stage.
+* `perfectEssentiallySurjectiveCanonical_of_fullyFaithful`: every relatively perfect object descends
+  to a stage, given the descent of derived morphism sets between objects perfect at a stage.
 
 ## References
 
@@ -485,9 +486,9 @@ theorem perfectEssentiallySurjectiveCanonical_of_cover (hAB : A ⊔ B = ⊤)
 
 end Union
 
-/-- The union step of the essential-surjectivity half of [Stacks, Tag 0DI8]. If the comparison out
-of the colimit of derived morphism sets is bijective for objects perfect at a stage of every
-relative descent situation, then essential surjectivity for the situations restricted to
+/-- **Descent of relatively perfect objects, the union step** ([Stacks, Tag 0DI8]). If the
+comparison out of the colimit of derived morphism sets is bijective for objects perfect at a stage
+of every relative descent situation, then essential surjectivity for the situations restricted to
 quasi-compact opens `U₀` and `V₀` of `X₀` gives it for the situation restricted to `U₀ ∪ V₀`. -/
 theorem restrictPerfectEssentiallySurjective_sup (U₀ V₀ : D.X₀.left.Opens)
     (hU₀ : IsCompact (U₀ : Set D.X₀.left)) (hV₀ : IsCompact (V₀ : Set D.X₀.left))

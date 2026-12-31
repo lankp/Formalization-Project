@@ -80,7 +80,8 @@ private theorem map_refl_eq {𝒞 𝒞' : Type*} [Category* 𝒞] [Category* �
   (DCAG.CategoryTheory.BaseChange.map_eq _ _ _ _ _).trans
     (congrArg (a'.homEquiv _ _) (Category.id_comp _))
 
-/-- The base change map for `- ⊗^L A` along the square is AxiomMath's map of Stacks 0E4S. -/
+/-- The base change map of the adjunction between `Lf^*(-) ⊗^L A` and `RHom(A, -)` along the square
+is AxiomMath's base change map `R' ⊗^L_R RHom(A, C) ⟶ RHom(Lq^*A, Lq^*C)` ([Stacks, Tag 0E4S]). -/
 private theorem map_squareIso (w : q ≫ f = f' ≫ representedSpaceMap B S hS g)
     (A C : D B S hS Y) :
     DCAG.CategoryTheory.BaseChange.map

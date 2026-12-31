@@ -20,8 +20,8 @@ Let `R` and `C` be commutative algebras over a commutative ring `k`, with `C` fl
 object `Q` of `D(R ⊗[k] C)` this file constructs the isomorphism `R ⊗ᴸ_R Q ≅ Q` in `D(R ⊗[k] C)`,
 where `R` is the diagonal bimodule, and proves that it is compatible with the associativity
 isomorphism: for `M` in `D(C)`, the composite of `R ⊗ᴸ_R (Q ⊗ᴸ_C M) ≅ (R ⊗ᴸ_R Q) ⊗ᴸ_C M` with the
-unit isomorphism of `Q` is the unit isomorphism `R ⊗ᴸ_R N ≅ N` of [Lan26l, Notation 4.1] for
-`N = Q ⊗ᴸ_C M`.
+unit isomorphism of `Q` is the unit isomorphism `R ⊗ᴸ_R N ≅ N` for `N = Q ⊗ᴸ_C M`
+(`DCAG.CompleteIntersection.bimoduleTensorDiagonalIso`, [Lan26l, Notation 4.1]).
 
 ## Main definitions
 

@@ -17,8 +17,8 @@ above and finite in every degree ([stacks 066E]).
 
 ## Main results
 
-* `DCAG.PseudoCoherence.pseudoCoherent_iff_boundedAbove_finite_homology`: the three
-  Noetherian characterizations of pseudo-coherence, Stacks 066E.
+* `DCAG.PseudoCoherence.pseudoCoherent_iff_boundedAbove_finite_homology`: the characterizations of
+  pseudo-coherence over a Noetherian ring by finite cohomology.
 
 ## References
 
@@ -55,8 +55,8 @@ private theorem modulePseudoCoherentFrom_finiteFree {R : Type u} [Ring R]
 
 /-- Let `Q` be a class of `R`-modules consisting of finite modules and closed under taking the
 kernel of a surjection from a finite free module. Then every module in `Q` is
-`(-n)`-pseudo-coherent, for every natural number `n`: iterate the syzygy construction and use
-the two-out-of-three property of Stacks 064R (3) in the form of Stacks 064R (1). -/
+`(-n)`-pseudo-coherent, for every natural number `n`: iterate the syzygy construction and use the
+two-out-of-three property of pseudo-coherence in a distinguished triangle. -/
 private theorem modulePseudoCoherentFrom_neg_natCast {R : Type u} [Ring R] [Small.{v} R]
     {Q : ModuleCat.{v} R → Prop}
     (hfinite : ∀ M : ModuleCat.{v} R, Q M → Module.Finite R M)

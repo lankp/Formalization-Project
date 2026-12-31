@@ -138,9 +138,11 @@ theorem isPseudoCoherentFrom_representedAssociatedModule_iff (T : BigFppfOver B 
     (isPseudoCoherentComplexFrom_representedAssociatedModule_iff B S hS T K m)
 
 /-! The rest of the file uses the derived pullback
-`AlgebraicGeometry.Space.smallEtaleDerivedModulePullback` of Stacks 06YY and the derived
-associated-module functor `AlgebraicGeometry.Space.representedDerivedAssociatedModule` of
-Stacks 071Q, which are constructed at the standard derived categories. -/
+`AlgebraicGeometry.Space.smallEtaleDerivedModulePullback` ([Stacks, Tag 06YY]) and the functor
+`AlgebraicGeometry.Space.representedDerivedAssociatedModule` from the derived category of a scheme
+`T` to that of the algebraic space represented by `T`, which associates to a module its module on
+the small étale site ([Stacks, Tag 071Q]).  Both are constructed at the standard derived categories.
+-/
 
 section StandardModel
 

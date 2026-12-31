@@ -27,6 +27,10 @@ Let `X` be a reduced scheme which is set theoretically the union of two closed s
   intersect in zero.
 * `DCAG.AffineClosedUnion.isPushout_affineModel`: the affine model
   `DCAG.Pushout.affineModel` is the pushout of a span of affine schemes.
+
+## References
+
+* [Stacks Project, Tag 09NW](https://stacks.math.columbia.edu/tag/09NW)
 -/
 
 @[expose] public section

@@ -18,8 +18,9 @@ on which `f` has finite Tor-dimension ([Nee23, Proposition 13.11]).  For `f` of 
 it is an isomorphism, the last sentence of [GL26, Lemma 2.24].
 
 Fix `G` and a compactification `f = p ∘ j`.  Both sides, restricted to the open subspace, are exact
-functors of `E` which respect coproducts, the second by [Nee23, Theorem 6.10] for the trivial square
-of `p`.  They agree on perfect `E`, and the perfect complexes are the compact objects of `D_qc(X)`.
+functors of `E` which respect coproducts, the second by
+`DCAG.Duality.baseChange_of_hasFiniteTorDimension` for the trivial square of `p`.  They agree on
+perfect `E`, and the perfect complexes are the compact objects of `D_qc(X)`.
 
 ## Main definitions
 
@@ -83,8 +84,8 @@ def sigmaLeft {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification
 
 /-- Let `f : Y ⟶ X` be a 1-morphism of `(Sp/S)_{Noeth,sep,fp}`, `c : f = p ∘ j` a compactification
 defining `f^!`, and `ι : W₀ ⟶ Y` an open subspace on which `f` has finite Tor-dimension.  Then
-`Lι^*f^!(- ⊗^L G) : D_qc(X) ⥤ D_qc(W₀)` respects coproducts, by [Nee23, Theorem 6.10] for the
-trivial square of `p`. -/
+`Lι^*f^!(- ⊗^L G) : D_qc(X) ⥤ D_qc(W₀)` respects coproducts, by
+`baseChange_of_hasFiniteTorDimension` for the trivial square of `p`. -/
 theorem preservesCoproducts_tensorQcBi_upperShriek_pullQc {W₀ Y X : AlgebraicSpaces B S hS}
     {f : Y ⟶ X} (hf : IsNoethSepFpHom f) (c : Compactification f) (ι : W₀ ⟶ Y)
     (hι : Space.IsOpenImmersion B S hS ι.hom) (hιf : HasFiniteTorDimension (ι ≫ f))

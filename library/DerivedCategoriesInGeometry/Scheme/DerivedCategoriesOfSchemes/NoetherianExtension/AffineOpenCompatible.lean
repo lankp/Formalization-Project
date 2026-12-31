@@ -38,14 +38,14 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparison
 
 Let `X` be a Noetherian scheme and `j : U ⟶ X` the inclusion of an affine open.  The right derived
 functor `Φ : D(QCoh(𝒪_U)) ⥤ D(QCoh(𝒪_X))` of `j_*` on quasi-coherent modules fits into a commutative
-square `i_X ∘ Φ ≅ Rj_* ∘ i_U` with the comparison functors of [Stacks, Tag 06VT], by
-[Stacks, Tag 09T3].  This is the hypothesis of the criterion [Stacks, Tag 09T6], for all models of
-the derived categories of `U`.
+square `i_X ∘ Φ ≅ Rj_* ∘ i_U` with the comparison functors `i : D(QCoh) ⥤ D_QCoh` ([Stacks, Tag
+09T3]), for all models of the derived categories of `U`.  This is the hypothesis of the criterion
+for `i_X` to be an equivalence ([Stacks, Tag 09T6]).
 
 ## Main results
 
-* `DCAG.DerivedQCoh.isAffineOpenPushforwardCompatible_of_isNoetherian`: the hypothesis of
-  [Stacks, Tag 09T6] holds for every Noetherian scheme.
+* `DCAG.DerivedQCoh.isAffineOpenPushforwardCompatible_of_isNoetherian`: this hypothesis holds for
+  every Noetherian scheme.
 
 ## References
 
@@ -194,8 +194,9 @@ private theorem isIso_standardQuasicoherentExtensionUnit_app
 
 variable [QuasiCompact f] [QuasiSeparated f]
 
-/-- The commuting square of [Stacks, Tag 09T3] for the standard models, with the derived inclusion
-of the quasi-coherent modules in place of the comparison functor over `Y`. -/
+/-- The commuting square of `Φ` and `Rf_*` under the comparison functors, for the standard models,
+with the derived inclusion of the quasi-coherent modules in place of the comparison functor over
+`Y`. -/
 private def standardComparisonSquare :
     standardInclusionDerived Y ⋙ standardDerivedPushforward f ≅
       standardQuasicoherentExtension f ⋙ derivedQuasicoherentComparison.{u + 1} Z ⋙
@@ -338,9 +339,9 @@ private theorem quasicoherentExtensionOfModel_isRightDerivedFunctor :
     (modelCompQIso h₂ (standardQuasicoherentModel Y)) (standardQuasicoherentExtension f) _
     (isIso_standardQuasicoherentExtensionUnit_app f)
 
-/-- **The commuting square of [Stacks, Tag 09T3] for arbitrary models of `D(QCoh(𝒪_Y))` and
-`D(𝒪_Y)`**: `Φ` followed by the comparison functor over `Z` and the inclusion into `D(𝒪_Z)` agrees
-with the comparison functor over `Y`, the inclusion into `D(𝒪_Y)` and `Rf_*`. -/
+/-- **The commuting square of `Φ` and `Rf_*` for arbitrary models of `D(QCoh(𝒪_Y))` and `D(𝒪_Y)`**:
+`Φ` followed by the comparison functor over `Z` and the inclusion into `D(𝒪_Z)` agrees with the
+comparison functor over `Y`, the inclusion into `D(𝒪_Y)` and `Rf_*`. -/
 private def comparisonSquareOfModel :
     quasicoherentExtensionOfModel f h₂ ⋙ derivedQuasicoherentComparison.{u + 1} Z ⋙
         (DerivedCategoryB.derivedCategoryB
@@ -359,9 +360,10 @@ end ArbitraryModel
 
 /-! ### Affine opens of a Noetherian scheme -/
 
-/-- **The hypothesis of [Stacks, Tag 09T6] holds for every Noetherian scheme.** For every affine
-open `j : U ⟶ X` there are total right derived functors `Rj_* : D(𝒪_U) ⥤ D(𝒪_X)` and `Φ :
-D(QCoh(𝒪_U)) ⥤ D(QCoh(𝒪_X))` of `j_*` that fit into the commutative square `i_X ∘ Φ ≅ Rj_* ∘ i_U`.
+/-- **On a Noetherian scheme the derived direct images along affine opens agree on quasi-coherent
+and on all modules.** For every affine open `j : U ⟶ X` there are total right derived functors
+`Rj_* : D(𝒪_U) ⥤ D(𝒪_X)` and `Φ : D(QCoh(𝒪_U)) ⥤ D(QCoh(𝒪_X))` of `j_*` that fit into the
+commutative square `i_X ∘ Φ ≅ Rj_* ∘ i_U`.
 -/
 theorem isAffineOpenPushforwardCompatible_of_isNoetherian (X : Scheme.{u}) [IsNoetherian X] :
     IsAffineOpenPushforwardCompatible.{u + 1} X := by

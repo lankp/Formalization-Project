@@ -156,8 +156,8 @@ noncomputable abbrev pushforwardOnHomotopy :
       DerivedCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) :=
   f.pushforwardTopos.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh
 
-/-- The derived direct image `Rf_*` exists on the unbounded derived category. Source: [Stacks
-Project, Tag 07A5]. -/
+/-- The derived direct image `Rf_*` exists on the unbounded derived category ([Stacks, Tag 07A5]).
+-/
 instance pushforward_hasRightDerivedFunctor :
     (pushforwardOnHomotopy f).HasRightDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))

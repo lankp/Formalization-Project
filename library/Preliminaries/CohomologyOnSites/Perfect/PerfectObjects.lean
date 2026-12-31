@@ -20,8 +20,8 @@ of `C` admits a covering `{V → U}` such that over each `V` there is a strictly
 `P` of `O|_V`-modules and a quasi-isomorphism `P ⟶ E|_V`. An object of `D(O)` is *perfect*
 when it is represented by a perfect complex.
 
-Unlike pseudo-coherence (Stacks 08FT), where the local models only approximate the complex
-above a given degree, here the local models are required to compute the whole cohomology of
+For a pseudo-coherent complex (`AlgebraicGeometry.RingedSite.IsPseudoCoherentComplex`) the local
+models only approximate the complex above a given degree. Here they compute the whole cohomology of
 the restriction.
 
 ## Main definitions
@@ -31,21 +31,17 @@ the restriction.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.exists_coversTop_isStrictlyPerfect_of_isPerfectComplex`: the
-  per-object local hypothesis produces a single family of objects covering the final object which
-  carries the strictly perfect models. This is the form a statement checked locally consumes.
+* `AlgebraicGeometry.RingedSite.exists_coversTop_isStrictlyPerfect_of_isPerfectComplex`: a perfect
+  complex has strictly perfect models on the members of one family of objects covering the final
+  object.
 
 ## Implementation notes
 
-As for Stacks 08FT, a covering family `{V → U}` is a presieve on `U` whose generated sieve is
-covering, strict perfectness is the `IsStrictlyPerfect` carrying Stacks 08FL, and restriction
-of complexes is `AlgebraicGeometry.RingedSite.restrictComplex`.
+A covering family `{V → U}` is a presieve on `U` whose generated sieve is covering, strict
+perfectness is `IsStrictlyPerfect`, and restriction of complexes is
+`AlgebraicGeometry.RingedSite.restrictComplex`.
 
-The universes of the sections of the structure sheaf and of the sections of the modules are
-independent parameters and both are kept free, exactly as in
-`AlgebraicGeometry.RingedSite.IsPseudoCoherentComplexFrom`: the small étale ringed site of an
-algebraic space over `Scheme.{u}` has its structure rings in `Type u`, so a ring universe fixed
-at `Type` would not reach it.
+The universes of the sections of the structure sheaf and of the modules are independent.
 
 ## References
 
@@ -67,9 +63,9 @@ variable [∀ U : X.C, HasWeakSheafify (X.J.over U) AddCommGrpCat.{w}]
 variable [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
 variable [∀ U : X.C, (X.J.over U).HasSheafCompose (forget₂ RingCat.{w} AddCommGrpCat.{w})]
 
-/-- **Stacks 08G5, perfect complexes.** A complex `E` of `O`-modules is *perfect* if every
-object `U` of the site admits a covering `{V → U}` over each member of which there are a
-strictly perfect complex `P` of `O|_V`-modules and a quasi-isomorphism `P ⟶ E|_V`. -/
+/-- **Perfect complexes.** A complex `E` of `O`-modules is *perfect* if every object `U` of the site
+admits a covering `{V → U}` over each member of which there are a strictly perfect complex `P` of
+`O|_V`-modules and a quasi-isomorphism `P ⟶ E|_V`. -/
 @[stacks 08G5 "perfect complexes"]
 noncomputable def IsPerfectComplex
     (E : CochainComplex (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
@@ -82,18 +78,12 @@ noncomputable def IsPerfectComplex
           ∃ q : P ⟶ X.restrictComplex E V, QuasiIso q
 
 omit [∀ U : X.C, (X.J.over U).HasSheafCompose (forget₂ RingCat.{w} AddCommGrpCat.{w})] in
-/-- **The per-object local hypothesis of Stacks 08G5 produces a single family of objects
-covering the final object on which the complex has a strictly perfect model.** Perfectness is
-stated object by object, each object getting its own covering; a statement which is checked
-locally, such as the invertibility of a morphism of `D(O)`, consumes instead one family of
-objects covering the final object. This is the passage between the two.
+/-- **A perfect complex has strictly perfect models on one family of objects covering the final
+object.** In the definition of perfectness each object has its own covering.
 
-The family is indexed by the pairs of an object and an arrow into it belonging to the chosen
-covering presieve of that object, and its value there is the source of the arrow. That family
-covers the final object for a direct reason: the chosen presieve of an object already consists
-of arrows whose sources are members of the family, so the sieve it generates is contained in the
-sieve of arrows factoring through a member; no pullback of sieves and no refinement is
-needed. -/
+The family consists of the sources of the arrows in the chosen coverings of all objects. It covers
+the final object, since the chosen covering of an object consists of arrows whose sources are
+members of the family. -/
 theorem exists_coversTop_isStrictlyPerfect_of_isPerfectComplex
     (E : CochainComplex (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
     (hE : X.IsPerfectComplex E) :
@@ -115,7 +105,7 @@ theorem exists_coversTop_isStrictlyPerfect_of_isPerfectComplex
 variable [HasSheafify X.J AddCommGrpCat.{m}]
 variable [X.J.WEqualsLocallyBijective AddCommGrpCat.{m}]
 
-/-- **Stacks 08G5, perfect objects of the derived category.** An object of `D(O)` is *perfect*
+/-- **Perfect objects of the derived category.** An object of `D(O)` is *perfect*
 if it is isomorphic to the image of a perfect complex. -/
 @[stacks 08G5 "perfect derived-category objects"]
 noncomputable def IsPerfect

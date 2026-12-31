@@ -99,7 +99,7 @@ public import SchemeTheory.Varieties.NoetherianDimensionOne.GloballyGenerated
 
 Let `i : X ⟶ Y` be a Koszul-regular closed immersion of schemes with normal sheaf
 `𝒩 = 𝓗om_{𝒪_X}(𝒞_{X/Y}, 𝒪_X)`. Its rank `r` is a locally constant function on `X`. The object
-`⋀^r 𝒩 [-r]` of [Stacks, Tag 0BR0] is the complex with zero differential whose degree-`n` term is
+`⋀^r 𝒩 [-r]` ([Stacks, Tag 0BR0]) is the complex with zero differential whose degree-`n` term is
 `⋀ⁿ𝒩` on the open and closed locus `r = n`, extended by zero.
 
 ## Main definitions

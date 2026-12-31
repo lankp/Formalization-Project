@@ -169,9 +169,9 @@ structure UpperShriek where
   factorIso {W X Y : Scheme.{u}} {f : W ⟶ X} {g : X ⟶ Y} {k : W ⟶ Y} (e : f ≫ g = k)
     (hf : IsShriekable f) (hg : IsShriekable g) (hk : IsShriekable k) :
     shriek k hk ≅ shriek g hg ⋙ shriek f hf
-  /-- The comparisons are associative: for a triple composite `k = h ∘ g ∘ f`, splitting off
-  `f` first and splitting off `h` first give the same isomorphism `k^! ≅ f^! ∘ g^! ∘ h^!`.
-  This is the coherence of [Stacks, Tag 0ATY]. -/
+  /-- The comparisons are associative: for a triple composite `k = h ∘ g ∘ f`, splitting off `f`
+  first and splitting off `h` first give the same isomorphism `k^! ≅ f^! ∘ g^! ∘ h^!`. See
+  [Stacks, Tag 0ATY]. -/
   factorIso_assoc {W X Y Z : Scheme.{u}} {f : W ⟶ X} {g : X ⟶ Y} {h : Y ⟶ Z} {fg : W ⟶ Y}
     {gh : X ⟶ Z} {k : W ⟶ Z} (efg : f ≫ g = fg) (egh : g ≫ h = gh) (ek : fg ≫ h = k)
     (ek' : f ≫ gh = k) (hf : IsShriekable f) (hg : IsShriekable g) (hh : IsShriekable h)
@@ -196,12 +196,11 @@ structure UpperShriek where
       (shriek f hf).map ((unitIso Y h).hom.app K) = 𝟙 _
 
 /-- A finite covering of `X` by opens which are separated and of finite type over the base
-`p : X ⟶ S`. This is the `𝒰 : X = ⋃ U_i` of [Stacks, Tag 0AU5]; the source takes the `U_i`
-affine, which is a way of guaranteeing the separatedness recorded here. -/
+`p : X ⟶ S`. Affine opens over affine opens of `S` are an example ([Stacks, Tag 0AU5]). -/
 structure SeparatedCovering {X S : Scheme.{u}} (p : X ⟶ S) (ι : Type w) where
   /-- The members of the covering. -/
   U : ι → X.Opens
-  /-- The covering is finite, as in the source. -/
+  /-- The covering is finite. -/
   finite : Finite ι
   /-- The members cover `X`. -/
   covers : ⨆ i, U i = ⊤
@@ -238,17 +237,15 @@ def restrictLocalIso (ωS : 𝒟 S) (K : 𝒟 X) {W U : X.Opens} (h : W ≤ U)
 
 end UpperShriek
 
-/-- A dualizing complex on `X` normalized relative to `ω_S^•` and the covering `𝒰`: the pair
-`(K, α_i)` of [Stacks, Tag 0AU5], consisting of a complex on `X` and isomorphisms
-`α_i : K|_{U_i} ≅ ω_{U_i}^•` whose transition isomorphisms on overlaps are the canonical
-ones.
+/-- A dualizing complex on `X` normalized relative to `ω_S^•` and the covering `𝒰`: a pair
+`(K, α_i)` ([Stacks, Tag 0AU5]), consisting of a complex on `X` and isomorphisms
+`α_i : K|_{U_i} ≅ ω_{U_i}^•` whose transition isomorphisms on overlaps are the canonical ones.
 
-The source states the compatibility as `φ_{ij} = α_j|_{U_i ∩ U_j} ∘ α_i^{-1}|_{U_i ∩ U_j}`
-for the canonical `φ_{ij} : ω_i^•|_{U_i ∩ U_j} → ω_j^•|_{U_i ∩ U_j}`. Since `φ_{ij}` is by
-construction the composite of the two canonical comparisons `ω_i^•|_{U_i ∩ U_j} ≅
-ω_{U_i ∩ U_j}^•` and `ω_{U_i ∩ U_j}^• ≅ ω_j^•|_{U_i ∩ U_j}`, that condition says exactly that
-`α_i` and `α_j` restrict to the *same* isomorphism `K|_{U_i ∩ U_j} ≅ ω_{U_i ∩ U_j}^•`, which
-is the form used here. -/
+The compatibility is `φ_{ij} = α_j|_{U_i ∩ U_j} ∘ α_i^{-1}|_{U_i ∩ U_j}` for the canonical
+`φ_{ij} : ω_i^•|_{U_i ∩ U_j} → ω_j^•|_{U_i ∩ U_j}`. Since `φ_{ij}` is by construction the composite
+of the two canonical comparisons `ω_i^•|_{U_i ∩ U_j} ≅ ω_{U_i ∩ U_j}^•` and
+`ω_{U_i ∩ U_j}^• ≅ ω_j^•|_{U_i ∩ U_j}`, it says that `α_i` and `α_j` restrict to the *same*
+isomorphism `K|_{U_i ∩ U_j} ≅ ω_{U_i ∩ U_j}^•`, which is the form of the field. -/
 structure Normalized {𝒟 : Scheme.{u} → Type v} [∀ X : Scheme.{u}, Category.{v'} (𝒟 X)]
     (A : UpperShriek 𝒟) {X S : Scheme.{u}} {p : X ⟶ S}
     (hp : IsFiniteTypeOverNoetherian p) (ωS : 𝒟 S) {ι : Type w}

@@ -41,12 +41,11 @@ objects of `D(A)` are the perfect complexes.
 
 The statements hold at every model of `D(ModuleCat.{u} A)`, as in AxiomMath: the zero detection
 and the aisle bounds at a model with morphisms in any universe, the compactness statements at a
-model with morphisms in `Type u` (`[HasDerivedCategory.{u} (ModuleCat.{u} A)]`).  The compactness
-`IsCompactAb` and the condition `HasCoproducts.{u}` of [GL26, Lemma 2.5] index the coproducts by
-the morphism universe, which is `Type u` for the coproducts that `D(A)` has; on Mathlib's standard
-model, whose morphisms lie in `Type (u + 1)`, they would ask for coproducts indexed by
-`Type (u + 1)`.  AxiomMath's locally small model `ModuleCat.hasDerivedCategory`
-([Stacks, Tag 079Q]) is such a model.
+model with morphisms in `Type u` (`[HasDerivedCategory.{u} (ModuleCat.{u} A)]`).  Compactness
+(`IsCompactAb`) and the existence of coproducts (`HasCoproducts`) are used with coproducts indexed
+by the universe of the morphisms.  This is `Type u` for the coproducts that `D(A)` has; on Mathlib's
+standard model, whose morphisms lie in `Type (u + 1)`, it would be `Type (u + 1)`.  AxiomMath's
+locally small model `ModuleCat.hasDerivedCategory` ([Stacks, Tag 079Q]) has morphisms in `Type u`.
 
 On the standard model, compactness asks `Hom(X, -)` to preserve every coproduct indexed by
 `Type (u + 1)` that exists.  The standard model is locally `u`-small, so such a coproduct has a

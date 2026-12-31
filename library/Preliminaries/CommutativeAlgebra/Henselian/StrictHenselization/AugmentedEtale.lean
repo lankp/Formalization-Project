@@ -38,7 +38,8 @@ variable (R : Type u) [CommRing R] (L : Type u) [Field L] [Algebra R L]
 
 /-- The category of étale `R`-algebras `S` together with an `R`-algebra map `S → L` to a field;
 morphisms are `R`-algebra maps compatible with the augmentations. For `L = κ^sep` a separable
-algebraic closure of `κ(p)` these are the triples `(S, q, φ)` of Stacks 04GW. -/
+algebraic closure of `κ(p)` these are the triples of an étale `R`-algebra `S`, a prime `q` of `S`
+over `p` and an embedding `φ : κ(q) → κ^sep` over `κ(p)` ([Stacks, Tag 04GW]). -/
 abbrev AugmentedEtale : Type (u + 1) :=
   CostructuredArrow (CommAlgCat.etale.{u} R).ι (CommAlgCat.of R L)
 

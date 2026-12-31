@@ -39,9 +39,6 @@ public import Preliminaries.SheavesOnSpaces.RingedSpace.OfSheaf
 
 * `AlgebraicGeometry.SheafOfModules.sheafTensorRight_exact_iff_preservesMonomorphisms`: a sheaf of
   modules `F` is flat if and only if `- ⊗ F` preserves monomorphisms.
-* `AlgebraicGeometry.SheafOfModules.flat_iff_sheafTensorRight_preservesMonomorphisms`: a sheaf of
-  modules `F` is flat in the sense of `OXModule.Flat` if and only if `- ⊗ F` preserves
-  monomorphisms.
 * `AlgebraicGeometry.SheafOfModules.isFlat_iff_stalk_flat`: a sheaf of modules is flat if and only
   if every stalk is flat over the stalk of the structure sheaf.
 

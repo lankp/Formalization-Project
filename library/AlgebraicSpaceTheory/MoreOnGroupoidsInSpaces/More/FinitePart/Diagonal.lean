@@ -44,8 +44,9 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # The diagonals of the finite part of a morphism
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S`. Two pairs `(a, Z₁)` and
-`(a, Z₂)` of Stacks 04PC over a scheme `T` with the same morphism `a : T ⟶ Y` agree after base
+Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S`. The finite part `(X/Y)_fin` has
+as points over a scheme `T` the pairs `(a, Z)` of a morphism `a : T ⟶ Y` and an open subspace `Z` of
+`T ×_Y X` finite over `T`. Two pairs `(a, Z₁)` and `(a, Z₂)` with the same `a` agree after base
 change along `h : T' ⟶ T` exactly when the image of `T'` avoids the closed set
 
 `pr₀(Z₁ \ Z₁ ∩ Z₂) ∪ pr₀(Z₂ \ Z₁ ∩ Z₂)`,
@@ -58,22 +59,20 @@ diagonal of `Y`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isOpenImmersion_diagonal_finiteOpenSubspacePresheaf` — Stacks 04PK:
-  the diagonal of `(X/Y)_fin ⟶ Y` is a representable open immersion.
-* `AlgebraicGeometry.Space.relativelyRepresentable_diag_finiteOpenSubspacePresheaf` — Stacks
-  04PK: the absolute diagonal of `(X/Y)_fin` is representable by schemes.
+* `AlgebraicGeometry.Space.isOpenImmersion_diagonal_finiteOpenSubspacePresheaf`: the diagonal of
+  `(X/Y)_fin ⟶ Y` is a representable open immersion.
+* `AlgebraicGeometry.Space.relativelyRepresentable_diag_finiteOpenSubspacePresheaf`: the absolute
+  diagonal of `(X/Y)_fin` is representable by schemes.
 
 ## Implementation notes
 
-Representability by schemes together with the open-immersion property is the single condition
-`AlgebraicGeometry.Space.IsOpenImmersion` of Stacks 02YU, so one declaration carries both
-assertions about the relative diagonal.
+`AlgebraicGeometry.Space.IsOpenImmersion` includes representability by schemes, so one declaration
+carries both assertions about the relative diagonal.
 
-The open subscheme `V ⊂ T` is produced as an object of the big fppf site: the closed set above
-is obtained from the point topology of Stacks 03BX, its complement corresponds to an open
-subscheme of the scheme underlying `T` by Stacks 03BZ, and that open subscheme again lies in
-the site, being smaller than `T`. Its universal property is checked against field-valued
-points, which is where the point-set description of the closed set is used.
+The open subscheme `V ⊂ T` is an object of the big fppf site: the complement of the closed set above
+is an open subset of the points of `T`, it corresponds to an open subscheme of `T`, and that
+subscheme lies in the site, being smaller than `T`. Its universal property is checked on
+field-valued points.
 
 ## References
 

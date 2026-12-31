@@ -25,9 +25,6 @@ in `D(A)` and a bounded complex `F` of modules flat over `R` isomorphic to `L`. 
 `Hom(P, F)` is bounded below, has terms flat over `R` and computes derived Hom, also after every
 base change of `R`.
 
-That the base changes of `P` and `F` are the derived base changes of `K` and `L` is in
-`Preliminaries.MoreOnAlgebra.RelativelyPerfect.RepresentativeBaseChange`.
-
 ## Main definitions
 
 * `DCAG.RelativelyPerfect.IsCanonicalHomComplexBaseChangeIso`: an isomorphism of the base change of
@@ -447,10 +444,7 @@ and a bounded complex `F` of `A`-modules flat over `R` isomorphic to `L`, such t
 bounded below, has terms flat over `R` and computes derived Hom. For every `R → R'`, the base change
 of `Hom(P, F)` to `A ⊗_R R'` is canonically the Hom complex of the base changes, and this computes
 derived Hom. If `A` is finitely presented over `R` and `L` is pseudo-coherent, the terms of `F` and
-of `Hom(P, F)` are finitely presented.
-
-This is the existence of the complexes in Stacks 0E1U. The full statement is
-`DCAG.RelativelyPerfect.relativeHomComplex_represents_RHom`. -/
+of `Hom(P, F)` are finitely presented ([Stacks, Tag 0E1U]). -/
 theorem exists_homComplex_representation
     (R : Type uR) (A : Type uA) [CommRing R] [CommRing A] [Algebra R A] [Module.Flat R A]
     (K L : CochainComplex (ModuleCat.{max uR uA uM} A) ℤ) :

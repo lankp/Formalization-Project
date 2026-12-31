@@ -25,9 +25,9 @@ public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
 /-!
 # The affine base change morphism on associated sheaves
 
-For a commutative square of rings `R → A → A'`, `R → R' → A'`, the base change morphism of [Stacks,
-Tag 02KG] of the square of spectra, taken at the sheaf associated to an `A`-module, is the sheaf
-associated to the base change map of modules.
+For a commutative square of rings `R → A → A'`, `R → R' → A'`, the base change morphism
+`g^*f_* ⟶ f'_*(g')^*` of the square of spectra, taken at the sheaf associated to an `A`-module, is
+the sheaf associated to the base change map `M ⊗_R R' ⟶ M ⊗_A A'` of modules.
 
 ## Main results
 

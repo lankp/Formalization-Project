@@ -87,8 +87,9 @@ noncomputable def omegaColimStalkEquiv :
       (kaehlerDifferentialRingEquiv (stalkRingEquiv O₁ x) (stalkRingEquiv O₂ x)
         (stalkRingEquiv_uinf φ x))
 
-/-- `DCAG.RelativeDifferentialStalk.omegaColimStalkEquiv` is the composite of Stacks Tag 031G
-with the transport along the two identifications of the colimit rings with the stalks. -/
+/-- `DCAG.RelativeDifferentialStalk.omegaColimStalkEquiv` is the isomorphism of the colimit of the
+modules of differentials with the module of differentials of the colimit rings, followed by the
+transport along the identifications of these rings with the stalks. -/
 theorem omegaColimStalkEquiv_apply
     (z : letI := algebraNhd φ x
       DCAG.KaehlerDifferential.Colimit.OmegaColim (trans O₁) (trans O₂) (isCompatible φ x)) :

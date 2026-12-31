@@ -17,7 +17,8 @@ J-2, and `D^b_coh(Y)` has a classical generator.
 
 ## Main results
 
-* `DCAG.SingularityCategory.exists_triangEnvelope_singleton_eq_of_isProperHom` (Setup 4.2).
+* `DCAG.SingularityCategory.exists_triangEnvelope_singleton_eq_of_isProperHom`: `D^b_coh(Y)` has a
+  classical generator.
 
 ## References
 

@@ -19,11 +19,8 @@ Projective `n`-space over a scheme `S`, or over a commutative ring `R`, is its b
 the integers: the terminal scheme is `Spec ℤ`, so a pullback over the terminal object expresses
 exactly that base change, and the structure morphism of `ℙⁿ_S` is the first projection.
 
-A base scheme in universe `u` forces its integral model into universe `u` as well, so the
-coefficient ring of the model used for the base change is the canonical universe copy
-`ULift.{u} ℤ`. At universe zero that model is canonically identified with the literal
-`Proj ℤ[T₀, …, Tₙ]` by `projectiveSpaceIntegralIso`, which is `Proj` applied to the graded ring
-isomorphism induced by `ULift.ringEquiv`.
+For a base scheme in universe `u` the coefficient ring of the integral model is the copy
+`ULift.{u} ℤ` of `ℤ` in that universe.
 
 ## Main definitions
 

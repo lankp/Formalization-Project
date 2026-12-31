@@ -15,16 +15,14 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.Bridge.Basic
 
 A total right derived functor `RF` of `F` along a localization `L` is determined up to unique
 isomorphism by its universal property, so it can be compared across two models of the derived
-category by `DCAG.DerivedModel.rightDerivedModelIso`. This file records how that comparison
-interacts with the comparison maps `F ⟶ L ⋙ RF`, and specializes it to the derived direct images
-`Rf_*` of the library, along the comparison equivalence `DCAG.Perfect.derivedEquivalence` of
-two arbitrary models.
+category by `DCAG.DerivedModel.rightDerivedModelIso`. This file does so for the derived direct image
+`Rf_*` of a morphism of schemes, along the comparison equivalence `DCAG.Perfect.derivedEquivalence`
+of two arbitrary models.
 
-## Main results
+## Main definitions
 
-* `derivedPushforwardModelEquivIso`, `ringedSpaceDerivedPushforwardModelEquivIso`,
-  `schemeDerivedPushforwardModelEquivIso`: `Rf_* ⋙ e_Y ≅ e_X ⋙ Rf_*` for the three spellings of
-  the derived direct image (ringed spaces, twice, and schemes), at two arbitrary models.
+* `DCAG.DerivedModel.schemeDerivedPushforwardModelEquivIso`: the isomorphism
+  `Rf_* ⋙ e_Y ≅ e_X ⋙ Rf_*`.
 
 ## Implementation notes
 

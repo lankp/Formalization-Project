@@ -134,8 +134,7 @@ theorem pushforwardTopos_comp_sectionsOverObject :
       sectionsOverObject X (f.u.obj V) := rfl
 
 /-- If the complexes `f_* I`, for `I` K-injective, compute `RΓ(V, -)`, then
-`RΓ(V, -) ∘ Rf_* ≅ RΓ(u(V), -)`. Source: [Stacks Project, Tag 0D6H], where the condition is a
-consequence of the composition law of Tag 0D6E. -/
+`RΓ(V, -) ∘ Rf_* ≅ RΓ(u(V), -)` ([Stacks, Tag 0D6H]). -/
 noncomputable def derivedSectionsOverObjectPushforwardIso
     (hf :
       letI : @Functor.Additive (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))

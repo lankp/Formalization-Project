@@ -77,8 +77,8 @@ theorem pullbackTensor_hom_ext {R : SheafOfModules.{u} (structureRingSheaf X)}
   exact (homEquiv_app_pullbackUnit f _ α U _).trans
     ((h U.unop x y).trans (homEquiv_app_pullbackUnit f _ β U _).symm)
 
-/-- The comparison `f^*(P ⊗ Q) ≅ f^*P ⊗ f^*Q` of [Stacks, Tag 01CD] sends the image of `x ⊗ y` to
-the tensor product of the images of `x` and `y`. -/
+/-- The comparison `f^*(P ⊗ Q) ≅ f^*P ⊗ f^*Q` ([Stacks, Tag 01CD]) sends the image of `x ⊗ y` to the
+tensor product of the images of `x` and `y`. -/
 theorem comparison_pullbackUnit_tensorSheafUnit (U : Opens Y.carrier)
     (x : P.val.obj (op U)) (y : Q.val.obj (op U)) :
     Hom.app ((DCAG.PullbackTensorIso.pullbackTensorIso f).hom.app (P, Q)).val

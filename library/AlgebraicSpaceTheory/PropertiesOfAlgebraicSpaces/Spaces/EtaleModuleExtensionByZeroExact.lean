@@ -13,8 +13,8 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 /-!
 # Extension by zero of modules along an étale morphism is exact
 
-Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S`.  The extension by zero
-`f_! : Mod(𝒪_X) ⥤ Mod(𝒪_Y)` is exact, as in Stacks 03DJ, since that of abelian sheaves is.
+Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S`. The extension by zero
+`f_! : Mod(𝒪_X) ⥤ Mod(𝒪_Y)` is exact, since that of abelian sheaves is ([Stacks, Tag 03DJ]).
 
 ## Main results
 

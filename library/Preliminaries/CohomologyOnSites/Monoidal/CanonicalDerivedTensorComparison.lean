@@ -22,8 +22,9 @@ public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimi
 /-!
 # The canonical derived tensor product and the tensor product of `D(O)`
 
-Let `(C, O)` be a small ringed site.  The canonical derived tensor product of Tag 06YU is isomorphic
-to the derived functor of `- ⊗_O -`, and so to the tensor product of the monoidal category `D(O)`.
+Let `(C, O)` be a small ringed site. The canonical derived tensor product
+`DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct` is isomorphic to the derived functor
+of `- ⊗_O -`, and so to the tensor product of the monoidal category `D(O)`.
 
 ## Main definitions
 

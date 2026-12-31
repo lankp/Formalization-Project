@@ -97,12 +97,13 @@ theorem isIso_theta_app_congr {X' X Z' Z : S} {p₁ p₂ : X ⟶ Z} {q₁ q₂ :
   subst hp hq hp' hq'
   rfl
 
-/-- **The cube argument** for Lemma 7.20 (diagram `diag:two_rect_factorizations`):
-a rectangle with outer edges `f'' : X'' ⟶ Y''`, `f : X ⟶ Y` decomposed in two ways,
-`sl₁ ∘ sr₁` (through `X₁'`, `Y₁'`) and `sl₂ ∘ sr₂` (through `X₂'`, `Y₂'`), with the same composite
-edges.  If `θ_{sr₁}(E)`, `θ_{sl₁}(Lg₁^*E)` and `θ_{sr₂}(E)` are invertible, so is
-`θ_{sl₂}(Lg₂^*E)`.  (For Lemma 7.20 `sr₁` is the given square, `sl₁` and `sr₂` are étale base
-changes, Lemma 7.19, and `sl₂` is the base-changed square.) -/
+/-- **The cube argument** in the proof that a fibered square with invertible base change map is Tor
+independent (Lemma 7.20, diagram `diag:two_rect_factorizations`): a rectangle with outer edges `f''
+: X'' ⟶ Y''`, `f : X ⟶ Y` decomposed in two ways, `sl₁ ∘ sr₁` (through `X₁'`, `Y₁'`) and `sl₂ ∘ sr₂`
+(through `X₂'`, `Y₂'`), with the same composite edges.  If `θ_{sr₁}(E)`, `θ_{sl₁}(Lg₁^*E)` and
+`θ_{sr₂}(E)` are invertible, so is `θ_{sl₂}(Lg₂^*E)`.  In that proof `sr₁` is the given square,
+`sl₁` and `sr₂` are étale base changes, for which `θ` is invertible, and `sl₂` is the base-changed
+square. -/
 theorem isIso_theta_left_app_of_two_decompositions {X'' X₁' X₂' X Y'' Y₁' Y₂' Y : S}
     {g₁' : X'' ⟶ X₁'} {g₁ : X₁' ⟶ X} {h₁' : Y'' ⟶ Y₁'} {h₁ : Y₁' ⟶ Y}
     {g₂' : X'' ⟶ X₂'} {g₂ : X₂' ⟶ X} {h₂' : Y'' ⟶ Y₂'} {h₂ : Y₂' ⟶ Y}
@@ -169,8 +170,8 @@ lemma rho_horiz_comp_app (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q�
 vertical pasting.  For squares `s` (`X₁' ⟶ X₁` over `Z₁' ⟶ Z₁`) and `t` (`Z₁' ⟶ Z₁` over
 `Z₂' ⟶ Z₂`) composed along `p₁ ≫ p₂` and `p'₁ ≫ p'₂`, under `R(p₁ ≫ p₂)_* ≅ Rp₂_* Rp₁_*` and
 `R(p'₁ ≫ p'₂)_* ≅ Rp'₂_* Rp'₁_*` the `^*`-`_*` base change map of the composite is
-`(Rp'₂_* θ_s) ∘ (θ_t Rp₁_*)`. The proof uses Lemma-Definition 7.13 (1) and Mathlib's
-`mateEquiv_vcomp`.
+`(Rp'₂_* θ_s) ∘ (θ_t Rp₁_*)`. Under the adjunctions `Lq^* ⊣ Rq_*`, `θ` is the mate of the
+isomorphism of direct images, and mates are compatible with pasting (Mathlib's `mateEquiv_vcomp`).
 
 Source statement: The analogous statement to
 \Cref{lem:upper_star_lower_star_pastes_horizontally} for vertical pasting of fibered squares

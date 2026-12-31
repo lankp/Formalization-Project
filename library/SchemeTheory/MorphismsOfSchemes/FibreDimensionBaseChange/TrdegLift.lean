@@ -12,19 +12,9 @@ public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.LocalRing
 
 /-!
-# Lifting a point of prescribed relative transcendence degree along a base change
+# Points with a zero-dimensional local ring
 
-Let `f : X ⟶ S` be locally of finite type and let `x : X` be a point whose residue field has
-transcendence degree `r` over the residue field of `f x`. If `g : S' ⟶ S` is surjective and
-`f' : X' ⟶ S'` is the base change of `f`, then `x` has a preimage `x' : X'` with the same
-relative transcendence degree. Any two such preimages are the two images of a single point of
-the base change `f'' : X'' ⟶ S''` of `f` to `S'' = S' ×_S S'`, again with the same relative
-transcendence degree.
-
-## References
-
-* [Stacks Project, Tag 0H4W](https://stacks.math.columbia.edu/tag/0H4W)
-* [Stacks Project, Tag 02FY](https://stacks.math.columbia.edu/tag/02FY)
+A point of a scheme whose local ring has Krull dimension zero has no generalization but itself.
 -/
 
 @[expose] public section

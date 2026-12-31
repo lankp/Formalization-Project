@@ -11,24 +11,12 @@ public import Preliminaries.CohomologyOnSites.DerivedTensor.ConstraintNaturality
 /-!
 # The commutativity constraint of a derived tensor product as an isomorphism of bifunctors
 
-Let `(C, O)` be a ringed site and `T` a derived tensor product on it in the sense of
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`. The commutativity constraint of
-[Stacks, Tag 0FPT] is available in two shapes:
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.braidingIso`, an isomorphism
-`A ⊗^𝐋_O B ≅ B ⊗^𝐋_O A` at a fixed pair of objects, and
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.braidingTrans`, a morphism of bifunctors
-`- ⊗^𝐋_O - ⟶ (- ⊗^𝐋_O -)ᶠˡⁱᵖ`, which is where the naturality in the pair lives.
-
-The second carried no invertibility. This file supplies it: the two shapes agree at every pair
-of objects, by
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.braidingIso_hom_eq`, so `braidingTrans`
-is invertible componentwise and therefore invertible as a morphism of bifunctors.
-
-The reason to want this is that an isomorphism of bifunctors can be evaluated at one object to
-give an isomorphism of *functors* `B ⊗^𝐋_O - ≅ - ⊗^𝐋_O B`, which is what transports an
-adjunction with one of these as left adjoint to an adjunction with the other, by
-`CategoryTheory.Adjunction.ofNatIsoLeft`. The componentwise constraint does not do this: a
-family of isomorphisms indexed by objects is not an isomorphism of functors.
+Let `(C, O)` be a ringed site and `T` a derived tensor product on it
+(`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`). The isomorphisms `A ⊗^𝐋_O B ≅ B ⊗^𝐋_O A` of
+`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.braidingIso` are the components of the morphism
+of bifunctors `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.braidingTrans`, so this morphism
+is invertible. At an object `B` it gives an isomorphism of functors `B ⊗^𝐋_O - ≅ - ⊗^𝐋_O B`, which
+transports an adjunction with one of them as left adjoint to an adjunction with the other.
 
 ## Main definitions
 
@@ -41,14 +29,6 @@ family of isomorphisms indexed by objects is not an isomorphism of functors.
 
 * `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.isIso_braidingTrans`: the commutativity
   constraint of a derived tensor product is invertible as a morphism of bifunctors.
-
-## Implementation notes
-
-No tag is placed here. [Stacks, Tag 0FPT] is registered on the constraints themselves, in
-`library/Preliminaries/CohomologyOnSites/DerivedTensor/DerivedSymmetryAndUnit.lean`; this
-file only records that one of them is invertible in a functor category, which is not a further
-part of that tag. In particular nothing below assumes any coherence of the constraints, which
-this development does not have.
 
 ## References
 
@@ -99,8 +79,7 @@ theorem isIso_braidingTrans_app (A : DerivedModules X.O) :
   NatIso.isIso_of_isIso_app _
 
 /-- **The commutativity constraint of a derived tensor product is invertible as a morphism of
-bifunctors.** Each of its values is the isomorphism of [Stacks, Tag 0FPT] at that pair of
-objects. -/
+bifunctors**, since its components are the isomorphisms `braidingIso`. -/
 theorem isIso_braidingTrans : IsIso (braidingTrans X T) :=
   have := isIso_braidingTrans_app X T
   NatIso.isIso_of_isIso_app _

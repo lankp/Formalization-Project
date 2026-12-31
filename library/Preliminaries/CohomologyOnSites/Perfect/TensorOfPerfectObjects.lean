@@ -34,37 +34,23 @@ import Preliminaries.Tags.StacksAttribute
 # The derived tensor product of two perfect objects, at every universe
 
 Let `(C, O)` be a ringed site whose objects, morphisms and sections all lie in one universe
-`u`. If `K` and `L` are perfect objects of `D(O)`, then so is `K ⊗^{𝐋}_O L`. This is
-Stacks 09JB.
+`u`. If `K` and `L` are perfect objects of `D(O)`, then so is `K ⊗^{𝐋}_O L`.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.isPerfect_tensor_of_isPerfect`: **Stacks 09JB** for an
-  arbitrary derived tensor product of Stacks 06YU on a ringed site `RingedSite.{u, u, u}`.
+* `AlgebraicGeometry.RingedSite.isPerfect_tensor_of_isPerfect`: the statement for an arbitrary
+  derived tensor product.
 * `AlgebraicGeometry.RingedSite.isPerfect_canonicalDerivedTensorProduct_of_isPerfect`: the same
   at the canonical derived tensor product.
 
 ## Implementation notes
 
-The argument is the one of `AlgebraicGeometry.RingedSite.isPerfect_derivedTensorProduct`, which
-is stated for `RingedSite.{0, 0, 0}`. Both factors are replaced by resolutions `A` and `B` which
-are K-flat on the site and on every slice of it (the colimit presentation of the resolution of
-Stacks 06YS: a sequential colimit of bounded above complexes of flat modules, which restriction
-to a slice preserves), so that `K ⊗^{𝐋} L` is the class of `Tot(A ⊗_O B)`. Above an object of
-the site lying under a member of each of the two coverings that perfectness of the factors
-supplies, the total tensor complex of the two strictly perfect models is strictly perfect
-(Stacks 09J8) and is a local model of `Tot(A ⊗_O B)`; Stacks 08G6 (1) assembles the local
-models.
-
-Nothing in that argument needs the universe `0`. The two places where the statement at `0` used
-it are replaced here: restriction along an arrow of the site preserves finite limits and
-colimits at every universe of the sections
-(`DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteLimits` and
-`DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteColimits`), and so does strict
-perfectness (`SheafOfModules.isStrictlyPerfect_overMap`). The universe
-of the objects and the morphisms of the site must still agree, because Stacks 08G6 (1) rests on
-Stacks 08FR, which needs it; the sections are put in the same universe because the derived
-tensor product of Stacks 06YU on a ringed site is constructed there.
+Both factors are replaced by resolutions `A` and `B` which are K-flat on the site and on every slice
+of it: sequential colimits of bounded above complexes of flat modules, which restriction to a slice
+preserves. So `K ⊗^{𝐋} L` is the class of `Tot(A ⊗_O B)`. Above an object of the site lying under a
+member of each of the two coverings that perfectness of the factors supplies, the total tensor
+complex of the two strictly perfect models is strictly perfect and is a local model of `Tot(A ⊗_O
+B)`. An object with such local models is perfect.
 
 ## References
 
@@ -103,9 +89,9 @@ attribute [local instance] DCAG.SheafOfModules.LocalCokernel.overMap_preservesFi
 /-- **Every complex of `O`-modules receives a quasi-isomorphism from one which is K-flat and
 whose restriction to every slice of the site is K-flat.**
 
-This is the resolution of Stacks 06YS in its colimit presentation: a sequential colimit of
-bounded above complexes of flat `O`-modules is K-flat by Stacks 06YQ, and so is its restriction
-to any slice, each stage restricting to a bounded above complex of flat modules there. -/
+The K-flat complex ([Stacks, Tag 06YS]) is a sequential colimit of bounded above complexes of flat
+`O`-modules. Such complexes are K-flat ([Stacks, Tag 06YQ]), and their restrictions to a slice are
+again bounded above complexes of flat modules. -/
 private theorem exists_sliceKFlat_resolution
     (E : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
     ∃ (A : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
@@ -179,7 +165,7 @@ private def restrictDerivedIsoOfQuasiIso
 /-- **The total tensor complex of two strictly perfect models is a model of the restriction of
 `Tot(A ⊗_O B)`.**
 
-The two models are strictly perfect, hence K-flat, so the comparison of Stacks 06YU on the
+The two models are K-flat, so the comparison of the derived with the total tensor product on the
 slice turns their total tensor complex into the derived tensor product of their classes; those
 classes are the classes of `A|_V` and `B|_V`; the derived tensor product of those is the class
 of `Tot(A|_V ⊗ B|_V)` by the same comparison, the restrictions being K-flat; and that is the
@@ -203,7 +189,7 @@ private def localModelIso (V : X.C)
     TV.comparison (restrictComplex X A V) (restrictComplex X B V) hAV hBV ≪≫
     (DerivedCategory.Q.mapIso (tensorComplexOverIso X V A B)).symm
 
-/-! ### Stacks 09JB -/
+/-! ### The derived tensor product of perfect objects -/
 
 omit [(sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ M, ((sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
@@ -230,18 +216,16 @@ private theorem exists_strictlyPerfect_of_arrow
     ⟨modelOfArrow X E g P (_root_.CochainComplex.derivedIsoOfQuasiIso α hα) ≪≫
       (restrictDerivedIsoOfQuasiIso X p hp W).symm⟩⟩
 
-/-- **Stacks 09JB.** Let `(C, O)` be a ringed site whose objects, morphisms and sections lie in
-one universe.  If `K` and `L` are perfect objects of `D(O)`, then so is `K ⊗^{𝐋}_O L`.
+/-- **The derived tensor product of perfect objects is perfect.** Let `(C, O)` be a ringed site
+whose objects, morphisms and sections lie in one universe. If `K` and `L` are perfect objects of
+`D(O)`, then so is `K ⊗^{𝐋}_O L`.
 
 Representatives of the two objects are replaced by resolutions `A` and `B` which are K-flat on
 the site and on every slice of it, so that `K ⊗^{𝐋} L` is the class of `Tot(A ⊗_O B)`.  Above
 an object of the site lying under a member of the covering that the perfectness of the first
 factor supplies and a member of the one the second supplies, both factors have strictly perfect
 models; the total tensor complex of those models is strictly perfect and is a local model of
-`Tot(A ⊗_O B)`.  Stacks 08G6 (1) turns that family of local models into perfectness.
-
-Stated for an arbitrary derived tensor product of Stacks 06YU, since only its `comparison`
-field is used. -/
+`Tot(A ⊗_O B)`.  An object with such local models is perfect. -/
 @[stacks 09JB "if K, L are perfect objects of D(O), then so is K ⊗^L_O L, on any ringed site \
   RingedSite.{u,u,u}"]
 theorem isPerfect_tensor_of_isPerfect
@@ -280,7 +264,7 @@ theorem isPerfect_tensor_of_isPerfect
         (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
             V).mapDerivedCategory.mapIso eG⟩⟩
 
-/-- **The derived tensor product of Stacks 06YU of two perfect objects of `D(O)` is perfect.**
+/-- **The canonical derived tensor product of two perfect objects of `D(O)` is perfect.**
 `AlgebraicGeometry.RingedSite.isPerfect_tensor_of_isPerfect` at the canonical derived tensor
 product. -/
 theorem isPerfect_canonicalDerivedTensorProduct_of_isPerfect

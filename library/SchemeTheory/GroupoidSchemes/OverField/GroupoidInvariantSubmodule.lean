@@ -428,8 +428,8 @@ opens of `U` and of `R`.  Then every section of `F` over an open of `U` is a sec
 quasi-coherent, `κ`-generated submodule `ι : 𝒢 ⟶ F` such that `α` restricts along `ι` to a
 morphism `β : t^*𝒢 ⟶ s^*𝒢`.
 
-No cocycle condition is asked of `α`; this is the closure step of the source's proof of
-Stacks 077U, which uses only `α`. -/
+No cocycle condition is asked of `α`. For a groupoid it follows that a quasi-coherent module is the
+union of its bounded invariant submodules ([Stacks, Tag 077U]). -/
 theorem exists_transitionInvariant_mono_of_section [Flat s] {κ : Cardinal.{u}}
     (hκ : Cardinal.aleph0 ≤ κ) (hU : Cardinal.mk U.affineOpens ≤ κ)
     (hR : Cardinal.mk R.affineOpens ≤ κ) (O : U.Opens) (x : Γ(F, O)) :

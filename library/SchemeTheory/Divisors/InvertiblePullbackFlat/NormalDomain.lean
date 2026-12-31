@@ -12,35 +12,18 @@ public import Preliminaries.CommutativeAlgebra.Serre.Defs
 /-!
 # A principal ideal of a normal domain is cut out at the height-one primes
 
-Let `R` be a Noetherian normal domain and `a ∈ R` nonzero. This file proves that an element of
-`R` which lies in `a R_𝔭` for every prime `𝔭` of height one already lies in `a R`.
+Let `R` be a Noetherian normal domain and `a ∈ R` nonzero. An element of `R` which lies in `a R_𝔭`
+for every prime `𝔭` of height one lies in `a R`. So a principal ideal is the intersection of
+symbolic powers of the minimal primes over it.
 
-This is the step that the affine computation in the proof of
-[Stacks, Tag 0BD7](https://stacks.math.columbia.edu/tag/0BD7) quotes as Algebra, Lemma 031T
-when it writes
-`𝔭₁^(e₁ + e'₁) ∩ … ∩ 𝔭ₙ^(eₙ + e'ₙ) = (r r')`: the intersection of the symbolic powers of the
-minimal primes over a principal ideal, with exponents the valuations, is that principal ideal
-again. The content of that equality is exactly the statement proved here, since in the discrete
-valuation ring `R_𝔭` the symbolic power `𝔭^(e)` extends to `a R_𝔭` when `e` is the valuation of
-`a`; the statement is given in the elementary `∃ y s, s ∉ 𝔭 ∧ s x = a y` form so that no
-discrete valuation ring structure has to be produced in order to use it.
+The element `x / a` of the fraction field lies in `R_𝔭` for every `𝔭` of height one, and the
+intersection of these rings is `R`
+(`associatedPrimes_minimal_and_height_eq_one_and_iInf_localization_eq_bot`).
 
 ## Main results
 
-* `Ideal.mem_span_singleton_of_forall_height_one`: an element regular against `a` at every
-  height-one prime lies in `a R`.
-
-## Implementation notes
-
-The proof is item (2) of Tag 031T — in the development as the middle conjunct of
-`associatedPrimes_minimal_and_height_eq_one_and_iInf_localization_eq_bot` — applied to the
-element `x / a` of the fraction field: the hypothesis says precisely that `x / a` has, at each
-height-one prime, a denominator outside that prime, which is membership in
-`Localization.subalgebra.ofField`, and the conclusion of Tag 031T item (2) is that the
-intersection of those subalgebras is `R` itself.
-
-Only `IsIntegrallyClosed R` is assumed for normality, following the development's spelling of
-Definition 0309 as `IsDomain` plus `IsIntegrallyClosed`.
+* `Ideal.mem_span_singleton_of_forall_height_one`: an element of `R` that lies in `a R_𝔭` for every
+  prime `𝔭` of height one lies in `a R`.
 
 ## References
 

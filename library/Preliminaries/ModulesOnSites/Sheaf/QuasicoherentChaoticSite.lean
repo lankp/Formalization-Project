@@ -60,12 +60,7 @@ can be applied to a slice of a chaotic site, whose induced topology is again the
 
 Quasi-coherence is `SheafOfModules.IsQuasicoherentOnSite`, the sheaf-theoretic predicate for an
 arbitrary site, whose global presentations are expressed by universal properties and therefore
-need no sheafification instance. The companion presheaf-level development
-`ChaoticQCoh.QuasiCoherent` phrases the same notion for a presheaf of modules over a presheaf
-of rings, with presentations written in terms of free presheaves of modules; the two are
-compared in `DCAG.SheafOfModules.quasiCoherent_iff_isQuasicoherentOnSite`. They are kept
-apart because Mathlib's free presheaf of modules functor forces the indexing universe of a
-presentation to agree with the ring universe, which the sheaf-theoretic predicate does not.
+need no sheafification instance.
 
 ## References
 

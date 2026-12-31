@@ -12,19 +12,24 @@ public import TriangulatedCategories.WeakApproximability.Basic
 /-!
 # Recollements and their two gluing triangles
 
-This file defines recollements of triangulated categories, following §2.1.4 and
-Setup 4.1 of Lank--Pauwels, *Gluing weak approximability along recollements*.
+A recollement `D_Z → D → D_U` of triangulated categories
+(`DCAG.WeakApproximability.Recollement`, in
+`library/TriangulatedCategories/WeakApproximability/Defs.lean`; [LP26, §2.1.4, Setup 4.1]) consists
+of exact functors `i_* : D_Z → D` with adjoints `i^* ⊣ i_* ⊣ i^!` and `j^* : D → D_U` with adjoints
+`j_! ⊣ j^* ⊣ j_*`, such that `i_*`, `j_!` and `j_*` are fully faithful and the kernel of `j^*` is
+the essential image of `i_*`, with natural distinguished triangles
+`j_!j^*X → X → i_*i^*X → j_!j^*X[1]` and `i_*i^!X → X → j_*j^*X → i_*i^!X[1]`.  This file has the
+two triangles as objects, and the vanishing of the three composites.
 
-The six functors are exact: their `CommShift` and `IsTriangulated` data are fields (Mathlib derives
-additivity from the latter).  The kernel condition is written with chosen isomorphisms, as in
-[LP26].  The two connecting maps are natural transformations, which packages the functoriality in
-Setup 4.1.  The first two maps in each gluing triangle are definitionally the relevant adjoint
-(co)unit.
+The `CommShift` and `IsTriangulated` data of the six functors are fields (Mathlib derives additivity
+from the latter).  The two connecting maps are natural transformations, so that the triangles are
+functorial.  The first two maps in each triangle are by definition the unit and the counit of the
+adjunctions.
 
 ## Main definitions
 
-The definitions of this subject that the statements of [LP26] use are in
-`library/TriangulatedCategories/WeakApproximability/Defs.lean`.
+* `DCAG.WeakApproximability.Recollement.firstTriangle`,
+  `DCAG.WeakApproximability.Recollement.secondTriangle`: the two gluing triangles.
 
 ## Main results
 

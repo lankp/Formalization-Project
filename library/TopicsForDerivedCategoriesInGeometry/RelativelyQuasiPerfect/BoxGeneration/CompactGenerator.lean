@@ -46,32 +46,32 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGen
 /-!
 # Box products of compact generators
 
-Guisado Villalgordo–Lank (GL26), §5, **Lemma 5.4** (`lem:neeman2023cor5_10`): for morphisms
-`f_i : Y_i ⟶ T` of quasi-compact quasi-separated algebraic spaces and compact generators `P_i`
-of `D_qc(Y_i)`, `Lg₁^*P₁ ⊗^L Lg₂^*P₂` lies in `D_qc(Y₁ ×_T Y₂)` and is a compact generator of it.
-As GL26 Remark 5.5 says, it is a version of [Nee23, Corollary 5.10] for the small étale site.
+For morphisms `f_i : Y_i ⟶ T` of quasi-compact quasi-separated algebraic spaces and compact
+generators `P_i` of `D_qc(Y_i)`, `Lg₁^*P₁ ⊗^L Lg₂^*P₂` lies in `D_qc(Y₁ ×_T Y₂)` and is a compact
+generator of it, for the projections `g_i : Y₁ ×_T Y₂ ⟶ Y_i` ([GL26, Lemma 5.4]; for schemes
+[Nee23, Corollary 5.10]).
 
 ## Main results
 
 * `exists_isEtale_isSurjective_isQuasiAffineHom_comp`: for `f : Y ⟶ T` there is an étale surjection
-  `s : U ⟶ Y` from an affine scheme such that `f ∘ s` is quasi-affine (steps 1 to 3 below).
+  `s : U ⟶ Y` from an affine scheme such that `f ∘ s` is quasi-affine: `U` is an affine étale cover
+  of `Y ×_T V` for an affine étale cover `V ⟶ T`, which is quasi-affine.
 * `isZero_of_isZero_push_pullback_snd`: the direct image along a base change of a quasi-affine
-  morphism reflects zero objects of `D_qc` (step 4).
-* `isCompactGeneratorQc_boxObj`: **Lemma 5.4**, as stated.
+  morphism reflects zero objects of `D_qc`.
+* `isCompactGeneratorQc_boxObj`: the theorem.
 
 ## Implementation notes
 
-The proof uses GL26 Lemma 3.2, Stacks 03WN, 03WO, 073B, 082J and AxiomMath's
-`isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover` and
-`isQuasiAffineHom_of_isQuasiFinite_isSeparated`.
+With the cover `U` of `Y₁` of the first result, the direct image along `U ×_T Y₂ ⟶ Y₂` is
+conservative by the second, and `isCompactGeneratorQc_boxObj_of_conservative` applies.
 
-Non-vacuity: every quasi-compact quasi-separated space has a compact generator of `D_qc`
-(`exists_isCompactGeneratorQc`).
+The hypotheses are satisfiable: every quasi-compact quasi-separated space has a compact generator of
+`D_qc` (`exists_isCompactGeneratorQc`).
 
 ## References
 
 * [GL26], Lemma 5.4 and Remark 5.5; [Nee23], Corollary 5.10.
-* Stacks Project, Tags 03WN, 03WO, 073B, 082J.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 082J.
 -/
 
 public noncomputable section

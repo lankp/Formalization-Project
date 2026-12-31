@@ -130,8 +130,9 @@ theorem topologicalKrullDimAt_add_height_comm (k : Type*) [Field k] {S' : Type*}
 end General
 
 /-- The sublevel set `{𝔮 | dim_𝔮(T/R) + i ≤ d}` of the relative dimension of a finite type ring
-map `R → T` is open in `Spec T`. For `i ≤ d` it is the sublevel set of Lemma 00QH at the bound
-`d - i`, and for `i > d` it is empty, relative dimension being never `-∞`. -/
+map `R → T` is open in `Spec T`. For `i ≤ d` it is the set `{𝔮 | dim_𝔮(T/R) ≤ d - i}`, open by
+`Algebra.isOpen_setOf_relativeDimensionAt_le`, and for `i > d` it is empty, relative dimension being
+never `-∞`. -/
 theorem isOpen_setOf_relativeDimensionAt_add_le (R : Type*) {T : Type*} [CommRing R]
     [CommRing T] [Algebra R T] [Algebra.FiniteType R T] (d i : ℕ) :
     IsOpen {Q : PrimeSpectrum T |
@@ -158,8 +159,7 @@ section Content
 
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] [Algebra.FiniteType R S] {d : ℕ}
 
-/-- The hypothesis of Stacks 00RA on the fibres of `R → S`: every nonempty fibre is
-Cohen–Macaulay and equidimensional of dimension `d`. -/
+/-- Every nonempty fibre of `R → S` is Cohen–Macaulay and equidimensional of dimension `d`. -/
 def FibresCM (R S : Type*) [CommRing R] [CommRing S] [Algebra R S] (d : ℕ) : Prop :=
   ∀ (p : Ideal R) [p.IsPrime], Nontrivial (p.Fiber S) →
     (∀ (Q : Ideal (p.Fiber S)) [Q.IsPrime],
@@ -167,7 +167,7 @@ def FibresCM (R S : Type*) [CommRing R] [CommRing S] [Algebra R S] (d : ℕ) : P
       TopologicalSpace.Equidimensional (PrimeSpectrum (p.Fiber S)) ∧
       ringKrullDim (p.Fiber S) = (d : WithBot ℕ∞)
 
-/-! ### The fibre through a prime, and Lemma 00P1 on it -/
+/-! ### The fibre through a prime -/
 
 /-- The point of the fibre `Spec (κ(𝔭) ⊗_R S)` corresponding to a prime `𝔮` of `S`, where
 `𝔭 = R ∩ 𝔮`: the image of `𝔮` under `PrimeSpectrum.preimageEquivFiber`. -/
@@ -556,8 +556,8 @@ theorem isRegular_of_relativeDimensionAt_add_length_le (hfib : FibresCM R S d)
         (fiberLocalRing R (Q.asIdeal.comap (Ideal.Quotient.mk (Ideal.ofList f)))))) :=
   isRegular_of_relativeDimensionAt_add_length_le_of_eq hfib f Q _ rfl hQ
 
-/-- The set of Stacks 00RA, read on `Spec S̄`, is the sublevel set `{Q | dim_Q(S̄/R) + i ≤ d}` of
-the relative dimension of `S̄ = S/(f₁, …, f_i)`. -/
+/-- Let `S̄ = S/(f₁, …, f_i)`. The primes `Q` of `S̄` at which `f₁, …, f_i` is a regular sequence in
+the local ring of the fibre of `R → S` are those with `dim_Q(S̄/R) + i ≤ d`. -/
 theorem isRegular_iff_relativeDimensionAt_add_length_le (hfib : FibresCM R S d)
     (f : List S) (Q : PrimeSpectrum (S ⧸ Ideal.ofList f)) :
     IsRegular (fiberLocalRing R (Q.asIdeal.comap (Ideal.Quotient.mk (Ideal.ofList f))))

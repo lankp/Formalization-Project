@@ -14,62 +14,67 @@ import TriangulatedCategories.Basic
 /-!
 # The calculus of mates for functors
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §7.1
-(`sec:mates`), for the 2-category of categories: functors between categories in arbitrary
-universes.  [GL26] states these results in an arbitrary 2-category; in that generality they
-are in `library/TriangulatedCategories/Mates/Bicategory.lean` and
-`library/TriangulatedCategories/Mates/AdjointEquivalenceBicategory.lean`.  The statements of
-this file are the ones used for the base change morphisms of §7.2 and in Appendix B, where the
-categories are not in one universe.
+Let `F ⊣ G` (unit `η`, counit `ε`) and `F' ⊣ G'` (unit `η'`, counit `ε'`) be adjunctions between
+categories, and `H`, `K` functors from the source of `F` to that of `F'` and from the target of `F`
+to that of `F'`.  The transformations `α : F'H ⟶ KF` correspond to the transformations
+`β : HG ⟶ G'K`, their *right mates*; if `H` and `K` are identities, `α` and `β` are *conjugate*.
+This file has the calculus of mates ([GL26, §7.1]) for functors between categories in arbitrary
+universes; for an arbitrary 2-category it is in
+`library/TriangulatedCategories/Mates/Bicategory.lean` and
+`library/TriangulatedCategories/Mates/AdjointEquivalenceBicategory.lean`.
 
 ## Main definitions
 
 * `DCAG.CategoricalPreliminaries.matesHomTop`,
   `DCAG.CategoricalPreliminaries.matesHomLeft`,
   `DCAG.CategoricalPreliminaries.matesHomRight`,
-  `DCAG.CategoricalPreliminaries.matesHomBottom`: the four bijections of the square of Lemma
-  7.2(1), the Hom-equivalences of the whiskered adjunctions on functor categories.
+  `DCAG.CategoricalPreliminaries.matesHomBottom`: the four bijections between `Hom(F'H, KF)`,
+  `Hom(H, G'KF)`, `Hom(F'HG, K)` and `Hom(HG, G'K)`, the Hom-equivalences of the whiskered
+  adjunctions on functor categories.
 * `DCAG.CategoricalPreliminaries.CounitSquare`,
   `DCAG.CategoricalPreliminaries.UnitSquare`,
-  `DCAG.CategoricalPreliminaries.HomLadder`: conditions (2), (3), (4) of Lemma 7.4
+  `DCAG.CategoricalPreliminaries.HomLadder`: the squares `Kε ∘ αG = ε'K ∘ F'β` and
+  `G'α ∘ η'H = βF ∘ Hη` commute; the bijections `Hom(Fc, d) ≅ Hom(c, Gd)` and
+  `Hom(F'Hc, Kd) ≅ Hom(Hc, G'Kd)` are compatible through `K`, `α`, `H` and `β`
   (defined in `library/TriangulatedCategories/Defs.lean`).
 
 ## Main results
 
 * `DCAG.CategoricalPreliminaries.mates_hom_square`,
-  `DCAG.CategoricalPreliminaries.mates_hom_square_eq_mate`: **Lemma 7.2**
-  (`lem:mates_bijection`), the square of Hom-bijections commutes and its diagonal is the mate.
-* `DCAG.CategoricalPreliminaries.mate_eq_tfae`: **Lemma 7.4** (`lem:morph_adj`), (1) ⇔ (2) ⇔
-  (3) ⇔ (4).  As in [GL26], (1) ⇔ (2) and (1) ⇔ (3) say that `α` and `β` have the same adjunct, in
-  the corners `Hom(F'HG, K)` and `Hom(H, G'KF)` of the square of Lemma 7.2(1), and (3) ⇔ (4) is the
-  naturality of `β`.
+  `DCAG.CategoricalPreliminaries.mates_hom_square_eq_mate`: the square of these four bijections
+  commutes and its diagonal sends `α` to its mate ([GL26, Lemma 7.2]).
+* `DCAG.CategoricalPreliminaries.mate_eq_tfae`: `α` and `β` are mates if and only if the counit
+  square commutes, if and only if the unit square commutes, if and only if the ladder of Hom-sets
+  commutes ([GL26, Lemma 7.4]).  The first two equivalences say that `α` and `β` have the same
+  image in `Hom(F'HG, K)` and in `Hom(H, G'KF)`, and the last is the naturality of `β`.
 * `DCAG.CategoricalPreliminaries.unit_isMate`,
-  `DCAG.CategoricalPreliminaries.counit_isMate`: **Remark 7.5(1)**
-  (`rem:unit_counit_is_mate`).
-* `DCAG.CategoricalPreliminaries.mateEquiv_trans_mateEquiv`: **Lemma 7.6**
-  (`lem:taking_conjugates_is_taking_mates_twice`).
-* `DCAG.CategoricalPreliminaries.conjugateEquiv_comp_of_eq`: **Lemma 7.9**
-  (`lem:conjugates_are_functorial`); the first formula is Mathlib's `conjugateEquiv_id`.
+  `DCAG.CategoricalPreliminaries.counit_isMate`: the unit of `F ⊣ G` is the right mate of the
+  identity of `F`, and the identity of `G` is the right mate of the counit
+  ([GL26, Remark 7.5 (1)]).
+* `DCAG.CategoricalPreliminaries.mateEquiv_trans_mateEquiv`: for a square whose four sides are right
+  adjoints, the conjugate for the composite adjunctions is the mate of the mate
+  ([GL26, Lemma 7.6]).
+* `DCAG.CategoricalPreliminaries.conjugateEquiv_comp_of_eq`: conjugation reverses composition
+  ([GL26, Lemma 7.9]); it sends identities to identities by Mathlib's `conjugateEquiv_id`.
 * `DCAG.CategoricalPreliminaries.isIso_conjugateEquiv_iff`,
   `DCAG.CategoricalPreliminaries.conjugateEquiv_inv_eq_inv`,
-  `DCAG.CategoricalPreliminaries.isIso_mate_iff_of_isEquivalence`: **Lemma 7.11(1), (3)**
-  (`lem:when_mate_correspondence_preserves_isos`); part (2) is
-  `DCAG.CategoricalPreliminaries.isIso_mate_iff`
+  `DCAG.CategoricalPreliminaries.isIso_mate_iff_of_isEquivalence`: `α` is an isomorphism if and only
+  if its mate is, for conjugates, and when `H` and `K` are equivalences ([GL26, Lemma 7.11]).  For
+  adjoint equivalences `F ⊣ G` and `F' ⊣ G'` it is `DCAG.CategoricalPreliminaries.isIso_mate_iff`
   (`library/TriangulatedCategories/Mates/Basic.lean`).
 
 ## Implementation notes
 
-* Mathlib composes functors diagrammatically: `F'H` of [GL26] is `H ⋙ F'`, `KF` is `F ⋙ K`,
-  `HG` is `G ⋙ H` and `G'K` is `K ⋙ G'`.  The associators and unitors of `Cat`, identities in
-  [GL26], are written out.
-* "Mates" (Definition 7.3(1)) is `mate adj adj' α = β`, with `mate` from
-  `library/TriangulatedCategories/Mates/Basic.lean` (Mathlib's `mateEquiv`); "conjugates"
-  (Definition 7.3(2)) is Mathlib's `conjugateEquiv`.
-* Lemma 7.9 is Mathlib's `conjugateEquiv_id` and `conjugateEquiv_comp`.  Mathlib proves the latter
-  from `mateEquiv_vcomp`, the compatibility of mates with the horizontal composition of
-  squares of [GL26], which is the content of Lemma 7.8
-  (`DCAG.CategoricalPreliminaries.mateEquiv_sqHComp`,
-  `library/TriangulatedCategories/Mates/Double.lean`) from which Lemma 7.9 follows.
+* Mathlib composes functors diagrammatically: `F'H` is `H ⋙ F'`, `KF` is `F ⋙ K`,
+  `HG` is `G ⋙ H` and `G'K` is `K ⋙ G'`.  The associators and unitors of `Cat`, identities in a
+  strict 2-category, are written out.
+* That `α` and `β` are mates is `mate adj adj' α = β`, with `mate` from
+  `library/TriangulatedCategories/Mates/Basic.lean` (Mathlib's `mateEquiv`); that they are
+  conjugate is said with Mathlib's `conjugateEquiv` ([GL26, Definition 7.3]).
+* Mathlib proves `conjugateEquiv_comp` from `mateEquiv_vcomp`, the compatibility of mates with the
+  horizontal pasting of squares, which for the double categories of adjunctions is
+  `DCAG.CategoricalPreliminaries.mateEquiv_sqHComp`
+  (`library/TriangulatedCategories/Mates/Double.lean`).
 
 ## References
 
@@ -96,7 +101,7 @@ variable {C : Type u₁} {D : Type u₂} {E : Type u₃} {B : Type u₄}
   {F : C ⥤ D} {G : D ⥤ C} {F' : E ⥤ B} {G' : B ⥤ E}
   {H : C ⥤ E} {K : D ⥤ B}
 
-/-! ### Lemma 7.2(1): the square of Hom-bijections -/
+/-! ### The square of Hom-bijections -/
 
 /-- The top bijection `Hom(F'H, KF) ≅ Hom(H, G'KF)` of **Lemma 7.2(1)**
 (`lem:mates_bijection`): the Hom-equivalence of the adjunction
@@ -106,13 +111,15 @@ def matesHomTop (adj' : F' ⊣ G') : (H ⋙ F' ⟶ F ⋙ K) ≃ (H ⟶ F ⋙ K �
 
 /-- The left bijection of **Lemma 7.2(1)** (`lem:mates_bijection`), in the
 direction `Hom(F'HG, K) ≅ Hom(F'H, KF)`: the Hom-equivalence of the adjunction
-`(G ⋙ -) ⊣ (F ⋙ -)` induced by `adj : F ⊣ G`.  The arrow of [GL26] is its inverse. -/
+`(G ⋙ -) ⊣ (F ⋙ -)` induced by `adj : F ⊣ G`.  In the square of `mates_hom_square` its inverse
+occurs. -/
 def matesHomLeft (adj : F ⊣ G) : (G ⋙ H ⋙ F' ⟶ K) ≃ (H ⋙ F' ⟶ F ⋙ K) :=
   (adj.whiskerLeft B).homEquiv (H ⋙ F') K
 
 /-- The right bijection of **Lemma 7.2(1)** (`lem:mates_bijection`), in the
 direction `Hom(HG, G'K) ≅ Hom(H, G'KF)`: the Hom-equivalence of the adjunction
-`(G ⋙ -) ⊣ (F ⋙ -)` induced by `adj : F ⊣ G`.  The arrow of [GL26] is its inverse. -/
+`(G ⋙ -) ⊣ (F ⋙ -)` induced by `adj : F ⊣ G`.  In the square of `mates_hom_square` its inverse
+occurs. -/
 def matesHomRight (adj : F ⊣ G) : (G ⋙ H ⟶ K ⋙ G') ≃ (H ⟶ F ⋙ K ⋙ G') :=
   (adj.whiskerLeft E).homEquiv H (K ⋙ G')
 
@@ -121,13 +128,13 @@ def matesHomRight (adj : F ⊣ G) : (G ⋙ H ⟶ K ⋙ G') ≃ (H ⟶ F ⋙ K �
 def matesHomBottom (adj' : F' ⊣ G') : (G ⋙ H ⋙ F' ⟶ K) ≃ (G ⋙ H ⟶ K ⋙ G') :=
   (adj'.whiskerRight D).homEquiv (G ⋙ H) K
 
-/-- The components of the top bijection of Lemma 7.2 (1). -/
+/-- The components of the top bijection `Hom(F'H, KF) ≅ Hom(H, G'KF)` are `G'(α_c) ∘ η'_{Hc}`. -/
 theorem matesHomTop_app (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F ⋙ K) (c : C) :
     (matesHomTop adj' α).app c = adj'.unit.app (H.obj c) ≫ G'.map (α.app c) := by
   rw [matesHomTop, Adjunction.homEquiv_unit]
   simp
 
-/-- The components of the right bijection of Lemma 7.2 (1). -/
+/-- The components of the right bijection `Hom(H, G'KF) ≅ Hom(HG, G'K)` are `G'K(ε_d) ∘ β_{Gd}`. -/
 theorem matesHomRight_symm_app (adj : F ⊣ G) (β : H ⟶ F ⋙ K ⋙ G') (d : D) :
     ((matesHomRight adj).symm β).app d =
       β.app (G.obj d) ≫ G'.map (K.map (adj.counit.app d)) := by
@@ -159,7 +166,7 @@ Hom(F'H, KF)  ──≅──>  Hom(H, G'KF)
      │≅                    │≅
 Hom(F'HG, K)  ──≅──>  Hom(HG, G'K)
 ```
-commutes.  Paper notation: `F'H = H ⋙ F'`, `KF = F ⋙ K`, `HG = G ⋙ H`,
+commutes.  Here `F'H = H ⋙ F'`, `KF = F ⋙ K`, `HG = G ⋙ H`,
 `G'K = K ⋙ G'`.  Stated for the 2-category of categories. -/
 @[paper GL26 "lem:mates_bijection1" "for functors"]
 theorem mates_hom_square (adj : F ⊣ G) (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F ⋙ K) :
@@ -167,10 +174,10 @@ theorem mates_hom_square (adj : F ⊣ G) (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F
       (matesHomRight adj).symm (matesHomTop adj' α) := by
   rw [matesHomBottom_matesHomLeft_symm, mates_hom_square_eq_mate]
 
-/-! ### Lemma 7.4 -/
+/-! ### Characterizations of mates -/
 
-/-- Condition (2) of Lemma 7.4 says that `α` and `β` have the same image in the
-corner `Hom(F'HG, K)` of the square of Lemma 7.2(1). -/
+/-- The counit square of `α` and `β` commutes if and only if `α` and `β` have the same image in the
+corner `Hom(F'HG, K)` of the square of Hom-bijections (`mates_hom_square`). -/
 theorem counitSquare_iff (adj : F ⊣ G) (adj' : F' ⊣ G')
     (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :
     CounitSquare adj adj' α β ↔ (matesHomLeft adj).symm α = (matesHomBottom adj').symm β := by
@@ -178,8 +185,8 @@ theorem counitSquare_iff (adj : F ⊣ G) (adj' : F' ⊣ G')
     Adjunction.homEquiv_counit]
   constructor <;> intro h <;> ext d <;> have := congr_app h d <;> simpa using this
 
-/-- Condition (2) of Lemma 7.4 (`lem:morph_adj`) at objects: the counit square of `α` and `β`
-commutes iff `K(ε_d) ∘ α_{Gd} = ε'_{Kd} ∘ F'(β_d)` for every `d`. -/
+/-- The counit square at objects: the counit square of `α` and `β` commutes iff
+`K(ε_d) ∘ α_{Gd} = ε'_{Kd} ∘ F'(β_d)` for every `d`. -/
 theorem counitSquare_iff_app (adj : F ⊣ G) (adj' : F' ⊣ G')
     (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :
     CounitSquare adj adj' α β ↔ ∀ d, α.app (G.obj d) ≫ K.map (adj.counit.app d) =
@@ -192,8 +199,8 @@ theorem counitSquare_iff_app (adj : F ⊣ G) (adj' : F' ⊣ G')
     ext d
     simpa using h d
 
-/-- Condition (3) of Lemma 7.4 says that `α` and `β` have the same image in the
-corner `Hom(H, G'KF)` of the square of Lemma 7.2(1). -/
+/-- The unit square of `α` and `β` commutes if and only if `α` and `β` have the same image in the
+corner `Hom(H, G'KF)` of the square of Hom-bijections (`mates_hom_square`). -/
 theorem unitSquare_iff (adj : F ⊣ G) (adj' : F' ⊣ G')
     (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :
     UnitSquare adj adj' α β ↔ matesHomTop adj' α = matesHomRight adj β := by
@@ -201,8 +208,8 @@ theorem unitSquare_iff (adj : F ⊣ G) (adj' : F' ⊣ G')
     Adjunction.homEquiv_unit]
   constructor <;> intro h <;> ext c <;> have := congr_app h c <;> simpa using this
 
-/-- Condition (3) of Lemma 7.4 (`lem:morph_adj`) at objects: the unit square of `α` and `β`
-commutes iff `G'(α_c) ∘ η'_{Hc} = β_{Fc} ∘ H(η_c)` for every `c`. -/
+/-- The unit square at objects: the unit square of `α` and `β` commutes iff
+`G'(α_c) ∘ η'_{Hc} = β_{Fc} ∘ H(η_c)` for every `c`. -/
 theorem unitSquare_iff_app (adj : F ⊣ G) (adj' : F' ⊣ G')
     (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :
     UnitSquare adj adj' α β ↔ ∀ c, adj'.unit.app (H.obj c) ≫ G'.map (α.app c) =
@@ -215,19 +222,23 @@ theorem unitSquare_iff_app (adj : F ⊣ G) (adj' : F' ⊣ G')
     ext c
     simpa using h c
 
-/-- (1) ⇔ (2) of **Lemma 7.4** (`lem:morph_adj`). -/
+/-- `β` is the right mate of `α` if and only if the counit square `Kε ∘ αG = ε'K ∘ F'β` commutes
+([GL26, Lemma 7.4], (1) ⇔ (2)). -/
 theorem mate_eq_iff_counitSquare (adj : F ⊣ G) (adj' : F' ⊣ G')
     (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :
     mate adj adj' α = β ↔ CounitSquare adj adj' α β := by
   rw [counitSquare_iff, ← matesHomBottom_matesHomLeft_symm, Equiv.eq_symm_apply]
 
-/-- (1) ⇔ (3) of **Lemma 7.4** (`lem:morph_adj`). -/
+/-- `β` is the right mate of `α` if and only if the unit square `G'α ∘ η'H = βF ∘ Hη` commutes
+([GL26, Lemma 7.4], (1) ⇔ (3)). -/
 theorem mate_eq_iff_unitSquare (adj : F ⊣ G) (adj' : F' ⊣ G')
     (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :
     mate adj adj' α = β ↔ UnitSquare adj adj' α β := by
   rw [unitSquare_iff, ← mates_hom_square_eq_mate, Equiv.symm_apply_eq]
 
-/-- (3) ⇔ (4) of **Lemma 7.4** (`lem:morph_adj`). -/
+/-- The unit square of `α` and `β` commutes if and only if, for all objects `c` and `d`, the
+bijections `Hom(Fc, d) ≅ Hom(c, Gd)` and `Hom(F'Hc, Kd) ≅ Hom(Hc, G'Kd)` are compatible through `K`
+and `α` on one side and `H` and `β` on the other ([GL26, Lemma 7.4], (3) ⇔ (4)). -/
 theorem unitSquare_iff_homLadder (adj : F ⊣ G) (adj' : F' ⊣ G')
     (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :
     UnitSquare adj adj' α β ↔ HomLadder adj adj' α β := by
@@ -248,7 +259,7 @@ theorem unitSquare_iff_homLadder (adj : F ⊣ G) (adj' : F' ⊣ G')
 (1) `α` and `β` are mates; (2) the counit square commutes; (3) the unit square
 commutes; (4) the ladder of Hom-sets commutes for all `c`, `d`.
 
-Stated for the 2-category of categories (in which [GL26] also has (4)).
+Conditions (1) to (3) make sense in any 2-category, condition (4) in the 2-category of categories.
 
 Source statement: Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon HG\to G^\prime K$ be
 $2$-morphisms. Then the following conditions are equivalent: (1) $\alpha$ and $\beta$ are mates. (2)
@@ -273,7 +284,7 @@ theorem mate_eq_tfae (adj : F ⊣ G) (adj' : F' ⊣ G')
 
 end MatesSquare
 
-/-! ### Remark 7.5(1) -/
+/-! ### Units and counits as mates of identities -/
 
 section UnitCounit
 
@@ -300,7 +311,7 @@ theorem counit_isMate (adj : F ⊣ G) :
 
 end UnitCounit
 
-/-! ### Lemma 7.6 -/
+/-! ### Taking mates twice -/
 
 section ConjugatesTwice
 
@@ -310,7 +321,7 @@ variable {X' : Type u₁} {X : Type u₂} {Z' : Type u₃} {Z : Type u₄}
   {q'Upper : X ⥤ X'} {p'Upper : Z' ⥤ X'} {pUpper : Z ⥤ X} {qUpper : Z ⥤ Z'}
 
 /-- The conjugate with respect to composite adjunctions is the composite of the four Hom-bijections
-along the upper and the right side of the diagram of Hom-sets of Lemma 7.6: transpose along
+of the adjunctions: transpose along
 `p'^* ⊣ p'_*`, `q^* ⊣ q_*`, `p^* ⊣ p_*` and `q'^* ⊣ q'_*`, in this order. -/
 theorem conjugateEquiv_comp_eq_matesHom (adjp : pUpper ⊣ pLower) (adjp' : p'Upper ⊣ p'Lower)
     (adjq : qUpper ⊣ qLower) (adjq' : q'Upper ⊣ q'Lower)
@@ -333,8 +344,8 @@ with respect to `p'^* ⊣ p'_*`, `p^* ⊣ p_*`, and then the right mate with res
 
 Here the three bijections are given as `Equiv`s and their equality is the
 commutativity of the triangle.  Stated for the 2-category of categories.  Both sides are
-composites of the four Hom-bijections, which differ by the square of Lemma 7.2 (1) for `p^* ⊣ p_*`
-and `q^* ⊣ q_*`. -/
+composites of the four Hom-bijections; they differ in the order of those for `p^* ⊣ p_*` and
+`q^* ⊣ q_*`, which commute (`mates_hom_square`). -/
 @[paper GL26 "lem:taking_conjugates_is_taking_mates_twice" "for functors"]
 theorem mateEquiv_trans_mateEquiv (adjp : pUpper ⊣ pLower) (adjp' : p'Upper ⊣ p'Lower)
     (adjq : qUpper ⊣ qLower) (adjq' : q'Upper ⊣ q'Lower) :
@@ -351,7 +362,7 @@ theorem mateEquiv_trans_mateEquiv (adjp : pUpper ⊣ pLower) (adjp' : p'Upper �
 
 end ConjugatesTwice
 
-/-! ### Lemma 7.9 -/
+/-! ### Conjugates of composites -/
 
 section ConjugatesFunctorial
 
@@ -362,8 +373,8 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
 `(α : F' ⟶ F, β : G ⟶ G')` and `(α' : F'' ⟶ F', β' : G' ⟶ G'')` are pairs of
 conjugates, then so is `(α ∘ α', β' ∘ β)` (Mathlib: `(α' ≫ α, β ≫ β')`).
 This is Mathlib's `conjugateEquiv_comp`, which Mathlib deduces from `mateEquiv_vcomp`, the
-compatibility of mates with horizontal pasting of Lemma 7.8; the first formula is Mathlib's
-`conjugateEquiv_id`. -/
+compatibility of mates with horizontal pasting; the first formula, that identities are conjugate, is
+Mathlib's `conjugateEquiv_id`. -/
 @[paper GL26 "lem:conjugates_are_functorial" "for functors, composition"]
 theorem conjugateEquiv_comp_of_eq (adj : F ⊣ G) (adj' : F' ⊣ G') (adj'' : F'' ⊣ G'')
     {α : F' ⟶ F} {β : G ⟶ G'} {α' : F'' ⟶ F'} {β' : G' ⟶ G''}
@@ -373,7 +384,7 @@ theorem conjugateEquiv_comp_of_eq (adj : F ⊣ G) (adj' : F' ⊣ G') (adj'' : F'
 
 end ConjugatesFunctorial
 
-/-! ### Lemma 7.11 -/
+/-! ### Mates and conjugates of isomorphisms -/
 
 section MatesOfIsomorphisms
 
@@ -383,8 +394,8 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
   {F F' : C ⥤ D} {G G' : D ⥤ C}
 
 /-- **Lemma 7.11(1)** (`lem:when_mate_correspondence_preserves_isos`) for functors: a 2-morphism
-`α : F' ⟶ F` is an isomorphism if and only if its conjugate `G ⟶ G'` is.  As in [GL26] this is the
-functoriality of conjugacy (Lemma 7.9, `lem:conjugates_are_functorial`): Mathlib's
+`α : F' ⟶ F` is an isomorphism if and only if its conjugate `G ⟶ G'` is.  This is the
+functoriality of conjugacy: Mathlib's
 `conjugateEquiv_iso` and `conjugateEquiv_of_iso`, both from `conjugateEquiv_comp` and
 `conjugateEquiv_id`. -/
 @[paper GL26 "lem:when_mate_correspondence_preserves_isos1" "for functors"]
@@ -395,7 +406,7 @@ theorem isIso_conjugateEquiv_iff (adj : F ⊣ G) (adj' : F' ⊣ G') (α : F' ⟶
 /-- **Lemma 7.11(1)** (`lem:when_mate_correspondence_preserves_isos`) for functors, the formula
 `\overline{α⁻¹} = \overline{α}⁻¹`: the conjugate of the inverse of an isomorphism is the inverse
 of its conjugate (Mathlib's `conjugateEquiv_comm`, from `conjugateEquiv_comp` and
-`conjugateEquiv_id`, that is, Lemma 7.9). -/
+`conjugateEquiv_id`). -/
 @[paper GL26 "lem:when_mate_correspondence_preserves_isos1" "for functors, inverse"]
 theorem conjugateEquiv_inv_eq_inv (adj : F ⊣ G) (adj' : F' ⊣ G') (α : F' ⟶ F) [IsIso α] :
     conjugateEquiv adj' adj (inv α) = inv (conjugateEquiv adj adj' α) :=
@@ -410,8 +421,8 @@ variable {C : Type u₁} {D : Type u₂} {E : Type u₃} {B : Type u₄}
 
 /-- **Lemma 7.11(3)** (`lem:when_mate_correspondence_preserves_isos`) for functors: if `H` and
 `K` are equivalences, then `α : F'H ⟶ KF` is an isomorphism if and only if its right mate
-`HG ⟶ G'K` is.  `H` and `K` have left adjoint quasi-inverses; by
-Lemma 7.6 (`mateEquiv_trans_mateEquiv`) for the square of right adjoints `G`, `K`, `H`, `G'`, the
+`HG ⟶ G'K` is.  `H` and `K` have left adjoint quasi-inverses; since taking mates twice is taking
+conjugates (`mateEquiv_trans_mateEquiv`), for the square of right adjoints `G`, `K`, `H`, `G'`, the
 right mate of `α` is the conjugate of the left mate `α₀ : F'K⁻¹ ⟶ H⁻¹F` of `α` with respect to
 the two adjoint equivalences; conjugation preserves and reflects isomorphisms by (1), and so does
 `α₀ ↦ α` by (2) (`isIso_mate_iff`). -/
@@ -423,7 +434,7 @@ theorem isIso_mate_iff_of_isEquivalence (adj : F ⊣ G) (adj' : F' ⊣ G') (α :
   let adjK : K.inv ⊣ K := K.asEquivalence.symm.toAdjunction
   -- `α` is the right mate of some `α₀` with respect to them
   obtain ⟨α₀, rfl⟩ := (mateEquiv adjH adjK).surjective α
-  -- Lemma 7.6: the right mate of `α` is the conjugate of `α₀`
+  -- taking mates twice: the right mate of `α` is the conjugate of `α₀`
   have h : mate adj adj' (mateEquiv adjH adjK α₀) =
       conjugateEquiv (adjH.comp adj) (adj'.comp adjK) α₀ := by
     rw [mate_eq_mateEquiv]

@@ -25,13 +25,14 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces
 
 Let `i : Z ⟶ X` be a closed immersion of algebraic spaces over `S`. The complex `i_*𝒪_Z[0]` of
 `D(𝒪_X)` is supported on the image `|Z|` of `|i|`, and it is pseudo-coherent when `X` is
-Noetherian. These are the two halves of clause (5) of Stacks 0CTR over a Noetherian base.
+Noetherian.  Both are used for clause (5) of the form of Chow's lemma in [Stacks, Tag 0CTR].
 
 ## Main results
 
 * `AlgebraicGeometry.Space.cohomologySupportedOn_single_structureSheafPushforward`: the support.
-* `AlgebraicGeometry.Space.isPseudoCoherent_single_structureSheafPushforward`: pseudo-coherence
-  on a Noetherian algebraic space, by Stacks 08IK.
+* `AlgebraicGeometry.Space.isPseudoCoherent_single_structureSheafPushforward`: pseudo-coherence on a
+  Noetherian algebraic space, since `i_*𝒪_Z` is coherent and a bounded above complex with coherent
+  cohomology is pseudo-coherent there ([Stacks, Tag 08IK]).
 
 ## References
 

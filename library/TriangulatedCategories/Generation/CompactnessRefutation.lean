@@ -18,19 +18,20 @@ functor
 `Hom(X, -)` preserve coproducts indexed by `Type w`.  A coproduct in `Type` is a disjoint union, so
 in any category with zero morphisms and a zero object this fails for every `X`: the coproduct
 `0 ⨿ 0 ≅ 0` indexed by `ULift Bool` would have to be sent to a two-element set, but `Hom(X, 0)` is a
-singleton (`not_isCompact_of_hasZeroObject`). The compactness of [GL26] is the additive one,
-`DCAG.WeakApproximability.IsCompactAb`.
+singleton (`not_isCompact_of_hasZeroObject`).
 
-## Compactness in Lemmas 2.4 and 2.5
+## The notion of compactness in this library
 
 A statement with `IsCompact` among its hypotheses holds vacuously.
 
-* compactness in Lemmas 2.4 and 2.5 is `DCAG.WeakApproximability.IsCompactAb` (the
+* Compactness is the additive notion `DCAG.WeakApproximability.IsCompactAb` (the
   `AddCommGrpCat`-valued `Hom(X, -)` preserves `Type v`-small coproducts); `IsCompact` is
   kept only as the refuted notion;
 * `CategoricalPreliminaries.isZeroDetecting_iff_localizingClosure_eq_top_of_isCompactAb` and
   `CategoricalPreliminaries.singlyCompactlyGenerated_iff`
-  (`library/TriangulatedCategories/Generation/ClassicalGenerators.lean`) use the same notion.
+  (`library/TriangulatedCategories/Generation/ClassicalGenerators.lean`), on compact generators, and
+  `CategoricalPreliminaries.isEquivalence_iff_compactRestriction_isEquivalence`
+  (`library/TriangulatedCategories/Generation/CompactObjects.lean`), on equivalences, use it.
 
 ## Non-vacuity of the hypotheses
 

@@ -15,7 +15,8 @@ public import Preliminaries.CohomologyOfSheaves.ModuleComparison.SectionsOverAnO
 
 The higher derived functors of `SheafOfModules.evaluation`, with values in modules over the ring of
 sections, vanish exactly when the groups `Hgroup` do.  So a criterion for the vanishing of `Hgroup`
-gives the hypothesis of [Stacks, Tag 01ET].
+gives the acyclicity that `DCAG.Cohomology.CechAcyclic.isIso_cechCohomologyToCohomology_app` asks of
+the finite intersections of a covering.
 
 ## Main results
 

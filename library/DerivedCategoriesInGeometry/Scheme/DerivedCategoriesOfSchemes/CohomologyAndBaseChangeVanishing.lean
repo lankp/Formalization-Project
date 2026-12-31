@@ -26,12 +26,11 @@ public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleBaseChange
 public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleDegreeZero
 
 /-!
-# Cohomology and base change when the higher cohomology of a fibre vanishes
+# Base change of exactness and of global sections
 
-Let `A` be a Noetherian ring, `f : X ⟶ Spec A` a proper morphism and `F` a coherent `𝒪_X`-module
-flat over `A`. If the fibre `X_p` over a prime `p` has no cohomology of `F` in positive degrees,
-then over a principal open `D(g) ∋ p` the formation of `Γ(X, F)` commutes with every base change
-and the higher cohomology of every base change vanishes.
+Exactness of a complex of `A`-modules after extension of scalars to `B` is exactness of the base
+changes of its differentials.  For a base change `X' ⟶ X` over a ring map `A → B` the `B`-linear
+description of the pullback of global sections agrees with the pullback of sections.
 -/
 
 @[expose] public noncomputable section
@@ -67,8 +66,8 @@ end Universal
 
 section FieldBridge
 
-/-- The pullback of sections in `exists_away_cohomologyBaseChange` is the canonical pullback of
-sections `AlgebraicGeometry.pullbackSectionHom`, at `⊤` and its preimage. -/
+/-- On global sections the pullback of sections `DCAG.Cech.pullbackSectionsBaseₗ`, linear over the
+base rings, is the canonical pullback of sections `AlgebraicGeometry.pullbackSectionHom`. -/
 theorem pullbackSectionsBaseₗ_top_apply {A B : Type u} [CommRing A] [CommRing B] (φ : A →+* B)
     {X X' : Scheme.{u}} (f : X ⟶ Spec (.of A)) (f' : X' ⟶ Spec (.of B)) (g' : X' ⟶ X)
     (F : X.Modules)

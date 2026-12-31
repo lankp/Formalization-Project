@@ -12,28 +12,25 @@ public import SchemeTheory.GroupoidSchemes.PairGroupoid
 public import SchemeTheory.GroupoidSchemes.Stabilizer.Equivariant.EquivariantScheme
 
 /-!
-# Groupoid schemes cartesian over a pair groupoid, and descent data
+# The equivariant scheme of a descent datum
 
-Let `f : X ⟶ S` be a morphism of schemes. Groupoid schemes cartesian over the pair groupoid of
-`f` (equivalently, by Tag 0APE, equivariant schemes for it) are equivalent to descent data
-`AlgebraicGeometry.DescentDatum` relative to `f`; this is Tag 0APF with the base scheme of the
-groupoid equal to the target of `f`. The first notion records the gluing data as an isomorphism
-of two fibre products over the arrow scheme `X ×_S X` and states its cocycle law on generalized
-points, the second as an isomorphism of two binary products formed in `Over S` and states its
-cocycle law as a diagram on the triple product.
+Let `f : X ⟶ S` be a morphism of schemes. A descent datum `AlgebraicGeometry.DescentDatum` relative
+to `f` gives an equivariant scheme for the pair groupoid of `f`, whose arrow scheme is `X ×_S X`.
+The descent datum has an isomorphism of two binary products formed in `Over S`, with its cocycle law
+as a diagram on the triple product; the equivariant scheme has an isomorphism of two fibre products
+over the arrow scheme, with its cocycle law on generalized points.
 
 ## Main definitions
 
-* `AlgebraicGeometry.pairTargetPullbackIso` and `AlgebraicGeometry.pairSourcePullbackIso`
-  identify the two fibre products of a scheme over `X` with the arrow scheme of the pair
-  groupoid with the two binary products `V ×_S X` and `X ×_S V` formed in `Over S`.
+* `AlgebraicGeometry.pairTargetPullbackIso` and `AlgebraicGeometry.pairSourcePullbackIso` identify
+  the two fibre products of a scheme over `X` with the arrow scheme of the pair groupoid with the
+  two binary products `V ×_S X` and `X ×_S V` formed in `Over S`.
 * `AlgebraicGeometry.descentDatumToEquivariant` is the equivariant scheme of a descent datum.
 
 ## References
 
 * [Stacks Project, Tag 023V](https://stacks.math.columbia.edu/tag/023V)
 * [Stacks Project, Tag 0APD](https://stacks.math.columbia.edu/tag/0APD)
-* [Stacks Project, Tag 0APE](https://stacks.math.columbia.edu/tag/0APE)
 * [Stacks Project, Tag 0APF](https://stacks.math.columbia.edu/tag/0APF)
 -/
 

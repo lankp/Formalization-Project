@@ -17,8 +17,9 @@ public import SchemeTheory.LimitsOfSchemes.EventualLimitProperties.Basic
 /-!
 # The relative descent situation over an affine open of the fixed stage
 
-In the relative descent situation of [Stacks, Tag 0DI6] the scheme `S = lim Sᵢ` is a limit with
-affine transition morphisms, `Xᵢ = Sᵢ ×_{S₀} X₀` and `X = S ×_{S₀} X₀`.  So `Xᵢ` and `X` are affine
+In a relative descent situation (`AlgebraicGeometry.RelativeDescentSituation`, [Stacks, Tag 0DI6])
+the scheme `S = lim Sᵢ` is a limit with affine transition morphisms, `X₀ ⟶ S₀` is flat of finite
+presentation, `Xᵢ = Sᵢ ×_{S₀} X₀` and `X = S ×_{S₀} X₀`.  So `Xᵢ` and `X` are affine
 over `X₀`, and the parts `Vᵢ` and `V` over an affine open `V₀` of `X₀` are affine schemes, whether
 or not `Sᵢ` is affine.
 

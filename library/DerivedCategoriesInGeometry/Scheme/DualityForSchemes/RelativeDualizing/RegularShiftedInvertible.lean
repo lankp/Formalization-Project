@@ -68,8 +68,8 @@ theorem isDualizingComplex_shift {K : DerivedCategory X.Modules} (hK : IsDualizi
 /-! ### Regular rings of sections -/
 
 /-- **A regular ring of Krull dimension at most `n` is a dualizing complex for itself in degree
-zero**: by [Stacks, Tag 00OE] its regular module has injective dimension at most its Krull
-dimension. -/
+zero**: as a module over itself it has injective dimension at most its Krull dimension, because a
+regular ring has finite global dimension ([Stacks, Tag 00OE]). -/
 theorem isDualizingComplex_single_self_of_isRegularRing (A : Type u) [CommRing A]
     [IsRegularRing A] (n : ℕ) (hdim : ringKrullDim A ≤ n) :
     Dualizing.IsDualizingComplex

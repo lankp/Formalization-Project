@@ -68,8 +68,8 @@ theorem derivedBaseChangeMap_eq_mateEquiv_app (adjf : Lf ⊣ Rf) (adjf' : Lf' �
 
 end Mate
 
-/-- The derived base change map of [Stacks, Tag 08HY] is the base change map of the derived
-adjunctions. -/
+/-- The derived base change map `Lg^* Rf_* K ⟶ Rf'_* Lg'^* K` is the base change map
+`DCAG.CategoryTheory.BaseChange.map` of the derived adjunctions ([Stacks, Tag 08HY]). -/
 theorem derivedBaseChangeMap_eq_map {X' X S' S : RingedSpace.{u, u}}
     (g' : X' ⟶ X) (f' : X' ⟶ S') (f : X ⟶ S) (g : S' ⟶ S) (sq : g' ≫ f = f' ≫ g)
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :

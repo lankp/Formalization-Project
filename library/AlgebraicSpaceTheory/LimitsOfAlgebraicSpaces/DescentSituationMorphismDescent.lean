@@ -26,28 +26,27 @@ public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 /-!
 # A morphism over the stage of a descent situation
 
-The situation of [Stacks Project, Tag 084R], `AlgebraicGeometry.Space.DescentSituation`, consists of
-a directed system of quasi-compact and quasi-separated algebraic spaces over `S` with affine
-transition morphisms, a limit and a stage. With a morphism of quasi-compact and quasi-separated
-algebraic spaces over the stage it gives the situation of [Stacks Project, Tag 084W].
+A *descent situation*, `AlgebraicGeometry.Space.DescentSituation`, consists of a directed system of
+quasi-compact and quasi-separated algebraic spaces over `S` with affine transition morphisms, a
+limit and a stage ([Stacks Project, Tag 084R]). With a morphism of quasi-compact and quasi-separated
+algebraic spaces over the stage it gives a *morphism descent situation*,
+`AlgebraicGeometry.Space.MorphismDescentSituation` ([Stacks Project, Tag 084W]).
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.DescentSituation.morphismDescentSystem`: the situation of [Stacks
-  Project, Tag 084W] attached to a morphism `f₀ : X₀ ⟶ Y₀` of algebraic spaces of finite
-  presentation over the chosen stage of a descent situation, for an index with
-  `#I < B.cutoff.ord.cof`.
-* `AlgebraicGeometry.Space.DescentSituation.morphismDescentSituation`: the situation of [Stacks
-  Project, Tag 084W] attached to a morphism `f₀ : X₀ ⟶ Y₀` of algebraic spaces of finite
-  presentation over the chosen stage of a descent situation, with no bound on the size of the index.
+* `AlgebraicGeometry.Space.DescentSituation.morphismDescentSystem`: the morphism descent situation
+  attached to a morphism `f₀ : X₀ ⟶ Y₀` of algebraic spaces of finite presentation over the chosen
+  stage of a descent situation, for an index with `#I < B.cutoff.ord.cof`.
+* `AlgebraicGeometry.Space.DescentSituation.morphismDescentSituation`: the same with no bound on the
+  size of the index.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.DescentSituation.exists_isIso_mapAt_of_isIso_mapLimit`: [Stacks Project,
-  Tag 084S] in Situation 084R. Let `f₀ : X₀ ⟶ Y₀` be a morphism of algebraic spaces of finite
-  presentation over the chosen stage of a descent situation. If `f₀` is locally of finite
-  presentation and its base change to the limit is an isomorphism, then its base change to some
-  later stage is an isomorphism.
+* `AlgebraicGeometry.Space.DescentSituation.exists_isIso_mapAt_of_isIso_mapLimit`: let `f₀ : X₀ ⟶
+  Y₀` be a morphism of algebraic spaces of finite presentation over the chosen stage of a descent
+  situation. If `f₀` is locally of finite presentation and its base change to the limit is an
+  isomorphism, then its base change to some later stage is an isomorphism ([Stacks Project, Tag
+  084S]).
 
 ## References
 
@@ -72,9 +71,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
   (D : DescentSituation B S hS I)
 
-/-- The situation of [Stacks Project, Tag 084W] attached to a morphism `f₀ : X₀ ⟶ Y₀` of algebraic
-spaces of finite presentation over the chosen stage of a descent situation, for an index with
-`#I < B.cutoff.ord.cof`. -/
+/-- The morphism descent situation ([Stacks Project, Tag 084W]) attached to a morphism `f₀ : X₀ ⟶
+Y₀` of algebraic spaces of finite presentation over the chosen stage of a descent situation, for an
+index with `#I < B.cutoff.ord.cof`. -/
 noncomputable def morphismDescentSystem (hI : #I < B.cutoff.ord.cof)
     (X₀ Y₀ : Over (D.system.obj (op D.base)))
     (hX₀ : IsAlgebraicSpace B S hS X₀.left) (hY₀ : IsAlgebraicSpace B S hS Y₀.left)
@@ -175,9 +174,9 @@ theorem exists_isIso_mapAt_of_isIso_mapLimit (hI : #I < B.cutoff.ord.cof)
 
 /-! ### Systems with an arbitrary index -/
 
-/-- The situation of [Stacks Project, Tag 084W] attached to a morphism `f₀ : X₀ ⟶ Y₀` of algebraic
-spaces of finite presentation over the chosen stage of a descent situation, with no bound on the
-size of the index. -/
+/-- The morphism descent situation ([Stacks Project, Tag 084W]) attached to a morphism `f₀ : X₀ ⟶
+Y₀` of algebraic spaces of finite presentation over the chosen stage of a descent situation, with no
+bound on the size of the index. -/
 noncomputable def morphismDescentSituation
     (X₀ Y₀ : Over (D.system.obj (op D.base)))
     (hX₀ : IsAlgebraicSpace B S hS X₀.left) (hY₀ : IsAlgebraicSpace B S hS Y₀.left)

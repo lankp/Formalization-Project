@@ -31,7 +31,7 @@ restriction.
 ## Main definitions
 
 * `DCAG.AlgebraicGeometry.RestrictionSections.comparisonIsoApp`: the isomorphism
-  `f^*(A ⊗ B) ≅ f^*A ⊗ f^*B` of [Stacks Project, Tag 01CD].
+  `f^*(A ⊗ B) ≅ f^*A ⊗ f^*B` ([Stacks, Tag 01CD]).
 * `DCAG.AlgebraicGeometry.RestrictionSections.restrictTensorIso`: the restriction of a tensor
   product to an open subscheme is the tensor product of the restrictions.
 
@@ -188,7 +188,7 @@ lemma restrictFunctorIsoPullback_inv_pullbackUnit (M : Y.Modules) (U : (Opens Y)
 
 end OpenImmersion
 
-/-- The isomorphism `f^*(A ⊗ B) ≅ f^*A ⊗ f^*B` of [Stacks Project, Tag 01CD]. -/
+/-- The isomorphism `f^*(A ⊗ B) ≅ f^*A ⊗ f^*B` ([Stacks, Tag 01CD]). -/
 def comparisonIsoApp {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     (A B : SheafOfModules.{u} (structureRingSheaf Y)) :
     (pullbackFunctor f).obj

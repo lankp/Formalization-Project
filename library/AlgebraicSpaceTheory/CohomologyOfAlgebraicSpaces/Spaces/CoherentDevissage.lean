@@ -124,10 +124,10 @@ theorem property_of_iso (X : AlgebraicSpaces B S hS)
   exact ShortComplex.exact_of_g_is_cokernel _
     (CokernelCofork.IsColimit.ofEpiOfIsZero _ (SplitEpi.epi ⟨e.inv, e.inv_hom_id⟩) hZobj)
 
-/-- Suppose that every coherent module on `X` has the filtration of [Stacks, Tag 07UR], and let `P`
-be a property that holds for zero modules, is closed under extensions of coherent modules and holds
-for the direct images of quasi-coherent sheaves of ideals on reduced irreducible closed subspaces.
-Then `P` holds for every coherent module. -/
+/-- Suppose that every coherent module on `X` has a filtration as in `HasIdealDevissage`, and let
+`P` be a property that holds for zero modules, is closed under extensions of coherent modules and
+holds for the direct images of quasi-coherent sheaves of ideals on reduced irreducible closed
+subspaces. Then `P` holds for every coherent module. -/
 theorem property_of_forall_hasIdealDevissage (X : AlgebraicSpaces B S hS)
     (hdev : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 M →
       HasIdealDevissage B S hS X M)

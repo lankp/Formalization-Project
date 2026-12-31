@@ -39,8 +39,8 @@ have the same length.
 universe u
 
 /-- The prime spectrum of every `R`-algebra of finite type, in the universe of `R`, is a catenary
-space. The ring `R` need not be Noetherian; the notion of Stacks 00NL is
-`Ring.IsUniversallyCatenaryNoetherian`. -/
+space. The ring `R` need not be Noetherian, unlike in the origin of the notion ([Stacks, Tag
+00NL]). -/
 def IsUniversallyCatenary (R : Type u) [CommRing R] : Prop :=
   ∀ (C : Type u) [CommRing C] [Algebra R C],
     Algebra.FiniteType R C → IrreducibleClosedsCodim.IsCatenarySpace (PrimeSpectrum C)

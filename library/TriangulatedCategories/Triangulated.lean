@@ -13,39 +13,35 @@ public import TriangulatedCategories.Defs
 /-!
 # Trinatural transformations and the iso-locus of a natural transformation
 
-This file has the identity and the composition of the trinatural transformations of Definition B.6
-and proves the triangulated part of Lemma 2.3(2) of
+A *trinatural* transformation `F ⟶ G` between triangulated functors (`Trinatural`,
+[GL26, Definition B.6]) is a natural transformation whose components are compatible with the
+translation (the `CommShift` isomorphisms of Mathlib) and give a morphism of triangles on every
+distinguished triangle.  This file has the identity and the composition of trinatural
+transformations, and proves that the *iso-locus* of a trinatural transformation, the full
+subcategory of the objects at which it is an isomorphism, is a triangulated subcategory ([GL26,
+Lemma 2.3 (2)]).
 
-  E. Guisado Villalgordo, P. Lank, *Relative Fourier--Mukai theory for algebraic spaces*.
-
-[GL26] works with the 2-category `Triang` of triangulated categories, whose 2-morphisms are
-*trinatural* transformations (Definition B.6).  We take the following equivalent formulation: a
-trinatural transformation `F ⟶ G` between triangulated functors is a natural transformation whose
-components are compatible with the translation (the `CommShift` isomorphisms of Mathlib) and which,
-on every distinguished triangle, is induced by a morphism of triangles.  The 2-categories of
-Appendix B are in `library/TriangulatedCategories/TwoCategory/`.
+Trinatural transformations are the 2-morphisms of the 2-category `Triang` of triangulated
+categories (`library/TriangulatedCategories/TwoCategory/Triangulated.lean`).
 
 ## Main results
 
 * `Trinatural.isIso_app_shift` : the iso-locus is stable under shifts.
 * `Trinatural.isIso_app_zero` : the iso-locus contains a zero object.
-* `Trinatural.isIso_app_of_distinguished` : the iso-locus is closed under cones
-  (Lemma 2.3(2)).
-* `Trinatural.isoLocus_isTriangulated` : the iso-locus is a triangulated
-  subcategory (the triangulated part of Lemma 2.3(2)).
+* `Trinatural.isIso_app_of_distinguished` : the iso-locus is closed under cones.
+* `Trinatural.isoLocus_isTriangulated` : the iso-locus is a triangulated subcategory.
 
-The thickness part of Lemma 2.3(2) (closure under direct summands) is
+It is also closed under direct summands, that is, thick:
 `Trinatural.isIso_app_of_isIso_app_biprod_left`
 (`library/TriangulatedCategories/Generation/Thickness.lean`).
 
 ## Implementation notes
 
-Mathlib's `ObjectProperty.IsTriangulated` does not ask for closure under direct
-summands, so the triangulated part is exactly what is proved below.
+Mathlib's `ObjectProperty.IsTriangulated` does not ask for closure under direct summands.
 
 ## References
 
-* [Guisado Villalgordo, Lank, *Relative Fourier--Mukai theory for algebraic spaces*]
+* [GL26, Lemma 2.3 (2), Definition B.6]
 -/
 
 @[expose] public section
@@ -77,8 +73,8 @@ def id (F : C ⥤ D) [F.CommShift ℤ] : Trinatural F F where
   comm_shift X n := by simp
   triangle_lift T _ := ⟨𝟙 _, rfl, rfl, rfl⟩
 
-/-- Vertical composition of trinatural transformations (the composition of 2-cells in the 2-category
-`Triang` of [GL26], Definition B.8). -/
+/-- Vertical composition of trinatural transformations (the composition of 2-morphisms in the
+2-category `Triang` of triangulated categories, [GL26, Definition B.8]). -/
 def comp {F G H : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ] [H.CommShift ℤ]
     (η : Trinatural F G) (θ : Trinatural G H) : Trinatural F H where
   toNatTrans := NatTrans.vcomp η.toNatTrans θ.toNatTrans
@@ -123,8 +119,7 @@ lemma isoLocus_def (X : C) : η.isoLocus X ↔ IsIso (η.toNatTrans.app X) := If
 
 omit [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
   [Pretriangulated D] [F.IsTriangulated] [G.IsTriangulated] in
-/-- The iso-locus is stable under shifts.  This is where compatibility with the
-translation (paper, (B.1)) is used. -/
+/-- The iso-locus is stable under shifts, since `η` is compatible with the translation. -/
 lemma isIso_app_shift (X : C) (n : ℤ) (hX : IsIso (η.toNatTrans.app X)) :
     IsIso (η.toNatTrans.app (X⟦n⟧)) := by
   have h := η.comm_shift X n
@@ -142,7 +137,8 @@ lemma isIso_app_zero :
   exact ⟨Z, hZ, Limits.IsZero.isIso (Functor.map_isZero F hZ)
     (Functor.map_isZero G hZ) _⟩
 
-/-- The iso-locus is closed under cones: this is Lemma 2.3(2), triangulated part. -/
+/-- The iso-locus is closed under cones: if `η` is an isomorphism at two vertices of a distinguished
+triangle, it is one at the third. -/
 lemma isIso_app_of_distinguished (T : Triangle C) (hT : T ∈ distTriang C)
     (h₁ : IsIso (η.toNatTrans.app T.obj₁)) (h₂ : IsIso (η.toNatTrans.app T.obj₂)) :
     IsIso (η.toNatTrans.app T.obj₃) := by

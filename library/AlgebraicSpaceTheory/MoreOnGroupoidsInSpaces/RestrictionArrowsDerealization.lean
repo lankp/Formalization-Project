@@ -14,22 +14,17 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SitePullba
 /-!
 # De-realizing the arrows of a restriction along a morphism out of a representable space
 
-`DCAG.Groupoids.GroupoidScheme.restrictionArrowsRealizationIso` identifies the arrow space of
-the restriction of the realization of a groupoid scheme along a *represented* morphism with the
-space represented by the arrow scheme of the restriction of the groupoid scheme.  The étale
-neighbourhoods produced by Stacks 04RW and Stacks 04RY are not represented morphisms on the
-nose: they are morphisms `g : U' ⟶ U` out of an algebraic space `U'` which is merely *asserted*
-to be representable, and the comparison with a scheme over `S` is an isomorphism
-`e : yoneda.obj X' ≅ U'` together with the identification `e ≫ g = yoneda.map q` of
-`DCAG.Groupoids.GroupoidScheme.exists_etale_scheme_of_isRepresentable`.
+Let `(U, R, s, t, c)` be a groupoid scheme over `S` and `g : U' ⟶ U` a morphism from an algebraic
+space with representable underlying presheaf, given by a scheme `X'` over `S`, an isomorphism
+`e : yoneda.obj X' ≅ U'` and a morphism `q : X' ⟶ U` with `e ≫ g = yoneda.map q`, as in
+`DCAG.Groupoids.GroupoidScheme.exists_etale_scheme_of_isRepresentable`.  This file identifies the
+arrow space of the restriction along `g` of the represented groupoid in algebraic spaces with the
+space represented by the arrow scheme of the restriction of the groupoid scheme along `q`.  The
+identification is compatible with the projections; for source and target, which land in `U'`, the
+isomorphism `e` enters.
 
-This file gives the same identification in that situation.  The three projections behave as
-before except that the source and the target, which land in `U'` rather than in the represented
-space, acquire the comparison isomorphism.
-
-It also records that a big fppf site contains the schemes the comparison is stated with — the
-two intermediate fibre products and the arrow scheme of the restriction — so that none of them
-has to be carried as a hypothesis.
+A big fppf site that contains the schemes of the groupoid and `X'` contains the two intermediate
+fibre products and the arrow scheme of the restriction.
 
 ## Main definitions
 
@@ -52,20 +47,16 @@ has to be carried as a hypothesis.
 
 ## Implementation notes
 
-The construction is the one of `restrictionArrowsRealizationIso`, with one extra transport on
-each of the two inner fibre products.  Each of those is an instance of
+Each of the two inner fibre products is transported by
 `AlgebraicGeometry.Space.isPullback_comp_iso`: a fibre product along `e ≫ g` is a fibre product
-along `g`, because base change along an isomorphism is an isomorphism, and the comparison of the
-two is recorded by `DCAG.Groupoids.GroupoidScheme.targetLegIso` and `sourceLegIso`.  The outer
-square is then the one of `DCAG.Groupoids.GroupoidScheme.isPullback_restrictionArrowsSite`
-read on the transported cospan, again by `isPullback_comp_iso`, and both it and the chosen fibre
-product are cartesian on that cospan, so their vertices agree by
-`CategoryTheory.IsPullback.isoIsPullback`.
+along `g`, because base change along an isomorphism is an isomorphism, and the comparison of the two
+is recorded by `DCAG.Groupoids.GroupoidScheme.targetLegIso` and `sourceLegIso`. The outer square is
+then the one of `DCAG.Groupoids.GroupoidScheme.isPullback_restrictionArrowsSite` read on the
+transported cospan, again by `isPullback_comp_iso`, and both it and the chosen fibre product are
+cartesian on that cospan, so their vertices agree by `CategoryTheory.IsPullback.isoIsPullback`.
 
 The containment statements use that the cutoff of a big fppf site is a strong prelimit cardinal,
-through `AlgebraicGeometry.BigFppfSite.contains_pullback_left`.  They are what makes the
-de-realization usable from a statement which carries only the site containments of the object,
-arrow and composable-pair schemes.
+through `AlgebraicGeometry.BigFppfSite.contains_pullback_left`.
 
 ## References
 

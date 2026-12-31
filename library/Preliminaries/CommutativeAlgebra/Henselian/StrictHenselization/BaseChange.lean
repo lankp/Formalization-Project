@@ -56,7 +56,7 @@ private theorem algHom_ext_of_residue {R : Type u} {A : Type v} {B : Type w} [Co
   (HenselianLocalRing.existsUnique_algHom_residue_of_ind_etale hind
     ((IsScalarTower.toAlgHom R B (ResidueField B)).comp f)).unique (fun _ ↦ rfl) fun a ↦ (h a).symm
 
-/-- Uniqueness of the henselization in independent universes (Lemma 08HT). Two henselian ind-étale
+/-- Uniqueness of the henselization, with independent universes. Two henselian ind-étale
 `R`-algebras whose residue fields are identified with a common field `K`, compatibly with the
 structure maps from `R`, are isomorphic over `R` by an isomorphism inducing the identity of `K`. -/
 theorem IsLocalRing.IsHenselization.exists_algEquiv_of_residueFieldEquiv

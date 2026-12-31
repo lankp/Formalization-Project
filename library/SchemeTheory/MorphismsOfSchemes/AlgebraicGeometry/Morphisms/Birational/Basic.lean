@@ -16,8 +16,8 @@ public import Preliminaries.Tags.StacksAttribute
 
 A morphism of schemes is *birational* if it induces a bijection from the generic points of the
 irreducible components of its source to those of its target, and an isomorphism on the local ring at
-each of these points of the source. The definition of the Stacks Project assumes that both schemes
-have finitely many irreducible components.
+each of these points of the source. The usual definition assumes that both schemes have finitely
+many irreducible components; here no such hypothesis is made.
 
 ## Main definitions
 
@@ -39,7 +39,8 @@ namespace AlgebraicGeometry
 
 /-- A morphism of schemes is birational if it induces a bijection on the generic points of the
 irreducible components and an isomorphism on the local ring at each such point of the source. The
-Stacks Project assumes that both schemes have finitely many irreducible components. -/
+usual definition assumes that both schemes have finitely many irreducible components; here this is
+not assumed. -/
 @[stacks 01RO, ega "I 2.2.9", ega "IV 6.15.4" "finitely many comps", ega "I 6.5.5"]
 def IsBirational {X Y : Scheme.{u}} (f : X ⟶ Y) : Prop :=
   Set.BijOn f (genericPoints X) (genericPoints Y) ∧

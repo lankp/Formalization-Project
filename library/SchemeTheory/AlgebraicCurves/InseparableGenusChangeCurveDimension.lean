@@ -47,9 +47,9 @@ universe u w
 
 /-! ### A regular scheme is Cohen–Macaulay -/
 
-/-- **A regular ring is Cohen–Macaulay.** Every localization at a prime is a regular local ring,
-and the depth of a regular local ring at its maximal ideal is its Krull dimension, by
-[Stacks, Tag 00NQ]. -/
+/-- **A regular ring is Cohen–Macaulay.** Every localization at a prime is a regular local ring, and
+the depth of a regular local ring at its maximal ideal is its Krull dimension, by
+`IsRegularLocalRing.isRegular_and_isRegularLocalRing_quotient_and_isMaximalCohenMacaulay`. -/
 theorem isCohenMacaulayRing_of_isRegularRing (B : Type*) [CommRing B] [IsRegularRing B] :
     IsCohenMacaulayRing B := by
   rw [isCohenMacaulayRing_iff]

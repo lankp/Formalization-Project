@@ -64,7 +64,7 @@ namespace DCAG.AlgebraicGeometry.ProperSupportCoherent
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-! ### The degree-zero clause of Stacks 06Z0 at the standard model -/
+/-! ### Sections of the cohomology sheaves on `Spec R`, at the standard model -/
 
 section Affine
 

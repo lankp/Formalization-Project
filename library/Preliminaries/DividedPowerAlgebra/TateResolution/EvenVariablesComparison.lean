@@ -12,12 +12,12 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.HomDifferential
 /-!
 # A step of the tower killing finitely many cycles of odd degree
 
-A step of the tower of [Avr98, Construction 6.3.1] adjoins to a divided power differential graded
-algebra $A$ a family of divided power variables killing a family of cycles of one degree; it is
-AxiomMath's `tateStepDatum` (Stacks, Tag 09PN), characterized by a mapping property.  For a
-finite family of cycles $z_1, \dots, z_r$ of odd degree, the step is identified with the
-algebra $A\langle x_1, \dots, x_r \mid \partial x_i = z_i\rangle$ obtained by adjoining the
-variables one at a time.
+A step of the tower that builds an acyclic closure ([Avr98, Construction 6.3.1]) adjoins to a
+divided power differential graded algebra $A$ a family of divided power variables killing a family
+of cycles of one degree; it is AxiomMath's `tateStepDatum` (Stacks, Tag 09PN), characterized by a
+mapping property.  For a finite family of cycles $z_1, \dots, z_r$ of odd degree, the step is
+identified with the algebra $A\langle x_1, \dots, x_r \mid \partial x_i = z_i\rangle$ obtained by
+adjoining the variables one at a time.
 
 ## Main results
 

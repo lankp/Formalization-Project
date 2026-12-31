@@ -15,12 +15,13 @@ public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Polynomial
 
 Whether a complex of `A`-modules is `m`-pseudo-coherent after restriction of scalars along a
 finite polynomial presentation of `A` over `R` does not depend on which presentation is used.
-This is what makes the relative notion of Stacks 065I well behaved: quantifying over every
-presentation and requiring one are the same condition.
+So in the definition of `m`-pseudo-coherence relative to `R`
+(`PseudoCoherence.IsRelativelyPseudoCoherentFrom`) quantifying over every presentation and requiring
+one are the same condition.
 
 ## Main results
 
-* `PseudoCoherence.isPseudoCoherentFrom_polynomialPresentation_independent` (Stacks 065H).
+* `PseudoCoherence.isPseudoCoherentFrom_polynomialPresentation_independent`: this statement.
 
 ## References
 
@@ -239,9 +240,11 @@ theorem isPseudoCoherentFrom_polynomialPresentation_independent
   · rintro ⟨n, α, hα, hK⟩ n' α' hα'
     exact (isPseudoCoherent_polynomialPresentation_iff K α α' hα hα').mp hK
 
-/-- One direction of `PseudoCoherence.nonempty_finiteFreeModuleResolution_iff_of_surjective`. The
-resolution over `α` makes `M` pseudo-coherent over `R[x₁, …, xₙ]` (Stacks 064T), Stacks 065H
-moves that to the presentation `β`, and Stacks 064T turns it back into a resolution. -/
+/-- One direction of `PseudoCoherence.nonempty_finiteFreeModuleResolution_iff_of_surjective`. A
+module has a resolution by finite free modules if and only if it is pseudo-coherent. So the
+resolution over `α` makes `M` pseudo-coherent over `R[x₁, …, xₙ]`; this does not depend on the
+presentation (`PseudoCoherence.isPseudoCoherentFrom_polynomialPresentation_independent`) and gives a
+resolution over `β`. -/
 private theorem nonempty_finiteFreeModuleResolution_of_surjective
     {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (M : Type u) [AddCommGroup M] [Module A M] {n n' : ℕ}
@@ -270,9 +273,9 @@ private theorem nonempty_finiteFreeModuleResolution_of_surjective
       (((ModuleCat.restrictScalars.{u} β.toRingHom).mapDerivedCategorySingleFunctor 0).app
         (ModuleCat.of A M)))
 
-/-- Stacks 065H for a module. Let `A` be an `R`-algebra and `M` an `A`-module. Over two finite
-polynomial presentations `α` and `β` of `A`, the module `M` has a resolution by finite free
-modules over the one exactly when it has one over the other. -/
+/-- Let `A` be an `R`-algebra and `M` an `A`-module. Over two finite polynomial presentations `α`
+and `β` of `A`, the module `M` has a resolution by finite free modules over the one exactly when it
+has one over the other. -/
 theorem nonempty_finiteFreeModuleResolution_iff_of_surjective
     {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (M : Type u) [AddCommGroup M] [Module A M] {n n' : ℕ}

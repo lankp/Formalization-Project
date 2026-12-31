@@ -15,24 +15,21 @@ public import Preliminaries.CohomologyOnSites.Monoidal.DerivedRestrictionMonoida
 public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
 
 /-!
-# Clause (1) of Stacks 0FPY implies clause (2), for perfect objects
+# Invertible perfect objects are sums of shifted invertible modules
 
-Let `(C, O)` be a ringed site and let `M`, `N` be perfect objects of `D(O)` with
-`M ⊗^L N ≅ O`. Then `M` satisfies clause (2) of Stacks 0FPY: there is a locally finite direct
-product decomposition `O = ∏ O_n` and invertible `O_n`-modules `ℋ^n` with `M = ⨁ ℋ^n[-n]`.
+Let `(C, O)` be a ringed site and let `M`, `N` be perfect objects of `D(O)` with `M ⊗^L N ≅ O`. Then
+there are a locally finite direct product decomposition `O = ∏ O_n` and invertible `O_n`-modules
+`ℋ^n` with `M = ⨁ ℋ^n[-n]`.
 
-This is the proof of the source after its first step: "Then `N` is a left dual for `M` in the
-monoidal category `D(O)` and we conclude that `M` is perfect by Lemma 0FPV. By symmetry we see that
-`N` is perfect." Perfectness of `M` and `N` is taken as a hypothesis here; it is proved, for an
-invertible object, by
-`AlgebraicGeometry.RingedSite.InvertibleDerived.isPerfect_of_isInvertibleObject`, and the two are
-put together in `AlgebraicGeometry.RingedSite.InvertibleDerived.isInvertibleObject_tfae`.
+The perfectness is not a restriction: an invertible object of `D(O)` is perfect, by
+`AlgebraicGeometry.RingedSite.InvertibleDerived.isPerfect_of_isInvertibleObject`. The equivalence of
+the properties of `M` is `AlgebraicGeometry.RingedSite.InvertibleDerived.isInvertibleObject_tfae`.
 
 Over a covering of every object `M` and `N` are represented by strictly perfect complexes `P`,
 `P'`, and `Tot(P ⊗ P') ≅ O[0]` in the derived category of the localized site. Along a further
-covering this is a homotopy equivalence (Stacks 08FR), so the global sections of `P` and `P'` over
-the members of that covering are mutually inverse objects of `D(R)` (Stacks 0FPX), and Stacks 0FNT
-splits their cohomology by idempotents; these local splittings glue.
+covering this is a homotopy equivalence, so the global sections of `P` and `P'` over
+the members `V` of that covering are mutually inverse objects of `D(O(V))`. Idempotents of `O(V)`
+split their cohomology into invertible modules in single degrees, and these local splittings glue.
 
 ## Main results
 
@@ -207,10 +204,10 @@ theorem pairedPresieve_mem_of_goodModels {E E' Mc Nc : CochainComplex (Mod X.O) 
   exact pairedPresieve_mem_of_over qY qY'
     (pairedPresieve_mem (Z := X.over V) PY PY' hP hP' γV (Over.mk (𝟙 V)))
 
-/-- **Clause (1) of Stacks 0FPY implies clause (2), for perfect objects.** Let `M` and `N` be
-perfect objects of `D(O)` with `M ⊗^L N ≅ O`. Then `M` admits a locally finite direct product
-decomposition `O = ∏ O_n` of the structure sheaf together with invertible `O_n`-modules `ℋ^n`
-such that `M = ⨁ ℋ^n[-n]`. -/
+/-- **An invertible perfect object is a sum of shifted invertible modules** ([Stacks, Tag 0FPY], (1)
+implies (2)). Let `M` and `N` be perfect objects of `D(O)` with `M ⊗^L N ≅ O`. Then `M` admits a
+locally finite direct product decomposition `O = ∏ O_n` of the structure sheaf together with
+invertible `O_n`-modules `ℋ^n` such that `M = ⨁ ℋ^n[-n]`. -/
 theorem hasInvertibleModuleDecomposition_of_tensorIsoUnit (M N : DerivedCategory (Mod X.O))
     (e : letI := derivedMonoidal X.O; M ⊗ N ≅ 𝟙_ _) (hM : X.IsPerfect M) (hN : X.IsPerfect N) :
     HasInvertibleModuleDecomposition X M := by

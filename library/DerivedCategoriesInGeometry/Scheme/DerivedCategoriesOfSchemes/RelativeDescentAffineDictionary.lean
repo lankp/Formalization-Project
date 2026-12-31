@@ -18,9 +18,10 @@ public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 
 Let `g : R₀ ⟶ R` be a ring map.  For objects `𝕂`, `𝕃` of `D(R₀)` the morphisms between the derived
 pullbacks of `𝕂^~` and `𝕃^~` along `Spec R ⟶ Spec R₀` are the morphisms `R ⊗ᴸ 𝕂 ⟶ R ⊗ᴸ 𝕃` in `D(R)`,
-by [Stacks, Tag 08DW] and [Stacks, Tag 06Z0].  This identification is compatible with derived
-pullback along `Spec R' ⟶ Spec R` and derived extension of scalars along `R ⟶ R'`.  The same holds
-for schemes isomorphic to spectra.
+because the derived pullback of `𝕂^~` is `(R ⊗ᴸ 𝕂)^~` ([Stacks, Tag 08DW]) and `𝕂 ↦ 𝕂^~` is fully
+faithful ([Stacks, Tag 06Z0]).  This identification is compatible with derived pullback along
+`Spec R' ⟶ Spec R` and derived extension of scalars along `R ⟶ R'`.  The same holds for schemes
+isomorphic to spectra.
 
 ## Main definitions
 

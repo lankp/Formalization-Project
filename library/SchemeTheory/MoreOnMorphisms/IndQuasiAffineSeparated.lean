@@ -13,9 +13,9 @@ public import SchemeTheory.MoreOnMorphisms.Morphisms.Affine.QuasiAffineQuasiFini
 /-!
 # Separated and quasi-finite morphisms are ind-quasi-affine
 
-A morphism is locally quasi-finite in the sense of [Stacks, Tag 01TD] if it satisfies Mathlib's
-`AlgebraicGeometry.LocallyQuasiFinite` and is locally of finite type; the first does not imply the
-second, by `Spec ℚ ⟶ Spec ℤ`.
+Mathlib's `AlgebraicGeometry.LocallyQuasiFinite` does not imply that a morphism is locally of finite
+type, by `Spec ℚ ⟶ Spec ℤ`. So the statements assume both; together they are what the Stacks Project
+calls locally quasi-finite ([Stacks, Tag 01TD]).
 
 ## Main results
 

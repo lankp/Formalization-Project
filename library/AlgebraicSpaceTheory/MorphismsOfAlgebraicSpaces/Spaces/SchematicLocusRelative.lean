@@ -140,7 +140,7 @@ theorem isOpenImmersion_of_isPullback_yoneda_map
   exact MorphismProperty.IsStableUnderBaseChange.of_isPullback hpb.flip
     ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ u).2 hu)
 
-/-! ### Relative Tag 03JH -/
+/-! ### Representability is Zariski local on the target -/
 
 /-- **Stacks 03JH, relative form.** Let `π : F ⟶ h_T` be a morphism from a sheaf and let `Q` be a
 property of morphisms of schemes that is Zariski local on the target. Suppose that the base change

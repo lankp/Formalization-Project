@@ -56,8 +56,7 @@ section RingEquiv
 variable {R S : Type*} [Ring R] [Ring S] (e : R ≃+* S)
 
 /-- A finite module over $S$ is finite over $R$ when its scalars are restricted along an
-isomorphism of rings $R \cong S$.  AxiomMath has this statement as
-`ModuleCat.moduleFinite_restrictScalars_of_ringEquiv`, in a module on étale cohomology. -/
+isomorphism of rings $R \cong S$. -/
 theorem finite_restrictScalars_of_ringEquiv (M : ModuleCat.{v} S) [Module.Finite S M] :
     Module.Finite R ((restrictScalars e.toRingHom).obj M) :=
   let f : M →ₛₗ[e.symm.toRingHom] (restrictScalars e.toRingHom).obj M :=

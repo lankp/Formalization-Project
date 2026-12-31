@@ -13,44 +13,25 @@ import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
 
 /-!
-# Negative self-Ext detected on a collection of opens
+# Exact functors with an exact retraction on derived categories
 
-Let `(X, 𝒪_X)` be a ringed space and let `ℬ` be a collection of open subsets of `X` such that
-`X = ⋃_{U ∈ ℬ} U` and such that for `U, V ∈ ℬ` the intersection `U ∩ V` is the union of the
-members of `ℬ` it contains.  If `K` is an object of the unbounded derived category `D(𝒪_X)`
-whose restrictions satisfy `Ext^i(K|_U, K|_U) = 0` for `i < 0` and `U ∈ ℬ`, then
-`Ext^i(K, K) = 0` for `i < 0`.
+An exact functor `F` with an exact functor `G` such that `F ⋙ G` is isomorphic to the identity
+induces a faithful functor on unbounded derived categories.  A faithful functor that commutes with
+the shift reflects the vanishing of the groups `Hom(K, L[i])`.
 
-This is the second conclusion of [Stacks, Tag 0D68], and is also stated here in the vocabulary
-of Situation 0D67, for the global object of a solution of a system of locally given derived
-objects.  The first conclusion of Tag 0D68, that a solution is unique up to a unique
-isomorphism, is not proved here.
+For a sheaf of rings `𝒪` on a space, extension by zero from the open subset `⊤`, followed by the
+restriction to an open subset, is exact.
 
-The collection `ℬ` need not be a basis for the topology of `X`, which is what makes the
-statement more than [Stacks, Tag 0D66] part (2): one passes to the coarser space `Y` of
-[Stacks, Tag 0D5Q], on which the images of the members of `ℬ` *are* a basis, equipped with the
-pushforward of `𝒪_X`, and applies Tag 0D66 part (2) there.
+## Main definitions
 
-## Implementation notes
+* `DCAG.DerivedGlueing.mapDerivedCategoryCompIso`: the functor on derived categories induced by a
+  composite of exact functors is the composite of the induced functors.
 
-The source packages its hypothesis as `Ext^i(K_U, K_U) = 0` for a family `K_U` of objects of
-`D(𝒪_U)` together with isomorphisms `K|_U ≅ K_U`; the two readings agree, and the one used here
-mentions only `K`.
+## Main results
 
-Restriction of `𝒪_X`-modules to an open `U` is read on the slice site over `U`, as
-`CategoryTheory.SheafOfModules.overFunctor`, which is the reading of Tag 0D66.  Reading the
-conclusion at the open `⊤` of `Y`, whose inverse image is the open `⊤` of `X`, produces negative
-self-Ext vanishing for the restriction of `K` to `⊤` rather than for `K` itself; restriction to
-`⊤` is an equivalence, because extension by zero along `⊤` is one, and
-`DCAG.DerivedGlueing.faithful_mapDerivedCategory_of_comp` transports that to the derived
-categories.
-
-## References
-
-* [Stacks Project, Tag 0D68](https://stacks.math.columbia.edu/tag/0D68)
-* [Stacks Project, Tag 0D66](https://stacks.math.columbia.edu/tag/0D66)
-* [Stacks Project, Tag 0D5Q](https://stacks.math.columbia.edu/tag/0D5Q)
-* [Stacks Project, Tag 00AB](https://stacks.math.columbia.edu/tag/00AB)
+* `DCAG.DerivedGlueing.faithful_mapDerivedCategory_of_comp`: the functor induced by `F` is faithful.
+* `DCAG.DerivedGlueing.subsingleton_shiftedHom_of_faithful`: a faithful functor reflects the
+  vanishing of `Hom(K, L[i])`.
 -/
 
 @[expose] public noncomputable section

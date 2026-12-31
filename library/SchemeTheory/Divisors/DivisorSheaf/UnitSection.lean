@@ -48,10 +48,7 @@ theorem exists_divisorSheafValues_eq_one (hD : 0 ≤ D) :
 
 omit [IsNormal W] [IsLocallyNoetherian W] in
 /-- If multiplication with a section `a` over `U` of a module is surjective onto the sections over
-every open subset of `U`, then the germ of `a` generates the stalk at every point of `U`.
-
-For a quasi-coherent module and an affine `U` the sections over `U` suffice: this is AxiomMath's
-`DCAG.PicSurjectiveOpen.exists_smul_germ_eq_of_surjective_smul`. -/
+every open subset of `U`, then the germ of `a` generates the stalk at every point of `U`. -/
 theorem exists_smul_germ_eq_of_forall_surjective_smul {M : W.Modules} {U : W.Opens} {a : Γ(M, U)}
     (ha : ∀ (V : W.Opens) (hVU : V ≤ U),
       Function.Surjective fun c : Γ(W, V) ↦ c • M.presheaf.map (homOfLE hVU).op a)

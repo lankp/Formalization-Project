@@ -50,19 +50,19 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Lemma 8.5** (`lem:involution_for_f_perfect`), as stated: let `f : Y ⟶ X`
-be a proper morphism of Noetherian algebraic spaces, `f^!` defined by a Nagata compactification
-`c`, and `E` an `f`-perfect pseudo-coherent complex on `Y`.  Then the canonical morphism
-`E ⟶ 𝐑𝓗om(𝐑𝓗om(E, f^!𝒪_X), f^!𝒪_X)` is an isomorphism, for `𝐑𝓗om` the internal Hom of
-`D_qc(Y)` given by a coherator `adj` (Lemma 2.11), and `E` is derived `f^!𝒪_X`-reflexive.
+/-- **Lemma 8.5** (`lem:involution_for_f_perfect`): let `f : Y ⟶ X` be a proper morphism of
+Noetherian algebraic spaces, `f^!` defined by a Nagata compactification `c`, and `E` an `f`-perfect
+pseudo-coherent complex on `Y`.  Then the canonical morphism `E ⟶ 𝐑𝓗om(𝐑𝓗om(E, f^!𝒪_X), f^!𝒪_X)` is
+an isomorphism, for `𝐑𝓗om` the internal Hom of `D_qc(Y)` given by a coherator `adj`, that is
+`𝐑𝓗om = Q ∘ R𝓗om` for the right adjoint `Q` of the inclusion `D_qc(Y) ⟶ D(Y)`, and `E` is derived
+`f^!𝒪_X`-reflexive.
 
-As in GL26: `f` is a 1-morphism of `(Sp/S)_{Noeth,sep,fp}` (`isNoethSepFpHom_of_isProperHom`),
 `Reflexivity.isIso_reflexMap_and_isDerivedReflexive_upperShriek` gives the isomorphism for the
-derived sheaf Hom `ℝ𝓗om` and the
-reflexivity, and Lemma 2.11 with Stacks 0A8A passes to `𝐑𝓗om`: `f^!𝒪_X ∈ D^+_coh(Y)` (Lemma
-5.15), so `ℝ𝓗om(E, f^!𝒪_X)` and `ℝ𝓗om(𝐑𝓗om(E, f^!𝒪_X), f^!𝒪_X)` have quasi-coherent cohomology,
-and the two canonical morphisms correspond (`isIso_qcReflexMap_iff`).  **Remark 5.17**: this is
-the variation of Proposition 5.16 (`prop:ballard_quasi_perfect_involution`) for `f^!`.
+derived sheaf Hom `ℝ𝓗om` and the reflexivity.  As `f^!𝒪_X ∈ D^+_coh(Y)`, `ℝ𝓗om(E, f^!𝒪_X)` and
+`ℝ𝓗om(𝐑𝓗om(E, f^!𝒪_X), f^!𝒪_X)` have quasi-coherent cohomology, and the two canonical morphisms
+correspond (`isIso_qcReflexMap_iff`).  This is the variation for `f^!` of the isomorphism with the
+double dual with respect to `f^×𝒪_X` (`RelativelyQuasiPerfect.isIso_bidualNu_of_isQuasiPerfect`), as
+**Remark 5.17** says.
 
 Source statement: "Let $f\colon Y \to X$ be a proper morphism of Noetherian algebraic spaces. If
 $E$ is an $f$-perfect pseudocoherent complex on $Y$, then there exists a canonical isomorphism

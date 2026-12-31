@@ -37,8 +37,8 @@ universe u
 namespace DCAG.Duality
 
 /-- The restriction of a dualizing complex along an open immersion `p` is a dualizing complex: it is
-$p^!\omega$ ([Stacks, Tag 0AU0], AxiomMath's `DCAG.Duality.upperShriekOpenIso`), which is a
-dualizing complex by [Stacks, Tag 0AA3]. -/
+$p^!\omega$ (`DCAG.Duality.upperShriekOpenIso`, [Stacks, Tag 0AU0]), which is a dualizing complex by
+`DCAG.Duality.isDualizingComplex_upperShriek_obj`. -/
 theorem isDualizingComplex_pullbackQCoh_of_isOpenImmersion {W W' : Scheme.{u}} [IsNoetherian W]
     [IsNoetherian W'] (p : W' ⟶ W) [IsOpenImmersion p] {ω : quasiCoherentDerivedCategory W}
     (hω : IsDualizingComplex ω.obj) : IsDualizingComplex ((pullbackQCoh p).obj ω).obj := by

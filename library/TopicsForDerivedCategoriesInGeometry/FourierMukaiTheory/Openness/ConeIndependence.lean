@@ -9,24 +9,24 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.C
 public import TriangulatedCategories.Mates.AdjunctionUnits
 
 /-!
-# The closed sets of the proof of Theorem 12.3 do not depend on the adjunction
+# The closed sets behind the Fourier–Mukai loci do not depend on the adjunction
 
-GL26, **Remark C.5** (`cmp:rem:enhanced`), item (e) for **Theorem 12.3**
-(`thm:openness_for_equivalence_fullfaithful_dbcoh`).  The proof of Theorem 12.3 writes
-`fm(K) = |S'| ∖ f₁(Supp C₁)` and `FM(K) = |S'| ∖ (f₁(Supp C₁) ∪ f₂(Supp C₂))`, where `C₁` and
-`C₂` are cones of the unit at `G₁` and of the counit at `G₂` of an adjunction `Φ_K ⊣ Φ_{K'}` on
-`D_qc` (`Openness.loci_eq_compl_of_cones`).  These closed sets do not depend on the adjunction:
-two adjunctions with the same functors have units, and counits, that differ by an automorphism
-of the right adjoint (Lemma C.1 (2),
-`DCAG.CategoricalPreliminaries.unitsComparisonIso_spec`), so their cones are isomorphic and
-have the same derived-fibre support.
+Let `K` be a kernel on `Y₁ ×_{S'} Y₂`, and let `fm(K)` and `FM(K)` be the sets of points of `S'` at
+which `Φ_K` is fully faithful, or an equivalence.  The proof that they are open
+(`isOpen_FMLocus_and_isOpen_fmLocus`, [GL26, Theorem 12.3]) writes `fm(K) = |S'| ∖ f₁(Supp C₁)` and
+`FM(K) = |S'| ∖ (f₁(Supp C₁) ∪ f₂(Supp C₂))`, where `C₁` and `C₂` are cones of the unit at `G₁` and
+of the counit at `G₂` of an adjunction `Φ_K ⊣ Φ_{K'}` on `D_qc` (`Openness.loci_eq_compl_of_cones`).
+These closed sets do not depend on the adjunction: two adjunctions with the same functors have
+units, and counits, that differ by an automorphism of the right adjoint
+(`DCAG.CategoricalPreliminaries.unitsComparisonIso_spec`, [GL26, Lemma C.1 (2)]), so their cones are
+isomorphic and have the same derived-fibre support.
 
 ## Main results
 
 * `DCAG.Openness.derivedFibreSupport_cone_unit_eq`,
   `DCAG.Openness.derivedFibreSupport_cone_counit_eq`: the derived-fibre supports of
   cones of the units, and of the counits, of two adjunctions agree.
-* `DCAG.Openness.image_derivedFibreSupport_cones_eq`: Remark C.5 (e) for Theorem 12.3.
+* `DCAG.Openness.image_derivedFibreSupport_cones_eq`: the closed sets agree ([GL26, Remark C.5]).
 
 ## References
 
@@ -89,12 +89,12 @@ theorem derivedFibreSupport_cone_counit_eq (h h' : L ⊣ R) (G : (Dqc Y₂).Full
       (by simpa using congrArg (Dqc Y₂).ι.map hc))
   exact AlgebraicSpace.derivedFibreSupport_eq_of_iso (Triangle.π₃.mapIso e)
 
-/-- **Remark C.5 (e)** (`cmp:rem:enhanced`) for **Theorem 12.3**
-(`thm:openness_for_equivalence_fullfaithful_dbcoh`): the closed sets `f₁(Supp C₁)` and
-`f₂(Supp C₂)` of the proof of Theorem 12.3, for `C₁` a cone of the unit at `G₁` and `C₂` a cone
-of the counit at `G₂` of an adjunction `L ⊣ R` between `D_qc(Y₁)` and `D_qc(Y₂)`, are the same for
-any two adjunctions `h h' : L ⊣ R`.  With `L ⊣ R` the adjunction `Φ_K ⊣ Φ_{K'}`, these are the
-sets of `Openness.loci_eq_compl_of_cones` whose complements are `fm(K)` and `FM(K)`.
+/-- **Remark C.5 (e)** (`cmp:rem:enhanced`), for the openness of the Fourier–Mukai loci
+(`isOpen_FMLocus_and_isOpen_fmLocus`, Theorem 12.3): the closed sets `f₁(Supp C₁)` and
+`f₂(Supp C₂)`, for `C₁` a cone of the unit at `G₁` and `C₂` a cone of the counit at `G₂` of an
+adjunction `L ⊣ R` between `D_qc(Y₁)` and `D_qc(Y₂)`, are the same for any two adjunctions
+`h h' : L ⊣ R`.  With `L ⊣ R` the adjunction `Φ_K ⊣ Φ_{K'}`, these are the sets of
+`Openness.loci_eq_compl_of_cones` whose complements are `fm(K)` and `FM(K)`.
 
 Source statement: "By \Cref{cmp:lem:units}\eqref{cmp:lem:units2}, changing the adjunction data
 preserves the cones of its unit and counit up to isomorphism.  Hence, the criteria for full
@@ -103,12 +103,12 @@ are independent of this choice."
 
 The library's statement of Theorem 12.3 (`isOpen_FMLocus_and_isOpen_fmLocus`) mentions no
 adjunction: `fm(K)` and `FM(K)` are defined by the full faithfulness and the equivalence of the
-fibre transforms, so that statement is independent of the choice by its form.  This declaration
-is the independence of the closed sets of its proof.  The criteria part of item (e) is
+fibre transforms, so that statement is independent of the choice by its form.  This declaration is
+the independence of the closed sets of its proof.  That an adjunction has an invertible unit, or
+counit, does not depend on the choice either, by
 `DCAG.CategoricalPreliminaries.Adjunction.isIso_unit_iff_of_adjunction` and
-`DCAG.CategoricalPreliminaries.Adjunction.isIso_counit_iff_of_adjunction`, and the
-isomorphism of the cones is
-`DCAG.CategoricalPreliminaries.Adjunction.nonempty_iso_triangle_unit_and_counit`. -/
+`DCAG.CategoricalPreliminaries.Adjunction.isIso_counit_iff_of_adjunction`, and the isomorphism of
+the cones is `DCAG.CategoricalPreliminaries.Adjunction.nonempty_iso_triangle_unit_and_counit`. -/
 @[paper GL26 "cmp:rem:enhanced" "Theorem 12.3 independent of the adjunction"]
 theorem image_derivedFibreSupport_cones_eq {S' : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
     (f₂ : Y₂ ⟶ S') (h h' : L ⊣ R) (G₁ : (Dqc Y₁).FullSubcategory)

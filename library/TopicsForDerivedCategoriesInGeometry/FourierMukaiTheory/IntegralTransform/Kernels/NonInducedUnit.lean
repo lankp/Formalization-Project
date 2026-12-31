@@ -271,7 +271,8 @@ theorem transformHomAut_inv_τ : (transformHomAut hf ζ).inv.τ = (diagSumAut hf
   rfl
 
 /-- The adjunction `Φ_K ⊣ Φ_{Kʳ}` in `Triang` twisted by the automorphism `τ` of `Φ_{Kʳ}` defined by
-`ζ`, by Lemma C.1 (1) of [GL26]. -/
+`ζ`: its unit is `(τΦ_K) ∘ η` and its counit `ε ∘ (Φ_Kτ⁻¹)`, for the unit `η` and the counit `ε` of
+the untwisted adjunction (`Bicategorical.twist`, [GL26, Lemma C.1 (1)]). -/
 def transformHomAdjunction : Bicategory.Adjunction (transformHom (preservesDbCoh_diagSum hf 1))
     (transformHom (preservesDbCoh_diagSum hf (-1))) :=
   Bicategorical.twist (transformHomBaseAdjunction hf) (transformHomAut hf ζ)

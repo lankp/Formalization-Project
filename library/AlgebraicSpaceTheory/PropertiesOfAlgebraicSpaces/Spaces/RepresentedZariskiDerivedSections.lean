@@ -113,8 +113,9 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppfOver B S hS)
 
-/-- The inverse of the equivalence of module categories of Stacks 04M0, in its reindexing form, is
-the transport `AlgebraicGeometry.Space.representedModuleRestriction`. -/
+/-- The inverse of the equivalence between modules on the small étale sites of a scheme and of the
+algebraic space it represents is the transport
+`AlgebraicGeometry.Space.representedModuleRestriction`. -/
 def representedSmallEtaleModuleEquivalenceInverseAdjointIso :
     (representedSmallEtaleModuleEquivalence B S hS T).inverse ≅
       representedModuleRestriction B S hS T :=

@@ -143,8 +143,9 @@ theorem isQuasicoherent_homology_representative (j : ℤ) :
     (K.property j)
 
 /-- The hypercohomology of a high filtration step vanishes in a fixed total degree. The `p`-th step
-is `τ_{≤ -p}` of the representative, so it lies in degrees `≤ -p`, and the degree bound of
-[Stacks, Tag 08D4] puts its hypercohomology in degrees `≤ -p + N - 1`. -/
+is `τ_{≤ -p}` of the representative, so it lies in degrees `≤ -p`, and as the cohomology of
+quasi-coherent modules vanishes from degree `N` on, its hypercohomology lies in degrees
+`≤ -p + N - 1` ([Stacks, Tag 08D4]). -/
 theorem exists_isZero_hypercohomology_filtration_obj (N : ℕ)
     (hN : ∀ (M : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)), M.IsQuasicoherent →
       ∀ p : ℤ, (N : ℤ) ≤ p → IsZero (((groupSections X).rightDerivedPlus p).obj M))

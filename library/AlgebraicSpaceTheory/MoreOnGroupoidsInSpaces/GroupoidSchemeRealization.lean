@@ -18,13 +18,13 @@ public import SchemeTheory.GroupoidSchemes.Pullback
 /-!
 # Realizing a groupoid scheme as a groupoid in algebraic spaces
 
-A groupoid scheme over `S` in the sense of Stacks 0231 is a groupoid object in the category of
-schemes over `S`; a groupoid in algebraic spaces in the sense of Stacks 043W is a groupoid object
-in the category of algebraic spaces over a big fppf site. If a big fppf site contains the object
-scheme, the arrow scheme and the scheme of composable pairs of a groupoid scheme, then the
-presheaves represented by those three schemes assemble into a groupoid in algebraic spaces over
-the terminal algebraic space, whose source, target and composition are the images under Yoneda
-of the source, target and composition of the groupoid scheme.
+A groupoid scheme over `S` (`DCAG.Groupoids.GroupoidScheme`) is a groupoid object in the category of
+schemes over `S`; a groupoid in algebraic spaces (`AlgebraicGeometry.GroupoidInAlgebraicSpaces`) is
+a groupoid object in the category of algebraic spaces over a big fppf site. If a big fppf site
+contains the object scheme, the arrow scheme and the scheme of composable pairs of a groupoid
+scheme, then the presheaves represented by those three schemes assemble into a groupoid in algebraic
+spaces over the terminal algebraic space, whose source, target and composition are the images under
+Yoneda of the source, target and composition of the groupoid scheme.
 
 ## Main definitions
 
@@ -39,19 +39,14 @@ of the source, target and composition of the groupoid scheme.
 * `Deformation.PointwiseGroupoid.ofEquiv`: transport of a pointwise groupoid along bijections
   of the sets of objects and of arrows.
 * `DCAG.Groupoids.GroupoidScheme.pointwiseGroupoidEvaluation`: the groupoid of generalized
-  points of a groupoid scheme, in the pointwise vocabulary of Stacks 06K3.
+  points of a groupoid scheme, as a pointwise groupoid (`Deformation.PointwiseGroupoid`).
 * `DCAG.Groupoids.GroupoidScheme.realization`: the groupoid in algebraic spaces represented
   by a groupoid scheme.
 
 ## Main results
 
-* `DCAG.Groupoids.GroupoidScheme.realization_objects`,
-  `DCAG.Groupoids.GroupoidScheme.realization_arrows`,
-  `DCAG.Groupoids.GroupoidScheme.realization_source`,
-  `DCAG.Groupoids.GroupoidScheme.realization_target` and
-  `DCAG.Groupoids.GroupoidScheme.realization_comp` identify the structure spaces and the
-  structure morphisms of the realization with the Yoneda images of those of the groupoid
-  scheme.
+* `DCAG.Groupoids.GroupoidScheme.realization_source`: the source morphism of the realization is the
+  Yoneda image of that of the groupoid scheme, `DCAG.Groupoids.GroupoidScheme.realizationSource`.
 
 ## References
 
@@ -113,9 +108,9 @@ end Deformation.PointwiseGroupoid
 
 namespace DCAG.Groupoids.GroupoidScheme
 
-/-- The groupoid of generalized points of a groupoid scheme over a test scheme, written in the
-pointwise vocabulary of Stacks 06K3: the arrows with prescribed source and target are the
-morphisms of `DCAG.Groupoids.GroupoidScheme.evaluationGroupoid`, and the composition is
+/-- The groupoid of generalized points of a groupoid scheme over a test scheme, as a pointwise
+groupoid: the arrows with prescribed source and target are the morphisms of
+`DCAG.Groupoids.GroupoidScheme.evaluationGroupoid`, and the composition is
 `DCAG.Groupoids.GroupoidScheme.compose`. -/
 noncomputable def pointwiseGroupoidEvaluation {S : Scheme.{u}} (G : GroupoidScheme S)
     (T : Over S) :

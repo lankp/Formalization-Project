@@ -20,19 +20,22 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # The chaotic topology on the affine opens of a scheme
 
-Let `X` be a scheme.  [Stacks, Tag 0GZZ] compares four derived categories of `X`, among them, as
-items (3) and (4), those of the complexes with quasi-coherent cohomology on the affine opens of `X`,
-for the Zariski and for the chaotic topology.  This file gives the equivalence of (3) and (4), from
-[Stacks, Tag 07A8] for the change of topology `ε`.
+Let `X` be a scheme. The category of affine opens of `X` carries the Zariski topology and the
+chaotic topology, for which every presheaf is a sheaf. The derived categories of modules on it with
+quasi-coherent cohomology are equivalent for the two topologies, and equivalent to `D_QCoh(𝒪_X)`
+([Stacks, Tag 0GZZ]). The equivalence is the derived direct image along the change of topology `ε`
+([Stacks, Tag 07A8]).
 
 ## Main definitions
 
 * `AlgebraicGeometry.Scheme.affineOpensModuleCohomologyIso`: the cohomology of a sheaf of modules
   over an affine open is that of its restriction to the affine opens.
-* `AlgebraicGeometry.Scheme.affineOpensChaoticQuasicoherentDerivedCategory`: the category (4).
-* `AlgebraicGeometry.Scheme.affineOpensChaoticDerivedEquivalence`: the equivalence of (3) and (4).
-* `AlgebraicGeometry.Scheme.quasicoherentDerivedAffineChaoticEquivalenceOfIsQuasicoherent`: the
-  equivalence of (1) and (4).
+* `AlgebraicGeometry.Scheme.affineOpensChaoticQuasicoherentDerivedCategory`: the derived category
+  for the chaotic topology.
+* `AlgebraicGeometry.Scheme.affineOpensChaoticDerivedEquivalence`: its equivalence with the derived
+  category for the Zariski topology.
+* `AlgebraicGeometry.Scheme.quasicoherentDerivedAffineChaoticEquivalenceOfIsQuasicoherent`: its
+  equivalence with `D_QCoh(𝒪_X)`.
 
 ## Main results
 
@@ -43,8 +46,8 @@ for the Zariski and for the chaotic topology.  This file gives the equivalence o
 
 ## Implementation notes
 
-The category (4) is cut out by the image `ε_*A` of the class `A` of quasi-coherent modules, as in
-[Stacks, Tag 07A8].
+For the chaotic topology the cohomology lies in the image `ε_*A` of the class `A` of quasi-coherent
+modules for the Zariski topology.
 
 ## References
 
@@ -142,15 +145,16 @@ instance Scheme.isWeakSerreClass_isQuasicoherentOnSite_affineZariski :
     X.affineOpensModuleRestrictionEquivalence.inverse
     (X.isQuasicoherentOnSite_affineZariski_iff)
 
-/-! ### The comparison (3) ≃ (4) of [Stacks, Tag 0GZZ] -/
+/-! ### The Zariski and the chaotic topology on the affine opens -/
 
 section Chaotic
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- **The category (4) of [Stacks, Tag 0GZZ] for a scheme**: the full subcategory of the derived
-category of modules on the affine opens with the chaotic topology whose cohomology lies in the image
-`ε_*A`, for `A` the quasi-coherent modules for the Zariski topology. -/
+/-- **The derived category of the affine opens with the chaotic topology and quasi-coherent
+cohomology**: the full subcategory of the derived category of modules on the affine opens with the
+chaotic topology whose cohomology lies in the image `ε_*A`, for `A` the quasi-coherent modules for
+the Zariski topology ([Stacks, Tag 0GZZ], (4)). -/
 abbrev Scheme.affineOpensChaoticQuasicoherentDerivedCategory :=
   (DerivedCategoryB.derivedCategoryB
     (DCAG.Cohomology.CompareTopologies.imageOfLE
@@ -160,9 +164,9 @@ abbrev Scheme.affineOpensChaoticQuasicoherentDerivedCategory :=
       (SheafOfModules.isQuasicoherentOnSite.{u, u, u, u}
         (DCAG.SheafOfModules.Tensor.ringSheaf X.affineZariskiRingedSite.O)))).FullSubcategory
 
-/-- **The equivalence of the categories (4) and (3) of [Stacks, Tag 0GZZ] for a scheme**: the
-derived pullback `Lε^*` and the derived pushforward `Rε_*` of the change of topology are inverse
-equivalences. It is [Stacks, Tag 07A8] for the quasi-coherent modules. -/
+/-- **The derived categories with quasi-coherent cohomology for the chaotic and the Zariski topology
+on the affine opens are equivalent** ([Stacks, Tag 0GZZ], (3) and (4)): the derived pullback `Lε^*`
+and the derived pushforward `Rε_*` of the change of topology are inverse equivalences. -/
 def Scheme.affineOpensChaoticDerivedEquivalence :
     X.affineOpensChaoticQuasicoherentDerivedCategory ≌
       X.affineOpensQuasicoherentDerivedCategory :=
@@ -172,8 +176,8 @@ def Scheme.affineOpensChaoticDerivedEquivalence :
       (DCAG.SheafOfModules.Tensor.ringSheaf X.affineZariskiRingedSite.O))
     fun U p hp F hF ↦ X.isZero_moduleCohomology_affineZariskiRingedSite F hF U p hp
 
-/-- **The equivalence of the categories (1) and (4) of [Stacks, Tag 0GZZ] for a scheme**, with
-Mathlib's quasi-coherence in (1). -/
+/-- **The equivalence of `D_QCoh(𝒪_X)` with the derived category of modules on the affine opens with
+the chaotic topology and quasi-coherent cohomology** ([Stacks, Tag 0GZZ], (1) and (4)). -/
 def Scheme.quasicoherentDerivedAffineChaoticEquivalenceOfIsQuasicoherent :
     (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherent X.ringCatSheaf)).FullSubcategory ≌

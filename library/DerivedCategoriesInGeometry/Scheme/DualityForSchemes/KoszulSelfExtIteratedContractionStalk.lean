@@ -424,7 +424,7 @@ def extComparisonStalkSourceEquiv (m : ℕ) (x : ↥X) :
   exteriorPowerCongr (m + 1) (extSelfAlgebraStalkDualEquivOne Rc K x).symm ≪≫ₗ
     ((extSelfExteriorAlgebra Rc K).exteriorPowerStalkEquiv (m + 1) x).symm
 
-/-- The stalk at `x` of the comparison `⋀^{i}_{O_X}(Ext¹) ⟶ Ext^{i}` of [Stacks, Tag 0BQY], read
+/-- The stalk at `x` of the comparison `⋀^{i}_{O_X}(Ext¹) ⟶ Ext^{i}` ([Stacks, Tag 0BQY]), read
 through `extComparisonStalkSourceEquiv` on the source and `extSelfAlgebraStalkDualEquiv` on the
 target. -/
 def extComparisonStalkDual (m : ℕ) (x : ↥X) :
@@ -450,8 +450,8 @@ private theorem extSelfAlgebraStalkDualEquivOne_symm_proj (x : ↥X) (k : Fin r)
   (LinearEquiv.symm_apply_eq _).2 (extSelfAlgebraStalkDualEquivOne_germAt_contractionClassOn Rc K
     (ULift.up k) x ⊤ (Opens.mem_top x)).symm
 
-/-- The coordinate comparison on a wedge of coordinate projections is iterated contraction.
-This is the local computation of [Stacks, Tag 0BQY]. -/
+/-- The coordinate comparison on a wedge of coordinate projections is iterated contraction. This is
+the local computation ([Stacks, Tag 0BQY]). -/
 theorem extComparisonStalkDual_ιMulti_proj (m : ℕ) (x : ↥X) (w : Fin (m + 1) → Fin r) :
     extComparisonStalkDual Rc K m x
         (exteriorPower.ιMulti ↑(quotientStructureStalk Rc φ x) (m + 1)
@@ -513,9 +513,10 @@ theorem bijective_stalkMapL_extComparison_succ (m : ℕ) (x : ↥X) :
     ((Function.Bijective.of_comp_iff'
       (extSelfAlgebraStalkDualEquiv Rc K (m + 1) x).bijective _).1 h)
 
-/-- The comparison of Stacks 0BQY is an isomorphism in every positive degree. Isomorphy is
-stalkwise (`AlgebraicGeometry.SheafOfModules.isIso_iff_bijective_stalkMap`), the two readings of
-the stalk map agree (`SheafOfModules.stalkMap_hom_eq_stalkMapL`), and the stalk map is bijective by
+/-- The comparison map `⋀ⁱ(Ext¹(O_X, O_X)) ⟶ Extⁱ(O_X, O_X)`, `extComparison`, is an isomorphism in
+every positive degree. Isomorphy is stalkwise
+(`AlgebraicGeometry.SheafOfModules.isIso_iff_bijective_stalkMap`), the two readings of the stalk map
+agree (`SheafOfModules.stalkMap_hom_eq_stalkMapL`), and the stalk map is bijective by
 `bijective_stalkMapL_extComparison_succ`. -/
 theorem isIso_extComparison_of_pos {i : ℤ} (hi : 0 < i) : IsIso (extComparison Rc K i) := by
   obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hi.le
@@ -526,8 +527,9 @@ theorem isIso_extComparison_of_pos {i : ℤ} (hi : 0 < i) : IsIso (extComparison
     (SheafOfModules.stalkMap_hom_eq_stalkMapL x (extComparison Rc K (((m + 1 : ℕ) : ℕ) : ℤ))))).symm
     (bijective_stalkMapL_extComparison_succ Rc K m x)
 
-/-- The comparison map of Stacks 0BQY is an isomorphism in every degree, for an ideal sheaf
-presented globally by a Koszul-regular sequence of length `r`:
+/-- The comparison map that takes a wedge of classes of degree one to their product is an
+isomorphism in every degree, for an ideal sheaf presented globally by a Koszul-regular sequence of
+length `r` ([Stacks, Tag 0BQY]):
 
 `⋀ⁱ_{O_X}(Ext¹_{O_Y}(O_X, O_X)) ⟶ Extⁱ_{O_Y}(O_X, O_X)`. -/
 theorem isIso_extComparison_forall (i : ℤ) : IsIso (extComparison Rc K i) := by

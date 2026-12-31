@@ -46,7 +46,7 @@ quotient of a Noetherian ring by an ideal with a finite irredundant family of ge
 The tower is `cycleTowerStage` with the choice `TateDatum.minimalCycles` after each step.  The
 finite generation of the cycles of a stage is AxiomMath's `exists_finite_spanning_cycles` (Stacks,
 Tag 09PN) applied to the presentation `chainStagePresentation` of the stage as a divided power
-polynomial algebra, as in AxiomMath's `hasFiniteSpanningCycles_finiteTateStage`.
+polynomial algebra.
 
 ## References
 

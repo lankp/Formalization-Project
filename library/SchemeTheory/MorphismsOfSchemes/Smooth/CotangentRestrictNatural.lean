@@ -21,8 +21,9 @@ transport the chart-independent description of derivations
 `Γ((U.ι ≫ a)^*Ω_{X/S}, ⊤)` for the affine scheme `U` — to a statement about
 `Γ(a^*Ω_{X/S}, U)`, which is what the localization results
 `DCAG.Smooth.isLocalizedModule_restrictₗ_pullbackCotangentSheaf'` and
-`DCAG.Smooth.isLocalizedModule_conormalRestrict` speak of. That transport is the last missing
-ingredient of step (II) of the proof of [Stacks Project, Tag 02H6]; this file supplies it.
+`DCAG.Smooth.isLocalizedModule_conormalRestrict` speak of. This file supplies that transport, which
+serves to correct local lifts along a first-order thickening to a global one
+([Stacks Project, Tag 02H6]).
 
 The outcome is `DCAG.Smooth.existsUnique_linearMap_of_leibniz_isAffineOpen`: for `U` an
 **affine open** of an arbitrary `T`, the sections `Γ(a^*Ω_{X/S}, U)` corepresent the
@@ -53,8 +54,7 @@ sections, so no separate naturality statement is needed.
   derivations with the `Derivation` bundle unfolded into the three defining equations, for `T`
   affine. This is the form that survives transport along a ring isomorphism.
 * `DCAG.Smooth.existsUnique_linearMap_of_leibniz_isAffineOpen`: the same over an affine open
-  `U` of an arbitrary `T`, which is the statement the Čech step of [Stacks Project, Tag 02H6]
-  consumes.
+  `U` of an arbitrary `T`.
 * `DCAG.Smooth.existsUnique_linearMap_of_leibniz_opensTop`: the same with the coefficient
   module given over `Γ(U, ⊤)` and the Leibniz rule written through `U.ι ≫ a`, which is the shape
   in which `DCAG.Smooth.liftDiffDerivation` and `DCAG.Smooth.thickeningKerModule` produce the

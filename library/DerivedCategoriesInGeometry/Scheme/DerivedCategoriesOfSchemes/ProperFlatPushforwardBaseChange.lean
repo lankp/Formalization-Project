@@ -65,13 +65,10 @@ public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeGe
 public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
 
 /-!
-# Flat modules with proper support in the sense of [Stacks, Tag 0A1H]
+# A module as a complex in degree zero, and its flatness over a base
 
-Let `f : X ⟶ S` be a proper morphism of finite presentation. The two clauses of [Stacks, Tag 0B91]
-are the special cases of [Stacks, Tag 0A1H] in which the complex `𝒢^•` is, in degree zero, `𝒪_X`
-for `f` flat, or an `𝒪_X`-module of finite presentation flat over `S`. Both complexes satisfy
-`AlgebraicGeometry.FlatProperSupportFinitelyPresented`, the condition of [Stacks, Tag 0A1H] on
-`𝒢^•`.
+Let `f : X ⟶ S` be a morphism of schemes and `M` an `𝒪_X`-module flat over `S`.  The complex with
+`M` in degree zero has terms flat over `S`.
 
 ## Main definitions
 

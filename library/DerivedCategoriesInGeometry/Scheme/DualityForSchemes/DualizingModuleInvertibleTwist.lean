@@ -61,27 +61,15 @@ public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
 public import SchemeTheory.Divisors.TwistDegreeOne
 
 /-!
-# A dualizing module is unique up to a twist by an invertible module
+# Dualizing complexes under shifts and change of model
 
-Let `X` be a locally Noetherian scheme. The dualizing module of a dualizing complex is determined by
-the complex, and two dualizing modules on a connected `X` differ by an invertible module
-([Stacks, Tag 0AWH]).
+Let `X` be a locally Noetherian scheme.
 
 ## Main results
 
-* `DCAG.Duality.IsDualizingModuleOf.shift`: the dualizing module of `K` is that of `K⟦k⟧`.
-* `DCAG.Duality.IsDualizingModuleOf.unique`: a dualizing complex has at most one dualizing module.
-* `DCAG.Duality.IsDualizingModuleOf.exists_isInvertibleModule_iso_sheafTensor`: for `X` connected
-  and dualizing modules `ω`, `ω'` there is an invertible module `ℒ` with `ω' ≅ ω ⊗ ℒ`.
+* `DCAG.Duality.IsDualizingComplex.shift`: a shift of a dualizing complex is dualizing.
 * `DCAG.Duality.isDualizingComplex_Q_of_isDualizingComplex_Q`: whether a complex is dualizing does
   not depend on the model of the derived category.
-
-## References
-
-* [Stacks Project, Tag 0AWH](https://stacks.math.columbia.edu/tag/0AWH)
-* [Stacks Project, Tag 0ATP](https://stacks.math.columbia.edu/tag/0ATP)
-* [Stacks Project, Tag 0FPG](https://stacks.math.columbia.edu/tag/0FPG)
-* [Stacks Project, Tag 01CS](https://stacks.math.columbia.edu/tag/01CS)
 -/
 
 @[expose] public noncomputable section

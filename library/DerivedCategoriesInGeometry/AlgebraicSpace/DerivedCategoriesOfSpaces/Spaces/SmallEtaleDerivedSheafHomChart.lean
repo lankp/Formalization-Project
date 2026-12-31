@@ -210,7 +210,8 @@ def chartModelSliceEquivalence :
   (smallEtaleModelEquivalence B S hS (chartSpace B S hS X A).1).trans
     ((SmallEtale.chartLocalizationEquivalence B S hS X.1 A).trans (chartModelSlicePost B S hS X A))
 
-/-- The comparison of Stacks 04M0 followed by the slice equivalence of the model. -/
+/-- The étale site of a chart `A` is the slice of the étale site of `X` at `A` ([Stacks, Tag 04M0]),
+followed by the slice equivalence of the model. -/
 abbrev chartModelSliceTail :
     SmallEtale B S hS (chartSpace B S hS X A).1 ≌
       Over ((smallEtaleModelEquivalence B S hS X.1).inverse.obj A) :=

@@ -285,8 +285,8 @@ def projRetract : (relativeProj B).scheme ⟶ ψ.relativeMapDomain.toScheme :=
 theorem projRetract_comp_ι : projRetract ψ hψ ≫ ψ.relativeMapDomain.ι = 𝟙 _ := by
   rw [projRetract, Category.assoc, Scheme.isoOfEq_hom_ι, Scheme.toIso_inv_ι]
 
-/-- The morphism `Proj_S(ℬ) ⟶ Proj_S(𝒜)` of [Stacks, Tag 07ZG] for `ψ : 𝒜 ⟶ ℬ` an isomorphism in all
-large degrees. -/
+/-- The morphism `Proj_S(ℬ) ⟶ Proj_S(𝒜)` induced by a homomorphism `ψ : 𝒜 ⟶ ℬ` that is an
+isomorphism in all large degrees ([Stacks, Tag 07ZG]). -/
 def projMapOfEventuallyIso : (relativeProj B).scheme ⟶ (relativeProj A).scheme :=
   projRetract ψ hψ ≫ DCAG.AlgebraicGeometry.RelativeProjMap.relativeMapHom ψ
 

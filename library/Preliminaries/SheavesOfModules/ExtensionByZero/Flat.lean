@@ -135,7 +135,8 @@ theorem flat_stalk_of_linearEquiv_ringCatStalk {X : TopCat.{u}}
   rw [hsmul, e.map_smul]
   simp [eR, smul_eq_mul]
 
-/-- Stacks 05NH. -/
+/-- The extension by zero `j_! 𝒪_U` of the structure sheaf of an open `U` is flat
+([Stacks, Tag 05NH]). -/
 @[stacks 05NH]
 theorem isFlat_jShriek_unit {X : TopCat.{u}} (U : Opens X)
     (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u}) :
@@ -186,7 +187,8 @@ local instance (X : TopCat.{u}) :
     (Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
 
-/-- Stacks 05NI, part (2). -/
+/-- Every sheaf of modules on a ringed space is a quotient of a flat one ([Stacks, Tag 05NI, part
+(2)]). -/
 @[stacks 05NI "part (2)"]
 theorem exists_epi_from_flat {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})

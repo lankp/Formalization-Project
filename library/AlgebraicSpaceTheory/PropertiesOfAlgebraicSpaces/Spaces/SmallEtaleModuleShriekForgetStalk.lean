@@ -13,13 +13,14 @@ public import Preliminaries.ModulesOnSites.Sheaf.LowerShriekForgetCounit
 /-!
 # The stalks of an extension by zero of modules
 
-Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S`.  By Stacks 0798 the extensions by
-zero along `f` of modules and of abelian sheaves agree.  This isomorphism is compatible with the
-counits, so that questions about the stalks of `f_!` for modules reduce to abelian sheaves.
+Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S`. The extensions by zero along `f`
+of modules and of abelian sheaves agree ([Stacks, Tag 0798]). This isomorphism is compatible with
+the counits, so that questions about the stalks of `f_!` for modules reduce to abelian sheaves.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.etaleModuleShriekForgetIso`: the isomorphism of Stacks 0798.
+* `AlgebraicGeometry.Space.etaleModuleShriekForgetIso`: the abelian sheaf of `f_!M` is the extension
+  by zero of that of `M`.
 
 ## Main results
 
@@ -47,8 +48,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
 
-/-- The comparison of Stacks 0798 as an isomorphism, between the functors in which the general
-comparison is stated. -/
+/-- The comparison of the extensions by zero of modules and of abelian sheaves, as an isomorphism
+between the functors in which the general comparison is stated. -/
 def etaleModuleShriekForgetIsoRaw :=
   asIso (DCAG.SheafOfModules.lowerShriekForgetComparison.{u, u}
     (smallEtalePostcomp B S hS f hf)
@@ -70,7 +71,9 @@ def etaleModuleShriekForgetIso :
   hom_inv_id := (etaleModuleShriekForgetIsoRaw B S hS f hf).hom_inv_id
   inv_hom_id := (etaleModuleShriekForgetIsoRaw B S hS f hf).inv_hom_id
 
-/-- The isomorphism `etaleModuleShriekForgetIso` is the general comparison of Stacks 0798. -/
+/-- The isomorphism `etaleModuleShriekForgetIso` is the general comparison
+`DCAG.SheafOfModules.lowerShriekForgetComparison` of the extensions of modules and of abelian
+sheaves. -/
 theorem etaleModuleShriekForgetIso_hom :
     (etaleModuleShriekForgetIso B S hS f hf).hom =
       DCAG.SheafOfModules.lowerShriekForgetComparison.{u, u}

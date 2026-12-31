@@ -22,8 +22,9 @@ public import Preliminaries.SheavesOfModules.StalkRestrictScalarsDerived
 # The stalks of a derived tensor product
 
 Let `R` be a sheaf of commutative rings on a space `X` and `x ∈ X`.  For every derived tensor
-product of [Stacks, Tag 06YU] on `D(R)` the stalk of `E ⊗ᴸ F` at `x` is the derived tensor product
-of the stalks of `E` and `F`.
+product on `D(R)`, a bifunctor given on K-flat complexes by the total tensor product
+(`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`, [Stacks, Tag 06YU]), the stalk of `E ⊗ᴸ F` at
+`x` is the derived tensor product of the stalks of `E` and `F`.
 
 ## Main definitions
 
@@ -54,8 +55,8 @@ variable {X : TopCat.{u}}
     HomologicalComplex.HasMapBifunctor K L
       (DCAG.SheafOfModules.Tensor.sheafTensor R) (ComplexShape.up ℤ)]
 
-/-- **The stalk of a derived tensor product is the derived tensor product of the stalks**, for
-every derived tensor product `T` of [Stacks, Tag 06YU]. -/
+/-- **The stalk of a derived tensor product is the derived tensor product of the stalks**, for every
+derived tensor product `T`. -/
 def derivedTensorStalkIsoOfDerivedTensorProduct
     (T : DCAG.DerivedTensor.RingedSite.DerivedTensorProduct R)
     (E F : DerivedCategory (DCAG.DerivedTensor.RingedSite.Modules R)) :

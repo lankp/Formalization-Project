@@ -31,10 +31,9 @@ public import Preliminaries.DerivedCategories.LocallySmallRoof
 /-!
 # Cohomology and base change for the derived internal Hom
 
-Let `f : X ⟶ Y` be a morphism of finite presentation of algebraic spaces, `E` a perfect object of
-`D(𝒪_X)` and `𝒢^•` a bounded complex of `𝒪_X`-modules of finite presentation, flat over `Y`, with
-support proper over `Y`. These are the maps used in Stacks 0A1R: the comparison of the derived with
-the degreewise pullback of `𝒢^•`, and the pullback map of `R𝓗om` as an adjoint.
+This file has two maps that enter the base change of `R𝓗om(E, 𝒢^•)` for a perfect object `E` and a
+bounded complex of modules `𝒢^•` ([Stacks, Tag 0A1R]): the comparison of the derived with the
+degreewise pullback of a complex, and the pullback map of `R𝓗om`, described as an adjoint.
 
 ## Main definitions
 
@@ -43,9 +42,14 @@ the degreewise pullback of `𝒢^•`, and the pullback map of `R𝓗om` as an a
 
 ## Main results
 
-* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackSheafHomMap_eq_homEquiv_counit`: the map of
-  Stacks 08JF of the base, as the adjoint of the comparison of Stacks 07A4 followed by the derived
-  pullback of the evaluation.
+* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackSheafHomMap_eq_homEquiv_counit`: the map
+  `Lg^*R𝓗om(E, K) ⟶ R𝓗om(Lg^*E, Lg^*K)` ([Stacks, Tag 08JF]) is adjoint to the composite of
+  `Lg^*R𝓗om(E, K) ⊗^L Lg^*E ≅ Lg^*(R𝓗om(E, K) ⊗^L E)` with the derived pullback of the evaluation.
+
+## References
+
+* [Stacks Project, Tag 08JF](https://stacks.math.columbia.edu/tag/08JF)
+* [Stacks Project, Tag 0A1R](https://stacks.math.columbia.edu/tag/0A1R)
 -/
 
 @[expose] public noncomputable section
@@ -64,11 +68,12 @@ section BaseChange
 
 variable {X' Y' : AlgebraicSpaces B S hS}
 
-/-- **The map of Stacks 08JF for a morphism of algebraic spaces**,
+/-- **The pullback map of the derived internal Hom for a morphism of algebraic spaces**,
 `Lg^*R𝓗om(E, K) ⟶ R𝓗om(Lg^*E, Lg^*K)`
-(`AlgebraicGeometry.Space.smallEtaleDerivedPullbackSheafHomMap`), is adjoint, under Stacks 08J8
-on the source, to `Lg^*R𝓗om(E, K) ⊗^L Lg^*E ≅ Lg^*(R𝓗om(E, K) ⊗^L E) ⟶ Lg^*K`, the inverse of
-the isomorphism of Stacks 07A4 followed by `Lg^*` of the evaluation map. -/
+(`AlgebraicGeometry.Space.smallEtaleDerivedPullbackSheafHomMap`, [Stacks, Tag 08JF]), is adjoint,
+under the adjunction of `⊗^L` and `R𝓗om` on the source ([Stacks, Tag 08J8]), to `Lg^*R𝓗om(E, K) ⊗^L
+Lg^*E ≅ Lg^*(R𝓗om(E, K) ⊗^L E) ⟶ Lg^*K`: the inverse of the isomorphism of `Lg^*` with tensor
+products ([Stacks, Tag 07A4]) followed by `Lg^*` of the evaluation map. -/
 theorem smallEtaleDerivedPullbackSheafHomMap_eq_homEquiv_counit (g : X' ⟶ X)
     (E K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     smallEtaleDerivedPullbackSheafHomMap g E K =

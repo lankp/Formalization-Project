@@ -42,8 +42,8 @@ For properties of objects, `smd`, `add`, `⋆` and `P^{⋆ (n + 1)}` are `retrac
 `CategoryTheory.ObjectProperty`. Direct sums are binary products. A zero object is not demanded,
 since `P` can be empty.
 
-The bound `[a + c, b + d]` does not depend on `n`. The bound `[-m + na, m + nb]` of [Stacks, Tag
-0FX8] contains it only for `a ≤ 0 ≤ b`; for `a > 0` that bound is not correct.
+The bound `[a + c, b + d]` does not depend on `n`, since the values of a homological functor on an
+extension vanish where those on the two ends do.
 
 ## References
 
@@ -89,16 +89,14 @@ private noncomputable def _root_.CategoryTheory.Retract.prod {A A' B B' : C}
   r := Limits.prod.map r.r r'.r
   retract := by rw [Limits.prod.map_map, r.retract, r'.retract, Limits.prod.map_id_id]
 
-/-- If `Q` is closed under direct sums, then so is `smd(Q)`. This implies part (2) of [Stacks, Tag
-0FX3]. -/
+/-- If `Q` is closed under direct sums, then so is `smd(Q)` ([Stacks, Tag 0FX3]). -/
 lemma isClosedUnderBinaryProducts_retractClosure (Q : ObjectProperty C)
     [Q.IsClosedUnderBinaryProducts] : Q.retractClosure.IsClosedUnderBinaryProducts := by
   refine isClosedUnderBinaryProducts_of_prop_prod _ ?_
   rintro X Y ⟨X', hX', ⟨rX⟩⟩ ⟨Y', hY', ⟨rY⟩⟩
   exact ⟨X' ⨯ Y', Q.prop_prod _ _ hX' hY', ⟨rX.prod rY⟩⟩
 
-/-- If `P` and `Q` are closed under direct sums, then so is `P ⋆ Q`. This implies part (1) of
-[Stacks, Tag 0FX3]. -/
+/-- If `P` and `Q` are closed under direct sums, then so is `P ⋆ Q` ([Stacks, Tag 0FX3]). -/
 lemma isClosedUnderBinaryProducts_extensionProduct (P Q : ObjectProperty C)
     [P.IsClosedUnderBinaryProducts] [Q.IsClosedUnderBinaryProducts] :
     (extensionProduct P Q).IsClosedUnderBinaryProducts := by

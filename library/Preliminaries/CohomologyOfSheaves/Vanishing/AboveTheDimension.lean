@@ -69,16 +69,16 @@ import Preliminaries.SitesAndSheaves.LocalImageSheaf
 /-!
 # Cohomology of a spectral space in degrees above its dimension
 
-Let `F` be an abelian sheaf on a spectral space `X` of Krull dimension `d`. By [Stacks, Tag 0A3G]
-`H^q(X, F) = 0` for `q > d`, and `H^d(X, F) ⟶ H^d(U, F)` is surjective for every quasi-compact open
-`U`. This file proves the steps of the induction on `d` that do not compare the cohomology of `X`
-with that of a subspace: the case `d = 0`, and the vanishing from the surjectivity.
+Let `F` be an abelian sheaf on a spectral space `X` of Krull dimension `d`. Then `H^q(X, F) = 0` for
+`q > d`, by `DCAG.CohomologyVanishing.subsingleton_sheafH_above_topologicalKrullDim`, and `H^d(X, F)
+⟶ H^d(U, F)` is surjective for every quasi-compact open `U`. This file proves the steps of the
+induction on `d` that do not compare the cohomology of `X` with that of a subspace: the case `d =
+0`, and the vanishing from the surjectivity.
 
 ## Main definitions
 
 * `DCAG.CohomologyVanishing.IsCohomologyTransport`: every class over a quasi-compact open `U` is
-  zero on `U ⊓ V` for some quasi-compact open `V` that contains the complement of `U`. In the
-  induction this follows from [Stacks, Tag 0A3D].
+  zero on `U ⊓ V` for some quasi-compact open `V` that contains the complement of `U`.
 
 ## Main results
 

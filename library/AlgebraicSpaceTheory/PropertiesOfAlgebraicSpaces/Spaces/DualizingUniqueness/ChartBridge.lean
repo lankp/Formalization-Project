@@ -47,8 +47,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 attribute [local instance] DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
   DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
 
-/-- Restriction to an étale chart is restriction to the slice at the chart, up to the equivalence of
-Stacks 04M0. -/
+/-- Restriction to an étale chart is restriction to the slice at the chart, up to the equivalence
+`AlgebraicGeometry.Space.chartModuleSliceEquiv` of the modules on the slice and on the chart. -/
 def chartPullbackSliceIso (c : SmallEtale B S hS X.1) :
     etaleModulePullback B S hS (chartToSpace B S hS X c) (isEtale_chartToSpace B S hS X c) ≅
       SheafOfModules.overFunctor.{u} (structureRingSheaf B S hS X) c ⋙

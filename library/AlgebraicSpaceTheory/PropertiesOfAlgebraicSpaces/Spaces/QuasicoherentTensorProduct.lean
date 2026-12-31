@@ -87,8 +87,8 @@ variable
   [HasWeakSheafify ((smallEtaleRingedSite B S hS F hF).J) AddCommGrpCat.{max u m n}]
 
 /-- The tensor product `M ⊗ N` over `𝒪_F` of two `𝒪_F`-modules on an algebraic space: the sheaf
-associated with the presheaf `U ↦ M(U) ⊗ N(U)` over `𝒪_F(U)`. It has the universal property of
-Stacks 06WN (2), by `DCAG.Modules.existsUnique_hom_ulift`. -/
+associated with the presheaf `U ↦ M(U) ⊗ N(U)` over `𝒪_F(U)`. It represents the bilinear maps out of
+`M × N`. -/
 noncomputable def tensorModule (M : Modules.{u, m} B S hS F hF)
     (N : Modules.{u, n} B S hS F hF) : Modules.{u, max u m n} B S hS F hF :=
   letI := SheafOfModules.isLocallyInjective_id_structure

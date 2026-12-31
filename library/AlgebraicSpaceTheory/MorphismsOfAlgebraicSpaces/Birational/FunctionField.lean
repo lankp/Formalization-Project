@@ -52,7 +52,8 @@ isomorphism of function fields. Then $\psi$ is birational (see \Cref{def:biratio
 
 A morphism of integral schemes is dominant if and only if it maps the generic point to the generic
 point (`AlgebraicGeometry.map_genericPoint_of_isDominant`).  The scheme `V` is Noetherian because it
-is proper over `T`.  That `ψ` is birational in the sense of [Stacks, Tag 01RO] is AxiomMath's
+is proper over `T`.  That `ψ` is birational in the sense of `AlgebraicGeometry.IsBirational`, by the
+generic points and their local rings, is AxiomMath's
 `AlgebraicGeometry.isBirational_of_bijective_functionFieldMap`. -/
 @[paper Lan26m "lem:klt-models-birational"]
 theorem isBirationalHom_schemeSpaceMap_of_bijective_functionFieldMap (ψ : V ⟶ T)

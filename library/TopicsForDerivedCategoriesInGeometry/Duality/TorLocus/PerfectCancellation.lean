@@ -17,16 +17,15 @@ public import TopicsForDerivedCategoriesInGeometry.Duality.PerfectBaseChange
 
 If `f : X ⟶ Y` and `g : Y ⟶ Z` are morphisms of algebraic spaces with `g` smooth and `g ∘ f`
 perfect, then `f` is perfect (`isPerfect_of_comp_of_isSmooth`).  This is AxiomMath's scheme
-statement `AlgebraicGeometry.perfect_of_comp_of_smooth` (Stacks 068D) transported to algebraic
-spaces along étale charts, as in AxiomMath's `isLocalCompleteIntersection_of_comp_of_isSmooth`.
+statement `AlgebraicGeometry.perfect_of_comp_of_smooth` ([Stacks, Tag 068D]) transported to
+algebraic spaces along étale charts.
 
-In [Nee23], proof of Lemma 6.5, this is the step that, since `p` is smooth, the open subset on which
-`f = p ∘ i` is of finite Tor-dimension is the one on which `i` is (for which [Nee23] cites its
-reference [19, p. 246, 3.6]).
+It shows that for `p` smooth the open subset on which `f = p ∘ i` is of finite Tor-dimension is the
+one on which `i` is, a step of the proof of [Nee23, Lemma 6.5].
 
 ## Main results
 
-* `isPerfect_of_comp_of_isSmooth`: Stacks 068D for algebraic spaces.
+* `isPerfect_of_comp_of_isSmooth`: the statement above.
 
 ## References
 

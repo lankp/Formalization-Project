@@ -13,15 +13,12 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.EquivariantQuasicoher
 /-!
 # Transferring the laws of a transition morphism along flattening
 
-The transfer of the reindexing calculus and of the cocycle law along flattening, for abstract
-morphisms of algebraic spaces, and the named flattening
-`AlgebraicGeometry.Space.modulePullbackFlatten'`, which takes the two composites along the
-connecting morphism as separate morphisms together with equations identifying them, so that no
-statement mentions a bracketing underneath the inverse image.  The main result is
+Let `g : U' ⟶ U` be a morphism of algebraic spaces and `F` a module on `U`.  *Flattening* reads a
+morphism between inverse images of `g^*F` as one between inverse images of `F` along the composites
+with `g`.  `AlgebraicGeometry.Space.modulePullbackFlatten'` takes these composites as separate
+morphisms together with equations identifying them.  The file transfers reindexing and the cocycle
+law along flattening.  The main result is
 `AlgebraicGeometry.Space.modulePullbackReindex_cocycle_of_flatten`.
-
-See `StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.EquivariantQuasicoherentPullback` for the
-overview and the section on the named flattening.
 -/
 
 @[expose] public noncomputable section

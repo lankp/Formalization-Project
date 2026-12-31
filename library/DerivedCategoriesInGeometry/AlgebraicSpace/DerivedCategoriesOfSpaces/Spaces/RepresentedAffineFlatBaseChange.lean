@@ -11,13 +11,14 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapFlatBase
 
 /-!
-# The base change map of Stacks 0DKH for affine representables at a complex flat over the base
+# The base change map for affine representables at a complex flat over the base
 
 For a cartesian square `U' = V' ×_V U` of objects of the big fppf site with affine underlying
 schemes, with rings of global functions `R = Γ(V)`, `A = Γ(U)`, `R' = Γ(V')`, `A' = Γ(U')`, and
 a bounded above complex `N` of `A`-modules whose terms are flat over `R`, the composite
-`Lg^*Rf_*Ñ ⟶ Rf'_*L(g')^*Ñ ⟶ Rf'_*(g')^*Ñ` of Stacks 0DKH attached to the comparison of the
-derived with the degreewise pullback is an isomorphism. This is the affine case of Stacks 0A1K.
+`Lg^*Rf_*Ñ ⟶ Rf'_*L(g')^*Ñ ⟶ Rf'_*(g')^*Ñ` ([Stacks, Tag 0DKH]) attached to the comparison of the
+derived with the degreewise pullback is an isomorphism. This is the affine case of [Stacks, Tag
+0A1K].
 
 ## Main results
 
@@ -77,10 +78,10 @@ theorem isPushout_representedAffineRingHom (hpb : IsPullback g₀' f₀' f₀ g�
       (CommRingCat.ofHom (representedAffineCommRingCatHom B S hS f₀').hom) :=
   isPushout_appTop_of_isPullback (hpb.map (BigFppfOver.toScheme B S hS))
 
-/-- **Stacks 0A1K for affine representables, at the associated objects.** For a cartesian square
-of affine objects and a bounded above complex `N` of `Γ(U)`-modules with terms flat over `Γ(V)`,
-the composite of Stacks 0DKH at `Φ_A N`, `Φ_{A'}(N ⊗_A A')` and the map induced by the comparison
-`N ⊗ᴸ_A A' ⟶ N ⊗_A A'` is an isomorphism. -/
+/-- **Base change for affine representables at a flat complex, for the associated objects.** For a
+cartesian square of affine objects and a bounded above complex `N` of `Γ(U)`-modules with terms flat
+over `Γ(V)`, the composite `Lg^*Rf_*Φ_A N ⟶ Rf'_*L(g')^*Φ_A N ⟶ Rf'_*Φ_{A'}(N ⊗_A A')` with the map
+induced by the comparison `N ⊗ᴸ_A A' ⟶ N ⊗_A A'` is an isomorphism ([Stacks, Tag 0A1K]). -/
 theorem isIso_representedAffineBaseChangeComp_of_flat (hpb : IsPullback g₀' f₀' f₀ g₀)
     (N : CochainComplex (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ℤ) (b : ℤ)
     [N.IsStrictlyLE b]
@@ -102,10 +103,11 @@ theorem isIso_representedAffineBaseChangeComp_of_flat (hpb : IsPullback g₀' f�
     (RingTheory.TorIndependence.isIso_ringHomSquareComparison_comp_comparison_of_flat _ _ _ _ _
       (isPushout_representedAffineRingHom B S hS f₀ g₀ f₀' g₀' hpb) N b hN)
 
-/-- **Stacks 0A1K for affine representables.** For a cartesian square of affine objects and a
-bounded above complex `N` of `Γ(U)`-modules with terms flat over `Γ(V)`, the composite of
-Stacks 0DKH at the degreewise associated complex `Ñ`, `(g')^*Ñ` and the comparison
-`L(g')^*Ñ ⟶ (g')^*Ñ` of the derived with the degreewise pullback is an isomorphism. -/
+/-- **Base change for affine representables at a flat complex.** For a cartesian square of affine
+objects and a bounded above complex `N` of `Γ(U)`-modules with terms flat over `Γ(V)`, the composite
+`Lg^*Rf_*Ñ ⟶ Rf'_*L(g')^*Ñ ⟶ Rf'_*(g')^*Ñ` with the comparison `L(g')^*Ñ ⟶ (g')^*Ñ` of the derived
+with the degreewise pullback is an isomorphism, for `Ñ` the degreewise associated complex ([Stacks,
+Tag 0A1K]). -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_of_flat
     (hpb : IsPullback g₀' f₀' f₀ g₀)
     (N : CochainComplex (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ℤ) (b : ℤ)

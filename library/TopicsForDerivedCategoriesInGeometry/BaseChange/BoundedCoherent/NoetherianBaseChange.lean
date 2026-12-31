@@ -24,8 +24,8 @@ along `t`.  Let `K ∈ D_qc(Y₁ ×_S Y₂)` be relatively perfect over `Y₁` (
 ## Main results
 
 * `isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace`,
-  `isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace`: **Corollary 6.18**, as stated in GL26,
-  over `Y₁` and over `Y₂`.
+  `isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace`: **Corollary 6.18**, over `Y₁` and over
+  `Y₂`.
 * `isRelPerfOver_baseChangeKernel_of_isNoetherianSpace`: the two cases together, with
   `K ∈ D_qc`.
 * `isRelPerfOverFst_baseChangeKernel_of_cover`, `isRelPerfOverSnd_baseChangeKernel_of_cover`:
@@ -165,7 +165,7 @@ theorem isRelPerfOverSnd_baseChangeKernel_of_cover (hsfl : IsFlatHom s)
 
 end Cover
 
-/-! ### Corollary 6.18 -/
+/-! ### Relative perfectness after base change along a morphism of Noetherian spaces -/
 
 section Corollary
 
@@ -174,7 +174,7 @@ variable {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : 
 /-- **Corollary 6.18, over `Y₁`** (`cor:noetherian_base_change_for_relative_perfectness`): let
 `t : T ⟶ S'` be a morphism of Noetherian algebraic spaces, `f₁ : Y₁ ⟶ S'` proper and
 `f₂ : Y₂ ⟶ S'` proper and flat.  If `K` is relatively perfect over `Y₁`, then `L(t')^*K` is
-relatively perfect over `Y₁ ×_{S'} T`.  As stated in GL26. -/
+relatively perfect over `Y₁ ×_{S'} T`. -/
 theorem isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetherianSpace S') (hT :
     IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
@@ -195,7 +195,7 @@ theorem isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetheri
 /-- **Corollary 6.18, over `Y₂`** (`cor:noetherian_base_change_for_relative_perfectness`): let
 `t : T ⟶ S'` be a morphism of Noetherian algebraic spaces, `f₁ : Y₁ ⟶ S'` proper and flat and
 `f₂ : Y₂ ⟶ S'` proper.  If `K` is relatively perfect over `Y₂`, then `L(t')^*K` is relatively
-perfect over `Y₂ ×_{S'} T`.  As stated in GL26. -/
+perfect over `Y₂ ×_{S'} T`. -/
 theorem isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetherianSpace S') (hT :
     IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂)

@@ -625,13 +625,15 @@ theorem extendsSupportedPerfect_step
 
 end Extension
 
-/-- **The construction of Stacks 09IV, with the shape it produces.** Let `X` be a quasi-compact and
+/-- **Extending a morphism from a perfect object on an open subspace, up to shifted copies.** Let
+`X` be a quasi-compact and
 quasi-separated algebraic space over `S`, `W ⊆ X` a quasi-compact open subspace, `T ⊆ |X|` a closed
 subset such that `X \ T ⟶ X` is quasi-compact, `E` an object of `D_QCoh(𝒪_X)` and `α : P ⟶ E|_W` a
 morphism from a perfect object `P` of `D(𝒪_W)` supported on `T ∩ |W|`. Then there are a perfect
 object `R` of `D(𝒪_X)` supported on `T`, a morphism `β : R ⟶ E` and an isomorphism `R|_W ≅ P ⊕ C`
 with `C ≅ P^{⊕ n₁}[1] ⊕ ⋯ ⊕ P^{⊕ nₘ}[m]` (`CategoryTheory.IsFiniteSumOfPositiveShifts`), under which
-`β|_W` is `α` on `P` and zero on `C`. This is the form used in Stacks 09IW. -/
+`β|_W` is `α` on `P` and zero on `C`. The statement without the shape of `C` is [Stacks, Tag 09IV];
+with it, the first part of [Stacks, Tag 09IW]. -/
 theorem exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts
     (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)

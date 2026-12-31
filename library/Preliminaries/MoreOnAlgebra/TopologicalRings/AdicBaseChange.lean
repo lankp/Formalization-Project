@@ -14,13 +14,16 @@ public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicCriterion
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Formally smooth maps of topological rings: lifting, base change and descent
+# Formally smooth maps of adic rings: lifting along closed quotients
+
+Let `R → S` be formally smooth for the `n`-adic topology of `S`, let `A` be complete for an ideal of
+definition `I`, and `J ⊆ A` a closed ideal with a power in `I`. A continuous map `S → A ⧸ J` lifts
+to a continuous map `S → A` that extends a given one on `R`. For `R` discrete, formal smoothness for
+the `n`-adic topology is the lifting property for the maps that kill a power of `n`.
 
 ## References
 
 * [Stacks Project, Tag 07NJ](https://stacks.math.columbia.edu/tag/07NJ)
-* [Stacks Project, Tag 07EG](https://stacks.math.columbia.edu/tag/07EG)
-* [Stacks Project, Tag 07EH](https://stacks.math.columbia.edu/tag/07EH)
 * [Stacks Project, Tag 07EB](https://stacks.math.columbia.edu/tag/07EB)
 -/
 
@@ -28,7 +31,7 @@ public import Preliminaries.Tags.StacksAttribute
 
 section
 
-/-! ### Stacks Tag 07NJ -/
+/-! ### Lifting along a closed quotient of an adic ring -/
 
 section
 
@@ -67,7 +70,7 @@ end
 
 end
 
-/-! ### Stacks Tag 07EG -/
+/-! ### Discrete source and adic target -/
 
 section
 
@@ -82,8 +85,9 @@ private theorem continuous_iff_exists_pow_le_ker {S B : Type*} [CommRing S] [Top
   rw [hn, hB]
   exact RingHom.continuous_adic_iff ψ n ⊥
 
-/-- For a discrete source and an adic target, the continuous lifting property of
-Tag 07EB is equivalent to the algebraic power-kernel lifting property. -/
+/-- For a discrete source and an adic target, the lifting property of `IsFormallySmooth`, with
+continuous lifts, is equivalent to the algebraic one of `RingHom.FormallySmoothNAdic`, for maps that
+kill a power of the ideal ([Stacks, Tag 07EB]). -/
 theorem isFormallySmooth_iff_formallySmoothNAdic.{u, v, w}
     {R : Type v} {S : Type w} [CommRing R] [CommRing S]
     [TopologicalSpace R] [IsTopologicalRing R] [IsLinearTopology R R]
@@ -117,8 +121,6 @@ theorem isFormallySmooth_iff_formallySmoothNAdic.{u, v, w}
 end
 
 end
-
-/-! ### Stacks Tag 07EH -/
 
 section
 

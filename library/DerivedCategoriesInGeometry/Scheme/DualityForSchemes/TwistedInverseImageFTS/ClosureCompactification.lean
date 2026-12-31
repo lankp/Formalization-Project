@@ -21,9 +21,10 @@ Let `g : U ⟶ V` be a morphism of `AlgebraicGeometry.FTS S` that factors as a c
 `U`.
 
 For the closed immersion `c : Ū ⟶ P` and the twisted inverse image `a_π` of `π : P ⟶ V`,
-`g^!(E) = (a_{c ≫ π} E)|_U ≅ (a_c (a_π E))|_U ≅ a_ι((a_π E)|_A)`, if the map of [Stacks, Tag 0A9L]
-for the square `U ⟶ Ū` over `A ⟶ P` is invertible at `a_π E`. With `P = ℙⁿ_V` and `A = 𝔸ⁿ_V` this
-computes `f^!` on an affine chart ([Stacks, Tag 0BV2]).
+`g^!(E) = (a_{c ≫ π} E)|_U ≅ (a_c (a_π E))|_U ≅ a_ι((a_π E)|_A)`, if the restriction map
+`(a_c L)|_U ⟶ a_ι(L|_A)` ([Stacks, Tag 0A9L]) for the square `U ⟶ Ū` over `A ⟶ P` is invertible at
+`L = a_π E`. With `P = ℙⁿ_V` and `A = 𝔸ⁿ_V` this computes `f^!` on an affine chart
+([Stacks, Tag 0BV2]).
 
 ## Main definitions
 
@@ -121,7 +122,8 @@ instance : CompactSpace (closedInOpenImmersion a ι).image :=
 instance : QuasiSeparatedSpace (closedInOpenImmersion a ι).image :=
   quasiSeparatedSpace_of_quasiSeparated (closedInOpenImmersion a ι).imageι
 
-/-- The map of [Stacks, Tag 0A9L] for the cartesian square `U ⟶ Ū` over `A ⟶ P`. -/
+/-- The restriction map `(a_c L)|_U ⟶ a_ι(L|_A)` ([Stacks, Tag 0A9L]) for the cartesian square
+`U ⟶ Ū` over `A ⟶ P`. -/
 abbrev closedInOpenRestrictionMap :=
   OpenImmersion.twistedInverseImageRestrictionMap (closedInOpenImmersion a ι).toImage ι
     (closedInOpenImmersion a ι).imageι a
@@ -132,8 +134,8 @@ abbrev closedInOpenRestrictionMap :=
     (OpenImmersion.isQuasicoherent_homology_derivedRestrict _)
     (OpenImmersion.isQuasicoherent_homology_derivedRestrict _) (isPullback_closedInOpen a ι)
 
-/-- `g^!(E) ≅ a_ι((a_π E)|_A)` at the compactification by closure in `P`, wherever the map of
-[Stacks, Tag 0A9L] for the square `U ⟶ Ū` over `A ⟶ P` is invertible at `a_π(E)`. -/
+/-- `g^!(E) ≅ a_ι((a_π E)|_A)` at the compactification by closure in `P`, wherever the restriction
+map `closedInOpenRestrictionMap` is invertible at `a_π(E)`. -/
 def upperShriekOfClosedInOpenObjIsoOfIsIso (E : quasiCoherentDerivedCategory V.left)
     [IsIso ((closedInOpenRestrictionMap a ι).app ((twistedInverseImage π
       (isQuasicoherent_homology_derivedPushforward_of_qcqs π)).obj E))] :

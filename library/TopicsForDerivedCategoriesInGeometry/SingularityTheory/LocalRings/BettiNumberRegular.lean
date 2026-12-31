@@ -27,12 +27,11 @@ $\beta_n^Q(k) = \binom dn$ and $P^Q_k(t) = (1 + t)^d$.
 
 ## Implementation notes
 
-The Koszul complex `Koszul.seqComplex` (Stacks 0623), the resolution
-`Koszul.seqProjectiveResolution` and the Koszul-regular generators of the maximal ideal of a
-regular local ring
-(`IsRegularLocalRing.exists_isKoszulRegular_span_eq_maximalIdeal_of_ringKrullDim_eq`, from Stacks
-00NQ and 062F) are AxiomMath's (`StacksFrontier`); Ext is computed from a projective resolution
-with `IsLocalRing.length_ext_residueField_eq_length_hom`.
+The Koszul complex `Koszul.seqComplex`, the resolution `Koszul.seqProjectiveResolution` and the
+Koszul-regular generators of the maximal ideal of a regular local ring
+(`IsRegularLocalRing.exists_isKoszulRegular_span_eq_maximalIdeal_of_ringKrullDim_eq`) are taken from
+AxiomMath; Ext is computed from a projective resolution with
+`IsLocalRing.length_ext_residueField_eq_length_hom`.
 
 ## References
 

@@ -12,34 +12,26 @@ public import Preliminaries.CohomologyOnSites.Perfect.LocalNatureAnySite
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectnessAlongAnExactFunctor
 
 /-!
-# Perfectness along a restriction functor, and its descent along a covering family
+# Perfectness is local for functors that cover a ringed site
 
-Let `(C, O)` and `(D, O')` be ringed sites, with independent object and morphism universes.
-This file proves two transfer principles for perfect objects of the derived categories.
+Let `(C, O)` be a ringed site and let `v_i : D_i ⥤ C` be continuous functors from ringed sites
+`(D_i, O_i)` whose images cover the final object of `C`. Let `F_i : Mod(O) ⥤ Mod(O_i)` be exact, and
+suppose that over every object `W` of `D_i` an exact functor `H_{i,W} : Mod(O_i|_W) ⥤ Mod(O|_{v_i
+W})` that carries the unit to the unit recovers the restriction of a module to `v_i W` from the
+restriction of its image under `F_i` to `W`. If every `F_i E` is perfect then `E` is perfect. For
+example, perfectness on an algebraic space is local for the étale topology.
 
-* **Restriction.**  Let `v : C ⥤ D` be cocontinuous and let `F : Mod(O') ⥤ Mod(O)` be an exact
-  additive functor which, over every object `W` of `C`, is an exact functor
-  `G_W : Mod(O'|_{v W}) ⥤ Mod(O|_W)` carrying the unit to the unit applied to the restriction to
-  `v W`.  Then `F` carries perfect objects of `D(O')` to perfect objects of `D(O)`.  This is the
-  shape of the pullback of modules along an étale morphism of algebraic spaces, where `v` is
-  postcomposition of étale charts and `G_W` is the comparison of slices of Stacks 04M0.
-* **Descent.**  Let `v_i : D_i ⥤ C` be continuous functors whose images cover the final object of
-  `C`, let `F_i : Mod(O) ⥤ Mod(O_i)` be exact, and suppose that over every object `W` of `D_i`
-  an exact functor `H_{i,W} : Mod(O_i|_W) ⥤ Mod(O|_{v_i W})` carrying the unit to the unit
-  recovers the restriction of a module to `v_i W` from the restriction of its image under `F_i`
-  to `W`.  If every `F_i E` is perfect then `E` is perfect.  This is the statement that
-  perfectness on an algebraic space is local for the étale topology.
-
-The first principle differs from
-`AlgebraicGeometry.RingedSite.isPerfect_mapDerivedCategory`, which needs a functor between the
-sites in the direction of `F` and whose images cover the final object: a restriction functor
-comes with a functor of sites in the opposite direction, and cocontinuity replaces the covering
-hypothesis.  The second principle rests on Stacks 08G6 (1) at independent universes,
-`AlgebraicGeometry.RingedSite.isPerfect_of_forall_coveringFamily_strictlyPerfect_general`.
+Perfectness is preserved by an exact functor in the direction of a functor of sites by
+`AlgebraicGeometry.RingedSite.isPerfect_mapDerivedCategory`.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.isPerfect_of_forall_isPerfect_mapDerivedCategory`: descent.
+* `AlgebraicGeometry.RingedSite.isPerfect_of_forall_isPerfect_mapDerivedCategory`: the statement.
+
+## Implementation notes
+
+An object of `D(O)` is perfect if it has strictly perfect models on a covering of every object, by
+`AlgebraicGeometry.RingedSite.isPerfect_of_forall_coveringFamily_strictlyPerfect_general`.
 
 ## References
 
@@ -88,8 +80,8 @@ variable (X : RingedSite.{uX, vX, w})
   [hDX : ∀ U : X.C, HasDerivedCategory.{dX}
     (SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U))]
 
-/-- The datum that Stacks 08G6 (1) asks for over one object `V`: a strictly perfect complex on the
-slice over `V` isomorphic, in `D(O|_V)`, to the restriction of `E`. -/
+/-- `E` has a strictly perfect model over the object `V`: a strictly perfect complex on the slice
+over `V` isomorphic, in `D(O|_V)`, to the restriction of `E`. -/
 def HasStrictlyPerfectDerivedModel
     (E : DerivedCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
     (V : X.C) : Prop :=

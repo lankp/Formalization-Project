@@ -26,8 +26,7 @@ Let `(C, J, O)` be a ringed site and let `A`, `G` be sheaves of `O`-modules. The
 **with no flatness and no K-flatness hypothesis on either factor.** The isomorphism is `H^0` of
 the canonical map `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.toTensor` to the total
 tensor complex, read through the identification of that complex with `A ⊗_O G` placed in degree
-zero, so it is compatible with `toTensor` by construction, and it is natural in both `A` and
-`G`.
+zero, and it is natural in `A`.
 
 ## Main definitions
 
@@ -42,9 +41,7 @@ zero, so it is compatible with `toTensor` by construction, and it is natural in 
 
 * `DCAG.DerivedTensor.RingedSite.isIso_degreeZeroTensorMap`: **the comparison is an
   isomorphism**, unconditionally.
-* `DCAG.DerivedTensor.RingedSite.degreeZeroTensorMap_naturality` and
-  `DCAG.DerivedTensor.RingedSite.degreeZeroTensorMap_naturality_second`: naturality in each
-  of the two modules.
+* `DCAG.DerivedTensor.RingedSite.degreeZeroTensorMap_naturality`: naturality in `A`.
 * `DCAG.DerivedTensor.RingedSite.epi_degreeZeroTensorMap`: the comparison is surjective, which
   is the half of the statement that needs only one flat module.
 * `DCAG.DerivedTensor.RingedSite.exists_epi_isFlat`: enough flats on a ringed site.
@@ -53,64 +50,26 @@ zero, so it is compatible with `toTensor` by construction, and it is natural in 
 
 ## Implementation notes
 
-**Why this is not a corollary of the K-flat comparisons.** The comparisons of a derived tensor
-product with the ordinary one *as complexes* are conditional: the fields `comparisonLeft` and
-`comparisonRight` of `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct` need K-flatness of
-one factor, and `DCAG.SheafOfModules.DerivedTensorProduct.homologyTensorSingleIso` and
-`DCAG.DerivedTensor.RingedSite.homologyTensorFlatIso` inherit it. That is not an artifact:
-`A[0] ⊗^L_O G[0]` is *not* `(A ⊗_O G)[0]` without a flatness hypothesis — its cohomology below
-degree zero is the Tor sheaves, which do not vanish in general. What is unconditional is the
-statement in degree zero alone, and that is what is proved here.
+The statement holds in degree zero only: the cohomology of `A[0] ⊗^L_O G[0]` below degree zero is
+given by the Tor sheaves.
 
-That degree-zero statement is also available on `toTensor` itself, for an arbitrary
-`DerivedTensorProduct`, as
-`DCAG.DerivedTensor.RingedSite.isIso_homologyMap_toTensor_single` of
-`library/Preliminaries/CohomologyOnSites/DerivedTensor/DegreeZero.lean`, proved there by a
-flat resolution of the left factor. This module is not about that map but about
-`degreeZeroTensorMap`, which reads it through the identification of the total tensor complex
-with `A ⊗_O G` in degree zero and is what the consumers below and in `./ShiftedDegreeZero.lean`
-take as the comparison; do not restate the `toTensor` form here.
-
-**The proof.** Choose a surjection `π : P ⟶ A` from a flat module (`exists_epi_isFlat`, which
-reads off `SheafOfModules.exists_epi_from_coproduct_extensionByZero` of [Stacks, Tag 03EW] and
-the flatness of a direct sum of extensions by zero of structure sheaves), and let
-`ι : N ⟶ P` be its kernel. Then
+**The proof.** Choose a surjection `π : P ⟶ A` from a flat module (`exists_epi_isFlat`: every module
+is a quotient of a direct sum of extensions by zero of structure sheaves), and let `ι : N ⟶ P` be
+its kernel. Then
 
 * the comparison at `P` is an isomorphism, because a flat module placed in degree zero is
-  K-flat ([Stacks, Tag 06YQ]) and `toTensor` is then `comparisonLeft`;
+  K-flat and `toTensor` is then `comparisonLeft`;
 * the comparison at `N` is surjective, by the same argument applied to a flat module
-  surjecting onto `N` together with right exactness of `- ⊗_O G` ([Stacks, Tag 05NB]) — this is
-  `epi_degreeZeroTensorMap`;
-* derived tensoring with `G[0]` keeps `π` surjective on `H^0`, which is [Stacks, Tag 0DIV] (2),
-  `epi_homologyMap_derivedTensorSingle`;
+  surjecting onto `N` together with right exactness of `- ⊗_O G` (`epi_degreeZeroTensorMap`);
+* derived tensoring with `G[0]` keeps `π` surjective on `H^0`
+  (`epi_homologyMap_derivedTensorSingle`);
 * `- ⊗_O G` carries `N ⟶ P ⟶ A` to an exact pair, again by right exactness.
 
-Those four facts and the naturality of the comparison are exactly the hypotheses of
-`DCAG.DegreeZeroTensor.isIso_of_cokernel_comparison`, which needs only the *lower* row to be
-exact: the upper row enters through `a ≫ u = 0` and the surjectivity of `u`, so the long exact
-sequence of the derived tensor product never has to be written down. That is what keeps the
-proof free of the triangle of a short exact sequence of complexes and of any truncation.
+These four facts and the naturality of the comparison are the hypotheses of
+`DCAG.DegreeZeroTensor.isIso_of_cokernel_comparison`.
 
-**Why the comparison is named rather than inlined.** Its two faces are needed separately: as
-`H^0(toTensor)` it is manifestly compatible with the canonical datum, and as a map into
-`A ⊗_O G` it is what the cokernel comparison and right exactness see. `degreeZeroTensorMap_eq`
-and `totSingleHomologyIso_hom` are the `rfl` lemmas that let the two be exchanged without
-rewriting with a definitional equation lemma.
-
-**The chases are helpers at a variable category.** `DCAG.DegreeZeroTensor` collects the
-reassociations, the transport of a square along a functor, and the cokernel comparison, each
-stated for an arbitrary category with the morphisms explicit. Rewriting with `Category.assoc`
-or `Functor.map_comp` directly in `D(Mod(O))` does not typecheck here.
-
-**Naturality.** Both naturalities are `toTensor_naturality` pasted onto the naturality of the
-identification of the total tensor complex with `A ⊗_O G` placed in degree zero. In the first
-variable the latter is
-`CochainComplex.KFlatBifunctor.totalSingleIso_hom_naturality` of
-`library/Preliminaries/DerivedCategories/TotalSingleRowNaturality.lean`; in the second it is
-`totalSingleIso_hom_naturality_second`, proved here because that file has only the first.  Both
-end in the naturality of `HomologicalComplex.singleMapHomologicalComplex`, in its object for
-one variable and in its functor for the other
-(`DCAG.TotalSingleRow.singleMapHomologicalComplex_naturality`).
+**Naturality.** It follows from the naturality of `toTensor` and of the identification of the total
+tensor complex with `A ⊗_O G` placed in degree zero.
 
 ## References
 
@@ -131,9 +90,8 @@ universe u d
 
 `CochainComplex.KFlatBifunctor.totalSingleIso` is proved natural in the first complex in
 `library/Preliminaries/DerivedCategories/TotalSingleRowNaturality.lean`. These two statements are
-its
-naturality in the object placed in degree zero; they belong in that file and are placed here
-because the degree-zero comparison below is the only consumer so far. -/
+its naturality in the object placed in degree zero; they belong in that file and are placed here
+because only the degree-zero comparison below uses it. -/
 
 namespace CochainComplex.KFlatBifunctor
 
@@ -491,7 +449,7 @@ theorem comp_homologyMap_tensor_single_eq_zero (G : Modules R) {N P A : Modules 
           (HomologicalComplex.single (Modules R) (ComplexShape.up ℤ) 0) ι π h)))
 
 /-- `H^0` of derived tensoring with `G[0]` carries a surjection of modules in degree zero to a
-surjection. This is [Stacks, Tag 0DIV] (2) in degree zero. -/
+surjection, by `epi_homologyMap_derivedTensorSingle`. -/
 theorem epi_homologyMap_tensor_single {P A : Modules R} (π : P ⟶ A) [Epi π] (G : Modules R) :
     Epi ((DerivedCategory.homologyFunctor (Modules R) 0).map
       (((derivedTensorProductFunctor R).map (DerivedCategory.Q.map
@@ -506,7 +464,7 @@ theorem epi_homologyMap_tensor_single {P A : Modules R} (π : P ⟶ A) [Epi π] 
 
 /-- **The canonical map `H^0(A[0] ⊗^L_O G[0]) ⟶ A ⊗_O G` is surjective.** Choose a flat module
 surjecting onto `A`. The comparison is an isomorphism there, derived tensoring keeps the
-surjection by [Stacks, Tag 0DIV] (2), and `- ⊗_O G` keeps it by right exactness. -/
+surjection, and `- ⊗_O G` keeps it by right exactness. -/
 theorem epi_degreeZeroTensorMap (G A : Modules R) : Epi (degreeZeroTensorMap R G A) := by
   obtain ⟨P, hP, π, hπ⟩ := exists_epi_isFlat R A
   have := hπ
@@ -523,9 +481,9 @@ no K-flatness is assumed of either factor.
 
 Choose a surjection `π : P ⟶ A` from a flat module and let `ι : N ⟶ P` be its kernel. The
 comparison is an isomorphism at `P` because `P` is flat and surjective at `N` by
-`epi_degreeZeroTensorMap`; derived tensoring with `G[0]` keeps `π` surjective on `H^0` by
-[Stacks, Tag 0DIV] (2); and `- ⊗_O G` carries `N ⟶ P ⟶ A` to an exact pair by right exactness.
-That is exactly the data of `DCAG.DegreeZeroTensor.isIso_of_cokernel_comparison`. -/
+`epi_degreeZeroTensorMap`; derived tensoring with `G[0]` keeps `π` surjective on `H^0`; and `- ⊗_O
+G` carries `N ⟶ P ⟶ A` to an exact pair by right exactness. So
+`DCAG.DegreeZeroTensor.isIso_of_cokernel_comparison` applies. -/
 theorem isIso_degreeZeroTensorMap (G A : Modules R) : IsIso (degreeZeroTensorMap R G A) := by
   obtain ⟨P, hP, π, hπ⟩ := exists_epi_isFlat R A
   have := hπ

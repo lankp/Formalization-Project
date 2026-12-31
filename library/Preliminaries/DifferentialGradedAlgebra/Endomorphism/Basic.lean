@@ -29,9 +29,7 @@ then the same as giving a homomorphism of differential graded algebras `A ⟶ En
 
 * `DifferentialGradedAlgebra.leftActionEquivHom`: left differential graded actions of `A` on `M`,
   recorded as cochains, correspond to homomorphisms `A ⟶ End(M)`, canonically: the homomorphism
-  attached to an action sends a homogeneous element to its action as a cochain. Tag 0FQ3 itself,
-  for left differential graded module structures on `M`, is
-  `DifferentialGraded.LeftModule.toEndomorphismHom_spec_surjective_eq_iff`.
+  attached to an action sends a homogeneous element to its action as a cochain.
 
 ## References
 

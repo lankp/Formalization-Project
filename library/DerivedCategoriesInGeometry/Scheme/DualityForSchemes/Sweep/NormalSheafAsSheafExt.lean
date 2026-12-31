@@ -78,8 +78,8 @@ instance enoughInjectivesModules (Y : AlgebraicGeometry.RingedSpace.{u, u}) :
       (SheafOfModules.Tensor.ringSheaf Y.sheaf)) := inferInstance
   exact IsGrothendieckAbelian.enoughInjectives
 
-/-- Internal Hom out of a fixed sheaf of modules preserves finite limits: by [Stacks, Tag
-03EN] it preserves all limits. -/
+/-- Internal Hom out of a fixed sheaf of modules preserves finite limits, since it preserves all
+limits ([Stacks, Tag 03EN]). -/
 instance internalHomSecondFunctor_preservesFiniteLimits
     (Y : AlgebraicGeometry.RingedSpace.{u, u})
     (F : SheafOfModules.{u}
@@ -99,8 +99,8 @@ instance internalHomSecondFunctor_additive
       (Opens.grothendieckTopology Y.carrier) Y.sheaf F).Additive where
   map_add := by intros; ext U x; rfl
 
-/-- **The sheaf Ext** `𝓔xt^i_{𝒪_Y}(F, G)` on a ringed space: the `i`-th right derived functor
-of the internal Hom `𝓗om_{𝒪_Y}(F, -)` of [Stacks, Tag 03EN], evaluated at `G`. -/
+/-- **The sheaf Ext** `𝓔xt^i_{𝒪_Y}(F, G)` on a ringed space: the `i`-th right derived functor of the
+internal Hom `𝓗om_{𝒪_Y}(F, -)` ([Stacks, Tag 03EN]), evaluated at `G`. -/
 def sheafExt (Y : AlgebraicGeometry.RingedSpace.{u, u})
     (F G : SheafOfModules.{u}
       (SheafOfModules.Tensor.ringSheaf Y.sheaf)) (i : ℕ) :
@@ -146,16 +146,16 @@ abbrev quotientByIdealSheaf :
     SheafOfModules.{u} (SheafOfModules.Tensor.ringSheaf Y.sheaf) :=
   cokernel I.ι
 
-/-- The canonical inclusion `ℐ² ⟶ ℐ` of the square of a sheaf of ideals, the first map of the
-second-order thickening sequence of [Stacks, Tag 0BQX]. -/
+/-- The canonical inclusion `ℐ² ⟶ ℐ` of the square of a sheaf of ideals, whose cokernel `ℐ/ℐ²` is
+the first term of the sequence `0 ⟶ ℐ/ℐ² ⟶ 𝒪_Y/ℐ² ⟶ 𝒪_Y/ℐ ⟶ 0` ([Stacks, Tag 0BQX]). -/
 def idealSquareInclusion :
     (idealSquare Y I).toSheafOfModules ⟶ I.toSheafOfModules :=
   ⟨PresheafOfModules.Submodule.homOfLE (SheafOfModules.Submodule.le_iff.mp
     (sInf_le fun U a _b _ha hb ↦ (I.toSubmodule.obj U).smul_mem a hb))⟩
 
-/-- The quotient `ℐ/ℐ²` of a sheaf of ideals by its square: the cokernel of the canonical
-inclusion `ℐ² ⟶ ℐ`, hence the first term of the second-order thickening sequence of
-[Stacks, Tag 0BQX]. -/
+/-- The quotient `ℐ/ℐ²` of a sheaf of ideals by its square: the cokernel of the canonical inclusion
+`ℐ² ⟶ ℐ`, hence the first term of the sequence `0 ⟶ ℐ/ℐ² ⟶ 𝒪_Y/ℐ² ⟶ 𝒪_Y/ℐ ⟶ 0` ([Stacks, Tag 0BQX]).
+-/
 abbrev idealQuotientBySquare :
     SheafOfModules.{u} (SheafOfModules.Tensor.ringSheaf Y.sheaf) :=
   cokernel (idealSquareInclusion Y I)
@@ -229,9 +229,10 @@ private lemma exact_and_mono_internalHomMapLeft_cokernelπ
     (ShortComplex.mk f (cokernel.π f) (cokernel.condition f)) K (ShortComplex.exact_cokernel f),
    sheafInternalHomMapLeft_mono_of_epi (Opens.grothendieckTopology Y.carrier) Y.sheaf _⟩
 
-/-- Precomposition along a sheaf of ideals `ℐ ↪ 𝒪_Y` is surjective on sections over every open
-when the target is injective: a section over `U` is a morphism `ℐ|_U ⟶ K|_U` on the slice site,
-`ℐ|_U ⟶ 𝒪_Y|_U` is a monomorphism there, and `K|_U` is injective by [Stacks, Tag 03F3]. -/
+/-- Precomposition along a sheaf of ideals `ℐ ↪ 𝒪_Y` is surjective on sections over every open when
+the target is injective: a section over `U` is a morphism `ℐ|_U ⟶ K|_U` on the slice site,
+`ℐ|_U ⟶ 𝒪_Y|_U` is a monomorphism there, and `K|_U` is injective, because restriction to an open
+preserves injective sheaves of modules ([Stacks, Tag 03F3]). -/
 private lemma surjective_internalHomMapLeft_ι_app
     (K : SheafOfModules.{u}
       (SheafOfModules.Tensor.ringSheaf Y.sheaf)) [Injective K]

@@ -12,15 +12,17 @@ public import Preliminaries.MoreOnAlgebra.AlgebraActionReduction
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
 
 /-!
-# The comparison of Stacks 0661, computed
+# The comparison of restriction with base change, computed
 
-The inverse of the isomorphism of [stacks 0661] is computed at the class of a complex of `A`-modules
-by the counit of derived extension of scalars.
+Let `R → A` and `R → R'` be Tor-independent. Base change along `A → A ⊗_R R'` followed by
+restriction to `D(R')` is isomorphic to restriction to `D(R)` followed by base change along `R → R'`
+(`Dualizing.restrictionBaseChangeIsoGeneral`). The inverse of this isomorphism is computed at the
+class of a complex of `A`-modules by the counit of derived extension of scalars.
 
 ## Main results
 
-* `Dualizing.restrictionBaseChangeIsoGeneral_inv_eq`: the inverse of the unwhiskered comparison
-  is the derived component of `RingTheory.TorIndependence.derivedBaseChangeComparison`.
+* `Dualizing.restrictionBaseChangeIsoGeneral_inv_eq`: the inverse is the derived component of
+  `RingTheory.TorIndependence.derivedBaseChangeComparison`.
 * `Dualizing.restrictionBaseChangeIsoGeneral_inv_app_q_obj_comp_counit`: the counit
   compatibility, at the class of an arbitrary cochain complex of `A`-modules.
 * `Dualizing.restrictionBaseChangeIsoGeneral_inv_app_q_obj`: the inverse at the class of `K`,

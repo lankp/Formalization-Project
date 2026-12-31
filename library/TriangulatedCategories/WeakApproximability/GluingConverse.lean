@@ -12,22 +12,30 @@ public import TriangulatedCategories.WeakApproximability.AisleLiftSetup
 public import TriangulatedCategories.WeakApproximability.LiftableClosure
 
 /-!
-# The reverse implication in Theorem 1.1
+# Gluing weak approximation data along a recollement
 
-Lemma 4.6 and Proposition 4.8 of Lank--Pauwels under Setup 4.4, and Theorem 1.1.  Starting with an
-approximation of `i^*F`, Proposition 4.8 lifts its first morphism to `D`.  After taking the cone,
-Lemma 3.4, shifted, approximates its `j^*`-component.  Remark 3.2(1) and Lemma 4.2 give the required
-aisle bound, and Remark 3.2(2) glues the two approximations.
+Let a recollement `D_Z → D → D_U` be given with the *standing setup* (`GluingSetup`,
+[LP26, Setup 4.4]): the normalized generator `G = G'[m] ⊕ j_!G_U` of `D`, the glued `t`-structure on
+`D`, and an integer `A` such that `(i^*G, D_Z^{≤0}, A)` and `(G_U, D_U^{≤0}, A)` are weak
+approximation data and `Hom(G, D^{≤-A}) = 0`.  Then `G`, the glued `t`-structure and `B = 3A` are
+weak approximation data on `D`; this is the reverse implication of [LP26, Theorem 1.1].  With
+`K = A + 1` let `P = ⟨G⟩^[-B,B] ∩ D^{≤K}`.
+
+An object `F` of `D^{≤0}` is approximated in two stages.  The first morphism of an approximation of
+`i^*F` in `D_Z` is lifted to a morphism `E ⟶ F` with `E ∈ P`.  The `j^*`-component of the cone of
+`E ⟶ F` is approximated in `D_U`, by iterated weak approximation.  The octahedral axiom glues the
+two approximations, and gives the bound for the aisle.
 
 ## Main results
 
-* `DCAG.WeakApproximability.GluingSetup.nonempty_pLift_shift_iStar_obj`: Lemma 4.6: under
-  Setup 4.4, morphisms from `(i^*G)[n]` to `i^*Y` admit `P`-lifts.
-* `DCAG.WeakApproximability.GluingSetup.liftableClass_closure`: Proposition 4.8: the closure
-  properties of the class of objects admitting `P`-lifts.
-* `DCAG.WeakApproximability.exists_weakApproximationData_of_setup`: Theorem 1.1, reverse
-  implication: under Setup 4.4, `G`, the glued `t`-structure and the bound `3A` are weak
-  approximation data on `D`.
+* `DCAG.WeakApproximability.GluingSetup.nonempty_pLift_shift_iStar_obj`: morphisms from `(i^*G)[n]`
+  to `i^*Y`, for `Y ∈ D^{≤K}` and `-A-1 ≤ n ≤ A`, admit `P`-lifts: they are the image under `i^*` of
+  morphisms `E ⟶ Y` with `E ∈ P`, up to an isomorphism of the source ([LP26, Lemma 4.6]).
+* `DCAG.WeakApproximability.GluingSetup.liftableClass_closure`: the class of the objects `E'` of
+  `D_Z` all of whose morphisms to `i^*Y`, `Y ∈ D^{≤K}`, admit `P`-lifts is closed under coproducts
+  and extensions, and contains `⟨i^*G⟩^[-A,A]` ([LP26, Proposition 4.8]).
+* `DCAG.WeakApproximability.exists_weakApproximationData_of_setup`: `G`, the glued `t`-structure and
+  the bound `3A` are weak approximation data on `D`.
 
 ## References
 
@@ -80,7 +88,7 @@ theorem hom_vanishing_approxU (S : GluingSetup DZ D DU) {Y : D}
   rw [S.dataU_A] at hY
   exact S.hom_eq_zero_of_le hY f
 
-/-- **Lemma 4.6** (`lem:onecell`).  Under Setup 4.4 (`setup:standing`), every morphism from
+/-- **Lemma 4.6** (`lem:onecell`).  In the standing setup (`GluingSetup`), every morphism from
 `(i^*G)[n]` to `i^*Y`, with `Y ∈ D^{≤K}` and `-A-1 ≤ n ≤ A`, admits a `P`-lift.
 
 Source statement: Assume \Cref{setup:standing}. Let $Y\in \mathcal{D}^{\leq K}$, $-A-1\leq n\leq A$,
@@ -109,7 +117,7 @@ theorem nonempty_pLift_shift_iStar_obj (S : GluingSetup DZ D DU)
     S.jShriek_approxU_G_mem_envelope_zero (fun hY f ↦ S.hom_vanishing_approxU hY f)
     hY' hn₁' hn₂' f'
 
-/-- **Proposition 4.8** (`prop:closure`).  Under Setup 4.4 (`setup:standing`), the class of the
+/-- **Proposition 4.8** (`prop:closure`).  In the standing setup (`GluingSetup`), the class of the
 objects `E'` of `D_Z` all of whose morphisms to `i^*Y`, `Y ∈ D^{≤K}`, admit `P`-lifts
 (`liftableClass`, the $\mathcal{C}$ of the source) is strictly full and closed under small
 coproducts and extensions, contains `(i^*G)[n]` for `-A-1 ≤ n ≤ A`, and satisfies
@@ -153,10 +161,10 @@ theorem liftableClass_closure (S : GluingSetup DZ D DU)
     envelope_le_coprod_shiftInterval_succ _ _ _,
     coprod_shiftInterval_le_liftableClass _ _ _ _ _ hPK hKshift hshift⟩
 
-/-- **Remark 4.9** (unlabelled).  Under Setup 4.4 (`setup:standing`), every morphism
-`f' : E' ⟶ i^*Y` with `E' ∈ ⟨i^*G⟩^[-A,A]` and `Y ∈ D^{≤K}` admits a `P`-lift: Proposition 4.8
-(`prop:closure`) lifts it with no approximability of `D` assumed, in place of the induction on the
-number of cones of [BNP23, Lemmas 5.4 and 5.5].
+/-- **Remark 4.9** (unlabelled).  In the standing setup (`GluingSetup`), every morphism
+`f' : E' ⟶ i^*Y` with `E' ∈ ⟨i^*G⟩^[-A,A]` and `Y ∈ D^{≤K}` admits a `P`-lift: `E'` lies in the
+class of objects whose morphisms admit `P`-lifts (`liftableClass_closure`).  No approximability of
+`D` is assumed, as it is for the induction on the number of cones in [BNP23, Lemmas 5.4 and 5.5].
 
 Source statement: \Cref{prop:closure} replaces the induction on the number of cones in
 \cite[Lemmas 5.4 and 5.5]{Burke/Neeman/Pauwels:2023}, which requires approximability. -/
@@ -170,10 +178,10 @@ theorem nonempty_pLift_of_envelope (S : GluingSetup DZ D DU)
   exact liftableClass_iff.mp (hlifts E' (henvelope E' hE')) hY f'
 
 /-- **Remark 5.1** (unlabelled), the stage on `D_Z` of the proof of Theorem 1.1
-(`thm:glueing_weak_approx`).  Under Setup 4.4, every `F ∈ D^{≤0}` admits a distinguished triangle
-`E ⟶ F ⟶ N ⟶ E⟦1⟧` with `E ∈ P = ⟨G⟩^[-B,B] ∩ D^{≤K}` and `i^*N ∈ D_Z^{≤-1}`: the approximation
-`E' ⟶ i^*F` given by the weak approximation data of `D_Z`, with `E'` only known to lie in
-`⟨i^*G⟩^[-A,A]`, is lifted by Proposition 4.8 (`nonempty_pLift_of_envelope`).
+(`thm:glueing_weak_approx`).  In the standing setup (`GluingSetup`), every `F ∈ D^{≤0}` admits a
+distinguished triangle `E ⟶ F ⟶ N ⟶ E⟦1⟧` with `E ∈ P = ⟨G⟩^[-B,B] ∩ D^{≤K}` and `i^*N ∈ D_Z^{≤-1}`:
+the approximation `E' ⟶ i^*F` given by the weak approximation data of `D_Z`, with `E'` only known to
+lie in `⟨i^*G⟩^[-A,A]`, is lifted by `nonempty_pLift_of_envelope`.
 
 Source statement: (On $\mathcal{D}_Z$) In \cite{Burke/Neeman/Pauwels:2023}, the approximation
 $E^\prime \to i^\ast X$ has $E^\prime \in \overline{\langle i^\ast G\rangle}^{[-A,A]}_A$ (see loc.\
@@ -210,14 +218,15 @@ theorem exists_firstApproximation (S : GluingSetup DZ D DU)
     (S.mem_P_iff.mp L.source_mem).2, hiN⟩
 
 /-- **Remark 5.1** (unlabelled), the octahedra of the last paragraph of the proof of Theorem 1.1
-(`thm:glueing_weak_approx`).  Under Setup 4.4, let `E₁ ⟶ F ⟶ N ⟶ E₁⟦1⟧` be distinguished with
-`E₁ ∈ ⟨G⟩^[-B,B]` and `i^*N ∈ D_Z^{≤-1}` (the stage on `D_Z`, `exists_firstApproximation`), and
-`V ⟶ j^*N ⟶ R ⟶ V⟦1⟧` distinguished with `V ∈ ⟨G_U⟩^[a,b]`, `-B ≤ a`, `b ≤ B`, and
-`R ∈ D_U^{≤-1}` (the stage on `D_U`, `exists_distTriang_envelope_le_neg_one_of_le`).  Complete
-`ψ = ε_N ∘ j_!(c) : j_!V ⟶ N` to a distinguished triangle `j_!V ⟶ N ⟶ D'' ⟶ j_!V⟦1⟧`.  Then
-`D'' ∈ D^{≤-1}` (Remark 3.2(1) and Lemma 4.2: `D''` is an extension of `i_*i^*N` by `j_!R`), and
-the cocone `E` of `ρ ∘ r : F ⟶ D''` lies in `⟨G⟩^[-B,B]` (Remark 3.2(2)), giving the approximating
-triangle `E ⟶ F ⟶ D'' ⟶ E⟦1⟧`.
+(`thm:glueing_weak_approx`).  In the standing setup (`GluingSetup`), let `E₁ ⟶ F ⟶ N ⟶ E₁⟦1⟧` be
+distinguished with `E₁ ∈ ⟨G⟩^[-B,B]` and `i^*N ∈ D_Z^{≤-1}` (the stage on `D_Z`,
+`exists_firstApproximation`), and `V ⟶ j^*N ⟶ R ⟶ V⟦1⟧` distinguished with `V ∈ ⟨G_U⟩^[a,b]`,
+`-B ≤ a`, `b ≤ B`, and `R ∈ D_U^{≤-1}` (the stage on `D_U`,
+`exists_distTriang_envelope_le_neg_one_of_le`).  Complete `ψ = ε_N ∘ j_!(c) : j_!V ⟶ N` to a
+distinguished triangle `j_!V ⟶ N ⟶ D'' ⟶ j_!V⟦1⟧`.  Then `D'' ∈ D^{≤-1}` (by the octahedral axiom
+`D''` is an extension of `i_*i^*N` by `j_!R`, and both lie in the glued aisle `D^{≤-1}`), and the
+cocone `E` of `ρ ∘ r : F ⟶ D''` lies in `⟨G⟩^[-B,B]` (it is an extension of `j_!V` by `E₁`), giving
+the approximating triangle `E ⟶ F ⟶ D'' ⟶ E⟦1⟧`.
 
 Source statement (Remark 5.1): (On $\mathcal{D}_U$) The octahedra are those in the last paragraph
 of the proof of \cite[Theorem 5.1]{Burke/Neeman/Pauwels:2023}. [...]
@@ -232,8 +241,8 @@ triangle with $E\in \overline{\langle G\rangle}^{[-3A,3A]}$ and $D^{\prime\prime
 \mathcal{D}^{\leq -1}$.
 
 The stage on `D_U` gives `V ∈ ⟨G_U⟩^[-A,2A+1]`, the case `a = -A`, `b = 2A + 1`: `2A + 1 ≤ 3A = B`,
-as `A` is a positive integer (`GluingSetup.A_pos`).  Then `j_!V ∈ ⟨G⟩^[a,b]` by Lemma 3.1(3), and
-`⟨G⟩^[a,b] ⊆ ⟨G⟩^[-B,B]` by Lemma 3.1(2). -/
+as `A` is a positive integer (`GluingSetup.A_pos`).  Then `j_!V ∈ ⟨G⟩^[a,b]`
+(`envelope_jShriek_obj`), and `⟨G⟩^[a,b] ⊆ ⟨G⟩^[-B,B]`. -/
 @[paper LP26 "5.1" "(octahedra)"]
 theorem exists_distTriang_of_stages (S : GluingSetup DZ D DU)
     [HasCoproducts.{v} D]
@@ -250,13 +259,13 @@ theorem exists_distTriang_of_stages (S : GluingSetup DZ D DU)
       envelope.{v} S.G (-S.B) S.B E ∧ S.tD.le (-1) D'' := by
   let p : S.R.jShriek.obj V ⟶ N := (S.R.jShriekAdj.homEquiv V N).symm c
   obtain ⟨C, k, l, hC⟩ := distinguished_cocone_triangle p
-  -- Remark 3.2(1) for `ψ = ε_N ∘ j_!(c)`: a triangle `j_!R ⟶ D'' ⟶ i_*i^*N ⟶ j_!R⟦1⟧`
+  -- the octahedral axiom for `ψ = ε_N ∘ j_!(c)`: a triangle `j_!R ⟶ D'' ⟶ i_*i^*N ⟶ j_!R⟦1⟧`
   have hp : S.R.jShriek.map c ≫ S.R.jShriekAdj.counit.app N = p :=
     (S.R.jShriekAdj.homEquiv_counit _ _ c).symm
   obtain ⟨u₀, v₀, hO, -⟩ := exists_distTriang_cones_comp (S.R.jShriek.map c)
     (S.R.jShriekAdj.counit.app N) _ _ _ _ k l (S.R.jShriek.map_distinguished _ hVR)
     (S.R.first_distinguished N) (by rw [hp]; exact hC)
-  -- both ends lie in `D^{≤ -1}` (Lemma 4.2), and aisles are closed under extensions
+  -- both ends lie in the glued aisle `D^{≤ -1}`, and aisles are closed under extensions
   have hCle : S.tD.le (-1) C := (S.tD.isLE₂ _ hO (-1)
     ⟨le_jShriek_obj_of_le S.R.iStar S.R.jShriek S.R.jStar S.tD S.tZ S.tU S.tD_glued
       S.R.jShriekAdj S.R.jShriekCompIStarIso (-1) hR⟩
@@ -290,8 +299,8 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
   [CategoryTheory.IsTriangulated DZ] [CategoryTheory.IsTriangulated D]
   [CategoryTheory.IsTriangulated DU]
 
-/-- The approximation triangle of the proof of Theorem 1.1, reverse implication: under Setup 4.4,
-every `F ∈ D^{≤0}` has a distinguished triangle `E ⟶ F ⟶ C ⟶ E⟦1⟧` with `E ∈ ⟨G⟩^[-B,B]` and
+/-- **The approximation triangles on `D`**: in the standing setup (`GluingSetup`), every
+`F ∈ D^{≤0}` has a distinguished triangle `E ⟶ F ⟶ C ⟶ E⟦1⟧` with `E ∈ ⟨G⟩^[-B,B]` and
 `C ∈ D^{≤-1}`, where `B = 3A`. -/
 theorem GluingSetup.exists_distTriang_envelope_le_neg_one (S : GluingSetup DZ D DU)
     [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] {F : D} (hF : S.tD.le 0 F) :
@@ -319,14 +328,14 @@ theorem GluingSetup.exists_distTriang_envelope_le_neg_one (S : GluingSetup DZ D 
       (by have := S.B_eq; lia) (by have := S.B_eq; lia) hV hR
   exact ⟨E', D'', f, r ≫ ρ, h, hE', hE'env, hCle⟩
 
-/-- **Theorem 1.1, reverse implication (the §4 assembly).**  Under Setup 4.4,
-the displayed normalized generator, glued `t`-structure, and bound `B = 3A`
-form weak approximation data on `D`.
+/-- **Weak approximation data on `D`** ([LP26, Theorem 1.1], the reverse implication).  In the
+standing setup (`GluingSetup`), the normalized generator `G = G'[m] ⊕ j_!G_U`, the glued
+`t`-structure and the bound `B = 3A` form weak approximation data on `D`.
 
-The approximation triangle is obtained in two stages (Remark 5.1): Proposition 4.8 lifts an
-approximation of `i^*F` (`exists_firstApproximation`); Lemma 3.4 approximates the
-`j^*`-component of its cone (`exists_distTriang_envelope_le_neg_one_of_le`); the octahedra of
-Remark 3.2 combine the two (`exists_distTriang_of_stages`). -/
+The approximation triangle of `F ∈ D^{≤0}` is obtained in two stages: an approximation of `i^*F` is
+lifted to `D` (`exists_firstApproximation`); the `j^*`-component of its cone is approximated in
+`D_U` (`exists_distTriang_envelope_le_neg_one_of_le`); two octahedra combine the two
+(`exists_distTriang_of_stages`). -/
 theorem exists_weakApproximationData_of_setup (S : GluingSetup DZ D DU)
     [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] :
     ∃ (W : WeakApproximationData.{v} D), W.t = S.tD ∧ W.G = S.G ∧ W.A = S.B := by
@@ -349,8 +358,8 @@ theorem exists_weakApproximationData_of_setup (S : GluingSetup DZ D DU)
     isWeakApproximationData.exists_triangle := ?_ }, rfl, rfl, rfl⟩
   exact fun F hF ↦ S.exists_distTriang_envelope_le_neg_one hF
 
-/-- The categorical consequence of Theorem 1.1: Setup 4.4 implies that `D`
-is weakly approximable (Definition 2.1, `def:weak_approx`). -/
+/-- If the standing setup (`GluingSetup`) is given for a recollement `D_Z → D → D_U`, then `D` is
+weakly approximable. -/
 theorem isWeaklyApproximable_of_setup (S : GluingSetup DZ D DU)
     [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] :
     IsWeaklyApproximable.{v} D := by

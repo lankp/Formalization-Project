@@ -29,7 +29,7 @@ $H_1(R \otimes_A Q) \cong I \otimes_A R \cong I / I^2$.
 
 * `DCAG.CompleteIntersection.kerShortComplex_f_whiskerRight_eq_zero`: `I ⊗[A] R → R` is
   zero.
-* `DCAG.CompleteIntersection.homologyOneToCotangent_bijective`.
+* `DCAG.CompleteIntersection.homologyOneToCotangent_bijective`: this map is bijective.
 * `DCAG.CompleteIntersection.homologyOneToCotangent_class`: the class of the cycle
   $1 \otimes (1 \otimes i \otimes 1)$ is sent to the class of `i`.
 

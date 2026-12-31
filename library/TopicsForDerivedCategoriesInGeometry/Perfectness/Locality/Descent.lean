@@ -17,27 +17,22 @@ public import SchemeTheory.Descent.FlatBaseChange
 public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 
 /-!
-# GL26 Lemma 3.7: pullback and faithfully flat descent of pseudo-coherence
+# Pullback and faithfully flat descent of pseudo-coherence and perfectness
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26):
+Let `f : Y ⟶ X` be a morphism of algebraic spaces and `E ∈ D(X)`.  If `E` is pseudo-coherent (resp.
+perfect), so is `Lf^*E`.  If moreover `E ∈ D_qc(X)` and `f` is flat, surjective and quasi-compact,
+then `E` is pseudo-coherent whenever `Lf^*E` is.  If moreover `X` and `Y` are Noetherian, then `E`
+is perfect whenever `Lf^*E` is ([GL26, Lemma 3.7]).
 
-* **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`): let `f : Y ⟶ X` be a
-  morphism of algebraic spaces and `E ∈ D(X)`.  If `E` is pseudo-coherent (resp. perfect), so is
-  `Lf^*E`.  If moreover `E ∈ D_qc(X)` and `f` is flat, surjective and quasi-compact, then `E` is
-  pseudo-coherent whenever `Lf^*E` is.  If moreover `X` and `Y` are Noetherian, then `E` is
-  perfect whenever `Lf^*E` is.
-
-The descent of perfectness for `X`, `Y` Noetherian is the last claim of Proposition 3.12
-(`prop:perfectness`), `Perfectness.perf_of_perf_pull_of_flat_surjective`.
+The last claim, descent of perfectness, is `Perfectness.perf_of_perf_pull_of_flat_surjective`, in
+another file.
 
 ## Main results
 
-What is proved here:
-
-* `perf_pull`: the first claim for perfect complexes, for every morphism `f` of algebraic spaces and
-  every `E ∈ D(X)` (Stacks 08H6).
-* `isPseudoCoherent_of_pull_of_flat_surjective`: the second claim, descent of pseudo-coherence
-  for `E ∈ D_qc(X)` and `f` flat, surjective and quasi-compact, as in GL26.
+* `perf_pull`: `Lf^*E` is perfect if `E` is, for every morphism `f` of algebraic spaces and
+  every `E ∈ D(X)`.
+* `isPseudoCoherent_of_pull_of_flat_surjective`: descent of pseudo-coherence
+  for `E ∈ D_qc(X)` and `f` flat, surjective and quasi-compact.
 * `isPseudoCoherent_of_isPseudoCoherent_pull_of_isNoetherianSpace`: its special case for `f` flat
   and surjective between Noetherian spaces; `isPseudoCoherent_iff_isPseudoCoherent_pull`: that case
   as an equivalence.
@@ -46,24 +41,17 @@ What is proved here:
 
 ### Formal statements
 
-* "Faithfully flat" is flat and surjective (`IsFlatHom f ∧ IsSurjective B S hS f.hom`, Stacks
-  03MK, 03ME), as in
-  `AlgebraicSpace/DerivedCategoriesOfSpaces/Conservative/Flat.lean`.  "Pseudo-coherent" is
-  `IsPseudoCoherent X` (AxiomMath's pseudo-coherence on the small étale ringed site, Stacks 08FT),
+* "Faithfully flat" is flat and surjective (`IsFlatHom f ∧ IsSurjective B S hS f.hom`).
+  "Pseudo-coherent" is `IsPseudoCoherent X` (pseudo-coherence on the small étale ringed site),
   "perfect" is `Perf X`.
-
-The proofs use AxiomMath's
-`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.isPseudoCoherentFrom_iff_forall_derivedPullback_of_isFpqcCovering`,
-`AlgebraicGeometry.Space.isFpqcCovering_of_isQuasiCompact_of_isFlat_of_isSurjective`,
-`AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`.
+* A flat surjective quasi-compact morphism is an fpqc covering, and pseudo-coherence is local for
+  such coverings
+  (`AlgebraicGeometry.Space.isPseudoCoherentFrom_iff_forall_derivedPullback_of_isFpqcCovering`).
 
 ## References
 
 * [GL26] Lemma 3.7.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 03MQ, 073B, 08FT, 08FU, 08H4, 08H6,
-  0DL1.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08H4, 08H6, 0DL1.
 -/
 
 public noncomputable section
@@ -92,7 +80,7 @@ theorem perf_pull {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS X}
 
 /-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), second claim: for
 `f : Y ⟶ X` flat, surjective and quasi-compact and `E ∈ D_qc(X)`, if `Lf^*E` is pseudo-coherent then
-so is `E`.  From Stacks 03MQ, 08FU (2) and 0DL1.
+so is `E`.  Such an `f` is an fpqc covering, and pseudo-coherence is local for these.
 
 Source statement: Let $f\colon Y \to X$ be a morphism of algebraic spaces and $E\in D(X)$. [...]
 Additionally, if $E\in D_{\operatorname{qc}}(X)$ and $f$ is flat, surjective and quasi-compact, then

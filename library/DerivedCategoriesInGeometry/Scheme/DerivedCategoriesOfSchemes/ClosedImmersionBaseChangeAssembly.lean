@@ -9,21 +9,25 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ClosedImmersionBaseChangeCounitChase
 
 /-!
-# The assembly of the open equality of Stacks 0E23
+# Base change along a closed immersion: reduction to the local rings
 
-`DCAG.Cohomology.ClosedImmersionBaseChange.DerivedStalkBaseChangeEqQKFlat` is the one statement
-Stacks 0E23 waits on, and this file carries out the diagram chase that reduces it, at one point
-and one complex, to an identity between the four local rings of the square alone.
+Let `i' : Z' ⟶ X'`, `g : Z' ⟶ Z`, `f : X' ⟶ X`, `i : Z ⟶ X` be a cartesian square of schemes with
+`i` a closed immersion.  That `Lf^*Ri_* ⟶ Ri'_*Lg^*` is an isomorphism for Tor independent `Z` and
+`X'` ([Stacks, Tag 0E23]) rests on an equality of morphisms in the derived category of
+`𝒪_{X',i'(w)}`-modules, `DCAG.Cohomology.ClosedImmersionBaseChange.DerivedStalkBaseChangeEqQAt`, for
+a point `w` of `Z'` and a complex `P` on `Z`: it identifies the derived stalk of the base change map
+with the comparison map of the local rings.  This file has the diagram chases that reduce it to the
+identity `DCAG.Cohomology.ClosedImmersionBaseChange.LocalBaseChangeIdentityAt` between the four
+local rings of the square.
 
 ## The chase
 
-Both sides of `DCAG.Cohomology.ClosedImmersionBaseChange.DerivedStalkBaseChangeEqQAt` factor
-through one and the same leading morphism, the stalk formula for `f` at `i' w` taken at `Ri_* K`.
-On the left that factorization takes nine rungs, in `lhsKeyChase` and `lhsChase`:
+Both sides of the equality factor through the same leading morphism, the stalk formula for `f` at
+`i' w` taken at `Ri_*K`.  On the left the factorization has nine steps, in `lhsKeyChase` and
+`lhsChaseMid`, `lhsChaseEm`, `lhsChaseUnit`:
 
 1. `AlgebraicGeometry.derivedStalk_transpose_comp_derivedStalkPushforward` at the transpose that
-defines the base change map, with the signature permutation `g' := g`, `f' := i'`, `f := i`, `g :=
-f`;
+   defines the base change map;
 2. the transposed morphism split into its four factors;
 3. `AlgebraicGeometry.derivedPullbackStalkIso_comp_comparison` for `g` at `w`;
 4. the naturality of that stalk formula at the derived counit of `Li^* ⊣ Ri_*`;
@@ -34,108 +38,40 @@ f`;
 8. `AlgebraicGeometry.derivedPullbackStalkIso_inv_comp_eqToHom_comp` along the diagonal;
 9. the naturality of the unit of the germ adjunction for `i'` at the stalk formula for `f`.
 
-On the right it takes two, in `rhsChase`: the naturality of the stalk formula for `f` at the
+On the right it has two, in `rhsChase`: the naturality of the stalk formula for `f` at the
 comparison of `Ri_*` with the degreewise pushforward, and
 `AlgebraicGeometry.derivedPullbackStalkIso_comp_comparison` for `f` at `i' w`.  `combine` joins
-the two normalizations.
+the two.
 
-What is left is `LocalBaseChangeIdentityAt`: no derived base change map, no adjoint transpose, no
-coherence of Tag 0D5S, no derived counit — only the unit and counit of the two germ adjunctions,
-the two merges of extensions of scalars, the transport along the diagonal, the comparisons of
-derived against degreewise extension of scalars, and `DerivedCategory.Q` of three degreewise
-maps.  It is the shape that
-`RingTheory.TorIndependence.derivedBaseChangeComparison_fst_app_eq_unit_comp_counit` is stated to
-meet.
+`LocalBaseChangeIdentityAt` contains only the unit and counit of the two germ adjunctions, the two
+merges of extensions of scalars, the transport along the diagonal, the comparisons of derived with
+degreewise extension of scalars, and `DerivedCategory.Q` of three degreewise maps.
+
+## Main definitions
+
+* `DCAG.Cohomology.ClosedImmersionBaseChange.LocalBaseChangeIdentityAt`: the identity between the
+  local rings.  `DCAG.Cohomology.ClosedImmersionBaseChange.localBaseChangeIdentityAt_holds` proves
+  it, and `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkBaseChangeEqQAt_of_local` deduces
+  the equality of derived stalks.
+
+## Main results
+
+* `DCAG.Cohomology.ClosedImmersionBaseChange.lhsKeyChaseGeom`: steps 2 to 8 for the square.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.rhsChaseGeom`: the right-hand side for the square.
 
 ## Implementation notes
 
-*What is and is not proved here.*  The nine rungs and the two, as chases at free objects of
-arbitrary categories, are proved, and so are the geometric normalizations of rungs 2 to 8
-(`DCAG.Cohomology.ClosedImmersionBaseChange.lhsKeyChaseGeom`) and of the right-hand side
-(`DCAG.Cohomology.ClosedImmersionBaseChange.rhsChaseGeom`).  `LocalBaseChangeIdentityAt` is
-stated, not proved: it is the one thing Stacks 0E23 still waits on.  Rung 1 and rung 9 are joined
-to those two in the module `ClosedImmersionBaseChangeLocalReduction`, which is where
-`DerivedStalkBaseChangeEqQAt` is reduced to `LocalBaseChangeIdentityAt`.
+`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback` is an `abbrev`, and the kernel
+unfolds it when it compares two forms of one composite.  Therefore:
 
-*The kernel wall, and how rung 2 and rung 8 are made to meet.*
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback` is a reducible `abbrev`, so a
-defeq the elaborator discharges with its transparency heuristics is re-derived by the kernel by
-unfolding, and `DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical` underneath it
-is `derivedPullbackCompIso` at a dozen large arguments.  Three consequences:
-
-* `(derivedPullbackCompIsoLeft …).hom.app N = … ≫ …` cannot be proved by `rfl`; it has to be
-  descended one level at a time, which is what `derivedPullbackCompIsoLeft_eq_trans`,
-  `derivedPullbackCompIsoLeft_hom_eq` and `derivedPullbackCompIsoLeft_hom_app` do, and in that
-  form it costs seconds instead of exhausting the kernel.
-* `congrArg (fun q => derivedPullback q) h` cannot be elaborated against a written-out expected
-  type either; `derivedPullback_diagonal_eq` therefore supplies the equation once, so that every
-  consumer presents the same term instead of a second proof.
-* The two spellings `derivedPullback (i' ≫ f).toLRSHom.toShHom` and
-  `derivedPullback (i'.toLRSHom.toShHom ≫ f.toLRSHom.toShHom)` — the first is what
-  `AlgebraicGeometry.derivedPullbackStalkIso_inv_comp_eqToHom_comp` is read at, the second what
-  `derivedPullbackCompIsoLeft` produces — are interchangeable at the level of the *equation*
-  (`derivedPullback_diagonal_eq_scheme`, seconds) and at the level of the two *objects*
-  (`derivedPullback_diagonal_obj_eq`), but **not** under `CategoryTheory.eqToIso _ |>.hom.app N`,
-  where the kernel runs out of fuel.  So neither rung carries the transport as a transport of
-  functors: both carry it as `CategoryTheory.eqToHom` of a free equation of the two *objects*,
-  rung 8 by its own statement and rung 2 by
-  `derivedPullbackCompIsoLeft_hom_app_eqToHom`, and a consumer hands both the same
-  `derivedPullback_diagonal_obj_eq`.  The two then meet on one and the same term and
-  `lhsKeyChase` needs no hypothesis between them.  The `CategoryTheory.eqToIso`-to-
-  `CategoryTheory.eqToHom` step itself has to be assembled by `Eq.trans` and `congrArg`: done by
-  `rw`, the motive it builds exhausts the kernel even with no spelling to convert.
-
-*What the geometric instances of the rungs are.*  Write `K` for `DerivedCategory.Q.obj P`, `N`
-for `(derivedPushforward i.toLRSHom.toShHom).obj K` and `M` for
-`(derivedPullback f.toLRSHom.toShHom).obj N`.  Then `lhsChase` is fed
-`R := (ModuleCat.restrictScalars (i'.stalkMap w).hom).mapDerivedCategory`, and the eleven
-hypotheses are: `h1`,
-`AlgebraicGeometry.derivedStalk_transposeSplit_comp_derivedStalkPushforward` for `i'` at `w`, with
-the transpose supplied by
-`DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_eq_split` and the further morphism by
-`AlgebraicGeometry.pullbackComparisonOnComplex` for `g`; `h2`, `splitHead` of
-`CategoryTheory.Functor.map_comp` for the derived stalk at `w`; `h3`,
-`AlgebraicGeometry.derivedPullbackStalkIso_comp_comparison` for `g` at `w` read backwards; `h4`,
-the naturality of `(AlgebraicGeometry.derivedPullbackStalkIso g w).hom` at the derived counit of
-`Li^* ⊣ Ri_*`; `h5`, `map_comp₂_symm` along `cancelHead` of
-`AlgebraicGeometry.extendScalars_map_derivedStalkPushforward_comp_counit_of_schemes` for `i` at
-`g w`; `h6` and `h7`, the two coherences of the module `ClosedImmersionBaseChangeCounitChase`
-at `(g, i)` and at `(i', f)`; `h8`, rung 8 at `sq.w` with
-`derivedPullback_diagonal_obj_eq sq N`; `h9`, `CategoryTheory.Adjunction.unit_naturality` of
-`AlgebraicGeometry.derivedStalkGermAdjunction` for `i'` at `w`, taken at the common leading
-factor `(AlgebraicGeometry.derivedPullbackStalkIso f (i' w)).hom.app N`.  `rhsChase` is fed the
-naturality of that same leading factor at the comparison of `Ri_*` with the degreewise
-pushforward, and `derivedPullbackStalkIso_comp_comparison` for `f` at `i' w` read backwards.
-Each of those eleven, and each of the two, is checked by the kernel on its own in seconds.
-
-*How the rungs are made to meet.*  The rungs spell the *implicit* objects of
-`CategoryTheory.Functor.map` and of `CategoryStruct.comp` differently — rung 1 declares the
-adjoint with source `(derivedPullback i'.toLRSHom.toShHom).obj M`, the component of
-`derivedPullbackCompIsoLeft` that rung 2 splits has source
-`(derivedPullback f.toLRSHom.toShHom ⋙ derivedPullback i'.toLRSHom.toShHom).obj N` — and those
-conversions are all cheap: the bare equation of objects, even under
-`(totalDerivedExtensionScalars _).functor.obj` and even as the type ascribed to a
-`CategoryTheory.Functor.map`, is checked in under a second.  Two things make the joints free
-rather than merely cheap, and both were found by bisecting with probe declarations that take the
-rungs as hypotheses and conclude `True`:
-
-* `AlgebraicGeometry.derivedStalk_transposeSplit_comp_derivedStalkPushforward` takes the factors
-  the transpose splits into rather than their composite, so the consumer never writes a copy of
-  the adjoint and `lhsKeyChaseGeom` abstracts over the one morphism whose spelling it does not
-  own, instantiating it by unification;
-* the transpose is read off
-  `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_eq_split` rather than off
-  `derivedBaseChangeMap_eq`.  This is the one that mattered.  The kernel cannot convert
-  `derivedBaseChangeMap_eq`'s `derivedPullbackCompIsoLeft` factor — as the module that owns the
-  definition elaborated it — into the same text elaborated anywhere else: a declaration whose
-  statement is that composite equated to *itself*, at abstract ringed spaces and an abstract
-  complex, is free when proved by `rfl` and over the budget when proved by
-  `(derivedBaseChangeMap_adjoint …).symm.trans (derivedBaseChangeMap_adjoint …)`, while the
-  composite's other two factors convert in seconds.  The split form carries that factor already
-  descended, and does convert.
-
-`lhsChaseMid`, `lhsChaseEm` and `lhsChaseUnit` split the accumulation of the remaining
-conversions into three declarations, each with its own heartbeats.
+* the isomorphism of a derived pullback along a composite is rewritten one step at a time, by
+  `derivedPullbackCompIsoLeft_eq_trans`, `derivedPullbackCompIsoLeft_hom_eq` and
+  `derivedPullbackCompIsoLeft_hom_app`;
+* the equality `i' ≫ f = g ≫ i` is transported on objects, by `CategoryTheory.eqToHom` of
+  `derivedPullback_diagonal_obj_eq`, in steps 2 and 8;
+* the transpose is read off `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_eq_split`, which
+  has the four factors separately;
+* the left-hand side is divided into `lhsChaseMid`, `lhsChaseEm` and `lhsChaseUnit`.
 
 ## References
 
@@ -177,8 +113,8 @@ theorem cancelHead {c₀ c₁ c₂ : C} (hm : c₀ ⟶ c₁) (iv : c₁ ⟶ c₀
     (hc : cf = iv ≫ t) (hi : hm ≫ iv = CategoryStruct.id c₀) : hm ≫ cf = t := by
   rw [hc, ← Category.assoc, hi, Category.id_comp]
 
-/-- **The two normalizations, joined.**  The left-hand side of the open equality and the first
-four factors of its right-hand side both factor through the stalk formula for `f` at `Ri_* K`;
+/-- **The two normalizations, joined.** The left-hand side of the equality of derived stalks and the
+first four factors of its right-hand side both factor through the stalk formula for `f` at `Ri_* K`;
 the remaining equality `h` is between the two tails. -/
 theorem combine {x y z₀ z₁ z₂ z₃ z₄ z₅ z₆ : A}
     (R1 : x ⟶ z₀) (R2 : z₀ ⟶ z₁) (R3a : z₁ ⟶ z₂) (R3b : z₂ ⟶ z₃)
@@ -191,9 +127,9 @@ theorem combine {x y z₀ z₁ z₂ z₃ z₄ z₅ z₆ : A}
   rw [hL, h, ← Category.assoc α, ← hR]
   simp
 
-/-- **The middle of the normalization of the left-hand side.**  The seven rungs that run from
-the inverse of the stalk formula for `i'` to the comparison of derived against degreewise
-extension of scalars along the germ map of `g`, with the derived base change map not mentioned.
+/-- **The middle of the normalization of the left-hand side.** The seven steps from the inverse of
+the stalk formula for `i'` to the comparison of derived against degreewise extension of scalars
+along the germ map of `g`, with the derived base change map not mentioned.
 
 `h2` splits the transposed map into its four factors; `h3` computes the tail against the stalk
 formula for `g`; `h4` moves the derived counit of `Li^* ⊣ Ri_*` past that formula; `h5` replaces
@@ -225,7 +161,7 @@ theorem lhsKeyChase {t₀ s₀ s₁ s₂ s₃ s₄ s₅ q₀ r₀ r₁ r₂ r₃
   slice_lhs 3 5 => rw [h8]
   simp
 
-/-- **The right-hand side of the open equality of Stacks 0E23, normalized.**  Read `R1` as the
+/-- **The right-hand side of the equality of derived stalks, normalized.**  Read `R1` as the
 derived pullback along `f` and the derived stalk at `i' w` of the comparison of `Ri_*` with the
 degreewise pushforward, `R2 ≫ R3a ≫ R3b` as the comparison tail that the stalk formula for `f`
 is characterized against, and `R4 ≫ R5 ≫ R6` as `DerivedCategory.Q` of the three degreewise
@@ -239,13 +175,12 @@ theorem rhsChase {a₀ aT c₀ c₁ c₂ c₃ c₇ c₈ : A}
   rw [g2, ← Category.assoc, g1]
   simp
 
-/-- **The left-hand side of the open equality, normalized through the unit — the middle step.**
-The first five rungs of `lhsChase`, with the factorization of restriction of scalars not yet
-composed on: `h1` moves the adjoint transpose out of the way and `key` is `lhsKeyChase`.
+/-- **The left-hand side of the equality of derived stalks, normalized through the unit: the middle
+step.** The adjoint transpose and the steps of `lhsKeyChase`, with the factorization of restriction
+of scalars not yet composed on: `h1` moves the adjoint transpose out of the way and `key` is
+`lhsKeyChase`.
 
-Split off from `lhsChase` so that the kernel checks the conversions of this step against those of
-`lhsChaseEm` and `lhsChaseUnit` in three separate declarations; see the implementation note on the
-kernel wall. -/
+`lhsChaseEm` and `lhsChaseUnit` are the next two steps. -/
 theorem lhsChaseMid (R : B ⥤ A) {a₀ a₁ a₂ : A} {t₀ s₀ s₅ q₀ r₄ : B}
     (BC : a₀ ⟶ a₁) (PCm : a₁ ⟶ a₂) (Φ : a₂ ⟶ R.obj s₅) (D₀ : s₅ ⟶ q₀)
     (U : a₀ ⟶ R.obj t₀) (ι : t₀ ⟶ s₀) (SVPC : s₀ ⟶ s₅) (Tα : t₀ ⟶ r₄) (tail : r₄ ⟶ q₀)
@@ -266,8 +201,8 @@ theorem lhsChaseEm (R : B ⥤ A) {a₀ a₁ a₂ aE : A} {t₀ s₅ q₀ r₄ : 
     BC ≫ (PCm ≫ Φ ≫ R.map D₀) ≫ Em = (U ≫ R.map Tα) ≫ R.map tail ≫ Em := by
   simpa using h =≫ Em
 
-/-- **The last rung of `lhsChase`.**  The unit of the germ adjunction for `i'` moved past the
-stalk formula for `f`, which is rung 9. -/
+/-- **The last step on the left-hand side.** The unit of the germ adjunction for `i'` moved past the
+stalk formula for `f`, which is step 9 of the introduction. -/
 theorem lhsChaseUnit (R : B ⥤ A) {a₀ aT aE : A} {t₀ q₀ r₄ : B}
     (Em : R.obj q₀ ⟶ aE) (U : a₀ ⟶ R.obj t₀) (Tα : t₀ ⟶ r₄) (tail : r₄ ⟶ q₀)
     (α : a₀ ⟶ aT) (U' : aT ⟶ R.obj r₄) (L : a₀ ⟶ aE)
@@ -355,7 +290,7 @@ local macro "germRestrict" sq:term:max w:term:max P:term:max : term =>
         (Scheme.Hom.stalkMap f (i' $w)).hom).hom (ComplexShape.up ℤ)).app (resCx i g $w $P))
 
 open DCAG.Cohomology.DerivedBaseChange in
-/-- The underived comparison of [Stacks, 065Z] at the stalks of `P`. -/
+/-- The underived comparison of the local rings at the stalks of `P`. -/
 local macro "underivedComparison" sq:term:max w:term:max P:term:max : term =>
   `((NatTrans.mapHomologicalComplex
       (derivedBaseChangeComparison (Scheme.Hom.stalkMap i (g $w)).hom
@@ -374,11 +309,8 @@ local macro "squareTransport" sq:term:max w:term:max P:term:max : term =>
 open AlgebraicGeometry DCAG.ClosedImmersion DCAG.Cohomology.DerivedBaseChange
   DCAG.ModuleSkyscraper in
 open DerivedCategory (Q) in
-/-- **The one local identity that Stacks 0E23 now waits on.**  Every ingredient of the open
-equality that mentions the geometry of the square away from the point `w` has been eliminated:
-the derived base change map of Stacks 08HY, its adjoint transpose, the two coherences of Tag
-0D5S, the transport along the diagonal of the square and the derived counit of `Li^* ⊣ Ri_*` are
-all gone.  What is left speaks only of the four local rings.
+/-- **The identity between the four local rings of the square** to which the equality of derived
+stalks `DerivedStalkBaseChangeEqQAt` is reduced.  It is proved in `localBaseChangeIdentityAt_holds`.
 
 On the left: the unit of the germ adjunction for `i'` at `w`, then restriction of scalars along
 the germ map of `i'` of — the merge of the extensions of scalars for `i'` and `f`, the transport
@@ -390,16 +322,13 @@ of scalars.
 On the right: the derived stalk at `f (i' w)` of the comparison of `Ri_*` with the degreewise
 pushforward, extended along the germ map of `f`, then the comparison of derived against
 degreewise extension of scalars, and then `DerivedCategory.Q` of three degreewise maps: the
-transport of the point, the bridge of
-`DCAG.DerivedRingIso.extendScalarsRestrictIso`, and the underived comparison of Stacks
-065Z.
+transport of the point, the isomorphism
+`DCAG.DerivedRingIso.extendScalarsRestrictIso`, and the underived base change map of the four local
+rings, `(M restricted) ⊗ B ⟶ (M ⊗ B') restricted` ([Stacks, Tag 065Z]).
 
-This is the shape that
-`RingTheory.TorIndependence.derivedBaseChangeComparison_fst_app_eq_unit_comp_counit` — and its
-uniform-universe corollary in `RingTheory.TorIndependence`,
-`derivedBaseChangeComparison_fst_app_eq_unit_comp_counit_extendScalarsComp` — is stated to
-meet: the underived comparison of Stacks 065Z is a unit, a merge and a counit, which is exactly
-what the left-hand side here is, read degreewise at each `P.X n`. -/
+By `RingTheory.TorIndependence.derivedBaseChangeComparison_fst_app_eq_unit_comp_counit` the
+underived base change map is a unit, a merge and a counit, as is the left-hand side at each `P.X n`.
+-/
 abbrev LocalBaseChangeIdentityAt (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (w : Z')
     (P : CochainComplex Z.Modules ℤ) : Prop :=
@@ -435,14 +364,14 @@ abbrev LocalBaseChangeIdentityAt (sq : IsPullback i' g f i)
 open DCAG.Cohomology.DerivedBaseChange DCAG.DerivedPullback.Composition
   DCAG.DerivedStalkAssemblyChase in
 /-- **The middle of the normalization of the left-hand side, at the geometry of the square.**
-`DCAG.DerivedStalkAssemblyChase.lhsKeyChase` at the seven rungs of the implementation
-notes: `h2` splits the transposed map into its four factors, `h3` is the stalk formula for `g` at
-`w` read backwards, `h4` carries it past the derived counit of `Li^* ⊣ Ri_*`, `h5` replaces that
-counit by the counit of the germ adjunction for `i`, `h6` and `h7` are the two coherences of Tag
-0D5S, and `h8` transports along the diagonal of the square.
+`DCAG.DerivedStalkAssemblyChase.lhsKeyChase` at steps 2 to 8 of the introduction: `h2` splits the
+transposed map into its four factors, `h3` is the stalk formula for `g` at `w` read backwards, `h4`
+carries it past the derived counit of `Li^* ⊣ Ri_*`, `h5` replaces that counit by the counit of the
+germ adjunction for `i`, `h6` and `h7` are the compatibilities of the stalk formula with composites,
+and `h8` transports along the diagonal of the square.
 
 The adjoint of the base change map is written with its source ascribed to
-`(derivedPullback i'.toLRSHom.toShHom).obj M`, the spelling rung 1 declares it at. -/
+`(derivedPullback i'.toLRSHom.toShHom).obj M`, as in step 1. -/
 theorem lhsKeyChaseGeom (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (w : Z') (P : CochainComplex Z.Modules ℤ)
     {V : (AlgebraicGeometry.derivedStalkFunctor w).obj
@@ -526,11 +455,11 @@ theorem lhsKeyChaseGeom (sq : IsPullback i' g f i)
   exact lhsKeyChase _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h2 h3 h4 h5 h6 h7 h8
 
 open DCAG.Cohomology.DerivedBaseChange DCAG.DerivedStalkAssemblyChase in
-/-- **The right-hand side of the open equality of Stacks 0E23, normalized.**
+/-- **The right-hand side of the equality of derived stalks, normalized, for the square.**
 `DCAG.DerivedStalkAssemblyChase.rhsChase` at the naturality of the stalk formula for `f` at
 `i' w` along the comparison of `Ri_*` with the degreewise pushforward, and at that stalk formula's
-characterizing equation read backwards.  The leading morphism is the one `lhsChaseGeom`
-produces. -/
+characterizing equation read backwards.  The leading morphism is that of
+`lhsKeyChaseGeom`. -/
 theorem rhsChaseGeom
     [AlgebraicGeometry.IsClosedImmersion i] (w : Z') (P : CochainComplex Z.Modules ℤ) :
         (derivedPullback f.toLRSHom.toShHom ⋙

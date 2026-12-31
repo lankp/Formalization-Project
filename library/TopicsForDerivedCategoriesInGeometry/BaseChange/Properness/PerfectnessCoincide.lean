@@ -11,7 +11,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.Properness.PreservesPerfect
 
 /-!
-# GL26 Proposition 6.2: relatively perfect implies relatively quasi-perfect and bounded
+# Relatively perfect complexes are relatively quasi-perfect and bounded
 
 Guisado Villalgordo–Lank (GL26), §6 (`sec:properness`), **Proposition 6.2**
 (`prop:stacky_all_coincide`): let `f : Y ⟶ X` be a proper morphism of Noetherian algebraic spaces
@@ -25,12 +25,12 @@ is `f`-perfect.  Both parts are proved in
 ## Main results
 
 * `isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect`: **`f`-perfect ⇒
-  `f`-quasi-perfect, and then `E` is bounded** (`E ∈ D^b_coh(Y)`), from Proposition 3.12, (3) ⇒ (1)
-  (`Perfectness.perf_of_tensorPointBounded`) through Lemma 5.7: `E ∈ D^-_coh(Y)` is
-  pseudo-coherent (Stacks 08IK), and an `f`-perfect object lies in `D^b_qc(Y)`
-  (Remark 4.2 (1)).
+  `f`-quasi-perfect, and then `E` is bounded** (`E ∈ D^b_coh(Y)`): `E ∈ D^-_coh(Y)` is
+  pseudo-coherent, a pseudo-coherent `f`-perfect complex is `f`-quasi-perfect
+  (`isQuasiPerfect_of_isRelativelyPerfect`), and an `f`-perfect object is bounded, as one sees with
+  `A = 𝒪_X` in the definition.
 * `isPseudoCoherent_of_dminusCoh`: on a Noetherian space every object of `D^-_coh` is
-  pseudo-coherent (Stacks 08IK).
+  pseudo-coherent ([Stacks, Tag 08IK]).
 
 ## Implementation notes
 
@@ -38,8 +38,7 @@ is `f`-perfect.  Both parts are proved in
 
 **`f`-quasi-perfect ⇒ `f`-perfect** is proved in
 `library/TopicsForDerivedCategoriesInGeometry/BaseChange/Properness/Converse.lean`:
-the last claim (`isRelativelyPerfect_of_isQuasiPerfect`), from Theorem 5.18
-(`thm:adjoint_dqc_for_f-quasi-perfect`), Lemma 5.10 and Lemma 6.1, and its special case
+the last claim (`isRelativelyPerfect_of_isQuasiPerfect`) and its special case
 `isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh`; the first part is
 `isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`.
 
@@ -78,10 +77,10 @@ theorem isPseudoCoherent_of_dminusCoh
     ⟨hE.1, fun i ↦
       { toIsQuasicoherentOnSite := (hE.2 i).1, toIsCoherentOnSite := (hE.2 i).2 }⟩
 
-/-- **Proposition 6.2** (`prop:stacky_all_coincide`), **forward implication and boundedness**, from
-Proposition 3.12, (3) ⇒ (1): for a proper morphism `f : Y ⟶ X` of Noetherian algebraic spaces and an
+/-- **Proposition 6.2** (`prop:stacky_all_coincide`), **forward implication and boundedness**: for a
+proper morphism `f : Y ⟶ X` of Noetherian algebraic spaces and an
 `f`-perfect `E ∈ D^-_coh(Y)`, `E` is `f`-quasi-perfect and has bounded cohomology
-(`E ∈ D^b_coh(Y)`). The proof uses Lemma 5.7, Remark 4.2 (1) and Stacks 08IK. -/
+(`E ∈ D^b_coh(Y)`). -/
 theorem isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hX : IsNoetherianSpace X)
     (hY : IsNoetherianSpace Y) (hf : IsProperHom f) {E : D B S hS Y} (hE : DminusCoh Y E)

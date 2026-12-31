@@ -114,7 +114,7 @@ private lemma hasProjectiveDimensionLT_right_of_exact (n : ℕ) :
 
 end Abelian
 
-/-! ### Stacks 00O7 -/
+/-! ### Finite free resolutions over a regular local ring -/
 
 open CategoryTheory Limits IsLocalRing in
 private theorem exists_leftResolution_free_finite_aux1

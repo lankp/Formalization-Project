@@ -19,10 +19,10 @@ public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeFiniteFree
 # Compact objects of `D_QCoh(𝒪_X)` are perfect
 
 Let `X` be a quasi-compact and quasi-separated scheme.  A compact object of `D_QCoh(𝒪_X)` is
-perfect, which is one half of [Stacks, Tag 09M1].  Restriction to an affine open preserves compact
-objects, a compact object of `D(R)` is perfect ([Stacks, Tag 07LT]), and perfectness is local.  This
-makes the compact generators of the objects supported on a closed subset perfect, as in [Stacks, Tag
-0A9A].
+perfect, and conversely ([Stacks, Tag 09M1]); this file has the first half.  Restriction to an
+affine open preserves compact objects, a compact object of `D(R)` is perfect ([Stacks, Tag 07LT]),
+and perfectness is local.  So the compact generators of the objects supported on a closed subset are
+perfect ([Stacks, Tag 0A9A]).
 
 ## Main results
 
@@ -205,8 +205,8 @@ theorem isPerfect_of_isCompactObject_spec (R : CommRingCat.{u})
       ((derivedTildeCompι R).app M).symm ≪≫ ι.mapIso eM)
     (RingedSpace.isPerfect_Q_obj_of_isStrictlyPerfect hsp)
 
-/-- **A compact object of `D_QCoh(𝒪_X)` is perfect**, for `X` quasi-compact and quasi-separated: one
-half of [Stacks, Tag 09M1]. -/
+/-- **A compact object of `D_QCoh(𝒪_X)` is perfect**, for `X` quasi-compact and quasi-separated
+([Stacks, Tag 09M1], one direction). -/
 theorem isPerfect_of_isCompactObject (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X]
     (K : DCAG.Duality.quasiCoherentDerivedCategory X) (hK : IsCompactObject.{u} K) :
     RingedSpace.IsPerfect (X := X.toRingedSpace) K.obj := by

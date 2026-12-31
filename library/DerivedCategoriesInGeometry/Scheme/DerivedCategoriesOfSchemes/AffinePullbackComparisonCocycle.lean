@@ -20,10 +20,10 @@ public import SchemeTheory.Schemes.QuasiCoherent.AffineTildeComposition
 /-!
 # The composition cocycle of the affine comparison square
 
-For a ring map `g : R ⟶ S` let `c_g : L(Spec g)^*M̃ ⟶ (M ⊗ᴸ_R S)~` be the comparison of
-[Stacks, Tag 08DW], for `M ∈ D(R)`.  For a second ring map `h : S ⟶ T` the pullback of `c_g` along
+For a ring map `g : R ⟶ S` let `c_g : L(Spec g)^*M̃ ⟶ (M ⊗ᴸ_R S)~` be the affine comparison
+([Stacks, Tag 08DW]), for `M ∈ D(R)`.  For a second ring map `h : S ⟶ T` the pullback of `c_g` along
 `Spec h`, followed by `c_h` and the isomorphism `(M ⊗ᴸ_R S) ⊗ᴸ_S T ≅ M ⊗ᴸ_R T`, is the isomorphism
-`L(Spec h)^*L(Spec g)^* ≅ L(Spec (g ≫ h))^*` of [Stacks, Tag 0D5S] followed by `c_{g ≫ h}`.
+`L(Spec h)^*L(Spec g)^* ≅ L(Spec (g ≫ h))^*` ([Stacks, Tag 0D5S]) followed by `c_{g ≫ h}`.
 
 ## Main definitions
 
@@ -111,7 +111,7 @@ private theorem extendScalarsTildeComparison_app (P : CochainComplex (ModuleCat.
 /-- The affine comparison square at a complex: the comparison for `g`, followed by the comparisons
 of derived extension of scalars and of derived sheafification with the degreewise functors, is the
 pullback of the comparison for sheafification, followed by that for the pullback and by the
-isomorphism `g^*P̃ ≅ (P ⊗_R S)~` of [Stacks, Tag 01I9]. -/
+isomorphism `g^*P̃ ≅ (P ⊗_R S)~` ([Stacks, Tag 01I9]). -/
 private theorem affinePullbackComparison_hom_app_comp (P : CochainComplex (ModuleCat.{u} R) ℤ) :
     (affinePullbackComparison R S g).hom.app (DerivedCategory.Q.obj P) ≫
         (tilde.functor S).mapDerivedCategory.map
@@ -149,8 +149,8 @@ private theorem derivedExtensionScalarsComp_hom_app_comp_comparison
   rw [PseudoCoherence.derivedExtensionScalarsComp_hom]
   exact PseudoCoherence.derivedExtensionScalarsCompHom_fac.{u, u} g.hom h.hom P
 
-/-- The component of degree `n` of the isomorphism `g^*P̃ ≅ (P ⊗_R S)~` for a complex `P` is the
-isomorphism of [Stacks, Tag 01I9] for the module `Pₙ`. -/
+/-- The component of degree `n` of the isomorphism `g^*P̃ ≅ (P ⊗_R S)~` for a complex `P` is that
+isomorphism for the module `Pₙ`. -/
 theorem tildePullbackComplexIso_hom_app_f (P : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
     ((tildePullbackComplexIso R S g).hom.app P).f n = (pullbackTildeIso R S g).hom.app (P.X n) := by
   simp only [tildePullbackComplexIso, HomologicalComplex.comp_f, Iso.trans_hom, Iso.symm_hom,
@@ -205,7 +205,7 @@ private theorem mapHomologicalComplex_comparison_cocycle (hp : p = p₁₂) (μ 
 
 end Generic
 
-/-- The isomorphism of [Stacks, Tag 01I9] for complexes is compatible with composition of ring
+/-- The isomorphism `g^*P̃ ≅ (P ⊗_R S)~` for complexes `P` is compatible with composition of ring
 maps. -/
 private theorem tildePullbackComplexIso_comp (P : CochainComplex (ModuleCat.{u} R) ℤ)
     (E : ((Scheme.Modules.pullback (Spec.map h ≫ Spec.map g)).mapHomologicalComplex
@@ -271,7 +271,7 @@ def derivedTildeComparison (R : CommRingCat.{u}) (P : CochainComplex (ModuleCat.
       DerivedCategory.Q.obj (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) :=
   (tilde.functor R).mapDerivedCategoryFactors.hom.app P
 
-/-- The comparison `L(Spec g)^*M̃ ⟶ (M ⊗ᴸ_R S)~` of [Stacks, Tag 08DW] for `M ∈ D(R)`. -/
+/-- The comparison `L(Spec g)^*M̃ ⟶ (M ⊗ᴸ_R S)~` for `M ∈ D(R)` ([Stacks, Tag 08DW]). -/
 def affinePullbackComparisonApp {R S : CommRingCat.{u}} (g : R ⟶ S)
     (M : DerivedCategory (ModuleCat.{u} R)) :
     (schemeDerivedPullback (Spec.map g)).obj ((tilde.functor R).mapDerivedCategory.obj M) ⟶
@@ -279,7 +279,7 @@ def affinePullbackComparisonApp {R S : CommRingCat.{u}} (g : R ⟶ S)
         ((totalDerivedExtensionScalars.{u, u, u} g.hom).functor.obj M) :=
   (affinePullbackComparison R S g).hom.app M
 
-/-- The morphism `L(Spec h)^*L(Spec g)^*X ⟶ L(Spec (g ≫ h))^*X` of [Stacks, Tag 0D5S]. -/
+/-- The morphism `L(Spec h)^*L(Spec g)^*X ⟶ L(Spec (g ≫ h))^*X` ([Stacks, Tag 0D5S]). -/
 def specDerivedPullbackCompApp {R S T : CommRingCat.{u}} (g : R ⟶ S) (h : S ⟶ T)
     (X : DerivedCategory (Spec R).Modules) :
     (schemeDerivedPullback (Spec.map h)).obj ((schemeDerivedPullback (Spec.map g)).obj X) ⟶
@@ -294,7 +294,7 @@ def derivedExtendScalarsCompApp {R S T : CommRingCat.{u}} (g : R ⟶ S) (h : S �
       (totalDerivedExtensionScalars.{u, u, u} (g ≫ h).hom).functor.obj M :=
   (PseudoCoherence.derivedExtensionScalarsComp.{u, u} g.hom h.hom).hom.app M
 
-/-- The morphism `(Spec g)^*P̃ ⟶ (P ⊗_R S)~` of [Stacks, Tag 01I9] for a complex `P`. -/
+/-- The morphism `(Spec g)^*P̃ ⟶ (P ⊗_R S)~` for a complex `P` ([Stacks, Tag 01I9]). -/
 def tildePullbackComparison {R S : CommRingCat.{u}} (g : R ⟶ S)
     (P : CochainComplex (ModuleCat.{u} R) ℤ) :
     ((Scheme.Modules.pullback (Spec.map g)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -537,11 +537,10 @@ private theorem affinePullbackComparisonApp_cocycle_right_naturality
   rw [affinePullbackComparisonApp_naturality,
     ← reassoc_of% specDerivedPullbackCompApp_naturality]
 
-/-- **The composition cocycle of the affine comparison square** of [Stacks, Tag 08DW]. For ring maps
-`g : R ⟶ S` and `h : S ⟶ T` and `M ∈ D(R)`, the comparison for `g` pulled back along `Spec h`,
-followed by the comparison for `h` and the composition isomorphism of derived extension of
-scalars, is the composition isomorphism of [Stacks, Tag 0D5S] followed by the comparison for
-`g ≫ h`. -/
+/-- **The composition cocycle of the affine comparison** `L(Spec g)^*M̃ ⟶ (M ⊗ᴸ_R S)~`. For ring
+maps `g : R ⟶ S` and `h : S ⟶ T` and `M ∈ D(R)`, the comparison for `g` pulled back along `Spec h`,
+followed by the comparison for `h` and the composition isomorphism of derived extension of scalars,
+is the composition isomorphism of derived pullback followed by the comparison for `g ≫ h`. -/
 theorem affinePullbackComparisonApp_cocycle (M : DerivedCategory (ModuleCat.{u} R)) :
     (schemeDerivedPullback (Spec.map h)).map (affinePullbackComparisonApp g M) ≫
         affinePullbackComparisonApp h

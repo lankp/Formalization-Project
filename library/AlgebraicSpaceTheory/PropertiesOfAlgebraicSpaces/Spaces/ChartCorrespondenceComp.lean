@@ -17,8 +17,8 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 Let $f : X → Y$ and $g : Y → Z$ be morphisms of algebraic spaces over $S$. This file composes a
 $g$-map from $R$ to $Q$ with an $f$-map from $Q$ to $P$, for sheaves of sets $P$, $Q$, $R$ on the
 small étale sites of $X$, $Y$, $Z$. A chart diagram over $f ≫ g$ need not factor through a chart of
-$Y$. So the composite is defined through the bijection of Tag 03G4 between $f$-maps and
-homomorphisms $Q → f_*P$.
+$Y$. So the composite is defined through the bijection
+`AlgebraicGeometry.Space.fmapDirectImageEquiv` between $f$-maps and homomorphisms $Q → f_*P$.
 
 ## Main definitions
 
@@ -61,9 +61,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### A homomorphism into the direct image, transported to the spaces-étale site -/
 
-/-- The homomorphism on the spaces-étale site of $Y$ that corresponds to a homomorphism `ψ : Q ⟶
-f_*P` of sheaves of sets on the small étale site of $Y$ under the equivalence of Tag 03G1, with
-values in right Kan extensions. -/
+/-- The homomorphism on the spaces-étale site of $Y$ that corresponds to a homomorphism
+`ψ : Q ⟶ f_*P` of sheaves of sets on the small étale site of $Y$ under the equivalence of the
+sheaves on the small étale and on the spaces-étale site, with values in right Kan extensions. -/
 noncomputable def ranSpacesHom (f : X ⟶ Y)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -170,9 +170,10 @@ noncomputable def fmapRanComp (f : X ⟶ Y) (g : Y ⟶ Z)
         (spacesBaseChangePushforwardCompTypeU B S hS f g).hom.app
           ((smallEtaleComparisonRan B S hS X).obj P))
 
-/-- The composite of a $g$-map and an $f$-map: the $(f ≫ g)$-map that corresponds, by Tag 03G4, to
-the composite $R → g_*Q → g_*f_*P → (f ≫ g)_*P$, where the last arrow is the comparison of Tag 03G2
-(3). -/
+/-- The composite of a $g$-map and an $f$-map: the $(f ≫ g)$-map that corresponds, under
+`AlgebraicGeometry.Space.fmapDirectImageEquiv`, to the composite $R → g_*Q → g_*f_*P → (f ≫ g)_*P$,
+where the last arrow is the comparison of the direct image of a composite with the composite of the
+direct images. -/
 noncomputable def FMap.comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -301,7 +302,7 @@ theorem ranProj_fmapRanComp (f : X ⟶ Y) (g : Y ⟶ Z)
   rw [fmapDirectImageEquiv_comp_ranIso, ranProj_fmapRanApp B S hS g Q R ξ W j s]
   exact ranProj_fmapRanApp B S hS f P Q η j.right.unop k _
 
-/-! ### The composite and the bijection of Tag 03G4 -/
+/-! ### The composite and the bijection with homomorphisms into the direct image -/
 
 /-- The homomorphism $g_*Q → g_*f_*P → (f ≫ g)_*P$, in terms of right Kan extensions. -/
 theorem ranSpacesHom_comp_formula (f : X ⟶ Y) (g : Y ⟶ Z)
@@ -329,7 +330,7 @@ theorem ranSpacesHom_comp_formula (f : X ⟶ Y) (g : Y ⟶ Z)
       ((smallEtaleComparisonRanIso B S hS X).hom.app P)).symm
 
 /-- The homomorphism of the composite of a $g$-map and an $f$-map is the composite $R → g_*Q →
-g_*f_*P → (f ≫ g)_*P$ of their homomorphisms and the comparison of Tag 03G2 (3). -/
+g_*f_*P → (f ≫ g)_*P$ of their homomorphisms and the comparison of direct images. -/
 theorem fmapDirectImageEquiv_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -375,7 +376,7 @@ theorem FMap.comp_eq_ranFmap (f : X ⟶ Y) (g : Y ⟶ Z)
         (fmapRanComp B S hS f g P Q R ξ η)).symm)
 
 /-- The composite is the only $(f ≫ g)$-map whose homomorphism is the composite of the two
-homomorphisms and the comparison of Tag 03G2 (3). -/
+homomorphisms and the comparison $g_*f_*P → (f ≫ g)_*P$. -/
 theorem FMap.comp_unique (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))

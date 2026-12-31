@@ -20,15 +20,14 @@ canonical map
 in `D(Mod(O))`, natural in both complexes, which is an isomorphism as soon as either complex
 is K-flat. It is defined by choosing a K-flat resolution `p : P ⟶ K` and composing the
 inverse of `P ⊗^L_O L ≅ K ⊗^L_O L` with the comparison `P ⊗^L_O L ≅ Tot(P ⊗_O L)` and with
-`Tot(p ⊗ 1_L)`. This is the map of Stacks 0FPH.
+`Tot(p ⊗ 1_L)` ([Stacks, Tag 0FPH]).
 
-The content of this file is that the result does not depend on the chosen resolution, in the
-strong form that it is *natural*: the defining property
+The result does not depend on the chosen resolution. The equation
 
-`(p ⊗^L 1) ≫ toTensor = comparison ≫ Tot(a ⊗ 1)`
+`(a ⊗^L 1) ≫ toTensor = comparison ≫ Tot(a ⊗ 1)`
 
-holds not only for the chosen resolution but for an arbitrary map `a : A ⟶ K` out of a K-flat
-complex `A`. That is `toTensor_comp_of_kFlat`, and everything else follows from it.
+holds for every map `a : A ⟶ K` from a K-flat complex `A` (`toTensor_comp_of_kFlat`), and the
+naturality follows from it.
 
 ## Main definitions
 
@@ -51,9 +50,9 @@ the quasi-isomorphisms of the homotopy category completes the cospan `A → K �
 square with a quasi-isomorphism `W ⟶ A`; replacing `W` by a K-flat resolution of it makes the
 upper-left corner K-flat as well. Both sides of the asserted equation, precomposed with the
 isomorphism that this quasi-isomorphism induces, then reduce to the comparison at that corner
-followed by the same map of total tensor complexes — the two maps of complexes being only
-homotopic, which is enough because the total tensor product with a fixed complex factors
-through the homotopy category (Stacks 06YM).
+followed by the same map of total tensor complexes. The two maps of complexes are only homotopic,
+which is enough because the total tensor product with a fixed complex factors through the homotopy
+category.
 
 Naturality is then formal: precomposing with the isomorphism induced by the chosen resolution
 of the source, both sides of the naturality square reduce to `toTensor_comp_of_kFlat` applied
@@ -277,18 +276,17 @@ private theorem isIso_toTensor_of_quasiIso
   rw [toTensor]
   infer_instance
 
-/-- The canonical map is an isomorphism when the right factor is K-flat: the only
-non-invertible ingredient of its definition is the total tensor of the resolution
-augmentation, and Stacks 06YP makes that a quasi-isomorphism. -/
+/-- The canonical map is an isomorphism when the right factor `L` is K-flat: then `Tot(- ⊗_O L)`
+preserves quasi-isomorphisms, in particular the resolution of `K`. -/
 theorem isIso_toTensor_of_kFlat_right
     (K L : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
     (hL : IsKFlat X.O L) : IsIso (toTensor X K L) :=
   isIso_toTensor_of_quasiIso X K L
     (IsKFlat.quasiIso_tensorComplex_map_app X.O L hL (kFlatResMap X K) (quasiIso_kFlatResMap X K))
 
-/-- The canonical map is an isomorphism when the left factor is K-flat: the resolution
-augmentation is then a quasi-isomorphism of K-flat complexes, and Stacks 06YT makes its total
-tensor with an arbitrary complex a quasi-isomorphism. -/
+/-- The canonical map is an isomorphism when the left factor is K-flat: the resolution of `K` is
+then a quasi-isomorphism of K-flat complexes, and its total tensor product with an arbitrary complex
+is a quasi-isomorphism. -/
 theorem isIso_toTensor_of_kFlat_left
     (K L : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
     (hK : IsKFlat X.O K) : IsIso (toTensor X K L) :=

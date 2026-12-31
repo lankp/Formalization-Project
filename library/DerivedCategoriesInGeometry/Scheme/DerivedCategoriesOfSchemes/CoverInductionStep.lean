@@ -16,8 +16,8 @@ Let `F`, `P`, `G` be triangulated functors, `τ : F ⟶ P ⋙ G` a natural trans
 the shifts and `ψ : P(T) ⟶ T'` a morphism of triangles.  The morphisms `F(Tᵢ) ⟶ G(P(Tᵢ)) ⟶ G(T'ᵢ)`
 form a morphism of triangles `F(T) ⟶ G(T')`.  When `T` and `T'` are distinguished, the first of them
 is invertible if the other two are.  When the middle vertices are biproducts and `ψ` is diagonal
-there, the second is invertible if it is so on each summand.  In the proof of [Stacks, Tag 0DJ9]
-`F = Rf_* ⋙ Lg^*`, `P = L(g')^*` and `G = Rf'_*`.
+there, the second is invertible if it is so on each summand.  For the derived base change map
+([Stacks, Tag 0DJ9]) `F = Rf_* ⋙ Lg^*`, `P = L(g')^*` and `G = Rf'_*`.
 
 ## Main definitions
 

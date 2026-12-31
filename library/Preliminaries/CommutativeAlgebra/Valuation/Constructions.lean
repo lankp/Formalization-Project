@@ -91,9 +91,8 @@ private theorem mem_or_inv_mem_compResidueSubring_of_mem (A' : ValuationSubring 
   have heq : (⟨x⁻¹, hxinv ▸ b.property⟩ : A') = b := Subtype.ext hxinv
   exact mem_compResidueSubring.mpr ⟨hxinv ▸ b.property, by rw [heq, hres]; exact hmem⟩
 
-/-- `C` satisfies the valuation criterion of tag 052K: for every `x : L`, either `x ∈ C` or
-`x⁻¹ ∈ C`. Via `ValuationSubring.ofSubring` this says exactly that `C` is a valuation ring with
-fraction field `L`. -/
+/-- For every `x : L`, either `x ∈ C` or `x⁻¹ ∈ C`. Via `ValuationSubring.ofSubring` this says
+exactly that `C` is a valuation ring with fraction field `L`. -/
 @[stacks 088Z]
 theorem mem_or_inv_mem_compResidueSubring (A' : ValuationSubring L)
     (A : ValuationSubring (IsLocalRing.ResidueField A')) (x : L) :

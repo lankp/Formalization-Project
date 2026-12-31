@@ -40,8 +40,9 @@ section Depth
 
 variable {R : Type*} [CommRing R] (I : Ideal R)
 
-/-- The depth of a product is at least the minimum of the depths: the first inequality of
-Stacks 00LX for the split short exact sequence `0 → M → M × N → N → 0`. -/
+/-- The depth of a product is at least the minimum of the depths.  In a short exact sequence the
+depth of the middle term is at least the minimum of the depths of the ends ([Stacks, Tag 00LX]);
+this is the case of `0 → M → M × N → N → 0`. -/
 private theorem min_depth_le_depth_prod [IsNoetherianRing R] (M N : Type*) [AddCommGroup M]
     [Module R M] [Module.Finite R M] [AddCommGroup N] [Module R N] [Module.Finite R N] :
     min (Module.depth R I M) (Module.depth R I N) ≤ Module.depth R I (M × N) :=
@@ -87,7 +88,8 @@ private theorem coe_depth_eq_ringKrullDim :
 
 include hR in
 /-- Over a local Cohen–Macaulay ring, a nonzero finite module has depth at most that of the
-ring: `depth_𝔪(M) ≤ dim Supp(M) ≤ dim R = depth_𝔪(R)` by Stacks 00LK. -/
+ring: `depth_𝔪(M) ≤ dim Supp(M) ≤ dim R = depth_𝔪(R)`, the first inequality by
+`Module.depth_le_supportDim`. -/
 private theorem depth_le_depth_ring [Module.Finite R M] [Nontrivial M] :
     Module.depth R (maximalIdeal R) M ≤ Module.depth R (maximalIdeal R) R :=
   WithBot.coe_le_coe.mp <|

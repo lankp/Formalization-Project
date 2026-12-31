@@ -22,62 +22,46 @@ public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 Let `O` be a sheaf of commutative rings on a site `(C, J)` with sheafification.
 `library/Preliminaries/ModulesOnSites/Sheaf/Monoidal.lean` puts a symmetric monoidal structure
 on `SheafOfModules (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)` by
-localizing the monoidal structure of presheaves of modules along sheafification; its tensor
-product is pinned down only up to the isomorphism `DCAG.SheafOfModules.tensorObjIso` with the
-tensor product sheaf `DCAG.SheafOfModules.Tensor.sheafTensor` of Tag 05NA, and its constraints
-are given by no formula. `library/Preliminaries/SheavesOfModules/Divisors/TensorPower.lean`, on the
-other
-hand, writes down the unit, associativity and symmetry constraints
-`DCAG.SheafOfModules.Invertible.tensorProduct…` of `DCAG.SheafOfModules.Tensor.sheafTensor`
-explicitly. This file proves that those explicit maps *are* a symmetric monoidal structure,
-namely the localized one transported along `tensorObjIso`.
+localizing the monoidal structure of presheaves of modules along sheafification. Its tensor
+product is isomorphic to the tensor product sheaf `DCAG.SheafOfModules.Tensor.sheafTensor`, by
+`DCAG.SheafOfModules.tensorObjIso`, and its constraints are given by no formula.
+`library/Preliminaries/SheavesOfModules/Divisors/TensorPower.lean` has explicit unit, associativity
+and symmetry constraints `DCAG.SheafOfModules.Invertible.tensorProduct…` of
+`DCAG.SheafOfModules.Tensor.sheafTensor`. This file proves that these are a symmetric monoidal
+structure, the localized one transported along `tensorObjIso`.
 
-The point of doing so is that the coherence laws asserted by Tag 01CU for the multiplication of
-tensor powers are stated in terms of those fixed constraints, while the construction of the
-multiplication is an induction which is only manageable inside a monoidal category — for
-instance it uses the pentagon and the hexagon, and the `monoidal` normalisation tactic. Without
-this file the two would not be about the same maps.
+This gives the pentagon and the hexagon for the explicit constraints, on which the multiplication of
+tensor powers of an invertible sheaf and its coherence laws rest.
 
 ## Main definitions
 
 * `DCAG.SheafOfModules.sheafTensorStruct`: the `MonoidalCategoryStruct` whose tensor product
-  is `DCAG.SheafOfModules.Tensor.sheafTensor` and whose constraints are the fixed ones.
+  is `DCAG.SheafOfModules.Tensor.sheafTensor` and whose constraints are the explicit ones.
 * `DCAG.SheafOfModules.sheafTensorMonoidal`: that struct is a monoidal category.
-* `DCAG.SheafOfModules.sheafTensorSymmetric`: it is symmetric, with braiding the fixed
+* `DCAG.SheafOfModules.sheafTensorSymmetric`: it is symmetric, with braiding the explicit
   symmetry constraint `Invertible.tensorProductBraiding`.
 
 ## Implementation notes
 
-The axioms are not checked by hand. `Monoidal.induced` transports them from the localized
-structure across `tensorObjIso`; what has to be checked is only that `tensorObjIso` carries each
-fixed constraint to the localized one, which is `tensorObjIso_associativity`,
-`tensorObjIso_leftUnitor`, `tensorObjIso_rightUnitor` and `tensorObjIso_braiding`. Each of those
-is the corresponding comparison of `TensorSheafCoherence` (`associator_eq_tensorSheafAssociator`,
-`leftUnitor_hom_eq`, `rightUnitor_hom_eq`, `braiding_hom_eq`), whose constraints are built with
-Mathlib's sheafification or with the counit of `Tensor.sheafificationAdjunction`, read against the
-fixed constraints, which are built with the sealed sheafification
-`Invertible.structureSheafification` and the counit of `Tensor.sheafificationForgetAdjunction`;
-`tensorSheafAssociator_eq_tensorProductAssociator` and its companions make that translation.
+`Monoidal.induced` transports the axioms from the localized structure across `tensorObjIso`. It is
+left to check that `tensorObjIso` carries each explicit constraint to the localized one:
+`tensorObjIso_associativity`, `tensorObjIso_leftUnitor`, `tensorObjIso_rightUnitor` and
+`tensorObjIso_braiding`. These come from the comparisons `associator_eq_tensorSheafAssociator`,
+`leftUnitor_hom_eq`, `rightUnitor_hom_eq` and `braiding_hom_eq` of `TensorSheafCoherence`, whose
+constraints are built with Mathlib's sheafification;
+`tensorSheafAssociator_eq_tensorProductAssociator` and its companions pass to
+`Invertible.structureSheafification`, with which the explicit constraints are built.
 
-That translation writes the canonical map `M ⊗ N ⟶ M ⊗_O N` as `toSheafTensor` rather than as
-the unit of `Invertible.structureSheafificationAdjunction`, through which
-`Invertible.tensorProductAssociator` is defined. The two are the same morphism, but the target of
-`toSheafTensor` is spelled with `Tensor.sheafTensor`, built on `PresheafOfModules.tensorObj`, and
-that of the unit with Mathlib's monoidal structure on presheaves of modules. With the unit, an
-object such as `(M ⊗_O N) ⊗_O P` is spelled with Mathlib's tensor product at both levels of
-nesting, and Lean matches it against the `Tensor.sheafTensor` spelling at several times the cost
-of a mismatch at one level, which is all that the statements with `toSheafTensor` involve.
-`map_unit_whiskerRight_comp_tensorProductAssociator_hom` keeps the unit spelling for its users.
+The canonical map `M ⊗ N ⟶ M ⊗_O N` is written `toSheafTensor` and not as the unit of
+`Invertible.structureSheafificationAdjunction`, although the two are the same morphism. The target
+of the first is written with `Tensor.sheafTensor`, that of the second with Mathlib's monoidal
+structure on presheaves of modules, and Lean compares the two slowly on iterated tensor products.
 
-`sheafTensorStruct` and `sheafTensorMonoidal` are `@[instance_reducible]` but are deliberately
-*not* instances, for the same reason `monoidalCategory` is not: the tensor product of sheaves of
-modules is not globally the sheafification of a presheaf tensor product, and clients which want
-this one say so with `attribute [local instance]`.
+`sheafTensorStruct` and `sheafTensorMonoidal` are `@[instance_reducible]` but not instances, like
+`monoidalCategory`: a file that needs them says so with `attribute [local instance]`.
 
-`sheafifyMonoidal` and `sheafifyBraided` record that sheafification is a monoidal, indeed
-braided, functor for `monoidalCategory`. They are the
-`DCAG.SheafOfModules.TensorSheafification.structureSheaf` analogues of
-`SheafOfModules.sheafification_monoidal`, which is stated for the `ringSheafOf` spelling.
+`sheafifyMonoidal` and `sheafifyBraided` say that sheafification is a monoidal and braided functor
+for `monoidalCategory`.
 
 ## References
 

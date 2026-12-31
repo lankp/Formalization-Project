@@ -34,6 +34,10 @@ of `D(𝒪_X)` is perfect. This is the family of perfect objects of Stacks 0DNE.
 
 * `AlgebraicGeometry.Space.isPerfect_derivedTensorProductFunctor_obj_obj`: the derived tensor
   product of two perfect objects is perfect (Stacks 09JB).
+
+## References
+
+* [Stacks Project, Tag 0DNE](https://stacks.math.columbia.edu/tag/0DNE)
 -/
 
 @[expose] public noncomputable section

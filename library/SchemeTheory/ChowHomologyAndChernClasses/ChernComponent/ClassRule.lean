@@ -22,15 +22,9 @@ public import SchemeTheory.Divisors.Chow.Vocabulary.PrincipalCycle
 public import SchemeTheory.Divisors.Chow.GysinConstruction.ZeroScheme
 
 /-!
-# The first Chern class component rule of an invertible module
+# The pullback of an invertible module along a morphism of schemes
 
-Let `X` be a scheme locally of finite type over the base scheme `S` of chapter 42 of the Stacks
-Project and let `L` be an invertible `𝒪_X`-module. A *component rule* for `L` assigns to every
-integral closed subscheme `W ⊆ X` of delta-dimension `k + 1` a value for the first Chern class of
-`L|_W` capped with the fundamental cycle of `W`: a `k`-cycle for
-`DCAG.Chow.FirstChernComponentCycleRule C p k`, and a class in `A_k(W)` for
-`DCAG.Chow.FirstChernComponentClassRule C p k`. We construct both rules from `L`, and with them
-the first Chern class cap product and the Gysin homomorphism of `L`.
+The pullback of an invertible module along a morphism of schemes is invertible.
 
 ## Main results
 
@@ -39,10 +33,7 @@ the first Chern class cap product and the Gysin homomorphism of `L`.
 
 ## References
 
-* [Stacks Project, Tag 02SO](https://stacks.math.columbia.edu/tag/02SO)
-* [Stacks Project, Tag 02SJ](https://stacks.math.columbia.edu/tag/02SJ)
 * [Stacks Project, Tag 0B8L](https://stacks.math.columbia.edu/tag/0B8L)
-* [Stacks Project, Tag 02T8](https://stacks.math.columbia.edu/tag/02T8)
 -/
 
 @[expose] public noncomputable section

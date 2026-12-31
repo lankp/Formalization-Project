@@ -31,13 +31,11 @@ Let `X` be a locally Noetherian scheme and let `M` be a coherent `𝒪_X`-module
 `M_x` is a free `𝒪_{X,x}`-module, then `M` is isomorphic to a finite free module after
 restriction to some open neighbourhood of `x`. Coherence enters twice: through finite type, which
 makes the stalk a finite module and hence free of some finite rank `r`, and through finite
-presentation, which is the hypothesis of [Stacks, Tag 0B8J] spreading a basis of the stalk out to
-a neighbourhood.
+presentation, by which a basis of the stalk spreads out to a neighbourhood
+(`DCAG.SheafOfModules.exists_iso_free_over_of_stalk_iso_free`, [Stacks, Tag 0B8J]).
 
-Quantifying over the point turns the statement into finite local freeness: a coherent module all
-of whose stalks are free is finite locally free. This is the implication (2) ⟹ (4) of
-[Stacks, Tag 05P2] in the presence of coherence, and the hypothesis is pointwise, so no global
-rank or constancy input is needed.
+So a coherent module all of whose stalks are free is finite locally free ([Stacks, Tag 05P2],
+(2) implies (4)).
 
 ## Main results
 

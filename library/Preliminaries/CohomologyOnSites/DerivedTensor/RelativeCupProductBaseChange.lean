@@ -25,101 +25,32 @@ Consider a commutative square of ringed topoi
                 g
 ```
 
-and let `K`, `L` be arbitrary objects of `D(𝒪_C)`.  [Stacks, Tag 0H9A] asserts that the relative
-cup product of [Stacks, Tag 0B6C] is compatible with the square, in the sense that the diagram
+and objects `K`, `L` of `D(𝒪_C)`. The relative cup product `Rf_*K ⊗^L Rf_*L ⟶ Rf_*(K ⊗^L L)` is
+compatible with the square: the diagram
 
 ```
-Lg^*(Rf_*K ⊗^L_{𝒪_D} Rf_*L) ----------→ Lg^*(Rf_*(K ⊗^L_{𝒪_C} L))
-            ‖ (Tag 07A4 for g)                      | (Tag 07A7)
-            v                                       v
-Lg^*Rf_*K ⊗^L_{𝒪_{D'}} Lg^*Rf_*L        R(f')_*L(g')^*(K ⊗^L_{𝒪_C} L)
-            | (Tag 07A7 in both factors)            ‖ R(f')_* of Tag 07A4 for g'
-            v                                       v
-R(f')_*L(g')^*K ⊗^L_{𝒪_{D'}} R(f')_*L(g')^*L --→ R(f')_*(L(g')^*K ⊗^L_{𝒪_{C'}} L(g')^*L)
+Lg^*(Rf_*K ⊗^L Rf_*L) --------------→ Lg^*(Rf_*(K ⊗^L L))
+            |                                 |
+            v                                 v
+Lg^*Rf_*K ⊗^L Lg^*Rf_*L               R(f')_*L(g')^*(K ⊗^L L)
+            |                                 |
+            v                                 v
+R(f')_*L(g')^*K ⊗^L R(f')_*L(g')^*L --→ R(f')_*(L(g')^*K ⊗^L L(g')^*L)
 ```
 
-commutes in `D(𝒪_{D'})`.  The two horizontal arrows are the relative cup product of
-[Stacks, Tag 0B6C], for `f` on top (pulled back along `g`) and for `f'` on the bottom; the
-vertical arrows are the base change map of [Stacks, Tag 07A7] and the comparison of
-[Stacks, Tag 07A4].
+commutes. Its vertical maps are the comparisons of a derived pullback with the derived tensor
+product and the base change maps `Lg^*Rf_* ⟶ R(f')_*L(g')^*`. This file proves the statement for a
+square of adjoint functors with bifunctors at its corners.
 
 ## Main results
 
-* `adjunctionCupProduct_baseChange_square` — the statement over abstract adjunctions: a square of
-  categories whose two horizontal functors have right adjoints and whose two composites are
-  identified with one functor, with a bifunctor at each of the four corners and a comparison
-  along each of the four functors.  No sheaf, complex or derived category enters.
-
-**[Stacks, Tag 0H9A]** itself is
-`DCAG.Cohomology.RelativeCupProductOnRingedTopoi.relativeCupProduct_baseChange_square` of
-the module `RelativeCupProductBaseChangeOfToposHom` in the directory
-`DCAG.CategoryTheory.Sites.Cohomology.DerivedTensor`:
-that lemma instantiated at the derived tensor products of [Stacks, Tag 06YU], the comparisons of
-[Stacks, Tag 07A4] and the base change map of [Stacks, Tag 07A7].
+* `adjunctionCupProduct_baseChange_square`: the statement.
 
 ## Implementation notes
 
-*The statement is an equality of two composites.*  The source draws a commutative diagram, and
-that is what is stated: the composite down the left and along the bottom equals the composite
-along the top and down the right, as a single equation between two morphisms of `D(𝒪_{D'})`.  It
-is **not** the existence of a mediating comparison, and it is not an isomorphism statement.  All
-four morphisms `f`, `f'`, `g`, `g'` of the square occur in it, and the commutativity `h` of the
-square is used -- it is what identifies the two iterated derived pullbacks around the square, and
-hence what lets the base change map of [Stacks, Tag 07A7] be written down at all.
-
-*How the square's two `@{=}` edges are handled.*  The source marks the left edge of its diagram,
-`Lg^*(A ⊗^L B) = Lg^*A ⊗^L Lg^*B`, and the right edge,
-`R(f')_*L(g')^*(K ⊗^L L) = R(f')_*(L(g')^*K ⊗^L L(g')^*L)`, with equality signs.  Neither is an
-equality of objects here: each is the forward map of the bifunctorial isomorphism of
-[Stacks, Tag 07A4], `DCAG.Sheaves.DerivedPullback.derivedPullbackTensorIso`, for `g` and for
-`g'` respectively.  They therefore appear in the statement as honest arrows, placed exactly where
-the source draws its `@{=}` edges, and nothing is absorbed into a transport.  This is the
-opposite choice from the one `relativeCupProduct_comp` of
-`library/Preliminaries/CohomologyOnSites/DerivedTensor/RelativeCupProductCoherence.lean` had
-to make for the composite-adjunction step of [Stacks, Tag 0FPN]: there the source's `@{=}` edge
-is an identification of *functors* (`R(f' ∘ f)_* = Rf'_*Rf_*`), realized first as a literal
-composite and then transported along `derivedPushforwardCompIso` in
-`relativeCupProduct_comp_pushforwardCompIso`, whereas here both `@{=}` edges are maps between
-objects of one category that this development already has, so they can simply be written down.
-There is no composite morphism of ringed topoi in the statement and so no analogue of that
-choice arises for the functors: `Lg^*`, `L(g')^*`, `Rf_*` and `R(f')_*` all appear as themselves.
-
-*The one hypothesis of the abstract lemma beyond the source.*  The source's proof is
-"Omitted."  The two iterated derived pullbacks around the square, `L(f')^* ∘ Lg^*` and
-`L(g')^* ∘ Lf^*`, are not equal functors here: each is identified with the derived pullback along
-the common composite by [Stacks, Tag 0D6D], and the resulting isomorphism `c` is an isomorphism
-rather than an identity.  So the verification must know that the four comparisons of
-[Stacks, Tag 07A4] around the square match up across it, which is
-`DCAG.AffineProjectionFormula.TensorComparisonCompatible`, the hypothesis `hsq` of
-`adjunctionCupProduct_baseChange_square`.  For a commutative square of morphisms of ringed topoi
-it is discharged by
-`DCAG.Sheaves.DerivedPullback.OfToposHom.tensorComparisonCompatible_derivedPullbackTensorIso`,
-which is how `relativeCupProduct_baseChange_square` obtains [Stacks, Tag 0H9A] with no hypothesis
-beyond the commutativity of the square.  Everything else -- the whole adjunction calculus that
-"we omit the verification" refers to -- is proved here.
-
-*Nothing is assumed about `K` and `L`.*  They are arbitrary objects of the unbounded derived
-category `D(𝒪_C)`: no boundedness, finiteness, perfectness or quasi-coherence.
-
-*Why the abstract layer.*  The statement is an equality between composites of six functors, four
-of which (`Lg^*`, `L(g')^*`, `Rf_*`, `R(f')_*`) are reducible abbreviations over total derived
-functors.  Rewriting inside such a goal builds a proof term the kernel cannot check in its
-budget.  Proving the identity once with the functors, adjunctions and bifunctors as variables
-makes the geometric statement a single application, which is the factorization
-`DCAG.CategoryTheory.BaseChange` and `DCAG.AffineProjectionFormula` already perform for the
-base change map and for Equation 21.50.0.1.  The abstract layer of
-`RelativeCupProductCoherence.lean` is reused rather than rebuilt: `adjunctionCupProduct_transpose`
-gives the adjunct of the cup product, and the two bifunctor manipulations are
-`CategoryTheory.bifunctor_comparison_naturality` and `CategoryTheory.bifunctor_map_comp_both` of
-`library/Preliminaries/Categories/BifunctorProdMap.lean`.
-
-*What is and is not definitional.*  The mathematical content is not: the square is not `rfl`, and
-the proof of the abstract lemma genuinely consumes `hsq` -- deleting the one rewrite by it leaves
-exactly that equation as the open goal, so the hypothesis is neither decoration nor more than is
-needed.  What *is* definitional is only the passage from the abstract lemma to the geometric one,
-`relativeCupProduct_baseChange_square`, which is a single application of the abstract one with no
-transport and no bridging lemma.  That is the same arrangement as
-`derivedBaseChangeMap_projectionFormulaMap_square`.
+The composites `L(f')^* ∘ Lg^*` and `L(g')^* ∘ Lf^*` are isomorphic, not equal. The hypothesis
+`DCAG.AffineProjectionFormula.TensorComparisonCompatible` says that the four comparisons with the
+tensor products are compatible with this isomorphism.
 
 ## References
 
@@ -159,12 +90,12 @@ variable {S : Type*} {T : Type*} {S' : Type*} {T' : Type*}
   (αf : A ⋙ Lf ⟶ Lf.prod Lf ⋙ B) (αf' : A' ⋙ Lf' ⟶ Lf'.prod Lf' ⋙ B')
   (αg : A ⋙ Lg ⟶ Lg.prod Lg ⋙ A') (αg' : B ⋙ Lg' ⟶ Lg'.prod Lg' ⋙ B')
 
-/-- **[Stacks, Tag 0H9A] over abstract adjunctions.**  For a square of categories in which the
-two horizontal functors `Lf`, `Lf'` have right adjoints and the two composites around the square
-are identified with one functor, and for a bifunctor at each of the four corners with a
-comparison along each of the four functors, the cup product `adjunctionCupProduct` of the two
-adjunctions is compatible with the base change map `DCAG.CategoryTheory.BaseChange.map`: the
-square
+/-- **The relative cup product is compatible with base change, for adjoint functors**
+([Stacks, Tag 0H9A]). For a square of categories in which the two horizontal functors `Lf`, `Lf'`
+have right adjoints and the two composites around the square are identified with one functor, and
+for a bifunctor at each of the four corners with a comparison along each of the four functors, the
+cup product `adjunctionCupProduct` of the two adjunctions is compatible with the base change map
+`DCAG.CategoryTheory.BaseChange.map`: the square
 
 ```
 Lg(A(Rf G, Rf H)) --------Lg(cup for f)-------→ Lg(Rf(B(G, H)))

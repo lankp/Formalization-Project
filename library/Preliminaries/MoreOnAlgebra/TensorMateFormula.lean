@@ -14,8 +14,8 @@ public import Preliminaries.MoreOnAlgebra.TensorMate
 
 Let `F : D(R) ⥤ D(A)` be a model of derived extension of scalars along `R → A` and
 `μ : F X ⊗ᴸ_A F Y ⟶ F (X ⊗ᴸ_R Y)` its lax monoidal structure map,
-`Dualizing.derivedTensorBaseChange`. It is expressed by coevaluation and the base-change map of
-[stacks 0E1X].
+`Dualizing.derivedTensorBaseChange`. It is expressed by coevaluation and the base-change map
+`F (RHom_R(Y, W)) ⟶ RHom_A(F Y, F W)` of derived Hom.
 
 ## Main results
 
@@ -27,7 +27,7 @@ Let `F : D(R) ⥤ D(A)` be a model of derived extension of scalars along `R → 
 * `DCAG.DerivedHom.DerivedHomAdjunction.laxTensorOfHomMate_eq`: the closed formula for the
   lax tensor comparison itself.
 * `Dualizing.derivedTensorBaseChange_eq`: the closed formula for the lax monoidal structure map of
-  derived base change in terms of coevaluation and the morphism of Stacks 0E1X.
+  derived base change in terms of coevaluation and the base-change map of derived Hom.
 
 ## References
 
@@ -56,8 +56,8 @@ variable {R : Type uR} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{v} R)]
   (a : F ⊣ G)
   (m : d.hom ⟶ F.op.prod F ⋙ d'.hom ⋙ G)
 
-/-- The coevaluation `X ⟶ RHom(Y, X ⊗ᴸ Y)` of Stacks 0A63, followed by the internal Hom out of
-`Y` applied to a morphism `ψ : X ⊗ᴸ Y ⟶ W`, is the adjoint transpose of `ψ`. -/
+/-- The coevaluation `X ⟶ RHom(Y, X ⊗ᴸ Y)`, followed by the internal Hom out of `Y` applied to a
+morphism `ψ : X ⊗ᴸ Y ⟶ W`, is the adjoint transpose of `ψ`. -/
 theorem tensorHomUnit_comp_hom_map (X Y W : DerivedCategory (ModuleCat.{v} R))
     (ψ : d.tensor.obj (X, Y) ⟶ W) :
     d.tensorHomUnit X Y ≫ d.hom.map ((𝟙 (Opposite.op Y), ψ) :
@@ -136,10 +136,9 @@ variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
   [F.IsLeftDerivedFunctor comparison
     (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} R) (ComplexShape.up ℤ))]
 
-/-- The lax monoidal structure map `Dualizing.derivedTensorBaseChange` of derived base change is
-the adjoint transpose over `A` of `F` applied to the coevaluation `X ⟶ RHom_R(Y, X ⊗ᴸ_R Y)` of
-Stacks 0A63, followed by the derived-Hom base-change morphism of Stacks 0E1X at
-`(Y, X ⊗ᴸ_R Y)`. -/
+/-- The lax monoidal structure map `Dualizing.derivedTensorBaseChange` of derived base change is the
+adjoint transpose over `A` of `F` applied to the coevaluation `X ⟶ RHom_R(Y, X ⊗ᴸ_R Y)`, followed by
+the base-change morphism `F (RHom_R(Y, X ⊗ᴸ_R Y)) ⟶ RHom_A(F Y, F (X ⊗ᴸ_R Y))`. -/
 theorem derivedTensorBaseChange_eq
     (X Y : DerivedCategory (ModuleCat.{max uR uA uM} R)) :
     derivedTensorBaseChange.{uR, uA, uM} f F comparison X Y =

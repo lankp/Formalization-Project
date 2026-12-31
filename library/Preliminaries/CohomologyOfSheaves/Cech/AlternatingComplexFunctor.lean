@@ -16,13 +16,13 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # The alternating Čech complex as a functor, and the total alternating Čech complex
 
-Let `X` be a topological space and let `U : I → Opens X` be a family of open subsets. A
-morphism of abelian presheaves on `X` acts on Čech cochains by applying it to every section,
-and this action preserves the alternating condition, so the alternating Čech complex of
-Stacks 01FH is a functor of the coefficient presheaf. Extending that functor by zero from `ℕ`
-to `ℤ` and applying it degreewise to a complex of abelian presheaves gives a double complex,
-the *alternating Čech bicomplex*, whose total complex is the complex `Tot(Č_alt(U, F^•))` that
-the unbounded Čech theory of Stacks 08C0 and 08C1 compares with global sections.
+Let `X` be a topological space and let `U : I → Opens X` be a family of open subsets. A morphism of
+abelian presheaves on `X` acts on Čech cochains by applying it to every section, and this action
+preserves the alternating condition, so the alternating Čech complex of
+`DCAG.Cech.alternatingCechComplex` is a functor of the coefficient presheaf. Extending that functor
+by zero from `ℕ` to `ℤ` and applying it degreewise to a complex of abelian presheaves gives a double
+complex, the *alternating Čech bicomplex*, with total complex `Tot(Č_alt(U, F^•))`. The global
+sections of `F^•` map to it by `DCAG.Cech.globalSectionsToAlternatingCech`.
 
 ## Main definitions
 
@@ -127,8 +127,8 @@ lemma alternatingCechMap_f (a : F ⟶ G) (p : ℕ) :
 
 end Functoriality
 
-/-- **Stacks 01FH**, functorially in the coefficient presheaf: the alternating Čech complex of
-a family of opens, as a functor of the abelian presheaf of coefficients. -/
+/-- **The alternating Čech complex as a functor** of the coefficient presheaf: the alternating Čech
+complex of a family of opens, as a functor of the abelian presheaf of coefficients. -/
 @[simps obj]
 noncomputable def alternatingCechComplexFunctor :
     ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{w}) ⥤ CochainComplex AddCommGrpCat.{max v w} ℕ where

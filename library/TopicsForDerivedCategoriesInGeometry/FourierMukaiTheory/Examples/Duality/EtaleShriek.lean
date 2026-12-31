@@ -19,13 +19,12 @@ public import TopicsForDerivedCategoriesInGeometry.Duality.EtaleShriekNatural
 /-!
 # The upper shriek functor of an étale morphism: the identity
 
-The hypotheses of [GL26b, Lemma 3.2] hold for the identity of the space of an affine, locally
-Noetherian scheme.
+The identity of the space of an affine, locally Noetherian scheme is a separated étale morphism of
+Noetherian spaces, so `f^! ≅ Lf^*` for it ([GL26b, Lemma 3.2]).
 
 ## Main results
 
-* `DCAG.Examples.nonempty_upperShriek_iso_pullQc_of_isEtale_nonVacuity`: non-vacuity of
-  [GL26b, Lemma 3.2] (`lem:upper_shriek_equals_pullback_for_etale`): over an affine locally
+* `DCAG.Examples.nonempty_upperShriek_iso_pullQc_of_isEtale_nonVacuity`: over an affine locally
   Noetherian base `S`, the identity of the space of `S` is a separated étale morphism of
   Noetherian algebraic spaces with a Nagata compactification, and `𝟙^! ≅ L𝟙^*`.
 

@@ -15,7 +15,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Qcqs
 
 Let `f : X ⟶ Y` be a morphism of quasi-compact and quasi-separated schemes and `a` the right adjoint
 of `Rf_*` on `D_QCoh` ([Stacks, Tag 0A9E]).  The counit of the adjunction is the trace map
-`Tr_f : Rf_* ∘ a ⟶ id` of [Stacks, Tag 0AWG].
+`Tr_f : Rf_* ∘ a ⟶ id` ([Stacks, Tag 0AWG]).
 
 ## Main definitions
 

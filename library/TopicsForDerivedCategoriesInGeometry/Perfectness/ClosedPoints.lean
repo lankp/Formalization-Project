@@ -27,9 +27,12 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locality.FlatDesc
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineTorAmplitude
 
 /-!
-# GL26 Lemma 3.9 over algebraic spaces, and the closed-point variants of Proposition 3.12
+# Perfectness tested at the closed points of an algebraic space
 
-Guisado Villalgordo–Lank (GL26), §3. The hypotheses of Lemma 3.9 are satisfiable:
+Let `X` be a quasi-compact quasi-separated algebraic space and `E ∈ D^b_qc(X)` pseudo-coherent.  If
+the derived fibre of `E` at some representative of a point is bounded, so are those at all
+generalizations of the point ([GL26, Lemma 3.9]).  Hence `E` is perfect if its derived fibres at the
+closed points are bounded ([GL26, Proposition 3.12]).  An example is
 `DCAG.Examples.exists_dbCoh_pull_iff_forall_generalization_nonVacuity`.
 
 ## Main results
@@ -41,7 +44,8 @@ Guisado Villalgordo–Lank (GL26), §3. The hypotheses of Lemma 3.9 are satisfia
 * `isZero_homology_comp_ringEquiv`: The vanishing of `Hⁿ(K ⊗ᴸ_R k)` does not change under a ring
   isomorphism `k ≃ k'`.
 * `isBounded_of_isPerfect`: A perfect object of `D(R)` is cohomologically bounded.
-* `isPerfect_localization_of_fibre`: Stacks 068W at a prime.
+* `isPerfect_localization_of_fibre`: for a pseudo-coherent bounded below `K ∈ D(R)` and a prime `𝔲`
+  at which the derived fibre of `K` is bounded below, `K ⊗ᴸ_R R_𝔲` is perfect ([Stacks, Tag 068W]).
 * `isBounded_fibre_of_isPerfect_localization`: If `K ⊗ᴸ_R R_𝔲` is perfect and `𝔳 ⊆ 𝔲`, the derived
   fibre of `K` at `𝔳` is bounded.
 * `isZero_homology_pull_chartRepresentative_iff`: The cohomology of the derived fibre at the residue
@@ -50,18 +54,18 @@ Guisado Villalgordo–Lank (GL26), §3. The hypotheses of Lemma 3.9 are satisfia
   at a residue field point is bounded, or in `D^b_coh`, if and only if `RΓ(U, u^*E) ⊗ᴸ_R κ(𝔮)` is
   bounded.
 * `dbCoh_pull_chartRepresentative_of_le`: On an affine chart, the derived fibre at a generalization
-  of `u` is in `D^b_coh` if the one at `u` is (used for [GL26, Lemma 3.9]).
+  of `u` is in `D^b_coh` if the one at `u` is.
 * `isPseudoCoherent_chartSections`: `RΓ(U, u^*E)` is pseudo-coherent when `E` is.
 * `isZero_homology_chartSections`: `Hⁿ(RΓ(U, u^*E)) = 0` where `Hⁿ(E) = 0`.
-* `exists_chart_generalization`: Points of a chart over a generalization (Stacks 03JX, 03K2).
-* `exists_dbCoh_pull_iff_forall_generalization`: Lemma 3.9
-  (`lem:pullback_is_perfect_iff_closed_pt`): for `X` quasi-compact quasi-separated, `p ∈ |X|` and
-  `E ∈ D^b_qc(X)` pseudo-coherent, `Li^*E ∈ D^b_coh(k)` for some representative `i` of `p` if and
-  only if `Lt^*E ∈ D^b_coh(L)` for every representative `t` of every generalization of `p`.
-* `perf_of_fibreBoundedSomeClosed`: Proposition 3.12, closed-point variant ⇒ (1)
-  (`prop:perfectness4_some_closed` ⇒ `prop:perfectness1`).
-* `perf_of_fibreBoundedClosed`: Proposition 3.12, the other closed-point variant ⇒ (1)
-  (`prop:perfectness4_any_closed` ⇒ `prop:perfectness1`).
+* `exists_chart_generalization`: a point of a chart over `p` and a generalization `q` of `p` have a
+  point over `q` that is a generalization of the first ([Stacks, Tag 03K2]).
+* `exists_dbCoh_pull_iff_forall_generalization`: for `X` quasi-compact quasi-separated, `p ∈ |X|`
+  and `E ∈ D^b_qc(X)` pseudo-coherent, `Li^*E ∈ D^b_coh(k)` for some representative `i` of `p` if
+  and only if `Lt^*E ∈ D^b_coh(L)` for every representative `t` of every generalization of `p`.
+* `perf_of_fibreBoundedSomeClosed`: `E` is perfect if some derived fibre at each closed point is
+  bounded.
+* `perf_of_fibreBoundedClosed`: `E` is perfect if all derived fibres at each closed point are
+  bounded.
 
 ## References
 
@@ -133,12 +137,12 @@ theorem isBounded_of_isPerfect {K : DerivedCategory (ModuleCat.{u} R)}
     ⟨b, fun n hn ↦ (DerivedCategory.isZero_of_isLE _ b n hn).of_iso
       ((DerivedCategory.homologyFunctor _ n).mapIso e)⟩⟩
 
-/-- **Stacks 068W at a prime** (used for [GL26, Lemma 3.9]): for `K ∈ D(R)` pseudo-coherent and
-bounded below, if the derived fibre `K ⊗ᴸ_R κ(𝔮)` has no cohomology in low degrees, the stalk
-`K ⊗ᴸ_R R_𝔮` is perfect.  This is AxiomMath's
-`DCAG.Perfect.isPerfect_iff_isPerfect_at_primes_of_isBoundedBelow_and_stalkwise_criteria`
-for the local ring `R_𝔮`, whose maximal ideal `𝔪` is the only one; its fibre there vanishes in the
-degrees in which the fibre of `K` at `𝔮` does, the kernel of `R ⟶ κ(𝔪)` being `𝔮`. -/
+/-- **Perfectness at a prime** ([Stacks, Tag 068W]): for `K ∈ D(R)` pseudo-coherent and bounded
+below, if the derived fibre `K ⊗ᴸ_R κ(𝔮)` has no cohomology in low degrees, the stalk `K ⊗ᴸ_R R_𝔮`
+is perfect.  This is
+`DCAG.Perfect.isPerfect_iff_isPerfect_at_primes_of_isBoundedBelow_and_stalkwise_criteria` for the
+local ring `R_𝔮`, whose maximal ideal `𝔪` is the only one; its fibre there vanishes in the degrees
+in which the fibre of `K` at `𝔮` does, the kernel of `R ⟶ κ(𝔪)` being `𝔮`. -/
 theorem isPerfect_localization_of_fibre (K : DerivedCategory (ModuleCat.{u} R))
     (hK : DCAG.PseudoCoherence.IsPseudoCoherent K) (q : Ideal R) [q.IsPrime]
     (hge : ∃ b : ℤ, ∀ n : ℤ, n < b →
@@ -346,11 +350,11 @@ attribute [local instance] pointTopology
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1) [IsAffine (chartScheme U)]
 
-/-- **Points of a chart over a generalization** (Stacks 03JX, 03K2): on a quasi-separated `X`, if
+/-- **Points of a chart over a generalization** ([Stacks, Tag 03K2]): on a quasi-separated `X`, if
 `q ⤳ p` and `z` is a point of an affine étale chart `U` over `p`, there is a point `z'` of `U` over
-`q` whose prime is contained in that of `z` (`z'` is a generalization of `z`).  AxiomMath's
-`generalizingMap_pointsMap_of_isDecentSpace` (a quasi-separated space is decent,
-`isDecentSpace_of_isAbsolutelyQuasiSeparated`, Stacks 03I7). -/
+`q` whose prime is contained in that of `z` (`z'` is a generalization of `z`).  This is
+`generalizingMap_pointsMap_of_isDecentSpace`, as a quasi-separated space is decent
+(`isDecentSpace_of_isAbsolutelyQuasiSeparated`). -/
 theorem exists_chart_generalization
     (hXqs : IsQuasiSeparatedSpace X) (z : chartScheme U)
     (q : DCAG.AlgebraicSpace.Pts X)
@@ -373,7 +377,7 @@ theorem exists_chart_generalization
 
 end Specialize
 
-/-! ### Lemma 3.9 -/
+/-! ### Derived fibres at the generalizations of a point -/
 
 section Main
 
@@ -416,15 +420,17 @@ theorem dbCoh_pull_chartRepresentative_of_le {X : AlgebraicSpaces B S hS}
   exact (dbCoh_pull_chartRepresentative_iff U zv E hE.2 hpc).2
     (isBounded_fibre_of_isPerfect_localization _ _ _ hle hperf)
 
-/-- **Lemma 3.9** (`lem:pullback_is_perfect_iff_closed_pt`), as stated: let `X` be a quasi-compact
+/-- **Lemma 3.9** (`lem:pullback_is_perfect_iff_closed_pt`): let `X` be a quasi-compact
 quasi-separated algebraic space, `p ∈ |X|` and `E ∈ D^b_qc(X)` pseudo-coherent.  Then the following
 are equivalent:
 1. `Li^*E ∈ D^b_coh(k)` for some representative `i : Spec k ⟶ X` of `p`;
 2. `Lt^*E ∈ D^b_coh(L)` for every representative `t : Spec L ⟶ X` of every generalization `q`
    of `p` (`p ∈ closure {q}`).
 
-The proof uses Lemma 3.8, Stacks 03JX, 03K2, 068W and AxiomMath's
-`exists_specFppfOver_surjective_etale_chart`.
+On an affine étale chart `Spec R` with a point over `p`, a bounded derived fibre makes the complex
+of sections perfect over the local ring, hence bounded at every smaller prime; the generalizations
+of `p` lift to such primes.  The choice of the representative does not matter
+(`exists_dbCoh_pull_iff_forall_dbCoh_pull`, Lemma 3.8).
 
 Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space. Let $p\in |X|$. For
 any $E\in D^b_{\operatorname{qc}}(X)$ pseudocoherent, the following are equivalent: (1)

@@ -21,8 +21,7 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.IsZero
 
 Let `X` be a quasi-compact quasi-separated scheme such that for every affine open `U ⊆ X` the right
 derived functor `Φ` of `j_* : QCoh(𝒪_U) ⥤ QCoh(𝒪_X)` satisfies `i_X ∘ Φ ≅ Rj_* ∘ i_U`. Then the
-comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of [Stacks, Tag 06VT] is an equivalence. This
-is the first clause of [Stacks, Tag 09T6].
+comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is an equivalence ([Stacks, Tags 06VT, 09T6]).
 
 The functor `i_X` is conservative and left adjoint to the derived coherator `RQ_X`. It is an
 equivalence once the counit is invertible on `D_QCoh(𝒪_X)`, which follows by induction on the
@@ -38,7 +37,7 @@ number of affine opens that cover the support.
 ## Main results
 
 * `DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_affineOpenCompatible`: the
-  comparison functor of [Stacks, Tag 06VT] is an equivalence.
+  comparison functor is an equivalence.
 * `DCAG.DerivedQCoh.derivedQuasicoherentComparison_reflectsIsomorphisms_atModel`: the comparison
   functor is conservative, for every scheme.
 * `DCAG.DerivedQCoh.isRightDerivedFunctor_homotopyUnitOfCochainUnit`: a total right derived functor
@@ -87,8 +86,8 @@ theorem isZero_of_isZero_mapDerivedCategory_ι
     ((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.map_injective ?_)
   simpa using (IsZero.iff_id_eq_zero _).1 hz
 
-/-- The comparison functor of [Stacks, Tag 06VT] is conservative, for every choice of the derived
-categories. -/
+/-- The comparison functor `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is conservative, for every choice of the
+derived categories. -/
 instance derivedQuasicoherentComparison_reflectsIsomorphisms_atModel :
     (derivedQuasicoherentComparison.{w} X).ReflectsIsomorphisms := by
   constructor
@@ -505,8 +504,7 @@ private theorem derivedCategoryB_obj_of_compatible {X : Scheme.{u}} {U : X.Opens
 
 /-- Let `X` be a quasi-compact quasi-separated scheme such that for every affine open the right
 derived functor of the direct image of quasi-coherent modules is compatible with the derived direct
-image. Then the comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of [Stacks, Tag 06VT] is an
-equivalence. -/
+image. Then the comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is an equivalence. -/
 @[stacks 09T6 "equivalence"]
 theorem derivedQuasicoherentComparison_isEquivalence_of_affineOpenCompatible
     (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X]

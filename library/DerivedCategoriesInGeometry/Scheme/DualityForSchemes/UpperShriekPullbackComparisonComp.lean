@@ -132,7 +132,8 @@ section Pentagon
 
 variable [AlgebraicGeometry.IsNoetherian S]
 
-/-- The map of [Stacks, Tag 0A9L] for `Q ⊆ P` over `Y ⊆ Y'` is invertible at `a_{Y'/Z}(𝒪_Z)`. -/
+/-- The restriction map ([Stacks, Tag 0A9L]) for `Q ⊆ P` over `Y ⊆ Y'` is invertible at
+`a_{Y'/Z}(𝒪_Z)`. -/
 instance isIso_restrictionMap_app_structureSheaf :
     IsIso ((restrictionMap f g cg cfg).app
       ((aBase g cg).obj (DerivedPushforward.derivedStructureSheaf Z.left))) :=

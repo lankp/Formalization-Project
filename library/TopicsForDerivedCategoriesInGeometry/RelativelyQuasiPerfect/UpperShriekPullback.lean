@@ -17,14 +17,14 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.UpperS
 public import TriangulatedCategories.StacksBridges
 
 /-!
-# GL26 Proposition 5.12
+# `𝐑𝓗om(E, f^×G) ⊗^L Lf^*B ≅ 𝐑𝓗om(E, f^×(G ⊗^L B))` for `E` relatively quasi-perfect
 
-Guisado Villalgordo–Lank (GL26), §5, **Proposition 5.12**
-(`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`): let `f : Y ⟶ X` be a
-morphism of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)` `f`-quasi-perfect.  For
-all `G, B ∈ D_qc(X)` the canonical morphism `𝐑𝓗om(E, f^×G) ⊗^L Lf^*B ⟶ 𝐑𝓗om(E, f^×(G ⊗^L B))`,
-natural in `G` and `B`, is an isomorphism
-(`isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom`).
+Let `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)`
+`f`-quasi-perfect.  For all `G, B ∈ D_qc(X)` the canonical morphism
+`𝐑𝓗om(E, f^×G) ⊗^L Lf^*B ⟶ 𝐑𝓗om(E, f^×(G ⊗^L B))`, natural in `G` and `B`, is an isomorphism
+(`isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom`, [GL26, Proposition 5.12]).  For
+`B` perfect this holds for every `E`; both sides preserve coproducts in `B`, so it follows for all
+`B`.
 
 ## Main definitions
 
@@ -41,46 +41,21 @@ natural in `G` and `B`, is an isomorphism
 * `DCAG.RelativelyQuasiPerfect.isTriangulated_rhomUpper`: `𝐑𝓗om(E, f^×(-))` is
   triangulated, as the right adjoint of the triangulated `Rf_*(- ⊗^L E)` (Mathlib's
   `Adjunction.isTriangulated_rightAdjoint`).
-* `DCAG.RelativelyQuasiPerfect.isIso_tensorComparisonQcNatTrans_of_generator`: the
-  dévissage step of Proposition 5.12 (AxiomMath's
-  `isIso_app_of_isCompactlyGenerated_of_forall_shift_of_locallySmall`, Stacks 09SN for the
-  `LocallySmall` category `D_qc(X)`): if both sides of `tensorComparisonQcNatTrans` preserve small
-  coproducts and it is invertible at every shift of a compact weak generator `P` of `D_qc(X)`, it
-  is invertible.
-* `isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom`:
-  Proposition 5.12 (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`):
-  let `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces (`IsQcqsHom`,
-  `X` quasi-compact) and `E ∈ D_qc(Y)` `f`-quasi-perfect; then for all `G, B ∈ D_qc(X)` the
-  canonical morphism `𝐑𝓗om(E, f^×G) ⊗^L Lf^*B ⟶ 𝐑𝓗om(E, f^×(G ⊗^L B))`
-  (`tensorComparisonQcNatTrans`, natural in `B`) is an isomorphism.
+* `DCAG.RelativelyQuasiPerfect.isIso_tensorComparisonQcNatTrans_of_generator`: the step from a
+  generator to all objects: if both sides of `tensorComparisonQcNatTrans` preserve small coproducts
+  and it is invertible at every shift of a compact weak generator `P` of `D_qc(X)`, it is
+  invertible.
+* `isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom`: the theorem, for the canonical
+  morphism `tensorComparisonQcNatTrans`.
 
 ## Implementation notes
 
 ### Formal statements
 
-`𝐑𝓗om(E, -) = qcHom adjY E` for a coherator `adjY` of `Y` (Lemma 2.11); `f^×` is
-`Duality.upperTimes`; `f` satisfies `IsQcqsHom` and `X` is quasi-compact, as in Lemma 5.11.  A
-coherator `adjX` of `X` is also an argument (it exists, `coheratorAdj`; it is used only to see
+`𝐑𝓗om(E, -) = qcHom adjY E` for a coherator `adjY` of `Y`, a right adjoint of the inclusion
+`D_qc(Y) ⟶ D(Y)`; `f^×` is `Duality.upperTimes`; `f` satisfies `IsQcqsHom` and `X` is quasi-compact.
+A coherator `adjX` of `X` is also an argument (it exists, `coheratorAdj`; it is used only to see
 that `G ⊗^L -` preserves coproducts).
-
-The proofs use the AxiomMath theorems of Lemma 5.11
-(`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
-`AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
-`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
-`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
-`AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported`,
-`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`,
-`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`) and of
-`isIso_tensorComparisonQc_of_perf`
-(`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
-`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`,
-`AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`,
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`).
 
 ### Non-vacuity
 
@@ -92,8 +67,8 @@ on an affine space and `E = 0`
 
 ## References
 
-* [GL26] Proposition 5.12, Lemma 2.4.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 09IY, 09M8, 09SN.
+* [GL26] Lemma 2.4, Proposition 5.12.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 09SN.
 -/
 
 @[expose] public noncomputable section
@@ -153,7 +128,7 @@ theorem preservesCoproducts_tensorQc {Q : D B S hS X ⥤ (Dqc X).FullSubcategory
 
 end TensorQc
 
-/-! ### The two sides of Proposition 5.12 as triangulated functors -/
+/-! ### The two sides as triangulated functors of `B` -/
 
 section Canonical
 
@@ -225,7 +200,7 @@ end Devissage
 
 end Canonical
 
-/-! ### Proposition 5.12 -/
+/-! ### The canonical morphism is an isomorphism -/
 
 section Main
 

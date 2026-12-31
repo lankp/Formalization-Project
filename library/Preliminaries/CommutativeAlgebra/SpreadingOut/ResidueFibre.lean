@@ -14,8 +14,10 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Residue fibres of a directed system
 
-Let `(A_λ → B_λ, N_λ)` be a directed system as in Stacks 00QX with colimit `(R → S, M)` and local
-homomorphisms. Let `𝔪` be the maximal ideal of `R` and `𝔪_λ` its inverse image in `A_λ`.
+Let `(A_λ → B_λ, N_λ)` be a directed system of local homomorphisms of local rings and `B_λ`-modules,
+with colimit `(R → S, M)`, such that `B_μ` is a localization of `B_λ ⊗_{A_λ} A_μ` at a prime and
+`N_μ = N_λ ⊗_{B_λ} B_μ` for `λ ≤ μ`. Let `𝔪` be the maximal ideal of `R` and `𝔪_λ` its inverse image
+in `A_λ`.
 
 ## Main results
 

@@ -10,46 +10,16 @@ public import Preliminaries.CommutativeAlgebra.DeRham.Basic
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Connections, their extension to differential forms, and integrability
+# Exterior powers are spanned by the wedges of a spanning family
 
-Let `A → B` be a map of commutative rings, let `π : Ω[B⁄A] → Ω` be a map of `B`-modules — in the
-applications a surjection along which the de Rham differential descends, as in Tag 07HY — and let
-`M` be a `B`-module.  A *connection* on `M` relative to `π` is an additive map
-`∇ : M → M ⊗[B] Ω` subject to the Leibniz rule
-
-`∇ (b • m) = b • ∇ m + m ⊗ π (d b)`,
-
-where `d = KaehlerDifferential.D A B`.  A connection is additive but never `B`-linear, which is
-why it is bundled as an `AddMonoidHom` together with its Leibniz property.
-
-Once the de Rham differential descends to a family `dΩ : ⋀^p Ω → ⋀^{p+1} Ω`, a connection extends
-in every degree to a map
-
-`M ⊗[B] ⋀^p Ω → M ⊗[B] ⋀^{p+1} Ω`, `m ⊗ ω ↦ (∇ m) ∧ ω + m ⊗ dΩ ω`,
-
-the wedge being taken on the `Ω`-factor of `∇ m` by left exterior multiplication.  The extension
-exists because the displayed formula is balanced: the Leibniz rules for `∇` and for `dΩ` cancel
-each other when a scalar `b : B` is moved across the tensor sign.  Since `dΩ` is `A`-linear and
-not `B`-linear, the terms are viewed as `A`-modules by restriction of scalars along `A → B`,
-matching `DCAG.DeRham.DifferentialDescent.TgtA`.
-
-Finally, the connection is *integrable* when its composite with its own degree-one extension
-vanishes.  This is the vanishing of the curvature, and it is exactly the hypothesis under which
-the extensions form a complex.
-
-## Main definitions
-
-* `Crystalline.extendedConnection` — the canonical such extension.
+Let `M` be a module over a commutative ring `S`. If a family `v` spans `M`, then the wedges
+`v i₁ ∧ … ∧ v i_p` span the exterior power `⋀^p M`. If `S` is an algebra over a ring `R`, the
+multiples `s • (v i₁ ∧ … ∧ v i_p)` for `s : S` span it over `R`.
 
 ## Main results
 
-* `Crystalline.span_range_ιMulti_eq_top`, `Crystalline.span_range_smul_ιMulti_eq_top` — the wedges
-  of a spanning family span the exterior powers, over the ring of scalars and already over a base
-  ring of it.
-
-## References
-
-* [Stacks Project, Tag 07I0](https://stacks.math.columbia.edu/tag/07I0)
+* `Crystalline.span_range_ιMulti_eq_top`: the statement over `S`.
+* `Crystalline.span_range_smul_ιMulti_eq_top`: the statement over `R`.
 -/
 
 @[expose] public section

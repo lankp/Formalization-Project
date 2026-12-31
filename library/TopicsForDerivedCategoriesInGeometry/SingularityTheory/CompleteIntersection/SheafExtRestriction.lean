@@ -15,8 +15,8 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteInt
 
 Let $X$ be a locally Noetherian scheme, $U' = \operatorname{Spec}(R') \subseteq U =
 \operatorname{Spec}(R)$ affine open subsets and $E, F \in D^b_{\mathrm{coh}}(X)$.  The isomorphisms
-$\Gamma(U, \mathcal{E}xt^q(E, F)) \cong \operatorname{Hom}(E|_U, F|_U[q])$ of [Lan26l, §2.6] for $U$
-and for $U'$ commute with restriction from $U$ to $U'$.
+$\Gamma(U, \mathcal{E}xt^q(E, F)) \cong \operatorname{Hom}(E|_U, F|_U[q])$ ([Lan26l, Section 2.6])
+for $U$ and for $U'$ commute with restriction from $U$ to $U'$.
 
 ## Main definitions
 

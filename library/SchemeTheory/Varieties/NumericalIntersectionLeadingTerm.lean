@@ -356,16 +356,17 @@ def componentTwistEulerCharacteristic (k : Type u) [Field k] {X : Scheme.{u}}
     (twistedSheaf (DCAG.Ample.unitModule Z.1.subscheme)
       (fun i ↦ (Scheme.Modules.pullback Z.1.subschemeι).obj (L i)) n)
 
-/-! ### The polynomial of [Stacks, Tag 0BEM] as a function of the module -/
+/-! ### The Euler polynomial as a function of the module -/
 
 section EulerPolynomial
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] {r : ℕ}
   (L : Fin r → X.Modules) [∀ i, DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
 
-/-- The polynomial of [Stacks, Tag 0BEM] attached to a coherent module: its value at an integer
-vector `n` is the Euler characteristic of the `n`-th twist of that module. See also
-[EGA, III 2.5.3]. -/
+/-- The Euler polynomial of a coherent module `G` for invertible modules `L_1, …, L_r` on a proper
+scheme over a field: its value at an integer vector `n` is the Euler characteristic of the twist `G
+⊗ L_1^{⊗ n_1} ⊗ ⋯ ⊗ L_r^{⊗ n_r}`. It exists by `exists_eulerPolynomial_twistedSheaf_of_isProper`
+([Stacks, Tag 0BEM], [EGA, III 2.5.3]). -/
 @[sga "6 X 2.3.1"]
 private def eulerPolynomial (G : X.Modules) [G.IsCoherent] : MvPolynomial (Fin r) ℚ :=
   (exists_eulerPolynomial_twistedSheaf_of_isProper k f L G inferInstance).choose
@@ -380,31 +381,30 @@ private theorem eulerPolynomial_spec (G : X.Modules) [G.IsCoherent] :
         (eulerCharacteristic k f (twistedSheaf G L n) : ℚ) :=
   (exists_eulerPolynomial_twistedSheaf_of_isProper k f L G inferInstance).choose_spec
 
-/-- The value of the polynomial of [Stacks, Tag 0BEM] at an integer vector is the Euler
-characteristic of the corresponding twist. See also [EGA, III 2.5.3], [EGA, III 7.9.11]. -/
+/-- The value of the Euler polynomial at an integer vector is the Euler characteristic of the
+corresponding twist. See also [EGA, III 2.5.3], [EGA, III 7.9.11]. -/
 private theorem eulerPolynomial_eval (G : X.Modules) [G.IsCoherent] (n : Fin r → ℤ) :
     MvPolynomial.eval (fun j ↦ (n j : ℚ)) (eulerPolynomial k f L G) =
       (eulerCharacteristic k f (twistedSheaf G L n) : ℚ) :=
   (eulerPolynomial_spec k f L G).2 n
 
-/-- The polynomial of [Stacks, Tag 0BEM] is the only polynomial taking the Euler
-characteristics of the twists as its values at integer vectors. See also [EGA, III 2.5.3]. -/
+/-- The Euler polynomial is the only polynomial taking the Euler characteristics of the twists as
+its values at integer vectors. See also [EGA, III 2.5.3]. -/
 private theorem eq_eulerPolynomial (G : X.Modules) [G.IsCoherent] (P : MvPolynomial (Fin r) ℚ)
     (h : ∀ n : Fin r → ℤ, MvPolynomial.eval (fun j ↦ (n j : ℚ)) P =
       (eulerCharacteristic k f (twistedSheaf G L n) : ℚ)) :
     P = eulerPolynomial k f L G :=
   MvPolynomial.eq_of_eval_intCast fun n ↦ (h n).trans (eulerPolynomial_eval k f L G n).symm
 
-/-- The total degree of the polynomial of [Stacks, Tag 0BEM] is below any bound that strictly
-exceeds the dimension of the support. -/
+/-- The total degree of the Euler polynomial is below any bound that strictly exceeds the dimension
+of the support. -/
 private theorem eulerPolynomial_totalDegree_lt (G : X.Modules) [G.IsCoherent] {d : WithBot ℕ∞}
     (hd : topologicalKrullDim (_root_.SheafOfModules.supp G) < d) :
     eulerPolynomial k f L G = 0 ∨
       ((eulerPolynomial k f L G).totalDegree : WithBot ℕ∞) < d :=
   (eulerPolynomial_spec k f L G).1.imp id fun h ↦ lt_of_le_of_lt h hd
 
-/-- The polynomial of [Stacks, Tag 0BEM] is additive along a short exact sequence of coherent
-modules. -/
+/-- The Euler polynomial is additive along a short exact sequence of coherent modules. -/
 private theorem eulerPolynomial_add_of_shortExact {S : ShortComplex X.Modules}
     (hS : S.ShortExact) [S.X₁.IsCoherent] [S.X₂.IsCoherent] [S.X₃.IsCoherent] :
     eulerPolynomial k f L S.X₂ = eulerPolynomial k f L S.X₁ + eulerPolynomial k f L S.X₃ := by
@@ -414,7 +414,7 @@ private theorem eulerPolynomial_add_of_shortExact {S : ShortComplex X.Modules}
   rw [MvPolynomial.eval_add, eulerPolynomial_eval, eulerPolynomial_eval]
   exact_mod_cast congrArg (fun m : ℤ ↦ (m : ℚ)) h.symm
 
-/-- Isomorphic coherent modules have the same polynomial of [Stacks, Tag 0BEM]. -/
+/-- Isomorphic coherent modules have the same Euler polynomial. -/
 private theorem eulerPolynomial_eq_of_iso {G H : X.Modules} [G.IsCoherent] [H.IsCoherent]
     (e : G ≅ H) : eulerPolynomial k f L G = eulerPolynomial k f L H := by
   refine eq_eulerPolynomial k f L H _ fun n ↦ ?_
@@ -422,7 +422,7 @@ private theorem eulerPolynomial_eq_of_iso {G H : X.Modules} [G.IsCoherent] [H.Is
   exact_mod_cast congrArg (fun m : ℤ ↦ (m : ℚ))
     (eulerCharacteristic_twistedSheaf_eq_of_iso k f L inferInstance inferInstance e n)
 
-/-- The polynomial of [Stacks, Tag 0BEM] of a zero module is zero. -/
+/-- The Euler polynomial of a zero module is zero. -/
 private theorem eulerPolynomial_eq_zero_of_isZero (G : X.Modules) [G.IsCoherent]
     (hG : IsZero G) : eulerPolynomial k f L G = 0 := by
   rcases (eulerPolynomial_spec k f L G).1 with h | h
@@ -675,7 +675,7 @@ private theorem sheafMultiplicity_pushforward_unit_genericPoint {X Y : Scheme.{u
     ⟨genericPoint Y, DCAG.Chow.genericPoint_mem_genericPoints Y⟩]
   exact DCAG.Chow.componentMultiplicity_eq_one i (DCAG.Chow.genericPoint_mem_genericPoints Y)
 
-/-! ### Dévissage along the filtration of [Stacks, Tag 01YF] -/
+/-! ### Dévissage along a filtration by sheaves of ideals on integral closed subschemes -/
 
 /-- Coherence of modules on a scheme is invariant under isomorphism. -/
 private theorem isCoherent_of_iso {X : Scheme.{u}} {G H : X.Modules} [G.IsCoherent]
@@ -728,8 +728,8 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsPro
   (F : X.Modules) [Fintype (TopDimIntegralSubscheme F)]
   (Q : TopDimIntegralSubscheme F → MvPolynomial (Fin r) ℚ)
 
-/-- The polynomial of [Stacks, Tag 0BEM] of a coherent module minus the multiplicity-weighted
-sum, over the top-dimensional integral components of `Supp ℱ`, of the polynomials `Q`. -/
+/-- The Euler polynomial of a coherent module minus the multiplicity-weighted sum, over the
+top-dimensional integral components of `Supp ℱ`, of the polynomials `Q`. -/
 private def correctionPolynomial (G : X.Modules) [G.IsCoherent] : MvPolynomial (Fin r) ℚ :=
   eulerPolynomial k f L G -
     ∑ Z : TopDimIntegralSubscheme F,
@@ -772,9 +772,8 @@ private theorem correctionPolynomial_eq_zero_of_isZero (G : X.Modules) [G.IsCohe
   rw [eulerPolynomial_eq_zero_of_isZero k f L G hG]
   simp [sheafMultiplicity_eq_zero_of_isZero G hG]
 
-/-- For a coherent module supported in dimension smaller than `Supp ℱ` the correction polynomial
-is the polynomial of [Stacks, Tag 0BEM], hence has total degree below the dimension of
-`Supp ℱ`. -/
+/-- For a coherent module supported in dimension smaller than `Supp ℱ` the correction polynomial is
+the Euler polynomial, hence has total degree below the dimension of `Supp ℱ`. -/
 private theorem correctionPolynomial_totalDegree_lt_of_supp_dim_lt (G : X.Modules)
     [G.IsCoherent]
     (hd : topologicalKrullDim (_root_.SheafOfModules.supp G) <
@@ -792,8 +791,8 @@ end Correction
 
 /-! ### The polynomial of a top-dimensional component -/
 
-/-- The polynomial of [Stacks, Tag 0BEM] for the structure sheaf of a top-dimensional integral
-component of `Supp ℱ`, twisted by the restrictions of the invertible modules. -/
+/-- The Euler polynomial of the structure sheaf of a top-dimensional integral component of `Supp ℱ`,
+for the restrictions of the invertible modules. -/
 private def componentEulerPolynomial (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] {F : X.Modules} {r : ℕ} (L : Fin r → X.Modules)
     [∀ i, DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
@@ -971,7 +970,7 @@ private theorem correctionPolynomial_pushforward_ideal_totalDegree_lt (k : Type 
       (inferInstanceAs (Mono (C := _root_.SheafOfModules Y.ringCatSheaf) I.ι))
       hsuppI hsup ((topologicalKrullDim_range_eq i).symm.trans hdimG)
 
-/-! ### Tag 0BEN -/
+/-! ### The leading term of the Euler polynomial -/
 
 /-- **[Stacks, Tag 0BEN]** Let `X` be proper over a field `k`, let `ℱ` be a coherent `𝒪_X`-module
 and let `𝓛_1, …, 𝓛_r` be invertible `𝒪_X`-modules. Let `Z` run through the top-dimensional integral

@@ -18,16 +18,24 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 /-!
 # Reindexing and flattening of inverse images of `𝒪`-modules
 
-The category-level pasting and congruence lemmas, and the reindexing and flattening calculus for
-the inverse image of `𝒪`-modules on algebraic spaces, that the pullback of equivariant
-quasi-coherent modules of Stacks 043U is built from: the reindexing identities in the two
-spellings of the development, the flattening of a reindexed conjugated transition morphism
-(`AlgebraicGeometry.Space.modulePullbackFlatten_modulePullbackReindex_conjugate`), and the
-naturality of a conjugated transition morphism in the module
-(`AlgebraicGeometry.Space.modulePullbackConjugate_naturality`).
+Lemmas on composites in a category, and the calculus of reindexing and flattening for the inverse
+image of `𝒪`-modules on algebraic spaces, from which inverse images of equivariant quasi-coherent
+modules are built.  *Reindexing* pulls a morphism between two inverse images
+back along a further morphism; *flattening* reads a morphism between iterated inverse images as one
+between inverse images along composites, and *unflattening* is its inverse.
 
-See `StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.EquivariantQuasicoherentPullback` for the
-overview and the implementation notes.
+## Main results
+
+* `AlgebraicGeometry.Space.modulePullbackReindex_comp'`: reindexing twice is reindexing along the
+  composite.
+* `AlgebraicGeometry.Space.modulePullbackReindex_transport_sandwich`: reindexing of a reindexed
+  morphism between two identifications of inverse images.
+* `AlgebraicGeometry.Space.modulePullbackUnflatten_naturality`: unflattening is natural in the
+  module.
+
+## References
+
+* [Stacks Project, Tag 043U](https://stacks.math.columbia.edu/tag/043U)
 -/
 
 @[expose] public noncomputable section
@@ -81,22 +89,17 @@ theorem comp_transport_merge {A A' B₁ B₂ D D' : C} (t₁ : A ⟶ A') (t₂ :
 
 end CategoryTheory
 
-/-! ### Pasting and sandwich lemmas carried in this file's own namespace
+/-! ### Pasting and sandwich lemmas
 
-The four lemmas below are general-purpose category glue, but they are the ones this file
-introduces, so they are kept out of the root `CategoryTheory` namespace: that namespace is shared
-by the whole library, and `CategoryTheory.comp_naturality₃` is already taken by
-`GroupoidsInAlgebraicSpaces/Spaces/Groupoids/QuasicoherentColimits.lean`, which states the
-same pasting with every equation written the other way round and the conclusion bracketed to the
-right. -/
+Three lemmas on composites in a category. -/
 
 namespace DCAG.AlgebraicGeometry.EquivariantQuasicoherentPullback
 
 variable {C : Type*} [Category C]
 
 /-- **Three commuting squares in a row paste into one**, with the composite along the top row
-written first in every equation, which is the orientation of `CategoryTheory.NatTrans.naturality`
-and of `CategoryTheory.comp_naturality₅` above. -/
+written first in every equation, which is the orientation of `CategoryTheory.NatTrans.naturality`.
+-/
 theorem comp_naturality₃_comp_left {X₁ X₂ X₃ X₄ Y₁ Y₂ Y₃ Y₄ : C}
     {a₁ : X₁ ⟶ X₂} {a₂ : X₂ ⟶ X₃} {a₃ : X₃ ⟶ X₄}
     {b₁ : Y₁ ⟶ Y₂} {b₂ : Y₂ ⟶ Y₃} {b₃ : Y₃ ⟶ Y₄}
@@ -131,7 +134,7 @@ namespace AlgebraicGeometry.Space
 
 variable {𝒞 : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 𝒞.Contains S}
 
-/-! ### The reindexing calculus in the two spellings of the development -/
+/-! ### Reindexing identifications of inverse images -/
 
 /-- Reindexing the canonical identification of two inverse images along a further morphism is
 again such an identification. -/

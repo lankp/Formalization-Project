@@ -17,10 +17,10 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SliceAssoc
 # Quasi-coherent modules on the slice at an affine chart
 
 Let `X` be an algebraic space over `S` and let `W` be an étale chart of `X` whose scheme `T` is
-affine.  The restriction of a quasi-coherent `𝒪_X`-module to the slice of the small étale site at
-`W` is the module `Mᵃ` of Stacks 03DU of a quasi-coherent `𝒪_T`-module `M`.  Hence the higher Čech
-cohomology of the module vanishes on finite affine coverings of `W` (Stacks 03FJ), and an
-epimorphism with quasi-coherent kernel is surjective on the sections over `W` (Stacks 03DW).
+affine. The restriction of a quasi-coherent `𝒪_X`-module to the slice of the small étale site at `W`
+is the module `Mᵃ`, `V ↦ Γ(V, h^*M)` for `h : V ⟶ T`, of a quasi-coherent `𝒪_T`-module `M`. Hence
+the higher Čech cohomology of the module vanishes on finite affine coverings of `W`, and an
+epimorphism with quasi-coherent kernel is surjective on the sections over `W`.
 
 ## Main definitions
 
@@ -99,8 +99,8 @@ namespace AlgebraicGeometry.SmallEtale
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : S.Modules) [F.IsQuasicoherent]
 
-/-- The presheaf of abelian groups of `Fᵃ` on the small étale site of `S` is the presheaf of
-pullback sections of Stacks 03DS. -/
+/-- The presheaf of abelian groups of `Fᵃ` on the small étale site of `S` is the presheaf
+`V ↦ Γ(V, h^*F)` of pullback sections, for `h : V ⟶ S` étale. -/
 def associatedModulePresheafIso' :
     ((associatedModule B S hS).obj F).val.presheaf ≅
       DCAG.Sites.associatedPresheaf S F (toOver B S hS) :=

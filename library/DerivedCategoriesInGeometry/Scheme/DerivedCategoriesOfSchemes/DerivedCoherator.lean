@@ -13,7 +13,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Cohe
 # The derived coherator of a scheme
 
 Let `X` be a scheme.  The inclusion `QCoh(𝒪_X) ⥤ Mod(𝒪_X)` has a right adjoint `Q_X`, the coherator
-of [Stacks, Tag 077P].  Since `Mod(𝒪_X)` is a Grothendieck abelian category, `Q_X` has a total right
+([Stacks, Tag 077P]).  Since `Mod(𝒪_X)` is a Grothendieck abelian category, `Q_X` has a total right
 derived functor `RQ_X : D(𝒪_X) ⥤ D(QCoh(𝒪_X))`.
 
 ## Main definitions
@@ -51,7 +51,8 @@ variable (X : Scheme.{u}) [HasDerivedCategory.{w} (SheafOfModules.{u} X.ringCatS
   [HasDerivedCategory.{w} (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory]
 
 /-- **The derived coherator of a scheme**: the total right derived functor
-`RQ_X : D(𝒪_X) ⥤ D(QCoh(𝒪_X))` of the coherator `Q_X` of [Stacks, Tag 077P]. -/
+`RQ_X : D(𝒪_X) ⥤ D(QCoh(𝒪_X))` of the coherator `Q_X`, the right adjoint of the inclusion
+`QCoh(𝒪_X) ⥤ Mod(𝒪_X)`. -/
 def derivedCoheratorOfScheme :
     DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) ⥤
       DerivedCategory (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory :=

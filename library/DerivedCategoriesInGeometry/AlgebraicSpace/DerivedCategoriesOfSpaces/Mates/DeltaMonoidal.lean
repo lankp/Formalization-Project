@@ -19,7 +19,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import Preliminaries.Tags.Attribute
 
 /-!
-# Lemma 2.13: `D_qc(X)` is a closed `Δ`-category
+# `D_qc(X)` is a closed `Δ`-category
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
 **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`): "For each `X ∈ Sp`, set
@@ -157,8 +157,9 @@ end Dqc
 /-! ### Lemma 2.13, "closed `Δ`-category" -/
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), "closed `Δ`-category": for a quasi-compact
-quasi-separated algebraic space `X` (`X ∈ Sp`), `D_qc(X)` is a closed `Δ`-category in the sense of
-Lipman (3.6.7)(c) and Definition 3.5.1, with product `⊗^L` and internal Hom `𝐑𝓗om(E, -)`:
+quasi-separated algebraic space `X` (`X ∈ Sp`), `D_qc(X)` is a closed `Δ`-category, the notion of
+Lipman (3.6.7)(c) and Definition 3.5.1 described in the introduction of this file, with product
+`⊗^L` and internal Hom `𝐑𝓗om(E, -)`:
 * it is a triangulated category (Stacks 06UQ, the instance `Dqc_isTriangulated`);
 * it is symmetric monoidal with product `⊗^L` (`monoidalDqc`, `symmetricDqc`; Stacks 0FPT, 08F5);
 * `⊗^L` is a `Δ`-functor of two variables (Lipman (2.4.3)): it commutes with the shifts in both

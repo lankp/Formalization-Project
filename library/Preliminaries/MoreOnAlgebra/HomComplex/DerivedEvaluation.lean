@@ -70,8 +70,9 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {R : Type u} [CommRing R]
 
-/-- A chain-level isomorphism of the evaluation morphism transfers, through the comparison
-clause of Tag 0A67, to the derived evaluation morphism at the represented objects. -/
+/-- Let `K` be K-flat and `L`, `M` K-injective. If the evaluation morphism of complexes is an
+isomorphism, then so is the derived evaluation morphism of
+`exists_evaluationToIteratedDerivedHom` at the objects that `K`, `L` and `M` represent. -/
 private theorem evaluation_isIso_of_model
     (K L M : CochainComplex (ModuleCat.{u} R) ℤ) (hK : K.KFlat)
     [L.IsKInjective] [M.IsKInjective]
@@ -200,7 +201,7 @@ theorem evaluationToIteratedDerivedHom_isIso
     exact evaluation_isIso_of_iso iP iJ iI.symm (evaluation_isIso_of_model P J I hPf
       (DCAG.HomComplex.chainEvaluation_isIso_of_boundedAbove_boundedBelow P J I a b d))
 
-/-! ### Stacks 0A69 -/
+/-! ### The derived evaluation morphism of a pseudo-coherent complex -/
 
 /-- An object of finite injective dimension is cohomologically bounded below. -/
 private theorem isBoundedBelow_of_finiteInjectiveDimension
@@ -334,8 +335,7 @@ private theorem nonempty_tensorSingleIso
 
 /-- An object whose derived tensor products with modules in degree zero have vanishing
 cohomology outside `[a, b]` is represented by a K-flat complex of flat modules vanishing below
-`a`. This is Stacks 0BYL, read through the comparison of the adjunction's derived tensor product
-with a certified derived tensor bifunctor. -/
+`a` ([Stacks, Tag 0BYL]). Here the derived tensor product is that of the adjunction `D`. -/
 private theorem exists_kFlat_flat_representative_of_tensor_amplitude
     (D : DerivedHomData R) (X : DerivedCategory (ModuleCat.{u} R)) (a b : ℤ)
     (hX : ∀ (N : ModuleCat.{u} R) (i : ℤ), i ∉ Set.Icc a b →

@@ -9,19 +9,20 @@ module
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedQuasicoherentDerived
 
 /-!
-# A generator of `D_{QCoh,T}(𝒪_X)` in the sense of Stacks 0AEC is a weak generator
+# Generators of `D_{QCoh,T}(𝒪_X)` tested in `D(𝒪_X)`
 
-Let `X` be an algebraic space over a scheme `S` and `T ⊆ |X|` a closed subset. Stacks 0AEC calls an
-object `G` of `D_{QCoh,T}(𝒪_X)` a generator when an object `E` of `D_QCoh(𝒪_X)` supported on `T` is
-zero as soon as `Hom(G[n], E) = 0` for all `n ∈ ℤ`, the morphisms taken in `D(𝒪_X)`. Such a `G` is a
-weak generator (Stacks 09SJ (3)) of the full subcategory `D_{QCoh,T}(𝒪_X)`.
+Let `X` be an algebraic space over a scheme `S` and `T ⊆ |X|` a closed subset. An object `G` of
+`D_{QCoh,T}(𝒪_X)` generates it if an object `E` of `D_QCoh(𝒪_X)` supported on `T` is zero as soon as
+`Hom(G[n], E) = 0` for all `n ∈ ℤ`, the morphisms taken in `D(𝒪_X)` ([Stacks, Tag 0AEC]). Such a `G`
+is a weak generator of the full subcategory `D_{QCoh,T}(𝒪_X)`: no nonzero object of the subcategory
+is right orthogonal to all shifts of `G` ([Stacks, Tag 09SJ] (3)).
 
 ## Main results
 
 * `AlgebraicGeometry.Space.quasicoherentDerivedSupportedOnι`: the composite inclusion
   `D_{QCoh,T}(𝒪_X) ⥤ D_QCoh(𝒪_X) ⥤ D(𝒪_X)`.
 * `AlgebraicGeometry.Space.isWeakTriangulatedGenerator_singleton_quasicoherentDerivedSupportedOn`:
-  a generator in the sense of Stacks 0AEC is a weak generator of `D_{QCoh,T}(𝒪_X)`.
+  an object that generates in this sense is a weak generator of `D_{QCoh,T}(𝒪_X)`.
 
 ## References
 
@@ -50,9 +51,9 @@ abbrev quasicoherentDerivedSupportedOnι (X : AlgebraicSpaces B S hS)
       DerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
   (quasicoherentDerivedSupportedOn X T).ι ⋙ ObjectProperty.ι _
 
-/-- **A generator in the sense of Stacks 0AEC is a weak generator of `D_{QCoh,T}(𝒪_X)`.** If an
-object `E` of `D_QCoh(𝒪_X)` supported on `T` is zero as soon as `Hom(G[n], E) = 0` for all
-`n ∈ ℤ`, then `G`, as an object of `D_{QCoh,T}(𝒪_X)`, is a weak generator of that category. -/
+/-- **A generator tested in `D(𝒪_X)` is a weak generator of `D_{QCoh,T}(𝒪_X)`.** If an object `E` of
+`D_QCoh(𝒪_X)` supported on `T` is zero as soon as `Hom(G[n], E) = 0` for all `n ∈ ℤ`, then `G`, as
+an object of `D_{QCoh,T}(𝒪_X)`, is a weak generator of that category. -/
 theorem isWeakTriangulatedGenerator_singleton_quasicoherentDerivedSupportedOn
     (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1))
     (G : (quasicoherentDerivedSupportedOn X T).FullSubcategory)

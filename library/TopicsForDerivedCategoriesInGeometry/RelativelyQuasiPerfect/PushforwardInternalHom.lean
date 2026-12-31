@@ -12,29 +12,24 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import TopicsForDerivedCategoriesInGeometry.Duality.Basic
 
 /-!
-# GL26 Lemma 5.9 (`lem:neeman23lem5_3`): `Rf_* 𝐑𝓗om(E, f^× P) ≅ 𝐑𝓗om(Rf_* E, P)`
+# Duality for the internal Hom: `Rf_* 𝐑𝓗om(E, f^× P) ≅ 𝐑𝓗om(Rf_* E, P)`
 
-Guisado Villalgordo–Lank (GL26), §5 (`sec:quasi-perfect`), **Lemma 5.9** (`lem:neeman23lem5_3`):
-let `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces.  For
+Let `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces.  For
 `E ∈ D_qc(Y)` and `P ∈ D_qc(X)` there is an isomorphism
 
 `Rf_* 𝐑𝓗om(E, f^× P) ≅ 𝐑𝓗om(Rf_* E, P)`,
 
-with `𝐑𝓗om` the internal Hom of `D_qc` (bold in GL26;
-`AlgebraicSpace/DerivedCategoriesOfSpaces/InternalHom/Basic.lean`, `qcHom`), `f^×` the right adjoint
-of `Rf_* :
-D_qc(Y) ⥤ D_qc(X)` (`library/TopicsForDerivedCategoriesInGeometry/Duality/Basic.lean`,
-`upperTimes`).
+with `𝐑𝓗om` the internal Hom of `D_qc` (`qcHom`), and `f^×` the right adjoint of
+`Rf_* : D_qc(Y) ⥤ D_qc(X)` (`upperTimes`) ([GL26, Lemma 5.9]).
 
 ## Main definitions
 
-* `pushQcQcHomUpperTimesIsoOfAdj`: the isomorphism of Lemma 5.9, natural in `P`, for *any* right
-  adjoints `R_E` of `- ⊗^L E` on `D_qc(Y)` and `R_{Rf_*E}` of `- ⊗^L Rf_*E` on `D_qc(X)` (GL26
-  defines `𝐑𝓗om(E, -)` as such a right adjoint); `pushQcQcHomUpperTimesIso` is the case `𝐑𝓗om = Q ∘
-  R𝓗om(i -, i -)` of Lemma 2.11 for any coherators `Q` of `X` and `Y` (which exist for qcqs spaces,
-  `coheratorAdj`).
-* `pushQcQcHomUpperTimesIsoApp`: the isomorphism of Lemma 5.9 (`lem:neeman23lem5_3`) at one object
-  `P` of `D_qc(X)`.
+* `pushQcQcHomUpperTimesIsoOfAdj`: the isomorphism, natural in `P`, for *any* right adjoints `R_E`
+  of `- ⊗^L E` on `D_qc(Y)` and `R_{Rf_*E}` of `- ⊗^L Rf_*E` on `D_qc(X)`;
+  `pushQcQcHomUpperTimesIso` is the case `𝐑𝓗om = Q ∘ R𝓗om(i -, i -)` for any right
+  adjoints `Q` of the inclusions `i` of `D_qc(X)` and `D_qc(Y)` (which exist for quasi-compact
+  quasi-separated spaces, `coheratorAdj`).
+* `pushQcQcHomUpperTimesIsoApp`: the isomorphism at one object `P` of `D_qc(X)`.
 
 ## Implementation notes
 
@@ -43,21 +38,16 @@ The isomorphism is natural in `P`: it is one of functors `D_qc(X) ⥤ D_qc(X)`.
 ### Formal statements
 
 * The hypothesis on `f` is `IsQcqsHom f` (`Y` quasi-compact and quasi-separated, `X`
-  quasi-separated, `f` quasi-compact and quasi-separated), the hypotheses of Stacks 0E55 under
-  which `f^×` is defined.  It holds for `X` and `Y` qcqs, as printed; quasi-compactness of `X` is
-  used only to construct the coherator of `X`, which is here an argument.
-
-The proofs use AxiomMath's
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
-`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`.
+  quasi-separated, `f` quasi-compact and quasi-separated), under which `f^×` is defined
+  ([Stacks, Tag 0E55]).  It holds for `X` and `Y` quasi-compact and quasi-separated;
+  quasi-compactness of `X` is used only to construct the coherator of `X`, which is here an
+  argument.
+* Both sides are right adjoint to `M ↦ Rf_*(Lf^*M ⊗^L E) ≅ M ⊗^L Rf_*E`, by the projection formula.
 
 ## References
 
 * [GL26] Lemma 5.9.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 07A6, 08F4, 08FA, 08IN, 0E55.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0E55.
 -/
 
 @[expose] public noncomputable section
@@ -154,7 +144,7 @@ theorem projIsoQc_hom_app_hom (hfqc : IsQuasiCompact B S hS f.hom)
 
 end Projection
 
-/-! ### Lemma 5.9 -/
+/-! ### The isomorphism -/
 
 /-- **Lemma 5.9** (`lem:neeman23lem5_3`), for any internal Homs.  Let `f : Y ⟶ X` satisfy the
 hypotheses of Stacks 0E55 (`IsQcqsHom`), `E ∈ D_qc(Y)`, and let `R_E` be a right adjoint of

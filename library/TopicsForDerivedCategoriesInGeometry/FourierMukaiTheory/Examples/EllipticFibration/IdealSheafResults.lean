@@ -12,7 +12,7 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.E
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.IdealSheafPullback
 
 /-!
-# Lemma 11.1, Proposition 11.4 and Theorem 1.7 for the ideal sheaf of the diagonal
+# The ideal sheaf of the diagonal: relative perfectness, base change and the autoequivalence
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11.
 The kernel `𝓘_{Δ_f}` is the ideal sheaf of the closed immersion `Δ_f : Y ⟶ Y ×_X Y` (for `f`

@@ -14,19 +14,22 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInvers
 
 Let `f : X ⟶ Y` be a morphism of quasi-compact and quasi-separated schemes, `j : V ⟶ Y` a
 quasi-compact open immersion with base change `j' : U ⟶ X`, and `a`, `a'` the right adjoints of
-`Rf_*` and `Rf'_*` on `D_QCoh`.  By [Stacks, Tag 0A9N], the map `(j')^* ∘ a ⟶ a' ∘ j^*` of
-[Stacks, Tag 0A9L] is invertible on `D⁺_QCoh(𝒪_Y)` if and only if `a(Q)|_U = 0` for every
-`Q ∈ D⁺_QCoh(𝒪_Y)` with `Q|_V = 0`, and likewise on `D_QCoh(𝒪_Y)`.
+`Rf_*` and `Rf'_*` on `D_QCoh`.  The restriction map `(j')^* ∘ a ⟶ a' ∘ j^*` ([Stacks, Tag 0A9L]) is
+invertible on `D⁺_QCoh(𝒪_Y)` if and only if `a(Q)|_U = 0` for every `Q ∈ D⁺_QCoh(𝒪_Y)` with
+`Q|_V = 0`, and likewise on `D_QCoh(𝒪_Y)` ([Stacks, Tag 0A9N]).
 
 ## Main results
 
 * `DCAG.Duality.isIso_twistedInverseImageRestrictionMap_app_iff`: the map is invertible at `K` if
   and only if `(j')^*a(K) ⟶ (j')^*a(Rj_* j^*K)` is.
 * `DCAG.Duality.isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap_of_isBoundedBelow`,
-  `DCAG.Duality.isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap`: parts (1) and (2) of
-  [Stacks, Tag 0A9N] for any cartesian square along an open immersion.
-* `DCAG.Duality.isZero_restrict_twistedInverseImage_of_isBoundedBelow`: part (3).
-* `DCAG.Duality.isIso_twistedInverseImageRestrictionMap_iff`: [Stacks, Tag 0A9N].
+  `DCAG.Duality.isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap`: these two
+  equivalences, for any cartesian square along an open immersion.
+* `DCAG.Duality.isZero_restrict_twistedInverseImage_of_isBoundedBelow`: if `a` commutes with direct
+  sums and the compact objects of `D_QCoh(𝒪_Y)` are bounded below, the condition for bounded below
+  `Q` implies that for all `Q`.
+* `DCAG.Duality.isIso_twistedInverseImageRestrictionMap_iff`: the three statements for an open
+  immersion with quasi-compact source.
 
 ## Implementation notes
 
@@ -85,7 +88,7 @@ variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j :
   [(quasiCoherentDerivedPushforward f' hpushf').IsLeftAdjoint]
   (sq : IsPullback j' f' f j)
 
-/-- The map of [Stacks, Tag 0A9L] is invertible at `K` if and only if
+/-- The restriction map `(j')^*a(K) ⟶ a'(j^*K)` is invertible if and only if
 `(j')^*a(K) ⟶ (j')^*a(Rj_* j^*K)`, the image of the unit of `j^* ⊣ Rj_*`, is. -/
 theorem isIso_twistedInverseImageRestrictionMap_app_iff (K : quasiCoherentDerivedCategory Y) :
     IsIso ((twistedInverseImageRestrictionMap j' f' f j hpushj' hpushf hpushf' hpushj
@@ -165,9 +168,9 @@ private theorem isGE_cone_unit
 
 end Cone
 
-/-- **The cone of the unit.**  For `K ∈ D_QCoh(𝒪_Y)`, the unit `K ⟶ Rj_* j^*K` has a cone `Q` that
+/-- **The cone of the unit.** For `K ∈ D_QCoh(𝒪_Y)`, the unit `K ⟶ Rj_* j^*K` has a cone `Q` that
 restricts to zero on `V`, is in degrees `≥ n - 1` if `K` is in degrees `≥ n`, and for which
-`a(Q)|_U = 0` implies that the map of [Stacks, Tag 0A9L] is invertible at `K`. -/
+`a(Q)|_U = 0` implies that the restriction map `(j')^*a(K) ⟶ a'(j^*K)` is invertible. -/
 theorem exists_cone_unit (K : quasiCoherentDerivedCategory Y) :
     ∃ Q : quasiCoherentDerivedCategory Y,
       IsZero ((derivedRestrict j).obj Q.obj) ∧
@@ -192,7 +195,8 @@ theorem exists_cone_unit (K : quasiCoherentDerivedCategory Y) :
     (Triangle.isZero₃_iff_isIso₁ _ hT').1 hQ
   exact isIso_of_reflects_iso _ (ObjectProperty.ι _)
 
-/-- If `Q|_V = 0` and the map of [Stacks, Tag 0A9L] is invertible at `Q`, then `a(Q)|_U = 0`. -/
+/-- If `Q|_V = 0` and the restriction map `(j')^*a(Q) ⟶ a'(j^*Q)` is invertible, then `a(Q)|_U = 0`.
+-/
 theorem isZero_of_isIso_twistedInverseImageRestrictionMap_app (Q : quasiCoherentDerivedCategory Y)
     (hQ : IsZero ((derivedRestrict j).obj Q.obj))
     (h : IsIso ((twistedInverseImageRestrictionMap j' f' f j hpushj' hpushf hpushf' hpushj
@@ -218,9 +222,10 @@ theorem isZero_of_isIso_twistedInverseImageRestrictionMap_app (Q : quasiCoherent
     ((quasiCoherentDerivedRestrict j' (isQuasicoherent_homology_derivedRestrict j')).map
       ((twistedInverseImage f hpushf).map (adjL.unit.app Q)))))
 
-/-- **[Stacks, Tag 0A9N], part (1), for a cartesian square along an open immersion.**  One has
-`a(Q)|_U = 0` for all `Q ∈ D⁺_QCoh(𝒪_Y)` with `Q|_V = 0` if and only if the map
-`(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on `D⁺_QCoh(𝒪_Y)`. -/
+/-- **Restriction of the twisted inverse image and supports, for bounded below objects**
+([Stacks, Tag 0A9N], part (1)). One has `a(Q)|_U = 0` for all `Q ∈ D⁺_QCoh(𝒪_Y)` with `Q|_V = 0` if
+and only if the map `(j')^* ∘ a ⟶ a' ∘ j^*` is invertible on `D⁺_QCoh(𝒪_Y)`.
+-/
 theorem isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap_of_isBoundedBelow :
     (∀ Q : quasiCoherentDerivedCategory Y, DerivedCategoryB.IsBoundedBelow Q.obj →
       IsZero ((derivedRestrict j).obj Q.obj) →
@@ -237,9 +242,9 @@ theorem isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap_of_isBounde
   have := hQb n hGE
   exact hiso (h Q ⟨n - 1, fun i hi ↦ DerivedCategory.isZero_of_isGE _ (n - 1) i hi⟩ hQ)
 
-/-- **[Stacks, Tag 0A9N], part (2), for a cartesian square along an open immersion.**  One has
-`a(Q)|_U = 0` for all `Q ∈ D_QCoh(𝒪_Y)` with `Q|_V = 0` if and only if the map
-`(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on `D_QCoh(𝒪_Y)`. -/
+/-- **Restriction of the twisted inverse image and supports** ([Stacks, Tag 0A9N], part (2)). One
+has `a(Q)|_U = 0` for all `Q ∈ D_QCoh(𝒪_Y)` with `Q|_V = 0` if and only if the map
+`(j')^* ∘ a ⟶ a' ∘ j^*` is invertible on `D_QCoh(𝒪_Y)`. -/
 theorem isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap :
     (∀ Q : quasiCoherentDerivedCategory Y, IsZero ((derivedRestrict j).obj Q.obj) →
         IsZero ((derivedRestrict j').obj ((twistedInverseImage f hpushf).obj Q).obj)) ↔
@@ -281,9 +286,10 @@ variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f : X ⟶ Y) (j : V ⟶ Y)
       ((derivedPushforward f).obj K.obj)).IsQuasicoherent)
   [(quasiCoherentDerivedPushforward f hpushf).IsLeftAdjoint]
 
-/-- **[Stacks, Tag 0A9N], part (3).**  Let the compact objects of `D_QCoh(𝒪_Y)` be bounded below,
-and let `a` commute with direct sums.  If `a(Q)|_U = 0` for all `Q ∈ D⁺_QCoh(𝒪_Y)` with `Q|_V = 0`,
-then also for all `Q ∈ D_QCoh(𝒪_Y)` with `Q|_V = 0`. -/
+/-- **The condition on supports passes from bounded below to all objects** ([Stacks, Tag 0A9N], part
+(3)).  Let the compact objects of `D_QCoh(𝒪_Y)` be bounded below, and let `a` commute with direct
+sums.  If `a(Q)|_U = 0` for all `Q ∈ D⁺_QCoh(𝒪_Y)` with `Q|_V = 0`, then also for all
+`Q ∈ D_QCoh(𝒪_Y)` with `Q|_V = 0`. -/
 theorem isZero_restrict_twistedInverseImage_of_isBoundedBelow
     [∀ α : Type u, PreservesColimitsOfShape (Discrete α) (twistedInverseImage f hpushf)]
     (hbdd : ∀ K : quasiCoherentDerivedCategory Y, IsCompactObject.{u} K →
@@ -332,10 +338,11 @@ variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j :
   [IsOpenImmersion j] [CompactSpace X] [QuasiSeparatedSpace X] [CompactSpace Y]
   [QuasiSeparatedSpace Y] [CompactSpace V]
 
-/-- **[Stacks, Tag 0A9N].**  Let `f : X ⟶ Y` be a morphism of quasi-compact and quasi-separated
-schemes, `a` the right adjoint of `Rf_*` on `D_QCoh`, `j : V ⟶ Y` an open immersion with `V`
-quasi-compact and `j' : U ⟶ X` its base change.  Let `φ : (j')^* ∘ a ⟶ a' ∘ j^*` be the map of
-[Stacks, Tag 0A9L].
+/-- **Restriction of the twisted inverse image to opens and supports** ([Stacks, Tag 0A9N]).  Let
+`f : X ⟶ Y` be a morphism of quasi-compact and quasi-separated schemes, `a` the right adjoint of
+`Rf_*` on `D_QCoh`, `j : V ⟶ Y` an open immersion with `V` quasi-compact and `j' : U ⟶ X` its base
+change.  Let `φ : (j')^* ∘ a ⟶ a' ∘ j^*` be the restriction map
+`DCAG.Duality.OpenImmersion.twistedInverseImageRestrictionMap`.
 
 1. `a(Q)|_U = 0` for all `Q ∈ D⁺_QCoh(𝒪_Y)` with `Q|_V = 0` if and only if `φ` is invertible on
    `D⁺_QCoh(𝒪_Y)`.

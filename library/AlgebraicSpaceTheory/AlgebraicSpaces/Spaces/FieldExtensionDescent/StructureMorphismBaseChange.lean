@@ -28,16 +28,11 @@ public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
 public import SchemeTheory.TopologiesOnSchemes.Fppf
 
 /-!
-# Separatedness and local finite type over the base under a change of base scheme
+# Identities of representable presheaves and properties of morphisms
 
-Let `g : S ⟶ S'` be a morphism of base schemes of a big fppf site. If the structure morphism of an
-algebraic space over `S'` is separated, or locally of finite type, then so is the structure
-morphism of its base change along `g`, over `S`.
-
-## References
-
-* [Stacks Project, Tag 03I5](https://stacks.math.columbia.edu/tag/03I5)
-* [Stacks Project, Tag 03MJ](https://stacks.math.columbia.edu/tag/03MJ)
+Let `P` be a property of morphisms of schemes that every isomorphism has.  Then the identity of the
+presheaf represented by a scheme over the base has the property that `P` induces on representable
+morphisms of presheaves.
 -/
 
 @[expose] public noncomputable section

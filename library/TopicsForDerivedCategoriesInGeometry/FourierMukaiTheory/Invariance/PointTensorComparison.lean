@@ -79,8 +79,9 @@ theorem isNoetherianSpace_specStalk {Y : AlgebraicSpaces B S hS}
     inferInstanceAs (AlgebraicGeometry.IsNoetherian (Spec _))
   exact AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian _
 
-/-- In the situation of [Lan26k, Lemma 4.3] the derived direct image is zero only for the zero
-object. -/
+/-- Let `q : V ⟶ T` be a proper morphism to a Noetherian algebraic space and `p : W ⟶ V` a closed
+immersion with `p ≫ q` finite.  An object of `D^b_coh(V)` with support in the image of `W` is zero
+if and only if its derived direct image `Rq_*C` is ([Lan26k, Lemma 4.3]). -/
 theorem isZero_push_obj_iff_of_isFinite
     {V T W : AlgebraicSpaces B S hS} (q : V ⟶ T) (p : W ⟶ V) (hT : IsNoetherianSpace T)
     (hq : IsProperHom q) (hp : IsClosedImmersion B S hS p.hom)

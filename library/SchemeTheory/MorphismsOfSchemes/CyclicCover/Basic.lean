@@ -69,8 +69,8 @@ theorem finite_functionFieldHom : c.functionFieldHom.hom.Finite :=
   (RingHom.finite_algebraMap.2 c.isReduced_coverRing_and_finite.2).comp
     (.of_surjective _ (RingEquiv.surjective _))
 
-/-- **Setup 9.35** (`setup:cyclic`): the normalized cyclic cover is the normalization of
-$W_0 \cong \operatorname{Spec}(B_0)$ in `L` in the sense of Setup 9.15. -/
+/-- **Setup 9.35** (`setup:cyclic`): the normalized cyclic cover is the normalization of $W_0 \cong
+\operatorname{Spec}(B_0)$ in `L`, `Scheme.normalizationIn` ([Lan26m, Setup 9.15]). -/
 theorem exists_iso_normalizationIn : ∃ e : c.cover ≅ Scheme.normalizationIn c.functionFieldHom,
     e.hom ≫ Scheme.fromNormalizationIn c.functionFieldHom ≫ c.opens.2.isoSpec.inv =
       c.coverHom := by

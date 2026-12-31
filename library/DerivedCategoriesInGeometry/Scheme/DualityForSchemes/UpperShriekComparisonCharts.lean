@@ -17,11 +17,11 @@ public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.SmoothTarget
 /-!
 # The comparison map of the upper shriek functor for perfect morphisms
 
-Let `f` be a perfect morphism of schemes separated and of finite type over a Noetherian scheme,
-with compactification `f = f̄ ∘ j`.  Then the restriction to `X` of the comparison map `Lf̄^* K ⊗
-f̄^× 𝒪_Y ⟶ f̄^× K` is an isomorphism for bounded below `K`.  The question is local; on affine opens
-the compactification can be replaced by the closure in a projective space.  See the proof of
-[Stacks, Tag 0B6U (e)].
+Let `f` be a perfect morphism of schemes separated and of finite type over a Noetherian scheme, with
+compactification `f = f̄ ∘ j`.  Then the restriction to `X` of the comparison map
+`Lf̄^* K ⊗ f̄^× 𝒪_Y ⟶ f̄^× K` is an isomorphism for bounded below `K`.  The question is local; on
+affine opens the compactification can be replaced by the closure in a projective space
+([Stacks, Tag 0B6U], part (e), in the proof).
 
 ## Main results
 

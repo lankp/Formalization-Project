@@ -21,8 +21,8 @@ Let $X$ be a locally Noetherian scheme, $j \colon U = \operatorname{Spec}(R) \to
 immersion and $E, F \in D^b_{\mathrm{coh}}(X)$, represented by a complex $A$ and a K-injective
 complex $I$.  A cocycle of sections over $U$ of the complex $\mathcal{H}om^\bullet(A, I)$ defines a
 section over $U$ of $\mathcal{E}xt^q(E, F)$ and a morphism $E|_U \to F|_U[q]$; the isomorphism
-$\Gamma(U, \mathcal{E}xt^q(E, F)) \cong \operatorname{Hom}(E|_U, F|_U[q])$ of [Lan26l, §2.6] carries
-the first to the second.
+$\Gamma(U, \mathcal{E}xt^q(E, F)) \cong \operatorname{Hom}(E|_U, F|_U[q])$ ([Lan26l, Section 2.6])
+carries the first to the second.
 
 ## Main definitions
 

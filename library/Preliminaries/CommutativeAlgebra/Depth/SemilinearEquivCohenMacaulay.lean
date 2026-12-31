@@ -11,43 +11,29 @@ public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
 public import Preliminaries.CommutativeAlgebra.Depth.SemilinearEquiv
 
 /-!
-# Maximal Cohen–Macaulayness across a semilinear isomorphism of modules
+# Maximal Cohen–Macaulay modules along a semilinear isomorphism
 
-`Module.depth_eq_of_ringEquiv` transports the depth of a ring *along itself* across a ring
-isomorphism `e : A ≃+* B`. What is wanted when a local ring is presented in two ways is the
-same fact for an arbitrary module: the module over `A` and the module over `B` are then not the
-same module over the same ring, and all that relates them is an additive isomorphism
-`f : M ≃+ N` with `f (a • m) = e a • f m`, that is, a semilinear isomorphism over `e`.
+Let `e : A ≃+* B` be an isomorphism of rings and `f : M ≃+ N` an additive isomorphism of an
+`A`-module with a `B`-module such that `f (a • m) = e a • f m`. Then `M` and `N` have the same
+depth, and `M` is maximal Cohen–Macaulay if and only if `N` is. The case `M = A`, `N = B` is
+`Module.depth_eq_of_ringEquiv`.
 
-This is exactly the shape in which the stalk of a quasi-coherent module on an affine open is
-presented: `AlgebraicGeometry.IsAffineOpen.isLocalization_stalk` identifies the local ring
-`𝒪_{X, x}` with `Γ(X, U)_𝔭` only up to a ring isomorphism, and
-`DCAG.ModuleStalkSpecialization.isLocalizedModule_germₗ` identifies the stalk `ℱ_x` with
-`Γ(U, ℱ)_𝔭` only up to an additive isomorphism semilinear over it.
+The stalk of a quasi-coherent module `ℱ` on an affine open `U` has this form: the local ring
+`𝒪_{X, x}` is isomorphic to `Γ(X, U)_𝔭` by `AlgebraicGeometry.IsAffineOpen.isLocalization_stalk`,
+and `ℱ_x` to `Γ(U, ℱ)_𝔭` by `DCAG.ModuleStalkSpecialization.isLocalizedModule_germₗ`.
 
 ## Main results
 
-* `Module.depth_maximalIdeal_eq_of_semilinearEquiv`: the same at the maximal ideals of two local
-  rings, which is the form a transport between two presentations of one local ring takes.
-* `Module.isMaximalCohenMacaulay_of_semilinearEquiv`: being maximal Cohen–Macaulay
-  ([Stacks, Tag 00NF]) transports.
+* `Module.depth_maximalIdeal_eq_of_semilinearEquiv`: the depths at the maximal ideals of two local
+  rings are equal.
+* `Module.isMaximalCohenMacaulay_of_semilinearEquiv`: if one of the modules is maximal
+  Cohen–Macaulay, that is, of depth equal to the dimension of the ring, so is the other.
 
 ## Implementation notes
 
-The semilinearity is written as an `AddEquiv` together with the hypothesis
-`∀ a m, f (a • m) = e a • f m`, rather than as a `≃ₛₗ`, following
-`Module.IsReflexive.of_ringEquiv` in `StacksFrontier/Algebra/Module/Reflexive/RingEquiv.lean`: the
-type of a `≃ₛₗ` mentions `RingHomInvPair` instances which a caller would have to bring into
-scope, whereas the two data above are what a caller actually has. Mathlib's
-`AddEquiv.isRegular_congr` is stated over two different rings against precisely this
-compatibility, so the regular sequences transport with no further work; only the saturation
-branch `I • M = M` has to be handled by hand, and it is the image of a submodule under a
-semilinear map, which `Submodule.smul_induction_on` gives directly.
-
-Depth is the only numerical ingredient transported here. `Module.supportDim` is *not*: the
-`(S_k)` consequence above needs only `Module.supportDim_le_ringKrullDim`, so a transport of the
-support dimension — which would be the homeomorphism `PrimeSpectrum.comap e` together with the
-matching of the two supports — is not needed for maximal Cohen–Macaulayness and is not proved.
+The isomorphism is an `AddEquiv` with the hypothesis `∀ a m, f (a • m) = e a • f m` and not a `≃ₛₗ`,
+whose type needs `RingHomInvPair` instances. Mathlib's `AddEquiv.isRegular_congr` has the same
+hypothesis.
 
 ## References
 

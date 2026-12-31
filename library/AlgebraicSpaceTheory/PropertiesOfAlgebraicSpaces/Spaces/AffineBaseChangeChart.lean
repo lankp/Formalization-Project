@@ -36,9 +36,9 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Let `f : Y ⟶ X` be an affine morphism of algebraic spaces over `S`, in the sense of Stacks 03WF,
-and let `Q` be an étale chart of `X` whose scheme is affine.  Then the scheme of the étale chart
-`Q ×_X Y` of `Y` is affine. -/
+/-- Let `f : Y ⟶ X` be an affine morphism of algebraic spaces over `S`
+(`AlgebraicGeometry.Space.IsAffineHom`), and let `Q` be an étale chart of `X` whose scheme is
+affine. Then the scheme of the étale chart `Q ×_X Y` of `Y` is affine. -/
 theorem isAffine_smallBaseChange_obj {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
     (Q : SmallEtale B S hS X.1)

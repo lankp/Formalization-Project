@@ -65,7 +65,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   [shriekP.Additive] [PreservesFiniteLimits shriekP] [PreservesFiniteColimits shriekP]
 
 include adjU adjV adjP in
-/-- **The Mayer–Vietoris sequence of Stacks 08H9 for any choice of the extensions by zero.** Let
+/-- **The Mayer–Vietoris sequence of morphisms in the derived category, for any choice of the
+extensions by zero** ([Stacks, Tag 08H9]). Let
 `(U ⊆ X, j_V : V ⟶ X)` be an elementary distinguished square of algebraic spaces over a scheme `S`,
 let `P = U ×_X V`, write `(-)|_Y` for restriction of modules along `j_Y : Y ⟶ X` and let `j_{Y!}` be
 a left adjoint of it, extension by zero, with counit `j_{Y!}(F|_Y) ⟶ F`. Then for all objects `E`

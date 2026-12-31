@@ -16,11 +16,13 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Singularity
 /-!
 # Base change of the functors on singularity categories
 
-Let `E` be a kernel on `Y₁ ×_{S'} Y₂` as in Setup 4.2 of [Lan26g] and `t : T ⟶ S'` a quasi-affine
-morphism of Noetherian algebraic spaces.  The base change `E_T` induces a functor `Φ_{E_T}^sg` from
-`D_sg(Y₁ ×_{S'} T)` to `D_sg(Y₂ ×_{S'} T)`.  If the pullback of `G₁` is a classical generator of
-`D^b_coh(Y₁ ×_{S'} T)`, then `Φ_{E_T}^sg` is fully faithful if and only if the pullback of the cone
-of the unit `η_{G₁}` over `S'` is perfect.
+Let `f_i : Y_i ⟶ S'` be proper flat morphisms to a Noetherian algebraic space, and let
+`E ∈ D^b_coh(Y₁ ×_{S'} Y₂)` and the kernel `E_R = 𝐑𝓗om(E, p₂^!𝒪_{Y₂})` of the right adjoint of `Φ_E`
+be relatively perfect over each `Y_i`.  This is the *adjoint situation* ([Lan26g, Setup 4.2]). Let
+`t : T ⟶ S'` be a quasi-affine morphism of Noetherian algebraic spaces.  The base change `E_T`
+induces a functor `Φ_{E_T}^sg` from `D_sg(Y₁ ×_{S'} T)` to `D_sg(Y₂ ×_{S'} T)`.  If the pullback of
+`G₁` is a classical generator of `D^b_coh(Y₁ ×_{S'} T)`, then `Φ_{E_T}^sg` is fully faithful if and
+only if the pullback of the cone of the unit `η_{G₁}` over `S'` is perfect.
 
 ## Main definitions
 
@@ -176,10 +178,11 @@ variable (E : (Dqc (pullback f₁ f₂)).FullSubcategory) (hE : DbCoh _ E.obj)
     qcSymmTransform f₁ f₂ hS' hf₁ hf₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E))
 
 include hR₁ hR₂ in
-/-- **The criterion of Lemma 4.10 after base change.**  In Setup 4.2 let `t : T ⟶ S'` be
-quasi-affine, with `T` Noetherian, and let `G₁ ∈ D^b_coh(Y₁)` be such that `Lt₁^*G₁` is a classical
-generator of `D^b_coh(Y₁ ×_{S'} T)`.  Then `Φ_{E_T}^sg` is fully faithful if and only if `Lt₁^*` of
-the cone of the unit `η_{G₁}` of `Φ_E ⊣ Φ_{E_R}` is perfect. -/
+/-- **The criterion on the cone of the unit after base change** ([Lan26g, Lemma 4.10])**.**  In the
+adjoint situation let `t : T ⟶ S'` be quasi-affine, with `T` Noetherian, and let `G₁ ∈ D^b_coh(Y₁)`
+be such that `Lt₁^*G₁` is a classical generator of `D^b_coh(Y₁ ×_{S'} T)`.  Then `Φ_{E_T}^sg` is
+fully faithful if and only if `Lt₁^*` of the cone of the unit `η_{G₁}` of `Φ_E ⊣ Φ_{E_R}` is
+perfect. -/
 theorem full_and_faithful_fibreTransformSg_iff (G₁ : D B S hS Y₁) (hG₁ : DbCoh Y₁ G₁)
     (hG₁T : DbCoh _ ((pull (pullback.fst f₁ t)).obj G₁))
     (hgen : (ObjectProperty.singleton (⟨_, hG₁T⟩ : (DbCoh _).FullSubcategory)).triangEnvelope =
@@ -202,10 +205,11 @@ theorem full_and_faithful_fibreTransformSg_iff (G₁ : D B S hS Y₁) (hG₁ : D
     ⟨fun h ↦ h _ hG₁T, trW_unit_app_of_triangEnvelope_eq_top hE'.1 hR'.1 eF' eG adj' hgen⟩
 
 include hE₁ in
-/-- **The criterion of Lemma 4.10 after base change, for the right adjoint.**  In Setup 4.2 let
-`t : T ⟶ S'` be quasi-affine, with `T` Noetherian, and let `G₂ ∈ D^b_coh(Y₂)` be such that `Lt₂^*G₂`
-is a classical generator of `D^b_coh(Y₂ ×_{S'} T)`.  Then `Φ_{(E_R)_T}^sg` is fully faithful if and
-only if `Lt₂^*` of the cone of the counit `ε_{G₂}` of `Φ_E ⊣ Φ_{E_R}` is perfect. -/
+/-- **The criterion on the cone of the counit after base change** ([Lan26g, Lemma 4.10])**.**  In
+the adjoint situation let `t : T ⟶ S'` be quasi-affine, with `T` Noetherian, and let
+`G₂ ∈ D^b_coh(Y₂)` be such that `Lt₂^*G₂` is a classical generator of `D^b_coh(Y₂ ×_{S'} T)`.  Then
+`Φ_{(E_R)_T}^sg` is fully faithful if and only if `Lt₂^*` of the cone of the counit `ε_{G₂}` of
+`Φ_E ⊣ Φ_{E_R}` is perfect. -/
 theorem full_and_faithful_symmFibreTransformSg_iff (G₂ : D B S hS Y₂) (hG₂ : DbCoh Y₂ G₂)
     (hG₂T : DbCoh _ ((pull (pullback.fst f₂ t)).obj G₂))
     (hgen : (ObjectProperty.singleton (⟨_, hG₂T⟩ : (DbCoh _).FullSubcategory)).triangEnvelope =

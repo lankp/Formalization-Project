@@ -241,8 +241,8 @@ theorem homologySectionsOverRingDerivedSheafHomAddEquiv_smul
   rw [hx, homologySectionsOverRingDerivedSheafHomAddEquiv_comp_map, Functor.map_smul,
     CategoryTheory.Functor.map_id, Linear.comp_smul, Category.comp_id]
 
-/-- The identification $H^n(R\Gamma(R\mathcal{H}om(K, L))) \cong \operatorname{Hom}(K, L[n])$ of
-[Stacks, Tag 0B6A] is natural in $K$ and $L$. -/
+/-- The identification $H^n(R\Gamma(R\mathcal{H}om(K, L))) \cong \operatorname{Hom}(K, L[n])$
+([Stacks, Tag 0B6A]) is natural in $K$ and $L$. -/
 theorem homologySectionsOverRingDerivedSheafHomAddEquiv_naturality
     {K K' L L' : DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O))} (k : K' ⟶ K) (l : L ⟶ L')
     (n : ℤ) (x : (DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).obj
@@ -296,8 +296,8 @@ def homologyDerivedGlobalSectionsOverDerivedSheafHomLinearEquiv
         (RingedSite.terminalSectionRingHom_map_smul_eq_smul (ringedSite X.sheaf) isTerminalTop _
           a _)
 
-/-- The isomorphism `homologyDerivedGlobalSectionsOverDerivedSheafHomLinearEquiv` of
-[Stacks, Tag 0B6A] is natural in $E$ and $F$. -/
+/-- The isomorphism $H^n(R\Gamma(R\mathcal{H}om(E, F))) \cong \operatorname{Hom}(E, F[n])$,
+`homologyDerivedGlobalSectionsOverDerivedSheafHomLinearEquiv`, is natural in $E$ and $F$. -/
 theorem homologyDerivedGlobalSectionsOverDerivedSheafHomLinearEquiv_naturality
     {E E' F F' : DerivedCategory X.Modules} (a : E' ⟶ E) (b : F ⟶ F') (n : ℤ)
     (x : (DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).obj

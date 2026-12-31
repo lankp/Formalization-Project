@@ -18,8 +18,9 @@ public import Preliminaries.MoreOnAlgebra.Fitting.Rank
 
 * `Module.IsFiniteLocallyFreeOfRank.of_linearEquiv`: being finite locally free of rank `d` is
   invariant under linear equivalences.
-* `Module.IsFiniteLocallyFreeOfRank.baseChange`: it is preserved by base change.  By Stacks 07ZD it
-  is a condition on Fitting ideals, which commute with base change.
+* `Module.IsFiniteLocallyFreeOfRank.baseChange`: it is preserved by base change.  By
+  `Module.finiteLocallyFreeOfRank_fittingIdeal_tfae` it is a condition on Fitting ideals, which
+  commute with base change.
 
 ## References
 

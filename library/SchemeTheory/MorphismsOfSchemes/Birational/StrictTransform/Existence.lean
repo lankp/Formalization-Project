@@ -48,9 +48,10 @@ Source statement: "Let $h\colon Y \to W$ be a proper birational morphism of Noet
 Suppose that $W$ is normal and $Y$ is reduced.  Then $U_h$ contains every point of $W$ of
 codimension at most one."
 
-Birational is meant in the sense of [Stacks, Tag 01RO].  By
-`AlgebraicGeometry.isBirational_iff_exists_dense_opens` this is [Lan26m, Definition 8.2] for a
-proper morphism of Noetherian schemes. -/
+Birational is `AlgebraicGeometry.IsBirational` ([Stacks, Tag 01RO]).  A proper morphism of
+Noetherian schemes is birational if and only if it is an isomorphism over a dense open subset with
+dense inverse image, which is the definition of the print:
+`AlgebraicGeometry.isBirational_iff_exists_dense_opens`. -/
 @[paper Lan26m "lem:vanishing-strict" "(isomorphism in codimension one)"]
 theorem mem_isoOpen_of_coheight_le_one {w : W} (hw : coheight w ≤ 1) : w ∈ h.isoOpen :=
   h.mem_isoOpen_iff.2 (exists_isIso_restrict_of_coheight_le_one h hh hw)

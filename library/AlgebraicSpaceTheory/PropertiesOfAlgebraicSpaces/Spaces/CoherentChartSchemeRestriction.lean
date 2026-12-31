@@ -116,7 +116,8 @@ noncomputable abbrev chartFppfObject (V : SmallEtale B S hS X.1) : BigFppfOver B
   (SmallEtale.toOver B S hS X.1).obj V
 
 /-- The étale chart of $X$ that corresponds to an open `W` of the scheme of an étale chart, through
-the equivalences of Tags 04M0 and 03ED. -/
+the equivalences between the slice at the chart, the small étale site of the chart and the small
+étale site of its scheme. -/
 noncomputable abbrev openChartOfComparison (V : SmallEtale B S hS X.1)
     (W : (chartScheme V).Opens) : SmallEtale B S hS X.1 :=
   ((SmallEtale.chartLocalizationEquivalence B S hS X.1 V).functor.obj

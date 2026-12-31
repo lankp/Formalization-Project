@@ -21,29 +21,10 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPullback.UnitComparison
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.KoszulLiftSheaf
 
 /-!
-# The amplitude of derived pullback along a Tor-independent base change
+# The stalk of the structure sheaf as a module
 
-Consider a cartesian square
-
-```
-X' --g'--> X
-|f'        |f
-v          v
-Spec R' --> Spec R
-```
-
-with `X` and `Spec R'` Tor independent over `Spec R`, and suppose `R'` has Tor amplitude in
-`[a, b]` over `R`. Then `L(g')^*` lowers lower bounds on cohomology by at most `-a`. At a point
-`x'` of `X'` the stalk of `L(g')^*N` is `𝒪_{X',x'} ⊗^𝐋_{𝒪_{X,g'(x')}} N_{g'(x')}`, and the
-local ring `𝒪_{X',x'}` has Tor amplitude in `[a, b]` over `𝒪_{X,g'(x')}`: this is
-Stacks 0C0V applied to the transposed square and to `𝒪_{Spec R'}`, whose Tor amplitude over
-`Spec R` is that of `R'` over `R` (Stacks 0DHY).
-
-## References
-
-* [Stacks Project, Tag 0C0V](https://stacks.math.columbia.edu/tag/0C0V)
-* [Stacks Project, Tag 0DHY](https://stacks.math.columbia.edu/tag/0DHY)
-* [Stacks Project, Tag 0AA7](https://stacks.math.columbia.edu/tag/0AA7)
+For a scheme `Z` and a point `z` the stalk at `z` of the `𝒪_Z`-module `𝒪_Z` is the module `𝒪_{Z,z}`
+over the local ring `𝒪_{Z,z}`.
 -/
 
 @[expose] public noncomputable section

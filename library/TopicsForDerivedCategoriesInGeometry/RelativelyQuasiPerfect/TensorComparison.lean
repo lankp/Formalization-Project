@@ -11,12 +11,12 @@ public import Preliminaries.Categories.Monoidal.InternalHomStrengthTensorDual
 public import Preliminaries.Categories.Monoidal.ProjectionFormulaDualizable
 
 /-!
-# The canonical morphism of GL26 Proposition 5.12, for monoidal categories
+# The canonical morphism `H (a G) ⊗ F B ⟶ H (a (G ⊗ B))` for monoidal categories
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), **Proposition
-5.12** (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`): the
-categorical part of its proof for perfect `B`.  Mathlib and the statements about monoidal categories
-of AxiomMath's Stacks Project (Stacks 0A9S, 0BYS).
+For a morphism `f : Y ⟶ X` of algebraic spaces there is a canonical morphism
+`𝐑𝓗om(E, f^×G) ⊗^L Lf^*B ⟶ 𝐑𝓗om(E, f^×(G ⊗^L B))` ([GL26, Proposition 5.12]).  This file constructs
+it for monoidal categories, and proves that it is an isomorphism if `B` is dualizable, as perfect
+complexes are.
 
 ## Setting
 
@@ -25,43 +25,42 @@ functor (`Lf^*`) with a right adjoint `G` (`Rf_*`), which has a right adjoint `a
 object `E` of `D` and a right adjoint `H` of `- ⊗ E` (`𝐑𝓗om(E, -)`).
 
 * `projectionMapRight adj E K : G E ⊗ K ⟶ G (E ⊗ F K)`, the projection map with the pulled back
-  factor on the right (the shape of Stacks 08IN in the repository,
-  `smallEtaleProjectionFormulaMap`): the adjoint of `δ : F (G E ⊗ K) ⟶ F G E ⊗ F K`
-  followed by the counit.
-* `projectionFormulaMap_eq`: AxiomMath's projection map `K ⊗ G E ⟶ G (F K ⊗ E)` (factor on the
+  factor on the right (as in `smallEtaleProjectionFormulaMap`): the adjoint of
+  `δ : F (G E ⊗ K) ⟶ F G E ⊗ F K` followed by the counit.
+* `projectionFormulaMap_eq`: the projection map `K ⊗ G E ⟶ G (F K ⊗ E)` (factor on the
   left) is `projectionMapRight` conjugated by the braidings, because `F` is braided.
-* `tensorComparison adj adj' adjE G B : H (a G) ⊗ F B ⟶ H (a (G ⊗ B))`, **the canonical morphism
-  of Proposition 5.12**, defined when the projection maps are invertible: the composite
+* `tensorComparison adj adj' adjE G B : H (a G) ⊗ F B ⟶ H (a (G ⊗ B))`, **the canonical morphism**,
+  defined when the projection maps are invertible: the composite
 
   `H (a G) ⊗ F B ≅ F B ⊗ H (a G) ⟶ H (F B ⊗ a G) ⟶ H (a (B ⊗ G)) ≅ H (a (G ⊗ B))`
 
-  of the braiding, the strength of the internal Hom (the tensor–Hom diagonal of Stacks 0BYS:
-  the adjoint of the associator followed by the evaluation), `H` of the comparison
-  `F B ⊗ a G ⟶ a (B ⊗ G)` of Stacks 0A9S (48.8.0.1 in two variables: the adjoint of the inverse
-  projection map followed by the counit of `G ⊣ a`), and the braiding.
+  of the braiding, the strength of the internal Hom (the adjoint of the associator followed by the
+  evaluation), `H` of the comparison `F B ⊗ a G ⟶ a (B ⊗ G)` (the adjoint of
+  the inverse projection map followed by the counit of `G ⊣ a`), and the
+  braiding.
 * `tensorComparison_naturality`, `tensorComparisonNatTrans`: it is natural in `B`;
   `tensorComparison_naturality_left`: it is natural in `G` (from the naturality of the strength,
   `internalHomStrength_naturality_right`, and of the comparison, `comparison_naturality_right`).
-* `homEquiv_symm_tensorComparison`: its adjoint is the composite of GL26 (below).
-* `tensorRightIsoInternalHom`: `M ⊗ K ≅ 𝐑𝓗om(K', M)` for `K'` dualizable with dual `K`
-  (Stacks 08JJ).
-* `tensorComparisonHomEquiv`: for a dualizable `B` and every `A`, the chain of bijections of GL26
-  from `Hom(A, H (a G) ⊗ F B)` to `Hom(A, H (a (G ⊗ B)))`; `tensorComparisonHomEquiv_apply`: it is
+* `homEquiv_symm_tensorComparison`: its adjoint is a composite described below.
+* `tensorRightIsoInternalHom`: `M ⊗ K ≅ 𝐑𝓗om(K', M)` for `K'` dualizable with dual `K`.
+* `tensorComparisonHomEquiv`: for a dualizable `B` and every `A`, a chain of bijections from
+  `Hom(A, H (a G) ⊗ F B)` to `Hom(A, H (a (G ⊗ B)))`; `tensorComparisonHomEquiv_apply`: it is
   postcomposition with the canonical morphism.
 * **`isIso_tensorComparison`: if `B` and `F B` have duals `B'` and `N`, and `F B' ≅ N` compatibly
   with the evaluations, the canonical morphism is an isomorphism.**
 
-## Rendering
+## The adjoint of the canonical morphism
 
-The morphism of GL26 is the adjoint, for `Rf_*(E ⊗ -) ⊣ 𝐑𝓗om(E, f^×(-))`, of `Rf_*(E ⊗ 𝐑𝓗om(E, f^×G)
-⊗ Lf^*B) ≅ Rf_*(E ⊗ 𝐑𝓗om(E, f^×G)) ⊗ B ⟶ G ⊗ B` (the projection formula and the counit).  The
-adjunction `Rf_*(- ⊗ E) ⊣ 𝐑𝓗om(E, f^×(-))` is a composite of two adjunctions, and the morphism is
-written as the composite of the two corresponding canonical maps (for `- ⊗ E ⊣ 𝐑𝓗om(E, -)` and for
-`Rf_* ⊣ f^×`), with the symmetry of `⊗` written out.  `homEquiv_symm_tensorComparison` proves that
-this is GL26's morphism: its adjoint for `Rf_*(- ⊗ E) ⊣ 𝐑𝓗om(E, f^×(-))` is the interchange
+The canonical morphism is the adjoint, for `Rf_*(E ⊗ -) ⊣ 𝐑𝓗om(E, f^×(-))`, of
+`Rf_*(E ⊗ 𝐑𝓗om(E, f^×G) ⊗ Lf^*B) ≅ Rf_*(E ⊗ 𝐑𝓗om(E, f^×G)) ⊗ B ⟶ G ⊗ B` (the projection formula and
+the counit).  The adjunction `Rf_*(- ⊗ E) ⊣ 𝐑𝓗om(E, f^×(-))` is a composite of two adjunctions, and
+the morphism is written as the composite of the two corresponding canonical maps (for
+`- ⊗ E ⊣ 𝐑𝓗om(E, -)` and for `Rf_* ⊣ f^×`), with the symmetry of `⊗` written out.
+`homEquiv_symm_tensorComparison` proves that the two agree: its adjoint for
+`Rf_*(- ⊗ E) ⊣ 𝐑𝓗om(E, f^×(-))` is the interchange
 `Rf_*((𝐑𝓗om(E, f^×G) ⊗ Lf^*B) ⊗ E) ≅ Rf_*((𝐑𝓗om(E, f^×G) ⊗ E) ⊗ Lf^*B)`, the inverse of the
-projection map, and the counit tensored with `B`.  (GL26 writes `E` on the left; the adjunction `- ⊗
-E ⊣ 𝐑𝓗om(E, -)` of the repository, AxiomMath's Stacks 08J8, has it on the right.)
+projection map, and the counit tensored with `B`.  (In the adjunction `- ⊗ E ⊣ 𝐑𝓗om(E, -)` the
+object `E` stands on the right.)
 
 ## Non-vacuity
 
@@ -207,7 +206,7 @@ def tensorComparison (G₀ B : C) : H.obj (a.obj G₀) ⊗ F.obj B ⟶ H.obj (a.
   (β_ (H.obj (a.obj G₀)) (F.obj B)).hom ≫ internalHomStrength adjE (F.obj B) (a.obj G₀) ≫
     H.map (MonoidalProjectionFormula.comparison adj adj' B G₀ ≫ a.map (β_ B G₀).hom)
 
-/-- The canonical morphism of Proposition 5.12 is natural in `B`. -/
+/-- The canonical morphism `H (a G) ⊗ F B ⟶ H (a (G ⊗ B))` is natural in `B`. -/
 theorem tensorComparison_naturality (G₀ : C) {B B' : C} (b : B ⟶ B') :
     H.obj (a.obj G₀) ◁ F.map b ≫ tensorComparison adj adj' adjE G₀ B' =
       tensorComparison adj adj' adjE G₀ B ≫ H.map (a.map (G₀ ◁ b)) := by
@@ -225,7 +224,7 @@ def tensorComparisonNatTrans (G₀ : C) :
   app B := tensorComparison adj adj' adjE G₀ B
   naturality _ _ b := tensorComparison_naturality adj adj' adjE G₀ b
 
-/-- The canonical morphism of Proposition 5.12 is natural in `G`. -/
+/-- The canonical morphism `H (a G) ⊗ F B ⟶ H (a (G ⊗ B))` is natural in `G`. -/
 @[reassoc]
 theorem tensorComparison_naturality_left {G₀ G₀' : C} (g : G₀ ⟶ G₀') (B : C) :
     H.map (a.map g) ▷ F.obj B ≫ tensorComparison adj adj' adjE G₀' B =

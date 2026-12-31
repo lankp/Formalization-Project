@@ -16,30 +16,27 @@ public import Preliminaries.ModulesOnSites.Sheaf.SiteEquivalenceTransport
 /-!
 # The affine algebraic space `Spec R` and the functor `Φ : D(R) ⥤ D(𝒪_{Spec R})`
 
-Lank–Pauwels, *Gluing weak approximability along recollements* (LP26), Corollary 1.2
-(`cor:weak_approx_spaces`), affine base case: the setting.
+This is the affine case of the setting of Lank–Pauwels, *Gluing weak approximability along
+recollements* (LP26), Corollary 1.2 (`cor:weak_approx_spaces`): `D_qc(X)`, and its subcategory of
+objects supported on a closed subset with quasi-compact complement, are weakly approximable for `X`
+quasi-compact and quasi-separated.
 
 Let `U` be an object of the big fppf site over `S` whose underlying scheme `X_U` is affine,
 with ring of global functions `R = Γ(X_U, 𝒪)`, and let `h_U = yoneda.obj U` be the algebraic
-space it represents (the algebraic space `Spec R` of LP26 and GL26 §2.2).  Every affine scheme
-of the site over `S` is of this form, so this is LP26's affine base case in AxiomMath's model.
+space it represents, the algebraic space `Spec R`.  Every affine scheme of the site over `S` is of
+this form.
 
 This file only makes definitions.
 
 ## Main definitions
 
 * `DCAG.AlgebraicSpace.Affine.space U`: the algebraic space `h_U`.
-* `DCAG.AlgebraicSpace.Affine.associated U`: the associated-module functor
-  `Mod(R) ⥤ Mod(𝒪_{h_U})`, `M ↦ M^~`, pulled back along `X_U ≅ Spec R`, made a module on the small
-  étale site of `X_U` (Stacks 03DU (4)) and transported to the small étale site of `h_U`.  It is,
-  verbatim, the body of AxiomMath's `AlgebraicGeometry.Space.representedAffineAssociated`
-  (`PropertiesOfAlgebraicSpaces/Spaces/AffineQuasicoherentDerivedEquivalence.lean`), with
-  AxiomMath's `representedSmallEtaleModuleEquivalence B S hS U` written out by its body
-  `DCAG.SheafOfModules.reindexEquivalence (representedSmallEtaleEquivalence B S hS U)
-  (representedSchemeStructureSheaf B S hS U)` and `representedSchemeStructureSheaf` by its body
-  (`Spaces/RepresentedQuasicoherent.lean`).  The continuity instances of the site equivalence come
-  from `Spaces/RepresentedModuleComparison.lean`; they are propositions, so the functor is
-  AxiomMath's.
+* `DCAG.AlgebraicSpace.Affine.associated U`: the associated-module functor `Mod(R) ⥤ Mod(𝒪_{h_U})`,
+  `M ↦ M^~`, pulled back along `X_U ≅ Spec R`, made a module on the small étale site of `X_U`
+  ([Stacks, Tag 03DU]) and transported to the small étale site of `h_U`.  It has the same body as
+  AxiomMath's `AlgebraicGeometry.Space.representedAffineAssociated`
+  (`PropertiesOfAlgebraicSpaces/Spaces/AffineQuasicoherentDerivedEquivalence.lean`), with the
+  equivalence of the two sites and the structure sheaf written out.
 * `DCAG.AlgebraicSpace.Affine.zeroLocusPoints U I`: for an ideal `I ⊆ R`, the set
   `|V(I)| ⊆ |h_U|` of points whose image in `Spec R` (under `|h_U| ≃ₜ X_U ≅ Spec R`,
   Stacks 03BX) lies in `V(I)`.

@@ -70,8 +70,6 @@ of its inclusion is a closed subspace `Z_K` of the algebraic space represented b
 * `AlgebraicGeometry.Space.ker_rep_snd_closedSubspaceOfIdeal`: on the identity chart `Z_K` is cut
   out by `K`.
 * `AlgebraicGeometry.Space.isFinitePresentation_closedSubspaceOfIdeal`: finite presentation.
-* `AlgebraicGeometry.Space.subspacePointSet_closedSubspaceOfIdeal`: the points of `Z_K` are the
-  points of the space over the support of `K`.
 -/
 
 @[expose] public noncomputable section

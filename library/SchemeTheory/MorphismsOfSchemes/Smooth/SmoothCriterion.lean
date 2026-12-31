@@ -16,15 +16,14 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Finite presentation of `a^*Ω_{X/S}` over an arbitrary affine, and rigidity of lifts
 
-This file supplies the two inputs that the correction step (II) of the infinitesimal lifting
-criterion [Stacks Project, Tag 02H6] needs and that the chart-local development of
-`SchemeTheory.MorphismsOfSchemes.Smooth.CotangentFinitePresentation` does not give.
+Two facts for the lifting of morphisms along a first-order thickening of affine schemes, where local
+lifts are corrected to a global one by a Čech cocycle ([Stacks Project, Tag 02H6]).
 
 The first is **global** finite presentation. For `a : T ⟶ X` a morphism from an affine scheme and
 `f : X ⟶ S` locally of finite presentation, the lemma
 `DCAG.Smooth.finitePresentation_pullbackCotangentSheaf` computes `Γ(a^*Ω_{X/S}, ⊤)` only when
 `a` maps the whole of `T` into a single affine chart `W` of `X` lying over an affine open `V` of
-`S`. A general `a` does not, and the Čech argument of Tag 02H6 runs on one global
+`S`. A general `a` does not, and the Čech argument runs on one global
 `Γ(T, ⊤)`-module and its localizations, so it needs
 `Module.FinitePresentation Γ(T, ⊤) Γ(a^*Ω_{X/S}, ⊤)` with no hypothesis on `a` at all. That is
 `DCAG.Smooth.finitePresentation_pullbackCotangentSheaf_of_isAffine`.

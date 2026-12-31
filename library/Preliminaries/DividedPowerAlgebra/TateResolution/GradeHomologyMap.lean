@@ -116,8 +116,7 @@ theorem gradeHomology_mk_eq_mk_iff {n : ℕ} (x y : gradeCycles 𝒜 dA n) :
     Submodule.coe_sub]
 
 /-- The map on cycles induced by a linear map that sends the cycles of degree `n` to cycles of
-degree `m`.  AxiomMath's `gradeCyclesMap` is the case of a map preserving the degrees and
-commuting with the differentials. -/
+degree `m`. -/
 def gradeCyclesMapOfLinearMap (g : A →ₗ[R] B) (n m : ℕ)
     (hg : ∀ x ∈ 𝒜 n, dA x = 0 → g x ∈ ℬ m) (hgd : ∀ x ∈ 𝒜 n, dA x = 0 → dB (g x) = 0) :
     gradeCycles 𝒜 dA n →ₗ[R] gradeCycles ℬ dB m :=

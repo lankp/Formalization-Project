@@ -62,9 +62,9 @@ private lemma isLocalHom_algebraMap_quotient {R : Type u} {S : Type v} [CommRing
     exact (IsLocalHom.map_nonunit (f := algebraMap R S) r
       (IsLocalHom.map_nonunit (f := Ideal.Quotient.mk _) _ ha)).map _
 
-/-- One step of the induction: the local criterion of flatness of tag 00ML for the principal ideal
-`xR`, with both fibres taken as ring quotients. If `xR ≠ R`, `x` is a nonzerodivisor on `S` and the
-fibre `S ⧸ xS` is flat over `R ⧸ xR`, then `S` is flat over `R`. -/
+/-- One step of the induction: the local criterion of flatness ([Stacks, Tag 00ML]) for the
+principal ideal `xR`, with both fibres taken as ring quotients. If `xR ≠ R`, `x` is a nonzerodivisor
+on `S` and the fibre `S ⧸ xS` is flat over `R ⧸ xR`, then `S` is flat over `R`. -/
 private theorem flat_of_isSMulRegular_of_flat_quotient {R : Type u} (S : Type v) [CommRing R]
     [CommRing S] [IsLocalRing R] [IsLocalRing S] [IsNoetherianRing R] [IsNoetherianRing S]
     [Algebra R S] [IsLocalHom (algebraMap R S)] {x : R} (hI : Ideal.span {x} ≠ ⊤)

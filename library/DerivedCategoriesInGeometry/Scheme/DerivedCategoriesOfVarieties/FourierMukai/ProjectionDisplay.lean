@@ -19,8 +19,8 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFor
 # The projection formula for a Fourier-Mukai functor
 
 Let `K` be a kernel on `X ×_S Y`, `ℰ` a module on `X` and `𝒢` a module on `Y` that is perfect in
-degree zero. Then `Φ_K(ℰ) ⊗^𝐋 𝒢 ≅ R pr_{2,*}((L pr_1^*ℰ ⊗^𝐋 K) ⊗^𝐋 L pr_2^*𝒢)`, a step in the proof
-of [Stacks, Tag 0G0E].
+degree zero. Then `Φ_K(ℰ) ⊗^𝐋 𝒢 ≅ R pr_{2,*}((L pr_1^*ℰ ⊗^𝐋 K) ⊗^𝐋 L pr_2^*𝒢)` ([Stacks, Tag 0G0E],
+in the proof).
 
 ## Main definitions
 

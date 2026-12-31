@@ -16,7 +16,8 @@ public import Preliminaries.MoreOnAlgebra.Dualizing.Complex
 
 Mathlib's `HasDerivedCategory` is the choice of a localization, and two choices give equivalent
 categories `D(A)`. The equivalence and its inverse preserve dualizing complexes, because the
-definition of [Stacks, Tag 0A7B] uses only complexes up to isomorphism in `D(A)` and cohomology.
+definition `Dualizing.IsDualizingComplex` ([Stacks, Tag 0A7B]) uses only complexes up to isomorphism
+in `D(A)` and cohomology.
 
 ## Main results
 

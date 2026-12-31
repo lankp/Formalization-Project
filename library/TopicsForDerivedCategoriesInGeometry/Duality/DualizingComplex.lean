@@ -182,7 +182,7 @@ theorem dplusQc_of_isDualizingComplexOnSpace
   exact ⟨⟨n₀, fun n hn ↦ AlgebraicSpace.isZero_homology_of_pull_chart X U hU K.obj K.property n
     (h₀ n hn)⟩, K.property⟩
 
-/-! ### Lemma 3.3 -/
+/-! ### The upper shriek of a dualizing complex -/
 
 section Lemma33
 

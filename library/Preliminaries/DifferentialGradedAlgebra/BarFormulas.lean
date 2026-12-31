@@ -21,8 +21,9 @@ public import Preliminaries.DifferentialGradedAlgebra.BarResolution
 For elements $a_1,\dots,a_p$ of a differential graded algebra `A` of homological degrees
 $i_1,\dots,i_p$ and an element `u` of a differential graded `A`-module `U`, this file computes the
 differential $\partial=\partial'+\partial''$ of the element
-$r\otimes\tilde a_1\otimes\dots\otimes\tilde a_p\otimes u$ of the complex $F(A,U)$ of
-[Avr98, Theorem 3.1.1].
+$r\otimes\tilde a_1\otimes\dots\otimes\tilde a_p\otimes u$ of the complex
+$F(A,U)=\bigoplus_{p\ge0}R\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$, where $\widetilde A$ is
+the cokernel of the unit of `A` ([Avr98, Theorem 3.1.1]).
 
 ## Main definitions
 

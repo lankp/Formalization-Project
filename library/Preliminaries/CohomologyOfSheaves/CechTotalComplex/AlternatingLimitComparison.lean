@@ -18,8 +18,9 @@ public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes
 
 Let `(X, O_X)` be a ringed space, `U` a finite open cover of `X` and `F` a complex of `O_X`-modules
 whose cohomology sheaves have no higher cohomology on the members of a basis. Let `I_n` be a tower
-of bounded below complexes of injectives with quasi-isomorphisms `τ_{≥ -n} F ⟶ I_n` as in
-[Stacks, Tag 071A]. If these induce quasi-isomorphisms of total alternating Čech complexes, then
+of bounded below complexes of injectives with quasi-isomorphisms `τ_{≥ -n} F ⟶ I_n`, compatible with
+the maps of the tower (`DCAG.KInjective.CandidateKInjectiveResolution`, [Stacks, Tag 071A]). If
+these induce quasi-isomorphisms of total alternating Čech complexes, then
 `Tot(Č_alt(U, F)) ⟶ RΓ(X, F)` is an isomorphism.
 
 ## Main results

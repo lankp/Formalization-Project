@@ -23,7 +23,8 @@ public import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
 Let `R` be a commutative ring, `p` a prime of `R` and `K` a perfect object of `D(R)`. If the derived
 fibre `K ⊗ᴸ_R κ(p)` has no cohomology outside the degree `i`, then on a principal neighbourhood of
 `p` the object `K` is a finite free module placed in the degree `i`, whose rank is the dimension of
-the fibre in this degree. This is the local step of [Stacks, Tag 0BDK].
+the fibre in this degree. This is the local step in the construction of the open locus where a
+perfect object is a locally free module in one degree ([Stacks, Tag 0BDK]).
 
 ## Main results
 

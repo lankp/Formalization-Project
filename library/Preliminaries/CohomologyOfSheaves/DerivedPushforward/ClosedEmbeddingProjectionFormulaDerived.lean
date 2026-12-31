@@ -41,9 +41,7 @@ The projection formula morphism `Rf_* E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^* K)` is an 
 
 ## Main results
 
-*
-`DCAG.Cohomology.ClosedEmbeddingProjectionFormulaComplexes.projectionFormulaMap_eq_derivedModelIso`:
-the projection formula morphism is this isomorphism.
+* `projectionFormulaMap_eq_derivedModelIso`: the projection formula morphism is this isomorphism.
 * `DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_of_isClosedEmbedding`: the
   projection formula.
 
@@ -652,7 +650,7 @@ theorem isIso_projectionFormulaMap_Q :
 
 end DCAG.Cohomology.ClosedEmbeddingProjectionFormulaComplexes
 
-/-! ### [Stacks, Tag 0B55] -/
+/-! ### The projection formula in the derived category -/
 
 namespace DCAG.Cohomology.DerivedProjectionFormula
 

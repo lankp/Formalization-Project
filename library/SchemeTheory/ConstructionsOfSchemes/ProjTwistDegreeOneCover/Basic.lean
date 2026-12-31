@@ -67,8 +67,8 @@ variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClas
 abbrev DegreeOneCover : Prop :=
   (⨆ f : 𝒮 1, AlgebraicGeometry.Proj.basicOpen 𝒮 (f : S)) = ⊤
 
-/-- If the standard opens of degree one cover `Proj S`, the open `W₁` of [Stacks, Tag 01MU] is all
-of `Proj S`. -/
+/-- If the standard opens of degree one cover `Proj S`, the open `W₁`, the union of the `D₊(fg)`
+with `deg f = deg g + 1`, is all of `Proj S`. -/
 theorem ratioLocus_one_eq_top (hcover : DegreeOneCover 𝒮) :
     ProjShared.ratioLocus 𝒮 1 = ⊤ :=
   ProjShared.ratioLocus_eq_top_of_iSup_basicOpen_eq_top 𝒮 hcover
@@ -113,8 +113,8 @@ theorem isInvertibleModule_twistingSheaf (hcover : DegreeOneCover 𝒮) (n : ℤ
 variable {M : Type u} [AddCommGroup M] [Module S M] {τ : Type t} [SetLike τ M]
   [AddSubgroupClass τ M] (ℳ : ℤ → τ) [DirectSum.Decomposition ℳ] [SetLike.GradedSMul 𝒮 ℳ]
 
-/-- If the open `W_d` of [Stacks, Tag 01MU] is all of `Proj S`, the map `M~ ⊗ 𝒪(dn) ⟶ M(dn)~` is an
-isomorphism. -/
+/-- If the open `W_d`, the union of the `D₊(fg)` with `deg f = deg g + d`, is all of `Proj S`, the
+map `M~ ⊗ 𝒪(dn) ⟶ M(dn)~` is an isomorphism. -/
 theorem isIso_moduleTwistMap_of_ratioLocus_eq_top {d : ℕ}
     (hd : ProjShared.ratioLocus 𝒮 d = ⊤) (n : ℤ) :
     IsIso (ProjShifted.moduleTwistMap 𝒮 ℳ ((d : ℤ) * n)) := by

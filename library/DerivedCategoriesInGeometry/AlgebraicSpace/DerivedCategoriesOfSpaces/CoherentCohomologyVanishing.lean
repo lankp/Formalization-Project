@@ -26,8 +26,8 @@ import Preliminaries.Tags.StacksAttribute
 # Pseudo-coherent objects on a Noetherian algebraic space
 
 Let `S` be a scheme, `F` a Noetherian algebraic space over `S` and `E` an object of `D_QCoh(𝒪_F)`.
-If `E` is `m`-pseudo-coherent, then `Hⁱ(E)` is coherent for `i ≥ m` and zero for `i ≫ 0`, which is
-(2) ⇒ (1) of Stacks 08IK.  A pseudo-coherent object of `D(𝒪_F)` lies in `D⁻_Coh(𝒪_F)`.
+If `E` is `m`-pseudo-coherent, then `Hⁱ(E)` is coherent for `i ≥ m` and zero for `i ≫ 0` ([Stacks,
+Tag 08IK], (2) implies (1)).  A pseudo-coherent object of `D(𝒪_F)` lies in `D⁻_Coh(𝒪_F)`.
 
 ## Main results
 

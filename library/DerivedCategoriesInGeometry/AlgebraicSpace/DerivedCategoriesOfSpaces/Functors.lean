@@ -11,12 +11,11 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import Preliminaries.CohomologyOnSites.DerivedTensor.RightTExactnessGeneral
 
 /-!
-# The functors of GL26 §2.2 over algebraic spaces
+# Derived pullback, direct image and tensor product on algebraic spaces
 
-GL26 §2.2, `sec:prelim_stacks_functors`: for a morphism `f : X ⟶ Y` of algebraic spaces,
-the derived pullback `Lf^* : D(Y) ⥤ D(X)`, the derived direct image `Rf_* : D(X) ⥤ D(Y)`,
-the adjunction `Lf^* ⊣ Rf_*`, and the derived tensor product `⊗^L` on `D(X)`.  All four are
-AxiomMath's, renamed in
+For a morphism `f : X ⟶ Y` of algebraic spaces: the derived pullback `Lf^* : D(Y) ⥤ D(X)`, the
+derived direct image `Rf_* : D(X) ⥤ D(Y)`, the adjunction `Lf^* ⊣ Rf_*`, and the derived tensor
+product `⊗^L` on `D(X)` ([GL26, §2.2]).  All four are AxiomMath's, renamed in
 `AlgebraicSpace/DerivedCategoriesOfSpaces/DerivedCategory/Defs.lean`:
 
 | here | AxiomMath | Stacks |
@@ -40,7 +39,7 @@ quasi-compact and quasi-separated, Stacks 08FA), that `Lf^*` does (Stacks 08F4) 
 What is added here: the comparison `pullTensorIso` of `Lf^*` with `⊗^L` at two objects; the four
 functors send zero objects to zero objects (`pull`/`push` as adjoints, `⊗^L` by exactness in each
 variable, which is part of AxiomMath's `DerivedTensorProduct` structure), and `⊗^L` is right
-`t`-exact in both variables (`isLE_tensorObj`, AxiomMath's Stacks 06YU).
+`t`-exact in both variables (`isLE_tensorObj`, [Stacks, Tag 06YU]).
 
 ## References
 

@@ -214,8 +214,10 @@ private lemma isNoetherianSpace_edsOpen {W : AlgebraicSpaces B S hS}
         (isEtale_of_isOpenImmersion B S hS hsq.isOpenSubspace.2)) hW.2.2⟩
 
 include hX h in
-/-- The induction of the proof of Theorem 4.15, on the algebraic spaces étale over `X`.  The proof
-uses AxiomMath's `qcqs_induction_on_self` ([Stacks, Tag 08GP]). -/
+/-- If `Φ` is fully faithful after base change to every affine scheme étale over `X`, then
+`Φ^Z_f` is fully faithful ([Lan26m, Theorem 4.15]).  The proof is an induction on the algebraic
+spaces étale over `X` along elementary distinguished squares, AxiomMath's `qcqs_induction_on_self`
+([Stacks, Tag 08GP]). -/
 private theorem isFF_of_forall_isEtale (hf : IsProperHom f)
     (H : ∀ (W : BigFppfOver B S hS) (a : Affine.space W ⟶ X),
       IsAffine ((toScheme B S hS).obj W) → IsEtale B S hS a.hom →
@@ -251,7 +253,8 @@ private theorem isFF_of_forall_isEtale (hf : IsProperHom f)
   exact isFF_of_pullback_snd_id (key X.2 (isEtale_id B S hS _))
 
 include h in
-/-- The remaining claims of Theorems 4.15 and 4.16, from Corollary 3.12. -/
+/-- If `Φ^Z_f` is fully faithful, then its image is dense, and it is an equivalence if the fibres
+of `f` over the points of `Z` have index `1` ([Lan26m, Corollary 3.12]). -/
 private theorem IsFF.hasRetractDenseImage_and_isEquivalence (H : IsFF f Z) :
     ((quotientPush f hX hf hZ).Full ∧ (quotientPush f hX hf hZ).Faithful ∧
       (quotientPush f hX hf hZ).HasRetractDenseImage) ∧
@@ -446,8 +449,9 @@ private theorem range_ptsMap_opensObjectι (V : ((toScheme B S hS).obj U).Opens)
     (Set.ext_iff.1 V.range_ι _)
 
 include hf h in
-/-- The first step of the proof of Theorem 4.16 for an affine open subscheme `V`: the local rings of
-`V` are local rings of `X`. -/
+/-- If `Φ` is fully faithful over the local rings of the scheme `X` at the points of `T` that are
+not regular, then it is so over an affine open subscheme `V`, whose local rings are local rings of
+`X` ([Lan26m, Theorem 4.16], first step of the proof). -/
 private theorem isFF_opensObjectι
     (H : ∀ x : (toScheme B S hS).obj U, (pointsEquivScheme B S hS U).symm x ∈ T →
       ¬ IsRegularLocalRing (((toScheme B S hS).obj U).presheaf.stalk x) →
@@ -514,7 +518,9 @@ private theorem isFF_of_range_eq_union {W W₁ : AlgebraicSpaces B S hS} {V : Bi
   exact congrArg _ hri
 
 include hX hf h in
-/-- The induction of the proof of Theorem 4.16 (2), on the quasi-compact open subschemes of `X`. -/
+/-- If `Φ` is fully faithful over the local rings of the scheme `X` at the points of `T` that are
+not regular, then `Φ^T_f` is fully faithful ([Lan26m, Theorem 4.16 (2)]), by induction on the
+quasi-compact open subschemes of `X`. -/
 private theorem isFF_of_forall_stalk_scheme
     (H : ∀ x : (toScheme B S hS).obj U, (pointsEquivScheme B S hS U).symm x ∈ T →
       ¬ IsRegularLocalRing (((toScheme B S hS).obj U).presheaf.stalk x) →

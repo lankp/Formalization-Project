@@ -30,7 +30,10 @@ Example 6.17 of [GL26] (`ex:relative_perf_counterexample`): on `S = Y₁ = Y₂ 
 (`DCAG.BaseChange.primeSkyscraperSum`) has all its derived fibres `Lt^*K`, over the
 morphisms `t : Spec k ⟶ S` from fields, in `D^b_coh(Spec k)`, hence relatively perfect over both
 factors; but `K` is not bounded below, hence relatively perfect over neither factor.  So the
-boundedness of the kernel cannot be dropped in Proposition 6.15 (2), (3) and Theorem 6.16.
+criteria that detect relative perfectness of a kernel in `D^b_coh` on the fibres
+(`BaseChange.isRelPerfOverFst_of_fibres`, `isRelPerfOverFst_of_closedFibres`,
+`isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae`; Proposition 6.15 (2), (3) and Theorem 6.16)
+fail for kernels in `D^-_coh`.
 
 The kernel lives on `Y₁ ×_S Y₂ = S ×_S S`; it is the pullback of `K` along the first projection,
 which is an isomorphism.
@@ -47,8 +50,7 @@ which is an isomorphism.
 * `DCAG.BaseChange.fibres_and_not_isRelPerfOver`,
   `DCAG.BaseChange.closedFibres_and_not_isRelPerfOver` and
   `DCAG.BaseChange.not_isRelPerfOver_iff_fibres`: this kernel satisfies every
-  hypothesis of Proposition 6.15 (2), (3) and of Theorem 6.16 except boundedness, and is not
-  relatively perfect.
+  hypothesis of these criteria except boundedness, and is not relatively perfect.
 
 ## References
 
@@ -136,7 +138,7 @@ end Sum
 
 /-! ### The kernel on `S ×_S S` -/
 
-/-- There is an infinite sequence of prime numbers `p₁ < p₂ < ⋯`, as in Example 6.17. -/
+/-- There is an infinite sequence of prime numbers `p₁ < p₂ < ⋯`. -/
 theorem exists_strictMono_prime : ∃ p : ℕ+ → ℕ, StrictMono p ∧ ∀ n, (p n).Prime :=
   ⟨fun n ↦ Nat.nth Nat.Prime n, fun _ _ h ↦ Nat.nth_strictMono Nat.infinite_setOfPred_prime h,
     fun n ↦ Nat.prime_nth_prime n⟩
@@ -271,9 +273,10 @@ theorem isRelPerfOver_baseChangeKernel_and_not_isRelPerfOver (hp : StrictMono p)
       isRelPerfOver_baseChangeKernel_primeSkyscraperKernel B p x hp.injective⟩,
     not_isZero_homology_primeSkyscraperSum B p, not_isRelPerfOver_primeSkyscraperKernel B p⟩
 
-/-! ### The boundedness hypotheses of Proposition 6.15 and Theorem 6.16 -/
+/-! ### The fibre criteria fail for unbounded kernels -/
 
-/-- **The boundedness hypothesis of [GL26, Proposition 6.15 (2)] cannot be dropped.**  The space
+/-- **Relative perfectness on all fibres does not imply relative perfectness of an unbounded
+kernel** (the boundedness in [GL26, Proposition 6.15 (2)] cannot be dropped).  The space
 `S = Spec ℤ` is Noetherian, `f₁ = f₂ = 𝟙 S` is proper and flat, the kernel lies in
 `D^-_coh(Y₁ ×_S Y₂)`, and its base change along every morphism `Spec k ⟶ S` from a field is
 relatively perfect over both factors; but the kernel is relatively perfect over neither `Y₁` nor
@@ -294,7 +297,8 @@ theorem fibres_and_not_isRelPerfOver (hp : StrictMono p) :
       fun x ↦ isRelPerfOver_baseChangeKernel_primeSkyscraperKernel B p x hp.injective⟩,
     not_isRelPerfOver_primeSkyscraperKernel B p⟩
 
-/-- **The boundedness hypothesis of [GL26, Proposition 6.15 (3)] cannot be dropped.**  The space
+/-- **Relative perfectness on the fibres at closed points does not imply relative perfectness of an
+unbounded kernel** (the boundedness in [GL26, Proposition 6.15 (3)] cannot be dropped).  The space
 `S = Spec ℤ` is Noetherian, `f₁ = f₂ = 𝟙 S` is proper and flat, the kernel lies in
 `D^-_coh(Y₁ ×_S Y₂)`, and every closed point of `|S|` has a representative along which its base
 change is relatively perfect over both factors; but the kernel is relatively perfect over neither
@@ -314,11 +318,11 @@ theorem closedFibres_and_not_isRelPerfOver (hp : StrictMono p) :
   ⟨⟨h₁, h₂, h₃, h₄, fun q _ ↦
     (Representative.exists_represents q).imp fun x hx ↦ ⟨hx, h₅ x⟩⟩, h₆⟩
 
-/-- **The boundedness hypothesis of [GL26, Theorem 6.16] cannot be dropped.**  The space
+/-- **For an unbounded kernel, relative perfectness and relative perfectness on all fibres are not
+equivalent** (the boundedness in [GL26, Theorem 6.16] cannot be dropped).  The space
 `S = Spec ℤ` is Noetherian, `f₁ = f₂ = 𝟙 S` is proper and flat, and the kernel lies in
-`D^-_coh(Y₁ ×_S Y₂)`; but condition (3) of the theorem, relative perfectness of the base changes
-along all morphisms from spectra of fields, holds and condition (1), relative perfectness of the
-kernel, does not, over `Y₁` as over `Y₂`.  Compare
+`D^-_coh(Y₁ ×_S Y₂)`; its base changes along all morphisms from spectra of fields are relatively
+perfect, but the kernel is not, over `Y₁` as over `Y₂`.  Compare
 `isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae`, whose kernel lies in `D^b_coh`. -/
 theorem not_isRelPerfOver_iff_fibres (hp : StrictMono p) :
     (IsNoetherianSpace (specIntSpace B) ∧ IsProperHom (𝟙 (specIntSpace B)) ∧

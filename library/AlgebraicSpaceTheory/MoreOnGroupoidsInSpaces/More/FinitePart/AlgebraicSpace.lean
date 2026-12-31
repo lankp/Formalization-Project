@@ -25,41 +25,32 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedCr
 
 Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` which is separated and
 locally of finite type. Then the finite part `(X/Y)_fin` of `f` is an algebraic space over `S`
-and its projection to `Y` is étale. This is Stacks 04QH.
+and its projection to `Y` is étale ([Stacks, Tag 04QH]).  Its points over a scheme `T` are the pairs
+of a morphism `T ⟶ Y` and an open subspace of `T ×_Y X` that is finite over `T`.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.exists_chart_finiteOpenSubspacePresheaf_of_exists_chart`: an étale
   chart of the finite part of the maximal locally quasi-finite part of `f` is an étale chart of
   the finite part of `f` itself, whose composite with the projection to `Y` is étale.
-* `AlgebraicGeometry.Space.isAlgebraicSpace_finiteOpenSubspacePresheaf_of_diagonal_of_chart`:
-  the first conclusion of Stacks 04QH.
-* `AlgebraicGeometry.Space.isEtale_baseMap_finiteOpenSubspacePresheaf_of_diagonal_of_chart`:
-  the second conclusion of Stacks 04QH.
+* `AlgebraicGeometry.Space.isAlgebraicSpace_finiteOpenSubspacePresheaf_of_diagonal_of_chart` and
+  `AlgebraicGeometry.Space.isEtale_baseMap_finiteOpenSubspacePresheaf_of_diagonal_of_chart`: the two
+  conclusions, given the diagonal and an étale chart of the finite part.
 * `AlgebraicGeometry.Space.isSeparated_and_isLocallyQuasiFinite_locallyQuasiFinitePart`: the
   restriction of `f` to the maximal locally quasi-finite open subspace of its source is
   separated and locally quasi-finite.
 * `AlgebraicGeometry.Space.isAlgebraicSpace_finiteOpenSubspacePresheaf` and
-  `AlgebraicGeometry.Space.isEtale_baseMap_finiteOpenSubspacePresheaf` — Stacks 04QH: the two
-  conclusions, with no hypotheses beyond separatedness and local finiteness of type.
+  `AlgebraicGeometry.Space.isEtale_baseMap_finiteOpenSubspacePresheaf`: the two conclusions for
+  every separated morphism locally of finite type.
 
 ## Implementation notes
 
-The two conclusions are first proved from two inputs of the source's argument taken as
-hypotheses, `hdiag` and `hchart`: the representability of the absolute diagonal of
-`(X/Y)_fin`, which is Stacks 04PK, and the existence of a surjective étale chart of
-`(X/Y)_fin` by a scheme étale over `Y` for a separated locally quasi-finite morphism, which is
-Stacks 04QG. Both inputs are theorems of this library, so the hypotheses are discharged and
-the two unconditional forms carry the tag; the conditional forms are kept because they are
-what the argument actually uses.
-
-The chart hypothesis is asked for at the restriction `f'` of
-`f` to the maximal locally quasi-finite open subspace of its source, which is the morphism to
-which the source applies Stacks 04QG: that restriction is separated, being the composite of an
-open immersion with `f`, and locally quasi-finite by Stacks 04NW, and its finite part is
-identified with that of `f` by Stacks 04PG. The identification carries the chart over and is
-compatible with the two projections to `Y`, which is what makes the composite with the
-projection étale; étaleness of the projection is then Stacks 03FS, condition (2).
+The conditional forms assume `hdiag`, that the diagonal of `(X/Y)_fin` is representable, and
+`hchart`, that `(X'/Y)_fin` has a surjective étale chart by a scheme étale over `Y`.  Here `X'` is
+the maximal open subspace of `X` that is locally quasi-finite over `Y`; the finite parts of `X'` and
+`X` agree.  Both hypotheses are proved, in
+`AlgebraicGeometry.Space.relativelyRepresentable_diag_finiteOpenSubspacePresheaf` and
+`AlgebraicGeometry.Space.exists_chart_locallyQuasiFinitePart`.
 
 ## References
 
@@ -94,8 +85,8 @@ private theorem isSeparated_of_isOpenImmersion
     hj.2 g fst snd hs
   infer_instance
 
-/-- The canonical map of Stacks 04PF between finite parts commutes with the two projections
-to `Y`. -/
+/-- The canonical map between the finite parts of `X' ⟶ Y` and `X ⟶ Y`, for an open immersion
+`X' ⟶ X` over `Y`, commutes with the two projections to `Y`. -/
 private theorem finiteOpenSubspaceMap_comp_baseMap {X' X Y : AlgebraicSpaces B S hS}
     (j : X' ⟶ X) (f' : X' ⟶ Y) (f : X ⟶ Y) (hjf : j ≫ f = f')
     (hj : IsOpenImmersion B S hS j.hom) :
@@ -116,9 +107,10 @@ private theorem finiteOpenSubspaceMap_comp_baseMap {X' X Y : AlgebraicSpaces B S
 quasi-finite open subspace of its source is an étale chart of the finite part of `f`, and its
 composite with the projection of `(X/Y)_fin` to `Y` is again étale.
 
-The hypothesis is Stacks 04QG for that restriction; the transport is the isomorphism of
-Stacks 04PG, which is the canonical map of Stacks 04PF and therefore commutes with the two
-projections to `Y`. -/
+The two finite parts are identified by
+`AlgebraicGeometry.Space.isIso_finiteOpenSubspaceMap_locallyQuasiFinitePart`, compatibly with the
+projections to `Y`. For separated `f`, the hypothesis `hchart` is an instance of
+`AlgebraicGeometry.Space.exists_surjective_etale_chart_finiteOpenSubspacePresheaf`. -/
 theorem exists_chart_finiteOpenSubspacePresheaf_of_exists_chart
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
@@ -161,11 +153,11 @@ theorem exists_chart_finiteOpenSubspacePresheaf_of_exists_chart
     MorphismProperty.relative_isStableUnderComposition _
   simpa only [Category.assoc, hcomm] using MorphismProperty.comp_mem _ _ _ hφ hpcomp
 
-/-- **Stacks 04QH, the first conclusion, conditional on Stacks 04PK and Stacks 04QG.** The
-finite part `(X/Y)_fin` of a separated morphism `f : X ⟶ Y` of algebraic spaces over `S` which
-is locally of finite type is an algebraic space over `S`, given the representability of its
-absolute diagonal and an étale chart of the finite part of the restriction of `f` to the
-maximal locally quasi-finite open subspace of its source. -/
+/-- **The finite part is an algebraic space, given its diagonal and a chart** ([Stacks, Tag 04QH],
+first conclusion). The finite part `(X/Y)_fin` of a separated morphism `f : X ⟶ Y` of algebraic
+spaces over `S` which is locally of finite type is an algebraic space over `S`, given the
+representability of its absolute diagonal and an étale chart of the finite part of the restriction
+of `f` to the maximal locally quasi-finite open subspace of its source. -/
 theorem isAlgebraicSpace_finiteOpenSubspacePresheaf_of_diagonal_of_chart
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (_hsep : IsSeparated B S hS f.hom) (hf : IsLocallyOfFiniteType B S hS f.hom)
@@ -191,11 +183,11 @@ theorem isAlgebraicSpace_finiteOpenSubspacePresheaf_of_diagonal_of_chart
     exists_chart_finiteOpenSubspacePresheaf_of_exists_chart B S hS f hf hchart
   exact ⟨V, q, hq, hqe⟩
 
-/-- **Stacks 04QH, the second conclusion, conditional on Stacks 04PK and Stacks 04QG.** The
-projection `(X/Y)_fin ⟶ Y` of the finite part of a separated morphism `f : X ⟶ Y` of algebraic
-spaces over `S` which is locally of finite type is étale, given the representability of the
-absolute diagonal of `(X/Y)_fin` and an étale chart of the finite part of the restriction of
-`f` to the maximal locally quasi-finite open subspace of its source. -/
+/-- **The finite part is étale over `Y`, given its diagonal and a chart** ([Stacks, Tag 04QH],
+second conclusion). The projection `(X/Y)_fin ⟶ Y` of the finite part of a separated morphism
+`f : X ⟶ Y` of algebraic spaces over `S` which is locally of finite type is étale, given the
+representability of the absolute diagonal of `(X/Y)_fin` and an étale chart of the finite part of
+the restriction of `f` to the maximal locally quasi-finite open subspace of its source. -/
 theorem isEtale_baseMap_finiteOpenSubspacePresheaf_of_diagonal_of_chart
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hsep : IsSeparated B S hS f.hom) (hf : IsLocallyOfFiniteType B S hS f.hom)
@@ -224,11 +216,8 @@ theorem isEtale_baseMap_finiteOpenSubspacePresheaf_of_diagonal_of_chart
 
 /-- The restriction of a separated morphism of algebraic spaces over `S` which is locally of
 finite type to the maximal locally quasi-finite open subspace of its source is separated and
-locally quasi-finite, so that Stacks 04QG applies to it.
-
-This is the hypothesis `hchart` of
-`AlgebraicGeometry.Space.isAlgebraicSpace_finiteOpenSubspacePresheaf_of_diagonal_of_chart`
-reduced to Stacks 04QG as the source states it. -/
+locally quasi-finite, so its finite part has a surjective étale chart by
+`AlgebraicGeometry.Space.exists_surjective_etale_chart_finiteOpenSubspacePresheaf`. -/
 theorem isSeparated_and_isLocallyQuasiFinite_locallyQuasiFinitePart
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hsep : IsSeparated B S hS f.hom) (hf : IsLocallyOfFiniteType B S hS f.hom) :
@@ -241,8 +230,8 @@ theorem isSeparated_and_isLocallyQuasiFinite_locallyQuasiFinitePart
         (isOpenImmersion_locallyQuasiFinitePartInclusion B S hS f hf)) hsep,
     isLocallyQuasiFinite_locallyQuasiFinitePart B S hS X.property Y.property f.hom hf⟩
 
-/-- The étale chart of Stacks 04QG for the restriction of `f` to the maximal locally
-quasi-finite open subspace of its source, which is separated and locally quasi-finite. -/
+/-- The finite part of the restriction of `f` to the maximal locally quasi-finite open subspace of
+its source has a surjective étale chart by a scheme étale over `Y`. -/
 private theorem exists_chart_locallyQuasiFinitePart
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hsep : IsSeparated B S hS f.hom) (hf : IsLocallyOfFiniteType B S hS f.hom) :

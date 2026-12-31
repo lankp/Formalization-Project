@@ -18,8 +18,9 @@ public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorModelComparison
 
 The derived tensor product of a ringed site,
 `DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor`, is a functor on `D(Mod(O))` at
-whatever model of that derived category is in force. At the standard model and at the locally
-small model of Tag 079Q the two functors agree up to the comparison equivalence
+whatever model of that derived category is in force. There are the standard model and one with small
+morphism sets, `DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian`, which exists for
+Grothendieck abelian categories. The two functors agree up to the comparison equivalence
 `DCAG.Injectives.grothendieckModelEquiv`, applied to both arguments and to the output.
 
 ## Main definitions
@@ -62,9 +63,9 @@ def derivedTensorProductFunctorIsoDerivedBifunctor :
 
 end
 
-/-- **The derived tensor product at the two models.** For the comparison equivalence `G` between
-the standard model of `D(Mod(O))` and the locally small one of Tag 079Q,
-`T_ls(G K, G L) ≅ G(T_std(K, L))` naturally in `K` and `L`. -/
+/-- **The derived tensor product at the two models.** For the comparison equivalence `G` between the
+standard model of `D(Mod(O))` and the locally small one, `T_ls(G K, G L) ≅ G(T_std(K, L))` naturally
+in `K` and `L`. -/
 def derivedTensorProductFunctorModelIso :
     (DCAG.Injectives.grothendieckModelEquiv.{u} (Modules R)).functor ⋙
         @derivedTensorProductFunctor _ _ _ R _ _

@@ -33,9 +33,10 @@ canonical identification of residue fields, and therefore
   `DCAG.Duality.isUnit_of_extendScalars_iso` — a cyclic module stays cyclic after extension of
   scalars, and an isomorphism from such a base change to a free rank-one module carries `1 ⊗ e`
   to a unit multiple of the generator.
-* `DCAG.Duality.lambdaIso` and `DCAG.Duality.kappaHom`, with their naturality — the
-  comparison `Λ_ℱ : 𝒪_{X,x} ⊗_{𝒪_{X,g x}} ℱ_{g x} ≅ ℱ_x` of [Stacks, Tag 0098] composed with the
-  given natural isomorphism, and its transpose `κ_ℱ`.
+* `DCAG.Duality.lambdaIso` and `DCAG.Duality.kappaHom`, with their naturality — the comparison
+  `Λ_ℱ : 𝒪_{X,x} ⊗_{𝒪_{X,g x}} ℱ_{g x} ≅ ℱ_x`, the formula `𝒪_{X,x} ⊗ ℱ_{g x} ≅ (g^*ℱ)_x` for the
+  stalk of a pullback ([Stacks, Tag 0098]) composed with the given natural isomorphism, and its
+  transpose `κ_ℱ`.
 * `DCAG.Duality.kappaHom_Γgerm` — `κ_ℱ(s_{g x}) = v · s_x` for every global section `s` of `ℱ`,
   with `v` the unit `DCAG.Duality.natIsoUnitScalar`.
 
@@ -222,9 +223,9 @@ section NatIso
 variable {X : Scheme.{u}} [IsLocallyNoetherian X] (g : X ⟶ X)
   (θ : (coherentObjects X).ι ⋙ Scheme.Modules.pullback g ≅ (coherentObjects X).ι) (x : X)
 
-/-- **`Λ_ℱ : 𝒪_{X,x} ⊗_{𝒪_{X,g x}} ℱ_{g x} ≅ ℱ_x`**, for a coherent `ℱ`: [Stacks, Tag 0098] in
-the form `DCAG.ModuleSkyscraper.pullbackStalkIso`, composed with the stalk at `x` of the given
-natural isomorphism `g^*ℱ ≅ ℱ`. -/
+/-- **`Λ_ℱ : 𝒪_{X,x} ⊗_{𝒪_{X,g x}} ℱ_{g x} ≅ ℱ_x`**, for a coherent `ℱ`: the isomorphism
+`𝒪_{X,x} ⊗ ℱ_{g x} ≅ (g^*ℱ)_x` of `DCAG.ModuleSkyscraper.pullbackStalkIso`, composed with the stalk
+at `x` of the given natural isomorphism `g^*ℱ ≅ ℱ`. -/
 def lambdaIso (F : X.Modules) (hF : coherentObjects X F) :
     (ModuleCat.extendScalars (g.stalkMap x).hom).obj
         ((DCAG.ModuleSkyscraper.modulesStalkFunctor X (g.base x)).obj F) ≅

@@ -24,50 +24,37 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Bounded
 
 /-!
-# GL26 Lemma 4.4 (`lem:quasi_affine_reflects_boundedness`) over algebraic spaces
+# The direct image along a quasi-affine morphism reflects boundedness
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §4,
-**Lemma 4.4** (`lem:quasi_affine_reflects_boundedness`): for a quasi-affine morphism
-`f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)`,
-`Rf_*E ∈ D^b_qc(X)` implies `E ∈ D^b_qc(Y)`.
+For a quasi-affine morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces and
+`E ∈ D_qc(Y)`, `Rf_*E ∈ D^b_qc(X)` implies `E ∈ D^b_qc(Y)` ([GL26, Lemma 4.4]).
 
 ## Main results
 
 "`Rf_*` reflects boundedness on `D_qc(Y)`" is `PushReflectsBounded f`.
 
-* `pushReflectsBounded_of_isAffineHom`: for `p` affine (Stacks 073H: `Rp_*` is `t`-exact and
+* `pushReflectsBounded_of_isAffineHom`: for `p` affine (`Rp_*` is `t`-exact and
   conservative on `D_qc`).
 * `pushReflectsBounded_of_isOpenImmersion`: for `j` an open immersion (`Lj^* Rj_* ≅ id`, `j` flat).
-* `pushReflectsBounded_comp_of_factorization`: **Lemma 4.4 for a morphism given with a
-  factorization** `f = j ≫ p`, `j` a quasi-compact open immersion and `p` affine.
-* `pushReflectsBounded_of_isQuasiAffineHom`: **Lemma 4.4** as stated (see "Lemma 4.4 as
-  stated").
+* `pushReflectsBounded_comp_of_factorization`: for a morphism given with a factorization
+  `f = j ≫ p`, `j` a quasi-compact open immersion and `p` affine.
+* `pushReflectsBounded_of_isQuasiAffineHom`: for a quasi-affine morphism.
 
 ## Implementation notes
 
-### Lemma 4.4 as stated
-
-The factorization of a quasi-compact quasi-separated quasi-affine morphism into a quasi-compact open
-immersion and an affine morphism is Stacks 081X and 086S: AxiomMath's `directImageSpec` and
-`isQuasiAffineHom_iff_isOpenImmersion_toDirectImageSpec`.
+A quasi-compact quasi-separated quasi-affine morphism is a quasi-compact open immersion followed by
+an affine morphism, through the relative spectrum of the direct image of the structure sheaf
+(`directImageSpec`, `isQuasiAffineHom_iff_isOpenImmersion_toDirectImageSpec`).
 
 ### Formal statements
 
 `pushReflectsBounded_comp_of_factorization` needs no quasi-compactness or quasi-separatedness of
 `Y`, `X`.
 
-The proofs use AxiomMath's `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.qcohDerived_truncLE`,
-`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`,
-`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`.
-
 ## References
 
 * [GL26] Lemma 4.4.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 06UQ, 073H, 081X, 086S, 08F7, 08FA,
-  0D6E, 0E4R.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 073H, 081X, 086S.
 -/
 
 @[expose] public noncomputable section
@@ -149,7 +136,7 @@ theorem pushReflectsBounded_of_isOpenImmersion {Y P : AlgebraicSpaces B S hS} (j
     ⟨b, fun i hi ↦ WeakApproximability.isZero_homology_pull_of_isEtale j hét _ i (hb i hi)⟩⟩,
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS j _ hq⟩
 
-/-! ### Lemma 4.4 -/
+/-! ### Quasi-affine morphisms reflect boundedness -/
 
 /-- **Lemma 4.4** (`lem:quasi_affine_reflects_boundedness`), **for a morphism given with its
 factorization** `f = j ≫ p` through a quasi-compact open immersion `j : Y ⟶ P` and an affine
@@ -169,9 +156,9 @@ theorem pushReflectsBounded_comp_of_factorization {Y P X : AlgebraicSpaces B S h
   exact pushReflectsBounded_of_isOpenImmersion j hj E hE
     (pushReflectsBounded_of_isAffineHom p hp _ hqc h₁)
 
-/-- **Lemma 4.4** (`lem:quasi_affine_reflects_boundedness`), as stated in GL26: for a quasi-affine
+/-- **Lemma 4.4** (`lem:quasi_affine_reflects_boundedness`): for a quasi-affine
 morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces, `Rf_*` reflects boundedness
-on `D_qc(Y)`. The proof uses Stacks 081X, 086S, 03KS.
+on `D_qc(Y)`.  Such an `f` is a quasi-compact open immersion followed by an affine morphism.
 
 Source statement: Let $f\colon Y \to X$ be a quasi-affine morphism of quasi-compact quasi-separated
 algebraic spaces. If $E\in D_{\operatorname{qc}}(Y)$ satisfies $\mathbf{R}f_\ast E \in

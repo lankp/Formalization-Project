@@ -26,22 +26,14 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.GroupoidSchemeRealiza
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
 
 /-!
-# Represented algebraic spaces and restrictions of groupoids in algebraic spaces
+# Algebraic spaces represented by schemes
 
-The space-level half of the de-realization in
-`StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidSchemeDerealization`:
-
-* facts about groupoids in functors: `Deformation.GroupoidInFunctors.left_inverse_unique`,
-  `Deformation.GroupoidInFunctors.compose_source` and `compose_target`;
-* the algebraic spaces represented by schemes over `S` which the big fppf site contains, the
-  scheme representing a representable presheaf (`AlgebraicGeometry.Space.representingScheme`)
-  and the de-realization of a morphism into a represented space
-  (`AlgebraicGeometry.Space.derealize`);
-* restrictions of a groupoid in algebraic spaces: the composition data, the description of an
-  arrow of a restriction by its source, its target and its underlying arrow
-  (`AlgebraicGeometry.GroupoidInAlgebraicSpaces.restriction_arrow_ext`), and restriction along a
-  morphism precomposed with an isomorphism
-  (`AlgebraicGeometry.GroupoidInAlgebraicSpaces.restrictionArrowsCompIso`).
+* `AlgebraicGeometry.Space.siteSchemeSpace`: the algebraic space represented by a scheme over `S`
+  that the big fppf site contains.
+* `AlgebraicGeometry.Space.representingScheme`: the scheme that represents a representable presheaf.
+* `AlgebraicGeometry.Space.derealize`: the morphism of schemes that induces a given morphism from a
+  representable presheaf to a represented one.
+* `AlgebraicGeometry.Space.presheaf_etale_of_isEtale_iso`: it is étale if the given one is.
 -/
 
 @[expose] public section

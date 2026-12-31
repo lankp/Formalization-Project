@@ -76,8 +76,8 @@ private theorem nontrivial_tensorProduct_of_isPushout {R S R' S' : Type*} [CommR
     (Algebra.IsPushout.cancelBaseChangeAlg R S R' S' T).symm.injective.nontrivial
   exact (Algebra.TensorProduct.comm R' S' T).injective.nontrivial
 
-/-- Surjectivity of the map of spectra is stable under base change: this is the second half of
-Stacks Tag 00FI, for an arbitrary pushout square `R → S`, `R' → S'` of algebras. -/
+/-- Surjectivity of the map of spectra is stable under base change ([Stacks, Tag 00FI]), for an
+arbitrary pushout square `R → S`, `R' → S'` of algebras. -/
 private theorem surjective_comap_of_isPushout {R S R' S' : Type*}
     [CommRing R] [CommRing S] [CommRing R'] [CommRing S'] [Algebra R S] [Algebra R R']
     [Algebra S S'] [Algebra R' S'] [Algebra R S'] [IsScalarTower R R' S'] [IsScalarTower R S S']

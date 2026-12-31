@@ -109,8 +109,8 @@ theorem hasTorAmplitudeCanonical_derivedStalk_base_of_flat [Flat f]
   exact BaseChangeTorAmplitude.hasTorAmplitudeCanonical_map_of_preservesFlat _ (key _ hφ) _ a b h
 
 /-- Let `f : X ⟶ S` be a morphism of schemes which is flat and locally of finite presentation. A
-perfect object of `D(𝒪_X)` is `S`-perfect, relative perfectness being read at the derived tensor
-product of [Stacks, Tag 06YU] on each open subspace of `(X, f⁻¹𝒪_S)`. -/
+perfect object of `D(𝒪_X)` is `S`-perfect, relative perfectness being defined with the canonical
+derived tensor product on each open subspace of `(X, f⁻¹𝒪_S)`. -/
 theorem isPerfectRelativeTo_canonical_of_isPerfect [Flat f] [LocallyOfFinitePresentation f]
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace)) (hE : RingedSpace.IsPerfect.{u, u + 1} E) :
     f.IsPerfectRelativeTo

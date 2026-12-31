@@ -37,7 +37,7 @@ the functors on `D_QCoh` attached to the square over `U`, and has lemmas on sect
 
 * `DCAG.Duality.FiniteTrace.restrictU`, `DCAG.Duality.FiniteTrace.pushU`,
   `DCAG.Duality.FiniteTrace.adjU`: restriction to `U`, its right adjoint and the adjunction.
-* `DCAG.Duality.FiniteTrace.baseChangeMap`: the comparison map of [Stacks, Tag 0A9K] for the square
+* `DCAG.Duality.FiniteTrace.baseChangeMap`: the comparison map `Rj'_* a' ⟶ a Rj_*` for the square
   over `U`.
 
 ## Main results
@@ -114,7 +114,7 @@ theorem isPullback_restrict : IsPullback (g ⁻¹ᵁ U).ι (g ∣_ U) g U.ι :=
 instance : IsProper (g ∣_ U) :=
   MorphismProperty.of_isPullback (isPullback_restrict g U) inferInstance
 
-/-- The comparison map `Rj'_* a' ⟶ a Rj_*` of [Stacks, Tag 0A9K] for the square over `U`. -/
+/-- The comparison map `Rj'_* a' ⟶ a Rj_*` ([Stacks, Tag 0A9K]) for the square over `U`. -/
 abbrev baseChangeMap :=
   twistedInverseImagePushforwardBaseChange (g ⁻¹ᵁ U).ι (g ∣_ U) g U.ι
     (isQuasicoherent_homology_derivedPushforward_of_qcqs _)

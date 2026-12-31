@@ -26,12 +26,12 @@ public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
 
 /-!
-# The map of Stacks 08I3 on algebraic spaces out of a strictly perfect object
+# Derived pullback of the derived internal Hom out of a strictly perfect object
 
 Let `f : X ⟶ Y` be a morphism of algebraic spaces and `K ∈ D(𝒪_Y)` an object with a strictly
 perfect model (`AlgebraicGeometry.Space.HasStrictlyPerfectModel`): `K` is isomorphic to a bounded
-complex whose terms are retracts of finite free `𝒪_Y`-modules. Then the canonical map of
-Stacks 08I3,
+complex whose terms are retracts of finite free `𝒪_Y`-modules. Then the canonical map ([Stacks, Tag
+08I3])
 
 `Lf^*R𝓗om(K, L) ⟶ R𝓗om(Lf^*K, Lf^*L)`,
 
@@ -40,7 +40,7 @@ is an isomorphism for every `L ∈ D(𝒪_Y)`.
 ## Main results
 
 * `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_hasStrictlyPerfectModel`:
-  the map of Stacks 08I3 is an isomorphism when its source has a strictly perfect model.
+  the canonical map is an isomorphism when `K` has a strictly perfect model.
 
 ## References
 
@@ -64,7 +64,8 @@ attribute [local instance 2000] abelianSmallEtaleModules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
-/-- The components of `smallEtaleDerivedPullbackSheafHomNatTrans` are the map of Stacks 08I3. -/
+/-- The components of `smallEtaleDerivedPullbackSheafHomNatTrans` are the canonical maps
+`Lf^*R𝓗om(K, L) ⟶ R𝓗om(Lf^*K, Lf^*L)`. -/
 theorem smallEtaleDerivedPullbackSheafHomNatTrans_app (f : X ⟶ Y)
     (L K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :
     (smallEtaleDerivedPullbackSheafHomNatTrans f L).app (op K) =

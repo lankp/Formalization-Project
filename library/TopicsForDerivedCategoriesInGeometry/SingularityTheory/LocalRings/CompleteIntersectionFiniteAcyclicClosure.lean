@@ -24,17 +24,17 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.LocalRings.
 # Local rings with finitely many deviations are complete intersections
 
 Let `R` be a Noetherian local ring with residue field `k`.  If the deviations $\varepsilon_n(R)$
-vanish for all large `n`, then `R` is a complete intersection (Gulliksen).  Hence `R` is a complete
+vanish for all large `n`, then `R` is a complete intersection ([Gul71]).  Hence `R` is a complete
 intersection if and only if the Betti numbers of `k` have polynomial growth.
 
 ## Main results
 
 * `LocalCompleteIntersection.exists_isAcyclicClosure_extending`: the extension of
   $R\otimes_{R'}F'$ to a minimal algebra resolution.
-* `LocalCompleteIntersection.isCompleteIntersectionRing_of_deviation_eq_zero`: the theorem of
-  [Gul71].
-* `LocalCompleteIntersection.isCompleteIntersectionRing_iff_hasPolynomialGrowth_bettiNumber`:
-  [Lan26l, Lemma 2.1].
+* `LocalCompleteIntersection.isCompleteIntersectionRing_of_deviation_eq_zero`: `R` is a complete
+  intersection if its deviations vanish in large degrees.
+* `LocalCompleteIntersection.isCompleteIntersectionRing_iff_hasPolynomialGrowth_bettiNumber`: the
+  characterization by the Betti numbers ([Lan26l, Lemma 2.1]).
 
 ## References
 

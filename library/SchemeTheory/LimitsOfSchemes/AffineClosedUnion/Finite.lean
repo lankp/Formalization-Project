@@ -18,12 +18,17 @@ public import SchemeTheory.Varieties.LiftInvertible.Surjective
 /-!
 # A reduced scheme covered by finitely many affine closed subschemes is affine
 
-This is the reduced case of [Stacks, Tag 09NL].
+This is the case of a reduced scheme of [Stacks, Tag 09NL], on finite unions of affine closed
+subschemes.
 
 ## Main results
 
 * `DCAG.AffineClosedUnion.isAffine_of_isClosedImmersion_iUnion`: a reduced scheme covered by
   finitely many affine closed subschemes is affine.
+
+## References
+
+* [Stacks Project, Tag 09NL](https://stacks.math.columbia.edu/tag/09NL)
 -/
 
 @[expose] public section
@@ -130,8 +135,8 @@ end Induction
 
 section Main
 
-/-- The reduced case of [Stacks, Tag 09NL]. A reduced scheme whose points are covered by finitely
-many affine closed subschemes is affine. -/
+/-- A reduced scheme whose points are covered by finitely many affine closed subschemes is affine
+([Stacks, Tag 09NL], the reduced case). -/
 theorem isAffine_of_isClosedImmersion_iUnion [IsReduced X] {ι : Type*} [Finite ι]
     {Z : ι → Scheme.{u}} (f : ∀ i, Z i ⟶ X) [∀ i, IsClosedImmersion (f i)] [∀ i, IsAffine (Z i)]
     (hcov : ⋃ i, Set.range (f i).base = Set.univ) : IsAffine X := by

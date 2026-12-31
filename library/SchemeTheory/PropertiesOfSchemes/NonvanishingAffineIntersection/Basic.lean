@@ -78,7 +78,7 @@ theorem span_cutters_eq_top {U : X.Opens} (hU : IsAffineOpen U) :
     Ideal.span (cutters M s U) = ⊤ :=
   hU.self_le_iSup_basicOpen_iff.mp (self_le_iSup_basicOpen_cutters M s hU)
 
-/-! ### Stacks Tag 01PV -/
+/-! ### The intersection of an affine open with a nonvanishing locus -/
 
 /-- For a global section `s` of an invertible module on a scheme `X` and an affine open `U`, the
 intersection `U ∩ X_s` is affine. -/

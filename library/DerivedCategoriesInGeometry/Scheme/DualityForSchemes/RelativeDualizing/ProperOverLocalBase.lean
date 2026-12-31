@@ -14,8 +14,8 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDuali
 
 Let `S` be the spectrum of a Noetherian local ring `A` with normalized dualizing complex `ω`, and
 let `f : X ⟶ S` be proper.  Let `L` be a complex on `X` that is, on every affine open, the upper
-shriek of `ω`; this holds for `f^! ω` by [Stacks, Tag 0BV2].  Then `L` is a dualizing complex and
-its dimension function is zero at the closed points.  This is the situation of [Stacks, Tag 0AWI].
+shriek of `ω`; this holds for `f^! ω` ([Stacks, Tag 0BV2]).  Then `L` is a dualizing complex and its
+dimension function is zero at the closed points ([Stacks, Tag 0AWI]).
 
 ## Main definitions
 
@@ -27,8 +27,9 @@ its dimension function is zero at the closed points.  This is the situation of [
 * `DCAG.Duality.isDualizingComplex_of_hasTopCharts`: `L` is a dualizing complex.
 * `DCAG.Duality.associatedShiftFunction_eq_zero_of_hasTopCharts`: its dimension function is zero at
   the closed points.
-* `DCAG.Duality.vanishing_and_support_of_hasTopCharts`: the assertions of [Stacks, Tag 0AWN] for
-  `L`.
+* `DCAG.Duality.vanishing_and_support_of_hasTopCharts`: the cohomology of `L` lies in the degrees
+  from `-dim X` to `0`, the support of `H^i(L)` has dimension at most `-i`, and `H^{-dim X}(L)` has
+  property `(S₂)` and is supported on the components of dimension `dim X`.
 
 ## References
 
@@ -133,7 +134,7 @@ omit [IsLocallyNoetherian S] [HasDerivedCategory.{w'} S.Modules] in
 /-- Let `L` be on affine opens the upper shriek of a normalized dualizing complex.  Then `L` has
 cohomology only in the degrees from `-dim X` to `0`; the support of `H^i(L)` has dimension at most
 `-i`; and `H^{-dim X}(L)` is coherent with property `(S₂)`, and its support is the union of the
-irreducible components of dimension `dim X`.  See [Stacks, Tag 0AWN]. -/
+irreducible components of dimension `dim X`. -/
 theorem vanishing_and_support_of_hasTopCharts [AlgebraicGeometry.IsNoetherian X]
     [LocallyOfFiniteType f] (hω : Dualizing.IsNormalizedDualizingComplex.{u, u} ω)
     (hchart : HasTopCharts f ω L) :

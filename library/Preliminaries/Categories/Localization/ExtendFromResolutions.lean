@@ -15,7 +15,8 @@ public import Mathlib.CategoryTheory.Localization.Predicate
 Let `Q : C ⥤ D` be a localization and `R : C ⥤ C` a functorial resolution: a functor with
 `η : 𝟭 C ⟶ R` whose components become invertible in `D` and whose values have a property `P`. An
 isomorphism between functors `F, G : D ⥤ E` at the images of the objects with property `P`, natural
-for all morphisms between them, extends uniquely to `D`. An example are the K-injective complexes.
+for all morphisms between them, extends to an isomorphism `F ≅ G`. Examples are the K-injective
+resolutions of complexes.
 -/
 
 @[expose] public section

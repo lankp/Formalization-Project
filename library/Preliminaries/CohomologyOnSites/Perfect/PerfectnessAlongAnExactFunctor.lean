@@ -27,49 +27,16 @@ Then `F` carries a perfect complex of `O'`-modules to a perfect complex of `O`-m
 degreewise, and — when `F` is itself exact — a perfect object of `D(O')` to a perfect object of
 `D(O)`.
 
-This is the perfectness counterpart of the pseudo-coherence transfer in
-`library/Preliminaries/CohomologyOnSites/PseudoCoherent/`,
-file `PseudoCoherenceAlongAnExactFunctor.lean`, and it exists for the same reason: the only
-perfectness-preservation statement in this
-development, Stacks 08H6
-(`AlgebraicGeometry.RingedSite.Hom.isPerfect_derivedPullback`), is stated for an
-`AlgebraicGeometry.RingedSite.Hom` between two `AlgebraicGeometry.RingedSite.{0, 0, 0}`, and
-neither constraint is satisfiable by the comparison `ε` of Stacks 08H7: `RingedSite.Hom` requires
-the objects and the morphisms of both sites to share one universe, whereas the small étale site
-of a scheme over `Scheme.{u}` is a `RingedSite.{u + 1, u, u}`.
+An example is the pullback from the small Zariski site of a scheme to its small étale site. For
+pseudo-coherence see
+`Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherenceAlongAnExactFunctor`.
 
-## Why the square is a hypothesis and not derivable
+The functors `F_W` and the square are data, since a functor `Mod(O') ⥤ Mod(O)` does not act on the
+modules on the slices, where the strictly perfect models of a perfect complex live. The functor
+`F_W` carries such a model over `W` to one over `u(W)`: it preserves strict perfectness and
+quasi-isomorphisms.
 
-`AlgebraicGeometry.RingedSite.IsPerfectComplex` quantifies over the objects of the site and asks
-for a strictly perfect complex on the *slice* over each member of a covering.  So the hypothesis
-is a family of complexes on the slices of `D` and the conclusion a family of complexes on the
-slices of `C`, and a functor `Mod(O') ⥤ Mod(O)` does not act on slice categories at all: without
-`F_W` and the square there is nothing to apply to the given local model.  The square is
-irreducible input, exactly as in the pseudo-coherent case.
-
-## What is *not* needed
-
-Nothing here mentions a morphism of ringed topoi, a derived pullback, or a K-flat resolution; and
-nothing here passes through Stacks 08G6, whose available form
-`AlgebraicGeometry.RingedSite.isPerfect_of_forall_coveringFamily_strictlyPerfect` rests on
-Stacks 08FR and is therefore confined to a site whose objects and morphisms share a universe.
-The definition of `IsPerfectComplex` is used directly, through
-`AlgebraicGeometry.RingedSite.isPerfectComplex_iff`.
-
-* Strict perfectness is carried by `SheafOfModules.isStrictlyPerfect_map` at independent object
-  and morphism universes, so neither `F` nor `F_W` has to be a pullback along a morphism of
-  ringed topoi.
-* The quasi-isomorphism is carried because `F_W` is exact: an exact additive functor preserves
-  homology, hence `CategoryTheory.QuasiIso`
-  (`HomologicalComplex.quasiIso_map_of_preservesHomology`), and composing with an isomorphism of
-  complexes preserves it too.  This replaces the two separate cohomological conditions that the
-  pseudo-coherent transfer has to move, and it is the only difference between the two arguments.
-* The covering is carried by `CategoryTheory.GrothendieckTopology.coversTop_obj_subtype`, which is
-  stated at independent object and morphism universes, so no smallness is imposed on either site.
-
-Consequently the statement holds with the two sites' object and morphism universes independent,
-sharing only the universe `w` of the sections of the two structure sheaves — the shape in which
-the comparison `ε` of Stacks 08H7 lives.
+The objects and the morphisms of the two sites live in independent universes.
 
 ## Main results
 
@@ -85,15 +52,7 @@ the comparison `ε` of Stacks 08H7 lives.
 
 ## Implementation notes
 
-The square read on cochain complexes is `AlgebraicGeometry.RingedSite.squareComplexIso`, already
-used for the pseudo-coherent transfer; it is reused rather than restated, the two transfers
-needing the very same comparison.
-
-`AlgebraicGeometry.RingedSite.HasStrictlyPerfectModel` is taken: it is a `private` definition of
-`StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/DerivedPullbackAlongRingedTopoi.lean`, where
-it carries a *derived-category* isomorphism rather than a chain-level quasi-isomorphism and is
-pinned to `SheafOfModules.{0}`.  The predicate here is therefore named
-`HasStrictlyPerfectQuasiIso`, after the datum it holds.
+The square on cochain complexes is `AlgebraicGeometry.RingedSite.squareComplexIso`.
 
 ## References
 

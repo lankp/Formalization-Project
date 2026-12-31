@@ -30,14 +30,15 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.ClosedPoints
 /-!
 # Perfectness at closed points: affine spaces
 
-The hypotheses of [GL26, Lemma 3.9] hold for the space of a non-empty affine scheme and the zero
-object.
+For a pseudo-coherent object of `D^b_qc(X)`, `X` quasi-compact and quasi-separated, boundedness of
+the derived fibre at a point implies it at all generalizations ([GL26, Lemma 3.9]), and perfectness
+can be tested at the closed points.  The hypotheses hold for the space of a non-empty affine scheme
+and the zero object.
 
 ## Main results
 
-* `DCAG.Examples.exists_dbCoh_pull_iff_forall_generalization_nonVacuity`: non-vacuity of
-  Lemma 3.9 (`lem:pullback_is_perfect_iff_closed_pt`) and of the closed-point variants of
-  Proposition 3.12: a represented affine space `X = h_{T₀}` with a point `z` is quasi-compact and
+* `DCAG.Examples.exists_dbCoh_pull_iff_forall_generalization_nonVacuity`: a represented affine space
+  `X = h_{T₀}` with a point `z` is quasi-compact and
   quasi-separated, has a closed point `p` (a specialization of `z`,
   `AlgebraicSpace.exists_isClosedPt_mem_closure`), and `E = 0` is in `D^b_qc(X)` and
   pseudo-coherent.

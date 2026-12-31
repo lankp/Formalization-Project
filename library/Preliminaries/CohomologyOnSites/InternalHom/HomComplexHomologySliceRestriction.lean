@@ -65,10 +65,7 @@ variable (X : RingedSite.{u, u, u}) (U : X.C)
   [HasSheafify (X.J.over U) AddCommGrpCat.{u}]
   [(X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
--- Restriction to a slice site is additive by the global instance
--- `AlgebraicGeometry.RingedSite.overFunctor_additive`
--- (library/Preliminaries/CohomologyOnSites/Slice/RestrictionOfComplexes.lean:47); left and
--- right exactness are the named theorems of Stacks 04IX, made local instances here.
+-- Restriction to a slice site is exact.
 attribute [local instance] DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
   DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
 
@@ -77,9 +74,8 @@ site.** For complexes `K`, `M` of `O`-modules and an integer `n`, restricting th
 sheaf `Hⁿ(SheafHom(K, M))` to the site over `U` gives the cohomology sheaf
 `Hⁿ(SheafHom(K|_U, M|_U))` of the internal Hom complex of the restrictions.
 
-It is the comparison of Stacks 08JB at the level of complexes, under the degree-`n` cohomology
-functor, preceded by the comparison which identifies the restriction of a cohomology sheaf with
-the cohomology sheaf of the restriction, restriction being exact. -/
+Restriction is exact, so it commutes with cohomology sheaves, and it commutes with the internal
+Hom complex. -/
 def sheafHomHomologyOverIso (K M : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) (n : ℤ) :
     (SheafOfModules.overFunctor.{u} (ringSheaf X.O) U).obj
         ((sheafHomComplex X K M).obj.homology n) ≅
@@ -91,8 +87,9 @@ def sheafHomHomologyOverIso (K M : CochainComplex (SheafOfModules.{u} (ringSheaf
     (HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) n).mapIso
       (sheafHomRestrictionComplexIso X U K M)
 
-/-- The comparison, spelled out: the inverse of the exactness comparison for the restriction
-functor, followed by the degree-`n` cohomology of the chain-level comparison of Stacks 08JB. -/
+/-- The isomorphism `Hⁿ(SheafHom(K, M))|_U ≅ Hⁿ(SheafHom(K|_U, M|_U))` is the comparison `Hⁿ(-)|_U ≅
+Hⁿ(-|_U)` for the exact restriction functor, followed by the cohomology of the isomorphism of
+complexes `SheafHom(K, M)|_U ≅ SheafHom(K|_U, M|_U)`. -/
 theorem sheafHomHomologyOverIso_hom
     (K M : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) (n : ℤ) :
     (sheafHomHomologyOverIso X U K M n).hom =

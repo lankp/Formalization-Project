@@ -34,7 +34,7 @@ Let `f : X ⟶ Y` be a representable morphism of algebraic spaces over a scheme 
 
 * `AlgebraicGeometry.Space.pushforwardAlgebra_algebraMap_eq_comp`: the structure-algebra map of
   `f_* 𝒪_X` on a chart is the global-sections map of the cartesian projection followed by the
-  inverse of the identification of Stacks 03G8.
+  inverse of the identification `(f_* 𝒪_X)(V) ≅ Γ(X ×_Y V)`.
 -/
 
 @[expose] public noncomputable section
@@ -50,7 +50,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The structure-algebra map of `f_* 𝒪_X` on an étale chart `V` of `Y` is the map on global
 sections of the cartesian projection `X ×_Y V ⟶ V`, followed by the inverse of the identification
-`(f_* 𝒪_X)(V) ≅ Γ(X ×_Y V)` of Stacks 03G8. -/
+`(f_* 𝒪_X)(V) ≅ Γ(X ×_Y V)`. -/
 theorem pushforwardAlgebra_algebraMap_eq_comp (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
     ((smallEtaleRingedToposHom B S hS (Over.mk f).hom).fSharp.hom.app (op V)).hom =

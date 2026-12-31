@@ -79,7 +79,7 @@ private theorem hom_comp_trans_inv_eq {C D : Type*} [Category C] [Category D] {F
 variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
 
 /-- The base change map at `K ∈ D_QCoh(𝒪_X)` for the locally small derived categories is invertible
-if the derived base change map of [Stacks, Tag 08HY] for the standard ones is. -/
+if the derived base change map `Lg^* Rf_*K ⟶ Rf'_* L(g')^*K` for the standard ones is. -/
 theorem isIso_quasiCoherentDerivedBaseChange_of_standard (sq : g' ≫ f = f' ≫ g)
     (K : quasiCoherentDerivedCategory X)
     (h : IsIso (DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap g'.toLRSHom.toShHom

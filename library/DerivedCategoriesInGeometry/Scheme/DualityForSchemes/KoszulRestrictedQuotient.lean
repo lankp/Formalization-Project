@@ -24,8 +24,6 @@ the quotient of `O_{X|_U}` by the Koszul morphism of the `fᵢ`.
   quotients.
 * `DCAG.AlgebraicGeometry.RegularIdealSheaf.koszulRestrictedModelIsoOfGenerated`: the Koszul complex
   over `U` and the restriction of a resolution of `O_X/𝓘` are isomorphic in `D(O_{X|_U})`.
-* `DCAG.AlgebraicGeometry.RegularIdealSheaf.restrictedModelComparisonIsoOfGenerated`: their
-  composition-product algebras are isomorphic.
 
 ## References
 

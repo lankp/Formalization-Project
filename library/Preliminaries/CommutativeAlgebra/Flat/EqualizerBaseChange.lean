@@ -10,12 +10,18 @@ module
 public import Mathlib.RingTheory.Flat.Basic
 
 /-!
-# Flat base change of an equalizer
+# Linear maps out of an extension of scalars
 
-Let `A → A'` be flat, let `N → P ⇉ Q` be an equalizer of `A`-modules and let `M' → P' ⇉ Q'` be an
-equalizer of `A'`-modules. Let `A' ⊗_A P → P'` be bijective and let `A' ⊗_A Q → Q'` be injective,
-both compatible with the parallel arrows. Then a compatible map `N → M'` induces a bijection
-`A' ⊗_A N → M'`.
+Three lemmas on the map `A' ⊗_A N → M` that an `A`-linear map `N → M` to an `A'`-module induces.
+
+## Main results
+
+* `bijective_liftBaseChange_restrictScalars_of_isPushout`: if `B = S ⊗_R A` and `B ⊗_A M → M'` is
+  bijective, then `S ⊗_R M → M'` is bijective.
+* `comp_eq_liftBaseChange_of_tmul`: a composite `A' ⊗_A N → M → M'` is the map induced by
+  `N → M'` if it is so on the elements `1 ⊗ n`.
+* `bijective_of_comp_liftBaseChange`: if in such a composite the first map and the composite are
+  bijective, then so is the second.
 -/
 
 @[expose] public section

@@ -26,8 +26,11 @@ public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 
 Let `X` be a Noetherian scheme.  The exact inclusion of the coherent `𝒪_X`-modules into the
 quasi-coherent ones induces a functor `D⁻(Coh(𝒪_X)) ⥤ D(QCoh(𝒪_X))`, which is fully faithful.  The
-coherent modules are a Serre class in `QCoh(𝒪_X)`, so this follows from [Stacks, Tag 0FCL]; see also
-[Stacks, Tag 0FDA].
+coherent modules are a Serre class in `QCoh(𝒪_X)`, and every epimorphism from a quasi-coherent
+module onto a coherent one is still an epimorphism on some coherent submodule, so this is a case of
+the full faithfulness of `D⁻(𝒜) ⥤ D(ℬ)` for such Serre subcategories
+(`CategoryTheory.ObjectProperty.full_faithful_essImage_minus_mapDerivedCategory`, [Stacks, Tags
+0FCL, 0FDA]).
 
 ## Main definitions
 

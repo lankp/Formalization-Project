@@ -74,8 +74,8 @@ The proof uses AxiomMath's `isQuasiSeparated_of_mono`,
 ### Formal statements
 
 * `Rj_*` is `AlgebraicSpace.push j` (AxiomMath's `smallEtaleDerivedModulePushforward`) on all of
-  `D(𝒪_U)`; that it lands in `D_qc(X)` is Stacks 08FA (1)
-  (`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`).
+  `D(𝒪_U)`; it lands in `D_qc(X)` by
+  `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` ([Stacks, Tag 08FA] (1)).
 * The declarations of this file state the lemma on `D(𝒪)`: "preserves small coproducts" is the
   preservation by `Rj_*` of the coproduct of every `Type u`-indexed family of objects of
   `D_qc(U)`.  They are variants; the statement as printed, for the functors
@@ -222,7 +222,8 @@ variable {U X : AlgebraicSpaces B S hS} (j : U ⟶ X)
 
 /-- **Support under `Rj_*`** (part of Lemma 5.7, `lem:qcqs_open_pushforward`): for `j` a
 quasi-compact open immersion and `V ⊆ |U|` open, `Rj_*` sends `D_{qc,|U| ∖ V}(U)` into
-`D_{qc,|X| ∖ j(V)}(X)`. The proof uses Stacks 08IR, 08FA. -/
+`D_{qc,|X| ∖ j(V)}(X)`. By base change ([Stacks, Tag 08IR]) the restriction of `Rj_*E` to `j(V)` is
+the direct image of that of `E` to `V`, which is zero. -/
 theorem push_dqcSupported
     (hj : IsOpenImmersion B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
     (V : Set (points B S hS U.1)) (hV : IsOpen V) {E : D B S hS U}
@@ -260,8 +261,9 @@ theorem push_dqcSupported
 end
 
 /-- **The bound of Lemma 5.7** (`lem:qcqs_open_pushforward`): for a quasi-compact open immersion
-`j : U ⟶ X` with `X` quasi-compact there is `r ≥ 0` with `Rj_* D^{≤ 0}_qc(U) ⊆ D^{≤ r}(X)`.  It is
-Lipman's Proposition 3.9.2 on an affine étale presentation of `X`, transported by Stacks 08IR. -/
+`j : U ⟶ X` with `X` quasi-compact there is `r ≥ 0` with `Rj_* D^{≤ 0}_qc(U) ⊆ D^{≤ r}(X)`.  The
+bound for schemes ([Lip09, Proposition 3.9.2]) on an affine étale presentation of `X` is transported
+by base change along it ([Stacks, Tag 08IR]). -/
 theorem exists_nonneg_forall_isLE_push_of_isOpenImmersion
     {U X : AlgebraicSpaces B S hS} (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (hX : IsQuasiCompactSpace B S hS X.1) :
@@ -308,8 +310,9 @@ quasi-compact open immersion of algebraic spaces with `X` quasi-compact.  Then
 The statement as printed, for the functors between the full subcategories, is
 `preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion`
 (`library/DerivedCategoriesInGeometry/AlgebraicSpace/WeakApproximability/OpenPushforwardQc.lean`).
-The proof uses Lipman's
-Proposition 3.9.2 and Stacks 08FA, 08FB, 08IR. -/
+The bound is that for schemes ([Lip09, Proposition 3.9.2]), transported by base change to an affine
+étale presentation of `X` ([Stacks, Tag 08IR]); for (1) and (2) compare [Stacks, Tags 08FA, 08FB].
+-/
 @[paper LP26 "lem:qcqs_open_pushforward" "D(𝒪) form"]
 theorem push_of_isOpenImmersion
     {U X : AlgebraicSpaces B S hS} (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)

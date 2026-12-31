@@ -145,8 +145,8 @@ private theorem inv_hom_val_app_apply {M N : Modules.{u, u} B S hS Y.1 Y.2} (α 
   (SheafOfModules.comp_val_app_apply α.hom α.inv (op W) x).symm.trans
     (congrArg (fun φ ↦ φ.val.app (op W) x) α.hom_inv_id)
 
-/-- An isomorphism of `𝒪_Y`-modules preserves and reflects the support condition of [Stacks Project,
-Tag 0859]. -/
+/-- An isomorphism of `𝒪_Y`-modules preserves and reflects the condition `SectionSupportedIn` that a
+section is supported in a closed subset ([Stacks Project, Tag 0859]). -/
 theorem sectionSupportedIn_iso {M N : Modules.{u, u} B S hS Y.1 Y.2} (α : M ≅ N)
     (T : Set (points B S hS Y.1)) (W : SmallEtale B S hS Y.1) (x : M.val.obj (op W)) :
     SectionSupportedIn B S hS Y.1 Y.2 T N W (α.hom.val.app (op W) x) ↔

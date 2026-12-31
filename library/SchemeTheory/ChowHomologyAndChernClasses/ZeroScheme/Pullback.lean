@@ -120,13 +120,14 @@ theorem zeroScheme_pullback {X X' : Scheme.{u}} (f : X' ⟶ X) (L : X.Modules)
 
 end DCAG.Divisors
 
-/-! ### The cartesian square
+/-!
+### The cartesian square
 
-The remaining three clauses of Tag 0B6Y are Mathlib's: `Scheme.IdealSheafData.comapIso` identifies
-the inverse-image closed subscheme with the fibre product, and `comapIso_hom_fst`,
-`comapIso_hom_snd` identify its two projections with the closed immersion of `Z(f^* s)` and with
-the induced map to `Z(s)`. Together with `DCAG.Divisors.zeroScheme_pullback` above they give the
-cartesian square of the tag. -/
+The inverse image `f⁻¹(Z(s))` is the fibre product of `X'` and `Z(s)` over `X`, by Mathlib's
+`Scheme.IdealSheafData.comapIso`; `comapIso_hom_fst` and `comapIso_hom_snd` identify the two
+projections with its closed immersion into `X'` and with the induced map to `Z(s)`. With
+`DCAG.Divisors.zeroScheme_pullback` this says that `Z(f^* s)` is the fibre product.
+-/
 
 add_to_stacks 0B6Y "the cartesian square" AlgebraicGeometry.Scheme.IdealSheafData.comapIso
 add_to_ega "IV 19.4.1" "more general" AlgebraicGeometry.Scheme.IdealSheafData.comapIso

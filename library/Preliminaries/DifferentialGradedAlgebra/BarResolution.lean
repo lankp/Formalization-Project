@@ -31,7 +31,7 @@ with the differential of the bar construction is a free resolution of `M` over `
 
 ## Implementation notes
 
-The degree `n` of [Avr98] is the degree `-n` of a `DifferentialGradedModule`.
+The homological degree `n` is the degree `-n` of a `DifferentialGradedModule`.
 
 ## References
 

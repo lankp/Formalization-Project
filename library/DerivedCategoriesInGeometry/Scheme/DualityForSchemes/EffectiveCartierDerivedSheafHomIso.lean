@@ -39,8 +39,8 @@ Let `i : D ⟶ X` be the closed immersion of an effective Cartier divisor with n
 
 * `DCAG.Divisors.idealShortComplex`: the sequence `0 ⟶ ℐ_D ⟶ 𝒪_X ⟶ i_* 𝒪_D ⟶ 0`.
 * `DCAG.Divisors.derivedDual`: the functor `R𝓗om(-, 𝒪_X)` on `D(𝒪_X)`.
-* `DCAG.Divisors.idealDerivedSheafHomIso`: the isomorphism `R𝓗om(i_* 𝒪_D, 𝒪_X) ≅ (i_* 𝒩)[-1]`, a
-  step of [Stacks, Tag 0B4B].
+* `DCAG.Divisors.idealDerivedSheafHomIso`: the isomorphism `R𝓗om(i_* 𝒪_D, 𝒪_X) ≅ (i_* 𝒩)[-1]`
+  ([Stacks, Tag 0B4B]).
 
 ## Main results
 
@@ -212,8 +212,8 @@ theorem structureDualIso_comp :
           ((DerivedCategory.singleFunctor X.Modules 0).map_comp _ _))
         (Category.assoc _ _ _).symm))
 
-/-- `R𝓗om(i_* 𝒪_D, 𝒪_X) ≅ (i_* 𝒩)[-1]` for the normal sheaf `𝒩` of an effective Cartier divisor
-`D`.  See [Stacks, Tag 0B4B]. -/
+/-- `R𝓗om(i_* 𝒪_D, 𝒪_X) ≅ (i_* 𝒩)[-1]` for the normal sheaf `𝒩` of an effective Cartier divisor `D`,
+as objects of `D(𝒪_X)`. -/
 def idealDerivedSheafHomIso :
     (derivedDual D).obj (op ((DerivedCategory.singleFunctor X.Modules 0).obj
         (idealShortComplex D).X₃)) ≅

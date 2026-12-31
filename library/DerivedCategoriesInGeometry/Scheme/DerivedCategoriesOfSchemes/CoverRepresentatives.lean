@@ -26,7 +26,7 @@ X' --g'---> X
 pulls the datum `(K, K', φ)` back to the datum `(Lj^*K, L(j')^*K', φ_j)` on `Z`, where `φ_j` is
 `L(g_Z)^*Lj^*K ≅ L(g_Z ≫ j)^*K = L(j' ≫ g')^*K ≅ L(j')^*L(g')^*K` followed by `L(j')^*φ`.  Pulling
 back along two stacked squares agrees with pulling back along the outer rectangle, up to the
-composition isomorphisms of [Stacks, Tag 0D5S].
+isomorphisms `Lf^*Lg^* ≅ L(f ≫ g)^*` ([Stacks, Tag 0D5S]).
 
 ## Main definitions
 

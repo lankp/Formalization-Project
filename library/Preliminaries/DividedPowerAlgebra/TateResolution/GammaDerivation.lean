@@ -73,7 +73,7 @@ $\vartheta(x^{(i)})=\vartheta(x)x^{(i-1)}$ on the variables of even degree
 ## Main results
 
 * `…IsGammaDerivation.map_mul_of_mem_right`: the Leibniz rule for an arbitrary first factor.
-* `…IsGammaDerivation.map_mul_leftSMul`: the Leibniz rule as printed, with the left action.
+* `…IsGammaDerivation.map_mul_leftSMul`: the Leibniz rule with the left action.
 * `…IsGammaDerivation.ext_of_generator`: a Γ-derivation is determined by its values on the
   variables.
 * `DividedPowers.TateResolution.op_smul_mem_grading`: a DG module over $P\langle X\rangle$ is a
@@ -85,26 +85,24 @@ $\vartheta(x^{(i)})=\vartheta(x)x^{(i-1)}$ on the variables of even degree
 
 ## Implementation notes
 
-The print and the Lean statements use different conventions, related as follows.
+The formulas above use left modules, graded homologically, with the right action
+$vb=(-1)^{|v||b|}bv$; linear maps of degree $|\vartheta|$ commute with the left action up to the
+sign $(-1)^{|\vartheta||b|}$. The Lean statements use right modules, as follows.
 
-* In [Avr98] modules are left modules, graded homologically, with the right action
-  $vb=(-1)^{|v||b|}bv$; linear maps of degree $|\vartheta|$ commute with the left action up to
-  the sign $(-1)^{|\vartheta||b|}$; Remark 6.2.2 begins "Let $U$ be a module over
-  $A\langle X\rangle^\natural$", a graded module over the underlying graded algebra.
-* Here the target is a graded right module over `A = P⟨X⟩`: a module `M` over `Aᵐᵒᵖ` (the right
-  action of `a` being `MulOpposite.op a • v`, the print's right action) and over the ground ring
-  `R`, with submodules `ℳ : ℤ → Submodule R M` graded cohomologically: the homological degree
-  `m` is `ℳ (-m)`. What a statement needs of `(M, ℳ)` is assumed where it is used: the
-  compatibility `IsScalarTower R Aᵐᵒᵖ M` of the two actions, the condition
-  $\mathcal M^p\cdot A_i\subseteq\mathcal M^{p-i}$, and a decomposition
-  `DirectSum.Decomposition ℳ` for the print's left action `leftSMul`.
+* The target is a graded right module over `A = P⟨X⟩`: a module `M` over `Aᵐᵒᵖ` (the right action of
+  `a` being `MulOpposite.op a • v`) and over the ground ring `R`, with submodules
+  `ℳ : ℤ → Submodule R M` graded cohomologically: the homological degree `m` is `ℳ (-m)`. What a
+  statement needs of `(M, ℳ)` is assumed where it is used: the compatibility
+  `IsScalarTower R Aᵐᵒᵖ M` of the two actions, the condition
+  $\mathcal M^p\cdot A_i\subseteq\mathcal M^{p-i}$, and a decomposition `DirectSum.Decomposition ℳ`
+  for the left action `leftSMul`.
 * A DG module `U` over `regradedDifferentialGradedAlgebra 𝒜 d` (AxiomMath's right
   `DifferentialGradedModule`) is the case `M = U.M`, `ℳ = U.grading`, with the instances of `U`
   (`instModuleMulOppositeM`, `instIsScalarTowerMulOppositeM`, `op_smul_mem_grading`); its
   differential is not used by the notion of Γ-derivation.
 * A Γ-derivation `ϑ` of homological degree `e` sends the homological degree `m` to the
   homological degree `m + e`, that is `𝒜 m` to `ℳ (-m - e)`.
-* With the right action the printed Leibniz rule reads
+* With the right action the Leibniz rule reads
   $\vartheta(bb')=\vartheta(b)\cdot b'+(-1)^{|b||b'|}\vartheta(b')\cdot b$, which is the field
   `map_mul`.
 

@@ -34,8 +34,9 @@ Z ⟶ X` is reduced with `|Z|` irreducible.  Then there are `r > 0`, a nonzero q
 ideals `ℐ` on `Z` and an injective morphism `i_*(ℐ^{⊕ r}) ⟶ ℱ` whose cokernel has support in a
 proper closed subset of `Z`.
 
-For `Z = X` the module is free over an affine open chart.  By [Stacks, Tag 07UM] the elements of a
-basis are the images of `1` under morphisms `ℐⁿ ⟶ ℱ`, where `V(ℐ)` is the complement of the chart.
+For `Z = X` the module is free over an affine open chart.  By
+`AlgebraicGeometry.Space.exists_homRestrict_eq` ([Stacks, Tag 07UM]) the elements of a basis are the
+images of `1` under morphisms `ℐⁿ ⟶ ℱ`, where `V(ℐ)` is the complement of the chart.
 
 ## Main results
 

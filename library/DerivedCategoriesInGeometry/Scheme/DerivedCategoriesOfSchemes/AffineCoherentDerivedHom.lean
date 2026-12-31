@@ -178,8 +178,9 @@ theorem derivedCategoryBPlus_coherent_affineDerivedSheafHom [IsNoetherianRing R]
     (isBoundedAbove_tildeDerived R K d hd) (isBoundedBelow_tildeDerived R L b hb), fun n ↦ ?_⟩
   exact isCoherent_homology_affineDerivedSheafHom R K L (d + 1) b hKle hLge hK.2 hL.2 n
 
-/-- The statement of `derivedCategoryBPlus_coherent_affineDerivedSheafHom` for the notion of
-coherence of [Stacks, Tag 01BW]. -/
+/-- The statement of `derivedCategoryBPlus_coherent_affineDerivedSheafHom` for the coherence
+`SheafOfModules.IsCoherent` of a sheaf of modules: of finite type, and the kernel of every map from
+a finite free module over an open is of finite type ([Stacks, Tag 01BW]). -/
 theorem derivedCategoryBPlus_isCoherent_affineDerivedSheafHom [IsNoetherianRing R]
     (K L : DerivedCategory (ModuleCat.{u} R))
     (hK : DerivedCategoryB.derivedCategoryBMinus

@@ -346,7 +346,8 @@ theorem inrQ_tgt : inrQ w hw ι ≫ tgt w hw ι = kp₂ w hw ≫ ι := by
   rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp, toScheme_map_homOfScheme,
     toScheme_map_homOfScheme, GluedRelation.inr_snd]
 
-/-- The quotient `V/R`, an algebraic space over `Spec ℤ` by [Stacks Project, Tag 02WW]. -/
+/-- The quotient `V/R` of `V` by an étale equivalence relation, an algebraic space over `Spec ℤ`
+([Stacks Project, Tag 02WW]). -/
 abbrev quotient : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u :=
   (DCAG.Groupoids.quotientSheaf (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal)
     (Over.post B.inclusion)

@@ -245,7 +245,7 @@ theorem presheaf_diag_of_kernelPair (Q : MorphismProperty Scheme.{u})
 
 /-- The implication from the represented base changes to the étale charts, for a property `P` of
 morphisms of schemes: if every represented base change of a morphism of presheaves has `P`, then the
-morphism has `P` on every étale chart.  See condition (1) of [Stacks Project, Tag 03MJ]. -/
+morphism has `P` on every étale chart ([Stacks, Tag 03MJ], condition (1)). -/
 abbrev PresheafImpliesHoldsOnEveryEtaleChart (P : MorphismProperty Scheme.{u}) : Prop :=
   ∀ {G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (φ : G ⟶ H),
     (MorphismProperty.presheaf (P.inverseImage (BigFppfOver.toScheme B S hS))) φ →

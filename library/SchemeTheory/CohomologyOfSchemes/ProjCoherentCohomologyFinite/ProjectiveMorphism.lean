@@ -81,7 +81,7 @@ theorem isIso_projToSpecCoeff_zero : IsIso (projToSpecCoeff R 0) := by
   have := AlgebraicGeometry.ProjectiveSpace.isIso_toSpecZero_oneVariable R
   infer_instance
 
-/-! ### The affine-base projective case of [Stacks, Tag 02O4] -/
+/-! ### Projective morphisms to an affine base -/
 
 /-- For Noetherian `R` and an H-projective morphism `g : Y ⟶ Spec R`, the higher direct images `R^q
 g_* 𝒢` of a coherent module `𝒢` are coherent. -/

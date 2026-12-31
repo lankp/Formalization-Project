@@ -16,8 +16,8 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorKFlatLeft
 
 Let `R → A`, `R → R'`, `A → A'`, `R' → A'` be a commutative square of commutative rings, `M` in
 `D(A)` and `φ : M ⊗ᴸ_A A' ⟶ N`.  If the composite `M ⊗ᴸ_R R' ⟶ M ⊗ᴸ_A A' ⟶ N` is an isomorphism,
-then so is `(E ⊗ᴸ_A M) ⊗ᴸ_R R' ⟶ (E ⊗ᴸ_A M) ⊗ᴸ_A A' ⟶ (E ⊗ᴸ_A A') ⊗ᴸ_{A'} N` for every `E` in
-`D(A)`.  This is the statement on rings in [Stacks, Tag 0DKI], part (1).
+then so is `(E ⊗ᴸ_A M) ⊗ᴸ_R R' ⟶ (E ⊗ᴸ_A M) ⊗ᴸ_A A' ⟶ (E ⊗ᴸ_A A') ⊗ᴸ_{A'} N` for every `E` in `D(A)`
+([Stacks, Tag 0DKI], part (1), for rings).
 
 ## Main definitions
 
@@ -199,7 +199,7 @@ section KFlat
 variable {R A R' A' : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing A']
   (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A') (sq : h.comp f = i.comp g)
 
-/-- The isomorphism `(K ⊗ᴸ_A L) ⊗ᴸ_A A' ≅ (K ⊗ᴸ_A A') ⊗ᴸ_{A'} (L ⊗ᴸ_A A')` of [Stacks, Tag 068I].
+/-- The isomorphism `(K ⊗ᴸ_A L) ⊗ᴸ_A A' ≅ (K ⊗ᴸ_A A') ⊗ᴸ_{A'} (L ⊗ᴸ_A A')` ([Stacks, Tag 068I]).
 -/
 abbrev extensionTensorIso :=
   derivedExtensionScalarsTensorIso.{u, u, u} h (canonicalDerivedTensorProduct A).toGeneral

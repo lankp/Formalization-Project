@@ -192,7 +192,7 @@ theorem tensorSheafPowerMulIso_one_right (a : ℕ) :
     tensorProductIso_hom_eq_tensorObjIso, Iso.refl_hom, id_tensorHom]
   exact ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _))).symm
 
-/-! ### Agreement with the coherent multiplication of Tag 01CU -/
+/-! ### Agreement with the coherent multiplication -/
 
 /-- In the degrees `(a, 1)` the multiplication of the power system is the coherent one. -/
 theorem tensorSheafPowerMulIso_one_eq (a : ℕ) :

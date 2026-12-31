@@ -25,16 +25,16 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteInt
 /-!
 # Derived sheaf Hom and sheaf Ext of bounded coherent complexes
 
-The affine passages and the description of the sheaves $\mathcal{E}xt^q(E, F)$ on an affine open
-of [Lan26l, §2.5, §2.6], for $E, F \in D^b_{\mathrm{coh}}(X)$ on a locally Noetherian scheme $X$.
-Throughout, $j \colon U = \operatorname{Spec}(R) \to X$ is an open immersion, $E_U := R\Gamma(U,
-Lj^*E)$, $F_U := R\Gamma(U, Lj^*F)$ and $\operatorname{Ext}^q_R(E_U, F_U) :=
+This file describes the sheaves $\mathcal{E}xt^q(E, F)$ on an affine open and their stalks
+([Lan26l, Sections 2.5 and 2.6]), for $E, F \in D^b_{\mathrm{coh}}(X)$ on a locally Noetherian
+scheme $X$. Throughout, $j \colon U = \operatorname{Spec}(R) \to X$ is an open immersion, $E_U :=
+R\Gamma(U, Lj^*E)$, $F_U := R\Gamma(U, Lj^*F)$ and $\operatorname{Ext}^q_R(E_U, F_U) :=
 H^q(R\operatorname{Hom}_R(E_U, F_U))$.
 
 ## Main definitions
 
-* `DCAG.CompleteIntersection.affineDerivedHomIso`: the isomorphism
-  $R\Gamma(U, R\mathcal{H}om(Lj^*E, Lj^*F)) \cong R\operatorname{Hom}_R(E_U, F_U)$ of (2.1).
+* `DCAG.CompleteIntersection.affineDerivedHomIso`: the isomorphism $R\Gamma(U, R\mathcal{H}om(Lj^*E,
+  Lj^*F)) \cong R\operatorname{Hom}_R(E_U, F_U)$.
 * `DCAG.CompleteIntersection.derivedGlobalSectionsRestrictDerivedSheafHomIso`: the
   isomorphism $R\Gamma(U, R\mathcal{H}om(E, F)|_U) \cong R\operatorname{Hom}_R(E_U, F_U)$.
 * `DCAG.CompleteIntersection.globalSectionsDerivedSheafExtIso`: the isomorphism
@@ -44,37 +44,38 @@ H^q(R\operatorname{Hom}_R(E_U, F_U))$.
 * `DCAG.CompleteIntersection.globalSectionsDerivedSheafExtHomRestrictLinearEquiv`: the
   isomorphism $\Gamma(U, \mathcal{E}xt^q(E, F)) \cong \operatorname{Hom}_{D(U)}(Lj^*E, Lj^*F[q])$.
 * `DCAG.CompleteIntersection.derivedSheafExtRestrictIsoTilde`: the isomorphism
-  $\mathcal{E}xt^q(E, F)|_U \cong \widetilde{\operatorname{Ext}^q_R(E_U, F_U)}$ of (2.3).
-* `DCAG.CompleteIntersection.stalkDerivedSheafExtIso`: for $x \in U$ with prime
-  $\mathfrak{p}$, the isomorphism $\mathcal{E}xt^q(E, F)_{j(x)} \cong
-  \operatorname{Ext}^q_R(E_U, F_U) \otimes_R R_{\mathfrak{p}}$ of (2.4).
+  $\mathcal{E}xt^q(E, F)|_U \cong \widetilde{\operatorname{Ext}^q_R(E_U, F_U)}$.
+* `DCAG.CompleteIntersection.stalkDerivedSheafExtIso`: for $x \in U$ with prime $\mathfrak{p}$, the
+  isomorphism $\mathcal{E}xt^q(E, F)_{j(x)} \cong \operatorname{Ext}^q_R(E_U, F_U) \otimes_R
+  R_{\mathfrak{p}}$.
 * `DCAG.CompleteIntersection.extendScalarsExtLocalizationIso`: the isomorphism
   $\operatorname{Ext}^q_R(E_U, F_U) \otimes_R R_{\mathfrak{p}} \cong
-  \operatorname{Ext}^q_{R_{\mathfrak{p}}}(E_U \otimes_R^L R_{\mathfrak{p}},
-  F_U \otimes_R^L R_{\mathfrak{p}})$ of (2.4).
+  \operatorname{Ext}^q_{R_{\mathfrak{p}}}(E_U \otimes_R^L R_{\mathfrak{p}}, F_U \otimes_R^L
+  R_{\mathfrak{p}})$.
 
 ## Main results
 
 * `DCAG.CompleteIntersection.nonempty_iso_derivedGlobalSections_derivedSheafHom`,
   `DCAG.CompleteIntersection.nonempty_iso_restrictFunctor_derivedSheafExt`,
   `DCAG.CompleteIntersection.nonempty_iso_stalk_derivedSheafExt`,
-  `DCAG.CompleteIntersection.nonempty_iso_extendScalars_ext_localization`: the
-  isomorphisms of (2.1), (2.3) and (2.4) exist.
+  `DCAG.CompleteIntersection.nonempty_iso_extendScalars_ext_localization`: the isomorphisms of
+  `affineDerivedHomIso`, `derivedSheafExtRestrictIsoTilde`, `stalkDerivedSheafExtIso` and
+  `extendScalarsExtLocalizationIso`, as existence statements.
 * `DCAG.CompleteIntersection.globalSectionsDerivedSheafExtLinearEquiv_apply`: the last two
   isomorphisms of sections correspond under $R\Gamma(U, -)$.
 
 ## Implementation notes
 
-The derived categories are the standard model, at which the results of AxiomMath used here are
-stated.  The derived pullback $Lj^*$ along the open immersion $j$ is the derived functor of the
-exact restriction functor.  In (2.4) the ring $R_{\mathfrak{p}}$ acts on the stalk at $j(x)$
-through $R_{\mathfrak{p}} \cong \mathcal{O}_{U, x} \cong \mathcal{O}_{X, j(x)}$, and
-$- \otimes_R^L R_{\mathfrak{p}}$ is any total left derived functor of extension of scalars.
+The derived categories are the standard model.  The derived pullback $Lj^*$ along the open immersion
+$j$ is the derived functor of the exact restriction functor.  In `stalkDerivedSheafExtIso` the ring
+$R_{\mathfrak{p}}$ acts on the stalk at $j(x)$ through $R_{\mathfrak{p}} \cong \mathcal{O}_{U, x}
+\cong \mathcal{O}_{X, j(x)}$, and $- \otimes_R^L R_{\mathfrak{p}}$ is any total left derived functor
+of extension of scalars.
 
 ## References
 
-* [Lan26l], §2.5, §2.6
-* [Stacks, Tags 06Z0, 066E, 0A6H, 01XB, 08DL, 0B6A, 0D0C, 01HV, 0A6A]
+* [Lan26l], Sections 2.5 and 2.6
+* [Stacks, Tag 0A6A]
 -/
 
 @[expose] public section

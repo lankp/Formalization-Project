@@ -163,8 +163,8 @@ theorem projective_or_exists_retraction (ht : Irreducible t) (M : ModuleCat.{u'}
     have := Module.Projective.of_equiv E.symm
     exact .inl ((IsProjective.iff_projective (R := R) M).1 this)
 
-/-- The projection `R ⧸ (t ^ 2) ⟶ R ⧸ (t)` has no section: by [CS12, Lemma 3.3] a linear map
-`R ⧸ (t) ⟶ R ⧸ (t ^ 2)` factors through the injection. -/
+/-- The projection `R ⧸ (t ^ 2) ⟶ R ⧸ (t)` has no section: a linear map `R ⧸ (t) ⟶ R ⧸ (t ^ 2)`
+factors through the injection, the multiplication by `t` ([CS12, Lemma 3.3]). -/
 theorem residueShortComplex_comp_g_ne_id (ht : Irreducible t)
     (s : quotientPow R t 1 ⟶ quotientPow R t 2) : s ≫ (residueShortComplex R t).g ≠ 𝟙 _ := by
   intro h

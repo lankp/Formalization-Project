@@ -88,9 +88,9 @@ abbrev qcoh (X : AlgebraicSpaces B S hS) :
   SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
     (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
 
-/-- Coherence of a module on the small étale site of `X`: quasi-coherent and coherent in
-the sense of Stacks 03DL(8).  These are the two fields of AxiomMath's class
-`AlgebraicGeometry.Space.IsCoherent` (Stacks 07UA). -/
+/-- Coherence of a module `M` on the small étale site of `X`: `M` is quasi-coherent, of finite type,
+and the kernel of every map `𝒪_U^{⊕n} ⟶ M|_U` is of finite type ([Stacks, Tag 03DL]).  These are the
+two fields of AxiomMath's class `AlgebraicGeometry.Space.IsCoherent` ([Stacks, Tag 07UA]). -/
 def coh (X : AlgebraicSpaces B S hS) : ObjectProperty (Space.Modules.{u, u} B S hS X.1 X.2) :=
   fun M ↦ SheafOfModules.IsQuasicoherentOnSite M ∧ SheafOfModules.IsCoherentOnSite M
 

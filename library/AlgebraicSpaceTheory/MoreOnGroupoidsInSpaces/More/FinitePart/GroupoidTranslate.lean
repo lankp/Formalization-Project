@@ -21,47 +21,11 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.FinitePart.Separ
 public import Mathlib.CategoryTheory.Elements
 
 /-!
-# The translation laws for the finite part of a groupoid
+# The base change of an ambient fibre product and its second projection
 
-Let `(U, R, s, t, c, e, i)` be a groupoid in algebraic spaces over `B` whose source morphism is
-separated and locally of finite type, and let `(U', Z_univ)` be the object space and the arrow
-space of its finite part, Stacks 04RT. The target morphism of the finite part is the rule
-`t' : (u, Z, z) ↦ (t ∘ z, c(Z, i ∘ z))`, so the three groupoid laws which mention `t'` — that the
-target of a unit is its own object, that the target of an inverse is the source, and the cocycle
-identity for the target of a composite — are *identities between pairs of Stacks 04PC*:
-
-* `c(Z, i ∘ (e ∘ u)) = Z`,
-* `c(c(Z, i ∘ z), i ∘ (i ∘ z)) = Z`,
-* `c(Z₂, i ∘ (z₁ ∘ z₂)) = c(c(Z₂, i ∘ z₂), i ∘ z₁)`.
-
-This file proves them, together with the compatibility of the translation with base change which
-is what lets them be read at a scheme-valued point of `Z_univ`.
-
-## Implementation notes
-
-The base morphism of the translated pair is carried as a parameter `b` together with the equation
-`z ≫ t = b`, rather than being fixed to `z ≫ t`. This is what makes the three laws equalities
-rather than equalities-up-to-transport: the open subspace of a pair is a subfunctor of
-`T ×_{b, U, s} R`, so two pairs whose base morphisms are merely *equal* have open subspaces of
-different types, and the laws would need a dependent transport. With `b` a parameter the two
-sides of each law can be presented over the same `b`, their open subspaces are subfunctors of the
-same ambient fibre product, and the law becomes an equality of subfunctors. The intended instance
-is `b = z ≫ t`, for which
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.translatePair_eq_translatePairOf` identifies the two
-translations.
-
-With that in place each law reduces to an identity between the inverse translating morphisms
-`c(-, z)` of Stacks 04RT, because the open subspace of a translation is by construction the
-preimage of the original one along `c(-, z)` and the preimage of a preimage is the preimage of the
-composite. Those identities are in turn the pointwise groupoid laws of the original groupoid:
-`w ∘ e(s(w)) = w` for the unit, and associativity for the composite.
-
-Base change of a pair is recorded here as an operation, `baseChangePair`, rather than only as the
-relation that Stacks 04PE, part (2), supplies, so that the pair named at a scheme-valued point has
-a name. Uniqueness of base change, which is what makes that legitimate, is
-`FiniteOpenSubspace.IsBaseChangeAlong.unique`; it is the same argument as
-`AlgebraicGeometry.Space.FiniteOpenSubspace.IsBaseChange.unique`, for a morphism of algebraic
-spaces instead of a morphism of the site.
+For morphisms `h : T' ⟶ T` and `a : T ⟶ Y`, the canonical morphism `T' ×_Y X ⟶ T ×_Y X` commutes
+with the projections to `X`: `AlgebraicGeometry.Space.baseChangeAmbientMap_comp_snd`. It is used to
+compare open subspaces of the arrows of a groupoid after base change ([Stacks, Tag 04RT]).
 
 ## References
 

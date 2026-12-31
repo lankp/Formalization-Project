@@ -231,7 +231,7 @@ public theorem pushforwardStructureSheafPseudoCoherentOver_basicOpen (M : ℕ) (
 
 attribute [local instance] MvPolynomial.algebraMvPolynomial
 
-/-! ### Stacks 09VE and Stacks 09VD -/
+/-! ### Relative pseudo-coherence on a standard open covering -/
 
 /-- Let `i : X ⟶ Y` be a closed immersion of affine schemes over `S` with `i_* E`
 `m`-pseudo-coherent, and let `p_* 𝒪_Y` be pseudo-coherent for the closed immersions `p` of `Y` into

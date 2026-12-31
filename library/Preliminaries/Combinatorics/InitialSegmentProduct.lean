@@ -16,8 +16,8 @@ times the product over the indices below, or up to, `j` of the shifted factors.
 ## Main results
 
 * `Fin.Iic_zero`: the initial segment up to `0`.
-* `Fin.prod_Iio_succ`, `Fin.sum_Iio_succ`: products and sums over `Finset.Iio j.succ`.
-* `Fin.prod_Iic_succ`, `Fin.sum_Iic_succ`: products and sums over `Finset.Iic j.succ`.
+* `Fin.prod_Iio_succ` and its additive form: products and sums over `Finset.Iio j.succ`.
+* `Fin.prod_Iic_succ` and its additive form: products and sums over `Finset.Iic j.succ`.
 
 ## Tags
 

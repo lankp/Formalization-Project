@@ -17,13 +17,10 @@ public import TriangulatedCategories.WeakApproximability.Defs
 /-!
 # Basic properties of `Coprod` and of weak approximation data
 
-This file has the basic API of the definitions of §2.1.2 and §2.1.5 of
-
-  P. Lank, B. Pauwels, *Gluing weak approximability along recollements*,
-
-which are in `library/TriangulatedCategories/WeakApproximability/Defs.lean`: the shift intervals
-`H[a,b]`, the closure
-`Coprod P` and weak approximation data.
+Basic properties of three definitions of
+`library/TriangulatedCategories/WeakApproximability/Defs.lean` ([LP26, §2.1.2, §2.1.5]): the class
+`H[a,b]` of the shifts `H⟦-k⟧` with `a ≤ k ≤ b`, the closure `Coprod P` of a class under coproducts
+and extensions, and weak approximation data `(G, T^{≤0}, A)`.
 
 ## Main definitions
 
@@ -39,13 +36,14 @@ which are in `library/TriangulatedCategories/WeakApproximability/Defs.lean`: the
   isomorphisms, under colimits over `Discrete J` for `J : Type w` (small coproducts, for
   `w = v`) and under extensions along distinguished triangles.  `Coprod.le`
   proves that it is contained in any class with these closure properties.
-* Compactness in [LP26] is `IsCompactAb`
+* Compactness is `IsCompactAb`
   (`library/TriangulatedCategories/WeakApproximability/Defs.lean`), for the
   functor `Hom(H, -)` to abelian groups.  With the functor to types instead, no object of a
   category with a zero object would be compact
   (`DCAG.CategoricalPreliminaries.not_isCompact_of_hasZeroObject`).
-* `IsGenerator G` says that the shifts of `G` separate morphisms.  LP26's formulation
-  "`Hom(G[n], E) = 0` for all `n` implies `E ≅ 0`" is `IsZeroDetecting`
+* `IsGenerator G` says that the shifts of `G` separate morphisms.  The weaker condition
+  "`Hom(G[n], E) = 0` for all `n` implies `E ≅ 0`", used for weak approximability, is
+  `IsZeroDetecting`
   (`library/TriangulatedCategories/WeakApproximability/Defs.lean`).
 
 ## References
@@ -166,15 +164,15 @@ theorem G_compact : IsCompactAb.{w} W.G := W.isWeakApproximationData.G_compact
 /-- The shifts of the generator of weak approximation data detect zero objects. -/
 theorem G_isZeroDetecting : IsZeroDetecting W.G := W.isWeakApproximationData.G_isZeroDetecting
 
-/-- Condition (1) of Definition 2.1, first half: `G ∈ T^{≤A}`. -/
+/-- The generator of weak approximation data `(G, T^{≤0}, A)` lies in `T^{≤A}`. -/
 theorem G_mem_le : W.t.le W.A W.G := W.isWeakApproximationData.G_mem_le
 
-/-- Condition (1) of Definition 2.1, second half: `Hom(G, T^{≤-A}) = 0`. -/
+/-- For weak approximation data `(G, T^{≤0}, A)`, `Hom(G, T^{≤-A}) = 0`. -/
 theorem hom_vanishing {Y : C} (hY : W.t.le (-W.A) Y) (f : W.G ⟶ Y) : f = 0 :=
   W.isWeakApproximationData.hom_vanishing hY f
 
-/-- Condition (2) of Definition 2.1: every `F ∈ T^{≤0}` admits a distinguished triangle
-`E → F → D → E[1]` with `E ∈ ⟨G⟩^[-A,A]` and `D ∈ T^{≤-1}`. -/
+/-- **The approximation triangles** of weak approximation data `(G, T^{≤0}, A)`: every `F ∈ T^{≤0}`
+admits a distinguished triangle `E → F → D → E[1]` with `E ∈ ⟨G⟩^[-A,A]` and `D ∈ T^{≤-1}`. -/
 theorem exists_triangle (F : C) (hF : W.t.le 0 F) :
     ∃ (E D : C) (f : E ⟶ F) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧),
       Triangle.mk f g h ∈ distTriang C ∧ envelope.{w} W.G (-W.A) W.A E ∧ W.t.le (-1) D :=

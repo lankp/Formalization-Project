@@ -10,13 +10,14 @@ public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.MonoidalBaseChange
 
 /-!
-# Lemma 2.13: `(^*, _*)` is an adjoint pair of monoidal pseudofunctors
+# `(^*, _*)` is an adjoint pair of monoidal pseudofunctors
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), **Lemma
 2.13** (`lem:spacey_Lipman_Hashimoto`): for `Sp` the category of quasi-compact quasi-separated
-algebraic spaces, `X^* = X_* = D_qc(X)`, `f^* = Lf^*`, `f_* = Rf_*` and `d_{f,g}`, `c_{f,g}` of
-Stacks 0D6D, 0D6E, "this defines an adjoint pair `(^*, _*)` of monoidal `Δ`-pseudofunctors on `Sp`"
-(Lipman (3.6.10)).  This file proves the monoidal clauses for the pseudofunctors `dqcPullPushData`
+algebraic spaces, `X^* = X_* = D_qc(X)`, `f^* = Lf^*`, `f_* = Rf_*`, with the composition
+isomorphisms `d_{f,g} : Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` and `c_{f,g} : R(f ≫ g)_* ≅ Rf_* ⋙ Rg_*`, form an
+adjoint pair `(^*, _*)` of monoidal pseudofunctors on `Sp` with values in triangulated categories.
+This file proves the monoidal clauses for the pseudofunctors `dqcPullPushData`
 (`library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/Qcqs.lean`):
 the structure isomorphisms of `L(-)^*` and of `R(-)_*` are
 monoidal natural isomorphisms.
@@ -31,19 +32,18 @@ monoidal natural isomorphisms.
 * `isMonoidal_pushId_qc`, `isMonoidal_pushComp_qc`: `R(𝟙)_* ≅ 𝟭` and
   `c_{f,g} : R(f ≫ g)_* ≅ Rf_* ⋙ Rg_*` are monoidal for the lax monoidal structures of the right
   adjoints (`Adjunction.rightAdjointLaxMonoidal`, whose tensorator is the relative cup product,
-  Stacks 0B6C, `BaseChange.pushPairing_eq_μ`): they are conjugate to `L(𝟙)^* ≅ 𝟭` and
+  `BaseChange.pushPairing_eq_μ`): they are conjugate to `L(𝟙)^* ≅ 𝟭` and
   `d_{f,g}⁻¹` (`conj_id`, `conj_comp_inv`), hence monoidal by doctrinal adjunction
   (`BaseChange.isMonoidal_conjugateEquiv`).
 * `isMonoidal_dqcPullPushData`: **Lemma 2.13, the monoidal pseudofunctor clauses** together, with
   the compatibility of `Lf^* ⊣ Rf_*` with the monoidal structures (`Adjunction.IsMonoidal`).
 
 The other monoidal clauses of Lemma 2.13: `D_qc(X)` symmetric monoidal (`monoidalDqc`,
-`symmetricDqc`, Stacks 0FPT) and closed (`monoidalClosedDqc`,
+`symmetricDqc`) and closed (`monoidalClosedDqc`,
 `AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/MonoidalClosed.lean`); `Lf^*` symmetric monoidal
-(`pullQcMonoidal`,
-`pullQcBraided`, Stacks 07A4); `d_{f,g}` monoidal (`BaseChange.isMonoidal_pullComp_qc`); the
-projection maps of `Lf^* ⊣ Rf_*` invertible (Stacks 08IN,
-`BaseChange.isIso_projectionFormulaMap_dqcPullPushData`).
+(`pullQcMonoidal`, `pullQcBraided`); `d_{f,g}` monoidal (`BaseChange.isMonoidal_pullComp_qc`); the
+projection maps `Rf_*E ⊗ K ⟶ Rf_*(E ⊗ Lf^*K)` invertible
+(`BaseChange.isIso_projectionFormulaMap_dqcPullPushData`).
 
 ## Implementation notes
 

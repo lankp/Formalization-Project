@@ -21,24 +21,20 @@ import Preliminaries.Tags.StacksAttribute
 # Perfect objects and distinguished triangles on a ringed site
 
 Let `(C, O)` be a ringed site and let `(K, L, M, f, g, h)` be a distinguished triangle in
-`D(O)`. If two of `K`, `L`, `M` are perfect then so is the third. This is Stacks 08G9.
+`D(O)`. If two of `K`, `L`, `M` are perfect then so is the third.
 
 ## Implementation notes
 
-The source offers two proofs. The one followed here is the second, which does not pass through
-Stacks 08G8: above a small enough object both `K` and `L` are represented by strictly perfect
-complexes, the map `K → L` is represented by a map of complexes (Stacks 08FR), and `M` is then
-the cone of that map, which is strictly perfect by Stacks 08FM.
+Above a small enough object both `K` and `L` are represented by strictly perfect complexes, the map
+`K → L` is represented by a map of complexes, and `M` is then the cone of that map, which is
+strictly perfect.
 
-Carrying a strictly perfect model is stable under restriction along an arrow of the site, by
-`DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong`, so the objects of `C` above
-which a complex has one form a sieve; perfectness of the complex says exactly that this sieve is
-covering above every object. Phrasing it that way turns the two layers of coverings produced by
-the argument into a single application of the transitivity axiom, with no explicit binding of
-presieves.
+The objects of `C` above which a complex has a strictly perfect model form a sieve, since such
+models restrict along the arrows of the site. Perfectness says that this sieve is covering above
+every object.
 
-Stacks 08FR is available only for a site whose objects and morphisms live in the same universe,
-so this file is stated at `RingedSite.{u, u, 0}`.
+The site is a `RingedSite.{u, u, 0}`. For independent universes see
+`Preliminaries.CohomologyOnSites.Perfect.DistinguishedTrianglesGeneral`.
 
 ## References
 
@@ -63,10 +59,7 @@ variable {A : Type u₁} [Category.{v₁} A] [Abelian A] [HasDerivedCategory A]
 /-- Let `H` be an exact functor of abelian categories and let `T` be a distinguished triangle in
 `D(A)` whose first two objects are represented by complexes `P` and `Q`. If the image under `H`
 of the connecting map `P ⟶ Q` is represented by a map of complexes `β`, then the cone of `β`
-represents `H(T.obj₃)`.
-
-This is the general form of the step in Stacks 08G9 which exhibits the third object of a
-distinguished triangle as a cone. -/
+represents `H(T.obj₃)`. -/
 private theorem exists_cone_iso
     (H : A ⥤ B) [H.Additive] [PreservesFiniteLimits H] [PreservesFiniteColimits H]
     (T : Triangle (DerivedCategory A)) (hT : T ∈ distinguishedTriangles)

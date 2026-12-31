@@ -51,9 +51,9 @@ section Certificate
 
 variable {R : Type u} [CommRing R]
 
-/-- The derived tensoring datum of Stacks 0655 determined by a certified derived tensor
-bifunctor: tensoring on the right by the module placed in degree zero, which commutes with the
-shift and is triangulated because the bifunctor is exact in its first variable. -/
+/-- The family of exact functors `- ⊗ᴸ M[0]`, `M` an `R`-module, determined by a certified derived
+tensor bifunctor: tensoring on the right by the module placed in degree zero, which commutes with
+the shift and is triangulated because the bifunctor is exact in its first variable. -/
 noncomputable def derivedTensoringOfCertified
     (T : CochainComplex.DerivedTensor.DerivedTensorProduct R) :
       DCAG.TorAmplitudeTriangle.DerivedTensoring R where
@@ -61,9 +61,9 @@ noncomputable def derivedTensoringOfCertified
   commShift _ := T.commShiftLeft _
   isTriangulated _ := T.exact_left _
 
-/-- Tor amplitude against the derived tensoring datum of a certified derived tensor bifunctor is
-the Tor amplitude of Stacks 0652 for that bifunctor. The two differ only in how the excluded
-degrees are written. -/
+/-- For a certified derived tensor bifunctor, Tor amplitude for the family of functors
+`derivedTensoringOfCertified` is `DCAG.TorAmplitude.HasTorAmplitude` for the bifunctor. The two
+differ only in how the excluded degrees are written. -/
 theorem hasTorAmplitudeIn_iff_hasTorAmplitude
     (T : CochainComplex.DerivedTensor.DerivedTensorProduct R)
     (comparison : ∀ N : ModuleCat.{u} R,
@@ -479,10 +479,10 @@ private noncomputable def restrictTensorExtendHomologyIso
   mapHomologyIsoOfIso (ModuleCat.restrictScalars (algebraMap A B)) _ _
     (DCAG.TorAmplitude.FaithfullyFlat.restrictTensorLeftExtendIso A B K P) i
 
-/-- The core of Stacks 0B66 at the level of ordinary complexes. Let `E` be a complex of flat
-`B`-modules vanishing outside `[a, b]` and let `F` be a complex of `B`-modules whose restriction to
-`A` satisfies the resolution-computed Tor-amplitude condition for `[c, d]`. Then the restriction of
-`E ⊗ F` to `A` satisfies it for `[a + c, b + d]`. -/
+/-- Tor amplitudes add under tensor product, at the level of ordinary complexes. Let `E` be a
+complex of flat `B`-modules vanishing outside `[a, b]` and let `F` be a complex of `B`-modules whose
+restriction to `A` satisfies the resolution-computed Tor-amplitude condition for `[c, d]`. Then the
+restriction of `E ⊗ F` to `A` satisfies it for `[a + c, b + d]`. -/
 private lemma resolved_tensor_restricted (E F : CochainComplex (ModuleCat.{u} B) ℤ) (a b c d : ℤ)
     (hElo : ∀ p, p < a → IsZero (E.X p)) (hEhi : ∀ p, b < p → IsZero (E.X p))
     (hflat : ∀ p, Module.Flat B (E.X p))
@@ -516,16 +516,16 @@ private lemma resolved_tensor_restricted (E F : CochainComplex (ModuleCat.{u} B)
 
 end Projection
 
-/-! ### Stacks 0B66 -/
+/-! ### Tor amplitude of a derived tensor product -/
 
 section Main
 
 variable (A B : Type u) [CommRing A] [CommRing B] [Algebra A B]
 
-/-- Stacks 0B66. Let `A → B` be a map of commutative rings and let `K` and `L` be complexes of
-`B`-modules. If `K` has Tor amplitude in `[a, b]` as a complex of `B`-modules, and `L` has Tor
-amplitude in `[c, d]` as a complex of `A`-modules, then `K ⊗_B^L L` has Tor amplitude in
-`[a + c, b + d]` as a complex of `A`-modules. -/
+/-- Let `A → B` be a map of commutative rings and let `K` and `L` be complexes of `B`-modules. If
+`K` has Tor amplitude in `[a, b]` as a complex of `B`-modules, and `L` has Tor amplitude in `[c, d]`
+as a complex of `A`-modules, then `K ⊗_B^L L` has Tor amplitude in `[a + c, b + d]` as a complex of
+`A`-modules ([Stacks, Tag 0B66]). -/
 theorem hasTorAmplitudeIn_derivedTensor
     (TA : CochainComplex.DerivedTensor.DerivedTensorProduct A)
     (TB : CochainComplex.DerivedTensor.DerivedTensorProduct B)

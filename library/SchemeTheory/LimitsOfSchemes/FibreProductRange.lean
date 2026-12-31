@@ -125,8 +125,9 @@ theorem opensRange_iSup_basicOpen_comp_SpecMap_of_isPullback {n : ℕ} (q : Fin 
 
 end Abstract
 
-/-- The image of the open immersion of [Stacks, Tag 01Z9] for the fibre product of two ring maps is
-the union of the standard opens of the compatible pairs. -/
+/-- Let `B ⟶ R` and `R' ⟶ R` be ring maps. The image of the open immersion
+`⋃ₗ D(fₗ) ⟶ Spec (B ×_R R')`, `fₗ ∈ R'` ([Stacks, Tag 01Z9]), is the union of the standard opens of
+the compatible pairs. -/
 theorem opensRange_iSup_basicOpen_comp_SpecMap_snd {B R R' : CommRingCat.{u}} (s : B ⟶ R)
     (t : R' ⟶ R) {n : ℕ} (g : Fin n → B) (f : Fin n → R') (hf : ∀ l, s (g l) = t (f l))
     (hloc : ∀ l, Function.Bijective (Localization.awayMap s.hom (g l)))

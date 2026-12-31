@@ -52,11 +52,11 @@ module `𝒪(1)`.
 
 ### Hypotheses shown to hold together
 
-* [Lan26k, Lemmas 4.2 and 4.3] and [Lan26g, Lemma 3.2]: a closed immersion `p : W ⟶ Y` whose image
-  supports a nonzero object of `Dᵇ_coh(Y)`, and a proper morphism `q : Y ⟶ T` that is not finite
-  with `p ≫ q` finite.
-* [Lan26l, Lemma 5.4]: a proper scheme over a field, an invertible module, and an object of
-  `Dᵇ_coh(X)` with support of dimension `d`, for every `d`.
+* A closed immersion `p : W ⟶ Y` whose image supports a nonzero object of `Dᵇ_coh(Y)`, and a proper
+  morphism `q : Y ⟶ T` that is not finite with `p ≫ q` finite ([Lan26k, Lemmas 4.2 and 4.3],
+  [Lan26g, Lemma 3.2]).
+* A proper scheme over a field, an invertible module, and an object of `Dᵇ_coh(X)` with support of
+  dimension `d`, for every `d` ([Lan26l, Lemma 5.4]).
 
 ## References
 

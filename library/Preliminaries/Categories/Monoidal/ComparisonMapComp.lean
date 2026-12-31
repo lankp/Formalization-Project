@@ -16,10 +16,9 @@ public import Preliminaries.Categories.Monoidal.ComparisonMapBaseChange
 Let `F₁ : A ⥤ B` and `F₂ : B ⥤ C` be oplax monoidal functors with right adjoints `G₁`, `G₂`, and
 let `G₁ ⊣ a₁`, `G₂ ⊣ a₂`. The projection map (`CategoryTheory.Adjunction.projectionMap`) of the
 composite adjunction `F₁ ⋙ F₂ ⊣ G₂ ⋙ G₁` is the projection map of `F₁ ⊣ G₁` followed by `G₁` of
-that of `F₂ ⊣ G₂`, and the comparison map (`CategoryTheory.Adjunction.comparisonMap`, the
-two-variable form of Equation 48.8.0.1) of the composite is the comparison map of `F₂` at
-`(F₁ K, a₁ L)` followed by `a₂` of the comparison map of `F₁` at `(K, L)`. This is the
-categorical content of [Stacks, Tag 0B6R], in two variables.
+that of `F₂ ⊣ G₂`. The comparison map `F₁ K ⊗ a₁ L ⟶ a₁ (K ⊗ L)`
+(`CategoryTheory.Adjunction.comparisonMap`) of the composite is that of `F₂` at `(F₁ K, a₁ L)`
+followed by `a₂` of that of `F₁` at `(K, L)` ([Stacks, Tag 0B6R], for adjoint functors).
 
 ## Main results
 
@@ -28,13 +27,12 @@ categorical content of [Stacks, Tag 0B6R], in two variables.
 * `DCAG.CategoryTheory.BaseChange.isIso_map_comparisonMap_comp_iff`: in a base change square
   along which `α` is invertible at the relevant objects and the comparison maps of the base change
   are invertible, `Lg'` inverts the comparison map of a composite `F₀ ⋙ Lf` exactly when `a' ∘ Lg`
-  inverts that of `F₀`; this is how [Stacks, Tag 0B6R] and [Stacks, Tag 0B6P] combine in the proof
-  of [Stacks, Tag 0B6T].
+  inverts that of `F₀`.
 * `CategoryTheory.Adjunction.projectionMap_of_iso`,
   `CategoryTheory.Adjunction.comparisonMap_of_iso`: the projection and comparison maps depend on
   the adjunctions only up to isomorphism: isomorphisms `F ≅ F'` (of oplax monoidal functors),
-  `G ≅ G'` and `a ≅ a'` compatible with the counits conjugate them. This is what carries the
-  composite statement to a third adjunction `F ⊣ G` with `F ≅ F₁ ⋙ F₂`.
+  `G ≅ G'` and `a ≅ a'` compatible with the counits conjugate them. So the statements on the
+  composite hold for a third adjunction `F ⊣ G` with `F ≅ F₁ ⋙ F₂`.
 -/
 
 @[expose] public noncomputable section

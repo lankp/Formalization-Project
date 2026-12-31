@@ -16,10 +16,10 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Supp
 # The derived category of quasi-coherent modules on a scheme with affine diagonal
 
 Let `X` be a quasi-compact quasi-separated scheme and `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` the
-comparison functor of [Stacks, Tag 06VT].  If for every affine open `j : U ⟶ X` the right derived
+comparison functor ([Stacks, Tag 06VT]).  If for every affine open `j : U ⟶ X` the right derived
 functor `Φ` of `j_*` on quasi-coherent modules fits into the square `i_X ∘ Φ ≅ Rj_* ∘ i_U`, then
-`i_X` is an equivalence ([Stacks, Tag 09T6]).  This holds if `X` has affine diagonal
-([Stacks, Tag 08DB]).  The derived categories are the locally small models.
+`i_X` is an equivalence ([Stacks, Tag 09T6]).  This holds if `X` has affine diagonal ([Stacks, Tag
+08DB]).  The derived categories are the locally small models.
 
 ## Main definitions
 
@@ -30,8 +30,8 @@ functor `Φ` of `j_*` on quasi-coherent modules fits into the square `i_X ∘ Φ
 
 * `DCAG.DerivedQCoh.quasiSeparatedSpace_of_affineDiagonal`: a scheme with affine diagonal is
   quasi-separated.
-* `DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_compatible`: the criterion
-  [Stacks, Tag 09T6].
+* `DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_compatible`: `i_X` is an
+  equivalence if `i_X ∘ Φ ≅ Rj_* ∘ i_U` for every affine open.
 * `DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_affineDiagonal`: `i_X` is an
   equivalence on a quasi-compact scheme with affine diagonal.
 
@@ -62,8 +62,9 @@ namespace DCAG.DerivedQCoh
 /-! ### The derived coherator as a right adjoint of the derived inclusion -/
 
 /-- **The derived coherator of a scheme as a right adjoint.** The functor `D(ι) : D(QCoh(𝒪_X)) ⥤
-D(𝒪_X)` induced by the inclusion of the quasi-coherent modules is left adjoint to `RQ_X`; see
-[Stacks, Tag 09T5] for the adjunction and [Stacks, Tag 077P] for the coherator. -/
+D(𝒪_X)` induced by the inclusion of the quasi-coherent modules is left adjoint to `RQ_X`, the right
+derived functor of the coherator `Q_X`, which is the right adjoint of the inclusion `ι` ([Stacks,
+Tags 077P, 09T5]). -/
 @[sga "6 II 3.3" "more general"]
 def coheratorDerivedAdjunction (X : Scheme.{u}) :
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapDerivedCategory ⊣
@@ -183,8 +184,8 @@ theorem derivedQuasicoherentComparison_isEquivalence_of_square (X : Scheme.{u})
 
 /-- **[Stacks, Tag 09T6], the equivalence.** Let `X` be a quasi-compact quasi-separated scheme such
 that for every affine open `U ⊆ X` the right derived functor `Φ` of `j_* : QCoh(𝒪_U) ⥤ QCoh(𝒪_X)`
-fits into the commutative square `i_X ∘ Φ ≅ Rj_* ∘ i_U`. Then the comparison functor `i_X` of
-[Stacks, Tag 06VT] is an equivalence. -/
+fits into the commutative square `i_X ∘ Φ ≅ Rj_* ∘ i_U`. Then the comparison functor `i_X` is an
+equivalence. -/
 @[stacks 09T6 "the equivalence"]
 theorem derivedQuasicoherentComparison_isEquivalence_of_compatible (X : Scheme.{u})
     [CompactSpace X] [QuasiSeparatedSpace X]
@@ -203,8 +204,7 @@ theorem derivedQuasicoherentComparison_isEquivalence_of_compatible (X : Scheme.{
 /-! ### Schemes with affine diagonal -/
 
 /-- **[Stacks, Tag 08DB], the equivalence.** Let `X` be a quasi-compact scheme with affine diagonal.
-Then the comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of [Stacks, Tag 06VT] is an
-equivalence. -/
+Then the comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is an equivalence. -/
 @[stacks 08DB "the equivalence"]
 theorem derivedQuasicoherentComparison_isEquivalence_of_affineDiagonal (X : Scheme.{u})
     [CompactSpace X] [IsAffineHom (pullback.diagonal (terminal.from X))] :

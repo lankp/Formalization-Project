@@ -57,9 +57,9 @@ namespace DCAG.LocalCohomology
 
 /-! ### Cohomology on an open subscheme -/
 
-/-- **Stacks 01E1 in the spelling of Stacks 01E3.** The cohomology of a module on a scheme over
-an open `V`, in the sense of Stacks 01E3, is the cohomology of its restriction over the whole of
-the open subscheme `V`.
+/-- **The cohomology of a module on a scheme over an open `V` is the cohomology of its restriction
+to the open subscheme `V`** ([Stacks, Tag 01E1]). Here `Hgroup` is the right derived functor of the
+sections over an open.
 
 This is `AlgebraicGeometry.cohomologyOverNatIsoRestriction`, read through two definitional
 identifications: `DCAG.Cohomology.ModuleComparison.evaluationCompForgetIso` says that the

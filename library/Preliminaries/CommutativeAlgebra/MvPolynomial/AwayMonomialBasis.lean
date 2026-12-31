@@ -11,15 +11,14 @@ public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.RingTheory.Localization.Away.Basic
 
 /-!
-# Laurent monomials as a basis of a localized polynomial ring
+# Inverting a product of variables
 
-Let `f` be a monomial in `R[Tᵢ]` and let `S` be the set of variables in it. The localization
-`R[Tᵢ][1/f]` is the monoid algebra of the exponents `e : ι →₀ ℤ` with `0 ≤ e i` for `i ∉ S`. Hence
-it is free over `R` on the Laurent monomials and graded by the exponents.
+## Main results
 
-## References
-
-* [Stacks Project, Tag 01XT](https://stacks.math.columbia.edu/tag/01XT)
+* `DCAG.PartialLaurent.prod_X_eq_monomial`: a product of variables of a polynomial ring is a
+  monomial.
+* `DCAG.PartialLaurent.away_prod_X`: a localization away from the product is one away from the
+  monomial.
 -/
 
 @[expose] public noncomputable section

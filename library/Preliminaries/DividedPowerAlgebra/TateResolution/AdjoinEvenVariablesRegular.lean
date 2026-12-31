@@ -14,11 +14,11 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.RegularHomogeneou
 # Regular sequences of classes of one odd degree
 
 Let $A$ be a strictly graded-commutative differential graded algebra and $z_1, \dots, z_r$ cycles of
-one odd degree $d$, with classes $w_1, \dots, w_r$.  The algebra $A\langle x_1, \dots, x_r \mid
-\partial x_i = z_i\rangle$ of `adjoinEvenVariables` is the algebra $A\langle X \mid \partial(X) =
-z\rangle$ of [Avr98, Proposition 6.1.7], and `IsRegularCycleSequence`, which is stated on cycles,
-gives the regularity of that proposition.  Hence $H(A\langle x_1, \dots, x_r\rangle) = H(A)/(w_1,
-\dots, w_r)H(A)$ if the sequence is regular.
+one odd degree $d$, with classes $w_1, \dots, w_r$.  If the classes form a regular sequence on
+$H(A)$, then $H(A\langle x_1, \dots, x_r \mid \partial x_i = z_i\rangle) = H(A)/(w_1, \dots,
+w_r)H(A)$ ([Avr98, Proposition 6.1.7]).  This is proved for the algebra `adjoinCycles`, for cycles
+of any degrees, and for `IsRegularSequence`, stated on homology.  Here both are compared with the
+algebra `adjoinEvenVariables` and with `IsRegularCycleSequence`, which is stated on cycles.
 
 ## Main definitions
 
@@ -96,8 +96,8 @@ theorem Under.adjoinList_ofFn (hd : Odd d) {r : ℕ} (C : B.Under) (z : Fin r �
       (fun i ↦ C.algebra.adjoinEvenVariableCycle d hd (z' 0) d (z' i.succ))
       fun i ↦ congrArg (C.algebra.adjoinEvenVariableHom d hd (z' 0)) (hz i.succ)
 
-/-- For cycles of one odd degree, the algebra $A\langle X \mid \partial(X) = z\rangle$ of
-[Avr98, Proposition 6.1.7] is $A\langle x_1, \dots, x_r \mid \partial x_i = z_i\rangle$. -/
+/-- For cycles of one odd degree, the algebra `adjoinCycles`, which adjoins to $A$ one variable for
+each cycle of a list, is $A\langle x_1, \dots, x_r \mid \partial x_i = z_i\rangle$. -/
 theorem adjoinCycles_ofFn (hd : Odd d) {r : ℕ} (z : Fin r → B.cycles d) :
     B.adjoinCycles (List.ofFn fun i ↦ B.toHomogeneousCycle (z i)) =
       B.underAdjoinEvenVariables hd z :=
@@ -201,7 +201,7 @@ private theorem exists_eq_and_setOf_mem_eq_image_Iio {α : Type*} {r : ℕ} {ζ 
   simp [le_iff_eq_or_lt]
 
 /-- For cycles of one odd degree, the regularity of the sequence of classes stated on cycles gives
-the regularity of [Avr98, Proposition 6.1.7]. -/
+the regularity stated on homology. -/
 theorem isRegularSequence_ofFn (hd : Odd d) {r : ℕ} (z : Fin r → B.cycles d)
     (h : IsRegularCycleSequence B.grade B.differential d fun i ↦ (z i : B.carrier)) :
     IsRegularSequence (List.ofFn fun i ↦ B.toHomogeneousCycle (z i)) := by
@@ -258,8 +258,8 @@ theorem exists_sub_adjoinEvenVariablesHom_mem_boundaries
 /-- If the classes $w_1, \dots, w_r$ of the cycles $z_1, \dots, z_r$ of odd degree $d$ form a
 regular sequence on $H(A)$, generate $H_{d+n}(A)$ over $H_n(A)$ for every $n$, and $H_m(A) = 0$ for
 $0 < m < d$, then every cycle of positive degree of
-$A\langle x_1, \dots, x_r \mid \partial x_i = z_i\rangle$ is a boundary: by
-[Avr98, Proposition 6.1.7], $H(A\langle X\rangle) = H(A)/(w_1, \dots, w_r)H(A)$. -/
+$A\langle x_1, \dots, x_r \mid \partial x_i = z_i\rangle$ is a boundary, since
+$H(A\langle X\rangle) = H(A)/(w_1, \dots, w_r)H(A)$ ([Avr98, Proposition 6.1.7]). -/
 theorem cycles_adjoinEvenVariables_le_boundaries
     (h : IsRegularCycleSequence B.grade B.differential d fun i ↦ (z i : B.carrier))
     (hgen : IsHomologyGeneratedFrom B.grade B.differential d fun i ↦ (z i : B.carrier))

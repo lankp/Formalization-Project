@@ -76,7 +76,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- In `monoidalDqc`, `- ⊗^L E` is the functor `tensorQcRight` of GL26 Lemma 2.11. -/
+/-- In the monoidal category `monoidalDqc`, the functor `- ⊗ E` is `tensorQcRight E`, the functor `-
+⊗^L E` of `D_qc(X)`. -/
 theorem tensorRight_monoidalDqc {X : AlgebraicSpaces B S hS} (E : (Dqc X).FullSubcategory) :
     letI := monoidalDqc X
     tensorRight E = tensorQcRight E :=

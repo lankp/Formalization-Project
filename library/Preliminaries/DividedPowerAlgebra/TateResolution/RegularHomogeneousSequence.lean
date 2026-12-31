@@ -16,11 +16,12 @@ public import Preliminaries.Tags.Attribute
 
 Let $A$ be a strictly graded-commutative differential graded algebra, `w` a sequence of classes in
 $H(A)$, `z` a sequence of cycles which represent them, and $A\langle X \mid \partial(X) = z\rangle$
-the extension by variables which kill the cycles.  By [Avr98, Proposition 6.1.7], if `w` is regular
-on $H(A)$, then $H(A)/(w)H(A) \cong H(A\langle X\rangle)$, and then $H(A) \to H(A\langle X\rangle)$
-is surjective.  The three conditions are equivalent, and the order of the classes does not matter,
-if all the classes have positive degree, or if the modules $H_n(A)$ are Noetherian over $H_0(A)$ and
-the classes of degree zero lie in the Jacobson radical of $H_0(A)$.
+the extension by variables which kill the cycles.  Consider three conditions: (i) `w` is regular on
+$H(A)$; (ii) $H(A)/(w)H(A) \cong H(A\langle X\rangle)$; (iii) $H(A) \to H(A\langle X\rangle)$ is
+surjective.  Then (i) ⟹ (ii) ⟹ (iii) ([Avr98, Proposition 6.1.7]).  The three conditions are
+equivalent, and the order of the classes does not matter, if all the classes have positive degree,
+or if the modules $H_n(A)$ are Noetherian over $H_0(A)$ and the classes of degree zero lie in the
+Jacobson radical of $H_0(A)$.
 
 ## Main definitions
 

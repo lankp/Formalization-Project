@@ -118,8 +118,8 @@ theorem isPullback_baseChangeCompactification :
       c.toBase g.left :=
   IsPullback.of_hasPullback c.toBase g.left
 
-/-- The base change map of [Stacks, Tag 0AA6] for the right adjoints of the derived direct images
-along `Z ⟶ Y` and `Z ×_Y Y' ⟶ Y'`. -/
+/-- The base change map `L(g')^* ∘ a ⟶ a' ∘ Lg^*` ([Stacks, Tag 0AA6]) for the right adjoints of
+the derived direct images along `Z ⟶ Y` and `Z ×_Y Y' ⟶ Y'`. -/
 def compactificationBaseChangeMap :
     twistedInverseImage c.toBase (isQuasicoherent_homology_derivedPushforward_of_qcqs c.toBase) ⋙
         quasiCoherentDerivedPullback' (baseChangeCompactificationFst sq c) ⟶
@@ -152,7 +152,7 @@ def upperShriekBaseChangePullbackIso :
         (baseChangeCompactificationFst sq c)).symm) ≪≫
     (Functor.associator _ _ _).symm
 
-/-- The base change map `L(g')^* ∘ f^! ⟶ (f')^! ∘ Lg^*` of [Stacks, Tag 0E9U], for a
+/-- The base change map `L(g')^* ∘ f^! ⟶ (f')^! ∘ Lg^*` ([Stacks, Tag 0E9U]), for a
 compactification of `f` and its base change. -/
 def upperShriekBaseChangeMap :
     schemeShriek f c ⋙ quasiCoherentDerivedPullback' g'.left ⟶
@@ -162,9 +162,9 @@ def upperShriekBaseChangeMap :
       (quasiCoherentDerivedPullback' (baseChangeCompactificationImmersion sq c)) ≫
     (Functor.associator _ _ _).hom
 
-/-- **Stacks Project, Tag 0E9U.** Let `S` be Noetherian and let `X' ⟶ X` over `Y' ⟶ Y` be a
-cartesian square of `FTS S` with `Y' ⟶ Y` flat.  For every compactification of `f : X ⟶ Y`, the
-base change map `L(g')^* ∘ f^! ⟶ (f')^! ∘ Lg^*` is an isomorphism on `D⁺_QCoh(𝒪_Y)`. -/
+/-- **Stacks Project, Tag 0E9U.**  Let `S` be Noetherian and let `X' ⟶ X` over `Y' ⟶ Y` be a
+cartesian square of `FTS S` with `Y' ⟶ Y` flat.  For every compactification of `f : X ⟶ Y`, the base
+change map `L(g')^* ∘ f^! ⟶ (f')^! ∘ Lg^*` is an isomorphism on `D⁺_QCoh(𝒪_Y)`. -/
 theorem isIso_upperShriekBaseChangeMap_app [IsNoetherian S]
     (K : quasiCoherentDerivedCategory Y.left) (hK : DerivedCategoryB.IsBoundedBelow K.obj) :
     IsIso ((upperShriekBaseChangeMap sq c).app K) := by

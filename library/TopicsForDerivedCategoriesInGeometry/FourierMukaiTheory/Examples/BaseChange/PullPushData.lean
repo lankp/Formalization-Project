@@ -11,7 +11,8 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange
 # Example: constant pullbacks, pushforwards and tensor products
 
 A monoidal category attached to every space is an example of the data of pullbacks, pushforwards and
-tensor products used for the cube of [GL26, Setup 2.20].
+tensor products (`TensorPullPushData`) from which the integral transforms of a cube of fibre
+products (`FMCube`) and their base change morphisms are formed.
 
 ## Main definitions
 

@@ -23,11 +23,13 @@ public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.Am
 /-!
 # Tor amplitude on an algebraic space is local on the affine étale charts
 
-Let `X` be an algebraic space and `E` an object of `D(𝒪_X)`. Two reductions used in Stacks 08IL:
+Let `X` be an algebraic space and `E` an object of `D(𝒪_X)`. Two reductions for testing Tor
+amplitude on quasi-coherent modules ([Stacks, Tag 08IL]):
 
 * Tor amplitude in `[a, b]` holds on `X` as soon as it holds for the derived pullback of `E` to
   every affine étale chart `j : U ⟶ X`;
-* if `X` is quasi-separated, condition (2) of Stacks 08IL passes from `E` to `Lj^*E`.
+* if `X` is quasi-separated, the vanishing of `Hⁱ(E ⊗^L 𝓜)` for `i ∉ [a, b]` and all quasi-coherent
+  `𝓜` passes from `E` to `Lj^*E`.
 
 ## Main results
 
@@ -35,8 +37,8 @@ Let `X` be an algebraic space and `E` an object of `D(𝒪_X)`. Two reductions u
   for an étale `f`.
 * `AlgebraicGeometry.Space.hasTorAmplitude_of_forall_isAffineChart`: Tor amplitude is local on
   the affine étale charts.
-* `AlgebraicGeometry.Space.hasTorAmplitudeOnQuasicoherent_chart`: condition (2) of Stacks 08IL
-  passes to the affine étale charts of a quasi-separated algebraic space.
+* `AlgebraicGeometry.Space.hasTorAmplitudeOnQuasicoherent_chart`: this vanishing passes to the
+  affine étale charts of a quasi-separated algebraic space.
 
 ## References
 
@@ -96,8 +98,9 @@ theorem hasTorAmplitude_of_forall_isAffineChart (X : AlgebraicSpaces B S hS)
     ((modulePullbackIsoEtaleModulePullback B S hS _ hj).symm.app _ ≪≫
       (etaleTensorHomologyIso B S hS (chartToSpace B S hS X A) hj E M i).symm)
 
-/-- **Condition (2) of Stacks 08IL passes to the affine étale charts of a quasi-separated algebraic
-space.** -/
+/-- **Tor amplitude tested on quasi-coherent modules**,
+`AlgebraicGeometry.Space.HasTorAmplitudeOnQuasicoherent`, **passes to the affine étale charts of a
+quasi-separated algebraic space.** -/
 theorem hasTorAmplitudeOnQuasicoherent_chart
     (X : AlgebraicSpaces B S hS) (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (a b : ℤ)

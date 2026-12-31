@@ -43,9 +43,9 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 /-! ### Bases with an ample invertible sheaf -/
 
-/-- A scheme **has an ample invertible sheaf** when some invertible sheaf of modules on it is
-ample in the sense of [Stacks, Tag 01PS]. This is the hypothesis on the base throughout
-[Stacks, Section 0B44]. -/
+/-- A scheme **has an ample invertible sheaf** when some invertible sheaf of modules on it is ample,
+`Scheme.Modules.IsAmple` ([Stacks, Tag 01PS]). This is the hypothesis on the base in the theory of
+projective schemes over a base ([Stacks, Section 0B44]). -/
 def HasAmpleInvertibleSheaf (S : Scheme.{u}) : Prop :=
   ∃ (L : S.Modules)
     (hL : DCAG.SheafOfModules.IsInvertible S.toRingedSpace.presheaf
@@ -53,13 +53,10 @@ def HasAmpleInvertibleSheaf (S : Scheme.{u}) : Prop :=
         S.toRingedSpace).property L),
     @AlgebraicGeometry.Scheme.Modules.IsAmple S L hL
 
-/-- **Having an ample invertible sheaf, in the spelling Tag 0B45 is stated at.** The two
-developments of Tag 01PS in this repository are `AlgebraicGeometry.Scheme.Modules.IsAmple`,
-which `AlgebraicGeometry.HasAmpleInvertibleSheaf` is written at, and `DCAG.Ample.IsAmple`,
-which `AlgebraicGeometry.isProjective_tfae_seven_of_exists_isAmple` is stated at; they agree
-with no hypothesis by `DCAG.AmpleBridge.isAmple_iff_isAmple`, and the two invertibility
-classes are one constant with proof-irrelevant sheaf conditions, so the witness transports
-unchanged. -/
+/-- A scheme has an ample invertible sheaf if and only if it has an invertible module that is ample
+by `DCAG.Ample.IsAmple`, the notion at which
+`AlgebraicGeometry.isProjective_tfae_seven_of_exists_isAmple` is stated. The two notions of
+ampleness agree by `DCAG.AmpleBridge.isAmple_iff_isAmple`. -/
 theorem hasAmpleInvertibleSheaf_iff (S : Scheme.{u}) : HasAmpleInvertibleSheaf.{u} S ↔
     ∃ (M : S.Modules) (hM : DCAG.Ample.IsInvertibleModule S M),
       letI : DCAG.Ample.IsInvertibleModule S M := hM
@@ -89,14 +86,12 @@ theorem isProjective_iff_isProper_and_hasAmpleInvertibleSheaf {X S : Scheme.{u}}
 
 /-! ### Clause (2): composition -/
 
-/-- **Stacks Project, Tag 0B46, clause (2).** Let `S` carry an ample invertible sheaf. If
-`f : X ⟶ S` is projective and `g : Y ⟶ X` is projective, then `g ≫ f : Y ⟶ S` is projective.
+/-- Let `S` carry an ample invertible sheaf. If `f : X ⟶ S` is projective and `g : Y ⟶ X` is
+projective, then `g ≫ f : Y ⟶ S` is projective.
 
-This is the source's proof. Condition (5) of Tag 0B45 at the base `S` makes `f` proper with `X`
-carrying an ample invertible sheaf; the same condition at the base `X` makes `g` proper with `Y`
-carrying an ample invertible sheaf; a composition of proper morphisms is proper (Tag 01W3); and
-condition (5) read backwards at the base `S` returns projectivity of `g ≫ f`. Condition (5) is
-part of the unconditional cycle of Tag 0B45, so nothing is assumed. -/
+Over a base with an ample invertible sheaf a morphism is projective if and only if it is proper and
+its source has an ample invertible sheaf ([Stacks, Tag 0B45], condition (5)). So `X`, and then `Y`,
+has one, and a composition of proper morphisms is proper. -/
 @[stacks 0B46 "composition"]
 theorem isProjective_comp_of_hasAmpleInvertibleSheaf
     {X Y S : Scheme.{u}} (g : Y ⟶ X) (f : X ⟶ S)

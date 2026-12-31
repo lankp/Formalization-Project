@@ -59,7 +59,8 @@ variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
 
 /-- Let the graded section ring of `A` over every affine open of the base be generated in degree one
 over its part of degree zero. Every homogeneous part of a graded algebra on the relative homogeneous
-spectrum of `A` with the chart identifications of [Stacks, Tag 01NR] is an invertible module. -/
+spectrum of `A` whose restrictions to the affine charts are identified with the twists there
+(`ChartData`) is an invertible module. -/
 theorem isInvertibleModule_piece
     {algebra : RelativeProjTwists.SchemeGradedAlgebra (relativeProj A).scheme}
     (D : RelativeProjTwists.ChartData A algebra)

@@ -103,8 +103,9 @@ private theorem ker_rTensor_comp_le_of_ker_rTensor_le {A B D E : ModuleCat.{w} R
   rw [ker_rTensor_comp, ker_rTensor_comp]
   exact Submodule.comap_mono h
 
-/-- **Stacks 059D** for modules of finite presentation, whose hypothesis on the cokernel is then
-automatic: a map `g : A ⟶ D` dominated by `f : A ⟶ B` factors through `f`. -/
+/-- Let `A` be finite and `B` of finite presentation. If `ker(f ⊗ T) ⊆ ker(g ⊗ T)` for all modules
+`T`, that is, `f : A ⟶ B` dominates `g : A ⟶ D`, then `g` factors through `f` ([Stacks, Tag
+059D]). -/
 private theorem exists_eq_comp_of_forall_ker_rTensor_le [Small.{w} R] {A B D : ModuleCat.{w} R}
     [Module.Finite R A] [Module.FinitePresentation R B] (f : A ⟶ B) (g : A ⟶ D)
     (h : ∀ T : ModuleCat.{w} R,

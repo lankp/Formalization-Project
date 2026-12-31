@@ -236,8 +236,8 @@ theorem topologicalKrullDim_projectiveSpace_one (k : Type u) [Field k] :
       (affineSpaceIsoOpensRange 1 0 (Spec (.of k)))).isHomeomorph).symm.trans
     (topologicalKrullDim_affineSpace k (ULift.{u} (Fin 1)))
 
-/-- The projective line over a field is a curve over the field, in the sense of [Stacks, Tag 0A23].
--/
+/-- The projective line over a field is a curve over the field, `AlgebraicGeometry.IsCurve`
+([Stacks, Tag 0A23]). -/
 @[ega "I 5.5.11"]
 theorem isCurve_projectiveSpaceOver_one (k : Type u) [Field k] :
     IsCurve k (projectiveSpaceOver 1 (Spec (.of k)) ↘ Spec (.of k)) := by

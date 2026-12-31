@@ -24,12 +24,13 @@ public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
 /-!
 # Derived morphisms out of an extension by zero
 
-Let `j : U ⟶ X` be the inclusion of an open subspace of a ringed space.  By [Stacks, Tag 08BT],
-restriction to `U` gives a bijection `Hom(j_!j^*E, F) ⟶ Hom(E|_U, F|_U)` in the derived categories.
-Extension by zero commutes with derived pullback.  So in the relative descent situation of
-[Stacks, Tag 0DI6], for a quasi-compact open `A` of `X₀`, descent of derived morphisms
-`j_!j^*M ⟶ L₀` on `X₀` is equivalent to descent of derived morphisms `M|_A ⟶ L₀|_A` for the
-restriction to `A`.
+Let `j : U ⟶ X` be the inclusion of an open subspace of a ringed space.  Extension by zero `j_!` is
+left adjoint to restriction, so restriction to `U` gives a bijection
+`Hom(j_!j^*E, F) ⟶ Hom(E|_U, F|_U)` in the derived categories ([Stacks, Tag 08BT]).
+Extension by zero commutes with derived pullback.  So in a relative descent situation
+(`AlgebraicGeometry.RelativeDescentSituation`, with stages `Xᵢ` over `X₀` and limit `X`), for a
+quasi-compact open `A` of `X₀`, descent of derived morphisms `j_!j^*M ⟶ L₀` on `X₀` from `X` to the
+`Xᵢ` is equivalent to descent of derived morphisms `M|_A ⟶ L₀|_A` for the restriction to `A`.
 
 ## Main definitions
 
@@ -201,9 +202,9 @@ def derivedPullbackOpensιExtensionRestrictionIso :
       ((derivedRestriction (structureSheafRing D.X₀.left.toRingedSpace) A).obj M) ≪≫
     (DCAG.LimitHomDescent.pbOpensιIso A).symm.app M
 
-/-- **Descent of derived morphisms `K ⟶ L₀`, the conclusion of [Stacks, Tag 0DI7], is equivalent to
-that for the restriction to `A`**, if restriction to `A` is bijective on morphisms at each stage and
-at the limit. -/
+/-- **Descent of derived morphisms `K ⟶ L₀`, `colim Hom(K_i, L_i) ≅ Hom(K, L)`, is equivalent to
+that for the restriction to `A`** (compare [Stacks, Tag 0DI7]), if restriction to `A` is bijective
+on morphisms at each stage and at the limit. -/
 theorem homDescent_iff_restrictHomDescent_of_bijective (K : DerivedCategory (SheafOfModules.{u}
       (structureSheafRing D.X₀.left.toRingedSpace)))
     (bij : ∀ i, Function.Bijective (D.homRestrictToOpen K L₀ A hA i))
@@ -215,9 +216,9 @@ theorem homDescent_iff_restrictHomDescent_of_bijective (K : DerivedCategory (She
     (D.homRestrictToOpen K L₀ A hA) (D.homRestrictToOpenLimit K L₀ A hA) bij bijl
     (D.homTransition_homRestrictToOpen K L₀ A hA) (D.homComparison_homRestrictToOpen K L₀ A hA)
 
-/-- **Descent of derived morphisms out of an extension by zero.**  For a quasi-compact open `A` of
-`X₀`, the conclusion of [Stacks, Tag 0DI7] holds for `j_{A!}j_A^*M` and `L₀` if and only if it holds
-for `M|_A` and `L₀|_A` and the restriction to `A`. -/
+/-- **Descent of derived morphisms out of an extension by zero.** For a quasi-compact open `A` of
+`X₀`, `colim Hom(K_i, L_i) ⟶ Hom(K, L)` is bijective for the pullbacks of `j_{A!}j_A^*M` and `L₀` if
+and only if it is for those of `M|_A` and `L₀|_A` in the restriction to `A`. -/
 theorem homDescent_derivedExtensionRestriction_iff :
     D.HomDescent
         ((derivedExtensionRestriction (structureSheafRing D.X₀.left.toRingedSpace) A).obj M) L₀ ↔

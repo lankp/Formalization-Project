@@ -41,10 +41,9 @@ open Matrix
 
 variable {R : Type*} [CommRing R]
 
-/-- A complex `0 → R^{n_e} → R^{n_{e-1}} → ⋯ → R^{n_0}` of finite free `R`-modules, as in
-Stacks Situation 10.102.1 (tag 00MS). The ranks are given by `n : ℕ → ℕ` with `n i = 0` for
-`i > e`, and the differential `R^{n_{i+1}} → R^{n_i}` by the matrix
-`φ i : Matrix (Fin (n i)) (Fin (n (i + 1))) R`. -/
+/-- A complex `0 → R^{n_e} → R^{n_{e-1}} → ⋯ → R^{n_0}` of finite free `R`-modules ([Stacks, Tag
+00MS]). The ranks are given by `n : ℕ → ℕ` with `n i = 0` for `i > e`, and the differential
+`R^{n_{i+1}} → R^{n_i}` by the matrix `φ i : Matrix (Fin (n i)) (Fin (n (i + 1))) R`. -/
 @[stacks 00MS, sga "4½ Rapport 4.11"]
 structure BoundedFreeComplex (R : Type*) [CommRing R] where
   /-- The top homological degree. -/

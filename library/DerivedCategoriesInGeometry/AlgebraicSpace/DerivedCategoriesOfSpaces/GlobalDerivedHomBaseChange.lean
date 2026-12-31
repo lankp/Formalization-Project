@@ -33,9 +33,9 @@ its mate is the base change map
 
 `RΓ(X, H) ⊗^L_R R' ⟶ RΓ(X', L(g')^*H)`
 
-in `D(R')`, the adjoint of the functoriality map `RΓ(X, H) ⟶ RΓ(X', L(g')^*H)` of `D(R)`. Followed
-by `RΓ(X', -)` of the map `L(g')^*R𝓗om(M, K) ⟶ R𝓗om(L(g')^*M, L(g')^*K)` of Stacks 08JF it is
-the canonical map of Stacks 0E4S,
+in `D(R')`, the adjoint of the functoriality map `RΓ(X, H) ⟶ RΓ(X', L(g')^*H)` of `D(R)`. For `H =
+R𝓗om(M, K)`, followed by `RΓ(X', -)` of the pullback map `L(g')^*R𝓗om(M, K) ⟶ R𝓗om(L(g')^*M,
+L(g')^*K)` ([Stacks, Tag 08JF]), it is the canonical map
 
 `RHom_X(M, K) ⊗^L_R R' ⟶ RHom_{X'}(L(g')^*M, L(g')^*K)`.
 
@@ -44,7 +44,8 @@ the canonical map of Stacks 0E4S,
 * `AlgebraicGeometry.Space.affineBaseDerivedSectionsAdjunction`: `Lf^* ∘ Φ_R ⊣ RΓ(U, Rf_* -)`.
 * `AlgebraicGeometry.Space.affineBaseDerivedSectionsBaseChangeMap`: the base change map
   `RΓ(X, H) ⊗^L_R R' ⟶ RΓ(X', L(g')^*H)`.
-* `AlgebraicGeometry.Space.globalDerivedHomBaseChangeMap`: the map of Stacks 0E4S.
+* `AlgebraicGeometry.Space.globalDerivedHomBaseChangeMap`: the canonical map `RHom_X(M, K) ⊗^L_R R'
+  ⟶ RHom_{X'}(L(g')^*M, L(g')^*K)` ([Stacks, Tag 0E4S]).
 
 ## References
 
@@ -137,9 +138,9 @@ theorem isIso_representedAffineDerivedSectionsBaseChangeMap
   have := isIso_representedAffineDerivedAdjunction_counit_app B S hS U F hF
   exact DCAG.CategoryTheory.BaseChange.isIso_map_of_isIso_counit_app _ _ _ _ F
 
-/-- **The base change map of `RΓ` over an affine base factors through Stacks 07A7**: it is the
-affine base change map of `RΓ` at `Rf_*H` followed by `RΓ(U', -)` of the base change map
-`Lg^*Rf_*H ⟶ Rf'_*L(g')^*H`. -/
+/-- **The base change map of `RΓ` over an affine base through that of the direct image**: it is the
+affine base change map of `RΓ` at `Rf_*H` followed by `RΓ(U', -)` of the base change map `Lg^*Rf_*H
+⟶ Rf'_*L(g')^*H`. -/
 theorem affineBaseDerivedSectionsBaseChangeMap_eq
     (H : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     affineBaseDerivedSectionsBaseChangeMap B S hS g f f' g' w H =
@@ -174,10 +175,10 @@ theorem isIso_affineBaseDerivedSectionsBaseChangeMap
     (representedSpaceMap B S hS g) f' g' sq hfqc hfqs hTor H hH
   exact IsIso.comp_isIso' h₁ (@Functor.map_isIso _ _ _ _ _ _ _ _ h₂)
 
-/-- **The canonical map of Stacks 0E4S**,
-`RHom_X(M, K) ⊗^L_R R' ⟶ RHom_{X'}(L(g')^*M, L(g')^*K)` in `D(R')`, where
-`RHom_X(M, K) = RΓ(X, R𝓗om(M, K))` is read in `D(R)`: the base change map of `RΓ` at
-`R𝓗om(M, K)` followed by `RΓ(X', -)` of the map of Stacks 08JF. -/
+/-- **The base change map of global derived Homs**, `RHom_X(M, K) ⊗^L_R R' ⟶ RHom_{X'}(L(g')^*M,
+L(g')^*K)` in `D(R')`, where `RHom_X(M, K) = RΓ(X, R𝓗om(M, K))` is read in `D(R)` ([Stacks, Tag
+0E4S]): the base change map of `RΓ` at `R𝓗om(M, K)` followed by `RΓ(X', -)` of the pullback map
+`L(g')^*R𝓗om(M, K) ⟶ R𝓗om(L(g')^*M, L(g')^*K)` ([Stacks, Tag 08JF]). -/
 def globalDerivedHomBaseChangeMap
     (M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (representedAffineDerivedExtension B S hS g).functor.obj
@@ -193,10 +194,11 @@ def globalDerivedHomBaseChangeMap
     (representedAffineDerivedSections B S hS U').map ((derivedModulePushforward B S hS f').map
       (smallEtaleDerivedPullbackSheafHomMap g' M K))
 
-/-- **Stacks 0E4S reduced to `RΓ(X', -)` of the map of Stacks 08JF.** For a cartesian square with
-`f` quasi-compact and quasi-separated and `X`, `U'` Tor independent over `U`, and `M`, `K` with
-`R𝓗om(M, K) ∈ D_QCoh(𝒪_X)`, the canonical map of Stacks 0E4S is an isomorphism as soon as
-`RΓ(X', -)` of `L(g')^*R𝓗om(M, K) ⟶ R𝓗om(L(g')^*M, L(g')^*K)` is. -/
+/-- **The base change of global derived Homs, reduced to `RΓ(X', -)` of a map of sheaves.** For a
+cartesian square with `f` quasi-compact and quasi-separated and `X`, `U'` Tor independent over `U`,
+and `M`, `K` with `R𝓗om(M, K) ∈ D_QCoh(𝒪_X)`, the map `RHom_X(M, K) ⊗^L_R R' ⟶ RHom_{X'}(L(g')^*M,
+L(g')^*K)` is an isomorphism as soon as `RΓ(X', -)` of `L(g')^*R𝓗om(M, K) ⟶ R𝓗om(L(g')^*M,
+L(g')^*K)` is. -/
 theorem isIso_globalDerivedHomBaseChangeMap_of_isIso
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g))
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
@@ -210,7 +212,7 @@ theorem isIso_globalDerivedHomBaseChangeMap_of_isIso
   have := isIso_affineBaseDerivedSectionsBaseChangeMap B S hS g f f' g' sq hfqc hfqs hTor _ hH
   exact IsIso.comp_isIso' inferInstance hφ
 
-/-! ### The compatibility of Stacks 0E4T -/
+/-! ### The global sections of `X'` through `X` -/
 
 /-- **`RΓ(X, Rg'_* -) = RΓ(X', -)` over `R`**: the isomorphism
 `RΓ(U, Rf_* Rg'_* N) ≅ RΓ(U', Rf'_* N)` of `D(R)`, the conjugate of
@@ -229,9 +231,10 @@ def affineBaseDerivedSectionsPushforwardIso :
         (affineBaseDerivedSectionsAdjunction B S hS f'))
     (affineBaseDerivedSectionsSquareIso B S hS g f f' g' w)
 
-/-- **Stacks 0E4S reduced to `R(g')_*` of the map of Stacks 08JF.** Under the hypotheses of
-`isIso_globalDerivedHomBaseChangeMap_of_isIso`, the canonical map of Stacks 0E4S is an
-isomorphism as soon as `R(g')_*` of `L(g')^*R𝓗om(M, K) ⟶ R𝓗om(L(g')^*M, L(g')^*K)` is. -/
+/-- **The base change of global derived Homs, reduced to `R(g')_*` of a map of sheaves.** Under the
+hypotheses of `isIso_globalDerivedHomBaseChangeMap_of_isIso`, the map `RHom_X(M, K) ⊗^L_R R' ⟶
+RHom_{X'}(L(g')^*M, L(g')^*K)` is an isomorphism as soon as `R(g')_*` of `L(g')^*R𝓗om(M, K) ⟶
+R𝓗om(L(g')^*M, L(g')^*K)` is. -/
 theorem isIso_globalDerivedHomBaseChangeMap_of_isIso_derivedPushforward
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g))
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)

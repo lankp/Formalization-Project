@@ -36,13 +36,11 @@ Let `(C, 𝒪)` be a ringed site whose category of modules is Grothendieck abeli
 object `L` of `D(𝒪)` the functor `K ↦ K ⊗^L_𝒪 L` commutes with direct sums. Choosing a K-flat
 representative of `L`, the functor is computed on complexes by the total tensor complex
 `Tot(- ⊗_𝒪 L)`, which commutes with direct sums because the tensor product of sheaves of modules
-does (Stacks 05NB) and direct sums of complexes are computed degreewise; and the localization
+does and direct sums of complexes are computed degreewise; and the localization
 `C(Mod(𝒪)) ⥤ D(𝒪)` commutes with direct sums.
 
 ## Main results
 
-* `CategoryTheory.Functor.preservesColimit_mapBifunctorHomologicalComplex_flip_obj`: applying a
-  bifunctor degreewise to a pair of complexes preserves colimits in the first variable.
 * `CategoryTheory.Limits.preservesColimitsOfShape_of_comp_localization`: a functor out of the
   target of an essentially surjective functor `Q` preserving colimits of a shape preserves them
   as soon as its composite with `Q` agrees with `H ⋙ Q` for some `H` preserving them.
@@ -110,7 +108,7 @@ local instance (J : Type u) :
     ⟨⟨⟨_, HomologicalComplex.isColimitCoconeOfHasColimitEval F⟩⟩⟩⟩
 
 /-- Tensoring sheaves of modules commutes with direct sums in the second variable
-(Stacks 05NB). -/
+([Stacks, Tag 05NB]). -/
 @[ega "0 4.1.5" "partial", sga "4 IV 12.9" "special case"]
 instance preservesColimitsOfShape_sheafTensor_obj (N : Modules.{c, u, u} X) (I : Type u) :
     PreservesColimitsOfShape (Discrete I)
@@ -143,7 +141,7 @@ instance preservesColimitsOfShape_tensorComplex_obj
   exact preservesColimit_of_natIso D e
 
 /-- Tensoring sheaves of modules commutes with direct sums in the first variable
-(Stacks 05NB). -/
+([Stacks, Tag 05NB]). -/
 @[ega "0 4.1.5" "partial"]
 instance preservesColimitsOfShape_sheafTensor_flip_obj (N : Modules.{c, u, u} X) (I : Type u) :
     PreservesColimitsOfShape (Discrete I)

@@ -16,20 +16,20 @@ public import TriangulatedCategories.WeakApproximability.PLift
 public import TriangulatedCategories.WeakApproximability.Shift
 
 /-!
-# Proposition 4.8: closure of the class of `P`-liftable objects
+# Closure properties of the class of `P`-liftable objects
 
-It uses the `PLift` of `library/TriangulatedCategories/WeakApproximability/PLift.lean`: a `P`-lift
-of
+For a functor `iStar : D ⥤ DZ` and a class `P` of objects of `D`, a `P`-lift (`PLift`) of
 `f' : E' ⟶ iStar.obj Y` consists of `q : E ⟶ Y` with `E ∈ P` and
-`θ : iStar.obj E ≅ E'` such that `iStar.map q = θ.hom ≫ f'`.
-
-Proposition 4.8 itself, under Setup 4.4, is `GluingSetup.liftableClass_closure` in
-`library/TriangulatedCategories/WeakApproximability/GluingConverse.lean`; this file proves its parts
-for a class of
-liftable objects in general.  The coproducts are indexed by any universe `w`, in the last
-inclusion by the Hom universe of `DZ`; `iStar` is assumed to preserve them and `P` to be closed
-under them.  The extension theorem is stated for an arbitrary target class `K`, with the closure and
-positive-shift properties of an aisle as explicit hypotheses.
+`θ : iStar.obj E ≅ E'` such that `iStar.map q = θ.hom ≫ f'`.  The *liftable class*
+(`liftableClass`) consists of the objects `E'` all of whose morphisms to `iStar.obj Y`, for `Y` in a
+class `K`, have a `P`-lift.  This file proves that it is strictly full and closed under coproducts
+and extensions, and that it contains `Coprod((i^*G)[-A,A+1])` as soon as it contains the shifts of
+`i^*G` in this range.  These are the parts of [LP26, Proposition 4.8], which is
+`GluingSetup.liftableClass_closure` in
+`library/TriangulatedCategories/WeakApproximability/GluingConverse.lean`.  The coproducts are
+indexed by any universe `w`, in the last inclusion by the Hom universe of `DZ`; `iStar` is assumed
+to preserve them and `P` to be closed under them.  The extension theorem is stated for an arbitrary
+target class `K`, with the closure and positive-shift properties of an aisle as explicit hypotheses.
 
 ## Main definitions
 
@@ -42,11 +42,11 @@ positive-shift properties of an aisle as explicit hypotheses.
 
 ## Main results
 
-* `DCAG.WeakApproximability.envelope_le_coprod_shiftInterval_succ`: Lemma 3.1(5): every
+* `DCAG.WeakApproximability.envelope_le_coprod_shiftInterval_succ`: every
   direct summand of an object of `Coprod(H[a,b])` belongs to `Coprod(H[a,b+1])`.
-* `DCAG.WeakApproximability.coprod_shiftInterval_le_liftableClass`: the last inclusion of
-  Proposition 4.8, for a class of liftable objects that contains the shifts `(i^*G)[n]`,
-  `-A-1 ≤ n ≤ A`.
+* `DCAG.WeakApproximability.coprod_shiftInterval_le_liftableClass`: under the closure hypotheses
+  above, a class of liftable objects that contains the shifts `(i^*G)[n]`, `-A-1 ≤ n ≤ A`, contains
+  `Coprod((i^*G)[-A,A+1])`.
 
 ## References
 
@@ -69,7 +69,7 @@ section BasicClosure
 variable {DZ : Type uZ} {D : Type uD} [Category.{vZ} DZ] [Category.{vD} D]
   (iStar : D ⥤ DZ) (P : ObjectProperty D) (K : ObjectProperty D)
 
-/-- Proposition 4.8: the liftable class is strictly full. -/
+/-- The liftable class is strictly full. -/
 theorem liftableClass_strictFull :
     (liftableClass iStar P K).IsClosedUnderIsomorphisms where
   of_iso e hE := by
@@ -169,9 +169,9 @@ variable {DZ : Type uZ} {D : Type uD} [Category.{vZ} DZ] [Category.{vD} D]
   (iStar : D ⥤ DZ) [iStar.CommShift ℤ] [iStar.IsTriangulated]
   (P K : ObjectProperty D)
 
-/-- Proposition 4.8, extension closure.  The hypotheses `hPK` and `hKshift`
-are the relevant properties of the aisle `tD.le K`; `P` is the extension-closed
-class from Setup 4.4. -/
+/-- The liftable class is closed under extensions, if `P` and `K` are, `P ≤ K` and `K` is stable
+under `⟦1⟧`.  In the application `K` is an aisle and `P` the intersection of an envelope with this
+aisle (`GluingSetup.P`). -/
 theorem liftableClass_extensions [P.IsClosedUnderIsomorphisms]
     [K.IsClosedUnderIsomorphisms] [P.IsTriangulatedClosed₂]
     [K.IsTriangulatedClosed₂] (hPK : P ≤ K)
@@ -324,8 +324,10 @@ variable {DZ : Type uZ} {D : Type uD} [Category.{vZ} DZ] [Category.{vD} D]
   [∀ (J : Type vZ), PreservesColimitsOfShape (Discrete J) iStar]
   [∀ (J : Type vZ), P.IsClosedUnderColimitsOfShape (Discrete J)]
 
-/-- The last inclusion of Proposition 4.8 in general: if the class of liftable objects contains
-`(i^*G)[n]` for `-A-1 ≤ n ≤ A`, it contains `Coprod((i^*G)[-A,A+1])`. -/
+/-- The closure of the shifts of `i^*G` in the liftable class.  Let `P ≤ K` be classes closed under
+isomorphisms and extensions, `P` under coproducts and `K` under `⟦1⟧`, and let `iStar` preserve
+coproducts.  If the class of liftable objects contains `(i^*G)[n]` for `-A-1 ≤ n ≤ A`, it contains
+`Coprod((i^*G)[-A,A+1])`. -/
 theorem coprod_shiftInterval_le_liftableClass (G : D) (A : ℤ)
     (hPK : P ≤ K) (hKshift : ∀ {X : D}, K X → K (X⟦(1 : ℤ)⟧))
     (hshift : ∀ n : ℤ, -A - 1 ≤ n → n ≤ A →

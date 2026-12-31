@@ -20,7 +20,10 @@ public import TopicsForDerivedCategoriesInGeometry.Reflexivity.EssentiallyDenseC
 /-!
 # Tor independence and base change: identity squares and flat morphisms
 
-The hypotheses of [GL26, Lemma 7.20] hold for the identity square: its charts exist over an affine
+A fibered square of quasi-compact and quasi-separated algebraic spaces is Tor independent if and
+only if its base change morphism
+`θ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` is an isomorphism ([GL26, Lemma 7.20]).  The hypotheses hold for the
+identity square: its charts exist over an affine
 object, and its base change morphism is an isomorphism.  The condition on the rings of affine
 schemes holds when one of the two morphisms is flat.
 
@@ -30,10 +33,9 @@ schemes holds when one of the two morphisms is flat.
   `torIndependent_of_affine`.
 * `DCAG.Examples.isEtale_isSeparated_id`: non-vacuity: the identity of an algebraic space
   is étale and separated.
-* `DCAG.Examples.torIndep_of_isIso_theta_nonVacuity`: non-vacuity of Lemma 7.20, (1) ⟹
-  (3).
-* `DCAG.Examples.nonVacuity_torIndependent_of_thetaIsoAtStructure`: non-vacuity of the
-  affine case of Lemma 7.20, (1) ⟹ (3).
+* `DCAG.Examples.torIndep_of_isIso_theta_nonVacuity`: a square whose base change morphism is an
+  isomorphism.
+* `DCAG.Examples.nonVacuity_torIndependent_of_thetaIsoAtStructure`: the same for affine schemes.
 * `DCAG.Examples.chartData_id`: non-vacuity of `ChartData`: the identity square on the
   space `T = h_{T₀}` represented by an affine object `T₀` carries chart data (all charts
   identities).

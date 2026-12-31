@@ -21,14 +21,13 @@ import Preliminaries.Tags.StacksAttribute
 
 Let `(X, O_X)` be a ringed space and let `0 → E' → E → E'' → 0` be a short exact sequence of
 sheaves of `O_X`-modules with `E'` finite locally free of constant rank `r'` and `E''` finite
-locally free of constant rank `k + 1`. The canonical comparison
+locally free of constant rank `k + 1`. The canonical map
 
 `⋀^{r'}(E') ⊗ ⋀^{k+1}(E'') ⟶ ⋀^{r' + k + 1}(E)`
 
-of `DCAG.SheafOfModules.TopWedge.detComparison` is then an **isomorphism**. This is the
-remaining clause of [Stacks, Tag 0B38] in the constant-rank form. Read through the
-identification `⋀ʳ F ≅ det(F)` of [Stacks, Tag 0B37] it becomes the isomorphism
-`det(E') ⊗ det(E'') ≅ det(E)` of the source.
+of `DCAG.SheafOfModules.TopWedge.detComparison` is an isomorphism. As the determinant of a sheaf of
+constant rank is its top exterior power, this is the isomorphism `det(E') ⊗ det(E'') ≅ det(E)`
+([Stacks, Tag 0B38]).
 
 ## Main definitions
 
@@ -40,62 +39,38 @@ identification `⋀ʳ F ≅ det(F)` of [Stacks, Tag 0B37] it becomes the isomorp
 
 ## Main results
 
-* `DCAG.SheafOfModules.TopWedge.isIso_detComparison`: **the comparison is an isomorphism.**
-* `DCAG.SheafOfModules.TopWedge.surjective_stalkMapL_detComparison`: it is surjective on
-  stalks, which is the whole content.
+* `DCAG.SheafOfModules.TopWedge.isIso_detComparison`: the comparison is an isomorphism.
+* `DCAG.SheafOfModules.TopWedge.surjective_stalkMapL_detComparison`: it is surjective on stalks.
 * `DCAG.SheafOfModules.TopWedge.exists_basis_append_stalk`: an ordered basis of the middle
   stalk whose first `r'` members are the images of a basis of `E'_x`, together with the
   generation of the top exterior power by the corresponding wedge.
 * `DCAG.SheafOfModules.TopWedge.stalkMapL_shortExact`: the stalk of a short exact sequence of
-  sheaves of modules is short exact, in the linear-map spelling the argument uses.
+  sheaves of modules is short exact, for the linear maps on stalks.
 
 ## Implementation notes
 
-**The shape of the argument.** Isomorphy is stalkwise
-(`AlgebraicGeometry.SheafOfModules.isIso_iff_bijective_stalkMap`), and at a point `x` the stalk
-sequence `0 → E'_x → E_x → E''_x → 0` is short exact with both ends free, of ranks `r'` and
-`k + 1`. So `E''_x` is projective, the sequence splits by some retraction `σ`, and
-`DCAG.ExteriorPower.exists_basis_append` assembles an ordered basis of `E_x` whose first `r'`
-members are the images of a basis `b'` of `E'_x` and whose last `k + 1` members are
-`σ(b''_j)`. The wedge of an ordered basis generates the top exterior power
-(`DCAG.ExteriorPower.span_ιMulti_eq_top`), and the wedge-and-lift formula
-`DCAG.SheafOfModules.TopWedge.detComparison_wedge` exhibits exactly that wedge in the image of
-the stalk map, once the finitely many germs involved are realised by sections over a single
-neighbourhood. That gives **surjectivity**.
-
-Injectivity is then free: source and target are both free of rank one over the stalk ring — the
-target by the basis just constructed, the source because the stalk of a tensor product is the
-tensor product of the stalks ([Stacks, Tag 01CB], `PresheafOfModules.tensorSheafStalkEquiv`) and
-a tensor product of two rank-one free modules is free of rank one — and a surjection between
-free modules of rank one over a commutative ring is injective, by the Orzech property
+It is enough to look at the stalks
+(`AlgebraicGeometry.SheafOfModules.isIso_iff_bijective_stalkMap`). At a point `x` the sequence
+`0 → E'_x → E_x → E''_x → 0` splits, since `E''_x` is free. So `E_x` has a basis whose first `r'`
+members are the images of a basis of `E'_x` and whose last `k + 1` members are lifts of a basis of
+`E''_x` (`DCAG.ExteriorPower.exists_basis_append`). The wedge of this basis generates the top
+exterior power (`DCAG.ExteriorPower.span_ιMulti_eq_top`), and it is a value of the comparison by
+`DCAG.SheafOfModules.TopWedge.detComparison_wedge`. So the comparison is surjective on stalks.
+Source and target are free of rank one over the stalk ring, the source because the stalk of a tensor
+product is the tensor product of the stalks (`PresheafOfModules.tensorSheafStalkEquiv`), and a
+surjection between free modules of rank one is injective
 (`DCAG.ExteriorPower.injective_of_surjective_of_basis_fin_one`).
 
-**No hypothesis on `E` is needed.** [Stacks, Tag 0B38] assumes all three of `E'`, `E` and `E''`
-finite locally free; the argument above derives the freeness of the stalks of `E` from the other
-two and the splitting, so the statements below carry no hypothesis on `E`. That is a
-strengthening, not a weakening.
+The proof gives that the stalks of `E` are free, so `E` has no hypothesis. The hypothesis on `E''`
+cannot be dropped, by the example in `Preliminaries.ModulesOnSites.Sheaf.ExteriorPowerShortExact`.
 
-**Why the hypotheses on `E''` and on `f` cannot be dropped.** They are both part of the Stacks
-statement, and the conclusion is false without the first: see the implementation notes of
-`Preliminaries.ModulesOnSites.Sheaf.ExteriorPowerShortExact`, which exhibit a
-sequence over a discrete valuation ring with `E'` free of rank one, `E` free of rank two and
-`f` injective, for which the comparison is not even an epimorphism.
+`AlgebraicGeometry.SheafOfModules.stalkMap` is linear over the stalk of the sheaf of rings taken in
+`RingCat`, and the comparisons of exterior and tensor powers over the stalk taken in `CommRingCat`.
+The argument uses `PresheafOfModules.stalkMapL`, which is linear over the second;
+`stalkMap_hom_apply` says that the two maps have the same underlying function.
 
-**Two spellings of the stalk ring.** `AlgebraicGeometry.SheafOfModules.stalkMap` is linear over
-the stalk of the sheaf of rings taken in `RingCat`, while the exterior- and tensor-power stalk
-comparisons are linear over the stalk taken in `CommRingCat`. These are different objects, so
-the module-theoretic part of the argument is carried out with `PresheafOfModules.stalkMapL`,
-which is linear over the second, and `stalkMap_hom_apply` records that the two have the same
-underlying function.
-
-**Why the argument is cut into so many declarations.** Every mention of a stalk comparison or of
-`PresheafOfModules.stalkMapL` makes the elaborator re-solve the module structure on a stalk, and
-unify a functor composition against `CategoryTheory.Sheaf.toRingCat`. Each such step is
-affordable and a handful of them is not: putting the exactness of the stalk sequence and the
-construction of the appended basis in one declaration exhausts the heartbeat budget, although
-either half alone is comfortable. The facts are therefore passed between declarations as
-explicit hypotheses, and `exists_exteriorPowerStalkEquiv_wedgeSec` bundles the comparison of
-Tag 01CH with the only property of it that is used, so that it is elaborated once.
+The proof is cut into many declarations, since each mention of a map on stalks is costly for the
+elaborator.
 
 ## References
 
@@ -203,9 +178,9 @@ noncomputable def stalkTensorTopBasis
           (_root_.SheafOfModules.exteriorPowerStalkEquiv A''.exterior A''.exteriorGenerator
             A''.exterior_isExteriorAlgebra m x))).symm)
 
-/-- **The comparison of Tag 01CH together with its value on a germ of a wedge of sections**,
-bundled so that the stalk of the degree-`n` exterior power can be identified with the degree-`n`
-exterior power of the stalk without naming the comparison again. -/
+/-- The stalk of the degree-`n` exterior power of `E` is the degree-`n` exterior power of the stalk
+of `E`, by an isomorphism that maps the germ of a wedge of sections to the wedge of their germs
+([Stacks, Tag 01CH]). -/
 theorem exists_exteriorPowerStalkEquiv_wedgeSec
     (A : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras
       (Opens.grothendieckTopology ↥X) E) (n : ℕ) (x : ↥X) :
@@ -268,8 +243,8 @@ two ends are finite locally free of constant rank.** Its first `r'` members are 
 `DCAG.SheafOfModules.TopWedge.stalkBasis` of `E'`, and the wedge of the whole family generates
 the top exterior power of the middle stalk.
 
-The exactness of the stalk sequence is taken as a hypothesis; it is supplied by
-`DCAG.SheafOfModules.TopWedge.stalkMapL_shortExact`. -/
+The hypotheses `hinj`, `hsurj` and `hex` say that the sequence of stalks is exact; they hold for a
+short exact sequence of sheaves by `DCAG.SheafOfModules.TopWedge.stalkMapL_shortExact`. -/
 theorem exists_basis_append_stalk (f : E' ⟶ E) (g : E ⟶ E'') (r' k : ℕ)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E' r']
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E'' (k + 1)]
@@ -414,15 +389,12 @@ section Iso
 
 variable {E' E E'' : _root_.SheafOfModules.{u} (toRingCat (Opens.grothendieckTopology ↥X) Osharp)}
 
-/-- **Stacks 0B38, the isomorphism clause in the constant-rank form.** For a short exact
-sequence `0 → E' → E → E'' → 0` of sheaves of modules on a ringed space with `E'` finite
-locally free of constant rank `r'` and `E''` finite locally free of constant rank `k + 1`, the
-canonical comparison `⋀^{r'} E' ⊗ ⋀^{k+1} E'' ⟶ ⋀^{r'+k+1} E` is an isomorphism.
-
-The canonical map `det(E') ⊗ det(E'') ⟶ det(E)` shown invertible here is
-`DCAG.SheafOfModules.TopWedge.detComparison`. Here `det` is the top exterior power, which at
-constant rank is the `det` of [Stacks, Tag 0FJN]; `E'` has constant rank `r'` and `E''` constant
-rank `r'' = k + 1`. -/
+/-- **The canonical map `det(E') ⊗ det(E'') ⟶ det(E)` is an isomorphism** ([Stacks, Tag 0B38]). For
+a short exact sequence `0 → E' → E → E'' → 0` of sheaves of modules on a ringed space with `E'`
+finite locally free of constant rank `r'` and `E''` finite locally free of constant rank `k + 1`,
+the canonical map `DCAG.SheafOfModules.TopWedge.detComparison`,
+`⋀^{r'} E' ⊗ ⋀^{k+1} E'' ⟶ ⋀^{r'+k+1} E`, is an isomorphism. The determinant is here the top
+exterior power. -/
 @[stacks 0B38 "the ISOMORPHISM clause, in the constant-rank form",
   sga "6 X 5.1" "special case",
   sga "6 X 6.2.7" "(6.2.9), special case"]

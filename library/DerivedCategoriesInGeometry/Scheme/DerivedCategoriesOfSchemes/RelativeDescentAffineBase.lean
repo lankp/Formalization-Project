@@ -19,8 +19,9 @@ public import SchemeTheory.CohomologyOfSchemes.CompactOpenInduction.Basic
 
 The induction principle [Stacks, Tag 08DR] for a quasi-separated scheme `X` needs affine opens only
 from a family of opens that contains every open below one of its members and an affine neighbourhood
-of each point.  In the relative descent situation of [Stacks, Tag 0DI6], the opens of `X₀` lying
-over an affine open of `S₀` are such a family.
+of each point.  For a morphism `X₀ ⟶ S₀`, in particular for that of a relative descent situation
+(`AlgebraicGeometry.RelativeDescentSituation`), the opens of `X₀` lying over an affine open of `S₀`
+are such a family.
 
 ## Main definitions
 
@@ -113,8 +114,10 @@ private theorem of_finset_iSup_of_step {δ ι : Type*} [DecidableEq ι] (V : δ 
       exact hstep d s a ha fun d' ↦ ih _ d' hcard
 
 include hbot hmono h₁ h₂ in
-/-- In the situation of [Stacks, Tag 08DR] relative to `Q`, the property `P` holds for each finite
-union of basic opens of an affine open in `Q`. -/
+/-- Suppose that `Q` holds for the empty open and for every open below one with `Q`, that `P` holds
+for the affine opens in `Q`, and that it holds for `U ∪ V`, with `U` quasi-compact and `V` affine in
+`Q`, if it holds for `U`, `V` and `U ∩ V` (compare [Stacks, Tag 08DR]).  Then `P` holds for each
+finite union of basic opens of an affine open in `Q`. -/
 theorem of_iSup_basicOpen_of_basis {W : X.Opens} (hW : IsAffineOpen W) (hWQ : Q W) {ι : Type*} :
     ∀ (n : ℕ) (s : Finset ι) (g : ι → Γ(X, W)), s.card ≤ n →
       P (⨆ i ∈ s, X.basicOpen (g i)) := by
@@ -133,7 +136,7 @@ theorem of_iSup_basicOpen_of_basis {W : X.Opens} (hW : IsAffineOpen W) (hWQ : Q 
   exact ih _
 
 include hbot hmono h₁ h₂ in
-/-- In the situation of [Stacks, Tag 08DR] relative to `Q`, the property `P` holds for each
+/-- Under the assumptions of `of_iSup_basicOpen_of_basis`, the property `P` holds for each
 quasi-compact open contained in an affine open in `Q`. -/
 theorem of_le_isAffineOpen_of_basis {W : X.Opens} (hW : IsAffineOpen W) (hWQ : Q W)
     (S : X.Opens) (hS : IsCompact (S : Set X)) (hSW : S ≤ W) : P S := by
@@ -143,8 +146,8 @@ theorem of_le_isAffineOpen_of_basis {W : X.Opens} (hW : IsAffineOpen W) (hWQ : Q
   exact of_iSup_basicOpen_of_basis hbot hmono h₁ h₂ hW hWQ s.card s F le_rfl
 
 include hbot hmono h₁ h₂ in
-/-- In the situation of [Stacks, Tag 08DR] relative to `Q`, the property `P` holds for each finite
-union of affine opens in `Q`. -/
+/-- Under the assumptions of `of_iSup_basicOpen_of_basis`, on a quasi-separated scheme the property
+`P` holds for each finite union of affine opens in `Q`. -/
 theorem of_finset_iSup_of_basis [QuasiSeparatedSpace X] {ι : Type*} (V : ι → X.Opens)
     (hVaff : ∀ i, IsAffineOpen (V i)) (hVQ : ∀ i, Q (V i)) :
     ∀ (n : ℕ) (s : Finset ι), s.card ≤ n → P (⨆ i ∈ s, V i) := by

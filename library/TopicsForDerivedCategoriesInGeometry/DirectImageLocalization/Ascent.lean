@@ -182,10 +182,11 @@ theorem exists_commShift_isTriangulated_pullAffine (p : Z ⟶ Affine.space U) :
   exact ⟨(inferInstance : (Affine.derivedAssociated U ⋙ pull p).CommShift ℤ),
     inferInstanceAs ((Affine.derivedAssociated U ⋙ pull p).IsTriangulated)⟩
 
-/-- **Theorem 6.6** (`thm:ascent`), the data of Lemma 6.5 for `n = 0`: in the situation of the
+/-- **Theorem 6.6** (`thm:ascent`), the data that `isEquivalence_quotientPushTop_of_exists_triangle`
+([Lan26m, Lemma 6.5]) asks for in degree `0`: in the situation of the
 theorem, let `N ∈ D^b_coh(S)` lie in `D^{≥ 0}`.  Then there are a distinguished triangle
 `M ⟶ A ⟶ N ⟶ M[1]` with `A` a bounded complex of finite free modules, and a factorization of
-`Lp^*M ⟶ Lp^*A` through `t : Lp^*M ⟶ G` as in Lemma 6.5. -/
+`Lp^*M ⟶ Lp^*A` through a morphism `t : Lp^*M ⟶ G`. -/
 private theorem exists_triangle_of_isGE_zero (hU : IsNoetherianSpace (Affine.space U))
     [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)]
     (p : Z ⟶ Affine.space U) (hp : IsProperHom p) (h : IsStructureUnitIso p)
@@ -239,8 +240,8 @@ private theorem exists_triangle_of_isGE_zero (hU : IsNoetherianSpace (Affine.spa
       (congrArg (fun x ↦ (pullAffine p).map x ≫ f) (comp_distTriang_mor_zero₁₂ _ hT))).trans
       ((congrArg (· ≫ f) ((pullAffine p).map_zero _ _)).trans zero_comp)))
 
-/-- The data of Lemma 6.5 for `N[-n]` in degree `0` give, after a shift by `n`, the data for `N` in
-degree `-n`. -/
+/-- The data of `exists_triangle_of_isGE_zero` for `N[-n]` give, after a shift by `n`, a triangle
+and a factorization for `N` in degree `-n`. -/
 private theorem exists_shift_data (p : Z ⟶ Affine.space U) (n : ℤ)
     {N : DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤))}
     {M : ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤)}

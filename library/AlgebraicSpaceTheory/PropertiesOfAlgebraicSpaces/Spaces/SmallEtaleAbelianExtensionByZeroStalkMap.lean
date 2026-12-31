@@ -12,8 +12,8 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 # The stalks of an extension by zero of a morphism of abelian sheaves
 
 Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S`, let `ψ` be a morphism of abelian
-sheaves on the small étale site of `X` and let `x̄` be a geometric point of `Y`.  By Stacks 08GU the
-stalk of `f_! ψ` at `x̄` is the direct sum of the stalks of `ψ` at the lifts of `x̄`.
+sheaves on the small étale site of `X` and let `x̄` be a geometric point of `Y`. The stalk of
+`f_! ψ` at `x̄` is the direct sum of the stalks of `ψ` at the lifts of `x̄` ([Stacks, Tag 08GU]).
 
 ## Main results
 

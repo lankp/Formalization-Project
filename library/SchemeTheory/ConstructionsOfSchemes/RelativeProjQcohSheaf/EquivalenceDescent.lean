@@ -54,13 +54,9 @@ open DCAG.SheafOfModules.TensorPower
 attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
 
 /-
-The ring sheaf of the category the right-tensor functor of Tag 01CA lives on is
-`DCAG.SheafOfModules.Tensor.ringSheaf` of the structure sheaf written out as a pair, while the
-Laurent algebra of Section 01NS is graded by `structureRingSheaf`, which reads the same sheaf off
-the ringed space through `AlgebraicGeometry.SheafedSpace.sheaf`. Both are plain `def`s, so neither
-unfolds at the `instances` transparency a `rw` matches at, and a goal mentioning both is not
-type-correct there. They are made `implicit_reducible` for this file, as the files upstream of it
-already do for the same crossing.
+`structureRingSheaf` and `DCAG.SheafOfModules.Tensor.ringSheaf` of the structure sheaf are the same
+sheaf of rings, read off the ringed space in two ways. The goals below mention both, and are
+type-correct at the transparency of `rw` only if the two unfold.
 -/
 attribute [local implicit_reducible] AlgebraicGeometry.SheafedSpace.sheaf
   DCAG.SheafOfModules.Tensor.ringSheaf

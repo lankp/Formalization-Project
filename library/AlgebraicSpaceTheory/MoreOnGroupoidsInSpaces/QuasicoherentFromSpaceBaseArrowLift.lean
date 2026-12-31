@@ -13,10 +13,10 @@ public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.Q
 # Arrows of a kernel-pair groupoid, as lifts of pairs of morphisms
 
 Let `(U, R, s, t, c)` be a groupoid in algebraic spaces and let `φ : U ⟶ X` be a morphism with
-`R = U ×_X U` and `t`, `s` the two projections — the situation of Stacks 03M3.  Then a pair of
-morphisms `a, b : P ⟶ U` with `a ≫ φ = b ≫ φ` has a *unique* lift to a morphism `P ⟶ R` whose
-composites with the target and the source are `a` and `b`.  This file defines that lift and
-proves its unit, naturality and composition identities.
+`R = U ×_X U` and `t`, `s` the two projections. Then a pair of morphisms `a, b : P ⟶ U` with
+`a ≫ φ = b ≫ φ` has a *unique* lift to a morphism `P ⟶ R` whose composites with the target and the
+source are `a` and `b`. This file defines that lift and proves its unit, naturality and composition
+identities.
 
 ## Main definitions
 

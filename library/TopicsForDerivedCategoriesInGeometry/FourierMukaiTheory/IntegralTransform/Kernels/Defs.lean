@@ -18,12 +18,11 @@ public import Preliminaries.ModulesOnSites.Sheaf.RingedToposUnitStructureMap
 /-!
 # The structure sheaf, the kernel of the identity functor and the ideal sheaf of the diagonal
 
-The vocabulary on kernels of the results of [GL26], [GL26b] and [Lan26g] stated in `preprints/`: the
-structure sheaf as an object of the derived category; its direct image along the diagonal, the
-kernel of the identity functor; the canonical morphism from the structure sheaf to the derived
-direct image of the structure sheaf; the ideal sheaf of the diagonal; and the convolution of
-kernels.  It holds definitions only; their API is in
-`FourierMukaiTheory/IntegralTransform/Kernels/Basic.lean`,
+The basic notions on kernels of integral transforms ([GL26], [GL26b], [Lan26g]): the structure sheaf
+as an object of the derived category; its direct image along the diagonal, the kernel of the
+identity functor; the canonical morphism from the structure sheaf to the derived direct image of the
+structure sheaf; the ideal sheaf of the diagonal; and the convolution of kernels.  It holds
+definitions only; their API is in `FourierMukaiTheory/IntegralTransform/Kernels/Basic.lean`,
 `FourierMukaiTheory/IntegralTransform/Kernels/Diagonal.lean`,
 `FourierMukaiTheory/IntegralTransform/Kernels/Convolution.lean`,
 `FourierMukaiTheory/Examples/EllipticFibration/StructureCone.lean` and
@@ -31,7 +30,7 @@ kernels.  It holds definitions only; their API is in
 
 ## Main definitions
 
-* `DCAG.IntegralTransform.diagKernel`: its direct image along the diagonal.
+* `DCAG.IntegralTransform.diagKernel`: the direct image of the structure sheaf along the diagonal.
 * `DCAG.IntegralTransform.triple` with `p₁₂`, `p₂₃`, `p₁₃`, and
   `DCAG.IntegralTransform.convolution`: the convolution `K₂ ⋆ K₁`.
 * `DCAG.IntegralTransform.Elliptic.structureMap`: the map `𝒪_Y ⟶ g_*𝒪_X` of a morphism
@@ -42,7 +41,7 @@ kernels.  It holds definitions only; their API is in
 ## Implementation notes
 
 The modules on the small étale site carry several instances of an abelian category.  Two are
-switched off here, and AxiomMath's `PseudoCoherentCohomologyUnconditional` is imported, so that the
+switched off here, and `PseudoCoherentCohomologyUnconditional` is imported, so that the
 structure sheaf is formed with `AlgebraicGeometry.Space.modules_abelian`, as in the files that use
 it.
 

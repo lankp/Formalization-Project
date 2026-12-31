@@ -22,8 +22,8 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.ProjectiveHomology
 # The derived dual of a complex of modules
 
 Let `A` be a commutative ring.  The derived dual of an object `K` of `D(A)` is `Kᵛ = RHom(K, A)`.
-This file defines it with the two canonical morphisms of [Stacks 07VI], `K ⟶ (Kᵛ)ᵛ` and `L ⊗^L Kᵛ ⟶
-RHom(K, L)`, and proves what the two proofs share.
+This file defines it with the two canonical morphisms `K ⟶ (Kᵛ)ᵛ` and `L ⊗^L Kᵛ ⟶ RHom(K, L)`, which
+are isomorphisms for `K` perfect ([Stacks, Tag 07VI]), and proves what the two proofs share.
 
 ## Main definitions
 
@@ -42,7 +42,7 @@ RHom(K, L)`, and proves what the two proofs share.
 ## Implementation notes
 
 Mathlib's monoidal category of modules has modules in the universe of the ring, so the ring is
-`ULift.{v} R`, as in the adjunction of [Stacks 0A63].
+`ULift.{v} R`.
 
 ## References
 
@@ -110,8 +110,8 @@ abbrev unitComplex : CochainComplex (ModuleCat.{max u v} (ULift.{v} R)) ℤ :=
 abbrev unitObject : DerivedCategory (ModuleCat.{max u v} (ULift.{v} R)) :=
   DerivedCategory.Q.obj (unitComplex (R := R))
 
-/-- The derived tensor-Hom adjunction of [Stacks 0A63], for a module universe independent of the
-ring. -/
+/-- The adjunction between derived tensor product and derived Hom, for a module universe independent
+of that of the ring. -/
 abbrev derivedHomData : DerivedHomData (ULift.{v} R) :=
   derivedHomAdjunctionULift
 

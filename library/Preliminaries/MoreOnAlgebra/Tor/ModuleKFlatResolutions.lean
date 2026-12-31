@@ -63,20 +63,20 @@ theorem exists_kFlatLeft_quasiIso (G : CochainComplex (ModuleCat.{u} R) ℤ) :
   obtain ⟨P, f, hP, hf⟩ := exists_kFlat_quasiIso R G
   exact ⟨P, f, CochainComplex.KFlat.kFlatLeft_of_kFlat.{u, u} hP, hf⟩
 
-/-- **The K-flat resolutions of Stacks 06Y4, as an instance**: `exists_kFlat_quasiIso` in the
-form the localization instance
-`CochainComplex.KFlatBifunctor.kFlatQ_isLocalization_of_hasLeftResolutions` takes, so that
-`D(R)` is the localization of the complexes of `R`-modules which are K-flat in the second
-variable of the tensor product, at the quasi-isomorphisms. -/
+/-- **K-flat resolutions, as an instance**: every complex of `R`-modules receives a
+quasi-isomorphism from one that is K-flat in the second variable of the tensor product
+(`exists_kFlat_quasiIso`, [Stacks, Tag 06Y4]). By
+`CochainComplex.KFlatBifunctor.kFlatQ_isLocalization_of_hasLeftResolutions`, `D(R)` is then the
+localization of these K-flat complexes at the quasi-isomorphisms. -/
 instance moduleKFlatLocalizer_hasLeftResolutions :
     (KFlatBifunctor.kFlatLocalizer (curriedTensor (ModuleCat.{u} R))).HasLeftResolutions :=
   KFlatBifunctor.kFlatLocalizer_hasLeftResolutions _ (exists_kFlat_quasiIso R)
 
-/-- **The left K-flat resolutions of Stacks 06Y4, as an instance**: `exists_kFlatLeft_quasiIso`
-in the form the localization instance
-`CochainComplex.KFlatBifunctor.kFlatQLeft_isLocalization_of_hasLeftResolutions` takes, so that
-`D(R)` is the localization of the complexes of `R`-modules which are K-flat in the first
-variable of the tensor product, at the quasi-isomorphisms. -/
+/-- **Left K-flat resolutions, as an instance**: every complex of `R`-modules receives a
+quasi-isomorphism from one that is K-flat in the first variable of the tensor product
+(`exists_kFlatLeft_quasiIso`, [Stacks, Tag 06Y4]). By
+`CochainComplex.KFlatBifunctor.kFlatQLeft_isLocalization_of_hasLeftResolutions`, `D(R)` is then the
+localization of these K-flat complexes at the quasi-isomorphisms. -/
 instance moduleKFlatLocalizerLeft_hasLeftResolutions :
     (KFlatBifunctor.kFlatLocalizerLeft (curriedTensor (ModuleCat.{u} R))).HasLeftResolutions :=
   KFlatBifunctor.kFlatLocalizerLeft_hasLeftResolutions _ (exists_kFlatLeft_quasiIso R)

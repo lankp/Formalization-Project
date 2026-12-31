@@ -25,8 +25,9 @@ public import Preliminaries.Injectives.KInjective.FunctorialResolution
 
 Let `(X, O_X)` be a ringed space and `U` a finite open cover of `X`. For every complex `F` of
 `O_X`-modules there is a map `Tot(Č_alt(U, F)) ⟶ RΓ(X, F)`, natural in `F` and compatible with the
-maps from the global sections of `F`. The derived global sections are the global sections of the
-functorial K-injective resolution of [Stacks, Tag 079P].
+maps from the global sections of `F`. The derived global sections are the global sections of a
+functorial K-injective resolution, which exists by
+`DCAG.Injectives.exists_functorial_quasiIso_isKInjective` ([Stacks, Tag 079P]).
 
 ## Main definitions
 

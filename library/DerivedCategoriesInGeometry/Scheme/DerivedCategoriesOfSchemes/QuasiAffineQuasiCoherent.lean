@@ -22,8 +22,8 @@ public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkAdditive
 Let `j : U ⟶ X` be a quasi-compact open immersion into a quasi-compact scheme.  Restriction
 `j^* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_U)` is left adjoint to `Rj_*`, which commutes with direct sums and
 reflects zero objects, so `j^*` carries a compact generator to a compact generator.  Applied to
-`X ⟶ Spec Γ(X, 𝒪_X)`, this gives [Stacks, Tag 09IS] for quasi-affine schemes.  The derived
-categories are the locally small ones.
+`X ⟶ Spec Γ(X, 𝒪_X)`, this gives a compact generator of `D_QCoh(𝒪_X)` for quasi-affine `X` (a case
+of [Stacks, Tag 09IS]).  The derived categories are the locally small ones.
 
 ## Main definitions
 

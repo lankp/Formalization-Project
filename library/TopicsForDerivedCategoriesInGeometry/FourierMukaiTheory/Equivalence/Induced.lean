@@ -18,7 +18,7 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.UpperS
 public import TriangulatedCategories.Basic
 
 /-!
-# GL26 Lemma 10.9: full faithfulness and equivalences on `D_qc`, `D^b_coh` and `Perf`
+# Full faithfulness and equivalences on `D_qc`, `D^b_coh` and `Perf`
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §10.
 
@@ -102,8 +102,8 @@ theorem isCompactAb_and_isZeroDetecting
   ⟨(CategoricalPreliminaries.isCompactObject_iff_isCompactAb P).1 hP.isCompactObject,
     isZeroDetecting_of_isCompactGeneratorQc hP⟩
 
-/-- **`D_qc(X)` has a compact generator** (Stacks 09IY), in GL26's sense (`IsZeroDetecting`, GL26
-§2.1). -/
+/-- **`D_qc(X)` has a compact generator**, for `X` quasi-compact and quasi-separated: a compact
+object whose shifts detect zero objects (`IsZeroDetecting`) ([Stacks, Tag 09IY]). -/
 theorem exists_compactGenerator
     (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsQuasiSeparatedSpace X) :
@@ -221,7 +221,7 @@ instance isTriangulated_transform : (BaseChange.transform (pullback.fst f₁ f�
 
 end Transform
 
-/-! ### Lemma 10.9 -/
+/-! ### The integral transform on the three categories -/
 
 section Main
 
@@ -229,8 +229,8 @@ variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
 /-- **`Φ_K` maps compact objects of `D_qc` to compact objects**: the compact objects are the
-perfect ones (Stacks 09M8) and `Φ_K(Perf) ⊆ Perf` for `K` relatively perfect over `Y₂` (Lemma 5.7
-and Proposition 5.6, (1) ⇒ (2)). -/
+perfect ones, and `Φ_K(Perf) ⊆ Perf` for `K` relatively perfect over `Y₂`
+(`isQuasiPerfect_of_isRelativelyPerfect` and `isQuasiPerfect_snd_iff_perf_transformOver_obj`). -/
 theorem isCompactAb_transform (hY₁ : IsNoetherianSpace Y₁) (hY₂ : IsNoetherianSpace Y₂)
     (hW : IsNoetherianSpace (pullback f₁ f₂)) (hf₁ : IsProperHom f₁)
     (hqc : IsQuasiCompact B S hS (pullback.snd f₁ f₂).hom)
@@ -252,11 +252,13 @@ theorem isCompactAb_transform (hY₁ : IsNoetherianSpace Y₁) (hY₂ : IsNoethe
 /-- **Lemma 10.9, the "in particular" clause** (GL26's precise statement at the end of the proof of
 `lem:equivalences_induced`).  Let `f₁`, `f₂` be proper over the Noetherian `S'`, and
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over `Y₂`.  Let `η`, `ε` be the unit
-and counit of an adjunction `Φ_K ⊣ R` on `D_qc` (`Φ_K ⊣ Φ_{K^r}` by Proposition 9.3 (1)), and `G_i`
+and counit of an adjunction `Φ_K ⊣ R` on `D_qc` (for instance `Φ_K ⊣ Φ_{K^r}`,
+`BaseChange.exists_adjunction_rightAdjointKernel`), and `G_i`
 compact generators of `D_qc(Y_i)`.  Then `Φ_K` is fully faithful on `D_qc` iff `η_{G₁}` is
 invertible, and an equivalence iff `η_{G₁}` and `ε_{G₂}` are invertible.
 
-It implies the printed statement, whose hypotheses are those of Lemma 10.9. -/
+The printed statement assumes in addition `f₁`, `f₂` flat, `K ∈ D^b_coh` and `K` relatively perfect
+over `Y₁`. -/
 theorem ffOrEquivOn_dqc_dbCoh_perf_generator_tfae
     (hY₁ : IsNoetherianSpace Y₁)
     (hY₂ : IsNoetherianSpace Y₂) (hf₁ : IsProperHom f₁)
@@ -288,9 +290,9 @@ theorem ffOrEquivOn_dqc_dbCoh_perf_generator_tfae
   exact fullyFaithful_iff_and_isEquivalence_iff_generator adj hFc hG₁c hG₁ hG₂c hG₂
 
 /-- **Lemma 10.9** (`lem:equivalences_induced`), three parts: the fully faithful case; (2) ⇒ (1) for
-equivalences; and the equivalence case.  The adjunction is `Φ_K ⊣ Φ_{K^r}` of Proposition 9.3 (1);
-`Φ_K` restricts to `D^b_coh` and to `Perf` (Lemma 6.14 for the identity of `S'`), and `Φ_{K^r}` to
-`D^b_coh` (Corollary 9.4).  `K` is only assumed in `D_qc` and pseudo-coherent (GL26: `K ∈ D^b_coh`;
+equivalences; and the equivalence case.  `Φ_K` has the right adjoint `Φ_{K^r}`; both restrict to
+`D^b_coh` (Corollary 9.4 for `Φ_{K^r}`), and `Φ_K` to
+`Perf`.  `K` is only assumed in `D_qc` and pseudo-coherent (GL26: `K ∈ D^b_coh`;
 boundedness is not used), and `f₁`, `f₂` are not assumed flat. -/
 theorem ffOrEquivOn_dqc_dbCoh_perf_core_tfae (hS' : IsNoetherianSpace S')
     (hY₁ : IsNoetherianSpace Y₁) (hY₂ : IsNoetherianSpace Y₂) (hf₁ : IsProperHom f₁)

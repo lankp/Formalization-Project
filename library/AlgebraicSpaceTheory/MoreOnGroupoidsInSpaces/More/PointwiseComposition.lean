@@ -36,19 +36,10 @@ with taking the identity arrow and transporting it.
 
 ## Implementation notes
 
-The two declarations are general statements about `Deformation.PointwiseGroupoid` and
-`Deformation.GroupoidInFunctors`, so their mathematical home is
-`library/Preliminaries/Categories/GroupoidInFunctors/Basic.lean`, beside the notions themselves.
-They are stated
-here, alongside `Deformation.PointwiseGroupoid.ofIndexing` in
-`GroupoidsInAlgebraicSpaces/Spaces/Groupoids/GroupoidInSpacesOfComposable.lean`, which is in
-the
-same situation.
-
-In `isPullback_comp_fst` the midpoint of the categorical composite is taken to be the source of
-the first arrow rather than the target of the second, which the composability hypothesis says is
-the same point. That choice keeps the arrow out of the midpoint fixed as the second arrow varies,
-which is what makes the two composites cancellable against it.
+In `isPullback_comp_fst` the midpoint of the categorical composite is taken to be the source of the
+first arrow rather than the target of the second, which the composability hypothesis says is the
+same point. That choice keeps the arrow out of the midpoint fixed as the second arrow varies, which
+is what makes the two composites cancellable against it.
 
 ## References
 

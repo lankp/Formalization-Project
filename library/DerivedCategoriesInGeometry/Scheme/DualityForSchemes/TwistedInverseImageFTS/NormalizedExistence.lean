@@ -24,22 +24,21 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInvers
 # Existence of normalized dualizing complexes
 
 Let `S` be Noetherian with a dualizing complex `ω_S^•` and `X` of finite type over `S`. For the
-upper shriek formalism of a choice of compactifications, the local models
-`ω_W^• = (W → S)^! ω_S^•` on the opens `W ⊆ X` separated over `S`, with the canonical
-comparisons `ω_W^•|_{W'} ≅ ω_{W'}^•`, form a system of locally given objects. Their negative
-self-Ext vanishes, `ω_W^•` being dualizing, so they glue along a finite covering of `X` by opens
-separated over `S` ([Stacks, Tag 08DG]). The glued complex `K` comes with isomorphisms
-`α_W : K|_W ≅ ω_W^•` for *every* open `W` separated over `S`, compatible with restriction: this
-is the pair `(K, α_U)` of the discussion before [Stacks, Tag 0AUA], and restricting it to the
-members of a covering gives a dualizing complex normalized relative to `ω_S^•` and that covering
-([Stacks, Tag 0AU9]).
+upper shriek formalism of a choice of compactifications, the local models `ω_W^• = (W → S)^! ω_S^•`
+on the opens `W ⊆ X` separated over `S`, with the canonical comparisons `ω_W^•|_{W'} ≅ ω_{W'}^•`,
+form a system of locally given objects. Their negative self-Ext vanishes, `ω_W^•` being dualizing,
+so they glue along a finite covering of `X` by opens separated over `S` ([Stacks, Tag 08DG]). The
+glued complex `K` comes with isomorphisms `α_W : K|_W ≅ ω_W^•` for *every* open `W` separated over
+`S`, compatible with restriction: restricting it to the members of a covering gives a dualizing
+complex normalized relative to `ω_S^•` and that covering ([Stacks, Tag 0AU9]).
 
 ## Main definitions
 
 * `DCAG.Duality.NormalizedOnOpens`: a dualizing complex normalized relative to `ω_S^•`, with
   isomorphisms `K|_W ≅ ω_W^•` for every open `W` separated over `S`.
-* `DCAG.Duality.normalizedDualizingComplexOfCompactifications`: **[Stacks, Tag 0AUA]** for the
-  upper shriek functors of compactifications.
+* `DCAG.Duality.normalizedDualizingComplexOfCompactifications`: the dualizing complex `ω_X^•`
+  normalized relative to `ω_S^•` ([Stacks, Tag 0AUA]), for the upper shriek functors of
+  compactifications.
 
 ## Main results
 
@@ -152,8 +151,9 @@ private theorem cocycle_shriek_chase {D D' : Type*} [Category D] [Category D'] (
   simp only [Iso.trans_inv, Functor.mapIso_inv, Category.assoc] at this
   rw [← this, Functor.map_comp, Category.assoc]
 
-/-- The comparisons of the local models satisfy the cocycle condition: this is the coherence
-[Stacks, Tag 0ATY] of the upper shriek functors, read through `j^! = Lj^*` for open immersions. -/
+/-- The comparisons of the local models satisfy the cocycle condition: this is the associativity of
+the isomorphisms `(g ∘ f)^! ≅ f^! ∘ g^!` ([Stacks, Tag 0ATY]), read through `j^! = Lj^*` for open
+immersions. -/
 theorem localModelPullbackIso_cocycle {W'' W' W : X.Opens} (h₁ : W'' ≤ W') (h₂ : W' ≤ W)
     (hW : IsShriekable (W.ι ≫ p)) (hW' : IsShriekable (W'.ι ≫ p))
     (hW'' : IsShriekable (W''.ι ≫ p)) :
@@ -262,9 +262,10 @@ private theorem exists_isDualizingComplex_localIso
     ((derivedRestrictIsoDerivedPullback (𝒰.U i).ι).app F ≪≫ a _ (𝒰.shriekable i)).symm
     (isDualizingComplex_shriekOf_obj c hp ωS hωS _ (𝒰.shriekable i))
 
-/-- **The pair `(K, α_U)` of the discussion before [Stacks, Tag 0AUA]**, for the upper shriek
-functors of compactifications. In Situation 0AU4, let `X` be of finite type over `S` admitting a
-finite covering by opens separated over `S`. There is `K` in `D⁺_QCoh(𝒪_X)` with isomorphisms
+/-- **A complex that is `(W → S)^! ω_S^•` on every open `W` separated over `S`**
+([Stacks, Tag 0AUA]), for the upper shriek functors of compactifications. Let `S` be Noetherian with
+a dualizing complex `ω_S^•` and `X` of finite type over `S` admitting a finite covering by opens
+separated over `S`. There is `K` in `D⁺_QCoh(𝒪_X)` with isomorphisms
 `α_W : K|_W ≅ ω_W^• = (W → S)^! ω_S^•` for every open `W` separated over `S`, compatible with
 restriction: for `W' ≤ W` the restriction of `α_W` to `W'` is `α_{W'}`. -/
 theorem exists_localIso_ofCompactifications
@@ -350,8 +351,8 @@ variable (c : ∀ {X Y : Scheme.{u}} (f : X ⟶ Y), IsShriekable f → Compactif
   {ωS : quasiCoherentDerivedCategoryPlusOfModel S}
 
 /-- **Existence of the dualizing complex normalized relative to `ω_S^•`**, for the upper shriek
-functors of compactifications: the content of [Stacks, Tag 0AU9] and [Stacks, Tag 0AU8] behind
-Definition [Stacks, Tag 0AUA]. -/
+functors of compactifications ([Stacks, Tag 0AU9]). It is compatible with restriction to the opens
+separated over `S`. -/
 theorem nonempty_ofCompactifications
     (hωS : haveI := hp.base_noetherian; IsDualizingComplex ωS.obj.obj) :
     Nonempty (NormalizedOnOpens (UpperShriek.ofCompactifications c) hp ωS) := by

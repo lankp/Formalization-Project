@@ -197,9 +197,10 @@ theorem cubeClass_comp_eq_zero {B C : Over (Spec (.of k))} {f g t : B ⟶ A}
   exact ⟨(modulePullback ψ.left.toLRSHom.toShHom).mapIso hφ.some ≪≫
     modulePullbackObjUnitIso ψ.left.toLRSHom.toShHom⟩
 
-/-- The cube relation of [Stacks, Tag 0BFE] for every invertible module on `A`: the cube class
+/-- The theorem of the cube ([Stacks, Tag 0BFE]) for every invertible module on `A`: the cube class
 `D_L(f, g, t)` vanishes in `Pic(B)` for every invertible `L`, every `B` over `k` and every
-`f, g, t : B ⟶ A`. -/
+`f, g, t : B ⟶ A`. For an abelian variety over an algebraically closed field it holds, by
+`DCAG.Groupoids.hasCubeRelation_of_isAlgClosed`. -/
 def HasCubeRelation (A : Over (Spec (.of k))) [GrpObj A] : Prop :=
   ∀ (L : SheafOfModules.{u} (structureSheafRing A.left.toRingedSpace))
     (hL : DCAG.SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatIsSheaf L)

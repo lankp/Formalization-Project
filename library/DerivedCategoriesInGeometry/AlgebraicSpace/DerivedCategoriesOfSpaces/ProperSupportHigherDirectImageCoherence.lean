@@ -91,10 +91,12 @@ theorem nonempty_derivedModulePushforward_single_iso (f : X ⟶ Y)
     homologyDerivedModulePushforwardSingleIso B S hS f M 0 0 0 rfl ≪≫
     (modulePushforward B S hS f).rightDerivedZeroIsoSelf.app M
 
-/-- **The reduction of Stacks 08GC to a proper morphism.** For `f` locally of finite type with `Y`
+/-- **Higher direct images of a module with proper support are those of a proper morphism.** For `f`
+locally of finite type with `Y`
 locally Noetherian and a coherent `𝓕` with support proper over `Y`, there are a closed subspace
 `i : Z → X` with `i ≫ f` proper and a coherent, quasi-coherent `𝒪_Z`-module `𝓖` with
-`R^p f_*𝓕 ≅ R^p (i ≫ f)_*𝓖` in every degree. -/
+`R^p f_*𝓕 ≅ R^p (i ≫ f)_*𝓖` in every degree. This reduces the coherence of `R^p f_*𝓕` ([Stacks, Tag
+08GC]) to a proper morphism. -/
 theorem exists_closedSubspace_higherDirectImage_iso (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
     (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))

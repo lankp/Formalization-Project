@@ -20,8 +20,8 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 Let `f : X ⟶ A` and `b : A' ⟶ A` be morphisms of algebraic spaces and `E` a subspace of `A'`. The
 *strict transform* of an `𝒪_X`-module `F` is the quotient of its inverse image on `X ×_A A'` by the
 sections supported on the inverse image of `E`. The *strict transform* of `X` is the closed subspace
-of `X ×_A A'` given by the ideal of the functions supported there. For the blowup `b` of `A` in a
-closed subspace and its exceptional divisor `E` these are the notions of Stacks 0862.
+of `X ×_A A'` given by the ideal of the functions supported there. The usual case is the blowup `b`
+of `A` in a closed subspace, with its exceptional divisor `E` (Stacks 0862).
 
 ## Main definitions
 

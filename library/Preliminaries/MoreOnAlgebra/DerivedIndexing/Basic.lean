@@ -43,18 +43,16 @@ sequence of the second into one for the first.
   `F.rightDerived n ≅ F.rightDerivedPlus (n : ℤ)` for `n : ℕ`.
 * `DCAG.DerivedIndexing.isZero_rightDerived_obj_iff`,
   `DCAG.DerivedIndexing.isZero_rightDerivedPlus_obj_iff`: vanishing transports both ways.
-* `DCAG.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives`: Mathlib's `ℕ`-indexed
-  right derived functors form a cohomological `δ`-functor ([Stacks, Tag 010Q],
-  `CategoryTheory.DeltaFunctor`) — the long exact sequence
-  `0 ⟶ R ⁰F(A) ⟶ R ⁰F(B) ⟶ R ⁰F(C) ⟶ R ¹F(A) ⟶ ⋯` of a short exact sequence of `𝒜`, with
-  connecting morphisms natural in the sequence, and no hypothesis beyond additivity of `F` and
-  enough injectives in `𝒜`.
+* `DCAG.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives`: Mathlib's `ℕ`-indexed right
+  derived functors form a cohomological `δ`-functor (`CategoryTheory.DeltaFunctor`): a short exact
+  sequence of `𝒜` has the long exact sequence `0 ⟶ R ⁰F(A) ⟶ R ⁰F(B) ⟶ R ⁰F(C) ⟶ R ¹F(A) ⟶ ⋯`, with
+  natural connecting morphisms.
 * `DCAG.DerivedIndexing.singleDeltaFunctorStructure`,
-  `DCAG.DerivedIndexing.derivedDeltaFunctorStructure`: the `δ`-functor structures
-  ([Stacks, Tag 0150]) on `A ↦ A[0] : 𝒜 ⥤ D⁺(𝒜)` and on `A ↦ RF(A[0]) : 𝒜 ⥤ D⁺(ℬ)`, which is
-  the datum [Stacks, Tag 05TE] quantifies over in this repository.
+  `DCAG.DerivedIndexing.derivedDeltaFunctorStructure`: the `δ`-functor structures on
+  `A ↦ A[0] : 𝒜 ⥤ D⁺(𝒜)` and on `A ↦ RF(A[0]) : 𝒜 ⥤ D⁺(ℬ)`, which assign a distinguished triangle to
+  a short exact sequence.
 * `DCAG.DerivedIndexing.deltaFunctorOfNatIso`: a cohomological `δ`-functor transported along
-  a family of natural isomorphisms; of independent use.
+  a family of natural isomorphisms.
 * `DCAG.DerivedIndexing.rightDerivedPlusIsoRes`,
   `DCAG.DerivedIndexing.rightDerivedIsoRes`: the two halves of the comparison, each
   identifying one of the derived functors with the homology of `F` applied to the chosen
@@ -62,124 +60,38 @@ sequence of the second into one for the first.
 
 ## Implementation notes
 
-The shape of the comparison. Both sides are computed from the *same* chosen injective
-resolution, so the comparison is a composite of isomorphisms through the common value
-`H ⁿ(F(I))`, where `I = (injectiveResolution X).cochainComplex` is Mathlib's extension by zero
-of `(injectiveResolution X).cocomplex` to a cochain complex indexed by `ℤ`
-(`CategoryTheory.InjectiveResolution.cochainComplex`). Everything is natural in `X` because
-`CategoryTheory.injectiveResolutions` is a functor into the homotopy category and because the
-quasi-isomorphism `X[0] ⟶ I` is natural there: `InjectiveResolution.Hom.ι'_comp_hom'` is an
-commuting square of complexes, and `resUnit` is its image under the quotient functor.
-The `ℤ`-side then runs through the unit of `RF`, invertible at `I` by the Mathlib instance for
-bounded below complexes with injective terms, and the `ℕ`-side through the two compatibilities
-of extension by zero proved in `DCAG.DerivedIndexing.Extend`.
+Both sides are computed from the same injective resolution, so the comparison is a composite of
+isomorphisms through the common value `H ⁿ(F(I))`, where
+`I = (injectiveResolution X).cochainComplex` is Mathlib's extension by zero of
+`(injectiveResolution X).cocomplex` (`CategoryTheory.InjectiveResolution.cochainComplex`). It is
+natural in `X`, since `CategoryTheory.injectiveResolutions` is a functor to the homotopy category
+and the quasi-isomorphism `X[0] ⟶ I` is natural there (`InjectiveResolution.Hom.ι'_comp_hom'`,
+`resUnit`). The `ℤ`-side uses the unit of `RF`, which is invertible at a bounded below complex of
+injective objects, and the `ℕ`-side the compatibilities of extension by zero in
+`Preliminaries.MoreOnAlgebra.DerivedIndexing.Extend`.
 
-Reassociation of functor composites. `(E ⋙ G) ⋙ H` and `E ⋙ (G ⋙ H)` are definitionally
-equal but are *not* unifiable as applications of `Functor.comp`: that constant carries universe
-arguments for the intermediate category, and the two groupings instantiate them differently, so
-a `Iso.trans` chain with metavariables in the middle fails. The chains are therefore cut into
-the one-step definitions `zStep₁`-`zStep₅` and `nStep₁`, `nStep₂`, each with its source and
-target written out: with no metavariables left, the remaining check is a concrete definitional
-equality and succeeds.
+`(E ⋙ G) ⋙ H` and `E ⋙ (G ⋙ H)` are definitionally equal, but the terms do not unify, since the
+intermediate categories differ. The composites are therefore cut into the definitions
+`zStep₁`-`zStep₅` and `nStep₁`, `nStep₂`, each with its source and target written out.
 
-Transparency. Three places need a term-mode proof because a tactic proof would build a goal
-that is not type-correct at `implicit` transparency — the identification
-`DerivedCategory.Plus.ι.obj ((Plus.singleFunctor C 0).obj X) = (DerivedCategory.singleFunctor
-C 0).obj X` passes only through semireducible definitions. These are the naturality of `resUnit`
-(a `congrArg`/`Eq.trans` chain over the commuting square), `ι_map_singleδPlus` (where `rw
-[Category.assoc]` fails on exactly that ill-typed motive, and a `congrArg`/`Eq.trans` chain with
-the `Functor.map_preimage` step named in a `have` replaces it), and the `comm₃` component of
-`singleTrianglePlus_distinguished`. This is what
-the `backward.isDefEq.respectTransparency false` pragma is covering in
-`StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective.lean` and in
-Mathlib's `Mathlib/CategoryTheory/Abelian/RightDerived.lean`; that pragma is not used here.
-For the same reason `ι_map_singleδPlus` opens with
-`dsimp only [singleδPlus]`: `Functor.map_preimage` cannot be rewritten under the semireducible
-wrapper.
+`DerivedCategory.Plus.ι.obj ((Plus.singleFunctor C 0).obj X)` and
+`(DerivedCategory.singleFunctor C 0).obj X` are equal only by unfolding semireducible definitions.
+So the naturality of `resUnit`, `ι_map_singleδPlus` and the component `comm₃` of
+`singleTrianglePlus_distinguished` are proved by terms, and `ι_map_singleδPlus` begins with
+`dsimp only [singleδPlus]`.
 
-Local instances. `commShiftRightDerivedFunctorPlus`,
-`natTransCommShiftRightDerivedFunctorPlusUnit` and `isTriangulated_rightDerivedFunctorPlus` are
-re-exported from
-`StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective.lean` and made
-local instances, in a section
-containing only the declarations that consume them.
-Mathlib supplies the commutation with the shift for a `totalRightDerived` as an
-instance, but `Functor.rightDerivedFunctorPlus` is a definition that instance search does not
-unfold, which is why the three wrappers exist.
+The commutation of `RF` with the shift, `commShiftRightDerivedFunctorPlus`, and the triangulated
+structure are local instances in the sections that use them, since instance search does not unfold
+`Functor.rightDerivedFunctorPlus`.
 
-Indexing arithmetic. `((n : ℕ) : ℤ) + 1` and `((n + 1 : ℕ) : ℤ)` are equal by `rfl`, so the
-degree shift in the connecting morphisms needs no cast lemma.
+For `i < 0` the functor `F.rightDerivedPlus i` is zero, by
+`CategoryTheory.Functor.isZero_and_preservesFiniteLimits_and_isIso_iff_preservesFiniteLimits`.
 
-## What is not done
+## References
 
-* No comparison is offered in negative degrees: `F.rightDerivedPlus i` for `i < 0` has no
-  `ℕ`-indexed counterpart (it vanishes, by
-  `CategoryTheory.Functor.isZero_and_preservesFiniteLimits_and_isIso_iff_preservesFiniteLimits`).
-* `rightDerivedIso` is not shown to be compatible with `Functor.toRightDerivedZero` or with the
-  shift; no component of it is computed in closed form, and no `simp` lemma describes
-  `rightDerivedIso.hom.app X`. Compatibility with `CategoryTheory.NatTrans.rightDerived` is
-  proved, as `rightDerivedIso_hom_naturality`.
-* Nothing *here* compares `rightDerivedIso` with the *edge* morphisms of a composite of two
-  functors; that is a separate question from the naturality proved in this file, because an edge
-  morphism is not of the form `NatTrans.rightDerived τ n` for a transformation `τ` of functors
-  on the source category. For the first edge morphism it is now done, in
-  `Preliminaries.MoreOnAlgebra.DerivedIndexing.Composite`:
-  `DCAG.DerivedIndexing.rightDerivedPlusEdge`
-  is the comparison `R ⁱG(F ℱ) ⟶ R ⁱ(G ∘ F)(ℱ)` built from the composition isomorphism
-  `R(G ∘ F) ≅ RG ∘ RF` on bounded below derived categories, and
-  `DCAG.DerivedIndexing.edge_comp_rightDerivedIso` identifies
-  `DCAG.Cohomology.RightDerivedEdge.edge` with it.
-* For the *second* edge morphism it is now done as well. The counterpart of
-  `DCAG.DerivedIndexing.edge_comp_rightDerivedIso` for
-  `DCAG.Cohomology.RightDerivedCoEdge.secondEdge` — the co-edge `R ⁿ(Q ∘ P) ⟶ Q ∘ R ⁿP` of
-  `Preliminaries.DerivedCategories.RightDerivedCoEdge` — is
-  `DCAG.DerivedIndexing.secondEdge_comp_rightDerivedIso`, and the property it establishes is
-  named `DCAG.DerivedIndexing.IsIndexedCoEdge` in
-  `DCAG.Homology.DerivedIndexing.CoEdge` and proved of
-  `DCAG.DerivedIndexing.coedge` in
-  `DCAG.Homology.DerivedIndexing.CoEdgeIndexed`
-  (`DCAG.DerivedIndexing.isIndexedCoEdge_coedge`). The family itself,
-  `DCAG.DerivedIndexing.coedge` in
-  `DCAG.Homology.DerivedIndexing.CoEdgeConstruction`, is built from
-  `DCAG.DerivedIndexing.rightDerivedPlusCompIso` together with the comparison
-  `H ⁱ(RQ Z) ⟶ Q(H ⁱ Z)` for `Z` in `D⁺(ℬ)` — which is
-  `DCAG.DerivedIndexing.plusCoEdge`, an instance of
-  `DCAG.PlusDerivedFunctor.homologyEdge`
-  (`DCAG.Algebra.Homology.DerivedCategory.PlusDerivedFunctorHomologyEdge`), the bounded
-  below counterpart of the unbounded `DCAG.DerivedFunctor.homologyEdge`. The bounded below
-  construction had to be redone rather than transported, because no comparison between
-  `CategoryTheory.Functor.rightDerivedFunctorPlus` and
-  `CategoryTheory.Functor.totalRightDerived` is available ([Stacks, Tag 05T5] is formalized in
-  `StacksFrontier.Algebra.Homology.DerivedCategory.BoundedDerivedFunctorComparison` as a statement
-  about right derived *values*, not as a natural isomorphism of functors). The proof runs
-  through the statement (★) of
-  `DCAG.Homology.DerivedIndexing.CoEdgeConstruction` — the `D⁺` comparison read along
-  the class of a bounded below complex is
-  `DCAG.Cohomology.RightDerivedCoEdge.homologyToMapHomology`
-  (`DCAG.DerivedIndexing.plusHomologyCoEdge_app_eq`) — composed with the extension by zero
-  (`DCAG.DerivedIndexing.homologyToMapHomology_extend`), the identification of `RP(X[0])` with
-  the class of that extension (`DCAG.DerivedIndexing.resDerivedIso`,
-  `DCAG.DerivedIndexing.rightDerivedPlusIsoRes`) and the composition isomorphism
-  (`DCAG.DerivedIndexing.rightDerivedPlusCompIso_hom_app_comp_resDerivedIso`); both halves
-  land on the comparison `H ⁿ(Q -) ⟶ Q(H ⁿ -)` at `P` applied to the chosen extended injective
-  resolution. The consumer is
-  `DCAG.ComparingTopologies.higherDirectImageComparison`
-  (`StacksFrontier/CategoryTheory/Sites/Cohomology/ChangeOfTopology/HigherDirectImages.lean`),
-  defined as `DCAG.Cohomology.RightDerivedEdge.edge` followed by
-  `DCAG.Cohomology.RightDerivedCoEdge.secondEdge`: both factors now have their indexed
-  description, which is what input (iii) of the first assertion of [Stacks, Tag 0EZF] was
-  blocked on. Input (iii) itself — that `derivedComparisonBaseChange` induces that composite on
-  cohomology sheaves in degrees at most `n` — is still to be assembled, as recorded in the tag
-  string of
-  `DCAG.ComparingTopologies.CohomologyComparison.vanishingCondition_of_singleCoveringDescent`
-  in the file `VanishingConditionAllDegrees.lean` of the directory
-  `library/Preliminaries/CohomologyOnSites/ChangeOfTopology/`.
-  The universe constraint is the one `edge_comp_rightDerivedIso` carries: `HasDerivedCategory.{w}`
-  for both source categories.
-* Universality of the `ℕ`-indexed `δ`-functor (the second half of [Stacks, Tag 05TE]) is not
-  transported; only part (1), the long exact sequence, is.
-* No stacks attribute is attached anywhere in this file: this is general homological
-  algebra, and the nearby tags belong to other chapters.
+* [Stacks Project, Tag 010Q](https://stacks.math.columbia.edu/tag/010Q)
+* [Stacks Project, Tag 0150](https://stacks.math.columbia.edu/tag/0150)
+* [Stacks Project, Tag 05TE](https://stacks.math.columbia.edu/tag/05TE)
 -/
 
 @[expose] public section
@@ -558,11 +470,7 @@ attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDeriv
 omit [EnoughInjectives C] in
 /-- Right acyclicity read off Mathlib's `ℕ`-indexed right derived functors. For a left exact
 functor, an object is right acyclic exactly when all its higher right derived functors vanish
-there: [Stacks, Tag 015C] part (2), read through `isZero_rightDerived_obj_iff`.
-
-It lives here, with the comparison of the two indexings that its proof goes through, because the
-two modules named above both need it, neither of which imports the other while both already
-import this one. -/
+there ([Stacks, Tag 015C]). -/
 lemma rightAcyclic_iff_forall_nat [EnoughInjectives C] [PreservesFiniteLimits F] (A : C) :
     F.rightAcyclic A ↔ ∀ n : ℕ, 0 < n → IsZero ((F.rightDerived n).obj A) := by
   rw [(F.rightAcyclic_iff_isIso_and_isZero_rightDerivedPlus A).2 inferInstance]
@@ -575,9 +483,8 @@ end Acyclic
 
 section DerivedDelta
 
-/-- The `δ`-functor structure on `A ↦ RF(A[0]) : 𝒜 ⥤ D⁺(ℬ)` ([Stacks, Tag 0151] part (1)
-applied to `singleDeltaFunctorStructure` and the exact functor `RF`). This is the input that
-[Stacks, Tag 05TE] quantifies over. -/
+/-- The `δ`-functor structure on `A ↦ RF(A[0]) : 𝒜 ⥤ D⁺(ℬ)`, the image of
+`singleDeltaFunctorStructure` under the exact functor `RF` ([Stacks, Tag 0151]). -/
 noncomputable def derivedDeltaFunctorStructure :
     Functor.DeltaFunctorStructure C (DerivedCategory.Plus D)
       (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus) :=
@@ -600,10 +507,9 @@ variable (h : Functor.DeltaFunctorStructure C (DerivedCategory.Plus D)
         ((DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus).map S.g)
         (h.δ hS)) i (i + 1) rfl)
 
-/-- The `ℤ`-indexed higher right derived functors as a cohomological `δ`-functor. This is
-part (1) of [Stacks, Tag 05TE] as proved in
-`CategoryTheory.Functor.rightDerivedPlus_isDeltaFunctor_and_isUniversal`, packaged in the
-`CategoryTheory.DeltaFunctor` structure of [Stacks, Tag 010Q]. -/
+/-- The `ℤ`-indexed higher right derived functors in the degrees `n ≥ 0` as a cohomological
+`δ`-functor, a `CategoryTheory.DeltaFunctor` ([Stacks, Tag 05TE]), by
+`CategoryTheory.Functor.rightDerivedPlus_isDeltaFunctor_and_isUniversal`. -/
 noncomputable def rightDerivedPlusDeltaFunctor : CategoryTheory.DeltaFunctor C D :=
   let H := (Functor.rightDerivedPlus_isDeltaFunctor_and_isUniversal F h δ hδ).1
   { functor := fun n ↦ F.rightDerivedPlus n

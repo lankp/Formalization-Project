@@ -49,23 +49,21 @@ public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
 # Base change of relative perfectness
 
 Let `f : X ⟶ S` be flat and locally of finite presentation, `g : S' ⟶ S` arbitrary and
-`g' : S' ×_S X ⟶ X` the projection. By [Stacks, Tag 0DI5] the derived pullback along `g'` of an
-`S`-perfect object is `S'`-perfect. This file proves the lemmas on Tor amplitude for it: Tor
+`g' : S' ×_S X ⟶ X` the projection. The derived pullback along `g'` of an `S`-perfect object is
+`S'`-perfect ([Stacks, Tag 0DI5]). This file proves the lemmas on Tor amplitude for it: Tor
 amplitude of an object of `D(𝒪)` is that of its stalks ([Stacks, Tag 09U9]), and over a ring it does
 not depend on the universe of the modules.
 
 ## Main results
 
-* `DCAG.TorAmplitude.hasTorAmplitudeIn_canonicalDerivedTensorProduct_iff`: Tor amplitude
-  at the canonical derived tensor product of [Stacks, Tag 0BYI], read through
+* `DCAG.TorAmplitude.hasTorAmplitudeIn_canonicalDerivedTensorProduct_iff`: Tor amplitude at the
+  canonical derived tensor product of `D(R)`, read through
   `CategoryTheory.DerivedCategory.HasTorAmplitudeIn`, is
   `DCAG.TorAmplitude.HasTorAmplitudeCanonical`.
 * `DCAG.TorAmplitude.hasTorAmplitudeCanonical_iff_lift`: Tor amplitude over a ring is
   unchanged by lifting the module universe.
-* `DCAG.SheafOfModules.DerivedTensorStalk.hasTorAmplitudeCanonical_forall_stalk_iff`:
-  [Stacks, Tag 09U9] in the ring-level
-  vocabulary — Tor amplitude of an object of `D(𝒪)` for the derived tensor product of
-  [Stacks, Tag 06YU] is the canonical Tor amplitude of each of its stalks over the stalk ring.
+* `DCAG.SheafOfModules.DerivedTensorStalk.hasTorAmplitudeCanonical_forall_stalk_iff`: Tor amplitude
+  of an object of `D(𝒪)` is the canonical Tor amplitude of each of its stalks over the stalk ring.
 
 ## References
 
@@ -94,9 +92,9 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace DCAG.TorAmplitude
 
-/-- Tor amplitude at the canonical derived tensor product, in the two vocabularies. The
-predicate `CategoryTheory.DerivedCategory.HasTorAmplitudeIn` applied to the derived tensor
-product of [Stacks, Tag 0BYI] is `DCAG.TorAmplitude.HasTorAmplitudeCanonical`. -/
+/-- Tor amplitude at the canonical derived tensor product, in the two vocabularies. The predicate
+`CategoryTheory.DerivedCategory.HasTorAmplitudeIn` applied to the canonical derived tensor product
+of `D(R)` is `DCAG.TorAmplitude.HasTorAmplitudeCanonical`. -/
 public theorem hasTorAmplitudeIn_canonicalDerivedTensorProduct_iff (R : Type u) [CommRing R]
     (K : DerivedCategory (ModuleCat.{u} R)) (a b : ℤ) :
     CategoryTheory.DerivedCategory.HasTorAmplitudeIn
@@ -133,8 +131,8 @@ open DCAG.TorAmplitude
 variable {X : TopCat.{u}}
   (R : CategoryTheory.Sheaf.{u, u, u, u + 1} (Opens.grothendieckTopology X) CommRingCat.{u})
 
-/-- [Stacks, Tag 09U9] in the ring-level vocabulary. An object of `D(𝒪)` has Tor amplitude in
-`[a, b]` for the derived tensor product of [Stacks, Tag 06YU] exactly when each of its stalks has
+/-- **Tor amplitude is tested on stalks** ([Stacks, Tag 09U9]). An object of `D(𝒪)` has Tor
+amplitude in `[a, b]` for the canonical derived tensor product exactly when each of its stalks has
 canonical Tor amplitude in `[a, b]` over the stalk ring. -/
 public theorem hasTorAmplitudeCanonical_forall_stalk_iff
     (E : DerivedCategory (DCAG.DerivedTensor.RingedSite.Modules R)) (a b : ℤ) :

@@ -45,7 +45,7 @@ namespace AlgebraicGeometry
 attribute [local instance] twistedSheaf_isCoherent isCoherent_pushforward_of_isClosedImmersion
   DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent
 
-/-! ### Tag 0BES -/
+/-! ### The intersection number as a sum over the components -/
 
 /-- The support of `i_*𝒪_Z`, for `i : Z ⟶ X` a closed subscheme of dimension `d`, has dimension
 `d`. -/

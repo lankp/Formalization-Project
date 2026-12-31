@@ -16,7 +16,9 @@ For the diagonal `Δ` of `f : Y ⟶ S'`, the comparison `Φ_{RΔ_*𝒪}(A) ⟶ A
 formula for `Δ` and the identifications of `Rp₂_*RΔ_*` and `LΔ^*Lp₁^*` with the identity, is the map
 `diagCounit`: the counit of `Lp₂^* ⊣ Rp₂_*`, restricted to the diagonal, followed by the counit of
 `LΔ^* ⊣ RΔ_*`. So the isomorphism `diagCompositeIso` is the one determined by the four equations of
-`IsDiagCompositeIso`, in terms of which Example-Claim C.4 and Remark C.5 of [GL26] are stated.
+`IsDiagCompositeIso`.  With it one compares the unit and the counit of an adjunction between
+integral transforms with 2-morphisms induced by morphisms of kernels: they need not be induced
+([GL26, Example-Claim C.4 and Remark C.5]).
 
 ## Main results
 

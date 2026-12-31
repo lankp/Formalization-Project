@@ -129,8 +129,8 @@ noncomputable def homologyUnitAppSingleAt (i : ℤ) :
   Functor.whiskerLeft (HomotopyCategory.Plus.singleFunctor C i)
     (Functor.whiskerRight F.rightDerivedFunctorPlusUnith (Plus.homologyFunctor D i))
 
-/-- The unit of `RF` at `A[i]` is an isomorphism on `H ⁱ` if `F` is left exact. The case `i = 0` is
-part of [Stacks, Tag 05TD, (3)]. -/
+/-- The unit of `RF` at `A[i]` is an isomorphism on `H ⁱ` if `F` is left exact. For `i = 0` this
+says that `F(A) ⟶ R⁰F(A)` is an isomorphism ([Stacks, Tag 05TD]). -/
 lemma isIso_homologyFunctor_map_rightDerivedFunctorPlusUnit_app_single
     [PreservesFiniteLimits F] (i : ℤ) (X : C) :
     IsIso ((Plus.homologyFunctor D i).map (F.rightDerivedFunctorPlusUnith.app
@@ -158,8 +158,8 @@ lemma isIso_homologyUnitAppSingleAt [PreservesFiniteLimits F] (i : ℤ) :
     isIso_homologyFunctor_map_rightDerivedFunctorPlusUnit_app_single F i X
   NatIso.isIso_of_isIso_app _
 
-/-- For a left exact `F`, the canonical isomorphism `F ≅ H ⁱ(RF((-)[i]))`. The case `i = 0` is part
-of [Stacks, Tag 05TD, (3)]. -/
+/-- For a left exact `F`, the canonical isomorphism `F ≅ H ⁱ(RF((-)[i]))` ([Stacks, Tag 05TD] for
+`i = 0`). -/
 noncomputable def isoRightDerivedPlusSingle [PreservesFiniteLimits F] (i : ℤ) :
     F ≅ Plus.singleFunctor C i ⋙ F.rightDerivedFunctorPlus ⋙ Plus.homologyFunctor D i :=
   haveI := isIso_homologyUnitAppSingleAt F i
@@ -170,7 +170,7 @@ noncomputable def isoRightDerivedPlusSingle [PreservesFiniteLimits F] (i : ℤ) 
     (Functor.isoWhiskerRight (singleFunctorPlusIsoCompQh i)
       (F.rightDerivedFunctorPlus ⋙ Plus.homologyFunctor D i)).symm
 
-/-- For a left exact `F`, the canonical isomorphism `F ≅ R ⁰ F` of [Stacks, Tag 05TD, (3)]. -/
+/-- For a left exact `F`, the canonical isomorphism `F ≅ R ⁰ F` ([Stacks, Tag 05TD]). -/
 private noncomputable def isoRightDerivedPlusZero [PreservesFiniteLimits F] :
     F ≅ F.rightDerivedPlus 0 :=
   F.isoRightDerivedPlusSingle 0
@@ -306,7 +306,7 @@ variable {A : Type*} [Category* A] [Preadditive A] [HasZeroObject A]
   (K : CochainComplex A ℤ) (n : ℤ)
 
 /-- The short exact sequence `0 ⟶ σ_{≥ n + 1}K ⟶ K ⟶ σ_{≤ n}K ⟶ 0` of stupid truncations of a
-cochain complex. See [Stacks, Tag 0118]. -/
+cochain complex. -/
 noncomputable def stupidTruncShortComplex : ShortComplex (CochainComplex A ℤ) :=
   ShortComplex.mk (ιStupidTrunc K (embeddingUpIntGE (n + 1)))
     (πStupidTrunc K (embeddingUpIntLE n)) (by
@@ -763,7 +763,7 @@ private lemma isTriangulated_totalRightDerived :
     ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
       DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso C))
 
-/-- If `Y` is `≥ a`, then so is `RF(Y)`. See [Stacks, Tag 05TC, (1)]. -/
+/-- If `Y` is `≥ a`, then so is `RF(Y)` ([Stacks, Tag 05TC]). -/
 lemma isGE_rightDerivedFunctorPlus_obj (Y : DerivedCategory.Plus C) (a : ℤ) [Y.IsGE a] :
     (F.rightDerivedFunctorPlus.obj Y).IsGE a := by
   obtain ⟨L, hL, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso Y a

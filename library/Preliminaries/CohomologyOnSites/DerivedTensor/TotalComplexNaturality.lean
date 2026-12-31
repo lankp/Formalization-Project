@@ -13,17 +13,17 @@ public import Preliminaries.CohomologyOnSites.TensorComplex.TotalComplexComparis
 /-!
 # The one-sided K-flat comparison, in the total-complex spelling, is natural in both variables
 
-Let `X` be a ringed site and let `A` be a K-flat complex of `O`-modules. The one-sided
-comparison of Stacks 06YU identifies `Q A ⊗^L_O Q B` with the class of the tensor-product
+Let `X` be a ringed site and let `A` be a K-flat complex of `O`-modules. The comparison of the
+derived tensor product identifies `Q A ⊗^L_O Q B` with the class of the tensor-product
 complex of `A` and `B` for an *arbitrary* `B`, and `tensorTotalIsoTensorComplex` identifies that
 complex with the total complex `Tot(A ⊗_O B)`. This file records the naturality of the composite
 identification in each variable, together with the consequence in each case that tensoring a
 quasi-isomorphism is again a quasi-isomorphism.
 
-In the right variable no K-flatness is required of `B` or `B'`: that is the point of the
-one-sided comparison, and it is what makes those statements applicable to the internal Hom
-complexes that arise in the diagonal morphism of Stacks 0BYS. In the left variable both
-complexes must be K-flat, the comparison existing only there.
+In the right variable no K-flatness is required, so the statements apply to internal Hom complexes,
+as in the morphism `K ⊗^L RSheafHom(M, L) ⟶ RSheafHom(M, K ⊗^L L)`
+(`AlgebraicGeometry.RingedSite.derivedTensorHomDiagonal`). In the left variable both complexes are
+K-flat.
 
 ## Main results
 
@@ -37,18 +37,8 @@ complexes must be K-flat, the comparison existing only there.
 
 ## Implementation notes
 
-The naturality is assembled from two commuting squares: the `comparisonLeft_naturality` field of
-the derived tensor product datum, instantiated at the identity of `A` in its left slot — that
-field is stated for a morphism in each slot at once, so the right-hand naturality is the
-special case `(𝟙 A, g)` — and the naturality of `tensorTotalIsoTensorComplex`.
-
-The statement is right-associated, `α ≫ u₁ ≫ u₂ = v₁ ≫ v₂ ≫ k`, rather than bracketed as a
-square. That is the form in which it is rewritten at the call sites, where the identification
-appears as one leg of a longer composite.
-
-The left-hand naturality is also proved inside the module constructing the diagonal of
-Stacks 0BYS, but privately, so it is not reusable from outside; it is reproved here. The
-right-hand case is not covered there at all.
+The naturality follows from the field `comparisonLeft_naturality` of the derived tensor product and
+from the naturality of `tensorTotalIsoTensorComplex`.
 
 ## References
 

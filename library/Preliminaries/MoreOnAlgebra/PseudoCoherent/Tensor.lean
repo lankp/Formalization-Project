@@ -36,12 +36,12 @@ above `a` and `L` is `m`-pseudo-coherent with no cohomology above `b`, then `K �
 
 ## Main results
 
-* `DCAG.PseudoCoherence.pseudoCoherent_derivedTensorProduct_largeUniverse`: Stacks 0DJE,
-  for the derived tensor product `CochainComplex.DerivedTensor.derivedTensorProduct` of
-  Stacks 064M, with the modules in a universe independent of the ring's.
-* `DCAG.PseudoCoherence.pseudoCoherent_canonicalDerivedTensorProduct`: the equal-universe
-  reading, for the canonical derived tensor bifunctor
-  `CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R` (Stacks 0BYI).
+* `DCAG.PseudoCoherence.pseudoCoherent_derivedTensorProduct_largeUniverse`: the statement for the
+  derived tensor product `CochainComplex.DerivedTensor.derivedTensorProduct`, with the modules in a
+  universe independent of the ring's.
+* `DCAG.PseudoCoherence.pseudoCoherent_canonicalDerivedTensorProduct`: the statement for the derived
+  tensor bifunctor `CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R`, with the modules
+  in the universe of the ring.
 
 ## References
 
@@ -64,7 +64,7 @@ variable {R : Type u} [CommRing R]
 /-! ### Projective representatives -/
 
 /-- An object of `D^{≤ a}(R)` is represented by a complex of projective modules vanishing in
-degrees above `a`: this is Stacks 05T7 for the class of projective modules,
+degrees above `a`, by
 `CochainComplex.DerivedTensor.exists_projective_isStrictlyLE_representative`. -/
 private lemma exists_projective_representative
     (K : DerivedCategory (ModuleCat.{max u v} R)) (a : ℤ) [K.IsLE a] :
@@ -342,7 +342,7 @@ private lemma tensor_map_approximation (cert : KFlatPairComparison derivedTensor
   change IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map S.mor₁)
   exact isIso_of_mono_of_epi _
 
-/-! ### Stacks 0DJE -/
+/-! ### Pseudo-coherence of the derived tensor product -/
 
 /-- The homology vanishes above the bound of the complex. -/
 private theorem homology_Q_isZero_of_lt {K : DerivedCategory (ModuleCat.{max u v} R)} {n a : ℤ}
@@ -421,8 +421,10 @@ private lemma pseudoCoherentFrom_derivedTensor (cert : KFlatPairComparison deriv
       DerivedCategory.TStructure.t.isLE_of_le _ (a + b) (t - 1) (by rw [ht]; lia)
     exact pseudoCoherentFrom_of_isLE _ t
 
-/-- Both halves of Stacks 0DJE for a family certified on pairs of K-flat complexes: the
-quantitative bound and the qualitative statement. -/
+/-- Let `derivedTensor` be computed on pairs of K-flat complexes by their tensor product. If `K` is
+`n`-pseudo-coherent without cohomology above `a` and `L` is `m`-pseudo-coherent without cohomology
+above `b`, then their product is `max (m + a) (n + b)`-pseudo-coherent; if both are pseudo-coherent,
+so is the product. -/
 private lemma pseudoCoherent_tensor_core (cert : KFlatPairComparison derivedTensor)
     [∀ M : DerivedCategory (ModuleCat.{max u v} R), (derivedTensor M).CommShift ℤ]
     [∀ M : DerivedCategory (ModuleCat.{max u v} R), (derivedTensor M).IsTriangulated]
@@ -463,8 +465,8 @@ private lemma kFlatPairComparison_of_bifunctor
   exact ⟨(derivedTensor.flip.mapIso eY).app K ≪≫
     (derivedTensor.flip.obj (DerivedCategory.Q.obj Y)).mapIso eP ≪≫ cert P Y hP hY⟩
 
-/-- A family compared, as in Stacks 064M, with the tensor-total functor of every K-flat
-resolution is certified. -/
+/-- If `K ↦ K ⊗ᴸ M` is computed by the tensor product with any K-flat resolution of `M`, then the
+derived tensor product of two K-flat complexes is their tensor product. -/
 private lemma kFlatPairComparison_of_resolutionComparison
     (hcomp : ∀ (M : DerivedCategory (ModuleCat.{max u v} R))
       (P Y : CochainComplex (ModuleCat.{max u v} R) ℤ) (f : Y ⟶ P), QuasiIso f → Y.KFlat →
@@ -509,8 +511,11 @@ public theorem pseudoCoherent_derivedTensorProduct_largeUniverse
 
 end LargeUniverse
 
-/-- Stacks 0DJE at a module universe equal to the ring's, for the canonical derived tensor
-bifunctor of Stacks 0BYI, `CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R`. -/
+/-- If `K` is `n`-pseudo-coherent without cohomology above `a` and `L` is `m`-pseudo-coherent
+without cohomology above `b`, then `K ⊗ᴸ L` is `max (m + a) (n + b)`-pseudo-coherent; if both are
+pseudo-coherent, so is `K ⊗ᴸ L` ([Stacks, Tag 0DJE]). The derived tensor product is
+`CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R`, and the modules are in the universe
+of the ring. -/
 public theorem pseudoCoherent_canonicalDerivedTensorProduct
     (K L : DerivedCategory (ModuleCat.{u} R)) :
     (∀ n m a b : ℤ,

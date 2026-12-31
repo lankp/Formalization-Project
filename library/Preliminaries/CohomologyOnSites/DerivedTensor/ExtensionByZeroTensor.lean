@@ -29,8 +29,8 @@ in `D(O)`,
 
 `j_!L ⊗^L_O K = j_!(L ⊗^L_{O_U} K|_U)`.
 
-This is Stacks 0GL1. The proof is the one of the source: represent `L` by a complex of
-`O_U`-modules and `K` by a K-flat complex of `O`-modules, and apply Stacks 0E8I termwise.
+To see this, represent `L` by a complex of `O_U`-modules and `K` by a K-flat complex of `O`-modules,
+and use the isomorphism `j_!G ⊗_O F ≅ j_!(G ⊗_{O_U} F|_U)` of modules in each bidegree.
 
 ## Main definitions
 
@@ -42,53 +42,27 @@ This is Stacks 0GL1. The proof is the one of the source: represent `L` by a comp
 
 ## Main results
 
-* `DCAG.DerivedTensor.ExtensionByZero.tensorOfExtensionIso` is **Stacks 0E8I** with the
-  extension by zero in the *left* tensor slot, which is the slot Stacks 0GL1 puts it in.
+* `DCAG.DerivedTensor.ExtensionByZero.tensorOfExtensionIso` is the isomorphism of these bifunctors.
 * `DCAG.DerivedTensor.ExtensionByZero.tensorComplexExtensionIso` is the same identification
   for total tensor complexes, `Tot(j_!P ⊗_O Q) ≅ j_!(Tot(P ⊗_{O_U} Q|_U))`.
-* `DCAG.DerivedTensor.ExtensionByZero.kFlat_restrictionComplex` is **Stacks 0E8K**: the
-  restriction `K|_U` of a K-flat complex `K` of `O`-modules is a K-flat complex of
-  `O_U`-modules.
-* `DCAG.DerivedTensor.ExtensionByZero.derivedTensorOfKFlatModels` is Stacks 0GL1 for objects
-  of the derived categories presented by a K-flat complex on each side.
-* `DCAG.DerivedTensor.ExtensionByZero.derivedTensorExtensionIso` is **Stacks 0GL1**.
+* `DCAG.DerivedTensor.ExtensionByZero.kFlat_restrictionComplex`: the restriction `K|_U` of a K-flat
+  complex `K` of `O`-modules is a K-flat complex of `O_U`-modules.
+* `DCAG.DerivedTensor.ExtensionByZero.derivedTensorOfKFlatModels` is the isomorphism of the derived
+  categories for objects presented by a K-flat complex on each side.
+* `DCAG.DerivedTensor.ExtensionByZero.derivedTensorExtensionIso` is the isomorphism in general.
 
 ## Implementation notes
 
-The library's bifunctorial form of Stacks 0E8I identifies `F ⊗_O j_!G` with `j_!(F|_U ⊗_{O_U} G)`,
-with the module on the big site in the left tensor slot, while Stacks 0GL1 tensors `j_!L` on the
-left. The two are exchanged by the symmetry of the tensor product of sheaves of modules
-(`DCAG.SheafOfModules.Tensor.sheafTensorBraiding`) on each of the two sites, and the exchange
-is made here at the level of *sheaves*, before any total complex is formed, so that no Koszul
-sign ever has to be tracked: `tensorOfExtensionIso` is the braiding on `C`, the flip of that
-isomorphism, and the braiding on `C/U`.
+The isomorphism `F ⊗_O j_!G ≅ j_!(F|_U ⊗_{O_U} G)` of the library has the extension by zero on the
+right. It is moved to the left by the symmetry of the tensor product of sheaves of modules, before
+any total complex is formed, so that no signs occur.
 
-The whole construction is a chain of isomorphisms, so no commuting square has to be proved. Its
-two substantial steps are the passage from sheaves to total complexes, which is
-`HomologicalComplex.mapBifunctorNatIso` followed by
-`HomologicalComplex₂.TotalMap.totalIso` — extension by zero is a left adjoint, so it preserves
-the coproducts the total complex is built from, with no finiteness hypothesis on the
-complexes — and the passage from complexes to the derived categories, which is the right-hand
-K-flat comparison of the derived tensor product on `C` together with the left-hand one on `C/U`.
+`K|_U` is K-flat since, for an acyclic complex `G` of `O_U`-modules, `j_!` of the total complex of
+`G` and `K|_U` is that of `j_!G` and `K`, which is acyclic, and `j_!` reflects exactness.
 
-Stacks 0E8K is the underived statement that `tensorComplexExtensionIso` yields at once, so it is
-proved here rather than alongside the other transport results for restriction. K-flatness of
-`K|_U` quantifies over the acyclic complexes `G` of `O_U`-modules, and extension by zero turns
-each such `G` into an acyclic complex of `O`-modules at which the K-flatness of `K` may be
-used; `tensorComplexExtensionIso` identifies the resulting total complex with `j_!` of the one
-whose acyclicity is wanted, and `j_!` reflects exactness. So no presentation of `K` is needed:
-unlike the colimit presentation used for restriction of K-flat *resolutions*, the argument is
-the source's, and it applies to every K-flat complex.
-
-Three spellings of the sheaf of rings of the localized site occur in the inputs:
-`X.ringSheaf.over U` (extension by zero), `(DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U`
-(restriction) and
-`DCAG.SheafOfModules.Tensor.ringSheaf (X.O.over U)` (the tensor product and the derived tensor
-product). They are definitionally equal, but the last is not reducibly equal to the first two,
-so an instance proved for one spelling is not found for another. Everything here is therefore
-written at the last spelling, the one the derived tensor product uses, and `extension` and
-`restriction` restate the two functors there once and for all; the instances the construction
-needs are then established at those restatements, each in its own declaration.
+The sheaf of rings of the localized site is written as `DCAG.SheafOfModules.Tensor.ringSheaf
+(X.O.over U)`, as in the derived tensor product. `extension` and `restriction` state the two
+functors in this form.
 
 ## References
 
@@ -129,7 +103,7 @@ variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
   [HasDerivedCategory.{d} (Modules R)]
 
 /-- A K-flat complex of `O`-modules representing a given object of `D(O)`: a K-flat resolution
-(Stacks 06YS) of any complex representing it. -/
+([Stacks, Tag 06YS]) of any complex representing it. -/
 def kFlatModel (M : DerivedCategory (Modules R)) : CochainComplex (Modules R) ℤ :=
   (exists_kFlat_quasiIso R (DerivedCategory.Q.objPreimage M)).choose
 
@@ -198,15 +172,14 @@ instance preservesFiniteColimits_restriction : PreservesFiniteColimits (restrict
   inferInstanceAs (PreservesFiniteColimits
     (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U))
 
-/-- Extension by zero is left exact: it is the left-exact half of the exactness of extension
-by zero, Stacks 03DJ. -/
+/-- Extension by zero is left exact; it is in fact exact ([Stacks, Tag 03DJ]). -/
 instance preservesFiniteLimits_extension : PreservesFiniteLimits (extension X U) :=
   letI := DCAG.Sites.ExtensionByZero.sheafRestrictionIsRightAdjoint X.J
     (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U
   inferInstanceAs (PreservesFiniteLimits (SheafOfModules.pullback.{u} (F := Over.forget U)
     (𝟙 ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U))))
 
-/-! ### Stacks 0E8I with the extension by zero in the left tensor slot -/
+/-! ### Extension by zero and the tensor product of modules -/
 
 /-- `G ↦ (F ↦ j_!G ⊗_O F)`: extension by zero from `C/U`, followed by tensoring on the left
 with it. -/
@@ -220,10 +193,9 @@ abbrev extensionOfTensor : Modules (X.O.over U) ⥤ Modules X.O ⥤ Modules X.O 
     (Functor.whiskeringLeft _ _ _).obj (restriction X U) ⋙
       (Functor.whiskeringRight _ _ _).obj (extension X U)
 
-/-- **Stacks 0E8I** with the extension by zero in the left tensor slot:
-`j_!G ⊗_O F ≅ j_!(G ⊗_{O_U} F|_U)`, naturally in `G` and in `F`. It is the symmetry of `⊗_O`,
-the bifunctorial form of Stacks 0E8I read in the other variable order, and the symmetry of
-`⊗_{O_U}`. -/
+/-- **Extension by zero and the tensor product of modules** ([Stacks, Tag 0E8I]):
+`j_!G ⊗_O F ≅ j_!(G ⊗_{O_U} F|_U)`, naturally in `G` and in `F`. It is composed of the symmetry of
+`⊗_O`, the isomorphism `F ⊗_O j_!G ≅ j_!(F|_U ⊗_{O_U} G)` and the symmetry of `⊗_{O_U}`. -/
 def tensorOfExtensionIso : tensorOfExtension X U ≅ extensionOfTensor X U :=
   Functor.isoWhiskerLeft (extensionByZeroFunctor X U) (sheafTensorBraiding X.O) ≪≫
     (flipFunctor _ _ _).mapIso (extensionTensorBifunctorIso X U) ≪≫
@@ -260,9 +232,9 @@ abbrev extensionComplex := (extension X U).mapHomologicalComplex (ComplexShape.u
 /-- Restriction to `C/U` on cochain complexes of `O`-modules. -/
 abbrev restrictionComplex := (restriction X U).mapHomologicalComplex (ComplexShape.up ℤ)
 
-/-- **Stacks 0E8I for total tensor complexes:** `Tot(j_!P ⊗_O Q) ≅ j_!(Tot(P ⊗_{O_U} Q|_U))`.
-The two bicomplexes are identified termwise by Stacks 0E8I, and extension by zero commutes with
-the coproducts forming the total complex because it is a left adjoint. -/
+/-- **Extension by zero and total tensor complexes:** `Tot(j_!P ⊗_O Q) ≅ j_!(Tot(P ⊗_{O_U} Q|_U))`.
+The two bicomplexes are identified termwise by `tensorOfExtensionIso`, and extension by zero
+commutes with the coproducts forming the total complex because it is a left adjoint. -/
 def tensorComplexExtensionIso (P : CochainComplex (Modules (X.O.over U)) ℤ)
     (Q : CochainComplex (Modules X.O) ℤ) :
     ((tensorComplex X.O).obj ((extensionComplex X U).obj P)).obj Q ≅
@@ -275,14 +247,14 @@ def tensorComplexExtensionIso (P : CochainComplex (Modules (X.O.over U)) ℤ)
 
 /-! ### K-flatness of the restriction -/
 
-/-- **Stacks Project, Tag 0E8K.** Let `(C, O)` be a ringed site and let `U` be an object of
-`C`. If `K` is a K-flat complex of `O`-modules, then `K|_U` is a K-flat complex of
+/-- **The restriction of a K-flat complex is K-flat.** Let `(C, O)` be a ringed site and let `U` be
+an object of `C`. If `K` is a K-flat complex of `O`-modules, then `K|_U` is a K-flat complex of
 `O_U`-modules.
 
-Let `G` be an acyclic complex of `O_U`-modules. Extension by zero is exact (Stacks 03DJ), so
-`j_!G` is acyclic, and the K-flatness of `K` then makes `Tot(j_!G ⊗_O K)` acyclic. That
-complex is `j_!(Tot(G ⊗_{O_U} K|_U))` by `tensorComplexExtensionIso`, and extension by zero
-reflects exactness (Stacks 0E8G), so `Tot(G ⊗_{O_U} K|_U)` is acyclic as well. -/
+Let `G` be an acyclic complex of `O_U`-modules. Extension by zero is exact, so `j_!G` is acyclic,
+and the K-flatness of `K` then makes `Tot(j_!G ⊗_O K)` acyclic. That complex is
+`j_!(Tot(G ⊗_{O_U} K|_U))` by `tensorComplexExtensionIso`, and extension by zero reflects exactness,
+so `Tot(G ⊗_{O_U} K|_U)` is acyclic as well. -/
 @[stacks 0E8K]
 theorem kFlat_restrictionComplex (Q : CochainComplex (Modules X.O) ℤ)
     (hQ : DCAG.SheafOfModules.KFlat X.O Q) :
@@ -303,16 +275,17 @@ theorem kFlat_restrictionComplex (Q : CochainComplex (Modules X.O) ℤ)
 variable [HasDerivedCategory.{d} (Modules X.O)]
   [HasDerivedCategory.{d} (Modules (X.O.over U))]
 
-/-- The canonical derived tensor product of `O`-modules (Stacks 06YU). -/
+/-- The canonical derived tensor product of `O`-modules ([Stacks, Tag 06YU]). -/
 abbrev baseDerivedTensor := RingedSite.canonicalDerivedTensorProduct X.O
 
-/-- The canonical derived tensor product of `O_U`-modules (Stacks 06YU). -/
+/-- The canonical derived tensor product of `O_U`-modules. -/
 abbrev sliceDerivedTensor := RingedSite.canonicalDerivedTensorProduct (X.O.over U)
 
-/-- **Stacks 0GL1 on K-flat complexes:** for `P` a K-flat complex of `O_U`-modules and `Q` a
-K-flat complex of `O`-modules, `j_!P ⊗^L_O Q = j_!(P ⊗^L_{O_U} Q|_U)`. A K-flat right factor
-computes the derived tensor product on `C`, a K-flat left factor computes it on `C/U`, and the
-two ordinary total complexes are identified by `tensorComplexExtensionIso`. -/
+/-- **Extension by zero and the derived tensor product of K-flat complexes:** for `P` a K-flat
+complex of `O_U`-modules and `Q` a K-flat complex of `O`-modules,
+`j_!P ⊗^L_O Q = j_!(P ⊗^L_{O_U} Q|_U)`. A K-flat right factor computes the derived tensor product on
+`C`, a K-flat left factor computes it on `C/U`, and the two ordinary total complexes are identified
+by `tensorComplexExtensionIso`. -/
 def derivedTensorOfKFlat (P : CochainComplex (Modules (X.O.over U)) ℤ)
     (Q : CochainComplex (Modules X.O) ℤ)
     (hP : DCAG.SheafOfModules.KFlat (X.O.over U) P)
@@ -330,8 +303,9 @@ def derivedTensorOfKFlat (P : CochainComplex (Modules (X.O.over U)) ℤ)
     (extension X U).mapDerivedCategory.mapIso
       ((sliceDerivedTensor X U).comparisonLeft P ((restrictionComplex X U).obj Q) hP).symm
 
-/-- **Stacks 0GL1** for objects of the two derived categories presented by a K-flat complex on
-each side: `derivedTensorOfKFlat` transported along the two presenting isomorphisms. -/
+/-- The isomorphism `j_!L ⊗^L_O K = j_!(L ⊗^L_{O_U} K|_U)` for objects `L` and `K` that are
+represented by K-flat complexes: `derivedTensorOfKFlat` transported along the two representations.
+-/
 def derivedTensorOfKFlatModels
     (P : CochainComplex (Modules (X.O.over U)) ℤ) (Q : CochainComplex (Modules X.O) ℤ)
     (hP : DCAG.SheafOfModules.KFlat (X.O.over U) P)
@@ -355,8 +329,9 @@ def derivedTensorOfKFlatModels
         ((sliceDerivedTensor X U).tensor.mapIso eL).app
           ((restriction X U).mapDerivedCategory.obj K))
 
-/-- **Stacks 0GL1.** Let `(C, O)` be a ringed site, `U` an object of `C` and `j_!` extension by
-zero from the localized site `C/U`. For `L` in `D(O_U)` and `K` in `D(O)`,
+/-- **Extension by zero and the derived tensor product.** Let `(C, O)` be a ringed site, `U` an
+object of `C` and `j_!` extension by zero from the localized site `C/U`. For `L` in `D(O_U)` and `K`
+in `D(O)`,
 
 `j_!L ⊗^L_O K = j_!(L ⊗^L_{O_U} K|_U)`. -/
 @[stacks 0GL1]

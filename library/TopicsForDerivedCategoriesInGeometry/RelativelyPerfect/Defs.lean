@@ -12,11 +12,10 @@ public import Preliminaries.Tags.Attribute
 /-!
 # The definitions of relatively perfect and quasi-perfect objects
 
-The vocabulary of the results of [GL26] stated in `preprints/` from this subject: objects perfect
-and quasi-perfect relative to a morphism of algebraic spaces, quasi-perfect morphisms, and kernels
-relatively perfect over a factor.  It holds definitions only; their API is in
-`library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/`, whose file `Basic.lean` imports
-this one.
+The notions of [GL26, Sections 4 and 5]: objects perfect and quasi-perfect relative to a morphism of
+algebraic spaces, quasi-perfect morphisms, and kernels relatively perfect over a factor.  It holds
+definitions only; their API is in `library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/`,
+whose file `Basic.lean` imports this one.
 
 ## Main definitions
 
@@ -27,8 +26,8 @@ this one.
 * `DCAG.RelativelyPerfect.IsRelPerfOverFst`,
   `DCAG.RelativelyPerfect.IsRelPerfOverSnd`: kernels on `Y₁ ×_{S'} Y₂` relatively perfect
   over `Y₁`, and over `Y₂`.
-* `DCAG.RelativelyPerfect.HasGlobalFiniteTorDimension f`: `f` has finite tor-dimension, in
-  GL26's global sense.
+* `DCAG.RelativelyPerfect.HasGlobalFiniteTorDimension f`: `f` has finite tor-dimension: there is one
+  interval of degrees outside which `Lf^*M` has no cohomology, for all quasi-coherent modules `M`.
 
 ## References
 

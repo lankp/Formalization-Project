@@ -15,15 +15,12 @@ public import Preliminaries.SheavesOfModules.PullbackTensorIso.Basic
 public import Preliminaries.SheavesOnSpaces.Category.ModuleCat.Sheaf.PullbackStalkColimit
 
 /-!
-# The stalk of a tensor product of sheaves of modules on a scheme
+# The stalk of a pulled back sheaf of modules, on germs
 
-For sheaves of modules `M`, `N` on a scheme `X` and a point `x`, the stalk of `M ⊗_{𝒪_X} N` at `x`
-is `M_x ⊗_{𝒪_{X,x}} N_x` [Stacks, Tag 01CB], naturally in both variables; the stalk of a pullback
-`f^*N` at `x` is `𝒪_{X,x} ⊗_{𝒪_{Y,f(x)}} N_{f(x)}`, computed on germs.
-
-## References
-
-* [Stacks Project, Tag 01CB](https://stacks.math.columbia.edu/tag/01CB)
+Let `f : X ⟶ Y` be a morphism of schemes, `N` a sheaf of modules on `Y` and `x` a point of `X`. The
+isomorphism `𝒪_{X,x} ⊗ N_{f x} ≅ (f^*N)_x` sends `1 ⊗ a_{f x}` to the germ of the image of the
+section `a` of `N` under the unit `N ⟶ f_* f^*N`. The stalk of a tensor product is
+`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso`.
 -/
 
 @[expose] public noncomputable section
@@ -62,7 +59,8 @@ open AlgebraicGeometry DCAG.SheafOfModules.TensorStalkRingedSpace
 
 variable {X : Scheme.{u}} (x : X)
 
-/-- The module structure of [Stacks, Tag 01CB] on the stalk of a sheaf of modules on a scheme. -/
+/-- The structure of a module over `𝒪_{X,x}` on the stalk at `x` of a sheaf of modules on a scheme.
+-/
 noncomputable local instance stalkModuleScheme (M : X.Modules) :
     Module (X.presheaf.stalk x) (grpStalk X.toRingedSpace M.val x) :=
   stalkModule X.toRingedSpace M.val x

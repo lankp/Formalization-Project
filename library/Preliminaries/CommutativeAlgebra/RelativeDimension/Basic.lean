@@ -194,8 +194,7 @@ private lemma Algebra.relativeDimensionAt_eq_topologicalKrullDimAt_fiber {R S : 
   rfl
 
 /-- If the base has a prime and every fibre of `Spec(S) → Spec(R)` has dimension `d`, then the
-relative dimension of `S` over `R` is `d`. The converse fails, by
-`Algebra.not_forall_relativeDimension_eq_topologicalKrullDim_fiber`. -/
+relative dimension of `S` over `R` is `d`. -/
 theorem Algebra.relativeDimension_eq_of_forall_topologicalKrullDim_fiber {R S : Type*}
     [CommRing R] [CommRing S] [Algebra R S] [Nonempty (PrimeSpectrum R)] (d : WithBot ℕ∞)
     (h : ∀ p : PrimeSpectrum R,

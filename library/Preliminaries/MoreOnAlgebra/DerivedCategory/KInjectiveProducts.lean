@@ -32,8 +32,7 @@ site.
 
 ## Implementation notes
 
-`DCAG.DerivedProducts.hasProductsOfShape_derivedCategory` has the same conclusion for exact
-products. That the product of K-injective complexes is one in the derived category is a private
+That the product of K-injective complexes is one in the derived category is a private
 lemma of `Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits`, which is used by
 `import all`.
 

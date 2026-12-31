@@ -17,16 +17,16 @@ For a morphism of schemes `f : X ⟶ Y` and a point `x` of `X`, the comparison m
 `(f_*M)_{f x} ⟶ M_x`,  `germ_{f x} s ↦ germ_x s`,
 
 is underlyingly `TopCat.Presheaf.stalkPushforward` of the presheaves of abelian groups, and it is
-constructed twice in the library, over two different spellings of the stalk ring:
+constructed twice in the library, over two different forms of the stalk ring:
+
+* `DCAG.ClosedImmersion.stalkPushforwardModuleMap`, over the stalk of the sheaf of rings
+  `X.ringCatSheaf`;
 
 * `DCAG.ModuleSkyscraper.pushStalkMap`, over the **local ring** `𝒪_{X,x}`, as a morphism of
   functors `f_* ⋙ (−)_{f x} ⟶ (−)_x ⋙ restrictScalars (f^♯_x)`.  It is the mate of the stalk
-  formula of Tag 0098 under `f^* ⊣ f_*`, so it is the spelling in which the comparison is tied to
-  the pullback-pushforward adjunction — `DCAG.ModuleSkyscraper.pushStalkMap_germ` identifies it
-  as the germ map.
+  formula `(f^*N)_x ≅ N_{f x} ⊗ 𝒪_{X,x}` ([Stacks, Tag 0098]) under `f^* ⊣ f_*`.
 
-No lemma related the two, so the counit compatibility and the invertibility could not be used in a
-single chain.  This file identifies them.
+This file identifies the two.
 
 ## Main definitions
 
@@ -42,34 +42,13 @@ single chain.  This file identifies them.
 
 ## Implementation notes
 
-*The proof is stalk extensionality on germs.*  A morphism out of a stalk is determined by its
-values on germs, because every element of a stalk is a germ
-(`TopCat.Presheaf.exists_germ_eq`).  Both maps have a germ formula, and the two formulas say the
-same thing, so one `obtain` and the two formulas close the identification.  Nothing about either
-construction is unfolded: the mate construction behind `pushStalkMap` is reached only through
-`DCAG.ModuleSkyscraper.pushStalkMap_germ`.
+A morphism out of a stalk is determined by its values on germs, because every element of a stalk is
+a germ (`TopCat.Presheaf.exists_germ_eq`), and the germ formulas of the two maps agree.
 
-*Why the three comparison isomorphisms cost nothing.*  `restrictScalarsStalkObjIso` is the
-identity on underlying abelian groups, and both halves of `restrictScalarsStalkMapSquareIso` are
-`ModuleCat.restrictScalarsComp'`, whose components are also the identity on carriers.  So the
-composite defining `restrictScalarsStalkPushforwardMap`, applied to an element, *is*
-`stalkPushforwardModuleMap` applied to it, and the germ formula of the latter applies to the
-former with no transport.  The same accounts for `restrictScalarsStalkPushforwardIso_hom` holding
-by `rfl`.
-
-*Why invertibility is phrased through `IsIso` of the components.*  The two categories
-`X.Modules` and `SheafOfModules X.ringCatSheaf` carry instance paths that are definitionally but
-not reducibly equal, so a statement about a *component of a composite of morphisms of functors* is
-not rewritable by a consumer.  `CategoryTheory.NatIso.isIso_of_isIso_app` turns the pointwise
-statement into invertibility of the morphism of functors without any whiskering appearing in a
-statement, and `pushStalkFunctorIso` then names the isomorphism so that a consumer whiskers it
-rather than reassociating it.
-
-*What this does not do.*  It is the underived identification.  Carrying it to the derived
-categories — comparing
-`AlgebraicGeometry.derivedStalkDerivedPushforwardIsoOfSchemesLocalRing` with the derived image of
-`pushStalkFunctorIso` — is a further step, and nothing here is tagged: Tag 0E23 asserts that a
-base change comparison map is an isomorphism, and this is one input to that.
+`restrictScalarsStalkObjIso` is the identity on underlying abelian groups, and both halves of
+`restrictScalarsStalkMapSquareIso` are `ModuleCat.restrictScalarsComp'`, whose components are also
+the identity on carriers.  So `restrictScalarsStalkPushforwardMap` and `stalkPushforwardModuleMap`
+have the same value on an element, and the germ formula of the latter applies to the former.
 
 ## References
 
@@ -119,9 +98,9 @@ def restrictScalarsStalkPushforwardMap (M : X.Modules) :
 
 /-! ### The identification -/
 
-/-- **The two spellings of the germ map agree.**  The mate of the stalk formula of Tag 0098 under
-`f^* ⊣ f_*`, taken over the local ring `𝒪_{X,x}`, is the `RingCat`-stalk comparison map read over
-the local rings.
+/-- **The two spellings of the germ map agree.** The mate of the stalk formula
+`(f^*N)_x ≅ N_{f x} ⊗ 𝒪_{X,x}` under `f^* ⊣ f_*`, taken over the local ring `𝒪_{X,x}`, is the
+`RingCat`-stalk comparison map read over the local rings.
 
 A morphism out of a stalk is determined by its values on germs, every element of a stalk is a
 germ by `TopCat.Presheaf.exists_germ_eq`, and on a germ the two maps agree by their two germ

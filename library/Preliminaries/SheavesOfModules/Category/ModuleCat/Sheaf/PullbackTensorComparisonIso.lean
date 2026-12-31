@@ -150,7 +150,7 @@ lemma comparison_pullbackUnit_unit_tmul (U : (Opens Y.carrier)ᵒᵖ) (a : A.val
 
 end Sections
 
-/-! ### The stalk of a pullback, at the Tag 01CB module structure -/
+/-! ### The stalk of a pullback -/
 
 section PullbackStalk
 

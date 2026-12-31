@@ -137,7 +137,7 @@ variable [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent]
 /-- The canonical morphism $\mathcal{M}_m \to \pi_*(\mathcal{M}(m))^{\sim}$, for a graded module
 $\mathcal{M}$ with quasi-coherent pieces and the projection $\pi$ of the relative Proj: the
 transpose of the component $\pi^*\mathcal{M}_m \to (\mathcal{M}(m))^{\sim}$ of degree $m$ of the
-canonical map of [Stacks, Tag 01O7] (7), `DCAG.RelativeProj.Situation.shiftedDegreeSheafMap`. -/
+canonical map `DCAG.RelativeProj.Situation.shiftedDegreeSheafMap` ([Stacks, Tag 01O7], (7)). -/
 def degreePushforwardHom (m : ℤ) :
     ℳ.piece m ⟶ (Scheme.Modules.pushforward (relativeProjToBase s)).obj
       (moduleSheaf (ℳ.shift m)) :=

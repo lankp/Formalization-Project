@@ -23,23 +23,17 @@ Let `R` be a sheaf of commutative rings on a site `(C, J)`. The tensor product o
 product is symmetric because the tensor product of modules over a commutative ring is. This
 file carries that symmetry through the two constructions that build on it: the tensor
 bifunctor `DCAG.SheafOfModules.Tensor.sheafTensor` is isomorphic to its own flip, and
-  consequently the
-total tensor complex `Tot(K ⊗_R L)` is isomorphic to `Tot(L ⊗_R K)` — with the Koszul sign
-`(-1)^{pq}` on the summand of bidegree `(p, q)`, which is the sign Mathlib's
-`HomologicalComplex.mapBifunctorFlipIso` carries.
+consequently the total tensor complex `Tot(K ⊗_R L)` is isomorphic to `Tot(L ⊗_R K)`, with the
+Koszul sign `(-1)^{pq}` on the summand of bidegree `(p, q)`.
 
-The consequence this is for is that K-flatness is a two-sided condition:
-`DCAG.SheafOfModules.IsKFlat` says that `Tot(F ⊗_R K)` is acyclic for acyclic `F`, with the
-K-flat complex in the *right* tensor slot, and
-`DCAG.SheafOfModules.IsKFlat.acyclic_tensor_left` says that `Tot(K ⊗_R F)` is then acyclic
-too. Every one-sided statement about tensoring with a K-flat complex therefore has its mirror
-image, which is what the two one-sided comparison maps of the derived tensor product need.
+So K-flatness is a two-sided condition: `DCAG.SheafOfModules.IsKFlat` says that `Tot(F ⊗_R K)` is
+acyclic for acyclic `F`, and `DCAG.SheafOfModules.IsKFlat.acyclic_tensor_left` says that
+`Tot(K ⊗_R F)` is then acyclic too.
 
 ## Main definitions
 
-* `PresheafOfModules.tensorBifunctorBraiding`: the sectionwise tensor bifunctor of
-  presheaves of
-  modules is isomorphic to its flip.
+* `DCAG.SheafOfModules.Tensor.presheafTensorBraiding`: the sectionwise tensor bifunctor of
+  presheaves of modules is isomorphic to its flip.
 * `DCAG.SheafOfModules.Tensor.sheafTensorBraiding`: the same for sheaves of modules.
 * `DCAG.SheafOfModules.Tensor.tensorComplexFlipIso`: the Koszul symmetry
   `Tot(K ⊗_R L) ≅ Tot(L ⊗_R K)` of total tensor complexes.
@@ -51,29 +45,14 @@ image, which is what the two one-sided comparison maps of the derived tensor pro
 
 ## Implementation notes
 
-The braiding of presheaves of modules is Mathlib's `PresheafOfModules.symmetricCategory`,
-whose equal-universe tensor agrees with the native `PresheafOfModules.tensorBifunctor`;
-the isomorphism of bifunctors is `BraidedCategory.curriedBraidingNatIso`. Both the monoidal and
-the braided instance have to be re-exhibited at the spelling
-`PresheafOfModules (DCAG.SheafOfModules.Tensor.ringSheaf R).obj` rather than
-`PresheafOfModules (R.obj ⋙ forget₂ CommRingCat RingCat)`, which is what
-`presheafOfModulesMonoidal` and `presheafOfModulesBraided` do; they are the same instances,
-found through the definitional equality of the two spellings of the ring presheaf, and they
-are local instances to avoid installing duplicate global structures.
+The braiding of presheaves of modules is that of Mathlib's
+`PresheafOfModulesOfCommRing.symmetricCategory`. `presheafOfModulesMonoidal` and
+`presheafOfModulesBraided` are Mathlib's instances for the ring presheaf written as
+`(DCAG.SheafOfModules.Tensor.ringSheaf R).obj`.
 
-`sheafTensorBraiding` is then obtained by whiskering, since
-  `DCAG.SheafOfModules.Tensor.sheafTensor` is
-built from `PresheafOfModules.tensorBifunctor` by pre- and post-composition, which commute with
-taking the flip of a bifunctor.
-
-The symmetry of total complexes composes two steps: Mathlib's
-`HomologicalComplex.mapBifunctorFlipIso`, which exchanges the two complexes at the cost of
-replacing the bifunctor by its flip, and `HomologicalComplex.mapBifunctorNatIso`, which
-transports along `sheafTensorBraiding` to get the bifunctor back. The existence of the total
-complex for the flipped bifunctor is Mathlib's
-`HomologicalComplex.hasMapBifunctor_flip_iff`, supplied here as an instance because instance
-search otherwise unfolds `HasMapBifunctor` to a statement about coproducts and does not
-recover it.
+The symmetry of total complexes is Mathlib's `HomologicalComplex.mapBifunctorFlipIso`, which
+exchanges the two complexes and replaces the bifunctor by its flip, followed by the isomorphism
+`sheafTensorBraiding` of the flip with the bifunctor.
 
 ## References
 

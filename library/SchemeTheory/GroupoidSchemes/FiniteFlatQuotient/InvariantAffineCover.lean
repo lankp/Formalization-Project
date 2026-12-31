@@ -57,8 +57,9 @@ def HasAffineOrbit (G : GroupoidScheme S) (x : G.objects.left) : Prop :=
   ∃ W : G.objects.left.Opens, IsAffineOpen W ∧
     ∀ r : G.arrows.left, G.source.left.base r = x → G.target.left.base r ∈ W
 
-/-- The locus of points with affine orbit meets every nonempty closed subset of the object
-scheme.  This is hypothesis (3) of Stacks 07S6. -/
+/-- The locus of points with affine orbit meets every nonempty closed subset of the object scheme.
+It is the condition under which a finite locally free groupoid has a quotient scheme
+([Stacks, Tag 07S6], (3)). -/
 def HasAffineOrbitInEveryClosed (G : GroupoidScheme S) : Prop :=
   ∀ Z : Set G.objects.left, IsClosed Z → Z.Nonempty → ∃ x ∈ Z, HasAffineOrbit G x
 
@@ -68,10 +69,10 @@ theorem hasAffineOrbitInEveryClosed_of_forall {G : GroupoidScheme S}
     (h : ∀ x : G.objects.left, HasAffineOrbit G x) : HasAffineOrbitInEveryClosed G :=
   fun _ _ ⟨x, hx⟩ ↦ ⟨x, hx, h x⟩
 
-/-- **Stacks 07S6, the invariant affine covering.** Let a groupoid scheme have finite locally
-free source and target maps and assume every nonempty closed subset of the object scheme
-contains a point whose orbit lies in an affine open.  Then the object scheme is covered by
-invariant affine opens, one containing each point with affine orbit. -/
+/-- **The covering by invariant affine opens.** Let a groupoid scheme have finite locally free
+source and target maps and assume every nonempty closed subset of the object scheme contains a point
+whose orbit lies in an affine open. Then the object scheme is covered by invariant affine opens, one
+containing each point with affine orbit ([Stacks, Tag 07S6]). -/
 @[sga "1 V 1.8" "partial"]
 theorem exists_invariantAffineOpen_iSup_eq_top (G : GroupoidScheme S)
     [DCAG.Morphisms.IsFiniteLocallyFree G.source.left]

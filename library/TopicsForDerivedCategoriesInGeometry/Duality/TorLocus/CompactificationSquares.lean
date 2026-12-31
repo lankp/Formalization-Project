@@ -44,10 +44,12 @@ a chart of `X` over `X` and over `Z`.
 
 ## Implementation notes
 
-The hypotheses on the squares (1) and (4) are the conclusions of [Nee23, Proposition 6.8] for them
-and for the trivial square of `p'`.  The two factorizations of the base change map of the outer
-rectangle are [Stacks, Tag 0E5E]; the square (3) is treated by [Nee23, Lemma 6.2] and the square (2)
-by [Nee23, Lemma 5.20].
+The hypotheses on the squares (1) and (4) hold when `q'` and `q` are projective over étale
+covers and `p'` and `p` have finite Tor-dimension on `U` (`IsEtaleLocallyProjective.baseChange`).
+The base change map of the outer rectangle is the composite of those of the two squares, in both
+decompositions (AxiomMath's `quasicoherentDerivedRightAdjointBaseChangeMap_vertical`); the square
+(3) is treated by `isIso_pullQc_map_upperTimesBaseChange_app`, as `f' ∘ r` is flat, and the square
+(2) by base change for perfect morphisms.
 
 ## References
 

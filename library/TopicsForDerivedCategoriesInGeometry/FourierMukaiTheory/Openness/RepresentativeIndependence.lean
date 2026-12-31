@@ -18,19 +18,17 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.N
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.DualQuasiPerfect
 
 /-!
-# GL26 Lemma 12.2: full faithfulness at a point does not depend on the representative
+# Full faithfulness at a point does not depend on the representative
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §12.1
-(`sec:loci_rel_perf`), over algebraic spaces.
-
-**Lemma 12.2** (`lem:independence_for_rep_with_ff_or_eq`): in Setup 2.20
-(`setup:fm_cube_pullback`), let `K ∈ D_qc(Y₁ ×_S Y₂)` be pseudocoherent and relatively perfect
-over each `Y_i`.  The condition that `Φ_K` is fully faithful (resp. an equivalence) at some
-`p ∈ |S|` is independent of the representative of `p`.
+Let `f_i : Y_i ⟶ S`, for `i = 1, 2`, be proper flat morphisms to a Noetherian algebraic space and
+`K ∈ D_qc(Y₁ ×_S Y₂)` pseudocoherent and relatively perfect over each `Y_i`.  For a representative
+`t : Spec k ⟶ S` of a point `p ∈ |S|` the *fibre transform* is the integral transform of the base
+change `L(t')^*K` of `K` along `t`.  Whether it is fully faithful (resp. an equivalence) on `D_qc`
+is independent of the representative of `p` ([GL26, Lemma 12.2]).
 
 ## Main results
 
-* `fFOrEquivOn_fibreTransform_iff_of_point_eq`: **Lemma 12.2**.
+* `fFOrEquivOn_fibreTransform_iff_of_point_eq`: the independence.
 * `fullyFaithfulOn_fibreTransform_of_point_eq`: the implication for two representatives and full
   faithfulness, with the relative perfectness asked only of the kernel at the second one.
 * `isRelPerfOverSnd_baseChangeKernel_of_point_eq`: whether `L(t')^*K` is relatively perfect over
@@ -68,7 +66,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### Lemma 12.2 -/
+/-! ### Two representatives of one point -/
 
 section Lemma
 
@@ -76,8 +74,9 @@ variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y�
 
 /-- **Relative perfectness of the fibres of a kernel does not depend on the representative**: for
 representatives `x`, `y` of one point of `|S'|`, if `L(x')^*K` is relatively perfect over
-`Y₂ ×_{S'} Spec k`, then `L(y')^*K` is relatively perfect over `Y₂ ×_{S'} Spec k'`.  Lemma 6.14
-along a common extension `Spec ℓ ⟶ Spec k` and Proposition 6.15 (1) along `Spec ℓ ⟶ Spec k'`. -/
+`Y₂ ×_{S'} Spec k`, then `L(y')^*K` is relatively perfect over `Y₂ ×_{S'} Spec k'`.  The property
+passes to a common extension `Spec ℓ ⟶ Spec k` and descends along the faithfully flat
+`Spec ℓ ⟶ Spec k'` (`isRelPerfOver_of_faithfullyFlat_baseChangeKernel`). -/
 theorem isRelPerfOverSnd_baseChangeKernel_of_point_eq (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K)
     (x y : Representative S') (hxy : x.point = y.point)
@@ -102,8 +101,9 @@ theorem isRelPerfOverSnd_baseChangeKernel_of_point_eq (hf₁ : IsProperHom f₁)
 /-- **Full faithfulness on `D_qc` descends along a faithfully flat quasi-affine morphism**: let
 `f_i : Y_i ⟶ S'` be proper flat, `S'` and `T` Noetherian, `t : T ⟶ S'` quasi-affine, flat and
 surjective, and `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`.  If
-`Φ_{L(t')^*K}` is fully faithful on `D_qc`, so is `Φ_K`: Lemma 10.9 over `T`, Proposition 10.11 (1)
-and Lemma 10.9 over `S'`. -/
+`Φ_{L(t')^*K}` is fully faithful on `D_qc`, so is `Φ_K`.  On `D^b_coh` this is
+`descent_dbCoh_quasiAffine_faithfullyFlat`; over `T` and over `S'`, full faithfulness on `D_qc` and
+on `D^b_coh` is the same (`tfae_fFOrEquivOn_dqc_dbCoh_perf`). -/
 theorem fullyFaithfulOn_dqc_of_faithfullyFlat {T : AlgebraicSpaces B S hS} (t : T ⟶ S')
     (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T) (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
@@ -130,9 +130,10 @@ theorem fullyFaithfulOn_dqc_of_faithfullyFlat {T : AlgebraicSpaces B S hS} (t : 
     hf₁ hf₂ hKq hKpc h1 h2).1.out 1 2).2 h₂
 
 /-- **Lemma 12.2, full faithfulness, one implication** (`lem:independence_for_rep_with_ff_or_eq`):
-in Setup 2.20 let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent, and let `x`, `y` be representatives
-of one point of `|S'|` such that `L(y')^*K` is relatively perfect over each `Y_i ×_{S'} Spec k'`.
-If the fibre transform at `x` is fully faithful on `D_qc`, so is the fibre transform at `y`. -/
+for `f_i : Y_i ⟶ S'` proper and flat let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent, and let `x`,
+`y` be representatives of one point of `|S'|` such that `L(y')^*K` is relatively perfect over each
+`Y_i ×_{S'} Spec k'`. If the fibre transform at `x` is fully faithful on `D_qc`, so is the fibre
+transform at `y`. -/
 theorem fullyFaithfulOn_fibreTransform_of_point_eq
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
@@ -162,7 +163,7 @@ theorem fullyFaithfulOn_fibreTransform_of_point_eq
       ((ffOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ x.hom (fieldMap b) false K).1 h₁)
   have h₃ := (ffOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ y.hom (fieldMap a) false K).2
     ((ffOrEquivOn_fibreTransform_congr f₁ f₂ ha false (fun X ↦ Dqc X) K).2 h₂)
-  -- Lemma 10.9 and Proposition 10.11 (1) along `a : Spec ℓ ⟶ Spec k'`
+  -- descent along the faithfully flat `a : Spec ℓ ⟶ Spec k'`
   exact fullyFaithfulOn_dqc_of_faithfullyFlat (pullback.snd f₁ y.hom) (pullback.snd f₂ y.hom)
     (fieldMap a) hy hr (isProperHom_snd hf₁) (hfl y hfl₁) (isProperHom_snd hf₂) (hfl y hfl₂)
     (isQuasiAffineHom_fieldMap a) (isFlatHom_fieldMap a) (isSurjective_fieldMap a)
@@ -301,10 +302,11 @@ end RightAdjoint
 /-! ### Equivalences -/
 
 /-- **The right adjoint kernel at a second representative**
-(`lem:independence_for_rep_with_ff_or_eq`): under the hypotheses of Lemma 12.2, if the
-fibre transform of `K` at `x` is an equivalence on `D_qc` and `y` represents the same point, then
-the fibre transform at `y` of the kernel `K^r = 𝐑𝓗om(K, p₂^!𝒪_{Y₂})` of the right adjoint, from
-`Y₂` to `Y₁`, is fully faithful on `D_qc`. -/
+(`lem:independence_for_rep_with_ff_or_eq`): let `f_i : Y_i ⟶ S'` be proper and flat, `S'` Noetherian
+and `K` pseudo-coherent and relatively perfect over `Y₂`.  If the fibre transform of `K` at `x` is
+an equivalence on `D_qc` and `y` represents the same point, then the fibre transform at `y` of the
+kernel `K^r = 𝐑𝓗om(K, p₂^!𝒪_{Y₂})` of the right adjoint, from `Y₂` to `Y₁`, is fully faithful on
+`D_qc`. -/
 theorem fullyFaithfulOn_fibreTransform_symm_of_point_eq (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K.obj)
@@ -334,11 +336,11 @@ theorem fullyFaithfulOn_fibreTransform_symm_of_point_eq (hS' : IsNoetherianSpace
     (isRelPerfOverSnd_baseChangeKernel_of_point_eq f₂ f₁ hf₂ hfl₂ hf₁ hMq x y hxy hMx)
     hΨ.fullyFaithfulOn
 
-/-- **Lemma 12.2, equivalences, one implication** (`lem:independence_for_rep_with_ff_or_eq`): in
-Setup 2.20 let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively perfect over each `Y_i`,
-and let `x`, `y` be representatives of one point of `|S'|`.  If the fibre transform at `x` is an
-equivalence on `D_qc`, so is the fibre transform at `y`: it and its right adjoint are fully
-faithful. -/
+/-- **Lemma 12.2, equivalences, one implication** (`lem:independence_for_rep_with_ff_or_eq`): for
+`f_i : Y_i ⟶ S'` proper and flat with `S'` Noetherian let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be
+pseudo-coherent and relatively perfect over each `Y_i`, and let `x`, `y` be representatives of one
+point of `|S'|`.  If the fibre transform at `x` is an equivalence on `D_qc`, so is the fibre
+transform at `y`: it and its right adjoint are fully faithful. -/
 theorem isEquivalenceOn_fibreTransform_of_point_eq (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
@@ -372,10 +374,11 @@ theorem isEquivalenceOn_fibreTransform_of_point_eq (hS' : IsNoetherianSpace S')
     ((Dqc _).liftCompιIso _ _) ((Dqc _).liftCompιIso _ _)
   exact ⟨hF, adj.toEquivalence.isEquivalence_functor⟩
 
-/-- **Lemma 12.2, one implication** (`lem:independence_for_rep_with_ff_or_eq`): in Setup 2.20
-let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively perfect over each `Y_i`, and let
-`x`, `y` be representatives of one point of `|S'|`.  If the fibre transform at `x` is fully
-faithful (resp. an equivalence) on `D_qc`, so is the fibre transform at `y`. -/
+/-- **Lemma 12.2, one implication** (`lem:independence_for_rep_with_ff_or_eq`): for `f_i : Y_i ⟶ S'`
+proper and flat with `S'` Noetherian let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively
+perfect over each `Y_i`, and let `x`, `y` be representatives of one point of `|S'|`.  If the fibre
+transform at `x` is fully faithful (resp. an equivalence) on `D_qc`, so is the fibre transform at
+`y`. -/
 theorem ffOrEquivOn_fibreTransform_of_point_eq (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
@@ -396,11 +399,12 @@ end Lemma
 
 section Independence
 
-/-- **Lemma 12.2** (`lem:independence_for_rep_with_ff_or_eq`).  In Setup 2.20, let
-`K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudocoherent and relatively perfect over each `Y_i`.  Whether `Φ_K`
-is fully faithful (resp. an equivalence) at `p ∈ |S'|` does not depend on the representative: for
-two representatives `x`, `y` of the same point, `Φ_{L(t_x')^*K}` is fully faithful (resp. an
-equivalence) on `D_qc` iff `Φ_{L(t_y')^*K}` is (`ffOrEquivOn_fibreTransform_of_point_eq`).
+/-- **Lemma 12.2** (`lem:independence_for_rep_with_ff_or_eq`).  Let `f_i : Y_i ⟶ S'` be proper and
+flat with `S'` Noetherian, and let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudocoherent and relatively perfect
+over each `Y_i`.  Whether `Φ_K` is fully faithful (resp. an equivalence) at `p ∈ |S'|` does not
+depend on the representative: for two representatives `x`, `y` of the same point, `Φ_{L(t_x')^*K}`
+is fully faithful (resp. an equivalence) on `D_qc` iff `Φ_{L(t_y')^*K}` is
+(`ffOrEquivOn_fibreTransform_of_point_eq`).
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
 $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  The

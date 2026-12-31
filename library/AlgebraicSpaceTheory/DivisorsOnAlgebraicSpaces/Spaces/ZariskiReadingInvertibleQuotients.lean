@@ -297,7 +297,8 @@ theorem isFiniteType_zariskiReading_piece
     restrictToChartSchemeIdEtaleChartIso B S hS T N ≪≫ selfOpensPushforwardIso B S hS T N
   exact DCAG.SheafOfModules.isFiniteType_of_epi e.hom h5
 
-/-- The left adjoint of the Zariski reading: the associated module of Stacks 03DU. -/
+/-- The left adjoint of the Zariski reading: the associated module on the small étale site ([Stacks,
+Tag 03DU]). -/
 abbrev zariskiAssociatedFunctor :=
   _root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj T) T.left.property ⋙

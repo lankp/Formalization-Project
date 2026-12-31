@@ -15,18 +15,18 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Bounde
 /-!
 # Objects with bounded below coherent cohomology
 
-Two facts about `D^+_coh(X)` (`AlgebraicSpace.DplusCoh`) on an algebraic space `X`, used for GL26
-Lemma 8.5 (`lem:involution_for_f_perfect`) and Proposition 9.3.
+Two facts about `D^+_coh(X)` (`AlgebraicSpace.DplusCoh`), the complexes with bounded below coherent
+cohomology, on an algebraic space `X`.
 
 ## Main results
 
 * `dplusCoh_of_iso`: `D^+_coh(X)` is closed under isomorphism.
-* `structureQcObj_mem_dplusCoh`: `𝒪_X[0] ∈ D^+_coh(X)` for `X` Noetherian (AxiomMath's
-  `isCoherent_structureSheaf`, Stacks 07UB).
+* `structureQcObj_mem_dplusCoh`: `𝒪_X[0] ∈ D^+_coh(X)` for `X` Noetherian, where the structure sheaf
+  is coherent ([Stacks, Tag 07UB]).
 
 ## References
 
-* [GL26]; Stacks Project, Tag 07UB.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 07UB.
 -/
 
 public noncomputable section

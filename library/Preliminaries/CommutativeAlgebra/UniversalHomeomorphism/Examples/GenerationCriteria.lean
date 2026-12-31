@@ -81,8 +81,8 @@ private theorem mul_mem_powNsmulSet (p : ℕ) {x y : S} (hx : x ∈ powNsmulSet 
   · rw [map_mul, hb, hd, smul_mul_smul_comm, ← pow_add]
 
 /-- A `ℤ`-algebra map `F : ℤ[x, y] → S` carries the subring
-`ℤ[x ^ p ^ n, p ^ n x, y ^ p ^ m, p ^ m y]` of tag 0545 into the image of `R → S` as soon as it
-carries the four generators there. -/
+`ℤ[x ^ p ^ n, p ^ n x, y ^ p ^ m, p ^ m y]` into the image of `R → S` as soon as it carries the four
+generators there. -/
 private theorem mem_range_of_mem_subringR {p n m : ℕ} (F : MvPolynomial (Fin 2) ℤ →ₐ[ℤ] S)
     (hx₁ : F (MvPolynomial.X 0) ^ p ^ n ∈ (algebraMap R S).range)
     (hx₂ : p ^ n • F (MvPolynomial.X 0) ∈ (algebraMap R S).range)
@@ -124,8 +124,9 @@ private theorem exists_pow_add_mem_range {p : ℕ} (hp : p.Prime) {n m : ℕ} (h
   · have := key _ ha₂
     rwa [map_zsmul, map_add, hFx, hFy, ← Nat.cast_pow, natCast_zsmul] at this
 
-/-- `T` is closed under addition, by tag 0545. This is the one step that uses the primality
-of `p`. -/
+/-- The set `powNsmulSet R S p` is closed under addition: the subring
+`ℤ[x ^ p ^ n, p ^ n x, y ^ p ^ m, p ^ m y]` contains `(x + y) ^ p ^ a` and `p ^ a (x + y)` for some
+`a` ([Stacks, Tag 0545]). This is the one step that uses the primality of `p`. -/
 private theorem add_mem_powNsmulSet {p : ℕ} (hp : p.Prime) {x y : S} (hx : x ∈ powNsmulSet R S p)
     (hy : y ∈ powNsmulSet R S p) : x + y ∈ powNsmulSet R S p := by
   obtain ⟨n, hn, hx₁, hx₂⟩ := hx

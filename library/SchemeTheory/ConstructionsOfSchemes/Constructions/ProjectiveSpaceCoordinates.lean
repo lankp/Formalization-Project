@@ -47,6 +47,7 @@ projective space `𝐏(V) = Proj (Sym_k V)` with `ℙⁿ_k`. If `ψ : V → Γ(X
 * [Stacks Project, Tag 0FCY](https://stacks.math.columbia.edu/tag/0FCY)
 * [Stacks Project, Tag 01NF](https://stacks.math.columbia.edu/tag/01NF)
 * [Stacks Project, Tag 01N2](https://stacks.math.columbia.edu/tag/01N2)
+* [Stacks Project, Tag 01ND](https://stacks.math.columbia.edu/tag/01ND)
 -/
 
 @[expose] public noncomputable section

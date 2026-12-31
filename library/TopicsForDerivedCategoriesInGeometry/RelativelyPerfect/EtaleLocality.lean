@@ -11,35 +11,33 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Bounde
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
 
 /-!
-# Relative perfectness is étale local: GL26 Theorem 4.8
+# Relative perfectness is étale local
 
-Guisado Villalgordo–Lank (GL26), §4, **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`): for a
-quasi-compact quasi-separated morphism `f : Y ⟶ X` to a quasi-compact quasi-separated algebraic
-space, `E ∈ D_qc(Y)` is `f`-perfect if and only if it is so étale locally on `Y` and `X`.  Lemma 4.3
-is in `library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/Bounded.lean`, Lemma 4.4 in
-`library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/QuasiAffine.lean`, and Propositions
-4.5 and 4.6, Corollary 4.7 and
-the case of Theorem 4.8 in which `X` is separated in
+For a quasi-compact quasi-separated morphism `f : Y ⟶ X` to a quasi-compact quasi-separated
+algebraic space, `E ∈ D_qc(Y)` is `f`-perfect if and only if it is so étale locally on `Y` and `X`
+([GL26, Theorem 4.8]).  The case in which étale morphisms from affine schemes to `X` are
+quasi-affine, ascent and descent along flat morphisms are in
 `library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/Locality.lean`.
 
 ## Main results
 
-* `isRelativelyPerfect_iff_etaleLocally`: **Theorem 4.8**, from
-  `RelativelyPerfect.isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts`;
-* `isRelativelyPerfect_of_etaleLocallyRelativelyPerfect`: its "Moreover" clause.
+* `isRelativelyPerfect_iff_etaleLocally`: the theorem;
+* `isRelativelyPerfect_of_etaleLocallyRelativelyPerfect`: "if" holds for every morphism `f : Y ⟶ X`
+  with `Y` quasi-compact.
 
 ## Implementation notes
 
 The hypothesis `hqa` of
 `RelativelyPerfect.isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts` (every étale
-`u : U' ⟶ X` from an affine is quasi-affine) is a case of GL26's Lemma 2.19
-(`lem:quasi_affine_diagonal`, `AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine`).
+`u : U' ⟶ X` from an affine is quasi-affine) holds on a quasi-separated algebraic space: every
+morphism to it from a quasi-affine scheme is quasi-affine
+(`AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine`, [GL26, Lemma 2.19]).
 
-Non-vacuity: `DCAG.Examples.nonVacuity_isRelativelyPerfect`.
+An example is `DCAG.Examples.nonVacuity_isRelativelyPerfect`.
 
 ## References
 
-* GL26 §4; Stacks Project, Tags 03BS, 03KS, 073H, 081X, 086S, 08F7, 08GB.
+* [GL26] Lemma 2.19, Theorem 4.8.
 
 ## Tags
 

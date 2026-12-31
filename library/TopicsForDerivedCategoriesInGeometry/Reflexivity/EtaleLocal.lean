@@ -16,26 +16,26 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Locality
 /-!
 # Derived reflexivity and étale pullback
 
-For GL26 **Lemma 8.3** (`lem:derived_reflexive_by_covers`), which is
-`Reflexivity.tfae_isDerivedReflexive_nonempty_iso_pull`
-(`library/TopicsForDerivedCategoriesInGeometry/Reflexivity/EtaleLocalCriterion.lean`).
+A complex `E` is derived `A`-reflexive if `Ls^*E` is derived `Ls^*A`-reflexive for an étale
+surjective morphism `s`.  The other conditions equivalent to derived reflexivity ([GL26, Lemma 8.3])
+are in `library/TopicsForDerivedCategoriesInGeometry/Reflexivity/EtaleLocalCriterion.lean`
+(`Reflexivity.tfae_isDerivedReflexive_nonempty_iso_pull`).
 
 ## Main results
 
 * `IsBoundedPseudoCoherent.pull`: flat pullback preserves bounded pseudo-coherent complexes.
-* `isDerivedReflexive_of_pull`: derived reflexivity descends along an étale surjective morphism
-  ((4) ⇒ (1) of Lemma 8.3).
+* `isDerivedReflexive_of_pull`: derived reflexivity descends along an étale surjective morphism.
 
 ## Implementation notes
 
-The proof uses AxiomMath's `isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`,
-`isPseudoCoherent_smallEtaleDerivedModulePullback` and `qcohDerived_smallEtaleDerivedSheafHom`
-(Stacks 0A8A).
+`R𝓗om` commutes with étale pullback (`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`), so
+the canonical morphism of `E` pulls back to that of `Ls^*E`; and `Ls^*` reflects isomorphisms of
+`D_qc`.
 
 ## References
 
 * [GL26] Lemmas 2.14 and 8.3.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 08H4, 08JB, 0A8A.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 08JB.
 -/
 
 public noncomputable section

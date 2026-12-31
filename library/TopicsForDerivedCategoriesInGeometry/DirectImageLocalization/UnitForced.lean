@@ -85,7 +85,7 @@ private theorem eq_zero_of_full {q : W ⟶ X} (hX : IsNoetherianSpace X) (hq : I
     (congrArg (·.hom) h)
 
 /-- An object of `D^b_coh(Spec A)` corresponds to an object of `D⁻(A)` with finitely generated
-cohomology, by Lemma 2.6 (1). -/
+cohomology, under the equivalence `D(A) ≌ D_qc(Spec A)` ([Lan26m, Lemma 2.6 (1)]). -/
 private theorem exists_derivedAssociated_iso (hU : IsNoetherianSpace (Affine.space U))
     {C : D B S hS (Affine.space U)} (hC : DbCoh (Affine.space U) C) :
     ∃ M : DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤)),

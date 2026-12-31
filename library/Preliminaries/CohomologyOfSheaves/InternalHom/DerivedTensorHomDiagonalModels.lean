@@ -251,8 +251,8 @@ omit [HasSheafify X.J AddCommGrpCat.{u}]
     (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)] in
-/-- Precomposing `q` with the map induced by `i` precomposes the complex-level morphism of
-Stacks 0BYR with the map induced by `SheafHom(N, i)`. -/
+/-- Precomposing `q : Tot(A ⊗ I') ⟶ J` with the map induced by `i : I ⟶ I'` precomposes the morphism
+`Tot(A ⊗ SheafHom(N, I')) ⟶ SheafHom(N, J)` with the map induced by `SheafHom(N, i)`. -/
 theorem derivedTensorHomMapOfModels_comp
     {I' : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
     (i : I ⟶ I') (q : tensorTotal X A I' ⟶ J) :
@@ -350,7 +350,7 @@ omit [HasSheafify X.J AddCommGrpCat.{u}]
     (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)] in
-/-- The complex-level morphism of Stacks 0BYR is natural in the representative of `M`. -/
+/-- The morphism `Tot(A ⊗ SheafHom(N, I)) ⟶ SheafHom(N, J)` is natural in the complex `N`. -/
 theorem derivedTensorHomMapOfModels_naturality_source
     {N₁ : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
     (n : N₁ ⟶ N) (q : tensorTotal X A I ⟶ J) :
@@ -493,8 +493,8 @@ omit [HasSheafify X.J AddCommGrpCat.{u}]
     (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)] in
-/-- Precomposing `q` with the map induced by `c` precomposes the complex-level morphism of
-Stacks 0BYR with the map induced by `c ⊗ 𝟙`. -/
+/-- Precomposing `q : Tot(A₀ ⊗ I) ⟶ J` with the map induced by `c : A ⟶ A₀` precomposes the morphism
+`Tot(A₀ ⊗ SheafHom(N, I)) ⟶ SheafHom(N, J)` with the map induced by `c ⊗ 𝟙`. -/
 theorem derivedTensorHomMapOfModels_comp_left
     {A₀ : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
     (c : A ⟶ A₀) (q : tensorTotal X A₀ I ⟶ J) :
@@ -707,8 +707,9 @@ theorem isIso_derivedTensorHomDiagonal_of_coversTop
   rw [isIso_derivedTensorHomDiagonal_iff_quasiIso_ofModels X K L M hA eA eI eN q hq]
   exact DCAG.SheafOfModules.quasiIso_of_coversTop hV _ h
 
-/-- If `SheafHom(N, q)` is a quasi-isomorphism, the diagonal of Stacks 0BYS is invertible exactly
-when the interchange morphism of Stacks 0BYR is a quasi-isomorphism. -/
+/-- If `SheafHom(N, q)` is a quasi-isomorphism, then `K ⊗^L RSheafHom(M, L) ⟶ RSheafHom(M, K ⊗^L L)`
+is an isomorphism exactly when `Tot(A ⊗ SheafHom(N, I)) ⟶ SheafHom(N, Tot(A ⊗ I))` is a
+quasi-isomorphism. -/
 private theorem isIso_derivedTensorHomDiagonal_iff_quasiIso_interchange_of_quasiIso_homMap
     (K L M : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
     {A : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}

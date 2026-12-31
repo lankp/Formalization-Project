@@ -12,12 +12,19 @@ public import Preliminaries.SitesAndSheaves.QuasiCompact.ObjectsAndColimits
 public import Preliminaries.SitesAndSheaves.QuasiCompact.SheafifiedYoneda
 
 /-!
-# A set of objects of a site that gives the hypothesis of Stacks 0GMR (4)
+# Finite coproducts of representable sheaves that cover the final sheaf
 
-Let `B` be a set of objects of a site and let `S` be the set of the finite coproducts of the
-sheaves `h_U^#` with `U` in `B`. In case (2) of Stacks 0GMS the set `S` satisfies the
-hypothesis of Stacks 0GMR (4): every `G` with `G ⟶ *` surjective receives a morphism from some `K`
-in `S` with `K ⟶ *` surjective, and `K ⨯ K` is quasi-compact for every `K` in `S`.
+For an object `U` of a site let `h_U^#` be the sheaf associated to the presheaf that `U` represents.
+Let `B` be a set of objects such that
+
+* the final sheaf `*` is covered by finitely many `h_U^#` with `U` in `B`;
+* every covering of an object of `B` has a refinement by a finite covering with members in `B`;
+* for `U` and `U'` in `B` the sheaf `h_U^# ⨯ h_{U'}^#` is covered by finitely many `h_V^#` with `V`
+  in `B`, each mapping to it by a pair of morphisms `V ⟶ U` and `V ⟶ U'`.
+
+Let `S` be the set of the finite coproducts of the sheaves `h_U^#` with `U` in `B`. Then every `G`
+with `G ⟶ *` surjective receives a morphism from some `K` in `S` with `K ⟶ *` surjective, and
+`K ⨯ K` is quasi-compact for every `K` in `S` ([Stacks, Tag 0GMS], case (2)).
 
 ## Main definitions
 
@@ -25,9 +32,10 @@ in `S` with `K ⟶ *` surjective, and `K ⨯ K` is quasi-compact for every `K` i
 
 ## Main results
 
-* `CategoryTheory.Sheaf.exists_mem_coveringSetOfObjects`: the first statement in case (2).
+* `CategoryTheory.Sheaf.exists_mem_coveringSetOfObjects`: the first statement.
 * `CategoryTheory.Sheaf.isQuasiCompact_prod_self_of_mem_coveringSetOfObjects`: the second statement.
-* `CategoryTheory.Sheaf.exists_set_isLocallySurjective_and_isQuasiCompact_prod_self`: case (2).
+* `CategoryTheory.Sheaf.exists_set_isLocallySurjective_and_isQuasiCompact_prod_self`: both
+  statements.
 * `CategoryTheory.Sheaf.isLocallySurjective_sigmaDesc_prodMap`: `∐ (A i ⨯ B j) ⟶ (∐ A) ⨯ (∐ B)` is
   a surjection.
 

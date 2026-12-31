@@ -14,10 +14,11 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Deri
 # The target chain of the stalk diagram, below `DerivedCategory.Q`
 
 For a morphism of schemes `g : Z' ⟶ Z`, a closed immersion `i' : Z' ⟶ X'` and a point `w` of `Z'`,
-`DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkTargetIso` identifies the derived stalk
-at `i' w` of `Ri'_*(Lg^* -)` with `(-)_{g w} ⊗ᴸ_{𝒪_{Z, g w}} 𝒪_{Z', w}` with scalars restricted
-along the germ map of `i'`. This file computes its components at an arbitrary object, and at
-`DerivedCategory.Q.obj P` composed with the comparison tail of Stacks 0661 for `g` at `w`.
+`DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkTargetIso` identifies the derived stalk at
+`i' w` of `Ri'_*(Lg^* -)` with `(-)_{g w} ⊗ᴸ_{𝒪_{Z, g w}} 𝒪_{Z', w}` with scalars restricted along
+the germ map of `i'`. This file computes its components at an arbitrary object, and at
+`DerivedCategory.Q.obj P` composed with the comparison of derived with degreewise extension of
+scalars for `g` at `w`.
 
 ## Main results
 
@@ -26,8 +27,8 @@ along the germ map of `i'`. This file computes its components at an arbitrary ob
   arbitrary categories.
 * `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkTargetIso_hom_app`: the component of
   the target chain at an object, as the composite of the components of its two nontrivial factors.
-* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkTargetIso_hom_app_Q_comp_comparison`:
-  the component of the target chain at a complex, followed by the comparison tail of Stacks 0661.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkTargetIso_hom_app_Q_comp_comparison`: the
+  component of the target chain at a complex, followed by this comparison.
 
 ## Implementation notes
 

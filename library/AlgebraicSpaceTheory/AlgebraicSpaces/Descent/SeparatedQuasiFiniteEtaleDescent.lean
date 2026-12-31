@@ -17,9 +17,10 @@ public import SchemeTheory.Descent.ProperFpqcLocalAtTarget
 /-!
 # fppf descent of separated and locally quasi-finite morphisms
 
-Mathlib's locally quasi-finite morphisms need not be locally of finite type, so the property
-in [Stacks, Tag 02W8] is the conjunction of separated, locally quasi-finite and locally of finite
-type.
+If the base change of a morphism of schemes along a surjective flat morphism locally of finite
+presentation is separated and locally quasi-finite, then so is the morphism.  Mathlib's locally
+quasi-finite morphisms need not be locally of finite type; the second result adds this property to
+both sides.
 
 ## Main results
 

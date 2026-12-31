@@ -66,22 +66,15 @@ variable {R : Type uR} {A : Type uA} {R' : Type uRp} {A' : Type uAp}
   [L_h.IsLeftDerivedFunctor alpha_h
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp uAp} A) (ComplexShape.up ℤ))]
 
-/-- **The underived comparison of Stacks 065Z, built from a unit, a merge and a counit.** The
-unit of extension of scalars along `R' → A'` at `R' ⊗_R M`, followed by any morphism `mu` that
-merges the two extensions of scalars — it is only asked to carry `1 ⊗ (1 ⊗ m)` to `1 ⊗ (1 ⊗ m)`
-— and then by extension of scalars along `A → A'` of the counit of extension of scalars along
-`R → A` at `M`, is the comparison.
+/-- **The underived base-change comparison, built from a unit, a merge and a counit.** For a
+commutative square of rings `R → A → A'`, `R → R' → A'` and an `A`-module `M`, the comparison
+`R' ⊗_R M ⟶ A' ⊗_A M` ([Stacks, Tag 065Z]) is the unit of extension of scalars along `R' → A'` at
+`R' ⊗_R M`, followed by a morphism `mu` that merges the two extensions of scalars, and by extension
+of scalars along `A → A'` of the counit of extension of scalars along `R → A` at `M`.
 
-The merge is left abstract because the two composite extension functors `Ext_g ⋙ Ext_i` and
-`Ext_f ⋙ Ext_h` are only equal through `ModuleCat.extendScalarsComp` at both ends and a
-transport along `sq`, and a consumer arriving from geometry presents that identification in
-whatever shape its own chase produced — one that lives, moreover, at four rings in four
-universes, where `ModuleCat.extendScalarsComp` cannot even be stated. All that is used of the
-merge is that it carries `1 ⊗ (1 ⊗ m)` to `1 ⊗ (1 ⊗ m)`, and that is written with the four
-units rather than with nested pure tensors: the nested pure tensor `1 ⊗ₜ[A,h] (1 ⊗ₜ[R,f] m)`
-asks for a `Module A` structure on a tensor product that only the `ModuleCat` object carries,
-and the instances a nested spelling does produce are equal to the right ones only at default
-transparency, which puts the hypothesis out of reach of `rw` in a consumer's hands. -/
+The merge `mu` is any morphism that carries `1 ⊗ (1 ⊗ m)` to `1 ⊗ (1 ⊗ m)`. The hypothesis is
+written with the four units, since the nested pure tensors need module structures that instance
+search does not find. -/
 theorem derivedBaseChangeComparison_fst_app_eq_unit_comp_counit
     (M : ModuleCat.{max v uR uA uRp uAp} A)
     (mu : (ModuleCat.extendScalars.{uRp, uAp, max v uR uA uRp uAp} i).obj

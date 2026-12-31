@@ -30,11 +30,10 @@ reference with no comment claims the whole printed item.
 Numbers follow the original installments (Publ. Math. IHÉS for EGA; the standard
 Springer LNM editions for SGA).
 
-The environment extension `refExt` is the record of which declaration realizes which
-reference; tools read it (as `GetStacksPairs` reads Mathlib's `tagExt`). A declaration
-without its own docstring also gets a readable line such as `EGA IV₂, §5, (5.8.6)`, naming
-the installment in which the section is printed. As with Mathlib's `@[stacks]`, a
-docstring written on the declaration itself is attached after the attribute runs, so
+The environment extension `refExt` is the record of which declaration realizes which reference;
+tools read it. A declaration without its own docstring also gets a readable line such as
+`EGA IV₂, §5, (5.8.6)`, naming the installment in which the section is printed. As with Mathlib's
+`@[stacks]`, a docstring written on the declaration itself is attached after the attribute runs, so
 that line does not appear there.
 -/
 

@@ -29,8 +29,10 @@ agree at the generic point of `Z` with a common submodule.
   of a nonzero ideal.
 * `DCAG.AlgebraicGeometry.CoherentDevissage.exists_ideal_mono_isIso_stalk`: the common submodule of
   two nonzero ideals.
-* `DCAG.AlgebraicGeometry.CoherentDevissage.property_of_supp_subset`: the criterion of [Stacks, Tag
-  01YG] for the modules supported in a fixed set.
+* `DCAG.AlgebraicGeometry.CoherentDevissage.property_of_supp_subset`: a property of coherent modules
+  that is stable under extensions and holds for the zero module and for the direct images of the
+  ideals of the integral closed subschemes in a set `T` holds for all coherent modules supported in
+  `T` ([Stacks, Tag 01YG]).
 
 ## References
 

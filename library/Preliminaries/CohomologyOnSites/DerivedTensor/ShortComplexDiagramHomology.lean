@@ -18,20 +18,15 @@ public import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
 public import Preliminaries.MoreOnAlgebra.HomologyColimit
 
 /-!
-# Homology of a diagram of short complexes
+# Coproducts over an empty type and over a sum of types
 
-Taking homology of a diagram of short complexes termwise agrees with taking the homology of the
-corresponding short complex of diagrams. The two descriptions are exchanged by
-`CategoryTheory.ShortComplex.FunctorEquivalence`, and the comparison is `mapHomologyIso` at each
-evaluation functor.
+A coproduct over an empty type is an initial object. A coproduct over a sum of two types is the
+biproduct of the coproducts over the two types.
 
-The statement mentions only an abelian category and an index category, so it is collected here
-rather than restated by each development that needs it.
+## Main definitions
 
-## Main results
-
-The comparison isomorphism itself is `DCAG.HomologyColimit.compHomologyFunctorIso`; this file
-records the colimit-preservation statements it yields.
+* `isInitialCoproductOfIsEmpty`: the first statement.
+* `coproductSumIso`: the isomorphism of the second statement.
 -/
 
 @[expose] public noncomputable section

@@ -95,7 +95,8 @@ private theorem sheafTensor_map_pullbackComp_pure (t : W ⟶ Y) (g : Y ⟶ X) (N
 /-- **The pulled-back evaluation pairing of a composite.**  The pairing
 `(t ≫ g)^*(N^∨) ⊗ (t ≫ g)^*N ⟶ 𝒪_W` obtained by pulling back the evaluation pairing of `N`
 along `t ≫ g` is the pairing `t^*((g^*N)^∨) ⊗ t^*(g^*N) ⟶ 𝒪_W` of the second factor, precomposed
-with the pullback-composition comparison of [Stacks Project, Tag 0097] and with the dual
+with the comparison `AlgebraicGeometry.Scheme.Modules.pullbackComp` of `(t ≫ g)^*` with `t^* g^*`
+([Stacks Project, Tag 0097]) and with the dual
 base-change map of `g` pulled back along `t`. -/
 theorem pullbackEvaluation_comp (t : W ⟶ Y) (g : Y ⟶ X) (N : X.Modules) :
     pullbackEvaluation (t ≫ g) N =
@@ -158,12 +159,12 @@ private theorem sheafTensor_map_pullbackComp_hom_pure (t : W ⟶ Y) (g : Y ⟶ X
     (pullbackComp_inv_map_pullbackDualMap_hom t g N V a)
     (iso_inv_val_app_hom_val_app ((Scheme.Modules.pullbackComp t g).app N) V b))
 
-/-- **The dual base-change map is compatible with composition of morphisms of schemes.**  For
-`t : W ⟶ Y`, `g : Y ⟶ X` and a module `N` on `X`, the dual base-change map
-`(t ≫ g)^*(N^∨) ⟶ ((t ≫ g)^* N)^∨` of [Stacks Project, Tag 0GMX] agrees — modulo the
-pullback-composition comparison `AlgebraicGeometry.Scheme.Modules.pullbackComp` of
-[Stacks Project, Tag 0097] on the source and on the module being dualised — with the dual
-base-change map of `g` pulled back along `t`, followed by the dual base-change map of `t`. -/
+/-- **The dual base-change map is compatible with composition of morphisms of schemes.** For `t : W
+⟶ Y`, `g : Y ⟶ X` and a module `N` on `X`, the dual base-change map `pullbackDualMap (t ≫ g) N : (t
+≫ g)^*(N^∨) ⟶ ((t ≫ g)^* N)^∨` ([Stacks Project, Tag 0GMX]) agrees with the dual base-change map of
+`g` pulled back along `t`, followed by the dual base-change map of `t`. The comparison
+`AlgebraicGeometry.Scheme.Modules.pullbackComp` of `(t ≫ g)^*` with `t^* g^*` identifies the sources
+and the modules that are dualised. -/
 theorem pullbackDualMap_comp (t : W ⟶ Y) (g : Y ⟶ X) (N : X.Modules) :
     (Scheme.Modules.pullbackComp t g).hom.app (dualSheaf N) ≫
         pullbackDualMap (t ≫ g) N ≫

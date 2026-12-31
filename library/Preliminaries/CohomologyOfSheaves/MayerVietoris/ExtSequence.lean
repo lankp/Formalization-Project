@@ -16,13 +16,13 @@ import Preliminaries.Tags.StacksAttribute
 # The unbounded Mayer–Vietoris sequence of Ext groups
 
 Let `X` be a ringed space that is the union of two open subspaces `U` and `V`, and let `E` and `F`
-be objects of `D(𝒪_X)`. The Mayer–Vietoris sequence of [Stacks, Tag 08BW]
+be objects of `D(𝒪_X)`. The Mayer–Vietoris sequence
 
 `⋯ ⟶ Ext⁻¹(E|_{U∩V}, F|_{U∩V}) ⟶ Hom(E, F) ⟶ Hom(E|_U, F|_U) ⊕ Hom(E|_V, F|_V) ⟶
   Hom(E|_{U∩V}, F|_{U∩V}) ⟶ ⋯`
 
-is exact in every integer degree. It is `Hom(-, F⟦n⟧)` applied to the triangle of
-[Stacks, Tag 08BU].
+is exact in every integer degree ([Stacks, Tag 08BW]). It is `Hom(-, F⟦n⟧)` applied to the
+distinguished triangle `j_! E|_{U∩V} ⟶ j_! E|_U ⊕ j_! E|_V ⟶ E ⟶` of extensions by zero.
 
 ## Main definitions
 
@@ -257,7 +257,8 @@ instance derivedExtensionRestriction_isRightDerivedFunctor :
       (HomotopyCategory.quasiIso (SheafOfModules.{u} O) (ComplexShape.up ℤ)) :=
   Functor.isRightDerivedFunctor_of_inverts _ _ (derivedExtensionRestrictionFactorsh O U)
 
-/-- The counit `D(j_!) D(j^*) ⟶ 𝟭` of [Stacks, Tag 08BT] for `derivedExtensionRestriction`. -/
+/-- The counit `D(j_!) D(j^*) ⟶ 𝟭` of the adjunction between extension by zero and restriction, for
+`derivedExtensionRestriction`. -/
 def derivedExtensionRestrictionCanonicalCounit :
     derivedExtensionRestriction O U ⟶ 𝟭 (DerivedCategory (SheafOfModules.{u} O)) :=
   derivedExtensionRestrictionCounit O U (derivedExtensionRestriction O U)
@@ -265,7 +266,8 @@ def derivedExtensionRestrictionCanonicalCounit :
 
 end Restriction
 
-/-- The isomorphisms of [Stacks, Tag 08BT] for `U` and for `V`, taken together. -/
+/-- The adjunction isomorphisms `Hom(j_! E|_U, F⟦n⟧) ≃ Hom(E|_U, F|_U⟦n⟧)` for `U` and for `V`,
+taken together. -/
 private def extensionRestrictionExtPairEquiv {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U V : Opens X)
     (E F : DerivedCategory (SheafOfModules.{u} O)) (n : ℤ) :
@@ -289,7 +291,8 @@ private lemma exact_conjAddHom {A B C A' B' C' : Type*} [AddCommGroup A] [AddCom
     (AddMonoidHom.ext fun _ ↦ by simp [conjAddHom])
     (AddMonoidHom.ext fun _ ↦ by simp [conjAddHom]) h
 
-/-- The Mayer–Vietoris triangle of [Stacks, Tag 08BU] at `E`, for `derivedExtensionRestriction`. -/
+/-- The Mayer–Vietoris triangle `j_! E|_{U∩V} ⟶ j_! E|_U ⊕ j_! E|_V ⟶ E ⟶` at `E`, for
+`derivedExtensionRestriction` ([Stacks, Tag 08BU]). -/
 private lemma exists_mayerVietoris_triangle {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U V : Opens X) (hUV : U ⊔ V = ⊤)
     (E : DerivedCategory (SheafOfModules.{u} O)) :

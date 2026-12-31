@@ -26,14 +26,15 @@ further hypothesis.
 * `DCAG.Duality.noetherianDerivedPullback`: the functor `Lh^*`.
 * `DCAG.Duality.noetherianTwistedInverseImageCompIso`,
   `DCAG.Duality.noetherianDerivedPullbackCompIso`: both are compatible with composition.
-* `DCAG.Duality.openImmersionBaseChangeMap`: the base change map of [Stacks, Tag 0AA6] for a
+* `DCAG.Duality.openImmersionBaseChangeMap`: the base change map `Lt^* ∘ r^× ⟶ l^× ∘ Lb^*` for a
   cartesian square whose horizontal edges are open immersions.
 
 ## Main results
 
-* `DCAG.Duality.isIso_noetherianPushforwardBaseChange_of_isOpenImmersion`: [Stacks, Tag 0A9K] for
-  these squares.
-* `DCAG.Duality.isIso_openImmersionBaseChangeMap_app`: [Stacks, Tag 0A9P] for these squares.
+* `DCAG.Duality.isIso_noetherianPushforwardBaseChange_of_isOpenImmersion`: `Rt_* ∘ l^× ≅ r^× ∘ Rb_*`
+  for these squares ([Stacks, Tag 0A9K]).
+* `DCAG.Duality.isIso_openImmersionBaseChangeMap_app`: if `r` is proper, the base change map for
+  these squares is an isomorphism on bounded below objects ([Stacks, Tag 0A9P]).
 * `DCAG.Duality.isBoundedBelow_noetherianDerivedPullback_obj`: `Lh^*` of an open immersion preserves
   bounded below cohomology.
 
@@ -99,7 +100,7 @@ section Composition
 
 variable {A B C : Scheme.{u}} [IsNoetherian A] [IsNoetherian B] [IsNoetherian C]
 
-/-- The isomorphism `(a ≫ b)^× ≅ a^× ∘ b^×` of [Stacks, Tag 0ATX] between Noetherian schemes. -/
+/-- The isomorphism `(a ≫ b)^× ≅ a^× ∘ b^×` for morphisms of Noetherian schemes. -/
 abbrev noetherianTwistedInverseImageCompIso (a : A ⟶ B) (b : B ⟶ C) :
     noetherianTwistedInverseImage (a ≫ b) ≅
       noetherianTwistedInverseImage b ⋙ noetherianTwistedInverseImage a :=
@@ -128,7 +129,7 @@ section BaseChange
 variable {X' X Y' Y : Scheme.{u}} [IsNoetherian X'] [IsNoetherian X] [IsNoetherian Y']
   [IsNoetherian Y] {t : X' ⟶ X} {l : X' ⟶ Y'} {r : X ⟶ Y} {b : Y' ⟶ Y}
 
-/-- The transformation `Rt_* ∘ l^× ⟶ r^× ∘ Rb_*` of [Stacks, Tag 0A9K] for a cartesian square of
+/-- The transformation `Rt_* ∘ l^× ⟶ r^× ∘ Rb_*` ([Stacks, Tag 0A9K]) for a cartesian square of
 Noetherian schemes. -/
 abbrev noetherianPushforwardBaseChange (sq : IsPullback t l r b) :=
   letI := isLeftAdjoint_quasiCoherentDerivedPushforward_of_isNoetherian r
@@ -139,7 +140,7 @@ abbrev noetherianPushforwardBaseChange (sq : IsPullback t l r b) :=
     (isQuasicoherent_homology_derivedPushforward_of_isNoetherian l)
     (isQuasicoherent_homology_derivedPushforward_of_isNoetherian b) sq
 
-/-- The base change map `Lt^* ∘ r^× ⟶ l^× ∘ Lb^*` of [Stacks, Tag 0AA6] for a cartesian square of
+/-- The base change map `Lt^* ∘ r^× ⟶ l^× ∘ Lb^*` ([Stacks, Tag 0AA6]) for a cartesian square of
 Noetherian schemes. -/
 abbrev noetherianBaseChangeMap (sq : IsPullback t l r b)
     [IsIso (noetherianPushforwardBaseChange sq)] :
@@ -167,7 +168,7 @@ instance isIso_noetherianPushforwardBaseChange_of_isOpenImmersion (sq : IsPullba
     (isQuasicoherent_homology_derivedPushforward_of_isNoetherian l)
     (isQuasicoherent_homology_derivedPushforward_of_isNoetherian b) sq
 
-/-- The base change map of [Stacks, Tag 0AA6] for a cartesian square of Noetherian schemes whose
+/-- The base change map `Lt^* ∘ r^× ⟶ l^× ∘ Lb^*` for a cartesian square of Noetherian schemes whose
 horizontal edges are open immersions. -/
 abbrev openImmersionBaseChangeMap (sq : IsPullback t l r b) :
     noetherianTwistedInverseImage r ⋙ noetherianDerivedPullback t ⟶

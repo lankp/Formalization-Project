@@ -122,8 +122,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {R : Type u} [CommRing R]
 
-/-- On a K-flat complex and two K-injective complexes, the evaluation chosen in Stacks 0A67 is
-`internalCurryMor`. -/
+/-- On a K-flat complex and two K-injective complexes, the evaluation map that
+`exists_evaluationToIteratedDerivedHom` gives is `internalCurryMor`. -/
 private theorem evaluationChoice_eq_internalCurryMor
     (K L M : CochainComplex (ModuleCat.{u} R) ℤ) (hK : K.KFlat)
     [L.IsKInjective] [M.IsKInjective] :
@@ -135,7 +135,8 @@ private theorem evaluationChoice_eq_internalCurryMor
       (exists_evaluationToIteratedDerivedHom (R := R))).2.2.2 K L M hK).symm.trans
     ((derivedHomAdjunction (R := R)).internalCurryMor_comparison K L M hK).symm
 
-/-- If the evaluation chosen in Stacks 0A67 is an isomorphism, then so is `internalCurryMor`. -/
+/-- If the evaluation map that `exists_evaluationToIteratedDerivedHom` gives is an isomorphism, then
+so is `internalCurryMor`. -/
 theorem isIso_internalCurryMor_of_isIso_evaluation
     (K L M : DerivedCategory (ModuleCat.{u} R))
     (h : IsIso (Classical.choose (exists_evaluationToIteratedDerivedHom (R := R)) K L M)) :
@@ -159,7 +160,7 @@ theorem isIso_internalCurryMor_of_isIso_evaluation
 
 /-- The evaluation `RHom_R(L, M) ⊗ K ⟶ RHom_R(RHom_R(K, L), M)` is an isomorphism if `L` and `M`
 have finite injective dimension, `RHom_R(L, M)` has finite Tor dimension and the truncations
-`τ_{≤ n} K` are pseudo-coherent. This is Stacks 0A69. -/
+`τ_{≤ n} K` are pseudo-coherent ([Stacks, Tag 0A69]). -/
 theorem isIso_internalCurryMor_of_truncLE_pseudoCoherent
     (K L M : DerivedCategory (ModuleCat.{u} R))
     (hL : DCAG.InjectiveDimension.HasFiniteInjectiveDimension L)

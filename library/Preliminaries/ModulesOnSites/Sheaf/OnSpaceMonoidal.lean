@@ -183,7 +183,7 @@ def sheafModuleLiftIso {A B : SheafOfModules.{u} (structureSheafRing X)} (e : A 
   hom_inv_id := e.hom_inv_id
   inv_hom_id := e.inv_hom_id
 
-/-! ### Replacing the tensor product by `tensorSheaf` -/
+/-! ### The localized tensor product as a sheafification -/
 
 section Localized
 

@@ -18,9 +18,10 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompIsoLeftAp
 # The pointwise base change condition on open subschemes
 
 Let `X' = X ×_S S'` be a Cartesian square of schemes, `K ∈ D(𝒪_X)`, `K' ∈ D(𝒪_{X'})` and `φ :
-L(g')^*K ⟶ K'`. If a second Cartesian square maps to it by open immersions, then the map of [Stacks,
-Tag 0DJ7] of the second square is invertible at a point if that of the first is invertible at its
-image. So condition (1) of [Stacks, Tag 0DJ8] restricts to opens.
+L(g')^*K ⟶ K'`. If a second Cartesian square maps to it by open immersions, then the map on the
+cohomology of stalks (`AlgebraicGeometry.baseChangeCohomologyMap`, [Stacks, Tag 0DJ7]) of the second
+square is invertible at a point if that of the first is invertible at its image. So the condition
+that these maps are invertible at all points restricts to opens.
 
 ## Main results
 
@@ -178,8 +179,8 @@ private theorem IsIsoBaseChange.of_bijective_source {R₁ A₁ R'₁ : Type u} [
 
 end RingMaps
 
-/-- The map of [Stacks, Tag 0DJ7] at `x'` is invertible exactly when `IsIsoBaseChange` holds for the
-local rings. -/
+/-- The map `AlgebraicGeometry.baseChangeCohomologyMap` at `x'` is invertible exactly when
+`IsIsoBaseChange` holds for the local rings. -/
 private theorem isIso_baseChangeCohomologyMap_iff_isIsoBaseChange (w : g' ≫ f = f' ≫ g)
     (K : DerivedCategory X.Modules) (K' : DerivedCategory X'.Modules)
     (φ : (derivedPullback g'.toLRSHom.toShHom).obj K ⟶ K') (x' : X') (n : ℤ) :
@@ -209,9 +210,9 @@ private theorem chase_left {C : Type*} [Category C] {P₀ P₂ P₃ P₄ P₅ P�
   subst hτ hT hS hW hX
   simp only [Category.assoc, Category.id_comp, hN, reassoc_of% h1, reassoc_of% h2]
 
-/-- Let `j : Z' ⟶ X'` be an open immersion. If the map of [Stacks, Tag 0DJ7] at `φ` is invertible at
-`j z'`, then that of the square with `X'` replaced by `Z'`, at `L(j ≫ g')^*K ≅ Lj^*L(g')^*K ⟶
-Lj^*K'`, is invertible at `z'`. -/
+/-- Let `j : Z' ⟶ X'` be an open immersion. If the map `AlgebraicGeometry.baseChangeCohomologyMap`
+at `φ` is invertible at `j z'`, then that of the square with `X'` replaced by `Z'`, at
+`L(j ≫ g')^*K ≅ Lj^*L(g')^*K ⟶ Lj^*K'`, is invertible at `z'`. -/
 theorem isIso_baseChangeCohomologyMap_comp_left (hpb : IsPullback g' f' f g) {Z' : Scheme.{u}}
     (j : Z' ⟶ X') [IsOpenImmersion j] (K : DerivedCategory X.Modules)
     (K' : DerivedCategory X'.Modules) (φ : (derivedPullback g'.toLRSHom.toShHom).obj K ⟶ K')
@@ -239,8 +240,8 @@ theorem isIso_baseChangeCohomologyMap_comp_left (hpb : IsPullback g' f' f g) {Z'
     ((derivedPullbackStalkCompIso j g' z').inv.app K) ?_ hW1
   exact Category.assoc _ _ _
 
-/-- The invertibility of the map of [Stacks, Tag 0DJ7] transports along equalities of the morphisms
-`f'`, `g'` and of `φ`. -/
+/-- The invertibility of the map `AlgebraicGeometry.baseChangeCohomologyMap` transports along
+equalities of the morphisms `f'`, `g'` and of `φ`. -/
 theorem isIso_baseChangeCohomologyMap_congr (f : X ⟶ S) (g : S' ⟶ S) {f'₁ f'₂ : X' ⟶ S'}
     {g'₁ g'₂ : X' ⟶ X} (hf : f'₁ = f'₂) (hg : g'₁ = g'₂) (w₁ : g'₁ ≫ f = f'₁ ≫ g)
     (w₂ : g'₂ ≫ f = f'₂ ≫ g) (K : DerivedCategory X.Modules) (K' : DerivedCategory X'.Modules)
@@ -351,8 +352,9 @@ private theorem stalkMap_comp_baseStalkMap_eq (f : X ⟶ S) (g : S' ⟶ S)
     (congrArg (fun k : S₂' ⟶ S ↦ k (f₂' y)) hg).symm =≫ _) =≫ _
 
 /-- Let a commutative square `Y → X₂ → S₂`, `Y → S₂' → S₂` map to `X → S ← S'` by open immersions
-`X₂ ⟶ X`, `S₂ ⟶ S`, `S₂' ⟶ S'`. If the map of [Stacks, Tag 0DJ7] of `Y → X → S`, `Y → S' → S` at `ψ`
-is invertible at `y`, so is that of the first square at `L(g₂')^*L(iX)^*K ≅ L(g₂' ≫ iX)^*K ⟶ E'`. -/
+`X₂ ⟶ X`, `S₂ ⟶ S`, `S₂' ⟶ S'`. If the map `AlgebraicGeometry.baseChangeCohomologyMap` of `Y → X →
+S`, `Y → S' → S` at `ψ` is invertible at `y`, so is that of the first square at `L(g₂')^*L(iX)^*K ≅
+L(g₂' ≫ iX)^*K ⟶ E'`. -/
 theorem isIso_baseChangeCohomologyMap_restrict_source (f : X ⟶ S) (g : S' ⟶ S)
     {f₂ : X₂ ⟶ S₂} {g₂ : S₂' ⟶ S₂} {f₂' : Y ⟶ S₂'} {g₂' : Y ⟶ X₂}
     (w₂ : g₂' ≫ f₂ = f₂' ≫ g₂) (iX : X₂ ⟶ X) (iS : S₂ ⟶ S) (iS' : S₂' ⟶ S')
@@ -399,9 +401,9 @@ theorem isIso_baseChangeCohomologyMap_restrict_source (f : X ⟶ S) (g : S' ⟶ 
   exact Category.assoc _ _ _
 
 /-- Let a Cartesian square `Y = X₂ ×_{S₂} S₂'` map by open immersions to the Cartesian square `X' =
-X ×_S S'`. If the map of [Stacks, Tag 0DJ7] of the second at `φ : L(g')^*K ⟶ K'` is invertible at
-the image of `y` in degree `n`, so is that of the first at `y`, at the morphism pulled back from
-`φ`. -/
+X ×_S S'`. If the map `AlgebraicGeometry.baseChangeCohomologyMap` of the second at `φ : L(g')^*K ⟶
+K'` is invertible at the image of `y` in degree `n`, so is that of the first at `y`, at the morphism
+pulled back from `φ`. -/
 theorem isIso_baseChangeCohomologyMap_pullDatum (sq : IsPullback g' f' f g)
     {f₂ : X₂ ⟶ S₂} {g₂ : S₂' ⟶ S₂} {f₂' : Y ⟶ S₂'} {g₂' : Y ⟶ X₂}
     (sq₂ : IsPullback g₂' f₂' f₂ g₂) (iX : X₂ ⟶ X) (iY : Y ⟶ X') (iS : S₂ ⟶ S) (iS' : S₂' ⟶ S')

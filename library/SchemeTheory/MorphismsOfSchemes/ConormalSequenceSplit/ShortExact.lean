@@ -17,26 +17,22 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # A left inverse makes the conormal sequence split exact
 
-For an immersion `i : Z ⟶ X` of schemes over `p : X ⟶ S`, [Stacks, Tag 0474] asserts that the
-conormal sequence
+For an immersion `i : Z ⟶ X` of schemes over `p : X ⟶ S` the conormal sequence
 
 ```
 0 ⟶ 𝒞_{Z/X} ⟶ i^*Ω_{X/S} ⟶ Ω_{Z/S} ⟶ 0
 ```
 
-of [Stacks, Tag 01UZ] is split exact as soon as `i` has a left inverse over `S`, and that for a
-section `s : S ⟶ X` of `X ⟶ S` the first arrow `𝒞_{S/X} ⟶ s^*Ω_{X/S}` is an isomorphism.
-
-This file proves both, and also the source's parenthetical *(locally)*: under a local left
-inverse the sequence is short exact globally and split short exact over an open neighbourhood of
-every point, the splitting of its second arrow over such a neighbourhood being in
+(`DCAG.ConormalSequenceRight.conormalShortComplex`) is short exact as soon as `i` has a left inverse
+over `S`, and for a section `s : S ⟶ X` of `X ⟶ S` the first arrow `𝒞_{S/X} ⟶ s^*Ω_{X/S}` is an
+isomorphism ([Stacks, Tag 0474]). The splitting of the second arrow is in
 `SchemeTheory.MorphismsOfSchemes.ConormalSequenceSplit.Basic`.
 
 ## Main results
 
 * `DCAG.ConormalSequenceSplit.injective_kerCotangentToTensor_of_section`: the algebraic input,
-  [Stacks, Tag 02HP] read as injectivity of `KaehlerDifferential.kerCotangentToTensor` for a
-  tower `R ⟶ A ⟶ C` whose second map has an `R`-algebra section.
+  injectivity of `KaehlerDifferential.kerCotangentToTensor` for a tower `R ⟶ A ⟶ C` whose second map
+  has an `R`-algebra section ([Stacks, Tag 02HP]).
 * `DCAG.ConormalSequenceSplit.exists_stalkMap_section_of_retraction`: a left inverse over the
   base gives, at every point of the source, a section of the stalk map compatible with the base.
 * `DCAG.ConormalSequenceSplit.mono_conormalDifferential_of_stalkSection` and
@@ -46,8 +42,7 @@ every point, the splitting of its second arrow over such a neighbourhood being i
 * `DCAG.ConormalSequenceSplit.conormalShortComplex_shortExact_of_retraction`: the sequence is
   short exact.
 * `DCAG.ConormalSequenceSplit.isIso_conormalDifferential_of_section`: for a section
-  `s : S ⟶ X` of `p` the first arrow `𝒞_{S/X} ⟶ s^*Ω_{X/S}` is an isomorphism. This is the
-  source's final assertion.
+  `s : S ⟶ X` of `p` the first arrow `𝒞_{S/X} ⟶ s^*Ω_{X/S}` is an isomorphism.
 
 ## Route
 
@@ -74,29 +69,7 @@ is where the left inverse enters: if `g : X ⟶ Z` is a left inverse of `i` over
 `ι ≫ g : W ⟶ Z` is a left inverse of `j` over `S`, and the stalk map of a left inverse is a
 section of the stalk map.
 
-This is the only place the hypothesis of [Stacks, Tag 0474] is used; the source's own proof of
-injectivity is the same one, [Stacks, Tag 02HP] in the affine case.
-
-Under the *local* hypothesis the same section is produced at each point out of local data. A
-left inverse `g : U ⟶ V` of the restriction `j : V ⟶ U` of `i` to opens `V ⊆ Z`, `U ⊆ X` gives
-a section of `𝒪_{U, j v} ⟶ 𝒪_{V, v}` by the same argument, and the stalk maps of the open
-immersions `V ↪ Z`, `U ↪ X` and `ι : W ↪ X` are isomorphisms and carry it to a section of
-`𝒪_{W, j z} ⟶ 𝒪_{Z, z}`. Monomorphy being a condition on the stalks, the short exactness that
-results is global.
-
-## The local clause
-
-[Stacks, Tag 0474] states its hypothesis and conclusion as *"(locally) has a left inverse"* and
-*"(locally) split exact"*. Under the local hypothesis the sequence is proved **short exact**,
-which is more than the source claims there, its second arrow is **split over a neighbourhood of
-every point**, and the two combine into a `CategoryTheory.ShortComplex.Splitting` of the sequence
-**restricted to such a neighbourhood**. The combination needs the restriction of the sequence along
-an open immersion to be known short exact, which is
-`AlgebraicGeometry.Scheme.Modules.shortExact_map_restrictFunctor`: restriction along an open
-immersion is a left adjoint and preserves finite limits, hence is exact.
-
-Restriction is `AlgebraicGeometry.Scheme.Modules.restrictFunctor V.ι`, which is naturally isomorphic
-to `AlgebraicGeometry.Scheme.Modules.pullback V.ι`.
+This is the only place where the left inverse is used.
 
 ## References
 
@@ -119,7 +92,7 @@ universe u
 
 namespace DCAG.ConormalSequenceSplit
 
-/-! ### The algebraic input: Tag 02HP as injectivity -/
+/-! ### The algebraic input: injectivity of the conormal map of a ring map with a section -/
 
 /-- **[Stacks, Tag 02HP] as injectivity of the conormal map.** Let `R ⟶ A ⟶ C` be a tower of
 commutative rings and let `σ : C ⟶ A` be an `R`-algebra section of `A ⟶ C`. Then
@@ -271,9 +244,9 @@ theorem mono_conormalDifferential_of_retraction {Z X S : Scheme.{u}} (i : Z ⟶ 
 
 /-! ### Split exactness -/
 
-/-- **[Stacks, Tag 0474], short exactness under a left inverse.** For an immersion `i : Z ⟶ X`
-of schemes over `p : X ⟶ S` admitting a left inverse `g : X ⟶ Z` over `S`, the conormal sequence
-`0 ⟶ 𝒞_{Z/X} ⟶ i^*Ω_{X/S} ⟶ Ω_{Z/S} ⟶ 0` of [Stacks, Tag 01UZ] is short exact.
+/-- **Short exactness of the conormal sequence under a left inverse.** For an immersion `i : Z ⟶ X`
+of schemes over `p : X ⟶ S` admitting a left inverse `g : X ⟶ Z` over `S`, the conormal sequence `0
+⟶ 𝒞_{Z/X} ⟶ i^*Ω_{X/S} ⟶ Ω_{Z/S} ⟶ 0` is short exact ([Stacks, Tag 0474]).
 
 Exactness at the middle term and surjectivity on the right hold for every immersion; the left
 inverse supplies injectivity of the first arrow. -/
@@ -283,14 +256,14 @@ theorem conormalShortComplex_shortExact_of_retraction {Z X S : Scheme.{u}} (i : 
   ShortComplex.ShortExact.mk' (conormalShortComplex_exact i p)
     (mono_conormalDifferential_of_retraction i p g hg hgS) (epi_conormalShortComplex_g i p)
 
-/-- **[Stacks, Tag 0474], the conormal sheaf of a section.** For a section `s : S ⟶ X` of
-`p : X ⟶ S` the first arrow `𝒞_{S/X} ⟶ s^*Ω_{X/S}` of the conormal sequence of
-[Stacks, Tag 01UZ] is an isomorphism.
+/-- **The conormal sheaf of a section.** For a section `s : S ⟶ X` of `p : X ⟶ S` the first arrow
+`𝒞_{S/X} ⟶ s^*Ω_{X/S}` of the conormal sequence is an isomorphism ([Stacks, Tag 0474]).
 
-A section is an immersion whose left inverse over `S` is `p` itself, so the sequence of `s` is
-short exact; and `Ω_{S/S}` is a zero object by [Stacks, Tag 01UY], `s ≫ p = 𝟙 S` being a
-monomorphism. The first arrow is therefore both a monomorphism and, the sequence being exact at
-the middle term with zero on the right, an epimorphism. -/
+A section is an immersion whose left inverse over `S` is `p` itself, so the sequence of `s` is short
+exact; and `Ω_{S/S}` is a zero object by
+`AlgebraicGeometry.Scheme.Hom.isZero_relativeDifferentials_of_mono`, `s ≫ p = 𝟙 S` being a
+monomorphism. The first arrow is therefore both a monomorphism and, the sequence being exact at the
+middle term with zero on the right, an epimorphism. -/
 @[stacks 0474 "the source's final assertion: for a section s of p, the first arrow
 𝒞_{S/X} ⟶ s^*Ω_{X/S} of the sequence of Tag 01UZ, which is induced by d_{X/S}, is an
 isomorphism", sga "6 VIII 2.2" "(b)"]

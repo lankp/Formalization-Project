@@ -81,22 +81,13 @@ public import SchemeTheory.Descent.TrivialModulePullback
 public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.UniversalProperty
 
 /-!
-# Inputs for the class of a subbundle of corank one
+# The dual of an invertible module on a scheme
 
-Three facts used to compute the class of a subbundle of corank one in a vector bundle.
-
-* **The dual of an invertible module.** For `ℒ` invertible on a scheme, `ℒ^∨ = SheafHom(ℒ, 𝒪)` is
-  invertible and `ℒ^∨ ⊗ ℒ ≅ 𝒪` (Stacks 01CT), so `c₁(ℒ^∨) ∩ α = -(c₁(ℒ) ∩ α)` (Stacks 02SP).
-* **The line bundle `𝐕(ℒ)` as a total space.** The total space of the line bundle attached to an
-  invertible module is identified with its vector bundle `𝐕(ℒ)`; under this identification the
-  module morphism attached to a point is the one of the functor of points of `𝐕(ℒ)`, and the zero
-  section of the total space is the zero section of `𝐕(ℒ)`.
+For an invertible module `ℒ` on a scheme, the dual `ℒ^∨ = SheafHom(ℒ, 𝒪)` is invertible.
 
 ## References
 
 * [Stacks Project, Tag 01CT](https://stacks.math.columbia.edu/tag/01CT)
-* [Stacks Project, Tag 02SP](https://stacks.math.columbia.edu/tag/02SP)
-* [Stacks Project, Tag 0F96](https://stacks.math.columbia.edu/tag/0F96)
 -/
 
 @[expose] public noncomputable section

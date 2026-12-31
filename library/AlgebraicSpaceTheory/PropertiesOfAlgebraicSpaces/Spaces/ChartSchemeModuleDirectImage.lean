@@ -137,15 +137,16 @@ theorem toScheme_map_toOver_map_openChartOfComparisonHom (A : SmallEtale B S hS 
 
 /-! ### Continuity -/
 
-/-- The functor of Tag 04M0 from the small étale site of an étale chart to the localization at that
-chart is continuous. -/
+/-- The equivalence from the small étale site of an étale chart to the localization at that chart is
+continuous. -/
 instance isContinuous_chartLocalizationEquivalence_yoneda (A : SmallEtale B S hS X.1) :
     (SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor.IsContinuous
       (SmallEtale.topology B S hS (yoneda.obj (chartFppfObject B S hS X A)))
       ((SmallEtale.topology B S hS X.1).over A) :=
   isContinuous_chartLocalization_chartSpace B S hS X A
 
-/-- The functor of Tag 04M0 followed by the projection from the localization is continuous. -/
+/-- The equivalence from the small étale site of an étale chart to the localization at that chart,
+followed by the projection from the localization, is continuous. -/
 instance isContinuous_chartLocalizationEquivalence_comp_forget (A : SmallEtale B S hS X.1) :
     ((SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor ⋙
       Over.forget A).IsContinuous

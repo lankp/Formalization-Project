@@ -40,7 +40,7 @@ Lank–Pauwels, *Gluing weak approximability along recollements* (LP26):
 * `satisfiesWA_of_qcqs`, `isWeaklyApproximable_dqc_of_qcqs`: **Corollary 1.2**, first and second
   claim, deduced from standard W.A. (Remark 5.4).
 * `satisfiesStandardWA_of_iso`, `satisfiesStandardWA_of_qcqs`: **Corollary 1.2**, standard W.A., by
-  the induction principle Stacks 09IT.
+  induction along elementary distinguished squares with an affine étale part ([Stacks, Tag 09IT]).
 
 ## Implementation notes
 
@@ -122,7 +122,7 @@ theorem exists_weakApproximationData_eq_of_forall_isZero.{w', v', u'} {C : Type 
 
 end GluedPreferred
 
-/-! ### Proposition 5.8, standard W.A. part -/
+/-! ### Standard W.A. along an elementary distinguished square -/
 
 universe u
 
@@ -187,8 +187,8 @@ theorem exists_weakApproximationData_eq_of_edsEtale
   rw [hWUle, hWY]
   exact he M 0
 
-/-- **Weak approximation data along the recollement of GL26 Lemma A.4** [LP26, proof of
-Proposition 5.8].  Let `j : U ⟶ X` be a quasi-compact open immersion into a quasi-compact
+/-- **Weak approximation data along the recollement of an open immersion** ([LP26, proof of
+Proposition 5.8]).  Let `j : U ⟶ X` be a quasi-compact open immersion into a quasi-compact
 quasi-separated algebraic space, `W ⊆ |X|` closed with quasi-compact complement, and
 `D_{qc,|U| ∩ W}(U) → D_{qc,W}(X) → D_{qc,W ∖ |U|}(X)` a recollement with `i_* = Rj_*`, `i^* = Lj^*`
 and `j_!` the inclusion.  If the outer terms carry weak approximation data whose `t`-structures are
@@ -256,14 +256,14 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
   have hjqc : IsQuasiCompact B S hS j.hom :=
     (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) X.2
       hXqs hUqc j.hom
-  -- the recollement (GL26 Lemma A.4)
+  -- the recollement of `D_{qc,W}(X)` by the parts over `U` and off `U`
   obtain ⟨R, ⟨eL⟩, ⟨eS⟩, ⟨eJ⟩⟩ :=
     exists_recollement_dqcZ_of_isOpenImmersion hXqc hXqs j hj hjqc W hW hWc
   -- the left term: the standard `t`-structure carries weak approximation data
   obtain ⟨WZ, hWZ⟩ := (satisfiesStandardWA_iff _).1 hU _
     (hW.preimage (continuous_pointsMap B S hS j.hom))
     (AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact j hUqc hXqs W hW hWc)
-  -- the right term, through the `t`-exact equivalence of GL26 Lemma A.6
+  -- the right term, through the `t`-exact equivalence `D_{qc,Z}(X) ≃ D_{qc,f⁻¹ Z}(Y)`
   obtain ⟨hWT, hWTc⟩ := isClosed_and_isCompact_compl_inter_compl_range j hj hUqc hW hWc
   obtain ⟨WY, hWY⟩ := (satisfiesStandardWA_iff _).1 hY _
     (hWT.preimage (continuous_pointsMap B S hS (edsEtaleHom B S hS hsq).hom))
@@ -276,7 +276,7 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
 
 end Proposition
 
-/-! ### Corollary 1.2, standard W.A. -/
+/-! ### Standard W.A. for quasi-compact quasi-separated algebraic spaces -/
 
 /-- **Weak approximation data descend to a smaller coproduct universe with the same
 `t`-structure**: the generator, the `t`-structure and the bound are kept. -/
@@ -299,11 +299,12 @@ theorem exists_weakApproximationData_of_max.{w, v, v', u'} {C : Type u'} [Catego
        exact ⟨E, D, f, g, k, hT, envelope_le.{w} _ _ _ _ hE, hD⟩ }, rfl⟩
 
 /-- **From `DqcSupported X T` to `D_{qc,T}(X)`, with the standard `t`-structure and `Type u`-indexed
-direct sums**: weak approximation data on the full subcategory `DqcSupported X T` of `D(𝒪_X)`
-whose `t`-structure is the standard one (`Y ∈ t^{≤ 0}` iff `Y ∈ D^{≤ 0}(𝒪_X)`), for direct sums
-indexed by the Hom universe `Type (u + 1)`, give weak approximation data on `D_{qc,T}(X)` with the
-standard `t`-structure for `Type u`-indexed direct sums (along `toDqcSupported`, then
-`exists_weakApproximationData_of_max` with Stacks 079Q and 08F3). -/
+direct sums**: weak approximation data on the full subcategory `DqcSupported X T` of `D(𝒪_X)` whose
+`t`-structure is the standard one (`Y ∈ t^{≤ 0}` iff `Y ∈ D^{≤ 0}(𝒪_X)`), for direct sums indexed by
+the Hom universe `Type (u + 1)`, give weak approximation data on `D_{qc,T}(X)` with the standard
+`t`-structure for `Type u`-indexed direct sums (along `toDqcSupported`, then
+`exists_weakApproximationData_of_max`, as `D_{qc,T}(X)` has `Type u`-indexed direct sums, [Stacks,
+Tags 079Q, 08F3]). -/
 theorem exists_weakApproximationData_dqcZ_standard
     (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1))
@@ -338,7 +339,7 @@ section AffineBase
 
 variable (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
 
-/-- The associated module `M ↦ M^~` reflects zero objects, from Stacks 06Z0: `Φ` is fully
+/-- The associated module `M ↦ M^~` reflects zero objects ([Stacks, Tag 06Z0]): `Φ` is fully
 faithful, `Φ(M[0]) ≅ M^~[0]` and `M ≅ H⁰(M[0])`. -/
 theorem isZero_associated_iff
     [PreservesFiniteLimits (Affine.associated U)]
@@ -467,7 +468,8 @@ algebraic spaces: a quasi-compact quasi-separated algebraic space `X` satisfies 
 approximation data on `D_{qc,S}(X)` whose `t`-structure is the standard one.  It is stronger than
 the first claim of Corollary 1.2.
 
-From Stacks 09IT and Proposition 5.8 in its standard form
+By induction along elementary distinguished squares with an affine étale part ([Stacks, Tag 09IT]),
+with Proposition 5.8 in its standard form as the inductive step
 (`satisfiesStandardWA_of_isElementaryDistinguishedSquare`). -/
 @[paper LP26 "cor:weak_approx_spaces" "standard W.A., as in the proof"]
 theorem satisfiesStandardWA_of_qcqs

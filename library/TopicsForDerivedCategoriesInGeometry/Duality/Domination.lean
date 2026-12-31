@@ -27,13 +27,13 @@ public import TopicsForDerivedCategoriesInGeometry.Reflexivity.Basic
 of `f : Y ⟶ X`, with `jᵢ : Y ⟶ Xᵢ`, are dominated by a third, through morphisms of compactifications
 (`CompactificationHom`).  The proof of [Nee23, Lemma 8.5] takes for the third a Nagata
 compactification of `Y ⟶ X₁ ×_X X₂`; here it is the scheme-theoretic closure `Z` of `Y` in
-`X₁ ×_X X₂` (Stacks 082X), as in the proof of Stacks 0F4B: `Y ⟶ X₁ ×_X X₂` is a quasi-compact
+`X₁ ×_X X₂` (as in the proof of [Stacks, Tag 0F4B]): `Y ⟶ X₁ ×_X X₂` is a quasi-compact
 immersion (the diagonal `Y ⟶ Y ×_X Y` is a closed immersion, `f` being separated, and
 `j₁ × j₂ : Y ×_X Y ⟶ X₁ ×_X X₂` is an open immersion, Stacks 03KN), so `Y ⟶ Z` is an open immersion
 with dense image (Stacks 088G); the projections `qᵢ : Z ⟶ Xᵢ` are proper, and `qᵢ⁻¹(jᵢ(Y)) = Y`: the
 canonical map `Y ⟶ Z ×_{Xᵢ} Y` is an open immersion, and it is surjective, since `Y` is dense in
 `qᵢ⁻¹(jᵢ(Y))` and, being proper over `jᵢ(Y)`, has closed image there (Stacks 04NX); hence it is an
-isomorphism.  The space `Z`, the space `X₁₂` of the proof of Stacks 0F4B, is AxiomMath's
+isomorphism.  The space `Z` is that of AxiomMath's
 `exists_isOpenImmersion_denseRange_closure_pullback`.
 
 Consequently `f^!` does not depend on the compactification (`nonempty_upperShriek_iso`,
@@ -42,8 +42,8 @@ GL26 `sec:duality_functors`).
 ## Main results
 
 * `isPullback_of_isOpenImmersion_of_denseRange`: `q⁻¹(j(T)) = k(T)`.
-* `exists_closure_fibreProduct`: The closure of `Y` in `X₁ ×_X X₂` (the space `X₁₂` of the proof of
-  Stacks 0F4B).
+* `exists_closure_fibreProduct`: The closure `Z` of `Y` in `X₁ ×_X X₂`, with its proper projections
+  to `X₁` and `X₂`.
 * `exists_dominating_compactification`: Two compactifications are dominated by a third ([Nee23,
   Lemma 8.5]).
 * `nonempty_upperShriek_iso`: `f^!` does not depend on the compactification (GL26

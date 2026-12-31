@@ -14,12 +14,16 @@ public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Defs
 public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.LocalDimensionCriterion
 
 /-!
-# Properties of standard smooth algebras
+# The dimension of a standard smooth algebra
 
-Let `S = R[x_1, …, x_n]/(f_1, …, f_c)` be standard smooth. Then `S` is smooth and a relative global
-complete intersection over `R`, `Ω_{S/R}` is free on the `dx_i` of the variables without a relation,
-and `I/I²` is free on the `f_j`. Standard smoothness passes to principal localizations of `S`, to
-base changes and to principal localizations of `R`.
+Let `S = R[x_1, …, x_n]/(f_1, …, f_c)` be given by a submersive presentation: the Jacobian
+determinant of the relations in `c` of the variables is a unit in `S`.
+
+## Main results
+
+* `ringKrullDim_add_natCard_eq`: if `R` is a field and `S ≠ 0`, then `S` has dimension `n - c`.
+* `isRelativeGlobalCompleteIntersection`: every nonempty fibre of `S` over `R` has dimension
+  `n - c`, so that `S` is a relative global complete intersection.
 
 ## References
 

@@ -284,7 +284,7 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
   [Pretriangulated C]
 
 /-- If a localization of `C` at `P.trW` sends `Z` to zero, then there is an object `Z'` such that
-`Z ⊞ Z'` is isomorphic to an object of `P`. This is a part of [Stacks, Tag 05R8]. -/
+`Z ⊞ Z'` is isomorphic to an object of `P` ([Stacks, Tag 05R8]). -/
 private lemma exists_isoClosure_biprod (P : ObjectProperty C) [P.IsTriangulated]
     [IsTriangulated C] (L : C ⥤ D) [L.IsLocalization P.trW] {Z : C} (hZ : IsZero (L.obj Z)) :
     ∃ Z' : C, P.isoClosure (Z ⊞ Z') := by

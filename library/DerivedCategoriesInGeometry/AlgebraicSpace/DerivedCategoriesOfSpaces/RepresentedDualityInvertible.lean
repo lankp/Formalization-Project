@@ -11,10 +11,11 @@ public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategory
 public import SchemeTheory.PropertiesOfSchemes.DerivedMonoidalInstanceIndependence
 
 /-!
-# Invertible objects and the equivalence of Stacks 071Q
+# Invertible objects of a scheme and of the algebraic space it represents
 
-For an affine scheme `T` with associated algebraic space `h_T`, an object of `D_QCoh(𝒪_T)` is
-invertible if and only if the corresponding object of `D_QCoh(𝒪_{h_T})` is.
+For an affine scheme `T` with associated algebraic space `h_T`, pullback to the small étale site
+gives an equivalence `D_QCoh(𝒪_T) ≌ D_QCoh(𝒪_{h_T})` ([Stacks, Tag 071Q]). An object of
+`D_QCoh(𝒪_T)` is invertible if and only if the corresponding object of `D_QCoh(𝒪_{h_T})` is.
 
 ## Main results
 
@@ -40,7 +41,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance]
   _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule
 
-/-- The equivalence `D_QCoh(𝒪_T) ≌ D_QCoh(𝒪_{h_T})` of [Stacks, Tag 071Q] is given on objects by the
+/-- The equivalence `D_QCoh(𝒪_T) ≌ D_QCoh(𝒪_{h_T})` ([Stacks, Tag 071Q]) is given on objects by the
 pullback `ε^*` to the small étale site. -/
 def representedDualityObjIso (T : BigFppfOver B S hS)
     (M : @DCAG.Duality.quasiCoherentDerivedCategory

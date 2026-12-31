@@ -14,13 +14,14 @@ public import Preliminaries.Categories.Monoidal.InvertibleObject
 # Shifts of invertible objects
 
 Let `C` be a monoidal category with a shift by an additive group `M` such that the functors `X ⊗ -`
-and `- ⊗ Y` commute with the shift. If `X` is invertible with inverse `X'`, then `X⟦n⟧` is
-invertible with inverse `X'⟦-n⟧`.
+and `- ⊗ Y` commute with the shift. Then opposite shifts of two tensor factors cancel. So if `X` is
+invertible with inverse `X'`, then `X⟦n⟧` is invertible with inverse `X'⟦-n⟧`.
 
 ## Main definitions
 
 * `CategoryTheory.MonoidalCategory.shiftTensorIso`: `(X⟦n⟧) ⊗ Y ≅ (X ⊗ Y)⟦n⟧`
 * `CategoryTheory.MonoidalCategory.tensorShiftIso`: `X ⊗ (Y⟦n⟧) ≅ (X ⊗ Y)⟦n⟧`
+* `CategoryTheory.MonoidalCategory.shiftNegTensorShiftIso`: `(X⟦-n⟧) ⊗ (Y⟦n⟧) ≅ X ⊗ Y`
 
 ## References
 
@@ -50,8 +51,7 @@ commutation of `X ⊗ -` with the shift by `n`. -/
 def tensorShiftIso (X Y : C) (n : M) : X ⊗ (Y⟦n⟧) ≅ (X ⊗ Y)⟦n⟧ :=
   ((tensorLeft X).commShiftIso n).app Y
 
-/-- The mirror image of `shiftTensorShiftNegIso`, cancelling the shifts in the other order:
-`(X⟦-n⟧) ⊗ (Y⟦n⟧) ≅ X ⊗ Y`. -/
+/-- Opposite shifts of the two tensor factors cancel: `(X⟦-n⟧) ⊗ (Y⟦n⟧) ≅ X ⊗ Y`. -/
 def shiftNegTensorShiftIso (X Y : C) (n : M) : (X⟦-n⟧) ⊗ (Y⟦n⟧) ≅ X ⊗ Y :=
   tensorShiftIso (X⟦-n⟧) Y n ≪≫
     (shiftFunctor C n).mapIso (shiftTensorIso X Y (-n)) ≪≫

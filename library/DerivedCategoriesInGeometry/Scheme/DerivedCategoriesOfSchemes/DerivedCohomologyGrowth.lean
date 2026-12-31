@@ -192,8 +192,9 @@ section Growth
 
 variable (L : X.Modules) [DCAG.Ample.IsInvertibleModule X L] (d : ℕ)
 
-/-- The bound of [Lan26l, Lemma 5.4] for an object `K` of the derived category: all the
-$H^i(X, K \otimes L^{\otimes m})$ are finite-dimensional, and their dimensions are $O(m^d)$. -/
+/-- An object `K` of the derived category has twists of growth at most `d` if all the $H^i(X, K
+\otimes L^{\otimes m})$ are finite-dimensional, and their dimensions are $O(m^d)$ ([Lan26l, Lemma
+5.4]). -/
 private def HasTwistGrowth (K : DerivedCategory X.Modules) : Prop :=
   ∀ i : ℤ,
     (∀ m : ℕ, Module.Finite k

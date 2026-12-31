@@ -21,8 +21,9 @@ a geometrically connected open subscheme of the fibre over a point `s`. After an
 base change all of whose fibres are geometrically connected.
 
 A slice through a Cohen–Macaulay point of `T` (Tag 0570) is finite over an elementary étale
-neighbourhood of `s` near this point (Tag 02LK), and this multisection allows us to apply Tag 057I
-to the inverse image of a quasi-compact open of `X` with trace `T`.
+neighbourhood of `s` near this point (Tag 02LK).  With this multisection,
+`AlgebraicGeometry.ConnectedComponentSection.exists_isCompact_opens_geometricallyConnected_fibers`
+(Tag 057I) applies to the inverse image of a quasi-compact open of `X` with trace `T`.
 
 ## Main results
 

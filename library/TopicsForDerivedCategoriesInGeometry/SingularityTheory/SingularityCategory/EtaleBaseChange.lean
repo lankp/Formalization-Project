@@ -13,15 +13,19 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Singularity
 /-!
 # Étale base change of the singular Fourier–Mukai loci
 
-Let `E` be a kernel on `Y₁ ×_{S'} Y₂` as in Setup 4.2 of [Lan26g] and `t : T ⟶ S'` an étale morphism
-of Noetherian algebraic spaces.  The base change `E_T` is a kernel as in Setup 4.2 over `T`, and its
-loci are the preimages of those of `E` under `|t| : |T| ⟶ |S'|`.
+Let `f_i : Y_i ⟶ S'` be proper flat morphisms to a Noetherian algebraic space, and let
+`E ∈ D^b_coh(Y₁ ×_{S'} Y₂)` and the kernel `E_R = 𝐑𝓗om(E, p₂^!𝒪_{Y₂})` of the right adjoint of `Φ_E`
+be relatively perfect over each `Y_i`.  This is the *adjoint situation* ([Lan26g, Setup 4.2]). Let
+`t : T ⟶ S'` be an étale morphism of Noetherian algebraic spaces.  The base change `E_T` over `T` is
+in the adjoint situation too, and its loci are the preimages of those of `E` under
+`|t| : |T| ⟶ |S'|`.
 
 ## Main results
 
-* `DCAG.SingularityCategory.isRelPerfOver_baseChange_of_isEtale`: Setup 4.2 for `E_T`.
-* `DCAG.SingularityCategory.preimage_fullyFaithfulLocus_eq`,
-  `…preimage_equivalenceLocus_eq`: Proposition 6.4.
+* `DCAG.SingularityCategory.isRelPerfOver_baseChange_of_isEtale`: `E_T` and `(E_T)_R` are
+  relatively perfect over each `Y_i ×_{S'} T`.
+* `DCAG.SingularityCategory.preimage_fullyFaithfulLocus_eq`, `…preimage_equivalenceLocus_eq`: the
+  loci of `E_T` are the preimages (Proposition 6.4).
 
 ## References
 
@@ -119,9 +123,10 @@ variable (E : (Dqc (pullback f₁ f₂)).FullSubcategory) (hE : DbCoh _ E.obj)
   (hR₂ : IsRelPerfOverSnd f₁ f₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E).obj)
 
 include hfl₁ hfl₂ hE hE₁ hE₂ hR₁ hR₂ in
-/-- **Setup 4.2 after étale base change.**  In Setup 4.2 let `t : T ⟶ S'` be étale with `T`
-Noetherian.  Then `T` is quasi-excellent if `S'` is, `E_T` lies in `D^b_coh` and is relatively
-perfect over each `Y_i ×_{S'} T`, and so is the kernel `(E_T)_R` of the right adjoint of `Φ_{E_T}`.
+/-- **The adjoint situation after étale base change.**  In the adjoint situation let `t : T ⟶ S'` be
+étale with `T` Noetherian.  Then `T` is quasi-excellent if `S'` is, `E_T` lies in `D^b_coh` and is
+relatively perfect over each `Y_i ×_{S'} T`, and so is the kernel `(E_T)_R` of the right adjoint of
+`Φ_{E_T}`.
 -/
 theorem isRelPerfOver_baseChange_of_isEtale (ht : IsEtale B S hS t.hom)
     (hqe : IsQuasiExcellentSpace S')
@@ -149,8 +154,9 @@ theorem isRelPerfOver_baseChange_of_isEtale (ht : IsEtale B S hS t.hom)
       adjZ hR₁ hR₂ adjZT⟩
 
 include hT hfl₁ hfl₂ hE hE₁ hE₂ hR₁ hR₂ in
-/-- **Proposition 6.4** (`prop:base_change`), full faithfulness: in Setup 4.2 let `t : T ⟶ S'` be an
-étale morphism of Noetherian algebraic spaces.  Then `|t|⁻¹(fm_sg(E)) = fm_sg(E_T)`.
+/-- **Proposition 6.4** (`prop:base_change`), full faithfulness: in the adjoint situation with `S'`
+quasi-excellent let `t : T ⟶ S'` be an étale morphism of Noetherian algebraic spaces.  Then
+`|t|⁻¹(fm_sg(E)) = fm_sg(E_T)`.
 
 Source statement: "Assume \Cref{setup:relatively_perfect_adjoint_pair}. For any \'{e}tale morphism
 $t\colon S^\prime \to S$ of Noetherian algebraic spaces,
@@ -167,7 +173,7 @@ theorem preimage_fullyFaithfulLocus_eq (ht : IsEtale B S hS t.hom)
         (IntegralTransform.baseChangeKernel f₁ f₂ t E.obj) := by
   -- an étale presentation `s : U ⟶ T` by an affine scheme
   obtain ⟨U, s, -, hs, hsurj⟩ := RelativelyPerfect.exists_affine_etale_chart T hT.1
-  -- Setup 4.2 holds for `E_T`
+  -- the adjoint situation for `E_T`
   have hWT := isNoetherianSpace_of_isProperHom (pullback.snd (pullback.snd f₁ t)
     (pullback.snd f₂ t)) (isNoetherianSpace_of_isProperHom _ hT (isProperHom_snd hf₂))
     (isProperHom_snd (isProperHom_snd hf₁))
@@ -191,9 +197,10 @@ theorem preimage_fullyFaithfulLocus_eq (ht : IsEtale B S hS t.hom)
       ⟨g.comp t ht, hg.1 (b.2 h g)⟩⟩
 
 include hT hfl₁ hfl₂ hE hE₁ hE₂ hR₁ hR₂ in
-/-- **Proposition 6.4** (`prop:base_change`), equivalences: in Setup 4.2 let `t : T ⟶ S'` be an
-étale morphism of Noetherian algebraic spaces.  Then `|t|⁻¹(FM_sg(E)) = FM_sg(E_T)`.  The source
-statement is quoted at `preimage_fullyFaithfulLocus_eq`. -/
+/-- **Proposition 6.4** (`prop:base_change`), equivalences: in the adjoint situation with `S'`
+quasi-excellent let `t : T ⟶ S'` be an étale morphism of Noetherian algebraic spaces.  Then
+`|t|⁻¹(FM_sg(E)) = FM_sg(E_T)`.  The source statement is quoted at `preimage_fullyFaithfulLocus_eq`.
+-/
 @[paper Lan26g "prop:base_change" "(equivalence)",
   paper Lan26g "introprop:base_change" "(equivalence)"]
 theorem preimage_equivalenceLocus_eq (ht : IsEtale B S hS t.hom)
@@ -203,7 +210,7 @@ theorem preimage_equivalenceLocus_eq (ht : IsEtale B S hS t.hom)
         (IntegralTransform.baseChangeKernel f₁ f₂ t E.obj) := by
   -- an étale presentation `s : U ⟶ T` by an affine scheme
   obtain ⟨U, s, -, hs, hsurj⟩ := RelativelyPerfect.exists_affine_etale_chart T hT.1
-  -- Setup 4.2 holds for `E_T`
+  -- the adjoint situation for `E_T`
   have hWT := isNoetherianSpace_of_isProperHom (pullback.snd (pullback.snd f₁ t)
     (pullback.snd f₂ t)) (isNoetherianSpace_of_isProperHom _ hT (isProperHom_snd hf₂))
     (isProperHom_snd (isProperHom_snd hf₁))

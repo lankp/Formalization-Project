@@ -10,39 +10,16 @@ public import Preliminaries.CommutativeAlgebra.ExteriorPower.Koszul
 public import Preliminaries.SheavesOfModules.ProjEulerSequence.ExteriorPowerMono
 
 /-!
-# The exterior-power filtration of the Euler sequence, on stalks
+# A splitting of an exterior power
 
-Let `R` be a commutative ring, grade `R[T₀, …, Tₙ]` by total degree and write `X = ℙⁿ_R`. The
-Euler sequence
-
-`0 ⟶ Ω_{X/R} ⟶ 𝒪_X(-1)^{⊕ (n+1)} ⟶ 𝒪_X ⟶ 0`
-
-exhibits `E = 𝒪_X(-1)^{⊕ (n+1)}` as a two-step filtered sheaf of modules, with `Ω_{X/R}` the
-first step and the invertible sheaf `𝒪_X` the quotient. A filtration of a module by a submodule
-with invertible quotient induces a two-step filtration of each exterior power: the first step of
-`⋀^{p+1} E` is the image of `⋀^{p+1} Ω_{X/R}` and the quotient is `⋀^p Ω_{X/R} ⊗ 𝒪_X`, which is
-`⋀^p Ω_{X/R}`. So the induced filtration of `⋀^{p+1} E` ought to be a short exact sequence
-
-`0 ⟶ ⋀^{p+1} Ω_{X/R} ⟶ ⋀^{p+1} E ⟶ ⋀^p Ω_{X/R} ⟶ 0`
-
-whose first arrow is `⋀^{p+1}` of the first arrow of the Euler sequence. This file proves that
-this sequence is split exact at every stalk: a splitting of the stalk of the Euler sequence
-identifies `E_x` with `Ω_x × 𝒪_x`, and for a module with a free rank-one summand
-`⋀^{p+1}(M × S) ≃ ⋀^{p+1} M × ⋀^p M`.
+For a module `M` over a commutative ring `S`, there is an isomorphism
+`⋀^{p+1}(M × S) ≃ ⋀^{p+1} M × ⋀^p M`. The inclusion of `M` induces the inclusion of the first
+factor.
 
 ## Main results
 
 * `exteriorPower.prodRightEquiv_map_inl`: the splitting of `⋀^{p+1}(M × S)` carries the image of
   `⋀^{p+1} M` onto the first factor.
-
-## Implementation notes
-
-The degree is `((p + 1 : ℕ) : ℤ)`, since homogeneous pieces of a sheaf of graded algebras are
-indexed by `ℤ`. Stalks of exterior powers are taken with the sheaf of rings in the
-`CategoryTheory.Sheaf.toRingCat` spelling (`projWedgeGerm`, `eulerWedgeGerm`), so that their module
-structure over `projStalkRing` is found by instance search. Exactness in the middle is stated as
-two implications rather than an equality of submodules, the kernel and range being submodules
-over different stalk rings.
 -/
 
 @[expose] public noncomputable section

@@ -48,9 +48,9 @@ universe v u w
 
 namespace DCAG.DerivedHom
 
-/-- The natural comparison with the `R`-linear Hom complex for bounded-above projective
-sources. The derived-Hom bifunctor is the fixed construction of 0A63, not extra data supplied
-as a hypothesis. The target complex has no boundedness, flatness, or injectivity hypothesis. -/
+/-- The natural comparison of derived Hom, that of `derivedHomAdjunction`, with the `R`-linear Hom
+complex for bounded above complexes of projective modules as sources and any complex as target.
+`projectiveHomComparison` constructs one. -/
 structure ProjectiveHomComparison (R : Type u) [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] where
   /-- The Hom complex represents the derived internal Hom. -/

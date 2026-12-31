@@ -11,8 +11,9 @@ public import Mathlib.RingTheory.Ideal.Maps
 /-!
 # The ring `ℤ[√-3]` and its prime ideal over `2`
 
-The ring of [Lan26g, Example 8.5] and the ideal `(2, 1 + √-3)`.  This file holds definitions only;
-the prime ideals of the ring are studied in
+The ring `ℤ[√-3]` and its ideal `(2, 1 + √-3)`, over which an arithmetic conic is studied
+([Lan26g, Example 8.5]).  This file holds definitions only; the prime ideals of the ring are studied
+in
 `library/TopicsForDerivedCategoriesInGeometry/SingularityTheory/Examples/ArithmeticConic/Ring.lean`.
 
 ## Main definitions

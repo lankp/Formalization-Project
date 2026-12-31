@@ -20,20 +20,25 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Equivalenc
 public import TriangulatedCategories.Basic
 
 /-!
-# GL26 Propositions 10.5 and 10.12: base change of adjoint integral transforms; ascent
+# Base change of adjoint integral transforms, and ascent of equivalences
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §10.
 
+The *cube setup* of the docstrings below (`BaseChange.IsFMCubeSetup`, Setup 2.20): `t : T ⟶ S'` is a
+morphism of Noetherian algebraic spaces, `f_i : Y_i ⟶ S'` are proper and flat, and the cube consists
+of `Y₁ ×_{S'} Y₂`, the base changes of `Y₁`, `Y₂`, `Y₁ ×_{S'} Y₂` along `t`, and their projections
+`t₁`, `t₂`, `t'`.
+
 ## Main definitions
 
-* `setupCube f₁ f₂ t`: the cube of Setup 2.20 (`setup:fm_cube_pullback`) built from the fibre
+* `setupCube f₁ f₂ t`: the cube of `f₁`, `f₂` and `t` built from the fibre
   products of `TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/Notions.lean`, as an
   `FMCube`; its `Φ` and `ΦT` are definitionally
   `transformOver f₁ f₂ K` and `fibreTransform f₁ f₂ t K`.  `swapCube C`: the cube with `Y₁`, `Y₂`
   exchanged (same `Y₁ ×_S Y₂`), in which a kernel `K'` on `Y₁ ×_S Y₂` gives
   `Φ_{K'} : D(Y₂) ⥤ D(Y₁)`.
 * `phiQcIso`, `phiTQcIso`: the transforms `Φ_K`, `Φ_{L(t')^*K}` of a cube (`PhiQc`, `PhiTQc`) are
-  the transforms `BaseChange.transform` of Proposition 9.3; `swapPhiTQcCompιIso`: the second one for
+  the transforms `BaseChange.transform` of the two spans; `swapPhiTQcCompιIso`: the second one for
   the exchanged cube, on `D(𝒪)`.
 * `fibreTransformDqcIso`: the transform on `D_qc` with kernel `L(t')^*K` is the restriction of
   `fibreTransform f₁ f₂ t K`.
@@ -42,25 +47,22 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 * `pushQcqs_setupCube`, `pushQcqs_swapCube_setupCube`, `isFlat_setupCube_f'₁`,
   `isFlat_setupCube_f'₂`, `isQuasiCompact_setupCube_t'`, `isQuasiSeparated_setupCube_t'`: in
-  Setup 2.20 (`t : T ⟶ S'` a morphism of Noetherian algebraic spaces, `f_i : Y_i ⟶ S'` proper and
-  flat), the cube `setupCube f₁ f₂ t` has the properties used by Lemmas 6.11, 10.1, 10.2 and
-  Proposition 10.5: the base changes `f'_i`, `g'_i` of the `f_i` are proper (so quasi-compact and
+  the cube setup, the cube `setupCube f₁ f₂ t` has the properties that the base change morphisms
+  `α^K`, `β^K` need: the base changes `f'_i`, `g'_i` of the `f_i` are proper (so quasi-compact and
   quasi-separated) and flat, and `t_i`, `t'` are quasi-compact and quasi-separated, their sources
   being Noetherian (proper over a Noetherian space) and their targets quasi-separated.
 * **`isIso_mateEquiv_symm_alphaQc`: Proposition 10.5**
   (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`), for every pair of adjunctions
-  `Φ_K ⊣ Φ_{K'}`, `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` on `D_qc` (GL26: those of Proposition 9.3): the
-  left mate `λ^K` of `α^{K'}` is an isomorphism.  From Lemma 10.2 for `K'` and the categorical
-  `isIso_mateEquiv_symm_of_isIso`.
+  `Φ_K ⊣ Φ_{K'}`, `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` on `D_qc`: the
+  left mate `λ^K` of `α^{K'} : L t₁^* Φ_{K'} ⟶ Φ_{L(t')^*K'} L t₂^*` is an isomorphism, because
+  `β^{K'}`, its other mate, is (`isIso_mateEquiv_symm_of_isIso`).
 * `mateUnitCounitSquares_alphaQc`: **Remark 10.7** (`rem:ff_descent`), the unit and counit squares
   of `α^{K'}` and `λ^K` commute.
 * `fullyFaithfulOn_and_isEquivalenceOn_dqc_fibreTransform_of_isQuasiAffineHom`: if `Φ_K` is fully
   faithful (an equivalence) on `D_qc`, so is `Φ_{L(t')^*K}`.
-* **`ascent_dbCoh_quasiAffine`: Proposition 10.12** (`prop:ascending`): the fully faithful case
-  from Proposition 3.12 (3) ⇒ (1)
-  (`Perfectness.perf_of_tensorPointBounded`) and Lemma 3.2, and both cases from
-  Corollary 9.4 in addition (only for equivalences:
-  `BaseChange.dbCoh_obj_of_adjunction_transformOver`).
+* **`ascent_dbCoh_quasiAffine`: Proposition 10.12** (`prop:ascending`): the same on `D^b_coh`, for
+  `t` quasi-affine and `K` pseudo-coherent and relatively perfect over both factors.  One passes
+  from `D^b_coh` to `D_qc` and back by `tfae_fFOrEquivOn_dqc_dbCoh_perf`.
 
 ## Implementation notes
 
@@ -70,7 +72,7 @@ printed is `isIso_leftMate_alphaQc_rightAdjointKernel`
 
 ### Non-vacuity
 
-The hypotheses are those of Lemma 6.14, satisfied by the zero kernel
+The hypotheses on the cube and on `K` are satisfied by identity morphisms and the zero kernel
 (`DCAG.Examples.nonVacuity_fibreTransform_preserves_dbCoh_and_perf`); `PushQcqs` holds for
 the identity cube (`BaseChange.pushQcqs_constFMCube`).
 
@@ -97,7 +99,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### The cube of Setup 2.20 -/
+/-! ### The cube of two morphisms and a base change -/
 
 section Cube
 
@@ -215,7 +217,7 @@ def fibreTransformDqcIso (hqc : IsQuasiCompact B S hS
 
 end Transforms
 
-/-! ### Setup 2.20 implies the cube hypotheses -/
+/-! ### The cube of proper flat morphisms of Noetherian spaces -/
 
 section Hypotheses
 
@@ -223,8 +225,7 @@ variable {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : 
 
 /-- The pushforwards along `f'₁`, `g'₁`, `t₁`, `t₂` of `setupCube f₁ f₂ t` are taken along
 quasi-compact quasi-separated morphisms when `Y_i` and `Y_i ×_{S'} T` are Noetherian: `f'₁`, `g'₁`
-are base changes of the proper `f₁`, and `t_i` is quasi-compact (Stacks 073B) and quasi-separated
-(03KR). -/
+are base changes of the proper `f₁`, and `t_i` is quasi-compact and quasi-separated. -/
 theorem pushQcqs_setupCube_of_isNoetherianSpace (hY₁ : IsNoetherianSpace Y₁)
     (hY₂ : IsNoetherianSpace Y₂) (hY₁T : IsNoetherianSpace (pullback f₁ t))
     (hY₂T : IsNoetherianSpace (pullback f₂ t)) (hf₁ : IsProperHom f₁) :
@@ -260,10 +261,10 @@ theorem pushQcqs_swapCube_setupCube_of_isNoetherianSpace (hY₁ : IsNoetherianSp
       (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS)
       (pullback f₁ t).2 hY₁T.2.1 _⟩
 
-/-- In Setup 2.20 (`setup:fm_cube_pullback`), the pushforwards along `f'₁`, `g'₁`, `t₁`, `t₂` of
+/-- In the cube setup, the pushforwards along `f'₁`, `g'₁`, `t₁`, `t₂` of
 `setupCube f₁ f₂ t` are taken along quasi-compact quasi-separated morphisms: `f'₁`, `g'₁` are base
 changes of the proper `f₁`, and `Y_i ×_{S'} T` is Noetherian (proper over `T`), so `t_i` is
-quasi-compact (Stacks 073B) and quasi-separated (03KR). -/
+quasi-compact and quasi-separated. -/
 theorem pushQcqs_setupCube (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) : PushQcqs (setupCube f₁ f₂ t) :=
   pushQcqs_setupCube_of_isNoetherianSpace f₁ f₂ t
@@ -282,18 +283,18 @@ theorem pushQcqs_swapCube_setupCube (hS' : IsNoetherianSpace S') (hT : IsNoether
     (isNoetherianSpace_of_isProperHom (pullback.snd f₁ t) hT (isProperHom_snd hf₁))
     (isNoetherianSpace_of_isProperHom (pullback.snd f₂ t) hT (isProperHom_snd hf₂)) hf₂
 
-/-- In Setup 2.20, `f'₁ : Y₁ ×_{S'} Y₂ ⟶ Y₂` is flat, as a base change of the flat `f₁`. -/
+/-- In the cube setup, `f'₁ : Y₁ ×_{S'} Y₂ ⟶ Y₂` is flat, as a base change of the flat `f₁`. -/
 theorem isFlat_setupCube_f'₁ (hfl₁ : IsFlatHom f₁) :
     IsFlat B S hS (setupCube f₁ f₂ t).f'₁.hom :=
   IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ f₂) hfl₁
 
-/-- In Setup 2.20, `f'₂ : Y₁ ×_{S'} Y₂ ⟶ Y₁` is flat, as a base change of the flat `f₂`. -/
+/-- In the cube setup, `f'₂ : Y₁ ×_{S'} Y₂ ⟶ Y₁` is flat, as a base change of the flat `f₂`. -/
 theorem isFlat_setupCube_f'₂ (hfl₂ : IsFlatHom f₂) :
     IsFlat B S hS (setupCube f₁ f₂ t).f'₂.hom :=
   IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ f₂).flip hfl₂
 
-/-- In Setup 2.20, `t' : Y₁ ×_{S'} Y₂ ×_{S'} T ⟶ Y₁ ×_{S'} Y₂` is quasi-compact: its source is
-Noetherian (proper over `Y₂ ×_{S'} T`) and its target quasi-separated (Stacks 073B). -/
+/-- In the cube setup, `t' : Y₁ ×_{S'} Y₂ ×_{S'} T ⟶ Y₁ ×_{S'} Y₂` is quasi-compact: its source is
+Noetherian (proper over `Y₂ ×_{S'} T`) and its target quasi-separated. -/
 theorem isQuasiCompact_setupCube_t' (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) :
     IsQuasiCompact B S hS (setupCube f₁ f₂ t).t'.hom := by
@@ -307,7 +308,7 @@ theorem isQuasiCompact_setupCube_t' (hS' : IsNoetherianSpace S') (hT : IsNoether
     (pullback f₁ f₂).2
     hW.2.1 hWT.1 (cubeMap f₁ f₂ t).hom
 
-/-- In Setup 2.20, `t'` is quasi-separated: its source is quasi-separated (Stacks 03KR). -/
+/-- In the cube setup, `t'` is quasi-separated: its source is quasi-separated. -/
 theorem isQuasiSeparated_setupCube_t' (hT : IsNoetherianSpace T) (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) :
     IsQuasiSeparated B S hS (setupCube f₁ f₂ t).t'.hom := by
@@ -321,24 +322,24 @@ theorem isQuasiSeparated_setupCube_t' (hT : IsNoetherianSpace T) (hf₁ : IsProp
 
 end Hypotheses
 
-/-! ### Proposition 10.5 -/
+/-! ### The mate of the base change morphism of the right adjoints -/
 
 section Proposition105
 
 /-- **Proposition 10.5** (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`).  Let `C`
-be a cube of algebraic spaces (Setup 2.20) with `f'₁`, `f'₂` flat and `f'_i`, `g'_i`, `t_i`, `t'`
+be a cube of algebraic spaces (`FMCube`) with `f'₁`, `f'₂` flat and `f'_i`, `g'_i`, `t_i`, `t'`
 quasi-compact and quasi-separated, and `K, K' ∈ D_qc(Y₁ ×_S Y₂)`.  For **every** pair of
 adjunctions `Φ_K ⊣ Φ_{K'}` on `D_qc` and `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` on `D_qc`, the left mate
 `λ^K : Φ_{L(t')^*K} L t₁^* ⟶ L t₂^* Φ_K` of the isomorphism
 `α^{K'} : L t₁^* Φ_{K'} ⟶ Φ_{L(t')^*K'} L t₂^*` (Lemma 6.11 for `K'`, in the exchanged cube) is an
 isomorphism.
 
-The proof (`isIso_mateEquiv_symm_of_isIso`, Lemma 10.2 for `K'`) uses only that `β^{K'}` (Lemma 10.1
-for `K'`) is invertible and is the mate of `α^{K'}`.
+The proof (`isIso_mateEquiv_symm_of_isIso`) uses only that
+`β^{K'} : Φ_{K'} R(t₂)_* ⟶ R(t₁)_* Φ_{L(t')^*K'}` is invertible and is the mate of `α^{K'}`.
 
 General form: it holds for every `K, K' ∈ D_qc` and every pair of adjunctions `Φ_K ⊣ Φ_{K'}`,
-`Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` (Proposition 9.3 provides them:
-`BaseChange.exists_adjunction_rightAdjointKernel`,
+`Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}`; the kernel `K' = 𝐑𝓗om(K, p₂^!𝒪_{Y₂})` has them
+(`BaseChange.exists_adjunction_rightAdjointKernel`,
 `BaseChange.rightAdjointKernel_baseChange`). -/
 @[paper GL26 "prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms"
   "any K, K' ∈ D_qc and any adjunctions"]
@@ -361,15 +362,15 @@ theorem isIso_mateEquiv_symm_alphaQc (C : FMCube (AlgebraicSpaces B S hS)) (hC :
 
 end Proposition105
 
-/-- **Remark 10.7** (`rem:ff_descent`).  In the situation of Proposition 10.5, with `η`, `ε` the
-unit and counit of `Φ_K ⊣ Φ_{K'}`, `η'`, `ε'` those of `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` and
+/-- **Remark 10.7** (`rem:ff_descent`).  For a cube of algebraic spaces and adjunctions
+`Φ_K ⊣ Φ_{K'}`, `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` on `D_qc`, with `η`, `ε` the
+unit and counit of the first, `η'`, `ε'` those of the second and
 `λ^K` the left mate of `α^{K'}`: for `E ∈ D_qc(Y₁)` and `A ∈ D_qc(Y₂)`,
 `Φ_{L(t')^*K'}(λ^K_E) ∘ η'_{Lt₁^*E} = α^{K'}_{Φ_K(E)} ∘ Lt₁^*(η_E)` and
 `Lt₂^*(ε_A) ∘ λ^K_{Φ_{K'}(A)} = ε'_{Lt₂^*A} ∘ Φ_{L(t')^*K}(α^{K'}_A)`: the two squares
-`Adjunction.MateUnitCounitSquares adj adj' (alphaQc hC' hK')` of Lemma 7.4 for the pair of mates
-`λ^K`, `α^{K'}`.  As Proposition 10.5 in this library, it holds for any `K, K' ∈ D_qc` and any pair
-of adjunctions; the printed statement is the case `K' = K^r` with the adjunctions of
-Proposition 9.3.
+`Adjunction.MateUnitCounitSquares adj adj' (alphaQc hC' hK')` for the pair of mates
+`λ^K`, `α^{K'}`.  It holds for any `K, K' ∈ D_qc` and any pair
+of adjunctions; the printed statement is the case `K' = K^r = 𝐑𝓗om(K, p₂^!𝒪_{Y₂})`.
 
 The statement is `Adjunction.MateUnitCounitSquares` instantiated, whose fields `unit_comp` and
 `counit_comp` are the two equations above; its category structures are those of the types of `adj`,
@@ -396,7 +397,7 @@ theorem mateUnitCounitSquares_alphaQc (C : FMCube (AlgebraicSpaces B S hS))
     Adjunction.MateUnitCounitSquares adj adj' (alphaQc hC' hK') :=
   Adjunction.mateUnitCounitSquares adj adj' _
 
-/-! ### Proposition 10.12 -/
+/-! ### Ascent of full faithfulness and of equivalences -/
 
 section Proposition1012
 
@@ -420,8 +421,8 @@ theorem isZero_of_isZero_pushQcP_fst {Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
     (DCAG.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom _ hqa
       hYT.1 hYT.2.1 hY.2.1 E.obj E.property ((isZero_pushQcP_obj_iff _ hqc hqs E).1 hE))
 
-/-- In Setup 2.20, `α^K` and its mate `β^K` are invertible at every object of `D_qc` (Lemmas 6.11,
-10.1 and 10.2). -/
+/-- In the cube setup, the base change morphism `α^K : L t₂^* Φ_K ⟶ Φ_{L(t')^*K} L t₁^*` and its
+mate `β^K : Φ_K R(t₁)_* ⟶ R(t₂)_* Φ_{L(t')^*K}` are invertible at every object of `D_qc`. -/
 theorem isIso_app_alphaQc_and_mateEquiv (hS' : IsNoetherianSpace S')
     (hT : IsNoetherianSpace T) (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K)
@@ -437,7 +438,7 @@ theorem isIso_app_alphaQc_and_mateEquiv (hS' : IsNoetherianSpace S')
   rw [hmate]
   exact fun X ↦ inferInstance
 
-/-- In Setup 2.20, `Φ_{L(t')^*K}` on `D_qc` has a right adjoint (`BaseChange.transformAdj`). -/
+/-- In the cube setup, `Φ_{L(t')^*K}` on `D_qc` has a right adjoint (`BaseChange.transformAdj`). -/
 theorem isLeftAdjoint_phiTQc (hT : IsNoetherianSpace T) (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K)
     (hC : PushQcqs (setupCube f₁ f₂ t)) : (PhiTQc hC hKq).IsLeftAdjoint := by
@@ -456,7 +457,8 @@ theorem isLeftAdjoint_phiTQc (hT : IsNoetherianSpace T) (hf₁ : IsProperHom f�
     (coheratorAdj _ hWT.1 hWT.2.1) ((pullQc (cubeMap f₁ f₂ t)).obj ⟨K, hKq⟩)
   exact (adj.ofNatIsoLeft (phiTQcIso hC hKq).symm).isLeftAdjoint
 
-/-- **The ascent step of Proposition 10.12 on `D_qc`**: in Setup 2.20 with `t` quasi-affine, if
+/-- **Ascent on `D_qc`** ([GL26, Proposition 10.12], in the proof): in the cube setup with `t`
+quasi-affine, if
 `Φ_K` is fully faithful (resp. an equivalence) on `D_qc`, so is `Φ_{L(t')^*K}`.  No hypothesis on
 `K` beyond `K ∈ D_qc`. -/
 theorem fullyFaithfulOn_and_isEquivalenceOn_dqc_fibreTransform_of_isQuasiAffineHom
@@ -491,9 +493,10 @@ theorem fullyFaithfulOn_and_isEquivalenceOn_dqc_fibreTransform_of_isQuasiAffineH
   exact ⟨fun ⟨_, _⟩ ↦ fullyFaithful_of_mates _ _ (alphaQc hC hKq) hα hβ hcons₁ adj',
     fun _ ↦ isEquivalence_of_mates _ _ (alphaQc hC hKq) hα hβ hcons₁ hcons₂ adj'⟩
 
-/-- **Proposition 10.12** (`prop:ascending`), both cases: the fully faithful case, and the
-equivalence case from Corollary 9.4. The proof uses Lemma 10.9 and Stacks 08H4, and for equivalences
-Corollary 9.4. -/
+/-- **Proposition 10.12** (`prop:ascending`), both cases: in the cube setup with `t` quasi-affine
+and `K` pseudo-coherent and relatively perfect over both factors, if `Φ_K` is fully faithful, resp.
+an equivalence, on `D^b_coh`, so is `Φ_{L(t')^*K}`.  Full faithfulness and equivalence on `D^b_coh`
+and on `D_qc` agree, for `K` as for `L(t')^*K` (Lemma 10.9), and they ascend on `D_qc`. -/
 theorem fullyFaithfulOn_and_isEquivalenceOn_dbCoh_fibreTransform_of_isQuasiAffineHom
     (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
@@ -529,14 +532,10 @@ end Proposition1012
 
 section Ascent
 
-/-- **Proposition 10.12** (`prop:ascending`).  In Setup 2.20 with `t` quasi-affine (`S'`, `T`
+/-- **Proposition 10.12** (`prop:ascending`).  In the cube setup with `t` quasi-affine (`S'`, `T`
 Noetherian, `f_i` proper flat), let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively
 perfect over each `Y_i`.  If `Φ_K` is fully faithful (`equiv = false`), resp. an equivalence
-(`equiv = true`), on `D^b_coh`, then so is `Φ_{L(t')^*K}`. The proof uses Lemmas 3.2, 6.11, 10.1 and
-10.2.
-
-Corollary 9.4 (`BaseChange.dbCoh_obj_of_adjunction_transformOver`) is used only for "an
-equivalence".
+(`equiv = true`), on `D^b_coh`, then so is `Φ_{L(t')^*K}`.
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback} where $t$ is quasi-affine.  Let
 $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  If

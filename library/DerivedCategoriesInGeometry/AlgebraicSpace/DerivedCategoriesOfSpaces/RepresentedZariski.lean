@@ -31,10 +31,12 @@ public import SchemeTheory.Varieties.Geometrically.Reduced
 
 Let `T` be an object of the big fppf site over `S`, with underlying scheme `T`, and let `h_T` be the
 algebraic space it represents. The small étale site of `h_T` is the small étale site of the scheme
-`T`, and the associated-module functor `ε^* : Mod(𝒪_T) ⥤ Mod(𝒪_{h_T})` of Stacks 03DU (4) is
-`AlgebraicGeometry.Space.representedAssociatedModule`. A complex `K` of `𝒪_T`-modules is
-`m`-pseudo-coherent in the sense of Stacks 08CB on the scheme `T` exactly when `ε^*K` is
-`m`-pseudo-coherent in the sense of Stacks 08FT on the small étale site of `h_T`.
+`T`, and `AlgebraicGeometry.Space.representedAssociatedModule` is the functor `ε^* : Mod(𝒪_T) ⥤
+Mod(𝒪_{h_T})` that associates to a module its module on the étale site ([Stacks, Tag 03DU]). A
+complex `K` of `𝒪_T`-modules is `m`-pseudo-coherent on the scheme `T` if and only if `ε^*K` is on
+the small étale site of `h_T`: in both cases the complex is locally the target of a morphism from a
+strictly perfect complex that is an isomorphism on cohomology in the degrees `> m` and surjective in
+the degree `m` ([Stacks, Tag 08CB], [Stacks, Tag 08FT]).
 
 ## Main results
 

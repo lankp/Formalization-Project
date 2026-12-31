@@ -12,17 +12,23 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # Flat models of finite type over `ℤ`
 
-Maps out of finitely presented algebras and modules into a directed colimit factor through a stage
-(the elementwise form of Stacks 00QO and 05LI); in the directed system of finite type models of
-Stacks 00R1 the module becomes flat over the base at some stage; and parts (1) and (2) of
-Stacks 02JO.
+Let `R → S` be a ring map of finite presentation and `M` an `S`-module of finite presentation that
+is flat over `R`. Then `S` and `M` are the base change of an `R'`-algebra `S'` of finite
+presentation and an `S'`-module `M'` flat over `R'`, for a ring `R'` of finite type over `ℤ`.
 
 ## Main results
 
-* `AlgHom.exists_comp_eq_of_finitePresentation`, `LinearMap.exists_comp_eq_of_finitePresentation`
-* `Algebra.FiniteTypeSystem.exists_flat_stage`
-* `Module.Flat.exists_finiteType_model`: Stacks 02JO (1).
-* `Module.Flat.exists_finitePresentation_model_of_directed`: Stacks 02JO (2).
+* `AlgHom.exists_comp_eq_of_finitePresentation`, `LinearMap.exists_comp_eq_of_finitePresentation`:
+  a map from a finitely presented algebra or module into a directed colimit factors through a stage.
+* `Algebra.FiniteTypeSystem.exists_flat_stage`: in the directed system of models of finite type over
+  `ℤ` the module becomes flat over the base at some stage.
+* `Module.Flat.exists_finiteType_model`: the model `(R', S', M')` exists.
+* `Module.Flat.exists_finitePresentation_model_of_directed`: if `R` is a directed colimit of rings
+  `R_i`, there is such a model over some `R_i`.
+
+## References
+
+* [Stacks Project, Tag 02JO](https://stacks.math.columbia.edu/tag/02JO)
 -/
 
 @[expose] public section
@@ -280,7 +286,7 @@ end Algebra.FiniteTypeSystem
 
 open Algebra.FiniteTypeSystem in
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
-/-- Stacks 02JO (1) for `R` and `S` in one universe. -/
+/-- `Module.Flat.exists_finiteType_model` for `R` and `S` in one universe. -/
 private theorem Module.Flat.exists_finiteType_model_aux {R S : Type u} [CommRing R] [CommRing S]
     [Algebra R S] [Algebra.FinitePresentation R S] (M : Type w) [AddCommGroup M] [Module R M]
     [Module S M] [IsScalarTower R S M] [Module.FinitePresentation S M] [Module.Flat R M] :
@@ -316,7 +322,7 @@ private theorem Module.finitePresentation_of_bijective_algebraMap {S' S M : Type
   have : Module.FinitePresentation S' S := .of_equiv (.ofBijective (Algebra.linearMap S' S) h)
   .trans S' M S
 
-/-- Stacks 02JO (1) with the model in the universe of `R`. -/
+/-- `Module.Flat.exists_finiteType_model` with the model in the universe of `R`. -/
 private theorem Module.Flat.exists_finiteType_model_aux' {R : Type u} {S : Type*} [CommRing R]
     [CommRing S]
     [Algebra R S] [Algebra.FinitePresentation R S] (M : Type w) [AddCommGroup M] [Module R M]

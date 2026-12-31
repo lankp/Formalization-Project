@@ -11,19 +11,20 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Clos
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeIndependence.ComparisonComplexEquations
 
 /-!
-# The residual local identity of Stacks 0E23, reduced to a merge coherence
+# The identity between the local rings of a base change square, reduced to a merge coherence
 
 `DCAG.Cohomology.ClosedImmersionBaseChange.LocalBaseChangeIdentityAt` is an identity between
-morphisms built from the four local rings of a cartesian square `i' ≫ f = g ≫ i` with `i` a
-closed immersion. This file states three successively simpler identities, each implying the
-previous one: the first removes the unit of the germ adjunction for `i'` and the underived
-comparison of Stacks 065Z, the second also the counit of the germ adjunction for `i`, and the
+morphisms built from the four local rings of a cartesian square `i' ≫ f = g ≫ i` with `i` a closed
+immersion. This file states three successively simpler identities, each implying the previous one:
+the first removes the unit of the germ adjunction for `i'` and the underived base change map of the
+local rings ([Stacks, Tag 065Z]), the second also the counit of the germ adjunction for `i`, and the
 third also the two comparisons of derived with degreewise extension of scalars.
 
 ## Main definitions
 
-* `DCAG.Cohomology.ClosedImmersionBaseChange.MergeCounitIdentityAt`: the residual identity
-  with the unit of the germ adjunction for `i'` and the underived comparison removed.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.MergeCounitIdentityAt`: the identity
+  `LocalBaseChangeIdentityAt` with the unit of the germ adjunction for `i'` and the underived
+  comparison removed.
 * `DCAG.Cohomology.ClosedImmersionBaseChange.MergeIdentityAt`: the same with the counit of the
   germ adjunction for `i` removed as well.
 * `DCAG.Cohomology.ClosedImmersionBaseChange.MergeCoherenceAt`: the same with the two
@@ -231,8 +232,8 @@ local macro "sourceChain" sq:term:max w:term:max P:term:max : term =>
 
 open AlgebraicGeometry DCAG.Cohomology.DerivedBaseChange DCAG.ModuleSkyscraper in
 open DerivedCategory (Q) in
-/-- The *merge–counit identity* at `w` and `P`: the residual local identity of Stacks 0E23 with
-the unit of the germ adjunction for `i'` and the underived comparison of Stacks 065Z removed.
+/-- The *merge–counit identity* at `w` and `P`: `LocalBaseChangeIdentityAt` with the unit of the
+germ adjunction for `i'` and the underived base change map of the local rings removed.
 
 On the left, the merge of the extensions of scalars for `i'` and `f`, the transport along the
 diagonal of the square, the merge for `g` and `i` read backwards, the counit of the germ
@@ -240,11 +241,12 @@ adjunction for `i` at `g w` and the two factorizations that bring the derived st
 to `DerivedCategory.Q` of the stalk complex — that is, the argument of derived restriction of
 scalars in `DCAG.Cohomology.ClosedImmersionBaseChange.LocalBaseChangeIdentityAt`.
 
-On the right, derived extension of scalars along the germ map of `i'` of the source chain of
-Stacks 0661 read against its comparison, then the comparison of derived with degreewise extension
-of scalars along that germ map, and then `DerivedCategory.Q` of the *degreewise* merge and counit
-that `RingTheory.TorIndependence.derivedBaseChangeComparison_fst_mapHomologicalComplex_app`
-exhibits the underived comparison as. -/
+On the right, derived extension of scalars along the germ map of `i'` of the source chain read
+against the comparison of derived with degreewise extension of scalars, then the comparison of
+derived with degreewise extension of scalars along that germ map, and then `DerivedCategory.Q` of
+the *degreewise* merge and counit that
+`RingTheory.TorIndependence.derivedBaseChangeComparison_fst_mapHomologicalComplex_app` exhibits the
+underived comparison as. -/
 abbrev MergeCounitIdentityAt (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (w : Z')
     (P : CochainComplex Z.Modules ℤ) : Prop :=
@@ -389,11 +391,11 @@ and `i`, and — under derived extension of scalars along the germ map of `g ≫
 stalk of `Ri_*` on the image together with the two factorizations that bring the derived stalk at
 `g w` down to `DerivedCategory.Q` of the stalk complex.
 
-On the right, derived extension of scalars along the germ map of `i'` of the source chain of
-Stacks 0661 read against its comparison, then the *untransported* composition isomorphism
-`DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompIso` for the germ map of `f`
-through the comparison of the two presentations of the image point and the germ map of `i'`, and
-then the transport along
+On the right, derived extension of scalars along the germ map of `i'` of the source chain read
+against the comparison of derived with degreewise extension of scalars, then the *untransported*
+composition isomorphism `DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompIso` for the
+germ map of `f` through the comparison of the two presentations of the image point and the germ map
+of `i'`, and then the transport along
 `DCAG.Cohomology.ClosedImmersionBaseChange.stalkMap_ringHom_square`.
 
 Neither side carries a unit, a counit or a comparison. -/

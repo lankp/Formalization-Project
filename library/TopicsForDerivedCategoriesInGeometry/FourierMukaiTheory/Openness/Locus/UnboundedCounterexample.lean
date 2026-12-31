@@ -19,19 +19,20 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.R
 /-!
 # A Fourier--Mukai locus that is not open
 
-Example 12.10 of [GL26] (`ex:fm_locus_counterexample`): on `S = Y₁ = Y₂ = Spec ℤ`, with `f₁` and
-`f₂` the identity, the kernel
+Let `p₁, p₂, …` be different prime numbers and `t_n : Spec 𝔽_{p_n} ⟶ Spec ℤ` the closed immersions.
+On `S = Y₁ = Y₂ = Spec ℤ`, with `f₁` and `f₂` the identity, the kernel
 
 `K = 𝒪 ⊕ ⨁_{n ≥ 1} (t_n)_*𝒪[n] ∈ D^-_coh(S)`
 
-(`DCAG.BaseChange.primeSkyscraperKernel`) has the fibre `𝟭` at the points other than the
-`p_n`, and the fibre `E ↦ E ⊕ E[n] ⊕ E[n+1]`, which is not fully faithful, at `p_n`.  So `FM(K)`
-and `fm(K)` are the complement of `{p₁, p₂, …}`, which is not open: the boundedness of the kernel
-cannot be dropped in Theorem 12.9.
+(`DCAG.BaseChange.primeSkyscraperKernel`, [GL26, Example 12.10]) has the fibre `𝟭` at the points
+other than the `p_n`, and the fibre `E ↦ E ⊕ E[n] ⊕ E[n+1]`, which is not fully faithful, at `p_n`.
+So `FM(K)` and `fm(K)` are the complement of `{p₁, p₂, …}`, which is not open: the boundedness of
+the kernel cannot be dropped in the theorem that `FM(K)` is open for `K ∈ D^b_coh`
+(`isOpen_FMLocus_and_preimage_FMLocus_eq`).
 
 ## Main results
 
-* `DCAG.Openness.not_isOpen_FMLocus_primeSkyscraperKernel`: Example 12.10.
+* `DCAG.Openness.not_isOpen_FMLocus_primeSkyscraperKernel`: the loci of this kernel are not open.
 * `DCAG.Openness.not_bijective_map_id_biprod_shift`: if `𝒪_X ≠ 0`, then
   `End(𝒪_X)` has dimension `1` over `Γ(X, 𝒪_X)` and `End(𝒪_X ⊕ 𝒪_X[a] ⊕ 𝒪_X[b])` has dimension at
   least `3`, so that `E ↦ E ⊕ E[a] ⊕ E[b]` is not fully faithful.
@@ -138,7 +139,8 @@ variable (B : BigFppfSite.{u}) (p : ℕ+ → ℕ)
 
 /-! ### The transform and its fibres -/
 
-/-- `Φ_K ≅ - ⊗^L K`, for the kernel `K` of [GL26, Example 12.10]. -/
+/-- `Φ_K ≅ - ⊗^L K`, for the kernel `K = 𝒪 ⊕ ⨁_{n ≥ 1} (t_n)_*𝒪[n]` on `Spec ℤ`
+([GL26, Example 12.10]). -/
 def transformPrimeSkyscraperKernelIso :
     transformOver (𝟙 (BaseChange.specIntSpace B)) (𝟙 _) (primeSkyscraperKernel B p) ≅
       (tensor _).flip.obj (primeSkyscraperSum B p) :=

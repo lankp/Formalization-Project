@@ -15,12 +15,22 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 
 For a cartesian square `g' ≫ f = f' ≫ g` of algebraic spaces with `f` quasi-compact and
 quasi-separated, `K ∈ D_QCoh(𝒪_X)`, `K' ∈ D_QCoh(𝒪_{X'})` and `φ : L(g')^*K ⟶ K'`, the composite
-`Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` is invertible as soon as condition (2) of Stacks 0DKG
-holds: the composite of Stacks 065Z is an isomorphism on every affine étale quadruple.
+`Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` is invertible as soon as it is on affine étale charts.
+
+The condition on charts is `AlgebraicGeometry.Space.AffineChartwiseBaseChange`: for all affine
+schemes `U ⟶ V ⟵ V'` étale over `X ⟶ Y ⟵ Y'` and `U' = V' ×_V U`, with `a : U ⟶ X` and
+`a' : U' ⟶ X'`, the composite
+
+`RΓ(U, a^*K) ⊗ᴸ_{𝒪(V)} 𝒪(V') ⟶ RΓ(U, a^*K) ⊗ᴸ_{𝒪(U)} 𝒪(U') ⟶ RΓ(U', (a')^*K')`
+
+is an isomorphism.  Below it is called the *chartwise condition*, and `U, V, V', U'` an *affine
+quadruple*.  The composite `Lg^*Rf_*K ⟶ Rf'_*K'` is
+`AlgebraicGeometry.Space.smallEtaleDerivedBaseChangeComp`, called the *composite attached to `φ`*.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange`
+* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange`:
+  the theorem ([Stacks, Tag 0DKH]).
 -/
 
 @[expose] public noncomputable section
@@ -163,7 +173,8 @@ section Congr
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS}
 
-/-- Transport of the composite of Stacks 0DKH along equalities of the vertical morphisms. -/
+/-- The invertibility of the composite attached to `φ` is transported along equalities of the
+vertical morphisms. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_congr_vertical {f₁ f₂ : X ⟶ Y} {f₁' f₂' : X' ⟶ Y'}
     (g : Y' ⟶ Y) (g' : X' ⟶ X) (hf : f₁ = f₂) (hf' : f₁' = f₂') (w₁ : g' ≫ f₁ = f₁' ≫ g)
     (w₂ : g' ≫ f₂ = f₂' ≫ g) (K : _) (K' : _)
@@ -180,8 +191,9 @@ section Quadruple
 variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
   (g' : X' ⟶ X)
 
-/-- **Condition (2) of Stacks 0DKG at one affine quadruple**, read on the composite of Stacks
-0DKH for its square of affine representables. -/
+/-- **The chartwise condition at one affine quadruple**, read on the square of represented algebraic
+spaces: the composite `Lg^*Rf_* ⟶ Rf'_*` of this square, at the restrictions of `K`, `K'` and `φ`,
+is invertible. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange_quadruple
     (w : g' ≫ f = f' ≫ g)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
@@ -226,7 +238,7 @@ section Stack
 
 variable {X₁ X₁' Y₁ Y₁' U₁ P₁ : AlgebraicSpaces B S hS}
 
-/-- The composite of Stacks 0DKH for a square `P₁ ⟶ U₁` over `Y₁' ⟶ Y₁` stacked on a square
+/-- The composite attached to a map for a square `P₁ ⟶ U₁` over `Y₁' ⟶ Y₁` stacked on a square
 `X₁' ⟶ X₁` over `Y₁' ⟶ Y₁` along a chart `u : U₁ ⟶ X₁`, at the restrictions `Lu^*E`,
 `L(q)^*K'` and the map induced by `φ : L(c₁)^*E ⟶ K'`. -/
 noncomputable def smallEtaleDerivedBaseChangeCompStack (f₁ : X₁ ⟶ Y₁) (g₁ : Y₁' ⟶ Y₁)
@@ -251,8 +263,9 @@ variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' :
 
 /-- **The affine step of the reduction.** For a square of charts `X'_1 ⟶ X_1` over
 `W₀ ⟶ V₀` mapping étale to the original square, an affine chart `u : U₀ ⟶ X_1` and the induced
-`P₀ = W₀ ×_{V₀} U₀`, condition (2) of Stacks 0DKG gives the invertibility of the composite of
-Stacks 0DKH for the square of `P₀ ⟶ U₀` over `W₀ ⟶ V₀`, at the restrictions of `K`, `K'`, `φ`. -/
+`P₀ = W₀ ×_{V₀} U₀`, the chartwise condition gives the invertibility of the composite
+`Lg^*Rf_* ⟶ Rf'_*` for the square of `P₀ ⟶ U₀` over `W₀ ⟶ V₀`, at the restrictions of `K`, `K'`,
+`φ`. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange_chartQuadruple
     (w : g' ≫ f = f' ≫ g)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
@@ -368,7 +381,7 @@ section KunnethCover
 variable {X₁ X₁' Y₁ Y₁' : AlgebraicSpaces B S hS} (f₁ : X₁ ⟶ Y₁) (g₁ : Y₁' ⟶ Y₁) (f₁' : X₁' ⟶ Y₁')
   (c₁ : X₁' ⟶ X₁)
 
-/-- **The Künneth reduction of Stacks 0DKH, étale local on `X`.** For a cartesian square with
+/-- **The invertibility of the composite is étale local on `X`.** For a cartesian square with
 `f, g` quasi-compact and quasi-separated and `Y'` affine, the composite attached to `φ` is
 invertible as soon as, for a covering family of affine étale charts `V i` of `X` and cartesian
 squares `U'_i = V i ×_X X'`, the composites for the squares `U'_i ⟶ V i` over `Y' ⟶ Y`, at the
@@ -540,8 +553,8 @@ theorem isPullback_affineChartPullbackLift {X₁ X₁' : AlgebraicSpaces B S hS}
 
 /-- **The chart step of the reduction.** For a cartesian square of charts `X'_1 ⟶ X_1` over
 `W₀ ⟶ V₀` (affine) mapping étale to the original square, with `X_1 ⟶ V₀` quasi-compact and
-quasi-separated, condition (2) of Stacks 0DKG for the original square gives the invertibility of
-the composite of Stacks 0DKH for the square of charts at the restrictions of `K`, `K'`, `φ`. -/
+quasi-separated, the chartwise condition for the original square gives the invertibility of the
+composite `Lg^*Rf_* ⟶ Rf'_*` for the square of charts at the restrictions of `K`, `K'`, `φ`. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange_chart
     (w : g' ≫ f = f' ≫ g)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
@@ -644,10 +657,12 @@ section Main
 variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
   {g' : X' ⟶ X}
 
-/-- **Stacks 0DKH from condition (2) of Stacks 0DKG.** For a cartesian square of algebraic
-spaces with `f` quasi-compact and quasi-separated, `K ∈ D_QCoh(𝒪_X)`, `K' ∈ D_QCoh(𝒪_{X'})` and
-`φ : L(g')^*K ⟶ K'` such that the composite of Stacks 065Z is an isomorphism on every affine
-étale quadruple, the composite `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` is an isomorphism. -/
+/-- **Base change from affine étale charts** ([Stacks, Tag 0DKH]). For a cartesian square of
+algebraic spaces with `f` quasi-compact and quasi-separated, `K ∈ D_QCoh(𝒪_X)`,
+`K' ∈ D_QCoh(𝒪_{X'})` and `φ : L(g')^*K ⟶ K'` such that the composite
+`RΓ(U, a^*K) ⊗ᴸ_{𝒪(V)} 𝒪(V') ⟶ RΓ(U', (a')^*K')` is an isomorphism for every affine quadruple
+`U, V, V', U'` (`AffineChartwiseBaseChange`), the composite
+`Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` is an isomorphism. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange
     (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)

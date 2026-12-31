@@ -11,20 +11,23 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 public import Preliminaries.Categories.FiberedCategory.FibreProductsCartesian
 
 /-!
-# Fibre products in a fibred category (Stacks 06N5)
+# Fibre products in a fibred category
 
 Let `p : 𝒮 ⥤ 𝒞` be a fibred category, and let `φ : x ⟶ y` and `g : z ⟶ y` be
 morphisms of `𝒮` with `φ` strongly cartesian over its image `p φ`. Assume the fibre
 product `p x ×_{p y} p z` exists in the base `𝒞`.
 
-Because `p` is fibred, the second projection `pr₂ : p x ×_{p y} p z ⟶ p z` has a
-strongly cartesian lift `a : w ⟶ z`; the object `w` is Stacks' `pr₂^* z`. Its image
-`p w` is the fibre product of the images and `p a` is `pr₂`, so Stacks 06N4 applies
-and identifies `w` with `x ×_y z`. Three consequences are recorded here: the fibre
-product `x ×_y z` exists in `𝒮`; the functor `p` carries the resulting square to a
-fibre product square in `𝒞`, so `p (x ×_y z) = p x ×_{p y} p z`; and the second
-projection `x ×_y z ⟶ z` is again strongly cartesian, being the composite of the
-canonical isomorphism `x ×_y z ≅ w` with `a`.
+Because `p` is fibred, the second projection `pr₂ : p x ×_{p y} p z ⟶ p z` has a strongly cartesian
+lift `a : w ⟶ z`. Its image `p w` is the fibre product of the images and `p a` is `pr₂`, so `w` is
+the fibre product `x ×_y z`, by `exists_isLimit_pullbackCone_of_isStronglyCartesian`. Three
+consequences are recorded here: the fibre product `x ×_y z` exists in `𝒮`; the functor `p` carries
+the resulting square to a fibre product square in `𝒞`, so `p (x ×_y z) = p x ×_{p y} p z`; and the
+second projection `x ×_y z ⟶ z` is again strongly cartesian, being the composite of the canonical
+isomorphism `x ×_y z ≅ w` with `a`.
+
+## References
+
+* [Stacks Project, Tag 06N5](https://stacks.math.columbia.edu/tag/06N5)
 -/
 
 @[expose] public section

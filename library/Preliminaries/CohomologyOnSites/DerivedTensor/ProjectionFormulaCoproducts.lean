@@ -57,20 +57,15 @@ public import Preliminaries.SitesAndSheaves.SemiRepresentable.PushPullNaturality
 public import SchemeTheory.Schemes.TopoiBridge.ClosedImmersion
 
 /-!
-# The projection formula on ringed topoi and direct sums
+# The derived tensor product on a ringed site preserves colimits
 
-Let `f : (Sh(C), 𝒪_C) ⟶ (Sh(D), 𝒪_D)` be a morphism of ringed topoi presented by a morphism of
-sites and `E ∈ D(𝒪_C)`. This file proves that the projection-formula map of
-[Stacks, Tag 0B56], `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)`, is invertible at a direct sum `⊕ K_j` as
-soon as it is invertible at every `K_j` and `Rf_*` commutes with the direct sum of the
-`E ⊗^L Lf^*K_j`. This is the step of the proof of [Stacks, Tag 08IN] that passes from `K = 𝒪[n]`
-to all of `D(𝒪_D)` through [Stacks, Tag 09PB].
+On a ringed site the functor `- ⊗^L B` on the derived category is left adjoint to `RSheafHom(B, -)`,
+so it commutes with the colimits that exist, in particular with direct sums.
 
 ## Main results
 
-* `DCAG.Cohomology.ProjectionFormulaCoproducts.preservesColimitsOfSize_tensor_flip_obj`,
-  `preservesColimitsOfSize_tensor_obj`: the derived tensor product of a ringed site commutes with
-  colimits in each variable, being a left adjoint ([Stacks, Tag 08J8]).
+* `DCAG.Cohomology.ProjectionFormulaCoproducts.preservesColimitsOfSize_tensor_flip_obj`: the
+  statement.
 
 ## References
 

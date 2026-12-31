@@ -28,8 +28,8 @@ S' --g---> S
 ```
 
 with `f` quasi-compact and quasi-separated and `S`, `S'` affine, and `K` a complex on `X` with
-quasi-coherent cohomology, the derived base change map of [Stacks, Tag 08HY] at `K` is invertible if
-the one of the transposed square is invertible at `𝒪_{S'}[0]`.
+quasi-coherent cohomology, the derived base change map `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K` ([Stacks, Tag
+08HY]) is invertible if the one of the transposed square is invertible at `𝒪_{S'}[0]`.
 
 ## Main definitions
 
@@ -344,9 +344,9 @@ theorem isIso_derivedBaseChangeMap_of_isIso_unitBaseChange
 
 /-- **Derived base change over affine bases from the transposed square.**  Let the square be
 cartesian with `f` quasi-compact and quasi-separated and `S`, `S'` affine, and let `K` on `X` have
-quasi-coherent cohomology.  If the derived base change map of the transposed square is invertible
-at `𝒪_{S'}[0]`, then the derived base change map of [Stacks, Tag 08HY] at `K` is invertible.  See
-also [Stacks, Tag 08IB]. -/
+quasi-coherent cohomology.  If the derived base change map of the transposed square is invertible at
+`𝒪_{S'}[0]`, then the derived base change map `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K` is invertible (compare
+[Stacks, Tag 08IB]). -/
 theorem isIso_derivedBaseChangeMap_of_isIso_transposedUnitBaseChange
     [IsAffine S] [IsAffine S'] (hsq : IsPullback g' f' f g)
     (hqc : QuasiCompact f) (hqs : QuasiSeparated f)

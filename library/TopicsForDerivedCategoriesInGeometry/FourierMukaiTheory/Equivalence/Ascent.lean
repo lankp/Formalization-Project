@@ -18,9 +18,10 @@ public import TriangulatedCategories.Mates.Calculus
 import TriangulatedCategories.Basic
 
 /-!
-# Base change of full faithfulness along adjoint squares (GL26 §10, categorical part)
+# Base change of full faithfulness along adjoint squares
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §10.
+The categorical part of the ascent of full faithfulness of integral transforms (Guisado
+Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §10).
 Consider a square of categories
 
 ```
@@ -30,7 +31,8 @@ A' --Φ'--> B'
 ```
 
 with adjunctions `t₁ ⊣ u₁`, `t₂ ⊣ u₂` and a 2-cell `α : t₂ ∘ Φ ⟶ Φ' ∘ t₁` whose mate is
-`β : Φ ∘ u₁ ⟶ u₂ ∘ Φ'` (GL26: `α^K` of Lemma 6.11 and `β^K` of Lemma 10.1, mates by Lemma 10.2).
+`β : Φ ∘ u₁ ⟶ u₂ ∘ Φ'`.  For integral transforms these are the base change morphisms
+`α^K : L t₂^* Φ_K ⟶ Φ_{L(t')^*K} L t₁^*` and `β^K : Φ_K R(t₁)_* ⟶ R(t₂)_* Φ_{L(t')^*K}`.
 
 ## Main results
 
@@ -42,8 +44,8 @@ with adjunctions `t₁ ⊣ u₁`, `t₂ ⊣ u₂` and a 2-cell `α : t₂ ∘ Φ
   (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`): for adjunctions `Φ ⊣ R`,
   `Φ' ⊣ R'` and a 2-cell `α : t₁ ∘ R ⟶ R' ∘ t₂` whose mate `β` under `t_i ⊣ u_i` is invertible, the
   left mate `λ` of `α` under `Φ ⊣ R`, `Φ' ⊣ R'` is invertible.
-* `fullyFaithful_of_mates`, `isEquivalence_of_mates`: the ascent step of Proposition 10.12
-  (`prop:ascending`): in pretriangulated categories, with `u₁` (resp. `u₁` and `u₂`) reflecting zero
+* `fullyFaithful_of_mates`, `isEquivalence_of_mates`: ascent (used for Proposition 10.12,
+  `prop:ascending`): in pretriangulated categories, with `u₁` (resp. `u₁` and `u₂`) reflecting zero
   objects and `t_i` commuting with the shift, if `α` and `β` are invertible and `Φ` is fully
   faithful (resp. an equivalence), then so is `Φ'`.
 
@@ -105,7 +107,7 @@ theorem bijective_map_of_mates {B₀ : A} {X : A'} (hα : IsIso (α.app B₀))
 
 end Mates
 
-/-! ### Proposition 10.5, categorical form -/
+/-! ### Invertibility of the other mate -/
 
 section Proposition105
 
@@ -145,12 +147,12 @@ theorem mateEquiv_symm_app_comp (adj : Φ ⊣ R) (adj' : Φ' ⊣ R') (pp₁ : t�
 
 /-- **GL26 Proposition 10.5** (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`),
 **categorical form**.  Let `Φ ⊣ R`, `Φ' ⊣ R'`, `t₁ ⊣ u₁`, `t₂ ⊣ u₂` and
-`α : t₁ ∘ R ⟶ R' ∘ t₂` (GL26: `α^{K^r}`, Lemma 6.11 for `K^r`).  If the mate
-`β = mateEquiv pp₂ pp₁ α : R ∘ u₂ ⟶ u₁ ∘ R'` of `α` under `t_i ⊣ u_i` is invertible (GL26:
-`β^{K^r}`, Lemma 10.1, the mate by Lemma 10.2), then the left mate
+`α : t₁ ∘ R ⟶ R' ∘ t₂`.  If the mate
+`β = mateEquiv pp₂ pp₁ α : R ∘ u₂ ⟶ u₁ ∘ R'` of `α` under `t_i ⊣ u_i` is invertible, then the left
+mate
 `λ : Φ' ∘ t₁ ⟶ t₂ ∘ Φ` of `α` under `Φ ⊣ R`, `Φ' ⊣ R'` is invertible: precomposition with `λ_E` is
 a composite of bijections (`mateEquiv_symm_app_comp`), so `λ_E` is an isomorphism by the Yoneda
-lemma (Stacks 001P).  Invertibility of `α` alone would not suffice (GL26 Remark 10.6). -/
+lemma.  Invertibility of `α` alone would not suffice (GL26 Remark 10.6). -/
 theorem isIso_mateEquiv_symm_of_isIso (adj : Φ ⊣ R) (adj' : Φ' ⊣ R') (pp₁ : t₁ ⊣ u₁)
     (pp₂ : t₂ ⊣ u₂) (α : TwoSquare R t₂ t₁ R') (hβ : IsIso (mateEquiv pp₂ pp₁ α)) :
     IsIso ((mateEquiv adj adj').symm α) := by
@@ -208,8 +210,8 @@ theorem isZero_of_forall_essImage [Preadditive A] [t₁.Additive]
 omit [Preadditive B'] [HasZeroObject B'] [HasShift B' ℤ] [∀ n : ℤ, (shiftFunctor B' n).Additive]
   [Pretriangulated B'] [HasShift B ℤ] [t₂.CommShift ℤ] in
 include pp₁ pp₂ in
-/-- **Ascent of full faithfulness** (the ascent step of GL26 Proposition 10.12, `prop:ascending`,
-for "fully faithful").  If `α` and its mate `β` are invertible, `u₁` reflects zero objects and `Φ`
+/-- **Ascent of full faithfulness** (GL26 Proposition 10.12, `prop:ascending`, in the proof).
+If `α : t₂ ∘ Φ ⟶ Φ' ∘ t₁` and its mate `β` are invertible, `u₁` reflects zero objects and `Φ`
 is fully faithful, then `Φ'` is fully faithful, for any right adjoint `R'` of `Φ'`. -/
 theorem fullyFaithful_of_mates [Preadditive A] [t₁.Additive]
     (hα : ∀ B₀, IsIso (α.app B₀)) (hβ : ∀ X, IsIso ((mateEquiv pp₁ pp₂ α).app X))
@@ -234,9 +236,9 @@ theorem fullyFaithful_of_mates [Preadditive A] [t₁.Additive]
   exact ⟨adj'.fullyFaithfulLOfIsIsoUnit.full, adj'.fullyFaithfulLOfIsIsoUnit.faithful⟩
 
 include pp₁ pp₂ in
-/-- **Ascent of equivalences** (the ascent step of GL26 Proposition 10.12, `prop:ascending`, for "an
-equivalence").  If `α` and its mate `β` are invertible, `u₁` and `u₂` reflect zero objects and `Φ`
-is an equivalence, then `Φ'` is an equivalence. -/
+/-- **Ascent of equivalences** (GL26 Proposition 10.12, `prop:ascending`, in the proof).
+If `α : t₂ ∘ Φ ⟶ Φ' ∘ t₁` and its mate `β` are invertible, `u₁` and `u₂` reflect zero objects and
+`Φ` is an equivalence, then `Φ'` is an equivalence. -/
 theorem isEquivalence_of_mates [Preadditive A] [t₁.Additive] [Preadditive B] [t₂.Additive]
     (hα : ∀ B₀, IsIso (α.app B₀)) (hβ : ∀ X, IsIso ((mateEquiv pp₁ pp₂ α).app X))
     (hcons₁ : ∀ Y : A', IsZero (u₁.obj Y) → IsZero Y)

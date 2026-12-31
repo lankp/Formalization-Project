@@ -31,8 +31,9 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Bounde
 /-!
 # Derived fibres: the structure sheaf of a Noetherian algebraic space
 
-The structure sheaf of a Noetherian algebraic space satisfies the hypotheses of [GL26, Lemma 2.9],
-which computes the support by derived fibres; and the derived fibre of a Noetherian ring `R`, as a
+The structure sheaf of a Noetherian algebraic space lies in `D_qc` and has coherent cohomology, the
+hypotheses under which the support is computed by derived fibres ([GL26, Lemma 2.9]); and the
+derived fibre of a Noetherian ring `R`, as a
 complex in degree zero, is nonzero at every prime.
 
 ## Main results

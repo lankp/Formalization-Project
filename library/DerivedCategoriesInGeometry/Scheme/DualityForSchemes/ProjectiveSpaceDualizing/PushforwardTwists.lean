@@ -11,36 +11,19 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFor
 public import SchemeTheory.CohomologyOfSchemes.Trace
 
 /-!
-# The derived direct image of the twists of the structure sheaf on projective space
+# Derived direct images of a module placed in one degree
 
-Let `S` be a scheme, let `n = m + 1 ≥ 1` and let `f : ℙⁿ_S ⟶ S` be the structure morphism. The
-higher direct images of the twists `𝒪(d)` are computed by [Stacks, Tag 01XW] over an arbitrary
-base: they vanish outside the degrees `0` and `n`, `f_* 𝒪 = 𝒪_S`, every twist in the band
-`-n ≤ d ≤ -1` has no higher direct image at all, and `Rⁿ f_* 𝒪(-n-1) ≅ 𝒪_S` is the trace. Read in
-the unbounded derived category, through `H^q(Rf_*(ℱ[a])) = R^{q-a} f_* ℱ`, this says:
+Let `f : X ⟶ Y` be a morphism of schemes and `ℱ` a sheaf of modules on `X`, placed in degree `a`.
+The cohomology of its derived direct image in degree `q` is `R^{q-a} f_* ℱ` for `q ≥ a` and zero for
+`q < a`. An object of a derived category whose cohomology is concentrated in one degree is its
+cohomology object placed in that degree.
 
-* `Rf_*(𝒪(d)[a]) = 0` for `-n ≤ d ≤ -1`;
-* `Rf_*(𝒪[a]) ≅ 𝒪_S[a]`;
-* `Rf_*(𝒪(-n-1)[a]) ≅ 𝒪_S[a - n]`.
+## Main results
 
-These are the three computations the proof of [Stacks, Tag 0A9W] feeds into the right adjoint of
-`Rf_*`.
-
-## Implementation notes
-
-The derived categories are at a free model `HasDerivedCategory.{w}`, as for
-`DCAG.Duality.derivedPushforward` itself; the identification of the cohomology of
-`Rf_*(ℱ[a])` with the classical right derived functors is
-`DCAG.Duality.DerivedPushforward.singleCompDerivedPushforwardHomologyIso`, which holds at every
-model. The vanishing statements of the higher direct images are stated with
-`CategoryTheory.Functor.rightDerivedPlus` at the standard model and are converted to Mathlib's
-`ℕ`-indexed right derived functors by `DCAG.DerivedIndexing.rightDerivedIso`, in a section of its
-own so that the standard model never meets the free one.
-
-## References
-
-* [Stacks Project, Tag 01XW](https://stacks.math.columbia.edu/tag/01XW)
-* [Stacks Project, Tag 0A9W](https://stacks.math.columbia.edu/tag/0A9W)
+* `DCAG.Duality.ProjectiveSpaceDualizing.isZero_homology_derivedPushforward_single`: the vanishing
+  of the cohomology in degree `q` if `R^{q-a} f_* ℱ = 0`.
+* `DCAG.Duality.ProjectiveSpaceDualizing.isoSingleOfConcentrated`: an object with cohomology in one
+  degree.
 -/
 
 @[expose] public noncomputable section
@@ -60,8 +43,9 @@ variable (m : ℕ) (S : Scheme.{u})
 variable [HasDerivedCategory.{w} (projectiveSpaceOver (m + 1) S).Modules]
   [HasDerivedCategory.{w} S.Modules]
 
-/-- The cohomology of `Rf_*(ℱ[a])` in a degree `q` vanishes when `R^{q-a} f_* ℱ` does, and below
-degree `a` it always vanishes; for an arbitrary morphism of schemes `f`. -/
+/-- Let `ℱ` be placed in degree `a`. The cohomology of its derived direct image in a degree `q`
+vanishes when `R^{q-a} f_* ℱ` does, and below degree `a` it always vanishes; for an arbitrary
+morphism of schemes `f`. -/
 theorem isZero_homology_derivedPushforward_single {X Y : Scheme.{u}} (f : X ⟶ Y)
     [HasDerivedCategory.{w} X.Modules] [HasDerivedCategory.{w} Y.Modules] (F : X.Modules)
     (a q : ℤ)
@@ -77,7 +61,7 @@ theorem isZero_homology_derivedPushforward_single {X Y : Scheme.{u}} (f : X ⟶ 
       ((DCAG.Duality.DerivedPushforward.singleCompDerivedPushforwardHomologyIso f a q k hk).app F)
 
 /-- An object of the derived category whose cohomology is concentrated in degree `b`, where it is
-isomorphic to `M`, is isomorphic to `M[b]`. -/
+isomorphic to `M`, is isomorphic to `M` placed in degree `b`. -/
 def isoSingleOfConcentrated {𝒜 : Type*} [Category 𝒜] [Abelian 𝒜] [HasDerivedCategory 𝒜]
     (K : DerivedCategory 𝒜) (b : ℤ) (M : 𝒜)
     (h : ∀ q, q ≠ b → IsZero ((DerivedCategory.homologyFunctor 𝒜 q).obj K))

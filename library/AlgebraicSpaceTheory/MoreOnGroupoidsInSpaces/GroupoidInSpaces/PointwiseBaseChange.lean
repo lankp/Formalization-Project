@@ -9,15 +9,11 @@ module
 public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.GroupoidInSpaces.Basic
 
 /-!
-# Base change of groupoids in algebraic spaces: the pointwise construction
+# The sections of a fibre product of algebraic spaces
 
-The ingredients of the base change of a groupoid in algebraic spaces along a morphism of bases:
-the base change `AlgebraicGeometry.Space.pullbackMapOver` of a morphism over the base, the
-pointwise base change `AlgebraicGeometry.Space.FiberBaseChange.pointwise` of a pointwise groupoid,
-the description `AlgebraicGeometry.Space.fiberProductAtEquiv` of the sections of a fibre product,
-the identity law from the composition law (`AlgebraicGeometry.Space.mapIdentityOfMapComp`), the
-induced map on composable pairs, and the transport
-`AlgebraicGeometry.Space.transportPointwise` of a pointwise groupoid along bijections.
+The sections of a fibre product of algebraic spaces over a test object are the pairs of sections
+with the same image: `AlgebraicGeometry.Space.fiberProductAtEquiv`.  This describes the objects of
+the base change of a groupoid in algebraic spaces at a test object.
 -/
 
 @[expose] public section

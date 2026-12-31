@@ -17,11 +17,11 @@ and the base change maps as mates.
 
 ## Main definitions
 
-* `BaseChange.pullTensor`: Stacks 07A4, curried: `Lf^*(A ⊗^L K) ≅ Lf^*A ⊗^L Lf^*K`, natural in `A`
-  and `K`.
-* `BaseChange.tensorPullPushData`: the six-functor data of GL26 Setup 2.20 for algebraic spaces:
-  `pullPushData` (derived categories, `Lf^*`, `Rf_*`, pseudofunctoriality) with `⊗^L` and Stacks
-  07A4.
+* `BaseChange.pullTensor`: the isomorphism `Lf^*(A ⊗^L K) ≅ Lf^*A ⊗^L Lf^*K`, natural in `A` and `K`
+  ([Stacks, Tag 07A4]), as an isomorphism of curried functors.
+* `BaseChange.tensorPullPushData`: the adjoint pair of pseudofunctors `Lf^* ⊣ Rf_*` of algebraic
+  spaces (`pullPushData`), together with `⊗^L` and `pullTensor`.  These are the functors and
+  isomorphisms used in [GL26, Setup 2.20].
 
 ## Main results
 
@@ -38,19 +38,19 @@ and the base change maps as mates.
 * `BaseChange.theta_eq_mate`: the base change map `θ : Lg^*Rf_* ⟶ Rf'_*L(g')^*` of a commutative
   square is the mate, with respect to `Lf^* ⊣ Rf_*` and `L(f')^* ⊣ Rf'_*`, of the isomorphism
   `L(f')^*Lg^* ≅ L(g')^*Lf^*` of the pseudofunctor `L(-)^*`.
-* `BaseChange.twoSquare_eq_mate`: axiomMath's base change map `Lg^*Rf_* ⟶ Rf'_*L(g')^*` of a
+* `BaseChange.twoSquare_eq_mate`: AxiomMath's base change map `Lg^*Rf_* ⟶ Rf'_*L(g')^*` of a
   commutative square is the mate, with respect to `Lf^* ⊣ Rf_*` and `L(f')^* ⊣ Rf'_*`, of the
   composite `L(f')^*Lg^* ≅ L(f' ≫ g)^* = L(g' ≫ f)^* ≅ L(g')^*Lf^*` of its composition isomorphisms.
-* `BaseChange.theta_app_eq_baseChangeMap`: axiomMath's base change map is `θ_□` (GL26
+* `BaseChange.theta_app_eq_baseChangeMap`: AxiomMath's base change map is `θ_□` (GL26
   Lemma-Definition 7.13, `PullPushData.theta`): for a commutative square `g' ≫ f = f' ≫ g` of
   algebraic spaces (Mathlib's `CommSq f' g' g f`), the component at `E` of the base change map of
   `tensorPullPushData` is AxiomMath's `smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w E`
-  (Stacks 07A7).
+  ([Stacks, Tag 07A7]).
 
 ## References
 
 * [GL26] Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces*
-* [Stacks Project](https://stacks.math.columbia.edu)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 07A4 and 07A7.
 -/
 
 @[expose] public noncomputable section
@@ -120,8 +120,10 @@ def pullTensor {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
         uncurry_obj_map, map_id, Category.comp_id, prod_map] using h)
 
 variable (B S hS) in
-/-- **The six-functor data of GL26 Setup 2.20 for algebraic spaces**: `pullPushData` (derived
-categories, `Lf^*`, `Rf_*`, pseudofunctoriality) with `⊗^L` and Stacks 07A4.
+/-- **Pullback, direct image and tensor product of algebraic spaces**: the adjoint pair of
+pseudofunctors `Lf^* ⊣ Rf_*` on the categories `D(𝒪_X)` (`pullPushData`), with `⊗^L` and the
+isomorphisms `Lf^*(A ⊗^L K) ≅ Lf^*A ⊗^L Lf^*K` ([Stacks, Tag 07A4]).  These are the functors and
+isomorphisms used in [GL26, Setup 2.20].
 
 A `def`, not an `abbrev`, for the same reason as `pullPseudofunctor`. -/
 def tensorPullPushData : TensorPullPushData (AlgebraicSpaces B S hS) where
@@ -217,14 +219,14 @@ lemma twoSquare_eq_mate {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : 
         (smallEtaleDerivedModulePullbackCompIso B S hS g' f ≪≫
           eqToIso (congrArg (fun f ↦ pull f) w)).inv) := rfl
 
-/-- **AxiomMath's base change map is `θ_□`** (GL26 Lemma-Definition 7.13, `PullPushData.theta`):
-for a commutative square `g' ≫ f = f' ≫ g` of algebraic spaces (Mathlib's `CommSq f' g' g f`),
-the component at `E` of the base change map of `tensorPullPushData` is AxiomMath's
-`smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w E` (Stacks 07A7).  The proof uses that
-AxiomMath's two spellings of Stacks 0D6D agree
-(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`).  (Proved through equalities
-of natural transformations: comparing the components directly makes the kernel unfold AxiomMath's
-derived categories.) -/
+/-- **AxiomMath's base change map is `θ_□`** (GL26 Lemma-Definition 7.13, `PullPushData.theta`): for
+a commutative square `g' ≫ f = f' ≫ g` of algebraic spaces (Mathlib's `CommSq f' g' g f`), the
+component at `E` of the base change map of `tensorPullPushData` is AxiomMath's
+`smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w E` ([Stacks, Tag 07A7]).  The proof uses
+that AxiomMath's two constructions of the isomorphism `L(f ≫ g)^* ≅ Lf^* Lg^*` agree
+(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`).  It compares natural
+transformations: comparing the components directly makes the kernel unfold AxiomMath's derived
+categories. -/
 theorem theta_app_eq_baseChangeMap
     {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
     {g' : X' ⟶ X} (sq : CommSq f' g' g f) (w : g' ≫ f = f' ≫ g) (E : D B S hS X) :

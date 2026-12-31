@@ -64,9 +64,9 @@ private theorem hasTorAmplitude_single_of_canonical {R : Type u} [CommRing R] {M
   exact (asIso (HomologicalComplex.homologyMap
     ((tensorRight (FaithfullyFlat.projResComplex N)).map q) i)).isZero_iff.mp hN
 
-/-- For a module placed in cohomological degree zero, Tor amplitude in `[a, b]` against the
-canonical derived tensor product (Stacks 0652) is the projective-resolution Tor amplitude of
-Stacks 0DJF, read on the single complex of the module. -/
+/-- For a module placed in cohomological degree zero, Tor amplitude in `[a, b]` for the canonical
+derived tensor product implies Tor amplitude in `[a, b]` computed by projective resolutions,
+`FaithfullyFlat.HasTorAmplitude`, of the complex with that module in degree zero. -/
 theorem hasTorAmplitude0DJF_single_of_canonical
     (R : Type u) [CommRing R] (M : ModuleCat.{u} R) (a b : ℤ)
     (h : HasTorAmplitude

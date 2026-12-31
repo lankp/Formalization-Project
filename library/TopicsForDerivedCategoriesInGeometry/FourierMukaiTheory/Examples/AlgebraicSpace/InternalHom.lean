@@ -16,20 +16,22 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
 
 /-!
-# Non-vacuity for GL26 Lemmas 2.10, 2.11 and 2.16 over algebraic spaces
+# Internal Homs of algebraic spaces: affine spaces and the zero object
 
 Every hypothesis-carrying notion of the statements on the internal Hom of
-algebraic spaces is satisfiable.
+algebraic spaces ([GL26, Lemmas 2.10, 2.11 and 2.16]) is satisfiable.
 
-* **Coherators** (`adj : i ⊣ Q`, data of Lemmas 2.11 and 2.16): one exists on every quasi-compact
-  quasi-separated space (`coheratorAdj`, Stacks 0CR4), for instance on the affine space
+* **Coherators** (`adj : i ⊣ Q`, a right adjoint of the inclusion `i : D_qc(X) ⥤ D(X)`): one exists
+  on every quasi-compact
+  quasi-separated space (`coheratorAdj`), for instance on the affine space
   `h_{T₀}` (`exists_coherator_affine`, through `AlgebraicSpace.nonVacuity_affine_univ`).
-* **Right adjoints of `- ⊗^L E` on `D_qc(X)`** (the `adjR` of Lemma 2.11): `qcHom adj E` is one
+* **Right adjoints of `- ⊗^L E` on `D_qc(X)`**: `qcHom adj E` is one
   (`tensorQcRightQcHomAdj`).
 * **`Perf`, `IsPseudoCoherent`, `D_qc`, `D^+_qc`**: the zero object has all four
   (`perf_of_isZero`, `isPseudoCoherent_of_isZero`, `dqc_of_isZero`, `DplusQc_of_isZero`).
-* **Invertibility of `ρ_f`** (hypothesis of `isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso`):
-  it holds at a perfect, for instance zero, first argument
+* **Invertibility of the pullback–Hom map `Lf^*R𝓗om(E, G) ⟶ R𝓗om(Lf^*E, Lf^*G)`** (hypothesis of
+  `isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso`): it holds at a perfect, for instance zero,
+  first argument
   (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`).
 
 The theorems below exhibit every hypothesis of

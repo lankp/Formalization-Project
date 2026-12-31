@@ -17,27 +17,28 @@ public import TriangulatedCategories.Defs
 public import TriangulatedCategories.EquivalenceOn
 
 /-!
-# The notions of GL26's headline statements over algebraic spaces
+# Base change of an integral transform and the Fourier–Mukai loci: the notions
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26).  The
-vocabulary that the statements of
-`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Statements.lean` need beyond
-the derived categories of algebraic spaces:
-Noetherian algebraic spaces, proper, flat, finite type and quasi-affine morphisms, the space
-`|X|` of points with its topology, representatives `Spec k ⟶ X` of points (GL26 §2.2,
-`sec:prelim_stacks_notions`, and §2.3, `sec:prelim_fm_setup`), the base-change cube of
-**Setup 2.20** (`setup:fm_cube_pullback`) with the base-changed kernel `L(t')^*K` and the
-fibre transform `Φ_{L(t')^*K}`, restriction of a functor to full subcategories ("fully
-faithful / an equivalence on `D_qc`, on `D^b_coh`"), and the loci `fm(K)`, `FM(K)` of
-**Definition 12.1** (`def:fm_locus`).
+The notions used in the theorems of [GL26] on integral transforms, beyond the derived categories of
+algebraic spaces: Noetherian algebraic spaces, proper, flat, finite type and quasi-affine morphisms,
+the space `|X|` of points with its topology, representatives `Spec k ⟶ X` of points, the base change
+of a kernel and of its transform, restriction of a functor to full subcategories ("fully faithful /
+an equivalence on `D_qc`, on `D^b_coh`"), and the loci `fm(K)`, `FM(K)` of the points of the base at
+which the transform of `K` is fully faithful, or an equivalence.
+
+**The base change cube.**  Let `f₁ : Y₁ ⟶ S` and `f₂ : Y₂ ⟶ S` be proper flat morphisms and
+`t : T ⟶ S` a morphism of Noetherian algebraic spaces ([GL26, Setup 2.20]).  Base change along `t`
+gives `t_i : Y_i ×_S T ⟶ Y_i`, `g_i : Y_i ×_S T ⟶ T` and `t' : Y₁ ×_S Y₂ ×_S T ⟶ Y₁ ×_S Y₂`, and a
+kernel `K` on `Y₁ ×_S Y₂` has the *base change* `L(t')^*K`, whose transform is the *fibre transform*
+`Φ_{L(t')^*K}`.
 
 The definitions are in the `Defs.lean` files of their subjects (`library/AlgebraicSpaceTheory/`,
 `library/TriangulatedCategories/`,
 `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/IntegralTransform/`,
 `library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/` and, for the loci,
 `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/`), which this file
-imports; `fmLocusOfIsProper` and `FMLocusOfIsProper`, defined here, are the loci with the hypotheses
-of Definition 12.1.  They are built from AxiomMath's definitions and Mathlib.
+imports; `fmLocusOfIsProper` and `FMLocusOfIsProper`, defined here, are the loci for `f_i` proper
+and `K ∈ D_qc(Y₁ ×_S Y₂)` ([GL26, Definition 12.1]).
 
 ## Dictionary
 
@@ -50,55 +51,48 @@ of Definition 12.1.  They are built from AxiomMath's definitions and Mathlib.
   `Space.IsFlat B S hS f.hom`
 * `f` of finite type (03XF) — here: `IsFiniteTypeHom f`; AxiomMath / Mathlib:
   `Space.IsFiniteType B S hS f.hom`
-* `f` quasi-affine (03WL) — here: `IsQuasiAffineHom f`; AxiomMath / Mathlib: the body of
-  `Space.IsQuasiAffineHom` (see below)
+* `f` quasi-affine (03WL) — here: `IsQuasiAffineHom f`; AxiomMath / Mathlib:
+  `Space.IsQuasiAffineHom`
 * `|X|` (03BT, 03BU) and its topology (03BY) — here: `Pts X`, `instTopologicalSpacePts X`;
   AxiomMath / Mathlib: `points`, `pointTopology`
 * `|f| : |X| → |Y|` — here: `ptsMap f`; AxiomMath / Mathlib: `pointsMap`
 * representative `t : Spec k ⟶ X` of `p ∈ |X|` — here: `x : Representative X`, `x.hom`,
   `x.Represents p`; AxiomMath / Mathlib: `FieldValuedPoint`, its class
-* `Y₁ ×_S T`, `g_i`, `t_i`, `t'` of Setup 2.20 — here: `pullback f₁ t`, `pullback.snd f₁ t`,
-  `pullback.fst f₁ t`, `cubeMap f₁ f₂ t`; AxiomMath / Mathlib: Mathlib's `pullback` in
-  `AlgebraicSpaces B S hS`
+* `Y₁ ×_S T`, `g_i`, `t_i`, `t'` of the base change cube — here: `pullback f₁ t`,
+  `pullback.snd f₁ t`, `pullback.fst f₁ t`, `cubeMap f₁ f₂ t`; AxiomMath / Mathlib: Mathlib's
+  `pullback` in `AlgebraicSpaces B S hS`
 * `L(t')^*K` — here: `baseChangeKernel f₁ f₂ t K`; AxiomMath / Mathlib: `pull`
 * `Φ_{L(t')^*K}` — here: `fibreTransform f₁ f₂ t K`; AxiomMath / Mathlib: `transformOver`
 * "`F` is fully faithful (an equivalence) on `P → Q`" — here: `FullyFaithfulOn P Q F`
   (`IsEquivalenceOn P Q F`); AxiomMath / Mathlib: Mathlib's `ObjectProperty.lift`
-* `fm(K)`, `FM(K)` (Def 12.1) — here: `fmLocus f₁ f₂ K`, `FMLocus f₁ f₂ K`
+* `fm(K)`, `FM(K)` — here: `fmLocus f₁ f₂ K`, `FMLocus f₁ f₂ K`
 
 ## Conventions
 
-* **The base.** GL26 works over a fixed base scheme; here it is AxiomMath's `(B, S, hS)`
+* **The base.** All algebraic spaces are over a fixed base scheme `S` of the site `B`, given by
+  `(B, S, hS)`
   (`library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/Categories.lean`),
-  and GL26's base algebraic space (also called `S`
-  in [GL26]) is an object `S'` of `AlgebraicSpaces B S hS`.  Fibre products `Y₁ ×_{S'} Y₂` are
-  pullbacks in `AlgebraicSpaces B S hS` (AxiomMath's `hasPullbacks`, Stacks 02X2/04TJ).
-* **Noetherian** is AxiomMath's `IsNoetherian` (Stacks 03EA: quasi-compact, quasi-separated
-  in the absolute sense of 03BS(3), locally Noetherian).  Its absolute quasi-separatedness
-  is over `Spec ℤ`, the terminal scheme, which every big fppf site contains
-  (AxiomMath's `AlgebraicGeometry.BigFppfSite.contains_terminal`).
-* **Points and representatives.**  `|X|` is AxiomMath's quotient of field-valued points
-  (Stacks 03BT/03BU): a field `k` whose spectrum lies in the site, a structure morphism
-  `Spec k ⟶ S` and a section of `X` over it.  By the Yoneda lemma such a section is a
-  morphism of algebraic spaces `Spec k ⟶ X` (`Representative.hom`), and it *represents* its
-  class.  Fields are restricted to those whose spectrum is an object of the site (AxiomMath's
-  model of `|X|`); GL26's statements quantify over representatives, so they are read in that
-  model.  `Pts`, `ptsMap`, `Representative` and `IsClosedPt` are defined in
-  `library/AlgebraicSpaceTheory/AlgebraicSpaces/Defs.lean`, with the statements' other definitions
-  on points.
-* **Restriction to subcategories.** GL26's `Φ_K` is a functor `D_qc(Y₁) → D_qc(Y₂)`; `transformOver`
-  is defined on all of `D(𝒪)`.  "`Φ` is fully faithful (an equivalence) on `D_qc`" is rendered as:
-  `Φ` maps `D_qc(Y₁)` into `D_qc(Y₂)` and the induced functor is fully faithful (an equivalence) —
-  `FullyFaithfulOn (Dqc _) (Dqc _) Φ`.  The first clause holds in every situation the statements
-  consider (`K ∈ D_qc` and the projections are proper, hence qcqs: Stacks 08F4, 08F5, 08FA,
-  `AlgebraicSpace/DerivedCategoriesOfSpaces/DqcFunctors/Defs.lean`), so it is part of the meaning,
-  not an extra
-  hypothesis.  "on `D^b_coh`" is the same with `DbCoh` (GL26: "restricts to a fully faithful functor
-  (resp. an equivalence) on `D^b_coh`", `lem:equivalences_induced`).
-* **Quasi-affine.** AxiomMath's `Space.IsQuasiAffineHom` (Stacks 03WL) lives in
-  `AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiAffine`, which is outside the import list;
-  `IsQuasiAffineHom` is its body, written out verbatim (it uses only Mathlib's
-  `Scheme.IsQuasiAffine` and AxiomMath's definitions).
+  and the base algebraic space of the integral transforms, called `S` above, is an object `S'` of
+  `AlgebraicSpaces B S hS`.  Fibre products `Y₁ ×_{S'} Y₂` are pullbacks in
+  `AlgebraicSpaces B S hS`.
+* **Noetherian** means quasi-compact, quasi-separated in the absolute sense and locally Noetherian
+  ([Stacks, Tag 03EA]).  The absolute quasi-separatedness is over `Spec ℤ`, the terminal scheme,
+  which every big fppf site contains (`AlgebraicGeometry.BigFppfSite.contains_terminal`).
+* **Points and representatives.**  `|X|` is the quotient of the field-valued points
+  ([Stacks, Tag 03BT]): a field `k` whose spectrum lies in the site, a structure morphism
+  `Spec k ⟶ S` and a section of `X` over it.  By the Yoneda lemma such a section is a morphism of
+  algebraic spaces `Spec k ⟶ X` (`Representative.hom`), and it *represents* its class.  Fields are
+  restricted to those whose spectrum is an object of the site.  `Pts`, `ptsMap`, `Representative`
+  and `IsClosedPt` are defined in `library/AlgebraicSpaceTheory/AlgebraicSpaces/Defs.lean`, with the
+  other definitions on points.
+* **Restriction to subcategories.** `Φ_K` is a functor `D_qc(Y₁) → D_qc(Y₂)`; `transformOver` is
+  defined on all of `D(𝒪)`.  "`Φ` is fully faithful (an equivalence) on `D_qc`" is rendered as: `Φ`
+  maps `D_qc(Y₁)` into `D_qc(Y₂)` and the induced functor is fully faithful (an equivalence) —
+  `FullyFaithfulOn (Dqc _) (Dqc _) Φ`.  The first clause holds if `K ∈ D_qc` and `f₁` is proper:
+  `Lf^*`, `⊗^L`, and `Rf_*` for `f` quasi-compact and quasi-separated, preserve `D_qc`.  "on
+  `D^b_coh`" is the same with `DbCoh`.
+* **Quasi-affine.** `IsQuasiAffineHom f` says that the base change of `f` to every scheme is a
+  quasi-affine morphism of schemes, as `Space.IsQuasiAffineHom` does ([Stacks, Tag 03WL]).
 
 ## References
 
@@ -128,7 +122,7 @@ end Restriction
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### The loci of Definition 12.1 -/
+/-! ### The loci of full faithfulness and of equivalence -/
 
 section Loci
 

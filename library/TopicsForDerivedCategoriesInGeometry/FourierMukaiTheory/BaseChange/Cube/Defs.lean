@@ -15,10 +15,13 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 /-!
 # The base change morphisms of integral transforms
 
-The morphisms $\alpha^K$ and $\beta^K$ of [GL26, Lemmas 6.11 and 10.1] at an object, written as the
-composites of their proofs with AxiomMath's base change map, projection formula map and
-composition isomorphisms.  This file holds definitions only; it belongs to the vocabulary of the
-results of [GL26] stated in `preprints/`.  The comparison with the 2-cells `FMCube.alpha` and
+Let the integral transform $\Phi_K$ of a kernel `K` on a span be compared with that of its pullback
+$\mathbf{L}(t')^*K$ on the span after a base change `t`.  This file defines the comparison morphisms
+$\alpha^K : \mathbf{L}t_2^* \circ \Phi_K \to \Phi_{\mathbf{L}(t')^*K} \circ \mathbf{L}t_1^*$ and
+$\beta^K : \Phi_K \circ \mathbf{R}(t_1)_* \to \mathbf{R}(t_2)_* \circ \Phi_{\mathbf{L}(t')^*K}$
+([GL26, Lemmas 6.11 and 10.1]) at an object, as composites of AxiomMath's base change map,
+projection formula map and composition isomorphisms.  It holds definitions only.  The comparison
+with the 2-cells `FMCube.alpha` and
 `FMCube.beta` is in
 `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/BaseChange/CubeComponents.lean`.
 
@@ -55,8 +58,8 @@ $$\mathbf{L}t_2^*\mathbf{R}(p_2)_*(\mathbf{L}p_1^*E \otimes^{\mathbf{L}} K) \to
 \mathbf{R}(q_2)_*\mathbf{L}(t')^*(\mathbf{L}p_1^*E \otimes^{\mathbf{L}} K) \to
 \mathbf{R}(q_2)_*(\mathbf{L}(t')^*\mathbf{L}p_1^*E \otimes^{\mathbf{L}} \mathbf{L}(t')^*K) \to
 \mathbf{R}(q_2)_*(\mathbf{L}q_1^*\mathbf{L}t_1^*E \otimes^{\mathbf{L}} \mathbf{L}(t')^*K)$$
-of the base change map (Stacks 07A7), the monoidality of $\mathbf{L}(t')^*$ (Stacks 07A4) and the
-composition isomorphisms of derived pullbacks (Stacks 0D6D). -/
+of the base change map, the monoidality of $\mathbf{L}(t')^*$ and the
+composition isomorphisms of derived pullbacks. -/
 def transformPullMap (K : D B S hS W) (E : D B S hS Y₁) :
     (pull t₂).obj ((spanTransform p₁ p₂ K).obj E) ⟶
       (spanTransform q₁ q₂ ((pull t').obj K)).obj ((pull t₁).obj E) :=
@@ -71,8 +74,8 @@ $$\mathbf{R}(p_2)_*(\mathbf{L}p_1^*\mathbf{R}(t_1)_*E \otimes^{\mathbf{L}} K) \t
 \mathbf{R}(p_2)_*(\mathbf{R}t'_*\mathbf{L}q_1^*E \otimes^{\mathbf{L}} K) \to
 \mathbf{R}(p_2)_*\mathbf{R}t'_*(\mathbf{L}q_1^*E \otimes^{\mathbf{L}} \mathbf{L}(t')^*K) \to
 \mathbf{R}(t_2)_*\mathbf{R}(q_2)_*(\mathbf{L}q_1^*E \otimes^{\mathbf{L}} \mathbf{L}(t')^*K)$$
-of the base change map (Stacks 07A7), the projection formula map (Stacks 08IN) and the composition
-isomorphisms of derived pushforwards (the right adjoints of those of Stacks 0D6D). -/
+of the base change map, the projection formula map and the composition
+isomorphisms of derived pushforwards (the right adjoints of those of derived pullbacks). -/
 def transformPushMap (K : D B S hS W) (E : D B S hS Y₁') :
     (spanTransform p₁ p₂ K).obj ((push t₁).obj E) ⟶
       (push t₂).obj ((spanTransform q₁ q₂ ((pull t').obj K)).obj E) :=

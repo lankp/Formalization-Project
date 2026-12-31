@@ -12,40 +12,40 @@ public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.RelativeD
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Adjoint
 
 /-!
-# Adjoints of integral transforms on `D_qc`: GL26 Proposition 9.3, Lemma 9.5, Proposition 9.6
+# Adjoints of integral transforms on `D_qc`
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §9
 (`sec:base_change_for_adjoints`): **Proposition 9.3** (`prop:right_adjoint_pullback`),
-**Lemma 9.5** (`lem:left_adjoint`) and **Proposition 9.6** (`prop:left_adjoint_pullback`), in
-factorized form: the adjunctions are constructed from the conclusions of the results their
-proofs quote, which are explicit premises.
+**Lemma 9.5** (`lem:left_adjoint`) and **Proposition 9.6** (`prop:left_adjoint_pullback`), in a
+general form: for any span, the adjunctions are constructed from the invertibility of the comparison
+maps that they need.  The file `AdjointKernel.lean` proves these for proper morphisms of Noetherian
+algebraic spaces and states the results.
 
 ## Main definitions
 
 * `transformAdj`: `Φ_K ⊣ R(p₁)_* 𝐑𝓗om(K, p₂^×(-))`, the composite of `L(p₁)^* ⊣ R(p₁)_*`,
-  `- ⊗^L K ⊣ 𝐑𝓗om(K, -)` and `R(p₂)_* ⊣ p₂^×` ([GL26, Proposition 9.3]).  No premise.
-* `transformAdjOfIso`: if the canonical morphism of Proposition 5.12 for `(p₂, K)` at `G = 𝒪`
-  is invertible at every `A` (so that `𝐑𝓗om(K, p₂^×𝒪) ⊗^L L(p₂)^*A ≅ 𝐑𝓗om(K, p₂^×A)`,
+  `- ⊗^L K ⊣ 𝐑𝓗om(K, -)` and `R(p₂)_* ⊣ p₂^×` ([GL26, Proposition 9.3]).
+* `transformAdjOfIso`: if the canonical morphism
+  `𝐑𝓗om(K, p₂^×𝒪) ⊗^L L(p₂)^*A ⟶ 𝐑𝓗om(K, p₂^×A)` (Proposition 5.12) is invertible at every `A`
+  (it is then the isomorphism
   `RelativelyQuasiPerfect.qcHomUpperTimesIso`), then, for every `K' ≅ 𝐑𝓗om(K, p₂^×𝒪)`,
   `Φ_K ⊣ (A ↦ R(p₁)_*(K' ⊗^L L(p₂)^*A))`.
-* **`baseChangeTransformAdjOfIsIso`: Proposition 9.3**, from Lemma 9.2 for `K` (`h92`: the morphism
-  `θ_K` of
-  `RelativeDual.lean` is invertible) and Proposition 5.12 for `(q₂, L(t')^*K)` at `G = 𝒪`
-  (`h512`): `Φ_{L(t')^*K} ⊣ (A ↦ R(q₁)_*(L(t')^*K' ⊗^L L(q₂)^*A))` with
+* **`baseChangeTransformAdjOfIsIso`: Proposition 9.3**, if the base change morphism `θ_K` of the
+  relative dual of `K` (`relativeDualBaseChange`) is invertible (`h92`) and so is the canonical
+  morphism above for `(q₂, L(t')^*K)` (`h512`):
+  `Φ_{L(t')^*K} ⊣ (A ↦ R(q₁)_*(L(t')^*K' ⊗^L L(q₂)^*A))` with
   `K' = 𝐑𝓗om(K, p₂^×𝒪_{Y₂})`, the right adjoint being `Φ_{L(t')^*K'}`.
-* `transformLeftAdjOfIso`, **`transformLeftAdjOfPushTensorAdj`: Lemma 9.5**, from the adjunction of
-  Theorem 5.18
-  (`thm:adjoint_dqc_for_f-quasi-perfect`) for `(p₁, K)` (`adj518`):
+* `transformLeftAdjOfIso`, **`transformLeftAdjOfPushTensorAdj`: Lemma 9.5**, from the adjunction
+  `R(p₁)_*(- ⊗^L 𝐑𝓗om(K, p₁^×𝒪)) ⊣ K ⊗^L L(p₁)^*(-)` (`adj518`, Theorem 5.18):
   `(E ↦ R(p₁)_*(L(p₂)^*E ⊗^L K')) ⊣ (G ↦ R(p₂)_*(K ⊗^L L(p₁)^*G))` with
   `K' = 𝐑𝓗om(K, p₁^×𝒪)`: the left adjoint of `Φ_K` is `Φ_{K'}`.
 * **`transformLeftAdj`: Lemma 9.5**, for `K` pseudo-coherent and `p₁`-quasi-perfect:
   `transformLeftAdjOfPushTensorAdj` with
   `RelativelyQuasiPerfect.pushTensorQcHomDualizingAdjPullTensor`.
-* **`baseChangeTransformLeftAdjOfPushTensorAdj`: Proposition 9.6**, from Lemma 9.2 for `K` (`h92`)
-  and the adjunction of
-  Theorem 5.18 for `(q₁, L(t')^*K)` (`adj518`): `Φ_{L(t')^*K'} ⊣ Φ_{L(t')^*K}` with
+* **`baseChangeTransformLeftAdjOfPushTensorAdj`: Proposition 9.6**, if `θ_K` is invertible (`h92`),
+  from the same adjunction for `(q₁, L(t')^*K)` (`adj518`): `Φ_{L(t')^*K'} ⊣ Φ_{L(t')^*K}` with
   `K' = 𝐑𝓗om(K, p₁^×𝒪_{Y₁})`.
-* **`baseChangeTransformLeftAdjOfIsIso`: Proposition 9.6 from Lemma 9.2 alone** (`h92`), for
+* **`baseChangeTransformLeftAdjOfIsIso`: Proposition 9.6**, if `θ_K` is invertible (`h92`), for
   `L(t')^*K` pseudo-coherent and `q₁`-quasi-perfect: `baseChangeTransformLeftAdjOfPushTensorAdj`
   with `RelativelyQuasiPerfect.pushTensorQcHomDualizingAdjPullTensor`.
 
@@ -57,20 +57,22 @@ For morphisms `p₁ : Z ⟶ Y₁`, `p₂ : Z ⟶ Y₂` of algebraic spaces and `
 
 `transform p₁ p₂ K : D_qc(Y₁) ⥤ D_qc(Y₂)`, `E ↦ R(p₂)_*(L(p₁)^*E ⊗^L K)`,
 
-is the integral transform `Φ_K` of GL26 Setup 2.20 (`setup:fm_cube_pullback`) for `Z = Y₁ ×_S Y₂`
-and its projections `p₁`, `p₂`; after base change, `Z = Y₁ ×_S Y₂ ×_S T`, the projections are the
-`q₁`, `q₂` of the setup and the kernel is `L(t')^*K`.
+is the integral transform `Φ_K` for `Z = Y₁ ×_S Y₂`
+and its projections `p₁`, `p₂`.  After base change along `t : T ⟶ S`, `Z` is `Y₁ ×_S Y₂ ×_S T`, with
+projections `q₁`, `q₂` to `Y₁ ×_S T`, `Y₂ ×_S T` and `t'` to `Y₁ ×_S Y₂`, and the kernel is
+`L(t')^*K`.
 
 ### The hypotheses `h92`, `h512` and `adj518`
 
-* `h92` is the conclusion of Lemma 9.2 (`lem:base_change_relative_dualizing_complex`) for `K`,
-  which is `isIso_relativeDualBaseChange` (`RelativeDualizingBaseChange.lean`).
-* `h512` is the conclusion of Proposition 5.12 at `G = 𝒪`, which is
-  `RelativelyQuasiPerfect.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom` for a
-  quasi-perfect kernel.
-* `adj518` is the adjunction of Theorem 5.18, which is
-  `RelativelyQuasiPerfect.pushTensorQcHomDualizingAdjPullTensor` for a pseudo-coherent quasi-perfect
-  kernel; `transformLeftAdj` and `baseChangeTransformLeftAdjOfIsIso` use it.
+* `h92` holds for `f` proper between Noetherian spaces, `K ∈ D^b_coh` relatively perfect and `g`
+  quasi-affine, by `isIso_relativeDualBaseChange`
+  (`RelativeDualizingBaseChange.lean`, Lemma 9.2).
+* `h512` holds for a quasi-perfect kernel by
+  `RelativelyQuasiPerfect.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom`
+  (Proposition 5.12 at `G = 𝒪`).
+* `adj518` is `RelativelyQuasiPerfect.pushTensorQcHomDualizingAdjPullTensor` for a pseudo-coherent
+  quasi-perfect kernel (Theorem 5.18); `transformLeftAdj` and `baseChangeTransformLeftAdjOfIsIso`
+  use it.
 
 The geometric hypotheses of GL26 (Noetherian spaces, `f₁`, `f₂` proper and flat, `t` quasi-affine,
 `K` pseudo-coherent and relatively perfect) enter only through these three.  The results with GL26's
@@ -197,11 +199,11 @@ def transformLeftAdjOfPushTensorAdj (hp₁ : IsQcqsHom p₁) (hp₂qc : IsQuasiC
   transformLeftAdjOfIso p₁ p₂ hp₁.qc hp₁.qs hp₂qc hp₂qs K _ _ adj518
     (Iso.refl _)
 
-/-! ### Lemma 9.5 with Theorem 5.18 -/
+/-! ### The left adjoint for a quasi-perfect kernel -/
 
-/-- **Lemma 9.5** (`lem:left_adjoint`), from theorems of AxiomMath: for a span `p₁ : Z ⟶ Y₁`,
-`p₂ : Z ⟶ Y₂` of algebraic spaces with `p₁` as in Stacks 0E55 and `Y₁` quasi-compact
-(`Z = Y₁ ×_S Y₂`), and `K ∈ D_qc(Z)` pseudo-coherent and `p₁`-quasi-perfect,
+/-- **Lemma 9.5** (`lem:left_adjoint`): for a span `p₁ : Z ⟶ Y₁`,
+`p₂ : Z ⟶ Y₂` of algebraic spaces with `Z` and `Y₁` quasi-compact and quasi-separated
+(for instance `Z = Y₁ ×_S Y₂`), and `K ∈ D_qc(Z)` pseudo-coherent and `p₁`-quasi-perfect,
 `Φ_{K'} ⊣ Φ_K` on `D_qc`, with `K' := 𝐑𝓗om(K, p₁^×𝒪_{Y₁})`:
 
 `(E ↦ R(p₁)_*(L(p₂)^*E ⊗^L K')) ⊣ (G ↦ R(p₂)_*(K ⊗^L L(p₁)^*G))`.
@@ -210,9 +212,8 @@ def transformLeftAdjOfPushTensorAdj (hp₁ : IsQcqsHom p₁) (hp₂qc : IsQuasiC
 (`RelativelyQuasiPerfect.pushTensorQcHomDualizingAdjPullTensor`).  GL26 writes `p₁^!` for `p₁^×`
 (Lemma 2.22, `p₁` proper).
 
-General form: the hypothesis is that `K` is `p₁`-quasi-perfect, with `p₁` as in Stacks 0E55 and `Y₁`
-quasi-compact; in Setup 2.20 it holds for `K` relatively perfect over `Y₁` (Lemma 5.7,
-`lem:f_perf_implies_perf_preserved`, `p₁` being proper between Noetherian spaces).  The statement as
+For `p₁` proper between Noetherian spaces, a pseudo-coherent `K` that is relatively perfect over
+`Y₁` is `p₁`-quasi-perfect (`isQuasiPerfect_of_isRelativelyPerfect`, Lemma 5.7).  The statement as
 printed is `BaseChange.exists_adjunction_leftAdjointKernel`. -/
 @[paper GL26 "lem:left_adjoint" "K quasi-perfect over p₁ in place of relatively perfect"]
 def transformLeftAdj (hp₁ : IsQcqsHom p₁) (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1)
@@ -225,7 +226,7 @@ def transformLeftAdj (hp₁ : IsQcqsHom p₁) (hY₁qc : IsQuasiCompactSpace B S
     (pushTensorQcHomDualizingAdjPullTensor
       p₁ hp₁ hY₁qc adjZ K hK hKpc)
 
-/-! ### Proposition 9.3, Lemma 9.5, Proposition 9.6 -/
+/-! ### Adjoints after base change -/
 
 section Cube
 
@@ -236,17 +237,21 @@ variable {Y X X' Y' W : Sp B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'}
   {QY' : D B S hS Y'.obj ⥤ (Dqc Y'.obj).FullSubcategory} (adjY' : (Dqc Y'.obj).ι ⊣ QY')
   (q : Y' ⟶ W) (K : (Dqc Y.obj).FullSubcategory)
 
-/-- **Proposition 9.3** (`prop:right_adjoint_pullback`), from Lemma 9.2 and Proposition 5.12.
+/-- **Proposition 9.3** (`prop:right_adjoint_pullback`), for invertible comparison maps.
 For a fibered square `g' = t' : Y' ⟶ Y`, `f' = q₂ : Y' ⟶ X'`, `f = p₂ : Y ⟶ X`,
 `g = t₂ : X' ⟶ X` of quasi-compact quasi-separated spaces (`Y = Y₁ ×_S Y₂`, `X = Y₂`,
 `Y' = Y₁ ×_S Y₂ ×_S T`, `X' = Y₂ ×_S T`), `q = q₁ : Y' ⟶ W` (`W = Y₁ ×_S T`) and `K ∈ D_qc(Y)`,
-put `K' := 𝐑𝓗om(K, f^×𝒪_X)`.  If `θ_K` is invertible (Lemma 9.2, `h92`) and the morphism of
-Proposition 5.12 for `(f', L(g')^*K)` at `G = 𝒪` is invertible at every `A` (`h512`), then
+put `K' := 𝐑𝓗om(K, f^×𝒪_X)`.  If the base change morphism
+`θ_K : L(g')^*𝐑𝓗om(K, f^×𝒪) ⟶ 𝐑𝓗om(L(g')^*K, (f')^×𝒪)` is invertible (`h92`) and
+`𝐑𝓗om(K_T, (f')^×𝒪) ⊗^L L(f')^*A ⟶ 𝐑𝓗om(K_T, (f')^×A)`, `K_T = L(g')^*K`, is invertible at every
+`A` (`h512`), then
 
 `Φ_{L(t')^*K} ⊣ (A ↦ R(q₁)_*(L(t')^*K' ⊗^L L(q₂)^*A)) = Φ_{L(t')^*K'}`
 
 on `D_qc`.  For Noetherian spaces, `f₁`, `f₂` proper flat, `t` quasi-affine and `K` pseudo-coherent
-and relatively perfect over `Y₂`, as printed, `h92` and `h512` hold (module docstring). -/
+and relatively perfect over `Y₂`, as printed, `h92` and `h512` hold by
+`isIso_relativeDualBaseChange` and
+`RelativelyQuasiPerfect.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom`. -/
 def baseChangeTransformAdjOfIsIso (h92 : IsIso (relativeDualBaseChange sq hθ adjY adjY' K))
     (h512 : ∀ A : (Dqc X'.obj).FullSubcategory, IsIso (tensorComparisonQc
       f'.hom (isQcqsHom f') adjY' ((pullQc g'.hom).obj K)
@@ -260,11 +265,12 @@ def baseChangeTransformAdjOfIsIso (h92 : IsIso (relativeDualBaseChange sq hθ ad
     (hp₂ := isQcqsHom f') adjY' ((pullQc g'.hom).obj K) (isQcqsHom q).qc (isQcqsHom q).qs
     h512 _ (@asIso _ _ _ _ _ h92)
 
-/-- **Proposition 9.6** (`prop:left_adjoint_pullback`), from Lemma 9.2 and Theorem 5.18.  For a
+/-- **Proposition 9.6** (`prop:left_adjoint_pullback`), for an invertible `θ_K`.  For a
 fibered square `g' = t' : Y' ⟶ Y`, `f' = q₁ : Y' ⟶ X'`, `f = p₁ : Y ⟶ X`, `g = t₁ : X' ⟶ X`
 (`Y = Y₁ ×_S Y₂`, `X = Y₁`, `X' = Y₁ ×_S T`), `q = q₂ : Y' ⟶ W` (`W = Y₂ ×_S T`) and
-`K ∈ D_qc(Y)`, put `K' := 𝐑𝓗om(K, f^×𝒪_X)`.  If `θ_K` is invertible (Lemma 9.2, `h92`) and
-`adj518` is the adjunction of Theorem 5.18 for `(f', L(t')^*K)`, then
+`K ∈ D_qc(Y)`, put `K' := 𝐑𝓗om(K, f^×𝒪_X)`.  If the base change morphism `θ_K` of `K'` is invertible
+(`h92`) and `adj518` is an adjunction between `R(f')_*(- ⊗^L 𝐑𝓗om(K_T, (f')^×𝒪))` and
+`K_T ⊗^L L(f')^*(-)`, `K_T = L(t')^*K`, then
 `Φ_{L(t')^*K'} ⊣ Φ_{L(t')^*K}` on `D_qc`:
 
 `(E ↦ R(q₁)_*(L(q₂)^*E ⊗^L L(t')^*K')) ⊣ (G ↦ R(q₂)_*(L(t')^*K ⊗^L L(q₁)^*G))`. -/
@@ -282,13 +288,12 @@ def baseChangeTransformLeftAdjOfPushTensorAdj
   transformLeftAdjOfIso f'.hom q.hom (isQcqsHom f').qc (isQcqsHom f').qs
     (isQcqsHom q).qc (isQcqsHom q).qs _ _ _ adj518 (@asIso _ _ _ _ _ h92)
 
-/-- **Proposition 9.6** (`prop:left_adjoint_pullback`), from Lemma 9.2 alone (`h92`), the adjunction
-of Theorem 5.18 for `(f', L(t')^*K)` being
-`RelativelyQuasiPerfect.pushTensorQcHomDualizingAdjPullTensor`: in the situation of
+/-- **Proposition 9.6** (`prop:left_adjoint_pullback`), for an invertible `θ_K` and a quasi-perfect
+kernel: in the situation of
 `baseChangeTransformLeftAdjOfPushTensorAdj`, if `θ_K` is invertible and `L(t')^*K` is
 `f'`-quasi-perfect and pseudo-coherent, then `Φ_{L(t')^*K'} ⊣ Φ_{L(t')^*K}` on `D_qc`. In GL26's
 setting (`t` quasi-affine, `K` pseudo-coherent and relatively perfect over `Y₁`) `L(t')^*K` is
-pseudo-coherent (Stacks 08H4) and relatively perfect over `Y₁ ×_S T`
+pseudo-coherent and relatively perfect over `Y₁ ×_S T`
 (`BaseChange.isRelPerfOverFst_baseChangeKernel`), hence `f'`-quasi-perfect (GL26 Lemma 5.7). -/
 def baseChangeTransformLeftAdjOfIsIso (h92 : IsIso (relativeDualBaseChange sq hθ adjY adjY' K))
     (hK' : IsQuasiPerfect f'.hom ((pullQc g'.hom).obj K).obj)

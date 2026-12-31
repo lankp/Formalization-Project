@@ -155,7 +155,8 @@ private theorem presheaf_quasiCompact_diag {X : (BigFppfOver B S hS)ᵒᵖ ⥤ T
       (compactSpace_of_iso (hsq.map Q).isoPullback
         (compactSpace_of_isPullback_diag B S hS (T := openSiteObject B S hS T V) hV hW e h)))
 
-/-- Stacks 0AHR, (3) implies (1). -/
+/-- If the fibre product `U ×_X V` of any two affine schemes over `X` is a quasi-compact scheme,
+then `X` is quasi-separated over `Spec ℤ` ([Stacks, Tag 0AHR], (3) implies (1)). -/
 private theorem isAbsolutelyQuasiSeparated_of_affine_pullbacks
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hqc : ∀ (U V : BigFppfOver B S hS) (f : yoneda.obj U ⟶ X) (g : yoneda.obj V ⟶ X),

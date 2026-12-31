@@ -102,8 +102,7 @@ theorem locallyOfFinitePresentation_chartDiagram {f : X ⟶ Y}
 
 /-- The flat locus of a module `F` on `X` for a morphism `f : X ⟶ Y` of algebraic spaces: the points
 of `X` that are the image of a point `u` of `U`, for some étale chart `U ⟶ V` of `f`, such that the
-restriction of `F` to `U` is flat over `V` at `u`.  For quasi-coherent `F` it is the set `U` of
-[Stacks, Tag 0DLR]. -/
+restriction of `F` to `U` is flat over `V` at `u` ([Stacks, Tag 0DLR], for quasi-coherent `F`). -/
 @[stacks 0DLR "the locus U of the statement"]
 noncomputable def flatLocus (hX : IsAlgebraicSpace B S hS X) (f : X ⟶ Y)
     (F : Modules.{u, u} B S hS X hX) : Set (points B S hS X) :=

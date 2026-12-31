@@ -33,9 +33,10 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- An open subspace of an algebraic space over `S` whose set of points is a compact subset of
-the ambient point space is quasi-compact: the inclusion is an open embedding on points by Tags
-06RV and 03IR, so the point space of the subspace is compact, which is Tag 03E4. -/
+/-- An open subspace of an algebraic space over `S` whose set of points is a compact subset of the
+ambient point space is quasi-compact: the inclusion is an open embedding on points, so the point
+space of the subspace is compact, and an algebraic space with compact point space is quasi-compact
+(`AlgebraicGeometry.Space.isQuasiCompactSpace_iff_compactSpace_points`). -/
 theorem isQuasiCompactSpace_of_isCompact_range
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     {G : Subfunctor X} (hG : IsOpenSubspace B S hS G)

@@ -30,14 +30,16 @@ point, then `E` is perfect ([GL26, Lemma 3.6]).
   `Hom(E, G[m]) = 0` for `m ≫ 0`.
 * `perf_of_homPointBounded_of_isAffine`: the case of an affine scheme
   ([AJS23, Theorem 2.3], (vi) ⇒ (i)).
-* `perf_of_homPointBounded`: [GL26, Lemma 3.6] (`lem:61`).
-* `perf_of_homBounded`: [GL26, Proposition 3.12], (8) ⇒ (1).
+* `perf_of_homPointBounded`: the general case.
+* `perf_of_homBounded`: `E` is perfect if `𝐑ℋom(E, -)` preserves `D^b_{qc}(X)`
+  ([GL26, Proposition 3.12]).
 
 ## Implementation notes
 
 Let `s : U ⟶ X` be an étale presentation from an affine scheme.  By
-`Perfectness.homPointBounded_pull_of_isEtale` the hypothesis passes to `Ls^*E`, which is
-therefore perfect by the affine case, and `E` is perfect by [GL26, Lemma 3.5].
+`Perfectness.homPointBounded_pull_of_isEtale` the hypothesis passes to `Ls^*E`, which is therefore
+perfect by the affine case, and perfectness is étale local (`perf_of_perf_pull_of_etale_surjective`,
+[GL26, Lemma 3.5]).
 
 For the affine case let `U = Spec R`, and let `i` be the point given by a prime `𝔭` of `R`.  As
 `𝐑ℋom(E, Ri_*𝒪)` is bounded, `Hom(E, Ri_*𝒪[m]) = 0` for `m ≫ 0`.  On derived sections, this says

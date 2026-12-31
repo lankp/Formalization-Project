@@ -25,10 +25,10 @@ public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 /-!
 # The convention on limits in the site is independent of the base
 
-[Stacks Project, Tag 07SD] assumes that every ring considered has its spectrum in the big fppf site.
-For an inverse system of presheaves on the big fppf site of `S` this is
-`AlgebraicGeometry.Space.SiteContainsBaseChangeLimits`. If the system satisfies it, then so does the
-system viewed over `S'` along a morphism `S ⟶ S'` of the site.
+An inverse system of presheaves on the big fppf site of `S` satisfies the *site convention*
+`AlgebraicGeometry.Space.SiteContainsBaseChangeLimits` if the limits of the base changes of its
+stages to an affine scheme over a stage lie in the site ([Stacks Project, Tag 07SD]). If the system
+satisfies it, then so does the system viewed over `S'` along a morphism `S ⟶ S'` of the site.
 
 ## Main definitions
 

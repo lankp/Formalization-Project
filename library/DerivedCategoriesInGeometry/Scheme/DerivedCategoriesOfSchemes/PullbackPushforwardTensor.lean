@@ -19,14 +19,10 @@ public import SchemeTheory.FunctorsAndMorphisms.Duality.ProjectionFormulaLocal
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 
 /-!
-# Pullback followed by direct image along an affine morphism
+# The derived pullback of a module in degree zero
 
-Let `f : X ⟶ S` be an affine morphism of schemes and `H` a quasi-coherent `𝒪_S`-module. The
-projection formula of [Stacks, Tag 0FZE] gives `f_*𝒪_X ⊗_{𝒪_S} H ≅ f_*f^*H`. With
-`Rf_*((f^*H)[0]) ≅ (f_*f^*H)[0]` this is the case of [Stacks, Tag 08I9],
-`Rf_* Lf^* E ≅ E ⊗^𝐋_{𝒪_S} f_*𝒪_X`, in which `E = H[0]` with `H` or `f` flat and the tensor product
-is not derived. The general case is
-`AlgebraicGeometry.AffineProjectionFormula.isIso_pullbackPushforwardTensorMap_unconditional`.
+Let `f : X ⟶ S` be a morphism of schemes and `H` an `𝒪_S`-module.  If `H` is flat, or if `f^*` is
+exact, the derived pullback of `H[0]` is `(f^*H)[0]`.
 
 ## Main definitions
 

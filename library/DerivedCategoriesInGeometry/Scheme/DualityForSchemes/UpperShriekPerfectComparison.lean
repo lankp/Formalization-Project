@@ -12,13 +12,13 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekCo
 /-!
 # The upper shriek functor of a perfect morphism
 
-Let `S` be a Noetherian scheme and `f : X ⟶ Y` a perfect morphism of `FTS S`.  The map `Lf^* K ⊗
-f^! 𝒪_Y ⟶ f^! K` of [Stacks, Tag 0B6T] is an isomorphism for every `K` in `D⁺_QCoh(𝒪_Y)`.
+Let `S` be a Noetherian scheme and `f : X ⟶ Y` a perfect morphism of `FTS S`.  The map
+`Lf^* K ⊗ f^! 𝒪_Y ⟶ f^! K` ([Stacks, Tag 0B6T]) is an isomorphism for every `K` in `D⁺_QCoh(𝒪_Y)`.
 
 ## Main results
 
-* `DCAG.Duality.isIso_upperShriekCompareWithPullback`: this statement, [Stacks, Tag 0B6U], part
-  (e).
+* `DCAG.Duality.isIso_upperShriekCompareWithPullback`: this statement ([Stacks, Tag 0B6U], part
+  (e)).
 
 ## References
 

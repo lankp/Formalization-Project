@@ -24,12 +24,15 @@ public import TriangulatedCategories.Generation.Generators
 /-!
 # The singular Fourier–Mukai loci do not depend on the étale germ
 
-Let `E` be a kernel on `Y₁ ×_{S'} Y₂` as in Setup 4.2 of [Lan26g] and `p` a point of `|S'|`.  The
-functor `Φ_{E_s}^sg` on singularity categories, for the morphism `Spec 𝒪_{U,u} ⟶ S'` of an étale
-germ `s : (U, u) ⟶ (S', p)`, is fully faithful, respectively an equivalence, for one germ if and
-only if it is for all.  The pullback of a classical generator `G₁` of `D^b_coh(Y₁)` generates
-`D^b_coh(Y₁ ×_{S'} Spec 𝒪_{U,u})`, so the condition is that the pullback of the cone of the unit at
-`G₁` is perfect; this depends only on its restriction to the spectrum of a field over `p`.
+Let `f_i : Y_i ⟶ S'` be proper flat morphisms to a Noetherian algebraic space, and let
+`E ∈ D^b_coh(Y₁ ×_{S'} Y₂)` and the kernel `E_R = 𝐑𝓗om(E, p₂^!𝒪_{Y₂})` of the right adjoint of `Φ_E`
+be relatively perfect over each `Y_i`.  This is the *adjoint situation* ([Lan26g, Setup 4.2]). Let
+`p` be a point of `|S'|`.  The functor `Φ_{E_s}^sg` on singularity categories, for the morphism
+`Spec 𝒪_{U,u} ⟶ S'` of an étale germ `s : (U, u) ⟶ (S', p)`, is fully faithful, respectively an
+equivalence, for one germ if and only if it is for all.  The pullback of a classical generator `G₁`
+of `D^b_coh(Y₁)` generates `D^b_coh(Y₁ ×_{S'} Spec 𝒪_{U,u})`, so the condition is that the pullback
+of the cone of the unit at `G₁` is perfect; this depends only on its restriction to the spectrum of
+a field over `p`.
 
 ## Main results
 
@@ -39,10 +42,11 @@ only if it is for all.  The pullback of a classical generator `G₁` of `D^b_coh
   generators.
 * `DCAG.SingularityCategory.trW_pull_fst_localHom`: perfectness of the pullback of a cone
   does not depend on the germ.
-* `DCAG.SingularityCategory.mem_fullyFaithfulLocus_iff_forall`,
-  `…mem_equivalenceLocus_iff_forall`: Lemma 5.6 for given classical generators.
+* `DCAG.SingularityCategory.mem_fullyFaithfulLocus_iff_forall`, `…mem_equivalenceLocus_iff_forall`:
+  the independence of the germ for given classical generators.
 * `DCAG.SingularityCategory.forall_germ_full_and_faithful_iff_mem_fullyFaithfulLocus`,
-  `…forall_germ_isEquivalence_iff_mem_equivalenceLocus`: Lemma 5.6.
+  `…forall_germ_isEquivalence_iff_mem_equivalenceLocus`: the independence of the germ over a
+  quasi-excellent base (Lemma 5.6).
 
 ## References
 
@@ -208,7 +212,8 @@ variable {Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ 
   (hR₂ : IsRelPerfOverSnd f₁ f₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E).obj)
 
 include hE hE₂ in
-/-- The adjunction `Φ_E ⊣ Φ_{E_R}` on `D_qc` of Setup 4.2 ([GL26, Proposition 9.3]). -/
+/-- In the adjoint situation `Φ_E` is left adjoint to `Φ_{E_R}` on `D_qc` ([GL26, Proposition 9.3]).
+-/
 theorem nonempty_transform_adjunction :
     Nonempty (qcTransform f₁ f₂ hS' hf₁ hf₂ E ⊣
       qcSymmTransform f₁ f₂ hS' hf₁ hf₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E)) :=
@@ -223,9 +228,9 @@ variable (adj : qcTransform f₁ f₂ hS' hf₁ hf₂ E ⊣
     qcSymmTransform f₁ f₂ hS' hf₁ hf₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E))
 
 include hR₁ hR₂ in
-/-- In Setup 4.2 let `G₁` be a classical generator of `D^b_coh(Y₁)` and `s` an étale germ of
-`(S', p)`.  Then `Φ_{E_s}^sg` is fully faithful if and only if the pullback of the cone of the unit
-`η_{G₁}` to `Y₁ ×_{S'} Spec 𝒪_{U,u}` is perfect. -/
+/-- In the adjoint situation let `G₁` be a classical generator of `D^b_coh(Y₁)` and `s` an étale
+germ of `(S', p)`.  Then `Φ_{E_s}^sg` is fully faithful if and only if the pullback of the cone of
+the unit `η_{G₁}` to `Y₁ ×_{S'} Spec 𝒪_{U,u}` is perfect. -/
 theorem full_and_faithful_germTransformSg_iff {G₁ : D B S hS Y₁} (hG₁ : DbCoh Y₁ G₁)
     (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁) {p : Pts S'}
     (s : EtaleGerm S' p) :
@@ -241,9 +246,9 @@ theorem full_and_faithful_germTransformSg_iff {G₁ : D B S hS Y₁} (hG₁ : Db
     (triangEnvelope_pull_fst_localHom_eq_top f₁ hS' hf₁ s hG₁ hgen₁)
 
 include hE₁ in
-/-- In Setup 4.2 let `G₂` be a classical generator of `D^b_coh(Y₂)` and `s` an étale germ of
-`(S', p)`.  Then `Φ_{(E_R)_s}^sg` is fully faithful if and only if the pullback of the cone of the
-counit `ε_{G₂}` to `Y₂ ×_{S'} Spec 𝒪_{U,u}` is perfect. -/
+/-- In the adjoint situation let `G₂` be a classical generator of `D^b_coh(Y₂)` and `s` an étale
+germ of `(S', p)`.  Then `Φ_{(E_R)_s}^sg` is fully faithful if and only if the pullback of the cone
+of the counit `ε_{G₂}` to `Y₂ ×_{S'} Spec 𝒪_{U,u}` is perfect. -/
 theorem full_and_faithful_symmGermTransformSg_iff {G₂ : D B S hS Y₂} (hG₂ : DbCoh Y₂ G₂)
     (hgen₂ : (ObjectProperty.singleton G₂).triangEnvelope = DbCoh Y₂) {p : Pts S'}
     (s : EtaleGerm S' p) :
@@ -260,9 +265,9 @@ theorem full_and_faithful_symmGermTransformSg_iff {G₂ : D B S hS Y₂} (hG₂ 
     (triangEnvelope_pull_fst_localHom_eq_top f₂ hS' hf₂ s hG₂ hgen₂)
 
 include hR₁ hR₂ in
-/-- In Setup 4.2 let `G_i` be a classical generator of `D^b_coh(Y_i)` and `s` an étale germ of
-`(S', p)`.  Then `Φ_{E_s}^sg` is an equivalence if and only if the pullbacks of the cone of the unit
-`η_{G₁}` to `Y₁ ×_{S'} Spec 𝒪_{U,u}` and of the cone of the counit `ε_{G₂}` to
+/-- In the adjoint situation let `G_i` be a classical generator of `D^b_coh(Y_i)` and `s` an étale
+germ of `(S', p)`.  Then `Φ_{E_s}^sg` is an equivalence if and only if the pullbacks of the cone of
+the unit `η_{G₁}` to `Y₁ ×_{S'} Spec 𝒪_{U,u}` and of the cone of the counit `ε_{G₂}` to
 `Y₂ ×_{S'} Spec 𝒪_{U,u}` are perfect. -/
 theorem isEquivalence_germTransformSg_iff {G₁ : D B S hS Y₁} (hG₁ : DbCoh Y₁ G₁)
     (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁) {G₂ : D B S hS Y₂}
@@ -284,7 +289,7 @@ theorem isEquivalence_germTransformSg_iff {G₁ : D B S hS Y₁} (hG₁ : DbCoh 
 end Criterion
 
 include hS' hf₁ hf₂ hE hE₁ hE₂ hR₁ hR₂ in
-/-- In Setup 4.2 the functors `Φ_{E_R}Φ_E` and `Φ_EΦ_{E_R}` preserve `D^b_coh`. -/
+/-- In the adjoint situation the functors `Φ_{E_R}Φ_E` and `Φ_EΦ_{E_R}` preserve `D^b_coh`. -/
 theorem dbCoh_transform_comp :
     (∀ A, DbCoh Y₁ A → DbCoh Y₁ ((spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
         (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E).obj).obj
@@ -298,7 +303,7 @@ theorem dbCoh_transform_comp :
   ⟨fun _ hA ↦ hΨ _ (hΦ _ hA), fun _ hA ↦ hΦ _ (hΨ _ hA)⟩
 
 include hE hE₁ hE₂ hR₁ hR₂ in
-/-- In Setup 4.2 the composites of `Φ_E` and `Φ_{E_R}`, as functors on `D_qc`, preserve
+/-- In the adjoint situation the composites of `Φ_E` and `Φ_{E_R}`, as functors on `D_qc`, preserve
 `D^b_coh`. -/
 theorem dbCoh_qcTransform_comp :
     (∀ A : (Dqc Y₁).FullSubcategory, DbCoh Y₁ A.obj →
@@ -313,9 +318,9 @@ theorem dbCoh_qcTransform_comp :
     fun A hA ↦ by simpa only [transform_obj_obj] using hd.2 A.obj hA⟩
 
 include hR₁ hR₂ in
-/-- **Independence of the étale germ, for full faithfulness.**  In Setup 4.2 let `G₁` be a classical
-generator of `D^b_coh(Y₁)`, and let `s`, `t` be étale germs of `(S', p)`.  If `Φ_{E_s}^sg` is fully
-faithful, then so is `Φ_{E_t}^sg`. -/
+/-- **Independence of the étale germ, for full faithfulness.**  In the adjoint situation let `G₁` be
+a classical generator of `D^b_coh(Y₁)`, and let `s`, `t` be étale germs of `(S', p)`.  If
+`Φ_{E_s}^sg` is fully faithful, then so is `Φ_{E_t}^sg`. -/
 theorem full_and_faithful_germTransformSg_of_germ {G₁ : D B S hS Y₁}
     (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁) {p : Pts S'}
     (s t : EtaleGerm S' p)
@@ -332,9 +337,9 @@ theorem full_and_faithful_germTransformSg_of_germ {G₁ : D B S hS Y₁}
     (hd.1 ⟨_, dbCoh_le_dqc _ hG₁⟩ hG₁) ((crit s).1 h))
 
 include hR₁ hR₂ in
-/-- **Independence of the étale germ, for equivalences.**  In Setup 4.2 let `G_i` be a classical
-generator of `D^b_coh(Y_i)`, and let `s`, `t` be étale germs of `(S', p)`.  If `Φ_{E_s}^sg` is an
-equivalence, then so is `Φ_{E_t}^sg`. -/
+/-- **Independence of the étale germ, for equivalences.**  In the adjoint situation let `G_i` be a
+classical generator of `D^b_coh(Y_i)`, and let `s`, `t` be étale germs of `(S', p)`.  If
+`Φ_{E_s}^sg` is an equivalence, then so is `Φ_{E_t}^sg`. -/
 theorem isEquivalence_germTransformSg_of_germ {G₁ : D B S hS Y₁} {G₂ : D B S hS Y₂}
     (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁)
     (hgen₂ : (ObjectProperty.singleton G₂).triangEnvelope = DbCoh Y₂) {p : Pts S'}
@@ -384,9 +389,10 @@ theorem mem_equivalenceLocus_iff_forall {G₁ : D B S hS Y₁} {G₂ : D B S hS 
 variable (hqe : IsQuasiExcellentSpace S')
 
 include hR₁ hR₂ hqe in
-/-- **Lemma 5.6** (`lem:singular_FM_locus_independence`), full faithfulness: in Setup 4.2 let `p` be
-a point of `|S'|`.  The functor `Φ_{E_s}^sg` is fully faithful for every étale germ `s` of `(S', p)`
-if and only if it is for some étale germ, that is, if `p ∈ fm_sg(E)`.
+/-- **Lemma 5.6** (`lem:singular_FM_locus_independence`), full faithfulness: in the adjoint
+situation with `S'` quasi-excellent let `p` be a point of `|S'|`.  The functor `Φ_{E_s}^sg` is fully
+faithful for every étale germ `s` of `(S', p)` if and only if it is for some étale germ, that is, if
+`p ∈ fm_sg(E)`.
 
 Source statement: "Assume \Cref{setup:relatively_perfect_adjoint_pair}. For any $p\in |S|$, the
 following are equivalent, both for full faithfulness and for equivalence: (1) For every \'{e}tale
@@ -406,10 +412,11 @@ theorem forall_germ_full_and_faithful_iff_mem_fullyFaithfulLocus (p : Pts S') :
     hgen₁).symm
 
 include hR₁ hR₂ hqe in
-/-- **Lemma 5.6** (`lem:singular_FM_locus_independence`), equivalences: in Setup 4.2 let `p` be a
-point of `|S'|`.  The functor `Φ_{E_s}^sg` is an equivalence for every étale germ `s` of `(S', p)`
-if and only if it is for some étale germ, that is, if `p ∈ FM_sg(E)`.  The source statement is
-quoted at `forall_germ_full_and_faithful_iff_mem_fullyFaithfulLocus`. -/
+/-- **Lemma 5.6** (`lem:singular_FM_locus_independence`), equivalences: in the adjoint situation
+with `S'` quasi-excellent let `p` be a point of `|S'|`.  The functor `Φ_{E_s}^sg` is an equivalence
+for every étale germ `s` of `(S', p)` if and only if it is for some étale germ, that is, if
+`p ∈ FM_sg(E)`.  The source statement is quoted at
+`forall_germ_full_and_faithful_iff_mem_fullyFaithfulLocus`. -/
 @[paper Lan26g "lem:singular_FM_locus_independence" "(equivalence)"]
 theorem forall_germ_isEquivalence_iff_mem_equivalenceLocus (p : Pts S') :
     (∀ s : EtaleGerm S' p,

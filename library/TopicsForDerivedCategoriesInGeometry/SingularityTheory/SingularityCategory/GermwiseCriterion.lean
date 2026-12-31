@@ -15,16 +15,19 @@ public import TriangulatedCategories.Generation.Generators
 /-!
 # The germwise criterion on singularity categories
 
-Let `E` be a kernel on `Y₁ ×_{S'} Y₂` as in Setup 4.2 of [Lan26g].  The functor `Φ_E^sg` on
-singularity categories is fully faithful, respectively an equivalence, if and only if it is so at
-every point of `|S'|`, and if and only if it is so at every closed point.
+Let `f_i : Y_i ⟶ S'` be proper flat morphisms to a Noetherian algebraic space, and let
+`E ∈ D^b_coh(Y₁ ×_{S'} Y₂)` and the kernel `E_R = 𝐑𝓗om(E, p₂^!𝒪_{Y₂})` of the right adjoint of `Φ_E`
+be relatively perfect over each `Y_i`.  This is the *adjoint situation* ([Lan26g, Setup 4.2]). The
+functor `Φ_E^sg` on singularity categories is fully faithful, respectively an equivalence, if and
+only if it is so at every point of `|S'|`, and if and only if it is so at every closed point.
 
 ## Main results
 
-* `DCAG.SingularityCategory.full_and_faithful_transformSg_tfae`,
-  `…isEquivalence_transformSg_tfae`: Proposition 6.2 for given classical generators.
+* `DCAG.SingularityCategory.full_and_faithful_transformSg_tfae`, `…isEquivalence_transformSg_tfae`:
+  the criterion for given classical generators.
 * `DCAG.SingularityCategory.tfae_full_and_faithful_transformSg_of_isQuasiExcellentSpace`,
-  `…tfae_isEquivalence_transformSg_of_isQuasiExcellentSpace`: Proposition 6.2.
+  `…tfae_isEquivalence_transformSg_of_isQuasiExcellentSpace`: the criterion over a quasi-excellent
+  base (Proposition 6.2).
 
 ## References
 
@@ -96,8 +99,9 @@ variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y�
 
 include hfl₁ hfl₂ hR₁ hR₂ in
 /-- **Proposition 6.2** for a given classical generator `G₁` of `D^b_coh(Y₁)`, full faithfulness: in
-Setup 4.2 the following are equivalent: `Φ_E^sg` is fully faithful; it is fully faithful at every
-`p ∈ |S'|`, that is, `p ∈ fm_sg(E)`; it is fully faithful at every closed point `p` of `|S'|`. -/
+the adjoint situation the following are equivalent: `Φ_E^sg` is fully faithful; it is fully faithful
+at every `p ∈ |S'|`, that is, `p ∈ fm_sg(E)`; it is fully faithful at every closed point `p` of
+`|S'|`. -/
 theorem full_and_faithful_transformSg_tfae {G₁ : D B S hS Y₁}
     (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁) :
     [(transformSg f₁ f₂ hS' hf₁ hf₂ hE hE₁ hE₂).Full ∧
@@ -134,10 +138,10 @@ theorem full_and_faithful_transformSg_tfae {G₁ : D B S hS Y₁}
   tfae_finish
 
 include hR₁ hR₂ in
-/-- In Setup 4.2, let `Φ_E ⊣ Φ_{E_R}` be an adjunction on `D_qc` and let `G_i` be classical
-generators of `D^b_coh(Y_i)`.  The functor `Φ_E^sg` is an equivalence if and only if the cones of
-the unit at `G₁` and of the counit at `G₂` are perfect: it is an equivalence if and only if it and
-its right adjoint are fully faithful. -/
+/-- In the adjoint situation, let `Φ_E ⊣ Φ_{E_R}` be an adjunction on `D_qc` and let `G_i` be
+classical generators of `D^b_coh(Y_i)`.  The functor `Φ_E^sg` is an equivalence if and only if the
+cones of the unit at `G₁` and of the counit at `G₂` are perfect: it is an equivalence if and only if
+it and its right adjoint are fully faithful. -/
 theorem isEquivalence_transformSg_iff_trW_app
     (adj : qcTransform f₁ f₂ hS' hf₁ hf₂ E ⊣
       qcSymmTransform f₁ f₂ hS' hf₁ hf₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E))
@@ -159,8 +163,8 @@ theorem isEquivalence_transformSg_iff_trW_app
       (ObjectProperty.triangEnvelope_singleton_eq_top_of_le _ _ hgen₂.ge)))
 
 include hE hE₁ hE₂ hfl₁ hfl₂ hR₁ hR₂ in
-/-- In Setup 4.2, if the equivalence locus of `E` is `|S'|`, the cones of the unit at `G₁` and of
-the counit at `G₂` are perfect: their derived fibres are bounded at all points. -/
+/-- In the adjoint situation, if the equivalence locus of `E` is `|S'|`, the cones of the unit at
+`G₁` and of the counit at `G₂` are perfect: their derived fibres are bounded at all points. -/
 theorem trW_app_of_equivalenceLocus_eq_univ
     (adj : qcTransform f₁ f₂ hS' hf₁ hf₂ E ⊣
       qcSymmTransform f₁ f₂ hS' hf₁ hf₂ (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E))
@@ -191,9 +195,10 @@ theorem trW_app_of_equivalenceLocus_eq_univ
         hC₂ hc.2)⟩
 
 include hfl₁ hfl₂ hR₁ hR₂ in
-/-- **Proposition 6.2** for given classical generators `G_i` of `D^b_coh(Y_i)`, equivalences: in
-Setup 4.2 the following are equivalent: `Φ_E^sg` is an equivalence; it is an equivalence at every
-`p ∈ |S'|`, that is, `p ∈ FM_sg(E)`; it is an equivalence at every closed point `p` of `|S'|`. -/
+/-- **Proposition 6.2** for given classical generators `G_i` of `D^b_coh(Y_i)`, equivalences: in the
+adjoint situation the following are equivalent: `Φ_E^sg` is an equivalence; it is an equivalence at
+every `p ∈ |S'|`, that is, `p ∈ FM_sg(E)`; it is an equivalence at every closed point `p` of `|S'|`.
+-/
 theorem isEquivalence_transformSg_tfae {G₁ : D B S hS Y₁} {G₂ : D B S hS Y₂}
     (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁)
     (hgen₂ : (ObjectProperty.singleton G₂).triangEnvelope = DbCoh Y₂) :
@@ -222,10 +227,10 @@ theorem isEquivalence_transformSg_tfae {G₁ : D B S hS Y₁} {G₂ : D B S hS Y
 variable (hqe : IsQuasiExcellentSpace S')
 
 include hfl₁ hfl₂ hR₁ hR₂ hqe in
-/-- **Proposition 6.2** (`prop:germwise_criteria`), full faithfulness: in Setup 4.2 the following
-are equivalent: (1) `Φ_E^sg` is fully faithful; (2) it is fully faithful at all `p ∈ |S'|`; (3) it
-is fully faithful at all closed points `p` of `|S'|`.  "At `p`" means `p ∈ fm_sg(E)` (Definition
-5.2).
+/-- **Proposition 6.2** (`prop:germwise_criteria`), full faithfulness: in the adjoint situation with
+`S'` quasi-excellent the following are equivalent: (1) `Φ_E^sg` is fully faithful; (2) it is fully
+faithful at all `p ∈ |S'|`; (3) it is fully faithful at all closed points `p` of `|S'|`.  "At `p`"
+means `p ∈ fm_sg(E)` (Definition 5.2).
 
 Source statement: "Assume \Cref{setup:relatively_perfect_adjoint_pair}. The following are
 equivalent: (1) $\Phi_E^{\operatorname{sg}}$ is fully faithful (resp.\ an equivalence) (2)
@@ -247,10 +252,11 @@ theorem tfae_full_and_faithful_transformSg_of_isQuasiExcellentSpace :
     hgen₁
 
 include hfl₁ hfl₂ hR₁ hR₂ hqe in
-/-- **Proposition 6.2** (`prop:germwise_criteria`), equivalences: in Setup 4.2 the following are
-equivalent: (1) `Φ_E^sg` is an equivalence; (2) it is an equivalence at all `p ∈ |S'|`; (3) it is an
-equivalence at all closed points `p` of `|S'|`.  "At `p`" means `p ∈ FM_sg(E)` (Definition 5.2).
-The source statement is quoted at `tfae_full_and_faithful_transformSg_of_isQuasiExcellentSpace`. -/
+/-- **Proposition 6.2** (`prop:germwise_criteria`), equivalences: in the adjoint situation with `S'`
+quasi-excellent the following are equivalent: (1) `Φ_E^sg` is an equivalence; (2) it is an
+equivalence at all `p ∈ |S'|`; (3) it is an equivalence at all closed points `p` of `|S'|`.  "At
+`p`" means `p ∈ FM_sg(E)` (Definition 5.2). The source statement is quoted at
+`tfae_full_and_faithful_transformSg_of_isQuasiExcellentSpace`. -/
 @[paper Lan26g "prop:germwise_criteria" "(equivalence)",
   paper Lan26g "introprop:germwise_criteria" "(equivalence)"]
 theorem tfae_isEquivalence_transformSg_of_isQuasiExcellentSpace :

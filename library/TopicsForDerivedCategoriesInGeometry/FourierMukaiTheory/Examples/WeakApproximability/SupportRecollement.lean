@@ -24,12 +24,16 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Rec
 /-!
 # Recollements of derived categories with support: affine spaces
 
-The hypotheses of [GL26, Lemmas A.4 and A.6] hold for the identity of the space of an affine scheme,
-and the recollement so obtained has weakly approximable outer terms.
+An open immersion `j : U ⟶ X` gives the recollement `D_qc(U) → D_qc(X) → D_{qc,X∖U}(X)`
+(`exists_recollement_dqcZ_of_isOpenImmersion`, [GL26, Lemma A.4]).  For an elementary distinguished
+square with étale part `f : V ⟶ X`, `Lf^*` and `Rf_*` are inverse equivalences between the complexes
+with support outside `U` (`isIso_edsAdj_unit_counit_and_tExact`, [GL26, Lemma A.6]).  The hypotheses
+of both hold for the identity of the space of an affine scheme, and the recollement so obtained has
+weakly approximable outer terms.
 
 ## Main results
 
-* `DCAG.Examples.isIso_edsAdj_unit_counit_and_tExact_nonVacuity`: non-vacuity of
+* `DCAG.Examples.isIso_edsAdj_unit_counit_and_tExact_nonVacuity`: the hypotheses of
   `isIso_edsAdj_unit_counit_and_tExact`.
 * `DCAG.Examples.exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity`: non-vacuity of
   `exists_recollement_dqcZ_of_isOpenImmersion`.

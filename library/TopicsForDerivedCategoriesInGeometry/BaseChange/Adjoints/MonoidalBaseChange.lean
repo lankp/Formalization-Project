@@ -21,20 +21,20 @@ public import Preliminaries.Categories.Adjunction.PullbackInternalHomPushforward
 public import Preliminaries.CohomologyOnSites.DerivedTensor.AssociativityGeneral
 
 /-!
-# The base change map `θ_□` is monoidal (Stacks 0H9A, cup products)
+# The base change map `θ_□` is monoidal
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), proof of
 **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`): the left boundary of the diagram
 `diag:relative_dual_base_change_compatibility` uses that the base change map
-`α = θ_□ : Lg^* Rf_* ⟶ Rf'_* L(g')^*` (Stacks 07A7) is compatible with the relative cup products
-`Rf_*A ⊗ Rf_*A' ⟶ Rf_*(A ⊗ A')` (Stacks 0B6C, 0H9A).  This is formal once the pseudofunctoriality
-of `L(-)^*` is monoidal (GL26 Lemma 2.13, `lem:spacey_Lipman_Hashimoto`, monoidal part).
+`α = θ_□ : Lg^* Rf_* ⟶ Rf'_* L(g')^*` is compatible with the relative cup products
+`Rf_*A ⊗ Rf_*A' ⟶ Rf_*(A ⊗ A')` ([Stacks, Tag 0H9A]).  This is formal once the composition
+isomorphisms of `L(-)^*` are monoidal (GL26 Lemma 2.13, `lem:spacey_Lipman_Hashimoto`).
 
 ## Main results
 
-* `isMonoidal_smallEtaleDerivedModulePullbackCompIso_hom`: the compositor
-  `d_{f,g} : Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Stacks 0D6D is a monoidal natural isomorphism, for the
-  monoidal structures `pullMonoidal` (Stacks 07A4).
+* `isMonoidal_smallEtaleDerivedModulePullbackCompIso_hom`: the composition isomorphism
+  `d_{f,g} : Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` ([Stacks, Tag 0D6D]) is a monoidal natural isomorphism, for
+  the monoidal structures `pullMonoidal`, `Lf^*K ⊗ Lf^*L ≅ Lf^*(K ⊗ L)` ([Stacks, Tag 07A4]).
 * `isMonoidal_pullComp_hom`, `isMonoidal_pullComp_qc`: hence so are the composition isomorphisms of
   `pullPushData` on `D(𝒪)` (`pullComp_hom`) and of `dqcPullPushData` on `D_qc`.
 * `isMonoidal_lam_qc`: hence so is `λ_□` of `dqcPullPushData`.
@@ -45,11 +45,12 @@ of `L(-)^*` is monoidal (GL26 Lemma 2.13, `lem:spacey_Lipman_Hashimoto`, monoida
 
 ## Implementation notes
 
-The proofs use AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp` (Stacks
-07A4 is compatible with the compositors of 0D6D),
+The proofs use AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp` (the
+tensor isomorphisms of pullbacks are compatible with composition),
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity` (for `pullMonoidal`) and
-`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq` (the two spellings of 0D6D
-agree), and Stacks 08F4, 08F5, 08FA (for `D_qc`).
+`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq` (the two forms of the
+composition isomorphism agree).  That derived pullback, derived tensor product and derived direct
+image preserve `D_qc` gives the statements on `D_qc` ([Stacks, Tags 08F4, 08F5, 08FA]).
 
 ## References
 
@@ -158,8 +159,9 @@ variable {X' X Z' Z : Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {
 
 /-- **`λ_□` of `D_qc` is monoidal**: for a commutative square of quasi-compact quasi-separated
 spaces, the pseudofunctoriality isomorphism `λ_□ : Lq^* ⋙ L(p')^* ≅ Lp^* ⋙ L(q')^*` of
-`dqcPullPushData` (composition isomorphisms of Stacks 0D6D) is a monoidal natural transformation for
-the monoidal structures `pullQcMonoidal` (`isMonoidal_pullComp_qc`). -/
+`dqcPullPushData`, composed of the isomorphisms `L(f ≫ g)^* ≅ Lg^* ⋙ Lf^*` at the two composites, is
+a monoidal natural transformation for the monoidal structures `pullQcMonoidal`
+(`isMonoidal_pullComp_qc`). -/
 theorem isMonoidal_lam_qc (sq : CommSq p' q' q p) :
     letI := monoidalDqc X.obj; letI := monoidalDqc Z.obj
     letI := monoidalDqc X'.obj; letI := monoidalDqc Z'.obj

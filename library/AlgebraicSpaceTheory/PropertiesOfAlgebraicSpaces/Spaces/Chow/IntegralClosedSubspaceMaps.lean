@@ -75,7 +75,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
 /-- The integral closed subspace of a decent algebraic space supported on an irreducible closed set
-of points: the reduced closed subspace of Stacks 03IQ on that set. -/
+of points: the reduced closed subspace with that set of points
+(`AlgebraicGeometry.Space.reducedClosedSubspace`). -/
 noncomputable def integralClosedSubspaceOfPoints (hX : IsAlgebraicSpace B S hS X)
     (hXdec : IsDecentSpace B S hS X) (T : IrreducibleCloseds (points B S hS X)) :
     IntegralClosedSubspace B S hS X where

@@ -124,7 +124,7 @@ private lemma mono_of_isIso_restrictFunctor_idealCoproduct [IsIntegral Z]
   exact (cancel_mono (Scheme.Modules.Hom.app (X := Z) β W)).mp
     (congrArg (fun k : A ⟶ G => Scheme.Modules.Hom.app (X := Z) k W) hfg)
 
-/-! ### The integral case of [Stacks, Tag 01YE] -/
+/-! ### Submodules that are sums of an ideal, on an integral scheme -/
 
 /-- Let `ℐ` be the ideal of the complement of `U` and `𝓕` isomorphic to `𝒪^{⊕ r}`.  There is a
 morphism `(ℐⁿ)^{⊕ r} ⟶ ℐⁿ 𝓕` which is an isomorphism on `U`. -/

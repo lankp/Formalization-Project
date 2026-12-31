@@ -11,7 +11,7 @@ public import TopicsForDerivedCategoriesInGeometry.Duality.FlatPerfectBaseChange
 public import TopicsForDerivedCategoriesInGeometry.Duality.ShriekCoherent
 
 /-!
-# GL26 Lemma 9.1: upper shriek base change, for the base change map of Stacks 0E5D
+# Upper shriek base change along a proper flat morphism
 
 Guisado Villalgordo–Lank (GL26), §9, **Lemma 9.1** (`lem:base_change_relative_formula`): for a
 fibered square of Noetherian algebraic spaces
@@ -23,40 +23,38 @@ v          v
 X' --g---> X
 ```
 
-with `f` proper, flat and of finite presentation, the base change morphism of Stacks 0E5D,
-`L(g')^* f^× E ⟶ (f')^× Lg^* E`, is an isomorphism for every `E ∈ D_qc(X)`
+with `f` proper, flat and of finite presentation, the base change morphism
+`β_{f,g}(E) : L(g')^* f^× E ⟶ (f')^× Lg^* E` ([Stacks, Tag 0E5D]), with `f^×` the right adjoint of
+`Rf_*` on `D_qc`, is an isomorphism for every `E ∈ D_qc(X)`
 (`isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper`).
-(GL26 writes `S` for `X`; for `f` proper, `f^! ≅ f^×`, GL26 Lemma 2.22.)
+(For `f` proper, `f^! ≅ f^×`, GL26 Lemma 2.22.)
 
 ## Main results
 
-* `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper`: **Lemma 9.1**, for the
-  base change map of Stacks 0E5D.
-* `rightAdjointBaseChange_map_eq_mateEquiv_inv`: the base change map of Stacks 0E5D is the mate
-  of the inverse of `θ` (the description of GL26 Lemma-Definition 7.15).
+* `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper`: **Lemma 9.1**.
+* `rightAdjointBaseChange_map_eq_mateEquiv_inv`: the base change map is the mate of the inverse of
+  `θ : Lg^* Rf_* ⟶ Rf'_* L(g')^*` (GL26 Lemma-Definition 7.15).
 
 ## Implementation notes
 
-The map is AxiomMath's `quasicoherentDerivedRightAdjointBaseChangeMap` (Stacks 0E5D), for the Tor
+The map is AxiomMath's `quasicoherentDerivedRightAdjointBaseChangeMap`, for the Tor
 independence of `X'` and `Y` over `X` given by the flatness of `f`; `g` is arbitrary.  For proper
-`f` one has `f^! ≅ f^×` (GL26 Lemma 2.22), and GL26 defines the base change morphisms of upper
-shriek functors as those of Stacks 0E5D through this isomorphism.  The map is the mate of `θ⁻¹`
-(GL26 Lemma-Definition 7.15), by `rightAdjointBaseChange_map_eq_mateEquiv_inv`; the lemma for
-that description is `isIso_upperTimesBeta_app_of_isProper`, in
+`f` the base change morphism of upper shriek functors is this map, through `f^! ≅ f^×`.  The lemma
+for the description as the mate of `θ⁻¹` is `isIso_upperTimesBeta_app_of_isProper`, in
 `library/TopicsForDerivedCategoriesInGeometry/BaseChange/Adjoints/BetaBaseChangeMap.lean`.
 
 Let `s : U ⟶ X` be an étale presentation by an affine scheme and `V = X' ×_X U`.
 
 * `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_paste_horiz` and
   `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_paste_horiz` are the two uses of
-  the pasting of base change maps (GL26 Lemma 7.21 (2), which is Stacks 0E5F, AxiomMath's
-  `quasicoherentDerivedRightAdjointBaseChangeMap_horizontal`), the second with the descent along
-  a flat surjective morphism (GL26 Lemma 2.15);
-* `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isFlat` is GL26 Lemma
-  2.23, for the squares over `s` and `V ⟶ X'`;
+  the pasting of base change maps along horizontally composed squares (AxiomMath's
+  `quasicoherentDerivedRightAdjointBaseChangeMap_horizontal`, GL26 Lemma 7.21 (2)), the second with
+  the descent of isomorphisms along a flat surjective morphism (GL26 Lemma 2.15);
+* `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isFlat` is base change
+  along flat morphisms (GL26 Lemma 2.23), for the squares over `s` and `V ⟶ X'`;
 * `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isAffineSpace` is the
-  square over `V ⟶ U`, by an étale presentation of `V` and Stacks 0E5I (AxiomMath's
-  `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isFlat`);
+  square over `V ⟶ U`, by an étale presentation of `V` and the case of a morphism of affine schemes
+  (AxiomMath's `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isFlat`);
 * `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_comp_of_isEtale` is the outer rectangle,
   decomposed through `U`.
 
@@ -93,7 +91,7 @@ variable {DX : Type u₁} {DY : Type u₂} {DX' : Type u₃} {DY' : Type u₄}
   {Rf : DX ⥤ DY} {a : DY ⥤ DX} {Rf' : DX' ⥤ DY'} {a' : DY' ⥤ DX'}
   {Lg : DY ⥤ DY'} {Rg : DY' ⥤ DY} {Lg' : DX ⥤ DX'} {Rg' : DX' ⥤ DX}
 
-/-- **The base change map of Stacks 0E5D is the mate of the inverse of `θ`**: AxiomMath's
+/-- **The base change map of right adjoints is the mate of the inverse of `θ`**: AxiomMath's
 `RightAdjointBaseChange.map` (the unit of `Lg ⊣ Rg`, the inverse of the mate of `θ` under the
 composite adjunctions, the counit of `Lg' ⊣ Rg'`) is the mate of `θ⁻¹` for `Rf ⊣ a` and
 `Rf' ⊣ a'`, the description of GL26 Lemma-Definition 7.15 (`def:upper_star_upper_cross_bc`).  Both
@@ -109,7 +107,8 @@ end Mate
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- The base change map of Stacks 0E5D depends on the square only through its arrows. -/
+/-- Whether the base change map `L(g')^* f^× E ⟶ (f')^× Lg^* E` is invertible depends on the square
+only through its arrows. -/
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_congr
     {X Y X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {g₁ g₂ : X' ⟶ X} {f' : Y' ⟶ X'}
     {u₁ u₂ : Y' ⟶ Y} (hu : u₁ = u₂) (hg : g₁ = g₂) (sq₁ : IsPullback u₁ f' f g₁)
@@ -130,9 +129,9 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_congr
   exact h₁
 
 /-- **Pasting of invertible base change maps** (GL26 Lemma 7.21 (2),
-`lem:upper_star_upper_cross_pastes_horizontally`; Stacks 0E5F): for two horizontally composed
-fibered squares, if the base change maps `β_{f,g}(E)` and `β_{f',t}(Lg^* E)` of Stacks 0E5D are
-invertible, so is that of the outer rectangle, `β_{f,t ≫ g}(E)`. -/
+`lem:upper_star_upper_cross_pastes_horizontally`; [Stacks, Tag 0E5F]): for two horizontally composed
+fibered squares, if the base change maps `β_{f,g}(E) : L(g')^* f^× E ⟶ (f')^× Lg^* E` and
+`β_{f',t}(Lg^* E)` are invertible, so is that of the outer rectangle, `β_{f,t ≫ g}(E)`. -/
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_paste_horiz
     {X Y X' Y' X'' Y'' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'}
     {g' : Y' ⟶ Y} {t : X'' ⟶ X'} {f'' : Y'' ⟶ X''} {t' : Y'' ⟶ Y'}
@@ -164,12 +163,11 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_paste_horiz
       (Functor.map_isIso _ ((quasicoherentDerivedModulePullbackCompIso t g).app E).hom)))
 
 /-- **Descent of invertibility of the base change map**: for two horizontally composed fibered
-squares with `t' : Y'' ⟶ Y'` flat and surjective, if the base change maps of Stacks 0E5D of the
-outer rectangle, `β_{f,t ≫ g}(E)`, and of the left square, `β_{f',t}(Lg^* E)`, are invertible, so
-is `β_{f,g}(E)`.  By GL26 Lemma 7.21 (2) (`lem:upper_star_upper_cross_pastes_horizontally`;
-Stacks 0E5F) `L(t')^* β_{f,g}(E)` is invertible, and `L(t')^*` detects the vanishing of the cone
-(GL26 Lemma 2.15, `lem:zero_object_via_covers`, (4) ⇒ (1), in the form
-`AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`). -/
+squares with `t' : Y'' ⟶ Y'` flat and surjective, if the base change maps of the outer rectangle,
+`β_{f,t ≫ g}(E)`, and of the left square, `β_{f',t}(Lg^* E)`, are invertible, so is `β_{f,g}(E)`.
+The map of the outer rectangle is `L(t')^* β_{f,g}(E)` followed by `β_{f',t}(Lg^* E)` (GL26 Lemma
+7.21 (2)), so `L(t')^* β_{f,g}(E)` is invertible, and `L(t')^*` detects isomorphisms
+(`AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`). -/
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_paste_horiz
     {X Y X' Y' X'' Y'' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'}
     {g' : Y' ⟶ Y} {t : X'' ⟶ X'} {f'' : Y'' ⟶ X''} {t' : Y'' ⟶ Y'}
@@ -237,8 +235,9 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_i
 /-- **Upper shriek base change over an affine base**: in a fibered square of Noetherian algebraic
 spaces with `b : Y ⟶ X` proper, flat and of finite presentation and `X` an affine scheme,
 `β_{b,a}(E)` is invertible for every `a : X' ⟶ X` and every `E ∈ D_qc(X)`.  For an étale
-presentation `r : W ⟶ X'` by an affine scheme, `β_{b,r ≫ a}(E)` is invertible by Stacks 0E5I and
-`β_{b',r}(La^* E)` by GL26 Lemma 2.23 (`lem:neeman188`), and invertibility descends along the base
+presentation `r : W ⟶ X'` by an affine scheme, `β_{b,r ≫ a}(E)` is invertible, as `X` and `W` are
+affine (`isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isFlat`), and
+`β_{b',r}(La^* E)` is, as `r` is flat (GL26 Lemma 2.23); invertibility descends along the base
 change of `r`. -/
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isAffineSpace
     {X Y X' Y' : AlgebraicSpaces B S hS} {b : Y ⟶ X} {a : X' ⟶ X} {b' : Y' ⟶ X'}
@@ -311,10 +310,9 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_comp_of_isEtale
       (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isAffineSpace sqA
         hUN hUaff hVN hb hbfl hbfp _))
 
-/-- **Lemma 9.1** (`lem:base_change_relative_formula`, upper shriek base change), for the base
-change map of Stacks 0E5D: in a fibered square of Noetherian algebraic spaces with `f : Y ⟶ X`
-proper, flat and of finite presentation, `L(g')^* f^× E ⟶ (f')^× Lg^* E` is an isomorphism for
-every `E ∈ D_qc(X)`.
+/-- **Lemma 9.1** (`lem:base_change_relative_formula`, upper shriek base change): in a fibered
+square of Noetherian algebraic spaces with `f : Y ⟶ X` proper, flat and of finite presentation, the
+base change map `L(g')^* f^× E ⟶ (f')^× Lg^* E` is an isomorphism for every `E ∈ D_qc(X)`.
 
 Source statement: Consider a fibered square of Noetherian algebraic spaces where $f$ is proper,
 finitely presented, and flat. Then the base change morphism
@@ -322,8 +320,8 @@ finitely presented, and flat. Then the base change morphism
 $\beta_{f,g}(E)\colon \mathbf{L}(g^\prime)^\ast f^!E \to (f^\prime)^!\mathbf{L}g^\ast E$ is an
 isomorphism for every $E\in D_{\operatorname{qc}}(S)$.
 
-For proper `f` the functor `f^!` is `f^×` (Lemma 2.22, `lem:neeman187`), and the base change map
-of upper shriek functors is that of Stacks 0E5D for `f^×`. -/
+For proper `f` the functor `f^!` is `f^×`, the right adjoint of `Rf_*` (Lemma 2.22,
+`lem:neeman187`), and the base change map of upper shriek functors is the one for `f^×`. -/
 @[paper GL26 "lem:base_change_relative_formula"]
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper {X Y X' Y' :
     AlgebraicSpaces B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'}

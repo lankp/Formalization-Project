@@ -50,10 +50,12 @@ meet.  The closed immersion `Spec k[ε]/ε ⟶ Spec k[ε]` does not have finite 
 
 ### Hypotheses shown to hold together
 
-* [GL26, Lemma 2.16 (2), Remark 4.2 (4)] and [Lan26g, Lemma 5.5]: a proper morphism of finite
-  Tor-dimension that is not flat, and a proper morphism that is not of finite Tor-dimension.
-* [GL26, Lemmas 7.20 and 7.21]: a Tor independent square in which neither side is flat and the fibre
-  product is not empty.
+* A proper morphism of finite Tor-dimension that is not flat, and a proper morphism that is not of
+  finite Tor-dimension.  Finite Tor-dimension (`HasGlobalFiniteTorDimension`) is a hypothesis in
+  [GL26, Lemma 2.16 (2) and Remark 4.2 (4)] and [Lan26g, Lemma 5.5].
+* A Tor independent square in which neither side is flat and the fibre product is not empty.  For
+  such squares the base change morphisms are isomorphisms
+  (`tfae_isIso_theta_isIso_upperTimesXi_torIndep`, [GL26, Lemma 7.20]).
 
 ## References
 

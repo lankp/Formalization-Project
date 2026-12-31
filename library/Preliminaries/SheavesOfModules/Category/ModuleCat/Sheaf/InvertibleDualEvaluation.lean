@@ -171,9 +171,9 @@ theorem isIso_evaluation [IsInvertible 𝒪 h𝒪 L] : IsIso (evaluation 𝒪 h�
   exact @ExactPairing.isIso_evaluation _ _ _ L (dualSheaf 𝒪 h𝒪 L)
     (exactPairingDualSheafOfIsInvertible 𝒪 h𝒪 L) hequiv
 
-/-- **Stacks Project, Tag 040A (2) and Tag 01CT (2), the invertibility clause.** The dual
-`L^∨ = SheafHom(L, 𝒪)` of an invertible sheaf of `𝒪`-modules is again invertible: the evaluation
-pairing is an isomorphism `L^∨ ⊗_𝒪 L ≅ 𝒪`, which is Tag 0B8K (2) for `L^∨`. -/
+/-- **The dual of an invertible module is invertible.** The dual `L^∨ = SheafHom(L, 𝒪)` of an
+invertible sheaf of `𝒪`-modules is again invertible: the evaluation pairing is an isomorphism
+`L^∨ ⊗_𝒪 L ≅ 𝒪`, so `L^∨` has a tensor inverse ([Stacks, Tags 040A and 01CT], part (2) of each). -/
 @[stacks 01CT "dual_invertible", stacks 040A "part (2)"]
 theorem isInvertible_dualSheaf [IsInvertible 𝒪 h𝒪 L] :
     IsInvertible 𝒪 h𝒪 (dualSheaf 𝒪 h𝒪 L) := by

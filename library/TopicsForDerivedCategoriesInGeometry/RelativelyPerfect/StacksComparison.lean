@@ -21,17 +21,18 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.SchemeTorDi
 public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.StructureSheaf
 
 /-!
-# Relative perfectness and the relatively perfect objects of the Stacks Project
+# Relative perfectness and finite Tor dimension over the base
 
 Let `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces which is flat and
-locally of finite presentation.  A pseudo-coherent object `E` of `D(𝒪_Y)` is `X`-perfect in the
-sense of the Stacks Project (Tag 0DKN), that is, locally of finite Tor dimension over `f⁻¹𝒪_X`,
-if and only if it is `f`-perfect ([GL26, Definition 4.1]).
+locally of finite presentation.  An object `E` of `D(𝒪_Y)` is called *`X`-perfect* if it is
+pseudo-coherent and locally of finite Tor dimension over `f⁻¹𝒪_X` ([Stacks, Tag 0DKN]).  A
+pseudo-coherent `E` is `X`-perfect if and only if it is `f`-perfect, that is, `E ⊗^L Lf^*A` is
+bounded for every bounded `A ∈ D_qc(X)` ([GL26, Definition 4.1 and Remark 6.19]).
 
 ## Main results
 
-* `DCAG.RelativelyPerfect.isPerfectRelativeToCanonical_iff_isRelativelyPerfect`: [GL26,
-  Remark 6.19].
+* `DCAG.RelativelyPerfect.isPerfectRelativeToCanonical_iff_isRelativelyPerfect`: the comparison, for
+  a pseudo-coherent object.
 * `DCAG.RelativelyPerfect.isRelativelyPerfect_representedSpaceMap_iff`: relative perfectness
   for a morphism of schemes is finite Tor dimension over the inverse image of the structure sheaf.
 * `DCAG.RelativelyPerfect.isPerfectRelativeToCanonical_iff`: an object of `D(𝒪_Y)` is
@@ -43,12 +44,12 @@ if and only if it is `f`-perfect ([GL26, Definition 4.1]).
 
 ## Implementation notes
 
-Both notions are étale local: [GL26, Theorem 4.8] and Stacks 0DKQ (AxiomMath's
+Both notions are étale local (`isRelativelyPerfect_iff_etaleLocally`,
 `AlgebraicGeometry.Space.isPerfectRelativeToCanonical_tfae_chartDiagram`).  On a square of étale
 charts `V ⟶ U` over `f` by quasi-compact quasi-separated schemes, [GVLMRP25, Proposition 3.1]
 identifies perfectness relative to `V ⟶ U` with finite Tor dimension over the inverse image of `𝒪_U`
-(`DCAG.RelativelyPerfect.isRelativelyPerfect_representedSpaceMap_iff`).  That proposition is
-about modules on the Zariski sites of `V` and `U`; its first condition, that `E ⊗^L Lg^*` preserves
+(`DCAG.RelativelyPerfect.isRelativelyPerfect_representedSpaceMap_iff`).  That proposition is about
+modules on the Zariski sites of `V` and `U`; its first condition, that `E ⊗^L Lg^*` preserves
 bounded objects with quasi-coherent cohomology, is `g`-perfectness on the small étale sites by
 `AlgebraicGeometry.Space.isBounded_representedZariskiTensorPullback_iff`.
 
@@ -174,9 +175,9 @@ theorem isRelativelyPerfect_pull_chartToSpace_iff {f : Y ⟶ X} {E : D B S hS Y}
     isRelativelyPerfect_of_iso hiso⟩ hperf
 
 /-- **Remark 6.19** (`rem:comparison_stacks_project`): for a morphism `f : Y ⟶ X` of quasi-compact
-quasi-separated algebraic spaces which is flat and locally of finite presentation, a
-pseudo-coherent object `E` of `D(𝒪_Y)` is `X`-perfect in the sense of the Stacks Project
-(Tag 0DKN, AxiomMath's `AlgebraicGeometry.Space.IsPerfectRelativeToCanonical`) if and only if it is
+quasi-separated algebraic spaces which is flat and locally of finite presentation, a pseudo-coherent
+object `E` of `D(𝒪_Y)` is `X`-perfect, that is, locally of finite Tor dimension over `f⁻¹𝒪_X`
+(`AlgebraicGeometry.Space.IsPerfectRelativeToCanonical`, [Stacks, Tag 0DKN]), if and only if it is
 `f`-perfect.
 
 Source statement: "Let $f\colon Y\to X$ be a morphism of quasi-compact quasi-separated algebraic
@@ -185,11 +186,11 @@ spaces which is flat and locally of finite presentation. In [Tag 0DKN] (see also
 finite tor-dimension as an object of $D(f^{-1}\mathcal{O}_X)$. This agrees with
 $f$-perfectness."
 
-The theorem is the last of these sentences; the first two fix the setting and recall the
-definition of the Stacks Project.  The proof uses [GL26, Theorem 4.8] and Stacks 0DKQ (AxiomMath's
-`AlgebraicGeometry.Space.isPerfectRelativeToCanonical_tfae_chartDiagram`) to pass to étale charts
-which are quasi-compact quasi-separated schemes, and [GVLMRP25, Proposition 3.1]
-(`DCAG.RelativelyPerfect.relativePerfectness_tfae`) on the charts. -/
+The theorem is the last of these sentences; the first two fix the setting and recall the definition.
+Both notions are étale local (`isRelativelyPerfect_iff_etaleLocally`,
+`AlgebraicGeometry.Space.isPerfectRelativeToCanonical_tfae_chartDiagram`); on étale charts which are
+quasi-compact quasi-separated schemes they agree by
+`DCAG.RelativelyPerfect.relativePerfectness_tfae` ([GVLMRP25, Proposition 3.1]). -/
 @[paper GL26 "rem:comparison_stacks_project"]
 theorem isPerfectRelativeToCanonical_iff_isRelativelyPerfect
     (f : Y ⟶ X) (hXqc : IsQuasiCompactSpace B S hS X.1)
@@ -231,8 +232,9 @@ theorem isPerfectRelativeToCanonical_iff_isRelativelyPerfect
       (isQcqsScheme_of_isAffine hV) hp hps hq' hqs
 
 /-- For a morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces which is flat and
-locally of finite presentation, an object of `D(𝒪_Y)` is `X`-perfect in the sense of the Stacks
-Project (Tag 0DKN) if and only if it is pseudo-coherent and `f`-perfect. -/
+locally of finite presentation, an object of `D(𝒪_Y)` is `X`-perfect, that is, pseudo-coherent and
+locally of finite Tor dimension over `f⁻¹𝒪_X` ([Stacks, Tag 0DKN]), if and only if it is
+pseudo-coherent and `f`-perfect. -/
 theorem isPerfectRelativeToCanonical_iff (f : Y ⟶ X)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
@@ -294,11 +296,12 @@ local instance instHasMapBifunctorSheafTensorRepresentedSpaceMap (g : V ⟶ U)
       (ComplexShape.up ℤ) :=
   hasMapBifunctor_sheafTensor_inverseImageRingedSite_over _ W K L
 
-/-- For an affine scheme `T`, the structure sheaf of affine space `𝔸ⁿ_T` is perfect relative to
-the projection `𝔸ⁿ_T ⟶ T` in the sense of the Stacks Project (Tag 0DKN).  For `n = 1` and `T` the
-spectrum of a field this is the affine line: all hypotheses of
-`DCAG.RelativelyPerfect.isPerfectRelativeToCanonical_iff_isRelativelyPerfect` hold there,
-for a nonzero object and a morphism which is not an isomorphism. -/
+/-- For an affine scheme `T`, the structure sheaf of affine space `𝔸ⁿ_T` is perfect relative to the
+projection `𝔸ⁿ_T ⟶ T`: it is pseudo-coherent and locally of finite Tor dimension over the inverse
+image of `𝒪_T` ([Stacks, Tag 0DKN]).  For `n = 1` and `T` the spectrum of a field this is the affine
+line: all hypotheses of
+`DCAG.RelativelyPerfect.isPerfectRelativeToCanonical_iff_isRelativelyPerfect` hold there, for a
+nonzero object and a morphism which is not an isomorphism. -/
 theorem isPerfectRelativeToCanonical_affineSpaceProj_structureDerived (n : ℕ)
     (T : BigFppfOver B S hS)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) :

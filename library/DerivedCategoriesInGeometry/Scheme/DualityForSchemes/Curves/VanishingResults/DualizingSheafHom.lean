@@ -19,24 +19,22 @@ public import SchemeTheory.Varieties.EulerChar.CohomologyLinear
 # Morphisms into the dualizing sheaf of a proper curve
 
 Let `k` be a field and `f : X ⟶ Spec k` proper with `X` of dimension at most one. For the dualizing
-sheaf `ω_X = H^{-1}(ω_X^•)` of [Stacks, Tag 0BS2] and every quasi-coherent `ℱ` there is a
-functorial isomorphism
+sheaf `ω_X = H^{-1}(ω_X^•)` and every quasi-coherent `ℱ` there is a functorial isomorphism
 
 `Hom_{𝒪_X}(ℱ, ω_X) = Hom_k(H^1(X, ℱ), k)`,
 
-which is clause (5) of [Stacks, Tag 0BS2].
+([Stacks, Tag 0BS2], part (5)).
 
 ## Main definitions
 
 * `DCAG.Duality.homTruncLEAddEquiv`: maps into `τ^{≤ n}K` out of an object of `D^{≤ n}` are maps
   into `K`.
 * `DCAG.Duality.homDualizingSheafShiftAddEquiv`: `Hom(ℱ, ω_X) = Hom_{D(𝒪_X)}(ℱ[0]⟦1⟧, ω_X^•)`.
-* `DCAG.Duality.homDualizingSheafAddEquiv`: [Stacks, Tag 0BS2], clause (5).
+* `DCAG.Duality.homDualizingSheafAddEquiv`: `Hom_{𝒪_X}(ℱ, ω_X) = Hom_k(H^1(X, ℱ), k)`.
 
 ## Main results
 
-* `DCAG.Duality.homDualizingSheafAddEquiv_naturality`: the isomorphism of clause (5) is natural in
-  `ℱ`.
+* `DCAG.Duality.homDualizingSheafAddEquiv_naturality`: this isomorphism is natural in `ℱ`.
 
 ## References
 
@@ -205,9 +203,9 @@ def homDualizingSheafLinearEquiv (hdim : topologicalKrullDim X ≤ (1 : WithBot 
       rw [h]
       rfl }
 
-/-- `dim_k H^0(X, ω_X) = g`, equation [Stacks, Tag 0BY8]: by clause (5) of [Stacks, Tag 0BS2] at
-`ℱ = 𝒪_X`, the global sections `Hom(𝒪_X, ω_X)` of the dualizing sheaf are the dual of `H^1(X, 𝒪_X)`,
-whose dimension is the genus. -/
+/-- `dim_k H^0(X, ω_X) = g` for `X` of dimension at most one: by
+`DCAG.Duality.homDualizingSheafAddEquiv` at `ℱ = 𝒪_X`, the global sections `Hom(𝒪_X, ω_X)` of the
+dualizing sheaf are the dual of `H^1(X, 𝒪_X)`, whose dimension is the genus. -/
 theorem finrank_cohomologyOverField_zero_dualizingSheafOverField
     (hdim : topologicalKrullDim X ≤ (1 : WithBot ℕ∞)) :
     Module.finrank k (cohomologyOverField k f (dualizingSheafOverField f) 0) = genus f := by

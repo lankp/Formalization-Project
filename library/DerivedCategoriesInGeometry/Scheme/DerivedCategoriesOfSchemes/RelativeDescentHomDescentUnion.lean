@@ -13,17 +13,17 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Rela
 /-!
 # Descent of derived morphisms: induction on quasi-compact opens
 
-In the relative descent situation of [Stacks, Tag 0DI6], descent of derived morphisms on the
-restrictions to quasi-compact opens `U₀`, `V₀` and `U₀ ∩ V₀` of `X₀`, for all shifts of the first
-argument, gives it on the restriction to `U₀ ∪ V₀`, by the distinguished triangle
-`j_!(E|_{U∩V}) ⟶ j_!(E|_U) ⊕ j_!(E|_V) ⟶ E` of [Stacks, Tag 08BU].  So by induction on quasi-compact
-opens, [Stacks, Tag 08DR], it holds on `X₀` if it holds on the affine opens lying over an affine
-open of `S₀`.
+In a relative descent situation (`AlgebraicGeometry.RelativeDescentSituation`) with `Xᵢ` over `X₀`
+and limit `X`, descent of derived morphisms means that `Hom` in `D(𝒪_X)` is the colimit of the
+`Hom` in `D(𝒪_{Xᵢ})`.  Descent on the restrictions to quasi-compact opens `U₀`, `V₀` and `U₀ ∩ V₀`
+of `X₀`, for all shifts of the first argument, gives it on the restriction to `U₀ ∪ V₀`, by the
+distinguished triangle `j_!(E|_{U∩V}) ⟶ j_!(E|_U) ⊕ j_!(E|_V) ⟶ E` ([Stacks, Tag 08BU]).  So by
+induction on quasi-compact opens ([Stacks, Tag 08DR]) it holds on `X₀` if it holds on the affine
+opens lying over an affine open of `S₀`.
 
 ## Main results
 
-* `DCAG.ExtensionByZero.exists_distTriang_derivedExtensionRestriction`: the triangle of
-  [Stacks, Tag 08BU].
+* `DCAG.ExtensionByZero.exists_distTriang_derivedExtensionRestriction`: the triangle above.
 * `AlgebraicGeometry.RelativeDescentSituation.restrictHomDescent_shift_sup`: the step from `U₀`,
   `V₀` and `U₀ ∩ V₀` to `U₀ ∪ V₀`.
 * `homDescent_of_restrictHomDescent_shift_isAffineOpenOverAffine` in

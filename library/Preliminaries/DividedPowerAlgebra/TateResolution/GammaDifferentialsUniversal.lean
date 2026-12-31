@@ -93,9 +93,9 @@ theorem isGammaDerivation_comp_universalGammaDerivation {n : ℤ}
     (congrArg β.1 (G.isGammaDerivation_universalGammaDerivation.map_dpow_generator j hj hk)).trans
       (β.2.2 _ _)
 
-/-- The map $\beta\mapsto\beta\circ d$ of [Avr98, Proposition 6.2.3 (4)], from the homogeneous
+/-- The map $\beta\mapsto\beta\circ d$, for the universal Γ-derivation `d`, from the homogeneous
 `A`-linear maps of cohomological degree `n` on the module of Γ-differentials to the Γ-derivations
-of homological degree `-n`. -/
+of homological degree `-n` ([Avr98, Proposition 6.2.3 (4)]). -/
 noncomputable def compUniversalGammaDerivation (n : ℤ) :
     HomogeneousMap (regradedDifferentialGradedAlgebra 𝒜 d) (G.gammaDifferentials d) U n →ₗ[R]
       G.gammaDerivations U.grading (-n) where
@@ -216,15 +216,16 @@ noncomputable def homogeneousMapEquivGammaDerivations (n : ℤ) :
   LinearEquiv.ofBijective (G.compUniversalGammaDerivation d U n)
     (G.bijective_comp_universalGammaDerivation d U n)
 
-/-- The isomorphism of [Avr98, Proposition 6.2.3 (4)] is $\beta\mapsto\beta\circ d$. -/
+/-- The isomorphism between homogeneous maps on the module of Γ-differentials and Γ-derivations is
+$\beta\mapsto\beta\circ d$. -/
 @[simp]
 theorem homogeneousMapEquivGammaDerivations_apply {n : ℤ}
     (β : HomogeneousMap (regradedDifferentialGradedAlgebra 𝒜 d) (G.gammaDifferentials d) U n) :
     G.homogeneousMapEquivGammaDerivations d U n β = G.compUniversalGammaDerivation d U n β :=
   rfl
 
-/-- The inverse of the isomorphism of [Avr98, Proposition 6.2.3 (4)] is
-$\vartheta\mapsto\tilde\vartheta$. -/
+/-- The inverse of $\beta\mapsto\beta\circ d$ maps a Γ-derivation $\vartheta$ to the linear map
+$\tilde\vartheta$ with $\tilde\vartheta(dx)=\vartheta(x)$. -/
 theorem homogeneousMapEquivGammaDerivations_symm_val {n : ℤ}
     (ϑ : G.gammaDerivations U.grading (-n)) :
     ((G.homogeneousMapEquivGammaDerivations d U n).symm ϑ).1 =

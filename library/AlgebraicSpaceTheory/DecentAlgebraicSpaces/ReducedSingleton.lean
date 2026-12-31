@@ -521,8 +521,8 @@ theorem isClosed_singleton_of_isClosedImmersion_of_isResidualSpaceAt
   rw [← range_pointsMap_of_isResidualSpaceAt B S hS f hf]
   exact isClosed_range_pointsMap_of_isClosedImmersion B S hS hX f hcl
 
-/-- **The residual space at a closed point of a locally Noetherian algebraic space exists**,
-and is the reduced closed subspace of Stacks 03IQ on that point. -/
+/-- **The residual space at a closed point of a locally Noetherian algebraic space exists**, and is
+the reduced closed subspace `reducedClosedSubspace` on that point ([Stacks, Tag 03IQ]). -/
 theorem isResidualSpaceAt_ι_reducedClosedSubspace (hX : IsAlgebraicSpace B S hS X)
     (hN : HasEtaleLocalProperty B S hS X (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
     (x : points B S hS X) (hx : _root_.IsClosed ({x} : Set (points B S hS X))) :

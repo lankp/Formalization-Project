@@ -17,11 +17,12 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces
 /-!
 # The trace map of the affine line is not an isomorphism
 
-AxiomMath has the derived internal Hom of an algebraic space in two forms, both read on a small
+The library has the derived internal Hom of an algebraic space in two forms, both read on a small
 model of its small étale site: `smallEtaleDerivedSheafHom`, in terms of which the trace map
-`smallEtalePushforwardTrace` (Stacks 0E57) is defined, and the one of the counterexample of
-Stacks 0GG3, `UncoheratedTrace.derivedSheafHom`.  This file identifies them, and states the
-counterexample for the trace map itself.
+`smallEtalePushforwardTrace`, `Rf_*R𝓗om(L, f^×K) ⟶ R𝓗om(Rf_*L, K)`, is defined ([Stacks, Tag 0E57]),
+and `UncoheratedTrace.derivedSheafHom`, for which a counterexample to its invertibility is computed
+([Stacks, Tag 0GG3]).  This file identifies them, and states the counterexample for the trace map
+itself.
 
 ## Main definitions
 
@@ -65,12 +66,12 @@ def smallEtaleDerivedSheafHomObjIso (X : AlgebraicSpaces B S hS)
   (Y.fromToSmallModelDerivedIso.app (e.inverse.obj H)).symm ≪≫
     Y.fromSmallModelDerived.mapIso (e.counitIso.app H)
 
-/-- **The trace map of Stacks 0E57 is not an isomorphism in general** (Stacks 0GG3, 0GEU): let `S`
-be affine with a function `t` that satisfies no equation `t^j = t^{j+1} b`, and let `f : 𝔸¹_S ⟶ S`
-be the structure morphism.  Then `𝔸¹_S` is quasi-compact and quasi-separated, `S` is
-quasi-separated, the structure sheaves have quasi-coherent cohomology, and
-`Rf_*R𝓗om(𝒪, f^×𝒪) ⟶ R𝓗om(Rf_*𝒪, 𝒪)` is not an isomorphism.  It is AxiomMath's
-`UncoheratedTrace.isEmpty_iso`: the source has quasi-coherent cohomology and the target has not. -/
+/-- **The trace map `Rf_*R𝓗om(L, f^×K) ⟶ R𝓗om(Rf_*L, K)` in `D(𝒪_Y)` is not an isomorphism in
+general** ([Stacks, Tags 0GG3, 0GEU]): let `S` be affine with a function `t` that satisfies no
+equation `t^j = t^{j+1} b`, and let `f : 𝔸¹_S ⟶ S` be the structure morphism.  Then `𝔸¹_S` is
+quasi-compact and quasi-separated, `S` is quasi-separated, the structure sheaves have quasi-coherent
+cohomology, and `Rf_*R𝓗om(𝒪, f^×𝒪) ⟶ R𝓗om(Rf_*𝒪, 𝒪)` is not an isomorphism.  The source has
+quasi-coherent cohomology and the target has not (`UncoheratedTrace.isEmpty_iso`). -/
 theorem not_isIso_smallEtalePushforwardTrace_affineLineMap [IsAffine S] (t : Γ(S, ⊤))
     (ht : ∀ (j : ℕ) (b : Γ(S, ⊤)), t ^ j ≠ t ^ (j + 1) * b) :
     ∃ (hXqc : IsQuasiCompactSpace B S hS (affineLineAlgebraicSpace B S hS).1)

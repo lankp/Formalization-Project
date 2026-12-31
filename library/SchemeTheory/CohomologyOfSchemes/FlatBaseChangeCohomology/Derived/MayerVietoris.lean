@@ -19,10 +19,11 @@ public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.Derived.
 /-!
 # The derived base change morphism and covers of the source
 
-Let `f ∘ g' = g ∘ f'` be a commutative square of schemes with `g` and `g'` flat, and let the source
-`X` of `f` be the union of opens `U` and `V`.  If the derived base change morphism is an isomorphism
-for the restrictions of `f` to `U`, `V` and `U ∩ V`, and for the inclusions of these opens, then it
-is an isomorphism.
+Let `f ∘ g' = g ∘ f'` be a commutative square of schemes with `g` and `g'` flat, let the source `X`
+of `f` be the union of opens `U` and `V`, and let `F` be an `𝒪_X`-module, placed in degree zero.
+Suppose that, for `W` each of `U`, `V` and `U ∩ V`, the derived base change morphisms for the
+inclusion of `W` and for the restriction of `f` to `W` are isomorphisms at `F|_W`. Then the one for
+`f` is an isomorphism at `F`.
 
 ## Main definitions
 
@@ -32,7 +33,7 @@ is an isomorphism.
 ## Main results
 
 * `isIso_schemeBaseChange_comp_iff`: the morphism for a composite.
-* `isIso_schemeBaseChange_of_cover_source`: the statement on covers.
+* `isIso_schemeBaseChange_of_cover`: the statement on covers.
 
 ## References
 

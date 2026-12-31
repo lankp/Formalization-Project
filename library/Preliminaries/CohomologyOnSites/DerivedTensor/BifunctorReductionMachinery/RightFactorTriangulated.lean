@@ -90,7 +90,7 @@ instance bifunctorPhiR_additive
   exact Functor.additive_of_full_essSurj_comp
     (HomotopyCategory.quotient A (ComplexShape.up ℤ)) _
 
-/-- `bifunctorPhiR F G` commutes with the shift, as `Tot(F(-, G))` does [Stacks, Tag 0FLG]. -/
+/-- `bifunctorPhiR F G` commutes with the shift, as `Tot(F(-, G))` does ([Stacks, Tag 0FLG]). -/
 @[reducible]
 noncomputable def bifunctorXiR
     (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]

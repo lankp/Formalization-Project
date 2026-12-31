@@ -101,7 +101,7 @@ instance : HasFiniteBiproducts (PerfectDerivedCategory A.left ⥤ DerivedCategor
   HasFiniteBiproducts.of_hasFiniteProducts
 
 omit [IsProper A.hom] [Smooth A.hom] in
-/-- The pasting of the four squares behind `imgComparison_naturality`. -/
+/-- The pasting of four commutative squares, one of them with the composite `Lt ≫ Rt` as a side. -/
 theorem comparison_paste {C : Type*} [Category C]
     {P Q T₁ T₂ T₃ U₁ U₂ U₃ W₁ W₂ : C} (h₁ : P ⟶ Q) (i : Q ⟶ T₃) (i' : P ⟶ T₁) (Lt : T₁ ⟶ T₂)
     (Rt : T₂ ⟶ T₃) (S : T₃ ⟶ U₃) (S' : T₂ ⟶ U₂) (S₁ : T₁ ⟶ U₁) (La : U₁ ⟶ U₂) (Ra : U₂ ⟶ U₃)

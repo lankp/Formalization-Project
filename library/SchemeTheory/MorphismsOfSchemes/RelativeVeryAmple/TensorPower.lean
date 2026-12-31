@@ -185,7 +185,8 @@ def pullbackTensorPowModuleIso {X S : Scheme.{u}} (f : X ⟶ S) (M : S.Modules)
 
 /-! ### The two constructions of the tensor powers agree -/
 
-/-- An invertible module on a scheme is invertible in the sense of Stacks 01CS. -/
+/-- An invertible module on a scheme is invertible for the tensor product,
+`DCAG.SheafOfModules.IsInvertible` ([Stacks, Tag 01CS]). -/
 theorem stacksIsInvertible (X : Scheme.{u}) (L : X.Modules) [IsInvertibleModule X L] :
     DCAG.SheafOfModules.IsInvertible X.presheaf
       (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) L :=

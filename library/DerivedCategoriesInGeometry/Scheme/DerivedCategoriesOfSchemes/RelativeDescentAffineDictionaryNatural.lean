@@ -16,13 +16,19 @@ public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
 
 /-!
-# The affine case of [Stacks, Tag 0DI7], unconditionally
+# Descent of derived morphisms over an affine open
 
-Over an affine open `V₀ ⊆ X₀` lying over an affine open `W₀ ⊆ S₀`, the stages and the limit of the
-restricted relative descent situation are the spectra of the algebras of [Stacks, Tag 0DHX], and
-the identifications of their derived morphism sets with derived morphism sets over those algebras
-commute with the transition maps and the comparison maps. [Stacks, Tag 0DHX] then gives
-[Stacks, Tag 0DI7] for the restriction to `V₀`.
+Consider a relative descent situation (`AlgebraicGeometry.RelativeDescentSituation`): `S = lim Sᵢ`,
+`X₀ ⟶ S₀` flat of finite presentation, and its base changes `Xᵢ` and `X`. Let `V₀ ⊆ X₀` be an affine
+open lying over an affine open `W₀ ⊆ S₀`. The parts of `Xᵢ` and `X` over `V₀` are the spectra of
+`Rᵢ ⊗_{R₀} A₀` and `R ⊗_{R₀} A₀`, with `R₀ = Γ(W₀)`, `A₀ = Γ(V₀)` and `R = colim Rᵢ`, and the
+identifications of their derived morphism sets with those over these rings commute with the
+transition maps and the comparison maps. In the derived categories of the rings the morphisms over
+the limit from a pseudo-coherent object of `D(A₀)` to one of finite Tor dimension over `R₀` are the
+colimit of those over the stages (`PseudoCoherence.relativelyPerfectComplexes_filteredColimit`,
+[Stacks, Tag 0DHX]). So the same holds on `V₀` for the pullbacks of `K₀` and `L₀`, if `K₀` is
+pseudo-coherent and `L₀` has quasi-coherent cohomology and, on `V₀`, locally finite Tor dimension
+over `W₀` ([Stacks, Tag 0DI7]).
 
 ## References
 
@@ -206,8 +212,8 @@ def fixedSpecIso : V₀.toScheme ≅ Spec (CommRingCat.of (ULift.{u} Γ(V₀.toS
   have : IsAffine V₀.toScheme := hV₀
   Scheme.isoSpec V₀.toScheme ≪≫ Scheme.Spec.mapIso (D.fixedRingLiftIso V₀).op
 
-/-- The ring map `ULift A₀ ⟶ Rᵢ ⊗_{R₀} A₀` along which [Stacks, Tag 0DHX] extends objects to a
-stage. -/
+/-- The ring map `ULift A₀ ⟶ Rᵢ ⊗_{R₀} A₀` along which objects of `D(A₀)` are extended to a stage.
+-/
 def stageRingMap (i : D.LaterIndex) :
     (letI : Algebra Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤) :=
       ((D.X₀.hom.resLE W₀ V₀ hVW).appTop).hom.toAlgebra
@@ -219,8 +225,8 @@ def stageRingMap (i : D.LaterIndex) :
   CommRingCat.ofHom (PseudoCoherence.liftBaseToStageMap (D.baseRingAlgDiagram W₀)
     Γ(V₀.toScheme, ⊤) i)
 
-/-- The ring map `ULift A₀ ⟶ R ⊗_{R₀} A₀` along which [Stacks, Tag 0DHX] extends objects to the
-limit. -/
+/-- The ring map `ULift A₀ ⟶ R ⊗_{R₀} A₀` along which objects of `D(A₀)` are extended to the limit.
+-/
 def limitRingMap :
     (letI : Algebra Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤) :=
       ((D.X₀.hom.resLE W₀ V₀ hVW).appTop).hom.toAlgebra
@@ -284,7 +290,8 @@ variable (W₀ : (D.descent.system.obj (op D.descent.base)).Opens)
   (hW₀ : IsAffineOpen W₀)
   (K₀ L₀ : DerivedCategory (SheafOfModules.{u} (structureSheafRing D.X₀.left.toRingedSpace)))
 
-/-- The affine dictionary of [Stacks, Tag 0DI7], from ring-level avatars over `V₀`. -/
+/-- The bijections between derived morphism sets over the parts of `Xᵢ` and `X` above `V₀` and over
+their rings, for objects `K₀`, `L₀` whose restrictions to `V₀` are `𝕂^~` and `𝕃^~`. -/
 def affineDerivedHomEquivOfLiftedAvatar
     (𝕂 𝕃 : DerivedCategory (ModuleCat.{u} Γ(V₀.toScheme, ⊤)))
     (h𝕂 : DCAG.PseudoCoherence.IsPseudoCoherent 𝕂)
@@ -318,7 +325,8 @@ def affineDerivedHomEquivOfLiftedAvatar
       ((D.restrict V₀ hV₀.isCompact).limitToFixedStage) (D.limitRingMap W₀ V₀ hVW)
       (D.limitSpecIso_inv_comp_limitToFixedStage W₀ V₀ hV₀ hVW hW₀) eK eL
 
-/-- The affine dictionary of [Stacks, Tag 0DI7] is natural. -/
+/-- The bijections `affineDerivedHomEquivOfLiftedAvatar` commute with the transition maps and with
+the maps to the limit. -/
 theorem isNatural_affineDerivedHomEquivOfLiftedAvatar
     (𝕂 𝕃 : DerivedCategory (ModuleCat.{u} Γ(V₀.toScheme, ⊤)))
     (h𝕂 : DCAG.PseudoCoherence.IsPseudoCoherent 𝕂)
@@ -418,8 +426,8 @@ theorem nonempty_liftedAvatarIso (𝕂 : DerivedCategory (ModuleCat.{u} Γ(V₀.
 
 include hW₀ in
 /-- The avatar of an object of finite Tor dimension over `W₀` has finite Tor dimension over `Γ(W₀)`.
-The Tor-dimension clause of [Stacks, Tag 0DI0] for `V₀ ⟶ W₀` transports along the isomorphism of
-arrows with `Spec Γ(V₀) ⟶ Spec Γ(W₀)`, where it is [Stacks, Tag 0DHY]. -/
+Finite Tor dimension over `W₀` transports along the isomorphism of arrows with
+`Spec Γ(V₀) ⟶ Spec Γ(W₀)`, where that of `M^~` is that of `M` over `Γ(W₀)` ([Stacks, Tag 0DHY]). -/
 theorem hasFiniteTorDimension_of_isAvatarOver
     (hL₀tor : RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage W₀.toScheme.toRingedSpace (D.X₀.hom.resLE W₀ V₀ hVW).base)
@@ -468,7 +476,7 @@ include hW₀ in
 /-- Let `V₀` be an affine open of `X₀` over an affine open `W₀` of `S₀`, let `K₀` be
 pseudo-coherent, and let `L₀` have quasi-coherent cohomology and restriction to `V₀` of finite Tor
 dimension over `W₀`. The derived morphism sets over the stages and the limit are naturally
-identified with those over the algebras of [Stacks, Tag 0DHX]. -/
+identified with those over the algebras `Rᵢ ⊗_{R₀} A₀` and `R ⊗_{R₀} A₀`. -/
 theorem affineRingTranslation_of_isAffineOpen_resLE
     (hK₀ : RingedSpace.IsPseudoCoherent (X := D.X₀.left.toRingedSpace) K₀)
     (hL₀qc : ∀ n : ℤ,
@@ -489,9 +497,9 @@ theorem affineRingTranslation_of_isAffineOpen_resLE
     eK eL⟩
 
 include hW₀ in
-/-- [Stacks, Tag 0DI7] over an affine open of `X₀` lying over an affine open of `S₀`. If `K₀` is
-pseudo-coherent and `L₀` has quasi-coherent cohomology sheaves and, restricted to `V₀`, the
-Tor-dimension clause of [Stacks, Tag 0DI0] over `W₀`, then the colimit over the stages of the
+/-- **Descent of derived morphisms over an affine open of `X₀` lying over an affine open of `S₀`**
+([Stacks, Tag 0DI7]). If `K₀` is pseudo-coherent and `L₀` has quasi-coherent cohomology sheaves and,
+restricted to `V₀`, locally finite Tor dimension over `W₀`, then the colimit over the stages of the
 derived morphism sets between the derived pullbacks of `K₀|_{V₀}` and `L₀|_{V₀}` is the derived
 morphism set over the limit. -/
 theorem restrictHomDescent_of_isAffineOpen_resLE

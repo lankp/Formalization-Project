@@ -209,7 +209,7 @@ theorem mem_range_evalOne_iff_of_trace {δ : Ω →ₗ[K] W} (p : Ideal A) [p.Is
 
 /-- An element `w` of `W` is the value at `1` of a homomorphism from the integral closure of `R` to
 `ω` if, for every maximal ideal of the integral closure, a multiple of `w` by an element outside it
-is such a value [Stacks, Tag 00HN]. -/
+is such a value ([Stacks, Tag 00HN]). -/
 theorem mem_range_evalOne_of_forall_exists {q' : Ideal R} [q'.IsPrime]
     [IsLocalization.AtPrime K q'] [IsLocalRing R] (m : ω →ₗ[R] W) (w : W)
     (h : ∀ P : Ideal (integralClosure R K), P.IsMaximal →

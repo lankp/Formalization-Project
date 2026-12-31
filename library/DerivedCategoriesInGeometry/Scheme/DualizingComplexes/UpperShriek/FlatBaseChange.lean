@@ -19,7 +19,7 @@ public import Preliminaries.MoreOnAlgebra.Tor.Flat
 
 Let `R → R'` be a ring homomorphism, `R → A` an algebra of finite type and `P = R[x_1, …, x_n] → A`
 a polynomial presentation.  Then `P' = R'[x_1, …, x_n] → R' ⊗_R A` is a polynomial presentation, and
-`A ⊗_P P' = R' ⊗_R A`.  This is the square in the construction of [Stacks, Tag 0BZN].
+`A ⊗_P P' = R' ⊗_R A` ([Stacks, Tag 0BZN], in the proof).
 
 ## Main definitions
 

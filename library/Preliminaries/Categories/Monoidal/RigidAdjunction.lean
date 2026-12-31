@@ -185,10 +185,8 @@ end Adjunction.IsTensorCompatible
 
 end CategoryTheory
 
-/- Stacks 0FFR, first assertion: since `Z ↦ Z ⊗ Y` is a right adjoint of `Z' ↦ Z' ⊗ X` when `Y`
-is a left dual of `X`, uniqueness of adjoints makes a left dual unique up to unique isomorphism.
-Stacks' "`Y` is a left dual of `X`" is Mathlib's `ExactPairing X Y`, so two left duals `Y₁`, `Y₂`
-of `X` are compared by `rightDualIso : ExactPairing X Y₁ → ExactPairing X Y₂ → (Y₁ ≅ Y₂)`
-(Mathlib's `leftDualIso` is the mirror statement, for `ExactPairing Y₁ X` and `ExactPairing Y₂ X`).
-The uniqueness of that isomorphism is `CategoryTheory.ExactPairing.existsUnique_iso`. -/
+/- If `Y` is a left dual of `X`, that is `ExactPairing X Y`, then `Z ↦ Z ⊗ Y` is right adjoint to
+`Z' ↦ Z' ⊗ X`, so a left dual is unique up to isomorphism. For left duals `Y₁`, `Y₂` of `X` this is
+Mathlib's `rightDualIso : ExactPairing X Y₁ → ExactPairing X Y₂ → (Y₁ ≅ Y₂)`; `leftDualIso` is the
+statement for `ExactPairing Y₁ X` and `ExactPairing Y₂ X`. -/
 add_to_stacks 0FFR CategoryTheory.rightDualIso

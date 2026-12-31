@@ -16,9 +16,10 @@ public import Mathlib.RingTheory.Etale.Finite
 /-!
 # The convention on limits in the site for systems with étale charts
 
-[Stacks Project, Tag 07SD] assumes that every ring considered has its spectrum in the big fppf site.
-For an inverse system `D` of algebraic spaces with affine transition morphisms this is
-`AlgebraicGeometry.Space.SiteContainsBaseChangeLimits`.
+Let `D` be an inverse system of algebraic spaces with affine transition morphisms.  The *site
+convention* `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits` says that the limits of the base
+changes of the stages to an affine scheme over a stage lie in the big fppf site
+([Stacks Project, Tag 07SD]).
 
 * `D` satisfies it if there are an inverse system `V` in the site, whose limit of schemes lies in
   the site, and a cartesian transformation `V ⟶ D` by surjective étale morphisms.

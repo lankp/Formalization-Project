@@ -130,10 +130,10 @@ theorem prop_tensorObj_of_whiskerRight_eq_zero [P.IsStableUnderRetracts] {X Y : 
     ((Category.comp_id _).trans h)
   exact P.prop_of_retract ⟨g ▷ Z, r, hr.symm⟩ (hP N hN)
 
-/-- **An object killed by a tensor power of a morphism to the unit** ([Nee92], the end of the proof
-of Lemma 1.2).  Let `P` be a triangulated subcategory closed under direct summands that contains
-the cone of `f : X ⟶ 𝟙` and is closed under `- ⊗ X` and `- ⊗ Z`.  If `f^{⊗ n} ⊗ Z = 0`, then `Z`
-lies in `P`. -/
+/-- **An object killed by a tensor power of a morphism to the unit** (from the proof of
+[Nee92, Lemma 1.2]).  Let `P` be a triangulated subcategory closed under direct summands that
+contains the cone of `f : X ⟶ 𝟙` and is closed under `- ⊗ X` and `- ⊗ Z`.  If `f^{⊗ n} ⊗ Z = 0`,
+then `Z` lies in `P`. -/
 theorem prop_of_tensorPowMap_whiskerRight_eq_zero [IsTriangulated C] [P.IsTriangulated]
     [P.IsStableUnderRetracts] [∀ Z : C, (tensorLeft Z).CommShift ℤ]
     [∀ Z : C, (tensorLeft Z).IsTriangulated] {X : C} [(tensorRight X).CommShift ℤ]

@@ -120,9 +120,8 @@ theorem eq_of_conormalResLE_eq {U' : T'.Opens} [IsAffine (U' : Scheme.{u})]
 
 /-- **The conormal module of a thickening is separated, for a covering by basic opens.** This is
 `DCAG.Smooth.eq_of_conormalResLE_eq` for `U' = T'.basicOpen c` covered by basic opens
-`T'.basicOpen (c' j)`, which is the shape the Čech step of [Stacks Project, Tag 02H6] produces:
-`DCAG.Smooth.homCompare_restrictₗ` compares the localizations of the module of linear maps at an
-inclusion of basic opens. -/
+`T'.basicOpen (c' j)`. Such coverings occur when local lifts along the thickening are corrected to a
+global one ([Stacks Project, Tag 02H6]). -/
 theorem eq_of_conormalResLE_basicOpen_eq (c : Γ(T', (⊤ : T'.Opens)))
     {ι : Type*} (c' : ι → Γ(T', (⊤ : T'.Opens)))
     (hle : ∀ j, T'.basicOpen (c' j) ≤ T'.basicOpen c)

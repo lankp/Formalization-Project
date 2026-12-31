@@ -20,9 +20,10 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.P
 /-!
 # The direct image of the Poincaré sheaf of an elliptic curve
 
-For an abelian variety `A` of dimension one over an algebraically closed field, with neutral
-element `e` and Poincaré sheaf `𝒫` on `A × A`, one has `R(p₁)_*𝒫 ≅ e_*𝒪[-1]`
-[Mum70, Section 13]. This is a step of [Lan26k, Example 5.3].
+For an abelian variety `A` of dimension one over an algebraically closed field, with neutral element
+`e` and Poincaré sheaf `𝒫` on `A × A`, one has `R(p₁)_*𝒫 ≅ e_*𝒪[-1]` [Mum70, Section 13]. From it
+`DCAG.Examples.isEquivalenceOn_transformOver_poincareKernel` deduces that the integral transform
+with the kernel `𝒫` is an equivalence ([Lan26k, Example 5.3]).
 
 ## Main results
 

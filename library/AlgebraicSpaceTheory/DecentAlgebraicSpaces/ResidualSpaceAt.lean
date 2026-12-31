@@ -28,10 +28,10 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Stacks 06R0.** A monomorphism `f : Z ⟶ X` of algebraic spaces over `S` exhibits `Z` as
-a *residual space* of `X` at a point `x` of `|X|` when `Z` is reduced and locally Noetherian,
-`|Z|` consists of exactly one point, and that point maps to `x`. Reducedness and local
-Noetherianity are the étale-local scheme properties of Stacks 03E6. -/
+/-- **Stacks 06R0.** A monomorphism `f : Z ⟶ X` of algebraic spaces over `S` exhibits `Z` as a
+*residual space* of `X` at a point `x` of `|X|` when `Z` is reduced and locally Noetherian, `|Z|`
+consists of exactly one point, and that point maps to `x`. That `Z` is reduced and locally
+Noetherian is meant étale-locally, by `HasEtaleLocalProperty` ([Stacks, Tag 03E6]). -/
 @[stacks 06R0]
 def IsResidualSpaceAt (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (x : points B S hS X)
     {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Z ⟶ X) : Prop :=

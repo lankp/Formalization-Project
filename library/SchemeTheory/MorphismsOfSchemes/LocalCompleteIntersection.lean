@@ -44,7 +44,7 @@ public import SchemeTheory.Schemes.SectionsAlgebra
 /-!
 # Schemes that are local complete intersections
 
-The results of [Lan26l, §2.4] on the two notions of local complete intersection for schemes:
+Two notions of local complete intersection for schemes and their relation ([Lan26l, §2.4]):
 `AlgebraicGeometry.Scheme.IsLocalCompleteIntersectionOver`, for a scheme over a field `k` whose
 local rings are complete intersections over `k` (Stacks, Tag 00SD), and
 `AlgebraicGeometry.Scheme.IsLocalCompleteIntersection`, for a locally Noetherian scheme whose
@@ -108,9 +108,9 @@ theorem IsLocalCompleteIntersection.of_isOpenImmersion {X Y : Scheme.{u}}
   isCompleteIntersectionRing_of_ringEquiv (asIso (f.stalkMap x)).commRingCatIsoToRingEquiv
     (hY (f x))
 
-/-- The spectrum of a Noetherian ring `R` is a local complete intersection if and only if `R` is
-a local complete intersection ring in the sense of Stacks, Tag 09Q3 (2): all its localizations at
-primes are complete intersections. -/
+/-- The spectrum of a Noetherian ring `R` is a local complete intersection if and only if all
+localizations of `R` at primes are complete intersections, `IsLocalCompleteIntersectionRing`
+(Stacks, Tag 09Q3 (2)). -/
 theorem isLocalCompleteIntersection_Spec_iff (R : CommRingCat.{u}) [IsNoetherianRing R] :
     (Spec R).IsLocalCompleteIntersection ↔ IsLocalCompleteIntersectionRing R := by
   have key (x : Spec R) (p : PrimeSpectrum R) (hp : p = x) :
@@ -159,10 +159,8 @@ theorem isLocalCompleteIntersectionOver_iff :
       ∀ x : X, letI := stalkAlgebra k f x; IsCompleteIntersection k (X.presheaf.stalk x) :=
   Iff.rfl
 
-/-- For a scheme `X` locally of finite type over a field `k` and an affine open `U`, the
-`k`-algebra `Γ(X, U)` is of finite type.  This is AxiomMath's
-`Deformation.Examples.finiteType_sectionsAlgebra`, for its own structure of algebra; its module is
-not imported because it brings many modules that nothing else here uses. -/
+/-- For a scheme `X` locally of finite type over a field `k` and an affine open `U`, the `k`-algebra
+`Γ(X, U)` is of finite type. -/
 theorem finiteType_sections [LocallyOfFiniteType f] {U : X.Opens} (hU : IsAffineOpen U) :
     letI := sectionsAlgebra k f U
     Algebra.FiniteType k Γ(X, U) := by

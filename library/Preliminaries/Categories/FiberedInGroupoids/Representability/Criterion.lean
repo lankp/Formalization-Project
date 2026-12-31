@@ -26,11 +26,12 @@ public import Preliminaries.Tags.StacksAttribute
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Representability of a category fibred in groupoids
+# Morphisms and equivalences of categories over a base
 
-A category fibred in groupoids `p : 𝒮 ⥤ 𝒞` is *representable*, that is, equivalent over `𝒞` to a
-slice category `𝒞/X`, if and only if it is fibred in setoids and its presheaf of isomorphism classes
-`U ↦ Ob(𝒮_U)/≅` is representable ([Stacks, Tag 02Y3]). -/
+A morphism of categories over `𝒞` is a functor that commutes strictly with the functors to `𝒞`. An
+equivalence over `𝒞` consists of morphisms over `𝒞` in both directions, with unit and counit over
+`𝒞`. A category over `𝒞` is representable if it is equivalent over `𝒞` to a slice category `𝒞/X`.
+-/
 
 @[expose] public section
 
@@ -83,22 +84,5 @@ structure EquivalenceOver {𝒮 : Type u} [Category.{v} 𝒮] {𝒯 : Type w} [C
 def EquivalenceOver.toEquivalence {𝒯 : Type w} [Category.{v''} 𝒯]
     {p : 𝒮 ⥤ 𝒞} {q : 𝒯 ⥤ 𝒞} (e : EquivalenceOver (𝒞 := 𝒞) p q) : 𝒮 ≌ 𝒯 :=
   CategoryTheory.Equivalence.mk e.hom.functor e.inv.functor e.unitIso e.counitIso
-
-/-!
-## Helper lemmas for the characterization
-
-The biconditional `representable_iff` is proved by assembling four helper lemmas.
-
-* `over_isFiberedInSetoids` and `isFiberedInSetoids_of_equivalenceOver` handle the
-  fibred-in-setoids half of the forward direction.
-* `isoClassRepresentableBy_of_equivalenceOver` handles the representable-presheaf half of
-  the forward direction.
-* `representableBy_of_setoid_and_isoClassRepr` is the converse (the crux, Stacks 04SD +
-  category-of-elements ≅ `Over X`).
--/
-
-/-!
-## Main results
--/
 
 end DCAG.RepresentableFibered

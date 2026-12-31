@@ -42,13 +42,12 @@ public import Preliminaries.Tags.StacksAttribute
 # A finite open subspace over a separated morphism is closed
 
 Let `f : X ⟶ Y` be a separated morphism of algebraic spaces over a scheme `S`, let `T` be an
-algebraic space over `S` and let `(a, Z)` be a pair as in Stacks 04PC: a morphism `a : T ⟶ Y`
-together with an open subspace `Z` of `T ×_Y X` finite over `T`. Then `Z` is also a closed
-subspace of `T ×_Y X`.
+algebraic space over `S` and let `(a, Z)` be a pair of a morphism `a : T ⟶ Y` together with an open
+subspace `Z` of `T ×_Y X` finite over `T`. Then `Z` is also a closed subspace of `T ×_Y X`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.FiniteOpenSubspace.isClosedSubspace` — Stacks 04PH.
+* `AlgebraicGeometry.Space.FiniteOpenSubspace.isClosedSubspace`: `Z` is a closed subspace.
 
 ## Implementation notes
 
@@ -56,13 +55,13 @@ The pair `(a, Z)` is `AlgebraicGeometry.Space.FiniteOpenSubspace`, and the concl
 its `subspace` field.
 
 The projection `T ×_Y X ⟶ T` is separated, being a base change of `f`; the composite of the
-inclusion of `Z` with that projection is universally closed, being finite; so the point set of
-`Z` has closed image in that of `T ×_Y X` by Stacks 04NX, part (1). An immersion whose point
-set has closed image is a closed immersion, which is Stacks 04CD.
+inclusion of `Z` with that projection is universally closed, being finite; so the point set of `Z`
+has closed image in that of `T ×_Y X`. An immersion whose point set has closed image is a closed
+immersion.
 
-Separatedness of the projection is obtained from Stacks 03KL for the *second* projection and
-then transported across the symmetry of the fibre product, since the pair presents its open
-subspace inside `pullback a.hom f.hom` with the projection to `T` as the first one.
+Separatedness of the projection is obtained for the *second* projection of a fibre product and then
+transported across the symmetry of the fibre product, since the pair presents its open subspace
+inside `pullback a.hom f.hom` with the projection to `T` as the first one.
 
 ## References
 

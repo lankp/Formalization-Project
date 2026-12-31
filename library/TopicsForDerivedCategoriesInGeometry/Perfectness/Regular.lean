@@ -167,13 +167,11 @@ $\langle \mathcal{O}_X \rangle = D^b_{\operatorname{coh}}(X)$.  [...]
 The second claim of the example in [GL26] is `triangEnvelope_singleton_eq_perf_inf_dbCohSupported`
 (`library/TopicsForDerivedCategoriesInGeometry/Perfectness/AffineThickSubcategory.lean`).
 
-The statement is for any affine regular algebraic space; the printed $X = \operatorname{Spec}(R)$
-is `triangEnvelope_structureObj_eq_dbCoh_yonedaSpace`.  It combines
-$\langle \mathcal{O}_X \rangle = \operatorname{Perf}(X)$ on an affine space
-(`triangEnvelope_structureObj_eq_perf`, [Nee92, Lemma 1.2], obtained from Stacks 0GFC, 09SR and
-09M8) with $\operatorname{Perf}(X) = D^b_{coh}(X)$ on an affine regular space
-(`dbCoh_le_perf_of_isAffineSpace`, [Stacks, Tag 066Z], and
-`DCAG.Perfectness.perf_le_dbCoh`). -/
+The statement is for any affine regular algebraic space; the printed $X = \operatorname{Spec}(R)$ is
+`triangEnvelope_structureObj_eq_dbCoh_yonedaSpace`.  It combines $\langle \mathcal{O}_X \rangle =
+\operatorname{Perf}(X)$ on an affine space (`triangEnvelope_structureObj_eq_perf`,
+[Nee92, Lemma 1.2]) with $\operatorname{Perf}(X) = D^b_{coh}(X)$ on an affine regular space
+(`dbCoh_le_perf_of_isAffineSpace`, [Stacks, Tag 066Z], and `DCAG.Perfectness.perf_le_dbCoh`). -/
 @[paper GL26b "ex:regular_ring", paper GL26 "ex:regular_ring" "(first claim)"]
 theorem triangEnvelope_structureObj_eq_dbCoh {X : AlgebraicSpaces B S hS}
     (hX : IsAffineSpace B S hS X.1) (hreg : IsRegularSpace X) :

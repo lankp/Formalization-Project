@@ -151,7 +151,8 @@ abbrev twistedInverseImageQcqs :
   DCAG.Duality.twistedInverseImage f
     (DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs f)
 
-/-- The equivalence `Φ : D_QCoh(𝒪_Y) ≌ D_QCoh(f₊ 𝒪_Y)` of [Stacks, Tag 0AVW]. -/
+/-- The equivalence `Φ : D_QCoh(𝒪_Y) ≌ D_QCoh(f₊ 𝒪_Y)`, the derived direct image with its structure
+over `f₊ 𝒪_Y` ([Stacks, Tag 0AVW]). -/
 abbrev derivedQuasicoherentPushforwardOverRingEquivalence :
     DCAG.Duality.quasiCoherentDerivedCategory Y ≌ pushforwardRingQCoh f :=
   haveI := isEquivalence_derivedQuasicoherentPushforwardOverRing.{u} f
@@ -411,7 +412,7 @@ variable [IsFinite f] [PseudoCoherent f] [CompactSpace X] [QuasiSeparatedSpace X
 
 /-- **The isomorphism `Φ ∘ a ≅ R ℰom(f₊ 𝒪_Y, -)` on `D⁺_QCoh(𝒪_X)`** for a finite pseudo-coherent
 morphism `f : Y ⟶ X`, with `a` the right adjoint of `Rf_*` and `Φ` the equivalence
-`D_QCoh(𝒪_Y) ≌ D_QCoh(f₊ 𝒪_Y)`.  See also [Stacks, Tag 0AX2]. -/
+`D_QCoh(𝒪_Y) ≌ D_QCoh(f₊ 𝒪_Y)`. -/
 def derivedPushforwardOverRingCompTwistedInverseImageIso :
     ObjectProperty.ι (fun K : DCAG.Duality.quasiCoherentDerivedCategory X ↦
         DerivedCategoryB.IsBoundedBelow K.obj) ⋙ twistedInverseImageQcqs f ⋙

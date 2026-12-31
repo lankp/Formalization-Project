@@ -12,16 +12,15 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance
 /-!
 # Approximation by compact objects modulo the aisle of a generator
 
-Categorical lemmas for GL26 **Remark 2.6** (`rmk:equivalences_induced`), (1) ⇒ (2): Guisado
-Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces*, §2.1.
+The categorical part of the theorem that an equivalence `D_qc(Y₁) ≌ D_qc(Y₂)`, for Noetherian
+algebraic spaces, restricts to an equivalence of the categories `D^-_coh` (`isEquivalenceOn_tfae`,
+[GL26, Remark 2.6, (1) ⇒ (2)]).
 
 For a triangulated category `𝒯` with a `t`-structure, Neeman's `𝒯^-_c`
 (`WeakApproximability.minusC`) consists of the objects `E` admitting, for every `n`, a distinguished
 triangle `D → E → F → D[1]` with `D` compact and `F ∈ 𝒯^{≤ -n}`.  It depends on the `t`-structure
-only up to equivalence (Neeman, *Triangulated categories with a single compact generator, and two
-Brown representability theorems*, introduction; Canonaco–Haesemeyer–Neeman–Stellari, Remark 4.1.5).
-This file states the condition without a `t`-structure, for an object `G` of `𝒯`, so that it is
-visibly preserved by equivalences.
+only up to equivalence of `t`-structures ([CHNS24, Remark 4.1.5]).  This file states the condition
+without a `t`-structure, for an object `G` of `𝒯`, so that it is visibly preserved by equivalences.
 
 ## Main definitions
 

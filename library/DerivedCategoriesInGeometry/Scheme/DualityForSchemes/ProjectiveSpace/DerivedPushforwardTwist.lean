@@ -37,8 +37,8 @@ public import SchemeTheory.Varieties.FreeStalkBasis.BiprodPowStalk
 # The derived direct images of the twists `𝒪(d)`, `-n-1 ≤ d ≤ -1`, on `ℙⁿ_S`
 
 Let `S` be a scheme, `n ≥ 1` and `f : ℙⁿ_S ⟶ S` the structure morphism. For every choice of the two
-derived categories, `Rf_*(𝒪(-n-1)[0]) ≅ 𝒪_S[-n]` and `Rf_*(𝒪(d)[0]) = 0` for `-n ≤ d ≤ -1`. This is
-a step of [Stacks, Tag 0A9W].
+derived categories, `Rf_*(𝒪(-n-1)[0]) ≅ 𝒪_S[-n]` and `Rf_*(𝒪(d)[0]) = 0` for `-n ≤ d ≤ -1`
+([Stacks, Tag 0A9W], in the proof).
 
 ## Main results
 

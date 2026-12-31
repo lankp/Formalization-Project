@@ -40,24 +40,21 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Implementation notes
 
-As in GL26, "quasi-separated" and "quasi-affine scheme" are absolute (Stacks 03BS (3)): over
-`Spec ℤ`.
+As in GL26, "quasi-separated" and "quasi-affine scheme" are absolute: over `Spec ℤ`.
 
 The proof uses AxiomMath's `viewOverIntegers`, `isAlgebraicSpace_relocalize`, `relocalizeYonedaIso`,
 `presheaf_of_presheaf_map_relocalize` and `presheaf_isQuasiAffineHom_iff`.
 
 ### Formal statements
 
-* `X` quasi-separated is `IsQuasiSeparatedSpace X`, AxiomMath's `IsAbsolutelyQuasiSeparated`
-  (Stacks 03BS (3)).
+* `X` quasi-separated is `IsQuasiSeparatedSpace X`, AxiomMath's `IsAbsolutelyQuasiSeparated`: the
+  diagonal of `X` over `Spec ℤ` is quasi-compact.
 * A quasi-affine scheme mapping to `X` is an object `U` of the big fppf site over the base
   with `U` quasi-affine (Mathlib's `Scheme.IsQuasiAffine`) and a morphism `f : h_U ⟶ X` of
   algebraic spaces.  Every morphism of schemes to `X` is of this form (its structure morphism to
   `S` is the composite with `X ⟶ S`).
-* Quasi-affine morphisms are `AlgebraicSpace.IsQuasiAffineHom` (AxiomMath's `IsQuasiAffineHom`,
-  Stacks 03WL).
-
-Stacks 03WN, used through Lemma 2.18, is AxiomMath's `IsQuasiAffineHom.comp`.
+* Quasi-affine morphisms are `AlgebraicSpace.IsQuasiAffineHom` (AxiomMath's `IsQuasiAffineHom`).
+  That they compose is `IsQuasiAffineHom.comp`.
 
 ## References
 
@@ -187,7 +184,7 @@ theorem isQuasiAffineHom_of_isQuasiAffine {X : AlgebraicSpaces B S hS} (hX :
     (U : BigFppfOver B S hS) (hU : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj U))
     (f : yonedaSpace B S hS U ⟶ X) : IsQuasiAffineHom f := by
   set k := integersMap B S hS
-  -- Step 4: `Λf` is quasi-affine, by Lemma 2.18 over `Spec ℤ`.
+  -- Step 4: `Λf` is quasi-affine, since `U ⟶ Spec ℤ` and the diagonal of `X` over `Spec ℤ` are.
   let Λf : overIntegers (yonedaSpace B S hS U) ⟶ overIntegers X :=
     ObjectProperty.homMk ((relocalizePresheafFunctor k).map f.hom)
   have h4 : IsQuasiAffineHom Λf :=

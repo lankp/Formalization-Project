@@ -41,7 +41,7 @@ public import Preliminaries.Categories.Adjunction.PullbackInternalHomPushforward
 public import Preliminaries.CohomologyOnSites.DerivedTensor.AssociativityGeneral
 
 /-!
-# GL26 Lemmas 7.19, 7.20, 7.21 over algebraic spaces
+# Base change morphisms of `D_qc`: étale base change, Tor independence and pasting
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §7.2
 (`sec:base_change_morphisms`), for `D_qc` of quasi-compact quasi-separated algebraic spaces: the
@@ -49,7 +49,7 @@ functors, adjunctions and pseudofunctoriality are those of `dqcPullPushData`
 (`library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/Qcqs.lean`),
 the base change maps `θ_□`, `ξ_□`, `β_□` are those of
 `library/TriangulatedCategories/Mates/BaseChange.lean` (`PullPushData.theta`, `.xi`, `.beta`)
-for it, and `f^×` is `Mates.upperTimes` (Stacks 0E55).
+for it, and `f^×` is the right adjoint `Mates.upperTimes` of `Rf_*` ([Stacks, Tag 0E55]).
 
 ## Main results
 
@@ -65,10 +65,12 @@ for it, and `f^×` is `Mates.upperTimes` (Stacks 0E55).
   `isPullback_and_torIndep_and_beta_vert_comp`
   (`library/TopicsForDerivedCategoriesInGeometry/Reflexivity/EssentiallyDenseCharts.lean`).
 * **Remark 7.22 (2)** (`rem:hor_pasting_beta2`): `beta_horiz_comp_qc`, `β` is compatible with
-  vertical pasting (Stacks 0E5E).
+  vertical pasting ([Stacks, Tag 0E5E]).
 
-`isIso_theta_app_of_torIndep` and `isIso_theta_app_of_isFlat` are Stacks 08IR in the form of
-GL26 §7.2 on `D(𝒪)`, objectwise on `D_qc`, without quasi-compactness of the spaces.
+`isIso_theta_app_of_torIndep` and `isIso_theta_app_of_isFlat` say that the base change map
+`Lq^*Rp_*E ⟶ Rp'_*L(q')^*E` of a Tor independent square, or of one with `q` flat, is an isomorphism
+for `E ∈ D_qc` ([Stacks, Tag 08IR]).  They are stated in `D(𝒪)`, without quasi-compactness of the
+spaces.
 
 ## Implementation notes
 
@@ -84,18 +86,17 @@ GL26 §7.2 on `D(𝒪)`, objectwise on `D_qc`, without quasi-compactness of the 
   of `D(𝒪)` (`PullPseudofunctor.Restriction.theta_app_hom`), which is AxiomMath's
   `smallEtaleDerivedModuleBaseChangeMap` (`BaseChange.theta_app_eq_baseChangeMap`); see
   `isIso_theta_of_forall_app`.
-* **`β_□`** is description (1) of Lemma-Definition 7.15 (the right mate of `θ_□⁻¹`); by
-  `PullPushData.betaLeftMate_eq_beta` it is also the composite
-  `eq:base_change_mate_formula` of Stacks 0E5D.
+* **`β_□`** is description (1) of Lemma-Definition 7.15, the right mate of `θ_□⁻¹`; by
+  `PullPushData.betaLeftMate_eq_beta` it is also the left mate of `ξ_□⁻¹`, the form of [Stacks, Tag
+  0E5D].
 * Mathlib conventions as in `library/TriangulatedCategories/Mates/BaseChange.lean`
   (diagrammatic composition, `CommSq` orientation, explicit associators).
 
-The proofs use Stacks 08F4, 08FA (1), 0E55 (AxiomMath's
-`isLeftAdjoint_quasicoherentDerivedPushforward`), the agreement of the two spellings of 0D6D
-(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`), 08IR, that a flat morphism is
-Tor independent of every morphism, and the symmetry of Tor independence
-(AxiomMath's `TorIndependent.symm`).  That étale morphisms are flat is AxiomMath's
-`isFlat_of_isEtale`.
+The proofs use four facts.  `Lf^*` and `Rf_*` preserve quasi-coherent cohomology ([Stacks, Tag
+08F4], [Stacks, Tag 08FA]); `Rf_*` has a right adjoint on `D_qc`
+(`isLeftAdjoint_quasicoherentDerivedPushforward`); the base change map of a Tor independent square
+is an isomorphism; a flat morphism is Tor independent of every morphism, and Tor independence is
+symmetric (`TorIndependent.symm`).  Étale morphisms are flat (`isFlat_of_isEtale`).
 
 ### Non-vacuity
 
@@ -149,10 +150,11 @@ theorem theta_spelling (sq : CommSq p' q' q p) :
     (pullPseudofunctor B S hS).toPullPushData.theta sq =
       (tensorPullPushData B S hS).toPullPushData.theta sq := rfl
 
-/-- **Stacks 08IR in the form of GL26 §7.2**: for a fibered square of algebraic spaces with `p`
-quasi-compact and quasi-separated and `X`, `Z'` Tor independent over `Z`, the base change map
-`θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` of `tensorPullPushData B S hS` is invertible at every object of
-`D_qc(X)`.  The proof uses 08IR and the agreement of the two spellings of 0D6D. -/
+/-- **Base change for the direct image under Tor independence** ([Stacks, Tag 08IR]): for a fibered
+square of algebraic spaces with `p` quasi-compact and quasi-separated and `X`, `Z'` Tor independent
+over `Z`, the base change map `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` of `tensorPullPushData B S hS` is
+invertible at every object of `D_qc(X)`.  By `theta_app_eq_baseChangeMap` it is the map of
+`isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`. -/
 theorem isIso_theta_app_of_torIndep
     (sq : IsPullback q' p' p q)
     (hqc : IsQuasiCompact B S hS p.hom) (hqs : IsQuasiSeparated B S hS p.hom)
@@ -162,8 +164,8 @@ theorem isIso_theta_app_of_torIndep
     (isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _ sq hqc hqs
       (torIndep_iff.1 hTor) E hE)
 
-/-- **Flat base change in the form of GL26 §7.2**: as `isIso_theta_app_of_torIndep`, for `q` flat
-(in particular étale).  The proof uses 08IR, 0D6D, "flat ⟹ Tor independent" and its symmetry. -/
+/-- **Flat base change**: as `isIso_theta_app_of_torIndep`, for `q` flat (in particular étale); `X`
+and `Z'` are then Tor independent over `Z`. -/
 theorem isIso_theta_app_of_isFlat
     (sq : IsPullback q' p' p q) (hqc : IsQuasiCompact B S hS p.hom)
     (hqs : IsQuasiSeparated B S hS p.hom) (hfl : IsFlat B S hS q.hom) (E : D B S hS X)
@@ -205,7 +207,7 @@ theorem isIso_theta_of_forall_app (sq : CommSq p' q' q p)
 /-- **Lemma 7.20, (3) ⟹ (1)** (`lem:characterize_tor-independence`; Stacks 08IR): for a fibered
 square of quasi-compact quasi-separated algebraic spaces that is Tor independent, the `^*`-`_*` base
 change map `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` of functors `D_qc(X) ⥤ D_qc(Z')` is an isomorphism.
-The proof uses 08F4, 08FA (1), 08IR, 0D6D.
+By `isIso_theta_app_of_torIndep` it is so at every object of `D_qc(X)`.
 
 The source statement is quoted at `tfae_isIso_theta_isIso_upperTimesXi_torIndep`. -/
 @[paper GL26 "lem:characterize_tor-independence" "(3) ⇒ (1)"]
@@ -221,8 +223,9 @@ theorem isIso_theta_of_torIndep
 quasi-compact quasi-separated algebraic spaces with `q` étale, the `^*`-`_*` base change map
 `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` of functors `D_qc(X) ⥤ D_qc(Z')` is an isomorphism.
 
-The proof uses Lemma 6.10, Stacks 08IR, 08F4, 08FA, 0D6D and AxiomMath's `isFlat_of_isEtale` and
-`torIndependent_of_isFlat_left`.
+An étale morphism is flat, a flat morphism is Tor independent of every morphism
+(`torIndependent_of_isFlat_left`), and for a Tor independent square `θ_□` is an isomorphism
+(`isIso_theta_of_torIndep`).
 
 Source statement: Assume \eqref{diag:abstract_base_change} is fibered. The base change morphism
 \eqref{eq:upper_star_lower_star} is an isomorphism if $q$ is \'{e}tale. -/
@@ -234,8 +237,8 @@ theorem isIso_theta_of_isEtale
     (torIndep_iff.2 (Space.TorIndependent.symm B S hS
       (Space.torIndependent_of_isFlat_left q.hom p.hom (isFlat_of_isEtale B S hS hq))))
 
-/-- Flat base change on `D_qc` (the case `q` flat of Stacks 08IR; Lemma 7.19 is the case `q`
-étale). -/
+/-- Flat base change on `D_qc`: for a fibered square with `q` flat, `θ_□` is an isomorphism
+([Stacks, Tag 08IR]).  Lemma 7.19 is the case `q` étale. -/
 @[paper GL26 "lem:etale_presen_bc" "q flat"]
 theorem isIso_theta_of_isFlat
     (sq : IsPullback q'.hom p'.hom p.hom q.hom) (hq : IsFlat B S hS q.hom.hom) :
@@ -247,9 +250,9 @@ theorem isIso_theta_of_isFlat
 /-- **Lemma 7.20, (1) ⇔ (2)** (`lem:characterize_tor-independence`): for a commutative square of
 quasi-compact quasi-separated algebraic spaces, the `^*`-`_*` base change map
 `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` is an isomorphism if and only if the `_*`-`^×` base change map
-`ξ_□ : Rq'_* (p')^× ⟶ p^× Rq_*` (Definition 7.14, the right conjugate of `θ_□`, with `Rp_* ⊣ p^×` of
-Stacks 0E55) is.  This is Lemma 7.11 (1); no fibered or Tor hypothesis.  The proof uses 08F4, 08FA
-(1), 0E55.
+`ξ_□ : Rq'_* (p')^× ⟶ p^× Rq_*` is, the right conjugate of `θ_□` for the adjunctions `Rp_* ⊣ p^×`
+(Definition 7.14).  A natural transformation is an isomorphism if and only if its conjugate is
+(Lemma 7.11 (1)), so the square need be neither fibered nor Tor independent.
 
 The source statement is quoted at `tfae_isIso_theta_isIso_upperTimesXi_torIndep`. -/
 @[paper GL26 "lem:characterize_tor-independence" "(1) ⇔ (2) for any commutative square"]
@@ -278,7 +281,7 @@ theorem isIso_upperTimesXi_of_torIndep
 
 end Square
 
-/-! ### Lemma 7.21: horizontal pasting -/
+/-! ### Horizontal pasting of `β` -/
 
 section Pasting
 

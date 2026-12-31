@@ -18,7 +18,7 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Bounded
 public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.QuasiAffine
 
 /-!
-# GL26 Lemma 11.1: `C_f` is relatively perfect over both factors
+# The cone `C_f` is relatively perfect over both factors
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11,
 **Lemma 11.1** (`lem:ideal_sheaf_relatively_perfect`).  Let `f : Y ⟶ X` be a proper flat morphism
@@ -98,7 +98,7 @@ theorem isAffineHom_diagonal (hf : IsProperHom f) :
   IsAffineHom.of_isPullback (isPullback_diagonal_hom f)
     (isAffineHom_of_isClosedImmersion B S hS _ hf.1)
 
-/-! ### Lemma 11.1 -/
+/-! ### Relative perfectness of the cone of the diagonal -/
 
 /-- **`C_f ∈ D_qc(Y ×_X Y)`** for `f` separated (e.g. proper). -/
 theorem dqc_diagCone (hf : IsProperHom f) : Dqc (pullback f f) (diagCone f) := by
@@ -146,8 +146,9 @@ $\mathcal{O}_{Y \times_{X} Y} \to \mathbf{R} (\Delta_f)_\ast \mathcal{O}_{Y}$ wh
 $\Delta_f\colon Y \to Y \times_{X} Y$ is the diagonal. Set $p,q\colon Y \times_{X} Y \to Y$ the
 canonical morphisms. Then $C_f$ is relatively perfect for $p$ and $q$.
 
-Holds without `Y` quasi-compact and quasi-separated; implies the printed statement.  Uses Stacks
-06UQ, 08F4, 08FA, 08IN, 08F7/073H and the exactness of flat pullback. -/
+It holds without `Y` quasi-compact and quasi-separated.  Relatively perfect objects form a
+triangulated subcategory, which contains `𝒪_{Y ×_X Y}`, as the projections are flat, and
+`R(Δ_f)_*𝒪_Y`, as `R(Δ_f)_*𝒪_Y ⊗^L Lp^*A ≅ R(Δ_f)_*A`. -/
 @[paper GL26 "lem:ideal_sheaf_relatively_perfect"]
 theorem isRelativelyPerfect_fst_snd_diagCone (hf : IsProperHom f) (hfl : IsFlatHom f) :
     RelativelyPerfect.IsRelativelyPerfect (pullback.fst f f) (diagCone f) ∧

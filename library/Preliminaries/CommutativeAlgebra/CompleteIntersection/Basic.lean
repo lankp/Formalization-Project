@@ -31,13 +31,12 @@ public import Preliminaries.CommutativeAlgebra.MvPolynomial.MaximalIdeal
 
 ## Main results
 
-* `isGlobalCompleteIntersection_localization`, `isLocalCompleteIntersection_localization`: a
-  localization `S_g` of a global (local) complete intersection over a field is one.
+* `isGlobalCompleteIntersection_localization`: a localization `S_g` of a global complete
+  intersection over a field is one.
 * `MvPolynomial.le_ringKrullDim_quotient_span_range`: a nonzero quotient of `k[x₁, …, x_N]` by `C`
   elements has dimension at least `N - C`.
 * `gci_transport`, `lci_transport`: both notions are invariant under isomorphism.
-* `localCompleteIntersection_cover_iff`: a set of elements generates the unit ideal if and only if
-  its standard opens cover the spectrum.
+
 * `IsGlobalCompleteIntersection.finiteType`: a global complete intersection is of finite type.
 -/
 

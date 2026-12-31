@@ -24,10 +24,9 @@ public import Preliminaries.Tags.Attribute
 /-!
 # Derived reflexive complexes
 
-The vocabulary on reflexivity of the results of [GL26] stated in `preprints/`: the canonical
-morphism `E ⟶ R𝓗om(R𝓗om(E, A), A)` on `D(X)` and on `D_qc(X)`, and derived `A`-reflexive complexes.
-It holds definitions only; their API is in
-`library/TopicsForDerivedCategoriesInGeometry/Reflexivity/Basic.lean` and
+The notions on reflexivity ([GL26, Section 8]): the canonical morphism `E ⟶ R𝓗om(R𝓗om(E, A), A)` on
+`D(X)` and on `D_qc(X)`, and derived `A`-reflexive complexes. It holds definitions only; their API
+is in `library/TopicsForDerivedCategoriesInGeometry/Reflexivity/Basic.lean` and
 `library/TopicsForDerivedCategoriesInGeometry/RelativelyQuasiPerfect/PushforwardBiduality.lean`,
 which import this file.
 

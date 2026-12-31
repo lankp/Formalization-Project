@@ -25,9 +25,8 @@ public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSu
 
 ## Implementation notes
 
-On a quasi-compact and quasi-separated scheme `AffineSections` holds by [Stacks, Tag 01PF]. The
-proof is that of `DCAG.AlgebraicGeometry.CardinalGeneration.isColimit_cocone_of_exists_mem` for
-another class of submodules.
+On a quasi-compact and quasi-separated scheme every quasi-coherent module has the property
+`AffineSections` ([Stacks, Tag 01PF]).
 
 ## References
 

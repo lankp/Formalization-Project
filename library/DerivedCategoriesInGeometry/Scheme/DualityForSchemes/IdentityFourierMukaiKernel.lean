@@ -13,45 +13,25 @@ public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Defs
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Uniqueness of the identity Fourier-Mukai kernel
+# The diagonal Fourier-Mukai kernel
 
-Let `X` be a smooth proper scheme over a field `k` and let `K` be a perfect object of
-`D(𝒪_{X ×_k X})`. If the Fourier-Mukai functor `Φ_K` of [Stacks, Tag 0FYQ] induces on
-`D_perf(𝒪_X)` an endofunctor isomorphic to the identity, then
-
-`K ≅ Δ_*𝒪_X`,
-
-the derived direct image of the structure sheaf along the diagonal `Δ : X ⟶ X ×_k X`.  This is
-the object in the statement of [Stacks, Tag 0G0E].
+Let `X ⟶ S` be a morphism of schemes. The derived direct image `Δ_*𝒪_X` of the structure sheaf along
+the diagonal `Δ : X ⟶ X ×_S X` is, for `X` separated over `S`, a kernel of the identity as a
+Fourier-Mukai functor ([Stacks, Tag 0FYV]).
 
 ## Main definitions
 
-* `DCAG.Duality.diagonalFourierMukaiKernel` — `Δ_*𝒪_X`, the derived direct image along the
-  diagonal of the structure sheaf placed in degree zero; the kernel of the identity functor.
+* `DCAG.Duality.diagonalFourierMukaiKernel` — `Δ_*𝒪_X`, with the structure sheaf placed in degree
+  zero.
 
 ## Implementation notes
 
-*The model of the derived categories.*  `HasDerivedCategory.standard` is activated as a local
-instance, as in
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfVarieties/FourierMukai/Basic.lean`:
-the
-exactness of `Φ_K`, and the derived pullback it is built from, are available only at that model.
-`perfectDerivedObjects` performs the single crossing between the scheme spelling `X.Modules` of
-the category of `𝒪_X`-modules and the ringed-space spelling that Tag 08CM is stated in, so no
-other declaration in this file mentions both.
-
-*Why the conclusion is `Nonempty`.*  The source says `K` "is isomorphic to" `Δ_*𝒪_X` and names
-no isomorphism; `Nonempty (K ≅ _)` is that statement, and the isomorphism of functors in the
-hypothesis is read the same way, as in Tag 0FYQ's `AlgebraicGeometry.IsFourierMukaiKernel`.
+The derived categories are those of `HasDerivedCategory.standard`, as for the Fourier-Mukai
+functors.
 
 ## References
 
-* [Stacks Project, Tag 0G0E](https://stacks.math.columbia.edu/tag/0G0E)
-* [Stacks Project, Tag 0FYQ](https://stacks.math.columbia.edu/tag/0FYQ)
-* [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
-* [Stacks Project, Tag 08CM](https://stacks.math.columbia.edu/tag/08CM)
-* [Stacks Project, Tag 0FZ0](https://stacks.math.columbia.edu/tag/0FZ0)
-* [Stacks Project, Tag 0FZP](https://stacks.math.columbia.edu/tag/0FZP)
+* [Stacks Project, Tag 0FYV](https://stacks.math.columbia.edu/tag/0FYV)
 -/
 
 @[expose] public noncomputable section

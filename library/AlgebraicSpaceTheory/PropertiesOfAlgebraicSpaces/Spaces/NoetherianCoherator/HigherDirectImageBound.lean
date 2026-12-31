@@ -46,8 +46,9 @@ affine algebraic space. There is an integer `N` such that `R^p h_*𝓖 = 0` for 
   over an affine target.
 * `AlgebraicGeometry.Space.exists_isZero_rightDerived_modulePushforward_of_qcqs`: the bound for a
   morphism between quasi-compact quasi-separated algebraic spaces, by restriction to an affine
-  surjective étale chart of the target (Stacks 03H6), the base change of Stacks 03LX for higher
-  direct images, and faithfulness of restriction to a surjective chart.
+  surjective étale chart of the target, étale base change of higher direct images
+  (`AlgebraicGeometry.Space.moduleHigherPushforwardEtaleBaseChangeIso`), and faithfulness of
+  restriction to a surjective chart.
 -/
 
 @[expose] public noncomputable section

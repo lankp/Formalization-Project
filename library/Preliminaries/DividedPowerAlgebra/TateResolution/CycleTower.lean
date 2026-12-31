@@ -59,7 +59,7 @@ $H_n(A) = 0$ for every $n \ge 1$.
 
 The adjunction of one family of variables is AxiomMath's `exists_tateStep` (Stacks, Tag 09PN),
 through `tateStepDatum`, `tateStepHom` and `tateStepGenerator`, and the colimit is AxiomMath's
-`chainColimit`.  AxiomMath's `finiteTateStage` is the tower for one fixed choice of the families.
+`chainColimit`.
 
 ## References
 

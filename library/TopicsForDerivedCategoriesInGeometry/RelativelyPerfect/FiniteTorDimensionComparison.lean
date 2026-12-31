@@ -147,9 +147,9 @@ theorem isRelativelyPerfect_structureDerived_iff_hasFiniteTorDimensionRingHom
   exact hasFiniteTorDimension_unit_specMap_iff _
 
 /-- Let `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces.  If `f` has
-finite tor-dimension in the sense of [GL26, Remark 4.2 (4)], with one interval for all
-quasi-coherent modules, then it has finite Tor dimension on every square of affine étale charts,
-AxiomMath's `AlgebraicGeometry.Space.HasFiniteTorDimension`. -/
+finite tor-dimension with one interval for all quasi-coherent modules
+(`HasGlobalFiniteTorDimension`, [GL26, Remark 4.2 (4)]), then it has finite Tor dimension on every
+square of affine étale charts (`AlgebraicGeometry.Space.HasFiniteTorDimension`). -/
 theorem HasGlobalFiniteTorDimension.hasFiniteTorDimension
     {f : Y ⟶ X} (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsQuasiSeparatedSpace X) (hYqc : IsQuasiCompactSpace B S hS Y.1)
@@ -161,9 +161,9 @@ theorem HasGlobalFiniteTorDimension.hasFiniteTorDimension
         ((isRelativelyPerfect_structureDerived_iff f).2 h) hb hc w)
 
 /-- For a morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces, finite
-tor-dimension in the sense of [GL26, Remark 4.2 (4)], with one interval for all quasi-coherent
-modules, is the same as finite Tor dimension on every square of affine étale charts, AxiomMath's
-`AlgebraicGeometry.Space.HasFiniteTorDimension`. -/
+tor-dimension with one interval for all quasi-coherent modules (`HasGlobalFiniteTorDimension`,
+[GL26, Remark 4.2 (4)]) is the same as finite Tor dimension on every square of affine étale charts
+(`AlgebraicGeometry.Space.HasFiniteTorDimension`). -/
 theorem hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension
     {f : Y ⟶ X} (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsQuasiSeparatedSpace X) (hYqc : IsQuasiCompactSpace B S hS Y.1)

@@ -110,7 +110,7 @@ theorem hasCoherentBoundedDirectImages_homology_truncLE [IsNoetherian S] [Locall
   · exact HasCoherentBoundedDirectImages.of_isZero f
       (DerivedCategory.isZero_of_isLE _ n j (by lia))
 
-/-! ### Stacks 0D0B -/
+/-! ### Coherent cohomology with proper support -/
 
 /-- Let `S` be Noetherian, `f` locally of finite type and `E` an object of `D(𝒪_X)` in degrees `≥ b`
 whose cohomology sheaves are coherent with support proper over `S`. Then `Rf_*E` is bounded

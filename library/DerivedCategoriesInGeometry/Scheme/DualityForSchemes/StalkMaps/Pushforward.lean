@@ -106,9 +106,9 @@ theorem isIso_stalk_qcqsTrace [IsProper h] (M : quasiCoherentDerivedCategory W)
   exact isIso_modulesStalkFunctor_map_of_isIso_pullbackQCoh_map h.isoOpen.ι
     ((qcqsTrace h).app M) w' m
 
-/-- Over $U_h$ the relation `AlgebraicGeometry.IsTraceLift` is the graph of an isomorphism, the
-inverse of the isomorphism $\tau$ of [Lan26m, Definition 9.9 (1)], if the morphism `t` is an
-isomorphism on the stalks at `h y`. -/
+/-- Over $U_h$ the relation `AlgebraicGeometry.IsTraceLift` is the graph of an isomorphism between
+the stalks at `h y` and at `y`, the inverse of the isomorphism $\tau$ in
+[Lan26m, Definition 9.9 (1)], if the morphism `t` is an isomorphism on the stalks at `h y`. -/
 theorem exists_isTraceLift_iff (t : (pushforwardQCoh h).obj G ⟶ ω)
     {y : Y} (hy : h y ∈ h.isoOpen) (m : ℤ)
     (ht : IsIso ((modulesStalkFunctor W (h y)).map

@@ -33,7 +33,12 @@ Let `A` be an abelian variety of dimension one over an algebraically closed fiel
 Poincaré bundle on `A ×_k A` and `a` a closed point of `A`. The sheaf `𝒪_a` is perfect with the
 support `{a}`, and its transform `Φ_𝒫(𝒪_a)` is the restriction of `𝒫` to `{a} × A`, an invertible
 sheaf in degree zero; so its support is `|A|`. All closed points of `A` have depth one, and there
-are infinitely many of them. The support in [Lan26k, Theorem 5.2] need therefore not be finite.
+are infinitely many of them.
+
+In `DCAG.Invariance.localRingDepth_eq_of_isEquivalenceOn` ([Lan26k, Theorem 5.2]) the transform is
+an equivalence on `D^b_coh`, and the closed points in the support of the transform of a perfect
+complex with support `{x}` have the depth of `x`. By this example there can be infinitely many of
+them.
 
 ## Main results
 

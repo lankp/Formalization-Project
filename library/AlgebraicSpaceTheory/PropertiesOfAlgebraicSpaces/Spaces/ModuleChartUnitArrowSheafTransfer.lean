@@ -14,8 +14,9 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModul
 # The unit of étale restriction on underlying sheaves of sets
 
 Let `f : X ⟶ Y` be a morphism of algebraic spaces and `τ : U ⟶ X` an étale morphism. The first arrow
-`f_*F ⟶ (τ ≫ f)_*(F|_U)` of the sequence of Stacks 03M8 contains `f_*` of the unit `F ⟶ τ_*(F|_U)`.
-This file gives its map of underlying sheaves of sets.
+`f_*F ⟶ (τ ≫ f)_*(F|_U)` of the exact sequence `0 → f_*F → (τ ≫ f)_*(F|_U) → (ρ ≫ f)_*(F|_R)`, for
+`ρ : R = U ×_X U ⟶ X` (`AlgebraicGeometry.Space.exact_moduleChartDirectImage`), contains `f_*` of
+the unit `F ⟶ τ_*(F|_U)`. This file gives its map of underlying sheaves of sets.
 
 ## Main results
 
@@ -53,7 +54,7 @@ def moduleSheafRestrictionUnitApp (τ : U ⟶ X) (hτ : IsEtale B S hS τ.hom)
   (smallEtaleSetRestrictionAdjunction B S hS τ hτ).unit.app
     ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F)
 
-/-! ### The unit factor of the first arrow of Stacks 03M8 -/
+/-! ### The unit factor of the first arrow -/
 
 /-- On underlying sheaves of sets, `f_*` of the unit `F ⟶ τ_*(F|_U)` for modules is `f_*` of the
 unit for sheaves of sets. -/

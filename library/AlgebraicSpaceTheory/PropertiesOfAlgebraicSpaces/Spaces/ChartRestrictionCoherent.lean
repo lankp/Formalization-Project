@@ -54,9 +54,11 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchem
 # Two constructions of the restriction of a module to a chart
 
 Let `M` be a quasi-coherent module on an algebraic space `X` over `S` and let `A` be an étale chart
-of `X`.  The module `restrictToChart` on the scheme of `A` has the sections of `M` over the opens of
-`A`, sheafified.  The module `chartSchemeModule` comes from the equivalences of Stacks 04M0 and
-03DX (2).  The two are isomorphic.
+of `X`. The module `restrictToChart` on the scheme of `A` has the sections of `M` over the opens of
+`A`, sheafified. The module `chartSchemeModule` comes from two equivalences: the slice of the small
+étale site of `X` at `A` is the small étale site of `A`
+(`AlgebraicGeometry.Space.SmallEtale.chartLocalizationEquivalence`), and the quasi-coherent modules
+on that site are those on the scheme of `A` ([Stacks, Tag 03DX]). The two are isomorphic.
 
 ## Main definitions
 

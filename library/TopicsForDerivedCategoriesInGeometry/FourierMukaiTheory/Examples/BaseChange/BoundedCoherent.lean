@@ -17,8 +17,10 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.O
 /-!
 # Boundedness and coherence of integral transforms: identities and zero kernels
 
-The hypotheses of [GL26, Lemmas 6.10, 6.12, 6.13, 6.14, Propositions 6.8, 6.15 and Theorem 6.16]
-hold for identity morphisms and for the zero kernel.
+The hypotheses of the results of [GL26, §6] on kernels whose transforms preserve `D^b_coh`, and on
+the base change of relative perfectness, hold for identity morphisms and for the zero kernel.  The
+*cube setup* below is that of `BaseChange.IsFMCubeSetup` ([GL26, Setup 2.20]): `f₁`, `f₂` proper and
+flat over a Noetherian `S'`, and `t : T ⟶ S'` with `T` Noetherian.
 
 * **Lemma 6.10** (`isTorIndependentSquare_cube_faces_of_isFlatHom`): its hypotheses are "`f₁`, `f₂`
   flat"; identities are flat (`AlgebraicSpace.isFlatHom_id`).
@@ -30,7 +32,8 @@ hold for identity morphisms and for the zero kernel.
   is in `D_qc`, pseudo-coherent and `p₁`-perfect (`setup_hypotheses_satisfiable`);
   `D^b_coh` contains the zero object (`dbCoh_of_isZero`).
   `nonVacuity_isRelativelyPerfect_iff_transformOver_preserves_dbCoh`.  Condition (2) of the
-  proposition holds for the zero kernel (`nonVacuity_transformOver_preserves_dbCoh_of_isZero`), and
+  proposition, `Φ_K(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`,
+  holds for the zero kernel (`nonVacuity_transformOver_preserves_dbCoh_of_isZero`), and
   the notion of compact generator in Lemma 6.1 (`exists_isGE_iff_forall_shift_hom_eq_zero`,
   `BaseChange/BoundedCoherent/GeneratorBoundedBelow.lean`) is satisfiable by
   `RelativelyQuasiPerfect.exists_isCompactGeneratorQc`.
@@ -45,24 +48,21 @@ hold for identity morphisms and for the zero kernel.
   representatives: `AlgebraicSpace.Representative.exists_represents`.)
 
 * **Proposition 6.15** (`isRelPerfOver_of_faithfullyFlat_baseChangeKernel`,
-  `isRelPerfOverFst_of_closedFibres`, `isRelPerfOverSnd_of_closedFibres`): Setup 2.20 is satisfiable
+  `isRelPerfOverFst_of_closedFibres`, `isRelPerfOverSnd_of_closedFibres`): the cube setup is
+  satisfiable
   (`setup_hypotheses_satisfiable`); an identity is faithfully flat
   (`isFlatHom_and_isSurjective_id`); for the zero kernel `K ∈ D^b_coh` and every `t`, `L(t')^*K` is
   zero, hence relatively perfect over both factors (`nonVacuity_isRelPerfOver_of_baseChangeKernel`),
   so the hypotheses of the three parts hold for every representative `t` of every point.
-  GL26 Proposition 6.2, which the proofs use, is
-  `BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`
-  (`library/TopicsForDerivedCategoriesInGeometry/BaseChange/Properness/Converse.lean`).
 * **Lemma 6.14** (`fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom`) and **Theorem
   6.16** (`isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae`,
-  `isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae`): Setup 2.20 is satisfiable with a
+  `isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae`): the cube setup is satisfiable with a
   quasi-affine `t` (the identity, `setup_hypotheses_satisfiable`); the zero kernel lies
   in `D^-_coh` and `D^b_coh` and is relatively perfect over both factors
   (`nonVacuity_fibreTransform_preserves_dbCoh_and_perf`), and all six conditions of Theorem 6.16
   hold for it (`nonVacuity_isRelPerfOver_of_baseChangeKernel`, `isFlatHom_and_isSurjective_id`;
   every point has a representative, and a morphism from a field to a quasi-separated space is
-  quasi-affine, `AlgebraicSpace.Representative.isQuasiAffineHom_hom`).  The proofs use
-  `RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`.
+  quasi-affine, `AlgebraicSpace.Representative.isQuasiAffineHom_hom`).
 * **Corollary 1.4** (`isRelativelyPerfect_iff_transformOver_preserves`,
   `BaseChange/BoundedCoherent/PreservationCriterion.lean`): the base space is
   Noetherian and its identity proper
@@ -71,7 +71,7 @@ hold for identity morphisms and for the zero kernel.
 * **Corollary 6.18** (`isRelPerfOver_baseChangeKernel_of_isNoetherianSpace`,
   `BaseChange/BoundedCoherent/NoetherianBaseChange.lean`) and **Theorem 1.5**
   (`isRelPerfOver_baseChangeKernel_tfae`,
-  `BaseChange/BoundedCoherent/BaseChangeCoherent.lean`): Setup 2.20 is satisfiable
+  `BaseChange/BoundedCoherent/BaseChangeCoherent.lean`): the cube setup is satisfiable
   (`setup_hypotheses_satisfiable`), the zero kernel lies in `D^b_coh` and is relatively
   perfect over both factors (`nonVacuity_fibreTransform_preserves_dbCoh_and_perf`), and the four
   conditions of Theorem 1.5 hold for it (`nonVacuity_isRelPerfOver_of_baseChangeKernel`,
@@ -85,7 +85,9 @@ hold for identity morphisms and for the zero kernel.
   of Lemma 6.10.
 * `DCAG.Examples.nonVacuity_isRelativelyPerfect_iff_transformOver_preserves_dbCoh`:
   non-vacuity of Proposition 6.8.
-* `DCAG.Examples.nonVacuity_dbCohSupported_push_of_isProper`: non-vacuity of Lemma 6.12.
+* `DCAG.Examples.nonVacuity_dbCohSupported_push_of_isProper`: non-vacuity of
+  `dbCohSupported_push_of_isProper` (Lemma 6.12): the identity of a Noetherian space is proper, and
+  the zero object has coherent cohomology and support in every closed `Z`.
 * `DCAG.Examples.nonVacuity_transformOver_preserves_dbCoh_of_isZero`: non-vacuity of
   condition (2) of Proposition 6.8 (the hypothesis of
   `isRelativelyPerfect_of_transformOver_preserves_dbCoh`).

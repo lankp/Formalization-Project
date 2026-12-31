@@ -13,12 +13,15 @@ public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.ExtensionSca
 /-!
 # The rings of the relative descent situation over an affine open of the base
 
-Consider the relative descent situation of [Stacks, Tag 0DI6].  Let `W₀` be an affine open of `S₀`
+Consider a relative descent situation (`AlgebraicGeometry.RelativeDescentSituation`,
+[Stacks, Tag 0DI6]): a limit `S = lim Sᵢ` of quasi-compact and quasi-separated schemes with affine
+transition morphisms, a flat morphism `X₀ ⟶ S₀` of finite presentation over one stage, and its base
+changes `Xᵢ` and `X` to `Sᵢ` and `S`.  Let `W₀` be an affine open of `S₀`
 and `V₀` an affine open of `X₀` contained in the preimage of `W₀`.  Write `gᵢ : Sᵢ ⟶ S₀` and
 `g : S ⟶ S₀`, and `R₀ = Γ(W₀)`, `Rᵢ = Γ(gᵢ⁻¹(W₀))`, `R = Γ(g⁻¹(W₀))`, `A₀ = Γ(V₀)`.  Then
 `R = colim Rᵢ`, the map `R₀ ⟶ A₀` is flat of finite presentation, and the parts `Vᵢ` and `V` of
 `Xᵢ` and `X` over `V₀` are affine with rings `Rᵢ ⊗_{R₀} A₀` and `R ⊗_{R₀} A₀`.  These are the data
-of [Stacks, Tag 0DHX].
+from which morphisms in the derived categories of rings descend ([Stacks, Tag 0DHX]).
 
 ## Main definitions
 
@@ -529,7 +532,7 @@ def tensorProductIsoSectionsLimit (hW₀ : IsAffineOpen W₀) :
     (D.isPushout_appTop_restrictToBasePreimageLimit W₀ V₀ hV₀ hVW hW₀)
 
 /-- **`Rᵢ ⊗_{R₀} A₀ ≅ Γ(Vᵢ)`**, for the `i`-th algebra of the diagram of `R₀`-algebras `Rᵢ` and the
-`R₀`-algebra `A₀` as in [Stacks, Tag 0DHX]. -/
+`R₀`-algebra `A₀ = Γ(V₀)`. -/
 def stageAlgebraIsoSections (hW₀ : IsAffineOpen W₀) (i : D.LaterIndex) :
     letI : Algebra Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤) :=
       ((D.X₀.hom.resLE W₀ V₀ hVW).appTop).hom.toAlgebra
@@ -542,7 +545,7 @@ def stageAlgebraIsoSections (hW₀ : IsAffineOpen W₀) (i : D.LaterIndex) :
   D.tensorProductIsoSections W₀ V₀ hV₀ hVW hW₀ i
 
 /-- **`R ⊗_{R₀} A₀ ≅ Γ(V)`**, for the vertex `R` of the cocone of `R₀`-algebras and the `R₀`-algebra
-`A₀` as in [Stacks, Tag 0DHX]. -/
+`A₀ = Γ(V₀)`. -/
 def limitAlgebraIsoSections (hW₀ : IsAffineOpen W₀) :
     letI : Algebra Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤) :=
       ((D.X₀.hom.resLE W₀ V₀ hVW).appTop).hom.toAlgebra

@@ -15,18 +15,17 @@ public import SchemeTheory.PropertiesOfSchemes.SectionRingProjMorphism.ToSpecZer
 # The structure morphism from the part of degree zero of a triple
 
 Let `A = ⨁_{n ≥ 0} 𝒜 n` be a graded ring, `X = Proj(A)`, let `d ≥ 1`, let `Y` be a scheme, `L` an
-invertible `𝒪_Y`-module and `ψ : A^{(d)} ⟶ Γ_*(Y, L)` a graded ring map, with the morphism `φ : Y ⟶
-U_d ⊆ X` of [Stacks, Tag 01N8]. The part of degree zero of `ψ`, divided by the unit section of `L^{⊗
-0}`, is a ring map `A_0 → Γ(Y, 𝒪_Y)`, and the morphism `Y ⟶ Spec(A_0)` that it determines is `φ`
-followed by the structure morphism of `X`.
+invertible `𝒪_Y`-module and `ψ : A^{(d)} ⟶ Γ_*(Y, L)` a graded ring map, with the morphism
+`φ : Y ⟶ U_d ⊆ X` that it defines ([Stacks, Tag 01N8]). The part of degree zero of `ψ`, divided by
+the unit section of `L^{⊗ 0}`, is a ring map `A_0 → Γ(Y, 𝒪_Y)`, and the morphism `Y ⟶ Spec(A_0)`
+that it determines is `φ` followed by the structure morphism of `X`.
 
 ## Main definitions
 
 * `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.unitGlobal`: The unit section `1` of `L^{⊗
   0}`.
 * `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.divUnit`: Division by the unit section, the
-  identification `Γ(L^{⊗ 0}, W) ≅ Γ(Y, W)` of [Stacks, Tag 01CY] at the nowhere-vanishing section
-  `1`.
+  identification `Γ(L^{⊗ 0}, W) ≅ Γ(Y, W)` given by the nowhere vanishing section `1`.
 * `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.degreeZeroHom`: The ring map `A_0 ⟶ Γ(Y, 𝒪_Y)`
   of a triple with `ψ(1) = 1`: the component of `ψ` in degree zero divided by the unit section of
   `L^{⊗ 0}`.
@@ -99,8 +98,8 @@ theorem le_nonvanishingOpen_unitGlobal (W : Y.Opens) :
     W ≤ nonvanishingOpen Y (tensorPow L 0) (unitGlobal L) :=
   le_top.trans (nvOpen_unitSec L).ge
 
-/-- Division by the unit section, the identification `Γ(L^{⊗ 0}, W) ≅ Γ(Y, W)` of [Stacks, Tag 01CY]
-at the nowhere-vanishing section `1`. -/
+/-- Division by the unit section, the identification `Γ(L^{⊗ 0}, W) ≅ Γ(Y, W)` given by the nowhere
+vanishing section `1`. -/
 abbrev divUnit {W : Y.Opens} (x : Γ(tensorPow L 0, W)) : Γ(Y, W) :=
   (trivEquiv (tensorPow L 0) (unitGlobal L) (le_nonvanishingOpen_unitGlobal W)).symm x
 

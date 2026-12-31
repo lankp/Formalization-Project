@@ -160,7 +160,7 @@ theorem subsingleton_points_yoneda_fieldSpec (k : Type u) [Field k]
   ext
   exact key.symm
 
-/-! ### Tag 06QV -/
+/-! ### Morphisms from spectra of fields to a space covered by one -/
 
 /-- If an algebraic space `Z` over `S` has a surjective morphism from the spectrum of a field, every
 morphism to `Z` from the spectrum of a field is surjective ([Stacks, Tag 06QV]). -/

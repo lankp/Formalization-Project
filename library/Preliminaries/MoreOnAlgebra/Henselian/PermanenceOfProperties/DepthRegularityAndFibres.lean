@@ -11,20 +11,21 @@ public import Preliminaries.CommutativeAlgebra.FormalFibres.HenselizationShared
 public import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.NoetherianCompletions
 
 /-!
-# Permanence under henselization: depth, Cohen–Macaulayness, regularity, and fibres
+# The fibres of the henselization
+
+## Main results
+
+* `henselization_fibres_equiv_pi_residueFields`: the fibres of the henselization and of the strict
+  henselization of a Noetherian local ring are finite products of separable algebraic extensions of
+  the residue fields.
 
 ## References
 
-* [Stacks Project, Tag 06LL](https://stacks.math.columbia.edu/tag/06LL)
-* [Stacks Project, Tag 06LM](https://stacks.math.columbia.edu/tag/06LM)
-* [Stacks Project, Tag 06LN](https://stacks.math.columbia.edu/tag/06LN)
-* [Stacks Project, Tag 0AP3](https://stacks.math.columbia.edu/tag/0AP3)
 * [Stacks Project, Tag 07QQ](https://stacks.math.columbia.edu/tag/07QQ)
 -/
 
 @[expose] public section
 
-/-! ### Stacks Tag 06LL -/
 
 section
 
@@ -34,7 +35,6 @@ end
 
 end
 
-/-! ### Stacks Tag 06LM -/
 
 section
 
@@ -44,7 +44,6 @@ end
 
 end
 
-/-! ### Stacks Tag 06LN -/
 
 section
 
@@ -54,7 +53,6 @@ end
 
 end
 
-/-! ### Stacks Tag 0AP3 -/
 
 section
 
@@ -64,7 +62,6 @@ end
 
 end
 
-/-! ### Stacks Tag 07QQ -/
 
 section
 

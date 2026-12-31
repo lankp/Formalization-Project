@@ -26,12 +26,10 @@ public import Preliminaries.MoreOnAlgebra.Regular
 Let $B$ be a strictly graded-commutative differential graded algebra over a ring $Q$, let
 $f_1, \dots, f_r$ be elements of $Q$ and let
 $A = Q\langle y_1, \dots, y_r \mid \partial y_j = f_j\rangle$ be the Koszul algebra.  Then
-$B\langle y_1, \dots, y_r \mid \partial y_j = f_j\rangle$ is $B \otimes_Q A$.  Hence, by
-[Avr98, Proposition 1.3.2] over $Q$, the resolutions $\alpha : A \to R = Q/(f)$ and
-$\beta : B \to S$ induce quasi-isomorphisms
-$R \otimes_Q B \leftarrow B\langle y_1, \dots, y_r\rangle \to \bigwedge S^r$.  For
-$B \otimes_Q \alpha$ the complex $B$ consists of projective modules and is a direct summand of a
-complex of free ones.
+$B\langle y_1, \dots, y_r \mid \partial y_j = f_j\rangle$ is $B \otimes_Q A$.  Hence the resolutions
+$\alpha : A \to R = Q/(f)$ and $\beta : B \to S$ induce quasi-isomorphisms $R \otimes_Q B \leftarrow
+B\langle y_1, \dots, y_r\rangle \to \bigwedge S^r$, since tensoring over $Q$ with a bounded below
+complex of projective modules preserves quasi-isomorphisms ([Avr98, Proposition 1.3.2]).
 
 ## Main definitions
 

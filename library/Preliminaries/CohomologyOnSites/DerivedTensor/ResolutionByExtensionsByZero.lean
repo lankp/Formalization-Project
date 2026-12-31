@@ -41,20 +41,19 @@ import Mathlib.CategoryTheory.Limits.Shapes.CombinedProducts
 /-!
 # Resolutions by sums of extensions by zero on a ringed site
 
-Let `(C, O)` be a ringed site and `G` a cochain complex of `O`-modules. Stacks 077J produces a
-compatible system of resolutions of the upper truncations of `G`: an inverse-free ladder of
-bounded above complexes `Q_n ⟶ τ_{≤ n+1} G`, each a termwise-epimorphic quasi-isomorphism, whose
-terms and whose successive cokernels are direct sums of extensions by zero `j_{U!} O_U` of the
-structure sheaves of the slice sites, and whose colimit is quasi-isomorphic to `G`.
+Let `(C, O)` be a ringed site and `G` a cochain complex of `O`-modules. There is a compatible system
+of resolutions of the upper truncations of `G`: a sequence of bounded above complexes
+`Q_n ⟶ τ_{≤ n+1} G`, each a termwise-epimorphic quasi-isomorphism, whose terms and whose successive
+cokernels are direct sums of extensions by zero `j_{U!} O_U` of the structure sheaves of the slice
+sites, and whose colimit is quasi-isomorphic to `G`.
 
-The one piece of input beyond the general machinery is that the modules `j_{U!} O_U` *generate*:
-every sheaf of `O`-modules is a quotient of a direct sum of them. That is
-`exists_epi_from_sum_extensionByZero` below, and it is short, because Stacks 0G1V, in the form
-`DCAG.Sites.ExtensionByZero.extensionByZeroUnitHomEquiv`, identifies `Hom_O(j_{U!} O_U, M)`
-with `M(U)`. Index a direct sum by all pairs `(V, x)` with `x ∈ M(V)`; the component at `(V, x)`
-is the morphism corresponding to `x`, and the resulting map is an epimorphism because a morphism
-of sheaves of modules is determined by its effect on sections over every object, and every
-section occurs as an index.
+The modules `j_{U!} O_U` *generate*: every sheaf of `O`-modules is a quotient of a direct sum of
+them (`exists_epi_from_sum_extensionByZero`). By
+`DCAG.Sites.ExtensionByZero.extensionByZeroUnitHomEquiv`, `Hom_O(j_{U!} O_U, M)` is `M(U)`. Index a
+direct sum by all pairs `(V, x)` with `x ∈ M(V)`; the component at `(V, x)` is the morphism
+corresponding to `x`, and the resulting map is an epimorphism because a morphism of sheaves of
+modules is determined by its effect on sections over every object, and every section occurs as an
+index.
 
 Given that, the ladder is produced by `CochainComplex.exists_sequence_quasiIso_truncLE` applied
 to the class of direct sums of extensions by zero, which is checked to contain zero and to be
@@ -73,27 +72,15 @@ sheaves of modules are exact.
 ## Main results
 
 * `DCAG.SheafOfModules.exists_epi_from_sum_extensionByZero`: every sheaf of modules is a
-  quotient of a direct sum of extensions by zero of the structure sheaves of slices. This is
-  Stacks 03EW (3); it is proved here from Stacks 0G1V rather than cited, see the implementation
-  notes.
+  quotient of a direct sum of extensions by zero of the structure sheaves of slices.
 * `DCAG.SheafOfModules.exists_resolutionByDirectSumsExtensionsByZero`: the ladder exists for
   every complex.
 
 ## Implementation notes
 
-The first natural-number index corresponds to degree bound one in the source, so that
 `system.obj n` resolves `τ_{≤ n+1} G`. The transition between truncations is characterized by
 its composition with the canonical map to the original complex, and the colimit comparison by
 its composition with each colimit injection; quotients are expressed as epimorphisms.
-
-`exists_epi_from_sum_extensionByZero` is Stacks 03EW part (3) at the ringed-site spelling
-`SheafOfModules.pullback (𝟙 (O.over U))` applied to `SheafOfModules.unit`, which is the object
-the rest of this file is about. Its content is the adjunction bijection of Stacks 0G1V together
-with the choice of index set and the check that a map hit on all sections is epi.
-
-The source's proof is one induction. Here the generation lemma is applied directly rather than
-through a comparison of two spellings of `j_{U!} O_U`; with that comparison in place the
-construction did not elaborate within the default heartbeat budget.
 
 ## References
 
@@ -113,9 +100,9 @@ namespace DCAG.SheafOfModules
 
 variable (X : AlgebraicGeometry.RingedSite.{u, u, u})
 
-/-- **Stacks 03EW (3)**, in the form this file needs: every sheaf of modules on a ringed site
-receives an epimorphism from a direct sum of extensions by zero of the structure sheaves of the
-slices. -/
+/-- **Extensions by zero of structure sheaves generate** ([Stacks, Tag 03EW], (3)): every sheaf of
+modules on a ringed site receives an epimorphism from a direct sum of extensions by zero of the
+structure sheaves of the slices. -/
 theorem exists_epi_from_sum_extensionByZero
     (M : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
     ∃ (ι : Type u) (U : ι → X.C)

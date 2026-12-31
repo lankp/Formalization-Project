@@ -15,16 +15,17 @@ public import Preliminaries.Categories.Monoidal.ComparisonMapBaseChange
 /-!
 # The comparison map of the upper shriek functor on opens
 
-For a morphism `f` with compactification `f = f̄ ∘ j`, the map `Lf^* K ⊗ f^! 𝒪_Y ⟶ f^! K` of
-[Stacks, Tag 0B6T] is up to isomorphisms the restriction along `j` of the comparison map `Lf̄^* K ⊗
-f̄^× 𝒪_Y ⟶ f̄^×(K ⊗ 𝒪_Y)` of the monoidal adjunction `Lf̄^* ⊣ Rf̄_*`.  This file compares the
-comparison maps of a proper morphism and of its base change to an open.
+For a morphism `f` with compactification `f = f̄ ∘ j`, the map `Lf^* K ⊗ f^! 𝒪_Y ⟶ f^! K`
+([Stacks, Tag 0B6T]) is up to isomorphisms the restriction along `j` of the comparison map
+`Lf̄^* K ⊗ f̄^× 𝒪_Y ⟶ f̄^×(K ⊗ 𝒪_Y)` of the monoidal adjunction `Lf̄^* ⊣ Rf̄_*`.  This file compares
+the comparison maps of a proper morphism and of its base change to an open.
 
 ## Main results
 
 * `DCAG.Duality.isIso_map_comparisonMap_baseChange_iff`: on an open of the target, the comparison
-  map is that of the base change, for bounded below complexes ([Stacks, Tags 0B6P, 0A9P]).
-* `DCAG.Duality.isIso_upperShriekCompareWithPullback_iff`: the map of [Stacks, Tag 0B6T] is an
+  map is that of the base change, for bounded below complexes ([Stacks, Tag 0B6P],
+  [Stacks, Tag 0A9P]).
+* `DCAG.Duality.isIso_upperShriekCompareWithPullback_iff`: the map `Lf^* K ⊗ f^! 𝒪_Y ⟶ f^! K` is an
   isomorphism if and only if the restriction of the comparison map is.
 
 ## References

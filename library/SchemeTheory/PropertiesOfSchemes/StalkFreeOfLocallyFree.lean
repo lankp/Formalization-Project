@@ -32,11 +32,8 @@ theorem free_stalk_of_isLocallyFreeData (M : X.Modules)
     Module.Free (ToType (X.presheaf.stalk x)) (ToType (TopCat.Presheaf.stalk M.val.presheaf x)) :=
   (nonempty_stalkBasis_of_isLocallyFreeData M q i hx).elim Module.Free.of_basis
 
-/-- **The stalk of a locally free sheaf of modules on a scheme is free** over the local ring at
-that point, with no finiteness hypothesis anywhere. In the numbering of Stacks Tag 05P2 this is
-the stalkwise half of the implication (3) ⟹ (2); it is the statement whose absence
-`library/SchemeTheory/PropertiesOfSchemes/FiniteLocallyFree.lean` records as the obstruction to the
-remaining implications of that tag. -/
+/-- **The stalk of a locally free sheaf of modules on a scheme is free** over the local ring at that
+point, with no finiteness hypothesis. -/
 theorem free_stalk_of_isLocallyFree (M : X.Modules)
     [hM : SheafOfModules.IsLocallyFree (R := X.ringCatSheaf) M] (x : X) :
     Module.Free (ToType (X.presheaf.stalk x))

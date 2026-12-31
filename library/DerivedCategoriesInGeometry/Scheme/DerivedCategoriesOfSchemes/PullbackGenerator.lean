@@ -22,17 +22,12 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # Detecting zero objects by `Rf_*`, and the pullback of a generator
 
-Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of quasi-compact schemes and let
-`E` be a weak generator of `D_QCoh(𝒪_Y)`. [Stacks, Tag 0BQT] records that the following are
-equivalent:
+Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of quasi-compact schemes and let `E`
+be a weak generator of `D_QCoh(𝒪_Y)`. The following are equivalent ([Stacks, Tag 0BQT]):
 
 1. an object `K` of `D_QCoh(𝒪_X)` is zero as soon as `Rf_*K` is zero;
 2. `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` reflects isomorphisms;
 3. `Lf^*E` is a weak generator of `D_QCoh(𝒪_X)`.
-
-The source phrases the remark with the generator `E` given, citing [Stacks, Tag 09IS] for its
-existence; the generator is therefore a hypothesis of the statement here as well, and it is the
-only hypothesis beyond quasi-compactness and quasi-separatedness.
 
 (1) ⇔ (2) is formal from exactness of `Rf_*`: a map `α` of `D_QCoh(𝒪_X)` is invertible exactly
 when the third vertex of a distinguished triangle on it is zero, and `Rf_*` carries that triangle
@@ -56,35 +51,28 @@ All in the namespace `DCAG.Duality.DerivedPushforward`.
 * `rightOrthogonal_shiftClosure_singleton_quasiCoherentDerivedPullback_iff` — the adjunction
   step: `K` admits only the zero map from every shift of `Lf^*E` exactly when `Rf_*K` admits only
   the zero map from every shift of `E`.
-* `tfae_isZero_quasiCoherentDerivedPushforward` — **[Stacks, Tag 0BQT]**, the three equivalent
-  conditions.
+* `tfae_isZero_quasiCoherentDerivedPushforward` — the three equivalent conditions.
 
 ## Implementation notes
 
-*Where the rest of the remark lives.* The clause that the three conditions hold when `f` is
-affine, when `f` is an open immersion and when `f` is a composition of such is
+*Morphisms with these conditions.* The statement that the three conditions hold when `f` is affine,
+when `f` is an open immersion and when `f` is a composition of such is
 `DCAG.Duality.DerivedPushforward.conditions_of_multiplicativeClosure` of
 `library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/GeneratorClauses.lean`, which
-rests on
-condition (1) in the two generating cases — the two files
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/AffineConservative.lean` and
-`Scheme/DerivedCategoriesOfSchemes/OpenImmersionConservative.lean`. The
-consequence the source draws for a quasi-affine scheme `X`, that `𝒪_X` generates `D_QCoh(𝒪_X)`,
-is `isWeakTriangulatedGenerator_derivedStructureSheaf_of_isQuasiAffine` of
-`StacksFrontier/AlgebraicGeometry/Duality/DerivedPushforward/QuasiAffineGenerator.lean`.
+rests on condition (1) for affine morphisms (`AffineConservative.lean`) and for open immersions
+(`OpenImmersionConservative.lean`).
 
 *The model of the derived categories* is the locally small one, as in
 `library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/Exactness.lean` and
 `Scheme/DerivedCategoriesOfSchemes/Duality/TwistedInverseImage/QuasiCoherentPullback.lean`, because
 that is the only model at which the quasi-coherent inputs — the restricted adjunction and the
-exactness of the restricted `Rf_*` — are available. Part (1) of [Stacks, Tag 08D5] is therefore
-taken in the form `DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs`, which is
-stated at that model and asks in addition that the target be quasi-compact; that is no extra
-assumption, the source's `Y` being quasi-compact and quasi-separated. The standard-model
+exactness of the restricted `Rf_*` — are available. That `Rf_*` preserves quasi-coherent cohomology
+([Stacks, Tag 08D5] (1)) is therefore taken in the form
+`DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs`, which is stated at that model
+and asks in addition that the target be quasi-compact; `Y` is quasi-compact here. The standard-model
 `qcqsQuasiCoherentDerivedPushforward` of
 `library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/QuasiCoherentDirectSums.lean`
-cannot be
-used: `HasDerivedCategory` is data, and `Lf^*` exists only at the locally small model.
+cannot be used: `HasDerivedCategory` is data, and `Lf^*` exists only at the locally small model.
 
 *Compatibility of the restricted `Lf^*` with the shift* is `DCAG.Duality`'s
 `commShiftQuasiCoherentDerivedPullback`, which is a definition and not an instance; it is
@@ -122,13 +110,12 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 /-! ### `Rf_*` and the adjunction `Lf^* ⊣ Rf_*` on `D_QCoh`, with both hypotheses discharged -/
 
-/-- **The adjunction `Lf^* ⊣ Rf_*` on the quasi-coherent derived categories** of a quasi-compact
-and quasi-separated morphism of schemes with quasi-compact target. This is
-`DCAG.Duality.quasiCoherentDerivedAdjunction` with its two hypotheses discharged: that `Lf^*`
-preserves quasi-coherence of cohomology is [Stacks, Tag 08DW] part (1),
-`DCAG.Duality.isQuasicoherent_homology_derivedPullback'`, and that `Rf_*` does is
-[Stacks, Tag 08D5] part (1),
-`DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs`. -/
+/-- **The adjunction `Lf^* ⊣ Rf_*` on the quasi-coherent derived categories** of a quasi-compact and
+quasi-separated morphism of schemes with quasi-compact target. This is
+`DCAG.Duality.quasiCoherentDerivedAdjunction` with its two hypotheses discharged: `Lf^*` preserves
+quasi-coherence of cohomology by `DCAG.Duality.isQuasicoherent_homology_derivedPullback'` ([Stacks,
+Tag 08DW] (1)), and `Rf_*` does by
+`DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs` ([Stacks, Tag 08D5] (1)). -/
 abbrev quasiCoherentDerivedAdjunctionQcqs :
     DCAG.Duality.quasiCoherentDerivedPullback' f ⊣ qcqsRestrictedDerivedPushforward f :=
   DCAG.Duality.quasiCoherentDerivedAdjunction f
@@ -178,10 +165,10 @@ theorem rightOrthogonal_shiftClosure_singleton_quasiCoherentDerivedPullback_iff
 
 /-! ### The remark -/
 
-/-- **[Stacks, Tag 0BQT].** Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of
-schemes with `Y` quasi-compact, and let `E` be a weak generator of `D_QCoh(𝒪_Y)` — the object
-[Stacks, Tag 09IS] provides, and the one hypothesis the source's remark carries. Then the
-following are equivalent:
+/-- **Pullback of a generator and conservativity of the direct image** ([Stacks, Tag 0BQT]). Let
+`f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of schemes with `Y` quasi-compact, and
+let `E` be a weak generator of `D_QCoh(𝒪_Y)`; there is one if `Y` is also quasi-separated ([Stacks,
+Tag 09IS]). Then the following are equivalent:
 
 1. every object `K` of `D_QCoh(𝒪_X)` with `Rf_*K` zero is itself zero;
 2. `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` reflects isomorphisms;

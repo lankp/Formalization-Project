@@ -237,9 +237,9 @@ private lemma exists_notMem_and_comp_eq_of_algHom {R X A S' : Type*} [CommRing R
   exact ⟨ψ g'', fun h ↦ hg'' (Ideal.mem_comap.mpr h),
     exists_comp_eq_of_algHom ψ rfl _ φ₀ hφ₀⟩
 
-/-- Stacks 00UE together with quasi-compactness of `Spec(S)`: for `R → S` étale there is a finite
-set `t` of elements of `S`, each with `R → S_g` standard étale, whose basic opens cover
-`Spec(S)`. -/
+/-- For `R → S` étale there is a finite set `t` of elements of `S`, each with `R → S_g` standard
+étale, whose basic opens cover `Spec(S)`: an étale algebra is standard étale near each prime
+(Mathlib's `Algebra.IsEtaleAt.exists_isStandardEtale`), and `Spec(S)` is quasi-compact. -/
 private lemma exists_finset_isStandardEtale {R : Type u} [CommRing R] {S : Type v} [CommRing S]
     [Algebra R S] [Algebra.Etale R S] :
     ∃ t : Finset S, (∀ g ∈ t, Algebra.IsStandardEtale R (Localization.Away g)) ∧

@@ -17,18 +17,24 @@ public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
 public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
 
 /-!
-# The structure sheaf of an algebraic space is a perfect object
+# Sheafification on the slices of the small étale site of an algebraic space
 
 Let `F` be an algebraic space over a scheme `S`. Its small étale ringed site
 `AlgebraicGeometry.Space.smallEtaleRingedSite` is an `AlgebraicGeometry.RingedSite.{u + 1, u, u}`:
-the objects of the site live one universe above the sections of the structure sheaf. The structure
-sheaf placed in degree zero is a perfect object of `D(𝒪_F)` in the sense of Stacks 08G5.
+the objects of the site live one universe above the sections of the structure sheaf. The derived
+category of modules and the notion of a perfect object, an object that is locally isomorphic to a
+strictly perfect complex ([Stacks, Tag 08G5]), need that presheaves of abelian groups sheafify on
+every slice of the site; this file provides the instance.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat`: presheaves of
   abelian groups with sections in the universe of the schemes sheafify on every slice of the small
   étale ringed site of `F`.
+
+## References
+
+* [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 -/
 
 @[expose] public noncomputable section

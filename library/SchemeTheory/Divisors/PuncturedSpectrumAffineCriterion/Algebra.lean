@@ -14,9 +14,10 @@ public import SchemeTheory.Divisors.PuncturedSpectrumAffineCriterion.Artinian
 /-!
 # The algebraic heart of the affineness criterion for a punctured spectrum
 
-This file isolates the ring-theoretic content of the hard implication of Stacks Tag 0BCR.  Let
-`A` be a Noetherian local ring with maximal ideal `𝔪` and let `B` be an `A`-algebra which behaves
-like the ring of functions on the punctured spectrum of `A`:
+This is the algebraic part of the theorem that a Noetherian local ring with affine punctured
+spectrum has dimension at most one ([Stacks, Tag 0BCR]). Let `A` be a Noetherian local ring with
+maximal ideal `𝔪` and let `B` be an `A`-algebra which behaves like the ring of functions on the
+punctured spectrum of `A`:
 
 * `𝔪 B = B`;
 * for every `g ∈ 𝔪`, every element of `B` is carried into the image of `A` by a power of `g`
@@ -27,13 +28,12 @@ If moreover some `f ∈ 𝔪` acts injectively on `B`, then `f` generates the un
 Geometrically: the vanishing locus of `f` on the punctured spectrum is empty, so `f` cuts out
 exactly the closed point and `dim A ≤ 1` by Krull's principal ideal theorem.
 
-The proof is the argument of the Stacks Project.  Writing `Q = B ⧸ A`, the submodule
-`Sₙ = {b | fⁿ b ∈ A}` embeds in `A` by `b ↦ fⁿ b`, so each `Q[fⁿ]` is a finitely generated
-`A`-module; the torsion hypothesis makes `Q[f]` supported at the closed point, hence Artinian.
-Therefore `Q = Q[f^{n₀}] + fQ` for some `n₀`, so `B ⧸ fB` is a finite `A`-module and
-`Spec (B ⧸ fB) → Spec A` has closed image.  That image avoids the closed point because
-`𝔪 B = B`, while a nonempty closed subset of the spectrum of a local ring contains the closed
-point.  So `B ⧸ fB` is the zero ring.
+For the proof write `Q = B ⧸ A`; the submodule `Sₙ = {b | fⁿ b ∈ A}` embeds in `A` by `b ↦ fⁿ b`, so
+each `Q[fⁿ]` is a finitely generated `A`-module; the torsion hypothesis makes `Q[f]` supported at
+the closed point, hence Artinian. Therefore `Q = Q[f^{n₀}] + fQ` for some `n₀`, so `B ⧸ fB` is a
+finite `A`-module and `Spec (B ⧸ fB) → Spec A` has closed image. That image avoids the closed point
+because `𝔪 B = B`, while a nonempty closed subset of the spectrum of a local ring contains the
+closed point. So `B ⧸ fB` is the zero ring.
 
 ## Main results
 

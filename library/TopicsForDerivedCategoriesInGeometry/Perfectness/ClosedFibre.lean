@@ -181,7 +181,7 @@ theorem perf_pull_fst_of_commonPoint (hf : IsProperHom f)
   -- `C` is perfect over `Z`, hence over the closed point of `Spec R`
   have h₁ := perf_pull_fst_congr f w (perf_pull_fst_comp f z₁ h)
   have h₂ := perf_pull_fst_of_comp f hf z₂ hT₀ hZN hz hz' hC h₁
-  -- by Lemma 4.9 it is perfect over `Spec R`
+  -- a complex with perfect restriction to the closed fibre is perfect over `Spec R`
   have sq := pullback.isPullback_mapOfComp f (representedSpaceMap B S hS i) b
   refine (perf_iff_perf_pull_closedFibre e e₀ i hi sq (BaseChange.isProperHom_snd hf) hCb).2 ?_
   rw [← pullback.mapOfComp_fst f (representedSpaceMap B S hS i) b] at h₂

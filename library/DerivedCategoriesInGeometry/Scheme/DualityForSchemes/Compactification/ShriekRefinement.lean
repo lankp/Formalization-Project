@@ -20,16 +20,15 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInvers
 Let `f : X ⟶ Y` be a morphism of schemes separated and of finite type over a Noetherian scheme `S`,
 and `g : j ⟶ k` an interior-preserving morphism of compactifications of `X` over `Y`, with
 underlying morphism `G : X̄₁ ⟶ X̄₂` of ambient schemes.  With `ā₁`, `ā₂` the twisted inverse images
-of `X̄₁ ⟶ Y` and `X̄₂ ⟶ Y`, the proof of [Stacks, Tag 0AA0] compares the functors `f^!` of `j` and
-`k` by
+of `X̄₁ ⟶ Y` and `X̄₂ ⟶ Y`, the functors `f^!` of `j` and `k` are compared by ([Stacks, Tag 0AA0])
 
 ```
 α_g : j₁^* ∘ ā₁ ≅ j₁^* ∘ G^× ∘ ā₂ ≅ j₂^* ∘ ā₂.
 ```
 
-The first step is `ā₁ ≅ G^× ∘ ā₂` ([Stacks, Tag 0ATX]).  The second is the base change map of
-[Stacks, Tag 0AA6] for the cartesian square of `g`, invertible on bounded below objects by
-[Stacks, Tag 0A9P].
+The first step is `ā₁ ≅ G^× ∘ ā₂` ([Stacks, Tag 0ATX]).  The second is the base change map
+([Stacks, Tag 0AA6]) for the cartesian square of `g`, invertible on bounded below objects
+([Stacks, Tag 0A9P]).
 
 ## Main definitions
 
@@ -72,14 +71,14 @@ def refinementTwisted :
     quasiCoherentDerivedCategory k.space ⥤ quasiCoherentDerivedCategory j.space :=
   noetherianTwistedInverseImage (CompactificationOf.Hom.map g)
 
-/-- **The isomorphism `ā₁ ≅ G^× ∘ ā₂`** of [Stacks, Tag 0ATX] for a morphism of compactifications:
+/-- **The isomorphism `ā₁ ≅ G^× ∘ ā₂`** ([Stacks, Tag 0ATX]) for a morphism of compactifications:
 the structure morphism of the source is `G` followed by that of the target. -/
 def refinementTwistedCompIso :
     compactificationTwisted f j ≅ compactificationTwisted f k ⋙ refinementTwisted f g :=
   eqToIso (congrArg noetherianTwistedInverseImage (CompactificationOf.homMap_comp_toBase g).symm) ≪≫
     noetherianTwistedInverseImageCompIso (CompactificationOf.Hom.map g) k.toBase
 
-/-- **The base change map `j₁^* ∘ G^× ⟶ (𝟙_X)^× ∘ j₂^*`** of [Stacks, Tag 0AA6] for the cartesian
+/-- **The base change map `j₁^* ∘ G^× ⟶ (𝟙_X)^× ∘ j₂^*`** ([Stacks, Tag 0AA6]) for the cartesian
 square of an interior-preserving morphism of compactifications. -/
 def refinementBaseChange (hg : CompactificationOf.PreservesInterior g) :
     refinementTwisted f g ⋙ compactificationRestrict f j ⟶
@@ -87,8 +86,9 @@ def refinementBaseChange (hg : CompactificationOf.PreservesInterior g) :
   openImmersionBaseChangeMap (CompactificationOf.isPullback_of_preservesInterior g hg).flip
 
 /-- **The base change map of an interior-preserving morphism of compactifications is invertible on
-`ā₂(D⁺_QCoh(𝒪_Y))`**: [Stacks, Tag 0A9P], part (2), on objects that are bounded below by
-[Stacks, Tag 0A9I]. -/
+`ā₂(D⁺_QCoh(𝒪_Y))`**: these objects are bounded below
+(`DCAG.Duality.exists_isGE_twistedInverseImage_obj`), and on bounded below objects base change along
+an open immersion is invertible ([Stacks, Tag 0A9P], part (2)). -/
 instance isIso_refinementBaseChangePlus (hg : CompactificationOf.PreservesInterior g) :
     IsIso (Functor.whiskerLeft (compactificationTwistedPlus f k)
       (refinementBaseChange f g hg)) := by

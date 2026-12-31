@@ -90,10 +90,13 @@ theorem isIso_counit_app_of_isIso_Q_map_counit_app (F : A ⥤ Bc) [F.Additive] (
     (NatIso.isIso_map_iff (DerivedCategory.singleFunctorIsoCompQ A 0) _).2 h₂
   exact isIso_of_reflects_iso _ (DerivedCategory.singleFunctor A 0)
 
-/-- Let `L ⊣ R` be a derived adjunction whose unit `u : F ⟶ R` and comparison `cmp : L ⟶ P` satisfy
-the counit identity of [Stacks, Tag 0FPI] for the degreewise adjunction `P ⊣ F`, and let `mp ⊣ w` be
-a second degreewise adjunction with `F = w`.  If `cmp`, the map `φ : F(M)[0] ⟶ R(M[0])` given by `u`
-and the derived counit `L(R(M[0])) ⟶ M[0]` are isomorphisms, so is the counit `mp(w(M)) ⟶ M`. -/
+/-- Let `L ⊣ R` be a derived adjunction, with unit `u : F ⟶ R` of the right derived functor and
+comparison `cmp : L ⟶ P`, whose counit is compatible with that of the degreewise adjunction `P ⊣ F`:
+this is the identity `h0`, proved for the derived adjunction of ringed topoi in
+`DCAG.Cohomology.DerivedPullbackOfToposHom.derivedAdjunction_counit_fac` ([Stacks, Tag 0FPI]).  Let
+`mp ⊣ w` be a second degreewise adjunction with `F = w`.  If `cmp`, the map `φ : F(M)[0] ⟶ R(M[0])`
+given by `u` and the derived counit `L(R(M[0])) ⟶ M[0]` are isomorphisms, so is the counit `mp(w(M))
+⟶ M`. -/
 theorem isIso_counit_app_of_isIso_derivedCounit_app (F w : A ⥤ Bc) [F.Additive] [w.Additive]
     (hF : F = w) (P mp : Bc ⥤ A) (hP : P.Additive) (hmp : mp.Additive) (adjT : P ⊣ F)
     (adjM : mp ⊣ w) (L : DerivedCategory Bc ⥤ DerivedCategory A)

@@ -44,8 +44,9 @@ namespace AlgebraicGeometry
 
 Source statement: "$G$ is a variety."
 
-A connected smooth quasi-compact group scheme over a field is a variety: it is reduced by
-[Stacks, 056T], irreducible by [Stacks, 0B7Q] and separated by [Stacks, 047L]. -/
+A connected smooth quasi-compact group scheme over a field is a variety: it is reduced since it is
+smooth, irreducible by `AlgebraicGeometry.irreducibleSpace_of_connectedSpace` and separated by
+`AlgebraicGeometry.isSeparated_of_groupScheme_over_field`. -/
 @[paper Lan26n "not:group" "(the group)"]
 theorem isVariety_of_smooth_of_grpObj {k : Type u} [Field k] (G : Over (Spec (.of k))) [GrpObj G]
     [Smooth G.hom] [QuasiCompact G.hom] [ConnectedSpace G.left] : IsVariety k G.hom := by

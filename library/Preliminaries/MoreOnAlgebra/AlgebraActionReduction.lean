@@ -26,8 +26,9 @@ with the base change along `R → R'` ([stacks 0661]).
 
 ## Main definitions
 
-* `Dualizing.restrictionBaseChangeIsoGeneral` — the comparison of Stacks 0661 before it is
-  whiskered by `RHom_R(A, -)`; `Dualizing.restrictionBaseChangeIso` is its whiskering.
+* `Dualizing.restrictionBaseChangeIsoGeneral` — the isomorphism between base change followed by
+  restriction and restriction followed by base change; `Dualizing.restrictionBaseChangeIso` is its
+  composite with `RHom_R(A, -)`.
 * `Dualizing.algebraActionSource` — the common source of the two actions, as a functor of the
   object of `D(A)`.
 
@@ -79,7 +80,9 @@ variable {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [
   (isLeftDerivedA : baseChangeA.IsLeftDerivedFunctor comparisonA
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} A) (ComplexShape.up ℤ)))
 
-/-- The comparison of Stacks 0661 before whiskering. -/
+/-- Let `A` and `R'` be Tor-independent over `R`. The base change along `A → A ⊗_R R'` followed by
+the restriction to `R'` is the restriction to `R` followed by the base change along `R → R'`, on
+derived categories ([Stacks, Tag 0661]). -/
 noncomputable def restrictionBaseChangeIsoGeneral :
     baseChangeA ⋙
         (ModuleCat.restrictScalars

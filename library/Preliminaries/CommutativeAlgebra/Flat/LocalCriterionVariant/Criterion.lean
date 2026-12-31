@@ -248,9 +248,8 @@ private theorem lTensor_injective_of_exact_of_flat_quotient {A X Y P W : Type*} 
   exact e'.injective.comp (LinearMap.lTensor_injective_of_exact_of_flat
     (p.extendScalarsOfSurjective hs) hp u' hu hup W)
 
-/-- The flatness step of Stacks 00MM: let `π : F → M` be surjective with kernel `Z` and let `M/IM`
-be flat over `A/I`. For an `A/I`-module `W`, the kernel of `W ⊗ Z → W ⊗ F` is the image of
-`W ⊗ (Z ∩ IF)`. -/
+/-- Let `π : F → M` be surjective with kernel `Z` and let `M/IM` be flat over `A/I`. For an
+`A/I`-module `W`, the kernel of `W ⊗ Z → W ⊗ F` is the image of `W ⊗ (Z ∩ IF)`. -/
 private theorem ker_lTensor_le_range_of_flat_quotient {A W F M : Type*} [CommRing A] (I : Ideal A)
     [AddCommGroup W] [Module A W] [Module (A ⧸ I) W] [IsScalarTower A (A ⧸ I) W]
     [AddCommGroup F] [Module A F] [AddCommGroup M] [Module A M] (π : F →ₗ[A] M)

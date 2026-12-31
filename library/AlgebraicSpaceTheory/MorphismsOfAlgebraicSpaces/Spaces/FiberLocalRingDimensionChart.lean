@@ -17,8 +17,8 @@ public import SchemeTheory.Descent.Germs.FiberLocalRingDimension
 # The local ring of the fibre at a point of a chart
 
 The Krull dimension of the local ring of the fibre, at a point of a morphism of schemes, depends
-only on the germ of the morphism. So the first of the three invariants of a morphism of algebraic
-spaces at a point, defined by all pairs of étale charts, is read off one pair.
+only on the germ of the morphism. So the dimension of the local ring of the fibre of a morphism of
+algebraic spaces at a point, defined by all pairs of étale charts, is read off one pair.
 
 ## References
 

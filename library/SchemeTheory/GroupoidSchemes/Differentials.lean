@@ -130,10 +130,10 @@ lemma unitSection_fst : unitSection f ≫ pullback.fst f f = f ≫ identity f :=
   change (lift (toUnit (Over.mk f) ≫ η[Over.mk f]) (𝟙 (Over.mk f)) ≫ fst _ _).left = _
   simp [identity]
 
-/-- The shearing comparison on relative differentials, `m^*Ω_{G/S} ≅ pr₀^*Ω_{G/S}`.  Both
-sides are identified with `Ω_{(G ×_S G)/G}` by the base change isomorphism of
-[Stacks, Tag 01V0], applied to the cartesian square of `isPullback_mul` and to the standard
-pullback square. -/
+/-- The shearing comparison on relative differentials, `m^*Ω_{G/S} ≅ pr₀^*Ω_{G/S}`. Both sides are
+identified with `Ω_{(G ×_S G)/G}` by the base change isomorphism
+`AlgebraicGeometry.Scheme.Hom.isIso_relativeDifferentialsMap_of_isPullback`, applied to the
+cartesian square of `isPullback_mul` and to the standard pullback square. -/
 noncomputable def shearDifferentialsIso :
     (Scheme.Modules.pullback (mul f)).obj (relativeDifferentials f) ≅
       (Scheme.Modules.pullback (pullback.fst f f)).obj (relativeDifferentials f) :=

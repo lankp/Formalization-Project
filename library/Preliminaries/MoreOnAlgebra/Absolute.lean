@@ -13,13 +13,15 @@ public import Preliminaries.MoreOnAlgebra.RingTheory.PseudoCoherentMap.Defs
 /-!
 # Relative pseudo-coherence over a pseudo-coherent ring map
 
-Over a pseudo-coherent ring map `R → A`, the relative notions of Stacks 065I collapse onto the
-absolute ones of Stacks 064Q: an object of `D(A)` is `m`-pseudo-coherent relative to `R` exactly
-when it is `m`-pseudo-coherent, and relatively pseudo-coherent exactly when pseudo-coherent.
+An object of `D(A)` is *`m`-pseudo-coherent relative to `R`* if it is `m`-pseudo-coherent over every
+polynomial ring `R[x₁, …, x_n]` that surjects onto `A`
+(`PseudoCoherence.IsRelativelyPseudoCoherentFrom`). If `R → A` is a pseudo-coherent ring map, this
+holds exactly when the object is `m`-pseudo-coherent over `A`
+(`DCAG.PseudoCoherence.IsPseudoCoherentFrom`), and the same for pseudo-coherence.
 
 ## Main results
 
-* `PseudoCoherence.relativelyPseudoCoherent_iff_pseudoCoherent` (Stacks 0DHQ).
+* `PseudoCoherence.relativelyPseudoCoherent_iff_pseudoCoherent`: the two equivalences.
 
 ## References
 

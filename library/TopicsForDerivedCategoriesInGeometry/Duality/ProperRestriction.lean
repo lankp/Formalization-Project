@@ -18,13 +18,13 @@ public import TopicsForDerivedCategoriesInGeometry.Reflexivity.Basic
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineChartwiseBaseChangeSheafHomPseudoCoherent
 
 /-!
-# Stacks 0A9P (2) for algebraic spaces: `g^×` commutes with restriction to opens on `D^+_qc`
+# For proper `g`, the functor `g^×` commutes with restriction to opens on `D^+_qc`
 
 Let `W = X ×_Z Y` be a cartesian square with `g : X ⟶ Z` proper between Noetherian algebraic spaces
-and `v : Y ⟶ Z` a quasi-compact open immersion. The base change map `Lu^*g^×E ⟶ f^×Lv^*E` of
-Stacks 0E5D is an isomorphism for `E ∈ D^+_qc(Z)`: GL26 Lemma 2.23 (`lem:neeman188`), second part,
-case (2), for an open immersion, which is the open-immersion case of [Nee23, Lemma 5.20 (ii)] and
-Stacks 0A9N, 0A9P on the small étale site. For unbounded `E` the map need not be invertible unless
+and `v : Y ⟶ Z` a quasi-compact open immersion. The base change map `Lu^*g^×E ⟶ f^×Lv^*E`
+is an isomorphism for `E ∈ D^+_qc(Z)` (GL26 Lemma 2.23, `lem:neeman188`, second part,
+case (2), for an open immersion; [Nee23, Lemma 5.20 (ii)]; for schemes [Stacks, Tag 0A9P]).
+For unbounded `E` the map need not be invertible unless
 `f` has finite tor-dimension ([Nee23, Remark 5.21]).
 
 The proofs use AxiomMath's `exists_roof_of_locallySmall`.
@@ -57,9 +57,9 @@ The proofs use AxiomMath's `exists_roof_of_locallySmall`.
 * `exists_distinguished_unit`: The unit `E ⟶ Rv_*Lv^*E` has a fibre in `D_qc(Z)` that vanishes on
   `Y` and is bounded below when `E` is.
 * `isIso_upperTimesBaseChange_app_of_isZero`: The base change map at `E` is invertible once
-  `Lu^*g^×` kills the fibre of the unit (the reduction of Stacks 0A9N).
-* `isIso_upperTimesBaseChange_app_of_isOpenImmersion`: Stacks 0A9P (2) for algebraic spaces (GL26
-  `lem:neeman188`, second part, case (2), for an open immersion).
+  `Lu^*g^×` kills the fibre of the unit `E ⟶ Rv_*Lv^*E`.
+* `isIso_upperTimesBaseChange_app_of_isOpenImmersion`: the base change map is an isomorphism for
+  `E ∈ D^+_qc(Z)`.
 
 ## References
 
@@ -216,7 +216,7 @@ abbrev upperTimesQAdj (g : X ⟶ Z) (hg : IsQcqsHom g) :
 
 variable (v) in
 /-- `Annihilates v P E`: every map `α : P ⟶ E` is killed by `I ⊗^L P ⟶ 𝒪_Z ⊗^L P ≅ P` for some
-perfect `s : I ⟶ 𝒪_Z` with `Lv^*s` invertible (the conclusion of Stacks 0A9C). -/
+perfect `s : I ⟶ 𝒪_Z` with `Lv^*s` invertible (`exists_annihilator` gives such an `s`). -/
 def Annihilates (P E : D B S hS Z) : Prop :=
   ∀ α : P ⟶ E, ∃ (I : D B S hS Z) (s : I ⟶ structureObj Z), AlgebraicSpace.Perf Z I ∧
     IsIso ((pull v).map s) ∧ ((tensor Z).map s).app P ≫ (tensorLeftUnitor Z).hom.app P ≫ α = 0
@@ -242,11 +242,12 @@ private theorem Annihilates.exists_tensor_map_comp_eq_zero {P E : D B S hS Z}
   exact hz
 
 /-- **A map out of `c` into `g^×Q` is killed on a neighbourhood, given an annihilator on the
-base** (the formal half of the proof of Stacks 0A9P for algebraic spaces): in a cartesian square
-`W = X ×_Z Y` with `Lv^*` and `g` as in Stacks 0E55, let `β : c ⟶ g^×Q`.  If every map
+base**: in a cartesian square
+`W = X ×_Z Y` with `g` a quasi-compact and quasi-separated morphism from a quasi-compact
+quasi-separated space to a quasi-separated one, let `β : c ⟶ g^×Q`.  If every map
 `Rg_*c ⟶ Q` is killed by `I ⊗^L Rg_*c ⟶ 𝒪_Z ⊗^L Rg_*c ≅ Rg_*c` for some perfect `s : I ⟶ 𝒪_Z`
 with `Lv^*s` invertible, then `β` is killed by some `φ : M ⟶ c` with `Lu^*φ` invertible: the
-projection formula (Stacks 08IN, AxiomMath's
+projection formula (AxiomMath's
 `isIso_quasicoherentPullbackComparisonData_projectionFormulaMap`) moves the vanishing up to
 `Lg^*I ⊗^L c ⟶ c ⟶ g^×Q`, and `Lg^*I ⊗^L c ⟶ c` is invertible on `W`. -/
 theorem exists_comp_eq_zero_upperTimes_of_annihilator (sq : IsPullback u f g v)
@@ -285,12 +286,13 @@ theorem exists_comp_eq_zero_upperTimes_of_annihilator (sq : IsPullback u f g v)
   refine (ObjectProperty.isIso_hom_iff _).1 ?_
   exact isIso_pull_tensor_pull_map_comp sq.w s hsv θa
 
-/-- **A map out of `c` into `g^×Q` is killed on a neighbourhood** (the core of the proof of
-Stacks 0A9P for algebraic spaces): in a cartesian square `W = X ×_Z Y` with `v : Y ⟶ Z` a
-quasi-compact open immersion, `g` satisfying the hypotheses of Stacks 0E55 and `Z` quasi-compact,
+/-- **A map out of `c` into `g^×Q` is killed on a neighbourhood** (the core of the proof that `g^×`
+commutes with restriction to opens): in a cartesian square `W = X ×_Z Y` with `v : Y ⟶ Z` a
+quasi-compact open immersion, `g` a quasi-compact and quasi-separated morphism from a quasi-compact
+quasi-separated space to a quasi-separated one and `Z` quasi-compact,
 let `Q ∈ D^+_qc(Z)` vanish on `Y` and let `c ∈ D_qc(X)` have `Rg_*c` pseudo-coherent.  Every
-`β : c ⟶ g^×Q` is killed by some `φ : M ⟶ c` with `Lu^*φ` invertible: the annihilator is
-Stacks 0A9C (`exists_annihilator`). -/
+`β : c ⟶ g^×Q` is killed by some `φ : M ⟶ c` with `Lu^*φ` invertible: `exists_annihilator` gives
+the annihilator on the base. -/
 theorem exists_comp_eq_zero_upperTimes (sq : IsPullback u f g v) (hg : IsQcqsHom g)
     (hv : IsOpenImmersion B S hS v.hom) (hvqc : IsQuasiCompact B S hS v.hom)
     (hZqc : IsQuasiCompactSpace B S hS Z.1)

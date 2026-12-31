@@ -12,45 +12,23 @@ public import Preliminaries.CohomologyOnSites.DerivedTensor.ToOrdinaryTensor
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Assembling the derived tensor product from its comparison data
+# The derived tensor product from its comparison map
 
-This file fills every field of `DCAG.SheafOfModules.DerivedTensorProduct` except the shift
-coherence, the two exactness fields and the commutation of the canonical map with the shifts,
-which are taken as hypotheses here and supplied elsewhere.
+A derived tensor product on a ringed site (`DCAG.SheafOfModules.DerivedTensorProduct`) consists of a
+bifunctor on the derived category, exact in each variable and compatible with the shifts, and of a
+natural map `K ⊗^L L ⟶ Tot(K ⊗ L)` that is an isomorphism if one of the two complexes is K-flat.
+This file builds it from `DCAG.SheafOfModules.derivedTensorBifunctor` and
+`DCAG.SheafOfModules.toTensor`. The exactness and the compatibility with the shifts are hypotheses
+here; `DCAG.SheafOfModules.canonicalDerivedTensorProduct` supplies them.
 
-All three comparison isomorphisms of the structure — the two-sided one and the two one-sided
-ones — are the *same* morphism `DCAG.SheafOfModules.toTensor`, promoted to an isomorphism by
-whichever K-flatness hypothesis is available. Consequently the four equations relating them
-(`comparisonRight_eq_comparison`, `comparisonLeft_eq_comparison`,
-`toTensor_eq_comparisonRight`, `toTensor_eq_comparisonLeft`) hold by definition, and the three
-naturality statements are all the single naturality of `toTensor`. That is the point of
-`DCAG.SheafOfModules.toTensor_comp_of_kFlat`: the canonical map is pinned down by its
-behaviour on an arbitrary map out of a K-flat complex, not by a choice.
+The comparison isomorphisms of the structure, for a K-flat complex on the left, on the right or on
+both sides, are all the map `DCAG.SheafOfModules.toTensor`.
 
 ## Main definitions
 
 * `DCAG.SheafOfModules.toTensorCurried`: the canonical map `DCAG.SheafOfModules.toTensor` as
   a natural transformation of curried bifunctors on complexes.
 * `DCAG.SheafOfModules.derivedTensorProductOfExact`: the assembled datum.
-
-## Implementation notes
-
-`CategoryTheory.IsIso` is a `Prop`, so the two isomorphism structures obtained from the two
-different K-flatness hypotheses are the same term by proof irrelevance; that is why
-`comparisonLeft_eq_comparison` is `rfl`.
-
-The naturality fields of the structure spell the induced map of total tensor complexes as
-`HomologicalComplex.mapBifunctorMap f g`, whereas `toTensor_naturality` spells it as the
-composite of the two one-variable images; the generic
-`HomologicalComplex.mapBifunctorMap_eq_map₂_comp` converts between them.
-
-Those fields are proved by a tactic acting on the structure's own already-elaborated field
-type, never through an intermediate lemma restating it. That is deliberate: a statement which
-mixes the two spellings of a map of total tensor complexes needs the equality of the two
-spellings of its *source and target* as well, and establishing that from scratch unfolds the
-total complex and its direct sums. Working on the structure's own field type, those types are
-already fixed, so only the equality of the two morphisms remains and the generic lemma
-supplies it.
 
 ## References
 
@@ -80,9 +58,8 @@ variable (X : AlgebraicGeometry.RingedSite.{c, u, u})
 
 attribute [local instance] derivedTensorBifunctorLifting
 
-/-- The canonical map `Q K ⊗^L Q L ⟶ Q Tot(K ⊗_O L)` of Stacks 0FPH,
-`DCAG.SheafOfModules.toTensor`, as a natural transformation of curried bifunctors on
-complexes. -/
+/-- The canonical map `Q K ⊗^L Q L ⟶ Q Tot(K ⊗_O L)`, `DCAG.SheafOfModules.toTensor`, as a natural
+transformation of curried bifunctors on complexes ([Stacks, Tag 0FPH]). -/
 def toTensorCurried :
     DerivedCategory.Q ⋙ derivedTensorBifunctor X ⋙
         (Functor.whiskeringLeft _ _ _).obj DerivedCategory.Q ⟶

@@ -79,9 +79,8 @@ universe u
 
 namespace DCAG.Chow
 
--- The standard model of the derived category is the one `DCAG.Chow.EnvelopePresentation` and
--- the derived pullback are stated at; the priority beats the locally small model, which is a
--- global instance.
+-- The derived pullback is stated for the standard model of the derived category; the priority beats
+-- the locally small model, which is a global instance.
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local implicit_reducible] structureSheafRing DCAG.KFlat.modulePullback

@@ -54,9 +54,9 @@ public import SchemeTheory.Schemes.Perfect.BaseChangeStalk
 
 Let `f : Spec A ⟶ Spec R` be the morphism of affine schemes of a ring map `R → A`, let `M^•` be a
 complex of `A`-modules and `E` the associated complex of sheaves on `Spec A`, as a complex of
-`f^{-1}𝒪_{Spec R}`-modules.  By [Stacks, Tag 0DHY], `E` has Tor amplitude in `[a, b]` over
-`f^{-1}𝒪_{Spec R}` if and only if `M^•` has Tor amplitude in `[a, b]` over `R`, and `E` locally has
-finite Tor dimension if and only if `M^•` has finite Tor dimension over `R`.
+`f^{-1}𝒪_{Spec R}`-modules.  Then `E` has Tor amplitude in `[a, b]` over `f^{-1}𝒪_{Spec R}` if and
+only if `M^•` has Tor amplitude in `[a, b]` over `R`, and `E` locally has finite Tor dimension if
+and only if `M^•` has finite Tor dimension over `R` ([Stacks, Tag 0DHY]).
 
 At a prime `q` of `A` the stalk of `f^{-1}𝒪_{Spec R}` is `R_{q ∩ R}` and that of `E` is
 `A_q ⊗_A M^•`, so both sides are conditions on the localisations of `M^•` at the primes of `A`.
@@ -73,9 +73,10 @@ All names are in the namespace `AlgebraicGeometry.AffineRelativeTorAmplitude`.
 
 ## Main results
 
-* `hasTorAmplitude_relativeComplex_iff`: part (1) of [Stacks, Tag 0DHY].
-* `locallyHasFiniteTorDimension_relativeComplex_iff`: part (2) of [Stacks, Tag 0DHY].
-* `hasTorAmplitudeCanonical_derivedModuleFiber_iff`: the two sides of part (1) agree at a prime.
+* `hasTorAmplitude_relativeComplex_iff`: the statement on Tor amplitude.
+* `locallyHasFiniteTorDimension_relativeComplex_iff`: the statement on finite Tor dimension.
+* `hasTorAmplitudeCanonical_derivedModuleFiber_iff`: Tor amplitude of the sheaf and of the module
+  agree at a prime of `A`.
 * `hasTorAmplitude_iff_forall_pointFiber`: Tor amplitude on a ringed space is a condition on the
   derived fibres at its points.
 * `locallyHasFiniteTorDimension_iff_hasFiniteTorDimension`: on a quasi-compact ringed space an
@@ -181,8 +182,8 @@ private def canonicalHomologyIsoOfKFlat
           hP hL) ≪≫
     (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} S) i).app _
 
-/-- Tor amplitude for the canonical derived tensor product, with the data of [Stacks, Tag 0652]
-explicit. -/
+/-- Tor amplitude for the canonical derived tensor product is Tor amplitude for the derived tensor
+product given as an argument, at the canonical one. -/
 private theorem hasTorAmplitudeCanonical_iff_hasTorAmplitude_canonicalDerivedTensorProduct
     (E : DerivedCategory (ModuleCat.{u} S)) (a b : ℤ) :
     HasTorAmplitudeCanonical S E a b ↔
@@ -192,7 +193,8 @@ private theorem hasTorAmplitudeCanonical_iff_hasTorAmplitude_canonicalDerivedTen
     (hasTorAmplitude_iff_hasFlatRepresentative (canonicalTensorComparison S)
       (canonicalTensorIsLeftDerived S) E a b).symm
 
-/-- For a K-flat complex the Tor amplitude of [Stacks, Tag 0652] is that of [Stacks, Tag 0DJF]. -/
+/-- For a K-flat complex Tor amplitude defined by the canonical derived tensor product is that
+defined by projective resolutions. -/
 private theorem hasTorAmplitudeCanonical_Q_obj_iff_of_kFlat
     (P : CochainComplex (ModuleCat.{u} S) ℤ) (hP : P.KFlat) (a b : ℤ) :
     HasTorAmplitudeCanonical S (DerivedCategory.Q.obj P) a b ↔
@@ -202,7 +204,8 @@ private theorem hasTorAmplitudeCanonical_Q_obj_iff_of_kFlat
   rw [Set.mem_Icc, not_and_or, not_le, not_le]
   exact imp_congr_right fun _ ↦ (canonicalHomologyIsoOfKFlat P hP N i).isZero_iff
 
-/-- The Tor amplitude of [Stacks, Tag 0DJF] is invariant under quasi-isomorphisms. -/
+/-- Tor amplitude defined by projective resolutions (`FaithfullyFlat.HasTorAmplitude`) is invariant
+under quasi-isomorphisms. -/
 private theorem faithfullyFlat_hasTorAmplitude_iff_of_quasiIso
     {K L : CochainComplex (ModuleCat.{u} S) ℤ} (f : K ⟶ L) (hf : QuasiIso f) (a b : ℤ) :
     FaithfullyFlat.HasTorAmplitude K a b ↔ FaithfullyFlat.HasTorAmplitude L a b := by
@@ -221,9 +224,9 @@ private theorem hasTorAmplitudeCanonical_iff_of_iso
   ⟨BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso e a b,
     BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso e.symm a b⟩
 
-/-- For a complex of modules over a commutative ring, the Tor amplitude of [Stacks, Tag 0652],
-defined by the canonical derived tensor product, is that of [Stacks, Tag 0DJF], defined by
-projective resolutions. -/
+/-- For a complex of modules over a commutative ring, Tor amplitude defined by the canonical derived
+tensor product ([Stacks, Tag 0652]) is that defined by projective resolutions ([Stacks, Tag 0DJF]).
+-/
 theorem hasTorAmplitudeCanonical_Q_obj_iff
     (K : CochainComplex (ModuleCat.{u} S) ℤ) (a b : ℤ) :
     HasTorAmplitudeCanonical S (DerivedCategory.Q.obj K) a b ↔
@@ -312,8 +315,8 @@ local instance hasDerivedCategorySiteModules :
     HasDerivedCategory.{d} (AlgebraicGeometry.RingedSite.Modules.{u, u, u} X.toRingedSite) :=
   inferInstanceAs (HasDerivedCategory.{d} (OXMod.{u} X))
 
-/-- **The derived tensor product of a ringed space on its site of opens**, with the bifunctor of
-[Stacks, Tag 06YU]. -/
+/-- **The derived tensor product of a ringed space on its site of opens**, with the bifunctor `⊗ᴸ`
+of `D(𝒪_X)` ([Stacks, Tag 06YU]). -/
 def derTensorSite :
     DCAG.SheafOfModules.DerivedTensorProduct.{u, u, u, d} X.toRingedSite where
   tensor := (DCAG.Cohomology.TorAmplitude.derTensor X).tensor
@@ -856,9 +859,10 @@ theorem hasTorAmplitudeCanonical_restrictScalars_ringEquiv_iff
       ((ModuleCat.restrictScalars.{u} e.toRingHom).mapDerivedCategoryFactors.app K) a b
       (BaseChangeTorAmplitude.hasTorAmplitudeCanonical_restrictScalars_ringEquiv e _ a b h)⟩
 
-/-- **The two sides of [Stacks, Tag 0DHY] agree at a prime `q` of `A`**: the derived fibre at `q` of
-the complex of `f^{-1}𝒪_{Spec R}`-modules of `M^•` has Tor amplitude in `[a, b]` if and only if the
-localisation of `M^•` at `q` has Tor amplitude in `[a, b]` over `R_{q ∩ R}`. -/
+/-- **Tor amplitude of the sheaf and of the module agree at a prime `q` of `A`** ([Stacks, Tag
+0DHY]): the derived fibre at `q` of the complex of `f^{-1}𝒪_{Spec R}`-modules of `M^•` has Tor
+amplitude in `[a, b]` if and only if the localisation of `M^•` at `q` has Tor amplitude in `[a, b]`
+over `R_{q ∩ R}`. -/
 theorem hasTorAmplitudeCanonical_derivedModuleFiber_iff (q : PrimeSpectrum A)
     (M : CochainComplex (ModuleCat.{u} A) ℤ) (a b : ℤ) :
     HasTorAmplitudeCanonical

@@ -56,9 +56,10 @@ def HasDualizingModelOn (K : DerivedCategory X.Modules) (U : X.Opens) (hU : IsAf
         (tilde.functor Γ(X, U) ⋙
           Scheme.Modules.restrictFunctor hU.isoSpec.hom).mapDerivedCategory.obj ω)
 
-/-- **Stacks Project, Tag 0A87.** A *dualizing complex* on a locally Noetherian scheme `X` is an
+/-- **Stacks Project, Tag 0A87.**  A *dualizing complex* on a locally Noetherian scheme `X` is an
 object of `D(𝒪_X)` that is on every affine open `U` the complex of sheaves of a dualizing complex
-over `Γ(X, U)`.  By [Stacks, Tag 0A86] the members of one affine open cover suffice. -/
+over `Γ(X, U)`.  The members of one affine open cover suffice, by
+`DCAG.Duality.isDualizingComplex_iff_exists_affineOpenCover`. -/
 @[stacks 0A87]
 abbrev IsDualizingComplex (K : DerivedCategory X.Modules) : Prop :=
   ∀ (U : X.Opens) (hU : IsAffineOpen U), HasDualizingModelOn K U hU

@@ -40,8 +40,6 @@ Two algebras `A` and `B` over a commutative ring `R` are Tor independent if `Tor
 ## Main definitions
 
 * `RingTheory.TorIndependence.TorIndependent`: two algebras are Tor independent.
-* `RingTheory.TorIndependence.derivedBaseChangeComparison`: for a commutative square of rings, the
-  comparison `K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'`.
 
 ## Main results
 

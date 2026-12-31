@@ -34,7 +34,7 @@ public import Preliminaries.SheavesOfModules.Duality.AffineProjectionFormula
 
 Let `ι : C ⥤ D` be fully faithful with right adjoint `R`.  A morphism `g : A ⟶ B` in `D` is an
 isomorphism if `R(g)` and the counits at `A` and `B` are.  For the inclusion of `D_QCoh(𝒪_Y)` in
-`D(𝒪_Y)` this is a step in the proof of [Stacks, Tag 0GEV].
+`D(𝒪_Y)` see [Stacks, Tag 0GEV], in the proof.
 
 ## Main results
 

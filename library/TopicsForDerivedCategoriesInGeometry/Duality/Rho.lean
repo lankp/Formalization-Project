@@ -36,7 +36,7 @@ finite tor-dimension) is `isIso_rho_app_of_hasFiniteTorDimension`
 
 ### The construction
 
-It is that of [Nee23, Construction 9.8] and of Lipman's Notes, §4.8.  For compactifications
+It follows [Nee23, Construction 9.8].  For compactifications
 `f = p₁ ∘ j₁` (`j₁ : Z ⟶ Z'`), `g = p₂ ∘ j₂` (`j₂ : Y ⟶ Y'`) and a compactification
 `p₁ ≫ j₂ = p₃ ∘ j₃` (`j₃ : Z' ⟶ W`, `p₃ : W ⟶ Y'`) of the intermediate morphism (`RhoData`),
 `g ∘ f = (p₂ ∘ p₃) ∘ (j₃ ∘ j₁)` is a compactification (`RhoData.comp`), and `ρ` (`rho`) is the

@@ -15,11 +15,11 @@ public import SchemeTheory.Schemes.SpecInt
 # The trace map of the internal Hom of `D_qc`
 
 [GL26, Remark 2.12]: for a morphism `f : X ⟶ Y` of quasi-compact quasi-separated algebraic spaces,
-`L ∈ D_qc(X)` and `K ∈ D_qc(Y)`, the canonical map
-`Rf_* 𝐑𝓗om(L, f^× K) ⟶ 𝐑𝓗om(Rf_* L, K)` of the internal Homs of `D_qc` is an isomorphism
-(Stacks 0E58).  It is the image under the coherator of the map
-`Rf_* R𝓗om(L, f^× K) ⟶ R𝓗om(Rf_* L, K)` of the internal Homs of `D(𝒪)`, read along the
-identification of the coherators of Stacks 0GG4.
+`L ∈ D_qc(X)` and `K ∈ D_qc(Y)`, the canonical map `Rf_* 𝐑𝓗om(L, f^× K) ⟶ 𝐑𝓗om(Rf_* L, K)` of the
+internal Homs of `D_qc` is an isomorphism (Stacks 0E58).  It is the image under the coherator of the
+map `Rf_* R𝓗om(L, f^× K) ⟶ R𝓗om(Rf_* L, K)` of the internal Homs of `D(𝒪)`, read along the
+isomorphism `Q_Y Rf_* R𝓗om(L, f^×K) ≅ Rf_* Q_X R𝓗om(L, f^×K)` for the right adjoints `Q_X`, `Q_Y` of
+the inclusions of `D_qc` ([Stacks, Tag 0GG4]).
 
 ## Main definitions
 
@@ -62,7 +62,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (adjX : (Dqc X).ι ⊣ QX) (adjY : (Dqc Y).ι ⊣ QY)
 
 /-- `pushforwardQcHomTrace` is the image under `Q_Y` of the trace map of `D(𝒪)`, read along the
-identification of the coherators of Stacks 0GG4. -/
+isomorphism `Q_Y Rf_* R𝓗om(L, f^×K) ≅ Rf_* Q_X R𝓗om(L, f^×K)` for the right adjoints `Q_X`, `Q_Y` of
+the inclusions of `D_qc` ([Stacks, Tag 0GG4]). -/
 theorem pushforwardQcHomTrace_eq (L : (Dqc X).FullSubcategory) (K : (Dqc Y).FullSubcategory) :
     pushforwardQcHomTrace f hXqc hXqs hYqs adjX adjY L K =
       (coheratorPushforwardSheafHomIso f hXqc hXqs hYqs adjX adjY L K).inv ≫
@@ -84,12 +85,12 @@ theorem isIso_pushforwardQcHomTrace (L : (Dqc X).FullSubcategory) (K : (Dqc Y).F
     (isIso_coherator_map_smallEtalePushforwardTrace f hXqc hXqs hYqs adjY L K)
 
 /-- **Remark 2.12** (unlabelled): for a morphism `f : X ⟶ Y` of quasi-compact quasi-separated
-algebraic spaces, `L ∈ D_qc(X)` and `K ∈ D_qc(Y)`, the map
-`Rf_* 𝐑𝓗om(L, f^× K) ⟶ 𝐑𝓗om(Rf_* L, K)` of the internal Homs of `D_qc` is an isomorphism, where
-`𝐑𝓗om` is the internal Hom of `D_qc` of Lemma 2.11 formed with the coherators of `X` and `Y`
-(`coheratorAdj`).  It is the case of `isIso_pushforwardQcHomTrace` for the coherators.  That
-the first map of the display is not an isomorphism in general is
-`not_isIso_smallEtalePushforwardTrace_affineLineMap`.
+algebraic spaces, `L ∈ D_qc(X)` and `K ∈ D_qc(Y)`, the map `Rf_* 𝐑𝓗om(L, f^× K) ⟶ 𝐑𝓗om(Rf_* L, K)`
+of the internal Homs of `D_qc` is an isomorphism, where `𝐑𝓗om` is the internal Hom of `D_qc` of
+Lemma 2.11 formed with the coherators of `X` and `Y` (`coheratorAdj`).  It is the case of
+`isIso_pushforwardQcHomTrace` for the coherators.  That the map
+`Rf_* R𝓗om(L, f^×K) ⟶ R𝓗om(Rf_*L, K)` in `D(𝒪_Y)`, with the internal Homs of `D(𝒪)`, is not an
+isomorphism in general is `not_isIso_smallEtalePushforwardTrace_affineLineMap`.
 
 Source statement: "Given a morphism of quasi-compact quasi-separated algebraic spaces, for
 $L\in D_{\operatorname{qc}}(X)$ and $K\in D_{\operatorname{qc}}(Y)$, we have canonical maps

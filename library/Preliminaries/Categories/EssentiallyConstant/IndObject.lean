@@ -14,32 +14,22 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Essentially constant ind-objects
 
-Let `M : I ⥤ C` be a diagram indexed by a filtered category `I`. Stacks 05PY
-characterises when `M` is an *essentially constant ind-object*, i.e. when the
-formal filtered colimit that `M` represents is already represented by a single
-object `X` of `C`. Four descriptions are shown to agree:
+A diagram `M : I ⥤ C` indexed by a filtered category is an *essentially constant ind-object* if the
+formal filtered colimit of `M` is represented by an object `X` of `C`: there are a cocone `t` with
+apex `X`, an index `i` and a morphism `r : X ⟶ M i` that splits the coprojection `c_i`, that is
+`r ≫ c_i = 𝟙 X`, and is cofinal: for every `j`, some transition map out of `M j` is `c_j ≫ r`
+followed by a transition map out of `M i`. The cocone `t` is then a colimit cocone.
 
-1. `IsEssentiallyConstantInd M`: there are a cocone `t` with apex `X`, an index
-   `i` and a morphism `r : X ⟶ M i` splitting the coprojection `c_i` (that is,
-   `r ≫ c_i = 𝟙 X`) which is cofinal, in the sense that for every `j` some
-   transition map out of `M j` factors as `c_j ≫ r` followed by a transition map
-   out of `M i`.
-2. `HasCoconeWithBijectiveHomComparison M`: there is a cocone `t` with apex `X`
-   for which the canonical comparison map
-   `homComparison : colim_i Mor(W, M_i) → Mor(W, X)` is bijective for every `W`.
-3. `HasColimitWithBijectiveHomComparison M`: the same, for a cocone that is in
-   addition a colimit cocone.
-4. `HasCoreflectionWithBijectiveHomComparison M`: there are `X`, an index `i` and
-   a morphism `r : X ⟶ M i` for which the map
-   `homComparisonInv : Mor(W, X) → colim_j Mor(W, M_j)`, `h ↦ [h ≫ r]`, is
-   bijective for every `W`.
+## Main definitions
 
-The diagram of Hom-sets used in (2), (3), (4) is
-`homDiagram M W = M ⋙ coyoneda.obj (op W) : I ⥤ Type v`.
+* `CategoryTheory.EssentiallyConstantInd.IsEssentiallyConstantWith`: the conditions on `t`, `i`, `r`
+* `CategoryTheory.EssentiallyConstantInd.IsEssentiallyConstantInd`: such `t`, `i` and `r` exist
+* `CategoryTheory.EssentiallyConstantInd.IsEssentiallyConstantWith.isColimit`: `t` is a colimit
+  cocone
 
-In cases (2), (3), (4) the object `X` is moreover a value of the essentially constant system:
-see `isEssentiallyConstantWith_of_bijective_homComparison` and
-`isEssentiallyConstantWith_of_bijective_homComparisonInv`.
+## References
+
+* [Stacks Project, Tag 05PU](https://stacks.math.columbia.edu/tag/05PU)
 -/
 
 @[expose] public section

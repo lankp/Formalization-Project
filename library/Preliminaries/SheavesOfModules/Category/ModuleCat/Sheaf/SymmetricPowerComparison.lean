@@ -68,7 +68,7 @@ end SheafOfModules.GradedAlgebra
 
 namespace SheafOfModules
 
-/-! ### The comparison morphism of Tag 01CG becomes an isomorphism -/
+/-! ### The sheafification of a sheaf of modules -/
 
 section Sheafification
 

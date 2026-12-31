@@ -15,9 +15,9 @@ public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.Basic
 /-!
 # The isomorphism `(f ≫ g)^* ≅ f^* g^*` is monoidal
 
-For modules `P` and `Q` on a scheme `Z` and morphisms `f : X ⟶ Y`, `g : Y ⟶ Z`, the
-isomorphism `(f ≫ g)^* ≅ f^* g^*` is compatible with the comparisons `h^*(P ⊗ Q) ≅ h^*P ⊗ h^*Q` of
-[Stacks, Tag 01CD].
+For modules `P` and `Q` on a scheme `Z` and morphisms `f : X ⟶ Y`, `g : Y ⟶ Z`, the isomorphism
+`(f ≫ g)^* ≅ f^* g^*` is compatible with the comparisons `h^*(P ⊗ Q) ≅ h^*P ⊗ h^*Q`
+([Stacks, Tag 01CD]).
 
 ## Main results
 
@@ -54,7 +54,7 @@ private theorem sheaf_comp_apply_eq {Site : Type*} [Category Site]
     Hom.app (first ≫ second).val openSet sectionValue = Hom.app second.val openSet value :=
   congrArg (fun element ↦ Hom.app second.val openSet element) hypothesis
 
-/-! ### The Tag 01CD comparison against the structural isomorphisms -/
+/-! ### The comparison `h^*(P ⊗ Q) ≅ h^*P ⊗ h^*Q` for a composite -/
 
 /-- The image of `a ⊗ b` in the sections of the tensor product sheaf. -/
 private abbrev unitTmul (T : RingedSpace.{u, u}) (A B : SheafOfModules.{u} (structureRingSheaf T))

@@ -336,9 +336,8 @@ private noncomputable def fibreEquiv (p : Ideal R) [p.IsPrime] :
   (TensorProduct.comm S _ N).trans
     (AlgebraTensorModule.cancelBaseChange R S S N p.ResidueField)
 
-/-- Stacks 05BY and 05BZ(1) combined for the fibre ring: the primes of `S` associated to
-`N ⊗_R κ(𝔭)` are exactly the contractions of the primes of `S ⊗_R κ(𝔭)` associated to the
-same module over the fibre ring. -/
+/-- The primes of `S` associated to `N ⊗_R κ(𝔭)` are exactly the contractions of the primes of
+`S ⊗_R κ(𝔭)` associated to the same module over the fibre ring ([Stacks, Tag 05BZ]). -/
 private theorem associatedPrimes_fibre (p : Ideal R) [p.IsPrime] :
     associatedPrimes S (N ⊗[R] p.ResidueField) =
       Ideal.comap (algebraMap S (S ⊗[R] p.ResidueField)) ''
@@ -515,8 +514,8 @@ private theorem exists_finite_of_mem_quot (p : Ideal R) (q : Ideal S)
   rw [← LinearEquiv.AssociatedPrimes.eq (quotSMulEquivTensorQuot (N := N) p)]
   exact h
 
-/-- Stacks 05BZ(2): with `𝔭 = R ∩ 𝔮`, a prime associated to `N / 𝔭N` is associated to the
-fibre `N ⊗_R κ(𝔭)`. -/
+/-- Let `𝔭 = R ∩ 𝔮`. If `𝔮` is associated to `N / 𝔭N`, then it is associated to the fibre
+`N ⊗_R κ(𝔭)` ([Stacks, Tag 05BZ]). -/
 private theorem mem_fibre_of_mem_quot (q : PrimeSpectrum S)
     (h : q.asIdeal ∈ associatedPrimes S (N ⧸
       ((PrimeSpectrum.comap (algebraMap R S) q).asIdeal.map (algebraMap R S) •
@@ -532,8 +531,8 @@ private theorem mem_fibre_of_mem_quot (q : PrimeSpectrum S)
     (quotSMulEquivTensorQuot (N := N) (PrimeSpectrum.comap (algebraMap R S) q).asIdeal)]
   exact h
 
-/-- Stacks 05BZ(3): over a Noetherian `S` the inclusion of `mem_fibre_of_mem_quot` is an
-equality. -/
+/-- Let `𝔭 = R ∩ 𝔮` and let `S` be Noetherian. If `𝔮` is associated to the fibre `N ⊗_R κ(𝔭)`, then
+it is associated to `N / 𝔭N` ([Stacks, Tag 05BZ]). -/
 private theorem mem_quot_of_mem_fibre_of_noetherian [IsNoetherianRing S] (q : PrimeSpectrum S)
     (h : q.asIdeal ∈ associatedPrimes S
       (N ⊗[R] (PrimeSpectrum.comap (algebraMap R S) q).asIdeal.ResidueField)) :
@@ -582,8 +581,8 @@ private theorem exists_finite_of_mem_tensor_of_noetherian [IsNoetherianRing S] (
     have hsz : s • z = 0 := by rw [← himg, ← lTensor_smul, hs, map_zero]
     exact mem_of_smul_eq_zero hz hsz
 
-/-- Stacks 05C0 for a flat `N`: with `𝔭 = R ∩ 𝔮`, a prime associated to the fibre
-`N ⊗_R κ(𝔭)` is associated to `N / 𝔭N`. -/
+/-- Let `𝔭 = R ∩ 𝔮` and let `N` be flat over `R`. If `𝔮` is associated to the fibre `N ⊗_R κ(𝔭)`,
+then it is associated to `N / 𝔭N` ([Stacks, Tag 05C0]). -/
 private theorem mem_quot_of_mem_fibre_of_flat [Module.Flat R N] (q : PrimeSpectrum S)
     (h : q.asIdeal ∈ associatedPrimes S
       (N ⊗[R] (PrimeSpectrum.comap (algebraMap R S) q).asIdeal.ResidueField)) :

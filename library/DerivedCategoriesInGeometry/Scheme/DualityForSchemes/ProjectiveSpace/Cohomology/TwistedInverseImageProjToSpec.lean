@@ -108,8 +108,8 @@ def twistedInverseImageProjToSpec :
   (quasiCoherentDerivedPushforwardProjToSpec R n).rightAdjoint
 
 /-- The adjunction `Rf_* ⊣ a` for the structure morphism of `ℙⁿ_R`. A map
-`𝒪_X(-n-1)[n] ⟶ a(𝒪_{Spec R})` — the comparison map `c` of [Stacks, Tag 0A9W] — is by this
-adjunction the same thing as a map `Rf_*(𝒪_X(-n-1)[n]) ⟶ 𝒪_{Spec R}`. -/
+`𝒪_X(-n-1)[n] ⟶ a(𝒪_{Spec R})` is by this adjunction the same thing as a map
+`Rf_*(𝒪_X(-n-1)[n]) ⟶ 𝒪_{Spec R}`. -/
 def quasiCoherentDerivedPushforwardProjToSpecCoeffAdjunction :
     quasiCoherentDerivedPushforwardProjToSpec R n ⊣ twistedInverseImageProjToSpec R n :=
   haveI := isLeftAdjoint_quasiCoherentDerivedPushforward_projToSpecCoeff R n

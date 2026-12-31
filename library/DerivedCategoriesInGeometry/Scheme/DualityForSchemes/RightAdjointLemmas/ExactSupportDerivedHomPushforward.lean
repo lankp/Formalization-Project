@@ -15,71 +15,44 @@ public import Preliminaries.DerivedCategories.ComponentIso
 public import Preliminaries.HomologicalAlgebra.Homology.QuasiIso
 
 /-!
-# Derived internal Hom out of a derived pushforward along a closed quotient morphism
+# Sheaf Hom with exact support on the ringed sites of two spaces
 
 Let `i : Z ⟶ X` be a closed quotient morphism of ringed spaces, so that pushforward
 `i_* : Mod(𝒪_Z) ⥤ Mod(𝒪_X)` is exact and left adjoint to sheaf Hom with exact support
-`ℰom(𝒪_Z, -) : Mod(𝒪_X) ⥤ Mod(𝒪_Z)`. For `M` in `D(𝒪_Z)` and `K` in `D(𝒪_X)` the derived
-internal Hom out of `Ri_* M` is the pushforward of a derived internal Hom computed on `Z`:
+`ℰom(𝒪_Z, -) : Mod(𝒪_X) ⥤ Mod(𝒪_Z)` ([Stacks, Tag 0A75]). This file writes the two functors over the
+ringed sites of `X` and `Z`, on which the derived internal Hom is defined, and shows that
+`ℰom(𝒪_Z, -)` preserves K-injective complexes. This is used for the isomorphism
 
-`R ℋom_{𝒪_X}(Ri_* M, K) ≅ Ri_* R ℋom_{𝒪_Z}(M, R ℰom(𝒪_Z, K))` in `D(𝒪_X)`.
+`R ℋom_{𝒪_X}(Ri_* M, K) ≅ Ri_* R ℋom_{𝒪_Z}(M, R ℰom(𝒪_Z, K))`
 
-The mechanism is the one of [Stacks, Tag 0E2I]. Derived internal Hom is computed by a K-injective
-representative of its target, and sheaf Hom with exact support carries K-injective complexes to
-K-injective complexes because its left adjoint `i_*` is exact ([Stacks, Tag 08BJ]). Hence, for a
-K-injective complex `𝒦` of `𝒪_X`-modules and any complex `ℳ` of `𝒪_Z`-modules, both sides of the
-displayed isomorphism are classes of ordinary internal Hom complexes: the left-hand side is the
-class of `ℋom^•_{𝒪_X}(i_* ℳ, 𝒦)` and the right-hand side is the class of
-`i_* ℋom^•_{𝒪_Z}(ℳ, ℰom(𝒪_Z, 𝒦))`. The identification of those two complexes is the internal
-form of the adjunction of [Stacks, Tag 0A75]; it is an underived statement, and it enters below as
-the parameter `hom`. The library constructs it as
-`ClosedQuotientMorphismOfRingedSpaces.pushforwardSheafHomComplexIsoSite`,
-and the isomorphism of [Stacks, Tag 0E2I] as an isomorphism of functors on `D(𝒪_X)` is
+([Stacks, Tag 0E2I]), which is
 `RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces.derivedSheafHomPushforwardNatIso`.
 
-All names live in the namespace
-`RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces`.
+All names are in the namespace `RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces`.
 
 ## Main definitions
 
-* `ambientSite` and `closedSite` read the two ringed spaces as ringed sites, which is the setting
-  of the derived internal Hom bifunctor.
-* `siteModulePushforward`, `siteSheafHomExactSupport` and `siteDerivedSheafHomExactSupport` are
-  `i_*`, `ℰom(𝒪_Z, -)` and `R ℰom(𝒪_Z, -)` with their types written over the ring sheaves of
-  those sites, as `siteModulePushforward_eq`, `siteSheafHomExactSupport_eq` and
-  `siteDerivedSheafHomExactSupport_eq` record.
+* `ambientSite` and `closedSite`: the two ringed spaces as ringed sites.
+* `siteModulePushforward` and `siteSheafHomExactSupport`: the functors `i_*` and `ℰom(𝒪_Z, -)` over
+  the sheaves of rings of these sites.
+* `siteAdjunction`: their adjunction.
 
 ## Main results
 
-* `isKInjective_mapHomologicalComplex_siteSheafHomExactSupport`: sheaf Hom with exact support
-  preserves K-injectivity of complexes. This is [Stacks, Tag 08BJ] applied to the adjunction of
-  [Stacks, Tag 0A75], whose left adjoint is exact by [Stacks, Tag 08KS].
+* `isKInjective_mapHomologicalComplex_siteSheafHomExactSupport`: `ℰom(𝒪_Z, -)` preserves K-injective
+  complexes, because its left adjoint `i_*` is exact ([Stacks, Tag 08BJ]).
 
 ## Implementation notes
 
-Nothing is chosen beyond the chosen functorial K-injective resolution that the derived internal
-Hom bifunctor is itself built from: the representatives of `M` and `K` used in the construction
-are `AlgebraicGeometry.RingedSite.kInjectiveModel`, the same device that defines the bifunctor,
-and `Ri_*` is `CategoryTheory.Functor.mapDerivedCategory` of the exact functor `i_*`.
-
-The pushforward, the sheaf Hom with exact support and its right derived functor are retyped over
-`AlgebraicGeometry.RingedSite.ringSheaf` of the ringed site of the space rather than over
-`structureSheafRing`. The two ring sheaves are the same expression, and each
-`_eq` lemma below is `rfl`, but `structureSheafRing` is a `def` and typeclass
-synthesis does not unfold it: with a complex typed over it, the K-injectivity hypothesis of
-`AlgebraicGeometry.RingedSite.derivedSheafHomComparison` cannot be discharged. The retyping is
-what lets the exact-support complex appear as a K-injective target of the internal Hom complex.
-
-The conclusion is stated for each pair of objects separately rather than as an isomorphism of
-bifunctors, which is the form of the source statement.
+The sheaf of rings `AlgebraicGeometry.RingedSite.ringSheaf` of the ringed site of a space and
+`structureSheafRing` are the same expression, but instance search does not unfold the second. A
+complex is therefore written over the first.
 
 ## References
 
 * [Stacks Project, Tag 0E2I](https://stacks.math.columbia.edu/tag/0E2I)
-* [Stacks Project, Tag 0A76](https://stacks.math.columbia.edu/tag/0A76)
 * [Stacks Project, Tag 0A75](https://stacks.math.columbia.edu/tag/0A75)
 * [Stacks Project, Tag 08BJ](https://stacks.math.columbia.edu/tag/08BJ)
-* [Stacks Project, Tag 08KS](https://stacks.math.columbia.edu/tag/08KS)
 -/
 
 @[expose] public noncomputable section
@@ -111,8 +84,9 @@ def siteModulePushforward :
       SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.ambientSite.O) :=
   modulePushforward S.i
 
-/-- Sheaf Hom with exact support `ℰom(𝒪_Z, -) : Mod(𝒪_X) ⥤ Mod(𝒪_Z)` of [Stacks, Tag 0A75],
-with its type written over the ring sheaves of the two ringed sites. -/
+/-- Sheaf Hom with exact support `ℰom(𝒪_Z, -) : Mod(𝒪_X) ⥤ Mod(𝒪_Z)`, the functor
+`RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces.sheafHomExactSupport` with its
+type written over the ring sheaves of the two ringed sites. -/
 def siteSheafHomExactSupport :
     SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.ambientSite.O) ⥤
       SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.closedSite.O) :=
@@ -139,7 +113,8 @@ instance preservesFiniteColimits_siteModulePushforward :
     PreservesFiniteColimits S.siteModulePushforward :=
   inferInstanceAs (PreservesFiniteColimits (modulePushforward S.i))
 
-/-- The adjunction `i_* ⊣ ℰom(𝒪_Z, -)` of [Stacks, Tag 0A75], retyped. -/
+/-- The adjunction `i_* ⊣ ℰom(𝒪_Z, -)` ([Stacks, Tag 0A75]) over the ringed sites of the two spaces.
+-/
 def siteAdjunction : S.siteModulePushforward ⊣ S.siteSheafHomExactSupport :=
   S.modulePushforwardSheafHomExactSupportAdjunction
 

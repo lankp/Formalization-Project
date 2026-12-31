@@ -153,9 +153,10 @@ theorem isFinite_of_isPullback_of_isFinite_pullback_snd
   rw [hea] at ha
   exact ⟨ha.rep, ha⟩
 
-/-- The codimension-zero clause of Stacks 06NH for a single affine chart. If an algebraic space over
-`S` carries a quasi-compact surjective étale atlas by an affine scheme, then each of its points of
-codimension `0` lies in the schematic locus (Stacks 03JH). -/
+/-- Points of codimension zero lie in the schematic locus, for a single affine chart. If an
+algebraic space over `S` carries a quasi-compact surjective étale atlas by an affine scheme, then
+each of its points of codimension `0` lies in the schematic locus, the largest open subspace that is
+a scheme. -/
 theorem codimensionZero_mem_schematicLocus_of_affineQuasiCompactEtaleAtlas
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hatlas : HasAffineQuasiCompactEtaleAtlas B S hS X)
@@ -190,9 +191,9 @@ theorem codimensionZero_mem_schematicLocus_of_affineQuasiCompactEtaleAtlas
       ⟨_, a, hNqs, isFinite_of_isPullback_of_isFinite_pullback_snd B S hS hX hV sq hfin, haetale,
         hasurj⟩ z (localRingDimension_eq_zero_of_pointsMap_ι B S hS hX hV hx))
 
-/-- Stacks 06NH, codimension-zero points. Every point of codimension `0` of a Zariski locally
-quasi-separated algebraic space over `S` lies in the schematic locus of Tag 03JH, so in a dense open
-subspace which is a scheme. -/
+/-- Every point of codimension `0` of a Zariski locally quasi-separated algebraic space over `S`
+lies in the schematic locus `AlgebraicGeometry.Space.schematicLocus`, so in a dense open subspace
+which is a scheme ([Stacks, Tag 06NH]). -/
 theorem codimensionZero_mem_schematicLocus_of_isZariskiLocallyQuasiSeparated
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
     (hqs : IsZariskiLocallyQuasiSeparatedOver B S hS F)
@@ -212,11 +213,11 @@ theorem codimensionZero_mem_schematicLocus_of_isZariskiLocallyQuasiSeparated
       (hcover.1 i).1 (hatlas i) y
       (localRingDimension_eq_zero_of_pointsMap_ι B S hS hF (hcover.1 i) hx))
 
-/-! ### The final statement of Tag 0ADC -/
+/-! ### Generic points of irreducible components -/
 
-/-- Stacks 0ADC, the final statement. A generic point of an irreducible component of the space of
-points of a quasi-separated algebraic space over `S` lies in an open subspace which is a scheme,
-namely in the schematic locus of Tag 03JH. -/
+/-- A generic point of an irreducible component of the space of points of a quasi-separated
+algebraic space over `S` lies in an open subspace which is a scheme, namely in the schematic locus.
+-/
 @[stacks 0ADC "the final statement"]
 theorem exists_isRepresentable_isOpenSubspace_mem_range_of_mem_genericPoints
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)

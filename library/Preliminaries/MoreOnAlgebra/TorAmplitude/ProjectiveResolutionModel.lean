@@ -23,9 +23,10 @@ of `P` by projective resolutions of the modules `M` is its Tor amplitude in `D(R
 
 ## Main results
 
-* `DCAG.TorAmplitude.hasTorAmplitude_iff_hasTorAmplitude0DJF`: for a bounded above complex
-  of flat modules, certified derived Tor amplitude in the sense of Stacks 0652 is the
-  projective-resolution Tor amplitude of Stacks 0DJF.
+* `DCAG.TorAmplitude.hasTorAmplitude_iff_hasTorAmplitude0DJF`: for a bounded above complex of flat
+  modules, Tor amplitude `DCAG.TorAmplitude.HasTorAmplitude`, given by the derived tensor product
+  with each module, is Tor amplitude `DCAG.TorAmplitude.FaithfullyFlat.HasTorAmplitude`, given by
+  projective resolutions of the modules.
 
 ## References
 

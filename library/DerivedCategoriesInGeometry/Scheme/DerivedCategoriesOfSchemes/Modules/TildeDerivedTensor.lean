@@ -18,8 +18,8 @@ public import Preliminaries.MoreOnAlgebra.TotalComplexTransportShift
 Let `A` be a commutative ring.  The functor `M ↦ M~` from `D(A)` to the derived category of
 modules on `Spec A` carries the derived tensor product over `A` to the derived tensor product of
 sheaves of modules: `(X ⊗ᴸ_A Y)~ ≅ X~ ⊗ᴸ Y~`, naturally in `X` and `Y`, and compatibly with the
-shifts of `X`.  AxiomMath has this isomorphism for each pair of objects
-(`AlgebraicGeometry.affineDerivedTensorIso`, Stacks 08DX); naturality and the shifts are added here.
+shifts of `X` ([Stacks, Tag 08DX] (2)).  `AlgebraicGeometry.affineDerivedTensorIsoStandard` is the
+isomorphism for a pair of objects.
 
 ## Main definitions
 

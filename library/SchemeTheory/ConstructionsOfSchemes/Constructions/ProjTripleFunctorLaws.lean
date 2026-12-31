@@ -79,7 +79,7 @@ theorem pullbackSectionHom_comp (M : W''.Modules) (x : Γ(M, ⊤)) :
 
 variable {Y Y' : Scheme.{u}} (j : Y' ⟶ Y) (L : Y.Modules) [IsInvertibleModule Y L]
 
-/-- The comparison `j^*(L ^⊗ 1) ⟶ (j^*L) ^⊗ 1` of [Stacks, Tag 01CD] is compatible with the two left
+/-- The comparison `j^*(L ^⊗ 1) ⟶ (j^*L) ^⊗ 1` ([Stacks, Tag 01CD]) is compatible with the two left
 unitors. -/
 theorem pullbackNatTensorPowIso_inv_one_comp_unitorPow :
     (pullbackNatTensorPowIso j L 1).inv ≫

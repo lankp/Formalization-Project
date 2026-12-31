@@ -17,11 +17,16 @@ public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.MonoidalP
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.Cube
 
 /-!
-# GL26 Lemma 10.2 for algebraic spaces, on `D_qc`
+# The base change morphisms of integral transforms on `D_qc` are mates
+
+The *cube* of morphisms `f₁ : Y₁ ⟶ S`, `f₂ : Y₂ ⟶ S`, `t : T ⟶ S` (`FMCube`) consists of `Y₁ ×_S
+Y₂`, the base changes of `Y₁`, `Y₂`, `Y₁ ×_S Y₂` along `t`, and their projections `t₁`, `t₂`, `t'`;
+in the *cube setup* (`IsFMCubeSetup`, Setup 2.20) `S` and `T` are Noetherian and `f₁`, `f₂` proper
+and flat.
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §10,
-**Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`): in Setup 2.20
-(`setup:fm_cube_pullback`), for `K ∈ D_qc(Y₁ ×_S Y₂)`, the isomorphisms
+**Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`): in the cube setup,
+for `K ∈ D_qc(Y₁ ×_S Y₂)`, the isomorphisms
 
 * `α^K : L t₂^* ∘ Φ_K ⟶ Φ_{L(t')^*K} ∘ L t₁^*` of Lemma 6.11
   (`lem:fm_cube_flat_base_change_natural_isomorphism`) and
@@ -38,7 +43,7 @@ are left and right mates under the square of categories `D_qc(Y₁)`, `D_qc(Y₂
 at the objects of `D_qc` (`isIso_alpha_app_of_flatBaseChangeRightQc`,
 `isIso_beta_app_of_projectionFormulaQc`) and
 `BaseChange.mateEquiv_alpha_eq_beta_tensorPullPushData`: `β^K` is the right mate of `α^K` on `D(𝒪)`.
-Here the statement is made **on `D_qc`**, as in [GL26].
+Here the statement is made **on `D_qc`**.
 
 ## Main definitions
 
@@ -55,16 +60,15 @@ Here the statement is made **on `D_qc`**, as in [GL26].
   `L t₁^* ⊣ R(t₁)_*`, `L t₂^* ⊣ R(t₂)_*` on `D_qc` (no flatness needed).
 * `isIso_alphaQc`, `isIso_betaQc`: they are isomorphisms (Lemmas 6.11 and 10.1).
 * **`isIso_alphaQc_betaQc_and_mateEquiv_eq`**: both are isomorphisms and they are mates;
-  `counitSquare_alphaQc_betaQc`, `unitSquare_alphaQc_betaQc`: the equivalent conditions (2), (3) of
-  Lemma 7.4 (`lem:morph_adj`),
-  (2) being the counit square.
-* **`isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`**: the same with the hypotheses on the cube
-  used for Lemmas 6.11 and 10.1.
+  `counitSquare_alphaQc_betaQc`, `unitSquare_alphaQc_betaQc`: the equivalent commutativity of the
+  counit square and of the unit square (Lemma 7.4, `lem:morph_adj`).
+* **`isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`**: the same for a cube with `f'₁`, `f'₂` flat
+  and `t'` quasi-compact and quasi-separated.
 
 ## Implementation notes
 
 `PushQcqs C` says that the morphisms `f'₁`, `g'₁`, `t₁`, `t₂` of the cube, along which `R(-)_*` is
-taken, are quasi-compact and quasi-separated.  In Setup 2.20 all spaces are Noetherian and this
+taken, are quasi-compact and quasi-separated.  In the cube setup all spaces are Noetherian and this
 holds (`pushQcqs_setupCube`).
 
 The functors on `D_qc` are restrictions (`ObjectProperty.lift`) of those of
@@ -120,8 +124,8 @@ end Preserve
 
 variable (C : FMCube (AlgebraicSpaces B S hS))
 
-/-- The morphisms `f'₁`, `g'₁`, `t₁`, `t₂` of the cube, along which `R(-)_*` is taken in
-Lemma 10.2, are quasi-compact and quasi-separated. -/
+/-- The morphisms `f'₁`, `g'₁`, `t₁`, `t₂` of the cube, along which `R(-)_*` is taken in `Φ_K`,
+`Φ_{L(t')^*K}` and the adjunctions `L t_i^* ⊣ R(t_i)_*`, are quasi-compact and quasi-separated. -/
 structure PushQcqs : Prop where
   qc_f'₁ : IsQuasiCompact B S hS C.f'₁.hom
   qs_f'₁ : IsQuasiSeparated B S hS C.f'₁.hom
@@ -230,8 +234,8 @@ lemma dqc_phiT : ∀ E : (tensorPullPushData B S hS).obj C.Y₁T, Dqc C.Y₁T E 
   dqc_transform C.g'₂ C.g'₁ hC.qc_g'₁ hC.qs_g'₁
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS C.t' K hK)
 
-/-- **`Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)`** (GL26 Setup 2.20), for `K ∈ D_qc(Y₁ ×_S Y₂)`: the restriction
-of `FMCube.Φ`. -/
+/-- **`Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)`**, `E ↦ R(p₂)_*(L(p₁)^*E ⊗^L K)`, for `K ∈ D_qc(Y₁ ×_S Y₂)`: the
+restriction of `FMCube.Φ`. -/
 def PhiQc : (Dqc C.Y₁).FullSubcategory ⥤ (Dqc C.Y₂).FullSubcategory :=
   resFunctor (C.Φ (tensorPullPushData B S hS) K) (dqc_phi hC hK)
 
@@ -264,7 +268,7 @@ quasi-separated morphisms. The morphism underlying `Φ_{L(t')^*K}(φ)`, for a mo
 @[simp] lemma phiTQc_map_hom {E F : (Dqc C.Y₁T).FullSubcategory} (φ : E ⟶ F) :
     ((PhiTQc hC hK).map φ).hom = (C.ΦT (tensorPullPushData B S hS) K).map φ.hom := rfl
 
-/-- **`α^K : L t₂^* ∘ Φ_K ⟶ Φ_{L(t')^*K} ∘ L t₁^*`** of Lemma 6.11, as a natural transformation
+/-- **`α^K : L t₂^* ∘ Φ_K ⟶ Φ_{L(t')^*K} ∘ L t₁^*`** (Lemma 6.11), as a natural transformation
 of functors `D_qc(Y₁) ⥤ D_qc(Y₂ ×_S T)`: the restriction of `FMCube.alpha`. -/
 def alphaQc :
     PhiQc hC hK ⋙ pullQcP C.t₂ ⟶ pullQcP C.t₁ ⋙ PhiTQc hC hK :=
@@ -276,7 +280,7 @@ lemma alphaQc_eq_resTwoCell :
     alphaQc hC hK = resTwoCell (C.alpha (tensorPullPushData B S hS) K) (dqc_phi hC hK)
       (dqc_pull C.t₂) (dqc_pull C.t₁) (dqc_phiT hC hK) := rfl
 
-/-- **`β^K : Φ_K ∘ R(t₁)_* ⟶ R(t₂)_* ∘ Φ_{L(t')^*K}`** of Lemma 10.1, as a natural
+/-- **`β^K : Φ_K ∘ R(t₁)_* ⟶ R(t₂)_* ∘ Φ_{L(t')^*K}`** (Lemma 10.1), as a natural
 transformation of functors `D_qc(Y₁ ×_S T) ⥤ D_qc(Y₂)`: the restriction of `FMCube.beta`. -/
 def betaQc :
     pushQcP C.t₁ hC.qc_t₁ hC.qs_t₁ ⋙ PhiQc hC hK ⟶
@@ -290,10 +294,10 @@ lemma betaQc_eq_resTwoCell :
       (dqc_push C.t₁ hC.qc_t₁ hC.qs_t₁) (dqc_phi hC hK) (dqc_phiT hC hK)
       (dqc_push C.t₂ hC.qc_t₂ hC.qs_t₂) := rfl
 
-/-! ### Lemma 10.2 -/
+/-! ### `α^K` and `β^K` are mates -/
 
 /-- **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`), the mate equation on
-`D_qc`: for a cube of algebraic spaces (Setup 2.20) and `K ∈ D_qc(Y₁ ×_S Y₂)`, the natural
+`D_qc`: for a cube of algebraic spaces and `K ∈ D_qc(Y₁ ×_S Y₂)`, the natural
 transformation `β^K` of functors on `D_qc` is the right mate of `α^K` with respect to the
 adjunctions `L t₁^* ⊣ R(t₁)_*` and `L t₂^* ⊣ R(t₂)_*` on `D_qc`.  No flatness is needed for the
 equation. -/
@@ -312,17 +316,18 @@ theorem mateEquiv_alphaQc_eq_betaQc :
         (C.mateEquiv_alpha_eq_beta (tensorPullPushData B S hS) K))
 
 /-- **Lemma 6.11 on `D_qc`**: `α^K` is an isomorphism of functors `D_qc(Y₁) ⥤ D_qc(Y₂ ×_S T)`, under
-the hypothesis of `isIso_alpha_app_of_flatBaseChangeRightQc` (flat base change on `D_qc` for the
-face `Y₁₂T = Y₁₂ ×_{Y₂} Y₂T`). -/
+flat base change on `D_qc` for the
+face `Y₁₂T = Y₁₂ ×_{Y₂} Y₂T`, which holds for flat `f'₁` (`isIso_theta_app_sq₂_of_isFlat`). -/
 theorem isIso_alphaQc (h : ∀ E : D B S hS C.Y₁₂, Dqc C.Y₁₂ E →
       IsIso (((tensorPullPushData B S hS).theta C.sq₂).app E)) :
     IsIso (alphaQc hC hK) :=
   (isIso_resTwoCell_iff _ _ _ _ _).2 (isIso_alpha_app_of_flatBaseChangeRightQc C h hK)
 
 /-- **Lemma 10.1 on `D_qc`**: `β^K` is an isomorphism of functors `D_qc(Y₁ ×_S T) ⥤ D_qc(Y₂)`,
-under the hypotheses of `isIso_beta_app_of_projectionFormulaQc` (flat base change on `D_qc` for the
-face
-`Y₁₂T = Y₁₂ ×_{Y₁} Y₁T`, projection formula on `D_qc` for `t'`). -/
+under flat base change on `D_qc` for the face
+`Y₁₂T = Y₁₂ ×_{Y₁} Y₁T`, which holds for flat `f'₂` (`flatBaseChangeLeftQc_of_isFlat`), and the
+projection formula on `D_qc` for `t'`, which holds for quasi-compact and quasi-separated `t'`
+(`isIso_projMap_app_of_isQuasiCompact`). -/
 theorem isIso_betaQc (h : ∀ E : D B S hS C.Y₁T, Dqc C.Y₁T E →
       IsIso (((tensorPullPushData B S hS).theta C.sq₁).app E))
     (hp : ∀ K : D B S hS C.Y₁₂, Dqc C.Y₁₂ K → ∀ E : D B S hS C.Y₁₂T, Dqc C.Y₁₂T E →
@@ -331,17 +336,16 @@ theorem isIso_betaQc (h : ∀ E : D B S hS C.Y₁T, Dqc C.Y₁T E →
   (isIso_resTwoCell_iff _ _ _ _ _).2 (isIso_beta_app_of_projectionFormulaQc C h hp hK)
 
 /-- **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`) for algebraic spaces: in a
-cube of algebraic spaces (Setup 2.20) in which `f'₁`, `g'₁`, `t₁`, `t₂` are quasi-compact and
+cube of algebraic spaces in which `f'₁`, `g'₁`, `t₁`, `t₂` are quasi-compact and
 quasi-separated, for `K ∈ D_qc(Y₁ ×_S Y₂)`, the natural transformations
 `α^K : L t₂^* ∘ Φ_K ⟶ Φ_{L(t')^*K} ∘ L t₁^*` (Lemma 6.11) and
 `β^K : Φ_K ∘ R(t₁)_* ⟶ R(t₂)_* ∘ Φ_{L(t')^*K}` (Lemma 10.1) of functors between the categories
 `D_qc` are isomorphisms, and `β^K` is the right mate of `α^K` (so `α^K` is the left mate of
 `β^K`) with respect to `L t₁^* ⊣ R(t₁)_*` and `L t₂^* ⊣ R(t₂)_*`.
 
-Hypotheses `h₂`, `h₁`, `hp`: those of `isIso_alpha_app_of_flatBaseChangeRightQc` and
-`isIso_beta_app_of_projectionFormulaQc` (flat base change on `D_qc` for the two faces of the cube,
-projection formula on `D_qc` for `t'`); `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat` derives
-them from AxiomMath's theorems. -/
+The hypotheses `h₂`, `h₁`, `hp` are flat base change on `D_qc` for two faces of the cube and the
+projection formula on `D_qc` for `t'`; `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat` proves them
+for flat `f'₁`, `f'₂`. -/
 theorem isIso_alphaQc_betaQc_and_mateEquiv_eq (h₂ : ∀ E : D B S hS C.Y₁₂, Dqc C.Y₁₂ E →
       IsIso (((tensorPullPushData B S hS).theta C.sq₂).app E))
     (h₁ : ∀ E : D B S hS C.Y₁T, Dqc C.Y₁T E →
@@ -354,8 +358,7 @@ theorem isIso_alphaQc_betaQc_and_mateEquiv_eq (h₂ : ∀ E : D B S hS C.Y₁₂
   ⟨isIso_alphaQc hC hK h₂, isIso_betaQc hC hK h₁ hp,
     mateEquiv_alphaQc_eq_betaQc hC hK⟩
 
-/-- **Lemma 10.2**, in the form of a morphism of adjoints (condition (2) of Lemma 7.4,
-`lem:morph_adj`): the square
+/-- **Lemma 10.2**, in the form of a morphism of adjoints: the square
 `Φ_{L(t')^*K}(ξ¹) ∘ α^K R(t₁)_* = ξ²Φ_{L(t')^*K} ∘ L t₂^*(β^K)` of natural transformations
 `L t₂^* Φ_K R(t₁)_* ⟶ Φ_{L(t')^*K}` on `D_qc` commutes, `ξ^i` the counit of
 `L t_i^* ⊣ R(t_i)_*`. -/
@@ -364,10 +367,10 @@ theorem counitSquare_alphaQc_betaQc :
       (alphaQc hC hK) (betaQc hC hK) :=
   ((mate_eq_tfae _ _ _ _).out 1 2).1 (mateEquiv_alphaQc_eq_betaQc hC hK)
 
-/-- **Lemma 10.2**, condition (3) of Lemma 7.4 (`lem:morph_adj`): the unit square of `α^K` and
+/-- **Lemma 10.2**, in terms of units: the unit square of `α^K` and
 `β^K` on `D_qc` commutes.  This is **Remark 10.4**: with `ζ^i` the unit of
 `L t_i^* ⊣ R(t_i)_*`, `(t₂)_*(α^K) ∘ ζ²_{Φ_K} = β^K_{t₁^*} ∘ Φ_K(ζ¹)` as natural transformations
-`Φ_K ⟶ (t₂)_* Φ_{(t')^*K} t₁^*` (`UnitSquare`, condition (3) of Lemma 7.4).
+`Φ_K ⟶ (t₂)_* Φ_{(t')^*K} t₁^*` (`UnitSquare`).
 
 Source statement: Assume the hypothesis of \Cref{lem:integral_transform_is_morphism_of_adjoints}.
 Denote by $\zeta^i$ the unit of $t_i^\ast \dashv (t_i)_\ast$ if $i\in\{1,2\}$. From
@@ -382,18 +385,16 @@ theorem unitSquare_alphaQc_betaQc :
       (alphaQc hC hK) (betaQc hC hK) :=
   ((mate_eq_tfae _ _ _ _).out 1 3).1 (mateEquiv_alphaQc_eq_betaQc hC hK)
 
-/-- **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`) for algebraic spaces, from
-AxiomMath's theorems only: in a cube of algebraic spaces (Setup 2.20) with `f'₁`, `f'₂` flat and
-`f'₁`, `g'₁`, `t₁`, `t₂`, `t'` quasi-compact and quasi-separated (the hypotheses on the cube used
-for Lemmas 6.11 and 10.1, and those needed to restrict the functors to `D_qc`), for
+/-- **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`) for algebraic spaces: in a
+cube of algebraic spaces with `f'₁`, `f'₂` flat and
+`f'₁`, `g'₁`, `t₁`, `t₂`, `t'` quasi-compact and quasi-separated, for
 `K ∈ D_qc(Y₁ ×_S Y₂)`, `α^K` and `β^K` are isomorphisms of functors between the categories `D_qc`
 and are left and right mates under `L t₁^* ⊣ R(t₁)_*`, `L t₂^* ⊣ R(t₂)_*`.
 
-The proof uses Stacks 08F4, 08F5, 08FA (1), 0A1K/08IR
+Flat base change holds for the two faces over `f'₁` and `f'₂`
 (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`,
-`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`), 0D6D
-(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`), "flat ⟹ Tor independent" and
-its symmetry, 08IN. -/
+`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`), and the
+projection formula for `t'`. -/
 @[paper GL26 "lem:integral_transform_is_morphism_of_adjoints"
   "cube hypotheses in place of Setup 2.20, with α^K and β^K invertible"]
 theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat
@@ -456,13 +457,13 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### Lemma 2.13, monoidal part -/
+/-! ### The tensor structure of the derived pullbacks on `D_qc` -/
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), the adjoint pair of pseudofunctors: on the
 category `Sp` of quasi-compact quasi-separated algebraic spaces, `X ↦ D_qc(X)` with `f ↦ Lf^*`,
 `f ↦ Rf_*`, their composition isomorphisms, the adjunctions `Lf^* ⊣ Rf_*` and the conjugacy of the
-composition isomorphisms form a `PullPushData` (`Mates.dqcPullPushData`, by Stacks 08F4 and
-08FA).  It is an abbreviation: a second name of `Mates.dqcPullPushData`, for the statement of
+composition isomorphisms form a `PullPushData` (`Mates.dqcPullPushData`).  It is an abbreviation: a
+second name of `Mates.dqcPullPushData`, for the statement of
 Lemma 2.13.
 
 Source statement: Let $\operatorname{Sp}$ be the category of quasi-compact quasi-separated algebraic
@@ -485,8 +486,8 @@ section Monoidal
 
 variable {X X' : AlgebraicSpaces B S hS}
 
-/-- The tensor structure map of `Mates.pullQcMonoidal` is the isomorphism of Stacks
-07A4. -/
+/-- The tensor structure map of `Mates.pullQcMonoidal` is AxiomMath's isomorphism
+`Lg^*(K ⊗^L L) ≅ Lg^*K ⊗^L Lg^*L` ([Stacks, Tag 07A4]). -/
 theorem pullQcMonoidal_δ_hom (g : X' ⟶ X) (K L : (AlgebraicSpace.Dqc X).FullSubcategory) :
     (@Functor.OplaxMonoidal.δ _ _ (monoidalDqc X) _ _
         (monoidalDqc X') _

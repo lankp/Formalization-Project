@@ -19,11 +19,8 @@ public import Preliminaries.Tags.StacksAttribute
 
 An *open finite subgroupoid* of a groupoid in algebraic spaces is an open subspace of its
 arrow space, with the same object space and the restricted source and target morphisms, which
-is closed under composition and whose restricted source and target are finite. Such a
-subgroupoid *splits* a groupoid at a point `u` of the object space to the extent that it
-contains the arrows over `u`: a *strong splitting* contains every arrow whose source and
-target both map to `u`, a *splitting* contains every point of the stabilizer lying over `u`,
-and a *quasi-splitting* merely contains the identity arrow at `u`.
+is closed under composition and whose restricted source and target are finite. It is a
+*quasi-splitting* at a point `u` of the object space if it contains the identity arrow at `u`.
 
 Identity arrows are themselves a map on points: the identity arrow at a field-valued point of
 the object space is a field-valued point of the arrow space, and this respects the equivalence
@@ -36,10 +33,8 @@ relation defining points.
 * `AlgebraicGeometry.GroupoidInAlgebraicSpaces.identityPoint` and
   `AlgebraicGeometry.GroupoidInAlgebraicSpaces.identityOnPoints`: the identity arrow at a
   field-valued point, and the induced map on points.
-* `AlgebraicGeometry.GroupoidInAlgebraicSpaces.StrongSplitting`,
-  `AlgebraicGeometry.GroupoidInAlgebraicSpaces.Splitting` and
-  `AlgebraicGeometry.GroupoidInAlgebraicSpaces.QuasiSplitting`, with the three existence
-  statements `IsStronglySplitAt`, `IsSplitAt` and `IsQuasiSplitAt`.
+* `AlgebraicGeometry.GroupoidInAlgebraicSpaces.QuasiSplitting`, with the existence statement
+  `IsQuasiSplitAt`.
 
 ## Main results
 
@@ -57,16 +52,10 @@ composable for those restrictions, and `comp_restricts` says that this compositi
 the ambient one. Finiteness is therefore finiteness of a morphism into the *ambient* object
 space.
 
-The stabilizer used by `Splitting` is the one of
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.stabilizer`, read in the slice over the object
-space; its points are tested against `u` through its structure morphism and transported to
-points of the arrow space along
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.stabilizerArrow`.
-
 That the identity arrow descends to points is `Deformation.GroupoidInFunctors.map_identity`:
-restricting a section along a morphism of field spectra commutes with taking the identity
-arrow, so a common extension of two field-valued points of the object space gives a common
-extension of the two identity arrows.
+restricting a section along a morphism of field spectra commutes with taking the identity arrow, so
+a common extension of two field-valued points of the object space gives a common extension of the
+two identity arrows.
 
 ## References
 

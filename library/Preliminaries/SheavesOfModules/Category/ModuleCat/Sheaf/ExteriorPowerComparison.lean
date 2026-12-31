@@ -252,7 +252,7 @@ theorem sheafifyUnit_extPow_ιMulti (n : ℕ) (X : Cᵒᵖ) (s : Fin n → F.obj
 
 end UnitProd
 
-/-! ### The comparison morphism of Tag 01CG becomes an isomorphism -/
+/-! ### The sheafification of the sectionwise exterior algebra -/
 
 section Sheafification
 

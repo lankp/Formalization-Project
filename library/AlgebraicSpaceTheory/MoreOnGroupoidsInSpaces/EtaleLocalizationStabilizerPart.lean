@@ -13,21 +13,14 @@ public import SchemeTheory.MoreOnGroupoidSchemes.SliceSituation
 public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Defs
 
 /-!
-# The stabilizer part of a source fibre, and strong splittings as splittings
+# Finite sets of quasi-finite points of a fibre
 
-Étale localization of a groupoid scheme at a point `u` of its object scheme starts from a
-decomposition of the fibre `F_u = R ×_{s, U} Spec κ(u)` of the source morphism: the arrows from
-`u` to itself form a piece `Z_u` of `F_u` which is open and finite over `κ(u)`, while the rest
-of the fibre is discarded.  This file proves that decomposition from the standing hypotheses of
-the two splitting situations, and records that a strong splitting of a groupoid in algebraic
-spaces is a splitting.
+A finite set of points of a fibre at each of which the morphism is quasi-finite is open and closed
+in the fibre, and the open subscheme it cuts out is finite over the residue field.
 
-The input is purely local: a *finite* set of points of a fibre at each of which the morphism is
-quasi-finite is automatically open, and the open subscheme it cuts out is finite over the
-residue field.  Both splitting situations supply exactly such a set — in the strong splitting
-situation of Stacks 04RL it is the set of arrows with both endpoints at `u`, in the splitting
-situation of Stacks 0DTB it is the set of arrows underlying the points of the stabilizer group
-scheme lying over `u`.
+Étale localization of a groupoid scheme `(U, R, s, t, c)` at a point `u` of `U` uses this for the
+fibre of `s` over `u`.  The finite set consists of the arrows from `u` to itself (Stacks 04RL), or
+of those that underlie the points of the stabilizer over `u` (Stacks 0DTB).
 
 ## Main results
 
@@ -46,11 +39,6 @@ homeomorphism `AlgebraicGeometry.Scheme.Hom.fiberHomeo` onto the set-theoretic p
 the two fibres become the same set.  Finiteness over the residue field is then
 `AlgebraicGeometry.IsFinite.of_locallyQuasiFinite`: the open subscheme has finitely many points,
 each of them open, so it is discrete and quasi-compact over the residue field.
-
-That a strong splitting is a splitting is the observation that the arrow underlying a point of
-the stabilizer over `u` has source and target `u`, so it is one of the arrows that a strong
-splitting contains.  No property of the open finite subgroupoid is used, and the two structures
-share it unchanged.
 
 ## References
 

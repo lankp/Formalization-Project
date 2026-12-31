@@ -12,43 +12,26 @@ public import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.ExternalTens
 public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Basic
 
 /-!
-# The identity Fourier-Mukai kernel: reductions used in the proof of Tag 0G0E
+# Kernels supported on the diagonal
 
-Let `X` be a smooth proper scheme over a field `k` and let `K` be a perfect object of
-`D(𝒪_{X ×_k X})`. [Stacks, Tag 0G0E] asserts that if the Fourier-Mukai functor `Φ_K` induces on
-`D_perf(𝒪_X)` an endofunctor isomorphic to the identity, then `K ≅ Δ_*𝒪_X`. The source's proof has
-four steps: `K` is concentrated in degrees `≥ 0` (step 1) and `≤ 0` (step 2), the resulting
-coherent module is `s_*𝒪_X` for a section `s` of `pr₂` (step 3), and `s` is the diagonal
-(step 4).
-
-This file collects the statements about `K` that the proofs of those steps in
-`Duality/IdentityKernelStepOne.lean`, `Duality/IdentityKernelStepTwo.lean`,
-`Duality/IdentityKernelStepThree.lean` and their companions are built from, on top of the
-vocabulary (`perfectDerivedObjects`, `diagonalFourierMukaiKernel`, `RepresentsIdentityOnPerfect`)
-of `Duality/IdentityFourierMukaiKernel.lean`.
+Let `X` be a scheme over a field `k`, or over a base `S`. A morphism `s : X ⟶ X ×_S X` that is a
+section of both projections is the diagonal. So a kernel `Rs_*𝒪_X` with such an `s` is the kernel
+`Δ_*𝒪_X` of the identity Fourier-Mukai functor ([Stacks, Tag 0G0E], the last step of the proof).
 
 ## Main results
 
 * `DCAG.Duality.isNoetherian_pullback_self`: `X ×_k X` is Noetherian for `X` proper over `k`.
-* `DCAG.Duality.iso_diagonalFourierMukaiKernel_of_isSection`: the half of step 4 that holds for
-  an arbitrary morphism of schemes — a morphism sectioning both projections of `X ×_S X` is the
-  diagonal, so `K ≅ Rs_*𝒪_X` reads `K ≅ Δ_*𝒪_X`.
+* `DCAG.Duality.iso_diagonalFourierMukaiKernel_of_isSection`: if `K ≅ Rs_*𝒪_X` and `s` is a section
+  of both projections of `X ×_S X`, then `K ≅ Δ_*𝒪_X`.
 
 ## Implementation notes
 
-The model of the derived categories is selected at high priority, as in
-`Scheme/DerivedCategoriesOfVarieties/FourierMukai/DiagonalKernel.lean`: the imports
-can
-bring the locally small model of
-`library/Preliminaries/MoreOnAlgebra/DerivedCategory/LocallySmall.lean` as a
-competing instance of the same priority, and raising the standard model's priority keeps every
-statement in the category that `Φ_K` and the diagonal kernel of
-`Duality/IdentityFourierMukaiKernel.lean` are stated in.
+The derived categories are those of `HasDerivedCategory.standard`, with a raised priority of the
+local instance, so that the locally small model does not compete.
 
 ## References
 
 * [Stacks Project, Tag 0G0E](https://stacks.math.columbia.edu/tag/0G0E)
-* [Stacks Project, Tag 0FZ0](https://stacks.math.columbia.edu/tag/0FZ0)
 -/
 
 @[expose] public noncomputable section
@@ -63,7 +46,7 @@ namespace DCAG.Duality
 
 attribute [local instance 100000] HasDerivedCategory.standard
 
-/-! ### Steps 1 and 2 of the source's proof, reduced to the cohomological computation -/
+/-! ### The self-product of a proper scheme over a field -/
 
 /-- The product `X ×_k X` of a scheme proper over a field with itself is Noetherian: `X` is
 quasi-compact and locally of finite type over `Spec k`, hence Noetherian, and `pr₂` is again
@@ -76,13 +59,11 @@ theorem isNoetherian_pullback_self {k : Type u} [Field k] {X : Scheme.{u}}
   have : IsNoetherian X := isNoetherian_of_locallyOfFiniteType f
   isNoetherian_of_locallyOfFiniteType (Limits.pullback.snd f f)
 
-/-! ### Half of step 4: a section of both projections is the diagonal -/
+/-! ### A section of both projections is the diagonal -/
 
-/-- **A morphism sectioning both projections of `X ×_S X` is the diagonal**, so a kernel
-isomorphic to `Rs_*𝒪_X` is isomorphic to `Δ_*𝒪_X`.  This is the half of step 4 of the proof of
-[Stacks, Tag 0G0E] that is proved in this development; it needs nothing from the hypotheses of
-that tag, holding for an arbitrary morphism of schemes `f : X ⟶ S`, an arbitrary object `K` of
-`D(𝒪_{X ×_S X})` and an arbitrary `s`.
+/-- **A morphism sectioning both projections of `X ×_S X` is the diagonal**, so a kernel isomorphic
+to `Rs_*𝒪_X` is isomorphic to `Δ_*𝒪_X`.  This holds for every morphism of schemes `f : X ⟶ S`
+([Stacks, Tag 0G0E], the last step of the proof).
 
 The proof is the universal property of the fibre product: `s` and `Δ` agree after both
 projections, hence are equal, and `Rs_*𝒪_X` is then `Δ_*𝒪_X` on the nose. -/

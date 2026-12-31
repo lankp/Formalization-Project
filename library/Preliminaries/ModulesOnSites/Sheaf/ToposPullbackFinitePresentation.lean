@@ -203,8 +203,7 @@ noncomputable def presentationExtendScalarsOver
   (P.map (extendScalarsOver θ h₁ h₂ V) (extendScalarsOverUnitIso θ h₁ h₂ V)).ofIsIso
     (extendScalarsOverObjIso θ h₁ h₂ M V).hom
 
-/-- The presentation transported by `presentationExtendScalarsOver` is finite when `P` is; the
-finiteness of `P` is taken as an explicit hypothesis `hP`. -/
+/-- The presentation transported by `presentationExtendScalarsOver` is finite when `P` is. -/
 theorem isFinite_presentationExtendScalarsOver
     (M : _root_.SheafOfModules.{w} (commRingSheaf J A₁ h₁)) (V : C)
     (P : (M.over V).Presentation) (hP : P.IsFinite) :

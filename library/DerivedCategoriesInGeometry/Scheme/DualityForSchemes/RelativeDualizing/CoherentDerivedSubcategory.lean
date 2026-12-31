@@ -14,8 +14,8 @@ import Preliminaries.Tags.EgaSgaAttribute
 # A dualizing complex on a locally Noetherian scheme lies in `D_Coh(𝒪_X)`
 
 For a scheme `X` the subcategory `D_Coh(𝒪_X) ⊆ D(𝒪_X)` consists of the objects whose cohomology
-sheaf is coherent in every degree. On a locally Noetherian `X` a dualizing complex
-([Stacks, Tag 0A87]) is such an object: this is the first assertion of [Stacks, Tag 0A89].
+sheaf is coherent in every degree. On a locally Noetherian `X` a dualizing complex is such an object
+([Stacks, Tag 0A89]).
 
 ## Main definitions
 
@@ -23,24 +23,17 @@ sheaf is coherent in every degree. On a locally Noetherian `X` a dualizing compl
 
 ## Main results
 
-* `DCAG.Duality.mem_coherentDerivedCategory_of_isDualizingComplex` — **[Stacks, Tag 0A89]**, the
-  assertion that a dualizing complex is an object of `D_Coh(𝒪_X)`.
+* `DCAG.Duality.mem_coherentDerivedCategory_of_isDualizingComplex` — a dualizing complex is an
+  object of `D_Coh(𝒪_X)`.
 
 ## Implementation notes
 
-`D_Coh(𝒪_X)` is `DerivedCategoryB.derivedCategoryB` of `DCAG.Duality.isCoherentSheaf`, the
-general `D_B(A)` construction of [Stacks, Tag 06UP]; taking `B` to be coherence is what makes it
-the subcategory the duality statements of [Stacks, Tag 0A89] are phrased in. The coherence
-predicate is written `_root_.SheafOfModules.IsCoherent`, which inside the `Stacks.` namespace is a
-different constant from the unqualified name.
-
-The derived category `D(𝒪_X)` is an instance argument `HasDerivedCategory`, so the membership
-statement holds for any model of the derived category.
+`D_Coh(𝒪_X)` is `DerivedCategoryB.derivedCategoryB` of `DCAG.Duality.isCoherentSheaf`, the full
+subcategory of the objects with cohomology in a given class. The statement holds for every model of
+the derived category.
 
 ## References
 
-* [Stacks Project, Tag 06UP](https://stacks.math.columbia.edu/tag/06UP)
-* [Stacks Project, Tag 0A87](https://stacks.math.columbia.edu/tag/0A87)
 * [Stacks Project, Tag 0A89](https://stacks.math.columbia.edu/tag/0A89)
 -/
 

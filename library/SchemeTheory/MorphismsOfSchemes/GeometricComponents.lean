@@ -101,8 +101,7 @@ public theorem isEtaleAt_of_derivative_notMem {R : Type u} [CommRing R] {f : R[X
     (show (⟨q, ‹_›⟩ : PrimeSpectrum (AdjoinRoot f)) ∈ PrimeSpectrum.basicOpen _ from hq)
 
 /-- A finite `R`-algebra of finite presentation that is étale over `R` at every prime over a prime
-`p` of `R` is étale over `R` after inverting an element outside `p` (compare the proof of Stacks
-0551). -/
+`p` of `R` is étale over `R` after inverting an element outside `p`. -/
 public theorem exists_notMem_etale_localizationAway {R A : Type u} [CommRing R] [CommRing A]
     [Algebra R A] [Module.Finite R A] [Algebra.FinitePresentation R A] (p : Ideal R) [p.IsPrime]
     (hetale : ∀ (q : Ideal A) [q.IsPrime], q.LiesOver p → Algebra.IsEtaleAt R q) :

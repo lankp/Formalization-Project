@@ -21,8 +21,9 @@ pullback of the ratio.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjChartRatioPullback.pullbackNatTensorPowIso`: The comparison `(j^*L) ^⊗
-  n ≅ j^*(L ^⊗ n)` for the iterated tensor powers `DCAG.TensorPowers.natTensorPow`.
+* `DCAG.AlgebraicGeometry.ProjChartRatioPullback.pullbackNatTensorPowIso`: The comparison
+  `(j^*L) ^⊗ n ≅ j^*(L ^⊗ n)` for the iterated tensor powers
+  `CategoryTheory.MonoidalCategory.tensorPow`.
 * `DCAG.AlgebraicGeometry.ProjChartRatioPullback.pullSection`: The pullback of a global section of
   `L ^⊗ n`, as a global section of `(j^*L) ^⊗ n`.
 

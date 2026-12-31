@@ -21,11 +21,9 @@ composition with such a localization on either side.
 
 ## Main results
 
-* `Algebra.PseudoCoherent.trans`: a composition of pseudo-coherent ring maps is pseudo-coherent
-  (the algebra content of Stacks 0681).
+* `Algebra.PseudoCoherent.trans`: a composition of pseudo-coherent ring maps is pseudo-coherent.
 * `Algebra.PseudoCoherent.of_restrictScalars`: if `R → A` and `R → B` are pseudo-coherent and
-  `A → B` is an `R`-algebra map, then `A → B` is pseudo-coherent (the algebra content of
-  Stacks 0683).
+  `A → B` is an `R`-algebra map, then `A → B` is pseudo-coherent.
 * `Algebra.PseudoCoherent.of_isLocalizationAway`: a localization away from an element is
   pseudo-coherent.
 * `Algebra.PseudoCoherent.of_span_eq_top_target`: pseudo-coherence descends along a finite
@@ -59,8 +57,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-! ### Composition and cancellation -/
 
-/-- The algebra content of Stacks 0681. A composition of pseudo-coherent ring maps is
-pseudo-coherent. See also [SGA, 6 III 1.14]. -/
+/-- A composition of pseudo-coherent ring maps is pseudo-coherent ([Stacks, Tag 0681] for morphisms
+of schemes, [SGA, 6 III 1.14]). -/
 theorem _root_.Algebra.PseudoCoherent.trans
     {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
@@ -74,8 +72,8 @@ theorem _root_.Algebra.PseudoCoherent.trans
   refine Algebra.pseudoCoherent_iff_isModuleRelativelyPseudoCoherent.mpr ?_
   exact (PseudoCoherence.relativelyPseudoCoherent_iff_of_comp hrelRA _ 0).2.mp hrelAB
 
-/-- The algebra content of Stacks 0683. If two algebras over `R` are pseudo-coherent over
-`R`, then any `R`-algebra map between them is pseudo-coherent. -/
+/-- If two algebras over `R` are pseudo-coherent over `R`, then any `R`-algebra map between them is
+pseudo-coherent ([Stacks, Tag 0683] for morphisms of schemes). -/
 theorem _root_.Algebra.PseudoCoherent.of_restrictScalars
     {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
@@ -105,8 +103,8 @@ theorem pseudoCoherent_stableUnderComposition :
 /-! ### Flat maps of finite presentation -/
 
 /-- A localization away from an element is a pseudo-coherent ring map: the localization
-`Localization.Away r` is flat and of finite presentation, hence pseudo-coherent by Stacks 067J,
-and `S` is isomorphic to it as an `R`-algebra. -/
+`Localization.Away r` is flat and of finite presentation, hence pseudo-coherent, and `S` is
+isomorphic to it as an `R`-algebra. -/
 theorem _root_.Algebra.PseudoCoherent.of_isLocalizationAway {R : Type u} [CommRing R]
     (S : Type v) [CommRing S] [Algebra R S] (r : R) [IsLocalization.Away r S] :
     Algebra.PseudoCoherent R S := by
@@ -115,8 +113,8 @@ theorem _root_.Algebra.PseudoCoherent.of_isLocalizationAway {R : Type u} [CommRi
   exact (Algebra.PseudoCoherent.of_flat_of_finitePresentation R (Localization.Away r)).equiv
     (IsLocalization.algEquiv (Submonoid.powers r) _ S)
 
-/-- An isomorphism of rings is a pseudo-coherent ring map: `R` is pseudo-coherent over itself by
-Stacks 067J, and `e` is an isomorphism of `R`-algebras. -/
+/-- An isomorphism of rings is a pseudo-coherent ring map: `R` is flat and of finite presentation,
+hence pseudo-coherent, over itself, and `e` is an isomorphism of `R`-algebras. -/
 theorem _root_.Algebra.PseudoCoherent.of_ringEquiv {R : Type u} {S : Type v} [CommRing R]
     [CommRing S] (e : R ≃+* S) : @Algebra.PseudoCoherent R S _ _ e.toRingHom.toAlgebra := by
   algebraize [e.toRingHom]
@@ -156,10 +154,10 @@ private noncomputable def localizationAwaySingleIso {A : Type u} [CommRing A] (r
     (DerivedCategory.singleFunctor (ModuleCat.{u} (Localization.Away r)) 0).mapIso
       (extendScalarsRingIso (algebraMap A (Localization.Away r)))
 
-/-- The algebra content of the descent condition (1)(c) of Stacks 01SR for pseudo-coherent
-ring maps. If finitely many elements generate the unit ideal of `C` and each localization of
+/-- If finitely many elements generate the unit ideal of `C` and each localization of
 `C` away from one of them is pseudo-coherent over `R`, then `C` is pseudo-coherent over `R`.
-This is Stacks 067E applied to `C` as a module over itself. -/
+This is the locality of relative pseudo-coherence ([Stacks, Tag 067E]) for `C` as a module over
+itself. -/
 theorem _root_.Algebra.PseudoCoherent.of_span_eq_top_target
     {R C : Type u} [CommRing R] [CommRing C] [Algebra R C]
     {ι : Type u} [_root_.Finite ι] (s : ι → C) (hs : Ideal.span (Set.range s) = ⊤)
@@ -226,8 +224,7 @@ noncomputable def localizationAwayIsoDerivedExtensionScalars
     D.isLeftDerived
 
 /-- Localizing the target of a pseudo-coherent algebra away from an element keeps it relatively
-pseudo-coherent over the same base. This is Stacks 0679 with a trivial localization of the
-base. -/
+pseudo-coherent over the same base ([Stacks, Tag 0679]). -/
 private lemma relativelyPseudoCoherent_localizationAway_target
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] [Algebra.FiniteType R S]
     (r : S) [Algebra.FiniteType R (Localization.Away r)]
@@ -352,8 +349,7 @@ theorem pseudoCoherent_ofLocalizationSpan : OfLocalizationSpan @PseudoCoherent :
   pseudoCoherent_ofLocalizationSpanTarget.ofLocalizationSpan
     pseudoCoherent_stableUnderCompositionWithLocalizationAway.left
 
-/-- The affine-local conditions of Stacks 01SR for pseudo-coherent ring maps.
-Pseudo-coherence of ring maps is a local property: it is preserved by localization away from an
+/-- Pseudo-coherence of ring maps is a local property: it is preserved by localization away from an
 element of the source, it descends along a cover of the source or of the target by standard
 opens, and it is stable under composition with a localization of the target away from an
 element. -/

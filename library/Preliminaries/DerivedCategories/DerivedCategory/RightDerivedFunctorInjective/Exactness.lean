@@ -654,7 +654,8 @@ private noncomputable def rightDerivedPlusObjIso (A : C) (i : ℤ) :
   (Plus.homologyFunctor D i).mapIso
     (F.rightDerivedFunctorPlus.mapIso ((singleFunctorPlusIsoCompQh 0).app A))
 
-/-- Part (1) of [Stacks, Tag 015C]. -/
+/-- An object `A` is right acyclic for `F` if and only if `F(A) ⟶ R⁰F(A)` is an isomorphism and
+`Rⁱ F(A) = 0` for all `i > 0` ([Stacks, Tag 015C]). -/
 private lemma rightAcyclic_iff (A : C) :
     F.rightAcyclic A ↔
       (IsIso ((Plus.homologyFunctor D 0).map (F.rightDerivedFunctorPlusUnith.app
@@ -688,7 +689,8 @@ private lemma rightAcyclic_iff (A : C) :
     · exact (hsrc i hi.ne').isIso
         (IsZero.of_iso (hpos i hi) (rightDerivedPlusObjIso F A i).symm) _
 
-/-- Part (2) of [Stacks, Tag 015C], for a left exact `F`. -/
+/-- If `F` is left exact, then `A` is right acyclic for `F` if and only if `Rⁱ F(A) = 0` for all
+`i > 0` ([Stacks, Tag 015C]). -/
 private lemma rightAcyclic_iff_of_preservesFiniteLimits (A : C)
     (hF : PreservesFiniteLimits F) :
     F.rightAcyclic A ↔ ∀ i > 0, IsZero ((F.rightDerivedPlus i).obj A) := by

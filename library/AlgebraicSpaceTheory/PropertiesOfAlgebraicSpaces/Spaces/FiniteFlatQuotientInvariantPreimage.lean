@@ -16,9 +16,10 @@ public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.LocalAtTarget
 # An invariant open is the preimage of its image under a quotient map
 
 Let `(U, R, s, t, c)` be a groupoid scheme over `S` and `f : U ⟶ M` a morphism of `S`-schemes with
-kernel pair `(t, s)`.  The fibres of `f` are the `R`-equivalence classes, so an `R`-invariant subset
-of `U` is the preimage of its image.  Hence `f` is finite locally free as soon as its restrictions
-to the members of a covering by invariant opens are; this is a step of the proof of Stacks 07S6.
+kernel pair `(t, s)`. The fibres of `f` are the `R`-equivalence classes, so an `R`-invariant subset
+of `U` is the preimage of its image. Hence `f` is finite locally free as soon as its restrictions to
+the members of a covering by invariant opens are. This is used for the quotient of a scheme by a
+finite locally free groupoid ([Stacks, Tag 07S6]).
 
 ## Main results
 

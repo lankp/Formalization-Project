@@ -25,8 +25,9 @@ projections.  For `E ∈ D^-_coh(Y₁ ×_S Y₂)` the following are equivalent:
 
 * `isRelativelyPerfect_iff_transformOver_preserves`: **Corollary 1.4**, from Propositions 5.6, 6.2
   and 6.8.
-* `transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect`: the implications (1) ⇒ (2), from
-  Proposition 6.8 (1) ⇒ (2), Lemma 5.7 and Proposition 5.6 (1) ⇒ (2).
+* `transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect`: the implications (1) ⇒ (2).  For
+  `p₂`, a `p₂`-perfect `E` is `p₂`-quasi-perfect (`isQuasiPerfect_of_isRelativelyPerfect`), and
+  `Φ_E` then preserves perfect complexes (`isQuasiPerfect_snd_iff_perf_transformOver_obj`).
 * `isRelativelyPerfect_snd_iff_transformOver_preserves_perf`: the case of `p₂`.
 
 ## Implementation notes
@@ -64,11 +65,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section
 
-/-- **Corollary 1.4, (1) ⇒ (2)** (`cor:preservation`), without Theorem 1.3: for a Noetherian
+/-- **Corollary 1.4, (1) ⇒ (2)** (`cor:preservation`): for a Noetherian
 algebraic space `S'`, proper `f_i : Y_i ⟶ S'` and `E ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, if `E` is
 `p₁`-perfect then `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`, and if `E` is `p₂`-perfect then
-`Φ_E(Perf(Y₁)) ⊆ Perf(Y₂)` (Proposition 6.8 (1) ⇒ (2); Lemma 5.7 and Proposition 5.6
-(1) ⇒ (2)). -/
+`Φ_E(Perf(Y₁)) ⊆ Perf(Y₂)`. -/
 theorem transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
     (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)

@@ -41,8 +41,8 @@ variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
 
 /-! ### Exchanging the two sides of the comparison map -/
 
-/-- The comparison map `TensorProduct.piRightHom` of Stacks 059M, read on the other side of the
-tensor product: for `t : (∀ α, Q α) ⊗[R] M`, the `α`-th component of the image of `t` under
+/-- The comparison map `TensorProduct.piRightHom : M ⊗ ∏ Q α → ∏ (M ⊗ Q α)`, read on the other side
+of the tensor product: for `t : (∀ α, Q α) ⊗[R] M`, the `α`-th component of the image of `t` under
 `piRightHom R R M Q ∘ TensorProduct.comm` is the image of the `α`-th projection of `t`. -/
 private lemma piRightHom_comm_apply {A : Type*} {Q : A → Type*} [∀ α, AddCommGroup (Q α)]
     [∀ α, Module R (Q α)] (t : (∀ α, Q α) ⊗[R] M) (α : A) :
@@ -52,9 +52,9 @@ private lemma piRightHom_comm_apply {A : Type*} {Q : A → Type*} [∀ α, AddCo
   | tmul p m => simp
   | add t₁ t₂ h₁ h₂ => simp [h₁, h₂, map_add]
 
-/-- Injectivity of the comparison map of Stacks 059M, read on the other side of the tensor
-product: if `M` is Mittag-Leffler then an element of `(∀ α, Q α) ⊗[R] M` whose image in
-`Q α ⊗[R] M` vanishes for every `α` is zero. -/
+/-- If the comparison maps `M ⊗ ∏ Q α → ∏ (M ⊗ Q α)` are injective, as for a Mittag-Leffler module
+`M`, then an element of `(∀ α, Q α) ⊗[R] M` whose image in `Q α ⊗[R] M` vanishes for every `α` is
+zero. -/
 private lemma eq_zero_of_forall_rTensor_proj_eq_zero
     (hinj : ∀ (A : Type v) (Q : A → Type v) [∀ α, AddCommGroup (Q α)] [∀ α, Module R (Q α)],
       Function.Injective (TensorProduct.piRightHom R R M Q))
@@ -91,8 +91,9 @@ private lemma rTensor_mkQ_eq_zero_of_mem_range {N : Submodule R F} {x : F ⊗[R]
 
 /-- If `x ∈ F ⊗[R] M` lies in the image of `N i ⊗[R] M` for every member of a family `N` of
 submodules of `F`, and `M` is flat with `TensorProduct.piRightHom` injective for every family of
-`R`-modules in `Type v` — that is, `M` is a flat Mittag-Leffler module, by Stacks 059M — then `x`
-lies in the image of `(⨅ i, N i) ⊗[R] M`. -/
+`R`-modules in `Type v` — that is, `M` is a flat Mittag-Leffler module, by
+`Module.mittagLeffler_iff_piRightHom_injective` — then `x` lies in the image of
+`(⨅ i, N i) ⊗[R] M`. -/
 private lemma mem_range_rTensor_subtype_iInf [Module.Flat R M]
     (hinj : ∀ (A : Type v) (Q : A → Type v) [∀ α, AddCommGroup (Q α)] [∀ α, Module R (Q α)],
       Function.Injective (TensorProduct.piRightHom R R M Q))
@@ -232,10 +233,9 @@ private theorem ker_rTensor_equiv_comp {A B C T : Type*} [AddCommGroup A] [Modul
   exact LinearMap.ker_comp_of_ker_eq_bot _
     (LinearMap.ker_eq_bot_of_injective (e.rTensor T).injective)
 
-/-- The converse half of Stacks 059S, in the shape Lemma 05CP asks for: if the submodules of a
-finite free module carrying an element of its tensor product with the flat module `M` always have
-a least element, then every map out of a finite free module into `M` dominates and is dominated by
-a map into a finitely presented module. -/
+/-- Let `M` be flat. Suppose that for every finite free module `F` and `x ∈ F ⊗ M` there is a least
+submodule `N` of `F` such that `x` lies in the image of `N ⊗ M`. Then every map out of a finite free
+module into `M` dominates and is dominated by a map into a finitely presented module. -/
 private theorem exists_finitePresentation_ker_rTensor_eq [Small.{v} R] {M : Type v}
     [AddCommGroup M] [Module R M] [Module.Flat R M]
     (h₂ : ∀ (F : Type v) [AddCommGroup F] [Module R F] [Module.Free R F] [Module.Finite R F]

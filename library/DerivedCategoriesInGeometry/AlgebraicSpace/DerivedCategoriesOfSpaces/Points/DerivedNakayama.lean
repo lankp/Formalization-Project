@@ -19,8 +19,9 @@ public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integr
 /-!
 # A derived Nakayama lemma for complexes with finitely generated, unbounded cohomology
 
-The algebraic content of GL26 **Lemma 2.9**
-(`lem:support_is_cohomological_for_finite_type_cohomology`), Iyengar–Lipman–Neeman, Lemma A.1:
+The algebra behind GL26 **Lemma 2.9** (`lem:support_is_cohomological_for_finite_type_cohomology`),
+which describes the support of an object by its derived fibres; it goes back to
+Iyengar–Lipman–Neeman, Lemma A.1:
 
 * `isZero_extendScalars_residueField_iff`: let `R` be a Noetherian ring, `𝔭` a prime and
   `M ∈ D(R)` with every cohomology module finitely generated (**no boundedness**).  The derived
@@ -29,9 +30,9 @@ The algebraic content of GL26 **Lemma 2.9**
 * `isZero_of_isZero_extendScalars_residueField`: the local case, `R` local Noetherian and
   `κ` its residue field: `M ⊗ᴸ_R κ = 0` implies `M = 0`.
 
-AxiomMath has the derived Nakayama lemma only for pseudo-coherent (bounded above) complexes
-(Stacks 068U, `DCAG.Perfect.isZero_homology_of_fibreCohomologyVanishes_maximalIdeal`);
-there the highest cohomology module carries the argument, which is not available here.
+For a complex that is bounded above, Nakayama's lemma for the highest cohomology module suffices
+([Stacks, Tag 068U]).  Without a bound there is no highest one; here the fibre is reached through
+the cones of multiplication by the generators of the maximal ideal.
 
 ## Implementation notes
 
@@ -41,6 +42,7 @@ The proof uses AxiomMath's `prop_of_isGE_of_isLE`.
 
 * [GL26, Lemma 2.9]
 * [ILN15, Lemma A.1]
+* [Stacks, Tag 068U]
 -/
 
 @[expose] public noncomputable section
@@ -122,10 +124,9 @@ theorem fgHomology_tensor_iteratedSmulCone [IsNoetherianRing R]
     exact fgHomology_obj₃ _ hT (fgHomology_tensor_iteratedSmulCone hM l)
       (fgHomology_tensor_iteratedSmulCone hM l)
 
-/-- **The Koszul descent** over a local Noetherian ring: if `M` has finitely generated
-cohomology, `l` is a list of elements of the maximal ideal and `M ⊗ᴸ N(l) = 0`, then `M = 0`.
-(AxiomMath's `exists_smul_eq_zero_of_isZero_tensor_iteratedSmulCone` is the pseudo-coherent
-version; here Nakayama is applied to each finitely generated cohomology module.) -/
+/-- **The Koszul descent** over a local Noetherian ring: if `M` has finitely generated cohomology,
+`l` is a list of elements of the maximal ideal and `M ⊗ᴸ N(l) = 0`, then `M = 0`. Nakayama's lemma
+is applied to each finitely generated cohomology module. -/
 theorem isZero_of_isZero_tensor_iteratedSmulCone [IsLocalRing R] [IsNoetherianRing R]
     {M : DerivedCategory (ModuleCat.{u} R)} (hM : FGHomology M) :
     ∀ l : List R, (∀ a ∈ l, a ∈ maximalIdeal R) →
@@ -445,9 +446,9 @@ theorem subsingleton_localization_iff (N : Type u) [AddCommGroup N] [Module R N]
     rw [Module.End.isUnit_iff] at hu
     exact hu.1 (by rw [map_zero]; exact hz)
 
-/-- **Derived Nakayama at a prime of a Noetherian ring, for unbounded complexes** (the algebraic
-content of GL26 **Lemma 2.9**, `lem:support_is_cohomological_for_finite_type_cohomology`, after
-Iyengar–Lipman–Neeman, Lemma A.1): let `R` be Noetherian, `𝔭` a prime and `M ∈ D(R)` with finitely
+/-- **Derived Nakayama at a prime of a Noetherian ring, for unbounded complexes**
+(Iyengar–Lipman–Neeman, Lemma A.1; the algebra behind [GL26, Lemma 2.9]): let `R` be Noetherian, `𝔭`
+a prime and `M ∈ D(R)` with finitely
 generated cohomology modules (no boundedness).  Then the derived fibre `M ⊗ᴸ_R κ(𝔭)` vanishes iff
 every `Hⁱ(M)` vanishes at `𝔭` (every element is killed by an element outside `𝔭`). -/
 theorem isZero_extendScalars_residueField_iff {M : DerivedCategory (ModuleCat.{u} R)}

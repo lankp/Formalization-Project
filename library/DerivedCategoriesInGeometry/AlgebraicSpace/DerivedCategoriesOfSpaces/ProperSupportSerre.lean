@@ -31,8 +31,9 @@ public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 # The empty set and the zero module have proper support
 
 Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` which is locally of finite
-type.  The empty subset of `|X|` is proper over `Y` in the sense of Stacks 0CZD, and so is the
-support of a zero module.
+type.  A closed subset of `|X|` is proper over `Y` if the closed subspaces with this set of points
+are ([Stacks, Tag 0CZD]).  The empty subset is proper over `Y`, and so is the support of a zero
+module.
 
 ## Main results
 

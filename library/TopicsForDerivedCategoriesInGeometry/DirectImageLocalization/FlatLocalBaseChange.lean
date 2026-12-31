@@ -270,8 +270,8 @@ theorem dbCohSupported_le_inverseImage_pull_fst [IsLocalRing R] [IsLocalRing R']
     (isFlatHom_fst_representedSpaceMap hc) _
 
 /-- **Lemma 5.2** (`lem:completion-flat-local`), (2), the second assertion: for a flat homomorphism
-`R → R'` and a proper morphism `f : Y ⟶ Spec R`, the base change morphisms of Lemma 2.11 form an
-isomorphism `Lc^*Rf_*E ≅ Rp_*Lq^*E`, natural in `E ∈ D_qc(Y)`.
+`R → R'` and a proper morphism `f : Y ⟶ Spec R`, the base change morphisms
+`Lc^*Rf_*E ⟶ Rp_*Lq^*E` form an isomorphism, natural in `E ∈ D_qc(Y)`.
 
 Source statement: "Moreover, there exists an isomorphism $\mathbf{L}c^\ast\mathbf{R}f_\ast E \cong
 \mathbf{R}p_\ast\mathbf{L}q^\ast E$, natural in $E \in D_{\operatorname{qc}}(Y)$." -/

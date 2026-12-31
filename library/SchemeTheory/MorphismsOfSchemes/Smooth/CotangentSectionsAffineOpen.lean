@@ -228,7 +228,7 @@ theorem existsUnique_linearMap_comp_universalD (hU : IsAffineOpen U) (hV : IsAff
 
 end Corepresentation
 
-/-! ### The isomorphism `Ω[A⁄R] ≃ₗ[A] Γ(Ω_{X/S}, U)` -/
+/-! ### The isomorphism of `Ω[A⁄R]` with the sections `Γ(Ω_{X/S}, U)` over an affine open -/
 
 section Main
 

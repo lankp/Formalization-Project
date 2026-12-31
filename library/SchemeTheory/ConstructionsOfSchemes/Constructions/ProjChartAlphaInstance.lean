@@ -26,15 +26,16 @@ to `ψ(f)` ([Stacks, Tag 01N8]).
 
 * `DCAG.AlgebraicGeometry.ProjChartAlphaInstance.pullbackDegreeSection`: `m f`: the pullback along
   `φ : Y ⟶ U_d` of the global section of `𝒪_X(d)` given by a homogeneous element `f` of degree `d`.
-* `DCAG.AlgebraicGeometry.ProjChartAlphaInstance.alpha`: The isomorphism `α : φ⁎𝒪_{U_d}(d) ≅ L^{⊗
-  1}` of [Stacks, Tag 01N8], glued from division by `m f` and multiplication by `ψ(f)`. The
-  hypothesis `hmatch` states that the sections `m f` and `ψ(f)` have the same transition functions.
+* `DCAG.AlgebraicGeometry.ProjChartAlphaInstance.alpha`: The isomorphism
+  `α : φ⁎𝒪_{U_d}(d) ≅ L^{⊗ 1}` ([Stacks, Tag 01N8]), glued from division by `m f` and multiplication
+  by `ψ(f)`. The hypothesis `hmatch` states that the sections `m f` and `ψ(f)` have the same
+  transition functions.
 
 ## Main results
 
 * `DCAG.AlgebraicGeometry.ProjChartAlphaInstance.isInvertibleModule_pullbackTwist`: `φ⁎𝒪_{U_d}(d)`
-  is an invertible `𝒪_Y`-module. For `φ = 𝟙` this is the module of the universal family of [Stacks,
-  Tag 01N9].
+  is an invertible `𝒪_Y`-module. For `φ = 𝟙` this is the module of the universal family
+  ([Stacks, Tag 01N9]).
 * `DCAG.AlgebraicGeometry.ProjChartAlphaInstance.le_nonvanishingOpen_pullbackDegreeSection`: If `φ`
   maps an open `W` of `Y` into the standard open `D₊(f)`, then the section `m f` does not vanish on
   `W`.
@@ -132,7 +133,7 @@ instance isInvertibleModule_restrict_twistingSheaf_degreeOpen :
   rwa [mul_one] at h
 
 /-- `φ⁎𝒪_{U_d}(d)` is an invertible `𝒪_Y`-module. For `φ = 𝟙` this is the module of the universal
-family of [Stacks, Tag 01N9]. -/
+family ([Stacks, Tag 01N9]). -/
 @[stacks 01N9 "the universal family (d, 𝒪_{U_d}(d), ψ^d): 𝒪_{U_d}(d) is an invertible \
 𝒪_{U_d}-module"]
 instance isInvertibleModule_pullbackTwist (φ : Y ⟶ (degreeOpen 𝒜 d).toScheme) :
@@ -194,7 +195,7 @@ theorem le_nonvanishingOpen_pullbackDegreeSection_of_glue (hd : 0 < d)
       (DCAG.AlgebraicGeometry.ProjChartGluing.preimage_basicOpen_eq_nonvanishingOpen 𝒜 hd ψ
         hWle hcover hglue f).ge)
 
-/-- The isomorphism `α : φ⁎𝒪_{U_d}(d) ≅ L^{⊗ 1}` of [Stacks, Tag 01N8], glued from division by `m f`
+/-- The isomorphism `α : φ⁎𝒪_{U_d}(d) ≅ L^{⊗ 1}` ([Stacks, Tag 01N8]), glued from division by `m f`
 and multiplication by `ψ(f)`. The hypothesis `hmatch` states that the sections `m f` and `ψ(f)` have
 the same transition functions. -/
 def alpha (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)

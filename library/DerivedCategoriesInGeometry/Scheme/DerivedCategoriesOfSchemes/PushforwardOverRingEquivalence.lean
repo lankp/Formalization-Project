@@ -23,8 +23,9 @@ Let `f : X ⟶ S` be an affine morphism of schemes, `g : (X, 𝒪_X) ⟶ (S, f_*
 of ringed spaces and `Φ = Rg_* : D(𝒪_X) ⥤ D(f_* 𝒪_X)`. The unit and the counit of `Lg^* ⊣ Φ` are
 isomorphisms on objects with quasi-coherent cohomology, so `Φ` is an equivalence
 `D_QCoh(𝒪_X) ⥤ D_QCoh(f_* 𝒪_X)` ([Stacks, Tag 0AVW]), for every model of the derived categories. By
-dévissage it suffices to consider quasi-coherent modules, where this is [Stacks, Tag 01SB]. The
-results are in the namespace `DCAG.AlgebraicGeometry.DerivedAffinePushforward`.
+dévissage it suffices to consider quasi-coherent modules, where this is the equivalence
+`QCoh(𝒪_X) ≌ QCoh(f_* 𝒪_X)` ([Stacks, Tag 01SB]). The results are in the namespace
+`DCAG.AlgebraicGeometry.DerivedAffinePushforward`.
 
 ## Main results
 
@@ -32,8 +33,8 @@ results are in the namespace `DCAG.AlgebraicGeometry.DerivedAffinePushforward`.
   isomorphism on `D_QCoh(𝒪_X)`.
 * `isIso_mapDerivedCategoryPullbackModulesAdjunction_unit_app`: the unit of `Lg^* ⊣ Φ` is an
   isomorphism on `D_QCoh(f_* 𝒪_X)`.
-* `isEquivalence_derivedQuasicoherentPushforwardOverRing`: the equivalence clause of
-  [Stacks, Tag 0AVW], at any model.
+* `isEquivalence_derivedQuasicoherentPushforwardOverRing`: `Φ` is an equivalence
+  `D_QCoh(𝒪_X) ⥤ D_QCoh(f_* 𝒪_X)`, at any model.
 
 ## References
 
@@ -67,8 +68,8 @@ variable {X S : Scheme.{u}} (f : X ⟶ S)
   [HasDerivedCategory.{w} (SheafOfModules.{u} (pushforwardRing f.base X.ringCatSheaf))]
   [HasDerivedCategory.{w} (SheafOfModules.{u} S.ringCatSheaf)]
 
-/-- The quasi-inverse `𝒢 ↦ f^*𝒢 ⊗_{f^*f_*𝒪_X} 𝒪_X` of [Stacks, Tag 01SB] is additive, being a
-left adjoint. -/
+/-- The functor `𝒢 ↦ f^*𝒢 ⊗_{f^*f_*𝒪_X} 𝒪_X`, quasi-inverse to `f_*` on quasi-coherent modules, is
+additive, being a left adjoint. -/
 instance pullbackModules_additive : (pullbackModules f).Additive :=
   (AffineQcohEquivalence.pullbackPushforwardAdjunction f).left_adjoint_additive
 

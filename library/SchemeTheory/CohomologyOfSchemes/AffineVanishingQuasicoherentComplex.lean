@@ -178,7 +178,7 @@ private theorem isIso_homologyFunctor_homSecs_map_quot_map_iff (φ : K ⟶ L) (i
       (DerivedCategory.homologyFunctor (ModuleCat.{u} A) i))]
   exact isIso_homologyFunctor_map_Q_map_iff _ i
 
-/-! ### Serre vanishing and the two bounds of Stacks 08D4 -/
+/-! ### Vanishing of the higher cohomology on an affine scheme -/
 
 /-- On an affine scheme, the higher right derived functors of the global sections with values in
 `A`-modules vanish on quasi-coherent modules. -/

@@ -50,7 +50,7 @@ Y' --g---> Y
 ```
 be a cartesian square of algebraic spaces with `f` and `g` quasi-compact and quasi-separated and
 `Y'` affine, let `E ∈ D_QCoh(𝒪_X)`, `K' ∈ D_QCoh(𝒪_{X'})` and `φ : L(g')^*E ⟶ K'`. The composite
-`Lg^*Rf_*E ⟶ Rf'_*L(g')^*E ⟶ Rf'_*K'` of Stacks 0DKH is invertible as soon as the map on `X`
+`Lg^*Rf_*E ⟶ Rf'_*L(g')^*E ⟶ Rf'_*K'` ([Stacks, Tag 0DKH]) is invertible as soon as the map on `X`
 
 `E ⊗ᴸ Lf^*Rg_*𝒪_{Y'} ⟶ E ⊗ᴸ Rg'_*L(f')^*𝒪_{Y'} ⟶ Rg'_*(L(g')^*E ⊗ᴸ L(f')^*𝒪_{Y'})
   ⟶ Rg'_*(K' ⊗ᴸ L(f')^*𝒪_{Y'})`
@@ -159,8 +159,9 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_isIso_tensor (sq : IsPullback g
     (smallEtaleDerivedTensor B S hS Y') O'
     (smallEtaleDerivedTensorProduct B S hS Y').unitComplexNatIso _ h₁
 
-/-- `isIso_smallEtaleDerivedBaseChangeComp_of_isIso_tensor` for the composite
-`AlgebraicGeometry.Space.smallEtaleDerivedBaseChangeComp` of Stacks 0DKH. -/
+/-- In a cartesian square with `f` and `g` quasi-compact and quasi-separated and `Y'` affine, the
+base change map `smallEtaleDerivedBaseChangeComp` attached to `φ` is invertible if the map
+`smallEtaleTensorBaseChangeCompMap` on `X` is. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_isIso_tensorBaseChangeCompMap
     (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
@@ -176,9 +177,9 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_isIso_tensorBaseChangeCompMap
   isIso_smallEtaleDerivedBaseChangeComp_of_isIso_tensor B S hS f g f' g' sq hfqc hfqs hgqc hgqs
     hY' E hE K' hK' φ hψ
 
-/-- **The converse over an affine `X`.**  For a cartesian square with `f` and `g`
-quasi-compact and quasi-separated and `X`, `Y'` affine, `smallEtaleTensorBaseChangeCompMap` is
-invertible as soon as the composite `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E ⟶ Rf'_*K'` of Stacks 0DKH is. -/
+/-- **The converse over an affine `X`.** For a cartesian square with `f` and `g` quasi-compact and
+quasi-separated and `X`, `Y'` affine, `smallEtaleTensorBaseChangeCompMap` is invertible as soon as
+the composite `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E ⟶ Rf'_*K'` is. -/
 theorem isIso_smallEtaleTensorBaseChangeCompMap_of_isIso (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hgqc : IsQuasiCompact B S hS g.hom) (hgqs : IsQuasiSeparated B S hS g.hom)

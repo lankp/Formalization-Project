@@ -12,13 +12,17 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.Splittings
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The arrow containment of Stacks 03FM: the strong splitting
+# Field-valued points from sections over a residue field
 
-This file defines the point `u'` of `|U'|` (`AlgebraicGeometry.Space.fibreValuedPoint`), proves
-the arrow containment `AlgebraicGeometry.Space.contains_arrows_fibreValuedPoint`, builds
-`Z_univ` as a strong splitting of `R|_{U'}` at `u'`
-(`AlgebraicGeometry.Space.restrictedStrongSplitting`), and concludes Stacks 03FM,
-`AlgebraicGeometry.Space.exists_stronglySplit_of_strongSplittingSituation`.
+Let `u` be a point of the object scheme of a groupoid scheme.  A section of an algebraic space over
+the spectrum of the residue field at `u` determines a field-valued point of the space,
+`AlgebraicGeometry.Space.residueSectionValuedPoint`.  For the étale localization of the groupoid at
+`u` the space is the object space of the finite part of the source, and the point is the one over
+`u`.
+
+## References
+
+* [Stacks Project, Tag 03FM](https://stacks.math.columbia.edu/tag/03FM)
 -/
 @[expose] public noncomputable section
 
@@ -43,7 +47,7 @@ variable {S : Scheme.{u}} (G : DCAG.Groupoids.GroupoidScheme S)
     x ∈ W ↔ G.target.left (G.source.left.fiberι u x) = u)
   (hWfin : AlgebraicGeometry.IsFinite (W.ι ≫ G.source.left.fiberToSpecResidueField u))
 
-/-! ### The point `u'` of `|U'|` and the strong splitting -/
+/-! ### The field-valued point of a section -/
 
 /-- The field-valued point of an algebraic space determined by a section of it over the
 spectrum of the residue field at `u`. -/

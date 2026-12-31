@@ -322,8 +322,9 @@ end Standard
 open DCAG.DerivedPullback.Composition (derivedPullbackCompIsoCanonical) in
 /-- The derived base change map at the locally small model is invertible where it is at the standard
 model. For a commutative square of ringed spaces and `K ∈ D(𝒪_X)`, if the derived base change map
-`Lg^*Rf_*K ⟶ Rf'_*L(g')^*K` of [Stacks, Tag 08HY] is invertible at the standard model, then so is
-the base change map of the derived adjunctions at the locally small model. -/
+`Lg^*Rf_*K ⟶ Rf'_*L(g')^*K` (`DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap`) is invertible
+at the standard model, then so is the base change map of the derived adjunctions at the locally
+small model. -/
 theorem isIso_baseChangeMap_of_isIso_derivedBaseChangeMap {X' X S' S : RingedSpace.{u, u}}
     (g' : X' ⟶ X) (f' : X' ⟶ S') (f : X ⟶ S) (g : S' ⟶ S) (sq : g' ≫ f = f' ≫ g)
     (K : @DerivedCategory _ _ _ (HasDerivedCategory.standard

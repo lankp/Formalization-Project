@@ -57,12 +57,12 @@ theorem rightAcyclic_pushforward [IsAffineHom f] (F : X.Modules) [F.IsQuasicoher
       (Scheme.Modules.pushforward f) F).2 inferInstance).2
     fun i hi ↦ DCAG.Cohomology.Affine.isZero_rightDerived_pushforward_of_isAffineHom f F i hi
 
-/-- **[Stacks, Tag 01XC] in degree `n : ℕ`.** The `n`-th higher direct image of a quasi-coherent
-module along an affine morphism vanishes for `n > 0`.
+/-- The `n`-th higher direct image of a quasi-coherent module along an affine morphism vanishes for
+`n > 0` ([Stacks, Tag 01XC]).
 
-The affine opens of `S` are a basis, and the preimage of an affine open under an affine morphism
-is an affine open, over which [Stacks, Tag 01XB] kills the cohomology of a quasi-coherent module
-in positive degree; so
+The affine opens of `S` are a basis, and the preimage of an affine open under an affine morphism is
+an affine open, over which a quasi-coherent module has no cohomology in positive degree
+(`DCAG.Cohomology.Cech.isZero_hgroup_of_isAffineOpen`); so
 `isZero_rightDerivedPlus_pushforward_of_isZero_hgroup_preimage` applies. -/
 theorem isZero_rightDerivedPlus_pushforward_nat [IsAffineHom f] (F : X.Modules)
     [F.IsQuasicoherent] (n : ℕ) (hn : 0 < n) :
@@ -71,8 +71,8 @@ theorem isZero_rightDerivedPlus_pushforward_nat [IsAffineHom f] (F : X.Modules)
     fun V hV ↦ DCAG.Cohomology.Cech.isZero_hgroup_of_isAffineOpen X F (f ⁻¹ᵁ V)
       (hV.preimage f) n hn
 
-/-- **[Stacks, Tag 01XC] in Mathlib's `ℕ`-indexed spelling.** This is the form that
-[Stacks, Tag 01F4] part (1) takes as its hypothesis. -/
+/-- The higher direct images `R^n f_* F`, `n > 0`, of a quasi-coherent module along an affine
+morphism vanish ([Stacks, Tag 01XC]), for Mathlib's right derived functors indexed by `ℕ`. -/
 theorem isZero_rightDerived_pushforward [IsAffineHom f] (F : X.Modules) [F.IsQuasicoherent]
     (n : ℕ) (hn : 0 < n) :
     IsZero (((Scheme.Modules.pushforward f).rightDerived n).obj F) :=

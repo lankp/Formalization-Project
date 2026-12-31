@@ -22,8 +22,9 @@ import Preliminaries.CohomologyOnSites.Monoidal.CanonicalMonoidalStructure
 /-!
 # Derived stalks of invertible objects, for the canonical monoidal structures
 
-An invertible object `K` of `D(𝒪)`, for the symmetric monoidal structure of [Stacks, Tag 0FPT], has
-invertible derived stalks in `D(𝒪_x)`, for the symmetric monoidal structure of [Stacks, Tag 0FNQ].
+The derived tensor product makes `D(𝒪)` and `D(𝒪_x)` symmetric monoidal categories, with the
+structure sheaf and the stalk ring in degree zero as units. An invertible object `K` of `D(𝒪)` has
+invertible derived stalks in `D(𝒪_x)`.
 
 ## Main definitions
 
@@ -124,13 +125,13 @@ local instance hasTensor₄ObjExtSpace : ∀ (X₁ X₂ X₃ X₄ : GradedObject
 
 variable [HasDerivedCategory.{u + 1} (DCAG.SheafOfModules.DerivedMonoidal.Mod Rc)]
 
-/-! ### The monoidal structure of Tag 0FNQ at the stalk ring -/
+/-! ### The monoidal structure on the derived category of the stalk ring -/
 
 /-- The standard derived category of modules over the stalk ring. -/
 abbrev stalkStd : HasDerivedCategory.{u + 1} (ModuleCat.{u} (stalkRing Rc x)) :=
   HasDerivedCategory.standard _
 
-/-- The monoidal structure of [Stacks, Tag 0FNQ] on `D(𝒪_x)`. -/
+/-- The monoidal structure on `D(𝒪_x)` given by the derived tensor product ([Stacks, Tag 0FNQ]). -/
 @[instance_reducible]
 def stalkMonoidal :
     letI := stalkStd Rc x
@@ -138,7 +139,8 @@ def stalkMonoidal :
   (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
     (stalkRing Rc x : Type u)).choose
 
-/-- The braiding of [Stacks, Tag 0FNQ] on `D(𝒪_x)`, with the Koszul signs. -/
+/-- The braiding of the derived tensor product on `D(𝒪_x)`: the exchange of the factors, with the
+sign `(-1)^{pq}` in degrees `p` and `q` ([Stacks, Tag 0FNQ]). -/
 @[instance_reducible]
 def stalkBraided :
     letI := stalkStd Rc x
@@ -168,8 +170,8 @@ def stalkUnitComparison :
 
 /-! ### Invertibility passes to derived stalks -/
 
-/-- An invertible object of `D(𝒪)`, for the monoidal structure of [Stacks, Tag 0FPT], has an
-invertible derived stalk in `D(𝒪_x)` at every point. -/
+/-- An invertible object of `D(𝒪)`, for the derived tensor product, has an invertible derived stalk
+in `D(𝒪_x)` at every point. -/
 theorem isInvertible_derivedStalk
     (K : DerivedCategory (DCAG.SheafOfModules.DerivedMonoidal.Mod Rc))
     (hK : letI := DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal Rc

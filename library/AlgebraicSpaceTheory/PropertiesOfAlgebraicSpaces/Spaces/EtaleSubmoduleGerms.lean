@@ -16,10 +16,10 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 
 Let `g : Y ⟶ X` be an étale morphism of algebraic spaces, let `M` be an `𝒪_X`-module and let `N` be
 a submodule of `M|_Y`. For a geometric point `x̄` of `X` and a lift `t` of `x̄` to `Y` this file
-considers the germs in `M_x̄` of the sections of `N` at `t`. By Stacks 08GT the stalk of `M|_Y` at
-`t` is `M_x̄`, so these germs determine `N`, and they do not change when `N` is restricted along an
-étale morphism to `Y`. This gives a criterion for the compatibility of submodules on different étale
-charts.
+considers the germs in `M_x̄` of the sections of `N` at `t`. The stalk of `M|_Y` at `t` is `M_x̄`
+(`AlgebraicGeometry.Space.restrictionPresheafFiberIso`), so these germs determine `N`, and they do
+not change when `N` is restricted along an étale morphism to `Y`. This gives a criterion for the
+compatibility of submodules on different étale charts.
 
 ## Main definitions
 
@@ -101,7 +101,8 @@ theorem germ_mem_etaleGermSet (N : ((etaleModulePullback.{u, u} B S hS g hg).obj
         etaleGermSet B S hS g hg N t :=
   ⟨V, w, n, hn, rfl⟩
 
-/-- The value on a germ of the isomorphism of Stacks 08GT for presheaves of sets. -/
+/-- The value on a germ of the isomorphism between the stalk of the restriction of a presheaf of
+sets to `Y` at a lift of `x̄` and its stalk at `x̄`. -/
 theorem restrictionPresheafFiberIso_hom_toPresheafFiber_apply
     {x : GeometricPoint B S hS X.1} (t : GeometricPointLift B S hS g.hom x)
     (P : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type u) (Z : SmallEtale B S hS Y.1)

@@ -78,7 +78,7 @@ theorem presheaf_of_zariskiCover_presheaf_pullback_snd {P : MorphismProperty Sch
   presheaf_of_affineBaseChange B S hS hP hF hG fun _ hZ g ↦
     exists_representing_of_zariskiCover_of_isAffine B S hS hP hF hG hU h hZ g
 
-/-! ### Stacks 03M4 -/
+/-! ### The characterizations of open immersions and of immersions -/
 
 /-- **Stacks 03M4 for a property `P`** that is Zariski local on the target and satisfies effective
 descent along surjective étale morphisms. The following are equivalent for a morphism `f : F ⟶ G` of
@@ -188,7 +188,7 @@ theorem isImmersion_tfae
     ] :=
   presheaf_tfae B S hS _ inferInstance hdesc hF hG f
 
-/-! ### Stacks 03WM -/
+/-! ### The characterizations of quasi-affine morphisms -/
 
 /-- **Stacks 03WM, (2) ⟹ (1).** A quasi-affine morphism of algebraic spaces is representable, and
 its represented base changes are quasi-affine. -/

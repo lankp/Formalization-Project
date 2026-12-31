@@ -262,8 +262,8 @@ private theorem depth_quotSMulTop_add_one_le (hx : x ∈ I) (hreg : IsSMulRegula
   calc depth R I (QuotSMulTop x M) + 1 ≤ depth R I M - 1 + 1 := add_le_add h2 le_rfl
     _ = depth R I M := tsub_add_cancel_of_le h1
 
-/-- The depth drops by at most one: the short exact sequence `0 → M →(x·) M → M/xM → 0` and
-Stacks 00LX. -/
+/-- The depth drops by at most one, by the inequalities between the depths of the terms of a short
+exact sequence ([Stacks, Tag 00LX]), applied to `0 → M →(x·) M → M/xM → 0`. -/
 private theorem depth_le_depth_quotSMulTop_add_one (hreg : IsSMulRegular M x) :
     depth R I M ≤ depth R I (QuotSMulTop x M) + 1 := by
   have h := (Module.min_depth_le_depth_of_exact I (LinearMap.exact_lsmul_mkQ_smul_top M x) hreg

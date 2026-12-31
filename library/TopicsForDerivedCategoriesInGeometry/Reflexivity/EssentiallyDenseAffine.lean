@@ -35,12 +35,12 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.FibreBounds
 public import TopicsForDerivedCategoriesInGeometry.Reflexivity.Basic
 
 /-!
-# GL26 Lemma 7.20, (1) ⟹ (3), the affine case
+# Tor independence from an invertible base change map: the affine case
 
-Guisado Villalgordo–Lank (GL26), **Lemma 7.20** (`lem:characterize_tor-independence`),
-(1) ⟹ (3), affine case (Lipman, Lemma 3.10.3.1): `torIndependent_of_thetaIsoAtStructure`. For affine
-`U₀ ⟶ W₀ ⟵ V₀` with rings `A ⟵ R ⟶ C` and a fibered square `X' ⟶ U, X' ⟶ V` over `W` of represented
-spaces, if `θ` is invertible at `𝒪_U` then `Tor_i^R(A, C) = 0` for `i > 0`.
+For affine `U₀ ⟶ W₀ ⟵ V₀` with rings `A ⟵ R ⟶ C` and a fibered square `X' ⟶ U, X' ⟶ V` over `W` of
+represented spaces, if the base change map `θ` of the derived inverse and direct images is
+invertible at `𝒪_U`, then `Tor_i^R(A, C) = 0` for `i > 0` (`torIndependent_of_thetaIsoAtStructure`,
+[Lip09, Lemma 3.10.3.1]).  This is the affine case of [GL26, Lemma 7.20, (1) ⟹ (3)].
 
 ## Main definitions
 
@@ -50,25 +50,22 @@ spaces, if `θ` is invertible at `𝒪_U` then `Tor_i^R(A, C) = 0` for `i > 0`.
 ## Main results
 
 * `torIndependent_of_isZero_homology`: Tor independence from the cohomology of a derived base
-  change..
+  change.
 * `torIndependent_congr`: `Algebra.TorIndependent` along equal structure maps.
-* `appLE_top_top`: The ring map `Γ(W₀) ⟶ Γ(U₀)` of the statement (`appLE ⊤ ⊤`) is `appTop`.
-* `theta_source_eq`: The source of `θ` at `𝒪_U`, as an object of `D(𝒪_V)`.
-* `theta_target_eq`: The target of `θ` at `𝒪_U`, as an object of `D(𝒪_V)`.
-* `isZero_homology_of_iso`: The geometric step of the affine case (Lipman, Lemma 3.10.3.1).
-* `torIndependent_of_thetaIsoAtStructure`: The affine case of Lemma 7.20, (1) ⟹ (3)
-  (`lem:characterize_tor-independence`; Lipman, Lemma 3.10.3.1).
+* `appLE_top_top`: the ring map `Γ(W₀) ⟶ Γ(U₀)` of the statement (`appLE ⊤ ⊤`) is `appTop`.
+* `theta_source_eq`: the source of `θ` at `𝒪_U`, as an object of `D(𝒪_V)`.
+* `theta_target_eq`: the target of `θ` at `𝒪_U`, as an object of `D(𝒪_V)`.
+* `isZero_homology_of_iso`: the geometric step of the proof.
+* `torIndependent_of_thetaIsoAtStructure`: the theorem.
 
 ## Implementation notes
 
 The algebras of the statement are given by `appLE ⊤ ⊤`, which is `appTop` (`appLE_top_top`).
 
-The proof uses AxiomMath's `isZero_representedAffineAssociated_obj_iff`.
-
 ## References
 
 * [GL26] Lemma 7.20.
-* [Stacks Project](https://stacks.math.columbia.edu), Tag 00M3.
+* [Lip09] Lemma 3.10.3.1.
 -/
 
 @[expose] public noncomputable section
@@ -162,7 +159,7 @@ def pushStructureIso (uw : U₀ ⟶ W₀) :
 
 end Push
 
-/-! ### The affine case of Lemma 7.20, (1) ⟹ (3) -/
+/-! ### Tor independence from an invertible base change map, on affine spaces -/
 
 section Main
 

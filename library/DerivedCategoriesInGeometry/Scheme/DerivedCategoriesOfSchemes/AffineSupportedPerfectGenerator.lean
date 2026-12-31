@@ -43,10 +43,10 @@ restriction to `O`.
 
 ## Main results
 
-* `DCAG.Duality.AffineSupportedGenerator.exists_isPerfect_detecting_of_isAffine`: the generator,
-  the case of an affine scheme of [Stacks, Tag 0A9A].
+* `DCAG.Duality.AffineSupportedGenerator.exists_isPerfect_detecting_of_isAffine`: the generator
+  ([Stacks, Tag 0A9A], affine case).
 * `DCAG.Duality.AffineSupportedGenerator.exists_isPerfect_bijective_restrict_of_isAffine`: the
-  restriction to `O`, a step in the proof of [Stacks, Tag 0AEC].
+  restriction to `O` (compare the proof of [Stacks, Tag 0AEC]).
 
 ## References
 
@@ -302,10 +302,10 @@ private theorem isZero_of_forall_hom_restrict_koszulObject_eq_zero (F : DerivedC
 
 end Detecting
 
-/-- The affine case of [Stacks, Tag 0A9A].  Let `Y` be an affine scheme and `C ⊆ Y` a closed subset
-with quasi-compact complement.  There is a perfect complex `K` supported on `C` such that every
-complex with quasi-coherent cohomology supported on `C` without a nonzero map from a shift of `K`
-is zero. -/
+/-- **A perfect generator with supports, the affine case** ([Stacks, Tag 0A9A]).  Let `Y` be an
+affine scheme and `C ⊆ Y` a closed subset with quasi-compact complement.  There is a perfect complex
+`K` supported on `C` such that every complex with quasi-coherent cohomology supported on `C` without
+a nonzero map from a shift of `K` is zero. -/
 theorem exists_isPerfect_detecting_of_isAffine (Y : Scheme.{u}) [IsAffine Y] (C : Set Y)
     (hC : IsClosed C) (hCc : IsCompact Cᶜ) :
     ∃ K : DerivedCategory Y.Modules,

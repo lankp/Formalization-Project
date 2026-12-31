@@ -136,8 +136,9 @@ def etaleModulePullbackUnitIso {X' : AlgebraicSpaces B S hS} (f : X' ⟶ X)
         (smallEtaleRingedSite B S hS X'.1 X'.2).O) :=
   Iso.refl _
 
-/-- The comparison equivalence of Stacks 04M0 carries the unit of the slice of `X_étale` at a
-chart `W` to the structure sheaf of the algebraic space represented by `W`. -/
+/-- The equivalence between the modules on the slice of the small étale site `X_étale` at a chart
+`W` and the modules on the small étale site of `W` ([Stacks, Tag 04M0]) carries the unit to the
+structure sheaf of the algebraic space represented by `W`. -/
 def chartLocalizationModuleEquivalenceUnitIso (W : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     (chartLocalizationModuleEquivalence B S hS X W).functor.obj
         (SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf

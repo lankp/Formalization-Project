@@ -57,7 +57,7 @@ theorem exists_germ_eq_family (K : SheafOfModules.{u}
       (hs i)⟩
 
 /-- The stalk of `⋀ᵖ f` carries the germ of `s₀ ∧ ⋯ ∧ s_{p-1}` to the wedge of the germs of the
-`f sᵢ`, read through the comparison isomorphism of Tag 01CH in degree `p` on the target. -/
+`f sᵢ`, read through the isomorphism `exteriorPowerStalkEquiv` in degree `p` on the target. -/
 theorem exteriorPowerStalkEquiv_stalkMapL_pieceMap_germ
     (hA : GradedAlgebra.IsExteriorAlgebra A gen) (hB : GradedAlgebra.IsExteriorAlgebra B gen')
     (f : M ⟶ N) (p : ℕ) (x : ↥X) (U : Opens ↥X) (hx : x ∈ U)
@@ -117,8 +117,8 @@ private theorem exteriorPowerStalkEquiv_stalkMapL_pieceMap_symm_ιMulti
   exact (exteriorPower.map_apply_ιMulti (PresheafOfModules.stalkMapL x f.val)
     (fun i => TopCat.Presheaf.germ M.val.presheaf U x hx (s i))).symm
 
-/-- The stalk of the functorial exterior power of a morphism is the exterior power of its stalk
-map, in the form read on the inverse of the comparison of Tag 01CH on the source. -/
+/-- The stalk of the functorial exterior power of a morphism is the exterior power of its stalk map,
+read through the inverse of `exteriorPowerStalkEquiv` on the source. -/
 theorem exteriorPowerStalkEquiv_stalkMapL_pieceMap_symm
     (hA : GradedAlgebra.IsExteriorAlgebra A gen) (hB : GradedAlgebra.IsExteriorAlgebra B gen')
     (f : M ⟶ N) (p : ℕ) (x : ↥X)
@@ -135,9 +135,8 @@ theorem exteriorPowerStalkEquiv_stalkMapL_pieceMap_symm
     LinearMap.ext_on_range (exteriorPower.ιMulti_span _ p _) hgen
   exact DFunLike.congr_fun hL w
 
-/-- The stalk of the functorial exterior power of a morphism is the exterior power of its stalk
-map: the comparison isomorphism `(⋀ᵖ M)_x ≅ ⋀ᵖ(M_x)` of Tag 01CH in degree `p` is natural in the
-module. -/
+/-- The stalk of the functorial exterior power of a morphism is the exterior power of its stalk map:
+the isomorphism `exteriorPowerStalkEquiv`, `(⋀ᵖ M)_x ≅ ⋀ᵖ(M_x)`, is natural in the module. -/
 theorem exteriorPowerStalkEquiv_stalkMapL_pieceMap
     (hA : GradedAlgebra.IsExteriorAlgebra A gen) (hB : GradedAlgebra.IsExteriorAlgebra B gen')
     (f : M ⟶ N) (p : ℕ) (x : ↥X)

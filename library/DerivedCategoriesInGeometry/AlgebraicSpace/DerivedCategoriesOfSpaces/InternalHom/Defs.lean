@@ -67,10 +67,10 @@ isomorphisms. -/
 abbrev sheafHomObj {X : AlgebraicSpaces B S hS} (E G : D B S hS X) : D B S hS X :=
   ((sheafHom X).obj (op E)).obj G
 
-/-- **`- ⊗^L E` on `D_qc(X)`**, for `E ∈ D_qc(X)` (Stacks 08F5,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`).  The functor of
-GL26's adjunction `(- ⊗^L E) ⊣ 𝐑𝓗om(E, -)`; `tensorQc` is
-the other side `E ⊗^L -`. -/
+/-- **`- ⊗^L E` on `D_qc(X)`**, for `E ∈ D_qc(X)`; the derived tensor product preserves
+quasi-coherent cohomology (`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`, [Stacks,
+Tag 08F5]).  It is the left adjoint in the adjunction `(- ⊗^L E) ⊣ 𝐑𝓗om(E, -)` of [GL26, §2.2];
+`tensorQc` is the functor `E ⊗^L -`. -/
 def tensorQcRight {X : AlgebraicSpaces B S hS}
     (E : (Dqc X).FullSubcategory) : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory :=
   (Dqc X).lift ((Dqc X).ι ⋙ (tensor X).flip.obj E.obj) fun F ↦
@@ -128,16 +128,18 @@ section Pullback
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- **The map `ρ_f` of Stacks 08I3 / 08JF**, `Lf^*R𝓗om(E, G) ⟶ R𝓗om(Lf^*E, Lf^*G)` on `D(Y)`, for
-`f : Y ⟶ X`: AxiomMath's `smallEtaleDerivedPullbackSheafHomMap`.  An abbreviation, so that
-AxiomMath's criteria for this map to be an isomorphism apply. -/
+/-- **The canonical map `ρ_f` of derived internal Homs under pullback**, `Lf^*R𝓗om(E, G) ⟶
+R𝓗om(Lf^*E, Lf^*G)` on `D(Y)`, for `f : Y ⟶ X`: AxiomMath's `smallEtaleDerivedPullbackSheafHomMap`
+([Stacks, Tag 08JF]).  An abbreviation, so that AxiomMath's criteria for this map to be an
+isomorphism apply. -/
 abbrev sheafHomPullbackMap (f : Y ⟶ X) (E G : D B S hS X) :
     (pull f).obj (sheafHomObj E G) ⟶ sheafHomObj ((pull f).obj E) ((pull f).obj G) :=
   smallEtaleDerivedPullbackSheafHomMap f E G
 
-/-- **The canonical morphism of GL26 Lemma 2.16**, `Lf^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lf^*E, Lf^*G)` in
-`D_qc(Y)`, for coherators `adjX`, `adjY`: adjoint under `i_Y ⊣ Q_Y` to the pullback of the
-counit `i_X Q_X R𝓗om(E, G) ⟶ R𝓗om(E, G)` followed by `ρ_f`. -/
+/-- **The canonical map of internal Homs of `D_qc` under pullback**, `Lf^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lf^*E,
+Lf^*G)` in `D_qc(Y)`, for coherators `adjX`, `adjY`: adjoint under `i_Y ⊣ Q_Y` to the pullback of
+the counit `i_X Q_X R𝓗om(E, G) ⟶ R𝓗om(E, G)` followed by `ρ_f` (`sheafHomPullbackMap`).  It is the
+morphism of [GL26, Lemma 2.16]. -/
 def qcHomPullbackMap (f : Y ⟶ X)
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)

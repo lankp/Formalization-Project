@@ -14,11 +14,11 @@ public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorModelComparisonKFlat
 # The derived tensor product at the two models, on K-flat complexes
 
 `DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctorModelIso` compares the derived tensor
-product of a ringed site at the standard model and at the locally small model of Tag 079Q through
-the comparison equivalence `G`. On two K-flat complexes `K`, `L` its component is the canonical
-composite through `Q(Tot(K ⊗ L))`: the K-flat comparison of [Stacks, Tag 06YU] at the locally small
-model, followed by the image under `G` of the inverse of the K-flat comparison at the standard
-model.
+product of a ringed site at the standard model and at the locally small model
+`DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian` through the comparison equivalence `G`.
+On two K-flat complexes `K`, `L` its component is the canonical composite through `Q(Tot(K ⊗ L))`:
+the comparison `K ⊗^L L ≅ Tot(K ⊗ L)` at the locally small model, followed by the image under `G` of
+the inverse of this comparison at the standard model.
 
 ## Main results
 
@@ -239,9 +239,9 @@ private lemma derivedBifunctorModelIso_hom_app_app_of_kFlat
 
 /-- **The derived tensor product at the two models, on K-flat complexes.** For `K`, `L` K-flat,
 the component of `derivedTensorProductFunctorModelIso` at `(Q K, Q L)` is the canonical composite
-through `Q(Tot(K ⊗ L))`: the K-flat comparison of [Stacks, Tag 06YU] at the locally small model,
-followed by the image under the comparison equivalence of the inverse of the K-flat comparison at
-the standard model. -/
+through `Q(Tot(K ⊗ L))`: the comparison `K ⊗^L L ≅ Tot(K ⊗ L)` at the locally small model, followed
+by the image under the comparison equivalence of the inverse of this comparison at the standard
+model. -/
 theorem derivedTensorProductFunctorModelIso_hom_app_app_of_kFlat
     [IsGrothendieckAbelian.{u} (Modules R)] (K L : CochainComplex (Modules R) ℤ)
     (hK : DCAG.SheafOfModules.KFlat R K) (hL : DCAG.SheafOfModules.KFlat R L) :

@@ -14,22 +14,15 @@ public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.
 import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.FiniteInjectiveDimension
 
 /-!
-# The fibres of `f^!𝒪_Y` are dualizing
+# Dualizing models on the image of an open immersion
 
-Let `f : X ⟶ Y` be a flat morphism of `AlgebraicGeometry.FTS S`, `S` Noetherian, and `j` a
-compactification. The derived pullback of `f^!𝒪_Y` to every fibre `X_y` is a dualizing complex
-([Stacks, Tag 0BZZ]), from the affine chart description
-`DCAG.Duality.upperShriekStructureSheafCharts` of `f^!𝒪_Y`.
-
-On the chart `U' = Spec(A ⊗_R κ(y))` of `X_y` over affine opens `U = Spec A ⊆ X` and
-`V = Spec R ⊆ Y`, the derived pullback of `f^!𝒪_Y` is the sheaf associated to
-`ω^•_{A/R} ⊗ᴸ_A (A ⊗_R κ(y))`, by the affine comparison of [Stacks, Tag 08DW]; this is a
-dualizing complex by [Stacks, Tag 0BZW] (2)(b), and [Stacks, Tag 0A86] glues.
+Let `i : Spec B ⟶ Z` be an open immersion into a locally Noetherian scheme and `L` an object of
+`D(𝒪_Z)`. If the restriction of `L` along `i` is the sheaf associated to a dualizing complex over
+`B`, then the same holds on the affine open `i(Spec B)` of `Z`.
 
 ## Main results
 
-* `DCAG.Duality.hasDualizingModelOn_opensRange` — a dualizing model presented on a spectrum
-  mapping isomorphically onto an open.
+* `DCAG.Duality.hasDualizingModelOn_opensRange` — the statement.
 -/
 
 -- This file uses the locally small derived-category models below, which are not

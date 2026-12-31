@@ -15,13 +15,14 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekPu
 # Independence of the composition isomorphism of upper shriek functors
 
 For morphisms `f : X ⟶ Y`, `g : Y ⟶ Z` of `FTS_S` over a Noetherian base, the isomorphism
-`(f ≫ g)^! ≅ f^! ∘ g^!` on `D⁺_QCoh` of [Stacks, Tag 0ATX] can be computed through any
+`(f ≫ g)^! ≅ f^! ∘ g^!` on `D⁺_QCoh` ([Stacks, Tag 0ATX]) can be computed through any
 compactification `R ⊇ Q ⊇ X` of `X` over any compactification `Ȳ` of `g`, and changing the
-compactifications of `f`, `g` and `f ≫ g` conjugates it by the isomorphisms of [Stacks, Tag 0AA0].
+compactifications of `f`, `g` and `f ≫ g` conjugates it by the canonical isomorphisms between the
+functors `f^!` of two compactifications ([Stacks, Tag 0AA0]).
 
 ## Main results
 
-* `DCAG.Duality.upperShriekPlusIso_trans`: the isomorphisms of [Stacks, Tag 0AA0] compose.
+* `DCAG.Duality.upperShriekPlusIso_trans`: these isomorphisms compose.
 * `DCAG.Duality.NestedCompactification.upperShriekCompIso_eq_compIsoVia`: the composition
   isomorphism through an arbitrary nested compactification.
 * `DCAG.Duality.NestedCompactification.upperShriekCompIso_eq_conj`: the dependence on the
@@ -65,16 +66,16 @@ theorem upperShriekCompactificationIso_id (c : CompactificationOf (Over.mk f.lef
       (IsPullback.id_vert c.immersion)).hom]
   simpa using h'.symm
 
-/-- The isomorphism of [Stacks, Tag 0AA0] between the upper shriek functors of a compactification
-and itself is the identity. -/
+/-- The canonical isomorphism from the upper shriek functor of a compactification to itself is the
+identity. -/
 theorem upperShriekPlusIso_refl (c : CompactificationOf (Over.mk f.left)) :
     DominatingCompactification.upperShriekPlusIso f c c = Iso.refl _ := by
   rw [upperShriekPlusIso_eq_of_span f c c c (𝟙 c.space) (𝟙 c.space) (Category.id_comp _)
     (Category.id_comp _) (IsPullback.id_vert c.immersion) (IsPullback.id_vert c.immersion)]
   simp
 
-/-- For a morphism `g : X̄₁ ⟶ X̄₂` of compactifications with `g⁻¹(X) = X`, the isomorphism of
-[Stacks, Tag 0AA0] is `α_g`. -/
+/-- For a morphism `g : X̄₁ ⟶ X̄₂` of compactifications with `g⁻¹(X) = X`, the canonical isomorphism
+between the two upper shriek functors is `α_g`, given by `ā₁ ≅ a_g ∘ ā₂` and restriction to `X`. -/
 theorem upperShriekPlusIso_eq_upperShriekCompactificationIso
     (c₁ c₂ : CompactificationOf (Over.mk f.left)) (g : c₁.space ⟶ c₂.space) [IsProper g]
     (hg : g ≫ c₂.toBase = c₁.toBase) (sq : IsPullback c₁.immersion (𝟙 X.left) g c₂.immersion) :
@@ -105,8 +106,9 @@ private lemma upperShriekPlusIso_trans_of_span (W c₁ c₂ c₃ : Compactificat
     upperShriekPlusIso_eq_of_span f W c₁ c₃ u₁ u₃ hu₁ hu₃ sq₁ sq₃]
   simp
 
-/-- Transitivity of the isomorphisms of [Stacks, Tag 0AA0]: `f^!_{c₁} ≅ f^!_{c₂} ≅ f^!_{c₃}` is
-`f^!_{c₁} ≅ f^!_{c₃}`. -/
+/-- Transitivity of the canonical isomorphisms between the upper shriek functors of two
+compactifications ([Stacks, Tag 0AA0]): `f^!_{c₁} ≅ f^!_{c₂} ≅ f^!_{c₃}` is `f^!_{c₁} ≅ f^!_{c₃}`.
+-/
 theorem upperShriekPlusIso_trans (c₁ c₂ c₃ : CompactificationOf (Over.mk f.left)) :
     DominatingCompactification.upperShriekPlusIso f c₁ c₂ ≪≫
         DominatingCompactification.upperShriekPlusIso f c₂ c₃ =
@@ -330,8 +332,8 @@ theorem isIso_compHom_app (K : quasiCoherentDerivedCategory Z.left)
     unfold openBaseChange; assumption
   infer_instance
 
-/-- The composition isomorphism `(f ≫ g)^! ≅ f^! ∘ g^!` on `D⁺_QCoh` at a nested compactification.
-This is a step of [Stacks, Tag 0ATX]. -/
+/-- The composition isomorphism `(f ≫ g)^! ≅ f^! ∘ g^!` on `D⁺_QCoh` at a nested compactification
+([Stacks, Tag 0ATX], in the proof). -/
 noncomputable def compPlusIso :
     upperShriekPlus (f ≫ g) N.compFG ≅ upperShriekPlus g cg ⋙ upperShriekPlus f N.compF :=
   upperShriekPlusCompIsoOfNatTrans N.compHom N.isIso_compHom_app
@@ -434,8 +436,8 @@ theorem compIsoVia_eq_of_hom {c₁ c₂ : CompactificationOf (Over.mk g.left)}
     (DominatingCompactification.upperShriekPlusIso f N₂.compF cf)]
 
 /-- The composite through a nested compactification is independent of the nested compactification
-(the independence in [Stacks, Tag 0ATX]): any two nested compactifications, over any two
-compactifications of `g`, give the same isomorphism `(f ≫ g)^!_{cfg} ≅ f^!_{cf} ∘ g^!_{cg}`. -/
+([Stacks, Tag 0ATX]): any two nested compactifications, over any two compactifications of `g`, give
+the same isomorphism `(f ≫ g)^!_{cfg} ≅ f^!_{cf} ∘ g^!_{cg}`. -/
 theorem compIsoVia_eq {c₁ c₂ : CompactificationOf (Over.mk g.left)}
     (N₁ : NestedCompactification f g c₁) (N₂ : NestedCompactification f g c₂) :
     compIsoVia cf cg cfg N₁ = compIsoVia cf cg cfg N₂ := by
@@ -467,10 +469,10 @@ theorem upperShriekCompIso_eq_compIsoVia {c : CompactificationOf (Over.mk g.left
   (upperShriekCompIso_eq_compIsoVia_ofCompCompactification cf cg cfg).trans
     (compIsoVia_eq cf cg cfg _ N)
 
-/-- **The composition isomorphisms for two choices of compactifications differ by the
-isomorphisms of [Stacks, Tag 0AA0]**: `(f ≫ g)^! ≅ f^! ∘ g^!` at `cf'`, `cg'`, `cfg'` is the one at
-`cf`, `cg`, `cfg` conjugated by `(f ≫ g)^!_{cfg'} ≅ (f ≫ g)^!_{cfg}`, `f^!_{cf} ≅ f^!_{cf'}` and
-`g^!_{cg} ≅ g^!_{cg'}`. -/
+/-- **The composition isomorphisms for two choices of compactifications differ by the canonical
+isomorphisms between the upper shriek functors of two compactifications**: `(f ≫ g)^! ≅ f^! ∘ g^!`
+at `cf'`, `cg'`, `cfg'` is the one at `cf`, `cg`, `cfg` conjugated by
+`(f ≫ g)^!_{cfg'} ≅ (f ≫ g)^!_{cfg}`, `f^!_{cf} ≅ f^!_{cf'}` and `g^!_{cg} ≅ g^!_{cg'}`. -/
 theorem upperShriekCompIso_eq_conj (cf' : CompactificationOf (Over.mk f.left))
     (cg' : CompactificationOf (Over.mk g.left))
     (cfg' : CompactificationOf (Over.mk (f ≫ g).left)) :

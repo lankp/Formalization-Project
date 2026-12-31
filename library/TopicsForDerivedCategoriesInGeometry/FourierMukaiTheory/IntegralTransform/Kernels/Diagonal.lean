@@ -41,20 +41,18 @@ public import TriangulatedCategories.Mates.Section
 public import AlgebraicSpaceTheory.FormalAlgebraicSpaces.PresheafPullbacks
 
 /-!
-# GL26 Lemma 2.25 (`lem:funct_on_kernel`) over algebraic spaces
+# The structure sheaf of the diagonal is the kernel of the identity
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.5,
-`sec:funct_on_kernel`, **Lemma 2.25**: for a proper morphism `f : Y → S` of algebraic spaces, with
-diagonal `Δ : Y → Y ×_S Y`,
+Let `f : Y → S` be a proper morphism of algebraic spaces, with diagonal `Δ : Y → Y ×_S Y`.  Then
 
-`Φ_{RΔ_* 𝒪_Y} ≅ id_{D_qc(Y)}`.
+`Φ_{RΔ_* 𝒪_Y} ≅ id_{D_qc(Y)}` ([GL26, Lemma 2.25]).
 
 ## Main definitions
 
-* `DCAG.IntegralTransform.sectionPullIso`: `Lp^* ⋙ LΔ^* ≅ 𝟭`, from `L(Δ ≫ p)^* ≅ LΔ^*Lp^*`
-  (Stacks 0D6D), `Δ ≫ p = 𝟙` and `L(𝟙)^* ≅ 𝟭`.
-* `DCAG.IntegralTransform.sectionPushIso`: `RΔ_* ⋙ Rq_* ≅ 𝟭`, from `R(Δ ≫ q)_* ≅ Rq_*RΔ_*`
-  (Stacks 0D6E), `Δ ≫ q = 𝟙` and `R(𝟙)_* ≅ 𝟭`.
+* `DCAG.IntegralTransform.sectionPullIso`: `Lp^* ⋙ LΔ^* ≅ 𝟭`, from `L(Δ ≫ p)^* ≅ LΔ^*Lp^*`,
+  `Δ ≫ p = 𝟙` and `L(𝟙)^* ≅ 𝟭`.
+* `DCAG.IntegralTransform.sectionPushIso`: `RΔ_* ⋙ Rq_* ≅ 𝟭`, from `R(Δ ≫ q)_* ≅ Rq_*RΔ_*`,
+  `Δ ≫ q = 𝟙` and `R(𝟙)_* ≅ 𝟭`.
 * `DCAG.IntegralTransform.pullPushTensorStructureIso`: third step: the unit law and
   pseudofunctoriality, `Rq_*RΔ_*(𝒪_Y ⊗ LΔ^*Lp^*(-)) ≅ R(qΔ)_*L(pΔ)^* = 𝟭`.
 * `DCAG.IntegralTransform.sectionTrans`: the transform with kernel `RΔ_*𝒪_Y`, for a
@@ -65,25 +63,24 @@ diagonal `Δ : Y → Y ×_S Y`,
 
 ## Main results
 
-* `DCAG.IntegralTransform.isPullback_diagonal_hom`: the diagonal of `AlgebraicSpaces` is
-  the presheaf diagonal: up to the identification of `Y ×_{S'} Y` with the presheaf fibre product
-  (Stacks 02X2): the square with `𝟙`, the diagonal of `f` in `AlgebraicSpaces B S hS`, the
+* `DCAG.IntegralTransform.isPullback_diagonal_hom`: the diagonal of `AlgebraicSpaces` is the
+  presheaf diagonal.  The square with `𝟙`, the diagonal of `f` in `AlgebraicSpaces B S hS`, the
   diagonal of the underlying morphism of presheaves `f.hom` and the comparison isomorphism is
   cartesian.
 * `DCAG.IntegralTransform.isQuasiCompact_diagonal`: the diagonal `Δ : Y ⟶ Y ×_{S'} Y` of a
   proper morphism is quasi-compact: up to the identification of `Y ×_{S'} Y` with the presheaf
   fibre product (`isPullback_diagonal_hom`), it is the presheaf diagonal, a closed immersion,
-  hence quasi-compact (Stacks 04CG).
-* `DCAG.IntegralTransform.isQuasiSeparated_diagonal`: the diagonal is quasi-separated: it
-  is a monomorphism (`Δ ≫ p₁ = 𝟙`), and monomorphisms are quasi-separated (AxiomMath's
-  `isQuasiSeparated_of_mono`).
+  hence quasi-compact.
+* `DCAG.IntegralTransform.isQuasiSeparated_diagonal`: the diagonal is quasi-separated: it is a
+  monomorphism (`Δ ≫ p₁ = 𝟙`), and monomorphisms are quasi-separated (`isQuasiSeparated_of_mono`).
 * `DCAG.IntegralTransform.conjugateEquiv_sectionPullIso_hom`: `Lq^* ⋙ LΔ^* ≅ 𝟭` and `RΔ_*
   ⋙ Rq_* ≅ 𝟭` are conjugate.
 
 ## Implementation notes
 
-The proof uses AxiomMath's `isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN) and
-`derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4).
+`Rq_*(Lp^*E ⊗^L RΔ_*𝒪_Y) ≅ Rq_*RΔ_*(LΔ^*Lp^*E)` by the projection formula for `Δ`
+(`isIso_smallEtaleProjectionFormulaMap`), and the right side is `E` since `Δ` is a section of `p`
+and of `q`.
 
 ### Formal statements
 
@@ -91,15 +88,13 @@ The proof uses AxiomMath's `isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN) 
   `(Dqc Y).ι ⋙ Φ_{RΔ_*𝒪_Y} ≅ (Dqc Y).ι` (`diagKernelTransformIso`); since `(Dqc Y).ι` is fully
   faithful, this is the same as an isomorphism of the induced functor `D_qc(Y) ⥤ D_qc(Y)` with the
   identity (`diagKernelTransformIsoQc`).
-* The base `S` of GL26 is an object `S'` of `AlgebraicSpaces B S hS`
-  (`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Statements.lean`, common
-  conventions); `Y ×_{S'} Y` is `pullback f f` and `Δ`
+* The base is an object `S'` of `AlgebraicSpaces B S hS`; `Y ×_{S'} Y` is `pullback f f` and `Δ`
   is Mathlib's `pullback.diagonal f`.
 
 ## References
 
 * [GL26] Lemma 2.25.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 02X2, 04CG, 08F4, 08IN, 0D6D, 0D6E.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 08IN.
 -/
 
 @[expose] public noncomputable section
@@ -121,11 +116,9 @@ variable {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
 
 /-! ### The diagonal is quasi-compact and quasi-separated -/
 
-/-- **The diagonal of `AlgebraicSpaces` is the presheaf diagonal** up to the identification of
-`Y ×_{S'} Y` with the presheaf fibre product (Stacks 02X2): the square with `𝟙`, the diagonal of
-`f` in `AlgebraicSpaces B S hS`, the diagonal of the underlying morphism of presheaves `f.hom` and
-the comparison isomorphism is cartesian.  Used to transport properties of the presheaf diagonal
-(a closed immersion for `f` separated) to `pullback.diagonal f`. -/
+/-- **The diagonal of `AlgebraicSpaces` is the presheaf diagonal.**  The square with `𝟙`, the
+diagonal of `f` in `AlgebraicSpaces B S hS`, the diagonal of the underlying morphism of presheaves
+`f.hom` and the comparison isomorphism is cartesian. -/
 theorem isPullback_diagonal_hom :
     IsPullback (𝟙 Y.obj) (pullback.diagonal f).hom (pullback.diagonal f.hom)
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f f)).isoPullback.hom := by
@@ -142,14 +135,14 @@ theorem isPullback_diagonal_hom :
 
 /-- The diagonal `Δ : Y ⟶ Y ×_{S'} Y` of a proper morphism is quasi-compact: up to the
 identification of `Y ×_{S'} Y` with the presheaf fibre product (`isPullback_diagonal_hom`), it is
-the presheaf diagonal, a closed immersion, hence quasi-compact (Stacks 04CG). -/
+the presheaf diagonal, a closed immersion, hence quasi-compact. -/
 theorem isQuasiCompact_diagonal (hf : IsProperHom f) :
     IsQuasiCompact B S hS (pullback.diagonal f).hom :=
   isQuasiCompact_of_isPullback B S hS (isPullback_diagonal_hom f)
     (isQuasiCompact_of_isClosedImmersion' B S hS hf.1)
 
 /-- The diagonal is quasi-separated: it is a monomorphism (`Δ ≫ p₁ = 𝟙`), and monomorphisms are
-quasi-separated (AxiomMath's `isQuasiSeparated_of_mono`). -/
+quasi-separated (`isQuasiSeparated_of_mono`). -/
 theorem isQuasiSeparated_diagonal :
     IsQuasiSeparated B S hS (pullback.diagonal f).hom := by
   have h : (pullback.diagonal f).hom ≫ (pullback.fst f f).hom = 𝟙 Y.obj := by
@@ -164,8 +157,7 @@ section Section
 variable {W : AlgebraicSpaces B S hS} (Δ : Y ⟶ W) (p q : W ⟶ Y) (hp : Δ ≫ p = 𝟙 Y)
   (hq : Δ ≫ q = 𝟙 Y)
 
-/-- `Lp^* ⋙ LΔ^* ≅ 𝟭`, from `L(Δ ≫ p)^* ≅ LΔ^*Lp^*` (Stacks 0D6D), `Δ ≫ p = 𝟙` and
-`L(𝟙)^* ≅ 𝟭`. -/
+/-- `Lp^* ⋙ LΔ^* ≅ 𝟭`, from `L(Δ ≫ p)^* ≅ LΔ^*Lp^*`, `Δ ≫ p = 𝟙` and `L(𝟙)^* ≅ 𝟭`. -/
 def sectionPullIso : pull p ⋙ pull Δ ≅ 𝟭 (D B S hS Y) :=
   (pullPushData B S hS).sectionPullIso Δ p hp
 
@@ -185,8 +177,7 @@ theorem sectionPullIso_eq_pullPushData :
     sectionPullIso Δ p hp = (pullPushData B S hS).sectionPullIso Δ p hp :=
   rfl
 
-/-- `RΔ_* ⋙ Rq_* ≅ 𝟭`, from `R(Δ ≫ q)_* ≅ Rq_*RΔ_*` (Stacks 0D6E), `Δ ≫ q = 𝟙` and
-`R(𝟙)_* ≅ 𝟭`. -/
+/-- `RΔ_* ⋙ Rq_* ≅ 𝟭`, from `R(Δ ≫ q)_* ≅ Rq_*RΔ_*`, `Δ ≫ q = 𝟙` and `R(𝟙)_* ≅ 𝟭`. -/
 def sectionPushIso : push Δ ⋙ push q ≅ 𝟭 (D B S hS Y) :=
   (pullPushData B S hS).sectionPushIso Δ q hq
 
@@ -254,8 +245,7 @@ theorem sectionTrans_app (E : D B S hS Y) :
 
 /-- The comparison `sectionTrans` is invertible at every `E ∈ D_qc(Y)`, for `Δ` quasi-compact and
 quasi-separated: its only non-invertible constituent, the projection map for `Δ` at
-`(𝒪_Y, Lp^*E)`, is invertible by Stacks 08IN, since `𝒪_Y ∈ D_qc` and `Lp^*E ∈ D_qc`
-(Stacks 08F4). -/
+`(𝒪_Y, Lp^*E)`, is invertible by the projection formula, since `𝒪_Y ∈ D_qc` and `Lp^*E ∈ D_qc`. -/
 theorem isIso_sectionTrans_app (hqc : IsQuasiCompact B S hS Δ.hom)
     (hqs : IsQuasiSeparated B S hS Δ.hom) {E : D B S hS Y} (hE : Dqc Y E) :
     IsIso ((sectionTrans Δ p q hp hq).app E) := by
@@ -289,8 +279,8 @@ theorem isIso_diagTrans_app
     (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) hE
 
 /-- **Lemma 2.25** (`lem:funct_on_kernel`), as an isomorphism: `Φ_{RΔ_*𝒪_Y} ≅ id` on `D_qc(Y)`,
-rendered as `(Dqc Y).ι ⋙ Φ_{RΔ_*𝒪_Y} ≅ (Dqc Y).ι`, for a proper `f : Y ⟶ S'`.  The proof uses Stacks
-08F4, 08IN. -/
+rendered as `(Dqc Y).ι ⋙ Φ_{RΔ_*𝒪_Y} ≅ (Dqc Y).ι`, for a proper `f : Y ⟶ S'`.  It is `diagTrans`,
+invertible by the projection formula. -/
 def diagKernelTransformIso (hf : IsProperHom f) :
     (Dqc Y).ι ⋙ transformOver f f (diagKernel f) ≅ (Dqc Y).ι :=
   haveI : ∀ E, IsIso ((Functor.whiskerLeft (Dqc Y).ι (diagTrans f)).app E) :=

@@ -15,22 +15,25 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # Pseudo-coherence of an object of `D_QCoh(𝒪_X)` and of its derived sections
 
-Let `X` be a scheme and let `E` be an object of the derived category of `𝒪_X`-modules all of
-whose cohomology sheaves are quasi-coherent. Then `E` is a pseudo-coherent object of `D(𝒪_X)`,
-in the sense of Stacks 08CB, exactly when the complex of `Γ(X, U)`-modules `RΓ(U, E)` is
-pseudo-coherent for every affine open `U` of `X`, and it is enough to test this on an affine
-open covering.
+Let `X` be a scheme and let `E` be an object of the derived category of `𝒪_X`-modules all of whose
+cohomology sheaves are quasi-coherent. Then `E` is pseudo-coherent, that is, for each `m` there is
+locally a map to `E` from a bounded complex of direct summands of finite free modules that is an
+isomorphism on cohomology in degrees `> m` and surjective in degree `m` ([Stacks, Tag 08CB]),
+exactly when the complex of `Γ(X, U)`-modules `RΓ(U, E)` is pseudo-coherent for every affine open
+`U` of `X`, and it is enough to test this on an affine open covering.
 
-This is the first of the two clauses of relative perfectness, Stacks 0DI0, in the three
-equivalent forms of Stacks 0DI2.
+An object perfect relative to a base is a pseudo-coherent one that locally has finite Tor dimension
+over the base (`AlgebraicGeometry.Scheme.Hom.IsPerfectRelativeTo`); this file treats the first
+clause ([Stacks, Tag 0DI2]).
 
 ## Main results
 
 * `AlgebraicGeometry.isPseudoCoherent_derivedRestrictModules_iff_derivedSections`: on an affine
   open `U`, pseudo-coherence of `E|_U` is pseudo-coherence of the complex of `Γ(X, U)`-modules
   `RΓ(U, E)`.
-* `AlgebraicGeometry.pseudoCoherent_derivedSections_tfae`: the pseudo-coherence clause of
-  Stacks 0DI2, in its three equivalent forms.
+* `AlgebraicGeometry.pseudoCoherent_derivedSections_tfae`: `E` is pseudo-coherent, `RΓ(U, E)` is for
+  every affine open `U`, and `RΓ(U, E)` is for the members of an affine open covering are
+  equivalent.
 
 ## References
 

@@ -79,7 +79,8 @@ theorem pushforwardTerminalHomEquiv_hom_app_chart (f : X ⟶ Y)
   refine Eq.trans ?_ (NatTrans.naturality_apply (moduleChartProjection B S hS f V j) k _).symm
   exact congrArg (k.hom.app j.right) (eq_terminalSheafSection _).symm
 
-/-- The units of the adjunctions of Stacks 03LU and Stacks 03D7 agree on sections. -/
+/-- The unit `M ⟶ g_*g^*M` for modules on algebraic spaces agrees on sections with that for the
+morphism of small étale ringed topoi. -/
 theorem modulePullbackAdjunction_unit_app_val_app (g : X ⟶ Y)
     (M : Modules.{u, u} B S hS Y.1 Y.2) (V : (SmallEtale B S hS Y.1)ᵒᵖ) (x : M.val.obj V) :
     ((modulePullbackAdjunction B S hS g).unit.app M).val.app V x =

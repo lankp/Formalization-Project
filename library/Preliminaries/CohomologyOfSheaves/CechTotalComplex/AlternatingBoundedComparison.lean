@@ -25,7 +25,8 @@ Let `(X, O_X)` be a ringed space, `U` a finite open cover of `X` and `F` a compl
 Let `B` be a set of opens that contains the finite intersections of members of `U`, such that the
 terms of `F` and the cokernels of its differentials have no higher cohomology on the members of `B`.
 Let `I_n` be a tower of bounded below complexes of injectives with quasi-isomorphisms
-`τ_{≥ -n} F ⟶ I_n` as in [Stacks, Tag 071A]. The induced maps
+`τ_{≥ -n} F ⟶ I_n`, compatible with the maps of the tower
+(`DCAG.KInjective.CandidateKInjectiveResolution`, [Stacks, Tag 071A]). The induced maps
 `Tot(Č_alt(U, τ_{≥ -n} F)) ⟶ Tot(Č_alt(U, I_n))` are quasi-isomorphisms.
 
 ## Main results

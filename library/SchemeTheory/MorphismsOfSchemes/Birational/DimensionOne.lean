@@ -41,8 +41,7 @@ Source statement: "Finally, suppose that $\dim W = 1$.  Then $W$ is regular.  By
 proper birational morphism from a normal scheme to $W$ is an isomorphism."
 
 It is enough that the dimension of `W` is at most one and that `Y` is reduced.  That `W` is regular
-is AxiomMath's `AlgebraicGeometry.isRegular_of_isNormal_of_topologicalKrullDim_le_one` ([Stacks, Tag
-0BX2]). -/
+follows since its local rings are normal of dimension at most one ([Stacks, Tag 0BX2]). -/
 @[paper Lan26m "rem:vanishing-comparison" "(models in dimension one)"]
 theorem IsBirational.isIso_of_topologicalKrullDim_le_one {W Y : Scheme.{u}} [IsNoetherian W]
     [IsNormal W] [IsReduced Y] {h : Y ⟶ W} [IsProper h] (hh : IsBirational h)

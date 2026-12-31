@@ -283,8 +283,9 @@ namespace CategoryTheory.Functor.RightAcyclicCriterion
 
 variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D] [Abelian C] [Abelian D]
 
-/-- A class of objects adapted to `F` in the sense of [Stacks, Tag 05T8] is closed under
-isomorphisms. -/
+/-- Call a class `I` of objects *adapted to `F`* if every object embeds into one of `I`, and if for
+a short exact sequence with first and second term in `I` the third is in `I` and `F` preserves the
+exactness ([Stacks, Tag 05T8]). An adapted class is closed under isomorphisms. -/
 lemma prop_of_iso (F : C ⥤ D) [F.Additive] (I : ObjectProperty C)
     (hI₁ : ∀ X : C, ∃ (Y : C) (_ : I Y) (i : X ⟶ Y), Mono i)
     (hI₂ : ∀ S : ShortComplex C, S.ShortExact → I S.X₁ → I S.X₂ →
@@ -298,8 +299,8 @@ lemma prop_of_iso (F : C ⥤ D) [F.Additive] (I : ObjectProperty C)
           exact := (ShortComplex.exact_iff_mono _ rfl).2 inferInstance }
 
 /-- Let `F` be an additive functor between abelian categories and `I` a class of objects adapted to
-`F` in the sense of [Stacks, Tag 05T8]. Then `F` maps a quasi-isomorphism between cochain complexes
-indexed by `ℕ` with terms in `I` to a quasi-isomorphism. -/
+`F`, as in `prop_of_iso`. Then `F` maps a quasi-isomorphism between cochain complexes indexed by `ℕ`
+with terms in `I` to a quasi-isomorphism. -/
 @[stacks 05T8 "the quasi-isomorphism half, for `ℕ`-indexed complexes"]
 lemma map_quasiIso_nat (F : C ⥤ D) [F.Additive] (I : ObjectProperty C)
     (hI₁ : ∀ X : C, ∃ (Y : C) (_ : I Y) (i : X ⟶ Y), Mono i)
@@ -337,7 +338,7 @@ namespace CategoryTheory.InjectiveResolution
 
 variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D] [Abelian C] [Abelian D]
 
-/-- Let `I` be a class of objects adapted to `F` in the sense of [Stacks, Tag 05T8], let `J` be an
+/-- Let `I` be a class of objects adapted to `F`, as in `prop_of_iso`, let `J` be an
 injective resolution of `X` with terms in `I`, and let `ε : X[0] ⟶ K` be a quasi-isomorphism to a
 complex with terms in `I`. A morphism `β : K ⟶ J` with `ε ≫ β = J.ι` induces isomorphisms on the
 cohomology of the images under `F`. -/

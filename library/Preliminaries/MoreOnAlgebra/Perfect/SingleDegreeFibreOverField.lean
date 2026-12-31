@@ -13,16 +13,12 @@ public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.Principa
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A bounded complex of projectives which is free in one degree after base change to a field
+# Dimension and extension of scalars along a homomorphism of fields
 
-Let `R` be a commutative ring, `L` a bounded complex of finite projective `R`-modules and
-`φ : R → k` a ring map to a field. If the cohomology of `L ⊗_R k` vanishes outside degree `i`
-and has dimension `n` in degree `i`, then on a principal neighbourhood `D(g)` of the point
-`ker φ` the complex `L` is homotopy equivalent to the free module `R_g^n` placed in degree `i`.
+## Main results
 
-This is the local input to the universal property of the locus where a perfect complex is a
-locally free module of rank `n` in degree `i`: it is [stacks 0BCD] at the prime `ker φ`, with the
-derived fibre computed degreewise and compared with the fibre over the extension `κ(ker φ) → k`.
+* `finrank_extendScalars_of_field`: extension of scalars along a homomorphism of fields preserves
+  the dimension of a finite-dimensional vector space.
 -/
 
 @[expose] public noncomputable section

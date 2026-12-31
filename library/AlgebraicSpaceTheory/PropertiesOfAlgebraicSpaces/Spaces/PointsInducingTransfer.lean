@@ -13,8 +13,9 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBase
 
 Let `Z ⟶ X` be a morphism of presheaves on the big fppf site and `W = Z ×_X P` its base change along
 a morphism `P ⟶ X` that is open on points. If `W ⟶ P` induces the topology of `|W|` and `|W| ⟶ |Z|`
-is surjective, then `Z ⟶ X` induces the topology of `|Z|`. The topology on points is that of Stacks
-03BX.
+is surjective, then `Z ⟶ X` induces the topology of `|Z|`. The topology on points is the one for
+which étale charts are continuous and open on points
+(`AlgebraicGeometry.Space.existsUnique_pointTopologyFamily`).
 
 ## Main results
 
@@ -108,7 +109,7 @@ theorem isInducing_pointsMap_of_exists_points
     (TopologicalSpace.le_def.mpr fun T hT ↦ isOpen_induced_iff.mpr (key T hT)))
 
 /-- Let `W = Z ×_X P` be a cartesian square with `|P| ⟶ |X|` open, `|W| ⟶ |P|` inducing and `|W| ⟶
-|Z|` surjective. Then `|Z| ⟶ |X|` is inducing (the argument of Stacks 0ABJ). -/
+|Z|` surjective. Then `|Z| ⟶ |X|` is inducing. -/
 theorem isInducing_pointsMap_of_isPullback
     {W P Z X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {α : W ⟶ Z} {β : W ⟶ P} {π : Z ⟶ X} {ρ : P ⟶ X} (hsq : IsPullback α β π ρ)

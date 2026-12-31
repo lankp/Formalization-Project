@@ -25,7 +25,7 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.FibreBounds
 public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Bounded
 
 /-!
-# GL26 Lemma 5.7 (`lem:f_perf_implies_perf_preserved`) over algebraic spaces
+# Relatively perfect complexes are relatively quasi-perfect
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §5
 (`sec:quasi-perfect`), **Lemma 5.7** (`lem:f_perf_implies_perf_preserved`): for a proper
@@ -34,26 +34,26 @@ is `f`-perfect then `E` is `f`-quasi-perfect.
 
 ## Main results
 
-* `isQuasiPerfect_of_isRelativelyPerfect`: Lemma 5.7, from GL26 Proposition 3.12, (3) ⇒ (1)
-  (`prop:perfectness`, `Perfectness.perf_of_tensorPointBounded`: GL26's implication, for a
-  quasi-compact quasi-separated `X` and a pseudo-coherent `E ∈ D^b_qc(X)`).
+* `isQuasiPerfect_of_isRelativelyPerfect`: Lemma 5.7.  For perfect `P`, the complex
+  `Rf_*(E ⊗^L P)` is perfect by the criterion that a pseudo-coherent `M ∈ D^b_qc(X)` is perfect if
+  `M ⊗^L Rx_*𝒪` is bounded for every `x : Spec k ⟶ X` (`Perfectness.perf_of_tensorPointBounded`,
+  Proposition 3.12, (3) ⇒ (1)).
 * The tools: on a Noetherian space `D^b_qc ∩ pseudo-coherent = D^b_Coh`
-  (`dbCoh_iff_of_isNoetherian`, Stacks 08IK); `Rf_*` of a bounded pseudo-coherent object
+  (`dbCoh_iff_of_isNoetherian`, [Stacks, Tag 08IK]); `Rf_*` of a bounded pseudo-coherent object
   along a proper morphism of Noetherian spaces is bounded and pseudo-coherent
-  (`dbCoh_push_of_isProper`, Stacks 08GK).
+  (`dbCoh_push_of_isProper`, [Stacks, Tag 08GK]).
 
 ## Implementation notes
 
-The order `E ⊗^L P` is that of GL26's Definition 5.1.  `f` proper is `IsProperHom`, `X`, `Y`
-Noetherian is `IsNoetherianSpace` (Stacks 03EA); `IsRelativelyPerfect` and `IsQuasiPerfect` include
-`E ∈ D_qc(Y)`.
+`f` proper is `IsProperHom`, `X`, `Y` Noetherian is `IsNoetherianSpace`; `IsRelativelyPerfect` and
+`IsQuasiPerfect` include `E ∈ D_qc(Y)`.
 
-The proof uses AxiomMath's `isPseudoCoherent_iff_isCoherent_homology` (Stacks 08IK),
-`derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport` (Stacks 08GK),
+The proof uses AxiomMath's `isPseudoCoherent_iff_isCoherent_homology`,
+`derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport`,
 `hasProperSupport_toSheaf_of_isProper`, `isFiniteTypeOnSite_of_isCoherentOnSite`,
 `isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect`, `qcohDerived_derivedModulePushforward_obj`,
-`qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5), `exists_isLE_derivedModulePushforward_obj`,
-`qcohDerived_of_isPerfect_derivedCategoryB`, `isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN),
+`qcohDerived_smallEtaleDerivedTensor`, `exists_isLE_derivedModulePushforward_obj`,
+`qcohDerived_of_isPerfect_derivedCategoryB`, `isIso_smallEtaleProjectionFormulaMap`,
 `qcohDerived_singleFunctor_structureModule`, `isLE_derivedModulePushforward_obj_of_isAffineHom`,
 `isGE_obj_of_isRightDerivedFunctor_modulePushforward`,
 `exists_isGE_smallEtaleDerivedTensor_of_isPerfect` and
@@ -93,10 +93,11 @@ attribute [local instance 5000] modulePushforward_additive
 
 end Pushforward
 
-/-! ### Lemma 5.7 -/
+/-! ### Direct images of twists by perfect complexes -/
 
-/-- **The core of Lemma 5.7**: under its hypotheses, for every `P ∈ Perf(Y)`, `Rf_*(E ⊗^L P)` lies
-in `D^b_qc(X)`, is pseudo-coherent, and satisfies condition (3) of Proposition 3.12
+/-- **`Rf_*(E ⊗^L P)` is in `D^b_coh` with bounded tensor products at the points**: for `f : Y ⟶ X`
+proper between Noetherian algebraic spaces, `E` pseudo-coherent and `f`-perfect and `P ∈ Perf(Y)`,
+`M = Rf_*(E ⊗^L P)` lies in `D^b_coh(X)`, and `M ⊗^L Rx_*𝒪` is bounded for every `x : Spec k ⟶ X`
 (`TensorPointBounded`). -/
 theorem dbCoh_push_tensorObj_and_tensorPointBounded {Y X :
     AlgebraicSpaces B S hS}
@@ -118,7 +119,7 @@ theorem dbCoh_push_tensorObj_and_tensorPointBounded {Y X :
       (Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect (Z := Y) P E hP hpc)
   -- Step 2: `Rf_* M ∈ D^b_Coh(X)`.
   refine ⟨dbCoh_push_of_isProper f hX hf ⟨hMb, hMpc⟩, fun x ↦ ?_⟩
-  -- Step 3: condition (3) of Proposition 3.12 for `Rf_* M`.
+  -- Step 3: `Rf_* M ⊗^L Rx_*𝒪` is bounded for every `x : Spec k ⟶ X`.
   have hA : Dbqc X ((push x.hom).obj (structureDerived x.space)) :=
     dbqc_push_representative_structureDerived hX.2.1 x
   let L := (pull f).obj ((push x.hom).obj (structureDerived x.space))
@@ -136,8 +137,7 @@ theorem dbCoh_push_tensorObj_and_tensorPointBounded {Y X :
 
 /-- **Lemma 5.7** (`lem:f_perf_implies_perf_preserved`): for a proper morphism `f : Y ⟶ X` of
 Noetherian algebraic spaces and a pseudo-coherent `E ∈ D_qc(Y)`, if `E` is `f`-perfect then `E` is
-`f`-quasi-perfect.  From GL26 Proposition 3.12, (3) ⇒ (1)
-(`Perfectness.perf_of_tensorPointBounded`).
+`f`-quasi-perfect.
 
 Source statement: "Let $f\colon Y\to X$ be a proper morphism of Noetherian algebraic spaces. Let
 $E\in D_{\operatorname{qc}}(Y)$ be pseudocoherent. If $E$ is $f$-perfect, then $E$ is

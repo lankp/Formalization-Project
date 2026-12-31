@@ -20,21 +20,19 @@ Let `(X, O_X)` be a ringed space and `E` a sheaf of `O_X`-modules with dual
 
 `⋀ⁿ(E^∨) ⊗ ⋀ⁿ E ⟶ O_X`,  `(λ₁ ∧ ⋯ ∧ λₙ) ⊗ (e₁ ∧ ⋯ ∧ eₙ) ↦ det(λᵢ(eⱼ))`,
 
-and proves that it is an isomorphism when `E` is finite locally free of rank `n`. This is the
-identification `⋀ⁿ(E^∨) ≅ (⋀ⁿ E)^∨` used by [Stacks, Tag 0E9Y] to write its canonical map with
-target `⋀^{r₁}(E₁^∨) ⊗ ⋀^{r₀} E₀`.
+and proves that it is an isomorphism when `E` is finite locally free of rank `n`. In other words
+`⋀ⁿ(E^∨) ≅ (⋀ⁿ E)^∨` ([Stacks, Tag 0E9Y], in the proof).
 
 ## The construction
 
-On sections over an open `V` the pairing is Mathlib's `exteriorPower.pairingDual` composed with
-the exterior power of `λ ↦ λ(-) : E^∨(V) → Hom(E(V), O(V))`; it commutes with restriction
+On sections over an open `V` the pairing is Mathlib's `exteriorPower.pairingDual` composed with the
+exterior power of `λ ↦ λ(-) : E^∨(V) → Hom(E(V), O(V))`; it commutes with restriction
 (`DCAG.Duality.detPairingSections_naturality`), so it is a bilinear map of the presheaves of
-sectionwise exterior powers (`DCAG.Duality.detBilinear`). By [Stacks, Tag 01CG] the exterior
-powers of a sheaf of modules are the sheafifications of the sectionwise ones, the comparison
-being locally bijective (`DCAG.Duality.isLocallyInjective_extCmp`,
-`DCAG.Duality.isLocallySurjective_extCmp`), so the bilinear map extends uniquely to the
-exterior power sheaves, and descends to the tensor product sheaf
-(`DCAG.Duality.detDualPairing`).
+sectionwise exterior powers (`DCAG.Duality.detBilinear`). The exterior powers of a sheaf of modules
+are the sheafifications of the sectionwise ones ([Stacks, Tag 01CG]), the comparison being locally
+bijective (`DCAG.Duality.isLocallyInjective_extCmp`, `DCAG.Duality.isLocallySurjective_extCmp`), so
+the bilinear map extends uniquely to the exterior power sheaves, and descends to the tensor product
+sheaf (`DCAG.Duality.detDualPairing`).
 
 ## Isomorphism
 
@@ -228,7 +226,7 @@ noncomputable def detBilinear (n : ℕ) :
 
 end DualPairing
 
-/-! ### The comparison of Tag 01CG is locally bijective -/
+/-! ### The sectionwise exterior powers and the exterior power sheaf -/
 
 section Comparison
 
@@ -236,8 +234,8 @@ variable {X : TopCat.{u}} {Osharp : Sheaf (Opens.grothendieckTopology ↥X) Comm
   {M : _root_.SheafOfModules.{u} (toRingCat (Opens.grothendieckTopology ↥X) Osharp)}
   (A : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras (Opens.grothendieckTopology ↥X) M)
 
-/-- The comparison morphism of Tag 01CG from the presheaf of sectionwise exterior powers to
-the exterior power. -/
+/-- The comparison morphism from the presheaf of sectionwise exterior powers to the exterior power
+sheaf, its sheafification ([Stacks, Tag 01CG]). -/
 noncomputable abbrev extCmp (n : ℕ) :
     PresheafOfModules.extPow n M.val ⟶ (A.exteriorPower n).val :=
   A.exterior.extPowCmp (hO := (toRingCat (Opens.grothendieckTopology ↥X) Osharp).property)
@@ -291,7 +289,7 @@ variable {X : TopCat.{u}} {Osharp : Sheaf (Opens.grothendieckTopology ↥X) Comm
   (BE : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras (Opens.grothendieckTopology ↥X) E)
 
 /-- The determinant pairing on local sections of the two exterior powers, extended from the
-sectionwise exterior powers along the comparison of Tag 01CG in each variable. -/
+sectionwise exterior powers along the comparison `DCAG.Duality.extCmp` in each variable. -/
 noncomputable def detSheafBilinear (n : ℕ) :
     DCAG.BilinearMap (BD.exteriorPower n).val (BE.exteriorPower n).val
       (_root_.SheafOfModules.unit (toRingCat (Opens.grothendieckTopology ↥X) Osharp)).val :=

@@ -68,8 +68,7 @@ field `k` [Stacks, Tag 0FYB].
 ## Implementation notes
 
 Instance search does not see that `(AlgebraicGeometry.RingedSpace.toRingedSite X).O` is `X.sheaf`.
-So three instances for
-the tensor product of `𝒪_X`-modules are stated here for
+So three instances for the tensor product of `𝒪_X`-modules are stated here for
 `AlgebraicGeometry.RingedSpace.toRingedSite X`.
 
 ## References
@@ -88,32 +87,11 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-! ### The standing hypotheses of the derived tensor product, at a site of opens
+/-! ### The tensor product of sheaves of modules at the site of opens
 
-The tensor product of `O_X`-modules is additive in each variable and the degreewise tensor
-products of two complexes of `O_X`-modules have total complexes.  These are the standing
-hypotheses of the derived tensor product of [Stacks, Tag 06YU]:
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct` cannot be stated without them, so they
-are needed to state conditions (2) and (4) below at all.
-
-They are theorems rather than hypotheses here.  `DCAG.SheafOfModules.Tensor.sheafTensor` is
-additive in each variable over any site with the sheafification hypotheses
-(`DCAG.SheafOfModules.Tensor.sheafTensor_additive` and its companions), and the site of opens
-of a ringed space has them.  What is missing is only that instance search does not reach those
-theorems at the spelling in which the goals arise here: the ring sheaf is
-`(AlgebraicGeometry.RingedSpace.toRingedSite X).O`, and
-`AlgebraicGeometry.RingedSpace.toRingedSite` is a plain `def`, so the discrimination key of the
-goal is `RingedSite.O (AlgebraicGeometry.RingedSpace.toRingedSite _)` while the library instances
-are keyed on `X.sheaf`; search never tries them and diverges instead.  Raising the transparency of
-`AlgebraicGeometry.RingedSpace.toRingedSite` does not help, since the indexing is what has to
-change and `[reducible]` cannot be set locally.  So the three are pinned by hand, exactly as
-`DCAG.Cohomology.RingedSpaceCompact` pins them for the parallel
-`AlgebraicGeometry.RingedSpace.toRingedSite`.
-
-`(AlgebraicGeometry.RingedSpace.toRingedSite X).O` is `X.sheaf` — the field is projected from a
-constructor application, so the two are the same term up to iota — and these are properties of that
-one sheaf of rings. Nothing is identified with anything, and no statement below carries them as a
-hypothesis. -/
+The tensor product of `𝒪_X`-modules is additive in each variable, and the terms of the tensor
+product of two complexes of `𝒪_X`-modules exist. The derived tensor product
+`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct` needs both. -/
 
 /-- The tensor product of `𝒪_X`-modules is additive in the first variable. -/
 local instance opensSheafTensorAdditive (X : RingedSpace.{u, u}) :

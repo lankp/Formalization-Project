@@ -83,7 +83,7 @@ abbrev standardTensor (X : Scheme.{u}) :
         @DerivedCategory X.Modules _ _ (standardModel X) :=
   DCAG.SheafOfModules.derivedTensorProductFunctor (DCAG.SheafOfModules.ringedSite X.sheaf)
 
-/-- The adjunction `- ⊗ᴸ P ⊣ R𝓗om(P, -)` of [Stacks, Tag 08J8] on the standard model. -/
+/-- The adjunction `- ⊗ᴸ P ⊣ R𝓗om(P, -)` ([Stacks, Tag 08J8]) on the standard model. -/
 abbrev standardTensorSheafHomAdjunction (X : Scheme.{u})
     (P : @DerivedCategory X.Modules _ _ (standardModel X)) :
     (standardTensor X).flip.obj P ⊣ (standardSheafHom X).obj (op P) :=

@@ -13,23 +13,17 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # Kähler differentials
 
-Let `R → A → B` be commutative rings with `A → B` surjective and `I = ker(A → B)`. The conormal
-(or naive cotangent) sequence
-`I/I² → B ⊗[A] Ω[A⁄R] → Ω[B⁄R] → 0`
-is exact; its left hand map is Mathlib's `KaehlerDifferential.kerCotangentToTensor`, recorded here
-`B`-linearly.
+Let `P → S` be a map of `R`-algebras with kernel `I`. If the square-zero surjection `P ⧸ I² → S` has
+a section as a map of `R`-algebras, then the conormal sequence
 
-If moreover the square-zero surjection `P ⧸ I² → S` admits a section as a map of `R`-algebras,
-where now `I = ker(P → S)`, then the conormal sequence of `P → S` is a *split* short exact sequence
-`0 → I/I² → S ⊗[P] Ω[P⁄R] → Ω[S⁄R] → 0`: it is isomorphic to the trivial one, by an isomorphism
-`S ⊗[P] Ω[P⁄R] ≃ I/I² × Ω[S⁄R]` carrying the left hand map to the inclusion of the first factor
-and the right hand map to the projection onto the second. The mechanism is a retraction of the
-left hand map, induced by the `R`-derivation `P ⧸ I² → I/I²`, `x ↦ x - g(x mod I)`.
+`0 → I/I² → S ⊗[P] Ω[P⁄R] → Ω[S⁄R] → 0`
 
-That `Ω[R[x_1, …, x_n]⁄R]` is free on the differentials of the variables, that
-`Ω[C⁄A] → Ω[C⁄B]` continues the sequence of a tower `A → B → C`, that `Ω[S⁄R]` is a finitely
-presented `S`-module as soon as `S` is a finitely presented `R`-algebra, and that it vanishes
-when `R → S` is surjective, are all Mathlib's.
+is a *split* short exact sequence: there is an isomorphism `S ⊗[P] Ω[P⁄R] ≃ I/I² × Ω[S⁄R]` that
+carries the left hand map to the inclusion of the first factor and the right hand map to the
+projection onto the second. The retraction of the left hand map is induced by the `R`-derivation
+`P ⧸ I² → I/I²`, `x ↦ x - g(x mod I)`, for the section `g`.
+
+The exactness of `I/I² → B ⊗[A] Ω[A⁄R] → Ω[B⁄R] → 0` for a surjection `A → B` is Mathlib's.
 
 ## Main results
 
@@ -40,46 +34,32 @@ when `R → S` is surjective, are all Mathlib's.
 
 ## Implementation notes
 
-`KaehlerDifferential.kerCotangentToTensor` is `A`-linear, and `Ideal.Cotangent I` carries the
-`A ⧸ I`-module structure rather than a `B`-module one; the latter exists precisely because `A → B`
-is surjective, so the conormal sequence is restated `B`-linearly along `A ⧸ I ≃ B`
-(`ConormalSeq.cotangentModule`).
+The retraction is Mathlib's `retractionKerCotangentToTensorEquivSection`, which combines the
+derivation `derivationOfSectionOfKerSqZero` with the isomorphism
+`S ⊗[P ⧸ I²] Ω[(P ⧸ I²)⁄R] ≃ S ⊗[P] Ω[P⁄R]`.
 
-Split exactness is recorded in the strongest of its equivalent forms, the decomposition of the
-middle term carrying the two maps of the sequence to `LinearMap.inl` and `LinearMap.snd`; the
-one-sided forms — injectivity of the left hand map, a retraction of it, a section of the right
-hand map — follow from it in one step, as they do from one another by `Function.Exact.split_tfae`.
-The retraction that produces the decomposition is `retractionKerCotangentToTensorEquivSection`,
-which packages the derivation `x ↦ x - g(x mod I)` (`derivationOfSectionOfKerSqZero`) with the
-isomorphism `S ⊗[P ⧸ I²] Ω[(P ⧸ I²)⁄R] ≃ S ⊗[P] Ω[P⁄R]` of [StacksProject 02HQ].
-
-The hypothesis of that statement is a section of `P ⧸ I² → S` rather than of `P → S`: composing a
-section of `P → S` with `P → P ⧸ I²` gives one of `P ⧸ I² → S`, so this is the weaker hypothesis,
-and it is the one the lifting property of a formally smooth algebra produces. Surjectivity of
-`P → S` is then a consequence rather than a hypothesis, since `P → P ⧸ I²` is surjective and the
-section splits `P ⧸ I² → S`. The `S`-module structure on `I/I²` is therefore unavailable there and
-the conclusion is asserted `P`-linearly; that is no weaker, since restriction of scalars along a
-surjection is an equivalence on maps of modules annihilated by its kernel
-(`LinearMap.extendScalarsOfSurjectiveEquiv`), and both factors of the product are.
+A section of `P → S` gives one of `P ⧸ I² → S`, so the hypothesis is the weaker of the two; it is
+the one that the lifting property of a formally smooth algebra gives. It implies that `P → S` is
+surjective. The conclusion is `P`-linear, which is the same as `S`-linear by
+`LinearMap.extendScalarsOfSurjectiveEquiv`.
 
 ## References
 
-* [StacksProject 00RP](https://stacks.math.columbia.edu/tag/00RP)
-* [StacksProject 00RS](https://stacks.math.columbia.edu/tag/00RS)
-* [StacksProject 00RU](https://stacks.math.columbia.edu/tag/00RU)
-* [StacksProject 00RX](https://stacks.math.columbia.edu/tag/00RX)
-* [StacksProject 00RY](https://stacks.math.columbia.edu/tag/00RY)
-* [StacksProject 02HP](https://stacks.math.columbia.edu/tag/02HP)
-* [StacksProject 02HQ](https://stacks.math.columbia.edu/tag/02HQ)
+* [Stacks Project, Tag 00RP](https://stacks.math.columbia.edu/tag/00RP)
+* [Stacks Project, Tag 00RS](https://stacks.math.columbia.edu/tag/00RS)
+* [Stacks Project, Tag 00RU](https://stacks.math.columbia.edu/tag/00RU)
+* [Stacks Project, Tag 00RX](https://stacks.math.columbia.edu/tag/00RX)
+* [Stacks Project, Tag 00RY](https://stacks.math.columbia.edu/tag/00RY)
+* [Stacks Project, Tag 02HP](https://stacks.math.columbia.edu/tag/02HP)
+* [Stacks Project, Tag 02HQ](https://stacks.math.columbia.edu/tag/02HQ)
 -/
 
--- The former @[stacks 00RP] declaration is now the Mathlib theorem.
+
 add_to_stacks 00RP "`Ω[S⁄R]` vanishes when `R → S` is surjective"
   KaehlerDifferential.subsingleton_of_surjective
 add_to_ega "0 20.4.12" "discrete case" KaehlerDifferential.subsingleton_of_surjective
 
--- The former @[stacks 00RS] declaration is now the Mathlib theorem; the surjectivity of
--- `Ω[C⁄A] → Ω[C⁄B]` that completes the source's sequence is `map_surjective`.
+-- The surjectivity of `Ω[C⁄A] → Ω[C⁄B]`, which completes the sequence, is `map_surjective`.
 add_to_stacks 00RS "exactness at the middle term of the sequence of a tower"
   KaehlerDifferential.exact_mapBaseChange_map
 add_to_sga "1 II 4.3" "(i)" KaehlerDifferential.exact_mapBaseChange_map
@@ -94,9 +74,7 @@ add_to_stacks 00RS "surjectivity of `Ω[C⁄A] → Ω[C⁄B]`" KaehlerDifferenti
 add_to_sga "6 VIII 5.2" "partial" KaehlerDifferential.map_surjective
 add_to_ega "0 20.5.7" "partial" KaehlerDifferential.map_surjective
 
--- Mathlib already contains the complete conormal exact sequence of 00RU.  The local
--- `ConormalSeq` namespace below only repackages its first map as `B`-linear; the module
--- structure used for that repackaging is not itself the source statement.
+-- The conormal sequence `I/I² → B ⊗[A] Ω[A⁄R] → Ω[B⁄R] → 0` of a surjection is Mathlib's.
 add_to_stacks 00RU "exactness at the middle term"
   KaehlerDifferential.exact_kerCotangentToTensor_mapBaseChange
 add_to_ega "0 20.5.12" "partial" KaehlerDifferential.exact_kerCotangentToTensor_mapBaseChange
@@ -109,8 +87,7 @@ add_to_stacks 00RU "surjectivity onto `Ω[B⁄R]`"
   KaehlerDifferential.mapBaseChange_surjective
 add_to_ega "IV 17.13.1" "special case" KaehlerDifferential.mapBaseChange_surjective
 
--- The former @[stacks 00RX] declarations are now the Mathlib basis and its `apply` lemma;
--- freeness and finiteness of `Ω[R[x_1, …, x_n]⁄R]` follow and are already instances in Mathlib.
+-- The freeness and finiteness of `Ω[R[x_1, …, x_n]⁄R]` are instances of Mathlib.
 add_to_stacks 00RX "the basis `d x_i` of `Ω[R[x_1, …, x_n]⁄R]`"
   KaehlerDifferential.mvPolynomialBasis
 add_to_sga "6 VIII 5.2" "special case" KaehlerDifferential.mvPolynomialBasis
@@ -125,7 +102,7 @@ add_to_ega "0 20.4.13" KaehlerDifferential.mvPolynomialBasis_apply
 add_to_ega "0 21.2.5" "special case" KaehlerDifferential.mvPolynomialBasis_apply
 add_to_sga "1 II 4.2" "second assertion" KaehlerDifferential.mvPolynomialBasis_apply
 
--- The former @[stacks 00RY] declaration is now the Mathlib instance.
+
 add_to_stacks 00RY "`Ω[S⁄R]` is finitely presented when `S` is a finitely presented algebra"
   Algebra.instFinitePresentationKaehlerDifferentialOfFinitePresentation
 add_to_sga "3 III 0.14" "special case"

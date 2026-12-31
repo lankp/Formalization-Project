@@ -56,7 +56,8 @@ the example is `Spec ℤ`.  The criterion for equivalence of `t`-structures is a
 * `DCAG.Examples.nonVacuity_tStructureEquivalent_of_detectsBelowUniformly`: non-vacuity of
   `tStructureEquivalent_of_detectsBelowUniformly`.
 * `DCAG.Examples.quasiCoherentSupported_compactlyGenerated_nonVacuity`: non-vacuity of
-  [GL26, Example 2.2] for schemes.
+  `quasiCoherentSupported_compactlyGenerated`, that `D_{QCoh,Z}` of a scheme is compactly generated
+  ([GL26, Example 2.2]).
 
 ## References
 

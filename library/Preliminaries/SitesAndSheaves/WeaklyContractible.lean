@@ -15,8 +15,8 @@ public import Mathlib.Combinatorics.Quiver.ReflQuiver
 
 ## Main definitions
 
-* `CategoryTheory.GrothendieckTopology.HasEnoughObjects`: every object has a covering by a family
-  of objects with a property `P`, as in Stacks 090L (3).
+* `CategoryTheory.GrothendieckTopology.HasEnoughObjects`: every object has a covering by a family of
+  objects with a property `P`, as in [Stacks, Tag 090L], (3).
 
 ## References
 

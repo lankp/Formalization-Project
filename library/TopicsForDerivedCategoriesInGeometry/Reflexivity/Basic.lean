@@ -11,61 +11,57 @@ public import Preliminaries.Tags.Attribute
 public import TopicsForDerivedCategoriesInGeometry.Reflexivity.Defs
 
 /-!
-# GL26 Definition 8.1 (`def:homologically_reflexive`): derived reflexivity
+# Derived reflexivity
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §8
-(`sec:derived_reflexive`), over an algebraic space `X`. `E` is *derived `A`-reflexive*
+Let `X` be an algebraic space and `E, A ∈ D(X)`. `E` is *derived `A`-reflexive*
 (`IsDerivedReflexive`) if the canonical morphism `E ⟶ R𝓗om(R𝓗om(E, A), A)` (`reflexMap`) is an
-isomorphism and `E`, `R𝓗om(E, A)` are bounded pseudo-coherent complexes.
+isomorphism and `E`, `R𝓗om(E, A)` are bounded pseudo-coherent complexes ([GL26, Definition 8.1]; for
+complexes over a ring [AIL11, Definition 1.3.1]).
 
 ## Main definitions
 
-* `DCAG.Reflexivity.doubleDualIsoOfIso`: the isomorphism `R𝓗om(R𝓗om(E, A), A) ≅
-  R𝓗om(R𝓗om(E, A'), A')` induced by `α : A ≅ A'` (GL26, proof of Lemma 8.3, last claim):
-  `R𝓗om(R𝓗om(E, α)⁻¹, A)` followed by `R𝓗om(R𝓗om(E, A'), α)`.
+* `DCAG.Reflexivity.doubleDualIsoOfIso`: the isomorphism
+  `R𝓗om(R𝓗om(E, A), A) ≅ R𝓗om(R𝓗om(E, A'), A')` induced by `α : A ≅ A'`: `R𝓗om(R𝓗om(E, α)⁻¹, A)`
+  followed by `R𝓗om(R𝓗om(E, A'), α)`.
 
 ## Main results
 
-* `DCAG.Reflexivity.homEquiv_symm_comp_sheafHom_map`: Stacks 08J8, dinaturality in the
-  internal-Hom variable (AxiomMath's
-  `smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural`, in this library's names):
-  for `φ : P' ⟶ P`, the transpose of `ψ ≫ R𝓗om(φ, C)` is `A ⊗ φ` followed by the transpose of `ψ`.
+* `DCAG.Reflexivity.homEquiv_symm_comp_sheafHom_map`: the adjunction `- ⊗^L P ⊣ R𝓗om(P, -)` is
+  dinatural in `P`: for `φ : P' ⟶ P`, the transpose of `ψ ≫ R𝓗om(φ, C)` is `A ⊗ φ` followed by the
+  transpose of `ψ`.
 * `DCAG.Reflexivity.map_sheafHom_map_comp_evalMap`: naturality of the evaluation in its
   second variable: `(R𝓗om(E, β) ⊗ E) ≫ ev = ev ≫ β`.
-* `DCAG.Reflexivity.reflexMap_eq_homEquiv`: Remark 8.2: the canonical morphism `E ⟶
-  R𝓗om(R𝓗om(E, A), A)` is the image of the identity of `R𝓗om(E, A)` under the bijections
-  `Hom(R𝓗om(E, A), R𝓗om(E, A)) ≅ Hom(R𝓗om(E, A) ⊗^L E, A) ≅ Hom(E ⊗^L R𝓗om(E, A), A) ≅ Hom(E,
-  R𝓗om(R𝓗om(E, A), A))` given by the adjunctions `- ⊗^L E ⊣ R𝓗om(E, -)` and `- ⊗^L R𝓗om(E, A) ⊣
-  R𝓗om(R𝓗om(E, A), -)` and the symmetry of `⊗^L`.
+* `DCAG.Reflexivity.reflexMap_eq_homEquiv`: the canonical morphism `E ⟶ R𝓗om(R𝓗om(E, A), A)` is the
+  image of the identity of `R𝓗om(E, A)` under the bijections `Hom(R𝓗om(E, A), R𝓗om(E, A)) ≅
+  Hom(R𝓗om(E, A) ⊗^L E, A) ≅ Hom(E ⊗^L R𝓗om(E, A), A) ≅ Hom(E, R𝓗om(R𝓗om(E, A), A))` given by the
+  adjunctions `- ⊗^L E ⊣ R𝓗om(E, -)` and `- ⊗^L R𝓗om(E, A) ⊣ R𝓗om(R𝓗om(E, A), -)` and the symmetry
+  of `⊗^L`.
 * `DCAG.Reflexivity.homEquiv_symm_reflexMap`: the transpose of the canonical morphism under
-  `- ⊗^L R𝓗om(E, A) ⊣ R𝓗om(R𝓗om(E, A), -)` (Stacks 08J8) is the symmetry
-  `E ⊗^L R𝓗om(E, A) ≅ R𝓗om(E, A) ⊗^L E` (Stacks 0FPT, `tensorBraiding`) followed by the evaluation
-  `R𝓗om(E, A) ⊗^L E ⟶ A` (`evalMap`).
+  `- ⊗^L R𝓗om(E, A) ⊣ R𝓗om(R𝓗om(E, A), -)` is the symmetry `E ⊗^L R𝓗om(E, A) ≅ R𝓗om(E, A) ⊗^L E`
+  (`tensorBraiding`) followed by the evaluation `R𝓗om(E, A) ⊗^L E ⟶ A` (`evalMap`).
 * `DCAG.Reflexivity.IsBoundedPseudoCoherent.of_iso`: bounded pseudo-coherence is invariant
   under isomorphism.
 * `DCAG.Reflexivity.IsDerivedReflexive.of_iso`: for `α : A ≅ A'`, a derived `A`-reflexive
   `E` is derived `A'`-reflexive: the induced isomorphism of double duals is compatible with the
   canonical morphisms.
-* `DCAG.Reflexivity.IsDerivedReflexive.nonempty_iso`: Lemma 8.3, (1) ⇒ (2)
-  (`lem:derived_reflexive_by_covers`): a derived `A`-reflexive `E` admits an isomorphism `E ≅
-  R𝓗om(R𝓗om(E, A), A)` (the canonical one).
+* `DCAG.Reflexivity.IsDerivedReflexive.nonempty_iso`: a derived `A`-reflexive `E` admits an
+  isomorphism `E ≅ R𝓗om(R𝓗om(E, A), A)` (the canonical one).
 
 ## Implementation notes
 
 ### Formal statements
 
-* `R𝓗om` is the derived sheaf Hom of `D(X)` (GL26's blackboard `ℝ𝓗om`,
-  `AlgebraicSpace.sheafHomObj`), as in GL26's definition; `⊗^L` is `AlgebraicSpace.tensorObj`.
-* "Bounded pseudo-coherent complex" (`IsBoundedPseudoCoherent`): pseudo-coherent (Stacks 08FT,
-  `AlgebraicSpace.IsPseudoCoherent`) with cohomology sheaves vanishing outside a bounded range
-  (AxiomMath's `DerivedCategoryB.IsBounded`).
-* Avramov–Iyengar–Lipman, *Reflexivity and rigidity for complexes, II*, Definition 1.3.1.
+* `R𝓗om` is the derived sheaf Hom of `D(X)` (`AlgebraicSpace.sheafHomObj`); `⊗^L` is
+  `AlgebraicSpace.tensorObj`.
+* "Bounded pseudo-coherent complex" (`IsBoundedPseudoCoherent`): pseudo-coherent
+  (`AlgebraicSpace.IsPseudoCoherent`) with cohomology sheaves vanishing outside a bounded range
+  (`DerivedCategoryB.IsBounded`).
 
 ## References
 
 * [AIL11] Definition 1.3.1.
-* [GL26] Remark 8.2, Definition 8.1.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 08FT, 08J8, 0FPT.
+* [GL26] Definition 8.1, Remark 8.2, Lemma 8.3.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 08J8.
 -/
 
 @[expose] public noncomputable section
@@ -152,12 +148,10 @@ theorem map_comp_braid_hom (E : D B S hS X) {P P' : D B S hS X} (φ : P ⟶ P') 
     ((tensor X).obj E).map φ ≫ (braid E P').hom = (braid E P).hom ≫ ((tensor X).map φ).app E :=
   ((tensorBraiding X).hom.app E).naturality φ
 
-/-- **Remark 8.2**: the canonical morphism `E ⟶ R𝓗om(R𝓗om(E, A), A)` is the image of the identity
-of `R𝓗om(E, A)` under the bijections
-`Hom(R𝓗om(E, A), R𝓗om(E, A)) ≅ Hom(R𝓗om(E, A) ⊗^L E, A) ≅ Hom(E ⊗^L R𝓗om(E, A), A)
-≅ Hom(E, R𝓗om(R𝓗om(E, A), A))` given by the adjunctions `- ⊗^L E ⊣ R𝓗om(E, -)` and
-`- ⊗^L R𝓗om(E, A) ⊣ R𝓗om(R𝓗om(E, A), -)` and the symmetry of `⊗^L`.  The comparison with
-[AIL11, Definition 1.3.1] is bibliographic.
+/-- **Remark 8.2**: the canonical morphism `E ⟶ R𝓗om(R𝓗om(E, A), A)` is the image of the identity of
+`R𝓗om(E, A)` under the bijections `Hom(R𝓗om(E, A), R𝓗om(E, A)) ≅ Hom(R𝓗om(E, A) ⊗^L E, A) ≅ Hom(E
+⊗^L R𝓗om(E, A), A) ≅ Hom(E, R𝓗om(R𝓗om(E, A), A))` given by the adjunctions `- ⊗^L E ⊣ R𝓗om(E, -)`
+and `- ⊗^L R𝓗om(E, A) ⊣ R𝓗om(R𝓗om(E, A), -)` and the symmetry of `⊗^L`.
 
 Source statement: \Cref{def:homologically_reflexive} is an analog of
 \cite[Definition 1.3.1]{Avramov/Iyengar/Lipman:2011}. For convenience, we recall that the canonical
@@ -181,7 +175,7 @@ theorem homEquiv_symm_reflexMap (E A : D B S hS X) :
       (braid E (sheafHomObj E A)).hom ≫ evalMap E A := by
   rw [reflexMap_eq, Equiv.symm_apply_apply]
 
-/-! ### Definition 8.1 -/
+/-! ### Bounded pseudo-coherent and derived reflexive complexes -/
 
 /-- Bounded pseudo-coherence is invariant under isomorphism. -/
 theorem IsBoundedPseudoCoherent.of_iso {E F : D B S hS X} (e : E ≅ F)
@@ -194,19 +188,18 @@ theorem IsBoundedPseudoCoherent.of_iso {E F : D B S hS X} (e : E ≅ F)
 
 /-! ### Changing `A` along an isomorphism -/
 
-/-- The isomorphism `R𝓗om(R𝓗om(E, A), A) ≅ R𝓗om(R𝓗om(E, A'), A')` induced by `α : A ≅ A'`
-(GL26, proof of Lemma 8.3, last claim): `R𝓗om(R𝓗om(E, α)⁻¹, A)` followed by
-`R𝓗om(R𝓗om(E, A'), α)`. -/
+/-- The isomorphism `R𝓗om(R𝓗om(E, A), A) ≅ R𝓗om(R𝓗om(E, A'), A')` induced by `α : A ≅ A'`:
+`R𝓗om(R𝓗om(E, α)⁻¹, A)` followed by `R𝓗om(R𝓗om(E, A'), α)`. -/
 def doubleDualIsoOfIso (E : D B S hS X) {A A' : D B S hS X} (α : A ≅ A') :
     sheafHomObj (sheafHomObj E A) A ≅ sheafHomObj (sheafHomObj E A') A' :=
   ((AlgebraicSpace.sheafHom X).mapIso (((AlgebraicSpace.sheafHom X).obj (op E)).mapIso
     α.symm).op).app A ≪≫
     ((AlgebraicSpace.sheafHom X).obj (op (sheafHomObj E A'))).mapIso α
 
-/-- **The canonical morphism commutes with a change of `A` along an isomorphism**: for
-`α : A ≅ A'`, the canonical morphism for `A` followed by `doubleDualIsoOfIso E α` is the
-canonical morphism for `A'`. The proof uses Stacks 08J8 and AxiomMath's
-`smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural`. -/
+/-- **The canonical morphism commutes with a change of `A` along an isomorphism**: for `α : A ≅ A'`,
+the canonical morphism for `A` followed by `doubleDualIsoOfIso E α` is the canonical morphism for
+`A'`.  Both have the same transpose under `- ⊗^L P ⊣ R𝓗om(P, -)`, which is dinatural in `P`
+(`homEquiv_symm_comp_sheafHom_map`). -/
 theorem reflexMap_comp_doubleDualIsoOfIso (E : D B S hS X) {A A' : D B S hS X} (α : A ≅ A') :
     reflexMap E A ≫ (doubleDualIsoOfIso E α).hom = reflexMap E A' := by
   apply ((tensorSheafHomAdj (sheafHomObj E A')).homEquiv E A').symm.injective
@@ -227,7 +220,7 @@ theorem IsDerivedReflexive.of_iso {E A A' : D B S hS X} (h : IsDerivedReflexive 
   rw [← reflexMap_comp_doubleDualIsoOfIso E α]
   infer_instance
 
-/-! ### Lemma 8.3, (1) ⇒ (2) -/
+/-! ### The isomorphism with the double dual -/
 
 /-- **Lemma 8.3, (1) ⇒ (2)** (`lem:derived_reflexive_by_covers`): a derived `A`-reflexive `E`
 admits an isomorphism `E ≅ R𝓗om(R𝓗om(E, A), A)` (the canonical one). -/

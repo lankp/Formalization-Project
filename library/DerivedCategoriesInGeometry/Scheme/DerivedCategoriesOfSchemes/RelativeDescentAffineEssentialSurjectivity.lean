@@ -94,8 +94,8 @@ abbrev tildeObj (M : CochainComplex (ModuleCat.{u} A) ℤ) :
         ModuleCat.{u} A ⥤ OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace
       ).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)
 
-/-- Restriction of scalars along `f⁻¹𝒪_{Spec R} ⟶ 𝒪_{Spec A}` carries `M̃` to the complex of
-`f⁻¹𝒪_{Spec R}`-modules of [Stacks, Tag 0DHY]. -/
+/-- Restriction of scalars along `f⁻¹𝒪_{Spec R} ⟶ 𝒪_{Spec A}` carries `M̃` to the associated complex
+of sheaves of `M` as a complex of `f⁻¹𝒪_{Spec R}`-modules, `relativeComplex`. -/
 def derivedScalarRestrictionTildeIso (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     (Scheme.Hom.derivedScalarRestriction (specMap R A)).obj (tildeObj A M) ≅
       DerivedCategory.Q.obj (relativeComplex R A M) :=

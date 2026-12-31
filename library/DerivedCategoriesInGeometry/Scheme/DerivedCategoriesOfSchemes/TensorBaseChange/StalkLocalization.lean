@@ -17,9 +17,9 @@ public import SchemeTheory.MorphismsOfSchemes.Pullback.StalkCartesian
 /-!
 # The local ring of a fibre product is a localization
 
-For a cartesian square of schemes and a point `x'` of `X' = X ×_S S'`, the local ring `𝒪_{X',x'}`
-is a localization of `𝒪_{X,x} ⊗_{𝒪_{S,s}} 𝒪_{S',s'}`, as an algebra through the ring map of
-[Stacks, Tag 0DJ7].
+For a cartesian square of schemes and a point `x'` of `X' = X ×_S S'`, the local ring `𝒪_{X',x'}` is
+a localization of `𝒪_{X,x} ⊗_{𝒪_{S,s}} 𝒪_{S',s'}`, as an algebra through the ring map that the maps
+of local rings along `X' ⟶ X` and `X' ⟶ S'` induce ([Stacks, Tag 0DJ7]).
 
 ## Main results
 
@@ -86,7 +86,7 @@ theorem exists_ringHom_isLocalization_stalk (hpb : IsPullback g' f' f g) (x' : X
   exact BaseChangeStalk.cartesian_stalk_isLocalization g' f' f g hpb x'
 
 /-- The local ring of a fibre product is a localization of the tensor product of the local rings,
-for the ring map of the square along which the map of [Stacks, Tag 0DJ7] is linear. -/
+through the ring map that the maps of local rings along `X' ⟶ X` and `X' ⟶ S'` induce. -/
 theorem exists_isLocalization_stalk (hpb : IsPullback g' f' f g) (x' : X') :
     letI := ((f.stalkMap (g' x')).hom).toAlgebra
     letI := (baseStalkMap f g f' g' hpb.w x').toAlgebra

@@ -126,9 +126,9 @@ namespace SheafOfModules.TensorExteriorSymmetricAlgebras
 variable {X : TopCat.{u}} {Osharp : Sheaf (Opens.grothendieckTopology ↥X) CommRingCat.{u}}
   {G : SheafOfModules.{u} (toRingCat (Opens.grothendieckTopology ↥X) Osharp)}
 
-/-- **Tag 01CH, exterior assertion in degree `n`, for a package of the three algebras of Section
-17.21.** The stalk of the degree-`n` exterior power `⋀ⁿ G` supplied by the package is `⋀ⁿ` of the
-stalk of `G`. -/
+/-- **The stalk of an exterior power** ([Stacks, Tag 01CH]). For tensor, exterior and symmetric
+algebras of `G` given by `TensorExteriorSymmetricAlgebras`, the stalk of the degree-`n` exterior
+power `⋀ⁿ G` is `⋀ⁿ` of the stalk of `G`. -/
 noncomputable def exteriorPowerStalkEquiv
     (A : TensorExteriorSymmetricAlgebras (Opens.grothendieckTopology ↥X) G) (n : ℕ) (x : ↥X) :
     ↑(TopCat.Presheaf.stalk (A.exteriorPower n).val.presheaf x)

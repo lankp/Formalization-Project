@@ -485,7 +485,11 @@ private theorem sigma_charts {ι : Type u} [Finite ι] {X S A : Scheme.{u}}
   exact ⟨inferInstance, IsZariskiLocalAtSource.sigmaDesc fun _ ↦ inferInstance,
     Sigma.hom_ext _ _ fun i ↦ by simp [hc i], projective_sections_sigma Y g h F fun i ↦ (H i).2.2⟩
 
-/-- In pointed form. -/
+/-- Let `f : X ⟶ S` be of finite presentation and `F` a quasi-coherent module of finite
+presentation, flat over `S` at every point of the fibre over `s`. There are an affine elementary
+étale neighbourhood `A` of `(S, s)`, an affine scheme `Y` over it and an étale `g : Y ⟶ X` over `S`
+such that every point of the fibre is the image of a point of `Y` over the distinguished point of
+`A`, and the global sections of `g^*F` are a projective module over those of `A`. -/
 theorem exists_elementary_pointed_projective_cover
     {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (s : S)
     (hf : FinitePresentation f)

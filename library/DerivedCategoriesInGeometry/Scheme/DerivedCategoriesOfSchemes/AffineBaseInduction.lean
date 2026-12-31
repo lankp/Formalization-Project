@@ -36,10 +36,10 @@ T' --g_T--> T
 ```
 
 with an open immersion `j' : Z' ⟶ X'` compatible with `g'`, the composition
-`Lg_T^*R(Z ⟶ T)_*(Lj^*K) ⟶ R(Z' ⟶ T')_*(L(j')^*K')` attached to the pulled-back datum is
-invertible.  Goodness passes from two opens and their intersection to their union, and so, by the
-induction principle of [Stacks, Tag 08DR], from the affine opens to every quasi-compact open.  This
-is the induction in the proof of [Stacks, Tag 0DJ9].
+`Lg_T^*R(Z ⟶ T)_*(Lj^*K) ⟶ R(Z' ⟶ T')_*(L(j')^*K')` attached to the pulled-back datum is invertible.
+Goodness passes from two opens and their intersection to their union, and so, by the induction
+principle of [Stacks, Tag 08DR], from the affine opens to every quasi-compact open.  So the derived
+base change map is an isomorphism if it is for affine opens ([Stacks, Tag 0DJ9]).
 
 ## Main definitions
 
@@ -218,8 +218,9 @@ private theorem repGood_image_sup (W : X.Opens) (U₀ V₀ : W.toScheme.Opens)
   rw [image_inf_of_isOpenImmersion] at hUV
   exact repGood_sup _ _ hU hV hUV
 
-/-- **The induction in the proof of [Stacks, Tag 0DJ9].** Over an affine `T`, with `f` quasi-compact
-and quasi-separated, `f^{-1}(T)` is good if every affine open over `T` is. -/
+/-- **Base change over an affine base, by induction on quasi-compact opens of `X`** (compare the
+proof of [Stacks, Tag 0DJ9]). Over an affine `T`, with `f` quasi-compact and quasi-separated,
+`f^{-1}(T)` is good if every affine open over `T` is. -/
 theorem repGood_of_affineOpens [IsAffine T] [IsOpenImmersion iT] [QuasiCompact f]
     [QuasiSeparated f]
     (hbase : ∀ U : X.Opens, IsAffineOpen U → U ≤ f ⁻¹ᵁ iT.opensRange →

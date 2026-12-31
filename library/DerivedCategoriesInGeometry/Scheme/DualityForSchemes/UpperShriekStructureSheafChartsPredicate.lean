@@ -14,10 +14,11 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekCh
 /-!
 # Upper shriek on affine opens
 
-Let `f : X ⟶ Y` be a morphism of schemes separated and of finite type over a Noetherian scheme.  By
-[Stacks, Tag 0BV2], `f^! E` is on affine opens `U ⊆ f⁻¹(V)` given by the upper shriek along `Γ(Y,
-V) → Γ(X, U)` of a complex that gives `E` on `V`.  This file has the statement as a condition, for
-a chosen compactification of `f`.
+Let `f : X ⟶ Y` be a morphism of schemes separated and of finite type over a Noetherian scheme.  On
+affine opens `U ⊆ f⁻¹(V)` the complex `f^! E` is given by the upper shriek along `Γ(Y, V) → Γ(X, U)`
+of a complex that gives `E` on `V` ([Stacks, Tag 0BV2]); the proof is
+`DCAG.Duality.upperShriekCharts`. This file has the statement as a condition, for a chosen
+compactification of `f`.
 
 ## Main definitions
 

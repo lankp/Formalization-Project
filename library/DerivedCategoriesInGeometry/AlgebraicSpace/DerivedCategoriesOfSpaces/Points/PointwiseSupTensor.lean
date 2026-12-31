@@ -135,8 +135,8 @@ theorem fgHomology_derivedLocalization {M : DerivedCategory (ModuleCat.{u} R)}
 bounded above objects of $D(R)$ with finite cohomology, and let $\mathfrak p$ be a prime of `R`.
 Then $(M \otimes^{\mathbf L}_R N)_{\mathfrak p}$ is zero if and only if $M_{\mathfrak p}$ or
 $N_{\mathfrak p}$ is, and otherwise its top degree is the sum of their top degrees
-(`CochainComplex.DerivedTensor.sup_derivedTensor` over the local ring $R_{\mathfrak p}$, with
-AxiomMath's base change isomorphism of Stacks 068I). -/
+(`CochainComplex.DerivedTensor.sup_derivedTensor` over the local ring $R_{\mathfrak p}$;
+localization commutes with the derived tensor product, by AxiomMath's base change isomorphism). -/
 theorem derivedLocalization_tensor {M N : TorAmplitudeTriangle.DerivedCat R}
     (hM : DerivedCategory.TStructure.t.minus M)
     (hN : DerivedCategory.TStructure.t.minus N) (hM' : FGHomology M) (hN' : FGHomology N) :
@@ -262,7 +262,7 @@ theorem isNoetherianRing_chartScheme
 
 end Chart
 
-/-! ### Lemma 3.8 -/
+/-! ### Supports and top degrees of a derived tensor product -/
 
 section Main
 
@@ -291,9 +291,9 @@ variable {X : AlgebraicSpaces B S hS}
 include hX hK hL
 
 /-- On a locally Noetherian algebraic space $D^-_{\operatorname{coh}}(X)$ is closed under the
-derived tensor product.  On an affine étale chart this is the statement that the derived tensor
-product of pseudo-coherent complexes of modules is pseudo-coherent (Stacks 0DJE), with Stacks 066E.
--/
+derived tensor product.  On an affine étale chart the sections of an object of
+$D^-_{\operatorname{coh}}(X)$ form a pseudo-coherent complex, and the derived tensor product of
+pseudo-coherent complexes of modules is pseudo-coherent ([Stacks, Tag 0DJE]). -/
 theorem dminusCoh_tensorObj : DminusCoh X (tensorObj K L) := by
   have hKq : Dqc X K := fun i ↦ (hK.2 i).1
   have hLq : Dqc X L := fun i ↦ (hL.2 i).1

@@ -22,10 +22,9 @@ import Preliminaries.Tags.EgaSgaAttribute
 # The Jacobian of a smooth projective curve over a separably closed field
 
 Let `X` be a smooth projective curve over a separably closed field `k`. The degree-zero points of
-the Picard functor form a subgroup functor, represented by the degree-zero component
-`Pic^0_{X/k}` of the Picard scheme ([Stacks, Tag 0B9Z]); so `Pic^0_{X/k}` is a group scheme over
-`k` (clause (3) of [Stacks, Tag 0BA0]), the *Jacobian* of `X`. It is an abelian variety
-([Stacks, Tag 03RO]).
+the Picard functor form a subgroup functor, represented by the degree-zero component `Pic^0_{X/k}`
+of the Picard scheme ([Stacks, Tag 0B9Z]); so `Pic^0_{X/k}` is a group scheme over `k`
+([Stacks, Tag 0BA0], (3)), the *Jacobian* of `X`. It is an abelian variety ([Stacks, Tag 03RO]).
 
 ## Main definitions
 

@@ -14,18 +14,16 @@ public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ChangeOfBigSit
 /-!
 # Separatedness of a morphism descends to a stage of a limit
 
-Let `B = lim B_i` be the limit of a directed system of algebraic spaces over `S` with affine
-transition morphisms that satisfies `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits`. Let
-`f₀ : X₀ ⟶ Y₀` be a morphism of quasi-compact and quasi-separated algebraic spaces over a
-quasi-compact and quasi-separated stage `B₀`, with base changes `f_i` to `B_i` and `f` to `B`. If
-`f` is separated, then so is some `f_i`.
+Let `B = lim B_i` be the limit of a directed system of quasi-compact algebraic spaces over `S` with
+affine transition morphisms that satisfies `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits`.
+Let `f₀ : X₀ ⟶ Y₀` be a morphism of quasi-compact and quasi-separated algebraic spaces over a
+quasi-separated stage `B₀`, with base changes `f_i` to `B_i` and `f` to `B`. If `f` is separated,
+then so is some `f_i`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_isSeparated_pullbackMap_of_siteContainsBaseChangeLimits`: in the
-  situation of [Stacks Project, Tag 084W], if the base change `f : X ⟶ Y` of `f₀ : X₀ ⟶ Y₀` to the
-  limit `B = lim B_i` is separated, then the base change `f_i : X_i ⟶ Y_i` of `f₀` to some stage
-  `B_i` with `i ≥ 0` is separated.
+* `AlgebraicGeometry.Space.exists_isSeparated_pullbackMap_of_siteContainsBaseChangeLimits`: the
+  statement above, with `i ≥ 0`.
 
 ## References
 
@@ -148,9 +146,11 @@ private noncomputable def changeBigSiteMorphismDescentSystem
 
 end Enlargement
 
-/-- In the situation of [Stacks Project, Tag 084W], if the base change `f : X ⟶ Y` of `f₀ : X₀ ⟶ Y₀`
-to the limit `B = lim B_i` is separated, then the base change `f_i : X_i ⟶ Y_i` of `f₀` to some
-stage `B_i` with `i ≥ 0` is separated. -/
+/-- Let `B = lim B_i` be the limit of a directed system of quasi-compact algebraic spaces with
+affine transition morphisms that satisfies `SiteContainsBaseChangeLimits`. Let `f₀ : X₀ ⟶ Y₀` be a
+morphism of quasi-compact and quasi-separated algebraic spaces over a quasi-separated stage `B₀`. If
+the base change `f : X ⟶ Y` of `f₀` to the limit is separated, then so is the base change
+`f_i : X_i ⟶ Y_i` of `f₀` to some stage `B_i` with `i ≥ 0`. -/
 @[stacks 0851 "under the site convention, for quasi-compact bases"]
 theorem exists_isSeparated_pullbackMap_of_siteContainsBaseChangeLimits {I : Type u} [Preorder I]
     [IsDirected I (· ≤ ·)] [Nonempty I] (base : Iᵒᵖ ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)

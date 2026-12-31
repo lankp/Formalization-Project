@@ -16,7 +16,10 @@ import Preliminaries.CohomologyOfSheaves.Locality.AbelianCohomologySheafOnSectio
 /-!
 # Vanishing of cohomology of abelian sheaves from Čech vanishing on a basis
 
-[Stacks, Tag 01EW] for abelian sheaves: the case `T = 𝟭` of the theorem for general coefficients.
+If a cofinal collection of covers by members of a basis `B`, with finite intersections in `B`, has
+vanishing positive Čech cohomology with values in an abelian sheaf, then the higher cohomology of
+the sheaf vanishes on every member of `B` ([Stacks, Tag 01EW]). This is the case `T = 𝟭` of
+`isZero_Hobj_of_cech_isZero_on_basis`.
 
 ## Main results
 
@@ -46,18 +49,18 @@ variable {X : Type u} [TopologicalSpace X]
 
 attribute [local instance] Basis.hasProductsAddCommGrpCat
 
-/-! ### Abelian sheaves as coefficients for Stacks 01EW -/
+/-! ### Abelian sheaves as coefficients -/
 
 /-- The identity functor on abelian sheaves, read as a functor to the abelian sheaves on `X`:
-the coefficient functor of Tag 01EW for abelian coefficients. -/
+the coefficient functor `T` of the general criterion, for abelian coefficients. -/
 abbrev toSelf (X : Type u) [TopologicalSpace X] :
     Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u} ⥤
       Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u} :=
   𝟭 _
 
 omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}] in
-/-- **Abelian sheaves are admissible coefficients for Stacks 01EW**: an injective abelian sheaf
-has vanishing positive-degree Čech cohomology for every family of open subsets. -/
+/-- **Injective abelian sheaves are Čech-acyclic**: an injective abelian sheaf has vanishing
+positive-degree Čech cohomology for every family of open subsets. -/
 theorem cechAcyclicInjectives_id :
     BasisCycles.CechAcyclicInjectives (toSelf X) := by
   intro F hF κ Y q
@@ -65,14 +68,14 @@ theorem cechAcyclicInjectives_id :
   have := hF
   exact AbelianVanishing.isZero_cechComplex_homology_of_injective F Y (q + 1) (Nat.succ_pos q)
 
-/-! ### Stacks 01EW for abelian sheaves -/
+/-! ### The criterion for abelian sheaves -/
 
-/-- **Stacks Tag 01EW for abelian sheaves**, concluded about right-derived sections.  Let `B` be
-a basis of open subsets of `X` and let `Cov` be a collection of open covers by members of `B`
-whose finite intersections also lie in `B`.  If every open cover of a member of `B` is refined by
-a member of `Cov` covering it, and the positive-degree Čech cohomology of the abelian sheaf `F`
-vanishes for every cover in `Cov`, then `Hⁿ(V, F)` vanishes over every member `V` of `B` for
-`n > 0`. -/
+/-- **Vanishing of the right derived functors of sections of an abelian sheaf, from Čech vanishing
+on a basis** ([Stacks, Tag 01EW], for abelian sheaves). Let `B` be a basis of open subsets of `X`
+and let `Cov` be a collection of open covers by members of `B` whose finite intersections also lie
+in `B`. If every open cover of a member of `B` is refined by a member of `Cov` covering it, and the
+positive-degree Čech cohomology of the abelian sheaf `F` vanishes for every cover in `Cov`, then
+`Hⁿ(V, F)` vanishes over every member `V` of `B` for `n > 0`. -/
 theorem isZero_rightDerived_sections_of_cech_isZero_on_basis
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (B : Set (Opens X))
     (hB : Opens.IsBasis B) (Cov : Set (OpenCover X))
@@ -89,7 +92,8 @@ theorem isZero_rightDerived_sections_of_cech_isZero_on_basis
   BasisCycles.isZero_Hobj_of_cech_isZero_on_basis (toSelf X) cechAcyclicInjectives_id F B hB
     Cov hCovBasis hCovCofinal hCech V hV n hn
 
-/-- **Stacks Tag 01EW for abelian sheaves, for Mathlib's `Sheaf.H'`.** -/
+/-- **Vanishing of the cohomology `Sheaf.H'` of an abelian sheaf, from Čech vanishing on a basis.**
+The hypotheses are those of `isZero_rightDerived_sections_of_cech_isZero_on_basis`. -/
 theorem cechToCohomologyOnBasis (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})
     (B : Set (Opens X)) (hB : Opens.IsBasis B) (Cov : Set (OpenCover X))
     (hCovBasis : ∀ W ∈ Cov, W.carrier ∈ B ∧ (∀ i, W.obj i ∈ B) ∧

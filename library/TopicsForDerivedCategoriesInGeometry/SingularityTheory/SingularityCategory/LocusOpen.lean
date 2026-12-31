@@ -16,11 +16,13 @@ public import TriangulatedCategories.Generation.Generators
 /-!
 # Openness of the singular Fourier–Mukai loci
 
-Let `E` be a kernel on `Y₁ ×_{S'} Y₂` as in Setup 4.2 of [Lan26g], and let `U₁ ⊆ |Y₁|` be the set of
-points at which the derived fibre of the cone of the unit `η_{G₁}` is bounded coherent, for a
-classical generator `G₁` of `D^b_coh(Y₁)`. The complement of `fm_sg(E)` in `|S'|` is the image of
-the complement of `U₁`. The set `U₁` is open and `f₁` is proper, so `fm_sg(E)` is open. With the
-counit `ε_{G₂}` in addition, the same holds for `FM_sg(E)`.
+Let `f_i : Y_i ⟶ S'` be proper flat morphisms to a Noetherian algebraic space, and let
+`E ∈ D^b_coh(Y₁ ×_{S'} Y₂)` and the kernel `E_R = 𝐑𝓗om(E, p₂^!𝒪_{Y₂})` of the right adjoint of `Φ_E`
+be relatively perfect over each `Y_i`.  This is the *adjoint situation* ([Lan26g, Setup 4.2]). Let
+`U₁ ⊆ |Y₁|` be the set of points at which the derived fibre of the cone of the unit `η_{G₁}` is
+bounded coherent, for a classical generator `G₁` of `D^b_coh(Y₁)`. The complement of `fm_sg(E)` in
+`|S'|` is the image of the complement of `U₁`. The set `U₁` is open and `f₁` is proper, so
+`fm_sg(E)` is open. With the counit `ε_{G₂}` in addition, the same holds for `FM_sg(E)`.
 
 ## Main definitions
 
@@ -35,10 +37,11 @@ counit `ε_{G₂}` in addition, the same holds for `FM_sg(E)`.
 * `DCAG.SingularityCategory.compl_fullyFaithfulLocus_eq`, `…compl_equivalenceLocus_eq`: the
   complements of the loci are the image of the complement of `U₁`, and its union with the image of
   the complement of `U₂`.
-* `DCAG.SingularityCategory.isOpen_fullyFaithfulLocus`, `…isOpen_equivalenceLocus`:
-  Theorem 6.1 for given classical generators.
+* `DCAG.SingularityCategory.isOpen_fullyFaithfulLocus`, `…isOpen_equivalenceLocus`: the loci are
+  open, for given classical generators.
 * `DCAG.SingularityCategory.isOpen_fullyFaithfulLocus_of_isQuasiExcellentSpace`,
-  `…isOpen_equivalenceLocus_of_isQuasiExcellentSpace`: Theorem 6.1.
+  `…isOpen_equivalenceLocus_of_isQuasiExcellentSpace`: the loci are open over a quasi-excellent base
+  (Theorem 6.1).
 
 ## References
 
@@ -199,9 +202,9 @@ variable (adj : qcTransform f₁ f₂ hS' hf₁ hf₂ E ⊣
     distTriang (D B S hS Y₂))
 
 include hR₁ hR₂ hgen₁ hT₁ in
-/-- In Setup 4.2 let `C₁` be the cone of the unit `η_{G₁}`, for a classical generator `G₁` of
-`D^b_coh(Y₁)`, and `s` an étale germ of `(S', p)`.  Then `Φ_{E_s}^sg` is fully faithful if and only
-if every point of `Y₁` over `p` lies in the bounded fibre locus of `C₁`. -/
+/-- In the adjoint situation let `C₁` be the cone of the unit `η_{G₁}`, for a classical generator
+`G₁` of `D^b_coh(Y₁)`, and `s` an étale germ of `(S', p)`.  Then `Φ_{E_s}^sg` is fully faithful if
+and only if every point of `Y₁` over `p` lies in the bounded fibre locus of `C₁`. -/
 theorem full_and_faithful_germTransformSg_iff_forall_mem {p : Pts S'} (s : EtaleGerm S' p) :
     (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ s).Full ∧
         (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂ s).Faithful ↔
@@ -213,9 +216,9 @@ theorem full_and_faithful_germTransformSg_iff_forall_mem {p : Pts S'} (s : Etale
         ⟨_, dbCoh_le_dqc _ hG₁⟩ hG₁))
 
 include hE₁ hgen₂ hT₂ in
-/-- In Setup 4.2 let `C₂` be the cone of the counit `ε_{G₂}`, for a classical generator `G₂` of
-`D^b_coh(Y₂)`, and `s` an étale germ of `(S', p)`.  Then `Φ_{(E_R)_s}^sg` is fully faithful if and
-only if every point of `Y₂` over `p` lies in the bounded fibre locus of `C₂`. -/
+/-- In the adjoint situation let `C₂` be the cone of the counit `ε_{G₂}`, for a classical generator
+`G₂` of `D^b_coh(Y₂)`, and `s` an étale germ of `(S', p)`.  Then `Φ_{(E_R)_s}^sg` is fully faithful
+if and only if every point of `Y₂` over `p` lies in the bounded fibre locus of `C₂`. -/
 theorem full_and_faithful_symmGermTransformSg_iff_forall_mem {p : Pts S'} (s : EtaleGerm S' p) :
     (symmGermTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂
           (dbCoh_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ) hR₁ hR₂ s).Full ∧
@@ -229,8 +232,8 @@ theorem full_and_faithful_symmGermTransformSg_iff_forall_mem {p : Pts S'} (s : E
         ⟨_, dbCoh_le_dqc _ hG₂⟩ hG₂) hG₂)
 
 include hfl₁ hfl₂ hE hE₁ hE₂ hR₁ hR₂ hgen₁ hT₁ in
-/-- **The complement of `fm_sg(E)`.**  In Setup 4.2 let `C₁` be the cone of the unit `η_{G₁}`, for a
-classical generator `G₁` of `D^b_coh(Y₁)`, and `U₁` its bounded fibre locus.  Then
+/-- **The complement of `fm_sg(E)`.**  In the adjoint situation let `C₁` be the cone of the unit
+`η_{G₁}`, for a classical generator `G₁` of `D^b_coh(Y₁)`, and `U₁` its bounded fibre locus.  Then
 `|S'| ∖ fm_sg(E) = |f₁|(|Y₁| ∖ U₁)`. -/
 theorem compl_fullyFaithfulLocus_eq :
     (fullyFaithfulLocus f₁ f₂ E.obj)ᶜ =
@@ -250,10 +253,10 @@ theorem compl_fullyFaithfulLocus_eq :
       adjZ hR₁ hR₂ hgen₁).1 hp s) y rfl)
 
 include hE₁ hgen₂ hT₂ in
-/-- In Setup 4.2 let `C₂` be the cone of the counit `ε_{G₂}`, for a classical generator `G₂` of
-`D^b_coh(Y₂)`, and `U₂` its bounded fibre locus. For an étale germ `s` of `(S', p)`, the functor
-`Φ_{(E_R)_s}^sg` is not fully faithful if and only if `p ∈ |f₂|(|Y₂| ∖ U₂)`. In particular this does
-not depend on `s`. -/
+/-- In the adjoint situation let `C₂` be the cone of the counit `ε_{G₂}`, for a classical generator
+`G₂` of `D^b_coh(Y₂)`, and `U₂` its bounded fibre locus. For an étale germ `s` of `(S', p)`, the
+functor `Φ_{(E_R)_s}^sg` is not fully faithful if and only if `p ∈ |f₂|(|Y₂| ∖ U₂)`. In particular
+this does not depend on `s`. -/
 theorem mem_image_compl_boundedFibreLocus_iff {p : Pts S'} (s : EtaleGerm S' p) :
     p ∈ ptsMap f₂ '' (boundedFibreLocus C₂)ᶜ ↔
       ¬((symmGermTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂
@@ -266,9 +269,10 @@ theorem mem_image_compl_boundedFibreLocus_iff {p : Pts S'} (s : EtaleGerm S' p) 
   exact exists_congr fun y ↦ and_comm
 
 include hfl₁ hfl₂ hE hE₁ hE₂ hR₁ hR₂ hgen₁ hT₁ hgen₂ hT₂ in
-/-- **The complement of `FM_sg(E)`.**  In Setup 4.2 let `C₁` and `C₂` be the cones of the unit
-`η_{G₁}` and of the counit `ε_{G₂}`, for classical generators `G_i` of `D^b_coh(Y_i)`, and `U_i` the
-bounded fibre locus of `C_i`.  Then `|S'| ∖ FM_sg(E) = |f₁|(|Y₁| ∖ U₁) ∪ |f₂|(|Y₂| ∖ U₂)`. -/
+/-- **The complement of `FM_sg(E)`.**  In the adjoint situation let `C₁` and `C₂` be the cones of
+the unit `η_{G₁}` and of the counit `ε_{G₂}`, for classical generators `G_i` of `D^b_coh(Y_i)`, and
+`U_i` the bounded fibre locus of `C_i`.  Then `|S'| ∖ FM_sg(E) = |f₁|(|Y₁| ∖ U₁) ∪ |f₂|(|Y₂| ∖ U₂)`.
+-/
 theorem compl_equivalenceLocus_eq :
     (equivalenceLocus f₁ f₂ E.obj)ᶜ =
       ptsMap f₁ '' (boundedFibreLocus C₁)ᶜ ∪ ptsMap f₂ '' (boundedFibreLocus C₂)ᶜ := by
@@ -295,8 +299,8 @@ theorem compl_equivalenceLocus_eq :
 end Complement
 
 include hfl₁ hfl₂ hE hE₁ hE₂ hR₁ hR₂ in
-/-- **Theorem 6.1** for a given classical generator `G₁` of `D^b_coh(Y₁)`, full faithfulness: in
-Setup 4.2 the locus `fm_sg(E)` is open in `|S'|`. -/
+/-- **Theorem 6.1** for a given classical generator `G₁` of `D^b_coh(Y₁)`, full faithfulness: in the
+adjoint situation the locus `fm_sg(E)` is open in `|S'|`. -/
 theorem isOpen_fullyFaithfulLocus {G₁ : D B S hS Y₁}
     (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁) :
     IsOpen (fullyFaithfulLocus f₁ f₂ E.obj) := by
@@ -313,8 +317,8 @@ theorem isOpen_fullyFaithfulLocus {G₁ : D B S hS Y₁}
     (isOpen_boundedFibreLocus (isNoetherianSpace_of_isProperHom f₁ hS' hf₁) hC₁).isClosed_compl
 
 include hfl₁ hfl₂ hE hE₁ hE₂ hR₁ hR₂ in
-/-- **Theorem 6.1** for given classical generators `G_i` of `D^b_coh(Y_i)`, equivalences: in Setup
-4.2 the locus `FM_sg(E)` is open in `|S'|`. -/
+/-- **Theorem 6.1** for given classical generators `G_i` of `D^b_coh(Y_i)`, equivalences: in the
+adjoint situation the locus `FM_sg(E)` is open in `|S'|`. -/
 theorem isOpen_equivalenceLocus {G₁ : D B S hS Y₁} {G₂ : D B S hS Y₂}
     (hgen₁ : (ObjectProperty.singleton G₁).triangEnvelope = DbCoh Y₁)
     (hgen₂ : (ObjectProperty.singleton G₂).triangEnvelope = DbCoh Y₂) :
@@ -341,8 +345,8 @@ theorem isOpen_equivalenceLocus {G₁ : D B S hS Y₁} {G₂ : D B S hS Y₂}
 variable (hqe : IsQuasiExcellentSpace S')
 
 include hfl₁ hfl₂ hE hE₁ hE₂ hR₁ hR₂ hqe in
-/-- **Theorem 6.1** (`thm:openness_singular_fm`), full faithfulness: in Setup 4.2 the locus
-`fm_sg(E)` is open in `|S'|`.
+/-- **Theorem 6.1** (`thm:openness_singular_fm`), full faithfulness: in the adjoint situation with
+`S'` quasi-excellent the locus `fm_sg(E)` is open in `|S'|`.
 
 Source statement: "Assume \Cref{setup:relatively_perfect_adjoint_pair}. Then
 $\operatorname{fm}_{\operatorname{sg}}(E)$ and $\operatorname{FM}_{\operatorname{sg}}(E)$ are open
@@ -357,8 +361,8 @@ theorem isOpen_fullyFaithfulLocus_of_isQuasiExcellentSpace :
   exact isOpen_fullyFaithfulLocus f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ E hE hE₁ hE₂ adjZ hR₁ hR₂ hgen₁
 
 include hfl₁ hfl₂ hE hE₁ hE₂ hR₁ hR₂ hqe in
-/-- **Theorem 6.1** (`thm:openness_singular_fm`), equivalences: in Setup 4.2 the locus `FM_sg(E)` is
-open in `|S'|`.  The source statement is quoted at
+/-- **Theorem 6.1** (`thm:openness_singular_fm`), equivalences: in the adjoint situation with `S'`
+quasi-excellent the locus `FM_sg(E)` is open in `|S'|`.  The source statement is quoted at
 `isOpen_fullyFaithfulLocus_of_isQuasiExcellentSpace`. -/
 @[paper Lan26g "thm:openness_singular_fm" "(equivalence)",
   paper Lan26g "introthm:openness_singular_fm" "(equivalence)"]

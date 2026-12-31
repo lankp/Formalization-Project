@@ -313,9 +313,9 @@ theorem cmp_rTensor_toH1 (f : Fin r → B)
       (congrArg₂ (· + ·) hx hy).trans
         ((congrArg _ (map_add _ x y)).trans (map_add (toH1 _) _ _)).symm
 
-/-- If `B ⧸ (f_1, …, f_r)` is `A`-flat, then every class `toH1 (fp f) w` in
-`H_1(K_•(B', f'))` lies in the range of the comparison map `Φ = cmp f`
-(Stacks Tag 063Q; the flatness input is Tag 00HL, via `Module.Flat.rTensor_exact`). -/
+/-- If `B ⧸ (f_1, …, f_r)` is `A`-flat, then every class `toH1 (fp f) w` in `H_1(K_•(B', f'))` lies
+in the range of the comparison map `Φ = cmp f` ([Stacks, Tag 063Q]). The proof tensors an exact
+sequence with flat cokernel, by `Module.Flat.rTensor_exact`. -/
 lemma exists_cmp_eq_toH1 (f : Fin r → B)
     [Module.Flat A (B ⧸ Ideal.span (Set.range f))]
     (w : LinearMap.ker (seqDual (fp (A := A) (A' := A') f))) :

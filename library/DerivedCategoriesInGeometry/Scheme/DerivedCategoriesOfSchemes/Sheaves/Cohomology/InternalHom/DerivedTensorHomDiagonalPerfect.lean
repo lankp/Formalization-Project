@@ -25,7 +25,7 @@ public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomSl
 # The map `K ⊗ R𝓗om(M, L) ⟶ R𝓗om(M, K ⊗ L)` for perfect `M`
 
 Let `X` be a ringed site and `K`, `L`, `M` complexes of modules on it.  If `M` is perfect, then the
-canonical map `K ⊗ R𝓗om(M, L) ⟶ R𝓗om(M, K ⊗ L)` of [Stacks, Tag 0BYS] is an isomorphism.
+canonical map `K ⊗ R𝓗om(M, L) ⟶ R𝓗om(M, K ⊗ L)` ([Stacks, Tag 0BYS]) is an isomorphism.
 
 ## Main results
 
@@ -119,8 +119,8 @@ private theorem comp_eq_of_chain {C : Type*} [Category C] {x₀ x₁ x₂ x₃ x
   rw [h₁, Category.assoc, h₂, h₃, ← reassoc_of% h₄]
 
 omit [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
-/-- The map `Tot(A ⊗ 𝓗om(N, I)) ⟶ 𝓗om(N, J)` of [Stacks, Tag 0BYR] is compatible with restriction
-to the site over `U`. -/
+/-- The map `Tot(A ⊗ 𝓗om(N, I)) ⟶ 𝓗om(N, J)` given by a map `Tot(A ⊗ I) ⟶ J` ([Stacks, Tag 0BYR])
+is compatible with restriction to the site over `U`. -/
 theorem restrictComplexMap_derivedTensorHomMapOfModels_comp_complexMap
     [I.IsKInjective] [J.IsKInjective] (q : tensorTotal X A I ⟶ J) :
     restrictComplexMap X U (derivedTensorHomMapOfModels X (N := N) q) ≫

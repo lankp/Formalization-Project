@@ -13,47 +13,23 @@ public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleTensor
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The degree-`c` cohomology of a derived tensor product with a shifted module
+# The map from the derived tensor product of two modules to their tensor product
 
-`DCAG.DerivedTensor.RingedSite.degreeZeroTensorIso` identifies `H^0(A[0] ⊗^L_O G[0])` with
-`A ⊗_O G`, unconditionally. This file identifies
-
-`H^c(K ⊗^L_O G[0]⟦-c⟧)`,
-
-the degree-`c` cohomology of a derived tensor product whose right factor is a module placed in
-degree `c`, with the degree-zero cohomology of the unshifted product, as the composite of two
-standard isomorphisms:
-
-* the right factor can be shifted out of the tensor product, because `K ⊗^L_O -` commutes with
-  the shift — that is the field `DerivedTensorProduct.commShiftRight`;
-* `H^c` of a `(-c)`-shift is `H^0`, by the shift sequence on the homology functors of a derived
-  category.
-
-Neither step needs flatness or K-flatness, so the composite inherits the unconditionality of
-`degreeZeroTensorIso`.
+Let `A` and `F` be modules on a ringed site, placed in degree zero. There is a canonical map `A[0]
+⊗^L_O F[0] ⟶ (A ⊗_O F)[0]`. On cohomology in degree zero it is the isomorphism
+`DCAG.DerivedTensor.RingedSite.degreeZeroTensorMap`. The cohomology of its source in negative
+degrees is given by the Tor sheaves of `A` and `F`.
 
 ## Main definitions
 
 * `DCAG.HomologyShift.homologyShiftIso`: `H^i(-⟦n⟧) ≅ H^{n+i}(-)` on the derived category of
   an arbitrary abelian category.
-* `DCAG.DerivedTensor.RingedSite.tensorSingleToSingle`: **the canonical map
-  `A[0] ⊗^L_O F[0] ⟶ (A ⊗_O F)[0]`**, again with no flatness and no K-flatness. Unlike the
-  isomorphisms above this is only a map: away from degree zero its source has the Tor sheaves
-  of `A` and `F` as cohomology.
+* `DCAG.DerivedTensor.RingedSite.tensorSingleToSingle`: the canonical map.
 
 ## Main results
 
-* `DCAG.DerivedTensor.RingedSite.homologyMap_tensorSingleToSingle`: in degree zero
-  `tensorSingleToSingle` *is* `degreeZeroTensorMap`.
-
-## Implementation notes
-
-`DCAG.HomologyShift.homologyShiftIso` is stated for an arbitrary abelian category with a
-derived category rather than for `Modules R`; it is the Mathlib instance
-`(homologyFunctor C 0).ShiftSequence ℤ` read at a fixed pair of degrees.
-
-The shift index is a general `n` in `tensorShiftRightIso` and is specialised to `-c` only in
-`homologyShiftedTensorIso`, where the degree `c` and the shift `-c` cancel.
+* `DCAG.DerivedTensor.RingedSite.homologyMap_tensorSingleToSingle`: in degree zero the canonical map
+  is `degreeZeroTensorMap`.
 
 ## References
 

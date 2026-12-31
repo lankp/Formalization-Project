@@ -351,7 +351,7 @@ theorem exists_affineOpen_ideal_eq_top (I : X.IdealSheafData) {x : X}
   rw [← I.map_ideal hWU]
   exact Ideal.eq_top_of_isUnit_mem _ (Ideal.mem_map_of_mem _ hgI) hunit
 
-/-! ### Tag 01WS -/
+/-! ### Effective Cartier divisors by local equations -/
 
 /-- A closed subscheme which near every point of its support is cut out on an affine open by a
 single nonzerodivisor is an effective Cartier divisor, that is, its ideal sheaf is an invertible

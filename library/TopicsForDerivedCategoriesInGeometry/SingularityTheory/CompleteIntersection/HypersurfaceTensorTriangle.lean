@@ -26,7 +26,7 @@ of `D(R)` ([Lan26l, proof of Lemma 4.5]).
 
 ## Main results
 
-* `DCAG.CompleteIntersection.hypersurfaceTensorTriangle_distinguished`.
+* `DCAG.CompleteIntersection.hypersurfaceTensorTriangle_distinguished`: it is distinguished.
 * `DCAG.CompleteIntersection.hypersurfaceTensorTriangle_mor₃`: the third morphism is the
   operator $\chi \otimes^{\mathbf L}_R M$ of [Lan26l, Notation 4.1].
 

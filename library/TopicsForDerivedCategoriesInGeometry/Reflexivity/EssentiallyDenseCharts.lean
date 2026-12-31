@@ -15,20 +15,18 @@ public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.UpperTime
 public import TopicsForDerivedCategoriesInGeometry.Reflexivity.EssentiallyDenseAffine
 
 /-!
-# GL26 Lemma 7.20, (1) ⟹ (3)
+# Tor independence from an invertible base change map
 
-Guisado Villalgordo–Lank (GL26), **Lemma 7.20** (`lem:characterize_tor-independence`),
-(1) ⟹ (3): for a fibered square `X' = X ×_Z Z'` of quasi-compact quasi-separated algebraic spaces,
+For a fibered square `X' = X ×_Z Z'` of quasi-compact quasi-separated algebraic spaces,
 if the `^*`-`_*` base change map `θ_□` is invertible, then `X` and `Z'` are Tor independent over `Z`
-(`torIndep_of_isIso_theta`; it applies, `DCAG.Examples.torIndep_of_isIso_theta_nonVacuity`).
+(`torIndep_of_isIso_theta`, [GL26, Lemma 7.20, (1) ⟹ (3)]; an example is
+`DCAG.Examples.torIndep_of_isIso_theta_nonVacuity`).  The proof has three steps:
 
-It is `Mates.torIndep_of_isIso_theta_of_chartData`, proved here from three steps:
-
-* the charts (diagram `eq:cube_affine_reduction` and the two reductions after it),
-  `nonempty_chartData`, constructed below;
-* [Lan26c, Proposition 1.4] (`essentialDensity`, in
-  `AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/EssentiallyDense.lean`);
-* the affine case, Lipman's Lemma 3.10.3.1 (`Mates.torIndependent_of_thetaIsoAtStructure`).
+* affine étale charts `W` of `Z`, `U` of `X ×_Z W` and `V` of `W ×_Z Z'` (`nonempty_chartData`); the
+  base change map stays invertible on the square `U ×_W V`;
+* for a separated étale `s : Y ⟶ X`, every object of `D_qc(Y)` is a retract of some `Ls^*E`
+  (`essentialDensity`, [Lan26c, Proposition 1.4]), so that this can be tested on objects from `X`;
+* the affine case (`Mates.torIndependent_of_thetaIsoAtStructure`, [Lip09, Lemma 3.10.3.1]).
 
 ## Main definitions
 
@@ -37,42 +35,37 @@ It is `Mates.torIndep_of_isIso_theta_of_chartData`, proved here from three steps
 ## Main results
 
 * `isQcqs_pullback`: The fibre product in `AlgebraicSpaces` of two morphisms of `Sp` is
-  quasi-compact and quasi-separated (Stacks 073B).
+  quasi-compact and quasi-separated.
 * `isQcqs_representedSpace`: An affine object of the site represents an object of `Sp`.
-* `exists_chart`: An affine étale surjective chart of an object of `Sp` (Stacks 03H0), as a morphism
+* `exists_chart`: An affine étale surjective chart of an object of `Sp`, as a morphism
   of `Sp`.
 * `exists_yoneda_map`: A morphism of `Sp` between represented spaces comes from a morphism of the
   site (Yoneda).
 * `exists_chart_baseChange`: The base change of a chart along a morphism of `Sp`, with a chart.
-* `nonempty_chartData`: The charts for Lemma 7.20, (1) ⟹ (3)
-  (`lem:characterize_tor-independence`).
+* `nonempty_chartData`: the charts exist.
 * `ChartData.isIso_theta_sqW`, `ChartData.isIso_theta_sqD`: The base change map `θ` of a fibered
   square, if invertible, stays so over the chart `W ⟶ Z`, and then on the affine square `U ×_W V`.
-* `torIndep_of_isIso_theta`: Lemma 7.20, (1) ⟹ (3)
-  (`lem:characterize_tor-independence`).
-* `tfae_isIso_theta_isIso_upperTimesXi_torIndep`: Lemma 7.20
-  (`lem:characterize_tor-independence`).
-* `Mates.torIndep_of_isIso_theta_of_chartData`: Lemma 7.20, (1) ⟹ (3), for a square with
-  chart data.
-* `isPullback_and_torIndep_vert_comp`: Lemma 7.21 (1) (`lem:tor-independence_pastes`).
-* `isPullback_and_torIndep_and_beta_vert_comp`: Lemma 7.21
-  (`lem:tor-independence_and_beta_pasting`).
-* `isPullback_and_torIndep_vert_comp_id`: Lemma 7.21 applies.
+* `torIndep_of_isIso_theta`: the theorem.
+* `tfae_isIso_theta_isIso_upperTimesXi_torIndep`: for a fibered square, `θ_□` is invertible if and
+  only if the base change map `ξ_□` of `_*` and `^×` is, and if and only if the square is Tor
+  independent ([GL26, Lemma 7.20]).
+* `Mates.torIndep_of_isIso_theta_of_chartData`: the theorem for a square with chart data.
+* `isPullback_and_torIndep_vert_comp`: two fibered Tor independent squares side by side give one.
+* `isPullback_and_torIndep_and_beta_vert_comp`: the base change map `β` of `^*` and `^×` is
+  compatible with this ([GL26, Lemma 7.21]).
+* `isPullback_and_torIndep_vert_comp_id`: an example, with identities.
 
 ## Implementation notes
 
 ### Construction
 
-The charts are affine étale charts of `Z` (Stacks 03H0) and of its fibre products with `X` and `Z'`.
-The proof uses AxiomMath's `isEtale_of_isPullback`, `isSurjective_of_isPullback`,
-`isSeparated_of_scheme_isSeparated` and `isSeparated_pullback` (Stacks 03KL).
+The charts are affine étale charts of `Z` and of its fibre products with `X` and `Z'`.
 
 ## References
 
 * [Lan26c] Proposition 1.4.
 * [GL26] Lemmas 7.20 and 7.21.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 03H0, 03KL, 073B, 08IQ, 08IR, 0E5D,
-  0FXV.
+* [Lip09] Lemma 3.10.3.1.
 -/
 
 @[expose] public noncomputable section
@@ -113,7 +106,7 @@ theorem isQcqs_representedSpace (T₀ : BigFppfOver B S hS)
   have h := AlgebraicSpace.nonVacuity_affine_univ T₀ hT₀
   isQcqs_iff.2 ⟨h.1, h.2.1⟩
 
-/-- An affine étale surjective chart of an object of `Sp` (Stacks 03H0), as a morphism of `Sp`. -/
+/-- An affine étale surjective chart of an object of `Sp`, as a morphism of `Sp`. -/
 theorem exists_chart (X : Sp B S hS) :
     ∃ (U₀ : BigFppfOver B S hS) (hU₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj U₀))
       (u : (⟨Space.representedSpace U₀, isQcqs_representedSpace U₀ hU₀⟩ :
@@ -188,7 +181,7 @@ theorem nonempty_chartData :
 
 end DCAG.Mates
 
-/-! ### Lemma 7.20, (1) ⟹ (3), from chart data -/
+/-! ### The theorem for a square with chart data -/
 
 namespace DCAG.Mates
 
@@ -246,10 +239,11 @@ theorem ChartData.isIso_theta_sqD {sq : IsPullback q'.hom p'.hom p.hom q.hom}
     ((commSq_of_isPullback cd.sqV).vert_comp (commSq_of_isPullback cd.sqW))
 
 /-- **Lemma 7.20, (1) ⟹ (3)** (`lem:characterize_tor-independence`), for a fibered square carrying
-chart data (`ChartData`, which exists by `Mates.nonempty_chartData`): if the `^*`-`_*`
-base change map `θ_□` of functors `D_qc(X) ⥤ D_qc(Z')` is invertible, then `X` and `Z'` are Tor
-independent over `Z`. The proof uses [Lan26c, Proposition 1.4], Lemmas 2.3 (3), 7.17 and 7.19, and
-Stacks 08F4, 08FA, 08IQ, 08IR, 0D6D, 0FXV. -/
+chart data (`ChartData`, which exists by `Mates.nonempty_chartData`): if the `^*`-`_*` base change
+map `θ_□` of functors `D_qc(X) ⥤ D_qc(Z')` is invertible, then `X` and `Z'` are Tor independent over
+`Z`.  The base change map stays invertible on the affine square of the charts
+(`ChartData.isIso_theta_sqW`, `ChartData.isIso_theta_sqD`), where the affine case applies, and Tor
+independence can be tested on the charts. -/
 theorem torIndep_of_isIso_theta_of_chartData
     (sq : IsPullback q'.hom p'.hom p.hom q.hom) (cd : ChartData sq)
     (hθ : IsIso (dqcPullPushData.theta (commSq_of_isPullback sq))) :
@@ -326,7 +320,7 @@ end Square
 
 end DCAG.Mates
 
-/-! ### Lemma 7.21 -/
+/-! ### Pasting of Tor independent squares -/
 
 namespace DCAG.Mates
 
@@ -350,8 +344,9 @@ X'' --g'--> X' --g--> X
  v           v         v
 Y'' --h'--> Y' --h--> Y
 ```
-are fibered and Tor independent, the outer rectangle is fibered and Tor independent. The proof uses
-Lemma 7.20, Lemma 7.17 (1) and Stacks 08F4, 08FA, 08IR, 0D6D.
+are fibered and Tor independent, the outer rectangle is fibered and Tor independent.  Its base
+change map is the composite of those of the two squares (`theta_vert_comp_qc`, Lemma 7.17 (1)), so
+it is invertible, and `torIndep_of_isIso_theta` applies.
 
 Source statement: More precisely, consider a commutative diagram of quasi-compact quasi-separated
 algebraic spaces \begin{equation} \begin{tikzcd} X^{\prime\prime} \arrow[r,"{g^\prime}"]

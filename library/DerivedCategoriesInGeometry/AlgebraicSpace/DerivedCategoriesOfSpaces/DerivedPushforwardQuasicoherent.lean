@@ -32,26 +32,17 @@ public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
 public import Preliminaries.ModulesOnSites.Sheaf.ZeroLocality
 
 /-!
-# The derived direct image on complexes with quasi-coherent cohomology
+# Complexes with quasi-coherent cohomology on an algebraic space
 
-Let `f : Y ⟶ W` be a morphism of quasi-compact and quasi-separated algebraic spaces over a scheme
-`S`. The unbounded derived direct image `Rf_*` carries `D_QCoh(𝒪_Y)` into `D_QCoh(𝒪_W)` and has
-finite cohomological dimension there: there is an integer `N` with `Rf_*E` living in degrees
-`≤ c + N` whenever `E` lives in degrees `≤ c`. These are parts (1) and (2) of [Stacks, Tag 08FA] for
-such morphisms.
-
-## Implementation notes
-
-The derived categories are the standard models `HasDerivedCategory.standard`, in which the
-Mayer–Vietoris triangle of Stacks 08GW is stated. The statements quantify over every right derived
-functor of the direct image.
+The quasi-coherent modules on an algebraic space `X` form a weak Serre subcategory of the modules on
+its small étale site.  Hence the objects of `D(𝒪_X)` with quasi-coherent cohomology form a
+triangulated subcategory closed under isomorphisms.  That the derived direct image along a
+quasi-compact and quasi-separated morphism preserves it is
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` ([Stacks, Tag 08FA]).
 
 ## References
 
 * [Stacks Project, Tag 08FA](https://stacks.math.columbia.edu/tag/08FA)
-* [Stacks Project, Tag 08GW](https://stacks.math.columbia.edu/tag/08GW)
-* [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
-* [Stacks Project, Tag 08GE](https://stacks.math.columbia.edu/tag/08GE)
 -/
 
 @[expose] public noncomputable section

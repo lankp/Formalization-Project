@@ -39,11 +39,11 @@ locally free.
 * `DCAG.Chow.pullbackTensorIso`: for a morphism of schemes: pulling back a tensor product of modules
   is the tensor product of the pullbacks, `g^*(A ⊗ B) ≅ g^*A ⊗ g^*B`.
 * `DCAG.Chow.pullbackEvaluation`: the pairing `g^*(M^∨) ⊗ g^*M ⟶ 𝒪_X` obtained by pulling back the
-  evaluation pairing of `M` through the tensor comparison of Tag 01CD and the identification
+  evaluation pairing of `M` through `g^*(M^∨ ⊗ M) ≅ g^*(M^∨) ⊗ g^*M` and the identification
   `g^* 𝒪_Y ≅ 𝒪_X`.
-* `DCAG.Chow.pullbackDualMap`: `g^*(M^∨) ⟶ (g^*M)^∨`: the morphism adjoint, under the
-  internal-Hom/tensor adjunction of [Stacks Project, Tag 01CN], to the pulled-back evaluation
-  pairing `g^*(M^∨) ⊗ g^*M ⟶ 𝒪_X`.
+* `DCAG.Chow.pullbackDualMap`: `g^*(M^∨) ⟶ (g^*M)^∨`: the morphism that corresponds, under the
+  adjunction `DCAG.SheafOfModules.tensorHomEquiv` of tensor product and internal Hom, to the
+  pulled-back evaluation pairing `g^*(M^∨) ⊗ g^*M ⟶ 𝒪_X`.
 
 ## Main results
 
@@ -52,10 +52,10 @@ locally free.
 * `DCAG.Chow.pullbackDualMap_eval`: the dual base-change map is characterised by currying: the
   functional it attaches to a local section of `g^*(M^∨)` evaluates on a local section of `g^*M`
   through the pulled-back evaluation pairing.
-* `DCAG.Chow.pullbackDualMap_dualStalkEquiv_germ`: the dual base-change map, read through the stalk
-  description of a dual of [Stacks Project, Tag 01CP]: on the germs of the canonical images of a
-  local functional and a local section it is the map of local rings applied to the germ of the
-  value.
+* `DCAG.Chow.pullbackDualMap_dualStalkEquiv_germ`: the dual base-change map, read through the
+  description of the stalk of a dual as the dual of the stalk ([Stacks, Tag 01CP]): on the germs of
+  the canonical images of a local functional and a local section it is the map of local rings
+  applied to the germ of the value.
 * `DCAG.Chow.pullbackDualMap_isIso`: `g^*(M^∨) ≅ (g^*M)^∨`.
 
 ## References
@@ -118,7 +118,7 @@ def pullbackTensorIso (g : X ⟶ Y) (A B : Y.Modules) :
     (DCAG.RingedSpace.comparison_isIso g.toLRSHom.toShHom A B)
 
 /-- The pairing `g^*(M^∨) ⊗ g^*M ⟶ 𝒪_X` obtained by pulling back the evaluation pairing of `M`
-through the tensor comparison of Tag 01CD and the identification `g^* 𝒪_Y ≅ 𝒪_X`. -/
+through `g^*(M^∨ ⊗ M) ≅ g^*(M^∨) ⊗ g^*M` and the identification `g^* 𝒪_Y ≅ 𝒪_X`. -/
 abbrev pullbackEvaluation (g : X ⟶ Y) (M : Y.Modules) :
     (((DCAG.SheafOfModules.Tensor.sheafTensor
         ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj
@@ -129,8 +129,8 @@ abbrev pullbackEvaluation (g : X ⟶ Y) (M : Y.Modules) :
     (modulePullback g.toLRSHom.toShHom).map (dualEvaluationMap Y M) ≫
       SheafOfModules.pullbackObjUnitToUnit (structureSheafHom g.toLRSHom.toShHom)
 
-/-- Precomposing `DCAG.Chow.pullbackEvaluation` with the tensor comparison of Tag 01CD returns the
-pulled-back evaluation pairing followed by `g^* 𝒪_Y ⟶ 𝒪_X`. -/
+/-- Precomposing `DCAG.Chow.pullbackEvaluation` with the comparison `g^*(M^∨ ⊗ M) ⟶ g^*(M^∨) ⊗ g^*M`
+returns the pulled-back evaluation pairing followed by `g^* 𝒪_Y ⟶ 𝒪_X`. -/
 theorem comparison_comp_pullbackEvaluation (g : X ⟶ Y) (M : Y.Modules) :
     DCAG.RingedSpace.comparison g.toLRSHom.toShHom (dualSheaf M) M ≫
       pullbackEvaluation g M =
@@ -138,8 +138,9 @@ theorem comparison_comp_pullbackEvaluation (g : X ⟶ Y) (M : Y.Modules) :
         SheafOfModules.pullbackObjUnitToUnit (structureSheafHom g.toLRSHom.toShHom) :=
   Iso.hom_inv_id_assoc (pullbackTensorIso g (dualSheaf M) M) _
 
-/-- `g^*(M^∨) ⟶ (g^*M)^∨`: the morphism adjoint, under the internal-Hom/tensor adjunction of [Stacks
-Project, Tag 01CN], to the pulled-back evaluation pairing `g^*(M^∨) ⊗ g^*M ⟶ 𝒪_X`. -/
+/-- `g^*(M^∨) ⟶ (g^*M)^∨`: the morphism that corresponds, under the adjunction
+`DCAG.SheafOfModules.tensorHomEquiv` of tensor product and internal Hom, to the pulled-back
+evaluation pairing `g^*(M^∨) ⊗ g^*M ⟶ 𝒪_X`. -/
 def pullbackDualMap (g : X ⟶ Y) (M : Y.Modules) :
     (modulePullback g.toLRSHom.toShHom).obj (dualSheaf M) ⟶
       dualSheaf ((modulePullback g.toLRSHom.toShHom).obj M) :=
@@ -157,8 +158,8 @@ theorem pullbackDualMap_eval (g : X ⟶ Y) (M : Y.Modules) (W : X.Opens)
   DCAG.SheafOfModules.tensorHomEquiv_isTensorCurry X.toRingedSpace
     (pullbackEvaluation g M) W a b
 
-/-- The tensor comparison of Tag 01CD carries the pullback of a pure tensor of local sections to the
-pure tensor of their pullbacks. -/
+/-- The comparison `g^*(A ⊗ B) ⟶ g^*A ⊗ g^*B` ([Stacks, Tag 01CD]) carries the pullback of a pure
+tensor of local sections to the pure tensor of their pullbacks. -/
 theorem comparison_tensorSheafPure (g : X ⟶ Y) (A B : Y.Modules) (U : Y.Opens)
     (a : A.val.obj (op U)) (b : B.val.obj (op U)) :
     (DCAG.RingedSpace.comparison g.toLRSHom.toShHom A B).val.app (op (g ⁻¹ᵁ U))

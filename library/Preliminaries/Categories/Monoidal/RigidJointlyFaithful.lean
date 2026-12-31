@@ -11,29 +11,17 @@ public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
 
 /-!
-# Checking an exact pairing on a jointly faithful family of monoidal functors
+# An exact pairing from one triangle identity
 
-Let `C` be a monoidal category, let `Fᵢ : C ⥤ Dᵢ` be a family of monoidal functors which is
-jointly faithful (`CategoryTheory.JointlyFaithful`: a morphism of `C` is determined by its images
-under the `Fᵢ`), and let `X, Y` be objects of `C` equipped with candidate data
+Let `X` and `Y` be objects of a monoidal category with morphisms `η : 𝟙 ⟶ X ⊗ Y` and
+`ε : Y ⊗ X ⟶ 𝟙` that satisfy the triangle identity for `X`. Suppose that an endomorphism `c` of `Y`
+is the identity if `c ▷ X ≫ ε = ε`, for example because `Y` represents the functor
+`W ↦ Hom(W ⊗ X, 𝟙)` through `ε`. Then the triangle identity for `Y` holds as well, and `X` and `Y`
+form an exact pairing.
 
-`η : 𝟙 ⟶ X ⊗ Y`,  `ε : Y ⊗ X ⟶ 𝟙`
+## Main definitions
 
-for an exact pairing. If each `Fᵢ` carries that data to the coevaluation and the evaluation of an
-exact pairing of `Fᵢ X` and `Fᵢ Y`, then `(X, Y, η, ε)` is itself an exact pairing. This is the
-formal content of "the two triangle identities are a local question": each identity is a single
-equation between morphisms of `C`, so a family of functors which detects equality of morphisms
-detects it.
-
-Mathlib has the case of a single faithful functor, `CategoryTheory.ExactPairing.ofFaithful`, and
-the direct image along a monoidal functor is
-`CategoryTheory.ExactPairing.map` of `Preliminaries.Categories.Monoidal.Rigid`. The family
-version below is what a proof that is local on a covering family needs, the family being the
-restrictions to the members of the covering: those are monoidal by
-`DCAG.SheafOfModules.SliceRestriction.overFunctorStrictMonoidal` and jointly faithful by
-`DCAG.SheafOfModules.SliceRestriction.overFunctor_map_injective`, both of
-`Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionMonoidal`, whose notes name this
-lemma as what consumes them.
+* `CategoryTheory.ExactPairing.ofEvaluationCoevaluation`: the exact pairing
 -/
 
 @[expose] public section

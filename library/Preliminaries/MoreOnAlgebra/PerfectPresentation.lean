@@ -42,17 +42,17 @@ projective modules over that algebra, and then this holds for every such present
 
 ## Main results
 
-* `Algebra.perfect_iff_pseudoCoherent_and_exists_flat_roof` (Stacks 068Y): `Algebra.Perfect` is
-  Stacks 067H (2) as worded, pseudo-coherence together with a bounded complex of flat modules
+* `Algebra.perfect_iff_pseudoCoherent_and_exists_flat_roof`: `Algebra.Perfect` is
+  pseudo-coherence together with finite Tor dimension, given by a bounded complex of flat modules
   joined to `B[0]` by a roof of quasi-isomorphisms.
 * `Algebra.perfect_iff_pseudoCoherent_and_moduleHasFiniteTorDimension`: the same, with finite Tor
   dimension read off any certified derived tensor product on any model of `D(A)`.
-* `Algebra.perfect_iff_exists_finite_projective_resolution`: Stacks 068Y as worded, for `A` and `B`
-  in one universe.
-* `Algebra.Perfect.exists_finite_projective_resolution`: Stacks 068Y at every presentation: a
-  perfect algebra has a finite resolution by finite projective modules over the polynomial algebra
-  of each of its finite polynomial presentations.
-* `Algebra.Perfect.of_flat_of_finitePresentation` (Stacks 067J).
+* `Algebra.perfect_iff_exists_finite_projective_resolution`: `A → B` is perfect exactly when `B` has
+  a finite resolution by finite projective modules over a polynomial algebra that surjects onto it.
+* `Algebra.Perfect.exists_finite_projective_resolution`: a perfect algebra has a finite resolution
+  by finite projective modules over the polynomial algebra of each of its finite polynomial
+  presentations.
+* `Algebra.Perfect.of_flat_of_finitePresentation`: a flat algebra of finite presentation is perfect.
 
 ## References
 
@@ -175,7 +175,7 @@ private noncomputable def restrictScalarsToBaseIso
   (ModuleCat.restrictScalars (algebraMap A (MvPolynomial (Fin n) A))).mapDerivedCategory.mapIso
       (restrictScalarsPresentationIso α) ≪≫ restrictScalarsSingleIso α
 
-/-! ### Stacks 068X at a presentation -/
+/-! ### Finite projective resolutions over a polynomial presentation -/
 
 /-- A finite resolution by projective modules over a flat algebra is a flat roof. A resolution
 of a `P`-module `M` by projective `P`-modules that vanishes above degree `d`, over a flat
@@ -222,11 +222,10 @@ private theorem exists_flat_roof_restrictScalars {A P : Type u} [CommRing A] [Co
   have : IsScalarTower A P (R.cochainComplex.X i) := .of_algebraMap_smul fun _ _ ↦ rfl
   exact Module.Flat.trans A P (R.cochainComplex.X i)
 
-/-- Stacks 068X at a presentation. If `A → B` is pseudo-coherent and `B[0]` is joined by a roof
-of quasi-isomorphisms to a bounded complex of flat `A`-modules, then for every finite polynomial
-presentation `α : A[x_1, …, x_n] → B`, `B` has a finite resolution by finite projective
-`A[x_1, …, x_n]`-modules: the fibres of the polynomial algebra over `A` have global dimension at
-most `n`. -/
+/-- If `A → B` is pseudo-coherent and `B[0]` is joined by a roof of quasi-isomorphisms to a bounded
+complex of flat `A`-modules, then for every finite polynomial presentation `α : A[x_1, …, x_n] → B`,
+`B` has a finite resolution by finite projective `A[x_1, …, x_n]`-modules: the fibres of the
+polynomial algebra over `A` have global dimension at most `n`. -/
 private theorem exists_finite_projective_resolution_of_exists_flat_roof {A B : Type u}
     [CommRing A] [CommRing B] [Algebra A B] [Algebra.PseudoCoherent A B]
     (hroof : ∃ (a b : ℤ) (E : CochainComplex (ModuleCat.{u} A) ℤ), (∀ i, Module.Flat A (E.X i)) ∧
@@ -255,16 +254,16 @@ private theorem exists_finite_projective_resolution_of_exists_flat_roof {A B : T
           DCAG.Perfect.hasTorAmplitudeIn_flatRepresentative_of_hasTorAmplitude
             D.comparison D.isLeftDerived _ a b hamp E hbdd hflat (he.map fun e ↦ eR.symm ≪≫ e)).1)
 
-/-! ### `Algebra.Perfect` and Stacks 067H (2) as worded -/
+/-! ### Perfect algebras as pseudo-coherent algebras of finite Tor dimension -/
 
-/-- Stacks 068Y. An `A`-algebra `B` is perfect in the sense of `Algebra.Perfect` (a resolution
-by finite free modules and finite projective dimension over a polynomial presentation) exactly when
-it is perfect in the sense of Stacks 067H (2) as worded: pseudo-coherent, with `B` of finite Tor
-dimension as an `A`-module, read off a bounded complex of flat `A`-modules joined to `B[0]` by a
-roof of quasi-isomorphisms (Stacks 0654). The statement mentions no derived category. The forward
-direction restricts a finite resolution by finite projective modules over a polynomial algebra to
-`A`, reading no model; the reverse direction is Stacks 068X at a presentation, which reads
-Stacks 066Q and 065H in the standard model. -/
+/-- An `A`-algebra `B` is perfect in the sense of `Algebra.Perfect` (a resolution by finite free
+modules and finite projective dimension over a polynomial presentation) exactly when it is
+pseudo-coherent and `B` has finite Tor dimension as an `A`-module: there is a bounded complex of
+flat `A`-modules joined to `B[0]` by a roof of quasi-isomorphisms ([Stacks, Tag 068Y]). For the
+forward direction a finite resolution by finite projective modules over a polynomial algebra is
+restricted to `A`. For the reverse one, a pseudo-coherent module over the polynomial algebra that
+has finite Tor dimension over `A` is perfect
+(`DCAG.Perfect.isPerfect_and_torAmplitude_of_flat_of_fibre_globalDimension_le`). -/
 @[stacks 068Y]
 theorem _root_.Algebra.perfect_iff_pseudoCoherent_and_exists_flat_roof {A B : Type u}
     [CommRing A] [CommRing B] [Algebra A B] :
@@ -320,9 +319,8 @@ theorem _root_.Algebra.Perfect.exists_finite_projective_resolution {A B : Type u
   exists_finite_projective_resolution_of_exists_flat_roof
     (Algebra.perfect_iff_pseudoCoherent_and_exists_flat_roof.mp h).2 α hα
 
-/-- Stacks 067H (2) as worded, at any model and any certificate. An `A`-algebra `B` is perfect
-exactly when it is pseudo-coherent and `B` has finite Tor dimension as an `A`-module, read off any
-certified derived tensor product on any model of `D(A)`. -/
+/-- An `A`-algebra `B` is perfect exactly when it is pseudo-coherent and `B` has finite Tor
+dimension as an `A`-module, read off any certified derived tensor product on any model of `D(A)`. -/
 theorem _root_.Algebra.perfect_iff_pseudoCoherent_and_moduleHasFiniteTorDimension
     {A B : Type u} [CommRing A] [CommRing B] [Algebra A B]
     [HasDerivedCategory.{w} (ModuleCat.{u} A)]

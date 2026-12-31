@@ -16,15 +16,16 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.CubeComposition
 
 /-!
-# GL26 Propositions 9.3, 9.6, Lemma 9.5 and Corollary 9.4: adjoint kernels
+# The kernels of the adjoints of an integral transform
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §9:
 **Proposition 9.3** (`prop:right_adjoint_pullback`), **Lemma 9.5** (`lem:left_adjoint`) and
 **Proposition 9.6** (`prop:left_adjoint_pullback`).  Let `f_i : Y_i ⟶ S'` be proper morphisms
 of Noetherian algebraic spaces (GL26: proper and flat; flatness is assumed only where the proofs
 use it, that of `f₁` in 9.3 (2) and of `f₂` in 9.6), `p_i : Y₁ ×_{S'} Y₂ ⟶ Y_i` the
-projections, and, in Setup 2.20 (`setup:fm_cube_pullback`), `t : T ⟶ S'` a morphism of Noetherian
-algebraic spaces, `t' = cubeMap f₁ f₂ t` and `K_T = L(t')^*K`.
+projections, `t : T ⟶ S'` a morphism of Noetherian algebraic spaces,
+`t' = cubeMap f₁ f₂ t : Y₁ ×_{S'} Y₂ ×_{S'} T ⟶ Y₁ ×_{S'} Y₂` the base change of `t`, and
+`K_T = L(t')^*K`.
 
 ## Main results
 
@@ -46,8 +47,8 @@ algebraic spaces, `t' = cubeMap f₁ f₂ t` and `K_T = L(t')^*K`.
   (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`): `Φ_{K^r}` restricts to
   `D^b_coh`, and `Φ_K ⊣ Φ_{K^r}` there; `dbCoh_obj_of_adjunction_transformOver`: the restriction
   for every right adjoint of `Φ_K`.
-* `nonempty_pullQc_qcHom_iso`: base change of `𝐑𝓗om(E, f^!𝒪)` in a cartesian square (Lemma 9.2),
-  the step common to Propositions 9.3 (2) and 9.6.
+* `nonempty_pullQc_qcHom_iso`: `Lg'^*𝐑𝓗om(E, f^!𝒪) ≅ 𝐑𝓗om(Lg'^*E, (f')^!𝒪)` in a cartesian square,
+  by which both adjoint kernels commute with base change.
 * `nonempty_adjunction_of_isos`: an adjunction transfers to functors isomorphic to its functors
   after the inclusions.
 
@@ -55,7 +56,7 @@ algebraic spaces, `t' = cubeMap f₁ f₂ t` and `K_T = L(t')^*K`.
 
 ### Formal statements
 
-`p^×` (the right adjoint of `R p_*`, Stacks 0E55) stands for GL26's `p^!`: they are isomorphic for
+`p^×` (the right adjoint of `R p_*` on `D_qc`) stands for GL26's `p^!`: they are isomorphic for
 the proper `p` (Lemma 2.22).  `𝐑𝓗om` is `qcHom adjZ` for any coherator `adjZ` (Lemma 2.11); the
 statements quantify over the coherators.  "`Φ_K ⊣ Φ_{K^r}` on `D_qc`" is: for every pair of
 functors on `D_qc` lifting the two integral transforms, there is an adjunction between them.
@@ -63,12 +64,11 @@ functors on `D_qc` lifting the two integral transforms, there is an adjunction b
 "Bounded pseudo-coherent" is `D^b_coh` (on a Noetherian space).  `Y₁`, `Y₂`, `T` Noetherian
 follow from `S'`, `T` Noetherian and `f_i` proper.
 
-The proofs use Lemma 9.2 (`isIso_relativeDualBaseChange`), Proposition 6.2
-(`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 4.4
-(`RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`), Lemma 5.15
-(`Duality.dplusCoh_upperShriek_obj`), Lemma 5.3 (3)
-(`RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj`) and Stacks 0GFI,
-through Lemma 5.3 (2).
+The proofs use that relative duals commute with quasi-affine base change
+(`isIso_relativeDualBaseChange`), that relatively perfect and relatively quasi-perfect agree for
+proper morphisms (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), and that the
+relative dual of a relatively perfect kernel lies in `D^b_coh`
+(`dbCoh_qcHom_upperTimes_structure`).
 
 ### Non-vacuity
 
@@ -249,10 +249,12 @@ theorem nonempty_pullQc_qcHom_iso
   have h := isIso_relativeDualBaseChange_of_isFlat sq' adjY adjY' hX hY hfp hfl hg E hE hE'
   exact ⟨@asIso _ _ _ _ _ h⟩
 
-/-- **Proposition 9.3 (2)** (`prop:right_adjoint_pullback2`).  In Setup 2.20 with `S'`, `T`
-Noetherian, `t : T ⟶ S'` quasi-affine, `f_i` proper and `f₁` flat, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be
-pseudo-coherent and relatively perfect over `Y₂`.  Then `(K^r)_T ≅ (K_T)^r`, this complex is
-bounded pseudo-coherent, and `Φ_{K_T} ⊣ Φ_{K_T^r}` on `D_qc` (as in Proposition 9.3 (1)).
+/-- **Proposition 9.3 (2)** (`prop:right_adjoint_pullback2`).  Let `t : T ⟶ S'` be a quasi-affine
+morphism of Noetherian algebraic spaces, `f_i : Y_i ⟶ S'` proper with `f₁` flat,
+`t' : Y₁ ×_{S'} Y₂ ×_{S'} T ⟶ Y₁ ×_{S'} Y₂` the base change of `t`, and `K ∈ D_qc(Y₁ ×_{S'} Y₂)`
+pseudo-coherent and relatively perfect over `Y₂`; put `K_T = L(t')^*K` and
+`K^r = 𝐑𝓗om(K, p₂^!𝒪_{Y₂})`.  Then `(K^r)_T ≅ (K_T)^r`, this complex is
+bounded pseudo-coherent, and `Φ_{K_T} ⊣ Φ_{K_T^r}` on `D_qc`.
 
 Source statement: "Let $f_i\colon Y_i\to S$ be proper flat morphisms of Noetherian algebraic spaces,
 $i=1,2$. Let $K\in D_{\operatorname{qc}}(Y_1\times_{S} Y_2)$ be pseudocoherent and relatively
@@ -319,10 +321,12 @@ theorem rightAdjointKernel_baseChange
     (isProperHom_snd hf₁) hfl (isProperHom_snd (isProperHom_snd hf₁)) hg hp hpT adjZ adjZT K hK
     hKrp, h1.2, h1.1⟩
 
-/-- **Proposition 9.6** (`prop:left_adjoint_pullback`).  In Setup 2.20 with `S'`, `T` Noetherian,
-`t : T ⟶ S'` quasi-affine, `f_i` proper and `f₂` flat, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be
-pseudo-coherent and relatively perfect over `Y₁`.  Then `(K^ℓ)_T ≅ (K_T)^ℓ`, this complex is
-bounded pseudo-coherent, and `Φ_{K_T^ℓ} ⊣ Φ_{K_T}` on `D_qc` (as in Lemma 9.5).
+/-- **Proposition 9.6** (`prop:left_adjoint_pullback`).  Let `t : T ⟶ S'` be a quasi-affine morphism
+of Noetherian algebraic spaces, `f_i : Y_i ⟶ S'` proper with `f₂` flat,
+`t' : Y₁ ×_{S'} Y₂ ×_{S'} T ⟶ Y₁ ×_{S'} Y₂` the base change of `t`, and `K ∈ D_qc(Y₁ ×_{S'} Y₂)`
+pseudo-coherent and relatively perfect over `Y₁`; put `K_T = L(t')^*K` and
+`K^ℓ = 𝐑𝓗om(K, p₁^!𝒪_{Y₁})`.  Then `(K^ℓ)_T ≅ (K_T)^ℓ`, this complex is
+bounded pseudo-coherent, and `Φ_{K_T^ℓ} ⊣ Φ_{K_T}` on `D_qc`.
 
 Source statement: "The formation of the left-adjoint kernel \eqref{eq:left_adj_kernel} commutes
 with quasi-affine base change.  Precisely: Consider \Cref{setup:fm_cube_pullback} with $t$
@@ -389,11 +393,11 @@ theorem leftAdjointKernel_baseChange
     (isProperHom_fst hf₂) hfl (isProperHom_fst (isProperHom_snd hf₂)) hg hp hpT adjZ adjZT K hK
     hKrp, h1.2, h1.1⟩
 
-/-! ### Corollary 9.4 -/
+/-! ### The right adjoint preserves `D^b_coh` -/
 
-/-- **The kernel `K^r` is relatively perfect over `Y₂`** (first step of Corollary 9.4): `K` is
-`p₂`-quasi-perfect (Proposition 6.2), so `K^r` is `p₂`-quasi-perfect by Lemma 5.10, and `K^r` is
-bounded pseudo-coherent, so `p₂`-perfect by Proposition 6.2. -/
+/-- **The kernel `K^r` is relatively perfect over `Y₂`**: `K` is `p₂`-quasi-perfect, so its relative
+dual `K^r` is (Lemma 5.10), and a bounded pseudo-coherent `p₂`-quasi-perfect complex is `p₂`-perfect
+(`isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`). -/
 theorem isRelPerfOverSnd_rightAdjointKernel
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
@@ -421,8 +425,8 @@ theorem isRelPerfOverSnd_rightAdjointKernel
 
 /-- **Corollary 9.4** (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`), the
 restriction.  Let `f_i : Y_i ⟶ S'` be proper with `S'` Noetherian and `K ∈ D_qc(Y₁ ×_{S'} Y₂)`
-pseudo-coherent and relatively perfect over `Y₂`.  Then the integral transform `Φ_{K^r}` of
-Proposition 9.3 (1) restricts to `D^b_coh`: every functor `G` on `D_qc` lifting `Φ_{K^r}` sends
+pseudo-coherent and relatively perfect over `Y₂`.  Then the integral transform `Φ_{K^r}`, the right
+adjoint of `Φ_K`, restricts to `D^b_coh`: every functor `G` on `D_qc` lifting `Φ_{K^r}` sends
 `D^b_coh(Y₂)` into `D^b_coh(Y₁)`.
 
 Source statement: "Let $f_i\colon Y_i\to S$ be proper flat morphisms of Noetherian algebraic
@@ -507,7 +511,7 @@ theorem dbCoh_obj_of_adjunction_transformOver
   let adjZ := coheratorAdj _ hW.1 hW.2.1
   let G := transform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) hp₁.qc hp₁.qs
     (rightAdjointKernel f₁ f₂ hp₂ adjZ Kq)
-  -- `R ≅ Φ_{K^r}`: right adjoints are unique, and Proposition 9.3 (1)
+  -- `R ≅ Φ_{K^r}`: right adjoints are unique, and `Φ_{K^r}` is one of `Φ_K`
   obtain ⟨adj₀⟩ := (exists_adjunction_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂ Kq hKpc h2 hp₂
     adjZ).1 F G e (Iso.refl _)
   exact (DbCoh Y₁).prop_of_iso ((Dqc Y₁).ι.mapIso ((adj.rightAdjointUniq adj₀).app A)).symm

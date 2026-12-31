@@ -120,7 +120,7 @@ theorem mem_rangeSubmodule_mul_of_symAlgMap_eq_zero (g : M₂ →ₗ[R] M₁) (f
 
 end SymPow
 
-/-! ### The sectionwise sequence of Tag 01CJ -/
+/-! ### The sectionwise presentation of a symmetric power -/
 
 namespace PresheafOfModules
 

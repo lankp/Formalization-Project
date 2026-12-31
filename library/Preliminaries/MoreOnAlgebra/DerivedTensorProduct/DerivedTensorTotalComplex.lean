@@ -26,10 +26,8 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
 
 Let `S` be a commutative ring.  For complexes `K` and `L` of `S`-modules there is a canonical
 morphism from the derived tensor product `K ⊗ᴸ_S L` to the total tensor product `K ⊗_S L`.  It is
-natural in `K`, commutes with the shifts, and is an isomorphism for `L` K-flat.  AxiomMath has such
-a morphism, natural in both variables, as
-`CochainComplex.DerivedTensor.ToTotal.canonicalDerivedToTensorNatTrans`, without the shifts; the one
-of this file is built from the one-variable comparison, whose compatibility with shifts is known.
+natural in `K` and `L`, commutes with the shifts, and is an isomorphism for `L` K-flat.  It is built
+from the comparison in one variable, which is compatible with the shifts.
 
 ## Main definitions
 

@@ -323,7 +323,7 @@ noncomputable def presentationUnit : (_root_.SheafOfModules.unit R).Presentation
 
 end DCAG.SheafOfModules
 
-/-! ### Tag 01CL -/
+/-! ### Exterior powers of quasi-coherent modules -/
 
 namespace DCAG.SheafOfModules
 

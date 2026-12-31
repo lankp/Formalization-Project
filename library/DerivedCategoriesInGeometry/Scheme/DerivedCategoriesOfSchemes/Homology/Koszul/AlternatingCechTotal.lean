@@ -666,7 +666,8 @@ noncomputable def moduleKoszulHomTotalFunctor {r : ℕ} (f : Fin r → A) :
     HomologicalComplex₂.flipFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ)) ⋙
     HomologicalComplex₂.totalFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ) (up ℤ)
 
-/-- The isomorphism of [Stacks, Tag 08D0] induces one of the two total complexes. -/
+/-- The isomorphism of the colimit of the Koszul complexes with the alternating Čech complex
+(`Koszul.alternatingCechComplexIso`, [Stacks, Tag 08D0]) induces one of the two total complexes. -/
 noncomputable def moduleKoszulHomTotalIso {r : ℕ} (f : Fin r → A) :
     moduleKoszulHomTotalFunctor f ≅ moduleCechTotalFunctor f := by
   let e : moduleKoszulHomColimitFunctor f ⋙

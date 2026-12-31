@@ -52,27 +52,25 @@ namespace DCAG.Duality
 variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of k)) [IsProper f]
 
 /-- The cohomology sheaf `H^{-m}(f^×(𝒪_{Spec k}))` of the dualizing complex. For `m = dim(X)` it is
-the dualizing module of [Stacks, Tag 0AWI]. -/
+the dualizing module of `X` ([Stacks, Tag 0AWI]). -/
 def dualizingModuleOverField (m : ℤ) : X.Modules :=
   (DerivedCategory.homologyFunctor X.Modules (-m)).obj (dualizingComplexOverField f).obj
 
-/-- The dualizing sheaf `ω_X = H^{-1}(f^×(𝒪_{Spec k}))` of [Stacks, Tag 0BS2]: the degree `-1`
+/-- The dualizing sheaf `ω_X = H^{-1}(f^×(𝒪_{Spec k}))` ([Stacks, Tag 0BS2]): the degree `-1`
 cohomology sheaf of the dualizing complex `DCAG.Duality.dualizingComplexOverField`. -/
 def dualizingSheafOverField : X.Modules :=
   dualizingModuleOverField f 1
 
-/-- In degree `-dim(X)`, `dualizingModuleOverField` is the base's relative dualizing module
-`DCAG.Duality.relativeDualizingModule` of [Stacks, Tag 0AWI] for `ω_{Spec k}^• = 𝒪_{Spec k}[0]`.
--/
+/-- In degree `-dim(X)`, `dualizingModuleOverField` is the relative dualizing module
+`DCAG.Duality.relativeDualizingModule` for the dualizing complex `𝒪_{Spec k}[0]` of the base. -/
 theorem dualizingModuleOverField_dim_eq_relativeDualizingModule :
     dualizingModuleOverField f (ENat.toNat ((topologicalKrullDim X).getD 0) : ℤ) =
       relativeDualizingModule f (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
         (DCAG.Duality.DerivedPushforward.derivedStructureSheaf (Spec (CommRingCat.of k))) :=
   rfl
 
-/-- For a curve, `ω_X` is the relative dualizing module of [Stacks, Tag 0AWI]: when `X` has
-dimension one, the dualizing sheaf `H^{-1}(ω_X^•)` of [Stacks, Tag 0BS2] is
-`DCAG.Duality.relativeDualizingModule` over `𝒪_{Spec k}[0]`. -/
+/-- For a curve, `ω_X` is the relative dualizing module: when `X` has dimension one, the dualizing
+sheaf `H^{-1}(ω_X^•)` is `DCAG.Duality.relativeDualizingModule` over `𝒪_{Spec k}[0]`. -/
 theorem dualizingSheafOverField_eq_relativeDualizingModule (hX : topologicalKrullDim X = 1) :
     dualizingSheafOverField f =
       relativeDualizingModule f (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
@@ -111,8 +109,8 @@ def singleShiftIsoTruncLEHomology (m : ℤ)
       (dualizingModuleOverField f m) ≪≫
     (truncLEIsoSingleHomology f (-m) hge).symm
 
-/-- `ω_X[0]⟦1⟧ ≅ τ^{≤ -1}(ω_X^•)`, the isomorphism of `truncLEIsoSingleDualizingSheaf` read with the
-shift on the left. -/
+/-- `ω_X[0]⟦1⟧ ≅ τ^{≤ -1}(ω_X^•)`, the case `m = 1` of `DCAG.Duality.singleShiftIsoTruncLEHomology`.
+-/
 def singleShiftOneIsoTruncLE (hdim : topologicalKrullDim X ≤ (1 : WithBot ℕ∞)) :
     ((DerivedCategory.singleFunctor X.Modules 0).obj (dualizingSheafOverField f))⟦(1 : ℤ)⟧ ≅
       (DerivedCategory.TStructure.t.truncLE (-1)).obj (dualizingComplexOverField f).obj :=

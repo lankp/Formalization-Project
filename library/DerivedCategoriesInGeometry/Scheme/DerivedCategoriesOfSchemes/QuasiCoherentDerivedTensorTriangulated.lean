@@ -53,7 +53,7 @@ section Tensor
 variable (Z : Scheme.{u}) (L : quasiCoherentDerivedCategory Z)
 
 /-- `- ⊗ᴸ L` commutes with the shift on `D_QCoh(𝒪_Z)`, as the restriction of the derived tensor
-product of [Stacks, Tag 06YU], which commutes with the shift in each variable. -/
+product of `D(𝒪_Z)`, which commutes with the shift in each variable. -/
 instance commShift_quasiCoherentDerivedTensor_flip_obj :
     ((quasiCoherentDerivedTensor Z).flip.obj L).CommShift ℤ :=
   letI : ((derivedTensor Z).flip.obj L.obj).CommShift ℤ :=

@@ -24,18 +24,20 @@ public import SchemeTheory.Varieties.Geometrically.Reduced
 /-!
 # Computing derived pullbacks of modules on algebraic spaces
 
-The derived pullback `Lf^*` of `𝒪`-modules along a morphism of algebraic spaces (Stacks 06YY) is
-computed on a representing complex when `f` is étale, and for a morphism of schemes on a K-flat
+The derived pullback `Lf^*` of `𝒪`-modules along a morphism of algebraic spaces ([Stacks, Tag 06YY])
+is computed on a representing complex when `f` is étale, and for a morphism of schemes on a K-flat
 complex with flat terms.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.nonempty_smallEtaleDerivedModulePullback_iso_etaleModulePullback`:
-  along an étale morphism `f`, `Lf^*` of the class of a complex `K` is the class of its étale
-  restriction `f^*K` (Stacks 03LW).
-* `nonempty_smallEtaleDerivedModulePullback_representedAssociatedModule_iso`: along the morphism
-  `h_{T'} ⟶ h_T` represented by a morphism `g : T' ⟶ T` of the big fppf site, `Lh^*` commutes
-  with the associated-module functor `ε^*` of Stacks 03DU (4) on K-flat complexes with flat terms.
+* `AlgebraicGeometry.Space.nonempty_smallEtaleDerivedModulePullback_iso_etaleModulePullback`: along
+  an étale morphism `f`, `Lf^*` of the class of a complex `K` is the class of its étale restriction
+  `f^*K` ([Stacks, Tag 03LW]).
+* `nonempty_smallEtaleDerivedModulePullback_representedAssociatedModule_iso`: let `ε^*` be the
+  functor that sends a module on a scheme `T` to the associated module on the small étale site of
+  the algebraic space `h_T` represented by `T` ([Stacks, Tag 03DU]).  Along the morphism `h_{T'} ⟶
+  h_T` represented by a morphism `g : T' ⟶ T` of the big fppf site, `Lh^*` commutes with `ε^*` on
+  K-flat complexes with flat terms.
 
 ## References
 

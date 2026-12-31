@@ -116,8 +116,8 @@ section Main
 variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
   {g' : X' ⟶ X}
 
-/-- The composite of Stacks 0DKH attached to an isomorphism `φ` is invertible as soon as the base
-change map is. -/
+/-- The composite `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` attached to an isomorphism
+`φ : L(g')^*K ⟶ K'` is invertible as soon as the base change map is. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_isIso (w : g' ≫ f = f' ≫ g) (K : _) (K' : _)
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K') [IsIso φ]
     (hBC : IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w K)) :
@@ -164,8 +164,8 @@ theorem isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent_of_isAffineSpace
     (isIso_smallEtaleDerivedModulePullbackComparison_app_pushforwardStructure B S hS f g hY hY'
       hTor) E hE
 
-/-- **Reduction of the base change map to squares of affine charts.**  For a cartesian square
-and an isomorphism `φ : L(g')^*K ⟶ K'`, the composite of Stacks 0DKH is invertible as soon as the
+/-- **Reduction of the base change map to squares of affine charts.** For a cartesian square and an
+isomorphism `φ : L(g')^*K ⟶ K'`, the composite `Lg^*Rf_*K ⟶ Rf'_*K'` is invertible as soon as the
 base change map of every square of affine étale charts is invertible at the restriction of `K`. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_isIso_chartBaseChangeMap
     (sq : IsPullback g' f' f g) (K : _) (K' : _)

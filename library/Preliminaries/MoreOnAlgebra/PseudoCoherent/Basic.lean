@@ -33,14 +33,14 @@ Pseudo-coherence is moreover a two-out-of-three property along a distinguished t
 ## Main results
 
 * `DCAG.PseudoCoherence.pseudoCoherent_iff_pseudoCoherentFrom_all_iff_finiteProjective`:
-  the three equivalent characterizations of pseudo-coherence, Stacks 064U.
+  `K` is pseudo-coherent if and only if it is `m`-pseudo-coherent for all `m`, and if and only if it
+  is represented by a bounded above complex of finite projective modules.
 * `DCAG.PseudoCoherence.pseudoCoherent_iff_all`: the all-degree characterization, valid
   for module carriers smaller than the coefficient ring.
 * `DCAG.PseudoCoherence.exists_finiteFree_representative_le`: the prescribed upper bound
   on a finite free representative.
 * `DCAG.PseudoCoherence.isPseudoCoherent_of_distinguished`: pseudo-coherence of two of
-  the three objects of a distinguished triangle gives pseudo-coherence of the third,
-  Stacks 064V.
+  the three objects of a distinguished triangle gives pseudo-coherence of the third.
 
 ## References
 
@@ -880,8 +880,9 @@ private lemma exists_finiteFree_resolution
     rw [show colimit.ι D k ≫ colimit.desc D coc = (a k).map from colimit.ι_desc _ _]
     exact (a k).iso i (by dsimp [k]; lia)
 
-/-- Approximation in every degree gives the finiteness input to the resolution construction,
-by Stacks 064R (3) and Stacks 064S (1). -/
+/-- If `K` is `n`-pseudo-coherent for every `n`, then every shifted cone of a finite free
+approximation of `K` has finite cohomology in the relevant degree: the cone is pseudo-coherent by
+the distinguished triangle, and the top cohomology of a pseudo-coherent complex is finite. -/
 private lemma hasFiniteConeHomology_of_allDegrees
     {R : Type u} [Ring R]
     [HasDerivedCategory (ModuleCat.{v} R)] (K : CochainComplex (ModuleCat.{v} R) ℤ)
@@ -976,8 +977,8 @@ private theorem finite_homology_of_boundedAbove {R : Type u} [Ring R]
     Module.Finite.quotient R (LinearMap.range (E.sc m).moduleCatToCycles)
   exact Module.Finite.equiv (E.sc m).moduleCatHomologyIso.symm.toLinearEquiv
 
-/-- Top cohomology of a bounded-above complex of finite projective modules is finite, by the
-same descending split-off induction as Stacks 064S. See also [SGA, 6 I 2.1.1]. -/
+/-- Top cohomology of a bounded-above complex of finite projective modules is finite: the terms
+above its degree split off by descending induction. See also [SGA, 6 I 2.1.1]. -/
 private lemma finite_homology_of_boundedAbove_finiteProjective
     {R : Type u} [Ring R] (E : CochainComplex (ModuleCat.{v} R) ℤ)
     (hE : ∀ i, Module.Finite R (E.X i) ∧ Module.Projective R (E.X i))

@@ -59,10 +59,8 @@ theorem globalFunctionsChartEquiv_val_inclusion
 an étale chart `W` of `V` of the pullback of `s` along `f : V ⟶ U` is the value of the
 all-charts extension of `s` at the scheme chart of `U` obtained by composing `W` with `f`.
 
-This is the form the separation clause of Stacks 07SI for the structure sheaf consumes: taking
-`W` to be a chart of a stage coming from the chart system, the right-hand side is a restriction
-of `s`'s value at the chart of the earlier stage, because the chart system's squares make the
-two composites agree. -/
+For a transition morphism of an inverse system with étale charts, and `W` the chart of a stage, the
+right-hand side is a restriction of the value of `s` at the chart of the earlier stage. -/
 theorem globalFunctionsMap_val
     {U V : AlgebraicSpaces B S hS} (f : V ⟶ U) (s : globalFunctions' B S hS U.obj)
     (W : (SmallEtale B S hS V.obj)ᵒᵖ) :
@@ -78,13 +76,10 @@ theorem globalFunctionsMap_val
 `W ⟶ V ⟶ U` factors through `W'` by a morphism `γ` of charts of `U`. Then the value at `W` of
 the pullback of `s` along `f` is the restriction along `γ` of the value of `s` at `W'`.
 
-This is the form in which the separation clause of Stacks 07SI for the structure sheaf uses
-`AlgebraicGeometry.Space.globalFunctionsMap_val`: taking `f` to be a transition morphism
-`Xⱼ ⟶ Xᵢ` of the situation and `W`, `W'` the charts `Uⱼ`, `Uᵢ` of the chart system, the
-Cartesian square of the system supplies `γ`, and the conclusion says that chart restriction
-intertwines `AlgebraicGeometry.Space.globalFunctionsMap` with the transition map of the chart
-system — which is exactly what lets the affine case of Stacks 01Z0 be applied to the chart
-system and the conclusion carried back.
+For a transition morphism `f : Xⱼ ⟶ Xᵢ` of an inverse system and `W`, `W'` the charts `Uⱼ`, `Uᵢ` of
+a chart system, the Cartesian square of the system supplies `γ`, and the conclusion says that chart
+restriction intertwines `AlgebraicGeometry.Space.globalFunctionsMap` with the transition map of the
+chart system.
 
 The hypothesis is a morphism of charts rather than an equation of charts because that is what
 the Cartesian square gives and what the compatibility of the all-charts family consumes: the

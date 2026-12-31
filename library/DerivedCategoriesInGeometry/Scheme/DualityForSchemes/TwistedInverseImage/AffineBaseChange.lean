@@ -26,9 +26,9 @@ v          v
 Y' --g---> Y
 ```
 
-with `g` affine and `f`, `g` Tor independent, the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)` of
-[Stacks, Tag 0AA6] is invertible if the comparison map `Lf^*J ⊗ᴸ a(K) ⟶ a(J ⊗ᴸ K)` of
-[Stacks, Tag 0A9S] is, for `J = Rg_*𝒪_{Y'}`.
+with `g` affine and `f`, `g` Tor independent, the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)`
+([Stacks, Tag 0AA6]) is invertible if the comparison map `Lf^*J ⊗ᴸ a(K) ⟶ a(J ⊗ᴸ K)`
+([Stacks, Tag 0A9S]) is, for `J = Rg_*𝒪_{Y'}`.
 
 ## Main results
 
@@ -64,7 +64,7 @@ variable {X' X Y' Y : Scheme.{u}} [CompactSpace X'] [QuasiSeparatedSpace X'] [Co
 
 
 
-/-- **The base change map `L(g')^* ∘ a ⟶ a' ∘ Lg^*` of [Stacks, Tag 0AA6]** is
+/-- **The base change map `L(g')^* ∘ a ⟶ a' ∘ Lg^*` ([Stacks, Tag 0AA6])** is
 `DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange` for the adjunctions `Lf^* ⊣ Rf_* ⊣ a` on
 `D_QCoh`. -/
 theorem twistedInverseImageBaseChangeMap_eq_rightAdjointBaseChange (sq : IsPullback g' f' f g)
@@ -119,7 +119,7 @@ theorem twistedInverseImageBaseChangeMap_eq_rightAdjointBaseChange (sq : IsPullb
   simp only [Functor.comp_map, CategoryTheory.Functor.map_id, Category.id_comp]
 
 omit [CompactSpace X] [QuasiSeparatedSpace X] [CompactSpace Y] [QuasiSeparatedSpace Y] in
-/-- The map `Lf^*H ⊗ᴸ a(K) ⟶ a(H ⊗ᴸ K)` of [Stacks, Tag 0A9S] is
+/-- The map `Lf^*H ⊗ᴸ a(K) ⟶ a(H ⊗ᴸ K)` ([Stacks, Tag 0A9S]) is
 `DCAG.CategoryTheory.BaseChange.rightAdjointTensorComparison` for the swapped derived tensor
 products. -/
 theorem rightAdjointTensorComparison_eq_compareWithPullbackTensor
@@ -238,9 +238,9 @@ private theorem isIso_quasiCoherentDerivedPushforward_map_rightAdjointBaseChange
       (quasiCoherentDerivedPullback' f'))
 
 /-- For a cartesian square of quasi-compact and quasi-separated schemes with `g` affine and `f`, `g`
-Tor independent, the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)` of [Stacks, Tag 0AA6] is invertible
-at `K` if the comparison map `Lf^*J ⊗ᴸ a(K) ⟶ a(J ⊗ᴸ K)` of [Stacks, Tag 0A9S] is, for
-`J = Rg_*𝒪_{Y'}`.  See also [Stacks, Tag 0AA8]. -/
+Tor independent, the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)` ([Stacks, Tag 0AA6]) is invertible at
+`K` if the comparison map `Lf^*J ⊗ᴸ a(K) ⟶ a(J ⊗ᴸ K)` is, for `J = Rg_*𝒪_{Y'}` ([Stacks, Tag 0AA8],
+in the proof). -/
 theorem isIso_twistedInverseImageBaseChangeMap_app_of_isIso_compareWithPullbackTensor
     (sq : IsPullback g' f' f g) [IsAffineHom g] (hTor : TorIndependent f g)
     (K : quasiCoherentDerivedCategory Y)

@@ -14,16 +14,17 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverFie
 # Proper irreducible components and cohomology of top degree
 
 Let `X` be a scheme locally of finite type over a field `k`.  If an irreducible component `Z` of
-dimension `d` is proper over `k`, then `H^d(X, i_* ω_Z) ≠ 0` for the dualizing module `ω_Z` of
-[Stacks, Tag 0FVV] and `i : Z ⟶ X`.  Hence, if `H^d(X, F) = 0` for every coherent `F`, no
-irreducible component of dimension `d` is proper over `k`.
+dimension `d` is proper over `k`, then `H^d(X, i_* ω_Z) ≠ 0` for the dualizing module `ω_Z` of the
+proper scheme `Z` ([Stacks, Tag 0FVV]) and `i : Z ⟶ X`. Hence, if `H^d(X, F) = 0` for every
+coherent `F`, no irreducible component of dimension `d` is proper over `k`.
 
 ## Main results
 
 * `DCAG.Duality.nontrivial_cohomologyOverField_relativeDualizingModule_of_isProper`: `H^{dim X}(X,
   ω_X) ≠ 0` for `X` irreducible and proper over `k`.
-* `DCAG.Duality.not_isProper_irreducibleComponent_of_forall_subsingleton_cohomologyOverField`: (1)
-  ⇒ (3) of [Stacks, Tag 0G5F].
+* `DCAG.Duality.not_isProper_irreducibleComponent_of_forall_subsingleton_cohomologyOverField`: if
+  `H^d(X, F) = 0` for every coherent `F`, no irreducible component of dimension `d` is proper
+  ([Stacks, Tag 0G5F], (1) ⇒ (3)).
 
 ## References
 

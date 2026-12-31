@@ -54,9 +54,10 @@ Lemmas A.2, A.3 and A.7.
 * For the open immersion `j` with image the complement of `Z`, an object is supported on `Z` iff
   `Lj^*` kills it (`cohomologySupportedOn_iff_isZero_pull`), and the base change of `j` along `f`
   has image the complement of `f⁻¹(Z)` (`range_pointsMap_fst_eq_compl_preimage`).
-* A.2: Stacks 08F4 (`Lf^*` preserves `D_qc`), and `L(j')^*Lf^*E ≅ L(f')^*Lj^*E ≅ 0` for the
+* A.2: `Lf^*` preserves `D_qc` ([Stacks, Tag 08F4]), and `L(j')^*Lf^*E ≅ L(f')^*Lj^*E ≅ 0` for the
   projections `j'`, `f'` of `Y ×_X U`.
-* A.3: Stacks 08FA (1) (`Rf_*` preserves `D_qc`), and `Lj^*Rf_*E ≅ Rf'_*L(j')^*E ≅ 0` (08IR).
+* A.3: `Rf_*` preserves `D_qc` ([Stacks, Tag 08FA] (1)), and `Lj^*Rf_*E ≅ Rf'_*L(j')^*E ≅ 0` by base
+  change ([Stacks, Tag 08IR]).
 * A.7, as in GL26 (Lank 2026a, Corollary 3.6): `Lf^*G` is perfect (Stacks 08H6) and supported on
   `|f|⁻¹ W`, hence compact in `D_{qc,|f|⁻¹ W}(Y)` (Stacks 0AED; `|f|⁻¹ W` has quasi-compact
   complement, Stacks 0EMK); if `Hom((Lf^*G)[n], E) = 0` for all `n`, then by the restricted
@@ -134,7 +135,7 @@ theorem range_pointsMap_fst_eq_compl_preimage {Y U X : AlgebraicSpaces B S hS} (
 
 end OpenComplement
 
-/-! ### Lemma A.2 -/
+/-! ### Pullback of supported complexes -/
 
 /-- **Lemma A.2** (`lem:support_for_pullback`).  Let `f : Y ⟶ X` be a morphism of algebraic
 spaces and `Z ⊆ |X|` a closed subset.  Then `Lf^*(D_{qc,Z}(X)) ⊆ D_{qc,f⁻¹(Z)}(Y)`: `Lf^*E` is in
@@ -165,7 +166,7 @@ theorem pull_mem_dqc_supportedOn_preimage
     (range_pointsMap_fst_eq_compl_preimage f j hr) _).2
     (h₀.of_iso ((BaseChange.pullComp B S hS _ _).app E).symm)
 
-/-! ### Lemma A.3 -/
+/-! ### Direct image of supported complexes -/
 
 /-- **Lemma A.3** (`lem:support_for_pushforward`).  Let `f : Y ⟶ X` be a quasi-compact
 quasi-separated morphism of algebraic spaces and `Z ⊆ |X|` a closed subset.  Then
@@ -201,7 +202,7 @@ theorem push_mem_dqc_supportedOn
   exact (cohomologySupportedOn_iff_isZero_pull j hj hr _).2
     (((push (pullback.snd f j)).map_isZero h₀).of_iso (@asIso _ _ _ _ _ this))
 
-/-! ### Lemma A.7 -/
+/-! ### Pullback of a compact generator -/
 
 section LemmaA7
 

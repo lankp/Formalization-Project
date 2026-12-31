@@ -31,16 +31,16 @@ compact object, which is a hypothesis of the results on box products of generato
 ## Main results
 
 * `exists_isCompactGeneratorQc`: every quasi-compact quasi-separated algebraic space has a compact
-  generator of `D_qc`, by Stacks 0AEC and 0AED at `Z = |X|`
-  (`AlgebraicSpace.exists_perfect_compact_generator`) and Stacks 09M8.
+  generator of `D_qc`, from `AlgebraicSpace.exists_perfect_compact_generator`: one perfect object
+  generates the complexes of `D_qc(X)`, and perfect objects are compact.
 
-The hypotheses of [GL26, Lemma 5.4] (`lem:neeman2023cor5_10`) are satisfied by the statements of
+The theorem on box products is `isCompactGeneratorQc_boxObj`; examples for its hypotheses are in
 `FourierMukaiTheory/Examples/RelativelyQuasiPerfect/BoxGeneration.lean`.
 
 ## References
 
 * [GL26] Lemma 5.4.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 09IY, 09M8, 0AEC, 0AED.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 09IY.
 -/
 
 public noncomputable section

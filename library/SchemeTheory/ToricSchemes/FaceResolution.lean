@@ -357,9 +357,8 @@ private theorem le_depth_ker_faceMap [FiniteDimensional ℚ V] (hJ : IsFace w J)
     · exact_mod_cast G.2.2 ▸ hK G.1 G.2.1
     · exact_mod_cast add_le_add_left (ih (by lia)) 1
 
-/-- **Lemma 3.4.1** of [Dan78], the bound that Theorem 3.4 uses: if the depth of the module of each
-proper face of `J` is at least its dimension, then the depth of the module of the boundary is at
-least the dimension of `J` minus one. -/
+/-- If the depth of the module of each proper face of `J` is at least its dimension, then the depth
+of the module of the boundary is at least the dimension of `J` minus one ([Dan78, Lemma 3.4.1]). -/
 theorem faceDim_le_depth_Ioi_add_one [FiniteDimensional ℚ V] (hJ : IsFace w J)
     (hK : ∀ K ∈ properFaces w J,
       faceDim w K ≤ T.depth (.of _ (MonomialModule k (conePoints w h (.Ici K))))) :

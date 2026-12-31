@@ -107,13 +107,13 @@ noncomputable def mapBifunctorSingleIso (G : CochainComplex A ℤ) (M : B) (q : 
       (F.map (G.d p p')) q M)
 
 omit [HasBinaryBiproducts B] in
-/-- The base case of Stacks 06YQ.  An object `M` of `B` placed in a degree `q` gives a
-complex which is K-flat for `F` as soon as `F(-, M)` carries acyclic complexes to acyclic
-complexes.  Indeed `Tot(F(G, M[q]))` is the shift by `-q` of `F(G, M)`: the double complex is
-concentrated in the row `q` by `mapBifunctorSingleIso`, and the total complex of a double
-complex concentrated in one row is the corresponding shift of that row, by
-`DCAG.TotalSingleRow.totalSingleRowUnit`.  For `F = ⊗_O` on a ringed site the hypothesis
-is the flatness of the `O`-module `M`. -/
+/-- An object `M` of `B` placed in a degree `q` gives a complex which is K-flat for `F` as soon as
+`F(-, M)` carries acyclic complexes to acyclic complexes.  Indeed `Tot(F(G, M[q]))` is the shift by
+`-q` of `F(G, M)`: the double complex is concentrated in the row `q` by `mapBifunctorSingleIso`, and
+the total complex of a double complex concentrated in one row is the corresponding shift of that
+row, by `DCAG.TotalSingleRow.totalSingleRowUnit`.  For `F = ⊗_O` on a ringed site the hypothesis is
+the flatness of the `O`-module `M`.  This is the first step in the proof that bounded above
+complexes of flat modules are K-flat ([Stacks, Tag 06YQ]). -/
 theorem kFlat_single_of_exact (M : B) (q : ℤ)
     (h : ∀ G : CochainComplex A ℤ, G.Acyclic → (rowComplex F G M).Acyclic) :
     KFlat F ((single B (ComplexShape.up ℤ) q).obj M) := by
@@ -349,12 +349,11 @@ omit [HasZeroObject B] [HasBinaryBiproducts B]
   [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
       (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
       K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)] in
-/-- K-flatness is stable under colimits (Stacks Tag 06YR, for a general bifunctor and a
-general shape).  The vertex of a colimit cocone over a diagram of K-flat complexes is K-flat,
-given that `F` commutes with colimits of that shape in the second variable and that colimits of
-that shape are exact in `D`.  Both hold for `F = ⊗_O` on a ringed site and a filtered shape:
-the first because `Mod(O)` is monoidal closed, the second because `Mod(O)` satisfies AB5
-(Stacks Tag 03DB). -/
+/-- K-flatness is stable under colimits.  The vertex of a colimit cocone over a diagram of K-flat
+complexes is K-flat, given that `F` commutes with colimits of that shape in the second variable and
+that colimits of that shape are exact in `D`.  Both hold for `F = ⊗_O` on a ringed site and a
+filtered shape: the first because `Mod(O)` is monoidal closed, the second because filtered colimits
+are exact in `Mod(O)`. -/
 theorem kFlat_of_isColimit {Dg : J ⥤ CochainComplex B ℤ} (c : Cocone Dg) (hc : IsColimit c)
     (hF : ∀ X : A, PreservesColimitsOfShape J (F.obj X))
     (hexact : ∀ (E : J ⥤ CochainComplex D ℤ) (s : Cocone E), IsColimit s →

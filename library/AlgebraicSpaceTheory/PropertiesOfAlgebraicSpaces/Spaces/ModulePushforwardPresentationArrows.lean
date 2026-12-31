@@ -17,10 +17,11 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 /-!
 # The arrows of the sequence `0 → f_*F → a_*(F|_U) → b_*(F|_R)`
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces, `τ : U ⟶ X` a surjective étale morphism with `R =
-U ×_X U`, and let `a : U ⟶ Y` and `b : R ⟶ Y` be the composites. This file defines the arrows of the
-sequence of Stacks 03M8, for sheaves of sets and for modules, and proves for sheaves of sets that
-the two arrows `a_*(F|_U) ⇉ b_*(F|_R)` agree on `f_*F`.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces, `τ : U ⟶ X` a surjective étale morphism with
+`R = U ×_X U`, and let `a : U ⟶ Y` and `b : R ⟶ Y` be the composites. This file defines the arrows
+of the sequence `0 → f_*F → a_*(F|_U) → b_*(F|_R)`, for sheaves of sets and for modules, and proves
+for sheaves of sets that the two arrows `a_*(F|_U) ⇉ b_*(F|_R)` agree on `f_*F`. The sequence is
+exact for modules (`AlgebraicGeometry.Space.exact_moduleChartDirectImage`).
 
 ## Main definitions
 
@@ -158,13 +159,14 @@ theorem unit_comp_restrictionUnitArrow {τ : U ⟶ X} (hτ : IsEtale B S hS τ.h
 
 end Arrows
 
-/-! ### The sequence of Stacks 03M8 -/
+/-! ### The direct image of a sheaf of sets and its restrictions to a chart -/
 
 section Sequence
 
 variable {X Y U R : AlgebraicSpaces B S hS}
 
-/-- The first arrow `f_*P ⟶ (τ ≫ f)_*(P|_U)` of the sequence of Stacks 03M8, for sheaves of sets. -/
+/-- The first arrow `f_*P ⟶ (τ ≫ f)_*(P|_U)` given by the unit `P ⟶ τ_*(P|_U)`, for sheaves of sets.
+-/
 noncomputable def chartDirectImageUnitArrow (f : X ⟶ Y) {τ : U ⟶ X}
     (hτ : IsEtale B S hS τ.hom) (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
     (smallEtaleDirectImage B S hS f).obj P ⟶
@@ -175,9 +177,9 @@ noncomputable def chartDirectImageUnitArrow (f : X ⟶ Y) {τ : U ⟶ X}
     (smallEtaleDirectImageCompIso B S hS τ f).hom.app
       ((smallEtaleSetRestriction B S hS τ hτ).obj P)
 
-/-- The arrow `(τ ≫ f)_*(P|_U) ⟶ (ρ ≫ f)_*(P|_R)` given by restriction along `h : R ⟶ U` with `h ≫ τ
-= ρ`, for sheaves of sets. The two projections `h` of `R = U ×_X U` give the two arrows of Stacks
-03M8. -/
+/-- The arrow `(τ ≫ f)_*(P|_U) ⟶ (ρ ≫ f)_*(P|_R)` given by restriction along `h : R ⟶ U` with
+`h ≫ τ = ρ`, for sheaves of sets. The two projections `h` of `R = U ×_X U` give two such arrows,
+which agree on `f_*P`. -/
 noncomputable def chartDirectImageParallelArrow (f : X ⟶ Y) {τ : U ⟶ X}
     (hτ : IsEtale B S hS τ.hom) {h : R ⟶ U} (hh : IsEtale B S hS h.hom) {ρ : R ⟶ X}
     (hρ : IsEtale B S hS ρ.hom) (hfac : h ≫ τ = ρ)
@@ -206,8 +208,8 @@ theorem chartDirectImageUnitArrow_comp_parallelArrow (f : X ⟶ Y) {τ : U ⟶ X
     Iso.hom_inv_id_app, Category.id_comp, ← Category.assoc, ← CategoryTheory.Functor.map_comp,
     unit_comp_restrictionUnitArrow, chartDirectImageUnitArrow]
 
-/-- Let `t, s : R ⟶ U` be étale with `t ≫ τ = ρ = s ≫ τ`.  The two arrows
-`(τ ≫ f)_*(P|_U) ⇉ (ρ ≫ f)_*(P|_R)` agree on `f_*P`, so the sequence of Stacks 03M8 is a complex. -/
+/-- Let `t, s : R ⟶ U` be étale with `t ≫ τ = ρ = s ≫ τ`. The two arrows
+`(τ ≫ f)_*(P|_U) ⇉ (ρ ≫ f)_*(P|_R)` agree on `f_*P`. -/
 theorem chartDirectImageUnitArrow_comp_parallelArrow_eq (f : X ⟶ Y) {τ : U ⟶ X}
     (hτ : IsEtale B S hS τ.hom) {t s : R ⟶ U} (ht : IsEtale B S hS t.hom)
     (hs : IsEtale B S hS s.hom) {ρ : R ⟶ X} (hρ : IsEtale B S hS ρ.hom) (hfact : t ≫ τ = ρ)
@@ -221,7 +223,7 @@ theorem chartDirectImageUnitArrow_comp_parallelArrow_eq (f : X ⟶ Y) {τ : U �
 
 end Sequence
 
-/-! ### The sequence of Stacks 03M8 for modules -/
+/-! ### The direct image of a module and its restrictions to a chart -/
 
 section ModuleSequence
 
@@ -243,7 +245,7 @@ noncomputable def moduleRestrictionUnitArrow {τ : U ⟶ X} (hτ : IsEtale B S h
       ((etaleModulePullback.{u, u} B S hS h hh).obj
         ((etaleModulePullback.{u, u} B S hS τ hτ).obj F))
 
-/-- The first arrow `f_*F ⟶ (τ ≫ f)_*(F|_U)` of the sequence of Stacks 03M8, for modules. -/
+/-- The first arrow `f_*F ⟶ (τ ≫ f)_*(F|_U)` given by the unit `F ⟶ τ_*(F|_U)`, for modules. -/
 noncomputable def moduleChartDirectImageUnitArrow (f : X ⟶ Y) {τ : U ⟶ X}
     (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
     (modulePushforward B S hS f).obj F ⟶
@@ -254,9 +256,10 @@ noncomputable def moduleChartDirectImageUnitArrow (f : X ⟶ Y) {τ : U ⟶ X}
     (modulePushforwardCompIso B S hS τ f).hom.app
       ((etaleModulePullback.{u, u} B S hS τ hτ).obj F)
 
-/-- The arrow `(τ ≫ f)_*(F|_U) ⟶ (ρ ≫ f)_*(F|_R)` given by restriction along `h : R ⟶ U` with `h ≫ τ
-= ρ`, for modules. The second arrow of the sequence of Stacks 03M8 is the difference of those of the
-two projections of `R = U ×_X U`. -/
+/-- The arrow `(τ ≫ f)_*(F|_U) ⟶ (ρ ≫ f)_*(F|_R)` given by restriction along `h : R ⟶ U` with
+`h ≫ τ = ρ`, for modules. The second arrow of the sequence
+`0 → f_*F → (τ ≫ f)_*(F|_U) → (ρ ≫ f)_*(F|_R)` is the difference of those of the two projections of
+`R = U ×_X U`. -/
 noncomputable def moduleChartDirectImageParallelArrow (f : X ⟶ Y) {τ : U ⟶ X}
     (hτ : IsEtale B S hS τ.hom) {h : R ⟶ U} (hh : IsEtale B S hS h.hom) {ρ : R ⟶ X}
     (hρ : IsEtale B S hS ρ.hom) (hfac : h ≫ τ = ρ) (F : Modules.{u, u} B S hS X.1 X.2) :

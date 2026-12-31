@@ -240,8 +240,14 @@ theorem siteContainsBaseChangeLimits_quotients :
     (fun g ↦ (D.isPullback_chartMap g).flip) _ hVsch Vinf.left.property
 
 include h hfs hwinf hWVsq hwU hιV hWU hWV hVsch hbase hbaseqs hchart hamb hambqs hamblft in
-/-- In the inductive step of [Stacks Project, Tag 07SU], `X` has a Noetherian approximation indexed
-by `I` whose inverse system satisfies the site convention. -/
+/-- Let `U ⊆ X` and a surjective `f : V ⟶ X` form an elementary distinguished square with `W = U ×_X
+V`. Let `Wⱼ ⊆ Vⱼ`, with étale morphisms `Wⱼ ⟶ Eⱼ`, be a system indexed by `I` with `V = lim Vⱼ` and
+compatible morphisms `U ⟶ Eⱼ`, for which `W` is the inverse image of `Wⱼ` both in `U` and in `V`. If
+the `Vⱼ` are quasi-compact, quasi-separated and locally of finite type over `ℤ`, the `Wⱼ` are
+quasi-compact and the `Eⱼ` are quasi-separated algebraic spaces, then `X` has a Noetherian
+approximation indexed by `I` whose inverse system satisfies the site convention: its stages are the
+glued étale quotients `D.quotients`. This is the inductive step of the absolute Noetherian
+approximation ([Stacks Project, Tag 07SU]). -/
 theorem hasNoetherianApproximationLE_of_system :
     HasNoetherianApproximationLE B #I X := by
   have hVinf : IsLimit (yoneda.mapCone (Cone.mk Vinf πV)) :=
@@ -425,7 +431,7 @@ theorem hasNoetherianApproximationLE_of_isElementaryDistinguishedSquare
 
 end AlgebraicGeometry.Space.GluedEtaleQuotient
 
-/-! ### The induction over the filtration of [Stacks Project, Tag 07ST] -/
+/-! ### The induction over a finite filtration by quasi-compact open subspaces -/
 
 namespace AlgebraicGeometry.Space
 

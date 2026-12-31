@@ -65,7 +65,7 @@ noncomputable def tensorSheafMapIso {F F' G G' : SheafOfModules.{u} (structureSh
       (X := (F, G)) (Y := (F', G')) (Iso.prod e e')
 
 /-- The monoidal structure on modules over a ringed space whose tensor product is
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf` and whose unit is the structure sheaf.
+`DCAG.SheafOfModules.Tensor.sheafTensor` and whose unit is the structure sheaf.
 -/
 noncomputable local instance ringedSpaceMonoidal :
     MonoidalCategory (SheafOfModules.{u} (structureSheafRing X)) :=

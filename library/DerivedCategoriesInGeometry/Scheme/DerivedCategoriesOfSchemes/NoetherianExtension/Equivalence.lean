@@ -12,9 +12,8 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Noet
 /-!
 # The derived category of quasi-coherent modules on a Noetherian scheme
 
-For a Noetherian scheme `X` the comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of
-[Stacks, Tag 06VT] is an equivalence ([Stacks, Tag 09T4]).  The derived categories are the standard
-models.
+For a Noetherian scheme `X` the comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is an
+equivalence ([Stacks, Tag 09T4]).  The derived categories are the standard models.
 
 ## Main results
 
@@ -39,8 +38,8 @@ namespace DCAG.DerivedQCoh
 attribute [local instance 10000] HasDerivedCategory.standard
 
 
-/-- **[Stacks, Tag 09T4], the equivalence.** On a Noetherian scheme the comparison functor
-`i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of [Stacks, Tag 06VT] is an equivalence. -/
+/-- **Complexes of quasi-coherent modules on a Noetherian scheme** ([Stacks, Tag 09T4]). On a
+Noetherian scheme the comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is an equivalence. -/
 @[stacks 09T4 "the equivalence"]
 theorem derivedQuasicoherentComparison_isEquivalence_of_isNoetherian (X : Scheme.{u})
     [IsNoetherian X] : (derivedQuasicoherentComparison.{u + 1} X).IsEquivalence :=

@@ -40,8 +40,8 @@ Stacks 05HZ.
   be formed.
 * The prime of the base below `q` is `q.under R`. The fibre ring is `(q.under R).Fiber Bᵢ`, and the
   support of the fibre module is taken over it.
-* Stacks 05HZ has no empty dévissage. It is admitted here for `N = 0`, since without it the
-  existence results Stacks 05I1 and 05HR need `N_q ≠ 0`.
+* The empty dévissage is admitted for `N = 0`. Without it the theorems that a dévissage exists would
+  need `N_q ≠ 0`.
 
 ## References
 

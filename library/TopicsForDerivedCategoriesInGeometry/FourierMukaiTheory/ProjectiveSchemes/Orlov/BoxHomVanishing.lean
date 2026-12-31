@@ -85,10 +85,7 @@ Let `k` be a field, `X` a proper `k`-scheme and `Y` a `k`-scheme. For finite loc
 `𝒪_X`-modules `ℰ`, `ℰ'` and objects `B`, `B'` of `D(𝒪_Y)` with `B'` quasi-coherent, if
 `Hom(B[s], B') = 0` for all `s > 0`, then `Hom((ℰ ⊠ B)[t], ℰ' ⊠ B') = 0` for all `t > 0`.
 
-AxiomMath's `AlgebraicGeometry.subsingleton_hom_shift_derivedBox` is the case of a smooth `X`.
-
-This is the part of [Bal09, Lemma 7.5] which the construction of kernels uses, the vanishing; the
-decomposition of the groups of morphisms between external products in that lemma is not proved here.
+This is the vanishing in [Bal09, Lemma 7.5], which the construction of kernels uses.
 
 ## Main results
 
@@ -198,8 +195,7 @@ theorem exists_specFieldSums_dpush_derivedDual (E E' : X.Modules)
 
 /-- **No negative `Ext` between external products.** For finite locally free `ℰ`, `ℰ'` on a proper
 `k`-scheme `X` and objects `B`, `B'` of `D(𝒪_Y)` with `B'` quasi-coherent and `Hom(B[s], B') = 0`
-for `s > 0`, every morphism `(ℰ ⊠ B)[t] ⟶ ℰ' ⊠ B'` with `t > 0` is zero. AxiomMath's
-`AlgebraicGeometry.subsingleton_hom_shift_derivedBox` is the case of a smooth `X`. -/
+for `s > 0`, every morphism `(ℰ ⊠ B)[t] ⟶ ℰ' ⊠ B'` with `t > 0` is zero. -/
 theorem subsingleton_hom_shift_derivedBox_of_isProper (E E' : X.Modules)
     (hE : SheafOfModules.IsFiniteLocallyFree (R := X.ringCatSheaf) E)
     (hE' : SheafOfModules.IsFiniteLocallyFree (R := X.ringCatSheaf) E')

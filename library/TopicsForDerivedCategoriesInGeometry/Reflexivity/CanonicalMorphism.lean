@@ -68,9 +68,8 @@ theorem map_app_comp_braid_hom {E E' : D B S hS X} (g : E ⟶ E') (Q : D B S hS 
     ((tensor X).map g).app Q ≫ (braid E' Q).hom = (braid E Q).hom ≫ ((tensor X).obj Q).map g :=
   congrArg (fun t ↦ t.app Q) ((tensorBraiding X).hom.naturality g)
 
-/-- **The triangle identity of biduality** (Stacks 0A89; cf. AxiomMath's
-`RingedSite.derivedBiduality_comp_map_derivedBiduality`): the canonical morphism of `R𝓗om(E, A)`
-followed by `R𝓗om(-, A)` of the canonical morphism of `E` is the identity. -/
+/-- **The triangle identity of biduality** ([Stacks, Tag 0A89]): the canonical morphism of
+`R𝓗om(E, A)` followed by `R𝓗om(-, A)` of the canonical morphism of `E` is the identity. -/
 theorem reflexMap_comp_map_reflexMap (E A : D B S hS X) :
     reflexMap (sheafHomObj E A) A ≫ ((AlgebraicSpace.sheafHom X).map (reflexMap E A).op).app A =
       𝟙 (sheafHomObj E A) := by

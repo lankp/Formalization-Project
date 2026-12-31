@@ -141,7 +141,7 @@ theorem finite_sections_of_generatingSections (F : X.Modules) [F.IsQuasicoherent
   have := finite_specModule_of_generatingSections F hV σ
   Module.Finite.equiv (specSectionsEquiv F hV)
 
-/-! ### Stacks 01PB -/
+/-! ### Sections of a quasi-coherent module of finite type over an affine open -/
 
 /-- For a quasi-coherent module `F` of finite type and an affine open `U`, the module `Γ(F, U)` over
 `Γ(X, U)` is finite ([Stacks, Tag 01PB]). -/
@@ -180,9 +180,10 @@ theorem finite_specModule (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] {
   have := finite_sections F hU
   Module.Finite.equiv (specSectionsEquiv F hU).symm
 
-/-! ### (2) ⇒ (4) of Stacks 01XZ -/
+/-! ### A quasi-coherent module of finite type comes from finite modules on affine opens -/
 
-/-- (2) ⇒ (4) of [Stacks, Tag 01XZ]. -/
+/-- A quasi-coherent module of finite type is, on every affine open `U`, the sheaf associated with a
+finite `Γ(X, U)`-module ([Stacks, Tag 01XZ], (2) implies (4)). -/
 theorem forall_isFiniteTildeOn_of_isQuasicoherent_isFiniteType (F : X.Modules)
     (h : F.IsQuasicoherent ∧ F.IsFiniteType) :
     ∀ (U : X.Opens) (hU : IsAffineOpen U), IsFiniteTildeOn F U hU :=

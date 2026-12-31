@@ -50,8 +50,8 @@ def canonicalComparison {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q) (b : P 
     eqToIso (congrArg (fun q : P ⟶ A ↦ (modulePullback B S hS q).obj M) h) ≪≫
     pullbackComparison B S hS b fj (b ≫ fj) rfl M
 
-/-- At the composite itself, the comparison of an inverse image with an iterated inverse image is
-the comparison of [Stacks, Tag 03LU]. -/
+/-- At the composite itself, the comparison `pullbackComparison` of an inverse image with an
+iterated inverse image is the inverse of `modulePullbackCompIso` ([Stacks, Tag 03LU]). -/
 theorem pullbackComparison_rfl {A P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶ A)
     (M : Modules.{u, u} B S hS A.1 A.2) :
     pullbackComparison B S hS g p (g ≫ p) rfl M =
@@ -60,8 +60,8 @@ theorem pullbackComparison_rfl {A P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p
   simp only [pullbackComparison, Iso.trans_hom, Iso.symm_hom, eqToIso.inv, eqToHom_refl,
     Category.id_comp, Iso.app_inv]
 
-/-- The canonical comparison, written out through the comparisons of iterated inverse images of
-[Stacks, Tag 03LU]. -/
+/-- The canonical comparison, written out through the comparisons `modulePullbackCompIso` of
+iterated inverse images ([Stacks, Tag 03LU]). -/
 theorem canonicalComparison_eq {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q) (b : P ⟶ R)
     (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj)
     (M : Modules.{u, u} B S hS A.1 A.2) :

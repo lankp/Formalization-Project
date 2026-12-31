@@ -29,13 +29,11 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 /-!
 # The cone of `𝒪 ⟶ Rg_*𝒪` and its base change along a Tor independent square
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11
-(`sec:autoequivalence`).  GL26 works with the cone `C_f` of the unit
-`𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y` (Lemma 11.1, `lem:ideal_sheaf_relatively_perfect`) and with the ideal
-sheaf `𝓘_{Δ_f} = C_f[-1]` of the diagonal (proof of Theorem 1.7,
-`thm:elliptic_fibration_autoequivalence`), and with its base change (Proposition 11.4,
-`prop:derived_pullback_ideal_sheaf`).  This file sets up these objects for an arbitrary morphism
-`g : X ⟶ Y` of algebraic spaces and proves the base-change statement in that generality.
+For the diagonal `Δ_f : Y ⟶ Y ×_X Y` of a morphism `f`, let `C_f` be the cone of the unit
+`𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y` and `𝓘_{Δ_f} = C_f[-1]` the ideal sheaf of the diagonal (Guisado
+Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11).  This file sets
+up these objects for an arbitrary morphism `g : X ⟶ Y` of algebraic spaces in place of `Δ_f`, and
+proves that they commute with base change along a Tor independent square.
 
 ## Main definitions
 

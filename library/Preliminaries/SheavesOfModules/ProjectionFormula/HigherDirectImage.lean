@@ -114,8 +114,8 @@ instance isInvertible_schemeModulesPullback :
       ((Scheme.Modules.pullback f).obj G) :=
   DCAG.InvertiblePullback.isInvertible_pullback_ringCatSheaf f G
 
-/-- **The projection formula morphism of [Stacks, Tag 0FZE] as a natural transformation**
-`f_*(-) ⊗_{𝒪_Y} 𝒢 ⟶ f_*((-) ⊗_{𝒪_X} f^*𝒢)`, with no hypothesis on `𝒢`. -/
+/-- **The projection formula morphism as a natural transformation**
+`f_*(-) ⊗_{𝒪_Y} 𝒢 ⟶ f_*((-) ⊗_{𝒪_X} f^*𝒢)`, for any `𝒢` ([Stacks, Tag 0FZE]). -/
 def pushforwardTensorRightNatTrans :
     Scheme.Modules.pushforward f ⋙ tensorRightInvertible Y G ⟶
       tensorRightInvertible X ((Scheme.Modules.pullback f).obj G) ⋙

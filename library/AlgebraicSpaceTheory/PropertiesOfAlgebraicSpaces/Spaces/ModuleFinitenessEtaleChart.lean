@@ -24,12 +24,9 @@ presentation, exactly when its restriction to the slice at one surjective étale
 exactly when its restriction to the slice at every étale chart is, and exactly when its
 restriction to the slice at every étale chart whose underlying scheme is affine is.
 
-This is the clause of Stacks 03DN for finite type and for finite presentation, applied to the
-covering families of the small étale site supplied by
+Both properties of a module on a site are local ([Stacks, Tag 03DN]); the covering families are
 `AlgebraicGeometry.Space.SmallEtale.coversTop_of_isSurjective` and
-`AlgebraicGeometry.Space.SmallEtale.coversTop_affineCharts`.  It is the finiteness counterpart
-of `AlgebraicGeometry.Space.isQuasicoherentOnSite_iff_over_of_isSurjective` and of
-`AlgebraicGeometry.Space.isCoherentOnSite_iff_over_of_isSurjective`.
+`AlgebraicGeometry.Space.SmallEtale.coversTop_affineCharts`.
 
 ## References
 

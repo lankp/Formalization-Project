@@ -17,23 +17,24 @@ public import SchemeTheory.CohomologyOfSchemes.RelativeCechComplex.Affine
 Let `f : X ⟶ Y` be an affine morphism of schemes.  The functor induced by the exact functor
 `f_* : QCoh(𝒪_X) ⥤ QCoh(𝒪_Y)` on derived categories agrees with `Rf_*` after the comparison functors
 `D(QCoh) ⥤ D_QCoh` of [Stacks, Tag 06VT]; see [Stacks, Tag 08D7].  If `X` has affine diagonal, then
-the inclusion of every affine open is an affine morphism, so the hypothesis of the criterion
-[Stacks, Tag 09T6] holds for `X`.  All statements are for arbitrary models of the derived
-categories.
+the inclusion `j` of every affine open is an affine morphism, so `X` satisfies the hypothesis of the
+criterion for `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` to be an equivalence ([Stacks, Tag 09T6]): the right
+derived functors of `j_*` on quasi-coherent and on all modules agree.  All statements are for
+arbitrary models of the derived categories.
 
 ## Main definitions
 
 * `DCAG.DerivedQCoh.derivedPushforwardCochainUnit`: the natural transformation
   `f_* ⋙ Q ⟶ Q ⋙ Rf_*` on cochain complexes.
-* `DCAG.DerivedQCoh.comparisonPushforwardSquare`: the commuting square of [Stacks, Tag 08D7], after
-  the inclusions `D_QCoh ⥤ D`.
+* `DCAG.DerivedQCoh.comparisonPushforwardSquare`: the commuting square of `f_*` on `D(QCoh)` and
+  `Rf_*`, after the inclusions `D_QCoh ⥤ D`.
 
 ## Main results
 
 * `DCAG.DerivedQCoh.derivedPushforward_isRightDerivedFunctor`: `Rf_*` is a total right derived
   functor of `f_*` for the quasi-isomorphisms of cochain complexes.
-* `DCAG.DerivedQCoh.isAffineOpenPushforwardCompatible_of_isAffineHom_diagonal`: the hypothesis of
-  [Stacks, Tag 09T6] holds for every scheme with affine diagonal.
+* `DCAG.DerivedQCoh.isAffineOpenPushforwardCompatible_of_isAffineHom_diagonal`: this hypothesis
+  holds for every scheme with affine diagonal.
 
 ## References
 
@@ -200,10 +201,10 @@ def mapDerivedCategoryQuasicoherentPushforwardCompιIso :
           (ComplexShape.up ℤ)) (derivedPushforwardUnit.{w} f)) ≪≫
       (Functor.associator _ _ _).symm)
 
-/-- **The commuting square of [Stacks, Tag 08D7], after the inclusions `D_QCoh ⥤ D`.** For an affine
-morphism `f : X ⟶ Y` the functor induced by `f_*` on `D(QCoh(𝒪_X))`, followed by the comparison
-functor over `Y` and the inclusion into `D(𝒪_Y)`, agrees with the comparison functor over `X`, the
-inclusion into `D(𝒪_X)` and `Rf_*`. -/
+/-- **The commuting square of `f_*` on `D(QCoh)` and `Rf_*`, after the inclusions `D_QCoh ⥤ D`**
+([Stacks, Tag 08D7]). For an affine morphism `f : X ⟶ Y` the functor induced by `f_*` on
+`D(QCoh(𝒪_X))`, followed by the comparison functor over `Y` and the inclusion into `D(𝒪_Y)`, agrees
+with the comparison functor over `X`, the inclusion into `D(𝒪_X)` and `Rf_*`. -/
 def comparisonPushforwardSquare :
     (quasicoherentPushforward f).mapDerivedCategory ⋙ derivedQuasicoherentComparison.{w} Y ⋙
         (DerivedCategoryB.derivedCategoryB
@@ -221,10 +222,11 @@ end Affine
 
 /-! ### Schemes with affine diagonal -/
 
-/-- **The hypothesis of [Stacks, Tag 09T6] holds for every scheme with affine diagonal.** For every
-affine open `j : U ⟶ X` there are total right derived functors `Rj_* : D(𝒪_U) ⥤ D(𝒪_X)` and `Φ :
-D(QCoh(𝒪_U)) ⥤ D(QCoh(𝒪_X))` of `j_*` that commute with the inclusions of the derived categories of
-quasi-coherent modules.  See the proof of [Stacks, Tag 08DB]. -/
+/-- **On a scheme with affine diagonal the derived direct images along affine opens agree on
+quasi-coherent and on all modules.**  For every affine open `j : U ⟶ X` there are total right
+derived functors `Rj_* : D(𝒪_U) ⥤ D(𝒪_X)` and `Φ : D(QCoh(𝒪_U)) ⥤ D(QCoh(𝒪_X))` of `j_*` that
+commute with the inclusions of the derived categories of quasi-coherent modules.  This is the
+hypothesis of `derivedQuasicoherentComparison_isEquivalence_of_compatible`. -/
 theorem isAffineOpenPushforwardCompatible_of_isAffineHom_diagonal (X : Scheme.{u})
     [IsAffineHom (Limits.pullback.diagonal (Limits.terminal.from X))]
     [HasDerivedCategory.{w} (SheafOfModules.{u} X.ringCatSheaf)]

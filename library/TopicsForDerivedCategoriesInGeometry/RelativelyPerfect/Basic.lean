@@ -12,33 +12,28 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Defs
 /-!
 # `f`-perfect and `f`-quasi-perfect objects over algebraic spaces
 
-GL26, **Definition 4.1** (`def:relative_perf_stacks`) and **Definition 5.1**
-(`def:quasi_perf`), over algebraic spaces, with GL26 §2.2's `D_qc`, `D^b_qc`, `Perf`, `Lf^*`,
-`Rf_*`, `⊗^L`
+This file has the lemmas on these two notions, with `D_qc`, `D^b_qc`, `Perf`, `Lf^*`, `Rf_*` and
+`⊗^L` for algebraic spaces from
 (`library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/Categories.lean`,
 `library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/Functors.lean`).  The
-definitions are in
-`library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/Defs.lean`.
+definitions are in `library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/Defs.lean`.
 
 For a morphism `f : Y ⟶ X` of algebraic spaces and `E ∈ D_qc(Y)`:
 
 * `E` is **`f`-perfect** if `E ⊗^L Lf^*A ∈ D^b_qc(Y)` for every `A ∈ D^b_qc(X)`;
-* `E` is **`f`-quasi-perfect** if `Rf_*(E ⊗^L P) ∈ Perf(X)` for every `P ∈ Perf(Y)`.
+* `E` is **`f`-quasi-perfect** ([GL26, Definition 5.1]) if `Rf_*(E ⊗^L P) ∈ Perf(X)` for every
+  `P ∈ Perf(Y)`.
 
-These are GL26's own notions.  AxiomMath's `IsPerfectRelativeTo` (Stacks 0DKN) is a
-different definition (flat, locally of finite presentation, pseudo-coherent with finite Tor
-dimension over `X`); the two are compared in [GL26, Remark 6.19 (`rem:comparison_stacks_project`)],
-`isPerfectRelativeToCanonical_iff_isRelativelyPerfect`
-(`library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/StacksComparison.lean`).  Nothing
-of 0DKN is used here.
+The notion `IsPerfectRelativeTo` ([Stacks, Tag 0DKN]) is another one: `f` is flat and locally of
+finite presentation, and `E` is pseudo-coherent of locally finite Tor dimension over `X`.  For
+quasi-compact quasi-separated `Y` and `X` a pseudo-coherent complex is perfect in this sense if and
+only if it is `f`-perfect: `isPerfectRelativeToCanonical_iff_isRelativelyPerfect`
+(`library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/StacksComparison.lean`).
 
-## Rendering
+## Implementation notes
 
-GL26 states Definition 4.1 for any morphism of algebraic spaces and Definition 5.1 for a morphism of
-quasi-compact quasi-separated algebraic spaces.  The Lean `Prop`s impose the same condition on every
-morphism `f`; for Definition 5.1 and quasi-compact quasi-separated `X`, `Y` it is GL26's definition
-verbatim.  No hypothesis is added or dropped otherwise.  The definitions use only functors on
-`D(𝒪)`.
+The conditions are imposed for every morphism `f`; quasi-perfect objects are usually considered for
+morphisms of quasi-compact quasi-separated algebraic spaces.
 
 ## References
 

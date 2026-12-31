@@ -240,7 +240,7 @@ theorem fullyFaithful_derivedPushforward {X Y : Scheme.{u}} (j : X ⟶ Y) [IsOpe
 
 /-- **Let `U ⊆ X` be open and `E` an object of `D(𝒪_X)`.  If `E` and `Rj_*(E|_U)` have cohomology
 supported on a closed set `T`, then the third vertex of a distinguished triangle on `E ⟶ Rj_*(E|_U)`
-has cohomology supported on `T ∖ U`** (a step of [Stacks, Tag 09T6]). -/
+has cohomology supported on `T ∖ U`** (compare the proof of [Stacks, Tag 09T6]). -/
 theorem exists_derivedRestriction_triangle (X : Scheme.{u}) (U : X.Opens) (T : Set X)
     (hT : IsClosed T) (E : DerivedCategory X.Modules)
     (hE : AlgebraicGeometry.CohomologySupportedOn X.ringCatSheaf T E)

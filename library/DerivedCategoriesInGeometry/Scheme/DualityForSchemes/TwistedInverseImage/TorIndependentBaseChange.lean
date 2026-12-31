@@ -24,7 +24,7 @@ v          v
 Y' --g---> Y
 ```
 
-the transformation `ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*` of [Stacks, Tag 0A9K] is the conjugate of the base
+the transformation `ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*` ([Stacks, Tag 0A9K]) is the conjugate of the base
 change map `Lg^* ∘ Rf_* ⟶ Rf'_* ∘ L(g')^*` on `D_QCoh`.  So `ξ` is invertible if the base change map
 is.
 

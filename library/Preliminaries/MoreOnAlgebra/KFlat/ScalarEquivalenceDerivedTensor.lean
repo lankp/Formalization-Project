@@ -14,79 +14,46 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
 /-!
 # The derived tensor product along an isomorphism of the base ring
 
-Let `e : R ≃+* S` be an isomorphism of commutative rings. Restriction of scalars along `e` is
-an equivalence of abelian categories
-`ModuleCat.restrictScalarsEquivalenceOfRingEquiv e : ModuleCat.{u} S ≌ ModuleCat.{u} R`, whose
-functor is `ModuleCat.restrictScalars e.toRingHom`, and it carries the tensor product of
-`S`-modules to the tensor product of `R`-modules. This file records the resulting comparison of
-**derived** tensor products,
+Let `e : R ≃+* S` be an isomorphism of commutative rings. Restriction of scalars along `e` is the
+equivalence of abelian categories `ModuleCat.restrictScalarsEquivalenceOfRingEquiv e : ModuleCat.{u}
+S ≌ ModuleCat.{u} R`, and it carries the tensor product of `S`-modules to the tensor product of
+`R`-modules. This file gives the comparison of *derived* tensor products,
 
 `E(x ⊗^𝐋_S y) ≅ E x ⊗^𝐋_R E y`,
 
-as an isomorphism of bifunctors on the unbounded derived categories — on *arbitrary* objects,
-and natural in both of them — where `E` is restriction of scalars read on the derived
-categories.
+as an isomorphism of bifunctors on the unbounded derived categories, where `E` is restriction of
+scalars.
 
-The derived tensor product is
-`CochainComplex.KFlatBifunctor.derivedBifunctor (MonoidalCategory.curriedTensor (ModuleCat _))`,
-the K-flat descent of the total tensor complex of [Stacks, Tag 06YU]; this is the form in which
-`CochainComplex.DerivedTensor.OneSided` and `CochainComplex.KFlatMonoidal` state their
-comparisons, and `CochainComplex.KFlatMonoidal.derivedMonoidalTensorIso` identifies it with the
-tensor product of the monoidal structure of `D(R)`.
+The derived tensor product is `CochainComplex.KFlatBifunctor.derivedBifunctor
+(MonoidalCategory.curriedTensor (ModuleCat _))`: it is computed by the total tensor complex of
+K-flat complexes ([Stacks, Tag 06YU]). `CochainComplex.KFlatMonoidal.derivedMonoidalTensorIso`
+identifies it with the tensor product of the monoidal structure of `D(R)`.
 
 ## Main definitions
 
-* `CochainComplex.KFlatBifunctor.restrictScalarsCurriedTensorIso`: the abelian-level
-  comparison `E(M ⊗_S N) ≅ E M ⊗_R E N`, in the `MonoidalCategory.curriedTensor` spelling that
-  the transport engine wants.
+* `CochainComplex.KFlatBifunctor.restrictScalarsCurriedTensorIso`: the comparison
+  `E(M ⊗_S N) ≅ E M ⊗_R E N` for modules.
 * `CochainComplex.KFlatBifunctor.restrictScalarsDerivedTensorIso`: the comparison of derived
   tensor products, as an isomorphism of bifunctors on the derived categories.
 * `CochainComplex.KFlatBifunctor.restrictScalarsDerivedTensorObjIso`: the same comparison at a
-  pair of objects, `E(x ⊗^𝐋_S y) ≅ E x ⊗^𝐋_R E y`.
+  pair of objects.
 
 ## Main results
 
 * `CochainComplex.KFlatBifunctor.restrictScalarsCurriedTensorIso_naturality_left` and
-  `restrictScalarsCurriedTensorIso_naturality_right`: the two one-variable naturality squares
-  of the abelian comparison. They are exactly the hypotheses `hε₁` and `hε₂` of
-  `CochainComplex.KFlatBifunctor.derivedTransportIsoOfEquivalence`.
+  `restrictScalarsCurriedTensorIso_naturality_right`: the comparison for modules is natural in each
+  variable.
 
 ## Implementation notes
 
-The comparison is `CochainComplex.KFlatBifunctor.derivedTransportIsoOfEquivalence`, whose
-hypotheses are met as follows:
+The comparison is `CochainComplex.KFlatBifunctor.derivedTransportIsoOfEquivalence`. It needs the
+comparison for modules, `CochainComplex.DerivedTensor.restrictScalarsTensorIso`, its two naturality
+squares, which are checked on pure tensors, and K-flat resolutions over both rings. It needs no
+compatibility with the associator, the unitors or the braiding. The bifunctors
+`CochainComplex.DerivedTensor.moduleTensor R` and `MonoidalCategory.curriedTensor (ModuleCat.{u} R)`
+are equal by definition.
 
-* the abelian comparison is `CochainComplex.DerivedTensor.restrictScalarsTensorIso`, read
-  through the identification of `CochainComplex.DerivedTensor.moduleTensor R` with
-  `MonoidalCategory.curriedTensor (ModuleCat.{u} R)`. At module universe equal to the ring
-  universe the two bifunctors are *definitionally equal* — both send `(M, N)` to
-  `ModuleCat.of R (TensorProduct R M N)` with `LinearMap.lTensor` and `LinearMap.rTensor` for
-  the two actions on morphisms — so it applies by `exact`, with no bridge isomorphism, in the
-  body of `CochainComplex.KFlatBifunctor.restrictScalarsCurriedTensorIso` and of the two private
-  naturality squares;
-* additivity of `MonoidalCategory.curriedTensor (ModuleCat.{u} R)` in each slot comes from
-  `CategoryTheory.MonoidalPreadditive`, which `ModuleCat` carries, and the existence of the
-  total tensor complexes is the `HomologicalComplex.HasMapBifunctor` instance of Mathlib's
-  monoidal structure on `CochainComplex (ModuleCat.{u} R) ℤ`;
-* the four localization hypotheses are already instances on each of the two sides:
-  `CochainComplex.KFlatBifunctor.kFlatQ_isLocalization_of_hasLeftResolutions` and
-  `kFlatQLeft_isLocalization_of_hasLeftResolutions`, fed by the K-flat resolutions
-  `CochainComplex.DerivedTensor.OneSided.moduleKFlatLocalizer_hasLeftResolutions` and
-  `moduleKFlatLocalizerLeft_hasLeftResolutions`;
-* additivity of the functor of the equivalence is
-  `ModuleCat.restrictScalarsEquivalenceOfRingEquiv_additive`, and that of its inverse — which
-  is `ModuleCat.restrictScalars e.symm` — is recorded as an instance here, since instance
-  search does not unfold the equivalence.
-
-Only the two one-variable naturality squares are proved, and both are checked on pure tensors:
-the comparison is the identity map on underlying elements, `e` acting on the scalars alone. In
-particular **no monoidal coherence is used**: the transport engine asks for a pairwise
-comparison and its two naturality squares, not for a monoidal structure on the functor, so the
-associator, the unitors and the braiding of neither tensor product appear anywhere below.
-
-Everything is at one universe level: `R S : Type u` and modules in `ModuleCat.{u}`. The
-monoidal structure on `ModuleCat` needs the module universe to agree with the ring universe, so
-this is the level at which the `curriedTensor` spelling is available at all.
+The rings and the modules are in one universe, as Mathlib's monoidal structure on `ModuleCat` needs.
 
 ## References
 

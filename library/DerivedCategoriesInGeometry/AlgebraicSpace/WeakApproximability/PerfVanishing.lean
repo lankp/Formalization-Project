@@ -21,9 +21,10 @@ compact object of `D_{qc,S}(X)`, `Hom(G', G'[n]) = 0` for `n ≫ 0`.
 
 ## Main results
 
-* `Recollement.isCompactObject_jShriek_obj` (no geometry): in a recollement (LP26 Setup 4.1),
-  `j_!` preserves compact objects, because its right adjoint `j^*` is itself a left adjoint and
-  so preserves coproducts.
+* `Recollement.isCompactObject_jShriek_obj` (no geometry): in a recollement, with functors
+  `i^* ⊣ i_* ⊣ i^!` and `j_! ⊣ j^* ⊣ j_*` (`DCAG.WeakApproximability.Recollement`), `j_!` preserves
+  compact objects, because its right adjoint `j^*` is itself a left adjoint and so preserves
+  coproducts.
 * `preservesColimitsOfShape_jStar_and_isCompactObject_jShriek_obj`: **GL26 Remark A.5**
   (`rmk:stacky_recollement_compacts_preserved_by_ishriek`) for the recollement of an open immersion:
   `i^!` preserves small coproducts and `i_*` preserves compact objects.
@@ -202,11 +203,11 @@ theorem preservesColimitsOfShape_jStar_and_isCompactObject_jShriek_obj
   have := R.jStarAdj.leftAdjoint_preservesColimits.{u, u}
   exact ⟨fun J ↦ inferInstance, fun M hM ↦ R.isCompactObject_jShriek_obj hM⟩
 
-/-- **Lemma 5.6** (`lem:perf_vanishing`), with the morphisms in `D(𝒪_X)`: for `X` a
-quasi-compact quasi-separated algebraic space, `T ⊆ |X|` closed with quasi-compact complement
-(LP26's `S`) and `G'` a compact object of `D_{qc,T}(X)`, there is an integer `N` such that every
-morphism `G' ⟶ G'[n]` with `n > N` is zero. The proof uses GL26 Remark A.5, Lemma 5.5 and
-Stacks 09M8.
+/-- **Lemma 5.6** (`lem:perf_vanishing`), with the morphisms in `D(𝒪_X)`: for `X` a quasi-compact
+quasi-separated algebraic space, `T ⊆ |X|` closed with quasi-compact complement (LP26's `S`) and
+`G'` a compact object of `D_{qc,T}(X)`, there is an integer `N` such that every morphism
+`G' ⟶ G'[n]` with `n > N` is zero. `G'` is compact in `D_qc(X)` by [GL26, Remark A.5], and Lemma 5.5
+applies.
 
 Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space. Choose $S\subseteq
 |X|$ closed with quasi-compact complement. If $G^\prime$ is a compact object of

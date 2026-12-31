@@ -31,11 +31,6 @@ its cohomology in the top degree is the ordinary tensor product:
 with **no flatness hypothesis on either factor**. Shifting the second factor into degree one,
 `H¹(F[0] ⊗^L_O G[1]) ≅ F ⊗_O G`.
 
-`DCAG.SheafOfModules.DerivedTensorProduct.homologyTensorSingleIso` already computes this `H⁰`
-when the left factor placed in degree zero is K-flat. What is added here is the general case:
-the ordinary tensor product is the *top* cohomology of the derived one, which is the right
-exactness of `· ⊗_O G` rather than its exactness.
-
 ## Main results
 
 * `DCAG.SheafOfModules.DerivedTensorProduct.exists_flat_resolution`: a module placed in
@@ -47,27 +42,13 @@ exactness of `· ⊗_O G` rather than its exactness.
 
 ## Implementation notes
 
-The proof is the computation of `DCAG.DerivedTensor.RingedSite.torOneIso` run in degree zero
-instead of degree `-1`, followed by the one extra step that degree zero needs. Resolve `F[0]`
-by a complex `P` of flat modules vanishing in positive degrees (Tag 05T7, with the flat cover
-of `DCAG.SheafOfModules.FlatTensorShortExact.exists_epi_from_flat`); such a complex is K-flat
-by Tag 06YQ, so the left K-flat comparison of the derived tensor product computes
-`F[0] ⊗^L_O G[0]` as the total tensor complex, which for a second factor concentrated in degree
-zero is the termwise complex `p ↦ P^p ⊗_O G`
-(`CochainComplex.KFlatBifunctor.totalSingleIso`). The extra step is
-`DCAG.DerivedTensor.RingedSite.isIso_homologyMap_mapHomologicalComplex` at the right exact
-functor `· ⊗_O G`: a functor preserving finite colimits carries a quasi-isomorphism between
-complexes vanishing in positive degrees to an isomorphism on degree-zero cohomology, so the
-degree-zero cohomology of `p ↦ P^p ⊗_O G` is that of `p ↦ (F[0])^p ⊗_O G`, which is `F ⊗_O G`.
+Resolve `F[0]` by a complex `P` of flat modules that vanishes in positive degrees. It is K-flat, so
+`F[0] ⊗^L_O G[0]` is the total tensor complex, which is `p ↦ P^p ⊗_O G`
+(`CochainComplex.KFlatBifunctor.totalSingleIso`). The functor `· ⊗_O G` is right exact, so the
+cohomology of this complex in degree zero is `F ⊗_O G`. The degree-one statement follows, since the
+derived tensor product commutes with the shift in its second variable.
 
-The degree-one statement is bookkeeping: `G[1]` is `G[0]` shifted by `-1`, the derived tensor
-product commutes with that shift in its second variable
-(`DCAG.SheafOfModules.DerivedTensorProduct.commShiftRight`), and `H¹` of a `(-1)`-shift is
-`H⁰`, the homology functors of the derived category forming a shift sequence.
-
-The statements are `Nonempty` of an isomorphism rather than a construction because the
-resolution is only known to exist; nothing below depends on a choice of it. All the site's
-universes are equal, which is where flat resolutions are available.
+The statements are `Nonempty` of an isomorphism, since the resolution is only known to exist.
 
 ## References
 
@@ -104,9 +85,8 @@ omit [HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u} Y)]
       (ComplexShape.up ℤ)] in
 /-- **A flat resolution of a module placed in degree zero.** Every sheaf of `O`-modules `F`
 admits a quasi-isomorphism `P ⟶ F[0]` from a cochain complex `P` of *flat* `O`-modules which
-vanishes in positive degrees. This is [Stacks, Tag 05T7] applied to the class of flat modules,
-whose covering property is
-`DCAG.SheafOfModules.FlatTensorShortExact.exists_epi_from_flat`. -/
+vanishes in positive degrees, since every module is a quotient of a flat one
+(`DCAG.SheafOfModules.FlatTensorShortExact.exists_epi_from_flat`). -/
 theorem exists_flat_resolution (F : RingedSite.Modules.{u, u, u} Y) :
     ∃ (P : CochainComplex (RingedSite.Modules.{u, u, u} Y) ℤ)
       (p : P ⟶ (HomologicalComplex.single (RingedSite.Modules.{u, u, u} Y)

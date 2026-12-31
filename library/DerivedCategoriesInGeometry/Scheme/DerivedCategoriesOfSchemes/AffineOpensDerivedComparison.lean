@@ -31,10 +31,10 @@ complexes with quasi-coherent cohomology. This is the equivalence of (1) and (3)
   affine opens is an equivalence of the unbounded derived categories of `𝒪_X`-modules, with its
   `CommShift` and `IsTriangulated` instances, so it is an exact equivalence of triangulated
   categories.
-* `AlgebraicGeometry.Scheme.affineOpensQuasicoherentDerivedCategory`: category (3) of
-  [Stacks, Tag 0GZZ], `D_QCoh(X_{affine, Zar}, 𝒪)`.
+* `AlgebraicGeometry.Scheme.affineOpensQuasicoherentDerivedCategory`: the category
+  `D_QCoh(X_{affine, Zar}, 𝒪)`.
 * `AlgebraicGeometry.Scheme.quasicoherentDerivedAffineOpensEquivalence`: the equivalence
-  (1) ≃ (3) of [Stacks, Tag 0GZZ], induced by derived restriction.
+  `D_QCoh(𝒪_X) ≌ D_QCoh(X_{affine, Zar}, 𝒪)` induced by derived restriction.
 * `AlgebraicGeometry.Scheme.quasicoherentDerivedAffineOpensEquivalenceOfIsQuasicoherent`: the
   same equivalence with the source read over Mathlib's quasi-coherence predicate, which is the
   spelling of `DCAG.Duality.quasiCoherentDerivedCategory`.
@@ -44,11 +44,11 @@ complexes with quasi-coherent cohomology. This is the equivalence of (1) and (3)
 * `AlgebraicGeometry.Scheme.derivedCategoryB_isQuasicoherentOnSite_affineOpensRestriction_iff`:
   a complex of `𝒪_X`-modules has quasi-coherent cohomology if and only if its restriction to
   the affine opens does.
-* `AlgebraicGeometry.Scheme.isQuasicoherent_eq_isQuasicoherentOnSite_ringCatSheaf`: on the
-  Zariski site of a scheme Mathlib's quasi-coherence and the quasi-coherence of
-  [Stacks, Tag 03DL] (6) are the same object property.
-* `AlgebraicGeometry.Scheme.isClosedUnderIsomorphisms_derivedCategoryB_affineOpens`: category
-  (3) is closed under isomorphisms in `D(X_{affine, Zar}, 𝒪)`.
+* `AlgebraicGeometry.Scheme.isQuasicoherent_eq_isQuasicoherentOnSite_ringCatSheaf`: on the Zariski
+  site of a scheme Mathlib's quasi-coherence and `SheafOfModules.IsQuasicoherentOnSite`, local
+  presentations on the slices of the site, are the same object property.
+* `AlgebraicGeometry.Scheme.isClosedUnderIsomorphisms_derivedCategoryB_affineOpens`:
+  `D_QCoh(X_{affine, Zar}, 𝒪)` is closed under isomorphisms in `D(X_{affine, Zar}, 𝒪)`.
 
 ## References
 
@@ -97,7 +97,8 @@ instance Scheme.preservesFiniteColimits_affineOpensModuleRestriction :
 /-! ### The two quasi-coherence predicates on the Zariski site of a scheme -/
 
 /-- On the Zariski site of a scheme Mathlib's `SheafOfModules.isQuasicoherent` is the
-quasi-coherence of [Stacks, Tag 03DL] (6). -/
+quasi-coherence `SheafOfModules.isQuasicoherentOnSite` defined on any ringed site ([Stacks, Tag
+03DL] (6)). -/
 theorem Scheme.isQuasicoherent_eq_isQuasicoherentOnSite_ringCatSheaf :
     SheafOfModules.isQuasicoherent X.ringCatSheaf =
       SheafOfModules.isQuasicoherentOnSite.{u, u, u, u} X.ringCatSheaf :=
@@ -191,8 +192,7 @@ theorem Scheme.isClosedUnderIsomorphisms_derivedCategoryB_affineOpens :
             X.affineZariskiRingedSite.O)).IsClosedUnderIsomorphisms).of_iso
       ((DerivedCategory.homologyFunctor _ n).mapIso e) (hK n)⟩
 
-/-- Restriction to the affine opens is an equivalence `D_QCoh(𝒪_X) ≌ D_QCoh(X_{affine, Zar}, 𝒪)`.
-This is (1) ≃ (3) in [Stacks, Tag 0GZZ]. -/
+/-- Restriction to the affine opens is an equivalence `D_QCoh(𝒪_X) ≌ D_QCoh(X_{affine, Zar}, 𝒪)`. -/
 def Scheme.quasicoherentDerivedAffineOpensEquivalence :
     (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite X.ringCatSheaf)).FullSubcategory ≌

@@ -23,9 +23,8 @@ Let `X` be a topological space carrying a sheaf of rings `R`, let `V` be an open
   complex of `R(V)`-modules.
 * The **explicit model** `DCAG.Cech.cechComplex U ℱ` has for its degree-`p` term the group of
   families `s_{i_0 … i_p} ∈ ℱ(U_{i_0} ∩ … ∩ U_{i_p})` and the alternating sum of the face
-  restrictions for its differential. All of the alternating and ordered theory — Tags 01FH,
-  01FJ, 01FM — and its comparison with `CategoryTheory.cechComplexFunctor` on the site
-  `Opens X` are stated for that model.
+  restrictions for its differential. The alternating and the ordered Čech complex are defined
+  in that model.
 
 This file identifies the two, as cochain complexes of abelian groups: the comparison sends a
 cochain of the slice model to the family of its components, which is a bijection in each degree
@@ -33,15 +32,14 @@ and commutes with the two differentials.
 
 ## Main definitions
 
-* `toCochainFun` and `toCochain`: taking the family of components of a cochain of the slice
-  model, as a function and as a morphism of abelian groups.
+* `toCochainFun`: the family of components of a cochain of the slice model.
 
 ## Main results
 
 * `toCochainFun_injective` and `toCochainFun_surjective`: a cochain of the slice model is
   exactly a family of sections over the intersections.
 * `toCochainFun_md`: taking components turns the slice differential into the explicit Čech
-  differential of Tag 01FJ.
+  differential.
 
 ## References
 
@@ -102,7 +100,7 @@ theorem mcomp_add {n : ℕ}
 /-! ### Taking components -/
 
 /-- The family of components of a cochain of the module-valued Čech complex, read as a Čech
-cochain of the explicit model of Tag 01FJ: the component at a tuple is a section of `I` over
+cochain in the sense of families of sections: the component at a tuple is a section of `I` over
 the intersection of the members of the cover selected by that tuple. -/
 def toCochainFun {n : ℕ}
     (s : ToType (((cechComplexFunctor (coverObject U hU)).obj (sectionsPresheaf V I)).X n)) :

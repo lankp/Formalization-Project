@@ -26,7 +26,8 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locus.Space
 # The locus of perfectness: the zero object
 
 The zero object satisfies the hypotheses of the statements on the locus where a complex is perfect:
-over a ring, over an algebraic space, and for [GL26, Lemma 6.7].
+over a ring, over an algebraic space, and for the openness of the set of points of a Noetherian
+space at which the derived fibre of an object of `D^b_coh` is perfect ([GL26, Lemma 6.7]).
 
 ## Main results
 
@@ -35,7 +36,7 @@ over a ring, over an algebraic space, and for [GL26, Lemma 6.7].
 * `DCAG.Examples.range_pointsMap_subset_perfectLocus_nonVacuity`: non-vacuity of the
   hypotheses of `range_pointsMap_subset_perfectLocus` and `exists_lift_perfectLocusι`.
 * `DCAG.Examples.isOpen_setOf_exists_represents_perf_pull_nonVacuity`: non-vacuity of
-  Lemma 6.7.
+  `isOpen_setOf_exists_represents_perf_pull`.
 
 ## References
 

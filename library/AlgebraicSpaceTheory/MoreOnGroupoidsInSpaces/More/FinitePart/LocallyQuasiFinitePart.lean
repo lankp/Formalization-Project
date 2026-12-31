@@ -24,9 +24,10 @@ public import Preliminaries.Tags.StacksAttribute
 
 Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` which is locally of finite
 type, and let `X' ⊆ X` be the maximal open subspace over which `f` is locally quasi-finite,
-that is `AlgebraicGeometry.Space.locallyQuasiFinitePart` of Stacks 04NW. Then the finite part
-of `f` and the finite part of `f|_{X'}` agree: the canonical injection
-`(X'/Y)_fin ⟶ (X/Y)_fin` of Stacks 04PF is an isomorphism.
+that is `AlgebraicGeometry.Space.locallyQuasiFinitePart`. The finite part `(X/Y)_fin` has as
+points over `T` the pairs `(a, Z)` of a morphism `a : T ⟶ Y` and an open subspace `Z` of `T ×_Y X`
+finite over `T`. The finite part of `f` and that of `f|_{X'}` agree: the canonical injection
+`(X'/Y)_fin ⟶ (X/Y)_fin` (`AlgebraicGeometry.Space.finiteOpenSubspaceMap`) is an isomorphism.
 
 ## Main definitions
 
@@ -39,38 +40,18 @@ of `f` and the finite part of `f|_{X'}` agree: the canonical injection
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_finiteOpenSubspaceMap_locallyQuasiFinitePart` — Stacks 04PG:
-  the canonical map of Stacks 04PF for the inclusion of the maximal locally quasi-finite open
-  subspace is an isomorphism of presheaves.
+* `AlgebraicGeometry.Space.isIso_finiteOpenSubspaceMap_locallyQuasiFinitePart`: the canonical map
+  for the inclusion of the maximal locally quasi-finite open subspace is an isomorphism of
+  presheaves.
 
 ## Implementation notes
 
-The source's `(X/Y)_fin = (X'/Y)_fin` is an equality of two separately constructed objects, so
-it cannot be read as a propositional equality here: in this repository the finite part is a
-`AlgebraicGeometry.Space.FinitePartPresheaf`, whose underlying presheaf is built by shrinking a
-type of pairs, and the two sides of the source's equality are built from different data. What
-the source means is that the evident map between them is a bijection, and that map already
-exists: it is the monomorphism `AlgebraicGeometry.Space.finiteOpenSubspaceMap` of Stacks 04PF,
-pinned down by its description on finite open pairs. So the statement taken here is that this
-map is an isomorphism, together with the isomorphism itself. Nothing weaker would do: an
-abstract isomorphism of the two presheaves would not say that it is compatible with the
-projections to `Y` and with the open subspaces, whereas the 04PF map is.
-
-The argument is the source's. Injectivity is Stacks 04PF, so only surjectivity on sections is
-left. A section of `(X/Y)_fin` over a test scheme `T` is a morphism `a : T ⟶ Y` together with
-an open subspace `Z` of `T ×_Y X` whose projection to `T` is finite. A finite morphism is
-locally quasi-finite, Stacks 04NY, so `Z ⟶ T` is locally quasi-finite; by maximality of the
-locally quasi-finite part of `T ×_Y X ⟶ T` the subspace `Z` is contained in it, and by
-compatibility of the locally quasi-finite part with base change — the third clause of Stacks
-04NW, `AlgebraicGeometry.Space.locallyQuasiFinitePart_preimage_of_isPullback` — that part is
-the inverse image of `X'` in `T ×_Y X`. Hence `Z` lands in `T ×_Y X'`, where it is the inverse
-image of itself along the open immersion `T ×_Y X' ⟶ T ×_Y X`, and that inverse image is a
-finite open subspace of `T ×_Y X'` mapping to the given section.
-
-The preimage subfunctor `CategoryTheory.Subfunctor.preimage` is used throughout rather than a
-chosen fibre product, so "`Z` lands in `T ×_Y X'`" is literally a containment of subfunctors
-and the lifted open subspace is `Z.preimage` of the comparison morphism; that the comparison
-`Z.fromPreimage` is then an isomorphism is what transports finiteness back and forth.
+The map is a monomorphism, so only surjectivity on sections is left. For a section `(a, Z)` over
+`T`, the finite morphism `Z ⟶ T` is locally quasi-finite, so `Z` is contained in the locally
+quasi-finite part of `T ×_Y X ⟶ T`. By
+`AlgebraicGeometry.Space.locallyQuasiFinitePart_preimage_of_isPullback` that part is the inverse
+image of `X'` in `T ×_Y X`. Hence `Z` lies in `T ×_Y X'` and gives a section of `(X'/Y)_fin` that
+maps to the given one.
 
 ## References
 
@@ -143,10 +124,10 @@ private lemma isIso_fromPreimage_of_factor {C : Type*} [Category C] {F G : Cᵒ�
   have _ : IsSplitEpi (Z.fromPreimage a) := IsSplitEpi.mk' ⟨b', hbsec⟩
   exact isIso_of_mono_of_isSplitEpi (Z.fromPreimage a)
 
-/-- Two finite open pairs of Stacks 04PC with the same morphism to `Y` whose open subspaces are
-identified compatibly with both projections of the ambient fibre product are equal: the two
-inclusions then agree after an isomorphism, hence have the same range, and a subfunctor is the
-range of its own inclusion. -/
+/-- Two pairs `(a, Z)` with the same morphism `a` to `Y` whose open subspaces are identified
+compatibly with both projections of the ambient fibre product are equal: the two inclusions then
+agree after an isomorphism, hence have the same range, and a subfunctor is the range of its own
+inclusion. -/
 private lemma finiteOpenSubspace_eq_of_common_source {X Y T : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (p q : FiniteOpenSubspace B S hS f T) (hbase : p.toBase = q.toBase)
     {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : W ≅ p.subspace.toFunctor)
@@ -192,9 +173,9 @@ private lemma isIso_fromPreimage_pullbackMap {C : Type*} [Category* C]
   exact isIso_fromPreimage_of_factor Q _ b (by
     apply pullback.hom_ext <;> simp [b, pullback.map, Category.assoc, c])
 
-/-- A finite open pair of Stacks 04PC whose open subspace lands in an open subspace `U` of the
-target of the morphism comes from a finite open pair for the restriction of the morphism to
-`U`, with the same morphism to `Y` and an isomorphic open subspace.
+/-- A pair `(a, Z)` whose open subspace `Z` lands in an open subspace `U` of the source of the
+morphism comes from a pair for the restriction of the morphism to `U`, with the same morphism to `Y`
+and an isomorphic open subspace.
 
 The lifted open subspace is the inverse image of the given one along the comparison morphism
 `T ×_Y U ⟶ T ×_Y X`; the containment hypothesis provides the factorization which makes that
@@ -240,14 +221,13 @@ private lemma exists_finiteOpenSubspace_of_le_preimage {X Y : AlgebraicSpaces B 
     exact isFinite_iso_hom_comp B S hS e _ q.finite_projection
   exact ⟨⟨q.toBase, W, hWopen, hfinite⟩, rfl, e, hfst, hsnd⟩
 
-/-- If every finite open pair of Stacks 04PC for `f` has its open subspace contained in the
-inverse image of a fixed open subspace `U` of the source, then the canonical injection of
-Stacks 04PF for the inclusion of `U` is an isomorphism.
+/-- If every pair `(a, Z)` for `f` has its open subspace `Z` contained in the inverse image of a
+fixed open subspace `U` of the source, then the canonical injection `(U/Y)_fin ⟶ (X/Y)_fin` is an
+isomorphism.
 
-Injectivity is Stacks 04PF; surjectivity on each test scheme is
-`AlgebraicGeometry.Space.exists_finiteOpenSubspace_of_le_preimage`, whose lifted pair has the
-same image under the 04PF map as the given pair by
-`AlgebraicGeometry.Space.finiteOpenSubspace_eq_of_common_source`. -/
+Surjectivity on each test scheme is
+`AlgebraicGeometry.Space.exists_finiteOpenSubspace_of_le_preimage`; the lifted pair maps to the
+given one by `AlgebraicGeometry.Space.finiteOpenSubspace_eq_of_common_source`. -/
 private theorem isIso_finiteOpenSubspaceMap_of_forall_le {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (U : {U : Subfunctor X.obj // IsOpenSubspace B S hS U})
     (hU : ∀ (T : AlgebraicSpaces B S hS) (q : FiniteOpenSubspace B S hS f T),
@@ -285,14 +265,12 @@ private theorem isIso_finiteOpenSubspaceMap_of_forall_le {X Y : AlgebraicSpaces 
     exact NatTrans.epi_of_epi_app m
   exact isIso_of_mono_of_epi m
 
-/-- Every finite open pair of Stacks 04PC for a morphism locally of finite type has its open
-subspace contained in the inverse image of the maximal locally quasi-finite open subspace of
-the source.
+/-- For every pair `(a, Z)` of a morphism locally of finite type, `Z` is contained in the inverse
+image of the maximal locally quasi-finite open subspace of the source.
 
-Its projection to the test space is finite, hence locally quasi-finite by Stacks 04NY, so by
-maximality it lands in the locally quasi-finite part of the projection `T ×_Y X ⟶ T`; that part
-is the inverse image of `AlgebraicGeometry.Space.locallyQuasiFinitePart` by the base-change
-clause of Stacks 04NW. -/
+The projection of `Z` to the test space is finite, hence locally quasi-finite, so by
+maximality `Z` lies in the locally quasi-finite part of the projection `T ×_Y X ⟶ T`; that part
+is the inverse image of `AlgebraicGeometry.Space.locallyQuasiFinitePart`. -/
 private lemma finiteOpenSubspace_le_preimage_locallyQuasiFinitePart
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom) (T : AlgebraicSpaces B S hS)
@@ -334,10 +312,10 @@ theorem isOpenImmersion_locallyQuasiFinitePartInclusion {X Y : AlgebraicSpaces B
     IsOpenImmersion B S hS (locallyQuasiFinitePartInclusion B S hS f hf).hom :=
   (locallyQuasiFinitePart B S hS X.property Y.property f.hom hf).2.2
 
-/-- **Stacks 04PG.** Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` which
-is locally of finite type and let `X' ⊆ X` be the maximal open subspace over which `f` is
-locally quasi-finite, Stacks 04NW. Then `(X/Y)_fin = (X'/Y)_fin`, in the sense that the
-canonical injection `(X'/Y)_fin ⟶ (X/Y)_fin` of Stacks 04PF is an isomorphism. -/
+/-- **Stacks 04PG.** Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` which is
+locally of finite type and let `X' ⊆ X` be the maximal open subspace over which `f` is locally
+quasi-finite. Then `(X/Y)_fin = (X'/Y)_fin`, in the sense that the canonical injection
+`(X'/Y)_fin ⟶ (X/Y)_fin` is an isomorphism. -/
 @[stacks 04PG]
 theorem isIso_finiteOpenSubspaceMap_locallyQuasiFinitePart {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom) :
@@ -348,9 +326,9 @@ theorem isIso_finiteOpenSubspaceMap_locallyQuasiFinitePart {X Y : AlgebraicSpace
     (locallyQuasiFinitePart B S hS X.property Y.property f.hom hf)
     (finiteOpenSubspace_le_preimage_locallyQuasiFinitePart B S hS f hf)
 
-/-- **Stacks 04PG, as an isomorphism.** The identification `(X'/Y)_fin ≅ (X/Y)_fin` of the
-finite part of the restriction of `f` to its maximal locally quasi-finite open subspace with
-the finite part of `f`, namely the canonical map of Stacks 04PF. -/
+/-- **Stacks 04PG, as an isomorphism.** The identification `(X'/Y)_fin ≅ (X/Y)_fin` of the finite
+part of the restriction of `f` to its maximal locally quasi-finite open subspace with the finite
+part of `f`, namely the canonical map `AlgebraicGeometry.Space.finiteOpenSubspaceMap`. -/
 noncomputable def finitePartIsoLocallyQuasiFinitePart {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom) :
     (finiteOpenSubspacePresheaf B S hS

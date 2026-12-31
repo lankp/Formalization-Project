@@ -23,15 +23,14 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInvers
 
 Let `f : X ⟶ Y` be a morphism of schemes, `j : V ⟶ Y` an open immersion and `f' : U ⟶ V`,
 `j' : U ⟶ X` the base changes. For the twisted inverse images `a` of `f` and `a'` of `f'`, this file
-constructs `(j')^* ∘ a ⟶ a' ∘ j^*` [Stacks, Tag 0A9L], where `j^*` is restriction on the
+constructs `(j')^* ∘ a ⟶ a' ∘ j^*` ([Stacks, Tag 0A9L]), where `j^*` is restriction on the
 quasi-coherent derived categories.
 
 ## Main definitions
 
 * `DCAG.Duality.OpenImmersion.quasiCoherentDerivedRestrict`: `j^* : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_V)`.
 * `DCAG.Duality.OpenImmersion.quasiCoherentDerivedRestrictAdjunction`: the adjunction `j^* ⊣ Rj_*`.
-* `DCAG.Duality.OpenImmersion.twistedInverseImageRestrictionMap`: the transformation of
-  [Stacks, Tag 0A9L].
+* `DCAG.Duality.OpenImmersion.twistedInverseImageRestrictionMap`: this transformation.
 
 ## References
 
@@ -98,7 +97,7 @@ variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j :
   [(DCAG.Duality.quasiCoherentDerivedPushforward f hpushf).IsLeftAdjoint]
   [(DCAG.Duality.quasiCoherentDerivedPushforward f' hpushf').IsLeftAdjoint]
 
-/-- The transformation `(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L], for the twisted inverse images
+/-- The transformation `(j')^* ∘ a ⟶ a' ∘ j^*` ([Stacks, Tag 0A9L]), for the twisted inverse images
 `a` of `f` and `a'` of `f'`: the unit of `j^* ⊣ Rj_*`, the inverse of `ξ : Rj'_* ∘ a' ⟶ a ∘ Rj_*`,
 and the counit of `(j')^* ⊣ Rj'_*`. -/
 def twistedInverseImageRestrictionMap (sq : IsPullback j' f' f j)

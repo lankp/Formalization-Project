@@ -21,9 +21,12 @@ integer. The totalization of `J` at offset `o` is the differential graded module
 `Iⁿ = ∏_{i ≥ 0} Jᵢ^{n - o - i}` and `d(x) = gᵢ(x) + (-1)^{o + i} d_{Jᵢ}(x)` for
 `x ∈ Jᵢ^{n - o - i}`.
 
-For a differential graded module `M` the lemma of Tag 09KT gives a tower `I₀ → I₁ → ⋯` with a map
-`M → I₀`. Its totalization at offset `0`, with the homomorphism from `M`, is the resolution of `M`
-by a module with property (I) in the proof of Tag 09KU.
+A differential graded module `M` has an injection into a module `I₀` that is an admissible extension
+of products of shifts of the dual `A^∨` (`DifferentialGradedModule.exists_dual_injection`). The same
+for the cokernel and so on gives a tower `I₀ → I₁ → ⋯` with a map `M → I₀`. Its totalization at
+offset `0`, with the homomorphism from `M`, is a resolution of `M` by a module with property (I),
+one with a filtration whose graded pieces are products of shifts of `A^∨`
+(`DifferentialGradedModule.exists_propertyI_resolution`).
 
 ## Main definitions
 
@@ -31,7 +34,7 @@ by a module with property (I) in the proof of Tag 09KU.
 * `DifferentialGradedModule.towerTotal`: the totalization of a tower
 * `DifferentialGradedModule.towerTotal.lift`: a homomorphism into the totalization from its
   components
-* `DifferentialGradedModule.DualResolutionStep`: the output of Tag 09KT for a module
+* `DifferentialGradedModule.DualResolutionStep`: such an injection for a module
 * `DifferentialGradedModule.resolutionTotal`: the totalization `I` of the tower attached to `M`
 * `DifferentialGradedModule.resolutionAug`: the homomorphism `M ⟶ I`
 

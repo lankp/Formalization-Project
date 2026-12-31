@@ -34,8 +34,7 @@ open CategoryTheory.MonoidalCategory
 namespace DCAG.SheafOfModules.TensorPresentations
 
 /-- **The braiding of a tensor product of sheaves of modules on a pure tensor.** The isomorphism
-`F ⊗ G ≅ G ⊗ F` of [Stacks, Tag 01CA] carries the section coming from `m ⊗ n` to the section
-coming from `n ⊗ m`. -/
+`F ⊗ G ≅ G ⊗ F` carries the section coming from `m ⊗ n` to the section coming from `n ⊗ m`. -/
 theorem tensorSheafSwap_app_toTensorSheafSection (X : AlgebraicGeometry.RingedSpace.{u, u})
     (F G : SheafOfModules.{u} (structureSheafRing X))
     (U : TopologicalSpace.Opens X.carrier) (m : F.val.obj (op U)) (n : G.val.obj (op U)) :

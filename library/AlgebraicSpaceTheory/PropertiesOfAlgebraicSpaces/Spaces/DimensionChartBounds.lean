@@ -33,8 +33,10 @@ public import SchemeTheory.MoreOnMorphisms.Topologies.Etale.FiniteFreeDomination
 /-!
 # Bounds on the dimension of an algebraic space through étale charts
 
-Bounds on the dimension of an algebraic space `F` by the dimension of the scheme of an étale chart,
-after Stacks 04N5 and 04N6.
+The dimension of an algebraic space `F` at a point is that of an étale chart at a point above it,
+and the dimension of `F` is the supremum of those at its points ([Stacks, Tags 04N5 and 04N6]). So
+the dimension of the scheme of an étale chart bounds that of `F` at the points in the image of the
+chart, and that of `F` if the chart is surjective.
 
 ## Main results
 

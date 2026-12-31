@@ -13,8 +13,8 @@ public import Preliminaries.CohomologyOfSheaves.GlueingComplexes.Pullback
 # Glueing at a later stage
 
 Glueing data for the derived category on the terms of a system of ringed spaces are compared at two
-stages through the comparisons of derived pullbacks. Their coherence is the associativity of
-[Stacks, Tag 0D5S].
+stages through the comparisons `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of derived pullbacks. These are coherent
+for three composable morphisms, so the comparisons for the two paths in a cube agree.
 
 ## Main definitions
 

@@ -189,8 +189,8 @@ private theorem module_on_annihilatorIdeal_isFiniteType
 
 /-! ### Sections of an invertible module over an affine open -/
 
-/-- An invertible module on a scheme is finite locally free of rank one, in the form of Tag
-01C6 (3). -/
+/-- An invertible module on a scheme is finite locally free of rank one ([Stacks, Tag 01C6],
+definition (3)). -/
 private theorem sheafRank_one_of_isInvertible (Y : Scheme.{u}) (L : Y.Modules)
     (h : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=

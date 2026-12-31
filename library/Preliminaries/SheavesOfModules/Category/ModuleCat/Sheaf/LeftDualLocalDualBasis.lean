@@ -194,7 +194,7 @@ lemma tensorPt_sum_right (V : Cᵒᵖ) {ι : Type*} (s : Finset ι) (a : A.val.o
     tensorPt 𝒪 h𝒪 A B V a (∑ i ∈ s, b i) = ∑ i ∈ s, tensorPt 𝒪 h𝒪 A B V a (b i) :=
   tensorPt_eq_sum_of_tmul_eq 𝒪 h𝒪 s (TensorProduct.tmul_sum a s b)
 
-/-! ### The structural morphisms of Tag 01CA on local pure tensors -/
+/-! ### Associator and unitors on local pure tensors -/
 
 /-- The associator on local pure tensors. -/
 lemma tensorPt_associator_hom

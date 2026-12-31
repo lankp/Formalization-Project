@@ -152,9 +152,10 @@ section Affine
 attribute [local instance 10000] HasDerivedCategory.standard
 
 open DCAG.Duality in
-/-- The affine case of the perfectness clause of [Stacks, Tag 0DJT], from the base change property
-of the Noetherian model: `f` and `E` are the base change of a flat proper `f'` over a Noetherian
-base and of an `S'`-perfect `E'`, `Rf'_*E'` is perfect, and `Rf_*E` is its derived pullback. -/
+/-- For `S` affine, `f : X ⟶ S` flat, proper and of finite presentation and `E` an `S`-perfect
+object, `Rf_*E` is perfect. The proof reduces to a Noetherian base: `f` and `E` are the base change
+of a flat proper `f'` over a Noetherian base and of an `S'`-perfect `E'`, `Rf'_*E'` is perfect, and
+`Rf_*E` is its derived pullback. -/
 @[sga "5 III 6.2" "special case"]
 private theorem isPerfect_derivedPushforward_of_isAffine_aux {X S : Scheme.{u}} [IsAffine S]
     (f : X ⟶ S) [Flat f] [IsProper f] [LocallyOfFinitePresentation f]
@@ -181,8 +182,9 @@ private theorem isPerfect_derivedPushforward_of_isAffine_aux {X S : Scheme.{u}} 
       (((DCAG.DerivedModel.derivedPullbackModelIso g'.toLRSHom.toShHom).app E').symm ≪≫
         (DCAG.Injectives.grothendieckModelEquiv X.Modules).functor.mapIso e))
 
-/-- The perfectness clause of [Stacks, Tag 0DJT] over an arbitrary base, from the base change
-property over its affine opens. -/
+/-- For `f : X ⟶ S` flat, proper and of finite presentation and `E` an `S`-perfect object of
+`D(𝒪_X)`, the object `Rf_*E` is perfect. The question is local on `S`, and over the affine opens of
+`S` it is the affine case. -/
 @[sga "5 III 6.2" "special case"]
 private theorem isPerfect_derivedPushforward_aux {X S : Scheme.{u}} (f : X ⟶ S) [Flat f]
     [IsProper f] [LocallyOfFinitePresentation f]
@@ -209,8 +211,8 @@ private theorem isPerfect_derivedPushforward_aux {X S : Scheme.{u}} (f : X ⟶ S
   exact isPerfect_derivedPushforward_of_iso_standard (f ∣_ W)
     (derivedRestrictIsoStandardPullback ι E) (isPerfect_derivedPushforward_of_isAffine_aux _ EW hEW)
 
-/-- The perfectness clause of [Stacks, Tag 0DJT]. Let `f : X ⟶ S` be flat, proper and of finite
-presentation and let `E ∈ D(𝒪_X)` be `S`-perfect. Then `Rf_*E` is a perfect object of `D(𝒪_S)`. -/
+/-- Let `f : X ⟶ S` be flat, proper and of finite presentation and let `E ∈ D(𝒪_X)` be `S`-perfect.
+Then `Rf_*E` is a perfect object of `D(𝒪_S)`. -/
 alias isPerfect_derivedPushforward_of_isPerfectRelativeTo_of_flat :=
   isPerfect_derivedPushforward_aux
 

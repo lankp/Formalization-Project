@@ -10,17 +10,17 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import Preliminaries.Categories.Adjunction.KunnethBaseChangeCompLocal
 
 /-!
-# Étale locality on `X` of the Künneth map of Stacks 0DKH
+# Étale locality on `X` of the Künneth map of a base change square
 
 Let `g' ≫ f = f' ≫ g` be a commutative square of algebraic spaces, `E ∈ D(𝒪_X)`,
 `K' ∈ D(𝒪_{X'})` and `φ : L(g')^*E ⟶ K'`.  The map on `X`
 
 `E ⊗ᴸ Lf^*Rg_*𝒪_{Y'} ⟶ Rg'_*(K' ⊗ᴸ L(f')^*𝒪_{Y'})`
 
-(`AlgebraicGeometry.Space.smallEtaleTensorBaseChangeCompMap`) to which Stacks 0DKH over an affine
-`Y'` reduces is invertible as soon as, for every member `u : U ⟶ X` of a covering family of
-étale charts and a fibre product `U' = U ×_X X'`, the map attached to the square `U' ⟶ U` over
-`Y' ⟶ Y`, to `E|_U`, `K'|_{U'}` and the restriction of `φ`, is invertible.
+(`AlgebraicGeometry.Space.smallEtaleTensorBaseChangeCompMap`), whose invertibility gives that of
+`Lg^*Rf_*E ⟶ Rf'_*K'` over an affine `Y'`, is invertible as soon as, for every member `u : U ⟶ X` of
+a covering family of étale charts and a fibre product `U' = U ×_X X'`, the map attached to the
+square `U' ⟶ U` over `Y' ⟶ Y`, to `E|_U`, `K'|_{U'}` and the restriction of `φ`, is invertible.
 
 ## Main results
 
@@ -105,11 +105,11 @@ section Restrict
 variable {X Y X' Y' U U' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
   (g' : X' ⟶ X) (u : U ⟶ X) (h : U' ⟶ U) (u' : U' ⟶ X')
 
-/-- **Restriction of the Künneth map along a square over `X`.**  For a commutative square
-`u' ≫ g' = h ≫ u`, `Lu^*` of the map attached to `φ`, followed by the base change map of that
-square and the comparisons of Stacks 07A4 and 0D6D, is the comparison of Stacks 07A4 followed by
-the map attached to the outer square `U' ⟶ U` over `Y' ⟶ Y`, to `Lu^*E`, `L(u')^*K'` and the
-restriction of `φ`. -/
+/-- **Restriction of the Künneth map along a square over `X`.** For a commutative square
+`u' ≫ g' = h ≫ u`, `Lu^*` of the map attached to `φ`, followed by the base change map of that square
+and the comparisons of derived pullback with `⊗ᴸ` and with composition, is the comparison of `Lu^*`
+with `⊗ᴸ` followed by the map attached to the outer square `U' ⟶ U` over `Y' ⟶ Y`, to `Lu^*E`,
+`L(u')^*K'` and the restriction of `φ`. -/
 theorem smallEtaleTensorBaseChangeCompMap_restrict (w : g' ≫ f = f' ≫ g)
     (wu : u' ≫ g' = h ≫ u)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
@@ -208,8 +208,9 @@ section Local
 variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
   (g' : X' ⟶ X)
 
-/-- **The Künneth map of Stacks 0DKH is étale local on `X`**, for any covering family of étale
-charts `V i` of `X` and any cartesian squares `X'_i ⟶ V i` over `X' ⟶ X`. -/
+/-- **The map `smallEtaleTensorBaseChangeCompMap` is étale local on `X`**: it is invertible if its
+restrictions are, for any covering family of étale charts `V i` of `X` and any cartesian squares
+`X'_i ⟶ V i` over `X' ⟶ X`. -/
 theorem isIso_smallEtaleTensorBaseChangeCompMap_of_coversTop (w : g' ≫ f = f' ≫ g)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))

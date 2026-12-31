@@ -19,59 +19,37 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 /-!
 # Lifting a complex across a quotient
 
-Let `I` be an ideal of a commutative ring `R`. Reduction modulo `I` is realized here as extension
-of scalars along `R → R ⧸ I`, and its derived version as the total left derived functor of that
-extension, namely the canonical datum
-`CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars` of [stacks 064H]. This
-module reverses that passage: a bounded above complex of `R ⧸ I`-modules representing the derived
-reduction of an object `K` of `D(R)` is, under suitable hypotheses on its terms, the reduction of
-a bounded above complex of `R`-modules representing `K` itself.
+Let `I` be an ideal of a commutative ring `R` and `K` an object of `D(R)`. A bounded above complex
+of `R ⧸ I`-modules that represents the derived reduction `K ⊗ᴸ_R R/I` is, under hypotheses on its
+terms, the reduction of a bounded above complex of `R`-modules that represents `K`.
 
-The result is proved for an abstract class `P` of projective `R`-modules which is closed under
-finite direct sums and complementary summands and which detects surjectivity modulo `I`.
-Instantiating `P` at finite stably free modules, at finite projective modules over a henselian
-pair, or at projective modules over a nilpotent quotient yields the corresponding lifting
-theorems; the finite stably free instance is carried out here.
+The result is proved for a class `P` of projective `R`-modules that is closed under finite direct
+sums and complementary summands and such that a map between modules in `P` is surjective if it is so
+modulo `I`. Examples are the finite stably free modules, the finite projective modules over a
+henselian pair and the projective modules for a nilpotent ideal; the first is carried out here.
 
 ## Main results
 
-* `DCAG.Perfect.exists_boundedAbove_lift_representing_of_datum`: its general form, stated
-  for an arbitrary total derived extension-of-scalars datum rather than the canonical one.
-* `DCAG.Perfect.exists_boundedAbove_lift_representing_iso`: the refinement in which a
-  *prescribed* derived identification of the given complex with the reduction of `K` is lifted
-  together with the complex, so that the comparison square commutes on the nose. This is the form
-  the consumers of the theorem need, since they have to propagate a chosen identification through
-  an induction.
+* `DCAG.Perfect.exists_boundedAbove_lift_representing_of_datum`: the statement above, for any total
+  derived extension of scalars along `R → R ⧸ I`.
+* `DCAG.Perfect.exists_boundedAbove_lift_representing_iso`: the same with a prescribed isomorphism
+  of the given complex with the derived reduction of `K`, which is lifted together with the complex.
 
 ## Implementation notes
 
-The quotient `P / IP` is expressed as extension of scalars from `R` to `R ⧸ I`. Thus the given
-complex and the reduction of a lifted complex are complexes of actual `R ⧸ I`-modules, and an
-identification between them is an isomorphism of complexes, hence compatible with every
-differential. Representation of an object of a derived category by a complex is an isomorphism
-from the image of the complex under the localization functor, and the conclusions are existential
-rather than data-valued: the lifted complex is not canonical.
+Reduction modulo `I` is extension of scalars along `R → R ⧸ I`, so an identification of the given
+complex with the reduction of a lift is an isomorphism of complexes. The lifted complex is not
+canonical, and the conclusions are existential. The derived reduction is an argument `D` of type
+`TotalDerivedExtensionScalars`; of it only the comparison natural transformation is used.
 
-The source statements are about *the* derived reduction, so the tagged results are stated for the
-canonical datum. Only the comparison natural transformation carried by that datum enters the
-proofs, however, so each is factored through a general form quantifying over an arbitrary total
-derived extension-of-scalars datum, which is therefore applicable to any construction of
-`- ⊗ᴸ_R R/I`. These general forms, and the refinements which lift a prescribed derived
-identification, carry the datum as an explicit argument and are untagged.
+The lift is a shift of the cokernel of a map into an acyclic lift of a mapping cone. The acyclic
+lift is `LiftAcyclic.exists_lift_acyclic_complex`. The cone is that of the quasi-isomorphism which
+realizes the prescribed isomorphism; it exists since a bounded above complex of reductions of
+projective modules is K-projective.
 
-The lift is built as a shift of the cokernel of a map into an acyclic lift of a mapping cone. The
-acyclic lift is `LiftAcyclic.exists_lift_acyclic_complex`, used at the same module universe as the
-given complex; the mapping cone is the cone on the quasi-isomorphism which realizes the prescribed
-derived identification, available because a bounded above complex whose terms are reductions of
-projectives is K-projective.
-
-Ring and module universes are kept independent: `R : Type u` and modules in `ModuleCat.{max v u}`.
-
-Stable freeness is Mathlib's `Module.IsStablyFree`: the existence of a finite free complement
-making a direct sum free. Together with `Module.Finite` this is the Stacks Project's class of
-finite stably free modules, and the two-out-of-three property those modules enjoy is proved here
-directly in that formulation, the ambient module being finite so that both complements of a
-splitting are again finite free.
+Stable freeness is Mathlib's `Module.IsStablyFree`: some direct sum with a finite free module is
+free. The universes of the ring and the modules are independent: `R : Type u`, modules in
+`ModuleCat.{max v u}`.
 
 ## References
 
@@ -816,15 +794,12 @@ theorem exists_boundedAbove_lift_representing_iso
   exact (_ ≫= (DerivedCategory.Q.map_comp _ _ =≫ _)).trans (comp_comp_eq_map_comp D.functor eK hc
     (D.comparison.naturality ePC.hom) heB hδeq.symm)
 
-/-- The general form of [stacks 0BCA], for an arbitrary total derived extension-of-scalars datum
-`D` along `R → R ⧸ I`: let `I ⊆ R` and let `P` be a class of projective `R`-modules, closed under
-finite direct sums and complementary summands, such that surjectivity modulo `I` lifts to
-surjectivity. A bounded above complex `E` of `R / I`-modules whose terms are reductions of
-modules in `P`, and which represents `D.functor.obj K`, lifts to a bounded above complex with
-terms in `P` representing `K`, provided `K` already has some such representative.
-
-The source statement, for the canonical datum, is
-`DCAG.Perfect.exists_boundedAbove_lift_representing`. -/
+/-- Let `D` be a total derived extension of scalars along `R → R ⧸ I`, for an ideal `I` of `R`, and
+let `P` be a class of projective `R`-modules, closed under finite direct sums and complementary
+summands, such that surjectivity modulo `I` lifts to surjectivity. A bounded above complex `E` of
+`R / I`-modules whose terms are reductions of modules in `P`, and which represents
+`D.functor.obj K`, lifts to a bounded above complex with terms in `P` representing `K`, provided `K`
+already has some such representative ([Stacks, Tag 0BCA]). -/
 theorem exists_boundedAbove_lift_representing_of_datum
     {R : Type u} [CommRing R] (I : Ideal R)
     (D : TotalDerivedExtensionScalars.{u, v, u} (Ideal.Quotient.mk I))

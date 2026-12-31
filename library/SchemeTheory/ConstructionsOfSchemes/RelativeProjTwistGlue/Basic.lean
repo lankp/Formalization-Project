@@ -14,9 +14,9 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwists.Statement
 
 For a relative projective spectrum over `S`, the chart over an affine open `U` of the base is an
 open immersion whose image is the inverse image of `U`, and these images cover the relative Proj.
-The transition morphisms between the charts over nested affine opens compose and are the
-identity on a single open. A `DCAG.AlgebraicGeometry.RelativeProjTwists.ChartData` on the
-constructed relative Proj is determined by a family of chart identifications of the twists.
+The transition morphisms between the charts over nested affine opens compose. A
+`DCAG.AlgebraicGeometry.RelativeProjTwists.ChartData` on the constructed relative Proj is determined
+by a family of chart identifications of the twists.
 
 ## Main definitions
 
@@ -34,9 +34,8 @@ constructed relative Proj is determined by a family of chart identifications of 
   relative Proj.
 * `DCAG.AlgebraicGeometry.RelativeProjTwistGlue.iSup_toBase_preimage_eq_top`: The inverse images of
   the affine opens of the base under the structure morphism cover the relative Proj.
-* `DCAG.AlgebraicGeometry.RelativeProjTwistGlue.projInclusionMap_comp` and
-  `DCAG.AlgebraicGeometry.RelativeProjTwistGlue.projInclusionMap_self`: the transition morphisms
-  compose and are the identity on a single open, for arbitrary nested affine opens of the base.
+* `DCAG.AlgebraicGeometry.RelativeProjTwistGlue.projInclusionMap_comp`: the transition morphisms
+  compose, for nested affine opens of the base.
 
 ## References
 

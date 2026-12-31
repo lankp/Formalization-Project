@@ -221,7 +221,7 @@ private theorem isLocallySurjective_sigmaDesc_preimage_unit
 
 end Restrict
 
-/-! ### The four conditions of Stacks 03W7 -/
+/-! ### Conditions equivalent to being Zariski locally quasi-separated -/
 
 variable {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
@@ -266,7 +266,9 @@ abbrev HasAffineQuasiCompactEtaleCoverIntoAffineBase
   ∃ (I : Type u) (X : I → Subfunctor F), IsZariskiCover B S hS I X ∧
     ∀ i, HasAffineQuasiCompactEtaleAtlasIntoAffineBase B S hS (X i).toFunctor
 
-/-- Stacks 03W7, (4) implies (3). -/
+/-- If `F` has a Zariski covering by open subspaces with quasi-compact surjective étale morphisms
+from affine schemes over affine opens of `S`, it has one with such morphisms from affine schemes
+([Stacks, Tag 03W7], (4) implies (3)). -/
 theorem hasAffineQuasiCompactEtaleCover_of_hasAffineQuasiCompactEtaleCoverIntoAffineBase
     (h : HasAffineQuasiCompactEtaleCoverIntoAffineBase B S hS F) :
     HasAffineQuasiCompactEtaleCover B S hS F := by
@@ -277,7 +279,8 @@ theorem hasAffineQuasiCompactEtaleCover_of_hasAffineQuasiCompactEtaleCoverIntoAf
 
 /-- Let `X` be a Zariski covering of an algebraic space `F` such that every étale morphism from an
 affine scheme over an affine open of `S` onto an open subspace of some `X i` is quasi-compact. Then
-`F` satisfies condition (4) of Stacks 03W7. -/
+`F` has a Zariski covering by open subspaces with quasi-compact surjective étale morphisms from
+affine schemes over affine opens of `S`. -/
 private theorem hasAffineQuasiCompactEtaleCoverIntoAffineBase_of_isQuasiCompact
     (hF : IsAlgebraicSpace B S hS F) (I : Type u) (X : I → Subfunctor F)
     (hX : IsZariskiCover B S hS I X)
@@ -310,7 +313,9 @@ private theorem hasAffineQuasiCompactEtaleCoverIntoAffineBase_of_isQuasiCompact
     MorphismProperty.RespectsIso.postcomp _ e.hom f hsurj,
     MorphismProperty.RespectsIso.postcomp _ e.hom f hetale⟩
 
-/-- Stacks 03W7, (1) implies (4). -/
+/-- If `F` is Zariski locally quasi-separated over `S`, it has a Zariski covering by open subspaces
+with quasi-compact surjective étale morphisms from affine schemes over affine opens of `S` ([Stacks,
+Tag 03W7], (1) implies (4)). -/
 theorem hasAffineQuasiCompactEtaleCoverIntoAffineBase_of_isZariskiLocallyQuasiSeparatedOver
     (hF : IsAlgebraicSpace B S hS F)
     (h : IsZariskiLocallyQuasiSeparatedOver B S hS F) :
@@ -322,7 +327,9 @@ theorem hasAffineQuasiCompactEtaleCoverIntoAffineBase_of_isZariskiLocallyQuasiSe
         (isAffine_prod_of_mapsTo_isAffineOpen B S hS U hU V hV hbase)
         (isQuasiSeparatedOver_subfunctor B S hS (hXqs i) Y) hsurj hetale
 
-/-- Stacks 03W7, (3) implies (4). -/
+/-- If `F` has a Zariski covering by open subspaces with quasi-compact surjective étale morphisms
+from affine schemes, it has one where these schemes lie over affine opens of `S` ([Stacks, Tag
+03W7], (3) implies (4)). -/
 theorem hasAffineQuasiCompactEtaleCoverIntoAffineBase_of_hasAffineQuasiCompactEtaleCover
     (hF : IsAlgebraicSpace B S hS F) (h : HasAffineQuasiCompactEtaleCover B S hS F) :
     HasAffineQuasiCompactEtaleCoverIntoAffineBase B S hS F := by
@@ -334,7 +341,9 @@ theorem hasAffineQuasiCompactEtaleCoverIntoAffineBase_of_hasAffineQuasiCompactEt
     (isQuasiCompact_of_isAffine_of_isQuasiCompact_atlas B S hS (hXcover.1 i).1
       U₀ q₀ hU₀ hq₀ hq₀surj hq₀etale U (f ≫ Y.ι) hU)
 
-/-- Stacks 03W7, (4) implies (1). -/
+/-- If `F` has a Zariski covering by open subspaces with quasi-compact surjective étale morphisms
+from affine schemes over affine opens of `S`, it is Zariski locally quasi-separated over `S`
+([Stacks, Tag 03W7], (4) implies (1)). -/
 theorem isZariskiLocallyQuasiSeparatedOver_of_hasAffineQuasiCompactEtaleCoverIntoAffineBase
     (h : HasAffineQuasiCompactEtaleCoverIntoAffineBase B S hS F) :
     IsZariskiLocallyQuasiSeparatedOver B S hS F := by
@@ -344,7 +353,9 @@ theorem isZariskiLocallyQuasiSeparatedOver_of_hasAffineQuasiCompactEtaleCoverInt
   exact isQuasiSeparatedOver_of_isQuasiCompact_affineEtaleAtlas B S hS (hcover.1 i).1 U f hU
     (isAffine_prod_of_mapsTo_isAffineOpen B S hS U hU V hV hbase) hqc hsurj hetale
 
-/-- Stacks 03W7, (3) implies (2). -/
+/-- If `F` has a Zariski covering by open subspaces with quasi-compact surjective étale morphisms
+from affine schemes, it is Zariski locally quasi-separated over `Spec ℤ` ([Stacks, Tag 03W7], (3)
+implies (2)). -/
 theorem isAbsolutelyZariskiLocallyQuasiSeparated_of_hasAffineQuasiCompactEtaleCover
     (h : HasAffineQuasiCompactEtaleCover B S hS F) :
     IsAbsolutelyZariskiLocallyQuasiSeparated B S hS F := by
@@ -397,7 +408,8 @@ private theorem isZariskiLocallyQuasiSeparatedOver_of_isAbsolutelyZariskiLocally
     (isQuasiSeparatedOver_relocalizeRestrict B S hS (⊤_ Scheme.{u}) B.contains_terminal b
       (U i).toFunctor (hqs i))
 
-/-- Stacks 03W7, (2) implies (1). -/
+/-- If `F` is Zariski locally quasi-separated over `Spec ℤ`, it is so over `S` ([Stacks, Tag 03W7],
+(2) implies (1)). -/
 theorem isZariskiLocallyQuasiSeparatedOver_of_isAbsolutelyZariskiLocallyQuasiSeparated
     (hF : IsAlgebraicSpace B S hS F)
     (h : IsAbsolutelyZariskiLocallyQuasiSeparated B S hS F) :

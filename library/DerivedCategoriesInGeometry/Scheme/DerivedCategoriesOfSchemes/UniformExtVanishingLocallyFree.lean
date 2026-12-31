@@ -281,8 +281,9 @@ theorem hasBiuniformExtBound_sup {X : Scheme.{u}} (U V : X.Opens)
     (by simpa using hWc ℰ F hℰ hF (n - 1) (by lia))
   rwa [show n - 1 + 1 = n from by lia] at h
 
-/-- Every quasi-compact open of a quasi-separated scheme has the bound. The induction
-principle of [Stacks, Tag 08DR] reduces this to the affine case and the Mayer--Vietoris step. -/
+/-- Every quasi-compact open of a quasi-separated scheme has the bound. The induction principle for
+quasi-compact opens, `DCAG.AlgebraicGeometry.CompactOpenInduction.of_isCompact`, reduces this to
+the affine case and the Mayer--Vietoris step. -/
 theorem hasBiuniformExtBound_of_isCompact {X : Scheme.{u}} [QuasiSeparatedSpace X]
     (W : X.Opens) (hW : IsCompact (W : Set X)) : HasBiuniformExtBound W.toScheme :=
   DCAG.AlgebraicGeometry.InductionPrinciple.induction_isCompact_open

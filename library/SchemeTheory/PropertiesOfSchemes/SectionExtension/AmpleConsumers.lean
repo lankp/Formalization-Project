@@ -83,7 +83,7 @@ theorem isAmple_pullbackModule {X' X : Scheme.{u}} (i : X' ⟶ X) (L : X.Modules
     IsAmple X' (DCAG.AmpleLocallyClosed.pullbackModule i L) :=
   isAmple_modulePullback_of_isSectionRatio i L hL hi (isSectionRatio_of_isAmple L hL)
 
-/-! ### Stacks Tag 09NV -/
+/-! ### Affine nonvanishing loci around finitely many points -/
 
 section AmpleFiniteAffineNonvanishing
 

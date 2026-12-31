@@ -109,7 +109,8 @@ structure CanonicalTruncationSpectralSequence (X : RingedSpace.{u, u})
       ((DerivedCategory.singleFunctor (SheafOfModules.{u} (structureSheafRing X)) 0).obj
         ((DerivedCategory.homologyFunctor (SheafOfModules.{u} (structureSheafRing X)) (-p)).obj
           (DerivedCategory.Q.obj K)))⟦p⟧
-  /-- A filtered injective replacement, as in [Stacks, Tag 0BKK]. -/
+  /-- A filtered complex of injectives, the target of a filtered quasi-isomorphism from
+  `filtered`. -/
   injectiveReplacement : CochainComplex.Filtered (SheafOfModules.{u} (structureSheafRing X))
   /-- The filtered quasi-isomorphism to the injective replacement. -/
   replacementMap : filtered ⟶ injectiveReplacement
@@ -139,8 +140,9 @@ structure CanonicalTruncationSpectralSequence (X : RingedSpace.{u, u})
           (RΓ.obj ((DerivedCategory.singleFunctor (SheafOfModules.{u} (structureSheafRing X)) 0).obj
             ((DerivedCategory.homologyFunctor (SheafOfModules.{u} (structureSheafRing X)) (-p)).obj
               (DerivedCategory.Q.obj K)))))
-  /-- The boundedness and convergence conclusion of [Stacks, Tag 0BKK], available whenever its
-  two filtration hypotheses hold. -/
+  /-- The spectral sequence is bounded and converges to the hypercohomology of `K` if, in each
+  degree `n`, the hypercohomology of `F^p` vanishes for large `p` and maps isomorphically to that of
+  `K` for small `p` ([Stacks, Tag 0BKK]). -/
   convergence :
     (∀ n : ℤ, ∃ p₀ : ℤ, ∀ p : ℤ, p₀ ≤ p →
       IsZero (hypercohomology X RΓ (filtered.filtration.obj (op p)) n)) →

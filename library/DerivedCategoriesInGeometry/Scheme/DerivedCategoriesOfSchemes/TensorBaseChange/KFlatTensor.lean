@@ -27,7 +27,8 @@ public import Preliminaries.SheavesOfModules.PullbackTensorIso.Basic
 /-!
 # Equal comparison maps have equal base-change maps on cohomology
 
-The map of [Stacks, Tag 0DJ7] at a point depends only on the arrow `L(g')^*K ⟶ K'`.
+The base change map on cohomology at a point, `AlgebraicGeometry.baseChangeCohomologyMap`, depends
+only on the arrow `L(g')^*K ⟶ K'`.
 
 ## References
 

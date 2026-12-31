@@ -119,8 +119,8 @@ theorem restrict_ι_setLike_heq (U : S.Opens) :
         SetLike (AddSubgroup (A.sectionRing (U.ι ''ᵁ (⊤ : U.toScheme.Opens))))
           (A.sectionRing (U.ι ''ᵁ (⊤ : U.toScheme.Opens)))) := HEq.rfl
 
-/-- `SheafGradedAlgebra.restrict_grading` at the inclusion of an open subscheme and `⊤`, as a
-heterogeneous equality. -/
+/-- The grading of the global sections of the restriction of `A` to an open `U` is that of the
+sections of `A` over the image of `U`, as a heterogeneous equality. -/
 theorem restrict_ι_grading_heq (U : S.Opens) :
     HEq ((A.restrict U.ι).grading (⊤ : U.toScheme.Opens))
       (A.grading (U.ι ''ᵁ (⊤ : U.toScheme.Opens))) := HEq.rfl

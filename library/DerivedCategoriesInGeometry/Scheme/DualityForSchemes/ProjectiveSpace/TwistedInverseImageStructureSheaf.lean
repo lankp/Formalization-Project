@@ -36,8 +36,8 @@ public import SchemeTheory.Varieties.EulerChar.HilbertPolynomialNumerical
 # The twisted inverse image of the structure sheaf on projective space
 
 Let `S` be an affine scheme, `n ≥ 0`, `f : X = ℙⁿ_S ⟶ S` the structure morphism and `a` the right
-adjoint of `R f_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_S)` ([Stacks, Tag 0A9E]). Then `a(𝒪_S) ≅ 𝒪(-n-1)[n]`,
-the case of projective space of [Stacks, Tag 0A9W].
+adjoint of `R f_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_S)` ([Stacks, Tag 0A9E]). Then `a(𝒪_S) ≅ 𝒪(-n-1)[n]`
+([Stacks, Tag 0A9W], for projective space).
 
 The trace `R f_*(𝒪(-n-1)[n]) ≅ 𝒪_S` determines a map `c : 𝒪(-n-1)[n] ⟶ a(𝒪_S)` by adjunction. It is
 bijective on morphisms from the shifts of `𝒪, 𝒪(-1), …, 𝒪(-n)`, which generate `D^+_QCoh(𝒪_X)`.
@@ -527,7 +527,7 @@ theorem bijective_derivedPushforward_map_comp_dualizingTwistTrace (i : ℕ) (hi 
 
 end Comparison
 
-/-! ### Tag 0A9W -/
+/-! ### The comparison `𝒪(-n-1)[n] ⟶ a(𝒪_S)` -/
 
 section Main
 
@@ -669,8 +669,8 @@ theorem isIso_dualizingTwistComparison : IsIso (dualizingTwistComparison n S) :=
     (subsingleton_twistOver_shift_hom n S Z (subsingleton_twistOver_shift_hom_cone n S hT))
 
 /-- Let `S` be an affine scheme, `n ≥ 0`, `f : ℙⁿ_S ⟶ S` the structure morphism and `a` the right
-adjoint of `R f_* : D_QCoh(𝒪_{ℙⁿ_S}) ⥤ D_QCoh(𝒪_S)`. Then `a(𝒪_S) ≅ 𝒪(-n-1)[n]`. This is the case of
-a trivial bundle over an affine base of [Stacks, Tag 0A9W]. -/
+adjoint of `R f_* : D_QCoh(𝒪_{ℙⁿ_S}) ⥤ D_QCoh(𝒪_S)`. Then `a(𝒪_S) ≅ 𝒪(-n-1)[n]`. See
+[Stacks, Tag 0A9W], for a trivial bundle over an affine base. -/
 theorem nonempty_twistedInverseImage_derivedStructureSheaf_iso :
     Nonempty ((DCAG.Duality.twistedInverseImage (projectiveSpaceOver n S ↘ S)
       (isQuasicoherent_homology_derivedPushforward_of_qcqs (projectiveSpaceOver n S ↘ S))).obj

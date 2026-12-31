@@ -15,10 +15,9 @@ import Preliminaries.CohomologyOfSheaves.CechAcyclicity.FlasqueCechVanishing
 # Alternating Čech acyclicity of flasque sheaves
 
 A flasque sheaf of abelian groups on a topological space has vanishing Čech cohomology in
-every positive degree, for every family of open subsets; this is Tag 09SZ, proved for
-Mathlib's Čech complex. The same vanishing holds for the *alternating* Čech complex of Tag
-01FH, because the canonical inclusion of the alternating Čech complex into the usual one is a
-homotopy equivalence (Tag 01FM).
+every positive degree, for every family of open subsets ([Stacks, Tag 09SZ]). The same vanishing
+holds for the *alternating* Čech complex, because its canonical inclusion into the usual one is a
+homotopy equivalence ([Stacks, Tag 01FM]).
 
 ## Main results
 

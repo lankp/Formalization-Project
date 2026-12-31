@@ -370,7 +370,7 @@ lemma exists_lifts_of_epi (g : M ⟶ N) [Epi g] {U : Opens T} {B : Type u} [Fini
       exact lift_restrict g hVU (inf_le_left : V ⊓ V' ≤ V) (le_trans inf_le_left hVU) (t b) (w b)
         (hw b ((Finset.mem_insert.mp hb).resolve_left hba))
 
-/-! ### Stacks Tag 01B7 -/
+/-! ### Extensions of modules of finite type -/
 
 /-- An extension of modules of finite type is of finite type. -/
 @[stacks 01B7 "finite_type_extension", sga "6 I 3.3" "c) finite type"]

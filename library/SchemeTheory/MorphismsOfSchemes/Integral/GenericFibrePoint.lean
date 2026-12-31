@@ -53,9 +53,10 @@ namespace AlgebraicGeometry
 
 variable {X T S : Scheme.{u}}
 
-/-- **The fibres of an integral morphism carry no nontrivial specializations.**  If `t ⤳ t'` and
-the two points have the same image under an integral morphism, they are equal: `t'` lies in the
-closure of `{t}` taken in the fibre, and that closure is `{t}` by Tag 02NT. -/
+/-- **The fibres of an integral morphism carry no nontrivial specializations.** If `t ⤳ t'` and the
+two points have the same image under an integral morphism, they are equal: `t'` lies in the closure
+of `{t}` taken in the fibre, and that closure is `{t}` by
+`AlgebraicGeometry.isClosed_singleton_asFiber_of_isIntegral` (Tag 02NT). -/
 theorem eq_of_specializes_of_base_eq_of_isIntegralHom (i : T ⟶ S) [IsIntegralHom i] {t t' : T}
     (h : t ⤳ t') (hi : i.base t = i.base t') : t = t' := by
   have hF : i.asFiber t ⤳ (i.fiberHomeo (i.base t)).symm ⟨t', hi.symm⟩ := by

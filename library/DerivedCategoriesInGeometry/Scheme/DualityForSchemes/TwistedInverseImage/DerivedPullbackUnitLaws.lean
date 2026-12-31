@@ -15,7 +15,7 @@ public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependent
 /-!
 # Derived pullback along the identity of a scheme
 
-For morphisms of schemes, the isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of [Stacks, Tag 0D5S] is the
+For morphisms of schemes, the isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` ([Stacks, Tag 0D5S]) is the
 whiskered isomorphism `L(𝟙)^* ≅ 𝟭` if `f` or `g` is an identity.
 
 ## Main results

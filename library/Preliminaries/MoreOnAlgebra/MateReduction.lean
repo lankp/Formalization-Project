@@ -12,23 +12,22 @@ public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomBa
 public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChangeIsomorphism
 
 /-!
-# Restriction of the base-change map of Stacks 0E29
+# Restriction of the base-change map of derived Hom out of an algebra
 
 Let `R → A` and `R → R'` be Tor-independent ring maps and `A' = A ⊗_R R'`.  The base-change map
-`RHom_R(A, K) ⊗ᴸ_A A' ⟶ RHom_{R'}(A', K ⊗ᴸ_R R')` of [stacks 0E29] is an isomorphism if its
-restriction to `D(R')` is identified with one.
+`RHom_R(A, K) ⊗ᴸ_A A' ⟶ RHom_{R'}(A', K ⊗ᴸ_R R')`, `Dualizing.derivedHomBaseChange`, is an
+isomorphism if its restriction to `D(R')` is identified with one.
 
 ## Main results
 
 * `Dualizing.restrictScalars_map_derivedHomBaseChange_app_comp_counit` — the restriction along
-  `R' → A'` of the morphism of Stacks 0E29, composed with the counit of the derived
+  `R' → A'` of the base-change map, composed with the counit of the derived
   restriction/Hom adjunction, is the derived base change of the evaluation counit.
 * `Dualizing.isIso_derivedHomBaseChange_app_of_comparison` — a comparison square identifying the
-  restricted morphism with an invertible morphism of `D(R')` makes the morphism of Stacks 0E29
-  invertible.
-* `Dualizing.isIso_derivedHomBaseChangeAtAlgebra_of_isPerfect` — the derived-Hom base-change
-  morphism of Stacks 0E1X at the algebra `A`, viewed as a degree-zero complex of `R`-modules, is
-  invertible when `A` is perfect over `R`.
+  restricted map with an invertible morphism of `D(R')` makes the base-change map invertible.
+* `Dualizing.isIso_derivedHomBaseChangeAtAlgebra_of_isPerfect` — the base-change map
+  `RHom_R(L, K) ⊗ᴸ_R R' ⟶ RHom_{R'}(L ⊗ᴸ_R R', K ⊗ᴸ_R R')` at the algebra `L = A`, viewed as a
+  degree-zero complex of `R`-modules, is invertible when `A` is perfect over `R`.
 
 ## References
 
@@ -86,7 +85,7 @@ variable {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [
   (isLeftDerivedA : baseChangeA.IsLeftDerivedFunctor comparisonA
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} A) (ComplexShape.up ℤ)))
 
-/-- The restriction of scalars along `R' → A ⊗_R R'` of the base-change morphism of Stacks 0E29,
+/-- The restriction of scalars along `R' → A ⊗_R R'` of the base-change map `derivedHomBaseChange`,
 followed by the counit of the derived restriction/Hom adjunction over `R' → A ⊗_R R'`, is the
 derived base change along `R → R'` of the evaluation counit `Res_A^R RHom_R(A, K) ⟶ K`. -/
 theorem restrictScalars_map_derivedHomBaseChange_app_comp_counit
@@ -115,7 +114,7 @@ theorem restrictScalars_map_derivedHomBaseChange_app_comp_counit
         ((derivedHomAdjunction.{uR, uA, max v uRp} (algebraMap R A)).counit.app K))
   rwa [Adjunction.homEquiv_counit] at h
 
-/-- Invertibility of the base-change morphism of Stacks 0E29 follows from a comparison square:
+/-- Invertibility of the base-change map `derivedHomBaseChange` follows from a comparison square:
 an identification of the source and of the target of its restriction along `R' → A ⊗_R R'` with
 the source and the target of an invertible morphism of `D(R')`. -/
 theorem isIso_derivedHomBaseChange_app_of_comparison
@@ -149,9 +148,9 @@ theorem isIso_derivedHomBaseChange_app_of_comparison
   rw [hComparison]
   infer_instance
 
-/-- Stacks 0A6A (1) at the arguments of Stacks 0E2A: the derived-Hom base-change morphism of
-Stacks 0E1X from the algebra `A`, viewed as a degree-zero complex of `R`-modules, is invertible
-for every `K` when `A` is perfect as an `R`-module. -/
+/-- The base-change map `RHom_R(A, K) ⊗ᴸ_R R' ⟶ RHom_{R'}(A ⊗ᴸ_R R', K ⊗ᴸ_R R')` of derived Hom,
+with the algebra `A` viewed as a degree-zero complex of `R`-modules, is invertible for every `K`
+when `A` is perfect as an `R`-module ([Stacks, Tag 0A6A]). -/
 theorem isIso_derivedHomBaseChangeAtAlgebra_of_isPerfect
     (hA : DCAG.Perfect.IsPerfect
       ((DerivedCategory.singleFunctor (ModuleCat.{max v uR uA uRp} R) 0).obj
@@ -167,10 +166,10 @@ theorem isIso_derivedHomBaseChangeAtAlgebra_of_isPerfect
   DCAG.DerivedHom.BaseChangeIso.isIso_derivedHomBaseChange.{uR, uRp, max v uA} (algebraMap R R')
     baseChangeR comparisonR _ K (Or.inl hA)
 
-/-- Stacks 0BZP, conditional on the comparison square of Stacks 0E2A. If the restriction
-along `R' → A ⊗_R R'` of the morphism of Stacks 0E29 is identified with the derived-Hom
-base-change morphism of Stacks 0E1X at the algebra `A`, then that morphism is invertible as soon
-as `A` is perfect as an `R`-module. -/
+/-- If the restriction along `R' → A ⊗_R R'` of the base-change map `derivedHomBaseChange` is
+identified with the base-change map of derived Hom over `R → R'` at the algebra `A`, then
+`derivedHomBaseChange` is invertible at `K` as soon as `A` is perfect as an `R`-module. The
+identification exists by `Dualizing.exists_restrictScalars_map_derivedHomBaseChange_app_eq`. -/
 theorem isIso_derivedHomBaseChange_app_of_isPerfect_of_comparison
     (hA : DCAG.Perfect.IsPerfect
       ((DerivedCategory.singleFunctor (ModuleCat.{max v uR uA uRp} R) 0).obj

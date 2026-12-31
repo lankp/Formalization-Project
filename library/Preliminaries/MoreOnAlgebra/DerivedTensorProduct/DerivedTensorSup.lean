@@ -53,8 +53,9 @@ degree of $A \otimes^{\mathbf L}_R B$.
 ## Implementation notes
 
 The isomorphism in the top degree is AxiomMath's
-`CochainComplex.Kunneth.isIso_cohomologyTensorProduct_map_top`, for the cohomology product of
-Stacks 068H, over an arbitrary commutative ring; the derived tensor product is AxiomMath's
+`CochainComplex.Kunneth.isIso_cohomologyTensorProduct_map_top`, for the product
+$H^i(A)\otimes_RH^j(B)\to H^{i+j}(A\otimes^{\mathbf L}_RB)$ of cohomology classes over an arbitrary
+commutative ring; the derived tensor product is AxiomMath's
 `CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor`.  The tensor product of two
 nonzero finite modules over a local ring is nonzero by AxiomMath's
 `AlgebraicGeometry.CoherentKernels.nontrivial_tensorProduct_of_finite` (Stacks 07RC).

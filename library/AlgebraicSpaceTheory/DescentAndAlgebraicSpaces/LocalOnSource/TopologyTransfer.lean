@@ -54,8 +54,8 @@ section
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- An étale covering family of algebraic spaces over `S` is a covering family for each of the five
-topologies of [Stacks, Tag 03YH]. -/
+/-- An étale covering family of algebraic spaces over `S` is a covering family for each of the fpqc,
+fppf, syntomic, smooth and étale topologies ([Stacks, Tag 03YH]). -/
 theorem Topology.isCovering_of_isEtaleCovering (τ : Topology) {I : Type v}
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (X : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (f : ∀ i, X i ⟶ F) (hf : IsEtaleCovering B S hS X f) :

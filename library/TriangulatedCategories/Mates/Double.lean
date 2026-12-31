@@ -12,19 +12,18 @@ public import Mathlib.CategoryTheory.Category.Cat
 public import Preliminaries.Tags.Attribute
 
 /-!
-# GL26 Definition 7.7 and Lemma 7.8: the double categories of adjunctions and the mate isomorphism
+# The double categories of adjunctions and the mate isomorphism
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §7.1
-(`sec:mates`):
-
-* **Definition 7.7** (`def:mates_double_cat`; Cheng–Gurski–Riehl, Definition 1.1): for a
-  2-category `𝒯`, the double categories `𝕃Adj_𝒯` and `ℝAdj_𝒯`
-  (`DCAG.CategoricalPreliminaries.lAdj`, `DCAG.CategoricalPreliminaries.rAdj`);
-* **Lemma 7.8** (`lem:mates_double_cat_iso`; Kelly–Street, Proposition 2.2): the mate bijection
-  of Lemma 7.2 (`lem:mates_bijection`) is an isomorphism of double categories
-  `𝕃Adj_𝒯 ≅ ℝAdj_𝒯` (`DCAG.CategoricalPreliminaries.lAdjIsoRAdj`, with the explicit
+* For a 2-category `𝒯`, the double categories `𝕃Adj_𝒯` and `ℝAdj_𝒯`
+  (`DCAG.CategoricalPreliminaries.lAdj`, `DCAG.CategoricalPreliminaries.rAdj`;
+  [GL26, Definition 7.7]) have the objects and 1-morphisms of `𝒯` as objects and horizontal
+  morphisms, and the adjunctions of `𝒯` as vertical morphisms.  Their squares are the 2-morphisms
+  `F'H ⟶ KF` between left adjoints, respectively `HG ⟶ G'K` between right adjoints.
+* The mate bijection between the 2-morphisms `F'H ⟶ KF` and `HG ⟶ G'K` is an isomorphism of double
+  categories `𝕃Adj_𝒯 ≅ ℝAdj_𝒯` ([GL26, Lemma 7.8], [KS74, Proposition 2.2]):
+  `DCAG.CategoricalPreliminaries.lAdjIsoRAdj`, with the explicit
   descriptions `lAdjIsoRAdj_hom_obj`, `lAdjIsoRAdj_hom_mapH`, `lAdjIsoRAdj_hom_mapV`,
-  `lAdjIsoRAdj_hom_mapSq`).
+  `lAdjIsoRAdj_hom_mapSq`.
 
 ## Main definitions
 Mathlib (v4.35.0) has no double categories.  They are defined here:
@@ -35,7 +34,7 @@ Mathlib (v4.35.0) has no double categories.  They are defined here:
   composition of squares with identity squares, associative and unital, and the interchange law.
   The laws that compare squares whose boundaries are equal only by the category laws of the
   1-morphisms (associativity and unit laws) are stated with heterogeneous equality.
-* `DoubleFunctor D E` (GL26, footnote to Lemma 7.8; Moser, Definition 2.5): assignments on
+* `DoubleFunctor D E`: assignments on
   objects, horizontal morphisms, vertical morphisms and squares that preserve all compositions and
   identities strictly; `DoubleFunctor.id`, `DoubleFunctor.comp`.
 * `DoubleIso D E`: an isomorphism in the 1-category of double categories and double functors, that
@@ -43,14 +42,13 @@ Mathlib (v4.35.0) has no double categories.  They are defined here:
 
 ## Main results
 
-* `lAdjIsoRAdj`: **Lemma 7.8** (`lem:mates_double_cat_iso`), the mate bijection is an isomorphism of
-  double categories `𝕃Adj_𝒯 ≅ ℝAdj_𝒯`.
+* `lAdjIsoRAdj`: the mate bijection is an isomorphism of double categories `𝕃Adj_𝒯 ≅ ℝAdj_𝒯`.
 * `mateEquiv_id_square`: the mate bijection preserves the identity squares of horizontal morphisms.
 
 ## Implementation notes
 
 * A 2-category `𝒯` is a Mathlib bicategory `B` with `[Bicategory.Strict B]` (unitors and associators
-  are `eqToIso`s).  Composition is diagrammatic: GL26's `KF` is `F ≫ K`.
+  are `eqToIso`s).  Composition is diagrammatic: `KF` is `F ≫ K`.
 * A vertical morphism `𝒞 → 𝒟` of `𝕃Adj_𝒯` and of `ℝAdj_𝒯` is an adjunction `F ⊣ G` in `𝒯`
   with `F : 𝒞 ⟶ 𝒟`: Mathlib's `Bicategory.Adj.Hom 𝒞 𝒟` (the triple `l`, `r`, `adj : l ⊣ r`).
   Identities and composition are Mathlib's `Bicategory.Adjunction.id` and
@@ -58,15 +56,15 @@ Mathlib (v4.35.0) has no double categories.  They are defined here:
   in a 2-category is proved here (`AdjHom.comp_assoc`, `AdjHom.id_comp`, `AdjHom.comp_id`).
 * A square of `𝕃Adj_𝒯` with horizontal boundaries `H`, `K` and vertical boundaries `F ⊣ G`,
   `F' ⊣ G'` is a 2-morphism `α : F'H ⟶ KF` (in Lean `H ≫ F' ⟶ F ≫ K`); a square of `ℝAdj_𝒯` is a
-  2-morphism `β : HG ⟶ G'K` (in Lean `G ≫ H ⟶ K ≫ G'`), as in [GL26].
+  2-morphism `β : HG ⟶ G'K` (in Lean `G ≫ H ⟶ K ≫ G'`).
 * The composition laws are the pastings of Mathlib's `Bicategory.leftAdjointSquare` and
-  `Bicategory.rightAdjointSquare`.  Mathlib draws the adjunctions horizontally, so GL26's
-  *horizontal* composition (along `H`, `K`) is Mathlib's `vcomp` and GL26's *vertical* composition
+  `Bicategory.rightAdjointSquare`.  Mathlib draws the adjunctions horizontally, so the
+  *horizontal* composition here (along `H`, `K`) is Mathlib's `vcomp` and the *vertical* composition
   (of adjunctions) is Mathlib's `hcomp`.
-* The isomorphism of Lemma 7.8 is the identity on objects, on horizontal and on vertical morphisms,
-  and is the mate bijection `Bicategory.mateEquiv` (Lemma 7.2 (2), `lem:mates_bijection2`) on
-  squares.  Its compatibility with the two compositions is Mathlib's `Bicategory.mateEquiv_vcomp`
-  and `Bicategory.mateEquiv_hcomp`; compatibility with the identity squares is proved here.
+* The isomorphism `lAdjIsoRAdj` is the identity on objects, on horizontal and on vertical morphisms,
+  and is the mate bijection `Bicategory.mateEquiv` on squares.  Its compatibility with the two
+  compositions is Mathlib's `Bicategory.mateEquiv_vcomp` and `Bicategory.mateEquiv_hcomp`;
+  compatibility with the identity squares is proved here.
 
 ### Non-vacuity
 
@@ -171,7 +169,7 @@ structure DoubleCategory (Obj : Type u) where
     sqVId (hComp f g) = sqHComp (sqVId f) (sqVId g)
   sqHId_vId : ∀ A : Obj, sqHId (vId A) = sqVId (hId A)
 
-/-- **A double functor** (GL26, footnote to Lemma 7.8; Moser, Definition 2.5): assignments on
+/-- **A double functor** ([GL26, footnote to Lemma 7.8]): assignments on
 objects, horizontal morphisms, vertical morphisms and squares, compatible with domains and
 codomains (by typing) and preserving all compositions and identities strictly. -/
 structure DoubleFunctor {Obj : Type u₁} {Obj' : Type u₂} (D : DoubleCategory.{v₁, v₂, w₁} Obj)
@@ -256,7 +254,7 @@ lemma mapSq_heq {Obj : Type u₁} {Obj' : Type u₂} {D : DoubleCategory.{v₁, 
 
 end DoubleFunctor
 
-/-- **An isomorphism of double categories** (GL26, footnote to Lemma 7.8): an isomorphism in the
+/-- **An isomorphism of double categories** ([GL26, footnote to Lemma 7.8]): an isomorphism in the
 1-category of double categories and double functors, i.e. two double functors whose composites
 are the identity double functors. -/
 structure DoubleIso {Obj : Type u₁} {Obj' : Type u₂} (D : DoubleCategory.{v₁, v₂, w₁} Obj)
@@ -412,7 +410,7 @@ private lemma heq_hcomp_assoc {a₁ a₂ a₃ a₄ b₁ b₂ b₃ b₄ : B} {f :
     ((α_ x x₁ x₂).inv ▷ f₃) (by simp [Strict.associator_eqToIso])
     (by simp [Strict.associator_eqToIso]) (by dsimp only [leftAdjointSquare.hcomp]; bicategory)
 
-/-! ### Definition 7.7: the double categories `𝕃Adj` and `ℝAdj` -/
+/-! ### The double categories `𝕃Adj` and `ℝAdj` -/
 
 variable (B)
 
@@ -519,9 +517,10 @@ def rAdj : DoubleCategory.{v, max v w, w} B where
   sqVId_hComp f g := by dsimp only [rightAdjointSquare.vcomp]; bicategory
   sqHId_vId a := by bicategory
 
-/-! ### Lemma 7.8: the mate isomorphism -/
+/-! ### The mate isomorphism -/
 
-/-! The other three parts of **Lemma 7.8** (`lem:mates_double_cat_iso`) are Mathlib's: the mate
+/-! That the mate bijection is an isomorphism of double categories ([GL26, Lemma 7.8]) has four
+parts.  Three are Mathlib's: the mate
 correspondence preserves the horizontal identity squares
 (`mateEquiv_leftUnitor_hom_rightUnitor_inv`) and commutes with horizontal (`mateEquiv_vcomp`) and
 vertical (`mateEquiv_hcomp`) pasting. -/
@@ -534,9 +533,9 @@ attribute [paper GL26 "lem:mates_double_cat_iso" "(vertical composition)"]
   CategoryTheory.Bicategory.mateEquiv_hcomp
 
 omit [Bicategory.Strict B] in
-/-- **Lemma 7.8** (`lem:mates_double_cat_iso`): the mate correspondence of Lemma 7.2 sends
+/-- **Lemma 7.8** (`lem:mates_double_cat_iso`): the mate correspondence `Bicategory.mateEquiv` sends
 the vertical identity square of a horizontal morphism to the vertical identity square.  With the
-three parts tagged next to it, and the bijectivity of `Bicategory.mateEquiv` (Lemma 7.2 (2)),
+three parts tagged next to it, and the bijectivity of `Bicategory.mateEquiv`,
 this is the content of `lAdjIsoRAdj`.
 
 Source statement: The mate bijection of \Cref{lem:mates_bijection} induces an isomorphism
@@ -550,8 +549,8 @@ lemma mateEquiv_id_square {a b : B} (f : a ⟶ b) :
   dsimp only [Adjunction.id]
   bicategory
 
-/-- The double functor `𝕃Adj_𝒯 ⥤ ℝAdj_𝒯` of Lemma 7.8: the identity on objects, horizontal and
-vertical morphisms, and `α` goes to its right mate (`Bicategory.mateEquiv`) on squares. -/
+/-- The double functor `𝕃Adj_𝒯 ⥤ ℝAdj_𝒯` given by right mates: the identity on objects, horizontal
+and vertical morphisms, and `α` goes to its right mate (`Bicategory.mateEquiv`) on squares. -/
 def mateDoubleFunctor : DoubleFunctor (lAdj B) (rAdj B) where
   obj a := a
   mapH f := f
@@ -568,8 +567,8 @@ def mateDoubleFunctor : DoubleFunctor (lAdj B) (rAdj B) where
   mapSq_vComp {_ _ _ _ _ _ _ x y _ x' y' _} α β :=
     heq_of_eq (mateEquiv_hcomp x.adj y.adj x'.adj y'.adj α β)
 
-/-- The double functor `ℝAdj_𝒯 ⥤ 𝕃Adj_𝒯` of Lemma 7.8: the identity on objects, horizontal and
-vertical morphisms, and `β` goes to its left mate (the inverse of `Bicategory.mateEquiv`) on
+/-- The double functor `ℝAdj_𝒯 ⥤ 𝕃Adj_𝒯` given by left mates: the identity on objects, horizontal
+and vertical morphisms, and `β` goes to its left mate (the inverse of `Bicategory.mateEquiv`) on
 squares. -/
 def mateInvDoubleFunctor : DoubleFunctor (rAdj B) (lAdj B) where
   obj a := a
@@ -592,12 +591,12 @@ def mateInvDoubleFunctor : DoubleFunctor (rAdj B) (lAdj B) where
       (congrArg₂ (fun a b ↦ rightAdjointSquare.hcomp a b) (Equiv.apply_symm_apply _ α)
         (Equiv.apply_symm_apply _ β))).symm
 
-/-- **Lemma 7.8** (`lem:mates_double_cat_iso`; Kelly–Street, Proposition 2.2): for a 2-category
-`𝒯 = B`, the mate bijection of Lemma 7.2 (`lem:mates_bijection`) induces an isomorphism of double
-categories `𝕃Adj_𝒯 ≅ ℝAdj_𝒯`.  It is the identity on objects, horizontal morphisms and vertical
-morphisms (`lAdjIsoRAdj_hom_obj`, `lAdjIsoRAdj_hom_mapH`, `lAdjIsoRAdj_hom_mapV`), and Mathlib's
-`Bicategory.mateEquiv` on squares (`lAdjIsoRAdj_hom_mapSq`); in particular the mate correspondence
-commutes with horizontal and vertical pasting and preserves identity squares.
+/-- **Lemma 7.8** (`lem:mates_double_cat_iso`; [KS74, Proposition 2.2]): for a 2-category
+`𝒯 = B`, the mate bijection between the 2-morphisms `F'H ⟶ KF` and `HG ⟶ G'K` induces an isomorphism
+of double categories `𝕃Adj_𝒯 ≅ ℝAdj_𝒯`.  It is the identity on objects, horizontal morphisms and
+vertical morphisms (`lAdjIsoRAdj_hom_obj`, `lAdjIsoRAdj_hom_mapH`, `lAdjIsoRAdj_hom_mapV`), and
+Mathlib's `Bicategory.mateEquiv` on squares (`lAdjIsoRAdj_hom_mapSq`); in particular the mate
+correspondence commutes with horizontal and vertical pasting and preserves identity squares.
 
 Source statement: The mate bijection of \Cref{lem:mates_bijection} induces an isomorphism
 $\mathbb{L}\mathbf{Adj}_{\mathcal{T}}\cong\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ of double
@@ -621,31 +620,30 @@ def lAdjIsoRAdj : DoubleIso (lAdj B) (rAdj B) where
 
 variable {B}
 
-/-- The isomorphism of Lemma 7.8 is the identity on objects. -/
+/-- The isomorphism `𝕃Adj_𝒯 ≅ ℝAdj_𝒯` is the identity on objects. -/
 @[simp] lemma lAdjIsoRAdj_hom_obj (a : B) : (lAdjIsoRAdj B).hom.obj a = a := rfl
 
-/-- The isomorphism of Lemma 7.8 is the identity on horizontal morphisms. -/
+/-- The isomorphism `𝕃Adj_𝒯 ≅ ℝAdj_𝒯` is the identity on horizontal morphisms. -/
 @[simp] lemma lAdjIsoRAdj_hom_mapH {a b : B} (f : a ⟶ b) : (lAdjIsoRAdj B).hom.mapH f = f := rfl
 
-/-- The isomorphism of Lemma 7.8 is the identity on vertical morphisms (adjunctions). -/
+/-- The isomorphism `𝕃Adj_𝒯 ≅ ℝAdj_𝒯` is the identity on vertical morphisms (adjunctions). -/
 @[simp] lemma lAdjIsoRAdj_hom_mapV {a b : B} (x : Adj.Hom a b) :
     (lAdjIsoRAdj B).hom.mapV x = x := rfl
 
-/-- The isomorphism of Lemma 7.8 is the mate bijection on squares: a 2-morphism
-`α : F'H ⟶ KF` is sent to its right mate `HG ⟶ G'K` (Lemma 7.2 (2), `lem:mates_bijection2`,
-Mathlib's `Bicategory.mateEquiv`). -/
+/-- The isomorphism `𝕃Adj_𝒯 ≅ ℝAdj_𝒯` is the mate bijection on squares: a 2-morphism
+`α : F'H ⟶ KF` is sent to its right mate `HG ⟶ G'K` (Mathlib's `Bicategory.mateEquiv`). -/
 lemma lAdjIsoRAdj_hom_mapSq {a b a' b' : B} {f : a ⟶ b} {x : Adj.Hom a a'} {y : Adj.Hom b b'}
     {f' : a' ⟶ b'} (α : f ≫ y.l ⟶ x.l ≫ f') :
     (lAdjIsoRAdj B).hom.mapSq (D := lAdj B) (E := rAdj B) α = mateEquiv x.adj y.adj α := rfl
 
-/-- The inverse of the isomorphism of Lemma 7.8 sends a 2-morphism `β : HG ⟶ G'K` to its left
+/-- The inverse of the isomorphism `𝕃Adj_𝒯 ≅ ℝAdj_𝒯` sends a 2-morphism `β : HG ⟶ G'K` to its left
 mate `F'H ⟶ KF`. -/
 lemma lAdjIsoRAdj_inv_mapSq {a b a' b' : B} {f : a ⟶ b} {x : Adj.Hom a a'} {y : Adj.Hom b b'}
     {f' : a' ⟶ b'} (β : x.r ≫ f ⟶ f' ≫ y.r) :
     (lAdjIsoRAdj B).inv.mapSq (D := rAdj B) (E := lAdj B) β = (mateEquiv x.adj y.adj).symm β := rfl
 
-/-- **Lemma 7.8, horizontal pasting**: the right mate of a horizontal pasting of squares of
-left adjoints is the horizontal pasting of the right mates (the instance of
+/-- **Mates and horizontal pasting** ([GL26, Lemma 7.8]): the right mate of a horizontal pasting of
+squares of left adjoints is the horizontal pasting of the right mates (the instance of
 `DoubleFunctor.mapSq_hComp` for `lAdjIsoRAdj`; Mathlib's `mateEquiv_vcomp`). -/
 theorem mateEquiv_sqHComp {a b c a' b' c' : B} {f : a ⟶ b} {g : b ⟶ c} {x : Adj.Hom a a'}
     {y : Adj.Hom b b'} {z : Adj.Hom c c'} {f' : a' ⟶ b'} {g' : b' ⟶ c'}
@@ -655,9 +653,10 @@ theorem mateEquiv_sqHComp {a b c a' b' c' : B} {f : a ⟶ b} {g : b ⟶ c} {x : 
         (mateEquiv x.adj y.adj α) (mateEquiv y.adj z.adj β) :=
   mateEquiv_vcomp x.adj y.adj z.adj α β
 
-/-- **Lemma 7.8, vertical pasting**: the right mate of a vertical pasting of squares of left
-adjoints, with respect to the composite adjunctions, is the vertical pasting of the right mates
-(the instance of `DoubleFunctor.mapSq_vComp` for `lAdjIsoRAdj`; Mathlib's `mateEquiv_hcomp`). -/
+/-- **Mates and vertical pasting** ([GL26, Lemma 7.8]): the right mate of a vertical pasting of
+squares of left adjoints, with respect to the composite adjunctions, is the vertical pasting of the
+right mates (the instance of `DoubleFunctor.mapSq_vComp` for `lAdjIsoRAdj`; Mathlib's
+`mateEquiv_hcomp`). -/
 theorem mateEquiv_sqVComp {a b a' b' a'' b'' : B} {f : a ⟶ b} {x : Adj.Hom a a'}
     {y : Adj.Hom b b'} {f' : a' ⟶ b'} {x' : Adj.Hom a' a''} {y' : Adj.Hom b' b''}
     {f'' : a'' ⟶ b''} (α : f ≫ y.l ⟶ x.l ≫ f') (β : f' ≫ y'.l ⟶ x'.l ≫ f'') :
@@ -671,7 +670,8 @@ end Strict
 
 /-! ### Non-vacuity -/
 
-/-- Lemma 7.8 applies to the 2-category of categories: `Cat` is a strict bicategory. -/
+/-- The mate isomorphism `𝕃Adj ≅ ℝAdj` for the 2-category of categories: `Cat` is a strict
+bicategory. -/
 @[paper GL26 "lem:mates_double_cat_iso" "for Cat"]
 def lAdjIsoRAdjCat : DoubleIso (lAdj Cat.{v, u}) (rAdj Cat.{v, u}) := lAdjIsoRAdj _
 

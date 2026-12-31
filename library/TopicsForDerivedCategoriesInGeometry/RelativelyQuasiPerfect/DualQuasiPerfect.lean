@@ -17,21 +17,21 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locality.FlatDesc
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Adjoint
 
 /-!
-# GL26 Lemma 5.10 for the internal Hom of `D_qc`
+# The dual of a relatively quasi-perfect complex, for the internal Hom of `D_qc`
 
 For `f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)`
 `f`-quasi-perfect and pseudo-coherent, `𝐑𝓗om(E, f^×P)` is `f`-quasi-perfect for every
-`P ∈ Perf(X)`.
+`P ∈ Perf(X)` ([GL26, Lemma 5.10]).
 
 ## Main results
 
-* `isQuasiPerfect_qcHom_upperTimes`: **Lemma 5.10**
-  (`lem:Ballard_relative_perf_implies_dual_is_such`), from the form for `R𝓗om`,
-  `isQuasiPerfect_sheafHomObj_upperTimes_of_perf` (`DualRelativelyPerfect.lean`), by Lemma 2.11.
+* `isQuasiPerfect_qcHom_upperTimes`: the theorem.  The form for the derived sheaf Hom `R𝓗om` is
+  `isQuasiPerfect_sheafHomObj_upperTimes_of_perf` (`DualRelativelyPerfect.lean`); here `𝐑𝓗om` agrees
+  with `R𝓗om`, as `E` is pseudo-coherent and `f^×P` bounded below ([GL26, Lemma 2.11]).
 
 ## Implementation notes
 
-Non-vacuity: `DCAG.Examples.isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity`
+An example is `DCAG.Examples.isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity`
 (`f = 𝟙` on an affine space).
 
 ## References

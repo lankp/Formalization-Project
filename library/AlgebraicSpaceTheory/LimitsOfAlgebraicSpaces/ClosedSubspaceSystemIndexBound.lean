@@ -30,8 +30,8 @@ same limit.
   and `U` has fewer ideal sheaves than the cutoff of the site.
 * `AlgebraicGeometry.Space.exists_mk_lt_cutoff_isLimit_closedSubspaces`: let a closed immersion
   `f : X ⟶ Y` of algebraic spaces be the directed limit of an antitone family of closed subspaces of
-  `Y` of finite presentation, as in [Stacks Project, Tag 0A0U]. Then it is the limit of such a
-  family with an index set of fewer than `B.cutoff` elements.
+  `Y` of finite presentation (such a family exists by [Stacks Project, Tag 0A0U]). Then it is the
+  limit of such a family with an index set of fewer than `B.cutoff` elements.
 
 ## References
 
@@ -135,8 +135,8 @@ private theorem iInf_le_range_of_isLimit_closedSubspaceCone
   exact key ▸ (m.app T ⟨x, hx⟩).2
 
 /-- Let a closed immersion `f : X ⟶ Y` of algebraic spaces be the directed limit of an antitone
-family of closed subspaces of `Y` of finite presentation, as in [Stacks Project, Tag 0A0U]. Then it
-is the limit of such a family with an index set of fewer than `B.cutoff` elements. -/
+family of closed subspaces of `Y` of finite presentation. Then it is the limit of such a family with
+an index set of fewer than `B.cutoff` elements. -/
 theorem exists_mk_lt_cutoff_isLimit_closedSubspaces (Y : AlgebraicSpaces B S hS)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y.1) (hf : IsClosedImmersion B S hS f)
     {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] [Nonempty I]

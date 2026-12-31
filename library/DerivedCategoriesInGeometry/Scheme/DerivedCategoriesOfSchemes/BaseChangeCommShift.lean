@@ -38,7 +38,7 @@ v          v
 S' --g---> S
 ```
 
-the derived base change map `Lg^* Rf_* ⟶ Rf'_* L(g')^*` of [Stacks, Tag 08HY] commutes with the
+the derived base change map `Lg^* Rf_* ⟶ Rf'_* L(g')^*` ([Stacks, Tag 08HY]) commutes with the
 shifts of the four derived categories.  More generally, the mate of a natural transformation that
 commutes with shifts, for adjunctions that do, commutes with shifts.
 
@@ -119,7 +119,7 @@ theorem commShift_derivedPullbackSquare :
   dsimp only [derivedPullbackCompIsoLeft, Iso.trans_hom, eqToIso.hom]
   infer_instance
 
-/-- **The derived base change map of [Stacks, Tag 08HY] commutes with the shift.** -/
+/-- **The derived base change map `Lg^* Rf_* ⟶ Rf'_* L(g')^*` commutes with the shift.** -/
 instance commShift_derivedBaseChangeNatTrans :
     NatTrans.CommShift (derivedBaseChangeNatTrans g' f' f g sq) ℤ := by
   have := commShift_derivedPullbackSquare g' f' f g sq

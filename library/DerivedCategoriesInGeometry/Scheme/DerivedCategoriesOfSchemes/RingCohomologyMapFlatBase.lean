@@ -15,8 +15,8 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
 # Base change of a complex that is flat over the base
 
 Let `A' = A ⊗_R R'` and let `N` be a bounded above complex of `A`-modules with terms flat over `R`.
-Then the composite of the comparison map `N ⊗ᴸ_R R' ⟶ N ⊗ᴸ_A A'` of [Stacks, Tag 065Z] and `N ⊗ᴸ_A
-A' ⟶ N ⊗_A A'` is an isomorphism.
+Then the composite of the comparison map `N ⊗ᴸ_R R' ⟶ N ⊗ᴸ_A A'` ([Stacks, Tag 065Z]) and
+`N ⊗ᴸ_A A' ⟶ N ⊗_A A'` is an isomorphism.
 
 ## Main results
 

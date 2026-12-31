@@ -37,7 +37,8 @@ diagonal is not perfect.  The scheme `Y` can be regular: the plane cubic `y²z +
 * `DCAG.Examples.isRegularSpace_and_not_isSmoothHom_and_not_perf`: the plane cubic
   `y²z + x³ - tz³ = 0` (`ex:nonperfect_kernels_are_needed`).
 * `DCAG.Examples.isRegularSpace_and_not_isSmoothHom_and_not_perf_planeCubic`: the plane
-  cubic of [Stacks, Tag 0CD1].
+  cubic `y²z + x³ - tz³ = 0` is regular and not smooth, and has no perfect such kernels (a cubic of
+  this kind is in [Stacks, Tag 0CD1]).
 
 ## References
 

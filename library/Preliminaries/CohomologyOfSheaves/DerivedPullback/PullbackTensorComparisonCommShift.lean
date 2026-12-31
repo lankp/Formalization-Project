@@ -59,7 +59,8 @@ theorem eq_id_comp_comp_id {C : Type*} [Category C] {A B : C} (a : A ⟶ B) :
   simp
 
 attribute [local instance] kFlatQPair_isLocalization in
-/-- At a pair of K-flat objects the comparison of [Stacks, Tag 079U] is `modelsComparison`. -/
+/-- At a pair of K-flat complexes the comparison `Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` is
+`modelsComparison`. -/
 theorem derivedPullbackTensorIso_hom_app_kFlatQY (M₁ M₂ :
     (CochainComplex.KFlatBifunctor.kFlatObjects
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).FullSubcategory) :

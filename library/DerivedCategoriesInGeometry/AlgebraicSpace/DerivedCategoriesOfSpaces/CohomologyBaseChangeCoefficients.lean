@@ -59,6 +59,10 @@ and flat.
 * `AlgebraicGeometry.Space.isFlatOver_of_isZero`,
   `AlgebraicGeometry.Space.isFinitePresentation_of_isZero`:
   the zero terms of a module placed in degree zero satisfy the conditions.
+
+## References
+
+* [Stacks Project, Tag 0A1P](https://stacks.math.columbia.edu/tag/0A1P)
 -/
 
 @[expose] public section

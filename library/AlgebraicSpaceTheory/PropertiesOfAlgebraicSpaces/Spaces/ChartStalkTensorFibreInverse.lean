@@ -11,7 +11,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineSect
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestriction
 
 /-!
-# The inverse of the comparison map of Tag 05VP
+# The inverse of the comparison of stalks at a geometric point and on a chart
 
 Let $F$ be a quasi-coherent $𝒪_X$-module, let $V$ be a small étale neighbourhood of a geometric
 point $x̄$ with chart $U$ and point $u$, and let $W ∋ u$ be an affine open of $U$. This file

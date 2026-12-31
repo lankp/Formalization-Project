@@ -24,21 +24,16 @@ Z' --i'--> X'
 Z --i-----> X
 ```
 
-with `i` a closed immersion, and suppose `Z` and `X'` are Tor independent over `X`.  Stacks 0E23
-asserts that the canonical derived base change map `Lf^*(Ri_* K) ⟶ Ri'_*(Lg^* K)` of Stacks 08HY
-is an isomorphism of functors `D(𝒪_Z) ⟶ D(𝒪_{X'})`.
+with `i` a closed immersion, and suppose `Z` and `X'` are Tor independent over `X`.  Then the
+derived base change map `Lf^*(Ri_* K) ⟶ Ri'_*(Lg^* K)` is an isomorphism ([Stacks, Tag 0E23];
+`DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIso`).  Invertibility is tested on
+derived stalks.  At the points of `X'` outside `Z'` both sides vanish
+(`ClosedImmersionBaseChangeOffImage.lean`).  This file has two steps for the points of `Z'`:
 
-Invertibility in the derived category is detected on derived stalks, and
-`Scheme/DerivedCategoriesOfSchemes/BaseChangeFour/ClosedImmersionBaseChangeOffImage.lean`
-settles the points of `X'` outside `Z'`, where both sides vanish.  This file contributes the two
-remaining pieces that do not need a diagram chase:
-
-* the reduction of Stacks 0E23 to the points *on* `Z'`, both at a single complex and as an
-  isomorphism of functors;
-* the ring-level invertibility that Tor independence supplies there, namely Stacks 0661 read at
-  the four local rings of the square at a point of `Z'`.
-
-Where Stacks 0E23 itself is proved is recorded in the implementation notes below.
+* the base change map is an isomorphism if its derived stalks at the points of `Z'` are;
+* for the local rings `R = 𝒪_{X, i (g w)}`, `R' = 𝒪_{X', i' w}`, `A = 𝒪_{Z, g w}`, `A' = 𝒪_{Z', w}`
+  at a point `w` of `Z'`, the comparison `M ⊗ᴸ_R R' ⟶ M ⊗ᴸ_A A'` is an isomorphism ([Stacks, Tag
+  0661]).
 
 ## Main definitions
 
@@ -46,8 +41,9 @@ Where Stacks 0E23 itself is proved is recorded in the implementation notes below
   `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkFunctorCongr`: the stalk functor and
   the derived stalk functor transported along an equality of points, which is what relates the
   two presentations `i (g w)` and `f (i' w)` of one point of `X`.
-* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIsoOfOnImage`: Stacks 0E23
-  as an isomorphism of functors, from the on-image clause.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIsoOfOnImage`: the isomorphism
+  `Lf^* ∘ Ri_* ≅ Ri'_* ∘ Lg^*`, if the base change map is invertible on the derived stalks at the
+  points of `Z'`.
 
 ## Main results
 
@@ -63,52 +59,26 @@ Where Stacks 0E23 itself is proved is recorded in the implementation notes below
 * `DCAG.Cohomology.ClosedImmersionBaseChange.torIndependent_stalkMap_of_torIndependent`: Tor
   independence of `Z` and `X'` over `X` read at the local rings of a point of `Z'`, with the
   algebra structures the germ maps themselves induce.
-* `DCAG.Cohomology.ClosedImmersionBaseChange.isIso_derivedBaseChangeComparison_stalk`:
-  **Stacks 0661 at the local rings of the square.**  The canonical comparison from derived base
-  change over `𝒪_{X, i (g w)}` to derived base change over `𝒪_{Z, g w}` is invertible, for every
-  choice of models of the two total derived extension-of-scalars functors.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.isIso_derivedBaseChangeComparison_stalk`: **The
+  comparison of the local rings of the square.** The canonical comparison from derived base change
+  over `𝒪_{X, i (g w)}` to derived base change over `𝒪_{Z, g w}` is invertible, for every choice of
+  models of the two total derived extension-of-scalars functors.
 
 ## Implementation notes
 
-*Why the reduction is stated with the on-image clause as a hypothesis.*  The two halves of the
-stalkwise criterion are of completely different difficulty: off `Z'` both sides of the comparison
-are zero objects, while on `Z'` the comparison has to be identified with the ring-level one.
-Separating them lets the easy half be used, and makes the hard half a single named goal.
+The criterion `DCAG.Cohomology.StalkwiseIso.isIso_iff_forall_derivedStalk_isIso` is stated over the
+`RingCat`-valued stalk of the sheaf of rings, Tor independence over the local ring `𝒪_{X',x'}`;
+`AlgebraicGeometry.isIso_derivedStalkFunctor_map_iff` compares the two.
 
-*Which spelling of the derived stalk appears where.*  The stalkwise criterion
-`DCAG.Cohomology.StalkwiseIso.isIso_iff_forall_derivedStalk_isIso` is stated over the
-`RingCat`-valued stalk of the sheaf of rings, while everything about Tor independence is stated
-over the local ring `𝒪_{X',x'}`.  `AlgebraicGeometry.isIso_derivedStalkFunctor_map_iff` crosses
-between them.  It has to be used through `Iff.mp` rather than `rw`: `X'.ringCatSheaf` and
-`structureSheafRing X'.toSheafedSpace` are definitionally equal and not
-syntactically equal, so a syntactic rewrite does not fire where unification at default
-transparency succeeds.
+The points `f (i' w)` and `i (g w)` of `X` are equal, but not by definition, and their local rings
+are two objects.  The statements are written at `i (g w)`, as is
+`DCAG.Cohomology.StalkPushout.isPushout_stalkMap_toAlgebra_of_isPullback`, and the germ map of `f`
+is composed with a `TopCat.Presheaf.stalkCongr`.  `stalkCongr_hom_eq_eqToHom` compares it with the
+`eqToHom` of
+`AlgebraicGeometry.BaseChangeTorAmplitude.ringTorIndependent_of_schemeTorIndependent_stalks`, and
+`derivedStalkFunctorCongr` transports the derived stalk functor to `f (i' w)`.
 
-*The two presentations of the point of `X`.*  The square commutes only up to a propositional
-equality, so the point `f (i' w)` of `X` and the point `i (g w)` are equal without being the same
-term, and the two local rings `𝒪_{X, f (i' w)}` and `𝒪_{X, i (g w)}` are two objects.  Everything
-below is written at `i (g w)`, which is the presentation
-`DCAG.Cohomology.StalkPushout.isPushout_stalkMap_toAlgebra_of_isPullback` and
-`AlgebraicGeometry.BaseChangeTorAmplitude.ringTorIndependent_of_schemeTorIndependent_stalks` use;
-the germ map of `f` then carries a `TopCat.Presheaf.stalkCongr`.  `derivedStalkFunctorCongr` is
-the comparison needed in the other direction, for `AlgebraicGeometry.derivedPullbackStalkIso`,
-which is stated at `f (i' w)`.
-
-*Why `isIso_derivedBaseChangeComparison_stalk` takes the derived functors as parameters.*  Stacks
-0661 is stated for an arbitrary pair of models of the two total left derived functors, and so is
-this.  That is not generality for its own sake: the geometric chain presents derived extension of
-scalars at the stalks through `AlgebraicGeometry.derivedPullbackStalkIso`, whose model is
-`CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars`, and a consumer discharges
-the two `Functor.IsLeftDerivedFunctor` hypotheses from that structure's own field.  Taking them as
-hypotheses also keeps the two instances out of instance search, which does not find a structure
-field.
-
-*The two algebra transports.*  The Tor independence of the stalks is available with the germ map
-of `f` written `eqToHom ... ≫ f.stalkMap (i' w)` and the pushout of the stalks with it written
-`(stalkCongr ...).hom ≫ f.stalkMap (i' w)`; the two spellings give two `Algebra` instances and
-hence two statements.  `stalkCongr_hom_eq_eqToHom` identifies them, and
-`torIndependent_stalkMap_of_torIndependent` moves the Tor statement to the pushout's spelling, so
-that one set of instances serves Stacks 0661.
+`isIso_derivedBaseChangeComparison_stalk` holds for any two models of derived extension of scalars.
 
 ## References
 
@@ -135,8 +105,9 @@ universe u
 attribute [local instance] HasDerivedCategory.standard
 
 /-- `CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars` carries the left-derived
-universal property in a structure field, and a structure field is not found by instance search;
-this re-seats it where the hypotheses of Stacks 0661 can pick it up. -/
+universal property in a structure field, and a structure field is not found by instance search; this
+re-seats it where the hypotheses of
+`RingTheory.TorIndependence.isIso_derivedBaseChangeComparison_of_torIndependent` find it. -/
 local instance isLeftDerivedFunctor_totalDerivedExtensionScalars {R A : Type u}
     [CommRing R] [CommRing A] (φ : R →+* A) :
     (totalDerivedExtensionScalars.{u, u, u} φ).functor.IsLeftDerivedFunctor
@@ -195,9 +166,8 @@ derived categories: every functor in it is exact, so the underived comparison is
 `DCAG.Cohomology.PerfectComplexTriangles.mapDerivedCategoryIsoOfNatIso`, with
 `DCAG.Cohomology.PerfectComplexTriangles.mapDerivedCategoryCompIso` splitting the composite.
 
-This is the comparison Stacks 0E23 needs between `AlgebraicGeometry.derivedPullbackStalkIso`,
-which is stated at the point `f (i' w)`, and the computation of the derived stalk of `Ri_*`,
-which is stated at the point `i (g w)`. -/
+This compares `AlgebraicGeometry.derivedPullbackStalkIso`, which is stated at the point `f (i' w)`,
+and the computation of the derived stalk of `Ri_*`, which is stated at the point `i (g w)`. -/
 def derivedStalkFunctorCongr {a b : Y} (h : a = b) :
     AlgebraicGeometry.derivedStalkFunctor b ⋙
         (ModuleCat.restrictScalars.{u, u, u}
@@ -233,15 +203,14 @@ theorem modulesStalkFunctorCongr_unfold {a : Y} (h : a = a) :
 
 end Congr
 
-/-! ### The reduction of Stacks 0E23 to the closed subscheme -/
+/-! ### The reduction to the closed subscheme -/
 
 section Square
 
 variable {Z' X' Z X : Scheme.{u}} {i' : Z' ⟶ X'} {g : Z' ⟶ Z} {f : X' ⟶ X} {i : Z ⟶ X}
 
-/-- **The square commutes as a square of ringed spaces.**  This is the commutativity hypothesis
-in the spelling `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap` asks for, with the
-scheme-theoretic square of Stacks 0E23 matched to the square of Stacks 08HY by `g' := g`,
+/-- **The square commutes as a square of ringed spaces.** This is the commutativity hypothesis in
+the spelling `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap` asks for, with `g' := g`,
 `f' := i'`, `f := i` and `g := f`. -/
 theorem comp_toShHom_of_isPullback (sq : IsPullback i' g f i) :
     g.toLRSHom.toShHom ≫ i.toLRSHom.toShHom =
@@ -276,9 +245,9 @@ theorem isIso_derivedBaseChangeMap_of_onImage (sq : IsPullback i' g f i)
     exact hon w
   · exact isIso_derivedStalk_derivedBaseChangeMap sq K x' hx'
 
-/-- **Stacks 0E23 at the level of functors, reduced to the closed subscheme.**  The canonical
-morphism of functors `Ri_* ⋙ Lf^* ⟶ Lg^* ⋙ Ri'_*` of Stacks 08HY is an isomorphism as soon as
-its derived stalk is invertible at every point of the form `i' w` and at every complex.
+/-- **Base change along a closed immersion for functors, reduced to the closed subscheme.** The
+canonical morphism of functors `Ri_* ⋙ Lf^* ⟶ Lg^* ⋙ Ri'_*` is an isomorphism as soon as its derived
+stalk is invertible at every point of the form `i' w` and at every complex.
 
 This is `isIso_derivedBaseChangeMap_of_onImage` at every object, together with
 `CategoryTheory.NatIso.isIso_of_isIso_app`. -/
@@ -299,9 +268,10 @@ theorem isIso_derivedBaseChangeSquare_of_onImage (sq : IsPullback i' g f i)
     fun K => isIso_derivedBaseChangeMap_of_onImage sq K fun w => hon w K
   exact NatIso.isIso_of_isIso_app _
 
-/-- **Stacks 0E23 as an isomorphism of functors, reduced to the closed subscheme.**  From the
-on-image clause, `Ri'_* ∘ Lg^*` and `Lf^* ∘ Ri_*` are isomorphic as functors
-`D(𝒪_Z) ⟶ D(𝒪_{X'})`, by the canonical morphism of Stacks 08HY. -/
+/-- **Base change along a closed immersion as an isomorphism of functors, reduced to the closed
+subscheme.** If the derived base change map has invertible derived stalk at every point `i' w`, then
+`Ri'_* ∘ Lg^*` and `Lf^* ∘ Ri_*` are isomorphic as functors `D(𝒪_Z) ⟶ D(𝒪_{X'})`, by the canonical
+morphism. -/
 def derivedBaseChangeSquareIsoOfOnImage (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i]
     (hon : ∀ (w : Z')
@@ -321,7 +291,7 @@ def derivedBaseChangeSquareIsoOfOnImage (sq : IsPullback i' g f i)
     i'.toLRSHom.toShHom i.toLRSHom.toShHom f.toLRSHom.toShHom
     (comp_toShHom_of_isPullback sq))
 
-/-! ### Stacks 0661 at the local rings of the square -/
+/-! ### The comparison of the local rings of the square -/
 
 /-- **The square of germ maps of local rings.**  At a point `w` of `Z'` the four germ maps of the
 square form a commutative square of rings, the two presentations `i (g w)` and `f (i' w)` of the
@@ -359,24 +329,23 @@ theorem torIndependent_stalkMap_of_torIndependent
   exact AlgebraicGeometry.BaseChangeTorAmplitude.ringTorIndependent_of_schemeTorIndependent_stalks
     htor (g w) (i' w) hpt
 
-/-- **Stacks 0661 at the local rings of a cartesian square with `i` a closed immersion.**  Let `w`
-be a point of `Z'`.  If `Z` and `X'` are Tor independent over `X`, then the canonical comparison
+/-- **The comparison of the local rings of a cartesian square with `i` a closed immersion.**  Let
+`w` be a point of `Z'`.  If `Z` and `X'` are Tor independent over `X`, then the canonical comparison
 
 `K ⊗ᴸ_{𝒪_{X, i (g w)}} 𝒪_{X', i' w} ⟶ K ⊗ᴸ_{𝒪_{Z, g w}} 𝒪_{Z', w}`
 
-of Stacks 065Z is an isomorphism of functors on the unbounded derived category of
+([Stacks, Tag 065Z]) is an isomorphism of functors on the unbounded derived category of
 `𝒪_{Z, g w}`-modules, for every choice of models of the two total derived extension-of-scalars
 functors.
 
-The two hypotheses of Stacks 0661 are supplied geometrically:
-`DCAG.Cohomology.StalkPushout.isPushout_stalkMap_toAlgebra_of_isPullback` says the four local
-rings form a pushout square — this is where the closed immersion and cartesianness are used — and
-`torIndependent_stalkMap_of_torIndependent` transports the Tor independence of the schemes to the
-local rings.  The two scalar towers are the commutativity of the square of germ maps.
+It is an isomorphism for a pushout square of rings with Tor independent `A` and `R'` ([Stacks, Tag
+0661]): `DCAG.Cohomology.StalkPushout.isPushout_stalkMap_toAlgebra_of_isPullback` says the four
+local rings form a pushout square — this is where the closed immersion and cartesianness are used —
+and `torIndependent_stalkMap_of_torIndependent` transports the Tor independence of the schemes to
+the local rings.  The two scalar towers are the commutativity of the square of germ maps.
 
-This is the ring-level input of Stacks 0E23 on the image of `i'`.  It is not Stacks 0E23: what it
-does not say is that the derived stalk of the derived base change map of Stacks 08HY *is* this
-comparison. -/
+That the derived stalk of the derived base change map at `i' w` is this comparison is
+`DerivedStalkBaseChangeEq`. -/
 theorem isIso_derivedBaseChangeComparison_stalk (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (htor : AlgebraicGeometry.TorIndependent i f)
     (w : Z') (hpt : i (g w) = f (i' w))

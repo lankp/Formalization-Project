@@ -318,7 +318,7 @@ theorem pec_iff_exists_tStructure
   refine inPreferredClass_iff.2 ⟨G, tG, hGc, hGg, htG, ?_⟩
   simpa only [tStructureEquivalent_iff, e] using h
 
-/-! ### Lemma A.8 -/
+/-! ### The preferred class along an elementary distinguished square -/
 
 section LemmaA8
 
@@ -370,9 +370,10 @@ theorem tStructureEquivalent_of_isElementaryDistinguishedSquare
   exact tStructureEquivalent_iff.2 ⟨n, hn, fun M hM ↦ (key M).2 (h₁ _ ((he M (-n)).2 hM)),
     fun M hM ↦ (he M n).1 (h₂ _ ((key M).1 hM))⟩
 
-/-- In the situation of GL26 **Lemma A.8** (`lem:etale_nbhd_preferred_class`): if `Y` satisfies
-P.E.C. and `W ⊆ |X| ∖ |U|` is closed with quasi-compact complement, then the standard `t`-structure
-on `D_{qc,W}(X)` is in the preferred equivalence class. -/
+/-- Let `(U ⊆ X, f : Y ⟶ X)` be an elementary distinguished square with `X` and `Y` quasi-compact
+quasi-separated.  If `Y` satisfies P.E.C. and `W ⊆ |X| ∖ |U|` is closed with quasi-compact
+complement, then the standard `t`-structure on `D_{qc,W}(X)` is in the preferred equivalence class.
+This is a step of [GL26, Lemma A.8 (`lem:etale_nbhd_preferred_class`)]. -/
 theorem inPreferredClass_of_isElementaryDistinguishedSquare
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
     (hXqc : IsQuasiCompactSpace B S hS X.1)
@@ -499,7 +500,7 @@ theorem pec_of_isElementaryDistinguishedSquare
     (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) X.2
       hXqs hUqc j.hom
   obtain ⟨hWT, hWTc⟩ := isClosed_and_isCompact_compl_inter_compl_range j hj hUqc hW hWc
-  -- Lemma A.6 for `Z ∩ W` and P.E.C. for `Y`, then the recollement of Lemma A.4
+  -- the equivalence `Lf^*` for `Z ∩ W` and P.E.C. for `Y`, then the recollement with supports
   exact stdInPreferredClass_of_inPreferredClass_inter_compl_range (U := edsOpen B S hS hsq) hUqc
     hUqs hXqc hXqs j hj hjqc W hW hWc hWT hU
     (inPreferredClass_of_isElementaryDistinguishedSquare hsq hXqc hXqs hVqc hVqs _ hWT hWTc

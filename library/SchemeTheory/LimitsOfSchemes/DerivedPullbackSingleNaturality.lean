@@ -12,47 +12,20 @@ public import SchemeTheory.LimitsOfSchemes.TopDegreeTensorNaturality
 /-!
 # The comparison `H^d(Lf^*(M[-d])) ⟶ f^* M` is natural in `M`
 
-`DCAG.AlgebraicGeometry.TopDegreeBaseChange.homologyDerivedPullbackSingleMap` is the canonical
-map `H^d(Lf^*(M[-d])) ⟶ f^* M` of a morphism of ringed spaces `f`, and
-`...isIso_homologyDerivedPullbackSingleMap` shows it is invertible.  Both are stated for one
-module `M` at a time, which is all the step of [Stacks, Tag 0EX3] they were written for needs.
-This file adds what a *naturality* argument needs: the comparison is a morphism of functors of
-`M`.
+For a morphism of ringed spaces `f` and a module `M`,
+`DCAG.AlgebraicGeometry.TopDegreeBaseChange.homologyDerivedPullbackSingleMap` is the canonical map
+`H^d(Lf^*(M[-d])) ⟶ f^* M`, which is an isomorphism. It is a morphism of functors of `M`: it is a
+composite of four maps, each the component at `M` of a natural transformation.
 
-The distinction is not idle.  An isomorphism `f^* ℱ ≅ ℱ` for each coherent `ℱ`, one module at a
-time, cannot tell the absolute Frobenius of a scheme over a finite field from the identity — over
-`Spec 𝔽_4` the Frobenius twist of a module is always abstractly isomorphic to the module.  The
-naturality of such a family does tell them apart, and the family that arises from a Fourier-Mukai
-functor isomorphic to the identity is manufactured by composing `H^d` of this comparison with
-isomorphisms of functors; so the comparison's naturality is exactly what has to be supplied for
-the family to be natural.  That is the use made of this file in the proof of
-[Stacks, Tag 0G0E].
+## Main definitions
+
+* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.homologyDerivedPullbackSingleNatIso`: the natural
+  isomorphism.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.homologyDerivedPullbackSingleMap_naturality` —
-  the comparison `H^d(Lf^*(M[-d])) ⟶ f^* M` is natural in `M`.
-
-## Implementation notes
-
-*Why the formal core is stated separately.*  `derivedToOrdinaryPullbackSingle` is a composite of
-four factors, each the component at `M` of a natural transformation:
-
-`Lf^*(α_M)`, `(Lf^*)^{comp}_{M[-d]}`, `Qh(μ_M)`, `β^{-1}_{f^* M}`,
-
-for `α` the identification of `DerivedCategory.singleFunctor` with
-`HomotopyCategory.singleFunctor ⋙ Qh`, `(Lf^*)^{comp}` the derived-pullback comparison
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison`, `μ` the
-commutation `Functor.mapHomotopyCategorySingleFunctor` of degreewise pullback with the
-homotopy-category single functor, and `β` the identification `α` at `X`.  So the naturality is a
-formal consequence of theirs, and `app_comp_naturality` is that consequence with the four
-transformations arbitrary.
-
-*The degree-`d` statement.*  Passing to `H^d` needs only that
-`DCAG.AlgebraicGeometry.TopDegreeBaseChange.homologySingleIso` is the component of a natural
-isomorphism, which is `...homologySingleIso_hom`: it is
-`DerivedCategory.singleFunctorCompHomologyFunctorIso` at `M`.  Nothing else about `H^d` is used,
-and in particular the composite stays under a single `H^d` throughout.
+* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.homologyDerivedPullbackSingleMap_naturality`: the
+  comparison `H^d(Lf^*(M[-d])) ⟶ f^* M` is natural in `M`.
 
 ## References
 

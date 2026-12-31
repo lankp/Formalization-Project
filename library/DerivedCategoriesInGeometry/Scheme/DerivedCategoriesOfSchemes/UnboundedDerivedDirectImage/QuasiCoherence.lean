@@ -86,7 +86,7 @@ instance derivedPushforwardModules_isTriangulated :
 /-- **The derived direct image of a quasi-coherent module in degree zero has quasi-coherent
 cohomology.** On a bounded below object the unbounded derived direct image agrees with the bounded
 below one, and the cohomology of that is the higher direct image, which is quasi-coherent by
-[Stacks, Tag 01XJ]. -/
+`DCAG.AlgebraicGeometry.HigherDirectImageQcoh.isQuasicoherent_higherDirectImage`. -/
 theorem isQuasicoherent_homology_derivedPushforward_single_zero (M : X.Modules)
     (hM : M.IsQuasicoherent) (i : ℤ) :
     ((DerivedCategory.homologyFunctor S.Modules i).obj

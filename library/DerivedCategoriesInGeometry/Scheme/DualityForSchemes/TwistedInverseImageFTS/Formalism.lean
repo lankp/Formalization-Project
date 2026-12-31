@@ -16,11 +16,11 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekAf
 /-!
 # The upper shriek formalism of a choice of compactifications
 
-The structure `DCAG.Duality.UpperShriek` consists of a functor `f^!` for every separated
-finite-type morphism `f` with Noetherian target, comparisons `k^! ≅ f^! ∘ g^!` for `k = g ∘ f`
-([Stacks, Tag 0ATX]), a unit `(𝟙_X)^! ≅ 𝟭`, and the associativity and unit laws of
-[Stacks, Tag 0ATY]. A choice of a compactification for every such morphism, which exists by
-[Stacks, Tag 0F41], defines one on `D⁺_QCoh`.
+The structure `DCAG.Duality.UpperShriek` consists of a functor `f^!` for every separated finite-type
+morphism `f` with Noetherian target, comparisons `k^! ≅ f^! ∘ g^!` for `k = g ∘ f`
+([Stacks, Tag 0ATX]), a unit `(𝟙_X)^! ≅ 𝟭`, and the associativity and unit laws
+([Stacks, Tag 0ATY]). A choice of a compactification for every such morphism, which exists by
+Nagata's theorem ([Stacks, Tag 0F41]), defines one on `D⁺_QCoh`.
 
 ## Main definitions
 
@@ -30,7 +30,7 @@ finite-type morphism `f` with Noetherian target, comparisons `k^! ≅ f^! ∘ g^
 * `DCAG.Duality.UpperShriek.ofCompactifications`: the upper shriek formalism on `D⁺_QCoh` attached
   to a compactification of every shriekable morphism.
 * `DCAG.Duality.UpperShriek.shriekOfIsoOfIsOpenImmersion`: for an open immersion `j`, `j^!` is
-  restriction on `D⁺_QCoh` at any compactification [Stacks, Tag 0AU0].
+  restriction on `D⁺_QCoh` at any compactification ([Stacks, Tag 0AU0]).
 
 ## References
 
@@ -79,7 +79,7 @@ abbrev shriekOf {X Y : Scheme.{u}} (f : X ⟶ Y) (hf : IsShriekable f) :
   upperShriekPlus (ftsHomOf f hf.separatedFiniteType (isSeparatedFiniteType_id Y)
     (Category.comp_id f)) (c f hf)
 
-/-- The comparison `k^! ≅ f^! ∘ g^!` of [Stacks, Tag 0ATX] for `e : f ≫ g = k`, at the
+/-- The comparison `k^! ≅ f^! ∘ g^!` ([Stacks, Tag 0ATX]) for `e : f ≫ g = k`, at the
 compactifications `c f`, `c g`, `c k`, over the target of `g`. -/
 def factorIsoOf {W X Y : Scheme.{u}} {f : W ⟶ X} {g : X ⟶ Y} {k : W ⟶ Y} (e : f ≫ g = k)
     (hf : IsShriekable f) (hg : IsShriekable g) (hk : IsShriekable k) :
@@ -112,8 +112,8 @@ theorem factorIsoOf_assoc {W X Y Z : Scheme.{u}} {f : W ⟶ X} {g : X ⟶ Y} {h 
     (c ((f ≫ g) ≫ h) hk) K
 
 /-- **For a proper shriekable `f`, `f^!` is the right adjoint `a` of `Rf_*`** on `D⁺_QCoh`
-([Stacks, Tag 0AA0] and the definition of [Stacks, Tag 0A9Y]): `f^!` at `c f` is `f^!` at the
-identity compactification, which is `a`. -/
+([Stacks, Tag 0A9Y]). As `f^!` does not depend on the compactification, `f^!` at `c f` is `f^!` at
+the identity compactification, which is `a`. -/
 def shriekOfIsoOfIsProper {X Y : Scheme.{u}} (f : X ⟶ Y) (hf : IsShriekable f) [IsProper f] :
     haveI := hf.target_noetherian
     haveI := hf.source_noetherian
@@ -189,7 +189,8 @@ def ofCompactifications :
   factorIso_comp_id hf h K := factorIsoOf_comp_id c hf h K
 
 /-- For a shriekable open immersion `j`, `j^!` is restriction on `D⁺_QCoh`, at the compactification
-`c j` ([Stacks, Tag 0AU0] together with [Stacks, Tag 0AA0]). -/
+`c j` ([Stacks, Tag 0AU0]). This is clear for the compactification `X ⟶ Y ⟶ Y`, and `j^!` does not
+depend on the compactification. -/
 def shriekOfIsoOfIsOpenImmersion {X Y : Scheme.{u}} (j : X ⟶ Y) (hj : IsShriekable j)
     [IsOpenImmersion j] :
     shriekOf c j hj ⋙ ObjectProperty.ι _ ≅

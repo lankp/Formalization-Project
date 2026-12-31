@@ -289,8 +289,8 @@ theorem hasNoSectionsSupportedIn_pushforwardModules
     (supportedSectionsSubmodule_ι_eq_zero B S hS V _ hempty G)
 
 /-- Let `T` be a closed set of points of an algebraic space `X`, let `j : V ⟶ X` be a morphism of
-algebraic spaces with `|j|⁻¹T = ∅` and let `G` be an `𝒪_V`-module. Then the direct image `j_*G` of
-Stacks 03LU has no nonzero local section supported on `T`. -/
+algebraic spaces with `|j|⁻¹T = ∅` and let `G` be an `𝒪_V`-module. Then the direct image `j_*G` has
+no nonzero local section supported on `T`. -/
 theorem hasNoSectionsSupportedIn_modulePushforward
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {V X : AlgebraicSpaces B S hS} (j : V ⟶ X)

@@ -91,7 +91,7 @@ theorem zmodThree_ratFuncX_not_cube (b : RatFunc (ZMod 3)) : b ^ 3 ≠ RatFunc.X
 
 /-! ### The equation of the plane curve -/
 
-/-- The homogeneous polynomial `F = T₁²T₀ - T₂³ + aT₀³` of [Stacks, Tag 0CD1]. -/
+/-- The homogeneous polynomial `F = T₁²T₀ - T₂³ + aT₀³` ([Stacks, Tag 0CD1]). -/
 def planeCubic (k : Type u) [CommRing k] (a : k) : MvPolynomial (Fin 3) k :=
   MvPolynomial.X 1 ^ 2 * MvPolynomial.X 0 - MvPolynomial.X 2 ^ 3 +
     MvPolynomial.C a * MvPolynomial.X 0 ^ 3

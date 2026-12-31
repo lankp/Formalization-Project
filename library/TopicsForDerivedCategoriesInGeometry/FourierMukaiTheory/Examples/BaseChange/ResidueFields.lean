@@ -25,12 +25,14 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.P
 /-!
 # Perfect complexes tested on residue fields: a Noetherian base
 
-The hypotheses of [GL26, Lemma 6.5] hold for a Noetherian base scheme and the zero object.
+On a Noetherian scheme `X`, an object of `D^b_coh(X)` is perfect if and only if its tensor products
+with the residue fields at the closed points are in `D^b_coh(X)` ([GL26, Lemma 6.5]).  The
+hypotheses hold for a Noetherian base scheme and the zero object.
 
 ## Main results
 
-* `DCAG.Examples.perf_iff_forall_dbCoh_tensorObj_push_residueRep_nonVacuity`: non-vacuity
-  of Lemma 6.5.
+* `DCAG.Examples.perf_iff_forall_dbCoh_tensorObj_push_residueRep_nonVacuity`: non-vacuity of
+  `perf_iff_forall_dbCoh_tensorObj_push_residueRep`.
 
 ## References
 

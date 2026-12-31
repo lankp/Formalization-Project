@@ -11,12 +11,12 @@ public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SiteConventionRelocal
 /-!
 # The convention on limits in the site, under restriction and base change
 
-[Stacks Project, Tag 07SD] assumes that every ring considered has its spectrum in the big fppf site.
-For an inverse system `D` of algebraic spaces with affine transition morphisms this is
-`AlgebraicGeometry.Space.SiteContainsBaseChangeLimits`: the limits of the base changes of the stages
-to an affine scheme over a stage lie in the site. If `D` satisfies the convention, then so do its
-restriction to the stages beyond a given one, and the system of the `D_k ×_Y T` for `D` over `Y` and
-a morphism `T ⟶ Y`.
+Let `D` be an inverse system of algebraic spaces with affine transition morphisms. The *site
+convention* `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits` says that the limits of the base
+changes of the stages to an affine scheme over a stage lie in the big fppf site; it takes the place
+of the assumption that the site contains the spectra of all rings considered ([Stacks Project, Tag
+07SD]). If `D` satisfies the convention, then so do its restriction to the stages beyond a given
+one, and the system of the `D_k ×_Y T` for `D` over `Y` and a morphism `T ⟶ Y`.
 
 ## Main definitions
 

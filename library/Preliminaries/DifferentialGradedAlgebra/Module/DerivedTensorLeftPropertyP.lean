@@ -102,16 +102,16 @@ theorem isIso_derivedTensorFunctorCounit_of_inverts (N : Bimodule A B)
     (derivedTensorFunctorCounit N) h
 
 /-- If tensoring with `N` carries quasi-isomorphisms of differential graded `A`-modules to
-quasi-isomorphisms, then `M ⊗_A^𝐋 N` is computed by `M ⊗_A N`: the comparison of Tag 09LS is an
-isomorphism of functors. -/
+quasi-isomorphisms, then `M ⊗_A^𝐋 N` is computed by `M ⊗_A N`: the comparison
+`derivedTensorFunctorCounit N` is an isomorphism of functors. -/
 theorem isIso_derivedTensorFunctorCounit_of_preservesQuasiIso (N : Bimodule A B)
     (h : TensorPreservesQuasiIso N) :
     IsIso (derivedTensorFunctorCounit N) :=
   isIso_derivedTensorFunctorCounit_of_inverts N
     (tensorFunctorToDerivedCategory_isInvertedBy_of_preservesQuasiIso N h)
 
-/-- The isomorphism `- ⊗_A^𝐋 N ≅ - ⊗_A N` of functors `D(A, d) ⥤ D(B, d)` given by the
-comparison of Tag 09LS, when tensoring with `N` preserves quasi-isomorphisms. -/
+/-- The isomorphism `- ⊗_A^𝐋 N ≅ - ⊗_A N` of functors on `K(A, d)` with values in `D(B, d)` given by
+`derivedTensorFunctorCounit N`, when tensoring with `N` preserves quasi-isomorphisms. -/
 def derivedTensorIsoOfPreservesQuasiIso (N : Bimodule A B) (h : TensorPreservesQuasiIso N) :
     (quasiIsomorphisms A).Q ⋙ derivedTensorFunctor N ≅ tensorFunctorToDerivedCategory N :=
   haveI := isIso_derivedTensorFunctorCounit_of_preservesQuasiIso N h

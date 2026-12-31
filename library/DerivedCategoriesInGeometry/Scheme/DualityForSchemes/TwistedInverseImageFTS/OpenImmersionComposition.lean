@@ -18,8 +18,8 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInvers
 # The upper shriek functors of open immersions compose like derived pullbacks
 
 For an open immersion `j`, the functor `j^!` at any compactification is `Lj^*` on `D⁺_QCoh`
-([Stacks, Tag 0AU0]). Under these identifications the isomorphisms `k^! ≅ j^! ∘ i^!` of
-[Stacks, Tag 0ATX] for `k = j ≫ i` are the isomorphisms `Lk^* ≅ Lj^* ∘ Li^*`.
+([Stacks, Tag 0AU0]). Under these identifications the composition isomorphisms `k^! ≅ j^! ∘ i^!`
+([Stacks, Tag 0ATX]) for `k = j ≫ i` are the isomorphisms `Lk^* ≅ Lj^* ∘ Li^*`.
 
 ## Main results
 
@@ -61,9 +61,10 @@ variable {S : Scheme.{u}} [CompactSpace S] [QuasiSeparatedSpace S] [IsNoetherian
   (f : X ⟶ Y) (c : CompactificationOf (Over.mk f.left))
 
 /-- **The base change map of the square `X ⊆ X̄` over itself is the identity**, against the units
-`a_𝟙 ≅ 𝟭`: at `ā(K)` for `K` bounded below, the map of [Stacks, Tag 0A9L] for the square formed
-by the open immersion of a compactification and two identities, followed by the unit of `X`, is
-the restriction of the unit of `X̄`. This is `α_𝟙 = 𝟙` ([Stacks, Tag 0AA0]) unfolded. -/
+`a_𝟙 ≅ 𝟭`: at `ā(K)` for `K` bounded below, the restriction map ([Stacks, Tag 0A9L]) for the square
+formed by the open immersion of a compactification and two identities, followed by the unit of `X`,
+is the restriction of the unit of `X̄`. In other words, the isomorphism `α_g` between the upper
+shriek functors of two compactifications is the identity for `g = 𝟙`. -/
 theorem openBaseChange_id_app_comp (K : quasiCoherentDerivedCategoryPlusOfModel Y.left) :
     (openBaseChange c.immersion (𝟙 X.left) (𝟙 c.space) c.immersion
         (IsPullback.id_vert c.immersion)).app
@@ -264,7 +265,8 @@ private lemma shriek_comp_chase {C C' : Type*} [Category C] [Category C'] (Lh : 
   simp only [Category.assoc, Category.comp_id, Functor.map_comp]
   rw [reassoc_of% G12, reassoc_of% G3, ← Lh.map_comp_assoc, G4, Lh.map_id, Category.id_comp]
 
-/-- The isomorphisms of [Stacks, Tag 0AA0] in the two directions compose to the identity. -/
+/-- The canonical isomorphisms `f^!_{c₁} ≅ f^!_{c₂}` and `f^!_{c₂} ≅ f^!_{c₁}` between the upper
+shriek functors of two compactifications compose to the identity. -/
 private theorem upperShriekPlusIso_hom_app_comp_symm {S : Scheme.{u}}
     [QuasiSeparatedSpace S] [IsNoetherian S] {X Y : FTS S} (f : X ⟶ Y)
     (c₁ c₂ : CompactificationOf (Over.mk f.left))
@@ -307,7 +309,7 @@ namespace UpperShriek
 variable (c : ∀ {X Y : Scheme.{u}} (f : X ⟶ Y), IsShriekable f → CompactificationOf (Over.mk f))
 
 /-- **For a shriekable open immersion `j`, `j^!` is the derived pullback `Lj^*`** on `D⁺_QCoh`, at
-the compactification `c j` ([Stacks, Tag 0AU0] together with [Stacks, Tag 0AA0]). -/
+the compactification `c j` ([Stacks, Tag 0AU0]). -/
 def shriekOfIsoPullbackOfIsOpenImmersion {X Y : Scheme.{u}} (j : X ⟶ Y) (hj : IsShriekable j)
     [IsOpenImmersion j] :
     shriekOf c j hj ⋙ ObjectProperty.ι _ ≅ ObjectProperty.ι _ ⋙ quasiCoherentDerivedPullback' j :=

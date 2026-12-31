@@ -34,39 +34,22 @@ module universe.
 * `DCAG.DerivedTensor.RingedSite.preservesColimitsOfShape_discrete_tensorComplex_obj`:
   `Tot(K ⊗_𝒪 -)` on cochain complexes preserves `I`-indexed direct sums.
 * `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.comparisonLeftFac`: for a K-flat complex
-  `K`, the comparison `Q(K) ⊗^𝐋_𝒪 Q(-) ≅ Q(Tot(K ⊗_𝒪 -))` of [Stacks, Tag 06YU] read as an
-  isomorphism of functors on cochain complexes.
+  `K`, the comparison `Q(K) ⊗^𝐋_𝒪 Q(-) ≅ Q(Tot(K ⊗_𝒪 -))` as an isomorphism of functors on
+  cochain complexes.
 * `DCAG.DerivedTensor.RingedSite.preservesColimitsOfShape_discrete_derivedTensorProductFunctor`:
   **`A ⊗^𝐋_𝒪 -` preserves `I`-indexed direct sums**, for an arbitrary `A` in `D(Mod(𝒪))`.
 
 ## Implementation notes
 
-The argument is the one the module case uses in
-`StacksFrontier/Homology/Tor/DerivedTensorDirectSum.lean`: move the direct sum to the level of
-complexes, where the statement is degreewise.
+The proof has three steps. First, `Tot(K ⊗_𝒪 -)` preserves direct sums of complexes, because `K^p
+⊗_𝒪 -` is a left adjoint and a term of a total complex is a coproduct.
 
-Three steps. First, `Tot(K ⊗_𝒪 -)` preserves direct sums of complexes: the double complex
-`(p, q) ↦ K^p ⊗_𝒪 (-)^q` does because `K^p ⊗_𝒪 -` does, tensoring with a fixed sheaf of modules
-being a left adjoint (`Mod(𝒪)` is monoidal closed), and the total complex of a double complex
-does because in each total degree it is a coproduct of bidegree evaluations; these are
-`CochainComplex.KFlatBifunctor.preservesColimitsOfShape_mapBifunctorObj` and
-`preservesColimitsOfShape_totalFunctor`.
+Second, for `K` K-flat, `Q ⋙ (Q(K) ⊗^𝐋_𝒪 -) ≅ Tot(K ⊗_𝒪 -) ⋙ Q`. Since `Q` preserves direct sums and
+is essentially surjective, `Q(K) ⊗^𝐋_𝒪 -` preserves them as well
+(`CategoryTheory.Limits.preservesColimitsOfShape_discrete_of_essSurj_comp`).
 
-Second, the K-flat comparison of [Stacks, Tag 06YU] — the field `comparisonLeft` of
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`, whose left-hand K-flatness hypothesis is
-the only one — is natural in the right-hand complex, so it assembles into an isomorphism of
-functors `Q ⋙ (Q(K) ⊗^𝐋_𝒪 -) ≅ Tot(K ⊗_𝒪 -) ⋙ Q`. Since `Q` preserves direct sums
-([Stacks, Tag 07D9]) and is essentially surjective,
-`CategoryTheory.Limits.preservesColimitsOfShape_discrete_of_essSurj_comp` transfers the property
-from the right-hand side
-to `Q(K) ⊗^𝐋_𝒪 -`.
-
-Third, an arbitrary object of `D(Mod(𝒪))` is isomorphic to `Q(K)` for a K-flat `K`, by the
-existence of K-flat resolutions (`DCAG.DerivedTensor.RingedSite.exists_kFlat_quasiIso`), and
-the property only depends on the isomorphism class.
-
-Nothing restricts the index type beyond the module universe, which is the universe in which
-`D(Mod(𝒪))` has direct sums at all.
+Third, an arbitrary object of `D(Mod(𝒪))` is isomorphic to `Q(K)` for a K-flat `K`
+(`DCAG.DerivedTensor.RingedSite.exists_kFlat_quasiIso`).
 
 ## References
 
@@ -108,11 +91,10 @@ theorem preservesColimitsOfShape_discrete_sheafTensor_obj (I : Type u) (M : Modu
       ((DCAG.SheafOfModules.Tensor.sheafTensor R).obj M) :=
   ⟨fun {_} => inferInstance⟩
 
-/-- `Tot(K ⊗_𝒪 -)`, the functor on cochain complexes of `𝒪`-modules obtained from the total
-tensor complex of [Stacks, Tag 06YM] by fixing the left factor, *is*
-`CochainComplex.KFlatBifunctor.totFunctor` at the tensor product of sheaves of modules: both
-send `L` to the total complex of `(p, q) ↦ K^p ⊗_𝒪 L^q` and a map `g` to the total map it
-induces. -/
+/-- The functor `Tot(K ⊗_𝒪 -)` on cochain complexes of `𝒪`-modules is
+`CochainComplex.KFlatBifunctor.totFunctor` for the tensor product of sheaves of modules, on
+morphisms: both send `g` to the map that it induces on the total complexes of
+`(p, q) ↦ K^p ⊗_𝒪 L^q`. -/
 theorem tensorComplexObj_map (K : CochainComplex (Modules R) ℤ)
     {L L' : CochainComplex (Modules R) ℤ} (g : L ⟶ L') :
     ((DCAG.SheafOfModules.Tensor.tensorComplex R).obj K).map g =
@@ -161,9 +143,8 @@ namespace DerivedTensorProduct
 
 variable (T : DerivedTensorProduct R)
 
-/-- **The K-flat comparison of [Stacks, Tag 06YU] as an isomorphism of functors.**  For a K-flat
-complex `K` of `𝒪`-modules, the comparison `Q(K) ⊗^𝐋_𝒪 Q(L) ≅ Q(Tot(K ⊗_𝒪 L))` is natural in
-`L`, by the field `comparisonLeft_naturality` at the identity of `K`. -/
+/-- **The K-flat comparison as an isomorphism of functors.**  For a K-flat complex `K` of
+`𝒪`-modules, the comparison `Q(K) ⊗^𝐋_𝒪 Q(L) ≅ Q(Tot(K ⊗_𝒪 L))` is natural in `L`. -/
 def comparisonLeftFac (K : CochainComplex (Modules R) ℤ)
     (hK : DCAG.SheafOfModules.KFlat R K) :
     DerivedCategory.Q ⋙ T.tensor.obj (DerivedCategory.Q.obj K) ≅

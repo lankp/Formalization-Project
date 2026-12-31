@@ -11,37 +11,32 @@ public import Preliminaries.Tags.Attribute
 public import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.TorIndependent
 
 /-!
-# GL26 Lemma 12.7: the faces of the cube over a point are tor-independent squares
+# The faces of the cube over a point are tor-independent squares
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §12.2
-(`sec:loci__weak_approx`), over algebraic spaces.
-
-**Lemma 12.7** (`lem:residue_cube_tor_independent`): let `S` be a Noetherian algebraic space,
-`f_i : Y_i ⟶ S` proper morphisms, and for `p ∈ |S|` let `t_p : Spec κ(p) ⟶ S` be the canonical
-morphism.  If `f₁` and `f₂` are flat, then each face of the cube of `t_p` is a tor-independent
-square.  The same holds for the cube obtained by base change along any representative
-`Spec(k) ⟶ S` of `p`.
+Let `S` be a Noetherian algebraic space, `f_i : Y_i ⟶ S` proper morphisms, and for `p ∈ |S|` let
+`t_p : Spec κ(p) ⟶ S` be the canonical morphism.  The *cube* of `t_p` has the fibre square
+`Y₁ ×_S Y₂` as one face and its base change along `t_p` as the opposite one.  If `f₁` and `f₂` are
+flat, then each of its faces is a tor-independent square ([GL26, Lemma 12.7]).  The same holds for
+the cube obtained by base change along any representative `Spec(k) ⟶ S` of `p`.
 
 ## Main results
 
-* `isTorIndependentSquare_residueCube`: Lemma 12.7 as printed, for `t_p` and for every
+* `isTorIndependentSquare_residueCube`: the statement for `t_p` and for every
   representative of `p`.
 * `isTorIndependentSquare_representativeCube`: the same for any representative, without `S`
   Noetherian and `f_i` proper.
 
 ## Implementation notes
 
-This is a special case of Lemma 6.10 (`lem:fm_cube_locally_finite_tor_dimension`,
-`BaseChange.isTorIndependentSquare_cube_faces_of_isFlatHom`). The residue field morphism exists
-because quasi-separated (here: Noetherian) algebraic spaces are decent (AxiomMath's
-`isDecentSpace_of_isAbsolutelyQuasiSeparated`, Stacks 03JX, condition (4) of 03JV).
-
-The proof uses `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`, as for Lemma 6.10.
+The cube along any morphism `T ⟶ S` has tor-independent faces if `f₁` and `f₂` are flat
+(`BaseChange.isTorIndependentSquare_cube_faces_of_isFlatHom`): a square is tor-independent if one of
+its two sides is flat.  The residue field morphism exists because quasi-separated (here: Noetherian)
+algebraic spaces are decent (`isDecentSpace_of_isAbsolutelyQuasiSeparated`).
 
 ## References
 
 * [GL26] Lemma 12.7.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 03JX, 0EMV.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 03JX.
 
 ## Tags
 
@@ -86,8 +81,7 @@ theorem mono_fieldMorphism_residueRepresentative
 space, `f_i : Y_i ⟶ S'` proper morphisms of algebraic spaces and `p ∈ |S'|`, with residue field
 morphism `t_p : Spec κ(p) ⟶ S'` (`residueRepresentative`).  If `f₁` and `f₂` are flat, then each
 face of the cube obtained by base change along `t_p` is a tor-independent square; the same holds
-for the cube obtained by base change along any representative `Spec k ⟶ S'` of `p`.  A special
-case of Lemma 6.10.
+for the cube obtained by base change along any representative `Spec k ⟶ S'` of `p`.
 
 Source statement: If $f_1$ and $f_2$ are flat, then each face of the cube above is a tor-independent
 square. The same holds for the cube obtained by base change along any representative

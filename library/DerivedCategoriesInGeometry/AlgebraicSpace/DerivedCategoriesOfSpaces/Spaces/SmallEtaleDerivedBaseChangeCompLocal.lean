@@ -14,14 +14,14 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedBaseChangeComp
 
 /-!
-# Étale locality of the base change map of Stacks 0DKH on both bases
+# Étale locality of the derived base change map on both bases
 
-The composite `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` of Stacks 0DKH
-(`AlgebraicGeometry.Space.smallEtaleDerivedBaseChangeComp`) is invertible as soon as it is
-invertible for every square of affine étale charts: for an affine étale chart `W` of `Y'`, an
-affine étale chart `V` of `Y` and a morphism `q : W ⟶ V` over `g`, the square formed by
-`X'_W = W ×_{Y'} X'` and `X_V = V ×_Y X` over `q`, with `K` restricted to `X_V`, `K'` restricted
-to `X'_W` and the restriction of `φ`.
+The composite `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'`
+(`AlgebraicGeometry.Space.smallEtaleDerivedBaseChangeComp`, [Stacks, Tag 0DKH]) is invertible as
+soon as it is invertible for every square of affine étale charts: for an affine étale chart `W` of
+`Y'`, an affine étale chart `V` of `Y` and a morphism `q : W ⟶ V` over `g`, the square formed by
+`X'_W = W ×_{Y'} X'` and `X_V = V ×_Y X` over `q`, with `K` restricted to `X_V`, `K'` restricted to
+`X'_W` and the restriction of `φ`.
 
 ## Main definitions
 
@@ -261,9 +261,9 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_chart_of_affineCharts (sq : IsPull
   exact ⟨_, chartSpaceMapOver_comp_chartToSpace B S hS g q hq, _,
     chartBaseChangeSquareMap_inclusion B S hS f g f' g' sq.w W V q hq, _, hrect⟩
 
-/-- **Reduction of Stacks 0DKH to squares of affine étale charts.**  For a cartesian square, the
-composite `Lg^*Rf_*K ⟶ Rf'_*K'` attached to `φ : L(g')^*K ⟶ K'` is invertible as soon as, for
-every affine étale chart `W` of `Y'`, affine étale chart `V` of `Y` and `q : W ⟶ V` over `g`, the
+/-- **Reduction of base change to squares of affine étale charts.** For a cartesian square, the
+composite `Lg^*Rf_*K ⟶ Rf'_*K'` attached to `φ : L(g')^*K ⟶ K'` is invertible as soon as, for every
+affine étale chart `W` of `Y'`, affine étale chart `V` of `Y` and `q : W ⟶ V` over `g`, the
 composite for the square of charts `X'_W ⟶ X_V` over `q` is invertible at the restriction
 `L(ι_V)^*K` of `K`, the restriction `L(ι_W)^*K'` of `K'` and the restriction of `φ`. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_affineCharts (sq : IsPullback g' f' f g)

@@ -21,10 +21,16 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Tensor
 public import TriangulatedCategories.Basic
 
 /-!
-# GL26 Proposition 10.11 (2): descent from the closed fibres
+# Descent of Fourier–Mukai equivalences from the closed fibres
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §10,
-**Proposition 10.11** (`prop:descent`), case `prop:descent2_closed`.
+If the integral transforms of the fibres at the closed points of the base are fully faithful
+(equivalences) on `D^b_coh`, so is that over the base: Guisado Villalgordo–Lank, *Relative
+Fourier–Mukai theory for algebraic spaces* (GL26), §10, **Proposition 10.11** (`prop:descent`), case
+`prop:descent2_closed`.
+
+The *cube setup* of the docstrings below (`BaseChange.IsFMCubeSetup`, Setup 2.20): `t : T ⟶ S'` is a
+morphism of Noetherian algebraic spaces, `f_i : Y_i ⟶ S'` are proper and flat, and
+`t' : Y₁ ×_{S'} Y₂ ×_{S'} T ⟶ Y₁ ×_{S'} Y₂` is the base change of `t`.
 
 ## Main results
 
@@ -38,14 +44,10 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Implementation notes
 
-The proofs use [GL26, Proposition 3.12, (3) ⇒ (1)] (`Perfectness.perf_of_tensorPointBounded`);
-Lemma 9.2 (`BaseChange.isIso_relativeDualBaseChange`); Corollary 9.4
-(`BaseChange.dbCoh_obj_of_adjunction_transformOver`: `Φ_{K'}` maps `D^b_coh(Y₂)` into
-`D^b_coh(Y₁)`, used for `cone(η_P)`, as in GL26); Proposition 6.2
-(`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 2.9
-(`DCAG.AlgebraicSpace.supp_eq_derivedFibreSupport`) and the finite-type
-representatives of closed points
-(`DCAG.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt`).
+The unit `η_A : A ⟶ Φ_{K'}Φ_K A` at `A ∈ D^b_coh(Y₁)` is a morphism of `D^b_coh(Y₁)`, as the right
+adjoint `Φ_{K'}` preserves `D^b_coh` (`BaseChange.dbCoh_obj_of_adjunction_transformOver`).  Its
+pullbacks to the closed fibres are the units there up to isomorphism, and these are invertible, so
+`η_A` is (`isIso_of_isIso_pull_closedPt`); the same holds for the counit.
 
 ## References
 
@@ -145,7 +147,7 @@ theorem isIso_of_isIso_pull_closedPt_dqc (hS' : IsNoetherianSpace S') (hf : IsPr
 
 end ClosedFibres
 
-/-! ### Proposition 10.11 (2) -/
+/-! ### Full faithfulness and equivalence on the closed fibres -/
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -154,13 +156,13 @@ section Proof
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-/-- **Lemma 10.9 for the fibre at a representative** (`lem:equivalences_induced`): in Setup 2.20
+/-- **Lemma 10.9 for the fibre at a representative** (`lem:equivalences_induced`): in the cube setup
 with `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, and
-`x : Spec k ⟶ S'` a representative, the fibre kernel `L(x')^*K` satisfies the hypotheses of
-Lemma 10.9 over `Spec k`: it is pseudo-coherent (Stacks 08H4) and relatively perfect over both
-factors (`isRelPerfOver*_baseChangeKernel`, `x` being quasi-affine by Stacks 09TF,
-`AlgebraicSpace.Representative.isQuasiAffineHom_hom`).  Only `D_qc` and pseudo-coherence are used on
-the fibre (no boundedness of `L(x')^*K`). -/
+`x : Spec k ⟶ S'` a representative, the transform `Φ_{L(x')^*K}` is fully faithful (resp. an
+equivalence) on `D_qc` if and only if it is so on `D^b_coh`, and if and only if on `Perf`.  The
+fibre kernel is pseudo-coherent and relatively perfect over both
+factors (`isRelPerfOverFst_baseChangeKernel`, `isRelPerfOverSnd_baseChangeKernel`, `x` being
+quasi-affine by `AlgebraicSpace.Representative.isQuasiAffineHom_hom`). -/
 theorem ffOrEquivOn_dqc_dbCoh_perf_representative_tfae (hS' : IsNoetherianSpace S') (hf₁ :
     IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
@@ -195,7 +197,7 @@ theorem ffOrEquivOn_dqc_dbCoh_perf_representative_tfae (hS' : IsNoetherianSpace 
 /-- **`eq:ff_descent1`, `eq:ff_descent2` at a representative** `x : Spec k ⟶ S'` (GL26, proof of
 Proposition 10.11 (2)): the restriction of the unit `η` of `Φ_K ⊣ Φ_{K'}` to the fibre is invertible
 if `Φ_{L(x')^*K}` is fully faithful on `D^b_coh`, and that of the counit `ε` if it is an
-equivalence, by Lemma 10.9 over `Spec k`. -/
+equivalence: it is then so on `D_qc` (`ffOrEquivOn_dqc_dbCoh_perf_representative_tfae`). -/
 theorem isIso_pull_map_unit_and_counit_representative (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (K : (Dqc (pullback f₁ f₂)).FullSubcategory)
@@ -263,15 +265,11 @@ theorem fullyFaithfulOn_and_isEquivalenceOn_dbCoh_of_forall_closedFibre (hS' : I
     fun x hx hxft ↦ (hfib x).2 (H x hx hxft) B
   exact (asIso (adj.counit.app B)).symm
 
-/-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`).  In Setup 2.20 with
+/-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`).  In the cube setup with
 `S'` Noetherian and `f_i` proper flat, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and
 relatively perfect over each `Y_i`.  If `Φ_{L(t')^*K}` is fully faithful (`equiv = false`), resp. an
 equivalence (`equiv = true`), on `D^b_coh` for every finite-type representative `t : Spec k ⟶ S'` of
-a closed point of `|S'|`, then so is `Φ_K`.  (The base `T = Spec k` is Noetherian, as Setup 2.20
-requires.) From theorems of AxiomMath, Proposition 3.12 (3) ⇒ (1), Proposition 6.2
-(`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 9.2
-(`BaseChange.isIso_relativeDualBaseChange`) and Corollary 9.4
-(`BaseChange.dbCoh_obj_of_adjunction_transformOver`).
+a closed point of `|S'|`, then so is `Φ_K`.
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
 $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  If

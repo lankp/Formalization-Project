@@ -105,8 +105,9 @@ theorem exists_forall_idealPowSubmodule_eq_bot (hX : IsNoetherianSpace X)
     exact hj.elim (fun h ↦ L.isZero_of_isStrictlyGE a j h) fun h ↦ L.isZero_of_isStrictlyLE b j h
 
 /-- On a Noetherian algebraic space, an object of `Dᵇ_coh(X)` supported on the closed subspace `Z`
-is represented by a bounded complex of coherent modules supported on `Z`.  By [Lan26g, Lemma 4.7] it
-is represented by a bounded complex of coherent modules, which
+is represented by a bounded complex of coherent modules supported on `Z`.  The bounded derived
+category of the coherent modules is equivalent to `Dᵇ_coh(X)` (`isEquivalence_cohDerivedBounded`,
+[Lan26g, Lemma 4.7]), so the object is represented by a bounded complex of coherent modules, which
 `CochainComplex.exists_quasiIso_forall_prop_X` replaces by one with terms supported on `Z`. -/
 theorem exists_complex_cohSupported (hX : IsNoetherianSpace X) (Z : ClosedSubspaces B S hS X.1)
     {C : D B S hS X}
@@ -247,10 +248,12 @@ $C_n\in D^b_{\operatorname{coh}}(Z_n)$ such that $C\cong\mathbf{R}(i_n)_{\ast}C_
 $D^b_{\operatorname{coh}}(X)$.
 
 AxiomMath's `Space.nthOrderNeighbourhood` of order `n` is cut out by `Iⁿ⁺¹`, so `n ≥ 0` here is the
-printed `n ≥ 1`.  The proof uses AxiomMath's Stacks 07UK and 07UL (powers of an ideal and the
-Artin-Rees lemma, in `DCAG.AlgebraicSpace.exists_mono_cokernel_cohSupported`), Stacks 08AM
-(coherent modules annihilated by the ideal of a closed subspace) and Stacks 0A4K (exactness of the
-direct image along a finite morphism). -/
+printed `n ≥ 1`.  The idea: `C` is quasi-isomorphic to a bounded complex of coherent modules
+supported on `|Z|`, since by the Artin–Rees lemma a coherent submodule of `M` supported on `|Z|`
+still embeds in a quotient `M / N` that is supported on `|Z|`
+(`DCAG.AlgebraicSpace.exists_mono_cokernel_cohSupported`).  One power of `I` annihilates all terms
+of this complex, so they are direct images from `Zₙ` ([Stacks, Tag 08AM]), and the direct image
+along a finite morphism is exact ([Stacks, Tag 0A4K]). -/
 @[paper Lan26k "lem:rouquier_thickening_spaces"]
 theorem exists_iso_push_nthOrderNeighbourhood (hX : IsNoetherianSpace X)
     {Z : AlgebraicSpaces B S hS} (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)

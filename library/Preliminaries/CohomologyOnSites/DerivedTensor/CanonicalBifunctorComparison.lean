@@ -13,13 +13,11 @@ public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalDerivedTensorCom
 /-!
 # The two canonical derived tensor bifunctors of a ringed site agree
 
-Let `(C, O)` be a ringed site. The derived tensor product of Stacks 06YU is packaged twice in
-this development: as `DCAG.SheafOfModules.DerivedTensorProduct`, indexed by the ringed site,
-and as `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`, indexed by the structure sheaf
-alone. The two carry the same sixteen fields, but the structure-sheaf one hands its consumers
-the construction `derivedTensorProductConstruction` and the site one the construction
-`derivedTensorProductOfExact`, each opaque to the kernel (`irreducible_def`), so their
-bifunctors are distinct terms. This file identifies them.
+Let `(C, O)` be a ringed site. The derived tensor product `- ⊗^L_O -` on `D(Mod(O))` has two forms:
+`DCAG.SheafOfModules.DerivedTensorProduct`, for a ringed site as one object, and
+`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`, for a structure sheaf. Each has a canonical
+instance. Both are computed by the total tensor product of K-flat complexes, so their bifunctors are
+isomorphic.
 
 ## Main definitions
 
@@ -31,17 +29,10 @@ bifunctors are distinct terms. This file identifies them.
 ## Implementation notes
 
 The isomorphism factors through `CochainComplex.KFlatBifunctor.derivedBifunctor`, which
-`DCAG.SheafOfModules.DerivedMonoidal.derivedBifunctorTensorIso` compares with the bifunctor of
-an *arbitrary* structure-sheaf-indexed derived tensor product, using only its K-flat comparison
-and the naturality of that comparison. Those two fields are shared verbatim by the
-site-indexed structure, so
-`DCAG.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct` is a field-by-field
-reading and the comparison is applied twice, with no new descent.
-
-No declaration here carries a Stacks tag. Both sides are the derived tensor product of Stacks
-06YU, which is proved and tagged at
-`DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct`; what this file adds is
-bookkeeping internal to the development, not an assertion of the source.
+`DCAG.SheafOfModules.DerivedMonoidal.derivedBifunctorTensorIso` compares with the bifunctor of any
+derived tensor product of the second form.
+`DCAG.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct` turns the first form
+into the second.
 
 ## References
 

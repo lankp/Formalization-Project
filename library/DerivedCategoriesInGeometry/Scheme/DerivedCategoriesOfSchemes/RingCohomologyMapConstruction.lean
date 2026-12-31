@@ -14,23 +14,21 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Ring
 # Construction of the base change map on cohomology
 
 For a commutative square of commutative rings `R → A`, `R → R'`, `A → A'`, `R' → A'`, an object `K`
-of `D(A)`, an object `K'` of `D(A')` and a morphism `φ : K ⊗ᴸ_A A' ⟶ K'`, the base change map of
-[Stacks, Tag 0DJ7]
+of `D(A)`, an object `K'` of `D(A')` and a morphism `φ : K ⊗ᴸ_A A' ⟶ K'`, the base change map
 
 `A' ⊗_{A ⊗_R R'} H^n(K ⊗ᴸ_R R') ⟶ H^n(K')`
 
-is constructed without a choice: the module structure over `A ⊗_R R'` comes from the commuting
-actions of `A` and `R'`, and the map is adjoint to the comparison map
-`H^n(K ⊗ᴸ_R R') ⟶ H^n(K')` of [Stacks, Tag 065Z].  The derived categories are those of the standard
-model.
+is constructed without a choice ([Stacks, Tag 0DJ7]): the module structure over `A ⊗_R R'` comes
+from the commuting actions of `A` and `R'`, and the map is adjoint to the map
+`H^n(K ⊗ᴸ_R R') ⟶ H^n(K')` that the comparison map `K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` ([Stacks, Tag 065Z]) and
+`φ` induce. The derived categories are those of the standard model.
 
 ## Main definitions
 
 * `RingTheory.TorIndependence.baseChangeCohomologyModule`: the `A ⊗_R R'`-module structure.
 * `RingTheory.TorIndependence.baseChangeCohomologyCat`: the `A ⊗_R R'`-module `H^n(K ⊗ᴸ_R R')`.
 * `RingTheory.TorIndependence.baseChangeTensorRingMap`: the ring map `A ⊗_R R' → A'`.
-* `RingTheory.TorIndependence.squareDerivedComparison`: the comparison map of
-  [Stacks, Tag 065Z].
+* `RingTheory.TorIndependence.squareDerivedComparison`: the comparison map `K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'`.
 * `RingTheory.TorIndependence.ringBaseChangeCohomologyMap`: the base change map.
 
 ## Main results
@@ -135,8 +133,8 @@ theorem baseChangeSquare :
     (algebraMap A A').comp (algebraMap R A) = (algebraMap R' A').comp (algebraMap R R') :=
   (IsScalarTower.algebraMap_eq R A A').symm.trans (IsScalarTower.algebraMap_eq R R' A')
 
-/-- **The comparison map of [Stacks, Tag 065Z]** for a commutative square of commutative rings:
-`K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` in `D(R')`, natural in `K` in `D(A)`. -/
+/-- **The comparison map** `K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` in `D(R')` for a commutative square of
+commutative rings, natural in `K` in `D(A)` ([Stacks, Tag 065Z]). -/
 def squareDerivedComparison :
     (ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategory ⋙
         (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
@@ -160,8 +158,8 @@ def squareDerivedComparison :
     (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
       (algebraMap A A')).isLeftDerived).2.1
 
-/-- The `R'`-linear map `H^n(K ⊗ᴸ_R R') ⟶ H^n(K')` given by the comparison map of
-[Stacks, Tag 065Z] followed by `φ`. -/
+/-- The `R'`-linear map `H^n(K ⊗ᴸ_R R') ⟶ H^n(K')` given by the comparison map
+`K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` followed by `φ`. -/
 def cohomologyComparisonMap
     (K : DerivedCategory (ModuleCat.{u} A)) (K' : DerivedCategory (ModuleCat.{u} A'))
     (φ : (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}

@@ -31,8 +31,8 @@ space is locally Noetherian.
 
 ## Implementation notes
 
-AxiomMath's `AlgebraicGeometry.Space.IsCohenMacaulayAt` (Stacks, Tag 0E0V) is a property of a
-morphism at a point of its source, and not of an algebraic space.
+`AlgebraicGeometry.Scheme.Hom.IsCohenMacaulayAt` is another notion: a property of a morphism of
+schemes at a point of its source.
 
 ## References
 

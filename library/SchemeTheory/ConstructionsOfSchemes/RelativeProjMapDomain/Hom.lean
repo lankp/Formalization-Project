@@ -15,7 +15,8 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 A homomorphism `ψ : A ⟶ B` of quasi-coherent graded `𝒪_S`-algebras is a morphism of modules in each
 degree, compatible with the products and the units. It induces homomorphisms of the graded rings of
-sections, compatible with restriction. This is the setting of [Stacks, Tag 07ZG].
+sections, compatible with restriction. It is the datum from which the morphism of relative `Proj`s
+is constructed ([Stacks, Tag 07ZG]).
 
 ## Main definitions
 

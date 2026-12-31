@@ -83,8 +83,9 @@ theorem derivedTensorBraiding_naturality_left {A A' : DerivedCategory (Structure
   let := derivedSymmetricStructure Rc
   exact BraidedCategory.braiding_naturality_left f B
 
-/-- The biduality morphism `L ⟶ R𝓗om(R𝓗om(L, K), K)` of a ringed space, [Stacks, Tag 0A89]:
-the transpose under [Stacks, Tag 08DI] of evaluation after the commutativity constraint. -/
+/-- The biduality morphism `L ⟶ R𝓗om(R𝓗om(L, K), K)` of a ringed space ([Stacks, Tag 0A89]): the
+transpose under the adjunction of `⊗^L` and `R𝓗om` of evaluation after the commutativity constraint.
+-/
 def derivedBiduality (K L : DerivedCategory (StructureSheafModules Rc)) :
     L ⟶ ((derivedSheafHom Rc).obj (op (((derivedSheafHom Rc).obj (op L)).obj K))).obj K :=
   (derivedSheafHomTensorEquiv Rc L (((derivedSheafHom Rc).obj (op L)).obj K) K).symm

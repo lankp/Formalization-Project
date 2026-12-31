@@ -27,12 +27,16 @@ functor.  Then `Φ(E) ⊗ᴸ Φ(K) ≅ Φ(E ⊗ᴸ_A K)`, naturally in `E` and `
 ## Main results
 
 * `AlgebraicGeometry.Space.isKFlat_of_geometricStalks`: on any algebraic space, a complex of
-  `𝒪`-modules whose stalk complex at every geometric point is K-flat is K-flat (Stacks 0DEN (2)
-  at the geometric points).
+  `𝒪`-modules whose stalk complex at every geometric point is K-flat is K-flat ([Stacks, Tag 0DEN],
+  part (2)).
 * `AlgebraicGeometry.Space.isKFlat_representedAffineToposAssociated`: the associated complex of a
   K-flat complex of `A`-modules is K-flat.
 * `AlgebraicGeometry.Space.representedAffineDerivedTensorBifunctorIso`: the isomorphism of
   bifunctors `Φ(-) ⊗ᴸ Φ(-) ≅ Φ(- ⊗ᴸ_A -)`.
+
+## References
+
+* [Stacks Project, Tag 0DEN](https://stacks.math.columbia.edu/tag/0DEN)
 -/
 
 @[expose] public noncomputable section
@@ -367,8 +371,9 @@ def representedAffineDerivedTensorComparison₁ :
         (representedAffineToposDerivedFactorsQ B S hS U))).app
       (smallEtaleDerivedTensor B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩))
 
-/-- The K-flat comparison of Stacks 06YU on `yoneda.obj U`, at associated complexes of K-flat
-complexes, which are K-flat. -/
+/-- On `yoneda.obj U`, the derived tensor product of the complexes associated to K-flat complexes is
+computed by their total tensor product, since the associated complexes are K-flat ([Stacks, Tag
+06YU]). -/
 def representedAffineDerivedTensorComparison₂ :
     (((Functor.whiskeringLeft₂ _).obj
           (representedAffineKFlatAssociated B S hS U ⋙ DerivedCategory.Q)).obj

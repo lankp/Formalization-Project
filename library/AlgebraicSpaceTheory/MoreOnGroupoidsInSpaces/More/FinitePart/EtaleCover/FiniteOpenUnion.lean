@@ -36,14 +36,13 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Finite
 # Finite open unions as étale charts of the finite part
 
 Auxiliary results for the étale chart of the finite part `(X/Y)_fin` of a separated, locally
-quasi-finite morphism (Stacks 04QG), assembled in
-`StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.More.FinitePart.EtaleCover`: the base change of
-the finite part (Stacks 04QF), open subspaces finite over a representable base as sections of the
+quasi-finite morphism,
+`AlgebraicGeometry.Space.exists_surjective_etale_chart_finiteOpenSubspacePresheaf`: the base change
+of the finite part, open subspaces finite over a representable base as sections of the
 finite part, open immersions out of coproducts of opens, étale neighbourhoods of points inside
 the big fppf site, cardinality bounds that cut the index set of the chart down to the site's
-cardinal bound, sections of the finite part over a coproduct in the site (Stacks 04PE), and the
-étale morphism to the finite part given by a finite union of opens finite over the base
-(Stacks 04QE).
+cardinal bound, sections of the finite part over a coproduct in the site, and the étale morphism to
+the finite part given by a finite union of opens finite over the base.
 -/
 
 @[expose] public section
@@ -57,8 +56,8 @@ namespace AlgebraicGeometry.FinitePartChart
 attribute [local instance] DCAG.Morphisms.isFinite_isZariskiLocalAtTarget
   DCAG.Morphisms.isFinite_respectsIso
 
-/-- The comparison morphism of finite parts attached to a cartesian square of algebraic spaces
-exhibits the square of finite parts as cartesian, which is Stacks 04QF in existential form. -/
+/-- For a cartesian square `X' = X ×_Y Y'` of algebraic spaces there is a morphism
+`(X'/Y')_fin ⟶ (X/Y)_fin` that makes the square of finite parts over `Y' ⟶ Y` cartesian. -/
 theorem exists_isPullback_finitePart
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X' X Y' Y : AlgebraicSpaces B S hS}

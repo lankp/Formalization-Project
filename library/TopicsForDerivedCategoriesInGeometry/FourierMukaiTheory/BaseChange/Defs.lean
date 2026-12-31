@@ -11,9 +11,9 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 /-!
 # Tor-independent squares and the faces of the base-change cube
 
-The vocabulary on base change of the results of [GL26] stated in `preprints/`: tor-independent
+Tor-independent
 squares of algebraic spaces, and the six faces of the cube obtained from a fibre product by base
-change.  It holds definitions only; their API is in
+change ([GL26, Setup 2.20]).  The file holds definitions only; their API is in
 `library/TopicsForDerivedCategoriesInGeometry/BaseChange/BoundedCoherent/TorIndependent.lean` and
 `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/Locus/ResidueCube.lean`,
 which import this file.

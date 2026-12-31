@@ -124,9 +124,7 @@ noncomputable def dualizingModuleEquiv
     (commonSubalgebra_fromG_comp_val F G) hfin
   exact eF.symm.trans eG
 
--- The comparison is characterized by `dualizingModuleEquiv_tmul`, `dualizingModuleEquiv_refl`
--- and `dualizingModuleEquiv_trans`; consumers should use those rather than its construction,
--- which unification cannot unfold at a reasonable cost.
+-- Unification cannot unfold the construction at a reasonable cost.
 attribute [irreducible] dualizingModuleEquiv
 
 end DCAG.Discriminant

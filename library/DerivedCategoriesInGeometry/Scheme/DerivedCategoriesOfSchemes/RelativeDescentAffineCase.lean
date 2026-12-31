@@ -23,12 +23,16 @@ public import SchemeTheory.Schemes.Modules.TildeExactness
 /-!
 # Descent of derived morphisms over an affine open of the fixed stage
 
-Consider the relative descent situation of [Stacks, Tag 0DI6].  Let `W₀` be an affine open of `S₀`
-and `V₀` an affine open of `X₀` contained in the preimage of `W₀`.  The parts `Vᵢ` and `V` of `Xᵢ`
-and `X` over `V₀` are the spectra of `Rᵢ ⊗_{R₀} A₀` and `R ⊗_{R₀} A₀`, with `R₀ = Γ(W₀)`,
-`Rᵢ = Γ(gᵢ⁻¹(W₀))`, `R = colim Rᵢ` and `A₀ = Γ(V₀)`.  If the morphism sets of the derived categories
-of `Vᵢ` and `V` are identified with those of these rings, [Stacks, Tag 0DHX] gives
-`colim Hom(K|_{Vᵢ}, L|_{Vᵢ}) = Hom(K|_V, L|_V)`.
+Consider a relative descent situation (`AlgebraicGeometry.RelativeDescentSituation`, [Stacks, Tag
+0DI6]): a limit `S = lim Sᵢ` of quasi-compact and quasi-separated schemes with affine transition
+morphisms, a flat morphism `X₀ ⟶ S₀` of finite presentation over one stage, and its base changes
+`Xᵢ` and `X` to `Sᵢ` and `S`.  Let `W₀` be an affine open of `S₀` and `V₀` an affine open of `X₀`
+contained in the preimage of `W₀`.  The parts `Vᵢ` and `V` of `Xᵢ` and `X` over `V₀` are the spectra
+of `Rᵢ ⊗_{R₀} A₀` and `R ⊗_{R₀} A₀`, with `R₀ = Γ(W₀)`, `Rᵢ = Γ(gᵢ⁻¹(W₀))`, `R = colim Rᵢ` and
+`A₀ = Γ(V₀)`.  If the morphism sets of the derived categories of `Vᵢ` and `V` are identified with
+those of these rings, the descent of morphisms in the derived categories of rings ([Stacks, Tag
+0DHX]) gives `colim Hom(K|_{Vᵢ}, L|_{Vᵢ}) = Hom(K|_V, L|_V)`, for `K` given by a pseudo-coherent
+object of `D(A₀)` and `L` by one of finite Tor dimension over `R₀`.
 
 ## Main definitions
 

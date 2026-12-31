@@ -19,17 +19,18 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
 # The cohomology of the model complex
 
 The model complex of a square of rings computes the derived base change `M ⊗^L_R R'`: its
-cohomology, as a module over `A ⊗_R R'`, is the cohomology of `M ⊗^L_R R'` with the module
-structure of [Stacks, Tag 0DJ7], and the model map induces on cohomology the comparison of
-[Stacks, Tag 065Z] followed by the given map.
+cohomology, as a module over `A ⊗_R R'`, is the cohomology of `M ⊗^L_R R'` with the actions of `A`
+on `M` and of `R'` on the second factor ([Stacks, Tag 0DJ7]), and the model map induces on
+cohomology the comparison map `M ⊗^L_R R' ⟶ M ⊗^L_A A'` ([Stacks, Tag 065Z]) followed by the given
+map.
 
 ## Main results
 
-* `RingTheory.TorIndependence.modelHomologyIso`: its naturality.
-* `RingTheory.TorIndependence.modelHomologyLinearEquiv`: the cohomology of the model complex is
-  that of the derived base change, over `A ⊗_R R₀`.
-* `RingTheory.TorIndependence.modelHomology_comparison`: the cohomology comparison of
-  [Stacks, Tag 065Z] is the cohomology of the model map.
+* `RingTheory.TorIndependence.modelHomologyIso`: the cohomology of the model complex is that of the
+  derived base change, over `R₀`.
+* `RingTheory.TorIndependence.modelHomologyLinearEquiv`: the same over `A ⊗_R R₀`.
+* `RingTheory.TorIndependence.modelHomology_comparison`: the map that `M ⊗^L_R R' ⟶ M ⊗^L_A A'`
+  induces on cohomology is the cohomology of the model map.
 
 ## References
 
@@ -562,7 +563,7 @@ theorem map_modelDerivedMap_comp_restrictTwiceIso_inv (M : CochainComplex (Modul
   rw [Functor.map_comp, Category.assoc, reassoc_of% e]
   exact Functor.mapDerivedCategoryFactors_hom_naturality _ _
 
-/-- In `D(R₀)`, under the identification `modelXi`, the comparison of [Stacks, Tag 065Z] at `M` is
+/-- In `D(R₀)`, under the identification `modelXi`, the comparison map `M ⊗^L_R R' ⟶ M ⊗^L_A A'` is
 the derived map of the model. -/
 theorem modelXi_comparison (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     (modelXi ε hF M).hom ≫
@@ -795,7 +796,7 @@ theorem homologyFunctor_map_squareC (K : CochainComplex (ModuleCat.{u} A') ℤ) 
     (ModuleCat.restrictScalars (modelRingMap R A R' A' R₀))
     (ModuleCat.restrictScalars (algebraMap R₀ B₀)) (restrictScalarsSquareHom R A R' A' R₀) n K
 
-/-- Over `R₀`, the derived map of the model at `M` is the comparison of [Stacks, Tag 065Z] at `M`,
+/-- Over `R₀`, the derived map of the model at `M` is the comparison map `M ⊗^L_R R' ⟶ M ⊗^L_A A'`,
 under `modelXi` and the identifications of restriction of scalars. -/
 theorem map_modelDerivedMap (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     resD[algebraMap R₀ B₀].map
@@ -814,8 +815,8 @@ theorem map_modelDerivedMap (M : CochainComplex (ModuleCat.{u} A) ℤ) :
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   rw [reassoc_of% h, Iso.inv_hom_id, Category.comp_id]
 
-/-- Over `R₀`, the cohomology comparison of [Stacks, Tag 065Z] at `M` is the cohomology of the
-derived map of the model. -/
+/-- Over `R₀`, the map that `M ⊗^L_R R' ⟶ M ⊗^L_A A'` induces on cohomology is the cohomology of
+the derived map of the model. -/
 theorem modelHomology_comparison (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     (modelHomologyIso ε hF n M).hom ≫
         (ModuleCat.restrictScalars (algebraMap R₀ R')).map

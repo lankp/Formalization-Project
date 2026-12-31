@@ -16,9 +16,10 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.Homology.GradedAl
 /-!
 # Strictly graded-commutative differential graded algebras and their base change
 
-A differential graded algebra in the sense of [Avr98, §1.3 and §2.1] is graded by the natural
-numbers, strictly graded-commutative, and has a differential of degree $-1$.  This file bundles the
-notion, over a commutative ring, and constructs the base change $S \otimes_R A$.
+This file bundles the differential graded algebras over a commutative ring that are graded by the
+natural numbers, strictly graded-commutative ($ab=(-1)^{|a||b|}ba$, and $a^2=0$ for $|a|$ odd) and
+have a differential of degree $-1$ ([Avr98, §1.3 and §2.1]), and constructs the base change
+$S \otimes_R A$.
 
 ## Main definitions
 

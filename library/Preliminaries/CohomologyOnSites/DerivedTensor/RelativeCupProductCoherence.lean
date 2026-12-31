@@ -12,66 +12,21 @@ public import Preliminaries.CohomologyOnSites.DerivedTensor.RelativeCupProduct
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Coherence of the relative cup product: associativity, commutativity, composition
+# The relative cup product and composites of adjoint functors
 
-Let `f : (Sh(C), 𝒪) ⟶ (Sh(C'), 𝒪')` be a morphism of ringed topoi.  The relative cup product of
-[Stacks, Tag 0B6C] is
+Let `L ⊣ R` be an adjunction with bifunctors on the two categories and a comparison of these along
+`L`. Under the adjunction, the relative cup product `R G ⊗ R H ⟶ R(G ⊗ H)` corresponds to the
+comparison followed by the counit in both factors. For two functors with such comparisons, the
+composite of the comparisons is a comparison along the composite functor.
 
-`Rf_*K ⊗^L_{𝒪'} Rf_*L ⟶ Rf_*(K ⊗^L_𝒪 L)`,
+## Main definitions
 
-the adjoint transpose of the comparison of [Stacks, Tag 07A4] followed by the counit of
-`Lf^* ⊣ Rf_*` in both tensor factors.  This file proves the three coherence properties of that
-map that the source states right after the construction.
+* `compComparison`: the comparison along a composite of two functors.
 
 ## Main results
 
-Each is proved first in the abstract setting of an adjunction `L ⊣ R` with a bifunctor on each
-side and a comparison of the two along `L`, and then instantiated at the relative cup product.
-
-## Implementation notes
-
-*What the source draws and what is stated here.*  All three statements of the source are the
-commutativity of a square, i.e. an equality of two composites; that is what is stated, and in
-each case the two composites differ.  The source draws its diagrams with `⊗^L` treated as
-strictly associative and with `R(f' ∘ f)_*` *equal* to `Rf'_* ∘ Rf_*`.  Neither is an equality
-here, so the constraints appear explicitly:
-
-* For [Stacks, Tag 0FPL] the two associativity constraints — one for `⊗^L_{𝒪'}` and one for
-  `⊗^L_𝒪` — are arguments, since the source's suppressed `Rf_*K ⊗ Rf_*L ⊗ Rf_*M` has to be
-  bracketed to be a Lean object.
-* For [Stacks, Tag 0FPM] the commutativity constraint `ψ` of [Stacks, Tag 0FPT] is an argument
-  on each side, and it occurs as `ψ` on the source of the cup product and as `Rf_*ψ` on its
-  target, exactly as in the source's square.
-* For the composition square of [Stacks, Tag 0FPN] this file proves the version for the
-  composite adjunction `L(f')^*Lf^*… ⊣ Rf_* ⋙ Rf'_*` of `CategoryTheory.Adjunction.comp`, whose
-  counit is the composition of the two counits ([Stacks, Tag 0DV0]), with the composite of the
-  two comparisons of [Stacks, Tag 07A4].  Its left edge is therefore not the relative cup product
-  of the morphism `f' ∘ f`.  The transport to `relativeCupProduct (f'.comp f)`, along the
-  composition isomorphism
-  `DCAG.Cohomology.DerivedBaseChangePasting.derivedPushforwardCompIso` and using the
-  compatibility of the comparison of [Stacks, Tag 07A4] with composition
-  (`DCAG.Sheaves.DerivedPullback.derivedPullbackTensorIso_hom_app_comp`), is done in
-  `RelativeCupProductCompositionTransport.lean`, where [Stacks, Tag 0FPN] is registered.
-
-*The hypotheses carried beyond the source.*  The source gets its diagrams from the symmetric
-monoidal structure of [Stacks, Tag 0FPT] on `D(𝒪)` and `D(𝒪')` together with the fact that
-`Lf^*` is a symmetric monoidal functor for the comparison of [Stacks, Tag 07A4].  This
-file is upstream of both, so the associativity and commutativity statements below take the
-constraints and the monoidality of the comparison as explicit hypotheses.  For associativity
-these are discharged downstream: the canonical constraint `derivedAssociator` and the
-associativity law of the comparison are proved in
-`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/RelativeCupProductAssociativity.lean`
-and `RelativeCupProductAssociativityOfToposHom.lean`, which state [Stacks, Tag 0FPL] with no
-hypothesis.  For [Stacks, Tag 0FPM] the constraint `canonicalBraidingHom` of Tag 0FPT and the
-braidedness of the comparison have since been supplied, and the tag is registered on
-`DCAG.Cohomology.RelativeCupProductOfToposHom.relativeCupProduct_braiding` rather than here.
-The composition square carries no hypothesis beyond the data of the two morphisms of
-ringed topoi.
-
-*Why the abstract layer.*  Each statement is an equality between composites of maps built from a
-bifunctor applied to a pair of large objects of a derived category.  Proving the identities over
-an arbitrary adjunction and arbitrary bifunctors keeps every term small; the concrete statements
-are then one `exact` each.
+* `adjunctionCupProduct_transpose`: the adjoint of the relative cup product.
+* `compComparison_app`: the components of the composite comparison.
 
 ## References
 
@@ -129,8 +84,7 @@ variable {C₀ : Type u₀} {C₁ : Type u₁} {C₂ : Type u₂}
 
 /-- The comparison of the composite `Lg ⋙ Lf` with the two outer bifunctors: `Lf` applied to the
 comparison for `Lg`, followed by the comparison for `Lf`.  This is the monoidal structure of a
-composite of two monoidal functors, and it is the identification the source suppresses when it
-writes `L(f' ∘ f)^*(A ⊗ B) = L(f' ∘ f)^*A ⊗ L(f' ∘ f)^*B`. -/
+composite of two monoidal functors. -/
 def compComparison : B₂ ⋙ (Lg ⋙ Lf) ⟶ (Lg ⋙ Lf).prod (Lg ⋙ Lf) ⋙ B₀ where
   app P := Lf.map (αg.app P) ≫ αf.app (Lg.obj P.1, Lg.obj P.2)
   naturality P Q h := by

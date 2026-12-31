@@ -59,7 +59,7 @@ section Symmetry
 variable {X : TopCat.{u}}
   (R : CategoryTheory.Sheaf.{u, u, u, u + 1} (Opens.grothendieckTopology X) CommRingCat.{u})
 
-/-- The derived tensor product of [Stacks, Tag 06YU] is symmetric ([Stacks, Tag 0FPB]). -/
+/-- The derived tensor product is symmetric: `A ⊗^𝐋 B ≅ B ⊗^𝐋 A` ([Stacks, Tag 0FPB]). -/
 def derivedTensorSymmIso (A B : DerivedCategory (Modules R)) :
     ((derivedTensorProductFunctor R).obj A).obj B ≅
       ((derivedTensorProductFunctor R).obj B).obj A :=

@@ -23,7 +23,7 @@ isomorphism.
 ## Main results
 
 * `AlgebraicGeometry.pullbackPushforwardUnitHom_eq_baseChangeNatTrans`: the comparison is the base
-  change morphism of [Stacks, Tag 02KG] at `𝒪_{S'}`.
+  change morphism `f^*g_* ⟶ g'_*f'^*` ([Stacks, Tag 02KG]) at `𝒪_{S'}`.
 * `AlgebraicGeometry.isIso_pullbackPushforwardUnitHom`: it is an isomorphism if the square is
   Cartesian and `g` affine.
 
@@ -64,9 +64,9 @@ def pullbackPushforwardUnitHom (w : g' ≫ f = f' ≫ g) :
   ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).symm
     (pushforwardUnitSquareHom w)
 
-/-! ### The comparison is the base-change morphism of [Stacks, Tag 02KG] -/
+/-! ### The comparison is the base change morphism `f^*g_* ⟶ g'_*f'^*` at `𝒪_{S'}` -/
 
-/-- The transpose under `f^* ⊣ f_*` of the base change morphism of [Stacks, Tag 02KG] at `𝒪_{S'}`,
+/-- The transpose under `f^* ⊣ f_*` of the base change morphism `f^*g_* ⟶ g'_*f'^*` at `𝒪_{S'}`,
 followed by `g'_*f'^*𝒪_{S'} ≅ g'_*𝒪_{X'}`, is `pushforwardUnitSquareHom`. -/
 theorem homEquiv_baseChangeNatTrans_unitObj (w : g' ≫ f = f' ≫ g) :
     (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _
@@ -87,7 +87,7 @@ theorem homEquiv_baseChangeNatTrans_unitObj (w : g' ≫ f = f' ≫ g) :
   rw [Adjunction.homEquiv_naturality_right, homEquiv_baseChangeNatTrans, Category.assoc, hnat]
   exact map_unit_comp_map_map_pullbackUnitIso w.symm
 
-/-- The comparison `f^*g_*𝒪_{S'} ⟶ g'_*𝒪_{X'}` is the base change morphism of [Stacks, Tag 02KG] at
+/-- The comparison `f^*g_*𝒪_{S'} ⟶ g'_*𝒪_{X'}` is the base change morphism `f^*g_* ⟶ g'_*f'^*` at
 `𝒪_{S'}`, followed by `g'_*f'^*𝒪_{S'} ≅ g'_*𝒪_{X'}`. -/
 theorem pullbackPushforwardUnitHom_eq_baseChangeNatTrans (w : g' ≫ f = f' ≫ g) :
     pullbackPushforwardUnitHom w =

@@ -101,9 +101,9 @@ def relativeDifferentialFormsStalkEquiv :
 
 variable [DecidableEq (OrderDual (TopologicalSpace.OpenNhds x))]
 
-/-- **The stalk at `x` of the sheaf `Ω^p_{X/S}` of relative differential `p`-forms is
-`⋀^p_{𝒪_{X,x}} Ω[𝒪_{X,x}⁄𝒪_{S,f x}]`**: Tag 01CH in degree `p` followed by the `p`-th exterior
-power of Tag 01V0 at `x`. -/
+/-- **The stalk at `x` of the sheaf `Ω^p_{X/S}` of relative differential `p`-forms is `⋀^p_{𝒪_{X,x}}
+Ω[𝒪_{X,x}⁄𝒪_{S,f x}]`**: the stalk of an exterior power is the exterior power of the stalk (Tag
+01CH), and the stalk of `Ω_{X/S}` is the module of differentials of the local rings (Tag 01V0). -/
 def relativeDifferentialFormsStalkKaehlerEquiv :
     letI := moduleStalkRelativeDifferentialForms f x p
     letI : Algebra (ToType (S.presheaf.stalk (f x))) (ToType (X.presheaf.stalk x)) :=

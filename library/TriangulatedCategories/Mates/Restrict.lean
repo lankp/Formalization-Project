@@ -10,13 +10,13 @@ public import TriangulatedCategories.Mates.PullPseudofunctor
 /-!
 # Restricting a pullback pseudofunctor to full subcategories
 
-[GL26] states the base change formalism of §7.2 for `D_qc` of quasi-compact quasi-separated
+The base change maps of [GL26, §7.2] are used for `D_qc` of quasi-compact quasi-separated
 algebraic spaces, while `Lf^*`, `Rf_*` and their pseudofunctoriality are constructed on all of
 `D(𝒪)` and for all morphisms.  This file is the categorical step between the two, using Mathlib
 alone.  For a pullback pseudofunctor with adjunctions `P` on a category `S` (`PullPseudofunctor`)
 and a class `W` of objects of `S`, restriction data are full subcategories `prop X ⊆ P.obj X`
-that `Lf^*` and `Rf_*` preserve for morphisms between objects of `W` (for `D_qc`: Stacks 08F4,
-and Stacks 08FA for morphisms of quasi-compact quasi-separated spaces).  They restrict `P` to a
+that `Lf^*` and `Rf_*` preserve for morphisms between objects of `W`.  For example, `Lf^*` preserves
+`D_qc`, and so does `Rf_*` for `f` quasi-compact and quasi-separated.  They restrict `P` to a
 pullback pseudofunctor with adjunctions on `W.FullSubcategory`, whose functors are the
 restrictions (`ObjectProperty.lift`) and whose unit, counit, composition and unit isomorphisms
 are those of `P`.
@@ -30,8 +30,9 @@ are those of `P`.
 
 ## Main results
 
-* `PullPseudofunctor.Restriction.theta_app_hom`: the base change map `θ_□` of the restriction
-  ([GL26, Lemma-Definition 7.13], `def:upper_star_lower_star_bc`) is, componentwise, that of `P`.
+* `PullPseudofunctor.Restriction.theta_app_hom`: the base change map
+  `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` of the restriction (`PullPushData.theta`) is, componentwise,
+  that of `P`.
 * `PullPseudofunctor.Restriction.isIso_theta_iff`: so it is invertible if and only if `θ_□` of
   `P` is invertible at every object of `prop`.
 
@@ -54,7 +55,7 @@ variable {S : Type u} [Category.{v} S] (P : PullPseudofunctor.{v, u, v₁, u₁}
 class `W` of objects of `S`: full subcategories `prop X` of the categories `P.obj X`, preserved by
 `Lf^*` and by `Rf_*` for every morphism `f` between objects of `W`. -/
 structure Restriction (W : ObjectProperty S) where
-  /-- The full subcategory of `P.obj X` (in GL26: `D_qc(X) ⊆ D(𝒪_X)`). -/
+  /-- The full subcategory of `P.obj X` (for example `D_qc(X) ⊆ D(𝒪_X)`). -/
   prop : ∀ X : S, ObjectProperty (P.obj X)
   /-- `Lf^*` preserves the subcategories, for `f` between objects of `W`. -/
   pull_mem : ∀ {X Y : W.FullSubcategory} (f : X ⟶ Y) (E : P.obj Y.obj),
@@ -235,8 +236,8 @@ lemma lam_hom_app_hom (sq : CommSq p' q' q p) (E : (R.prop Z.obj).FullSubcategor
     pullComp_inv_app_hom, pullComp_hom_app_hom]
 
 /-- **The `^*`-`_*` base change map of the restriction is that of `P`**: for a commutative square
-of `W.FullSubcategory` and `E` in the subcategory `prop X`, the component at `E` of `θ_□` (GL26
-Lemma-Definition 7.13, `PullPushData.theta`) of the restricted data is the component at `E` of
+of `W.FullSubcategory` and `E` in the subcategory `prop X`, the component at `E` of `θ_□`
+(`PullPushData.theta`) of the restricted data is the component at `E` of
 `θ_□` of `P`. -/
 theorem theta_app_hom (sq : CommSq p' q' q p) (E : (R.prop X.obj).FullSubcategory) :
     ((R.restrict.toPullPushData.theta sq).app E).hom =

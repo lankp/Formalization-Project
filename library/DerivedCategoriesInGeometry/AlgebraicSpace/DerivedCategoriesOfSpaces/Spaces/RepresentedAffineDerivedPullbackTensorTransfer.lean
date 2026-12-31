@@ -10,26 +10,37 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedPullbackTensorCompat
 
 /-!
-# Stacks 0DKH for derived tensor products on affine representables
+# Base change maps of derived tensor products on affine representables
 
-For a commutative square `g₀' ≫ f₀ = f₀' ≫ g₀` of objects of the big fppf site with affine
-underlying schemes, with rings of global functions `R = Γ(V)`, `A = Γ(U)`, `R' = Γ(V')` and
-`A' = Γ(U')`, if the composite of Stacks 0DKH attached to `Φ_A M`, `Φ_{A'} M'` and
-`L(g')^*Φ_A M ≅ Φ_{A'}(M ⊗ᴸ_A A') ⟶ Φ_{A'} M'` is invertible, then so is the composite attached to
-`Φ_A E ⊗ᴸ Φ_A M`, `L(g')^*Φ_A E ⊗ᴸ Φ_{A'} M'` and Stacks 07A4 followed by
-`L(g')^*Φ_A E ⊗ᴸ (-)`: the tensor step of Stacks 0DKI (1) on affine representables.
+Let `g₀' ≫ f₀ = f₀' ≫ g₀` be a commutative square of objects of the big fppf site with affine
+underlying schemes, with rings of global functions `R = Γ(V)`, `A = Γ(U)`, `R' = Γ(V')` and `A' =
+Γ(U')`. For `φ : L(g')^*K ⟶ K'` the *base change map attached to `(K, K', φ)`* is the composite
+`Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` (`AlgebraicGeometry.Space.smallEtaleDerivedBaseChangeComp`,
+[Stacks, Tag 0DKH]).
+
+The *tensor step*: for quasi-coherent `E`, `K`, `K'`, if it is invertible, then so is the one
+attached to `(E ⊗ᴸ K, L(g')^*E ⊗ᴸ K')` and `E ⊗ᴸ φ`, the composite `L(g')^*(E ⊗ᴸ K) ≅ L(g')^*E ⊗ᴸ
+L(g')^*K ⟶ L(g')^*E ⊗ᴸ K'` ([Stacks, Tag 07A4]). This is [Stacks, Tag 0DKI], part (1), on affine
+representables. The proof is in the modules: `Φ_A : D(A) ⥤ D(𝒪_U)` is the derived associated-module
+functor, and `β : L(g')^*Φ_A ≅ Φ_{A'}(- ⊗ᴸ_A A')`.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.isIso_representedAffineBaseChangeComp_tensor`: the tensor step for
   quasi-coherent complexes `E`, `K` on `U` and `K'` on `U'`.
-* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_tensor_iff_of_iso`: the
-  composite of Stacks 0DKH attached to Stacks 07A4 followed by `L(g')^*E ⊗ᴸ φ` only depends on
-  `E`, `K`, `K'`, `φ` up to isomorphism.
+* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_tensor_iff_of_iso`: whether the
+  base change map attached to `E ⊗ᴸ φ` is invertible only depends on `E`, `K`, `K'`, `φ` up to
+  isomorphism.
 * `AlgebraicGeometry.Space.isIso_representedAffineBaseChangeComp_tensor_of_kFlat`: the case of
   K-flat complexes with flat terms.
-* `AlgebraicGeometry.Space.isIso_representedAffineBaseChangeComp_tensor_of_compat`: the same from
-  the compatibility of Stacks 07A4 with `β` up to a unit.
+* `AlgebraicGeometry.Space.isIso_representedAffineBaseChangeComp_tensor_of_compat`: the same, given
+  that `L(g')^*(- ⊗ᴸ -) ≅ L(g')^*(-) ⊗ᴸ L(g')^*(-)` is compatible with `β` up to a unit.
+
+## References
+
+* [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
+* [Stacks Project, Tag 0DKH](https://stacks.math.columbia.edu/tag/0DKH)
+* [Stacks Project, Tag 0DKI](https://stacks.math.columbia.edu/tag/0DKI)
 -/
 
 @[expose] public noncomputable section
@@ -40,9 +51,9 @@ universe u
 
 namespace DCAG.Generic
 
-/-- The transfer of Stacks 0DKH along Stacks 07A4, for arbitrary morphisms: the compatibility `hD`
-of 07A4 with the base change isomorphism up to a central `s₃`, moved past `m` by the naturality
-squares `h₁`, `h₂`, `hB`. -/
+/-- The identity of composites behind `representedAffineTensorTransfer_eq`, for arbitrary morphisms:
+the compatibility `hD` of derived pullback and tensor product with `β` up to a central `s₃`, moved
+past `m` by the naturality squares `h₁`, `h₂`, `hB`. -/
 theorem tensorTransfer_chain_eq {C : Type*} {_ : Category C}
     {o₀ o₁ o₂ o₃ o₄ q₁ q₂ q₃ q₄ q₅ q₆ : C}
     (lb : o₀ ⟶ o₁) (bt : o₁ ⟶ o₂) (ei : o₂ ⟶ o₃) (m : o₃ ⟶ o₄) (s₃ : o₃ ⟶ o₃) (s₄ : o₄ ⟶ o₄)
@@ -71,8 +82,8 @@ theorem isIso_comp_map_comp_comp {C D : Type*} {_ : Category C} {_ : Category D}
   rw [← Category.assoc a a' s, F.map_comp, ← Category.assoc]
   infer_instance
 
-/-- The transport of Stacks 07A4 followed by `E ⊗ᴸ φ` along isomorphisms, for arbitrary morphisms.
--/
+/-- The transport of `L(g')^*(E ⊗ᴸ K) ≅ L(g')^*E ⊗ᴸ L(g')^*K ⟶ L(g')^*E ⊗ᴸ K'` along isomorphisms,
+for arbitrary morphisms. -/
 theorem tensorTransport_square {C : Type*} {_ : Category C} {o₀ o₁ o₂ o₃ q₁ q₂ q₃ q₄ : C}
     (Lm : o₀ ⟶ o₁) (t₁ : o₁ ⟶ o₂) (p₁ : o₂ ⟶ o₃) (t : o₀ ⟶ q₁) (u : q₁ ⟶ q₂) (v : q₂ ⟶ o₂)
     (q : q₂ ⟶ q₃) (r : q₃ ⟶ o₃) (s : q₁ ⟶ q₄) (u' : q₄ ⟶ q₃)
@@ -110,9 +121,9 @@ variable {U V U' V' : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S h
   [IsAffine ((BigFppfOver.toScheme B S hS).obj V')]
   (f₀ : U ⟶ V) (g₀ : V' ⟶ V) (f₀' : U' ⟶ V') (g₀' : U' ⟶ U) (w₀ : g₀' ≫ f₀ = f₀' ≫ g₀)
 
-/-- The compatibility of Stacks 07A4 with `β` up to the scalar `c`, moved past
-`φ₀ : N ⊗ᴸ_A A' ⟶ M'`: the square comparing the composite of Stacks 07A4 with
-`L(g')^*Φ P ⊗ᴸ (β ≫ Φ'φ₀)` and the base change isomorphism at `P ⊗ᴸ N` followed by
+/-- The compatibility of the isomorphism `L(g')^*(Φ P ⊗ᴸ Φ N) ≅ L(g')^*Φ P ⊗ᴸ L(g')^*Φ N` with `β`
+up to the scalar `c`, moved past `φ₀ : N ⊗ᴸ_A A' ⟶ M'`: the square comparing the composite of this
+isomorphism with `L(g')^*Φ P ⊗ᴸ (β ≫ Φ'φ₀)` and the base change isomorphism at `P ⊗ᴸ N` followed by
 `Φ'((P ⊗ᴸ A') ⊗ᴸ φ₀)` and `c`. -/
 theorem representedAffineTensorTransfer_eq (P N :
     CochainComplex (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ℤ)
@@ -213,8 +224,9 @@ omit [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
   [IsAffine ((BigFppfOver.toScheme B S hS).obj U')]
   [IsAffine ((BigFppfOver.toScheme B S hS).obj V')] in
 include w₀ in
-/-- The ring side of the tensor step: Stacks 0DKI (1) at the ring level, followed by the unit
-`c`. -/
+/-- The tensor step for modules: if `N ⊗ᴸ_R R' ⟶ N ⊗ᴸ_A A' ⟶ M'`, with `φ₀` as second arrow, is
+invertible, so is `(P ⊗ᴸ_A N) ⊗ᴸ_R R' ⟶ (P ⊗ᴸ_A N) ⊗ᴸ_A A' ≅ (P ⊗ᴸ_A A') ⊗ᴸ_{A'} (N ⊗ᴸ_A A') ⟶ (P
+⊗ᴸ_A A') ⊗ᴸ_{A'} M'`, followed by multiplication by the unit `c`. -/
 theorem isIso_representedAffineTensorTransfer_ring (P N :
     CochainComplex (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ℤ)
     (M' : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)))
@@ -277,8 +289,9 @@ theorem isIso_representedAffineTensorTransfer_ring (P N :
 omit [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
   [IsAffine ((BigFppfOver.toScheme B S hS).obj V')] in
 include w₀ in
-/-- Stacks 0DKH for `Φ P ⊗ᴸ Φ N` is invertible exactly when it is for `Φ(P ⊗ᴸ N)`, along
-`Φ P ⊗ᴸ Φ N ≅ Φ(P ⊗ᴸ N)` and the compatibility of Stacks 07A4 with `β` up to `c`. -/
+/-- The base change map for `Φ P ⊗ᴸ Φ N` is invertible exactly when the one for `Φ(P ⊗ᴸ N)` is,
+along `Φ P ⊗ᴸ Φ N ≅ Φ(P ⊗ᴸ N)` and the compatibility `hD` of derived pullback and tensor product
+with `β` up to `c`. -/
 theorem isIso_representedAffineTensorTransfer_iff
     (P N : CochainComplex (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ℤ)
     (M' : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)))
@@ -384,8 +397,9 @@ theorem isIso_representedAffineTensorTransfer_iff
     (representedAffineTensorTransfer_eq B S hS g₀' P N M' φ₀ c hD)
 
 include w₀ in
-/-- The tensor step of Stacks 0DKI (1) on affine representables, from the compatibility of
-Stacks 07A4 with `β` up to a unit `c`. -/
+/-- The tensor step on affine representables, from the compatibility `hD` of derived pullback and
+tensor product with `β` up to a unit `c`; `exists_representedAffineDerivedPullbackTensorCompat`
+provides it. -/
 theorem isIso_representedAffineBaseChangeComp_tensor_of_compat
     (P N : CochainComplex (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ℤ)
     (M' : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)))
@@ -458,11 +472,11 @@ theorem isIso_representedAffineBaseChangeComp_tensor_of_compat
         M' φ₀).mp hφ)
 
 include w₀ in
-/-- **The tensor step of Stacks 0DKI (1) on affine representables, on K-flat models.** For K-flat
-complexes `P`, `N` of `A`-modules with flat terms and `φ₀ : N ⊗ᴸ_A A' ⟶ M'`: if the composite of
-Stacks 0DKH attached to `Φ_A N`, `Φ_{A'} M'` and `L(g')^*Φ_A N ≅ Φ_{A'}(N ⊗ᴸ_A A') ⟶ Φ_{A'} M'` is
-invertible, so is the one attached to `Φ_A P ⊗ᴸ Φ_A N`, `L(g')^*Φ_A P ⊗ᴸ Φ_{A'} M'` and Stacks 07A4
-followed by `L(g')^*Φ_A P ⊗ᴸ (-)`. -/
+/-- **The tensor step on affine representables, on K-flat models.** For K-flat complexes `P`, `N` of
+`A`-modules with flat terms and `φ₀ : N ⊗ᴸ_A A' ⟶ M'`: if the base change map attached to `Φ_A N`,
+`Φ_{A'} M'` and `L(g')^*Φ_A N ≅ Φ_{A'}(N ⊗ᴸ_A A') ⟶ Φ_{A'} M'` is invertible, so is the one attached
+to `Φ_A P ⊗ᴸ Φ_A N`, `L(g')^*Φ_A P ⊗ᴸ Φ_{A'} M'` and the tensor product of the latter map with
+`L(g')^*Φ_A P`. -/
 theorem isIso_representedAffineBaseChangeComp_tensor_of_kFlat
     (P N : CochainComplex (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ℤ)
     (hP : P.KFlat) (hN : N.KFlat)
@@ -506,8 +520,8 @@ section Transport
 variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
   (g' : X' ⟶ X)
 
-/-- **The composite of Stacks 0DKH attached to Stacks 07A4 followed by `L(g')^*E ⊗ᴸ φ` only
-depends on `E`, `K`, `K'` and `φ` up to isomorphism.** -/
+/-- **Whether the base change map attached to `L(g')^*(E ⊗ᴸ K) ≅ L(g')^*E ⊗ᴸ L(g')^*K ⟶ L(g')^*E ⊗ᴸ
+K'` is invertible only depends on `E`, `K`, `K'` and `φ` up to isomorphism.** -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_tensor_iff_of_iso (w : g' ≫ f = f' ≫ g)
     (E K E₁ K₁ : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (K' K₁' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
@@ -548,11 +562,10 @@ end Transport
 section RepresentedTensor
 
 include w₀ in
-/-- The tensor step of Stacks 0DKI (1) on affine representables, through K-flat models `P`, `N`
-of `RΓ(U, E)`, `RΓ(U, K)` with flat terms. For quasi-coherent `E`, `K`
-on `U`, `K'` on `U'` and `φ : L(g')^*K ⟶ K'`: if the composite of Stacks 0DKH attached to
-`(K, K', φ)` is invertible, so is the one attached to `(E ⊗ᴸ K, L(g')^*E ⊗ᴸ K')` and Stacks 07A4
-followed by `L(g')^*E ⊗ᴸ φ`. -/
+/-- The tensor step on affine representables, through K-flat models `P`, `N` of `RΓ(U, E)`, `RΓ(U,
+K)` with flat terms. For quasi-coherent `E`, `K` on `U`, `K'` on `U'` and `φ : L(g')^*K ⟶ K'`: if
+the base change map `Lg^*Rf_*K ⟶ Rf'_*K'` is invertible, so is `Lg^*Rf_*(E ⊗ᴸ K) ⟶ Rf'_*(L(g')^*E ⊗ᴸ
+K')`. -/
 theorem isIso_representedAffineBaseChangeComp_tensor_of_model
     (E K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
       ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)))
@@ -612,10 +625,10 @@ theorem isIso_representedAffineBaseChangeComp_tensor_of_model
     (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' w₀) _ _ E K _ K' _ φ aE aK aK' h).mp h2
 
 include w₀ in
-/-- **The tensor step of Stacks 0DKI (1) on affine representables.** For quasi-coherent `E`, `K`
-on `U`, `K'` on `U'` and `φ : L(g')^*K ⟶ K'`: if the composite of Stacks 0DKH attached to
-`(K, K', φ)` is invertible, so is the one attached to `(E ⊗ᴸ K, L(g')^*E ⊗ᴸ K')` and Stacks 07A4
-followed by `L(g')^*E ⊗ᴸ φ`. -/
+/-- **The tensor step on affine representables** ([Stacks, Tag 0DKI], part (1)). For quasi-coherent
+`E`, `K` on `U`, `K'` on `U'` and `φ : L(g')^*K ⟶ K'`: if the base change map `Lg^*Rf_*K ⟶
+Rf'_*L(g')^*K ⟶ Rf'_*K'` is invertible, so is the one attached to `L(g')^*(E ⊗ᴸ K) ≅ L(g')^*E ⊗ᴸ
+L(g')^*K ⟶ L(g')^*E ⊗ᴸ K'`. -/
 theorem isIso_representedAffineBaseChangeComp_tensor
     (E K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
       ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)))

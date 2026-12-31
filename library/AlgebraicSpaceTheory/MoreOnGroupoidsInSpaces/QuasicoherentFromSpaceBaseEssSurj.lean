@@ -115,10 +115,10 @@ open QuasiCoherentDescent
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Unflattening and the canonical comparison of Stacks 04W5 -/
+/-! ### Unflattening and the canonical comparison of two pullbacks -/
 
-/-- `AlgebraicGeometry.Space.modulePullbackUnflatten` is the comparison of Stacks 03LU, the given
-morphism and the inverse comparison, composed. -/
+/-- `AlgebraicGeometry.Space.modulePullbackUnflatten` is the comparison `a^* φ^* M ≅ (φ ∘ a)^* M`,
+the given morphism and the inverse comparison for `b`, composed. -/
 theorem modulePullbackUnflatten_eq {X Y Z : AlgebraicSpaces B S hS} (φ : Y ⟶ Z) {a b : X ⟶ Y}
     (M : Modules.{u, u} B S hS Z.1 Z.2)
     (ξ : (modulePullback B S hS (a ≫ φ)).obj M ⟶ (modulePullback B S hS (b ≫ φ)).obj M) :
@@ -131,8 +131,9 @@ section Bridge
 
 variable {X Y Z : AlgebraicSpaces B S hS}
 
-/-- The underlying morphism of the canonical comparison of Stacks 04W5 is that of the composite
-of the two comparisons of Stacks 03LU with the transport along `h`. -/
+/-- The underlying morphism of the canonical comparison `a^* φ^* M ≅ b^* φ^* M`, for
+`φ ∘ a = φ ∘ b`, is the composite of the comparisons with `(φ ∘ a)^* M` and `(φ ∘ b)^* M` and the
+transport along `h`. -/
 private theorem canonicalComparison_hom_eq_trans (a b : X ⟶ Y) (φ : Y ⟶ Z)
     (h : a ≫ φ = b ≫ φ) (M : Modules.{u, u} B S hS Z.1 Z.2) :
     (QuasiCoherentDescent.canonicalComparison a b φ φ h M).hom =
@@ -142,8 +143,8 @@ private theorem canonicalComparison_hom_eq_trans (a b : X ⟶ Y) (φ : Y ⟶ Z)
   DCAG.CategoryTheory.proj_congr
     (QuasiCoherentDescent.canonicalComparison_eq a b φ φ h M) Iso.hom
 
-/-- The underlying morphism of the composite of the two comparisons of Stacks 03LU with the
-transport along `h` is the unflattened transport. -/
+/-- The underlying morphism of the composite of the comparisons `a^* φ^* M ≅ (φ ∘ a)^* M` and
+`(φ ∘ b)^* M ≅ b^* φ^* M` with the transport along `h` is the unflattened transport. -/
 private theorem trans_hom_eq_unflatten (a b : X ⟶ Y) (φ : Y ⟶ Z) (h : a ≫ φ = b ≫ φ)
     (M : Modules.{u, u} B S hS Z.1 Z.2) :
     ((modulePullbackCompIso B S hS a φ).app M ≪≫
@@ -153,8 +154,8 @@ private theorem trans_hom_eq_unflatten (a b : X ⟶ Y) (φ : Y ⟶ Z) (h : a ≫
   rw [modulePullbackUnflatten_eq, CategoryTheory.iso_trans₃_hom]
   exact comp₃_congr rfl rfl rfl
 
-/-- The canonical comparison of Stacks 04W5 of two inverse images, for two morphisms with equal
-composites to the base, is the unflattened transport along that equality. -/
+/-- The canonical comparison of two inverse images, for two morphisms with equal composites to the
+base, is the unflattened transport along that equality. -/
 theorem canonicalComparison_hom_eq_unflatten (a b : X ⟶ Y) (φ : Y ⟶ Z) (h : a ≫ φ = b ≫ φ)
     (M : Modules.{u, u} B S hS Z.1 Z.2) :
     (QuasiCoherentDescent.canonicalComparison a b φ φ h M).hom =
@@ -201,8 +202,8 @@ def transitionSectHet (F F' : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
     F'.val.obj (.op ((smallEtalePostcomp B S hS b hb).obj Y)) :=
   etaleSect B S hS b hb F' Y (ψ.val.app (.op Y) (etaleSectInv B S hS a ha F Y m))
 
-/-- The reading of a morphism of inverse images at a section read through Stacks 03LW is the
-reading of the morphism on that section. -/
+/-- The reading of a morphism of inverse images at a section read through the identification of the
+inverse image with étale restriction is the reading of the morphism on that section. -/
 private theorem transitionSectHet_etaleSect (F F' : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
     (ψ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F')
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.1)
@@ -301,7 +302,7 @@ theorem isEtale_source (hφet : IsEtale B S hS φ.hom)
 
 end KernelPair
 
-/-! ### The canonical transition morphism of Stacks 03M3, read on sections -/
+/-! ### The canonical transition morphism of an inverse image, read on sections -/
 
 section Descent
 

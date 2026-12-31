@@ -16,9 +16,9 @@ public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Smooth
 # The twisted inverse image of `Pⁿ_R → Spec R` on the chart `𝔸ⁿ_R`, for every `K`
 
 Let `π : Pⁿ_R ⟶ Spec R` be the structure morphism, `a` the twisted inverse image along `π`,
-`j : D₊(T₀) ⟶ Pⁿ_R` the standard chart and `D₊(T₀) ≅ 𝔸ⁿ_R`. Wherever the map `Lπ^*K ⊗ᴸ a(𝒪) ⟶ a(K)`
-of [Stacks, Tag 0A9S] is an isomorphism, `Lj^*a(K) ≅ Lp^*K[n]` on `𝔸ⁿ_R`, where `p : 𝔸ⁿ_R ⟶ Spec R`
-is the projection: `Lj^*` is monoidal and `Lj^*a(𝒪) ≅ 𝒪[n]`.
+`j : D₊(T₀) ⟶ Pⁿ_R` the standard chart and `D₊(T₀) ≅ 𝔸ⁿ_R`. Wherever the canonical map
+`Lπ^*K ⊗ᴸ a(𝒪) ⟶ a(K)` ([Stacks, Tag 0A9S]) is an isomorphism, `Lj^*a(K) ≅ Lp^*K[n]` on `𝔸ⁿ_R`,
+where `p : 𝔸ⁿ_R ⟶ Spec R` is the projection: `Lj^*` is monoidal and `Lj^*a(𝒪) ≅ 𝒪[n]`.
 
 ## References
 
@@ -45,7 +45,7 @@ theorem chartIsoAffineSpace_inv_comp (R : CommRingCat.{u}) (n : ℕ) :
   rw [← chartIsoAffineSpace_hom_comp, Iso.inv_hom_id_assoc]
 
 /-- `a_π(K)` on the chart `D₊(T₀) ≅ 𝔸ⁿ_R` is `Lp^*K[n]`, for `π : Pⁿ_R ⟶ Spec R` and
-`p : 𝔸ⁿ_R ⟶ Spec R`, wherever the comparison map `Lπ^*K ⊗ᴸ a_π(𝒪) ⟶ a_π(K)` of [Stacks, Tag 0A9S] is
+`p : 𝔸ⁿ_R ⟶ Spec R`, wherever the comparison map `Lπ^*K ⊗ᴸ a_π(𝒪) ⟶ a_π(K)` ([Stacks, Tag 0A9S]) is
 invertible (built from the monoidal structure of `Lπ^*` and the right unitor). -/
 theorem nonempty_chart_twistedInverseImage_iso_of_isIso (R : CommRingCat.{u}) (n : ℕ)
     (K : quasiCoherentDerivedCategory (Spec R))
@@ -87,8 +87,8 @@ theorem nonempty_chart_twistedInverseImage_iso_of_isIso (R : CommRingCat.{u}) (n
         eqToIso (congrArg (fun g ↦ (quasiCoherentDerivedPullback' g).obj K)
           (chartIsoAffineSpace_inv_comp R n)))⟩
 
-/-- `a_π(K)` on the chart `D₊(T₀) ≅ 𝔸ⁿ_R` is `Lp^*K[n]` for a Noetherian ring `R`: the map of
-[Stacks, Tag 0A9S] for `π : Pⁿ_R ⟶ Spec R` is invertible over the affine base `Spec R`. -/
+/-- `a_π(K)` on the chart `D₊(T₀) ≅ 𝔸ⁿ_R` is `Lp^*K[n]` for a Noetherian ring `R`: the canonical map
+`Lπ^*K ⊗ᴸ a_π(𝒪) ⟶ a_π(K)` for `π : Pⁿ_R ⟶ Spec R` is invertible over the affine base `Spec R`. -/
 theorem nonempty_chart_twistedInverseImage_iso (R : CommRingCat.{u}) [IsNoetherianRing R]
     (n : ℕ)
     (K : quasiCoherentDerivedCategory (Spec R)) :

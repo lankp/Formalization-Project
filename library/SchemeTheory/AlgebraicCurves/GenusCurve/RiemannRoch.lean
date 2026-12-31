@@ -18,8 +18,9 @@ public import SchemeTheory.Varieties.EulerCharTruncation.Basic
 # Riemann-Roch on a curve in terms of the genus
 
 Let $k$ be a field and $X$ a proper scheme over $k$ of dimension at most one with
-$H^0(X, \mathcal{O}_X) = k$, let $g$ be its genus [Stacks, Tag 0BY7] and $\deg$ the degree of
-[Stacks, Tag 0AYR].
+$H^0(X, \mathcal{O}_X) = k$, let $g$ be its genus `AlgebraicGeometry.genus`, and let $\deg$ be the
+degree `AlgebraicGeometry.curveDegree` of a finite locally free module,
+`AlgebraicGeometry.invertibleCurveDegree` for an invertible one.
 
 ## Main results
 

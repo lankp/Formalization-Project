@@ -15,14 +15,13 @@ public import Preliminaries.CohomologyOnSites.DerivedPullback.BoundedAbovePreser
 /-!
 # The composition isomorphisms of derived pullbacks and pushforwards agree
 
-Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of algebraic spaces.  AxiomMath constructs the
-isomorphism $\mathbf{L}f^* \circ \mathbf{L}g^* \cong \mathbf{L}(g \circ f)^*$ of Stacks 0D6D in
-two ways, and from each of them the isomorphism
-$\mathbf{R}g_* \circ \mathbf{R}f_* \cong \mathbf{R}(g \circ f)_*$ of Stacks 0D6E, by uniqueness of
-right adjoints:
+Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of algebraic spaces.  The isomorphism $\mathbf{L}f^*
+\circ \mathbf{L}g^* \cong \mathbf{L}(g \circ f)^*$ ([Stacks, Tag 0D6D]) is constructed in the
+library in two ways, and from each of them, by uniqueness of right adjoints, the isomorphism
+$\mathbf{R}g_* \circ \mathbf{R}f_* \cong \mathbf{R}(g \circ f)_*$ ([Stacks, Tag 0D6E]):
 
 * `smallEtaleDerivedPullbackCompIso` and `smallEtaleDerivedPushforwardCompIso`, from the
-  composition isomorphism `modulePullbackCompIso` of the pullbacks of modules (Stacks 03LU);
+  composition isomorphism `modulePullbackCompIso` of the pullbacks of modules ([Stacks, Tag 03LU]);
 * `smallEtaleDerivedModulePullbackCompIso` and `smallEtaleDerivedPushforwardCompIsoToposHom`, from
   the comparison `pullbackModulesCompTransport` of the pullbacks along the composite of the
   morphisms of ringed topoi of `f` and `g` and along that of the composite.

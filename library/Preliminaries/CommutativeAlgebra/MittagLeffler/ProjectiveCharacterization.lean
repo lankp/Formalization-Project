@@ -63,9 +63,9 @@ private lemma projective_directSum_of_mittagLeffler (R : Type u) [CommRing R] [S
   inferInstance
 
 /-- A flat Mittag-Leffler module presented as the internal direct sum of an independent set `S` of
-countably generated submodules is projective. The presentation as a *set* of submodules is the form
-Stacks 058W, 058X, 058Y and 0590 state their decompositions in; the equivalence with `⨁ N : S, N`
-is what carries the hypotheses over to `projective_directSum_of_mittagLeffler`. -/
+countably generated submodules is projective. A direct sum decomposition is given as a *set* of
+submodules, as in `Submodule.exists_sSupIndep_countable_span_of_isCompl`; the equivalence with
+`⨁ N : S, N` carries the hypotheses over to `projective_directSum_of_mittagLeffler`. -/
 private lemma projective_of_mittagLeffler_of_sSupIndep_countable_span (R : Type u) [CommRing R]
     [Small.{v} R] {M : Type v} [AddCommGroup M] [Module R M] [Module.Flat R M]
     (hML : _root_.Module.IsMittagLefflerKerEq R M) {S : Set (Submodule R M)}

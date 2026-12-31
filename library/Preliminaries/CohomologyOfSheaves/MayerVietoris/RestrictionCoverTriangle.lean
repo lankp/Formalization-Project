@@ -24,7 +24,7 @@ import Preliminaries.Injectives.KInjective.FunctorialResolution
 
 Let `X` be a topological space with a sheaf of rings `O`, let `U` and `V` be opens with
 `U ⊔ V = ⊤`, and let `I` be a bounded below complex of injective `O`-modules. The Mayer–Vietoris
-sequence of [Stacks, Tag 01EB]
+sequence
 
 `0 ⟶ M ⟶ M|ᵁ ⊞ M|ⱽ ⟶ M|ᵁ⊓ⱽ ⟶ 0`,
 

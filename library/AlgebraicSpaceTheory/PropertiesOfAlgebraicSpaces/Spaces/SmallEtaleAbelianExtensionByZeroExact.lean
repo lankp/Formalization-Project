@@ -23,8 +23,9 @@ public import Preliminaries.ModulesOnSites.Sheaf.PushforwardRightExact
 # Extension by zero of abelian sheaves along an étale morphism is exact
 
 Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S`. Extension by zero of abelian
-sheaves along `f` is a left adjoint, and it preserves monomorphisms by the formula of Stacks 08GU
-for its stalks. So it is exact, as in Stacks 03DJ.
+sheaves along `f` is a left adjoint, and it preserves monomorphisms, because its stalk at a
+geometric point `x̄` of `Y` is the direct sum of the stalks at the lifts of `x̄` to `X`. So it is
+exact ([Stacks, Tag 03DJ]).
 
 ## Main results
 

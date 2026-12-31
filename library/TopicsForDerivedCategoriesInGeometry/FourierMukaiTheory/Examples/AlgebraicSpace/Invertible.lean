@@ -18,15 +18,14 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 /-!
 # Invertible objects: the space of an affine Noetherian scheme
 
-The hypotheses of [GL26b, Lemma 3.1], which tests invertibility on an étale presentation, hold for
-the space of an affine locally Noetherian scheme.
+The space of an affine locally Noetherian scheme is quasi-compact and quasi-separated, the
+hypotheses under which invertibility can be tested on an étale presentation ([GL26b, Lemma 3.1]).
 
 ## Main results
 
-* `DCAG.Examples.isInvertible_iff_exists_isInvertible_pull_nonVacuity`: non-vacuity of
-  [GL26b, Lemma 3.1] (`lem:invertible_via_etale_presentation`): the space of an affine locally
-  Noetherian scheme `S` is quasi-compact and quasi-separated; the structure sheaf is an invertible
-  object on every algebraic space (`isInvertible_structureObj`).
+* `DCAG.Examples.isInvertible_iff_exists_isInvertible_pull_nonVacuity`: the space of an affine
+  locally Noetherian scheme `S` is quasi-compact and quasi-separated; the structure sheaf is an
+  invertible object on every algebraic space (`isInvertible_structureObj`).
 
 ## References
 

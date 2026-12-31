@@ -26,8 +26,8 @@ mapping-telescope distinguished triangle in the derived category.
 
 ## Main definitions
 
-* `CochainComplex.KFlat.SplitFilteredFreeResolution`: the filtered resolution of Stacks 09PB
-  together with its canonical mapping-telescope triangle.
+* `CochainComplex.KFlat.SplitFilteredFreeResolution`: such a resolution together with its canonical
+  mapping-telescope triangle.
 
 ## Main results
 
@@ -55,9 +55,11 @@ namespace CochainComplex.KFlat
 
 universe u v w
 
-/-- The split filtered resolution occurring in Stacks Project, Tag 09PB, including its canonical
-mapping-telescope triangle. The maps `toP p` exhibit the stages as subcomplexes of `P`, and
-`alpha_ι` and `beta_ι` characterize the two telescope maps on every summand. -/
+/-- A quasi-isomorphism `P ⟶ M` from a complex with an exhaustive filtration, whose inclusions split
+in each degree and whose graded pieces are coproducts of shifts of `R`, with the canonical
+mapping-telescope triangle of the filtration ([Stacks, Tag 09PB]). The maps `toP p` exhibit the
+stages as subcomplexes of `P`, and `alpha_ι` and `beta_ι` characterize the two telescope maps on
+every summand. -/
 structure SplitFilteredFreeResolution {R : Type u} [Ring R] [Small.{v} R]
     (M : CochainComplex (ModuleCat.{v} R) ℤ) where
   /-- The complex resolving `M`. -/

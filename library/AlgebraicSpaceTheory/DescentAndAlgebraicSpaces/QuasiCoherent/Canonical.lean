@@ -115,7 +115,8 @@ theorem mapIso_pullbackComparison
     modulePullback_mapIso_compIso w v p N]
   simp only [Iso.trans_symm, Iso.symm_symm_eq, Iso.trans_assoc]
 
-/-- Naturality of the comparison of iterated inverse images of [Stacks, Tag 03LU] in the module. -/
+/-- The comparison `modulePullbackCompIso` of iterated inverse images ([Stacks, Tag 03LU]) is
+natural in the module. -/
 theorem modulePullbackCompIso_mapIso {P T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T) (v : T ⟶ P)
     {N N' : Modules.{u, u} B S hS P.1 P.2} (φ : N ≅ N') :
     (modulePullback B S hS w).mapIso ((modulePullback B S hS v).mapIso φ) ≪≫

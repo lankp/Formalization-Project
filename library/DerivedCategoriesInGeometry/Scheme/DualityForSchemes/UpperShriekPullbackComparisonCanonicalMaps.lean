@@ -15,9 +15,9 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensorBimod
 /-!
 # The comparison map from the derived pullback to the upper shriek functor
 
-For a morphism `f` of schemes separated and of finite type over `S`, with compactification `f = f̄
-∘ j`, there is a map `Lf^* K ⊗ f^! 𝒪_Y ⟶ f^! K`, natural in `K`.  It is the restriction to `X` of
-the map `Lf̄^* K ⊗ f̄^× 𝒪_Y ⟶ f̄^× K` of [Stacks, Tag 0A9S].
+For a morphism `f` of schemes separated and of finite type over `S`, with compactification
+`f = f̄ ∘ j`, there is a map `Lf^* K ⊗ f^! 𝒪_Y ⟶ f^! K`, natural in `K`.  It is the restriction to
+`X` of the map `Lf̄^* K ⊗ f̄^× 𝒪_Y ⟶ f̄^× K` ([Stacks, Tag 0A9S]).
 
 ## Main definitions
 
@@ -60,8 +60,8 @@ public def quasiCoherentDerivedPullbackCompactificationIsoOfComp :
 variable [CompactSpace S] [QuasiSeparatedSpace S]
 
 /-- **Stacks Project, Tag 0B6T.** The map `Lf^* K ⊗ f^! 𝒪_Y ⟶ f^! K` for a morphism `f : X ⟶ Y` in
-`FTS S` with compactification `f = f̄ ∘ j`: the restriction to `X` of the map `Lf̄^* K ⊗ f̄^× 𝒪_Y ⟶
-f̄^× K` of [Stacks, Tag 0A9S]. -/
+`FTS S` with compactification `f = f̄ ∘ j`: the restriction to `X` of the map
+`Lf̄^* K ⊗ f̄^× 𝒪_Y ⟶ f̄^× K` ([Stacks, Tag 0A9S]). -/
 @[stacks 0B6T "the maps μ_{f,K}"]
 public def upperShriekCompareWithPullbackCanonical (K : quasiCoherentDerivedCategory Y.left) :
     ((quasiCoherentDerivedTensor X.left).obj

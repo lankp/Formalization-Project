@@ -94,7 +94,7 @@ theorem eqToHom_val_app {O : Sheaf (Opens.grothendieckTopology ↥X) RingCat.{u}
       DCAG.degCast (F := fun l : ℤ ↦ ((Y l).val.obj U : Type u)) h y := by
   subst h; rfl
 
-/-! ### The complex of Tag 01CJ in degree `k + 1` -/
+/-! ### The presentation of a symmetric power, in degree `k + 1` -/
 
 variable {M₂ M₁ M : SheafOfModules.{u} (toRingCat (Opens.grothendieckTopology ↥X) Osharp)}
   {A' B' : GradedAlgebra.{u, u} (toRingCat (Opens.grothendieckTopology ↥X) Osharp)}

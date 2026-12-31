@@ -261,8 +261,9 @@ private theorem isEquivalence_quotientPush_of_univ_eq {X Z : AlgebraicSpaces B S
   subst hT
   exact ⟨_, h⟩
 
-/-- The functor `Φ^{x}_f` is fully faithful, by Proposition 7.2 for the closed subspaces of the
-chain. -/
+/-- The functor `Φ^{x}_f` is fully faithful, by `full_and_faithful_quotientPush_of_cofinal` for the
+closed subspaces of the chain: every infinitesimal neighbourhood of the closed fibre lies in one of
+them. -/
 private theorem full_and_faithful_quotientPush_of_isAcyclicChain
     (hU : IsNoetherianSpace (Affine.space U)) (hf : IsProperHom f) (hu : IsStructureUnitIso f)
     {x : Pts (Affine.space U)} (hx : IsClosedPt x) (hI : IsAcyclicChain f I) :

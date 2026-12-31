@@ -12,10 +12,11 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Pushforwar
 /-!
 # The parallel arrows of the sequence `0 → f_*F → a_*(F|_U) → b_*(F|_R)` on sections
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces, `θ : R ⟶ U` and `τ : U ⟶ X` étale morphisms, `a =
-τ ≫ f` and `b = θ ≫ τ ≫ f`. For a sheaf of sets `G` on the small étale site of `X`, the arrow
-`a_*(G|_U) ⟶ b_*(G|_R)` of Stacks 03M8 is defined by the unit `G|_U ⟶ θ_*(G|_R)`. On sections over
-`V` it is the restriction of sections along `V ×_Y R ⟶ V ×_Y U`.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces, `θ : R ⟶ U` and `τ : U ⟶ X` étale morphisms,
+`a = τ ≫ f` and `b = θ ≫ τ ≫ f`. For a sheaf of sets `G` on the small étale site of `X`, the arrow
+`a_*(G|_U) ⟶ b_*(G|_R)` (`AlgebraicGeometry.Space.chartDirectImageParallelArrow`) is defined by the
+unit `G|_U ⟶ θ_*(G|_R)`. On sections over `V` it is the restriction of sections along
+`V ×_Y R ⟶ V ×_Y U`.
 
 ## Main results
 
@@ -26,7 +27,7 @@ Let `f : X ⟶ Y` be a morphism of algebraic spaces, `θ : R ⟶ U` and `τ : U 
 
 ## Notation
 
-* `𝒞 X`: the restriction of sheaves to the small étale site of `X`, an equivalence (Stacks 03G1).
+* `𝒞 X`: the restriction of sheaves to the small étale site of `X`, an equivalence.
 * `𝓔 G`: the extension of a sheaf `G` on the small étale site to all algebraic spaces étale over
   `X`.
 * `𝒯 f`: the direct image of sheaves on these larger sites.
@@ -260,8 +261,8 @@ theorem spacesDirectImageParallelArrow_hom :
     (congrArg (fun m ↦ (𝓔 G).obj.map (Quiver.Hom.op (a ≫ m ≫ d)))
     (postcompBaseChange_counit_comp B S hS τ hτ θ hθ' hc W))
 
-/-- Let `ρ : R ⟶ X` be étale with `θ ≫ τ = ρ`.  On sections over `V`, the arrow
-`(τ ≫ f)_*(G|_U) ⟶ (ρ ≫ f)_*(G|_R)` of Stacks 03M8 is the restriction of sections of `𝓔 G` along
+/-- Let `ρ : R ⟶ X` be étale with `θ ≫ τ = ρ`. On sections over `V`, the arrow
+`(τ ≫ f)_*(G|_U) ⟶ (ρ ≫ f)_*(G|_R)` is the restriction of sections of `𝓔 G` along
 `V ×_Y R ⟶ V ×_Y U`. -/
 theorem directImageEtaleRestrictionParallel_eq_chartDirectImageParallelArrow
     {ρ : R ⟶ X} (hρ : IsEtale B S hS ρ.hom) (hθ : θ ≫ τ = ρ) :

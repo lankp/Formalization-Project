@@ -14,12 +14,13 @@ A contravariant pseudofunctor `L(-)^*` on a category `S` (values, composition an
 isomorphisms, associativity and the two unit laws), with adjunctions `Lf^* ⊣ Rf_*`, determines the
 data `DCAG.CategoricalPreliminaries.PullPushData` of [GL26, §7.2]: the structure
 isomorphisms of `R(-)_*` are *defined* as the conjugates of those of `L(-)^*`
-(`R(f ≫ g)_* ≅ Rg_* Rf_*` is the conjugate of `L(f ≫ g)^* ≅ Lf^* Lg^*`, as in Stacks 0D6E), and the
+(`R(f ≫ g)_* ≅ Rg_* Rf_*` is the conjugate of `L(f ≫ g)^* ≅ Lf^* Lg^*`; compare
+[Stacks, Tag 0D6E]), and the
 pseudofunctor axioms of `R(-)_*` are *proved* from those of `L(-)^*` by conjugation (Mathlib's
 `conjugateEquiv_comp`, `conjugateEquiv_whiskerLeft`, `conjugateEquiv_whiskerRight`,
 `conjugateEquiv_associator_hom`, `conjugateEquiv_leftUnitor_hom`, `conjugateEquiv_rightUnitor_hom`).
-The conjugacy of the two pseudofunctors ([GL26, Lemma 2.13], `lem:spacey_Lipman_Hashimoto`; Lipman
-(3.6.2)) then holds by construction.  The file uses Mathlib alone.
+The conjugacy of the two pseudofunctors (compare [GL26, Lemma 2.13] and [Lipman, (3.6.2)]) then
+holds by construction.  The file uses Mathlib alone.
 
 ## Main definitions
 
@@ -53,7 +54,7 @@ variable {S : Type u} [Category.{v} S] (P : PullPseudofunctor.{v, u, v₁, u₁}
 
 /-- `R(f ≫ g)_* ≅ Rg_* Rf_*` (Mathlib order `push f ⋙ push g`), *defined* as the conjugate of
 `(pullComp f g)⁻¹`, i.e. the composition law of `R(-)_*` induced by uniqueness of adjoints
-(Stacks 0D6E). -/
+(compare [Stacks, Tag 0D6E]). -/
 def pushComp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) : P.push (f ≫ g) ≅ P.push f ⋙ P.push g :=
   ((conjugateIsoEquiv ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))) (P.pullComp f g)).symm
 

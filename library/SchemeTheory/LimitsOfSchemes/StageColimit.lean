@@ -21,9 +21,10 @@ public import SchemeTheory.LimitsOfSchemes.LimitApproxFunctor.Shrinking
 
 Let `F : K ⥤ CommRingCat` be a diagram of rings over a preorder and let `P` single out subalgebras
 of each `F.obj k`. The pairs `(k, A)` of a stage and a distinguished subalgebra form a preorder:
-`(k, A)` is below `(k', A')` if `k ≤ k'` and the transition carries `A` into `A'`. In the proof of
-[Stacks, Tag 07RN] the stages of an approximating system are glued with the spectra of the `A` along
-models of the overlap.
+`(k, A)` is below `(k', A')` if `k ≤ k'` and the transition carries `A` into `A'`. They serve to
+write a scheme as a limit of schemes of finite type over the integers ([Stacks, Tag 07RN]), where
+the stages of an approximating system are glued with the spectra of the `A` along models of the
+overlap.
 
 ## Main definitions
 

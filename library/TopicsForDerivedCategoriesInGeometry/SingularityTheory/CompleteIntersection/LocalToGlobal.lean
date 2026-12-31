@@ -17,10 +17,9 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteInt
 /-!
 # The local-to-global Ext spectral sequence
 
-For a Noetherian scheme $X$ and $E, F \in D^b_{\mathrm{coh}}(X)$, the local-to-global Ext
-spectral sequence
-$E_2^{p,q} = H^p(X, \mathcal{E}xt^q(E, F)) \Longrightarrow \operatorname{Hom}(E, F[p + q])$
-of [Lan26l, §2.6], display (2.2) (`eq:local_to_global`): the hypercohomology spectral sequence
+For a Noetherian scheme $X$ and $E, F \in D^b_{\mathrm{coh}}(X)$, the local-to-global Ext spectral
+sequence $E_2^{p,q} = H^p(X, \mathcal{E}xt^q(E, F)) \Longrightarrow \operatorname{Hom}(E, F[p + q])$
+([Lan26l, Section 2.6]) is the hypercohomology spectral sequence
 `DCAG.Cohomology.FilteredComplex.hypercohomologySpectralSequence` of $R\mathcal{H}om(E, F)$.
 
 ## Main definitions
@@ -46,16 +45,16 @@ of [Lan26l, §2.6], display (2.2) (`eq:local_to_global`): the hypercohomology sp
 
 ## Implementation notes
 
-The derived categories are the standard model.  The cohomology of an object $K$ of $D(X)$ is that
-of $R\Gamma(X, K)$ in $D(\Gamma(X, \mathcal{O}_X))$, where $R\Gamma(X, -)$ is the derived global
-sections functor carried by the spectral sequence.  Convergence is AxiomMath's
+The derived categories are the standard model.  The cohomology of an object $K$ of $D(X)$ is that of
+$R\Gamma(X, K)$ in $D(\Gamma(X, \mathcal{O}_X))$, where $R\Gamma(X, -)$ is the derived global
+sections functor carried by the spectral sequence.  Convergence is
 `CategoryTheory.SpectralSequence.AbutsTo`: a finite decreasing filtration of the abutment whose
 successive quotients are the terms of the infinity page.
 
 ## References
 
-* [Lan26l], §2.6
-* [Stacks, Tags 0B6A, 0BKM, 0BKZ, 0G9Q, 0A3G]
+* [Lan26l], Section 2.6
+* [Stacks, Tag 0BKZ]
 -/
 
 @[expose] public section
@@ -124,8 +123,9 @@ def localToGlobalEdge (n : ℤ) :
   (homologyRightDerivedGlobalSectionsEdge X T.RΓ T.α T.isRightDerived n).app
     (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F)
 
-/-- `localToGlobalEdge` is the component at $R\mathcal{H}om(E, F)$ of the edge morphism of
-[Stacks, Tag 0BKZ]. -/
+/-- `localToGlobalEdge` is the component at $R\mathcal{H}om(E, F)$ of the edge morphism
+$H^n(R\Gamma(X, K)) \to \Gamma(X, H^n(K))$ of the hypercohomology spectral sequence of a complex $K$
+([Stacks, Tag 0BKZ]). -/
 theorem localToGlobalEdge_eq (n : ℤ) :
     let T := (hypercohomologySpectralSequence X.toRingedSpace
       (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F)).truncation

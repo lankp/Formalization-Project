@@ -16,12 +16,13 @@ public import SchemeTheory.LimitsOfSchemes.RelativeApproximation.ClosedImmersion
 /-!
 # The convention on limits in the site passes to cartesian subsystems
 
-[Stacks Project, Tag 07SD] assumes that every ring considered has its spectrum in the big fppf site.
-For an inverse system `D` this is `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits`. Let `G` be
-a reindexing and `D' ⟶ G ⋙ D` a natural transformation with cartesian naturality squares, such that
-for every `j` the stages of `D'` over `j` are initial among the stages of `D` over `G j`. If `D`
-satisfies the convention, then so does `D'`. An example is the system of inverse images of an open
-subspace of a stage in the later stages.
+An inverse system `D` satisfies the *site convention*
+`AlgebraicGeometry.Space.SiteContainsBaseChangeLimits` if the limits of the base changes of its
+stages to an affine scheme over a stage lie in the big fppf site ([Stacks Project, Tag 07SD]). Let
+`G` be a reindexing and `D' ⟶ G ⋙ D` a natural transformation with cartesian naturality squares,
+such that for every `j` the stages of `D'` over `j` are initial among the stages of `D` over `G j`.
+If `D` satisfies the convention, then so does `D'`. An example is the system of inverse images of an
+open subspace of a stage in the later stages.
 
 ## Main results
 

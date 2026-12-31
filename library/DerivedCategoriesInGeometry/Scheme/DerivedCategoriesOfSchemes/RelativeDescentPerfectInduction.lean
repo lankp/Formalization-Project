@@ -14,12 +14,12 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorD
 /-!
 # Descent of relatively perfect objects: induction on quasi-compact opens
 
-Consider the relative descent situation of [Stacks, Tag 0DI6]: `S = lim Sᵢ` with affine transition
-morphisms, `X₀ ⟶ S₀` flat of finite presentation, `Xᵢ` and `X` its base changes.  By
-[Stacks, Tag 0DI8] each `S`-perfect object of `D(𝒪_X)` is the derived pullback of an `Sᵢ`-perfect
-object of some `D(𝒪_{Xᵢ})`.  By induction on quasi-compact opens of `X₀`, [Stacks, Tag 08DR], this
-holds if it holds over the affine opens lying over an affine open of `S₀` and passes from `U₀`, `V₀`
-and `U₀ ∩ V₀` to `U₀ ∪ V₀`.
+Consider a relative descent situation (`AlgebraicGeometry.RelativeDescentSituation`, [Stacks, Tag
+0DI6]): `S = lim Sᵢ` with affine transition morphisms, `X₀ ⟶ S₀` flat of finite presentation, `Xᵢ`
+and `X` its base changes.  Each `S`-perfect object of `D(𝒪_X)` is the derived pullback of an
+`Sᵢ`-perfect object of some `D(𝒪_{Xᵢ})` ([Stacks, Tag 0DI8]).  By induction on quasi-compact opens
+of `X₀` ([Stacks, Tag 08DR]) this holds if it holds over the affine opens lying over an affine open
+of `S₀` and passes from `U₀`, `V₀` and `U₀ ∩ V₀` to `U₀ ∪ V₀`.
 
 ## Main definitions
 
@@ -74,13 +74,14 @@ def canonicalStageCertificates (i : D.LaterIndex) : D.StageCertificates i :=
 /-! ### The property the induction runs on -/
 
 /-- **Each `S`-perfect object of `D(𝒪_X)` is the derived pullback of an `Sᵢ`-perfect object of
-`D(𝒪_{Xᵢ})` for some `i`**: the essential surjectivity in [Stacks, Tag 0DI8], with relative
-perfectness as in [Stacks, Tag 0DI0]. -/
+`D(𝒪_{Xᵢ})` for some `i`**: the essential surjectivity in [Stacks, Tag 0DI8]. An object is
+`S`-perfect if it is pseudo-coherent and locally has finite Tor dimension over `S`
+(`AlgebraicGeometry.Scheme.Hom.IsPerfectRelativeTo`). -/
 def PerfectEssentiallySurjectiveCanonical : Prop :=
   D.PerfectEssentiallySurjective D.canonicalLimitCertificates D.canonicalStageCertificates
 
-/-- **Descent of relatively perfect objects over a quasi-compact open `U₀` of `X₀`**: the essential
-surjectivity in [Stacks, Tag 0DI8] for the situation restricted to `U₀`. -/
+/-- **Descent of relatively perfect objects over a quasi-compact open `U₀` of `X₀`**:
+`PerfectEssentiallySurjectiveCanonical` for the situation restricted to `U₀`. -/
 def RestrictPerfectEssentiallySurjective (U₀ : D.X₀.left.Opens)
     (hU₀ : IsCompact (U₀ : Set D.X₀.left)) : Prop :=
   (D.restrict U₀ hU₀).PerfectEssentiallySurjectiveCanonical

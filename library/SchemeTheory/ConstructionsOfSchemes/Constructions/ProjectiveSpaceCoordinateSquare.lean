@@ -62,8 +62,8 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 variable {n : ℕ} {X : Scheme.{u}} {L : X.Modules} [DCAG.Ample.IsInvertibleModule X L]
 
-/-- The preimage of `D₊(Tᵢ)` under the morphism to `ℙⁿ` of [Stacks, Tag 01ND] is the nonvanishing
-open `X_{sᵢ}`. -/
+/-- The preimage of `D₊(Tᵢ)` under the morphism `X ⟶ ℙⁿ` that generating global sections `s₀, …, sₙ`
+of `L` define ([Stacks, Tag 01ND]) is the nonvanishing open `X_{sᵢ}`. -/
 theorem preimage_basicOpen_toProjectiveSpaceAtUniverse
     (s : Fin (n + 1) → Γ(L, ⊤)) (hs : DCAG.ProjectiveFromSections.GeneratesStalks s)
     (i : Fin (n + 1)) :

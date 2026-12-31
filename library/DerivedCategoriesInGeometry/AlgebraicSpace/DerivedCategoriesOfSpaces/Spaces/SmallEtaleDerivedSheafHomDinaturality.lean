@@ -15,11 +15,10 @@ public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorHomAdjunc
 /-!
 # Dinaturality of the tensor–internal-Hom adjunction on an algebraic space
 
-For an algebraic space `X` and objects `P, P'` of `D(𝒪_X)`, the adjunctions
-`- ⊗^L P ⊣ R𝓗om(P, -)` of Stacks 08J8
-(`AlgebraicGeometry.Space.smallEtaleDerivedTensorSheafHomAdjunction`) are compatible with
-morphisms `φ : P' ⟶ P`: postcomposing `ψ : A ⟶ R𝓗om(P, C)` with `R𝓗om(φ, C)` corresponds to
-precomposing the transpose of `ψ` with `1 ⊗ φ`.
+For an algebraic space `X` and objects `P, P'` of `D(𝒪_X)`, the adjunctions `- ⊗^L P ⊣ R𝓗om(P, -)`
+(`AlgebraicGeometry.Space.smallEtaleDerivedTensorSheafHomAdjunction`, [Stacks, Tag 08J8]) are
+compatible with morphisms `φ : P' ⟶ P`: postcomposing `ψ : A ⟶ R𝓗om(P, C)` with `R𝓗om(φ, C)`
+corresponds to precomposing the transpose of `ψ` with `1 ⊗ φ`.
 
 ## Main results
 
@@ -56,8 +55,8 @@ private theorem homEquiv_symm_dinatural (Y : RingedSite.{u, u, u})
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
-/-- The adjunction of Stacks 08J8 on an algebraic space is the adjunction of its model transported
-along the derived equivalence. -/
+/-- The adjunction of `- ⊗^L P` and `R𝓗om(P, -)` ([Stacks, Tag 08J8]) on an algebraic space is the
+adjunction of its model transported along the derived equivalence. -/
 theorem smallEtaleDerivedTensorSheafHomAdjunction_eq_transported
     (P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     smallEtaleDerivedTensorSheafHomAdjunction B S hS X P =

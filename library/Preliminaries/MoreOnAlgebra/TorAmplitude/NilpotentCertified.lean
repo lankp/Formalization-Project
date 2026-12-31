@@ -12,17 +12,9 @@ public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import Mathlib.CategoryTheory.Adjunction.Additive
 
 /-!
-# Stacks 0H75 at the three-field certificate of Stacks 0652
+# Additivity of extension of scalars between two universes
 
-Let `R' → R` be a surjective map of commutative rings whose kernel is a nilpotent ideal, let `K` be
-an object of `D(R')` and let `L` be derived extension of scalars along `R' → R`. Then `L.obj K` has
-Tor amplitude in `[a, b]` if and only if `K` does.
-
-## References
-
-* [Stacks Project, Tag 0652](https://stacks.math.columbia.edu/tag/0652)
-* [Stacks Project, Tag 0BYI](https://stacks.math.columbia.edu/tag/0BYI)
-* [Stacks Project, Tag 0H75](https://stacks.math.columbia.edu/tag/0H75)
+Extension of scalars along a map of rings in two universes is an additive functor.
 -/
 
 @[expose] public section

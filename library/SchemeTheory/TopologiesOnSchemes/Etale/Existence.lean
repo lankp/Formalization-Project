@@ -44,8 +44,9 @@ namespace AlgebraicGeometry
 
 namespace BigEtaleSite
 
-/-- The bound and the ordinal of [Stacks, Tag 000X] for the étale coverings of the schemes of size
-below `κ`. -/
+/-- A bound for the number of members of an étale covering of the schemes of size below `κ`, with a
+limit ordinal: the coverings within the bound contain `Cov₀`, form a site and represent every étale
+covering up to combinatorial equivalence ([Stacks, Tag 000X]). -/
 noncomputable def boundedCoverings (κ : Cardinal.{u})
     (Cov₀ : Set (Covering.{u + 1, u, u + 1} (SchemeBelow κ))) [Small.{u + 1} Cov₀]
     (hCov₀ : ∀ 𝒰 ∈ Cov₀, IsEtaleCovering 𝒰) :
@@ -59,9 +60,10 @@ noncomputable def boundedCoverings (κ : Cardinal.{u})
   have h := exists_covBounded_isSite (IsEtaleCovering (κ := κ)) (isSite_etaleCutoff κ) Cov₀ hCov₀
   ⟨(h.choose, h.choose_spec.choose), h.choose_spec.choose_spec⟩
 
-/-- A big étale site with cutoff `κ`, a cardinal which satisfies the conditions of
-[Stacks, Tag 000J], with initial schemes `S₀` and with initial coverings `Cov₀`; the bound for the
-coverings is that of [Stacks, Tag 000X]. -/
+/-- A big étale site with cutoff `κ`, initial schemes `S₀` and initial coverings `Cov₀`. The cutoff
+is a strong limit cardinal such that a countable diagram of schemes of size below `κ` has the same
+limits and colimits among these as among all schemes (`IsBigSchemeCutoff`, [Stacks, Tag 000J]). The
+coverings are those within the bound of `boundedCoverings`. -/
 noncomputable def ofCutoff (κ : Cardinal.{u}) (hκ : IsBigSchemeCutoff κ)
     (S₀ : Set AlgebraicGeometry.Scheme.{u}) [Small.{u} S₀] (hS₀ : ∀ X ∈ S₀, X.size < κ)
     (Cov₀ : Set (Covering.{u + 1, u, u + 1} (SchemeBelow κ))) [Small.{u + 1} Cov₀]

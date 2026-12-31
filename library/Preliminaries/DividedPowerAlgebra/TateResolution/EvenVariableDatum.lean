@@ -104,8 +104,8 @@ theorem EvenVariableAlgebra.differential_monomial_one_succ
 
 omit [IsDifferentialGradedAlgebra 𝒜 dA] in
 /-- A differential of $A\langle x\rangle$ that is compatible with the divided powers, restricts to
-the differential of $A$ and sends $x$ to $f$ has on $a x^{(n)}$ the value of the differential of
-[Avr98, Construction 6.1.1]. -/
+the differential of $A$ and sends $x$ to $f$ has on $a x^{(n)}$ the value
+$\partial(a)x^{(n)}+(-1)^{|a|}afx^{(n-1)}$ ([Avr98, Construction 6.1.1]). -/
 theorem EvenVariableAlgebra.differential_monomial_eq
     (dExt : EvenVariableAlgebra A →ₗ[R] EvenVariableAlgebra A)
     [IsDifferentialGradedAlgebra (EvenVariableAlgebra.grade 𝒜 d) dExt]
@@ -151,11 +151,11 @@ theorem EvenVariableAlgebra.eq_evenPolynomialDifferential
   | add n a x hx =>
     rw [map_add, map_add, hx, differential_monomial_eq 𝒜 γ dA d hd f dExt hbase hgen]
 
-/-- For a cycle $f$ of degree $d - 1$, the differential of
-$A\langle x \mid \partial x = f\rangle$ of [Avr98, Construction 6.1.1] is compatible with the
-divided powers: $\partial y^{(n)} = \partial(y)\, y^{(n-1)}$ for $y$ of positive even degree.
-This is AxiomMath's lemma `evenPolynomialDifferential_compatible`, a part of its theorem
-`existsUnique_differential_evenVariableAlgebra` (Stacks, Tag 09PM), on which the proof rests. -/
+/-- For a cycle $f$ of degree $d - 1$, the differential of $A\langle x \mid \partial x = f\rangle$
+is compatible with the divided powers: $\partial y^{(n)} = \partial(y)\, y^{(n-1)}$ for $y$ of
+positive even degree. This is AxiomMath's lemma `evenPolynomialDifferential_compatible`, a part of
+its theorem `existsUnique_differential_evenVariableAlgebra` (Stacks, Tag 09PM), on which the proof
+rests. -/
 theorem isCompatibleWithDifferential_evenPolynomialDifferential
     [IsCompatibleWithDifferential γ dA] (hf : f ∈ 𝒜 (d - 1)) (hdf : dA f = 0) :
     IsCompatibleWithDifferential (evenVariableDividedPowerStructure d hd γ)
@@ -202,8 +202,8 @@ theorem TateDatum.adjoinEvenVariable_grade :
       EvenVariableAlgebra.grade B.algebra.grade (d + 1) :=
   rfl
 
-/-- The differential of $A\langle x \mid \partial x = z\rangle$ is that of
-[Avr98, Construction 6.1.1]. -/
+/-- The differential of $A\langle x \mid \partial x = z\rangle$ is
+$ax^{(n)}\mapsto\partial(a)x^{(n)}+(-1)^{|a|}azx^{(n-1)}$ ([Avr98, Construction 6.1.1]). -/
 theorem TateDatum.adjoinEvenVariable_differential :
     (B.adjoinEvenVariable d hd z).differential =
       evenPolynomialDifferential B.algebra.grade B.differential (z : B.algebra.carrier) :=

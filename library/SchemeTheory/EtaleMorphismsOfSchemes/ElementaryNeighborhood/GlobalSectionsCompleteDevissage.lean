@@ -21,8 +21,6 @@ public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSu
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_residueFieldMap_opens_comp`: an open subscheme of an elementary étale
-  neighbourhood has the same residue field at the distinguished point as the base.
 * `AlgebraicGeometry.exists_affine_elementaryEtaleNeighborhood_completeDevissageAt_globalSections`:
   let `f : X ⟶ S` be locally of finite type and `F` a quasi-coherent module of finite type; for
   every point `x` there are affine elementary étale neighbourhoods `U` of `(X, x)` and `V` of

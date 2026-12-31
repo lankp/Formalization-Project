@@ -36,7 +36,8 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.N
 
 The cube of identities of an algebraic space, with the zero kernel, satisfies the hypotheses under
 which the base change morphism of the cube is an isomorphism.  For a Noetherian space it is an
-example of the cube of [GL26, Setup 2.20].
+example of the cube setup `IsFMCubeSetup` ([GL26, Setup 2.20]): `f₁`, `f₂` proper and flat, `S` and
+`T` Noetherian.
 
 ## Main results
 

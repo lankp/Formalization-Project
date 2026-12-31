@@ -23,9 +23,9 @@ public import SchemeTheory.MoreOnFlatness.Compactification.DenseInterior
 /-!
 # Independence of the upper shriek functor from the compactification
 
-Let `f : X ⟶ Y` be a morphism of schemes separated and of finite type over a Noetherian scheme.  By
-[Stacks, Tag 0AA0] the functor `f^!` on `D⁺_QCoh(𝒪_Y)` does not depend on the compactification of
-`X` over `Y`, up to canonical isomorphism.  Two compactifications have a common refinement with
+Let `f : X ⟶ Y` be a morphism of schemes separated and of finite type over a Noetherian scheme.  The
+functor `f^!` on `D⁺_QCoh(𝒪_Y)` does not depend on the compactification of `X` over `Y`, up to
+canonical isomorphism ([Stacks, Tag 0AA0]). Two compactifications have a common refinement with
 dense interior ([Stacks, Tag 0ATU]), and its two projections preserve the interior.
 
 ## Main definitions
@@ -52,8 +52,9 @@ namespace DCAG.Duality
 
 variable {S : Scheme.{u}} [IsNoetherian S] {X Y : FTS S} (f : X ⟶ Y)
 
-/-- The situation of [Stacks, Tag 0ATU] for `f`, given one compactification.  Over a Noetherian base
-its open immersion is quasi-compact. -/
+/-- The object of `AlgebraicGeometry.CategoryOfCompactifications` given by `f` and one
+compactification: `X` is a quasi-compact open subscheme of a scheme proper over `Y`. Over a
+Noetherian base the open immersion is quasi-compact. -/
 abbrev compactificationSituation (j₀ : CompactificationOf (Over.mk f.left)) :
     CategoryOfCompactifications.{u} where
   S := Y.left

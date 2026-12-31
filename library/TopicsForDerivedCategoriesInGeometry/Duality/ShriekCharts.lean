@@ -66,7 +66,8 @@ theorem nonempty_upperShriek_comp_iso {V Y U : AlgebraicSpaces B S hS} {w : V �
 étale and separated with `P` and `V` Noetherian.  Then `(f' ∘ w)^!Ls^*E ≅ L(s' ∘ w)^*f^!E` for
 `E ∈ D^+_qc(X)`: the isomorphism is the composite
 `(f' ∘ w)^!Ls^*E ≅ w^!f'^!Ls^*E ≅ w^!Ls'^*f^!E ≅ Lw^*Ls'^*f^!E ≅ L(s' ∘ w)^*f^!E`, by
-[GL26, Lemma 2.21], [GL26, Lemma 2.23] and [GL26b, Lemma 3.2]. -/
+the composition of upper shriek functors on `D^+_qc` ([GL26, Lemma 2.21]), flat base change
+([GL26, Lemma 2.23]) and `w^! ≅ Lw^*` for étale `w` ([GL26b, Lemma 3.2]). -/
 theorem nonempty_upperShriek_pullQc_iso_of_isEtale {V P U Y X : AlgebraicSpaces B S hS}
     {s' : P ⟶ Y} {f' : P ⟶ U} {f : Y ⟶ X} {s : U ⟶ X} (sq : IsPullback s' f' f s)
     (hVN : IsNoetherian B S hS V.1) (hPN :

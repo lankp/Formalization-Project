@@ -163,8 +163,8 @@ def derivedSheafHomObjectsKInjectiveModelIso :
     derivedSheafHomComparison X (kInjectiveModel X M) (kInjectiveModel X L)
 
 /-- `K ⊗^L_O L` is the class of the total tensor product of the chosen K-flat representative
-of `K` with the chosen K-injective representative of `L`, by the one-sided K-flat comparison
-of Stacks 06YU and the comparison of the two total tensor-product complexes. -/
+of `K` with the chosen K-injective representative of `L`, since one K-flat factor is enough to
+compute the derived tensor product. -/
 def derivedTensorObjectsKFlatLeftModelIso :
     ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj K).obj L ≅
       DerivedCategory.Q.obj (derivedTensorHomTensorModel X K L) :=
@@ -319,9 +319,8 @@ omit [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
     (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)] in
-/-- The complex-level morphism is contravariant in the source of the internal Hom: this is the
-functoriality of Stacks 0BYR in its third complex, together with the compatibility of the
-K-injective resolution with the map induced on internal Hom complexes. -/
+/-- The morphism of complexes `Tot(A ⊗ SheafHom(N, I)) ⟶ SheafHom(N, Tot(A ⊗ I))`, followed by the
+K-injective resolution of `Tot(A ⊗ I)`, is contravariant in `N`. -/
 private lemma derivedTensorHomModelMap_naturality_hom
     (s : kInjectiveModel X M' ⟶ kInjectiveModel X M) :
     derivedTensorHomModelMap X K L M ≫

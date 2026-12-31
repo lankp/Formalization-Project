@@ -20,7 +20,7 @@ public import SchemeTheory.CohomologyOfSchemes.AffineVanishingQuasicoherentCompl
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The Tor-dimension half of [Stacks, Tag 08EV]
+# The Tor dimension of a direct image with proper support
 
 Let `f : X ⟶ S` be a morphism locally of finite type to a locally Noetherian scheme and `E` an
 object of `D(𝒪_X)` with quasi-coherent cohomology, supported on a closed subset proper over `S`, and
@@ -73,10 +73,9 @@ theorem hasTorAmplitudeOver_restrictFunctor {V X S : Scheme.{u}} (f : X ⟶ S) (
   hasTorAmplitudeOver_of_iso ((Scheme.Modules.derivedRestrictIsoDerivedPullback j).app E).symm
     a b (hasTorAmplitudeOver_derivedPullback_of_isOpenImmersion f j E a b hE)
 
-/-- The Tor-dimension half of [Stacks, Tag 08EV] for a morphism of affine schemes. Let
-`h : Z ⟶ W` be a morphism of affine schemes and `B` an object of `D(𝒪_Z)` with quasi-coherent
-cohomology sheaves and Tor amplitude in `[a, b]` over `W`. Then `Rh_*B` has Tor amplitude in
-`[a, b]` on `W`. -/
+/-- Let `h : Z ⟶ W` be a morphism of affine schemes and `B` an object of `D(𝒪_Z)` with
+quasi-coherent cohomology sheaves and Tor amplitude in `[a, b]` over `W`. Then `Rh_*B` has Tor
+amplitude in `[a, b]` on `W` ([Stacks, Tag 08EV], the affine case). -/
 theorem hasTorAmplitude_schemeDerivedPushforward_of_isAffine_of_hasTorAmplitudeOver
     {Z W : Scheme.{u}} [IsAffine Z] [IsAffine W] (h : Z ⟶ W) (B : DerivedCategory Z.Modules)
     (hqc : ∀ i : ℤ, ((DerivedCategory.homologyFunctor Z.Modules i).obj B).IsQuasicoherent)
@@ -113,10 +112,10 @@ theorem hasTorAmplitude_schemeDerivedPushforward_of_isAffine_of_hasTorAmplitudeO
     (schemeDerivedPushforwardRestrictOpenIso h W.isoSpec.inv (Spec.map h.appTop)
       Z.isoSpec.inv hpb B)
 
-/-- The Tor-dimension half of [Stacks, Tag 08EV] over an affine base. Let `g : Y ⟶ W` be a
-morphism of schemes with `W` affine and `Y` quasi-compact and quasi-separated, and let `B` be an
-object of `D(𝒪_Y)` with quasi-coherent cohomology sheaves and finite Tor dimension over `W`. Then
-`Rg_*B` has finite Tor dimension on `W`. -/
+/-- Let `g : Y ⟶ W` be a morphism of schemes with `W` affine and `Y` quasi-compact and
+quasi-separated, and let `B` be an object of `D(𝒪_Y)` with quasi-coherent cohomology sheaves and
+finite Tor dimension over `W`. Then `Rg_*B` has finite Tor dimension on `W` ([Stacks, Tag 08EV],
+over an affine base). -/
 @[sga "5 III 6.3" "special case", sga "6 III 3.7.1" "special case"]
 theorem hasFiniteTorDimension_schemeDerivedPushforward_of_hasTorAmplitudeOver
     {Y W : Scheme.{u}} [IsAffine W] [CompactSpace Y] [QuasiSeparatedSpace Y] (g : Y ⟶ W)
@@ -228,7 +227,7 @@ def schemeDerivedPushforwardIsoOfSuppSubset {X S : Scheme.{u}} (f : X ⟶ S) (U 
     (isoBiprodZero (hzero V le_rfl)).symm ≪≫
     (restrictedDerivedPushforwardRestrictFunctorIso f U.ι).app E
 
-/-! ### The Tor-dimension half of [Stacks, Tag 08EV] -/
+/-! ### The Tor dimension of a direct image with proper support -/
 
 /-- A closed subset proper over `S` meets the preimage of an affine open in a compact set. If
 `T` is a closed subset of `X` proper over `S` and `V` is an affine open of `S`, then `T ∩ f⁻¹V` is
@@ -278,10 +277,10 @@ private theorem hasTorAmplitudeOver_morphismRestrict {X S : Scheme.{u}} (f : X �
     rw [morphismRestrict_ι]
     exact hasTorAmplitudeOver_restrictFunctor f (f ⁻¹ᵁ V).ι E a b h)
 
-/-- The Tor-dimension half of [Stacks, Tag 08EV]. Let `S` be a locally Noetherian scheme,
-`f : X ⟶ S` locally of finite type and `E` an object of `D(𝒪_X)` with quasi-coherent cohomology
-sheaves, all supported on a closed subset `T` proper over `S`, and of finite Tor dimension over
-`S`. Then `Rf_*E` is of locally finite Tor dimension on `S`. -/
+/-- Let `S` be a locally Noetherian scheme, `f : X ⟶ S` locally of finite type and `E` an object of
+`D(𝒪_X)` with quasi-coherent cohomology sheaves, all supported on a closed subset `T` proper over
+`S`, and of finite Tor dimension over `S`. Then `Rf_*E` is of locally finite Tor dimension on `S`
+([Stacks, Tag 08EV], the part on the Tor dimension). -/
 @[sga "5 III 6.3" "special case"]
 theorem locallyHasFiniteTorDimension_derivedPushforward_of_isProperOver
     {X S : Scheme.{u}} (f : X ⟶ S) [IsLocallyNoetherian S] [LocallyOfFiniteType f]

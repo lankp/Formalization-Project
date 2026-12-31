@@ -21,11 +21,11 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.LocalRings.
 Let `f` be a regular element of a commutative ring `Q`, let $R=Q/(f)$, let `M` be an `R`-module and
 $U\to M$ a resolution by free `Q`-modules with a homotopy `σ` such that
 $\partial\sigma+\sigma\partial=f$ and $\sigma^2=0$.  Then `U` is a differential graded module over
-$A=Q[y\mid\partial(y)=f]$, and the resolution $F(A,U)$ of `M` over `R` of
-[Avr98, Theorem 3.1.1] is the complex `G` of `ChainComplex.Shamash`, with the terms
-$G_n=\bigoplus_iRx^{(i)}\otimes_QU_{n-2i}$ and the differential
-$\partial(x^{(i)}\otimes u)=x^{(i-1)}\otimes\sigma(u)+x^{(i)}\otimes\partial(u)$.  Hence `G` is a
-free resolution of `M` over `R`.
+$A=Q[y\mid\partial(y)=f]$, and the resolution $F(A,U)$ of `M` over `R` ([Avr98, Theorem 3.1.1]) is
+the complex `G` of `ChainComplex.Shamash`, with the terms $G_n=\bigoplus_iRx^{(i)}\otimes_QU_{n-2i}$
+and the differential $\partial(x^{(i)}\otimes
+u)=x^{(i-1)}\otimes\sigma(u)+x^{(i)}\otimes\partial(u)$.  Hence `G` is a free resolution of `M` over
+`R`.
 
 ## Main definitions
 

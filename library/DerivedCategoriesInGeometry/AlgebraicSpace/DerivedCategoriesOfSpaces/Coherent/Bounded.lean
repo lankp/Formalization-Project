@@ -34,8 +34,7 @@ algebraic space, and the direct image along a proper morphism.
 ## Main definitions
 
 * `BaseChange.DbCohC`: `D^b_Coh(X)` in AxiomMath's sense: the bounded objects of `D(𝒪_X)` all of
-  whose cohomology sheaves are coherent (`derivedCategoryBBounded` of its `isCoherent`, the form in
-  which Stacks 08GK is stated).
+  whose cohomology sheaves are coherent (`derivedCategoryBBounded` of its `isCoherent`).
 
 ## Main results
 
@@ -122,9 +121,9 @@ open DerivedCategoryB DCAG.AlgebraicSpace
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- **`D^b_Coh(X)`** in AxiomMath's sense: the bounded objects of `D(𝒪_X)` all of whose cohomology
-sheaves are coherent (`derivedCategoryBBounded` of its `isCoherent`, the form in which Stacks 08GK
-is stated).  On a Noetherian space it is `DbCoh X` (`dbCoh_iff_of_isNoetherian`, Stacks 08IK).  An
-abbreviation that fixes the type `D B S hS X`, in which instances are found. -/
+sheaves are coherent (`derivedCategoryBBounded` of its `isCoherent`).  On a Noetherian space it is
+`DbCoh X`, the bounded pseudo-coherent objects of `D_qc(X)` (`dbCoh_iff_of_isNoetherian`, [Stacks,
+Tag 08IK]).  An abbreviation that fixes the type `D B S hS X`, in which instances are found. -/
 abbrev DbCohC (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
   derivedCategoryBBounded (isCoherent.{u, u} B S hS X.1 X.2)
 

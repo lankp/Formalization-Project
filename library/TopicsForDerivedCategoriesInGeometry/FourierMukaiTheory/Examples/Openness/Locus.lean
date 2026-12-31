@@ -27,7 +27,9 @@ Every hypothesis-carrying notion of
 
 * **Proposition 12.8** (`isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd`,
   `prop:relatively_perfect_locus`): its hypotheses are
-  those of Setup 2.20, satisfiable by `setup_hypotheses_satisfiable` (the base space of
+  proper flat morphisms `f₁`, `f₂` to a Noetherian space (for one locus alone the flatness of the
+  other morphism is enough), satisfiable by
+  `setup_hypotheses_satisfiable` (the base space of
   an affine locally Noetherian scheme, identity morphisms), with the zero kernel
   `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`; for it both loci are all of `|S'|`
   (`isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd_nonVacuity`), so the loci are not empty for

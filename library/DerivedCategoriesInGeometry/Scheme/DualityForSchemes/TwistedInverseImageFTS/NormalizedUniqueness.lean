@@ -20,18 +20,14 @@ formalism of a choice of compactifications, a dualizing complex normalized relat
 and `𝒰` is unique up to unique isomorphism ([Stacks, Tag 0AU7]).
 
 Given two, `(K, α_i)` and `(K', α'_i)`, the isomorphisms `α'^{-1}_i ∘ α_i : K|_{U_i} ≅ K'|_{U_i}`
-agree on the overlaps, because both normalizations restrict to the canonical ones there. They
-glue to a unique morphism `K ⟶ K'` (`DCAG.Cohomology.GlueingComplexes`), because negative
-self-Ext of the dualizing complex `K` vanishes on every open
-(`DCAG.Duality.eq_zero_of_isDualizingComplex`), and the glued morphism is invertible, its
-inverse being glued from the inverses. The source argues instead with the invertible object
-`R𝓗om(K, K')` of [Stacks, Tag 0ATP]; the glueing of morphisms used here is the same sheaf
-property of `Hom` in negative degrees.
+agree on the overlaps, because both normalizations restrict to the canonical ones there. They glue
+to a unique morphism `K ⟶ K'` (`DCAG.Cohomology.GlueingComplexes`), because negative self-Ext of the
+dualizing complex `K` vanishes on every open (`DCAG.Duality.eq_zero_of_isDualizingComplex`), and the
+glued morphism is invertible, its inverse being glued from the inverses.
 
 ## Main results
 
-* `DCAG.Duality.Normalized.existsUnique_iso_ofCompactifications`: **[Stacks, Tag 0AU7]** for
-  the upper shriek functors of compactifications.
+* `DCAG.Duality.Normalized.existsUnique_iso_ofCompactifications`: the uniqueness.
 
 ## References
 
@@ -295,10 +291,11 @@ private theorem comp_eq_id_of_map_eq_compareHom
       ((congrArg₂ (· ≫ ·) (hφ i) (hψ i)).trans (compareHom_comp c 𝒩₁ 𝒩₂ 𝒩₁ i))).trans
     (hu _ fun i => (CategoryTheory.Functor.map_id _ _).trans (compareHom_self c 𝒩₁ i).symm).symm
 
-/-- **[Stacks, Tag 0AU7]** for the upper shriek functors of compactifications. In Situation 0AU4,
-let `X` be of finite type over `S` and `𝒰` a finite open covering of `X` by schemes separated over
-`S`. A dualizing complex normalized relative to `ω_S^•` and `𝒰` is unique up to unique
-isomorphism: for two of them, `(K, α_i)` and `(K', α'_i)`, there is exactly one isomorphism
+/-- **Normalized dualizing complexes are unique up to unique isomorphism** ([Stacks, Tag 0AU7]), for
+the upper shriek functors of compactifications. Let `S` be Noetherian with a dualizing complex
+`ω_S^•`, let `X` be of finite type over `S` and `𝒰` a finite open covering of `X` by schemes
+separated over `S`. A dualizing complex normalized relative to `ω_S^•` and `𝒰` is unique up to
+unique isomorphism: for two of them, `(K, α_i)` and `(K', α'_i)`, there is exactly one isomorphism
 `K ≅ K'` carrying `α_i` to `α'_i` on every member. -/
 theorem existsUnique_iso_ofCompactifications
     (hωS : haveI := hp.base_noetherian; IsDualizingComplex ωS.obj.obj)

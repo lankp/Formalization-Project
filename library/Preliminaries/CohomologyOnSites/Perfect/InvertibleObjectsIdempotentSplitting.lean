@@ -15,8 +15,9 @@ public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjectsIdempoten
 Let `(C, O)` be a ringed site, `K` a complex of `O`-modules and `(e_n)_{n ∈ ℤ}` a locally finite
 complete family of orthogonal idempotents of `Γ(C, O)` such that `e_n` acts on the cohomology
 sheaf `H^k(K)` as the identity when `k = n` and as zero otherwise. If each `H^n(K)` is invertible
-over the factor `e_n O`, then `K` satisfies clause (2) of Stacks 0FPY, with `O_n = e_n O` and
-`ℋ^n = H^n(K)`.
+over the factor `e_n O`, then `K ≅ ⨁_n H^n(K)[-n]` is a decomposition into shifted invertible
+modules over the factors of `O = ∏_n e_n O`
+(`AlgebraicGeometry.RingedSite.InvertibleDerived.HasInvertibleModuleDecomposition`).
 
 ## Main definitions
 
@@ -28,7 +29,7 @@ over the factor `e_n O`, then `K` satisfies clause (2) of Stacks 0FPY, with `O_n
 ## Main results
 
 * `AlgebraicGeometry.RingedSite.InvertibleDerived.hasInvertibleModuleDecomposition_of_idempotents`:
-  clause (2) of Stacks 0FPY from such a family of idempotents.
+  the decomposition from such a family of idempotents.
 
 ## Implementation notes
 
@@ -115,7 +116,7 @@ theorem smulNatTrans_comp (t : GlobalSection X) :
 
 end SMul
 
-/-! ### Clause (2) of Stacks 0FPY from global idempotents -/
+/-! ### The decomposition given by global idempotents -/
 
 section Decomposition
 
@@ -139,11 +140,11 @@ theorem actsAsOne_homology (n : ℤ) : E.ActsAsOne n (K.homology n) := by
   rw [ite_eq_left rfl, smulNatTrans_app] at h
   exact ConcreteCategory.congr_hom (congrArg (fun f => f.val.app U) h) m
 
-/-- **Clause (2) of Stacks 0FPY from global idempotents.** Let `(e_n)` be a locally finite
-complete family of orthogonal idempotents of `Γ(C, O)` such that `e_n` acts on `H^k(K)` as the
-identity for `k = n` and as zero otherwise, and such that each `H^n(K)` is an invertible module
-over the factor `e_n O`. Then `K` admits the decomposition of clause (2) of Stacks 0FPY, with
-`O_n = e_n O` and `ℋ^n = H^n(K)`. -/
+/-- **Global idempotents give a decomposition into shifted invertible modules.** Let `(e_n)` be a
+locally finite complete family of orthogonal idempotents of `Γ(C, O)` such that `e_n` acts on
+`H^k(K)` as the identity for `k = n` and as zero otherwise, and such that each `H^n(K)` is an
+invertible module over the factor `e_n O`. Then `O = ∏_n e_n O` and `K = ⨁_n H^n(K)[-n]` in `D(O)`
+([Stacks, Tag 0FPY], (2)). -/
 theorem hasInvertibleModuleDecomposition_of_idempotents
     [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     [HasDerivedCategory.{d} (Mod X.O)]

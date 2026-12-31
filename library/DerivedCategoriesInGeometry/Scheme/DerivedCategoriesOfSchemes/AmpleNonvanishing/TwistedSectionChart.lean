@@ -19,7 +19,7 @@ Let `X` be a scheme with an ample invertible `𝒪_X`-module `L` and `F` a nonze
 `𝒪_X`-module. There are an exponent `p`, a global section `σ` of `L ^⊗ p` with affine nonvanishing
 open `X_σ`, a nonzero section `t` of `F` over `X_σ`, and a nonzero global section `τ` of
 `F ⊗ L ^⊗ p` that restricts on `X_σ` to `t ⊗ σ`. In particular `Γ(X, F ⊗ L ^⊗ p) ≠ 0`. This is a
-step of [Stacks, Tag 0BQR].
+step in the proof that the negative powers of `L` generate `D_QCoh(𝒪_X)` ([Stacks, Tag 0BQR]).
 
 ## Main results
 
@@ -94,7 +94,7 @@ theorem exists_section_ne_zero_of_isAffineOpen {X : Scheme.{u}} (F : X.Modules)
       ((Scheme.Modules.restrictFunctor V.ι).obj F)
       (ModuleCat.isZero_iff_subsingleton.mpr hsub')))
 
-/-! ### The chart step of Stacks Tag 0BQR -/
+/-! ### A section over a nonvanishing open extends after a twist -/
 
 /-- For `L` an ample invertible `𝒪_X`-module and `F` a nonzero quasi-coherent `𝒪_X`-module there are
 an exponent `p`, a global section `σ` of `L ^⊗ p` with affine nonvanishing open `U = X_σ`, a nonzero

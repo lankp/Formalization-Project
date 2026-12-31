@@ -49,7 +49,8 @@ module with exact sequences `0 → G → F → G₁ → 0` and `0 → G → 𝒪
   sections.
 * `AlgebraicGeometry.exists_mono_mono_of_over_iso`: two torsion-free coherent modules isomorphic
   over a dense open subset share a coherent submodule that agrees with both over it.
-* `AlgebraicGeometry.exists_mono_mono_free_of_isTorsionFree`: the exact sequences (1.1) of [Deb01].
+* `AlgebraicGeometry.exists_mono_mono_free_of_isTorsionFree`: a torsion-free coherent module and a
+  free module share a coherent submodule that agrees with both over a dense open ([Deb01, (1.1)]).
 
 ## References
 

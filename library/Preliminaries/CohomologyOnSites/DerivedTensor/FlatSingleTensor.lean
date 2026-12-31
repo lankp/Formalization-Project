@@ -11,37 +11,21 @@ public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
 public import Preliminaries.MoreOnAlgebra.TensorComplex.BifunctorSingleLeftComplex
 
 /-!
-# The derived tensor product with a flat module placed in degree zero
+# The total tensor product with a module placed in degree zero
 
-Let `R` be a sheaf of commutative rings on a small site and let `M` be a *flat* sheaf of
-`R`-modules. Then `M` placed in degree zero is a K-flat complex, so the derived tensor product
-`M ⊗^L_R -` of [Stacks, Tag 06YU] is computed by the ordinary total tensor complex, and that
-complex is the ordinary tensor product `M ⊗_R -` applied degreewise. Consequently
-
-`M[0] ⊗^L_R - ≅ (M ⊗_R -)^L`,
-
-the derived functor of the exact functor `M ⊗_R -`. This is the identification that turns a
-question about `M[0] ⊗^L_R K` into a question about sheaves, which is how Stacks 0D9E is proved:
-there `M = g_{n!}ℤ`.
+For a functor `F` of two variables and an object `N`, the total complex of `F(N[0], K)` is `F(N, -)`
+applied degreewise to `K`, naturally in `K`. For the tensor product over a sheaf of commutative
+rings `R`, a flat module placed in degree zero is a K-flat complex. So for `M` flat the derived
+tensor product `M[0] ⊗^L_R -` is `M ⊗_R -` applied degreewise.
 
 ## Main definitions
 
 * `HomologicalComplex.mapBifunctorSingleLeftNatIso`: `Tot(F(N[0], -)) ≅ F(N, -)` applied
   degreewise, as an isomorphism of functors on cochain complexes.
 
-## Implementation notes
+## Main results
 
-The naturality of `HomologicalComplex.mapBifunctorSingleLeftIso` in the second variable is not
-part of the existing objectwise statement and is proved here. In the `inv` direction the
-component is `F(μ⁻¹)` followed by the inclusion of the summand of bidegree `(0, i)`
-(`HomologicalComplex.singleLeftXIso_inv`), the action of `Tot` on a morphism of the second
-variable hits that summand by `HomologicalComplex.ι_mapBifunctorMap`, and what remains is the
-naturality of the natural transformation `F(μ⁻¹)`.
-
-The passage from complexes to the derived category is the standard one: the composite
-isomorphism is an isomorphism of the two functors precomposed with `DerivedCategory.Q`, and
-`CategoryTheory.Localization.fullyFaithfulWhiskeringLeft` turns that into an isomorphism of the
-two functors on the derived category, exactly as `CategoryTheory.derivedCompIso` does.
+* `kFlat_single`: a flat module placed in degree zero is a K-flat complex.
 
 ## References
 

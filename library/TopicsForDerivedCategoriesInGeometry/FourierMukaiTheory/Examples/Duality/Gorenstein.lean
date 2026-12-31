@@ -19,13 +19,14 @@ public import TopicsForDerivedCategoriesInGeometry.Duality.Gorenstein
 /-!
 # Gorenstein morphisms: the identity
 
-The identity of the space of an affine, locally Noetherian scheme satisfies the hypotheses of
-[GL26b, Lemma 4.3] and is Gorenstein.
+The identity of the space of an affine, locally Noetherian scheme is a proper flat morphism of
+Noetherian spaces, and it is Gorenstein, by the criterion that `f^!𝒪` is invertible ([GL26b,
+Lemma 4.3]).
 
 ## Main results
 
 * `DCAG.Examples.isGorenstein_iff_isInvertible_upperShriek_structureQcObj_nonVacuity`:
-  non-vacuity of [GL26b, Lemma 4.3] (`lem:Gorenstein_morphism_iff_invertible`): over an affine
+  over an affine
   locally Noetherian base `S`, the identity of the space of `S` is a proper flat morphism of
   Noetherian algebraic spaces with a Nagata compactification; `𝟙^!𝒪_S ≅ 𝒪_S` is invertible, and so
   the identity is Gorenstein.

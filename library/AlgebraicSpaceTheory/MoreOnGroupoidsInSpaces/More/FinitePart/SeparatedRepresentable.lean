@@ -40,24 +40,26 @@ Let `f : X ⟶ Y` be a separated, flat morphism of algebraic spaces over a schem
 locally of finite presentation. The projection `(X/Y)_fin ⟶ Y` from the finite part of `f` is
 then separated, representable and étale, and when `Y` is a scheme so is `(X/Y)_fin`.
 
-Separatedness is the substance. The relative diagonal of the projection is an open immersion by
-Stacks 04PK, so by the criterion of Stacks 04CD the assertion is that the set of points where
-two pairs `(a, Z₁)` and `(a, Z₂)` of Stacks 04PC agree is closed. The complement of that set is
-the union of the images of `Z₁ ∖ Z₂` and `Z₂ ∖ Z₁` under the projection to the base, and each is
-open: the subtracted subspace is closed by Stacks 04PH, and the projection is flat and locally
-of finite presentation, hence open by Stacks 042S.
+The points of `(X/Y)_fin` over `T` are the pairs `(a, Z)` of a morphism `a : T ⟶ Y` and an open
+subspace `Z` of `T ×_Y X` finite over `T`. The relative diagonal of the projection is an open
+immersion (`AlgebraicGeometry.Space.isOpenImmersion_diagonal_finiteOpenSubspacePresheaf`), so it is
+a closed immersion as soon as the set of points of `T` where two pairs `(a, Z₁)` and `(a, Z₂)` agree
+is closed. The complement of that set is the union of the images of `Z₁ ∖ Z₂` and `Z₂ ∖ Z₁` under
+the projection to `T`. Each is open: `Z₁` and `Z₂` are closed in `T ×_Y X`
+(`AlgebraicGeometry.Space.FiniteOpenSubspace.isClosedSubspace`), and the projection is open, being
+flat and locally of finite presentation.
 
-Étaleness is already Stacks 04QH, which asks only that `f` be separated and locally of finite
-type. Representability of the projection then follows from Stacks 0418, since an étale morphism
-is locally quasi-finite by Stacks 03XU; and representability of `(X/Y)_fin` itself over a
-representable base is Stacks 03XX.
+The projection is étale for every separated `f` locally of finite type
+(`AlgebraicGeometry.Space.isEtale_baseMap_finiteOpenSubspacePresheaf`). An étale morphism is locally
+quasi-finite, and a separated locally quasi-finite morphism is representable by schemes; so
+`(X/Y)_fin` is a scheme if `Y` is.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isSeparated_baseMap_finiteOpenSubspacePresheaf` — Stacks 04RI,
-  part (1): the projection `(X/Y)_fin ⟶ Y` is separated.
-* `AlgebraicGeometry.Space.isRepresentable_finiteOpenSubspacePresheaf_of_isRepresentable` —
-  Stacks 04RI, part (2): if `Y` is a scheme then `(X/Y)_fin` is a scheme.
+* `AlgebraicGeometry.Space.isSeparated_baseMap_finiteOpenSubspacePresheaf`: the projection
+  `(X/Y)_fin ⟶ Y` is separated.
+* `AlgebraicGeometry.Space.isRepresentable_finiteOpenSubspacePresheaf_of_isRepresentable`: if `Y` is
+  a scheme then `(X/Y)_fin` is a scheme.
 
 ## References
 

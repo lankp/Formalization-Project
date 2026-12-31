@@ -122,8 +122,8 @@ def germWedgeSet (p : ℕ) (x : ↥X) :
         fun i => AF.exteriorGenerator.val.app (op U) (s i))}
 
 /-- Every wedge of germs is the germ of a wedge of local sections: a finite family of germs is a
-family of germs of sections over one common neighbourhood, and the comparison of Tag 01CH in
-degree `p` carries the germ of the wedge of those sections to the wedge of the germs. -/
+family of germs of sections over one common neighbourhood, and the isomorphism `(⋀ᵖ F)_x ≅ ⋀ᵖ (F_x)`
+carries the germ of the wedge of those sections to the wedge of the germs. -/
 theorem symm_ιMulti_mem_germWedgeSet (p : ℕ) (x : ↥X)
     (v : Fin p → ↑(TopCat.Presheaf.stalk F.val.presheaf x)) :
     (AF.exteriorPowerStalkEquiv p x).symm
@@ -144,10 +144,9 @@ theorem symm_ιMulti_mem_germWedgeSet (p : ℕ) (x : ↥X)
     (funext fun i => ((TopCat.Presheaf.germ_res_apply F.val.presheaf
       (homOfLE (iInf_le U i)) x hW (s i)).trans (hs i)).symm)
 
-/-- **Germs of wedges of local sections span the stalk of an exterior power.** The stalk of
-`⋀ᵖ F` at `x` is `⋀ᵖ (F_x)` (Tag 01CH in degree `p`), in which the wedges of germs span, and
-every wedge of germs is a germ of a wedge of local sections
-(`SheafOfModules.symm_ιMulti_mem_germWedgeSet`). -/
+/-- **Germs of wedges of local sections span the stalk of an exterior power.** The stalk of `⋀ᵖ F`
+at `x` is `⋀ᵖ (F_x)`, in which the wedges of germs span, and every wedge of germs is a germ of a
+wedge of local sections (`SheafOfModules.symm_ιMulti_mem_germWedgeSet`). -/
 theorem span_germWedgeSet_eq_top (p : ℕ) (x : ↥X) :
     Submodule.span ↑(TopCat.Presheaf.stalk Osharp.obj x) (germWedgeSet AF p x) = ⊤ := by
   refine eq_top_iff.2 fun z _ => ?_
@@ -168,8 +167,8 @@ theorem span_germWedgeSet_eq_top (p : ℕ) (x : ↥X) :
     (by rw [exteriorPower.ιMulti_span]; exact Submodule.mem_top)
   rwa [LinearEquiv.symm_apply_apply] at hz
 
-/-- Tag 01CH in degree `p`, for a package of the three algebras: the germ of the wedge
-`s₀ ∧ ⋯ ∧ s_{p-1}` of local sections goes to the wedge of the germs. -/
+/-- The isomorphism `(⋀ᵖ F)_x ≅ ⋀ᵖ (F_x)` maps the germ of the wedge `s₀ ∧ ⋯ ∧ s_{p-1}` of local
+sections to the wedge of the germs. -/
 theorem exteriorPowerStalkEquiv_germ_wedge (p : ℕ) (x : ↥X) (U : Opens ↥X) (hx : x ∈ U)
     (s : Fin p → F.val.obj (op U)) :
     AF.exteriorPowerStalkEquiv p x

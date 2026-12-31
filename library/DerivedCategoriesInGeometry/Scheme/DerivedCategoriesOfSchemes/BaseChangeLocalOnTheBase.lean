@@ -34,8 +34,8 @@ and `V' ⊆ g⁻¹(V)` is cartesian.
 ## Main results
 
 * `DCAG.Cohomology.DerivedBaseChange.isPullback_resLE_morphismRestrict`: this statement.
-* `DCAG.Cohomology.DerivedBaseChange.isIso_derivedBaseChangeMap_congr`: the base change map of
-  [Stacks, Tag 08HY] depends on the horizontal arrows only up to equality.
+* `DCAG.Cohomology.DerivedBaseChange.isIso_derivedBaseChangeMap_congr`: the derived base change map
+  `Lg^* Rf_* ⟶ Rf'_* L(g')^*` depends on the horizontal arrows only up to equality.
 
 ## References
 

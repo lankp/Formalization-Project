@@ -11,40 +11,38 @@ public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.RelativeD
 public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.UpperShriekBaseChange
 
 /-!
-# The `^*`-`^×` base change map is the base change map of Stacks 0E5D
+# The two constructions of the `^*`-`^×` base change map agree
 
 Guisado Villalgordo–Lank (GL26), §7.2, **Lemma-Definition 7.15**
 (`def:upper_star_upper_cross_bc`) and §9, **Lemma 9.1** (`lem:base_change_relative_formula`),
 **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`).
 
-GL26 defines the base change morphism `β_{f,g} : L(g')^* f^× ⟶ (f')^× Lg^*` of a fibered square as
-that of Stacks 0E5D.  Here it is defined as the mate of `θ⁻¹` for the adjunctions `Rf_* ⊣ f^×`
-(`BaseChange.upperTimesBeta`, Lemma-Definition 7.15 (1)), with `θ` the `^*`-`_*` base
-change map of `Mates.dqcPullPushData`; AxiomMath defines the map of 0E5D as
-`quasicoherentDerivedRightAdjointBaseChangeMap`.  This file proves that they are equal and draws the
-consequences.
+For a fibered square, `f^×` denotes the right adjoint of `Rf_*` on `D_qc`.  The base change morphism
+`β_{f,g} : L(g')^* f^× ⟶ (f')^× Lg^*` is defined here as the mate of `θ⁻¹` for the adjunctions
+`Rf_* ⊣ f^×` (`BaseChange.upperTimesBeta`), with `θ : Lg^* Rf_* ⟶ Rf'_* L(g')^*` the `^*`-`_*` base
+change map of `Mates.dqcPullPushData`.  AxiomMath's
+`quasicoherentDerivedRightAdjointBaseChangeMap` ([Stacks, Tag 0E5D]) is the unit of `Lg^* ⊣ Rg_*`,
+followed by the inverse of `Rg'_* (f')^× ⟶ f^× Rg_*` and the counit of `L(g')^* ⊣ Rg'_*`.  This file
+proves that the two are equal and draws the consequences.
 
 ## Main results
 
-* `theta_eq_squareBaseChange`: `θ` of `dqcPullPushData` is AxiomMath's base change map on `D_qc`
-  (Stacks 07A7);
+* `theta_eq_squareBaseChange`: `θ` of `dqcPullPushData` is AxiomMath's base change map
+  `squareBaseChange` on `D_qc` ([Stacks, Tag 07A7]);
 * `dqcPullPushData_adj_eq_quasicoherentDerivedModuleAdjunction`: the adjunction `Lf^* ⊣ Rf_*` of
   `dqcPullPushData` is AxiomMath's;
-* `betaLeftMate_eq_rightAdjointBaseChange_map`: the left mate of `ξ⁻¹` is the composite of Stacks
-  0E5D;
+* `betaLeftMate_eq_rightAdjointBaseChange_map`: the left mate of `ξ⁻¹`, with
+  `ξ : Rg'_* (f')^× ⟶ f^× Rg_*`, is the composite of unit, `ξ⁻¹` and counit above;
 * **`upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap`**: for a fibered square of
-  quasi-compact quasi-separated algebraic spaces that is Tor independent, `β_{f,g}` is the base
-  change map of Stacks 0E5D, as natural transformations; `isIso_upperTimesBeta_app_iff` is the
-  componentwise consequence for invertibility;
-* **`isIso_upperTimesBeta_app_of_isProper`**: GL26 Lemma 9.1 for `upperTimesBeta`;
+  quasi-compact quasi-separated algebraic spaces that is Tor independent, `β_{f,g}` is
+  `quasicoherentDerivedRightAdjointBaseChangeMap`, as natural transformations;
+  `isIso_upperTimesBeta_app_iff` is the componentwise consequence for invertibility;
+* **`isIso_upperTimesBeta_app_of_isProper`**: `β_{f,g}` is invertible for `f` proper, flat and of
+  finite presentation and Noetherian `X`, `X'` (Lemma 9.1);
 * `betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap`: the morphism
-  `β_{f,g}(𝒪_S)` inside `relativeDualBaseChange` (the map `θ_E` of Lemma 9.2) is the base change
-  map of Stacks 0E5D at `𝒪_S`, followed by `(f')^×(Lg^*𝒪_S ≅ 𝒪_{S'})`.
-
-## Implementation notes
-
-`theta_eq_squareBaseChange` (`θ` is AxiomMath's `squareBaseChange`) is proved from
-`Mates.dqcPullPushData_theta_eq_dqcBaseChange_of_isPullback`.
+  `L(g')^* f^×𝒪_S ⟶ (f')^×𝒪_{S'}` inside `relativeDualBaseChange` (the map `θ_E` of Lemma 9.2) is
+  `quasicoherentDerivedRightAdjointBaseChangeMap` at `𝒪_S`, followed by
+  `(f')^×(Lg^*𝒪_S ≅ 𝒪_{S'})`.
 
 ### Non-vacuity
 
@@ -80,10 +78,10 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X' X Z' Z : Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
-/-- **`θ_□` of Lemma 2.13 is AxiomMath's base change map on `D_qc`** (GL26 Lemma-Definition 7.13,
-`def:upper_star_lower_star_bc`; Stacks 07A7): for a fibered square of quasi-compact quasi-separated
-algebraic spaces, the `^*`-`_*` base change map of `dqcPullPushData` is AxiomMath's
-`squareBaseChange` (`quasicoherentDerivedBaseChange`). -/
+/-- **The two `^*`-`_*` base change maps on `D_qc` agree** (GL26 Lemma-Definition 7.13,
+`def:upper_star_lower_star_bc`; [Stacks, Tag 07A7]): for a fibered square of quasi-compact
+quasi-separated algebraic spaces, the map `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` of `dqcPullPushData` is
+AxiomMath's `squareBaseChange` (`quasicoherentDerivedBaseChange`). -/
 theorem theta_eq_squareBaseChange (sq : IsPullback q'.hom p'.hom p.hom q.hom) :
     dqcPullPushData.theta (commSq_of_isPullback sq) =
       squareBaseChange sq X.property.1 X.property.2 Z.property.2 Z'.property.1
@@ -178,7 +176,8 @@ theorem upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap
       (theta_eq_squareBaseChange sq))
 
 /-- Componentwise form of `upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap`:
-`β_□(E)` is invertible if and only if the base change map of Stacks 0E5D is invertible at `E`. -/
+`β_□(E)` is invertible if and only if `quasicoherentDerivedRightAdjointBaseChangeMap` is invertible
+at `E`. -/
 theorem isIso_upperTimesBeta_app_iff (sq : IsPullback q'.hom p'.hom p.hom q.hom)
     (hθ : IsIso (dqcPullPushData.theta
       (commSq_of_isPullback sq)))
@@ -219,12 +218,12 @@ theorem isIso_upperTimesBeta_app_of_isProper {Y X X' Y' : Sp B S hS} {f : Y ⟶ 
     (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper sq hXN hX'N hf hfl hfp
       E)
 
-/-- **The base change morphism inside Lemma 9.2 is that of Stacks 0E5D** (GL26 Lemma 9.2,
+/-- **The base change morphism of the relative dualizing complex** (GL26 Lemma 9.2,
 `lem:base_change_relative_dualizing_complex`, `eq:base_change_relative_dual`): `betaStructure`,
-the morphism `L(g')^* f^×𝒪_S ⟶ (f')^×𝒪_{S'}` from which `relativeDualBaseChange` (the morphism
-`θ_E` of Lemma 9.2) is built, is the base change map of Stacks 0E5D at `𝒪_S` followed by
-`(f')^×(Lg^*𝒪_S ≅ 𝒪_{S'})`, for every Tor independent fibered square of quasi-compact
-quasi-separated algebraic spaces. -/
+the morphism `L(g')^* f^×𝒪_S ⟶ (f')^×𝒪_{S'}` from which `relativeDualBaseChange`, the base change
+morphism `θ_E` of relative duals, is built, is `quasicoherentDerivedRightAdjointBaseChangeMap`
+([Stacks, Tag 0E5D]) at `𝒪_S` followed by `(f')^×(Lg^*𝒪_S ≅ 𝒪_{S'})`, for every Tor independent
+fibered square of quasi-compact quasi-separated algebraic spaces. -/
 theorem betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap
     {Y X X' Y' : Sp B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y}
     (sq : IsPullback g'.hom f'.hom f.hom g.hom)

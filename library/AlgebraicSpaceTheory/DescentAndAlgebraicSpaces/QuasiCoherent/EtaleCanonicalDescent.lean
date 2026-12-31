@@ -39,9 +39,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B S hS)
   (f : ∀ i, Yi i ⟶ X) (hf : ∀ i, IsEtale B S hS (f i).hom)
 
-/-- The canonical descent datum `(M|_{Y i}, can)` of a quasi-coherent `𝒪_X`-module `M` relative to
-a family `(f i : Y i ⟶ X)` of algebraic spaces étale over `X`: the inverse images `(f i)^*M`,
-quasi-coherent by [Stacks, Tag 03GA], with the canonical comparison of the two inverse images of
+/-- The canonical descent datum `(M|_{Y i}, can)` of a quasi-coherent `𝒪_X`-module `M` relative to a
+family `(f i : Y i ⟶ X)` of algebraic spaces étale over `X`: the inverse images `(f i)^*M`, which
+are quasi-coherent ([Stacks, Tag 03GA]), with the canonical comparison of the two inverse images of
 `M` on each pairwise fibre product. -/
 def etaleCanonicalDescentDatum (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : M.IsQuasicoherentOnSite) : DescentDatum B S hS Yi f where

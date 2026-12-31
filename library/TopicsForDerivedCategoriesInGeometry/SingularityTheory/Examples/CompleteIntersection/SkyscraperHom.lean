@@ -17,10 +17,11 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.Co
 /-!
 # Example: the skyscraper sheaf of the point of the spectrum of the dual numbers
 
-For a field $k$, the statements of [Lan26l, §2.5, §2.6 and Lemma 3.1] (`lem:skyscraper`) for the
-scheme $\operatorname{Spec}(k[\varepsilon])$, $k[\varepsilon] = k[x]/(x^2)$, and the skyscraper
-sheaf $S$ of its point: $\operatorname{Hom}(S, S[n]) \ne 0$ and $\mathcal{E}xt^n(S, S) \ne 0$ for
-every $n \ge 0$.
+Let $k$ be a field and $S$ the skyscraper sheaf of the point of the scheme
+$\operatorname{Spec}(k[\varepsilon])$, $k[\varepsilon] = k[x]/(x^2)$.  Then $\operatorname{Hom}(S,
+S[n]) \ne 0$ and $\mathcal{E}xt^n(S, S) \ne 0$ for every $n \ge 0$.  This is an example for the
+results on skyscraper sheaves and on the local-to-global spectral sequence in
+[Lan26l, Sections 2.5 and 2.6 and Lemma 3.1].
 
 ## Main results
 
@@ -30,24 +31,22 @@ every $n \ge 0$.
   $\operatorname{Spec}(k[\varepsilon])$ has Krull dimension at most $0$.
 * `DCAG.CompleteIntersection.DualNumber.isClosed_singleton_spec`: the point of
   $\operatorname{Spec}(k[\varepsilon])$ is closed.
-* `DCAG.CompleteIntersection.DualNumber.finrank_hom`: [Lan26l, Lemma 3.1]
-  (`lem:skyscraper`) for the point $x$ of $\operatorname{Spec}(k[\varepsilon])$ and its skyscraper
-  sheaf $S$: for every $n \ge 0$, the space $\operatorname{Hom}(S, S[n])$ has dimension
-  $[\kappa(x) : k] \cdot 1$ over $k$.
+* `DCAG.CompleteIntersection.DualNumber.finrank_hom`: for the point $x$ of
+  $\operatorname{Spec}(k[\varepsilon])$ and every $n \ge 0$, the space $\operatorname{Hom}(S, S[n])$
+  has dimension $[\kappa(x) : k] \cdot 1$ over $k$.
 * `DCAG.CompleteIntersection.DualNumber.not_isZero_derivedSheafExt`: the bound for the
   dimension of $\operatorname{Hom}(S, S[n])$ from the local-to-global spectral sequence,
   `finrank_hom_shift_le_sum`, for $\operatorname{Spec}(k[\varepsilon])$ and $d = 0$: as
   $\operatorname{Hom}(S, S[n]) \ne 0$, the sheaf $\mathcal{E}xt^n(S, S)$ is not zero for $n \ge
   0$.
-* `DCAG.CompleteIntersection.DualNumber.not_isZero_homology_derivedHom`: the display (2.3)
-  of [Lan26l, §2.6] for $\operatorname{Spec}(k[\varepsilon])$ as an affine open subscheme of
-  itself: with $R = k[\varepsilon]$ and $S_U = R\Gamma(U, S)$, the module
-  $H^n(R\operatorname{Hom}_R(S_U, S_U))$ is not zero for $n \ge 0$, as the sheaf associated with
-  it is $\mathcal{E}xt^n(S, S)$.
+* `DCAG.CompleteIntersection.DualNumber.not_isZero_homology_derivedHom`: for $U =
+  \operatorname{Spec}(k[\varepsilon])$, with $R = k[\varepsilon]$ and $S_U = R\Gamma(U, S)$, the
+  module $H^n(R\operatorname{Hom}_R(S_U, S_U))$ is not zero for $n \ge 0$, as the sheaf associated
+  with it is $\mathcal{E}xt^n(S, S)$.
 
 ## References
 
-* [Lan26l] §2.5, §2.6 and Lemma 3.1.
+* [Lan26l] Sections 2.5 and 2.6, Lemma 3.1.
 -/
 
 @[expose] public section

@@ -13,8 +13,9 @@ public import Preliminaries.Categories.Adjunction.MateIsIso
 # The Zariski restriction on a represented algebraic space as a right adjoint
 
 For an object `T` of the big fppf site, the restriction of a module on the small étale site of `h_T`
-to the Zariski opens of the scheme of `T` is right adjoint to the associated module functor of
-Stacks 03DU.
+to the Zariski opens of the scheme of `T` is right adjoint to the associated module functor, which
+sends a module `M` on the scheme to the sheaf `Mᵃ` associated with `V ↦ Γ(V, h^*M)`, for `h : V ⟶ T`
+étale.
 
 ## Main definitions
 
@@ -60,8 +61,8 @@ def zariskiReadingIso (T : BigFppfOver B S hS) :=
     (selfOpensPushforwardIso B S hS T) fun _ ↦
       SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun _ ↦ rfl)
 
-/-- The Zariski restriction is right adjoint to the associated module functor of Stacks 03DU, with
-values on the small étale site of `h_T`. -/
+/-- The Zariski restriction is right adjoint to the associated module functor `M ↦ Mᵃ`, with values
+on the small étale site of `h_T`. -/
 def zariskiReadingAdjunction (T : BigFppfOver B S hS) :=
   ((_root_.AlgebraicGeometry.SmallEtale.associatedModuleAdjunction (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj T) T.left.property).comp

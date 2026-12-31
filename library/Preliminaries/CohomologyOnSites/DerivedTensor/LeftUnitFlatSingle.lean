@@ -51,122 +51,33 @@ public import Preliminaries.SheavesOnSpaces.RingedSpace.PushforwardStructureShea
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 
 /-!
-# The left unit constraint against the flat-single identification
+# The left unit constraint of the derived tensor product on K-flat complexes
 
 Let `(C, 𝒪)` be a ringed site and `T` a derived tensor product on it.  The left unit constraint
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.leftUnitIso` is *defined* as the
-commutativity constraint followed by the unit constraint on the right, and so passes through a
-chosen K-flat model of the right factor.  The structure sheaf is flat, so `𝒪[0]` is K-flat and
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.flatSingleTensorIso` identifies
-`𝒪[0] ⊗^L_𝒪 -` with the derived functor of `𝒪 ⊗_𝒪 -` directly, with no model; composing that
-with the derived functor of the sheaf-level left unitor gives a second isomorphism
-`𝒪[0] ⊗^L_𝒪 A ≅ A`.  This file makes both available as natural transformations and **proves
-that they agree**.
+`𝒪[0] ⊗^L_𝒪 A ≅ A` (`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.leftUnitIso`) is the
+commutativity constraint followed by the unit constraint on the right.  It is natural in `A`, and at
+the class of a K-flat complex it is given by the unit law of total tensor complexes.
 
 ## Main definitions
 
-* `leftUnitTrans`: **the left unit constraint as a natural transformation** `𝒪[0] ⊗^L_𝒪 - ⟶ id`,
-  the commutativity constraint at the unit followed by the unit constraint on the right.
+* `leftUnitTrans`: the left unit constraint as a natural transformation `𝒪[0] ⊗^L_𝒪 - ⟶ id`.
 
 ## Main results
 
-* `leftUnitTrans_app`: the transformation's value at an object is `leftUnitIso` there, so the
-  objectwise constraint is recovered from it.  This is where the chosen K-flat models disappear:
-  it is `braidingIso_hom_eq` and `rightUnitIso_hom_eq` composed.
-* `leftUnitTrans_app_Q`: **at the class of a K-flat complex the left unit constraint is the
-  K-flat comparison followed by the Koszul flip and the unit law of total complexes**, with no
-  model and with the two comparisons of the exchanged pair cancelled against each other.
-* `DCAG.DerivedTensor.RingedSite.tensorComplexFlipIso_totalSingleIso` and
-  `DCAG.DerivedTensor.RingedSite.tensorComplexFlipIso_tensorComplexUnitIso`: **the Koszul flip
-  exchanges the single-row collapse of total complexes with the single-column one**, which is
-  the whole content of the agreement.
+* `leftUnitTrans_app`: the value of the transformation at an object is `leftUnitIso`.
+* `leftUnitTrans_app_Q`: at the class of a K-flat complex the left unit constraint is the
+  K-flat comparison followed by the exchange of the factors and the unit law of total complexes.
+* `DCAG.DerivedTensor.RingedSite.tensorComplexFlipIso_totalSingleIso`: the exchange of the factors
+  of a total tensor complex, with its signs, carries the identification `Tot(K ⊗ 𝒪[0]) ≅ K ⊗ 𝒪` to
+  `Tot(𝒪[0] ⊗ K) ≅ 𝒪 ⊗ K`, up to the symmetry of the tensor product of modules.
+* `DCAG.DerivedTensor.RingedSite.tensorComplexFlipIso_tensorComplexUnitIso`: the same with the unit
+  law of modules, `Tot(𝒪[0] ⊗ K) ≅ K`.
 
 ## Implementation notes
 
-**How the agreement is proved.**  Both transformations are natural, `D(𝒪)` is a localization of
-the complexes of `𝒪`-modules, and both are computed on the class of a complex:
-
-* the left side by `leftUnitTrans_app_Q` — for a K-flat `L` it is `comparison 𝒪[0] L` followed
-  by `Q` of `tensorComplexFlipIso 𝒪[0] L ≫ tensorComplexUnitIso L`;
-* the right side by `flatSingleLeftUnitTrans_app_Q` — for *any* `L` it is `comparisonLeft 𝒪[0]
-  L` followed by `Q` of `mapBifunctorSingleLeftNatIso 𝒪 |>.app L ≫ (degreewise
-  unitSheafTensorNatIso) ≫ mapHomologicalComplexIdIso`.
-
-The second of those is pure localization plumbing: `flatSingleTensorIso_hom_app_Q` and
-`flatSingleLifting_hom_app_eq` for the first factor, and
-`DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso_hom_app_Q` and
-`DCAG.DerivedGlueing.mapDerivedCategoryIdIso_hom_app_Q` for the other two — both of those
-isomorphisms are lifted along `DerivedCategory.Q` rather than along `Qh`, so
-`CategoryTheory.Localization.liftNatTrans_app` applies to each directly — after which the two
-adjacent pairs of `CategoryTheory.Functor.mapDerivedCategoryFactors` cancel.  Two syntactic
-obstructions in that computation are removed here, each by `rfl`:
-`flatSingleLifting_hom_app_eq` separates the three factors of the lifting datum's component,
-and `lifting_iso_eq_mapDerivedCategoryFactors` identifies the lifting isomorphism that
-`liftNatTrans_app` produces with `CategoryTheory.Functor.mapDerivedCategoryFactors`, the two
-being the same isomorphism but not syntactically so.
-
-Those two lemmas and `flatSingleLeftUnitTrans_eq` carry the flat unit's two
-`CategoryTheory.Limits.PreservesFiniteLimits`/`CategoryTheory.Limits.PreservesFiniteColimits`
-instances as binders of the section they live in, not as `letI` in their statements.  A `letI`
-in a statement makes the statement a `let`-expression, and then the instance exists only inside
-it: the equation cannot be stated — let alone rewritten with — in any ambient context, because
-the instance that elaborates `CategoryTheory.Functor.mapDerivedCategoryFactors` on the
-right-hand side is not in scope there.  Section binders are sound because both classes are
-`Prop`-valued, so a binder is definitionally the specific instance
-`preservesFiniteLimits_sheafTensorObj` that the type of `flatSingleLifting` bakes in, and all
-three lemmas still hold by `rfl`.  `flatSingleLeftUnitTrans` keeps its own `letI` on purpose, so
-that `LeftUnitFlatSingleAgree` carries no instance hypothesis; `leftUnitFlatSingleAgree`
-discharges the binders by `letI` and proof irrelevance matches them to it.
-
-Granted those two descriptions, `comparisonLeft 𝒪[0] L = comparison 𝒪[0] L` for K-flat `L` by
-`comparisonLeft_eq_comparison`, so the agreement at a K-flat `L` is exactly the total-complex
-identity `tensorComplexFlipIso_tensorComplexUnitIso`, and the passage from K-flat `L` to an
-arbitrary object of `D(𝒪)` is the naturality of both transformations along
-`AlgebraicGeometry.RingedSite.kFlatModelIso`, as in `rightUnitIso_hom_eq`.
-
-**The total-complex identity.**  It is unit-free once the common degreewise unit law is
-cancelled from both sides: it says that the Koszul flip exchanges the single-row collapse
-`CochainComplex.KFlatBifunctor.totalSingleIso` with the single-column collapse
-`HomologicalComplex.mapBifunctorSingleLeftIso`, which is
-`tensorComplexFlipIso_totalSingleIso`.  Its proof is the naturality of the tensor braiding.
-The degreewise description of `totalSingleIso` that it needs is
-`CochainComplex.KFlatBifunctor.ι_totalSingleIso_hom_f`, with its single-column mirror
-`HomologicalComplex.singleLeftι_singleLeftXIso_hom`.  Writing both sides at the summand of
-bidegree `(0, n)`, the only one that does not vanish by
-`HomologicalComplex.isZero_obj_obj_single_obj_X_left`, the identity becomes
-
-`(β.hom.app (𝒪[0]_0)).app L^n ≫ (𝒪 ⊗ -)(L^n).map σ.hom =
-  (β.map σ.hom).app L^n ≫ (β.hom.app 𝒪).app L^n`,
-
-for `β` the tensor braiding `DCAG.SheafOfModules.Tensor.sheafTensorBraiding` and `σ` the
-identification `HomologicalComplex.singleObjXSelf` of the degree-zero term of `𝒪[0]` with `𝒪`:
-the two legs of `β`'s naturality square at `σ.hom`.  Nothing else is left — the Koszul sign does
-not appear, since `ComplexShape.σ` of the shape `ComplexShape.up ℤ` is `(p * q).negOnePow` and
-both summands touched here have an index equal to zero, and the common degreewise unit law
-`DCAG.SheafOfModules.sheafTensorUnitNatIso` cancels because
-`DCAG.SheafOfModules.unitSheafTensorNatIso` is *defined* as the braiding followed by it.
-
-**Two spellings, and how each is crossed.**  `DCAG.SheafOfModules.Tensor.tensorComplex` is
-`CategoryTheory.Functor.map₂HomologicalComplex` while the collapses are stated for
-`HomologicalComplex.mapBifunctor`; a `rfl` bridge splitting `tensorComplexFlipIso` *at a
-component* (`.hom.f m`) is rejected on those two spellings, but splitting the whole composite's
-degree-`j` component at once is accepted, which is what `tensorComplexFlipIso_totalSingleIso`
-does.  Separately, `HomologicalComplex.singleLeftι` is stated for `(CochainComplex.singleFunctor
-_ 0).obj 𝒪` and `unitComplex` for `(HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj 𝒪`;
-these are definitionally equal at default transparency but *not* at reducible transparency, so
-`exact` bridges them and `rw` and `simp only` do not — the step through
-`singleLeftι_singleLeftXIso_hom` is therefore whiskered with `CategoryTheory.eq_whisker` as a
-term instead of rewritten.  The same choice is forced three more times, at each associativity
-step where a composite's source is spelled one way on the left and the other on the right: a
-`calc` block cannot be used there at all, because the two `Quiver.Hom` types are not
-syntactically equal and `Trans Eq Eq` is not found.
-
-**The sheaf-level left unitor.**  The sheaf-level left unit law used here is the existing
-`DCAG.SheafOfModules.unitSheafTensorNatIso`, which is *defined* as the tensor braiding
-followed by the right unit law.  That it is the honest left unitor — the one with a description
-on local sections — is
-`SheafOfModules.sheafTensorBraiding_comp_tensorSheafUnitRightIso`, the braided coherence law
-`β ≫ ρ = λ` for the re-seated monoidal structure.
+The left unit law `DCAG.SheafOfModules.unitSheafTensorNatIso` of modules is defined as the braiding
+followed by the right unit law. The two sides of `tensorComplexFlipIso_totalSingleIso` are compared
+on the summands of bidegree `(0, n)`, the only nonzero ones, where the sign is `1`.
 
 ## References
 
@@ -290,17 +201,12 @@ lemma tensorComplexFlipIso_totalSingleIso (L : CochainComplex (Modules X.O) ℤ)
       (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) L i j hi).eq_of_src
         _ _
 
-/-- **The total-complex identity behind `LeftUnitFlatSingleAgree`:** the Koszul flip followed by
+/-- **The left unit law of total tensor complexes:** the Koszul flip followed by
 the unit law of total complexes is the single-column collapse followed by the degreewise
 sheaf-level left unit law.  The degreewise right unit law is common to both sides — the left
 unit law `DCAG.SheafOfModules.unitSheafTensorNatIso` is *defined* as the braiding followed by
 it — so this is `tensorComplexFlipIso_totalSingleIso` whiskered with
-`DCAG.SheafOfModules.rowComplexUnitIso`.
-
-The three associativity steps are supplied as terms rather than rewritten: the source of the
-left side is spelled with `DCAG.SheafOfModules.Tensor.tensorComplex` and that of the right
-side with `CategoryTheory.Functor.map₂HomologicalComplex`, so the two `Quiver.Hom` types are
-equal only up to unfolding and a `calc` block cannot find its `Trans` instance. -/
+`DCAG.SheafOfModules.rowComplexUnitIso`. -/
 lemma tensorComplexFlipIso_tensorComplexUnitIso (L : CochainComplex (Modules X.O) ℤ) :
     (DCAG.SheafOfModules.Tensor.tensorComplexFlipIso X.O (unitComplex X) L).hom ≫
         (DCAG.SheafOfModules.tensorComplexUnitIso X.O L).hom =

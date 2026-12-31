@@ -37,8 +37,9 @@ public import SchemeTheory.TopologiesOnSchemes.Zariski.StandardCovering
 # Quasi-coherent objects on a ringed site with the chaotic topology
 
 On a ringed site with the chaotic topology whose restriction homomorphisms are flat, the
-subcategories `D_QCoh(𝒪)` and `QC(𝒪)` of `D(𝒪)` are equal ([Stacks, Tag 0GZR]). For the affine opens
-of a scheme this gives the equivalence of (4) and (5) in [Stacks, Tag 0GZZ].
+subcategories `D_QCoh(𝒪)`, of the complexes with quasi-coherent cohomology, and `QC(𝒪)`, of the
+objects `K` with `RΓ(U, K) ⊗^L_{𝒪(U)} 𝒪(V) ≅ RΓ(V, K)` for all `V ⟶ U`, of `D(𝒪)` are equal
+([Stacks, Tag 0GZR]). The affine opens of a scheme are an example.
 
 ## Main definitions
 
@@ -48,9 +49,8 @@ of a scheme this gives the equivalence of (4) and (5) in [Stacks, Tag 0GZZ].
 
 ## Main results
 
-* `DCAG.ModulesOnACategory.QuasiCoherentCohomology.isQC_eq_hasQuasicoherentCohomology`:
-  [Stacks, Tag 0GZR] read as an equality of object properties of `D(𝒪)` rather than as a pointwise
-  `iff`.
+* `DCAG.ModulesOnACategory.QuasiCoherentCohomology.isQC_eq_hasQuasicoherentCohomology`: the equality
+  of the two subcategories.
 
 ## References
 
@@ -92,9 +92,9 @@ theorem isQC_eq_hasQuasicoherentCohomology (X : RingedSite.{u, v, r}) (hX : X.J 
     isQCProperty.{w} bc = qcohCohomologyProperty.{w} X :=
   funext fun K ↦ propext (isQC_iff_hasQuasicoherentCohomology.{w} X hX hflat bc K)
 
-/-- The comparison `D_QCoh(𝒪) ≌ QC(𝒪)`. On a ringed site with the chaotic topology whose
-restriction homomorphisms are flat, the derived category with quasi-coherent cohomology is
-equivalent to the category of quasi-coherent objects of [Stacks, Tag 0GYV]. -/
+/-- The comparison `D_QCoh(𝒪) ≌ QC(𝒪)`. On a ringed site with the chaotic topology whose restriction
+homomorphisms are flat, the derived category with quasi-coherent cohomology is equivalent to the
+category of the objects `K` with `RΓ(U, K) ⊗^L_{𝒪(U)} 𝒪(V) ≅ RΓ(V, K)` for all `V ⟶ U`. -/
 def derivedQuasiCoherentEquivQC (X : RingedSite.{u, v, r}) (hX : X.J = ⊥)
     (hflat : ∀ {U V : X.Cᵒᵖ} (a : V ⟶ U), RingHom.Flat (X.O.obj.map a).hom)
     (bc : BaseChangeData.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) :

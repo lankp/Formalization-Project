@@ -18,9 +18,12 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.N
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
 /-!
-# Non-vacuity of GL26 Lemmas 2.8, 2.9 (independence) and 2.19 over algebraic spaces
+# Points of algebraic spaces: the spectrum of a field
 
-The hypotheses of `ofHom_represents_of_mem_range`
+The hypotheses of the statements that a morphism from a field represents the point in its image,
+that a morphism from a quasi-affine scheme to a quasi-separated space is quasi-affine, and that the
+vanishing of the derived fibre at a point does not depend on the representative ([GL26, Lemmas 2.8,
+2.19 and 2.9]), that is of `ofHom_represents_of_mem_range`
 (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Points/Residual.lean`),
 `isQuasiAffineHom_of_isQuasiAffine`
 (`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/QuasiAffineFromQuasiAffine.lean`) and
@@ -30,7 +33,7 @@ are satisfiable.  The witness is the spectrum of
 a field `k` (with `Spec k` in the site), over the base `Spec k`.
 
 An affine algebraic space is quasi-separated by AxiomMath's
-`IsAffineSpace.isAbsolutelyQuasiSeparated` (Stacks 03JX, 03BS (3)).
+`IsAffineSpace.isAbsolutelyQuasiSeparated`.
 
 ## Main results
 

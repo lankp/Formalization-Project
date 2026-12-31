@@ -13,10 +13,11 @@ public import SchemeTheory.ConstructionsOfSchemes.ProjBundleSurjection.Basic
 /-!
 # The morphism of relative `Proj`s over the charts of the target
 
-A homomorphism `ψ : A ⟶ B` of graded algebras on `S` induces `r_ψ : U(ψ) ⟶ Proj_S(A)` on an
-open `U(ψ)` of `Proj_S(B)`.  Over an affine open `U` of `S` it is the morphism
-`U(ψ_U) ⟶ Proj Γ(U, A)` of [Stacks, Tag 01MY].  So `r_ψ` has a property that is local on the target
-if these morphisms have it.
+A homomorphism `ψ : A ⟶ B` of graded algebras on `S` induces `r_ψ : U(ψ) ⟶ Proj_S(A)` on an open
+`U(ψ)` of `Proj_S(B)`. Over an affine open `U` of `S` it is the morphism `U(ψ_U) ⟶ Proj Γ(U, A)` of
+the graded ring map `ψ_U : Γ(U, A) → Γ(U, B)`, defined on the union of the `D₊(ψ_U(f))`, `f`
+homogeneous of positive degree ([Stacks, Tag 01MY]). So `r_ψ` has a property that is local on the
+target if these morphisms have it.
 
 ## Main results
 

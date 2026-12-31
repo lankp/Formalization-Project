@@ -10,95 +10,43 @@ public import SchemeTheory.ConstructionsOfSchemes.SymSectionsBaseChange.Unit
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.SectionRing
 
 /-!
-# The graded ring of sections of `Sym(E)` over an affine open IS a symmetric algebra
+# The graded ring of sections of `Sym(E)` over an affine open is a symmetric algebra
 
-Let `X` be a scheme, `E` a quasi-coherent `𝒪_X`-module and `V` an affine open of `X`. This file
-proves
+Let `X` be a scheme, `E` a quasi-coherent `𝒪_X`-module and `V` an affine open of `X`. Then
 
 `Γ(V, Sym(E)) ≅ Sym_{Γ(X, V)}(Γ(E, V))`
 
-as **graded `Γ(X, V)`-algebras**, where the left-hand side is
+as graded rings, where the left-hand side is the graded ring
 `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.sectionRing` of
-`DCAG.SymGraded.schemeSheafGradedAlgebra E` — the graded ring Situation 01NN forms out of the
-sheaf-level data and the relative homogeneous spectrum is built from.
-
-This is one of the three inputs of Tag 0B3V's sixth label named in the `Not done here` section
-of `DCAG.ProjBundleBaseChangeReduction`: the identification of `Γ(W, Sym(E'))` with the
-symmetric algebra of `Γ(W, E')` over `Γ(X', W)`.
+`DCAG.SymGraded.schemeSheafGradedAlgebra E`, from which the relative `Proj` is built. For an open
+that is not affine there is no such isomorphism in general.
 
 ## Main definitions
 
-* `DCAG.SymGraded.AffinePieces.gradedSectionsRingEquiv`: the degreewise identification,
-  assembled over the degrees: `(⨁ n : ℕ, Sym^n_{Γ(X, V)}(Γ(E, V))) ≃+* Γ(V, Sym(E))`.
-* `DCAG.SymGraded.AffinePieces.symSectionRingEquiv` and `symSectionAlgEquiv`: **the
-  identification**, as a ring isomorphism and as a `Γ(X, V)`-algebra isomorphism
+* `DCAG.SymGraded.AffinePieces.gradedSectionsRingEquiv`: the isomorphisms in each degree, assembled:
+  `(⨁ n : ℕ, Sym^n_{Γ(X, V)}(Γ(E, V))) ≃+* Γ(V, Sym(E))`.
+* `DCAG.SymGraded.AffinePieces.symSectionRingEquiv`: the ring isomorphism
   `Γ(V, Sym(E)) ≅ Sym_{Γ(X, V)}(Γ(E, V))`.
 
 ## Main results
 
 * `DCAG.SymGraded.AffinePieces.pieceSectionsEquiv_mul` and `pieceSectionsEquiv_one`: the
-  sheafification unit is multiplicative and unital — this is what makes the degreewise
-  identification of `DCAG.AlgebraicGeometry.F3.SymSectionsBaseChange.Unit` an
-  identification of *rings*, and it needs no new work: it is
-  `DCAG.GradedAlgebra.sheafifyMul_unit` and `sheafify_one_eval`.
-* `DCAG.SymGraded.AffinePieces.symSectionRingEquiv_of`: **the characterizing equation.** On the
-  degree-`n` summand the isomorphism is the inverse of the sheafification unit, followed by the
-  inclusion of `Sym^n` into `Sym`. A `def` producing data is pinned down by this.
-* `DCAG.SymGraded.AffinePieces.mem_symmetricPower_symSectionRingEquiv`: **it is an isomorphism
-  of graded rings**: a section is homogeneous of degree `n` exactly when its image lies in
-  `Sym^n_{Γ(X, V)}(Γ(E, V))`.
+  isomorphisms in each degree are multiplicative and unital.
+* `DCAG.SymGraded.AffinePieces.symSectionRingEquiv_of`: on the summand of degree `n` the isomorphism
+  is the inverse of the sheafification unit, followed by the inclusion of `Sym^n` into `Sym`.
+* `DCAG.SymGraded.AffinePieces.mem_symmetricPower_symSectionRingEquiv`: a section is homogeneous of
+  degree `n` exactly when its image lies in `Sym^n_{Γ(X, V)}(Γ(E, V))`.
 
 ## Implementation notes
 
-**Multiplicativity is proved on the source and transported, not on the target.** The map built
-first is `gradedSectionsRingEquiv`, out of the *external* direct sum
-`⨁ n : ℕ, Sym^n_{Γ(X, V)}(Γ(E, V))`, because `DirectSum.toSemiring` turns a family of additive
-maps into a ring homomorphism out of the direct sum given only the unit and the product of two
-*homogeneous* elements, and because the remaining identification is then available:
-`DirectSum.decomposeRingEquiv` at the internal grading of the symmetric algebra
-(`SymmetricAlgebra.gradedAlgebra`). Proving multiplicativity directly for a map *out of*
-`Γ(V, Sym(E))` would need a decomposition of a general section, which is exactly what the direct
-sum provides. The hand-rolled route — a double `DirectSum.induction_on` with
-`rw [add_mul, map_add, ...]` — exceeds the heartbeat budget at `isDefEq`, because the ring
-instance on the section ring of a *concrete* `DCAG.SymGraded.schemeSheafGradedAlgebra` is a
-`DirectSum.GCommRing` that `rw`'s motive has to unify through. `DirectSum.toSemiring` never
-mentions it.
-
-**A statement must not name `GradedMonoid.GMul.mul` at the symmetric powers.** Writing
-`DirectSum.of (fun n : ℕ => SymPow.symmetricPower n R M) (i + j) (GradedMonoid.GMul.mul a b)` in
-a statement elaborates `GMul.mul` at the wrong instance and reports its type as a subtype of a
-*sum* of membership predicates; and `DirectSum.of_mul_of` without an explicit `A :=` fails
-higher-order unification and asks for `DecidableEq (SymmetricAlgebra R M → Prop)`. Both are
-avoided below by letting the obligation's own expected type supply the family, which is why
-multiplicativity is discharged inside `DirectSum.toSemiring` rather than stated first.
-
-**The degree casts are discharged by definitional equality and never rewritten.** The section
-ring is `ℕ`-graded and the sheaf-level pieces are `ℤ`-indexed, so the product of the degree-`i`
-and degree-`j` summands is stated at `((i + j : ℕ) : ℤ)` on one side and at `(i : ℤ) + (j : ℤ)`
-on the other. `Nat.cast` into `ℤ` is `Int.ofNat` and `Int.add` reduces on constructors, so the
-two are definitionally equal; every such step below is an `exact` or a `show`, never a `rw`,
-which would fail on the syntactic mismatch.
-
-**Every hypothesis the proof consumes is in the signature.** Affineness of `V` enters only
-through `DCAG.SymGraded.AffinePieces.pieceSectionsEquiv`, and quasi-coherence of `E` only
-through that and through `DCAG.SymGraded.IsQuasicoherentPieces`; the quasi-coherence of the
-pieces is carried as the explicit argument `hqc` rather than derived, so that the isomorphism is
-about the same `DCAG.SymGraded.schemeSheafGradedAlgebra` term a consumer holds.
+The map is built out of the direct sum `⨁ n : ℕ, Sym^n_{Γ(X, V)}(Γ(E, V))` with
+`DirectSum.toSemiring`, which needs the products of homogeneous elements only.
 
 ## References
 
 * [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 0B3V](https://stacks.math.columbia.edu/tag/0B3V)
-
-## Not done here
-
-**No tag is attached.** Tag 0B3V's sixth label is the base projection of a
-base-change comparison of projective bundles; this file is one of its three inputs and carries no
-labelled assertion of any tag. Nothing here mentions a morphism of bases.
-
-Nothing here is said about a non-affine open: for a general `V` the sheafification unit is
-neither injective nor surjective on sections and there is no such identification.
 -/
 
 @[expose] public noncomputable section

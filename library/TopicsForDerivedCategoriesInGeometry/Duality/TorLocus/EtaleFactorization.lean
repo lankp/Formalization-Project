@@ -20,8 +20,9 @@ Let `W = X ×_Z Y` be a cartesian square of Noetherian algebraic spaces with `v 
 `g : X ⟶ Z` proper, let `r : U ⟶ W` be an open subspace on which `f : W ⟶ Y` has finite
 Tor-dimension, and let `θ : T ⟶ Z` be an étale morphism such that the base change of `g` to `T` is
 the composite of a closed immersion `j : X₁ ⟶ P` and a smooth proper morphism `q : P ⟶ T`, such as
-the projection of a projective bundle.  Then the conclusions of [Nee23, Lemma 6.5] hold on the
-direct images `Rθ_* M`: this is [Nee23, Lemma 6.7].
+the projection of a projective bundle.  Then `Lr^*` of the base change map is an isomorphism on the
+direct images `Rθ_* M`, and `Lr^*Lu^*g^×Rθ_*` respects coproducts ([Nee23, Lemma 6.7]), as for a `g`
+that has such a factorization itself (`ProjectiveFactorization.lean`).
 
 ## Main results
 
@@ -73,7 +74,7 @@ variable {U₁ W₁ Q Y₁ : AlgebraicSpaces B S hS} {r₁ : U₁ ⟶ W₁} {u�
 
 /-- Finite Tor-dimension of a morphism locally of finite type to a Noetherian algebraic space is
 stable under flat base change: such a morphism has finite Tor-dimension if and only if it is
-perfect ([Stacks, Tag 0687], [Stacks, Tag 069C]). -/
+perfect ([Stacks, Tag 0687]). -/
 theorem hasFiniteTorDimension_of_isPullback_of_isFlat {U₁ U Y₁ Y : AlgebraicSpaces B S hS}
     {θU : U₁ ⟶ U} {k₁ : U₁ ⟶ Y₁} {k : U ⟶ Y} {θY : Y₁ ⟶ Y} (sq : IsPullback θU k₁ k θY)
     (hθY : Space.IsFlat B S hS θY.hom) (hYN : Space.IsNoetherian B S hS Y.1)
@@ -249,9 +250,10 @@ theorem preservesCoproducts_pushQc_comp_upperTimes_comp_pullQc_comp_pullQc (J : 
 
 omit hqp hqs hj sqθ hTN hθ in
 include sq hgp hZN hYN hvf hr hrf in
-/-- **Lemma 6.7**, the statement (iii) of its proof, on the direct images `Rθ_*M`: in the situation
-of Lemma 6.7 (i), with `P = ℙⁿ_T` over an affine scheme `T`, the object `Lr^*Lu^*g^×Rθ_*M` is zero
-if and only if `Lr^*Lu^*Lg^*Rθ_*M` is.
+/-- **Lemma 6.7**, the statement (iii) of its proof, on the direct images `Rθ_*M`: let
+`θ : T ⟶ Z` be étale with `T` an affine scheme, such that the base change of `g` to `T` is a closed
+immersion into `P = ℙⁿ_T` followed by the projection, and let `f` have finite Tor-dimension on `U`.
+The object `Lr^*Lu^*g^×Rθ_*M` is zero if and only if `Lr^*Lu^*Lg^*Rθ_*M` is.
 
 Source statement: In the case where the stacks are all noetherian, if `z ∈ D_qc(\bar Z)` is an
 object then `\bar u'^*\bar u^*\bar g^×z ≅ \bar u'^*\bar f^×\bar v^*z = 0` if and only if

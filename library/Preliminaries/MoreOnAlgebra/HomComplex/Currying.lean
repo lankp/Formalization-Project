@@ -343,7 +343,7 @@ noncomputable def homEquiv {A B A' B' : CochainComplex (ModuleCat.{u} R) ℤ}
     exact congrArg (fun f ↦ (f.f 0).hom (Cochain.ofHom g)) e.inv_hom_id
 
 /-- The tensor–Hom adjunction bijection `(K ⟶ Hom^•(L, M)) ≃ (Tot(K ⊗ L) ⟶ M)`, induced by the
-currying isomorphism of Stacks 0A5Y. -/
+currying isomorphism `DCAG.HomComplex.Currying.curryIso` of Hom complexes. -/
 noncomputable abbrev tensorHomEquiv (K L M : CochainComplex (ModuleCat.{u} R) ℤ) :
     (K ⟶ HomComplexR R L M) ≃ (K ⊗ L ⟶ M) :=
   homEquiv (curryIso K L M)

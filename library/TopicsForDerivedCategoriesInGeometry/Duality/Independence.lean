@@ -43,7 +43,7 @@ invertible on all of `D_qc` because `𝟙_Y` is an isomorphism
 Any two compactifications are dominated by a third through such morphisms ([Nee23, Lemma 8.5];
 `exists_dominating_compactification`,
 `TopicsForDerivedCategoriesInGeometry/Duality/Domination.lean`, where the third is the closure of
-`Y` in the fibre product over `X` of the two compactifying spaces, as in Stacks 0F4B), so
+`Y` in the fibre product over `X` of the two compactifying spaces), so
 `f^!` does not depend on the compactification (`nonempty_upperShriek_iso`,
 `TopicsForDerivedCategoriesInGeometry/Duality/Domination.lean`).
 
@@ -55,8 +55,8 @@ Any two compactifications are dominated by a third through such morphisms ([Nee2
 
 ## Main results
 
-* `isQcqsHom_of_qcqs`: A morphism between quasi-compact quasi-separated spaces satisfies the
-  hypotheses of Stacks 0E55.
+* `isQcqsHom_of_qcqs`: For a morphism `f` between quasi-compact quasi-separated spaces the functor
+  `f^×` exists.
 
 ## References
 
@@ -79,8 +79,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- A morphism between quasi-compact quasi-separated spaces satisfies the hypotheses of
-Stacks 0E55. -/
+/-- A morphism from a quasi-compact quasi-separated space to a quasi-separated one is itself
+quasi-compact and quasi-separated (`IsQcqsHom`), so `Rf_*` on `D_qc` has a right adjoint. -/
 theorem isQcqsHom_of_qcqs {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hYqs : IsQuasiSeparatedSpace Y) : IsQcqsHom f :=

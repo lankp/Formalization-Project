@@ -20,8 +20,9 @@ import SchemeTheory.MoreOnMorphisms.PuncturedSpectrum.AffineOfKrullDimLEOne
 # The punctured spectrum of a local ring, and when it is affine
 
 For a local ring `A` the *punctured spectrum* is the open subscheme `Spec A ∖ {𝔪}` obtained by
-removing the unique closed point.  Stacks Tag 0BCR says that for `A` Noetherian local the
-punctured spectrum is affine if and only if `dim A ≤ 1`.
+removing the unique closed point.  For `A` Noetherian local the punctured spectrum is affine if and
+only if `dim A ≤ 1`; this is `DCAG.Divisors.isAffineOpen_puncturedSpectrum_iff_krullDimLE_one`
+(Stacks 0BCR).
 
 This file sets up the punctured spectrum and treats the elementary implication: if
 `dim A ≤ 1` then the punctured spectrum is affine.  If `dim A = 0` the punctured spectrum is
@@ -36,16 +37,7 @@ exactly the complement of the closed point, and a basic open of an affine scheme
 ## Main results
 
 * `DCAG.Divisors.isAffineOpen_puncturedSpectrum_of_krullDimLE_one` — the elementary
-  implication of Stacks 0BCR.
-
-## Implementation notes
-
-The reverse implication of Tag 0BCR, that an affine punctured spectrum forces `dim A ≤ 1`, is of
-a different nature. The source reduces it to Tag 0BCU (the local ring at a generic point of a
-component of the complement of an affine open immersion has dimension at most one), whose own
-proof reduces back to Tag 0BCR at the stalk: for `X = Spec A` and `U` the punctured spectrum the
-two are the same statement. Either one needs the cohomological finiteness argument of the
-source.
+  implication.
 
 ## References
 

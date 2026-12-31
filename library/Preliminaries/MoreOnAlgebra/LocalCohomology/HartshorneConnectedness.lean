@@ -27,24 +27,18 @@ nonzerodivisor `x ^ (2 * n)` says exactly that `e` is idempotent. A local ring h
 idempotents besides `0` and `1`, so `a = 0` or `b = 0`, i.e. `x ^ n` lies in `J` or in `I`.
 Either way it annihilates the other ideal, which is therefore zero — a contradiction.
 
-This is the first assertion of [Stacks, Lemma 0BLR]. That lemma also asserts the connectedness
-of the punctured spectra of the henselization `A^h` and of the strict henselization `A^{sh}`,
-which are separate statements.
 
 ## Main results
 
 * `DCAG.PuncturedSpectrum.isPreconnected_of_two_le_depth` — the punctured spectrum of a
   Noetherian local ring of depth at least two is preconnected.
 * `DCAG.PuncturedSpectrum.isConnected_of_two_le_depth` — it is connected, i.e. also nonempty.
-* `DCAG.PuncturedSpectrum.isConnected_puncturedSpectrum_of_two_le_depth` — the same, in the
-  complement-of-the-closed-point spelling the source uses.
+* `DCAG.PuncturedSpectrum.isConnected_puncturedSpectrum_of_two_le_depth` — the same for the
+  complement of the closed point.
 
 ## Implementation notes
 
-The punctured spectrum is spelled
-`{p : PrimeSpectrum A | p.asIdeal ≠ IsLocalRing.maximalIdeal A}`, the spelling used by
-`not_isConnected_puncturedSpectrum_adicCompletion_iff_henselization`, so that the two compose
-directly.
+The punctured spectrum is written `{p : PrimeSpectrum A | p.asIdeal ≠ IsLocalRing.maximalIdeal A}`.
 
 The extraction of the two ideals from a disconnection is the private
 `exists_ideals_of_not_isPreconnected_puncturedSpectrum`, reached by `import all` rather than

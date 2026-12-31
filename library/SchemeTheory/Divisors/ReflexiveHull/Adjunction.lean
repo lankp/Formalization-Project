@@ -10,57 +10,20 @@ public import SchemeTheory.Divisors.Reflexive.DualMap
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.Coherent
 
 /-!
-# The reflexive-hull adjunction
+# Reflexive modules and retracts
 
-Let `X` be a scheme.  The dual `F^∨ = SheafHom(F, 𝒪_X)` of an `𝒪_X`-module is contravariantly
-functorial and the reflexive hull `F^∨∨` is a covariant endofunctor satisfying the triangle
-identity `j_{F^∨} ≫ (j_F)^∨ = 𝟙` of a (lax) idempotent unit; that is
-`library/SchemeTheory/Divisors/Reflexive/DualMap.lean`.
-
-Granted that the hull of a coherent module is again coherent *and reflexive* — the first half
-of [Stacks, Tag 0EBH](https://stacks.math.columbia.edu/tag/0EBH) — these identities make the hull
-a left adjoint to the inclusion of coherent reflexive modules into coherent modules, with
-`toDoubleDual` as its unit.  That is the second half of Tag 0EBH and is
-`reflexiveHullAdjunctionOfHull`.
-
-## Main definitions
-
-* `reflexiveHullHomEquiv F G`: the bijection `(F^∨∨ ⟶ G) ≃ (F ⟶ G)` available when the hull of
-  `F` and the module `G` are reflexive.
-* `CoherentReflexiveModules X`: the full subcategory of coherent `𝒪_X`-modules that are
-  reflexive, and `CoherentReflexiveModules.ι X` its inclusion into coherent modules.
+Let `X` be a scheme. A retract of a reflexive `𝒪_X`-module is reflexive, and so is a module
+isomorphic to a reflexive one. The dual, the canonical map `toDoubleDual` and the dual of a morphism
+are those of `library/SchemeTheory/Divisors/Reflexive/`.
 
 ## Main results
 
-* `isReflexive_of_split`: a retract of a reflexive module is reflexive, and
-  `isReflexive_of_iso`: reflexivity is invariant under isomorphism.
-
-## Implementation notes
-
-The dual, the canonical map `toDoubleDual`, the dual of a morphism and the triangle identity
-are those of `library/SchemeTheory/Divisors/Reflexive/`, built on the internal Hom of Tag 03EM.
-
-The hull is spelled out as `dualSheaf (dualSheaf F)` rather than abbreviated: an
-`abbrev reflexiveHull F := dualSheaf (dualSheaf F)` makes the kernel time out on
-`doubleDualMap_toDoubleDual`, because the extra reducible layer is unfolded repeatedly inside the
-internal-Hom terms.
-
-`reflexiveHullAdjunctionOfHull` takes the two assertions of Tag 0EBH's hull — that `F^∨∨` is
-coherent, and that it is reflexive — as explicit hypotheses, and therefore does **not** carry
-the `0EBH` tag.  They are not removable: the conclusion asserts that the left adjoint lands in
-coherent reflexive modules at the object `F^∨∨`, so it *implies* both of them, which is
-`isCoherent_and_isReflexive_dualSheaf_dualSheaf_of_adjunction`.
-
-`reflexiveHullAdjunctionOfDual` reduces those two compound hypotheses to the two one-step
-statements about a single dual, which is the granularity at which the Stacks Project proves
-them: that `SheafHom(ℱ, 𝒢)` is coherent for coherent `ℱ, 𝒢` (Tag 01Y2, by way of Tag 01CQ), and
-that it is reflexive when `𝒢` is (Tag 0AY4).  Both are applied at `𝒢 = 𝒪_X`.
+* `isReflexive_of_split`: a retract of a reflexive module is reflexive.
+* `isReflexive_of_iso`: reflexivity is invariant under isomorphism.
 
 ## References
 
-* [Stacks Project, Tag 0EBH](https://stacks.math.columbia.edu/tag/0EBH)
 * [Stacks Project, Tag 0AVU](https://stacks.math.columbia.edu/tag/0AVU)
-* [Stacks Project, Tag 0AY4](https://stacks.math.columbia.edu/tag/0AY4)
 -/
 
 @[expose] public section

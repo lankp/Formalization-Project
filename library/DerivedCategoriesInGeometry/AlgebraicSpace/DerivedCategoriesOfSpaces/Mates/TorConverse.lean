@@ -25,7 +25,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.CompactGeneration
 
 /-!
-# GL26 Lemma 7.20, (1) ⟹ (3): the chart data
+# Invertible base change maps and Tor independence: the chart data
 
 Guisado Villalgordo–Lank (GL26), **Lemma 7.20** (`lem:characterize_tor-independence`), (1) ⟹ (3): if
 the `^*`-`_*` base change map `θ_□` of a fibered square of quasi-compact quasi-separated algebraic
@@ -41,18 +41,16 @@ The charts exist by `Mates.nonempty_chartData`, and `torIndep_of_isIso_theta_of_
 
 ## Main definitions
 
-* `DCAG.Mates.structureQc`: `𝒪_X` as an object of `D_qc(X)` (the value of Lemma 2.13 at
-  `X`).
+* `DCAG.Mates.structureQc`: `𝒪_X` as an object of `D_qc(X)`.
 * `DCAG.Mates.ThetaIsoAtStructure`: the base change map `θ_□ : Lq^* Rp_* ⟶ Rp'_* Lq'^*` of
-  Lemma 2.13 for a fibered square `sq` is invertible at `𝒪_X` (`X` the source of `p`).
-* `DCAG.Mates.ChartData`: the charts for Lemma 7.20, (1) ⟹ (3): over a fibered square `sq
+  `dqcPullPushData` for a fibered square `sq` is invertible at `𝒪_X` (`X` the source of `p`).
+* `DCAG.Mates.ChartData`: the charts by which Tor independence is checked, over a fibered square `sq
   : X' = X ×_Z Z'` of quasi-compact quasi-separated algebraic spaces: an affine étale surjective
   chart `c : W ⟶ Z` (`W = h_{W₀}`); the base changes `PX = X ×_Z W`, `PY = Z' ×_Z W` and `XW = X'
-  ×_Z W` with the cube relating them to `sq`; affine étale surjective charts `u : U ⟶ PX`, `v : V
-  ⟶ PY` over morphisms `uw : U₀ ⟶ W₀`, `vw : V₀ ⟶ W₀` of affine schemes; and the fibered squares
-  `XV = XW ×_{PY} V`, `U' = U ×_{PX} XV`, `U' = U ×_W V` (the last over `u ≫ pW` and `v ≫ qW`,
-  which represent `uw` and `vw`).
-
+  ×_Z W` with the cube relating them to `sq`; affine étale surjective charts `u : U ⟶ PX`, `v : V ⟶
+  PY` over morphisms `uw : U₀ ⟶ W₀`, `vw : V₀ ⟶ W₀` of affine schemes; and the fibered squares `XV =
+  XW ×_{PY} V`, `U' = U ×_{PX} XV`, `U' = U ×_W V` (the last over `u ≫ pW` and `v ≫ qW`, which
+  represent `uw` and `vw`).
 ## Main results
 
 * `DCAG.Mates.structureQc_obj`.
@@ -78,7 +76,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- `𝒪_X` as an object of `D_qc(X)` (the value of Lemma 2.13 at `X`). -/
+/-- `𝒪_X` as an object of `D_qc(X)`. -/
 def structureQc (X : Sp B S hS) : dqcPullPushData.obj X :=
   ⟨IntegralTransform.structureObj X.obj, IntegralTransform.dqc_structureObj X.obj⟩
 
@@ -88,8 +86,8 @@ lemma structureQc_obj (X : Sp B S hS) :
     (structureQc X).obj = IntegralTransform.structureObj X.obj :=
   rfl
 
-/-- The base change map `θ_□ : Lq^* Rp_* ⟶ Rp'_* Lq'^*` of Lemma 2.13 for a fibered square `sq` is
-invertible at `𝒪_X` (`X` the source of `p`).  A named predicate, so that the hypothesis of
+/-- The base change map `θ_□ : Lq^* Rp_* ⟶ Rp'_* Lq'^*` of `dqcPullPushData` for a fibered square
+`sq` is invertible at `𝒪_X` (`X` the source of `p`).  A named predicate, so that the hypothesis of
 `Mates.torIndependent_of_thetaIsoAtStructure` and its proof in
 `torIndep_of_isIso_theta_of_chartData` (by `thetaIsoAtStructure_of_isIso`) are compared by the
 kernel without unfolding `dqcPullPushData`.
@@ -119,15 +117,16 @@ section Assembly
 
 variable {X' X Z' Z : Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
-/-- **The charts for Lemma 7.20, (1) ⟹ (3)** over a fibered square `sq : X' = X ×_Z Z'` of
-quasi-compact quasi-separated algebraic spaces: an affine étale surjective chart `c : W ⟶ Z`
+/-- **The charts by which Tor independence is checked** in (1) ⟹ (3) of Lemma 7.20, over a fibered
+square `sq : X' = X ×_Z Z'` of quasi-compact quasi-separated algebraic spaces: an affine étale
+surjective chart `c : W ⟶ Z`
 (`W = h_{W₀}`); the base changes `PX = X ×_Z W`, `PY = Z' ×_Z W` and `XW = X' ×_Z W` with the cube
 relating them to `sq`; affine étale surjective charts `u : U ⟶ PX`, `v : V ⟶ PY` over morphisms
 `uw : U₀ ⟶ W₀`, `vw : V₀ ⟶ W₀` of affine schemes; and the fibered squares `XV = XW ×_{PY} V`,
 `U' = U ×_{PX} XV`, `U' = U ×_W V` (the last over `u ≫ pW` and `v ≫ qW`, which represent `uw` and
-`vw`).  All objects are quasi-compact quasi-separated.  Existence:
-`Mates.nonempty_chartData` (charts of Stacks 03H0 and the quasi-compactness of fibre
-products). -/
+`vw`).  All objects are quasi-compact quasi-separated.  They exist (`Mates.nonempty_chartData`),
+since a quasi-compact algebraic space has an étale surjective chart by an affine scheme ([Stacks,
+Tag 03H6]) and the fibre products are quasi-compact. -/
 structure ChartData (sq : IsPullback q'.hom p'.hom p.hom q.hom) where
   /-- The affine scheme `W₀` of the chart `W = h_{W₀}` of `Z`. -/
   W₀ : BigFppfOver B S hS

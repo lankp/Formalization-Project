@@ -31,8 +31,8 @@ them.
 
 ## Implementation notes
 
-The gradings are cohomological: homological degree `m` of [Avr98] is degree `-m`, and "bounded
-below" there is "bounded above" here.
+The gradings are cohomological: homological degree `m` is degree `-m`, and a module that is bounded
+below in the homological grading is bounded above here.
 
 ## References
 

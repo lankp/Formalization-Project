@@ -14,15 +14,14 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Locality
 /-!
 # Iterated base change of an integral transform
 
-Used in GL26 §12 (`sec:loci`), over algebraic spaces: "pseudofunctoriality of derived pullback
-identifies the resulting fibre kernel with the corresponding fibre of `E`" (proofs of Lemma 12.2,
-`lem:independence_for_rep_with_ff_or_eq`, Corollary 12.4, `cor:deform`, and Theorem 12.9,
-`thm:fm_locus_weak_approx`).
-
-In Setup 2.20 (`f_i : Y_i ⟶ S'`, `t : T ⟶ S'`) let `s : U ⟶ T`.  Base changing first along `t`
-and then along `s` gives the cube over `U` of `Y_i ×_{S'} T ⟶ T` and the kernel
-`L(s')^*L(t')^*K`; base changing along `s ≫ t` gives the cube over `U` of `Y_i ⟶ S'` and the
-kernel `L((s ≫ t)')^*K`.
+Let `f_i : Y_i ⟶ S'`, for `i = 1, 2`, `t : T ⟶ S'` and `s : U ⟶ T` be morphisms of algebraic spaces
+and `K` a kernel on `Y₁ ×_{S'} Y₂`.  Base changing first along `t` and then along `s` gives the cube
+over `U` of `Y_i ×_{S'} T ⟶ T` and the kernel `L(s')^*L(t')^*K`; base changing along `s ≫ t` gives
+the cube over `U` of `Y_i ⟶ S'` and the kernel `L((s ≫ t)')^*K`.  Both have the same transform.  So
+whether `Φ_K` is fully faithful, or an equivalence, at a point of `S'` does not depend on the
+representative of the point, and the Fourier–Mukai loci commute with base change
+(`fFOrEquivOn_fibreTransform_iff_of_point_eq`, `preimage_fmLocus_eq_and_preimage_FMLocus_eq`,
+[GL26, Lemma 12.2 and Corollary 12.4]).
 
 ## Main definitions
 
@@ -47,8 +46,7 @@ kernel `L((s ≫ t)')^*K`.
 
 ## References
 
-* [GL26] Proposition 4.6.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 08F4, 08H4, 0D6D.
+* [GL26] Lemma 12.2, Corollary 12.4.
 -/
 
 @[expose] public noncomputable section

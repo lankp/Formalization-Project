@@ -20,8 +20,7 @@ modules.
 
 ## Main definitions
 
-* `DCAG.DerivedCoherator.pushforwardSquareComparison`: the canonical map `Φ ⋙ D(ι_W) ⟶ D(ι_V) ⋙ Rq`
-  of Stacks 09TG.
+* `DCAG.DerivedCoherator.pushforwardSquareComparison`: the canonical map `Φ ⋙ D(ι_W) ⟶ D(ι_V) ⋙ Rq`.
 
 ## Main results
 
@@ -130,8 +129,8 @@ lemma isIso_squareTargetMap_app_iff (X : HomotopyCategory 𝒜V (ComplexShape.up
     simp [squareTargetMap]
   rw [h, isIso_comp_left_iff, isIso_comp_right_iff]
 
-/-- The canonical map `Φ ⋙ D(ι_W) ⟶ D(ι_V) ⋙ Rq` of Stacks 09TG. It is the one that carries the unit
-of `Φ ⋙ D(ι_W)` to `squareTargetMap`. -/
+/-- The canonical map `Φ ⋙ D(ι_W) ⟶ D(ι_V) ⋙ Rq` that compares the two derived functors
+([Stacks, Tag 09TG]). It is the one that carries the unit of `Φ ⋙ D(ι_W)` to `squareTargetMap`. -/
 def pushforwardSquareComparison :
     Φ ⋙ ιW.mapDerivedCategory ⟶ ιV.mapDerivedCategory ⋙ Rq :=
   have := isRightDerivedFunctor_squareSource ιW q Φ βΦ

@@ -16,12 +16,17 @@ public import Preliminaries.CohomologyOnSites.DerivedTensor.Assembly
 public import Preliminaries.CohomologyOnSites.DerivedTensor.Exactness
 
 /-!
-# Exactness of the derived tensor product on K-flat models, at the canonical shift structure
+# The shift on a functor of two variables that descends to localizations
 
-For a K-flat complex `A`, the identification of `A ⊗^L_O -` with the descent of `Tot(A ⊗_O -)`
-commutes with the shift carried by `DCAG.SheafOfModules.derivedTensorBifunctor_commShift₂Int`,
-and likewise in the other variable; hence `A ⊗^L_O -` and `- ⊗^L_O B` are exact there
-(Stacks 06YM, 05R7).
+Let `F : C₁ ⥤ C₂ ⥤ E` descend to a functor `F' : D₁ ⥤ D₂ ⥤ E` on localizations `L₁ : C₁ ⥤ D₁` and
+`L₂ : C₂ ⥤ D₂`. If the functors `F X₁` commute with a shift, so do the functors `F' (L₁ X₁)`, and
+the isomorphism `L₂ ⋙ F' (L₁ X₁) ≅ F X₁` commutes with the shifts. An example is the derived tensor
+product, which descends from the total tensor product.
+
+## Main results
+
+* `CategoryTheory.Localization.objCommShift_fst_iso_hom`: the compatibility of the isomorphism with
+  the shifts.
 -/
 
 @[expose] public noncomputable section

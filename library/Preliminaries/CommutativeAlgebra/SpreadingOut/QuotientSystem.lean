@@ -15,8 +15,10 @@ public import Preliminaries.CommutativeAlgebra.SpreadingOut.Flat
 /-!
 # Quotients of a directed system by an ideal of the colimit
 
-Let `(A_λ → B_λ, N_λ)` be a directed system as in Stacks 00QX with colimit `(R → S, M)`, and let
-`I_λ` be the inverse image in `A_λ` of a proper ideal `I` of `R`.
+Let `(A_λ → B_λ, N_λ)` be a directed system of local homomorphisms of Noetherian local rings and
+finite `B_λ`-modules, with colimit `(R → S, M)`, such that `B_μ` is a localization of
+`B_λ ⊗_{A_λ} A_μ` at a prime and `N_μ = N_λ ⊗_{B_λ} B_μ` for `λ ≤ μ`. Let `I_λ` be the inverse image
+in `A_λ` of a proper ideal `I` of `R`.
 
 ## Main results
 

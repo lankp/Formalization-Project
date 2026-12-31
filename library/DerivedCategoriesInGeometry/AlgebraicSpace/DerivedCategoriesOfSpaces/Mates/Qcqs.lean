@@ -18,16 +18,19 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.Bridge.Basic
 public import TriangulatedCategories.Mates.Restrict
 
 /-!
-# GL26 Lemma 2.13: `Lf^* ⊣ Rf_*` on `D_qc` of quasi-compact quasi-separated algebraic spaces
+# The adjoint pair `Lf^* ⊣ Rf_*` on `D_qc` of quasi-compact quasi-separated algebraic spaces
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.2
 (`sec:preliminaries_stacks_lipman_hashimoto`), **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`):
 
 let `Sp` be the category of quasi-compact quasi-separated algebraic spaces over a base scheme.
 For `X ∈ Sp` set `X^* = X_* = D_qc(X)`, a closed `Δ`-category with product `⊗` and internal Hom.
-For `g : W → Y`, `f : Y → X` in `Sp` write `f^* := Lf^*`, `f_* := Rf_*`, and let `d_{f,g}`,
-`c_{f,g}` be as in Stacks 0D6D and 0D6E.  In the sense of Lipman (3.6.10), this defines an
-adjoint pair `(^*, _*)` of monoidal `Δ`-pseudofunctors on `Sp`.
+For `g : W → Y`, `f : Y → X` in `Sp` write `f^* := Lf^*`, `f_* := Rf_*`, and let `d_{f,g}` and
+`c_{f,g}` be the canonical isomorphisms between the functors of a composite and the composites of
+the functors ([Stacks, Tag 0D6D], [Stacks, Tag 0D6E]).  In the sense of Lipman (3.6.10), this
+defines an adjoint pair `(^*, _*)` of monoidal `Δ`-pseudofunctors on `Sp`: `f ↦ f^*` and `f ↦ f_*`
+are functorial up to `d` and `c`, which satisfy the coherence conditions listed below, and `f^* ⊣
+f_*` compatibly with them.
 
 ## Main definitions
 
@@ -116,9 +119,10 @@ So this file proves the part of Lemma 2.13 that GL26 §7 uses (footnote `fn:lipm
 Lemmas 7.12, 7.13, 7.17, 7.21 are formal consequences of it): an adjoint pair of pseudofunctors
 with conjugate structure isomorphisms.
 
-The proofs use AxiomMath's
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4) and
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` (Stacks 08FA (1)).
+That `Lf^*` and `Rf_*` preserve quasi-coherent cohomology are AxiomMath's
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback` ([Stacks, Tag 08F4])
+and `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` ([Stacks, Tag 08FA], part
+(1)).
 
 ### Non-vacuity
 
@@ -205,10 +209,10 @@ theorem pushCompQc_eq_pushIso {X Y Z : Sp B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), the adjoint pair of pseudofunctors: on the
 category `Sp` of quasi-compact quasi-separated algebraic spaces, `X ↦ D_qc(X)` with
-`f ↦ Lf^*` (contravariant, composition isomorphisms `d_{f,g}` of Stacks 0D6D), `f ↦ Rf_*`
-(covariant, composition isomorphisms `c_{f,g}` of Stacks 0D6E), the adjunctions `Lf^* ⊣ Rf_*`
-(Stacks 07A6), and the conjugacy of `d` and `c` (Lipman (3.6.2)), is a `PullPushData`: the
-abstract setting of GL26 §7.2.
+`f ↦ Lf^*` (contravariant, with composition isomorphisms `d_{f,g} : L(f ≫ g)^* ≅ Lf^* Lg^*`), `f ↦
+Rf_*` (covariant, with composition isomorphisms `c_{f,g} : R(f ≫ g)_* ≅ Rg_* Rf_*`), the adjunctions
+`Lf^* ⊣ Rf_*`, and the conjugacy of `d` and `c`, is a `PullPushData`: the abstract setting of GL26
+§7.2.
 
 This renders the pseudofunctor and adjunction part of Lipman (3.6.10); the table in the module
 docstring gives the correspondence field by field.  The `Δ` part is in
@@ -217,8 +221,8 @@ The monoidal part is in
 `library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/Monoidal.lean`,
 `MonoidalClosed.lean`, `MonoidalPull.lean`, `BraidedPull.lean` and
 `library/TopicsForDerivedCategoriesInGeometry/BaseChange/Adjoints/MonoidalBaseChange.lean`; see the
-module docstring.  The proof
-uses Stacks 08F4, 08FA (1). -/
+module docstring.  The functors are on `D_qc`, since `Lf^*` and `Rf_*` preserve quasi-coherent
+cohomology ([Stacks, Tag 08F4], [Stacks, Tag 08FA]). -/
 abbrev dqcPullPushData : PullPushData (Sp B S hS) where
   __ := dqc.toPullPushDataOfPushComp (fun f g ↦ pushCompQc f g)
     (fun a b d ↦ by

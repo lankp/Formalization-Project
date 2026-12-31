@@ -22,18 +22,21 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.P
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.RepresentativeIndependence
 
 /-!
-# Non-vacuity of the statements of `FourierMukai/Openness/` (GL26 §12)
+# Fibres of integral transforms and their loci: the zero kernel
 
-Every hypothesis-carrying notion of `FourierMukai/Openness/` is satisfiable.
+Every hypothesis-carrying notion of
+`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/` (GL26 §12) is
+satisfiable.  The *cube setup* below is that of `BaseChange.IsFMCubeSetup` (GL26 Setup 2.20): `f₁`,
+`f₂` proper and flat over a Noetherian `S'`, and `t : T ⟶ S'` with `T` Noetherian.
 
-* **Lemma 12.2** (`fFOrEquivOn_fibreTransform_iff_of_point_eq`): Setup 2.20 is satisfiable
+* **Lemma 12.2** (`fFOrEquivOn_fibreTransform_iff_of_point_eq`): the cube setup is satisfiable
   (`setup_hypotheses_satisfiable`); the zero kernel lies in `D_qc`, is pseudo-coherent
   and relatively perfect over both factors
   (`fFOrEquivOn_fibreTransform_iff_of_point_eq_nonVacuity`); every point of `|S'|` has a
   representative (`Representative.exists_represents`), and two representatives of one point exist
   (`x = y`).
 * **Corollary 12.4** (`preimage_fmLocus_eq_and_preimage_FMLocus_eq`):
-  its hypotheses are those of Lemma 12.2 together with
+  its hypotheses are the same, with
   a morphism `t : T ⟶ S'` of Noetherian algebraic spaces (an identity).
 * **Corollary 12.5** (`fFOrEquivOn_dbCoh_baseChange_and_surjective_descent`): the same hypotheses;
   `ffLocus` is `fm`/`FM`
@@ -42,7 +45,7 @@ Every hypothesis-carrying notion of `FourierMukai/Openness/` is satisfiable.
 * **Theorem 12.9, Theorem 1.2**
   (`isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq`,
   `isOpen_FMLocus_and_preimage_FMLocus_eq`,
-  `isOpen_FMLocus_fmLocus_and_preimage_eq`): Setup 2.20 is satisfiable and
+  `isOpen_FMLocus_fmLocus_and_preimage_eq`): the cube setup is satisfiable and
   the zero kernel lies in `D^b_coh` and in `D^-_coh`
   (`nonVacuity_fibreTransform_preserves_dbCoh_and_perf`); the open subspace
   `openPointsSubspace` is defined for every open `W ⊆ |S'|` (e.g. `W = |S'|`).
@@ -55,7 +58,8 @@ Every hypothesis-carrying notion of `FourierMukai/Openness/` is satisfiable.
 * **Fourier–Mukai partners** (`AreFourierMukaiPartners`, `areFourierMukaiPartners_baseChange`):
   the definition asks for a kernel in `D^b_coh` (the zero kernel is one) inducing an equivalence
   on `D_qc` (`CategoricalPreliminaries.isEquivalenceOn_id` for the notion); the hypotheses of the
-  base change statement are those of Corollary 12.5.  No pair of partners is constructed here.
+  base change statement are those of `fFOrEquivOn_dbCoh_baseChange_and_surjective_descent`.  No pair
+  of partners is constructed here.
 * **Theorem 12.3, the supports** (`loci_eq_compl_of_cones`, `isZero_pull_fst_iff`,
   `isClosed_supp_of_dbCoh`): zero objects lie in `D^b_coh(Y_i)` (`dbCoh_of_isZero`) and are
   pseudo-coherent objects of `D_qc`; `FullyFaithfulOn`, `IsEquivalenceOn` are satisfiable

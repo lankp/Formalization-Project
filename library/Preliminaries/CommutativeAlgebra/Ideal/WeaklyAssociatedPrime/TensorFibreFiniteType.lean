@@ -68,8 +68,8 @@ theorem isWeaklyAssociatedPrime_comap_of_fractions {A B L : Type*} [CommRing A] 
       rw [Submodule.mem_annihilator_span_singleton] at hn
       rw [hn, smul_zero]
 
-/-- Over a Noetherian ring the weakly associated primes of a module are its associated primes in
-the sense of [Stacks, Tag 00LA]. -/
+/-- Over a Noetherian ring the weakly associated primes of a module are its associated primes, the
+primes that are annihilators of an element. -/
 theorem isWeaklyAssociatedPrime_iff_isStrictlyAssociatedPrime {A L : Type*} [CommRing A]
     [IsNoetherianRing A] [AddCommGroup L] [Module A L] (q : Ideal A) :
     IsWeaklyAssociatedPrime A L q ↔ IsStrictlyAssociatedPrime A L q := by

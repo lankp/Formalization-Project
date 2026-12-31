@@ -17,10 +17,10 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import Preliminaries.Tags.Attribute
 
 /-!
-# The two internal Homs of GL26 §2.2, and Lemma 2.11 (`lem:internal_hom`)
+# The internal Homs of `D(X)` and of `D_qc(X)`
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.2,
-subsection `sec:prelim_stacks_internal_homs`, over an algebraic space `X`:
+Over an algebraic space `X` there are two internal Homs, compared in Lemma 2.11 (`lem:internal_hom`)
+of [GL26]:
 
 * the derived sheaf Hom `R𝓗om(E, G) ∈ D(X)` (blackboard `ℝ𝓗om` in GL26), right adjoint of
   `- ⊗^L E` on `D(X)`.  This is AxiomMath's `smallEtaleDerivedSheafHom` with its adjunction

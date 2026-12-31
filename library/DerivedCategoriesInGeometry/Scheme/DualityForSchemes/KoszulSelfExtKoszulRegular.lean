@@ -101,7 +101,7 @@ def koszulQuotientModelIso :
       DerivedCategory.Q.obj (koszulQuotientModel J) :=
   (kInjectiveModelIso Y.sheaf _).symm
 
-/-! ### The self-Ext algebra, and the comparison of [Stacks, Tag 0BQY] -/
+/-! ### The self-Ext algebra and its comparison with an exterior algebra -/
 
 /-- The quotient map of the structure sheaf by a sheaf of ideals is locally surjective. -/
 instance isLocallySurjective_quotientRingHom_structureSheafModule :

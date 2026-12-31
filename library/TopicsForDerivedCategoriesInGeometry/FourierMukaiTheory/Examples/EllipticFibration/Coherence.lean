@@ -21,23 +21,25 @@ import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Cohe
 # `C_f` and `𝓘_{Δ_f}` are bounded with coherent cohomology
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11, proof
-of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`): Theorem 10.13 is applied to the kernel
-`𝓘_{Δ_f}`, which must be pseudo-coherent and lie in `D_qc` (it is `C_f[-1]`, for `C_f`
-the cone of the unit; its cohomology is the coherent ideal sheaf).
+of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`): the descent theorem
+`Equivalence.tfae_descentAscent` is applied to the kernel
+`𝓘_{Δ_f}`, the ideal sheaf of the diagonal, which must be pseudo-coherent and lie in `D_qc` (it is
+`C_f[-1]`, for `C_f` the cone of the unit `𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y`; its cohomology is the
+coherent ideal sheaf).
 
 ## Main results
 
 * `isClosedImmersion_diagonal`, `isProperHom_diagonal`: for `f` proper, the
-  diagonal `Δ_f : Y ⟶ Y ×_X Y` of `AlgebraicSpaces` is a closed immersion and proper (Stacks
-  04XZ; transported from the presheaf diagonal by `IntegralTransform.isPullback_diagonal_hom`).
+  diagonal `Δ_f : Y ⟶ Y ×_X Y` of `AlgebraicSpaces` is a closed immersion and proper (transported
+  from the presheaf diagonal by `IntegralTransform.isPullback_diagonal_hom`).
 * `dbCoh_diagCone`, `dbCoh_diagIdeal`: for `f : Y ⟶ X` proper with `X` Noetherian, `C_f` and
   `𝓘_{Δ_f} = C_f[-1]` lie in `D^b_coh(Y ×_X Y)`.
 
 ## Implementation notes
 
-The proof uses AxiomMath's `isPseudoCoherent_of_distinguished_general` (Stacks 08FV),
-`isPseudoCoherentObject_shift`, `isProper_diagonal_of_isSeparated` (Stacks 04Y0) and
-`isPseudoCoherent_of_isPerfect_general` (Stacks 08G8).
+The proof uses AxiomMath's `AlgebraicGeometry.RingedSite.isPseudoCoherent_of_distinguished` (two of
+three in a distinguished triangle), `isPseudoCoherentObject_shift`,
+`isProper_diagonal_of_isSeparated` and `isPseudoCoherent_of_isPerfect_general`.
 
 ## References
 

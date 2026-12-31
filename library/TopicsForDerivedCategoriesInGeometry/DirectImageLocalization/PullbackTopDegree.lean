@@ -286,8 +286,9 @@ private theorem homEquiv_comp_map {D₁ D₂ : Type*} [Category D₁] [Category 
     reassoc_of% ht, ← j.map_comp, h]
 
 /-- Let `P ⊣ F` and `mp ⊣ w` be adjunctions with `F = w`, and let `L ⊣ R` be an adjunction whose
-unit `u : F ⟶ R` and comparison `cmp : L ⟶ P` satisfy the counit identity of
-[Stacks, Tag 0FPI].  Then the morphism `L(w(H)[0]) ⟶ L(R(H[0])) ⟶ H[0]` given by `u` and the counit
+unit `u : F ⟶ R` and comparison `cmp : L ⟶ P` satisfy the counit identity: `L(u)` followed by the
+counit of `L ⊣ R` is `cmp` followed by the counit of `P ⊣ F` (as in [Stacks, Tag 0FPI]).
+Then the morphism `L(w(H)[0]) ⟶ L(R(H[0])) ⟶ H[0]` given by `u` and the counit
 is `singleComparison` followed by the counit of `mp ⊣ w` at `H`. -/
 private theorem map_singleUnit_comp_counit (hmp : mp.Additive) (F w : A ⥤ C) (hF₀ : F.Additive)
     (hw : w.Additive) (hF : F = w) (adjT : P ⊣ F) (adjM : mp ⊣ w)

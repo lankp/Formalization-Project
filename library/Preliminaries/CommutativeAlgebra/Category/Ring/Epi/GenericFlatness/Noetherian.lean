@@ -23,8 +23,7 @@ public import Preliminaries.Tags.EgaSgaAttribute
 
 * `Module.exists_ne_zero_free_localizedModule_away`: a finite module over an algebra of finite type
   over a Noetherian domain `R` is free over `R_f` after inverting some nonzero `f ∈ R`.
-* `Algebra.IsFinitePresentationFreeAway.of_dvd`: the condition that `S_f` and `M_f` are of finite
-  presentation and free passes to the multiples of `f`.
+
 
 ## References
 

@@ -155,7 +155,7 @@ noncomputable def pullbackMonoidal : (pullbackFunctor f).Monoidal :=
   Localization.Monoidal.functorMonoidalOfComp (sheafifyFunctor Y) (localIso Y)
     (pullbackFunctor f) (sheafifiedPresheafPullback f)
 
-/-! ### Stacks 0B8L -/
+/-! ### Pullbacks of invertible modules -/
 
 /-- The pullback of an invertible sheaf of modules along a morphism of ringed spaces is invertible.
 -/

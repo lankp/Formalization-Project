@@ -62,9 +62,9 @@ attribute [local instance] HasDerivedCategory.standard
 /-! ### The cover, with its sequences carried in the index -/
 
 /-- A Koszul presentation of a sheaf of ideals: an open `U` of `Y` together with sections
-`f₁, …, f_r` of `O_Y` over `U` generating the sheaf of ideals there whose Koszul complex is
-acyclic in positive degrees.  This is the local hypothesis of [Stacks, Tag 063D] part (2) with
-the witnessing sequence kept. -/
+`f₁, …, f_r` of `O_Y` over `U` generating the sheaf of ideals there whose Koszul complex is acyclic
+in positive degrees.  A sheaf of ideals with such presentations near every point of the support of
+the quotient is Koszul-regular ([Stacks, Tag 063D], part (2)). -/
 structure KoszulPresentation (Y : RingedSpace.{u, u})
     (J : (structureSheafModule Y).Submodule) where
   /-- The open of `Y` over which the presentation lives. -/
@@ -93,9 +93,8 @@ theorem iSup_koszulPresentation_eq_top (hJ : IsKoszulRegularIdealSheaf Y J) :
     exists_koszulPresentation_of_isKoszulRegularIdealSheaf J hJ x
   exact Opens.mem_iSup.mpr ⟨⟨U, r, f, hkos, hgen⟩, hxU⟩
 
-/-- A Koszul-regular sheaf of ideals admits a Koszul presentation on a cover of all of `Y`,
-indexed by the presentations themselves.  The gluing of [Stacks, Tag 0BQY] uses this
-covering family. -/
+/-- A Koszul-regular sheaf of ideals admits a Koszul presentation on a cover of all of `Y`, indexed
+by the presentations themselves. -/
 theorem coversTop_koszulPresentation (hJ : IsKoszulRegularIdealSheaf Y J) :
     (Opens.grothendieckTopology Y.carrier).CoversTop
       (fun d : KoszulPresentation Y J ↦ d.U) :=

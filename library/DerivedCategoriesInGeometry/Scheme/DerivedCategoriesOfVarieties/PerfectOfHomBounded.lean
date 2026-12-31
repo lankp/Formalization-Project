@@ -60,7 +60,7 @@ noncomputable section
 
 namespace AlgebraicGeometry.Scheme.Modules
 
--- the standard model of the derived category, above AxiomMath's global instances
+-- the standard model of the derived category, above the locally small ones
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {k : Type u} [Field k] {X Y : Scheme.{u}}

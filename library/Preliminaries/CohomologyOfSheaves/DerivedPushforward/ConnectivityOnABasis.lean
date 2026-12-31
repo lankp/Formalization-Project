@@ -17,12 +17,15 @@ public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedExtOnAnOpen
 
 Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. Let `K` be in `D(O_X)` and suppose
 that `H^i(f⁻¹ V, K) = 0` for the open subsets `V` of a basis of `Y`. Then the `i`-th cohomology
-sheaf of `Rf_* K` is zero.
+sheaf of `Rf_* K` is zero. Similarly, if the negative `Ext` groups of the restrictions of `K` and
+`L` to `f⁻¹ V` vanish for these `V`, they vanish for every open subset `V` of `Y`.
 
 ## Main results
 
 * `DCAG.Cohomology.UnboundedHigherDirectImage.isZero_homologyDerivedPushforward_of_isBasis`: the
-  statement.
+  first statement.
+* `DCAG.Cohomology.UnboundedHigherDirectImage.subsingleton_shiftedHom_preimageRestrict_of_isBasis`:
+  the second statement.
 
 ## References
 
@@ -60,7 +63,7 @@ private lemma isZero_sheafification_of_isBasis (Y : RingedSpace.{u, u})
     (R := structureSheafRing Y) Q hB fun V hV ↦ Functor.map_isZero
       (forget₂ (ModuleCat ((structureSheafRing Y).obj.obj (op V))) AddCommGrpCat) (hQ V hV)
 
-/-! ### Tag 0D66, part (1) -/
+/-! ### Vanishing of cohomology sheaves -/
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) {B : Set (Opens Y.carrier)}
   (hB : Opens.IsBasis B) (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))
@@ -97,7 +100,7 @@ theorem isZero_homologyDerivedPreimageSections_of_isBasis
     (fun j hj => isZero_homologyDerivedPushforward_of_isBasis f hB K j
       fun W hW => hK W hW j hj) V i hi).of_iso ((preimageCohomologyIso f V i).app K)
 
-/-! ### Tag 0D66, part (2) -/
+/-! ### Vanishing of negative `Ext` groups -/
 
 section HomSheaf
 

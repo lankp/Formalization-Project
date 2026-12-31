@@ -28,47 +28,41 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGen
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.TensorPerfect
 
 /-!
-# GL26 §4: boundedness in `D_qc`, Lemma 4.3 and Remark 4.2 (1), over algebraic spaces
+# Boundedness in `D_qc` under direct and inverse images
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §4
-(`sec:relative_perfect`).
+Lemmas on `D^b_qc(X)`, the bounded complexes with quasi-coherent cohomology, for the study of
+relatively perfect complexes ([GL26, Section 4]).
 
 * `D^b_qc` consists of the objects of `D_qc` in `D^{≥ a} ∩ D^{≤ b}` for some `a`, `b`
   (`Perfectness.dbqc_iff`) and is invariant under isomorphism (`Perfectness.dbqc_of_iso`).
 * Flat pullback preserves `D^b_qc` (`dbqc_pull_of_isFlat`), and faithfully flat pullback reflects it
-  on `D_qc` (`dbqc_of_dbqc_pull`, GL26 Lemma 2.15).
+  on `D_qc` (`dbqc_of_dbqc_pull`).
 * `⊗^L` and `Lf^*` are compatible with a commutative square (`pullTensorSquareIso`).
 * `isLE_of_isLE_obj` and `isGE_of_isGE_obj` are a criterion for a triangulated functor to reflect
   the `t`-structure.
 
 ## Main results
 
-* `DCAG.RelativelyPerfect.dbqc_push_of_isQuasiCompact_of_isQuasiSeparated`: Lemma 4.3
-  (`lem:finite_coh_dim_implies_restriction_to_bounded`): `Rf_* D^b_qc(Y) ⊆ D^b_qc(X)` for
-  `f : Y ⟶ X` quasi-compact and quasi-separated with `X` quasi-compact. `dbqc_push_of_isQcqsHom` is
-  the case of quasi-compact quasi-separated algebraic spaces.
-* `DCAG.RelativelyPerfect.dbqc_of_isRelativelyPerfect`: Remark 4.2 (1)
-  (`rmk:relative_perfects1`): an `f`-perfect object of `D_qc(Y)` lies in `D^b_qc(Y)` (take `A =
-  𝒪_X`: `E ⊗^L Lf^*𝒪_X ≅ E ⊗^L 𝒪_Y ≅ E`).
-* `DCAG.RelativelyPerfect.isQuasiPerfectHom_iff_isQuasiPerfect_structureDerived`: Remark
-  5.2 (`rmk:quasi-perfect_morphisms`): a morphism `f : Y ⟶ X` is quasi-perfect (`Rf_*` sends
-  perfect complexes to perfect complexes) iff `𝒪_Y` is `f`-quasi-perfect (Definition 5.1), since
-  `𝒪_Y ⊗^L P ≅ P` (`RelativelyQuasiPerfect.leftUnitIso`).
+* `DCAG.RelativelyPerfect.dbqc_push_of_isQuasiCompact_of_isQuasiSeparated`:
+  `Rf_* D^b_qc(Y) ⊆ D^b_qc(X)` for `f : Y ⟶ X` quasi-compact and quasi-separated with `X`
+  quasi-compact. `dbqc_push_of_isQcqsHom` is the case of quasi-compact quasi-separated algebraic
+  spaces.
+* `DCAG.RelativelyPerfect.dbqc_of_isRelativelyPerfect`: an `f`-perfect object of `D_qc(Y)` lies in
+  `D^b_qc(Y)` (take `A = 𝒪_X`: `E ⊗^L Lf^*𝒪_X ≅ E ⊗^L 𝒪_Y ≅ E`).
+* `DCAG.RelativelyPerfect.isQuasiPerfectHom_iff_isQuasiPerfect_structureDerived`: a morphism
+  `f : Y ⟶ X` is quasi-perfect (`Rf_*` sends perfect complexes to perfect complexes) iff `𝒪_Y` is
+  `f`-quasi-perfect, since `𝒪_Y ⊗^L P ≅ P` (`RelativelyQuasiPerfect.leftUnitIso`).
 
 ## Implementation notes
 
-The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj` (Lemma 4.3);
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
-`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
-`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero` (flat pullback);
-`AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule` (Remark 4.2 (1)).
+The direct image is bounded because `f` has finite cohomological dimension on quasi-coherent modules
+(`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`).  Faithfully flat pullback
+reflects boundedness because it is exact and a module is zero if its support is empty
+(`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`).
 
 ## References
 
 * [GL26] Lemmas 2.15 and 4.3, Remarks 4.2 and 5.2.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 07A4, 08F4, 08FA, 0D6D.
 -/
 
 @[expose] public noncomputable section
@@ -151,7 +145,7 @@ isomorphism and `𝒪_X[0] ∈ D^b_qc(X)` are `Perfectness.dbqc_iff`, `Perfectne
 `Perfectness.dbqc_structureDerived`
 (`library/TopicsForDerivedCategoriesInGeometry/Perfectness/Affine.lean`). -/
 
-/-! ### Lemma 4.3 -/
+/-! ### The direct image of a bounded complex -/
 
 /-- For `f : Y ⟶ X` quasi-compact and quasi-separated with `X` quasi-compact and a quasi-coherent
 `𝒪_Y`-module `M`, `Rf_*M ∈ D^b_qc(X)`: there is `N` with `R^if_*M = 0` for all quasi-coherent `M`
@@ -248,7 +242,7 @@ def pullTensorSquareIso {V U Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} {p : U 
   pullTensorIso q E ((pull f).obj A) ≪≫
     ((tensor V).obj ((pull q).obj E)).mapIso (pullSquareIso w A)
 
-/-! ### Remark 4.2 (1) -/
+/-! ### Relatively perfect complexes are bounded -/
 
 /-- **Remark 4.2 (1)** (`rmk:relative_perfects1`): an `f`-perfect object of `D_qc(Y)` lies in
 `D^b_qc(Y)` (take `A = 𝒪_X`: `E ⊗^L Lf^*𝒪_X ≅ E ⊗^L 𝒪_Y ≅ E`).  For every morphism `f`
@@ -265,7 +259,7 @@ theorem dbqc_of_isRelativelyPerfect {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hE.dbqc_tensorObj_pull (Perfectness.dbqc_structureDerived X))
 
 /-- **Remark 5.2** (`rmk:quasi-perfect_morphisms`): a morphism `f : Y ⟶ X` is quasi-perfect (`Rf_*`
-sends perfect complexes to perfect complexes) iff `𝒪_Y` is `f`-quasi-perfect (Definition 5.1), since
+sends perfect complexes to perfect complexes) iff `𝒪_Y` is `f`-quasi-perfect, since
 `𝒪_Y ⊗^L P ≅ P` (`RelativelyQuasiPerfect.leftUnitIso`).
 
 Source statement: Recall that $f$ is \textbf{quasi-perfect} if $\mathbf{R}f_\ast$ sends perfect

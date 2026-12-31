@@ -24,6 +24,10 @@ good diagram for `X` (compare [Stacks, Tag 0CNT]).
   the scheme-theoretic image at a stage.
 * `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.ofModel`: the good diagram for `X` from a
   model of `X ⟶ Y`.
+
+## References
+
+* [Stacks Project, Tag 0CNT](https://stacks.math.columbia.edu/tag/0CNT)
 -/
 
 @[expose] public section

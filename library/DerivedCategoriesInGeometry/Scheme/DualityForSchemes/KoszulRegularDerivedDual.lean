@@ -152,8 +152,9 @@ variable [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
   [∀ V : Opens Y.carrier,
     HasWeakSheafify ((Opens.grothendieckTopology Y.carrier).over V) CommRingCat.{u}]
 
-/-- `𝒩 ≅ 𝓔xt¹(O_X, O_X)` with the Ext sheaf in the composition-product model of [Stacks, Tag 0BQY],
-read over `O_Y`. -/
+/-- `𝒩 ≅ 𝓔xt¹(O_X, O_X)` where the Ext sheaf is the degree-one piece of the self-Ext algebra
+`koszulRegularSelfExtAlgebra`, whose product is the composition ([Stacks, Tag 0BQY]), read over
+`O_Y`. -/
 def normalSheafIsoSelfExtOnePiece (hJ : IsKoszulRegularIdealSheaf Y J) :
     DCAG.Duality.normalSheafOfIdealSheaf Y J ≅
       (_root_.SheafOfModules.restrictScalars (quotientRingHom J)).obj
@@ -171,8 +172,8 @@ def normalSheafIsoSelfExtOnePiece (hJ : IsKoszulRegularIdealSheaf Y J) :
       (smul_globalHomologyPiece_eq_zero J (koszulQuotientModel J)
         (isKInjective_koszulQuotientModel J) (koszulQuotientModelIso J) hJ) 1).symm
 
-/-- [Stacks, Tag 0BQW] read over `O_X`. The normal sheaf, as an `O_X`-module, is the degree-one
-piece of the self-Ext algebra of [Stacks, Tag 0BQY]. -/
+/-- The normal sheaf, as an `O_X`-module, is the degree-one piece `𝓔xt¹(O_X, O_X)` of the self-Ext
+algebra `koszulRegularSelfExtAlgebra` ([Stacks, Tag 0BQW]). -/
 def normalSheafQuotientIsoSelfExtOne (hJ : IsKoszulRegularIdealSheaf Y J) :
     normalSheafQuotient J ≅ (koszulRegularSelfExtAlgebra J hJ).piece 1 :=
   letI : Sheaf.IsLocallySurjective (quotientRingHom J) :=

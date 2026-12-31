@@ -31,8 +31,9 @@ open, and each of its points has an `R`-invariant affine open neighbourhood.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_isAffineOpen_invariant_of_isFiniteLocallyFree`: Stacks 03JE for an
-  equivalence relation of schemes.
+* `AlgebraicGeometry.exists_isAffineOpen_invariant_of_isFiniteLocallyFree`: for a finite locally
+  free equivalence relation on a scheme, a point whose equivalence class lies in an affine open has
+  an invariant affine open neighbourhood.
 * `AlgebraicGeometry.Space.exists_isAffineOpen_fiber_subset`: the fibre over a point of codimension
   zero lies in an affine open of the chart.
 
@@ -126,8 +127,10 @@ theorem mem_genericPoints_of_pointsMap_eq (hF : IsAlgebraicSpace B S hS F)
     (ha ▸ chartPoint_pointsToScheme B S hS U q a)
 
 /-- The fibre of a quasi-separated étale scheme chart over a point of codimension zero lies in one
-affine open of the chart: it is finite by Stacks 03IJ and consists of generic points by
-Stacks 0BAQ, so that Stacks 01ZV applies. -/
+affine open of the chart: it is finite
+(`AlgebraicGeometry.Space.finite_fiber_pointsMap_of_etale_presentation`) and consists of generic
+points of irreducible components, and finitely many such points of a quasi-separated scheme lie in
+an affine open. -/
 theorem exists_isAffineOpen_fiber_subset (hF : IsAlgebraicSpace B S hS F)
     (U : BigFppfOver B S hS) (q : yoneda.obj U ⟶ F) (hq : IsEtale B S hS q)
     (hqcfst : IsQuasiCompact B S hS (pullback.fst q q))

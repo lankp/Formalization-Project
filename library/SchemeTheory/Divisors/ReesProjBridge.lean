@@ -181,7 +181,7 @@ theorem exists_iso_relativeProj_reesSheafGradedAlgebra_blowUp :
   refine ⟨e ≪≫ reesSituationBlowUpIso I, ?_⟩
   rwa [Iso.trans_hom, Category.assoc, reesSituationBlowUpIso_hom_blowUpToBase I]
 
-/-! ### Two inputs of Tag 0803 at the Rees algebra -/
+/-! ### Finiteness conditions for the Rees algebra of an ideal of finite type -/
 
 /-- The powers of an ideal sheaf of finite type are of finite type. -/
 theorem isFiniteType_pow (hI : I.IsFiniteType) (n : ℕ) : (I ^ n).IsFiniteType := fun U ↦ by

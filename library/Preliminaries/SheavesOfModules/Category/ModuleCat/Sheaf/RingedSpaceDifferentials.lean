@@ -263,9 +263,8 @@ attached to a commutative diagram of morphisms of ringed spaces
   v         v
   S' --g--> S
 ```
-It is the morphism adjoint to `pushforwardDifferentialMap`, and
-`differentialMap_isDifferentialMap` together with `differentialMap_unique` say that it is
-the unique morphism carrying the pullback of `d a` to `d (f^♯ a)` on local sections. -/
+It is the morphism adjoint to `pushforwardDifferentialMap`, and `existsUnique_differentialMap` says
+that it is the unique morphism carrying the pullback of `d a` to `d (f^♯ a)` on local sections. -/
 @[stacks 08RU "the canonical map c_f : f^*Omega_{X/S} -> Omega_{X'/S'}"]
 noncomputable def differentialMap :
     (RingedSpaceModuleAdjunction.modulePullback f).obj (moduleOfDifferentials h) ⟶
@@ -534,9 +533,9 @@ theorem universalDerivation_d_structureSheafMap (f : X ⟶ Y) (V : (Opens Y.carr
   exact (congrArg (universalDerivation f).d e2).trans
     (PresheafOfModulesOfCommRing.Derivation'.d_app (universalDerivation f) _)
 
-/-- The canonical map `Ω_{X/S} ⟶ Ω_{X/Y}` attached to `f : X ⟶ Y` and `g : Y ⟶ S`: the
-comparison map of Tag 08RU for the square with horizontal arrows `𝟙 X` and `g`, composed
-with the identification of `(𝟙 X)^*` with the identity functor. -/
+/-- The canonical map `Ω_{X/S} ⟶ Ω_{X/Y}` attached to `f : X ⟶ Y` and `g : Y ⟶ S`: the comparison
+map `differentialMap` for the square with horizontal arrows `𝟙 X` and `g`, composed with the
+identification of `(𝟙 X)^*` with the identity functor. -/
 noncomputable def toRelativeDifferentials (f : X ⟶ Y) (g : Y ⟶ S) :
     moduleOfDifferentials (f ≫ g) ⟶ moduleOfDifferentials f :=
   (SheafOfModules.pullbackId (structureSheafRing X)).inv.app

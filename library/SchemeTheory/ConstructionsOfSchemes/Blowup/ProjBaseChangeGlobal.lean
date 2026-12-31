@@ -34,15 +34,12 @@ the spectra of the parts of degree zero and with `Spec S ⟶ Spec R`, are cartes
 * `DCAG.ProjBaseChange.isPullback_map_Spec`: For a graded `R`-algebra `A` and an `R`-algebra `S`,
   the square formed by `Proj (S ⊗[R] A) ⟶ Proj A` and the structure morphisms to `Spec S` and `Spec
   R` is cartesian.
-* `DCAG.ProjBaseChange.projZeroRingHom'_comp_algebraMap` and
-  `DCAG.ProjBaseChange.isPullback_map_Spec_projZeroRingHom`: the same square with the structure
-  morphism of `Proj A` written through the degree-zero projection `A → 𝒜 0`.
-* `DCAG.ProjBaseChange.isOpenImmersion_map` and `DCAG.ProjBaseChange.opensRange_map`: if `Spec S ⟶
-  Spec R` is an open immersion then so is `Proj (S ⊗[R] A) ⟶ Proj A`, with image the preimage of the
-  image of `Spec S`.
-* `DCAG.ProjBaseChange.isPullback_map_of_baseChange`,
-  `DCAG.ProjBaseChange.isOpenImmersion_map_of_baseChange` and
-  `DCAG.ProjBaseChange.opensRange_map_of_baseChange`: the same three statements for a graded ring
+* `DCAG.ProjBaseChange.projZeroRingHom'_comp_algebraMap`: the ring map `R → 𝒜 0` is `R → A` followed
+  by the degree-zero projection `A → 𝒜 0`.
+* `DCAG.ProjBaseChange.isOpenImmersion_map`: if `Spec S ⟶ Spec R` is an open immersion then so is
+  `Proj (S ⊗[R] A) ⟶ Proj A`.
+* `DCAG.ProjBaseChange.isPullback_map_of_baseChange` and
+  `DCAG.ProjBaseChange.isOpenImmersion_map_of_baseChange`: the last two statements for a graded ring
   `ℬ` isomorphic to the base change.
 
 ## References

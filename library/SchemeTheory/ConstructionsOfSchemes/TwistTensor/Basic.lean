@@ -26,7 +26,8 @@ trivializes `𝒪(nd)`.  Hence the multiplication map `𝒪(nd) ⊗ 𝒪(md) ⟶
 * `DCAG.AlgebraicGeometry.TwistTensor.isIso_twistMultiplicationMap_over_basicOpen_mul`: the
   isomorphism on `D₊(pq)`.
 * `DCAG.AlgebraicGeometry.TwistTensor.ratioLocus_le_whereInvertible`: the union of the `D₊(fg)` with
-  `deg f = deg g + d` is contained in the open `W_d` of [Stacks, Tag 01MU].
+  `deg f = deg g + d` is contained in the largest open on which the twists by multiples of `d` are
+  invertible and multiply isomorphically ([Stacks, Tag 01MU]).
 * `DCAG.AlgebraicGeometry.TwistTensor.isIso_twistMultiplicationMap_of_ratioLocus_eq_top`: if this
   union is `Proj S`, the multiplication map is an isomorphism.
 

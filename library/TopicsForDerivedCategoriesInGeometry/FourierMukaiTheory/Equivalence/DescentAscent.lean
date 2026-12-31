@@ -15,39 +15,35 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.C
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
 /-!
-# GL26 Theorem 10.13 and Theorem 1.6
+# Descent and ascent of Fourier–Mukai equivalences
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §10,
-**Theorem 10.13** (`thm:descent_ascent`), and its introductory form **Theorem 1.6**
-(`introthm:descent_ascent`).
+Full faithfulness and equivalence of an integral transform on `D^b_coh` can be tested after
+quasi-affine base change and on the fibres at the closed points: Guisado Villalgordo–Lank, *Relative
+Fourier–Mukai theory for algebraic spaces* (GL26), §10, **Theorem 10.13** (`thm:descent_ascent`),
+and its introductory form **Theorem 1.6** (`introthm:descent_ascent`).
+
+The *cube setup* of the docstrings below (`BaseChange.IsFMCubeSetup`, Setup 2.20): `t : T ⟶ S'` is a
+morphism of Noetherian algebraic spaces, `f_i : Y_i ⟶ S'` are proper and flat, and
+`t' : Y₁ ×_{S'} Y₂ ×_{S'} T ⟶ Y₁ ×_{S'} Y₂` is the base change of `t`.
 
 ## Main results
 
 * `fFOrEquivOn_dbCoh_iff_forall_quasiAffine`: items (1) ⇔ (2) (`thm:descent_ascent1`,
-  `thm:descent_ascent2`).  (1) ⇒ (2) is Proposition 10.12, as in GL26;
-  (2) ⇒ (1) is Proposition 10.11 (1) at `t = 𝟙 S'` (quasi-affine, flat and surjective).
-* **`tfae_descentAscent`: Theorem 10.13**, as stated, and
+  `thm:descent_ascent2`).  (1) ⇒ (2) is `ascent_dbCoh_quasiAffine`;
+  (2) ⇒ (1) is `descent_dbCoh_quasiAffine_faithfullyFlat` at `t = 𝟙 S'` (quasi-affine, flat and
+  surjective).
+* **`tfae_descentAscent`: Theorem 10.13**, and
   **`tfae_descentAscent_closedFibres`: Theorem 1.6**, for "fully faithful" and
   "an equivalence":
   * (1) ⇔ (2) as above;
-  * (2) ⇒ (3): a representative `Spec k ⟶ S'` is quasi-affine (Stacks 09TF,
-    `AlgebraicSpace.Representative.isQuasiAffineHom_hom`) and `Spec k` is Noetherian;
-  * (3) ⇒ (1): Proposition 10.11 (2) (`descent_dbCoh_closedFibres`);
+  * (2) ⇒ (3): a representative `Spec k ⟶ S'` is quasi-affine
+    (`AlgebraicSpace.Representative.isQuasiAffineHom_hom`) and `Spec k` is Noetherian;
+  * (3) ⇒ (1): `descent_dbCoh_closedFibres`;
   * (3) ⇒ (4): every closed point has a representative of finite type
     (`DCAG.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt`);
-  * (4) ⇒ (3): `ffOrEquivOn_dbCoh_fibreTransform_of_point_eq`, Proposition 10.12 from `Spec k` to
-    `Spec ℓ` and Proposition 10.11 (1) from `Spec ℓ` to `Spec k'`, as in GL26.
-
-## Implementation notes
-
-The proofs use [GL26, Proposition 3.12, (3) ⇒ (1)] (`Perfectness.perf_of_tensorPointBounded`);
-Lemma 9.2 (`BaseChange.isIso_relativeDualBaseChange`), Corollary 9.4
-(`BaseChange.dbCoh_obj_of_adjunction_transformOver`), Proposition 6.2
-(`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 3.2
-(`AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom`), Lemma 2.9
-(`DCAG.AlgebraicSpace.supp_eq_derivedFibreSupport`) and the finite-type
-representatives of closed points
-(`DCAG.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt`).
+  * (4) ⇒ (3): `ffOrEquivOn_dbCoh_fibreTransform_of_point_eq`: two representatives of one point have
+    a common field extension `ℓ` of `k` and `k'`; ascent from `Spec k` to `Spec ℓ` and descent from
+    `Spec ℓ` to `Spec k'`.
 
 ## References
 
@@ -73,11 +69,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-/-- **Theorem 10.13** (`thm:descent_ascent`), **(1) ⇔ (2)**: in Setup 2.20, for
+/-- **Theorem 10.13** (`thm:descent_ascent`), **(1) ⇔ (2)**: in the cube setup, for
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, `Φ_K` is fully
 faithful (`equiv = false`), resp. an equivalence (`equiv = true`), on `D^b_coh` iff `Φ_{L(t')^*K}`
-is so for every quasi-affine `t : T ⟶ S'` with `T` Noetherian.  Corollary 9.4
-(`BaseChange.dbCoh_obj_of_adjunction_transformOver`) is used only for equivalences.
+is so for every quasi-affine `t : T ⟶ S'` with `T` Noetherian.
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback}. Let $K\in D_{\operatorname{qc}}(Y_1
 \times_{S} Y_2 )$ be pseudocoherent and relatively perfect over each $Y_i$. [...] (1) $\Phi_{K}$ is
@@ -103,11 +98,11 @@ theorem fFOrEquivOn_dbCoh_iff_forall_quasiAffine
         K hKq
       hKpc h1 h2 equiv (h S' (𝟙 S') hS' (isQuasiAffineHom_id S'))⟩
 
-/-- **Change of field for the fibre transform**: in Setup 2.20, for `K` pseudo-coherent and
+/-- **Change of field for the fibre transform**: in the cube setup, for `K` pseudo-coherent and
 relatively perfect over each `Y_i`, a representative `x : Spec k ⟶ S'` and a morphism `b : Spec ℓ ⟶
 Spec k` of field spectra, `Φ_{L(x')^*K}` is fully faithful (resp. an equivalence) on `D^b_coh` iff
-its base change along `b` is.  It ascends along `b` by Proposition 10.12 (`prop:ascending`) and
-descends along the affine faithfully flat `b` by Proposition 10.11 (1) (`prop:descent`). -/
+its base change along `b` is.  It ascends along the affine `b` (`ascent_dbCoh_quasiAffine`) and
+descends along it, as `b` is faithfully flat (`descent_dbCoh_quasiAffine_faithfullyFlat`). -/
 theorem ffOrEquivOn_dbCoh_fibreTransform_fieldMap_iff (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
@@ -141,14 +136,11 @@ theorem ffOrEquivOn_dbCoh_fibreTransform_fieldMap_iff (hS' : IsNoetherianSpace S
       (AlgebraicSpace.fieldMap b) hx hr (isProperHom_snd hf₁) hflx₁ (isProperHom_snd hf₂) hflx₂ hbqa
       (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K) hKxq hKxpc hKx₁ hKx₂ equiv⟩
 
-/-- **Theorem 10.13** (`thm:descent_ascent`), **the step (4) ⇒ (3)**: in Setup 2.20, for
+/-- **Theorem 10.13** (`thm:descent_ascent`), **the step (4) ⇒ (3)**: in the cube setup, for
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i` and two
 representatives `t : Spec k ⟶ S'`, `h : Spec k' ⟶ S'` of one point of `|S'|`, if `Φ_{L(t')^*K}` is
-fully faithful (resp. an equivalence) on `D^b_coh`, so is `Φ_{L(h')^*K}`. The proof uses
-Propositions 10.11 (1) and 10.12.
-
-Corollary 9.4 (`BaseChange.dbCoh_obj_of_adjunction_transformOver`) is used only for "an
-equivalence". -/
+fully faithful (resp. an equivalence) on `D^b_coh`, so is `Φ_{L(h')^*K}`.  Both are equivalent to
+the statement over a common field extension (`ffOrEquivOn_dbCoh_fibreTransform_fieldMap_iff`). -/
 theorem ffOrEquivOn_dbCoh_fibreTransform_of_point_eq
     (hS' : IsNoetherianSpace
         S')
@@ -167,7 +159,7 @@ theorem ffOrEquivOn_dbCoh_fibreTransform_of_point_eq
   exact (Openness.ffOrEquivOn_fibreTransform_congr f₁ f₂ (hb.trans ha.symm) equiv
     (fun X ↦ DbCoh X) K).1 h
 
-/-- **Theorem 10.13** (`thm:descent_ascent`).  In Setup 2.20, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be
+/-- **Theorem 10.13** (`thm:descent_ascent`).  In the cube setup, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be
 pseudocoherent and relatively perfect over each `Y_i`.  The following are equivalent, for "fully
 faithful" (`equiv = false`) and for "an equivalence" (`equiv = true`):
 1. `Φ_K` is fully faithful (resp. an equivalence) on `D^b_coh`;
@@ -179,9 +171,7 @@ faithful" (`equiv = false`) and for "an equivalence" (`equiv = true`):
    so on `D^b_coh`.
 
 `Φ_K` itself is `fibreTransform` along `𝟙 S'` up to the canonical identification of `Y_i ×_{S'} S'`
-with `Y_i`; item 1 is stated for `transformOver f₁ f₂ K` directly.  Corollary 9.4
-(`BaseChange.dbCoh_obj_of_adjunction_transformOver`) and
-`DCAG.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt` are used.
+with `Y_i`; item 1 is stated for `transformOver f₁ f₂ K` directly.
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
 $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  Then

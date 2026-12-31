@@ -23,24 +23,30 @@ public import TopicsForDerivedCategoriesInGeometry.Reflexivity.EtaleLocal
 public import TopicsForDerivedCategoriesInGeometry.Reflexivity.EtaleLocalCriterion
 
 /-!
-# Non-vacuity of GL26 Definition 8.1 and of the hypotheses of Lemmas 8.3 and 8.5
+# Derived reflexivity of the zero object
 
 The notions and hypotheses of `library/TopicsForDerivedCategoriesInGeometry/Reflexivity/` are
 satisfiable.
 
-* **Definition 8.1** (`isDerivedReflexive_zero`): on every algebraic space, `0` is derived
-  `0`-reflexive: `R𝓗om(0, 0)` and `R𝓗om(R𝓗om(0, 0), 0)` are zero (`R𝓗om(P, -)` is a right adjoint),
-  so the canonical morphism is a morphism between zero objects, and `0` is bounded pseudo-coherent.
-* **Lemma 8.3** (`tfae_isDerivedReflexive_pull_hypotheses_satisfiable`): over an affine, locally
-  Noetherian base scheme `S`, the base space is Noetherian and `E = A = 0` satisfy every hypothesis.
-* **Lemma 8.5** (`isIso_reflexMap_and_isDerivedReflexive_upperShriek_hypotheses_satisfiable`): over
-  the same base, `f = 𝟙` is a proper 1-morphism of `(Sp/S)_{Noeth,sep,fp}` with a Nagata
-  compactification (`nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable`), and
-  `E = 0` is `f`-perfect and pseudo-coherent.
-* **Example 8.4** (`dbCoh_upperShriek_structureQcObj_of_isFlatHom_hypotheses_satisfiable`): over
-  the same base, `f = 𝟙` of the base space is proper and flat between Noetherian algebraic spaces,
-  with a Nagata compactification; from the non-vacuity of Lemma 2.22 and AxiomMath's
-  `isFlat_id`.
+* **Derived reflexive complexes** (`isDerivedReflexive_zero`, [GL26, Definition 8.1]): on every
+  algebraic space, `0` is derived `0`-reflexive: `R𝓗om(0, 0)` and `R𝓗om(R𝓗om(0, 0), 0)` are zero
+  (`R𝓗om(P, -)` is a right adjoint), so the canonical morphism is a morphism between zero objects,
+  and `0` is bounded pseudo-coherent.
+* **Reflexivity by any isomorphism, and étale locally**
+  (`tfae_isDerivedReflexive_pull_hypotheses_satisfiable`, [GL26, Lemma 8.3]): `E` is derived
+  `A`-reflexive if it is isomorphic to its double dual in any way, and this is étale local.  Over an
+  affine, locally Noetherian base scheme `S`, the base space is Noetherian and `E = A = 0` satisfy
+  every hypothesis.
+* **Relatively perfect complexes are reflexive**
+  (`isIso_reflexMap_and_isDerivedReflexive_upperShriek_hypotheses_satisfiable`, [GL26, Lemma 8.5]):
+  for `f` proper, an `f`-perfect pseudo-coherent complex is derived `f^!𝒪_X`-reflexive.  Over the
+  same base, `f = 𝟙` is a proper 1-morphism of `(Sp/S)_{Noeth,sep,fp}` with a Nagata
+  compactification (`nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable`), and `E = 0` is
+  `f`-perfect and pseudo-coherent.
+* **The upper shriek of the structure sheaf**
+  (`dbCoh_upperShriek_structureQcObj_of_isFlatHom_hypotheses_satisfiable`, [GL26, Example 8.4]): for
+  `f` proper and flat, `f^!𝒪_X` lies in `D^b_coh`.  Over the same base, `f = 𝟙` of the base space is
+  proper and flat between Noetherian algebraic spaces, with a Nagata compactification.
 
 ## Main results
 
@@ -48,22 +54,20 @@ satisfiable.
   adjoint.
 * `DCAG.Examples.isBoundedPseudoCoherent_of_isZero`: a zero object of `D(X)` is bounded
   pseudo-coherent.
-* `DCAG.Examples.isDerivedReflexive_zero`: non-vacuity of Definition 8.1: `0` is derived
-  `0`-reflexive, on every algebraic space.
+* `DCAG.Examples.isDerivedReflexive_zero`: `0` is derived `0`-reflexive, on every algebraic space.
 * `DCAG.Examples.tfae_isDerivedReflexive_pull_hypotheses_satisfiable`: the hypotheses of
-  Lemma 8.3 are jointly satisfiable.
+  `tfae_isDerivedReflexive_nonempty_iso_pull` on the spaces and complexes are jointly satisfiable.
 * `DCAG.Examples.isIso_reflexMap_and_isDerivedReflexive_upperShriek_hypotheses_satisfiable`:
-  the hypotheses of Lemma 8.5 are jointly satisfiable.
-* `DCAG.Examples.dbCoh_upperShriek_structureQcObj_of_isFlatHom_hypotheses_satisfiable`:
-  the hypotheses of Example 8.4 are jointly satisfiable
-  (`dbCoh_upperShriek_structureQcObj_of_isFlatHom`).
+  the hypotheses of `isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect` are jointly satisfiable.
+* `DCAG.Examples.dbCoh_upperShriek_structureQcObj_of_isFlatHom_hypotheses_satisfiable`: the
+  hypotheses of `dbCoh_upperShriek_structureQcObj_of_isFlatHom` are jointly satisfiable.
 * `DCAG.Examples.tfae_isDerivedReflexive_nonempty_iso_pull_nonVacuity`: non-vacuity of
-  Lemma 8.3: over an affine, locally Noetherian base scheme, the base space is Noetherian and `E =
-  A = 0` satisfy the hypotheses.
+  `tfae_isDerivedReflexive_nonempty_iso_pull`: over an affine, locally Noetherian base scheme, the
+  base space is Noetherian and `E = A = 0` satisfy the hypotheses.
 
 ## References
 
-* [GL26] Definition 8.1.
+* [GL26] Definition 8.1, Lemmas 8.3 and 8.5, Example 8.4.
 -/
 
 public noncomputable section
@@ -104,9 +108,9 @@ theorem isDerivedReflexive_zero (X : AlgebraicSpaces B S hS) :
     isBoundedPseudoCoherent_of_isZero (isZero_sheafHomObj_right _ (isZero_zero _))⟩
 
 variable (B S hS) in
-/-- **The hypotheses of Lemma 8.3 are jointly satisfiable**: over an affine, locally Noetherian
-base scheme, the base space is Noetherian, and `E = A = 0` lie in `D^b_coh` with `E` and
-`R𝓗om(E, A)` bounded pseudo-coherent. -/
+/-- The hypotheses of `tfae_isDerivedReflexive_nonempty_iso_pull` ([GL26, Lemma 8.3]) are jointly
+satisfiable: over an affine, locally Noetherian base scheme, the base space is Noetherian, and
+`E = A = 0` lie in `D^b_coh` with `E` and `R𝓗om(E, A)` bounded pseudo-coherent. -/
 theorem tfae_isDerivedReflexive_pull_hypotheses_satisfiable
     [IsAffine S] [IsLocallyNoetherian S] :
     IsNoetherianSpace (AlgebraicSpace.baseSpace B S hS) ∧ DbCoh (AlgebraicSpace.baseSpace B S hS)
@@ -119,9 +123,10 @@ theorem tfae_isDerivedReflexive_pull_hypotheses_satisfiable
     isBoundedPseudoCoherent_of_isZero (isZero_sheafHomObj_right _ (isZero_zero _))⟩
 
 variable (B S hS) in
-/-- **The hypotheses of Lemma 8.5 are jointly satisfiable**: over an affine, locally Noetherian
-base scheme, `f = 𝟙` of the base space is a proper 1-morphism of `(Sp/S)_{Noeth,sep,fp}` with a
-Nagata compactification, and `E = 0` is `f`-perfect and pseudo-coherent. -/
+/-- The hypotheses of `isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect` ([GL26, Lemma 8.5]) are
+jointly satisfiable: over an affine, locally Noetherian base scheme, `f = 𝟙` of the base space is a
+proper 1-morphism of `(Sp/S)_{Noeth,sep,fp}` with a Nagata compactification, and `E = 0` is
+`f`-perfect and pseudo-coherent. -/
 theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_hypotheses_satisfiable
     [IsAffine S] [IsLocallyNoetherian S] :
     Duality.IsNoethSepFpHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧ IsProperHom
@@ -135,12 +140,10 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_hypotheses_satisfiabl
     isRelativelyPerfect_of_isZero _ (isZero_zero _), isPseudoCoherent_of_isZero (isZero_zero _)⟩
 
 variable (B S hS) in
-/-- **The hypotheses of Example 8.4 are jointly satisfiable**
-(`dbCoh_upperShriek_structureQcObj_of_isFlatHom`): over an affine, locally Noetherian base scheme
-`S`, the identity of the base space is a proper flat morphism of Noetherian algebraic spaces with a
-Nagata compactification
-(`nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable`,
-AxiomMath's `isFlat_id`). -/
+/-- The hypotheses of `dbCoh_upperShriek_structureQcObj_of_isFlatHom` ([GL26, Example 8.4]: for `f`
+proper and flat, `f^!𝒪_X ∈ D^b_coh`) are jointly satisfiable: over an affine, locally Noetherian
+base scheme `S`, the identity of the base space is a proper flat morphism of Noetherian algebraic
+spaces with a Nagata compactification. -/
 theorem dbCoh_upperShriek_structureQcObj_of_isFlatHom_hypotheses_satisfiable
     [IsAffine S] [IsLocallyNoetherian S] :
     IsNoetherianSpace (AlgebraicSpace.baseSpace B S hS) ∧ IsProperHom

@@ -13,8 +13,10 @@ public import TopicsForDerivedCategoriesInGeometry.Duality.TorLocus.EtaleCoverBa
 A morphism `g : X ⟶ Z` of algebraic spaces is projective over an étale cover of `Z` if, after base
 change to an affine scheme `T` étale and surjective over `Z`, it factors through a closed immersion
 into `ℙⁿ_T`.  This holds for the projection of the projective bundle of a coherent module on a
-Noetherian `Z`, and for its restriction to a closed subspace.  For such `g` this file states the
-three parts of [Nee23, Proposition 6.8].
+Noetherian `Z`, and for its restriction to a closed subspace.  For such `g`, a flat `v : Y ⟶ Z` and
+an open subspace `U` of `X ×_Z Y` on which the base change `f` of `g` has finite Tor-dimension,
+the base change map `Lu^*g^× ⟶ f^×Lv^*` is an isomorphism on `U`, `Lu^*g^×` respects coproducts on
+`U`, and `Lu^*g^×E` vanishes on `U` exactly when `Lu^*Lg^*E` does ([Nee23, Proposition 6.8]).
 
 ## Main definitions
 
@@ -23,8 +25,8 @@ three parts of [Nee23, Proposition 6.8].
 ## Main results
 
 * `IsEtaleLocallyProjective.of_isPullback`: stability under base change;
-* `isZero_pullQc_pullQc_upperTimes_iff_of_isEtale`: [Nee23, Proposition 6.8 (iii)];
-* `IsEtaleLocallyProjective.baseChange`: the three parts of [Nee23, Proposition 6.8] together.
+* `isZero_pullQc_pullQc_upperTimes_iff_of_isEtale`: the third statement;
+* `IsEtaleLocallyProjective.baseChange`: the three statements together.
 
 ## References
 
@@ -123,7 +125,7 @@ theorem IsEtaleLocallyProjective.of_isPullback {X X' Z Z' : AlgebraicSpaces B S 
         Z.2 hθ), isSurjective_comp B S hS hcs (isSurjective_of_isPullback B S hS sqR hθs),
     h₁.of_right (sq.lift_snd _ _ _) sq, hj'⟩
 
-/-! ### [Nee23, Proposition 6.8] -/
+/-! ### Base change on the locus of finite Tor-dimension -/
 
 /-- **Proposition 6.8**, part (iii), for Noetherian algebraic spaces: let `W = X ×_Z Y` be a
 cartesian square with `v : Y ⟶ Z` flat and `g : X ⟶ Z` proper, let `r : U ⟶ W` be an open subspace

@@ -14,9 +14,6 @@ public import TriangulatedCategories.WeakApproximability.Recollement
 /-!
 # Transport of weak approximability along triangulated equivalences
 
-Source: Lank--Pauwels, *Gluing weak approximability along recollements* (LP26), Definition 2.1
-(`def:weak_approx`), §2.1.2 and Setup 4.1 (`setup:recollement`).
-
 For a triangulated equivalence `e : C ≌ D` whose two categories may have **different Hom
 universes**, the notions of `library/TriangulatedCategories/WeakApproximability/Defs.lean` for a
 fixed
@@ -186,7 +183,7 @@ theorem transportTStructure_ge (t : TStructure C) (n : ℤ) (Y : D) :
 
 /-! ### Weak approximation data -/
 
-/-- **Transport of weak approximation data** (Definition 2.1, `def:weak_approx`) along a
+/-- **Transport of weak approximation data** `(G, T^{≤0}, A)` along a
 triangulated equivalence, across Hom universes, for a fixed coproduct universe `w`. -/
 noncomputable def WeakApproximationData.transport
     (W : WeakApproximationData.{w} C) : WeakApproximationData.{w} D where
@@ -395,7 +392,7 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU} [Category.{vZ} DZ] [Categor
   [eZ.functor.IsTriangulated] [eD.functor.IsTriangulated] [eU.functor.IsTriangulated]
   [eZ.inverse.IsTriangulated] [eD.inverse.IsTriangulated] [eU.inverse.IsTriangulated]
 
-/-- **Transport of a recollement** (Setup 4.1, `setup:recollement`) along triangulated
+/-- **Transport of a recollement** along triangulated
 equivalences `e_Z`, `e_D`, `e_U`, which may change the Hom universes: each of the six functors
 is conjugated by the equivalences, each adjunction is composed with them, and the gluing
 triangles are carried by `e_D` (`transport_distinguished`). -/

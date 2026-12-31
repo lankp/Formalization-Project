@@ -16,7 +16,8 @@ public import Preliminaries.Tags.StacksAttribute
 
 Let `X' = X ×_Y Y'` be a cartesian square of algebraic spaces over `S`, with vertical
 morphisms `g' : X' ⟶ Y'` and `f : X ⟶ Y`. A morphism `a : T ⟶ Y'` identifies `T ×_{Y'} X'`
-with `T ×_Y X`, so a pair of Stacks 04PC for `g'` over `T` becomes one for `f` over `T`, with
+with `T ×_Y X`, so a pair `(a, Z)` for `g'` over `T`, with `Z` an open subspace of `T ×_{Y'} X'`
+finite over `T` (`AlgebraicGeometry.Space.FiniteOpenSubspace`), becomes one for `f` over `T`, with
 base morphism `a ≫ g`. This rule is natural in `T` and exhibits the square whose top edge is
 the induced morphism `(X'/Y')_fin ⟶ (X/Y)_fin`, whose vertical edges are the projections to
 `Y'` and to `Y`, and whose bottom edge is `g`, as a fibre product square of presheaves on the
@@ -24,8 +25,8 @@ big fppf site of `S`: that is, `(X'/Y')_fin = Y' ×_Y (X/Y)_fin`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.FiniteOpenSubspace.ofPullbackSquare`: the pair of Stacks 04PC for
-  `f` obtained from one for `g'`.
+* `AlgebraicGeometry.Space.FiniteOpenSubspace.ofPullbackSquare`: the pair for `f` obtained from one
+  for `g'`.
 * `AlgebraicGeometry.Space.FinitePartPresheaf.mapOfPullbackSquare`: the induced morphism of
   finite parts `(X'/Y')_fin ⟶ (X/Y)_fin`.
 
@@ -34,8 +35,8 @@ big fppf site of `S`: that is, `(X'/Y')_fin = Y' ×_Y (X/Y)_fin`.
 * `AlgebraicGeometry.Space.FiniteOpenSubspace.ofPullbackSquare_spec`: the transported pair has
   base morphism `a ≫ g`, and its open subspace is identified with the original one compatibly
   with the projections to `T` and to `X`.
-* `AlgebraicGeometry.Space.FinitePartPresheaf.isPullback_mapOfPullbackSquare`: **Stacks
-  04QF**, the square of finite parts is a fibre product square.
+* `AlgebraicGeometry.Space.FinitePartPresheaf.isPullback_mapOfPullbackSquare`: the square of finite
+  parts is a fibre product square ([Stacks, Tag 04QF]).
 
 ## Implementation notes
 
@@ -139,7 +140,7 @@ lemma isFinite_of_sourceIso (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Conta
 
 namespace FiniteOpenSubspace
 
-/-- A pair of Stacks 04PC for a morphism `f₁ : X₁ ⟶ Y₁`, built from a pair `p` for a morphism
+/-- A finite open subspace for a morphism `f₁ : X₁ ⟶ Y₁`, built from one `p` for a morphism
 `f : X ⟶ Y`, a morphism `a : T ⟶ Y₁`, and an identification of `T ×_Y X` with `T ×_{Y₁} X₁`
 over `T`: its open subspace is the preimage of that of `p`. -/
 noncomputable def ofAmbientIso (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -158,10 +159,10 @@ noncomputable def ofAmbientIso (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Co
     _ _ (by rw [← Category.assoc, subfunctorIsoPreimage_hom_ι, Category.assoc, he])
     p.finite_projection
 
-/-- For a cartesian square `X' = X ×_Y Y'` with vertical morphisms `g' : X' ⟶ Y'` and
-`f : X ⟶ Y`, the pair of Stacks 04PC for `f` over `T` obtained from a pair `p` for `g'` over
-`T`: its base morphism is `p.toBase ≫ g`, and its open subspace is that of `p` read through
-the identification of `T ×_{Y'} X'` with `T ×_Y X`. -/
+/-- For a cartesian square `X' = X ×_Y Y'` with vertical morphisms `g' : X' ⟶ Y'` and `f : X ⟶ Y`,
+the finite open subspace for `f` over `T` obtained from one `p` for `g'` over `T`: its base morphism
+is `p.toBase ≫ g`, and its open subspace is that of `p` read through the identification of
+`T ×_{Y'} X'` with `T ×_Y X`. -/
 noncomputable def ofPullbackSquare (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X' X Y' Y T : AlgebraicSpaces B S hS} (f' : X' ⟶ X) (g' : X' ⟶ Y') (f : X ⟶ Y)
     (g : Y' ⟶ Y) (h : IsPullback f' g' f g) (p : FiniteOpenSubspace B S hS g' T) :
@@ -187,7 +188,7 @@ theorem ofPullbackSquare_spec (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Con
   · exact subfunctorIsoPreimage_hom_ι_comp e _ _ _ (IsPullback.isoPullback_hom_fst _)
   · exact subfunctorIsoPreimage_hom_ι_comp e _ _ _ (IsPullback.isoPullback_hom_snd _)
 
-/-- Two pairs of Stacks 04PC agree as soon as their base morphisms agree and their open
+/-- Two finite open subspaces agree as soon as their base morphisms agree and their open
 subspaces are isomorphic over both projections of the ambient fibre product. -/
 theorem ext_of_iso (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y T : AlgebraicSpaces B S hS} {f : X ⟶ Y} {p q : FiniteOpenSubspace B S hS f T}
@@ -227,7 +228,7 @@ theorem ofPullbackSquare_injective (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : 
   subst W
   rfl
 
-/-- Every pair of Stacks 04PC for `f` whose base morphism factors through `g` is a transport
+/-- Every finite open subspace for `f` whose base morphism factors through `g` is a transport
 along the cartesian square, with the prescribed factorization as its base morphism. -/
 theorem exists_ofPullbackSquare_eq (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X' X Y' Y T : AlgebraicSpaces B S hS} (f' : X' ⟶ X) (g' : X' ⟶ Y') (f : X ⟶ Y)
@@ -248,7 +249,7 @@ theorem exists_ofPullbackSquare_eq (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : 
 
 namespace IsBaseChange
 
-/-- A base change of a pair of Stacks 04PC along a morphism of the site is unique. -/
+/-- A base change of a finite open subspace along a morphism of the site is unique. -/
 theorem unique (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} {T T' : BigFppfOver B S hS} {k : T' ⟶ T}
     {p : FiniteOpenSubspace B S hS f (schemeSpace T)}

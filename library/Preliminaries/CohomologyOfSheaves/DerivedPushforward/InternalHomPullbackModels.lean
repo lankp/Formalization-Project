@@ -112,7 +112,9 @@ abbrev homComplexComparison
   RingedSite.strictlyPerfectHomComparison (DCAG.SheafOfModules.ringedSite Z.sheaf)
     (RingedSite.derivedInternalHomOfBifunctor (DCAG.SheafOfModules.ringedSite Z.sheaf)) A B
 
-/-- The transpose of the comparison of Tag 08DM, on a ringed space. -/
+/-- The transpose of the comparison `homComplexComparison` of the internal Hom complex of `A` and
+`B` with the derived internal hom: it is the canonical map to the total tensor product, followed by
+the evaluation `Tot(SheafHom(A, B) ⊗ A) ⟶ B`. -/
 theorem derivedCurryHomEquiv_homComplexComparison
     (A B : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ) :
     RingedSite.derivedCurryHomEquiv (DCAG.SheafOfModules.ringedSite Z.sheaf)

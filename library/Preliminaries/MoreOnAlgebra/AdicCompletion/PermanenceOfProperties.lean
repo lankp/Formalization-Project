@@ -85,7 +85,7 @@ public import Preliminaries.Tags.StacksAttribute
 section
 open DCAG.Flatness.NilpotentFibreCriterion
 
-/-! ### Stacks Tag 07NV -/
+/-! ### Dimension -/
 
 section
 
@@ -126,7 +126,7 @@ end
 
 end
 
-/-! ### Stacks Tag 07NY -/
+/-! ### Regularity -/
 
 section
 
@@ -147,7 +147,7 @@ end
 
 end
 
-/-! ### Stacks Tag 0AP1 -/
+/-! ### Discrete valuation rings -/
 
 section
 
@@ -177,7 +177,7 @@ end
 
 end
 
-/-! ### Stacks Tag 0C4G -/
+/-! ### Flat homomorphisms -/
 
 section
 
@@ -349,7 +349,7 @@ end
 
 end
 
-/-! ### Stacks Tag 0AGX -/
+/-! ### Flat local homomorphisms that induce an isomorphism of completions -/
 
 section
 

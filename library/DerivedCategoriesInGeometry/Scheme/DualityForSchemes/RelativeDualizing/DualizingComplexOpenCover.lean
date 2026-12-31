@@ -13,8 +13,8 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingBase
 
 An object `K` of `D(𝒪_X)` on a locally Noetherian scheme is a dualizing complex as soon as its
 restriction to each member of an open cover is one: the affine opens of the members form an affine
-open cover of `X`, and [Stacks, Tag 0A86] applies. This is the sense in which "being a dualizing
-complex on a scheme is a local property" in [Stacks, Tag 0AU5].
+open cover of `X`, and it suffices that `K` is a dualizing complex on the members of one such cover
+(`DCAG.Duality.isDualizingComplex_iff_exists_affineOpenCover`).
 
 ## Main results
 

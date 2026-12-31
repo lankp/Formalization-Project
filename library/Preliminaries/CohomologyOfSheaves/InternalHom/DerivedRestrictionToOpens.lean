@@ -108,8 +108,8 @@ private instance preservesFiniteColimits_overFunctor_ringSheaf :
       (SheafOfModules.overFunctor.{u} (Tensor.ringSheaf (ringedSite Rc).O) U) :=
   ‹PreservesFiniteColimits (SheafOfModules.overFunctor.{u} (structureSheaf Rc) U)›
 
-/-- The comparison of Stacks 08DL is natural in the covariant variable: restricting the map
-`RSheafHom(K, L) ⟶ RSheafHom(K, L')` induced by `g : L ⟶ L'` gives the map induced by `g|_U`. -/
+/-- The isomorphism `RSheafHom(K, L)|_U ≅ RSheafHom(K|_U, L|_U)` is natural in `L`: restricting the
+map `RSheafHom(K, L) ⟶ RSheafHom(K, L')` induced by `g : L ⟶ L'` gives the map induced by `g|_U`. -/
 @[stacks 08DL "functoriality in the second variable"]
 theorem derivedSheafHomRestrictionIso_natural_right
     {K L L' : DerivedCategory (StructureSheafModules Rc)} (g : L ⟶ L') :

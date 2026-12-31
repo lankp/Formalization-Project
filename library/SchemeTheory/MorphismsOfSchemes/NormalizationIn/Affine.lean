@@ -31,8 +31,8 @@ universe u
 namespace AlgebraicGeometry.Scheme
 
 /-- Let `B` be a domain and `L` an algebra over the function field `K` of $\operatorname{Spec}(B)$.
-The normalization of $\operatorname{Spec}(B)$ in `L` is the spectrum of the integral closure of `B`
-in `L` ([Lan26m, Setup 9.15]). -/
+The normalization `normalizationIn` of $\operatorname{Spec}(B)$ in `L` is the spectrum of the
+integral closure of `B` in `L`. -/
 theorem exists_iso_normalizationIn_spec {B : CommRingCat.{u}} [IsDomain B] {L : Type u}
     [CommRing L] [Algebra B L] (φ : (Spec B).functionField ⟶ .of L)
     (hφ : ∀ b : B, φ (algebraMap B (Spec B).functionField b) = algebraMap B L b) :

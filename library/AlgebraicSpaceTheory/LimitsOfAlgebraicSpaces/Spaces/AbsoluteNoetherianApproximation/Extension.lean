@@ -18,8 +18,8 @@ public import SchemeTheory.LimitsOfSchemes.LimitApprox.DescendOpen
 
 Let `W` be an open subscheme of a quasi-compact and quasi-separated scheme `V`, and let `W = lim Wᵢ`
 be a directed limit of schemes of finite type over `ℤ` with étale morphisms to a system `Eᵢ` of
-algebraic spaces. By [Stacks Project, Tag 07RN] the system `Wᵢ` extends to a system `Vⱼ` with limit
-`V`. The data `Vⱼ ⊇ Wⱼ ⟶ Eⱼ` form a system in the sense of
+algebraic spaces. The system `Wᵢ` extends to a system `Vⱼ` of schemes of finite type over `ℤ` with
+limit `V` ([Stacks Project, Tag 07RN]). The data `Vⱼ ⊇ Wⱼ ⟶ Eⱼ` form a system in the sense of
 `AlgebraicGeometry.Space.GluedEtaleQuotient.System`.
 
 ## Main definitions

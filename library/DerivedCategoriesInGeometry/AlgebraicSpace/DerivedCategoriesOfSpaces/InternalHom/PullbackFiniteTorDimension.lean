@@ -28,18 +28,18 @@ spaces, `E` pseudo-coherent on `X` and `G ∈ D^+_{qc}(X)`.  The canonical morph
   affine schemes with a morphism between them over `f`, of finite Tor dimension.
 * `isIso_pull_map_sheafHomPullbackMap_of_affine_square`: the case of a morphism of affine schemes
   over `f`.
-* `isIso_sheafHomPullbackMap_of_hasFiniteTorDimension`: the map `ρ_f` of Stacks 08JF,
-  `Lf^*R𝓗om(E, G) ⟶ R𝓗om(Lf^*E, Lf^*G)` on `D(𝒪_Y)`, is an isomorphism.
+* `isIso_sheafHomPullbackMap_of_hasFiniteTorDimension`: the canonical map `ρ_f : Lf^*R𝓗om(E, G) ⟶
+  R𝓗om(Lf^*E, Lf^*G)` on `D(𝒪_Y)` is an isomorphism.
 * `isIso_qcHomPullbackMap_of_isPseudoCoherent` (any coherators) and
-  `isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent` (the coherators of
-  Stacks 0CR4): the statement for the internal Hom of `D_{qc}`.
+  `isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent` (the coherators that exist for
+  quasi-compact quasi-separated spaces): the statement for the internal Hom of `D_{qc}`.
 
 ## Implementation notes
 
-The statement for `D_{qc}` is that `ρ_f` is an isomorphism, by Stacks 0A8A. The affine case
-([GW23, Proposition 22.70]) is AxiomMath's
-`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom_of_isPseudoCoherent` (Stacks 0E4Q (3),
-0E4R).
+`R𝓗om(E, G)` has quasi-coherent cohomology ([Stacks, Tag 0A8A]), so the statement for `D_{qc}`
+follows once `ρ_f` is an isomorphism. The affine case ([GW23, Proposition 22.70]) is AxiomMath's
+`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom_of_isPseudoCoherent` ([Stacks, Tag
+0E4R]).
 
 "`f` of finite Tor dimension" is AxiomMath's `AlgebraicGeometry.Space.HasFiniteTorDimension f`:
 for every square of affine étale charts over `f`, the ring map has finite Tor dimension (the
@@ -169,9 +169,10 @@ theorem isIso_pull_map_sheafHomPullbackMap_of_affine_square {X Y : AlgebraicSpac
     infer_instance
   exact isIso_pull_map_sheafHomPullbackMap_of_comp f q hq E G hqf
 
-/-- **The map `ρ_f` of Stacks 08JF is invertible out of a pseudo-coherent object, for `f` of
-finite Tor dimension** (Lemma 2.16 (2), `lem:gortz_wedhorn_internal_hom2`, for the internal Hom of
-`D(𝒪_X)`): for `f : Y ⟶ X` a morphism of finite Tor dimension of quasi-compact quasi-separated
+/-- **The canonical map of derived internal Homs under pullback is invertible out of a
+pseudo-coherent object, for `f` of finite Tor dimension** (Lemma 2.16 (2),
+`lem:gortz_wedhorn_internal_hom2`, for the internal Hom of `D(𝒪_X)`): for `f : Y ⟶ X` a morphism of
+finite Tor dimension of quasi-compact quasi-separated
 algebraic spaces, `E ∈ D(𝒪_X)` pseudo-coherent and `G ∈ D^+_{qc}(X)`,
 `Lf^*R𝓗om(E, G) ⟶ R𝓗om(Lf^*E, Lf^*G)` is an isomorphism. -/
 theorem isIso_sheafHomPullbackMap_of_hasFiniteTorDimension
@@ -221,8 +222,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 morphism of finite Tor dimension of quasi-compact quasi-separated algebraic spaces, coherators
 `adjX`, `adjY`, `E` pseudo-coherent and `G ∈ D^+_{qc}(X)`, the canonical morphism
 `Lf^*𝐑ℋom(E, G) ⟶ 𝐑ℋom(Lf^*E, Lf^*G)` is an isomorphism.  Finite Tor dimension is AxiomMath's
-étale-local notion, which agrees with that of Remark 4.2 (4) by
-`hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension`.
+étale-local notion; by `hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension` it agrees with the
+global one of [GL26, Remark 4.2 (4)].
 
 The source statement is quoted at
 `isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent`. -/
@@ -242,9 +243,10 @@ theorem isIso_qcHomPullbackMap_of_isPseudoCoherent
 /-- **Lemma 2.16 (2)** (`lem:gortz_wedhorn_internal_hom2`): for `f : Y ⟶ X` a morphism of
 quasi-compact quasi-separated algebraic spaces of finite Tor dimension, `E` pseudo-coherent on `X`
 and `G ∈ D^+_{qc}(X)`, the canonical morphism `Lf^*𝐑ℋom(E, G) ⟶ 𝐑ℋom(Lf^*E, Lf^*G)` is an
-isomorphism; the coherators are those of Stacks 0CR4.  Finite Tor dimension is AxiomMath's
-étale-local notion, which agrees with that of Remark 4.2 (4) by
-`hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension`.
+isomorphism; the coherators are those that exist for quasi-compact quasi-separated spaces
+(`coheratorAdj`).  Finite Tor dimension is AxiomMath's étale-local notion; by
+`hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension` it agrees with the global one of [GL26,
+Remark 4.2 (4)].
 
 Source statement: Let $f\colon Y \to X$ be a morphism of quasi-compact quasi-separated algebraic
 spaces. The canonical morphism \begin{displaymath} \mathbf{L}f^\ast

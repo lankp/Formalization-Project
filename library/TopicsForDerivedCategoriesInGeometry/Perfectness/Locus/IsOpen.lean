@@ -20,12 +20,10 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.ClosedPoints
 /-!
 # The points at which a bounded coherent complex is perfect form an open set
 
-Guisado Villalgordo–Lank (GL26), **Lemma 6.7** (`lem:perfect_locus_open`): for a Noetherian
-algebraic space `X` and `E ∈ D^b_coh(X)`, the set of points `p ∈ |X|` with `Ls^*E` perfect, `s` a
-representative of `p`, is open (`isOpen_setOf_exists_represents_perf_pull`; independent of the
-representative,
-`perfectLocus_eq_forall`; non-vacuity
-`DCAG.Examples.isOpen_setOf_exists_represents_perf_pull_nonVacuity`).
+For a Noetherian algebraic space `X` and `E ∈ D^b_coh(X)`, the set of points `p ∈ |X|` with `Ls^*E`
+perfect, `s` a representative of `p`, is open ([GL26, Lemma 6.7]).  It does not depend on the
+representatives (`perfectLocus_eq_forall`).  An example is
+`DCAG.Examples.isOpen_setOf_exists_represents_perf_pull_nonVacuity`.
 
 ## Main results
 
@@ -35,16 +33,16 @@ representative,
   is the identity.
 * `perf_iff_dbqc_of_representative`: at a representative `x : Spec k ⟶ X`, a pseudo-coherent object
   of `D(Spec k)` is perfect if and only if it lies in `D^b_qc`.
-* `exists_basicOpen_isBounded`: Openness on an affine chart (Stacks 0BYP).
-* `isOpen_setOf_exists_represents_perf_pull`: Lemma 6.7 (`lem:perfect_locus_open`).
-* `perfectLocus_eq_forall`: In Lemma 6.7 "for a representative" may be read as "for every
-  representative": for `E` pseudo-coherent, `Ls^*E` is perfect for some representative `s` of `p` if
-  and only if it is for every one.
+* `exists_basicOpen_isBounded`: openness on an affine chart ([Stacks, Tag 0BYP]).
+* `isOpen_setOf_exists_represents_perf_pull`: the set is open.
+* `perfectLocus_eq_forall`: "for a representative" may be read as "for every representative": for
+  `E` pseudo-coherent, `Ls^*E` is perfect for some representative `s` of `p` if and only if it is
+  for every one.
 
 ## References
 
 * [GL26] Lemma 6.7.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 03IR, 0BYP.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0BYP.
 -/
 
 public noncomputable section
@@ -187,7 +185,7 @@ theorem exists_basicOpen_isBounded (E : D B S hS X) (hEq : AlgebraicSpace.Dqc X 
 
 end Chart
 
-/-! ### Lemma 6.7 -/
+/-! ### The perfect locus -/
 
 section Main
 
@@ -207,11 +205,12 @@ private theorem isOpen_image_pointsMap_basicOpen {X : AlgebraicSpaces B S hS}
     (isEtale_representedChartToSpace X U) _ ?_
   exact (schemePointsHomeomorph B S hS T).symm.isOpenMap _ (isOpen_setOf_notMem_chartPrime U f)
 
-/-- **Lemma 6.7** (`lem:perfect_locus_open`), as stated: for a Noetherian algebraic space `X` and
+/-- **Lemma 6.7** (`lem:perfect_locus_open`): for a Noetherian algebraic space `X` and
 `E ∈ D^b_coh(X)`, the set of points `p ∈ |X|` such that `Ls^*E` is perfect for a representative
 `s : Spec k ⟶ X` of `p` is open in `|X|` (by `perfectLocus_eq_forall`, "a" may be read as "every").
 
-The proof uses Lemma 3.8, Stacks 0BYP, 03IR and AxiomMath's `isOpenMap_pointsMap_of_isEtale`.
+On an affine étale chart, if the derived fibre at a point is bounded, so are those on a basic open
+neighbourhood (`exists_basicOpen_isBounded`), and étale morphisms are open on points.
 
 The Noetherian hypothesis `_hN` is that of the printed statement; the proof uses only that `E` is
 quasi-coherent, pseudo-coherent and bounded below.
@@ -250,7 +249,7 @@ theorem isOpen_setOf_exists_represents_perf_pull {X :
   rintro _ ⟨_, ⟨z', hz', rfl⟩, rfl⟩
   exact ⟨chartRepresentative U z', chartRepresentative_represents U z', (hDb _).2 (hfz z' hz')⟩
 
-/-- In Lemma 6.7 "for a representative" may be read as "for every representative": for `E`
+/-- "for a representative" may be read as "for every representative": for `E`
 pseudo-coherent, `Ls^*E` is perfect for some representative `s` of `p` iff for every one
 (Lemma 3.8 and `perf_iff_dbqc_of_representative`). -/
 theorem perfectLocus_eq_forall {X : AlgebraicSpaces B S hS}

@@ -131,10 +131,11 @@ theorem eulerCharacteristic_twistedSheaf_biprodModules [IsProper f]
   eulerCharacteristic_twistedSheaf_add_of_shortExact k f L
     (biprodShortComplexSplitting A B).shortExact hA (isCoherent_biprodModules A B hA hB) hB n
 
-/-- The inductive step of [Stacks, Tag 0BEM] for the coherent sheaves satisfying `P`: for `𝒢` with
-`P` and support of positive dimension and each `i`, there are two coherent sheaves with support
-nowhere dense in `Supp 𝒢` whose twisted Euler characteristics have as difference the first
-difference in the direction `i` of those of `𝒢`. -/
+/-- The inductive step of the proof that Euler characteristics of twists are polynomial
+([Stacks, Tag 0BEM]), for the coherent sheaves satisfying `P`: for `𝒢` with `P` and support of
+positive dimension and each `i`, there are two coherent sheaves with support nowhere dense in
+`Supp 𝒢` whose twisted Euler characteristics have as difference the first difference in the
+direction `i` of those of `𝒢`. -/
 def IsTwistDifferenceStep [IsProper f] (P : X.Modules → Prop) : Prop :=
   ∀ (G : X.Modules) (hG : SheafOfModules.IsCoherent G), P G → natDimSupp G ≠ 0 →
     ∀ i : Fin r,
@@ -201,8 +202,9 @@ private theorem eulerCharacteristic_twistedSheaf_update_sub_of_shortExact [IsPro
   linarith
 
 open DCAG.AlgebraicGeometry.CoherentSubquotients in
-/-- If the inductive step of [Stacks, Tag 0BEM] holds for the coherent sheaves without embedded
-associated points, then it holds for every coherent sheaf. -/
+/-- If the inductive step `IsTwistDifferenceStep` holds for the coherent sheaves without embedded
+associated points that satisfy `Q`, then it holds for all that satisfy `Q`, when `Q` depends on the
+support only. -/
 theorem isTwistDifferenceStep_of_hasNoEmbeddedAssociatedPoints [IsProper f]
     {Q : X.Modules → Prop}
     (hQ : ∀ A B : X.Modules, SheafOfModules.supp A = SheafOfModules.supp B → Q B → Q A)

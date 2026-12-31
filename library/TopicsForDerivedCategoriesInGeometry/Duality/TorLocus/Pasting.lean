@@ -86,7 +86,7 @@ theorem isIso_pullQc_map_upperTimesBaseChange_app (sq : IsPullback u f g v)
   have hf : IsQcqsHom f := isQcqsHom_of_isPullback sq hg hYN.1 hYN.2.1
   have hvv'f : IsFlat B S hS (v' ≫ v).hom :=
     isFlat_comp B S hS V.2 Y.2 Z.2 v'.hom v.hom hv'f hvf
-  -- the rectangle and the left square, by [Nee23, Lemma 5.20 (i)]
+  -- the rectangle and the left square, whose base changes `e` are perfect
   have ho := isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect (sq'.paste_horiz sq) hg hgp
     hXN hZN hVN hvv'f he E
   have hl := isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect sq' hf hfp hWN hYN hVN hv'f

@@ -14,7 +14,9 @@ public import Preliminaries.Topology.Sober.Defs
 /-!
 # Base change of a finite open subspace
 
-A pair `(a, Z)` of Stacks 04PC over a scheme `T` restricts along a morphism `h : T' ⟶ T` of
+Let `f : X ⟶ Y` be a morphism of algebraic spaces. A finite open subspace over a scheme `T` is a
+pair `(a, Z)` of a morphism `a : T ⟶ Y` and an open subspace `Z` of `T ×_Y X` that is finite over
+`T` (`AlgebraicGeometry.Space.FiniteOpenSubspace`). It restricts along a morphism `h : T' ⟶ T` of
 schemes of the site: the new morphism to the target is `h ≫ a`, and the new open subspace is
 the preimage of `Z` under the canonical morphism `T' ×_Y X ⟶ T ×_Y X`. Both the open-subspace
 condition and the finiteness of the projection are preserved, because that canonical morphism
@@ -28,7 +30,7 @@ This operation is functorial, which is what makes the finite part of a morphism 
   is obtained from another by base change along a given morphism.
 * `AlgebraicGeometry.Space.baseChangeAmbientMap`: the canonical morphism of ambient fibre
   products induced by a morphism of the bases.
-* `AlgebraicGeometry.Space.restrictFinitePair`: the base change of a pair of Stacks 04PC.
+* `AlgebraicGeometry.Space.restrictFinitePair`: the base change of a finite open subspace.
 
 ## Main results
 
@@ -174,7 +176,7 @@ private theorem baseChangeAmbientMap_eq_congrHom (B : BigFppfSite.{u}) (S : Sche
   subst hh
   apply pullback.hom_ext <;> simp [baseChangeAmbientMap, pullback.congrHom]
 
-/-- The base change of a pair of Stacks 04PC along `h : T' ⟶ T`: its open subspace is the
+/-- The base change of a pair `(a, Z)` along `h : T' ⟶ T`: its open subspace is the
 preimage of the given one under the canonical morphism of ambient fibre products, which is
 simultaneously the base change of the open subspace and of its finite projection. -/
 noncomputable def restrictFinitePair (B : BigFppfSite.{u}) (S : Scheme.{u})

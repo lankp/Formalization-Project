@@ -335,8 +335,8 @@ def braidingThenComparison :
       (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f) ≫
     Functor.whiskerLeft (CategoryTheory.Prod.swap _ _) (derivedPullbackTensorIso f).hom
 
-/-- The right-hand side: the comparison of Tag 079U, then the commutativity constraint of the
-derived pullbacks. -/
+/-- The comparison `Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` followed by the symmetry of the derived
+tensor product on `X`. -/
 def comparisonThenBraiding :
     pullbackOfTensor f ⟶ CategoryTheory.Prod.swap _ _ ⋙ tensorOfPullbacks f :=
   (derivedPullbackTensorIso f).hom ≫

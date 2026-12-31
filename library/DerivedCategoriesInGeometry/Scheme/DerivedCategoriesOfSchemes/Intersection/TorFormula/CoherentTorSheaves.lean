@@ -113,9 +113,9 @@ attribute [local instance 100000] HasDerivedCategory.standard
 
 /-! ### The derived tensor product -/
 
-/-- `⊗ᴸ_{𝒪_X}`, the derived tensor product on `D(𝒪_X)` for a scheme `X`. A scheme is a ringed
-space and a ringed space is the ringed site of its opens, so this is the derived tensor product
-of [Stacks, Tag 06YH]. -/
+/-- `⊗ᴸ_{𝒪_X}`, the derived tensor product on `D(𝒪_X)` for a scheme `X`. A scheme is a ringed space
+and a ringed space is the ringed site of its opens, so this is the derived tensor product of a
+ringed site ([Stacks, Tag 06YH]). -/
 abbrev derivedTensor (X : Scheme.{u}) :
     DerivedCategory X.Modules ⥤ DerivedCategory X.Modules ⥤ DerivedCategory X.Modules :=
   (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).tensor

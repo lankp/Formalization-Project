@@ -228,7 +228,7 @@ theorem stalkMapL_extDesc_eq_zero_iff [Epi p] (k : ℕ) (x : ↥X)
   exact (exteriorPowerStalkEquiv B' κ hB' (k + 1) x).injective
     (hcomp.trans ((LinearMap.mem_ker.1 (hmem_iff.mp hmem)).trans (map_zero _).symm))
 
-/-! ### The complex of Tag 01CJ in degree `k + 1` -/
+/-! ### The presentation of an exterior power, in degree `k + 1` -/
 
 variable (hqp : q ≫ p = 0)
 

@@ -214,13 +214,14 @@ private lemma le_retractClosure_map_of_iso_biprod {C D : Type*} [Category* C] [C
     ⟨Retract.trans ⟨biprod.inl, biprod.fst, biprod.inl_fst⟩ (.ofIso e.symm)⟩⟩
 
 include hi in
-/-- **The gluing step of the proof of Theorem 4.14.**  Let `i : U ⟶ X` be an open immersion, and set
+/-- **Gluing full faithfulness along an open subspace** ([Lan26m, Theorem 4.14], the last step of
+the proof).  Let `i : U ⟶ X` be an open immersion, and set
 `T' = Z ∩ (|X| ∖ |U|)`.  Suppose that the functor `Φ` of the projection `Y ×_X U ⟶ U` for `|i|⁻¹(Z)`
 and `Φ^{T'}_f` are full, that the quotient for `T'` is a full subcategory of that for `Z`, and that
 `Φ^Z_f` is surjective on the morphisms from and to the complexes supported over `T'`.  Then `Φ^Z_f`
-is fully faithful.  It is Lemma 3.4
-(`CategoryTheory.Functor.full_and_faithful_of_full_of_isLocalization_trW`) for the quotient for `T'`
-and `D^b_{coh,T'}(X)`. -/
+is fully faithful.  It is `CategoryTheory.Functor.full_and_faithful_of_full_of_isLocalization_trW`,
+which tests a functor on a triangulated subcategory and on the quotients by it, for the quotient for
+`T'` and `D^b_{coh,T'}(X)`. -/
 theorem full_and_faithful_quotientPush_of_isOpenImmersion (h : IsStructureUnitIso f)
     (hU : IsNoetherianSpace U) (hT' : IsClosed (Z ∩ (Set.range (ptsMap i))ᶜ))
     (HU : (quotientPush (pullback.snd f i) hU (BaseChange.isProperHom_snd hf)

@@ -56,7 +56,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X' : AlgebraicSpaces B S hS}
 
 /-- An étale chart $W$ of $X$ is affine and maps to an affine étale chart of $X'$ over $g : X → X'$;
-it is then the chart of $X$ in a diagram of Tag 03G3 with affine charts. -/
+it is then the chart of $X$ in a commutative square of $g$ and a morphism of affine étale charts. -/
 def HasAffineChartDiagram (g : X ⟶ X') (W : SmallEtale B S hS X.1) : Prop :=
   IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) ∧
     ∃ (V : SmallEtale B S hS X'.1) (q : W.1.left ⟶ V.1.left),

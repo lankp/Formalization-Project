@@ -137,7 +137,8 @@ theorem isFlat_of_shortExact_hasTorAmplitude {Y : Scheme.{u}} (S : ShortComplex 
 
 /-- Let `0 ⟶ 𝒜 ⟶ ℬ ⟶ 𝒞 ⟶ 0` be a short exact sequence of `𝒪_Y`-modules. If `ℬ` is finite locally
 free, `𝒞` has Tor amplitude in `[-1, 0]` and `𝒜` is finitely presented, then `𝒜` is finite locally
-free. A step in the proof of [Stacks, Tag 0ESQ]. -/
+free. It serves for blowups that make the cohomology sheaves of a perfect complex perfect
+([Stacks, Tag 0ESQ]). -/
 theorem isFiniteLocallyFree_of_shortExact_hasTorAmplitude {Y : Scheme.{u}}
     (S : ShortComplex Y.Modules) (hS : S.ShortExact)
     (h₂ : DCAG.FiniteLocallyFree.IsFiniteLocallyFree.{u, u, u} (R := Y.ringCatSheaf) S.X₂)

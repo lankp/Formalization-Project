@@ -17,7 +17,7 @@ public import SchemeTheory.PropertiesOfSchemes.QuasiCoherent.Coherator.Grothendi
 
 For a commutative ring `R` the functor `D(R) ⥤ D_QCoh(𝒪_{Spec R})` induced by `M ↦ M̃` is the
 equivalence `D(R) ≌ D(QCoh(𝒪_{Spec R}))` followed by the comparison functor
-`D(QCoh(𝒪_{Spec R})) ⥤ D_QCoh(𝒪_{Spec R})` of [Stacks, Tag 06VT]. So it is an equivalence if and
+`D(QCoh(𝒪_{Spec R})) ⥤ D_QCoh(𝒪_{Spec R})` ([Stacks, Tag 06VT]). So it is an equivalence if and
 only if the comparison functor is.
 
 ## Main definitions

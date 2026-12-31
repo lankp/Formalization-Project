@@ -24,19 +24,14 @@ public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceC
 public import SchemeTheory.Descent.QuasiCoherent.FpqcEffective
 
 /-!
-# Normalized dualizing complexes restrict along an open immersion
+# The upper shriek functor of an open immersion
 
-Let `(S, ω_S^•)` be as in Situation [Stacks, Tag 0AU4], let `j : X ⟶ Y` be an open immersion of
-schemes of finite type over `S`, and let `ω_X^•`, `ω_Y^•` be the dualizing complexes normalized
-relative to `ω_S^•`. Then there is a canonical isomorphism `ω_X^• ≅ ω_Y^•|_X`
-([Stacks, Tag 0AUC]).
+For an open immersion `j : X ⟶ Y`, the object `j^! K` of the formalism of a choice of
+compactifications is the derived restriction `K|_X`, as objects of `D(𝒪_X)`.
 
-## References
+## Main definitions
 
-* [Stacks Project, Tag 0AUC](https://stacks.math.columbia.edu/tag/0AUC)
-* [Stacks Project, Tag 0AU7](https://stacks.math.columbia.edu/tag/0AU7)
-* [Stacks Project, Tag 0AU0](https://stacks.math.columbia.edu/tag/0AU0)
-* [Stacks Project, Tag 0AUA](https://stacks.math.columbia.edu/tag/0AUA)
+* `DCAG.Duality.UpperShriek.shriekObjIsoDerivedRestrict`: the isomorphism.
 -/
 
 @[expose] public noncomputable section

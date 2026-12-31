@@ -13,17 +13,15 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Pushfo
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.TensorComparison
 
 /-!
-# GL26 Proposition 5.12 for perfect `B`
+# The canonical morphism `𝐑𝓗om(E, f^×G) ⊗^L Lf^*B ⟶ 𝐑𝓗om(E, f^×(G ⊗^L B))`, for perfect `B`
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §5
-(`sec:quasi-perfect`), **Proposition 5.12**
-(`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`): for a morphism
-`f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)` `f`-quasi-perfect,
-there is an isomorphism, for all `G, B ∈ D_qc(X)`,
+Let `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces.  For `E ∈ D_qc(Y)`
+and `G, B ∈ D_qc(X)` there is a canonical morphism
 
 `𝐑𝓗om(E, f^×G) ⊗^L Lf^*B ⟶ 𝐑𝓗om(E, f^×(G ⊗^L B))`.
 
-The canonical morphism is an isomorphism for `B` perfect and every `E ∈ D_qc(Y)`.
+It is an isomorphism for `B` perfect.  If `E` is `f`-quasi-perfect, it is one for every `B`
+(`isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect`, [GL26, Proposition 5.12]).
 
 ## Main definitions
 
@@ -32,63 +30,48 @@ The canonical morphism is an isomorphism for `B` perfect and every `E ∈ D_qc(Y
   symmetric monoidal categories `D_qc(X)`, `D_qc(Y)` (`Mates.monoidalDqc`, `symmetricDqc`), the
   symmetric monoidal functor `Lf^*` (`Mates.pullQcBraided`), the adjunctions `Lf^* ⊣ Rf_*`
   (`RelativelyQuasiPerfect.pullQcPushQcAdj`), `Rf_* ⊣ f^×` (`Duality.upperTimesAdj`) and
-  `- ⊗^L E ⊣ 𝐑𝓗om(E, -)` (`tensorQcRightQcHomAdj`).  It is defined for all `G`, `B`: the
-  projection maps are invertible on `D_qc` by Stacks 08IN (`isIso_projectionMapRight`).
+  `- ⊗^L E ⊣ 𝐑𝓗om(E, -)` (`tensorQcRightQcHomAdj`).  It is defined for all `G`, `B`: the projection
+  maps are invertible on `D_qc` (`isIso_projectionMapRight`).
 * `tensorComparisonQcNatTrans`: it is natural in `B`, a morphism of functors
   `D_qc(X) ⥤ D_qc(Y)`; `tensorComparisonQc_naturality_left`: it is natural in `G`.
 
 ## Main results
 
-For `f : Y ⟶ X` satisfying the hypotheses of Stacks 0E55 (`IsQcqsHom`: `Y` quasi-compact and
-quasi-separated, `X` quasi-separated, `f` quasi-compact and quasi-separated), a coherator
-`adjY : i ⊣ Q` of `Y` (so that `𝐑𝓗om(E, -) = qcHom adjY E`, GL26 Lemma 2.11), `E ∈ D_qc(Y)` and
-`G, B ∈ D_qc(X)`:
+For `f : Y ⟶ X` satisfying `IsQcqsHom` (`Y` quasi-compact and quasi-separated, `X` quasi-separated,
+`f` quasi-compact and quasi-separated), a coherator `adjY : i ⊣ Q` of `Y` (so that
+`𝐑𝓗om(E, -) = qcHom adjY E`), `E ∈ D_qc(Y)` and `G, B ∈ D_qc(X)`:
 
 * **`isIso_tensorComparisonQc_of_perf`: for `B` perfect, the canonical morphism is an isomorphism**
   (`tensorComparisonQcIsoOfPerf`: the isomorphism).  For every `A ∈ D_qc(Y)`, composition with the
   canonical morphism is the bijection
   `Hom(A, 𝐑𝓗om(E, f^×G) ⊗^L Lf^*B) ≃ Hom(A, 𝐑𝓗om(E, f^×(G ⊗^L B)))` composed of
-  `M ⊗^L Lf^*B ≅ 𝐑𝓗om((Lf^*B)^∨, M)` (Stacks 08JJ, from the duality `Mates.exactPairingDqc`),
-  tensor/hom for `(Lf^*B)^∨` and for `E`, `Rf_* ⊣ f^×`, the isomorphism `(Lf^*B)^∨ ≅ Lf^*(B^∨)` of
-  Lemma 2.16 (`Mates.pullDualQcIso`), the projection formula, tensor/hom for `B^∨`,
-  `𝐑𝓗om(B^∨, G) ≅ G ⊗^L B` (Stacks 08JJ), `Rf_* ⊣ f^×` and tensor/hom for `E`
-  (`tensorComparisonHomEquiv`, `isIso_tensorComparison`).
+  `M ⊗^L Lf^*B ≅ 𝐑𝓗om((Lf^*B)^∨, M)` (from the duality `Mates.exactPairingDqc`), tensor/hom for
+  `(Lf^*B)^∨` and for `E`, `Rf_* ⊣ f^×`, the isomorphism `(Lf^*B)^∨ ≅ Lf^*(B^∨)`
+  (`Mates.pullDualQcIso`), the projection formula, tensor/hom for `B^∨`, `𝐑𝓗om(B^∨, G) ≅ G ⊗^L B`,
+  `Rf_* ⊣ f^×` and tensor/hom for `E` (`tensorComparisonHomEquiv`, `isIso_tensorComparison`).
 
 ## Implementation notes
 
 ### Formal statements
 
-* The hypothesis "`E` is `f`-quasi-perfect" is not used in part (I), and is not assumed.
+* `E` is not assumed `f`-quasi-perfect.
 * `X` is quasi-separated, not necessarily quasi-compact (`IsQcqsHom`).
 * The canonical morphism is written as a composite of the canonical maps of the two adjunctions
   `- ⊗^L E ⊣ 𝐑𝓗om(E, -)` and `Rf_* ⊣ f^×`; `homEquiv_symm_tensorComparison`
-  (`TensorComparison.lean`, which applies as stated since `tensorComparisonQc` is `tensorComparison`
-  for these adjunctions) identifies its adjoint for `Rf_*(- ⊗^L E) ⊣ 𝐑𝓗om(E, f^×(-))`
-  (`pushTensorQcHomAdj`, the composite adjunction) with GL26's composite of the inverse of the
-  projection formula and the counit tensored with `B`.  GL26 writes `E` on the left
-  (`Rf_*(E ⊗^L -)`); here it is on the right, as in the adjunction of Lemma 5.11.
+  (`TensorComparison.lean`) identifies its adjoint for `Rf_*(- ⊗^L E) ⊣ 𝐑𝓗om(E, f^×(-))`
+  (`pushTensorQcHomAdj`, the composite adjunction) with the composite of the inverse of the
+  projection formula and the counit tensored with `B`.
 * The morphism is natural in `B` (`tensorComparisonQcNatTrans`) and in `G`
   (`tensorComparisonQc_naturality_left`).
 
-The proofs use AxiomMath's
-`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
-`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding` (07A4 with the constraints of
-0FPT), `AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect` (0E4Q (1)),
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
-`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`.
-
 ### Non-vacuity
 
-`FourierMukaiTheory/Examples/RelativelyQuasiPerfect/UpperShriekPullback.lean`.
+Examples are in `FourierMukaiTheory/Examples/RelativelyQuasiPerfect/UpperShriekPullback.lean`.
 
 ## References
 
 * [GL26] Proposition 5.12, Lemma 2.11.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 08IN, 08JJ, 0E55.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 08JJ.
 -/
 
 @[expose] public noncomputable section
@@ -204,13 +187,13 @@ theorem isIso_projectionMapRight (hfqc : IsQuasiCompact B S hS f.hom)
 
 /-- **The canonical morphism of Proposition 5.12**
 (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`):
-`𝐑𝓗om(E, f^×G) ⊗^L Lf^*B ⟶ 𝐑𝓗om(E, f^×(G ⊗^L B))` in `D_qc(Y)`, for `f : Y ⟶ X` satisfying the
-hypotheses of Stacks 0E55, a coherator `adjY` of `Y`, `E ∈ D_qc(Y)` and `G, B ∈ D_qc(X)`.  It is
+`𝐑𝓗om(E, f^×G) ⊗^L Lf^*B ⟶ 𝐑𝓗om(E, f^×(G ⊗^L B))` in `D_qc(Y)`, for `f : Y ⟶ X` satisfying
+`IsQcqsHom`, a coherator `adjY` of `Y`, `E ∈ D_qc(Y)` and `G, B ∈ D_qc(X)`.  It is
 `tensorComparison` (`TensorComparison.lean`) for the symmetric monoidal functor `Lf^*` and the
 adjunctions `Lf^* ⊣ Rf_* ⊣ f^×` and `- ⊗^L E ⊣ 𝐑𝓗om(E, -)` on `D_qc`: the symmetry of `⊗^L`, the
 tensor–Hom diagonal `Lf^*B ⊗^L 𝐑𝓗om(E, f^×G) ⟶ 𝐑𝓗om(E, Lf^*B ⊗^L f^×G)`, and `𝐑𝓗om(E, -)` of the
 comparison `Lf^*B ⊗^L f^×G ⟶ f^×(B ⊗^L G)` (the adjoint of the inverse of the projection formula,
-Stacks 08IN, followed by the counit of `Rf_* ⊣ f^×`) and of the symmetry. -/
+followed by the counit of `Rf_* ⊣ f^×`) and of the symmetry. -/
 def tensorComparisonQc (hf : IsQcqsHom f) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
     (adjY : (Dqc Y).ι ⊣ Q) (E : (Dqc Y).FullSubcategory) (G₀ K : (Dqc X).FullSubcategory) :
     (tensorQc ((qcHom adjY E).obj ((upperTimes f hf).obj G₀))).obj

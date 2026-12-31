@@ -14,8 +14,8 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Fo
 # Fourier-Mukai functors and external tensor products
 
 Let `X` and `Y` be schemes over a field `k`, `K` a kernel on `X ×_k Y`, `ℰ` a module on `X` and `𝒢`
-a finite locally free module on `Y`. Then `R pr_{2,*}(K ⊗^𝐋 (ℰ ⊠ 𝒢)) ≅ Φ_K(ℰ) ⊗^𝐋 𝒢`. The proof of
-[Stacks, Tag 0G0E] takes the cohomology of both sides.
+a finite locally free module on `Y`. Then `R pr_{2,*}(K ⊗^𝐋 (ℰ ⊠ 𝒢)) ≅ Φ_K(ℰ) ⊗^𝐋 𝒢`
+([Stacks, Tag 0G0E], in the proof).
 
 ## Main definitions
 

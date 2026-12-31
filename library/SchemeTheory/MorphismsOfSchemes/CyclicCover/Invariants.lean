@@ -44,7 +44,9 @@ namespace AlgebraicGeometry
 variable {B : CommRingCat.{u}} [IsDomain B] [IsNormal (Spec B)] [IsLocallyNoetherian (Spec B)]
   {K : Type u} [Field K] [Algebra B K] [IsFractionRing B K] {w : ℕ} {x : K}
 
-/-- The inequality of the proof of [Lan26m, Lemma 9.36] at one prime divisor. -/
+/-- For integers `a`, `m`, `n` and `w ≠ 0`, `w n - a m` is not negative if and only if `n` is at
+least the round-up of `(a / w) m`. This is the condition at one prime divisor in [Lan26m, Lemma
+9.36]. -/
 private theorem mul_sub_mul_nonneg_iff (hw : w ≠ 0) (a m n : ℤ) :
     0 ≤ w * n - a * m ↔ 0 ≤ n - ⌈(a : ℚ) * (1 / w * m)⌉ := by
   have h : (0 : ℚ) < w := by exact_mod_cast Nat.pos_of_ne_zero hw

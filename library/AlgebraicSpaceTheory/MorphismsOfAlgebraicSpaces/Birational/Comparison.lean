@@ -47,13 +47,14 @@ namespace DCAG.AlgebraicSpace
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
 /-- A proper morphism of Noetherian algebraic spaces is birational (an isomorphism over a dense open
-subspace whose inverse image is dense) if and only if it is birational in the sense of the Stacks
-Project, Tag 0ACV.
+subspace whose inverse image is dense) if and only if it induces a bijection between the generic
+points of the irreducible components and isomorphisms of the local rings at these points
+(`AlgebraicGeometry.Space.IsBirational`, [Stacks, Tag 0ACV]).
 
 The definition through a dense open subspace is the one used here, since the open subspace occurs in
-the proofs.  That the morphism is an isomorphism over a dense open subspace is Stacks, Tag 0BBF; the
-inverse image is dense because it contains the generic points of the irreducible components of
-$|Y|$. -/
+the proofs. A morphism birational in the second sense is an isomorphism over a dense open subspace
+([Stacks, Tag 0BBF]); the inverse image is dense because it contains the generic points of the
+irreducible components of $|Y|$. -/
 theorem isBirationalHom_iff_isBirational (f : Y ⟶ X) (hX : IsNoetherianSpace X)
     (hf : IsProperHom f) (hdY : IsDecentSpace B S hS Y.1) (hdX : IsDecentSpace B S hS X.1)
     (hfY : (irreducibleComponents (Pts Y)).Finite) (hfX : (irreducibleComponents (Pts X)).Finite) :

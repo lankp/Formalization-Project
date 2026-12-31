@@ -15,9 +15,9 @@ public import AlgebraicSpaceTheory.AlgebraizationOfFormalSpaces.FormalSpace.IsoS
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.ChartDerivedSectionsComparison
 
 /-!
-# GL26 Lemma 2.9 over algebraic spaces
+# The support as the set of points with nonzero derived fibre, over algebraic spaces
 
-Guisado Villalgordo–Lank (GL26), §2.2, **Lemma 2.9**
+This is **Lemma 2.9** of Guisado Villalgordo–Lank (GL26, §2.2)
 (`lem:support_is_cohomological_for_finite_type_cohomology`): for a Noetherian algebraic space `X`
 and `E ∈ D_qc(X)` with coherent cohomology sheaves, `Supp(E)` is the set of points `p ∈ |X|` with
 `Li^*E ≇ 0` for a representative `i : Spec k ⟶ X` of `p` (independently of the representative).
@@ -30,7 +30,7 @@ and `E ∈ D_qc(X)` with coherent cohomology sheaves, `Supp(E)` is the set of po
 
 ## Main results
 
-* `supp_eq_derivedFibreSupport`: **GL26 Lemma 2.9**.
+* `supp_eq_derivedFibreSupport`: the statement above.
 * `nonempty_pull_representedChartToSpace_iso`, `nonempty_pull_chartRepresentative_iso`: the
   pullback of `E` to an affine chart, and its derived fibre at a residue field point, in terms of
   `RΓ(U, u^*E)`.
@@ -41,9 +41,11 @@ The independence of the representative is `AlgebraicSpace.isZero_pull_iff_of_poi
 
 ## Implementation notes
 
-The proof uses AxiomMath's `module_finite_sections_of_isFiniteTypeOnSite`,
-`supp_restrictToChart_eq_preimage_supportOfSheaf_of_isQuasicoherent` (Stacks 07TY) and
-`representedAffineDerivedBaseChangeIso`.
+The proof uses AxiomMath's `module_finite_sections_of_isFiniteTypeOnSite` (sections of a module of
+finite type over an affine chart are a finite module),
+`supp_restrictToChart_eq_preimage_supportOfSheaf_of_isQuasicoherent` (the support of the restriction
+to a chart is the preimage of the support, Stacks 07TY) and `representedAffineDerivedBaseChangeIso`
+(the derived pullback to an affine scheme is the derived base change of modules).
 
 ## References
 
@@ -96,10 +98,8 @@ theorem mem_supportOfSheaf_iff_mem_support_sections (X : AlgebraicSpaces B S hS)
   rw [φ.support_eq]
 
 /-- **The cohomology of the derived sections over an affine chart.**  For `E ∈ D_qc(X)` and an
-affine étale chart `u : U ⟶ X`, `Hⁱ(RΓ(U, u^*E)) ≅ Γ(U, Hⁱ(E))` (AxiomMath's
-`chartDerivedSectionsComparison` and `chartDerivedSectionsHomologyIso`; the same composite as
-AxiomMath's `homologyRepresentedAffineDerivedSectionsEtaleIso`, whose module lies outside the
-modules built here). -/
+affine étale chart `u : U ⟶ X`, `Hⁱ(RΓ(U, u^*E)) ≅ Γ(U, Hⁱ(E))`, the composite of AxiomMath's
+`chartDerivedSectionsComparison` and `chartDerivedSectionsHomologyIso`. -/
 def sectionsHomologyIso (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
     (hU : IsAffineChart B S hS X.1 U) (E : spaceDerivedCategory B S hS X)
     (hE : spaceQuasicoherentProp B S hS X E) (i : ℤ) :
@@ -353,7 +353,7 @@ theorem isZero_pull_chartRepresentative_iff (E : D B S hS X) (hE : Dqc X E) :
 
 end Fibre
 
-/-! ### Lemma 2.9 -/
+/-! ### The support and the derived fibres -/
 
 section Lemma29
 

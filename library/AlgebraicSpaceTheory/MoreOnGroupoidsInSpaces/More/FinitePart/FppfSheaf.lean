@@ -33,25 +33,27 @@ import SchemeTheory.TopologiesOnSchemes.Fppf
 /-!
 # The finite part is an fppf sheaf, and its sections over an algebraic space
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S`. The finite part
-`(X/Y)_fin` of `f`, the presheaf of Stacks 04PD whose sections over a scheme `T` are the pairs
-`(a, Z)` of Stacks 04PC, satisfies the sheaf condition for the fppf topology, and for an
-algebraic space `T` over `S` the morphisms of sheaves `T ⟶ (X/Y)_fin` are in canonical
+Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S`. The finite part `(X/Y)_fin` of
+`f`, the presheaf whose sections over a scheme `T` are the pairs `(a, Z)` of a morphism `a : T ⟶ Y`
+and an open subspace `Z` of `T ×_Y X` finite over `T`
+(`AlgebraicGeometry.Space.FiniteOpenSubspace`), satisfies the sheaf condition for the fppf topology,
+and for an algebraic space `T` over `S` the morphisms of sheaves `T ⟶ (X/Y)_fin` are in canonical
 bijection with the pairs `(a, Z)` over `T` itself.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isSheaf_finiteOpenSubspacePresheaf` — Stacks 04PE, part (1).
-* `AlgebraicGeometry.Space.finiteOpenSubspaceEquiv` — Stacks 04PE, part (2).
+* `AlgebraicGeometry.Space.isSheaf_finiteOpenSubspacePresheaf`: the finite part is an fppf sheaf.
+* `AlgebraicGeometry.Space.finiteOpenSubspaceEquiv`: its morphisms from an algebraic space `T` are
+  the pairs over `T`.
 
 ## Implementation notes
 
 Descent of a compatible family of pairs is descent of its two components. The morphisms to `Y`
-descend by Stacks 04P2 for a target satisfying the fpqc sheaf condition, which Gabber's Stacks
-0APL supplies for every algebraic space; the open subspaces descend by Stacks 04P1; and the
-projection of the descended open subspace is finite because finiteness is fpqc local on the
-base, Stacks 0426. An fppf covering family of schemes of the site is an fpqc covering family of
-algebraic spaces, which is what lets all three be applied.
+descend because every algebraic space is an fpqc sheaf
+(`AlgebraicGeometry.IsAlgebraicSpace.isSheaf_fpqc`, a theorem of Gabber); the open subspaces descend
+by `AlgebraicGeometry.Space.existsUnique_openSubspace_of_fpqcCovering`; and the projection of the
+descended open subspace is finite because finiteness is fpqc local on the base. An fppf covering
+family of schemes of the site is an fpqc covering family of algebraic spaces.
 
 Part (2) is proved for an arbitrary presheaf presenting the finite part, as the rest of this
 development is, since the proof uses only the data of
@@ -1062,10 +1064,10 @@ private lemma finitePairToNatTrans_surjective
 
 end
 
-/-- **Stacks 04PE, part (2).** For an algebraic space `T` over `S`, the morphisms of sheaves
-from `T` to the finite part `(X/Y)_fin` of `f : X ⟶ Y` are in canonical bijection with the
-pairs `(a, Z)` of Stacks 04PC over `T`: the pair attached to a morphism restricts, along every
-morphism from a scheme of the site, to the pair that the morphism names there. -/
+/-- **Stacks 04PE, part (2).** For an algebraic space `T` over `S`, the morphisms of sheaves from
+`T` to the finite part `(X/Y)_fin` of `f : X ⟶ Y` are in canonical bijection with the pairs `(a, Z)`
+over `T`: the pair attached to a morphism restricts, along every morphism from a scheme of the site,
+to the pair that the morphism names there. -/
 @[stacks 04PE "part (2)"]
 public noncomputable def finiteOpenSubspaceEquiv
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)

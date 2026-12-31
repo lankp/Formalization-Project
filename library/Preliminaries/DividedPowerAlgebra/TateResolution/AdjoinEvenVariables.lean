@@ -93,8 +93,8 @@ theorem adjoinEvenVariable_grade : (B.adjoinEvenVariable d hd z).grade =
     EvenVariableAlgebra.grade B.grade (d + 1) :=
   rfl
 
-/-- The differential of $A\langle x \mid \partial x = z\rangle$ is that of
-[Avr98, Construction 6.1.1]. -/
+/-- The differential of $A\langle x \mid \partial x = z\rangle$ is
+$ax^{(n)}\mapsto\partial(a)x^{(n)}+(-1)^{|a|}azx^{(n-1)}$ ([Avr98, Construction 6.1.1]). -/
 theorem adjoinEvenVariable_differential : (B.adjoinEvenVariable d hd z).differential =
     evenPolynomialDifferential B.grade B.differential (z : B.carrier) :=
   rfl

@@ -38,7 +38,7 @@ discrete rings.
 
 @[expose] public section
 
-/-! ### Stacks Tag 07EB -/
+/-! ### Formally smooth homomorphisms of linearly topologized rings -/
 
 section
 
@@ -52,7 +52,7 @@ def IsFormallySmooth.{u, v, w} {R : Type v} {S : Type w}
     (φ : R →+* S) : Prop :=
   Continuous φ ∧ RingHom.FormallySmoothTop.{u, v, w} φ
 
-/-! ### Stacks Tag 07EC -/
+/-! ### Algebraic formal smoothness implies formal smoothness -/
 
 section
 

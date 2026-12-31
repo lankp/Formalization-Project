@@ -35,7 +35,8 @@ the derived categories at no point of `Spec R`.
 * `DCAG.Examples.ArithmeticConic.isZero_fibreTransform_structureObj_conic`: the structure
   sheaf of a fibre is killed.
 * `DCAG.Examples.ArithmeticConic.not_faithful_fibreTransform_conic`,
-  `…fmLocus_eq_empty_and_FMLocus_eq_empty_conic`: the loci of [GL26] are empty.
+  `…fmLocus_eq_empty_and_FMLocus_eq_empty_conic`: `Φ_𝓘` is fully faithful on the derived categories,
+  or an equivalence, at no point of `Spec R`.
 
 ## References
 
@@ -140,8 +141,9 @@ theorem not_fullyFaithfulOn_fibreTransform_conic (x : Representative (base hR))
   exact not_faithful_fibreTransform_conic B x hP (Functor.Faithful.of_iso (Q.liftCompιIso _
     fun X ↦ h X.obj X.property))
 
-/-- **Example 8.5** (`ex:arithmetic_conic_bundle`), the loci of [GL26]: the points at which `Φ_𝓘` is
-fully faithful, or an equivalence, in the sense of [GL26, Definition 12.1] form the empty set.
+/-- **Example 8.5** (`ex:arithmetic_conic_bundle`), the loci for the derived categories: the points
+`p` of the base at which the transform of the fibre of `𝓘` is fully faithful on `D_qc`, or an
+equivalence (`fmLocus`, `FMLocus`, [GL26, Definition 12.1]), form the empty set.
 
 Source statement: "Consequently, the loci of \cite[Theorem 1.2]{GuisadoVillalgordo/Lank:2026}, where
 $\Phi_{\mathcal{I}_{\Delta_f}}$ is fiberwise fully faithful or an equivalence on

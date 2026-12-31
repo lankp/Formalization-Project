@@ -10,40 +10,17 @@ public import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.IdealSheafRe
 public import SchemeTheory.Divisors.FittingIdeals.Basic
 
 /-!
-# The stalk of an ideal sheaf: one affine open suffices, and the algebra of products
+# The stalk of a power of an ideal sheaf
 
-Let `X` be a scheme and `I` an ideal sheaf on `X`, i.e. a family of ideals indexed by the
-affine opens of `X` compatible with restriction to basic opens. Its stalk at a point `x`,
-`AlgebraicGeometry.IdealSheafData.stalk I x`, is an ideal of the local ring `𝒪_{X,x}`, defined
-as the supremum over all affine opens containing `x` of the image of the ideal there. The
-supremum is redundant: a single affine open containing `x` computes it, because the two ideals
-agree after restriction to a common basic open neighbourhood.
-
-With that in hand, the stalk is a homomorphism for the semiring structure on ideal sheaves —
-it takes products to products and powers to powers — and it takes an inverse image ideal sheaf
-to the image of the stalk under the map of local rings. Together these compute the stalk of the
-ideal sheaf `𝓙 = pr₁^*𝓘 · pr₂^*𝓘'` on a fibre product, and of its powers: at a point `z` of
-`X ×_S Y` lying over `x` and `y`, the stalk of `𝓙ⁿ` is the product of the images of `𝓘ₓⁿ` and
-of `𝓘'_yⁿ` in `𝒪_z`.
+Let `X` be a scheme and `I` an ideal sheaf on `X`, i.e. a family of ideals indexed by the affine
+opens of `X` compatible with restriction to basic opens. Its stalk `I.stalk x` at a point `x` is an
+ideal of the local ring `𝒪_{X,x}`. The stalk of `Iⁿ` is the `n`-th power of the stalk of `I`,
+because one affine open containing `x` computes both
+(`AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ`).
 
 ## Main results
 
 * `AlgebraicGeometry.IdealSheafData.stalk_pow`: the stalk of a power of an ideal sheaf.
-
-## Implementation notes
-
-That a single affine open computes the stalk is
-`stalk_eq_map_germ`, taken from
-`SchemeTheory.Divisors.FittingIdeals.Basic`. Given it, `stalk_mul`,
-`stalk_pow` and `stalk_comap` are each a rewrite by it at one affine open together with
-`Ideal.map_mul`, `Ideal.map_pow` and `Ideal.map_map`; for `stalk_comap` the affine open
-downstairs is chosen first and the one upstairs is then taken inside its preimage, so that
-`AlgebraicGeometry.Scheme.IdealSheafData.ideal_comap_of_isAffineOpen` applies.
-
-## References
-
-* [Stacks Project, Tag 0FZ0](https://stacks.math.columbia.edu/tag/0FZ0)
-* [Stacks Project, Tag 01PB](https://stacks.math.columbia.edu/tag/01PB)
 -/
 
 @[expose] public section

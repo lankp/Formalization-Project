@@ -46,8 +46,8 @@ of a sheaf of modules. -/
 theorem pullbackStalkFormula' : PullbackStalkFormula' f :=
   fun G x ↦ exists_modulePullbackStalkLinearEquiv f G x
 
-/-- `(f^*G)_x ≅ G_{f(x)} ⊗ 𝒪_{X,x}` over `𝒪_{Y,f(x)}`, for the module structure on the stalk of
-[Stacks, Tag 01CB]. -/
+/-- `(f^*G)_x ≅ G_{f(x)} ⊗ 𝒪_{X,x}` over `𝒪_{Y,f(x)}`, for the module structure
+`DCAG.SheafOfModules.stalkModule` on the stalks. -/
 theorem pullbackStalkFormula : PullbackStalkFormula f := by
   intro G x
   let _ : Algebra (ringStalk Y (f.hom.base x)) (ringStalk X x) :=

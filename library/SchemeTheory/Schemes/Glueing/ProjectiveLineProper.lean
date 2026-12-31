@@ -27,23 +27,14 @@ public import SchemeTheory.Varieties.LiftInvertible.Surjective
 /-!
 # Properness of the projective line
 
-The structure morphism `ℙ¹_k ⟶ Spec k` of the two-chart gluing of Tag 01JE is separated and
-universally closed; this file supplies the remaining ingredient, that it is locally of finite
-type, and assembles the three into properness. On either affine chart the structure morphism is
-`Spec k[X] ⟶ Spec k`, induced by `Polynomial.C = algebraMap k k[X]`, which is of finite type;
-since being locally of finite type is Zariski-local on the source, the glued morphism inherits
-the property from the two charts.
-
-Over the integers the base `Spec (ULift ℤ)` is a terminal scheme, so `ℙ¹_ℤ ⟶ ⊤_ Scheme` is
-proper as well, and properness is stable under base change, so the relative projective line
-`ℙ¹_S = S ×_{⊤} ℙ¹_ℤ` is proper over every base `S`, and `X ×_S ℙ¹_S` is proper over `X`.
+The projective line `ℙ¹_k`, glued from two affine lines (Tag 01JE), is proper over `Spec k` by
+`AlgebraicGeometry.projectiveLine_isProper`. Over the integers the base `Spec (ULift ℤ)` is a
+terminal scheme, so `ℙ¹_ℤ ⟶ ⊤_ Scheme` is proper as well, and properness is stable under base
+change, so the relative projective line `ℙ¹_S = S ×_{⊤} ℙ¹_ℤ` is proper over every base `S`, and `X
+×_S ℙ¹_S` is proper over `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.projectiveLine_locallyOfFiniteType`: the structure morphism of `ℙ¹_k` is
-  locally of finite type.
-* `AlgebraicGeometry.projectiveLine_isProper`: the structure morphism of `ℙ¹_k` is proper, for an
-  arbitrary commutative ring `k`.
 * `AlgebraicGeometry.isProper_terminalFrom_projectiveLine`: `ℙ¹_ℤ` is proper over the terminal
   scheme.
 * `AlgebraicGeometry.isProper_pullback_fst_terminalFrom_projectiveLine`: the relative projective
@@ -89,9 +80,8 @@ theorem isProper_terminalFrom_projectiveLine :
     MorphismProperty.of_isIso @IsProper _
   infer_instance
 
-/-- The relative projective line is proper over its base: the first projection of
-`pullback (terminal.from S) (terminal.from (projectiveLine (ULift ℤ)))` is proper. For the
-relative projective line of Tag 02S5 this is, by definition, its structure morphism. -/
+/-- The relative projective line is proper over its base: the first projection of `pullback
+(terminal.from S) (terminal.from (projectiveLine (ULift ℤ)))`, its structure morphism, is proper. -/
 instance isProper_pullback_fst_terminalFrom_projectiveLine (S : Scheme.{u}) :
     IsProper (pullback.fst (terminal.from S) (terminal.from (projectiveLine (ULift.{u} ℤ)))) :=
   have := isProper_terminalFrom_projectiveLine.{u}

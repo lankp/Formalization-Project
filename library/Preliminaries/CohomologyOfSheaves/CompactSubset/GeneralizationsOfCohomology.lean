@@ -343,7 +343,7 @@ theorem isZero_cohomologyPresheaf_pullback_of_injective_of_isStableCompact
 
 end Vanishing
 
-/-! ### The comparison map of Stacks 09V3 along the generalizations of a quasi-compact set -/
+/-! ### The comparison map along the generalizations of a quasi-compact set -/
 
 section Main
 
@@ -351,8 +351,8 @@ variable {X : TopCat.{u}} [SpectralSpace X] (K : Set X)
   [HasExt.{u} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})]
   [HasExt.{u} (Sheaf (Opens.grothendieckTopology (TopCat.of K)) AddCommGrpCat.{u})]
 
-/-- Along a quasi-compact subset stable under generalization the comparison map of
-[Stacks, Tag 09V3] is an isomorphism in degree zero. -/
+/-- Along a quasi-compact subset `K` stable under generalization the comparison map
+`colim_{K ⊆ U open} H⁰(U, F) ⟶ H⁰(K, F|_K)` is an isomorphism. -/
 theorem isIso_cohomologyOfClosedMap_zero_of_isStableCompact
     (hK : SpectralSubset.IsStableCompact K)
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
@@ -415,8 +415,8 @@ theorem surjective_cohomologyOfClosedMap_succ_of_isStableCompact :
   rw [hc, Ext.mapExactFunctor_extClass]
   exact hx₃
 
-/-- The comparison map of [Stacks, Tag 09V3] is bijective in every degree along a quasi-compact
-subset stable under generalization. -/
+/-- Along a quasi-compact subset `K` stable under generalization the comparison map
+`colim_{K ⊆ U open} H^p(U, F) ⟶ H^p(K, F|_K)` is bijective in every degree. -/
 theorem bijective_cohomologyOfClosedMap_of_isStableCompact
     (hK : SpectralSubset.IsStableCompact K) (p : ℕ) :
     ∀ F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u},
@@ -438,8 +438,8 @@ theorem bijective_cohomologyOfClosedMap_of_isStableCompact
     exact ⟨injective_cohomologyOfClosedMap_succ K p ih S hS hinjF,
       surjective_cohomologyOfClosedMap_succ_of_isStableCompact K hK p ih S hS hinjF⟩
 
-/-- The comparison map of [Stacks, Tag 09V3] is an isomorphism in every degree along a
-quasi-compact subset stable under generalization. -/
+/-- Along a quasi-compact subset `K` stable under generalization the comparison map
+`colim_{K ⊆ U open} H^p(U, F) ⟶ H^p(K, F|_K)` is an isomorphism in every degree. -/
 theorem isIso_cohomologyOfClosedMap_of_isStableCompact
     (hK : SpectralSubset.IsStableCompact K)
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (p : ℕ) :

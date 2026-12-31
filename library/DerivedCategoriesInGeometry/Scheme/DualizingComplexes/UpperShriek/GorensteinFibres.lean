@@ -43,8 +43,8 @@ complex `f^!(R) ⊗_A^L (k ⊗_R A)` is a dualizing complex of `k ⊗_R A`.
 ## Implementation notes
 
 The complex `f^!(R)` is formed with any polynomial presentation of `f`.  In the proof it is first
-shown to be perfect, by [Stacks, Tag 068W], and then locally a shift of `A`, by the ranks of its
-derived fibres at the maximal ideals.
+shown to be perfect, which can be tested on the derived fibres ([Stacks, Tag 068W]), and then
+locally a shift of `A`, by the ranks of its derived fibres at the maximal ideals.
 
 ## References
 

@@ -13,9 +13,10 @@ public import SchemeTheory.PropertiesOfSchemes.SectionProduct.PullbackUnitSectio
 /-!
 # The universal family on `U_d` is compatible with the identity
 
-Let `A = ⨁ 𝒜 n` be a graded ring, `d ≥ 1` and `U_d ⊆ Proj A` the open of
-[Stacks, Tag 01N5].  The universal family `(d, 𝒪_{U_d}(d), ψ^d)` of [Stacks, Tag 01N9] is compatible
-with the identity of `U_d`.
+Let `A = ⨁ 𝒜 n` be a graded ring, `d ≥ 1` and `U_d ⊆ Proj A` the union of the standard opens `D₊(f)`
+with `f` of degree `d`. The universal family is `d`, the module `𝒪_{U_d}(d)` and the graded map that
+sends `f` of degree `nd` to the section `f` of `𝒪_{U_d}(d)^{⊗ n}` ([Stacks, Tag 01N9]). It is
+compatible with the identity of `U_d`.
 
 ## Main results
 
@@ -240,8 +241,8 @@ theorem resTop_universalVeroneseSections_eq_smul (f : 𝒮 d)
 
 /-! ### The universal family and the identity -/
 
-/-- The universal family of [Stacks, Tag 01N9] is compatible with the identity of `U_d` and the
-identity of `𝒪_{U_d}(d)`. -/
+/-- The universal family `universalVeroneseSections` is compatible with the identity of `U_d` and
+the identity of `𝒪_{U_d}(d)`. -/
 theorem isCompatible_universalVeroneseSections :
     IsCompatible (A := S) 𝒮 (universalVeroneseSections 𝒮 d)
       ⟨𝟙 (degreeOpen 𝒮 d).toScheme, Iso.refl _⟩ :=

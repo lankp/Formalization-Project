@@ -49,9 +49,10 @@ with affine transition morphisms.  Then `f` is the limit of a system of morphism
 ## Implementation notes
 
 The system is indexed by the morphisms `X_i ⟶ Y_j` that are compatible with `f`, ordered by their
-squares with the transition morphisms.  By Stacks 0CP4 they form a directed set, and each `X_i` and
-each `Y_j` is refined by one of them.  A morphism of presheaves lives in `Type (u + 1)`, and so does
-the index set.
+squares with the transition morphisms. Since a morphism from the limit `X` to a space `Y_j` of
+finite presentation comes from a stage `X_i`, they form a directed set, and each `X_i` and each
+`Y_j` is refined by one of them (Stacks 0CP4). A morphism of presheaves lives in `Type (u + 1)`, and
+so does the index set.
 
 ## References
 

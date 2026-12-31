@@ -16,8 +16,9 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.R
 `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Examples/EllipticFibration/` (GL26
 §11)
 
-The hypotheses of Proposition 11.4, Lemma 11.1 and Theorem 1.7
-(`isEquivalenceOn_transformOver_diagIdeal`) are satisfiable.
+Proper flat morphisms of Noetherian spaces, the hypotheses of the results on the ideal sheaf of the
+diagonal (Lemma 11.1 and Proposition 11.4), and elliptic fibrations, the hypothesis of
+`isEquivalenceOn_transformOver_diagIdeal` (Theorem 1.7), exist.
 
 * **Proposition 11.4 and Lemma 11.1** (`nonempty_baseChangeKernel_diagIdeal_iso_nonVacuity`): over
   an affine, locally

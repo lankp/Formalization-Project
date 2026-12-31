@@ -11,11 +11,11 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 /-!
 # The definitions on integral transforms
 
-The vocabulary on integral transforms of the results of [GL26] and [GL26b] stated in `preprints/`:
-the integral transform of a kernel on a product or on a fibre product of algebraic spaces, and its
-base change.  It holds definitions only; their API is in
-`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/IntegralTransform/Basic.lean`
-and `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/Notions.lean`, which
+The basic notions on integral transforms ([GL26], [GL26b]): the integral transform of a kernel on a
+product or on a fibre product of algebraic spaces, and its base change.  It holds definitions only;
+their API is in
+`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/IntegralTransform/Basic.lean` and
+`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/Notions.lean`, which
 import this file.
 
 ## Main definitions

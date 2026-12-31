@@ -10,88 +10,46 @@ public import SchemeTheory.Divisors.ProjectiveBundle.TautologicalBaseChange
 public import SchemeTheory.Divisors.ProjectiveBundle.Universal
 
 /-!
-# Mapping into a projective bundle over its base
+# Morphisms to a projective bundle over its base
 
-Let `X` be a scheme, `F` a quasi-coherent `𝒪_X`-module and `π : 𝐏(F) ⟶ X` the projection of its
-projective bundle. Tag 01O4 says that `𝐏(F)` represents the functor sending a scheme `f : T ⟶ X`
-over `X` to the invertible quotients of `f^*F` on `T`, taken up to isomorphism; in particular it
-*produces a morphism `T ⟶ 𝐏(F)` over `X`* out of such a quotient. Nothing in this repository
-produced one before this file: `DCAG.RelativeProj.TautologicalDatum.IsUniversal` of
-`SchemeTheory.Divisors.ProjectiveBundle.Sections` is the mapping-in property at the base
-alone — its left-hand side is the *sections* of `π`, i.e. the `X`-points of `𝐏(F)` — and
-`DCAG.AlgebraicGeometry.ProjRepresentsF1.F1Representation` is a structure of which no term
-exists.
+Let `X` be a scheme, `F` a quasi-coherent `𝒪_X`-module and `π : 𝐏(F) ⟶ X` its projective bundle. The
+morphisms `T ⟶ 𝐏(F)` over `f : T ⟶ X` are the invertible quotients of `f^*F`, up to isomorphism
+([Stacks, Tag 01O4]).
 
-This file closes the gap between the two left-hand sides and reads the universal property off at
-every test scheme.
-
-## What is proved, and what it rests on
-
-The whole file rests on one observation, and it is a theorem of this repository rather than a
-hypothesis: the projective bundle of `f^*F` **is** the base change of `𝐏(F)` along `f`
-(`DCAG.RelativeProj.isPullback_projectiveBundleBaseChange`, the cartesian square of
-`SchemeTheory.ConstructionsOfSchemes.RelativeProjSituation.ProjectiveBundleBaseChange`). So the
-`X`-morphisms `T ⟶ 𝐏(F)` over `f` are *exactly* the sections of `π' : 𝐏(F') ⟶ T` for
-`F' ≅ f^*F`, the bijection in both directions being the universal property of the fibre product
-(`DCAG.RelativeProj.overMorphismEquivSection`). This is unconditional.
-
-Composing that bijection with Tag 0B3V's bijection for the base-changed tautological datum
-(`DCAG.RelativeProj.TautologicalDatum.sectionsEquivInvertibleQuotients`, whose input is
-`IsUniversal` for that datum) gives Tag 01O4's mapping-in bijection at the test scheme `f`, and
-with it the classifying morphism and the section of `π^{-1}(T) ⟶ T` that
-`StacksFrontier.AlgebraicGeometry.Chow.ChernClassHigher.ProjectiveBundleProjectionFormula` needs for
-the `s = r - 1` case of Tag 02TW.
-
-**The hypothesis carried is exactly one, and it is named rather than hidden.**
-`DCAG.RelativeProj.TautologicalDatum.IsUniversalOver` is the statement that for every test
-scheme the *base-changed* tautological datum is universal — Tag 0B3V at every base change of the
-bundle. The implementation notes of
-`SchemeTheory.Divisors.ProjectiveBundle.TautologicalBaseChange` record that `IsUniversal`
-at the base alone cannot supply this ("`IsUniversal` is *not* stable under base change"), which is
-why the quantified form is the hypothesis here. Nothing below assumes anything about the morphism
-it produces.
+The projective bundle of `f^*F` is the base change of `𝐏(F)` along `f`
+(`DCAG.RelativeProj.isPullback_projectiveBundleBaseChange`). So the morphisms `T ⟶ 𝐏(F)` over `f`
+are the sections of `𝐏(F') ⟶ T`, for `F' ≅ f^*F`, and these correspond to the invertible quotients
+of `F'` (`DCAG.RelativeProj.TautologicalDatum.sectionsEquivInvertibleQuotients`) if the pullback of
+the tautological quotient `π^*F ⟶ 𝒪(1)` to `𝐏(F')` is universal. This condition, for all `T`, is
+`DCAG.RelativeProj.TautologicalDatum.IsUniversalOver`. The tautological datum
+`DCAG.RelativeProj.tautologicalDatum` satisfies it, by
+`DCAG.RelativeProj.isUniversalOver_tautologicalDatum`.
 
 ## Main definitions
 
-* `DCAG.RelativeProj.overMorphismEquivSection`: **the morphisms `T ⟶ 𝐏(F)` over `X` with a
-  given composite `f` are the sections of `𝐏(F') ⟶ T`**, for any `F' ≅ f^*F`. Unconditional, and
-  the bridge the rest of the file is built on.
+* `DCAG.RelativeProj.overMorphismEquivSection`: the morphisms `T ⟶ 𝐏(F)` over `f` are the sections
+  of `𝐏(F') ⟶ T`, for any `F' ≅ f^*F`.
 * `DCAG.RelativeProj.TautologicalDatum.overQuotientMap` and
-  `DCAG.RelativeProj.TautologicalDatum.overQuotient`: the invertible quotient of `F'` that a
-  morphism over the base pulls back from the tautological datum — `h^*𝒪(1)` with the map
-  `F' ≅ f^*F ⟶ h^*𝒪(1)`. Unconditional, and the generalisation of
-  `TautologicalDatum.pullbackQuotient` from a section to an arbitrary morphism over `X`.
-* `DCAG.RelativeProj.TautologicalDatum.IsUniversalOver`: Tag 0B3V's bijection at every base
-  change of the bundle. This is the one hypothesis.
-* `DCAG.RelativeProj.TautologicalDatum.overMorphismEquivInvertibleQuotients`: **Tag 01O4's
-  mapping-in bijection at a test scheme** — the `X`-morphisms `T ⟶ 𝐏(F)` over `f` are the
-  invertible quotients of `f^*F` up to isomorphism.
-* `DCAG.RelativeProj.TautologicalDatum.classifyingMorphismOver`: **the morphism `T ⟶ 𝐏(F)` over
-  `X` attached to an invertible quotient of `f^*F`.** This is the term Tag 01O4 is wanted for.
+  `DCAG.RelativeProj.TautologicalDatum.overQuotient`: the invertible quotient `F' ≅ f^*F ⟶ h^*𝒪(1)`
+  that a morphism `h : T ⟶ 𝐏(F)` over `f` gives.
+* `DCAG.RelativeProj.TautologicalDatum.IsUniversalOver`: every base change of the tautological datum
+  is universal.
+* `DCAG.RelativeProj.TautologicalDatum.overMorphismEquivInvertibleQuotients`: the morphisms
+  `T ⟶ 𝐏(F)` over `f` are the invertible quotients of `f^*F` up to isomorphism.
+* `DCAG.RelativeProj.TautologicalDatum.classifyingMorphismOver`: the morphism `T ⟶ 𝐏(F)` over `f`
+  that an invertible quotient of `f^*F` defines.
 
 ## Main results
 
-* `DCAG.RelativeProj.TautologicalDatum.epi_overQuotientMap`: the quotient map a morphism over
-  the base pulls back is surjective. No hypothesis.
+* `DCAG.RelativeProj.TautologicalDatum.epi_overQuotientMap`: the quotient map given by a morphism
+  over the base is surjective.
 * `DCAG.RelativeProj.TautologicalDatum.isUniversalOver_of_isEmpty`: over a scheme with no points
   every tautological datum is universal over the base.
 
 ## Implementation notes
 
-**Why `F'` with `hF : F' ≅ f^*F` rather than `f^*F` itself.** This is the shape
-`library/SchemeTheory/ConstructionsOfSchemes/RelativeProjSituation/ProjectiveBundleBaseChange.lean`
-and
-`TautologicalBaseChange.lean` are stated in — `𝐏(F')`
-needs `F'.IsQuasicoherent`, which for a literal `f^*F` would need the stability of
-quasi-coherence under pullback — and it is also the shape a consumer holds: the restriction of a
-module to a subscheme is given as a module in its own right, identified with the pullback. Taking
-`F' = f^*F` and `hF = Iso.refl` recovers the literal statement whenever that instance is at hand.
-
-**The bijection is `Equiv.trans` of a cartesian-square bijection and Tag 0B3V's**, so the two
-halves of Tag 01O4's mapping-in property — existence of a classifying morphism and its
-uniqueness — are the two halves of `IsUniversal` for the base-changed datum, transported. No
-third ingredient enters, and in particular no twist and no graded-algebra computation: those are
-inside `IsUniversal`, where `Sections.lean` already records what inhabiting them costs.
+The module `F'` with an isomorphism `F' ≅ f^*F` stands in place of `f^*F`, since the restriction of
+a module to a subscheme is often given as a module of its own.
 
 ## References
 
@@ -99,7 +57,6 @@ inside `IsUniversal`, where `Sections.lean` already records what inhabiting them
 * [Stacks Project, Tag 0B3V](https://stacks.math.columbia.edu/tag/0B3V)
 * [Stacks Project, Tag 01OB](https://stacks.math.columbia.edu/tag/01OB)
 * [Stacks Project, Tag 01O2](https://stacks.math.columbia.edu/tag/01O2)
-* [Stacks Project, Tag 02TW](https://stacks.math.columbia.edu/tag/02TW)
 -/
 
 @[expose] public noncomputable section
@@ -172,10 +129,9 @@ instance epi_overQuotientMap (D : TautologicalDatum X F) (h : T ⟶ projectiveBu
   unfold overQuotientMap
   infer_instance
 
-/-- **The invertible quotient of `F'` carried by a morphism `T ⟶ 𝐏(F)` over the base**: the
-pullback `h^*𝒪(1)` of the tautological module, with the pulled-back tautological surjection read
-out of `F'` through its identification with `f^*F`. This is the datum Tag 01O4 attaches to a
-morphism over the base, and it needs no hypothesis. -/
+/-- **The invertible quotient of `F'` carried by a morphism `T ⟶ 𝐏(F)` over the base**: the pullback
+`h^*𝒪(1)` of the tautological module, with the pulled-back tautological surjection read out of `F'`
+through its identification with `f^*F`. -/
 def overQuotient (D : TautologicalDatum X F) (h : T ⟶ projectiveBundle X F)
     (hh : h ≫ projectiveBundleToBase X F = f) : InvertibleQuotient T F' where
   L := (Scheme.Modules.pullback h).obj D.twist
@@ -205,7 +161,12 @@ the implementation notes of
 cannot be made to give it: sections of `π'` are `T`-points of `𝐏(F')`, not `X`-points of
 `𝐏(F)`. -/
 class IsUniversalOver (D : TautologicalDatum X F) : Prop where
-  /-- The base-changed datum is universal over every test scheme. -/
+  /-- **Universality of the tautological datum after every base change**: for every scheme over `X`
+  and every quasi-coherent module on it identified with the pullback of `F`, the base-changed
+  tautological datum is universal.
+
+  This is more than `TautologicalDatum.IsUniversal`, which concerns the sections of `𝐏(F) ⟶ X` only.
+  -/
   isUniversal_baseChange : ∀ {T : Scheme.{u}} (f : T ⟶ X) (F' : T.Modules) [F'.IsQuasicoherent]
     (hF : F' ≅ (Scheme.Modules.pullback f).obj F), (D.baseChange f F F' hF).IsUniversal
 
@@ -214,21 +175,20 @@ instance isUniversal_baseChange_of_isUniversalOver (D : TautologicalDatum X F)
     [D.IsUniversalOver] : (D.baseChange f F F' hF).IsUniversal :=
   IsUniversalOver.isUniversal_baseChange f F' hF
 
-/-- **Tag 01O4's mapping-in bijection at a test scheme `f : T ⟶ X`**: the morphisms
-`T ⟶ 𝐏(F)` over `X` with composite `f` are the invertible quotients of `f^*F`, up to isomorphism
-of the quotient module.
+/-- **The morphisms to a projective bundle over `f : T ⟶ X`**: the morphisms `T ⟶ 𝐏(F)` over `X`
+with composite `f` are the invertible quotients of `f^*F`, up to isomorphism of the quotient module
+([Stacks, Tag 01O4]).
 
-It is the cartesian-square bijection `DCAG.RelativeProj.overMorphismEquivSection` followed by
-Tag 0B3V's bijection for the base-changed tautological datum. -/
+It is the bijection `DCAG.RelativeProj.overMorphismEquivSection` with the sections of `𝐏(F') ⟶ T`,
+followed by the bijection of these with the invertible quotients of `F'`,
+`DCAG.RelativeProj.TautologicalDatum.sectionsEquivInvertibleQuotients`. -/
 def overMorphismEquivInvertibleQuotients (D : TautologicalDatum X F) [D.IsUniversalOver] :
     { h : T ⟶ projectiveBundle X F // h ≫ projectiveBundleToBase X F = f } ≃
       InvertibleQuotientClass T F' :=
   (overMorphismEquivSection F' hF).trans
     (D.baseChange f F F' hF).sectionsEquivInvertibleQuotients
 
-/-- **The morphism `T ⟶ 𝐏(F)` over `X` classified by an invertible quotient of `f^*F`.** This is
-the term Tag 01O4 is wanted for: a morphism *into* the projective bundle, produced from the data
-the tag describes. -/
+/-- **The morphism `T ⟶ 𝐏(F)` over `X` classified by an invertible quotient of `f^*F`.** -/
 def classifyingMorphismOver (D : TautologicalDatum X F) [D.IsUniversalOver]
     (Q : InvertibleQuotient T F') :
     { h : T ⟶ projectiveBundle X F // h ≫ projectiveBundleToBase X F = f } :=

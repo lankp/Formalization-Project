@@ -23,8 +23,8 @@ finite type.  Then `𝒜` is of finite type over `𝒜₀` if and only if it is 
 ## Main results
 
 * `DCAG.RelativeProj.Situation.properFiniteType_tfae`: the equivalence.
-* `DCAG.RelativeProj.Situation.isFiniteType_of_isFiniteTypeOverBase`: the conditions imply the
-  hypothesis `DCAG.RelativeProj.Situation.IsFiniteType` of [Stacks, Tag 07ZY].
+* `DCAG.RelativeProj.Situation.isFiniteType_of_isFiniteTypeOverBase`: the conditions imply
+  `DCAG.RelativeProj.Situation.IsFiniteType`: `𝒜` is of finite type over `𝒜₀` ([Stacks, Tag 07ZY]).
 
 ## References
 

@@ -149,7 +149,9 @@ toric variety with torus $T$. (2) We have $T \subseteq U_1$. Moreover, $U_1 \sub
 actions of $T$. (4) For every closed point $y$ of $U_1$, $\Phi_E$ maps the skyscraper sheaf of $y$
 to a shift of the skyscraper sheaf of $\phi(y)$."
 
-The isomorphism `φ` is the one of Proposition 3.15, which (4) determines. -/
+The isomorphism `φ` is the one of `IsPartnerKernel.exists_iso_pointLocus` (Proposition 3.15),
+between the loci of the points that $\Phi_E$ and its inverse map to shifted points; (4) determines
+it. -/
 @[paper Lan26n "thm:toric-precise"]
 theorem exists_isToricVariety :
     ∃ (φ : overOpen (Z := Over.mk f₁) hE.pointLocusFst ≅

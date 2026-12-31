@@ -13,8 +13,8 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 # The stalks of an extension by zero of a morphism of modules
 
 Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S` and let `α` be a morphism of
-`𝒪_X`-modules.  By Stacks 0798 and 08GU the stalk of `f_! α` at a geometric point `x̄` of `Y` is an
-isomorphism if the stalks of `α` at the lifts of `x̄` are.
+`𝒪_X`-modules. The stalk of `f_! α` at a geometric point `x̄` of `Y` is the direct sum of the stalks
+of `α` at the lifts of `x̄`, so it is an isomorphism if these are.
 
 ## Main results
 

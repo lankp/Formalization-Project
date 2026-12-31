@@ -14,10 +14,11 @@ public import SchemeTheory.LimitsOfSchemes.LimitApproxFunctor.Shrinking
 /-!
 # The stages of an overlap and the spectra of fibre products
 
-In the proof of [Stacks, Tag 07RN] models `W_k` of an overlap with sections over a ring `R`, and a
-ring map `B ⟶ R`, give morphisms `W_k ⟶ Spec Γ(W_k, ⊤) ⟶ Spec (B ×_R Γ(W_k, ⊤))`. Sections of the
-added affine open whose standard opens cover the overlap lift to a stage, where their standard opens
-are affine and cover the model.
+When a scheme is written as a limit of schemes of finite type over the integers
+([Stacks, Tag 07RN]), models `W_k` of an overlap with sections over a ring `R`, and a ring map
+`B ⟶ R`, give morphisms `W_k ⟶ Spec Γ(W_k, ⊤) ⟶ Spec (B ×_R Γ(W_k, ⊤))`. Sections of the added
+affine open whose standard opens cover the overlap lift to a stage, where their standard opens are
+affine and cover the model.
 
 ## Main results
 

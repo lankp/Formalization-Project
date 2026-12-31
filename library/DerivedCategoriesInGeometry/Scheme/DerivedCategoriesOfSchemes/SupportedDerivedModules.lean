@@ -58,7 +58,7 @@ public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
 Let `X` be a scheme and `T ⊆ X` a subset. An object of `D(𝒪_X)` is supported on `T` if the stalks of
 its cohomology sheaves vanish outside `T` ([Stacks, Tag 08DA]). This is compatible with restriction
 to an open subscheme and, for closed `T`, with the derived direct image along its inclusion. The
-file ends with the induction on the support over a finite affine cover of [Stacks, Tag 09T6].
+file ends with the induction on the support over a finite affine cover ([Stacks, Tag 09T6]).
 
 ## Main results
 

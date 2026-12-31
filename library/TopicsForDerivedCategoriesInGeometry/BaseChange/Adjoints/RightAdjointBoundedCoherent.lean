@@ -36,18 +36,18 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * `isNoethSepFpHom_of_isProperHom`: a proper morphism of Noetherian spaces is separated of finite
   presentation.
 
-Corollary 9.4 is in
+That `Φ_{K^r}` preserves `D^b_coh` (Corollary 9.4) is in
 `FourierMukaiTheory/BaseChange/Adjoints/AdjointKernel.lean`.
 
 ## Implementation notes
 
-`p` is separated of finite presentation (Stacks 06G4, AxiomMath's
-`isFinitePresentation_of_isFiniteType`); with the trivial compactification `p = p ∘ 𝟙`, Lemma 2.22
-gives `p^×𝒪 ≅ p^!𝒪`, which lies in `D^+_coh` by Lemma 5.15
-(`Duality.dplusCoh_upperShriek_obj`).  `E` is `p`-quasi-perfect (Proposition 6.2 and Stacks
-08IK), so Lemma 5.3 (2) and (3) give `R𝓗om(E, p^×𝒪) ∈ D^b_coh`, and Lemma 2.11 carries this to
-`𝐑𝓗om(E, p^×𝒪)`.  `f^!` is written `f^×` for proper `f` (Lemma 2.22), and `𝐑𝓗om(K, -)` is
-`qcHom adjZ K` for a coherator `adjZ` (Lemma 2.11).
+`p` is separated of finite presentation (AxiomMath's `isFinitePresentation_of_isFiniteType`), so
+`p^×𝒪 ≅ p^!𝒪` for proper `p` (Lemma 2.22), and this lies in `D^+_coh` (Lemma 5.15,
+`Duality.dplusCoh_upperShriek_obj`).  The relatively perfect `E` is `p`-quasi-perfect
+(Proposition 6.2, `BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), so
+`R𝓗om(E, p^×𝒪)` is bounded with coherent cohomology (Lemma 5.3), and so is `𝐑𝓗om(E, p^×𝒪)`, its
+coherator (Lemma 2.11).  `f^!` is written `f^×` for proper `f`, and `𝐑𝓗om(K, -)` is
+`qcHom adjZ K` for a coherator `adjZ`.
 
 ## References
 
@@ -111,11 +111,12 @@ theorem isNoethSepFpHom_of_isProperHom
     (isQuasiSeparated_of_isSeparated B S hS hf.1)⟩
 
 /-- **The relative dual of a relatively perfect pseudo-coherent object is in `D^b_coh`** (GL26,
-proofs of Propositions 9.3 and 9.6: "follows from Lemmas 5.15 and 5.3"): for `p : W ⟶ X` proper
+proofs of Propositions 9.3 and 9.6): for `p : W ⟶ X` proper
 between Noetherian algebraic spaces and `E ∈ D_qc(W)` pseudo-coherent and `p`-perfect,
-`𝐑𝓗om(E, p^×𝒪_X) ∈ D^b_coh(W)` (`𝐑𝓗om` for any coherator `adjW`, Lemma 2.11).
+`𝐑𝓗om(E, p^×𝒪_X) ∈ D^b_coh(W)` (`𝐑𝓗om` for any coherator `adjW`).
 
-The proof uses Lemmas 2.22, 5.3 (2), (3) and 5.15 and Proposition 6.2. -/
+The complex `p^×𝒪_X ≅ p^!𝒪_X` lies in `D^+_coh(W)`, and `E` is quasi-perfect relative to `p`; hence
+the dual is bounded with coherent cohomology. -/
 theorem dbCoh_qcHom_upperTimes_structure
     {W X : AlgebraicSpaces B S hS} (p : W ⟶ X)
     (hX : IsNoetherianSpace X) (hW : IsNoetherianSpace W) (hpp : IsProperHom p)

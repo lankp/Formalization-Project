@@ -247,8 +247,9 @@ theorem derivedPullbackStalkCompIso_comp_comparison (P : CochainComplex Z.Module
       ((derivedPullbackCompIsoCanonical f.toLRSHom.toShHom g.toLRSHom.toShHom).app
         (DerivedCategory.Q.obj P))) _)
 
-/-- **The coherence, as an equation of morphisms of functors.**  The two-step derived stalk
-computation is the Tag 0D5S composition isomorphism followed by the one-step computation. -/
+/-- **The coherence, as an equation of morphisms of functors.** The two-step derived stalk
+computation is the isomorphism `Lf^*Lg^* ≅ L(f ≫ g)^*` ([Stacks, Tag 0D5S]) followed by the one-step
+computation. -/
 theorem derivedPullbackStalkCompIso_hom_eq :
     (derivedPullbackStalkCompIso f g x).hom =
       (Functor.isoWhiskerRight

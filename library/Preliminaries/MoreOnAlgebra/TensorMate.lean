@@ -14,9 +14,10 @@ public import Preliminaries.MoreOnAlgebra.Dualizing.BaseChangeComparison
 # The derived-Hom base-change map is the mate of a tensor comparison
 
 Let `f : R → A` be a homomorphism of commutative rings and `F : D(R) ⥤ D(A)` a model of derived
-extension of scalars.  The base-change map `F (RHom_R(L, K)) ⟶ RHom_A(F L, F K)` of Stacks 0E1X is
-the mate of a lax monoidal structure map `F X ⊗ᴸ_A F Y ⟶ F (X ⊗ᴸ_R Y)`, under the tensor-Hom
-adjunctions of Stacks 0A63.
+extension of scalars.  The base-change map `F (RHom_R(L, K)) ⟶ RHom_A(F L, F K)`
+(`DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChange`) is the mate of a lax monoidal structure
+map `F X ⊗ᴸ_A F Y ⟶ F (X ⊗ᴸ_R Y)`, under the adjunctions between derived tensor product and derived
+Hom over `R` and `A`.
 
 ## Main definitions
 
@@ -28,8 +29,7 @@ adjunctions of Stacks 0A63.
   comparison `F X ⊗ᴸ F Y ⟶ F (X ⊗ᴸ Y)`.
 * `DCAG.DerivedHom.DerivedHomAdjunction.laxTensorOfHomMateSquare` — the same with the
   second argument fixed, as a natural transformation of endofunctor composites.
-* `Dualizing.derivedTensorBaseChange` — the lax monoidal structure map `μ` of derived base change,
-  in the tensor vocabulary of Stacks 0A63.
+* `Dualizing.derivedTensorBaseChange` — the lax monoidal structure map `μ` of derived base change.
 * `Dualizing.derivedTensorBaseChangeSquare` — `μ` with its second argument fixed.
 
 ## Main results

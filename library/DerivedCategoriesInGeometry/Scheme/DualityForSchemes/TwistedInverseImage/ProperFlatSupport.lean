@@ -15,9 +15,9 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInvers
 
 Let `Y` be quasi-compact and quasi-separated, `f : X ⟶ Y` proper, flat and of finite presentation,
 and `j : V ⟶ Y` a quasi-compact open immersion with base change `j' : U ⟶ X`.  The map
-`(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on all of `D_QCoh(𝒪_Y)`
-([Stacks, Tag 0E4J], part (2)), and so is the base change map `L(j')^* ∘ a ⟶ a' ∘ Lj^*` of
-[Stacks, Tag 0AA6].
+`(j')^* ∘ a ⟶ a' ∘ j^*` ([Stacks, Tag 0A9L]) is invertible on all of `D_QCoh(𝒪_Y)`
+([Stacks, Tag 0E4J], part (2)), and so is the base change map `L(j')^* ∘ a ⟶ a' ∘ Lj^*`
+([Stacks, Tag 0AA6]).
 
 ## Main results
 
@@ -50,10 +50,11 @@ variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j :
   [IsOpenImmersion j] [CompactSpace Y] [QuasiSeparatedSpace Y] [IsProper f] [Flat f]
   [LocallyOfFinitePresentation f] [AlgebraicGeometry.QuasiCompact j]
 
-/-- **[Stacks, Tag 0E4J], part (2).**  Let `Y` be quasi-compact and quasi-separated, `f : X ⟶ Y`
-proper, flat and of finite presentation, and `j : V ⟶ Y` a quasi-compact open immersion with base
-change `j' : U ⟶ X`.  The map `(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on
-`D_QCoh(𝒪_Y)`. -/
+/-- **Restriction of the twisted inverse image of a proper flat morphism, for unbounded objects**
+([Stacks, Tag 0E4J], part (2)).  Let `Y` be quasi-compact and quasi-separated, `f : X ⟶ Y` proper,
+flat and of finite presentation, and `j : V ⟶ Y` a quasi-compact open immersion with base change
+`j' : U ⟶ X`.  The map `(j')^* ∘ a ⟶ a' ∘ j^*` ([Stacks, Tag 0A9L]) is invertible on `D_QCoh(𝒪_Y)`.
+-/
 @[stacks 0E4J "part (2)"]
 theorem isIso_twistedInverseImageRestrictionMap_app_of_flat_of_unbounded
     (sq : IsPullback j' f' f j) (K : quasiCoherentDerivedCategory Y) :
@@ -83,7 +84,7 @@ theorem isIso_twistedInverseImageRestrictionMap_app_of_flat_of_unbounded
       (twistedInverseImageAdjunction f _) J)
     (fun K hK ↦ isIso_twistedInverseImageRestrictionMap_app_of_flat j' f' f j sq K hK) K
 
-/-- **The base change map `L(j')^* ∘ a ⟶ a' ∘ Lj^*` of [Stacks, Tag 0AA6] along a quasi-compact open
+/-- **The base change map `L(j')^* ∘ a ⟶ a' ∘ Lj^*` ([Stacks, Tag 0AA6]) along a quasi-compact open
 immersion is invertible on `D_QCoh(𝒪_Y)`** for `f` proper, flat and of finite presentation and `Y`
 quasi-compact and quasi-separated. -/
 theorem isIso_rightAdjointBaseChange_app_of_isOpenImmersion_of_flat (sq : IsPullback j' f' f j)

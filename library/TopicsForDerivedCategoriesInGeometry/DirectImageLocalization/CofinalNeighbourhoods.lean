@@ -120,7 +120,8 @@ private theorem isProperHom_nthOrderNeighbourhoodPreimageMap (hf : IsProperHom f
   exact isProperHom_comp (isProperHom_of_isClosedImmersion
     (isClosedImmersion_nthOrderNeighbourhoodInclusion (preimageClosedSubspace f X₀) n)) hf
 
-/-- The first half of the proof of Proposition 7.2.  Let `X₀` be a closed subspace of `X` with set
+/-- A morphism killed by `Rf_*` comes from an infinitesimal neighbourhood of `f⁻¹(X₀)` ([Lan26m,
+Proposition 7.2], first half of the proof).  Let `X₀` be a closed subspace of `X` with set
 of points `T`, and `φ` a morphism of `D^b_{coh,|f|⁻¹(T)}(Y)` killed by `Rf_*`.  Then `φ` is
 isomorphic to `R(iₘ)_*(ψ)` for some `m` and a morphism `ψ` of `D^b_coh(Yₘ)` killed by `R(pₘ)_*`,
 where `Yₘ` is the `m`-th infinitesimal neighbourhood of `f⁻¹(X₀)` and `pₘ : Yₘ ⟶ Xₘ` is induced by
@@ -159,7 +160,9 @@ private theorem exists_arrow_iso_and_push_eq_zero (hX : IsNoetherianSpace X) (hf
     push_map_push_map_eq_zero (nthOrderNeighbourhoodMap_comp_preimageMap f X₀ hm).symm h,
     ⟨pushArrowIso (nthOrderNeighbourhoodMap_comp_inclusion _ hm) ψ ≪≫ e⟩⟩
 
-/-- The second half of the proof of Proposition 7.2.  Let `Z` be a closed subspace of `Y`, let
+/-- A morphism that comes from a closed subspace on which `Φ` is faithful and is killed by `Rf_*`
+factors through the kernel of `Rf_*` ([Lan26m, Proposition 7.2], second half of the proof).  Let `Z`
+be a closed subspace of `Y`, let
 `p : Z ⟶ X'` be a proper morphism induced by `f` with `Φ_p` faithful, and let `ψ` be a morphism of
 `D^b_{coh}(Z)` with support over `T` and `Rp_*(ψ) = 0`.  A morphism `φ` of
 `D^b_{coh,|f|⁻¹(T)}(Y)` that is isomorphic to the direct image of `ψ` factors through an object of

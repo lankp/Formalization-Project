@@ -64,8 +64,9 @@ section Certificates
 
 variable [Flat f] [LocallyOfFinitePresentation f]
 
-/-- A choice of a derived tensor product over `f⁻¹𝒪_S` on every open of `X`, as in [Stacks, Tag
-08CG]. -/
+/-- A choice, for every open `U` of `X`, of a derived tensor product of modules over the restriction
+of `f⁻¹𝒪_S` to `U`. The Tor amplitude over `S` in the definition of an `S`-perfect complex is
+measured with it. -/
 abbrev TensorFamily : Type _ :=
   ∀ U : Opens (RingedSpace.inverseImage S.toRingedSpace f.base).carrier,
     RingedSpace.CertifiedDerivedSheafTensoring
@@ -142,9 +143,9 @@ theorem locallyHasFiniteTorDimension_derivedPushforward_of_isPerfectRelativeTo (
     ⊤ (isProperOver_of_isProper f ⊤) (fun _ ↦ by simp)
     ((AlgebraicGeometry.hasFiniteTorDimension_derivedScalarRestriction_iff f K).1 htor)
 
-/-- The Noetherian case of [Stacks, Tag 0DJT].  Let `f : X ⟶ S` be proper, flat and of finite
-presentation with `S` Noetherian, and let `E` be an `S`-perfect complex on `X`.  Then `Rf_* E` is
-perfect. -/
+/-- Let `f : X ⟶ S` be proper, flat and of finite presentation with `S` Noetherian, and let `E` be
+an `S`-perfect complex on `X`.  Then `Rf_* E` is perfect ([Stacks, Tag 0DJT], for `S` Noetherian).
+-/
 @[sga "6 0 3.1" "special case",
   sga "6 0 4.1" "f proper, special case",
   sga "6 III 2.1" "Case Y = S",

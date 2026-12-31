@@ -68,8 +68,8 @@ theorem basicOpen_le_degreeOpen {d : ℕ} (f : 𝒜 d) :
     AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A) ≤ degreeOpen 𝒜 d :=
   AlgebraicGeometry.Proj.basicOpen_le_degreeOpen 𝒜 f.2
 
-/-- The open `U_d` lies in the open `W_d` of [Stacks, Tag 01MU], on which the twists by multiples of
-`d` are invertible and multiply isomorphically. -/
+/-- The open `U_d` lies in the open `W_d` ([Stacks, Tag 01MU]), the largest one on which the twists
+by multiples of `d` are invertible and multiply isomorphically. -/
 theorem degreeOpen_le_whereInvertible (d : ℕ) :
     degreeOpen 𝒜 d ≤ ProjInvertibleLocus.whereInvertible 𝒜 d := by
   rw [GoodOpenClose.whereInvertible_eq_iSup_basicOpen_mul 𝒜 d]

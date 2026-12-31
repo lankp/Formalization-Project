@@ -241,8 +241,8 @@ theorem isZero_homology_sheafHomComplex_unitResolution {r : ℕ}
       (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) _)
     unitResolutionIso hr hn
 
-/-- The chosen K-injective model of `𝒪_X/J`: the one the self-Ext algebra of [Stacks, Tag 0BQY]
-is formed from. -/
+/-- The chosen K-injective model of `𝒪_X/J`: the one from which the self-Ext algebra
+`𝓔xt^•(𝒪_X/J, 𝒪_X/J)` is formed. -/
 abbrev quotientModel (i : Z ⟶ X) [IsClosedImmersion i] :
     CochainComplex (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) ℤ :=
   koszulQuotientModel (Y := X.toRingedSpace) (idealOf i)

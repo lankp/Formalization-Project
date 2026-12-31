@@ -84,8 +84,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 distinguished square of quasi-compact quasi-separated algebraic spaces whose open part and étale
 part satisfy W.A., so that every hypothesis of `satisfiesWA_of_isElementaryDistinguishedSquare`
 holds: the empty open subspace `X` of any quasi-separated `X₀` (for instance an affine one,
-`AlgebraicSpace.nonVacuity_affine_univ`), with the square `(⊤ ⊆ X, ⊤.ι)`.  (A non-empty example is
-the affine case of LP26 Corollary 1.2.) -/
+`AlgebraicSpace.nonVacuity_affine_univ`), with the square `(⊤ ⊆ X, ⊤.ι)`.  (For a non-empty example
+take `X` affine: every quasi-compact quasi-separated algebraic space satisfies W.A. by
+`satisfiesWA_of_qcqs`, [LP26, Corollary 1.2].) -/
 theorem satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity
     (X₀ : AlgebraicSpaces B S hS)
     (hX₀qs : IsQuasiSeparatedSpace X₀) :

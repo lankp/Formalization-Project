@@ -24,18 +24,19 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Ele
 /-!
 # Coherence of the cohomology sheaves is étale local
 
-The step of [GL26, Lemma 5.15] (`lem:upper_shriek_coherent_cohomology`, `f^! D^+_coh ⊆ D^+_coh`;
-`Duality.dplusCoh_upperShriek_obj`) in which coherence is checked on étale presentations.  The
-statement is Stacks 07UB (coherence of a module on a locally Noetherian algebraic space is étale
-local), applied to the cohomology sheaves of an object of `D_qc`.
+On a locally Noetherian algebraic space a quasi-coherent module is coherent if and only if its
+restriction to an étale cover by schemes is ([Stacks, Tag 07UB]).  This file applies it to the
+cohomology sheaves of an object of `D_qc`.  It is used for `f^! D^+_coh ⊆ D^+_coh`
+(`Duality.dplusCoh_upperShriek_obj`, [GL26, Lemma 5.15]), where coherence is checked on étale
+presentations.
 
 ## Main definitions
 
-* `DplusCoh X` (`D^+_coh(X)`): the objects of `D(𝒪_X)` that are cohomologically bounded below
-  with coherent cohomology sheaves, AxiomMath's `derivedCategoryBPlus` for `AlgebraicSpace.coh X`
-  (quasi-coherent and coherent in the sense of Stacks 03DL (8), the body of AxiomMath's
-  `Space.IsCoherent`, Stacks 07UA).  It is stated through the cohomology sheaves, not through
-  pseudo-coherence (which forces boundedness above).  It is defined in
+* `DplusCoh X` (`D^+_coh(X)`): the objects of `D(𝒪_X)` that are cohomologically bounded below with
+  coherent cohomology sheaves, AxiomMath's `derivedCategoryBPlus` for `AlgebraicSpace.coh X`.  A
+  module is in `coh X` if it is quasi-coherent, of finite type, and the kernel of every map
+  `𝒪_U^{⊕n} ⟶ M|_U` is of finite type ([Stacks, Tag 03DL], [Stacks, Tag 07UA]).  The definition is
+  by the cohomology sheaves, not by pseudo-coherence, which forces boundedness above.  It is in
   `AlgebraicSpace/DerivedCategoriesOfSpaces/DerivedCategory/Defs.lean`.
 * `D^b_coh(X)` is written `derivedCategoryBBounded (coh X)`: the same with "bounded".  On a
   Noetherian space this is GL26's `D^b_coh` (`BaseChange.dbCoh_iff_of_isNoetherian`, Stacks 08IK).
@@ -54,16 +55,14 @@ local), applied to the cohomology sheaves of an object of `D_qc`.
 
 ## Implementation notes
 
-The proof uses AxiomMath's `modulePullbackIsoEtaleModulePullback` (Stacks 03LW).
+The proof uses that the pullback of modules along an étale morphism is the restriction to the étale
+site of its source (`modulePullbackIsoEtaleModulePullback`, [Stacks, Tag 03LW]).
 
 ### Form of the chart
 
-The converse is stated for an object `U` of the small étale site of `Y` (an étale *scheme*
-chart, AxiomMath's `SmallEtale`), the form of AxiomMath's 07UB.  A morphism
-`t : h_T ⟶ Y` from a scheme `T` of the site that is étale gives such a chart (AxiomMath's
-`isEtaleChart_of_isEtale`, outside the import closure of
-`DerivedCategoriesAndAlgebraicGeometrySpaces`), with
-`chartSpace = h_T` and `chartToSpace = t`.
+The converse is stated for an object `U` of the small étale site of `Y`, an étale chart by a scheme
+(AxiomMath's `SmallEtale`).  An étale morphism `t : h_T ⟶ Y` from a scheme `T` of the site gives
+such a chart (`isEtaleChart_of_isEtale`), with `chartSpace = h_T` and `chartToSpace = t`.
 
 The proofs use AxiomMath's
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,

@@ -20,11 +20,10 @@ import Preliminaries.Tags.StacksAttribute
 
 Let `X` be a topological space, `U : I → Opens X` a family of open subsets and `ℱ` an abelian
 presheaf on `X`. A Čech cochain of degree `p` is a family of sections
-`s_{i_0 … i_p} ∈ ℱ(U_{i_0} ∩ … ∩ U_{i_p})`, and such a cochain is *alternating* when it
-vanishes on tuples with a repeated index and changes by the sign of a permutation when the
-indices are permuted. These cochains form a subcomplex of the Čech complex, the *alternating
-Čech complex* of Stacks 01FH, and the inclusion of that subcomplex is the canonical map the
-source displays.
+`s_{i_0 … i_p} ∈ ℱ(U_{i_0} ∩ … ∩ U_{i_p})`, and such a cochain is *alternating* when it vanishes on
+tuples with a repeated index and changes by the sign of a permutation when the indices are permuted.
+These cochains form a subcomplex of the Čech complex, the *alternating Čech complex*
+([Stacks, Tag 01FH]).
 
 This file builds that subcomplex and the inclusion, and identifies the Čech complex in the
 explicit model of cochain families with Mathlib's `CategoryTheory.cechComplexFunctor`, which
@@ -36,7 +35,7 @@ is built from categorical products of sections over categorical products of the 
   with respect to an indexed family of opens.
 * `DCAG.Cech.cechComplex`: the usual Čech complex in the same explicit model.
 * `DCAG.Cech.alternatingCechInclusion`: the canonical inclusion of the alternating Čech
-  complex into the usual one, which is the morphism of complexes Stacks 01FH displays.
+  complex into the usual one.
 * `DCAG.Cech.cechComplexObjIso`: the degreewise identification of the explicit model with
   Mathlib's `CategoryTheory.cechComplexFunctor`.
 
@@ -98,8 +97,8 @@ theorem cechComplex_d (p : ℕ) :
     (fun p ↦ AddCommGrpCat.of (Cochain U ℱ p))
     (fun p ↦ AddCommGrpCat.ofHom (cechD U ℱ p)) p
 
-/-- **Stacks 01FH.** The alternating Čech complex associated to an abelian presheaf and an
-indexed family of open subsets. -/
+/-- **The alternating Čech complex** associated to an abelian presheaf and an indexed family of open
+subsets. -/
 @[stacks 01FH, implicit_reducible, ega "0 12.1.2" "alternating Čech complex"]
 noncomputable def alternatingCechComplex : CochainComplex Ab ℕ :=
   CochainComplex.of
@@ -122,8 +121,8 @@ theorem alternatingCechComplex_d (p : ℕ) :
     (fun p ↦ AddCommGrpCat.of (alternatingSubgroup U ℱ p))
     (alternatingCechDifferential U ℱ) p
 
-/-- **Stacks 01FH.** The canonical inclusion of the alternating Čech complex into the usual
-Čech complex: in each degree it is the inclusion of the subgroup of alternating cochains. -/
+/-- The canonical inclusion of the alternating Čech complex into the usual Čech complex: in each
+degree it is the inclusion of the subgroup of alternating cochains. -/
 @[stacks 01FH "the canonical inclusion", implicit_reducible]
 noncomputable def alternatingCechInclusion :
     alternatingCechComplex U ℱ ⟶ cechComplex U ℱ :=
@@ -143,9 +142,9 @@ theorem alternatingCechInclusion_f (p : ℕ) :
 
 section Comparison
 
-/-- The intersection of the members of the family selected by a tuple, as formed by the
-degreewise description of Mathlib's Čech complex (Tag 01FG), is the infimum `CechCochains.inter`
-used by the explicit model. -/
+/-- The intersection of the members of the family selected by a tuple, as formed by the degreewise
+description of Mathlib's Čech complex ([Stacks, Tag 01FG]), is the infimum `CechCochains.inter` used
+by the explicit model. -/
 theorem cechComplexInter_eq {p : ℕ} (x : Fin p → I) :
     _root_.DCAG.CategoryTheory.CechComplex.inter U x = inter U x :=
   _root_.DCAG.CategoryTheory.CechComplex.inter_eq_iInf U x
@@ -161,8 +160,7 @@ noncomputable def cechπ (p : ℕ) (x : Fin (p + 1) → I) :
 
 /-- The degree-`p` term of Mathlib's Čech complex is the product, indexed by the tuples
 `x : Fin (p + 1) → I`, of the groups of sections over the intersections `CechCochains.inter U x`,
-with projections `cechπ`. This is the degreewise description of Tag 01FG, transported along
-`cechComplexInter_eq`. -/
+with projections `cechπ`. -/
 noncomputable def isLimitCechFan (p : ℕ) :
     IsLimit (Fan.mk (((CategoryTheory.cechComplexFunctor U).obj F).X p) (cechπ U F p)) := by
   let e : (Discrete.functor fun x : Fin (p + 1) → I ↦

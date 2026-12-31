@@ -16,10 +16,10 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPullback.DerivedPullbackM
 # The composition isomorphism of derived pullbacks on `D_QCoh` is monoidal
 
 For morphisms of schemes `f₁ : X ⟶ Y` and `f₂ : Y ⟶ Z`, the isomorphism
-`Lf₂^* ⋙ Lf₁^* ≅ L(f₁ ≫ f₂)^*` of [Stacks, Tag 0D5S] on the quasi-coherent derived categories is a
+`Lf₂^* ⋙ Lf₁^* ≅ L(f₁ ≫ f₂)^*` ([Stacks, Tag 0D5S]) on the quasi-coherent derived categories is a
 monoidal natural isomorphism for the monoidal structures
-`DCAG.Duality.monoidal_quasiCoherentDerivedPullback` of [Stacks, Tag 079U]; so is the isomorphism
-`Lh₁^* ≅ Lh₂^*` attached to an equality `h₁ = h₂`.
+`DCAG.Duality.monoidal_quasiCoherentDerivedPullback`, that is `Lf^*(K ⊗ᴸ L) ≅ Lf^*K ⊗ᴸ Lf^*L`
+([Stacks, Tag 079U]); so is the isomorphism `Lh₁^* ≅ Lh₂^*` attached to an equality `h₁ = h₂`.
 
 ## Main results
 
@@ -50,8 +50,8 @@ namespace DCAG.Duality
 variable {X Y Z : Scheme.{u}} (f₁ : X ⟶ Y) (f₂ : Y ⟶ Z)
 
 /-- The composition isomorphism `Lf₂^* ⋙ Lf₁^* ≅ L(f₁ ≫ f₂)^*` on `D(𝒪)` is monoidal, for the
-monoidal structures `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal` of
-[Stacks, Tag 079U] at the locally small models. -/
+monoidal structures `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal`
+([Stacks, Tag 079U]) at the locally small models. -/
 theorem derivedPullbackCompIso_isMonoidal :
     letI := Scheme.Modules.canonicalDerivedMonoidal X
     letI := Scheme.Modules.canonicalDerivedMonoidal Y
@@ -68,7 +68,7 @@ theorem derivedPullbackCompIso_isMonoidal :
     f₁.toLRSHom.toShHom f₂.toLRSHom.toShHom
 
 /-- The composition isomorphism `Lf₂^* ⋙ Lf₁^* ≅ L(f₁ ≫ f₂)^*` on `D_QCoh` is monoidal, for the
-monoidal structures `DCAG.Duality.monoidal_quasiCoherentDerivedPullback` of [Stacks, Tag 079U]. -/
+monoidal structures `DCAG.Duality.monoidal_quasiCoherentDerivedPullback`. -/
 instance quasiCoherentDerivedPullbackCompIso_isMonoidal :
     NatTrans.IsMonoidal (quasiCoherentDerivedPullbackCompIso f₁ f₂).hom :=
   letI := Scheme.Modules.canonicalDerivedMonoidal X

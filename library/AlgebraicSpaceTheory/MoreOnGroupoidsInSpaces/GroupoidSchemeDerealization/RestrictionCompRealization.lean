@@ -11,13 +11,11 @@ module
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.GroupoidSchemeDerealization.RestrictionIdentityInverse
 
 /-!
-# Comparison of the two compositions of a restriction of a groupoid scheme
+# Schemes étale over the objects of a groupoid scheme
 
-`DCAG.Groupoids.GroupoidScheme.restrictionComp_realization_eq`: the space-level composition of
-the restriction of a realization, read through the identifications of the composable pairs and
-of the arrows, is the composition of the restricted groupoid scheme; and
-`DCAG.Groupoids.GroupoidScheme.exists_etale_scheme_of_isRepresentable`, the de-realization of
-an étale neighbourhood.
+An algebraic space with representable underlying presheaf that is étale over the object space of
+the realization of a groupoid scheme is represented by a scheme étale over the object scheme:
+`DCAG.Groupoids.GroupoidScheme.exists_etale_scheme_of_isRepresentable`.
 -/
 
 @[expose] public section
@@ -31,8 +29,6 @@ namespace DCAG.Groupoids.GroupoidScheme
 open AlgebraicGeometry.Space
 
 variable {S : Scheme.{u}}
-
-/-! ### Comparison of the two compositions of a restriction -/
 
 /-- **De-realization of an étale neighbourhood.**  An algebraic space with representable
 underlying presheaf, étale over the object space of the realization of a groupoid scheme, is the

@@ -24,7 +24,7 @@ universe u
 
 open CategoryTheory CategoryTheory.Limits
 
-/-! ## Independence of the generators (Tag 066A) -/
+/-! ## Independence of the generators -/
 
 section GeneratorIndependence
 

@@ -101,7 +101,7 @@ namespace DCAG.TorAmplitude
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-! ## Tag 0655 -/
+/-! ## Invariance under isomorphism -/
 
 /-- Tor amplitude against a derived tensoring datum only depends on the isomorphism class of the
 object of the derived category. -/

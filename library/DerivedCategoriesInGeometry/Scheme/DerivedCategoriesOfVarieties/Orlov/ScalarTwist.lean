@@ -280,8 +280,8 @@ variable (A B : Over (Spec (.of k)))
 
 include hF in
 /-- For finite direct sums `V`, `V'` of copies of `𝒪_{Spec k}[0]` and any `φ : V ⟶ V'`, the
-isomorphisms `F(V ⊗ -) ≅ V ⊗ F(-)` of [Stacks, Section 0G07] commute with the maps induced by
-`φ`. -/
+isomorphisms `F(V ⊗ -) ≅ V ⊗ F(-)`, which are additive in `V`, commute with the maps induced by `φ`
+([Stacks, Section 0G07]). -/
 theorem twistApply_comm {V V' : PerfectDerivedCategory (Spec (.of k))} {n m : ℕ}
     (e : V ≅ ⨁ fun _ : Fin n ↦ (perfectUnitSpecField (k := k)))
     (e' : V' ≅ ⨁ fun _ : Fin m ↦ (perfectUnitSpecField (k := k))) (φ : V ⟶ V') :

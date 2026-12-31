@@ -31,8 +31,8 @@ it is an isomorphism.
 
 ## Main results
 
-* `DCAG.IntegralTransform.tensorLeftUnitor_hom_app_push`: the projection formula for the
-  structure sheaf is the identity.
+* `DCAG.IntegralTransform.projectionFormulaMapSnd_structureObj_comp`: the projection formula for
+  the structure sheaf is the identity.
 * `DCAG.DirectImageLocalization.exists_iso_push_koszul`: the compatibility of `ι` and `π`
   with `Rg_*`.
 

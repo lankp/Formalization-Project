@@ -388,7 +388,7 @@ theorem chartSchemeModuleHomEquiv_symm_val_app_conj_apply' (A : SmallEtale B S h
     (chartSchemeModuleIsoChartPush_hom_val_app_isoRestrictSheaf_inv_apply
       B S hS X M hM A V t y ht)
 
-/-! ### The base case for the chart transport of Stacks 07UM -/
+/-! ### The extension of a morphism off the support, on the sections over a chart -/
 
 section ChartAlpha
 
@@ -486,8 +486,10 @@ theorem chartAlphaSheaf_val_app_openChartOfComparisonOver_apply (hNo : IsNoether
 variable (θ : (restrictToIdealComplement B S hS X I).obj G ⟶
   (restrictToIdealComplement B S hS X I).obj F)
 
-/-- The morphism which [Stacks, Tag 01YB] produces on the chart's scheme, read on a section of the
-chart restriction of `ℐᵏ𝒢` over a Zariski open off the support, is the transport of `θ` there. -/
+/-- Let `φ` be a morphism from `Iᵏ` times the restriction of `𝒢` to the scheme of a chart to the
+restriction of `ℱ`, and let `φ` extend the restriction of `θ`, which is defined off the support of
+`ℐ` ([Stacks, Tag 01YB] gives such a `φ`). On a section of the restriction of `ℐᵏ𝒢` over a Zariski
+open off the support, `φ` is the transport of `θ`. -/
 theorem phi_val_app_chartPushFactor_apply
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hGq : G.IsQuasicoherentOnSite)
     (A : SmallEtale B S hS X.1) (k : ℕ)

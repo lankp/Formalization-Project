@@ -15,7 +15,7 @@ public import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.Ba
 public import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.NoetherianBaseChange
 
 /-!
-# GL26 Theorem 1.5: base change for relative perfectness of a bounded coherent kernel
+# Base change for relative perfectness of a bounded coherent kernel
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §1,
 over algebraic spaces.
@@ -36,33 +36,27 @@ The analogous statement holds for `Y₂` in place of `Y₁`.
 ## Main results
 
 `isRelPerfOverFst_baseChangeKernel_tfae`, `isRelPerfOverSnd_baseChangeKernel_tfae` (the two cases,
-each with flatness of the other morphism only) and `isRelPerfOver_baseChangeKernel_tfae` (both, as
-stated).  As in GL26, the theorem is Theorem 6.16
-(`thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine`,
-`isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae`,
-`isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae`: its items (1), (5), (6)) combined with
-Corollary 6.18 (`cor:noetherian_base_change_for_relative_perfectness`,
-`isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace`,
-`isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace`) for (1) ⇒ (2); (2) ⇒ (3) because the
-spectrum of a field is a Noetherian algebraic space and every point has a representative.
-
-`Y₁ ×_S T` is `pullback f₁ t`, `Y₁ ×_S Y₂ ×_S T` is the vertex
-`pullback (pullback.snd f₁ t) (pullback.snd f₂ t)` of the cube of Setup 2.20, and "relatively
-perfect over `Y₁ ×_S T`" is `IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)`, as in
-`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Statements.lean`.  "Faithfully
-flat" is "flat and surjective on points".  No
-other difference.
+each with flatness of the other morphism only) and `isRelPerfOver_baseChangeKernel_tfae` (both).
 
 ## Implementation notes
 
-The proof uses Theorem 6.16 (`isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae`,
-`isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae`) and Proposition 6.2
-(`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`).
+The equivalence of (1), (3) and (4) is part of Theorem 6.16
+(`isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae`,
+`isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae`), which tests relative perfectness after
+quasi-affine base changes, on the fibres and after one faithfully flat base change.  (1) ⇒ (2) is
+base change along any morphism of Noetherian spaces, Corollary 6.18
+(`isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace`,
+`isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace`); (2) ⇒ (3) holds because the
+spectrum of a field is a Noetherian algebraic space and every point has a representative.
+
+`Y₁ ×_S T` is `pullback f₁ t`, `Y₁ ×_S Y₂ ×_S T` is
+`pullback (pullback.snd f₁ t) (pullback.snd f₂ t)`, and "relatively perfect over `Y₁ ×_S T`" is
+`IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)`.  "Faithfully flat" is "flat and
+surjective on points".
 
 ### Non-vacuity
 
-`FourierMukaiTheory/Examples/BaseChange/BoundedCoherent.lean` (the hypotheses are those of Theorem
-6.16).
+`FourierMukaiTheory/Examples/BaseChange/BoundedCoherent.lean`.
 
 ## References
 

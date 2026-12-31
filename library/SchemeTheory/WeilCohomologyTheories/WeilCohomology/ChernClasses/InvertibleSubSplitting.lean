@@ -17,54 +17,19 @@ public import SchemeTheory.ChowHomologyAndChernClasses.GenuineChern.SubbundleZer
 public import Preliminaries.SheavesOfModules.PicardGroup.Pullback
 
 /-!
-# Splitting an invertible submodule off by passing to the projective bundle of the dual
+# The rank of the middle term of a short exact sequence
 
-In the standing situation of Stacks Section 45.12, Tag 0FI5's proof of the Whitney formula in
-arbitrary rank begins: *"it suffices to check this after pulling back by the morphism
-`𝐏(ℰ^∨) → X`. Thus we may assume we have an invertible submodule `ℒ ⊂ ℰ` such that both `ℰ/ℒ`
-and `ℱ/ℒ` are finite locally free."* This file **proves that sentence**.
+Let `0 ⟶ ℰ ⟶ ℱ ⟶ 𝒢 ⟶ 0` be a short exact sequence of modules on a scheme with `ℰ` and `𝒢` finite
+locally free of constant ranks and `ℱ` finite locally free. Then `ℱ` has constant rank, the sum of
+the two. The Whitney formula for Chern classes uses such sequences ([Stacks, Tag 0FI5]).
 
 ## Main results
 
-* `DCAG.WeilCohomology.isFiniteLocallyFreeOfRank_X₂_of_shortExact`: the middle term of a short
-  exact sequence whose outer terms have constant ranks has constant rank, as soon as it is finite
-  locally free.
-
-## The argument
-
-Let `0 ⟶ ℰ ⟶ ℱ ⟶ 𝒢 ⟶ 0` be short exact with `ℰ` of rank `r + 2`, `ℱ` of rank `b` and `𝒢` of
-rank `c`.
-
-`𝐏(ℰ^∨)` is the projective bundle of the dual, which exists as an object of `𝒞` by clause (3)(a)
-— the field `ChernSetup.bundleDatum` — because `ℰ^∨` is again finite locally free of rank `r + 2`
-(`DCAG.AlgebraicGeometry.ReflexiveModules.isFiniteLocallyFreeOfRank_dualSheaf`). Injectivity of
-`p^*` on `A` is **not** assumed: it is `ChernSetup.injective_pull_proj`, a consequence of the
-projective bundle formula, which is condition (4).
-
-On `P = 𝐏(ℰ^∨)` the tautological sequence is `0 ⟶ 𝓖 ⟶ p^*(ℰ^∨) ⟶ 𝒪_P(1) ⟶ 0` with `𝓖` of rank
-`r + 1`. Dualizing it gives `0 ⟶ 𝒪_P(1)^∨ ⟶ (p^*(ℰ^∨))^∨ ⟶ 𝓖^∨ ⟶ 0`, and
-`(p^*(ℰ^∨))^∨ ≅ p^*ℰ`: pullback commutes with the dual of a finite locally free module
-(`DCAG.FundamentalGroup.pullbackDualSheafIso`) and a finite locally free module is reflexive. So `ℒ
-:= 𝒪_P(1)^∨` is an invertible submodule of `p^*ℰ` with `ℰ' := 𝓖^∨` as quotient, of rank `r + 1`.
-
-For `ℱ` the same module is used. Dualizing the given sequence on `X` and pulling back along the
-flat `p` gives `0 ⟶ p^*(𝒢^∨) ⟶ p^*(ℱ^∨) ⟶ p^*(ℰ^∨) ⟶ 0`, so the composite
-`φ : p^*(ℱ^∨) ⟶ p^*(ℰ^∨) ⟶ 𝒪_P(1)` is an epimorphism onto an invertible module, and
-`𝒦 := ker φ` is finite locally free
-(`DCAG.ProjectiveBundleSplitting.isFiniteLocallyFree_kernel_of_epi_isInvertible`). Dualizing
-`0 ⟶ 𝒦 ⟶ p^*(ℱ^∨) ⟶ 𝒪_P(1) ⟶ 0` exhibits the *same* `ℒ` inside `p^*ℱ` with quotient
-`ℱ' := 𝒦^∨`; so `ℱ/ℒ` is obtained as the dual of a **kernel** and never as a cokernel, which is
-what makes its local freeness available.
-
-Finally `𝒦` is the kernel of a composite, which gives
-`0 ⟶ p^*(𝒢^∨) ⟶ 𝒦 ⟶ 𝓖 ⟶ 0`; dualizing that is `0 ⟶ ℰ' ⟶ ℱ' ⟶ p^*𝒢 ⟶ 0`, the third sequence.
+* `DCAG.WeilCohomology.isFiniteLocallyFreeOfRank_X₂_of_shortExact`: the statement above.
 
 ## References
 
 * [Stacks Project, Tag 0FI5](https://stacks.math.columbia.edu/tag/0FI5)
-* [Stacks Project, Tag 0FI4](https://stacks.math.columbia.edu/tag/0FI4)
-* [Stacks Project, Tag 0FV8](https://stacks.math.columbia.edu/tag/0FV8)
-* [Stacks Project, Tag 02N4](https://stacks.math.columbia.edu/tag/02N4)
 -/
 
 @[expose] public noncomputable section

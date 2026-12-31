@@ -16,10 +16,10 @@ public import SchemeTheory.ConstructionsOfSchemes.DerivedGlobalSectionsLinear
 /-!
 # Derived global sections and derived sheafification on an affine scheme
 
-For a commutative ring $R$, the adjoint equivalence
-$\widetilde{(-)} \colon D(R) \leftrightarrows D_{\mathrm{qc}}(\operatorname{Spec} R) \colon
-R\Gamma(\operatorname{Spec} R, -)$ of [Stacks, Tag 06Z0], in the form of isomorphisms of objects,
-and its restriction to bounded complexes with coherent cohomology.
+For a commutative ring $R$, the adjoint equivalence $\widetilde{(-)} \colon D(R) \leftrightarrows
+D_{\mathrm{qc}}(\operatorname{Spec} R) \colon R\Gamma(\operatorname{Spec} R, -)$ ([Stacks, Tag
+06Z0]), in the form of isomorphisms of objects, and its restriction to bounded complexes with
+coherent cohomology.
 
 ## Main definitions
 
@@ -63,9 +63,9 @@ namespace AlgebraicGeometry
 
 variable (R : CommRingCat.{u})
 
-/-- For every object $M$ of $D(R)$, the derived global sections of its derived sheafification
-are $M$: the inverse of the unit of the adjoint equivalence of [Stacks, Tag 06Z0]
-(`AlgebraicGeometry.isIso_derivedTildeGlobalSectionsAdjunction_unit`). -/
+/-- For every object $M$ of $D(R)$, the derived global sections of its derived sheafification are
+$M$: the inverse of the unit of the adjoint equivalence of derived sheafification and derived global
+sections (`AlgebraicGeometry.isIso_derivedTildeGlobalSectionsAdjunction_unit`). -/
 def derivedGlobalSectionsTildeIso (M : DerivedCategory (ModuleCat.{u} R)) :
     (derivedGlobalSectionsOver (𝟙 (Spec R))).obj ((tilde.functor R).mapDerivedCategory.obj M) ≅
       M :=
@@ -73,10 +73,9 @@ def derivedGlobalSectionsTildeIso (M : DerivedCategory (ModuleCat.{u} R)) :
   ((derivedGlobalSectionsOver (𝟙 (Spec R))).mapIso ((derivedTildeCompι R).app M)).symm ≪≫
     (asIso ((derivedTildeGlobalSectionsAdjunction R).val.unit.app M)).symm
 
-/-- For every object $A$ of $D(\mathcal{O}_{\operatorname{Spec} R})$ with quasi-coherent
-cohomology sheaves, the derived sheafification of its derived global sections is $A$: the counit
-of the adjoint equivalence of [Stacks, Tag 06Z0]
-(`AlgebraicGeometry.isIso_derivedTildeGlobalSectionsAdjunction_counit_app`). -/
+/-- For every object $A$ of $D(\mathcal{O}_{\operatorname{Spec} R})$ with quasi-coherent cohomology
+sheaves, the derived sheafification of its derived global sections is $A$: the counit of the adjoint
+equivalence (`AlgebraicGeometry.isIso_derivedTildeGlobalSectionsAdjunction_counit_app`). -/
 def tildeDerivedGlobalSectionsIso (A : DerivedCategory (Spec R).Modules)
     (hA : ∀ n : ℤ,
       ((DerivedCategory.homologyFunctor (Spec R).Modules n).obj A).IsQuasicoherent) :
@@ -129,9 +128,10 @@ theorem isPseudoCoherent_of_derivedCategoryBBounded_finite [IsNoetherianRing R]
 
 variable (R)
 
-/-- The two isomorphisms of [Stacks, Tag 06Z0] are compatible: derived global sections carry
-$\widetilde{R\Gamma(A)} \cong A$ to $R\Gamma(\widetilde{R\Gamma(A)}) \cong R\Gamma(A)$.  This is a
-triangle identity of the adjunction. -/
+/-- The isomorphisms $\widetilde{R\Gamma(A)} \cong A$ and $M \cong R\Gamma(\widetilde M)$ are
+compatible: derived global sections carry $\widetilde{R\Gamma(A)} \cong A$ to
+$R\Gamma(\widetilde{R\Gamma(A)}) \cong R\Gamma(A)$.  This is a triangle identity of the adjunction.
+-/
 theorem derivedGlobalSectionsOver_map_tildeDerivedGlobalSectionsIso_hom
     (A : DerivedCategory (Spec R).Modules)
     (hA : ∀ n : ℤ,

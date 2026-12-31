@@ -13,8 +13,8 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleBase
 # Coherence of the comparisons of inverse images of modules around two squares
 
 The compatibilities between the comparisons `(f ≫ g)^* ≅ g^* ⋙ f^*` of inverse images of modules on
-algebraic spaces (Stacks 03LU) and the equalities of inverse images given by equal morphisms, which
-give the horizontal pasting law of Stacks 0E47 in degree zero.
+algebraic spaces and the equalities of inverse images given by equal morphisms, which show that the
+comparisons of inverse images around two adjacent squares paste to that of the rectangle.
 
 ## Main definitions
 
@@ -132,7 +132,7 @@ theorem modulePullbackCompEqRight {X Y Z : AlgebraicSpaces B S hS} (a : X ⟶ Y)
     modulePullback B S hS (a ≫ b₁) = modulePullback B S hS (a ≫ b₂) :=
   congrArg (fun k : Y ⟶ Z ↦ modulePullback B S hS (a ≫ k)) e
 
-/-- The comparison of Stacks 03LU for inverse images, in the splitting direction. -/
+/-- The comparison `(f ≫ g)^* ≅ g^* ⋙ f^*` of inverse images of modules. -/
 def modulePullbackSplit {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
     modulePullback B S hS (f ≫ g) ≅
       modulePullback B S hS g ⋙ modulePullback B S hS f :=

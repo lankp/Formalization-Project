@@ -28,12 +28,13 @@ over `Y`. Then the composite
 `Lg^*Rf_*𝒢^• ⟶ Rf'_*L(g')^*𝒢^• ⟶ Rf'_*(g')^*𝒢^•`
 
 of the base change map with the comparison of the derived with the degreewise pullback is an
-isomorphism (Stacks 0A1K).
+isomorphism ([Stacks, Tag 0A1K]).
 
 ## Main results
 
-* `AlgebraicGeometry.Space.affineChartwiseBaseChange_pullbackQComparison`: condition (2) of
-  Stacks 0DKG for the comparison `L(g')^*𝒢^• ⟶ (g')^*𝒢^•`.
+* `AlgebraicGeometry.Space.affineChartwiseBaseChange_pullbackQComparison`: for affine schemes `U ⟶ V
+  ⟵ V'` étale over `X ⟶ Y ⟵ Y'` and `U' = V' ×_V U`, the map `RΓ(U, 𝒢^•) ⊗ᴸ_{𝒪(V)} 𝒪(V') ⟶ RΓ(U',
+  (g')^*𝒢^•)` is an isomorphism (`AlgebraicGeometry.Space.AffineChartwiseBaseChange`).
 * `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_restrict`: the
   composite is an isomorphism for a cartesian square of affine objects.
 -/
@@ -216,9 +217,10 @@ variable {U V U' V' : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S h
   [IsAffine ((BigFppfOver.toScheme B S hS).obj V')]
   (f₀ : U ⟶ V) (g₀ : V' ⟶ V) (f₀' : U' ⟶ V') (g₀' : U' ⟶ U)
 
-/-- **Stacks 0A1K for a cartesian square of affine representables.** For a bounded above complex
-`𝒢^•` of quasi-coherent modules on `U` whose sections are flat over `Γ(V)`, the composite of
-Stacks 0DKH at `𝒢^•` and the comparison `L(g')^*𝒢^• ⟶ (g')^*𝒢^•` is an isomorphism. -/
+/-- **Base change of a flat complex for a cartesian square of affine representables.** For a bounded
+above complex `𝒢^•` of quasi-coherent modules on `U` whose sections are flat over `Γ(V)`, the
+composite `Lg^*Rf_*𝒢^• ⟶ Rf'_*L(g')^*𝒢^• ⟶ Rf'_*(g')^*𝒢^•` is an isomorphism ([Stacks, Tag 0A1K]).
+-/
 theorem isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_of_quasicoherent
     (hpb : IsPullback g₀' f₀' f₀ g₀)
     (G₀ : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
@@ -291,10 +293,11 @@ local instance additive_pullbackModules_chart {U : BigFppfOver B S hS}
       (smallEtaleRingedToposHom B S hS a).toModulesHom).Additive :=
   pullbackModules_smallEtale_additive a
 
-/-- **Stacks 0A1K for a cartesian square of affine objects at the restriction of a complex.** Let
-`f : X ⟶ Y`, and let `a : U ⟶ X` and `b : V ⟶ Y` be affine étale charts with `f₀ : U ⟶ V` over `f`.
-For a bounded above complex `𝒢^•` of quasi-coherent `𝒪_X`-modules flat over `Y`, the composite of
-Stacks 0DKH at `a^*𝒢^•` and its comparison along `U' = U ×_V V' ⟶ U` is an isomorphism. -/
+/-- **Base change of the restriction of a flat complex for a cartesian square of affine objects.**
+Let `f : X ⟶ Y`, and let `a : U ⟶ X` and `b : V ⟶ Y` be affine étale charts with `f₀ : U ⟶ V` over
+`f`. For a bounded above complex `𝒢^•` of quasi-coherent `𝒪_X`-modules flat over `Y`, the base
+change map of `a^*𝒢^•` along `V' ⟶ V`, followed by the comparison of the derived with the degreewise
+pullback along `U' = U ×_V V' ⟶ U`, is an isomorphism. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_restrict
     {U V V' U' : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
     [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
@@ -339,9 +342,9 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_restrict
       ((representedAffineSections B S hS U).mapIso
         ((pullbackModulesIsoModulePullback B S hS a).app (G.X n)))).toLinearEquiv
 
-/-- **Condition (2) of Stacks 0DKG for the comparison of the derived with the degreewise
-pullback** of a bounded above complex of quasi-coherent modules flat over the base, for a
-cartesian square. -/
+/-- **The chartwise base change condition for the comparison of the derived with the degreewise
+pullback** of a bounded above complex of quasi-coherent modules flat over the base, for a cartesian
+square ([Stacks, Tag 0DKG], condition (2)). -/
 theorem affineChartwiseBaseChange_pullbackQComparison (sq : IsPullback g' f' f g)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ) (b : ℤ)
     [G.IsStrictlyLE b] (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
@@ -380,8 +383,8 @@ theorem affineChartwiseBaseChange_pullbackQComparison (sq : IsPullback g' f' f g
 
 end Condition
 
-/-- The composite of Stacks 0DKH attached to `φ ≫ ψ` is invertible when the one attached to `φ`
-is, for `ψ` invertible. -/
+/-- The base change map `smallEtaleDerivedBaseChangeComp` attached to `φ ≫ ψ` is invertible when the
+one attached to `φ` is, for `ψ` invertible. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_comp_inv {X Y X' Y' : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ g)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))

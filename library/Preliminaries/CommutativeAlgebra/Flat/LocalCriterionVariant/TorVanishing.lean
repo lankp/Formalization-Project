@@ -16,6 +16,8 @@ over `R/I`.
 
 ## Main results
 
+* `Ideal.rTensor_subtype_map_injective`: if `I ⊗_R N → N` is
+  injective for a module `N` over an `R`-algebra `A`, then so is `IA ⊗_A N → N`.
 * `DCAG.Flatness.LocalCriterionVariant.rTensor_ker_injective_of_pow_smul_eq_bot`: `Tor₁^R(Q, M) = 0`
   for every `R`-module `Q` annihilated by a power of `I`.
 * `DCAG.Flatness.LocalCriterionVariant.lTensor_subtype_injective_of_quotient_annihilated`:

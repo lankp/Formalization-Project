@@ -13,9 +13,11 @@ public import SchemeTheory.ConstructionsOfSchemes.ProjBundleSurjection.Chart
 /-!
 # The morphism of relative `Proj`s induced by a homomorphism of graded algebras
 
-Let `ψ : A ⟶ B` be a homomorphism of quasi-coherent graded algebras on `S`.  The morphisms
-`U(ψ_U) ⟶ Proj Γ(U, A)` of [Stacks, Tag 01MY], for the affine opens `U` of `S`, glue to a morphism
-`r_ψ : U(ψ) ⟶ Proj_S(A)` over `S`, on an open `U(ψ)` of `Proj_S(B)`.
+Let `ψ : A ⟶ B` be a homomorphism of quasi-coherent graded algebras on `S`. For an affine open `U`
+of `S`, the graded ring map `ψ_U : Γ(U, A) → Γ(U, B)` defines a morphism `U(ψ_U) ⟶ Proj Γ(U, A)` on
+the union `U(ψ_U)` of the `D₊(ψ_U(f))`, `f` homogeneous of positive degree ([Stacks, Tag 01MY]).
+These morphisms glue to a morphism `r_ψ : U(ψ) ⟶ Proj_S(A)` over `S`, on an open `U(ψ)` of
+`Proj_S(B)`.
 
 ## Main definitions
 
@@ -216,8 +218,8 @@ private theorem homOfLE_inf_comp_localHom (T U : AffineOpen S) :
     (fun W' : {W' : AffineOpen S // W'.1 ≤ T.1 ⊓ U.1} ↦ chartImage ψ W'.1)).hom_ext _ _
       fun W ↦ homOfLE_le_iSup_comp_localHom_eq ψ T U W
 
-/-- The morphism `r_ψ : U(ψ) ⟶ Proj_S(A)` of [Stacks, Tag 07ZG], assertion (2), induced by a
-homomorphism `ψ : A ⟶ B` of quasi-coherent graded algebras. -/
+/-- The morphism `r_ψ : U(ψ) ⟶ Proj_S(A)` induced by a homomorphism `ψ : A ⟶ B` of quasi-coherent
+graded algebras ([Stacks, Tag 07ZG], assertion (2)). -/
 @[ega "II 3.5.1"]
 def relativeMapHom : ψ.relativeMapDomain.toScheme ⟶ (relativeProj A).scheme :=
   (Scheme.Opens.iSupOpenCover (chartImage ψ)).glueMorphisms (localHom ψ) fun T U ↦ by

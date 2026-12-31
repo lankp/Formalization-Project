@@ -16,8 +16,9 @@ public import SchemeTheory.Divisors.ProjIdealOfClosedSubscheme
 # A closed subscheme of `Proj` and the quotient by its ideal
 
 Let `𝒮` be a graded ring and `i : Z ⟶ Proj 𝒮` a closed immersion. The homogeneous elements that
-vanish on `Z` generate a graded ideal `I`, and the quotient map induces a morphism `Proj (𝒮 / I) ⟶
-Proj 𝒮`. This is the setting of [Stacks, Tag 0801] over the `Proj` of a graded ring.
+vanish on `Z` generate a graded ideal `I`, and the quotient map induces a morphism
+`Proj (𝒮 / I) ⟶ Proj 𝒮`. This is the case of the `Proj` of a graded ring of [Stacks, Tag 0801],
+which describes a closed subscheme of a relative `Proj` by a graded ideal.
 
 ## Main definitions
 

@@ -14,7 +14,7 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekCo
 /-!
 # The comparison map of the upper shriek functor and the compactification
 
-The map `Lf^* K ⊗ f^! 𝒪_Y ⟶ f^! K` of [Stacks, Tag 0B6T] is defined with a compactification of `f`.
+The map `Lf^* K ⊗ f^! 𝒪_Y ⟶ f^! K` ([Stacks, Tag 0B6T]) is defined with a compactification of `f`.
 This file shows that it is an isomorphism for one compactification if and only if it is for another
 that maps to it.  It also computes it for the closure of a closed subscheme of an open.
 

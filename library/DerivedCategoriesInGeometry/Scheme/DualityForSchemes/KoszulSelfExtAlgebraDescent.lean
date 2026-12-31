@@ -117,8 +117,8 @@ theorem squareZero_extSelfAlgebra :
 def extSelfExteriorAlgebra :=
   SheafOfModules.algebras (Opens.grothendieckTopology ↥X) ((extSelfAlgebra Rc K).piece 1)
 
-/-- The comparison map `⋀ⁱ_{O_X}(Ext^1_{O♯}(O_X, O_X)) ⟶ Ext^i_{O♯}(O_X, O_X)` of [Stacks, Tag
-0BQY], which takes a wedge of degree-one classes to their composition product. -/
+/-- The comparison map `⋀ⁱ_{O_X}(Ext^1_{O♯}(O_X, O_X)) ⟶ Ext^i_{O♯}(O_X, O_X)`
+([Stacks, Tag 0BQY]), which takes a wedge of degree-one classes to their composition product. -/
 def extComparison (i : ℤ) :=
   ((extSelfExteriorAlgebra Rc K).exterior_isExteriorAlgebra.desc (extSelfAlgebra Rc K)
     (𝟙 ((extSelfAlgebra Rc K).piece 1)) (squareZero_extSelfAlgebra Rc K)).app i

@@ -61,16 +61,16 @@ variable {𝒟 : Scheme.{u} → Type v} [∀ X : Scheme.{u}, Category.{v'} (𝒟
   (A : UpperShriek 𝒟) {X S : Scheme.{u}} {p : X ⟶ S}
   (hp : IsFiniteTypeOverNoetherian p) (hps : IsShriekable p) (ωS : 𝒟 S)
 
-/-- The canonical comparison `(p^!ω_S^•)|_U ≅ (U → S)^!ω_S^•` on an open subscheme separated and
-of finite type over the base: the comparison of [Stacks, Tag 0ATX] for the factorization
-`U → X → S`. -/
+/-- The canonical comparison `(p^!ω_S^•)|_U ≅ (U → S)^!ω_S^•` on an open subscheme separated and of
+finite type over the base: the isomorphism `(p ∘ j)^! ≅ j^! ∘ p^!` ([Stacks, Tag 0ATX]) for
+`j : U → X` and `p : X → S`. -/
 def upperShriekLocalIso {U : X.Opens} (hU : IsShriekable (U.ι ≫ p)) :
     A.restrictTo hp U ((A.shriek p hps).obj ωS) ≅ A.localModel hU ωS :=
   ((A.factorIso rfl (hp.isShriekable_ι U) hps hU).app ωS).symm
 
-/-- The comparisons of `DCAG.Duality.upperShriekLocalIso` restrict to one another: on a
-smaller open `W ≤ U` the restriction of the comparison at `U` is the comparison at `W`. This is
-one application of the coherence of [Stacks, Tag 0ATY]. -/
+/-- The comparisons of `DCAG.Duality.upperShriekLocalIso` restrict to one another: on a smaller open
+`W ≤ U` the restriction of the comparison at `U` is the comparison at `W`. This is one application
+of the associativity of the isomorphisms `(g ∘ f)^! ≅ f^! ∘ g^!` ([Stacks, Tag 0ATY]). -/
 theorem restrictLocalIso_upperShriekLocalIso {W U : X.Opens} (hle : W ≤ U)
     (hU : IsShriekable (U.ι ≫ p)) :
     A.restrictLocalIso hp ωS ((A.shriek p hps).obj ωS) hle hU

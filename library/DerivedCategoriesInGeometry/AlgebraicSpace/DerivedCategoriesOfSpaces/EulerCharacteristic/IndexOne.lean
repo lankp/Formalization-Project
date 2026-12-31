@@ -24,8 +24,8 @@ import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Eule
 # Spaces of index one over an algebraically closed field
 
 A nonempty proper algebraic space over an algebraically closed field has index `1`.  The residue
-fields of the closed points of an algebraic space locally of finite type over an algebraically
-closed field are algebraically closed.
+fields of the closed points of a Noetherian algebraic space locally of finite type over an
+algebraically closed field are algebraically closed.
 
 ## Main results
 
@@ -33,8 +33,9 @@ closed field are algebraically closed.
   after a change of the base.
 * `DCAG.AlgebraicSpace.eulerIndex_eq_one_of_isAlgClosed`: the index of a nonempty proper
   space over an algebraically closed field.
-* `DCAG.AlgebraicSpace.isAlgClosed_carrier_of_isClosedPt`: the example in
-  Proposition A.11 (a).
+* `DCAG.AlgebraicSpace.isAlgClosed_carrier_of_isClosedPt`: the residue field of a closed point of a
+  Noetherian algebraic space locally of finite type over an algebraically closed field is
+  algebraically closed, the example in [Lan26m, Proposition A.11 (a)].
 
 ## References
 
@@ -113,10 +114,10 @@ theorem eulerIndex_eq_one_of_isAlgClosed [IsAlgClosed k] {f : P ⟶ fieldSpace h
   exact eulerIndex_eq_one_of_section hf (inv g ≫ Representative.hom x)
     ((Category.assoc _ _ _).trans (IsIso.inv_hom_id g))
 
-/-- **Proposition A.11 (a)** (`prop:index-tests-closed`), the example: let `X` be an algebraic space
-locally of finite type over an algebraically closed field `k`, given by `g : X ⟶ Spec k`, and `x` a
-closed point of `X`.  Then the residue field of `x` is algebraically closed; it is isomorphic to
-`k`.
+/-- **Proposition A.11 (a)** (`prop:index-tests-closed`), the example: let `X` be a Noetherian
+algebraic space locally of finite type over an algebraically closed field `k`, given by `g : X ⟶
+Spec k`, and `x` a closed point of `X`.  Then the residue field of `x` is algebraically closed; it
+is isomorphic to `k`.
 
 Source statement: "[...] the residue field $\kappa(x)$ is algebraically closed (e.g. if $X$ is of
 finite type over an algebraically closed field and $x$ is a closed point)". -/

@@ -103,8 +103,9 @@ structure DeterminantNorm {X Y : Scheme.{u}} (f : X ⟶ Y)
   app_pullback (d : ℕ) [Morphisms.IsFiniteLocallyFreeOfRank f d]
     (U : Y.Opens) (g : Γ(Y, U)) : app U (f.app U g) = g ^ d
 
-/-- The canonical determinant norm of Tag 0BD2 exists, and on an affine open of the target it
-is `Algebra.projectiveNorm`, the determinant of multiplication. -/
+/-- The canonical determinant norm of a finite locally free morphism exists ([Stacks, Tag 0BD2]),
+and on an affine open of the target it is `Algebra.projectiveNorm`, the determinant of
+multiplication. -/
 private lemma exists_determinantNorm
     {X Y : Scheme.{u}} (f : X ⟶ Y) [Morphisms.IsFiniteLocallyFree f] :
     ∃ N : DeterminantNorm f, ∀ (U : Y.affineOpens),

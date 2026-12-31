@@ -82,9 +82,9 @@ restricted to `U'`, both mapping into `W`. Then there is exactly one `Γ(T, i �
 sending the pullback of the universal differential of a section of `𝒪_X` over `W` to the
 difference of the two solutions at that section.
 
-The left-hand side mentions no chart, so this is the chart-independent reading of
-`DCAG.Smooth.liftDiffDerivation` that step (II) of [Stacks Project, Tag 02H6] needs in order to
-assemble the differences of the local solutions into a Čech cochain. -/
+The left-hand side mentions no chart, so this describes `DCAG.Smooth.liftDiffDerivation`
+independently of the chart. In this form the differences of local solutions make up a Čech cochain
+([Stacks Project, Tag 02H6]). -/
 theorem existsUnique_linearMap_liftDiffDerivation {X S T T' : Scheme.{u}} (f : X ⟶ S)
     {V : S.Opens} {W : X.Opens} {U' : T'.Opens} {i : T ⟶ T'} {a : T ⟶ X} {h : T' ⟶ S}
     (hi : Thickenings.IsFirstOrderThickening i) [IsAffine (U' : Scheme.{u})]

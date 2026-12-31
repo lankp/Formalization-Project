@@ -19,10 +19,10 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # Tor amplitude on an algebraic space tested on the quasi-coherent modules alone
 
-Tor amplitude in `[a, b]` for an object `E` of `D(𝒪_X)` on a ringed site, [Stacks, Tag 08FZ], is
-a condition on the derived tensor product of `E` with *every* `𝒪_X`-module. For `X` a
-quasi-separated algebraic space, `E` an object of `D_QCoh(𝒪_X)` and `a ≤ b`, [Stacks, Tag 08IL]
-says that the quasi-coherent modules already detect it: the two conditions
+Tor amplitude in `[a, b]` for an object `E` of `D(𝒪_X)` on a ringed site ([Stacks, Tag 08FZ]) is a
+condition on the derived tensor product of `E` with *every* `𝒪_X`-module. For `X` a quasi-separated
+algebraic space, `E` an object of `D_QCoh(𝒪_X)` and `a ≤ b` the quasi-coherent modules already
+detect it ([Stacks, Tag 08IL]): the two conditions
 
 1. `E` has Tor amplitude in `[a, b]`, and
 2. `Hⁱ(E ⊗^L_{𝒪_X} ℱ) = 0` for `i ∉ [a, b]` and every quasi-coherent `𝒪_X`-module `ℱ`

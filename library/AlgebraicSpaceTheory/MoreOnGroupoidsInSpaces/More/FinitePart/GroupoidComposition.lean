@@ -12,14 +12,14 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # The composition, the unit and the inverse of the finite part of a groupoid in algebraic spaces
 
-Let `(U, R, s, t, c, e, i)` be a groupoid in algebraic spaces over `B` whose source and target
-are separated and locally of finite type, and let `(U', Z_univ, s', t')` be the two structure
-spaces of its finite part together with its source and target morphisms (Stacks 04RU, clauses
-(1), (2) and part of (3)). This file builds the three remaining structure morphisms of the finite
-part: the composition
+Let `(U, R, s, t, c, e, i)` be a groupoid in algebraic spaces over `B` whose source and target are
+separated and locally of finite type, and let `(U', Z_univ, s', t')` be the two structure spaces of
+its finite part together with its source and target morphisms
+(`AlgebraicGeometry.Space.FinitePartUniversalOpen`). This file builds the three remaining structure
+morphisms of the finite part ([Stacks, Tag 04RU], (3)): the composition
 `c' : Z_univ ×_{s', U', t'} Z_univ ⟶ Z_univ`, which on points is
-`((u₁, Z₁, z₁), (u₂, Z₂, z₂)) ↦ (u₂, Z₂, c(z₁, z₂))`, the unit `e' : U' ⟶ Z_univ`, which on
-points is `(u, Z) ↦ (u, Z, e(u))`, and the inverse `i' : Z_univ ⟶ Z_univ`, which on points is
+`((u₁, Z₁, z₁), (u₂, Z₂, z₂)) ↦ (u₂, Z₂, c(z₁, z₂))`, the unit `e' : U' ⟶ Z_univ`, which on points
+is `(u, Z) ↦ (u, Z, e(u))`, and the inverse `i' : Z_univ ⟶ Z_univ`, which on points is
 `(u, Z, z) ↦ (t ∘ z, c(Z, i ∘ z), i(z))`.
 
 The device which makes all three available is
@@ -71,96 +71,22 @@ of the finite part presheaf.
 
 ## Implementation notes
 
-Everything is carried by the data of a `FinitePartUniversalOpen G`, exactly as in the module
-building the source and the target: no separatedness, finite type or étaleness hypothesis
-appears, those having been consumed in producing the structure. Of its fields this file uses
-`unit`, `unit_source`, `unit_identity`, `objects`, `objectProjection`, `objectsEquiv`,
-`universalOpen` with `universalOpen_base`, `universalOpen_spec` and
-`universalOpen_containsUnit`; it uses neither `objectProjection_etale`,
-`objectProjection_spec` nor `universalOpen_closed`.
-
-The three morphisms are built as factorisations through the universal open subspace, never by
-choosing data out of an existence statement. For the unit that matters: the field
-`universalOpen_containsUnit` is a bare existence statement, and what is extracted from it is
-only the *proposition* that the range of the explicitly written unit section of the ambient
-fibre product lies in the universal open subspace, after which
-`CategoryTheory.Subfunctor.lift` supplies the morphism.
-
-`AlgebraicGeometry.Space.FinitePartUniversalOpen.exists_targetSquares` is the engine of
-`targetPair_subspace_eq`. It feeds one and the same section of the finite part presheaf — the
-section named by `t'` at a point of `Z_univ`, which `target_comp_objectsInclusion` identifies
-with the section named by the classifying morphism of the twisted pair — to the universal
-property twice, once as a point of `U'` and once through the classifying morphism, and returns
-the two resulting cartesian squares over the pair that section determines. Because that pair
-lives over a *scheme* of the site, no base change of pairs along a morphism of algebraic spaces
-is needed anywhere in this file: the universal property is stated for morphisms out of schemes
-of the site, and the two squares it returns are all the comparison that is used. Sections are
-handled in `exists_lift_targetPair_iff` as morphisms out of a representable presheaf rather
-than as elements, so that the cartesian squares can be used by `CategoryTheory.IsPullback.lift`;
-`exists_lift_of_mem` and `mem_of_lift` translate between the two descriptions.
+The three morphisms are factorisations of explicit morphisms through the universal open subspace.
 
 The composition is the composite of three morphisms of ambient fibre products: the section
-`(y₁, y₂) ↦ (y₂, z₁)` of the ambient fibre product of the twisted pair over `Z_univ`, the
-untwisting isomorphism of
+`(y₁, y₂) ↦ (y₂, z₁)` of the ambient fibre product of the twisted pair over `Z_univ`; the untwisting
+isomorphism of
 `library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/More/FinitePart/GroupoidTwist.lean`, which
-turns the arrow component into `c(z₁, z₂)`, and the canonical morphism of ambient fibre
-products of the base change along `s'`. That this composite lands in the universal open
-subspace is the identity `targetPair.subspace = universalOpen.subspace.preimage (untwist ≫ …)`,
-which holds by the very definition of the twisted pair, together with
-`compTwistedSection_comp_targetAmbientLift`, which says that the first morphism followed by
-`targetAmbientLift` is the inclusion of `Z_univ` along the first projection — so that the
-composability condition `s' ∘ pr₁ = t' ∘ pr₂` is what puts `z₁` in the twisted pair at `y₂`.
+turns the arrow component into `c(z₁, z₂)`; and the canonical morphism of the base change along
+`s'`. By `targetPair_subspace_eq` and the composability condition `s' ∘ pr₁ = t' ∘ pr₂`, the arrow
+`z₁` lies in the twisted pair at `y₂`, so the composite lands in the universal open subspace.
 
-Each morphism of this file is given a name whose declared source and target are the ones its
-neighbours use — `arrowsInclusion` for the inclusion of the arrow space into its ambient fibre
-product, `compFst` and `compSnd` for the two projections of the fibre product on which the
-composition is defined, `untwistAmbient` and `baseChangeAmbient` for the two morphisms the
-composition is built from — and the identifications with the underlying unnamed composites are
-separate lemmas. The reason is that the rewriting tactics check the type-correctness of a goal
-at a transparency which unfolds neither the definition of the finite part's arrow space nor the
-chosen fibre product of algebraic spaces: a goal mentioning, say,
-`F.universalOpen.subspace.ι` to the right of a morphism into `F.arrows.obj` is rejected there
-even though it elaborates. For the same reason the twisted ambient fibre product is written
-over `F.targetPair.toBase` throughout, that being the form in which the open subspace of the
-twisted pair carries it.
+`arrowsInclusion`, `compFst`, `compSnd`, `untwistAmbient` and `baseChangeAmbient` are named so that
+their sources and targets agree syntactically; separate lemmas identify them with the underlying
+composites.
 
-`AlgebraicGeometry.Space.compose_inverseArrow_app` is the one groupoid identity of the given
-groupoid which this file needs and which the twisting module does not export; it is proved in
-the evaluated groupoid from `CategoryTheory.Groupoid.comp_inv`.
-`AlgebraicGeometry.Space.arrowsToBase_compose_app` is read off the target of a composite
-rather than its source, since the target of a composite is the target of its *first* entry.
-
-### What is not reached
-
-The groupoid `(U', Z_univ, s', t', c')` is **not** assembled as an
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces`, and therefore neither is the canonical morphism
-of groupoids of Stacks 04RU clause (3) as an
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.Hom` (Stacks 043W part (2)). Of the fields of a
-groupoid in algebraic spaces all are available here except `pointwiseGroupoid`, which asks for
-a groupoid structure on the sections of `U'` over every test scheme whose arrows are the
-sections of `Z_univ` with prescribed source and target. What is missing for it is, first, the
-identity `t' ∘ c' = t' ∘ pr₁`, without which composition of arrows of that groupoid is not even
-well defined: on points it is the cocycle identity
-`c(c(Z₂, i ∘ z₂), i ∘ z₁) = c(Z₂, i ∘ c(z₁, z₂))` between open subspaces, and proving it needs
-the pair classified by a morphism to `U'` to be compared along a morphism of *algebraic spaces*
-rather than along a morphism out of a scheme of the site, which is the one comparison this file
-avoids; and second, the associativity and unit identities of the composition of the given
-groupoid read on sections, `c(c(a, b), d) = c(a, c(b, d))` and `c(z, e(s(z))) = z`, which the
-twisting module establishes only inside private proofs. Accordingly the morphism of groupoids
-of Stacks 04RU appears so far only as its two component morphisms `g` and `arrowMap`, the two
-squares `arrowMap_comp_source` and `arrowMap_comp_target`, and the compatibility
-`comp_arrowMap_app` of `c'` with `c`.
-
-## References
-
-* [Stacks Project, Tag 043W](https://stacks.math.columbia.edu/tag/043W)
-* [Stacks Project, Tag 04PC](https://stacks.math.columbia.edu/tag/04PC)
-* [Stacks Project, Tag 04PE](https://stacks.math.columbia.edu/tag/04PE)
-* [Stacks Project, Tag 04RQ](https://stacks.math.columbia.edu/tag/04RQ)
-* [Stacks Project, Tag 04RT](https://stacks.math.columbia.edu/tag/04RT)
-* [Stacks Project, Tag 04RU](https://stacks.math.columbia.edu/tag/04RU)
-* [Stacks Project, Tag 06K3](https://stacks.math.columbia.edu/tag/06K3)
-* [Stacks Project, Tag 06K5](https://stacks.math.columbia.edu/tag/06K5)
+That the finite part is a groupoid is
+`AlgebraicGeometry.Space.FinitePartUniversalOpen.pointwiseGroupoid`.
 -/
 
 @[expose] public noncomputable section

@@ -30,8 +30,10 @@ $\beta\vartheta=\xi\pi$, unique up to the differential of a Γ-derivation ([Avr9
 
 The Γ-derivation $\xi\pi$ is a chain Γ-derivation by the isomorphism
 $\mathrm{Hom}_S(\mathrm{Ind}^\gamma_PP\langle X\rangle,V)\cong\mathrm{Der}^\gamma_P(P\langle
-X\rangle,V)$ of `GammaIndecomposablesHom`, and it is lifted by [Avr98, Corollary 6.2.4].  The
-conventions are those of the module docstring of `GammaDerivation`.
+X\rangle,V)$ of `GammaIndecomposablesHom`, and it is lifted along `β` by
+`exists_isGammaDerivation_comp_eq`: a chain Γ-derivation into the target of a surjective
+quasi-isomorphism lifts to its source ([Avr98, Corollary 6.2.4]).  The conventions are those of the
+module docstring of `GammaDerivation`.
 
 ## References
 

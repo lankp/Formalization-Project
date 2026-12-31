@@ -19,8 +19,7 @@ mapping into `W`. Writing `R = Γ(S, V)`, `B = Γ(X, W)` and `A = Γ(T, ⊤)`, t
 
 `A ⊗[B] Ω[B⁄R] ⟶ Γ(a^*Ω_{X/S}, ⊤)`.
 
-This file proves that it is **bijective**. That is the affine computation of
-[Stacks Project, Tag 01UM] in the form that [Stacks Project, Tag 02H6] consumes.
+This file proves that it is **bijective** ([Stacks Project, Tag 01UM]).
 
 ## Main results
 

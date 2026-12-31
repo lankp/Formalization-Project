@@ -328,9 +328,9 @@ private theorem injective_lTensor_of_smul_top_eq_bot {𝔪 : Ideal R} [𝔪.IsMa
   rw [← LinearMap.coe_comp, h]
   exact injective_lTensor_mk_of_smul_top_eq_bot hV N
 
-/-- The inductive step of Stacks 00ME. Let `𝔪` be a maximal ideal of `R`, let `M` be flat and let
-`u : N → M` be injective on the fibre over `R/𝔪`. If `J ≤ Q` are ideals with `𝔪Q ≤ J`, then
-`u⁻¹(JM) ∩ QN ⊆ JN`. -/
+/-- Let `𝔪` be a maximal ideal of `R`, let `M` be flat and let `u : N → M` be injective on the fibre
+over `R/𝔪`. If `J ≤ Q` are ideals with `𝔪Q ≤ J`, then `u⁻¹(JM) ∩ QN ⊆ JN`. This is the inductive
+step in the proof that `u` is injective with flat cokernel ([Stacks, Tag 00ME]). -/
 private theorem mem_smul_top_of_le_of_mul_le {𝔪 : Ideal R} [𝔪.IsMaximal] [Module.Flat R M]
     (u : N →ₗ[R] M) (hu : Injective (u.lTensor (R ⧸ 𝔪)))
     {J Q : Ideal R} (hJQ : J ≤ Q) (hmQ : 𝔪 * Q ≤ J)

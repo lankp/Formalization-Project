@@ -12,11 +12,12 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Quas
 /-!
 # The right adjoint of the derived direct image from a generating family
 
-Let `f : X ⟶ Y` be a morphism of schemes. By Brown representability in the form of
-[Stacks, Tag 0GYH] the functor `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` has a right adjoint if
+Let `f : X ⟶ Y` be a morphism of schemes. By Brown representability,
+`CategoryTheory.Pretriangulated.exists_isTriangulated_rightAdjoint_of_generating_of_factorsThroughSigma`
+([Stacks, Tag 0GYH]), the functor `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` has a right adjoint if
 `D_QCoh(𝒪_X)` has a family of objects that detects zero objects and through whose sums every
-morphism from a member to a countable direct sum factors. In [Stacks, Tag 0A9E] the family consists
-of compact objects. Here compactness is not needed.
+morphism from a member to a countable direct sum factors. A generating family of compact objects is
+such a family ([Stacks, Tag 0A9E]).
 
 ## Main results
 

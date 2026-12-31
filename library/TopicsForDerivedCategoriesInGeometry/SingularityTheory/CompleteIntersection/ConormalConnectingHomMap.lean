@@ -14,7 +14,8 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteInt
 # Functoriality of $\theta_{R/A}$
 
 Let `A → A' → R` be surjections of commutative `k`-algebras.  This file proves the two
-functorialities of $\theta_{R/A} : R \to (I / I^2)[2]$ of [Lan26l, Lemma 4.4].
+functorialities of the morphism $\theta_{R/A} : R \to (I / I^2)[2]$ (`conormalConnectingHom`,
+[Lan26l, Lemma 4.4]).
 
 * For the kernels `I` of `A → R` and `J` of `A' → R` and the natural map
   $\pi : I / I^2 \to J / J^2$, one has $\theta_{R/A'} = \pi[2] \circ \theta_{R/A}$ in

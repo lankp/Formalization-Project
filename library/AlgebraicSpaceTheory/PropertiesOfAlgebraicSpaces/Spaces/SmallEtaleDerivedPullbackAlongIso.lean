@@ -34,8 +34,8 @@ public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 
 Let `B` be a big fppf site, `S` a scheme contained in it, and let `X`, `Y` be algebraic spaces over
 `S`. The derived pullback `Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` along a morphism `f : X ⟶ Y` is
-`AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`, Tag 06YY for the morphism of small étale
-ringed topoi of Stacks 03G8.
+`AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`, the derived pullback along the morphism
+of small étale ringed topoi that `f` induces.
 
 ## Main definitions
 
@@ -69,8 +69,9 @@ def smallEtaleDerivedModulePullbackHomInvIso (e : X ≅ Y) :
       smallEtaleDerivedModulePullbackIdIso B S hS X
 
 /-- **The derived pullback along the inverse of an isomorphism, composed with the derived pullback
-along the isomorphism**, is the identity functor of `D(𝒪_Y)`: Stacks 0D6D for `e.inv ≫ e.hom = 𝟙 Y`,
-followed by the unit law `L(𝟙 Y)^* ≅ 𝟭`. -/
+along the isomorphism**, is the identity functor of `D(𝒪_Y)`: the comparison
+`L(e.inv)^* L(e.hom)^* ≅ L(e.inv ≫ e.hom)^*` for `e.inv ≫ e.hom = 𝟙 Y`, followed by the unit law
+`L(𝟙 Y)^* ≅ 𝟭`. -/
 def smallEtaleDerivedModulePullbackInvHomIso (e : X ≅ Y) :
     smallEtaleDerivedModulePullback B S hS e.hom ⋙ smallEtaleDerivedModulePullback B S hS e.inv ≅
       𝟭 (DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :=

@@ -17,10 +17,11 @@ import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.MorphismProperties
 /-!
 # `Ls^*` is essentially dense on `D_qc` for `s` separated étale
 
-The version for `D_qc` of **[Lan26c, Proposition 1.4]**, used for GL26 **Lemma 7.20**
-(`lem:characterize_tor-independence`), (1) ⟹ (3): for a separated étale morphism `s : Y ⟶ X` of
-quasi-compact quasi-separated algebraic spaces, every `F ∈ D_qc(Y)` is a retract of `Ls^*E` for
-some `E ∈ D_qc(X)`.  It is used by `torIndep_of_isIso_theta_of_chartData`
+For a separated étale morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces, every
+`F ∈ D_qc(Y)` is a retract of `Ls^*E` for some `E ∈ D_qc(X)`.  This is the version for `D_qc` of
+[Lan26c, Proposition 1.4].  It gives (1) ⟹ (3) of [GL26, Lemma 7.20]
+(`lem:characterize_tor-independence`), that a fibered square with invertible base change map is Tor
+independent, in `torIndep_of_isIso_theta_of_chartData`
 (`library/TopicsForDerivedCategoriesInGeometry/Reflexivity/EssentiallyDenseCharts.lean`).
 
 ## Main results
@@ -38,15 +39,14 @@ some `E ∈ D_qc(X)`.  It is used by `torIndep_of_isIso_theta_of_chartData`
 
 ## Implementation notes
 
-The underived statement for modules is Stacks 0HAP, AxiomMath's `counitSplitEpiOfSeparatedEtale`.
+The underived statement for modules is AxiomMath's `counitSplitEpiOfSeparatedEtale` ([Stacks, Tag
+0HAP]).
 
-The proof uses AxiomMath's `isOpenImmersion_diagonal_of_isUnramified` (Stacks 05W1),
-`exists_clopen_subspace_decomposition_of_isClopen`, `exists_diagonalComplement_decomposition`,
-`isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (Stacks 08IR),
-`smallEtaleDerivedModulePullbackCompIso_eq`, `torIndependent_of_isFlat_left`,
-`derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4),
-`qcohDerived_derivedModulePushforward_obj`, `preservesFiniteLimits_modulePullback_of_isFlat_hom`,
-`supportOfSheaf_modulePullback_eq_of_isFlat` and `supportOfSheaf_eq_empty_iff_isZero`.
+The proof decomposes `Y ×_X Y`.  Since `s` is étale and separated, its diagonal is an open and a
+closed immersion (`isOpenImmersion_diagonal_of_isUnramified`, [Stacks, Tag 05W1]), so `Y ×_X Y` is
+the disjoint union of the diagonal and an open and closed subspace `V`
+(`SepEtale.exists_complement`).  By flat base change ([Stacks, Tag 08IR]) `Ls^* Rs_* F` is the
+direct image of the pullback of `F` to `Y ×_X Y`, and the part on the diagonal is `F`.
 
 ### Non-vacuity
 
@@ -255,11 +255,13 @@ theorem essentialDensity :
        r := ObjectProperty.homMk r
        retract := ObjectProperty.hom_ext _ hir }⟩⟩
 
-/-- The version of **[Lan26c, Proposition 1.4]** for `D_qc`, in the terminology of GL26 §2.1: for a
-separated étale morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces, the
-functor `Ls^* : D_qc(X) ⥤ D_qc(Y)` is essentially dense (`EssentiallyDense₀`: every object of
-`D_qc(Y)` lies in `⟨Ls^*E⟩₁` for some `E`; here it is even a retract of `Ls^*E`), the hypothesis of
-GL26 Lemma 2.3 (3) (`lem:prewhiskering_by_ess_dense_reflects_isos`). -/
+/-- **Pullback along a separated étale morphism is essentially dense on `D_qc`** ([Lan26c,
+Proposition 1.4], for `D_qc`): for a separated étale morphism `s : Y ⟶ X` of quasi-compact
+quasi-separated algebraic spaces, every object of `D_qc(Y)` lies in `⟨Ls^*E⟩₁` for some `E ∈
+D_qc(X)` (`EssentiallyDense₀`, [GL26, §2.1]); here it is even a retract of `Ls^*E`.  By this
+property a trinatural transformation of triangulated functors on `D_qc(Y)` is an isomorphism if and
+only if its composite with `Ls^*` is ([GL26, Lemma 2.3 (3)],
+`lem:prewhiskering_by_ess_dense_reflects_isos`). -/
 theorem essentiallyDense₀_pull {Y X : Sp B S hS} (s : Y ⟶ X)
     (het : IsEtale B S hS s.hom.hom) (hsep : IsSeparated B S hS s.hom.hom) :
     haveI := isTriangulated_dqcRestriction (S := S) (hS := hS)

@@ -24,8 +24,9 @@ generator of `D_qc` of the algebraic space `h_T` it represents, in both senses o
 
 ## Main results
 
-* `DCAG.Examples.derivedQuasiCoherent_compactlyGenerated_nonVacuity`: non-vacuity of
-  [GL26, Example 2.2] for `Z = X` at an arbitrary model.
+* `DCAG.Examples.derivedQuasiCoherent_compactlyGenerated_nonVacuity`: `D_{QCoh}(Spec ℤ)` has a
+  compact generator at an arbitrary model of the derived category ([GL26, Example 2.2] with full
+  support).
 * `DCAG.Examples.quasiCoherentSupportedEquivalence_generator_nonVacuity`: non-vacuity of
   the correspondence of generators.
 

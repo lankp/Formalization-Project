@@ -11,9 +11,10 @@ public import Preliminaries.Tags.Attribute
 /-!
 # The values of a Γ-derivation on the normal Γ-monomials
 
-For a Γ-derivation `ϑ` on a graded divided power polynomial algebra $P\langle X\rangle$, this file
-proves the formula of [Avr98, Remark 6.2.2] for the value of `ϑ` on a normal Γ-monomial
-$x_1^{(i_1)}\cdots x_q^{(i_q)}$, with its signs.
+A Γ-derivation `ϑ` on a graded divided power polynomial algebra $P\langle X\rangle$ is determined by
+its values on the variables. This file computes the value of `ϑ` on a normal Γ-monomial
+$x_1^{(i_1)}\cdots x_q^{(i_q)}$: it is the sum over `j` of the monomials with $x_j^{(i_j)}$ replaced
+by $\vartheta(x_j)x_j^{(i_j-1)}$, with signs ([Avr98, Remark 6.2.2]).
 
 ## Main results
 

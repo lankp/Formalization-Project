@@ -153,8 +153,8 @@ theorem homComparison_comp_map (ε : L ⟶ L') (i : D.LaterIndex)
   DCAG.DerivedPullback.schemeFactorHom_comp_map (D.projection i) (D.toFixedStage i)
     D.limitToFixedStage (D.projection_comp_toFixedStage i) K₀ L L' ε φ
 
-/-- **Descent of derived morphisms, the conclusion of [Stacks, Tag 0DI7], is invariant under an
-isomorphism of the second argument.** -/
+/-- **Descent of derived morphisms (`HomDescent`: `colim Hom(K_i, L_i) ⟶ Hom(K, L)` is bijective) is
+invariant under an isomorphism of the second argument.** -/
 theorem homDescent_of_iso (e : L ≅ L') (hd : D.HomDescent K₀ L) : D.HomDescent K₀ L' := by
   obtain ⟨hsurj, hinj⟩ := hd
   refine ⟨fun ψ ↦ ?_, fun i φ φ' hφ ↦ ?_⟩

@@ -63,8 +63,8 @@ lemma groupoidCompose_pre {S : Scheme.{u}} (G : GroupoidScheme S)
   · simp only [Category.assoc, pullback.lift_fst]
   · simp only [Category.assoc, pullback.lift_snd]
 
-/-- Compatibility with precomposition, with the composability witness of the precomposed pair
-supplied by the caller. -/
+/-- The composition of arrows is compatible with precomposition by `k : W ⟶ T`. That the precomposed
+pair is composable is an argument. -/
 lemma groupoidCompose_precomp {S : Scheme.{u}} (G : GroupoidScheme S)
     {T W : Over S} (k : W ⟶ T) (f g : T ⟶ G.arrows)
     (w : f ≫ G.source = g ≫ G.target)

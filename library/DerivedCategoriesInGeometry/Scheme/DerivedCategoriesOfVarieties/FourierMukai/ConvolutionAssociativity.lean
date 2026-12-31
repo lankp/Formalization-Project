@@ -13,19 +13,17 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # Associativity of the convolution of Fourier-Mukai kernels
 
-Let `S` be a scheme and let `X`, `Y`, `Z`, `W` be schemes over `S`. For kernels `c` on
-`X ×_S Y`, `c'` on `Y ×_S Z` and `c''` on `Z ×_S W`, the convolution of [Stacks, Tag 0FYS]
+Let `S` be a scheme and let `X`, `Y`, `Z`, `W` be schemes over `S`. For kernels `c` on `X ×_S Y`,
+`c'` on `Y ×_S Z` and `c''` on `Z ×_S W`, the convolution ([Stacks, Tag 0FYS])
 
 `c' ∘ c = R pr_{13,*}(L pr_{12}^* c ⊗^𝐋 L pr_{23}^* c')`
 
-is associative up to canonical isomorphism:
+is associative up to canonical isomorphism ([Stacks, Tag 0G0F]):
 
 `c'' ∘ (c' ∘ c) ≅ (c'' ∘ c') ∘ c`.
 
-This is the associativity law of the category of Fourier-Mukai kernels of Section 0G0F of the
-source, and its proof is the source's five-step chain, run once from each side towards the common
-value `R pr^{1234}_{14,*}((pr_{12}^*c ⊗ pr_{23}^*c') ⊗ pr_{34}^*c'')` on the quadruple fibre
-product.
+Both sides are identified with `R pr^{1234}_{14,*}((pr_{12}^*c ⊗ pr_{23}^*c') ⊗ pr_{34}^*c'')` on
+the quadruple fibre product.
 
 ## Main definitions
 
@@ -39,42 +37,28 @@ product.
 
 * `AlgebraicGeometry.isPullback_fourierMukaiQuad_right` — the quadruple product is also the fibre
   product of `X ×_S Y ×_S W` and `Y ×_S Z ×_S W` over `Y ×_S W`.
-* `AlgebraicGeometry.fourierMukaiConvolutionAssocIso` — **associativity of convolution**,
-  for `X ⟶ S` and `W ⟶ S` flat, all four structure morphisms quasi-compact and
-  quasi-separated, and kernels with quasi-coherent cohomology sheaves.
+* `AlgebraicGeometry.fourierMukaiConvolutionAssocIso` — **associativity of convolution**, for
+  `X ⟶ S` and `W ⟶ S` flat, all four structure morphisms quasi-compact and quasi-separated, and
+  kernels with quasi-coherent cohomology sheaves.
 
-## The source's chain
+## The proof
 
-From the left, with `p = pr^{123}`, `q = pr^{134}`, `r = pr^{1234}`:
+For the left side, with `p = pr^{123}`, `q = pr^{134}`, `r = pr^{1234}`:
 
-1. `q_{13}^* p_{13,*} ≅ r_{134,*} r_{123}^*` by derived base change, [Stacks, Tag 08IB], along
-   the defining cartesian square of the quadruple product; Tor independence holds because
-   `q_{12} : X ×_S Z ×_S W ⟶ X ×_S Z` is flat, a base change of `W ⟶ S`;
-2. `r_{123}^*(p_{12}^*c ⊗ p_{23}^*c') ≅ r_{123}^* p_{12}^* c ⊗ r_{123}^* p_{23}^* c'`, the
-   monoidality of derived pullback, [Stacks, Tag 079U];
-3. the projection formula for `r_{134}`, [Stacks, Tag 08EU];
-4. `q_{14,*} r_{134,*} ≅ r_{14,*}`, [Stacks, Tag 0D5T].
+1. `q_{13}^* p_{13,*} ≅ r_{134,*} r_{123}^*` by derived base change ([Stacks, Tag 08IB]) along the
+  defining cartesian square of the quadruple product; Tor independence holds because
+  `q_{12} : X ×_S Z ×_S W ⟶ X ×_S Z` is flat, a base change of `W ⟶ S`;
+2. `r_{123}^*(p_{12}^*c ⊗ p_{23}^*c') ≅ r_{123}^* p_{12}^* c ⊗ r_{123}^* p_{23}^* c'`, since derived
+  pullback is monoidal ([Stacks, Tag 079U]);
+3. the projection formula for `r_{134}` ([Stacks, Tag 08EU]);
+4. `q_{14,*} r_{134,*} ≅ r_{14,*}` ([Stacks, Tag 0D5T]).
 
-From the right the same four steps run along the cartesian square of
-`isPullback_fourierMukaiQuad_right`, where Tor independence holds because
-`pr_{23} : X ×_S Y ×_S W ⟶ Y ×_S W` is flat, a base change of `X ⟶ S`; the projection formula
-there has the pushed-forward factor in the right-hand slot, so the commutativity constraint of
-[Stacks, Tag 0FPB] is applied on both sides of it. The two values are then compared by the
-composition isomorphisms of derived pullback, [Stacks, Tag 0D5S], and associativity of
-`⊗^𝐋`, [Stacks, Tag 0FPB].
-
-## Implementation notes
-
-*Hypotheses.* Section 0G0F takes all four schemes smooth and proper over `S`. What the chain
-uses is quasi-compactness and quasi-separatedness of the four structure morphisms (for the
-direct images and the projection formula), flatness of `X ⟶ S` and `W ⟶ S` (for the two Tor
-independences) and quasi-coherence of the cohomology of the three kernels (for [Stacks, Tag 08IB]
-and [Stacks, Tag 08EU]). All are implied by the source's hypotheses — a perfect object has
-quasi-coherent cohomology — so the statement covers the source's case.
-
-*No attribute.* Associativity is one clause of the construction of Section 0G0F, not a
-statement of its own; the tag is registered on the category, in
-`Scheme/DerivedCategoriesOfVarieties/FourierMukai/KernelCategory.lean`.
+For the right side the same four steps run along the cartesian square of
+`AlgebraicGeometry.isPullback_fourierMukaiQuad_right`, where Tor independence holds because
+`pr_{23} : X ×_S Y ×_S W ⟶ Y ×_S W` is flat, a base change of `X ⟶ S`. The projection formula there
+has the direct image in the second factor, so the symmetry of `⊗^𝐋` is applied on both sides of it.
+The two values are compared by `L(a ≫ b)^* ≅ Lb^* ⋙ La^*` ([Stacks, Tag 0D5S]) and the associativity
+of `⊗^𝐋` ([Stacks, Tag 0FPB]).
 
 ## References
 
@@ -327,8 +311,8 @@ end Lift
 
 /-- **The quadruple product is the fibre product of `Y ×_S Z ×_S W` and `X ×_S Y ×_S W` over
 `Y ×_S W`**: the square with sides `pr^{1234}_{234}`, `pr^{1234}_{124}` over `pr^{234}_{24}` and
-`pr^{124}_{24}` is cartesian. This is the square the right-hand half of the source's chain takes
-base change along. -/
+`pr^{124}_{24}` is cartesian. This is the square the right side of the associativity takes base
+change along. -/
 lemma isPullback_fourierMukaiQuad_right :
     IsPullback (fourierMukaiQuadToYZW f g h k) (fourierMukaiQuadToXYW f g h k)
       (fourierMukaiPr13 g h k) (fourierMukaiPr23 f g k) :=
@@ -359,8 +343,8 @@ def dtenBraidIso (A : DerivedCategory V.Modules) :
   (BraidedCategory.tensorLeftIsoTensorRight A).symm
 
 /-- **Associativity of the derived tensor product** as an isomorphism of functors
-`(- ⊗^𝐋 A) ⊗^𝐋 B ≅ - ⊗^𝐋 (A ⊗^𝐋 B)`: the associator of the monoidal structure of
-[Stacks, Tag 0FPB]. Only its naturality is used. -/
+`(- ⊗^𝐋 A) ⊗^𝐋 B ≅ - ⊗^𝐋 (A ⊗^𝐋 B)`: the associator of the monoidal structure on the derived
+category ([Stacks, Tag 0FPB]). -/
 def dtenAssocIso (A B : DerivedCategory V.Modules) :
     dtenR V A ⋙ dtenR V B ≅ dtenR V ((dtenR V B).obj A) :=
   letI : MonoidalCategory (DerivedCategory V.Modules) :=
@@ -377,7 +361,7 @@ def dpushCompIsoOfEq {U V₁ V₂ W : Scheme.{u}} (p : U ⟶ V₁) (q : V₁ ⟶
 
 end Helpers
 
-/-! ### The two halves of the chain -/
+/-! ### The two sides of the associativity -/
 
 section Assoc
 
@@ -407,7 +391,7 @@ instance quasiSeparated_fourierMukaiQuadToXYW :
 variable {f g h k}
 
 omit [QuasiCompact k] [QuasiSeparated k] in
-/-- The base-change step of the left half: [Stacks, Tag 08IB] along the defining square of the
+/-- The base-change step of the left side: derived base change along the defining square of the
 quadruple product, at the convolution tensor of `c` and `c'`. -/
 theorem isIso_fourierMukaiConvolutionAssocLeft_baseChange [Flat k]
     {c : DerivedCategory (pullback f g).Modules} (hc : IsQCohAll c)
@@ -423,7 +407,7 @@ theorem isIso_fourierMukaiConvolutionAssocLeft_baseChange [Flat k]
     (isQCohAll_dtenR (isQCohAll_dpull _ hc) (isQCohAll_dpull _ hc'))
 
 omit [QuasiCompact k] [QuasiSeparated k] in
-/-- The projection-formula step of the left half: [Stacks, Tag 08EU] along `pr^{1234}_{134}`. -/
+/-- The projection-formula step of the left side: the projection formula along `pr^{1234}_{134}`. -/
 theorem isIso_fourierMukaiConvolutionAssocLeft_projection
     {c : DerivedCategory (pullback f g).Modules} (hc : IsQCohAll c)
     {c' : DerivedCategory (pullback g h).Modules} (hc' : IsQCohAll c')
@@ -437,7 +421,7 @@ theorem isIso_fourierMukaiConvolutionAssocLeft_projection
     (isQCohAll_dpull _ (isQCohAll_dtenR (isQCohAll_dpull _ hc) (isQCohAll_dpull _ hc')))
     (isQCohAll_dpull _ hc'')
 
-/-- Step 1 of the left half: [Stacks, Tag 08IB] along the defining square of the quadruple
+/-- Step 1 of the left side: derived base change along the defining square of the quadruple
 product. -/
 def fourierMukaiConvolutionAssocLeft₁ [Flat k]
     {c : DerivedCategory (pullback f g).Modules} (hc : IsQCohAll c)
@@ -452,7 +436,7 @@ def fourierMukaiConvolutionAssocLeft₁ [Flat k]
     ((dtenR _ ((dpull (fourierMukaiPr23 f h k)).obj c'')).mapIso
       (@asIso _ _ _ _ _ (isIso_fourierMukaiConvolutionAssocLeft_baseChange (k := k) hc hc')))
 
-/-- Step 2 of the left half: the projection formula for `pr^{1234}_{134}`. -/
+/-- Step 2 of the left side: the projection formula for `pr^{1234}_{134}`. -/
 def fourierMukaiConvolutionAssocLeft₂ [Flat k]
     {c : DerivedCategory (pullback f g).Modules} (hc : IsQCohAll c)
     {c' : DerivedCategory (pullback g h).Modules} (hc' : IsQCohAll c')
@@ -469,7 +453,7 @@ def fourierMukaiConvolutionAssocLeft₂ [Flat k]
   (dpush (fourierMukaiPr13 f h k)).mapIso
     (@asIso _ _ _ _ _ (isIso_fourierMukaiConvolutionAssocLeft_projection hc hc' hc''))
 
-/-- Step 3 of the left half: the monoidality of derived pullback along `pr^{1234}_{123}`. -/
+/-- Step 3 of the left side: the monoidality of derived pullback along `pr^{1234}_{123}`. -/
 def fourierMukaiConvolutionAssocLeft₃ (c : DerivedCategory (pullback f g).Modules)
     (c' : DerivedCategory (pullback g h).Modules) (c'' : DerivedCategory (pullback h k).Modules) :
     (dpush (fourierMukaiPr13 f h k)).obj ((dpush (fourierMukaiQuadToXZW f g h k)).obj
@@ -490,9 +474,9 @@ def fourierMukaiConvolutionAssocLeft₃ (c : DerivedCategory (pullback f g).Modu
       ((dpullTensorIso (fourierMukaiQuadToXYZ f g h k)
         ((dpull (fourierMukaiPr23 f g h)).obj c')).app ((dpull (fourierMukaiPr12 f g h)).obj c))))
 
-/-- **The left half of the chain**: the isomorphism
+/-- **The left side of the associativity**: the isomorphism
 `c'' ∘ (c' ∘ c) ≅ R pr^{134}_{14,*} R pr^{1234}_{134,*}((pr_{12}^*c ⊗ pr_{23}^*c') ⊗ pr_{34}^*c'')`
-given by [Stacks, Tag 08IB] along the defining square of the quadruple product, the projection
+given by derived base change along the defining square of the quadruple product, the projection
 formula for `pr^{1234}_{134}` and the monoidality of derived pullback. -/
 def fourierMukaiConvolutionAssocLeft [Flat k]
     {c : DerivedCategory (pullback f g).Modules} (hc : IsQCohAll c)
@@ -511,7 +495,7 @@ def fourierMukaiConvolutionAssocLeft [Flat k]
     fourierMukaiConvolutionAssocLeft₃ c c' c''
 
 omit [QuasiCompact f] [QuasiSeparated f] in
-/-- The base-change step of the right half: [Stacks, Tag 08IB] along the square of
+/-- The base-change step of the right side: derived base change along the square of
 `isPullback_fourierMukaiQuad_right`, at the convolution tensor of `c'` and `c''`. -/
 theorem isIso_fourierMukaiConvolutionAssocRight_baseChange [Flat f]
     {c' : DerivedCategory (pullback g h).Modules} (hc' : IsQCohAll c')
@@ -526,7 +510,7 @@ theorem isIso_fourierMukaiConvolutionAssocRight_baseChange [Flat f]
     inferInstance inferInstance (torIndependent_of_flat_right _ _) _ _
     (isQCohAll_dtenR (isQCohAll_dpull _ hc') (isQCohAll_dpull _ hc''))
 
-/-- The projection-formula step of the right half: [Stacks, Tag 08EU] along
+/-- The projection-formula step of the right side: the projection formula along
 `pr^{1234}_{124}`. -/
 theorem isIso_fourierMukaiConvolutionAssocRight_projection
     {c : DerivedCategory (pullback f g).Modules} (hc : IsQCohAll c)
@@ -541,7 +525,7 @@ theorem isIso_fourierMukaiConvolutionAssocRight_projection
     (isQCohAll_dpull _ (isQCohAll_dtenR (isQCohAll_dpull _ hc') (isQCohAll_dpull _ hc'')))
     (isQCohAll_dpull _ hc)
 
-/-- Step 1 of the right half: [Stacks, Tag 08IB] along the square of
+/-- Step 1 of the right side: derived base change along the square of
 `isPullback_fourierMukaiQuad_right`. -/
 def fourierMukaiConvolutionAssocRight₁ [Flat f]
     {c : DerivedCategory (pullback f g).Modules}
@@ -557,7 +541,7 @@ def fourierMukaiConvolutionAssocRight₁ [Flat f]
     (@asIso _ _ _ _ _ (isIso_fourierMukaiConvolutionAssocRight_baseChange (f := f) hc' hc''))).app
       ((dpull (fourierMukaiPr12 f g k)).obj c))
 
-/-- Step 2 of the right half: the commutativity constraint, moving the direct image into the left
+/-- Step 2 of the right side: the commutativity constraint, moving the direct image into the left
 slot. -/
 def fourierMukaiConvolutionAssocRight₂ (c : DerivedCategory (pullback f g).Modules)
     (c' : DerivedCategory (pullback g h).Modules) (c'' : DerivedCategory (pullback h k).Modules) :
@@ -578,7 +562,7 @@ def fourierMukaiConvolutionAssocRight₂ (c : DerivedCategory (pullback f g).Mod
           (fourierMukaiConvolutionTensor g h k c' c'')))).app
       ((dpull (fourierMukaiPr12 f g k)).obj c))
 
-/-- Step 3 of the right half: the projection formula for `pr^{1234}_{124}`. -/
+/-- Step 3 of the right side: the projection formula for `pr^{1234}_{124}`. -/
 def fourierMukaiConvolutionAssocRight₃ [Flat f]
     {c : DerivedCategory (pullback f g).Modules} (hc : IsQCohAll c)
     {c' : DerivedCategory (pullback g h).Modules} (hc' : IsQCohAll c')
@@ -599,7 +583,7 @@ def fourierMukaiConvolutionAssocRight₃ [Flat f]
   (dpush (fourierMukaiPr13 f g k)).mapIso
     (@asIso _ _ _ _ _ (isIso_fourierMukaiConvolutionAssocRight_projection hc hc' hc''))
 
-/-- Step 4 of the right half: the commutativity constraint once more. -/
+/-- Step 4 of the right side: the commutativity constraint once more. -/
 def fourierMukaiConvolutionAssocRight₄ (c : DerivedCategory (pullback f g).Modules)
     (c' : DerivedCategory (pullback g h).Modules) (c'' : DerivedCategory (pullback h k).Modules) :
     (dpush (fourierMukaiPr13 f g k)).obj ((dpush (fourierMukaiQuadToXYW f g h k)).obj
@@ -622,7 +606,7 @@ def fourierMukaiConvolutionAssocRight₄ (c : DerivedCategory (pullback f g).Mod
       ((dpull (fourierMukaiQuadToYZW f g h k)).obj
         (fourierMukaiConvolutionTensor g h k c' c''))))
 
-/-- Step 5 of the right half: the monoidality and the composition isomorphisms of derived
+/-- Step 5 of the right side: the monoidality and the composition isomorphisms of derived
 pullback. -/
 def fourierMukaiConvolutionAssocRight₅ (c : DerivedCategory (pullback f g).Modules)
     (c' : DerivedCategory (pullback g h).Modules) (c'' : DerivedCategory (pullback h k).Modules) :
@@ -664,7 +648,7 @@ def fourierMukaiConvolutionAssocRight₅ (c : DerivedCategory (pullback f g).Mod
       (fourierMukaiQuadToXYZ f g h k) (fourierMukaiPr12 f g h)
       (fourierMukaiQuadToXYW_pr12 f g h k)).app c)).app _))
 
-/-- Step 6 of the right half: associativity of the derived tensor product. -/
+/-- Step 6 of the right side: associativity of the derived tensor product. -/
 def fourierMukaiConvolutionAssocRight₆ (c : DerivedCategory (pullback f g).Modules)
     (c' : DerivedCategory (pullback g h).Modules) (c'' : DerivedCategory (pullback h k).Modules) :
     (dpush (fourierMukaiPr13 f g k)).obj ((dpush (fourierMukaiQuadToXYW f g h k)).obj
@@ -691,7 +675,7 @@ def fourierMukaiConvolutionAssocRight₆ (c : DerivedCategory (pullback f g).Mod
       ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
         ((dpull (fourierMukaiPr12 f g h)).obj c))).symm)
 
-/-- Step 7 of the right half: the composition isomorphism of derived direct image. -/
+/-- Step 7 of the right side: the composition isomorphism of derived direct image. -/
 def fourierMukaiConvolutionAssocRight₇ (c : DerivedCategory (pullback f g).Modules)
     (c' : DerivedCategory (pullback g h).Modules) (c'' : DerivedCategory (pullback h k).Modules) :
     (dpush (fourierMukaiPr13 f g k)).obj ((dpush (fourierMukaiQuadToXYW f g h k)).obj
@@ -712,11 +696,11 @@ def fourierMukaiConvolutionAssocRight₇ (c : DerivedCategory (pullback f g).Mod
     (fourierMukaiQuadToXZW f g h k) (fourierMukaiPr13 f h k)
     (fourierMukaiQuadToXYW_pr13 f g h k)).app _
 
-/-- **The right half of the chain**: the isomorphism
+/-- **The right side of the associativity**: the isomorphism
 `(c'' ∘ c') ∘ c ≅ R pr^{134}_{14,*} R pr^{1234}_{134,*}((pr_{12}^*c ⊗ pr_{23}^*c') ⊗ pr_{34}^*c'')`
-given by [Stacks, Tag 08IB] along the square of `isPullback_fourierMukaiQuad_right`, the projection
-formula for `pr^{1234}_{124}` between two commutativity constraints, the monoidality and the
-composition isomorphisms of derived pullback, associativity of `⊗^𝐋`, and the composition
+given by derived base change along the square of `isPullback_fourierMukaiQuad_right`, the
+projection formula for `pr^{1234}_{124}` between two commutativity constraints, the monoidality and
+the composition isomorphisms of derived pullback, associativity of `⊗^𝐋`, and the composition
 isomorphism of derived direct image. -/
 def fourierMukaiConvolutionAssocRight [Flat f]
     {c : DerivedCategory (pullback f g).Modules} (hc : IsQCohAll c)
@@ -743,10 +727,8 @@ cohomology sheaves,
 
 `c'' ∘ (c' ∘ c) ≅ (c'' ∘ c') ∘ c`
 
-where `∘` is the convolution `AlgebraicGeometry.fourierMukaiConvolution` of [Stacks, Tag 0FYS].
-This is the associativity verified in Section 0G0F of the source, by the source's chain: both
-sides are identified with
-`R pr^{1234}_{14,*}((pr_{12}^*c ⊗^𝐋 pr_{23}^*c') ⊗^𝐋 pr_{34}^*c'')`. -/
+where `∘` is the convolution `AlgebraicGeometry.fourierMukaiConvolution` ([Stacks, Tag 0G0F]). Both
+sides are identified with `R pr^{1234}_{14,*}((pr_{12}^*c ⊗^𝐋 pr_{23}^*c') ⊗^𝐋 pr_{34}^*c'')`. -/
 def fourierMukaiConvolutionAssocIso [Flat f] [Flat k]
     {c : DerivedCategory (pullback f g).Modules} (hc : IsQCohAll c)
     {c' : DerivedCategory (pullback g h).Modules} (hc' : IsQCohAll c')

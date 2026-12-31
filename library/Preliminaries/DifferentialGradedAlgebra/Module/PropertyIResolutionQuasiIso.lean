@@ -17,12 +17,12 @@ public import Preliminaries.Tags.StacksAttribute
 # The resolution with property (I) is a quasi-isomorphism
 
 Let `(A, d)` be a differential graded algebra and `M` a right differential graded `A`-module. The
-injections of Tag 09KT give a tower `I₀ → I₁ → ⋯` and a homomorphism from `M` to its totalization
-`I`. It is a quasi-isomorphism.
+injections of `DifferentialGradedModule.exists_dual_injection` give a tower `I₀ → I₁ → ⋯` and a
+homomorphism from `M` to its totalization `I`. It is a quasi-isomorphism.
 
 The complex underlying `I` is the product total complex of the double complex `K^{p,q} = Iₚ^q`. By
-Tag 09J0 it is enough that `0 → M^• → I₀^• → I₁^• → ⋯` and the sequences of the cokernels of the
-differentials are exact.
+`HomologicalComplex₂.quasiIso_toProductTotal` it is enough that `0 → M^• → I₀^• → I₁^• → ⋯` and the
+sequences of the cokernels of the differentials are exact.
 
 ## Main definitions
 

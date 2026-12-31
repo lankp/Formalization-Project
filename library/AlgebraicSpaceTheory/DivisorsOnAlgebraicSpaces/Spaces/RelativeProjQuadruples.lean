@@ -16,11 +16,11 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.Union
 /-!
 # Quadruples over the scheme points of an algebraic space
 
-Let `𝒜` be a graded algebra on an algebraic space `X`.  For a scheme `T`, the set `F(T)` of Stacks
-084A consists of the quadruples `(d, f, ℒ, ψ)`: an integer `d ≥ 1`, a point `f : T ⟶ X`, an
-invertible module `ℒ` on `T` and a homomorphism of graded algebras `ψ` from `f^*𝒜^{(d)}` to the
-tensor powers of `ℒ` that is surjective in degree one.  The quadruples are taken up to the
-equivalence of Stacks 01NW.
+Let `𝒜` be a graded algebra on an algebraic space `X`.  For a scheme `T`, the set `F(T)` consists of
+the quadruples `(d, f, ℒ, ψ)`: an integer `d ≥ 1`, a point `f : T ⟶ X`, an invertible module `ℒ` on
+`T` and a homomorphism of graded algebras `ψ` from `f^*𝒜^{(d)}` to the tensor powers of `ℒ` that is
+surjective in degree one (Stacks 084A).  Two quadruples over the same point are identified as in the
+functor of points of the relative Proj of a scheme (Stacks 01NW).
 
 ## Main definitions
 

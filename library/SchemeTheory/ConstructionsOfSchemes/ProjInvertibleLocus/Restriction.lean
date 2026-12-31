@@ -31,9 +31,8 @@ on one side if and only if it is on the other.
 
 * `DCAG.AlgebraicGeometry.ProjInvertibleLocus.isInvertible_pullback_of_iso_unit`: A module trivial
   on the restricted site has invertible restriction to the open subscheme.
-* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.isIso_restrictFunctor_map_of_isIso_over` and
-  `DCAG.AlgebraicGeometry.ProjInvertibleLocus.isIso_pullback_map_of_isIso_over`: a morphism whose
-  restriction to the restricted site is an isomorphism restricts to an isomorphism on the open
+* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.isIso_restrictFunctor_map_of_isIso_over`: a morphism
+  whose restriction to the restricted site is an isomorphism restricts to an isomorphism on the open
   subscheme.
 
 ## References

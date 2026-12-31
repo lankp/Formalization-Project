@@ -20,11 +20,11 @@ public import SchemeTheory.ConstructionsOfSchemes.ProjEulerSequence.TwistStalkMo
 # The tautological surjection on a projective bundle
 
 Let `π : 𝐏(E) ⟶ S` be the projective bundle of an `𝒪_S`-module `E`, with twists given by a
-`DCAG.AlgebraicGeometry.RelativeProjTwists.TwistData`. The degree-one generator
-`E ≅ Sym¹(E)` followed by the canonical map `Sym¹(E) ⟶ π_* 𝒪_{𝐏(E)}(1)` of Tag 01NR is, by
-adjunction, a morphism `π^* E ⟶ 𝒪_{𝐏(E)}(1)`. It is an epimorphism: at a point of `𝐏(E)` over an
-affine open of `S`, the twist `𝒪(1)` is generated at that point by the image of a degree-one
-section of `Sym(E)` which does not vanish there.
+`DCAG.AlgebraicGeometry.RelativeProjTwists.TwistData`. The degree-one generator `E ≅ Sym¹(E)`
+followed by the canonical map `Sym¹(E) ⟶ π_* 𝒪_{𝐏(E)}(1)` ([Stacks, Tag 01NR]) is, by adjunction, a
+morphism `π^* E ⟶ 𝒪_{𝐏(E)}(1)`. It is an epimorphism: at a point of `𝐏(E)` over an affine open of
+`S`, the twist `𝒪(1)` is generated at that point by the image of a degree-one section of `Sym(E)`
+which does not vanish there.
 
 ## Main definitions
 
@@ -217,7 +217,7 @@ variable {S : Scheme.{u}} (E : S.Modules) [E.IsQuasicoherent]
   (D : TwistData (DCAG.SymGraded.schemeSheafGradedAlgebra E hqc))
 
 /-- **The tautological map `π^* E ⟶ 𝒪_{𝐏(E)}(1)`**: the adjoint transpose of the degree-one
-generator `E ≅ Sym¹(E)` followed by the canonical map `Sym¹(E) ⟶ π_* 𝒪(1)` of Tag 01NR. -/
+generator `E ≅ Sym¹(E)` followed by the canonical map `Sym¹(E) ⟶ π_* 𝒪(1)`. -/
 public def tautologicalMap :
     (Scheme.Modules.pullback
       (relativeProj (DCAG.SymGraded.schemeSheafGradedAlgebra E hqc)).toBase).obj E ⟶

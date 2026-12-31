@@ -72,7 +72,7 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) {r : �
   (L : Fin r → X.Modules)
   [∀ i, DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
 
-/-- The inductive step of [Stacks, Tag 0BEM] on a scheme without embedded points, for a coherent
+/-- The inductive step `IsTwistDifferenceStep` on a scheme without embedded points, for a coherent
 sheaf of full support without embedded associated points. -/
 theorem isTwistDifferenceStep_of_supp_eq_univ_of_hasNoEmbeddedAssociatedPoints [IsProper f]
     (hX : HasNoEmbeddedPoints X) :
@@ -92,7 +92,7 @@ theorem isTwistDifferenceStep_of_supp_eq_univ_of_hasNoEmbeddedAssociatedPoints [
   · exact hsupp ▸ Set.subset_univ _
   · exact isNowhereDense_preimage_val_of_eq_univ hsupp ndS
 
-/-- The inductive step of [Stacks, Tag 0BEM] on a scheme without embedded points, for a coherent
+/-- The inductive step `IsTwistDifferenceStep` on a scheme without embedded points, for a coherent
 sheaf of full support. -/
 theorem isTwistDifferenceStep_of_supp_eq_univ [IsProper f]
     (hX : HasNoEmbeddedPoints X) :
@@ -165,7 +165,7 @@ private theorem isTwistDifferenceStep_of_iso_pushforward [IsProper f] {Z : Schem
       (@twistedSheaf_isCoherent _ r G₂ _ _ c₂ n)]
   exact hid n
 
-/-- The inductive step of [Stacks, Tag 0BEM] for a coherent sheaf without embedded associated
+/-- The inductive step `IsTwistDifferenceStep` for a coherent sheaf without embedded associated
 points, on a scheme proper over a field. -/
 theorem isTwistDifferenceStep_hasNoEmbeddedAssociatedPoints [IsProper f] :
     IsTwistDifferenceStep k f L HasNoEmbeddedAssociatedPoints := by

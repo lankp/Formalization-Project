@@ -10,59 +10,56 @@ public import Preliminaries.Categories.Adjunction.Mates
 public import TriangulatedCategories.Mates.Calculus
 
 /-!
-# Base-change morphisms as mates (GL26 §7.2)
+# Base-change morphisms as mates
 
-E. Guisado Villalgordo and P. Lank, *Relative Fourier--Mukai theory for algebraic spaces* (GL26),
-§7.2, in abstract form.
+For a commutative square of spaces, the base change morphisms `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*`,
+`ξ_□ : Rq'_*(p')^× ⟶ p^× Rq_*` and `β_□ : L(q')^* p^× ⟶ (p')^× Lq^*` are built from the
+pseudofunctoriality isomorphisms of `L(-)^*` and `R(-)_*` by taking mates and conjugates
+([GL26, §7.2]).  Here this is done for any pair of adjoint pseudofunctors.
 
 ## Main definitions
 The definitions are in `TriangulatedCategories/Defs.lean`, the vocabulary of the statements:
 `PullPushData S`, a category of spaces `S`, a category `obj X` for every space, a contravariant
 pseudofunctor `pull` (`L(-)^*`) and a covariant pseudofunctor `push` (`R(-)_*`) given by values,
 composition and unit isomorphisms with the pseudofunctor axioms, adjunctions `Lf^* ⊣ Rf_*`, and
-the conjugacy of the structure isomorphisms of `pull` and `push` (Lipman (3.6.2); in GL26 this is
-Lemma 2.13, `lem:spacey_Lipman_Hashimoto`).  A commutative square of GL26 (diagram
-`diag:abstract_base_change`: `p : X ⟶ Z`, `q : Z' ⟶ Z`, `p' : X' ⟶ Z'`, `q' : X' ⟶ X`,
-`p ∘ q' = q ∘ p'`) is Mathlib's `CommSq p' q' q p`, i.e. `p' ≫ q = q' ≫ p`.  For such a square
-`lam` and `rho` (`λ_□`, `ρ_□`), `theta` (`θ_□`, Lemma-Definition 7.13 (2)), `xi` (`ξ_□`,
-Definition 7.14) and `beta` (`β_□`, Lemma-Definition 7.15 (1)) are there too; this file defines
-`thetaLeftMate`, `betaLeftMate` and `pushComp'`.
+the conjugacy of the structure isomorphisms of `pull` and `push` ([Lipman, (3.6.2)],
+[GL26, Lemma 2.13]).  A commutative square `□` with `p : X ⟶ Z`, `q : Z' ⟶ Z`, `p' : X' ⟶ Z'`,
+`q' : X' ⟶ X` is Mathlib's `CommSq p' q' q p`, i.e. `p' ≫ q = q' ≫ p`.  For such a square
+the isomorphisms `lam` (`λ_□ : L(p')^* Lq^* ≅ L(q')^* Lp^*`) and `rho`
+(`ρ_□ : Rp_* Rq'_* ≅ Rq_* Rp'_*`) and the morphisms `theta` (`θ_□`), `xi` (`ξ_□`) and `beta` (`β_□`)
+are there too; this file defines `thetaLeftMate`, `betaLeftMate` and `pushComp'`.
 
 ## Main results
-* **Lemma 7.12** (`lem:pseudofunctoriality_isos_are_conjugate`): `conjugateEquiv_lam`, the
-isomorphisms
-  `λ_□` (`lam`) and `ρ_□` (`rho`) are conjugate.
-* **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`): `theta` (right mate of `λ_□`),
-  `thetaLeftMate` (left mate of `ρ_□`), and `thetaLeftMate_eq_theta`: they agree.
-* **Definition 7.14** (`def:lower_star_upper_cross_bc`): `xi`, the right conjugate of `θ_□` for
-  given right adjoints `Rp_* ⊣ p^×`, `Rp'_* ⊣ (p')^×`; `instIsIsoXi`, `isIso_theta_of_isIso_xi`.
-* **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`): `beta` (right mate of `θ_□⁻¹`),
-  `betaLeftMate` (left mate of `ξ_□⁻¹`), and `betaLeftMate_eq_beta`: they agree.
-* **Lemma 7.17** (`lem:base_change_mates_pasting`): `theta_vert_comp` (item (1), the `^*`-`_*`
-  maps, by description (1) of 7.13 and the associativity of `push`) and `xi_vert_comp` (item (2),
-  the `_*`-`^×` maps): compatibility with horizontal pasting.
-* Lemma 7.11(1), inverse formula: `DCAG.CategoricalPreliminaries.conjugateEquiv_inv_eq_inv`
-  (`library/TriangulatedCategories/Mates/Calculus.lean`).
+* `conjugateEquiv_lam`: the isomorphisms `λ_□` (`lam`) and `ρ_□` (`rho`) are conjugate
+  ([GL26, Lemma 7.12]).
+* `thetaLeftMate_eq_theta`: `θ_□` (`theta`), the right mate of `λ_□`, is also the left mate of `ρ_□`
+  (`thetaLeftMate`) ([GL26, Lemma-Definition 7.13]).
+* `instIsIsoXi`, `isIso_theta_of_isIso_xi`: `ξ_□` (`xi`), the right conjugate of `θ_□` for given
+  right adjoints `Rp_* ⊣ p^×`, `Rp'_* ⊣ (p')^×` ([GL26, Definition 7.14]), is an isomorphism if and
+  only if `θ_□` is.
+* `betaLeftMate_eq_beta`: `β_□` (`beta`), the right mate of `θ_□⁻¹`, is also the left mate of
+  `ξ_□⁻¹` (`betaLeftMate`) ([GL26, Lemma-Definition 7.15]).
+* `theta_vert_comp`, `xi_vert_comp`: `θ_□` and `ξ_□` are compatible with the horizontal pasting of
+  squares ([GL26, Lemma 7.17]).
 
 Non-vacuity: `constPullPushData S C` (every space ↦ a fixed category `C`, `pull = push = 𝟭`,
 identity adjunctions) satisfies all axioms, for an arbitrary `S`, and has invertible `θ_□` for every
 square (`instConstPullPushDataIsIsoTheta`); `Adjunction.id` supplies the right adjoints `f^×`.
 
 ## Implementation notes
-* Abstract setting: the derived categories, the functors and Lemma 2.13 are replaced by the data
-  and the axiom `conj_comp` of `PullPushData`; the results are the categorical content of §7.2.
-  Mathlib's `Pseudofunctor (LocallyDiscrete S) Cat` is not used (see `PullPushData`).
-* The right adjoints `f^×` exist only for some `f` in [GL26] (proper ones); here they are arguments
-  of `xi`, `beta` and `xi_vert_comp` rather than part of `PullPushData`.
-* Mathlib composes functors diagrammatically and writes the associators of `Cat` explicitly: GL26's
-  `L(p')^*Lq^*` is `pull q ⋙ pull p'`, etc.  "Under the canonical pseudofunctorial identifications"
-  in 7.17 is made explicit by whiskering with `pullComp`/`pushComp`.
-* Lemma 7.8 (`lem:mates_double_cat_iso`, `library/TriangulatedCategories/Mates/Double.lean`)
-  is stated for a strict 2-category with objects in one universe; for the functors of a
-  `PullPushData`, between categories in arbitrary universes, its content (the right mate of a
-  pasting is the pasting of the right mates) is Mathlib's `mateEquiv_hcomp`, `mateEquiv_vcomp`,
-  `conjugateEquiv_mateEquiv_vcomp` and `mateEquiv_conjugateEquiv_vcomp`, which the proofs of
-  Lemma 7.17 use.
+* Mathlib's `Pseudofunctor (LocallyDiscrete S) Cat` is not used (see `PullPushData`).
+* The right adjoints `f^×` are arguments of `xi`, `beta` and `xi_vert_comp`, not part of
+  `PullPushData`; with a pseudofunctor `^×` of right adjoints the data is an `AdjointTriple`
+  (`library/TriangulatedCategories/Mates/AdjointTriple.lean`).
+* Mathlib composes functors diagrammatically and writes the associators of `Cat` explicitly:
+  `L(p')^*Lq^*` is `pull q ⋙ pull p'`, etc.  In the statements on pasting the identifications
+  `L(f ≫ g)^* ≅ Lf^*Lg^*` and `R(f ≫ g)_* ≅ Rg_*Rf_*` are written out, by whiskering with
+  `pullComp`/`pushComp`.
+* The right mate of a pasting is the pasting of the right mates.  For the functors of a
+  `PullPushData`, between categories in arbitrary universes, this is Mathlib's `mateEquiv_hcomp`,
+  `mateEquiv_vcomp`, `conjugateEquiv_mateEquiv_vcomp` and `mateEquiv_conjugateEquiv_vcomp`, which
+  the proofs on pasting use; for a strict 2-category it is an isomorphism of double categories
+  ([GL26, Lemma 7.8], `library/TriangulatedCategories/Mates/Double.lean`).
 
 ## References
 
@@ -182,7 +179,7 @@ private lemma map_unit_comp_app_comp_map_counit (ξl : N' ⟶ R₂ ⋙ K') (ξr 
 
 /-- The conjugate of the pasting of `α : M ⟶ L₁ ⋙ K` and `β : K ⋙ L₂ ⟶ N` along `K` is the
 pasting of their conjugates along the right adjoint `K'` of `K`.  The right mate of the pasting is
-the pasting of the right mates (`mateEquiv_hcomp`, Lemma 7.8), in which the unit and the counit
+the pasting of the right mates (`mateEquiv_hcomp`), in which the unit and the counit
 of `K ⊣ K'` occur; they cancel by the triangle identity (`map_unit_comp_app_comp_map_counit`). -/
 theorem conjugateEquiv_whiskerRight_comp_whiskerLeft (α : M ⟶ L₁ ⋙ K) (β : K ⋙ L₂ ⟶ N) :
     conjugateEquiv (a₁.comp n) (m.comp a₂)
@@ -219,8 +216,8 @@ lemma conj_eqToHom {X Y : S} {k₁ k₂ : X ⟶ Y} (e : k₁ = k₂) :
     conjugateEquiv (P.adj k₂) (P.adj k₁) (eqToHom (by rw [e])) = eqToHom (by rw [e]) :=
   Adjunction.conjugateEquiv_eqToHom P.adj e
 
-/-- The conjugacy of the composition isomorphisms in inverse form (Lemma 7.11(1) applied to
-`conj_comp`): `(pullComp f g)⁻¹` is conjugate to `pushComp f g`. -/
+/-- The conjugacy `conj_comp` of the composition isomorphisms in inverse form: `(pullComp f g)⁻¹` is
+conjugate to `pushComp f g`. -/
 lemma conj_comp_inv {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
     conjugateEquiv (P.adj (f ≫ g)) ((P.adj g).comp (P.adj f)) (P.pullComp f g).inv =
       (P.pushComp f g).hom :=
@@ -232,9 +229,9 @@ variable {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z)
 
 /-- **Remark 7.23 (1)** (`rem:abstract_nonsense_for_base_change1`), the sentence on (iii): for an
 adjoint pair `(^*, _*)`, isomorphisms `α : (f ≫ g)^* ≅ f^* g^*` and `β : (f ≫ g)_* ≅ g_* f_*` are
-conjugate if and only if the units are compatible ([Lipman, (3.6.2)], condition (3) of Lemma 7.4)
-if and only if the counits are ([Lipman, (3.6.2)ᵒᵖ], condition (2) of Lemma 7.4).  This is
-Lemma 7.4 (`DCAG.CategoricalPreliminaries.mate_eq_tfae`) for the composite adjunction
+conjugate if and only if the units are compatible (the unit square commutes, [Lipman, (3.6.2)])
+if and only if the counits are (the counit square commutes, [Lipman, (3.6.2)ᵒᵖ]).  This is the
+criterion for mates `DCAG.CategoricalPreliminaries.mate_eq_tfae` for the composite adjunction
 `f^* g^* ⊣ g_* f_*` and `(f ≫ g)^* ⊣ (f ≫ g)_*`, with the identity functors on both sides of the
 square.
 
@@ -272,16 +269,19 @@ theorem tfae_conj (α : P.pull (f ≫ g) ≅ P.pull g ⋙ P.pull f)
   tfae_have 1 ↔ 3 := key.trans (h.out 1 2)
   tfae_finish
 
-/-- Remark 7.23 (1), the compatibility of the units of an adjoint pair ([Lipman, (3.6.2)]):
-the conjugacy `conj_comp` in the form of Lemma 7.4 (3). -/
+/-- The compatibility of the units of an adjoint pair ([GL26, Remark 7.23 (1)], [Lipman, (3.6.2)]):
+the unit square of `(f ≫ g)^* ≅ f^* g^*` and `(f ≫ g)_* ≅ g_* f_*` commutes, that is, the unit of
+`(f ≫ g)^* ⊣ (f ≫ g)_*` is the composite of those of `g^* ⊣ g_*` and `f^* ⊣ f_*`, up to these two
+isomorphisms. -/
 theorem unitSquare_pullComp :
     DCAG.CategoricalPreliminaries.UnitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
       ((leftUnitor _).hom ≫ (P.pullComp f g).hom ≫ (rightUnitor _).inv)
       ((rightUnitor _).hom ≫ (P.pushComp f g).inv ≫ (leftUnitor _).inv) :=
   ((P.tfae_conj f g (P.pullComp f g) (P.pushComp f g)).out 1 2).1 (P.conj_comp f g)
 
-/-- Remark 7.23 (1), the compatibility of the counits of an adjoint pair
-([Lipman, (3.6.2)ᵒᵖ]): the conjugacy `conj_comp` in the form of Lemma 7.4 (2). -/
+/-- The compatibility of the counits of an adjoint pair ([GL26, Remark 7.23 (1)],
+[Lipman, (3.6.2)ᵒᵖ]): the counit square of `(f ≫ g)^* ≅ f^* g^*` and `(f ≫ g)_* ≅ g_* f_*`
+commutes. -/
 theorem counitSquare_pullComp :
     DCAG.CategoricalPreliminaries.CounitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
       ((leftUnitor _).hom ≫ (P.pullComp f g).hom ≫ (rightUnitor _).inv)
@@ -306,8 +306,8 @@ theorem rho_hom (sq : CommSq p' q' q p) :
 
 /-- **Lemma 7.12** (`lem:pseudofunctoriality_isos_are_conjugate`).  `λ_□` and `ρ_□` are conjugate
 with respect to the composite adjunctions `L(q')^*Lp^* ⊣ Rp_*Rq'_*` and `L(p')^*Lq^* ⊣ Rq_*Rp'_*`.
-
-The proof uses Lemma 7.11(1), Lemma 7.9 and Mathlib's `conjugateEquiv_comp`. -/
+Both are composites of the structure isomorphisms of `L(-)^*` and of `R(-)_*`, which are conjugate,
+and conjugation reverses composition. -/
 @[paper GL26 "lem:pseudofunctoriality_isos_are_conjugate" "abstract setting"]
 theorem conjugateEquiv_lam (sq : CommSq p' q' q p) :
     conjugateEquiv ((P.adj p).comp (P.adj q')) ((P.adj q).comp (P.adj p')) (P.lam sq).hom =
@@ -325,8 +325,9 @@ theorem theta_eq_mateEquiv (sq : CommSq p' q' q p) :
 def thetaLeftMate (sq : CommSq p' q' q p) : P.push p ⋙ P.pull q ⟶ P.pull q' ⋙ P.push p' :=
   (mateEquiv (P.adj q') (P.adj q)).symm (P.rho sq).hom
 
-/-- **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`): the two descriptions of `θ_□` agree.
-The proof uses Lemma 7.12, Lemma 7.6 and Mathlib's `iterated_mateEquiv_conjugateEquiv`. -/
+/-- **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`): the two descriptions of `θ_□` agree,
+the left mate of `ρ_□` and the right mate of `λ_□`.  Taking mates twice is taking conjugates
+(Mathlib's `iterated_mateEquiv_conjugateEquiv`), and `λ_□` and `ρ_□` are conjugate. -/
 @[paper GL26 "def:upper_star_lower_star_bc" "abstract setting"]
 theorem thetaLeftMate_eq_theta (sq : CommSq p' q' q p) : P.thetaLeftMate sq = P.theta sq := by
   have h := iterated_mateEquiv_conjugateEquiv (P.adj p) (P.adj p') (P.adj q) (P.adj q')
@@ -335,12 +336,12 @@ theorem thetaLeftMate_eq_theta (sq : CommSq p' q' q p) : P.thetaLeftMate sq = P.
   rw [thetaLeftMate, theta_eq_mateEquiv, ← h]
   exact (mateEquiv (P.adj q') (P.adj q)).symm_apply_apply _
 
-/-- `θ_□` is the left mate of `ρ_□` (Lemma-Definition 7.13, description (1)). -/
+/-- `θ_□` is the left mate of `ρ_□`, with respect to `L(q')^* ⊣ Rq'_*` and `Lq^* ⊣ Rq_*`. -/
 theorem theta_eq_mateEquiv_symm (sq : CommSq p' q' q p) :
     P.theta sq = (mateEquiv (P.adj q') (P.adj q)).symm (P.rho sq).hom :=
   (P.thetaLeftMate_eq_theta sq).symm
 
-/-- The right mate of `θ_□` is `ρ_□` (Lemma-Definition 7.13, description (1)). -/
+/-- The right mate of `θ_□`, with respect to `L(q')^* ⊣ Rq'_*` and `Lq^* ⊣ Rq_*`, is `ρ_□`. -/
 theorem mateEquiv_theta (sq : CommSq p' q' q p) :
     mateEquiv (P.adj q') (P.adj q) (P.theta sq) = (P.rho sq).hom := by
   rw [theta_eq_mateEquiv_symm, Equiv.apply_symm_apply]
@@ -361,13 +362,13 @@ theorem xi_eq_conjugateEquiv (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp)
 theorem beta_eq_mateEquiv (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp')
     [IsIso (P.theta sq)] : P.beta sq cp cp' = mateEquiv cp cp' (inv (P.theta sq)) := rfl
 
-/-- `ξ_□` is invertible when `θ_□` is (Lemma 7.11(1)). -/
+/-- `ξ_□` is invertible when `θ_□` is, as its conjugate. -/
 instance instIsIsoXi (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp')
     [IsIso (P.theta sq)] : IsIso (P.xi sq cp cp') := by
   rw [xi_eq_conjugateEquiv]; infer_instance
 
-/-- `θ_□` is invertible when `ξ_□` is (Lemma 7.11(1)); with `instIsIsoXi`, the "equivalently" of
-Lemma-Definition 7.15. -/
+/-- `θ_□` is invertible when its conjugate `ξ_□` is; with `instIsIsoXi`, each is invertible if and
+only if the other is. -/
 lemma isIso_theta_of_isIso_xi (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp)
     (cp' : P.push p' ⊣ Cp') [IsIso (P.xi sq cp cp')] : IsIso (P.theta sq) := by
   have : IsIso (conjugateEquiv ((P.adj q').comp cp') (cp.comp (P.adj q)) (P.theta sq)) := by
@@ -375,7 +376,8 @@ lemma isIso_theta_of_isIso_xi (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp)
   exact conjugateEquiv_of_iso ((P.adj q').comp cp') (cp.comp (P.adj q)) _
 
 /-- `ξ_□` is the mate of `ρ_□` with respect to the right adjoints `Cp`, `Cp'` of the
-pushforwards (Lemma-Definition 7.13 (1) and Mathlib's `iterated_mateEquiv_conjugateEquiv`). -/
+pushforwards: `θ_□` is the left mate of `ρ_□`, and taking mates twice is taking conjugates
+(Mathlib's `iterated_mateEquiv_conjugateEquiv`). -/
 theorem xi_eq_mateEquiv_rho (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp)
     (cp' : P.push p' ⊣ Cp') : P.xi sq cp cp' = mateEquiv cp' cp (P.rho sq).hom := by
   rw [xi_eq_conjugateEquiv, ← iterated_mateEquiv_conjugateEquiv (P.adj q') (P.adj q) cp cp',
@@ -388,8 +390,9 @@ noncomputable def betaLeftMate (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp)
   (mateEquiv (P.adj q) (P.adj q')).symm (inv (P.xi sq cp cp'))
 
 /-- **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`): the two descriptions of `β_□`
-agree.
-The proof uses Lemma 7.11(1), Lemma 7.6 and Mathlib's `iterated_mateEquiv_conjugateEquiv`. -/
+agree, the left mate of `ξ_□⁻¹` and the right mate of `θ_□⁻¹`.  Taking mates twice is taking
+conjugates (Mathlib's `iterated_mateEquiv_conjugateEquiv`), and the conjugate of `θ_□⁻¹` is
+`ξ_□⁻¹`. -/
 @[paper GL26 "def:upper_star_upper_cross_bc" "abstract setting"]
 theorem betaLeftMate_eq_beta (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp')
     [IsIso (P.theta sq)] : P.betaLeftMate sq cp cp' = P.beta sq cp cp' := by
@@ -399,7 +402,7 @@ theorem betaLeftMate_eq_beta (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp'
   rw [← h]
   exact (mateEquiv (P.adj q) (P.adj q')).symm_apply_apply _
 
-/-- The right mate of `β_□` is `ξ_□⁻¹` (Lemma-Definition 7.15, description (2)). -/
+/-- The right mate of `β_□`, with respect to `Lq^* ⊣ Rq_*` and `L(q')^* ⊣ Rq'_*`, is `ξ_□⁻¹`. -/
 theorem mateEquiv_beta (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp')
     [IsIso (P.theta sq)] :
     mateEquiv (P.adj q) (P.adj q') (P.beta sq cp cp') = inv (P.xi sq cp cp') := by
@@ -490,7 +493,9 @@ being drawn transposed), the base change morphism of the rectangle is, under
 `L(h' ≫ h)^* ≅ L(h')^*Lh^*` and `L(g' ≫ g)^* ≅ L(g')^*Lg^*`, the composite
 `(θ_l Lg^*) ∘ (L(h')^* θ_r)`.
 
-The proof uses Lemma-Definition 7.13 (1), Lemma 7.8 and Mathlib's `mateEquiv_hcomp`. -/
+Each `θ` is the left mate of the isomorphism `ρ` of its square; `ρ` of the rectangle is the pasting
+of the two others, and the mate of a pasting is the pasting of the mates (Mathlib's
+`mateEquiv_hcomp`). -/
 @[paper GL26 "lem:upper_star_lower_star_pastes_horizontally" "abstract setting"]
 theorem theta_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f) :
     P.theta (sl.vert_comp sr) =
@@ -511,7 +516,7 @@ theorem theta_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f) :
     ext x
     simp [TwoSquare.whiskerRight, TwoSquare.whiskerLeft, TwoSquare.vComp]
   rw [hΘ, P.theta_eq_mateEquiv_symm (sl.vert_comp sr), Equiv.symm_apply_eq]
-  -- Lemma 7.8: the right mate of the pasting is the pasting of the right mates
+  -- the right mate of the pasting is the pasting of the right mates
   rw [conjugateEquiv_mateEquiv_vcomp _ ((P.adj g).comp (P.adj g')) _,
     mateEquiv_conjugateEquiv_vcomp _ ((P.adj h).comp (P.adj h')) _,
     mateEquiv_hcomp, hr, hl, P.conj_comp, P.conj_comp_inv]
@@ -525,7 +530,8 @@ With right adjoints `Rf_* ⊣ f^×`, `Rf'_* ⊣ (f')^×`, `Rf''_* ⊣ (f'')^×`,
 of the outer rectangle is, under `R(g' ≫ g)_* ≅ Rg_*Rg'_*` and `R(h' ≫ h)_* ≅ Rh_*Rh'_*`, the
 composite `(ξ_r Rh'_*) ∘ (Rg_* ξ_l)`.
 
-The proof uses Definition 7.14 and part (1). -/
+Each `ξ` is the conjugate of `θ` for its square, and `θ` is compatible with the pasting
+(`theta_vert_comp`). -/
 @[paper GL26 "lem:lower_star_upper_cross_pastes_horizontally" "abstract setting"]
 theorem xi_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
     {Cf : P.obj Y ⥤ P.obj X} {Cf' : P.obj Y' ⥤ P.obj X'} {Cf'' : P.obj Y'' ⥤ P.obj X''}
@@ -560,8 +566,8 @@ end PullPushData
 The constant data on an arbitrary category of spaces `S`: every space is sent to a fixed category
 `C`, `pull` and `push` are identities, all adjunctions are `Adjunction.id`, and all structure
 isomorphisms are unitors.  All axioms of `PullPushData` hold, every commutative square has an
-invertible `θ_□`, and `Rf_* = 𝟭 ⊣ 𝟭` supplies the right adjoints of 7.14/7.15, so every hypothesis
-of Lemmas 7.12, 7.13, 7.15 and 7.17 is satisfiable. -/
+invertible `θ_□`, and `Rf_* = 𝟭 ⊣ 𝟭` supplies the right adjoints `f^×`, so the hypotheses of all
+results of this file are satisfiable. -/
 
 section Example
 
@@ -589,7 +595,7 @@ def constPullPushData : PullPushData.{v, u, v₁, u₁} S where
   conj_id _ := by ext; simp
 
 /-- In the constant example, `θ_□` is invertible for every commutative square, so the
-hypothesis of Lemma-Definition 7.15 is satisfiable. -/
+hypothesis of `betaLeftMate_eq_beta` is satisfiable. -/
 instance instConstPullPushDataIsIsoTheta {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'}
     {q' : X' ⟶ X} (sq : CommSq p' q' q p) : IsIso ((constPullPushData S C).theta sq) := by
   have hu : IsIso (Adjunction.id (C := C)).unit := by
@@ -603,8 +609,8 @@ instance instConstPullPushDataIsIsoTheta {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' �
     ((constPullPushData S C).lam sq).hom
 
 /-- A commutative square in the constant example whose `θ_□` is invertible: all hypotheses of
-Lemma-Definition 7.15 (and, with `Adjunction.id` as `Rf_* ⊣ f^×`, of Definition 7.14 and
-Lemma 7.17(2)) hold simultaneously. -/
+`betaLeftMate_eq_beta` (and, with `Adjunction.id` as `Rf_* ⊣ f^×`, of `xi_vert_comp`) hold
+simultaneously. -/
 example (X : S) :
     IsIso ((constPullPushData S C).theta (CommSq.mk rfl : CommSq (𝟙 X) (𝟙 X) (𝟙 X) (𝟙 X))) :=
   inferInstance

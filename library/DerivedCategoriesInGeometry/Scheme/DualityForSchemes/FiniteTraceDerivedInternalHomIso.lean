@@ -21,91 +21,58 @@ public import SchemeTheory.MoreOnMorphisms.PseudoCoherentMorphism.Noetherian
 /-!
 # The right adjoint of pushforward along a finite morphism is `R ℰom(f₊ 𝒪_Y, -)`
 
-Let `f : Y ⟶ X` be a finite morphism of schemes with `X` locally Noetherian, let `a` be a right
-adjoint of `Rf_* : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_X)`, and let `K` be an object of `D_QCoh^+(𝒪_X)`.
-[Stacks, Tag 0AX3] is the commutativity of
+Let `f : Y ⟶ X` be a finite pseudo-coherent morphism of schemes, for example a finite morphism to a
+locally Noetherian scheme, let `a` be a right adjoint of `Rf_* : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_X)`, and let
+`K` be an object of `D_QCoh^+(𝒪_X)`. The transpose of the trace `Tr_{f, K} : Rf_* a(K) ⟶ K` is an
+isomorphism `Rf_* a(K) ≅ R ℰom_{𝒪_X}(f₊ 𝒪_Y, K)` ([Stacks, Tag 0AX2]), under which the trace is
+evaluation at `1` ([Stacks, Tag 0AX3]).
 
-```
-Rf_* a(K)                     --Tr_{f, K}-->   K
-    ‖                                          ‖
-R ℰom_{𝒪_X}(f₊ 𝒪_Y, K)            -->          K
-```
+## The proof
 
-in which the left edge is the identification of [Stacks, Tag 0AX2] and the lower arrow is
-induced by `𝒪_X ⟶ f₊ 𝒪_Y`.
-`library/DerivedCategoriesInGeometry/Scheme/DualityForSchemes/FiniteTraceDerivedInternalHom.lean`
-constructs the left edge as the transpose of the trace.  This file proves that it is an isomorphism,
-which is what lets it be drawn as an equality.
-
-## The proof of invertibility
-
-It is the source's proof of [Stacks, Tag 0AX2], by uniqueness of adjoints.  Write `Φ` for the
-equivalence `D_QCoh(𝒪_Y) ≌ D_QCoh(f₊ 𝒪_Y)` of [Stacks, Tag 0AVW] and `H = R ℰom(f₊ 𝒪_Y, -)`
-for the right adjoint of restriction of scalars `D(f₊ 𝒪_Y) ⥤ D(𝒪_X)` of [Stacks, Tag 0BV0].
-The comparison map is restriction of scalars applied to the transpose
-`AlgebraicGeometry.pushforwardTraceTranspose : Φ(a(K)) ⟶ H(K)` of the trace, so it suffices to
-show that this transpose is invertible.
+Write `Φ` for the equivalence `D_QCoh(𝒪_Y) ≌ D_QCoh(f₊ 𝒪_Y)` that is the derived direct image with
+its structure over `f₊ 𝒪_Y` ([Stacks, Tag 0AVW]), and `H = R ℰom(f₊ 𝒪_Y, -)` for the right adjoint
+of restriction of scalars `D(f₊ 𝒪_Y) ⥤ D(𝒪_X)` ([Stacks, Tag 0BV0]). It suffices that the transpose
+`AlgebraicGeometry.pushforwardTraceTranspose : Φ(a(K)) ⟶ H(K)` over `f₊ 𝒪_Y` is invertible.
 
 * For every `N` in `D_QCoh(𝒪_Y)`, composition with the transpose is a bijection
-  `Hom(Φ N, Φ a(K)) ⟶ Hom(Φ N, H(K))`: it is the composite of full faithfulness of `Φ`, the
-  adjunction `Rf_* ⊣ a`, the factorisation `Rf_* = (restriction of scalars) ∘ Φ` of
-  [Stacks, Tag 0AVW] and the adjunction of [Stacks, Tag 0BV0]
+  `Hom(Φ N, Φ a(K)) ⟶ Hom(Φ N, H(K))`: it is composed of the full faithfulness of `Φ`, the
+  adjunction `Rf_* ⊣ a`, the factorisation `Rf_* = (restriction of scalars) ∘ Φ` and the adjunction
+  between restriction of scalars and `H`
   (`AlgebraicGeometry.bijective_comp_pushforwardTraceTranspose`).
-* `H(K)` lies in `D_QCoh(f₊ 𝒪_Y)`.  This is the first assertion of [Stacks, Tag 0AX2]
-  (`AlgebraicGeometry.isQuasicoherent_homology_derivedHomSheaf`): after restriction of scalars
-  `H(K)` is `R ℰom_{𝒪_X}(f₊ 𝒪_Y, K)`, which has quasi-coherent cohomology by part (1) of
-  [Stacks, Tag 0A6H] because `f₊ 𝒪_Y` is pseudo-coherent ([Stacks, Tag 0AVX], with
-  [Stacks, Tag 0684] for a finite morphism into a locally Noetherian scheme), and
-  quasi-coherence descends along restriction of scalars for an affine morphism
-  ([Stacks, Tag 01SB]).
-* Every object of `D_QCoh(f₊ 𝒪_Y)` is some `Φ N`, `Φ` being an equivalence, so the transpose is
-  an isomorphism in `D_QCoh(f₊ 𝒪_Y)` by Yoneda
+* `H(K)` lies in `D_QCoh(f₊ 𝒪_Y)` (`AlgebraicGeometry.isQuasicoherent_homology_derivedHomSheaf`):
+  after restriction of scalars `H(K)` is `R ℰom_{𝒪_X}(f₊ 𝒪_Y, K)`, which has quasi-coherent
+  cohomology because `f₊ 𝒪_Y` is pseudo-coherent ([Stacks, Tag 0A6H], [Stacks, Tag 0AVX]), and
+  quasi-coherence descends along restriction of scalars for an affine morphism ([Stacks, Tag 01SB]).
+* Every object of `D_QCoh(f₊ 𝒪_Y)` is some `Φ N`, so the transpose is an isomorphism by Yoneda
   (`AlgebraicGeometry.isIso_pushforwardTraceTranspose`).
 
 ## The derived internal Hom out of `f₊ 𝒪_Y`
 
-Part (1) of [Stacks, Tag 0A6H] is stated for the derived internal Hom bifunctor
-`DCAG.SheafOfModules.derivedSheafHom`, while `R ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` is
-`AlgebraicGeometry.derivedInternalHomPushforward`, the right derived functor of the underived
-internal Hom `ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` of [Stacks, Tag 0BUZ].  The two agree on every object
-(`AlgebraicGeometry.derivedSheafHomObjIsoDerivedInternalHomPushforward`), computed on a
-K-injective complex `I`: the internal Hom complex out of `f₊ 𝒪_Y[0]` is, by
-[Stacks, Tag 0996] part (2) along the morphism of ring sheaves `𝒪_X ⟶ f₊ 𝒪_Y`, the restriction
-of scalars of the internal Hom complex over `f₊ 𝒪_Y` out of `f₊ 𝒪_Y[0]` into
-`SheafHom_{𝒪_X}(f₊ 𝒪_Y, I)`; the latter is K-injective, so that internal Hom complex computes
-the derived internal Hom out of the structure sheaf, which is the identity
-(`AlgebraicGeometry.RingedSite.derivedStructureSheafHomNatIso`); and
-`SheafHom_{𝒪_X}(f₊ 𝒪_Y, I)` computes `H(I)` by the K-injectivity of `I`.  The ringed site of
-the opens of `X` with structure sheaf `f₊ 𝒪_Y` is where [Stacks, Tag 0996] is stated; the
-restriction of scalars and the internal Hom there are those of the scheme by `rfl`.
+The derived internal Hom `DCAG.SheafOfModules.derivedSheafHom` out of `f₊ 𝒪_Y[0]` agrees with the
+right derived functor `AlgebraicGeometry.derivedInternalHomPushforward` of the internal Hom
+`ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` (`AlgebraicGeometry.derivedSheafHomObjIsoDerivedInternalHomPushforward`). For
+a K-injective complex `I`, the internal Hom complex out of `f₊ 𝒪_Y[0]` is the restriction of scalars
+of the internal Hom complex over `f₊ 𝒪_Y` from `f₊ 𝒪_Y[0]` to `ℰom_{𝒪_X}(f₊ 𝒪_Y, I)`
+([Stacks, Tag 0996], part (2)). The latter complex is K-injective, so this computes the derived
+internal Hom out of the structure sheaf, which is the identity
+(`AlgebraicGeometry.RingedSite.derivedStructureSheafHomNatIso`), of `H(I)`.
 
 ## Main results
 
 * `AlgebraicGeometry.isQuasicoherent_homology_derivedHomSheaf` — `R ℰom(f₊ 𝒪_Y, -)` carries
   `D_QCoh^+(𝒪_X)` into `D_QCoh(f₊ 𝒪_Y)`, for `f` finite and pseudo-coherent.
-* `AlgebraicGeometry.isIso_pushforwardTraceTranspose` — the
-  comparison map of [Stacks, Tag 0AX2] is invertible on `D_QCoh^+(𝒪_X)`, for `f` finite and
-  pseudo-coherent.
+* `AlgebraicGeometry.isIso_pushforwardTraceTranspose` — the transpose of the trace is invertible on
+  `D_QCoh^+(𝒪_X)`, for `f` finite and pseudo-coherent.
 
 ## Implementation notes
 
-*Generality.*  The source asks for a finite morphism of Noetherian schemes.  What the proof uses
-is that `f` is finite and that `f₊ 𝒪_Y` is pseudo-coherent, and the latter holds as soon as `X`
-is locally Noetherian; Noetherianity of `Y` is not used.  The statements are made at that
-generality.
+The statements hold for every right adjoint `a` of `Rf_*`, at the model
+`CategoryTheory.HasDerivedCategory.standard`.
 
-*The right adjoint.*  The square is drawn with `Rf_* a(K)` in it and the trace is the counit of
-`Rf_* ⊣ a`, so the statements are quantified over a right adjoint `a` of
-`Rf_* : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_X)` and over an adjunction exhibiting it, at the model
-`CategoryTheory.HasDerivedCategory.standard` which the constructions of
-`library/DerivedCategoriesInGeometry/Scheme/DualityForSchemes/FiniteTraceDerivedInternalHom.lean`
-pin.
-
-*Spellings.*  The category of `𝒪_X`-modules is spelled `SheafOfModules X.ringCatSheaf` on the
-scheme side and `SheafOfModules (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)` on the
-ringed-site side; the two are equal, but their preadditive structures are found along different
-paths, so the K-injective complex of the computation above is taken in the ringed-site
-spelling and the instances are passed by name where the two meet.
+The category of `𝒪_X`-modules is written `SheafOfModules X.ringCatSheaf` for the scheme and
+`SheafOfModules (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)` for the ringed site. The two are
+equal, but their preadditive structures are found along different paths, so the instances are passed
+by name where the two meet.
 
 ## References
 
@@ -115,7 +82,6 @@ spelling and the instances are passed by name where the two meet.
 * [Stacks Project, Tag 0BV0](https://stacks.math.columbia.edu/tag/0BV0)
 * [Stacks Project, Tag 0A6H](https://stacks.math.columbia.edu/tag/0A6H)
 * [Stacks Project, Tag 0AVX](https://stacks.math.columbia.edu/tag/0AVX)
-* [Stacks Project, Tag 0684](https://stacks.math.columbia.edu/tag/0684)
 * [Stacks Project, Tag 0996](https://stacks.math.columbia.edu/tag/0996)
 * [Stacks Project, Tag 01SB](https://stacks.math.columbia.edu/tag/01SB)
 -/
@@ -186,12 +152,14 @@ def derivedHomSheafObjIsoOfIsKInjective
         (ComplexShape.up ℤ)).app I) ≪≫
     (DerivedCategory.quotientCompQhIso _).app _
 
-/-- The structure map `𝒪_X ⟶ f₊ 𝒪_Y`, in the spelling of [Stacks, Tag 0996] part (2). -/
+/-- The structure map `𝒪_X ⟶ f₊ 𝒪_Y`, as a map of sheaves of rings on the ringed site of opens of
+`X`. -/
 abbrev coeffHomPushforward :=
   RingedSite.coeffHom (ringedSite X.sheaf) (pushforwardStructureSheafCommRing f)
     (pushforwardStructureSheafCommRingHom f)
 
-/-- Coextension of scalars along `𝒪_X ⟶ f₊ 𝒪_Y` is the internal-Hom functor of Tag 0BUZ. -/
+/-- Coextension of scalars along `𝒪_X ⟶ f₊ 𝒪_Y` is the internal Hom functor `ℰom_{𝒪_X}(f₊ 𝒪_Y, -)`
+with values in `f₊ 𝒪_Y`-modules ([Stacks, Tag 0BUZ]). -/
 def sheafCoextendScalarsIsoHomSheaf :
     DCAG.SheafOfModules.CoextendScalars.coextendScalars.{u} (coeffHomPushforward f) ≅
       RingedSpaceModuleAdjunction.homSheaf (coeffHomPushforward f) :=
@@ -215,11 +183,10 @@ theorem isKInjective_coeffCoextendComplex
     (DCAG.SheafOfModules.CoextendScalars.restrictScalarsCoextendScalarsAdjunction
       (coeffHomPushforward f)) I
 
-/-- **`R ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` is the derived internal Hom out of `f₊ 𝒪_Y[0]`**, at the class of
-a K-injective complex `I`: the derived internal Hom bifunctor of [Stacks, Tag 08DH] at
-`f₊ 𝒪_Y[0]` and the right derived functor `AlgebraicGeometry.derivedInternalHomPushforward` of
-the internal Hom of [Stacks, Tag 0BUZ] agree.  See the module documentation for the chain of
-identifications, whose central step is [Stacks, Tag 0996] part (2). -/
+/-- **`R ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` is the derived internal Hom out of `f₊ 𝒪_Y[0]`**, at the class of a
+K-injective complex `I`: the derived internal Hom bifunctor `DCAG.SheafOfModules.derivedSheafHom` at
+`f₊ 𝒪_Y[0]` and the right derived functor `AlgebraicGeometry.derivedInternalHomPushforward` of the
+internal Hom agree. The introduction of the file has the chain of identifications. -/
 def derivedSheafHomObjIsoDerivedInternalHomPushforward
     (I : CochainComplex
       (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X.sheaf).O)) ℤ)
@@ -269,15 +236,16 @@ theorem isPseudoCoherent_pushforwardStructureComplex [IsFinite f] (hf : PseudoCo
           (pushforwardStructureSheafCommRingHom f)) (ComplexShape.up ℤ) 0).app
         (SheafOfModules.unit _)).symm)
 
-/-- **The first assertion of [Stacks, Tag 0AX2], on cohomology sheaves.** Let `f : Y ⟶ X` be a
-finite pseudo-coherent morphism of schemes and `K` an object of `D_QCoh^+(𝒪_X)`.  Then the
-cohomology sheaves of `R ℰom(f₊ 𝒪_Y, K)` are quasi-coherent `f₊ 𝒪_Y`-modules.
+/-- **`R ℰom(f₊ 𝒪_Y, -)` preserves quasi-coherent cohomology** ([Stacks, Tag 0AX2]).  Let
+`f : Y ⟶ X` be a finite pseudo-coherent morphism of schemes and `K` an object of `D_QCoh^+(𝒪_X)`.
+Then the cohomology sheaves of `R ℰom(f₊ 𝒪_Y, K)` are quasi-coherent `f₊ 𝒪_Y`-modules.
 
-After restriction of scalars, `R ℰom(f₊ 𝒪_Y, K)` is `R ℰom_{𝒪_X}(f₊ 𝒪_Y, K)` by
-[Stacks, Tag 0BV1], which is the derived internal Hom out of the pseudo-coherent object
-`f₊ 𝒪_Y[0]` by `AlgebraicGeometry.derivedSheafHomObjIsoDerivedInternalHomPushforward`; its
-cohomology sheaves are quasi-coherent by part (1) of [Stacks, Tag 0A6H], and quasi-coherence
-descends along restriction of scalars for an affine morphism by [Stacks, Tag 01SB]. -/
+After restriction of scalars, `R ℰom(f₊ 𝒪_Y, K)` is `R ℰom_{𝒪_X}(f₊ 𝒪_Y, K)`
+(`AlgebraicGeometry.derivedHomSheafRestrictionIso`), which is the derived internal Hom out of the
+pseudo-coherent object `f₊ 𝒪_Y[0]` by
+`AlgebraicGeometry.derivedSheafHomObjIsoDerivedInternalHomPushforward`; its cohomology sheaves are
+quasi-coherent ([Stacks, Tag 0A6H]), and quasi-coherence descends along restriction of scalars for
+an affine morphism ([Stacks, Tag 01SB]). -/
 theorem isQuasicoherent_homology_derivedHomSheaf [IsFinite f] (hf : PseudoCoherent f)
     (K : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf))
     (hK : DerivedCategoryB.derivedCategoryBPlus
@@ -319,7 +287,8 @@ variable [IsAffineHom f]
   (adj : affineHomQuasiCoherentDerivedPushforward f ⊣ a)
 
 /-- Morphisms `Φ N ⟶ Φ a(K)` over `f₊ 𝒪_Y` are morphisms from the restriction of `Φ N` to `K`: by
-the equivalence `Φ` of [Stacks, Tag 0AVW], the adjunction `Rf_* ⊣ a` and `Rf_* = res ∘ Φ`. -/
+the equivalence `Φ : D_QCoh(𝒪_Y) ≌ D_QCoh(f₊ 𝒪_Y)`, the adjunction `Rf_* ⊣ a` and `Rf_* = res ∘ Φ`.
+-/
 def homOverRingEquiv (K : quasiCoherentDerivedCategory X) (N : quasiCoherentDerivedCategory Y) :
     ((derivedPushforwardOverRing f).obj N.obj ⟶
         (derivedPushforwardOverRing f).obj (a.obj K).obj) ≃
@@ -375,10 +344,9 @@ affine, `N` in `D_QCoh(𝒪_Y)` and `K` in `D_QCoh(𝒪_X)`, composition with
 
 `Hom(Φ N, Φ a(K)) ⟶ Hom(Φ N, R ℰom(f₊ 𝒪_Y, K))`:
 
-after the adjunction of [Stacks, Tag 0BV0] it is the composite of full faithfulness of the
-equivalence `Φ` of [Stacks, Tag 0AVW], the adjunction `Rf_* ⊣ a` and the factorisation of
-`Rf_*` through `Φ`.  This is the step of [Stacks, Tag 0AX2] in which both functors are right
-adjoint to restriction of scalars. -/
+after the adjunction between restriction of scalars and `R ℰom(f₊ 𝒪_Y, -)` it is composed of the
+full faithfulness of the equivalence `Φ`, the adjunction `Rf_* ⊣ a` and the factorisation of `Rf_*`
+through `Φ` ([Stacks, Tag 0AX2], in the proof). -/
 theorem bijective_comp_pushforwardTraceTranspose (K : quasiCoherentDerivedCategory X)
     (N : quasiCoherentDerivedCategory Y) :
     Function.Bijective (fun g : (derivedPushforwardOverRing f).obj N.obj ⟶

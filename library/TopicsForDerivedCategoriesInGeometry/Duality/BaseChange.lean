@@ -13,7 +13,7 @@ public import TopicsForDerivedCategoriesInGeometry.Duality.Characterizations
 public import TopicsForDerivedCategoriesInGeometry.Duality.Chi
 
 /-!
-# GL26 Lemma 2.23 (`lem:neeman188`), second part: flat base change for `g^×`, over spaces
+# Flat base change for `g^×` over algebraic spaces
 
 Guisado Villalgordo–Lank (GL26), **Lemma 2.23** (`lem:neeman188`; [Nee23, Theorem 1.8.8]), second
 part: for a fibered square of Noetherian algebraic spaces
@@ -29,17 +29,17 @@ isomorphism (1) if `f` is of finite tor-dimension and `E ∈ D_qc(Z)`, or (2) on
 ## Main results
 
 * `upperTimesBaseChange sq hg hYqc hYqs hv`: **the base change map
-  `Lu^* ∘ g^× ⟶ f^× ∘ Lv^*`** of a cartesian square with `v` flat, for `g` satisfying the
-  hypotheses of Stacks 0E55 and `Y` quasi-compact and quasi-separated: AxiomMath's map of Stacks
-  0E5D (`quasicoherentDerivedRightAdjointBaseChangeMap`; unit of `Lv^* ⊣ Rv_*`, the inverse of
-  the invertible mate `Ru_* f^× ≅ g^× Rv_*` of Stacks 0E5B/0E5C, counit of `Lu^* ⊣ Ru_*`).  A flat
-  `v` makes `X` and `Y` Tor independent over `Z` (Stacks 08IP, AxiomMath's
+  `Lu^* ∘ g^× ⟶ f^× ∘ Lv^*`** of a cartesian square with `v` flat, for a quasi-compact and
+  quasi-separated `g` (`IsQcqsHom`) and `Y` quasi-compact and quasi-separated: AxiomMath's
+  `quasicoherentDerivedRightAdjointBaseChangeMap` ([Stacks, Tag 0E5D]), the unit of `Lv^* ⊣ Rv_*`,
+  the inverse of the invertible mate `Ru_* f^× ≅ g^× Rv_*` of the base change map of `Lv^*Rg_*`, and
+  the counit of `Lu^* ⊣ Ru_*`.  A flat `v` makes `X` and `Y` Tor independent over `Z` (AxiomMath's
   `torIndependent_of_isFlat_left`).
 * `upperTimesBaseChange_app`: the base change map at an object as the composite of the unit, the
   inverse of the mate and the counit.
 * `isIso_upperTimesBaseChange_app_of_isAffine`: **case (2) when `Z` and `Y` are affine**: the base
   change map is an
-  isomorphism at every `E ∈ D^+_qc(Z)` (Stacks 0E5I (3), AxiomMath's
+  isomorphism at every `E ∈ D^+_qc(Z)` ([Stacks, Tag 0E5I], AxiomMath's
   `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_hasFiniteTorDimension`; a flat
   morphism has finite Tor dimension, `HasFiniteTorDimension.of_isFlat`).
 
@@ -47,11 +47,11 @@ isomorphism (1) if `f` is of finite tor-dimension and `E ∈ D_qc(Z)`, or (2) on
 
 ### Related files
 
-* The second part of Lemma 2.23 as stated: case (1) is
+* The statement above: case (1) is
   `isIso_upperTimesBaseChange_app_of_isFlat_of_hasFiniteTorDimension`
   (`FlatPerfectBaseChange.lean`), case (2) is `isIso_upperTimesBaseChange_app_of_isFlat`
   (`FlatBoundedBaseChange.lean`).
-* The first part (base change for `f^!`): case (1) is
+* Base change for `f^!`, the first part of Lemma 2.23: case (1) is
   `isIso_shriekBaseChange_app_of_isFlat_of_hasFiniteTorDimension`
   (`TorLocus/ShriekFiniteTorDimension.lean`), case (2) is `isIso_shriekBaseChange_app_of_isFlat`
   (`FlatBoundedBaseChange.lean`).
@@ -60,9 +60,8 @@ isomorphism (1) if `f` is of finite tor-dimension and `E ∈ D_qc(Z)`, or (2) on
 
 The base `Z` and `Y` of `isIso_upperTimesBaseChange_app_of_isAffine` are AxiomMath's represented
 affine schemes
-`yoneda.obj U` (`U` an object of the big fppf site whose underlying scheme is affine), the form
-in which AxiomMath states 0E5I; only `Z` is required to be Noetherian (as in Stacks 0E5I), which
-implies the printed statement for Noetherian spaces.
+`yoneda.obj U` (`U` an object of the big fppf site whose underlying scheme is affine); only `Z` is
+required to be Noetherian.
 
 ## References
 
@@ -87,8 +86,9 @@ section Square
 
 variable {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z}
 
-/-- In a cartesian square `W = X ×_Z Y`, if `g : X ⟶ Z` satisfies the hypotheses of Stacks 0E55
-and `Y` is quasi-compact and quasi-separated, so does `f : W ⟶ Y`. -/
+/-- In a cartesian square `W = X ×_Z Y`, if `g : X ⟶ Z` is a quasi-compact and quasi-separated
+morphism from a quasi-compact quasi-separated space to a quasi-separated one (`IsQcqsHom`), and `Y`
+is quasi-compact and quasi-separated, so is `f : W ⟶ Y`. -/
 theorem isQcqsHom_of_isPullback (sq : IsPullback u f g v) (hg : IsQcqsHom g)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : AlgebraicSpace.IsQuasiSeparatedSpace Y) :
     IsQcqsHom f :=
@@ -103,9 +103,9 @@ theorem torIndependent_of_isFlat (g : X ⟶ Z) (hv : IsFlat B S hS v.hom) :
     TorIndependent X.2 Y.2 Z.2 g.hom v.hom :=
   (torIndependent_of_isFlat_left v g hv).symm
 
-/-- **The base change map at an object** (Stacks 0E5D): `Lu^* g^× E ⟶ f^× Lv^* E` is `Lu^* g^×`
+/-- **The base change map at an object**: `Lu^* g^× E ⟶ f^× Lv^* E` is `Lu^* g^×`
 of the unit `E ⟶ Rv_* Lv^* E`, followed by `Lu^*` of the inverse of the isomorphism
-`Ru_* f^× ≅ g^× Rv_*` of Stacks 0E5C at `Lv^* E`, and by the counit of `Lu^* ⊣ Ru_*` at
+`Ru_* f^× ≅ g^× Rv_*` at `Lv^* E`, and by the counit of `Lu^* ⊣ Ru_*` at
 `f^× Lv^* E` (AxiomMath's `RightAdjointBaseChange.map_app`). -/
 theorem upperTimesBaseChange_app (sq : IsPullback u f g v) (hg : IsQcqsHom g)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : AlgebraicSpace.IsQuasiSeparatedSpace Y)

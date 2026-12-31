@@ -70,9 +70,7 @@ Source statement: "Assume [Setup A.1].  Suppose that
 $\dim (Y \times_X \operatorname{Spec}(\kappa(x))) \leq 2$ for every $x \in |X|$.  Then $\Phi^Z_f$ is
 an equivalence for every closed subset $Z \subseteq |X|$."
 
-Setup A.1 reads "Let $f\colon Y \to X$ be a proper morphism of Noetherian algebraic spaces such that
-$\mathcal{O}_X \cong \mathbf{R}f_\ast\mathcal{O}_Y$."  That `Y` is Noetherian follows from the
-other hypotheses and is not assumed. -/
+That `Y` is Noetherian follows from the other hypotheses and is not assumed. -/
 @[paper Lan26m "thm:cd2-localization", paper Lan26m "thm:intro-cd2"]
 theorem isEquivalence_quotientPush (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f)
     (h : IsStructureUnitIso f) (h2 : FibreDimensionLE f hX.2.1 2) {Z : Set (Pts X)}

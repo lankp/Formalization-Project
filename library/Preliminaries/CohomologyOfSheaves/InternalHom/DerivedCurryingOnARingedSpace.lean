@@ -150,10 +150,9 @@ theorem derivedSheafHomTensorEquiv_eq_globalSectionsCurry
             (((derivedTensorProductFunctor (ringedSite Rc)).obj K).obj L) M)) :=
   rfl
 
-/-- `derivedSheafHomTensorEquiv_eq_globalSectionsCurry` elementwise: the bijection of
-Stacks 08DI sends the class of a degree-zero global hypercohomology class of
-`RSheafHom(K, RSheafHom(L, M))` to the class of its image under `H⁰(X, -)` of the derived
-currying isomorphism. -/
+/-- The bijection of the morphisms `K ⟶ RSheafHom(L, M)` with the morphisms `K ⊗^L L ⟶ M` sends the
+morphism given by a class in `H⁰(X, RSheafHom(K, RSheafHom(L, M)))` to the one given by its image
+under `H⁰(X, -)` of the isomorphism `derivedCurryIso`. -/
 theorem derivedSheafHomTensorEquiv_globalSections
     (K L M : DerivedCategory (SheafOfModules.{u} (Tensor.ringSheaf Rc)))
     (x : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj

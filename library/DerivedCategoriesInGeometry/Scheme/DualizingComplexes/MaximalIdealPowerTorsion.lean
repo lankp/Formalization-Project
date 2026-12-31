@@ -106,8 +106,8 @@ lemma extPrecomp_apply {A : Type u} [CommRing A]
     ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).map (ModuleCat.ofHom f)) x
 
 /-- A natural isomorphism `Ext⁰(N, ω) = Hom_A(N, E)` on the modules `N` of finite length. For a
-normalized dualizing complex `ω` and an injective hull `E` of the residue field it is the one of
-[Stacks, Tag 0A7Q]. -/
+normalized dualizing complex `ω` and an injective hull `E` of the residue field it is given by local
+duality ([Stacks, Tag 0A7Q]). -/
 structure NaturalMatlisExtComparison (A : Type u) [CommRing A]
     (ω : DerivedCategory (ModuleCat.{max v u} A))
     (E : Type (max v u)) [AddCommGroup E] [Module A E] where

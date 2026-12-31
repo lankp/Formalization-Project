@@ -48,7 +48,7 @@ Jacobson radical.
 
 @[expose] public section
 
-/-! ### Stacks Tag 07ED -/
+/-! ### Comparison with the algebraic adic completion -/
 
 section
 

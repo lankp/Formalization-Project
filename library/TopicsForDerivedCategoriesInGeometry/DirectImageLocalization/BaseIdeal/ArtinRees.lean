@@ -20,9 +20,10 @@ import Preliminaries.ModulesOnSites.Sheaf.MonoImageSubsheaf
 # Global functions in the powers of an ideal of the base
 
 Let `q : W ⟶ Spec A` be a proper morphism of algebraic spaces with `A` Noetherian and
-`A ⟶ Γ(W, 𝒪_W)` bijective, and let `I` be an ideal of `A`.  By the theorem on formal functions in
-the form of [Stacks, Tag 08AX], an element of `A` whose image in `Γ(W, 𝒪_W)` lies in `I^{b+c} 𝒪_W`
-lies in `Iᵇ`, for a constant `c` which does not depend on `b`.
+`A ⟶ Γ(W, 𝒪_W)` bijective, and let `I` be an ideal of `A`.  An element of `A` whose image in
+`Γ(W, 𝒪_W)` lies in `I^{b+c} 𝒪_W` lies in `Iᵇ`, for a constant `c` which does not depend on `b`:
+this follows from `AlgebraicGeometry.Space.exists_mem_map_pow_of_isProper`, the case of degree `0`
+of [Stacks, Tag 08AX].
 
 ## Main results
 

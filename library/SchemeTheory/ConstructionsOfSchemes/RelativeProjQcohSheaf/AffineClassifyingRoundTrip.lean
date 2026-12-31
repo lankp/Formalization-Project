@@ -14,12 +14,13 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineQu
 /-!
 # The class of a morphism to `U_d` determines the morphism
 
-Let `S` be affine, `𝒜` a graded `𝒪_S`-algebra with quasi-coherent pieces, `A` its graded
-ring of global sections and `U_d` the union of the opens `D₊(f)` of `Proj A` with `f` of degree
-`d`.  By [Stacks, Tag 01NU], `U_d` represents the functor `F_d` of strict equivalence classes of
-quadruples.  A morphism `φ : T ⟶ U_d` gives a class in `F_d(T)` by the pullback of the universal
-family, and a class gives a classifying morphism.  The classifying morphism of the class of `φ` is
-`φ`.
+Let `S` be affine, `𝒜` a graded `𝒪_S`-algebra with quasi-coherent pieces, `A` its graded ring of
+global sections and `U_d` the union of the opens `D₊(f)` of `Proj A` with `f` of degree `d`. The
+open `U_d` represents the functor `F_d` ([Stacks, Tag 01NU]): `F_d(T)` is the set of the quadruples
+`(d, f, L, ψ)`, with `f : T ⟶ S`, an invertible module `L` on `T` and a graded map `ψ` from
+`f^*𝒜^{(d)}` to the tensor powers of `L`, surjective in degree one, up to strict equivalence. A
+morphism `φ : T ⟶ U_d` gives a class in `F_d(T)` by the pullback of the universal family, and a
+class gives a classifying morphism. The classifying morphism of the class of `φ` is `φ`.
 
 ## Main results
 

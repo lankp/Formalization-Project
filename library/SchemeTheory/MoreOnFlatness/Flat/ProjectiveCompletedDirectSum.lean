@@ -39,7 +39,8 @@ add_to_stacks 05DJ "flatness" AdicCompletion.flat_directSum
 
 namespace AdicCompletion
 
-/-- Over a Noetherian ring `R`, the module `A → R` is flat for every set `A` [Stacks 05D0]. -/
+/-- Over a Noetherian ring `R`, the module `A → R` is flat for every set `A`
+([Stacks, Tag 05D0]). -/
 private theorem flat_pi_of_isNoetherianRing (R : Type uR) [CommRing R] [IsNoetherianRing R]
     (A : Type uA) : Module.Flat R (A → R) := by
   classical

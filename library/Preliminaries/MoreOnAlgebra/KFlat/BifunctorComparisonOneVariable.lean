@@ -164,8 +164,8 @@ theorem comparisonSecondHomotopy_commShift :
 
 variable (hK : KFlatLeft F K)
 
-/-- The comparison of [Stacks, Tag 06YU] at a fixed left K-flat first factor, as an
-isomorphism of functors on the K-flat complexes: the five factors of
+/-- The comparison `F^L(QK, QL) ≅ Q(Tot(F(K, L)))` at a fixed left K-flat first factor `K`, as an
+isomorphism of functors on the K-flat complexes `L`: the five factors of
 `CochainComplex.KFlatBifunctor.comparison` read as transformations in the second variable, with
 every junction written out. -/
 def comparisonSecond :

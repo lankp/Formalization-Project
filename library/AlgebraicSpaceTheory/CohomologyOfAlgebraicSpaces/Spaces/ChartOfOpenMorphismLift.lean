@@ -79,8 +79,8 @@ abbrev pcMap {P Q : SmallEtale B S hS (idealComplement B S hS X I).1} (l : P ⟶
     (isEtale_idealComplementι B S hS X I)).map l
 
 /-- A morphism of étale charts of `X` between two charts that come from `U = X ∖ V(ℐ)` comes from a
-morphism of charts of `U`: `full_smallEtalePostcomp` at the inclusion of the open complement, which
-is a monomorphism. -/
+morphism of charts of `U`: `exists_smallEtalePostcomp_map_eq` for the inclusion of the open
+complement, which is a monomorphism. -/
 theorem exists_pcMap_eq {P Q : SmallEtale B S hS (idealComplement B S hS X I).1}
     (a : pc B S hS X I P ⟶ pc B S hS X I Q) :
     ∃ l : P ⟶ Q, pcMap B S hS X I l = a :=

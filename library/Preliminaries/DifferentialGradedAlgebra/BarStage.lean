@@ -109,7 +109,7 @@ theorem unitRange_le_ker_d : unitRange A ≤ LinearMap.ker A.d := fun a ha ↦ b
   rw [LinearMap.mem_ker, map_smul, d_one, smul_zero]
 
 variable (A) in
-/-- The complex $\widetilde A=\operatorname{Coker}(R\to A)$ of [Avr98, Construction 3.1.4]. It is an
+/-- The complex $\widetilde A=\operatorname{Coker}(R\to A)$ ([Avr98, Construction 3.1.4]). It is an
 abbreviation, so that its elements are those of `A.A ⧸ unitRange A`. -/
 noncomputable abbrev unitCokernel :
     DifferentialGradedModule.{u, u, u} (DifferentialGradedAlgebra.degreeZero R R) :=

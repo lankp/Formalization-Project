@@ -47,6 +47,7 @@ The hypotheses are type classes of Mathlib, used at instances in
 ## References
 
 * [GL26, Lemma 2.13]
+* [Stacks Project, Tag 0D6E](https://stacks.math.columbia.edu/tag/0D6E)
 -/
 
 public noncomputable section

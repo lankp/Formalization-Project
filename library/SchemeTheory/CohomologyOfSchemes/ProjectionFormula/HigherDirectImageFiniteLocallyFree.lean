@@ -19,110 +19,40 @@ public import SchemeTheory.PropertiesOfSchemes.Scheme.QuasiCoherent.LocallyFreeS
 /-!
 # The projection formula for the higher direct images along a finite locally free module
 
-Let `f : X ⟶ Y` be a morphism of schemes, `ℱ` an `𝒪_X`-module and `ℰ` a **finite locally free**
-`𝒪_Y`-module in the sense of [Stacks, Tag 01C6]. This file proves the two clauses of
-[Stacks, Tag 01E8] that
-`library/Preliminaries/SheavesOfModules/ProjectionFormula/HigherDirectImage.lean`
-proves only for an *invertible* `ℰ`:
+Let `f : X ⟶ Y` be a morphism of schemes, `ℱ` an `𝒪_X`-module and `ℰ` a finite locally free
+`𝒪_Y`-module: locally on `Y`, a finite direct sum of copies of `𝒪_Y`. Then
 
 * `R^q f_*(ℱ ⊗_{𝒪_X} f^*ℰ) ≅ (R^q f_*ℱ) ⊗_{𝒪_Y} ℰ` for every `q`, naturally in `ℱ`;
 * the same in the bounded below derived category, `D(- ⊗ f^*ℰ) ⋙ Rf_* ≅ Rf_* ⋙ D(- ⊗ ℰ)`.
 
-Rank one is not assumed anywhere, and there is no hypothesis on `f`, on `ℱ` or on the degree.
-
-## Main results
-
-* `DCAG.ProjectionFormula.derivedPushforwardTensorRightFiniteLocallyFreePlusIso`: **the `D⁺`
-  clause of [Stacks, Tag 01E8]** for a finite locally free module.
+The proof takes an injective resolution `ℱ → ℐ^•`. Since `f^*ℰ` is finite locally free, `ℐ^• ⊗ f^*ℰ`
+is again an injective resolution
+(`DCAG.SheafOfModules.OnSpace.injective_tensorSheaf_of_finiteLocallyFree`), so the formula follows
+from its case in degree zero, `f_*(𝒢 ⊗ f^*ℰ) ≅ f_*𝒢 ⊗ ℰ`, which is
+`DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_of_isFiniteLocallyFree`. The passage to the
+derived categories is `DCAG.Cohomology.BoundedBelowComplexes.derivedBaseChangePlusIso`; it needs
+that the two tensor functors are additive and exact.
 
 ## Main definitions
 
-* `DCAG.ProjectionFormula.tensorRightOfIsoTensorRight`: the identification of tensoring on
-  the right in the tensor-product bifunctor of a ringed space with tensoring on the right in the
-  monoidal structure of `DCAG.SheafOfModules.OnSpace.monoidal`.
-* `DCAG.ProjectionFormula.pushforwardTensorRightFiniteLocallyFreeNatIso`: the degree-zero
-  formula as a natural isomorphism of functors.
-
-## The route, and why it is the source's own
-
-[Stacks, Tag 01E8] argues as follows. Choose an injective resolution `ℱ → ℐ^•`. Since `f^*ℰ` is
-finite locally free too, `f^*ℰ ⊗_{𝒪_X} ℐ^•` is *again* an injective resolution, by
-[Stacks, Tag 01E7]; so `Rf_*(ℱ ⊗ f^*ℰ)` is computed by `f_*(ℐ^• ⊗ f^*ℰ)`, and everything reduces
-to the degree-zero identity `f_*(𝒢 ⊗_{𝒪_X} f^*ℰ) ≅ f_*𝒢 ⊗_{𝒪_Y} ℰ` natural in `𝒢`, which is
-"immediate for a free module, and the general case follows by working locally on `Y`".
-
-Both halves of that are already in this repository, and this file does no new mathematics.
-
-* The degree-zero identity, in exactly the tag's generality on `ℰ`, is
-  `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_of_isFiniteLocallyFree` — the
-  locality-on-the-target argument of `ProjectionFormula/Locality.lean` run at the local free
-  model. Its invertibility statement is about
-  `DCAG.AffineProjectionFormula.projectionFormulaMap`, which is the *same term* as the
-  `DCAG.ProjectionFormula.projectionFormulaMap'` that `pushforwardTensorRightNatTrans` is
-  assembled from: both are `adjunctionTensorMap` of the pullback adjunction at the comparison of
-  [Stacks, Tag 01CD], so the two cross by `rfl`.
-* [Stacks, Tag 01E7] is
-  `DCAG.SheafOfModules.OnSpace.injective_tensorSheaf_of_finiteLocallyFree`, for a ringed space
-  and a general finite locally free module. It is what replaces the observation, available only
-  in the invertible case, that tensoring is an *equivalence* and therefore preserves injectives
-  for free; the module documentation of `ProjectionFormula/HigherDirectImage.lean` records that
-  the invertible proof does not need Tag 01E7, which is true of that proof only.
-
-With those two, the engine is the same one the invertible case uses:
-`DCAG.Cohomology.BoundedBelowComplexes.derivedBaseChangePlusIso`, which asks of the two tensor
-functors only that they be *additive and exact* — never that they be equivalences — and asks of
-the first that it carry injectives to objects right acyclic for `f_*`.
+* `DCAG.ProjectionFormula.tensorRightOfIsoTensorRight`: tensoring on the right in the tensor-product
+  bifunctor of a ringed space is tensoring on the right in the monoidal structure
+  `DCAG.SheafOfModules.OnSpace.monoidal`.
+* `DCAG.ProjectionFormula.pushforwardTensorRightFiniteLocallyFreeNatIso`: the formula in degree zero
+  as a natural isomorphism of functors.
+* `DCAG.ProjectionFormula.derivedPushforwardTensorRightFiniteLocallyFreePlusIso`: the formula in
+  `D⁺`.
+* `DCAG.ProjectionFormula.higherDirectImageTensorRightFiniteLocallyFreeIso`: the formula in each
+  degree.
 
 ## Implementation notes
 
-*Exactness of `- ⊗ ℰ` comes from the left dual, not from flatness.* A finite locally free module
-is locally a direct summand of a finite free one
-(`DCAG.SheafOfModules.OnSpace.isLocallyFiniteFreeSummand_of_isFiniteLocallyFree`), hence has a
-left dual `ℰ^∨` by [Stacks, Tag 0FNV] (`DCAG.SheafOfModules.OnSpace.dualSheafExactPairing`).
-An exact pairing gives *both* adjunctions `- ⊗ ℰ ⊣ - ⊗ ℰ^∨` and `ℰ^∨ ⊗ - ⊣ ℰ ⊗ -`, so `- ⊗ ℰ`
-is a left adjoint — whence it preserves colimits — and, transported across the braiding
-`DCAG.SheafOfModules.OnSpace.tensorLeftTensorRightIso`, a right adjoint too — whence it
-preserves limits. This is the same package
-`library/Preliminaries/SheavesOfModules/InjectiveTensor.lean`
-uses for Tag 01E7, so no new flatness theory is needed and the competing `IsFlat` spellings are not
-touched.
+A finite locally free module has a left dual `ℰ^∨`
+(`DCAG.SheafOfModules.OnSpace.dualSheafExactPairing`). So `- ⊗ ℰ` is a left and a right adjoint,
+hence exact.
 
-*Which of the several spellings of Tag 01C6 is the hypothesis.* The class
-`AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree`, the one carrying the attribute for
-[Stacks, Tag 01C6], is used, because it is what Tag 01E7 and the pullback statement
-`AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.pullback_scheme` ask for. The degree-zero
-theorem instead asks for the pointwise predicate
-`AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFree` written out; the two are the same notion
-and `DCAG.Modules.isFiniteLocallyFree_iff_localGenerators` is the passage between them. No new
-bridge is written here.
-
-*The tag's conclusion is read with the two tensor factors exchanged*, as in
-`ProjectionFormula/FiniteLocallyFree.lean`. [Stacks, Tag 01E8] asserts
-`ℰ ⊗_{𝒪_Y} R^q f_*ℱ ≅ R^q f_*(f^*ℰ ⊗_{𝒪_X} ℱ)`, while the isomorphisms here go
-`R^q f_*(ℱ ⊗_{𝒪_X} f^*ℰ) ≅ (R^q f_*ℱ) ⊗_{𝒪_Y} ℰ`; the two differ by the symmetry of the tensor
-product on each side, which is an isomorphism of the source with the source and of the target
-with the target, and by the direction of an isomorphism. The tag's "functorial in `ℱ`" is
-literal here: the `D⁺` clause and the degreewise clause are isomorphisms of *functors*, and the
-module-level statement is one of them evaluated at `ℱ`.
-
-*`tensorRightInvertible` has no invertibility in it.* Despite its name it is literally
-`DCAG.ProjectionFormula.tensorRightOf` at the tensor-product bifunctor of a ringed space, with
-no hypothesis on the module; likewise `pushforwardTensorRightNatTrans`. Both are reused verbatim.
-
-*What this file does not do.* It does not lift the restriction to a morphism of *schemes*; that
-is `ProjectionFormula/HigherDirectImageRingedSpace.lean`. Nothing in the present file adds a
-scheme hypothesis of its own — Tag 01E7, the dual, the exactness and the derived base change are
-all stated for ringed spaces or for arbitrary abelian categories — and the scheme hypothesis
-enters only through the degree-zero clause, where `ProjectionFormula/Locality.lean` glues
-invertibility of the projection-formula map over an open cover of the target using the
-restriction functor of a scheme and base change along the restriction square. Both of those have
-ringed-space counterparts in the library, and
-`ProjectionFormula/LocalityRingedSpace.lean` runs the same gluing with them; the statements here
-are kept because they are cheaper and have consumers.
-
-*What is not claimed.* As in the invertible case, the isomorphism is not identified with a
-canonical map in positive degree; none is constructed anywhere in this development. In degree
-zero it *is* the canonical map, by construction.
+In positive degree the isomorphism is not compared with a canonical map; in degree zero it is the
+canonical map.
 
 ## References
 
@@ -174,9 +104,8 @@ agree by `rfl`; on morphisms
 `CategoryTheory.MonoidalCategory.tensorHom_id` rewrites the monoidal whiskering to the same
 thing.
 
-The ambient category is ascribed at
-`DCAG.SheafOfModules.TensorStalkRingedSpace.structureSheafRing`, the spelling of the structure sheaf
-of rings that carries the monoidal instance. -/
+The ambient category is that of the modules over `structureSheafRing`, the form of the structure
+sheaf of rings that carries the monoidal instance. -/
 def tensorRightOfIsoTensorRight (W : AlgebraicGeometry.RingedSpace.{u, u})
     (E : SheafOfModules.{u} (structureSheafRing W)) :
     tensorRightOf (C := SheafOfModules.{u} (structureSheafRing W))
@@ -194,22 +123,22 @@ variable (W : AlgebraicGeometry.RingedSpace.{u, u})
   (E : SheafOfModules.{u} (structureSheafRing W))
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} E]
 
-/-- A finite locally free module has a left dual, by [Stacks, Tag 0FNV]. -/
+/-- A finite locally free module has a left dual ([Stacks, Tag 0FNV]). -/
 private theorem nonempty_exactPairing_dualSheaf :
     Nonempty (ExactPairing E (DCAG.SheafOfModules.OnSpace.dualSheaf W E)) :=
   ⟨DCAG.SheafOfModules.OnSpace.dualSheafExactPairing W E
     (DCAG.SheafOfModules.OnSpace.isLocallyFiniteFreeSummand_of_isFiniteLocallyFree W E)⟩
 
-/-- **Tensoring on the right by a finite locally free module is a left adjoint**, with right
-adjoint `- ⊗ ℰ^∨`: a finite locally free module is locally a direct summand of a finite free one,
-so it has a left dual by [Stacks, Tag 0FNV]. -/
+/-- **Tensoring on the right by a finite locally free module is a left adjoint**, with right adjoint
+`- ⊗ ℰ^∨`: a finite locally free module is locally a direct summand of a finite free one, so it has
+a left dual. -/
 theorem isLeftAdjoint_tensorRight : Functor.IsLeftAdjoint (MonoidalCategory.tensorRight E) := by
   obtain ⟨_⟩ := nonempty_exactPairing_dualSheaf W E
   exact (tensorRightAdjunction E
     (DCAG.SheafOfModules.OnSpace.dualSheaf W E)).isLeftAdjoint
 
-/-- **Tensoring on the left by a finite locally free module is a right adjoint**, with left
-adjoint `ℰ^∨ ⊗ -`: the same left dual of [Stacks, Tag 0FNV], read on the other side. -/
+/-- **Tensoring on the left by a finite locally free module is a right adjoint**, with left adjoint
+`ℰ^∨ ⊗ -`: this is the left dual, read on the other side. -/
 theorem isRightAdjoint_tensorLeft : Functor.IsRightAdjoint (MonoidalCategory.tensorLeft E) := by
   obtain ⟨_⟩ := nonempty_exactPairing_dualSheaf W E
   exact (tensorLeftAdjunction E
@@ -333,9 +262,9 @@ def pushforwardTensorRightFiniteLocallyFreeNatIso :
   haveI := NatIso.isIso_of_isIso_app (pushforwardTensorRightNatTrans f E)
   (asIso (pushforwardTensorRightNatTrans f E)).symm
 
-/-- **An injective module tensored by `f^*ℰ` is right acyclic for `f_*`**: it is again
-injective by [Stacks, Tag 01E7], `f^*ℰ` being finite locally free, and an injective object is
-right acyclic for every additive functor ([Stacks, Tag 0157]). -/
+/-- **An injective module tensored by `f^*ℰ` is right acyclic for `f_*`**: it is again injective
+([Stacks, Tag 01E7]), `f^*ℰ` being finite locally free, and an injective object is right acyclic for
+every additive functor ([Stacks, Tag 0157]). -/
 theorem rightAcyclic_pushforward_tensorRightFiniteLocallyFree (I : X.Modules)
     (hI : Injective I) :
     (Scheme.Modules.pushforward f).rightAcyclic
@@ -361,10 +290,10 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) (E : Y.Modules)
 as functors `D⁺(𝒪_X) ⥤ D⁺(𝒪_Y)`: the projection formula in the bounded below derived category,
 for an arbitrary morphism of schemes, every object of `D⁺(𝒪_X)` and `ℰ` of arbitrary rank.
 
-Tensoring by a finite locally free module is additive and exact, by the left dual of
-[Stacks, Tag 0FNV], and carries injectives to injectives by [Stacks, Tag 01E7]; the degree-zero
-formula `pushforwardTensorRightFiniteLocallyFreeNatIso` is then upgraded to the derived
-categories by `DCAG.Cohomology.BoundedBelowComplexes.derivedBaseChangePlusIso`. -/
+Tensoring by a finite locally free module is additive and exact, since the module has a left dual,
+and carries injectives to injectives (`injective_tensorRightInvertible_obj_of_isFiniteLocallyFree`);
+the degree-zero formula `pushforwardTensorRightFiniteLocallyFreeNatIso` is then upgraded to the
+derived categories by `DCAG.Cohomology.BoundedBelowComplexes.derivedBaseChangePlusIso`. -/
 def derivedPushforwardTensorRightFiniteLocallyFreePlusIso :
     (tensorRightInvertible X ((Scheme.Modules.pullback f).obj E)).mapDerivedCategoryPlus ⋙
         (Scheme.Modules.pushforward f).rightDerivedFunctorPlus ≅

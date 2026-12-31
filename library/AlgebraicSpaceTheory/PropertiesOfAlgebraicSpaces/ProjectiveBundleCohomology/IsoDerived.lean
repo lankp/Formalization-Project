@@ -23,14 +23,11 @@ public import SchemeTheory.ConstructionsOfSchemes.ChartTransNonNested.RelativePr
 public import SchemeTheory.ConstructionsOfSchemes.ProjMapComposition.Basic
 
 /-!
-# Higher direct images along an isomorphism of schemes over a base
+# The unit of pullback and pushforward along an isomorphism of schemes
 
-Let `p : X ⟶ S` and `p' : X' ⟶ S` be morphisms of schemes and `f : X' ⟶ X` an isomorphism with
-`f ≫ p = p'`. Pullback along `f` is an exact equivalence `X.Modules ≌ X'.Modules`, and
-`p_* ≅ p'_* ∘ f^*`. The higher direct images of `p` form a universal δ-functor, and so do those of
-`p'` precomposed with `f^*`; the identification in degree zero extends uniquely to an isomorphism
-of δ-functors `R^q p_* ≅ R^q p'_* ∘ f^*`, compatible with the connecting morphisms of every short
-exact sequence. The construction only uses that `f^*` is exact and preserves injectives.
+For an isomorphism `f` of schemes, the unit `M ⟶ f_* f^* M` of the adjunction of pullback and
+pushforward of modules is an isomorphism:
+`DCAG.AlgebraicGeometry.ProjectiveBundleCohomology.isIso_pullbackPushforwardAdjunction_unit`.
 -/
 
 @[expose] public noncomputable section

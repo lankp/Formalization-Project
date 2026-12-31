@@ -67,8 +67,9 @@ which the morphism is Gorenstein is open.
 
 No upper shriek functor is used. For a flat quasi-finite morphism the locus is where the relative
 dualizing module is invertible. Over a locally Noetherian base a neighbourhood of a Gorenstein point
-is flat and quasi-finite over an affine space, by [Stacks, Tag 0BUU]. In general the morphism is,
-locally, a base change of one between Noetherian schemes, and the locus commutes with base change.
+is flat and quasi-finite over an affine space, because the fibre is Cohen–Macaulay there
+([Stacks, Tag 0BUU]). In general the morphism is, locally, a base change of one between Noetherian
+schemes, and the locus commutes with base change.
 
 ## References
 

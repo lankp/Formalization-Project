@@ -11,7 +11,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import Preliminaries.Categories.Monoidal.ReseatConstraints
 
 /-!
-# Lemma 2.13, monoidal: `Lf^*` is a symmetric monoidal functor
+# `Lf^*` is a symmetric monoidal functor
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
 **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), the monoidal part for `(-)^*`: for a morphism
@@ -34,10 +34,12 @@ of `⊗^L`, on `D(𝒪)` and on
 
 ## Implementation notes
 
-The proofs use AxiomMath's
-`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity` (as for `pullMonoidal`)
-and `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`: the isomorphism of Stacks
-07A4 is compatible with the commutativity constraints; for `D_qc`, Stacks 08F4 and 08F5.
+The proofs use two theorems of AxiomMath: the isomorphism `Lf^*(K ⊗^L L) ≅ Lf^*K ⊗^L Lf^*L` is
+compatible with the associativity constraints
+(`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`, as for `pullMonoidal`)
+and with the commutativity constraints
+(`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`).  `Lf^*` and `⊗^L` restrict
+to `D_qc` ([Stacks, Tag 08F4], [Stacks, Tag 08F5]).
 
 ### Non-vacuity
 
@@ -67,8 +69,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X X' : AlgebraicSpaces B S hS}
 
 /-- The symmetry of `symmetricD X` is the commutativity constraint of `⊗^L` in AxiomMath's form
-(`DerivedTensorProduct.braiding`): the braiding of the
-symmetric monoidal structure of Stacks 0FPT conjugated by `monoidalTensorIso`. -/
+(`DerivedTensorProduct.braiding`): the braiding of the symmetric monoidal structure of the derived
+category of K-flat complexes ([Stacks, Tag 0FPT]) conjugated by `monoidalTensorIso`. -/
 theorem braiding_symmetricD (A A' : D B S hS X) :
     (@BraidedCategory.braiding (D B S hS X) _ (monoidalD X) (symmetricD X).toBraidedCategory
       A A').hom = ((smallEtaleDerivedTensorProduct B S hS X).braiding A A').hom :=

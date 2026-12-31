@@ -32,8 +32,9 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Rela
 
 An object `E` of `D(𝒪_X)` on a ringed space `X` is locally bounded below if every point has an open
 neighbourhood `U` and an integer `N` with `H^i(E)|_U = 0` for all `i < N`. On a quasi-compact space
-such an object is bounded below. In particular an `S`-perfect object in the sense of
-[Stacks, Tag 0DI0] on a quasi-compact scheme is bounded below.
+such an object is bounded below. In particular, on a quasi-compact scheme over `S` an `S`-perfect
+object is bounded below: a pseudo-coherent object that locally has finite Tor dimension over
+`f⁻¹𝒪_S` (`AlgebraicGeometry.Scheme.Hom.IsPerfectRelativeTo`, [Stacks, Tag 0DI0]).
 
 ## Main results
 

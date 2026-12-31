@@ -15,13 +15,12 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPullback.DerivedPullbackB
 /-!
 # Derived pullback is braided on `D_QCoh`
 
-For a scheme `X`, at the locally small model, `D_QCoh(𝒪_X)` is a full symmetric monoidal
-subcategory of `D(𝒪_X)` with the symmetry
-`DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedSymmetric`, induced by the Koszul symmetry of
-complexes. For a morphism of schemes `f : X ⟶ Y`, the strong monoidal functor
-`Lf^* : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_X)` of `DCAG.Duality.monoidal_quasiCoherentDerivedPullback` is
-braided: its tensorator `Lf^*(K ⊗ᴸ M) ≅ Lf^*K ⊗ᴸ Lf^*M` of [Stacks, Tag 079U] commutes with the
-symmetries.
+For a scheme `X`, at the locally small model, `D_QCoh(𝒪_X)` is a full symmetric monoidal subcategory
+of `D(𝒪_X)` with the symmetry `DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedSymmetric`,
+induced by the Koszul symmetry of complexes. For a morphism of schemes `f : X ⟶ Y`, the strong
+monoidal functor `Lf^* : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_X)` of
+`DCAG.Duality.monoidal_quasiCoherentDerivedPullback` is braided: its tensorator
+`Lf^*(K ⊗ᴸ M) ≅ Lf^*K ⊗ᴸ Lf^*M` ([Stacks, Tag 079U]) commutes with the symmetries.
 
 ## Main definitions
 
@@ -62,8 +61,8 @@ instance symmetricCategory_quasiCoherentDerivedCategory (X : Scheme.{u}) :
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 /-- Derived pullback `Lf^* : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_X)` is a braided monoidal functor, extending
-`DCAG.Duality.monoidal_quasiCoherentDerivedPullback`: the tensorator of [Stacks, Tag 079U] commutes
-with the symmetries. It is the restriction of
+`DCAG.Duality.monoidal_quasiCoherentDerivedPullback`: the tensorator `Lf^*(K ⊗ᴸ M) ≅ Lf^*K ⊗ᴸ Lf^*M`
+commutes with the symmetries. It is the restriction of
 `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalBraided`. -/
 instance braided_quasiCoherentDerivedPullback : (quasiCoherentDerivedPullback' f).Braided :=
   letI := Scheme.Modules.canonicalDerivedMonoidal X

@@ -251,22 +251,19 @@ end Kernels
 
 end FreeCoords
 
-/-! ### Restriction to a slice site, and coordinates with scalars in the base
+/-!
+### Restriction to a slice site, and coordinates with scalars in the base
 
 Everything in this section is about an arbitrary site. A section of a sheaf of modules over an
-object `U` is restricted along a morphism (`res`, `resR`) and read as a global section of the
-slice `M.over U` (`overSection`), and the coordinates of a section of `free ι` over an object
-`V` of the slice site are expressed with scalars in `S(V.left)` rather than in the structure
-sheaf of the slice site (`coordsOver`, `ofCoordsOver`).
+object `U` is restricted along a morphism (`res`, `resR`) and read as a global section of the slice
+`M.over U` (`overSection`), and the coordinates of a section of `free ι` over an object `V` of the
+slice site are expressed with scalars in `S(V.left)` rather than in the structure sheaf of the slice
+site (`coordsOver`, `ofCoordsOver`).
 
-That second coordinate layer is the whole point of the section. `(S.over U).obj.obj (op V)` and
-`S.obj.obj (op V.left)` are definitionally equal but *not* interchangeable for `rw` or for
-instance synthesis — Lean reports "target expression is not type-correct under the `implicit`
-transparency level" — so a statement that has to spell its scalars in the base, as the
-sectionwise relations of Tag 03DL do, cannot be rewritten into the slice-site spelling that
-`freeCoord`, `kernel` and `exists_kernel_section` use. The defining equations below cross that
-boundary with `:=` and `exact`, which are defeq-tolerant, and every statement afterwards stays
-on one side of it. -/
+The rings `(S.over U).obj.obj (op V)` and `S.obj.obj (op V.left)` are definitionally equal, but
+neither `rw` nor instance search identifies them. The defining equations below pass from one to the
+other, and every later statement uses one of them only.
+-/
 
 section Slice
 
@@ -1181,7 +1178,7 @@ lemma exists_chart (M : SheafOfModules.{u} R) [M.IsFinitePresentation] (x : X)
 
 end Chart
 
-/-! ### Tag 0B8J -/
+/-! ### Freeness near a point with free stalk -/
 
 section Conclusion
 
@@ -1284,7 +1281,7 @@ end Conclusion
 
 end Opens
 
-/-! ### The statement of Tag 0B8J -/
+/-! ### Modules of finite presentation with free stalk -/
 
 /-- Let `M` be of finite presentation.  If the stalk at `x` is free of rank `r`, then `M` is free of
 rank `r` near `x`. -/

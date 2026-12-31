@@ -53,10 +53,10 @@ theorem triangEnvelope_tensorObj {G N M : C} (hN : (singleton G).triangEnvelope 
     exact (singleton G).triangEnvelope.prop_of_iso (ρ_ N).symm hN
   exact h M hM
 
-/-- **An object killed by a tensor power is finitely built from `G`** ([Nee92], the proof of
-Lemma 1.2).  Let `M ⟶ 𝟙 ⟶ G ⊗ G' ⟶` be a distinguished triangle with first morphism `h`, where `M`,
-`G'` and `K` are finitely built from the unit.  If `K ⊗ h^{⊗ n} = 0`, then `K` is finitely built
-from `G`. -/
+/-- **An object killed by a tensor power is finitely built from `G`** (from the proof of
+[Nee92, Lemma 1.2]).  Let `M ⟶ 𝟙 ⟶ G ⊗ G' ⟶` be a distinguished triangle with first morphism `h`,
+where `M`, `G'` and `K` are finitely built from the unit.  If `K ⊗ h^{⊗ n} = 0`, then `K` is
+finitely built from `G`. -/
 theorem triangEnvelope_of_whiskerLeft_unitPowMap_eq_zero [BraidedCategory C]
     [∀ Z : C, (tensorRight Z).CommShift ℤ] [∀ Z : C, (tensorRight Z).IsTriangulated]
     {G G' K M : C} {h : M ⟶ 𝟙_ C} {c : 𝟙_ C ⟶ G ⊗ G'} {δ : G ⊗ G' ⟶ M⟦(1 : ℤ)⟧}

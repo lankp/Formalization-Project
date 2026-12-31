@@ -607,7 +607,7 @@ noncomputable def sheafIso :
 
 end Invertibility
 
-/-! ### Stacks 01CI for the exterior algebra -/
+/-! ### The inverse image of the exterior algebra -/
 
 section Statement
 

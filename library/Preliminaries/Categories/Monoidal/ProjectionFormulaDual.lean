@@ -17,7 +17,8 @@ public import Preliminaries.Categories.Monoidal.Rigid
 
 Let `F : C ⥤ D` be a strong monoidal functor with a right adjoint `G`. The projection formula map
 `K ⊗ G E ⟶ G (F K ⊗ E)` is the mate of `δ : F (K ⊗ X) ⟶ F K ⊗ F X`. If `K` and `K'` form an exact
-pairing, then the mate of the projection formula map of `K'` is the inverse of that of `K`.
+pairing, then the mate of the projection formula map of `K'`, followed by that of `K`, is the
+identity.
 
 ## Main definitions
 
@@ -29,9 +30,8 @@ pairing, then the mate of the projection formula map of `K'` is the inverse of t
 
 * `CategoryTheory.ProjectionFormula.mateEquiv_tensorLeftμ`: the mate of `μ` with left factor `K'` is
   `δ` with left factor `K`
-* `CategoryTheory.ProjectionFormula.mateEquiv_projection_comp_projection`,
-  `CategoryTheory.ProjectionFormula.projection_comp_mateEquiv_projection`: the mate of the
-  projection formula map of `K'` is inverse to that of `K` -/
+* `CategoryTheory.ProjectionFormula.mateEquiv_projection_comp_projection`: the mate of the
+  projection formula map of `K'` followed by that of `K` is the identity -/
 
 @[expose] public section
 

@@ -17,26 +17,10 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFor
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Detecting zero perfect complexes by maps into residue-field skyscrapers
+# The residue field of a local ring as a module
 
-Let `X` be a Noetherian scheme and `K` a perfect object of `D(𝒪_X)`. If
-`Hom(K, 𝒪_x[i]) = 0` for every closed point `x` and every `i ∈ ℤ`, where `𝒪_x` is the skyscraper
-sheaf at `x` with value `κ(x)`, then `K = 0`. This is the global consequence of
-[Stacks, Tag 0G03] part (4) that the criterion [Stacks, Tag 0G24] consumes (its hypothesis (3)).
-
-The proof: the stalk functor at `x` is left adjoint to the skyscraper functor at `x`, both exact,
-so `Hom(K, 𝒪_x[i]) = Hom(K_x, κ(x)[i])` in `D(𝒪_{X,x})`. The derived stalk `K_x` is
-pseudo-coherent, so bounded above with finite cohomology; if it is nonzero its top cohomology
-module is a nonzero finite module over the local ring `𝒪_{X,x}`, which has a nonzero map to
-`κ(x)` by Nakayama's lemma, and that map gives a nonzero morphism `K_x ⟶ κ(x)[-t]`. Hence every
-cohomology sheaf of `K` has zero stalk at every closed point; a nonzero coherent sheaf on a
-quasi-compact scheme has a closed point in its support, so `K = 0`.
-
-## References
-
-* [Stacks Project, Tag 0G03](https://stacks.math.columbia.edu/tag/0G03)
-* [Stacks Project, Tag 0G24](https://stacks.math.columbia.edu/tag/0G24)
-* [Stacks Project, Tag 0GWZ](https://stacks.math.columbia.edu/tag/0GWZ)
+`residueFieldObj A` is the residue field of the local ring `A`, as an object of the category of
+`A`-modules.
 -/
 
 @[expose] public noncomputable section

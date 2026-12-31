@@ -14,9 +14,9 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
 # The base change map on cohomology of stalks and isomorphisms
 
 Let `X' ⟶ X` over `S' ⟶ S` be a commutative square of schemes, `K` in `D(𝒪_X)`, `K'` in `D(𝒪_{X'})`
-and `φ : L(g')^* K ⟶ K'`.  At a point of `X'` this gives the base change map of [Stacks, Tag 0DJ7]
-on cohomology.  It is natural in `K` and `K'`; in particular, whether it is an isomorphism depends
-only on the isomorphism class of `(K, K', φ)`.
+and `φ : L(g')^* K ⟶ K'`.  At a point of `X'` this gives the base change map on cohomology
+([Stacks, Tag 0DJ7]). It is natural in `K` and `K'`; in particular, whether it is an isomorphism
+depends only on the isomorphism class of `(K, K', φ)`.
 
 ## Main definitions
 
@@ -247,9 +247,9 @@ attribute [local instance] hasDerivedCategory_ringedSpaceModules
 
 attribute [local implicit_reducible] structureSheafRing
 
-/-- Let `θ : K₁ ⟶ K₂` be a map in `D(𝒪_X)` and `φ : L(g')^* K₂ ⟶ K'`.  The base change map of
-[Stacks, Tag 0DJ7] for `L(g')^*(θ) ≫ φ` is the extension of scalars of the map on cohomology
-induced by `θ`, followed by the base change map for `φ`. -/
+/-- Let `θ : K₁ ⟶ K₂` be a map in `D(𝒪_X)` and `φ : L(g')^* K₂ ⟶ K'`.  The base change map
+`AlgebraicGeometry.baseChangeCohomologyMap` for `L(g')^*(θ) ≫ φ` is the extension of scalars of the
+map on cohomology induced by `θ`, followed by the base change map for `φ`. -/
 theorem baseChangeCohomologyMap_comp_source {X X' S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (f' : X' ⟶ S') (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ g)
     [HasDerivedCategory.{w'} X.Modules] [HasDerivedCategory.{w'} X'.Modules]
@@ -312,7 +312,8 @@ theorem baseChangeCohomologyMap_comp_source {X X' S S' : Scheme.{u}}
       (choose_ringBaseChangeCohomologyMap_comp_source _ _ _ _ _ n)
 
 /-- Let `θ : K₁ ⟶ K₂` be an isomorphism in `D(𝒪_X)` and `φ : L(g')^* K₂ ⟶ K'`.  The base change map
-of [Stacks, Tag 0DJ7] for `L(g')^*(θ) ≫ φ` is an isomorphism if and only if that for `φ` is one. -/
+`AlgebraicGeometry.baseChangeCohomologyMap` for `L(g')^*(θ) ≫ φ` is an isomorphism if and only if
+that for `φ` is one. -/
 theorem isIso_baseChangeCohomologyMap_iff_of_isIso_source {X X' S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (f' : X' ⟶ S') (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ g)
     [HasDerivedCategory.{w'} X.Modules] [HasDerivedCategory.{w'} X'.Modules]
@@ -349,7 +350,8 @@ theorem isIso_baseChangeCohomologyMap_iff_of_isIso_source {X X' S S' : Scheme.{u
   exact isIso_comp_left_iff _ _
 
 /-- Let `ψ : K' ⟶ K''` be an isomorphism in `D(𝒪_{X'})` and `φ : L(g')^* K ⟶ K'`.  The base change
-map of [Stacks, Tag 0DJ7] for `φ ≫ ψ` is an isomorphism if and only if that for `φ` is one. -/
+map `AlgebraicGeometry.baseChangeCohomologyMap` for `φ ≫ ψ` is an isomorphism if and only if that
+for `φ` is one. -/
 theorem isIso_baseChangeCohomologyMap_iff_of_isIso_target {X X' S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (f' : X' ⟶ S') (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ g)
     [HasDerivedCategory.{w'} X.Modules] [HasDerivedCategory.{w'} X'.Modules]

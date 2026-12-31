@@ -28,15 +28,15 @@ monomorphism from the spectrum of the residue field of a point.
 ## Main definitions
 
 * `Openness.residueRepresentative`: the residue field morphism `t_p : Spec κ(p) ⟶ X` of a point `p`
-  of a quasi-separated algebraic space (Stacks 0EMV): a representative of `p` whose morphism `Spec
-  κ(p) ⟶ X` is a quasi-compact monomorphism.
+  of a quasi-separated algebraic space: a representative of `p` whose morphism `Spec κ(p) ⟶ X` is a
+  quasi-compact monomorphism.
 
 ## Main results
 
 * `BaseChange.ptsMap_comp_apply`: `|g ∘ f| = |g| ∘ |f|` (AxiomMath's `pointsMap_comp`).
 * `BaseChange.ptsMap_hom_eq`: a representative `x : Spec(k) ⟶ X` sends every point of `Spec(k)` to
-  `[x]` (Stacks 03BT): a field-valued point `y : Spec(ℓ) ⟶ Spec(k)` composed with `x` is dominated
-  by `x` through `y`, so it has the same class.
+  `[x]`: a field-valued point `y : Spec(ℓ) ⟶ Spec(k)` composed with `x` is dominated by `x` through
+  `y`, so it has the same class.
 * `AlgebraicSpace.Representative.exists_represents`: every point of `|X|` has a representative `Spec
   k ⟶ X` (`|X|` is a quotient of the representatives).
 * `Openness.point_ofHom_comp`: the composite of a representative `z : Spec k ⟶ T` with `t : T ⟶ S'`
@@ -126,10 +126,10 @@ namespace DCAG.Openness
 open DCAG.AlgebraicSpace
 
 /-- **The residue field morphism** `t_p : Spec κ(p) ⟶ X` of a point `p` of a quasi-separated
-algebraic space (Stacks 0EMV): a representative of `p` whose morphism `Spec κ(p) ⟶ X` is a
-quasi-compact monomorphism.  It exists because quasi-separated algebraic spaces are decent
-(AxiomMath's `isDecentSpace_of_isAbsolutelyQuasiSeparated`, Stacks 03JX, condition (4) of 03JV);
-it is unique up to unique isomorphism (Stacks 0EMV), which is not used here. -/
+algebraic space: a representative of `p` whose morphism `Spec κ(p) ⟶ X` is a quasi-compact
+monomorphism. It exists because quasi-separated algebraic spaces are decent (AxiomMath's
+`isDecentSpace_of_isAbsolutelyQuasiSeparated`, Stacks 03JX, condition (4) of 03JV); it is unique up
+to unique isomorphism (Stacks 0EMV), which is not used here. -/
 def residueRepresentative {X : AlgebraicSpaces B S hS}
     (hX : IsQuasiSeparatedSpace X) (p : Pts X) : Representative X :=
   (isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hX p).choose

@@ -594,7 +594,9 @@ theorem exists_stage_tensorProduct_equiv [Nonempty Λ] [IsDirected Λ (· ≤ ·
 end TensorSystem
 
 /-- A local homomorphism `R → S` of local rings, essentially of finite presentation, is a directed
-colimit of local homomorphisms `A_λ → B_λ` as in Stacks 00QX. -/
+colimit of local homomorphisms `A_λ → B_λ` of local rings essentially of finite type over `ℤ`, with
+`B_λ` essentially of finite type over `A_λ` and `B_μ` a localization of `B_λ ⊗_{A_λ} A_μ` at a prime
+for `λ ≤ μ`. -/
 theorem exists_ringSystem_of_essentiallyOfFinitePresentation
     {R S : Type u} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]
     [Algebra R S] [IsLocalHom (algebraMap R S)]

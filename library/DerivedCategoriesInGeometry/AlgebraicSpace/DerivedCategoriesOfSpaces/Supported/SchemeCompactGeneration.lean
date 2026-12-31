@@ -34,11 +34,11 @@ The case `Z = X`, for `D_QCoh(𝒪_X)`, is
 
 ## Implementation notes
 
-AxiomMath proves [Stacks, Tag 0A9B] at the locally small model
-`SheafOfModules.hasDerivedCategory`, where the morphisms of `D(𝒪_X)` lie in the universe of the
-`𝒪_X`-modules; the comparison `supportedModelEquiv` of two models of `D_{QCoh,Z}(𝒪_X)` carries
-compactness and perfectness to an arbitrary model.  Perfectness at an arbitrary model is
-AxiomMath's `perfectSupported`, whose model is its instance argument.
+That the compact objects are the perfect ones ([Stacks, Tag 0A9B]) is proved first at the locally
+small model `SheafOfModules.hasDerivedCategory`, where the morphisms of `D(𝒪_X)` lie in the universe
+of the `𝒪_X`-modules; the comparison `supportedModelEquiv` of two models of `D_{QCoh,Z}(𝒪_X)`
+carries compactness and perfectness to an arbitrary model.  Perfectness at an arbitrary model is
+`perfectSupported`, whose model is its instance argument.
 
 ## References
 
@@ -105,10 +105,7 @@ From AxiomMath's [Stacks, Tag 0A9A] and [Stacks, Remark 0GEG]
 (`isCompactObject_iff_perfectSupported`), and the direct sums
 (`Supported.hasCoproducts_quasiCoherentSupportedDerivedCategory`).
 
-Perfectness is AxiomMath's `perfectSupported`, the perfectness of [Stacks, Remark 0GEG] at the
-model in force; at the locally small model it agrees with `RingedSpace.IsPerfect`, the
-perfectness of [Stacks, Tag 0A9B] (AxiomMath's
-`AlgebraicGeometry.RingedSpace.isPerfect_iff_perfectComplexes_isPerfect`). -/
+`perfectSupported` is the property of an object of `D_{qc,Z}(X)` to be perfect in `D(𝒪_X)`. -/
 @[paper GL26 "2.2"]
 theorem quasiCoherentSupported_compactlyGenerated :
     HasCoproducts.{u} (QuasiCoherentSupportedDerivedCategory X Z) ∧

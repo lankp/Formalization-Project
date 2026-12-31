@@ -15,11 +15,14 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteInt
 # Localization of the classes in $\operatorname{Ext}_{R \otimes_k R}(R, R)$
 
 Let $R \to S$ be a flat epimorphism of $k$-algebras with $R \otimes_k R$ Noetherian, for example $S
-= R_s$.  The isomorphism of [Stacks, Tag 0A6A] for $R \otimes_k R \to S \otimes_k S$ gives the
-localization map $\operatorname{Ext}^n_{R \otimes_k R}(R, R) \to \operatorname{Ext}^n_{S \otimes_k
-S}(S, S)$.  For $S = R_s$ it is the localization of the $R$-module at $s$, and it is the restriction
-of the isomorphism (5.1) of [Lan26l, Lemma 5.2] (`lem:global_hoch`) from $\operatorname{Spec}(R)$ to
-$D(s)$.
+= R_s$.  The isomorphism $R\operatorname{Hom}(M, N) \otimes^{\mathbf L} S^e \cong
+R\operatorname{Hom}(M \otimes^{\mathbf L} S^e, N \otimes^{\mathbf L} S^e)$ over $R \otimes_k R$, for
+$S^e = S \otimes_k S$ and $M = N = R$ ([Stacks, Tag 0A6A]), gives the localization map
+$\operatorname{Ext}^n_{R \otimes_k R}(R, R) \to \operatorname{Ext}^n_{S \otimes_k S}(S, S)$.  For $S
+= R_s$ it is the localization of the $R$-module at $s$, and it is the restriction from
+$\operatorname{Spec}(R)$ to $D(s)$ of the isomorphism between the sections of the sheaf of
+Hochschild classes over an affine open $\operatorname{Spec}(R)$ and $\operatorname{Ext}^n_{R
+\otimes_k R}(R, R)$ ([Lan26l, Lemma 5.2]).
 
 ## Main definitions
 
@@ -30,11 +33,11 @@ $D(s)$.
 * `DCAG.CompleteIntersection.localizedExt_hom`: its value on a class.
 * `DCAG.CompleteIntersection.isLocalizedModule_localizedExt`: it is the localization at $s$.
 * `DCAG.CompleteIntersection.sectionsHochschildSheafEquiv_restrict_eq_localizedExt`: the
-  isomorphism (5.1) for $D(s)$ is the localization of the one for $\operatorname{Spec}(R)$.
+  isomorphism of sections for $D(s)$ is the localization of the one for $\operatorname{Spec}(R)$.
 
 ## References
 
-* [Lan26l], Lemma 5.2 (`lem:global_hoch`)
+* [Lan26l], Lemma 5.2
 * [Stacks, Tag 0A6A]
 -/
 
@@ -105,7 +108,8 @@ theorem localizedExtAddHom_smul_of_tower (n : ℕ) (r : R)
 /-- For a flat epimorphism $R \to S$ of $k$-algebras, for example $S = R_s$, with $R \otimes_k R$
 Noetherian, the $R$-linear map $\operatorname{Ext}^n_{R \otimes_k R}(R, R) \to
 \operatorname{Ext}^n_{S \otimes_k S}(S, S)$ which sends a class to its localization: $\xi \mapsto 1
-\otimes \xi$ followed by the isomorphism of [Stacks, Tag 0A6A]. -/
+\otimes \xi$ followed by the isomorphism of the extension of scalars of $R\operatorname{Hom}$ with
+$R\operatorname{Hom}$ of the extensions of scalars ([Stacks, Tag 0A6A]). -/
 def localizedExt (n : ℕ) : Abelian.Ext (diagonalModule k R) (diagonalModule k R) n →ₗ[R]
     Abelian.Ext (diagonalModule k S) (diagonalModule k S) n :=
   { toFun := localizedExtAddHom k S n

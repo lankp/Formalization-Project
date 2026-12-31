@@ -118,7 +118,8 @@ theorem exists_compactifiedChart_squares :
     exact isOpenImmersion_comp B S hS _ _ hσ hif
 
 include hgp hZN hc hg'p hqp hq'p hq hq' in
-/-- **The two conclusions of [Nee23, Theorem 6.10] on the chart**: let `U` be an open subspace of
+/-- **Base change on the chart** ([Nee23, Theorem 6.10], a step of the proof): let `U` be an open
+subspace of
 `W₂` and of `W₁` which is flat over `W` and on which `f` has finite Tor-dimension.  Then `L(p' ∘
 r)^*` inverts the base change map `Lu^*g^× ⟶ f^×Lv^*`, and `L(p' ∘ r)^*Lu^*g^×` respects coproducts.
 -/

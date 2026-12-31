@@ -111,11 +111,12 @@ theorem nonvanishingOpen_symm_eq (s : Γ(M, ⊤)) :
         ((sectionsEquiv X M).symm s) = DCAG.NonvanishingOpen.nonvanishingOpen X M s :=
   Opens.ext (nonvanishingLocus_symm_eq X M s)
 
-/-! ### The nonvanishing locus in the stalk modules of Stacks Tag 01CB -/
+/-! ### The nonvanishing locus defined by the stalks of the module -/
 
 omit [DCAG.Ample.IsInvertibleModule X M] in
-/-- The nonvanishing locus of a family of sections, in the stalk modules of [Stacks, Tag 01CB], is
-that of its global section on the scheme. -/
+/-- The nonvanishing locus of a family of sections, `DCAG.SheafOfModules.nonvanishingLocus`, is
+defined by the stalks of the module as modules over the local rings ([Stacks, Tag 01CB]). It is the
+nonvanishing locus of the corresponding global section on the scheme. -/
 theorem stalkNonvanishingLocus_eq (s : (toSheafOfModules X M).sections) :
     DCAG.SheafOfModules.nonvanishingLocus (X := X.toRingedSpace) M s
       = DCAG.Ample.nonvanishingLocus M (sectionsEquiv X M s) := by
@@ -124,8 +125,8 @@ theorem stalkNonvanishingLocus_eq (s : (toSheafOfModules X M).sections) :
   exact not_congr Iff.rfl
 
 omit [DCAG.Ample.IsInvertibleModule X M] in
-/-- The nonvanishing locus of the family of a global section `s`, in the stalk modules of [Stacks,
-Tag 01CB], is that of `s`. -/
+/-- The nonvanishing locus of the family of a global section `s`, defined by the stalks of the
+module as modules over the local rings, is that of `s`. -/
 theorem stalkNonvanishingLocus_symm_eq (s : Γ(M, ⊤)) :
     DCAG.SheafOfModules.nonvanishingLocus (X := X.toRingedSpace) M
         ((sectionsEquiv X M).symm s) = DCAG.Ample.nonvanishingLocus M s := by

@@ -11,18 +11,16 @@ public import Preliminaries.CommutativeAlgebra.ExteriorAlgebra.Prod
 public import Mathlib.LinearAlgebra.DFinsupp
 
 /-!
-# The exterior power of a direct sum of sheaves of modules, at a stalk
+# Functoriality of the maps on stalks of sheaves of modules
 
-Let `X` be a topological space, `O♯` a sheaf of commutative rings on it and `F`, `G`, `H`
-sheaves of `O♯`-modules with `H` split as the direct sum of `F` and `G`. Then for each point `x`
-the stalk of the degree-`n` exterior power of `H` decomposes as
+Let `X` be a topological space and `O♯` a sheaf of commutative rings on it. If `f ≫ g = h` for
+morphisms of sheaves of `O♯`-modules, then the maps on the stalks at a point `x` satisfy
+`g_x ∘ f_x = h_x`.
 
-`(⋀ⁿ H)_x ≅ ⨁_{p + q = n} (⋀ᵖ F)_x ⊗_{O_x} (⋀^q G)_x`,
+## Main results
 
-which is the stalkwise form of the Künneth decomposition of an exterior power. The splitting of
-`H` is used only through the induced splitting of its stalk, so it is taken as a biproduct
-datum `F ⇄ H ⇄ G` and the degreewise statement is also available for an arbitrary splitting of
-the stalk alone.
+* `stalkMapL_comp_of_comp_eq_comp`: this statement for the `O♯_x`-linear maps
+  `PresheafOfModules.stalkMapL`.
 -/
 
 @[expose] public section

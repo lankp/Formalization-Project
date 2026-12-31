@@ -24,9 +24,9 @@ interchange of the two middle factors.
 
 * `CategoryTheory.nestedTensorSection_comp_whiskerLeft_braiding_inv`: in a braided category the
   nested product of two sections, read through the braiding, is their monoidal product followed by
-  `CategoryTheory.tensorμ`.
+  `CategoryTheory.MonoidalCategory.tensorμ`.
 * `AlgebraicGeometry.tensorSheafInterchange_hom_eq`: `AlgebraicGeometry.tensorSheafInterchange` is
-  `CategoryTheory.tensorμ` of the monoidal structure of [Stacks, Tag 01CA].
+  `CategoryTheory.MonoidalCategory.tensorμ` of the monoidal structure on the sheaves of modules.
 * `AlgebraicGeometry.tensorSheafInterchange_hom_eq_inv`: the interchange is inverse to the
   interchange with the middle two factors exchanged.
 * `AlgebraicGeometry.externalTensorDualTensorHomEquiv_externalTensorProductMap_tensorIso`: the value
@@ -84,7 +84,8 @@ theorem tensorμ_comp_tensorμ [BraidedCategory C]
     simp only [tensorμ, tensorδ, Iso.inv_ext' (hsymm X₂ Y₁)]
   rw [h, tensorμ_tensorδ]
 
-/-- The interchange `CategoryTheory.tensorμ`, with its three middle factors whiskered together. -/
+/-- The interchange `CategoryTheory.MonoidalCategory.tensorμ`, with its three middle factors
+whiskered together. -/
 private theorem associator_whiskerLeft_eq_tensorμ [BraidedCategory C] (X₁ X₂ Y₁ Y₂ : C) :
     (α_ X₁ X₂ (Y₁ ⊗ Y₂)).hom ≫ X₁ ◁ ((α_ X₂ Y₁ Y₂).inv ≫ (β_ X₂ Y₁).hom ▷ Y₂ ≫
       (α_ Y₁ X₂ Y₂).hom) ≫ (α_ X₁ Y₁ (X₂ ⊗ Y₂)).inv = tensorμ X₁ X₂ Y₁ Y₂ := by
@@ -115,8 +116,8 @@ section Reseated
 attribute [local instance] ringedSpaceMonoidal ringedSpaceBraided
 
 /-- The interchange isomorphism of the tensor product sheaf is the interchange
-`CategoryTheory.tensorμ` of the monoidal structure it is built from.  This is the definition of
-`AlgebraicGeometry.tensorSheafInterchange` with its middle factor named. -/
+`CategoryTheory.MonoidalCategory.tensorμ` of the monoidal structure it is built from.  This is the
+definition of `AlgebraicGeometry.tensorSheafInterchange` with its middle factor named. -/
 theorem tensorSheafInterchange_hom_eq_tensorμ
     (A B C D : SheafOfModules.{u} (structureSheafRing X)) :
     (tensorSheafInterchange X A B C D).hom = tensorμ A B C D :=
@@ -131,9 +132,9 @@ section Bridges
 attribute [local instance] DCAG.SheafOfModules.OnSpace.monoidal
   DCAG.SheafOfModules.OnSpace.braided
 
-/-- Left whiskering in `DCAG.SheafOfModules.OnSpace.monoidal` is left whiskering in the
-strict monoidal structure of [Stacks, Tag 01CA].  Both are the localized left whiskering
-conjugated by `DCAG.SheafOfModules.tensorObjIso`. -/
+/-- Left whiskering in `DCAG.SheafOfModules.OnSpace.monoidal` is left whiskering in the strict
+monoidal structure `DCAG.PullbackGradedAlgebra.monoidalCategory`. Both are the localized left
+whiskering conjugated by `DCAG.SheafOfModules.tensorObjIso`. -/
 theorem onSpace_whiskerLeft_eq_strict (A : SheafOfModules.{u} (structureSheafRing X))
     {B B' : SheafOfModules.{u} (structureSheafRing X)} (f : B ⟶ B') :
     A ◁ f =
@@ -144,8 +145,8 @@ theorem onSpace_whiskerLeft_eq_strict (A : SheafOfModules.{u} (structureSheafRin
   exact (DCAG.SheafOfModules.Strict.whiskerLeft_eq X.presheaf
     (structureSheafRing X).property A f).symm
 
-/-- Right whiskering in `DCAG.SheafOfModules.OnSpace.monoidal` is right whiskering in the
-strict monoidal structure of [Stacks, Tag 01CA]. -/
+/-- Right whiskering in `DCAG.SheafOfModules.OnSpace.monoidal` is right whiskering in the strict
+monoidal structure `DCAG.PullbackGradedAlgebra.monoidalCategory`. -/
 theorem onSpace_whiskerRight_eq_strict
     {A A' : SheafOfModules.{u} (structureSheafRing X)} (f : A ⟶ A')
     (B : SheafOfModules.{u} (structureSheafRing X)) :
@@ -157,8 +158,8 @@ theorem onSpace_whiskerRight_eq_strict
   exact (DCAG.SheafOfModules.Strict.whiskerRight_eq X.presheaf
     (structureSheafRing X).property f B).symm
 
-/-- The braiding of `DCAG.SheafOfModules.OnSpace.braided` is the braiding of the strict
-monoidal structure of [Stacks, Tag 01CA].  Both are
+/-- The braiding of `DCAG.SheafOfModules.OnSpace.braided` is the braiding of the strict monoidal
+structure `DCAG.PullbackGradedAlgebra.monoidalCategory`. Both are
 `DCAG.SheafOfModules.tensorSheafBraiding`. -/
 theorem onSpace_braiding_eq_strict (A B : SheafOfModules.{u} (structureSheafRing X)) :
     (β_ A B).hom =
@@ -207,7 +208,8 @@ theorem reseated_associator_eq_strict (A B C : SheafOfModules.{u} (structureShea
         (DCAG.PullbackGradedAlgebra.monoidalCategory X).toMonoidalCategoryStruct A B C :=
   _root_.SheafOfModules.associator_eq_strict X.sheaf A B C
 
-/-- The two structures of [Stacks, Tag 01CA] have the same left whiskering. -/
+/-- The structures `AlgebraicGeometry.ringedSpaceMonoidal` and
+`DCAG.SheafOfModules.OnSpace.monoidal` have the same left whiskering. -/
 theorem reseated_whiskerLeft_eq_onSpace (A : SheafOfModules.{u} (structureSheafRing X))
     {B B' : SheafOfModules.{u} (structureSheafRing X)} (f : B ⟶ B') :
     @MonoidalCategoryStruct.whiskerLeft _ _
@@ -215,7 +217,8 @@ theorem reseated_whiskerLeft_eq_onSpace (A : SheafOfModules.{u} (structureSheafR
   (DCAG.RingedSpace.whiskerLeft_eq_strict A f).trans
     (onSpace_whiskerLeft_eq_strict X A f).symm
 
-/-- The two structures of [Stacks, Tag 01CA] have the same right whiskering. -/
+/-- The structures `AlgebraicGeometry.ringedSpaceMonoidal` and
+`DCAG.SheafOfModules.OnSpace.monoidal` have the same right whiskering. -/
 theorem reseated_whiskerRight_eq_onSpace
     {A A' : SheafOfModules.{u} (structureSheafRing X)} (f : A ⟶ A')
     (B : SheafOfModules.{u} (structureSheafRing X)) :
@@ -224,21 +227,24 @@ theorem reseated_whiskerRight_eq_onSpace
   (DCAG.RingedSpace.whiskerRight_eq_strict f B).trans
     (onSpace_whiskerRight_eq_strict X f B).symm
 
-/-- The two structures of [Stacks, Tag 01CA] have the same braiding. -/
+/-- The structures `AlgebraicGeometry.ringedSpaceMonoidal` and
+`DCAG.SheafOfModules.OnSpace.monoidal` have the same braiding. -/
 theorem reseated_braiding_eq_onSpace (A B : SheafOfModules.{u} (structureSheafRing X)) :
     (@BraidedCategory.braiding _ _ (ringedSpaceMonoidal X) (ringedSpaceBraided X) A B).hom =
       (β_ A B).hom :=
   (DCAG.PullbackSheafTensor.braiding_eq_strict X A B).trans
     (onSpace_braiding_eq_strict X A B).symm
 
-/-- The two structures of [Stacks, Tag 01CA] have the same associator. -/
+/-- The structures `AlgebraicGeometry.ringedSpaceMonoidal` and
+`DCAG.SheafOfModules.OnSpace.monoidal` have the same associator. -/
 theorem reseated_associator_eq_onSpace (A B C : SheafOfModules.{u} (structureSheafRing X)) :
     @MonoidalCategoryStruct.associator _ _
         (ringedSpaceMonoidal X).toMonoidalCategoryStruct A B C = α_ A B C :=
   (reseated_associator_eq_strict X A B C).trans (onSpace_associator_eq_strict X A B C).symm
 
-/-- The two structures of [Stacks, Tag 01CA] have the same interchange.  The interchange is a
-composite of associators, whiskerings and one braiding, and the two structures agree on each. -/
+/-- The structures `AlgebraicGeometry.ringedSpaceMonoidal` and
+`DCAG.SheafOfModules.OnSpace.monoidal` have the same interchange.  The interchange is a composite
+of associators, whiskerings and one braiding, and the two structures agree on each. -/
 theorem reseated_tensorμ_eq_onSpace (A B C D : SheafOfModules.{u} (structureSheafRing X)) :
     @tensorμ _ _ (ringedSpaceMonoidal X) (ringedSpaceBraided X) A B C D = tensorμ A B C D := by
   simp only [tensorμ]
@@ -249,19 +255,20 @@ theorem reseated_tensorμ_eq_onSpace (A B C D : SheafOfModules.{u} (structureShe
     reseated_braiding_eq_onSpace]
   rfl
 
-/-! ### The interchange is the interchange of Tag 01CA -/
+/-! ### The interchange is that of the monoidal structure -/
 
 /-- The interchange isomorphism `AlgebraicGeometry.tensorSheafInterchange` is the interchange
-`CategoryTheory.tensorμ` of the monoidal structure `DCAG.SheafOfModules.OnSpace.monoidal`. -/
+`CategoryTheory.MonoidalCategory.tensorμ` of the monoidal structure
+`DCAG.SheafOfModules.OnSpace.monoidal`. -/
 theorem tensorSheafInterchange_hom_eq
     (A B C D : SheafOfModules.{u} (structureSheafRing X)) :
     (tensorSheafInterchange X A B C D).hom = tensorμ A B C D :=
   (tensorSheafInterchange_hom_eq_tensorμ X A B C D).trans
     (reseated_tensorμ_eq_onSpace X A B C D)
 
-/-- The interchange of the tensor product sheaf is inverse to the interchange with the two
-middle factors exchanged.  Both are `CategoryTheory.tensorμ` of the monoidal structure of
-[Stacks, Tag 01CA], whose braiding is a symmetry. -/
+/-- The interchange of the tensor product sheaf is inverse to the interchange with the two middle
+factors exchanged.  Both are `CategoryTheory.MonoidalCategory.tensorμ` of the monoidal structure on
+the sheaves of modules, whose braiding is a symmetry. -/
 theorem tensorSheafInterchange_hom_eq_inv
     (A B C D : SheafOfModules.{u} (structureSheafRing X)) :
     (tensorSheafInterchange X A C B D).hom = (tensorSheafInterchange X A B C D).inv :=

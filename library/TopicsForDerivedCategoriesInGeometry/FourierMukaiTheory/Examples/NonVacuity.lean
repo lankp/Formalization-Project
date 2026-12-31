@@ -28,11 +28,11 @@ For an arbitrary `T`, a zero object lies in `D_{qc,T}(X)` since its support is e
 (`DCAG.BaseChange.supp_eq_empty_of_isZero`).
 
 The proofs that a zero object is perfect and pseudo-coherent build the local models directly from
-Stacks 08G5 / 08FT (the zero complex is strictly perfect and the zero map to the restriction of a
-zero complex is an isomorphism).  The proof that a zero module is coherent in the sense of Stacks
-03DL(8) is AxiomMath's `DCAG.SheafOfModules.isCoherentOnSite_zero`
-(`library/AlgebraicSpaceTheory/CohomologyOfAlgebraicSpaces/Spaces/CoherentModules.lean`), reproduced
-here.
+the definitions: the zero complex is strictly perfect, and the zero map to the restriction of a
+zero complex is an isomorphism.  The proof that a zero module is coherent (of finite type, with the
+kernel of every morphism from a finite free module to it of finite type) is that of AxiomMath's
+`DCAG.SheafOfModules.isCoherentOnSite_zero`
+(`library/AlgebraicSpaceTheory/CohomologyOfAlgebraicSpaces/Spaces/CoherentModules.lean`).
 
 ## References
 

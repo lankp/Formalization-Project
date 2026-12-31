@@ -21,9 +21,9 @@ public import SchemeTheory.Varieties.EulerChar.BaseFieldInvariance
 # The dualizing complex of a proper scheme under extension of the ground field
 
 Let `X` be a proper scheme over a field `k`, let `K/k` be a field extension and let `X' = X_K` with
-projection `g' : X' ⟶ X`. Part (2) of [Stacks, Tag 0E32]: the pullbacks of
-`ω_X^• = f^×(𝒪_{Spec k})` and of `ω_X = H^{-1}(ω_X^•)` to `X'` are the dualizing complex and the
-dualizing sheaf of [Stacks, Tag 0BS2] for `X' ⟶ Spec K`.
+projection `g' : X' ⟶ X`. The pullbacks of `ω_X^• = f^×(𝒪_{Spec k})` and of `ω_X = H^{-1}(ω_X^•)` to
+`X'` are the dualizing complex and the dualizing sheaf for `X' ⟶ Spec K` ([Stacks, Tag 0E32], part
+(2)). Here `f^×` is the right adjoint of `Rf_*` for `f : X ⟶ Spec k`.
 
 ## Main results
 
@@ -67,9 +67,9 @@ variable {k K : Type u} [Field k] [Field K] [Algebra k K] {X X' : Scheme.{u}}
   (f : X ⟶ Spec (.of k)) [IsProper f] (g' : X' ⟶ X) (f' : X' ⟶ Spec (.of K))
   (h : IsPullback g' f' f (Spec.map (CommRingCat.ofHom (algebraMap k K))))
 
-/-- `L(g')^*ω_X^• ≅ ω_{X'}^•` for the base change `X' = X_K` of a proper scheme `X` over `k`
-along a field extension `K/k`: the pullback of the dualizing complex `f^×(𝒪_{Spec k})` of
-[Stacks, Tag 0BS2] is the dualizing complex of `X' ⟶ Spec K`. -/
+/-- `L(g')^*ω_X^• ≅ ω_{X'}^•` for the base change `X' = X_K` of a proper scheme `X` over `k` along a
+field extension `K/k`: the pullback of the dualizing complex `f^×(𝒪_{Spec k})` is the dualizing
+complex of `X' ⟶ Spec K`. -/
 def dualizingComplexOverFieldBaseChangeIso :
     haveI := isProper_of_isPullback_specMapAlgebraMap k K g' f' f h
     (quasiCoherentDerivedPullback' g').obj (dualizingComplexOverField f) ≅
@@ -87,9 +87,9 @@ def dualizingComplexOverFieldBaseChangeIso :
     (twistedInverseImage f' _).mapIso
       (quasiCoherentDerivedPullbackDerivedStructureSheafIsoOfFlat _)
 
-/-- `(g')^*ω_X ≅ ω_{X'}` for the base change `X' = X_K` of a proper scheme `X` over `k` along
-a field extension `K/k`: the pullback of the dualizing sheaf `ω_X = H^{-1}(ω_X^•)` of
-[Stacks, Tag 0BS2] is the dualizing sheaf of `X' ⟶ Spec K`. -/
+/-- `(g')^*ω_X ≅ ω_{X'}` for the base change `X' = X_K` of a proper scheme `X` over `k` along a
+field extension `K/k`: the pullback of the dualizing sheaf `ω_X = H^{-1}(ω_X^•)` is the dualizing
+sheaf of `X' ⟶ Spec K`. -/
 def dualizingSheafOverFieldBaseChangeIso :
     haveI := isProper_of_isPullback_specMapAlgebraMap k K g' f' f h
     (Scheme.Modules.pullback g').obj (dualizingSheafOverField f) ≅ dualizingSheafOverField f' :=

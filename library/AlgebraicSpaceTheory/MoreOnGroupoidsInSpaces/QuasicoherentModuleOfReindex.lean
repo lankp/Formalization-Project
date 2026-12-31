@@ -20,7 +20,7 @@ along two morphisms `a, b : V ⟶ Z`, with a morphism `τ : R ⟶ V` such that `
 `τ ≫ b = s ≫ ρ`. If `α` satisfies the cocycle law at the images in `V` of the composition and
 the two projections of the composable pairs of arrows, and restricts to the identification of
 inverse images along the image of the unit, then `(ρ^*ℳ, τ^*α)` is a quasi-coherent module on
-the groupoid (Stacks 0441).
+the groupoid (`AlgebraicGeometry.Space.QuasicoherentModule`).
 
 ## Main definitions
 
@@ -28,9 +28,8 @@ the groupoid (Stacks 0441).
 
 ## Main results
 
-* `AlgebraicGeometry.Space.transitionCocycle_of_descentTransport`,
-  `AlgebraicGeometry.Space.transitionUnit_of_descentTransport`: a morphism whose reindexings are
-  transported identifications satisfies the cocycle law, resp. the unit law.
+* `AlgebraicGeometry.Space.transitionCocycle_of_descentTransport`: a morphism whose reindexings are
+  transported identifications satisfies the cocycle law.
 -/
 
 @[expose] public noncomputable section

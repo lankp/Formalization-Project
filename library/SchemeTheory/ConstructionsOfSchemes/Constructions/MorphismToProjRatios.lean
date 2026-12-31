@@ -27,14 +27,15 @@ and with it a morphism `Y_s ⟶ D₊(f)` ([Stacks, Tag 01N8]).
 
 * `DCAG.AlgebraicGeometry.ProjChartFromRatios.mulSections`: The product of a global section of `L ^⊗
   n` and one of `L ^⊗ m`, a global section of `L ^⊗ (n + m)`.
-* `DCAG.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections`: The graded map `ψ : A^{(d)} →
-  Γ_*(Y, L)` of [Stacks, Tag 01N8]: for each `n` an additive map from `𝒜 (n
+* `DCAG.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections`: The graded map
+  `ψ : A^{(d)} → Γ_*(Y, L)` ([Stacks, Tag 01N8]): for each `n` an additive map from `𝒜 (n * d)` to
+  the global sections of `L ^⊗ n`, multiplicative in `n`.
 * `DCAG.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections.pow`: The `n`-th power `s ^ n = ψ(f ^
   n)` of the section `s = ψ(f)`.
 * `DCAG.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections.ratio`: The ratio `x / s ^ n` of a
   global section of `L ^⊗ n` by the `n`-th power of `s`, over an open `W` in `Y_s`.
 * `DCAG.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections.homogeneousRatios`: The family of
-  homogeneous ratios `a / f ^ n ↦ ψ(a) / s ^ n` of [Stacks, Tag 01N8]. It gives the ring map
+  homogeneous ratios `a / f ^ n ↦ ψ(a) / s ^ n` ([Stacks, Tag 01N8]). It gives the ring map
   `ψ_{(f)} : A_{(f)} → Γ(Y_s, 𝒪_Y)` and the chart morphism `Y_s ⟶ D₊(f)`.
 * `DCAG.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections.chart` and
   `DCAG.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections.toDegreeOpen`: the chart morphism
@@ -127,7 +128,8 @@ def mulSections {n m : ℕ} (s : Γ(MonoidalCategory.tensorPow L n, ⊤))
     Γ(MonoidalCategory.tensorPow L (n + m), ⊤) :=
   (mulMap (secOf L s) m).app ⊤ t
 
-/-- The product of global sections is the product of the section ring of [Stacks, Tag 01CV]. -/
+/-- The product `mulSections` of global sections is the product of the graded ring `Γ_*(Y, L)`
+([Stacks, Tag 01CV]). -/
 theorem mulSections_globalSection {n m : ℕ} (s : powSections L n) (t : powSections L m) :
     mulSections L (globalSection Y _ s) (globalSection Y _ t)
       = globalSection Y _ (mul s t) := by
@@ -193,8 +195,8 @@ end Bridge
 
 variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
 
-/-- The graded map `ψ : A^{(d)} → Γ_*(Y, L)` of [Stacks, Tag 01N8]: for each `n` an additive map
-from `𝒜 (n * d)` to the global sections of `L ^⊗ n`, multiplicative across degrees. The condition
+/-- The graded map `ψ : A^{(d)} → Γ_*(Y, L)` ([Stacks, Tag 01N8]): for each `n` an additive map from
+`𝒜 (n * d)` to the global sections of `L ^⊗ n`, multiplicative across degrees. The condition
 `ψ(1) = 1` is not part of it. -/
 structure VeroneseSections (𝒜 : ℕ → σ) [GradedRing 𝒜] (d : ℕ) {Y : Scheme.{u}}
     (L : Y.Modules) where
@@ -303,7 +305,7 @@ theorem ratio_res {W' : Y.Opens} (h : W' ≤ W) (n : ℕ) (x : Γ(MonoidalCatego
 
 /-! ### The homogeneous ratios, and the chart -/
 
-/-- The family of homogeneous ratios `a / f ^ n ↦ ψ(a) / s ^ n` of [Stacks, Tag 01N8]. It gives the
+/-- The family of homogeneous ratios `a / f ^ n ↦ ψ(a) / s ^ n` ([Stacks, Tag 01N8]). It gives the
 ring map `ψ_{(f)} : A_{(f)} → Γ(Y_s, 𝒪_Y)` and the chart morphism `Y_s ⟶ D₊(f)`. -/
 def homogeneousRatios : DCAG.MorphismToProj.HomogeneousRatios 𝒜 hf ↥Γ(Y, W) where
   toFun n := (ψ.ratioHom hf hW n).comp (ψ.toFun n)
@@ -356,7 +358,8 @@ theorem lift_res (hd : 0 < d) {W' : Y.Opens} (h : W' ≤ W) :
   DCAG.ProjGlobalSectionsAppTop.away_ringHom_ext 𝒜 hf fun n x hx ↦
     (ψ.lift_mk_res hf hW hd h n x hx).symm
 
-/-- The chart morphism `W ⟶ D₊(f)` of [Stacks, Tag 01N8]. -/
+/-- The morphism `W ⟶ D₊(f)` given by the ratios of the sections, for `W` an open on which the
+section `ψ(f)` generates ([Stacks, Tag 01N8]). -/
 def chart (hd : 0 < d) : W.toScheme ⟶ (AlgebraicGeometry.Proj.basicOpen 𝒜 f).toScheme :=
   (ψ.homogeneousRatios hf hW).chart hd
 

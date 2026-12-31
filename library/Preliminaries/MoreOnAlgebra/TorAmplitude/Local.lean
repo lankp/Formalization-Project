@@ -67,8 +67,9 @@ private theorem extendScalars_instances_of_flat
 
 /-! ## Faithfully flat descent -/
 
-/-- Restriction of scalars along a flat ring map preserves a Tor-amplitude bound: this is the
-projective-resolution form of Stacks 066J. -/
+/-- Restriction of scalars along a flat ring map preserves a Tor-amplitude bound: this is the first
+step of faithfully flat descent of Tor amplitude ([Stacks, Tag 066J]), for Tor amplitude computed by
+projective resolutions. -/
 private theorem hasTorAmplitude_restrictScalars_of_flat
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] [Module.Flat R S]
     (L : CochainComplex (ModuleCat.{u} S) ℤ) (a b : ℤ)

@@ -12,11 +12,10 @@ public import Mathlib.CategoryTheory.ObjectProperty.ColimitsOfShape
 public import TriangulatedCategories.Triangulated
 
 /-!
-# Lemma 2.3(1): closure of the iso-locus under coproducts and cofactors
+# Closure of the iso-locus under coproducts and cofactors
 
-This file proves both halves of Lemma 2.3(1) of
-
-  E. Guisado Villalgordo, P. Lank, *Relative Fourier--Mukai theory for algebraic spaces*:
+The *iso-locus* of a natural transformation is the full subcategory of the objects at which it is an
+isomorphism.  It is closed under coproducts and cofactors ([GL26, Lemma 2.3 (1)]):
 
 * if every component of a natural transformation on a family is an isomorphism, and
   the source and target functors preserve the coproduct of that family, then the
@@ -24,11 +23,12 @@ This file proves both halves of Lemma 2.3(1) of
 * conversely, if the component at the coproduct is an isomorphism, then so is every
   component at a cofactor.
 
-[GL26] states the lemma under the hypothesis that `C` has all `I`-indexed coproducts and that `F, G`
-preserve them; the formal statements below assume only the one coproduct involved, which is what the
-argument uses.  The cofactor half needs zero morphisms in the target (GL26's categories are
-preadditive), used to define the projection `∐ X ⟶ X i` by the universal property; no finiteness
-assumption on the index type is needed.
+Only the one coproduct involved has to exist and to be preserved.  The second statement needs zero
+morphisms in the target, used to define the projection `∐ X ⟶ X i` by the universal property; no
+finiteness assumption on the index type is needed.
+
+For a trinatural transformation of triangulated functors that preserve coproducts, the iso-locus is
+a localizing subcategory ([GL26, Lemma 2.3 (2)]).
 
 ## Main results
 
@@ -117,7 +117,7 @@ theorem NatTrans.isClosedUnderIsomorphisms_isIso_app {F G : C ⥤ D} (η : F ⟶
     ObjectProperty.IsClosedUnderIsomorphisms (fun X : C ↦ IsIso (η.app X)) :=
   ⟨fun e h ↦ (NatTrans.isIso_app_iff_of_iso η e).1 h⟩
 
-/-! ### The cofactor half of Lemma 2.3(1) -/
+/-! ### Closure of the iso-locus under cofactors -/
 
 /-- If a map between two `I`-indexed coproducts is induced by maps `p i` on the
 cofactors, and the coproduct map is an isomorphism, then every `p i` is an
@@ -149,8 +149,8 @@ part.  Let `η : F ⟶ G` be a natural transformation and suppose that `F` and `
 coproduct `∐ A`.  If the component of `η` at the coproduct is an isomorphism, then every component
 at a cofactor is an isomorphism.
 
-The target category is assumed to have zero morphisms, as in the preadditive setting of [GL26];
-these are used to project a coproduct onto one cofactor.  No finiteness assumption on `I` is needed.
+The target category is assumed to have zero morphisms; these are used to project a coproduct onto
+one cofactor.  No finiteness assumption on `I` is needed.
 
 Source statement: Let $\eta\colon F\Rightarrow G$ be a natural transformation of functors
 $\mathcal{A}\overset{F}{\underset{G}{\rightrightarrows}}\mathcal{B}$ of categories, where
@@ -185,7 +185,7 @@ theorem NatTrans.isIso_app_of_isIso_coproduct [HasZeroMorphisms D]
     infer_instance
   exact isIso_of_isIso_sigmaMap (fun j ↦ η.app (A j)) i
 
-/-! ### The localizing part of Lemma 2.3(2) -/
+/-! ### Closure of the iso-locus of a trinatural transformation under coproducts -/
 
 namespace Trinatural
 

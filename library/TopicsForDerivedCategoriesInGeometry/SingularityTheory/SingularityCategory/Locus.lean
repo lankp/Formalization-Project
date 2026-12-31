@@ -25,9 +25,9 @@ singularity categories.
 
 ## Main results
 
-* `DCAG.SingularityCategory.mem_fullyFaithfulLocus_iff`, `…mem_equivalenceLocus_iff`: in
-  Setup 4.2 the points of `fm_sg(E)` and of `FM_sg(E)` are those at which `Φ_{E_t}^sg` is fully
-  faithful, respectively an equivalence, for some étale germ.
+* `DCAG.SingularityCategory.mem_fullyFaithfulLocus_iff`, `…mem_equivalenceLocus_iff`: the points of
+  `fm_sg(E)` and of `FM_sg(E)` are those at which `Φ_{E_t}^sg` is fully faithful, respectively an
+  equivalence, for some étale germ.
 
 ## References
 
@@ -146,8 +146,9 @@ theorem symmGermTransformSg_eq {p : Pts S'} (s : EtaleGerm S' p) :
         (s.isQuasiAffineHom_localHom hS'.2.1) hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ :=
   rfl
 
-/-- In Setup 4.2 a point `p` lies in `fm_sg(K)` if and only if `Φ_{K_t}^sg` is fully faithful for
-the morphism `t : Spec 𝒪_{U,u} ⟶ S'` of some étale germ `(U, u)` of `(S', p)`. -/
+/-- Let `f_i : Y_i ⟶ S'` be proper and flat, `S'` Noetherian, and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`
+relatively perfect over each `Y_i`.  A point `p` lies in `fm_sg(K)` if and only if `Φ_{K_t}^sg` is
+fully faithful for the morphism `t : Spec 𝒪_{U,u} ⟶ S'` of some étale germ `(U, u)` of `(S', p)`. -/
 theorem mem_fullyFaithfulLocus_iff {p : Pts S'} :
     p ∈ fullyFaithfulLocus f₁ f₂ K ↔
       ∃ s : EtaleGerm S' p, (germTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ s).Full ∧
@@ -157,8 +158,9 @@ theorem mem_fullyFaithfulLocus_iff {p : Pts S'} :
       (s.isNoetherianSpace_localSpace hS') (s.isQuasiAffineHom_localHom hS'.2.1)
       hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂
 
-/-- In Setup 4.2 a point `p` lies in `FM_sg(K)` if and only if `Φ_{K_t}^sg` is an equivalence for
-the morphism `t : Spec 𝒪_{U,u} ⟶ S'` of some étale germ `(U, u)` of `(S', p)`. -/
+/-- Let `f_i : Y_i ⟶ S'` be proper and flat, `S'` Noetherian, and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`
+relatively perfect over each `Y_i`.  A point `p` lies in `FM_sg(K)` if and only if `Φ_{K_t}^sg` is
+an equivalence for the morphism `t : Spec 𝒪_{U,u} ⟶ S'` of some étale germ `(U, u)` of `(S', p)`. -/
 theorem mem_equivalenceLocus_iff {p : Pts S'} :
     p ∈ equivalenceLocus f₁ f₂ K ↔
       ∃ s : EtaleGerm S' p,

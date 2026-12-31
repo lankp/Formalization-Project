@@ -91,7 +91,7 @@ private theorem ringKrullDim_fiber_le_natCard {R T σ : Type*} [CommRing R] [Com
   exact (ringKrullDim_eq_of_ringEquiv e).trans_le
     (ringKrullDim_le_natCard_of_quasiFinite_mvPolynomial 𝔭.ResidueField)
 
-/-! ### Stacks 00QH -/
+/-! ### Semicontinuity of the relative dimension -/
 
 /-- Let `S` be an `R`-algebra of finite type and `𝔮` a prime of `S` with `dim_𝔮(S/R) ≤ n`. There is
 a `g ∉ 𝔮` such that every fibre of `Spec S_g → Spec R` has dimension at most `n`. -/

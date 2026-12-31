@@ -14,8 +14,9 @@ public import SchemeTheory.MorphismsOfSchemes.Smooth.SmoothFormallySmoothCard
 
 Let `f : X ⟶ S` be a morphism of schemes locally of finite presentation, let `i : T ⟶ T'` be a
 first-order thickening with `T'` affine and let `a : T ⟶ X`, `h : T' ⟶ S` present a lifting
-problem for `f`. The Čech differential of the family of chart-local differences of the local
-solutions of step (I) of [Stacks Project, Tag 02H6] compares, at a triple overlap, three
+problem for `f`. A smooth `f` has solutions locally on `T'`, and the differences of these form a
+Čech cocycle, by which they are corrected to a global solution ([Stacks Project, Tag 02H6]). At a
+triple overlap the Čech differential compares three
 differences formed over three *different* basic opens and in two *different* charts. Bringing
 them into one chart over one basic open is a single operation performed in two stages, and this
 file is that operation.

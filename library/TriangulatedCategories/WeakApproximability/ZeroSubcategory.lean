@@ -13,8 +13,8 @@ public import TriangulatedCategories.WeakApproximability.CompactThick
 
 The full triangulated subcategory `ZeroSubcategory C` of the zero objects of a pretriangulated
 category `C`, and its weak approximation data: every triangle in it is distinguished, it has
-coproducts indexed by any universe and `w`-small morphism types, and it is weakly approximable, both
-in the sense of Definition 2.1 of [LP26] and for every coproduct universe `w`.
+coproducts indexed by any universe and `w`-small morphism types, and it is weakly approximable
+(`IsWeaklyApproximable.{w}`) for every coproduct universe `w`.
 
 ## Main definitions
 
@@ -127,7 +127,7 @@ def ZeroSubcategory.tStructure : TStructure (ZeroSubcategory C) where
 @[simp]
 theorem ZeroSubcategory.tStructure_le (n : ℤ) : (ZeroSubcategory.tStructure C).le n = ⊤ := rfl
 
-/-- **Non-vacuity of Definition 2.1**: `(G, ZeroSubcategory.tStructure C, 1)` satisfies the
+/-- **An example of weak approximation data**: `(G, ZeroSubcategory.tStructure C, 1)` satisfies the
 conditions of weak approximation data on `ZeroSubcategory C`, for every object `G`. -/
 theorem ZeroSubcategory.isWeakApproximationData (G : ZeroSubcategory C) :
     IsWeakApproximationData.{w} G (ZeroSubcategory.tStructure C) 1 where

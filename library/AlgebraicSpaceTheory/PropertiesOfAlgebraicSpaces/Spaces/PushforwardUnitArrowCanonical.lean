@@ -13,9 +13,9 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Pushforwar
 # The first arrow of the sequence `0 → f_*F → a_*(F|_U) → b_*(F|_R)` on sections
 
 Let `f : X ⟶ Y` be a morphism of algebraic spaces, `τ : U ⟶ X` an étale morphism and `a = τ ≫ f`.
-For a sheaf of sets `G` on the small étale site of `X`, the first arrow `f_*G ⟶ a_*(G|_U)` of the
-sequence of Stacks 03M8 is defined by the unit `G ⟶ τ_*(G|_U)`. On sections over `V` it is the
-restriction of sections along the projection `U ⨯ (V ×_Y X) ⟶ V ×_Y X`.
+For a sheaf of sets `G` on the small étale site of `X`, the first arrow `f_*G ⟶ a_*(G|_U)`
+(`AlgebraicGeometry.Space.chartDirectImageUnitArrow`) is defined by the unit `G ⟶ τ_*(G|_U)`. On
+sections over `V` it is the restriction of sections along the projection `U ⨯ (V ×_Y X) ⟶ V ×_Y X`.
 
 ## Main definitions
 
@@ -30,7 +30,7 @@ restriction of sections along the projection `U ⨯ (V ×_Y X) ⟶ V ×_Y X`.
 
 ## Notation
 
-* `𝒞 X`: the restriction of sheaves to the small étale site of `X`, an equivalence (Stacks 03G1).
+* `𝒞 X`: the restriction of sheaves to the small étale site of `X`, an equivalence.
 * `𝓔 G`: the extension of a sheaf `G` on the small étale site to all algebraic spaces étale over
   `X`.
 * `𝒯 f`: the direct image of sheaves on these larger sites.
@@ -199,8 +199,8 @@ theorem counit_comp_smallEtaleSetRestrictionAdjunction_unit :
     (smallEtaleSetRestrictionAdjunction_unit_comparison B S hS τ hτ (𝓔 G))).trans
       ((𝒞 X).map_comp _ _).symm
 
-/-- The first arrow `f_*G ⟶ (τ ≫ f)_*(G|_U)` of the sequence of Stacks 03M8 is the restriction of an
-arrow between sheaves on the algebraic spaces étale over `Y`. -/
+/-- The first arrow `f_*G ⟶ (τ ≫ f)_*(G|_U)` given by the unit of étale restriction is the
+restriction of an arrow between sheaves on the algebraic spaces étale over `Y`. -/
 theorem chartDirectImageUnitArrow_eq_comparison_map (f : X ⟶ Y) :
     chartDirectImageUnitArrow B S hS f hτ G =
       (𝒞 Y).map (((𝒯 f).map
@@ -219,8 +219,8 @@ theorem chartDirectImageUnitArrow_eq_comparison_map (f : X ⟶ Y) :
     ((spacesEtaleExtensionRestrictionIso B S hS τ hτ).app G).inv)).trans
       (Category.assoc _ _ _).symm
 
-/-- On sections over `V`, the first arrow `f_*G ⟶ (τ ≫ f)_*(G|_U)` of the sequence of Stacks 03M8 is
-the restriction of sections of `𝓔 G` along `V ×_Y U ⟶ V ×_Y X`. -/
+/-- On sections over `V`, the first arrow `f_*G ⟶ (τ ≫ f)_*(G|_U)` given by the unit of étale
+restriction is the restriction of sections of `𝓔 G` along `V ×_Y U ⟶ V ×_Y X`. -/
 theorem chartDirectImageUnitArrow_baseChangeIso (f : X ⟶ Y) :
     (chartDirectImageUnitArrow B S hS f hτ G).hom ≫
         (directImageEtaleRestrictionBaseChangeIso B S hS τ hτ f G).hom =
@@ -240,8 +240,9 @@ theorem chartDirectImageUnitArrow_baseChangeIso (f : X ⟶ Y) :
     (congrArg (Functor.whiskerLeft (comparisonFunctor B S hS Y).op)
       (spacesDirectImageUnitArrow_hom B S hS τ hτ f (𝓔 G)))
 
-/-- On sections over `V`, the first arrow `f_*G ⟶ (τ ≫ f)_*(G|_U)` of the sequence of Stacks 03M8 is
-the restriction of sections of `𝓔 G` along the projection `U ⨯ (V ×_Y X) ⟶ V ×_Y X`. -/
+/-- On sections over `V`, the first arrow `f_*G ⟶ (τ ≫ f)_*(G|_U)` given by the unit of étale
+restriction is the restriction of sections of `𝓔 G` along the projection `U ⨯ (V ×_Y X) ⟶ V ×_Y X`.
+-/
 theorem chartDirectImageUnitArrow_sectionsIso (f : X ⟶ Y) :
     (chartDirectImageUnitArrow B S hS f hτ G).hom ≫
         (directImageEtaleRestrictionSectionsIso B S hS τ hτ f G).hom =

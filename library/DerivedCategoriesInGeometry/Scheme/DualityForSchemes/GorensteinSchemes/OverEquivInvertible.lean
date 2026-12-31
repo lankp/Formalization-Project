@@ -188,8 +188,8 @@ def overEquivDerivedUnitIso :
         (overEquivUnitIso X U)
 
 /-- **An object `K` of `D(𝒪_X|_{X/U})` is invertible if its image in `D(𝒪_U)` is**, for monoidal
-structures whose tensor products are isomorphic to the derived tensor bifunctors of
-[Stacks, Tag 06YU] and whose units correspond. -/
+structures whose tensor products are isomorphic to the derived tensor bifunctors and whose units
+correspond. -/
 theorem isInvertible_of_isInvertible_overEquiv_obj
     (mS : MonoidalCategory (DerivedCategory
       (DCAG.SheafOfModules.DerivedMonoidal.Mod (sliceRingSheaf X U))))
@@ -221,7 +221,7 @@ theorem isInvertible_of_isInvertible_overEquiv_obj
     mS mU bS cmpS cmpU unitε K hK
 
 /-- **An object `K` of `D(𝒪_X|_{X/U})` is invertible if its image in `D(𝒪_U)` is**, for the monoidal
-structures of [Stacks, Tag 0FPT]. -/
+structures `DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal` of the derived tensor products. -/
 theorem isInvertible_of_isInvertible_overEquiv
     (K : DerivedCategory (DCAG.SheafOfModules.DerivedMonoidal.Mod (sliceRingSheaf X U)))
     (hK : letI := DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal (openRingSheaf X U)

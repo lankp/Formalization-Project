@@ -94,8 +94,8 @@ theorem isAffineHom_pullbackMap
   rw [heq]
   exact isAffineHom_comp B S hS _ _ hd hmAff
 
-/-- The terminal presheaf over `Spec ℤ` is locally Noetherian, in the étale-local sense of [Stacks
-Project, Tag 03E6]. -/
+/-- The terminal presheaf over `Spec ℤ` is locally Noetherian: every scheme étale over it is
+([Stacks Project, Tag 03E6]). -/
 theorem hasEtaleLocalProperty_isLocallyNoetherian_terminal :
     HasEtaleLocalProperty B (⊤_ Scheme.{u}) B.contains_terminal
       (⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u))

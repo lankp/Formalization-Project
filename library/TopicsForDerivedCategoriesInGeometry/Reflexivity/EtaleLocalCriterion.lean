@@ -26,23 +26,26 @@ public import TopicsForDerivedCategoriesInGeometry.Reflexivity.CanonicalMorphism
 public import TopicsForDerivedCategoriesInGeometry.Reflexivity.EtaleLocal
 
 /-!
-# GL26 Lemma 8.3: derived reflexivity and étale presentations
+# Derived reflexivity and étale presentations
 
-Guisado Villalgordo–Lank (GL26), **Lemma 8.3** (`lem:derived_reflexive_by_covers`): for `X`
-Noetherian and `E, A ∈ D^b_coh(X)` with `E` and `R𝓗om(E, A)` bounded pseudo-coherent, the
+For `X` Noetherian and `E, A ∈ D^b_coh(X)` with `E` and `R𝓗om(E, A)` bounded pseudo-coherent, the
 following are equivalent: `E` is derived `A`-reflexive; there is an isomorphism
 `E ≅ R𝓗om(R𝓗om(E, A), A)`; `Ls^*E` is derived `Ls^*A`-reflexive for every quasi-compact and
-quasi-separated étale `s : Y ⟶ X` from a scheme; this holds for some étale presentation.
+quasi-separated étale `s : Y ⟶ X` from a scheme; this holds for some étale presentation
+([GL26, Lemma 8.3]).
 
 ## Main results
 
-* `isDerivedReflexive_yonedaSpace_iff`: **[AIL11, Proposition 1.3.3]**, (i) ⇔ (ii), for a
-  Noetherian scheme.
+* `isDerivedReflexive_yonedaSpace_iff`: on a Noetherian scheme, `F ∈ D^b_coh` is derived
+  `A`-reflexive if and only if `R𝓗om(F, A)` is bounded above and `F` is isomorphic to its double
+  dual in any way ([AIL11, Proposition 1.3.3]).
 * `isDerivedReflexive_pull_of_nonempty_iso_bidual`: the pullback of an isomorphism
   `E ≅ R𝓗om(R𝓗om(E, A), A)` makes `Ls^*E` derived `Ls^*A`-reflexive.
-* `isDerivedReflexive_of_nonempty_iso_bidual`: **Lemma 8.3**, (2) ⇒ (1).
-* `tfae_isDerivedReflexive_nonempty_iso_pull`: **Lemma 8.3**, the four conditions are equivalent.
-* `isDerivedReflexive_iff_of_iso`: **Lemma 8.3**, the last claim.
+* `isDerivedReflexive_of_nonempty_iso_bidual`: `E` is derived `A`-reflexive if there is an
+  isomorphism `E ≅ R𝓗om(R𝓗om(E, A), A)`.
+* `tfae_isDerivedReflexive_nonempty_iso_pull`: the four conditions are equivalent.
+* `isDerivedReflexive_iff_of_iso`: for `A ≅ A'`, derived `A`-reflexive and derived `A'`-reflexive
+  are the same.
 * `isZero_of_iso_biprod`: cancellation for quasi-coherent modules of finite type.
 * `isIso_of_isSplitMono_of_iso`: a split monomorphism `i : P ⟶ Q` with `Q ≅ P` is invertible
   when `P` has coherent cohomology.
@@ -51,30 +54,30 @@ quasi-separated étale `s : Y ⟶ X` from a scheme; this holds for some étale p
 
 ### Rendering
 
-* "A scheme `Y` with an étale morphism to `X`" is an object `U` of the big fppf site with a
-  morphism `s : h_U ⟶ X` of algebraic spaces (`yonedaSpace`), `s` étale (AxiomMath's `IsEtale`);
-  an étale presentation is such an `s` that is moreover surjective (`IsSurjective`).
+* "A scheme `Y` with an étale morphism to `X`" is an object `U` of the big fppf site with a morphism
+  `s : h_U ⟶ X` of algebraic spaces (`yonedaSpace`), `s` étale (`IsEtale`); an étale presentation is
+  such an `s` that is moreover surjective (`IsSurjective`).
 * "Noetherian" is `AlgebraicSpace.IsNoetherianSpace`; `D^b_coh(X)` is `AlgebraicSpace.DbCoh`.
 
-### The proposition of Avramov, Iyengar and Lipman
+### Any isomorphism with the double dual is enough
 
-[AIL11, Proposition 1.3.3], (ii) ⇒ (i), is proved on a Noetherian scheme regarded as an algebraic
-space, by the argument of [AIL10, 2.2 and Proposition 2.3].  The proof uses AxiomMath's
-`module_finite_sections_of_isFiniteTypeOnSite` and Mathlib's
-`OrzechProperty.injective_of_surjective_endomorphism`.
+The canonical morphism of `R𝓗om(E, A)` into its double dual is a split monomorphism.  Its target is
+isomorphic to `R𝓗om(E, A)` by the given isomorphism, and a split monomorphism between isomorphic
+complexes with coherent cohomology is invertible, because a surjective endomorphism of a finitely
+generated module over a commutative ring is injective ([AIL10, 2.2 and Proposition 2.3]).
 
 ### Non-vacuity
 
-`DCAG.Examples.tfae_isDerivedReflexive_nonempty_iso_pull_nonVacuity`.
+An example is `DCAG.Examples.tfae_isDerivedReflexive_nonempty_iso_pull_nonVacuity`.
 
 ## References
 
-* GL26 Lemma 8.3
+* [GL26] Lemma 8.3
 * [AIL10] L. Avramov, S. B. Iyengar, J. Lipman, *Reflexivity and rigidity for complexes, I:
   Commutative rings*, 2.2 and Proposition 2.3
 * [AIL11] L. Avramov, S. B. Iyengar, J. Lipman, *Reflexivity and rigidity for complexes, II:
   Schemes*, Proposition 1.3.3
-* Stacks Project, Tags 04LX, 04ZK, 08IK, 08JB, 0A89, 0A8A, 0D0S
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 08JB
 
 ## Tags
 
@@ -230,8 +233,7 @@ theorem isIso_reflexMap_of_iso {E F : D B S hS X} (α : E ≅ F) (A : D B S hS X
 
 /-- **[AIL11, Proposition 1.3.3], (i) ⇔ (ii)**: for a Noetherian scheme `U` and `F, A ∈ D^b_coh(U)`,
 `F` is derived `A`-reflexive if and only if `R𝓗om(F, A)` is bounded above and there is an
-isomorphism `F ≅ R𝓗om(R𝓗om(F, A), A)`.  The proof is that of [AIL10, 2.2 and Proposition 2.3].  The
-scheme is regarded as an algebraic space.
+isomorphism `F ≅ R𝓗om(R𝓗om(F, A), A)`.  The scheme is regarded as an algebraic space.
 
 Source statement: "Let $X$ be a noetherian scheme, and $A, F \in D^b_c(X)$.  Then the following
 conditions are equivalent.  (i) $F$ is derived $A$-reflexive.  (ii) $\mathbf{R}\mathcal{H}om_X(F, A)
@@ -270,10 +272,10 @@ theorem isDerivedReflexive_yonedaSpace_iff
   have := isIso_reflexMap_sheafHomObj (sheafHomObj E A) A
   exact ⟨isIso_reflexMap_of_iso α A, hEb, hDb⟩
 
-/-! ### Lemma 8.3 -/
+/-! ### Étale presentations of a Noetherian algebraic space -/
 
 /-- A quasi-compact and quasi-separated étale morphism to a Noetherian algebraic space has
-Noetherian source: étale morphisms are locally of finite type (Stacks 04ZK). -/
+Noetherian source: étale morphisms are locally of finite type. -/
 theorem isNoetherianSpace_of_isEtale {Y : AlgebraicSpaces B S hS}
     (hX : AlgebraicSpace.IsNoetherianSpace X) (s : Y ⟶ X) (hs : IsEtale B S hS s.hom)
     (hqc : IsQuasiCompact B S hS s.hom) (hqs : IsQuasiSeparated B S hS s.hom) :
@@ -283,10 +285,10 @@ theorem isNoetherianSpace_of_isEtale {Y : AlgebraicSpaces B S hS}
     isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Y.2 X.2 s.hom
       (isLocallyOfFiniteType_of_isEtale' B S hS s.hom hs) hX.2.2⟩
 
-/-- **Lemma 8.3**, the common step of (2) ⇒ (1) and (2) ⇒ (3): for `X` Noetherian and
-`s : U ⟶ X` étale, quasi-compact and quasi-separated from a scheme, an isomorphism
-`E ≅ R𝓗om(R𝓗om(E, A), A)` makes `Ls^*E` derived `Ls^*A`-reflexive.  The isomorphism is pulled back
-along `s` (Stacks 04LX and 08JB), and [AIL11, Proposition 1.3.3] applies on `U`. -/
+/-- **Lemma 8.3**, the common step of (2) ⇒ (1) and (2) ⇒ (3): for `X` Noetherian and `s : U ⟶ X`
+étale, quasi-compact and quasi-separated from a scheme, an isomorphism `E ≅ R𝓗om(R𝓗om(E, A), A)`
+makes `Ls^*E` derived `Ls^*A`-reflexive.  The isomorphism is pulled back along `s`, as `R𝓗om`
+commutes with étale pullback, and `isDerivedReflexive_yonedaSpace_iff` applies on `U`. -/
 theorem isDerivedReflexive_pull_of_nonempty_iso_bidual
     (hX : AlgebraicSpace.IsNoetherianSpace X) {E A : D B S hS X} (hE : DbCoh X E)
     (hA : DbCoh X A)
@@ -330,10 +332,10 @@ theorem exists_qcqs_etale_chart
 variable (B S hS) in
 /-- **Lemma 8.3, (2) ⇒ (1)** (`lem:derived_reflexive_by_covers`): for `X` Noetherian,
 `A ∈ D^b_coh(X)` and `E`, `R𝓗om(E, A)` bounded pseudo-coherent, an isomorphism
-`E ≅ R𝓗om(R𝓗om(E, A), A)` makes `E` derived `A`-reflexive.  Over an étale presentation
-`s : U ⟶ X` the canonical morphism of `Ls^*E` is an isomorphism
-(`isDerivedReflexive_pull_of_nonempty_iso_bidual`), so the canonical morphism of `E` is one by
-Lemma 2.14. -/
+`E ≅ R𝓗om(R𝓗om(E, A), A)` makes `E` derived `A`-reflexive.  Over an étale presentation `s : U ⟶ X`
+the canonical morphism of `Ls^*E` is an isomorphism
+(`isDerivedReflexive_pull_of_nonempty_iso_bidual`), so the canonical morphism of `E` is one, as
+`Ls^*` is conservative on `D_qc`. -/
 theorem isDerivedReflexive_of_nonempty_iso_bidual
     (X : AlgebraicSpaces B S hS) (hX : AlgebraicSpace.IsNoetherianSpace X) (E A : D B S hS X)
     (hA : DbCoh X A) (hEb : IsBoundedPseudoCoherent E)

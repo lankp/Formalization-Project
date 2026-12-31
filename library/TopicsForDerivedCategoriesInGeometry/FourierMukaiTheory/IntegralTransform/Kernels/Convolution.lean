@@ -26,44 +26,42 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Basic
 
 /-!
-# GL26 Lemma 2.26 (`lem:convolution`) over algebraic spaces
+# The convolution of kernels and the composite of integral transforms
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.5,
-`sec:funct_on_kernel`.  Let `f_i : Y_i → S` (`i = 1, 2, 3`) be morphisms of algebraic spaces with
+Let `f_i : Y_i → S` (`i = 1, 2, 3`) be morphisms of algebraic spaces with
 `f₂` proper, and `K₁ ∈ D_qc(Y₁ ×_S Y₂)`, `K₂ ∈ D_qc(Y₂ ×_S Y₃)`.  The **convolution**
-`K₂ ⋆ K₁ = Rp₁₃_*(Lp₁₂^*K₁ ⊗^L Lp₂₃^*K₂) ∈ D_qc(Y₁ ×_S Y₃)` (`convolution`), and **Lemma 2.26**: if
+`K₂ ⋆ K₁ = Rp₁₃_*(Lp₁₂^*K₁ ⊗^L Lp₂₃^*K₂) ∈ D_qc(Y₁ ×_S Y₃)` (`convolution`).  If
 moreover `f₁` is proper and flat, `Φ_{K₂} ∘ Φ_{K₁} ≅ Φ_{K₂ ⋆ K₁}` on `D_qc`
-(`nonempty_transformOver_comp_iso_convolution_of_isProper`).
+(`nonempty_transformOver_comp_iso_convolution_of_isProper`, [GL26, Lemma 2.26]).
 
 ## Main results
 
-* `DCAG.IntegralTransform.nonempty_transformOver_comp_iso_convolution_of_isProper`: Lemma
-  2.26 (`lem:convolution`): for morphisms `f_i : Y_i ⟶ S'` (`i = 1, 2, 3`) of algebraic spaces with
-  `f₁` proper and flat and `f₂` proper, and `K₁ ∈ D_qc(Y₁ ×_{S'} Y₂)`, `K₂ ∈ D_qc(Y₂ ×_{S'} Y₃)`,
-  there is an isomorphism `Φ_{K₂} ∘ Φ_{K₁} ≅ Φ_{K₂ ⋆ K₁}` on `D_qc`.
+* `DCAG.IntegralTransform.nonempty_transformOver_comp_iso_convolution_of_isProper`: for morphisms
+  `f_i : Y_i ⟶ S'` (`i = 1, 2, 3`) of algebraic spaces with `f₁` proper and flat and `f₂` proper,
+  and `K₁ ∈ D_qc(Y₁ ×_{S'} Y₂)`, `K₂ ∈ D_qc(Y₂ ×_{S'} Y₃)`, there is an isomorphism
+  `Φ_{K₂} ∘ Φ_{K₁} ≅ Φ_{K₂ ⋆ K₁}` on `D_qc`.
 
 ## Implementation notes
 
-The statement is Huybrechts, *Fourier–Mukai transforms in algebraic geometry*, Proposition 5.10.
+For smooth projective varieties this is Huybrechts, *Fourier–Mukai transforms in algebraic
+geometry*, Proposition 5.10.
 
-The projections are `q₁, q₂` of `Y₁₂ = Y₁ ×_S Y₂` (GL26's `p_1`, `p_2` of Setup 2.20,
-`setup:fm_cube_pullback`), `r₂, r₃` of `Y₂₃`, `s₁, s₃` of `Y₁₃`, and `p₁₂, p₁₃, p₂₃` of
-`Y₁₂₃ = Y₁₂ ×_{Y₂} Y₂₃` (`triple`).  `Φ_{K₂}Φ_{K₁}` and `Φ_{K₂⋆K₁}` are compared through
-`Rr₃_*Rp₂₃_*(Lp₁₂^*(Lq₁^*E ⊗ K₁) ⊗ Lp₂₃^*K₂)`, by natural transformations on all of `D(𝒪_{Y₁})`: the
-left one is written out in the statement of `isIso_convLeft_app`, the right one is `convRight`.
-They are invertible at objects of `D_qc(Y₁)`.
+The projections are `q₁, q₂` of `Y₁₂ = Y₁ ×_S Y₂`, `r₂, r₃` of `Y₂₃`, `s₁, s₃` of `Y₁₃`, and
+`p₁₂, p₁₃, p₂₃` of `Y₁₂₃ = Y₁₂ ×_{Y₂} Y₂₃` (`triple`).  `Φ_{K₂}Φ_{K₁}` and `Φ_{K₂⋆K₁}` are compared
+through `Rr₃_*Rp₂₃_*(Lp₁₂^*(Lq₁^*E ⊗ K₁) ⊗ Lp₂₃^*K₂)`, by natural transformations on all of
+`D(𝒪_{Y₁})`: the left one is written out in the statement of `isIso_convLeft_app`, the right one is
+`convRight`. They are invertible at objects of `D_qc(Y₁)`.
 
-The proof uses AxiomMath's `isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN),
-`derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4) and
-`qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5).
+The reason is the projection formula, `isIso_smallEtaleProjectionFormulaMap`, which holds on `D_qc`;
+`Lf^*` and `⊗^L` preserve `D_qc`.
 
 ### Formal statements
 
 * The isomorphism "on `D_qc`" is an isomorphism of functors `D_qc(Y₁) ⥤ D(𝒪_{Y₃})`,
   `(Dqc Y₁).ι ⋙ Φ_{K₁} ⋙ Φ_{K₂} ≅ (Dqc Y₁).ι ⋙ Φ_{K₂⋆K₁}` (Mathlib's diagrammatic order: `Φ_{K₁}`
-  first).  Both sides land in `D_qc(Y₃)` (Stacks 08F4, 08F5, 08FA), so this is GL26's isomorphism of
-  functors `D_qc(Y₁) → D_qc(Y₃)`.
-* The base `S` of GL26 is an object `S'` of `AlgebraicSpaces B S hS`; `Y_i ×_{S'} Y_j` is
+  first).  Both sides land in `D_qc(Y₃)`, so this is an isomorphism of functors
+  `D_qc(Y₁) → D_qc(Y₃)`.
+* The base is an object `S'` of `AlgebraicSpaces B S hS`; `Y_i ×_{S'} Y_j` is
   `pullback f_i f_j`, and `Y₁ ×_{S'} Y₂ ×_{S'} Y₃` is modelled as `(Y₁ ×_{S'} Y₂) ×_{Y₂}
   (Y₂ ×_{S'} Y₃)`, with `p₁₂`, `p₂₃` its projections and `p₁₃` the induced map (any two models are
   canonically isomorphic).
@@ -266,8 +264,7 @@ theorem isQuasiSeparated_p₁₃ (hf₂ : IsProperHom f₂) :
 
 variable {K₁ K₂}
 
-/-- A component of `L ⋙ τ ⋙ R` is invertible when the component of `τ` at `L E` is. (Used to keep
-the kernel from comparing differently-spelled objects.) -/
+/-- A component of `L ⋙ τ ⋙ R` is invertible when the component of `τ` at `L E` is. -/
 lemma isIso_whiskerLeft_whiskerRight_app {C₁ C₂ C₃ C₄ : Type*} [Category* C₁] [Category* C₂]
     [Category* C₃] [Category* C₄] (L : C₁ ⥤ C₂) {F G : C₂ ⥤ C₃} (τ : F ⟶ G) (R : C₃ ⥤ C₄)
     (E : C₁) [IsIso (τ.app (L.obj E))] :
@@ -378,11 +375,10 @@ theorem isIso_convLeft_app (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) 
 algebraic spaces with `f₁` proper and flat and `f₂` proper, and `K₁ ∈ D_qc(Y₁ ×_{S'} Y₂)`,
 `K₂ ∈ D_qc(Y₂ ×_{S'} Y₃)`, there is an isomorphism `Φ_{K₂} ∘ Φ_{K₁} ≅ Φ_{K₂ ⋆ K₁}` on `D_qc`,
 rendered as in the module docstring.  The isomorphism is the composite, on `D_qc(Y₁)`, of the left
-comparison `Φ_{K₂} ∘ Φ_{K₁} ⟶ N` (base change for `Y₁₂₃`, the projection formula for `p₂₃`, 07A4,
-associativity, 0D6D, 0D6E) and the inverse of the right comparison `Φ_{K₂⋆K₁} ⟶ N` (`convRight`).
-The proof uses Stacks 0A1K/08IR
-(`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`), 0D6D
-(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`), 08IN, 08F4, 08F5. -/
+comparison `Φ_{K₂} ∘ Φ_{K₁} ⟶ N` (base change for `Y₁₂₃`, the projection formula for `p₂₃`, the
+compatibility of `Lf^*` with tensor products and composition, associativity) and the inverse of the
+right comparison `Φ_{K₂⋆K₁} ⟶ N` (`convRight`).  The base change is flat because `f₁` is
+(`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`). -/
 theorem nonempty_transformOver_comp_iso_convolution_of_isProper
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hK₁ : Dqc _ K₁)
     (hK₂ : Dqc _ K₂) :

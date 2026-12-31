@@ -32,22 +32,11 @@ public import SchemeTheory.PropertiesOfSchemes.Sheaves.SectionsWithSupport.Quasi
 public import SchemeTheory.PropertiesOfSchemes.SpecFieldModules
 
 /-!
-# The locus where the bottom cohomology of a derived pullback is locally free of a given rank
+# Finite locally free modules on the spectrum of a field
 
-Let `X` be a scheme, `E` an object of `D(𝒪_X)`, `a` an integer and `r` a natural number. A morphism
-`f : Y ⟶ X` is *universally of bottom rank `r`* if for every `g : Y' ⟶ Y` the `𝒪_{Y'}`-module
-`H^a(L(g ∘ f)^* E)` is finite locally free of rank `r`. A locally closed immersion `j : Z ⟶ X` is a
-*bottom rank `r` stratum* for `E` in degree `a` if `H^a(Lj^* E)` is finite locally free of rank `r`
-and a morphism to `X` factors through `j` if and only if it is universally of bottom rank `r`
-([Stacks, Tag 0BDL]).
-
-Two bottom rank `r` strata are related by a unique isomorphism over `X`. A morphism universally of
-bottom rank `r` has derived-fibre Betti number `β_a = r` at every point of its image.
-
-For a finite type quasi-coherent `𝒪_X`-module `F` in degree `a` the rank `r` Fitting stratum of `F`
-([Stacks, Tag 05P8]) is a bottom rank `r` stratum. The base-change formula
-`H^a(L(g ∘ j)^* E) ≅ g^* H^a(Lj^* E)`, the finite presentation of the stratum, the criterion by
-`H^a(Lf^* E)` alone and the closedness for `β_a ≤ r` are proved for such `E`.
+On the spectrum of a field a finite locally free sheaf of modules of rank `s` has global sections of
+dimension `s`.  Passing from morphisms of schemes to morphisms of ringed spaces is compatible with
+composition.
 -/
 
 @[expose] public noncomputable section
@@ -64,7 +53,7 @@ namespace AlgebraicGeometry.BottomRankStratum
 
 variable {X : Scheme.{u}}
 
-/-! ### The bottom cohomology of a derived pullback -/
+/-! ### Composition of the underlying morphisms of ringed spaces -/
 
 /-- Passing from a morphism of schemes to the underlying morphism of ringed spaces is compatible
 with composition. -/
@@ -72,11 +61,10 @@ theorem comp_toLRSHom_toShHom {Y Z : Scheme.{u}} (g : Z ⟶ Y) (f : Y ⟶ X) :
     (g ≫ f).toLRSHom.toShHom = g.toLRSHom.toShHom ≫ f.toLRSHom.toShHom := by
   simp only [Scheme.Hom.comp_toLRSHom, LocallyRingedSpace.comp_toShHom]
 
-/-! ### Morphisms universally of bottom rank `r` -/
 
 variable {E : DerivedCategory X.Modules} {a : ℤ} {r : ℕ}
 
-/-! ### The derived-fibre Betti number along such a morphism -/
+/-! ### Global sections over a field -/
 
 /-- Over a field a finite locally free sheaf of modules of rank `s` on the spectrum has global
 sections of dimension `s`. Over a field the sheaf is the one associated to its module of global

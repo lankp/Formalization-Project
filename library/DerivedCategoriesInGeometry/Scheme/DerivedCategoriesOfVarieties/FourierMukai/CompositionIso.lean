@@ -68,8 +68,8 @@ private def dpushCompIsoEq {U V V' W : Scheme.{u}} (p : U ⟶ V) (q : V ⟶ W) (
     (derivedPushforwardCompIso p'.toLRSHom.toShHom q'.toLRSHom.toShHom).symm
   exact eqToIso (by rw [shHom_comp_eq hpq])
 
-/-- The projection-formula transformation of [Stacks, Tag 0B53] read in the source complex:
-`R p_* ⋙ (- ⊗^𝐋 A) ⟶ (- ⊗^𝐋 L p^* A) ⋙ R p_*`. -/
+/-- The map `(R p_* E) ⊗^𝐋 A ⟶ R p_*(E ⊗^𝐋 L p^* A)` of the projection formula ([Stacks, Tag 0B53]),
+as a natural transformation in `E`. -/
 private def dprojectionLeft (p : V ⟶ W) (A : DerivedCategory W.Modules) :
     dpush p ⋙ dtenR W A ⟶ dtenR V ((dpull p).obj A) ⋙ dpush p where
   app E := DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap
@@ -77,8 +77,8 @@ private def dprojectionLeft (p : V ⟶ W) (A : DerivedCategory W.Modules) :
   naturality _ _ e := DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap_natural_left
     p.toLRSHom.toShHom e A
 
-/-- The projection-formula transformation of [Stacks, Tag 0B53] read in the target complex:
-`(R p_* E) ⊗^𝐋 - ⟶ L p^* ⋙ (E ⊗^𝐋 -) ⋙ R p_*`. -/
+/-- The map `(R p_* E) ⊗^𝐋 A ⟶ R p_*(E ⊗^𝐋 L p^* A)` of the projection formula ([Stacks, Tag 0B53]),
+as a natural transformation in `A`. -/
 private def dprojectionRight (p : V ⟶ W) (E : DerivedCategory V.Modules) :
     dtenL W ((dpush p).obj E) ⟶ dpull p ⋙ dtenL V E ⋙ dpush p where
   app A := DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap
@@ -93,12 +93,12 @@ section Monoidal
 
 variable (W : Scheme.{u})
 
-/-- The monoidal structure of [Stacks, Tag 0FPB] on `D(𝒪_W)`, whose tensor bifunctor is
+/-- The monoidal structure on `D(𝒪_W)` ([Stacks, Tag 0FPB]), whose tensor bifunctor is
 `DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor` on the nose. -/
 private abbrev dmonoidal : MonoidalCategory (DerivedCategory W.Modules) :=
   DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal W.toRingedSpace.sheaf
 
-/-- The commutativity constraint of the structure of [Stacks, Tag 0FPB] on `D(𝒪_W)`. -/
+/-- The symmetry `A ⊗^𝐋 B ≅ B ⊗^𝐋 A` of the monoidal structure `dmonoidal` on `D(𝒪_W)`. -/
 private abbrev dsymmetric :
     letI := dmonoidal W
     SymmetricCategory (DerivedCategory W.Modules) :=
@@ -137,9 +137,9 @@ private lemma isIso_whiskerLeft_of_isIso_app {C D E : Type*} [Category C] [Categ
   haveI : ∀ M, IsIso ((Functor.whiskerLeft F α).app M) := hα
   NatIso.isIso_of_isIso_app _
 
-/-- **The last equality of [Stacks, Tag 0FYS]**: the projection formula at a quasi-compact and
-quasi-separated `p`, read in the target complex and transported by the commutativity constraint.
-For a functor `F` whose values have quasi-coherent cohomology,
+/-- **The last step of the composition** ([Stacks, Tag 0FYS]): the projection formula at a
+quasi-compact and quasi-separated `p`, read in the target complex and transported by the
+commutativity constraint. For a functor `F` whose values have quasi-coherent cohomology,
 `F ⋙ L p^* ⋙ (- ⊗^𝐋 E) ⋙ R p_* ≅ F ⋙ (- ⊗^𝐋 R p_* E)`. -/
 private def dprojectionRightIso {C : Type*} [Category C] {V W : Scheme.{u}} (p : V ⟶ W)
     [QuasiCompact p] [QuasiSeparated p] (F : C ⥤ DerivedCategory W.Modules)
@@ -252,11 +252,11 @@ private def fourierMukaiCompOuter
         (fourierMukaiPr13 f g h) (pullback.snd f h)
         ((fourierMukaiPr23_snd f g h).trans (fourierMukaiPr13_snd f g h).symm))
 
-/-- **[Stacks, Tag 0FYS] before restricting to the quasi-coherent subcategories**: the composite
-`Φ_{K'} ∘ Φ_K` and `Φ_{K''}`, read on `D(𝒪_X)` but precomposed with the inclusion of the
-complexes with quasi-coherent cohomology, are naturally isomorphic.
+/-- **The composition of Fourier-Mukai functors, before restricting to the quasi-coherent
+subcategories**: the composite `Φ_{K'} ∘ Φ_K` and `Φ_{K''}`, read on `D(𝒪_X)` but precomposed with
+the inclusion of the complexes with quasi-coherent cohomology, are naturally isomorphic.
 
-This is the source's chain, in its seven steps: derived base change for the cartesian square
+The isomorphism is composed of seven steps: derived base change for the cartesian square
 `X ×_S Y ×_S Z ⟶ Y ×_S Z` over `X ×_S Y ⟶ Y`, which applies because the two factors are tor
 independent over `Y`; the monoidality of derived pullback; the projection formula at `pr_{23}`;
 associativity of `⊗^𝐋`; the composition isomorphism `L pr_1^* ≅ L pr_{12}^* L p_X^*`; the
@@ -285,8 +285,8 @@ flat, then `Φ_{K'} ∘ Φ_K ≅ Φ_{K''}` naturally, where
 `K'' = R pr_{13,*}(L pr_{12}^* K ⊗^𝐋 L pr_{23}^* K')` on `X ×_S Z`, a complex in
 `D_QCoh(𝒪_{X ×_S Z})`.
 
-The source writes the conclusion as an equality; the two functors are built from derived
-functors, determined up to canonical isomorphism, so the statement is a natural isomorphism. -/
+The derived functors are determined up to canonical isomorphism, so the statement is a natural
+isomorphism. -/
 @[stacks 0FYS "composition of Fourier-Mukai functors, Phi_{K'} ∘ Phi_K ≅ Phi_{K''} as a \
   natural isomorphism of functors D_QCoh(O_X) to D_QCoh(O_Z), the source's equality of \
   functors", no_expose]

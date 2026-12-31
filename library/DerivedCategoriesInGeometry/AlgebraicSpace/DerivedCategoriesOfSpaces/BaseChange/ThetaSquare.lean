@@ -12,7 +12,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.TensorPullPush
 
 /-!
-# `θ_□` on `D(𝒪)` is AxiomMath's base change map of Stacks 07A7
+# The base change map `θ_□` of `D(𝒪)` is AxiomMath's derived base change map
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §7.2
 (`sec:base_change_morphisms`), **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`): the
@@ -28,8 +28,8 @@ algebraic spaces (`pullPseudofunctor B S hS`,
 
 ## Main results
 
-This file identifies it with AxiomMath's base change map (Stacks 07A7), **named by AxiomMath's own
-declarations**, on all of `D(𝒪_X)`:
+This file identifies it with AxiomMath's base change map ([Stacks, Tag 07A7]), named by AxiomMath's
+own declarations, on all of `D(𝒪_X)`:
 
 * `theta_eq_smallEtaleDerivedBaseChangeSquare`: as natural transformations,
   `θ_□ = smallEtaleDerivedBaseChangeSquare B S hS f g f' g' w`.
@@ -45,8 +45,9 @@ categories does not terminate in practice.  The left-hand sides are spelled
 `(pullPseudofunctor B S hS).toPullPushData.theta sq`, as in the lemmas about an abstract
 `PullPseudofunctor`.
 
-The proofs use AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`: the
-two spellings of the composition isomorphism of Stacks 0D6D agree.
+The proofs use AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`: its
+two constructions of the composition isomorphism `L(f ≫ g)^* ≅ Lf^* Lg^*` ([Stacks, Tag 0D6D])
+agree.
 
 ## References
 
@@ -74,7 +75,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 algebraic spaces (Mathlib's `CommSq f' g' g f`), the base change map
 `θ_□ : Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*` of the pullback pseudofunctor of algebraic spaces is
 AxiomMath's `smallEtaleDerivedBaseChangeSquare`, as natural transformations of functors
-`D(𝒪_X) ⥤ D(𝒪_{Y'})`.  The proof uses the agreement of AxiomMath's two spellings of Stacks 0D6D. -/
+`D(𝒪_X) ⥤ D(𝒪_{Y'})`.  The proof uses that AxiomMath's two constructions of the isomorphism `L(f ≫
+g)^* ≅ Lf^* Lg^*` agree. -/
 theorem theta_eq_smallEtaleDerivedBaseChangeSquare
     (sq : CommSq f' g' g f) (w : g' ≫ f = f' ≫ g) :
     (pullPseudofunctor B S hS).toPullPushData.theta sq =
@@ -94,8 +96,8 @@ theorem theta_pullPushData_app_eq_baseChangeMap (sq : CommSq f' g' g f) (w : g' 
 /-- **`θ_□(E)` is AxiomMath's base change map** (GL26 Lemma-Definition 7.13,
 `def:upper_star_lower_star_bc`; Stacks 07A7): the component at `E ∈ D(𝒪_X)` of the base change map
 of the pullback pseudofunctor of algebraic spaces is `smallEtaleDerivedModuleBaseChangeMap B S hS f
-g f' g' w E : Lg^* Rf_* E ⟶ Rf'_* L(g')^* E`.  The proof uses the agreement of AxiomMath's two
-spellings of Stacks 0D6D. -/
+g f' g' w E : Lg^* Rf_* E ⟶ Rf'_* L(g')^* E`.  The proof uses that AxiomMath's two constructions of
+the isomorphism `L(f ≫ g)^* ≅ Lf^* Lg^*` agree. -/
 theorem theta_app_eq_smallEtaleDerivedModuleBaseChangeMap
     (sq : CommSq f' g' g f) (w : g' ≫ f = f' ≫ g) (E : D B S hS X) :
     ((pullPseudofunctor B S hS).toPullPushData.theta sq).app E =

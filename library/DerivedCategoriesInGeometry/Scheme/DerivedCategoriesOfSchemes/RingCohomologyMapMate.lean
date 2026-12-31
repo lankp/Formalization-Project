@@ -19,8 +19,8 @@ public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
 /-!
 # The comparison map as a base change map
 
-For a commutative square of commutative rings, the map `K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` of [Stacks, Tag
-065Z] is the base change map of the adjunctions of derived extension and restriction of scalars.
+For a commutative square of commutative rings, the map `K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` ([Stacks, Tag 065Z])
+is the base change map of the adjunctions of derived extension and restriction of scalars.
 
 ## Main definitions
 
@@ -163,7 +163,7 @@ private theorem mateEquiv_symm_ringHomSquareComparison_app_Q (f : R →+* A) (g 
   simp only [NatTrans.comp_app, Category.assoc]
   rw [← hf, Iso.inv_hom_id_app_assoc]
 
-/-- The map `K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` of [Stacks, Tag 065Z] is the base change map of the adjunctions
+/-- The map `K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` ([Stacks, Tag 065Z]) is the base change map of the adjunctions
 of derived extension and restriction of scalars. -/
 theorem ringHomSquareComparison_app_eq_map (f : R →+* A) (g : R →+* R') (h : A →+* A')
     (i : R' →+* A') (c : R →+* A') (h1 : h.comp f = c) (h2 : i.comp g = c)

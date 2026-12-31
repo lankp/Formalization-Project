@@ -14,19 +14,15 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGen
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.PushforwardInternalHom
 
 /-!
-# GL26 Lemma 5.10: `R𝓗om(E, f^× P)` is `f`-quasi-perfect
-
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §5
-(`sec:quasi-perfect`).
+# The dual `R𝓗om(E, f^× P)` of a relatively quasi-perfect complex is `f`-quasi-perfect
 
 ## Main results
 
-* **Lemma 5.10** (`lem:Ballard_relative_perf_implies_dual_is_such`): let `f : Y ⟶ X` be a morphism
-  of quasi-compact quasi-separated algebraic spaces and `E` an `f`-quasi-perfect pseudo-coherent
-  complex on `Y`.  Then `R𝓗om(E, f^× P)` is `f`-quasi-perfect for every `P ∈ Perf(X)`
-  (`isQuasiPerfect_sheafHomObj_upperTimes_of_perf`).  This is the form for the derived sheaf Hom;
-  the one for the internal Hom `𝐑𝓗om` of `D_qc(Y)` is `isQuasiPerfect_qcHom_upperTimes`
-  (`DualQuasiPerfect.lean`).
+* `isQuasiPerfect_sheafHomObj_upperTimes_of_perf`: let `f : Y ⟶ X` be a morphism of quasi-compact
+  quasi-separated algebraic spaces and `E` an `f`-quasi-perfect pseudo-coherent complex on `Y`.
+  Then `R𝓗om(E, f^× P)` is `f`-quasi-perfect for every `P ∈ Perf(X)` ([GL26, Lemma 5.10]).  This is
+  the form for the derived sheaf Hom; the one for the internal Hom `𝐑𝓗om` of `D_qc(Y)` is
+  `isQuasiPerfect_qcHom_upperTimes` (`DualQuasiPerfect.lean`).
 * `perf_push_sheafHomObj_upperTimes`: the step on which it rests, `Rf_* R𝓗om(M, f^× P)` is perfect
   for `M ∈ D_qc(Y)` pseudo-coherent with `Rf_* M` perfect and `P ∈ Perf(X)`.
 
@@ -34,30 +30,19 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ### Formal statements
 
-`R𝓗om(E, f^× P)` is the derived sheaf Hom `sheafHomObj E (f^× P)` (GL26 identifies it with the
-`D_qc` internal Hom by Lemma 2.11, as here).  `f^×` is `Duality.upperTimes`; `f` satisfies the
-hypotheses of Stacks 0E55 (`IsQcqsHom`) and `X` is quasi-compact; the coherators of `X` and `Y`
-(Stacks 0CR4) enter only through Lemmas 2.11 and 5.9.
+`R𝓗om(E, f^× P)` is the derived sheaf Hom `sheafHomObj E (f^× P)`.  `f^×` is `Duality.upperTimes`;
+`f` satisfies `IsQcqsHom` (its source is quasi-compact and quasi-separated, its target
+quasi-separated) and `X` is quasi-compact.
 
-The proofs use AxiomMath's
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
-`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
-`AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`,
-`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.qcohDerived_truncLE` (0E56),
-`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
-`AlgebraicGeometry.Space.isPerfect_derivedTensorProductFunctor_obj_obj`,
-`AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect`,
-`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect`.
+### The proof
+
+`Rf_*R𝓗om(M, f^×P) ≅ R𝓗om(Rf_*M, P)` ([GL26, Lemma 5.9]) is perfect if `Rf_*M` and `P` are.  For `Q`
+perfect, `R𝓗om(E, f^×P) ⊗^L Q ≅ R𝓗om(E ⊗^L Q^∨, f^×P)`, and `Rf_*(E ⊗^L Q^∨)` is perfect.
 
 ## References
 
-* [GL26] Lemma 5.10.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 09J9, 0A8A, 0CR4, 0E55, 0E56.
+* [GL26] Lemmas 5.9 and 5.10.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0E56.
 -/
 
 public noncomputable section
@@ -76,7 +61,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### Lemma 5.10 -/
+/-! ### The direct image of the dual is perfect -/
 
 /-- A perfect object on a quasi-compact space is bounded below: `P ≅ P ⊗^L 𝒪` and `P ⊗^L -` shifts
 lower bounds by a constant
@@ -93,10 +78,10 @@ theorem exists_isGE_of_perf {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactS
     ((DerivedCategory.homologyFunctor _ i).mapIso
       ((smallEtaleDerivedTensorProduct B S hS X).unitIso P).symm)
 
-/-- **`f^× P ∈ D^+_qc(Y)` for `P` perfect** (Stacks 0E56): `P` is bounded below
+/-- **`f^× P ∈ D^+_qc(Y)` for `P` perfect** ([Stacks, Tag 0E56]): `P` is bounded below
 (`exists_isGE_of_perf`) and `f^×` shifts lower bounds by a constant
-(`RelativelyQuasiPerfect.exists_forall_isGE_upperTimes`), for `f` as in Stacks 0E55 with
-quasi-compact target. -/
+(`RelativelyQuasiPerfect.exists_forall_isGE_upperTimes`), for `f` a morphism of quasi-compact
+quasi-separated algebraic spaces. -/
 theorem dplusQc_upperTimes_obj_of_perf {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsQcqsHom f) (hXqc : IsQuasiCompactSpace B S hS X.1) (P : (Dqc X).FullSubcategory)
     (hP : Perf X P.obj) : DplusQc Y ((upperTimes f hf).obj P).obj := by

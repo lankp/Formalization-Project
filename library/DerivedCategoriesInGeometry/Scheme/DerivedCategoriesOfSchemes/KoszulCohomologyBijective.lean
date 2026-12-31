@@ -388,9 +388,9 @@ public theorem cohomologyEquivHom_comp (f : Fin r → A) (X : derivedCat A)
   change colimit.ι (homGroupSystem f X) n (𝟙 _ ≫ g) = _
   rw [Category.id_comp]
 
-/-- [Stacks, Tag 08DD], for an affine scheme. For every object `E` of `D(𝒪_X)` with quasi-coherent
-cohomology the comparison map `colimₑ Hom_{D(𝒪_X)}(Iₑ, E) ⟶ H⁰(U, E)` over `U = D(f₁) ∪ ⋯ ∪ D(f_r)`
-is bijective. -/
+/-- **Cohomology over a union of basic opens by Koszul complexes** ([Stacks, Tag 08DD]). For every
+object `E` of `D(𝒪_X)` with quasi-coherent cohomology the comparison map
+`colimₑ Hom_{D(𝒪_X)}(Iₑ, E) ⟶ H⁰(U, E)` over `U = D(f₁) ∪ ⋯ ∪ D(f_r)` is bijective. -/
 public theorem bijective_cohomologyComparison (f : Fin r → A) (E : derivedCat A)
     (hE : HasQuasicoherentCohomology A E) :
     Function.Bijective (cohomologyComparison f E) := by

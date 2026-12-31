@@ -48,11 +48,11 @@ affine morphism and a quasi-coherent module.
 
 ## Implementation notes
 
-The spectral sequence is AxiomMath's `DCAG.Cohomology.LerayCard.leraySpectralSequence`.  The
-derived categories are the standard model.  Here the isomorphisms come from the degeneration of the
-spectral sequence; AxiomMath's `DCAG.Cohomology.AffineComparison.cohomologyIsoPushforward` and
-`AlgebraicGeometry.cohomologyOverFieldPushforwardIsoOfIsZero` give isomorphisms between the same
-modules from the acyclicity of the direct image.
+The spectral sequence is `DCAG.Cohomology.LerayCard.leraySpectralSequence`. The derived categories
+are the standard model. For an affine morphism,
+`DCAG.Cohomology.AffineComparison.cohomologyIsoPushforward` and
+`AlgebraicGeometry.cohomologyOverFieldPushforwardIsoOfIsAffineHom` give isomorphisms between the
+same modules without the spectral sequence.
 
 ## References
 

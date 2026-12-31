@@ -26,8 +26,8 @@ canonical closed immersion of `Z` into the coborder neighbourhood of the image o
 
 * `DCAG.Conormal.stalkModule`, with its two instances
   `DCAG.Conormal.idealSheafStalkModule` and `DCAG.Conormal.conormalSheafStalkModule`: the
-  module structure of [Stacks, Tag 01CB] on the stalk of a presheaf of modules over the
-  structure sheaf of a scheme.
+  module structure over the local ring on the stalk of a presheaf of modules over the structure
+  sheaf of a scheme ([Stacks, Tag 01CB]).
 * `DCAG.Conormal.cotangentStalkModule`: the module structure on `I/I²` over `𝒪_{Z,z}`,
   obtained from the identification of `𝒪_{Z,z}` with the quotient of `𝒪_{coborder, g z}` by `I`.
 * `DCAG.Conormal.idealSection`: the image in the structure sheaf of a section of the ideal
@@ -69,8 +69,8 @@ universe u
 
 namespace DCAG.Conormal
 
-/-- The `𝒪_{Y,y}`-module structure of [Stacks, Tag 01CB] on the stalk at `y` of a presheaf of
-`𝒪_Y`-modules on a scheme `Y`. -/
+/-- The `𝒪_{Y,y}`-module structure on the stalk at `y` of a presheaf of `𝒪_Y`-modules on a scheme
+`Y` ([Stacks, Tag 01CB]). -/
 abbrev stalkModule {Y : Scheme.{u}}
     (M : PresheafOfModules.{u} (Y.presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u})) (y : Y) :
     Module (ToType (Y.presheaf.stalk y))

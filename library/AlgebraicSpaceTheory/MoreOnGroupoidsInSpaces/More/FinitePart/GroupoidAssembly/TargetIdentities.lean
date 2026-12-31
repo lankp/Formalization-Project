@@ -16,29 +16,23 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.FinitePart.Group
 
 Let `(U, R, s, t, c, e, i)` be a groupoid in algebraic spaces over `B` whose source and target
 are separated and locally of finite type, and let `(U', Z_univ, s', t', c', e', i')` be the
-structure spaces and structure morphisms of its finite part, built in
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidStructure.lean` and
-`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/More/FinitePart/GroupoidComposition.lean`
-(Stacks 04RU, clauses (1), (2) and part of (3)). This is the second of the three parts which
-complete clause (3) of Stacks 04RU (the first is `ArrowComposition.lean`, the third
-`SectionGroupoid.lean`, both in
-`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/More/FinitePart/GroupoidAssembly/`); it proves
-the identities `t' ∘ c' = t' ∘ pr₁` and `t' ∘ e' = 𝟙`.
+structure spaces and structure morphisms of its finite part
+(`AlgebraicGeometry.Space.FinitePartUniversalOpen`). This file proves the identities
+`t' ∘ c' = t' ∘ pr₁` and `t' ∘ e' = 𝟙` ([Stacks, Tag 04RU], (3)).
 
-The identity `t' ∘ c' = t' ∘ pr₁` was the one missing. On points it is the cocycle identity
-`c(c(Z₂, i ∘ z₂), i ∘ z₁) = c(Z₂, i ∘ c(z₁, z₂))` between open subspaces of `R`, for a
-composable pair `((u₁, Z₁, z₁), (u₂, Z₂, z₂))`, that is one with
-`(u₁, Z₁) = (t ∘ z₂, c(Z₂, i ∘ z₂))`. It is proved here by comparing, at a point of
-`Z_univ ×_{s', U', t'} Z_univ` over a scheme `V` of the site, the two pairs of Stacks 04PC over
-`V` which the target morphism names: both are base changes of the twisted pair
-`(t ∘ z, c(Z, i ∘ z))`, their bases agree because the target of a composite is the target of its
-first entry in the *given* groupoid, and their open subspaces agree because
+On points the first is the cocycle identity `c(c(Z₂, i ∘ z₂), i ∘ z₁) = c(Z₂, i ∘ c(z₁, z₂))`
+between open subspaces of `R`, for a composable pair `((u₁, Z₁, z₁), (u₂, Z₂, z₂))`, that is one
+with `(u₁, Z₁) = (t ∘ z₂, c(Z₂, i ∘ z₂))`. It is proved by comparing, at a point of
+`Z_univ ×_{s', U', t'} Z_univ` over a scheme `V` of the site, the two pairs over `V` which the
+target morphism names, each a morphism `V ⟶ U` and an open subspace of `V ×_U R` finite over `V`:
+both are base changes of the twisted pair `(t ∘ z, c(Z, i ∘ z))`, their bases agree because the
+target of a composite is the target of its first entry in the *given* groupoid, and their open
+subspaces agree because
 
-* a section `r` of `R` lies in the twisted pair at a point `y` of `Z_univ` exactly when
-  `(t'(y), r)` is a section of `Z_univ` — this is the keystone
-  `AlgebraicGeometry.Space.FinitePartUniversalOpen.targetPair_subspace_eq` of the composition
-  module — and also exactly when `(s'(y), c(r, z(y)))` is a section of `Z_univ`, by the very
-  construction of the twist;
+* a section `r` of `R` lies in the twisted pair at a point `y` of `Z_univ` exactly when `(t'(y), r)`
+  is a section of `Z_univ`
+  (`AlgebraicGeometry.Space.FinitePartUniversalOpen.targetPair_subspace_eq`), and also exactly when
+  `(s'(y), c(r, z(y)))` is a section of `Z_univ`, by the very construction of the twist;
 * so, applying both descriptions at the point `y₂` and to the section `c(r, z₁)`, the condition
   `c(r, z₁) ∈ Z₁` is equivalent to `c(c(r, z₁), z₂) ∈ Z₂`, which is `c(r, c(z₁, z₂)) ∈ Z₂` by
   associativity of the composition of the given groupoid.
@@ -57,70 +51,12 @@ morphism by morphism.
 
 ## Implementation notes
 
-### Carried hypotheses
+The two pairs are compared at a morphism out of a scheme of the site, where the property of
+`AlgebraicGeometry.Space.finiteOpenSubspaceEquiv` applies directly, so no descent is needed.
 
-Everything is carried by the data of a `AlgebraicGeometry.Space.FinitePartUniversalOpen G`, as
-in the two modules it continues: **no separatedness, finite type or étaleness hypothesis
-appears**, those having been consumed in producing the structure by
-`AlgebraicGeometry.Space.finitePartUniversalOpen`. Of its fields the three parts together use
-`unit`, `unit_source`, `unit_identity`, `objects`, `objectProjection`, `objectsEquiv`,
-`universalOpen`, `universalOpen_base` and `universalOpen_spec`; they use neither
-`objectProjection_etale`, `objectProjection_spec`, `universalOpen_containsUnit` nor
-`universalOpen_closed` directly (the last two enter only through the construction of `e'` and
-`t'` in the earlier modules). No further hypothesis is carried by any declaration here.
-
-### Restated private declarations
-
-The following are `private` in the modules which prove them, so they are restated here with
-their statements unchanged and with their proofs transcribed; only the names differ, to keep
-the two copies distinguishable.
-
-From `library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/More/FinitePart/FppfSheaf.lean`:
-
-* `eq_preimage_of_isPullback` is restated as `subfunctor_eq_preimage_of_isPullback`;
-* `pullback_map_isPullback` as `isPullback_fst_of_ambient`;
-* `subfunctor_eq_preimage_of_projection_isPullback` as
-  `subfunctor_eq_preimage_of_isPullback_projection`;
-* `pullbackBaseMap` as `ambientBaseMap`, with `pullbackBaseMap_fst`, `pullbackBaseMap_snd` and
-  `pullbackBaseMap_isPullback` as `ambientBaseMap_fst`, `ambientBaseMap_snd` and
-  `isPullback_ambientBaseMap`;
-* `PairBaseChange` as `IsPairBaseChange`;
-* `pairBaseChange_subspace` as `isPairBaseChange_subspace`.
-
-`pair_eq_of_subspace_eq` is new as a statement; its proof follows the pattern of
-`FppfSheaf.lean`'s `pairBaseChange_unique`, destructuring the two pairs and substituting the
-base and the open subspace.
-
-Of the `PairBaseChange` theory of `FppfSheaf.lean` nothing else is needed: in particular
-`exists_pair_of_compatible_opens` and `pairBaseChange_cover_ext`, which an earlier analysis
-expected to be required, are **not** used. The reason is that the two pairs to be compared are
-always compared at a morphism out of a *scheme of the site*, where the characterisation bundled
-with `AlgebraicGeometry.Space.finiteOpenSubspaceEquiv` applies directly; no base change of
-pairs along a morphism of algebraic spaces, and so no fpqc descent, occurs.
-
-### Shape of the proofs
-
-Comparisons of sections of ambient fibre products are made component by component and never by
-rewriting inside a `CategoryTheory.Limits.pullback.lift`, whose third argument is a proof the
-type of the term depends on; `eq_pullback_lift` and `pullback_lift_congr` are what replace such
-rewriting, exactly as `AlgebraicGeometry.Space.compose_congr` and `composeMor_congr` replace
-rewriting inside a composite of two arrows. For the same reason the two descriptions of the
-open subspace of the twisted pair are packaged as `targetPair_preimage_untwist` and
-`targetPair_preimage_target`, which take the two components of the section as arguments, so
-that the cocycle identity becomes an equality of `pullback.lift`s of explicit components.
-
-The second component of an untwisted section of an ambient fibre product is literally a
-composite `AlgebraicGeometry.Space.composeMor`, by `untwistAmbient_snd_composeMor` of
-`ArrowComposition.lean`, so the cocycle argument is morphism algebra.
-
-## References
-
-* [Stacks Project, Tag 04PC](https://stacks.math.columbia.edu/tag/04PC)
-* [Stacks Project, Tag 04PE](https://stacks.math.columbia.edu/tag/04PE)
-* [Stacks Project, Tag 04RT](https://stacks.math.columbia.edu/tag/04RT)
-* [Stacks Project, Tag 04RU](https://stacks.math.columbia.edu/tag/04RU)
-* [Stacks Project, Tag 06K3](https://stacks.math.columbia.edu/tag/06K3)
-* [Stacks Project, Tag 06K5](https://stacks.math.columbia.edu/tag/06K5)
+Sections of ambient fibre products are compared component by component (`eq_pullback_lift`,
+`pullback_lift_congr`), not by rewriting inside `CategoryTheory.Limits.pullback.lift`, whose third
+argument is a proof that depends on the first two.
 -/
 
 @[expose] public noncomputable section

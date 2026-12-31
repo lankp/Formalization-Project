@@ -82,8 +82,9 @@ fully faithful (resp. an equivalence) for every such $g$."
 The space `Y` is Noetherian because it is proper over `Spec A`.  The schemes and spaces are those of
 the big fppf site `B` over `S`, so the property says something only if `B` contains `Spec A`.  By
 `AlgebraicGeometry.BigFppfSite.contains_spec_adicCompletion_of_isHenselization`, a site containing
-the spectrum of a Noetherian local ring contains that of its completed strict henselization, to
-which Proposition 5.9 and Theorem 5.10 apply the property. -/
+the spectrum of a Noetherian local ring contains that of its completed strict henselization, for
+which the property is used in the reduction to complete rings
+(`HasFullyFaithfulDirectImages.of_completion_strictHenselization`). -/
 @[paper Lan26m "def:ff-supported" "(FF)"]
 def HasFullyFaithfulDirectImages (A : Type u) [CommRing A] : Prop :=
   ∀ ⦃T : BigFppfOver B S hS⦄ (_ : (toScheme B S hS).obj T ≅ Spec (.of A))
@@ -114,10 +115,12 @@ def HasEquivalenceDirectImages (A : Type u) [CommRing A] : Prop :=
     IsRegularSpace Y → IsStructureUnitIso g → (quotientPush g hT hg hx).IsEquivalence
 
 variable (B S hS) in
-/-- The hypothesis of [Lan26m, Theorem 5.10] on the local ring `R` at one point: `R` is Noetherian,
-and the completion of a strict henselization `A` of the completion of `R` has property (FF).  Any
-two such completions are isomorphic, so by Remark 5.8 the property holds for all `A` if it holds for
-one.  If the site contains the spectrum of `R`, it contains that of the completion of `A`, by
+/-- `R` is Noetherian, and the completion of a strict henselization `A` of the completion of `R` has
+property (FF).  This is the hypothesis at one point of
+`full_and_faithful_quotientPush_of_afterCompletion` ([Lan26m, Theorem 5.10]).  Any two such
+completions are isomorphic, and property (FF) depends only on the ring up to isomorphism
+(`HasFullyFaithfulDirectImages.of_ringEquiv`), so it holds for all `A` if it holds for one.  If the
+site contains the spectrum of `R`, it contains that of the completion of `A`, by
 `AlgebraicGeometry.BigFppfSite.contains_spec_adicCompletion_of_isHenselization`. -/
 def HasFullyFaithfulDirectImagesAfterCompletion (R : Type u) [CommRing R] [IsLocalRing R] :
     Prop :=
@@ -129,8 +132,9 @@ def HasFullyFaithfulDirectImagesAfterCompletion (R : Type u) [CommRing R] [IsLoc
     (_ : IsHenselization (AdicCompletion (maximalIdeal R) R) K A),
     HasFullyFaithfulDirectImages B S hS (AdicCompletion (maximalIdeal A) A)
 
-/-- The hypothesis of [Lan26m, Theorem 11.8] at one geometric point `x` of an algebraic space `X`:
-the completion of the étale local ring `𝒪_{X,x}` has property (FF).
+/-- The completion of the étale local ring `𝒪_{X,x}` of an algebraic space `X` at a geometric point
+`x` has property (FF).  This is the hypothesis at one point of
+`full_and_faithful_quotientPush_of_etaleLocalRing` ([Lan26m, Theorem 11.8]).
 
 The ring `𝒪_{X,x}` lies one universe above the schemes of the site, and property (FF) is stated for
 rings in the universe of the schemes.  So the property is required of a copy `A` of the completion

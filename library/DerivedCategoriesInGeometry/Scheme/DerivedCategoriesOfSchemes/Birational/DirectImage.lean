@@ -95,9 +95,10 @@ Source statement: "Let $h\colon \widetilde{X} \to X$ be a proper birational morp
 schemes.  Suppose that $X$ is normal and $\widetilde{X}$ is reduced.  Then
 $\mathcal{O}_X \to h_\ast\mathcal{O}_{\widetilde{X}}$ is an isomorphism."
 
-Birational is meant as in Stacks, Tag 01RO; this is the notion of the paper by Remark 8.3
-(`DCAG.AlgebraicSpace.isBirationalHom_schemeSpaceMap_iff`).  The isomorphism is stated on
-the sections over every open subset. -/
+Birational is `AlgebraicGeometry.IsBirational`: `h` gives a bijection of the generic points of the
+irreducible components and isomorphisms of their local rings ([Stacks, Tag 01RO]).  This is the
+notion of the paper by Remark 8.3 (`DCAG.AlgebraicSpace.isBirationalHom_schemeSpaceMap_iff`).  The
+isomorphism is stated on the sections over every open subset. -/
 @[paper Lan26m "rem:birational-definitions" "(structure sheaf)"]
 theorem IsBirational.isIso_app (hh : IsBirational h) [IsProper h] [IsLocallyNoetherian X]
     [IsNormal X] [IsReduced Y] (U : X.Opens) : IsIso (h.app U) := by

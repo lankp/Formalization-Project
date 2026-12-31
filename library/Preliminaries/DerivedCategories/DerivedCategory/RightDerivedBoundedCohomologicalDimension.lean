@@ -220,8 +220,8 @@ variable (N : ℕ)
   (hv : ∀ (m : ℕ), N ≤ m → ∀ X : A, IsZero ((Plus.homologyFunctor B m).obj
     (RF.obj ((Plus.singleFunctor A 0).obj X))))
 
-/-- The function `d(X) = max ({0} ∪ {i | Rⁱ F(X) ≠ 0})` of Stacks 07K7, defined using the bound
-`N` beyond which all `Rⁱ F` vanish. -/
+/-- The function `d(X) = max ({0} ∪ {i | Rⁱ F(X) ≠ 0})`, defined using the bound `N` beyond which
+all `Rⁱ F` vanish. -/
 private noncomputable def dimension (X : A) : ℕ := by
   classical
   exact Nat.find (show ∃ d : ℕ, ∀ i : ℕ, d < i →
@@ -691,8 +691,9 @@ private lemma isZero_mapHomotopyCategory_obj_of_isZero
     ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).app K)
 
 omit [HasDerivedCategory A] in
-/-- Stacks 07K6 for a bounded function `d`: every complex is quasi-isomorphic to one of objects with
-`d = 0`. -/
+/-- Let `d` be a bounded function on the objects of `𝒜` that satisfies
+`DCAG.BoundedCohomologicalDimension`, as the dimension with respect to a left exact functor does.
+Every complex is quasi-isomorphic to one of objects with `d = 0` ([Stacks, Tag 07K6]). -/
 private lemma exists_quasiIso_of_bounded_dimension
     (d : A → ℕ)
     (hd : DCAG.BoundedCohomologicalDimension (fun X ↦ (d X : ℕ∞)))
@@ -754,8 +755,11 @@ private lemma hasRightDerivedFunctor_and_isIso_of_acyclic_replacements
   let := hG
   exact ⟨inferInstance, fun RF α _ K hK ↦ hcompute DerivedCategory.Qh RF α _ hK⟩
 
-/-- The conclusion of Stacks 07K7 for the functor `F`, the class `P` of right acyclic objects and
-the bound `n` on the cohomological dimension. -/
+/-- Let `F` be an additive functor, `P` a class of objects and `n` a natural number. The right
+derived functor `RF : D(𝒜) ⥤ D(ℬ)` exists; every complex is quasi-isomorphic to one with terms in
+`P`, and such complexes compute `RF`; and `Hⁱ(RF(E))` depends only on `τ_{≤ i} E` and on
+`τ_{≥ i - n + 1} E`, so that `RF` keeps lower bounds and raises upper bounds by at most `n - 1`
+([Stacks, Tag 07K7]). -/
 private abbrev Conclusion (F : A ⥤ B) [F.Additive] (P : ObjectProperty A) (n : ℕ) : Prop :=
   (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).HasRightDerivedFunctor
       (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) ∧
@@ -775,8 +779,8 @@ private abbrev Conclusion (F : A ⥤ B) [F.Additive] (P : ObjectProperty A) (n :
               (∀ a : ℤ, E.IsGE a → (RF.obj E).IsGE a) ∧
                 ∀ b : ℤ, E.IsLE b → (RF.obj E).IsLE (b + (n : ℤ) - 1)
 
-/-- Stacks 07K7 when `F = 0`: every right derived functor is zero with invertible unit, and every
-object is right acyclic. -/
+/-- `Conclusion F P 0` holds for `F = 0`: every right derived functor is zero with invertible unit,
+and every object is right acyclic. -/
 private lemma conclusion_of_isZero (F : A ⥤ B) [F.Additive] (P : ObjectProperty A)
     (hP : ∀ X, P X) (hF : ∀ X, IsZero (F.obj X)) : Conclusion F P 0 := by
   have hG (K : HomotopyCategory A (ComplexShape.up ℤ)) :
@@ -798,7 +802,7 @@ private lemma conclusion_of_isZero (F : A ⥤ B) [F.Additive] (P : ObjectPropert
   · have := (hRF _).isIso (hRF _) (RF.map ((TStructure.t.truncGEπ (b - (0 : ℕ) + 1)).app E))
     infer_instance
 
-/-- The conclusion of Stacks 07K7 for `n = N + 1`, if every complex is quasi-isomorphic to one with
+/-- `Conclusion F P n` holds for `n = N + 1` if every complex is quasi-isomorphic to one with
 terms in `P`, if `F` preserves the quasi-isomorphisms between those, and if `τ_{≤ a + N} K` has
 terms in `P` for each of them that is exact in degrees `> a`. -/
 private lemma conclusion_of_replacements (F : A ⥤ B) [F.Additive] (P : ObjectProperty A)
@@ -842,8 +846,10 @@ variable (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F] (P : ObjectPropert
 
 omit [PreservesFiniteLimits F] in
 include hP hmono in
-/-- Enough right acyclic objects in the sense of Stacks 05SX give objects computing `RF` for
-every right derived functor `(RF, α)` on `D⁺`, detected by the invertibility of `α`. -/
+/-- Let `P` be the class of the right acyclic objects, those `X` for which `X` in degree zero
+computes the right derived functor of `F` on `D⁺`, and let every object embed into one of `P`. For
+every right derived functor `(RF, α)` on `D⁺`, an object `X` is in `P` if and only if `α` is
+invertible at `X`. -/
 private lemma iff_isIso_unit (RF : DerivedCategory.Plus A ⥤ DerivedCategory.Plus B)
     (α : F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ⟶ DerivedCategory.Plus.Qh ⋙ RF)
     [RF.IsRightDerivedFunctor α (HomotopyCategory.Plus.quasiIso A)] (X : A) :
@@ -868,7 +874,8 @@ private lemma isGE_obj_singleFunctor
     (RF.mapIso ((Functor.singleFunctorPlusIsoCompQh 0).app X).symm) 0
 
 include hP hmono in
-/-- Stacks 07K7 when `n > 0`. -/
+/-- `Conclusion F P n` holds for `n = N + 1` if `Rⁿ F = 0` and `P` is the class of the right acyclic
+objects. -/
 private lemma conclusion_of_pos (RF' : DerivedCategory.Plus A ⥤ DerivedCategory.Plus B)
     (α' : F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ⟶
       DerivedCategory.Plus.Qh ⋙ RF')

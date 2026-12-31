@@ -98,13 +98,13 @@ theorem isHQuasiProjective_of_isQuasiProjective (f : X ⟶ S) (M : S.Modules)
   isHQuasiProjective_of_exists_isAmple f hf.1.1 hf.1.2
     (exists_isAmple_of_isQuasiProjective f M hM hf)
 
-/-- **Stacks Project, Tag 087S, part (1). Over a base carrying an ample invertible module, a
-projective morphism is H-projective.**
+/-- **Over a base carrying an ample invertible module, a projective morphism is H-projective**, that
+is, a closed immersion into a projective space over the base followed by the projection.
 
-`AlgebraicGeometry.IsProjective.isQuasiProjective_and_isProper` makes `f` quasi-projective and
-proper, from [Stacks, Tag 07RL] and [Stacks, Tag 01WC]; part (2) makes it H-quasi-projective; and
-clause (2) of [Stacks, Tag 0BCL] turns H-quasi-projective and proper into H-projective. Nothing is
-assumed beyond the source's hypothesis that `M` is an ample invertible module on `S`. -/
+The morphism is quasi-projective and proper by
+`AlgebraicGeometry.IsProjective.isQuasiProjective_and_isProper`. So it is H-quasi-projective by part
+(2) of [Stacks, Tag 087S], and an H-quasi-projective proper morphism is H-projective ([Stacks, Tag
+0BCL]). -/
 @[stacks 087S "part (1)"]
 theorem isProjectiveMorphism_of_isProjective
     (f : X ⟶ S) (M : S.Modules) [DCAG.Ample.IsInvertibleModule S M]

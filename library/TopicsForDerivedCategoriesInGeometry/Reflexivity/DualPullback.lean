@@ -34,12 +34,10 @@ evaluations `E^∨ ⊗^L E ⟶ 𝒪_X` and `(Lf^*E)^∨ ⊗^L Lf^*E ⟶ 𝒪_Y`.
 
 ## Implementation notes
 
-The canonical morphism is defined as an adjunct, and
-`AlgebraicGeometry.Space.homEquiv_symm_smallEtaleDerivedPullbackSheafHomMap` (AxiomMath, Stacks
-08JF) is its defining property; the compatibility with the evaluations is this property at `𝒪_X`.
-The canonical morphism is invertible for `E` perfect by
-`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect` (AxiomMath,
-Stacks 08I3).
+The canonical morphism is defined as an adjunct: its transpose is the pullback of the evaluation
+(`AlgebraicGeometry.Space.smallEtaleTensorHomEquiv_smallEtaleDerivedPullbackSheafHomMap`), and the
+compatibility with the evaluations is this property at `𝒪_X`.  It is invertible for `E` perfect by
+`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`.
 
 ## References
 

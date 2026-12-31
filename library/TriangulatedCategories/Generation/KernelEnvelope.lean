@@ -14,8 +14,9 @@ public import Preliminaries.DerivedCategories.Quotient
 # Objects killed by an exact functor
 
 The objects that a triangulated functor sends to zero form a triangulated subcategory (AxiomMath's
-`CategoryTheory.Functor.isTriangulated_and_isSaturated_kernel`, Stacks 05RC) closed under direct
-summands, so an object finitely built from `P` is killed by every such functor that kills `P`.
+`CategoryTheory.Functor.isTriangulated_and_isSaturated_kernel`, [Stacks, Tag 05RC]) closed under
+direct summands, so an object finitely built from `P`, that is, in the triangulated envelope of `P`,
+is killed by every such functor that kills `P`.
 
 ## Main results
 
@@ -33,7 +34,7 @@ namespace CategoryTheory.Functor
 open Limits Pretriangulated
 
 /-- An object finitely built from `P` vanishes under every exact functor that kills `P`
-(the kernel of the functor is triangulated by Stacks 05RC). -/
+(the objects killed by the functor form a triangulated subcategory closed under direct summands). -/
 theorem isZero_obj_of_triangEnvelope_singleton {C D : Type*} [Category* C] [Category* D]
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
     [Pretriangulated C] [Preadditive D] [HasZeroObject D] [HasShift D ℤ]

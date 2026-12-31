@@ -62,9 +62,12 @@ section Partners
 
 variable {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
-/-- **Corollary 12.5 (1) on `D_qc`** (`cor:FM_partners_detects_surjectivity`): in Setup 2.20, for
+/-- **Corollary 12.5 (1) on `D_qc`** (`cor:FM_partners_detects_surjectivity`): for `f_i : Y_i ⟶ S'`
+proper and flat, `t : T ⟶ S'` a morphism of Noetherian algebraic spaces and
 `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)` relatively perfect over each `Y_i`, if `Φ_K` is an equivalence on
-`D_qc`, so is `Φ_{L(t')^*K}`: Lemma 10.9 over `S'` and over `T`, and Corollary 12.5 (1). -/
+`D_qc`, so is `Φ_{L(t')^*K}`.  On `D^b_coh` this is
+`fFOrEquivOn_dbCoh_baseChange_and_surjective_descent`; over `S'` and over `T`, being an equivalence
+on `D_qc` and on `D^b_coh` is the same (`tfae_fFOrEquivOn_dqc_dbCoh_perf`, Lemma 10.9). -/
 theorem isEquivalenceOn_dqc_fibreTransform
     (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
@@ -81,7 +84,7 @@ theorem isEquivalenceOn_dqc_fibreTransform
   have hKtb : IsEquivalenceOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ t K) :=
     (fFOrEquivOn_dbCoh_baseChange_and_surjective_descent
       f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ hK.1.2 hK.2 h1 h2 true).1 hKb
-  -- `L(t')^*K` over `T` satisfies the hypotheses of Lemma 10.9 (Corollary 6.18)
+  -- `L(t')^*K` is relatively perfect over both factors, so `D_qc` and `D^b_coh` can be compared
   exact (ffOrEquivOn_dqc_dbCoh_perf_core_tfae (pullback.snd f₁ t) (pullback.snd f₂ t) hT
     (isNoetherianSpace_of_isProperHom _ hT (isProperHom_snd hf₁))
     (isNoetherianSpace_of_isProperHom _ hT (isProperHom_snd hf₂)) (isProperHom_snd hf₁)

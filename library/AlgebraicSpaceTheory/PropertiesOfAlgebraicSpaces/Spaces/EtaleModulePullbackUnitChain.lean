@@ -46,8 +46,8 @@ universe u
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {V W : AlgebraicSpaces B S hS} (τ : V ⟶ W) (hτ : IsEtale B S hS τ.hom)
 
-/-- For each $𝒪_W$-module $M$, the unit $M → τ_*τ^*M$ of Tag 03LU is, as a map of sheaves of sets,
-adjoint to the map $x ↦ 1 ⊗ x$ from $τ^{-1}M$ to $τ^*M$. -/
+/-- For each $𝒪_W$-module $M$, the unit $M → τ_*τ^*M$ of pullback and pushforward is, as a map of
+sheaves of sets, adjoint to the map $x ↦ 1 ⊗ x$ from $τ^{-1}M$ to $τ^*M$. -/
 theorem moduleSheafFunctor_map_modulePullbackAdjunction_unit_app_homEquiv
     (M : Modules.{u, u} B S hS W.1 W.2) :
     (Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS W)).map
@@ -90,8 +90,8 @@ theorem moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app_homEquiv
       (moduleSheafFunctor_map_modulePullbackAdjunction_unit_app_homEquiv B S hS τ F))).trans
     (homEquiv_pullbackScalarUnit_comp B S hS τ hτ F)
 
-/-- The composite $τ^{-1}F → τ^*F ≅ F|_V$ and the isomorphism $τ^{-1}F ≅ F|_V$ of Tag 03LQ have the
-same adjoint map. -/
+/-- The composite $τ^{-1}F → τ^*F ≅ F|_V$ and the isomorphism $τ^{-1}F ≅ F|_V$ of sheaves of sets
+have the same adjoint map. -/
 theorem homEquiv_pullbackScalarUnit_comp_modulePullbackIsoEtaleModulePullback
     (F : Modules.{u, u} B S hS W.1 W.2) :
     (smallEtaleRingedToposHom B S hS τ).toToposHom.adj.homEquiv _ _
@@ -104,7 +104,7 @@ theorem homEquiv_pullbackScalarUnit_comp_modulePullbackIsoEtaleModulePullback
   congrArg _ (pullbackScalarUnit_comp_modulePullbackIsoEtaleModulePullback B S hS τ hτ F)
 
 /-- The unit $F → τ_*(F|_V)$ for modules is, as a map of sheaves of sets, adjoint to the isomorphism
-$τ^{-1}F ≅ F|_V$ of Tag 03LQ. -/
+$τ^{-1}F ≅ F|_V$ of the inverse image with the restriction. -/
 theorem moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app_homEquiv_inverseImageIso
     (F : Modules.{u, u} B S hS W.1 W.2) :
     (Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS W)).map
@@ -118,8 +118,8 @@ theorem moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app_homEquiv_i
   (moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app_homEquiv B S hS τ hτ F).trans
     (homEquiv_pullbackScalarUnit_comp_modulePullbackIsoEtaleModulePullback B S hS τ hτ F)
 
-/-- The isomorphism $τ^{-1}F ≅ F|_V$ of Tag 03LQ is adjoint to the unit of étale restriction of
-sheaves of sets. -/
+/-- The isomorphism $τ^{-1}F ≅ F|_V$ of the inverse image with the restriction is adjoint to the
+unit of étale restriction of sheaves of sets. -/
 theorem homEquiv_smallToposMorphismTypeU_inverseImageIso_hom_app_moduleSheaf
     (F : Modules.{u, u} B S hS W.1 W.2) :
     (smallEtaleRingedToposHom B S hS τ).toToposHom.adj.homEquiv

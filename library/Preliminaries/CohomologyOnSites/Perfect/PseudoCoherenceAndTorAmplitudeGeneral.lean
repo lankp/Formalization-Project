@@ -15,18 +15,11 @@ public import Preliminaries.CohomologyOnSites.TorAmplitude.LocallyFiniteTorDimen
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# A perfect object is pseudo-coherent and locally of finite Tor dimension, at arbitrary universes
+# A perfect object is pseudo-coherent
 
-This file is the universe-general form of
-`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PseudoCoherenceAndTorAmplitude`, which
-states its results with the sections of the modules (and, where the ring universe enters, of the
-structure sheaf) in universe `0`. The statements and proofs below are those of that file at the
-universes given in each declaration; each declaration has the name of its counterpart there with
-the suffix `_general` (`General` for definitions and instances).
-
-Let `(C, O)` be a ringed site. A perfect complex of `O`-modules is pseudo-coherent, a perfect
-object of `D(O)` is pseudo-coherent, and a perfect object of `D(O)` locally has finite Tor
-dimension. Together these are the implication (1) ⟹ (2) of Stacks 08G8.
+Let `(C, O)` be a ringed site. A perfect complex of `O`-modules is pseudo-coherent, and a perfect
+object of `D(O)` is pseudo-coherent. The objects and the morphisms of the site and the sections of
+`O` live in the universes given in each declaration.
 
 ## Main results
 
@@ -35,24 +28,15 @@ dimension. Together these are the implication (1) ⟹ (2) of Stacks 08G8.
 * `AlgebraicGeometry.RingedSite.isPseudoCoherent_of_isPerfect_general`: a perfect object of `D(O)`
   is pseudo-coherent.
 
-The Tor-dimension clause on the diagonal `RingedSite.{u, u, u}` is
-`DCAG.SheafOfModules.DerivedTensorProduct.locallyHasFiniteTorDimension_of_isPerfect_anyUniverse`
-of `StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PseudoCoherenceAndTorAmplitude`.
-
 ## Implementation notes
 
-Pseudo-coherence is immediate from the definitions: perfectness provides, above a covering of
-each object, a strictly perfect complex mapping *quasi-isomorphically* to the restriction, and a
-quasi-isomorphism is in particular an isomorphism on cohomology in every degree and an
-epimorphism on cohomology in the bottom degree, which is what `m`-pseudo-coherence asks for, for
-every `m`.
+Perfectness provides, above a covering of each object, a strictly perfect complex with a
+quasi-isomorphism to the restriction. This is in particular an isomorphism on cohomology above any
+degree `m` and an epimorphism in degree `m`.
 
-This file carries **no** `@[stacks 08G8]` attribute: the full statement of Stacks 08G8 is an
-equivalence, and only the implication (1) ⟹ (2) is proved here, so the tag would sit on a
-strictly weaker statement. The converse implication, which goes through Stacks 08G7
-(`DCAG.SheafOfModules.DerivedTensorProduct.isPerfect_of_hasTorAmplitude`), and the
-equivalence that the two assemble into — which is where the tag sits — are in
-`StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/PerfectnessCriterion.lean`.
+An object that is pseudo-coherent and locally has finite Tor dimension is perfect:
+`isPerfect_of_isPseudoCoherent_of_locallyHasFiniteTorDimension_general` in the namespace
+`DCAG.SheafOfModules.DerivedTensorProduct`.
 
 ## References
 
@@ -92,8 +76,7 @@ variable [HasSheafify X.J AddCommGrpCat.{w}]
 variable [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 variable [HasDerivedCategory.{d} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
 
-/-- A perfect object of `D(O)` is pseudo-coherent. This is the first clause of the implication
-(1) ⟹ (2) of Stacks 08G8. -/
+/-- A perfect object of `D(O)` is pseudo-coherent ([Stacks, Tag 08G8], (1) implies (2)). -/
 theorem isPseudoCoherent_of_isPerfect_general
     {E : DerivedCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
     (hE : X.IsPerfect E) :

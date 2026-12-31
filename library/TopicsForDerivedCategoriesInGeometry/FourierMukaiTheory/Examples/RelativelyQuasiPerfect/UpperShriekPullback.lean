@@ -16,26 +16,25 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Tensor
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.UpperShriekPullbackPerfect
 
 /-!
-# Non-vacuity of GL26 Proposition 5.12 for perfect `B`, and of the dualizability of perfect objects
+# Comparing `R𝓗om(E, f^×G) ⊗^L Lf^*B` with `R𝓗om(E, f^×(G ⊗^L B))`: the identity
 
-Non-vacuity for `isIso_tensorComparisonQc_of_perf`
-(`RelativelyQuasiPerfect/UpperShriekPullbackPerfect.lean`; GL26 Proposition 5.12,
-`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`) and for
-`Mates.exactPairingD`, `Mates.exactPairingDqc`
-(`AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/Dualizable.lean`).
+The canonical morphism `R𝓗om(E, f^×G) ⊗^L Lf^*B ⟶ R𝓗om(E, f^×(G ⊗^L B))` is an isomorphism if `B` is
+perfect (`isIso_tensorComparisonQc_of_perf`), and for every `B` if `E` is `f`-quasi-perfect
+(`isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect`, [GL26, Proposition 5.12]).  The proof uses
+that perfect objects are dualizable (`Mates.exactPairingD`, `Mates.exactPairingDqc`).  The
+hypotheses are satisfiable.
 
 `isIso_tensorComparisonQc_of_perf_nonVacuity`: on an affine space `X = h_{T₀}` (quasi-compact and
-quasi-separated), the identity satisfies the hypotheses of Stacks 0E55
-(`isQcqsHom_id`), a coherator of `X` exists (Stacks 0CR4, `coheratorAdj`),
-and the zero object of `D_qc(X)` is perfect; so all hypotheses of `isIso_tensorComparisonQc_of_perf`
-(with `E`, `G` arbitrary objects of `D_qc(X)`, e.g. zero) and of `exactPairingDqc` hold.
+quasi-separated), the identity satisfies `IsQcqsHom` (`isQcqsHom_id`), a coherator of `X` exists
+(`coheratorAdj`), and the zero object of `D_qc(X)` is perfect; so all hypotheses of
+`isIso_tensorComparisonQc_of_perf` (with `E`, `G` arbitrary objects of `D_qc(X)`, e.g. zero) and of
+`exactPairingDqc` hold.
 
 ## Main results
 
-* `DCAG.Examples.isIso_tensorComparisonQc_of_perf_nonVacuity`: non-vacuity of Proposition
-  5.12 for perfect `B`.
-* `DCAG.Examples.isIso_tensorComparisonQc_structureObj_nonVacuity`: non-vacuity of
-  Proposition 5.12 at the structure sheaf.
+* `DCAG.Examples.isIso_tensorComparisonQc_of_perf_nonVacuity`: the hypotheses for perfect `B`.
+* `DCAG.Examples.isIso_tensorComparisonQc_structureObj_nonVacuity`: the hypotheses for the structure
+  sheaf.
 
 ## References
 
@@ -63,10 +62,10 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Proposition 5.12 for perfect `B`, non-vacuity**: on an affine space `X = h_{T₀}`, with
-`f = 𝟙`, the morphism satisfies `IsQcqsHom`, a coherator of `X` exists, and `B = 0 ∈ D_qc(X)` is
-perfect; so all hypotheses of `isIso_tensorComparisonQc_of_perf` (and of `Mates.exactPairingDqc`)
-hold. -/
+/-- `R𝓗om(E, f^×G) ⊗^L Lf^*B ≅ R𝓗om(E, f^×(G ⊗^L B))` for perfect `B`; the hypotheses can be
+satisfied: on an affine space `X = h_{T₀}`, with `f = 𝟙`, the morphism satisfies `IsQcqsHom`, a
+coherator of `X` exists, and `B = 0 ∈ D_qc(X)` is perfect; so all hypotheses of
+`isIso_tensorComparisonQc_of_perf` (and of `Mates.exactPairingDqc`) hold. -/
 theorem isIso_tensorComparisonQc_of_perf_nonVacuity
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     IsQcqsHom (𝟙 (Space.representedSpace T₀)) ∧
@@ -79,9 +78,9 @@ theorem isIso_tensorComparisonQc_of_perf_nonVacuity
       hT₀
   exact ⟨h1, h2, perf_of_isZero (isZero_zero _)⟩
 
-/-- **Non-vacuity of Proposition 5.12 at the structure sheaf**: on an affine `X = h_{T₀}` with
-`f = 𝟙`, `IsQcqsHom` holds, a coherator exists, `E = 𝒪_X` is `𝟙`-quasi-perfect and `B = 𝒪_X` is
-perfect. -/
+/-- The hypotheses of `isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect`
+([GL26, Proposition 5.12]) hold for the structure sheaf: on an affine `X = h_{T₀}` with `f = 𝟙`,
+`IsQcqsHom` holds, a coherator exists, `E = 𝒪_X` is `𝟙`-quasi-perfect and `B = 𝒪_X` is perfect. -/
 theorem isIso_tensorComparisonQc_structureObj_nonVacuity
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     IsQcqsHom (𝟙 (Space.representedSpace T₀)) ∧

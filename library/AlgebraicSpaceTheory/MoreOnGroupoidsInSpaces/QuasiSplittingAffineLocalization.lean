@@ -10,41 +10,34 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.EtaleQuasiSplittingAs
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.RestrictionSubgroupoidDerealization
 
 /-!
-# Shrinking the quasi-splitting of Stacks 04RY to an affine étale neighbourhood
+# A quasi-splitting on an affine étale neighbourhood
 
-**Stacks 04S0** says that for a groupoid scheme `(U, R, s, t, c)` with `U` affine and with `s` and
-`t` flat and locally of finite presentation, and for a point `u` of `U` in the quasi-splitting
-situation of Stacks 04RV, there are an *affine* scheme `U''`, an étale morphism `U'' ⟶ U` and a
-point `u''` of `U''` over `u` with `κ(u) = κ(u'')` such that `R|_{U''}` is quasi-split over `u''`.
+Let `(U, R, s, t, c)` be a groupoid scheme with a point `u` of `U` such that `s` and `t` are
+separated and locally of finite type and `s` is quasi-finite at the identity arrow `e(u)`
+(`AlgebraicGeometry.Space.QuasiSplittingSituation`).  If `U` is affine and `s` and `t` are flat and
+locally of finite presentation, there are an *affine* scheme `U''`, an étale morphism `U'' ⟶ U` and
+a point `u''` of `U''` over `u` with `κ(u) = κ(u'')` such that `R|_{U''}` is quasi-split over `u''`
+([Stacks, Tag 04S0]).
 
-The shrinking itself is
-`DCAG.Groupoids.GroupoidScheme.exists_isAffine_isQuasiSplitAt`, which runs the last paragraph
-of the source's proof on the output of Stacks 04RY packaged as
-`DCAG.Groupoids.GroupoidScheme.EtaleQuasiSplitting`; that package is produced from Stacks 04RY
-by `DCAG.Groupoids.GroupoidScheme.nonempty_etaleQuasiSplitting_of_derealization`, whose
-de-realization step is
-`DCAG.Groupoids.GroupoidScheme.nonempty_openFiniteSubgroupoid_of_realization`. This file puts
-the two together.
+First there is such a neighbourhood `U'` that is a scheme, separated and étale over `U`
+(`DCAG.Groupoids.GroupoidScheme.nonempty_etaleQuasiSplitting_of_derealization`, with
+`DCAG.Groupoids.GroupoidScheme.nonempty_openFiniteSubgroupoid_of_realization` for its hypothesis).
+Then it is shrunk to an affine open
+(`DCAG.Groupoids.GroupoidScheme.exists_isAffine_isQuasiSplitAt`).
 
 ## Main results
 
-* `DCAG.Groupoids.GroupoidScheme.exists_isAffine_isQuasiSplitAt_of_quasiSplittingSituation`:
-  **Stacks 04S0** in Situation 04RV.
+* `DCAG.Groupoids.GroupoidScheme.exists_isAffine_isQuasiSplitAt_of_quasiSplittingSituation`: the
+  affine neighbourhood.
 
 ## Implementation notes
 
-The neighbourhood `U'` of Stacks 04RY, the restriction `R' = R|_{U'}` and the affine open `U''`
-of `U'` are all produced, so they are existentially quantified in the conclusion; the morphism
-`U'' ⟶ U` of the tag is the composite `U'' ⟶ U' ⟶ U`.
-
-In two respects the conclusion is stronger than the tag.  The morphism `U'' ⟶ U'` is an open
-immersion, not merely étale — that is how the shrinking is carried out, by Stacks 03JE — and the
-quasi-splitting is produced for *every* groupoid scheme realizing the restriction rather than for
-one, which is what the uniqueness principle
-`AlgebraicGeometry.GroupoidScheme.Restriction.hom_ext` makes possible.  `R|_{U''}` is read both
-as the restriction of `R` along the composite, as the tag reads it, and as the restriction of
-`R'` to `U''`; the two are identified by
-`AlgebraicGeometry.GroupoidScheme.isQuasiSplitAt_of_iteratedRestriction'`.
+The conclusion has the neighbourhood `U'`, the restriction `R' = R|_{U'}` and the affine open `U''`
+of `U'`; the morphism `U'' ⟶ U` is the composite `U'' ⟶ U' ⟶ U`. The quasi-splitting is given for
+*every* groupoid scheme realizing the restriction, which
+`AlgebraicGeometry.GroupoidScheme.Restriction.hom_ext` allows. `R|_{U''}` is read both as the
+restriction of `R` along the composite and as the restriction of `R'` to `U''`; the two are
+identified by `AlgebraicGeometry.GroupoidScheme.isQuasiSplitAt_of_iteratedRestriction'`.
 
 ## References
 
@@ -67,18 +60,18 @@ open AlgebraicGeometry.Space
 
 /-- **Stacks Project, Tag 04S0.**
 
-In the quasi-splitting situation of Stacks 04RV, with `U` affine and with `s` and `t` flat and
-locally of finite presentation, there are a separated étale neighbourhood `U' ⟶ U`, a groupoid
-scheme `R'` realizing the restriction `R|_{U'}`, an affine open `U'' ⊆ U'` and a point `u''` of
-`U''` over `u` with `κ(u) = κ(u'')`, such that `U'' ⟶ U` is étale and `R|_{U''}` is quasi-split
-over `u''` — both when `R|_{U''}` is read as the restriction of `R'` to `U''` and when it is
-read, as the tag reads it, as the restriction of `R` along the composite `U'' ⟶ U' ⟶ U`.
+In a quasi-splitting situation (`AlgebraicGeometry.Space.QuasiSplittingSituation`), with `U` affine
+and with `s` and `t` flat and locally of finite presentation, there are a separated étale
+neighbourhood `U' ⟶ U`, a groupoid scheme `R'` realizing the restriction `R|_{U'}`, an affine open
+`U'' ⊆ U'` and a point `u''` of `U''` over `u` with `κ(u) = κ(u'')`, such that `U'' ⟶ U` is étale
+and `R|_{U''}` is quasi-split over `u''` — both when `R|_{U''}` is read as the restriction of `R'`
+to `U''` and when it is read as the restriction of `R` along the composite `U'' ⟶ U' ⟶ U`.
 
-Stacks 04RY supplies the neighbourhood and a quasi-splitting of the restriction of the
-*realization* of the groupoid scheme; the comparison with the groupoid-scheme notion is
-`DCAG.Groupoids.GroupoidScheme.nonempty_openFiniteSubgroupoid_of_realization`, and the
-shrinking to an affine neighbourhood is
-`DCAG.Groupoids.GroupoidScheme.exists_isAffine_isQuasiSplitAt`. -/
+`DCAG.Groupoids.GroupoidScheme.exists_quasiSplit_separated_scheme_of_quasiSplittingSituation`
+supplies the neighbourhood and a quasi-splitting of the restriction of the *realization* of the
+groupoid scheme; the comparison with the groupoid-scheme notion is
+`DCAG.Groupoids.GroupoidScheme.nonempty_openFiniteSubgroupoid_of_realization`, and the shrinking to
+an affine neighbourhood is `DCAG.Groupoids.GroupoidScheme.exists_isAffine_isQuasiSplitAt`. -/
 @[stacks 04S0 "ALL ASSERTIONS, in Situation 04RV with U affine and with s and t flat and \
 locally of finite presentation: the separated etale neighbourhood U\' -> U, a groupoid scheme \
 R\' realizing R|_{U\'}, an AFFINE open U\'\' of U\' with a point u\'\' over u at which the \

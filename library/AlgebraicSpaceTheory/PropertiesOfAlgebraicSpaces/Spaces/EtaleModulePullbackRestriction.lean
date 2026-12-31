@@ -201,7 +201,7 @@ theorem etaleRestrictionModuleTransportIso_val_app (G : Modules.{u, u} B S hS Y.
     ((etaleRestrictionModuleTransportIso B S hS f hf).hom.app G).val.app U n = n :=
   rfl
 
-/-! ### Stacks' Equation 03LW -/
+/-! ### The pullback of modules along an étale morphism is étale restriction -/
 
 /-- The inverse image of modules along an étale morphism is their restriction. -/
 @[stacks 03LW "the inverse image of modules is étale restriction"]

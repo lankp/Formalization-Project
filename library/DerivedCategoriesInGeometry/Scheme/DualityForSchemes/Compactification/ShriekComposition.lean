@@ -20,10 +20,10 @@ X̄ ×_Ȳ Y`, gives the transformation
 
 `(g ∘ f)^! = j^* ∘ (j')^* ∘ ā ∘ b̄ ⟶ j^* ∘ ā' ∘ i^* ∘ b̄ = f^! ∘ g^!`
 
-of [Stacks, Tag 0ATX], where `j : X ⟶ U`, `j' : U ⟶ X̄` and `i : Y ⟶ Ȳ` are the open immersions,
-`ā`, `b̄` and `ā'` are the twisted inverse images of `X̄ ⟶ Ȳ`, `Ȳ ⟶ Z` and `U ⟶ Y`, and the arrow is
-the base change map of [Stacks, Tag 0AA6].  It is invertible on `D⁺_QCoh(𝒪_Z)` by [Stacks, Tag
-0A9P].
+([Stacks, Tag 0ATX]), where `j : X ⟶ U`, `j' : U ⟶ X̄` and `i : Y ⟶ Ȳ` are the open immersions, `ā`,
+`b̄` and `ā'` are the twisted inverse images of `X̄ ⟶ Ȳ`, `Ȳ ⟶ Z` and `U ⟶ Y`, and the arrow is the
+base change map `(j')^* ∘ ā ⟶ ā' ∘ i^*` ([Stacks, Tag 0AA6]). It is invertible on `D⁺_QCoh(𝒪_Z)`,
+because `X̄ ⟶ Ȳ` is proper and the objects `b̄(K)` are bounded below ([Stacks, Tag 0A9P]).
 
 ## Main definitions
 
@@ -79,14 +79,14 @@ def restrictCompIso : noetherianDerivedPullback D.topImmersion ≅
   eqToIso (congrArg noetherianDerivedPullback D.innerImmersion_fst.symm) ≪≫
     (noetherianDerivedPullbackCompIso D.innerImmersion D.innerFst).symm
 
-/-- **The base change map `(j')^* ∘ ā ⟶ ā' ∘ i^*`** of [Stacks, Tag 0AA6] for the cartesian square
+/-- **The base change map `(j')^* ∘ ā ⟶ ā' ∘ i^*`** ([Stacks, Tag 0AA6]) for the cartesian square
 `U ⟶ X̄` over `Y ⟶ Ȳ`. -/
 def baseChange : noetherianTwistedInverseImage D.top.toBase ⋙ noetherianDerivedPullback D.innerFst ⟶
     noetherianDerivedPullback D.baseImmersion ⋙ noetherianTwistedInverseImage D.innerSnd :=
   openImmersionBaseChangeMap D.isPullback_innerFst
 
-/-- **The transformation `(g ∘ f)^! ⟶ f^! ∘ g^!` of [Stacks, Tag 0ATX] for one choice**, on
-`D_QCoh(𝒪_Z)`. -/
+/-- **The transformation `(g ∘ f)^! ⟶ f^! ∘ g^!` for one choice of compactifications**, on
+`D_QCoh(𝒪_Z)` ([Stacks, Tag 0ATX]). -/
 def upperShriekCompMap :
     noetherianTwistedInverseImage (D.top.toBase ≫ D.base.toBase) ⋙
         noetherianDerivedPullback D.topImmersion ⟶
@@ -95,8 +95,9 @@ def upperShriekCompMap :
   NatTrans.pasteMiddle (noetherianTwistedInverseImageCompIso D.top.toBase D.base.toBase).hom
     D.restrictCompIso.hom D.baseChange
 
-/-- **The base change map is invertible on `b̄(D⁺_QCoh(𝒪_Z))`**: [Stacks, Tag 0A9P], part (2), on
-objects that are bounded below by [Stacks, Tag 0A9I]. -/
+/-- **The base change map is invertible on `b̄(D⁺_QCoh(𝒪_Z))`**: these objects are bounded below
+(`DCAG.Duality.exists_isGE_twistedInverseImage_obj`), and on bounded below objects base change along
+an open immersion is invertible ([Stacks, Tag 0A9P], part (2)). -/
 instance isIso_baseChangePlus :
     IsIso (Functor.whiskerLeft (ObjectProperty.ι (isBoundedBelowQuasiCoherentAtModel Z.left) ⋙
       noetherianTwistedInverseImage D.base.toBase) D.baseChange) := by
@@ -123,8 +124,9 @@ def upperShriekCompIsoPlus : compactificationUpperShriek (f ≫ g) D.outer ≅
 
 end CompositionData
 
-/-- **`g^!` maps `D⁺_QCoh(𝒪_Z)` into `D⁺_QCoh(𝒪_Y)`**, by [Stacks, Tag 0A9I] and the exactness of
-the restriction to an open subscheme. -/
+/-- **`g^!` maps `D⁺_QCoh(𝒪_Z)` into `D⁺_QCoh(𝒪_Y)`**, by
+`DCAG.Duality.exists_isGE_twistedInverseImage_obj` and the exactness of the restriction to an open
+subscheme. -/
 theorem isBoundedBelow_compactificationUpperShriek_obj (j : CompactificationOf (Over.mk g.left))
     (K : quasiCoherentDerivedCategoryPlusAtModel Z.left) :
     DerivedCategoryB.IsBoundedBelow ((compactificationUpperShriek g j).obj K).obj :=
@@ -138,8 +140,8 @@ abbrev upperShriekPlusAtModel (i : CompactificationOf (Over.mk g.left)) :
   (isBoundedBelowQuasiCoherentAtModel Y.left).lift (compactificationUpperShriek g i)
     (isBoundedBelow_compactificationUpperShriek_obj i)
 
-/-- **The isomorphism `(g ∘ f)^! ≅ f^! ∘ g^!` of [Stacks, Tag 0ATX] for one choice**, with the three
-compactifications the choice gives. -/
+/-- **The isomorphism `(g ∘ f)^! ≅ f^! ∘ g^!` for one choice of compactifications**, on
+`D⁺_QCoh(𝒪_Z)`, with the three compactifications the choice gives ([Stacks, Tag 0ATX]). -/
 def CompositionData.upperShriekCompIso (D : CompositionData f g) :
     compactificationUpperShriek (f ≫ g) D.outer ≅
       upperShriekPlusAtModel D.base ⋙ compactificationUpperShriek f D.inner :=
@@ -147,7 +149,8 @@ def CompositionData.upperShriekCompIso (D : CompositionData f g) :
 
 /-- **[Stacks, Tag 0ATX]: the canonical isomorphism `(g ∘ f)^! ≅ f^! ∘ g^!`**, for compactifications
 `k` of `g ∘ f`, `j` of `f` and `i` of `g`.  It is the isomorphism for a choice whose
-compactification of `Y` is `i`, read through the canonical isomorphisms of [Stacks, Tag 0AA0]. -/
+compactification of `Y` is `i`, read through the canonical isomorphisms between the upper shriek
+functors of two compactifications. -/
 @[stacks 0ATX]
 def upperShriekCompIsoAtModel (k : CompactificationOf (Over.mk (f ≫ g).left))
     (j : CompactificationOf (Over.mk f.left)) (i : CompactificationOf (Over.mk g.left)) :

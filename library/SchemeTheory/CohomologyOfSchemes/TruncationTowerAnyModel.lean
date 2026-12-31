@@ -336,13 +336,13 @@ theorem isIso_to_isDerivedLimit_truncGETower
 
 end DCAG.TruncationTower
 
-/-! ### Tag 08D3: the instance for a scheme -/
+/-! ### The derived limit of the truncations over a scheme -/
 
 namespace DCAG.TruncationTower
 
-/-- **Stacks 08D3.** Let `X` be a scheme and `E` an object of the derived category of `𝒪_X`-modules
-with quasi-coherent cohomology.  Then the canonical morphism from `E` to the derived limit `L` of
-the truncations `τ_{≥ -n} E` is an isomorphism. -/
+/-- Let `X` be a scheme and `E` an object of the derived category of `𝒪_X`-modules with
+quasi-coherent cohomology. Then the canonical morphism from `E` to the derived limit `L` of the
+truncations `τ_{≥ -n} E` is an isomorphism ([Stacks, Tag 08D3]). -/
 theorem isIso_to_isDerivedLimit_truncGETower_of_isQuasicoherent
     (X : AlgebraicGeometry.Scheme.{u}) (E : DerivedCategory X.Modules)
     (hE : ∀ n : ℤ, ((DerivedCategory.homologyFunctor X.Modules n).obj E).IsQuasicoherent)

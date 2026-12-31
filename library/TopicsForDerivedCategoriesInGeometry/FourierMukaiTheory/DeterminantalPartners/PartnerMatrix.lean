@@ -17,8 +17,8 @@ Let $x_0, \dots, x_3$ be the coordinates of $\mathbf{P}^3$. The two determinanta
 projective bundles of the cokernels of the morphism
 $\theta \colon \mathcal{O}^2 \to \mathcal{O}(1) \oplus \mathcal{O}(2)$ with the matrix
 $$\begin{pmatrix} x_0 & -(x_1^2 + x_2^2) \\ x_1 & x_0^2 \end{pmatrix}$$
-and of its dual. The rows of the matrix are the images of the basis, so $\theta$ is the morphism
-$\vartheta^\vee$ of [Lan26n, Proposition 4.18]. The determinant of the matrix is
+and of its dual ([Lan26n, Proposition 4.18], where $\theta$ is written $\vartheta^\vee$). The rows
+of the matrix are the images of the basis. The determinant of the matrix is
 $x_0^3 + x_1^3 + x_1 x_2^2$.
 
 ## Main definitions

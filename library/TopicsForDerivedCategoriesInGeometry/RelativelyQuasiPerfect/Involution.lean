@@ -14,67 +14,56 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.UpperS
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Zero
 
 /-!
-# GL26 Proposition 5.16
+# Relatively quasi-perfect complexes are isomorphic to their double duals
 
-Guisado Villalgordo–Lank (GL26), §5, **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`):
-for `f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)`
+For `f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)`
 `f`-quasi-perfect, the canonical morphism
 
 `ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, f^×𝒪_X), f^×𝒪_X)`
 
-is an isomorphism.  **Proved** (`isIso_bidualNu_of_isQuasiPerfect`).
+is an isomorphism ([GL26, Proposition 5.16]).
 
 ## Main definitions
 
 * `DCAG.RelativelyQuasiPerfect.dualizingQc`: `ω = f^×𝒪_X ∈ D_qc(Y)`.
-* `DCAG.RelativelyQuasiPerfect.bidualNu`: the canonical morphism of Proposition 5.16
-  (`prop:ballard_quasi_perfect_involution`): `ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, ω), ω)`, `ω = f^×𝒪_X`: the
-  adjunct, for `- ⊗^L M ⊣ 𝐑𝓗om(M, -)` with `M = 𝐑𝓗om(E, ω)`, of `E ⊗^L M ≅ M ⊗^L E ⟶ ω` (the
-  symmetry of `⊗^L` followed by the evaluation, the counit of `- ⊗^L E ⊣ 𝐑𝓗om(E, -)`); i.e. the
-  morphism corresponding to the identity of `M` under GL26's chain of adjunctions.
+* `DCAG.RelativelyQuasiPerfect.bidualNu`: the canonical morphism `ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, ω), ω)`,
+  `ω = f^×𝒪_X`: the adjunct, for `- ⊗^L M ⊣ 𝐑𝓗om(M, -)` with `M = 𝐑𝓗om(E, ω)`, of
+  `E ⊗^L M ≅ M ⊗^L E ⟶ ω` (the symmetry of `⊗^L` followed by the evaluation, the counit of
+  `- ⊗^L E ⊣ 𝐑𝓗om(E, -)`); i.e. the morphism corresponding to the identity of `M` under the two
+  adjunctions and the symmetry.
 
 ## Main results
 
-* `DCAG.RelativelyQuasiPerfect.isIso_of_isIso_pushTensor`: `Rf_*(- ⊗^L P)` reflects
-  isomorphisms (from [GL26, Lemma 5.13], `lem:zero_iff_pushforward_zero`): for `f : Y ⟶ X` a
-  morphism of quasi-compact quasi-separated algebraic spaces and `P` a compact generator of
-  `D_qc(Y)`, a morphism `g` of `D_qc(Y)` is invertible if `Rf_*(g ⊗^L P)` is.
+* `DCAG.RelativelyQuasiPerfect.isIso_of_isIso_pushTensor`: `Rf_*(- ⊗^L P)` reflects isomorphisms
+  ([GL26, Lemma 5.13]): for `f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces
+  and `P` a compact generator of `D_qc(Y)`, a morphism `g` of `D_qc(Y)` is invertible if
+  `Rf_*(g ⊗^L P)` is.
 * `DCAG.RelativelyQuasiPerfect.nonempty_tensorQcRight_iso_of_distinguished`: `cone(ν_E)
   ⊗^L P ≅ cone(ν_{E ⊗^L P})` ([GL26, proof of Proposition 5.16]) for `P ∈ D_qc(Y)` perfect: if `Z`
   completes the canonical morphism `E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)` to a distinguished triangle and `Z'`
   that of `E ⊗^L P`, then `Z ⊗^L P ≅ Z'`.
 * `DCAG.RelativelyQuasiPerfect.isIso_pushQc_map_bidualNu_of_perf`: `Rf_*(ν_M)` is an
   isomorphism when `Rf_*M` is perfect ([GL26, proof of Proposition 5.16]).
-* `DCAG.RelativelyQuasiPerfect.isIso_bidualNu_of_isQuasiPerfect`: Proposition 5.16
-  (`prop:ballard_quasi_perfect_involution`): let `f : Y ⟶ X` be a morphism satisfying the
-  hypotheses of Stacks 0E55 (`IsQcqsHom`: `Y` quasi-compact quasi-separated, `X` quasi-separated)
-  and `E ∈ D_qc(Y)` `f`-quasi-perfect; then the canonical morphism `ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, f^×𝒪_X),
-  f^×𝒪_X)` (`bidualNu`, with the internal Hom of `D_qc(Y)` for any coherator `adjY`) is an
-  isomorphism.
+* `DCAG.RelativelyQuasiPerfect.isIso_bidualNu_of_isQuasiPerfect`: `ν` is an isomorphism for `E`
+  `f`-quasi-perfect, with the internal Hom of `D_qc(Y)` for any coherator `adjY`.
 
 ## Implementation notes
 
 The hypothesis is `IsQcqsHom f` (`Y` quasi-compact quasi-separated, `X` quasi-separated, `f`
 quasi-compact quasi-separated); `X` need not be quasi-compact.
 
-The proof uses AxiomMath's `isCompactObject_iff_isPerfect_of_supported` (Stacks 0AED),
-`triangEnvelope_singleton_eq_isPerfect_of_supported` (Stacks 0GFD),
-`qcohDerived_of_isPerfect_derivedCategoryB` (Stacks 09IY), `exists_isPerfect_generator_of_supported`
-(Stacks 0AEC), `smallEtaleDerivedPullbackTensorIso_associativity`,
-`smallEtaleDerivedPullbackTensorIso_braiding`, `isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`,
-`qcohDerived_smallEtaleDerivedSheafHom` (Stacks 0A8A),
-`derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4),
-`isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN), `qcohDerived_smallEtaleDerivedTensor`
-(Stacks 08F5), `qcohDerived_derivedModulePushforward_obj` and
-`isLeftAdjoint_quasicoherentDerivedPushforward`.
+### The proof
+
+For a perfect generator `P` of `D_qc(Y)` it is enough that `Rf_*(ν_E ⊗^L P)` is an isomorphism.
+This is `Rf_*(ν_{E ⊗^L P})` up to isomorphism, and `Rf_*(E ⊗^L P)` is perfect; under `Rf_* ⊣ f^×`
+the morphism becomes the canonical one from a perfect complex on `X` to its double dual.
 
 ### The canonical morphism
 
 `bidualNu`: with `ω = f^×𝒪_X` and `M = 𝐑𝓗om(E, ω)`, the morphism corresponding to the identity of
-`M` under `Hom(E, 𝐑𝓗om(M, ω)) ≅ Hom(E ⊗ M, ω) ≅ Hom(M ⊗ E, ω) ≅ Hom(M, 𝐑𝓗om(E, ω))` (GL26's
-definition: tensor/hom, the switch, tensor/hom).  `𝐑𝓗om` is the internal Hom of `D_qc(Y)`
-(`qcHom adjY`, a coherator `adjY` of `Y`, Lemma 2.11), with the adjunction
-`- ⊗^L K ⊣ 𝐑𝓗om(K, -)` (`tensorQcRightQcHomAdj`); the switch is the symmetry of Stacks 0FPT
+`M` under `Hom(E, 𝐑𝓗om(M, ω)) ≅ Hom(E ⊗ M, ω) ≅ Hom(M ⊗ E, ω) ≅ Hom(M, 𝐑𝓗om(E, ω))`.  `𝐑𝓗om` is the
+internal Hom of `D_qc(Y)` (`qcHom adjY`, for a coherator `adjY` of `Y`), with the adjunction
+`- ⊗^L K ⊣ 𝐑𝓗om(K, -)` (`tensorQcRightQcHomAdj`); the second isomorphism is the symmetry of `⊗^L`
 (`braidQc_hom_app`).
 
 ### Non-vacuity
@@ -87,7 +76,7 @@ coherators exist for `f = 𝟙` on an affine space
 ## References
 
 * [GL26] Lemmas 5.9 and 5.13, Proposition 5.16.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 08JJ, 09IY, 0A8A, 0E55, 0FPT.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0E55.
 -/
 
 @[expose] public noncomputable section
@@ -123,10 +112,10 @@ theorem dualizingQc_eq : dualizingQc f hf = (upperTimes f hf).obj (structureQcOb
   rfl
 
 /-- **The canonical morphism of Proposition 5.16** (`prop:ballard_quasi_perfect_involution`)
-`ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, ω), ω)`, `ω = f^×𝒪_X`: the adjunct, for
-`- ⊗^L M ⊣ 𝐑𝓗om(M, -)` with `M = 𝐑𝓗om(E, ω)`, of `E ⊗^L M ≅ M ⊗^L E ⟶ ω` (the symmetry of `⊗^L`
-followed by the evaluation, the counit of `- ⊗^L E ⊣ 𝐑𝓗om(E, -)`); i.e. the morphism corresponding
-to the identity of `M` under GL26's chain of adjunctions. -/
+`ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, ω), ω)`, `ω = f^×𝒪_X`: the adjunct, for `- ⊗^L M ⊣ 𝐑𝓗om(M, -)` with
+`M = 𝐑𝓗om(E, ω)`, of `E ⊗^L M ≅ M ⊗^L E ⟶ ω` (the symmetry of `⊗^L` followed by the evaluation, the
+counit of `- ⊗^L E ⊣ 𝐑𝓗om(E, -)`); i.e. the morphism corresponding to the identity of `M` under the
+two adjunctions and the symmetry. -/
 def bidualNu (E : (Dqc Y).FullSubcategory) :
     E ⟶ (qcHom adjY ((qcHom adjY E).obj (dualizingQc f hf))).obj
       (dualizingQc f hf) :=
@@ -219,7 +208,7 @@ theorem isIso_pushQc_map_bidualNu_of_perf
 
 end Push
 
-/-! ### Proposition 5.16 -/
+/-! ### The canonical morphism is an isomorphism -/
 
 section Final
 

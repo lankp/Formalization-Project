@@ -101,7 +101,7 @@ def sliceHypercover (E : PreZeroHypercover.{u} W) :
   f i := Over.homMk (E.f i) (by simp)
 
 /-- A finite covering family of the affine chart `W` by affine charts gives a standard étale
-covering of schemes, in the sense of Stacks 03X9. -/
+covering of schemes, a finite jointly surjective family of étale morphisms of affine schemes. -/
 theorem isStandardCovering_sliceHypercover_map (hW : IsAffine (chartScheme W))
     (E : PreZeroHypercover.{u} W) (hfin : Finite E.I₀)
     (haff : ∀ i, IsAffine (chartScheme (E.X i)))

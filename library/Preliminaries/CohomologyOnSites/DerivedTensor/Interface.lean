@@ -24,9 +24,7 @@ Let `(C, O)` be a ringed site. The derived tensor product is a bifunctor on the 
 category `D(O)` of sheaves of `O`-modules which is exact in each variable and which, on
 K-flat representatives, is computed by the ordinary total tensor product. This file states
 what that data is, as the structure `DCAG.SheafOfModules.DerivedTensorProduct`, and derives
-the consequences of the structure's fields; the construction of an element of it is Stacks
-06YU and lives elsewhere, so that a client needing only the bifunctor and its comparisons
-does not import the existence proof.
+consequences of its fields. `DCAG.SheafOfModules.canonicalDerivedTensorProduct` is an instance.
 
 ## Main definitions
 
@@ -44,57 +42,28 @@ does not import the existence proof.
 
 ## Implementation notes
 
-The source states, for each fixed object of `D(O)`, an exact functor of triangulated
-categories; the structure states all of those at once, as a bifunctor. The construction
-preceding Tag 06YU tensors an arbitrary complex with a K-flat resolution of the fixed right
-factor, so the right K-flat comparison `comparisonRight` does not assume that the left factor
-is K-flat; the symmetric construction gives `comparisonLeft`. Both agree with the two-sided
-comparison when both factors are K-flat, and naturality then fixes their values along
-resolution augmentations. The map `toTensor` is natural for arbitrary maps of complexes and
-agrees with these comparisons as soon as either factor is K-flat;
-`toTensor_eq_of_resolutions` characterises it using any pair of K-flat resolution
-augmentations, as in the proof of Tag 0FPH. These comparisons with the total tensor product
-are what identify the bifunctor as the *derived* tensor product rather than an arbitrary
-exact bifunctor.
+The comparison `comparisonRight` with the total tensor product assumes only that the right factor
+is K-flat, and `comparisonLeft` only that the left one is. Both agree with the two-sided comparison
+when both factors are K-flat. The map `toTensor` is natural for arbitrary maps of complexes and
+agrees with these comparisons as soon as either factor is K-flat. The comparisons distinguish the
+*derived* tensor product among the exact bifunctors.
 
 The ordinary tensor product is `DCAG.SheafOfModules.Tensor.sheafTensor`, the sheafification of
 the sectionwise tensor product, and its total complex with the Koszul-sign differential is
 `DCAG.SheafOfModules.Tensor.tensorComplex`; K-flatness is `DCAG.SheafOfModules.IsKFlat`. The
-  typeclass
-arguments are the sheafification and totalisation infrastructure those use. The site
-universes `u` and `v` and the universe `d` of the localisation are independent; the sections
-of the structure sheaf and of the modules live in a further independent universe `w`, which
-is the generality in which `DCAG.SheafOfModules.Tensor.sheafTensor` is available.
+universes `u` and `v` of the site, `w` of the sections and `d` of the localization are independent.
 
-The unit law `unitIso` is a *theorem about* the structure and not a field of it, so that the
-producers of a `DerivedTensorProduct` owe nothing extra: `comparisonRight` asks flatness of the
-right factor only, and the structure sheaf in degree zero is K-flat
-(`DCAG.SheafOfModules.isKFlat_single_unit`), so the unit law for the ordinary tensor product
-transports to the derived one along the essential surjectivity of `DerivedCategory.Q`. The
-sections universe `w` is free there too: the ordinary unit law it reads off is
-`DCAG.SheafOfModules.tensorComplexUnitIsoFreeSections`, which goes through the right unitor of
-*presheaves* of modules and the sheafification counit rather than through the monoidal structure
-on `Mod(O)`, the latter being the only thing in sight that needs `w = max u v`.
+The unit law `unitIso` follows from the fields, since the structure sheaf in degree zero is K-flat
+(`DCAG.SheafOfModules.isKFlat_single_unit`).
 
-**The other structure of this shape.**
 `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct` of
-`Preliminaries.CohomologyOnSites.DerivedTensor.OnARingedSite` has the same
-seventeen fields in the same order, at a *small* site with all four universes tied to one `u`
-and with K-flatness spelled `DCAG.SheafOfModules.KFlat` rather than
-`DCAG.SheafOfModules.IsKFlat`. The structure here is the more general statement; the other is
-not a redundant copy of it, because the narrowing there is what makes K-flat resolutions exist
-(`DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution`, which needs the ring universe
-pinned to the site's hom universe) and hence what makes an element of that structure
-constructible at all. The two are distinct Lean types parameterised differently — a bundled
-`RingedSite` here, a bare sheaf of commutative rings there — so collapsing them rewrites the
-statement of every declaration mentioning either, over a hundred modules for this one and about
-thirty for the other. Recorded, not merged.
+`Preliminaries.CohomologyOnSites.DerivedTensor.OnARingedSite` has the same fields, for a sheaf of
+commutative rings on a small site in one universe.
+`AlgebraicGeometry.RingedSite.derivedTensorFunctorIso` compares the two.
 
-The `HasMapBifunctor` hypothesis and the total complexes of maps in the fields are spelled with
-`HomologicalComplex.HasMapBifunctorReg` and `HomologicalComplex.mapBifunctorMapReg`, the copies
-of Mathlib's `abbrev`s with regular kernel reducibility hints, as `tensorComplex` and
-`DCAG.SheafOfModules.IsKFlat` are. The kernel then compares the differently spelled total
-complexes in the field types argument by argument instead of evaluating `sheafTensor`.
+The fields use `HomologicalComplex.HasMapBifunctorReg` and `HomologicalComplex.mapBifunctorMapReg`,
+copies of Mathlib's abbreviations as definitions, with which the kernel compares total complexes
+faster.
 
 ## References
 
@@ -220,13 +189,13 @@ structure DerivedTensorProduct where
       (K L : CochainComplex (Modules.{u, v, w} X) ℤ)
       (hK : IsKFlat X.O K) (hL : IsKFlat X.O L) :
     comparisonLeft K L hK = comparison K L hK hL
-  /-- The canonical map from derived tensor to ordinary total tensor, for
-  arbitrary complexes. It is induced by K-flat resolution augmentations. -/
+  /-- The canonical map from derived tensor to ordinary total tensor, for arbitrary complexes. It is
+induced by K-flat resolution augmentations. -/
   toTensor (K L : CochainComplex (Modules.{u, v, w} X) ℤ) :
     (tensor.obj (DerivedCategory.Q.obj K)).obj (DerivedCategory.Q.obj L) ⟶
       DerivedCategory.Q.obj ((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K |>.obj L)
-  /-- The derived-to-ordinary comparison is natural in both complexes,
-  without a K-flatness hypothesis. -/
+  /-- The derived-to-ordinary comparison is natural in both complexes, without a K-flatness
+hypothesis. -/
   toTensor_naturality
       {K K' L L' : CochainComplex (Modules.{u, v, w} X) ℤ}
       (f : K ⟶ K') (g : L ⟶ L') :
@@ -237,14 +206,12 @@ structure DerivedTensorProduct where
         DerivedCategory.Q.map
           (HomologicalComplex.mapBifunctorMapReg f g
             (DCAG.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ))
-  /-- If the right factor is K-flat, the canonical map is the right K-flat
-  comparison isomorphism. -/
+  /-- If the right factor is K-flat, the canonical map is the right K-flat comparison map. -/
   toTensor_eq_comparisonRight
       (K L : CochainComplex (Modules.{u, v, w} X) ℤ)
       (hL : IsKFlat X.O L) :
     toTensor K L = (comparisonRight K L hL).hom
-  /-- If the left factor is K-flat, the canonical map is the left K-flat
-  comparison isomorphism. -/
+  /-- If the left factor is K-flat, the canonical map is the left K-flat comparison isomorphism. -/
   toTensor_eq_comparisonLeft
       (K L : CochainComplex (Modules.{u, v, w} X) ℤ)
       (hK : IsKFlat X.O K) :
@@ -293,12 +260,9 @@ variable (T : DerivedTensorProduct.{u, v, w, d} X)
 /-- **Fixing the right argument gives a shift-compatible functor.** This is the
 `commShiftFlipObj` half of the two-variable coherence `commShift₂`.
 
-This was a field of its own until the two-variable coherence replaced it, and it keeps that
-field's name and type exactly, so that consumers are unaffected. It is an `abbrev` on purpose:
-the projection is then definitionally transparent, which is what lets the `exact_left` field
-above — whose type is now spelled through `commShift₂` — continue to be used at this spelling.
-It is not registered as an instance: Mathlib's `CategoryTheory.Functor.CommShift₂.commShiftFlipObj`
-instance already produces it from `commShift₂`. -/
+It is reducible, since the type of the field `exact_left` is written with `commShift₂`. It is not an
+instance: Mathlib's `CategoryTheory.Functor.CommShift₂.commShiftFlipObj` gives it from `commShift₂`.
+-/
 abbrev commShiftLeft (L : DerivedModules.{u, v, w, d} X) :
     (T.tensor.flip.obj L).CommShift ℤ :=
   T.commShift₂.commShiftFlipObj L

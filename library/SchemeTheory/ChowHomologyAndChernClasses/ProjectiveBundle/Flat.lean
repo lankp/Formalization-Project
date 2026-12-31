@@ -25,7 +25,8 @@ flat and locally of finite type.
   `Spec` of the degree-zero part of its grading by total degree.
 * `AlgebraicGeometry.flat_projectiveSpaceOver`: the structure morphism of `ℙⁿ_S` is flat.
 * `DCAG.SymGraded.flat_freeProjectiveBundleToBase`: the projection of the projective bundle
-  `𝐏(𝒪_X^{n+1})` is flat: the bundle is `ℙⁿ_X` over `X` by Stacks 01OE, and `ℙⁿ_X` is flat over `X`.
+  `𝐏(𝒪_X^{n+1})` is flat: the bundle is `ℙⁿ_X` over `X`, by
+  `DCAG.SymGraded.projectiveBundleIsoProjectiveSpace`, and `ℙⁿ_X` is flat over `X`.
 
 ## References
 
@@ -98,15 +99,17 @@ namespace DCAG.SymGraded
 
 variable (X : Scheme.{u}) (n : ℕ)
 
-/-- The bundle is `ℙⁿ_X` over `X` by Stacks 01OE, and the structure morphism of `ℙⁿ_X` is proper. -/
+/-- The projection of the projective bundle `𝐏(𝒪_X^{n+1})` is locally of finite type: the bundle is
+`ℙⁿ_X` over `X`, by `DCAG.SymGraded.projectiveBundleIsoProjectiveSpace`, and the structure morphism
+of `ℙⁿ_X` is proper. -/
 instance locallyOfFiniteType_freeProjectiveBundleToBase :
     LocallyOfFiniteType (freeProjectiveBundle (X := X) n).toBase := by
   rw [← projectiveBundleIsoProjectiveSpace_hom_comp_fst (X := X) n]
   exact inferInstanceAs (LocallyOfFiniteType
     ((projectiveBundleIsoProjectiveSpace (X := X) n).hom ≫ (projectiveSpaceOver n X ↘ X)))
 
-/-- The projection of the projective bundle `𝐏(𝒪_X^{n+1})` is flat: the bundle is `ℙⁿ_X` over `X` by
-Stacks 01OE, and `ℙⁿ_X` is flat over `X`. -/
+/-- The projection of the projective bundle `𝐏(𝒪_X^{n+1})` is flat: the bundle is `ℙⁿ_X` over `X`,
+by `DCAG.SymGraded.projectiveBundleIsoProjectiveSpace`, and `ℙⁿ_X` is flat over `X`. -/
 instance flat_freeProjectiveBundleToBase :
     Flat (freeProjectiveBundle (X := X) n).toBase := by
   rw [← projectiveBundleIsoProjectiveSpace_hom_comp_fst (X := X) n]

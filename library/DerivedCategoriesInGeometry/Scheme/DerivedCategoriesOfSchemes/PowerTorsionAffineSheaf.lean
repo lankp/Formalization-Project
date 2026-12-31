@@ -22,11 +22,11 @@ public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
 public import Preliminaries.ModulesOnSites.Sheaf.BaseRingLinear
 
 /-!
-# The affine case of [Stacks, Tag 08EJ] in the sheaf language
+# Morphisms from a perfect complex on an affine scheme killed by a power of a function
 
 Let `R` be a commutative ring and `g ∈ R`. Let `E` and `E'` be objects of `D_QCoh(𝒪_{Spec R})` with
 `E` perfect and the cohomology of `E'` supported on `V(g)`. Then every morphism `E ⟶ E'` is
-annihilated by a power of the global section defined by `g`.
+annihilated by a power of the global section defined by `g` ([Stacks, Tag 08EJ], affine case).
 
 ## Main definitions
 
@@ -145,7 +145,7 @@ theorem support_homology_subset_of_cohomologySupportedOn (g : R)
   exact notMem_support_of_isZero_stalk_tilde _ x ((h p x hxT).of_iso ((Scheme.Modules.toPresheaf
     (Spec R) ⋙ TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).mapIso e).symm) hx
 
-/-! ### The affine case of [Stacks, Tag 08EJ], in the sheaf language -/
+/-! ### Morphisms from a perfect complex killed by a power of `g`, in the sheaf language -/
 
 /-- For `M` perfect and every cohomology module of `N` supported on `V(g)`, every morphism
 `M̃ ⟶ Ñ` of derived sheafifications is annihilated by a power of the global scalar of `g`. -/

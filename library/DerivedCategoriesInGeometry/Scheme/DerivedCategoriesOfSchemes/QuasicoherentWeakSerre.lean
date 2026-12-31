@@ -11,27 +11,14 @@ public import SchemeTheory.CohomologyOfSchemes.Duality.DerivedPushforward.Quasic
 /-!
 # `D_QCoh(𝒪_X)` is triangulated, at any model of the derived category
 
-For a scheme `X`, `D_QCoh(𝒪_X)` is AxiomMath's full subcategory
+For a scheme `X`, `D_QCoh(𝒪_X)` is the full subcategory
 `DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent X.ringCatSheaf)` of
 `D(𝒪_X)` on the complexes with quasi-coherent cohomology sheaves.  This file states that it is a
 triangulated subcategory closed under isomorphisms, for the category written `X.Modules` and at
-any model of its derived category.  AxiomMath states these facts at other spellings or models:
+any model of its derived category.
 
-* triangulated:
-  `DCAG.AlgebraicGeometry.QuasicoherentWeakSerre.derivedQuasicoherent_isTriangulated`
-  (`X.Modules`, AxiomMath's locally small model) and
-  `DCAG.AlgebraicGeometry.QuasicoherentDerived.isTriangulated_derivedQuasicoherent`
-  (`SheafOfModules X.ringCatSheaf`, any model);
-* closed under isomorphisms:
-  `DCAG.AlgebraicGeometry.QuasicoherentWeakSerre.isClosedUnderIsomorphisms_derivedQuasicoherent`
-  (`X.Modules`, the locally small model, in
-  `library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/Exactness.lean`) and
-  `DerivedCategoryB.isClosedUnderIsomorphisms_derivedCategoryB` (any spelling and model, in
-  `StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/DerivedQuasicoherentCohomology.lean`),
-  both in modules outside the AxiomMath modules of the second tier
-  (`scripts/axiommath/spaces-imports.txt`).
-
-Both proofs apply AxiomMath's theorems for a weak Serre subcategory to the weak Serre property of
+Both proofs apply the theorems on the complexes with cohomology in a weak Serre subcategory
+(`DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms`) to the weak Serre property of
 quasi-coherent modules
 (`DCAG.AlgebraicGeometry.QuasicoherentWeakSerre.isQuasicoherent_isWeakSerre`).
 

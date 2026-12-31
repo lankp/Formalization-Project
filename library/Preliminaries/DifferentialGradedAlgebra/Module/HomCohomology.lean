@@ -246,8 +246,8 @@ def homotopyCategoryHomLinearEquiv (A : DifferentialGradedAlgebra R)
     map_smul' := by rintro r ⟨f⟩; rfl }
 
 /-- The `R`-linear identification of homotopy-category morphisms with degree-zero cohomology
-classes is the bijection of Tag 09LC followed by the identification of homotopy classes with
-cohomology classes. -/
+classes is the bijection `homotopyCategoryHomEquiv` with homotopy classes, followed by the
+identification of homotopy classes with cohomology classes. -/
 @[simp] theorem homotopyCategoryHomLinearEquiv_apply (A : DifferentialGradedAlgebra R)
     (L M : DifferentialGradedModule A)
     (α : ((toHomotopyCategory A).obj L) ⟶ ((toHomotopyCategory A).obj M)) :

@@ -50,9 +50,10 @@ Source statement: "Let $h\colon Y \to W$ be a proper birational morphism.  Denot
 largest open subset of $W$ over which $h$ is an isomorphism.  The exceptional locus of $h$ is
 $\operatorname{Exc}(h) := Y \setminus |h|^{-1}(U_h)$."
 
-It is defined for every morphism.  The print's birational morphisms are those of
-[Stacks, Tag 01RO]; `AlgebraicGeometry.isBirational_iff_exists_dense_opens` says that, for a proper
-morphism of Noetherian schemes, these are the ones of [Lan26m, Definition 8.2]. -/
+It is defined for every morphism.  Birational morphisms are `AlgebraicGeometry.IsBirational`
+([Stacks, Tag 01RO]).  A proper morphism of Noetherian schemes is birational if and only if it is an
+isomorphism over a dense open subset with dense inverse image, which is the definition of the print:
+`AlgebraicGeometry.isBirational_iff_exists_dense_opens`. -/
 @[paper Lan26m "def:vanishing-morphisms" "(1)"]
 def exceptionalLocus : Closeds Y := (h ⁻¹ᵁ h.isoOpen).compl
 

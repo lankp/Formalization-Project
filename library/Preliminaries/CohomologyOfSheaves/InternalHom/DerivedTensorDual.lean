@@ -72,8 +72,8 @@ def derivedTensorDualToSheafHom
   RingedSite.derivedTensorDualToSheafHom (ringedSite Rc)
     (canonicalDerivedTensorProduct (ringedSite Rc)) L M
 
-/-- The canonical map of Stacks 08I1 is the derived composition morphism at intermediate object
-the structure sheaf, precomposed in the left tensor factor with the identification of `M` with
+/-- The canonical map `M ⊗^L L^∨ ⟶ RSheafHom(L, M)` is the composition
+`RSheafHom(O_X, M) ⊗^L RSheafHom(L, O_X) ⟶ RSheafHom(L, M)`, after the identification of `M` with
 `RSheafHom(O_X, M)`. -/
 theorem derivedTensorDualToSheafHom_eq_composition
     (L M : DerivedCategory (SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc))) :

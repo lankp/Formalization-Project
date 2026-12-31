@@ -10,12 +10,14 @@ public import TriangulatedCategories.WeakApproximability.GluingNonVacuity
 /-!
 # Gluing of weak approximability: the trivial recollement
 
-The hypotheses of the gluing statement for weakly approximable triangulated categories hold for the
-recollement of a triangulated category with the zero subcategory.
+The gluing setup `DCAG.WeakApproximability.GluingSetup` ([LP26, Setup 4.4]) is a recollement
+`D_Z → D → D_U` with weakly approximable outer terms, a compact generator `G'` of `D` with
+`Hom(G', G'[n]) = 0` for `n ≫ 0`, a compact generator of `D_U`, and `t`-structures and weak
+approximation data that fit to them.  It exists for the trivial recollement of a zero category.
 
 ## Main results
 
-* `DCAG.Examples.nonempty_gluingSetup_zeroSub`: non-vacuity of Setup 4.4.
+* `DCAG.Examples.nonempty_gluingSetup_zeroSub`: the gluing setup for the trivial recollement.
 
 ## References
 
@@ -34,7 +36,7 @@ open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open ZeroObject
 
-/-- **Non-vacuity of Setup 4.4.**  For any triangulated `C`, Setup 4.4 (`GluingSetup`) holds for
+/-- For any triangulated `C` there is a gluing setup (`GluingSetup`, [LP26, Setup 4.4]) for
 the trivial recollement `0 → ZeroSubcategory C → ZeroSubcategory C` with `G' = G_U = 0`, `m = 0`,
 the trivial `t`-structures and `A = 1`. -/
 theorem nonempty_gluingSetup_zeroSub (C : Type u) [Category.{v} C] [Preadditive C]

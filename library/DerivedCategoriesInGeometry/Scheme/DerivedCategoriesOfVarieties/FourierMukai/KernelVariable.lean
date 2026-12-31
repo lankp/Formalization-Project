@@ -15,8 +15,8 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Fo
 # Fourier-Mukai functors as functors of the kernel
 
 For `M ∈ D(𝒪_X)` the functor `Ψ_M : D(𝒪_{X ×_S Y}) ⟶ D(𝒪_Y)`, `K ⟼ Φ_K(M)`, is exact, and
-`Ψ_M(𝒪_Δ) ≅ M` for the structure sheaf of the diagonal of a separated `X ⟶ S`. The proof of
-[Stacks, Tag 0FZ6] uses this.
+`Ψ_M(𝒪_Δ) ≅ M` for the structure sheaf of the diagonal of a separated `X ⟶ S` ([Stacks, Tag 0FZ6],
+in the proof).
 
 ## Main definitions
 
@@ -54,12 +54,12 @@ def fourierMukaiKernelFunctor (M : DerivedCategory X.Modules) :
     DerivedCategory (pullback f g).Modules ⥤ DerivedCategory Y.Modules :=
   dtenLeft (pullback f g) ((dpull (pullback.fst f g)).obj M) ⋙ dpush (pullback.snd f g)
 
-/-- `A ⊗^𝐋 -` commutes with the shift, by [Stacks, Tag 06YU]. -/
+/-- `A ⊗^𝐋 -` commutes with the shift ([Stacks, Tag 06YU]). -/
 local instance commShift_kernelFunctorTensor (W : Scheme.{u}) (A : DerivedCategory W.Modules) :
     (dtenLeft W A).CommShift ℤ :=
   (canonicalDerivedTensorProduct W.toRingedSpace.sheaf).commShiftRight A
 
-/-- `A ⊗^𝐋 -` is exact, by [Stacks, Tag 06YU]. -/
+/-- `A ⊗^𝐋 -` is exact ([Stacks, Tag 06YU]). -/
 local instance isTriangulated_kernelFunctorTensor (W : Scheme.{u})
     (A : DerivedCategory W.Modules) : (dtenLeft W A).IsTriangulated :=
   (canonicalDerivedTensorProduct W.toRingedSpace.sheaf).exact_right A

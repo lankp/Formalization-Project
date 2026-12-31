@@ -546,7 +546,7 @@ private theorem bijective_of_isBaseChange_square
     (LinearEquiv.baseChange A A' M N (LinearEquiv.ofBijective φ hφ)).bijective).comp
     hu.equiv.symm.bijective
 
-/-! ### The two halves of Tag 0CEP -/
+/-! ### Base change of quasi-regular and of H₁-regular sequences -/
 
 private theorem quasiRegular_baseChange_of_quotient_flat
     (f : Fin r → B)
@@ -602,7 +602,6 @@ private theorem h1Regular_baseChange_of_quotient_flat
   obtain ⟨y', rfl⟩ := e.surjective y
   exact congrArg e (htarget.elim x' y')
 
-/-! ### Tag 0CEP -/
 
 /-- Stacks Project, Tag 0CEP. Suppose that `B / (f₁, …, fᵣ)` is flat over `A`. If `f` is
 quasi-regular, then its image in `B ⊗[A] A'` is quasi-regular; if `f` is H₁-regular, then its

@@ -68,11 +68,12 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Remark 10.10**: the equivalence case of Lemma 10.9 follows from Remark 2.6,
-without relative perfectness of the kernel.  For `f_i : Y_i ⟶ S'` proper morphisms of Noetherian
-algebraic spaces and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)` (Lemma 10.9 takes `f_i` moreover flat and
-`K ∈ D^b_coh`), `Φ_K` induces an equivalence on `D_qc` iff on `D^-_coh` iff on `D^b_coh` iff on
-`Perf`.  The other two sentences of the remark are commentary on the proof of Lemma 10.9.
+/-- **Remark 10.10**: a transform that is an equivalence on one of the usual categories is one on
+all of them, without relative perfectness of the kernel.  For `f_i : Y_i ⟶ S'` proper morphisms of
+Noetherian algebraic spaces and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, `Φ_K` induces an equivalence on `D_qc`
+iff on `D^-_coh` iff on `D^b_coh` iff on `Perf`.  This is `isEquivalenceOn_tfae` (Remark 2.6) for
+`Φ_K`.  For full faithfulness, or with `f_i` flat and `K ∈ D^b_coh` relatively perfect over each
+`Y_i`, see `tfae_fFOrEquivOn_dqc_dbCoh_perf` (Lemma 10.9).
 
 Source statement: The equivalence case of \Cref{lem:equivalences_induced} follows from
 \Cref{rmk:equivalences_induced}, even without relative perfection assumptions on $K$. Nonetheless,
@@ -115,10 +116,12 @@ theorem isEquivalenceOn_transformOver_tfae
   tfae_have 1 ↔ 4 := e₁.trans e₄.symm
   tfae_finish
 
-/-- **Remark 2.7** (`rem:rel_perfect_is_free`): for `f_i : Y_i ⟶ S'` proper morphisms of
-Noetherian algebraic spaces and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, if `Φ_K` induces an equivalence on
-`D_qc`, `D^-_coh`, `D^b_coh` or `Perf`, then `K` is relatively perfect over each `Y_i`. The proof
-uses Remark 2.6 and Corollary 1.4.
+/-- **Remark 2.7** (`rem:rel_perfect_is_free`): for `f_i : Y_i ⟶ S'` proper morphisms of Noetherian
+algebraic spaces and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, if `Φ_K` induces an equivalence on `D_qc`,
+`D^-_coh`, `D^b_coh` or `Perf`, then `K` is relatively perfect over each `Y_i`.  By
+`isEquivalenceOn_transformOver_tfae` `Φ_K` preserves `D^b_coh` and `Perf`, and a kernel with this
+property is relatively perfect over both factors (`isRelativelyPerfect_iff_transformOver_preserves`,
+Corollary 1.4).
 
 Source statement: "Let $f_i\colon Y_i\to S$ be proper morphisms of Noetherian algebraic spaces.
 Let $K\in D^-_{coh}(Y_1\times_SY_2)$.  If $\Phi_K$ induces an equivalence on any of $D_{qc}$,

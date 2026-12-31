@@ -12,7 +12,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Rec
 public import TopicsForDerivedCategoriesInGeometry.Duality.Basic
 
 /-!
-# GL26 Lemma 2.22 (`lem:neeman187`): `f^× ≅ f^!` for proper `f`, over algebraic spaces
+# The functors `f^×` and `f^!` agree for proper `f`
 
 Guisado Villalgordo–Lank (GL26), **Lemma 2.22** (`lem:neeman187`, [Nee23, Theorem 1.8.7]): let
 `f : Y ⟶ X` be a 1-morphism of `(Sp/S)_{Noeth,sep,fp}`; if `f` is proper, there is a natural
@@ -37,7 +37,8 @@ more generally for `f : Y ⟶ X` proper with `Y` and `X` quasi-compact and quasi
   (`lem:neeman187`) for a proper `f : Y ⟶ X`, `Y` quasi-compact quasi-separated and `X`
   quasi-compact quasi-separated, and *any* Nagata compactification `c : f = p ∘ j` defining `f^! =
   Lj^* ∘ p^×`: `f^× ≅ (p ∘ j)^× ≅ j^× ∘ p^× ≅ Lj^* ∘ p^×` (`upperTimesCompIso`,
-  `upperTimesIsoPullQc`; `j` is proper by Stacks 04NX (2), so its image is closed).
+  `upperTimesIsoPullQc`; `j` is proper because `p ∘ j` is proper and `p` is separated, so its image
+  is closed).
 
 ## Main results
 
@@ -300,7 +301,7 @@ theorem map_upperTimesIsoPullQc_hom_app_comp_counit (hjq : IsQcqsHom j)
 
 end OpenClosed
 
-/-! ### Lemma 2.22 -/
+/-! ### The isomorphism `f^× ≅ f^!` for proper `f` -/
 
 section Lemma222
 
@@ -308,7 +309,7 @@ section Lemma222
 `Y` quasi-compact quasi-separated and `X` quasi-compact quasi-separated, and *any* Nagata
 compactification `c : f = p ∘ j` defining `f^! = Lj^* ∘ p^×`:
 `f^× ≅ (p ∘ j)^× ≅ j^× ∘ p^× ≅ Lj^* ∘ p^×` (`upperTimesCompIso`, `upperTimesIsoPullQc`; `j` is
-proper by Stacks 04NX (2), so its image is closed). -/
+proper because `p ∘ j` is proper and `p` is separated, so its image is closed). -/
 def upperTimesIsoUpperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsQcqsHom f)
     (hfp : IsProper B S hS f.hom) (c : Compactification f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) :

@@ -19,7 +19,8 @@ immersion `U ⟶ X ⟶ X̄` with the same proper morphism `X̄ ⟶ Y` is a compa
 `(j ≫ f)^! ≅ Lj^* ∘ f^!`.
 
 For `g : Y ⟶ Z`, a compactification of `f ≫ g` that is proper over one of `g` compares `(f ≫ g)^!`
-with `f^! ∘ g^!`. The comparison is an isomorphism if the maps of [Stacks, Tag 0A9L] involved are.
+with `f^! ∘ g^!`. The comparison is an isomorphism if the restriction map `(j')^* ∘ a ⟶ a' ∘ j^*`
+involved ([Stacks, Tag 0A9L]) is.
 
 ## Main definitions
 
@@ -229,7 +230,9 @@ def restrictCompactification : CompactificationOf (Over.mk f.left) :=
     ⟨(inferInstance : IsOpenImmersion (restrictι f g cg cfg)),
       (inferInstance : IsProper (pullback.snd (proj f g cg cfg) cg.immersion))⟩⟩
 
-/-- The map of [Stacks, Tag 0A9L] for the cartesian square `Q ⟶ P`, `Q ⟶ Y` over `P ⟶ Ȳ ⟵ Y`. -/
+/-- The restriction map ([Stacks, Tag 0A9L]) for the cartesian square of `Q ⟶ P`, `Q ⟶ Y` over
+`P ⟶ Ȳ ⟵ Y`: from the twisted inverse image along `P ⟶ Ȳ`, restricted to `Q`, to the twisted inverse
+image along `Q ⟶ Y` of the restriction to `Y`. -/
 abbrev restrictionMap :=
   OpenImmersion.twistedInverseImageRestrictionMap (pullback.fst (proj f g cg cfg) cg.immersion)
     (pullback.snd (proj f g cg cfg) cg.immersion) (proj f g cg cfg) cg.immersion
@@ -293,7 +296,7 @@ abbrev resFst :=
 /-- Restriction from `Ȳ` to `Y`. -/
 abbrev resBase := OpenImmersion.restrictedDerivedRestrict cg.immersion
 
-/-- The map of [Stacks, Tag 0A9L] for `Q ⊆ P`, between the composites. -/
+/-- The restriction map `restrictionMap` for `Q ⊆ P`, between the composites. -/
 def step₃ : aBase g cg ⋙ ((aProj f g cg cfg ⋙ resFst f g cg cfg) ⋙ pullRes f g cg cfg) ⟶
     aBase g cg ⋙ ((resBase g cg ⋙ aRes f g cg cfg) ⋙ pullRes f g cg cfg) :=
   Functor.whiskerLeft (aBase g cg)
@@ -326,8 +329,8 @@ def upperShriekCompHom :
       schemeShriek g cg ⋙ schemeShriek f (restrictCompactification f g cg cfg) :=
   (srcIso f g cg cfg).hom ≫ step₃ f g cg cfg ≫ (midIso f g cg cfg).hom
 
-/-- `upperShriekCompHom` is invertible at `K` wherever the map of [Stacks, Tag 0A9L] for `Q ⊆ P`
-is invertible at `ā_{Ȳ}(K)`. -/
+/-- `upperShriekCompHom` is invertible at `K` wherever the restriction map `restrictionMap` for
+`Q ⊆ P` is invertible at `ā_{Ȳ}(K)`. -/
 instance isIso_upperShriekCompHom_app (K : quasiCoherentDerivedCategory Z.left)
     [hK : IsIso ((restrictionMap f g cg cfg).app ((aBase g cg).obj K))] :
     IsIso ((upperShriekCompHom f g cg cfg).app K) := by

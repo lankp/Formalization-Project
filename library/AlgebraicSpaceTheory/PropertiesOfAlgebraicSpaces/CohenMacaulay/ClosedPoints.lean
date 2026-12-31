@@ -91,8 +91,9 @@ theorem isCohenMacaulayAt_iff_of_chartPoint
 Source statement: "Thus, Definition 6.1 coincides with the notion from [Stacks, Tags 04RC and
 0BBL]."
 
-The notion of Tag 04RC is AxiomMath's `AlgebraicGeometry.Space.HasPropertyAtPoint`, for the property
-of a germ of schemes that its local ring is Cohen–Macaulay. -/
+`X` is Cohen–Macaulay at `x` if and only if the local rings of the étale charts at the points above
+`x` are Cohen–Macaulay. The right side is AxiomMath's `AlgebraicGeometry.Space.HasPropertyAtPoint`
+([Stacks, Tag 04RC]) for this property of a germ of schemes. -/
 @[paper Lan26k "6.2" "(second sentence)"]
 theorem isCohenMacaulayAt_iff_hasPropertyAtPoint
     (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))

@@ -12,9 +12,9 @@ public import SchemeTheory.Divisors.ReflexiveHull.Adjunction
 /-!
 # The row `q = n` of the higher direct images of the twists on a projective bundle
 
-Let `E` be finite locally free of constant rank `n + 1 ≥ 2` on a scheme `S` and `π : 𝐏(E) ⟶ S`
-its projective bundle. Write `Sym^k(E)` for the degree-`k` piece of `Sym(E)`, which is zero for
-`k < 0`. The row `q = n` of [Stacks, Tag 01XX] reads
+Let `E` be finite locally free of constant rank `n + 1 ≥ 2` on a scheme `S` and `π : 𝐏(E) ⟶ S` its
+projective bundle. Write `Sym^k(E)` for the degree-`k` piece of `Sym(E)`, which is zero for `k < 0`.
+For `q = n` the higher direct images of the twists are ([Stacks, Tag 01XX])
 
 `Rⁿ π_* 𝒪(d) ≅ SheafHom(Sym^{-n-1-d}(E) ⊗ ⋀ⁿ⁺¹ E, 𝒪_S)`.
 
@@ -25,6 +25,10 @@ and for `d ≥ -n` both sides vanish.
 
 * `DCAG.AlgebraicGeometry.ProjectiveBundleCohomology.isZero_dualSheaf_of_isZero`: the dual of a
   zero module is zero.
+
+## References
+
+* [Stacks Project, Tag 01XX](https://stacks.math.columbia.edu/tag/01XX)
 -/
 
 @[expose] public noncomputable section

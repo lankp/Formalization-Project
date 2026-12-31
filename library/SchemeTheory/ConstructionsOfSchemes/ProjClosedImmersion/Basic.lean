@@ -56,8 +56,7 @@ variable {A B σ τ : Type*} [CommRing A] [CommRing B] [SetLike σ A] [AddSubgro
   [SetLike τ B] [AddSubgroupClass τ B]
   {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ]
 
-/-- The hypothesis of [Stacks, Tag 01N0], part (2): the map `𝒜 d ⟶ ℬ d` is surjective for every
-sufficiently large `d`. -/
+/-- The map `𝒜 d ⟶ ℬ d` is surjective for every sufficiently large `d`. -/
 @[ega "II 3.6.1" "special case"]
 def SurjectiveInLargeDegrees (f : 𝒜 →+*ᵍ ℬ) : Prop :=
   ∃ D : ℕ, ∀ d, D ≤ d → ∀ b ∈ ℬ d, ∃ a ∈ 𝒜 d, f a = b

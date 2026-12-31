@@ -34,8 +34,8 @@ submodules whose quotients are direct images `i_* I` of quasi-coherent sheaves o
   support of a coherent module that is annihilated by the ideal of the reduced closed subspace on
   its support.
 * `AlgebraicGeometry.Space.hasIntegralIdealFiltration_of_isCoherent`: the filtration exists.
-* `AlgebraicGeometry.Space.hasIdealDevissage_of_isCoherent`: the same in the form of the Stacks
-  Project.
+* `AlgebraicGeometry.Space.hasIdealDevissage_of_isCoherent`: the same as a finite chain of
+  submodules, `AlgebraicGeometry.Space.HasIdealDevissage`.
 
 ## References
 
@@ -396,8 +396,8 @@ abbrev HasIntegralIdealFiltration (X : AlgebraicSpaces B S hS)
     (spaceModulesAbelian B S hS X) (isCoherent.{u, u} B S hS X.1 X.2)
     (IsIdealPushforward B S hS X) M)
 
-/-- A filtration with quotients isomorphic to modules `i_* I` gives the dévissage of the Stacks
-Project. -/
+/-- A filtration with quotients isomorphic to modules `i_* I` gives a finite chain of coherent
+submodules as in `HasIdealDevissage`. -/
 theorem hasIdealDevissage_of_hasIntegralIdealFiltration (X : AlgebraicSpaces B S hS)
     (M : Modules.{u, u} B S hS X.1 X.2) (F : HasIntegralIdealFiltration B S hS X M) :
     HasIdealDevissage B S hS X M := by

@@ -11,9 +11,9 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.Equivale
 /-!
 # The union of the sets `F_d(T)`
 
-Let `𝒜` be a graded algebra on a scheme `S` and `T` a scheme over `S`.  The set `F(T)` of
-[Stacks, Tag 01NX] is the union of the sets `F_d(T)` for `d ≥ 1`: the quadruples of positive degree,
-up to equivalence.
+Let `𝒜` be a graded algebra on a scheme `S` and `T` a scheme over `S`. The set `F(T)` is the union
+of the sets `F_d(T)` for `d ≥ 1`: the quadruples `(d, f, L, ψ)` of positive degree, up to
+equivalence ([Stacks, Tag 01NX]).
 
 ## Main definitions
 

@@ -36,8 +36,8 @@ its nonvanishing locus.
 
 ## Main results
 
-* `homogeneousSection_eval_eq_trivializingSection`: on an open contained in `D₊(f)` the section `f /
-  1` of `𝒪(1)` is the trivializing section of [Stacks, Tag 01MS].
+* `homogeneousSection_eval_eq_trivializingSection`: on an open contained in `D₊(f)` the section
+  `f / 1` of `𝒪(1)` is the section that trivializes `𝒪(1)` there ([Stacks, Tag 01MS]).
 * `basicOpen_le_nonvanishingOpen_homogeneousSection`: the section `f / 1` of `𝒪(1)` does not vanish
   at any point of `D₊(f)`.
 
@@ -71,8 +71,8 @@ noncomputable def homogeneousSection {d : ℕ} (f : S) (hf : f ∈ 𝒮 d) :
   DCAG.SheafOfModules.sectionsOfTop (X := (AlgebraicGeometry.Proj 𝒮).toRingedSpace)
     (twistingModule 𝒮 (d : ℤ)) (degreeSection 𝒮 d ⟨f, hf⟩)
 
-/-- On an open contained in `D₊(f)` the section `f / 1` of `𝒪(1)` is the trivializing section of
-[Stacks, Tag 01MS]. -/
+/-- On an open contained in `D₊(f)` the section `f / 1` of `𝒪(1)` is the section
+`DCAG.AlgebraicGeometry.ProjTrivialization.trivializingSection` that trivializes `𝒪(1)` there. -/
 theorem homogeneousSection_eval_eq_trivializingSection (f : S) (hf : f ∈ 𝒮 1)
     {V : Opens (ProjectiveSpectrum.top 𝒮)} (hV : V ≤ ProjectiveSpectrum.basicOpen 𝒮 f) :
     (((homogeneousSection 𝒮 f hf).eval (op V) : _) :

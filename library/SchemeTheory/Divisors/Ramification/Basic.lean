@@ -244,7 +244,8 @@ theorem isWeilDivisor_finitePullback [IsFinite g] {D : AlgebraicCycle W ℚ} (hD
     (finitePullback g D).IsWeilDivisor := fun x hx ↦
   (coheight_apply_of_isFinite g hg x).symm.trans (hD (right_ne_zero_of_mul hx))
 
-/-- For a `ℚ`-Cartier divisor the pullback under a finite morphism is that of Definition 9.2 (2). -/
+/-- For a `ℚ`-Cartier divisor the pullback under a finite morphism is the pullback of `ℚ`-Cartier
+divisors, `ratCartierPullback` ([Lan26m, Definition 9.2 (2)]). -/
 theorem ratCartierPullback_eq_finitePullback [IsFinite g] {D : AlgebraicCycle W ℚ}
     (hD : IsRatCartier D) : ratCartierPullback g hg hD = finitePullback g D := by
   ext x

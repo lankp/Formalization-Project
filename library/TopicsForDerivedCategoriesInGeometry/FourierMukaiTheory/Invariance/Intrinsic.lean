@@ -11,15 +11,12 @@ import TriangulatedCategories.Basic
 /-!
 # Equivalences restrict to intrinsically defined subcategories
 
-Categorical lemmas for GL26 **Remark 2.6** (`rmk:equivalences_induced`): Guisado Villalgordo–Lank,
-*Relative Fourier–Mukai theory for algebraic spaces*, §2.1.
-
-For "(1) ⇒ (2) ⇒ (3) ⇒ (4)" (an equivalence `D_qc(Y₁) ≃ D_qc(Y₂)` restricts to `D^-_coh`, then
-to `D^b_coh`, then to `Perf`), see Canonaco–Haesemeyer–Neeman–Stellari, *The passage among the
-subcategories of weakly approximable triangulated categories*, Theorem B.  For Noetherian algebraic
-spaces each of these subcategories is cut out of the previous one by a condition on `Hom` groups and
-shifts (`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Invariance/`).  This file
-holds the part that is pure category theory.
+An equivalence `D_qc(Y₁) ≌ D_qc(Y₂)`, for Noetherian algebraic spaces, restricts to equivalences of
+`D^-_coh`, of `D^b_coh` and of `Perf` (`isEquivalenceOn_tfae`, [GL26, Remark 2.6];
+[CHNS24, Theorem B] for weakly approximable categories).  Each of these subcategories is cut out of
+the previous one by a condition on `Hom` groups and shifts
+(`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Invariance/`).  This file holds
+the part that is pure category theory.
 
 ## Main results
 
@@ -39,6 +36,7 @@ For `F : C ⥤ D` restricting to an equivalence `P → Q` (`CategoricalPrelimina
 ## References
 
 * [GL26, Remark 2.6]
+* [CHNS24, Theorem B]
 -/
 
 @[expose] public noncomputable section

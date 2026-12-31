@@ -12,22 +12,13 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 public import Mathlib.CategoryTheory.EquivalenceRelation
 
 /-!
-# Extending an equivalence relation on an open subscheme by the diagonal
+# The two charts of a glueing along an open
 
-Let `j : W ⟶ V` be an open immersion of schemes and let `p₁, p₂ : Q ⟶ W` be an equivalence
-relation on `W` whose reflexivity section `δ : W ⟶ Q` is an open immersion. Glueing `V` to `Q`
-along `W`, which sits in `V` by `j` and in `Q` by `δ`, gives a scheme `R` with two morphisms
-`t, s : R ⟶ V`: the identity on the chart `V`, and `p₁ ≫ j`, resp. `p₂ ≫ j`, on the chart `Q`.
-The pair `t, s` is an equivalence relation on `V`: the relation `Q` over `W`, and the trivial
-relation elsewhere. It is étale as soon as `p₁` and `p₂` are.
-
-This is the relation `R_i` on `V_i` of the proof of absolute Noetherian approximation for
-algebraic spaces, Stacks 07SU, where `Q = W_i ×_{U_i} W_i` is the kernel pair of an étale
-morphism `W_i ⟶ U_i` to an algebraic space.
+Let `j : W ⟶ V` and `δ : W ⟶ Q` be open immersions of schemes. The two morphisms from `V` and `Q` to
+the scheme glued from them along `W`, the pushout of `j` and `δ`, are open immersions.
 
 ## References
 
-* [Stacks Project, Tag 07SU](https://stacks.math.columbia.edu/tag/07SU)
 * [Stacks Project, Tag 01JA](https://stacks.math.columbia.edu/tag/01JA)
 -/
 

@@ -205,10 +205,10 @@ theorem isRelPerfOver_of_perf (hg₁ : IsGorensteinHom f₁) (hg₂ : IsGorenste
       (pullbackSymmetry f₂ f₁).symm (Iso.refl _) (by simp) h)
 
 /-- **Example 7.2** (`ex:perfect_kernels`), the kernel of the right adjoint: let `f_i : Y_i ⟶ S'` be
-proper with `S'` Noetherian and `f₁` Gorenstein, and let `Q` be a perfect complex on
-`Y₁ ×_{S'} Y₂`.  Then `Q_R = 𝐑𝓗om(Q, p₂^!𝒪_{Y₂})` is perfect.  The source statement is quoted at
-`isRelPerfOver_of_perf`; that theorem, applied to `Q` and to `Q_R`, gives the properties of
-Setup 4.2 when both `f_i` are Gorenstein. -/
+proper with `S'` Noetherian and `f₁` Gorenstein, and let `Q` be a perfect complex on `Y₁ ×_{S'} Y₂`.
+Then `Q_R = 𝐑𝓗om(Q, p₂^!𝒪_{Y₂})` is perfect.  The source statement is quoted at
+`isRelPerfOver_of_perf`; that theorem, applied to `Q` and to `Q_R`, shows that `Q` and `Q_R` are
+relatively perfect over each `Y_i` when both `f_i` are Gorenstein. -/
 @[paper Lan26g "ex:perfect_kernels" "(right adjoint)"]
 theorem perf_properRightAdjointKernel (hg₁ : IsGorensteinHom f₁)
     {R : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}

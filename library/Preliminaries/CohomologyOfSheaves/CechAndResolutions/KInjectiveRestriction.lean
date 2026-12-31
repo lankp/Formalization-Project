@@ -47,7 +47,7 @@ in which `i` and `j` are open immersions.  Then `(Rf_* E)|_V ≅ Rg_* (E|_U)`, n
 ## Main definitions
 
 * `pushforwardRestrictMap f i j g w`: the base change map `j^* f_* ⟶ g_* i^*`.
-* `derivedPushforwardRestrictIso`: the isomorphism of [Stacks, Tag 08FE].
+* `derivedPushforwardRestrictIso`: the isomorphism `(Rf_* E)|_V ≅ Rg_* (E|_U)` ([Stacks, Tag 08FE]).
 
 ## Main results
 
@@ -417,7 +417,8 @@ noncomputable def pushforwardRestrictHomotopyIso
     (Functor.mapHomotopyCategoryCompIso
       (Iso.refl (modulePullback i ⋙ modulePushforward g)) (ComplexShape.up ℤ)).symm
 
-/-- **Stacks 08FE.** In a Cartesian square of ringed spaces
+/-- **Restriction of a derived direct image to an open subspace.** In a Cartesian square of ringed
+spaces
 ```
 U ----g---> V
 |           |

@@ -355,7 +355,7 @@ private lemma isZero_homology_tensor_extendScalars (M : ModuleCat.{u} B)
       (HomologicalComplex.homologyFunctor (ModuleCat.{u} A) (ComplexShape.up ℤ) i).mapIso
         (restrictTensorExtendIso M P))
 
-/-! ### Stacks 066L -/
+/-! ### Tor amplitude under derived extension of scalars -/
 
 /-- The base change has the same Tor amplitude, computed on a representative. -/
 private theorem hasTorAmplitude_extendDerived_of_kFlat {A B : Type u} [CommRing A] [CommRing B]
@@ -417,9 +417,9 @@ private theorem hasTorAmplitude_extendDerived_of_kFlat {A B : Type u} [CommRing 
   exact hB.of_iso ((DerivedCategory.homologyFunctor (ModuleCat.{u} B) i).mapIso
     ((derivedTensorB.mapIso eL).app _))
 
-/-- Stacks 066L. Let `A → B` be a map of commutative rings and let `K` be an object of
-`D(A)` with Tor amplitude in `[a, b]`. Then `K ⊗_A^L B` has Tor amplitude in `[a, b]` as an
-object of `D(B)`. -/
+/-- Let `A → B` be a map of commutative rings and let `K` be an object of `D(A)` with Tor amplitude
+in `[a, b]`. Then `K ⊗_A^L B` has Tor amplitude in `[a, b]` as an object of `D(B)`
+([Stacks, Tag 066L]). -/
 @[stacks 066L]
 public theorem hasTorAmplitude_derivedExtendScalars {A B : Type u} [CommRing A] [CommRing B]
     [Algebra A B]

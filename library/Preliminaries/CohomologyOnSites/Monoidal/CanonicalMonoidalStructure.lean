@@ -17,8 +17,9 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.DerivedTensor
 # The monoidal structure of `D(O)` with the canonical derived tensor product
 
 Let `(C, O)` be a small ringed site. The derived category `D(O)` has a symmetric monoidal structure
-whose tensor product is equal to the canonical derived tensor product of Tag 06YU and whose unit is
-equal to `O` in degree zero. On K-flat complexes its associator, its braiding and its right unitor
+whose tensor product is equal to the canonical derived tensor product
+`DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct` and whose unit is equal to `O` in
+degree zero. On K-flat complexes its associator, its braiding and its right unitor
 are those of complexes.
 
 ## Main definitions
@@ -274,7 +275,7 @@ def canonicalWhiskerLeft (X : DerivedModules R) {Y Z : DerivedModules R} (g : Y 
   ((derivedTensorBifunctorOfSite R).obj X).map g
 
 /-- On K-flat complexes the associator of `canonicalDerivedMonoidal` is the associator of complexes
-(Tag 0FPT). -/
+([Stacks, Tag 0FPT]). -/
 theorem canonicalComparison_associator (K L M : Complexes R)
     (hK : DCAG.SheafOfModules.KFlat R K) (hL : DCAG.SheafOfModules.KFlat R L)
     (hM : DCAG.SheafOfModules.KFlat R M) :
@@ -296,7 +297,7 @@ theorem canonicalComparison_associator (K L M : Complexes R)
       (exists_kFlat_resolution R) hK hL hM)
 
 /-- On K-flat complexes the braiding of `canonicalDerivedMonoidal` is the symmetry of complexes
-(Tag 0FPT). -/
+([Stacks, Tag 0FPT]). -/
 theorem canonicalComparison_braiding (K L : Complexes R)
     (hK : DCAG.SheafOfModules.KFlat R K) (hL : DCAG.SheafOfModules.KFlat R L) :
     canonicalBraidingHom R (DerivedCategory.Q.obj K) (DerivedCategory.Q.obj L) ≫
@@ -312,7 +313,7 @@ theorem canonicalComparison_braiding (K L : Complexes R)
       (exists_kFlat_resolution R) hK hL).symm
 
 /-- On a K-flat complex the right unitor of `canonicalDerivedMonoidal` is the right unitor of
-complexes (Tag 0FPT). -/
+complexes ([Stacks, Tag 0FPT]). -/
 theorem canonicalComparison_rightUnitor (K : Complexes R)
     (hK : DCAG.SheafOfModules.KFlat R K) :
     canonicalRightUnitorHom R (DerivedCategory.Q.obj K) =

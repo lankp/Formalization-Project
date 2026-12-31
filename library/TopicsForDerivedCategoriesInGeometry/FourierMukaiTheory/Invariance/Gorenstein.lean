@@ -58,7 +58,7 @@ theorem nonempty_serreFunctor_of_isEquivalenceOn (hS' : IsNoetherianSpace S')
 
 /-- If `Φ_K` restricts to an equivalence `D_qc(Y₁) ≌ D_qc(Y₂)`, for `f₁` and `f₂` proper over a
 Noetherian `S'` and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`, then it restricts to an equivalence
-`D^b_coh(Y₁) ≌ D^b_coh(Y₂)` ([GL26, Remark 2.6, (1) ⇒ (3)], from Remark 2.7 and Lemma 10.9). -/
+`D^b_coh(Y₁) ≌ D^b_coh(Y₂)` ([GL26, Remark 2.6, (1) ⇒ (3)]). -/
 theorem isEquivalenceOn_dbCoh_of_dqc (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K)
     (h : IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K)) :

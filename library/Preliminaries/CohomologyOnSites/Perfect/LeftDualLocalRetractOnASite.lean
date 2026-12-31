@@ -19,14 +19,13 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.DerivedTensor
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.LeftDualRetract
 
 /-!
-# The local retract of Stacks 0FPV, on a ringed site
+# An object of `D(O)` with a left dual is locally a retract of a subcomplex
 
 Let `(C, O)` be a ringed site and let `N` be a left dual of `M` in the monoidal category `D(O)`
-of Stacks 0FPT — an exact pairing, Categories, Definition 0FFP. This file produces, for every
-object `V` of `C`, a covering family of `V` along each member `W` of which `M|_W` is a **retract**
-of `K|_W`, for every morphism of complexes `j : K ⟶ M^•` which stays a monomorphism after
-`- ⊗ N^•` in degree `1` and through which finitely many prescribed sections of the terms of `M^•`
-over `W` lift.
+(`CategoryTheory.ExactPairing`). This file produces, for every object `V` of `C`, a covering family
+of `V` along each member `W` of which `M|_W` is a **retract** of `K|_W`, for every morphism of
+complexes `j : K ⟶ M^•` which stays a monomorphism after `- ⊗ N^•` in degree `1` and through which
+finitely many prescribed sections of the terms of `M^•` over `W` lift.
 
 Writing `η(1) = ∑ᵢ fᵢ ⊗ gᵢ` for the coevaluation, any `K^•` containing the `fᵢ` receives the
 coevaluation, so `M` is a direct summand of `K`.
@@ -335,12 +334,12 @@ private theorem exists_lift_tensorComplexSection {W : X.C}
       (by rw [hsu]; exact ht)
   exact ⟨_, hsu, hu⟩
 
-/-- **The local retract of Stacks 0FPV, on a ringed site.** Let `N` be a left dual of `M` in
-`D(O)`, represented by K-flat complexes `M^•` and `N^•`, and let `V` be an object of `C`. There
-is a covering family of `V` along each member `W` of which there are finitely many sections `a`
-of the terms of `M^•` over `W` such that, for every morphism of complexes `j : K ⟶ M^•` which
-stays a monomorphism after `- ⊗ N^•` in degree `1` and through which the `a` lift, `M|_W` is a
-retract of `K|_W` in `D(O|_W)`. -/
+/-- **An object with a left dual is locally a retract of every complex through which finitely many
+sections lift.** Let `N` be a left dual of `M` in `D(O)`, represented by K-flat complexes `M^•` and
+`N^•`, and let `V` be an object of `C`. There is a covering family of `V` along each member `W` of
+which there are finitely many sections `a` of the terms of `M^•` over `W` such that, for every
+morphism of complexes `j : K ⟶ M^•` which stays a monomorphism after `- ⊗ N^•` in degree `1` and
+through which the `a` lift, `M|_W` is a retract of `K|_W` in `D(O|_W)`. -/
 theorem exists_presieve_localRetract (V : X.C)
     (M N : DCAG.SheafOfModules.DerivedMonoidal.DerivedModules X.O)
     (pair : letI := derivedMonoidal X.O; ExactPairing M N)

@@ -147,7 +147,8 @@ private theorem map_eq_zero_of_forall_mem_zeroLocusPoints {U' : BigFppfOver B S 
   exact h' (Ideal.mem_map_of_mem _ ha)
 
 /-- The derived direct image of the structure sheaf along a morphism `g : Spec A' ⟶ Spec A`
-corresponds to the `A`-module `A'`, by Lemma 2.6 (4). -/
+corresponds to the `A`-module `A'`, since derived direct image along `g` corresponds to restriction
+of scalars ([Lan26m, Lemma 2.6 (4)]). -/
 private theorem nonempty_push_schemeSpaceMap_structureObj_iso {U' : BigFppfOver B S hS}
     [IsAffine ((toScheme B S hS).obj U')] (g : U' ⟶ U) :
     Nonempty ((push (schemeSpaceMap g)).obj (structureObj (Affine.space U')) ≅

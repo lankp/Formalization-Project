@@ -52,11 +52,7 @@ Every hypothesis-carrying notion of
   spaces exist (identities), the zero kernel lies in `D^-_coh` (`dminusCoh_of_isZero`), and "`Φ_K`
   induces an equivalence on `𝒮`" is satisfiable as a notion
   (`CategoricalPreliminaries.isEquivalenceOn_id`); no kernel inducing an equivalence is constructed
-  here.  It uses GL26 Remark 2.6 and Corollary 1.4
-  (`BaseChange.isRelativelyPerfect_iff_transformOver_preserves`).
-* GL26 Lemma 6.1 (`BaseChange.exists_isGE_iff_forall_shift_hom_eq_zero`) and the closed-point step
-  of GL26 Theorem 1.3 (`BaseChange.exists_representative_isPseudoCoherent_push_structureDerived`)
-  are theorems, used by name.
+  here.
 
 ## Main results
 

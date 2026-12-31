@@ -41,7 +41,7 @@ public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 Let `j : U ⟶ X` be an open immersion of algebraic spaces over a scheme `S`. The direct image `j_*`
 of `𝒪`-modules is fully faithful
 (`AlgebraicGeometry.Space.fullyFaithfulModulePushforwardOfIsOpenImmersion`), so the counit
-`j^*j_*F ⟶ F` of the adjunction of Stacks 03LU is an isomorphism.
+`j^*j_*F ⟶ F` of the adjunction of pullback and direct image is an isomorphism.
 
 ## Main results
 
@@ -63,8 +63,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {U X : AlgebraicSpaces B S hS}
 
 /-- The counit along an open immersion is invertible. For an open immersion `j : U ⟶ X` of algebraic
-spaces and every `𝒪_U`-module `F`, the counit `j^*j_*F ⟶ F` of the adjunction of Stacks 03LU is an
-isomorphism: the right adjoint `j_*` is fully faithful. -/
+spaces and every `𝒪_U`-module `F`, the counit `j^*j_*F ⟶ F` of the adjunction of pullback and direct
+image is an isomorphism: the right adjoint `j_*` is fully faithful. -/
 theorem isIso_modulePullbackAdjunction_counit_of_isOpenImmersion (j : U ⟶ X)
     (hj : IsOpenImmersion B S hS j.hom) (F : Modules.{u, u} B S hS U.1 U.2) :
     IsIso ((modulePullbackAdjunction B S hS j).counit.app F) :=

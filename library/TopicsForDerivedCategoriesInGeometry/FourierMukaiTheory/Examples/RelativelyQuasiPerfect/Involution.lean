@@ -16,11 +16,14 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Involu
 /-!
 # The duality of relatively quasi-perfect objects: the zero object
 
-The zero object satisfies the hypotheses of [GL26, Proposition 5.16].
+For a morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces and an
+`f`-quasi-perfect `E`, the canonical morphism from `E` to its double dual with respect to `f^×𝒪_X`
+is an isomorphism (`isIso_bidualNu_of_isQuasiPerfect`, [GL26, Proposition 5.16]).  The zero object
+satisfies the hypotheses.
 
 ## Main results
 
-* `DCAG.Examples.isIso_bidualNu_zero`: non-vacuity of Proposition 5.16.
+* `DCAG.Examples.isIso_bidualNu_zero`: the hypotheses and the conclusion for the zero object.
 
 ## References
 

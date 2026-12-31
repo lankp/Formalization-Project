@@ -76,7 +76,7 @@ section Square
 variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
     (g' : X' ⟶ X)
 
-/-- Stacks 03D8 at a commutative square of algebraic spaces, at the adjunctions
+/-- For a commutative square of algebraic spaces and the adjunctions
 `AlgebraicGeometry.Space.toposModulePullbackAdjunction`: the comparison
 `AlgebraicGeometry.Space.toposPushforwardSquareComparisonIso` of the two composite direct images is
 the conjugate of the comparison `AlgebraicGeometry.Space.modulePullbackSquareComparison` of the two
@@ -105,10 +105,11 @@ section Horizontal
 variable {X X' X'' Y Y' Y'' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (f' : X' ⟶ Y')
     (f'' : X'' ⟶ Y'') (g : Y' ⟶ Y) (g' : X' ⟶ X) (h : Y'' ⟶ Y') (g'' : X'' ⟶ X')
 
-/-- Stacks 0E47 in degree zero: for two commutative squares of algebraic spaces with a common
-vertical edge, the base change map `AlgebraicGeometry.Space.toposModuleBaseChangeMap` of the
-rectangle is the composite of the base change maps of the two squares, up to the comparisons of
-Stacks 03LU for the horizontal morphisms. -/
+/-- Base change maps are compatible with horizontal composition of squares, for modules ([Stacks,
+Tag 0E47], for complexes): for two commutative squares of algebraic spaces with a common vertical
+edge, the base change map `AlgebraicGeometry.Space.toposModuleBaseChangeMap` of the rectangle is the
+composite of the base change maps of the two squares, up to the comparisons `(h ≫ g)^* ≅ g^* ⋙ h^*`
+for the horizontal morphisms. -/
 theorem toposModuleBaseChangeMap_horizontal (comm : g' ≫ f = f' ≫ g)
     (comm' : g'' ≫ f' = f'' ≫ h) (K : Modules.{u, u} B S hS X.1 X.2) :
     (toposModuleBaseChangeMap f (h ≫ g) f'' (g'' ≫ g')

@@ -15,9 +15,8 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.QuasicoherentFromSpac
 # A quasi-coherent module on a kernel-pair groupoid, read on the site of the charts of `φ`
 
 Let `(U, R, s, t, c)` be a groupoid in algebraic spaces and let `φ : U ⟶ X` be an étale morphism
-with `R = U ×_X U` and `t`, `s` the two projections, as in Stacks 03M3. The charts of `U`, with
-the morphisms of the *induced* charts of `X`, form the site
-`AlgebraicGeometry.Space.QuasiCoherentDescent.SingleSite`.
+with `R = U ×_X U` and `t`, `s` the two projections. The charts of `U`, with the morphisms of the
+*induced* charts of `X`, form the site `AlgebraicGeometry.Space.QuasiCoherentDescent.SingleSite`.
 
 A quasi-coherent module `(ℱ, α)` on the groupoid gives a presheaf of abelian groups on that site:
 its sections over a chart `V` of `U` are the sections of `ℱ` over `V`, and its restriction along a
@@ -61,11 +60,9 @@ A leg of a morphism of the site appears in the type of the sections the action i
 cannot be replaced by an equal morphism by rewriting; `legSect_val_map_of_eq` and
 `legSect_comp_left_val_map` include the adjacent restriction map and substitute the equality.
 
-Never use `AlgebraicGeometry.Space.legSectHom` outside its own file: elaborating it underneath a
-`CategoryTheory.ModuleCat` instance does not terminate. Additivity and semilinearity are read off
-the three factors of `AlgebraicGeometry.Space.legSect` separately. Likewise, `congrArg` at an
-explicit abstraction is a recursion-depth failure at these types; use the congruence lemmas at
-partially applied constants (`legSect_congr`, `etaleSect_congr`, `val_app_congr`).
+Additivity and semilinearity are read off the three factors of `AlgebraicGeometry.Space.legSect`
+separately. At these types `congrArg` at an explicit abstraction exceeds the recursion depth; the
+congruence lemmas `legSect_congr` and `val_app_congr` replace it.
 
 ## References
 
@@ -86,7 +83,7 @@ open QuasiCoherentDescent
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The identifications of Stacks 03LW on sections are morphisms of modules -/
+/-! ### The identifications of inverse images with étale restrictions are linear on sections -/
 
 section Linear
 

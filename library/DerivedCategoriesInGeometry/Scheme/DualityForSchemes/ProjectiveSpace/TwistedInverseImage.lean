@@ -286,7 +286,8 @@ def traceMap : topTwist A n ⟶ (twistedQ A n).obj 𝐒 :=
 def twistGen : ObjectProperty (quasiCoherentDerivedCategory 𝐏) :=
   fun E ↦ ∃ i : Fin (n + 1), Nonempty (E ≅ twistShiftQ A n (-(i : ℤ)) 0)
 
-/-- [Stacks, Tag 0A9V], as a property of objects of `D_QCoh(𝒪_X)`. -/
+/-- The twists `𝒪, 𝒪(-1), …, 𝒪(-n)` generate `D_QCoh(𝒪_X)`: an object that receives no nonzero
+morphism from their shifts is zero ([Stacks, Tag 0A9V]). -/
 theorem isWeakTriangulatedGenerator_twistGen : (twistGen A n).IsWeakTriangulatedGenerator :=
   ObjectProperty.isWeakTriangulatedGenerator_of_forall_hom_eq_zero _ _ fun K hK hvan ↦
     isZero_of_quasiCoherentHomology_of_forall_hom_twistSum_eq_zero A n K hK fun j g ↦ by
@@ -357,8 +358,8 @@ instance isIso_traceMap : IsIso (traceMap A n) := by
     exact ⟨fun x y _ ↦ (h₁ x).trans (h₁ y).symm, fun g ↦ ⟨0, zero_comp.trans (h₂ g).symm⟩⟩
 
 /-- `a(𝒪_{Spec A}) ≅ 𝒪(-n-1)[n]` on `P^n_A`, for `a` the right adjoint of
-`Rf_* : D_QCoh(𝒪_{P^n_A}) ⥤ D_QCoh(𝒪_{Spec A})`: the content of [Stacks, Tag 0A9W] for the trivial
-bundle of rank `n + 1` over an affine base. The isomorphism is the trace map `traceMap`. -/
+`Rf_* : D_QCoh(𝒪_{P^n_A}) ⥤ D_QCoh(𝒪_{Spec A})` ([Stacks, Tag 0A9W], for the trivial bundle of rank
+`n + 1` over an affine base). The isomorphism is the trace map `traceMap`. -/
 def topTwistIsoTwisted : topTwist A n ≅ (twistedQ A n).obj 𝐒 :=
   asIso (traceMap A n)
 

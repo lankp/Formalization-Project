@@ -20,10 +20,10 @@ public import TopicsForDerivedCategoriesInGeometry.Reflexivity.Basic
 
 Let `W = X ×_Z Y` be a cartesian square of algebraic spaces with `g : X ⟶ Z` proper between
 Noetherian algebraic spaces and `v : Y ⟶ Z` a quasi-compact open immersion. If `Lv^*Rg_*c` is
-perfect for every perfect `c` on `X`, the base change map `Lu^*g^×E ⟶ f^×Lv^*E` of Stacks 0E5D is an
-isomorphism for every `E ∈ D_qc(Z)`: the open-immersion case of [Nee23, Lemma 5.20 (i)] and of
-GL26 Lemma 2.23 (`lem:neeman188`), second part, case (1), as needed for the independence of the
-compactification ([Nee23, Construction 9.4]).
+perfect for every perfect `c` on `X`, the base change map `Lu^*g^×E ⟶ f^×Lv^*E` is an
+isomorphism for every `E ∈ D_qc(Z)` (the open-immersion case of [Nee23, Lemma 5.20 (i)] and of
+GL26 Lemma 2.23, `lem:neeman188`, second part, case (1)).  This is needed for the independence of
+`f^!` of the compactification.
 
 The hypothesis holds when `f : W ⟶ Y` is an isomorphism. It holds when `f` is proper and perfect and
 `v` is flat ([Nee23, Corollary 5.18 (i)]: `isPerfect_pull_push_of_isPerfect`,

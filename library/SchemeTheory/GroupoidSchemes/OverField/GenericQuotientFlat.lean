@@ -19,17 +19,11 @@ public import SchemeTheory.GroupoidSchemes.OverField.Multiplication
 public import Preliminaries.CommutativeAlgebra.Separable.PerfectField
 
 /-!
-# Flatness of a rational quotient map of a group scheme, by translation
+# The shearing map of a group scheme over a field
 
-Let `G` be a group scheme over a field `k`, let `π : V ⟶ X` be a morphism from an open `V` of
-`G` to a `k`-scheme `X`, and suppose that left translation descends along `π` to a rational map
-`F : G × X ⇢ X`, that is `F (a, π b) = π (a b)` on an open `D''` of `G × G`.  Then `π` is flat at
-`v = w₁ w₂` as soon as `id × π` is flat at `w = (w₁, w₂) ∈ D''` and injective on local rings at
-`(w₁, w₁ w₂)`, provided `(w₁⁻¹, w₁ w₂) ∈ D''` as well (`flatAt_of_translation`).
-
-When `G` and `X` are integral, `k` is algebraically closed and `π` is dominant, `π` is flat at
-every point of `μ (D'' ∩ (w ↦ (w₁⁻¹, w₁ w₂))⁻¹ D'')` (`flatAt_of_rationalAction`), which is a
-nonempty open of `V` when `D''` is nonempty.
+Let `G` be a group scheme over a field. The map `(a, b) ↦ (a, a b)` is an automorphism of `G × G`
+with inverse `(a, c) ↦ (a, a⁻¹ c)`, and it carries the second projection to the multiplication. So
+the multiplication is flat, as the second projection `G × X ⟶ X` is for every `X`.
 -/
 
 @[expose] public section

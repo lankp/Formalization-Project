@@ -177,7 +177,7 @@ def derivedPullbackTensorIso (f : X ⟶ Y) (L : DerivedCategory (Sheaves Y)) :
 
 open DCAG.Cohomology.DerivedPullbackTensor in
 /-- The compatibility of `derivedPullbackTensorIso` with the shifts, for shift structures on the
-tensor products that are equal to AxiomMath's `canonicalTensor_commShift₂Int`. -/
+tensor products that are equal to `canonicalTensorCommShift₂Int`. -/
 private lemma commShift_derivedPullbackTensorIso_hom (f : X ⟶ Y) (L : DerivedCategory (Sheaves Y))
     (dY : (derivedTensor Y).CommShift₂Int) (dX : (derivedTensor X).CommShift₂Int)
     (hY : dY = DCAG.SheafOfModules.DerivedMonoidal.canonicalTensorCommShift₂Int

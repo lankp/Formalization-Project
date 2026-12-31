@@ -13,66 +13,26 @@ public import Preliminaries.DerivedCategories.Generators
 public import Preliminaries.DerivedCategories.BrownRepresentability
 
 /-!
-# Gluing a weak generator across an adjunction
+# Weak generators and direct summands
 
-Let `L ⊣ R` be an adjunction between categories with a shift by `ℤ`, with `L` commuting with the
-shift. Think of `L` as restriction `j^*` to an open subspace and of `R` as derived direct image
-`Rj_*`. This file proves the one abstract statement that the generation arguments of
-[Stacks, Tag 09IS] and [Stacks, Tag 0A9A] end with:
-
-> Let `Q`, `K` be objects of the source and `P` a direct summand of `L Q`. Suppose `P` is a weak
-> generator of the target, and suppose that an object killed by all maps out of the shifts of `K`
-> has invertible unit. Then `Q ⊕ K` is a weak generator of the source.
-
-In the source `Q` is a perfect object of `D(𝒪_X)` whose restriction to the quasi-compact open `U`
-has the generator of `D_{QCoh}(𝒪_U)` as a direct summand, `K` is the pushforward of a Koszul
-complex on the affine `V = X \ U`, and the hypothesis about the unit is [Stacks, Tag 09IR]
-combined with the identification `R(V → X)_* = R(V → X)_!` of [Stacks, Tag 08DF]. Those two are
-geometric and are not proved here; everything that is not is.
-
-The argument has three steps and each is a declaration below. First, right orthogonality to the
-shifts of an object passes to a direct summand of it, so orthogonality to `Q ⊕ K` gives
-orthogonality to `Q` and to `K` separately. Second, orthogonality to the shifts of `Q` transports
-along `L` to orthogonality of `L E` to the shifts of `L Q`, provided the unit at `E` is
-invertible: a map `(L Q)⟦a⟧ ⟶ L E` is the image under the hom-set bijection of a map
-`Q⟦a⟧ ⟶ R (L E) ≅ E`, which vanishes. Third, `P` is a summand of `L Q`, so `L E` is orthogonal to
-the shifts of `P` and hence zero; and `E ≅ R (L E) ≅ R 0 = 0`.
+Let `C` be a preadditive category with a shift by `ℤ`. An object is a *weak generator* if an object
+that receives no nonzero morphism from its shifts is zero. An object that has a weak generator as a
+direct summand is one: a morphism from a shift of the summand is a restriction of one from the shift
+of the whole.
 
 ## Main results
 
-* `CategoryTheory.ObjectProperty.rightOrthogonal_shiftClosure_singleton_of_retract` — right
+* `CategoryTheory.ObjectProperty.rightOrthogonal_shiftClosure_singleton_of_retract`: right
   orthogonality to the shifts of an object passes to a retract of that object.
-* `CategoryTheory.ObjectProperty.isWeakTriangulatedGenerator_of_retract` — an object with a weak
+* `CategoryTheory.ObjectProperty.isWeakTriangulatedGenerator_of_retract`: an object with a weak
   generator as a direct summand is a weak generator.
 
 ## Implementation notes
 
-Nothing here is triangulated: the statements need only zero morphisms, a shift by `ℤ` and — for
-the two biproduct statements — preadditivity and additivity of the shift functors. In particular
-there is no `HasDerivedCategory` instance anywhere, so no choice of model of the derived category
-is made and the results apply to the locally small model of
-`library/Preliminaries/MoreOnAlgebra/DerivedCategory/LocallySmall.lean`, which is the only one at
-which
-[Stacks, Tag 09IS] and [Stacks, Tag 0A9A] have content.
-
-The hypothesis on the unit is phrased as `IsIso (adj.unit.app E)` rather than as an isomorphism
-`E ≅ R.obj (L.obj E)`, because the source's conclusion `E = R(U → X)_* E|_U` is about the
-canonical map and the argument uses it: `adj.unit.app E` is what the hom-set bijection is built
-from.
-
-`Retract` is Mathlib's `CategoryTheory.Retract`, so "direct summand" is read as "retract"
-throughout; that is what the source's "`P` is a direct summand of `R|_U`" is used for, and it
-needs no additive structure.
-
-No `@[stacks]` attribute is attached. Neither tag is proved here: what is proved is the last
-paragraph of each of the two source proofs, with the geometric input isolated as the hypothesis
-`hunit`.
+A direct summand is a `CategoryTheory.Retract`. The statements use no triangles.
 
 ## References
 
-* [Stacks Project, Tag 09IS](https://stacks.math.columbia.edu/tag/09IS)
-* [Stacks Project, Tag 0A9A](https://stacks.math.columbia.edu/tag/0A9A)
-* [Stacks Project, Tag 09IR](https://stacks.math.columbia.edu/tag/09IR)
 * [Stacks Project, Tag 09SJ](https://stacks.math.columbia.edu/tag/09SJ)
 -/
 

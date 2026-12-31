@@ -20,14 +20,22 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 
 For a commutative square `g₀' ≫ f₀ = f₀' ≫ g₀` of objects of the big fppf site with affine
 underlying schemes, with rings of global functions `R = Γ(V)`, `A = Γ(U)`, `R' = Γ(V')` and
-`A' = Γ(U')`, the composite `Lg^* Rf_* K ⟶ Rf'_* L(g')^* K ⟶ Rf'_* K'` of Stacks 0DKH at
-`K = Φ_A M`, `K' = Φ_{A'} M'` and the map `L(g')^* Φ_A M ≅ Φ_{A'}(M ⊗ᴸ_A A') ⟶ Φ_{A'} M'`
-induced by `φ : M ⊗ᴸ_A A' ⟶ M'` is invertible exactly when the comparison of Stacks 065Z for the
-square of rings at `M` followed by `φ` is.
+`A' = Γ(U')`, let `K = Φ_A M` and `K' = Φ_{A'} M'` be associated to objects of `D(A)` and `D(A')`,
+and let `φ : M ⊗ᴸ_A A' ⟶ M'`. The base change map of the direct image `Lg^* Rf_* K ⟶ Rf'_* L(g')^* K
+⟶ Rf'_* K'` ([Stacks, Tag 0DKH]) for `L(g')^* Φ_A M ≅ Φ_{A'}(M ⊗ᴸ_A A') ⟶ Φ_{A'} M'` is invertible
+exactly when the map of rings `M ⊗ᴸ_R R' ⟶ M ⊗ᴸ_A A' ⟶ M'` is, whose first arrow is the comparison
+of derived base changes ([Stacks, Tag 065Z]).
 
 ## Main results
 
 * `AlgebraicGeometry.Space.isIso_representedAffineBaseChangeComp_iff`
+
+## References
+
+* [Stacks Project, Tag 065Z](https://stacks.math.columbia.edu/tag/065Z)
+* [Stacks Project, Tag 0DJ8](https://stacks.math.columbia.edu/tag/0DJ8)
+* [Stacks Project, Tag 0DKG](https://stacks.math.columbia.edu/tag/0DKG)
+* [Stacks Project, Tag 0DKH](https://stacks.math.columbia.edu/tag/0DKH)
 -/
 
 @[expose] public noncomputable section
@@ -69,9 +77,9 @@ private theorem isIso_representedAffineTransportUnit_of_isAffine {U' U : BigFppf
 
 open RingTheory.TorIndependence in
 include w₀ in
-/-- **The base change map of affine representables is the ring comparison.**  The composite of
-Stacks 0DKH at `Φ_A M`, `Φ_{A'} M'` and the map induced by `φ : M ⊗ᴸ_A A' ⟶ M'` is invertible
-if and only if the comparison of Stacks 065Z at `M` followed by `φ` is. -/
+/-- **The base change map of affine representables is the ring comparison.**  For `φ : M ⊗ᴸ_A A' ⟶
+M'`, the composite `Lg^*Rf_*Φ_A M ⟶ Rf'_*L(g')^*Φ_A M ⟶ Rf'_*Φ_{A'} M'` is invertible if and only if
+the composite `M ⊗ᴸ_R R' ⟶ M ⊗ᴸ_A A' ⟶ M'` is. -/
 theorem isIso_representedAffineBaseChangeComp_iff
     (M : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)))
     (M' : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)))
@@ -168,8 +176,9 @@ theorem representedAffineSectionsBaseChangeMap_spec
   exact (Iso.inv_comp_eq ((representedAffineToposDerivedBaseChangeIso B S hS g₀').app _)).mp h
 
 /-- The composite `RΓ(U, K) ⊗ᴸ_{𝒪(V)} 𝒪(V') ⟶ RΓ(U, K) ⊗ᴸ_{𝒪(U)} 𝒪(U') ⟶ RΓ(U', K')` of the
-comparison of Stacks 065Z for the square of rings of global functions with the map induced by
-`φ : L(g')^*K ⟶ K'`: the map of condition (2) of Stacks 0DJ8. -/
+comparison of derived base changes for the square of rings of global functions ([Stacks, Tag 065Z])
+and the map induced by `φ : L(g')^*K ⟶ K'`.  Its invertibility is condition (2) of [Stacks, Tag
+0DJ8]. -/
 noncomputable def representedAffineSectionsBaseChangeComp (w₀ : g₀' ≫ f₀ = f₀' ≫ g₀)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
       ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)))
@@ -191,11 +200,11 @@ noncomputable def representedAffineSectionsBaseChangeComp (w₀ : g₀' ≫ f₀
 end Sections
 
 include w₀ in
-/-- **The base change map of Stacks 0DKH on affine representables, for quasi-coherent
-complexes.** For `K ∈ D_QCoh(𝒪_U)`, `K' ∈ D_QCoh(𝒪_{U'})` and any `φ : L(g')^*K ⟶ K'`, the
-composite `Lg^*Rf_*K ⟶ Rf'_*K'` is invertible if and only if the composite
-`RΓ(U, K) ⊗ᴸ_{𝒪(V)} 𝒪(V') ⟶ RΓ(U, K) ⊗ᴸ_{𝒪(U)} 𝒪(U') ⟶ RΓ(U', K')` of Stacks 065Z with the map
-induced by `φ` is. -/
+/-- **The base change map on affine representables, for quasi-coherent complexes.** For `K ∈
+D_QCoh(𝒪_U)`, `K' ∈ D_QCoh(𝒪_{U'})` and any `φ : L(g')^*K ⟶ K'`, the composite `Lg^*Rf_*K ⟶
+Rf'_*L(g')^*K ⟶ Rf'_*K'` ([Stacks, Tag 0DKH]) is invertible if and only if the composite `RΓ(U, K)
+⊗ᴸ_{𝒪(V)} 𝒪(V') ⟶ RΓ(U, K) ⊗ᴸ_{𝒪(U)} 𝒪(U') ⟶ RΓ(U', K')` of the comparison of derived base changes
+with the map induced by `φ` is. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_representedAffine_iff
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
       ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)))
@@ -231,20 +240,21 @@ section Condition
 variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
   (g' : X' ⟶ X)
 
-/-- **Condition (2) of Stacks 0DKG.** For every commutative diagram of affine schemes
-`U ⟶ V ⟵ V'` étale over `X ⟶ Y ⟵ Y'` (through `a : U ⟶ X`, `b : V ⟶ Y`, `c : V' ⟶ Y'`) and every
-`U' = V' ×_V U` with its induced morphism `a' : U' ⟶ X'`, the composite
+/-- **The chartwise base change condition** on `φ : L(g')^*K ⟶ K'` (condition (2) of [Stacks, Tag
+0DKG]). For every commutative diagram of affine schemes `U ⟶ V ⟵ V'` étale over `X ⟶ Y ⟵ Y'`
+(through `a : U ⟶ X`, `b : V ⟶ Y`, `c : V' ⟶ Y'`) and every `U' = V' ×_V U` with its induced
+morphism `a' : U' ⟶ X'`, the composite
 
 `RΓ(U, a^*K) ⊗ᴸ_{𝒪(V)} 𝒪(V') ⟶ RΓ(U, a^*K) ⊗ᴸ_{𝒪(U)} 𝒪(U') ⟶ RΓ(U', (a')^*K')`
 
-of Stacks 065Z with the map induced by `φ` is an isomorphism in `D(𝒪(V'))`: condition (2) of
-Stacks 0DJ8 for the square of affine schemes. -/
+of the comparison of derived base changes and the map induced by `φ` is an isomorphism in
+`D(𝒪(V'))`. -/
 structure AffineChartwiseBaseChange (w : g' ≫ f = f' ≫ g)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K') : Prop where
-  /-- The composite of Stacks 065Z with the map induced by `φ` at every affine quadruple is an
-  isomorphism. -/
+  /-- At every affine quadruple the comparison of derived base changes followed by the map induced
+  by `φ` is an isomorphism. -/
   isIso :
     ∀ (U V V' U' : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
       [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]

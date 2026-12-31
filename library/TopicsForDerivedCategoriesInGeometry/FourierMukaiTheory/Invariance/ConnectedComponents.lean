@@ -22,8 +22,9 @@ restriction of the kernel.
 
 ## Main results
 
-* `DCAG.Invariance.exists_equiv_connectedComponents_isEquivalenceOn`: the bijection of
-  [Lan26k, Proposition 6.12], with the partnership of matched components.
+* `DCAG.Invariance.exists_equiv_connectedComponents_isEquivalenceOn`: a bijection between the
+  connected components of $|Y_1|$ and $|Y_2|$ such that the integral transform respects supports in
+  matched components ([Lan26k, Proposition 6.12]), and the partnership of matched components.
 
 ## References
 

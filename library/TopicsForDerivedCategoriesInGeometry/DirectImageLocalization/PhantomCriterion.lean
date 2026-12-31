@@ -118,7 +118,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 `L ∈ D^-_coh(Y)` supported in `|f|⁻¹(T)` and `c` an integer.  There are an object `M` of
 `D^b_{coh,|f|⁻¹(T)}(Y)` and a distinguished triangle `N ⟶ L ⟶ M ⟶ N[1]` such that every morphism
 from `L` to an object of `D^{≥c}(Y)` factors through `L ⟶ M`, and `Rf_*N[1]` lies in `D^{≤c-2}(X)`.
-Here `M = τ^{≥c-r}L` for the bound `r` of Lemma 2.9 (1). -/
+Here `M = τ^{≥c-r}L`, where `r` is such that `Rf_*` maps `D^{≤0}_qc(Y)` into `D^{≤r}_qc(X)`. -/
 private theorem exists_truncation (hX : IsNoetherianSpace X) (hf : IsProperHom f) {L : D B S hS Y}
     (hL : DminusCoh Y L) (hs : supp Y L ⊆ ptsMap f ⁻¹' T) (c : ℤ) :
     ∃ (M : (DbCohSupported Y (ptsMap f ⁻¹' T)).FullSubcategory) (N : D B S hS Y) (j : N ⟶ L)

@@ -119,9 +119,8 @@ to `X`. -/
     fourierMukaiPr13 f g h ≫ pullback.snd f h = fourierMukaiPr3 f g h :=
   pullback.lift_snd _ _ _
 
-/-- **The triple fibre product is the fibre product of `X ×_S Y` and `Y ×_S Z` over `Y`**:
-the square with sides `pr_{12}`, `pr_{23}` over the two projections to `Y` is cartesian.
-This is the square the source takes base change along. -/
+/-- **The triple fibre product is the fibre product of `X ×_S Y` and `Y ×_S Z` over `Y`**: the
+square with sides `pr_{12}`, `pr_{23}` over the two projections to `Y` is cartesian. -/
 lemma isPullback_fourierMukaiPr12_pr23 :
     IsPullback (fourierMukaiPr12 f g h) (fourierMukaiPr23 f g h) (pullback.snd f g)
       (pullback.fst g h) :=
@@ -237,9 +236,9 @@ def fourierMukaiConvolutionTensor (K : DerivedCategory (pullback f g).Modules)
       ((derivedPullback (fourierMukaiPr23 f g h).toLRSHom.toShHom).obj K')).obj
     ((derivedPullback (fourierMukaiPr12 f g h).toLRSHom.toShHom).obj K))
 
-/-- **The convolution kernel of [Stacks, Tag 0FYS]**:
-`K'' = R pr_{13,*}(L pr_{12}^* K ⊗^𝐋_{𝒪_{X ×_S Y ×_S Z}} L pr_{23}^* K')`, a complex
-on `X ×_S Z`. -/
+/-- **The convolution kernel** ([Stacks, Tag 0FYS]):
+`K'' = R pr_{13,*}(L pr_{12}^* K ⊗^𝐋_{𝒪_{X ×_S Y ×_S Z}} L pr_{23}^* K')`, a complex on `X ×_S Z`.
+-/
 @[stacks 0FYS "the convolution kernel `K''`"]
 def fourierMukaiConvolution (K : DerivedCategory (pullback f g).Modules)
     (K' : DerivedCategory (pullback g h).Modules) : DerivedCategory (pullback f h).Modules :=
@@ -313,8 +312,9 @@ section ConvolutionQCoh
 
 variable {S X Y Z : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) (h : Z ⟶ S)
 
-/-- The cohomology sheaves of `L pr_{12}^* K ⊗^𝐋 L pr_{23}^* K'` are quasi-coherent, by
-[Stacks, Tag 08DW] part (1) and [Stacks, Tag 08DX] part (1). -/
+/-- The cohomology sheaves of `L pr_{12}^* K ⊗^𝐋 L pr_{23}^* K'` are quasi-coherent, because derived
+pullback and derived tensor product preserve this property ([Stacks, Tag 08DW], [Stacks, Tag 08DX]).
+-/
 lemma isQCohAll_fourierMukaiConvolutionTensor
     {K : DerivedCategory (pullback f g).Modules} (hK : IsQCohAll K)
     {K' : DerivedCategory (pullback g h).Modules} (hK' : IsQCohAll K') :
@@ -324,10 +324,11 @@ lemma isQCohAll_fourierMukaiConvolutionTensor
 variable [QuasiCompact f] [QuasiSeparated f] [QuasiCompact g] [QuasiSeparated g]
   [QuasiCompact h] [QuasiSeparated h]
 
-/-- **The convolution kernel has quasi-coherent cohomology sheaves**, so the Fourier-Mukai
-functor it defines carries `D_QCoh(𝒪_X)` into `D_QCoh(𝒪_Z)` by [Stacks, Tag 0FYR]: pull back by
-[Stacks, Tag 08DW] part (1), tensor by [Stacks, Tag 08DX] part (1), and push forward along the
-quasi-compact and quasi-separated morphism `pr_{13}` by [Stacks, Tag 08D5] part (1). -/
+/-- **The convolution kernel has quasi-coherent cohomology sheaves**, so the Fourier-Mukai functor
+it defines carries `D_QCoh(𝒪_X)` into `D_QCoh(𝒪_Z)`
+(`AlgebraicGeometry.isQuasicoherent_homology_fourierMukai`). Derived pullback, derived tensor
+product and the derived direct image along the quasi-compact and quasi-separated morphism `pr_{13}`
+preserve quasi-coherence of the cohomology sheaves. -/
 @[stacks 0FYS "quasi-coherence of the convolution kernel; the clause making the statement \
   of the lemma meaningful"]
 theorem isQuasicoherent_homology_fourierMukaiConvolution

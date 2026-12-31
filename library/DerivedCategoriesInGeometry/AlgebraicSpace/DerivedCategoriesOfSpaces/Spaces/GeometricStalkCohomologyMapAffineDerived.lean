@@ -17,11 +17,13 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Ring
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationTransportModels
 
 /-!
-# The derived geometric stalk of `Φ(K)` on an affine representable space
+# The degreewise geometric stalk of an associated complex on an affine representable space
 
 Let `U` be an object of the big fppf site over `S` with affine underlying scheme, `A` its ring of
-global functions, `Φ : D(A) ⥤ D(𝒪_{yoneda.obj U})` the derived associated-module functor and `x`
-a geometric point of `yoneda.obj U`. Then `(Φ K)_x ≅ K ⊗ᴸ_A 𝒪_x`, naturally in `K`.
+global functions and `x` a geometric point of `yoneda.obj U`. The stalk at `x` is an exact additive
+functor on the `𝒪`-modules of `yoneda.obj U`. On the complex associated to a complex `K` of
+`A`-modules it is `K ⊗_A 𝒪_x`, degree by degree and naturally in `K`
+(`representedAffineComplexStalkIso`).
 -/
 
 @[expose] public noncomputable section

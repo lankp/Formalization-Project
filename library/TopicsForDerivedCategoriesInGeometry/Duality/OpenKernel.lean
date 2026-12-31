@@ -18,8 +18,8 @@ import TopicsForDerivedCategoriesInGeometry.Duality.ProperShriek
 # Restriction to an open subspace on `D_qc`: the kernel is detected by a compact object
 
 Let `v : V ⟶ X` be a quasi-compact open immersion of algebraic spaces, `X` quasi-compact and
-quasi-separated, and `T = |X| ∖ |V|`. The results are used in GL26 §2.4 (`sec:duality`) for the open
-locality of `p^×` ([Nee23, Lemma 5.20]; Stacks 0A9N, 0A9P).
+quasi-separated, and `T = |X| ∖ |V|`. The results are used for the compatibility of `p^×` with the
+restriction to open subspaces ([GL26, §2.4]; [Nee23, Lemma 5.20]).
 
 The proofs use AxiomMath's `isIso_etaleDerivedModuleAdjunction_counit_of_mono`,
 `exists_isPerfect_generator_of_supported` (Stacks 0AEC), `isCompactObject_iff_isPerfect`
@@ -44,8 +44,7 @@ The proofs use AxiomMath's `isIso_etaleDerivedModuleAdjunction_counit_of_mono`,
   is detected by a compact object `K` killed by `Lv^*`: if every map `K⟦n⟧ ⟶ E` vanishes, the unit
   `E ⟶ Rv_*Lv^*E` is invertible.
 * `exists_kill_open`: a map `α : c ⟶ E` in `D_qc(X)` from a compact `c` to an `E` vanishing on `V`
-  is killed by some `s : c' ⟶ c` with `c'` compact and `Lv^*s` invertible (the core of Stacks 0A9C
-  for algebraic spaces).
+  is killed by some `s : c' ⟶ c` with `c'` compact and `Lv^*s` invertible.
 * `exists_isCompactObject_hom_biprod_shift`: if `P` has compact restriction to `V`, there is
   a compact object with a map to `P ⊕ P[1]` that is an isomorphism on `V`.
 
@@ -207,7 +206,8 @@ theorem exists_isCompactObject_isZero_pull_forall_isIso_unit :
   rwa [pullPushAdj_eq] at hη
 
 include hv hvqc hXqc hXqs in
-/-- **The core of Stacks 0A9C for algebraic spaces**: for an open immersion `v : V ⟶ X`, `X`
+/-- **Killing a map into an object that vanishes on an open subspace** ([Stacks, Tag 0A9C], for
+algebraic spaces): for an open immersion `v : V ⟶ X`, `X`
 quasi-compact and quasi-separated, `v` quasi-compact, every morphism `α : c ⟶ E` of `D_qc(X)` from
 a compact (equivalently perfect) object to an object vanishing on `V` is killed by a compact
 `s : c' ⟶ c` invertible on `V`. -/

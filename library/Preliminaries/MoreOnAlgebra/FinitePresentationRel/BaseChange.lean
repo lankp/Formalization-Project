@@ -59,9 +59,7 @@ private lemma finitePresentation_tensorProduct_of_surjective (P T B X : Type*) [
   exact .of_equiv (e.restrictScalars P).symm
 
 /-- Let `M` be an `A`-module that is finitely presented relative to `R` and `A → A'` a ring map of
-finite presentation.  Then `A' ⊗[A] M` is finitely presented relative to `R`.
-
-The Stacks Project also assumes that `R → A` is of finite type. -/
+finite presentation.  Then `A' ⊗[A] M` is finitely presented relative to `R`. -/
 @[stacks 0670, ega "IV 1.4.1" "more general"]
 theorem finitelyPresentedRelative_baseChange
     (R A A' : Type*) [CommRing R] [CommRing A] [CommRing A']

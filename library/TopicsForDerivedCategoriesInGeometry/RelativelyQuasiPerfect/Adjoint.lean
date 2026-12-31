@@ -12,55 +12,51 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Involu
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.TensorUnit
 
 /-!
-# GL26 Theorem 5.18: the adjunction `Rf_*(- ⊗^L 𝐑𝓗om(E, f^×𝒪_X)) ⊣ E ⊗^L Lf^*(-)`
+# The adjunction `Rf_*(- ⊗^L 𝐑𝓗om(E, f^×𝒪_X)) ⊣ E ⊗^L Lf^*(-)`
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §5
-(`sec:quasi-perfect`), **Theorem 5.18** (`thm:adjoint_dqc_for_f-quasi-perfect`): let
-`f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces.  If `E ∈ D_qc(Y)` is
-`f`-quasi-perfect and pseudo-coherent, then there is an adjunction
+Let `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces.  If `E ∈ D_qc(Y)`
+is `f`-quasi-perfect and pseudo-coherent, then there is an adjunction
 
-`Rf_*((-) ⊗^L 𝐑𝓗om(E, f^×𝒪_X)) : D_qc(Y) ⇄ D_qc(X) : E ⊗^L Lf^*(-)`.
+`Rf_*((-) ⊗^L 𝐑𝓗om(E, f^×𝒪_X)) : D_qc(Y) ⇄ D_qc(X) : E ⊗^L Lf^*(-)` ([GL26, Theorem 5.18]).
 
 ## Main definitions
 
-* `pushTensorQcHomDualizingAdjPullTensor`: **Theorem 5.18**, from theorems of AxiomMath, as an
-  adjunction of functors `D_qc(Y) ⇄ D_qc(X)`: `tensorQcRight K₀ ⋙ pushQc f ⊣ pullQc f ⋙ tensorQc E`,
-  `K₀ = 𝐑𝓗om(E, f^×𝒪_X)` (`(qcHom adjY E).obj (dualizingQc f)`, the internal Hom of `D_qc(Y)` for a
-  coherator `adjY`).  It is the adjunction used in `transformLeftAdjOfPushTensorAdj` and
-  `baseChangeTransformLeftAdjOfPushTensorAdj`
-  (`FourierMukaiTheory/BaseChange/Adjoints/Transform.lean`).
+* `pushTensorQcHomDualizingAdjPullTensor`: the adjunction, of functors `D_qc(Y) ⇄ D_qc(X)`:
+  `tensorQcRight K₀ ⋙ pushQc f ⊣ pullQc f ⋙ tensorQc E`, `K₀ = 𝐑𝓗om(E, f^×𝒪_X)`
+  (`(qcHom adjY E).obj (dualizingQc f)`, the internal Hom of `D_qc(Y)` for a coherator `adjY`).  It
+  gives the left adjoint of an integral transform (`transformLeftAdjOfPushTensorAdj`).
 * `rhomUpperDualIso`: `𝐑𝓗om(K₀, f^×(-)) ≅ E ⊗^L Lf^*(-)`.
 
 ## Main results
 
-* `isQuasiPerfect_qcHom_dualizing`: `𝐑𝓗om(E, f^×𝒪_X)` is `f`-quasi-perfect (Lemma 5.10,
-  `lem:Ballard_relative_perf_implies_dual_is_such`, at `P = 𝒪_X`, read through Lemma 2.11).
+* `isQuasiPerfect_qcHom_dualizing`: `𝐑𝓗om(E, f^×𝒪_X)` is `f`-quasi-perfect.
 
 ## Implementation notes
 
 ### Formal statements
 
-"Morphism of quasi-compact quasi-separated algebraic spaces" is `IsQcqsHom f` (the hypotheses
-of Stacks 0E55: `Y` quasi-compact quasi-separated, `X` quasi-separated, `f` quasi-compact and
-quasi-separated) together with `X` quasi-compact.  `𝐑𝓗om` is the internal Hom of `D_qc(Y)` for a
-coherator `adjY` of `Y` (Lemma 2.11).
+"Morphism of quasi-compact quasi-separated algebraic spaces" is `IsQcqsHom f` (`Y` quasi-compact
+quasi-separated, `X` quasi-separated, `f` quasi-compact and quasi-separated) together with `X`
+quasi-compact.  `𝐑𝓗om` is the internal Hom of `D_qc(Y)` for a coherator `adjY` of `Y`, that is
+`𝐑𝓗om = Q ∘ R𝓗om` for a right adjoint `Q` of `D_qc(Y) ⟶ D(Y)`.
 
-The proofs use Propositions 5.12 and 5.16, Lemma 5.10 and AxiomMath's
-`RingedSite.isPerfect_derivedStructureSheaf`.
+### The proof
+
+`Rf_*(- ⊗^L K₀)` has the right adjoint `𝐑𝓗om(K₀, f^×(-))`.  As `K₀` is `f`-quasi-perfect, this is
+`𝐑𝓗om(K₀, f^×𝒪_X) ⊗^L Lf^*(-)`, and `𝐑𝓗om(K₀, f^×𝒪_X) ≅ E` because `E` is isomorphic to its double
+dual.
 
 ### Non-vacuity
 
-The hypotheses are those of Lemma 5.10 together with a coherator of `Y`:
+Examples for the hypotheses are
 `DCAG.Examples.isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity`,
 `DCAG.Examples.isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity`
 (`FourierMukaiTheory/Examples/RelativelyQuasiPerfect/Preservation.lean`; an affine space, `f = 𝟙`,
-`E =
-0`).
+`E = 0`).
 
 ## References
 
-* [GL26] Theorem 5.18, Lemma 5.10.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 08G5, 0E55.
+* [GL26] Lemma 5.10, Propositions 5.12 and 5.16, Theorem 5.18.
 -/
 
 @[expose] public noncomputable section
@@ -94,11 +90,11 @@ theorem isQuasiPerfect_of_iso {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} {E F 
 
 section Main
 
-/-- **`𝐑𝓗om(E, f^×𝒪_X)` is `f`-quasi-perfect** (GL26 Lemma 5.10,
-`lem:Ballard_relative_perf_implies_dual_is_such`, at `P = 𝒪_X`), for the internal Hom of
-`D_qc(Y)`: let `f : Y ⟶ X` be as in Stacks 0E55 with `X` quasi-compact and `E ∈ D_qc(Y)`
-`f`-quasi-perfect and pseudo-coherent.  Lemma 5.10 is stated for the derived sheaf Hom; the two
-agree by Lemma 2.11, `f^×𝒪_X` being bounded below. -/
+/-- **`𝐑𝓗om(E, f^×𝒪_X)` is `f`-quasi-perfect**, for the internal Hom of `D_qc(Y)`: let `f : Y ⟶ X`
+be a morphism of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)` `f`-quasi-perfect
+and pseudo-coherent.  For the derived sheaf Hom this is
+`isQuasiPerfect_sheafHomObj_upperTimes_of_perf` ([GL26, Lemma 5.10]); the two agree, `f^×𝒪_X` being
+bounded below. -/
 theorem isQuasiPerfect_qcHom_dualizing {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsQcqsHom f) (hXqc : IsQuasiCompactSpace B S hS X.1)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
@@ -115,12 +111,12 @@ theorem isQuasiPerfect_qcHom_dualizing {Y X : AlgebraicSpaces B S hS} (f : Y ⟶
         (tensorQcRightQcHomAdj adjY E) hEpc
       (dualizingQc f hf) hplus).symm h
 
-/-! ### Theorem 5.18 -/
+/-! ### The adjunction -/
 
 /-- **`𝐑𝓗om(K₀, f^×(-)) ≅ E ⊗^L Lf^*(-)` on `D_qc`**, for `K₀ = 𝐑𝓗om(E, f^×𝒪_X)` and `E`
-`f`-quasi-perfect and pseudo-coherent: Proposition 5.12 for the `f`-quasi-perfect `K₀` at
-`G = 𝒪_X`, then the inverse of `ν : E ≅ 𝐑𝓗om(K₀, f^×𝒪_X)` (Proposition 5.16).  Used for
-Theorem 5.18. -/
+`f`-quasi-perfect and pseudo-coherent.  As `K₀` is `f`-quasi-perfect,
+`𝐑𝓗om(K₀, f^×𝒪_X) ⊗^L Lf^*B ≅ 𝐑𝓗om(K₀, f^×B)`; this is followed by the inverse of
+`ν : E ≅ 𝐑𝓗om(K₀, f^×𝒪_X)`. -/
 def rhomUpperDualIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
     (adjY : (Dqc Y).ι ⊣ Q) (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj)
@@ -146,8 +142,9 @@ quasi-compact quasi-separated algebraic spaces (`IsQcqsHom`, `X` quasi-compact) 
 
 `Rf_*((-) ⊗^L 𝐑𝓗om(E, f^×𝒪_X)) ⊣ E ⊗^L Lf^*(-)`
 
-as functors `D_qc(Y) ⇄ D_qc(X)`.  `𝐑𝓗om` is the internal Hom of `D_qc(Y)` for a coherator `adjY`
-of `Y`. The proof uses Propositions 5.12 and 5.16 and Lemma 5.10.
+as functors `D_qc(Y) ⇄ D_qc(X)`.  `𝐑𝓗om` is the internal Hom of `D_qc(Y)` for a coherator `adjY` of
+`Y`.  The right adjoint `𝐑𝓗om(K₀, f^×(-))` of the first functor, `K₀ = 𝐑𝓗om(E, f^×𝒪_X)`, is the
+second one by `rhomUpperDualIso`.
 
 Source statement: Let $f\colon Y\to X$ be a morphism of quasi-compact quasi-separated algebraic
 spaces. If $E\in D_{\operatorname{qc}}(Y)$ is $f$-quasi-perfect and pseudocoherent, then there

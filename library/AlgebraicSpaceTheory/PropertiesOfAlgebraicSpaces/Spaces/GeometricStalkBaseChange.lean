@@ -30,7 +30,7 @@ public import SchemeTheory.EtaleCohomology.HenselianRings.StrictHenselization
 Let $X$ be an algebraic space, $\bar x$ a geometric point, $(U, \bar u)$ an étale neighbourhood of
 $\bar x$ whose chart is a scheme, and $u$ the image of $\bar u$ in $U$. For an $𝒪_X$-module $F$,
 this file defines the map $𝒪_{U, u} → 𝒪_{X, \bar x}$ and the module $(F|_U)_u ⊗_{𝒪_{U, u}} 𝒪_{X,
-\bar x}$ of Tag 05VP.
+\bar x}$, which is $F_{\bar x}$ for a quasi-coherent $F$ ([Stacks, Tag 05VP]).
 
 ## Main definitions
 
@@ -101,7 +101,8 @@ noncomputable abbrev chartStrictHenselizationEquiv {x : GeometricPoint B S hS X}
   strictHenselizationEquivEtaleLocalRing hX V (bigEtaleSiteOfFppfSite B)
     V.chart.obj.left.left.property (chartHenselizationTower B S hS X V)
 
-/-- The map $𝒪_{U, u} → 𝒪_{X, \bar x}$ of Tag 05VP. -/
+/-- The map $𝒪_{U, u} → 𝒪_{X, \bar x}$ from the local ring of an étale chart at a point below $\bar
+x$ to the étale local ring. -/
 @[stacks 05VP "the canonical map O_{U, u} → O_{X, xbar}"]
 noncomputable def chartLocalRingToEtaleLocalRing {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) :

@@ -51,7 +51,7 @@ namespace Scheme.Modules
 
 /-! ### The local condition -/
 
-/-- The local condition of [Stacks, Tag 09UI] for a morphism `g : A ⟶ B`: there is a closed
+/-- The *local condition* for a morphism `g : A ⟶ B` ([Stacks, Tag 09UI]): there is a closed
 immersion `i` of `A` into an affine space over `B` such that the pushforward of `F` along `i` is
 `m`-pseudo-coherent. -/
 public abbrev IsPseudoCoherentFromAfterSomeImmersion {A B : Scheme.{u}} (g : A ⟶ B)
@@ -130,7 +130,9 @@ private theorem isoOfLE_hom_comp_comp_eq {X Y Z : Scheme.{u}} {U V : X.Opens} (h
   rw [hi, ← Category.assoc, Scheme.Opens.isoOfLE_hom_ι, Category.assoc]
 
 /-- Let `g : A ⟶ T` be a morphism locally of finite type of affine schemes and `W` an affine open of
-`A`. If the local condition holds for `g` and `F`, then it holds for `W ⟶ T` and `F|_W`. -/
+`A`. If for some closed immersion of `A` into an affine space over `T` the direct image of `F` is
+`m`-pseudo-coherent (`IsPseudoCoherentFromAfterSomeImmersion`), then the same holds for `W ⟶ T` and
+`F|_W`. -/
 public theorem isPseudoCoherentFromAfterSomeImmersion_restrict {T A : Scheme.{u}} [IsAffine T]
     [IsAffine A] (g : A ⟶ T) [LocallyOfFiniteType g] (W : A.affineOpens)
     (F : DerivedCategory A.Modules) (m : ℤ)

@@ -15,10 +15,10 @@ public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.ThetaSectionMul
 /-!
 # The graded map of the universal family on `U_d`
 
-Let `A` be a graded ring and `U_d` the union of the opens `D₊(f)` of `Proj A` with `f` of
-degree `d`.  The universal family of [Stacks, Tag 01N9] on `U_d` is the invertible module
-`𝒪_{U_d}(d)` with the graded map `ψ^d` from `A^{(d)}` to the ring of sections of its tensor powers.
-The map `ψ^d` is multiplicative, and its values in degree one generate `𝒪_{U_d}(d)`.
+Let `A` be a graded ring and `U_d` the union of the opens `D₊(f)` of `Proj A` with `f` of degree
+`d`. The universal family on `U_d` ([Stacks, Tag 01N9]) is the invertible module `𝒪_{U_d}(d)` with
+the graded map `ψ^d` from `A^{(d)}` to the ring of sections of its tensor powers. The map `ψ^d` is
+multiplicative, and its values in degree one generate `𝒪_{U_d}(d)`.
 
 ## Main definitions
 

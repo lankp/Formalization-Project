@@ -22,29 +22,21 @@ public import SchemeTheory.Divisors.Chow.GysinConstruction.ZeroScheme
 public import SchemeTheory.Divisors.Meromorphic.SectionTransport
 
 /-!
-# The divisor of a meromorphic section is an isomorphism invariant of the module
+# Bases of stalks under an isomorphism of modules
 
-Let `X` be an integral scheme and let `f : L ≅ N` be an isomorphism of `𝒪_X`-modules. The stalk
-map of `f` at the generic point carries a meromorphic section `s ∈ L_η` to one of `N`, and the
-two have the same order of vanishing along every prime divisor: a basis of `L_x` is carried to a
-basis of `N_x`, the specialization maps to the generic stalk commute with the stalk maps of `f`,
-so a coordinate of `s` at `x` is also a coordinate of its image, and the order of vanishing is
-read off any coordinate.
-
-Consequently `div_L(s)` and `div_N(f s)` are the same Weil divisor, and the component cycles of
-`StacksFrontier.AlgebraicGeometry.Chow.ChernComponent.ComponentRule` agree.
+Let `X` be an integral scheme and let `f : L ≅ N` be an isomorphism of `𝒪_X`-modules. The stalk map
+of `f` at a point `x` carries a basis of `L_x` to a basis of `N_x`, and it commutes with the
+specialization maps to the generic stalk. So `N` is trivialized near `x` if `L` is.
 
 ## Main results
 
 * `DCAG.Divisors.IsStalkBasis.mapStalkLinearMap`,
-  `DCAG.Divisors.IsTrivializedNear.mapStalkLinearMap` — bases and trivializations transport.
-* `DCAG.Divisors.IsCoordinateAt.mapStalkLinearMap` — coordinates transport unchanged.
+  `DCAG.Divisors.IsTrivializedNear.mapStalkLinearMap`: bases and trivializations are carried over.
 
 ## References
 
 * [Stacks Project, Tag 02SF](https://stacks.math.columbia.edu/tag/02SF)
 * [Stacks Project, Tag 02SJ](https://stacks.math.columbia.edu/tag/02SJ)
-* [Stacks Project, Tag 02SO](https://stacks.math.columbia.edu/tag/02SO)
 -/
 
 @[expose] public noncomputable section

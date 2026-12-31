@@ -19,9 +19,11 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.P
 # The transform of the Poincaré bundle of an elliptic curve is an equivalence
 
 Let `A` be an abelian variety of dimension one over an algebraically closed field `k` and `𝒫` the
-Poincaré sheaf on `A ×_k A`. By [Muk81, Theorem 2.2],
-`Φ_𝒫 ∘ Φ_𝒫 ≅ (-1)^*[-1]`, so `Φ_𝒫` is an equivalence of `D^b_coh(A)`. As an algebraic space over
-`k`, `A` is an elliptic fibration in the sense of [GL26, Reminder 11.2].
+Poincaré sheaf on `A ×_k A`. The convolution of `𝒫` with itself is the structure sheaf of the graph
+of `-1`, shifted by `-1`; so `Φ_𝒫 ∘ Φ_𝒫 ≅ (-1)^*[-1]`, and `Φ_𝒫` is an equivalence of `D^b_coh(A)`
+[Muk81, Theorem 2.2]. As an algebraic space over `k`, `A` is an elliptic fibration: `A ⟶ Spec k` is
+proper and Gorenstein, and its fibres over points are geometrically integral curves of genus one
+(`DCAG.Examples.Elliptic.IsEllipticFibration`, [GL26, Reminder 11.2]).
 
 ## Main results
 

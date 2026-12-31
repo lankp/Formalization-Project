@@ -18,7 +18,7 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 Let `Y` be a Noetherian scheme, `f : X ⟶ Y` a proper morphism, `j : V ⟶ Y` an open immersion with
 base change `j' : U ⟶ X`, and `a`, `a'` the right adjoints of `Rf_*`, `Rf'_*` on `D_QCoh`.  The map
-`(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on `D⁺_QCoh(𝒪_Y)` ([Stacks, Tag 0A9P],
+`(j')^* ∘ a ⟶ a' ∘ j^*` ([Stacks, Tag 0A9L]) is invertible on `D⁺_QCoh(𝒪_Y)` ([Stacks, Tag 0A9P],
 part (2)).  More generally this holds for `f` quasi-compact and quasi-separated if `Rf_*` maps
 compact objects to pseudo-coherent ones.
 
@@ -28,8 +28,8 @@ compact objects to pseudo-coherent ones.
   vanishing on `V` of bounded below objects.
 * `DCAG.Duality.isIso_twistedInverseImageRestrictionMap_app_of_isPseudoCoherent`: the map is
   invertible on `D⁺_QCoh(𝒪_Y)` if `Rf_*` maps compact objects to pseudo-coherent ones.
-* `DCAG.Duality.isIso_twistedInverseImageRestrictionMap_app_of_isProper`: [Stacks, Tag 0A9P],
-  part (2).
+* `DCAG.Duality.isIso_twistedInverseImageRestrictionMap_app_of_isProper`: the map is invertible on
+  `D⁺_QCoh(𝒪_Y)` for `f` proper and `Y` Noetherian.
 
 ## References
 
@@ -225,10 +225,11 @@ theorem isZero_restrict_twistedInverseImage_of_isPseudoCoherent (sq : IsPullback
     fun c hc ↦ exists_comp_eq_zero_twistedInverseImage_of_isPseudoCoherent j' f' f j sq Q hQb hQ c
       (hpc c hc))
 
-/-- **The conclusion of [Stacks, Tag 0A9P] if `Rf_*` maps compact objects to pseudo-coherent
-ones.**  Let `Y` be quasi-compact and quasi-separated, `f : X ⟶ Y` quasi-compact and quasi-separated
-with this property, and `j : V ⟶ Y` a quasi-compact open immersion with base change `j' : U ⟶ X`.
-The map `(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on `D⁺_QCoh(𝒪_Y)`. -/
+/-- **Restriction of the twisted inverse image if `Rf_*` maps compact objects to pseudo-coherent
+ones** ([Stacks, Tag 0A9P], in the proof). Let `Y` be quasi-compact and quasi-separated, `f : X ⟶ Y`
+quasi-compact and quasi-separated with this property, and `j : V ⟶ Y` a quasi-compact open immersion
+with base change `j' : U ⟶ X`. The map `(j')^* ∘ a ⟶ a' ∘ j^*` ([Stacks, Tag 0A9L]) is invertible
+on `D⁺_QCoh(𝒪_Y)`. -/
 theorem isIso_twistedInverseImageRestrictionMap_app_of_isPseudoCoherent
     (sq : IsPullback j' f' f j)
     (hpc : ∀ c : quasiCoherentDerivedCategory X, IsCompactObject.{u} c →
@@ -278,9 +279,10 @@ private theorem isPseudoCoherent_derivedPushforward_of_isCompactObject {X Y : Sc
   DCAG.AlgebraicGeometry.ProperSupportCoherent.isPseudoCoherent_derivedPushforward_of_isProper
     f c.obj (isPseudoCoherent_of_isCompactObject c hc)
 
-/-- **[Stacks, Tag 0A9P], part (2).**  Let `Y` be Noetherian, `f : X ⟶ Y` proper and `j : V ⟶ Y` an
-open immersion with base change `j' : U ⟶ X`.  The map `(j')^* ∘ a ⟶ a' ∘ j^*` of
-[Stacks, Tag 0A9L] is invertible on `D⁺_QCoh(𝒪_Y)`. -/
+/-- **Restriction of the twisted inverse image of a proper morphism** ([Stacks, Tag 0A9P], part
+(2)).  Let `Y` be Noetherian, `f : X ⟶ Y` proper and `j : V ⟶ Y` an open immersion with base change
+`j' : U ⟶ X`.  The map `(j')^* ∘ a ⟶ a' ∘ j^*` ([Stacks, Tag 0A9L]) is invertible on
+`D⁺_QCoh(𝒪_Y)`. -/
 @[stacks 0A9P "part (2)"]
 theorem isIso_twistedInverseImageRestrictionMap_app_of_isProper (sq : IsPullback j' f' f j)
     (K : quasiCoherentDerivedCategory Y) (hK : DerivedCategoryB.IsBoundedBelow K.obj) :

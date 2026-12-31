@@ -31,7 +31,8 @@ Let `k` be a field. Every `𝒪_{Spec k}`-module is the module associated to its
 `Mod(𝒪_{Spec k})` is equivalent to the category of `k`-vector spaces, and every object of it is
 projective. Consequently a bounded object `V` of `D(𝒪_{Spec k})` is the direct sum `⨁ᵢ H^i(V)[-i]`
 of its cohomology sheaves. If these are coherent and vanish outside `[a, b]`, then
-`V ∈ smd(add(𝒪_{Spec k}[a, b]))`, in the notation of [Stacks, Tag 0FX0].
+`V ∈ smd(add(𝒪_{Spec k}[a, b]))`: it is a direct summand of a finite direct sum of objects
+`𝒪_{Spec k}[-i]` with `a ≤ i ≤ b` ([Stacks, Tag 0FX0] for the notation).
 
 ## Main definitions
 

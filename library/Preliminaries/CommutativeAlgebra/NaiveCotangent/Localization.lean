@@ -648,37 +648,3 @@ end Algebra.Generators
 
 end
 
-/-! ### Stacks 08JZ -/
-
-/-!
-## The naive cotangent complex of a localization is contractible
-
-Let `A` be a commutative ring and `S ⊆ A` a multiplicative subset. Both homology modules
-`H₀(NL_{S⁻¹A/A}) = Ω_{S⁻¹A/A}` and `H₁(NL_{S⁻¹A/A})` vanish, so the two term complex
-`NL_{S⁻¹A/A}` is contractible. The localization is an arbitrary `A`-algebra `B` with
-`IsLocalization S B`.
--/
-
-/-!
-## The naive cotangent complex and localization of the base ring
-
-Let `M ⊆ A` be a multiplicative subset, let `Aₘ` be a localization of `A` at `M` and let `Aₘ → B`
-be a ring map. Then the canonical map `NL_{B/A} → NL_{B/Aₘ}` is a homotopy equivalence of two term
-complexes of `B`-modules. The complexes are those of the canonical presentations
-`P = (Algebra.Generators.self A B).toExtension` and
-`Q = (Algebra.Generators.self Aₘ B).toExtension`, and the canonical map has components
-`Algebra.Extension.Cotangent.map h` and `Algebra.Extension.CotangentSpace.map h`, for `h : P.Hom Q`
-the morphism of extensions induced by the tower `A → Aₘ → B`. Both components are bijective, so
-the homotopy inverse is their inverse and the homotopies are zero.
--/
-
-/-!
-## The naive cotangent complex of a polynomial algebra
-
-Let `A` be a commutative ring and `ι` an arbitrary index type. The polynomial algebra
-`B = MvPolynomial ι A` has the presentation `natGen A ι` by its own variables, with no relations.
-For it the naive cotangent complex `NL_{B/A}` is `(0 → Ω_{B/A})`: the degree one term vanishes, the
-differential is zero, and the augmentation `P.toKaehler` to `Ω[B⁄A]` is bijective. The homotopy
-equivalence of the canonical `NL_{B/A}` with `(0 → Ω_{B/A})` for any polynomial algebra (Stacks
-08Q1) is `NaiveCotangent.isHomotopyEquiv_toKaehlerChainMap_of_algEquiv_mvPolynomial`.
--/

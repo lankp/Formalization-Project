@@ -34,11 +34,12 @@ import Preliminaries.Tags.StacksAttribute
 
 Let `X` be a locally Noetherian scheme, `V ⊆ X` an affine open and `K`, `K'` dualizing complexes on
 `X` ([Stacks, Tag 0A87]). On the slice site `Opens(X)/V` the evaluation morphism
-`R𝓗om(K|_V, K'|_V) ⊗ᴸ K|_V ⟶ K'|_V` of [Stacks, Tag 08J8] is an isomorphism, and
-`R𝓗om(K|_V, K'|_V)` is an invertible object of `D(𝒪_X|_V)`. These are the affine-local steps of
-[Stacks, Tag 0ATP]. Over `Spec Γ(X, V)` they are the affine case of [Stacks, Tag 0A7F], and the
-equivalences between `D(𝒪_{Spec Γ(X, V)})`, `D(𝒪_V)` and the derived category of the slice site
-respect derived tensor products, internal Homs and evaluation morphisms.
+`R𝓗om(K|_V, K'|_V) ⊗ᴸ K|_V ⟶ K'|_V` ([Stacks, Tag 08J8]) is an isomorphism, and `R𝓗om(K|_V, K'|_V)`
+is an invertible object of `D(𝒪_X|_V)`. These are the affine-local steps of the uniqueness of
+dualizing complexes up to an invertible object ([Stacks, Tag 0ATP]). Over `Spec Γ(X, V)` they are
+the uniqueness over a ring ([Stacks, Tag 0A7F]), and the equivalences between `D(𝒪_{Spec Γ(X, V)})`,
+`D(𝒪_V)` and the derived category of the slice site respect derived tensor products, internal Homs
+and evaluation morphisms.
 
 ## Main results
 
@@ -46,11 +47,11 @@ respect derived tensor products, internal Homs and evaluation morphisms.
   invertible for two dualizing complexes `ω`, `ω'` over a Noetherian ring `R`.
 * `DCAG.SheafOfModules.PullbackIsoTensor.exists_iso_and_isIso_derivedSheafHomCounit_iff`: the
   pullback along an isomorphism of schemes carries the derived internal hom and the evaluation
-  morphism of [Stacks, Tag 08DI].
+  morphism to those of the source.
 * `DCAG.SheafOfModules.OverEquivTensor.exists_iso_and_isIso_derivedSheafHomCounit_iff`: so does
   `overEquiv U`, from the slice site to the open subscheme.
-* `DCAG.Duality.isIso_derivedSheafHomCounit_restrictD_of_isDualizingComplex`: the two
-  affine-local inputs of [Stacks, Tag 0ATP] on the slice site.
+* `DCAG.Duality.isIso_derivedSheafHomCounit_restrictD_of_isDualizingComplex`: over an affine open,
+  on the slice site, the evaluation morphism is an isomorphism and the internal hom is invertible.
 
 ## References
 
@@ -189,7 +190,7 @@ theorem isInvertible_derivedSheafHom_derivedTilde [IsNoetherianRing R]
   exact MonoidalCategory.isInvertible_of_iso ((λ_ P).symm ≪≫ e) hP
 
 /-- `R𝓗om(ω̃, ω̃')` is invertible for two dualizing complexes `ω`, `ω'` over a Noetherian ring `R`,
-for the monoidal structure of [Stacks, Tag 0FPT] on `D(𝒪_{Spec R})`. -/
+for the monoidal structure `⊗ᴸ` on `D(𝒪_{Spec R})` ([Stacks, Tag 0FPT]). -/
 theorem isInvertible_derivedMonoidal_derivedSheafHom_derivedTilde [IsNoetherianRing R]
     {ω ω' : DerivedCategory (ModuleCat.{u} R)}
     (hω : Dualizing.IsDualizingComplex ω) (hω' : Dualizing.IsDualizingComplex ω') :
@@ -251,9 +252,9 @@ abbrev overEquivDerivedEquivalence :
       DerivedCategory (DCAG.SheafOfModules.DerivedMonoidal.Mod (openRingSheaf X U)) :=
   CategoryTheory.Equivalence.mapDerivedCategory (overEquivMod X U)
 
-/-- `e(K ⊗ᴸ L) ≅ e K ⊗ᴸ e L` as an isomorphism of bifunctors for `e = overEquiv U`, at the
-derived tensor products the tensor–internal-hom bijection of [Stacks, Tag 08J8] is stated at, on
-the slice site and on the open subscheme. -/
+/-- `e(K ⊗ᴸ L) ≅ e K ⊗ᴸ e L` as an isomorphism of bifunctors for `e = overEquiv U`, at the derived
+tensor products the tensor–internal-hom bijection `Hom(A ⊗ᴸ B, C) ≅ Hom(A, R𝓗om(B, C))` is stated
+at, on the slice site and on the open subscheme. -/
 def overEquivDerivedTensorNatIso :
     DCAG.SheafOfModules.derivedTensorProductFunctor
           ((DCAG.SheafOfModules.ringedSite X.sheaf).over U) ⋙
@@ -284,8 +285,8 @@ namespace DCAG.SheafOfModules.PullbackIsoTensor
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIso f]
 
-/-- The pullback along an isomorphism of schemes carries the derived internal hom and the
-evaluation morphism of [Stacks, Tag 08DI]. For objects `A`, `B` of `D(𝒪_Y)`,
+/-- The pullback along an isomorphism of schemes carries the derived internal hom and the evaluation
+morphism `R𝓗om(A, B) ⊗ᴸ A ⟶ B` to those of the source. For objects `A`, `B` of `D(𝒪_Y)`,
 `f^* R𝓗om(A, B) ≅ R𝓗om(f^*A, f^*B)`, and the evaluation morphism at `(A, B)` is an isomorphism
 exactly when the one at `(f^*A, f^*B)` is. -/
 theorem exists_iso_and_isIso_derivedSheafHomCounit_iff
@@ -310,10 +311,10 @@ namespace DCAG.SheafOfModules.OverEquivTensor
 
 variable (X : Scheme.{u}) (U : X.Opens)
 
-/-- `overEquiv U` carries the derived internal hom and the evaluation morphism of
-[Stacks, Tag 08J8] of the slice site `Opens(X)/U` to those of the open subscheme `U`. For
-objects `A`, `B` of `D(𝒪_X|_U)` on the slice site, `e R𝓗om(A, B) ≅ R𝓗om(e A, e B)`, and the
-evaluation morphism at `(A, B)` is an isomorphism exactly when the one at `(e A, e B)` is. -/
+/-- `overEquiv U` carries the derived internal hom and the evaluation morphism `R𝓗om(A, B) ⊗ᴸ A ⟶ B`
+of the slice site `Opens(X)/U` to those of the open subscheme `U`. For objects `A`, `B` of
+`D(𝒪_X|_U)` on the slice site, `e R𝓗om(A, B) ≅ R𝓗om(e A, e B)`, and the evaluation morphism at
+`(A, B)` is an isomorphism exactly when the one at `(e A, e B)` is. -/
 theorem exists_iso_and_isIso_derivedSheafHomCounit_iff
     (A B : DerivedCategory (_root_.SheafOfModules.{u}
       (DCAG.SheafOfModules.Tensor.ringSheaf
@@ -381,9 +382,9 @@ end DCAG.SheafOfModules.OverEquivTensor
 
 namespace DCAG.SheafOfModules
 
-/-- The evaluation morphism of [Stacks, Tag 08DI] at isomorphic pairs: for `A ≅ A'` and
-`B ≅ B'` in `D(𝒪_X)`, `R𝓗om(A, B) ≅ R𝓗om(A', B')` and the evaluation morphism at `(A, B)` is an
-isomorphism exactly when the one at `(A', B')` is. -/
+/-- The evaluation morphism `R𝓗om(A, B) ⊗ᴸ A ⟶ B` at isomorphic pairs: for `A ≅ A'` and `B ≅ B'` in
+`D(𝒪_X)`, `R𝓗om(A, B) ≅ R𝓗om(A', B')` and the evaluation morphism at `(A, B)` is an isomorphism
+exactly when the one at `(A', B')` is. -/
 theorem exists_iso_and_isIso_derivedSheafHomCounit_iff_of_iso {X : TopCat.{u}}
     (Rc : TopCat.Sheaf CommRingCat.{u} X)
     [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
@@ -480,7 +481,7 @@ theorem isIso_derivedSheafHomCounit_restrictD_of_iso
 
 /-- Let `W` be a locally Noetherian scheme, `V ⊆ W` an affine open and `K`, `K'` dualizing complexes
 on `W`. On the slice site `Opens(W)/V` the evaluation morphism `R𝓗om(K|_V, K'|_V) ⊗ᴸ K|_V ⟶ K'|_V`
-of [Stacks, Tag 08J8] is an isomorphism, and `R𝓗om(K|_V, K'|_V)` is invertible. -/
+is an isomorphism, and `R𝓗om(K|_V, K'|_V)` is invertible. -/
 theorem isIso_derivedSheafHomCounit_restrictD_of_isDualizingComplex
     {W : Scheme.{u}} [IsLocallyNoetherian W] (V : W.Opens) (hV : IsAffineOpen V)
     (K K' : DerivedCategory W.Modules)

@@ -272,13 +272,10 @@ end DerivedGeneric
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- **A K-flat resolution with the same cohomological bound.** Stacks 05T7
-(`CochainComplex.exists_quasiIso_prop`) applied to the flat modules, with Stacks 06YS'
-consequence that a bounded-above complex of flat modules is K-flat.
-
-Stated at the `AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules` spelling, which is
-where the `[IsStrictlyLE]` instance binder of 05T7 is synthesizable; consumers at the
-`SheafOfModules.{u} (structureSheafRing _)` spelling cross it in argument position. -/
+/-- **A K-flat resolution with the same cohomological bound.** A complex of modules that vanishes
+above degree `d` has a quasi-isomorphism from a K-flat complex that vanishes above `d`: by
+`CochainComplex.exists_quasiIso_prop` there is one with flat terms, and a bounded above complex of
+flat modules is K-flat. -/
 theorem exists_kFlat_isStrictlyLE_resolution
     (P : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) (d : ℤ)
       (hP : P.IsStrictlyLE d) :

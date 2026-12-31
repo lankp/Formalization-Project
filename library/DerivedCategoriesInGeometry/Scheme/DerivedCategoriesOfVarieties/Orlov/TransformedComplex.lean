@@ -11,15 +11,15 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.St
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.TransformedDiagonal.BoxPairing
 
 /-!
-# The transformed complex of [Stacks, Section 0G07]
+# The complex of a functor and a resolution of the diagonal
 
-Let `k` be a field, `X` and `Y` schemes over `k` with `X` proper, `F : D_perf(𝒪_X) ⥤ D_perf(𝒪_Y)`
-a `k`-linear functor, and `… → ℰ₁ ⊠ 𝒢₁ → ℰ₀ ⊠ 𝒢₀ → 𝒪_Δ → 0` a resolution of the diagonal by
-external tensor products of finite locally free modules ([Stacks, Tag 0FZ2]). By the Künneth
-formula in degree zero each differential `ℰᵢ₊₁ ⊠ 𝒢ᵢ₊₁ → ℰᵢ ⊠ 𝒢ᵢ` is the image of a unique tensor
-in `Hom(ℰᵢ₊₁, ℰᵢ) ⊗_k Hom(𝒢ᵢ₊₁, 𝒢ᵢ)`; sending `a ⊗ b` to `a ⊠ F(b)` gives morphisms
-`ℰᵢ₊₁ ⊠ F(𝒢ᵢ₊₁) → ℰᵢ ⊠ F(𝒢ᵢ)` on `X ×_k Y`, and they form a complex: this is the complex
-(0G0A) of [Stacks, Section 0G07].
+Let `k` be a field, `X` and `Y` schemes over `k` with `X` proper, `F : D_perf(𝒪_X) ⥤ D_perf(𝒪_Y)` a
+`k`-linear functor, and `… → ℰ₁ ⊠ 𝒢₁ → ℰ₀ ⊠ 𝒢₀ → 𝒪_Δ → 0` a resolution of the diagonal by external
+tensor products of finite locally free modules ([Stacks, Tag 0FZ2]). By the Künneth formula in
+degree zero each differential `ℰᵢ₊₁ ⊠ 𝒢ᵢ₊₁ → ℰᵢ ⊠ 𝒢ᵢ` is the image of a unique tensor in
+`Hom(ℰᵢ₊₁, ℰᵢ) ⊗_k Hom(𝒢ᵢ₊₁, 𝒢ᵢ)`; sending `a ⊗ b` to `a ⊠ F(b)` gives morphisms
+`ℰᵢ₊₁ ⊠ F(𝒢ᵢ₊₁) → ℰᵢ ⊠ F(𝒢ᵢ)` on `X ×_k Y`, and they form a complex, the *transformed complex*
+([Stacks, Section 0G07], the complex (0G0A)).
 
 ## Main definitions
 
@@ -31,8 +31,12 @@ in `Hom(ℰᵢ₊₁, ℰᵢ) ⊗_k Hom(𝒢ᵢ₊₁, 𝒢ᵢ)`; sending `a ⊗
 ## Main results
 
 * `AlgebraicGeometry.bijective_moduleBoxPairing_κ`: the Künneth formula in degree zero.
-* `AlgebraicGeometry.transformedDifferential_comp`: the transformed differentials compose to
-  zero.
+* `AlgebraicGeometry.transformedDifferential_comp`: the transformed differentials compose to zero.
+
+## References
+
+* [Stacks Project, Section 0G07](https://stacks.math.columbia.edu/tag/0G07)
+* [Stacks Project, Tag 0FZ2](https://stacks.math.columbia.edu/tag/0FZ2)
 -/
 
 @[expose] public noncomputable section

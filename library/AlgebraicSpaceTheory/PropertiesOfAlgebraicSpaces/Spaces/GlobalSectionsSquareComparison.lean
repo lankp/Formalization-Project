@@ -24,17 +24,19 @@ public import SchemeTheory.Divisors.NormInvertible.Recognition
 
 Let `f' ≫ g = g' ≫ f` be a commutative square of algebraic spaces with `f : X ⟶ Y`, `g : Y' ⟶ Y` and
 `f' : X' ⟶ Y'`, and let `N` be a module on `X'`. The global sections of `f_*g'_*N` and of `g_*f'_*N`
-are those of `N` (Stacks 0732), compatibly with the comparison `f_*g'_*N ⟶ g_*f'_*N`.
+are those of `N`, compatibly with the comparison `f_*g'_*N ⟶ g_*f'_*N`.
 
 ## Main results
 
 * `DCAG.Cohomology.SiteModules.globalSectionsPushforwardEquiv_eq_terminal`: for a morphism of ringed
-  topoi, the comparison of global sections of Stacks 0732 is, on compatible families, the comparison
-  `MorphismOfTopoi.pushforwardTerminalHomEquiv` for the underlying sheaves of sets.
+  topoi, the identification of the global sections of a direct image with those of the module is, on
+  compatible families, the comparison `MorphismOfTopoi.pushforwardTerminalHomEquiv` for the
+  underlying sheaves of sets.
 * `AlgebraicGeometry.Space.globalSectionsPushforwardIsoSite_hom_app_apply`: the same for the direct
   image `AlgebraicGeometry.Space.modulePushforward` of modules on algebraic spaces.
 * `AlgebraicGeometry.Space.pushforwardTerminalHomEquiv_squareComparison`: the compatibility for
-  sheaves of sets, with the comparison of Stacks 03G2, part (3).
+  sheaves of sets, with the comparison of the direct image of a composite and the composite of the
+  direct images.
 * `AlgebraicGeometry.Space.globalSectionsPushforwardIsoSite_squareComparison`: the compatibility for
   modules.
 
@@ -243,7 +245,7 @@ theorem terminalHomEquivSections_symm_globalSectionsFunctor_map {Z W : Algebraic
   rfl
 
 /-- `pushforwardTerminalHomEquiv_squareComparison` in terms of compatible families of sections, for
-a morphism `m` equal to the comparison of Stacks 03G2, part (3), around the square. -/
+a morphism `m` equal to the comparison `f_*g'_*E ≅ g_*f'_*E` of direct images around the square. -/
 theorem terminalHomEquivSections_squareComparison (comm : g' ≫ f = f' ≫ g)
     (E : Sheaf (SmallEtale.topology B S hS X'.1) (Type u))
     (x : ⊤_ (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) ⟶
@@ -265,7 +267,8 @@ theorem terminalHomEquivSections_squareComparison (comm : g' ≫ f = f' ≫ g)
   exact congrArg (terminalHomEquivSections E)
     (pushforwardTerminalHomEquiv_squareComparison f g f' g' comm E x)
 
-/-- Stacks 0732 for two composable direct images of modules, on underlying sheaves of sets. -/
+/-- The global sections of `j_*k_*N` are those of `N`, compatibly with the identification for the
+underlying sheaves of sets. -/
 private theorem globalSectionsPushforwardIsoSite_hom_app_comp_apply
     {Z W V : AlgebraicSpaces B S hS} (k : Z ⟶ W) (j : W ⟶ V) (N : Modules.{u, u} B S hS Z.1 Z.2)
     (t : ((modulePushforward B S hS j).obj ((modulePushforward B S hS k).obj N)).sections) :

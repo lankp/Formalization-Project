@@ -16,7 +16,9 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Tens
 For a square of rings `R → A`, `R → R'`, `A → A'`, `R' → A'` and an `R`-algebra `R₀` over `R'`,
 write `B₀ = A ⊗_R R₀`. The model complex of a complex `M` of `A`-modules and a resolution `F ⟶ R'`
 over `R₀` is `(B₀ ⊗_A M) ⊗_{B₀} (B₀ ⊗_{R₀} F)`. It maps to `A' ⊗_A M` through the termwise maps
-`(B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} R') ⟶ A' ⊗_A X`, and computes the map of [Stacks, Tag 0DJ7].
+`(B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} R') ⟶ A' ⊗_A X`, and computes the base change map
+`H^n(M ⊗^L_R R') ⊗_{A ⊗_R R'} A' ⟶ H^n(A' ⊗_A M)` ([Stacks, Tag 0DJ7]) at the canonical map
+`M ⊗^L_A A' ⟶ A' ⊗_A M`.
 
 ## Main definitions
 

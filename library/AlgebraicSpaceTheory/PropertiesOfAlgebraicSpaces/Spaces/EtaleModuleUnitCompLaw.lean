@@ -125,7 +125,8 @@ theorem pullbackAdjPushforwardModules_unit_app (f : D ⟶ A)
   rfl
 
 /-- On the underlying sheaves of sets, the unit of the extension of scalars followed by the
-isomorphism of Stacks 03LW is the comparison of Stacks 03LQ. -/
+isomorphism `f^*M ≅ M|_D` is the isomorphism `f⁻¹M ≅ M|_D` of the inverse image with étale
+restriction. -/
 theorem moduleSheafFunctor_map_extendScalarsFSharpAdjunction_unit_app_comp (f : D ⟶ A)
     (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS A.1 A.2) :
     (Sheaf.moduleSheafFunctor (inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
@@ -141,8 +142,8 @@ theorem moduleSheafFunctor_map_extendScalarsFSharpAdjunction_unit_app_comp (f : 
   Sheaf.hom_ext_sections fun U m ↦
     modulePullbackIsoEtaleModulePullback_unit_app B S hS f hf M U m
 
-/-- The direct image of Stacks 03D3 on underlying sheaves of sets is the direct image of the small
-étale topoi. -/
+/-- The direct image of modules over `f⁻¹𝒪_A` to modules over `𝒪_A`, on underlying sheaves of sets,
+is the direct image of the small étale topoi. -/
 theorem moduleSheafFunctor_map_directImageModules_map' (f : D ⟶ A)
     {N N' : SheafOfModules.{u} (inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
       (smallEtaleRingedToposHom B S hS f).toToposHom (structureRingSheaf B S hS A))}
@@ -157,7 +158,8 @@ theorem moduleSheafFunctor_map_directImageModules_map' (f : D ⟶ A)
   moduleSheafFunctor_map_directImageModules_map
     (smallEtaleRingedToposHom B S hS f).toToposHom (structureRingSheaf B S hS A) ψ
 
-/-- The unit of Stacks 03D3 on underlying sheaves of sets is the unit of the small étale topoi. -/
+/-- The unit `M ⟶ f_*f⁻¹M` of the inverse and direct image of modules, on underlying sheaves of
+sets, is the unit of the small étale topoi. -/
 theorem moduleSheafFunctor_map_inverseImageAdj_unit_app (f : D ⟶ A)
     (M : Modules.{u, u} B S hS A.1 A.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS A)).map
@@ -170,9 +172,9 @@ theorem moduleSheafFunctor_map_inverseImageAdj_unit_app (f : D ⟶ A)
 
 /-! ### The unit on sections -/
 
-/-- The value of the unit of étale restriction on a section: the unit of Stacks 03D3, then the
-direct image of the unit of the extension of scalars, then the direct image of the isomorphism of
-Stacks 03LW. -/
+/-- The value of the unit of étale restriction on a section: the unit `M ⟶ f_*f⁻¹M`, then the direct
+image of the unit of the extension of scalars, then the direct image of the isomorphism
+`f^*M ≅ M|_D`. -/
 theorem etaleModulePullbackAdjunction_unit_val_app_decomp (f : D ⟶ A) (hf : IsEtale B S hS f.hom)
     (M : Modules.{u, u} B S hS A.1 A.2) (W : (SmallEtale B S hS A.1)ᵒᵖ) (s : M.val.obj W) :
     ((etaleModulePullbackAdjunction B S hS f hf).unit.app M).val.app W s =
@@ -194,7 +196,7 @@ theorem etaleModulePullbackAdjunction_unit_val_app_decomp (f : D ⟶ A) (hf : Is
           ((modulesHom_val_app_congr (pullbackAdjPushforwardModules_unit_app B S hS f M) W s).trans
             (SheafOfModules.comp_val_app_apply _ _ W s)))))
 
-/-- The value on a section of the direct image of Stacks 03D3 of a morphism of modules, in terms of
+/-- The value on a section of the direct image of a morphism of modules over `f⁻¹𝒪_A`, in terms of
 the underlying sheaves of sets. -/
 theorem smallEtaleDirectImage_map_moduleSheafFunctor_hom_app (f : D ⟶ A)
     {N N' : SheafOfModules.{u} (inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
@@ -225,7 +227,7 @@ theorem smallEtaleDirectImage_map_moduleSheafFunctor_modulePushforward_hom_app (
     (moduleSheafFunctor_map_hom_app _ W y)
 
 /-- The unit of étale restriction of sheaves of sets is the unit of the small étale topoi followed
-by the direct image of the comparison of Stacks 03LQ. -/
+by the direct image of the isomorphism of the inverse image with étale restriction. -/
 theorem smallEtaleSetRestrictionAdjunction_unit_app_eq_smallToposMorphismTypeU (f : D ⟶ A)
     (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS A.1 A.2) :
     (smallEtaleSetRestrictionAdjunction B S hS f hf).unit.app
@@ -237,7 +239,8 @@ theorem smallEtaleSetRestrictionAdjunction_unit_app_eq_smallToposMorphismTypeU (
   (Adjunction.unit_leftAdjointUniq_hom_app (smallToposMorphismTypeU B S hS f).adj
     (smallEtaleSetRestrictionAdjunction B S hS f hf) (moduleSetSheaf B S hS A M)).symm
 
-/-- The unit of Stacks 03D3 and that of the small étale topoi have the same value on a section. -/
+/-- The unit `M ⟶ f_*f⁻¹M` of modules and that of the small étale topoi have the same value on a
+section. -/
 theorem inverseImageAdj_unit_val_app (f : D ⟶ A)
     (M : Modules.{u, u} B S hS A.1 A.2) (W : (SmallEtale B S hS A.1)ᵒᵖ) (s : M.val.obj W) :
     ((smallToposMorphismTypeU B S hS f).adj.unit.app
@@ -248,15 +251,15 @@ theorem inverseImageAdj_unit_val_app (f : D ⟶ A)
       W s).trans
     (moduleSheafFunctor_map_hom_app _ W s)
 
-/-! ### The direct image of the comparison of Stacks 03LQ, on a section -/
+/-! ### The direct image of the comparison of inverse image and étale restriction, on a section -/
 
 section SetStep
 
 variable (f : D ⟶ A) (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS A.1 A.2)
   (W : (SmallEtale B S hS A.1)ᵒᵖ)
 
-/-- The value on a section of the direct image of the comparison of Stacks 03LQ: the direct image of
-the unit of the extension of scalars followed by that of the isomorphism of Stacks 03LW. -/
+/-- The value on a section of the direct image of the isomorphism `f⁻¹M ≅ M|_D`: the direct image of
+the unit of the extension of scalars followed by that of the isomorphism `f^*M ≅ M|_D`. -/
 theorem smallEtaleDirectImage_map_inverseImageIso_hom_app
     (z : ((smallEtaleDirectImage B S hS f).obj
       ((Sheaf.moduleSheafFunctor (inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}

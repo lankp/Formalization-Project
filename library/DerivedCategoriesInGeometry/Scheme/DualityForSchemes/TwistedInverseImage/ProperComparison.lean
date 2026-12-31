@@ -24,7 +24,8 @@ U --u---> X
 ```
 
 is cartesian.  Let `a_g` be the right adjoint of `Rg_*` on `D_QCoh` ([Stacks, Tag 0A9E]).  If the
-map of [Stacks, Tag 0A9L] for this square is invertible at `K`, then `a_g(K)|_U ≅ K|_U`.
+restriction map `u'^*a_g(K) ⟶ a_{𝟙}(u^*K)` ([Stacks, Tag 0A9L]) is invertible, then
+`a_g(K)|_U ≅ K|_U`.
 
 ## Main definitions
 
@@ -55,7 +56,7 @@ variable {U Z X Y : Scheme.{u}} (g : Z ⟶ X) (u : U ⟶ X) (u' : U ⟶ Z)
   [CompactSpace U] [QuasiSeparatedSpace U] [CompactSpace Z] [QuasiSeparatedSpace Z]
   [CompactSpace X] [QuasiSeparatedSpace X]
 
-/-- The map `u'^* ∘ a_g ⟶ a_{𝟙} ∘ u^*` of [Stacks, Tag 0A9L] if `g` is an isomorphism over `U`. -/
+/-- The map `u'^* ∘ a_g ⟶ a_{𝟙} ∘ u^*` ([Stacks, Tag 0A9L]) if `g` is an isomorphism over `U`. -/
 abbrev twistedInverseImageRestrictionMapOfIsPullback :=
   OpenImmersion.twistedInverseImageRestrictionMap u' (𝟙 U) g u
     (isQuasicoherent_homology_derivedPushforward_of_qcqs u')
@@ -65,8 +66,8 @@ abbrev twistedInverseImageRestrictionMapOfIsPullback :=
     (OpenImmersion.isQuasicoherent_homology_derivedRestrict u)
     (OpenImmersion.isQuasicoherent_homology_derivedRestrict u') sq
 
-/-- **The isomorphism `a_g(K)|_U ≅ K|_U`** if `g` is an isomorphism over `U` and the map of [Stacks,
-Tag 0A9L] is invertible at `K`. -/
+/-- **The isomorphism `a_g(K)|_U ≅ K|_U`** if `g` is an isomorphism over `U` and the map
+`u'^* ∘ a_g ⟶ a_{𝟙} ∘ u^*` is invertible at `K`. -/
 def twistedInverseImageRestrictIsoOfIsPullback (K : quasiCoherentDerivedCategory X)
     [IsIso ((twistedInverseImageRestrictionMapOfIsPullback g u u' sq).app K)] :
     (OpenImmersion.restrictedDerivedRestrict u').obj
@@ -78,7 +79,7 @@ def twistedInverseImageRestrictIsoOfIsPullback (K : quasiCoherentDerivedCategory
 variable (h : X ⟶ Y) [CompactSpace Y] [QuasiSeparatedSpace Y]
 
 /-- **The isomorphism `a_{g ≫ h}(K)|_U ≅ a_h(K)|_U`** if `g` is an isomorphism over `U` and the map
-of [Stacks, Tag 0A9L] for `g` is invertible at `a_h(K)`. -/
+`u'^* ∘ a_g ⟶ a_{𝟙} ∘ u^*` is invertible at `a_h(K)`. -/
 def twistedInverseImageCompRestrictIsoOfIsPullback (K : quasiCoherentDerivedCategory Y)
     [IsIso ((twistedInverseImageRestrictionMapOfIsPullback g u u' sq).app
       ((twistedInverseImage h (isQuasicoherent_homology_derivedPushforward_of_qcqs h)).obj K))] :

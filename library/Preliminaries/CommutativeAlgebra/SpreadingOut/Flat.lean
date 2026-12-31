@@ -59,7 +59,11 @@ public import Preliminaries.CommutativeAlgebra.Flat.LocalCriterionVariant.BaseCh
 /-!
 # Flatness at a finite stage
 
-Let `(A_λ → B_λ, N_λ)` be a directed system as in Stacks 00QX with colimit `(R → S, M)`.
+Let `(A_λ → B_λ, N_λ)` be a directed system of local homomorphisms of Noetherian local rings and
+finite `B_λ`-modules, with colimit `(R → S, M)`, such that `B_μ` is a localization of
+`B_λ ⊗_{A_λ} A_μ` at a prime and `N_μ = N_λ ⊗_{B_λ} B_μ` for `λ ≤ μ`. This is an *approximating
+system* in the docstrings below;
+`RingHom.EssentiallyOfFinitePresentation.exists_isColimit_essFiniteType_module` constructs one.
 
 ## Main results
 
@@ -290,8 +294,8 @@ private theorem of_sum_tmul_eq_zero {R R' S S' M M' : Type*} [CommRing R] [CommR
   exact of_flat_quotient_of_tor_one_map_eq_zero_of_mem (RingHom.ext fun x ↦ by simp [hmap]) T I J hJ
     hJtop f hf hflat hflatJ (key _ fun _ _ ↦ rfl)
 
-/-- The case of `Module.Flat.of_sum_tmul_eq_zero` for a map `h : i ⟶ j` of a directed system
-`(A i → B i, N i)` as in Stacks 00QX and the ideals `I_i` and `I_j`. -/
+/-- The case of `Module.Flat.of_sum_tmul_eq_zero` for a map `h : i ⟶ j` of an approximating system
+`(A i → B i, N i)` and the ideals `I_i` and `I_j`. -/
 private theorem of_sum_tmul_eq_zero_of_hom {R : Type u} [CommRing R] {Λ : Type u} [Preorder Λ]
     {A B : Λ ⥤ CommRingCat.{u}} {φ : A ⟶ B} {N : Λ ⥤ AddCommGrpCat.{u}}
     {ρ : A ⟶ (Functor.const Λ).obj (CommRingCat.of R)} (mod : ∀ i, Module (B.obj i) (N.obj i))
@@ -348,11 +352,11 @@ private theorem of_sum_tmul_eq_zero_of_hom {R : Type u} [CommRing R] {Λ : Type 
   exact of_sum_tmul_eq_zero (fun _ ↦ rfl) T (fun x hx ↦ map_mem_comap I h hx)
     (Ideal.comap_ne_top _ hI) ⟨(N.map h).hom.toAddHom, hsmul h⟩ hNbc hQi hQj a ha w hw hz
 
-/-- Let `(A i → B i, N i)` be a directed system as in Stacks 00QX with colimit `(R → S, M)`, let
-`I ≠ R` be an ideal of `R` and `I_k` its inverse image in `A k`. Suppose that every relation
-`∑ₖ pₖ xₖ = 0` with `pₖ ∈ I` and `xₖ ∈ M` implies `∑ₖ pₖ ⊗ xₖ = 0` in `I ⊗_R M`, and that
-`N k / I_k N k` is flat over `A k / I_k` for cofinally many `k`. Then for every `i` there is `j ≥ i`
-such that `N j` is flat over `A j`. -/
+/-- Let `(A i → B i, N i)` be an approximating system with colimit `(R → S, M)`, let `I ≠ R` be an
+ideal of `R` and `I_k` its inverse image in `A k`. Suppose that every relation `∑ₖ pₖ xₖ = 0` with
+`pₖ ∈ I` and `xₖ ∈ M` implies `∑ₖ pₖ ⊗ xₖ = 0` in `I ⊗_R M`, and that `N k / I_k N k` is flat over
+`A k / I_k` for cofinally many `k`. Then for every `i` there is `j ≥ i` such that `N j` is flat over
+`A j`. -/
 theorem exists_ge_flat_of_isColimit_of_rTensor_subtype_injective
     {R S M : Type u} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]

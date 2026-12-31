@@ -11,9 +11,9 @@ public import TriangulatedCategories.Defs
 /-!
 # The Fourier–Mukai loci of an integral transform, and Fourier–Mukai partners
 
-The loci of the results of [GL26] stated in `preprints/`: the points of the base at which the
-integral transform of a kernel on `Y₁ ×_{S'} Y₂` is fully faithful, or an equivalence; and the
-Fourier–Mukai partners.  It holds definitions only; their API is in `FourierMukai/Openness/` and in
+The loci of [GL26, Section 12]: the points of the base at which the integral transform of a kernel
+on `Y₁ ×_{S'} Y₂` is fully faithful, or an equivalence; and the Fourier–Mukai partners.  It holds
+definitions only; their API is in
 `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/Notions.lean`, which
 imports this file.
 
@@ -48,7 +48,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `K ∈ D(Y₁ ×_{S'} Y₂)`: the points `p ∈ |S'|` at which `Φ_K` is fully faithful, i.e. for which
 `Φ_{L(t')^*K}` is fully faithful on `D_qc` for *some* representative `t : Spec k ⟶ S'` of `p`.
 GL26 defines the locus for `f₁`, `f₂` proper and `K ∈ D_qc` (`fmLocusOfIsProper`); the set
-makes sense without these hypotheses, and every result about it assumes them.
+makes sense without these hypotheses.
 
 The source statement is quoted at `fmLocusOfIsProper`. -/
 @[paper GL26 "def:fm_locus" "(fm) for any morphisms f_i and any K"]

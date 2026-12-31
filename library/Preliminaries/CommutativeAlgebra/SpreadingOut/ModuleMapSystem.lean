@@ -26,7 +26,8 @@ Let `S` be the colimit of a directed system of rings `B_λ`.
   if they are injective at cofinally many stages.
 * `RingHom.EssentiallyOfFinitePresentation.exists_isColimit_essFiniteType_module_map`: for a local
   homomorphism `R → S` of local rings, essentially of finite presentation, a map of finitely
-  presented `S`-modules is the colimit of maps of finite modules over a system as in Stacks 00QX.
+  presented `S`-modules is the colimit of maps of finite modules over a directed system of local
+  homomorphisms `A_λ → B_λ` of local rings essentially of finite type over `ℤ`.
 -/
 
 @[expose] public section
@@ -239,8 +240,9 @@ end SpreadingOut
 
 open CategoryTheory Limits DCAG.SpreadingOut.LocalModuleSystem SpreadingOut in
 /-- Let `R → S` be a local homomorphism of local rings, essentially of finite presentation, and
-`u : M → N` a map of finitely presented `S`-modules. There are a directed system `A_λ → B_λ` with
-colimit `R → S` as in Stacks 00QX and maps `u_λ : M_λ → N_λ` of finite `B_λ`-modules with colimit
+`u : M → N` a map of finitely presented `S`-modules. There are a directed system of local
+homomorphisms `A_λ → B_λ` of local rings essentially of finite type over `ℤ` with colimit `R → S`
+([Stacks, Tag 00QX]) and maps `u_λ : M_λ → N_λ` of finite `B_λ`-modules with colimit
 `u`, where `M_μ = M_λ ⊗_{B_λ} B_μ` and `N_μ = N_λ ⊗_{B_λ} B_μ`. -/
 theorem RingHom.EssentiallyOfFinitePresentation.exists_isColimit_essFiniteType_module_map
     {R S M N : Type u} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]

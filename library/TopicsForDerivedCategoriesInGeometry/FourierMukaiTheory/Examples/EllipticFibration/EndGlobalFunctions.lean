@@ -128,7 +128,7 @@ theorem surjective_terminalChartPullback_schemeSpaceMap {U₀ W : BigFppfOver B 
 
 /-- **The structure map of the small étale ringed topoi is onto at a chart where `structureMapApp`
 is**: `f^♯ : 𝒪_Y(V) ⟶ (f_*𝒪_X)(V)` is AxiomMath's `structureMapApp f V` followed by the
-Kan-extension comparison, a bijection (as in AxiomMath's `bijective_structureMapApp`). -/
+Kan-extension comparison, a bijection. -/
 theorem surjective_fSharp_app {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (V : SmallEtale B S hS Y.1) (hs : Function.Surjective (structureMapApp B S hS f V)) :
     Function.Surjective ((smallEtaleRingedToposHom B S hS f).fSharp.hom.app (op V)).hom := by

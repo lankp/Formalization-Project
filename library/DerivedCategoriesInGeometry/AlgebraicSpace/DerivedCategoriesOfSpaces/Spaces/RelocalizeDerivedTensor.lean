@@ -125,8 +125,10 @@ def relocalizeDerivedPullbackIso :
     (relocalizePullbackModulesIso B hT hS g X hX)
 
 open DCAG.Cohomology.DerivedPullbackOfToposHom in
-/-- **Relocalization and the derived tensor product**: `ρ(K ⊗^L L) ≅ ρ K ⊗^L ρ L`, naturally in
-`(K, L)`, by [Stacks, Tag 07A4] for `relocalizeRingedToposHom`. -/
+/-- **Relocalization and the derived tensor product**: `ρ(K ⊗^L L) ≅ ρ K ⊗^L ρ L`, naturally in `(K,
+L)`.  The functor `ρ` is the derived pullback along the morphism of ringed topoi
+`relocalizeRingedToposHom`, and derived pullbacks commute with derived tensor products ([Stacks, Tag
+07A4]). -/
 def relocalizeDerivedTensorIso :
     Functor.uncurry.obj (smallEtaleDerivedTensor B T hT ⟨X, hX⟩) ⋙
         relocalizeDerivedFunctor B hT hS g X hX ≅

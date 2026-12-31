@@ -119,7 +119,8 @@ theorem isFiniteLocallyFreeOfRank_exteriorPower {X : Scheme.{u}} (F : X.Modules)
 
 /-- **The determinant line bundle.** The top exterior power `⋀^r F` of a sheaf of modules on a
 scheme that is finite locally free of rank `r` is invertible: its rank is `binom(r, r) = 1`, and a
-sheaf of modules of rank one on a ringed space is invertible by clause 1 of Tag 0B8M. -/
+sheaf of modules of rank one on a ringed space is invertible
+(`DCAG.InvertibleRankOneIff.isInvertible_of_isFiniteLocallyFreeOfRank_one`, [Stacks, Tag 0B8M]). -/
 @[ega "0 5.5.4" "Case p=n", sga "6 X 5.1" "special case", sga "6 X 6.2" "special case"]
 theorem isInvertible_exteriorPower_self {X : Scheme.{u}} (F : X.Modules) (r : ℕ)
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} F r] :

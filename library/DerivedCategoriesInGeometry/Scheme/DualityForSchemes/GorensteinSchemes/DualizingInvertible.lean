@@ -113,7 +113,8 @@ section Scheme
 variable {X : Scheme.{u}}
 
 /-- The complex on `Spec Γ(X, U)` associated to a dualizing complex over `Γ(X, U)` is invertible for
-the monoidal structure of [Stacks, Tag 0FPT], for an affine open `U` of a Gorenstein scheme `X`. -/
+the derived tensor product on `D(𝒪_{Spec Γ(X, U)})`, for an affine open `U` of a Gorenstein scheme
+`X`. -/
 private theorem isInvertible_derivedTilde_sections [AlgebraicGeometry.IsGorenstein X]
     (U : X.Opens) (hU : IsAffineOpen U) [IsNoetherianRing Γ(X, U)]
     {ω : DerivedCategory (ModuleCat.{u} Γ(X, U))} (hω : Dualizing.IsDualizingComplex ω) :

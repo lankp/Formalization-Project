@@ -97,8 +97,8 @@ theorem modulePushforwardSquareComparison_app (comm : i ≫ f = f' ≫ g)
 variable (K : Modules.{u, u} B S hS X.1 X.2)
 
 /-- The direct image along `f` of the unit `K ⟶ i_*i^*K`, followed by the comparison of the two
-composite direct images around the square, factors through `(i ≫ f)_*(i^*K)` and the comparisons of
-Stacks 03LU. -/
+composite direct images around the square, factors through `(i ≫ f)_*(i^*K)` and the comparisons
+`g_* h_* ≅ (g ∘ h)_*` of direct images. -/
 theorem modulePushforward_map_unit_comp_compIso_hom_comp_compIso_inv
     (comm : i ≫ f = f' ≫ g) :
     ((modulePushforward B S hS f).map ((modulePullbackAdjunction B S hS i).unit.app K) ≫
@@ -129,7 +129,7 @@ variable (hf : yoneda.relativelyRepresentable f.hom)
 
 /-- The chart component along `g` at `d` followed by the chart component along `f'` at the
 base-changed chart of `d.U` is the chart component along `f' ≫ g` at the composite chart diagram, up
-to the comparison of Stacks 03LU. -/
+to the comparison `g_*f'_* ≅ (f' ≫ g)_*`. -/
 theorem counitApp_smallBaseChangeDiagram_comp (N : Modules.{u, u} B S hS X'.1 X'.2)
     (σ : ((modulePushforward B S hS (f' ≫ g)).obj N).val.obj (op d.V)) :
     modulePushforwardCounitApp B S hS f' N (smallBaseChangeDiagram f' hf' d.U)
@@ -145,7 +145,7 @@ theorem counitApp_smallBaseChangeDiagram_comp (N : Modules.{u, u} B S hS X'.1 X'
 
 /-- The chart component along `i ≫ f` at the composite of the diagram of the chart square and the
 base-changed chart of `d.V` is the chart component along `f` at the latter followed by the chart
-component along `i` at the former, up to the comparison of Stacks 03LU. -/
+component along `i` at the former, up to the comparison `f_*i_* ≅ (i ≫ f)_*`. -/
 theorem counitApp_chartDiagramOfSquare_comp (comm : i ≫ f = f' ≫ g)
     (ζ : ((modulePushforward B S hS (i ≫ f)).obj
       ((modulePullback B S hS i).obj K)).val.obj (op d.V)) :

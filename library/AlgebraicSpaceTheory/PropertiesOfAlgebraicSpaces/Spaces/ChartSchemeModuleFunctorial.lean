@@ -138,8 +138,8 @@ noncomputable abbrev chartSchemeEtaleModuleFunctor (A : SmallEtale B S hS X.1) :
 
 /-! ### Naturality -/
 
-/-- The counit of the equivalence of Tag 03DX (2) at the restriction of a quasi-coherent
-$𝒪_X$-module is natural in the module. -/
+/-- The counit of the equivalence between the quasi-coherent modules on a scheme and on its small
+étale site, at the restriction of a quasi-coherent $𝒪_X$-module, is natural in the module. -/
 theorem counit_naturality_chartSchemeEtaleQcohFunctor (A : SmallEtale B S hS X.1)
     {M N : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (φ : M ⟶ N) :

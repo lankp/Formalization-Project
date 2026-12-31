@@ -13,9 +13,8 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionUnc
 # The derived unit of `Lf^* ⊣ Rf_*`, computed on a K-flat complex
 
 For a morphism of ringed spaces `f : X ⟶ Y`, this file computes the unit of the derived adjunction
-`Lf^* ⊣ Rf_*` of Tag 079W at an object `Qh.obj M` of the derived category, provided the
-comparison `Lf^* (Qh M) ⟶ Qh (f^* M)` is invertible at `M`; this is the case when `M` is K-flat,
-by Stacks 06YJ.
+`Lf^* ⊣ Rf_*` at an object `Qh.obj M` of the derived category, provided the comparison
+`Lf^* (Qh M) ⟶ Qh (f^* M)` is invertible at `M`. This is the case when `M` is K-flat.
 
 ## Main results
 

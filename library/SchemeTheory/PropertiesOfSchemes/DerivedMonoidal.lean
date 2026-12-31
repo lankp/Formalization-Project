@@ -18,8 +18,8 @@ public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorBoundedAbove
 /-!
 # The symmetric monoidal derived category of a scheme
 
-The structures of [Stacks, Tag 0FPT] on the derived category of a ringed site, for the site of opens
-of a scheme.
+The derived tensor product makes the derived category of a ringed site a symmetric monoidal category
+([Stacks, Tag 0FPT]).  This file has it for the site of opens of a scheme.
 
 ## Main definitions
 

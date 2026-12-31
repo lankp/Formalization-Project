@@ -13,15 +13,16 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackLocality
 
 /-!
-# The map of Stacks 08I3 on algebraic spaces is compatible with composition
+# The pullback map of the derived internal Hom is compatible with composition
 
-For morphisms `f : X ⟶ Y` and `g : Y ⟶ Z` of algebraic spaces and `K, L ∈ D(𝒪_Z)`, the map of
-Stacks 08I3 for `f ≫ g`,
+For morphisms `f : X ⟶ Y` and `g : Y ⟶ Z` of algebraic spaces and `K, L ∈ D(𝒪_Z)`, write `c^g` for
+the canonical map `Lg^*R𝓗om(K, L) ⟶ R𝓗om(Lg^*K, Lg^*L)` ([Stacks, Tag 08I3]), and `c^f` for that of
+`f` at `(Lg^*K, Lg^*L)`. The map for `f ≫ g`,
 
 `c^{f ≫ g} : L(f ≫ g)^*R𝓗om(K, L) ⟶ R𝓗om(L(f ≫ g)^*K, L(f ≫ g)^*L)`,
 
-is, through the compositor `ι : Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Stacks 0D6D, the composite
-`Lf^*(c^g) ≫ c^f` of `Lf^*` of the map for `g` with the map for `f` at `(Lg^*K, Lg^*L)`.
+is, through the isomorphism `ι : Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` ([Stacks, Tag 0D6D]), the composite
+`Lf^*(c^g) ≫ c^f`.
 
 ## Main results
 
@@ -51,10 +52,9 @@ attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y Z : AlgebraicSpaces B S hS}
 
-/-- **The map of Stacks 08I3 on algebraic spaces is compatible with composition.** For
-`f : X ⟶ Y` and `g : Y ⟶ Z`, the map for `f ≫ g` at `(K, L)` is, through the compositor
-`ι : Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*`, `Lf^*` of the map for `g` followed by the map for `f` at
-`(Lg^*K, Lg^*L)`. -/
+/-- **The pullback map of the derived internal Hom is compatible with composition.** For `f : X ⟶ Y`
+and `g : Y ⟶ Z`, the map for `f ≫ g` at `(K, L)` is, through the isomorphism `ι : Lg^* ⋙ Lf^* ≅ L(f
+≫ g)^*`, `Lf^*` of the map for `g` followed by the map for `f` at `(Lg^*K, Lg^*L)`. -/
 theorem smallEtaleDerivedPullbackSheafHomMap_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (K L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))) :
     smallEtaleDerivedPullbackSheafHomMap (f ≫ g) K L =
@@ -99,7 +99,9 @@ theorem smallEtaleDerivedPullbackSheafHomMap_comp (f : X ⟶ Y) (g : Y ⟶ Z)
   simp only [Category.assoc] at hcongr
   exact hcongr
 
-/-- **The map of Stacks 08I3 for a composite is invertible exactly when `Lf^*(c^g) ≫ c^f` is.** -/
+/-- **The pullback map of the derived internal Hom for a composite `f ≫ g` is invertible exactly
+when `Lf^*(c^g) ≫ c^f` is**, for `c^g : Lg^*R𝓗om(K, L) ⟶ R𝓗om(Lg^*K, Lg^*L)` and `c^f` the map for
+`f` at `(Lg^*K, Lg^*L)`. -/
 theorem isIso_smallEtaleDerivedPullbackSheafHomMap_comp_iff (f : X ⟶ Y) (g : Y ⟶ Z)
     (K L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))) :
     IsIso (smallEtaleDerivedPullbackSheafHomMap (f ≫ g) K L) ↔

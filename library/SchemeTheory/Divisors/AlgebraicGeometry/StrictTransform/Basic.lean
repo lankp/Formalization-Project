@@ -18,7 +18,8 @@ on `S'`. Write `pr_X` and `pr_{S'}` for the two projections of the base change `
 strict transform of a sheaf of `𝒪_X`-modules `F` is the quotient of `pr_X^* F` by the submodule of
 sections supported on `pr_{S'}^{-1}(Supp E)`, and the strict transform of `X` itself is the closed
 subscheme of `X ×_S S'` cut out by the ideal of sections of the structure sheaf supported there. In
-[Stacks, Tag 080D] `b` is the blowup of `S` in a closed subscheme and `E` its exceptional ideal.
+the classical case ([Stacks, Tag 080D]) `b` is the blowup of `S` in a closed subscheme and `E` its
+exceptional ideal.
 
 ## Main definitions
 

@@ -94,8 +94,9 @@ noncomputable def finiteAdicCompletion
       exact Module.Finite.equiv
         (adicCompletionTensorEquiv R I M.obj))
 
-/-- The canonical identification of finite adic completion with extension of scalars, as in
-Stacks 00MA. Its inverse is `AdicCompletion.ofTensorProduct`, with bijectivity supplied by
+/-- Over a Noetherian ring the `I`-adic completion of finite modules is naturally isomorphic to the
+extension of scalars to the completion of the ring ([Stacks, Tag 00MA]). The inverse is
+`AdicCompletion.ofTensorProduct`, which is bijective by
 `AdicCompletion.ofTensorProductEquivOfFiniteNoetherian`. -/
 @[ega "0 7.3.3", ega "0 7.7.8" "special case"]
 noncomputable def finiteAdicCompletionIsoExtensionOfScalars

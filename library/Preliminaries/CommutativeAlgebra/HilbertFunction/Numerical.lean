@@ -644,7 +644,7 @@ private lemma coe_phi_eq_lenIncr (hI : I.radical = IsLocalRing.maximalIdeal R) {
 
 /-- The cyclic step for an ideal presented by a generating family: the length increment is the
 Hilbert function of the homogeneous ideal `relIdealRes x ν N'` of `k[X_1, …, X_s]`, hence a
-numerical polynomial by Tag 00K3. -/
+numerical polynomial by `isNumericalPolynomial_hilbertFunction`. -/
 private lemma isNumericalPoly_lenIncr_cyclic_span {s : ℕ} (x : Fin s → R)
     (hx : (Ideal.span (Set.range x)).radical = IsLocalRing.maximalIdeal R) (ν : M)
     (N' : Submodule R M) (hmν : IsLocalRing.maximalIdeal R • Submodule.span R {ν} ≤ N') :
@@ -743,7 +743,8 @@ private theorem isNumericalPoly_hilbertFn (hI : I.radical = IsLocalRing.maximalI
   exact (isNumericalPoly_lenIncr hI t ⊤ (IsLocalRing.maximalIdeal R ^ t • ⊤) le_top le_rfl).congr
     (.of_forall fun d ↦ coe_phi_eq_lenIncr hI ht d)
 
-/-- Stacks 00K8 for `χ_{I,M}`, from the statement for `φ_{I,M}` and Tag 00JZ. -/
+/-- The function `χ_{I,M}(n) = length_R(M/I^{n+1}M)` is a numerical polynomial ([Stacks, Tag 00K8]),
+since its differences `φ_{I,M}(n) = length_R(IⁿM/I^{n+1}M)` form a numerical polynomial. -/
 private theorem isNumericalPoly_charFn (hI : I.radical = IsLocalRing.maximalIdeal R) :
     IsNumericalPolynomial fun n ↦ ((charFn R I M n).toNat : ℤ) := by
   refine isNumericalPolynomial_of_difference _ ((isNumericalPoly_hilbertFn hI (M := M)).congr

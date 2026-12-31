@@ -33,8 +33,8 @@ transformation in the second variable, and `L p^*𝒪_W ≅ 𝒪_V`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.dprojectionFormulaRight`: the map
-  `(R p_* E) ⊗^𝐋 - ⟶ L p^* ⋙ (E ⊗^𝐋 -) ⋙ R p_*` of [Stacks, Tag 0B53].
+* `AlgebraicGeometry.dprojectionFormulaRight`: the map `(R p_* E) ⊗^𝐋 - ⟶ L p^* ⋙ (E ⊗^𝐋 -) ⋙ R p_*`
+  of the projection formula ([Stacks, Tag 0B53]).
 * `AlgebraicGeometry.dtenRSwapIso`: `- ⊗^𝐋 A ≅ A ⊗^𝐋 -`.
 * `AlgebraicGeometry.dpullStructureSheafIso`: `L p^*(𝒪_W[0]) ≅ 𝒪_V[0]`.
 

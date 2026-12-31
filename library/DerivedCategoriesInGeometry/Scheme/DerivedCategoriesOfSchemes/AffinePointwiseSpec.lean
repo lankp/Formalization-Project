@@ -18,9 +18,10 @@ public import Preliminaries.CommutativeAlgebra.Category.Ring.PushoutTensorCompar
 # The base change composition for a map of complexes
 
 Let `R → A → A'`, `R → R' → A'` be a pushout square of rings, `M` a K-flat complex of `A`-modules,
-`N` a complex of `A'`-modules and `ψ₀ : A' ⊗_A M ⟶ N`. If the maps of [Stacks, Tag 0DJ7] of the
-square of spectra at `ψ₀` are invertible, then the composition `Lg^*Rf_*M~ ⟶ Rf'_*L(g')^*M~ ⟶
-Rf'_*N~` is an isomorphism.
+`N` a complex of `A'`-modules and `ψ₀ : A' ⊗_A M ⟶ N`. If the maps on the cohomology of stalks that
+`ψ₀` induces for the square of spectra (`AlgebraicGeometry.baseChangeCohomologyMap`, [Stacks, Tag
+0DJ7]) are invertible, then the composition `Lg^*Rf_*M~ ⟶ Rf'_*L(g')^*M~ ⟶ Rf'_*N~` is an
+isomorphism.
 
 ## Main results
 
@@ -272,9 +273,9 @@ private theorem bijective_localizedModule_map_of_isIsoBaseChange
 
 end RingMaps
 
-/-- If the map of [Stacks, Tag 0DJ7] of the square of spectra at `ψ₀ : A' ⊗_A M ⟶ N` is invertible
-at `x'` in degree `n`, then the cohomology of the model map in degree `n` becomes bijective after
-localization at `x'`. -/
+/-- If the map `AlgebraicGeometry.baseChangeCohomologyMap` of the square of spectra at
+`ψ₀ : A' ⊗_A M ⟶ N` is invertible at `x'` in degree `n`, then the cohomology of the model map in
+degree `n` becomes bijective after localization at `x'`. -/
 private theorem bijective_localizedModule_map_of_isIso (h : IsPushout a b c d)
     (M : CochainComplex (ModuleCat.{u} A) ℤ) (N : CochainComplex (ModuleCat.{u} A') ℤ)
     (ψ₀ : ((ModuleCat.extendScalars c.hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj M ⟶ N)
@@ -338,9 +339,9 @@ private theorem bijective_localizedModule_map_of_isIso (h : IsPushout a b c d)
     ((isIso_baseChangeCohomologyMap_complex_iff (Spec.map a) (Spec.map b) (Spec.map d)
       (Spec.map c) hw _ _ _ x' n).1 hp)
 
-/-- If the maps of [Stacks, Tag 0DJ7] of the square of spectra at `ψ₀ : A' ⊗_A M ⟶ N` are invertible
-at every point and in every degree, then the composition `Lg^*Rf_*M~ ⟶ Rf'_*L(g')^*M~ ⟶ Rf'_*N~` is
-an isomorphism. -/
+/-- If the maps `AlgebraicGeometry.baseChangeCohomologyMap` of the square of spectra at `ψ₀ : A' ⊗_A
+M ⟶ N` are invertible at every point and in every degree, then the composition `Lg^*Rf_*M~ ⟶
+Rf'_*L(g')^*M~ ⟶ Rf'_*N~` is an isomorphism. -/
 theorem isIso_comp_specMap_of_pointwise (h : IsPushout a b c d)
     (M : CochainComplex (ModuleCat.{u} A) ℤ)
     (N : CochainComplex (ModuleCat.{u} A') ℤ)

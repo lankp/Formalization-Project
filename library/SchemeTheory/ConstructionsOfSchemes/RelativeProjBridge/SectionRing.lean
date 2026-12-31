@@ -13,9 +13,10 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.Algebra
 /-!
 # The graded ring of sections of a sheaf of graded algebras
 
-Let `A` be a quasi-coherent graded `𝒪_S`-algebra as in [Stacks, Tag 01NN] and `U` an open of `S`.
-The direct sum of the `Γ(A_n, U)` for `n ≥ 0` is a commutative graded ring, with a homomorphism from
-`𝒪_S(U)` to its degree-zero part.
+Let `A = ⨁_{n ≥ 0} A_n` be a commutative graded `𝒪_S`-algebra with quasi-coherent parts `A_n`, a
+`SheafGradedAlgebra` ([Stacks, Tag 01NN]), and let `U` be an open of `S`. The direct sum of the
+`Γ(A_n, U)` for `n ≥ 0` is a commutative graded ring, with a homomorphism from `𝒪_S(U)` to its
+degree-zero part.
 
 ## Main definitions
 

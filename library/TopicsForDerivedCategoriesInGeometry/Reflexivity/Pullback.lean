@@ -12,11 +12,11 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import TopicsForDerivedCategoriesInGeometry.Reflexivity.Basic
 
 /-!
-# The canonical morphism of GL26 Definition 8.1 commutes with derived pullback
+# The canonical morphism into the double dual commutes with derived pullback
 
 For a morphism `f : Y ⟶ X` of algebraic spaces and `E, A ∈ D(X)`, write `D = R𝓗om(E, A)`,
 `δ_E : E ⟶ R𝓗om(D, A)` for the canonical morphism (`reflexMap`) and
-`ρ_f : Lf^*R𝓗om(K, L) ⟶ R𝓗om(Lf^*K, Lf^*L)` for the map of Stacks 08I3
+`ρ_f : Lf^*R𝓗om(K, L) ⟶ R𝓗om(Lf^*K, Lf^*L)` for the canonical map
 (`AlgebraicSpace.sheafHomPullbackMap`).  The square
 
 ```
@@ -26,32 +26,31 @@ Lf^*E ──Lf^*δ_E──> Lf^*R𝓗om(D, A) ──ρ_f──> R𝓗om(Lf^*D, L
 Lf^*E ─────────δ_{Lf^*E}────────> R𝓗om(R𝓗om(Lf^*E, Lf^*A), Lf^*A)
 ```
 
-commutes (`pull_map_reflexMap_comp`).  This is the compatibility used in the proof of Lemma 8.3
-(`lem:derived_reflexive_by_covers`): it identifies the pullback of the cone of the canonical
-morphism with the cone of the canonical morphism of the pullbacks.
+commutes (`pull_map_reflexMap_comp`).  For `f` étale, where `ρ_f` is invertible, it identifies the
+pullback of the cone of the canonical morphism with the cone of the canonical morphism of the
+pullbacks.
 
 ## Main results
 
-* `DCAG.Reflexivity.transpose_eq_homEquiv_symm`.
+Write `μ : Lf^*(K ⊗^L L) ≅ Lf^*K ⊗^L Lf^*L` for the compatibility with tensor products, and call the
+image `A ⊗^L P ⟶ C` of a morphism `A ⟶ R𝓗om(P, C)` under the adjunction its *transpose*.
+
+* `DCAG.Reflexivity.transpose_eq_homEquiv_symm`: the transpose is given by the adjunction
+  `- ⊗^L P ⊣ R𝓗om(P, -)`.
 * `DCAG.Reflexivity.transpose_sheafHomPullbackMap`: the transpose of `ρ_f(K, L)` is `μ⁻¹`
-  followed by the pullback of the evaluation (AxiomMath's
-  `smallEtaleTensorHomEquiv_smallEtaleDerivedPullbackSheafHomMap`).
+  followed by the pullback of the evaluation.
 * `DCAG.Reflexivity.transpose_pull_map_comp`: the transpose of `Lf^*φ ≫ ρ_f(K, L)` is
   `μ⁻¹` followed by `Lf^*` of the transpose of `φ`.
 * `DCAG.Reflexivity.isIso_pull_map_reflexMap_iff`: for `f` étale, `Lf^*δ_E` is an
-  isomorphism iff `δ_{Lf^*E}` is (Stacks 08JB via 04LX: `ρ_f` is invertible).
+  isomorphism iff `δ_{Lf^*E}` is.
 
 ## Implementation notes
 
 ### Consequence
 
 For `f` étale, `ρ_f` is invertible
-(`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`, Stacks 08JB via
-04LX), so `Lf^*δ_E` is invertible iff `δ_{Lf^*E}` is (`isIso_pull_map_reflexMap_iff`).
-
-The proofs use AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`
-and, for the consequence,
-`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`.
+(`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`), so `Lf^*δ_E` is
+invertible iff `δ_{Lf^*E}` is (`isIso_pull_map_reflexMap_iff`).
 
 ## References
 
@@ -74,7 +73,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- The transpose of a map into `R𝓗om(P, C)` under Stacks 08J8. -/
+/-- The transpose `A ⊗^L P ⟶ C` of a map `A ⟶ R𝓗om(P, C)`, under the bijection
+`Hom(A ⊗^L P, C) ≃ Hom(A, R𝓗om(P, C))` ([Stacks, Tag 08J8]). -/
 def transpose {Z : AlgebraicSpaces B S hS} {A P C : D B S hS Z}
     (φ : A ⟶ sheafHomObj P C) : tensorObj A P ⟶ C :=
   ((tensorSheafHomAdj P).homEquiv A C).symm φ
@@ -85,7 +85,8 @@ lemma transpose_eq_homEquiv_symm {Z : AlgebraicSpaces B S hS} {A P C : D B S hS 
     (φ : A ⟶ sheafHomObj P C) : transpose φ = ((tensorSheafHomAdj P).homEquiv A C).symm φ :=
   rfl
 
-/-- `smallEtaleTensorHomEquiv` (AxiomMath's bijection of Stacks 08J8) is `transpose`. -/
+/-- The bijection `smallEtaleTensorHomEquiv` between `Hom(A, R𝓗om(P, C))` and `Hom(A ⊗^L P, C)` is
+`transpose`. -/
 theorem smallEtaleTensorHomEquiv_eq {Z : AlgebraicSpaces B S hS} {A P C : D B S hS Z}
     (φ : A ⟶ sheafHomObj P C) : smallEtaleTensorHomEquiv B S hS Z A P C φ = transpose φ :=
   rfl
@@ -95,8 +96,7 @@ theorem transpose_id (K L : D B S hS X) : transpose (𝟙 (sheafHomObj K L)) = e
   rw [transpose, Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id, Category.id_comp,
     evalMap_eq]
 
-/-- The transpose of `ρ_f(K, L)` is `μ⁻¹` followed by the pullback of the evaluation (AxiomMath's
-`smallEtaleTensorHomEquiv_smallEtaleDerivedPullbackSheafHomMap`). -/
+/-- The transpose of `ρ_f(K, L)` is `μ⁻¹` followed by the pullback of the evaluation. -/
 theorem transpose_sheafHomPullbackMap (f : Y ⟶ X) (K L : D B S hS X) :
     transpose (sheafHomPullbackMap f K L) =
       (pullTensorIso f (sheafHomObj K L) K).inv ≫ (pull f).map (evalMap K L) := by
@@ -121,8 +121,8 @@ theorem transpose_pull_map_comp (f : Y ⟶ X) {M K L : D B S hS X}
   rw [← Category.assoc, h2, Category.assoc, ← Functor.map_comp]
   rw [transpose, homEquiv_symm_eq]
 
-/-- The comparison `μ` of Stacks 07A4 is compatible with the symmetry (AxiomMath's
-`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`). -/
+/-- The isomorphism `Lf^*(K ⊗^L L) ≅ Lf^*K ⊗^L Lf^*L` is compatible with the symmetry of `⊗^L`
+(`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`). -/
 theorem map_braid_hom_comp_pullTensor_hom (f : Y ⟶ X) (K L : D B S hS X) :
     (pull f).map (braid K L).hom ≫ (pullTensorIso f L K).hom =
       (pullTensorIso f K L).hom ≫ (braid ((pull f).obj K) ((pull f).obj L)).hom := by
@@ -152,8 +152,7 @@ theorem pull_map_reflexMap_comp (f : Y ⟶ X) (E A : D B S hS X) :
   rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
   exact map_braid_hom_comp_pullTensor_hom f E (sheafHomObj E A)
 
-/-- For `f` étale, `Lf^*δ_E` is an isomorphism iff `δ_{Lf^*E}` is (Stacks 08JB via 04LX:
-`ρ_f` is invertible). -/
+/-- For `f` étale, `Lf^*δ_E` is an isomorphism iff `δ_{Lf^*E}` is. -/
 theorem isIso_pull_map_reflexMap_iff (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (E A : D B S hS X) :
     IsIso ((pull f).map (reflexMap E A)) ↔ IsIso (reflexMap ((pull f).obj E) ((pull f).obj A)) := by

@@ -15,7 +15,7 @@ public import TopicsForDerivedCategoriesInGeometry.Duality.Basic
 public import TopicsForDerivedCategoriesInGeometry.Duality.Characterizations
 
 /-!
-# GL26 Lemma 2.24 (`lem:neeman189`), the map `χ(f,E,G)` for `f^×`, over algebraic spaces
+# The map `χ(f,E,G) : Lf^*E ⊗^L f^×G ⟶ f^×(E ⊗^L G)` over algebraic spaces
 
 Guisado Villalgordo–Lank (GL26), **Lemma 2.24** (`lem:neeman189`; [Nee23, Theorem 1.8.9]), first
 half: for `f : Y ⟶ X` and `E, G ∈ D_qc(X)` there is a morphism
@@ -41,9 +41,10 @@ is perfect.  (The second half, `σ` for `f^!`, is
   `Functor.rightAdjoint` of the same functor; the `IsLeftAdjoint` instances are proofs, equal by
   proof irrelevance), so AxiomMath's theorem applies verbatim.
 
-`isIso_chi_of_perf` is GL26's statement (`f : Y ⟶ X` with `Y` quasi-compact quasi-separated and `X`
-quasi-separated, `IsQcqsHom`, the hypotheses of Stacks 0E55); `isIso_chi_of_perf_of_isNoethSepFpHom`
-is its case for 1-morphisms of `(Sp/S)_{Noeth,sep,fp}` (`IsNoethSepFpHom.isQcqsHom`).
+`isIso_chi_of_perf`: `χ(f,E,G)` is an isomorphism for perfect `E`, for `f : Y ⟶ X` with `Y`
+quasi-compact quasi-separated and `X` quasi-separated (`IsQcqsHom`);
+`isIso_chi_of_perf_of_isNoethSepFpHom` is the case of separated morphisms of finite presentation
+between Noetherian algebraic spaces (`IsNoethSepFpHom.isQcqsHom`).
 
 ## Implementation notes
 
@@ -94,9 +95,10 @@ theorem chi_naturality {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqs
   rw [chi_eq, chi_eq]
   exact (chiData f hf).compareWithPullbackTensor_naturality (upperTimesAdj f hf) h g
 
-/-- **Lemma 2.24, `χ`** (`lem:neeman189`): for `f : X ⟶ Y` satisfying the hypotheses of Stacks
-0E55 and `E, G ∈ D_qc(Y)` with `E` perfect, `χ(f,E,G) : Lf^*E ⊗^L f^×G ⟶ f^×(E ⊗^L G)` is an
-isomorphism (Stacks 0E5Q).
+/-- **Lemma 2.24, `χ`** (`lem:neeman189`): for a quasi-compact and quasi-separated morphism
+`f : X ⟶ Y` from a quasi-compact quasi-separated space to a quasi-separated one and
+`E, G ∈ D_qc(Y)` with `E` perfect, `χ(f,E,G) : Lf^*E ⊗^L f^×G ⟶ f^×(E ⊗^L G)` is an
+isomorphism ([Stacks, Tag 0E5Q]).
 
 Source statement: Let $f\colon Y \to X$ be a morphism of algebraic spaces with $Y$ quasi-compact
 quasi-separated and $X$ quasi-separated. Denote by $f^\times$ the right adjoint of

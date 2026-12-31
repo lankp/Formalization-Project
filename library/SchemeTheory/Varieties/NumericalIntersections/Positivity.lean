@@ -181,7 +181,7 @@ theorem intersectionNumber_update_tensorPower (k : Type u) [Field k] {X Z : Sche
   | zero => simpa using intersectionNumber_update_tensorPower_zero k f i d hd L j
   | succ m ih => rw [hsucc m, ih]; push_cast; ring
 
-/-! ### Tag 0BEV -/
+/-! ### Positivity for ample modules -/
 
 /-- For an ample invertible `𝓛` on a scheme `X` proper over a field and an integral closed subscheme
 `W` of dimension `d + 1`, a power `𝓛^{⊗ n}|_W` with `n ≥ 1` is `𝒪_W(D)` for an effective Cartier
@@ -237,7 +237,9 @@ private theorem intersectionNumber_pos_of_isIntegral (k : Type u) [Field k] {X :
   rw [intersectionNumber_update_tensorPower k f i (d + 1) hdim.le L 0 n] at hpos
   exact (mul_pos_iff_of_pos_left (show (0 : ℤ) < (n : ℤ) by exact_mod_cast hn)).mp hpos
 
-/-- The induction behind [Stacks, Tag 0BEV], for all closed subschemes of `X` at once. -/
+/-- Let `i : Z ⟶ X` be a closed subscheme of dimension `d` of a scheme proper over a field, and let
+`𝓛_1, …, 𝓛_d` be ample invertible `𝒪_X`-modules. Then their intersection number on `Z` is positive.
+The proof is by induction on `d`, for all closed subschemes of `X` at once. -/
 private theorem intersectionNumber_pos_of_forall_isAmple (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (d : ℕ) {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
     (hdim : topologicalKrullDim Z = (d : WithBot ℕ∞)) (L : Fin d → X.Modules)

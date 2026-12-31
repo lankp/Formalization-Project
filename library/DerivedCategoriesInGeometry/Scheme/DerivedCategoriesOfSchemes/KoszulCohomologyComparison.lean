@@ -24,9 +24,7 @@ Let `A` be a commutative ring, `f = (f₁, …, f_r)` a finite sequence in `A`, 
 `Iₑ ⟶ 𝒪_X`, which are isomorphisms over `U`. A morphism `α : Iₑ ⟶ E` therefore restricts to a
 morphism `𝒪_U ⟶ E|_U`, which is an element of `H⁰(U, E)`. This defines the comparison map
 
-`colimₑ Hom_{D(𝒪_X)}(Iₑ, E) ⟶ H⁰(U, E)`
-
-of [Stacks, Tag 08DC].
+`colimₑ Hom_{D(𝒪_X)}(Iₑ, E) ⟶ H⁰(U, E)` ([Stacks, Tag 08DC]).
 
 ## Main definitions
 
@@ -273,9 +271,9 @@ public lemma cohomologyComparisonHom_colimit_ι (f : Fin r → A) (E : derivedCa
       (restrictionIsoOfUnion f e).hom ≫ (restrictionToUnion f).map α :=
   ConcreteCategory.congr_hom (colimit.ι_desc (restrictionCocone f E) e) α
 
-/-- For an object `E` of `D(𝒪_X)` the comparison map `colimₑ Hom_{D(𝒪_X)}(Iₑ, E) ⟶ H⁰(U, E)` of
-[Stacks, Tag 08DC]. It maps the class of `α : Iₑ → E` to the restriction of `α` to `U`, composed
-with the inverse of the isomorphism `Iₑ|_U ≅ 𝒪_U`. -/
+/-- For an object `E` of `D(𝒪_X)` the comparison map `colimₑ Hom_{D(𝒪_X)}(Iₑ, E) ⟶ H⁰(U, E)`. It
+maps the class of `α : Iₑ → E` to the restriction of `α` to `U`, composed with the inverse of the
+isomorphism `Iₑ|_U ≅ 𝒪_U`. -/
 @[stacks 08DC]
 public def cohomologyComparison (f : Fin r → A) (E : derivedCat A) :
     ↥(colimit (homGroupSystem f E)) →+ ↥((sectionsOnUnion f).obj E) :=

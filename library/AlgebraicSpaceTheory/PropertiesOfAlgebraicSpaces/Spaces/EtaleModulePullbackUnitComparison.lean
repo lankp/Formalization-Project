@@ -22,8 +22,8 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.Re
 # The unit of étale restriction
 
 Let $τ : V → W$ be an étale morphism of algebraic spaces. This file expresses the unit of étale
-restriction of modules by the unit of Tag 03LU, and the unit of étale restriction of sheaves of sets
-by the isomorphism of Tag 03LQ.
+restriction of modules by the unit $F → τ_*τ^*F$ of pullback and pushforward, and the unit of étale
+restriction of sheaves of sets by the isomorphism $τ^{-1}P ≅ P|_V$.
 
 ## Main results
 
@@ -55,8 +55,8 @@ universe u
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {V W : AlgebraicSpaces B S hS} (τ : V ⟶ W)
 
-/-- The unit of étale restriction of modules is the unit $F → τ_*τ^*F$ of Tag 03LU followed by the
-direct image of $τ^*F ≅ F|_V$. -/
+/-- The unit of étale restriction of modules is the unit $F → τ_*τ^*F$ of pullback and pushforward,
+followed by the direct image of $τ^*F ≅ F|_V$. -/
 theorem etaleModulePullbackAdjunction_unit_app (hτ : IsEtale B S hS τ.hom)
     (F : Modules.{u, u} B S hS W.1 W.2) :
     (etaleModulePullbackAdjunction B S hS τ hτ).unit.app F =
@@ -65,7 +65,7 @@ theorem etaleModulePullbackAdjunction_unit_app (hτ : IsEtale B S hS τ.hom)
           ((modulePullbackIsoEtaleModulePullback B S hS τ hτ).hom.app F) := rfl
 
 /-- As a map of sheaves of sets, the unit of étale restriction of modules is the unit $F → τ_*τ^*F$
-of Tag 03LU followed by the direct image of $τ^*F ≅ F|_V$. -/
+of pullback and pushforward, followed by the direct image of $τ^*F ≅ F|_V$. -/
 theorem moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app_comp
     (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS W.1 W.2) :
     (Sheaf.moduleSheafFunctor.{u, u, u + 1}
@@ -84,8 +84,8 @@ theorem moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app_comp
     ((Sheaf.moduleSheafFunctor.{u, u, u + 1}
       (AlgebraicGeometry.Space.structureRingSheaf B S hS W)).map_comp _ _)
 
-/-- For a sheaf of sets `P` on the small étale site of $W$, the isomorphism $τ^{-1}P ≅ P|_V$ of Tag
-03LQ is adjoint to the unit of étale restriction of sheaves of sets. -/
+/-- For a sheaf of sets `P` on the small étale site of $W$, the isomorphism $τ^{-1}P ≅ P|_V$ is
+adjoint to the unit of étale restriction of sheaves of sets. -/
 theorem homEquiv_smallToposMorphismTypeU_inverseImageIso_hom_app (hτ : IsEtale B S hS τ.hom)
     (P : Sheaf (SmallEtale.topology B S hS W.1) (Type u)) :
     (smallToposMorphismTypeU B S hS τ).adj.homEquiv _ _

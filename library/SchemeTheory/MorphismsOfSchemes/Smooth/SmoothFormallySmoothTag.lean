@@ -15,8 +15,7 @@ import Preliminaries.Tags.EgaSgaAttribute
 # The infinitesimal lifting criterion for smoothness
 
 A morphism of schemes is smooth if and only if it is locally of finite presentation and formally
-smooth [Stacks Project, Tag 02H6].  This file proves that a smooth morphism is formally smooth, step
-(II) of the Stacks proof.
+smooth ([Stacks Project, Tag 02H6]).  This file proves that a smooth morphism is formally smooth.
 
 ## Main results
 
@@ -25,12 +24,13 @@ smooth [Stacks Project, Tag 02H6].  This file proves that a smooth morphism is f
 
 ## Implementation notes
 
-Fix a first-order thickening `i : T ⟶ T'` of affine schemes and a lifting problem presented by
-`a : T ⟶ X` and `h : T' ⟶ S`. Step (I),
-`DCAG.Smooth.exists_fin_basicOpen_chart_lift`, produces a standard covering `T' = ⋃ D(g j)` and
-over each member a solution `b j` of the restricted problem mapping into an affine chart `W j` of
-`f` lying over an affine open `V j` of `S`. The solutions need not agree on the overlaps, and the
-whole of step (II) is the statement that they can be corrected so that they do.
+Fix a first-order thickening `i : T ⟶ T'` of affine schemes and a lifting problem presented by `a :
+T ⟶ X` and `h : T' ⟶ S`. By `DCAG.Smooth.exists_fin_basicOpen_chart_lift` there is a standard
+covering `T' = ⋃ D(g j)` and over each member a solution `b j` of the restricted problem mapping
+into an affine chart `W j` of `f` lying over an affine open `V j` of `S`. The solutions need not
+agree on the overlaps. Their differences form a Čech 1-cocycle of the linear maps from the sections
+of `a^*Ω_{X/S}` to the conormal module of `i`. It is a coboundary, since `T` is affine, and
+subtracting the corresponding cochain gives solutions that agree.
 
 Two indexing points. The member of the covering attached to a tuple is cut out by
 `DCAG.Smooth.cechSection`, which carries the factor `1` that the untwisted Čech complex

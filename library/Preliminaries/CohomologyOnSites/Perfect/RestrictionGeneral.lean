@@ -15,7 +15,7 @@ public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
 # Restriction of a perfect object to a slice, at independent universes
 
 Let `(C, O)` be a ringed site and `V` an object of `C`.  The restriction to the localized ringed
-site `(C/V, O|_V)` of a perfect complex of `O`-modules (Stacks 08G5) is a perfect complex, and so
+site `(C/V, O|_V)` of a perfect complex of `O`-modules is a perfect complex, and so
 the restriction of a perfect object of `D(O)` is a perfect object of `D(O|_V)`.  The objects and
 the morphisms of `C` and the sections of `O` live in three independent universes, so the
 statements apply to the small étale site of an algebraic space.
@@ -29,11 +29,9 @@ statements apply to the small étale site of an algebraic space.
 
 ## Implementation notes
 
-The proof is the one of
-`AlgebraicGeometry.RingedSite.isPseudoCoherentComplexFrom_restrictComplex`, with the
-quasi-isomorphism of the strictly perfect local model transported along the equivalence of
-Stacks 04IX between the slice of a slice and a slice, `DCAG.SheafOfModules.sliceEquiv`, which
-is exact and so preserves quasi-isomorphisms.
+The quasi-isomorphism of the strictly perfect local model is transported along the equivalence
+`DCAG.SheafOfModules.sliceEquiv` between the slice of a slice and a slice, which is exact and so
+preserves quasi-isomorphisms.
 
 ## References
 

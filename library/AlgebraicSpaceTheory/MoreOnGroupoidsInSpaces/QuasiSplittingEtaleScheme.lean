@@ -14,12 +14,13 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # A quasi-splitting on a separated étale neighbourhood which is a scheme
 
-Let `(U, R, s, t, c)` be a groupoid scheme over `S` in the quasi-splitting situation of
-Stacks 04RV at a point `u ∈ U`, and suppose in addition that `s` is flat and locally of finite
-presentation.  Then the étale neighbourhood `U' = (R_s/U, e)_{fin}` of Stacks 04RW is a *scheme*
-and its projection `g : U' ⟶ U` is *separated* as well as étale, while `R' = R|_{U'}` is still
-quasi-split over the point of `U'` above `u` whose residue field is `κ(u)`.  This is
-**Stacks 04RY**.
+Let `(U, R, s, t, c)` be a groupoid scheme over `S` with `s` and `t` separated and locally of finite
+type, and let `s` be quasi-finite at the identity arrow of a point `u ∈ U`
+(`AlgebraicGeometry.Space.QuasiSplittingSituation`). Suppose in addition that `s` is flat and
+locally of finite presentation. Then the étale neighbourhood `U' = (R_s/U, e)_{fin}` of `u`, the
+finite part of `s` containing the unit, is a *scheme*, and its projection `g : U' ⟶ U` is
+*separated* as well as étale. The restriction `R' = R|_{U'}` is quasi-split over a point of `U'`
+above `u` whose residue field is `κ(u)` ([Stacks, Tag 04RY]).
 
 ## Main results
 
@@ -28,34 +29,26 @@ quasi-split over the point of `U'` above `u` whose residue field is `κ(u)`.  Th
   `κ(y)`.
 * `AlgebraicGeometry.Space.exists_isIso_residueFieldMap_of_residueSection`: the same, read for a
   `Spec κ(u)`-valued section of an algebraic space on a scheme representing it.
-* `DCAG.Groupoids.GroupoidScheme.exists_quasiSplit_separated_scheme_of_quasiSplittingSituation`:
-  **Stacks 04RY**.
+* `DCAG.Groupoids.GroupoidScheme.exists_quasiSplit_separated_scheme_of_quasiSplittingSituation`: the
+  neighbourhood and its quasi-splitting.
 
 ## Implementation notes
 
-The neighbourhood, its point and the quasi-splitting are those of Stacks 04RW; what is added
-here is that `U'` is a scheme and that `g` is separated.  Both come from the identification of
-`U'` with the finite part containing the unit: the finite part of a separated, flat morphism
-locally of finite presentation over a scheme is a scheme by Stacks 04RI part (2) and Stacks
-04RR part (4), and its projection is separated by Stacks 04RI part (1) together with Stacks
-04RR part (1).
+The neighbourhood, its point and the quasi-splitting exist without flatness.  That `U'` is a scheme
+and `g` is separated are `AlgebraicGeometry.Space.isRepresentable_finitePartWithSection` and
+`AlgebraicGeometry.Space.isSeparated_ι_comp_baseMap_finitePartWithSection`.
 
-The neighbourhood is produced as an algebraic space asserted to be representable, so the point
-`u'` of the tag is recorded twice: as the `Spec κ(u)`-valued section `v` of `U'` over the
-canonical morphism `Spec κ(u) ⟶ U`, and — on any scheme `X'` representing `U'`, with any
-morphism of schemes `X' ⟶ U` inducing `g` — as an honest point `u'` of `X'` over `u` at which
-the residue field map of that morphism is an isomorphism, which is the equality `κ(u) = κ(u')`.
-A morphism `Spec κ(u) ⟶ X'` over `u` is a point of `X'` over `u` together with a retraction of
-the residue field map there, and a retraction of a homomorphism of fields forces it to be an
-isomorphism.
+The neighbourhood is produced as an algebraic space asserted to be representable, so the point `u'`
+is recorded twice: as the `Spec κ(u)`-valued section `v` of `U'` over the canonical morphism
+`Spec κ(u) ⟶ U`, and — on any scheme `X'` representing `U'`, with any morphism of schemes `X' ⟶ U`
+inducing `g` — as an honest point `u'` of `X'` over `u` at which the residue field map of that
+morphism is an isomorphism, which is the equality `κ(u) = κ(u')`. A morphism `Spec κ(u) ⟶ X'` over
+`u` is a point of `X'` over `u` together with a retraction of the residue field map there, and a
+retraction of a homomorphism of fields forces it to be an isomorphism.
 
-Only flatness and local finite presentation of the *source* are assumed; the tag asks them of
-the target as well, so the hypotheses here are weaker than the tag's.  Separatedness and local
-finiteness of type of the source and of the target and the quasi-finiteness of `s` at `e(u)`
-are the standing hypotheses of Situation 04RV, carried by
-`AlgebraicGeometry.Space.QuasiSplittingSituation`.  The containments `hS`, `hU`, `hR`, `hP` and
-`hK` say that the big fppf site contains the base, object, arrow and composable-pair schemes and
-`Spec κ(u)`, which is this library's standing ambient requirement.
+Flatness and local finite presentation are assumed of the *source* only; [Stacks, Tag 04RY] asks
+them of the target as well. The containments `hS`, `hU`, `hR`, `hP` and `hK` say that the big fppf
+site contains the base, object, arrow and composable-pair schemes and `Spec κ(u)`.
 
 ## References
 
@@ -177,10 +170,10 @@ private theorem isRepresentable_realizationFinitePart_objects {T : Scheme.{u}}
 open AlgebraicGeometry.Space AlgebraicGeometry.GroupoidInAlgebraicSpaces in
 /-- **Stacks Project, Tag 04RY.**
 
-In the quasi-splitting situation of Stacks 04RV, with the source in addition flat and locally
-of finite presentation, there are a scheme `U'`, a separated étale morphism `g : U' ⟶ U`, and a
-point `u'` of `U'` over `u` with `κ(u) = κ(u')`, such that `R' = R|_{U'}` is quasi-split over
-`u'`. -/
+In a quasi-splitting situation (`AlgebraicGeometry.Space.QuasiSplittingSituation`), with the source
+in addition flat and locally of finite presentation, there are a scheme `U'`, a separated étale
+morphism `g : U' ⟶ U`, and a point `u'` of `U'` over `u` with `κ(u) = κ(u')`, such that
+`R' = R|_{U'}` is quasi-split over `u'`. -/
 @[stacks 04RY "flatness and finite presentation are asked of the source only"]
 theorem exists_quasiSplit_separated_scheme_of_quasiSplittingSituation
     (D : AlgebraicGeometry.Space.QuasiSplittingSituation.{u})

@@ -11,12 +11,13 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.GroupoidRestriction.A
 /-!
 # Restriction of a groupoid in algebraic spaces: sections of arrows and composition
 
-Part of the restriction of a groupoid in algebraic spaces along a morphism `g : U' ⟶ G.objects`
-(Stacks 044B). This file describes the sections over `T` of the restricted arrow space
-(`RestrictionArrowData`, `restrictionArrowDataEquiv`), identifies the arrows between two sections
-of `U'` with arrows of the evaluated groupoid of `G` (`restrictionHomEquiv`), and constructs the
-composition law of the restriction (`restrictionComp`, `restrictionCompForGroupoid`) together with
-the computation of the source, target and underlying arrow of a composite.
+Part of the restriction of a groupoid in algebraic spaces along a morphism `g : U' ⟶ G.objects`: its
+arrows are the arrows of `G` with lifts of source and target to `U'`. This file describes the
+sections over `T` of the restricted arrow space (`RestrictionArrowData`,
+`restrictionArrowDataEquiv`), identifies the arrows between two sections of `U'` with arrows of the
+evaluated groupoid of `G` (`restrictionHomEquiv`), and constructs the composition law of the
+restriction (`restrictionComp`, `restrictionCompForGroupoid`) together with the computation of the
+source, target and underlying arrow of a composite.
 -/
 
 @[expose] public section

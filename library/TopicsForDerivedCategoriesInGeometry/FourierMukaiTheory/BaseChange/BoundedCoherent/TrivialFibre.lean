@@ -57,7 +57,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Points -/
 
-/-! ### Lemma 6.13 -/
+/-! ### The base-changed kernel vanishes -/
 
 section Cube
 

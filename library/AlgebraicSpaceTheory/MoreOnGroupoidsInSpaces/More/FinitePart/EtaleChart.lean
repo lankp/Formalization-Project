@@ -25,15 +25,14 @@ morphism `U ⟶ (X/Y)_fin`, and that morphism is representable by schemes and é
 
 ## Implementation notes
 
-The section of `(X/Y)_fin` over `U` and the morphism `U ⟶ (X/Y)_fin` are the same datum by the
-Yoneda lemma and the identification of sections of Stacks 04PD, so the hypothesis of the lemma
-is phrased as the morphism `p` from the presheaf represented by `U`; the hypothesis that
-`U ⟶ Y` is étale is that the composite of `p` with the projection of Stacks 04PI is étale.
+By the Yoneda lemma a section of `(X/Y)_fin` over `U` is a morphism `p` from the presheaf
+represented by `U` to `(X/Y)_fin`.  That `U ⟶ Y` is étale is the hypothesis on the composite of `p`
+with the projection to `Y`.
 
-The proof is the formal argument of the source: for a morphism `q` from a scheme `T` to the
-finite part, the fibre product `T ×_{(X/Y)_fin} U` is the fibre product of `T ×_Y U` with the
-diagonal of `(X/Y)_fin` over `Y`, hence an open subscheme of `T ×_Y U` by Stacks 04PK, and
-`T ×_Y U ⟶ T` is étale because `U ⟶ Y` is.
+For a morphism `q` from a scheme `T` to the finite part, `T ×_{(X/Y)_fin} U` is the fibre product of
+`T ×_Y U` with the diagonal of `(X/Y)_fin` over `Y`.  That diagonal is an open immersion
+(`AlgebraicGeometry.Space.isOpenImmersion_diagonal_finiteOpenSubspacePresheaf`), so this is an open
+subscheme of `T ×_Y U`, and `T ×_Y U ⟶ T` is étale because `U ⟶ Y` is.
 
 Both "étale" and "open immersion" here are representability by schemes together with the
 corresponding property of each represented base change, which is what

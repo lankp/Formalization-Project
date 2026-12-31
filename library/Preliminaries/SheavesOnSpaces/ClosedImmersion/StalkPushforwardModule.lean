@@ -60,10 +60,6 @@ transported across `CategoryTheory.ConcreteCategory.isIso_iff_bijective`: both `
 and `ModuleCat` have a forgetful functor that reflects isomorphisms, and the two underlying
 functions are the same function.
 
-Nothing here is tagged. Stacks 0E23's single clause asserts that a base-change comparison map
-is an isomorphism; this is one of its inputs, and the statement itself is Stacks 00AE read on
-the image rather than off it, which is not a clause of 00AE.
-
 ## References
 
 * [Stacks Project, Tag 00AE](https://stacks.math.columbia.edu/tag/00AE)

@@ -31,7 +31,8 @@ morphism `Y ⟶ S`, and the maps of `ψ` are linear over `Γ(S, 𝒪_S)`, which 
   zero, then `ψ(az) = degreeZeroHom(z) · ψ(a)`.
 * `DCAG.AlgebraicGeometry.ProjTripleDegreeZeroScalar.structureMorphism_appTop`: The recovered
   morphism induces `c` followed by the degree-zero ring map of the triple on global sections, which
-  by [Stacks, Tag 01I1] characterises it.
+  characterises it, since morphisms to an affine scheme are the ring maps on global sections
+  (`AlgebraicGeometry.ΓSpec.locallyRingedSpaceAdjunction`).
 * `DCAG.AlgebraicGeometry.ProjTripleDegreeZeroScalar.toFun_mul_appTop`: The degreewise maps of `ψ`
   are `Γ(S, 𝒪_S)`-linear through `f^♯`, `f` the recovered morphism: multiplying a homogeneous
   element of degree `nd` by the degree-zero element `c(r)` multiplies its image under `ψ` by the
@@ -109,7 +110,8 @@ def structureMorphism : Y ⟶ S :=
     (c ≫ CommRingCat.ofHom (degreeZeroHom 𝒜 ψ hone))
 
 /-- The recovered morphism induces `c` followed by the degree-zero ring map of the triple on global
-sections, which by [Stacks, Tag 01I1] characterises it. -/
+sections, which characterises it, since morphisms to an affine scheme are the ring maps on global
+sections (`AlgebraicGeometry.ΓSpec.locallyRingedSpaceAdjunction`). -/
 @[simp]
 theorem structureMorphism_appTop :
     (structureMorphism 𝒜 ψ hone c).appTop = c ≫ CommRingCat.ofHom (degreeZeroHom 𝒜 ψ hone) :=

@@ -76,14 +76,19 @@ public import SchemeTheory.Schemes.QuasiCoherent.IdealSheafComap
 
 Let `f : X ⟶ Y` be a flat morphism of algebraic spaces over a scheme `S`, locally of finite
 presentation, let `g : Y' ⟶ Y` be a morphism, `X' = Y' ×_Y X` and `g' : X' ⟶ X` the projection.
-Stacks 0DKT says that `L(g')^*` carries `Y`-perfect objects of `D(𝒪_X)` to `Y'`-perfect objects
-of `D(𝒪_{X'})`.
+The derived pullback `L(g')^*` carries `Y`-perfect objects of `D(𝒪_X)` to `Y'`-perfect objects of
+`D(𝒪_{X'})` ([Stacks, Tag 0DKT]).  This file has the part on Tor amplitude: how it is read at the
+geometric points and on a slice.
 
 ## Main results
 
 * `AlgebraicGeometry.RingedSite.hasTorAmplitudeCanonical_derivedModuleFiber_derivedRestriction_iff`
   states that on a ringed site, the derived stalk of a restriction to a slice at a lifted point
   `Φ.over x` has Tor amplitude in `[a, b]` exactly when the derived stalk at `Φ` does.
+
+## References
+
+* [Stacks Project, Tag 0DKT](https://stacks.math.columbia.edu/tag/0DKT)
 -/
 
 @[expose] public noncomputable section
@@ -145,16 +150,13 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_derivedRestriction_iff
 
 end AlgebraicGeometry.RingedSite
 
-/-! ### Stacks 0DKD (1) at one geometric point -/
+/-! ### Tor amplitude of the relative stalks -/
 
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-! ### Stacks 0DKT -/
-
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
 section BaseChange

@@ -56,8 +56,8 @@ variable {A B D : Type*} [Category A] [Category B] [Category D]
   (hres : ∀ G : CochainComplex B ℤ, ∃ (P : CochainComplex B ℤ) (f : P ⟶ G),
     KFlat F P ∧ QuasiIso f)
 
-/-- The canonical map of [Stacks, Tag 06YU] at a fixed first complex `K`, as a natural
-transformation in the second complex: its component at `L` is
+/-- The canonical map from the derived bifunctor to the total complex at a fixed first complex `K`,
+as a natural transformation in the second complex: its component at `L` is
 `CochainComplex.KFlatBifunctor.toTensor F hres K L : F^L(QK, QL) ⟶ Q(Tot(F(K, L)))`. -/
 def toTensorSecond (K : CochainComplex A ℤ) :
     DerivedCategory.Q ⋙ (derivedBifunctor F).obj (DerivedCategory.Q.obj K) ⟶
@@ -73,8 +73,8 @@ def toTensorSecond (K : CochainComplex A ℤ) :
 theorem toTensorSecond_app (K : CochainComplex A ℤ) (L : CochainComplex B ℤ) :
     (toTensorSecond F hres K).app L = toTensor F hres K L := rfl
 
-/-- The canonical map of [Stacks, Tag 06YU] at a fixed second complex `L`, as a natural
-transformation in the first complex: its component at `K` is
+/-- The canonical map from the derived bifunctor to the total complex at a fixed second complex `L`,
+as a natural transformation in the first complex: its component at `K` is
 `CochainComplex.KFlatBifunctor.toTensor F hres K L`. -/
 def toTensorFirst (L : CochainComplex B ℤ) :
     DerivedCategory.Q ⋙ (derivedBifunctor F).flip.obj (DerivedCategory.Q.obj L) ⟶
@@ -151,10 +151,9 @@ theorem toTensorFirst_commShift_of_kFlat (L : CochainComplex B ℤ) (hL : KFlat 
     (toTensorFirst_whiskerLeft_commShift F hres L hL)
 
 include hresLeft in
-/-- The canonical map of [Stacks, Tag 06YU] commutes with the shift in the second variable:
-for every complex `K`, the square
-`F^L(QK, Q(L[n])) ≅ F^L(QK, QL)[n] ⟶ Q(Tot(F(K, L)))[n]` versus
-`F^L(QK, Q(L[n])) ⟶ Q(Tot(F(K, L[n]))) ≅ Q(Tot(F(K, L)))[n]` commutes, with the shift
+/-- The canonical map `F^L(QK, QL) ⟶ Q(Tot(F(K, L)))` commutes with the shift in the second
+variable: for every complex `K`, the square `F^L(QK, Q(L[n])) ≅ F^L(QK, QL)[n] ⟶ Q(Tot(F(K, L)))[n]`
+versus `F^L(QK, Q(L[n])) ⟶ Q(Tot(F(K, L[n]))) ≅ Q(Tot(F(K, L)))[n]` commutes, with the shift
 structures of the derived bifunctor and of Mathlib's total complex. -/
 theorem toTensorSecond_commShift (K : CochainComplex A ℤ) :
     NatTrans.CommShift (toTensorSecond F hres K) ℤ := by

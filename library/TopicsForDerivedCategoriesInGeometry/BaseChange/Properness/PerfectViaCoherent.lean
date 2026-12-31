@@ -20,7 +20,7 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.FibreBounds
 public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locus.IsOpen
 
 /-!
-# GL26 Lemma 6.5 (Noetherian schemes)
+# Perfectness on a Noetherian scheme tested at the closed points
 
 Guisado Villalgordo–Lank (GL26), **Lemma 6.5** (`lem:perfectness_via_coherence`): let `X` be a
 Noetherian scheme.  Then `E ∈ D^b_coh(X)` is perfect iff `E ⊗^L Ri_*𝒪_{Spec κ(p)} ∈ D^b_coh(X)`
@@ -113,7 +113,7 @@ theorem schemePointsHomeomorph_residueRep (T₀ : BigFppfOver B S hS)
   schemePointRepresentative_point B S hS T₀ p
 
 /-- `Ri_*𝒪_{Spec κ(p)}` is pseudo-coherent at a closed point `p` of a Noetherian scheme: it is
-`i_*𝒪[0]` (`i` affine), pseudo-coherent by Stacks 0CTR (5) (`i` a closed immersion). -/
+`i_*𝒪[0]` as `i` is affine, and `i_*𝒪` is coherent as `i` is a closed immersion. -/
 theorem isPseudoCoherent_push_unit (T₀ : BigFppfOver B S hS)
     [IsNoetherian ((BigFppfOver.toScheme B S hS).obj T₀)]
     (p : (BigFppfOver.toScheme B S hS).obj T₀) (hp : IsClosed ({p} : Set _)) :

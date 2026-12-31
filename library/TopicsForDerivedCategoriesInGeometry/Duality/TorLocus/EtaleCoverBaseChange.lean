@@ -16,7 +16,9 @@ public import TriangulatedCategories.Generation.CoproductLocus
 Let `W = X ×_Z Y` be a cartesian square with `v : Y ⟶ Z` flat, `Φ : Lu^*g^× ⟶ f^×Lv^*` its base
 change map, `r : U ⟶ W` a morphism and `θ : T ⟶ Z` an étale cover.  If `Lr^*Φ` is an isomorphism on
 all direct images `Rθ_*M`, it is one on `D_qc(Z)`; if `Lr^*Lu^*g^×Rθ_*` respects coproducts, so does
-`Lr^*Lu^*g^×`.  With [Nee23, Lemma 6.7] this gives [Nee23, Proposition 6.8 (i), (ii)].
+`Lr^*Lu^*g^×`.  Both hypotheses hold when the base change of `g` to `T` is a closed immersion
+followed by a smooth proper morphism and `f` has finite Tor-dimension on `U`
+(`EtaleFactorization.lean`), and this gives [Nee23, Proposition 6.8 (i), (ii)].
 
 ## Main results
 
@@ -34,7 +36,9 @@ all direct images `Rθ_*M`, it is one on `D_qc(Z)`; if `Lr^*Lu^*g^×Rθ_*` respe
 
 The objects `E` such that `Lr^*Φ(E ⊗^L -)` is an isomorphism and `Lr^*Lu^*g^×(E ⊗^L -)` respects
 coproducts form a thick subcategory, which contains `Rθ_*M` by the projection formula, hence all
-perfect objects.  By [Nee23, Lemma 4.7] the first condition for `E` perfect says that
+perfect objects.  By the compatibility of base change with `Lg^*E ⊗^L g^×F ⟶ g^×(E ⊗^L F)`
+(`quasicoherentDerivedCompareWithPullbackTensor_baseChange`, [Nee23, Lemma 4.7]) the first condition
+for `E` perfect says that
 `Lr^*(Lf^*Lv^*E ⊗^L Φ_F)` is an isomorphism for all `F`; this defines a localizing subcategory in
 `E`, which therefore contains `𝒪_Z`.
 
@@ -335,7 +339,8 @@ is true, as are the following strengthenings of (i) and (ii) of Notation 6.4: (i
 transformation `u'^*Φ : u'^*u^*g^× ⟶ u'^*f^×v^*` is an isomorphism; (ii) the isomorphic functors
 `u'^*u^*g^× ≅ u'^*f^×v^*` respect coproducts.
 
-The hypotheses on `θ` are those of Lemma 6.7, where they are compared with the source; `r` may be
+The hypotheses on `θ` are those of `isIso_pullQc_map_upperTimesBaseChange_app_pushQc`, where they
+are compared with the source; `r` may be
 the open immersion `u'` of the set on which `f` has finite Tor-dimension. -/
 @[paper Nee23 "6.8" "(i)"]
 theorem isIso_pullQc_map_upperTimesBaseChange_app_of_isEtale_of_isSmooth

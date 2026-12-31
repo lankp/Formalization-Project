@@ -216,8 +216,10 @@ Source statement: "The function $\varsigma$ is constant with value $m$, and $S$ 
 $U_2$ in $Y_2$. In particular, $S$ is an irreducible component of $Y_2$. Moreover, $\phi$ induces an
 isomorphism from $\mathcal{O}_{Y_2,\xi_2}$ to $k(Y_1) = \mathcal{O}_{Y_1,\xi_1}$."
 
-The source has for $U$ the open subset $U_1$ of Proposition 3.15.  Here $U$ is an integral scheme
-with open immersions $i$ to $Y_1$ and $\phi$ to $Y_2$. -/
+The source has for $U$ the open subset $U_1$ of the points of $Y_1$ that the transform maps to
+shifted points, with its isomorphism $\phi$ onto an open subset of $Y_2$
+(`IsPartnerKernel.exists_iso_pointLocus`, Proposition 3.15). Here $U$ is an integral scheme with
+open immersions $i$ to $Y_1$ and $\phi$ to $Y_2$. -/
 @[paper Lan26n "lem:partner" "(2)"]
 theorem graph_genericPoint [AlgebraicGeometry.IsIntegral Y₁] (i : U ⟶ Y₁) (φ : U ⟶ Y₂)
     [IsOpenImmersion i] [IsOpenImmersion φ] (s : LocallyConstant U ℤ) :
@@ -398,7 +400,8 @@ point of the graph** is $\kappa(v_0)[\varsigma(\xi)]$.
 Source statement: "In fact, $E_{v_0} \cong \kappa(v_0)[m]$ in
 $D(\mathcal{O}_{Y_1 \times_k Y_2,v_0})$."
 
-The isomorphism `e` is that of Proposition 3.15 (2). -/
+The isomorphism `e` says that the restriction of the kernel to $U \times_k Y_2$ is a shifted
+invertible sheaf on the graph of $\phi$ (Proposition 3.15 (2)). -/
 @[paper Lan26n "lem:partner" "(3), the stalk of the kernel"]
 theorem nonempty_derivedStalk_genericPoint_iso
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)

@@ -10,13 +10,13 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces
 public import Preliminaries.Tags.Attribute
 
 /-!
-# The two-variable comparison map of Stacks 0E5P under base change
+# The comparison map `Lf^*K ⊗^L a(L) ⟶ a(K ⊗^L L)` under base change
 
 For a cartesian square of quasi-compact quasi-separated algebraic spaces with `X` and `Y'` Tor
-independent over `Y`, and `K, L ∈ D_QCoh(𝒪_Y)`, the map `Lf^*K ⊗^L a(L) ⟶ a(K ⊗^L L)` is
-compatible with the base change map of Stacks 0E5D.  AxiomMath has the case `L = 𝒪_Y`
-(`quasicoherentDerivedCompareWithPullback_baseChange`, Stacks 0E5R), and the general case over
-abstract adjunctions.  This is [Nee23, Lemma 4.7] for the functors on `D_QCoh`.
+independent over `Y`, let `a` and `a'` be the right adjoints of `Rf_*` and `Rf'_*` on `D_QCoh`.  For
+`K, L ∈ D_QCoh(𝒪_Y)` the map `Lf^*K ⊗^L a(L) ⟶ a(K ⊗^L L)`, adjoint to the projection formula, is
+compatible with the base change map `L(g')^*a(L) ⟶ a'(Lg^*L)`.  The case `L = 𝒪_Y` is
+[Stacks, Tag 0E5R]; the general case is [Nee23, Lemma 4.7] for the functors on `D_QCoh`.
 
 ## Main results
 
@@ -61,11 +61,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hY'qc : IsQuasiCompactSpace B S hS Y'.1) (hY'qs : IsAbsolutelyQuasiSeparated B S hS Y'.1)
   (hTor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom)
 
-/-- **Lemma 4.7**, for algebraic spaces: the composite
-`L(g')^*(Lf^*K ⊗^L a(L)) ⟶ L(g')^*a(K ⊗^L L) ⟶ a'(Lg^*(K ⊗^L L)) ⟶ a'(Lg^*K ⊗^L Lg^*L)`
-of the map of Stacks 0E5P for `f`, the base change map of Stacks 0E5D and Stacks 07A4 for `g` equals
-`L(g')^*(Lf^*K ⊗^L a(L)) ⟶ L(g')^*Lf^*K ⊗^L L(g')^*a(L) ⟶ L(f')^*Lg^*K ⊗^L a'(Lg^*L)`
-followed by the map of Stacks 0E5P for `f'`.
+/-- **Lemma 4.7**, for algebraic spaces: the composite `L(g')^*(Lf^*K ⊗^L a(L)) ⟶ L(g')^*a(K ⊗^L L)
+⟶ a'(Lg^*(K ⊗^L L)) ⟶ a'(Lg^*K ⊗^L Lg^*L)` of the comparison map for `f` (adjoint to the projection
+formula, [Stacks, Tag 0E5P]), the base change map of `a` ([Stacks, Tag 0E5D]) and the isomorphism of
+`Lg^*` with `⊗^L` equals `L(g')^*(Lf^*K ⊗^L a(L)) ⟶ L(g')^*Lf^*K ⊗^L L(g')^*a(L) ⟶ L(f')^*Lg^*K ⊗^L
+a'(Lg^*L)` followed by the comparison map for `f'`.
 
 Source statement: Let the notation be as in Lemma 4.6, but assume in addition that (i) the map
 `τ : f^*v^* ⟶ u^*g^*` is an isomorphism, (ii) the functors `f_*` and `g_*` have right adjoints `f^×`
@@ -75,7 +75,8 @@ and `g^*`.  Then, for any pair of objects `E, F ∈ 𝒵`, the square relating `
 `χ(f,v^*E,v^*F)`, `τ^{-1} ⊗ Φ` and `Φ` commutes.
 
 Here `(u, v, g, f)` is `(g', g, f, f')`, `(g^×, f^×)` is `(a, a')` and `(E, F)` is `(K, L)`; the
-four assumptions are theorems on `D_QCoh`, and the hexagon of [Nee23, Lemma 4.6] is Stacks 0E48. -/
+four assumptions are theorems on `D_QCoh`, and the hexagon of [Nee23, Lemma 4.6] is the
+compatibility of the projection formula with base change ([Stacks, Tag 0E48]). -/
 @[paper Nee23 "4.7"]
 theorem quasicoherentDerivedCompareWithPullbackTensor_baseChange
     (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
@@ -143,8 +144,9 @@ theorem quasicoherentDerivedCompareWithPullbackTensor_baseChange
     K L
 
 include hTor in
-/-- Let `K ∈ D_QCoh(𝒪_Y)` be perfect.  After any functor `P`, the base change map of Stacks 0E5D at
-`K ⊗^L L` is an isomorphism if and only if its tensor product with `L(f')^*Lg^*K` at `L` is. -/
+/-- Let `K ∈ D_QCoh(𝒪_Y)` be perfect.  After any functor `P`, the base change map
+`L(g')^*a ⟶ a'Lg^*` at `K ⊗^L L` is an isomorphism if and only if its tensor product with
+`L(f')^*Lg^*K` at `L` is. -/
 theorem isIso_map_quasicoherentDerivedRightAdjointBaseChangeMap_app_tensor_iff
     {C : Type*} [Category C] (P : QuasicoherentDerivedCategory.{u, u} B S hS X'.1 X'.2 ⥤ C)
     (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)

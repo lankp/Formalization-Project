@@ -17,52 +17,30 @@ import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.MoreOnAlgebra.Homology.MapSingleShift
 
 /-!
-# The scheme-theoretic support of the kernel is finite over `X`
+# The points of a self-product that lie over one closed point twice
 
-Let `k` be a field, let `X` be a smooth proper `k`-scheme and let `K` be a perfect object of
-`D(𝒪_{X ×_k X})` whose Fourier-Mukai functor induces the identity on `D_perf(𝒪_X)`.  Steps 1 and
-2 of the proof of [Stacks, Tag 0G0E] present `K` as a single coherent module `𝒦` in degree zero,
-and this file proves the remaining geometric input of the source's third step:
-
-`(annihilatorIdeal 𝒦).subschemeι ≫ pr₂` is a finite morphism,
-
-which is the instance hypothesis of [Stacks, Tag 0FZP].
+Let `X` be a scheme locally of finite type over a field `k` and `y` a closed point of `X`. The set
+`pr_1^{-1}{y} ∩ pr_2^{-1}{y}` in `X ×_k X` is finite ([Stacks, Tag 0G0E], in the proof).
 
 ## Main results
 
-* `AlgebraicGeometry.finite_preimage_singleton_inter_of_isClosed` — for a closed point `y` of a
-  scheme `X` locally of finite type over a field, `pr_1^{-1}{y} ∩ pr_2^{-1}{y}` is a finite
-  subset of `X ×_k X`.
+* `AlgebraicGeometry.finite_preimage_singleton_inter_of_isClosed` — the statement.
 
 ## Implementation notes
 
-*The fibre over a closed point.*  For a closed point `y` the residue field `κ(y)` is finite over
-`k`: `Spec κ(y) ⟶ X` is a closed immersion
-(`AlgebraicGeometry.isClosed_singleton_iff_isClosedImmersion`), so `Spec κ(y) ⟶ Spec k` is
-locally of finite type, and on a one-point reduced source over a Jacobson base that is the same
-as being finite (`AlgebraicGeometry.isFinite_iff_locallyOfFiniteType_of_jacobsonSpace`).  Its
-base change along `f` is then finite, and `pr_1^{-1}{y} ∩ pr_2^{-1}{y}` is the image under
-`pr_1`'s fibre inclusion of a fibre of that base change: the fibre of `pr_1` over `y` is
-`Spec κ(y) ×_k X` with `pr_2` corresponding to the projection, which is
-`CategoryTheory.Limits.pullbackRightPullbackFstIso` after a symmetry.
+The residue field `κ(y)` is finite over `k`: `Spec κ(y) ⟶ X` is a closed immersion
+(`AlgebraicGeometry.isClosed_singleton_iff_isClosedImmersion`), so `Spec κ(y) ⟶ Spec k` is locally
+of finite type, hence finite
+(`AlgebraicGeometry.isFinite_iff_locallyOfFiniteType_of_jacobsonSpace`). The fibre of `pr_1` over
+`y` is `Spec κ(y) ×_k X`, and the set is the image of a fibre of its projection to `X`, which is
+finite by base change.
 
-*From the closed points to all of `X`.*  The fibres over the points that are **not** closed are
-not finite in general — over the generic point of `𝔸^1` the set `pr_1^{-1}{y} ∩ pr_2^{-1}{y}` is
-the spectrum of `κ(y) ⊗_k κ(y)`, which is one-dimensional — so `LocallyQuasiFinite` cannot be
-obtained from `AlgebraicGeometry.LocallyQuasiFinite.of_finite_preimage_singleton`, which asks for
-every fibre.  What is used instead is [Stacks, Tag 02UP],
-`AlgebraicGeometry.exists_isFinite_morphismRestrict_of_finite_preimage_singleton`: a finite fibre
-over `y` makes the morphism finite over a neighbourhood of `y`.  Those neighbourhoods, taken over
-the closed points only, cover `X`, because their union's complement is a closed set containing no
-closed point and `X` is a Jacobson space; and `AlgebraicGeometry.IsFinite` is Zariski-local at
-the target.
+For a point `y` that is not closed the set can be infinite: over the generic point of `𝔸^1` it is
+the spectrum of `κ(y) ⊗_k κ(y)`, which is one-dimensional.
 
 ## References
 
 * [Stacks Project, Tag 0G0E](https://stacks.math.columbia.edu/tag/0G0E)
-* [Stacks Project, Tag 0FZP](https://stacks.math.columbia.edu/tag/0FZP)
-* [Stacks Project, Tag 02UP](https://stacks.math.columbia.edu/tag/02UP)
-* [Stacks Project, Tag 01TB](https://stacks.math.columbia.edu/tag/01TB)
 -/
 
 @[expose] public noncomputable section

@@ -64,8 +64,9 @@ variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
   [F.IsLeftDerivedFunctor comparison
     (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} R) (ComplexShape.up ℤ))]
 
-/-- The lax monoidal structure map of derived base change, characterized by the unit of
-Stacks 0GMT and the change-of-rings isomorphism of Stacks 0E1W — with Stacks 0E1X eliminated. -/
+/-- The lax monoidal structure map of derived base change, characterized by the unit `X ⟶ (F X)|_R`
+of derived extension of scalars and the isomorphism `RHom_A(F Y, M)|_R ≅ RHom_R(Y, M|_R)`, without
+the base-change map of derived Hom. -/
 theorem unit_comp_homEquiv_symm_derivedTensorBaseChange
     (X Y : DerivedCategory (ModuleCat.{max uR uA uM} R)) :
     (derivedExtensionScalarsAdjunction.{uR, uA, uM} f F comparison).unit.app X ≫

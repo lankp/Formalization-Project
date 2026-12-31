@@ -45,7 +45,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
-/-! ### The colimit clauses of Stacks 03M1 at the universe of the schemes -/
+/-! ### Colimits of quasi-coherent modules at the universe of the schemes -/
 
 /-- Quasi-coherence of `𝒪_F`-modules is closed under direct sums (Stacks 03M1, part (1)). -/
 theorem isClosedUnderColimitsOfShape_discrete_quasicoherentSheaves (ι : Type w)

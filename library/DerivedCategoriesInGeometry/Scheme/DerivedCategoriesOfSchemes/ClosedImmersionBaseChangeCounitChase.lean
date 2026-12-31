@@ -15,8 +15,9 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Deri
 # The derived stalk of an adjoint transpose along a closed immersion
 
 For a closed immersion `i : Z ⟶ X` and a point `z` of `Z`, this file computes the derived stalk at
-`i z` of the adjoint transpose `M ⟶ Ri_* Y` of a morphism `Li^* M ⟶ Y`, and records the coherence
-of the derived stalk formula with the composition of derived pullbacks of Tag 0D5S.
+`i z` of the adjoint transpose `M ⟶ Ri_* Y` of a morphism `Li^* M ⟶ Y`, and shows that the derived
+stalk formula `(Lf^*M)_x ≅ M_{f x} ⊗ᴸ 𝒪_{X,x}` is compatible with the isomorphism
+`Lf^*Lg^* ≅ L(f ≫ g)^*` ([Stacks, Tag 0D5S]).
 
 ## Main results
 
@@ -30,8 +31,8 @@ of the derived stalk formula with the composition of derived pullbacks of Tag 0D
   further morphism of `D(𝒪_Z)` appended, for a transpose given by an equation, and for one whose
   adjoint is a three-fold composite.
 * `AlgebraicGeometry.derivedPullbackStalkIso_inv_comp_derivedStalk_compIso` and
-  `AlgebraicGeometry.derivedStalk_compIso_inv_comp_derivedPullbackStalkIso`: the coherence of the
-  comparison of Tag 0D5S with the derived stalk formula, with the outer isomorphisms cancelled.
+  `AlgebraicGeometry.derivedStalk_compIso_inv_comp_derivedPullbackStalkIso`: the compatibility of
+  `Lf^*Lg^* ≅ L(f ≫ g)^*` with the derived stalk formula, with the outer isomorphisms cancelled.
 * `AlgebraicGeometry.derivedPullbackStalkIso_inv_comp_eqToHom_comp`: for `φ₁ = φ₂ : X ⟶ Y`, the
   stalk formula for `φ₁` read backwards, the derived stalk of a transport of the derived pullback
   at an object, and the stalk formula for `φ₂` compose to the transport of the target.
@@ -137,7 +138,7 @@ section Composition
 variable {X Y W : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ W) (x : X)
 
 /-- The stalk formula for `f` at the derived pullback along `g`, followed by the merged stalk
-formulas, is the derived stalk of the Tag 0D5S comparison followed by that for `f ≫ g`. -/
+formulas, is the derived stalk of `Lf^*Lg^* ≅ L(f ≫ g)^*` followed by that for `f ≫ g`. -/
 private theorem derivedPullbackStalkIso_hom_app_comp_eq (N : DerivedCategory W.Modules) :
     (derivedPullbackStalkIso f x).hom.app
           ((derivedPullback g.toLRSHom.toShHom).obj N) ≫
@@ -153,9 +154,9 @@ private theorem derivedPullbackStalkIso_hom_app_comp_eq (N : DerivedCategory W.M
     (congr_app (derivedPullbackStalkCompIso_hom_eq f g x) N)
 
 /-- The stalk formula for `f` read backwards at the derived pullback along `g`, followed by the
-derived stalk of the Tag 0D5S comparison, is derived extension of scalars along the germ map of
-`f` of the stalk formula for `g`, followed by the merge of the two extensions of scalars and the
-stalk formula for `f ≫ g` read backwards. -/
+derived stalk of `Lf^*Lg^* ≅ L(f ≫ g)^*`, is derived extension of scalars along the germ map of `f`
+of the stalk formula for `g`, followed by the merge of the two extensions of scalars and the stalk
+formula for `f ≫ g` read backwards. -/
 theorem derivedPullbackStalkIso_inv_comp_derivedStalk_compIso (N : DerivedCategory W.Modules) :
     (derivedPullbackStalkIso f x).inv.app ((derivedPullback g.toLRSHom.toShHom).obj N) ≫
         (derivedStalkFunctor x).map
@@ -172,10 +173,9 @@ theorem derivedPullbackStalkIso_inv_comp_derivedStalk_compIso (N : DerivedCatego
       ((derivedPullback g.toLRSHom.toShHom).obj N))
     ((derivedPullbackStalkIso (f ≫ g) x).hom_inv_id_app N) h
 
-/-- The derived stalk of the Tag 0D5S comparison read backwards, followed by the stalk formula
-for `f` and derived extension of scalars along the germ map of `f` of the stalk formula for `g`,
-is the stalk formula for `f ≫ g` followed by the merge of the two extensions of scalars read
-backwards. -/
+/-- The derived stalk of `Lf^*Lg^* ≅ L(f ≫ g)^*` read backwards, followed by the stalk formula for
+`f` and derived extension of scalars along the germ map of `f` of the stalk formula for `g`, is the
+stalk formula for `f ≫ g` followed by the merge of the two extensions of scalars read backwards. -/
 theorem derivedStalk_compIso_inv_comp_derivedPullbackStalkIso (N : DerivedCategory W.Modules) :
     (derivedStalkFunctor x).map
           ((DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical

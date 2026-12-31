@@ -66,7 +66,8 @@ namespace Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Let `P` be étale local on the source and target. A morphism of the big fppf site of `S` whose
-morphism of schemes has `P` satisfies `P` on every étale chart, in the sense of Stacks 03MJ. -/
+morphism of schemes has `P` satisfies `P` on every étale chart
+(`AlgebraicGeometry.Space.HoldsOnEveryEtaleChart`, [Stacks, Tag 03MJ]). -/
 theorem holdsOnEveryEtaleChart_yoneda_map {P : MorphismProperty Scheme.{u}}
     (hP : IsEtaleLocalOnSourceAndTarget P) {V U : BigFppfOver B S hS} (k : V ⟶ U)
     (hk : P ((BigFppfOver.toScheme B S hS).map k)) :

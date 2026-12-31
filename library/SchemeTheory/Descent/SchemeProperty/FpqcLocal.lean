@@ -19,8 +19,8 @@ public import Preliminaries.Tags.StacksAttribute
 * `AlgebraicGeometry.isLocalAtTarget_monomorphisms_fpqc`: being a monomorphism is fpqc local on the
   base.
 
-The two tagged theorems of Mathlib are the statement for universally injective morphisms, see also
-[SGA, 3 VIB 2.6] and [SGA, 3 VIB 10.1].
+For universally injective morphisms the statement is in Mathlib; see also [SGA, 3 VIB 2.6] and [SGA,
+3 VIB 10.1].
 
 ## References
 

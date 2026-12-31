@@ -15,9 +15,9 @@ public import SchemeTheory.PropertiesOfSchemes.DerivedMonoidalInstanceIndependen
 /-!
 # The complex associated to an invertible object of `D(R)`
 
-Let `R` be a commutative ring and `K` an invertible object of `D(R)`, for the symmetric monoidal
-structure of [Stacks, Tag 0FNQ].  Then the associated complex `K̃` is an invertible object of
-`D(𝒪_{Spec R})`, for the monoidal structure of [Stacks, Tag 0FPT].
+Let `R` be a commutative ring and `K` an invertible object of `D(R)` for the derived tensor product
+([Stacks, Tag 0FNQ]). Then the associated complex `K̃` is an invertible object of `D(𝒪_{Spec R})`
+for the derived tensor product ([Stacks, Tag 0FPT]).
 
 ## Main results
 
@@ -47,8 +47,9 @@ namespace DCAG.Duality
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- An object of `D(R)` that is invertible for the monoidal structure of [Stacks, Tag 0FNQ] is
-invertible for the canonical derived monoidal structure. -/
+/-- An object of `D(R)` that is invertible for the symmetric monoidal structure
+`DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory` is invertible for the
+canonical derived monoidal structure. -/
 theorem isInvertible_canonicalDerivedMonoidalStructure (R : Type u) [CommRing R]
     {K : DerivedCategory (ModuleCat.{u} R)}
     (hK : letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory R).choose
@@ -88,7 +89,7 @@ variable (R : CommRingCat.{u})
       (DCAG.SheafOfModules.Tensor.sheafTensor (Spec R).sheaf) (ComplexShape.up ℤ)]
 
 /-- **The complex associated to an invertible object of `D(R)` is an invertible object of
-`D(𝒪_{Spec R})`**, for the monoidal structures of [Stacks, Tag 0FNQ] and [Stacks, Tag 0FPT]. -/
+`D(𝒪_{Spec R})`**, for the derived tensor products on both sides. -/
 theorem isInvertible_derivedTilde_of_isInvertible {K : DerivedCategory (ModuleCat.{u} R)}
     (hK : letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory R).choose
       MonoidalCategory.IsInvertible K) :

@@ -15,7 +15,10 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SchematicLo
 
 Let `Q` be a property of morphisms of schemes that is Zariski local on the target. A morphism of
 algebraic spaces is representable with `Q` if its base changes to affine schemes are. With `Q` the
-affine morphisms, this gives the five equivalent conditions of Stacks 03WG.
+affine morphisms, this gives that `f : X ⟶ Y` is affine if it is representable and affine, if its
+base changes to affine schemes étale over `Y` are affine, if its base change to one surjective étale
+chart of `Y` is, or if its restrictions over a Zariski covering of `Y` are
+(`AlgebraicGeometry.Space.isAffineHom_tfae`).
 
 ## Main results
 
@@ -235,7 +238,7 @@ theorem exists_representing_of_zariskiCover_of_isAffine {P : MorphismProperty Sc
     (contains_of_finite_openCover B S hS fun i : {i // i ∈ σ} ↦ W i.1)
   exact ⟨Y₀, p₀, e.inv ≫ pullback.fst f g, isPullback_of_iso_inv_comp hpbT e _ hp₀, hPp₀⟩
 
-/-! ### Stacks 03WG -/
+/-! ### The characterizations of affine morphisms -/
 
 /-- **Stacks 03WG, (2) ⟹ (1).** An affine morphism of algebraic spaces is representable, and its
 represented base changes are affine. -/

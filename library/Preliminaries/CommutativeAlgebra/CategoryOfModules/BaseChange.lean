@@ -152,9 +152,7 @@ variable {R A B S : Type u} [CommRing R] [CommRing A] [CommRing B] [CommRing S]
 
 /-- For a pushout square of commutative rings with sides `f : R →+* A`, `g : R →+* B`,
 `h : A →+* S`, `i : B →+* S`, the isomorphism `B ⊗[R] M ≅ S ⊗[A] M` of `B`-modules, natural in
-the `A`-module `M`.  AxiomMath has the comparison morphism as
-`RingTheory.TorIndependence.canonicalUnderivedBaseChangeComparison`, which the modules on Mathlib
-alone cannot import. -/
+the `A`-module `M`. -/
 def extendScalarsBaseChangeIso
     (hsq : IsPushout (CommRingCat.ofHom f) (CommRingCat.ofHom g) (CommRingCat.ofHom h)
       (CommRingCat.ofHom i)) :

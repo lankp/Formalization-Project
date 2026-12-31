@@ -34,16 +34,19 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.A
 /-!
 # Vanishing of maps from a compact object to its shifts: affine spaces
 
-The hypotheses of [LP26, Lemmas 5.5, 5.6 and 5.7] hold for the space of an affine scheme, with
-support the whole space.
+On a quasi-compact quasi-separated algebraic space a compact object `G` of `D_qc(X)`, or of
+`D_{qc,T}(X)`, has `Hom(G, G[n]) = 0` for `n ≫ 0`; and `Rj_*`, for a quasi-compact open immersion
+`j`, preserves coproducts and maps `D^{≤ 0}_qc` into `D^{≤ r}_qc` for some `r`
+([LP26, Lemmas 5.5 to 5.7]).  The hypotheses hold for the space of an affine scheme, with support
+the whole space.
 
 ## Main results
 
-* `DCAG.Examples.exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity`: non-vacuity
-  of Lemma 5.5.
-* `DCAG.Examples.push_of_isOpenImmersion_nonVacuity`: non-vacuity of Lemma 5.7.
-* `DCAG.Examples.exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity`:
-  non-vacuity of Lemma 5.6.
+* `DCAG.Examples.exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity`: the vanishing in
+  `D_qc(X)`.
+* `DCAG.Examples.push_of_isOpenImmersion_nonVacuity`: the direct image along an open immersion.
+* `DCAG.Examples.exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity`: the vanishing in
+  `D_{qc,T}(X)`.
 
 ## References
 

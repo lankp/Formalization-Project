@@ -16,7 +16,7 @@ public import Preliminaries.SheavesOfModules.Sheaves.Functors.Module.HomSheaf
 # The derived functors of `ℰom(f₊ 𝒪_Y, -)`
 
 Let `f : Y ⟶ X` be a morphism of schemes.  The functor `ℰom(f₊ 𝒪_Y, -)` from `𝒪_X`-modules to
-`f₊ 𝒪_Y`-modules of [Stacks, Tag 0BUZ] is right adjoint to restriction of scalars, which is exact.
+`f₊ 𝒪_Y`-modules ([Stacks, Tag 0BUZ]) is right adjoint to restriction of scalars, which is exact.
 This file has their derived functors.  The functor `R ℰom(f₊ 𝒪_Y, -)` is right adjoint to
 restriction of scalars `D(f₊ 𝒪_Y) ⥤ D(𝒪_X)`, and followed by it is the derived functor of
 `ℰom(f₊ 𝒪_Y, -)` with values in `𝒪_X`-modules.

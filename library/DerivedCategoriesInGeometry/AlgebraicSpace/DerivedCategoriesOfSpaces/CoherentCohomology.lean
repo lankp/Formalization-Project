@@ -234,7 +234,8 @@ coherent.** Let `F` be a locally Noetherian algebraic space over `S`, let `E` be
 `D(𝒪_F)` which is `m`-pseudo-coherent and let `i ≥ m` be a degree in which `Hⁱ(E)` is
 quasi-coherent. Then `Hⁱ(E)` is a coherent `𝒪_F`-module.
 
-Stacks 08IK assumes that `F` is Noetherian and that `E` lies in `D_QCoh(𝒪_F)`. -/
+This is one half of [Stacks, Tag 08IK], where `F` is Noetherian and all cohomology sheaves of `E`
+are quasi-coherent. -/
 theorem isCoherentOnSite_homology_of_isPseudoCoherentFrom
     (hN : HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
     (E : DerivedCategory (Modules.{u, u} B S hS F hF)) (m i : ℤ)
@@ -248,9 +249,10 @@ theorem isCoherentOnSite_homology_of_isPseudoCoherentFrom
     (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS F hF _ hqc)
     (isFiniteType_homology_of_isPseudoCoherentFrom B S hS F hF E m i hE hi)
 
-/-- **The coherence in Stacks 08IK.** Let `S` be a scheme, let `F` be a Noetherian algebraic space
-over `S` and let `E` be an object of `D_QCoh(𝒪_F)`. If `E` is `m`-pseudo-coherent then `Hⁱ(E)` is
-coherent for every `i ≥ m`. -/
+/-- **Coherence of the cohomology on a Noetherian algebraic space.** Let `S` be a scheme, let `F` be
+a Noetherian algebraic space over `S` and let `E` be an object of `D(𝒪_F)`. If `E` is
+`m`-pseudo-coherent and `i ≥ m` is a degree in which `Hⁱ(E)` is quasi-coherent, then `Hⁱ(E)` is
+coherent ([Stacks, Tag 08IK]). -/
 @[stacks 08IK "(2) gives the coherence clause of (1)"]
 theorem isCoherentOnSite_homology_of_isPseudoCoherentFrom_of_isNoetherian
     (hFN : IsNoetherian B S hS F)

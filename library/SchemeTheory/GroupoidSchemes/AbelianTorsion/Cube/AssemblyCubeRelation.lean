@@ -23,6 +23,10 @@ on `A × A × A` ([Stacks, Tag 0BFE](https://stacks.math.columbia.edu/tag/0BFE))
 
 * `DCAG.Groupoids.hasCubeRelation_of_isAlgClosed`: `HasCubeRelation A` for every abelian
   variety over an algebraically closed field.
+
+## References
+
+* [Stacks Project, Tag 0BFE](https://stacks.math.columbia.edu/tag/0BFE)
 -/
 
 @[expose] public section

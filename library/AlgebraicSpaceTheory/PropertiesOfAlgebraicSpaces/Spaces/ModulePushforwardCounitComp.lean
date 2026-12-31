@@ -50,7 +50,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The canonical linear map of sections `AlgebraicGeometry.Space.modulePushforwardCounit` along
 `f ≫ g` is the composite, by `AlgebraicGeometry.Space.ModuleFMap.compOfIso`, of the ones along `g`
-and along `f`, up to the comparison `(f ≫ g)_* ≅ g_*f_*` of Stacks 03LU. -/
+and along `f`, up to the comparison `(f ≫ g)_* ≅ g_*f_*`. -/
 theorem modulePushforwardCounit_eq_compOfIso (f : X ⟶ Y) (g : Y ⟶ Z)
     (F : Modules.{u, u} B S hS X.1 X.2) :
     modulePushforwardCounit B S hS (f ≫ g) F =
@@ -123,7 +123,7 @@ theorem modulePushforwardCounitApp_chartDiagram_comp (F : Modules.{u, u} B S hS 
 
 /-- At the composite of a chart diagram over `f` and one over `g`, the chart component of the direct
 image along `f ≫ g` is the chart component along `g` followed by the one along `f`, up to the
-comparison of Stacks 03LU. -/
+comparison `(f ≫ g)_* ≅ g_*f_*`. -/
 theorem modulePushforwardCounitApp_comp (F : Modules.{u, u} B S hS X.1 X.2)
     (s : ((modulePushforward B S hS (f ≫ g)).obj F).val.obj (op W)) :
     modulePushforwardCounitApp B S hS (f ≫ g) F

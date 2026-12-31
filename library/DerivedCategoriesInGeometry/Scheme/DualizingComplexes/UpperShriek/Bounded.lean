@@ -41,8 +41,8 @@ presentation of `f`, with polynomial algebra `P`.  The upper shriek functor `f^!
 
 ## Implementation notes
 
-That `f` is perfect is stated as perfectness of `A` as a `P`-module; the two are equivalent by
-[Stacks, Tag 068Y].  Coherent modules over a Noetherian ring are the finite ones.
+That `f` is perfect is stated as perfectness of `A` as a `P`-module; the two are equivalent
+([Stacks, Tag 068Y]). Coherent modules over a Noetherian ring are the finite ones.
 
 ## References
 

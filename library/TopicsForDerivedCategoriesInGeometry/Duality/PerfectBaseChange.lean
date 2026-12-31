@@ -24,15 +24,17 @@ presentation, `isPerfect_of_isFlat_of_isLocallyOfFinitePresentation`):
 
 The same case along a **quasi-compact open immersion** `v`, with GL26's hypothesis on `f` (the base
 change): `isIso_upperTimesBaseChange_app_of_isOpenImmersion_of_isPerfect`, for `f` perfect (for `f`
-of finite type with Noetherian target, equivalently of finite Tor dimension: Stacks 0687 / 069C,
+of finite type with Noetherian target, equivalently of finite Tor dimension:
 `isPerfect_iff_hasFiniteTorDimension` in `FiniteTorDimension.lean`).
 
 `isIso_upperTimesBaseChange_app_of_isEtale_of_isPerfect` is the case `v` étale and quasi-affine and
 `g` perfect of `isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect`
-(`FlatPerfectBaseChange.lean`): then `f` is perfect too (Stacks 0E4R).
+(`FlatPerfectBaseChange.lean`): then `f` is perfect too.
 
-The proof uses AxiomMath's `isIso_smallEtalePushforwardTrace_of_isPerfect` (Stacks 0GG4 (1)) and
-`isPerfect_derivedModulePushforward_of_isProper` (Stacks 0E4U).
+The proof tests the base change map on a perfect generator, with AxiomMath's
+`isIso_smallEtalePushforwardTrace_of_isPerfect` (`Rg_*R𝓗om(M, g^×K) ≅ R𝓗om(Rg_*M, K)`, for
+`M` and `Rg_*M` perfect) and `isPerfect_derivedModulePushforward_of_isProper`
+(`Rg_*` preserves perfect complexes).
 
 ## Main results
 
@@ -79,9 +81,9 @@ theorem isPerfect_of_isFlat_of_isLocallyOfFinitePresentation {X Y : AlgebraicSpa
 variable {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z}
 
 /-- **GL26 Lemma 2.23, second part, case (1), along an étale quasi-affine morphism, for `g`
-perfect** (`lem:neeman188`; Stacks 0E5I's argument with Stacks 0GG4 (1)): in a cartesian square
+perfect** (`lem:neeman188`, for algebraic spaces): in a cartesian square
 `W = X ×_Z Y` of Noetherian algebraic spaces with `g : X ⟶ Z` proper and perfect and
-`v : Y ⟶ Z` étale and quasi-affine, the base change map `Lu^*g^×E ⟶ f^×Lv^*E` (Stacks 0E5D) is
+`v : Y ⟶ Z` étale and quasi-affine, the base change map `Lu^*g^×E ⟶ f^×Lv^*E` is
 an isomorphism for **every** `E ∈ D_qc(Z)`.  For `f` of finite Tor dimension see the module
 docstring. -/
 theorem isIso_upperTimesBaseChange_app_of_isEtale_of_isPerfect (sq : IsPullback u f g v)

@@ -65,7 +65,9 @@ lemma X_sq_mem_ker : (Polynomial.X : k[X]) ^ 2 ∈ (quotientXSqExtension k).ker 
   (ker_quotientXSqExtension k).symm ▸ Ideal.mem_span_singleton_self _
 
 /-- For `R = k[t] / (t²)`, there is a linear form on the conormal module of `k[t] → R` with value
-`1` at the class of `t²`, and the sequence of [Lan26l, Lemma 4.5] is exact for all `M` and `N`. -/
+`1` at the class of `t²`, and for all `M` and `N` the sequence
+`Hom(M, N[n]) ⟶ Hom(M, N[n + 2]) ⟶ Hom_{D(k[t])}(M, N[n + 2])` of the multiplication by the operator
+of this form and the restriction of scalars is exact ([Lan26l, Lemma 4.5]). -/
 theorem exists_exact_diagonalExtSMul_quotientXSq :
     ∃ ν : (quotientXSqExtension k).Cotangent →ₗ[R₂] R₂,
       ν (Algebra.Extension.Cotangent.mk ⟨_, X_sq_mem_ker k⟩) = 1 ∧

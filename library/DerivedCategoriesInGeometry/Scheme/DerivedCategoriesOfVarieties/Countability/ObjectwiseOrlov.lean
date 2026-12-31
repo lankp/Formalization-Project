@@ -72,7 +72,8 @@ section Automorphism
 
 variable {U V W : Scheme.{u}}
 
-/-- `L r^* ⋙ L p^* ≅ 𝟭` when `p ≫ r = 𝟙`, by [Stacks, Tag 0D5S] and `L(𝟙)^* ≅ 𝟭`. -/
+/-- `L r^* ⋙ L p^* ≅ 𝟭` when `p ≫ r = 𝟙`, by `L(p ≫ r)^* ≅ L r^* ⋙ L p^*` ([Stacks, Tag 0D5S]) and
+`L(𝟙)^* ≅ 𝟭`. -/
 def dpullCompIsoIdOfCompEqId (p : U ⟶ V) (r : V ⟶ U) (h : p ≫ r = 𝟙 U) :
     dpull r ⋙ dpull p ≅ 𝟭 (DerivedCategory U.Modules) :=
   DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical

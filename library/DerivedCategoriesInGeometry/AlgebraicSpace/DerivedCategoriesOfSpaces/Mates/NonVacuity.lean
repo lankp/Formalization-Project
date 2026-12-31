@@ -13,9 +13,11 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 /-!
 # Non-vacuity of the hypotheses of the results on mates
 
-Non-vacuity for GL26 Lemma 2.13 and Lemmas 7.19, 7.20, 7.21 over algebraic spaces
-(`library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/Qcqs.lean`,
-`AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/BaseChange.lean`).
+The hypotheses of the results of
+`library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/Qcqs.lean` and
+`AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/BaseChange.lean` are satisfiable: those of the
+adjoint pair `Lf^* ⊣ Rf_*` ([GL26, Lemma 2.13]) and of the theorems on étale base change, Tor
+independence and pasting ([GL26, Lemmas 7.19, 7.20 and 7.21]).
 
 * The category `Sp` of quasi-compact quasi-separated algebraic spaces is not empty: over an affine,
   locally Noetherian base scheme `S` (e.g. `Spec k`) it contains the base space (`baseSp`).
@@ -35,8 +37,8 @@ Non-vacuity for GL26 Lemma 2.13 and Lemmas 7.19, 7.20, 7.21 over algebraic space
 * `DCAG.Mates.isPullback_id`: the identity square on an object of `Sp` is fibered.
 * `DCAG.Mates.isEtale_id`: the identity is étale (AxiomMath's `isEtale_of_isIso`).
 * `DCAG.Mates.torIndep_id`: the identity square is Tor independent (the identity is flat).
-* `DCAG.Mates.isIso_theta_of_isEtale_id`: Lemma 7.19 applies: the identity square on any
-  object of `Sp`.
+* `DCAG.Mates.isIso_theta_of_isEtale_id`: étale base change (Lemma 7.19) applies to the identity
+  square on any object of `Sp`.
 
 ## References
 

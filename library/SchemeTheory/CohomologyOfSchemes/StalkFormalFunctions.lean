@@ -451,8 +451,9 @@ def IsFormalFunctionsStalk (f : X ⟶ Y) (y : Y) : Prop :=
       Function.Bijective (stalkCompletionComparison f y q hq)
 
 /-- The canonical comparison map `(f_* 𝒪_X)_y ^∧ ⟶ limₙ Γ(X_n, 𝒪_{X_n})`, assembled from the
-canonical restriction maps `DCAG.FormalFunctions.infinitesimalStalkRestrict`. The content of
-[Stacks, Tag 02OD] at `p = 0` for the structure sheaf is that this map is bijective. -/
+canonical restriction maps `DCAG.FormalFunctions.infinitesimalStalkRestrict`. The theorem on formal
+functions ([Stacks, Tag 02OD]), in degree zero and for the structure sheaf, says that this map is
+bijective. -/
 abbrev canonicalStalkComparison (f : X ⟶ Y) (y : Y) :
     AdicCompletion (stalkMaximalIdeal y) (pushforwardStalkModule f y) →ₗ[Y.presheaf.stalk y]
       towerLimit (infinitesimalFunctions f y) (infinitesimalFunctionsMap f y) :=

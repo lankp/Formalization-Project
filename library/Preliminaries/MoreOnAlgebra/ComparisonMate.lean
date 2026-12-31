@@ -22,11 +22,12 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsAdjunction
 import all Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 
 /-!
-# The derived base-change comparison of Stacks 065Z is the Beck--Chevalley mate
+# The derived base change comparison is the Beck–Chevalley mate
 
 For a commutative square `R → A → A'`, `R → R' → A'` of commutative rings, the comparison
-`K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` of [stacks 065Z] is the Beck--Chevalley mate of the isomorphism of the two
-composite restrictions, along the adjunctions of [stacks 0GMT].
+`K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` (`RingTheory.TorIndependence.derivedBaseChangeComparison`), for `K` in
+`D(A)`, is the Beck–Chevalley mate of the isomorphism of the two composite restrictions, along the
+adjunctions of derived extension and restriction of scalars.
 
 ## Main definitions
 
@@ -34,26 +35,22 @@ composite restrictions, along the adjunctions of [stacks 0GMT].
   along the square, at the level of modules.  On elements it is the identity.
 * `RingTheory.TorIndependence.restrictSquareDerivedIso` — the same identification on derived
   categories, obtained by descending the degreewise one through the localization.
-* `RingTheory.TorIndependence.derivedBaseChangeMate` — the Beck--Chevalley mate of
-  `restrictSquareDerivedIso` along the two adjunctions of [stacks 0GMT].
+* `RingTheory.TorIndependence.derivedBaseChangeMate` — the Beck–Chevalley mate of
+  `restrictSquareDerivedIso` along the two adjunctions.
 
 ## Main results
 
 * `RingTheory.TorIndependence.restrictSquareDerivedIso_hom_app_q_obj` and its primed form — the
   component of `restrictSquareDerivedIso` at the class of a complex, the primed form with the two
   comparison isomorphisms of derived restriction already absorbed.
-* `RingTheory.TorIndependence.derivedBaseChangeMate_eq` — the derived comparison of
-  [stacks 065Z] is the Beck--Chevalley mate.
+* `RingTheory.TorIndependence.derivedBaseChangeMate_eq` — the comparison is the mate.
 * `RingTheory.TorIndependence.unit_comp_derivedBaseChangeComparison` — the same statement as an
-  equation between units of [stacks 0GMT].
-
+  equation between the units of the adjunctions.
 
 ## References
 
 * [Stacks Project, Tag 065Z](https://stacks.math.columbia.edu/tag/065Z)
-* [Stacks Project, Tag 0661](https://stacks.math.columbia.edu/tag/0661)
 * [Stacks Project, Tag 0GMT](https://stacks.math.columbia.edu/tag/0GMT)
-* [Stacks Project, Tag 0E2A](https://stacks.math.columbia.edu/tag/0E2A)
 -/
 
 @[expose] public noncomputable section

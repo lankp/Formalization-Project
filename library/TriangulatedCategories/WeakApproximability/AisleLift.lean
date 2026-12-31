@@ -18,27 +18,28 @@ public import TriangulatedCategories.WeakApproximability.Recollement
 public import TriangulatedCategories.WeakApproximability.Shift
 
 /-!
-# Lemma 4.6: lifts to aisles
+# Lifts to aisles along a recollement
 
-This file proves the core lift construction of Lemma 4.6 of Lank--Pauwels.  The only universe
-restriction is that of `library/TriangulatedCategories/WeakApproximability/Functoriality.lean`: the
-three categories
-have a common hom universe.  The source of the morphism is transported along the canonical shift
-commutation isomorphism; this is the identification made in [LP26].
+Let `D_Z → D → D_U` be a recollement with a glued `t`-structure on `D`, and `P` a class of objects
+of `D`.  A *`P`-lift* (`PLift`) of a morphism `f' : E' ⟶ i^*Y` is a morphism `q : E ⟶ Y` with
+`E ∈ P` and an isomorphism `θ : i^*E ≅ E'` such that `i^*q = f' ∘ θ`.  This file lifts the morphisms
+from the shifts of `i^*G`, for an object `G` of `D` ([LP26, Lemma 4.6]): a triangle that
+approximates `j^*Y` in `D_U`, moved to `D` by `j_!`, corrects `G[n]` to an object that maps to `Y`.
 
-The approximation triangle is unshifted explicitly.
+The three categories have a common Hom universe, as in
+`library/TriangulatedCategories/WeakApproximability/Functoriality.lean`.  The source of the morphism
+is transported along the canonical isomorphism `(i^*G)[n] ≅ i^*(G[n])`.
 
 ## Main definitions
 
-The definitions of this subject that the statements of [LP26] use are in
-`library/TriangulatedCategories/WeakApproximability/Defs.lean`.
+* `DCAG.WeakApproximability.envelopeAndLe`: the class `P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}`.
 
-* `DCAG.WeakApproximability.envelopeAndLe`: the property `P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}` of
-  Setup 4.4.
+`PLift`, `envelope`, `gluedLe` and `Recollement` are in
+`library/TriangulatedCategories/WeakApproximability/Defs.lean`.
 
 ## Main results
 
-* `DCAG.WeakApproximability.nonempty_pLift_shift_iStar_obj`: general form of Lemma 4.6:
+* `DCAG.WeakApproximability.nonempty_pLift_shift_iStar_obj`:
   every morphism from `(i^*G)[n]` to `i^*Y`, with `Y ∈ D^{≤A+1}` and `-A-1 ≤ n ≤ A`, has a `P`-lift
   for `P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}`.
 
@@ -71,10 +72,12 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
 
 /- The commuting condition of `PLift`
 (`library/TriangulatedCategories/WeakApproximability/PLift.lean`) is
-`iStar.map q = θ.hom ≫ f'`, i.e. LP26's `i^*q = f' ∘ θ`. -/
+`iStar.map q = θ.hom ≫ f'`, i.e. `i^*q = f' ∘ θ`. -/
 
-/-- The shifted approximation triangle (4.2), with the bounds obtained from
-Lemma 3.4. -/
+/-- The approximation of `j^*Y` in `D_U`, for `Y ∈ D^{≤A+1}` and weak approximation data
+`(G_U, D_U^{≤0}, A)`: a distinguished triangle `W ⟶ j^*Y ⟶ V ⟶ W⟦1⟧` with
+`W ∈ ⟨G_U⟩^[1-3A,2A+1] ∩ D_U^{≤A+1}` and `V ∈ D_U^{≤-2A}`.  It is iterated weak approximation
+(`exists_distTriang_envelope_le_of_le_zero`), shifted. -/
 theorem exists_distTriang_jStar_obj_envelope (R : Recollement DZ D DU)
     (WU : WeakApproximationData.{v} DU) (tD : TStructure D) (tZ : TStructure DZ)
     (hglue : tD.le 0 = gluedLe R.iStar R.jStar tZ WU.t 0)
@@ -93,9 +96,8 @@ theorem exists_distTriang_jStar_obj_envelope (R : Recollement DZ D DU)
       show WU.A + (WU.A + 1) = 2 * WU.A + 1 by ring] at hW
   · rwa [show WU.A + 1 - (3 * WU.A + 1) = -2 * WU.A by ring] at hVa
 
-/-- The Hom-vanishing (4.3), expressed directly in the shift convention used
-below.  It follows from the glued-aisle bounds and the global vanishing of
-`Hom(G, D^{≤-A})`. -/
+/-- For `V ∈ D_U^{≤-2A}` and `n ≤ A` every morphism `G⟦n⟧ ⟶ j_!V⟦1⟧` is zero.  It follows from the
+bounds of the glued aisle and the vanishing of `Hom(G, D^{≤-A})`. -/
 theorem eq_zero_of_shift_to_jShriek_obj_shift (R : Recollement DZ D DU)
     (tD : TStructure D) (tZ : TStructure DZ) (tU : TStructure DU)
     (hglue : tD.le 0 = gluedLe R.iStar R.jStar tZ tU 0)
@@ -128,7 +130,7 @@ theorem envelope_jShriek_obj [HasCoproducts.{v} D]
     infer_instance
   simpa only [add_zero] using envelope_add_map_obj R.jShriek GU G a b 0 0 hGU hW
 
-/-- The property `P` of Setup 4.4, with `K = A+1` and `B = 3*A`. -/
+/-- The class `P = ⟨G⟩^[-B,B] ∩ D^{≤K}`, with `K = A+1` and `B = 3*A` ([LP26, Setup 4.4]). -/
 def envelopeAndLe (G : D) (tD : TStructure D) (A : ℤ) : ObjectProperty D := fun E ↦
   envelope.{v} G (-3 * A) (3 * A) E ∧ tD.le (A + 1) E
 
@@ -195,13 +197,14 @@ theorem envelopeAndLe_of_distTriang_shift (G : D) (tD : TStructure D) {A : ℤ} 
       ((envelope.{v} G (-3 * A) (3 * A)).prop_of_iso e.symm hGn),
     (tD.isLE₂ T hT (A + 1) ⟨h₁.2⟩ ⟨(tD.le (A + 1)).prop_of_iso e.symm hGa⟩).le⟩
 
-/-- The general form of **Lemma 4.6** (`GluingSetup.nonempty_pLift_shift_iStar_obj`), with the
-parts of Setup 4.4 that the proof uses as hypotheses. Every morphism from `(i^*G)[n]` to `i^*Y`,
-with `Y ∈ D^{≤A+1}` and `-A-1 ≤ n ≤ A`, has a `P`-lift for `P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}`.
+/-- **Lifts of morphisms from the shifts of `i^*G`** ([LP26, Lemma 4.6];
+`GluingSetup.nonempty_pLift_shift_iStar_obj` is the case of a `GluingSetup`).  Every morphism from
+`(i^*G)[n]` to `i^*Y`, with `Y ∈ D^{≤A+1}` and `-A-1 ≤ n ≤ A`, has a `P`-lift for
+`P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}`.
 
 The weak approximation data on `D_U` supplies the common bound `A`; `hG_le`,
 `hGU`, and `hvan` are respectively the statements `G ∈ D^{≤0}`,
-`j_!G_U ∈ ⟨G⟩^[0,0]`, and `Hom(G,D^{≤-A}) = 0` from Setup 4.4.  The glued aisle
+`j_!G_U ∈ ⟨G⟩^[0,0]`, and `Hom(G,D^{≤-A}) = 0`.  The glued aisle
 is specified by `hglue`.  Small coproducts in `D` are needed by the
 general functoriality theorem for envelopes.  No additional
 recollement compatibility is assumed.  “Admits a lift” is rendered as

@@ -20,19 +20,19 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.UpperShriekPullback
 
 /-!
-# GL26 Theorem 1.7: the twist `Φ_{C_π}` on `D^b_coh` of a spherical fibre
+# The twist `Φ_{C_π}` on `D^b_coh` of a spherical fibre
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
 **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), the fibre statement: the twist along the
 spherical object `𝒪_C` has a left and a right adjoint, so it is fully faithful by the spanning class
 of the `𝒪_C[n]` and their right orthogonal, and an equivalence
-(`SphericalTwist.EvaluationData.isEquivalence_of_isSphericalFamily_of_isRightAdjoint`, from Stacks
-0G24 and 09J1).  For `π : C ⟶ P`.
+(`SphericalTwist.EvaluationData.isEquivalence_of_isSphericalFamily_of_isRightAdjoint`).  Here
+`π : C ⟶ P` is a fibre of the fibration, over the spectrum `P` of a field.
 
 ## Main definitions
 
 * `pullPushDbAdj`: the adjunction `Lπ^* ⊣ Rπ_*` between `D^b_coh(P)` and `D^b_coh(C)`, when both
-  functors preserve `D^b_coh` (`π` flat; `π` proper, Stacks 08GK).
+  functors preserve `D^b_coh` (`π` flat and proper).
 * `structureShiftDb X n`: `𝒪_X[n]` as an object of `D^b_coh(X)`, with
   `pullStructureShiftIso : Lπ^*(𝒪_P[n]) ≅ 𝒪_C[n]`.
 

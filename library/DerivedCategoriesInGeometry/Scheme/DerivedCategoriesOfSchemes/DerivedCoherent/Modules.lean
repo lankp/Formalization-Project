@@ -28,10 +28,9 @@ public import SchemeTheory.PropertiesOfSchemes.LocalCohomology.CanonicalSections
 /-!
 # The derived category of coherent modules on a Noetherian scheme
 
-Let `X` be a Noetherian scheme.  The functors `D⁻(Coh(𝒪_X)) ⥤ D(𝒪_X)` and
-`D^b(Coh(𝒪_X)) ⥤ D(𝒪_X)` induced by the exact inclusion `Coh(𝒪_X) ⥤ Mod(𝒪_X)` are fully faithful.
-They factor through `D(QCoh(𝒪_X))`, which is equivalent to `D_QCoh(𝒪_X)` by [Stacks, Tag 09T4].  See
-also [Stacks, Tag 0FDB].
+Let `X` be a Noetherian scheme.  The functors `D⁻(Coh(𝒪_X)) ⥤ D(𝒪_X)` and `D^b(Coh(𝒪_X)) ⥤ D(𝒪_X)`
+induced by the exact inclusion `Coh(𝒪_X) ⥤ Mod(𝒪_X)` are fully faithful.  They factor through
+`D(QCoh(𝒪_X))`, which is equivalent to `D_QCoh(𝒪_X)` ([Stacks, Tags 09T4, 0FDB]).
 
 ## Main definitions
 
@@ -135,8 +134,8 @@ instance faithful_quasicoherentι_mapDerivedCategory [IsNoetherian X] :
   letI := DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_isNoetherian X
   Functor.Faithful.of_iso (derivedQuasicoherentComparisonCompι.{u + 1} X)
 
-/-- The functor `D⁻(Coh(𝒪_X)) ⥤ D(𝒪_X)` of [Stacks, Tag 0FDB] is the functor
-`D⁻(Coh(𝒪_X)) ⥤ D(QCoh(𝒪_X))` of [Stacks, Tag 0FDA] followed by `D(QCoh(𝒪_X)) ⥤ D(𝒪_X)`. -/
+/-- The functor `D⁻(Coh(𝒪_X)) ⥤ D(𝒪_X)` induced by the inclusion is the functor
+`D⁻(Coh(𝒪_X)) ⥤ D(QCoh(𝒪_X))` followed by `D(QCoh(𝒪_X)) ⥤ D(𝒪_X)`. -/
 def coherentDerivedMinusToModulesIso [IsLocallyNoetherian X] :
     coherentDerivedMinusInclusion X ⋙
         (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapDerivedCategory ≅

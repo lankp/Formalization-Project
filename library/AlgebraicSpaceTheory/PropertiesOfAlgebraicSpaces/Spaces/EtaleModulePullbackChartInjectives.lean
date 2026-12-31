@@ -21,8 +21,6 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SmallEtale.isEquivalence_chartLocalizationInverse`: the functor from the
-  localization at a chart to the étale site of the chart is an equivalence.
 * `AlgebraicGeometry.Space.SmallEtale.isContinuous_chartLocalizationInverse`: the functor from the
   localization at a chart to the étale site of the chart is continuous.
 

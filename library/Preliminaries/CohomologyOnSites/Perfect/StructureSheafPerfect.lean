@@ -20,24 +20,13 @@ public import Preliminaries.ModulesOnSites.Sheaf.Invertible
 public import Preliminaries.SitesAndSheaves.GlobalSections
 
 /-!
-# The structure sheaf is a perfect object, and it is not a zero object
+# The structure sheaf is a perfect object
 
 Let `(C, O)` be a ringed site. The structure sheaf placed in degree zero,
-`AlgebraicGeometry.RingedSite.derivedStructureSheaf`, is a perfect object of `D(O)` in the sense
-of Stacks 08G5: it is represented by the complex `O[0]`, which is strictly perfect (`O` is free
-of rank one), and strict perfectness is inherited by every restriction to a slice, so the
-identity covering of each object already carries the local models.
-
-The second half of the file records that this object is *not* a zero object as soon as some
-section ring of `O` is not the zero ring. That is what the first half is for: a statement
-quantified over perfect objects says nothing unless some perfect object is not zero, and the
-only unconditional witness of perfection in this library so far was the zero object
-(`AlgebraicGeometry.RingedSite.isPerfect_of_isZero`).
-
-**Nothing here is a clause of a Stacks tag and nothing here is tagged.** These are inhabitants
-of the hypotheses of the tagged statements about perfect objects — in particular of the four
-assertions of Stacks 08JJ and of its ringed-space form Stacks 08DQ — and not part of any
-assertion.
+`AlgebraicGeometry.RingedSite.derivedStructureSheaf`, is a perfect object of `D(O)`: it is
+represented by the complex `O[0]`, which is strictly perfect (`O` is free of rank one), and strict
+perfectness is inherited by every restriction to a slice, so the identity covering of each object
+already carries the local models.
 
 ## Main results
 
@@ -63,17 +52,9 @@ since restriction to a slice is exact and carries the structure sheaf to the str
 slice.
 
 The universes of the objects of the site, of its morphisms and of the sections of the structure
-sheaf are independent, as they are for `AlgebraicGeometry.RingedSite.IsPerfectComplex`. The
-module sections are the sections of the structure sheaf, so the module universe is the ring
-universe and is not a further parameter. Keeping them independent is what lets the witness reach
-the small étale ringed site of an algebraic space, which is a
-`AlgebraicGeometry.RingedSite.{u + 1, u, u}`; see
+sheaf are independent, so the statements apply to the small étale ringed site of an algebraic space,
+a `AlgebraicGeometry.RingedSite.{u + 1, u, u}`; see
 `AlgebraicGeometry.Space.isPerfect_derivedStructureSheaf`.
-
-The non-vanishing is proved through cohomology rather than through the derived category: the
-degree-zero cohomology of `Q(O[0])` is the degree-zero cohomology of `O[0]`, which is `O` by
-`HomologicalComplex.singleObjHomologySelfIso`, and the cohomology functor carries a zero object
-to a zero object.
 
 ## References
 
@@ -142,7 +123,7 @@ theorem isStrictlyPerfect_restrictComplex_structureSheafComplex (V : X.C) :
     (DCAG.SheafOfModules.overFunctorUnitIso (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V).symm
     (isStrictlyPerfect_structureSheafComplex X)
 
-/-- **Stacks 08G5 is satisfied by the structure sheaf in degree zero.** The complex `O[0]` is a
+/-- **The structure sheaf in degree zero is a perfect complex.** The complex `O[0]` is a
 perfect complex: its restriction to every object of the site is strictly perfect, so the maximal
 sieve of each object carries the local models the definition asks for. -/
 theorem isPerfectComplex_structureSheafComplex :

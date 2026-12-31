@@ -33,9 +33,8 @@ namespace DCAG.SheafOfModules
 
 variable {X : RingedSpace.{u, u}} (U : Opens X.carrier)
 
-/-- The forward functor of the open-subspace equivalence is additive: it is the pushforward along
-the structure map of the equivalence of ringed sites
-(`DCAG.SheafOfModules.pushforward_openSubspacePhi`), which is additive. -/
+/-- The forward functor of the equivalence between modules on the slice site over `U` and modules on
+the open subspace `U` is additive, as a pushforward along a morphism of ringed sites. -/
 instance additive_openSubspaceEquiv_functor : (openSubspaceEquiv U).functor.Additive :=
   inferInstanceAs (_root_.SheafOfModules.pushforward.{u} (openSubspacePhi U)).Additive
 

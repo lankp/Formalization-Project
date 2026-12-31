@@ -220,7 +220,8 @@ variable (k : Type u) [Field k] (n : ℕ)
 /-- Let `T = Spec k[ε]`, let `p : ℙⁿ_T ⟶ T` be the projection and `f : T ⟶ Spec k` the structure
 morphism.  Then `f` and `p ≫ f` are proper, `ℙⁿ_T` is a local complete intersection, and
 `p^* : Dᵇ_coh(T) ⥤ Dᵇ_coh(ℙⁿ_T)` is an exact fully faithful `k`-linear functor.  So `T` is a local
-complete intersection by [Lan26l, Corollary 1.4]. -/
+complete intersection by `isLocalCompleteIntersection_of_fullyFaithful` ([Lan26l, Corollary 1.4]).
+-/
 theorem boundedCoherentPullback_projectiveSpace_dualNumber :
     let p := projToSpecCoeff k[ε] n
     let f := dualNumberHom k

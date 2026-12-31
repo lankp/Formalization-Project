@@ -42,8 +42,9 @@ quasi-coherent module, with its restriction to the identity chart.
 
 * `AlgebraicGeometry.Space.idChartRestriction`: the restriction of a module on the small étale site
   of `yoneda.obj U` to the Zariski site of the scheme underlying `U`, in the shape of the right
-  adjoint of Stacks 03DU, and `AlgebraicGeometry.Space.restrictToChartIsoIdChartRestriction` its
-  comparison with the restriction to the identity chart.
+  adjoint of the associated module functor `M ↦ Mᵃ`, and
+  `AlgebraicGeometry.Space.restrictToChartIsoIdChartRestriction` its comparison with the restriction
+  to the identity chart.
 -/
 
 @[expose] public noncomputable section
@@ -59,7 +60,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-! ### The restriction to the scheme underlying a representable algebraic space -/
 
 /-- The Zariski restriction to `Z₀` of a module on `h_Z`: the functor right adjoint to the
-associated module functor of Stacks 03DU. -/
+associated module functor, which pulls a module on `Z₀` back to the étale `Z₀`-schemes. -/
 def idChartRestriction (U : BigFppfOver B S hS) {hY : IsAlgebraicSpace B S hS (yoneda.obj U)}
     (M : Modules.{u, u} B S hS (yoneda.obj U) hY) :
     ((BigFppfOver.toScheme B S hS).obj U).Modules :=

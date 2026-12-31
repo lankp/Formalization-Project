@@ -20,13 +20,14 @@ complement (`DCAG.RelativeProj.splitQuotientComplement`). If `G` is free with ba
 `e : 𝒪_X^{⊕ ι} ≅ G`, then `U ≅ 𝔸(ι; X)` over `X`, the `j`-th coordinate being
 `λ(σ'(k_j)) / λ(σ)`, with `k_j = e(e_j)` and `λ : π^*F ⟶ 𝒪(1)` the tautological quotient.
 
-The proof is Yoneda with Tag 01O4. A morphism `f : T ⟶ 𝐏(F)` over `g : T ⟶ X` pulls back a
-quotient `q_f : g^*F ⟶ f^*𝒪(1)`; it lands in `U` exactly when `μ_f = q_f ∘ g^*σ` is an isomorphism
-(`DCAG.RelativeProj.isIso_pullback_map_hyperplane_iff`), and then `q_f` is, up to `μ_f`, the
-quotient `ρ_c = g^*τ + c ∘ g^*u : g^*F ⟶ 𝒪_T` of the morphism
+The proof is Yoneda with the universal property of `𝐏(F)`: the morphisms `T ⟶ 𝐏(F)` over `g : T ⟶ X`
+are the invertible quotients of `g^*F` ([Stacks, Tag 01O4]). A morphism `f : T ⟶ 𝐏(F)` over
+`g : T ⟶ X` pulls back a quotient `q_f : g^*F ⟶ f^*𝒪(1)`; it lands in `U` exactly when
+`μ_f = q_f ∘ g^*σ` is an isomorphism (`DCAG.RelativeProj.isIso_pullback_map_hyperplane_iff`), and
+then `q_f` is, up to `μ_f`, the quotient `ρ_c = g^*τ + c ∘ g^*u : g^*F ⟶ 𝒪_T` of the morphism
 `c = μ_f⁻¹ ∘ q_f ∘ g^*σ' : g^*G ⟶ 𝒪_T`
-(`DCAG.RelativeProj.UnitSplitting.overQuotientMap_comp_eq_splitQuotientMap`). Conversely every
-`c` is reached, by the morphism classifying `ρ_c`. So morphisms `T ⟶ U` over `X` are the morphisms
+(`DCAG.RelativeProj.UnitSplitting.overQuotientMap_comp_eq_splitQuotientMap`). Conversely every `c`
+is reached, by the morphism classifying `ρ_c`. So morphisms `T ⟶ U` over `X` are the morphisms
 `g^*G ⟶ 𝒪_T`, compatibly with pullback in `T`, and for `G` free these are the families
 `ι → Γ(T, 𝒪_T)`, which are the morphisms `T ⟶ 𝔸(ι; X)` over `X`
 (`AlgebraicGeometry.AffineSpace.homOfVector`).
@@ -278,7 +279,7 @@ section Classifying
 
 variable [F.IsQuasicoherent] [G.IsQuasicoherent] [Epi u] {T : Scheme.{u}}
 
-/-- **The morphism `T ⟶ 𝐏(F)` over `g` classifying the quotient `ρ_c`** (Tag 01O4). -/
+/-- **The morphism `T ⟶ 𝐏(F)` over `g` classifying the quotient `ρ_c`** ([Stacks, Tag 01O4]). -/
 def splitClassifyingMorphism (g : T ⟶ X)
     (c : (Scheme.Modules.pullback g).obj G ⟶ Scheme.unitModule T) : T ⟶ projectiveBundle X F :=
   ((tautologicalDatum F).classifyingMorphismOver ((Scheme.Modules.pullback g).obj F) (Iso.refl _)

@@ -19,10 +19,11 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Singularity
 
 Let `f_i : Y_i ⟶ S'` be proper morphisms to a Noetherian algebraic space and let
 `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)` be relatively perfect over each `Y_i`.  Then `Φ_E` induces a functor
-`Φ_E^sg : D_sg(Y₁) ⥤ D_sg(Y₂)`.  If the kernel `E_R = 𝐑𝓗om(E, p₂^!𝒪_{Y₂})` of the right adjoint of
-`Φ_E` is relatively perfect over each `Y_i` too, then `Φ_E^sg` is left adjoint to `Φ_{E_R}^sg`, and
-each of the two is fully faithful if and only if the cones of the unit, respectively of the counit,
-of `Φ_E ⊣ Φ_{E_R}` are perfect on `D^b_coh`.
+`Φ_E^sg : D_sg(Y₁) ⥤ D_sg(Y₂)`.  Let the kernel `E_R = 𝐑𝓗om(E, p₂^!𝒪_{Y₂})` of the right adjoint of
+`Φ_E` be relatively perfect over each `Y_i` too.  This is the *adjoint situation* of the docstrings
+below ([Lan26g, Setup 4.2]).  Then `Φ_E^sg` is left adjoint to `Φ_{E_R}^sg`, and each of the two is
+fully faithful if and only if the cones of the unit, respectively of the counit, of `Φ_E ⊣ Φ_{E_R}`
+are perfect on `D^b_coh`.
 
 ## Main definitions
 
@@ -34,9 +35,12 @@ of `Φ_E ⊣ Φ_{E_R}` are perfect on `D^b_coh`.
 
 ## Main results
 
-* `DCAG.SingularityCategory.nonempty_transformSg_adjunction` (Setup 4.2).
-* `DCAG.SingularityCategory.full_and_faithful_transformSg_iff` (Lemma 4.3).
-* `DCAG.SingularityCategory.full_and_faithful_symmTransformSg_iff` (Lemma 4.4).
+* `DCAG.SingularityCategory.nonempty_transformSg_adjunction`: `Φ_E^sg` is left adjoint to
+  `Φ_{E_R}^sg`.
+* `DCAG.SingularityCategory.full_and_faithful_transformSg_iff`: `Φ_E^sg` is fully faithful if and
+  only if the cones of the unit are perfect on `D^b_coh(Y₁)` (Lemma 4.3).
+* `DCAG.SingularityCategory.full_and_faithful_symmTransformSg_iff`: the same for `Φ_{E_R}^sg` and
+  the counit (Lemma 4.4).
 * `DCAG.SingularityCategory.full_and_faithful_transformSg_iff_trW_unit_app`,
   `…full_and_faithful_symmTransformSg_iff_trW_counit_app` (Lemma 4.10): it is enough to test the
   cones on a classical
@@ -344,10 +348,10 @@ variable {F : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory}
     (properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E).obj) (adj : F ⊣ G)
 
 include eF eG hR₁ hR₂ in
-/-- **Lemma 4.3** (`lem:fully_faithfull_left_adjoint_dsg`): in Setup 4.2, `Φ_E^sg` is fully faithful
-if and only if the cone of the unit `η_A` of `Φ_E ⊣ Φ_{E_R}` is perfect for all `A ∈ D^b_coh(Y₁)`.
-Here `F` and `G` are functors on `D_qc` lifting `Φ_E` and `Φ_{E_R}`, and `adj` is any adjunction
-`F ⊣ G`.
+/-- **Lemma 4.3** (`lem:fully_faithfull_left_adjoint_dsg`): in the adjoint situation, `Φ_E^sg` is
+fully faithful if and only if the cone of the unit `η_A` of `Φ_E ⊣ Φ_{E_R}` is perfect for all
+`A ∈ D^b_coh(Y₁)`. Here `F` and `G` are functors on `D_qc` lifting `Φ_E` and `Φ_{E_R}`, and `adj` is
+any adjunction `F ⊣ G`.
 
 Source statement: "Assume \Cref{setup:relatively_perfect_adjoint_pair}. Then
 $\Phi_E^{\operatorname{sg}}$ is fully faithful on $D_{\operatorname{sg}}$ if, and only if,
@@ -365,9 +369,10 @@ theorem full_and_faithful_transformSg_iff :
   full_and_faithful_dsgMap_iff _ h.1 eF eG adj _ h.2
 
 include h₁ eF eG in
-/-- **Lemma 4.4** (`lem:fully_faithfull_right_adjoint_dsg`): in Setup 4.2, `Φ_{E_R}^sg` is fully
-faithful if and only if the cone of the counit `ε_A` of `Φ_E ⊣ Φ_{E_R}` is perfect for all
-`A ∈ D^b_coh(Y₂)`.  The functors `F`, `G` and the adjunction are as in Lemma 4.3.
+/-- **Lemma 4.4** (`lem:fully_faithfull_right_adjoint_dsg`): in the adjoint situation, `Φ_{E_R}^sg`
+is fully faithful if and only if the cone of the counit `ε_A` of `Φ_E ⊣ Φ_{E_R}` is perfect for all
+`A ∈ D^b_coh(Y₂)`.  Here `F` and `G` are functors on `D_qc` lifting `Φ_E` and `Φ_{E_R}`, and `adj`
+is any adjunction `F ⊣ G`.
 
 Source statement: "Assume \Cref{setup:relatively_perfect_adjoint_pair}. Then
 $\Phi_{E_R}^{\operatorname{sg}}$ is fully faithful on $D_{\operatorname{sg}}$ if, and only if,
@@ -387,9 +392,10 @@ theorem full_and_faithful_symmTransformSg_iff :
 
 include eF eG hR₁ hR₂ in
 /-- **Lemma 4.10** (`lem:fully_faithful_iff_cone_of_classical_generator_is_perfect`), the functor
-`Φ_E^sg`: in Setup 4.2, let `G₁` be a classical generator of `D^b_coh(Y₁)`.  Then `Φ_E^sg` is fully
-faithful if and only if the cone of the unit `η_{G₁}` of `Φ_E ⊣ Φ_{E_R}` is perfect.  The functors
-`F`, `G` and the adjunction are as in Lemma 4.3.
+`Φ_E^sg`: in the adjoint situation, let `G₁` be a classical generator of `D^b_coh(Y₁)`.  Then
+`Φ_E^sg` is fully faithful if and only if the cone of the unit `η_{G₁}` of `Φ_E ⊣ Φ_{E_R}` is
+perfect.  Here `F` and `G` are functors on `D_qc` lifting `Φ_E` and `Φ_{E_R}`, and `adj` is any
+adjunction `F ⊣ G`.
 
 Source statement: "Assume \Cref{setup:relatively_perfect_adjoint_pair}. Then
 $\Phi^{\operatorname{sg}}_E$ (resp.\ $\Phi^{\operatorname{sg}}_{E_R}$) is fully faithful if, and
@@ -410,9 +416,10 @@ theorem full_and_faithful_transformSg_iff_trW_unit_app {G₁ : (DbCoh Y₁).Full
 
 include h₁ eF eG in
 /-- **Lemma 4.10** (`lem:fully_faithful_iff_cone_of_classical_generator_is_perfect`), the functor
-`Φ_{E_R}^sg`: in Setup 4.2, let `G₂` be a classical generator of `D^b_coh(Y₂)`.  Then `Φ_{E_R}^sg`
-is fully faithful if and only if the cone of the counit `ε_{G₂}` of `Φ_E ⊣ Φ_{E_R}` is perfect.  The
-functors `F`, `G` and the adjunction are as in Lemma 4.3.
+`Φ_{E_R}^sg`: in the adjoint situation, let `G₂` be a classical generator of `D^b_coh(Y₂)`.  Then
+`Φ_{E_R}^sg` is fully faithful if and only if the cone of the counit `ε_{G₂}` of `Φ_E ⊣ Φ_{E_R}` is
+perfect.  Here `F` and `G` are functors on `D_qc` lifting `Φ_E` and `Φ_{E_R}`, and `adj` is any
+adjunction `F ⊣ G`.
 
 Source statement: "Assume \Cref{setup:relatively_perfect_adjoint_pair}. Then
 $\Phi^{\operatorname{sg}}_E$ (resp.\ $\Phi^{\operatorname{sg}}_{E_R}$) is fully faithful if, and

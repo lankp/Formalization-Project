@@ -14,40 +14,27 @@ public import Preliminaries.CommutativeAlgebra.Depth.SemilinearEquivCohenMacaula
 # The single nonvanishing cohomology module of a dualizing complex is maximal Cohen--Macaulay
 
 Let `A` be a Noetherian local ring and `K` a dualizing complex over `A` all of whose cohomology
-modules vanish outside one degree `n`. Then `H^n(K)` is a maximal Cohen--Macaulay `A`-module.
+modules vanish outside one degree `n`. Then `H^n(K)` is a maximal Cohen--Macaulay `A`-module
+([Stacks, Tag 0AWS]).
 
-This is the last clause of [Stacks, Tag 0AWS] with the normalization hypothesis removed.
-`Dualizing.dualizingModule_isMaximalCohenMacaulay` concludes maximal Cohen--Macaulayness of
-`Dualizing.dualizingModule K = H^{-\dim A}(K)` for a *normalized* `K`, and a consumer that
-arrives with a complex concentrated in some other degree — the globally constant degree of
-[Stacks, Tag 0AWT], say — cannot use it on the nose. The two are reconciled here: exactly one
-shift of `K` is normalized (`Dualizing.exists_isNormalizedDualizingComplex_shift`), that shift
-moves the single nonvanishing degree without creating a second one, and a dualizing complex over
-a Noetherian local ring is nonzero, so the single degree of the normalized shift *is*
-`-\dim A`. The shift between `n` and `-\dim A` is therefore determined, and the dualizing module
-of the normalized shift is `H^n(K)` itself.
+For a *normalized* `K` over a Cohen--Macaulay `A` this is
+`Dualizing.dualizingModule_isMaximalCohenMacaulay`, with `n = -\dim A`. In general exactly one shift
+of `K` is normalized (`Dualizing.exists_isNormalizedDualizingComplex_shift`). A dualizing complex
+over a Noetherian local ring is nonzero, so the one degree of the normalized shift is `-\dim A`, and
+its dualizing module is `H^n(K)`.
 
 ## Main results
 
 * `Dualizing.exists_not_isZero_homology` — a dualizing complex over a Noetherian local ring has a
-  nonvanishing cohomology module. Its normalized shift has one in degree `-depth(A)` by
-  [Stacks, Tag 0AWR].
-* `Dualizing.isMaximalCohenMacaulay_homology_of_concentrated` — the clause itself.
+  nonvanishing cohomology module. Its normalized shift has one in degree `-depth(A)`
+  ([Stacks, Tag 0AWR]).
+* `Dualizing.isMaximalCohenMacaulay_homology_of_concentrated` — the statement on `H^n(K)`.
 
 ## Implementation notes
 
-Both results are stated for an arbitrary dualizing complex at the standard model of the derived
-category, which is the model `Dualizing.IsNormalizedDualizingComplex` is pinned at; see the
-implementation notes of
-`library/DerivedCategoriesInGeometry/Scheme/DualizingComplexes/NormalizedShift.lean` for why that
-pin
-is forced and why it is harmless over `ModuleCat A`.
-
-`Dualizing.homologyShiftObjIsoOfEq` is the degree bookkeeping `H^i(K⟦m⟧) ≅ H^{m+i}(K)`, the shift
-sequence of `DerivedCategory.homologyFunctor`. The same definition is `private` in
-`library/DerivedCategoriesInGeometry/Scheme/DualityForSchemes/CohenMacaulayLocus.lean`, whose copy
-predates this file;
-it is public here because both statements above are about a shift.
+The statements are for the standard model of the derived category, as is
+`Dualizing.IsNormalizedDualizingComplex`. The isomorphism `Dualizing.homologyShiftObjIsoOfEq` is
+`H^i(K⟦m⟧) ≅ H^{m+i}(K)`.
 
 ## References
 
@@ -82,7 +69,8 @@ private theorem isZero_homology_shift_of_isZero {A : Type u} [CommRing A]
   hz.of_iso (homologyShiftObjIsoOfEq K m i j h)
 
 /-- **A dualizing complex over a Noetherian local ring is nonzero.** Its normalized shift has a
-nonvanishing cohomology module in degree `-depth(A)` by [Stacks, Tag 0AWR]. -/
+nonvanishing cohomology module in degree `-depth(A)`, by
+`Dualizing.depth_eq_least_nonzero_homology`. -/
 theorem exists_not_isZero_homology {A : Type u} [CommRing A] [IsNoetherianRing A]
     [IsLocalRing A] (K : DerivedCategory (ModuleCat.{u} A)) (hK : IsDualizingComplex K) :
     ∃ i : ℤ, ¬ IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) := by
@@ -106,9 +94,10 @@ private theorem isMaximalCohenMacaulay_homology_of_concentrated_aux {A : Type u}
       ((CochainComplex.singleFunctor (ModuleCat.{u} A)
         (-(localRingDimension A : ℤ))).obj (dualizingModule (K⟦-m⟧))))
 
-/-- **Stacks Project, Tag 0AWS, the final assertion, with the normalization hypothesis removed.**
-If a dualizing complex over a Noetherian local ring has all its cohomology concentrated in one
-degree `n`, then that cohomology module is maximal Cohen--Macaulay.
+/-- **The cohomology of a dualizing complex that is concentrated in one degree is maximal
+Cohen--Macaulay** ([Stacks, Tag 0AWS], the final assertion, for a normalized dualizing complex). If
+a dualizing complex over a Noetherian local ring has all its cohomology concentrated in one degree
+`n`, then that cohomology module is maximal Cohen--Macaulay.
 
 The degree `n` is not assumed to be `-\dim A`: it is *forced* to be, because the normalizing
 shift moves the single nonvanishing degree to `-\dim A` and a dualizing complex is nonzero, so

@@ -87,8 +87,8 @@ theorem _root_.strictlyAssociatedPrimes_subset_of_injective {f : X →ₗ[S] Y}
   exact mem_strictlyAssociatedPrimes_iff_colon_singleton.mpr
     ⟨hq, f w, (colon_singleton_apply hf w).trans hw⟩
 
-/-- Associated primes, in the sense of Stacks 00LA over an arbitrary commutative ring, of the
-middle term of a left exact sequence `0 → X → Y → Z` are associated primes of one of the ends. -/
+/-- Let `S` be a commutative ring. Primes that are annihilators of an element of the middle term of
+a left exact sequence `0 → X → Y → Z` are annihilators of an element of one of the ends. -/
 theorem _root_.strictlyAssociatedPrimes_subset_union_of_exact {f : X →ₗ[S] Y} {g : Y →ₗ[S] Z}
     (hf : Function.Injective f) (h : Function.Exact f g) :
     strictlyAssociatedPrimes S Y ⊆ strictlyAssociatedPrimes S X ∪ strictlyAssociatedPrimes S Z := by

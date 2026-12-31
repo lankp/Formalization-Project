@@ -168,9 +168,7 @@ end Projective
 
 section Free
 
-/-- Extension of scalars of a free module is free.  AxiomMath has this as `free_extendScalars`
-(`StacksFrontier.Homology.HomComplex.Evaluation.TensorHomRestrictKFlat`), which the modules on
-Mathlib alone cannot import. -/
+/-- Extension of scalars of a free module is free. -/
 lemma free_extendScalars (X : ModuleCat.{u} S₀) [Module.Free S₀ X] :
     Module.Free S ((extendScalars.{u, u, u} f).obj X) :=
   letI := f.toAlgebra

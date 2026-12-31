@@ -14,10 +14,11 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionAs
 /-!
 # The system of morphism groups in the relative descent situation
 
-Let `S = lim S_i`, `X_i = S_i ×_{S₀} X₀` and `X = S ×_{S₀} X₀` as in [Stacks, Tag 0DI6], and let
-`K₀` and `L₀` be objects of `D(𝒪_{X₀})` with derived pullbacks `K_i`, `L_i`, `K`, `L`. The groups
-`Hom(K_i, L_i)` form a system with a map to `Hom(K, L)`. Restriction to a quasi-compact open of `X₀`
-is a map of such systems.
+In a relative descent situation (`AlgebraicGeometry.RelativeDescentSituation`, [Stacks, Tag 0DI6])
+`S = lim S_i` is a limit with affine transition morphisms, `X₀ ⟶ S₀` is flat of finite presentation,
+`X_i = S_i ×_{S₀} X₀` and `X = S ×_{S₀} X₀`. Let `K₀` and `L₀` be objects of `D(𝒪_{X₀})` with
+derived pullbacks `K_i`, `L_i`, `K`, `L`. The groups `Hom(K_i, L_i)` form a system with a map to
+`Hom(K, L)`. Restriction to a quasi-compact open of `X₀` is a map of such systems.
 
 ## Main definitions
 

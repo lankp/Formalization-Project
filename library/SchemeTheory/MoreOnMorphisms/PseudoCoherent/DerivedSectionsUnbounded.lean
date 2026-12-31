@@ -24,8 +24,10 @@ affine opens of `S`.
 * `AlgebraicGeometry.derivedSectionsUnbounded`: the functor `RΓ(U, -) : D(𝒪_X) ⥤ D(Γ(X, U))`.
 * `AlgebraicGeometry.Scheme.Hom.DerivedSectionsPseudoCoherentOn'`: `RΓ(U, E)` is `m`-pseudo-coherent
   relative to `Γ(S, V)`.
-* `AlgebraicGeometry.DerivedSectionsPseudoCoherentComparison'`: the equivalence of the three
-  conditions of [Stacks, Tag 09VF].
+* `AlgebraicGeometry.DerivedSectionsPseudoCoherentComparison'`: the equivalence of three conditions
+  on `E`: it is `m`-pseudo-coherent relative to `S`; `RΓ(U, E)` is relatively `m`-pseudo-coherent
+  for the affine opens `U` of some coverings of `S` and of the inverse images; `RΓ(U, E)` is so for
+  all affine opens `U` over affine opens of `S` ([Stacks, Tag 09VF]).
 
 ## Main results
 

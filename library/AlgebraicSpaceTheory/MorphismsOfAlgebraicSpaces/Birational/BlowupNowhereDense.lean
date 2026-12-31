@@ -101,7 +101,9 @@ theorem dense_and_dense_and_isIso_blowUpToBase (hI : IsNowhereDense (I.support :
     I.dense_blowUpToBase_preimage_compl_support, isIso_blowUp_restrict_compl_support I⟩
 
 /-- **Reminder 8.6** (`remind:blow-up`), the last claim: the blow-up of a Noetherian scheme in a
-nowhere dense closed subscheme is birational in the sense of [Stacks, Tag 01RO].
+nowhere dense closed subscheme is birational: it induces a bijection between the generic points of
+the irreducible components and isomorphisms of the local rings at these points
+(`AlgebraicGeometry.IsBirational`, [Stacks, Tag 01RO]).
 
 Source statement: "Hence, if $C$ is nowhere dense, then $b$ is projective and birational."
 

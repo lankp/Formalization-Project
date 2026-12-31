@@ -74,7 +74,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Sequences of cuts -/
 
-/-- The functor `Φ^T` of a cut is an equivalence, by Lemma B.6 and Theorem A.5. -/
+/-- The functor `Φ^T` of a cut is an equivalence: the morphism is proper with structure sheaf as
+derived direct image, and its fibres have dimension at most `1`, so `isEquivalence_quotientPush`
+applies. -/
 private theorem isEquivalence_quotientPush_cutFan (hX : IsNoetherianSpace X) (u : M)
     {T : Set (Pts (toricProduct b Δ X))} (hT : IsClosed T) :
     (quotientPush (toricProductMap b (isRefinement_cutFan Δ u) X)
@@ -221,7 +223,7 @@ private theorem isProper_map (B : BigFppfSite.{u}) (h : IsRefinement Δ' Δ) :
   MorphismProperty.of_isPullback (P := @IsProper)
     (toricScheme.isPullback_baseChange_map (ULift.{u} ℤ) R h) (isProper_map_int B h)
 
-/-! ### Theorem B.8 -/
+/-! ### The morphism of a refinement -/
 
 /-- **Theorem B.8** (`thm:cd2-toric`), properness: let `Δ'` be a refinement of a fan `Δ` and let
 $f : X_{Δ'} → X_Δ$ be its morphism.  Then $f × \mathrm{id}_X$ is proper.

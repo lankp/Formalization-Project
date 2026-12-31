@@ -100,9 +100,7 @@ theorem exists_forall_mul_mem_of_le_comap_map [Algebra R S] [IsNoetherianRing R]
 /-! ### The dimension of a quotient -/
 
 /-- If `x` is regular in `S ⧸ 𝔟`, then the dimension of `S ⧸ (𝔟 + (x))` is at most that of `S ⧸ 𝔟`
-minus one.  AxiomMath has this statement in
-`StacksFrontier/AlgebraicGeometry/FormalGeometry/VarbaroConnectedness.lean`, which a module on
-Mathlib alone does not import. -/
+minus one. -/
 private theorem ringKrullDim_quotient_sup_span_singleton_add_one_le {𝔟 : Ideal S} {x : S}
     (hx : Ideal.Quotient.mk 𝔟 x ∈ nonZeroDivisors (S ⧸ 𝔟)) :
     ringKrullDim (S ⧸ 𝔟 ⊔ Ideal.span {x}) + 1 ≤ ringKrullDim (S ⧸ 𝔟) := by

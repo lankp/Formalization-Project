@@ -30,10 +30,10 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- **A coherent module whose stalk at `x` is free of rank one is trivial near `x`.** The stalk
-identification `𝒪_{X, x}`-linear `M_x ≅ 𝒪_{X, x}` is transported to the spelling of the stalk
-ring computed in `RingCat` (`SemilinearStalk.commStalkRingEquiv`), and [Stacks, Tag 0B8J]
-spreads it to an isomorphism `M|_W ≅ 𝒪_W` on an open neighbourhood. -/
+/-- **A coherent module whose stalk at `x` is free of rank one is trivial near `x`.** The `𝒪_{X,
+x}`-linear identification `M_x ≅ 𝒪_{X, x}` is transported to the stalk ring computed in `RingCat`
+(`SemilinearStalk.commStalkRingEquiv`), and spreads to an isomorphism `M|_W ≅ 𝒪_W` on an open
+neighbourhood ([Stacks, Tag 0B8J]). -/
 theorem exists_restrict_iso_unit_of_stalk_linearEquiv {X : Scheme.{u}} [IsLocallyNoetherian X]
     (M : X.Modules) (hM : _root_.SheafOfModules.IsCoherent.{u} M) (x : X)
     (e : letI : Module (X.presheaf.stalk x) (ToType (M.presheaf.stalk x)) :=

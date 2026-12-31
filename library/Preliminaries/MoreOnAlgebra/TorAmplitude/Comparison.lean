@@ -93,10 +93,10 @@ public lemma projectiveObjects_cover (X : ModuleCat.{u} R) :
     ∃ (Y : ModuleCat.{u} R) (_ : projectiveObjects R Y) (p : Y ⟶ X), Epi p :=
   ⟨Projective.over X, inferInstance, Projective.π X, inferInstance⟩
 
-/-- Every bounded above cochain complex of modules receives a quasi-isomorphism from a bounded
-above complex of projective modules: resolve the canonical truncations by Stacks 06XX, and use
-that the inclusion of `τ_{≤ n} K` into `K` is an isomorphism once `K` is strictly bounded above
-by `n`. See also [SGA, 4½ Etat_0 3.1.9]. -/
+/-- Every bounded above cochain complex of modules receives a quasi-isomorphism from a bounded above
+complex of projective modules: resolve the canonical truncations by
+`CochainComplex.exists_sequence_quasiIso_truncLE`, and use that the inclusion of `τ_{≤ n} K` into
+`K` is an isomorphism once `K` is strictly bounded above by `n`. See also [SGA, 4½ Etat_0 3.1.9]. -/
 public lemma exists_projective_resolution (K : CochainComplex (ModuleCat.{u} R) ℤ) (d : ℤ)
     [K.IsStrictlyLE d] :
     ∃ (P : CochainComplex (ModuleCat.{u} R) ℤ) (m : ℤ) (π : P ⟶ K),

@@ -19,10 +19,10 @@ public import SchemeTheory.PropertiesOfSchemes.ColimitClose.Basic
 # An object of `D_QCoh` orthogonal to enough modules is zero
 
 Let `X` be a quasi-compact and quasi-separated scheme with an ample invertible module, and let `𝒯`
-be a class of `𝒪_X`-modules such that every quasi-coherent `𝒪_X`-module of finite type is a
-quotient of a finite direct sum of members of `𝒯`. An object `K` of `D_QCoh(𝒪_X)` with only the
-zero morphism from `M[-p]`, for `M` in `𝒯` and every `p`, is zero. This is a step of
-[Stacks, Tag 0A9V].
+be a class of `𝒪_X`-modules such that every quasi-coherent `𝒪_X`-module of finite type is a quotient
+of a finite direct sum of members of `𝒯`. An object `K` of `D_QCoh(𝒪_X)` with only the zero morphism
+from `M[-p]`, for `M` in `𝒯` and every `p`, is zero. This is a step in the proof that
+`𝒪 ⊕ 𝒪(-1) ⊕ ⋯ ⊕ 𝒪(-n)` generates `D_QCoh` of `P^n_A` ([Stacks, Tag 0A9V]).
 
 ## Main results
 

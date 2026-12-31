@@ -146,8 +146,10 @@ private theorem prop_single_X₁ {E : ShortComplex (Space.Modules.{u, u} B S hS 
 
 /-- Let `M` be a coherent module on a Noetherian algebraic space `X`, supported in `T` and not in
 the triangulated subcategory `P`.  Then there is a quasi-coherent sheaf of ideals `I` on an integral
-closed subspace `i : W ⟶ X` such that `i_* I` is supported in `T` and not in `P`: one of the
-successive quotients of the filtration of [Stacks, Tag 07UR]. -/
+closed subspace `i : W ⟶ X` such that `i_* I` is supported in `T` and not in `P`.  Indeed `M` has a
+finite filtration whose successive quotients are of the form `i_* I`
+(`AlgebraicGeometry.Space.hasIdealDevissage_of_isCoherent`, [Stacks, Tag 07UR]), and one of them is
+not in `P`. -/
 private theorem exists_ideal_not_prop (hX : IsNoetherianSpace X) {T : Set (Pts X)}
     {M : Space.Modules.{u, u} B S hS X.1 X.2} (hM : IsCoherent B S hS X.1 X.2 M)
     (hs : supportedModules B S hS X T M) (h : ¬ P ((DerivedCategory.singleFunctor _ 0).obj M)) :
@@ -225,11 +227,11 @@ private lemma isZero_modulePushforward_of_eq_bot {W : AlgebraicSpaces B S hS} (i
   rw [h]
   exact Functor.map_isZero _ (SheafOfModules.Submodule.isZero_toSheafOfModules_bot _)
 
-/-- **The dévissage in the proof of Theorem 3.11.**  Let `X` be a Noetherian algebraic space, `Z` a
-closed subset of `|X|` and `P` a triangulated subcategory of `D(X)` which does not contain
-`D^b_{coh,Z}(X)`.  Then there is an integral closed subspace `i : W ⟶ X` with `|W| ⊆ Z` such that
-`i_*𝒪_W` does not lie in `P` and `P` contains `D^b_{coh,T}(X)` for every closed subset `T ≠ |W|` of
-`|W|`. -/
+/-- **Dévissage to the structure sheaf of an integral closed subspace.**  Let `X` be a Noetherian
+algebraic space, `Z` a closed subset of `|X|` and `P` a triangulated subcategory of `D(X)` which
+does not contain `D^b_{coh,Z}(X)`.  Then there is an integral closed subspace `i : W ⟶ X` with `|W|
+⊆ Z` such that `i_*𝒪_W` does not lie in `P` and `P` contains `D^b_{coh,T}(X)` for every closed
+subset `T ≠ |W|` of `|W|`.  This is a step of the proof of [Lan26m, Theorem 3.11]. -/
 theorem exists_isIntegralSpace_not_structureSheafPushforward (hX : IsNoetherianSpace X)
     {Z : Set (Pts X)} (hZ : IsClosed Z) (h : ¬ DbCohSupported X Z ≤ P) :
     ∃ (W : AlgebraicSpaces B S hS) (i : W ⟶ X), IsClosedImmersion B S hS i.hom ∧

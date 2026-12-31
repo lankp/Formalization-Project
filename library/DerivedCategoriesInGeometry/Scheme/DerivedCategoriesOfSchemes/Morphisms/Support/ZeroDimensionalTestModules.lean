@@ -106,9 +106,9 @@ theorem supp_pointTestModule (x : X) (hx : IsClosed ({x} : Set X)) {t : ℕ} (ht
 /-- The cohomology sheaves of a pseudo-coherent object of `D(𝒪_X)` on a locally Noetherian
 scheme are coherent in every degree.
 
-A pseudo-coherent object is `m`-pseudo-coherent for every `m`, and it has quasi-coherent
-cohomology in every degree by [Stacks, Tag 08E5], which is the input that [Stacks, Tag 08E8]
-needs to turn `m`-pseudo-coherence into coherence of `H^i` for `i ≥ m`. -/
+A pseudo-coherent object is `m`-pseudo-coherent for every `m`, and it has quasi-coherent cohomology
+in every degree ([Stacks, Tag 08E5]); for such an object `m`-pseudo-coherence gives coherence of
+`H^i` for `i ≥ m` ([Stacks, Tag 08E8]). -/
 theorem isCoherent_homology_of_isPseudoCoherent (X : Scheme.{u}) [IsLocallyNoetherian X]
     (E : DerivedCategory X.Modules)
     (hE : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) E) (i : ℤ) :
@@ -126,8 +126,9 @@ theorem isCoherent_homology_of_isPerfect (X : Scheme.{u}) [IsLocallyNoetherian X
     ((DerivedCategory.homologyFunctor X.Modules i).obj E).IsCoherent :=
   isCoherent_homology_of_isPseudoCoherent X E hE.isPseudoCoherent i
 
-/-- On a locally Noetherian scheme the cohomology sheaves of a perfect object are coherent in every
-degree, with perfect in the sense of [Stacks, Tag 08CM]. -/
+/-- On a locally Noetherian scheme the cohomology sheaves of a perfect object, one that is locally a
+bounded complex of direct summands of finite free modules ([Stacks, Tag 08CM]), are coherent in
+every degree. -/
 theorem isCoherent_homology_of_isPerfect' (X : Scheme.{u}) [IsLocallyNoetherian X]
     (E : DerivedCategory X.Modules)
     (hE : DCAG.Cohomology.PerfectComplexes.IsPerfect

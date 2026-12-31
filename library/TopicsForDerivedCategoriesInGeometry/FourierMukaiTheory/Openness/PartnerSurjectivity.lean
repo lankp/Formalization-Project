@@ -14,14 +14,11 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Equivalenc
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Deformation
 
 /-!
-# GL26 Corollary 12.5: full faithfulness and Noetherian base change
+# Full faithfulness of an integral transform and Noetherian base change
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §12.1
-(`sec:loci_rel_perf`), over algebraic spaces.
-
-**Corollary 12.5** (`cor:FM_partners_detects_surjectivity`): in Setup 2.20
-(`setup:fm_cube_pullback`), let `K ∈ D_qc(Y₁ ×_S Y₂)` be pseudocoherent and relatively perfect
-over each `Y_i`.
+Let `f_i : Y_i ⟶ S`, for `i = 1, 2`, be proper and flat, `t : T ⟶ S` a morphism of Noetherian
+algebraic spaces and `K ∈ D_qc(Y₁ ×_S Y₂)` pseudocoherent and relatively perfect over each `Y_i`.
+Denote by `L(t')^*K` the base change of `K` to `Y₁ ×_S Y₂ ×_S T` ([GL26, Corollary 12.5]).
 
 1. If `Φ_K` is fully faithful (resp. an equivalence) on `D^b_coh`, then so is `Φ_{L(t')^*K}`.
 2. Suppose `t` is surjective.  If `Φ_{L(t')^*K}` is fully faithful (resp. an equivalence) on
@@ -39,11 +36,12 @@ over each `Y_i`.
   (`equiv = true`), from the results listed below.
 * `ffLocus_eq_univ_iff`: `Φ_K` is fully faithful (an equivalence) on `D^b_coh` iff
   `fm(K) = |S|` (resp. `FM(K) = |S|`).
-* `ffOrEquivOn_dqc_fibreTransform_of_dbCoh`, `ffOrEquivOn_dbCoh_fibreTransform_of_dqc`: Lemma 10.9
-  (`lem:equivalences_induced`) for the fibre of `Φ_K` at a representative.
+* `ffOrEquivOn_dqc_fibreTransform_of_dbCoh`, `ffOrEquivOn_dbCoh_fibreTransform_of_dqc`: for the
+  fibre of `Φ_K` at a representative, full faithfulness (an equivalence) on `D_qc` and on `D^b_coh`
+  are the same.
 
-The "in particular" clause of part 1 (Fourier–Mukai partners) rests on Remark 2.7
-(`rem:rel_perfect_is_free`); it is `areFourierMukaiPartners_baseChange`
+So the base changes of Fourier–Mukai partners are Fourier–Mukai partners:
+`areFourierMukaiPartners_baseChange`
 (`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/Partners.lean`).
 
 ## Implementation notes
@@ -97,7 +95,7 @@ theorem ffLocus_true (K : D B S hS (pullback f₁ f₂)) :
 
 end Locus
 
-/-! ### Lemma 10.9 for a fibre -/
+/-! ### A fibre transform on `D_qc` and on `D^b_coh` -/
 
 section Fibre
 
@@ -136,12 +134,12 @@ theorem ffOrEquivOn_dbCoh_fibreTransform_of_dqc (hS' : IsNoetherianSpace S') (hf
   · exact (hL.1.out 1 2).1 h
   · exact (hL.2.2.out 1 2).1 h
 
-/-- **`Φ_K` is fully faithful (an equivalence) on `D^b_coh` iff `fm(K) = |S'|`
-(resp. `FM(K) = |S'|`)** (the first step of the proof of Corollary 12.5): in Setup 2.20, for
-`K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`.  "⇒" is
-Proposition 10.12 (`ascent_dbCoh_quasiAffine`) and Lemma 10.9 for the fibres; "⇐" is Lemma 10.9 for
-the fibres and
-Theorem 10.13, (4) ⇒ (1) (`tfae_descentAscent`). -/
+/-- **`Φ_K` is fully faithful (an equivalence) on `D^b_coh` iff `fm(K) = |S'|` (resp.
+`FM(K) = |S'|`)** ([GL26, proof of Corollary 12.5]), for `f_i : Y_i ⟶ S'` proper and flat, `S'`
+Noetherian and `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`.
+"⇒": the property passes to the fibres, as representatives are quasi-affine
+(`ascent_dbCoh_quasiAffine`); "⇐": it descends from the fibres (`tfae_descentAscent`).  On the
+fibres it is the same for `D_qc` and for `D^b_coh`. -/
 theorem ffLocus_eq_univ_iff (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
@@ -166,14 +164,15 @@ theorem ffLocus_eq_univ_iff (hS' : IsNoetherianSpace S')
 
 end Fibre
 
-/-! ### Corollary 12.5 -/
+/-! ### Base change and descent along a surjective morphism -/
 
 section Corollary
 
 variable {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
-/-- **Corollary 12.4 for both loci** (`preimage_fmLocus_eq_and_preimage_FMLocus_eq`):
-in Setup 2.20, for `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`,
+/-- **Corollary 12.4 for both loci** (`preimage_fmLocus_eq_and_preimage_FMLocus_eq`), the loci
+commute with base change: for `f_i : Y_i ⟶ S'` proper and flat, `S'` Noetherian, `t : T ⟶ S'` and
+`K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`,
 `|t|⁻¹(fm(K)) = fm(L(t')^*K)` and `|t|⁻¹(FM(K)) = FM(L(t')^*K)`. -/
 theorem preimage_ffLocus_eq (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
@@ -188,10 +187,11 @@ theorem preimage_ffLocus_eq (hS' : IsNoetherianSpace S')
   · exact h.1
   · exact h.2
 
-/-- In Setup 2.20, for `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each
-`Y_i`, `Φ_{L(t')^*K}` is fully faithful (resp. an equivalence) on `D^b_coh` if and only if
-`fm(L(t')^*K) = |T|` (resp. `FM(L(t')^*K) = |T|`): `ffLocus_eq_univ_iff` over `T`, the kernel
-`L(t')^*K` being relatively perfect over each `Y_i ×_{S'} T` (Corollary 6.18). -/
+/-- For `f_i : Y_i ⟶ S'` proper and flat, `t : T ⟶ S'` a morphism of Noetherian algebraic spaces and
+`K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, `Φ_{L(t')^*K}` is
+fully faithful (resp. an equivalence) on `D^b_coh` if and only if `fm(L(t')^*K) = |T|` (resp.
+`FM(L(t')^*K) = |T|`): `ffLocus_eq_univ_iff` over `T`, the kernel `L(t')^*K` being relatively
+perfect over each `Y_i ×_{S'} T` (`isRelPerfOver_baseChangeKernel_of_isNoetherianSpace`). -/
 theorem ffLocus_baseChangeKernel_eq_univ_iff
     (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
@@ -244,7 +244,7 @@ theorem fFOrEquivOn_dbCoh_baseChange_and_surjective_descent
   have hS := ffLocus_eq_univ_iff f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 equiv
   have hTT := ffLocus_baseChangeKernel_eq_univ_iff f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1
     h2 equiv
-  -- Corollary 12.4
+  -- the loci commute with base change
   have h124 := preimage_ffLocus_eq f₁ f₂ t hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 equiv
   refine ⟨fun h ↦ hTT.2 ?_, fun hsurj h ↦ hS.2 (Set.eq_univ_of_forall fun p ↦ ?_)⟩
   · rw [← h124, hS.1 h, Set.preimage_univ]

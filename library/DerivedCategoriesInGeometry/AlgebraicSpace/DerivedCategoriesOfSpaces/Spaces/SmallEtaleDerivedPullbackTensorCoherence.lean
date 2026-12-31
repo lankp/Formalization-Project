@@ -15,13 +15,14 @@ public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackTen
 public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 
 /-!
-# `Rg_*` of the map of Stacks 08JF on algebraic spaces
+# `Rg_*` of the comparison of pullback with internal Hom on algebraic spaces
 
 Let `g : X' ⟶ X` be a quasi-compact and quasi-separated morphism of algebraic spaces. For
-`M, K ∈ D(𝒪_X)` the map of Stacks 08JF is `φ : Lg^*R𝓗om(M, K) ⟶ R𝓗om(Lg^*M, Lg^*K)`. For
-`R𝓗om(M, K)` and `K` in `D_QCoh(𝒪_X)`, `Rg_*φ` is invertible as soon as the tensor–Hom diagonal
-`Rg_*𝒪_{X'} ⊗^L R𝓗om(M, K) ⟶ R𝓗om(M, Rg_*𝒪_{X'} ⊗^L K)` is. The isomorphism of Stacks 07A4 is
-compatible with the associators of `⊗^L`.
+`M, K ∈ D(𝒪_X)` let `φ : Lg^*R𝓗om(M, K) ⟶ R𝓗om(Lg^*M, Lg^*K)` be the comparison map ([Stacks, Tag
+08JF]). For `R𝓗om(M, K)` and `K` in `D_QCoh(𝒪_X)`, `Rg_*φ` is invertible as soon as the tensor–Hom
+diagonal `Rg_*𝒪_{X'} ⊗^L R𝓗om(M, K) ⟶ R𝓗om(M, Rg_*𝒪_{X'} ⊗^L K)` is. The isomorphism
+`Lg^*(A ⊗^L A') ≅ Lg^*A ⊗^L Lg^*A'` ([Stacks, Tag 07A4]) is compatible with the associators of
+`⊗^L`.
 
 ## Main definitions
 
@@ -31,8 +32,8 @@ compatible with the associators of `⊗^L`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`: Stacks 07A4 is
-  compatible with the associators.
+* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`: `Lg^*(A ⊗^L A') ≅
+  Lg^*A ⊗^L Lg^*A'` is compatible with the associators.
 * `AlgebraicGeometry.Space.isIso_derivedPushforward_map_smallEtaleDerivedPullbackSheafHomMap`:
   `Rg_*φ` is invertible when the tensor–Hom diagonal at `Rg_*𝒪_{X'}` is.
 
@@ -61,8 +62,8 @@ attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqual
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X X' : AlgebraicSpaces B S hS}
 
-/-- The associator `(K ⊗^L L) ⊗^L M ≅ K ⊗^L (L ⊗^L M)` of the derived tensor product on an
-algebraic space: the associativity constraint of the monoidal structure of Stacks 0FPT on `D(𝒪_X)`,
+/-- The associator `(K ⊗^L L) ⊗^L M ≅ K ⊗^L (L ⊗^L M)` of the derived tensor product on an algebraic
+space: the associativity constraint of the monoidal structure on `D(𝒪_X)` ([Stacks, Tag 0FPT]),
 transported to `⊗^L`. -/
 abbrev smallEtaleDerivedTensorAssociator (X : AlgebraicSpaces B S hS)
     (A A' A'' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
@@ -77,7 +78,7 @@ abbrev smallEtaleDerivedTensorLeftUnitor (X : AlgebraicSpaces B S hS) :
     (smallEtaleDerivedTensor B S hS X).obj (structureDerived X) ≅ 𝟭 _ :=
   (smallEtaleDerivedTensorProduct B S hS X).leftUnitor
 
-/-- The isomorphism of Stacks 07A4 on algebraic spaces is compatible with the associators of `⊗^L`:
+/-- The isomorphism `Lg^*(A ⊗^L A') ≅ Lg^*A ⊗^L Lg^*A'` is compatible with the associators of `⊗^L`:
 for `g : X' ⟶ X` and `A, A', A'' ∈ D(𝒪_X)` the two isomorphisms
 `Lg^*((A ⊗^L A') ⊗^L A'') ≅ Lg^*A ⊗^L (Lg^*A' ⊗^L Lg^*A'')` agree. -/
 theorem smallEtaleDerivedPullbackTensorIso_associativity (g : X' ⟶ X)
@@ -101,8 +102,9 @@ theorem smallEtaleDerivedPullbackTensorIso_associativity (g : X' ⟶ X)
     (smallEtaleRingedToposHom B S hS g) (smallEtaleDerivedTensorProduct B S hS X')
     (smallEtaleDerivedTensorProduct B S hS X) A A' A''
 
-/-- `Rg_*` of the map of Stacks 08JF is invertible when the tensor–Hom diagonal at `Rg_*𝒪_{X'}` is,
-for `g` quasi-compact and quasi-separated, `R𝓗om(M, K)` and `K` in `D_QCoh(𝒪_X)`. -/
+/-- `Rg_*` of the map `Lg^*R𝓗om(M, K) ⟶ R𝓗om(Lg^*M, Lg^*K)` is invertible when the tensor–Hom
+diagonal `Rg_*𝒪_{X'} ⊗^L R𝓗om(M, K) ⟶ R𝓗om(M, Rg_*𝒪_{X'} ⊗^L K)` is, for `g` quasi-compact and
+quasi-separated, `R𝓗om(M, K)` and `K` in `D_QCoh(𝒪_X)`. -/
 theorem isIso_derivedPushforward_map_smallEtaleDerivedPullbackSheafHomMap (g : X' ⟶ X)
     (hgqc : IsQuasiCompact B S hS g.hom) (hgqs : IsQuasiSeparated B S hS g.hom)
     (M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))

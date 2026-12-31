@@ -9,21 +9,18 @@ public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedCategory
 
 /-!
-# The algebraic-space layer: entry point
+# Algebraic spaces: the base imports
 
-GL26 §2.2 (`sec:preliminaries_stacks`) works with algebraic spaces over a fixed base scheme,
-following the Stacks Project.  This library builds GL26's notions on AxiomMath/Stacks' definitions
-(`AlgebraicGeometry.AlgebraicSpaces`, the small étale site, `D(𝒪_X)`, `D_QCoh`).
-This file only fixes the base imports.  The notions are in
-`AlgebraicSpace/DerivedCategoriesOfSpaces/DerivedCategory/Defs.lean` (`D`, `D_qc`, `D^b_qc`,
-`D^-_coh`,
-`D^b_coh`, `Perf`, support, `D_{qc,T}`, `Lf^*`, `Rf_*`, `⊗^L`),
-`library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/Defs.lean` (GL26 Definitions 4.1 and
-5.1),
-`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/IntegralTransform/Defs.lean`
-(`Φ_K`) and
-`library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/DqcFunctors/Defs.lean`
-(the functors on `D_qc`).
+This file only collects the imports on which the modules on algebraic spaces build: the category
+`AlgebraicGeometry.AlgebraicSpaces` of algebraic spaces over a fixed base scheme and the
+quasi-coherent derived category of an algebraic space.  Of the notions that the later parts use,
+
+* `library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/` has the derived
+  category with its subcategories and functors;
+* `library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/Defs.lean` has relatively perfect
+  complexes;
+* `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/IntegralTransform/Defs.lean` has
+  integral transforms.
 
 ## References
 

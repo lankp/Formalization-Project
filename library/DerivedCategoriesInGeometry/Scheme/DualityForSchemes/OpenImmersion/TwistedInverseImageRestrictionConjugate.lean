@@ -17,8 +17,8 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion
 # The base change of the twisted inverse image to an open as a conjugate
 
 In the cartesian square of an open immersion `j : V ⟶ Y` and `f : X ⟶ Y`, the transformation
-`ξ : Rj'_* ∘ a' ⟶ a ∘ Rj_*` of [Stacks, Tag 0A9K] is the conjugate of the comparison
-`Rf_* ⋙ j^* ⟶ (j')^* ⋙ Rf'_*` of [Stacks, Tag 08FE]. So one is invertible if and only if the other
+`ξ : Rj'_* ∘ a' ⟶ a ∘ Rj_*` ([Stacks, Tag 0A9K]) is the conjugate of the comparison
+`Rf_* ⋙ j^* ⟶ (j')^* ⋙ Rf'_*` ([Stacks, Tag 08FE]). So one is invertible if and only if the other
 is.
 
 ## Main definitions
@@ -71,7 +71,7 @@ variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j :
     ((DerivedCategory.homologyFunctor U.Modules i).obj
       ((derivedRestrict j').obj K.obj)).IsQuasicoherent)
 
-/-- The comparison `(Rf_* K)|_V ⟶ Rf'_* (K|_U)` of [Stacks, Tag 08FE] on the quasi-coherent derived
+/-- The comparison `(Rf_* K)|_V ⟶ Rf'_* (K|_U)` ([Stacks, Tag 08FE]) on the quasi-coherent derived
 categories: the mate of `Rj'_* ⋙ Rf_* ≅ Rf'_* ⋙ Rj_*` across the adjunctions `(j')^* ⊣ Rj'_*` and
 `j^* ⊣ Rj_*`. -/
 def quasiCoherentDerivedRestrictBaseChangeSquare (w : j' ≫ f = f' ≫ j) :

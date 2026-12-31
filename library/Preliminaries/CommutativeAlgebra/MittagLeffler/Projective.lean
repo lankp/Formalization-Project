@@ -155,8 +155,8 @@ private theorem range_dualTrans ⦃i j : J⦄ (h : i ≤ j) :
   · rintro ⟨t, ⟨w, rfl⟩, rfl⟩
     exact ⟨w.hom, rfl⟩
 
-/-- The Mittag-Leffler condition on the dual system `Hom_R(F i, X)`, in the elementwise form
-Stacks 0598 asks for, from the categorical form of Stacks 059A. -/
+/-- The Mittag-Leffler condition on the dual system `Hom_R(F i, X)`: the elementwise form of
+`IsMittagLefflerSystem`, from the categorical one. -/
 private theorem isMittagLefflerSystem_dualTrans
     (hF : (F.op ⋙ yoneda.obj (ModuleCat.of R X)).IsMittagLeffler) :
     IsMittagLefflerSystem (fun i ↦ F.obj i →ₗ[R] X) (dualTrans F X) := by

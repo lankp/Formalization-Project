@@ -199,7 +199,7 @@ private theorem ideal_comap_SpecMap_top {R₁ R₂ : CommRingCat.{u}} (φ : R₁
     CommRingCat.hom_comp, ← Ideal.map_map, ← Ideal.map_map,
     map_map_hom_inv]
 
-/-! ### Tag 02OS part (2) for the affine blowup -/
+/-! ### The exceptional divisor of an affine blowup -/
 
 private theorem isRegular_iso_apply {A B : CommRingCat.{u}} (e : A ≅ B) {x : A}
     (hx : IsRegular x) : IsRegular (e.hom.hom x) :=

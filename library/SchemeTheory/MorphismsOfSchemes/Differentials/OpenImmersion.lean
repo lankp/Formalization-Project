@@ -13,8 +13,9 @@ public import SchemeTheory.MorphismsOfSchemes.DifferentialsRestrict.Basic
 /-!
 # Relative differentials restricted to an open of the source
 
-The canonical morphism `f^* Ω_{X/S} ⟶ Ω_{X'/S'}` of Stacks 01UV attached to a commutative square
-of schemes is an isomorphism as soon as its upper edge `f` is an open immersion and its lower
+The canonical morphism `f^* Ω_{X/S} ⟶ Ω_{X'/S'}` attached to a commutative square of schemes,
+`AlgebraicGeometry.Scheme.Hom.relativeDifferentialsMap` (Stacks 01UV), is an isomorphism as soon as
+its upper edge `f` is an open immersion and its lower
 edge is an isomorphism: the sheaf of relative differentials of a morphism restricted to an open
 of its source is the sheaf of relative differentials of the restricted morphism.
 

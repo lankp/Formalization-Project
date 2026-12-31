@@ -21,15 +21,13 @@ public import Preliminaries.Categories.Monoidal.ExactPairingOfTensorHomDiagonal
 public import Preliminaries.CohomologyOnSites.DerivedTensor.AssociativityGeneral
 
 /-!
-# Perfect objects are dualizable (Stacks 0FPU), over an algebraic space
+# Perfect objects are dualizable, over an algebraic space
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26): the coherence
-statement used in **Proposition 5.12**
-(`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`), whose proof uses,
-for `B` perfect, the isomorphisms `R𝓗om(B^∨, -) ≅ - ⊗^L B` and `R𝓗om(B, -) ≅ B^∨ ⊗^L -` of
-Stacks 08JJ *together with their compatibility with the tensor–Hom adjunctions*, i.e. the fact
-that `B^∨ = R𝓗om(B, 𝒪_X)` is a dual of `B` in the symmetric monoidal category `D_qc(X)`
-(Stacks 0FPU).
+A perfect object `E` of `D(𝒪_X)` has the dual `E^∨ = R𝓗om(E, 𝒪_X)` in the symmetric monoidal
+category `D(𝒪_X)`, and in `D_qc(X)` if it lies there ([Stacks, Tag 0FPU]).  Equivalently, the
+isomorphisms `R𝓗om(E^∨, -) ≅ - ⊗^L E` and `R𝓗om(E, -) ≅ E^∨ ⊗^L -` ([Stacks, Tag 08JJ]) are
+compatible with the tensor–Hom adjunctions.  This coherence is used in the proof of [GL26,
+Proposition 5.12] (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`).
 
 ## Main definitions
 
@@ -42,15 +40,16 @@ For an algebraic space `X` and a perfect object `E` of `D(𝒪_X)`, with `E^∨ 
   evaluation `E^∨ ⊗^L E ⟶ 𝒪_X`, the counit of `- ⊗^L E ⊣ R𝓗om(E, -)` at `𝒪_X`
   (`exactPairingD_evaluation`), satisfying the two zigzag identities;
 * `dualQc`, `exactPairingDqc`: the same in `D_qc(X)` (`monoidalDqc`), for `E ∈ D_qc(X)` perfect;
-  `E^∨` has quasi-coherent cohomology by Stacks 0A8A.
+  then `E^∨` has quasi-coherent cohomology ([Stacks, Tag 0A8A]).
 
 The pairing `(E^∨, E)` follows by the symmetry of `⊗^L` (Mathlib's
 `BraidedCategory.exactPairing_swap` for `symmetricD`, `symmetricDqc`).
 
 ## Implementation notes
 
-The proof uses AxiomMath's `qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5) and
-`qcohDerived_smallEtaleDerivedSheafHom` (Stacks 0A8A).
+That `D_qc(X)` contains the tensor product and the dual are AxiomMath's
+`qcohDerived_smallEtaleDerivedTensor` ([Stacks, Tag 08F5]) and
+`qcohDerived_smallEtaleDerivedSheafHom`.
 
 ### Non-vacuity
 

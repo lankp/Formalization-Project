@@ -22,9 +22,11 @@ public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs
 # The support of a module on an étale chart
 
 Let `F` be an `𝒪_X`-module on an algebraic space `X` over `S` and let `φ : U ⟶ X` be an étale
-morphism from a scheme.  By Stacks 07TY the support of `φ^* F` on `U` is the inverse image under
-`|φ|` of the support of `F`, if `F` is quasi-coherent.  This file describes the support of `φ^* F`
-by the base change `(φ^* F)_u ⊗ 𝒪_{X, x̄}` that Stacks 05VP compares with the stalk of `F`.
+morphism from a scheme. The support of `φ^* F` on `U` is the inverse image under `|φ|` of the
+support of `F`, if `F` is quasi-coherent
+(`AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf_of_isQuasicoherent`). This
+file describes the support of `φ^* F` by the base change `(φ^* F)_u ⊗ 𝒪_{X, x̄}`, which is the stalk
+of `F` at `x̄` for a quasi-coherent `F` ([Stacks, Tag 05VP]).
 
 ## Main definitions
 
@@ -35,8 +37,8 @@ by the base change `(φ^* F)_u ⊗ 𝒪_{X, x̄}` that Stacks 05VP compares with
 
 * `DCAG.mem_supp_iff_nontrivial_moduleStalkLarge`: the support of a sheaf of modules on a scheme,
   in terms of the stalks on its Zariski site.
-* `AlgebraicGeometry.Space.nontrivial_chartStalkTensorEtaleLocalRing_iff_mem_supp`: the left side
-  of Stacks 05VP vanishes exactly outside the support.
+* `AlgebraicGeometry.Space.nontrivial_chartStalkTensorEtaleLocalRing_iff_mem_supp`: the module
+  `(φ^* F)_u ⊗ 𝒪_{X, x̄}` vanishes exactly outside the support.
 
 ## References
 
@@ -127,7 +129,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
 
-/-! ### The right factor of Stacks 05VP and the support on the chart -/
+/-! ### The stalk on the chart and the support -/
 
 /-- The Zariski stalk of the restriction of `F` to a chart is nonzero if and only if the point of
 the chart lies in the support of the restriction. -/
@@ -139,7 +141,7 @@ theorem nontrivial_chartZariskiModuleStalk_iff_mem_supp
   (DCAG.mem_supp_iff_nontrivial_moduleStalkLarge (chartScheme V.chart)
     (restrictToChart B S hS hX F V.chart) (chartPoint B S hS X V)).symm
 
-/-! ### Faithful flatness of the base change of Stacks 05VP -/
+/-! ### Faithful flatness of the base change to the étale local ring -/
 
 include hX
 
@@ -168,8 +170,8 @@ theorem nontrivial_chartStalkTensorEtaleLocalRing_iff
   rw [← not_subsingleton_iff_nontrivial, ← not_subsingleton_iff_nontrivial,
     subsingleton_chartStalkTensorEtaleLocalRing_iff B S hS X hX V F]
 
-/-- The left side `(φ^* F)_u ⊗ 𝒪_{X, x̄}` of Stacks 05VP is nonzero if and only if the point of the
-chart lies in the support of `φ^* F`. -/
+/-- The module `(φ^* F)_u ⊗ 𝒪_{X, x̄}` is nonzero if and only if the point of the chart lies in the
+support of `φ^* F`. -/
 theorem nontrivial_chartStalkTensorEtaleLocalRing_iff_mem_supp
     {x : GeometricPoint B S hS X} (V : SmallEtaleNeighborhood x)
     (F : Modules.{u, u} B S hS X hX) :

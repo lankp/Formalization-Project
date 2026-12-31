@@ -14,19 +14,19 @@ import all Preliminaries.CohomologyOnSites.Perfect.DistinguishedTriangles
 /-!
 # Perfect objects in distinguished triangles, at independent site universes
 
-The three clauses of Stacks 08G9 — in a distinguished triangle of `D(O)` an object is perfect if
-the other two are — for a ringed site whose objects, morphisms and sections of the structure
-sheaf lie in three independent universes.  The statements of
-`library/Preliminaries/CohomologyOnSites/Perfect/DistinguishedTriangles.lean`, which carry
-the registrations of Stacks 08G9, are at `RingedSite.{u, u, 0}`, where the small étale site of an
-algebraic space, a `RingedSite.{u + 1, u, u}`, is not reached; the proofs are the same, with
-Stacks 08FR (1) read at independent universes
-(`SheafOfModules.exists_coveringSieve_Q_map`).
+In a distinguished triangle of `D(O)` an object is perfect if the other two are, for a ringed site
+whose objects, morphisms and sections of the structure sheaf lie in three independent universes,
+such as the small étale site of an algebraic space, a `RingedSite.{u + 1, u, u}`.  The proofs are
+those of `Preliminaries.CohomologyOnSites.Perfect.DistinguishedTriangles`; morphisms in the derived
+category from a strictly perfect complex are locally morphisms of complexes, by
+`SheafOfModules.exists_coveringSieve_Q_map`.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.isPerfect_obj₃_of_distinguished_general`,
-  `…isPerfect_obj₂_of_distinguished_general`, `…isPerfect_obj₁_of_distinguished_general`.
+* `AlgebraicGeometry.RingedSite.isPerfect_obj₃_of_distinguished_general`: the third object is
+  perfect if the first two are.
+* `AlgebraicGeometry.RingedSite.isPerfect_obj₂_of_distinguished_general`: the second object is
+  perfect if the other two are.
 
 ## References
 
@@ -106,8 +106,8 @@ theorem isPerfectComplex_iff_modelSieve_general
 omit [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasDerivedCategory.{d} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))] in
 /-- A strictly perfect complex isomorphic in `D(O|_U)` to the restriction of `E` to `U` makes the
-model sieve of `E` covering above `U`: by Stacks 08FR the isomorphism is, on a covering sieve of
-`U`, the image of an honest quasi-isomorphism. -/
+model sieve of `E` covering above `U`: on a covering sieve of `U` the isomorphism is the class of a
+quasi-isomorphism of complexes, by `SheafOfModules.exists_coveringSieve_Q_map`. -/
 theorem modelSieve_covering_of_iso_general
     (E : CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
     (U : X.C)
@@ -179,8 +179,8 @@ private theorem modelSieveGeneral_mem_of_distinguished
     DerivedCategory.Q.mapIso ((DCAG.SheafOfModules.overFunctorMapComplexIso
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g).app E)
 
-/-- **Stacks 08G9, third object.** In a distinguished triangle of `D(O)`, the third object is
-perfect if the first two are. -/
+/-- **Perfect objects in a distinguished triangle, the third object.** In a distinguished triangle
+of `D(O)`, the third object is perfect if the first two are. -/
 theorem isPerfect_obj₃_of_distinguished_general
     (T : Triangle
       (DerivedCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))))
@@ -202,8 +202,8 @@ theorem isPerfect_obj₃_of_distinguished_general
   obtain ⟨Q, hQ, q, hq⟩ := hf.2
   exact modelSieveGeneral_mem_of_distinguished X T hT a b e hP p hQ q
 
-/-- **Stacks 08G9, second object.** In a distinguished triangle of `D(O)`, the second object is
-perfect if the other two are. -/
+/-- **Perfect objects in a distinguished triangle, the second object.** In a distinguished triangle
+of `D(O)`, the second object is perfect if the other two are. -/
 theorem isPerfect_obj₂_of_distinguished_general
     (T : Triangle
       (DerivedCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))))

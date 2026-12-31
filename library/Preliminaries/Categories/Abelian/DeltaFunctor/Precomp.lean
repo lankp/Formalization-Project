@@ -83,11 +83,7 @@ theorem precomp_δ {S : ShortComplex A'} (hS : S.ShortExact) (n : ℕ) :
 /-- **The precomposition of an effaceable δ-functor with an exact functor is effaceable**, as soon
 as the effacing monomorphisms are available in the source of the exact functor: if every object
 `X` of `A'` admits a monomorphism into an object `E` with `Fⁿ⁺¹(Ψ E) = 0` for every `n`, then
-`Ψ ⋙ F` is effaceable, hence universal by Stacks 010T.
-
-This is the shape in which the effaceability input of the degree induction of Stacks 0A37 arrives:
-a monomorphism of a system into a stagewise injective one, together with the vanishing of the
-positive-degree cohomology of the latter. -/
+`Ψ ⋙ F` is effaceable, hence universal ([Stacks, Tag 010T]). -/
 theorem Effaceable.precomp
     (heff : ∀ X : A', ∃ (E : A') (ι : X ⟶ E), Mono ι ∧
       ∀ n : ℕ, IsZero ((F.functor (n + 1)).obj (Ψ.obj E))) :

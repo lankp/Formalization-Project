@@ -10,17 +10,12 @@ module
 public import Mathlib.FieldTheory.PurelyInseparable.Basic
 
 /-!
-# Geometric branches and irreducible components
+# Separable closures along isomorphisms of fields
 
-The number of (geometric) branches of a scheme at a point is the sum of the numbers of
-(geometric) branches of its irreducible components through that point, each taken with its
-reduced induced scheme structure. Both readings of the parenthetical are proved: the
-geometric count, whose branches are the minimal primes of a strict henselization, and the
-ordinary count, whose branches are the minimal primes of a henselization.
+## Main results
 
-## References
-
-* [Stacks Project, Tag 0E20](https://stacks.math.columbia.edu/tag/0E20)
+* `AlgebraicGeometry.isSepClosure_of_equiv_equiv`: a separable closure stays one along compatible
+  isomorphisms of the base field and of the closure.
 -/
 
 @[expose] public noncomputable section

@@ -13,87 +13,46 @@ public import Preliminaries.MoreOnAlgebra.RegularIdealSheaf.Algebra
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The symmetric algebra of the conormal module of a quasi-regular sequence
+# The conormal module of a quasi-regular sequence
 
 Let `R` be a commutative ring, let `f : Fin c → R` be a finite sequence and let
-`J = (f₀, …, f_{c-1})` be the ideal it generates.  Quasi-regularity of `f`
-(`RingTheory.Sequence.IsQuasiRegular`, Stacks tag 061P) is *by definition* bijectivity of the
-canonical map
+`J = (f₀, …, f_{c-1})` be the ideal it generates.  The sequence is quasi-regular
+(`RingTheory.Sequence.IsQuasiRegular`) if the map
 
 `Φ : (R/J)[T₀, …, T_{c-1}] → ⨁_d J^d/J^{d+1}`
 
-of Stacks tag 061N, in the polynomial-source form `DCAG.RingTheory.QuasiRegular.
-associatedGradedMap`.  This file converts that polynomial-algebra statement into the
-**symmetric-algebra** statement
-
-`Sym_{R/J}(J/J²) ≅ ⨁_d J^d/J^{d+1}`, degreewise `Symᵈ_{R/J}(J/J²) ≅ J^d/J^{d+1}`,
-
-which is the shape in which the comparison map of Stacks tag 0632 is phrased.  The bridge is the
-degree-one half of quasi-regularity: the classes `f̄₀, …, f̄_{c-1}` of the generators form a
-*basis* of `J/J²` over `R/J`, so `Sym_{R/J}(J/J²)` is a polynomial algebra in `c` variables and
-`Φ` becomes the comparison map out of the symmetric algebra.
+that sends `Tᵢ` to the class of `f i` is bijective; `Φ` is
+`DCAG.RingTheory.QuasiRegular.associatedGradedMap`.  This file proves the statement in degree one:
+the classes of the generators form a basis of `J/J²` over `R/J`.
 
 ## Main definitions
 
-* `DCAG.RingTheory.QuasiRegular.generatorClass`: the class of `f i` in `J/J²`, i.e. in the
-  degree-one piece `Tcomp R f 1` of the associated graded module.
-* `DCAG.RingTheory.QuasiRegular.basisGeneratorClass`: **the classes of the generators are a
-  basis of `J/J²` over `R/J`**, for a sequence whose quasi-regularity map is injective.
+* `DCAG.RingTheory.QuasiRegular.generatorClass`: the class of `f i` in `J/J²`, the degree-one piece
+  `Tcomp R f 1` of the associated graded module.
+* `DCAG.RingTheory.QuasiRegular.basisGeneratorClass`: the basis of `J/J²` over `R/J` by these
+  classes, for a sequence with `Φ` injective.
 
 ## Main results
 
 * `DCAG.RingTheory.QuasiRegular.span_generatorClass` and
-  `DCAG.RingTheory.QuasiRegular.linearIndependent_generatorClass`: the two halves of
-  `basisGeneratorClass`.  Spanning holds for any sequence; independence is exactly the
-  degree-one injectivity of the quasi-regularity map.
-* `DCAG.RingTheory.QuasiRegular.bijective_associatedGradedMap_of_isQuasiRegular`: the
-  hypothesis used throughout is quasi-regularity in the sense of Stacks tag 061P.
+  `DCAG.RingTheory.QuasiRegular.linearIndependent_generatorClass`: the classes generate `J/J²` for
+  every sequence, and are linearly independent if `Φ` is injective.
+* `DCAG.RingTheory.QuasiRegular.bijective_associatedGradedMap_of_isQuasiRegular`: `Φ` is bijective
+  for a quasi-regular sequence.
 
 ## Implementation notes
 
-The hypothesis of every statement below is bijectivity (or injectivity, where that suffices) of
-`DCAG.RingTheory.QuasiRegular.associatedGradedMap`, rather than
-`RingTheory.Sequence.IsQuasiRegular` itself.  The two are the same condition, by
-`DCAG.RingTheory.RegularIdealSheaf.isQuasiRegular_ofFn_iff`, and
-`bijective_associatedGradedMap_of_isQuasiRegular` records the direction needed here; working
-with the map keeps the reindexing of `List.ofFn` out of the proofs.
+The statements have the bijectivity or injectivity of `Φ` as hypothesis and not
+`RingTheory.Sequence.IsQuasiRegular`, which keeps the reindexing of `List.ofFn` out of the proofs;
+the two conditions are the same by `DCAG.RingTheory.RegularIdealSheaf.isQuasiRegular_ofFn_iff`.
 
-The degree-one basis is obtained without a graded splitting of the quasi-regularity map:
-independence of the generator classes is read off by evaluating the map on the linear polynomial
-`∑ᵢ āᵢ Tᵢ`, whose image lies in the single summand `J/J²`, and extracting a coefficient from the
-monomial basis of the polynomial ring.
-
-Degree `d` is isolated by composing the quasi-regularity map with the projection
-`DirectSum.component` onto the degree-`d` summand.  That projection kills the image of a
-homogeneous polynomial of any other degree, by
-`associatedGradedMap_mem_range_lof`, so surjectivity in degree `d` follows from surjectivity of
-the whole map after replacing a preimage by its degree-`d` homogeneous component.
-
-The symmetric algebra is Mathlib's `SymmetricAlgebra`, whose degree-`d` piece is the repo's
-`SymPow.symmetricPower`; the comparison with a polynomial algebra over a basis is Mathlib's
-`SymmetricAlgebra.equivMvPolynomial`, refined degreewise by
-`SymPow.symmetricPowerEquivHomogeneousSubmodule`.
-
-`tcomp_eq_associatedGradedPiece` records that the graded pieces used here are *definitionally*
-`AssociatedGraded.piece`, the model carrying the graded ring structure and the one the conormal
-algebra of an immersion is built from, so the results below transfer to that model without
-further work.
-
-### What is *not* here
-
-The target is the quasi-regularity development's own model `RingTheory.Sequence.Target` of
-`⨁_d J^d/J^{d+1}`, which carries only a `(R/J)[T]`-module structure; the direct sums themselves
-are *not* compared, and no graded *ring* structure on the target is used.  Consequently the
-identification above is stated as a *linear* equivalence pinned down by its values on monomials
-of degree-one generators, not as an isomorphism of graded rings, and the sheaf-level statement of
-Stacks tag 0632 — that `Sym*(C_{Z/X}) → C_{Z/X,*}` is an isomorphism for a quasi-regular
-immersion — is not derived from it.
+The classes are independent since `Φ` maps the linear polynomial `∑ᵢ āᵢ Tᵢ` into the single summand
+`J/J²`, and the coefficients of the polynomial are determined by it.
 
 ## References
 
 * [Stacks Project, Tag 061N](https://stacks.math.columbia.edu/tag/061N)
 * [Stacks Project, Tag 061P](https://stacks.math.columbia.edu/tag/061P)
-* [Stacks Project, Tag 0632](https://stacks.math.columbia.edu/tag/0632)
 * [Stacks Project, Tag 063B](https://stacks.math.columbia.edu/tag/063B)
 -/
 

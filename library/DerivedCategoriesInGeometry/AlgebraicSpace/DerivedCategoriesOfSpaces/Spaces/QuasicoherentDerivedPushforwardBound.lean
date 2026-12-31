@@ -37,8 +37,8 @@ import Preliminaries.Tags.StacksAttribute
 Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces over a scheme
 `S` contained in a big fppf site `B`, with `Y` quasi-compact.  There is an integer `N` such that
 for every morphism `Y' ⟶ Y`, with base change `f' : X' ⟶ Y'` of `f`, and every `E` in
-`D_QCoh(𝒪_{X'})` with `H^m(E) = 0` for `m > 0`, we have `H^m(Rf'_*E) = 0` for `m ≥ N`
-(Stacks 08FA, parts (2) and (3)).
+`D_QCoh(𝒪_{X'})` with `H^m(E) = 0` for `m > 0`, we have `H^m(Rf'_*E) = 0` for `m ≥ N` ([Stacks, Tag
+08FA], parts (2) and (3)).
 
 ## Main definitions
 
@@ -49,11 +49,12 @@ for every morphism `Y' ⟶ Y`, with base change `f' : X' ⟶ Y'` of `f`, and eve
 ## Main results
 
 * `AlgebraicGeometry.Space.exists_pushforwardRaisesBoundBy_baseChange_of_isAffineSpace`: over an
-  affine base, one bound for every base change, by the induction principle of Stacks 08GP.
-* `AlgebraicGeometry.Space.exists_isZero_homology_derivedModulePushforward_baseChange`: **Stacks
-  08FA, part (3)**.
-* `AlgebraicGeometry.Space.exists_isZero_homology_derivedModulePushforward`: **Stacks 08FA, part
-  (2)**.
+  affine base, one bound for every base change, by induction over elementary distinguished squares
+  ([Stacks, Tag 08GP]).
+* `AlgebraicGeometry.Space.exists_isZero_homology_derivedModulePushforward_baseChange`: one bound
+  for every base change of `f`, as above.
+* `AlgebraicGeometry.Space.exists_isZero_homology_derivedModulePushforward`: the bound for `f`
+  itself.
 -/
 
 @[expose] public noncomputable section
@@ -456,7 +457,7 @@ theorem exists_pushforwardRaisesBoundBy_baseChange {X Y : AlgebraicSpaces B S hS
   exact ⟨fun x y ↦ injective_val_map_of_etale_surjective B S hS Y' _ k hk hs
     (this.elim _ _)⟩
 
-/-! ### Stacks 08FA, parts (2) and (3) -/
+/-! ### The bound for a quasi-compact base -/
 
 /-- **Stacks 08FA, part (3).**  Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism
 of algebraic spaces over `S`, with `Y` quasi-compact.  There is an integer `N` such that for every

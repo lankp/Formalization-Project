@@ -13,36 +13,27 @@ public import Preliminaries.CohomologyOnSites.Perfect.EssentiallySmallTensorPerf
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The derived dual on an essentially small ringed site represents `Hom(- ⊗^𝐋 K, 𝒪)`
+# The derived tensor product on an essentially small ringed site and on its small model
 
-Let `(C, 𝒪)` be a ringed site whose objects form a type in an arbitrary universe while its
-morphisms and the sections of `𝒪` lie in one universe `u`, and suppose `C` is essentially small
-at `u`.  The derived internal Hom of this library is constructed on a ringed site all three of
-whose universes agree, so on `(C, 𝒪)` it is computed on a small model `C₀` of the site:
-`R𝓗om(K, M)` is the object corresponding, under the equivalence `Φ : D(𝒪) ≌ D(𝒪|_{C₀})` which
-restriction of sheaves of modules induces, to `R𝓗om(Φ K, Φ M)` on `C₀`.
-
-This file proves that the functor so obtained is right adjoint to `- ⊗^𝐋 K` on `D(𝒪)` itself:
-
-`Hom_{D(𝒪)}(M ⊗^𝐋 K, N) = Hom_{D(𝒪)}(M, Φ⁻¹ R𝓗om(Φ K, Φ N))`,
-
-which is Stacks 08J8 on `(C, 𝒪)`.  The input is that `Φ` commutes with the derived tensor
-product, `Φ(M ⊗^𝐋 K) ≅ Φ M ⊗^𝐋 Φ K` naturally in `M`.  In particular the derived dual
-`AlgebraicGeometry.RingedSite.essentiallySmallDerivedDual` is the value at `𝒪` of a right
-adjoint of `- ⊗^𝐋 K`, which characterises it up to unique isomorphism: any other construction
-of `R𝓗om(K, 𝒪)` as such a value is canonically isomorphic to it.
+Let `(C, 𝒪)` be a ringed site whose objects form a type in an arbitrary universe while its morphisms
+and the sections of `𝒪` lie in one universe `u`, and suppose `C` is essentially small at `u`.
+Restriction of sheaves of modules to a small model `C₀` of the site induces an equivalence `Φ : D(𝒪)
+≌ D(𝒪|_{C₀})`. It commutes with the derived tensor product: `Φ(M ⊗^𝐋 K) ≅ Φ M ⊗^𝐋 Φ K`, naturally in
+`M`. Hence the functor `N ↦ Φ⁻¹ R𝓗om(Φ K, Φ N)` is right adjoint to `- ⊗^𝐋 K` on `D(𝒪)`.
 
 ## Main definitions
 
 * `AlgebraicGeometry.RingedSite.smallModelDerivedTensorFlipIso`: `Φ(M ⊗^𝐋 K) ≅ Φ M ⊗^𝐋 Φ K`,
   naturally in `M`.
+* `AlgebraicGeometry.RingedSite.smallModelDerivedEquivalenceStructureSheafIso`: `Φ` carries the
+  structure sheaf to the structure sheaf.
 
 ## Implementation notes
 
 The comparison of the tensor products is first built on K-flat complexes in the first variable,
-where both sides are total tensor complexes (Stacks 06YU) and restriction to the small model
-commutes with total tensor complexes degreewise (Stacks 01CU,
-`DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.reindexModTensorComplexIso`), and is then
+where both sides are total tensor complexes and restriction to the small model commutes with total
+tensor complexes degreewise
+(`DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.reindexModTensorComplexIso`), and is then
 descended along the localization of the K-flat complexes at the quasi-isomorphisms.
 
 ## References
@@ -216,11 +207,10 @@ def smallModelKFlatTensorRightIso
       ((DCAG.SheafOfModules.derivedTensorBifunctor
         (AlgebraicGeometry.RingedSite.denseRestrictSmall X)).flip.mapIso (fac.app L))
 
-/-- **Restriction to the small model commutes with the derived tensor product with a fixed
-object**, on the derived tensor bifunctor of Stacks 06YU: `Φ(M ⊗^𝐋 Q L) ≅ Φ M ⊗^𝐋 Φ(Q L)`,
-naturally in `M`.  It is descended from the K-flat case
-`AlgebraicGeometry.RingedSite.smallModelKFlatTensorRightIso` along the localization of the K-flat
-complexes at the quasi-isomorphisms. -/
+/-- **Restriction to the small model commutes with the derived tensor product with a fixed object**
+([Stacks, Tag 06YU]): `Φ(M ⊗^𝐋 Q L) ≅ Φ M ⊗^𝐋 Φ(Q L)`, naturally in `M`. It is descended from the
+K-flat case `AlgebraicGeometry.RingedSite.smallModelKFlatTensorRightIso` along the localization of
+the K-flat complexes at the quasi-isomorphisms. -/
 def smallModelDerivedTensorBifunctorRightIso
     (L : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
     (DCAG.SheafOfModules.derivedTensorBifunctor X).flip.obj (DerivedCategory.Q.obj L) ⋙

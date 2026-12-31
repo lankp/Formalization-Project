@@ -31,14 +31,13 @@ vanish on `W i`. If the two families have the same transition functions, there i
   sheaves of modules on `W i`.
 * `DCAG.AlgebraicGeometry.ProjChartAlpha.glueHom`: The morphism `M ⟶ L` glued from the isomorphisms
   `α_i`.
-* `DCAG.AlgebraicGeometry.ProjChartAlpha.glueIso`: The glued isomorphism `α : M ≅ L` of [Stacks, Tag
-  01N8].
+* `DCAG.AlgebraicGeometry.ProjChartAlpha.glueIso`: The glued isomorphism `α : M ≅ L`
+  ([Stacks, Tag 01N8]).
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjChartAlpha.localApp_eq_of_eq_smul` and
-  `DCAG.AlgebraicGeometry.ProjChartAlpha.localApp_resTop`: `α_i` sends `a · m i|_V` to `a · t i|_V`,
-  and `m i|_V` to `t i|_V`.
+* `DCAG.AlgebraicGeometry.ProjChartAlpha.localApp_eq_of_eq_smul`: `α_i` sends `a · m i|_V` to
+  `a · t i|_V`.
 * `DCAG.AlgebraicGeometry.ProjChartAlpha.glueHom_app_of_le`: Over an open inside `W i` the glued
   morphism is `α_i`.
 * `DCAG.AlgebraicGeometry.ProjChartAlpha.glueIso_hom_app_top`: `α (m i) = t i` for every `i`.
@@ -218,7 +217,7 @@ theorem glueHom_app_top (i : ι) : (glueHom m t W hM hL hcover hmatch).app ⊤ (
 
 /-! ### The glued isomorphism -/
 
-/-- The glued isomorphism `α : M ≅ L` of [Stacks, Tag 01N8]. -/
+/-- The glued isomorphism `α : M ≅ L` ([Stacks, Tag 01N8]). -/
 def glueIso : M ≅ L where
   hom := glueHom m t W hM hL hcover hmatch
   inv := glueHom t m W hL hM hcover hmatch.symm

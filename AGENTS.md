@@ -173,6 +173,10 @@ Mathlib's style guide (<https://mathlib.org/contribute/style.html>) and document
 - **Docstrings** on every definition, structure, class, named instance and main theorem say in words what
   it states or constructs, not how the proof goes, with its source.  Code in backticks, mathematics in
   `$…$`.
+- **The library reads without another source.**  A text says in its own words what is defined or stated; the
+  source stands beside it as origin.  It explains a notion or notation of a source or names the declaration that
+  defines it, speaks only of what its file has or names the declaration elsewhere, and calls no result an
+  assumption that the library proves.  Every name, file and module that a text names exists.
 - **References**: `[Key]` registered in `sources.toml`, cited precisely ("[GL26, Lemma 2.21]").  A proof
   resting on an AxiomMath theorem names it and its Stacks tag.
 
@@ -182,6 +186,8 @@ Mathlib's style guide (<https://mathlib.org/contribute/style.html>) and document
   the maintainer supplies.  A preprint that is there is read there, never in its arXiv posting.
 - Every result of a source is tagged on its declaration: `@[paper GL26 "lem:left_adjoint"]`, by number for
   a source without TeX labels (`@[paper ST01 "2.10"]`), and `@[stacks XXXX]` for the Stacks Project.
+- A Stacks tag in a text is carried by a declaration of the library or of Mathlib, or stands as origin: in parentheses
+  in the docstring, or under "References".
 - Exactly one declaration for each tag (and part) is the source's result.  Its docstring begins with number
   and label (`**Lemma 7.4** (`lem:morph_adj`)`), quotes the printed statement in a paragraph
   `Source statement: …`, and says how the two relate when they differ.

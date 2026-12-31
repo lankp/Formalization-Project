@@ -72,7 +72,7 @@ namespace EvenVariableAlgebra
 
 variable {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
 
-/-- The map $\sum a_i x^{(i)} \mapsto \sum a_i x^{(i-1)}$ of [Avr98, Remark 6.1.6]. -/
+/-- The map $\sum a_i x^{(i)} \mapsto \sum a_i x^{(i-1)}$ ([Avr98, Remark 6.1.6]). -/
 noncomputable def lower : EvenVariableAlgebra A →ₗ[R] EvenVariableAlgebra A where
   toFun x := ⟨x.coeff.comapDomain (· + 1) (add_left_injective 1).injOn⟩
   map_add' x y := by

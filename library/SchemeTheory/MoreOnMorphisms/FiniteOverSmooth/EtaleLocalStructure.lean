@@ -24,7 +24,8 @@ base point.
 Tag 052E provides such a factorization except that the fibres of `h` need not be geometrically
 integral. The connected component of the image of the distinguished point in its fibre under `h` is
 geometrically connected, as the base field is algebraically closed in a residue field; it is smooth,
-hence geometrically irreducible, and Tag 057J applies.
+hence geometrically irreducible, and
+`AlgebraicGeometry.exists_etaleNeighborhood_geometricallyIntegral` (Tag 057J) applies.
 
 ## Main results
 

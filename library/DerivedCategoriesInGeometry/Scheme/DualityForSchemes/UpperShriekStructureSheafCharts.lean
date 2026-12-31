@@ -475,9 +475,10 @@ private def twistedInverseImageιIso
       (isQuasicoherent_homology_derivedPushforward_of_qcqs e)
       (isQuasicoherent_homology_derivedPushforward_of_qcqs (c ≫ e))).app Z
 
-/-- Let `ω` over `Γ(Y, V)` give `K` on `V`.  Then `g^! K`, for `g : U ⟶ V` and the closure of `U`
-in `Pⁿ_V`, is the complex of sheaves of `φ^! ω`, if the map of [Stacks, Tag 0A9L] for the closure
-is an isomorphism and `h0A9U` computes the twisted inverse image to `D₊(T₀)`. -/
+/-- Let `ω` over `Γ(Y, V)` give `K` on `V`.  Then `g^! K`, for `g : U ⟶ V` and the closure of `U` in
+`Pⁿ_V`, is the complex of sheaves of `φ^! ω`, if the restriction map of the twisted inverse image
+([Stacks, Tag 0A9L]) for the closure is an isomorphism and `h0A9U` computes the twisted inverse
+image to `D₊(T₀)`. -/
 theorem nonempty_upperShriek_compactification_iso
     (K : quasiCoherentDerivedCategory (FTS.ofAffineOpen Y V hV).left)
     (ω : @DerivedCategory (ModuleCat.{u} Γ(Y.left, V)) _ _ (HasDerivedCategory.standard _))
@@ -533,8 +534,9 @@ theorem nonempty_upperShriek_compactification_iso
       ac.mapIso e₆) ≪≫ e₇⟩
 
 /-- Let `ω` over `Γ(Y, V)` give `E` on `V`.  Then `φ^! ω` gives `f^! E` on `U`, for every
-compactification of `f`, if the four maps of [Stacks, Tag 0A9L] that occur are isomorphisms and
-`h0A9U` computes the twisted inverse image to `D₊(T₀)`. -/
+compactification of `f`, if the four restriction maps `(j')^* ∘ a ⟶ a' ∘ j^*` that occur
+([Stacks, Tag 0A9L]) are isomorphisms and `h0A9U` computes the twisted inverse image to `D₊(T₀)`.
+-/
 theorem nonempty_restrict_upperShriek_iso_tildeModel [AlgebraicGeometry.IsNoetherian S]
     (j : CompactificationOf (Over.mk f.left)) (E : quasiCoherentDerivedCategory Y.left)
     (ω : @DerivedCategory (ModuleCat.{u} Γ(Y.left, V)) _ _ (HasDerivedCategory.standard _))

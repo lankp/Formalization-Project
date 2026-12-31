@@ -23,9 +23,9 @@ V --j---> Y
 ```
 
 with `j` an open immersion, let `a`, `a'` be the right adjoints of `Rf_*`, `Rf'_*` on `D_QCoh`
-([Stacks, Tag 0A9E]).  The base change map `L(j')^*a(K) ⟶ a'(Lj^*K)` of [Stacks, Tag 0AA6] is
-invertible if and only if the map `(j')^*a(K) ⟶ a'(j^*K)` of [Stacks, Tag 0A9L] is.  So it is
-invertible for `K ∈ D⁺_QCoh(𝒪_Y)`, `f` proper and `Y` Noetherian.
+([Stacks, Tag 0A9E]).  The base change map `L(j')^*a(K) ⟶ a'(Lj^*K)` ([Stacks, Tag 0AA6]) is
+invertible if and only if the restriction map `(j')^*a(K) ⟶ a'(j^*K)` ([Stacks, Tag 0A9L]) is. So
+it is invertible for `K ∈ D⁺_QCoh(𝒪_Y)`, `f` proper and `Y` Noetherian.
 
 ## Main results
 
@@ -74,8 +74,8 @@ variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j :
   (sq : IsPullback j' f' f j)
   [IsIso (twistedInverseImagePushforwardBaseChange j' f' f j hpushj' hpushf hpushf' hpushj sq)]
 
-/-- **The base change map of [Stacks, Tag 0AA6] at an object**: the unit of `Lj^* ⊣ Rj_*`, then
-`ξ⁻¹`, then the counit of `L(j')^* ⊣ Rj'_*`. -/
+/-- **The base change map `L(j')^*a(K) ⟶ a'(Lj^*K)` at an object `K`**: the unit of `Lj^* ⊣ Rj_*`,
+then `ξ⁻¹`, then the counit of `L(j')^* ⊣ Rj'_*`. -/
 theorem twistedInverseImageBaseChangeMap_app_eq (K : quasiCoherentDerivedCategory Y) :
     (twistedInverseImageBaseChangeMap j' f' f j hpushj' hpushf hpushf' hpushj sq).app K =
       (quasiCoherentDerivedPullback' j').map ((twistedInverseImage f hpushf).map
@@ -91,8 +91,8 @@ theorem twistedInverseImageBaseChangeMap_app_eq (K : quasiCoherentDerivedCategor
 
 variable [IsOpenImmersion j] [IsOpenImmersion j']
 
-/-- **The base change map of [Stacks, Tag 0AA6] along an open immersion is invertible at an object
-if and only if the map of [Stacks, Tag 0A9L] is.** -/
+/-- **The base change map `L(j')^*a(K) ⟶ a'(Lj^*K)` along an open immersion is invertible if and
+only if the restriction map `(j')^*a(K) ⟶ a'(j^*K)` is.** -/
 theorem isIso_twistedInverseImageBaseChangeMap_app_iff (K : quasiCoherentDerivedCategory Y) :
     IsIso ((twistedInverseImageBaseChangeMap j' f' f j hpushj' hpushf hpushf' hpushj sq).app K) ↔
       IsIso ((twistedInverseImageRestrictionMap j' f' f j hpushj' hpushf hpushf' hpushj
@@ -119,7 +119,7 @@ theorem isIso_twistedInverseImageBaseChangeMap_app_iff (K : quasiCoherentDerived
     ← NatIso.isIso_map_iff e' (a.map (adj₁.unit.app K)), hη, Functor.map_comp, Functor.map_comp]
   exact isIso_comp_right_iff _ _
 
-/-- **The base change map of [Stacks, Tag 0AA6] along an open immersion is invertible on
+/-- **The base change map `L(j')^*a(K) ⟶ a'(Lj^*K)` along an open immersion is invertible on
 `D⁺_QCoh(𝒪_Y)`** for `f` proper and `Y` Noetherian ([Stacks, Tag 0A9P], part (2)). -/
 theorem isIso_twistedInverseImageBaseChangeMap_app_of_isProper [IsNoetherian Y] [IsProper f]
     (K : quasiCoherentDerivedCategory Y) (hK : DerivedCategoryB.IsBoundedBelow K.obj) :

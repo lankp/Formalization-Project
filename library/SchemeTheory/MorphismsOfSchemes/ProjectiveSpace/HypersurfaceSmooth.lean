@@ -17,30 +17,10 @@ public import Preliminaries.CommutativeAlgebra.MvPolynomial.HypersurfaceDimensio
 public import Preliminaries.CommutativeAlgebra.CompleteIntersection.RelativeConormal
 
 /-!
-# The Jacobian criterion for a hypersurface in projective space
+# Dehomogenization of the variables
 
-Let `k` be a field, let `F ∈ k[T₀, …, Tₙ]` be homogeneous of degree `d` and let
-`i : Z ⟶ ℙⁿ_k` be a closed immersion whose ideal sheaf is the zero scheme of the section of
-`𝒪(d)` attached to `F`. If `F` and its partial derivatives `∂F/∂T₀, …, ∂F/∂Tₙ` have no common zero
-in `ℙⁿ_k` — in the algebraic form used here: for every `j` some power of `Tⱼ` lies in the ideal
-they generate — then `Z` is smooth over `k`.
-
-On the standard chart `D₊(Tⱼ)` the subscheme is the affine hypersurface `k[Y₁, …, Yₙ] ⧸ (f)`,
-with `f = F(Tⱼ = 1)` the dehomogenization. Dehomogenization commutes with the partial derivatives
-in the remaining variables, `∂f/∂Y_a = (∂F/∂T_{j.succAbove a})(Tⱼ = 1)`, and Euler's identity
-`∑ᵢ Tᵢ ∂F/∂Tᵢ = d F` dehomogenizes to
-
-`(∂F/∂Tⱼ)(Tⱼ = 1) = d f - ∑_a Y_a ∂f/∂Y_a`,
-
-so the dehomogenization of every element of `(F, ∂F/∂T₀, …, ∂F/∂Tₙ)` lies in
-`(f, ∂f/∂Y₁, …, ∂f/∂Yₙ)`. The dehomogenization of `Tⱼ ^ N` is `1`, so the latter ideal is the unit
-ideal, and the affine Jacobian criterion applies on each chart. No hypothesis on the characteristic
-of `k` is needed: Euler's identity is used only in the direction above, which holds for every `d`.
-
-## References
-
-* [Stacks Project, Tag 00TE](https://stacks.math.columbia.edu/tag/00TE)
-* [Stacks Project, Tag 01V5](https://stacks.math.columbia.edu/tag/01V5)
+The dehomogenization `DCAG.ProjectiveChart.dehomCoeff R j` of polynomials in `T₀, …, Tₙ` at `Tⱼ`
+sends `Tⱼ` to `1` and the other variables to the variables `Y₁, …, Yₙ` of the chart.
 -/
 
 @[expose] public noncomputable section

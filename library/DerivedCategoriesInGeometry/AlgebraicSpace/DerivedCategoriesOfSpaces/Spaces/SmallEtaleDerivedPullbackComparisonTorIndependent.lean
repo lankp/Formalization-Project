@@ -21,7 +21,7 @@ import all Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 
 Let `f : X ⟶ Y` and `g : Y' ⟶ Y` be morphisms of algebraic spaces with `Y` and `Y'` affine, and
 suppose `X` and `Y'` are Tor independent over `Y`. Then the comparison
-`Lf^*(g_*𝒪_{Y'}) ⟶ f^*(g_*𝒪_{Y'})` is an isomorphism (compare Stacks 08IR).
+`Lf^*(g_*𝒪_{Y'}) ⟶ f^*(g_*𝒪_{Y'})` is an isomorphism (compare [Stacks, Tag 08IR]).
 
 On an affine étale chart `Z` of `X`, with `V` an affine chart of `Y` and `W = V ×_Y Y'`, the
 module `g_*𝒪_{Y'}` restricted to `V` is the module associated with the `𝒪(V)`-module `𝒪(W)`;
@@ -92,9 +92,9 @@ variable {U' U : BigFppfOver B S hS}
   [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] [IsAffine ((BigFppfOver.toScheme B S hS).obj U')]
   (g : U' ⟶ U)
 
-/-- **The comparison of Stacks 06YY on associated modules.**  For `g : U' ⟶ U` with affine
-underlying schemes and a complex `K` of `R = Γ(U, 𝒪)`-modules, the comparison
-`Lg^*(K^~) ⟶ g^*(K^~)` is invertible as soon as `K ⊗^L_R R' ⟶ K ⊗_R R'` is. -/
+/-- **The comparison of the derived with the degreewise pullback on associated modules.** For
+`g : U' ⟶ U` with affine underlying schemes and a complex `K` of `R = Γ(U, 𝒪)`-modules, the
+comparison `Lg^*(K^~) ⟶ g^*(K^~)` is invertible as soon as `K ⊗^L_R R' ⟶ K ⊗_R R'` is. -/
 theorem isIso_smallEtaleDerivedModulePullbackComparison_app_representedAffineAssociated
     (K : CochainComplex (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ℤ)
     (hK : IsIso ((representedAffineDerivedExtension B S hS g).comparison.app K)) :
@@ -300,10 +300,11 @@ theorem nonempty_pullbackModules_pushforwardModules_unit_iso (g : Y' ⟶ Y)
     B S hS g v hv hvr c v' sq
   exact ⟨(DerivedCategory.singleFunctor _ 0).preimageIso (e₁ ≪≫ e₂)⟩
 
-/-- **The comparison of Stacks 06YY at `g_*𝒪_{Y'}` on an affine chart.**  In the situation of
-`AlgebraicGeometry.Space.nonempty_pullbackModules_pushforwardModules_unit_iso`, let
-`b : Z ⟶ V` be a morphism of affine representables with `𝒪(W)` and `𝒪(Z)` Tor independent over
-`𝒪(V)`.  Then `Lb^*(v^*g_*𝒪_{Y'}) ⟶ b^*(v^*g_*𝒪_{Y'})` is an isomorphism. -/
+/-- **The comparison of the derived with the degreewise pullback at `g_*𝒪_{Y'}` on an affine
+chart.**  In the situation of
+`AlgebraicGeometry.Space.nonempty_pullbackModules_pushforwardModules_unit_iso`, let `b : Z ⟶ V` be a
+morphism of affine representables with `𝒪(W)` and `𝒪(Z)` Tor independent over `𝒪(V)`.  Then
+`Lb^*(v^*g_*𝒪_{Y'}) ⟶ b^*(v^*g_*𝒪_{Y'})` is an isomorphism. -/
 theorem isIso_smallEtaleDerivedModulePullbackComparison_app_pullback_pushforwardStructure
     (g : Y' ⟶ Y) (hg : IsAffineHom B S hS g.hom) {T T' Z : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]

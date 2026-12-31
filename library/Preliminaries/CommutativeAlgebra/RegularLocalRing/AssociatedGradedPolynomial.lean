@@ -18,7 +18,9 @@ import all Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The associated graded ring of a regular local ring
+# The associated graded ring of a quasi-regular sequence
+
+Let `I` be an ideal of a ring `A` and `Gr_I(A) = ⨁ I^n/I^(n+1)`.
 
 ## Main definitions
 
@@ -32,10 +34,8 @@ import Preliminaries.Tags.EgaSgaAttribute
 * `AssociatedGraded.mem_grading_iff_exists_isHomogeneous`: it maps them onto `I^n/I^(n+1)` if
   `x_1, …, x_c` generates `I`.
 * `AssociatedGraded.bijective_polyGradedHom`: it is bijective if `x_1, …, x_c` is quasi-regular and
-  generates `I`.
-* `IsRegularLocalRing.gradedRing_maximalIdeal_isPolynomialAlgebra`: for a regular local ring
-  `(R, 𝔪, κ)` and a minimal generating sequence of `𝔪`, it is an isomorphism
-  `κ[X_1, …, X_d] ≅ Gr_𝔪(R)`.
+  generates `I`. This holds for the maximal ideal of a regular local ring and a minimal generating
+  sequence of it (`IsRegularLocalRing.isQuasiRegular`).
 
 ## References
 
@@ -331,6 +331,5 @@ theorem bijective_polyGradedHom (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x i
 
 end AssociatedGraded
 
-/-! ### Stacks 00NO in its graded-ring form -/
 
 open IsLocalRing

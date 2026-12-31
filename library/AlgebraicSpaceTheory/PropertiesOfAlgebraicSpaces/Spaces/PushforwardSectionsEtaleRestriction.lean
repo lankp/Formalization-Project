@@ -16,9 +16,10 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePush
 
 Let `f : X ⟶ Y` be a morphism of algebraic spaces, `τ : U ⟶ X` an étale morphism and `a = τ ≫ f`.
 For a sheaf of sets `G` on the small étale site of `X`, with extension `G'` to all algebraic spaces
-étale over `X`, the sections of `a_*(G|_U)` over `V` are the sections of `G'` over the product `U ⨯
-(V ×_Y X)`. For a second étale morphism `ρ = θ ≫ τ`, the arrow `a_*(G|_U) ⟶ (ρ ≫ f)_*(G|_R)` of
-Stacks 03M8 is the restriction along the morphism of products given by `θ`.
+étale over `X`, the sections of `a_*(G|_U)` over `V` are the sections of `G'` over the product
+`U ⨯ (V ×_Y X)`. For a second étale morphism `ρ = θ ≫ τ`, the arrow `a_*(G|_U) ⟶ (ρ ≫ f)_*(G|_R)`
+(`AlgebraicGeometry.Space.chartDirectImageParallelArrow`) is the restriction along the morphism of
+products given by `θ`.
 
 ## Main definitions
 

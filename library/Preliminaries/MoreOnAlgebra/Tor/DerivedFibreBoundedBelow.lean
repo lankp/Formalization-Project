@@ -16,12 +16,9 @@ public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 /-!
 # Boundedness below of derived base changes
 
-Boundedness below of an object of `D(R)` is preserved by derived extension of scalars along a
-flat ring map and reflected along a faithfully flat one, and it is unchanged by restriction of
-scalars. Consequently the derived fibre `K ⊗^L_R L` along a ring map `R → L` to a field is bounded
-below exactly when the derived fibre `K ⊗^L_R κ(p)` at the kernel `p` is, and for a flat
-`R`-algebra `A`, a pushout `A' = A ⊗_R L` and `K ∈ D(A)`, the object `K ⊗^L_A A'` is bounded below
-exactly when `K ⊗^L_R L` is (Stacks 065Z for Tor independent squares).
+Derived extension of scalars along a faithfully flat ring map reflects boundedness below. So, for
+ring maps `R → κ → L` with `κ` a field and `L` nonzero, the derived fibre `K ⊗^L_R L` of an object
+`K` of `D(R)` is bounded below exactly when `K ⊗^L_R κ` is.
 -/
 
 @[expose] public noncomputable section

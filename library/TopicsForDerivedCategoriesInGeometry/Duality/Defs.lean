@@ -72,7 +72,7 @@ section
 
 end
 
-/-- **A Nagata compactification** of `f : Y ⟶ X` (GL26 `sec:duality_2cats`; Stacks 0F44):
+/-- **A Nagata compactification** of `f : Y ⟶ X` ([GL26, Section 2]; [Stacks, Section 0F44]):
 a factorization `f = p ∘ j` (in Lean, `j ≫ p = f`) with `j : Y ⟶ Y'` an open immersion and
 `p : Y' ⟶ X` proper. -/
 structure Compactification {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) where
@@ -157,9 +157,11 @@ section Square
 
 variable {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z}
 
-/-- **The base change map `Lu^* ∘ g^× ⟶ f^× ∘ Lv^*`** (GL26 `lem:neeman188`; Stacks 0E5D) of a
-cartesian square `W = X ×_Z Y` with `v` flat, `g` satisfying the hypotheses of Stacks 0E55 and
-`Y` quasi-compact and quasi-separated. -/
+/-- **The base change map `Lu^* ∘ g^× ⟶ f^× ∘ Lv^*`** (GL26 `lem:neeman188`; [Stacks, Tag 0E5D]) of
+a cartesian square `W = X ×_Z Y` with `v` flat, `g` a quasi-compact and quasi-separated morphism
+from a quasi-compact quasi-separated space to a quasi-separated one, and `Y` quasi-compact and
+quasi-separated: the unit of `Lv^* ⊣ Rv_*`, the inverse of `Ru_* f^× ≅ g^× Rv_*` and the counit of
+`Lu^* ⊣ Ru_*`. -/
 def upperTimesBaseChange (sq : IsPullback u f g v) (hg : IsQcqsHom g)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (hv : IsFlat B S hS v.hom) :
@@ -241,15 +243,17 @@ abbrev tensorQcBi (X : AlgebraicSpaces B S hS) :
       (AlgebraicSpace.Dqc X).FullSubcategory :=
   quasicoherentDerivedTensor B S hS X
 
-/-- The data of Stacks 0E5P for `f` on `D_qc`: the tensor products of `D_qc(X)` and `D_qc(Y)`,
-`Lf^* ⊣ Rf_*` on `D_qc`, and Stacks 07A4 (AxiomMath's `quasicoherentPullbackComparisonData`).  An
+/-- The data from which `χ(f,E,G)` is built: the tensor products of `D_qc(X)` and `D_qc(Y)`,
+`Lf^* ⊣ Rf_*` on `D_qc`, and the isomorphism `Lf^*(E ⊗^L G) ≅ Lf^*E ⊗^L Lf^*G` (AxiomMath's
+`quasicoherentPullbackComparisonData`).  An
 abbreviation: it is the notation of the statements for AxiomMath's data. -/
 abbrev chiData {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f) :
     PullbackComparisonData B S hS f :=
   quasicoherentPullbackComparisonData f hf.qc hf.qs
 
 /-- **The map `χ(f,E,G) : Lf^*E ⊗^L f^×G ⟶ f^×(E ⊗^L G)`** (GL26 `lem:neeman189`, [Nee23, Theorem
-1.8.10]; Stacks 0E5P, two-variable form), for `f : X ⟶ Y` satisfying the hypotheses of Stacks 0E55
+1.8.10]; [Stacks, Tag 0E5P]), for `f : X ⟶ Y` a quasi-compact and quasi-separated morphism from a
+quasi-compact quasi-separated space to a quasi-separated one
 and `E, G ∈ D_qc(Y)`: the map adjoint (for `Rf_* ⊣ f^×`) to the inverse of the projection formula
 `Rf_*(Lf^*E ⊗^L f^×G) ≅ E ⊗^L Rf_*f^×G` followed by `E ⊗^L` the trace map. -/
 def chi {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f)

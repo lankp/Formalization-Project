@@ -52,8 +52,8 @@ def IsLocallySpannedBy (Seq : ∀ {A : Type u} [CommRing A] {r : ℕ}, (Fin r �
       ∃ (r : ℕ) (f : Fin r → Localization.Away g), Seq f ∧
         I.map (algebraMap R (Localization.Away g)) = Ideal.span (Set.range f)
 
-/-- Part (2) of Stacks tag 07CV is an instance of the scheme. A Koszul-regular ideal is one
-locally spanned by a Koszul-regular family. -/
+/-- An ideal is Koszul-regular if and only if it is locally spanned by a Koszul-regular family: the
+case of `Ideal.IsLocallySpannedBy` for Koszul-regular families. -/
 theorem isKoszulRegular_iff_isLocallySpannedBy (I : Ideal R) :
     I.IsKoszulRegular ↔ I.IsLocallySpannedBy (fun f ↦ Koszul.IsKoszulRegular f) :=
   Iff.rfl

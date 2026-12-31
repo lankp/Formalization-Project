@@ -12,8 +12,9 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 /-!
 # Integral transforms on `D_qc` and the kernels of their adjoints
 
-The vocabulary on the adjoints of integral transforms of the results of [GL26] stated in
-`preprints/`.  It holds definitions only; their API is in
+The integral transform `Φ_K` of a kernel `K` on a span of algebraic spaces, as a functor on `D_qc`,
+and the kernels `K^r` and `K^ℓ` of its right and left adjoints ([GL26, §9]).  The file holds
+definitions only; their API is in
 `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/BaseChange/Adjoints/Transform.lean`
 and
 `FourierMukaiTheory/BaseChange/Adjoints/AdjointKernel.lean`, which import this file.
@@ -51,8 +52,8 @@ section Transform
 variable {Z Y₁ Y₂ : AlgebraicSpaces B S hS} (p₁ : Z ⟶ Y₁) (p₂ : Z ⟶ Y₂)
 
 /-- **The integral transform** `Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)`, `E ↦ R(p₂)_*(L(p₁)^*E ⊗^L K)`, of a
-kernel `K ∈ D_qc(Z)` on a span `p₁ : Z ⟶ Y₁`, `p₂ : Z ⟶ Y₂` (GL26 Setup 2.20,
-`setup:fm_cube_pullback`).  It is the lift to `D_qc` of the functor
+kernel `K ∈ D_qc(Z)` on a span `p₁ : Z ⟶ Y₁`, `p₂ : Z ⟶ Y₂` ([GL26, §2]).  It is the lift to
+`D_qc` of the functor
 `spanTransform p₁ p₂ K` on `D(𝒪_{Y₁})`.  For the projections of `Y₁ ×_{S'} Y₂` this functor is
 `transformOver f₁ f₂ K`, and the isomorphism is `Equivalence.transformDqcIso`
 (`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Equivalence/Induced.lean`). -/
@@ -65,7 +66,8 @@ end Transform
 /-- **The right-adjoint kernel** `K^r := 𝐑𝓗om(K, p₂^!𝒪_{Y₂})` of GL26 Proposition 9.3 (1)
 (`eq:right_adj_kernel`), for `K ∈ D_qc(Y₁ ×_{S'} Y₂)` and `p₂ = pullback.snd f₁ f₂`.  The definition
 has `p₂^×`, the right adjoint of `R(p₂)_*`, in place of `p₂^!`; for proper `p₂` the two agree
-(Lemma 2.22, `lem:neeman187`).  `𝐑𝓗om` is computed with the coherator `adjZ` (Lemma 2.11). -/
+(`DCAG.Duality.nonempty_upperTimes_iso_upperShriek_of_isProperHom`, Lemma 2.22).  `𝐑𝓗om` is the
+internal Hom of `D_qc`: the coherator `Q` of `adjZ` applied to `R𝓗om` (Lemma 2.11). -/
 abbrev rightAdjointKernel
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
     (f₂ : Y₂ ⟶ S') (hp : IsQcqsHom (pullback.snd f₁ f₂))

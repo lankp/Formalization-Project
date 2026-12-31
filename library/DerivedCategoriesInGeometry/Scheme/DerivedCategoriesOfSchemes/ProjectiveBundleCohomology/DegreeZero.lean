@@ -13,11 +13,11 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Proj
 /-!
 # The direct image of the twists on a projective bundle
 
-Let `S` be a scheme, `n ≥ 1`, `E` an `𝒪_S`-module which is finite locally free of constant rank
-`n + 1`, and `π : 𝐏(E) ⟶ S` its projective bundle. For every `d ≥ 0` the canonical map
-`ψ_d : Sym^d(E) ⟶ π_* 𝒪_{𝐏(E)}(d)` of [Stacks, Tag 01NR] is an isomorphism, and for `d < 0`
-the direct image `π_* 𝒪_{𝐏(E)}(d)` is zero. Composed with `R⁰π_* = π_*` this is the `q = 0` row
-of [Stacks, Tag 01XX].
+Let `S` be a scheme, `n ≥ 1`, `E` an `𝒪_S`-module which is finite locally free of constant rank `n +
+1`, and `π : 𝐏(E) ⟶ S` its projective bundle. For every `d ≥ 0` the canonical map `ψ_d : Sym^d(E) ⟶
+π_* 𝒪_{𝐏(E)}(d)` ([Stacks, Tag 01NR]) is an isomorphism, and for `d < 0` the direct image `π_*
+𝒪_{𝐏(E)}(d)` is zero. Composed with `R⁰π_* = π_*` this computes the higher direct images `R^qπ_*
+𝒪_{𝐏(E)}(d)` for `q = 0` ([Stacks, Tag 01XX]).
 
 Over an affine open `V` over which `E` is free, the sections of `ψ_d` over `V` are, through the
 chart of `𝐏(E)` over `V`, the canonical map `Γ(V, Sym(E))_d → Γ(Proj Γ(V, Sym(E)), 𝒪(d))`, and
@@ -31,6 +31,10 @@ opens form a basis of `S`.
   `π_* 𝒪_{𝐏(E)}(d) = 0` for `d < 0`.
 * `DCAG.AlgebraicGeometry.ProjectiveBundleCohomology.zeroIso`: **`R⁰π_* 𝒪_{𝐏(E)}(d) ≅ Sym^d(E)`**
   for every integer `d`.
+
+## References
+
+* [Stacks Project, Tag 01XX](https://stacks.math.columbia.edu/tag/01XX)
 -/
 
 @[expose] public noncomputable section
@@ -157,8 +161,8 @@ public theorem isZero_pushforward_twist_of_neg {n : ℕ} (hn : 0 < n)
   exact (bijective_eqRec (fun W => (D.algebra.piece d).val.obj (op W))
     (D.chartData.chart_range V hV.1).symm).1 (hs.symm.trans ((congrArg _ (h0 s t)).trans ht))
 
-/-- **`R⁰π_* 𝒪_{𝐏(E)}(k) ≅ Sym^k(E)`** for `k ≥ 0`: the comparison `R⁰π_* = π_*` of
-[Stacks, Tag 05TD] followed by the inverse of `ψ_k`. -/
+/-- **`R⁰π_* 𝒪_{𝐏(E)}(k) ≅ Sym^k(E)`** for `k ≥ 0`: the comparison `R⁰π_* = π_*` ([Stacks, Tag
+05TD]) followed by the inverse of `ψ_k`. -/
 public def zeroIso {n : ℕ} (hn : 0 < n)
     (hfree : Scheme.Modules.IsFiniteLocallyFreeOfRank E (n + 1)) (k : ℕ) :
     ((Scheme.Modules.pushforward

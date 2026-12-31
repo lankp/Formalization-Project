@@ -14,20 +14,14 @@ public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
 /-!
 # Restriction of a groupoid in algebraic spaces: the space of arrows
 
-Part of the restriction of a groupoid in algebraic spaces along a morphism `g : U' ⟶ G.objects`
-(Stacks 044B). This file contains the evaluation lemmas for pullbacks of presheaves of types, the
-projections `fiberProductFst` and `fiberProductSnd` of the chosen fibre product of algebraic
-spaces, the space of arrows `restrictionArrows` of the restriction with its three projections
-`restrictionArrowsToArrows`, `restrictionSource` and `restrictionTarget` and their compatibilities,
-and the source and target of composites in an evaluated groupoid in functors.
-
-`fiberProductFst`, `fiberProductSnd` and `fiberProduct_condition` are the two projections of
-`AlgebraicGeometry.AlgebraicSpaces.fiberProduct` and their defining compatibility, and are
-spelled after it.
-
-`eq_id_of_idempotent_isIso` is stated for an arbitrary endomorphism that is an isomorphism, which
-is strictly more general than the groupoid form it is used at; the groupoid form is recovered by
-bare application.
+Let `G` be a groupoid in algebraic spaces and `g : U' ⟶ G.objects` a morphism. The arrows of the
+restriction of `G` along `g` are the arrows of `G` with lifts of their source and target to `U'`.
+This file constructs their space `restrictionArrows` with its projections
+`restrictionArrowsToArrows`, `restrictionSource` and `restrictionTarget`. It also has evaluation
+lemmas for pullbacks of presheaves of types, the projections `fiberProductFst` and `fiberProductSnd`
+of the chosen fibre product of algebraic spaces, the source and target of a composite in a groupoid
+in functors, and the fact that an idempotent isomorphism is an identity
+(`eq_id_of_idempotent_isIso`).
 -/
 
 @[expose] public section

@@ -34,7 +34,7 @@ public import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.Flatn
 
 @[expose] public section
 
-/-! ### Stacks Tag 06LK -/
+/-! ### Primes over a prime of the ring -/
 
 section
 
@@ -136,7 +136,7 @@ end
 
 end
 
-/-! ### Stacks Tag 06LJ -/
+/-! ### Noetherian henselizations -/
 
 section
 

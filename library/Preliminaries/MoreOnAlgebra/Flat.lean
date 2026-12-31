@@ -23,12 +23,12 @@ finite Tor dimension over its source.
 
 ## Main results
 
-* `RingHom.isPerfectRingMap_of_flat_of_finitePresentation`: Stacks 067J for
-  `RingHom.IsPerfectRingMap`; for `Algebra.Perfect` it is
+* `RingHom.isPerfectRingMap_of_flat_of_finitePresentation`: a flat algebra of finite presentation is
+  perfect, in the sense of `RingHom.IsPerfectRingMap`; for `Algebra.Perfect` it is
   `Algebra.Perfect.of_flat_of_finitePresentation`.
 * `Algebra.PseudoCoherent.of_flat_of_finitePresentation`: a flat algebra of finite presentation is
-  pseudo-coherent, which is the pseudo-coherence half of Stacks 067J;
-  `RingHom.PseudoCoherent.of_flat_of_finitePresentation` is the same for a ring homomorphism.
+  pseudo-coherent; `RingHom.PseudoCoherent.of_flat_of_finitePresentation` is the same for a ring
+  homomorphism.
 
 ## References
 
@@ -319,8 +319,8 @@ private lemma hasTorAmplitude_zero_of_flat
 
 /-! ### The theorems -/
 
-/-- The pseudo-coherence half of Stacks 067J. A flat algebra of finite presentation is
-pseudo-coherent. -/
+/-- A flat algebra of finite presentation is pseudo-coherent. It is even perfect, by
+`Algebra.Perfect.of_flat_of_finitePresentation` ([Stacks, Tag 067J]). -/
 theorem _root_.Algebra.PseudoCoherent.of_flat_of_finitePresentation (A : Type u)
     (B : Type v) [CommRing A] [CommRing B] [Algebra A B] [Module.Flat A B]
     [Algebra.FinitePresentation A B] : Algebra.PseudoCoherent A B := by
@@ -357,9 +357,9 @@ theorem isPerfectRingMap_of_flat_of_finitePresentation
   exact ⟨hpc, fun _ comparison isLeftDerived ↦
     ⟨hpc, 0, 0, hasTorAmplitude_zero_of_flat B comparison isLeftDerived⟩⟩
 
-/-- A flat ring map of finite presentation is pseudo-coherent: the pseudo-coherence half of
-Stacks 067J (`Algebra.PseudoCoherent.of_flat_of_finitePresentation`), read for the algebra
-structure that the ring map itself induces. -/
+/-- A flat ring map of finite presentation is pseudo-coherent:
+`Algebra.PseudoCoherent.of_flat_of_finitePresentation` for the algebra structure that the ring map
+induces. -/
 theorem PseudoCoherent.of_flat_of_finitePresentation {A : Type u} {B : Type v}
     [CommRing A] [CommRing B] {f : A →+* B} (hflat : f.Flat) (hfp : f.FinitePresentation) :
     f.PseudoCoherent := by

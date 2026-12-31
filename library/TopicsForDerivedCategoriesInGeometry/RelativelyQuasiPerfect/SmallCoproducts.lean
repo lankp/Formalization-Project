@@ -138,7 +138,7 @@ theorem isZero_of_forall_isCompactAb_hom_eq_zero {Y : AlgebraicSpaces B S hS}
     ((CategoricalPreliminaries.isCompactObject_iff_isCompactAb (C := (Dqc Y).FullSubcategory) G).1
       hG.isCompactObject)) g
 
-/-! ### Lemma 5.11 -/
+/-! ### Relatively quasi-perfect complexes and small coproducts -/
 
 /-- **Lemma 5.11** (`lem:f-quasi-perfect_via_small_coproducts`): let `f : Y ⟶ X` be a morphism of
 quasi-compact quasi-separated algebraic spaces (`IsQcqsHom f`, `X` quasi-compact) and

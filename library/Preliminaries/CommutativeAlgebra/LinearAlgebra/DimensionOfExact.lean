@@ -31,12 +31,7 @@ variable {K A B C : Type*} [DivisionRing K] [AddCommGroup A] [Module K A] [AddCo
   [Module K B] [AddCommGroup C] [Module K C]
 
 /-- If `A → B → C` is exact and `A`, `C` are finite-dimensional, then
-$\dim B \leq \dim A + \dim C$.
-
-Over a field this is part of AxiomMath's
-`DCAG.KunnethLowDegree.finiteDimensional_and_finrank_le_of_exact`; it is proved here from
-Mathlib alone, for a division ring, so that it needs none of the geometry which that module
-imports. -/
+$\dim B \leq \dim A + \dim C$. -/
 theorem finrank_le_add_of_exact [FiniteDimensional K A] [FiniteDimensional K C]
     {a : A →ₗ[K] B} {b : B →ₗ[K] C} (hab : Function.Exact a b) :
     finrank K B ≤ finrank K A + finrank K C := by

@@ -13,20 +13,15 @@ import TriangulatedCategories.Basic
 /-!
 # Adjoint equivalences in an arbitrary 2-category, and in `Triang`
 
-This file formalizes, from
-
-  E. Guisado Villalgordo, P. Lank, *Relative Fourier--Mukai theory for algebraic spaces*
-  (GL26), Section 7:
-
-* **Lemma-Definition 7.10** (`def:adj_equiv`) in an arbitrary bicategory `𝒯`
-  (`Bicategorical.adjunction_isEquivalence_tfae`): for an adjunction `f ⊣ g` with unit `η` and
-  counit `ε`, the
-  conditions (1) `f` is an equivalence, (2) `g` is an equivalence, (3) `f` and `g` are
-  representably fully faithful, (4) `η` and `ε` are isomorphisms, are equivalent; and its
-  instance `𝒯 = Triang` (`Triang.adjunction_isEquivalence_tfae`).
+* **Adjoint equivalences** in an arbitrary bicategory `𝒯`
+  (`Bicategorical.adjunction_isEquivalence_tfae`, [GL26, Lemma-Definition 7.10]): for an adjunction
+  `f ⊣ g` with unit `η` and counit `ε`, the conditions (1) `f` is an equivalence, (2) `g` is an
+  equivalence, (3) `f` and `g` are representably fully faithful, (4) `η` and `ε` are isomorphisms,
+  are equivalent; and the case that `𝒯 = Triang` is the 2-category of triangulated categories,
+  triangulated functors and trinatural transformations (`Triang.adjunction_isEquivalence_tfae`).
   - `Bicategorical.IsEquivalence f`: `f` has a quasi-inverse `g'` with `𝟙 ≅ f ≫ g'` and
     `g' ≫ f ≅ 𝟙`.
-  - `Bicategorical.RepresentablyFullyFaithful f` (the footnote): postcomposition
+  - `Bicategorical.RepresentablyFullyFaithful f`: postcomposition
     `𝒯(d, a) ⥤ 𝒯(d, b)` with `f` (Mathlib's `Bicategory.postcomp`) is full and faithful for
     every object `d`.
   - Proof of (3) ⇔ (4): `postcompAdjunction adj d` is the adjunction `𝒯(d, f) ⊣ 𝒯(d, g)` in `Cat`
@@ -38,21 +33,27 @@ This file formalizes, from
   - (1) ⇒ (4) and (2) ⇒ (4) (compare Riehl, Proposition 4.3.1, Corollary 4.3.6, Remark 4.3.9): a
     quasi-inverse is upgraded to an adjoint equivalence (Mathlib's
     `Equivalence.mkOfAdjointifyCounit`), whose adjunction is compared with `f ⊣ g` by the invertible
-    comparison of Lemma C.1 (2) (`Bicategorical.unitsComparison`, two right adjoints of `f`) or its
-    dual (`Bicategorical.leftComparison`, two left adjoints of `g`).
+    comparison `Bicategorical.unitsComparison` of two right adjoints of `f`, or by its dual
+    `Bicategorical.leftComparison`, of two left adjoints of `g`.
 
-* **Lemma 7.11** (`lem:when_mate_correspondence_preserves_isos`) in an arbitrary bicategory:
-  `Bicategorical.isIso_conjugateEquiv_iff` and `Bicategorical.conjugateEquiv_inv_eq_inv` (1),
-  `Bicategorical.isIso_mateEquiv_iff` (2), `Bicategorical.isIso_mateEquiv_iff_of_isEquivalence`
-  (3); (1) is from Lemma 7.9, (2) from the formulas of Lemma 7.2(2), (3) from
-  Lemma 7.6, (1) and (2).
+* **Mates of isomorphisms** in an arbitrary bicategory ([GL26, Lemma 7.11]).  For adjunctions
+  `l₁ ⊣ r₁`, `l₂ ⊣ r₂` and 1-morphisms `g`, `h`, the mate of a 2-morphism `α : g ≫ l₂ ⟶ l₁ ≫ h` is
+  the corresponding `β : r₁ ≫ g ⟶ h ≫ r₂` (`Bicategory.mateEquiv`); for identities `g`, `h` it is
+  the conjugate of `α` (`Bicategory.conjugateEquiv`).  Then `α` is an isomorphism if and only if `β`
+  is in each of three cases:
+  (1) conjugates (`Bicategorical.isIso_conjugateEquiv_iff`, with
+  `Bicategorical.conjugateEquiv_inv_eq_inv`), since conjugation is functorial;
+  (2) both adjunctions are adjoint equivalences (`Bicategorical.isIso_mateEquiv_iff`), by the
+  formulas for the mate in terms of units and counits;
+  (3) `g` and `h` are equivalences (`Bicategorical.isIso_mateEquiv_iff_of_isEquivalence`), since the
+  mate of `α` is then the conjugate of another mate of `α`.
 
 ## Implementation notes
 * Bicategories are Mathlib's (weak) bicategories; strict 2-categories are a special case.
 * In `𝒯 = Cat`, `DCAG.CategoricalPreliminaries.adjunction_isEquivalence_tfae`
 (`library/TriangulatedCategories/Mates/AdjunctionUnits.lean`) states (1), (2) with Mathlib's
-`Functor.IsEquivalence` and (3) over categories in fixed universes; the statement here is GL26's,
-for any `𝒯`.
+`Functor.IsEquivalence` and (3) over categories in fixed universes; the statement here is for any
+`𝒯`.
 
 ## References
 
@@ -126,8 +127,8 @@ def postcompAdjunction (adj : CategoryTheory.Bicategory.Adjunction f g) (d : B) 
     (postcompAdjunction adj d).counit.app y = (α_ y g f).hom ≫ y ◁ adj.counit ≫ (ρ_ y).hom :=
   rfl
 
-/-- Step of the proof of Lemma-Definition 7.10 (`def:adj_equiv`), in a bicategory: a left
-adjoint is representably fully faithful iff the unit is an isomorphism. -/
+/-- In a bicategory, a left adjoint is representably fully faithful iff the unit is an
+isomorphism. -/
 theorem representablyFullyFaithful_left_iff_isIso_unit
     (adj : CategoryTheory.Bicategory.Adjunction f g) :
     RepresentablyFullyFaithful f ↔ IsIso adj.unit := by
@@ -149,8 +150,8 @@ theorem representablyFullyFaithful_left_iff_isIso_unit
     exact ⟨(postcompAdjunction adj d).fullyFaithfulLOfIsIsoUnit.full,
       (postcompAdjunction adj d).fullyFaithfulLOfIsIsoUnit.faithful⟩
 
-/-- Step of the proof of Lemma-Definition 7.10 (`def:adj_equiv`), in a bicategory: a right
-adjoint is representably fully faithful iff the counit is an isomorphism. -/
+/-- In a bicategory, a right adjoint is representably fully faithful iff the counit is an
+isomorphism. -/
 theorem representablyFullyFaithful_right_iff_isIso_counit
     (adj : CategoryTheory.Bicategory.Adjunction f g) :
     RepresentablyFullyFaithful g ↔ IsIso adj.counit := by
@@ -215,10 +216,9 @@ theorem whiskerLeft_leftComparison_comp_counit {f' : a ⟶ b}
     _ = adj'.counit := by
         rw [adj.right_triangle]; bicategory
 
-/-! ### Lemma-Definition 7.10 -/
+/-! ### Characterizations of adjoint equivalences -/
 
-/-- (1) ⇒ (4) of Lemma-Definition 7.10: if `f` is an equivalence, the unit and counit of any
-adjunction `f ⊣ g` are isomorphisms. -/
+/-- If `f` is an equivalence, the unit and counit of any adjunction `f ⊣ g` are isomorphisms. -/
 theorem isIso_unit_counit_of_isEquivalence_left
     (adj : CategoryTheory.Bicategory.Adjunction f g) (hf : IsEquivalence f) :
     IsIso adj.unit ∧ IsIso adj.counit := by
@@ -244,8 +244,7 @@ theorem IsEquivalence.exists_leftAdjoint {a b : B} {f : a ⟶ b} (hf : IsEquival
     inferInstanceAs (IsIso (Equivalence.mkOfAdjointifyCounit ε.symm η.symm).unit.hom),
     inferInstanceAs (IsIso (Equivalence.mkOfAdjointifyCounit ε.symm η.symm).counit.hom)⟩
 
-/-- (2) ⇒ (4) of Lemma-Definition 7.10: if `g` is an equivalence, the unit and counit of any
-adjunction `f ⊣ g` are isomorphisms. -/
+/-- If `g` is an equivalence, the unit and counit of any adjunction `f ⊣ g` are isomorphisms. -/
 theorem isIso_unit_counit_of_isEquivalence_right
     (adj : CategoryTheory.Bicategory.Adjunction f g) (hg : IsEquivalence g) :
     IsIso adj.unit ∧ IsIso adj.counit := by
@@ -284,7 +283,7 @@ theorem adjunction_isEquivalence_tfae (adj : CategoryTheory.Bicategory.Adjunctio
       representablyFullyFaithful_right_iff_isIso_counit adj]
   tfae_finish
 
-/-! ### Lemma 7.11 -/
+/-! ### Mates and conjugates of isomorphisms -/
 
 section MatesOfIsomorphisms
 
@@ -293,10 +292,10 @@ section Conjugacy
 variable {c d : B} {l₁ l₂ : c ⟶ d} {r₁ r₂ : d ⟶ c}
 
 /-- **Lemma 7.11(1)** (`lem:when_mate_correspondence_preserves_isos1`) in a bicategory: a 2-morphism
-`α : l₂ ⟶ l₁` between left adjoints is an isomorphism if and only if its conjugate `r₁ ⟶ r₂` is.  As
-in [GL26] this is the functoriality of conjugacy (Lemma 7.9, `lem:conjugates_are_functorial`):
-Mathlib's `Bicategory.conjugateEquiv_iso` and `Bicategory.conjugateEquiv_of_iso`, both from
-`Bicategory.conjugateEquiv_comp` and `Bicategory.conjugateEquiv_id`.
+`α : l₂ ⟶ l₁` between left adjoints is an isomorphism if and only if its conjugate `r₁ ⟶ r₂` is.
+This is the functoriality of conjugacy: Mathlib's `Bicategory.conjugateEquiv_iso` and
+`Bicategory.conjugateEquiv_of_iso`, both from `Bicategory.conjugateEquiv_comp` and
+`Bicategory.conjugateEquiv_id`.
 
 Source statement: Assume \Cref{setup:mates}. Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon
 HG\to G^\prime K$ be a pair of mates under \eqref{diag:morph_adj}. It holds that $\alpha$ is an
@@ -312,7 +311,7 @@ theorem isIso_conjugateEquiv_iff (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r�
 
 /-- **Lemma 7.11(1)** (`lem:when_mate_correspondence_preserves_isos1`) in a bicategory, the
 formula `\overline{α⁻¹} = \overline{α}⁻¹`: the conjugate of the inverse of an isomorphism is the
-inverse of its conjugate (Mathlib's `Bicategory.conjugateEquiv_comm`, that is, Lemma 7.9).
+inverse of its conjugate (Mathlib's `Bicategory.conjugateEquiv_comm`).
 
 Source statement: Assume \Cref{setup:mates}. Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon
 HG\to G^\prime K$ be a pair of mates under \eqref{diag:morph_adj}. It holds that $\alpha$ is an
@@ -327,8 +326,8 @@ theorem conjugateEquiv_inv_eq_inv (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r�
   IsIso.eq_inv_of_hom_inv_id (conjugateEquiv_comm adj₁ adj₂ (IsIso.inv_hom_id α))
 
 /-- The anti-isomorphism `Aut(F) ≅ Aut(G)^op` given by taking conjugates, for an adjunction
-`F ⊣ G` in a 2-category (Remark C.2; Lemma 7.11(1), `lem:when_mate_correspondence_preserves_isos`:
-Mathlib's `Bicategory.conjugateIsoEquiv`, which reverses composition by Lemma 7.9). -/
+`F ⊣ G` in a 2-category ([GL26, Remark C.2]): Mathlib's `Bicategory.conjugateIsoEquiv`, which
+reverses composition. -/
 def conjugateAutMulEquiv {a b : B} {f : a ⟶ b} {g : b ⟶ a}
     (adj : CategoryTheory.Bicategory.Adjunction f g) : Aut f ≃* (Aut g)ᵐᵒᵖ where
   toFun α := MulOpposite.op (.of (Bicategory.conjugateIsoEquiv adj adj α.asIso))
@@ -353,9 +352,9 @@ theorem conjugateAutMulEquiv_apply_unop_asIso_hom {a b : B} {f : a ⟶ b} {g : b
     (conjugateAutMulEquiv adj α).unop.asIso.hom = Bicategory.conjugateEquiv adj adj α.asIso.hom :=
   rfl
 
-/-- **Remark C.2**, last claim (the remark after Lemma C.1, `cmp:lem:units`), in an arbitrary
-bicategory: for an adjunction `f ⊣ g`, taking conjugates is an isomorphism `Aut(F) ≅ Aut(G)^op`, the
-multiplicative equivalence `conjugateAutMulEquiv adj`.
+/-- **Remark C.2**, last claim, in an arbitrary bicategory: for an adjunction `f ⊣ g`, taking
+conjugates is an isomorphism `Aut(F) ≅ Aut(G)^op`, the multiplicative equivalence
+`conjugateAutMulEquiv adj`.
 
 Source statement: Let $F\colon \mathcal{C}\leftrightarrows \mathcal{D}\colon G$ be opposing
 $1$-morphisms in a $2$-category $\mathcal{T}$. [...] In particular, taking conjugates gives an
@@ -375,8 +374,9 @@ variable {c d e f : B} {g : c ⟶ e} {h : d ⟶ f} {l₁ : c ⟶ d} {r₁ : d �
   {r₂ : f ⟶ e}
 
 /-- **Lemma 7.11(2)** (`lem:when_mate_correspondence_preserves_isos`) in a bicategory, from `α`
-to its right mate: the formula of Lemma 7.2(2) for the right mate involves only the unit of
-`l₂ ⊣ r₂` and the counit of `l₁ ⊣ r₁`, and whiskering preserves 2-isomorphisms. -/
+to its right mate: if `α : g ≫ l₂ ⟶ l₁ ≫ h` is an isomorphism, and the unit of `l₂ ⊣ r₂` and the
+counit of `l₁ ⊣ r₁` are, then so is the right mate of `α`.  Only this unit and this counit occur in
+the formula for the right mate, and whiskering preserves isomorphisms. -/
 theorem isIso_mateEquiv (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : g ≫ l₂ ⟶ l₁ ≫ h) [IsIso α]
     [IsIso adj₂.unit] [IsIso adj₁.counit] : IsIso (mateEquiv adj₁ adj₂ α) := by
   rw [mateEquiv_apply']
@@ -384,8 +384,9 @@ theorem isIso_mateEquiv (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : 
   infer_instance
 
 /-- **Lemma 7.11(2)** (`lem:when_mate_correspondence_preserves_isos`) in a bicategory, from `β`
-to its left mate: the formula of Lemma 7.2(2) for the left mate involves only the unit of
-`l₁ ⊣ r₁` and the counit of `l₂ ⊣ r₂`. -/
+to its left mate: if `β : r₁ ≫ g ⟶ h ≫ r₂` is an isomorphism, and the unit of `l₁ ⊣ r₁` and the
+counit of `l₂ ⊣ r₂` are, then so is the left mate of `β`.  Only this unit and this counit occur in
+the formula for the left mate. -/
 theorem isIso_mateEquiv_symm (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (β : r₁ ≫ g ⟶ h ≫ r₂) [IsIso β]
     [IsIso adj₁.unit] [IsIso adj₂.counit] : IsIso ((mateEquiv adj₁ adj₂).symm β) := by
   rw [mateEquiv_symm_apply']
@@ -393,8 +394,8 @@ theorem isIso_mateEquiv_symm (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (
   infer_instance
 
 /-- **Lemma 7.11(2)** (`lem:when_mate_correspondence_preserves_isos2`) in a bicategory: if
-`l₁ ⊣ r₁` and `l₂ ⊣ r₂` are adjoint equivalences (Lemma-Definition 7.10, `def:adj_equiv`: unit
-and counit are isomorphisms), then `α` is an isomorphism if and only if its right mate is.
+`l₁ ⊣ r₁` and `l₂ ⊣ r₂` are adjoint equivalences (unit and counit are isomorphisms), then `α` is an
+isomorphism if and only if its right mate is.
 
 Source statement: Assume \Cref{setup:mates}. Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon
 HG\to G^\prime K$ be a pair of mates under \eqref{diag:morph_adj}. It holds that $\alpha$ is an
@@ -412,8 +413,8 @@ theorem isIso_mateEquiv_iff (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (�
     exact isIso_mateEquiv_symm adj₁ adj₂ _, fun _ ↦ isIso_mateEquiv adj₁ adj₂ α⟩
 
 /-- **Lemma 7.11(3)** (`lem:when_mate_correspondence_preserves_isos3`) in a bicategory: if `g` and
-`h` (GL26's `H` and `K`) are equivalences, then `α : F'H ⟶ KF` is an isomorphism if and only if its
-right mate `HG ⟶ G'K` is.
+`h` (`H` and `K` in the source) are equivalences, then `α : F'H ⟶ KF` is an isomorphism if and only
+if its right mate `HG ⟶ G'K` is.
 
 Source statement: Assume \Cref{setup:mates}. Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon
 HG\to G^\prime K$ be a pair of mates under \eqref{diag:morph_adj}. It holds that $\alpha$ is an
@@ -439,10 +440,11 @@ end Bicategorical
 
 namespace Triang
 
-/-- **Lemma-Definition 7.10** (`def:adj_equiv`) in `𝒯 = Triang` (Definition B.8): for a
-triadjunction `f ⊣ g` (Definition B.9) with unit `η` and counit `ε`, (1) `f` is an equivalence
-in `Triang`; (2) `g` is an equivalence in `Triang`; (3) `f` and `g` are representably fully
-faithful in `Triang`; (4) `η` and `ε` are isomorphisms in `Triang`, are equivalent. -/
+/-- **Lemma-Definition 7.10** (`def:adj_equiv`) in the 2-category `𝒯 = Triang` of triangulated
+categories (`TriangCat`): for a triadjunction `f ⊣ g`, an adjunction in `Triang`, with unit `η` and
+counit `ε`, (1) `f` is an equivalence in `Triang`; (2) `g` is an equivalence in `Triang`; (3) `f`
+and `g` are representably fully faithful in `Triang`; (4) `η` and `ε` are isomorphisms in `Triang`,
+are equivalent. -/
 @[paper GL26 "def:adj_equiv" "in Triang"]
 theorem adjunction_isEquivalence_tfae {X Y : TriangCat.{v, u}} {f : X ⟶ Y} {g : Y ⟶ X}
     (adj : CategoryTheory.Bicategory.Adjunction f g) :

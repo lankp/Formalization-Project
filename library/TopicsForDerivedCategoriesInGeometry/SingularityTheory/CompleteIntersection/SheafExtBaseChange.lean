@@ -14,9 +14,9 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteInt
 
 Let $X$ be a locally Noetherian scheme and $E, F \in D^b_{\mathrm{coh}}(X)$.  For an affine open
 subset $U = \operatorname{Spec}(R)$ let $E_U = R\Gamma(U, E) \in D(R)$.  Under the isomorphisms
-$\Gamma(U, \mathcal{E}xt^q(E, F)) \cong \operatorname{Hom}_{D(R)}(E_U, F_U[q])$ of [Lan26l, §2.6],
-restriction from $U$ to a smaller affine open subset $U' = \operatorname{Spec}(R')$ is
-$R' \otimes^{\mathbf{L}}_R -$.
+$\Gamma(U, \mathcal{E}xt^q(E, F)) \cong \operatorname{Hom}_{D(R)}(E_U, F_U[q])$
+([Lan26l, Section 2.6]), restriction from $U$ to a smaller affine open subset $U' =
+\operatorname{Spec}(R')$ is $R' \otimes^{\mathbf{L}}_R -$.
 
 ## Main definitions
 

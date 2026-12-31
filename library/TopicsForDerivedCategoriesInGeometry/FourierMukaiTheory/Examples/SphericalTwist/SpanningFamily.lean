@@ -8,12 +8,11 @@ module
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Twist
 
 /-!
-# Non-vacuity of the notions used for the Seidel–Thomas twist theorem
+# Examples for the notions of the theorem on spherical twists
 
-For
-`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Examples/SphericalTwist/Twist.lean`
-(Seidel–Thomas, Definition 2.9 and
-Proposition 2.10).
+The theorem of Seidel and Thomas, `DCAG.Examples.SphericalTwist.isEquivalence_twist`, says that the
+twist along a spherical object is an equivalence.  This file has examples for the notions of its
+statement.
 
 ## Main definitions
 

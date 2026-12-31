@@ -15,10 +15,10 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Clos
 # Tor-independent base change along a closed immersion: the transport of the image point
 
 This file proves `DCAG.Cohomology.ClosedImmersionBaseChange.TransportCoherenceAt`, the coherence
-between the transport of the derived stalk of `Ri_*` along the equality `i' ≫ f = g ≫ i` spelled
-as `eqToHom` and the same transport spelled geometrically, deduces from it the merge coherence
-`DCAG.Cohomology.ClosedImmersionBaseChange.MergeCoherenceAt` and the local base change identity,
-and concludes Stacks 0E23: Tor-independent base change along a closed immersion.
+between the transport of the derived stalk of `Ri_*` along the equality `i' ≫ f = g ≫ i` spelled as
+`eqToHom` and the same transport spelled geometrically, deduces from it the merge coherence
+`DCAG.Cohomology.ClosedImmersionBaseChange.MergeCoherenceAt` and the local base change identity, and
+concludes Tor-independent base change along a closed immersion ([Stacks, Tag 0E23]).
 
 ## Main results
 
@@ -68,12 +68,13 @@ namespace DCAG.DerivedStalkMergeCoherenceChase
 
 variable {A Ma Mb Mp : Type*} [Category A] [Category Ma] [Category Mb] [Category Mp]
 
-/-- **The merge coherence reduced to the transport of the image point.**  Read `Tch` as derived
-extension of scalars along the germ map of `i'`, `Tps` as the same along the germ map of `f`,
-`Rst` as derived restriction of scalars along the germ comparison of the two presentations of the
-image point, `Tcp`, `Tce` and `Tgh` as derived extension of scalars along the composite of the two
-germ maps, along that composite precomposed with the germ comparison, and along the composite of
-the germ maps of `g` and `i`, and `Lgg` as the functor Stacks 0661 is stated at. -/
+/-- **The merge coherence reduced to the transport of the image point.** Read `Tch` as derived
+extension of scalars along the germ map of `i'`, `Tps` as the same along the germ map of `f`, `Rst`
+as derived restriction of scalars along the germ comparison of the two presentations of the image
+point, `Tcp`, `Tce` and `Tgh` as derived extension of scalars along the composite of the two germ
+maps, along that composite precomposed with the germ comparison, and along the composite of the germ
+maps of `g` and `i`, and `Lgg` as the functor on the source side of the comparison of the local
+rings (`Lg` of the stalk diagram). -/
 theorem transportReduce (Tch : Mp ⥤ A) (Tps : Mb ⥤ Mp) (Rst : Ma ⥤ Mb)
     (Tcp : Mb ⥤ A) (Tce : Ma ⥤ A) (Tgh : Ma ⥤ A) (Lgg : Ma ⥤ Mp)
     {t₀ : Mb} {s₀ s₁ s₂ : Ma} {y₀ : Mp} {x₁ x₂ : A}
@@ -257,7 +258,7 @@ theorem localBaseChangeIdentityAt_of_transport (sq : IsPullback i' g f i)
   localBaseChangeIdentityAt_of_merge sq w P
     (mergeIdentityAt_of_coherence sq w P (mergeCoherenceAt_of_transport sq w P ht))
 
-/-! ### Stacks 0E23 -/
+/-! ### Tor-independent base change along a closed immersion -/
 
 open DCAG.Cohomology.DerivedBaseChange in
 /-- **The local base change identity `LocalBaseChangeIdentityAt` holds.** -/
@@ -276,10 +277,10 @@ theorem derivedStalkBaseChangeEqQKFlat_holds (sq : IsPullback i' g f i)
   fun w P _ => derivedStalkBaseChangeEqQAt_of_local sq w P (localBaseChangeIdentityAt_holds sq w P)
 
 open DCAG.Cohomology.DerivedBaseChange in
-/-- **Tor-independent base change along a closed immersion.**  For a cartesian square with `i` a
+/-- **Tor-independent base change along a closed immersion.** For a cartesian square with `i` a
 closed immersion and `Z`, `X'` Tor independent over `X`, the functors `Lf^* ∘ Ri_*` and
-`Ri'_* ∘ Lg^*` from `D(𝒪_Z)` to `D(𝒪_{X'})` are isomorphic, by the canonical derived base change
-map of Stacks 08HY. -/
+`Ri'_* ∘ Lg^*` from `D(𝒪_Z)` to `D(𝒪_{X'})` are isomorphic, by the canonical derived base change map
+`DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap`. -/
 @[stacks 0E23]
 def derivedBaseChangeSquareIso (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (htor : AlgebraicGeometry.TorIndependent i f) :

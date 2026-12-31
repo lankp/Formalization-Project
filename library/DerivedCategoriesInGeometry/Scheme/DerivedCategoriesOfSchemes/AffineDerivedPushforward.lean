@@ -41,9 +41,9 @@ public import SchemeTheory.Schemes.QuasiCoherent.Coherator.FlatPullback
 
 Let `f : X ⟶ Y` be an affine morphism of schemes.  Then `f_* : QCoh(𝒪_X) ⥤ QCoh(𝒪_Y)` is exact, and
 the functor `D(QCoh(𝒪_X)) ⥤ D(QCoh(𝒪_Y))` that it induces corresponds to
-`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` under the comparison functors of [Stacks, Tag 06VT].  This is
-[Stacks, Tag 08D7].  For a ring map `R → S` and `f : Spec S ⟶ Spec R`, the functor `Rf_*`
-corresponds to restriction of scalars `D(S) ⥤ D(R)` ([Stacks, Tag 0DJK]).
+`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` under the comparison functors `D(QCoh) ⥤ D_QCoh` ([Stacks, Tags
+06VT, 08D7]).  For a ring map `R → S` and `f : Spec S ⟶ Spec R`, the functor `Rf_*` corresponds to
+restriction of scalars `D(S) ⥤ D(R)` ([Stacks, Tag 0DJK]).
 
 ## Main definitions
 
@@ -51,12 +51,12 @@ corresponds to restriction of scalars `D(S) ⥤ D(R)` ([Stacks, Tag 0DJK]).
   `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`.
 * `AlgebraicGeometry.mapDerivedCategoryQuasicoherentPushforwardCompιIso`: on complexes of
   quasi-coherent modules `f_*` computes `Rf_*`.
-* `AlgebraicGeometry.derivedQuasicoherentComparisonSquare`: the commutative square of [Stacks, Tag
-  08D7].
+* `AlgebraicGeometry.derivedQuasicoherentComparisonSquare`: this correspondence, as a commutative
+  square.
 * `AlgebraicGeometry.affinePushforwardTildeEquivIso`: for `Spec S ⟶ Spec R`, pushforward of
   quasi-coherent modules is restriction of scalars.
-* `AlgebraicGeometry.derivedTildeCompDerivedQuasicoherentPushforwardIso`: the commutative square of
-  [Stacks, Tag 0DJK].
+* `AlgebraicGeometry.derivedTildeCompDerivedQuasicoherentPushforwardIso`: for `Spec S ⟶ Spec R`,
+  `Rf_*` corresponds to restriction of scalars.
 
 ## Main results
 
@@ -212,8 +212,8 @@ D(QCoh(𝒪_X)) ----> D_QCoh(𝒪_X)
 D(QCoh(𝒪_Y)) ----> D_QCoh(𝒪_Y)
 ```
 
-commutes, where the horizontal functors are the comparison functors of [Stacks, Tag 06VT] and the
-vertical functors are induced by `f_*` and equal to `Rf_*`. -/
+commutes, where the horizontal functors are the comparison functors and the vertical functors are
+induced by `f_*` and equal to `Rf_*`. -/
 @[stacks 08D7 "the commutative square"]
 def derivedQuasicoherentComparisonSquare {X Y : Scheme.{u}} (f : X ⟶ Y) [IsAffineHom f] :
     derivedQuasicoherentComparison.{u} X ⋙ derivedQuasicoherentPushforward f ≅

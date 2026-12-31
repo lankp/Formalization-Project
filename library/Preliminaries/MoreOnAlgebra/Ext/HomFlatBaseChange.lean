@@ -13,16 +13,19 @@ public import Preliminaries.MoreOnAlgebra.Ext.FlatBaseChange
 # Flat base change of morphisms and of classes in Ext
 
 Let $A \to B$ be a flat ring map, $K \in D(A)$ pseudo-coherent and bounded below and $M \in D(A)$
-bounded below.  By [Stacks, Tag 0A6A], $B \otimes_A \operatorname{Hom}(K, M) \cong
-\operatorname{Hom}(K_B, M_B)$, and this isomorphism is natural in $K$ and $M$.  It follows that it
-sends $1 \otimes x$ to the extension of scalars $x_B$, up to an automorphism of $K_B$ which does not
-depend on $x$.  For modules this describes the isomorphism $B \otimes_A \operatorname{Ext}^n_A(M, N)
-\cong \operatorname{Ext}^n_B(M_B, N_B)$ on classes.
+bounded below.  The base change map of derived Hom is an isomorphism
+(`DCAG.DerivedHom.BaseChangeIso.isIso_derivedHomBaseChange`, [Stacks, Tag 0A6A]), so
+$B \otimes_A \operatorname{Hom}(K, M) \cong \operatorname{Hom}(K_B, M_B)$, and this isomorphism is
+natural in $K$ and $M$.  It follows that it sends $1 \otimes x$ to the extension of scalars $x_B$,
+up to an automorphism of $K_B$ which does not depend on $x$.  For modules this describes the
+isomorphism $B \otimes_A \operatorname{Ext}^n_A(M, N) \cong \operatorname{Ext}^n_B(M_B, N_B)$ on
+classes.
 
 ## Main definitions
 
-* `DCAG.DerivedHom.BaseChangeIso.homBaseChangeEquiv`: $H^0$ of the isomorphism of
-  [Stacks, Tag 0A6A].
+* `DCAG.DerivedHom.BaseChangeIso.homBaseChangeEquiv`: the isomorphism
+  $B \otimes_A \operatorname{Hom}(K, M) \cong \operatorname{Hom}(K_B, M_B)$, which is $H^0$ of the
+  base change map.
 * `DCAG.DerivedHom.BaseChangeIso.homExtendEquiv`: the same, normalized to send $1 \otimes x$ to
   $x_B$.
 * `DCAG.DerivedHom.BaseChangeIso.extBaseChangeEquiv`,
@@ -38,8 +41,7 @@ depend on $x$.  For modules this describes the isomorphism $B \otimes_A \operato
 
 ## Implementation notes
 
-The derived categories are the standard model.  The derived Hom is the one of AxiomMath's statement
-of [Stacks, Tag 0E1X], which is that of
+The derived categories are the standard model.  The derived Hom is that of
 `DCAG.DerivedHom.derivedHomAdjunctionOverRing`.
 
 ## References
@@ -210,7 +212,8 @@ variable {K M} {K' M' : DerivedCategory (ModuleCat.{u} A)}
   (hK' : DCAG.PseudoCoherence.IsPseudoCoherent K')
   (hM' : (DerivedCategory.TStructure.t).plus M')
 
-/-- The isomorphism of [Stacks, Tag 0A6A] is natural in $K$ and $M$. -/
+/-- The base change isomorphism $R\operatorname{Hom}_A(K, M) \otimes_A^L B \cong
+R\operatorname{Hom}_B(K \otimes_A^L B, M \otimes_A^L B)$ is natural in $K$ and $M$. -/
 theorem derivedHomBaseChangeIso_naturality (k : K' ⟶ K) (m : M ⟶ M') :
     L.map ((ScalarTransportedInternalHom.hom.{u, u} A).map
           ((k.op, m) : (op K, M) ⟶ (op K', M'))) ≫
@@ -400,8 +403,8 @@ def baseChangeShiftedHom (x : (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0
       e'.hom⟦(n : ℤ)⟧'
 
 /-- For $A \to B$ flat with $A$ Noetherian, $M$ finite and $M_B \cong M'$, $N_B \cong N'$, the
-isomorphism $B \otimes_A \operatorname{Hom}(M, N[n]) \cong \operatorname{Hom}(M', N'[n])$ of
-[Stacks, Tag 0A6A]. -/
+isomorphism $B \otimes_A \operatorname{Hom}(M, N[n]) \cong \operatorname{Hom}(M', N'[n])$ of flat
+base change. -/
 def homShiftBaseChangeEquiv :
     letI := f.toAlgebra
     B ⊗[A] ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj M ⟶
@@ -428,7 +431,7 @@ theorem homShiftBaseChangeEquiv_compMkOne (x) :
 
 /-- For $A \to B$ flat with $A$ Noetherian, a finite $A$-module $M$, an $A$-module $N$ and
 $B$-modules $M' \cong M_B$ and $N' \cong N_B$, the isomorphism of $B$-modules $B \otimes_A
-\operatorname{Ext}^n_A(M, N) \cong \operatorname{Ext}^n_B(M', N')$ of [Stacks, Tag 0A6A]. -/
+\operatorname{Ext}^n_A(M, N) \cong \operatorname{Ext}^n_B(M', N')$. -/
 def extBaseChangeEquiv :
     letI := f.toAlgebra
     B ⊗[A] Ext M N n ≃ₗ[B] Ext M' N' n :=

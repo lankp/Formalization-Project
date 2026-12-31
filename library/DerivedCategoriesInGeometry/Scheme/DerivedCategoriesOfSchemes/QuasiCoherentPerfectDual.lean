@@ -65,7 +65,8 @@ section Standard
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- For a perfect object `K` of `D(𝒪_X)`, the derived dual `K^∨ = R𝓗om(K, 𝒪_X)` with the
-coevaluation and the evaluation of [Stacks, Tag 0FPC] is a left dual of `K`. -/
+coevaluation `𝒪_X ⟶ K ⊗ᴸ K^∨` and the evaluation `K^∨ ⊗ᴸ K ⟶ 𝒪_X` is a left dual of `K` ([Stacks,
+Tag 0FPC]). -/
 @[instance_reducible]
 def exactPairingDerivedDualStandard
     (K : @DerivedCategory X.Modules _ _ (HasDerivedCategory.standard _))

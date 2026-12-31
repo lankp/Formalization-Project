@@ -96,7 +96,9 @@ private theorem isLE_derivedOp_iff (X : DerivedCategory P.FullSubcategory) (n : 
 
 omit [Abelian C] [P.IsSerreClass] in
 variable {P} in
-/-- The condition of [Stacks, Tag 0FCL] for the opposite class. -/
+/-- Suppose that for every monomorphism `X ⟶ Y` with `X` in `P` there is a morphism `Y ⟶ Y'` with
+`Y'` in `P` and `X ⟶ Y'` a monomorphism. Then for every epimorphism `X ⟶ Y` in the opposite category
+with `Y` in `P.op` there is a morphism `X' ⟶ X` with `X'` in `P.op` and `X' ⟶ Y` an epimorphism. -/
 private theorem coversEpis_op
     (hP : ∀ ⦃X Y : C⦄ (f : X ⟶ Y), Mono f → P X → ∃ (Y' : C) (g : Y ⟶ Y'), P Y' ∧ Mono (f ≫ g))
     ⦃X Y : Cᵒᵖ⦄ (f : X ⟶ Y) (_ : Epi f) (hY : P.op Y) :

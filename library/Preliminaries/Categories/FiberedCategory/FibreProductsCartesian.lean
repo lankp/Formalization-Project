@@ -16,7 +16,12 @@ public import Preliminaries.Tags.StacksAttribute
 
 Let `p : 𝒮 ⥤ 𝒞` be a category over `𝒞`, and `φ : x ⟶ y`, `g : z ⟶ y` morphisms of `𝒮` with `φ`
 strongly cartesian. If `p x ×_{p y} p z` exists and `a : w ⟶ z` is strongly cartesian over its
-projection to `p z`, then `w` is the fibre product of `x` and `z` over `y` ([Stacks, Tag 06N4]). -/
+projection to `p z`, then `w` is the fibre product of `x` and `z` over `y`.
+
+## References
+
+* [Stacks Project, Tag 06N4](https://stacks.math.columbia.edu/tag/06N4)
+-/
 
 @[expose] public section
 

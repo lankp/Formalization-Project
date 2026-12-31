@@ -27,46 +27,42 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.SmoothMonom
 
 Let `(U, R, s, t, c)` be a groupoid in algebraic spaces over `B` and let
 `(U', Z_univ, s', t', c')` be its finite part, with its étale projection `g : U' ⟶ U` and its
-canonical morphism of groupoids to `(U, R, s, t, c)` (Stacks 04RU, in the form
-`AlgebraicGeometry.Space.FinitePartUniversalOpen`).  Write `R' = R|_{U'}` for the restriction of
-`R` to `U'` along `g`, whose arrow space is the iterated fibre product
+canonical morphism of groupoids to `(U, R, s, t, c)`, as in
+`AlgebraicGeometry.Space.FinitePartUniversalOpen` ([Stacks, Tag 04RU]).  Write `R' = R|_{U'}` for
+the restriction of `R` to `U'` along `g`, whose arrow space is the iterated fibre product
 `(U' ×_{g, U, t} R) ×_R (R ×_{s, U, g} U')`.
 
-The proof of Stacks 03FM turns the finite part into a *splitting* of `R'` in four steps: the
-morphism `(f, t', s') : Z_univ ⟶ R'` is an open immersion; `s'` and `t'` are finite; the set
-`{r' ∈ |R'| : s'(r') = u', t'(r') = u'}` is contained in `|Z_univ|`; and the three together
-present `Z_univ` as a strong splitting of `R'` at `u'` in the sense of Stacks 04RK.
+The morphism `(f, t', s') : Z_univ ⟶ R'` is an open immersion, `s'` and `t'` are finite, and the
+composition of `Z_univ` is the restriction of that of `R'`. So `Z_univ` is an open finite
+subgroupoid of `R'`: an open subspace of the arrows, closed under composition, on which source and
+target are finite (`AlgebraicGeometry.GroupoidInAlgebraicSpaces.OpenFiniteSubgroupoid`). These are
+the first steps of the proof that `R'` is strongly split at a point of `U'` ([Stacks, Tag 03FM]).
+The last step, that `Z_univ` contains all arrows of `R'` from that point to itself, is not in this
+file.
 
-**This file carries out the first, the second and the fourth of those steps**, the fourth in the
-form it takes once the third is removed: `Z_univ` is exhibited as an
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.OpenFiniteSubgroupoid` of `R'`, which is conditions
-(a) and (b) of Stacks 04RK.  **The third step is not carried out**, so no strong splitting is
-produced and the conclusion of Stacks 03FM is not reached; see the implementation notes.
-
-The geometric content is the open immersion.  `Z_univ` is by construction an open subspace of
-the ambient fibre product `U' ×_{g, U, s} R`, which is `R ×_{s, U, g} U'` up to the symmetry of
-a fibre product, and the projection `R' ⟶ R ×_{s, U, g} U'` is étale, being a base change of a
-base change of `g`.  The morphism `Z_univ ⟶ R'` is the graph of `t' : Z_univ ⟶ U'` over that
-projection: it is a *section* of the base change of `R' ⟶ R ×_{s, U, g} U'` to `Z_univ`, hence an
-open immersion by Stacks 05W1 and Stacks 03KP, and composing it with the base change of the open
-immersion `Z_univ ⟶ R ×_{s, U, g} U'` gives `Z_univ ⟶ R'`.
+`Z_univ` is by construction an open subspace of `U' ×_{g, U, s} R`, which is `R ×_{s, U, g} U'` up
+to the symmetry of a fibre product, and the projection `R' ⟶ R ×_{s, U, g} U'` is étale, being a
+base change of a base change of `g`.  The morphism `Z_univ ⟶ R'` is the graph of `t'` over that
+projection: a section of the base change of `R' ⟶ R ×_{s, U, g} U'` to `Z_univ`.  A section of an
+étale morphism is an open immersion
+(`AlgebraicGeometry.Space.isOpenImmersion_of_isEtale_of_section`); composing it with the base change
+of the open immersion `Z_univ ⟶ R ×_{s, U, g} U'` gives `Z_univ ⟶ R'`.
 
 ## Main definitions
 
 * `AlgebraicGeometry.Space.FinitePartUniversalOpen.toRestriction`: the morphism
-  `(f, t', s') : Z_univ ⟶ R'` of the Stacks proof.
+  `(f, t', s') : Z_univ ⟶ R'`.
 * `AlgebraicGeometry.Space.FinitePartUniversalOpen.subgroupoidComp`: the composition law carried
   by `Z_univ` read inside `R'`.
-* `AlgebraicGeometry.Space.FinitePartUniversalOpen.restrictedSubgroupoid`: **`Z_univ` as an open
-  finite subgroupoid of `R|_{U'}`**, which is conditions (a) and (b) of Stacks 04RK.
+* `AlgebraicGeometry.Space.FinitePartUniversalOpen.restrictedSubgroupoid`: `Z_univ` as an open
+  finite subgroupoid of `R|_{U'}`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.FinitePartUniversalOpen.isOpenImmersion_toRestriction`: **the first
-  step of the Stacks 03FM proof** — `Z_univ ⟶ R'` is an open immersion.
-* `AlgebraicGeometry.Space.FinitePartUniversalOpen.target_finite`: **the second step** on the
-  target side — `t' : Z_univ ⟶ U'` is finite.  (The source side is
-  `AlgebraicGeometry.Space.FinitePartUniversalOpen.source_finite`, which is already available.)
+* `AlgebraicGeometry.Space.FinitePartUniversalOpen.isOpenImmersion_toRestriction`: `Z_univ ⟶ R'` is
+  an open immersion.
+* `AlgebraicGeometry.Space.FinitePartUniversalOpen.target_finite`: `t' : Z_univ ⟶ U'` is finite.
+  For `s'` this is the field `source_finite` of the finite part.
 * `AlgebraicGeometry.Space.FinitePartUniversalOpen.isOpenSubspace_range_toRestriction`,
   `AlgebraicGeometry.Space.FinitePartUniversalOpen.range_source_finite` and
   `AlgebraicGeometry.Space.FinitePartUniversalOpen.range_target_finite`: `Z_univ` as an open
@@ -77,84 +73,9 @@ immersion `Z_univ ⟶ R ×_{s, U, g} U'` gives `Z_univ ⟶ R'`.
 
 ## Implementation notes
 
-### Carried hypotheses
-
-Everything about the finite part is carried by the datum `F : FinitePartUniversalOpen G`; no
-separatedness, finite type, flatness or étaleness hypothesis is imposed beyond the fields of that
-structure.  Of those fields the open immersion uses `objectProjection_etale` (through the two
-base changes), `universalOpen`, `universalOpen_base` and the open half of
-`universalOpen.isOpen`; the finiteness of `t'` uses `universalOpen.finite_projection` through
-`source_finite`; and the subgroupoid additionally uses the composition, unit and inverse of the
-finite part and its pointwise groupoid structure.  `universalOpen_closed` and
-`universalOpen_containsUnit` are not used here.
-
-The final statement carries only the four hypotheses that the big fppf site contains the base
-scheme, the object scheme, the arrow scheme and the scheme of composable pairs — exactly the
-four `DCAG.Groupoids.GroupoidScheme.realization` needs in order to exist — together with the
-fields of `AlgebraicGeometry.Space.StrongSplittingSituation`.  Of the latter only separatedness
-and local finite type of the source and target are consumed, through
-`AlgebraicGeometry.Space.realizationFinitePart`: the finiteness of the set of arrows from `u` to
-itself and the quasi-finiteness of `s` along it are *not* used, because no statement of this file
-mentions `u`.
-
-### Why no étale cancellation is needed
-
-The natural argument for the open immersion is that `Z_univ ⟶ R'` is a monomorphism and étale,
-and that an étale monomorphism of algebraic spaces is an open immersion
-(`AlgebraicGeometry.Space.isOpenImmersion_of_isEtale_of_mono`).  That argument is not available:
-étaleness of `Z_univ ⟶ R'` would have to be deduced from étaleness of `R' ⟶ R ×_{s, U, g} U'`
-and of the open immersion `Z_univ ⟶ R ×_{s, U, g} U'` by cancelling on the right, and the
-cancellation law for étale morphisms of *algebraic spaces* is in neither Mathlib nor this
-library — only the scheme-level `AlgebraicGeometry.Etale.of_comp_right`.  The route taken here
-replaces the cancellation by the section criterion
-`AlgebraicGeometry.Space.isOpenImmersion_of_isEtale_of_section`, which is available.
-
-### What is not reached
-
-*The containment* `{r' ∈ |R'| : s'(r') = u', t'(r') = u'} ⊆ |Z_univ|`, which is the third step of
-the Stacks 03FM proof and the `contains_arrows` field of
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.StrongSplitting`.  Stacks proves it by exhibiting,
-for a `Spec k`-valued point `z'` of `R'` with both endpoints `u'`, the triple
-`(s ∘ z, Z_u ×_{Spec κ(u), s ∘ z} Spec k, z)` as a `Spec k`-valued point of `Z_univ` over `r'`.
-Carrying that out needs the description of membership in `Z_univ` on sections together with the
-restriction of the point `u' = (u, Z_u)` of
-`AlgebraicGeometry.Space.etaleLocalFibrePoint` along `Spec k ⟶ Spec κ(u)`, and neither is developed
-here.
-Consequently **no `AlgebraicGeometry.GroupoidInAlgebraicSpaces.StrongSplitting` is built and
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.IsStronglySplitAt` is not proved**: what is produced
-is an open finite subgroupoid, which is conditions (a) and (b) of Stacks 04RK and not the
-splitting condition (1).
-
-*No attribute is attached.*  The conclusion of Stacks 03FM is a single existential assertion
-whose substance is that `R|_{U'}` is strongly split over `u'`.  That is not proved, here or in
-`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/EtaleLocalizationSplittingExistence.lean`, so
-for
-the reason recorded in that file's implementation notes no Stacks 03FM attribute is carried here
-either.
-The same holds for Stacks 04RU: its clauses are proved in
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/`, and the statements here are
-consequences of them rather than clauses of the tag.
-
-*Stacks 0DTC* is untouched; the `Splitting` structure would need the same missing containment for
-the stabilizer.
-
-### Restated private declarations
-
-None.  Every input is a public declaration of this library.
-
-### Shape of the proofs
-
-Two tactic idioms are avoided throughout.  Rewriting with `CategoryTheory.Category.assoc` is
-unreliable in the presheaf categories used here, so reassociation is done in term mode with
-`Category.assoc` and `congrArg`; and the compatibility lemmas of
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.restrictionCompositionData` are instantiated at
-their explicit argument before being rewritten with, because the implicit type of that argument
-is the fibre product of the category of algebraic spaces while the term supplied is a fibre
-product of presheaves, and the two are equal only up to unfolding.  In
-`AlgebraicGeometry.Space.FinitePartUniversalOpen.toRestriction_app_compAt` and
-`AlgebraicGeometry.Space.FinitePartUniversalOpen.subgroupoidComp_restricts` the last step is a
-`congrArg` over a `Subtype.ext`, not a rewrite, because the composable-pair subtype carries a
-proof field that mentions the component being changed.
+The finite part enters only as the datum `F : FinitePartUniversalOpen G`.  The final statement also
+assumes that the big fppf site contains the base scheme and the schemes of objects, arrows and
+composable pairs, which `DCAG.Groupoids.GroupoidScheme.realization` needs.
 
 ## References
 
@@ -198,7 +119,7 @@ def toSourceFibre (F : FinitePartUniversalOpen G) :
   (AlgebraicSpaces.isPullback_fiberProduct C S hS G.source F.objectProjection).lift
     F.arrowMap F.source F.arrowMap_comp_source
 
-/-- **The morphism `(f, t', s') : Z_univ ⟶ R'` of the proof of Stacks 03FM**, where
+/-- **The morphism `(f, t', s') : Z_univ ⟶ R'`** ([Stacks, Tag 03FM], in the proof), where
 `R' = R|_{U'}` is the restriction of `R` to the object space of the finite part along the étale
 projection `g`.  Its arrow space is the fibre product over `R` of `U' ×_{g, U, t} R` and
 `R ×_{s, U, g} U'`, so the morphism is the lift of the pair
@@ -412,13 +333,13 @@ def restrictionGraph (F : FinitePartUniversalOpen G) :
     (𝟙 F.arrows) F.toRestriction
     ((Category.id_comp _).trans F.toRestriction_comp_snd.symm)
 
-/-- **The first step of the proof of Stacks 03FM: `Z_univ ⟶ R'` is an open immersion.**
+/-- **The morphism `Z_univ ⟶ R'` is an open immersion** ([Stacks, Tag 03FM], in the proof).
 
 Write `A' = R ×_{s, U, g} U'` and `p : R' ⟶ A'` for the projection, which is étale.  Base
 changing `p` along the open immersion `Z_univ ⟶ A'` gives an étale morphism
 `Z_univ ×_{A'} R' ⟶ Z_univ` and an open immersion `Z_univ ×_{A'} R' ⟶ R'`.  The morphism
-`Z_univ ⟶ R'` lifts to a section of the former, which is therefore an open immersion by
-Stacks 05W1 and Stacks 03KP, and `Z_univ ⟶ R'` is that section followed by the latter. -/
+`Z_univ ⟶ R'` lifts to a section of the former.  A section of an étale morphism is an open
+immersion, and `Z_univ ⟶ R'` is that section followed by the latter. -/
 theorem isOpenImmersion_toRestriction (F : FinitePartUniversalOpen G) :
     IsOpenImmersion C S hS F.toRestriction.hom := by
   set p := fiberProductSnd (fiberProductSnd F.objectProjection G.target)
@@ -462,9 +383,9 @@ theorem inverseMap_comp_inverseMap (F : FinitePartUniversalOpen G) :
 instance isIso_inverseMap_hom (F : FinitePartUniversalOpen G) : IsIso F.inverseMap.hom :=
   ⟨F.inverseMap.hom, F.inverseMap_comp_inverseMap, F.inverseMap_comp_inverseMap⟩
 
-/-- **The target morphism `t' : Z_univ ⟶ U'` of the finite part is finite**, which is the
-target half of the second step of the proof of Stacks 03FM.  The inverse of the finite part is an
-isomorphism carrying `s'` to `t'`, so `t'` is an isomorphism followed by the finite `s'`. -/
+/-- **The target morphism `t' : Z_univ ⟶ U'` of the finite part is finite.** The inverse of the
+finite part is an isomorphism carrying `s'` to `t'`, so `t'` is an isomorphism followed by the
+finite `s'`. -/
 theorem target_finite (F : FinitePartUniversalOpen G) :
     IsFinite C S hS F.target.hom := by
   rw [← congrArg (fun k : F.arrows ⟶ F.objects => k.hom) F.inverseMap_comp_source]
@@ -921,15 +842,10 @@ theorem subgroupoid_pointwiseGroupoid (F : FinitePartUniversalOpen G)
       ((AlgebraicGeometry.composableToPullback F.source.hom F.target.hom ≫ F.comp.hom).app T q))
     (Subtype.ext (Prod.ext (hinv _).symm (hinv _).symm))
 
-/-- **`Z_univ` as an open finite subgroupoid of the restriction `R|_{U'}`.**  This is conditions
-(a) and (b) of Stacks 04RK for the restriction of a groupoid in algebraic spaces to the object
-space of its finite part: the image of `Z_univ` in the arrow space of `R|_{U'}` is an open
-subspace, its restricted source and target are finite, it is closed under the composition of
-`R|_{U'}`, and it evaluates to a groupoid at every test scheme.
-
-It is **not** a splitting of `R|_{U'}` at any point: the containment of the arrows over a point
-in `Z_univ`, which is the splitting condition proper, is not proved — see the implementation
-notes of this file. -/
+/-- **`Z_univ` as an open finite subgroupoid of the restriction `R|_{U'}`** of a groupoid in
+algebraic spaces to the object space of its finite part: the image of `Z_univ` in the arrow space of
+`R|_{U'}` is an open subspace, its restricted source and target are finite, it is closed under the
+composition of `R|_{U'}`, and it evaluates to a groupoid at every test scheme. -/
 def restrictedSubgroupoid (F : FinitePartUniversalOpen G) :
     GroupoidInAlgebraicSpaces.OpenFiniteSubgroupoid
       (G.restrict F.objectProjection).groupoid where

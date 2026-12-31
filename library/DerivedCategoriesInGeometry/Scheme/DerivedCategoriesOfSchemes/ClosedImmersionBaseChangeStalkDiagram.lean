@@ -22,29 +22,17 @@ Z' --i'--> X'
 Z --i-----> X
 ```
 
-with `i` a closed immersion, and suppose `Z` and `X'` are Tor independent over `X`.  Stacks 0E23
-asserts that the derived base change map `Lf^*(Ri_* K) ⟶ Ri'_*(Lg^* K)` of Stacks 08HY is an
-isomorphism of functors `D(𝒪_Z) ⟶ D(𝒪_{X'})`.
+with `i` a closed immersion.  That the derived base change map `Lf^*(Ri_* K) ⟶ Ri'_*(Lg^* K)` is an
+isomorphism for `Z` and `X'` Tor independent over `X` ([Stacks, Tag 0E23]) is tested on derived
+stalks at the points `i' w`, `w ∈ Z'`.  Let `R = 𝒪_{X, i (g w)}`, `R' = 𝒪_{X', i' w}`, `A = 𝒪_{Z, g
+w}` and `A' = 𝒪_{Z', w}`.  The derived stalks of the two sides are `K_{g w} ⊗ᴸ_R R'` and `K_{g w}
+⊗ᴸ_A A'`, and between these there is the *comparison of the local rings*
+(`RingTheory.TorIndependence.derivedBaseChangeComparison`, [Stacks, Tag 065Z]), an isomorphism by
+Tor independence ([Stacks, Tag 0661]).
 
-`Scheme/DerivedCategoriesOfSchemes/ClosedImmersionBaseChangeOnImage.lean`
-reduces that to the derived stalks at the points of `Z'`, and supplies, at each point `w : Z'`,
-the invertibility of the ring-level comparison of Stacks 0661 at the four local rings of the
-square.  What stood between the two was that the geometric derived stalk and the ring-level
-comparison could not be written in one diagram: the stalk of `Lf^*` is taken over
-`𝒪_{X, f (i' w)}` and the stalk of `Ri_*` over `𝒪_{X, i (g w)}`, two presentations of one local
-ring, so the chain of comparisons on the source of the base change map produces derived extension
-of scalars along a *composite* of a ring isomorphism with a germ map, while Stacks 0661 is stated
-at a single germ map.
-
-This file closes that gap and states the resulting single equality.  With
-`DCAG.DerivedRingIso.derivedExtensionScalarsRestrictIso` the composite is identified with
-derived extension of scalars along the composite homomorphism, and the two chains of comparisons
-become two isomorphisms of functors with the ring-level comparison's source and target as their
-targets.  Stacks 0E23 is then equivalent — under Tor independence — to the single equality
-`DerivedStalkBaseChangeEq`: that the derived stalk of the base change map, read through those two
-chains, *is* the comparison of Stacks 0661.
-
-This file proves the reduction to this equality.  Stacks 0E23 is
+This file constructs the two identifications of the derived stalks and reduces the theorem to one
+equality, `DerivedStalkBaseChangeEq`: under them the derived stalk of the base change map is the
+comparison of the local rings.  The theorem is
 `DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIso` in
 `ClosedImmersionBaseChangeMergeCoherence.lean`.
 
@@ -56,79 +44,52 @@ This file proves the reduction to this equality.  Stacks 0E23 is
 * `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkTargetIso`: the chain of comparisons on
   the target, `(Ri'_*(Lg^* -))_{i' w} ≅ ((-)_{g w} ⊗ᴸ_{𝒪_{Z,gw}} 𝒪_{Z',w})` restricted along the
   germ map of `i'`, as an isomorphism of functors.
-* `DCAG.Cohomology.ClosedImmersionBaseChange.stalkComparison`: the comparison of Stacks 0661 at
-  the four local rings of the square, at the canonical models of the two total derived
-  extension-of-scalars functors.
-* `DCAG.Cohomology.ClosedImmersionBaseChange.DerivedStalkBaseChangeEq`: **the one remaining
-  equality**, as a proposition attached to the square.
-* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIsoOfEq`: Stacks 0E23 as an
-  isomorphism of functors, from that equality and Tor independence.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.stalkComparison`: the comparison of the four local
+  rings of the square, at the canonical models of the two total derived extension-of-scalars
+  functors.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.DerivedStalkBaseChangeEq`: the equality above, as a
+  proposition attached to the square.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIsoOfEq`: the isomorphism `Lf^*
+  ∘ Ri_* ≅ Ri'_* ∘ Lg^*`, from that equality and Tor independence.
 
 ## Main results
 
 * `DCAG.Cohomology.ClosedImmersionBaseChange.ptEq`: the two presentations `i (g w)` and
   `f (i' w)` of the image point of `w` in `X` agree.
-* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedExtensionStalkIso`: derived extension of
-  scalars along the germ map of `f`, precomposed with derived restriction of scalars along the
-  comparison of the two presentations of the image point, is derived extension of scalars along
-  the composite.  This is what lets the source chain land on the functor Stacks 0661 is stated at.
-* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedExtensionStalkIso_hom_app_Q_comp_alphaG`:
-  that isomorphism, composed with the comparison `alphaG` of Stacks 0661's source functor with
-  termwise extension of scalars, computed at a complex.
-* `DCAG.Cohomology.ClosedImmersionBaseChange.isIso_stalkComparison`: the comparison of Stacks
-  0661 is invertible at the canonical models, which is
-  `isIso_derivedBaseChangeComparison_stalk` instantiated.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedExtensionStalkIso`: derived extension of scalars
+  along the germ map of `f`, precomposed with derived restriction of scalars along the comparison of
+  the two presentations of the image point, is derived extension of scalars along the composite.  So
+  the source chain ends at the source of the comparison of the local rings.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedExtensionStalkIso_hom_app_Q_comp_alphaG`: that
+  isomorphism, composed with the comparison `alphaG` of `Lg` with termwise extension of scalars,
+  computed at a complex.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.isIso_stalkComparison`: the comparison of the local
+  rings is invertible at the canonical models, which is `isIso_derivedBaseChangeComparison_stalk`
+  instantiated.
 * `DCAG.Cohomology.ClosedImmersionBaseChange.isIso_derivedStalk_derivedBaseChangeMap_of_eq`: the
   derived stalk of the base change map at a point of `Z'` is invertible, from the equality.
 
 ## Implementation notes
 
-*What the equality replaces.*  `isIso_derivedBaseChangeSquare_of_onImage` already reduces Stacks
-0E23 to a hypothesis, but that hypothesis is the invertibility of the derived stalk of the base
-change map, which is exactly what Stacks 0E23 asserts; assuming it assumes the conclusion.  The
-hypothesis here is an *equality of two canonical morphisms*, neither of which is asserted to be
-invertible, and the invertibility is then supplied by Stacks 0661.  That is why this reduction is
-progress and the earlier one was only a bookkeeping device.
+The points `f (i' w)` and `i (g w)` of `X` are equal, but their local rings are two objects.  The
+stalk of `Lf^*` is taken over the first and that of `Ri_*` over the second, so the source chain
+gives derived extension of scalars along the composite of a ring isomorphism with a germ map.
+`DCAG.DerivedRingIso.derivedExtensionScalarsRestrictIso` identifies it with derived extension of
+scalars along the composite homomorphism.  `stalkCongr_symm_hom_hom_apply` and
+`stalkCongr_hom_symm_hom_apply` say that the two ring isomorphisms are inverse to each other.
 
-*Why the two chains are stated at the canonical models.*  Stacks 0661 is parametric in the two
-models of total derived extension of scalars, and `isIso_derivedBaseChangeComparison_stalk` keeps
-that parametricity.  The geometric side has no freedom: `AlgebraicGeometry.derivedPullbackStalkIso`
-is stated at `CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars`.  So `Lg` and
-`Lh` below pin the models to that one, `alphaG` and `alphaH` pin the two comparisons, and the two
-`local instance`s re-seat the left-derived universal property where the let-telescope of Stacks
-0661 can pick it up.
+`Lg` and `Lh` are the derived extensions of scalars
+`CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars`, the model at which
+`AlgebraicGeometry.derivedPullbackStalkIso` is stated, and `alphaG` and `alphaH` are their
+comparisons with degreewise extension of scalars, stated for
+`(ModuleCat.extendScalars _).mapHomologicalComplex _ ⋙ DerivedCategory.Q`.  This form is equal by
+definition, but not reducibly, to
+`CochainComplex.DerivedExtensionScalars.extensionOfScalarsComplexGeneral`, so two local instances
+give the universal property for it.
 
-*Why `alphaG` and `alphaH` are restated rather than used as they come.*  The underived functor of
-a `Functor.IsLeftDerivedFunctor` is implicit, inferred from the comparison's type.  At
-`TotalDerivedExtensionScalars.comparison` that type names
-`CochainComplex.DerivedExtensionScalars.extensionOfScalarsComplexGeneral`, while the telescope of
-`RingTheory.TorIndependence.derivedBaseChangeComparison` names
-`(ModuleCat.extendScalars _).mapHomologicalComplex _ ⋙ DerivedCategory.Q`.  The two are
-definitionally equal, by one delta step on a definition that is not reducible, and instance search
-runs at reducible transparency, so an instance stated at the first spelling is not found at the
-second.  The two `abbrev`s ascribe the second spelling; the terms are unchanged.
-
-*Why the inverse of the point comparison is given by `TopCat.Presheaf.stalkCongr` of the symmetric
-equation rather than by `Iso.inv`.*  `derivedStalkFunctorCongr` of
-`ClosedImmersionBaseChangeOnImage.lean` restricts scalars along
-`(stalkCongr (Inseparable.of_eq h)).hom` and is proved by substituting `b` for `a`, so applying it
-to `hpt.symm` is what produces the comparison in the direction the source chain needs.  The two
-germ maps are then mutually inverse by `stalkCongr_symm_hom_hom_apply` and
-`stalkCongr_hom_symm_hom_apply`, which are again proved by substitution and so must be stated for
-a free equation of points, not for `hpt` itself.
-
-Both chains are now described at a complex.  The target chain is computed against the comparison
-tail of Stacks 0661, unconditionally, by
-`DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkTargetIso_hom_app_Q_comp_comparison`;
-the source chain at `DerivedCategory.Q.obj P` is
-`DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkSourceIso_hom_app_Q`, which goes through
-the description below `DerivedCategory.Q` of the derived stalk of `Ri_*` on the image,
-`AlgebraicGeometry.derivedStalkDerivedPushforwardIsoOfSchemesLocalRing_hom_app_Q`.
-
-*The compatibility of the source chain's last step with Stacks 0661 is available now.*  It is
-`derivedExtensionStalkIso_hom_app_Q_comp_alphaG`, which is
-`DCAG.DerivedRingIso.derivedExtensionScalarsRestrictIso_hom_app_Q_comp_comparison` at the
-germ comparison.
+The components of the two chains at a complex are
+`DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkTargetIso_hom_app_Q_comp_comparison` and
+`DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkSourceIso_hom_app_Q`.
 
 ## References
 
@@ -230,15 +191,15 @@ theorem ptEq (sq : IsPullback i' g f i) (w : Z') : i (g w) = f (i' w) :=
 
 /-- The canonical model of derived extension of scalars along the germ map
 `𝒪_{X, i (g w)} ⟶ 𝒪_{X', i' w}`, the two presentations of the image point being compared by
-`TopCat.Presheaf.stalkCongr`.  This is the functor Stacks 0661 is instantiated at on the source
-side. -/
+`TopCat.Presheaf.stalkCongr`.  This is the functor `- ⊗ᴸ_R R'` on the source side of the comparison
+of the local rings. -/
 abbrev Lg (w : Z') (hpt : i (g w) = f (i' w)) :=
   (totalDerivedExtensionScalars.{u, u, u}
     ((X.presheaf.stalkCongr (Inseparable.of_eq hpt)).hom ≫ f.stalkMap (i' w)).hom).functor
 
-/-- The canonical model of derived extension of scalars along the germ map
-`𝒪_{Z, g w} ⟶ 𝒪_{Z', w}`.  This is the functor Stacks 0661 is instantiated at on the target
-side, and the one `AlgebraicGeometry.derivedPullbackStalkIso` for `g` produces. -/
+/-- The canonical model of derived extension of scalars along the germ map `𝒪_{Z, g w} ⟶ 𝒪_{Z', w}`.
+This is the functor `- ⊗ᴸ_A A'` on the target side of the comparison of the local rings, and the one
+`AlgebraicGeometry.derivedPullbackStalkIso` for `g` produces. -/
 abbrev Lh (w : Z') := (totalDerivedExtensionScalars.{u, u, u} (g.stalkMap w).hom).functor
 
 /-- The germ map `𝒪_{X, i (g w)} ⟶ 𝒪_{X', i' w}`, through the comparison of the two presentations
@@ -246,10 +207,9 @@ of the image point, as a homomorphism of rings. -/
 abbrev ringRR' (w : Z') (hpt : i (g w) = f (i' w)) :=
   ((X.presheaf.stalkCongr (Inseparable.of_eq hpt)).hom ≫ f.stalkMap (i' w)).hom
 
-/-- **The source chain's last step.**  Derived extension of scalars along the germ map of `f`,
-precomposed with derived restriction of scalars along the comparison of the two presentations of
-the image point, is derived extension of scalars along the composite — which is the functor
-Stacks 0661 is stated at.
+/-- **The source chain's last step.** Derived extension of scalars along the germ map of `f`,
+precomposed with derived restriction of scalars along the comparison of the two presentations of the
+image point, is derived extension of scalars along the composite — which is the functor `Lg`.
 
 This is `DCAG.DerivedRingIso.derivedExtensionScalarsRestrictIso` at the germ comparison,
 whose invertibility is `stalkCongr_symm_hom_hom_apply` and `stalkCongr_hom_symm_hom_apply`. -/
@@ -344,37 +304,36 @@ def derivedStalkTargetIso [AlgebraicGeometry.IsClosedImmersion i'] (w : Z') :
     Functor.isoWhiskerRight (AlgebraicGeometry.derivedPullbackStalkIso g w) _ ≪≫
     Functor.associator _ _ _
 
-/-! ### The comparison of Stacks 0661 at the chosen models -/
+/-! ### The comparison of the local rings at the chosen models -/
 
-/-- The comparison of `Lg` with termwise extension of scalars, at the spelling Stacks 0661 asks
-for; see the implementation notes on the two spellings of the underived functor. -/
+/-- The comparison of `Lg` with termwise extension of scalars, for the form
+`(ModuleCat.extendScalars _).mapHomologicalComplex _ ⋙ DerivedCategory.Q` of the latter; see the
+implementation notes. -/
 abbrev alphaG (w : Z') (hpt : i (g w) = f (i' w)) :
     DerivedCategory.Q ⋙ Lg w hpt ⟶
       (ModuleCat.extendScalars.{u, u, u} (ringRR' w hpt)).mapHomologicalComplex
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Q :=
   (totalDerivedExtensionScalars.{u, u, u} (ringRR' w hpt)).comparison
 
-/-- The comparison of `Lh` with termwise extension of scalars, at the spelling Stacks 0661 asks
-for. -/
+/-- The comparison of `Lh` with termwise extension of scalars, for the same form of the latter. -/
 abbrev alphaH (w : Z') :
     DerivedCategory.Q ⋙ Lh w ⟶
       (ModuleCat.extendScalars.{u, u, u} (g.stalkMap w).hom).mapHomologicalComplex
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Q :=
   (totalDerivedExtensionScalars.{u, u, u} (g.stalkMap w).hom).comparison
 
-/-- **The compatibility of `derivedExtensionStalkIso` with `alphaG`.**  At a cochain complex `M`
-of `𝒪_{X, i (g w)}`-modules, the last step of the source chain, composed with the comparison of
-Stacks 0661's source functor `Lg` with termwise extension of scalars, is the comparison for the
-germ map of `f` at the termwise restriction of `M`, followed by the underived identification
-`DCAG.DerivedRingIso.extendScalarsRestrictIso` of the two presentations of termwise
-extension of scalars along the composite.
+/-- **The compatibility of `derivedExtensionStalkIso` with `alphaG`.** At a cochain complex `M` of
+`𝒪_{X, i (g w)}`-modules, the last step of the source chain, composed with the comparison of the
+functor `Lg` with termwise extension of scalars, is the comparison for the germ map of `f` at the
+termwise restriction of `M`, followed by the underived identification
+`DCAG.DerivedRingIso.extendScalarsRestrictIso` of the two presentations of termwise extension of
+scalars along the composite.
 
-This is `DCAG.DerivedRingIso.derivedExtensionScalarsRestrictIso_hom_app_Q_comp_comparison`
-at the germ comparison.  It is one of the two inputs the open equality `DerivedStalkBaseChangeEq`
-below needs: `derivedExtensionStalkIso` is the last factor of
-`derivedStalkSourceIso_hom_app_Q`, and `alphaG` is what the counit compatibility
-`RingTheory.TorIndependence.derivedBaseChangeComparison_snd_app_comp_counit` of Stacks 0661
-produces on the source side. -/
+This is `DCAG.DerivedRingIso.derivedExtensionScalarsRestrictIso_hom_app_Q_comp_comparison` at the
+germ comparison.  The proof of `DerivedStalkBaseChangeEq` uses it: `derivedExtensionStalkIso` is the
+last factor of `derivedStalkSourceIso_hom_app_Q`, and `alphaG` is what the counit compatibility
+`RingTheory.TorIndependence.derivedBaseChangeComparison_snd_app_comp_counit` gives on the source
+side. -/
 theorem derivedExtensionStalkIso_hom_app_Q_comp_alphaG (w : Z') (hpt : i (g w) = f (i' w))
     (M : CochainComplex (ModuleCat.{u} (ToType (X.presheaf.stalk (i (g w))))) ℤ) :
     (derivedExtensionStalkIso w hpt).hom.app (DerivedCategory.Q.obj M) ≫
@@ -414,9 +373,9 @@ instance isLeftDerived_alphaH (w : Z') :
         (ModuleCat.{u} (ToType (Z.presheaf.stalk (g w)))) (ComplexShape.up ℤ)) :=
   (totalDerivedExtensionScalars.{u, u, u} (g.stalkMap w).hom).isLeftDerived
 
-/-- **The comparison of Stacks 0661 at the four local rings of the square**, at the canonical
-models `Lg` and `Lh` of the two total derived extension-of-scalars functors — that is, at the
-models the geometric chains produce. -/
+/-- **The comparison `M ⊗ᴸ_R R' ⟶ M ⊗ᴸ_A A'` of the four local rings of the square** ([Stacks, Tag
+065Z]), at the canonical models `Lg` and `Lh` of the two total derived extension-of-scalars functors
+— that is, at the models the geometric chains produce. -/
 def stalkComparison (sq : IsPullback i' g f i) (w : Z') (hpt : i (g w) = f (i' w)) :
     (ModuleCat.restrictScalars.{u, u, u} (i.stalkMap (g w)).hom).mapDerivedCategory ⋙
         Lg w hpt ⟶
@@ -425,9 +384,9 @@ def stalkComparison (sq : IsPullback i' g f i) (w : Z') (hpt : i (g w) = f (i' w
     (g.stalkMap w).hom (i'.stalkMap w).hom (stalkMap_ringHom_square sq w hpt)
     (Lg w hpt) (Lh w) (alphaG w hpt) (alphaH w)).2.1
 
-/-- **The comparison of Stacks 0661 is invertible at the canonical models.**  This is
-`isIso_derivedBaseChangeComparison_stalk` instantiated at `Lg`, `Lh`, `alphaG` and `alphaH`, which
-is what the two `local instance`s above make possible. -/
+/-- **The comparison of the local rings is invertible at the canonical models** ([Stacks, Tag
+0661]).  This is `isIso_derivedBaseChangeComparison_stalk` instantiated at `Lg`, `Lh`, `alphaG` and
+`alphaH`, which is what the two `local instance`s above make possible. -/
 theorem isIso_stalkComparison (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (htor : AlgebraicGeometry.TorIndependent i f)
     (w : Z') (hpt : i (g w) = f (i' w)) : IsIso (stalkComparison sq w hpt) :=
@@ -440,17 +399,17 @@ theorem isClosedImmersion_of_isPullback (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] : AlgebraicGeometry.IsClosedImmersion i' :=
   MorphismProperty.IsStableUnderBaseChange.of_isPullback sq.flip inferInstance
 
-/-! ### Stacks 0E23, reduced to one equality -/
+/-! ### Base change along a closed immersion, reduced to one equality -/
 
 open DCAG.Cohomology.DerivedBaseChange in
-/-- **The one remaining equality.**  For every point `w` of `Z'` and every complex `K`, the derived
-stalk at `i' w` of the derived base change map of Stacks 08HY, read through `derivedStalkSourceIso`
-on the source and `derivedStalkTargetIso` on the target, is the comparison of Stacks 0661 at the
-derived stalk of `K` at `g w`.
+/-- **The derived stalk of the base change map is the comparison of the local rings.** For every
+point `w` of `Z'` and every complex `K`, the derived stalk at `i' w` of the derived base change map,
+read through `derivedStalkSourceIso` on the source and `derivedStalkTargetIso` on the target, is the
+comparison `stalkComparison` at the derived stalk of `K` at `g w`.
 
-Neither side is asserted to be invertible: this says only that two canonical morphisms agree.  The
-invertibility of the right-hand side is `isIso_stalkComparison`, and that is what makes the
-equality sufficient for Stacks 0E23. -/
+The right-hand side is invertible for Tor independent `Z` and `X'` by `isIso_stalkComparison`. The
+equality is proved by `derivedStalkBaseChangeEqQKFlat_holds` and
+`derivedStalkBaseChangeEq_of_Q_kFlat`. -/
 abbrev DerivedStalkBaseChangeEq (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] : Prop :=
   letI := isClosedImmersion_of_isPullback sq
@@ -464,9 +423,9 @@ abbrev DerivedStalkBaseChangeEq (sq : IsPullback i' g f i)
         ((AlgebraicGeometry.derivedStalkFunctor (g w)).obj K)
 
 open DCAG.Cohomology.DerivedBaseChange in
-/-- **The derived stalk of the base change map is invertible on the image, from the equality.**
-The two chains are isomorphisms of functors and the comparison of Stacks 0661 is invertible, so
-the equality transfers that invertibility to the derived stalk of the base change map. -/
+/-- **The derived stalk of the base change map is invertible on the image, from the equality.** The
+two chains are isomorphisms of functors and the comparison of the local rings is invertible, so the
+equality transfers that invertibility to the derived stalk of the base change map. -/
 theorem isIso_derivedStalk_derivedBaseChangeMap_of_eq (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (htor : AlgebraicGeometry.TorIndependent i f)
     (heq : DerivedStalkBaseChangeEq sq) (w : Z')
@@ -481,11 +440,11 @@ theorem isIso_derivedStalk_derivedBaseChangeMap_of_eq (sq : IsPullback i' g f i)
     ← isIso_comp_left_iff ((derivedStalkSourceIso w (ptEq sq w)).inv.app K), heq w K]
   infer_instance
 
-/-- **Stacks 0E23 as an isomorphism of functors, from the equality.**  `Ri'_* ∘ Lg^*` and
-`Lf^* ∘ Ri_*` are isomorphic as functors `D(𝒪_Z) ⟶ D(𝒪_{X'})`, by the canonical morphism of
-Stacks 08HY, for a cartesian square with `i` a closed immersion and `Z`, `X'` Tor independent over
-`X`, as soon as `DerivedStalkBaseChangeEq` holds.  The equality is an argument here, and this
-carries no tag; Stacks 0E23 is `derivedBaseChangeSquareIso`. -/
+/-- **Base change along a closed immersion as an isomorphism of functors, from the equality.**
+`Ri'_* ∘ Lg^*` and `Lf^* ∘ Ri_*` are isomorphic as functors `D(𝒪_Z) ⟶ D(𝒪_{X'})`, by the canonical
+morphism, for a cartesian square with `i` a closed immersion and `Z`, `X'` Tor independent over `X`,
+as soon as `DerivedStalkBaseChangeEq` holds.  `derivedBaseChangeSquareIso` is the theorem without
+the last hypothesis ([Stacks, Tag 0E23]). -/
 def derivedBaseChangeSquareIsoOfEq (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (htor : AlgebraicGeometry.TorIndependent i f)
     (heq : DerivedStalkBaseChangeEq sq) :

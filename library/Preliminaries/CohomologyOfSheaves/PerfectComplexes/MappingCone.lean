@@ -157,8 +157,8 @@ theorem isPerfectComplex_of_forall_exists {E : CochainComplex (OXMod.{u, u} X) �
 
 /-- Let `α : P ⟶ A` and `f : K|_U ⟶ A` be quasi-isomorphisms with `P` strictly perfect. Then every
 point of `U` has an open neighbourhood `W` such that `K|_W` receives a quasi-isomorphism from a
-strictly perfect complex. The map `α` lifts through `f` up to homotopy near the point by
-[Stacks, Tag 08C8]. -/
+strictly perfect complex. The map `α` lifts through `f` up to homotopy near the point, by
+`AlgebraicGeometry.RingedSpace.exists_local_lift_homotopy`. -/
 theorem exists_local_strictlyPerfect_quasiIso {K : CochainComplex (OXMod.{u, u} X) ℤ}
     {U : Opens X.carrier} {A P : CochainComplex (OXMod.{u, u} (X.restrict U.isOpenEmbedding)) ℤ}
     (hP : IsStrictlyPerfect P) (α : P ⟶ A) (hα : QuasiIso α)

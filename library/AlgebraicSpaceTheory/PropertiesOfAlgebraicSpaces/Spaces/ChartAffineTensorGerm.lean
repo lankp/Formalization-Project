@@ -42,8 +42,10 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
 
-/-- The tensor product $F_u ⊗_{𝒪_{U,u}} 𝒪_{X,x̄}$ of Tag 05VP, over the fibre of the structure sheaf
-at the point of the small étale site. Its elements live in `Type u`. -/
+/-- The tensor product $F_u ⊗_{𝒪_{U,u}} 𝒪_{X,x̄}$ of the stalk of $F$ at a point $u$ of a chart $U$
+with the étale local ring of $X$, a module over the fibre of the structure sheaf at the point of the
+small étale site. It is the stalk $F_{x̄}$ if $F$ is quasi-coherent ([Stacks, Tag 05VP]). Its
+elements live in `Type u`. -/
 noncomputable abbrev chartZariskiFibreTensor {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX) :
     ModuleCat.{u} ↥(etalePointFiber B S hS hX x) :=

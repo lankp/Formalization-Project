@@ -85,8 +85,7 @@ attribute [local instance 5000] SmallEtale.instHasSheafify
   SmallEtale.instWEqualsLocallyBijective
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- Extension of scalars along a ring map `ψ` with `ψ x = 0` kills multiplication by `x`.  This
-generalizes AxiomMath's `extendScalars_map_two_smul_id_eq_zero` from `x = 1 + 1`. -/
+/-- Extension of scalars along a ring map `ψ` with `ψ x = 0` kills multiplication by `x`. -/
 theorem extendScalars_map_smul_id_eq_zero {R R' : Type u} [CommRing R] [CommRing R']
     (ψ : R →+* R') (x : R) (hψ : ψ x = 0) :
     (ModuleCat.extendScalars.{u, u, u} ψ).map (x • 𝟙 (ModuleCat.of R R)) = 0 := by
@@ -224,9 +223,8 @@ theorem quotientDerived_eq : quotientDerived U x =
 
 variable {x}
 
-/-- `(R ⧸ x)^~` is pseudo-coherent when `x² = 0` and the annihilator of `x` is `x R`: `R ⧸ x`
-has the periodic free resolution.  This generalizes AxiomMath's `isPseudoCoherent_quotDerived`
-from `x = 1 + 1`. -/
+/-- `(R ⧸ x)^~` is pseudo-coherent when `x² = 0` and the annihilator of `x` is `x R`: `R ⧸ x` has
+the periodic free resolution. -/
 theorem isPseudoCoherent_quotientDerived (hx : x * x = 0)
     (hker : ∀ r : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤), x * r = 0 → ∃ s, x * s = r) :
     RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS (space U).1 (space U).2)
@@ -468,8 +466,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {U U' : BigF
   (g₀ : U' ⟶ U) {x : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)} (hx : x * x = 0)
   (hker : ∀ r : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤), x * r = 0 → ∃ s, x * s = r)
 
-/-- The complex `(R' ⊗_R P)^~` on `U'`, for `P` the periodic resolution of `R ⧸ x`.  For
-`x = 1 + 1` it is AxiomMath's `reducedComplex`. -/
+/-- The complex `(R' ⊗_R P)^~` on `U'`, for `P` the periodic resolution of `R ⧸ x`. -/
 def extendedResolutionComplex :
     CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (space U'))) ℤ :=
   ((representedAffineAssociated B S hS U').mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -489,8 +486,7 @@ theorem extendedResolutionComplex_eq : extendedResolutionComplex g₀ hx hker =
   rfl
 
 /-- **`Lg^*(R ⧸ x)^~ ≅ (R' ⊗_R P)^~`**: `(R ⧸ x)^~ ≅ P^~` with `P^~` a bounded above complex of
-flat modules, on which `Lg^*` is the degreewise pullback, and `g^*(M^~) ≅ (R' ⊗_R M)^~`.  This
-generalizes AxiomMath's `pullbackQuotDerivedIso` from `x = 1 + 1`. -/
+flat modules, on which `Lg^*` is the degreewise pullback, and `g^*(M^~) ≅ (R' ⊗_R M)^~`. -/
 def pullbackQuotientDerivedIso :
     (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g₀)).obj
         (quotientDerived U x) ≅
@@ -523,8 +519,7 @@ def pullbackQuotientDerivedIso :
 
 omit [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] in
 variable {g₀ hx hker} in
-/-- The differentials of `(R' ⊗_R P)^~` vanish when `x` maps to `0` in `R'`.  This generalizes
-AxiomMath's `reducedComplex_d_eq_zero` from `x = 1 + 1`. -/
+/-- The differentials of `(R' ⊗_R P)^~` vanish when `x` maps to `0` in `R'`. -/
 theorem extendedResolutionComplex_d_eq_zero
     (hψ : (representedAffineCommRingCatHom B S hS g₀).hom x = 0)
     (n₁ n₂ : ℤ) (k : ℕ) (h₁ : -((k + 1 : ℕ) : ℤ) = n₁) (h₂ : -(k : ℤ) = n₂) :

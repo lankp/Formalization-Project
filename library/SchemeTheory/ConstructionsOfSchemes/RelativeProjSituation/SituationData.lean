@@ -13,10 +13,10 @@ public import SchemeTheory.Divisors.RelativeProjGluing
 /-!
 # The graded rings of sections of a quasi-coherent graded algebra
 
-Let `𝒜` be a quasi-coherent graded algebra over a scheme `S` as in [Stacks, Tag 01NN]. Over an
-affine open `U` its sections form a graded ring `𝒜(U)` with degree-zero part a `Γ(S, U)`-algebra,
-and restriction is a homomorphism of graded rings. `ChartsCartesian` says that `Proj 𝒜(U)` is the
-preimage of `U` in `Proj 𝒜(V)` for `U ⊆ V`.
+Let `𝒜` be a commutative graded algebra over a scheme `S` with quasi-coherent homogeneous parts
+([Stacks, Tag 01NN]). Over an affine open `U` its sections form a graded ring `𝒜(U)` with
+degree-zero part a `Γ(S, U)`-algebra, and restriction is a homomorphism of graded rings.
+`ChartsCartesian` says that `Proj 𝒜(U)` is the preimage of `U` in `Proj 𝒜(V)` for `U ⊆ V`.
 
 ## Main definitions
 

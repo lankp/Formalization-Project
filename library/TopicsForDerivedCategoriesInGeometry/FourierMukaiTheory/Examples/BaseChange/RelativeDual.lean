@@ -28,11 +28,12 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.A
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
 /-!
-# Non-vacuity of GL26 Lemma 9.2 and Propositions 9.3, 9.6 over algebraic spaces
+# Base change of relative duals and of adjoint kernels: the identity square
 
-The hypotheses of `isIso_relativeDualBaseChange`
-(`BaseChange/Adjoints/RelativeDualizingBaseChange.lean`; GL26 Lemma 9.2,
-`lem:base_change_relative_dualizing_complex`) and of Propositions 9.3 and 9.6 are satisfiable.
+The hypotheses under which relative duals commute with quasi-affine base change
+(`isIso_relativeDualBaseChange`, `BaseChange/Adjoints/RelativeDualizingBaseChange.lean`; GL26 Lemma
+9.2, `lem:base_change_relative_dualizing_complex`), and with them the kernels of the adjoints of an
+integral transform (GL26 Propositions 9.3 and 9.6), are satisfiable.
 
 ## Main results
 
@@ -40,7 +41,7 @@ The hypotheses of `isIso_relativeDualBaseChange`
   of Propositions 9.3 and 9.6 (`AdjointKernel.lean`) on the identity square of the base space:
   Noetherian, `𝟙` proper, flat and quasi-affine, a coherator, and `E = 0` in `D^b_coh`,
   relatively perfect, quasi-perfect and pseudo-coherent.  (The invertibility `hθ` of the
-  `^*`-`_*` base change map holds for every square with a flat side, Stacks 08IR,
+  `^*`-`_*` base change map holds for every square with a flat side,
   `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`.)
 
 ## References

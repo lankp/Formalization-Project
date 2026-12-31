@@ -17,12 +17,22 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 
 Let `X` be a quasi-compact and quasi-separated algebraic space over a scheme `S`. A perfect
 object `E` of `D(𝒪_X)` is compact relative to `D_QCoh(𝒪_X)`: morphisms out of `E` commute with
-direct sums of objects of `D_QCoh(𝒪_X)`. This is one half of Stacks 09M8 for algebraic spaces.
+direct sums of objects of `D_QCoh(𝒪_X)`. Conversely a compact object of `D_QCoh(𝒪_X)` is perfect.
+For algebraic spaces this is [Stacks, Tag 09M8]; the file has the step of the induction for the
+first statement and proves the second.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.perfectIsQcohCompact_of_isElementaryDistinguishedSquare`: the
-  Mayer–Vietoris step of the induction principle of Stacks 08GP.
+* `AlgebraicGeometry.Space.perfectIsQcohCompact_of_isElementaryDistinguishedSquare`: if the first
+  statement holds for the pieces of an elementary distinguished square, it holds for the whole, the
+  step of the induction over such squares ([Stacks, Tag 08GP]).
+* `AlgebraicGeometry.Space.isPerfect_of_isCompactObject`: a compact object of `D_QCoh(𝒪_X)` is
+  perfect.
+
+## References
+
+* [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
+* [Stacks Project, Tag 09M8](https://stacks.math.columbia.edu/tag/09M8)
 -/
 
 @[expose] public noncomputable section

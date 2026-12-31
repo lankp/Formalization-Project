@@ -33,12 +33,12 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparationM
 /-!
 # Étale decompositions and purely inseparable fibres
 
-Auxiliary results for the étale chart of the finite part (Stacks 04QG), assembled in
-`StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.More.FinitePart.EtaleCover`: finite sets of the
-fibre containing a finite open, the étale localization of a separated locally quasi-finite
-morphism of schemes (Stacks 04HJ) in the form used for the chart, and the fact that over a
-point whose fibre is a single purely inseparable point every open finite over the base is a
-union of the pieces of such a decomposition.
+Auxiliary results for the étale chart of the finite part,
+`AlgebraicGeometry.Space.exists_surjective_etale_chart_finiteOpenSubspacePresheaf`: finite sets of
+the fibre containing a finite open; the decomposition of a separated locally quasi-finite morphism
+of schemes, étale locally on the base, into pieces finite over the base; and the fact that over a
+point whose fibre is a single purely inseparable point every open finite over the base is a union of
+the pieces of such a decomposition.
 -/
 
 @[expose] public section

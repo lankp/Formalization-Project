@@ -32,7 +32,8 @@ For a cartesian square of algebraic spaces with `f` quasi-compact and quasi-sepa
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_derivedTensor`: Stacks 0A1K.
+* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_derivedTensor`: the base change map
+  above is an isomorphism ([Stacks, Tag 0A1K]).
 * `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`: the base change map
   `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E` is invertible for flat `f`, the case `𝒢^• = 𝒪_X`.
 -/
@@ -165,8 +166,8 @@ def smallEtaleDerivedTensorSingleUnitIso
     (smallEtaleDerivedTensorProduct B S hS X).unitComplexNatIso.app E
 
 /-- **The base change map for a flat morphism.** For a cartesian square with `f` flat, quasi-compact
-and quasi-separated and `E ∈ D_QCoh(𝒪_X)`, the base change map `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E` of Stacks
-07A7 is an isomorphism (Stacks 0A1K at `𝒢^• = 𝒪_X`). -/
+and quasi-separated and `E ∈ D_QCoh(𝒪_X)`, the base change map `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E` is an
+isomorphism. This is the case `𝒢^• = 𝒪_X` of [Stacks, Tag 0A1K]. -/
 theorem isIso_smallEtaleDerivedBaseChangeMap_of_isFlat
     (sq : IsPullback g' f' f g) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) (hfl : IsFlat B S hS f.hom)

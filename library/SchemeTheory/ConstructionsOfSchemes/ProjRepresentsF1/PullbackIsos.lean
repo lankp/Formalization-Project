@@ -14,55 +14,14 @@ public import Preliminaries.SheavesOfModules.PullbackTensorIso.Invertible
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 
 /-!
-# The pullback comparison on tensor algebras, constructed
+# Pullback of sheaves of modules on schemes and tensor products
 
-`DCAG.AlgebraicGeometry.ProjRepresentsF1.TensorAlgebraPullbackIsos` is taken as a hypothesis
-by the statement of Tag 01O4 in
-`StacksFrontier.AlgebraicGeometry.ProjRepresentsF1.Representation`. This file constructs one,
-so that hypothesis is no longer a hypothesis: `tensorAlgebraPullbackIsos` is a term of that
-type for an arbitrary choice of tensor algebras.
-
-## Main definitions
-
-* `DCAG.AlgebraicGeometry.ProjRepresentsF1.pullbackTensorSchemeIso`: Stacks 01CD read at the
-  scheme spelling — for `g : T' ⟶ T` and sheaves of modules `M`, `N` on `T`,
-  `g^*(M ⊗ N) ≅ g^*M ⊗ g^*N`, where the tensor product is the one
-  `SheafOfModules.tensorPower` is built from and the pullback is
-  `AlgebraicGeometry.Scheme.Modules.pullback`.
-
-## Implementation notes
-
-**The hypothesis is pure data, with no coherence, and that is why this is short.**
-`TensorAlgebraPullbackIsos` asks only for an isomorphism in each degree: no multiplicativity,
-no unitality, no compatibility with the generator. So the three degree ranges can be settled
-independently — negative degrees because both sides are zero objects, degree zero by the
-pullback of the structure sheaf, and the rest by induction on the tensor power.
-
-**No `rw` on a morphism of sheaves of modules appears here**, as in the rest of this
-directory; the degree transport in `tensorAlgebraPullbackIsos` is
-`CategoryTheory.eqToIso` of a `congrArg`, which is term-level.
-
-## Not done here
-
-This removes one of the two hypotheses from Tag 01O4's statement. The other,
-`DCAG.AlgebraicGeometry.ProjRepresentsF1.TensorAlgebras`, has a canonical value, built from
-`SheafOfModules.algebras`; `DCAG.AlgebraicGeometry.ProjRepresentsF1.F1RepresentationOf` is the
-resulting type, depending on the graded algebra alone.
-`DCAG.AlgebraicGeometry.ProjRepresentsF1.Representation` still takes
-`TensorAlgebraPullbackIsos` as a parameter; de-parameterising it would change the signature of
-`F1Representation`, so the construction is supplied here instead, to be passed in.
-
-**No project tag is attached.** The label `01O4 "represents_f1"` covers four assertions, and
-the fourth — the construction of an
-`DCAG.AlgebraicGeometry.ProjRepresentsF1.F1Representation` — is not here. Nothing in this
-file is a clause of Tag 01O4; it is Tag 01CD put to work.
+Pullback along a morphism of schemes `g : T' ⟶ T` commutes with the tensor product of sheaves of
+modules: `g^*(M ⊗ N) ≅ g^*M ⊗ g^*N` ([Stacks, Tag 01CD]).
 
 ## References
 
 * [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
-* [Stacks Project, Tag 01CI](https://stacks.math.columbia.edu/tag/01CI)
-* [Stacks Project, Tag 01O4](https://stacks.math.columbia.edu/tag/01O4)
-* [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
 -/
 
 @[expose] public noncomputable section
@@ -77,14 +36,13 @@ universe u
 
 variable {T T' : Scheme.{u}} (g : T' ⟶ T)
 
-/-! ### Stacks 01CD at the scheme spelling -/
+/-! ### The isomorphism for schemes -/
 
-/-- **Stacks 01CD, at the scheme spelling.** Pullback along a morphism of schemes commutes
-with the tensor product of sheaves of modules.
+/-- Pullback along a morphism of schemes commutes with the tensor product of sheaves of modules,
+`g^*(M ⊗ N) ≅ g^*M ⊗ g^*N` ([Stacks, Tag 01CD]).
 
-This is one component of the isomorphism of bifunctors
-`DCAG.PullbackTensorIso.pullbackTensorIso`, applied to the morphism of ringed spaces
-underlying `g`. No transport is involved: see the implementation notes. -/
+It is one component of the isomorphism of bifunctors `DCAG.PullbackTensorIso.pullbackTensorIso`, for
+the morphism of ringed spaces underlying `g`. -/
 public def pullbackTensorSchemeIso (M N : T.Modules) :
     (Scheme.Modules.pullback g).obj
         (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}

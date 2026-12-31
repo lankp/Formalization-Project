@@ -599,10 +599,11 @@ theorem baseChange_properties_of_etale_chart
     hsepRelative.2 a (hf.fst a) (hf.snd a) (hf.isPullback a),
     (hlqf (hf.pullback a) U (hf.fst a) a (hf.snd a) hfstEtale ha (hf.w a).symm).2⟩
 
-/-- Let `f : W ⟶ X` be as in [Stacks, Tag 086T] and let `U ⟶ X` be an étale chart. There is a
-descending chain of open subschemes `U = V₀ ⊇ V₁ ⊇ …` such that a morphism `Spec k ⟶ U` factors
-through `V_d` if and only if the fibre of `W ×_X U` over it has degree at least `d` (see [Stacks,
-Tag 086R]). -/
+/-- Let `f : W ⟶ X` be a morphism from a scheme to an algebraic space that is flat, locally of
+finite presentation, separated and locally quasi-finite, and let `U ⟶ X` be an étale chart. There is
+a descending chain of open subschemes `U = V₀ ⊇ V₁ ⊇ …` such that a morphism `Spec k ⟶ U` factors
+through `V_d` if and only if the fibre of `W ×_X U` over it has degree at least `d` ([Stacks, Tag
+086R]). -/
 theorem exists_antitone_opens_of_etale_chart
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {W U : BigFppfOver B S hS}
     {f : yoneda.obj W ⟶ X} (a : yoneda.obj U ⟶ X) (hX : IsAlgebraicSpace B S hS X)

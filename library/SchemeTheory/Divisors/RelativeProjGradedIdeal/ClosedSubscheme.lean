@@ -563,7 +563,7 @@ private theorem exists_degreeSubobject (A : SheafGradedAlgebra S) {Z : Scheme.{u
     (kernelInclusion_app_ofLE A P.hom d hGH V.1.1 a₀).trans
       (congrArg ((kernelInclusion A P.hom d).val.app (op V.1.1)) ha₀)⟩
 
-/-! ### Tag 0803 -/
+/-! ### Presentations of finite type away from an open -/
 
 /-- Every homogeneous local section of `𝒜` over opens contained in `U` is killed by the quotient map
 of the presentation `P`. -/
@@ -775,8 +775,9 @@ private theorem exists_finiteType_presentation_supp_aux (A : SheafGradedAlgebra 
     (kernelInclusion_app_ofLE A P.hom d hG'H W z).trans ((congrArg _ hz).trans hy)⟩
 
 /-- Given a vanishing-ideal presentation of the closed subscheme, a quasi-compact open `U` of the
-base missing its image, and every `𝒜_n` of finite type, the submodule of Tag 0802 may be chosen so
-that the support of `𝒜_d/ℱ` is disjoint from `U` ([Stacks, Tag 0803]). -/
+base missing its image, and every `𝒜_n` of finite type, the subscheme is presented by a
+quasi-coherent submodule `ℱ` of finite type of some `𝒜_d`, `d > 0`, such that the support of `𝒜_d/ℱ`
+is disjoint from `U` ([Stacks, Tag 0803]). -/
 public theorem exists_finiteType_presentation_supp_of_vanishingIdeal (A : SheafGradedAlgebra S)
     {Z : Scheme.{u}} (i : Z ⟶ (relativeProj A).scheme) (U : S.Opens)
     [CompactSpace S] [QuasiSeparatedSpace S] [IsClosedImmersion i]

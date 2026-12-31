@@ -18,10 +18,10 @@ public import SchemeTheory.CohomologyOfSchemes.CompactOpenInduction.Basic
 
 Let `S = lim Sᵢ` be a directed limit of quasi-compact quasi-separated schemes with affine transition
 maps, `X₀ ⟶ S₀` flat and of finite presentation, and `Xᵢ ⟶ Sᵢ` and `X ⟶ S` its base changes
-([Stacks, Tag 0DI6]).  By [Stacks, Tag 0DI8] the category of `S`-perfect objects of `D(𝒪_X)` is the
-colimit of the categories of `Sᵢ`-perfect objects of `D(𝒪_{Xᵢ})`.  The file states one half: every
-`S`-perfect object of `D(𝒪_X)` is the derived pullback of an `Sᵢ`-perfect object of `D(𝒪_{Xᵢ})`, for
-some `i`.
+([Stacks, Tag 0DI6]).  The category of `S`-perfect objects of `D(𝒪_X)` is the colimit of the
+categories of `Sᵢ`-perfect objects of `D(𝒪_{Xᵢ})` ([Stacks, Tag 0DI8]).  The file states one half:
+every `S`-perfect object of `D(𝒪_X)` is the derived pullback of an `Sᵢ`-perfect object of
+`D(𝒪_{Xᵢ})`, for some `i`.
 
 ## Main definitions
 

@@ -341,7 +341,7 @@ private theorem isIso_liftBeta_app (M : ModuleCat.{max u v} R)
   rw [NatTrans.comp_app, NatTrans.comp_app, Functor.whiskerLeft_app]
   infer_instance
 
-/-! ### Stacks 0653 -/
+/-! ### Flatness of a cokernel in a complex of bounded Tor amplitude -/
 
 /-- The terms of the lifted complex are flat. -/
 private theorem flat_liftCx_X {K : CochainComplex (ModuleCat.{max u v} R) ℤ}

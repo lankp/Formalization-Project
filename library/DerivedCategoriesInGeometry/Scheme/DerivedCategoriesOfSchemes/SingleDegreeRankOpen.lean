@@ -33,10 +33,10 @@ Let `X` be a scheme, `E` an object of `D(𝒪_X)`, `i` an integer and `r` a natu
 `V ⊆ X` *carries `E` in degree `i` with rank `r`* if the cohomology sheaves of `E` vanish on `V`
 outside degree `i` and the degree-`i` one is finite locally free of rank `r` there. Equivalently,
 `E|_V` is isomorphic to a finite locally free module of rank `r` in degree `i`. The union of all
-such opens is the largest one, the open subscheme of [Stacks, Tag 0BDK].
+such opens is the largest one ([Stacks, Tag 0BDK]).
 
-For an arbitrary morphism of schemes the universal property is
-`AlgebraicGeometry.Scheme.Modules.existsUnique_opens_singleDegreeRank_int`.
+For a perfect `E` and an arbitrary morphism of schemes the universal property is
+`AlgebraicGeometry.Scheme.Modules.factorsThrough_singleDegreeRankOpen_iff_derivedPullback`.
 
 ## Main definitions
 
@@ -49,9 +49,8 @@ For an arbitrary morphism of schemes the universal property is
 * `AlgebraicGeometry.Scheme.Modules.isSingleDegreeRank_iff`: the condition says that `E|_V` is
   isomorphic to a locally free module of rank `r` in degree `i`.
 * `AlgebraicGeometry.Scheme.Modules.isSingleDegreeRank_singleDegreeRankOpen`: the union `U`
-  satisfies the condition, and
-  `AlgebraicGeometry.Scheme.Modules.nonempty_iso_singleFunctor_restrict_iff_le`: an open satisfies
-  it exactly when it is contained in `U`.
+  satisfies the condition, and `AlgebraicGeometry.Scheme.Modules.le_singleDegreeRankOpen_iff`: an
+  open satisfies it exactly when it is contained in `U`.
 * `AlgebraicGeometry.Scheme.Modules.nonempty_iso_singleFunctor_restrict_singleDegreeRankOpen`,
   `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFreeOfRank_homology_singleDegreeRankOpen`: on
   `U` the module `E` is its own degree-`i` cohomology sheaf placed in degree `i`, and that sheaf is

@@ -25,13 +25,11 @@ public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
 public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
 
 /-!
-# Approximation by perfect complexes on an algebraic space with a final affine chart
+# The open subspace of a closed set of points
 
-Let `X` be an algebraic space whose small étale site has a final object with affine underlying
-scheme, for instance an affine algebraic space, and let `a₁, …, a_r` be global functions on `X`
-whose unit loci cover exactly the complement of a subset `Z ⊆ |X|`. Approximation holds for every
-triple `(Z, E, m)` with `E` in `D_QCoh(𝒪_X)` `m`-pseudo-coherent and `Hⁱ(E)` supported on `Z` for
-`i ≥ m - r + 1` (Stacks 08HM).
+The open subspaces of an algebraic space `X` correspond to the open subsets of `|X|` ([Stacks, Tag
+03BZ]). For a closed subset `T` of `|X|`, the open subspace that corresponds to the complement of
+`T` has this complement as its set of points.
 -/
 
 @[expose] public noncomputable section
@@ -53,14 +51,14 @@ attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
-/-! ### Open subspaces of an affine algebraic space as unions of unit loci -/
+/-! ### The open subspace of a closed set of points -/
 
 section UnitLocusPresentation
 
 attribute [local instance] pointTopology
 
-/-- The open subspace attached to a closed subset `T` of `|X|` by Stacks 03BZ has `Tᶜ` as its set
-of points. -/
+/-- The open subspace of `X` that corresponds to the complement of a closed subset `T` of `|X|`
+under `openSubspacesOrderIso` ([Stacks, Tag 03BZ]) has `Tᶜ` as its set of points. -/
 theorem range_pointsMap_openSubspacesOrderIso_symm (T : Set (points B S hS X.1))
     (hT : IsClosed T) :
     Set.range (pointsMap B S hS _

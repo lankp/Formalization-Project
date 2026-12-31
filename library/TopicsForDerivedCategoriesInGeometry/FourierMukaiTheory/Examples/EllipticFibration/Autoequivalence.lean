@@ -23,7 +23,7 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.StructureSh
 public import TriangulatedCategories.Basic
 
 /-!
-# GL26 Theorem 1.7 over algebraic spaces
+# The autoequivalence of an elliptic fibration
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
 **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`; proved in §11): for an elliptic
@@ -32,8 +32,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 ## Main results
 
 * `isLeftAdjoint_resFunctor_transformOver`: the restriction of `Φ_K` to `D^b_coh` has a right
-  adjoint when the right adjoints of `Φ_K` on `D_qc` preserve `D^b_coh` (GL26 Proposition 9.3 and
-  Corollary 9.4);
+  adjoint when the right adjoints of `Φ_K` on `D_qc` preserve `D^b_coh`;
 * `isEquivalenceOn_transformOver_shift`, `isEquivalenceOn_transformOver_of_iso`: "an equivalence
   on `D^b_coh`" is invariant under shifts and isomorphisms of the kernel;
 * `isEquivalenceOn_transform_diagCone_of`: the fibre statement for `C_π`, from the twist statement
@@ -217,10 +216,11 @@ induces an autoequivalence of `D^b_coh(C)`: it is the twist along `𝒪_C`, and 
 right adjoint on `D^b_coh(C)` (`isRightAdjoint_resFunctor_transformOver`,
 `isLeftAdjoint_resFunctor_transformOver`).
 
-Boundedness: `Rπ_*` preserves `D^b_coh` because `π` is proper (Stacks 08GK); `Lπ^*`, `Φ_𝒪` and
-`Φ_{C_π}` preserve `D^b_coh` because `π` is flat (flat pullback; `𝒪` and `C_π` are relatively
-perfect over `C`, Lemma 11.1, and Proposition 6.8); the right adjoint of `Φ_{C_π}` preserves
-`D^b_coh` by Corollary 9.4 (`dbCoh_obj_of_adjunction_transformOver`). -/
+Boundedness: `Rπ_*` preserves `D^b_coh` because `π` is proper; `Lπ^*`, `Φ_𝒪` and
+`Φ_{C_π}` preserve `D^b_coh` because `π` is flat (`𝒪` and `C_π` are relatively
+perfect over `C`, `isRelativelyPerfect_fst_snd_diagCone`, and such kernels preserve `D^b_coh`,
+`isRelativelyPerfect_iff_transformOver_preserves_dbCoh`); the right adjoint of `Φ_{C_π}` preserves
+`D^b_coh` by `dbCoh_obj_of_adjunction_transformOver`. -/
 theorem isEquivalenceOn_transform_diagCone_of
     {C P : AlgebraicSpaces B S hS} (π : C ⟶ P) (hP : IsNoetherianSpace P)
     (hπ : IsProperHom π) (hfl : IsFlatHom π) (hs : IsSphericalFibre π)
@@ -318,9 +318,11 @@ ideal sheaf itself.  "Induces an autoequivalence of `D^b_coh(Y)`" is
 `IsEquivalenceOn (DbCoh Y) (DbCoh Y) Φ`: `Φ` maps `D^b_coh(Y)` into itself and the induced functor
 is an equivalence.
 
-From Theorem 10.13, (4) ⇒ (1) (`tfae_descentAscent`), Proposition 11.4 and the twist along the
-spherical object `𝒪` of a fibre (`isEquivalenceOn_transform_diagCone_of`,
-`exists_isSphericalFibre_of_isEllipticFibration`). -/
+It suffices to find for each closed point one fibre whose transform is an equivalence
+(`tfae_descentAscent`).  The base change of `𝓘_{Δ_f}` to a fibre is the ideal of the diagonal of the
+fibre (`nonempty_baseChangeKernel_diagIdeal_iso`), whose transform is the twist along the
+spherical object `𝒪` (`isEquivalenceOn_transform_diagCone_of`,
+`exists_isSphericalFibre_of_isEllipticFibration`), up to a shift. -/
 @[paper GL26 "thm:elliptic_fibration_autoequivalence" "for C_f[-1]"]
 theorem isEquivalenceOn_transformOver_diagIdeal
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsEllipticFibration f) :

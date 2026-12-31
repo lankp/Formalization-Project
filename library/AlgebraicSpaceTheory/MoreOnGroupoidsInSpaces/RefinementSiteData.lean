@@ -18,25 +18,20 @@ public import SchemeTheory.GroupoidSchemes.OverField.GroupoidOfEquivalenceRelati
 public import SchemeTheory.GroupoidSchemes.Relations.PreRelations
 
 /-!
-# The site-theoretic data behind a refinement of a groupoid scheme
+# Coproducts of subschemes in a big fppf site
 
-Step 3 of the proof of [Stacks Project, Tag 0489] produces the coproduct `∐_u U'_u` of the
-affine slices of [Stacks Project, Tag 04N0] over the finite type points of the object scheme,
-and the source's footnote observes that this coproduct, and the source of its reach map, are
-objects of the chosen big fppf site.  This module is the set-theoretic footnote and the
-covering clause that go with it.
+A flat equivalence relation on a scheme `U` is refined by a locally quasi-finite one on the
+coproduct of affine slices `U'_u`, one for each finite type point `u` of `U` ([Stacks Project, Tag
+0489]). This file shows that such a coproduct is an object of the chosen big fppf site, and that a
+flat surjective morphism locally of finite presentation generates a covering.
 
-The three size estimates it needs are the library's: the source of *any* monomorphism into a
-scheme of size below a strong prelimit again has size below it
-(`AlgebraicGeometry.Scheme.size_lt_of_mono_of_isStrongPrelimit`), a fibre product of two such
-schemes does (`AlgebraicGeometry.Scheme.size_pullback_lt`), and a coproduct is bounded by the
-index set together with the summands (`AlgebraicGeometry.schemeSize_coproduct_le`).  The
-coproduct estimate of [Stacks Project, Tag 000R] part (2),
-`AlgebraicGeometry.Scheme.size_sigmaObj_lt`, is *not* usable: it needs the index type to be at
-most countable, because only the uncountable cofinality of the cutoff bounds the supremum of
-the summands' sizes.  Here the summands have a bound independent of the index -- all of them are
-sources of monomorphisms into one scheme -- so the supremum is harmless and the index type may
-be as large as the set of points of that scheme.
+It uses three size estimates: the source of *any* monomorphism into a scheme of size below a strong
+prelimit again has size below it (`AlgebraicGeometry.Scheme.size_lt_of_mono_of_isStrongPrelimit`), a
+fibre product of two such schemes does (`AlgebraicGeometry.Scheme.size_pullback_lt`), and a
+coproduct is bounded by the index set together with the summands
+(`AlgebraicGeometry.schemeSize_coproduct_le`). The summands have a bound independent of the index,
+being sources of monomorphisms into one scheme, so the index type may be as large as the set of
+points of that scheme.
 
 ## Main results
 
@@ -86,12 +81,11 @@ theorem mono_left_of_mono_over {C : Type*} [Category C] {B : C} {X Y : Over B} (
 
 /-! ### The coproduct of the sources of monomorphisms into a fixed scheme -/
 
-/-- **The coproduct estimate of the footnote to Step 3 of the proof of
-[Stacks Project, Tag 0489].**
+/-- **The size of a coproduct of subschemes** ([Stacks, Tag 0489], in the proof).
 
-Let `g i : V i ⟶ Y` be a family of monomorphisms of schemes indexed by a type no larger than
-the set of points of `Y`, and let `κ` be a cardinal closed under powersets with
-`size Y < κ`.  Then `size (∐ V) < κ`.
+Let `g i : V i ⟶ Y` be a family of monomorphisms of schemes indexed by a type no larger than the set
+of points of `Y`, and let `κ` be a cardinal closed under powersets with `size Y < κ`. Then
+`size (∐ V) < κ`.
 
 `AlgebraicGeometry.Scheme.size_le_of_mono` bounds every summand by
 `max (2 ^ #Y) (size Y)` -- a bound independent of the index -- and that same cardinal bounds

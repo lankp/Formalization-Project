@@ -70,18 +70,18 @@ def derivedPullbackStalkCompIso :
       (totalDerivedExtensionScalars.{u, u, u} (f.stalkMap x).hom).functor ≪≫
     Functor.isoWhiskerLeft _ (derivedStalkExtensionCompIso f g x)
 
-/-- **The coherence of the derived stalk formula with the composition formula of Tag 0D5S,
-reduced to one equation on the K-flat class.**
+/-- **The compatibility of the derived stalk formula with `Lf^*Lg^* ≅ L(f ≫ g)^*`, reduced to one
+equation on the K-flat complexes** ([Stacks, Tag 0D5S]).
 
 Suppose that at every K-flat complex `P` of `𝒪_Z`-modules the two-step stalk computation
-`derivedPullbackStalkCompIso`, read backwards along the Tag 0D5S composition isomorphism and
-composed with the comparison of derived against degreewise extension of scalars along the germ
-map of `f ≫ g`, is the comparison of the derived pullback along `f ≫ g` followed by the underived
-stalk formula of Stacks 0098 — that is, that it satisfies the equation which characterizes
-`AlgebraicGeometry.derivedPullbackStalkIso` for `f ≫ g`.  Then the two stalk computations agree
-as isomorphisms of functors on the whole unbounded derived category.
+`derivedPullbackStalkCompIso`, read backwards along `Lf^*Lg^* ≅ L(f ≫ g)^*` and composed with the
+comparison of derived against degreewise extension of scalars along the germ map of `f ≫ g`, is the
+comparison of the derived pullback along `f ≫ g` followed by the underived stalk formula
+`(h^*N)_x ≅ N_{h x} ⊗ 𝒪_{X,x}` for `h = f ≫ g` — that is, that it satisfies the equation which
+characterizes `AlgebraicGeometry.derivedPullbackStalkIso` for `f ≫ g`.  Then the two stalk
+computations agree as isomorphisms of functors on the whole unbounded derived category.
 
-The hypothesis is a statement about degreewise data; see the implementation notes. -/
+The hypothesis is a statement about degreewise functors. -/
 theorem derivedPullbackStalkIso_comp_of_kFlat
     (hcomp : ∀ P : CochainComplex Z.Modules ℤ,
       DCAG.Cohomology.KFlatDerivedPullback.KFlatComplex Z.toSheafedSpace P →
@@ -109,13 +109,11 @@ theorem derivedPullbackStalkIso_comp_of_kFlat
       (derivedPullbackStalkIso (f ≫ g) x).hom :=
   derivedPullbackStalkIso_hom_eq_of_kFlat_of_iso (f ≫ g) x _ _ hcomp
 
-/-- **The coherence, as an equality of isomorphisms.**  Under the hypothesis of
+/-- **The coherence, as an equality of isomorphisms.** Under the hypothesis of
 `derivedPullbackStalkIso_comp_of_kFlat`, the two-step derived stalk computation of an iterated
-derived pullback is the Tag 0D5S composition isomorphism followed by the one-step computation.
-
-This is the form a consumer reasoning about the derived base change map of Stacks 08HY applies:
-the composition isomorphism appears there in the adjoint description of the map, and this says
-what the derived stalk does to it. -/
+derived pullback is the isomorphism `Lf^*Lg^* ≅ L(f ≫ g)^*` followed by the one-step computation.
+The adjoint of the derived base change map contains this isomorphism, and the equality gives its
+derived stalk. -/
 theorem derivedPullbackStalkCompIso_hom_eq_of_kFlat
     (hcomp : ∀ P : CochainComplex Z.Modules ℤ,
       DCAG.Cohomology.KFlatDerivedPullback.KFlatComplex Z.toSheafedSpace P →

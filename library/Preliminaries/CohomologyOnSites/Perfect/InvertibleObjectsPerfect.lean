@@ -16,28 +16,23 @@ public import Preliminaries.CohomologyOnSites.Perfect.PerfectnessCriterionGenera
 # An invertible object of the derived category of a ringed site is perfect
 
 Let `(C, O)` be a ringed site and let `M` be an invertible object of `D(O)`. Then `M` is
-perfect. This is the step of the source's proof of Stacks 0FPY which reads "then `N` is a left
-dual for `M` in the monoidal category `D(O)` and we conclude that `M` is perfect by Lemma 0FPV",
-proved here for an invertible `M` along the lines of the proof of Stacks 0FPV:
+perfect. The steps are:
 
 * locally on `C`, `M` is concentrated in degrees `≤ b` for some `b`
   (`AlgebraicGeometry.RingedSite.exists_presieve_isLE`);
 * on such a slice `C/W`, the restriction `M|_W` is again invertible
   (`AlgebraicGeometry.RingedSite.InvertibleDerived.restrictTensorIsoUnit`), hence pseudo-coherent
-  (`AlgebraicGeometry.RingedSite.InvertibleDerived.isPseudoCoherentFrom_of_isLE`, the descending
-  induction of the source) and locally of finite Tor dimension
+  (`AlgebraicGeometry.RingedSite.InvertibleDerived.isPseudoCoherentFrom_of_isLE`, by a descending
+  induction) and locally of finite Tor dimension
   (`AlgebraicGeometry.RingedSite.locallyHasFiniteTorDimension_of_exactPairing_of_isLE`), so it is
-  perfect on `C/W` by Stacks 08G8
-  (`isPerfect_of_isPseudoCoherent_of_locallyHasFiniteTorDimension_general` in the namespace
-  `DCAG.SheafOfModules.DerivedTensorProduct`);
+  perfect on `C/W` (`isPerfect_of_isPseudoCoherent_of_locallyHasFiniteTorDimension_general` in the
+  namespace `DCAG.SheafOfModules.DerivedTensorProduct`);
 * perfectness descends along the covering
   (`AlgebraicGeometry.RingedSite.isPerfect_of_locally_anySite`).
 
 Everything is stated with the derived categories of the modules on `C` and on its slices given by
 `HasDerivedCategory.standard`; the transport to an arbitrary model of `D(O)` is
 `Preliminaries.CohomologyOnSites.Perfect.InvertibleObjectsTFAE`.
-
-Nothing below is a clause of a tag, so no `@[stacks …]` attribute is attached.
 
 ## Main results
 
@@ -86,13 +81,13 @@ theorem isPseudoCoherent_of_forall_isPseudoCoherentFrom (Y : RingedSite.{u, u, u
   obtain ⟨P, _, ⟨e⟩⟩ := h 0
   exact ⟨P, fun n => RingedSite.isPseudoCoherentComplexFrom_of_iso Y E n (h n) P e, ⟨e⟩⟩
 
-/-! ### The tensor data of a diagonal ringed site
+/-! ### The tensor product of a ringed site in one universe
 
-The derived tensor product of Stacks 06YU and the perfectness criterion of Stacks 08G8 read the
-additivity of `⊗_O` in each variable and the existence of total tensor complexes as instance
-arguments, on a ringed site, its slices and its iterated slices. All three hold on every ringed
-site `RingedSite.{u, u, u}`; they are recorded here once, for an arbitrary such site, so that
-instance search finds them on the slices without unfolding the slice construction. -/
+The derived tensor product and the criterion for perfectness take the additivity of `⊗_O` in each
+variable and the existence of total tensor complexes as instance arguments, on a ringed site, its
+slices and its iterated slices. All three hold on every ringed site `RingedSite.{u, u, u}`; they are
+recorded here once, for an arbitrary such site, so that instance search finds them on the slices
+without unfolding the slice construction. -/
 
 /-- The tensor product of `O`-modules is additive in the first variable. -/
 local instance invPerfSheafTensorAdditive (Y : RingedSite.{u, u, u}) :
@@ -116,8 +111,7 @@ local instance invPerfHasMapBifunctor (Y : RingedSite.{u, u, u})
 categories being the standard ones. It is pseudo-coherent
 (`AlgebraicGeometry.RingedSite.InvertibleDerived.isPseudoCoherentFrom_of_isLE`) and locally of
 finite Tor dimension
-(`AlgebraicGeometry.RingedSite.locallyHasFiniteTorDimension_of_exactPairing_of_isLE`), so
-Stacks 08G8 applies. -/
+(`AlgebraicGeometry.RingedSite.locallyHasFiniteTorDimension_of_exactPairing_of_isLE`). -/
 theorem isPerfect_of_tensorIsoUnit_of_isLE (Y : RingedSite.{u, u, u})
     (M N : DCAG.SheafOfModules.DerivedMonoidal.DerivedModules Y.O)
     (e₁ : letI := derivedMonoidal Y.O; M ⊗ N ≅ 𝟙_ _)

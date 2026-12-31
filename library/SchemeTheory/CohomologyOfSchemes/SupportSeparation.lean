@@ -23,11 +23,11 @@ Let `X` be a Noetherian scheme.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.CoherentDevissage.exists_submodule_supp_subset_of_supp_eq_union`: a
-  coherent module with support `Z ∪ Z'` has a coherent submodule with support in `Z'` and quotient
+* `DCAG.AlgebraicGeometry.HigherDirectImageCoherent.exists_submodule_supp_subset_of_supp_eq_union`:
+  a coherent module with support `Z ∪ Z'` has a coherent submodule with support in `Z'` and quotient
   with support in `Z`.
-* `DCAG.AlgebraicGeometry.CoherentDevissage.exists_shortExact_coherent_of_supp_eq_union`: the same
-  as a short exact sequence.
+* `DCAG.AlgebraicGeometry.HigherDirectImageCoherent.exists_shortExact_coherent_of_supp_eq_union`:
+  the same as a short exact sequence.
 
 ## References
 
@@ -113,11 +113,11 @@ public theorem idealPowerMultiple_cokernel_eq_bot (I : X.IdealSheafData) (n : �
     exact hcomp0
   rwa [← hm, ← Scheme.Modules.Hom.app_smul]
 
-/-! ### [Stacks, Tag 01YD] -/
+/-! ### Coherent modules whose support is a union -/
 
-/-- **Stacks 01YD.** If the support of a coherent module `F` on a Noetherian scheme is the union of
-two closed subsets `Z` and `Z'`, then `F` has a coherent submodule with support in `Z'` whose
-quotient is coherent with support in `Z`. -/
+/-- If the support of a coherent module `F` on a Noetherian scheme is the union of two closed
+subsets `Z` and `Z'`, then `F` has a coherent submodule with support in `Z'` whose quotient is
+coherent with support in `Z` ([Stacks, Tag 01YD]). -/
 public theorem exists_submodule_supp_subset_of_supp_eq_union
     (X : Scheme.{u}) [IsNoetherian X] (F : X.Modules) [_root_.SheafOfModules.IsCoherent F]
     (Z Z' : Set X) (hZ : IsClosed Z) (hZ' : IsClosed Z')
@@ -157,9 +157,9 @@ public theorem exists_submodule_supp_subset_of_supp_eq_union
       G I).1 ⟨n, idealPowerMultiple_cokernel_eq_bot I n F⟩
     rwa [hIsupp] at h
 
-/-- **Stacks 01YD.** If the support of a coherent module `F` on a Noetherian scheme is the union of
-two closed subsets `Z` and `Z'`, there is a short exact sequence `0 ⟶ G' ⟶ F ⟶ G ⟶ 0` of coherent
-modules with the support of `G'` in `Z'` and that of `G` in `Z`. -/
+/-- If the support of a coherent module `F` on a Noetherian scheme is the union of two closed
+subsets `Z` and `Z'`, there is a short exact sequence `0 ⟶ G' ⟶ F ⟶ G ⟶ 0` of coherent modules with
+the support of `G'` in `Z'` and that of `G` in `Z` ([Stacks, Tag 01YD]). -/
 @[stacks 01YD]
 public theorem exists_shortExact_coherent_of_supp_eq_union
     (X : Scheme.{u}) [IsNoetherian X] (F : X.Modules) [_root_.SheafOfModules.IsCoherent F]

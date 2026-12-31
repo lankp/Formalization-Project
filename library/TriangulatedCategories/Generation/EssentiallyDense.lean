@@ -11,19 +11,17 @@ public import TriangulatedCategories.Generation.Thickness
 import TriangulatedCategories.Basic
 
 /-!
-# Lemma 2.3(3): essentially dense functors detect isomorphisms
+# Essentially dense functors detect isomorphisms
 
-This file formalizes Lemma 2.3(3) of
+A functor `L : C ⥤ D` to a triangulated category is *essentially dense* ([GL26, §2.1]) when for
+every object `Y` of `D` there is an object `X` of `C` with `Y ∈ ⟨L(X)⟩₁`, where `⟨S⟩₁ = add(S)` is
+the closure of `S` under shifts, finite coproducts and direct summands.  In Mathlib `⟨S⟩₁` is stage
+`0` of the triangulated envelope, `S.triangEnvelopeIter 0`; the notion is `IsEssentiallyDense`.
 
-  E. Guisado Villalgordo, P. Lank, *Relative Fourier--Mukai theory for algebraic spaces*.
-
-GL26 calls a triangulated functor `L : C ⥤ D` *essentially dense* (§2.1, `main.tex` l. 577)
-when for every object `Y` of `D` there is an object `X` of `C` with `Y ∈ ⟨L(X)⟩₁`, where
-`⟨S⟩₁ = add(S)` is the closure of `S` under shifts, finite coproducts and direct summands.  In
-Mathlib `⟨S⟩₁` is stage `0` of the triangulated envelope, `S.triangEnvelopeIter 0`; the notion is
-`IsEssentiallyDense`.  Lemma 2.3(3) is proved as in GL26, as an immediate application of
-Lemma 2.3(2): the iso-locus of `η` is a thick triangulated subcategory, so it contains `⟨L(X)⟩₁`
-as soon as it contains `L(X)`.
+Let `L` be essentially dense and `η` a trinatural transformation of triangulated functors on `D`.
+Then `η` is an isomorphism if and only if it is one at every `L(X)` ([GL26, Lemma 2.3 (3)]): the
+objects at which `η` is an isomorphism, its *iso-locus*, form a thick triangulated subcategory,
+which contains `⟨L(X)⟩₁` as soon as it contains `L(X)`.
 
 For `C` with binary biproducts (e.g. triangulated) the notion is equivalent to
 `EssentiallyDense₀ L`, "every object lies in `⟨L(C)⟩₁`"
@@ -34,7 +32,7 @@ condition "some finite stage `n` of the envelope of `L(C)` is everything"
 
 ## Main definitions
 
-* `DCAG.CategoricalPreliminaries.IsEssentiallyDense`: GL26's essentially dense functors
+* `DCAG.CategoricalPreliminaries.IsEssentiallyDense`: essentially dense functors
   (defined in `library/TriangulatedCategories/Defs.lean`).
 * `DCAG.CategoricalPreliminaries.EssentiallyDense₀`: the condition `⟨L(C)⟩₁ = D` on the
   essential image.
@@ -42,7 +40,7 @@ condition "some finite stage `n` of the envelope of `L(C)` is everything"
 ## Main results
 
 * `DCAG.CategoricalPreliminaries.Trinatural.isIso_iff_of_precomp_isEssentiallyDense`:
-  **Lemma 2.3(3)**, for every essentially dense functor.
+  isomorphisms are detected on the image of every essentially dense functor.
 * `DCAG.CategoricalPreliminaries.isEssentiallyDense_iff_essentiallyDense₀`: the two forms of
   essential density agree when `C` has binary biproducts.
 * `DCAG.CategoricalPreliminaries.Trinatural.isIso_iff_of_precomp_essentiallyDense₀`,
@@ -96,7 +94,7 @@ end Closure
 
 /-- Every object of the target lies in `⟨L(C)⟩₁`: it is a retract of a finite product of shifts
 of objects in the essential image of `L` (stage `0` of Mathlib's envelope filtration).  For `C`
-with binary biproducts this is GL26's essential density
+with binary biproducts this is `IsEssentiallyDense L`
 (`isEssentiallyDense_iff_essentiallyDense₀`). -/
 def EssentiallyDense₀ (L : C ⥤ D) : Prop :=
   L.essImage.triangEnvelopeIter 0 = ⊤
@@ -122,8 +120,8 @@ theorem singleton_triangEnvelopeIter_zero_le {P : ObjectProperty D} {Y : D}
   rw [ObjectProperty.shiftClosure_le_iff, ObjectProperty.singleton_le_iff]
   exact hY
 
-/-- An essentially dense functor (GL26's per-object notion) satisfies `EssentiallyDense₀`: every
-object lies in `⟨L(C)⟩₁`. -/
+/-- An essentially dense functor (every object lies in some `⟨L(X)⟩₁`) satisfies
+`EssentiallyDense₀`: every object lies in `⟨L(C)⟩₁`. -/
 theorem IsEssentiallyDense.essentiallyDense₀ {L : C ⥤ D} (hL : IsEssentiallyDense L) :
     EssentiallyDense₀ L := by
   refine le_antisymm le_top fun Y _ ↦ ?_
@@ -132,7 +130,7 @@ theorem IsEssentiallyDense.essentiallyDense₀ {L : C ⥤ D} (hL : IsEssentially
     ((ObjectProperty.singleton_le_iff).2 (L.obj_mem_essImage X)) 0 Y hX
 
 /-- For `C` with binary biproducts, `EssentiallyDense₀ L` (every object lies in `⟨L(C)⟩₁`)
-implies GL26's per-object essential density: `⟨L(X₁), L(X₂)⟩₁ ⊆ ⟨L(X₁ ⊞ X₂)⟩₁`, since each
+implies that every object lies in some `⟨L(X)⟩₁`: `⟨L(X₁), L(X₂)⟩₁ ⊆ ⟨L(X₁ ⊞ X₂)⟩₁`, since each
 `L(Xᵢ)` is a retract of `L(X₁ ⊞ X₂)`. -/
 theorem EssentiallyDense₀.isEssentiallyDense [Preadditive C] [HasBinaryBiproducts C]
     {L : C ⥤ D} (hL : EssentiallyDense₀ L) : IsEssentiallyDense L := by
@@ -166,7 +164,7 @@ theorem EssentiallyDense₀.isEssentiallyDense [Preadditive C] [HasBinaryBiprodu
     ⟨L.obj X, n, e ≪≫ (shiftFunctor D n).mapIso e'.symm,
       (ObjectProperty.singleton_iff _ _).2 rfl⟩)
 
-/-- For `C` with binary biproducts, GL26's per-object essential density (`IsEssentiallyDense`) is
+/-- For `C` with binary biproducts, `IsEssentiallyDense` (every object lies in some `⟨L(X)⟩₁`) is
 equivalent to `EssentiallyDense₀` (every object lies in `⟨L(C)⟩₁`). -/
 theorem isEssentiallyDense_iff_essentiallyDense₀ [Preadditive C] [HasBinaryBiproducts C]
     (L : C ⥤ D) : IsEssentiallyDense L ↔ EssentiallyDense₀ L :=
@@ -195,8 +193,8 @@ theorem isIso_app_of_precomp_triangEnvelopeIter (η : Trinatural F G) (L : C ⥤
     exact (L.essImage.triangEnvelopeIter_le_triangEnvelope n).trans henv
   exact (η.isoLocus_def Y).1 (htop Y trivial)
 
-/-- **Lemma 2.3(3)**, reflection direction, under `EssentiallyDense₀ L` (every object lies in
-`⟨L(C)⟩₁`). -/
+/-- If every object lies in `⟨L(C)⟩₁` (`EssentiallyDense₀ L`) and every component of `η` on the
+image of `L` is an isomorphism, then `η` is an isomorphism. -/
 theorem isIso_of_precomp_essentiallyDense₀ (η : Trinatural F G) (L : C ⥤ D)
     (hL : EssentiallyDense₀ L) (hη : ∀ X : C, IsIso (η.toNatTrans.app (L.obj X))) :
     IsIso (show F ⟶ G from η.toNatTrans) := by
@@ -206,7 +204,8 @@ theorem isIso_of_precomp_essentiallyDense₀ (η : Trinatural F G) (L : C ⥤ D)
 
 /-- **Lemma 2.3(3)** (`lem:prewhiskering_by_ess_dense_reflects_isos`), variant with the
 hypothesis `EssentiallyDense₀ L` (every object lies in `⟨L(C)⟩₁`), for any functor `L`; for `C`
-with binary biproducts it is GL26's hypothesis (`isEssentiallyDense_iff_essentiallyDense₀`). -/
+with binary biproducts it says that `L` is essentially dense
+(`isEssentiallyDense_iff_essentiallyDense₀`). -/
 @[paper GL26 "lem:prewhiskering_by_ess_dense_reflects_isos" "EssentiallyDense₀ form"]
 theorem isIso_iff_of_precomp_essentiallyDense₀ (η : Trinatural F G) (L : C ⥤ D)
     (hL : EssentiallyDense₀ L) :
@@ -220,7 +219,7 @@ essentially dense functor (`IsEssentiallyDense`) and `η : F ⟶ G` a trinatural
 transformation of triangulated functors `D ⥤ E`.  Then `η` is an isomorphism if and only if
 `ηL` is, i.e. every component `η_{L(X)}` is an isomorphism.
 
-As in GL26, this is an application of Lemma 2.3(2): the iso-locus of `η` is a thick
+The iso-locus of `η`, the objects at which it is an isomorphism, is a thick
 triangulated subcategory (`isoLocus_isTriangulated`, `isoLocus_isStableUnderRetracts`), so if
 it contains `L(X)` it contains `⟨L(X)⟩₁`, and every object lies in some `⟨L(X)⟩₁`.
 

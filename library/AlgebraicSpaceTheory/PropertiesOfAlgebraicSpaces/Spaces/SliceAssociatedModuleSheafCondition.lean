@@ -32,8 +32,8 @@ public import SchemeTheory.Descent.FpqcHomSheafRefinement
 # The sheaf condition for the module `Mᵃ` on the slice at a chart
 
 Let `X` be an étale chart of an algebraic space over `S` and let `M` be a quasi-coherent module on
-the scheme of `X`.  The sections of the pullbacks of `M` form a sheaf on the slice of the small
-étale site at `X`.  So the module `Mᵃ` of Stacks 03DU is defined for every such `M`.
+the scheme of `X`. The sections of the pullbacks of `M` form a sheaf on the slice of the small étale
+site at `X`. So this sheaf, the module `Mᵃ`, is defined for every such `M`.
 
 ## Main results
 

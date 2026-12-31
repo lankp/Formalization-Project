@@ -16,13 +16,13 @@ public import Preliminaries.MoreOnAlgebra.Tor.CohomologyProduct
 /-!
 # The Künneth formula for the derived tensor product over a field, in canonical form
 
-Let `R` be a field and let `K` and `L` be objects of `D(R)`. Tensoring cocycles gives the
-cohomology product of [Stacks, Tag 068H],
+Let `R` be a field and let `K` and `L` be objects of `D(R)`. Tensoring cocycles gives the cohomology
+product
 
 `Hⁱ(K) ⊗_R Hʲ(L) ⟶ Hⁱ⁺ʲ(K ⊗^𝐋_R L)`,
 
-which is `RingTheory.TorProducts.cohomologyTensorProduct`. This file proves that **the sum of
-these products over all `i + j = n`,**
+which is `RingTheory.TorProducts.cohomologyTensorProduct` ([Stacks, Tag 068H]). This file proves
+that **the sum of these products over all `i + j = n`,**
 
 `⨁_{i + j = n} Hⁱ(K) ⊗_R Hʲ(L) ⟶ Hⁿ(K ⊗^𝐋_R L)`,
 
@@ -173,8 +173,8 @@ the model as an argument, the binders name it; this file migrates after 068H. -/
 
 variable {R : Type u} [CommRing R]
 
-/-- **The cohomology product of [Stacks, Tag 068H] in the pair of degrees `(i, j)`, read in a
-degree `n` with `i + j = n`.** -/
+/-- **The cohomology product `Hⁱ(K) ⊗_R Hʲ(L) ⟶ Hⁱ⁺ʲ(K ⊗^𝐋_R L)` in the pair of degrees `(i, j)`,
+read in a degree `n` with `i + j = n`.** -/
 def crossProductCast (K L : @DerivedCat R _ (HasDerivedCategory.standard _)) (i j n : ℤ)
     (h : i + j = n) :
     letI := @HasDerivedCategory.standard.{u, u + 1}
@@ -505,8 +505,8 @@ theorem exists_zeroDifferential_iso [HasDerivedCategory (ModuleCat.{u} R)] (K : 
   have := hf
   exact ⟨E, hE, ⟨asIso (DerivedCategory.Q.map f) ≪≫ DerivedCategory.Q.objObjPreimageIso K⟩⟩
 
-/-- **The Künneth formula over a field in canonical form.** For objects `K` and `L` of `D(R)`,
-`R` a field, the sum of the cohomology products of [Stacks, Tag 068H]
+/-- **The Künneth formula over a field in canonical form.** For objects `K` and `L` of `D(R)`, `R` a
+field, the sum of the cohomology products
 
 `⨁_{i + j = n} Hⁱ(K) ⊗_R Hʲ(L) ⟶ Hⁿ(K ⊗^𝐋_R L)`
 

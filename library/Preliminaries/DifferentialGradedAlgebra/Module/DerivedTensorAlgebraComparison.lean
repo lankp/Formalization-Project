@@ -366,8 +366,8 @@ theorem pureBilinear_balance_of_mem (p q n : ℤ) (x : A.grading ᵍ⊗[R] B.gra
 /-- The unit of `A ⊗_R B` is `1 ⊗ 1`. -/
 theorem one_tmul_one : (((1 : A.A) ᵍ⊗ₜ[R] (1 : B.A)) : A.grading ᵍ⊗[R] B.grading) = 1 := rfl
 
-/-- The pure-tensor formula for the signed tensor differential, with the homogeneity of the
-left factor as a hypothesis. -/
+/-- The signed tensor differential on a pure tensor whose left factor has degree `p`:
+`d(a ⊗ b) = d a ⊗ b + (-1)^p a ⊗ d b`. -/
 theorem tensorProductDifferential_tmul_of_mem {X Y : DifferentialGradedAlgebra.{u, u} R} (p : ℤ)
     (a : X.A) (ha : a ∈ X.grading p) (b : Y.A) :
     tensorProductDifferential X Y ((a ᵍ⊗ₜ[R] b : X.grading ᵍ⊗[R] Y.grading)) =

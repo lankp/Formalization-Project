@@ -52,8 +52,9 @@ section ReindexHom
 
 variable {X Y Z Z' : AlgebraicSpaces B S hS}
 
-/-- The inverse image along `f` of a morphism `a^*M ⟶ b^*N`, read through the comparisons of
-[Stacks, Tag 03LU] as a morphism `(f ≫ a)^*M ⟶ (f ≫ b)^*N`. -/
+/-- The inverse image along `f` of a morphism `a^*M ⟶ b^*N`, read through the comparisons `f^*a^* ≅
+(f ≫ a)^*` of iterated inverse images ([Stacks, Tag 03LU]) as a morphism `(f ≫ a)^*M ⟶ (f ≫ b)^*N`.
+-/
 def modulePullbackReindexHom (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
     {M : Modules.{u, u} B S hS Z.1 Z.2} {N : Modules.{u, u} B S hS Z'.1 Z'.2}
     (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj N) :
@@ -76,8 +77,8 @@ theorem modulePullbackReindexHom_def (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
       (modulePullback B S hS f).map α ≫ (modulePullbackCompIso B S hS f b).hom.app N :=
   rfl
 
-/-- A morphism `f^*a^*M ⟶ f^*b^*N`, read through the comparisons of [Stacks, Tag 03LU] as a
-morphism `(f ≫ a)^*M ⟶ (f ≫ b)^*N`. -/
+/-- A morphism `f^*a^*M ⟶ f^*b^*N`, read through the comparisons `f^*a^* ≅ (f ≫ a)^*` of iterated
+inverse images ([Stacks, Tag 03LU]) as a morphism `(f ≫ a)^*M ⟶ (f ≫ b)^*N`. -/
 def modulePullbackFlattenHom (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
     {M : Modules.{u, u} B S hS Z.1 Z.2} {N : Modules.{u, u} B S hS Z'.1 Z'.2}
     (ψ : (modulePullback B S hS f).obj ((modulePullback B S hS a).obj M) ⟶
@@ -96,8 +97,8 @@ theorem modulePullbackFlattenHom_eq (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
   comp₃_eq ((modulePullbackCompIso B S hS f a).inv.app M) ψ
     ((modulePullbackCompIso B S hS f b).hom.app N)
 
-/-- A morphism `(f ≫ a)^*M ⟶ (f ≫ b)^*N`, read through the comparisons of [Stacks, Tag 03LU] as a
-morphism `f^*a^*M ⟶ f^*b^*N`. -/
+/-- A morphism `(f ≫ a)^*M ⟶ (f ≫ b)^*N`, read through the comparisons `f^*a^* ≅ (f ≫ a)^*` of
+iterated inverse images ([Stacks, Tag 03LU]) as a morphism `f^*a^*M ⟶ f^*b^*N`. -/
 def modulePullbackUnflattenHom (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
     {M : Modules.{u, u} B S hS Z.1 Z.2} {N : Modules.{u, u} B S hS Z'.1 Z'.2}
     (θ : (modulePullback B S hS (f ≫ a)).obj M ⟶ (modulePullback B S hS (f ≫ b)).obj N) :
@@ -588,8 +589,8 @@ theorem descentTransport_comp_left {U' P : AlgebraicSpaces B S hS} (π : U ⟶ Z
       (pullbackTransport_comp₃ B S hS G e₂ h' e₃ h) (pullbackTransport_comp M e₄ hb' hb),
     descentTransportCore_eq]
 
-/-- Reindexing a comparison of [Stacks, Tag 03LU] along `x` is a comparison of [Stacks, Tag 03LU],
-read through `x ≫ u' ≫ p = (x ≫ u') ≫ p`. -/
+/-- Reindexing the comparison `(u' ≫ p)^* ≅ u'^* p^*` of iterated inverse images along `x` gives the
+comparison for `x ≫ u'` and `p`, read through `x ≫ u' ≫ p = (x ≫ u') ≫ p`. -/
 theorem modulePullbackReindexHom_pullbackComparison_hom {U' Y' P : AlgebraicSpaces B S hS}
     (u' : U' ⟶ Y') (p : Y' ⟶ Y) (x : P ⟶ U') (e : x ≫ u' ≫ p = (x ≫ u') ≫ p) :
     modulePullbackReindexHom x (QuasiCoherentDescent.pullbackComparison B S hS u' p (u' ≫ p) rfl
@@ -601,8 +602,9 @@ theorem modulePullbackReindexHom_pullbackComparison_hom {U' Y' P : AlgebraicSpac
   rw [reassoc_of% (modulePullbackCompIso_inv_app_assoc B S hS x u' p G), Iso.inv_hom_id_app,
     Category.comp_id]
 
-/-- Reindexing the inverse of a comparison of [Stacks, Tag 03LU] along `x` is the inverse of a
-comparison of [Stacks, Tag 03LU], read through `(x ≫ u') ≫ p = x ≫ u' ≫ p`. -/
+/-- Reindexing the inverse of the comparison `(u' ≫ p)^* ≅ u'^* p^*` of iterated inverse images
+along `x` gives the inverse of the comparison for `x ≫ u'` and `p`, read through `(x ≫ u') ≫ p = x ≫
+u' ≫ p`. -/
 theorem modulePullbackReindexHom_pullbackComparison_inv {U' Y' P : AlgebraicSpaces B S hS}
     (u' : U' ⟶ Y') (p : Y' ⟶ Y) (x : P ⟶ U') (e : (x ≫ u') ≫ p = x ≫ u' ≫ p) :
     modulePullbackReindexHom x (QuasiCoherentDescent.pullbackComparison B S hS u' p (u' ≫ p) rfl
@@ -614,7 +616,7 @@ theorem modulePullbackReindexHom_pullbackComparison_inv {U' Y' P : AlgebraicSpac
   rw [modulePullbackCompIso_hom_app_assoc B S hS x u' p G, Iso.inv_hom_id_app_assoc]
 
 /-- The identification of the inverse images of `p^*G` along `c = d`, read through the comparisons
-of [Stacks, Tag 03LU], is the identification of the inverse images of `G`. -/
+of iterated inverse images, is the identification of the inverse images of `G`. -/
 theorem pullbackComparison_hom_comp_pullbackTransport {Y' P : AlgebraicSpaces B S hS}
     (p : Y' ⟶ Y) {c d : P ⟶ Y'} (h : c = d) (e : c ≫ p = d ≫ p) :
     (QuasiCoherentDescent.pullbackComparison B S hS c p (c ≫ p) rfl G).hom ≫
@@ -626,7 +628,7 @@ theorem pullbackComparison_hom_comp_pullbackTransport {Y' P : AlgebraicSpaces B 
     Category.id_comp, Iso.hom_inv_id]
 
 /-- The transported descent datum along a composite `u' ≫ p` is the descent datum of `p^*G` along
-`u'`, transported through the comparison of [Stacks, Tag 03LU]. -/
+`u'`, transported through the comparison `(u' ≫ p)^* ≅ u'^* p^*` of iterated inverse images. -/
 theorem descentTransportCore_comp_right {Y' P : AlgebraicSpaces B S hS} (π : U ⟶ Z)
     (u' : U ⟶ Y') (p : Y' ⟶ Y)
     (ι : (modulePullback B S hS π).obj M ≅ (modulePullback B S hS (u' ≫ p)).obj G)

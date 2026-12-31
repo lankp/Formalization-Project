@@ -25,8 +25,8 @@ The twist is then an equivalence, and preserves short exact sequences.
 * `DCAG.AlgebraicGeometry.TwistFlatness.iSup_ratioOpen`: The union of the standard opens indexed by
   `DCAG.AlgebraicGeometry.GoodOpenClose.RatioIndex 𝒜 d` is `W_d`.
 * `DCAG.AlgebraicGeometry.TwistFlatness.isInvertible_twistingSheaf_of_ratioLocus_eq_top`: The
-  twisting sheaf `𝒪(dn)` is invertible on all of `Proj 𝒜` if the open `W_d` of Tag 01MU is
-  everything, i.e. if `Proj 𝒜` is covered by the standard opens `D₊(fg)` with `deg f = deg g + d`.
+  twisting sheaf `𝒪(dn)` is invertible on all of `Proj 𝒜` if `Proj 𝒜` is covered by the standard
+  opens `D₊(fg)` with `deg f = deg g + d`.
 * `DCAG.AlgebraicGeometry.TwistFlatness.isInvertible_twistingSheaf_of_adjoin_degree_one`: Every
   twisting sheaf on `Proj 𝒜` is invertible when `𝒜` is generated in degree one over its degree-zero
   part.
@@ -63,8 +63,8 @@ theorem iSup_ratioOpen (d : ℕ) :
     (⨆ i, GoodOpenClose.ratioOpen 𝒜 d i) = ProjShared.ratioLocus 𝒜 d := by
   simp only [GoodOpenClose.ratioOpen, ProjShared.ratioLocus, iSup_sigma, iSup_prod]
 
-/-- The twisting sheaf `𝒪(dn)` is invertible on all of `Proj 𝒜` if the open `W_d` of Tag 01MU is
-everything, i.e. if `Proj 𝒜` is covered by the standard opens `D₊(fg)` with `deg f = deg g + d`. -/
+/-- The twisting sheaf `𝒪(dn)` is invertible on all of `Proj 𝒜` if `Proj 𝒜` is covered by the
+standard opens `D₊(fg)` with `deg f = deg g + d`. -/
 @[ega "II 3.2.5" "Second assertion"]
 theorem isInvertible_twistingSheaf_of_ratioLocus_eq_top (d : ℕ)
     (h : ProjShared.ratioLocus 𝒜 d = ⊤) (n : ℤ) :

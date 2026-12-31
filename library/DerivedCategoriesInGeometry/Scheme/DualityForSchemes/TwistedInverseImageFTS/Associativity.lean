@@ -15,8 +15,8 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInvers
 
 For morphisms `f : W ⟶ X`, `g : X ⟶ Y`, `h : Y ⟶ Z` of `FTS_S` over a Noetherian base and arbitrary
 compactifications of the six morphisms involved, the two isomorphisms
-`(h ∘ g ∘ f)^! ≅ f^! ∘ g^! ∘ h^!` on `D⁺_QCoh` built from the composition isomorphisms of
-[Stacks, Tag 0ATX] agree ([Stacks, Tag 0ATY]).
+`(h ∘ g ∘ f)^! ≅ f^! ∘ g^! ∘ h^!` on `D⁺_QCoh` built from the composition isomorphisms
+`(g ∘ f)^! ≅ f^! ∘ g^!` ([Stacks, Tag 0ATX]) agree ([Stacks, Tag 0ATY]).
 
 The compactifications are replaced by a tower `X̄ ⊇ V ⊇ U ⊇ W` over `Ȳ ⊇ W' ⊇ X` over `Z̄ ⊇ Y`,
 built from those of `h`, `g ≫ h` and `f ≫ g ≫ h` by scheme-theoretic closures of graphs. In a tower
@@ -25,7 +25,7 @@ the associativity is the pasting of base change maps.
 ## Main results
 
 * `DCAG.Duality.upperShriekFactorIso`: `k^! ≅ f^! ∘ g^!` for a factorization `f ≫ g = k`.
-* `DCAG.Duality.upperShriekFactorIso_assoc`: the associativity of [Stacks, Tag 0ATY].
+* `DCAG.Duality.upperShriekFactorIso_assoc`: the associativity.
 
 ## References
 
@@ -179,9 +179,10 @@ variable {X U V Xb Y W Yb Z Zb T : Scheme.{u}} [CompactSpace X] [QuasiSeparatedS
 
 omit [CompactSpace X] [QuasiSeparatedSpace X] in
 include hp sqB in
-/-- The tower identity behind [Stacks, Tag 0ATY], for `X ⊆ U ⊆ V ⊆ X̄` over `Y ⊆ W ⊆ Ȳ` over
-`Z ⊆ Z̄` over `T`: the comparison of the rectangle `A + B` followed by that of `C` is the comparison
-of `B + C` followed by that of `A`. -/
+/-- The associativity of the composition isomorphisms in a tower of compactifications
+([Stacks, Tag 0ATY]), for `X ⊆ U ⊆ V ⊆ X̄` over `Y ⊆ W ⊆ Ȳ` over `Z ⊆ Z̄` over `T`: the comparison
+of the rectangle `A + B` followed by that of `C` is the comparison of `B + C` followed by that of
+`A`. -/
 theorem upperShriek_tower (K : quasiCoherentDerivedCategory T) :
     (pb[u].map (twComp[r, s ≫ q].hom.app K) ≫ (quasiCoherentDerivedPullbackCongr hU.symm ≪≫
         (quasiCoherentDerivedPullbackCompIso uU vU).symm).hom.app
@@ -360,7 +361,7 @@ noncomputable def towerA : NestedCompactification f g (towerC g h ch cgh).compF 
   uQ_v := towerA_uQ_v f g h ch cgh cfgh
   uQ_rQ := (towerAB f g h ch cgh cfgh).uQ_rQ
 
-/-- The comparisons of the tower satisfy the associativity of [Stacks, Tag 0ATY]: for the
+/-- The comparisons of the tower satisfy the associativity ([Stacks, Tag 0ATY]): for the
 compactifications `X̄ ⊇ V ⊇ U ⊇ X` over `Ȳ ⊇ W ⊇ Y` over `Z̄ ⊇ Z`, the comparison of `B + C`
 followed by that of `A` is the comparison of `A + B` followed by `f^!` of that of `C`. -/
 theorem compHom_tower (K : quasiCoherentDerivedCategory T.left) :
@@ -431,8 +432,7 @@ section UpperShriekAssoc
 variable {S : Scheme.{u}} [CompactSpace S] [QuasiSeparatedSpace S] [IsNoetherian S]
 
 /-- The composition isomorphism `k^! ≅ f^! ∘ g^!` of a factorization `k = g ∘ f` on `D⁺_QCoh`, for
-arbitrary compactifications of `f`, `g` and `k` (the isomorphism of [Stacks, Tag 0ATX] read through
-`e : f ≫ g = k`). -/
+arbitrary compactifications of `f`, `g` and `k` ([Stacks, Tag 0ATX]). -/
 noncomputable def upperShriekFactorIso {X Y Z : FTS S} {f : X ⟶ Y} {g : Y ⟶ Z} {k : X ⟶ Z}
     (e : f ≫ g = k) (cf : CompactificationOf (Over.mk f.left))
     (cg : CompactificationOf (Over.mk g.left)) (ck : CompactificationOf (Over.mk k.left)) :

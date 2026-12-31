@@ -15,13 +15,14 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Deri
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Bounded
 
 /-!
-# Stacks 068W on a quasi-compact algebraic space: pointwise bounds on the derived fibres
+# Perfectness from pointwise bounds on the derived fibres
 
-Guisado Villalgordo–Lank (GL26), §3, the step of **Proposition 3.12** (`prop:perfectness`),
-(4) ⇒ (1), that AxiomMath's Stacks 068V on spaces does not give: there the derived fibres `Ly^*E`
-of a pseudo-coherent `E` at the field-valued points `y` are assumed to vanish outside one window
-`[a, b]` (`Space.isPerfect_of_isPseudoCoherent_of_forall_fieldValuedPoint_isZero_homology`);
-In (4) each `Ly^*E` is bounded, with bounds that may depend on `y`.
+A pseudo-coherent complex `E` on a quasi-compact algebraic space is perfect if its derived fibres
+`Ly^*E` at the field-valued points `y` vanish outside one window `[a, b]`
+(`Space.isPerfect_of_isPseudoCoherent_of_forall_fieldValuedPoint_isZero_homology`,
+[Stacks, Tag 068V]).  If `E` is bounded below, it is enough that each `Ly^*E` is bounded below, with
+a bound that may depend on `y`.  This gives the implication from bounded derived fibres to
+perfectness in [GL26, Proposition 3.12].
 
 ## Main results
 
@@ -29,22 +30,22 @@ In (4) each `Ly^*E` is bounded, with bounds that may depend on `y`.
   a quasi-compact algebraic space and `E ∈ D(𝒪_Y)` pseudo-coherent and bounded below.  If for
   every field-valued point `y` there is `c` with `Hⁱ(Ly^*E) = 0` for `i < c`, then `E` is
   perfect.
-* `perf_of_fibreBounded`, `perf_iff_fibreBounded`, `perf_of_tensorPointBounded`: Proposition 3.12,
-  (4) ⇒ (1), (1) ↔ (4) and (3) ⇒ (1).
-* `homBounded_of_fibreBounded`: **Lemma 3.4** (`lem:45`).
+* `perf_of_fibreBounded`, `perf_iff_fibreBounded`, `perf_of_tensorPointBounded`: for `E ∈ D^b_qc(X)`
+  pseudo-coherent, `E` is perfect if and only if its derived fibres are bounded, and if its tensor
+  products with the direct images of residue fields are.
+* `homBounded_of_fibreBounded`: then `R𝓗om(E, -)` preserves `D^b_qc(X)` ([GL26, Lemma 3.4]).
 
 ## Implementation notes
 
-The proof uses the ring-level Stacks 068W, AxiomMath's
-`DCAG.Perfect.isPerfect_iff_isPerfect_at_primes_of_isBoundedBelow_and_stalkwise_criteria`.
-
-The boundedness of `E` from below is needed: it is part of GL26's hypothesis `E ∈ D^b_qc(X)`.
-
-Everything used is an AxiomMath theorem.
+On an affine chart this is the statement for a ring `R` that a pseudo-coherent bounded below complex
+is perfect if its derived fibres at the primes are bounded below
+(`DCAG.Perfect.isPerfect_iff_isPerfect_at_primes_of_isBoundedBelow_and_stalkwise_criteria`,
+[Stacks, Tag 068W]).
 
 ## References
 
-* GL26 §3, Proposition 3.12; Stacks Project, Tags 068V, 068W, 08HG.
+* [GL26] Proposition 3.12, Lemma 3.4.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 068V, 068W.
 
 ## Tags
 
@@ -261,7 +262,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} {E : D B S hS X}
 
-/-! ### Proposition 3.12, (4) ⇒ (1), and Lemma 3.4 as stated -/
+/-! ### Perfectness and boundedness of `R𝓗om` from the derived fibres -/
 
 /-- **Proposition 3.12** (`prop:perfectness`), (4) ⇒ (1) (`prop:perfectness4` ⇒
 `prop:perfectness1`), as stated: on a quasi-compact `X`, a pseudo-coherent `E ∈ D^b_qc(X)` with

@@ -10,18 +10,23 @@ module
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedTensor
 
 /-!
-# Stacks 07A4 on affine representables, against the associated module
+# Derived pullback and tensor products on affine representables: the scalar
 
 Let `g : U' ⟶ U` be a morphism of objects of the big fppf site with affine underlying schemes, with
-map of rings of global functions `A ⟶ A'`. The isomorphism of Stacks 07A4 for `g`, the affine
-base change isomorphism `Lg^* Φ_A ≅ Φ_{A'}(- ⊗ᴸ_A A')` and the isomorphisms
-`Φ(-) ⊗ᴸ Φ(-) ≅ Φ(- ⊗ᴸ -)` are compatible with the base change isomorphism of Stacks 068I, up to a
-unit of `A'`.
+map of rings of global functions `A ⟶ A'`. There are the isomorphisms `Lg^*(K ⊗ᴸ L) ≅ Lg^*K ⊗ᴸ
+Lg^*L` ([Stacks, Tag 07A4]), `Lg^* Φ_A ≅ Φ_{A'}(- ⊗ᴸ_A A')` and `Φ(-) ⊗ᴸ Φ(-) ≅ Φ(- ⊗ᴸ -)`, and for
+modules `(M ⊗ᴸ_A N) ⊗ᴸ_A A' ≅ (M ⊗ᴸ_A A') ⊗ᴸ_{A'} (N ⊗ᴸ_A A')` ([Stacks, Tag 068I]). They are
+compatible up to a unit of `A'`; this file shows that what is left is a scalar.
 
 ## Main results
 
 * `ModuleCat.ExtendScalars.exists_bifunctor_app_eq_smul`: a natural endomorphism of
   `(M, N) ↦ (A' ⊗_A M) ⊗_{A'} (A' ⊗_A N)` is multiplication by an element of `A'`.
+
+## References
+
+* [Stacks Project, Tag 068I](https://stacks.math.columbia.edu/tag/068I)
+* [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
 -/
 
 @[expose] public noncomputable section

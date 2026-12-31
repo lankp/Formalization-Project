@@ -19,17 +19,17 @@ public import Mathlib.Tactic.Polynomial.Basic
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Short exactness of the conormal sequence of a smooth immersion
+# Exactness of the conormal sequence of an immersion at the middle term
 
-Let `i : Z ⟶ X` be an immersion of schemes over `p : X ⟶ S` with `Z` smooth over `S`. This file
-proves that the conormal sequence of [Stacks, Tag 01UZ],
+Let `i : Z ⟶ X` be an immersion of schemes over `p : X ⟶ S`. This file proves that the conormal
+sequence
 
 ```
-0 ⟶ 𝒞_{Z/X} ⟶ i^*Ω_{X/S} ⟶ Ω_{Z/S} ⟶ 0,
+𝒞_{Z/X} ⟶ i^*Ω_{X/S} ⟶ Ω_{Z/S} ⟶ 0,
 ```
 
-packaged as `DCAG.ConormalSequenceRight.conormalShortComplex`, is short exact. That is
-[Stacks, Tag 06AA].
+packaged as `DCAG.ConormalSequenceRight.conormalShortComplex`, is exact at `i^*Ω_{X/S}`
+([Stacks, Tag 01UZ]).
 
 ## Main results
 
@@ -38,6 +38,7 @@ packaged as `DCAG.ConormalSequenceRight.conormalShortComplex`, is short exact. T
 * `DCAG.ConormalSequenceRight.exists_germ_unit_eq`: every element of a stalk of the conormal
   sheaf is the conormal class of a local section of the defining ideal sheaf. This is what makes
   checking the two arrows on those classes enough.
+* `DCAG.ConormalSequenceRight.conormalShortComplex_exact`: the conormal sequence is exact.
 
 ## Route
 
@@ -62,11 +63,8 @@ become `KaehlerDifferential.kerCotangentToTensor` and `KaehlerDifferential.mapBa
 
 Since `kerCotangentToTensor` carries the class of `f` to `1 ⊗ D f`, the two arrows agree with the
 algebraic ones on the classes of local sections of the ideal sheaf, and those exhaust the left
-stalk. The algebraic input is then [Stacks, Tag 06A8],
-`KaehlerDifferential.split_exact_kerCotangentToTensor_mapBaseChange`, whose first conclusion is
-injectivity of `kerCotangentToTensor`; exactness in the middle and surjectivity on the right are
-Mathlib's `KaehlerDifferential.exact_kerCotangentToTensor_mapBaseChange` and
-`AlgebraicGeometry.Scheme.Hom.relativeDifferentialsMap` being an epimorphism for an immersion.
+stalk. The algebraic sequence is exact by Mathlib's
+`KaehlerDifferential.exact_kerCotangentToTensor_mapBaseChange`.
 
 ## Implementation notes
 
@@ -82,10 +80,7 @@ ideal sheaf; the concrete ones are supplied when it is specialised.
 
 ## References
 
-* [Stacks Project, Tag 06AA](https://stacks.math.columbia.edu/tag/06AA)
 * [Stacks Project, Tag 01UZ](https://stacks.math.columbia.edu/tag/01UZ)
-* [Stacks Project, Tag 06A8](https://stacks.math.columbia.edu/tag/06A8)
-* [Stacks Project, Tag 02H6](https://stacks.math.columbia.edu/tag/02H6)
 -/
 
 @[expose] public section
@@ -189,11 +184,7 @@ neighbourhood.
 
 The middle term `M` and the arrow `c` out of the conormal sheaf are abstract, pinned by `hc`:
 `c` carries the conormal class of a local section `f` of the defining ideal sheaf to the image
-of `1 ⊗ d f` under the given identification `e` of `j^*Ω_{W/S}` with `M`.
-
-This is `DCAG.ConormalSequenceRight.shortExact_of_closedFactorModel` of
-[Stacks, Tag 06AA] with the formal smoothness hypothesis dropped and the injectivity conclusion
-given up with it. -/
+of `1 ⊗ d f` under the given identification `e` of `j^*Ω_{W/S}` with `M`. -/
 theorem exact_of_closedFactorModel
     {q : i.coborderRange.toScheme ⟶ S} {r : Z ⟶ S} (hr : i.liftCoborder ≫ q = r)
     {M : Z.Modules}
@@ -245,15 +236,13 @@ theorem exact_of_closedFactorModel
   exact (AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact Z.ringCatSheaf
     (ShortComplex.mk c g hzero)).2 fun z ↦ (ShortComplex.ab_exact_iff _).2 (key z)
 
-/-- **[Stacks, Tag 01UZ], exactness at the middle term of the conormal sequence,
-unconditionally.** For an immersion of schemes `i : Z ⟶ X` over `p : X ⟶ S` the conormal
-sequence `𝒞_{Z/X} ⟶ i^*Ω_{X/S} ⟶ Ω_{Z/S} ⟶ 0` is exact at `i^*Ω_{X/S}`: the image of the
-conormal differential is the kernel of the canonical map of [Stacks, Tag 01UV].
+/-- **Exactness of the conormal sequence at the middle term.** For an immersion of schemes
+`i : Z ⟶ X` over `p : X ⟶ S` the conormal sequence `𝒞_{Z/X} ⟶ i^*Ω_{X/S} ⟶ Ω_{Z/S} ⟶ 0` is exact at
+`i^*Ω_{X/S}`: the image of the conormal differential is the kernel of the canonical map
+`i^*Ω_{X/S} ⟶ Ω_{Z/S}`.
 
-No hypothesis beyond `IsImmersion i` is used, and the sequence is the canonical one rather than
-a presentation by equations. Injectivity of the first arrow, which would make the sequence short
-exact, is false in general and holds under the smoothness hypothesis of [Stacks, Tag 06AA]; see
-`DCAG.ConormalSequenceRight.conormalShortComplex_shortExact`. -/
+The first arrow is not injective in general; it is if `i` has a left inverse over `S`, by
+`DCAG.ConormalSequenceSplit.conormalShortComplex_shortExact_of_retraction`. -/
 @[stacks 01UZ "exactness at the middle term of the sequence 𝒞_{Z/X} ⟶ i^*Ω_{X/S} ⟶ Ω_{Z/S},
 for an arbitrary immersion and with the conormal sheaf itself at the left-hand end",
   sga "7 XI 1.3" "partial"]

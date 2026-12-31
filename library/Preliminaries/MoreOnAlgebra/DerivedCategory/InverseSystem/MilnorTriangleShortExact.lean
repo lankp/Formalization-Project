@@ -28,9 +28,6 @@ the product.
 
 * `DerivedCategory.exists_milnor_shortExact_of_distTriang`: the Milnor sequence of a given triangle.
 
-## Implementation notes
-
-`DerivedCategory.isDerivedLimit_homology_shortExact` is the same for a triangle that is not given.
 
 ## References
 

@@ -17,7 +17,7 @@ public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Representatives
 
 Let `Y` be quasi-compact and quasi-separated, `f : X ⟶ Y` proper, flat and of finite presentation,
 and `j : V ⟶ Y` a quasi-compact open immersion with base change `j' : U ⟶ X`.  The map
-`(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on `D⁺_QCoh(𝒪_Y)` ([Stacks, Tag 0A9P],
+`(j')^* ∘ a ⟶ a' ∘ j^*` ([Stacks, Tag 0A9L]) is invertible on `D⁺_QCoh(𝒪_Y)` ([Stacks, Tag 0A9P],
 part (1)).
 
 ## Main results
@@ -74,10 +74,10 @@ theorem isPseudoCoherent_derivedPushforward_of_isCompactObject_of_flat
   DCAG.Cohomology.TorAmplitude.isPseudoCoherent_of_isPerfect _
     (isPerfect_derivedPushforward_of_isCompactObject_of_flat f c hc)
 
-/-- **[Stacks, Tag 0A9P], part (1).**  Let `Y` be quasi-compact and quasi-separated, `f : X ⟶ Y`
-proper, flat and of finite presentation, and `j : V ⟶ Y` a quasi-compact open immersion with base
-change `j' : U ⟶ X`.  The map `(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on
-`D⁺_QCoh(𝒪_Y)`. -/
+/-- **Restriction of the twisted inverse image of a proper flat morphism** ([Stacks, Tag 0A9P], part
+(1)).  Let `Y` be quasi-compact and quasi-separated, `f : X ⟶ Y` proper, flat and of finite
+presentation, and `j : V ⟶ Y` a quasi-compact open immersion with base change `j' : U ⟶ X`.  The map
+`(j')^* ∘ a ⟶ a' ∘ j^*` ([Stacks, Tag 0A9L]) is invertible on `D⁺_QCoh(𝒪_Y)`. -/
 @[stacks 0A9P "part (1)"]
 theorem isIso_twistedInverseImageRestrictionMap_app_of_flat (sq : IsPullback j' f' f j)
     (K : quasiCoherentDerivedCategory Y) (hK : DerivedCategoryB.IsBoundedBelow K.obj) :

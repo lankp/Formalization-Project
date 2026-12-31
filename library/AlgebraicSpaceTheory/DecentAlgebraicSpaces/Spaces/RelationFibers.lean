@@ -691,11 +691,12 @@ private theorem etaleQuasiCompactPresheaf_pullback_fst_fieldMorphism
     (yoneda.map s) (pullback.fst a b) hT.isoPullback_hom_fst
     (etaleQuasiCompactPresheaf_yoneda_map B S hS s hs)
 
-/-! ### The equivalences of Stacks 03JU -/
+/-! ### Finite relation fibres and representatives with étale and quasi-compact projections -/
 
 /-- Let `c` and `d` be equal to the morphism `Spec k ⟶ F` of a representative of `x`. If the first
 projection of their fibre product is étale and quasi-compact after every representable base change,
-then `x` has a representative as in [Stacks, Tag 03JU (3)]. -/
+then `x` has a representative `Spec k ⟶ F` such that both projections of `Spec k ×_F Spec k` are
+étale and quasi-compact. -/
 private theorem hasEtaleQuasiCompactFieldRepresentative_of_eq (x : points B S hS F)
     (p : FieldValuedPoint B S hS F) (hp : p.class B S hS F = x)
     (c d : yoneda.obj p.siteObject ⟶ F)
@@ -707,7 +708,8 @@ private theorem hasEtaleQuasiCompactFieldRepresentative_of_eq (x : points B S hS
 
 /-- Let `p` and `q` be representatives of a point `x` of an algebraic space that factor through an
 étale chart by monomorphisms, and let their fibre product have finitely many points. Then `x` has a
-representative as in [Stacks, Tag 03JU (3)]. -/
+representative `Spec k ⟶ F` such that both projections of `Spec k ×_F Spec k` are étale and
+quasi-compact. -/
 private theorem hasEtaleQuasiCompactFieldRepresentative_of_mono_siteHom
     (hF : IsAlgebraicSpace B S hS F) (x : points B S hS F) (U : BigFppfOver B S hS)
     (f : yoneda.obj U ⟶ F)

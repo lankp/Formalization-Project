@@ -25,10 +25,9 @@ public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 
 Let `X` be a ringed space, `U ⊆ X` an open subspace, `j : U ⟶ X` the inclusion and `T ⊆ X` a closed
 subset.  If every cohomology sheaf of an object `E` of `D(𝒪_U)` is supported on the preimage of `T`
-in `U`, then every cohomology sheaf of `Rj_*E` is supported on `T`.  This is [Stacks, Tag 08DF]
-without the assumption `T ⊆ U`.  The restriction of `Rj_*E` to `X \ T` is the derived direct image
-of the restriction of `E` to `U \ T`, by base change for a cartesian square of open immersions
-([Stacks, Tag 08FE]).
+in `U`, then every cohomology sheaf of `Rj_*E` is supported on `T` ([Stacks, Tag 08DF], where
+`T ⊆ U`). The restriction of `Rj_*E` to `X \ T` is the derived direct image of the restriction of
+`E` to `U \ T`, by base change for a cartesian square of open immersions ([Stacks, Tag 08FE]).
 
 ## Main results
 

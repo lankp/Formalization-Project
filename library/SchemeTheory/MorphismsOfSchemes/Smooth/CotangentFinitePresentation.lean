@@ -13,8 +13,8 @@ public import SchemeTheory.MorphismsOfSchemes.Smooth.SmoothFormallySmooth
 /-!
 # Finite presentation of the sections of `a^*Ω_{X/S}`, and standard coverings of an affine scheme
 
-This file collects the two remaining algebraic inputs of the correction step (II) of
-[Stacks Project, Tag 02H6].
+Two algebraic facts for the lifting of morphisms along a first-order thickening of affine schemes,
+where local lifts are corrected to a global one by a Čech cocycle ([Stacks Project, Tag 02H6]).
 
 The first is finite presentation. For `a : T ⟶ X` a morphism from an affine scheme mapping into an
 affine open `W` of `X` lying over an affine open `V` of `S`, the affine computation

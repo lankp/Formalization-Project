@@ -39,9 +39,9 @@ universe u
 
 namespace DCAG.AmpleNonvanishing
 
-/-- [Stacks, Tag 08DB], as the cocycle argument of [Stacks, Tag 0BQR] uses it. On a quasi-compact
-scheme with affine diagonal every object `K` of `D_QCoh(𝒪_X)` is isomorphic in `D(𝒪_X)` to the class
-of a cochain complex `G` of quasi-coherent `𝒪_X`-modules. -/
+/-- **Complexes of quasi-coherent modules represent `D_QCoh(𝒪_X)`** ([Stacks, Tag 08DB]). On a
+quasi-compact scheme with affine diagonal every object `K` of `D_QCoh(𝒪_X)` is isomorphic in
+`D(𝒪_X)` to the class of a cochain complex `G` of quasi-coherent `𝒪_X`-modules. -/
 theorem exists_quasicoherentComplex_iso (X : Scheme.{u}) [CompactSpace X]
     [IsAffineHom (pullback.diagonal (terminal.from X))]
     (K : (DerivedCategoryB.derivedCategoryB

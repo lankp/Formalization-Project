@@ -15,12 +15,12 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Perfect.SingleDegreeFibre
 
 /-!
-# Free fibres of a perfect complex spread out to free étale neighbourhoods
+# The left derived functor of the pullback, for a source written as a pair
 
-Let `E` be a perfect object of `D(𝒪_X)` for an algebraic space `X`, and let `x` be a geometric
-point of `X`. If the derived pullback of `E` to the spectrum of the field of `x` is free of rank
-`r` placed in degree `i`, then so is the derived restriction of `E` to an étale chart through
-the image of `x`.
+For a morphism of algebraic spaces the pullback of complexes of modules on the small étale sites has
+a left derived functor.  This file restates the instance for a source written as a pair `⟨F, hF⟩` of
+a sheaf and the proof that it is an algebraic space, the form in which instance search meets it at a
+geometric point.
 -/
 
 @[expose] public noncomputable section

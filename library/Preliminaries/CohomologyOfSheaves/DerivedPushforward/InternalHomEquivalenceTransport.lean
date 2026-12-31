@@ -38,7 +38,7 @@ section CurriedClauses
 variable {D : Type*} [Category D] (H : Dᵒᵖ ⥤ D ⥤ D) (T : D × D ⥤ D)
   (e : ∀ A B C : D, (A ⟶ (H.obj (op B)).obj C) ≃ (T.obj (A, B) ⟶ C))
 
-/-- `TargetNatural` against a curried internal hom. -/
+/-- The bijections `e : Hom(A, H(B, C)) ≃ Hom(T(A, B), C)` are natural in `C`. -/
 def CurriedTargetNatural : Prop :=
   ∀ (A B C C' : D) (φ : C ⟶ C') (ψ : A ⟶ (H.obj (op B)).obj C),
     e A B C' (ψ ≫ (H.obj (op B)).map φ) = e A B C ψ ≫ φ

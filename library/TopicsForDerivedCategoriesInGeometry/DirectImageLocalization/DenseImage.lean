@@ -90,7 +90,8 @@ private theorem bounded_of_dbCohSupported {Z : Set (Pts X)} {E : D B S hS X}
   obtain ⟨⟨a, ha⟩, b, hb⟩ := hE.1.1.1
   exact ⟨⟨a, (DerivedCategory.isGE_iff E a).2 ha⟩, b, (DerivedCategory.isLE_iff E b).2 hb⟩
 
-/-- **The step of the proof of Theorem 3.11 which both parts share.**  Let `f : Y ⟶ X` be a proper
+/-- **Direct images generate structure sheaves up to cones** ([Lan26m, Theorem 3.11], the step of
+the proof which both parts share).  Let `f : Y ⟶ X` be a proper
 morphism to a Noetherian algebraic space, `Z` a closed subset of `|X|` in the image of `|Y|`, and
 `P` a triangulated subcategory of `D(X)` which does not contain `D^b_{coh,Z}(X)`.  Then there are an
 integral closed subspace `i : W ⟶ X` with `|W| ⊆ Z` and `i_*𝒪_W` not in `P`, and a point `x` of `Z`,
@@ -236,7 +237,8 @@ private theorem exists_forall_isZero_homology {Z : Set (Pts X)} {E : D B S hS X}
   have := hb
   exact ⟨(b + 1).toNat, fun q hq ↦ DerivedCategory.isZero_of_isLE E b q (by lia)⟩
 
-/-- **The computation in the proof of Theorem 3.11 (2), in one degree.**  Let `H` be a subgroup of
+/-- **Classes modulo a subcategory, in one degree** ([Lan26m, Theorem 3.11 (2)], in the proof).  Let
+`H` be a subgroup of
 `K₀(D^b_{coh,Z}(X))` which contains the classes of the objects of a subcategory `P`.  If `C` and
 `i_*(𝒪_W^n)` differ by cones in `P`, then `[C] - n [i_*𝒪_W]` lies in `H`. -/
 private theorem cls_sub_nsmul_cls_mem {Z : Set (Pts X)}
@@ -289,7 +291,8 @@ private theorem sum_smul_mem_of_sub_smul_mem {A : Type*} [AddCommGroup A] {H : A
   rw [mul_smul, ← smul_sub, natCast_zsmul]
   exact H.zsmul_mem (h q) _
 
-/-- **The computation in the proof of Theorem 3.11 (2).**  Let `H` be a subgroup of
+/-- **The Euler characteristic of a fibre module kills a class modulo `H`** ([Lan26m, Theorem
+3.11 (2)], in the proof).  Let `H` be a subgroup of
 `K₀(D^b_{coh,Z}(X))` and `c` a class.  Let `F` be a quasi-coherent module on a proper algebraic
 space over a field and `E` an object of `D^b_{coh,Z}(X)` with class in `H`, whose cohomology sheaves
 satisfy `[H^q(E)] - n_q c ∈ H` for `n_q = dim H^q(F)`.  Then `χ(F) c` lies in `H`. -/
@@ -318,7 +321,7 @@ private theorem eulerChar_smul_mem (hX : IsNoetherianSpace X) {Z : Set (Pts X)}
     (fun q ↦ ⟨_, dbCohSupported_single_homology hX E.property q⟩) fun q ↦ ⟨Iso.refl _⟩)
     fun q ↦ h q _ rfl
 
-/-! ### Theorem 3.11 -/
+/-! ### Subcategories which contain the direct images -/
 
 section Index
 
@@ -389,9 +392,9 @@ $\mathcal{E} = D^b_{\operatorname{coh},Z}(X)$."
 
 The smallest such subcategory is one of the `P`.  The assumption that the fibres are nonempty
 follows from the one on the index, as the empty space has index `0`.  The subgroup of the
-Grothendieck group attached to a dense subcategory is that of Thomason's Theorem 2.1
-(`CategoryTheory.ObjectProperty.IsRetractDense.exists_addSubgroup`), and the formula for the class
-of a complex is AxiomMath's theorem on Tag 0FCS. -/
+Grothendieck group attached to a dense subcategory, by Thomason's correspondence, is that of
+`CategoryTheory.ObjectProperty.IsRetractDense.exists_addSubgroup`; the class of a complex is the
+alternating sum of the classes of its cohomology sheaves ([Stacks, Tag 0FCS]). -/
 @[paper Lan26m "thm:index" "(2)"]
 theorem eq_top_of_forall_hasFibreIndexOne [P.IsClosedUnderIsomorphisms]
     (h : ∀ x ∈ Z, HasFibreIndexOne f x) : P = ⊤ := by
@@ -425,7 +428,7 @@ theorem eq_top_of_forall_hasFibreIndexOne [P.IsClosedUnderIsomorphisms]
 
 end Index
 
-/-! ### Corollary 3.12 -/
+/-! ### The image of the functor `Φ^Z_f` -/
 
 section Image
 

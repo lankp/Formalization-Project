@@ -10,7 +10,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestr
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartStalkTensorFibreInverse
 
 /-!
-# The comparison map of Tag 05VP is bijective
+# The comparison of stalks at a geometric point and on a chart is bijective
 
 Let $F$ be a quasi-coherent $𝒪_X$-module, let $V$ be a small étale neighbourhood of a geometric
 point $x̄$ with chart $U$ and point $u$, and let $W ∋ u$ be an affine open of $U$. The maps

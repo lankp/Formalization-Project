@@ -13,9 +13,10 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.SectionRing
 /-!
 # The restriction of a graded algebra to an open subscheme
 
-Let `A` be a quasi-coherent graded `𝒪_S`-algebra as in [Stacks, Tag 01NN] and `f : X ⟶ S` an open
-immersion. The restriction `A|_X` is a quasi-coherent graded `𝒪_X`-algebra, and its graded ring of
-sections over `V` is that of `A` over `f(V)`.
+Let `A = ⨁_{n ≥ 0} A_n` be a commutative graded `𝒪_S`-algebra with quasi-coherent parts `A_n`, a
+`SheafGradedAlgebra` ([Stacks, Tag 01NN]), and let `f : X ⟶ S` be an open immersion. The restriction
+`A|_X` is a quasi-coherent graded `𝒪_X`-algebra, and its graded ring of sections over `V` is that of
+`A` over `f(V)`.
 
 ## Main definitions
 

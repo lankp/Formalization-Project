@@ -19,7 +19,7 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 Let `X` be a scheme and `ℐ ⊆ 𝒪_X` a quasi-coherent sheaf of ideals of finite type, and let
 `b : X' ⟶ X` be the blowup of `X` in `ℐ`, that is, the relative `Proj` of the Rees algebra
-`⨁_{d ≥ 0} ℐ^d`. Then `b` is a projective morphism (Stacks 02NS, part (1)).
+`⨁_{d ≥ 0} ℐ^d`. Then `b` is a projective morphism ([Stacks, Tag 02NS], part (1)).
 
 ## Main results
 
@@ -29,11 +29,11 @@ Let `X` be a scheme and `ℐ ⊆ 𝒪_X` a quasi-coherent sheaf of ideals of fin
 
 ## Implementation notes
 
-The surjection `Sym_{𝒪_X}(ℐ) ↠ ⨁_{d ≥ 0} ℐ^d` of graded `𝒪_X`-algebras induces, by Tag 07ZK (2), a
-closed immersion `X' ↪ 𝐏(ℐ)` over `X`, whence the condition of Definition 01W8. For an arbitrary
+The surjection `Sym_{𝒪_X}(ℐ) ↠ ⨁_{d ≥ 0} ℐ^d` of graded `𝒪_X`-algebras induces a closed immersion
+`X' ↪ 𝐏(ℐ)` over `X` ([Stacks, Tag 07ZK], (2)), so `b` is projective. For an arbitrary
 quasi-coherent graded algebra generated in degree one by a degree-one piece of finite type this is
-`AlgebraicGeometry.isProjective_relativeProj_toBase` (Tag 0B3U), which is applied to the Rees
-algebra with three inputs:
+`AlgebraicGeometry.isProjective_relativeProj_toBase`, which is applied to the Rees algebra with
+three inputs:
 
 * `DCAG.Blowup.exists_iso_relativeProj_reesSheafGradedAlgebra_blowUp` identifies
   `AlgebraicGeometry.blowUpToBase` over the base with the relative `Proj` of the

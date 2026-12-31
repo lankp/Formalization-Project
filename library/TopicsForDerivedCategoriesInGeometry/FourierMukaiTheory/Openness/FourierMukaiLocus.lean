@@ -14,38 +14,38 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.L
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.OpenLoci
 
 /-!
-# GL26 Theorem 12.9 and Theorem 1.2: the Fourier–Mukai locus
+# The Fourier–Mukai locus is open and commutes with base change
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §12.2
-(`sec:fm_loci_dbcoh`), over algebraic spaces.
+For a kernel `E` on `Y₁ ×_S Y₂`, `fm(E)` and `FM(E)` are the sets of points of `S` at which the
+transform of the fibre of `E` is fully faithful, or an equivalence.
 
-**Theorem 12.9** (`thm:fm_locus_weak_approx`).  Consider proper flat morphisms `f₁ : Y₁ ⟶ S`
+**The Fourier–Mukai locus** ([GL26, Theorem 12.9]).  Consider proper flat morphisms `f₁ : Y₁ ⟶ S`
 and `f₂ : Y₂ ⟶ S` of Noetherian algebraic spaces.  Let `E ∈ D^b_coh(Y₁ ×_S Y₂)`.  Then
 (1) `FM(E)` is an open subset of `|S|`; (2) `FM(E)` commutes with arbitrary base change: for every
 morphism `t : T ⟶ S` of algebraic spaces, `|t|⁻¹(FM(E)) = FM(L(t')^*E)`.
 
-**Theorem 1.2** (`thm:fm_locus`): (1) and (2), and the same for `fm(E)` when `E` is relatively
-perfect over each `Y_i`.
+If `E` is relatively perfect over each `Y_i`, the same holds for `fm(E)` ([GL26, Theorem 1.2]).
 
 ## Main results
 
-* `isRelPerf_fibre_of_isEquivalenceOn`: at a point of `FM(E)` the fibre kernel is relatively
-  perfect over both factors (Remark 2.7, `Invariance.isRelPerfOver_of_isEquivalenceOn`, on the
-  fibre).
+* `isRelPerf_fibre_of_isEquivalenceOn`: at a point of `FM(E)` the fibre kernel is relatively perfect
+  over both factors, as is every kernel of an equivalence
+  (`Invariance.isRelPerfOver_of_isEquivalenceOn`).
 * `isRelPerfOverFst_baseChangeKernel_openPointsSubspaceHom`,
   `isRelPerfOverSnd_baseChangeKernel_openPointsSubspaceHom`: the restriction of `E` to an open part
-  of its relatively perfect locus is relatively perfect (Theorem 6.16, (3) ⇒ (1)).
+  of its relatively perfect locus is relatively perfect, because relative perfectness can be tested
+  on the fibres.
 * `exists_isOpen_isRelPerf_baseChangeKernel`: there is an open `U ⊆ |S|` containing `FM(E)` such
   that, for the open subspace `j : U ⟶ S`, `E_j = L(j')^*E` is relatively perfect over each
-  `Y_i ×_S U` (Proposition 12.8 and Theorem 6.16).
+  `Y_i ×_S U`: the points at which the fibre of `E` is relatively perfect form an open set
+  (`isOpen_relPerfLocusFst`, `isOpen_relPerfLocusSnd`).
 * `FMLocus_eq_image_ptsMap_openPointsSubspaceHom`: `FM(E) = |j|(FM(E_j))` for such an open subspace.
 * `isEquivalenceOn_fibreTransform_of_point_eq_of_dbCoh`: whether the fibre transform is an
   equivalence does not depend on the representative of the point.
 * `isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq` and
-  `isOpen_FMLocus_and_preimage_FMLocus_eq` (**Theorem 12.9**), from Lemma 12.2, Theorem 12.3,
-  Proposition 12.8, Theorem 6.16 and Remark 2.7.
-* `isOpen_FMLocus_fmLocus_and_preimage_eq` (**Theorem 1.2**), from Theorem 12.9, Theorem 12.3 and
-  Corollary 12.4.
+  `isOpen_FMLocus_and_preimage_FMLocus_eq`: the theorem on `FM(E)`.  Over the open subspace `U` the
+  kernel is relatively perfect, and `isOpen_FMLocus_and_isOpen_fmLocus` applies.
+* `isOpen_FMLocus_fmLocus_and_preimage_eq`: the theorem with `fm(E)`.
 
 ## Implementation notes
 
@@ -53,7 +53,7 @@ The hypotheses "`Y₁`, `Y₂` Noetherian" follow from `S` Noetherian and `f_i` 
 
 ### Non-vacuity
 
-`FourierMukaiTheory/Examples/Openness/FibreTransform.lean`.
+Examples are in `FourierMukaiTheory/Examples/Openness/FibreTransform.lean`.
 
 ## References
 
@@ -100,11 +100,10 @@ section Theorem
 
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-/-- **At a point of `FM(E)` the fibre kernel is relatively perfect over both factors** (used for
-Theorem 12.9, `thm:fm_locus_weak_approx`: "by Remark 2.7 we have `E_p` is relatively
-perfect over each `Y_i^p`"): for `f_i` proper, `E ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and
-`x : Spec k ⟶ S'`, if the fibre transform of `E` at `x` is an equivalence on `D_qc`, then
-`L(x')^*E` is relatively perfect over each `Y_i ×_{S'} Spec k`. -/
+/-- **At a point of `FM(E)` the fibre kernel is relatively perfect over both factors**
+([GL26, proof of Theorem 12.9]): for `f_i` proper, `E ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and
+`x : Spec k ⟶ S'`, if the fibre transform of `E` at `x` is an equivalence on `D_qc`, then `L(x')^*E`
+is relatively perfect over each `Y_i ×_{S'} Spec k`. -/
 theorem isRelPerf_fibre_of_isEquivalenceOn (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     {E : D B S hS (pullback f₁ f₂)} (hEq : Dqc _ E) (hEpc : AlgebraicSpace.IsPseudoCoherent _ E)
     (x : Representative S')
@@ -306,7 +305,7 @@ theorem isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq (
 
 end Theorem
 
-/-! ### Theorems 12.9 and 1.2 -/
+/-! ### Openness and base change of the loci -/
 
 /-- **Theorem 12.9** (`thm:fm_locus_weak_approx`).  Consider proper flat morphisms
 `f₁ : Y₁ ⟶ S'` and `f₂ : Y₂ ⟶ S'` with `S'` Noetherian, and `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  Then

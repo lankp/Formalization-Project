@@ -38,6 +38,10 @@ and the sections over the self chart of `u^*G` are the sections of `G` over `U`.
 
 * `AlgebraicGeometry.Space.selfChartSectionsIso`: `F(h_U) ≅ Γ(h_U, F)` naturally and
   `R`-linearly.
+
+## References
+
+* [Stacks Project, Tag 0CSX](https://stacks.math.columbia.edu/tag/0CSX)
 -/
 
 @[expose] public noncomputable section

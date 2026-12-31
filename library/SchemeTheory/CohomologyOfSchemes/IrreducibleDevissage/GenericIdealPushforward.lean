@@ -104,7 +104,7 @@ theorem exists_coherent_pushforward_iso (i : Z ⟶ X)
   exact ⟨G₀.obj, G₀.property,
     ⟨((coherentAnnihilatedByKer i).ι).mapIso ((pushforwardCoh i).objObjPreimageIso N')⟩⟩
 
-/-! ### The dévissage of [Stacks, Tag 01YE], assembled -/
+/-! ### The direct image of a submodule that agrees near the generic point -/
 
 /-- Let `A ⊆ F` be a submodule annihilated by the ideal of `Z`, equal to `F` on a neighbourhood of
 `i ξ`, with an isomorphism `i_* G ≅ A`, and let `β : B ⟶ G` be a monomorphism which is an
@@ -138,13 +138,13 @@ private theorem exists_mono_isIso_near_pushforward (i : Z ⟶ X)
   exact (Functor.map_comp R ((Scheme.Modules.pushforward i).map β) (eG.hom ≫ A.ι)).symm ▸
     IsIso.comp_isIso' h1 h23
 
-/-! ### [Stacks, Tag 01YE] -/
+/-! ### Direct images of ideals in a coherent module -/
 
 open DCAG.AlgebraicGeometry.IrreducibleDevissage in
-/-- **Stacks 01YE.** Let `X` be a Noetherian scheme, `i : Z ⟶ X` a closed immersion of an integral
-scheme with generic point `ξ`, and `F` a coherent module whose stalk at `i ξ` is annihilated by the
-maximal ideal.  There are an `r`, a coherent ideal `I` of `Z`, and a monomorphism `i_*(I^{⊕ r}) ⟶ F`
-which is an isomorphism on a neighbourhood of `i ξ`. -/
+/-- Let `X` be a Noetherian scheme, `i : Z ⟶ X` a closed immersion of an integral scheme with
+generic point `ξ`, and `F` a coherent module whose stalk at `i ξ` is annihilated by the maximal
+ideal. There are an `r`, a coherent ideal `I` of `Z`, and a monomorphism `i_*(I^{⊕ r}) ⟶ F` which is
+an isomorphism on a neighbourhood of `i ξ` ([Stacks, Tag 01YE]). -/
 @[stacks 01YE]
 theorem exists_idealCoproduct_pushforward_mono_isIso_near_genericPoint
     [AlgebraicGeometry.IsNoetherian X] (i : Z ⟶ X)

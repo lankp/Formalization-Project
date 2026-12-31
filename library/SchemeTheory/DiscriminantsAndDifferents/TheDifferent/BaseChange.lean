@@ -27,45 +27,9 @@ public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.LocalSecti
 public import Preliminaries.CommutativeAlgebra.Support.Basic
 
 /-!
-# Base change of the different
+# Affine neighbourhoods in an open subset
 
-Let `f : Y ⟶ X` be a flat locally quasi-finite morphism of locally Noetherian schemes and let
-`g : X' ⟶ X` be arbitrary, with `Y' = X' ×_X Y` and `f' : Y' ⟶ X'` the base change of `f`. Let
-`R ⊆ Y` and `R' ⊆ Y'` be the closed subschemes cut out by the differents `𝔇_f` and `𝔇_{f'}`.
-This file proves [Stacks, Tag 0BW7]: the projection `Y' → Y` induces a bijective closed
-immersion `R' → R ×_Y Y'`, which is an isomorphism when `g` is flat and also when `ω_{Y/X}` is
-invertible.
-
-## Implementation notes
-
-As in `StacksFrontier.AlgebraicGeometry.Different.TheDifferent.Basic`, the relative dualizing
-module of Tag 0BVG and its trace element of Tag 0BVJ are taken as data, namely a
-`DCAG.Discriminant.RelativeDualizingModuleData` together with a
-`DCAG.Discriminant.RelativeTraceSection`; the sheaf itself is not constructed anywhere in this
-library. Both `f` and `f'` therefore carry their own such data, and no compatibility between the
-two is assumed: the chart identifications of the data pin the sections over every affine chart
-to the algebraic relative dualizing module of that chart, and the trace-section condition pins
-the trace element there by the uniqueness of Tag 0BT7, so the comparison of the two differents
-is forced.
-
-`R` and `R'` are not constructed either: the hypothesis on a closed immersion `i : R ⟶ Y` is
-`i.ker = differentIdealSheaf ω τ`, i.e. that `R` is the closed subscheme of `Y` cut out by the
-different. `AlgebraicGeometry.Scheme.IdealSheafData.subschemeι` of `differentIdealSheaf ω τ`
-satisfies it, by `AlgebraicGeometry.Scheme.IdealSheafData.ker_subschemeι`.
-
-Invertibility of `ω_{Y/X}` is spelled as invertibility of the module of sections over every
-affine open of `Y`. For a quasi-coherent module that is the same condition as being an
-invertible sheaf, since over an affine open the sheaf is the tilde of its sections.
-
-## References
-
-* [Stacks Project, Tag 0BW7](https://stacks.math.columbia.edu/tag/0BW7)
-* [Stacks Project, Tag 0BVF](https://stacks.math.columbia.edu/tag/0BVF)
-* [Stacks Project, Tag 0BT9](https://stacks.math.columbia.edu/tag/0BT9)
-* [Stacks Project, Tag 0BT7](https://stacks.math.columbia.edu/tag/0BT7)
-* [Stacks Project, Tag 00L2](https://stacks.math.columbia.edu/tag/00L2)
-* [Stacks Project, Tag 0BUR](https://stacks.math.columbia.edu/tag/0BUR)
-* [Stacks Project, Tag 07T8](https://stacks.math.columbia.edu/tag/07T8)
+Every point of a scheme lies in an affine open contained in a given open neighbourhood.
 -/
 
 @[expose] public noncomputable section
@@ -83,7 +47,7 @@ namespace DCAG.Discriminant
 
 attribute [local instance] algebraDualModule
 
-/-! ### Ideal sheaves, inverse images and affine charts -/
+/-! ### Affine neighbourhoods -/
 
 section Gluing
 

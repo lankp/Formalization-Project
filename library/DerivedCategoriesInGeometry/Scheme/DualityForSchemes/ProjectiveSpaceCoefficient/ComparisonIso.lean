@@ -237,9 +237,8 @@ theorem bijective_comparison (M : ModuleCat.{u} R) (i : Fin (n + 1)) (j : ℤ) :
   · simpa using bijective_comparison_zero R n M j
   · exact bijective_comparison_twist R n M i (by lia) (by lia) j
 
-/-- [Stacks, Tag 0A9W] with coefficients: the comparison map
-`(𝒪(-n-1) ⊗ p^*M~)[n] ⟶ p^×(M~)` is an isomorphism, for `p : ℙⁿ_R ⟶ Spec R` and every
-`R`-module `M`. -/
+/-- The comparison map `(𝒪(-n-1) ⊗ p^*M~)[n] ⟶ p^×(M~)` is an isomorphism, for `p : ℙⁿ_R ⟶ Spec R`
+and every `R`-module `M` ([Stacks, Tag 0A9W], for `M = R`). -/
 theorem isIso_comparison (M : ModuleCat.{u} R) :
     IsIso (comparison R n M) := by
   let c := comparison R n M

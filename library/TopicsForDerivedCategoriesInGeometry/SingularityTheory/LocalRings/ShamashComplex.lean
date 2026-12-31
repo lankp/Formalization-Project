@@ -12,13 +12,13 @@ public import Mathlib.Tactic.Abel
 /-!
 # The complex of a square-zero homotopy
 
-Let $(T, \partial)$ be a complex of $R$-modules in degrees $j \ge 0$ with maps
-$\sigma \colon T_j \to T_{j+1}$ such that $\sigma^2 = 0$ and
-$\partial\sigma + \sigma\partial = 0$.  The complex $G$ has terms
-$G_n = \bigoplus_{2i \le n} x^{(i)} T_{n-2i}$ and differential
-$\partial(x^{(i)} u) = x^{(i-1)} \sigma(u) + x^{(i)} \partial(u)$.  For $T = R \otimes_Q U$ with
-$R = Q/(f)$, $U$ a complex of $Q$-modules and $\sigma$ a homotopy between $f$ and $0$ with
-$\sigma^2 = 0$, this is the complex of [Avr98, Example 3.1.2] (Shamash).
+Let $(T, \partial)$ be a complex of $R$-modules in degrees $j \ge 0$ with maps $\sigma \colon T_j
+\to T_{j+1}$ such that $\sigma^2 = 0$ and $\partial\sigma + \sigma\partial = 0$.  The complex $G$
+has terms $G_n = \bigoplus_{2i \le n} x^{(i)} T_{n-2i}$ and differential $\partial(x^{(i)} u) =
+x^{(i-1)} \sigma(u) + x^{(i)} \partial(u)$.  For $T = R \otimes_Q U$ with $R = Q/(f)$, $U$ a complex
+of $Q$-modules and $\sigma$ a homotopy between $f$ and $0$ with $\sigma^2 = 0$, this is a resolution
+over $R$ if $U$ is one over $Q$ (Shamash; `DifferentialGraded.LeftModule.shamash_exact`,
+[Avr98, Example 3.1.2]).
 
 ## Main definitions
 

@@ -38,7 +38,7 @@ theorem isProjectiveMorphism_id (X : Scheme.{u}) : IsProjectiveMorphism (𝟙 X)
   ⟨0, (projectiveSpaceOver.zeroIsoBase X).inv, inferInstance,
     projectiveSpaceOver.zeroIsoBase_inv_comp_over X⟩
 
-/-- The identity is projective (Stacks 01W8). -/
+/-- The identity morphism of a scheme is projective ([Stacks, Tag 01W8]). -/
 theorem isProjective_id (X : Scheme.{u}) : IsProjective (𝟙 X) :=
   (isProjectiveMorphism_id X).isProjective
 

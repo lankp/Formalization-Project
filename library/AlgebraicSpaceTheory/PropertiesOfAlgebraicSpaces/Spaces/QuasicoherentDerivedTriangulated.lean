@@ -70,8 +70,8 @@ theorem isWeakSerre_quasicoherentSheaves :
   exact ObjectProperty.prop_mid_of_exact₄ (ObjectProperty.prop_obj₂_of_exact _)
     E.zero₀ E.zero₁ E.zero₂ E.exact₁ E.exact₂ E.exact₃ h₀ h₁ h₃ h₄
 
-/-- `D_QCoh(𝒪_F)` is a triangulated subcategory of `D(𝒪_F)`, by Stacks 06UQ applied to the weak
-Serre subcategory of quasi-coherent `𝒪_F`-modules. -/
+/-- `D_QCoh(𝒪_F)` is a triangulated subcategory of `D(𝒪_F)` if the quasi-coherent `𝒪_F`-modules are
+closed under kernels, cokernels and extensions. -/
 instance isTriangulated_quasicoherentDerivedCategory_of_qcohKernels :
     (DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}

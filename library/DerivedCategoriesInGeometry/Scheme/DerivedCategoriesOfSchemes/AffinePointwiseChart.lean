@@ -13,10 +13,11 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Affi
 /-!
 # The base change composition over a pushout square of rings
 
-Let `R → A → A'`, `R → R' → A'` be a pushout square of rings, `E ∈ D(𝒪_{Spec A})` and `E' ∈
-D(𝒪_{Spec A'})` with quasi-coherent cohomology, and `ψ : L(Spec c)^*E ⟶ E'`. If the maps of [Stacks,
-Tag 0DJ7] of the square of spectra at `ψ` are invertible, so is the composition of [Stacks, Tag
-0DJ9].
+Let `R → A → A'`, `R → R' → A'` be a pushout square of rings, `E ∈ D(𝒪_{Spec A})` and
+`E' ∈ D(𝒪_{Spec A'})` with quasi-coherent cohomology, and `ψ : L(Spec c)^*E ⟶ E'`. If the maps on
+the cohomology of stalks that `ψ` induces (`AlgebraicGeometry.baseChangeCohomologyMap`, [Stacks, Tag
+0DJ7]) are invertible for the square of spectra, so is the composition
+`L(Spec b)^*R(Spec a)_*E ⟶ R(Spec d)_*L(Spec c)^*E ⟶ R(Spec d)_*E'` ([Stacks, Tag 0DJ9]).
 
 ## Main results
 
@@ -187,8 +188,9 @@ private theorem exists_tilde_map_eq (c : A ⟶ A') {M : CochainComplex (ModuleCa
       (IsIso.hom_inv_id (DerivedCategory.Q.map θ₀)) (asIso P).hom_inv_id v₀.inv_hom_id⟩
 
 /-- Let `E ∈ D_QCoh(𝒪_{Spec A})`, `E' ∈ D_QCoh(𝒪_{Spec A'})` and `χ : L(Spec c)^*E ⟶ E'`. If the
-maps of [Stacks, Tag 0DJ7] at `χ` are invertible at every point and in every degree, then the
-composition `L(Spec b)^*R(Spec a)_*E ⟶ R(Spec d)_*L(Spec c)^*E ⟶ R(Spec d)_*E'` is an isomorphism.
+maps `AlgebraicGeometry.baseChangeCohomologyMap` at `χ` are invertible at every point and in every
+degree, then the composition `L(Spec b)^*R(Spec a)_*E ⟶ R(Spec d)_*L(Spec c)^*E ⟶ R(Spec d)_*E'` is
+an isomorphism.
 -/
 theorem isIso_comp_specMap_of_isQuasicoherent (h : IsPushout a b c d)
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing (Spec A).toSheafedSpace)))

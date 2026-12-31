@@ -137,7 +137,7 @@ theorem ptsMap_fieldSpace_surjective {l : Type u} [Field l] {hl : B.Contains (Sp
 
 end FieldSpace
 
-/-! ### Lemma 2.8 -/
+/-! ### A morphism from the spectrum of a field represents the point in its image -/
 
 variable {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S}
 

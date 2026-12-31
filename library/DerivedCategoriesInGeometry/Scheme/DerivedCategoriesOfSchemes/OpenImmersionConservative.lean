@@ -12,30 +12,18 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion
 # `Rj_*` detects zero objects for an open immersion
 
 Let `j : X ⟶ Y` be an open immersion of schemes. If `K` is an object of `D(𝒪_X)` with `Rj_*K = 0`
-then `K = 0`, with no hypothesis on the cohomology sheaves of `K` and at an arbitrary model of
-the two derived categories. This is the first of the three equivalent conditions of
-[Stacks, Tag 0BQT] for an open immersion, and it is the input
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/GeneratorClauses.lean` turns
-into the
-remark's clause that the conditions hold for an open immersion.
+then `K = 0`, with no hypothesis on the cohomology sheaves of `K` and at an arbitrary model of the
+two derived categories. The counit of the adjunction `j^* ⊣ Rj_*` of
+`Scheme/DualityForSchemes/OpenImmersion/DerivedRestrictAdjunction.lean` is invertible, so
+`K ≅ j^*(Rj_*K)`, and an additive functor carries a zero object to a zero object.
 
-The proof is one line of the adjunction `j^* ⊣ Rj_*` of
-`Scheme/DualityForSchemes/OpenImmersion/DerivedRestrictAdjunction.lean`: its counit
-is invertible, so `K ≅ j^*(Rj_*K)`, and an additive functor carries a zero object to a zero
-object.
+`Scheme/DerivedCategoriesOfSchemes/GeneratorClauses.lean` deduces that derived pullback along an
+open immersion preserves generators ([Stacks, Tag 0BQT]).
 
 ## Main results
 
-* `DCAG.Duality.DerivedPushforward.isZero_of_isZero_derivedPushforward_of_isOpenImmersion` —
-  **condition (1) of [Stacks, Tag 0BQT] for an open immersion.**
-
-## Implementation notes
-
-*No `@[stacks]` attribute is placed here.* The clause of [Stacks, Tag 0BQT] this serves is
-registered on the declaration stating it in full, in
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/GeneratorClauses.lean`; this
-is a
-component of its proof.
+* `DCAG.Duality.DerivedPushforward.isZero_of_isZero_derivedPushforward_of_isOpenImmersion`: an
+  object with zero derived direct image along an open immersion is zero.
 
 ## References
 

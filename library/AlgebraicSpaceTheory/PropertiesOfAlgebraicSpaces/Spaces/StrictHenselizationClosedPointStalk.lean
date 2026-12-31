@@ -553,9 +553,10 @@ theorem etaleLocalRingMap_germ_strictHenselizationAffineRefinement
     (strictHenselizationAffineSection a) hcomm hpoint) b).symm
 
 variable {hY ybar} in
-/-- The comparison of Stacks 04KF on a germ at an affine refinement of the chosen chart: it is the
-pullback of the function along the leg of the limit cone, read in the étale local ring of the chart
-through `Γ(Spec R, 𝒪) = R`. -/
+/-- The isomorphism of the étale local ring with the strict henselization of the local ring of a
+chart, on a germ at an affine refinement of the chosen chart: it is the pullback of the function
+along the leg of the limit cone, read in the étale local ring of the chart through
+`Γ(Spec R, 𝒪) = R`. -/
 theorem etaleLocalRingEquivChart_germ_strictHenselizationAffineRefinement
     (a : EtaleNeighborhoodAffineIndex 𝔈 𝔙 𝔥 𝔳)
     (b : Γ((etaleNeighborhoodAffineDiagram 𝔈 𝔙 𝔥 𝔳).obj a, ⊤)) :

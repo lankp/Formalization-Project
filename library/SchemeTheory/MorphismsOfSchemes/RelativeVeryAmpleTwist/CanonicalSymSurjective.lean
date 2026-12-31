@@ -79,7 +79,7 @@ theorem relativeMapDomain_eq_top_of_affineSections
     (chartDomain_eq_top_of_affineSections ψ hψ hV).symm).symm
 
 /-- If `ψ : 𝒜 ⟶ ℬ` is surjective in all large degrees over affine opens, then the morphism
-`Proj_S(ℬ) ⟶ Proj_S(𝒜)` is a closed immersion ([Stacks, Tag 07ZK]). -/
+`Proj_S(ℬ) ⟶ Proj_S(𝒜)` is a closed immersion ([Stacks, Tag 07ZI]). -/
 theorem isClosedImmersion_relativeMapHom_of_affineSections
     (hψ : EventuallySurjectiveOnAffineSections ψ) :
     IsClosedImmersion (RelativeProjMap.relativeMapHom ψ) :=

@@ -22,9 +22,8 @@ Let `h : X ⟶ Y` be a morphism of ringed spaces. If `K` is a strictly perfect c
 ## Main results
 
 * `DCAG.Cohomology.DerivedInternalHomPullback.derivedPullbackSheafHomMap_naturality_target`: the
-  morphism is natural in `M`. *
-  `Cohomology.DerivedInternalHomPullback.isIso_derivedPullbackSheafHomMap_of_isStrictlyPerfect`:
-  the statement.
+  morphism is natural in `M`.
+* `isIso_derivedPullbackSheafHomMap_of_isStrictlyPerfect`: the statement.
 
 ## References
 
@@ -126,8 +125,8 @@ theorem derivedPullbackSheafHomMap_naturality_target (h : X ⟶ Y)
     (curriedTargetNatural_ringedSpace Y) (tensorHomEquivNaturalLeft_ringedSpace X)
     (curriedTargetNatural_ringedSpace X) K k
 
-/-- The canonical map of Tag 08I3 at `(K, M)` is invertible as soon as it is at `(K, M')` for
-some `M'` isomorphic to `M`. -/
+/-- If `Lh^* RSheafHom(K, M) ⟶ RSheafHom(Lh^* K, Lh^* M)` is invertible, so is this map for an `M'`
+isomorphic to `M`. -/
 theorem isIso_derivedPullbackSheafHomMap_of_iso_target (h : X ⟶ Y)
     (K : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y))
     {M M' : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)}

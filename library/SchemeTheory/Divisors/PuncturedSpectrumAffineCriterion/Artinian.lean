@@ -18,12 +18,13 @@ Let `R` be a Noetherian local ring with maximal ideal `𝔪`.  A finitely genera
 of whose elements is killed by a power of every element of `𝔪` is supported at the closed point,
 hence has finite length; this is `DCAG.Divisors.isArtinian_of_forall_exists_pow_smul_eq_zero`.
 
-The second lemma is the engine of the finiteness statement behind Stacks Tag 0BCR.  Let `M` be an
-`R`-module over any commutative ring and `f : R` an element such that every element of `M` is
-killed by a power of `f`.  If the `f`-torsion `M[f]` is Artinian, then `M = M[fⁿ] + fM` for a
-single exponent `n`, namely one at which the descending chain `fⁿM ∩ M[f]` of submodules of the
-Artinian module `M[f]` is stationary: if `fⁿq ∈ fⁿ⁺¹M`, say `fⁿq = fⁿ⁺¹w`, then `q - fw` is
-killed by `fⁿ`, which lets one descend from `M[fⁿ⁺¹]` to `M[fⁿ]` modulo `fM`.
+The second lemma serves for the theorem that a Noetherian local ring with affine punctured spectrum
+has dimension at most one ([Stacks, Tag 0BCR]). Let `M` be an `R`-module over any commutative ring
+and `f : R` an element such that every element of `M` is killed by a power of `f`. If the
+`f`-torsion `M[f]` is Artinian, then `M = M[fⁿ] + fM` for a single exponent `n`, namely one at which
+the descending chain `fⁿM ∩ M[f]` of submodules of the Artinian module `M[f]` is stationary: if
+`fⁿq ∈ fⁿ⁺¹M`, say `fⁿq = fⁿ⁺¹w`, then `q - fw` is killed by `fⁿ`, which lets one descend from
+`M[fⁿ⁺¹]` to `M[fⁿ]` modulo `fM`.
 
 ## Main results
 

@@ -60,8 +60,9 @@ def pullbackStalkClass (M : Y.Modules) :
       ((singleFunctorCompHomologyFunctorIso (ModuleCat.{u} (Y.presheaf.stalk (p v))) 0).inv.app
         ((modulesStalkFunctor Y (p v)).obj M)).hom
 
-/-- The product `Hⁿ(E_v) × M_{p(v)} → Hⁿ((E ⊗ᴸ Lp^*M)_v)`, `(e, m) ↦ e · (m ⊗ 1)`, for the product
-of [Stacks, Tag 068G] on the stalk. -/
+/-- The product `Hⁿ(E_v) × M_{p(v)} → Hⁿ((E ⊗ᴸ Lp^*M)_v)`, `(e, m) ↦ e · (m ⊗ 1)`, where `·` is the
+product of cohomology classes `RingTheory.TorProducts.cohomologyTensorProduct` over the stalk of
+`𝒪_W`. -/
 def stalkProduct (E : DerivedCategory W.Modules) (M : Y.Modules) (n : ℤ)
     (e : (homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) n).obj
       ((derivedStalkFunctor v).obj E)) (m : (modulesStalkFunctor Y (p v)).obj M) :

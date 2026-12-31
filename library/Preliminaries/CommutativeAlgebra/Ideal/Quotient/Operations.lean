@@ -11,9 +11,9 @@ import Preliminaries.Tags.StacksAttribute
 
 /-! # Operations on quotients by ideals -/
 
--- 00DT (1) second half: `R/(I₁ ⋯ I_r) ≅ R/I₁ × … × R/I_r`. Mathlib states it for any
--- `Finite` index type and in the `⨅` spelling; `Ideal.prod_eq_iInf_of_pairwise_isCoprime`
--- (attributed in `StacksCore/RingTheory/Ideal/Operations.lean`) converts that to the tag's `∏`.
+-- `R/(I₁ ⋯ I_r) ≅ R/I₁ × … × R/I_r` for pairwise comaximal ideals. Mathlib states it for any
+-- `Finite` index type and for the intersection `⨅`, which is the product by
+-- `Ideal.prod_eq_iInf_of_pairwise_isCoprime`.
 add_to_stacks 00DT "(1)" Ideal.quotientInfRingEquivPiQuotient
 
 @[expose] public section

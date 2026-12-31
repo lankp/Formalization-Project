@@ -20,23 +20,22 @@ projection to `Y`, taking a pair to its morphism to `Y`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.FinitePartPresheaf`: the data of a presheaf of types together with
-  an identification of its sections with the pairs of Stacks 04PC, a projection to `Y`, and
-  the base-change description of its restriction maps.
+* `AlgebraicGeometry.Space.FinitePartPresheaf`: the data of a presheaf of types together with an
+  identification of its sections with these pairs, a projection to `Y`, and the base-change
+  description of its restriction maps.
 * `AlgebraicGeometry.Space.finiteOpenSubspacePresheaf`: the finite part of `f`.
 
 ## Implementation notes
 
-Algebraic spaces over `S` are presheaves of types in the universe `u` of the site, while a
-pair of Stacks 04PC presents its open subspace as a subfunctor, which lives one universe
-higher. `AlgebraicGeometry.Space.small_finiteOpenSubspace` says the pairs over a fixed scheme
-are nevertheless essentially small, so the finite part can be, and is, a presheaf of types in
-`u`; the identification of its sections with the pairs is therefore part of the data rather
-than a definitional unfolding, and `FinitePartPresheaf` records it.
+Algebraic spaces over `S` are presheaves of types in the universe `u` of the site, while a pair
+`AlgebraicGeometry.Space.FiniteOpenSubspace` presents its open subspace as a subfunctor, which lives
+one universe higher. `AlgebraicGeometry.Space.small_finiteOpenSubspace` says the pairs over a fixed
+scheme are nevertheless essentially small, so the finite part can be, and is, a presheaf of types in
+`u`; the identification of its sections with the pairs is therefore part of the data rather than a
+definitional unfolding, and `FinitePartPresheaf` records it.
 
 For the same reason the projection to `Y` is recorded as a morphism of presheaves together
-with its component formula, rather than being read off the sections. The formula determines it,
-which is `existsUnique_projection`, so this packaging adds no choice.
+with its component formula, rather than being read off the sections. The formula determines it.
 
 Separatedness of `f` is not needed anywhere here: it enters only when one asks the finite part
 to be an algebraic space.
@@ -56,9 +55,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- A presheaf of types whose sections over each scheme of the site are identified with the
-pairs of Stacks 04PC, whose restriction maps are base change of those pairs, and which carries
-the projection to `Y`. -/
+/-- A presheaf of types whose sections over each scheme of the site are identified with the pairs
+`AlgebraicGeometry.Space.FiniteOpenSubspace`, whose restriction maps are base change of those pairs,
+and which carries the projection to `Y`. -/
 structure FinitePartPresheaf (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) where
   /-- The small-valued contravariant functor of finite open subspaces. -/

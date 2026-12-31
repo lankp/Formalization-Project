@@ -137,9 +137,9 @@ private theorem isLocalHom_algHom_iff {R : Type u} {Rh : Type v} {Sh : Type w} [
   rw [Ideal.comap_coe]; exact isLocalHom_iff_maximalIdeal_eq_comap f
 
 open IsLocalRing in
-/-- The residue datum that Tag 08HR takes as input, in the case where `R → Rh` is surjective on
-residue fields: the inverse of the resulting isomorphism `κ(𝔪 R) → κ(𝔪 Rh)`, followed by the
-canonical map `κ(𝔪 R) → κ(Sh)`. -/
+/-- If `R → Rh` is surjective on residue fields, this is the inverse of the resulting isomorphism
+`κ(𝔪 R) → κ(𝔪 Rh)`, followed by the canonical map `κ(𝔪 R) → κ(Sh)`. The homomorphism `Rh → Sh` is
+the one that induces it on residue fields. -/
 private noncomputable def residueDatum
     {R : Type u} {Rh : Type v} {Sh : Type w} [CommRing R] [CommRing Rh] [CommRing Sh]
     [IsLocalRing R] [IsLocalRing Rh] [IsLocalRing Sh] [Algebra R Rh] [Algebra R Sh]
@@ -172,7 +172,8 @@ private theorem residueDatum_spec
       (algebraMap R Rh) hres))).symm_apply_apply x
 
 open IsLocalRing in
-/-- Tag 08HR's lift at the forced residue datum. -/
+/-- The homomorphism `Rh → Sh` of `R`-algebras that induces `residueDatum` on residue fields, by
+`DCAG.Henselian.EtaleLifting.algHom`. -/
 private noncomputable def map
     {R : Type u} {Rh : Type v} {Sh : Type w} [CommRing R] [CommRing Rh] [CommRing Sh]
     [IsLocalRing R] [IsLocalRing Rh] [HenselianLocalRing Sh] [Algebra R Rh] [Algebra R Sh]
@@ -187,7 +188,7 @@ private noncomputable def map
     (residueDatum_spec hres)
 
 open IsLocalRing in
-/-- `map` is a local ring map: 08HR's condition `𝔪 Rh = f⁻¹(𝔪 Sh)` *is* locality. See also
+/-- `map` is a local ring map, since `𝔪 Rh` is the inverse image of `𝔪 Sh`. See also
 [SGA, 4 VIII 4.1]. -/
 private theorem isLocalHom_map
     {R : Type u} {Rh : Type v} {Sh : Type w} [CommRing R] [CommRing Rh] [CommRing Sh]

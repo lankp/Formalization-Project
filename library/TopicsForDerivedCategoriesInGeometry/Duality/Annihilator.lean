@@ -12,22 +12,23 @@ public import TopicsForDerivedCategoriesInGeometry.Duality.OpenKernel
 public import TopicsForDerivedCategoriesInGeometry.Reflexivity.Basic
 
 /-!
-# Stacks 0A9C for algebraic spaces: killing a map into an object supported off an open
+# Killing a map into an object supported off an open subspace
 
-A step of GL26 §2.4 (`sec:duality`) over algebraic spaces, towards the open locality of `p^×`
-([Nee23, Lemma 5.20]; Stacks 0A9P).  **Stacks 0A9C**, case (2): let `X` be a quasi-compact and
+A step of GL26 §2.4 (`sec:duality`) over algebraic spaces, towards the compatibility of `p^×` with
+the restriction to open subspaces ([Nee23, Lemma 5.20]).  Let `X` be a quasi-compact and
 quasi-separated algebraic space, `v : V ⟶ X` a quasi-compact open immersion, and `α : P ⟶ E` a
 morphism of `D(𝒪_X)` with `P` pseudo-coherent and `E ∈ D^+_qc(X)` vanishing on `V`.  Then there are
 a perfect `I` and `s : I ⟶ 𝒪_X`, invertible on `V`, with `I ⊗^L P ⟶ 𝒪_X ⊗^L P ≅ P ⟶ E` zero
-(`exists_annihilator`).
+(`exists_annihilator`, [Stacks, Tag 0A9C], case (2)).
 
-The proof uses AxiomMath's `isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale` and Stacks 08J8,
-09M8, 0A8A.
+The map `α` corresponds to `𝒪_X ⟶ R𝓗om(P, E)`, whose target has quasi-coherent cohomology and
+vanishes on `V` (AxiomMath's `isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`); so a compact,
+that is perfect, `I ⟶ 𝒪_X` invertible on `V` kills it.
 
 ## Main results
 
 * `isZero_pull_sheafHomObj_of_isEtale`: `Lv^*𝐑𝓗om(P, E) = 0` if `v` is étale and `Lv^*E = 0`.
-* `exists_annihilator`: Stacks 0A9C (case (2)).
+* `exists_annihilator`: the statement above.
 
 ## References
 

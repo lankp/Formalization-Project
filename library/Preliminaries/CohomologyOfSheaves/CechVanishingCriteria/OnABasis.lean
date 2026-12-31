@@ -16,9 +16,9 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Vanishing of cohomology from Čech vanishing on a basis
 
-[Stacks, Tag 01EW]: if a cofinal collection of covers by members of a basis `B`, with finite
-intersections in `B`, has vanishing positive Čech cohomology, then the higher cohomology vanishes on
-every member of `B`.  The coefficients are an abelian category with enough injectives and an exact
+If a cofinal collection of covers by members of a basis `B`, with finite intersections in `B`, has
+vanishing positive Čech cohomology, then the higher cohomology vanishes on every member of `B`
+([Stacks, Tag 01EW]).  The coefficients are an abelian category with enough injectives and an exact
 functor `T` to the abelian sheaves on `X` which takes injective objects to Čech acyclic sheaves.
 
 The proof is by induction on the degree: the vanishing in degrees `≤ n` gives the vanishing of the
@@ -41,7 +41,7 @@ first Čech cohomology of the `n`-cocycles of an injective resolution, and this 
 * `exists_sec_eq_d_of_isZero`: where `Hᵐ⁺¹(V, F)` vanishes, a section of `Iᵐ⁺¹` over `V` killed by
   the differential is a differential.
 * `cechSurjKer_succ`, `cechSurjKer_of_le`: Čech vanishing for the cocycles, by induction.
-* `isZero_Hobj_of_cech_isZero_on_basis`: Tag 01EW for these coefficients;
+* `isZero_Hobj_of_cech_isZero_on_basis`: the criterion for these coefficients;
   `isZero_hgroup_of_cech_isZero_on_basis`: for sheaves of modules.
 
 ## References
@@ -274,7 +274,8 @@ def topSheaf (A : SheafOfModules.{max u w} R) :
     TopCat.Sheaf AddCommGrpCat.{max u w} (TopCat.of X) :=
   (SheafOfModules.toSheaf R).obj A
 
-/-- **An injective sheaf of modules is flasque**, by Stacks 01EA. -/
+/-- **An injective sheaf of modules is flasque**: its restriction maps are surjective, by
+`DCAG.Cohomology.InjectiveRestriction.injective_restriction_surjective` ([Stacks, Tag 01EA]). -/
 @[ega "0 12.2.1" "partial", sga "4 V 4.6" "special case"]
 instance isFlasque_topSheaf (A : SheafOfModules.{max u w} R) [Injective A] :
     (topSheaf R A).IsFlasque where
@@ -295,7 +296,7 @@ theorem cechSurj_of_injective {κ : Type u} (Y : κ → Opens X) (A : SheafOfMod
     (topSheaf R A) (⨆ i, (uliftFamily Y : ULift.{w} κ → Opens X) i)
     (uliftFamily Y : ULift.{w} κ → Opens X) rfl (q + 1) (Nat.succ_pos q)
 
-/-- **Sheaves of modules are admissible coefficients for Tag 01EW**: the sheaf of abelian groups
+/-- **Injective sheaves of modules are Čech-acyclic**: the sheaf of abelian groups
 underlying an injective sheaf of modules is Čech-acyclic in positive degrees. -/
 theorem cechAcyclicInjectives_toSheaf :
     CechAcyclicInjectives (SheafOfModules.toSheaf.{max u w} R) := fun A hA _ Y q ↦
@@ -521,7 +522,7 @@ theorem cechSurjKer_of_le (hacyc : CechAcyclicInjectives T) {F : 𝒜}
 
 end Staircase
 
-/-! ### Stacks Tag 01EW -/
+/-! ### The criterion for general coefficients -/
 
 section Main
 
@@ -532,8 +533,10 @@ variable {X : Type u} [TopologicalSpace X] {𝒜 : Type u₂} [Category.{v₂} �
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{max u w}]
   [EnoughInjectives 𝒜]
 
-/-- **Tag 01EW up to a given degree.** Under the hypotheses of Tag 01EW, the cohomology
-`Hʲ(V, F)` vanishes over every member `V` of the basis, for every `j` with `0 < j ≤ n`. -/
+/-- **Vanishing of cohomology from Čech vanishing on a basis, up to a given degree.** Let the covers
+in `Cov` consist of members of `B`, with finite intersections in `B`, and refine every cover of a
+member of `B`. If the positive Čech cohomology of `F` vanishes for them, then `Hʲ(V, F)` vanishes
+over every member `V` of `B`, for every `j` with `0 < j ≤ n`. -/
 theorem isZero_Hobj_of_le (hacyc : CechAcyclicInjectives T) (F : 𝒜) (B : Set (Opens X))
     (Cov : Set (OpenCover X))
     (hCovBasis : ∀ U ∈ Cov, U.carrier ∈ B ∧ (∀ i, U.obj i ∈ B) ∧
@@ -570,11 +573,12 @@ theorem isZero_Hobj_of_le (hacyc : CechAcyclicInjectives T) (F : 𝒜) (B : Set 
         (I.cocomplex.iCycles_d n (n + 1)) (I.cocomplex.cyclesIsKernel n (n + 1) (by simp))
         B Cov hCovCofinal hcyc V hV
 
-/-- **Stacks Tag 01EW, for an arbitrary category of coefficients.** Let `B` be a basis of open
-subsets of `X` and let `Cov` be a collection of open covers by members of `B` whose finite
-intersections also lie in `B`.  If every open cover of a member of `B` is refined by a member of
-`Cov` covering it, and the positive-degree Čech cohomology of `F` vanishes for every cover in
-`Cov`, then the higher cohomology of `F` vanishes over every member of `B`.
+/-- **Vanishing of cohomology from Čech vanishing on a basis, for an arbitrary category of
+coefficients.** Let `B` be a basis of open subsets of `X` and let `Cov` be a collection of open
+covers by members of `B` whose finite intersections also lie in `B`. If every open cover of a member
+of `B` is refined by a member of `Cov` covering it, and the positive-degree Čech cohomology of `F`
+vanishes for every cover in `Cov`, then the higher cohomology of `F` vanishes over every member of
+`B`.
 
 The hypothesis that `B` is a basis is not used. -/
 theorem isZero_Hobj_of_cech_isZero_on_basis (hacyc : CechAcyclicInjectives T) (F : 𝒜)
@@ -592,7 +596,7 @@ theorem isZero_Hobj_of_cech_isZero_on_basis (hacyc : CechAcyclicInjectives T) (F
 
 end Main
 
-/-! ### Stacks Tag 01EW for sheaves of modules -/
+/-! ### The criterion for sheaves of modules -/
 
 section Modules
 
@@ -602,11 +606,11 @@ variable {X : Type u} [TopologicalSpace X]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{max u w}]
   [EnoughInjectives (SheafOfModules.{max u w} R)]
 
-/-- **Stacks Tag 01EW.** Let `B` be a basis of open subsets of a ringed space and let `Cov` be a
-collection of open covers by members of `B` whose finite intersections also lie in `B`.  If every
-open cover of a member of `B` is refined by a member of `Cov` covering it, and the positive-degree
-Čech cohomology of `F` vanishes for every cover in `Cov`, then the higher cohomology of `F`
-vanishes over every member of `B`.
+/-- **Vanishing of cohomology from Čech vanishing on a basis** ([Stacks, Tag 01EW]). Let `B` be a
+basis of open subsets of a ringed space and let `Cov` be a collection of open covers by members of
+`B` whose finite intersections also lie in `B`.  If every open cover of a member of `B` is refined
+by a member of `Cov` covering it, and the positive-degree Čech cohomology of `F` vanishes for every
+cover in `Cov`, then the higher cohomology of `F` vanishes over every member of `B`.
 
 The hypothesis that `B` is a basis is not used. -/
 @[stacks 01EW]

@@ -131,8 +131,7 @@ variable {X' X S' S : RingedSpace.{u, u}}
 /-- The iterated derived pullback `Lg^* ⋙ Lf'^*`, down the left and along the bottom of the
 square, identified with the derived pullback along the common composite `g' ≫ f = f' ≫ g`.
 
-This is the composition formula of Tag 0D5S at `(f', g)`, transported along the commutativity of
-the square. -/
+Derived pullback commutes with composition ([Stacks, Tag 0D5S]). -/
 def derivedPullbackCompIsoLeft :
     DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback g ⋙
       DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f' ≅
@@ -151,10 +150,9 @@ def derivedPullbackSquare :
   DCAG.CategoryTheory.BaseChange.pullbackComparison (derivedPullbackCompIsoLeft g' f' f g sq)
     (derivedPullbackCompIsoCanonical g' f)
 
-/-- The canonical derived base change morphism of functors
-`Rf_* ⋙ Lg^* ⟶ Lg'^* ⋙ Rf'_*` attached to a commutative square of ringed spaces: the mate,
-under the derived adjunctions of Tag 079W, of the comparison of the two iterated derived
-pullbacks. -/
+/-- The canonical derived base change morphism of functors `Rf_* ⋙ Lg^* ⟶ Lg'^* ⋙ Rf'_*` attached to
+a commutative square of ringed spaces: the mate, under the adjunctions of derived pullback and
+derived pushforward, of the comparison of the two iterated derived pullbacks. -/
 def derivedBaseChangeSquare :
     TwoSquare (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f)
       (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback g')
@@ -272,21 +270,10 @@ theorem derivedPullbackCompIsoLeft_hom_app_eqToHom
         (derivedPullback_diagonal_eq g' f' f g sq) N e))
 
 /-- **The adjoint characterization of the derived base change map, with the transport along the
-commutativity of the square split off.**  `derivedBaseChangeMap_adjoint` with
-`derivedPullbackCompIsoLeft` replaced, through `derivedPullbackCompIsoLeft_hom_app_eqToHom`, by
-the composition isomorphism of Tag 0D5S followed by a transport of *objects*.
-
-*Why a consumer needs this and cannot do the replacement itself.*  The kernel cannot convert the
-`derivedPullbackCompIsoLeft` factor of `derivedBaseChangeMap_adjoint`'s right-hand side — as this
-module elaborated it — into a copy of the same text elaborated in another module.  A
-declaration whose statement is that composite equated to *itself*, at abstract ringed spaces and
-an abstract complex, exceeds 200000 heartbeats when its proof is
-`(derivedBaseChangeMap_adjoint …).symm.trans (derivedBaseChangeMap_adjoint …)`, and still does
-when the equation is taken from `Mate.derivedBaseChangeMap_adjoint` instantiated at the use site;
-the same statement proved by `rfl` costs nothing, and the composite's other two factors convert in
-seconds.  Replacing the factor here, in the module that owns the definition, is free, and what
-comes out does convert: the same self-equation stated with this composite and proved from this
-lemma is checked in seconds. -/
+commutativity of the square split off.**  This is `derivedBaseChangeMap_adjoint` with the comparison
+`derivedPullbackCompIsoLeft` written as the isomorphism `derivedPullbackCompIsoCanonical` of
+`Lg^* ⋙ Lf'^*` with `L(f' ≫ g)^*`, followed by the equality of `L(f' ≫ g)^*` and `L(g' ≫ f)^*` on
+objects. -/
 theorem derivedBaseChangeMap_adjoint_split
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))
     (e : (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback (f' ≫ g)).obj
@@ -318,11 +305,8 @@ theorem derivedBaseChangeMap_adjoint_split
         ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f).obj K) e))
 
 /-- **The derived base change map as an adjoint transpose, with the transport along the
-commutativity of the square split off.**  `derivedBaseChangeMap_eq` in the form a consumer can
-use: the right-hand side mentions only
-`DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical` and a
-`CategoryTheory.eqToHom`, and so can be matched against terms written elsewhere.  See
-`derivedBaseChangeMap_adjoint_split` for why `derivedBaseChangeMap_eq` itself cannot. -/
+commutativity of the square split off.**  This is `derivedBaseChangeMap_eq` with the comparison of
+the derived pullbacks written as in `derivedBaseChangeMap_adjoint_split`. -/
 theorem derivedBaseChangeMap_eq_split
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))
     (e : (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback (f' ≫ g)).obj

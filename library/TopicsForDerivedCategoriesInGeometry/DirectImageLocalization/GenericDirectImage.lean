@@ -30,10 +30,11 @@ import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.Proper
 # Direct images of modules which come from the fibre over a generic point
 
 Let `f : Y ⟶ X` be a proper morphism of Noetherian algebraic spaces and `i : W ⟶ X` an integral
-closed subspace.  By [Lan26m, Lemma 3.10] a coherent module on the fibre of `f` over the generic
+closed subspace.  A coherent module on the fibre of `f` over the generic
 point of `W` gives a coherent module on `Y` whose derived direct image has the cohomology sheaves
-`i_*(𝒪_W^n)`, up to modules supported in smaller closed subsets.  In `D(X)` such a difference is a
-morphism with cone in a triangulated subcategory.
+`i_*(𝒪_W^n)`, up to modules supported in smaller closed subsets
+(`exists_isCoherent_forall_homology_push_iso`, [Lan26m, Lemma 3.10]).  In `D(X)` such a difference
+is a morphism with cone in a triangulated subcategory.
 
 ## Main definitions
 

@@ -105,7 +105,8 @@ theorem mem_subcategoryAcyclic_bifunctorPhi_iff
     ((DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhiFactors F G).app K)
 
 /-- The image under `Φ_G` of a distinguished triangle of `K(B)` is a distinguished triangle of
-`K(D)`, by Stacks Tag 0G6E. -/
+`K(D)`: tensoring with a fixed complex is a triangulated functor of homotopy categories
+([Stacks, Tag 0G6E]). -/
 theorem bifunctorPhi_mapTriangle_distinguished (G : CochainComplex A ℤ)
     (T : Triangle (HomotopyCategory B (ComplexShape.up ℤ)))
     (hT : T ∈ distTriang (HomotopyCategory B (ComplexShape.up ℤ))) :

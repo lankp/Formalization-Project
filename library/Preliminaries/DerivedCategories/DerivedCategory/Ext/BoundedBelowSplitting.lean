@@ -13,23 +13,12 @@ public import Preliminaries.DerivedCategories.Duality.CompactGeneration.Homology
 public import Preliminaries.DerivedCategories.Elementary
 
 /-!
-# A bounded below complex over a category with no `Ext²` is the sum of its cohomologies
+# The cohomology of an object placed in a single degree
 
-Let `𝒜` be a Grothendieck abelian category with `Ext²_𝒜(B, A) = 0` for all objects `A`, `B`
-(for instance modules over a Dedekind domain, such as `ℤ`). Then every object `M` of `D(𝒜)`
-whose cohomology vanishes below `b` is isomorphic to a countable direct sum
-`⨁_{n ≥ 0} A_n[-(b + n)]` of objects of `𝒜` placed in single degrees.
+## Main results
 
-This extends the bounded case,
-`DerivedCategory.nonempty_iso_biproduct_singleFunctor_obj_homology_of_forall_ext_two_eq_zero`
-([Stacks, Tag 0EWX]), to bounded below objects. For each `i ≥ b` the bounded case, applied to the
-truncation `τ_{≤ i}M`, produces a morphism `H^i(τ_{≤ i}M)[-i] ⟶ τ_{≤ i}M ⟶ M` which is an
-isomorphism on `H^i`; the sum of these morphisms is an isomorphism on every `H^d`, cohomology
-commuting with direct sums in `D(𝒜)`, hence an isomorphism.
-
-## References
-
-* [Stacks Project, Tag 0EWX](https://stacks.math.columbia.edu/tag/0EWX)
+* `isZero_homologyFunctor_obj_singleFunctor_obj`: an object placed in degree `j` has no cohomology
+  in the degrees `i ≠ j`.
 -/
 
 @[expose] public section
@@ -52,7 +41,7 @@ private theorem isZero_homologyFunctor_obj_singleFunctor_obj_aux (A : C) {i j : 
 variable [HasExt.{w''} C]
 
 omit [HasExt C] in
-/-- In a degree in which an object placed in degree `j ≠ i` has no cohomology. -/
+/-- An object placed in degree `j ≠ i` has no cohomology in degree `i`. -/
 theorem isZero_homologyFunctor_obj_singleFunctor_obj (A : C) {i j : ℤ} (hij : j ≠ i) :
     IsZero ((homologyFunctor C i).obj ((singleFunctor C j).obj A)) :=
   isZero_homologyFunctor_obj_singleFunctor_obj_aux A hij

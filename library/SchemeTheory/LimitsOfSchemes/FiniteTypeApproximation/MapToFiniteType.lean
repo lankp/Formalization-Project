@@ -11,11 +11,9 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Mathlib.AlgebraicGeometry.Noetherian
 
 /-!
-# Morphisms from a limit into a scheme of finite type over the integers
+# The terminal scheme is locally Noetherian
 
-Let `T = lim T_i` be a limit of schemes of finite type over the integers over a directed set, with
-affine transition morphisms, and let `Y` be of finite type over the integers. Every morphism `T ⟶ Y`
-factors through a stage, and two such factorizations agree at a later stage.
+The terminal scheme, isomorphic to the spectrum of the integers, is locally Noetherian.
 -/
 
 @[expose] public section

@@ -13,13 +13,13 @@ public import SchemeTheory.MoreOnMorphisms.PuncturedSpectrum.Defs
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The punctured spectrum of a Noetherian local ring of dimension at most one is affine
+# The punctured spectrum of a Noetherian local ring of dimension one
 
-Let `A` be a Noetherian local ring of Krull dimension at most one. Then the punctured spectrum
-of `A`, the open complement of the closed point of `Spec A`, is an affine open subscheme. When
-`A` has dimension zero the punctured spectrum is empty, and otherwise prime avoidance produces an
-element of the maximal ideal lying in no minimal prime, whose basic open set is exactly the
-punctured spectrum.
+Let `A` be a Noetherian local ring of Krull dimension at most one, but not zero. Then the punctured
+spectrum of `A`, the open complement of the closed point of `Spec A`, is a basic open subset: prime
+avoidance produces an element of the maximal ideal lying in no minimal prime, whose basic open set
+is exactly the punctured spectrum. So the punctured spectrum is affine; the criterion is
+`DCAG.Divisors.isAffineOpen_puncturedSpectrum_iff_krullDimLE_one`.
 
 ## Implementation notes
 

@@ -332,8 +332,8 @@ conormal module of the thickening.
 The module structures are exactly the ones that
 `DCAG.Smooth.existsUnique_linearMap_comp_pullbackD_of_module` consumes, so for `V` and `W`
 affine and `T` affine this derivation corresponds to a unique `Γ(T, ⊤)`-linear map
-`Γ(a^*Ω_{X/S}, ⊤) ⟶ 𝒞_{T/T'}` — the chart-independent description of the difference that step (II)
-of [Stacks Project, Tag 02H6] needs. -/
+`Γ(a^*Ω_{X/S}, ⊤) ⟶ 𝒞_{T/T'}`, a description of the difference that does not depend on the chart
+([Stacks Project, Tag 02H6]). -/
 noncomputable def liftDiffDerivation (hcomm : a ≫ f = i ≫ h) (hb₁f : b₁ ≫ f = h)
     (hb₂f : b₂ ≫ f = h) (hb₁a : i ≫ b₁ = a) (hb₂a : i ≫ b₂ = a)
     (hb₁ : (⊤ : T'.Opens) ≤ b₁ ⁻¹ᵁ W) (hb₂ : (⊤ : T'.Opens) ≤ b₂ ⁻¹ᵁ W) :

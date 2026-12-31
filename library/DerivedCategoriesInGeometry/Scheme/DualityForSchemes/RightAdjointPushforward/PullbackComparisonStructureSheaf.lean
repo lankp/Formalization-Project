@@ -15,7 +15,7 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointP
 
 Let `f : X ⟶ Y` be a morphism of schemes and `a` a right adjoint of
 `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`.  The map `Lf^*K ⊗ᴸ a(L) ⟶ a(K ⊗ᴸ L)` at `L = 𝒪_Y`, followed by
-the isomorphism `K ⊗ᴸ 𝒪_Y ≅ K`, is the map `Lf^*K ⊗ᴸ a(𝒪_Y) ⟶ a(K)` of [Stacks, Tag 0A9S].
+the isomorphism `K ⊗ᴸ 𝒪_Y ≅ K`, is the map `Lf^*K ⊗ᴸ a(𝒪_Y) ⟶ a(K)` ([Stacks, Tag 0A9S]).
 
 ## Main definitions
 
@@ -61,7 +61,7 @@ variable [∀ (E : quasiCoherentDerivedCategory X) (K : quasiCoherentDerivedCate
   (adj : quasiCoherentDerivedPushforward f hpush ⊣ a)
   (ρ : (quasiCoherentDerivedTensor Y).flip.obj (derivedStructureSheaf Y) ≅ 𝟭 _)
 
-/-- **The map `Lf^*K ⊗ᴸ a(𝒪_Y) ⟶ a(K)`** of [Stacks, Tag 0A9S], for a right adjoint `a` of `Rf_*`
+/-- **The map `Lf^*K ⊗ᴸ a(𝒪_Y) ⟶ a(K)`** ([Stacks, Tag 0A9S]), for a right adjoint `a` of `Rf_*`
 and an isomorphism `ρ` from `K ⊗ᴸ 𝒪_Y` to `K`, natural in `K`. -/
 @[stacks 0A9S]
 def compareWithPullback (K : quasiCoherentDerivedCategory Y) :

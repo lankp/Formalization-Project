@@ -11,9 +11,9 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.SubcomplexEnlargement.
 /-!
 # Kernels and images in all larger subcomplexes
 
-The kernels and cokernels on cohomology that disappear in the enlarged subcomplexes `M₂` and `N₂` of
-[Stacks Project, Tag 0GYI](https://stacks.math.columbia.edu/tag/0GYI) disappear in all larger
-compatible subcomplexes.
+By `DCAG.SubcomplexEnlargement.exists_enlargements_killing_kernel_and_covering_image`, subcomplexes
+can be enlarged to `M₂` and `N₂` such that given kernels and cokernels of a map on cohomology
+disappear. They then disappear in all larger compatible subcomplexes.
 
 ## Main results
 

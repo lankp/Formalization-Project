@@ -27,8 +27,7 @@ maps `D_QCoh(𝒪_X)` into `D_QCoh(𝒪_Y)` [Stacks, Tag 0FYR].
 ## Main definitions
 
 * `AlgebraicGeometry.quasiCoherentFourierMukai` — the restriction
-  `Φ_K : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`, which is the "Fourier-Mukai functor on `D_QCoh`" of
-  [Stacks, Tag 0FYQ].
+  `Φ_K : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`.
 
 ## Main results
 
@@ -78,9 +77,9 @@ theorem isQuasicoherent_homology_fourierMukai [QuasiCompact f] [QuasiSeparated f
   exact isQuasicoherent_derivedPushforward (Limits.pullback.snd f g)
     ⟨(fourierMukaiTensor f g K).obj ((fourierMukaiPullback f g).obj M), htens⟩ i
 
-/-- **The Fourier-Mukai functor on the quasi-coherent derived categories**, which is the
-restriction `Φ_K : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` named in [Stacks, Tag 0FYQ]. It exists under the
-hypotheses of [Stacks, Tag 0FYR]. -/
+/-- **The Fourier-Mukai functor on the quasi-coherent derived categories**: the restriction
+`Φ_K : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`, for `X ⟶ S` quasi-compact and quasi-separated and a kernel `K`
+with quasi-coherent cohomology sheaves ([Stacks, Tag 0FYQ]). -/
 def quasiCoherentFourierMukai [QuasiCompact f] [QuasiSeparated f]
     (K : DerivedCategory (Limits.pullback f g).Modules)
     (hK : ∀ j : ℤ, ((DerivedCategory.homologyFunctor (Limits.pullback f g).Modules j).obj

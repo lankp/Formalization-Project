@@ -13,8 +13,10 @@ import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
 /-!
 # The induction principle for schemes with an open immersion
 
-The induction principle of [Stacks, Tag 08DR] for a property of the schemes with an open immersion
-into $Y$.  In the induction step the two open sets cover the whole scheme.
+Let $Y$ be a quasi-compact and quasi-separated scheme. A property of the quasi-compact and
+quasi-separated schemes with an open immersion into $Y$ holds for $Y$ if it holds for the affine
+ones and for each one that is covered by two opens such that it holds for these and their
+intersection ([Stacks, Tag 08DR]).
 
 ## Main results
 

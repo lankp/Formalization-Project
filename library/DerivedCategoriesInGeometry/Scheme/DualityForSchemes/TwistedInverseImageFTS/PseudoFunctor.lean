@@ -142,7 +142,8 @@ section Coherence
 
 open DCAG.CategoryTheory.BaseChange
 
-/-- The cocycle identity of [Stacks, Tag 0D5S] on `D_QCoh`. -/
+/-- Associativity of the composition isomorphisms `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` on `D_QCoh`
+([Stacks, Tag 0D5S]). -/
 theorem quasiCoherentDerivedPullbackCompIso_assoc {X M₁ M₂ Y : Scheme.{u}} (f₁ : X ⟶ M₁)
     (f₂ : M₁ ⟶ M₂) (f₃ : M₂ ⟶ Y) (K : quasiCoherentDerivedCategory Y) :
     pb[f₁].map ((quasiCoherentDerivedPullbackCompIso f₂ f₃).hom.app K) ≫
@@ -159,7 +160,7 @@ variable {X M₁ M₂ Y : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X] [
   [QuasiSeparatedSpace Y] (f₁ : X ⟶ M₁) (f₂ : M₁ ⟶ M₂) (f₃ : M₂ ⟶ Y)
 
 /-- Associativity of the composition isomorphisms of derived direct image on `D_QCoh`, conjugate to
-[Stacks, Tag 0D5S]. -/
+that of derived pullback. -/
 theorem quasiCoherentDerivedPushforwardCompIso_assoc (K : quasiCoherentDerivedCategory X) :
     (quasiCoherentDerivedPushforward f₃
         (isQuasicoherent_homology_derivedPushforward_of_qcqs f₃)).map
@@ -511,8 +512,8 @@ variable {X' X Y' Y : Scheme.{u}} [CompactSpace X'] [QuasiSeparatedSpace X'] [Co
   [IsOpenImmersion s] (sq : IsPullback t f' f s)
 
 /-- The base change map `a_f ⋙ Lt^* ⟶ Ls^* ⋙ a_{f'}` of the twisted inverse images for a cartesian
-square with `s : Y' ⟶ Y` an open immersion, built with derived pullback: the map of
-[Stacks, Tag 0A9L] read through `Lt^*` and `Ls^*`
+square with `s : Y' ⟶ Y` an open immersion, built with derived pullback: the restriction map
+([Stacks, Tag 0A9L]) read through `Lt^*` and `Ls^*`
 (`DCAG.Duality.rightAdjointBaseChange_app_eq_twistedInverseImageRestrictionMap`). -/
 def openBaseChange :
     twistedInverseImage f (isQuasicoherent_homology_derivedPushforward_of_qcqs f) ⋙
@@ -882,7 +883,7 @@ private theorem symm_trans_trans_cancel {C : Type*} [Category C] {P Q R R' : C} 
 
 /-- The isomorphism between the upper shriek functors of two compactifications is computed by any
 compactification dominating both: for morphisms `u₁ : W ⟶ X̄₁` and `u₂ : W ⟶ X̄₂` of
-compactifications with `u_i⁻¹(X) = X`, the isomorphism `f^!_{X̄₁} ≅ f^!_{X̄₂}` of [Stacks, Tag 0AA0]
+compactifications with `u_i⁻¹(X) = X`, the isomorphism `f^!_{X̄₁} ≅ f^!_{X̄₂}` ([Stacks, Tag 0AA0])
 is `α_{u₁}⁻¹ ≫ α_{u₂}`. -/
 theorem upperShriekPlusIso_eq_of_span (c₁ c₂ : CompactificationOf (Over.mk f.left))
     (u₁ : W.space ⟶ c₁.space) (u₂ : W.space ⟶ c₂.space) [IsProper u₁] [IsProper u₂]
@@ -1091,7 +1092,7 @@ end NaturalityCore
 /-- A compactification of `X` over a compactification of `Y`: for `f : X ⟶ Y`, `g : Y ⟶ Z` and a
 compactification `Y ⊆ Ȳ` of `g`, a scheme `R` proper over `Ȳ` that contains `X` as an open with
 `X ⟶ R ⟶ Ȳ = X ⟶ Y ⟶ Ȳ`, and an open `Q ⊆ R`, the inverse image of `Y`, that contains `X`. It serves
-to compare `(g ∘ f)^!` with `f^! ∘ g^!` in [Stacks, Tag 0ATX]. -/
+to compare `(g ∘ f)^!` with `f^! ∘ g^!` ([Stacks, Tag 0ATX]). -/
 structure NestedCompactification {S : Scheme.{u}} {X Y Z : FTS S} (f : X ⟶ Y) (g : Y ⟶ Z)
     (cg : CompactificationOf (Over.mk g.left)) where
   /-- The ambient scheme, proper over `Ȳ`. -/
@@ -1183,7 +1184,7 @@ abbrev pullbackIso : pb[N.u] ≅
 
 /-- The comparison `(g ∘ f)^! ⟶ f^! ∘ g^!` attached to a nested compactification: `L u^*` of
 `a_{R/Z} ≅ a_{R/Ȳ} ∘ a_{Ȳ/Z}`, the identification `Lu^* ≅ Lv^* ⋙ LuQ^*`, and `LuQ^*` of the base
-change map of [Stacks, Tag 0A9L] for the square `Q ⊆ R` over `Y ⊆ Ȳ`. -/
+change map `openBaseChange` for the square `Q ⊆ R` over `Y ⊆ Ȳ`. -/
 def compHom :
     tw[N.r ≫ cg.toBase] ⋙
         pb[N.u] ⟶

@@ -18,8 +18,7 @@ public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 
 Let `f : X ⟶ Spec k` be a proper scheme of dimension at most one over a field,
 `ω_X^• = f^×(𝒪_{Spec k})` the value at `𝒪_{Spec k}` of the right adjoint of `Rf_*`
-([Stacks, Tag 0A9E]) and `ω_X = H^{-1}(ω_X^•)`. Then `ω_X^•` is a dualizing complex and satisfies
-clauses (1)–(4) of [Stacks, Tag 0BS2].
+([Stacks, Tag 0A9E]). Then `ω_X^•` is a dualizing complex ([Stacks, Tag 0BS2]).
 
 ## Main results
 

@@ -22,18 +22,18 @@ public meta import Preliminaries.HomologicalAlgebra.HEqCongr
 # The projection formula for extension by zero along an étale morphism
 
 For an étale morphism `a : X' ⟶ X` of algebraic spaces, the projection map
-`AlgebraicGeometry.Space.etaleModuleLowerShriekProjectionMap` is built from the comparison of Stacks
-03EL for the morphism of small étale ringed topoi, transported to étale restriction `a^*M = M|_{X'}`
-along Stacks 03LW.
+`AlgebraicGeometry.Space.etaleModuleLowerShriekProjectionMap` is built from the compatibility of
+pullback with tensor products for the morphism of small étale ringed topoi, read on étale
+restrictions `a^*M = M|_{X'}` through
+`AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback`.
 
 ## Main results
 
 * `DerivedPullbackOfToposHom.pullbackTensorIsoOfIso_inv_val_app_toSheafify_pushforward`, in the
   namespace `DCAG.Cohomology`: the generic statement, for a morphism of ringed topoi whose pullback
-  is identified with a pushforward compatibly with the units of Tag 03CZ.
+  is identified with a pushforward compatibly with the units `m ↦ 1 ⊗ m` of extension of scalars.
 * `AlgebraicGeometry.Space.etaleModulePullback_restrFun_hom_existsUnique`: morphisms of restricted
-  modules over a slice of `X'` are morphisms over the slice of `X` at the composite chart (Stacks
-  04M0).
+  modules over a slice of `X'` are morphisms over the slice of `X` at the composite chart.
 * `AlgebraicGeometry.Space.isIso_etaleModuleLowerShriekProjectionMap`: the projection map
   `a_!(A ⊗ a^*M) ⟶ a_!A ⊗ M` is an isomorphism.
 -/
@@ -69,9 +69,9 @@ variable {X Y : RingedTopos.{u, c, u}}
 
 omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] in
 /-- If the inverse image along `f` is identified with the pushforward along a continuous functor
-`F`, compatibly with an isomorphism `ε : f⁻¹ ≅ F_*` on the units of Stacks 03CZ, then the inverse of
-the comparison of Stacks 03EL sends the class of `x ⊗ y` over `U` to the class of `x ⊗ y` over
-`F U`. -/
+`F`, compatibly with an isomorphism `ε : f⁻¹ ≅ F_*` on the units `m ↦ 1 ⊗ m` of extension of
+scalars, then the inverse of the comparison `f^*(M ⊗ N) ≅ f^*M ⊗ f^*N` sends the class of `x ⊗ y`
+over `U` to the class of `x ⊗ y` over `F U`. -/
 theorem pullbackTensorIsoOfIso_inv_val_app_toSheafify_pushforward
     (F : X.C ⥤ Y.C) [F.IsContinuous X.J Y.J]
     (ε : f.toRingedToposModulesHom.toToposHom.inverseImage ≅
@@ -168,9 +168,10 @@ private theorem modulePullbackIsoEtaleModulePullback_unit_app_val_app (a : X' �
       ((etaleModuleInverseImageIsoRestrictionTransport B S hS a ha).hom.app G).val.app U m :=
   modulePullbackIsoEtaleModulePullback_unit_app B S hS a ha G U m
 
-/-- Stacks 03LW, canonicity, at the unit of Tag 03CZ of the morphism of ringed topoi: the comparison
-of the pullback of modules with étale restriction sends the unit of a section `m` of the inverse
-image to the comparison of Stacks 03LQ applied to `m`. -/
+/-- The comparison of pullback with étale restriction on the unit `m ↦ 1 ⊗ m` of extension of
+scalars: the comparison of the pullback of modules with étale restriction sends the unit of a
+section `m` of the inverse image to the comparison of the inverse image with étale restriction,
+applied to `m`. -/
 theorem modulePullbackIsoEtaleModulePullback_hom_app_structureAdjunction_unit (a : X' ⟶ X)
     (ha : IsEtale B S hS a.hom)
     (G : SheafOfModules.{u}
@@ -193,8 +194,8 @@ theorem modulePullbackIsoEtaleModulePullback_hom_app_structureAdjunction_unit (a
           U m :=
   modulePullbackIsoEtaleModulePullback_unit_app_val_app a ha G U m
 
-/-- Stacks 04M0 on morphisms of restricted modules. For an étale `a : X' ⟶ X` and a chart `U` of
-`X'`, every morphism `(a^*M)|_U ⟶ (a^*K)|_U` of restricted modules is, section by section, a unique
+/-- Morphisms of restricted modules on a chart. For an étale `a : X' ⟶ X` and a chart `U` of `X'`,
+every morphism `(a^*M)|_U ⟶ (a^*K)|_U` of restricted modules is, section by section, a unique
 morphism `M|_{aU} ⟶ K|_{aU}` over the slice at the composite chart. -/
 theorem etaleModulePullback_restrFun_hom_existsUnique (a : X' ⟶ X) (ha : IsEtale B S hS a.hom)
     (U : (smallEtaleRingedSite B S hS X'.1 X'.2).C) (M K : Modules.{u, u} B S hS X.1 X.2)
@@ -245,8 +246,8 @@ theorem etaleModulePullback_restrFun_hom_existsUnique (a : X' ⟶ X) (ha : IsEta
       ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_))
     exact (hα' W.unop.hom x).symm
 
-/-- For `a : X' ⟶ X` étale, the comparison of Stacks 03EL, transported to `a^*M = M|_{X'}` along
-Stacks 03LW, is the identity on sheafified local pure tensors. -/
+/-- For `a : X' ⟶ X` étale, the comparison `a^*(M ⊗ N) ≅ a^*M ⊗ a^*N`, transported to étale
+restrictions `a^*M = M|_{X'}`, is the identity on sheafified local pure tensors. -/
 theorem pushforwardTensorCompat_etaleModulePullback (a : X' ⟶ X) (ha : IsEtale B S hS a.hom) :
     @RingedSite.PushforwardTensorCompat (smallEtaleRingedSite B S hS X'.1 X'.2)
       (smallEtaleRingedSite B S hS X.1 X.2) _ _ _ _ (smallEtalePostcomp B S hS a ha)
@@ -264,7 +265,7 @@ theorem pushforwardTensorCompat_etaleModulePullback (a : X' ⟶ X) (ha : IsEtale
     (modulePullbackIsoEtaleModulePullback_hom_app_structureAdjunction_unit a ha)
 
 /-- For `a : X' ⟶ X` étale, morphisms of restricted modules over a slice of `X'` come from unique
-morphisms over the slice of `X` at the composite chart (Stacks 04M0). -/
+morphisms over the slice of `X` at the composite chart. -/
 theorem pushforwardSliceUnique_etaleModulePullback (a : X' ⟶ X) (ha : IsEtale B S hS a.hom) :
     @RingedSite.PushforwardSliceUnique (smallEtaleRingedSite B S hS X'.1 X'.2)
       (smallEtaleRingedSite B S hS X.1 X.2) (smallEtalePostcomp B S hS a ha)
@@ -279,8 +280,8 @@ theorem pushforwardSliceUnique_etaleModulePullback (a : X' ⟶ X) (ha : IsEtale 
 
 /-- The projection formula for extension by zero along an étale morphism. For an étale `a : X' ⟶ X`
 of algebraic spaces, the projection map `a_!(A ⊗ a^*M) ⟶ a_!A ⊗ M` is an isomorphism: its transpose
-is the map `a^*H(M, K) ⟶ H(a^*M, a^*K)` of Stacks 08JF, which is invertible on sections over every
-chart. -/
+is the map `a^*H(M, K) ⟶ H(a^*M, a^*K)` for the internal Hom `H`, which is invertible on sections
+over every chart. -/
 theorem isIso_etaleModuleLowerShriekProjectionMap (a : X' ⟶ X) (ha : IsEtale B S hS a.hom)
     (A : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X'))
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :

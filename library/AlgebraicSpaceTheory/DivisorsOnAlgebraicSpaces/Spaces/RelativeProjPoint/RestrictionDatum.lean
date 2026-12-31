@@ -14,7 +14,7 @@ public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProj
 
 Let `𝒜` be the graded algebra of a relative Proj situation on `X`.  The graded algebras `f^*𝒜` on
 the scheme points `f` of `X`, with their restriction maps, are the data from which the functor of
-quadruples of Stacks 084A is built.
+quadruples `AlgebraicGeometry.Space.GradedAlgebraRestriction.functor` is built (Stacks 084A).
 
 ## Main definitions
 

@@ -29,8 +29,8 @@ Y' --g---> Y
 ```
 
 let `a`, `a'` be the right adjoints of `Rf_*`, `Rf'_*` on `D_QCoh` ([Stacks, Tag 0A9E]).  This file
-has the transformation `ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*` of [Stacks, Tag 0A9K] and, if `ξ` is invertible,
-the base change map `L(g')^* ∘ a ⟶ a' ∘ Lg^*` of [Stacks, Tag 0AA6].
+has the transformation `ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*` ([Stacks, Tag 0A9K]) and, if `ξ` is invertible,
+the base change map `L(g')^* ∘ a ⟶ a' ∘ Lg^*` ([Stacks, Tag 0AA6]).
 
 ## Main definitions
 
@@ -43,8 +43,9 @@ the base change map `L(g')^* ∘ a ⟶ a' ∘ Lg^*` of [Stacks, Tag 0AA6].
 
 ## Implementation notes
 
-`ξ` is the mate of the isomorphism `Rg'_* ⋙ Rf_* ≅ Rf'_* ⋙ Rg_*`.  In [Stacks, Tag 0A9K] it is the
-mate of the derived base change map of [Stacks, Tag 08HY].
+`ξ` is the mate of the isomorphism `Rg'_* ⋙ Rf_* ≅ Rf'_* ⋙ Rg_*`.  The derived base change map
+`Lg^* Rf_* ⟶ Rf'_* L(g')^*` ([Stacks, Tag 08HY]), whose mate it is in [Stacks, Tag 0A9K], is itself
+a mate of this isomorphism.
 
 ## References
 
@@ -141,7 +142,7 @@ variable {X' X Y' Y : Scheme.{u}} (g' : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y)
   [(quasiCoherentDerivedPushforward f hpushf).IsLeftAdjoint]
   [(quasiCoherentDerivedPushforward f' hpushf').IsLeftAdjoint]
 
-/-- **The transformation `ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*` of [Stacks, Tag 0A9K]** for a cartesian square
+/-- **The transformation `ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*`** ([Stacks, Tag 0A9K]) for a cartesian square
 of schemes whose derived direct images preserve quasi-coherent cohomology: the mate of the
 isomorphism `Rg'_* ⋙ Rf_* ≅ Rf'_* ⋙ Rg_*` for the adjunctions `Rf_* ⊣ a` and `Rf'_* ⊣ a'`. -/
 def twistedInverseImagePushforwardBaseChange (sq : IsPullback g' f' f g) :
@@ -150,10 +151,10 @@ def twistedInverseImagePushforwardBaseChange (sq : IsPullback g' f' f g) :
   mateEquiv (twistedInverseImageAdjunction f' hpushf') (twistedInverseImageAdjunction f hpushf)
     (quasiCoherentDerivedPushforwardSquareIso g' f' f g hpushg' hpushf hpushf' hpushg sq.w).hom
 
-/-- **The base change map `L(g')^* ∘ a ⟶ a' ∘ Lg^*`** of [Stacks, Tag 0AA6] for a cartesian square
-of schemes for which `ξ` is invertible: the unit of `Lg^* ⊣ Rg_*`, then `L(g')^* ⋆ ξ⁻¹ ⋆ Lg^*`, then
-the counit of `L(g')^* ⊣ Rg'_*`.  In the source the square is Tor independent, so that `ξ` is
-invertible by [Stacks, Tag 0A9K]. -/
+/-- **The base change map `L(g')^* ∘ a ⟶ a' ∘ Lg^*`** ([Stacks, Tag 0AA6]) for a cartesian square of
+schemes for which `ξ` is invertible: the unit of `Lg^* ⊣ Rg_*`, then `L(g')^* ⋆ ξ⁻¹ ⋆ Lg^*`, then
+the counit of `L(g')^* ⊣ Rg'_*`.  For a Tor independent square `ξ` is invertible, by
+`DCAG.Duality.isIso_twistedInverseImagePushforwardBaseChange_of_torIndependent`. -/
 @[stacks 0AA6]
 def twistedInverseImageBaseChangeMap (sq : IsPullback g' f' f g)
     [IsIso (twistedInverseImagePushforwardBaseChange g' f' f g hpushg' hpushf hpushf' hpushg

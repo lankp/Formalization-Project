@@ -16,37 +16,40 @@ public import TriangulatedCategories.WeakApproximability.GluedNormalization
 import TriangulatedCategories.WeakApproximability.Characterizations
 
 /-!
-# Bridges between AxiomMath/Stacks' categorical notions and the repository's
+# Equivalent forms of compactness and of compact generation
 
-The categorical Stacks results that GL26 and LP26 use (Stacks 09SR, 09SN) are theorems of
-AxiomMath/Stacks, stated with AxiomMath's notions of compact object, weak generator and
-classical generator of the compact objects.  The repository states the same results with
-its own notions (LP26 §2.1.2, GL26 §2.1).  This file proves that the notions agree, so
-that `library/TriangulatedCategories/Generation/ClassicalGenerators.lean` can state AxiomMath's
-theorems
-for the repository's notions.
+Compact objects, objects whose shifts detect zero, and classical generators of the compact objects
+have two definitions each, `IsCompactObject` and `IsCompactAb`, `IsWeakTriangulatedGenerator` and
+`IsZeroDetecting`, `(singleton G).triangEnvelope = IsCompactObject` and
+`IsClassicalGeneratorOnCompacts`.  This file proves that they agree.  So two theorems on a compact
+generator `G`, proved for the first definitions, hold for the second
+(`library/TriangulatedCategories/Generation/ClassicalGenerators.lean`): every compact object lies in
+the thick closure of `G` ([Stacks, Tag 09SR]), and every object is a homotopy colimit of cells built
+from direct sums of shifts of `G` ([Stacks, Tag 09SN]).
 
 ## Main results
 
 * `isCompactObject_iff_isCompactAb`: for **any coproduct universe `w`**,
-  independent of the Hom universe `v`, AxiomMath's `CategoryTheory.IsCompactObject.{w} K`
-  (Stacks 07LS: for every `Type w`-indexed family with a coproduct,
-  `⨁ i, (K ⟶ E i) → (K ⟶ ∐ E)` is bijective) is the repository's
-  `DCAG.WeakApproximability.IsCompactAb.{w} K`
-  (`library/TriangulatedCategories/WeakApproximability/Defs.lean`).  At `w = u`, `v = u + 1` this is
-  compactness in AxiomMath's `D(𝒪_X)`.
-* `isWeakTriangulatedGenerator_singleton_iff`: AxiomMath's
-  `(ObjectProperty.singleton G).IsWeakTriangulatedGenerator` (Stacks 09SJ(3)) is
+  independent of the Hom universe `v`, `CategoryTheory.IsCompactObject.{w} K`
+  (for every `Type w`-indexed family with a coproduct,
+  `⨁ i, (K ⟶ E i) → (K ⟶ ∐ E)` is bijective) is `DCAG.WeakApproximability.IsCompactAb.{w} K`
+  (the `Ab`-valued `Hom(K, -)` preserves `Type w`-indexed coproducts;
+  `library/TriangulatedCategories/WeakApproximability/Defs.lean`).  At `w = u`, `v = u + 1` this is
+  compactness in `D(𝒪_X)` for an algebraic space `X`.
+* `isWeakTriangulatedGenerator_singleton_iff`:
+  `(ObjectProperty.singleton G).IsWeakTriangulatedGenerator` is
   `DCAG.WeakApproximability.IsZeroDetecting G` (zero detection by the shifts of `G`).
-* `rightOrthogonal_ofObj_isZero_iff_isWeakTriangulatedGenerator`: the hypothesis of
-  AxiomMath's 09SN, for a family `E`, is `(ObjectProperty.ofObj E).IsWeakTriangulatedGenerator`.
+* `rightOrthogonal_ofObj_isZero_iff_isWeakTriangulatedGenerator`: that every object right orthogonal
+  to the shifts of a family `E` is zero, the hypothesis of
+  `exists_isHomotopyColimit_of_compactlyGenerated`, is
+  `(ObjectProperty.ofObj E).IsWeakTriangulatedGenerator`.
 * `isClassicalGeneratorOnCompacts_iff_triangEnvelope_eq`: for a pretriangulated `C` and
-  a compact `G`, the repository's `IsClassicalGeneratorOnCompacts G` (every compact object
-  lies in the thick envelope of `G`) is AxiomMath's `(singleton G).triangEnvelope =
-  IsCompactObject.{w}` (the form of "`⟨G⟩ = D_c`" in AxiomMath's 09SR).  The inequality
+  a compact `G`, `IsClassicalGeneratorOnCompacts G` (every compact object
+  lies in the thick envelope of `G`) is `(singleton G).triangEnvelope =
+  IsCompactObject.{w}`, that is, `⟨G⟩ = D_c`.  The inequality
   `⟨G⟩ ≤ D_c` is automatic: the compact objects form a triangulated subcategory stable
-  under retracts (`DCAG.WeakApproximability.isCompactAb_of_mem_triangEnvelope`, proved in
-  this library without coproducts).
+  under retracts (`DCAG.WeakApproximability.isCompactAb_of_mem_triangEnvelope`, without an
+  assumption on coproducts).
 
 ## References
 
@@ -67,22 +70,22 @@ section Compact
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
 
-/-- **Stacks 07LS** (bridge, any coproduct universe `w`): AxiomMath's compactness
-`IsCompactObject.{w} K` is the repository's `IsCompactAb.{w} K`; the two are the
-same condition (bijectivity of `⨁ i, (K ⟶ E i) → (K ⟶ ∐ E)` for `Type w`-indexed families).
-The coproduct universe `w` is independent of the Hom universe `v`. -/
+/-- **The two forms of compactness agree** ([Stacks, Tag 07LS]), for any coproduct universe `w`:
+`⨁ i, (K ⟶ E i) → (K ⟶ ∐ E)` is bijective for all `Type w`-indexed families (`IsCompactObject.{w}`)
+if and only if the `Ab`-valued `Hom(K, -)` preserves `Type w`-indexed coproducts
+(`IsCompactAb.{w}`). The coproduct universe `w` is independent of the Hom universe `v`. -/
 theorem isCompactObject_iff_isCompactAb (K : C) :
     IsCompactObject.{w} K ↔ IsCompactAb.{w} K :=
   ⟨fun h ↦ ⟨h.bijective_toAddMonoid_rightComp_sigmaι⟩, fun h ↦ ⟨h.bijective⟩⟩
 
-/-- **Stacks 07LS** (bridge, one direction): AxiomMath's compactness
-`IsCompactObject.{w} K` implies the repository's `IsCompactAb K`. -/
+/-- If `⨁ i, (K ⟶ E i) → (K ⟶ ∐ E)` is bijective for all `Type w`-indexed families, then `K` is
+compact in the sense of `IsCompactAb`. -/
 theorem isCompactAb_of_isCompactObject {K : C} (hK : IsCompactObject.{w} K) :
     IsCompactAb.{w} K :=
   (isCompactObject_iff_isCompactAb K).1 hK
 
-/-- **Stacks 07LS** (bridge, other direction): the repository's `IsCompactAb K` implies
-AxiomMath's compactness `IsCompactObject.{w} K`. -/
+/-- If `K` is compact in the sense of `IsCompactAb`, then `⨁ i, (K ⟶ E i) → (K ⟶ ∐ E)` is bijective
+for all `Type w`-indexed families. -/
 theorem isCompactObject_of_isCompactAb {K : C} (hK : IsCompactAb.{w} K) :
     IsCompactObject.{w} K :=
   (isCompactObject_iff_isCompactAb K).2 hK
@@ -101,10 +104,9 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
   [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 
 omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] in
-/-- **Stacks 09SJ(3)** (bridge): AxiomMath's weak generator
-`(ObjectProperty.singleton G).IsWeakTriangulatedGenerator` is GL26's generation condition
-`IsZeroDetecting G` (LP26 §2.1.2, GL26 §2.1): an object receiving only zero maps from the shifts of
-`G` is zero. -/
+/-- **The two forms of zero detection agree** (compare [Stacks, Tag 09SJ]):
+`(ObjectProperty.singleton G).IsWeakTriangulatedGenerator` and `IsZeroDetecting G` both say that an
+object receiving only zero maps from the shifts of `G` is zero. -/
 theorem isWeakTriangulatedGenerator_singleton_iff (G : C) :
     (ObjectProperty.singleton G).IsWeakTriangulatedGenerator ↔ IsZeroDetecting G := by
   rw [isZeroDetecting_iff]
@@ -115,8 +117,8 @@ theorem isWeakTriangulatedGenerator_singleton_iff (G : C) :
     exact h ((rightOrthogonal_shiftClosure_singleton_iff G K).1 hK)
 
 omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] in
-/-- The hypothesis of AxiomMath's 09SN for a family `E` is AxiomMath's weak generation
-by `ObjectProperty.ofObj E` (definitional). -/
+/-- Every object right orthogonal to the shifts of a family `E` is zero if and only if
+`ObjectProperty.ofObj E` is a weak generator (by definition). -/
 theorem rightOrthogonal_ofObj_isZero_iff_isWeakTriangulatedGenerator {ι : Type*}
     (E : ι → C) :
     (∀ Y : C, ((ObjectProperty.ofObj E).shiftClosure ℤ).rightOrthogonal Y → IsZero Y) ↔
@@ -127,16 +129,14 @@ theorem rightOrthogonal_ofObj_isZero_iff_isWeakTriangulatedGenerator {ι : Type*
 `IsCompactAb` objects form a triangulated subcategory stable under retracts
 (`DCAG.WeakApproximability.isCompactAb_of_mem_triangEnvelope`,
 `library/TriangulatedCategories/WeakApproximability/CompactThick.lean`; no coproducts needed), and
-the two compactness
-notions agree. -/
+the two forms of compactness agree. -/
 theorem triangEnvelope_singleton_le_isCompactObject (G : C) (hG : IsCompactAb.{w} G) :
     (ObjectProperty.singleton G).triangEnvelope ≤ IsCompactObject.{w, v, u} (C := C) :=
   fun _ hX ↦ isCompactObject_of_isCompactAb (isCompactAb_of_mem_triangEnvelope hG hX)
 
-/-- **Classical generation of the compact objects** (bridge): for a compact `G`, the
-repository's `IsClassicalGeneratorOnCompacts G` (every `IsCompactAb` object lies in the
-triangulated envelope of `G`) is AxiomMath's `(singleton G).triangEnvelope =
-IsCompactObject.{w}` (the form of "`⟨G⟩ = D_c`" in AxiomMath's 09SR). -/
+/-- **The two forms of classical generation of the compact objects agree**: for a compact `G`, every
+compact object lies in the triangulated envelope of `G` (`IsClassicalGeneratorOnCompacts G`) if and
+only if this envelope is the class of compact objects, `⟨G⟩ = D_c`. -/
 theorem isClassicalGeneratorOnCompacts_iff_triangEnvelope_eq (G : C) (hG : IsCompactAb.{w} G) :
     IsClassicalGeneratorOnCompacts.{w} G ↔
       (ObjectProperty.singleton G).triangEnvelope = IsCompactObject.{w, v, u} (C := C) := by

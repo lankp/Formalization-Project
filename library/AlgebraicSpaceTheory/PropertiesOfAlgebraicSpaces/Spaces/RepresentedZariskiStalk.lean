@@ -356,10 +356,10 @@ theorem representedStalkRingMap_toPresheafFiber
         ((representedFiberIso x).inv.app V ⟨⟨hv⟩⟩)
     (V.topIso.inv s)
 
-/-- The homomorphism of stalk rings of `ε` is the canonical map of Stacks 05VP. Read through the
-identification of the fibre at `x` of `𝒪_{X_0}` with the local ring `𝒪_{X_0, x}` and of the fibre at
-`x̄` of `𝒪_X` with the étale local ring, it is the canonical map `𝒪_{X_0, x} ⟶ 𝒪_{X, x̄}` of the
-identity chart. -/
+/-- The homomorphism of stalk rings of `ε` is the canonical map from the local ring to the étale
+local ring. Read through the identification of the fibre at `x` of `𝒪_{X_0}` with the local ring
+`𝒪_{X_0, x}` and of the fibre at `x̄` of `𝒪_X` with the étale local ring, it is the canonical map
+`𝒪_{X_0, x} ⟶ 𝒪_{X, x̄}` of the identity chart. -/
 theorem pointStalkRingEquiv_representedStalkRingMap
     (w : (representedScheme B S hS T).presheaf.stalk
       (representedPoint x)) :
@@ -426,7 +426,8 @@ def representedZariskiFiberStalkIso :
       (representedScheme B S hS T) (representedPoint x)) _
 
 /-- The homomorphism `𝒪_{X_0, x} ⟶ (𝒪_X)_{x̄}` along which the stalk of `ε^*` is a base change: the
-canonical map of Stacks 05VP of the identity chart, on the fibre at `x̄`. -/
+canonical map `AlgebraicGeometry.Space.chartLocalRingToEtaleLocalRing` of the identity chart, on the
+fibre at `x̄`. -/
 abbrev representedStalkBaseChangeMap :
     (representedScheme B S hS T).presheaf.stalk
         (representedPoint x) →+*

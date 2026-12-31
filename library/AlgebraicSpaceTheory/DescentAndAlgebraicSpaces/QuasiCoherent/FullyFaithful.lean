@@ -76,8 +76,9 @@ theorem natIso_hom_naturality_val_app
       ((G.map w).val.app (.op U)) ((e.hom.app M).val.app (.op U) m) :=
   val_app_congr B S hS (e.hom.naturality w) U m
 
-/-- The reading of sections of [Stacks, Tag 03LW], inverted: a section of the étale restriction
-read as a section of the inverse image. -/
+/-- The inverse of the reading of sections of the inverse image along an étale morphism as sections
+of the étale restriction ([Stacks, Tag 03LW]): a section of the étale restriction read as a section
+of the inverse image. -/
 def etaleSectInv (g : D ⟶ C) (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS C.1 C.2)
     (U : SmallEtale B S hS D.1)
     (s : ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj (.op U)) :
@@ -127,7 +128,9 @@ def etaleForm (g : D ⟶ C) (hg : IsEtale B S hS g.hom) {M N : Modules.{u, u} B 
   (modulePullbackIsoEtaleModulePullback B S hS g hg).inv.app M ≫ w ≫
     (modulePullbackIsoEtaleModulePullback B S hS g hg).hom.app N
 
-/-- The comparison of [Stacks, Tag 03LW] carries a morphism of inverse images to its étale form. -/
+/-- The comparison `modulePullbackIsoEtaleModulePullback` of the inverse image along an étale
+morphism with the étale restriction ([Stacks, Tag 03LW]) carries a morphism of inverse images to its
+étale form. -/
 theorem hom_comp_etaleForm (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
     {M N : Modules.{u, u} B S hS C.1 C.2}
     (w : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N) :
@@ -214,7 +217,8 @@ theorem eqToIso_hom_val_app {Z Z' : Modules.{u, u} B S hS P.1 P.2} (eq : Z = Z')
     ((eqToIso eq).hom).val.app (.op U) m = (eqToHom eq).val.app (.op U) m :=
   rfl
 
-/-- The canonical comparison of [Stacks, Tag 04W5], read on sections over a chart. -/
+/-- The canonical comparison of the two inverse images of a module on a fibre product,
+`canonicalComparison` ([Stacks, Tag 04W5]), read on sections over a chart. -/
 theorem canonicalComparison_etaleSect
     (a : P ⟶ Q) (b : P ⟶ R)
     (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj) (ha : IsEtale B S hS a.hom)

@@ -11,26 +11,23 @@ public import Preliminaries.MoreOnAlgebra.ComparisonMate
 public import Preliminaries.MoreOnAlgebra.RestrictionIsoComputation
 
 /-!
-# The unit side of the comparison of Stacks 0661
+# The unit side of the comparison of restriction with base change
 
-The unit of [stacks 0GMT] along `R → R'`, followed by the inverse comparison of [stacks 0661], is
-the unit along `A → A ⊗_R R'`, restricted to `D(R)`.
+Let `R → A` and `R → R'` be Tor-independent ring maps and `K` in `D(A)`. The unit `K ⟶ K ⊗ᴸ_R R'` of
+derived extension of scalars along `R → R'`, followed by the inverse of the comparison
+`K ⊗ᴸ_A (A ⊗_R R') ≅ K ⊗ᴸ_R R'`, is the unit along `A → A ⊗_R R'`, restricted to `D(R)`.
 
 ## Main results
 
-* `Dualizing.unit_comp_restrictionBaseChangeIsoGeneral_inv`: the unit of [stacks 0GMT] along
-  `R → R'` followed by the restricted inverse comparison of [stacks 0661] is the restricted unit
-  of [stacks 0GMT] along `A → A ⊗_R R'`, through the identification
-  `RingTheory.TorIndependence.restrictSquareDerivedIso` of the two derived restrictions to `D(R)`.
-  Neither Tor independence nor K-flatness is used.
-
+* `Dualizing.unit_comp_restrictionBaseChangeIsoGeneral_inv`: this statement, through the
+  identification `RingTheory.TorIndependence.restrictSquareDerivedIso` of the two derived
+  restrictions to `D(R)`.
 
 ## References
 
 * [Stacks Project, Tag 0661](https://stacks.math.columbia.edu/tag/0661)
 * [Stacks Project, Tag 065Z](https://stacks.math.columbia.edu/tag/065Z)
 * [Stacks Project, Tag 0GMT](https://stacks.math.columbia.edu/tag/0GMT)
-* [Stacks Project, Tag 0E2A](https://stacks.math.columbia.edu/tag/0E2A)
 -/
 
 @[expose] public noncomputable section

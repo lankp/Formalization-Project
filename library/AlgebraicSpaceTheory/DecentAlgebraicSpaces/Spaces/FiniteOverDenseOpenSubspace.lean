@@ -399,7 +399,9 @@ private theorem exists_isOpenSubspace_isFinite_of_finite (hX : IsAlgebraicSpace 
   obtain rfl : (e.symm i).1 = y := congrArg Subtype.val hi
   exact hr ▸ Set.mem_iUnion.2 ⟨⟨i⟩, hmem _ (e.symm i).2⟩
 
-/-- Under the hypotheses of Stacks 0BBC, `f` is finite over an open neighborhood of each point of
+/-- Let `f : X ⟶ Y` be locally of finite type and quasi-compact or separated, with `Y` decent.
+Suppose that `X` and `Y` have finitely many points of codimension zero, and that those of `X` are
+the points over those of `Y`. Then `f` is finite over an open neighborhood of each point of
 codimension zero of `Y`. -/
 private theorem exists_isOpenSubspace_isFinite_of_localRingDimension_eq_zero
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y)

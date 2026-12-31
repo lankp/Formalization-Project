@@ -99,7 +99,7 @@ lemma algebraTargetEquiv_symm_tmul (a : A) (x : B) :
     (algebraTargetEquiv R A B).symm (a ⊗ₜ[R] x) =
       a ⊗ₜ[R] (show restrictModule R A (ModuleCat.of A B) from x) := rfl
 
-/-! ### The actions of `A ⊗[R] A` -/
+/-! ### The action of the tensor square of the algebra -/
 
 /-- The element `a ⊗ b` acts on `B ⊗[R] A` as multiplication by `a ⊗ b`. -/
 lemma algebraSourceEquiv_smul (a b : A)

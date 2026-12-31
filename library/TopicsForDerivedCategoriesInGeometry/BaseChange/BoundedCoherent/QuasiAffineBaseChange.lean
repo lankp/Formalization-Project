@@ -24,14 +24,17 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Locality
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Preservation
 
 /-!
-# GL26 Lemma 6.14: base change of a relatively perfect kernel along a quasi-affine morphism
+# Base change of a relatively perfect kernel along a quasi-affine morphism
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §6
 (`sec:properness`), over algebraic spaces.
 
-**Lemma 6.14** (`lem:induced_dbcoh_perf_preservation_upon_pullback_with_t_affine`): in Setup 2.20
-(`setup:fm_cube_pullback`: `t : T ⟶ S` a morphism of Noetherian algebraic spaces,
-`f_i : Y_i ⟶ S` proper and flat) with `t` quasi-affine, let `K ∈ D^-_coh(Y₁ ×_S Y₂)`.  If `K` is
+The *cube setup* of the docstrings below (`BaseChange.IsFMCubeSetup`, Setup 2.20): `t : T ⟶ S` is a
+morphism of Noetherian algebraic spaces, `f_i : Y_i ⟶ S` are proper and flat, and
+`t' : Y₁ ×_S Y₂ ×_S T ⟶ Y₁ ×_S Y₂` is the base change of `t`.
+
+**Lemma 6.14** (`lem:induced_dbcoh_perf_preservation_upon_pullback_with_t_affine`): in the cube
+setup with `t` quasi-affine, let `K ∈ D^-_coh(Y₁ ×_S Y₂)`.  If `K` is
 relatively perfect over `Y₁` (resp. over `Y₂`), then `Φ_{L(t')^*K}` restricts to an exact functor
 on `D^b_coh` (resp. on `Perf`).
 
@@ -44,7 +47,7 @@ on `D^b_coh` (resp. on `Perf`).
   quasi-compact quasi-separated spaces with `s` quasi-affine and `s`, `f` Tor independent, if `E` is
   `f`-perfect then `L(s')^*E` is `f'`-perfect.  The base change `Lf^*Rs_* ≅ R(s')_*L(f')^*` holds
   for a tor-independent square (Stacks 08IR).
-* `isRelPerfOverFst_baseChangeKernel`, `isRelPerfOverSnd_baseChangeKernel`: in Setup 2.20 with
+* `isRelPerfOverFst_baseChangeKernel`, `isRelPerfOverSnd_baseChangeKernel`: in the cube setup with
   `t` quasi-affine, if `K` is relatively perfect over `Y_i` then `L(t')^*K` is relatively perfect
   over `Y_i ×_S T`.  This is the implication (1) ⇒ (2) of GL26 Theorem 6.16
   (`thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine`), for every
@@ -93,13 +96,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Ascent
 
 /-- **Proposition 4.5** (`prop:relative_perfect_smooth_locality_ascent`) **for a tor-independent
-square, with the conclusion of Lemma 4.4 for `s'` as hypothesis**: let `s' : W ⟶ Y`, `f' : W ⟶ U`
+square**: let `s' : W ⟶ Y`, `f' : W ⟶ U`
 be the fibered square of `f : Y ⟶ X` and `s : U ⟶ X`, with `s` quasi-compact and quasi-separated,
-`X` quasi-compact, and `s`, `f` Tor independent (Stacks 08IP).  If `R(s')_*` reflects boundedness
-on `D_qc(W)` and `E` is `f`-perfect, then `L(s')^*E` is `f'`-perfect.
+`X` quasi-compact, and `s`, `f` Tor independent (`AlgebraicGeometry.Space.TorIndependent`).  If
+`R(s')_*` reflects boundedness on `D_qc(W)` and `E` is `f`-perfect, then `L(s')^*E` is `f'`-perfect.
+A quasi-affine `s'` reflects boundedness
+(`RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`, Lemma 4.4).
 
-`RelativelyPerfect.isRelativelyPerfect_pull_of_baseChangeIso` ([GL26, Proposition 4.5]) with Stacks
-08IR for the tor-independent square;
+This is `RelativelyPerfect.isRelativelyPerfect_pull_of_baseChangeIso`, as the base change map
+`Lf^*Rs_* ⟶ R(s')_*L(f')^*` of a tor-independent square is invertible;
 `RelativelyPerfect.isRelativelyPerfect_pull_of_pushReflectsBounded` is the case "`s` flat". -/
 theorem isRelativelyPerfect_pull_of_torIndependent {Y X U W : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (s : U ⟶ X) {s' : W ⟶ Y} {f' : W ⟶ U} (sq : IsPullback s' f' f s)
@@ -166,10 +171,9 @@ Lemma 6.14).  Let `t : T ⟶ S'` be a quasi-affine morphism of Noetherian algebr
 `f₁ : Y₁ ⟶ S'` proper and `f₂ : Y₂ ⟶ S'` proper and flat.  If `K` is relatively perfect over `Y₁`,
 then `L(t')^*K` is relatively perfect over `Y₁ ×_{S'} T`.
 
-Proposition 4.5 for the face of the cube over `Y₁`
-(`isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom`): `t₁` is quasi-affine and Tor
-independent of the flat `p₁ = pullback.fst f₁ f₂`, the situation of Lemma 6.14 and of Theorem 6.16,
-(1) ⇒ (2); no hypothesis on `K` is needed. -/
+The proof is `isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom` for the face of the
+cube over `Y₁`: `t₁ : Y₁ ×_{S'} T ⟶ Y₁` is quasi-affine and Tor independent of the flat
+`p₁ = pullback.fst f₁ f₂`; no hypothesis on `K` is needed. -/
 theorem isRelPerfOverFst_baseChangeKernel (hS' : IsNoetherianSpace S')
     (hT : IsNoetherianSpace T) (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     (hfl₂ : IsFlatHom f₂) (ht : AlgebraicSpace.IsQuasiAffineHom t) {K : D B S hS (pullback f₁ f₂)}
@@ -213,9 +217,9 @@ theorem isRelPerfOverSnd_baseChangeKernel (hS' : IsNoetherianSpace S')
     (AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f₂ t).flip) ht) hK
 
-/-! ### Lemma 6.14 -/
+/-! ### The base-changed transform on `D^b_coh` and `Perf` -/
 
-/-- **The objects in Lemma 6.14 of [GL26]**: in Setup 2.20 with `t` quasi-affine, let
+/-- **The objects in Lemma 6.14 of [GL26]**: in the cube setup with `t` quasi-affine, let
 `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`.  If `K` is relatively perfect over `Y₁`, then `Φ_{L(t')^*K}` maps
 `D^b_coh(Y₁ ×_{S'} T)` into `D^b_coh(Y₂ ×_{S'} T)`; if `K` is relatively perfect over `Y₂`, it maps
 `Perf(Y₁ ×_{S'} T)` into `Perf(Y₂ ×_{S'} T)`. -/

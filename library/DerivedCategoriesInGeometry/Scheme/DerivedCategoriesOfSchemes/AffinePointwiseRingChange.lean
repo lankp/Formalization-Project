@@ -12,12 +12,13 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Tens
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsSelfIso
 
 /-!
-# The map of Stacks 0DJ7 under a change of rings
+# The base change map on cohomology under a change of rings
 
 Let `R → A → B`, `R → R' → B` be a square of rings with `B` a localization of `A ⊗_R R'`. The
-invertibility of the map of [Stacks, Tag 0DJ7] at `ψ : K ⊗ᴸ_A B ⟶ E` does not change if `R`, `A`,
-`R'` are replaced by localizations forming a square with the same `B`, or if `B` is replaced by an
-isomorphic ring.
+invertibility of the base change map on cohomology `H^n(K ⊗ᴸ_R R') ⊗_{A ⊗_R R'} B ⟶ H^n(E)` at
+`ψ : K ⊗ᴸ_A B ⟶ E` (`RingTheory.TorIndependence.ringBaseChangeCohomologyMap`, [Stacks, Tag 0DJ7])
+does not change if `R`, `A`, `R'` are replaced by localizations forming a square with the same `B`,
+or if `B` is replaced by an isomorphic ring.
 
 ## Main results
 
@@ -49,8 +50,8 @@ variable {R A R' A' : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing 
   [Algebra R A] [Algebra R R'] [Algebra R A'] [Algebra A A'] [Algebra R' A']
   [IsScalarTower R A A'] [IsScalarTower R R' A']
 
-/-- The invertibility of the map of [Stacks, Tag 0DJ7] is invariant under isomorphisms of the source
-and of the target of `φ : K ⊗ᴸ_A A' ⟶ K'`. -/
+/-- The invertibility of the base change map on cohomology is invariant under isomorphisms of the
+source and of the target of `φ : K ⊗ᴸ_A A' ⟶ K'`. -/
 theorem isIso_ringBaseChangeCohomologyMap_iff_of_iso {K₁ K₂ : DerivedCategory (ModuleCat.{u} A)}
     {K₁' K₂' : DerivedCategory (ModuleCat.{u} A')} (θ : K₁ ≅ K₂) (ψ : K₁' ≅ K₂')
     (φ₁ : (totalDerivedExtensionScalars.{u, u, u} (algebraMap A A')).functor.obj K₁ ⟶ K₁')
@@ -281,9 +282,9 @@ variable {R A R' B R₁ A₁ R'₁ : Type u} [CommRing R] [CommRing A] [CommRing
   [IsScalarTower R R₁ R'₁] [IsScalarTower R R' R'₁]
 
 /-- Let `R₁`, `A₁`, `R'₁` be localizations of `R`, `A`, `R'` forming with `B` a second square, and
-let `B` be a localization both of `A ⊗_R R'` and of `A₁ ⊗_{R₁} R'₁`. For `ψ : K ⊗ᴸ_A B ⟶ E`, the map
-of [Stacks, Tag 0DJ7] of the first square at `ψ` is invertible in degree `n` if and only if that of
-the second square at `(K ⊗ᴸ_A A₁) ⊗ᴸ_{A₁} B ≅ K ⊗ᴸ_A B ⟶ E` is. -/
+let `B` be a localization both of `A ⊗_R R'` and of `A₁ ⊗_{R₁} R'₁`. For `ψ : K ⊗ᴸ_A B ⟶ E`, the
+base change map on cohomology of the first square at `ψ` is invertible in degree `n` if and only if
+that of the second square at `(K ⊗ᴸ_A A₁) ⊗ᴸ_{A₁} B ≅ K ⊗ᴸ_A B ⟶ E` is. -/
 theorem isIso_ringBaseChangeCohomologyMap_iff_localization
     (U : Submonoid R) [IsLocalization U R₁] (W : Submonoid A) [IsLocalization W A₁]
     (V : Submonoid R') [IsLocalization V R'₁]
@@ -461,9 +462,9 @@ private theorem isLocalizedModule_modelKappa_algebra_iff
 
 end Model
 
-/-- Let `A' → A'₂` be bijective and `A'` a localization of `A ⊗_R R'`. If the map of [Stacks, Tag
-0DJ7] at the class of a map of complexes `α : A' ⊗_A N ⟶ Z` is invertible in degree `n`, so is that
-of the square with `A'₂` at the class of `A'₂ ⊗_A N ≅ A'₂ ⊗_{A'} (A' ⊗_A N) ⟶ A'₂ ⊗_{A'} Z`. -/
+/-- Let `A' → A'₂` be bijective and `A'` a localization of `A ⊗_R R'`. If the base change map on
+cohomology at the class of a map of complexes `α : A' ⊗_A N ⟶ Z` is invertible in degree `n`, so is
+that of the square with `A'₂` at the class of `A'₂ ⊗_A N ≅ A'₂ ⊗_{A'} (A' ⊗_A N) ⟶ A'₂ ⊗_{A'} Z`. -/
 private theorem isIso_ringBaseChangeCohomologyMap_target_complex
     (hτ : Function.Bijective (algebraMap A' A'₂))
     (hloc : letI := (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')).toAlgebra
@@ -489,9 +490,9 @@ private theorem isIso_ringBaseChangeCohomologyMap_target_complex
       (inv_towerComplexMap_comp_map_apply (A := A) A'₂ α) n).2
       ((isIso_ringBaseChangeCohomologyMap_iff_isLocalizedModule_units ε hF n hloc hsurj N Z α).1 h))
 
-/-- Let `A' → A'₂` be bijective and `A'` a localization of `A ⊗_R R'`. If the map of [Stacks, Tag
-0DJ7] at `φ : K ⊗ᴸ_A A' ⟶ K'` is invertible in degree `n`, so is that of the square `R → A → A'₂`,
-`R → R' → A'₂` at `K ⊗ᴸ_A A'₂ ≅ (K ⊗ᴸ_A A') ⊗ᴸ_{A'} A'₂ ⟶ K' ⊗ᴸ_{A'} A'₂`. -/
+/-- Let `A' → A'₂` be bijective and `A'` a localization of `A ⊗_R R'`. If the base change map on
+cohomology at `φ : K ⊗ᴸ_A A' ⟶ K'` is invertible in degree `n`, so is that of the square
+`R → A → A'₂`, `R → R' → A'₂` at `K ⊗ᴸ_A A'₂ ≅ (K ⊗ᴸ_A A') ⊗ᴸ_{A'} A'₂ ⟶ K' ⊗ᴸ_{A'} A'₂`. -/
 theorem isIso_ringBaseChangeCohomologyMap_target (hτ : Function.Bijective (algebraMap A' A'₂))
     (hloc : letI := (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')).toAlgebra
       ∃ S : Submonoid (A ⊗[R] R'), IsLocalization S A')

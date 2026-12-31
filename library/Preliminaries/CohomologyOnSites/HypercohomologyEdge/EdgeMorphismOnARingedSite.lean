@@ -264,7 +264,8 @@ def homotopyHomologyComparisonToDerived (q : ℤ) :
 
 /-- The comparison `H^q(RF K) ⟶ F(H^q K)` for an unbounded right derived functor `RF`: the natural
 transformation on the derived category that extends `H^q(F K) ⟶ F(H^q K)`. For sections over an
-object of a ringed site it is the edge morphism of [Stacks, Tag 0BKZ]. -/
+object `U` of a ringed site it is the edge morphism `H^q(U, K) ⟶ Γ(U, H^q(K))` ([Stacks, Tag 0BKZ]).
+-/
 def derivedHomologyComparison
     (R : DerivedCategory A ⥤ DerivedCategory B)
     (α : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶

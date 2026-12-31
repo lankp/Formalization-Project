@@ -47,7 +47,8 @@ Let `(C, O)` be a ringed site and let `(e_n)_{n ∈ ℤ}` be a family of global 
 which are idempotent and pairwise orthogonal, and which are *locally finite and complete*: every
 object of the site has a covering on whose members all but finitely many `e_n` vanish and the
 remaining ones sum to `1`. Then `O = ∏_{n ∈ ℤ} e_n O` is a locally finite direct product
-decomposition of the structure sheaf in the sense of clause (2) of Stacks 0FPY, the `n`-th factor
+decomposition of the structure sheaf
+(`AlgebraicGeometry.RingedSite.InvertibleDerived.ProductDecomposition`), the `n`-th factor
 being the sheaf of corner rings `U ↦ e_n O(U)`. A module on which `e_n` acts as the identity is a
 module over the `n`-th factor.
 

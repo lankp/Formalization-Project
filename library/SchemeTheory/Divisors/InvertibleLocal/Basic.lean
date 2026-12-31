@@ -12,71 +12,29 @@ public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowe
 /-!
 # Invertibility of a module on a scheme is local on the base
 
-Let `X` be a scheme, let `L` be a sheaf of `𝒪_X`-modules and let `U i` be a family of opens
-covering `X`.  This file proves that `L` is invertible as soon as each restriction
-`L|_{U i}` is invertible on the open subscheme `U i`, and conversely that every restriction of
-an invertible module is invertible.  Invertibility is therefore a local property, which is not
-visible from its definition: following [Stacks, Tag 01CS] it says that the sheafified tensor
-functor `- ⊗ L` is an equivalence, a property of the whole category of modules on `X`.
+Let `X` be a scheme, let `L` be a sheaf of `𝒪_X`-modules and let `U i` be a family of opens covering
+`X`. If each restriction `L|_{U i}` is invertible on the open subscheme `U i`, then `L` is
+invertible. This is not visible from the definition, by which `L` is invertible if the functor
+`- ⊗ L` is an equivalence of the category of modules on `X` ([Stacks, Tag 01CS]).
 
-Both halves needed for this were already in the repository and had not been joined:
-
-* `DCAG.Modules.exists_restrict_iso_unit_of_isInvertible` of
-  `library/SchemeTheory/PropertiesOfSchemes/PullbackInvertible/Basic.lean` trivializes an invertible
-  module
-  on an open cover — this is clause 2 of [Stacks, Tag 0B8M] in the only form the repository has
-  it, and it is available because a scheme is locally ringed;
-* `DCAG.SheafOfModules.isInvertible_of_coversTop_nonempty_iso_unit` of
-  `SheavesOfModules/Category/ModuleCat/Sheaf/LocallyTrivialInvertible/Basic.lean` concludes
-  invertibility from trivializations on a covering — clause 1 of the same tag.
-
-What has to be supplied between them is the transport of a trivialization produced on an open
-`V` of the open subscheme `U` to the corresponding open `U.ι ''ᵁ V` of `X`, which is
-`DCAG.Modules.restrictIsoUnitOfImage` below.  Then the trivializing opens of all the `U i`,
-pushed into `X`, cover `X`, and clause 1 applies on `X` itself.
+An invertible module on a scheme is trivial on the members of an open cover
+(`DCAG.Modules.exists_restrict_iso_unit_of_isInvertible`), and a module that is trivial on the
+members of a cover is invertible
+(`DCAG.SheafOfModules.isInvertible_of_coversTop_nonempty_iso_unit`). So the opens that trivialize
+the `L|_{U i}` cover `X` and trivialize `L`.
 
 ## Main definitions
 
-* `DCAG.Modules.restrictIsoUnitOfImage`: a trivialization of `L|_U` on an open `V` of `U`,
-  read as a trivialization of `L` on the open `U.ι ''ᵁ V` of `X`.
+* `DCAG.Modules.restrictIsoUnitOfImage`: a trivialization of `L|_U` on an open `V` of `U`, read as a
+  trivialization of `L` on the open `U.ι ''ᵁ V` of `X`.
 
 ## Main results
 
-* `DCAG.Modules.exists_mem_restrict_iso_unit_of_isInvertible_restrict`: if `L|_U` is
-  invertible then every point of `U` has an open neighbourhood inside `U` on which `L` is
-  isomorphic to the structure sheaf.
-* `DCAG.Modules.isInvertible_of_isInvertible_restrict_of_iSup_eq_top`: **invertibility is local on
-  the base.**  A module whose restriction to each member of an open cover is invertible is
-  invertible.
-
-## Implementation notes
-
-**This is not the descent statement on a general site.**
-`DCAG.InvertibleLocallyFree.InvertibleIsLocal` of
-`library/Preliminaries/SheavesOfModules/InvertibleLocallyFree/Basic.lean` is the same assertion for
-an
-arbitrary site and remains open; the route taken here does not prove it, because clause 2 of
-Tag 0B8M is used, and the only proof of clause 2 in the repository
-(`DCAG.SheafOfModules.exists_bijective_smul_of_isInvertible`) needs the stalks of the
-structure sheaf to be local rings.  A scheme has that; a site does not.  So the locality proved
-here is locality over a *locally ringed* base, and the general descent problem is untouched.
-
-**Which `IsInvertible`.** `DCAG.SheafOfModules.IsInvertible` of
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/TensorInvertible.lean`, the class
-both halves of
-Tag 0B8M are stated in and the one the statements of
-`StacksFrontier/AlgebraicGeometry/QuasiCoherent/ReconstructionGlobalForm.lean` use.  The
-hypothesis and conclusion are spelled with `X.ringCatSheaf.2` for the sheaf condition, as those
-statements do; `DCAG.Modules.exists_restrict_iso_unit_of_isInvertible` spells the same
-condition `(structureSheafRing X.toRingedSpace).property`, and the two are identified by proof
-irrelevance alone, so a `have` naming the one spelling for the other is all that is needed.
-
-**The cover indexing.** The trivializing family is indexed by the *points* of `X`: for each
-point one member of the given cover containing it is chosen, and then one trivializing
-neighbourhood inside that member.  This is the shape
-`DCAG.Modules.exists_restrict_iso_unit_of_isInvertible` itself produces, and it avoids forming
-the sigma type `Σ i, U i`, whose elaboration would carry the index family into the covering
-hypothesis.
+* `DCAG.Modules.exists_mem_restrict_iso_unit_of_isInvertible_restrict`: if `L|_U` is invertible then
+  every point of `U` has an open neighbourhood inside `U` on which `L` is isomorphic to the
+  structure sheaf.
+* `DCAG.Modules.isInvertible_of_isInvertible_restrict_of_iSup_eq_top`: a module whose restriction to
+  each member of an open cover is invertible is invertible.
 
 ## References
 
@@ -147,10 +105,7 @@ theorem exists_mem_restrict_iso_unit_of_isInvertible_restrict (L : X.Modules) (U
 /-! ### Invertibility is local on the base -/
 
 /-- **Invertibility of a module on a scheme is local on the base.**  If the restriction of `L`
-to each member of a family of opens with supremum `⊤` is invertible, then `L` is invertible.
-
-The converse is `isInvertible_restrict_of_isInvertible`, so the hypothesis is no stronger than
-the conclusion. -/
+to each member of a family of opens with supremum `⊤` is invertible, then `L` is invertible. -/
 theorem isInvertible_of_isInvertible_restrict_of_iSup_eq_top (L : X.Modules) {ι : Type*}
     (U : ι → X.Opens) (hU : (⨆ i, U i) = ⊤)
     (hL : ∀ i, DCAG.SheafOfModules.IsInvertible (U i).toScheme.presheaf

@@ -28,7 +28,7 @@ Rf'_*L(g')^*K` is an isomorphism for every `K` in `D(𝒪_X)` with quasi-coheren
 
 * `AlgebraicGeometry.isIso_derivedBaseChangeMap_singleUnit`: for `g` affine, `Lf^*Rg_*𝒪_{S'} ⟶
   Rg'_*Lf'^*𝒪_{S'}` is an isomorphism.
-* `AlgebraicGeometry.derivedBaseChangeIsIsoOnQuasicoherent`: [Stacks, Tag 08IB].
+* `AlgebraicGeometry.derivedBaseChangeIsIsoOnQuasicoherent`: the statement for schemes.
 
 ## References
 
@@ -159,9 +159,10 @@ theorem isIso_derivedBaseChangeMap_singleUnit (hsq : IsPullback g' f' f g) [IsAf
     (isIso_derivedToOrdinaryPullbackSingleUnit f')
     ((pullbackUnitIso f').isIso_hom) (isIso_pullbackPushforwardUnitHomRS hsq)
 
-/-! ### [Stacks, Tag 08IB] over affine bases -/
+/-! ### Tor-independent base change over affine bases -/
 
-/-- [Stacks, Tag 08IB] for affine `S` and `S'`. -/
+/-- Tor-independent base change for affine `S` and `S'`: the map `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E` is an
+isomorphism for `E` with quasi-coherent cohomology sheaves ([Stacks, Tag 08IB]). -/
 theorem derivedBaseChangeIsIsoOverAffineBase
     {X' X S' S : Scheme.{u}} (g' : X' ⟶ X) (f' : X' ⟶ S') (f : X ⟶ S) (g : S' ⟶ S)
     (_ : IsAffine S) (_ : IsAffine S') (hsq : IsPullback g' f' f g) (hqc : QuasiCompact f)
@@ -251,9 +252,9 @@ private theorem isIso_derivedBaseChangeMap_affineOpens_comp
       fun j ↦ DCAG.Duality.isQuasicoherent_homology_derivedPullback_anyModel
         (f ⁻¹ᵁ (V : S.Opens)).ι K hK j)
 
-/-- For a cartesian square as in [Stacks, Tag 08IB] and affine opens
-`V ⊆ S` and `V' ⊆ g⁻¹(V)`, the restriction of the derived base change map to `V'` is an isomorphism
-at complexes with quasi-coherent cohomology. -/
+/-- For a cartesian square of schemes with `f` quasi-compact and quasi-separated and `f`, `g` Tor
+independent, and for affine opens `V ⊆ S` and `V' ⊆ g⁻¹(V)`, the restriction of the derived base
+change map to `V'` is an isomorphism at complexes with quasi-coherent cohomology. -/
 private theorem isIso_derivedPullback_map_derivedBaseChangeMap_of_affineOpens
     {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
     (hsq : IsPullback g' f' f g) (hqc : QuasiCompact f) (hqs : QuasiSeparated f)

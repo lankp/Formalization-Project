@@ -27,9 +27,9 @@ public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.IntegralSupp
 # Biduality for complexes with coherent cohomology on a locally Noetherian scheme
 
 Let `X` be a locally Noetherian scheme, `K` a dualizing complex on `X` and `L` an object of `D(𝒪_X)`
-with coherent cohomology sheaves. The biduality morphism `L ⟶ R𝓗om(R𝓗om(L, K), K)` of
-[Stacks, Tag 0A89] is an isomorphism. The statement is local, and on an affine open `K` and `L` are
-associated to a dualizing complex and to a complex with finite cohomology modules
+with coherent cohomology sheaves. The biduality morphism `L ⟶ R𝓗om(R𝓗om(L, K), K)`
+([Stacks, Tag 0A89]) is an isomorphism. The statement is local, and on an affine open `K` and `L`
+are associated to a dualizing complex and to a complex with finite cohomology modules
 ([Stacks, Tag 06Z0]).
 
 ## Main results

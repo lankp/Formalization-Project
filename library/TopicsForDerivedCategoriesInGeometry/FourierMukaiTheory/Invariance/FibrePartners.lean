@@ -59,8 +59,10 @@ $\mathbf{L}(t')^*E$ to $(Y_1 \times_S \operatorname{Spec}(K)) \times_K
 (Y_2 \times_S \operatorname{Spec}(K))$ is in $D^b_{\operatorname{coh}}$ and induces an
 equivalence.
 
-The proof uses [GL26, Remark 2.7, Corollary 6.18, Remark 4.2 (1), Theorem 10.13] and AxiomMath's
-`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback` (Stacks, Tag 08H4). -/
+The kernel is relatively perfect over both factors (`isRelPerfOver_of_isEquivalenceOn`), and so is
+its base change (`isRelPerfOver_baseChangeKernel_of_isNoetherianSpace`), which is pseudo-coherent
+and hence in $D^b_{\operatorname{coh}}$; for such kernels being an equivalence passes to the base
+change (`tfae_descentAscent`, [GL26, Theorem 10.13]). -/
 theorem dbCoh_baseChangeKernel_and_isEquivalenceOn_transformOver
     (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {E : D B S hS (pullback f₁ f₂)} (hE : DbCoh _ E)

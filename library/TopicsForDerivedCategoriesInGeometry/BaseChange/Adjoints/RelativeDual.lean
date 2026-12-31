@@ -14,7 +14,7 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 
 /-!
-# GL26 Lemma 9.2 (`lem:base_change_relative_dualizing_complex`): base change for relative duals
+# Base change for relative duals
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §9
 (`sec:base_change_for_adjoints`), **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`):
@@ -24,7 +24,7 @@ canonical morphism
 
 `θ_E : L(g')^* 𝐑𝓗om(E, f^!𝒪_S) ⟶ 𝐑𝓗om(L(g')^*E, L(g')^* f^!𝒪_S) ⟶ 𝐑𝓗om(L(g')^*E, (f')^!𝒪_{S'})`
 
-(the pullback–Hom morphism of Stacks 08JF, then `𝐑𝓗om(1, β_{f,g}(𝒪_S))`) is an isomorphism.
+(the pullback–Hom morphism, then `𝐑𝓗om(1, β_{f,g}(𝒪_S))`) is an isomorphism.
 (In this file the spaces are named as in `UpperTimes.lean`: `f : Y ⟶ X`, `g : X' ⟶ X`.)
 
 ## Main definitions
@@ -37,9 +37,10 @@ canonical morphism
   `(f')^×(Lg^*𝒪_S ≅ 𝒪_{S'})`.
 
 **Lemma 9.2**, that `θ_E` is an isomorphism for `E ∈ D^b_coh` `f`-perfect and `g` quasi-affine, is
-`isIso_relativeDualBaseChange` (`RelativeDualizingBaseChange.lean`), from Lemma A.7 and Lemma 5.7,
-by the duality of Stacks 0GG5 and the compatibilities of `θ_□`, `β_□` with
-the cup products and the traces (Stacks 0H9A, 0E5L).
+`isIso_relativeDualBaseChange` (`RelativeDualizingBaseChange.lean`).  Its proof tests `θ_E` after
+`Rf'_*` and a twist by the pullback of a compact generator, where the duality between `Rf_*` and
+`f^×` ([Stacks, Tag 0GG5]) and the compatibilities of `θ_□`, `β_□` with the cup products and the
+traces ([Stacks, Tags 0H9A, 0E5L]) identify it.
 
 ## Implementation notes
 
@@ -47,8 +48,8 @@ the cup products and the traces (Stacks 0H9A, 0E5L).
 
 `FourierMukaiTheory/Examples/BaseChange/RelativeDual.lean`
 (`DCAG.Examples.isIso_relativeDualBaseChange_nonVacuity`): the hypotheses of Lemma 9.2 hold
-on the identity square of the base space; coherators exist for quasi-compact quasi-separated spaces
-(Stacks 0CR4, `coheratorAdj`).
+on the identity square of the base space.  A coherator, a right adjoint of `D_qc(X) ⟶ D(X)`, exists
+for every quasi-compact quasi-separated `X` (`coheratorAdj`, [Stacks, Tag 0CR4]).
 
 ## References
 
@@ -101,8 +102,8 @@ theorem betaStructure_eq :
 
 /-- **The morphism `θ_E` of Lemma 9.2** (`lem:base_change_relative_dualizing_complex`,
 `eq:base_change_relative_dual`): `L(g')^* 𝐑𝓗om(E, f^×𝒪_S) ⟶ 𝐑𝓗om(L(g')^*E, (f')^×𝒪_{S'})`, the
-pullback–Hom morphism of GL26 Lemma 2.16 (`qcHomPullbackMap`, Stacks 08JF) followed by
-`𝐑𝓗om(L(g')^*E, -)` of `betaStructure`.  (`f^× ≅ f^!` for proper `f`, Lemma 2.22.) -/
+pullback–Hom morphism `qcHomPullbackMap` (GL26 Lemma 2.16) followed by `𝐑𝓗om(L(g')^*E, -)` of
+`betaStructure`.  (`f^× ≅ f^!` for proper `f`, Lemma 2.22.) -/
 def relativeDualBaseChange (E : (Dqc Y.obj).FullSubcategory) :
     (pullQc g'.hom).obj
         ((qcHom adjY E).obj ((upperTimes f).obj (structureQcObj X.obj))) ⟶

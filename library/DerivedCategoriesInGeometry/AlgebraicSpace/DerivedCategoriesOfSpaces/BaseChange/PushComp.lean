@@ -14,9 +14,9 @@ public import Preliminaries.CohomologyOnSites.DerivedPushforward.CompositionUnit
 
 For morphisms `f : X ⟶ Y` and `g : Y ⟶ Z` of algebraic spaces, `R(f ≫ g)_*` is a right derived
 functor of the direct image of complexes of modules, so the units `f_* ⟶ Rf_*`, `g_* ⟶ Rg_*` and
-`(f ≫ g)_* ≅ g_* f_*` induce a map `R(f ≫ g)_* ⟶ Rg_* Rf_*` (Stacks 0D6E).  This file proves that it
-is an isomorphism, conjugate to the canonical isomorphism `L(f ≫ g)^* ≅ Lf^* Lg^*` of Stacks 0D6D,
-and that it is associative.
+`(f ≫ g)_* ≅ g_* f_*` induce a map `R(f ≫ g)_* ⟶ Rg_* Rf_*` ([Stacks, Tag 0D6E]).  This file proves
+that it is an isomorphism, conjugate to the canonical isomorphism `L(f ≫ g)^* ≅ Lf^* Lg^*` ([Stacks,
+Tag 0D6D]), and that it is associative.
 
 ## Main definitions
 

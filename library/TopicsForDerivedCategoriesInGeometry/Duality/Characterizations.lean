@@ -91,7 +91,8 @@ end BaseChangeOfCompactification
 
 section Tensor
 
-/-- `χ(f,E,G)` is AxiomMath's map of Stacks 0E5P for its right adjoint
+/-- `χ(f,E,G) : Lf^*E ⊗^L f^×G ⟶ f^×(E ⊗^L G)` is AxiomMath's
+`quasicoherentDerivedCompareWithPullbackTensor` ([Stacks, Tag 0E5P]) for its right adjoint
 `quasicoherentDerivedRightAdjoint` (the two right adjoints of `Rf_*` coincide by definition). -/
 theorem chi_eq {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f)
     (E G : (AlgebraicSpace.Dqc Y).FullSubcategory) :

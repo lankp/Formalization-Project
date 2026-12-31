@@ -13,9 +13,9 @@ public import Preliminaries.DifferentialGradedAlgebra.Endomorphism.Bimodule
 
 Let `A` and `B` be differential graded algebras over a commutative ring `R`. A differential graded
 `(A, B)`-bimodule is a right differential graded `B`-module together with a compatible left
-differential graded `A`-action on the complex underlying it, in the sense of Tag 0FQI. A
-homomorphism of bimodules is a homomorphism of the underlying right `B`-modules that also respects
-the left action on homogeneous elements.
+differential graded `A`-action on the complex underlying it, one that commutes with the action of
+`B` (`DifferentialGradedModule.BimoduleStructure`). A homomorphism of bimodules is a homomorphism of
+the underlying right `B`-modules that also respects the left action on homogeneous elements.
 
 ## Main definitions
 

@@ -15,17 +15,16 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Pseudo-coherence is local on the base
 
-Let `R` be a commutative ring. Both `m`-pseudo-coherence and pseudo-coherence of an object of
-the derived category `D(R)` can be checked after a flat base change which is locally faithful:
-after localizing at finitely many elements `f 1, …, f r` generating the unit ideal, or after a
-single faithfully flat ring map `R → R'`.
+Let `R` be a commutative ring. Both `m`-pseudo-coherence and pseudo-coherence of an object of the
+derived category `D(R)` can be checked after a faithfully flat ring map `R → R'`. The same for the
+localizations at finitely many elements that generate the unit ideal is
+`isPseudoCoherentFrom_and_isPseudoCoherent_of_localization` in
+`Preliminaries.MoreOnAlgebra.PseudoCoherent.Locality`.
 
 ## Main results
 
-* `isPseudoCoherentFrom_and_isPseudoCoherent_of_localization`: pseudo-coherence descends from
-  a finite principal open cover, Stacks 066D.
 * `isPseudoCoherentFrom_and_isPseudoCoherent_of_faithfullyFlat_baseChange`: pseudo-coherence
-  descends along a faithfully flat ring map, Stacks 068R.
+  descends along a faithfully flat ring map.
 
 ## References
 
@@ -531,8 +530,6 @@ theorem isPseudoCoherentFrom_and_isPseudoCoherent_of_faithfullyFlat_baseChange
   ⟨isPseudoCoherentFrom_of_faithfullyFlat_baseChange f hf K m,
     pseudoCoherent_of_pseudoCoherentFrom_descent f K
       (isPseudoCoherentFrom_of_faithfullyFlat_baseChange f hf K)⟩
-
-/-! ### Descent along a finite principal open cover, Stacks 066D -/
 
 attribute [local instance] localizationAwayCommShift
 

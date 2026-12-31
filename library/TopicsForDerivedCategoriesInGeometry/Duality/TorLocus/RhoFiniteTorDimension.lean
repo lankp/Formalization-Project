@@ -21,7 +21,8 @@ The constituents of `ρ` (`rho`, `library/TopicsForDerivedCategoriesInGeometry/D
 isomorphisms, except for the
 restriction to `Z` of the base change map of the cartesian square `(u', p', p₃, j₂)`, in the
 notation of that file.  As `Z` is open in `U'` and `f` is the restriction of `p'` to it, that one is
-an isomorphism by [Nee23, Theorem 6.10].
+an isomorphism by `DCAG.Duality.baseChange_of_hasFiniteTorDimension`: the base change map of
+`(-)^×` is invertible where the base change of the proper morphism has finite Tor-dimension.
 
 ## Main results
 
@@ -62,8 +63,9 @@ Source statement ([Nee23]): Let `X ⟶ Y ⟶ Z` be composable 1-morphisms in `S_
 [GL26] takes `f` and `g` in `(Sp/S)_{Noeth,sep,fp}`.  That `Z` is Noetherian and that `f` is of
 finite presentation is not needed.
 
-For quasi-compact quasi-separated spaces finite tor-dimension is the notion of [GL26,
-Remark 4.2 (4)], by
+For quasi-compact quasi-separated spaces finite tor-dimension means that the complexes `Lf^*M`, for
+`M` quasi-coherent, have cohomology in one bounded range of degrees
+(`DCAG.RelativelyPerfect.HasGlobalFiniteTorDimension`, [GL26, Remark 4.2 (4)]), by
 `DCAG.RelativelyPerfect.hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension`. -/
 @[paper GL26 "lem:neeman186" "(1)", paper Nee23 "9.12" "(i), Noetherian algebraic spaces"]
 theorem isIso_rho_app_of_hasFiniteTorDimension (D : RhoData f g)

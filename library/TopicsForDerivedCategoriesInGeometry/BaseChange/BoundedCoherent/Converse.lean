@@ -17,7 +17,7 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGen
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
 
 /-!
-# GL26 Proposition 6.8, (2) ⇒ (1), from Theorem 1.3 and Lemmas 5.4 and 6.1
+# A kernel whose transform preserves `D^b_coh` is relatively perfect
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §6
 (`sec:properness`), over algebraic spaces.
@@ -28,8 +28,16 @@ proper and `E ∈ D_qc(Y₁ ×_S Y₂)` pseudo-coherent, if `Φ_E(D^b_coh(Y₁))
 
 ## Main results
 
-* `isRelativelyPerfect_of_transformOver_preserves_dbCoh`: Proposition 6.8, (2) ⇒ (1).
-* `isRelativelyPerfect_iff_transformOver_preserves_dbCoh`: Proposition 6.8.
+* `isRelativelyPerfect_of_transformOver_preserves_dbCoh`: the implication above.
+* `isRelativelyPerfect_iff_transformOver_preserves_dbCoh`: `E` is `p₁`-perfect if and only if
+  `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`.
+
+## Implementation notes
+
+By Theorem 1.3 (`isRelativelyPerfect_tfae`) it suffices that `E ⊗^L Lp₁^*A ∈ D^b_coh` for
+`A ∈ D^b_coh(Y₁)`.  This is tested by morphisms from the shifts of the compact generator
+`Lp₁^*G₁ ⊗^L Lp₂^*G₂` of `D_qc(Y₁ ×_S Y₂)` (Lemmas 5.4 and 6.1), which are morphisms from the shifts
+of `G₂` to `Φ_E(G₁^∨ ⊗^L A)`.
 
 ## References
 
@@ -81,8 +89,8 @@ def dualPullIso
     sheafHomUnitIsoDual ((pull f).obj G)
       (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f G hG)
 
-/-- **`R𝓗om(Lf^*G, E ⊗^L Lf^*A) ≅ Lf^*(G^∨ ⊗^L A) ⊗^L E`** for `G` perfect: Stacks 08JJ,
-associativity and symmetry of `⊗^L`, `dualPullIso` and Stacks 07A4. -/
+/-- **`R𝓗om(Lf^*G, E ⊗^L Lf^*A) ≅ Lf^*(G^∨ ⊗^L A) ⊗^L E`** for `G` perfect: `R𝓗om(P, M)` is
+`P^∨ ⊗^L M` for perfect `P`, and `Lf^*` commutes with duals (`dualPullIso`) and with `⊗^L`. -/
 def sheafHomPullIso
     (f : Y ⟶ X) (G A : D B S hS X) (hG : Perf X G) (E : D B S hS Y) :
     sheafHomObj ((pull f).obj G) (tensorObj E ((pull f).obj A)) ≅
@@ -119,7 +127,7 @@ def boxHomEquiv (G₁ : D B S hS Y₁) (G₂ : D B S hS Y₂) (M : D B S hS (pul
 
 end Box
 
-/-! ### Proposition 6.8, (2) ⇒ (1) -/
+/-! ### Relative perfectness from the preservation of `D^b_coh` -/
 
 /-- `R(p₂)_* R𝓗om(Lp₁^*G, E ⊗^L Lp₁^*A) ≅ Φ_E(G^∨ ⊗^L A)` is in `D^b_qc(Y₂)` for `G` perfect and
 `A ∈ D^b_coh(Y₁)`, if `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`: `G^∨ ⊗^L A ∈ D^b_coh(Y₁)`. -/

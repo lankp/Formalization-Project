@@ -228,8 +228,8 @@ structure BaseChangeData where
       DerivedCategory (ModuleCat.{max u v r w} (O.obj U))
   /-- The base change is left adjoint to the derived restriction of scalars. -/
   baseChangeAdj : ∀ {U V : Cᵒᵖ} (a : V ⟶ U), baseChange a ⊣ DRestrict.{w} O a
-  /-- Base change of a composite is the composite of base changes (functoriality, tag 0FNG):
-  for `a : W ⟶ V`, `b : V ⟶ U` in `Cᵒᵖ`, `baseChange (a ≫ b) ≅ baseChange a ⋙ baseChange b`. -/
+  /-- Base change of a composite is the composite of base changes: for `a : W ⟶ V`, `b : V ⟶ U` in
+`Cᵒᵖ`, `baseChange (a ≫ b) ≅ baseChange a ⋙ baseChange b`. -/
   baseChangeComp : ∀ {U V W : Cᵒᵖ} (a : W ⟶ V) (b : V ⟶ U),
     baseChange (a ≫ b) ≅ baseChange a ⋙ baseChange b
 

@@ -137,7 +137,7 @@ include hsq hX hf in
 /-- **Remark 4.10** (`rem:pointwise-square`): let `(U ⊆ X, j : V ⟶ X)` be an elementary
 distinguished square with `V = Spec A` affine, `f : Y ⟶ X` a proper morphism to a Noetherian
 algebraic space with `𝒪_X ≅ Rf_*𝒪_Y`, and `p : Y ×_X V ⟶ V` the projection.  Then `A` is Noetherian,
-`p` is a proper morphism to a Noetherian algebraic space with `𝒪_V ≅ Rp_*𝒪`, and Lemma 4.7 applies:
+`p` is a proper morphism to a Noetherian algebraic space with `𝒪_V ≅ Rp_*𝒪`, and
 for every closed subset `T'` of `|X| ∖ |U|`, the restrictions to `V` and to `Y ×_X V` are
 equivalences on the complexes supported over `T'` and on the Verdier quotients.
 

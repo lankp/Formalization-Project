@@ -11,14 +11,15 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.NonVacuity
 /-!
 # Pushforward and pullback along points: the spectrum of a field
 
-The hypotheses of [GL26, Lemma 3.1] hold over the spectrum of a field, and those of
-[GL26, Lemma 3.3] for the zero object.
+Let `i : Spec k ⟶ X` represent a point of a quasi-separated algebraic space.  Then `Ri_*` preserves
+`D^b_qc` ([GL26, Lemma 3.1]), and `Li^*E` is bounded if `E ⊗^L Ri_*𝒪` is ([GL26, Lemma 3.3]).  The
+hypotheses hold for the spectrum of a field, and those of the second statement for the zero object.
 
 ## Main results
 
-* `DCAG.Examples.dbqc_push_representative_nonVacuity`: non-vacuity of Lemma 3.1.
-* `DCAG.Examples.dbqc_pull_representative_of_dbqc_tensorObj_push_nonVacuity`: non-vacuity
-  of Lemma 3.3.
+* `DCAG.Examples.dbqc_push_representative_nonVacuity`: non-vacuity of `dbqc_push_representative`.
+* `DCAG.Examples.dbqc_pull_representative_of_dbqc_tensorObj_push_nonVacuity`: non-vacuity of
+  `dbqc_pull_representative_of_dbqc_tensorObj_push`.
 
 ## References
 

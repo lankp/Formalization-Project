@@ -203,10 +203,12 @@ $\phi\colon U_1 \to U_2$ is equivariant for the actions of $G$."
 schemes over an algebraically closed field which are Fourier–Mukai partners given by $E$, with $Y_2$
 reduced, and let a smooth connected group scheme $G$ of finite type act on $Y_1$. There is an action
 of $G$ on $Y_2$ with $\Theta_\lambda(\mathcal{O}_y) \cong \mathcal{O}_{\lambda y}$ for all points
-$\lambda$ of $G$ and $y$ of $Y_2$. The open subschemes $U_1$ and $U_2$ are stable under $G$, and
-every morphism $\phi \colon U_1 \to U_2$ over $k$ with $\Phi_E(\mathcal{O}_y) \cong
-\mathcal{O}_{\phi(y)}[m]$ for some $m$ at each point $y$ of $U_1$ is equivariant; the isomorphism of
-Proposition 3.15 is such a morphism.  The closed points $y$ are given as the morphisms
+$\lambda$ of $G$ and $y$ of $Y_2$. The open subschemes $U_1$ and $U_2$, the loci of the points that
+$\Phi_E$ and its inverse map to shifted points (`IsPartnerKernel.pointLocusFst`,
+`IsPartnerKernel.pointLocusSnd`), are stable under $G$, and every morphism $\phi \colon U_1 \to U_2$
+over $k$ with $\Phi_E(\mathcal{O}_y) \cong \mathcal{O}_{\phi(y)}[m]$ for some $m$ at each point $y$
+of $U_1$ is equivariant; the isomorphism $U_1 \cong U_2$ of `IsPartnerKernel.exists_iso_pointLocus`
+(Proposition 3.15) is such a morphism.  The closed points $y$ are given as the morphisms
 $\operatorname{Spec} k \to Y$ over $k$. -/
 @[paper Lan26n "prop:action"]
 theorem exists_modObj_forall_iso [IsAlgClosed k] [Smooth G.hom] [QuasiCompact G.hom]

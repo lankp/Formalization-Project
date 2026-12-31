@@ -43,7 +43,7 @@ variable {X X' X'' Y Y' Y'' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (f' : X' ⟶
 
 /-- The comparison of the two composite inverse images around a rectangle is the horizontal pasting
 of the comparisons of its two squares, up to the comparisons
-`AlgebraicGeometry.Space.modulePullbackCompIso` of Stacks 03LU. -/
+`AlgebraicGeometry.Space.modulePullbackCompIso`. -/
 theorem modulePullbackSquareComparison_horizontal (comm : g' ≫ f = f' ≫ g)
     (comm' : g'' ≫ f' = f'' ≫ h) (M : Modules.{u, u} B S hS Y.1 Y.2) :
     (modulePullback B S hS f'').map ((modulePullbackCompIso B S hS h g).inv.app M) ≫

@@ -29,17 +29,19 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # Duals of perfect objects on a ringed site
 
-Let `(C, O)` be a ringed site. The **dual** of an object `K` of `D(O)` is
-`K^∨ = RSheafHom(K, O)`, the derived internal Hom into the structure sheaf placed in degree
-zero (`AlgebraicGeometry.RingedSite.derivedDual`, Stacks 08JD). This file proves the first
-assertion of **Stacks 08JJ**: if `K` is perfect then so is `K^∨`.
+Let `(C, O)` be a ringed site. The **dual** of an object `K` of `D(O)` is `K^∨ = RSheafHom(K, O)`,
+the derived internal Hom into the structure sheaf placed in degree zero
+(`AlgebraicGeometry.RingedSite.derivedDual`). If `K` is perfect then so is `K^∨`.
 
-The argument is the one of the source. Perfectness is local, so it suffices to produce a
-strictly perfect model of `K^∨` above a covering of each object of the site; over a member `V`
-of a covering on which `K` is modelled by a strictly perfect complex `E` of `O|_V`-modules, the
-dual is modelled by the internal Hom complex `SheafHom(E, O|_V)`, whose degree-`n` term is the
-dual `Hom(E^{-n}, O|_V)` of a direct summand of a finite free module and hence again a direct
-summand of a finite free module.
+Perfectness is local, so it suffices to produce a strictly perfect model of `K^∨` above a covering
+of each object of the site; over a member `V` of a covering on which `K` is modelled by a strictly
+perfect complex `E` of `O|_V`-modules, the dual is modelled by the internal Hom complex
+`SheafHom(E, O|_V)`, whose degree-`n` term is the dual `Hom(E^{-n}, O|_V)` of a direct summand of a
+finite free module and hence again a direct summand of a finite free module.
+
+Two further properties of the dual of a perfect object are in other files: `K` is its own bidual, by
+`AlgebraicGeometry.RingedSite.isIso_derivedBidual_of_isPerfect`, and
+`M ⊗^L_O K^∨ ≅ RSheafHom_O(K, M)`, by `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso`.
 
 ## Main results
 
@@ -49,85 +51,21 @@ summand of a finite free module.
   Hom complex `SheafHom(E, O[0])` of a strictly perfect complex is strictly perfect.
 * `AlgebraicGeometry.RingedSite.restrictStructureSheafComplexIso`: the restriction of the
   structure sheaf complex to a slice is the structure sheaf complex of the slice.
-* `AlgebraicGeometry.RingedSite.isPerfect_derivedDual`: **Stacks 08JJ**, the dual of a perfect
-  object of `D(O)` is perfect.
+* `AlgebraicGeometry.RingedSite.isPerfect_derivedDual`: the dual of a perfect object is perfect.
 
 ## Implementation notes
 
-The degreewise description of the internal Hom complex is Stacks 08JH,
-`AlgebraicGeometry.RingedSite.strictlyPerfectHomDegreeIso`: the `n`-th term of `SheafHom(E, F)`
-is `∐_q Hom(E^{-q}, F^{n-q})`. For `F = O[0]` every target `F^{n-q}` with `q ≠ n` vanishes, so
-the coproduct collapses to the single summand `Hom(E^{-n}, O)`; both boundedness and the
-termwise condition are then read off from `E` at the index `-n`.
+By `AlgebraicGeometry.RingedSite.strictlyPerfectHomDegreeIso` the `n`-th term of `SheafHom(E, F)`
+is `∐_q Hom(E^{-q}, F^{n-q})`. For `F = O[0]` only the summand `Hom(E^{-n}, O)` is nonzero.
 
-The dual of a finite free module is computed through the monoidal closed structure on sheaves
-of modules rather than through the explicit internal Hom presheaf: `Hom_O(-, O)` is
-`MonoidalClosed.internalHom` in its first variable at the unit, which turns the coproduct
-`O^{⊕n}` into the product of the duals, and
-`DCAG.SheafOfModules.InternalHom.ihomIsoInternalHom` identifies that with the internal Hom
-sheaf of Stacks 03EM. A direct summand is a retract, so applying a contravariant functor to a
-retract of `O^{⊕n}` suffices.
+The dual of a finite free module is computed with the monoidal closed structure on sheaves of
+modules: `Hom_O(-, O)` turns the coproduct `O^{⊕n}` into the product of the duals.
+`DCAG.SheafOfModules.InternalHom.ihomIsoInternalHom` identifies this with the internal Hom sheaf.
 
-The identification of the dual with its local model uses Stacks 08JB for the restriction of a
-derived internal Hom to a slice (`AlgebraicGeometry.RingedSite.derivedHomRestrictionIso`) and
-Stacks 08JH for the comparison of the derived internal Hom out of a strictly perfect complex
-with the ordinary internal Hom complex
-(`AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison`), taken at the derived internal
-Hom datum carried by the bifunctor `RSheafHom(-, -)` itself,
-`AlgebraicGeometry.RingedSite.derivedInternalHomOfBifunctor`.
-
-The universes are the diagonal `RingedSite.{u, u, u}`, free in `u`. The diagonal itself is
-forced by the two clusters the proof joins, and is not a narrowing introduced here. The derived
-internal Hom cluster — `AlgebraicGeometry.RingedSite.derivedDual` and Stacks 08JA, 08JB, 08JD,
-08JH — is stated at `RingedSite.{u, u, u}` with modules in `SheafOfModules.{u}`, because
-`AlgebraicGeometry.RingedSite.internalHomSheaf` lands in `SheafOfModules.{max u v m}` and so
-forces `max u v m = m`; and the perfectness cluster —
-`isPerfect_of_forall_coveringFamily_strictlyPerfect` and everything under it, down to
-Stacks 08FR in
-`Preliminaries.CohomologyOnSites.StrictlyPerfect.LocalRepresentationOfADerivedMap`
-— is stated at `RingedSite.{u, u, w}` with modules in `SheafOfModules.{w}`, the module universe
-being tied to the ring universe by strict perfectness and the morphism universe to the object
-universe by Stacks 08FR. Taking `w = u` joins them.
-
-Nothing in the argument forces the universe *value* `0`, and the neighbouring
-`RingedSite.{0, 0, 0}` statements of this chapter (Stacks 08G8 in
-`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PerfectnessCriterion`, Stacks 08GA in
-`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DirectSummands`) are pinned by their own
-inputs, not by anything here.
-
-## What this file does not contain
-
-Stacks 08JJ has four assertions; only the first is proved here. Of the other three:
-
-* `(K^∨)^∨ ≅ K` for `K` perfect **is** in the library, elsewhere. The canonical map
-  `K ⟶ (K^∨)^∨` is `AlgebraicGeometry.RingedSite.derivedBidual` in
-  `Preliminaries.CohomologyOnSites.InternalHom.DerivedBidual`, and
-  `AlgebraicGeometry.RingedSite.isIso_derivedBidual_of_isPerfect` in
-  `Preliminaries.CohomologyOnSites.InternalHom.EvaluationPerfect` asserts that it is
-  an isomorphism, with perfectness of `K` its only hypothesis.
-* the isomorphism `M ⊗^L_O K^∨ ≅ RSheafHom_O(K, M)`, functorial in `M`, **is** in the library,
-  as `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso` with
-  `derivedDualTensorSheafHomIso_naturality`, in
-  `Preliminaries.CohomologyOnSites.Perfect.DualTensorSheafHom`. It is the
-  canonical map `AlgebraicGeometry.RingedSite.derivedTensorDualToSheafHom` (Stacks 08JD), which
-  is an isomorphism for perfect `K` by
-  `AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect`
-  of `Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCompositionPerfect`, for an
-  arbitrary derived tensor product datum, for arbitrary `M`, and with perfectness of `K` as the
-  only hypothesis. Its proof replaces invertibility of the derived morphism by quasi-isomorphy
-  of a morphism of *complexes* at one choice of models
-  (`AlgebraicGeometry.RingedSite.isIso_derivedSheafHomComposition_of_coversTop`), which is local
-  on the site, so the condition may be checked over the members of the covering that
-  perfectness supplies.
-* the identification `H⁰(C, M ⊗^L_O K^∨) = Hom_{D(O)}(K, M)` **is** in the library too, as
-  `AlgebraicGeometry.RingedSite.derivedDualTensorGlobalSectionsEquiv` in
-  `Preliminaries.CohomologyOnSites.Perfect.DualTensorSheafHom`: the degree-zero
-  global hypercohomology of the previous item, followed by Stacks 08JA
-  (`AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsEquiv`). On a ringed space the
-  bijectivity of the canonical map
-  `AlgebraicGeometry.RingedSite.derivedTensorDualGlobalSectionsMap` (Stacks 08JD) is
-  `DCAG.SheafOfModules.bijective_derivedTensorDualGlobalSectionsMap_of_isPerfect` of
-  `StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.PerfectDualGlobalSections`.
+The dual is identified with its local model by the restriction of a derived internal Hom to a slice
+(`AlgebraicGeometry.RingedSite.derivedHomRestrictionIso`) and the comparison of the derived internal
+Hom out of a strictly perfect complex with the internal Hom complex
+(`AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison`).
 
 ## References
 
@@ -179,7 +117,7 @@ private def unitDualFreeIso (n : ℕ) :
     HasFiniteBiproducts.of_hasFiniteProducts
   DCAG.SheafOfModules.InternalHom.ihomFreeIsoProduct X.O _ _ ≪≫ biproductIso _
 
-/-- The monoidal-closed dual of `M` is Stacks 03EM's internal Hom sheaf `Hom_O(M, O)`: both
+/-- The monoidal-closed dual of `M` is the internal Hom sheaf `Hom_O(M, O)`: both
 are right adjoint to tensoring by `M`, evaluated at the structure sheaf. -/
 private def unitDualIsoInternalHomSheaf
     (M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
@@ -263,13 +201,13 @@ def restrictStructureSheafComplexIso (V : X.C) :
     (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V)
     (ComplexShape.up ℤ) 0).app _
 
-/-- **Stacks 08JJ, first assertion.** Let `(C, O)` be a ringed site and let `K` be a perfect
-object of `D(O)`. Then the dual `K^∨ = RSheafHom(K, O)` is perfect as well.
+/-- **The dual of a perfect object is perfect.** Let `(C, O)` be a ringed site and let `K` be a
+perfect object of `D(O)`. Then the dual `K^∨ = RSheafHom(K, O)` is perfect as well.
 
 Perfectness is local, so it is enough to model `K^∨` above a covering of each object of the
 site. Over a member `V` on which `K` is modelled by a strictly perfect complex `E`, the
-restriction of `K^∨` is `RSheafHom(K|_V, O|_V)` by Stacks 08JB, which is the class of the
-internal Hom complex `SheafHom(E, O|_V)` by Stacks 08JH; and that complex is strictly perfect
+restriction of `K^∨` is `RSheafHom(K|_V, O|_V)`, which is the class of the internal Hom complex
+`SheafHom(E, O|_V)`, since `E` is strictly perfect; and that complex is strictly perfect
 because the dual of a direct summand of a finite free module is again one. -/
 @[stacks 08JJ "the dual of a perfect object is perfect",
   sga "6 I 7.3" "perfect ⇒ dual perfect",

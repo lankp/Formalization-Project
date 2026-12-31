@@ -14,8 +14,8 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInvers
 
 For a cartesian square of schemes with `g : Y' ⟶ Y` a morphism of affine schemes, `f : X ⟶ Y`
 proper, flat and of finite presentation and `f`, `g` Tor independent, the base change map
-`L(g')^*a(K) ⟶ a'(Lg^*K)` of [Stacks, Tag 0AA6] is invertible for every `K ∈ D_QCoh(𝒪_Y)`:
-[Stacks, Tag 0AA8], part (1).
+`L(g')^*a(K) ⟶ a'(Lg^*K)` ([Stacks, Tag 0AA6]) is invertible for every `K ∈ D_QCoh(𝒪_Y)`
+([Stacks, Tag 0AA8], part (1)).
 
 ## Main results
 
@@ -43,10 +43,10 @@ variable {X' X Y' Y : Scheme.{u}} [CompactSpace X'] [QuasiSeparatedSpace X'] [Co
   [QuasiSeparatedSpace X] [CompactSpace Y'] [QuasiSeparatedSpace Y'] [CompactSpace Y]
   [QuasiSeparatedSpace Y] {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
 
-/-- **[Stacks, Tag 0AA8], part (1).**  For a cartesian square with `g : Y' ⟶ Y` a morphism of affine
-schemes, `f : X ⟶ Y` proper, flat and of finite presentation and `f`, `g` Tor independent, the base
-change map `L(g')^*a(K) ⟶ a'(Lg^*K)` of [Stacks, Tag 0AA6] is invertible for every
-`K ∈ D_QCoh(𝒪_Y)`. -/
+/-- **Affine base change of a proper flat morphism** ([Stacks, Tag 0AA8], part (1)). For a cartesian
+square with `g : Y' ⟶ Y` a morphism of affine schemes, `f : X ⟶ Y` proper, flat and of finite
+presentation and `f`, `g` Tor independent, the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)`
+([Stacks, Tag 0AA6]) is invertible for every `K ∈ D_QCoh(𝒪_Y)`. -/
 @[stacks 0AA8 "part (1)"]
 theorem isIso_twistedInverseImageBaseChangeMap_app_of_flat (sq : IsPullback g' f' f g)
     [IsAffine Y] [IsAffine Y'] [IsProper f] [Flat f] [LocallyOfFinitePresentation f]

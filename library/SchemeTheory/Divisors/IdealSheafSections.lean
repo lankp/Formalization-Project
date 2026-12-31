@@ -277,7 +277,7 @@ def dualBasisOneOfPrincipal (I : X.IdealSheafData) (U : X.affineOpens)
   DCAG.SheafOfModules.DualBasisOne.ofSmulBijective _ hfmem.choose
     (bijective_smulSectionMap_resSection I U hf hfnzd hfmem.choose_spec)
 
-/-! ### The forward direction of Tag 01WS -/
+/-! ### Local equations define effective Cartier divisors -/
 
 /-- Off the support of the ideal sheaf there is an affine open on which the ideal is the unit
 ideal: some section of the ideal does not vanish at the point, and on the basic open where it is

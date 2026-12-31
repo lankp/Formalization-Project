@@ -24,7 +24,7 @@ The positive-degree module-valued Čech cohomology of an injective sheaf of modu
 
 ## Main results
 
-* `isZero_cechComplex_homology_of_injective` is the positive-degree half of Stacks Tag 01EP.
+* `isZero_cechComplex_homology_of_injective`: the vanishing ([Stacks, Tag 01EP], positive degrees).
 
 ## References
 
@@ -63,17 +63,18 @@ private theorem res_alt_sum_res {Y : Type*} [TopologicalSpace Y]
   rw [res_sum]
   exact Finset.sum_congr rfl fun a _ ↦ by rw [res_zsmul, res_res]
 
-/-! ### Tag 09SZ in component form -/
+/-! ### Exactness of the Čech complex of a flasque sheaf, in components -/
 
 section Flasque
 
 variable {T : TopCat.{uX}} {κ : Type uM} (W : κ → Opens T)
   (F : TopCat.Sheaf AddCommGrpCat.{uM} T)
 
-/-- **Stacks 09SZ, in component form.** Let `F` be a flasque sheaf of abelian groups. A family
-of sections of `F` over the intersections selected by the tuples of length `q + 2`, whose
-alternating sum of restrictions along the face maps vanishes, is itself the alternating sum of
-restrictions of a family indexed by the tuples of length `q + 1`. -/
+/-- **The Čech complex of a flasque sheaf is exact in positive degrees, in components**
+([Stacks, Tag 09SZ]). Let `F` be a flasque sheaf of abelian groups. A family of sections of `F` over
+the intersections selected by the tuples of length `q + 2`, whose alternating sum of restrictions
+along the face maps vanishes, is itself the alternating sum of restrictions of a family indexed by
+the tuples of length `q + 1`. -/
 theorem exists_sum_res_eq [F.IsFlasque] (q : ℕ)
     (g : ∀ y : Fin (q + 2) → κ, ToType (F.obj.obj (op (inter W y))))
     (hg : ∀ x : Fin (q + 3) → κ, ∑ a : Fin (q + 3), (-1 : ℤ) ^ (a : ℕ) •
@@ -336,8 +337,8 @@ end Elements
 
 /-! ### The positive-degree vanishing -/
 
-/-- **Stacks 01EP, positive degrees.** The positive-degree module-valued Čech cohomology of an
-injective sheaf of modules vanishes. -/
+/-- **Čech cohomology of an injective sheaf of modules vanishes in positive degrees.** The
+positive-degree module-valued Čech cohomology of an injective sheaf of modules vanishes. -/
 @[stacks 01EP "positive degrees"]
 public theorem isZero_cechComplex_homology_of_injective
     (V : Opens X) (U : ι → Opens X) (hU : V = ⨆ i, U i)

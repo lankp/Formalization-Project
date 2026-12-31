@@ -27,54 +27,32 @@ public import Preliminaries.DerivedCategories.Absolute
 public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
 
 /-!
-# Restricting the input of the Gysin map to an equation chart
+# Restriction of relative differential forms to an open subscheme
 
-The Gysin map of [Stacks, Tag 0G83] is built from *global* equations: it consumes
-`DCAG.Gysin.IsCutOutByEquations i f` for `f : I → Γ(X, 𝒪_X)`. The gluing of [Stacks, Tag 0G86]
-has only *local* equations, one family `f : I → Γ(X, W)` per chart `W`, so to call Tag 0G83 on a
-chart one must move the whole situation onto the open subscheme `W`. This file provides the two
-pieces that make that move:
-
-* the chart-local form of the hypothesis, `DCAG.Gysin.IsCutOutByEquationsOn i W f`, and its
-  transport along the restricted closed immersion `i ∣_ W`, which turns it into the *global*
-  hypothesis `DCAG.Gysin.IsCutOutByEquations (i ∣_ W)` on `W.toScheme`;
-* the identification `(Ω^n_{X/S})|_W ≅ Ω^n_{W/S}` of relative differential forms in every degree
-  `n`, the degree-`n` analogue of `DCAG.AlgebraicGeometry.DifferentialsRestrict.restrictIso`.
+For a morphism `π : X ⟶ S` and an open `W` of `X`, the restriction of `Ω^n_{X/S}` to `W` is
+`Ω^n_{W/S}`, in every degree `n`. This is the analogue in degree `n` of
+`DCAG.AlgebraicGeometry.DifferentialsRestrict.restrictIso`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.DifferentialsRestrict.restrictFormsIso`: for a commutative square
-  whose horizontal arrows are an open immersion `f : X' ⟶ X` and an étale `g : S' ⟶ S`, the
-  identification `(Ω^n_{X/S})|_{X'} ≅ Ω^n_{X'/S'}` in every degree.
-* `DCAG.AlgebraicGeometry.DifferentialsRestrict.relativeDifferentialFormsRestrictIso`: the
-  special case `(Ω^n_{X/S})|_W ≅ Ω^n_{W/S}` of an open subscheme over the same base, and
-  `relativeDifferentialFormsRestrictIsoOfEq`, the same with the structural morphism of `W`
-  presented as an arbitrary morphism equal to `W.ι ≫ π`.
+* `DCAG.AlgebraicGeometry.DifferentialsRestrict.restrictFormsIso`: for a commutative square whose
+  horizontal arrows are an open immersion `f : X' ⟶ X` and an étale `g : S' ⟶ S`, the identification
+  `(Ω^n_{X/S})|_{X'} ≅ Ω^n_{X'/S'}` in every degree.
+* `DCAG.AlgebraicGeometry.DifferentialsRestrict.relativeDifferentialFormsRestrictIso`: the special
+  case `(Ω^n_{X/S})|_W ≅ Ω^n_{W/S}` of an open subscheme over the same base, and
+  `relativeDifferentialFormsRestrictIsoOfEq`, the same with the structural morphism of `W` presented
+  as an arbitrary morphism equal to `W.ι ≫ π`.
 
 ## Implementation notes
 
-The chart-local hypothesis is phrased on the opens of `X` contained in `W` rather than on the
-opens of `W.toScheme`, because that is the form a chart of
-`DCAG.Gysin.GysinChartData` comes in: its fields are indexed by `V : X.Opens` together with
-`V ≤ ambient a`. The transport is then the order isomorphism between the opens of `W.toScheme`
-and the opens of `X` below `W`, which is `W.ι ''ᵁ ·` one way and `W.ι ⁻¹ᵁ ·` the other
-(`AlgebraicGeometry.IsOpenImmersion.opensEquiv`). Nothing deeper happens: the `exists_eq_sum`
-field of `DCAG.Gysin.IsCutOutByEquations` is already quantified over *all* opens, so the
-content of the transport is only the bookkeeping of restriction maps, and every such
-bookkeeping step is `CategoryTheory.Subsingleton.elim` in the poset `X.Opens`.
-
-The forms isomorphism is the composite named in [Stacks, Tag 0FLV]: restriction along an open
-immersion is the inverse image (`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`),
-and on inverse images the canonical map
-`AlgebraicGeometry.Scheme.Hom.relativeDifferentialFormsMap` of a square with étale horizontal
-arrows is an isomorphism in every degree. Only this étale case is used, so no hypothesis on `π`
-is needed.
+Restriction along an open immersion is the inverse image
+(`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`), and on inverse images the canonical
+map `AlgebraicGeometry.Scheme.Hom.relativeDifferentialFormsMap` of a square with étale horizontal
+arrows is an isomorphism in every degree.
 
 ## References
 
 * [Stacks Project, Tag 0FLV](https://stacks.math.columbia.edu/tag/0FLV)
-* [Stacks Project, Tag 0G83](https://stacks.math.columbia.edu/tag/0G83)
-* [Stacks Project, Tag 0G86](https://stacks.math.columbia.edu/tag/0G86)
 -/
 
 @[expose] public noncomputable section

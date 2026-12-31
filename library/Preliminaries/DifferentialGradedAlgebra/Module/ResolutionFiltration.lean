@@ -15,11 +15,11 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.PropertyIResolution
 # The resolution has property (I)
 
 Let `(A, d)` be a differential graded algebra and `M` a right differential graded `A`-module. The
-tower `I₀ → I₁ → ⋯` of Tag 09KT has the totalization `I = ∏_{j ≥ 0} Iⱼ[-j]`. It has property (I)
-by the filtration `F_{2i} I = ∏_{j ≥ i} Iⱼ[-j]` and
-`F_{2i+1} I = I'ᵢ[-i] × ∏_{j ≥ i+1} Iⱼ[-j]`, where `0 → I'ᵢ → Iᵢ → I''ᵢ → 0` is the admissible short
-exact sequence of Tag 09KT(3). The graded pieces are `I''ᵢ[-i]` and `I'ᵢ[-i]`, products of shifts of
-`A^∨`.
+tower `I₀ → I₁ → ⋯` of the injections of `DifferentialGradedModule.exists_dual_injection` has the
+totalization `I = ∏_{j ≥ 0} Iⱼ[-j]`. It has property (I) by the filtration
+`F_{2i} I = ∏_{j ≥ i} Iⱼ[-j]` and `F_{2i+1} I = I'ᵢ[-i] × ∏_{j ≥ i+1} Iⱼ[-j]`, where
+`0 → I'ᵢ → Iᵢ → I''ᵢ → 0` is the admissible short exact sequence with outer terms products of shifts
+of `A^∨`. The graded pieces are `I''ᵢ[-i]` and `I'ᵢ[-i]`.
 
 ## Main definitions
 
@@ -123,7 +123,8 @@ theorem resolutionTotal.π_d_eq (i : ℕ) (x : (resolutionTotal M).M)
   rw [resolutionTotal.π_d, resolutionTotal.towerTwistComp_eq_zero M i x h, add_zero,
     towerFactor_d, LinearMap.smul_apply, Units.smul_def]
 
-/-- The injection of `Mᵢ` into `Iᵢ` with the admissible short exact sequence of Tag 09KT. -/
+/-- The injection of `Mᵢ` into `Iᵢ` with the admissible short exact sequence
+`0 → I'ᵢ → Iᵢ → I''ᵢ → 0` of `DifferentialGradedModule.exists_dual_injection`. -/
 def resolutionStep (i : ℕ) : DualResolutionStep (resolutionModule M i) :=
   dualResolutionStep (resolutionModule M i)
 

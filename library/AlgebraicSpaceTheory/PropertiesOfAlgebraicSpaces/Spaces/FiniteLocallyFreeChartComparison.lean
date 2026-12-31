@@ -49,7 +49,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
-/-! ### The slice comparison of Stacks 04M0 on the small étale ringed sites -/
+/-! ### The slice at a chart and the small étale ringed site of the chart -/
 
 /-- Postcomposition with an étale morphism `f : X ⟶ Y`, between the categories of the small étale
 ringed sites. -/

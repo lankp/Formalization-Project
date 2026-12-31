@@ -16,8 +16,8 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparationM
 # Descent of representability along a surjective étale morphism
 
 Let `Z ⟶ W` be a separated and locally quasi-finite morphism from an algebraic space to a scheme and
-`T' ⟶ W` a surjective étale morphism of schemes. If `Z ×_W T'` is a scheme, then so is `Z`. This is
-the last step of Stacks 03XW.
+`T' ⟶ W` a surjective étale morphism of schemes. If `Z ×_W T'` is a scheme, then so is `Z`
+([Stacks, Tag 03XW], the last step).
 
 ## References
 

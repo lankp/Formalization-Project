@@ -245,9 +245,9 @@ variable {S B σ τ : Type u} [CommRing S] [CommRing B] [SetLike σ S] [AddSubgr
   [SetLike τ B] [AddSubgroupClass τ B] {𝒮 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒮] [GradedRing ℬ]
 
 open DCAG.AlgebraicGeometry.ProjMapTwistDegreeSection in
-/-- The comparison `(Proj φ)^*𝒪(n) ⟶ 𝒪(n)` of Tag 01MY for an everywhere defined `φ`, as the
-composite whose value on homogeneous global sections is
-`DCAG.AlgebraicGeometry.ProjMapTwistDegreeSection.composite_degreeSection`. -/
+/-- For a graded ring map `φ` that defines a morphism on all of `Proj`, the comparison
+`(Proj φ)^*𝒪(n) ⟶ 𝒪(n)` ([Stacks, Tag 01MY]), as the composite whose value on homogeneous global
+sections is `DCAG.AlgebraicGeometry.ProjMapTwistDegreeSection.composite_degreeSection`. -/
 def projMapTwist (φ : 𝒮 →+*ᵍ ℬ)
     (hφ : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒮).map φ) (n : ℤ) :
     (Scheme.Modules.pullback (AlgebraicGeometry.Proj.map φ hφ)).obj (twistingSheafModule 𝒮 n) ⟶

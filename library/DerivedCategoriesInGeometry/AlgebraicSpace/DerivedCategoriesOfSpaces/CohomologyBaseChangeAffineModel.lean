@@ -27,7 +27,7 @@ of the derived with the degreewise pullback. These maps are transitive along sta
 
 When `RΓ(X, 𝒢^•) ≅ M^•` for a bounded complex `M^•` of finite projective `R`-modules and every
 pullback map is invertible, the isomorphisms `RΓ(X', (g')^*𝒢^•) ≅ M^• ⊗_R R'` they induce are
-functorial in `R'`. This is the form of Stacks 0A1Q.
+functorial in `R'` ([Stacks, Tag 0A1Q]).
 
 ## Main definitions
 
@@ -36,6 +36,10 @@ functorial in `R'`. This is the form of Stacks 0A1Q.
 ## Main results
 
 * `AlgebraicGeometry.Space.smallEtaleDerivedPullbackQComparison_comp`: the comparisons compose.
+
+## References
+
+* [Stacks Project, Tag 0A1Q](https://stacks.math.columbia.edu/tag/0A1Q)
 -/
 
 @[expose] public noncomputable section
@@ -116,8 +120,8 @@ section Bridge
 variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
   (g' : X' ⟶ X)
 
-/-- The composite of Stacks 0DKH attached to `φ`, followed by `Rf'_*ψ`, is the one attached to
-`φ ≫ ψ`. -/
+/-- For `φ : L(g')^*K ⟶ K₁` let `Lg^*Rf_*K ⟶ Rf'_*K₁` be the base change map followed by `Rf'_*φ`
+([Stacks, Tag 0DKH]). Followed by `Rf'_*ψ` it is the map attached to `φ ≫ ψ`. -/
 theorem smallEtaleDerivedBaseChangeComp_comp (w : g' ≫ f = f' ≫ g)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     {K₁ K₂ : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X'))}

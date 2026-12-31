@@ -33,8 +33,13 @@ categories with morphisms in `Type u`.
 
 ## Main definitions
 
-* `DCAG.Examples.HasGluingSetupModel`: Setup 4.4 of [LP26] holds for categories equivalent
-  to three given ones.
+* `DCAG.Examples.HasGluingSetupModel`: the gluing setup holds for categories equivalent to three
+  given ones.
+
+The *gluing setup* ([LP26, Setup 4.4]) is `DCAG.WeakApproximability.GluingSetup`: a recollement
+`D_Z → D → D_U` with weakly approximable outer terms, a compact generator `G'` of `D` with
+`Hom(G', G'[n]) = 0` for `n ≫ 0`, a compact generator of `D_U`, and `t`-structures and weak
+approximation data that fit to them.
 
 ## Main results
 
@@ -48,12 +53,15 @@ categories with morphisms in `Type u`.
 
 ### Hypotheses shown to hold together
 
-* [LP26, Theorem 1.1, Lemmas 4.2, 4.3 and 4.6, Proposition 4.8, Remarks 4.9 and 5.1]: a recollement
-  with weakly approximable outer terms and a compact generator `G` of the middle term with
-  `Hom(G, G[n]) = 0` for `n ≫ 0`; Setup 4.4.
-* [LP26, Corollary 1.2]: a Noetherian algebraic space and a closed subset, neither empty nor
-  everything, for which the category is not zero.
-* [GL26, Lemmas A.1 and A.4, Remark A.5]: the recollement of an open immersion.
+* A recollement with weakly approximable outer terms and a compact generator `G` of the middle term
+  with `Hom(G, G[n]) = 0` for `n ≫ 0`, and the gluing setup: the hypotheses of the gluing theorem
+  `isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement` and of the steps of its proof
+  ([LP26, Theorem 1.1 and Sections 4 and 5]).
+* A Noetherian algebraic space and a closed subset, neither empty nor everything, for which the
+  category of the objects with support in it is not zero. This category is weakly approximable and
+  coherent (`satisfiesWA_of_qcqs`, `isCoherent_dqcZ_of_isNoetherianSpace`, [LP26, Corollary 1.2]).
+* The recollement of an open immersion, `exists_recollement_dqcZ_of_isOpenImmersion`
+  ([GL26, Lemma A.4]).
 
 ## References
 
@@ -91,11 +99,12 @@ variable (DZ D DU) in
 omit [IsTriangulated DZ] [IsTriangulated D] [IsTriangulated DU] [LocallySmall.{w} DZ]
   [LocallySmall.{w} D] [LocallySmall.{w} DU] [HasCoproducts.{w} DZ] [HasCoproducts.{w} D]
   [HasCoproducts.{w} DU] in
-/-- Setup 4.4 of [LP26] holds for triangulated categories with morphisms in `Type w` and direct
-sums indexed by `Type w` that are equivalent to `D_Z`, `D` and `D_U` as triangulated categories.
-The first two weak approximation data of the setup show that the outer terms are weakly
+/-- The gluing setup `GluingSetup` holds for triangulated categories with morphisms in `Type w` and
+direct sums indexed by `Type w` that are equivalent to `D_Z`, `D` and `D_U` as triangulated
+categories. The first two weak approximation data of the setup show that the outer terms are weakly
 approximable, and the setup contains a compact generator of the middle one, so that the hypotheses
-of Theorem 1.1 of [LP26] hold as well. -/
+of the gluing theorem `isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement` hold as well
+([LP26, Setup 4.4 and Theorem 1.1]). -/
 def HasGluingSetupModel : Prop :=
   ∃ (DZ' : Type uZ) (D' : Type uD) (DU' : Type uU)
     (_ : Category.{w} DZ') (_ : Category.{w} D') (_ : Category.{w} DU')
@@ -114,8 +123,8 @@ def HasGluingSetupModel : Prop :=
 
 /-- Let `D_Z → D → D_U` be a recollement of triangulated categories with `w`-small morphism types
 and direct sums indexed by `Type w`, whose outer terms are weakly approximable, and let `G'` be a
-compact generator of `D` with `Hom(G', G'[n]) = 0` for `n ≫ 0`.  Then Setup 4.4 of [LP26] holds for
-equivalent categories. -/
+compact generator of `D` with `Hom(G', G'[n]) = 0` for `n ≫ 0`.  Then the gluing setup `GluingSetup`
+holds for equivalent categories ([LP26, Setup 4.4]). -/
 theorem hasGluingSetupModel_of_recollement (R : Recollement DZ D DU)
     (hZ : IsWeaklyApproximable.{w} DZ) (hU : IsWeaklyApproximable.{w} DU)
     {G' : D} (hG'c : IsCompactAb.{w} G') (hG'g : IsZeroDetecting G')
@@ -211,8 +220,9 @@ theorem exists_recollement_openPointsSubspace (hX : IsNoetherianSpace X) (hV : I
 /-- Let `X` be a Noetherian algebraic space and `V ⊆ |X|` open, neither empty nor everything, with
 open subspace `U`.  In every recollement `D_qc(U) → D_qc(X) → D_{qc,X∖U}(X)` the three terms are not
 zero, the outer ones are weakly approximable, and `D_qc(X)` has a compact generator `G` with
-`Hom(G, G[n]) = 0` for `n ≫ 0`.  So the hypotheses of [LP26, Theorem 1.1] and Setup 4.4 of [LP26]
-hold for categories equivalent to the three terms. -/
+`Hom(G, G[n]) = 0` for `n ≫ 0`.  So the gluing setup `GluingSetup` and the hypotheses of the gluing
+theorem `isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement` hold for categories equivalent
+to the three terms ([LP26, Setup 4.4 and Theorem 1.1]). -/
 theorem hasGluingSetupModel_openPointsSubspace (hX : IsNoetherianSpace X) (hV : IsOpen V)
     (hne : V.Nonempty) (hne' : Vᶜ.Nonempty)
     (R : Recollement (DqcZ (openPointsSubspace B S hS _ V hV) Set.univ) (DqcZ X Set.univ)

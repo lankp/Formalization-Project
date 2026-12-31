@@ -96,8 +96,9 @@ tor-dimension.
 The source takes the four morphisms in `(Sp/S)_{Noeth,sep,fp}` and `u` flat.  Of these hypotheses
 only that `X` and `X'` are Noetherian is needed.
 
-For quasi-compact quasi-separated spaces finite tor-dimension is the notion of [GL26,
-Remark 4.2 (4)], by
+For quasi-compact quasi-separated spaces finite tor-dimension means that the complexes `Lf^*M`, for
+`M` quasi-coherent, have cohomology in one bounded range of degrees
+(`DCAG.RelativelyPerfect.HasGlobalFiniteTorDimension`, [GL26, Remark 4.2 (4)]), by
 `DCAG.RelativelyPerfect.hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension`. -/
 @[paper GL26 "lem:neeman188" "(first part, (1))"]
 theorem isIso_shriekBaseChange_app_of_isFlat_of_hasFiniteTorDimension

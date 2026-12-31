@@ -24,14 +24,13 @@ import Preliminaries.HomologicalAlgebra.Homology.TotalComplexQuasiIso
 /-!
 # The alternating Čech comparison, naturally in the presheaf and totalized
 
-Let `X` be a topological space and `U : I → Opens X` a family of open subsets. Both the
-alternating Čech complex of Stacks 01FH and Mathlib's Čech complex are functors of the
-coefficient presheaf, and the canonical inclusion of the first into the second is natural: a
-morphism of presheaves acts on cochains by applying it to every section, and that action
-carries alternating cochains to alternating cochains. Applying that natural transformation
-degreewise to a complex of abelian presheaves and totalizing the two Čech bicomplexes gives
-the comparison `Tot(Č_alt(𝒰, F^•)) ⟶ Tot(Č(𝒰, F^•))` of unbounded Čech complexes, which is a
-quasi-isomorphism as soon as `F^•` vanishes in low degrees.
+Let `X` be a topological space and `U : I → Opens X` a family of open subsets. Both the alternating
+Čech complex and Mathlib's Čech complex are functors of the coefficient presheaf, and the canonical
+inclusion of the first into the second is natural: a morphism of presheaves acts on cochains by
+applying it to every section, and that action carries alternating cochains to alternating cochains.
+Applying that natural transformation degreewise to a complex of abelian presheaves and totalizing
+the two Čech bicomplexes gives the comparison `Tot(Č_alt(𝒰, F^•)) ⟶ Tot(Č(𝒰, F^•))` of unbounded
+Čech complexes, which is a quasi-isomorphism as soon as `F^•` vanishes in low degrees.
 
 ## Main definitions
 
@@ -119,9 +118,9 @@ theorem alternatingCochainMap_comp_inclusion_f (a : F ⟶ G) (p : ℕ) :
 
 end Naturality
 
-/-- **Stacks 01FH, naturally in the coefficient presheaf.** The canonical inclusion of the
-alternating Čech complex into Mathlib's Čech complex is a natural transformation of functors
-of the coefficient presheaf. -/
+/-- **The inclusion of the alternating Čech complex is natural in the coefficient presheaf.** The
+canonical inclusion of the alternating Čech complex into Mathlib's Čech complex is a natural
+transformation of functors of the coefficient presheaf. -/
 noncomputable def alternatingCechInclusionNatTrans :
     alternatingCechComplexFunctor U ⟶
       CategoryTheory.cechComplexFunctor (A := AddCommGrpCat.{max v w}) U where
@@ -142,7 +141,7 @@ section Total
 
 /-- The map of Čech bicomplexes underlying `DCAG.Cech.alternatingCechTotalInclusion`, with
 the Čech degree placed *second*: in each degree of the complex of coefficients it is the
-canonical inclusion of Stacks 01FH, extended by zero to integer Čech degrees. -/
+inclusion of the alternating cochains, extended by zero to integer Čech degrees. -/
 noncomputable def cechBicomplexRowsMap :
     (alternatingCechComplexFunctor.{u, v, v} U ⋙
         ComplexShape.embeddingUpNat.extendFunctor
@@ -216,8 +215,8 @@ private theorem isZero_rows_X
 
 variable [LinearOrder I]
 
-/-- In every degree of the complex of coefficients the Čech comparison is a
-quasi-isomorphism, by Stacks 01FM. -/
+/-- In every degree of the complex of coefficients the Čech comparison is a quasi-isomorphism, by
+`DCAG.Cech.alternatingCechInclusion_homotopyEquivalence`. -/
 private theorem quasiIso_cechBicomplexRowsMap_app_f
     (K : CochainComplex ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{v}) ℤ) (q : ℤ) :
     QuasiIso (((cechBicomplexRowsMap U).app K).f q) := by
@@ -230,7 +229,7 @@ private theorem quasiIso_cechBicomplexRowsMap_app_f
 /-- **The totalized alternating Čech comparison of a complex of abelian presheaves that
 vanishes in low degrees is a quasi-isomorphism.** The rows of the two Čech bicomplexes are the
 Čech complexes of the terms of `K`, and the comparison is a homotopy equivalence on each of
-them, by [Stacks, Tag 01FM]. -/
+them ([Stacks, Tag 01FM]). -/
 theorem quasiIso_alternatingCechTotalInclusion_app
     (K : CochainComplex ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{v}) ℤ) (a : ℤ)
     (hK : ∀ q : ℤ, q < a → IsZero (K.X q)) :

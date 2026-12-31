@@ -121,9 +121,9 @@ private theorem nonempty_iso_normalExteriorComplex_of_homology (hi : IsKoszulReg
   exact ⟨e ≪≫ DerivedCategory.Q.mapIso (zeroDifferentialComplexIsoOfIso (Y := X.toRingedSpace)
     fun n ↦ (eH n).some)⟩
 
-/-- Stacks Project, Tag 0BR0. Let `Y` be a quasi-compact and quasi-separated scheme, let
-`i : X ⟶ Y` be a Koszul-regular closed immersion, and let `a` be the right adjoint of
-`Ri_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` of [Stacks, Tag 0A9E]. Then there is an isomorphism
+/-- Stacks Project, Tag 0BR0. Let `Y` be a quasi-compact and quasi-separated scheme, let `i : X ⟶ Y`
+be a Koszul-regular closed immersion, and let `a` be the right adjoint of
+`Ri_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. Then there is an isomorphism
 
 `⋀^r 𝒩 [-r] ≅ a(𝒪_Y)`,
 

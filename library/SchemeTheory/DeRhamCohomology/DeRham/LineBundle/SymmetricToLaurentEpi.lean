@@ -21,7 +21,7 @@ products of sections of `L^{⊗ i}` and `L^{⊗ j}`.
 * `DCAG.LineBundle.Situation.laurentMulPresheaf`: multiplication of the Laurent algebra of the line
   bundle in the degrees `i` and `j`, as a morphism of presheaves of modules out of the objectwise
   tensor product: the unit of the sheafification defining the tensor product sheaf, followed by the
-  coherent multiplication isomorphism `L^{⊗ i} ⊗ L^{⊗ j} ≅ L^{⊗ (i + j)}` of Tag 01CU.
+  coherent multiplication isomorphism `L^{⊗ i} ⊗ L^{⊗ j} ≅ L^{⊗ (i + j)}` ([Stacks, Tag 01CU]).
 
 ## Main results
 
@@ -67,7 +67,7 @@ variable (D : Situation.{u})
 /-- Multiplication of the Laurent algebra of the line bundle in the degrees `i` and `j`, as a
 morphism of presheaves of modules out of the objectwise tensor product: the unit of the
 sheafification defining the tensor product sheaf, followed by the coherent multiplication
-isomorphism `L^{⊗ i} ⊗ L^{⊗ j} ≅ L^{⊗ (i + j)}` of Tag 01CU. -/
+isomorphism `L^{⊗ i} ⊗ L^{⊗ j} ≅ L^{⊗ (i + j)}` ([Stacks, Tag 01CU]). -/
 noncomputable def Situation.laurentMulPresheaf (i j : ℤ) :
     PresheafOfModules.tensorObj (D.laurentAlgebra.piece i).val
         (D.laurentAlgebra.piece j).val ⟶ (D.laurentAlgebra.piece (i + j)).val :=

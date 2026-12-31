@@ -14,15 +14,18 @@ public import Preliminaries.SitesAndSheaves.QuasiCompact.ObjectsAndColimits
 public import Preliminaries.SitesAndSheaves.QuasiCompact.SheafifiedYoneda
 
 /-!
-# The conditions of Stacks 0GMS, case (2), in terms of the site
+# Coverings of a site as surjections of sheaves of sets
+
+For an object `U` of a site let `h_U^#` be the sheaf associated to the presheaf that `U` represents.
+Coverings of the site give surjections of these sheaves. This serves to verify the conditions of
+`CategoryTheory.Sheaf.exists_set_isLocallySurjective_and_isQuasiCompact_prod_self`.
 
 ## Main results
 
 * `CategoryTheory.Sheaf.isLocallySurjective_terminal_from_sigma_sheafifiedYoneda`: if the `U i`
-  cover the final object, then `∐ h_{U i}^# ⟶ *` is a surjection. This is condition (2)(a).
+  cover the final object, then `∐ h_{U i}^# ⟶ *` is a surjection.
 * `CategoryTheory.Sheaf.isLocallySurjective_sigmaDesc_prodLift_of_mem`: if `W ⟶ U ⨯ U'` is a
-  covering, then `h_W^# ⟶ h_U^# ⨯ h_{U'}^#` is a surjection. This is condition (2)(c) for one
-  object.
+  covering, then `h_W^# ⟶ h_U^# ⨯ h_{U'}^#` is a surjection.
 * `CategoryTheory.Sheaf.preservesFiniteLimits_sheafifiedYoneda`: the functor `U ↦ h_U^#` preserves
   finite limits.
 

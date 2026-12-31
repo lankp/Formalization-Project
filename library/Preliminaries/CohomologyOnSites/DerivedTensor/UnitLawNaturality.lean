@@ -19,8 +19,8 @@ image of a complex `K` is
 
 `(T.unitIso (Q K)).hom = comparisonRight K 𝒪[0] ≫ Q(Tot(K ⊗_𝒪 𝒪[0]) ≅ K)`,
 
-the right K-flat comparison of [Stacks, Tag 06YU] against the K-flat complex `𝒪[0]` followed by
-`Q` of the unit law on complexes.
+the comparison `Q K ⊗^𝐋_𝒪 𝒪[0] ≅ Q(Tot(K ⊗_𝒪 𝒪[0]))`, which exists because `𝒪[0]` is K-flat,
+followed by `Q` of the unit law on complexes.
 
 ## Main definitions
 

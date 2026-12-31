@@ -16,11 +16,10 @@ import Preliminaries.Tags.StacksAttribute
 # Global sections and the total alternating Čech complex
 
 Let `X` be a topological space and let `U : I → Opens X` be a family of open subsets. A global
-section of an abelian presheaf on `X` restricts to an alternating Čech cochain of degree zero,
-and that cochain is killed by the Čech differential. Applying this in every cohomological
-degree of a complex of abelian presheaves and including the degree-zero Čech summand into the
-total complex gives the canonical map
-`Γ(X, F^•) ⟶ Tot(Č_alt(U, F^•))` of Stacks 08C0, natural in `F^•`.
+section of an abelian presheaf on `X` restricts to an alternating Čech cochain of degree zero, and
+that cochain is killed by the Čech differential. Applying this in every cohomological degree of a
+complex of abelian presheaves and including the degree-zero Čech summand into the total complex
+gives the canonical map `Γ(X, F^•) ⟶ Tot(Č_alt(U, F^•))` ([Stacks, Tag 08C0]), natural in `F^•`.
 
 ## Main definitions
 
@@ -156,9 +155,9 @@ lemma globalSectionsAlternatingCechRestrictionInt_naturality
     alternatingCechComplexFunctorInt_map_f_zero, Category.assoc, Iso.inv_hom_id_assoc,
     globalSectionsAlternatingCechRestriction_naturality_assoc]
 
-/-- **Stacks Project, Tag 08C0.** The functorial map from the complex of global sections to the
-total alternating Čech complex: in each cohomological degree a section is sent, in Čech degree
-zero, to its restrictions to the members of the family. -/
+/-- **Global sections to alternating cochains.** The natural map from the complex of global sections
+to the total alternating Čech complex: in each cohomological degree a section is sent, in Čech
+degree zero, to its restrictions to the members of the family. -/
 @[stacks 08C0]
 noncomputable def globalSectionsToAlternatingCech :
     globalSectionsUliftComplexFunctor.{u, v, w} X ⟶ alternatingCechTotalComplexFunctor U where
@@ -184,9 +183,9 @@ noncomputable def globalSectionsToAlternatingCech :
       (fun n ↦ globalSectionsAlternatingCechRestrictionInt X U (L.X n))
       (fun n ↦ globalSectionsAlternatingCechRestrictionInt_naturality X U (f.f n)) n
 
-/-- **Stacks Project, Tag 08C0.** In every cohomological degree the canonical map restricts a
-global section into alternating Čech degree zero and includes that summand into the total
-complex; in particular all of its positive Čech components vanish. -/
+/-- **The components of the canonical map.** In every cohomological degree the canonical map
+restricts a global section into alternating Čech degree zero and includes that summand into the
+total complex; in particular all of its positive Čech components vanish. -/
 @[simp, stacks 08C0 "degree-zero restrictions and vanishing higher components"]
 lemma globalSectionsToAlternatingCech_app_f
     (K : CochainComplex ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{w}) ℤ) (n : ℤ) :

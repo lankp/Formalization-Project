@@ -10,12 +10,17 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInvers
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.Composition
 
 /-!
-# Rigidity of the relative dualizing complex
+# Twisted inverse images along sections and flat base change
 
-Let `Y` be a quasi-compact and quasi-separated scheme and `f : X ⟶ Y` proper, flat and of finite
-presentation, with relative dualizing complex `ω = a(𝒪_Y)` and `c` the right adjoint of `RΔ_*`
-for the diagonal `Δ : X ⟶ X ×_Y X`. Then `c(Lpr₁^*ω) ≅ 𝒪_X ≅ c(Lpr₂^*ω)` and
-`ω ≅ c(Lpr₁^*ω ⊗ᴸ Lpr₂^*ω)`: [Stacks, Tag 0E2P].
+For a morphism `f` of quasi-compact and quasi-separated schemes let `a_f` be the right adjoint of
+`Rf_*` on `D_QCoh`. If `s ≫ g = 𝟙`, then `a_s ∘ a_g` is the identity. For a cartesian square with
+`f : X ⟶ Y` proper, flat and of finite presentation and `g : Y' ⟶ Y`, one has
+`L(g')^* a_f(K) ≅ a_{f'}(Lg^*K)`.
+
+## Main definitions
+
+* `DCAG.Duality.twistedInverseImageCompIsoOfCompEqId`: the isomorphism `a_s ∘ a_g ≅ 𝟭`.
+* `DCAG.Duality.pullbackTwistedInverseImageIsoOfFlat`: the isomorphism of flat base change.
 -/
 
 -- This file uses the locally small derived-category models below, which are not
@@ -50,8 +55,8 @@ variable {X' X Y' Y : Scheme.{u}} [CompactSpace X'] [QuasiSeparatedSpace X'] [Co
   [QuasiSeparatedSpace X] [CompactSpace Y'] [QuasiSeparatedSpace Y'] [CompactSpace Y]
   [QuasiSeparatedSpace Y]
 
-/-- The isomorphism `L(g')^* a(K) ≅ a'(Lg^*K)` of [Stacks, Tag 0AAB], for `f` proper, flat and of
-finite presentation. -/
+/-- The isomorphism `L(g')^* a(K) ≅ a'(Lg^*K)` for `f` proper, flat and of finite presentation
+([Stacks, Tag 0AAB]). -/
 def pullbackTwistedInverseImageIsoOfFlat {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
     (sq : IsPullback g' f' f g) [IsProper f] [Flat f] [LocallyOfFinitePresentation f]
     (K : quasiCoherentDerivedCategory Y) :

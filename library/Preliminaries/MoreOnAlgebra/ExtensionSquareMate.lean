@@ -20,11 +20,12 @@ public import Preliminaries.MoreOnAlgebra.ComparisonMate
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsModelComp
 
 /-!
-# The comparison of Stacks 065Z is the Beck--Chevalley mate of the extension-of-scalars square
+# The base change comparison is the Beck–Chevalley mate of the extension-of-scalars square
 
 For a commutative square `R → A → A'`, `R → R' → A'` of commutative rings and an `R`-module `M`, two
 maps `R' ⊗_R M ⟶ (A' ⊗_R M)|_{R'}` agree: the unit along `R' → A'` with the composition isomorphism,
-and the base change of the unit along `R → A` with the comparison of [stacks 065Z].
+and the base change of the unit along `R → A` with the comparison `R' ⊗_R N ⟶ (A' ⊗_A N)|_{R'}` for
+the `A`-module `N = A ⊗_R M`.
 
 ## Main definitions
 
@@ -37,9 +38,7 @@ and the base change of the unit along `R → A` with the comparison of [stacks 0
 * `RingTheory.TorIndependence.unitComp_extendScalarsCompInvOfEq`: the two units of extension of
   scalars, read against the retargeted composition isomorphism, collapse to the unit along the
   composite.
-* `RingTheory.TorIndependence.unit_comp_derivedBaseChangeComparison_fst`: the module-level
-  Beck--Chevalley identity for the comparison of [stacks 065Z], along the adjunctions at
-  `R → A` and `R' → A'`.
+* `RingTheory.TorIndependence.unit_comp_derivedBaseChangeComparison_fst`: the statement above.
 
 ## References
 

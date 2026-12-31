@@ -43,10 +43,9 @@ public import SchemeTheory.TopologiesOnSchemes.Vtopology.CoveringExistence
 
 Let $(\mathcal C, \mathcal O)$ be a ringed site with a terminal object $T$ and let $R\Gamma$ be a
 right derived functor, with values in $D(A)$, of the sections over $T$ as $A$-modules.  For
-complexes $P$ and $J$ of modules, the isomorphism
-$H^n(R\Gamma(R\mathcal{H}om(P, J))) \cong \operatorname{Hom}_{D(\mathcal O)}(P, J[n])$ of
-[Stacks, Tag 0B6A] sends the class of a cocycle of sections of $\mathcal{H}om^\bullet(P, J)$ to the
-morphism $P \to J[n]$ which it defines.
+complexes $P$ and $J$ of modules, the isomorphism $H^n(R\Gamma(R\mathcal{H}om(P, J))) \cong
+\operatorname{Hom}_{D(\mathcal O)}(P, J[n])$ ([Stacks, Tag 0B6A]) sends the class of a cocycle of
+sections of $\mathcal{H}om^\bullet(P, J)$ to the morphism $P \to J[n]$ which it defines.
 
 ## Main definitions
 
@@ -63,7 +62,7 @@ morphism $P \to J[n]$ which it defines.
 ## Main results
 
 * `AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_class`: the
-  isomorphism of [Stacks, Tag 0B6A] on the class of a cocycle.
+  isomorphism above on the class of a cocycle.
 * `AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_modelIso`: the same
   for arbitrary representatives of two objects, the second one K-injective.
 * `AlgebraicGeometry.RingedSite.homOfHomologySections_homologyπ`: the morphism defined by the class
@@ -317,9 +316,8 @@ theorem homOfHomologySections_bijective
           (homologySectionsHomComplexIso Y hT φ P J n).hom).1 inferInstance))
 
 /-- For representatives $P$ of $K$ and $J$ of $L$, with $J$ K-injective, the identification
-$H^n(R\Gamma(R\mathcal{H}om(K, L))) \cong \operatorname{Hom}(K, L[n])$ of [Stacks, Tag 0B6A] sends
-the class of a cocycle of sections of $\mathcal{H}om^\bullet(P, J)$ to the morphism which it
-defines. -/
+$H^n(R\Gamma(R\mathcal{H}om(K, L))) \cong \operatorname{Hom}(K, L[n])$ sends the class of a cocycle
+of sections of $\mathcal{H}om^\bullet(P, J)$ to the morphism which it defines. -/
 theorem homologySectionsOverRingDerivedSheafHomAddEquiv_modelIso
     {K L : DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O))}
     {P J : CochainComplex (SheafOfModules.{u} (ringSheaf Y.O)) ℤ} [J.IsKInjective]

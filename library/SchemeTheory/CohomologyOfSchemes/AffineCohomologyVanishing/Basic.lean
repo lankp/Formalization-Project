@@ -88,7 +88,7 @@ theorem isZero_rightDerivedPlus_pushforward_of_isZero_hgroup_preimage (F : X.Mod
   set Q := ((cohFunctor.{u, u, u, u, u, u} (opensMap (DCAG.SchemeCohomology.hom f))
     (structureSheafRing (DCAG.SchemeCohomology.ringedSpace X)) RS
     (structureSheafHom (DCAG.SchemeCohomology.hom f))).rightDerived n).obj F with hQ
-  -- The cohomology presheaf of [Stacks, Tag 01E4] vanishes on `B`.
+  -- The presheaf `V ↦ Hⁿ(f⁻¹(V), F)` vanishes on `B`.
   have hPresheaf : ∀ V ∈ B, IsZero ((preimageCohomologyPresheaf f F n).obj (op V)) :=
     fun V hV ↦ isZero_preimageCohomologyPresheaf_obj_of_isZero_hgroup f F n V (hvan V hV)
   have hModuleSheaf : IsZero ((PresheafOfModules.sheafification (𝟙 RS.obj)).obj Q) :=

@@ -18,10 +18,10 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.UpperS
 /-!
 # Biduality and pushforward on `D_qc`
 
-For an algebraic space `X` and `A ∈ D_qc(X)`, the canonical morphism
-`E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)` of `D_qc(X)`, its behaviour under `- ⊗^L P` for `P` perfect, and, for
-`f : Y ⟶ X` and `A = f^×L`, under `Rf_*`.  These are the diagrams in the proof of
-[GL26, Proposition 5.16] (`prop:ballard_quasi_perfect_involution`).
+For an algebraic space `X` and `A ∈ D_qc(X)`, the canonical morphism `E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)` of
+`D_qc(X)`, its behaviour under `- ⊗^L P` for `P` perfect, and, for `f : Y ⟶ X` and `A = f^×L`, under
+`Rf_*`.  They give that the canonical morphism is an isomorphism for `A = f^×𝒪_X` and `E`
+`f`-quasi-perfect (`isIso_bidualNu_of_isQuasiPerfect`, [GL26, Proposition 5.16]).
 
 ## Main definitions
 
@@ -312,7 +312,7 @@ theorem isIso_qcReflexMapOfAdj_of_perf {E : (Dqc X).FullSubcategory} (hE : Perf 
 
 end Reflex
 
-/-! ### The adjunct of the isomorphism of Lemma 5.9 -/
+/-! ### The adjunct of the isomorphism `Rf_*𝐑𝓗om(E, f^×L) ≅ 𝐑𝓗om(Rf_*E, L)` -/
 
 /-- The projection formula `projIsoQc` is the projection map of the symmetric monoidal functor
 `Lf^*` with right adjoint `Rf_*`. -/

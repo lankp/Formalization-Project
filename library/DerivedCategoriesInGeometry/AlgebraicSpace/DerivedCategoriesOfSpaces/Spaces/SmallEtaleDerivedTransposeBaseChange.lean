@@ -269,8 +269,8 @@ theorem isIso_transposeBaseChangeMap_structure_of_isIso (w : g' ≫ f = f' ≫ g
     _ _ _ ((DerivedCategory.singleFunctorIsoCompQh _ 0).app
       (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Y'))).symm).1 key
 
-/-- The underived base change map of a commutative square at `𝒪_{Y'}[0]` is invertible as soon
-as the base change map of modules of Stacks 03LU is invertible at `𝒪_{Y'}`. -/
+/-- The underived base change map of a commutative square at `𝒪_{Y'}[0]` is invertible as soon as
+the base change map `f^*g_* ⟶ g'_*(f')^*` of modules is invertible at `𝒪_{Y'}`. -/
 theorem isIso_smallEtaleUnderivedBaseChangeMap_structureHomotopy (w : g' ≫ f = f' ≫ g)
     (h : IsIso ((moduleBaseChangeMap f g f' g' w).app
       (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)))) :

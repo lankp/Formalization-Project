@@ -44,9 +44,11 @@ namespace AlgebraicGeometry
 
 namespace BigFppfSite
 
-/-- A big fppf site with cutoff `κ`, a cardinal which satisfies the conditions of
-[Stacks, Tag 000J], and with initial schemes `S₀`; the bound for the coverings is that of
-[Stacks, Tag 000X].  It is reducible because instances on its category `SchemeBelow κ` are used. -/
+/-- A big fppf site with cutoff `κ` and initial schemes `S₀`. The cutoff is a strong limit cardinal
+such that a countable diagram of schemes of size below `κ` has the same limits and colimits among
+these as among all schemes (`IsBigSchemeCutoff`, [Stacks, Tag 000J]). The coverings have a bounded
+number of members, by a bound for which they form a site ([Stacks, Tag 000X]). It is reducible
+because instances on its category `SchemeBelow κ` are used. -/
 noncomputable abbrev ofCutoff (κ : Cardinal.{u}) (hκ : IsBigSchemeCutoff κ)
     (S₀ : Set Scheme.{u}) [Small.{u} S₀] (hS₀ : ∀ X ∈ S₀, X.size < κ) : BigFppfSite.{u} :=
   have h := exists_covBounded_isSite (IsFppfCovering (κ := κ)) (isSite_fppfCutoff κ) ∅ (by simp)

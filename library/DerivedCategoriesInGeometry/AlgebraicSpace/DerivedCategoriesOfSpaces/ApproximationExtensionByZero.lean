@@ -19,18 +19,20 @@ import Preliminaries.Tags.StacksAttribute
 Let `(U ⊆ X, j : V ⟶ X)` be an elementary distinguished square of algebraic spaces over a scheme
 `S` and set `T₀ = |X| \ |U|`.
 
-* **Stacks 08HK.**  If `E` is a perfect object of `D(𝒪_V)` supported on `j^{-1}T₀`, then `Rj_*E`
-  is perfect.
-* **Stacks 08HL.**  If `T ⊆ T₀`, `(T, E, m)` is a triple as in Stacks 08HI, approximation holds
-  for `(j^{-1}T, E|_V, m)` and `Hⁱ(E)` is supported on `T` for `i ≥ m`, then approximation holds
-  for `(T, E, m)`.
+Approximation holds for a triple `(T, E, m)` if there is a morphism to `E` from a perfect object
+supported on `T` that is an isomorphism on `Hⁱ` for `i > m` and surjective on `Hᵐ`
+(`AlgebraicGeometry.Space.ApproximationHolds`, [Stacks, Tag 08HI]).
+
+* If `E` is a perfect object of `D(𝒪_V)` supported on `j^{-1}T₀`, then `Rj_*E` is perfect ([Stacks,
+  Tag 08HK]).
+* If `T ⊆ T₀`, approximation holds for `(j^{-1}T, E|_V, m)` and `Hⁱ(E)` is supported on `T` for `i ≥
+  m`, then approximation holds for `(T, E, m)` ([Stacks, Tag 08HL]).
 
 ## Implementation notes
 
-`T` is an arbitrary subset of `|X| \ |U|`, as in `AlgebraicGeometry.Space.ApproximationHolds`; in
-the source `T` is closed. The restricted triple is `(j^{-1}T, E|_V, m)` with `E|_V` the image of `E`
-under `AlgebraicGeometry.Space.quasicoherentDerivedEtalePullback`, Stacks 08F4 for an étale
-morphism.
+`T` is an arbitrary subset of `|X| \ |U|`; in the source `T` is closed. The restriction `E|_V` is
+the image of `E` under `AlgebraicGeometry.Space.quasicoherentDerivedEtalePullback`, the derived
+pullback along an étale morphism on complexes with quasi-coherent cohomology.
 
 ## References
 
@@ -141,14 +143,15 @@ theorem isIso_homology_counit_of_supportedFrom (E : DerivedCategory (Modules.{u,
     infer_instance
   exact IsIso.of_isIso_comp_right _ ((H i).map π)
 
-/-- **Stacks 08HL.**  Let `(U ⊆ X, j : V ⟶ X)` be an elementary distinguished square of
-algebraic spaces over a scheme `S`, let `T ⊆ |X| \ |U|` and let `(T, E, m)` be a triple as in
-Stacks 08HI.  If
+/-- **Approximation from the étale part of an elementary distinguished square.**  Let `(U ⊆ X, j : V
+⟶ X)` be an elementary distinguished square of algebraic spaces over a scheme `S`, let `T ⊆ |X| \
+|U|`, let `E` be an object of `D_QCoh(𝒪_X)` and `m` an integer.  If
 
 1. approximation holds for `(j^{-1}T, E|_V, m)`, and
 2. the sheaves `Hⁱ(E)` for `i ≥ m` are supported on `T`,
 
-then approximation holds for `(T, E, m)`. -/
+then approximation holds for `(T, E, m)`: there is a morphism to `E` from a perfect object supported
+on `T` that is an isomorphism on `Hⁱ` for `i > m` and surjective on `Hᵐ` ([Stacks, Tag 08HL]). -/
 @[stacks 08HL "for an elementary distinguished square (U ⊆ X, j : V ⟶ X), T ⊆ |X| \\ |U| and a
 triple (T, E, m): approximation for (j^{-1}T, E|_V, m) with E|_V = quasicoherentDerivedEtalePullback
 of E, together with H^i(E) supported on T for i ≥ m, gives approximation for (T, E, m); nothing

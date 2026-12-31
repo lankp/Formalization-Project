@@ -11,16 +11,15 @@ public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Basic
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveFromSections.Ratio
 
 /-!
-# A generating family of global sections of one tensor power, from ampleness
+# Global sections that generate an invertible module
 
-A finite family of global sections of an invertible module generates it if and only if the
-nonvanishing opens of the family cover the scheme. On an ample module some power has such a family.
+A family of global sections of an invertible module generates it if the nonvanishing opens of the
+family cover the scheme.
 
 ## Main results
 
-* `DCAG.AmpleImmersionReduction.generatesStalks_of_forall_exists_mem`,
-  `DCAG.AmpleImmersionReduction.generatesStalks_iff_forall_exists_mem`: generation is the
-  nonvanishing cover.
+* `DCAG.AmpleImmersionReduction.generatesStalks_of_forall_exists_mem`: global sections whose
+  nonvanishing opens cover the scheme generate the module.
 
 ## References
 

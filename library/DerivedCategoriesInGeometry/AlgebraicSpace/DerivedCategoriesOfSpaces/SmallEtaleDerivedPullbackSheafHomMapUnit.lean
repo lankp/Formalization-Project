@@ -20,11 +20,11 @@ public import Preliminaries.DerivedCategories.Shift.TensorRightOfShiftedUnit
 public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 
 /-!
-# The map of Stacks 08I3 on algebraic spaces out of a translate of the structure sheaf
+# Derived pullback of the derived internal Hom out of a translate of the structure sheaf
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces. The canonical map of Stacks 08I3,
-`Lf^*R𝓗om(K, L) ⟶ R𝓗om(Lf^*K, Lf^*L)`
-(`AlgebraicGeometry.Space.smallEtaleDerivedPullbackSheafHomMap`), is an isomorphism for every `L`
+Let `f : X ⟶ Y` be a morphism of algebraic spaces. The canonical map `Lf^*R𝓗om(K, L) ⟶ R𝓗om(Lf^*K,
+Lf^*L)` ([Stacks, Tag 08I3];
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackSheafHomMap`) is an isomorphism for every `L`
 when `K` is isomorphic to a translate `𝒪_Y[0]⟦n⟧` of the structure sheaf.
 
 ## Main definitions
@@ -40,7 +40,7 @@ when `K` is isomorphic to a translate `𝒪_Y[0]⟦n⟧` of the structure sheaf.
 * `AlgebraicGeometry.Space.isEquivalence_tensorRightOf_smallEtaleDerivedTensor_of_iso`: so is
   `- ⊗^L P`.
 * `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_iso_shiftedUnit`:
-  the map of Stacks 08I3 is an isomorphism out of `K ≅ 𝒪_Y[0]⟦n⟧`.
+  the canonical map is an isomorphism out of `K ≅ 𝒪_Y[0]⟦n⟧`.
 * `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_singleFunctor_unit`:
   the same at the structure sheaf placed in an arbitrary degree.
 

@@ -35,20 +35,22 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGen
 /-!
 # Generation by box products: affine spaces
 
-The hypotheses of [GL26, Lemma 5.4], and of the statements its proof uses, hold for the identities
-of the space of an affine scheme.
+If `P₁` and `P₂` compactly generate `D_qc(Y₁)` and `D_qc(Y₂)`, then `Lg₁^*P₁ ⊗^L Lg₂^*P₂` compactly
+generates `D_qc(Y₁ ×_T Y₂)`, with `g₁` and `g₂` the projections (`isCompactGeneratorQc_boxObj`,
+[GL26, Lemma 5.4]).  The hypotheses of this theorem, and of the statements its proof uses, hold for
+the identities of the space of an affine scheme.
 
 ## Main results
 
-* `DCAG.Examples.isCompactGeneratorQc_boxObj_nonVacuity`: non-vacuity of Lemma 5.4
-  (`lem:neeman2023cor5_10`): at an affine `X = h_{T₀}`, with `T = Y₁ = Y₂ = X` and `f₁ = f₂ = 𝟙`,
-  the hypotheses of `isCompactGeneratorQc_boxObj_of_isAffineHom` hold (`X` is qcqs, `𝟙` is affine,
-  compact generators exist by `exists_isCompactGeneratorQc`), and the lemma gives a compact
-  generator `Lg₁^*P ⊗^L Lg₂^*P` of `D_qc(X ×_X X)`.
-* `DCAG.Examples.isCompactGeneratorQc_boxObj_of_factorization_nonVacuity`: non-vacuity of
-  `isCompactGeneratorQc_boxObj_of_factorization`.
-* `DCAG.Examples.isZero_of_orthogonal_box_unit_iff_nonVacuity`: non-vacuity of
-  `isZero_of_orthogonal_box_unit_iff`.
+* `DCAG.Examples.isCompactGeneratorQc_boxObj_nonVacuity`: at an affine `X = h_{T₀}`, with
+  `T = Y₁ = Y₂ = X` and `f₁ = f₂ = 𝟙`, the hypotheses of
+  `isCompactGeneratorQc_boxObj_of_isAffineHom` hold (`X` is qcqs, `𝟙` is affine, compact generators
+  exist by `exists_isCompactGeneratorQc`), and the lemma gives a compact generator
+  `Lg₁^*P ⊗^L Lg₂^*P` of `D_qc(X ×_X X)`.
+* `DCAG.Examples.isCompactGeneratorQc_boxObj_of_factorization_nonVacuity`: the hypotheses of
+  `isCompactGeneratorQc_boxObj_of_factorization` hold.
+* `DCAG.Examples.isZero_of_orthogonal_box_unit_iff_nonVacuity`: the hypotheses of
+  `isZero_of_orthogonal_box_unit_iff` hold.
 
 ## References
 

@@ -22,9 +22,9 @@ public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integr
 Let `Y` be an affine scheme.  A property of objects of `D(𝒪_Y)` that is invariant under isomorphism,
 passes to direct sums of families in `D_QCoh(𝒪_Y)`, satisfies two out of three on distinguished
 triangles and holds at every shift of `𝒪_Y` holds at every object of `D_QCoh(𝒪_Y)`.  This is the
-affine case in the proof of [Stacks, Tag 08EU].  The statement for the derived category of a ring is
-[Stacks, Tag 09PB]; every object of `D_QCoh(𝒪_Y)` comes from one of `D(Γ(Y, 𝒪_Y))` by
-[Stacks, Tag 06Z0].
+affine case in the proof of the projection formula ([Stacks, Tag 08EU]).  The statement for the
+derived category of a ring is [Stacks, Tag 09PB]; every object of `D_QCoh(𝒪_Y)` comes from one of
+`D(Γ(Y, 𝒪_Y))` by [Stacks, Tag 06Z0].
 
 ## Main results
 
@@ -168,11 +168,11 @@ private def affineTildeUnitIso (Y : Scheme.{u}) [IsAffine Y] :
             (Shrink.linearEquiv ↥Γ(Y, ⊤) ↥Γ(Y, ⊤)).toModuleIso ≪≫ tildeSelf) ≪≫
         Scheme.Modules.restrictUnitIso Y.isoSpec.hom)
 
-/-- **Dévissage of `D_QCoh(𝒪_Y)` on an affine scheme `Y`**, the affine case in the proof of [Stacks,
-Tag 08EU].  Let `T` be a property of objects of `D(𝒪_Y)` that is invariant under isomorphism, passes
-to a direct sum of a family of objects with quasi-coherent cohomology, satisfies two out of three on
-distinguished triangles, and holds at every shift of `𝒪_Y`.  Then `T` holds at every object with
-quasi-coherent cohomology. -/
+/-- **Dévissage of `D_QCoh(𝒪_Y)` on an affine scheme `Y`**, the affine case in the proof of the
+projection formula ([Stacks, Tag 08EU]).  Let `T` be a property of objects of `D(𝒪_Y)` that is
+invariant under isomorphism, passes to a direct sum of a family of objects with quasi-coherent
+cohomology, satisfies two out of three on distinguished triangles, and holds at every shift of
+`𝒪_Y`.  Then `T` holds at every object with quasi-coherent cohomology. -/
 theorem property_of_isDQCoh_of_isAffine {Y : Scheme.{u}} [IsAffine Y]
     (T : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) → Prop)
     (hiso : ∀ {A B : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))},

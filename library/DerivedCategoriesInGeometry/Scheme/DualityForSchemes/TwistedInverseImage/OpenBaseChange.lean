@@ -23,13 +23,13 @@ V --j---> Y
 ```
 
 with `j` an open immersion, the transformation `ξ : Rj'_* ∘ a' ⟶ a ∘ Rj_*` between the twisted
-inverse images `a`, `a'` of `f`, `f'` is an isomorphism: the case of an open immersion in
-[Stacks, Tag 0A9K].
+inverse images `a`, `a'` of `f`, `f'` is an isomorphism ([Stacks, Tag 0A9K], for an open
+immersion).
 
 ## Main definitions
 
-* `DCAG.Duality.derivedPushforwardDerivedRestrictIso`: the isomorphism
-  `Rf_* ⋙ j^* ≅ (j')^* ⋙ Rf'_*` of [Stacks, Tag 08FE].
+* `DCAG.Duality.derivedPushforwardDerivedRestrictIso`: the isomorphism `Rf_* ⋙ j^* ≅ (j')^* ⋙ Rf'_*`
+  ([Stacks, Tag 08FE]).
 
 ## Main results
 

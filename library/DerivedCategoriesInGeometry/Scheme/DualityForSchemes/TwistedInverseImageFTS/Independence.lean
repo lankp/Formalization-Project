@@ -119,19 +119,21 @@ instance : CompactSpace (space f j₁ j₂) :=
 instance : QuasiSeparatedSpace (space f j₁ j₂) :=
   quasiSeparatedSpace_of_quasiSeparated (fst f j₁ j₂ ≫ j₁.toBase)
 
-/-- The map of [Stacks, Tag 0A9L] comparing `a_{g₁}` with the identity over `X`. -/
+/-- The restriction map `(a_{g₁} L)|_X ⟶ L|_X` ([Stacks, Tag 0A9L]) for the projection `g₁` of the
+dominating compactification, which is an isomorphism over `X`. -/
 abbrev restrictionMapFst :=
   twistedInverseImageRestrictionMapOfIsPullback (fst f j₁ j₂) j₁.immersion (immersion f j₁ j₂)
     (isPullback_fst f j₁ j₂)
 
-/-- The map of [Stacks, Tag 0A9L] comparing `a_{g₂}` with the identity over `X`. -/
+/-- The restriction map `(a_{g₂} L)|_X ⟶ L|_X` ([Stacks, Tag 0A9L]) for the projection `g₂` of the
+dominating compactification, which is an isomorphism over `X`. -/
 abbrev restrictionMapSnd :=
   twistedInverseImageRestrictionMapOfIsPullback (snd f j₁ j₂) j₂.immersion (immersion f j₁ j₂)
     (isPullback_snd f j₁ j₂)
 
-/-- Two compactifications give isomorphic upper shrieks at `K`, wherever the maps of
-[Stacks, Tag 0A9L] for the two projections of the dominating compactification are invertible at
-`ā₁(K)` and `ā₂(K)`: `j₁^* ā₁ K ≅ j_Z^* a_Z K ≅ j₂^* ā₂ K`. -/
+/-- Two compactifications give isomorphic upper shrieks at `K`, wherever the restriction maps
+`restrictionMapFst` and `restrictionMapSnd` for the two projections of the dominating
+compactification are invertible at `ā₁(K)` and `ā₂(K)`: `j₁^* ā₁ K ≅ j_Z^* a_Z K ≅ j₂^* ā₂ K`. -/
 def upperShriekObjIsoOfIsIso (K : quasiCoherentDerivedCategory Y.left)
     [IsIso ((restrictionMapFst f j₁ j₂).app ((twistedInverseImage j₁.toBase
       (isQuasicoherent_homology_derivedPushforward_of_qcqs j₁.toBase)).obj K))]

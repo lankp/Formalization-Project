@@ -16,12 +16,11 @@ public import Preliminaries.Tags.Attribute
 
 Let `A = P⟨X⟩` be a graded divided power polynomial algebra over a commutative ring `P` with a
 differential compatible with the divided powers, `J` the kernel of `P → S = H₀(P⟨X⟩)`.  This file
-constructs the complex $\mathrm{Ind}^\gamma_PP\langle X\rangle$ of Γ-indecomposables of
-[Avr98, Construction 6.2.5], the quotient of $P\langle X\rangle$ by $P+JX+PX^{(\geqslant 2)}$, as a
-DG module over $P\langle X\rangle$ on which $P\langle X\rangle$ acts through `S`, with its basis
-`X` over `S`, and shows that the projection
-$\pi\colon P\langle X\rangle\to\mathrm{Ind}^\gamma_PP\langle X\rangle$ is a chain Γ-derivation
-([Avr98, proof of Lemma 6.2.6]).
+constructs the complex $\mathrm{Ind}^\gamma_PP\langle X\rangle$ of Γ-indecomposables ([Avr98,
+Construction 6.2.5]), the quotient of $P\langle X\rangle$ by $P+JX+PX^{(\geqslant 2)}$, as a DG
+module over $P\langle X\rangle$ on which $P\langle X\rangle$ acts through `S`, with its basis `X`
+over `S`, and shows that the projection $\pi\colon P\langle X\rangle\to\mathrm{Ind}^\gamma_PP\langle
+X\rangle$ is a chain Γ-derivation ([Avr98, proof of Lemma 6.2.6]).
 
 ## Main definitions
 
@@ -261,8 +260,8 @@ noncomputable def gammaIndecomposables :
 
 /-! ### The projection -/
 
-/-- The projection $\pi\colon P\langle X\rangle\to\mathrm{Ind}^\gamma_PP\langle X\rangle$ of
-[Avr98, Construction 6.2.5]. -/
+/-- The projection $\pi\colon P\langle X\rangle\to\mathrm{Ind}^\gamma_PP\langle X\rangle$ onto the
+quotient by $P+JX+PX^{(\geqslant 2)}$ ([Avr98, Construction 6.2.5]). -/
 noncomputable def gammaIndecomposablesMk : A →ₗ[R] (G.gammaIndecomposables d).M :=
   (G.decomposables d).mkQ
 

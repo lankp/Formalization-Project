@@ -763,9 +763,10 @@ private theorem chainIdentity_aux (K : CochainComplex (ModuleCat.{max v uR uA uR
     h₆).trans hr.symm
 
 /-- The base change to `R'` of `K ⊗_R P ⟶ K ⊗_R A`, composed with the base change isomorphism of the
-tensor product, the projection formula over `R`, the comparison of [Stacks, Tag 0661], the
-isomorphism of the iterated extensions of scalars and the projection formula over `R'`, is the
-morphism that `baseChangeResolution` induces on tensor products. -/
+tensor product, the projection formula over `R`, the comparison
+`RingTheory.TorIndependence.derivedBaseChangeComparison` ([Stacks, Tag 0661]), the isomorphism of
+the iterated extensions of scalars and the projection formula over `R'`, is the morphism that
+`baseChangeResolution` induces on tensor products. -/
 theorem chainIdentity (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
     (e : tensorComplex.{uRp, max uR (max v uA)}
         ((extensionOfScalarsCochain.{uR, uRp, max v uA} (algebraMap R R')).obj K)

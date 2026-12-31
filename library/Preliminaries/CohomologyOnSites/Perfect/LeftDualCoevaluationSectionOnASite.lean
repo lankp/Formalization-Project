@@ -18,75 +18,34 @@ public import Preliminaries.ModulesOnSites.UnitComplexMapsOverAnObject
 /-!
 # The coevaluation of a left dual as a local section, on a ringed site
 
-Let `(C, O)` be a ringed site, let `M^•` and `N^•` be K-flat complexes of `O`-modules and let
+Let `(C, O)` be a ringed site, let `M^•` and `N^•` be K-flat complexes of `O`-modules and let `η : 𝟙
+⟶ Q(M^•) ⊗^L Q(N^•)` be a morphism of `D(O)` out of the monoidal unit, for instance the coevaluation
+of an exact pairing. Every object `V` of `C` has a covering sieve such that, along each of its
+arrows `f : W ⟶ V`, the morphism `η` is given by a cocycle `η(1)` of degree zero of `Tot(M^• ⊗_O
+N^•)` over `W`.
 
-`η : 𝟙 ⟶ Q(M^•) ⊗^L Q(N^•)`
-
-be a morphism of `D(O)` out of the monoidal unit of Stacks 0FPT — for instance the coevaluation
-of an exact pairing, which is the hypothesis of [Stacks, Tag 0FPV]. This file carries out the
-first two steps of the second paragraph of the proof of that tag, on a ringed site:
-
-* `η` is, along the arrows `f : W ⟶ V` of a covering sieve of any object `V`, **the section
-  `η(1)`**: a degree-zero cocycle section of `Tot(M^• ⊗_O N^•)` over `W` inducing `η`; and
-* that section is, after a further covering, a **finite sum of pure tensors**
-  `∑ᵢ fᵢ ⊗ gᵢ` of sections of the terms of `M^•` and `N^•`.
-
-Together these are the source's *"after replacing `X` by the members of a covering, we can find
-an integer `N` and for `i = 1, …, N` integers `nᵢ` and sections `fᵢ` and `gᵢ` of `M^{nᵢ}` and
-`N^{-nᵢ}` such that `η(1) = ∑ᵢ fᵢ ⊗ gᵢ`"*.
-
-Nothing below is a clause of a tag; these are steps of a proof, so no `@[stacks …]` attribute is
-attached.
+On a further covering `η(1)` is a finite sum `∑ᵢ fᵢ ⊗ gᵢ` of tensor products of sections of the
+terms of `M^•` and `N^•`, by `AlgebraicGeometry.RingedSite.exists_sieve_sum_tensorComplexSection`.
 
 ## Main results
 
 * `AlgebraicGeometry.RingedSite.exists_coveringSieve_cocycleHomOver`: a morphism of `D(O)` out of
   the structure sheaf in degree zero is, along the arrows of a covering sieve, induced by a
   degree-zero cocycle section.
-* `AlgebraicGeometry.RingedSite.exists_coveringSieve_coevaluationSection`: the same for `η`,
-  which is the section `η(1)`.
+* `AlgebraicGeometry.RingedSite.exists_coveringSieve_coevaluationSection`: the same for `η`.
 * `AlgebraicGeometry.RingedSite.cocycleOfOver_restrictComplexMapAlong`: the degree-zero cocycle
-  section of a chain-level representative restricts along an arrow of the site, which is what
-  lets the two coverings below be composed.
-* `AlgebraicGeometry.RingedSite.exists_sieve_sum_tensorComplexSection`, imported here: a section
-  of `Tot(A ⊗_O B)` is, on a covering sieve, a finite sum of pure tensors — the statement of
-  `AlgebraicGeometry.RingedSite.exists_sieve_sum_tensorTotalSection` read at the spelling
-  `DCAG.SheafOfModules.Tensor.tensorComplex` of the total tensor complex, which is the tensor
-  product of the monoidal category of complexes of Stacks 0FPQ and hence the one the derived
-  tensor product of Stacks 0FPT is compared with.
+  section of a morphism of complexes restricts along an arrow of the site.
 
 ## Implementation notes
 
-**Reading a morphism as a section.** The passage from a morphism of complexes `O|_W[0] ⟶ A|_W` to
-a degree-zero cocycle section of `A` over `W` is
-`Preliminaries.ModulesOnSites.UnitComplexMapsOverAnObject`: the slice `C/W` has the
-terminal object `Over.mk (𝟙 W)`, so a morphism out of the structure sheaf of the slice is
-determined by, and determines, the image of `1` there. No terminal object of `C` is used
-anywhere, which is what makes the argument work on a site rather than only on a space.
+The slice `C/W` has the terminal object `Over.mk (𝟙 W)`, so a morphism of complexes `O|_W[0] ⟶ A|_W`
+is given by the image of `1` there, a cocycle of degree zero of `A` over `W`
+(`Preliminaries.ModulesOnSites.UnitComplexMapsOverAnObject`). `C` need not have a terminal object.
 
-**Why a second covering is needed for the sum of pure tensors, and how the two are composed.**
-The degree-zero term of `Tot(M^• ⊗_O N^•)` is a coproduct of *sheafified* tensor products, so a
-section of it is a finite sum of pure tensors only locally; that is the one localization
-`AlgebraicGeometry.RingedSite.exists_sieve_sum_tensorTotalSection` performs. To compose the two
-coverings into one — which is what the retract step of [Stacks, Tag 0FPV] needs, since it wants
-the cocycle statement and the decomposition over the *same* object — the cocycle statement at `W`
-has to be restricted along a further arrow `g : W' ⟶ W`, **with the section restricted along
-`g`**. Choosing a fresh representative at `W'` does not help: the covering sieve is closed under
-precomposition, so `g ≫ f` carries its own cocycle section, but that section is not the
-restriction of the one at `W`, and only the restriction is known to decompose.
-
-Both halves of that restriction are available. The *morphism of complexes* restricts along any
-arrow of the site by
-`AlgebraicGeometry.RingedSite.mapDerivedCategory_map_eq_restrictComplexMapAlong`, and its
-degree-zero cocycle section restricts accordingly by
-`AlgebraicGeometry.RingedSite.cocycleOfOver_restrictComplexMapAlong` below.
-
-**The two spellings of the total tensor complex.** `exists_sieve_sum_tensorTotalSection` is
-stated at `AlgebraicGeometry.RingedSite.tensorTotal` and the monoidal structure of Stacks 0FPQ
-uses `DCAG.SheafOfModules.Tensor.tensorComplex`; the two are identified by
-`AlgebraicGeometry.RingedSite.tensorTotalIsoTensorComplex`, which matches the two local pure
-tensors by `AlgebraicGeometry.RingedSite.tensorTotalIsoTensorComplex_hom_tensorTotalSectionAt`.
-That comparison is the whole content of the transport below.
+The two coverings are composed as follows. Along an arrow `g : W' ⟶ W` the morphism of complexes
+restricts, by `AlgebraicGeometry.RingedSite.mapDerivedCategory_map_eq_restrictComplexMapAlong`, and
+its cocycle becomes the restriction of `η(1)` along `g`, which is the one that is a sum of tensor
+products.
 
 ## References
 
@@ -202,8 +161,8 @@ in `D(O)` there is a covering sieve of `V` along each of whose arrows `f : W ⟶
 section `t` of `F^0` over `W` with `d(t) = 0` such that the restriction of `α` to the slice
 `C/W` is the image of the morphism of complexes `O|_W[0] ⟶ F|_W` attached to `t`.
 
-This is Stacks 08FR (1) at the strictly perfect complex `O[0]`, read through the correspondence
-between morphisms out of the structure sheaf of a slice and cocycle sections,
+A morphism of `D(O)` out of a strictly perfect complex is locally given by a morphism of complexes
+([Stacks, Tag 08FR]), and the morphisms out of `O|_W[0]` correspond to the cocycle sections,
 `SheafOfModules.cocycleHomOver`. -/
 theorem exists_coveringSieve_cocycleHomOver (V : X.C)
     (F : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
@@ -239,17 +198,12 @@ theorem exists_coveringSieve_cocycleHomOver (V : X.C)
     Iso.hom_inv_id, Category.id_comp]
 
 
-/-- **The section `η(1)` of [Stacks, Tag 0FPV], on a ringed site.** Let `M^•` and `N^•` be K-flat
-complexes of `O`-modules and let `η : 𝟙 ⟶ Q(M^•) ⊗^L Q(N^•)` be a morphism of `D(O)` out of the
-monoidal unit of Stacks 0FPT — for instance the coevaluation of an exact pairing. Then every
+/-- **A morphism from the unit of `D(O)` is locally given by a section.** Let `M^•` and `N^•` be
+K-flat complexes of `O`-modules and let `η : 𝟙 ⟶ Q(M^•) ⊗^L Q(N^•)` be a morphism of `D(O)` out of
+the monoidal unit, for instance the coevaluation of an exact pairing. Then every
 object `V` of `C` admits a covering sieve along each of whose arrows `f : W ⟶ V` there is a
 degree-zero cocycle section `t` of `Tot(M^• ⊗_O N^•)` over `W` inducing the restriction of `η` to
-the slice `C/W`.
-
-This is the step of the proof of [Stacks, Tag 0FPV] at which the coevaluation of a left dual
-becomes a chain-level datum, so that the sections `fᵢ` and `gᵢ` of the source's
-`η(1) = ∑ᵢ fᵢ ⊗ gᵢ` can be extracted from it by
-`AlgebraicGeometry.RingedSite.exists_sieve_sum_tensorComplexSection`. -/
+the slice `C/W`. -/
 theorem exists_coveringSieve_coevaluationSection (V : X.C)
     (Mc Nc : DCAG.SheafOfModules.DerivedMonoidal.Complexes X.O)
     (hM : DCAG.SheafOfModules.DerivedMonoidal.KFlat X.O Mc)

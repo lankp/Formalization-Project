@@ -13,46 +13,15 @@ public import Preliminaries.Topology.Dimension.MaximalPointDrop
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The local dimension at a point is attained on an irreducible component through it
+# Irreducible components of an open subspace
 
-Let `X` be a topological space and `x ∈ X` a point with a Noetherian open neighbourhood — which
-is what local Noetherianity of `X` provides at every point. Then some irreducible component `T`
-of `X` containing `x` satisfies
-
-`dim_x(T) = dim_x(X)`,
-
-so that the dimension of `X` at `x` is the maximum of the dimensions at `x` of the irreducible
-components of `X` through `x`.
-
-The inequality `dim_x(T) ≤ dim_x(X)` is `topologicalKrullDimAt_le_of_isEmbedding` and needs no
-hypothesis at all. For the other one, a Noetherian space has finitely many irreducible
-components; deleting those that miss `x`, and intersecting with one neighbourhood of `x` per
-remaining component on which that component's local dimension is already attained, leaves an
-open neighbourhood `W` of `x` covered by finitely many closed sets, one inside each of those
-neighbourhoods. The dimension of a space carrying such a cover is bounded by the dimensions of
-the members of the cover, so `dim(W) ≤ max_T dim_x(T)`, while `dim_x(X) ≤ dim(W)` because `W` is
-one of the neighbourhoods the infimum defining `dim_x(X)` runs over.
+The closure of an irreducible component of an open subspace is an irreducible component of the
+space.
 
 ## Main results
 
-* `closure_image_mem_irreducibleComponents_of_isOpen`: the closure of an irreducible component of
-  an open subspace is an irreducible component of the ambient space.
-
-## Implementation notes
-
-The Noetherian neighbourhood is carried as `(hN : IsOpen N) (hxN : x ∈ N) [NoetherianSpace ↥N]`,
-the shape `Preliminaries.Topology.Dimension.MaximalPointDrop` already uses and exactly what
-`TopologicalSpace.IsLocallyNoetherianSpace` unfolds to at a point; no predicate for local
-Noetherianity is needed, and this module stays independent of the files that define one.
-
-The argument itself is run on a Noetherian space, in
-`exists_mem_irreducibleComponents_topologicalKrullDimAt_eq_of_noetherianSpace`, and then
-transported to the neighbourhood: this keeps the components free of a second layer of subtypes.
-Transporting is what the two lemmas on components of an open subspace are for.
-
-The components through the point are indexed by the subtype of the set of them rather than by a
-`Finset`, so that the neighbourhood chosen for each comes from a single `choose`; the subtype is
-finite because a Noetherian space has finitely many irreducible components.
+* `closure_image_mem_irreducibleComponents_of_isOpen`: the closure of an irreducible component of an
+  open subspace is an irreducible component of the ambient space.
 -/
 
 @[expose] public section

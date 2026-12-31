@@ -14,9 +14,8 @@ The property of a morphism of algebraic spaces to be quasi-compact and quasi-sep
 
 ## Main definitions
 
-* `Duality.IsQcqsHom`: the hypotheses of Stacks 0E55 on a morphism `f : X ⟶ Y`: `X` quasi-compact
-  and quasi-separated, `Y` quasi-separated, and `f` quasi-compact and quasi-separated (the last two
-  follow from the first three, Stacks 073B.
+* `Duality.IsQcqsHom`: `X` is quasi-compact and quasi-separated, `Y` is quasi-separated, and
+  `f : X ⟶ Y` is quasi-compact and quasi-separated.
 
 ## References
 
@@ -34,10 +33,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 namespace DCAG.Duality
 
-/-- The hypotheses of Stacks 0E55 on a morphism `f : X ⟶ Y`: `X` quasi-compact and
-quasi-separated, `Y` quasi-separated, and `f` quasi-compact and quasi-separated (the last two
-follow from the first three, Stacks 073B; they are recorded so that `Rf_*` on `D_qc` can be
-written). -/
+/-- The hypotheses on a morphism `f : X ⟶ Y` under which `Rf_*` on `D_qc` has a right adjoint
+([Stacks, Tag 0E55]): `X` quasi-compact and quasi-separated, `Y` quasi-separated, and `f`
+quasi-compact and quasi-separated. The last two follow from the first three; they are recorded so
+that `Rf_*` on `D_qc` can be written. -/
 structure IsQcqsHom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) : Prop where
   /-- The source is quasi-compact. -/
   srcQc : IsQuasiCompactSpace B S hS X.1

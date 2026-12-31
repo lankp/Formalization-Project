@@ -111,7 +111,7 @@ theorem structureUnit_projectionFormulaMap {X Y : AlgebraicSpaces B S hS} (g : X
   simp only [NatTrans.comp_app, Functor.flip_map_app] at h1
   rw [h1, Functor.map_comp, Category.assoc]
   congr 1
-  -- naturality of Stacks 07A4
+  -- naturality of the tensor isomorphism `Lg^*(K ⊗ L) ≅ Lg^*K ⊗ Lg^*L`
   rw [← Category.assoc, ← Mates.pullTensorIso_naturality_left g (structureUnit g) A,
     Category.assoc]
   congr 1

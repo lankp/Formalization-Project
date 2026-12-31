@@ -162,7 +162,7 @@ private theorem planeCubic_notDvd_X_zero (k : Type u) [Field k] (a : k) :
 
 /-! ### The curve and its embedding -/
 
-/-- The plane cubic `Proj (k[T₀, T₁, T₂] ⧸ (T₁²T₀ - T₂³ + aT₀³))` of [Stacks, Tag 0CD1].  An
+/-- The plane cubic `Proj (k[T₀, T₁, T₂] ⧸ (T₁²T₀ - T₂³ + aT₀³))` ([Stacks, Tag 0CD1]). An
 abbreviation, so that the properties of `Proj` of a quotient of a graded ring apply. -/
 abbrev planeCubicCurve (k : Type u) [Field k] (a : k) : Scheme.{u} :=
   AlgebraicGeometry.Proj

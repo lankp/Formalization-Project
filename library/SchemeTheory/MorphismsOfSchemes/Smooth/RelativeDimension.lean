@@ -13,27 +13,18 @@ public import SchemeTheory.ConstructionsOfSchemes.FiniteLocallyFree.Rank
 public import SchemeTheory.MorphismsOfSchemes.Smooth.DifferentialsLocallyFree
 
 /-!
-# Smooth morphisms of relative dimension `d`
+# Differentials of a smooth morphism of relative dimension `d`
 
-Stacks Definition 02G2: a morphism of schemes `f : X ⟶ S` is smooth of relative dimension `d` if
-`f` is smooth and the sheaf of relative differentials `Ω_{X/S}` is finite locally free of
-constant rank `d`. Mathlib's `AlgebraicGeometry.SmoothOfRelativeDimension d f` is instead defined
-chart-wise: every point of `X` lies in an affine chart on which the map of coordinate rings is
-standard smooth of relative dimension `d`, i.e. has a submersive presentation with `d` more
-variables than relations. This file states the Stacks notion and proves the two agree.
+Mathlib's `AlgebraicGeometry.SmoothOfRelativeDimension d f` asks for charts on which the map of
+coordinate rings is standard smooth of relative dimension `d`. For such an `f : X ⟶ S` the sheaf
+`Ω_{X/S}` of relative differentials is finite locally free of rank `d`: on a chart it is free of
+that rank, by `AlgebraicGeometry.exists_restrict_relativeDifferentials_iso_free`. The Stacks Project
+takes this, with smoothness, as the definition ([Stacks, Tag 02G2]).
 
 ## Implementation notes
 
-Finite local freeness of rank `d` is the Tag 01C6 class
-`AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank`.
-
-On an affine chart on which the map of coordinate rings is standard smooth with a submersive
-presentation of dimension `n`, the sheaf `Ω_{X/S}` is free of rank `n`
-(`AlgebraicGeometry.exists_restrict_relativeDifferentials_iso_free`). This gives the forward
-direction. For the converse, a smooth morphism has standard smooth charts around every point; on
-such a chart `Ω_{X/S}` is free of the dimension `n` of the presentation and also finite locally
-free of rank `d`, so comparing the ranks of its stalk at a point of the chart over the local ring,
-which is nonzero, gives `n = d`.
+Finite local freeness of rank `d` is `AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank`
+([Stacks, Tag 01C6]).
 
 ## References
 

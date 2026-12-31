@@ -33,13 +33,13 @@ modules; it is *perfect* when in addition `B` has finite Tor dimension as an `A`
 
 ## Main results
 
-* `Algebra.PseudoCoherent.finitePresentation`: a pseudo-coherent algebra is finitely presented
-  (Stacks 0682), hence of finite type (an instance);
+* `Algebra.PseudoCoherent.finitePresentation`: a pseudo-coherent algebra is finitely presented,
+  hence of finite type (an instance);
 * `Algebra.PseudoCoherent.nonempty_finiteFreeModuleResolution`: the resolution exists over every
   finite polynomial presentation, not only over the one the definition provides;
 * `Algebra.PseudoCoherent.equiv`: pseudo-coherence is invariant under isomorphisms of algebras;
-* `Algebra.pseudoCoherent_iff_exists_isModuleRelativelyPseudoCoherent`: the definition as
-  Stacks 067H (1) words it, through relative pseudo-coherence (Stacks 065I).
+* `Algebra.pseudoCoherent_iff_exists_isModuleRelativelyPseudoCoherent`: the characterization by
+  relative pseudo-coherence.
 
 ## References
 
@@ -66,23 +66,21 @@ class Algebra.PseudoCoherent (A : Type u) (B : Type v) [CommRing A] [CommRing B]
 namespace RingHom
 
 /-- A ring homomorphism `f : A →+* B` is *pseudo-coherent* if `B`, with the algebra structure
-induced by `f`, is a pseudo-coherent `A`-algebra in the sense of Stacks 067H (1). -/
+induced by `f`, is a pseudo-coherent `A`-algebra (`Algebra.PseudoCoherent`). -/
 @[algebraize]
 def PseudoCoherent {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B) :
     Prop :=
   @Algebra.PseudoCoherent A B _ _ f.toAlgebra
 
-/-- For the structure map of an algebra, `RingHom.PseudoCoherent` is pseudo-coherence of the
-algebra in the sense of Stacks 067H (1). -/
+/-- The structure map of an algebra is a pseudo-coherent ring homomorphism if and only if the
+algebra is pseudo-coherent. -/
 theorem pseudoCoherent_algebraMap {A : Type u} {B : Type v} [CommRing A] [CommRing B]
     [Algebra A B] : PseudoCoherent (algebraMap A B) ↔ Algebra.PseudoCoherent A B := by
   rw [PseudoCoherent, toAlgebra_algebraMap]
 
-/-- Stacks 067H (2) as worded, in certificate form: `A → B` is pseudo-coherent and `B`, regarded as
-an `A`-module, has finite Tor dimension, read off the certified derived tensor product
-`derivedTensor` on a model of `D(A)`. At every model and certificate it is `Algebra.Perfect A B`
-(`Algebra.perfect_iff_pseudoCoherent_and_moduleHasFiniteTorDimension`); it is kept for the
-statements that still take a certificate. -/
+/-- `A → B` is pseudo-coherent and `B`, regarded as an `A`-module, has finite Tor dimension with
+respect to the derived tensor product `derivedTensor` on a model of `D(A)`. For every model it is
+`Algebra.Perfect A B` (`Algebra.perfect_iff_pseudoCoherent_and_moduleHasFiniteTorDimension`). -/
 def IsPerfectRingMap
     (A : Type u) (B : Type u) [CommRing A] [CommRing B] [Algebra A B]
     [HasDerivedCategory.{w} (ModuleCat.{u} A)]
@@ -121,13 +119,13 @@ class Algebra.Perfect (A : Type u) (B : Type v) [CommRing A] [CommRing B] [Algeb
 namespace RingHom
 
 /-- A ring homomorphism `f : A →+* B` is *perfect* if `B`, with the algebra structure induced by
-`f`, is a perfect `A`-algebra in the sense of Stacks 067H (2). -/
+`f`, is a perfect `A`-algebra (`Algebra.Perfect`). -/
 @[algebraize]
 def Perfect {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B) : Prop :=
   @Algebra.Perfect A B _ _ f.toAlgebra
 
-/-- For the structure map of an algebra, `RingHom.Perfect` is perfectness of the algebra in the
-sense of Stacks 067H (2). -/
+/-- The structure map of an algebra is a perfect ring homomorphism if and only if the algebra is
+perfect. -/
 theorem perfect_algebraMap {A : Type u} {B : Type v} [CommRing A] [CommRing B]
     [Algebra A B] : Perfect (algebraMap A B) ↔ Algebra.Perfect A B := by
   rw [Perfect, toAlgebra_algebraMap]
@@ -173,8 +171,8 @@ section
 
 variable {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
 
-/-- The algebra content of Stacks 0682. A pseudo-coherent algebra is finitely presented, hence
-of finite type (`Algebra.FiniteType.of_finitePresentation`). -/
+/-- A pseudo-coherent algebra is finitely presented, hence of finite type
+(`Algebra.FiniteType.of_finitePresentation`). -/
 instance (priority := 100) finitePresentation [h : PseudoCoherent A B] :
     FinitePresentation A B := by
   obtain ⟨n, α, hα, ⟨F⟩⟩ := h
@@ -274,10 +272,9 @@ theorem pseudoCoherent_iff_isModuleRelativelyPseudoCoherent
     exact ⟨n, α, hα,
       (PseudoCoherent.nonempty_finiteFreeModuleResolution_quotient_iff_compHom hα).mpr (h n α hα)⟩
 
-/-- Stacks 067H (1) as worded. A ring map `A → B` is pseudo-coherent exactly when it is of
-finite type and `B`, as a module over itself, is pseudo-coherent relative to `A`. The right-hand
-side is read in the model of the derived category that
-`PseudoCoherence.IsModuleRelativelyPseudoCoherent` fixes. -/
+/-- A ring map `A → B` is pseudo-coherent exactly when it is of finite type and `B`, as a module
+over itself, is pseudo-coherent relative to `A`
+(`PseudoCoherence.IsModuleRelativelyPseudoCoherent`). -/
 theorem pseudoCoherent_iff_exists_isModuleRelativelyPseudoCoherent
     {A : Type u} {B : Type u} [CommRing A] [CommRing B] [Algebra A B] :
     PseudoCoherent A B ↔

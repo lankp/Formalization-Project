@@ -11,26 +11,26 @@ public import TriangulatedCategories.TwoCategory.Triangulated
 /-!
 # The 2-categories of categories with translation and of triangulated categories
 
-Identities are transadjunctions and transequivalences [GL26, Definition B.3], they and the
-adjunctions between categories with the identity translation satisfy the conditions of
-[GL26, Lemma B.4], and the 2-category of triangulated categories [GL26, Definition B.8] has an
-object and adjunctions.
+Identities are transadjunctions and transequivalences, that is adjunctions and equivalences in the
+2-category `Trans` of categories with translation ([GL26, Definition B.3]).  They and the
+adjunctions between categories with the identity translation satisfy the equivalent conditions for
+an adjunction of categories to be one of `Trans` ([GL26, Lemma B.4]), and the 2-category `Triang` of
+triangulated categories ([GL26, Definition B.8]) has an object and adjunctions.
 
 ## Main results
 
 * `DCAG.Examples.nonempty_transadjunction_transequivalence_id_catWithTranslation`:
-  non-vacuity of Definition B.3 in the 2-category of [GL26]: the identity of any category with
-  translation is a transadjunction and a transequivalence.
-* `DCAG.Examples.isAdjunctionInTrans_id`: non-vacuity of `IsAdjunctionInTrans` (condition
-  (5) of Lemma B.4).
-* `DCAG.Examples.nonempty_transadjunction_transequivalence_id_transCat`: non-vacuity of
-  Definition B.3: the identity of any object of `Trans` is a transadjunction and a
-  transequivalence.
-* `DCAG.Examples.isAdjunctionInTrans_ofId`: non-vacuity of the hypotheses of Lemma B.4 in
-  a non-trivial case.
-* `DCAG.Examples.nonempty_triangCat`: non-vacuity of Definition B.8: the homotopy category
+  the identity of any category with a translation that is an autoequivalence is a transadjunction
+  and a transequivalence.
+* `DCAG.Examples.isAdjunctionInTrans_id`: the identity adjunction is one in `Trans`
+  (`IsAdjunctionInTrans`).
+* `DCAG.Examples.nonempty_transadjunction_transequivalence_id_transCat`: the identity of any object
+  of `Trans`, with any endofunctor as translation, is a transadjunction and a transequivalence.
+* `DCAG.Examples.isAdjunctionInTrans_ofId`: every adjunction between categories with the identity
+  translation is one in `Trans`.
+* `DCAG.Examples.nonempty_triangCat`: the homotopy category
   of cochain complexes of abelian groups is a triangulated category, an object of `Triang`.
-* `DCAG.Examples.nonempty_adjunction_triangCat`: non-vacuity of Definition B.9: the
+* `DCAG.Examples.nonempty_adjunction_triangCat`: the
   identity 1-morphism of an object of `Triang` is left adjoint to itself in `Triang`.
 
 ## References

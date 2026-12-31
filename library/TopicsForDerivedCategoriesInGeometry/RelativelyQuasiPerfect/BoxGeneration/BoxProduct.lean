@@ -21,13 +21,14 @@ public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackUni
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.TensorPerfect
 
 /-!
-# GL26 Lemma 5.4 (`lem:neeman2023cor5_10`): box products of compact generators
+# Box products of compact generators: the argument with a cover
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §5,
-**Lemma 5.4** (`lem:neeman2023cor5_10`): let `f_i : Y_i ⟶ S'` (`i = 1, 2`) be morphisms of
-quasi-compact quasi-separated algebraic spaces and `P_i` a compact generator of `D_qc(Y_i)`.  Then
-`G = Lg₁^* P₁ ⊗^L Lg₂^* P₂` is a compact generator of `D_qc(Y₁ ×_{S'} Y₂)`, where
-`g_i : Y₁ ×_{S'} Y₂ ⟶ Y_i` are the projections.
+Let `f_i : Y_i ⟶ S'` (`i = 1, 2`) be morphisms of quasi-compact quasi-separated algebraic spaces and
+`P_i` a compact generator of `D_qc(Y_i)`.  Then `G = Lg₁^* P₁ ⊗^L Lg₂^* P₂` is a compact generator
+of `D_qc(Y₁ ×_{S'} Y₂)`, where `g_i : Y₁ ×_{S'} Y₂ ⟶ Y_i` are the projections ([GL26, Lemma 5.4]).
+This is `isCompactGeneratorQc_boxObj`
+(`RelativelyQuasiPerfect/BoxGeneration/CompactGenerator.lean`).  Here it is proved for a cover of
+`Y₁` with suitable properties.
 
 ## Main results
 
@@ -41,65 +42,38 @@ quasi-compact quasi-separated algebraic spaces and `P_i` a compact generator of 
 * `isCompactGeneratorQc_boxObj_of_factorization`: the same when `s ≫ f₁ = j ≫ p` with `j` a
   quasi-compact open immersion and `p` affine; the conservativity of `Rh₂_*` then follows from
   `AlgebraicSpace.isZero_of_isZero_push_of_factorization` applied to the base change `h₂ = j' ≫ p'`.
-* `isCompactGeneratorQc_boxObj_of_isAffineHom`: proved when `f₁` is affine (`U = Y₁`, `s = 𝟙`, `h₂`
-  affine).
+* `isCompactGeneratorQc_boxObj_of_isAffineHom`: the theorem when `f₁` is affine (`U = Y₁`, `s = 𝟙`,
+  `h₂` affine).
 * `isZero_of_orthogonal_box_unit_iff`: conversely, the conservativity of `Rh₂_*` is equivalent to
-  the conclusion of the lemma for `Y₁ = U`, `P₁ = 𝒪_U` (zero detection by `Lh₁^*𝒪_U ⊗^L Lh₂^*P₂`);
-  for `U` affine `𝒪_U` is a compact generator of `D_qc(U)` (Stacks 09IS), so Lemma 5.4 implies the
-  hypothesis of `isCompactGeneratorQc_boxObj_of_conservative`.
+  the conclusion of the theorem for `Y₁ = U`, `P₁ = 𝒪_U` (zero detection by `Lh₁^*𝒪_U ⊗^L Lh₂^*P₂`).
 
 ## Implementation notes
 
-The proof uses AxiomMath's `isAbsolutelyQuasiSeparated_of_isQuasiSeparated`.
+### The argument
 
-### Lemma 5.4 as stated
-
-Lemma 5.4 is `isCompactGeneratorQc_boxObj`
-(`RelativelyQuasiPerfect/BoxGeneration/CompactGenerator.lean`);
-`isCompactGeneratorQc_boxObj_of_factorization` is the case of a cover given with the factorization
-of Stacks 081X.
+Let `N ∈ D_qc(W)` receive only zero maps from the shifts of `G`.  Then `R(g₁)_*R𝓗om(Lg₂^*P₂, N)`
+receives only zero maps from the shifts of `P₁`, so it is zero, and so is its restriction to the
+cover `U`. Hence the restriction `N'` of `N` to `U ×_{S'} Y₂` receives only zero maps from the
+shifts of `Lh₂^*P₂`, which gives `Rh₂_*N' = 0`.  By conservativity `N' = 0`, and `N = 0` as
+`U ×_{S'} Y₂ ⟶ W` is étale and surjective.
 
 ### Formal statements
 
 * `D_qc(Y)` is `QuasicoherentDerivedCategory B S hS Y.1 Y.2 = (Dqc Y).FullSubcategory`; "`P` is a
   compact generator of `D_qc(Y)`" is `IsCompactGeneratorQc P`
   (`AlgebraicSpace/DerivedCategoriesOfSpaces/DerivedCategory/Defs.lean`): `P` is a compact object of
-  `D_qc(Y)`
-  (`IsCompactObject.{u}`, direct sums indexed by `Type u`, as in Stacks 09M8) and every
-  `E ∈ D_qc(Y)` receiving only zero maps from the shifts `P[n]` is zero.  The shifts and Homs are
-  those of `D(Y)`; `D_qc(Y)` is a full subcategory closed under shifts, so this is generation
-  in `D_qc(Y)` (GL26 §2.1).  This is the repository's convention for "compact generator"
-  (`DCAG.WeakApproximability.IsZeroDetecting`, LP26 §2.1.2): compactness and zero detection
-  by shifts, which is equivalent to GL26's localizing generation for a compact object
-  (Schwede–Shipley, Lemma 2.2.1, as quoted in GL26 §2.1).
-* The base space is `S'` (an algebraic space over the base scheme `S` of AxiomMath's site);
-  quasi-separatedness is `IsQuasiSeparatedSpace`, AxiomMath's `IsAbsolutelyQuasiSeparated`.
+  `D_qc(Y)` (`IsCompactObject.{u}`, direct sums indexed by `Type u`) and every `E ∈ D_qc(Y)`
+  receiving only zero maps from the shifts `P[n]` is zero.  The shifts and Homs are those of `D(Y)`;
+  `D_qc(Y)` is a full subcategory closed under shifts, so this is generation in `D_qc(Y)`.  For a
+  compact object, detecting zero objects by shifts (`DCAG.WeakApproximability.IsZeroDetecting`) is
+  the same as generating `D_qc(Y)` as a localizing subcategory.
+* The base space is `S'` (an algebraic space over the base scheme `S`); quasi-separatedness is
+  `IsQuasiSeparatedSpace`, in the absolute sense.
 * `Y₁ ×_{S'} Y₂` is the pullback in `AlgebraicSpaces B S hS`.
-
-The proofs use AxiomMath's `AlgebraicGeometry.Space.isIso_smallEtaleDerivedModuleBaseChangeMap`
-(08GE); `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`;
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`,
-`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`
-(`AlgebraicSpace/DerivedCategoriesOfSpaces/DqcFunctors/Defs.lean`);
-`AlgebraicGeometry.Space.isPerfect_derivedTensorProductFunctor_obj_obj`;
-`AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
-`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
-`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
-`AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source`,
-`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`,
-`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`; and, for the corollaries,
-`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`. The AxiomMath theorems
-used are `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
-`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat` and, for the corollaries,
-`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`.
 
 ## References
 
 * [GL26] Lemma 5.4.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 03WN, 03WO, 073B, 081X, 082J, 086S,
-  08FA, 08GE, 08H6, 08I3, 08J8, 09IS, 09JB, 09M8, 0A8A, 0D6D, 0E4R, 0FPT.
 -/
 
 @[expose] public noncomputable section
@@ -344,7 +318,7 @@ theorem isZero_of_orthogonal_box {P₁ : D B S hS Y₁} {P₂ : D B S hS Y₂}
 
 end Cover
 
-/-! ### Lemma 5.4 -/
+/-! ### Compact generation by the box product -/
 
 section Main
 
@@ -355,11 +329,10 @@ from a quasi-compact quasi-separated `U` such that `Rh₂_*` is conservative on 
 `h₂ : U ×_T Y₂ ⟶ Y₂` the projection.  Then `Lg₁^*P₁ ⊗^L Lg₂^*P₂` is a compact generator of
 `D_qc(Y₁ ×_T Y₂)`.
 
-For `U` an affine étale cover of `Y₁ ×_T V`, with `V ⟶ T` an affine étale surjection, the
-conservativity follows from Stacks 082J, 03WN, 03WO and Lemma 3.2; this is done in
-`RelativelyQuasiPerfect.isCompactGeneratorQc_boxObj`, where Lemma 3.2 is proved
-(`AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom`). `T` quasi-compact is not needed
-here. -/
+For `U` an affine étale cover of `Y₁ ×_T V`, with `V ⟶ T` an affine étale surjection, `U ⟶ T` is
+quasi-affine, and so is its base change `h₂`; the direct image along a quasi-affine morphism is
+conservative (`AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom`, Lemma 3.2).  This is done
+in `RelativelyQuasiPerfect.isCompactGeneratorQc_boxObj`.  `T` quasi-compact is not needed here. -/
 theorem isCompactGeneratorQc_boxObj_of_conservative {T Y₁ Y₂ U : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶
     T)
     (f₂ : Y₂ ⟶ T) (hTqs : IsQuasiSeparatedSpace T)
@@ -425,9 +398,8 @@ theorem isCompactGeneratorQc_boxObj_of_isAffineHom {T Y₁ Y₂ : AlgebraicSpace
 `isCompactGeneratorQc_boxObj_of_conservative`, with the conservativity of `Rh₂_*` replaced by a
 factorization `s ≫ f₁ = j ≫ p` of `U ⟶ T` into a quasi-compact open immersion `j` and an affine
 morphism `p`. Then `h₂ = j' ≫ p'` is the base change of that factorization, and `Rh₂_*` is
-conservative by `AlgebraicSpace.isZero_of_isZero_push_of_factorization` (Lemma 3.2 for a factorized
-morphism). For Lemma 5.4 `U ⟶ T` is quasi-affine (Stacks 082J, 03WN), and such a factorization is
-Stacks 081X, 086S (`isCompactGeneratorQc_boxObj`). -/
+conservative by `AlgebraicSpace.isZero_of_isZero_push_of_factorization`.  Every quasi-affine `U ⟶ T`
+has such a factorization. -/
 theorem isCompactGeneratorQc_boxObj_of_factorization {T Y₁ Y₂ U P : AlgebraicSpaces B S hS} (f₁ : Y₁
     ⟶ T)
     (f₂ : Y₂ ⟶ T) (hTqs : IsQuasiSeparatedSpace T)
@@ -495,9 +467,9 @@ theorem conservative_of_isZero_of_orthogonal_box {T Y₂ U : AlgebraicSpaces B S
 `P₁ = 𝒪_U` of Lemma 5.4** (`lem:neeman2023cor5_10`): for `a : U ⟶ T`, `f₂ : Y₂ ⟶ T`, `P₂` generating
 `D_qc(Y₂)` and the projection `h₂ : U ×_T Y₂ ⟶ Y₂` quasi-compact and quasi-separated,
 `Lh₁^*𝒪_U ⊗^L Lh₂^*P₂` detects zero objects of `D_qc(U ×_T Y₂)` if and only if `Rh₂_*` is
-conservative on `D_qc(U ×_T Y₂)`. Applied with `Y₁ = U` and `P₁ = 𝒪_U` (a compact generator of
-`D_qc(U)` for `U` affine, Stacks 09IS), Lemma 5.4 therefore implies the hypothesis `hcons` of
-`isCompactGeneratorQc_boxObj_of_conservative`. -/
+conservative on `D_qc(U ×_T Y₂)`. For `U` affine `𝒪_U` is a compact generator of `D_qc(U)`; so the
+theorem on box products (`isCompactGeneratorQc_boxObj`), applied with `Y₁ = U` and `P₁ = 𝒪_U`,
+implies the hypothesis `hcons` of `isCompactGeneratorQc_boxObj_of_conservative`. -/
 theorem isZero_of_orthogonal_box_unit_iff
     {T Y₂ U : AlgebraicSpaces B S hS} (a : U ⟶ T) (f₂ : Y₂ ⟶ T) (P₂ : D B S hS Y₂)
     (hP₂g : ∀ E : D B S hS Y₂, Dqc Y₂ E → (∀ (n : ℤ) (g : P₂⟦n⟧ ⟶ E), g = 0) → IsZero E)

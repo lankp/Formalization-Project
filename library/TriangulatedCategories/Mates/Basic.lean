@@ -12,20 +12,17 @@ public import TriangulatedCategories.Defs
 /-!
 # The right mate of a natural transformation
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §7.1
-(`sec:mates`), for functors between categories: the right mate of **Lemma 7.2(2)**
-(`lem:mates_bijection`, Definition 7.3) as a function, and **Lemma 7.11(2)**
-(`lem:when_mate_correspondence_preserves_isos`).  The statements of §7.1 in an arbitrary
-2-category are in `library/TriangulatedCategories/Mates/Bicategory.lean`.
-
 For adjunctions `adj : F ⊣ G` and `adj' : F' ⊣ G'`, a natural transformation `α : H ⋙ F' ⟶ F ⋙ K`
-(GL26's `α : F'H ⟶ KF`) has the right mate `mate adj adj' α : G ⋙ H ⟶ K ⋙ G'` (GL26's
-`β : HG ⟶ G'K`).
+(`F'H ⟶ KF` in the usual notation) has the right mate `mate adj adj' α : G ⋙ H ⟶ K ⋙ G'`
+(`HG ⟶ G'K`), given by the unit of `adj'` and the counit of `adj` ([GL26, Lemma 7.2 (2),
+Definition 7.3]).  If both adjunctions are adjoint equivalences, `α` is an isomorphism if and only
+if its mate is ([GL26, Lemma 7.11 (2)]).  The statements in an arbitrary 2-category are in
+`library/TriangulatedCategories/Mates/Bicategory.lean`.
 
 ## Main definitions
 
-* `DCAG.CategoricalPreliminaries.mate`: the right mate, by the unit-counit formula of Lemma
-  7.2(2) (defined in `library/TriangulatedCategories/Defs.lean`).
+* `DCAG.CategoricalPreliminaries.mate`: the right mate, by the unit-counit formula
+  `(G'Kε) ∘ (G'αG) ∘ (η'HG)` (defined in `library/TriangulatedCategories/Defs.lean`).
 
 ## Main results
 
@@ -34,16 +31,16 @@ For adjunctions `adj : F ⊣ G` and `adj' : F' ⊣ G'`, a natural transformation
 * `DCAG.CategoricalPreliminaries.mate_app`: its components, `η' ≫ G'(α) ≫ G'K(ε)`.
 * `DCAG.CategoricalPreliminaries.isIso_mate`,
   `DCAG.CategoricalPreliminaries.isIso_of_isIso_mate`,
-  `DCAG.CategoricalPreliminaries.isIso_mate_iff`: Lemma 7.11(2) for functors: the mate of an
+  `DCAG.CategoricalPreliminaries.isIso_mate_iff`: the mate of an
   isomorphism is an isomorphism when the unit of `adj'` and the counit of `adj` are, and conversely
   when the unit of `adj` and the counit of `adj'` are.
 
 ## Implementation notes
 
-The bijection of Lemma 7.2(2) is Mathlib's `CategoryTheory.mateEquiv adj adj'`, and the left
-mate is its inverse `(mateEquiv adj adj').symm`.  `mate` is the function underlying it, kept as a
-definition because the base change maps of §7.2 (`CategoricalPreliminaries.PullPushData.theta`, …)
-and their uses for algebraic spaces are written with it.
+The bijection between the transformations `F'H ⟶ KF` and `HG ⟶ G'K` is Mathlib's
+`CategoryTheory.mateEquiv adj adj'`, and the left mate is its inverse `(mateEquiv adj adj').symm`.
+`mate` is the function underlying it, kept as a definition because statements on base change maps
+of algebraic spaces are written with it.
 
 ## References
 
@@ -80,7 +77,7 @@ theorem mate_app (adj : F ⊣ G) (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F ⋙ K) 
         G'.map (α.app (G.obj d)) ≫ G'.map (K.map (adj.counit.app d)) := by
   simp [mate_eq_mateEquiv]
 
-/-! ### Lemma 7.11(2): mates of isomorphisms -/
+/-! ### Mates of isomorphisms -/
 
 /-- **Lemma 7.11(2)** (`lem:when_mate_correspondence_preserves_isos`) for functors, from `α` to
 its mate: if the unit of `adj'` and the counit of `adj` are isomorphisms, then the mate of an

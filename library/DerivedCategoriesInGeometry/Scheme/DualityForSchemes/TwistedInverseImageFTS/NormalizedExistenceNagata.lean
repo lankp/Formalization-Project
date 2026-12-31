@@ -12,9 +12,9 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInvers
 /-!
 # Normalized dualizing complexes for the upper shriek functors of Nagata compactifications
 
-In Situation [Stacks, Tag 0AU4] (`S` Noetherian with a dualizing complex `ω_S^•`), for `X` of
-finite type over `S` and the upper shriek functors `f^!` of Nagata compactifications
-(`DCAG.Duality.UpperShriek.nagata`): a dualizing complex normalized relative to `ω_S^•` and a
+Let `S` be Noetherian with a dualizing complex `ω_S^•` and `X` of finite type over `S`. For the
+upper shriek functors `f^!` of Nagata compactifications (`DCAG.Duality.UpperShriek.nagata`) a
+dualizing complex normalized relative to `ω_S^•` and a
 finite covering of `X` by opens separated over `S` exists ([Stacks, Tag 0AU9]), is unique up to
 unique isomorphism ([Stacks, Tag 0AU7]) and does not depend on the covering
 ([Stacks, Tag 0AU8]); this defines the dualizing complex `ω_X^•` normalized relative to `ω_S^•`
@@ -22,7 +22,7 @@ unique isomorphism ([Stacks, Tag 0AU7]) and does not depend on the covering
 
 ## Main results
 
-* `DCAG.Duality.normalizedDualizingComplex`: [Stacks, Tag 0AUA].
+* `DCAG.Duality.normalizedDualizingComplex`: the dualizing complex `ω_X^•`.
 
 ## References
 

@@ -29,6 +29,10 @@ base change.
 
 * `AlgebraicGeometry.HasChowModification.of_isClosedImmersion`: descent along a closed immersion.
 * `AlgebraicGeometry.HasChowModification.of_isPullback`: stability under base change.
+
+## References
+
+* [Stacks Project, Tag 0202](https://stacks.math.columbia.edu/tag/0202)
 -/
 
 @[expose] public section

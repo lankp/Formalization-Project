@@ -18,9 +18,9 @@ import all Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 # The derived base change map over a pushout square of rings
 
 Let `R → A`, `R → R'`, `A → A'`, `R' → A'` be a pushout square of commutative rings.  If `A` and
-`R'` are Tor independent over `R`, then the derived base change map of [Stacks, Tag 08HY] for the
-cartesian square of spectra is invertible on objects of `D(𝒪_{Spec A})` with quasi-coherent
-cohomology.  This is the affine case of [Stacks, Tag 08IB].
+`R'` are Tor independent over `R`, then the derived base change map `Lg^*Rf_* ⟶ Rf'_*L(g')^*` for
+the cartesian square of spectra is invertible on objects of `D(𝒪_{Spec A})` with quasi-coherent
+cohomology (the affine case of [Stacks, Tag 08IB]).
 
 ## Main results
 

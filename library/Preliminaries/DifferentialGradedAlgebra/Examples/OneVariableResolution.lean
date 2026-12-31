@@ -16,8 +16,8 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.PolynomialDiffere
 Let `P` be a commutative ring and `t ∈ P`.  The graded divided power polynomial algebra $P\langle
 x\rangle$ on one variable of degree one with $\partial x=t$ is the Koszul complex of `t`. For a
 non-zero-divisor `t` it is a resolution of $S=P/(t)$, and for a non-unit `t` there is a nonzero
-chain Γ-derivation $x\mapsto1$ of degree $-1$ into `S`.  This is a witness for the hypotheses of
-[Avr98, Proposition 6.2.3 to Proposition 6.2.7].
+chain Γ-derivation $x\mapsto1$ of degree $-1$ into `S`.  This is an example for the theorems that
+extend and lift Γ-derivations ([Avr98, §6.2]).
 
 ## Main results
 
@@ -158,8 +158,8 @@ variable of degree one with $\partial x=t$. The augmentation $\beta\colon P\lang
 S=P/(t)$ is a surjective quasi-isomorphism and not an isomorphism. There is a chain Γ-derivation
 $\kappa\colon P\langle x\rangle\to S$ of degree $-1$ with $\kappa(x)=1\neq0$. It is $\xi\pi$ for a
 chain map `ξ` on the complex of Γ-indecomposables, and $\beta\vartheta$ for a chain Γ-derivation
-$\vartheta$ of $P\langle x\rangle$ with $\vartheta(x)=1$. So the hypotheses of [Avr98, Propositions
-6.2.3 to 6.2.7] are satisfiable. -/
+$\vartheta$ of $P\langle x\rangle$ with $\vartheta(x)=1$. So the theorems that lift Γ-derivations
+have an example that is not trivial. -/
 example (P : Type u) [CommRing P] (t : P) (ht : t ∈ nonZeroDivisors P) (hu : ¬IsUnit t) :
     ∃ (A : Type u) (_ : Ring A) (_ : Algebra P A) (𝒜 : ℕ → Submodule P A) (_ : GradedAlgebra 𝒜)
       (_ : IsStrictlyGradedComm 𝒜) (γ : DividedPowerStructure 𝒜) (ι : P →ₐ[P] A)

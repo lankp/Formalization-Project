@@ -17,8 +17,9 @@ public import TopicsForDerivedCategoriesInGeometry.Duality.RepresentedCoherent
 # The upper shriek functor of a morphism of schemes and of the algebraic spaces it represents
 
 Let `g : T' ⟶ T` be a morphism of the big fppf site, separated and of finite type on the underlying
-schemes, with `T` Noetherian.  Under the equivalences `D_QCoh(𝒪_{T₀}) ≌ D_qc(h_T)` of
-[Stacks, Tag 071Q], the functor `g₀^!` of schemes ([Stacks, Tag 0A9Y]) corresponds to the functor
+schemes, with `T` Noetherian.  Under the equivalences `D_QCoh(𝒪_{T₀}) ≌ D_qc(h_T)` given by the
+pullback from the Zariski to the small étale topos ([Stacks, Tag 071Q]), called the *comparison
+equivalences* below, the functor `g₀^!` of schemes ([Stacks, Tag 0A9Y]) corresponds to the functor
 `h_g^!` of algebraic spaces.  Both are the restriction along an open immersion of the right adjoint
 of the derived direct image of a compactification.
 
@@ -89,9 +90,9 @@ variable {T' Tb T : BigFppfOver B S hS} {g : T' ⟶ T}
   (hTbqc : IsQuasiCompactSpace B S hS (representedSpace Tb).1)
   (hTbqs : IsQuasiSeparatedSpace (representedSpace Tb))
 
-/-- Under the equivalences of [Stacks, Tag 071Q], the functor `g_j₀^* ∘ g_p₀^×` of schemes
-corresponds to `h_g^! = Lh_{g_j}^* ∘ h_{g_p}^×`: the right adjoints correspond by
-[Stacks, Tag 0E6E] and the pullbacks by [Stacks, Tag 08GH]. -/
+/-- Under the comparison equivalences, the functor `g_j₀^* ∘ g_p₀^×` of schemes
+corresponds to `h_g^! = Lh_{g_j}^* ∘ h_{g_p}^×`: both the right adjoints and the pullbacks
+correspond ([Stacks, Tags 0E6E, 08GH]). -/
 def representedShriekIso :
     (DCAG.Duality.twistedInverseImage ((BigFppfOver.toScheme B S hS).map gp)
         (DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs _) ⋙
@@ -109,7 +110,7 @@ def representedShriekIso :
 /-- **Upper shriek functors for a compactification in the site.**  Let `g = g_p ∘ g_j` in the site
 with `g_j` an open immersion and `g_p` proper on the underlying schemes, all of them quasi-compact
 and quasi-separated and `T₀` Noetherian.  For every compactification `c` of `h_g`, the functors
-`g_j₀^* ∘ g_p₀^×` and `h_g^!` correspond under the equivalences of [Stacks, Tag 071Q]. -/
+`g_j₀^* ∘ g_p₀^×` and `h_g^!` correspond under the comparison equivalences. -/
 theorem nonempty_representedShriek_iso_of_fac {T' Tb T : BigFppfOver B S hS} {g : T' ⟶ T}
     (gj : T' ⟶ Tb) (gp : Tb ⟶ T)
     [AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
@@ -141,8 +142,8 @@ theorem nonempty_representedShriek_iso_of_fac {T' Tb T : BigFppfOver B S hS} {g 
 /-- **Upper shriek functors of schemes and of algebraic spaces.**  Let `g : T' ⟶ T` be a morphism of
 the site whose underlying morphism of schemes `g₀` is separated and of finite type, with `T₀`
 Noetherian.  For every compactification `j` of `g₀` and every compactification `c` of the morphism
-`h_g` of algebraic spaces, `g₀^!` and `h_g^!` correspond under the equivalences
-`D_QCoh(𝒪_{T₀}) ≌ D_qc(h_T)` of [Stacks, Tag 071Q]. -/
+`h_g` of algebraic spaces, `g₀^!` and `h_g^!` correspond under the comparison equivalences
+`D_QCoh(𝒪_{T₀}) ≌ D_qc(h_T)`. -/
 theorem nonempty_representedShriek_iso {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
     [AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     [AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map g)]

@@ -13,11 +13,10 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.GammaIndecomposab
 
 Let `A = P⟨X⟩` be a graded divided power polynomial algebra over a commutative ring `P` with a
 differential compatible with the divided powers, `S = H₀(P⟨X⟩)`, `D` the DG module of
-Γ-differentials and $\mathrm{Ind}^\gamma_PP\langle X\rangle$ the complex of Γ-indecomposables.  This
-file carries out the first half of the proof of [Avr98, Lemma 6.2.6]: the projection
-$\pi\colon P\langle X\rangle\to\mathrm{Ind}^\gamma_PP\langle X\rangle$, a chain Γ-derivation, yields
-by [Avr98, Proposition 6.2.3 (4)] a morphism $D\to\mathrm{Ind}^\gamma_PP\langle X\rangle$ with
-$dx\mapsto x$; it induces an isomorphism
+Γ-differentials and $\mathrm{Ind}^\gamma_PP\langle X\rangle$ the complex of Γ-indecomposables.  The
+projection $\pi\colon P\langle X\rangle\to\mathrm{Ind}^\gamma_PP\langle X\rangle$, a chain
+Γ-derivation, factors through the universal one and so yields a morphism
+$D\to\mathrm{Ind}^\gamma_PP\langle X\rangle$ with $dx\mapsto x$; it induces an isomorphism
 $S\otimes_{P\langle X\rangle}D\cong\mathrm{Ind}^\gamma_PP\langle X\rangle$, hence isomorphisms
 $\mathrm{Hom}_{P\langle X\rangle}(D,V)\cong\mathrm{Hom}_S(\mathrm{Ind}^\gamma_PP\langle X\rangle,V)$
 for the complexes `V` of `S`-modules.
@@ -115,8 +114,8 @@ variable [IsCompatibleWithDifferential γ d]
 /-! ### The morphism from the Γ-differentials to the Γ-indecomposables -/
 
 /-- The morphism $D\to\mathrm{Ind}^\gamma_PP\langle X\rangle$ of DG modules over $P\langle X\rangle$
-attached to the chain Γ-derivation `π` by [Avr98, Proposition 6.2.3 (4)]; it maps `dx` to `x`
-([Avr98, proof of Lemma 6.2.6]). -/
+whose composite with the universal Γ-derivation is `π`; it maps `dx` to `x` ([Avr98, proof of Lemma
+6.2.6]). -/
 noncomputable def gammaDifferentialsToIndecomposables :
     G.gammaDifferentials d ⟶ G.gammaIndecomposables d :=
   have h0 : G.IsGammaDerivation (G.gammaIndecomposables d).grading (-0)
@@ -318,9 +317,8 @@ variable {V : DifferentialGradedModule.{u, w, w} (regradedDifferentialGradedAlge
 
 /-- The map $S\otimes_{P\langle X\rangle}D\to V$, $s\otimes v\mapsto s\,\beta(v)$, attached to a
 $P\langle X\rangle$-linear map $\beta\colon D\to V$ into a complex of `S`-modules: the value at `β`
-of the isomorphism
-$\mathrm{Hom}_{P\langle X\rangle}(D,V)\cong\mathrm{Hom}_S(S\otimes_{P\langle X\rangle}D,V)$ of
-[Avr98, proof of Lemma 6.2.6]. -/
+of the isomorphism $\mathrm{Hom}_{P\langle X\rangle}(D,V)\cong\mathrm{Hom}_S(S\otimes_{P\langle
+X\rangle}D,V)$. -/
 noncomputable def gammaDifferentialsTensorLift (β : (G.gammaDifferentials d).M →ₗ[R] V.M)
     (hβ : ∀ v (a : A), β (MulOpposite.op a • v) = MulOpposite.op a • β v) :
     G.GammaDifferentialsTensor d →ₗ[R] V.M :=
@@ -424,8 +422,8 @@ variable {V}
 /-- The isomorphism $\mathrm{Hom}_S(\mathrm{Ind}^\gamma_PP\langle X\rangle,V)\cong
 \mathrm{Der}^\gamma_P(P\langle X\rangle,V)$, $\xi\mapsto\xi\pi$, for a complex `V` of `S`-modules
 ([Avr98, proof of Lemma 6.2.6]): the composite of $\mathrm{Hom}_S(\mathrm{Ind}^\gamma_PP\langle
-X\rangle,V)\cong\mathrm{Hom}_{P\langle X\rangle}(D,V)$ with the isomorphism of [Avr98, Proposition
-6.2.3 (4)]. -/
+X\rangle,V)\cong\mathrm{Hom}_{P\langle X\rangle}(D,V)$ with the isomorphism
+`homogeneousMapEquivGammaDerivations`, composition with the universal Γ-derivation. -/
 theorem bijective_compGammaIndecomposablesMk
     (hV : ∀ (m : ℕ) (a : A), 0 < m → a ∈ 𝒜 m → ∀ v : V.M, MulOpposite.op a • v = 0) (n : ℤ) :
     Function.Bijective (G.compGammaIndecomposablesMk d V n) :=

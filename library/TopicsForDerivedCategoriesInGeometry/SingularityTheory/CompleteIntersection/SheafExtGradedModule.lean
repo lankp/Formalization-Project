@@ -13,10 +13,11 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteInt
 # The sheaves Ext as a graded module over $\operatorname{Sym}(\mathcal{V})$
 
 Let $f \colon X \to \operatorname{Spec}(k)$ be flat, separated and locally of finite type over a
-Noetherian ring, $\mathcal{V}$ the module of [Lan26l, Lemma 5.2] (`lem:global_hoch`) and $E, F \in
+Noetherian ring, $\mathcal{V}$ the quasi-coherent module whose sections over an affine open
+$\operatorname{Spec}(R)$ are $\operatorname{Ext}^2_{R \otimes_k R}(R, R)$ and $E, F \in
 D^b_{\mathrm{coh}}(X)$.  The sheaves $\mathcal{E}xt^q(E, F)$, $q \in \mathbb{Z}$, form a graded
-module over $\operatorname{Sym}_{\mathcal{O}_X}(\mathcal{V})$ with $\mathcal{V}$ in degree two.
-This is the last claim of [Lan26l, Lemma 5.2] (`lem:global_hoch`).
+module over $\operatorname{Sym}_{\mathcal{O}_X}(\mathcal{V})$ with $\mathcal{V}$ in degree two. This
+is the last claim of [Lan26l, Lemma 5.2].
 
 ## Main definitions
 
@@ -24,21 +25,24 @@ This is the last claim of [Lan26l, Lemma 5.2] (`lem:global_hoch`).
   an affine open subset.
 * `DCAG.CompleteIntersection.sheafExtGradedModule`: the graded module.
 * `DCAG.CompleteIntersection.hochschildSheafAffineEquiv`,
-  `DCAG.CompleteIntersection.sheafExtAffineEquiv`: the isomorphisms (5.1) and (2.3) of
-  [Lan26l] over an affine open subset.
+  `DCAG.CompleteIntersection.sheafExtAffineEquiv`: over an affine open subset $U =
+  \operatorname{Spec}(R)$, the isomorphisms $\Gamma(U, \mathcal{V}) \cong \operatorname{Ext}^2_{R
+  \otimes_k R}(R, R)$ and $\Gamma(U, \mathcal{E}xt^q(E, F)) \cong \operatorname{Hom}_{D(R)}(E_U,
+  F_U[q])$.
 
 ## Main results
 
-* `DCAG.CompleteIntersection.sheafExtGradedModule_smul_gen`: over affine open subsets the
-  sections of $\mathcal{V}$ act through [Lan26l, Lemma 4.2] (`lem:central`).
+* `DCAG.CompleteIntersection.sheafExtGradedModule_smul_gen`: over affine open subsets the sections
+  of $\mathcal{V}$ act by $u \mapsto u[2] \circ (\xi \otimes^{\mathbf{L}}_R E_U)$ for the class
+  $\xi$ of the section ([Lan26l, Lemma 4.2]).
 * `DCAG.CompleteIntersection.hochschildSheafAffineEquiv_restrict`,
   `DCAG.CompleteIntersection.sheafExtAffineEquiv_restrict`,
-  `DCAG.CompleteIntersection.sheafExtAffineEquiv_smul_gen`: the same for the isomorphisms
-  (5.1) and (2.3) over all affine open subsets.
+  `DCAG.CompleteIntersection.sheafExtAffineEquiv_smul_gen`: these isomorphisms are compatible with
+  restriction and with the action, over all affine open subsets.
 
 ## References
 
-* [Lan26l], Lemma 5.2 (`lem:global_hoch`)
+* [Lan26l], Lemmas 4.2 and 5.2
 -/
 
 @[expose] public section
@@ -315,10 +319,11 @@ theorem hochschildSheafAffineEquiv_restrict {U U' : X.Opens} (hU : IsAffineOpen 
       (sectionsAffineEquiv hU (hochschildSheaf f) v)
   convert key using 3
 
-/-- The isomorphism (2.3) of [Lan26l] is compatible with restriction to a smaller affine open
-subset: if $\sigma \in \Gamma(U, \mathcal{E}xt^q(E, F))$ corresponds to $u \colon E_U \to F_U[q]$
-and its restriction to $U'$ to $u' \colon E_{U'} \to F_{U'}[q]$, then $u$ and $u'$ commute with the
-restrictions $E_U \to E_{U'}$ and $F_U \to F_{U'}$. -/
+/-- The isomorphism $\Gamma(U, \mathcal{E}xt^q(E, F)) \cong \operatorname{Hom}(E_U, F_U[q])$ is
+compatible with restriction to a smaller affine open subset: if $\sigma \in \Gamma(U,
+\mathcal{E}xt^q(E, F))$ corresponds to $u \colon E_U \to F_U[q]$ and its restriction to $U'$ to $u'
+\colon E_{U'} \to F_{U'}[q]$, then $u$ and $u'$ commute with the restrictions $E_U \to E_{U'}$ and
+$F_U \to F_{U'}$. -/
 theorem sheafExtAffineEquiv_restrict [IsLocallyNoetherian X] {U U' : X.Opens} (hU : IsAffineOpen U)
     (hU' : IsAffineOpen U') (h : U' ≤ U) (q : ℤ) (x : Γ(sheafExtModule E F q, U)) :
     derivedSectionsChartRestrict (affineChart hU) (affineChart hU') (restrictionHom h)

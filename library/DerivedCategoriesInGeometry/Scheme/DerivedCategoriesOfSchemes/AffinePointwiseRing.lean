@@ -13,10 +13,12 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Affi
 # Pointwise base change over a pushout square of rings
 
 Let `R → A → A'`, `R → R' → A'` be a pushout square of rings, `M` a complex of `A`-modules, `N` one
-of `A'`-modules and `ψ₀ : A' ⊗_A M ⟶ N`. Suppose that for every prime of `A'` the map of [Stacks,
-Tag 0DJ7] of the square of local rings at `ψ₀` is invertible in every degree. Then for every
-quasi-isomorphism `π : P ⟶ M` from a K-flat complex of `R`-modules the map `R' ⊗_R P ⟶ N`, `1 ⊗ x ↦
-ψ₀(1 ⊗ π x)`, is a quasi-isomorphism. This is (1) ⇒ (2) of [Stacks, Tag 0DJ8] for rings.
+of `A'`-modules and `ψ₀ : A' ⊗_A M ⟶ N`. Suppose that for every prime of `A'` the base change map on
+cohomology `H^n(M ⊗ᴸ_R R') ⊗_{A ⊗_R R'} A' ⟶ H^n(N)` of the square of local rings at `ψ₀`
+(`RingTheory.TorIndependence.ringBaseChangeCohomologyMap`, [Stacks, Tag 0DJ7]) is invertible in
+every degree. Then for every quasi-isomorphism `π : P ⟶ M` from a K-flat complex of `R`-modules the
+map `R' ⊗_R P ⟶ N`, `1 ⊗ x ↦ ψ₀(1 ⊗ π x)`, is a quasi-isomorphism ([Stacks, Tag 0DJ8], (1) ⇒ (2),
+for rings).
 
 ## Main results
 
@@ -157,9 +159,9 @@ section RingMaps
 
 variable {R A R' B : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing B]
 
-/-- For a commutative square of ring maps `R → A → B`, `R → R' → B` and `ψ : K ⊗ᴸ_A B ⟶ E`: the map
-of [Stacks, Tag 0DJ7] at `ψ` is invertible in degree `n`.  Reducible, so that the results for
-algebras apply. -/
+/-- For a commutative square of ring maps `R → A → B`, `R → R' → B` and `ψ : K ⊗ᴸ_A B ⟶ E`: the base
+change map on cohomology `H^n(K ⊗ᴸ_R R') ⊗_{A ⊗_R R'} B ⟶ H^n(E)` at `ψ` is invertible.  Reducible,
+so that the results for algebras apply. -/
 abbrev IsIsoBaseChange (r : R →+* A) (s : R →+* R') (a : A →+* B) (b : R' →+* B)
     (h : a.comp r = b.comp s) (K : DerivedCategory (ModuleCat.{u} A))
     (E : DerivedCategory (ModuleCat.{u} B))

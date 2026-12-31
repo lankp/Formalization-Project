@@ -19,11 +19,10 @@ complex of `B`-modules is pseudo-coherent over `B` if and only if it is so over 
 ## Main results
 
 * `DCAG.PseudoCoherence.extensionScalars_preserves_pseudoCoherent`: flat extension of
-  scalars preserves `m`-pseudo-coherence for every integer `m`, as well as pseudo-coherence,
-  Stacks 066C.
-* `DCAG.PseudoCoherence.pseudoCoherentFrom_and_pseudoCoherent_iff_restrictScalars`: both
-  equivalences under restriction of scalars along a map with pseudo-coherent target,
-  Stacks 064Z.
+  scalars preserves `m`-pseudo-coherence for every integer `m`, as well as pseudo-coherence.
+* `DCAG.PseudoCoherence.pseudoCoherentFrom_and_pseudoCoherent_iff_restrictScalars`: if `B` is
+  pseudo-coherent as an `A`-module, an object of `D(B)` is `m`-pseudo-coherent, or pseudo-coherent,
+  if and only if its restriction to `A` is.
 * `DCAG.PseudoCoherence.restrictScalars_preservesFiniteLimits` and
   `DCAG.PseudoCoherence.restrictScalars_preservesFiniteColimits`: exactness of
   restriction of scalars along a homomorphism of possibly noncommutative rings.
@@ -263,8 +262,9 @@ private lemma finite_of_restrictScalars_finite
 
 /-! ### Restriction of scalars: the two directions -/
 
-/-- Restriction of scalars of a bounded complex of finite free `B`-modules is `m`-pseudo-coherent
-over `A`, by applying Stacks 064Y degreewise. -/
+/-- If `B` is pseudo-coherent as an `A`-module, the restriction of scalars of a bounded complex of
+finite free `B`-modules is `m`-pseudo-coherent over `A`, since its terms are
+(`DCAG.PseudoCoherence.pseudoCoherentFrom_and_pseudoCoherent_of_boundedAbove`). -/
 private lemma pseudoCoherent_restrictScalars_of_finiteFree
     {A : Type u} {B : Type v} [Ring A] [Ring B] (f : A →+* B)
     (hB : IsModulePseudoCoherent (R := A)

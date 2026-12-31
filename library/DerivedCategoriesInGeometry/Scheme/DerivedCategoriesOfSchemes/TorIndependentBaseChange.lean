@@ -26,8 +26,8 @@ v          v
 S' --g---> S
 ```
 
-If `X` and `S'` are Tor independent over `S`, then for every `E ∈ D_QCoh(𝒪_X)` the canonical
-derived base change map `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E` of [Stacks, Tag 08HY] is an isomorphism.
+If `X` and `S'` are Tor independent over `S`, then for every `E ∈ D_QCoh(𝒪_X)` the canonical derived
+base change map `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E` ([Stacks, Tag 08HY]) is an isomorphism.
 
 ## Main results
 

@@ -45,9 +45,8 @@ over `S`, with the standard fppf coverings.
 
 ## Implementation notes
 
-The objects of `AlgebraicGeometry.BigFppfSite` form an essentially small class, not a set.  The site
-of [Stacks Project, Tag 021R] is `AlgebraicGeometry.StacksBigFppfSite`; the two are equivalent by
-`AlgebraicGeometry.BigFppfSite.stacksBigFppfSiteEquivalence`.
+The objects of `AlgebraicGeometry.BigFppfSite` form an essentially small class, not a set as in
+[Stacks Project, Tag 021R].
 
 ## References
 
@@ -110,7 +109,9 @@ structure BigFppfSite where
   initialSchemes_small : Small.{u} initialSchemes
   /-- The cardinal defining the full subcategory `Sch_κ`. -/
   cutoff : Cardinal.{u}
-  /-- The cutoff satisfies the conditions of [Stacks Project, Tag 000J]. -/
+  /-- The cutoff `κ` is a strong limit cardinal of uncountable cofinality, and a countable diagram
+  of schemes of size below `κ` has the same limits and colimits among these as among all schemes
+  ([Stacks Project, Tag 000J]). -/
   isBigSchemeCutoff : IsBigSchemeCutoff cutoff
   /-- Every initially prescribed scheme belongs to `Sch_κ`. -/
   initialSchemes_mem : ∀ X ∈ initialSchemes, X.size < cutoff
@@ -124,7 +125,7 @@ structure BigFppfSite where
     ∀ E ∈ initialCoverings, CoveringSupportedOn initialSchemes E
   /-- The cardinal bounding the index types of the chosen covering families. -/
   coveringBound : Cardinal.{u + 1}
-  /-- The limit ordinal of [Stacks Project, Tag 000X]; it constrains nothing. -/
+  /-- A limit ordinal, as in [Stacks Project, Tag 000X]. No other field depends on it. -/
   coveringOrdinal : Ordinal.{u + 1}
   /-- The chosen ordinal is a limit ordinal. -/
   coveringOrdinal_isSuccLimit : Order.IsSuccLimit coveringOrdinal

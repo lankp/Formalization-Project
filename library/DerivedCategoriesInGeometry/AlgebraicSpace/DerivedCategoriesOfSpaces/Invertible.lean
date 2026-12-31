@@ -71,10 +71,11 @@ theorem isInvertible_structureObj (X : AlgebraicSpaces B S hS) :
   isInvertible_unit
 
 /-- An object `E` of `D(X)` whose derived pullback along an étale surjection `s : U ⟶ X` is
-invertible is invertible.  For an étale chart `t : V ⟶ X`, an étale surjection `h : W ⟶ V ×_X U`
-from a scheme gives an étale covering of `V` by a scheme over `U`, on which `E` is invertible; by
-[Stacks, Tag 0FPY] on `W`, the chart `V` is covered by charts on which `E` is a shift of an
-invertible module, and [Stacks, Tag 0FPY] on `X` applies. -/
+invertible is invertible.  The proof uses that an object is invertible if and only if it is étale
+locally a shift of an invertible module ([Stacks, Tag 0FPY]).  For an étale chart `t : V ⟶ X`, an
+étale surjection `h : W ⟶ V ×_X U` from a scheme gives an étale covering of `V` by a scheme over
+`U`, on which `E` is invertible; by the criterion on `W`, the chart `V` is covered by charts on
+which `E` is a shift of an invertible module, and the criterion on `X` applies. -/
 theorem isInvertible_of_isInvertible_pull {U : AlgebraicSpaces B S hS} (s : U ⟶ X)
     (hs : IsEtale B S hS s.hom) (hsurj : IsSurjective B S hS s.hom) {E : D B S hS X}
     (hE : IsInvertible ((pull s).obj E)) : IsInvertible E := by

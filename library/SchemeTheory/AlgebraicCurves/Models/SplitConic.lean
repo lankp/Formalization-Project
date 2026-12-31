@@ -13,8 +13,9 @@ public import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.Fibres
 /-!
 # The conic `T₁T₂ = aT₀²` over a Noetherian ring
 
-AxiomMath studies the plane conic `V(T₁T₂ - aT₀²)` for `a` a uniformizer of a discrete valuation
-ring [Stacks, Tag 0CA0].  This file treats every Noetherian ring and every coefficient `a`.
+The plane conic `V(T₁T₂ - aT₀²)` over a Noetherian ring, for any coefficient `a`. For `a` a
+uniformizer of a discrete valuation ring it is a model of a curve of genus zero
+([Stacks, Tag 0CA0]), in `SchemeTheory/AlgebraicCurves/Models/SplitConicModel.lean`.
 
 ## Main results
 
@@ -28,6 +29,7 @@ ring [Stacks, Tag 0CA0].  This file treats every Noetherian ring and every coeff
 
 * [Stacks Project, Tag 00MF](https://stacks.math.columbia.edu/tag/00MF)
 * [Stacks Project, Tag 0C05](https://stacks.math.columbia.edu/tag/0C05)
+* [Stacks Project, Tag 0CA0](https://stacks.math.columbia.edu/tag/0CA0)
 -/
 
 public noncomputable section

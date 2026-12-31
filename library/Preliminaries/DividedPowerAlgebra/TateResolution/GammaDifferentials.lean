@@ -24,14 +24,14 @@ public import Preliminaries.Tags.Attribute
 # The DG module of Γ-differentials
 
 For a graded divided power polynomial algebra $P\langle X\rangle$ (AxiomMath's
-`DividedPowers.TateResolution.GradedDividedPowerPolynomial`) with a differential `∂` compatible
-with the divided powers, this file constructs the DG module
-$\mathrm{Diff}^\gamma_PP\langle X\rangle$ of Γ-differentials and the universal Γ-derivation
-$d\colon P\langle X\rangle\to\mathrm{Diff}^\gamma_PP\langle X\rangle$ of
-[Avr98, Proposition 6.2.3]: the module `D` is free on symbols `dx`,
-the derivation `d` is the Γ-derivation with $d(x)=dx$ of [Avr98, Remark 6.2.2], the differential
-of `D` is defined by formula (3), and $\partial\circ d-d\circ\partial$ is a Γ-derivation
-vanishing on the variables, hence zero, which gives $\partial^2=0$.
+`DividedPowers.TateResolution.GradedDividedPowerPolynomial`) with a differential `∂` compatible with
+the divided powers, this file constructs the DG module $\mathrm{Diff}^\gamma_PP\langle X\rangle$ of
+Γ-differentials and the universal Γ-derivation
+$d\colon P\langle X\rangle\to\mathrm{Diff}^\gamma_PP\langle X\rangle$ ([Avr98, Proposition 6.2.3]).
+The module `D` is free on symbols `dx`, and `d` is the Γ-derivation with $d(x)=dx$. The differential
+of `D` is $\partial(b(dx))=\partial(b)(dx)+(-1)^{|b|}b\,d(\partial(x))$. Then
+$\partial\circ d-d\circ\partial$ is a Γ-derivation vanishing on the variables, hence zero, which
+gives $\partial^2=0$.
 
 ## Main definitions
 
@@ -47,20 +47,19 @@ vanishing on the variables, hence zero, which gives $\partial^2=0$.
 * `…isGammaDerivation_universalGammaDerivation`, `…universalGammaDerivation_generator`: `d` is a
   Γ-derivation of degree zero with $d(x)=dx$.
 * `…gammaDifferentialsEquiv_d_universalGammaDerivation`: `d` is a chain map.
-* `…gammaDifferentialsEquiv_d_single`, `…gammaDifferentialsEquiv_d_leftSMul`: formula (3), with
-  the right action and as printed.
+* `…gammaDifferentialsEquiv_d_single`, `…gammaDifferentialsEquiv_d_leftSMul`: the formula for the
+  differential, with the right and with the left action.
 * `…bijective_basisSum_gammaDifferentials`, `…isSemiFree_gammaDifferentials`: the symbols `dx`
   form a basis of the DG module of Γ-differentials, which is semi-free.
 
 ## Implementation notes
 
-The conventions are those of the module docstring of `GammaDerivation`: modules are right
-modules, `v ⋆ a` is `MulOpposite.op a • v`, and the homological degree `m` is the cohomological
-degree `-m`. The underlying module is the type `G.Variable →₀ A` of finitely supported families
-$(c_x)_x$, read as $\sum_xdx\cdot c_x$, so that `dx = Finsupp.single x 1`; the statements on the
-bundled DG module are transported along the identity `gammaDifferentialsEquiv`. Formula (3)
-reads $\partial(dx\cdot b)=d(\partial x)\cdot b+(-1)^{|x|}dx\cdot\partial b$ with the right
-action.
+The conventions are those of the module docstring of `GammaDerivation`: modules are right modules,
+`v ⋆ a` is `MulOpposite.op a • v`, and the homological degree `m` is the cohomological degree `-m`.
+The underlying module is the type `G.Variable →₀ A` of finitely supported families $(c_x)_x$, read
+as $\sum_xdx\cdot c_x$, so that `dx = Finsupp.single x 1`; the statements on the bundled DG module
+are transported along the identity `gammaDifferentialsEquiv`. With the right action the differential
+is $\partial(dx\cdot b)=d(\partial x)\cdot b+(-1)^{|x|}dx\cdot\partial b$.
 
 ## References
 
@@ -226,9 +225,8 @@ noncomputable instance instDecompositionGammaDifferentialsGrade
 
 /-! ### The universal Γ-derivation -/
 
-/-- The universal Γ-derivation `P⟨X⟩ → D`, of degree zero, with `x ↦ dx`
-([Avr98, proof of Proposition 6.2.3]: "By Remark 6.2.2, there is a unique degree zero
-Γ-derivation $d\colon A\langle X\rangle\to D$, such that $d(x)=dx$ for all $x\in X$"). -/
+/-- The universal Γ-derivation `P⟨X⟩ → D`: the unique one of degree zero with `x ↦ dx` for all
+variables `x` ([Avr98, proof of Proposition 6.2.3]). -/
 noncomputable def universalGammaDerivation (G : GradedDividedPowerPolynomial 𝒜 γ ι) :
     A →ₗ[R] (G.Variable →₀ A) :=
   (G.existsUnique_isGammaDerivation G.gammaDifferentialsGrade
@@ -292,8 +290,8 @@ section Differential
 variable (G : GradedDividedPowerPolynomial 𝒜 γ ι) (d : A →ₗ[R] A)
 
 /-- The differential of `D`, defined by
-$\partial(dx\cdot b)=d(\partial x)\cdot b+(-1)^{|x|}dx\cdot\partial b$, which is formula (3) of
-[Avr98, Proposition 6.2.3] with the right action. -/
+$\partial(dx\cdot b)=d(\partial x)\cdot b+(-1)^{|x|}dx\cdot\partial b$ ([Avr98, Proposition 6.2.3
+(3)], here with the right action). -/
 noncomputable def gammaDifferentialsDifferential :
     (G.Variable →₀ A) →ₗ[R] (G.Variable →₀ A) :=
   Finsupp.lsum ℕ fun j ↦
@@ -375,9 +373,9 @@ theorem gammaDifferentialsDifferential_universalGammaDerivation_generator (j : G
     IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) (d := d) (SetLike.one_mem_graded 𝒜),
     Finsupp.single_zero, smul_zero, add_zero]
 
-/-- Formula (3) of [Avr98, Proposition 6.2.3] for the differential of `D`, as printed:
-$\partial(b(dx))=\partial(b)(dx)+(-1)^{|b|}b\,d(\partial(x))$ for homogeneous `b`, with the left
-action $b\cdot v=(-1)^{|b||v|}v\cdot b$. -/
+/-- The differential of `D` in terms of the left action $b\cdot v=(-1)^{|b||v|}v\cdot b$:
+$\partial(b(dx))=\partial(b)(dx)+(-1)^{|b|}b\,d(\partial(x))$ for homogeneous `b`
+([Avr98, Proposition 6.2.3 (3)]). -/
 theorem gammaDifferentialsDifferential_leftSMul {i : ℕ} {b : A} (hb : b ∈ 𝒜 i)
     (j : G.Variable) :
     G.gammaDifferentialsDifferential d

@@ -167,7 +167,7 @@ instance preservesFiniteColimits_restrictMod : PreservesFiniteColimits (restrict
 
 /-! ### Tensor products of sheaves of modules -/
 
-/-- **The isomorphism `f^*(A ⊗ B) ≅ f^*A ⊗ f^*B`** of [Stacks, Tag 01CD]. -/
+/-- **The isomorphism `f^*(A ⊗ B) ≅ f^*A ⊗ f^*B`** ([Stacks, Tag 01CD]). -/
 def pullbackTensorIso (A B : _root_.SheafOfModules.{u} (modRingSheaf Y)) :
     (pullbackEquivMod f).functor.obj (((modTensor Y).obj A).obj B) ≅
       ((modTensor X).obj ((pullbackEquivMod f).functor.obj A)).obj
@@ -222,8 +222,8 @@ def pullbackDerivedUnitIso :
       (pullbackUnitIso f)
 
 /-- **The pullback `f^*K` of an invertible object `K` of `D(𝒪_Y)` is invertible**, for monoidal
-structures whose tensor products are isomorphic to the derived tensor bifunctors of
-[Stacks, Tag 06YU] and whose units correspond. -/
+structures whose tensor products are isomorphic to the derived tensor bifunctors and whose units
+correspond. -/
 theorem isInvertible_pullback_obj
     (mY : MonoidalCategory (DerivedCategory (_root_.SheafOfModules.{u} (modRingSheaf Y))))
     (mX : MonoidalCategory (DerivedCategory (_root_.SheafOfModules.{u} (modRingSheaf X))))
@@ -246,7 +246,7 @@ theorem isInvertible_pullback_obj
     (pullbackTensorIso_naturality_right f) mY mX bX cmpY cmpX unitε K hK
 
 /-- **The pullback `f^*K` of an invertible object `K` of `D(𝒪_Y)` is invertible**, for the monoidal
-structures of [Stacks, Tag 0FPT]. -/
+structures `DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal` of the derived tensor products. -/
 theorem isInvertible_pullback
     (K : DerivedCategory (_root_.SheafOfModules.{u} (modRingSheaf Y)))
     (hK : letI := derivedMonoidal (schemeRingSheaf Y); MonoidalCategory.IsInvertible K) :
@@ -271,7 +271,8 @@ def restrictFunctorDerivedIsoPullback :
     (restrictMod f) (pullbackMod f) (Scheme.Modules.restrictFunctorIsoPullback f)
 
 /-- **The restriction of an invertible object of `D(𝒪_Y)` along an isomorphism `f : X ⟶ Y` is
-invertible**, for the monoidal structures of [Stacks, Tag 0FPT]. -/
+invertible**, for the monoidal structures `DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal` of
+the derived tensor products. -/
 theorem isInvertible_restrictFunctor
     (K : DerivedCategory (_root_.SheafOfModules.{u} (modRingSheaf Y)))
     (hK : letI := derivedMonoidal (schemeRingSheaf Y); MonoidalCategory.IsInvertible K) :

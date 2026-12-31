@@ -15,27 +15,27 @@ public import TriangulatedCategories.WeakApproximability.Shift
 public import TriangulatedCategories.WeakApproximability.ZeroDetectingGenerator
 
 /-!
-# Lemma 3.4: iterated weak approximation
+# Iterated weak approximation
 
-For weak approximation data `(H, T^{≤0}, A)`, this file constructs, for every
-`F ∈ T^{≤0}` and integer `m ≥ 1`, a distinguished triangle
-`E_m ⟶ F ⟶ D_m ⟶ E_m⟦1⟧` with
-`E_m ∈ ⟨H⟩^[1-m-A,A] ∩ T^{≤0}` and `D_m ∈ T^{≤-m}`.
+Weak approximation data `(H, T^{≤0}, A)` approximate every object of `T^{≤0}` by one of
+`⟨H⟩^[-A,A]`, up to an object of `T^{≤-1}`.  Repeating this `m` times, this file constructs, for
+every `F ∈ T^{≤0}` and integer `m ≥ 1`, a distinguished triangle `E_m ⟶ F ⟶ D_m ⟶ E_m⟦1⟧` with
+`E_m ∈ ⟨H⟩^[1-m-A,A] ∩ T^{≤0}` and `D_m ∈ T^{≤-m}` ([LP26, Lemma 3.4]).
 
-**Ambient hypothesis.** `WeakApproximationData` is defined in `DCAG.WeakApproximability`
-using only `Pretriangulated`.  The theorem additionally assumes `IsTriangulated C`, as does LP26's
-standing notion of a triangulated category.  The intersection in the conclusion is written as the
+`WeakApproximationData` is defined for a pretriangulated category; the theorem assumes the
+octahedral axiom (`IsTriangulated C`) besides.  The intersection in the conclusion is written as the
 conjunction of envelope membership and aisle membership.
 
 ## Main results
 
-* `DCAG.WeakApproximability.exists_distTriang_envelope_le_of_le_zero`: Lemma 3.4 (iterated
-  weak approximation): for `F ∈ T^{≤0}` and `m ≥ 1` there is a distinguished triangle
-  `E ⟶ F ⟶ D ⟶ E⟦1⟧` with `E ∈ ⟨H⟩^[1-m-A,A] ∩ T^{≤0}` and `D ∈ T^{≤-m}`.
-* `DCAG.WeakApproximability.exists_distTriang_envelope_le_of_le`: Lemma 3.4 for the objects
+* `DCAG.WeakApproximability.exists_distTriang_envelope_le_of_le_zero`: for `F ∈ T^{≤0}` and `m ≥ 1`
+  there is a distinguished triangle `E ⟶ F ⟶ D ⟶ E⟦1⟧` with `E ∈ ⟨H⟩^[1-m-A,A] ∩ T^{≤0}` and
+  `D ∈ T^{≤-m}`.
+* `DCAG.WeakApproximability.exists_distTriang_envelope_le_of_le`: the same for the objects
   of `T^{≤n}`, by shifting.
-* `DCAG.WeakApproximability.exists_distTriang_envelope_le_neg_one_of_le`: Remark 5.1, the
-  stage on `D_U` of the proof of Theorem 1.1: Lemma 3.4 with `m = A + 2`, shifted back.
+* `DCAG.WeakApproximability.exists_distTriang_envelope_le_neg_one_of_le`: the case of `M ∈ T^{≤A+1}`
+  and `m = A + 2`, with `E ∈ ⟨H⟩^[-A,2A+1]` and `D ∈ T^{≤-1}`; it is used on `D_U` to glue weak
+  approximability along a recollement `D_Z → D → D_U`.
 
 ## References
 
@@ -76,8 +76,8 @@ theorem exists_distTriang_comp_of_envelope [IsTriangulated C] {H E F D E' D' : C
 `W`, every `F` in its degree-zero aisle and every integer `m ≥ 1` admit a
 distinguished triangle `E ⟶ F ⟶ D ⟶ E⟦1⟧` with `E ∈ ⟨H⟩^[1-m-A,A] ∩ T^{≤0}` and `D ∈ T^{≤-m}`.
 
-The additional `[IsTriangulated C]` assumption (compared with the bare `WeakApproximationData`
-structure) is LP26's octahedron axiom.
+The assumption `[IsTriangulated C]`, which `WeakApproximationData` does not contain, is the
+octahedral axiom.
 
 Source statement: Let $(H,\mathcal{T}^{\leq 0},A)$ be weak approximation data for $\mathcal{T}$. For
 every $F\in \mathcal{T}^{\leq 0}$ and every $m\geq 1$, there exists a distinguished triangle $E_m\to
@@ -121,9 +121,9 @@ theorem exists_distTriang_envelope_le_of_le_zero (W : WeakApproximationData.{v} 
       exact mem_le_zero_of_distinguished_triangle W.t a₁ (f ≫ u) b₁ hT₁
         (by lia) hF hD₁
 
-/-- Iterated weak approximation in any degree: Lemma 3.4 (`lem:iterate`), applied to `F⟦n⟧` and
-shifted back.  For weak approximation data `W`, `F` in the aisle `T^{≤n}` and `m ≥ 1`, there is a
-distinguished triangle `E ⟶ F ⟶ D ⟶ E⟦1⟧` with `E ∈ ⟨H⟩^[1-m-A+n,A+n] ∩ T^{≤n}` and
+/-- Iterated weak approximation in any degree: `exists_distTriang_envelope_le_of_le_zero`, applied
+to `F⟦n⟧` and shifted back.  For weak approximation data `W`, `F` in the aisle `T^{≤n}` and `m ≥ 1`,
+there is a distinguished triangle `E ⟶ F ⟶ D ⟶ E⟦1⟧` with `E ∈ ⟨H⟩^[1-m-A+n,A+n] ∩ T^{≤n}` and
 `D ∈ T^{≤n-m}`. -/
 theorem exists_distTriang_envelope_le_of_le (W : WeakApproximationData.{v} C)
     [IsTriangulated C] {F : C} {n : ℤ} (hF : W.t.le n F) {m : ℤ} (hm : 1 ≤ m) :
@@ -140,7 +140,7 @@ theorem exists_distTriang_envelope_le_of_le (W : WeakApproximationData.{v} C)
 /-- **Remark 5.1** (unlabelled), the stage on `D_U` of the proof of Theorem 1.1
 (`thm:glueing_weak_approx`).  For weak approximation data `W = (H, T^{≤0}, A)` and `M ∈ T^{≤A+1}`,
 there is a distinguished triangle `V ⟶ M ⟶ R ⟶ V⟦1⟧` with `V ∈ ⟨H⟩^[-A,2A+1]` and
-`R ∈ T^{≤-1}`: Lemma 3.4 (`lem:iterate`), applied to `M⟦A+1⟧` with `m = A+2` and shifted back,
+`R ∈ T^{≤-1}`: iterated weak approximation, applied to `M⟦A+1⟧` with `m = A+2` and shifted back,
 in place of the estimate for approximable categories.  In the proof, `M = j^*N` and `W` are the
 weak approximation data `(G_U, D_U^{≤0}, A)` of `D_U`.
 

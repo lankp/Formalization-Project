@@ -25,7 +25,7 @@ proof of **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`) with `Lᵢ
 pullbacks `Lf^*`, `Lf'^*` of a square, `G = Lg^*`, `H = Lg'^*` and `α` the pseudofunctoriality
 isomorphism of `(-)^*`.  The mate is the base change map `θ : Lg^* Rf_* ⟶ Rf'_* Lg'^*`, which is
 therefore compatible with the lax monoidal structures of `Rf_*` and `Rf'_*` (the cup product
-`Rf_*K ⊗ Rf_*L ⟶ Rf_*(K ⊗ L)`, Stacks 0B6C), as in Stacks 0H9A.  With `G = H = 𝟭` it says that
+`Rf_*K ⊗ Rf_*L ⟶ Rf_*(K ⊗ L)`, [Stacks, Tag 0H9A]).  With `G = H = 𝟭` it says that
 the conjugate of a monoidal isomorphism of left adjoints is monoidal; for instance, with `α` the
 composition isomorphism `d_{f,g}` of `(-)^*`, the composition isomorphism of `R(-)_*`.
 
@@ -38,9 +38,9 @@ composition isomorphism `d_{f,g}` of `(-)^*`, the composition isomorphism of `R(
   monoidal left adjoints is monoidal for lax structures compatible with the adjunctions.
 * `app_unit_comp_η_of_δ`, `isMonoidal_of_δ`: between strong monoidal functors, a natural
   transformation compatible with the comparison morphisms `δ` and invertible at `𝟙` is compatible
-  with the counits `η`, hence monoidal.  (AxiomMath's `isMonoidal_of_η_of_δ` asks for both; the
-  composition isomorphisms of derived pullback are only known to be compatible with `δ`, Stacks
-  07A4 with 0D6D.)
+  with the counits `η`, hence monoidal.  (AxiomMath's `isMonoidal_of_η_of_δ` asks for both;
+  `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp` gives only the compatibility
+  of the composition isomorphisms of derived pullback with `δ`.)
 
 ## References
 

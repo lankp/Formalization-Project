@@ -92,7 +92,8 @@ def tildeSingleSelfIso :
 end StructureSheaf
 
 /-- The map from the structure sheaf in degree zero to the Koszul complex of
-`f₁^{e+1}, …, f_r^{e+1}`, induced by the map of [Stacks, Tag 0BKC]. -/
+`f₁^{e+1}, …, f_r^{e+1}`, induced by the map `R[0] ⟶ K(f₁^{e+1}, …, f_r^{e+1})` of complexes of
+modules, `AdicKoszul.koszulPowerUnit`. -/
 def koszulPowerUnitTilde (f : Fin r → R) (e : ℕ) :
     structureSheafSingleComplex R ⟶ koszulPowerTildeComplex f e :=
   (tildeSingleSelfIso R).inv ≫

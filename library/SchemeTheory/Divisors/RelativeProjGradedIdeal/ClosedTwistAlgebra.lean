@@ -20,10 +20,10 @@ public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
 /-!
 # The twists of a relative `Proj` along a closed subscheme
 
-Let `𝒜` be a quasi-coherent graded algebra over a scheme `S`, with `p : Proj_S(𝒜) ⟶ S`, and let `i :
-Z ⟶ Proj_S(𝒜)` be a closed immersion. The sheaves `(i_* 𝒪_Z)(d)` form a graded algebra on
-`Proj_S(𝒜)`, a quotient of `⨁_{d ≥ 0} 𝒪(d)`. The kernel of the homomorphism `𝒜 ⟶ ⨁_{d ≥ 0}
-p_*((i_*𝒪_Z)(d))` is the graded ideal of [Stacks, Tag 0801].
+Let `𝒜` be a quasi-coherent graded algebra over a scheme `S`, with `p : Proj_S(𝒜) ⟶ S`, and let
+`i : Z ⟶ Proj_S(𝒜)` be a closed immersion. The sheaves `(i_* 𝒪_Z)(d)` form a graded algebra on
+`Proj_S(𝒜)`, a quotient of `⨁_{d ≥ 0} 𝒪(d)`. The kernel of the homomorphism
+`𝒜 ⟶ ⨁_{d ≥ 0} p_*((i_*𝒪_Z)(d))` is the graded ideal that defines `Z` ([Stacks, Tag 0801]).
 
 ## Main definitions
 

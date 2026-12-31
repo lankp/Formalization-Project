@@ -124,8 +124,7 @@ variable [HasDerivedCategory.{w} (ModuleCat.{u} R)]
   [HasDerivedCategory.{w'}
     (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).FullSubcategory]
 
-/-- **The equivalence `D(A) ≌ D(QCoh(𝒪_{Spec A}))`** induced by `M ↦ M^~`, the third functor of
-[Stacks, Tag 06Z0]. -/
+/-- **The equivalence `D(A) ≌ D(QCoh(𝒪_{Spec A}))`** induced by `M ↦ M^~` ([Stacks, Tag 06Z0]). -/
 @[stacks 06Z0 "the third functor"]
 def derivedTildeEquiv : DerivedCategory (ModuleCat.{u} R) ≌
     DerivedCategory (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).FullSubcategory :=
@@ -163,8 +162,8 @@ instance preservesFiniteColimits_ι_isQuasicoherent : PreservesFiniteColimits
 
 variable [HasDerivedCategory.{w} (SheafOfModules.{u} (Spec R).ringCatSheaf)]
 
-/-- The functor `D(QCoh(𝒪_{Spec R})) ⥤ D(𝒪_{Spec R})` induced by the inclusion, of [Stacks, Tag
-06VT]. -/
+/-- The functor `D(QCoh(𝒪_{Spec R})) ⥤ D(𝒪_{Spec R})` induced by the inclusion ([Stacks, Tag 06VT]).
+-/
 def derivedQCohι :
     DerivedCategory (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).FullSubcategory ⥤
       DerivedCategory (SheafOfModules.{u} (Spec R).ringCatSheaf) :=

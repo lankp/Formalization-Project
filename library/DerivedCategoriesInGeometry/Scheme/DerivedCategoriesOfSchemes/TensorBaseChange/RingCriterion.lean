@@ -12,13 +12,13 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Ring
 /-!
 # The base-change map of a ring square as a base change of modules
 
-For a square of rings `R → A`, `R → R'`, `A → A'`, `R' → A'`, a complex `K` of `A`-modules and a
-map `K ⊗^L_A A' ⟶ K'`, the map of [Stacks, Tag 0DJ7] in degree `n`,
+For a square of rings `R → A`, `R → R'`, `A → A'`, `R' → A'`, a complex `K` of `A`-modules and a map
+`K ⊗^L_A A' ⟶ K'`, the base change map in degree `n`,
 
 `H^n(K ⊗^L_R R') ⊗_{A ⊗_R R'} A' ⟶ H^n(K')`,
 
-is an isomorphism exactly when `H^n(K ⊗^L_R R') ⟶ H^n(K')` exhibits its target as the base change
-of its source along `A ⊗_R R' ⟶ A'`.
+([Stacks, Tag 0DJ7]) is an isomorphism exactly when `H^n(K ⊗^L_R R') ⟶ H^n(K')` exhibits its target
+as the base change of its source along `A ⊗_R R' ⟶ A'`.
 
 ## Main results
 

@@ -253,8 +253,8 @@ def comparisonPair
           (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)).obj (K, L)) :=
   canonicalComparisonHom Z.sheaf K L hK hL
 
-/-- `DCAG.Cohomology.DerivedPullbackTensor.comparisonPair` is the canonical map to the ordinary
-total tensor complex of Tag 06YU. -/
+/-- `DCAG.Cohomology.DerivedPullbackTensor.comparisonPair` is the component at `(K, L)` of the
+natural map `K ⊗^L L ⟶ Tot(K ⊗ L)`. -/
 theorem comparisonPair_eq_app
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Z K)
@@ -1022,8 +1022,9 @@ def comparisonThenAssociator :
           (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf)) ≫
       Functor.whiskerLeft (pullbackTriple f) (canonicalAssociatorNatTrans X)
 
-/-- The right-hand side: the derived pullback of the associativity constraint, then the
-comparison of Tag 079U in the outer and then the inner tensor factor. -/
+/-- The natural transformation `Lf^*((M ⊗^L N) ⊗^L R) ⟶ Lf^* M ⊗^L (Lf^* N ⊗^L Lf^* R)` given by the
+derived pullback of the associator, followed by the comparisons `derivedPullbackTensorIso` for the
+outer and then for the inner tensor product. -/
 def associatorThenComparison :
     tripleTensorLeft Y ⋙ derivedPullback f ⟶ pullbackTriple f ⋙ tripleTensorRight X :=
   Functor.whiskerRight (canonicalAssociatorNatTrans Y) (derivedPullback f) ≫

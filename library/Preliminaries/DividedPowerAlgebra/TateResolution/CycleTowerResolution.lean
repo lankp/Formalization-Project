@@ -44,9 +44,7 @@ $A \to S$ is a quasi-isomorphism.
 ## Implementation notes
 
 The tower is `cycleTowerStage`; the adjunction of one family of variables is AxiomMath's
-`exists_tateStep` (Stacks, Tag 09PN) and the colimit is AxiomMath's `chainColimit`.  The
-case of one fixed choice of finite families over a Noetherian ring is AxiomMath's
-`finiteTateResolution`.
+`exists_tateStep` (Stacks, Tag 09PN) and the colimit is AxiomMath's `chainColimit`.
 
 ## References
 

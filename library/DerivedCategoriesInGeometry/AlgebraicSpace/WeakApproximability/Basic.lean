@@ -77,7 +77,7 @@ satisfying W.A. are given by LP26 Corollary 1.2
   `edsEtaleHom`.  "Of quasi-compact quasi-separated algebraic spaces" is the five hypotheses
   `hXqc`, `hXqs`, `hUqc`, `hVqc`, `hVqs`; the open subspace `U` of `X` is then quasi-separated.
 
-### The standard W.A. part of Proposition 5.8
+### Standard W.A. along an elementary distinguished square
 
 "If `U` and `Y` satisfy standard W.A., so does `X`" is
 `satisfiesStandardWA_of_isElementaryDistinguishedSquare`
@@ -118,7 +118,7 @@ open DCAG.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### Definition 5.3 -/
+/-! ### Standard W.A. and W.A. -/
 
 section Definition
 
@@ -150,7 +150,7 @@ theorem satisfiesWA_of_satisfiesStandardWA (h : SatisfiesStandardWA X) : Satisfi
 
 end Definition
 
-/-! ### The standard `t`-structures along the recollement of GL26 Lemma A.4 -/
+/-! ### The standard `t`-structures along the recollement with supports -/
 
 /-- `E ∈ D^{≤ n}_{qc,T}(X)` iff its underlying object of `D(𝒪_X)` is in the standard
 `D^{≤ n}`. -/
@@ -172,10 +172,10 @@ variable {U X : AlgebraicSpaces B S hS}
   (R : Recollement (DqcZ U (pointsMap B S hS U.1 j.hom ⁻¹' W)) (DqcZ X W)
     (DqcZ X (W ∩ (Set.range (pointsMap B S hS U.1 j.hom))ᶜ)))
 
-/-- In the recollement of GL26 Lemma A.4 (`exists_recollement_dqcZ_of_isOpenImmersion`) for an open
-immersion `j`,
-`i^* = Lj^*` preserves the standard aisles: `j` is flat.  (Proofs of LP26 Proposition 5.8 and of
-GL26 Lemma A.8, the first step of the bound `eq:i_shriek_right_amplitude`.) -/
+/-- In the recollement `D_{qc,|U| ∩ W}(U) → D_{qc,W}(X) → D_{qc,W ∖ |U|}(X)` of an open immersion
+`j` (`exists_recollement_dqcZ_of_isOpenImmersion`), `i^* = Lj^*` preserves the standard aisles: `j`
+is flat.  (Proofs of LP26 Proposition 5.8 and of GL26 Lemma A.8, the first step of the bound
+`eq:i_shriek_right_amplitude`.) -/
 theorem standardTStructure_le_iStar_of_le (hj : IsOpenImmersion B S hS j.hom)
     (eS : R.iStar ⋙ ιZ U _ ≅ ιZ X W ⋙ pull j) (n : ℤ) (E : DqcZ X W)
     (hE : (standardTStructure X W).le n E) :
@@ -189,12 +189,12 @@ theorem standardTStructure_le_iStar_of_le (hj : IsOpenImmersion B S hS j.hom)
   exact fun i hi ↦ isZero_homology_pull_of_isEtale j (isEtale_of_isOpenImmersion B S hS hj) _ i
     (hE i hi)
 
-/-- In the recollement of GL26 Lemma A.4 (`exists_recollement_dqcZ_of_isOpenImmersion`),
-`i_* = Rj_*` has amplitude `r` for the
-standard `t`-structures as soon as `Rj_* D^{≤ 0}_qc(U) ⊆ D^{≤ r}(X)` (LP26 Lemma 5.7; Lipman,
-Proposition 3.9.2): `Rj_* D^{≤ n}_{qc,|U| ∩ W}(U) ⊆ D^{≤ n + r}_{qc,W}(X)` for every `n`, since
-`Rj_*` commutes with the shift.  (Proofs of LP26 Proposition 5.8 and of GL26 Lemma A.8, the
-second step of the bound `eq:i_shriek_right_amplitude`.) -/
+/-- In the recollement `D_{qc,|U| ∩ W}(U) → D_{qc,W}(X) → D_{qc,W ∖ |U|}(X)` of an open immersion
+`j` (`exists_recollement_dqcZ_of_isOpenImmersion`), `i_* = Rj_*` has amplitude `r` for the standard
+`t`-structures as soon as `Rj_* D^{≤ 0}_qc(U) ⊆ D^{≤ r}(X)` (LP26 Lemma 5.7; Lipman, Proposition
+3.9.2): `Rj_* D^{≤ n}_{qc,|U| ∩ W}(U) ⊆ D^{≤ n + r}_{qc,W}(X)` for every `n`, since `Rj_*` commutes
+with the shift.  (Proofs of LP26 Proposition 5.8 and of GL26 Lemma A.8, the second step of the bound
+`eq:i_shriek_right_amplitude`.) -/
 theorem standardTStructure_le_iLower_of_le {r : ℤ}
     (hr : ∀ E : D B S hS U, Dqc U E → E.IsLE 0 → ((push j).obj E).IsLE r)
     (eL : R.iLower ⋙ ιZ X W ≅ ιZ U _ ⋙ push j) (n : ℤ)
@@ -227,7 +227,7 @@ theorem standardTStructure_le_jShriek_iff (eJ : R.jShriek ⋙ ιZ X W ≅ ιZ X 
 
 end Bounds
 
-/-! ### Proposition 5.8 -/
+/-! ### W.A. along an elementary distinguished square -/
 
 /-- Let `j : U ⟶ X` be an open immersion with `U` quasi-compact and `W ⊆ |X|` closed with
 quasi-compact complement.  Then `W ∖ |U|` is closed with quasi-compact complement. -/
@@ -293,21 +293,21 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare
   have hjqc : IsQuasiCompact B S hS j.hom :=
     AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXqs hUqc j.hom
   let T := (Set.range (pointsMap B S hS (edsOpen B S hS hsq).1 j.hom))ᶜ
-  -- the recollement (GL26 Lemma A.4)
+  -- the recollement of `D_{qc,W}(X)` by the parts over `U` and off `U`
   obtain ⟨R, -⟩ := exists_recollement_dqcZ_of_isOpenImmersion hXqc hXqs j hj hjqc W hW hWc
   -- the left term
   have hUW : IsWeaklyApproximable.{u}
       (DqcZ (edsOpen B S hS hsq) (pointsMap B S hS _ j.hom ⁻¹' W)) :=
     hU _ (hW.preimage (continuous_pointsMap B S hS j.hom))
       (AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact j hUqc hXqs W hW hWc)
-  -- the right term, through the equivalence of GL26 Lemma A.6
+  -- the right term, through the equivalence `D_{qc,Z}(X) ≃ D_{qc,f⁻¹ Z}(Y)`
   obtain ⟨hWT, hWTc⟩ := isClosed_and_isCompact_compl_inter_compl_range j hj hUqc hW hWc
   have hTW := isWeaklyApproximable_dqcZ_of_subset_compl_range hsq hXqs hVqc hVqs hY hWT hWTc
     Set.inter_subset_right
   -- the middle term: a compact generator with eventually vanishing self-extensions
   obtain ⟨G', -, hG'c, hG'g⟩ := exists_perfect_compact_generator X hXqc hXqs W hW hWc
   obtain ⟨N, hN⟩ := exists_hom_shift_eq_zero_of_isCompactObject_dqcZ X hXqc hXqs W hW hWc G' hG'c
-  -- LP26 Theorem 1.1
+  -- weak approximability of the middle term from that of the outer ones and of `G'`
   have : HasCoproducts.{u} (DqcZ (edsOpen B S hS hsq) (pointsMap B S hS _ j.hom ⁻¹' W)) :=
     hasCoproducts _ _ (hW.preimage (continuous_pointsMap B S hS j.hom))
   have : HasCoproducts.{u} (DqcZ X W) := hasCoproducts X W hW

@@ -235,8 +235,8 @@ public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
 Let `g : T' ⟶ T` be a quasi-compact and quasi-separated morphism of schemes of the big fppf site,
 `h_g : h_{T'} ⟶ h_T` the morphism of algebraic spaces it represents, and
 `ε^* : D(𝒪_T) ⥤ D(𝒪_{h_T})` the derived associated-module functor from the Zariski site of `T` to
-the small étale site of `h_T`. On the complexes with quasi-coherent cohomology,
-`ε^* ∘ Rg_* ≅ R(h_g)_* ∘ ε^*`, by [Stacks, Tag 08GH].
+the small étale site of `h_T`. On the complexes with quasi-coherent cohomology, `ε^* ∘ Rg_* ≅
+R(h_g)_* ∘ ε^*` ([Stacks, Tag 08GH]).
 
 ## Main definitions
 
@@ -264,8 +264,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T' T : BigF
 
 /-- **`Lε^* ∘ Rg_* ≅ R(h_g)_* ∘ Lε^*` on the complexes with quasi-coherent cohomology**, with `Rg_*`
 the derived direct image of the Zariski ringed topoi, for `h_g` quasi-compact and quasi-separated.
-It follows from AxiomMath's `representedZariskiQuasicoherentDerivedPushforwardSquareIso`
-([Stacks, Tag 08GH]) and from the equivalence `D_qc(T) ≌ D_qc(h_T)` of [Stacks, Tag 071Q]. -/
+It follows from AxiomMath's `representedZariskiQuasicoherentDerivedPushforwardSquareIso`, the same
+statement for the associated-module functor `ε^*` ([Stacks, Tag 08GH]), and from the equivalence
+`D_qc(T) ≌ D_qc(h_T)` that `ε^*` gives ([Stacks, Tag 071Q]). -/
 def representedZariskiDerivedPullbackPushforwardIso
     (hfqc : IsQuasiCompact B S hS (representedSpaceMap B S hS g).hom)
     (hfqs : IsQuasiSeparated B S hS (representedSpaceMap B S hS g).hom) :

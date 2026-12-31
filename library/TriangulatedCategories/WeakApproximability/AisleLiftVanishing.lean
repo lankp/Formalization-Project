@@ -11,12 +11,12 @@ public import TriangulatedCategories.WeakApproximability.GluedNormalization
 # Compactness of the normalized generator
 
 For a recollement `D_Z → D → D_U`, a compact object `G'` of `D` and a compact object `G_U` of `D_U`,
-the normalized generator `G'[m] ⊕ j_!G_U` of [LP26, Lemma 4.3] is compact.
+the object `G'[m] ⊕ j_!G_U` is compact ([LP26, Lemma 4.3 (2)]).  It is the *normalized generator*
+used to glue weak approximability.
 
 ## Main results
 
-* `DCAG.WeakApproximability.isCompactAb_normalizedGenerator`: Lemma 4.3(2), compactness
-  part.
+* `DCAG.WeakApproximability.isCompactAb_normalizedGenerator`: `G'[m] ⊕ j_!G_U` is compact.
 
 ## References
 
@@ -48,7 +48,8 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
   [CategoryTheory.IsTriangulated DZ] [CategoryTheory.IsTriangulated D]
   [CategoryTheory.IsTriangulated DU]
 
-/-- **Lemma 4.3(2), compactness part.** Compactness of `G'` and `G_U` implies
+/-- **Compactness of the normalized generator** ([LP26, Lemma 4.3 (2)]).  Compactness of `G'` and
+`G_U` implies
 compactness of the normalized generator `G'[m] ⊞ j_!G_U`. -/
 theorem isCompactAb_normalizedGenerator (R : Recollement DZ D DU)
     (G' : D) (GU : DU) (m : ℤ)

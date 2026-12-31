@@ -34,37 +34,28 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SitePullba
 /-!
 # Shrinking a splitting to an affine étale neighbourhood
 
-Let `(U, R, s, t, c)` be a groupoid scheme with `U` affine and with `s` and `t` flat and locally
-of finite presentation, and let `u` be a point of `U`.  Suppose given the output of
-**Stacks 04RX**: a scheme `U'`, a separated étale morphism `U' ⟶ U`, a point `u'` of `U'` over
-`u` with `κ(u) = κ(u')`, and a strong splitting `P` of `R' = R|_{U'}` over `u'`.  Then `U'` can
-be shrunk to an *affine* étale neighbourhood: there is an affine open `U'' ⊆ U'` containing `u'`
-such that the restriction of `R'` to `U''` is strongly split over `u'`.  This is
-**Stacks 04RZ**.
+Let `(U, R, s, t, c)` be a groupoid scheme with `U` affine and with `s` and `t` flat and locally of
+finite presentation, and let `u` be a point of `U`. Suppose given a scheme `U'`, a separated étale
+morphism `U' ⟶ U`, a point `u'` of `U'` over `u` with `κ(u) = κ(u')`, and a quasi-splitting `P` of
+`R' = R|_{U'}` over `u'`: an open subgroupoid, finite over `U'` by source and target, that contains
+the identity arrow of `u'`. Then `U'` can be shrunk to an *affine* étale neighbourhood: there is an
+affine open `U'' ⊆ U'` containing `u'` such that the restriction of `R'` to `U''` is quasi-split
+over `u'` ([Stacks, Tag 04S0]).
 
-The shrinking is the source's.  Because `s` and `t` are flat and locally of finite presentation,
-so are `s'` and `t'` (Stacks 04MV), hence so are their restrictions to the open subscheme `P` of
-the arrow scheme of `R'`; those restrictions are finite by the definition of a splitting, so
-they are finite locally free (Stacks 02KB).  The orbit `t|_P(s|_P^{-1}(u'))` of `u'` under `P` is
-therefore a finite set of points of `U'`, and since `U` is affine and `U' ⟶ U` is separated and
-quasi-finite, Stacks 07S0 puts that finite set inside a single affine open of `U'`.  Stacks 03JE
-then produces a `P`-invariant affine open `U'' ⊆ U'` containing `u'`, and the restriction of `P`
-to `U''` — which is a subgroupoid precisely because `U''` is `P`-invariant — is a strong
-splitting of `R'|_{U''}` over `u'`.
-
-**Stacks 04S0** is the same statement with "strong splitting" replaced by "quasi-splitting" and
-Stacks 04RX replaced by Stacks 04RY, and the source proves it by rerunning that argument; it is
-proved here the same way.  The first three paragraphs are literally shared, as
-`DCAG.Groupoids.GroupoidScheme.exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid`,
-since they use nothing about the splitting beyond conditions (a) and (b) of Stacks 04RK.  The
-last paragraph is cheaper in the quasi-splitting case: condition (c) of part (3) of Stacks 04RK
-holds for every open finite subgroupoid at every point, by the footnote to that part of the tag,
-so no argument about the stabilizer of `u''` is needed.
+Because `s` and `t` are flat and locally of finite presentation, so are the source and target of
+`R'`, and so are their restrictions to `P`. The latter are finite, so they are finite locally free.
+The orbit of `u'` under `P` is therefore a finite set of points of `U'`. Since `U` is affine and
+`U' ⟶ U` is separated and quasi-finite, this set lies in an affine open of `U'`
+(`AlgebraicGeometry.exists_isAffineOpen_containing_finite_of_locallyQuasiFinite`). So there is a
+`P`-invariant affine open `U'' ⊆ U'` containing `u'`
+(`AlgebraicGeometry.GroupoidScheme.exists_isInvariantOpen_isAffineOpen_mem`). The restriction of `P`
+to `U''` is an open finite subgroupoid of `R'|_{U''}`, and every such subgroupoid is a
+quasi-splitting.
 
 ## Main definitions
 
-* `DCAG.Groupoids.GroupoidScheme.EtaleQuasiSplitting`: the same for the output of
-  **Stacks 04RY**, with a quasi-splitting in place of the strong splitting.
+* `DCAG.Groupoids.GroupoidScheme.EtaleQuasiSplitting`: a neighbourhood `U'` with `u'` and `P` as
+  above.
 * `DCAG.Groupoids.GroupoidScheme.invariantOpenToObjects` and
   `DCAG.Groupoids.GroupoidScheme.invariantOpenToArrows`: the two open immersions, into the
   object scheme and into the arrow scheme of the ambient groupoid, carried by an invariant open
@@ -72,57 +63,33 @@ so no argument about the stabilizer of `u''` is needed.
 
 ## Main results
 
-* `DCAG.Groupoids.GroupoidScheme.exists_isAffine_isQuasiSplitAt`: the shrinking step of
-  **Stacks 04S0**, taking the output of Stacks 04RY in the same way, and with `R|_{U''}` read as
-  the restriction of `R` along the composite `U'' ⟶ U' ⟶ U`.  Stacks 04S0 itself is
+* `DCAG.Groupoids.GroupoidScheme.exists_isAffine_isQuasiSplitAt`: the shrinking to an affine
+  neighbourhood, with `R|_{U''}` read as the restriction of `R` along the composite `U'' ⟶ U' ⟶ U`.
+  The neighbourhood `U'` is supplied in
   `DCAG.Groupoids.GroupoidScheme.exists_isAffine_isQuasiSplitAt_of_quasiSplittingSituation`.
 
 ## Implementation notes
 
-Both the hypothesis and the conclusion are about restrictions of groupoid schemes, which this
-library realizes by `AlgebraicGeometry.GroupoidScheme.Restriction`: a groupoid scheme whose
-object scheme is *equal* to the scheme being restricted to and whose arrow scheme is *equal* to
-the chosen iterated fibre product `AlgebraicGeometry.restrictionArrows`.  Two consequences shape
-what is proved here.
+A restriction of a groupoid scheme is a `AlgebraicGeometry.GroupoidScheme.Restriction`: a groupoid
+scheme whose object scheme is *equal* to the scheme restricted to and whose arrow scheme is *equal*
+to the chosen iterated fibre product `AlgebraicGeometry.restrictionArrows`. The conclusion is stated
+for every groupoid scheme realizing the restriction. A point of the arrow scheme is determined by
+its source, its target and its underlying ambient arrow, so the axioms `map_identity` and `map_comp`
+of the inclusion of the restricted subgroupoid follow from this uniqueness.
 
-First, the conclusion is stated for an arbitrary groupoid scheme realizing the restriction, not
-for the realization `AlgebraicGeometry.GroupoidScheme.restrict` built by `Classical.choice`,
-whose identity and composition morphisms are opaque.  Nothing is lost, and the statement is in
-fact stronger: the fields of `AlgebraicGeometry.GroupoidScheme.Restriction` pin down the object
-scheme, the arrow scheme, the source, the target and the morphism to the ambient groupoid, and
-`AlgebraicGeometry.GroupoidScheme.restriction_hom_ext` says that a generalized point of the
-arrow scheme is determined by its source, its target and its underlying ambient arrow; so the
-two morphism axioms `map_identity` and `map_comp` of the inclusion of the restricted splitting
-are *derived* from that uniqueness principle rather than computed, and the construction applies
-verbatim to `AlgebraicGeometry.GroupoidScheme.restrict`.
+The groupoid is first restricted from `U'` to `U''`, along an open immersion, so that the inclusion
+of the restricted subgroupoid is an open immersion by cancellation. The restriction of `R` along the
+composite `U'' ⟶ U' ⟶ U` is isomorphic to it, not equal; the quasi-splitting is transported by
+`AlgebraicGeometry.GroupoidScheme.isQuasiSplitAt_of_iteratedRestriction'`.
 
-Second, the ambient groupoid of the conclusion is the restriction of `R' = R|_{U'}` to `U''`
-rather than the restriction of `R` to `U''`; this is recorded in the attribute string on
-`DCAG.Groupoids.GroupoidScheme.exists_isAffine_isStronglySplitAt`.  The two are canonically
-isomorphic — that is Stacks 04MW, available in this library as the comparison diagram
-`AlgebraicGeometry.doubleRestrictionDiagram` — but they are not *equal*, and
-`AlgebraicGeometry.GroupoidScheme.Restriction` demands equality with the chosen iterated fibre
-product, so a realization of one is not a realization of the other.  Restricting in two steps is
-also what makes the inclusion of the restricted splitting an open immersion cheaply: the
-restricting morphism `U'' ⟶ U'` is then an open immersion, so
-`AlgebraicGeometry.restrictionArrowsToArrows` is an open immersion as well and the inclusion is
-an open immersion by cancellation.  Restricting `R` along the composite `U'' ⟶ U' ⟶ U` in one
-step replaces that open immersion by an étale morphism, for which the cancellation fails.  For
-Stacks 04S0 the restriction of `R` along the composite is reached afterwards, by transporting
-the quasi-splitting along that comparison with
-`AlgebraicGeometry.GroupoidScheme.isQuasiSplitAt_of_iteratedRestriction'`, so there both
-readings are asserted.
-
-The `P`-invariant open is turned into a groupoid scheme by
-`DCAG.Groupoids.restrictInvariantOpen`, whose arrow scheme is literally the open subscheme
-`(s|_P)^{-1}(V)` of the arrow scheme of `P`; this is the equality
-`P|_V = (s|_P)^{-1}(V) = (t|_P)^{-1}(V)` that the source records.  Everything below is phrased
-through the morphism of groupoid schemes `DCAG.Groupoids.restrictInvariantOpenHom` rather than
-through the restricted structure morphisms themselves, so that no step depends on unfolding
-`DCAG.Groupoids.restrictInvariantOpen`.  Finiteness of its source morphism is finiteness of
-the restriction of `s|_P` to an open of the target, which holds because being finite is Zariski
-local on the target; finiteness of its target morphism is then obtained from the inverse
-morphism, which is an isomorphism on underlying schemes, exactly as in
+The `P`-invariant open is turned into a groupoid scheme by `DCAG.Groupoids.restrictInvariantOpen`,
+whose arrow scheme is the open subscheme `(s|_P)^{-1}(V) = (t|_P)^{-1}(V)` of the arrow scheme of
+`P`. Everything below is phrased through the morphism of groupoid schemes
+`DCAG.Groupoids.restrictInvariantOpenHom` rather than through the restricted structure morphisms
+themselves, so that no step depends on unfolding `DCAG.Groupoids.restrictInvariantOpen`. Finiteness
+of its source morphism is finiteness of the restriction of `s|_P` to an open of the target, which
+holds because being finite is Zariski local on the target; finiteness of its target morphism is then
+obtained from the inverse morphism, which is an isomorphism on underlying schemes, exactly as in
 `AlgebraicGeometry.restriction_target_mem`.
 
 ## References
@@ -689,9 +656,8 @@ def invariantOpenInclusion :
   map_identity := invariantOpen_map_identity P V hV R
   map_comp := invariantOpen_map_comp P V hV R
 
-/-- **Conditions (a) and (b) of Stacks 04RK for the restricted subgroupoid.**  The restriction of
-an open finite subgroupoid to an invariant open of the object scheme is an open finite
-subgroupoid of the restriction of the ambient groupoid along that open. -/
+/-- The restriction of an open finite subgroupoid to an invariant open of the object scheme is an
+open finite subgroupoid of the restriction of the ambient groupoid along that open. -/
 def invariantOpenSubgroupoidRestriction : OpenFiniteSubgroupoid R.groupoid where
   subgroupoid := restrictInvariantOpen P.subgroupoid V hV
   objects_eq := R.objects_eq.symm
@@ -703,9 +669,8 @@ def invariantOpenSubgroupoidRestriction : OpenFiniteSubgroupoid R.groupoid where
 
 /-! ### Shrinking an open finite subgroupoid to an invariant affine open
 
-The construction shared by the proofs of Stacks 04RZ and Stacks 04S0: the first three paragraphs
-of the proof of Stacks 04RZ, which use nothing about the splitting beyond conditions (a) and (b)
-of Stacks 04RK and so apply to a strong splitting and to a quasi-splitting alike. -/
+Every point of `U'` lies in an affine open that is invariant under a given open finite subgroupoid
+of the restriction to `U'`. -/
 
 /-- The restriction to an invariant open of the object scheme of an open finite subgroupoid of a
 restriction along an étale morphism stays étale over the base, and keeps the point and its residue
@@ -811,22 +776,23 @@ private theorem exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid_aux
       ((eqToHom P.objects_eq.symm).left.base x) = x := by
     rw [P.mapObjects_eq]
     exact over_eqToHom_apply_symm P.objects_eq x
-  -- its orbit under the subgroupoid is finite, and lies in an affine open by Stacks 07S0
+  -- its orbit under the subgroupoid is finite, so it lies in an affine open
   have hQfin : IsFinite P.subgroupoid.source.left := P.source_finite
   exact exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid_aux1 hpointMap
 
-/-- **The construction common to the proofs of Stacks 04RZ and Stacks 04S0.**  Let `R` be a
-groupoid scheme with affine object scheme whose source and target are flat and locally of finite
-presentation, let `g : U' ⟶ U` be a separated étale morphism to its object scheme, let `R'`
-realize the restriction `R|_{U'}`, and let `P` be an open finite subgroupoid of `R'`.  Then every
-point of `U'` is the image of a point of a `P`-invariant affine open of the object scheme of `P`.
+/-- **An invariant affine open for an open finite subgroupoid** ([Stacks, Tag 04S0], in the proof).
+Let `R` be a groupoid scheme with affine object scheme whose source and target are flat and locally
+of finite presentation, let `g : U' ⟶ U` be a separated étale morphism to its object scheme, let
+`R'` realize the restriction `R|_{U'}`, and let `P` be an open finite subgroupoid of `R'`. Then
+every point of `U'` is the image of a point of a `P`-invariant affine open of the object scheme of
+`P`.
 
-By Stacks 04MV the source and target of `R'` are again flat and locally of finite presentation,
-hence so are their restrictions to the arrow scheme of `P`; those are finite by the definition of
-an open finite subgroupoid, so they are finite locally free by Stacks 02KB.  The orbit of the
-point under `P` is therefore a finite set of points, and since `U` is affine and the morphism
-from the object scheme of `P` to `U` is separated and locally quasi-finite, Stacks 07S0 puts that
-finite set inside a single affine open.  Stacks 03JE then produces the invariant affine open. -/
+The source and target of `R'` are again flat and locally of finite presentation, hence so are their
+restrictions to the arrow scheme of `P`; those are finite by the definition of an open finite
+subgroupoid, so they are finite locally free. The orbit of the point under `P` is therefore a finite
+set of points, and since `U` is affine and the morphism from the object scheme of `P` to `U` is
+separated and locally quasi-finite, that finite set lies in a single affine open. The invariant
+affine open is then `AlgebraicGeometry.GroupoidScheme.exists_isInvariantOpen_isAffineOpen_mem`. -/
 theorem exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid
     {G : GroupoidScheme S} [IsAffine G.objects.left]
     [Flat G.source.left] [LocallyOfFinitePresentation G.source.left]
@@ -837,7 +803,7 @@ theorem exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid
     ∃ (V : P.subgroupoid.objects.left.Opens) (hV : IsInvariantOpen P.subgroupoid V)
       (w : (restrictInvariantOpen P.subgroupoid V hV).objects.left),
       IsAffineOpen V ∧ (invariantOpenToObjects P V hV).left.base w = x := by
-  -- the source and target of `R'` are flat and locally of finite presentation, by Stacks 04MV
+  -- the source and target of `R'` are flat and locally of finite presentation, as base changes
   have hprojFlat : Flat ((Over.forget S).map g) := by
     change Flat g.left
     infer_instance
@@ -864,21 +830,19 @@ theorem exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid
     AlgebraicGeometry.restriction_target_mem G g R' @Flat hcompFlat
   have hLfpTarget : LocallyOfFinitePresentation R'.groupoid.target.left :=
     AlgebraicGeometry.restriction_target_mem G g R' @LocallyOfFinitePresentation hcompLfp
-  -- hence the source and target of the subgroupoid are finite locally free, by Stacks 02KB
+  -- hence the source and target of the subgroupoid, being finite, are finite locally free
   exact exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid_aux2
 
-/-! ### Stacks 04S0 -/
+/-! ### Shrinking an étale quasi-splitting to an affine neighbourhood -/
 
-/-- **The output of Stacks 04RY**, in the form in which Stacks 04S0 consumes it: a scheme `U'`
+/-- **An étale quasi-splitting** of a groupoid scheme at a point ([Stacks, Tag 04RY]): a scheme `U'`
 with a separated étale morphism `g : U' ⟶ U` to the object scheme of a groupoid scheme `R`, the
 restriction `R' = R|_{U'}`, a point `u'` of `U'` above the given point `u` of `U` with
 `κ(u) = κ(u')`, and a *quasi*-splitting of `R'` over `u'`.
 
-This is `DCAG.Groupoids.GroupoidScheme.EtaleStrongSplitting` with part (1) of Stacks 04RK
-replaced by part (3): the subgroupoid is required to contain only the identity arrow at `u'`,
-not the whole stabilizer of `u'`.  As there, the point and the splitting are recorded on the
-object scheme of the restriction, which the field
-`AlgebraicGeometry.GroupoidScheme.Restriction.objects_eq` says is `U'` itself. -/
+The subgroupoid is required to contain only the identity arrow at `u'`, not the whole stabilizer of
+`u'`. The point and the splitting are recorded on the object scheme of the restriction, which the
+field `AlgebraicGeometry.GroupoidScheme.Restriction.objects_eq` says is `U'` itself. -/
 structure EtaleQuasiSplitting (G : GroupoidScheme S) (u : G.objects.left) where
   /-- The scheme `U'`. -/
   objects : Over S
@@ -902,9 +866,8 @@ structure EtaleQuasiSplitting (G : GroupoidScheme S) (u : G.objects.left) where
 attribute [instance] EtaleQuasiSplitting.projection_isSeparated
   EtaleQuasiSplitting.projection_etale
 
-/-- **The shrinking step of Stacks 04S0**: the last paragraph of the source's proof, run on the
-output of Stacks 04RY packaged as
-`DCAG.Groupoids.GroupoidScheme.EtaleQuasiSplitting`.
+/-- **An étale quasi-splitting shrinks to an affine étale neighbourhood** ([Stacks, Tag 04S0], in
+the proof).
 
 Given a groupoid scheme with `U` affine and with `s` and `t` flat and locally of finite
 presentation, and given a separated étale `g : U' ⟶ U`, the restriction `R' = R|_{U'}`, a point
@@ -912,32 +875,22 @@ presentation, and given a separated étale `g : U' ⟶ U`, the restriction `R' =
 affine open `U'' ⊆ U'` containing `u'` and a point `u''` of `U''` over `u` with
 `κ(u) = κ(u'')` such that `U'' ⟶ U` is étale and `R|_{U''}` is quasi-split over `u''`.
 
-The source proves Stacks 04S0 by rerunning the proof of Stacks 04RZ with "strong splitting"
-replaced by "quasi-splitting" and the appeal to Stacks 04RX replaced by an appeal to
-Stacks 04RY, and that is what happens here.  The first three paragraphs of that proof use
-nothing about the splitting beyond conditions (a) and (b) of Stacks 04RK, so they are shared
-verbatim as
-`DCAG.Groupoids.GroupoidScheme.exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid`.
-Its last paragraph is *cheaper* here than for Stacks 04RZ: condition (c) of part (3) of
-Stacks 04RK holds for every open finite subgroupoid at every point, by the footnote to that part
-of the tag, so the restriction of the quasi-splitting to the invariant affine open needs no
-argument about the stabilizer of `u''` at all.
+The affine open is that of
+`DCAG.Groupoids.GroupoidScheme.exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid`, and
+the restriction of the subgroupoid to it contains the identity arrow at `u''`, as every open finite
+subgroupoid does.
 
-`R|_{U''}` is read as the tag reads it, as the restriction of `R` along the composite
-`U'' ⟶ U' ⟶ U`: the quasi-splitting obtained for a realization of `(R|_{U'})|_{U''}` is
-transported along the comparison isomorphism of
+`R|_{U''}` is read as the restriction of `R` along the composite `U'' ⟶ U' ⟶ U`: the quasi-splitting
+obtained for a realization of `(R|_{U'})|_{U''}` is transported along the comparison isomorphism of
 `AlgebraicGeometry.GroupoidScheme.isQuasiSplitAt_of_iteratedRestriction'`, and both readings are
 asserted.
 
-The standing hypotheses of Situation 04RV — that `s` and `t` are separated and locally of finite
-type and that `s` is quasi-finite at `e(u)` — play no part here, because their only role in the
-proof of the tag is to supply Stacks 04RY, which this statement takes as given.  Stacks 04S0
-itself, with the étale quasi-splitting produced from Stacks 04RY rather than given, is
+The étale quasi-splitting `E` exists if `s` and `t` are separated and locally of finite type and `s`
+is quasi-finite at `e(u)`:
 `DCAG.Groupoids.GroupoidScheme.exists_isAffine_isQuasiSplitAt_of_quasiSplittingSituation`.
 
-In two further respects the conclusion is stronger than the tag: the morphism `U'' ⟶ U'` is an
-open immersion, not merely étale, and the quasi-splitting is produced for *every* groupoid
-scheme realizing the restriction, not just for one. -/
+The morphism `U'' ⟶ U'` is an open immersion, and the quasi-splitting is given for *every* groupoid
+scheme realizing the restriction. -/
 theorem exists_isAffine_isQuasiSplitAt {G : GroupoidScheme S} [IsAffine G.objects.left]
     [Flat G.source.left] [LocallyOfFinitePresentation G.source.left]
     [Flat G.target.left] [LocallyOfFinitePresentation G.target.left]
@@ -956,7 +909,7 @@ theorem exists_isAffine_isQuasiSplitAt {G : GroupoidScheme S} [IsAffine G.object
   obtain ⟨V, hVinv, w, hVaff, hjw⟩ :=
     exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid E.restriction
       E.splitting.toOpenFiniteSubgroupoid E.point
-  -- the footnote to part (3) of Stacks 04RK: condition (c) is free
+  -- every open finite subgroupoid contains the identity arrows
   have hquasi : ∀ R'' : AlgebraicGeometry.GroupoidScheme.Restriction
       E.restriction.groupoid (invariantOpenToObjects E.splitting.toOpenFiniteSubgroupoid V hVinv),
       IsQuasiSplitAt R''.groupoid ((eqToHom R''.objects_eq.symm).left.base w) := fun R'' =>

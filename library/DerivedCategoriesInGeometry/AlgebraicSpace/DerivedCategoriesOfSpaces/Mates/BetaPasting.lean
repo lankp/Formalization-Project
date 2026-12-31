@@ -9,7 +9,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import TriangulatedCategories.Mates.BaseChange
 
 /-!
-# GL26 Lemma 7.21 (2), abstractly: the `^*`-`^×` base change map of a horizontal pasting
+# The `^*`-`^×` base change map of a horizontal pasting, abstractly
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §7.2,
 **Lemma 7.21 (2)** (`lem:upper_star_upper_cross_pastes_horizontally`, part of
@@ -90,8 +90,8 @@ invertible `θ_l`, `θ_r`: the `^*`-`^×` base change map of the rectangle is, u
 `L(g' ≫ g)^* ≅ L(g')^* Lg^*` and `L(h' ≫ h)^* ≅ L(h')^* Lh^*`, the composite
 `(β_l Lh^*) ∘ (L(g')^* β_r)` (GL26, `eq:upper_star_upper_cross_hor_paste`).
 
-The proof uses Lemma-Definition 7.15 (1), Lemma 7.17 (1), Lemma 7.8 and Mathlib's `mateEquiv_vcomp`.
--/
+`β` is the right mate of `θ⁻¹`, `θ⁻¹` of the rectangle is pasted from `θ_l⁻¹` and `θ_r⁻¹`, and mates
+are compatible with pasting (Mathlib's `mateEquiv_vcomp`). -/
 theorem beta_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
     (cf : P.push f ⊣ Cf) (cf' : P.push f' ⊣ Cf') (cf'' : P.push f'' ⊣ Cf'')
     [IsIso (P.theta sl)] [IsIso (P.theta sr)] [IsIso (P.theta (sl.vert_comp sr))] :

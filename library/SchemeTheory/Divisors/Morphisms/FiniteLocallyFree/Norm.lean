@@ -46,7 +46,7 @@ universe u
 
 namespace DCAG.Norm
 
-/-! ### Norms of a morphism of schemes, after Stacks Section 0BCX -/
+/-! ### Norms of a morphism of schemes -/
 
 /-- A multiplicative map from the direct image of the structure sheaf of `X` to the structure sheaf
 of `Y`, compatible with restriction and with vanishing in residue fields. -/
@@ -286,7 +286,7 @@ theorem normApp_pullback {X Y : Scheme.{u}} (f : X ⟶ Y)
     X.presheaf.map ((Opens.map f.base).map i).op (f.app U s) at he
   rw [← he, affineLocalNorm_pullback f d]
 
-/-! ### Stacks Tag 0BD2 -/
+/-! ### The determinant norm -/
 
 /-- A norm map is the *determinant norm* if, on every affine open where the corresponding algebra
 is finite free, its value is the determinant of multiplication. -/

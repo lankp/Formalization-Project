@@ -13,7 +13,10 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Rela
 /-!
 # Descent of relatively perfect objects over an affine open of the fixed stage
 
-Consider the relative descent situation of [Stacks, Tag 0DI6].  Let `W₀` be an affine open of `S₀`
+Consider a relative descent situation (`AlgebraicGeometry.RelativeDescentSituation`,
+[Stacks, Tag 0DI6]): a limit `S = lim Sᵢ` of quasi-compact and quasi-separated schemes with affine
+transition morphisms, a flat morphism `X₀ ⟶ S₀` of finite presentation over one stage, and its base
+changes `Xᵢ` and `X` to `Sᵢ` and `S`.  Let `W₀` be an affine open of `S₀`
 and `V₀` an affine open of `X₀` contained in the preimage of `W₀`.  Write `R₀ = Γ(W₀)`,
 `Rᵢ = Γ(gᵢ⁻¹(W₀))`, `R = colim Rᵢ` and `A₀ = Γ(V₀)`.  The parts `Vᵢ` and `V` of `Xᵢ` and `X` over
 `V₀` are the spectra of `Rᵢ ⊗_{R₀} A₀` and `R ⊗_{R₀} A₀`, over the open subschemes

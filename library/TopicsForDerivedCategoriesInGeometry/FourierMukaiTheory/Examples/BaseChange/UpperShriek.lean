@@ -21,9 +21,10 @@ public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.UpperShri
 /-!
 # Base change of the right adjoint of the pushforward: the square of identities
 
-Over an affine, locally Noetherian base the square of identities satisfies the hypotheses of
-[GL26, Lemma 9.1], and the base change morphism of the right adjoint of the derived pushforward is
-an isomorphism there, in both of its forms.
+Over an affine, locally Noetherian base the square of identities is a fibered square of Noetherian
+spaces along a proper flat morphism of finite presentation, and the base change morphism of the
+right adjoint of the derived pushforward is an isomorphism there ([GL26, Lemma 9.1]), in both of its
+forms.
 
 ## Main results
 

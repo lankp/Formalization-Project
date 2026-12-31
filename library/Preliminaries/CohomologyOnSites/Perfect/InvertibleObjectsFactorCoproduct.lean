@@ -28,9 +28,6 @@ Let `(C, O)` be a ringed site with a locally finite direct product decomposition
 morphism `∐_n O_n ⟶ ∏_n O_n` of `O`-modules is an isomorphism, and the product is the structure
 sheaf itself, so that `∐_n O_n ≅ O`.
 
-That identification is one of the three obligations of the implication `(2) ⟹ (1)` of Stacks
-0FPY: the assembly ends at `⨁_n O_n`, and the monoidal unit of `D(O)` is `O` in degree zero.
-
 ## Main results
 
 * `...ProductDecomposition.coversTop_finiteSupport`: the objects of the site over which only
@@ -41,8 +38,7 @@ That identification is one of the three obligations of the implication `(2) ⟹ 
 ## Main definitions
 
 * `...ProductDecomposition.sigmaIsoPiToOModUnit`: the isomorphism `∐_n O_n ≅ ∏_n O_n` it gives.
-* `...ProductDecomposition.piIsoUnit`: `∏_n O_n ≅ O`, with `piIsoUnit_inv_comp_π` identifying it
-  by its composites with the product projections.
+* `...ProductDecomposition.piIsoUnit`: `∏_n O_n ≅ O`.
 * `...ProductDecomposition.sigmaIsoUnit`: the composite `∐_n O_n ≅ O`.
 
 The three dots abbreviate the namespace `AlgebraicGeometry.RingedSite.InvertibleDerived`.
@@ -50,32 +46,18 @@ The three dots abbreviate the namespace `AlgebraicGeometry.RingedSite.Invertible
 ## Implementation notes
 
 Being an isomorphism is local on the site
-(`DCAG.AlgebraicGeometry.QcohRestrictEquiv.isIso_of_isIso_over`), so the comparison may be
-checked over the members of a family of objects covering the site, and local finiteness supplies
-one: the objects over which all but finitely many factors have no sections.  That family covers
-the site because the sieve it generates at an object contains
-`ProductDecomposition.finiteSupportSieve`, each of whose members is itself such an object, so no
-refinement step is needed; `CategoryTheory.GrothendieckTopology.CoversTop` asks exactly for the
-`Sieve.ofObjects` of the family to be a covering sieve of every object.  Over such an object all
-but finitely many of the restricted modules are zero objects, and for a family finite modulo zero
-objects the comparison from the coproduct to the product is invertible
+(`DCAG.AlgebraicGeometry.QcohRestrictEquiv.isIso_of_isIso_over`), so the comparison may be checked
+over the members of a family of objects covering the site, and local finiteness supplies one: the
+objects over which all but finitely many factors have no sections. That family covers the site
+because the sieve it generates at an object contains `ProductDecomposition.finiteSupportSieve`. Over
+such an object all but finitely many of the restricted modules are zero objects, and for a family
+finite modulo zero objects the comparison from the coproduct to the product is invertible
 (`CategoryTheory.Limits.isIso_sigmaPiComparison_of_isZero`), restriction to a slice carrying the
 comparison to the comparison (`CategoryTheory.Limits.isIso_map_sigmaPiComparison`).
 
-The second half, `piIsoUnit`, uses none of that: a product presentation presents every section of
-`O` uniquely by its components, which is the universal property of the product, so `O` is
-exhibited as a limit fan of the factors and no comparison with the categorical product has to be
-computed.  That argument is already generic over a site and lives in
-`Preliminaries.ModulesOnSites.Sheaf.RingSheafProductFactorLimit`; the ringed-space
-statement `DCAG.Cohomology.InvertibleDerived.ProductDecomposition.piIsoUnit` is the same
-generic theorem read at the site of opens.
-
-Passing the product presentation to the generic results **by name** rather than leaving it to
-unification is not optional: with `_` in its place the ringed-space analogue of
-`piIsoUnit_inv_comp_π` exhausts the heartbeat budget in a single `isDefEq`.
-
-Nothing here is a clause of Stacks 0FPY; everything is a step of the proof of its implication
-`(2) ⟹ (1)`, so no declaration carries the project tag.
+For `piIsoUnit`, a product presentation gives every section of `O` uniquely by its components, which
+is the universal property of the product
+(`Preliminaries.ModulesOnSites.Sheaf.RingSheafProductFactorLimit`).
 
 ## References
 
@@ -143,10 +125,7 @@ omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrp
 
 Being an isomorphism is local on the site, and over an object on which all but finitely many of
 the factors have no sections all but finitely many of the restricted modules are zero objects,
-for which the comparison from the coproduct to the product is invertible.
-
-A step of the proof of the implication `(2) ⟹ (1)` of Stacks 0FPY, not a clause of the tag, so it
-carries no `@[stacks]` attribute. -/
+for which the comparison from the coproduct to the product is invertible. -/
 theorem isIso_sigmaPiComparison_toOMod_unit (D : ProductDecomposition X)
     [HasCoproduct fun n : ℤ => (D.toOMod n).obj
       (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf (D.factor n)))] :
@@ -193,10 +172,7 @@ def piIsoUnit (D : ProductDecomposition X) :
   DCAG.SheafOfModules.RingSheafProductFactor.piIsoUnit D.presentation
 
 /-- **The coproduct of the factors of a product decomposition is the structure sheaf**:
-`∐_n O_n ≅ O` as `O`-modules, the composite of `sigmaIsoPiToOModUnit` with `piIsoUnit`.
-
-A step of the proof of an implication of Stacks 0FPY, not a clause of it, so it carries no
-`@[stacks]` attribute. -/
+`∐_n O_n ≅ O` as `O`-modules, the composite of `sigmaIsoPiToOModUnit` with `piIsoUnit`. -/
 def sigmaIsoUnit (D : ProductDecomposition X)
     [HasCoproduct fun n : ℤ => (D.toOMod n).obj
       (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf (D.factor n)))] :

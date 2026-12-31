@@ -45,17 +45,14 @@ public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
 # The induced adjunction on homotopy categories at the class of a complex
 
 Let `adj : G ⊣ F` be an adjunction of additive functors between preadditive categories and let
-`c` be a complex shape. At the class of a complex, the unit and counit of the induced adjunction
-`CategoryTheory.Adjunction.mapHomotopyCategoryAdjunction` on homotopy categories are the classes
-of the unit and counit of the degreewise adjunction
-`CategoryTheory.Adjunction.mapHomologicalComplexAdjunction`.
+`c` be a complex shape. At the class of a complex, the unit of the induced adjunction
+`CategoryTheory.Adjunction.mapHomotopyCategoryAdjunction` on homotopy categories is the class of
+the unit of the degreewise adjunction `CategoryTheory.Adjunction.mapHomologicalComplexAdjunction`.
 
 ## Main results
 
-* `CategoryTheory.Adjunction.mapHomotopyCategoryAdjunction_unit_app_quotient` and
-  `CategoryTheory.Adjunction.mapHomotopyCategoryAdjunction_counit_app_quotient`: the unit and the
-  counit of the induced adjunction, at the class of a complex, are the classes of the degreewise
-  unit and counit.
+* `CategoryTheory.Adjunction.mapHomotopyCategoryAdjunction_unit_app_quotient`: the unit of the
+  induced adjunction at the class of a complex
 -/
 
 @[expose] public section

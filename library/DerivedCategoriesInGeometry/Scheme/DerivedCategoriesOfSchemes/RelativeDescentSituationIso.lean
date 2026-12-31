@@ -17,11 +17,12 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Rela
 /-!
 # Relative descent situations with isomorphic fixed stages
 
-Consider the relative descent situation of [Stacks, Tag 0DI6]: `S = lim Sᵢ`, a morphism `X₀ ⟶ S₀`
-that is flat of finite presentation, and its base changes `Xᵢ` and `X`.  Replacing `X₀` by a scheme
-`Y` isomorphic to it over `S₀` changes neither the descent of derived morphisms of
-[Stacks, Tag 0DI7] nor the descent of relatively perfect objects of [Stacks, Tag 0DI8].  In
-particular the restriction to an open does not depend on whether it is taken in one step or two.
+Consider a relative descent situation (`AlgebraicGeometry.RelativeDescentSituation`, [Stacks, Tag
+0DI6]): `S = lim Sᵢ`, a morphism `X₀ ⟶ S₀` that is flat of finite presentation, and its base changes
+`Xᵢ` and `X`.  Replacing `X₀` by a scheme `Y` isomorphic to it over `S₀` changes neither the descent
+of derived morphisms, `colim Hom(K_i, L_i) ≅ Hom(K, L)`, nor the descent of relatively perfect
+objects of `D(𝒪_X)` to a stage ([Stacks, Tags 0DI7, 0DI8]).  In particular the restriction to an
+open does not depend on whether it is taken in one step or two.
 
 ## Main definitions
 
@@ -253,9 +254,9 @@ theorem homComparison_withX₀HomStage (i : D.LaterIndex)
     ((D.withX₀ Y hflat hfp).projection_comp_toFixedStage i) (D.projection_comp_toFixedStage i)
     (D.projection_comp_withX₀StageIso Y hflat hfp α i) K L φ
 
-/-- **Descent of derived morphisms, the conclusion of [Stacks, Tag 0DI7], is invariant under an
-isomorphism `α : Y ≅ X₀` of the fixed stage**: it holds for the derived pullbacks of `K` and `L` to
-`Y` if and only if it holds for `K` and `L`. -/
+/-- **Descent of derived morphisms (`HomDescent`: `colim Hom(K_i, L_i) ⟶ Hom(K, L)` is bijective) is
+invariant under an isomorphism `α : Y ≅ X₀` of the fixed stage**: it holds for the derived pullbacks
+of `K` and `L` to `Y` if and only if it holds for `K` and `L`. -/
 theorem homDescent_withX₀_iff :
     (D.withX₀ Y hflat hfp).HomDescent ((derivedPullback α.hom.left.toLRSHom.toShHom).obj K)
         ((derivedPullback α.hom.left.toLRSHom.toShHom).obj L) ↔ D.HomDescent K L :=
@@ -322,8 +323,9 @@ private theorem perfectEssentiallySurjectiveCanonical_withX₀ (α : Y ≅ D.X�
     (DCAG.Cohomology.TorAmplitude.derivedPullbackHomCompInvIso
       (Scheme.forgetToRingedSpace.mapIso ρ.symm)).app E'
 
-/-- **Descent of relatively perfect objects, the essential surjectivity in [Stacks, Tag 0DI8], is
-invariant under an isomorphism `α : Y ≅ X₀` of the fixed stage.** -/
+/-- **Descent of relatively perfect objects (`PerfectEssentiallySurjectiveCanonical`: each
+`S`-perfect object comes from a stage) is invariant under an isomorphism `α : Y ≅ X₀` of the fixed
+stage.** -/
 theorem perfectEssentiallySurjectiveCanonical_withX₀_iff (α : Y ≅ D.X₀) :
     (D.withX₀ Y hflat hfp).PerfectEssentiallySurjectiveCanonical ↔
       D.PerfectEssentiallySurjectiveCanonical :=

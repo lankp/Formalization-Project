@@ -13,8 +13,8 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 # The projection map of a morphism of algebraic spaces
 
 For a morphism `f : X ⟶ Y` of algebraic spaces, AxiomMath's `smallEtaleProjectionFormulaMap` is the
-map `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` of Stacks 08IN.  This file describes it as a transpose under
-`Lf^* ⊣ Rf_*`, and proves that it is natural in `K`.
+canonical map `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` of the projection formula ([Stacks, Tag 08IN]).
+This file describes it as a transpose under `Lf^* ⊣ Rf_*`, and proves that it is natural in `K`.
 
 ## Main results
 

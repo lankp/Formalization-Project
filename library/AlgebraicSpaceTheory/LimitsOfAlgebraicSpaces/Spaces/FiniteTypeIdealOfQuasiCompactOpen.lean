@@ -33,8 +33,9 @@ public import SchemeTheory.Schemes.IdealSheafComapMul
 
 Let `X` be a quasi-compact and quasi-separated algebraic space and `U ⊆ X` a quasi-compact open
 subspace.  There is a quasi-coherent ideal `ℐ ⊆ 𝒪_X` of finite type with `|X| ∖ |U| = |V(ℐ)|`: the
-ideal of the reduced closed subspace on `|X| ∖ |U|` is `𝒪_U` over `U`, and by Stacks 0853 it has a
-quasi-coherent submodule of finite type with the same restriction to `U`.
+ideal of the reduced closed subspace on `|X| ∖ |U|` is `𝒪_U` over `U`, and it has a quasi-coherent
+submodule of finite type with the same restriction to `U`, by
+`AlgebraicGeometry.Space.exists_finiteTypeQuasicoherentSubobject_extension` (Stacks 0853).
 
 ## Main results
 

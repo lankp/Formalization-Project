@@ -12,11 +12,12 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.S
 /-!
 # Evaluation data from an adjunction (category theory)
 
-Used for GL26 Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`), to supply the functor `G`
-of the twist theorem (`DCAG.Examples.SphericalTwist.EvaluationData`,
-`FourierMukaiTheory/Examples/SphericalTwist/Family.lean`; Seidel–Thomas, Definition 2.9 and
-Proposition
-2.10).
+The twist along a spherical object `E` is the cone of the evaluation `ev : G F ⟶ F`, where `G F` is
+the sum of the shifts of `E` over a basis of the morphisms to `F`
+(`DCAG.Examples.SphericalTwist.EvaluationData`,
+`FourierMukaiTheory/Examples/SphericalTwist/Family.lean`; Seidel–Thomas).  For the
+autoequivalence of an elliptic fibration (GL26 Theorem 1.7,
+`thm:elliptic_fibration_autoequivalence`) this file obtains `G` from an adjunction.
 
 Let `L ⊣ R` be an adjunction of additive functors between preadditive categories (for the
 theorem: `Lπ^* ⊣ Rπ_*` between `D^b_coh(Spec K)` and `D^b_coh(C)`), `G` an endofunctor with

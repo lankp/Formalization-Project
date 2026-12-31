@@ -10,38 +10,35 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Equivalence.AdjointBaseChange
 
 /-!
-# Setup 2.20 and the cube hypotheses; GL26 Lemma 10.2 and Proposition 10.5 as printed
+# Mates of the base change morphisms for proper flat morphisms of Noetherian spaces
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
-Setup 2.20 (`setup:fm_cube_pullback`) and §10.1 (`sec:fully_faithful_equivalence`).
+§10.1 (`sec:fully_faithful_equivalence`).  In the *cube setup* (`BaseChange.IsFMCubeSetup`,
+Setup 2.20) `t : T ⟶ S'` is a morphism of Noetherian algebraic spaces, `f_i : Y_i ⟶ S'` are proper
+and flat, and `t₁`, `t₂`, `t'` are the base changes of `t` to `Y₁`, `Y₂`, `Y₁ ×_{S'} Y₂`.
 
 ## Main results
 
 * `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_setup`: **Lemma 10.2**
-  (`lem:integral_transform_is_morphism_of_adjoints`) as printed.
+  (`lem:integral_transform_is_morphism_of_adjoints`): the base change morphisms
+  `α^K : L t₂^* Φ_K ⟶ Φ_{L(t')^*K} L t₁^*` and `β^K : Φ_K R(t₁)_* ⟶ R(t₂)_* Φ_{L(t')^*K}` are
+  isomorphisms and mates.
 * `isIso_leftMate_alphaQc_rightAdjointKernel`: **Proposition 10.5**
-  (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`) in Setup 2.20, for every `K ∈
-  D_qc`.
+  (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`) in the cube setup, for every `K ∈
+  D_qc`: the left mate of `α^{K^r}` under `Φ_K ⊣ Φ_{K^r}` and its base change is an isomorphism.
 
 ## Implementation notes
 
-The as-printed forms are the general forms (`isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`,
-`isIso_mateEquiv_symm_alphaQc`, which assume the cube hypotheses) at `setupCube`, where the cube
-hypotheses hold (`pushQcqs_setupCube` and the lemmas after it, in
+The results are the general forms (`isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`,
+`isIso_mateEquiv_symm_alphaQc`, for cubes with flat, quasi-compact and quasi-separated morphisms) at
+`setupCube`, which has these properties (`pushQcqs_setupCube` and the lemmas after it, in
 `FourierMukaiTheory/Equivalence/AdjointBaseChange.lean`).  In Proposition 10.5 the
-two adjunctions `Φ_K ⊣ Φ_{K^r}` and `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K^r}` "which make sense by
-Proposition 9.3" are arguments (they exist by Proposition 9.3,
+two adjunctions `Φ_K ⊣ Φ_{K^r}` and `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K^r}` are arguments (they exist by
 `BaseChange.exists_adjunction_rightAdjointKernel` and
 `BaseChange.rightAdjointKernel_baseChange`; the conclusion holds for every such pair), and
 `K^r = 𝐑𝓗om(K, p₂^!𝒪_{Y₂})` is `BaseChange.rightAdjointKernel`.  The hypotheses
 "`t` quasi-affine", "`K ∈ D^b_coh`" and "relatively perfect over `Y₂`" of the proposition are
-those under which Proposition 9.3 provides the adjunctions; the proof does not use them.
-
-The proof uses Stacks 08F4, 08F5, 08FA (1), 0A1K/08IR, 0D6D, "flat ⟹ Tor independent" and its
-symmetry, 08IN (as for the general forms), and for the cube hypotheses
-`AlgebraicGeometry.Space.isNoetherian_of_isProper` (a space proper over a Noetherian space is
-Noetherian), `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
-`AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source` (Stacks 073B, 03KR).
+those under which these adjunctions exist; the proof does not use them.
 
 ## References
 
@@ -67,7 +64,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### Lemma 10.2 and Proposition 10.5 as printed -/
+/-! ### The base change morphisms and their mates -/
 
 section AsPrinted
 

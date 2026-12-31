@@ -19,15 +19,16 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Bounde
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.TensorComparisonIso
 
 /-!
-# Non-vacuity of GL26 Theorem 5.18
+# The adjunction for a relatively quasi-perfect complex: the zero object
 
-The hypotheses of [GL26, Theorem 5.18] (`thm:adjoint_dqc_for_f-quasi-perfect`;
-`RelativelyQuasiPerfect.pushTensorQcHomDualizingAdjPullTensor`) on the object `E` hold for `E = 0`
-and every morphism `f`.
+For a morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces and an
+`f`-quasi-perfect pseudo-coherent `E ∈ D_qc(Y)`, the functor `Rf_*(- ⊗^L R𝓗om(E, f^×𝒪_X))` is left
+adjoint to `Lf^*(-) ⊗^L E` (`RelativelyQuasiPerfect.pushTensorQcHomDualizingAdjPullTensor`,
+[GL26, Theorem 5.18]).  The hypotheses on `E` hold for `E = 0` and every morphism `f`.
 
 ## Main results
 
-* `nonVacuity_pushTensorQcHomDualizingAdjPullTensor`: non-vacuity of Theorem 5.18.
+* `nonVacuity_pushTensorQcHomDualizingAdjPullTensor`: the hypotheses on `E` for `E = 0`.
 
 ## Implementation notes
 
@@ -36,7 +37,7 @@ morphism of Noetherian spaces: `setup_hypotheses_satisfiable`.
 
 ## References
 
-* GL26, Theorem 5.18 (`thm:adjoint_dqc_for_f-quasi-perfect`).
+* [GL26] Theorem 5.18.
 
 ## Tags
 

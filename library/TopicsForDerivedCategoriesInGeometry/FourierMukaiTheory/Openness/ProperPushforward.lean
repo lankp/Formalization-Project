@@ -16,8 +16,7 @@ public import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.Perfect
 
 For a proper morphism `f : Y ⟶ X` of algebraic spaces with `X` Noetherian, `Rf_*` maps
 `D^-_coh(Y)` to `D^-_coh(X)` (Stacks 08GK with the way-out argument, cf. 0GG5), hence
-pseudo-coherent objects of `D_qc(Y)` to pseudo-coherent objects (Stacks 08IK).  Used for GL26
-Remark 2.7 (`rem:rel_perfect_is_free`).
+pseudo-coherent objects of `D_qc(Y)` to pseudo-coherent objects (Stacks 08IK).
 
 ## Main results
 
@@ -71,7 +70,8 @@ theorem derivedCategoryBMinus_totalRightDerived_modulePushforward {X Y : Algebra
 
 /-- **Proper pushforward preserves pseudo-coherence** (`D^-_coh`): for `f : Y ⟶ X` proper with
 `X` Noetherian and `E ∈ D_qc(Y)` pseudo-coherent, `Rf_*E` is pseudo-coherent.  From
-`derivedCategoryBMinus_totalRightDerived_modulePushforward` and Stacks 08IK on `Y` and on `X`. -/
+`derivedCategoryBMinus_totalRightDerived_modulePushforward`: on a Noetherian algebraic space the
+pseudo-coherent complexes are those with coherent cohomology, bounded above ([Stacks, Tag 08IK]). -/
 theorem isPseudoCoherent_push_of_isProper
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hX : IsNoetherianSpace X) (hf : IsProperHom f) {E : D B S hS Y} (hEq : Dqc Y E)

@@ -12,10 +12,10 @@ public import Preliminaries.DerivedCategories.QuasiIsoOfAcyclicKernel
 /-!
 # The fibre of a morphism identified with an epimorphism in degree zero
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11:
-"Since `f` is proper, the diagonal `Δ_f` is a closed immersion.  Denote by `C_f` the cone of the
-unit `𝒪_{Y ×_X Y} → R(Δ_f)_*𝒪_Y`, so that `𝓘_{Δ_f} ≅ C_f[-1]`" (proof of Theorem 1.7,
-`thm:elliptic_fibration_autoequivalence`).
+For a proper `f : Y ⟶ X` the diagonal `Δ_f` is a closed immersion with ideal sheaf `𝓘_{Δ_f}`, and
+`𝓘_{Δ_f} ≅ C_f[-1]` for the cone `C_f` of the unit `𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y` (Guisado
+Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11, proof of
+Theorem 1.7, `thm:elliptic_fibration_autoequivalence`).
 
 This file proves the categorical half of that identification, for any abelian category `A`:
 if a distinguished triangle `X ⟶ Y ⟶ C ⟶ X[1]` of `D(A)` has its first morphism identified, through

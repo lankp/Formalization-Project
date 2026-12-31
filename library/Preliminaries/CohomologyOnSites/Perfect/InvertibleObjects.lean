@@ -71,7 +71,7 @@ coproduct `∐ ℋ^n[-n]` whenever the derived category has `ℤ`-indexed coprod
 coproduct is required to state the hypothesis or to run the argument.
 
 Above an object `V` of the site only finitely many factors survive, each `ℋ^n` is locally a
-direct summand of a finite free `O_n`-module (Stacks 0B8N) and `O_n` is a direct summand of `O`,
+direct summand of a finite free `O_n`-module and `O_n` is a direct summand of `O`,
 so the representing complex is, on a covering of every object, strictly perfect. The covering is
 assembled as the sieve of those arrows whose source carries the required local structure: that
 set of arrows is a sieve because restriction along an arrow of the site preserves both
@@ -243,7 +243,7 @@ end ProductDecomposition
 
 end Decomposition
 
-/-! ### Clause (2) of the source -/
+/-! ### Decompositions into shifted invertible modules -/
 
 section Clause
 
@@ -252,10 +252,11 @@ variable (X : RingedSite.{u, u, u})
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasDerivedCategory.{d} (Mod X.O)]
 
-/-- **Clause (2) of Stacks 0FPY.** There is a locally finite direct product decomposition
-`O = ∏_{n ∈ ℤ} O_n` of the structure sheaf and for each `n` an invertible `O_n`-module `ℋ^n`
-such that `M = ⨁_{n ∈ ℤ} ℋ^n[-n]` in `D(O)`, the direct sum being the object represented by
-the complex carrying `ℋ^n`, viewed as an `O`-module, in degree `n` with zero differentials. -/
+/-- **A decomposition into shifted invertible modules** ([Stacks, Tag 0FPY], (2)): there is a
+locally finite direct product decomposition `O = ∏_{n ∈ ℤ} O_n` of the structure sheaf and for each
+`n` an invertible `O_n`-module `ℋ^n` such that `M = ⨁_{n ∈ ℤ} ℋ^n[-n]` in `D(O)`, the direct sum
+being the object represented by the complex carrying `ℋ^n`, viewed as an `O`-module, in degree `n`
+with zero differentials. -/
 def HasInvertibleModuleDecomposition (M : DerivedModules X.O) : Prop :=
   ∃ (D : ProductDecomposition X)
       (H : ∀ n : ℤ, SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (D.factor n))),
@@ -263,8 +264,8 @@ def HasInvertibleModuleDecomposition (M : DerivedModules X.O) : Prop :=
       Nonempty (M ≅ DerivedCategory.Q.obj
         (CochainComplex.zeroDifferentialComplex fun n => (D.toOMod n).obj (H n)))
 
-/-- The representing complex of clause (2) is the direct sum `∐ ℋ^n[-n]` of the modules `ℋ^n`
-placed in degree `n`, whenever those coproducts exist in `D(O)`. -/
+/-- The complex with the module `ℋ^n` in degree `n` and zero differentials is the direct sum
+`∐ ℋ^n[-n]` in `D(O)`, whenever that coproduct exists there. -/
 theorem iso_coproduct_zeroDifferentialComplex
     [PreservesColimitsOfShape (Discrete ℤ) (DerivedCategory.Q (C := Mod X.O))]
     (D : ProductDecomposition X)
@@ -411,9 +412,9 @@ def summandSieve (D : ProductDecomposition X) (n : ℤ)
       ((D.toOMod n).obj L))
   downward_closed hf g := isDirectSummandOfFiniteFree_over g hf
 
-/-- **Stacks 0B8N on a factor of a product decomposition.** An invertible `O_n`-module, viewed as
-an `O`-module, is a direct summand of a finite free `O`-module on a covering of every object of
-the site. -/
+/-- **An invertible module over a factor of a product decomposition is locally a direct summand of a
+finite free module.** An invertible `O_n`-module, viewed as an `O`-module, is a direct summand of a
+finite free `O`-module on a covering of every object of the site. -/
 theorem summandSieve_mem (D : ProductDecomposition X) (n : ℤ)
     (L : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (D.factor n)))
     (hL : DCAG.SheafOfModules.Tensor.IsInvertibleModule (D.factor n) L) (U : X.C) :

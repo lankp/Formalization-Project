@@ -29,8 +29,9 @@ finite chain of closed subsets `∅ = Z₀ ⊆ Z₁ ⊆ … ⊆ Z_{n + 1} = X` s
 ## Implementation notes
 
 `Z_m` is the set of points over which the fiber of `g` has degree less than `m`.  Fibers are
-compared with those of the base change of `g` to a scheme, where the statement is Stacks 07RY.  The
-index is shifted by one: the Stacks Project starts with `Z₋₁ = ∅`.
+compared with those of the base change of `g` to a scheme, where the degree of the fibers defines
+the same chain (Stacks 07RY).  The index is shifted by one: the Stacks Project starts with
+`Z₋₁ = ∅`.
 
 ## References
 

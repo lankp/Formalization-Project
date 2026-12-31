@@ -82,7 +82,10 @@ private theorem finite_compHom_iff_of_surjective
   have : Module.Finite S A := Module.Finite.of_surjective (Algebra.linearMap S A) hf
   exact Module.Finite.trans A M
 
-/-- Tag 064T for `M` viewed as a module over `S` along a ring map `f : S →+* A`. -/
+/-- Let `M` be viewed as a module over `S` along a ring map `f : S →+* A`. It is pseudo-coherent in
+degree `0` if and only if it is finite, in degree `-1` if and only if it is finitely presented, in
+degree `-d` if and only if it has a resolution by finite free modules of length `d`, and in all
+degrees if and only if it has an infinite one ([Stacks, Tag 064T]). -/
 private theorem compHom_isModulePseudoCoherentFrom_iff {S : Type u} {A : Type u} [CommRing S]
     [CommRing A]
     (M : Type u) [AddCommGroup M] [Module A M] (f : S →+* A) :

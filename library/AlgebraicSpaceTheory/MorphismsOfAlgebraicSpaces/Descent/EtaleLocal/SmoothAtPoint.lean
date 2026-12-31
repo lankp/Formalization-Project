@@ -19,7 +19,7 @@ point of smoothness of `g ≫ f` exactly when its image `g y` is a point of smoo
 ## Main results
 
 * `InfinitesimalLifting.smoothAt_iff_mem_largestOpen` — smoothness at a point is membership of
-  the largest open on which the morphism is smooth, the open locus of Tag 0CEY.
+  the largest open on which the morphism is smooth.
 * `InfinitesimalLifting.smoothAt_comp_iff_of_etale` — smoothness at a point is étale-local on
   the source.
 

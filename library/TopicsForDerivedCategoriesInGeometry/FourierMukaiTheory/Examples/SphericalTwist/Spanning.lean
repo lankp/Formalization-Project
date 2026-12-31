@@ -12,8 +12,8 @@ public import Preliminaries.Categories.Adjunction.HomBijective
 /-!
 # A spanning-family criterion for an endofunctor to be an equivalence
 
-Auxiliary to the Seidel–Thomas twist theorem
-(`FourierMukaiTheory/Examples/SphericalTwist/Twist.lean`).
+The criterion is used in `DCAG.Examples.SphericalTwist.isEquivalence_twist`: the twist along a
+spherical object is an equivalence.
 
 Let `C` be a pretriangulated category, `X : ι → C` a family of objects that is stable under
 `[1]` and `[-1]` up to isomorphism, and `X^⊥` the class of objects `F` with `Hom(X i, F) = 0` for
@@ -31,10 +31,12 @@ all `i`.
 
 ## Implementation notes
 
-Full faithfulness is tested on a spanning class (Bridgeland, Definition 2.1 and Theorem 2.3), for
-the class `{X i} ∪ X^⊥`, applied to the unit and to the counit of the adjunction.  `T` and its
-adjoint are not assumed to be exact, nor to commute with the shift; the bijectivity is asked for
-every `A`, not only for `A` in the spanning class.
+A class `Ω` of objects is spanning if an object `F` is zero as soon as `Hom(ω, F[n]) = 0` for all
+`ω ∈ Ω` and `n`, and likewise for `Hom(F, ω[n])`; a functor with adjoints is fully faithful if it is
+so on `Ω` (Bridgeland, Definition 2.1 and Theorem 2.3).  Here this is applied to the class
+`{X i} ∪ X^⊥`, and to the unit and the counit of the adjunction.  `T` and its adjoint are not
+assumed to be exact, nor to commute with the shift; the bijectivity is asked for every `A`, not only
+for `A` in the spanning class.
 
 Orthogonality is written out (`∀ (i : ι) (a : X i ⟶ F), a = 0`) in the statements, the form in
 which the criterion is applied.

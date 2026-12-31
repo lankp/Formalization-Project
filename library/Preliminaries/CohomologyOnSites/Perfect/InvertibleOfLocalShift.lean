@@ -14,13 +14,14 @@ public import Preliminaries.CohomologyOnSites.InternalHom.InvertibleDerivedSheaf
 public import Preliminaries.Categories.Monoidal.InvertibleTransport
 
 /-!
-# Derived internal Hom between two objects which are locally shifts of each other
+# Restriction to a slice site on derived categories
 
-Let `(C, O)` be a locally ringed site and `K`, `K'` objects of `D(O)` such that
-`RSheafHom(K, K) ≅ O` and such that every object of `C` has a covering on whose members `K'` is a
-shift of `K`. Then `RSheafHom(K', K)` is an invertible object of `D(O)`: on such a member `V`,
-`RSheafHom(K', K)|_V ≅ RSheafHom(K|_V[n], K|_V) ≅ RSheafHom(K, K)|_V[-n] ≅ O_V[-n]`, so clause (3)
-of Stacks 0FPY holds, and clause (3) implies clause (1) on a locally ringed site.
+Let `(C, O)` be a ringed site and `V` an object of `C`. The restriction of modules to the slice site
+`C/V` is exact and induces a functor `K ↦ K|_V` on derived categories.
+
+## Main definitions
+
+* `restrictDer`: this functor.
 -/
 
 @[expose] public noncomputable section

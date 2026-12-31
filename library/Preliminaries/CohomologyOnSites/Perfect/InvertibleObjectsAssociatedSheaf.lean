@@ -23,19 +23,18 @@ public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.Associated
 public import Preliminaries.SheavesOfModules.AssociatedSheaf.FreeRetract
 
 /-!
-# The functor `N ↦ N ⊗_R O` of Stacks 0FPX on a ringed site
+# The functor `N ↦ N ⊗_R O` on a ringed site
 
 Let `(C, O)` be a ringed site and `R = Γ(C, O)`. The functor `N ↦ N ⊗_R O` from `R`-modules to
 `O`-modules (the sheafification of `U ↦ O(U) ⊗_R N`) is left adjoint to global sections. Its unit
 is an isomorphism at finite projective `R`-modules and its counit is an isomorphism at direct
-summands of finite free `O`-modules, which is the equivalence of Stacks 0FPX read through the
-adjunction; and it carries the tensor product of `R`-modules to the tensor product of
+summands of finite free `O`-modules, so finite projective `R`-modules are equivalent to these
+`O`-modules; and it carries the tensor product of `R`-modules to the tensor product of
 `O`-modules, naturally in both variables, hence the total tensor complex of two complexes of
 `R`-modules to the total tensor complex of the associated complexes of `O`-modules.
 
-These are the site counterparts of `DCAG.Cohomology.InvertibleDerived.assocGammaIso` and
-`DCAG.Cohomology.InvertibleDerived.assocTotIso` on a ringed space, used by the proof of
-`(1) ⟹ (2)` of Stacks 0FPY to pass from the sheaves to the global sections.
+For a ringed space see `DCAG.Cohomology.InvertibleDerived.assocGammaIso` and
+`DCAG.Cohomology.InvertibleDerived.assocTotIso`.
 
 ## Main definitions
 
@@ -45,8 +44,8 @@ These are the site counterparts of `DCAG.Cohomology.InvertibleDerived.assocGamma
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.InvertibleDerived.isIso_assocAdj_unit` and
-  `isIso_assocAdj_counit`: the unit and counit are isomorphisms where Stacks 0FPX says.
+* `AlgebraicGeometry.RingedSite.InvertibleDerived.isIso_assocAdj_unit` and `isIso_assocAdj_counit`:
+  the unit and the counit are isomorphisms at these modules.
 * `AlgebraicGeometry.RingedSite.InvertibleDerived.assocTensorIso_naturality_left` and
   `assocTensorIso_naturality_right`: naturality of the tensor comparison.
 
@@ -68,10 +67,11 @@ namespace AlgebraicGeometry.RingedSite.InvertibleDerived
 variable (X : RingedSite.{u, u, u}) [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The ring `Γ(C, O)` of global sections of the structure sheaf, as in Stacks 0FPX. -/
+/-- The ring `Γ(C, O)` of global sections of the structure sheaf. -/
 abbrev GammaRing : Type u := GlobalFunctionRing X.O
 
-/-- The functor `N ↦ N ⊗_R O` of Stacks 0FPX, from modules over `R = Γ(C, O)` to `O`-modules. -/
+/-- The functor `N ↦ N ⊗_R O` from modules over `R = Γ(C, O)` to `O`-modules: the sheafification of
+`U ↦ O(U) ⊗_R N`. -/
 abbrev assocF : ModuleCat.{u} (GammaRing X) ⥤
     SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) :=
   sectionTensorSheafFunctor.{u, u, u, u} X.O

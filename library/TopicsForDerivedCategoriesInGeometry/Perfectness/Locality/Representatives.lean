@@ -21,53 +21,40 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.PseudoCoherentCohomologyUnconditional
 
 /-!
-# GL26 Lemma 3.8: the derived fibre is bounded at one representative iff at all
+# The derived fibre is bounded at one representative if and only if at all
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §3.
+Let `E` be a pseudo-coherent complex on an algebraic space `X` and `p ∈ |X|`.  Whether the derived
+fibre of `E` at a representative of `p` is bounded does not depend on the representative
+([GL26, Lemma 3.8]).
 
 ## Main results
 
-* `DCAG.Perfectness.isBounded_pull_iff_of_isFlat_of_isSurjective`: boundedness is
-  invariant under faithfully flat pullback of objects of `D_qc`: for `g` flat and surjective and
-  `M ∈ D_qc`, `Lg^*M` is bounded iff `M` is (GL26 Lemma 2.15 and `Hⁿ(Lg^*M) ≅ g^*Hⁿ(M)`).
-* `DCAG.Perfectness.isBounded_pull_iff_of_dominates`: Lemma 3.8, the step
-  (`lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class`): if the representative `r`
+* `DCAG.Perfectness.isBounded_pull_iff_of_isFlat_of_isSurjective`: boundedness is invariant under
+  faithfully flat pullback of objects of `D_qc`: for `g` flat and surjective and `M ∈ D_qc`, `Lg^*M`
+  is bounded iff `M` is (`Hⁿ(Lg^*M) ≅ g^*Hⁿ(M)`, and `g^*` reflects zero objects).
+* `DCAG.Perfectness.isBounded_pull_iff_of_dominates`: if the representative `r`
   dominates `x`, then for `E ∈ D_qc(X)`, `Lr^*E` is bounded iff `Lx^*E` is.
 * `DCAG.Perfectness.dbCoh_pull_iff_isBounded`: for `E` pseudo-coherent, `Lx^*E ∈ D^b_coh`
-  iff `Lx^*E` is bounded: pseudo-coherence and quasi-coherence of `Lx^*E` are automatic (Stacks
-  08H4, 08JL, 08F4).
-* `DCAG.Perfectness.exists_dbCoh_pull_iff_forall_dbCoh_pull`: Lemma 3.8
-  (`lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class`): for `p ∈ |X|` and `E`
-  pseudo-coherent on `X`, `Li^*E ∈ D^b_coh(k)` for some representative `i` of `p` iff `Lt^*E ∈
-  D^b_coh(L)` for every representative `t`.
+  iff `Lx^*E` is bounded: pseudo-coherence and quasi-coherence of `Lx^*E` are automatic.
+* `DCAG.Perfectness.exists_dbCoh_pull_iff_forall_dbCoh_pull`: for `p ∈ |X|` and `E`
+  pseudo-coherent on `X`, `Li^*E ∈ D^b_coh(k)` for some representative `i` of `p` iff
+  `Lt^*E ∈ D^b_coh(L)` for every representative `t`.
 
 ## Implementation notes
 
-The proof uses AxiomMath's `class_eq_class_iff` (Stacks 03BU).
-
 ### Formal statements
 
-* A representative of `p` is a `Representative X` (AxiomMath's field-valued point, a field `k`
-  with `Spec(k)` in the site and a section of `X` over it;
+* A representative of `p` is a `Representative X` (a field-valued point: a field `k` with `Spec(k)`
+  in the site and a section of `X` over it;
   `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/Notions.lean`),
-  `x.hom : Spec(k) ⟶ X` its morphism and `x.Represents p` that its class is `p`.
-  `D^b_coh(k)` is `DbCoh` of the space `Spec(k)` (bounded, pseudo-coherent, quasi-coherent
-  cohomology; GL26 §2.2).
-
-### Lemma 3.9
-
-**Lemma 3.9** (`lem:pullback_is_perfect_iff_closed_pt`) is
-`Perfectness.exists_dbCoh_pull_iff_forall_generalization`.
-
-The proofs use AxiomMath's
-`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.derivedCategoryB_of_isPseudoCoherent` and
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`.
+  `x.hom : Spec(k) ⟶ X` its morphism and `x.Represents p` that its class is `p`. `D^b_coh(k)` is
+  `DbCoh` of the space `Spec(k)` (bounded, pseudo-coherent, quasi-coherent cohomology).
+* For the generalizations of `p` see `Perfectness.exists_dbCoh_pull_iff_forall_generalization`.
 
 ## References
 
 * [GL26] Lemmas 2.15 and 3.8.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 03BU, 08F4, 08H4, 08JL, 0D6D.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 03BU.
 -/
 
 public noncomputable section
@@ -88,9 +75,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Bounded
 
-/-- **Boundedness is invariant under faithfully flat pullback** of objects of `D_qc`: for `g`
-flat and surjective and `M ∈ D_qc`, `Lg^*M` is bounded iff `M` is (GL26 Lemma 2.15 and
-`Hⁿ(Lg^*M) ≅ g^*Hⁿ(M)`). -/
+/-- **Boundedness is invariant under faithfully flat pullback** of objects of `D_qc`: for `g` flat
+and surjective and `M ∈ D_qc`, `Lg^*M` is bounded iff `M` is (`Hⁿ(Lg^*M) ≅ g^*Hⁿ(M)`, and `g^*`
+reflects zero objects). -/
 theorem isBounded_pull_iff_of_isFlat_of_isSurjective {Y Z : AlgebraicSpaces B S hS} (g : Y ⟶ Z)
     (hg : IsFlatHom g) (hs : IsSurjective B S hS g.hom) (M : D B S hS Z) (hM : Dqc Z M) :
     DerivedCategoryB.IsBounded ((pull g).obj M) ↔ DerivedCategoryB.IsBounded M := by
@@ -124,10 +111,10 @@ theorem isBounded_pull_iff_of_dominates {X : AlgebraicSpaces B S hS} {r x : Repr
 
 end Bounded
 
-/-! ### Lemma 3.8 -/
+/-! ### Derived fibres at two representatives of one point -/
 
 /-- For `E` pseudo-coherent, `Lx^*E ∈ D^b_coh` iff `Lx^*E` is bounded: pseudo-coherence and
-quasi-coherence of `Lx^*E` are automatic (Stacks 08H4, 08JL, 08F4). -/
+quasi-coherence of `Lx^*E` are automatic. -/
 theorem dbCoh_pull_iff_isBounded {X : AlgebraicSpaces B S hS} (x : Representative X)
     (E : D B S hS X) (hE : AlgebraicSpace.IsPseudoCoherent X E) :
     DbCoh x.space ((pull x.hom).obj E) ↔ DerivedCategoryB.IsBounded ((pull x.hom).obj E) :=

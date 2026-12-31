@@ -34,9 +34,8 @@ square is the pasting of the two inner ones, then the base change map of pushfor
 pullback of the outer square is the vertical pasting of the two inner ones, and so is the base
 change map `c ⋙ Lk ⟶ Lg ⋙ c'` of the right adjoints.
 
-This is the abstract form of the compatibility of the maps of [Stacks, Tag 0A9L] with the
-composition of the proper morphisms, used in the proofs of [Stacks, Tag 0ATX] and
-[Stacks, Tag 0ATY].
+Examples are the derived pullbacks, the derived pushforwards and their right adjoints for two
+cartesian squares of schemes, one above the other.
 
 ## Main results
 

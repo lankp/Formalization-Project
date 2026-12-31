@@ -235,7 +235,7 @@ theorem intersectionNumber_eq_sum_chiOverField (k : Type u) [Field k] {X Z : Sch
           (fun q ↦ (Scheme.Modules.pullback i).obj (L q))
           (fun q ↦ if q ∈ T then 1 else 0)) := rfl
 
-/-! ### The first-difference identity of Tag 0BEM -/
+/-! ### Alternating sums of first differences of Euler characteristics -/
 
 /-- Let `Z` be a closed subscheme of dimension at most `d` of a proper scheme `X` over a field, and
 let `𝓜_0, …, 𝓜_d` be invertible `𝒪_X`-modules. Then

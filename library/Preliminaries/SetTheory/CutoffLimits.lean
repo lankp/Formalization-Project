@@ -111,7 +111,7 @@ every scheme of `S₀` has size below `κ`. The category `SchemeBelow κ` then h
 properties.
 1. It contains `S₀`.
 2. If `S` belongs to it, then every scheme of size at most `Bound(size S)` is isomorphic to one of
-its objects (`IsBigSchemeCutoff.exists_iso_of_size_le`).
+its objects.
 3. A countable diagram in it has a limit if and only if it has one in the category of schemes, and
 the two limits are isomorphic by the natural morphism.
 4. The same holds for colimits. -/

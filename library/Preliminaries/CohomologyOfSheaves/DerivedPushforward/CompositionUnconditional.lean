@@ -273,7 +273,7 @@ theorem derivedPushforwardCompUnit_comp_derivedPushforwardCompIso
 
 /-- The composite `Rf_* ⋙ Rg_*`, with the comparison `derivedPushforwardCompUnit`, is a right
 derived functor of degreewise pushforward along `f ≫ g`: it is `R(f ≫ g)_*` read through the
-composition isomorphism of Tag 079W. -/
+isomorphism `derivedPushforwardCompIso`. -/
 theorem isRightDerivedFunctor_comp_canonical :
     (derivedPushforward f ⋙ derivedPushforward g).IsRightDerivedFunctor
       (derivedPushforwardCompUnit f g (derivedPushforward f) (derivedPushforward g)

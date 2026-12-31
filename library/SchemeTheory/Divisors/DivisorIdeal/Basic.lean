@@ -342,8 +342,8 @@ private theorem exists_idealSheafOfModules_hom_divisorSheaf {D : AlgebraicCycle 
   exact ⟨g, hφ⟩
 
 open DCAG.Divisors in
-/-- As a module, the ideal of a divisor
-`D ≤ 0` is the sheaf $\mathcal{O}_W(D)$ of [Lan26m, Definition 9.2 (1)]. -/
+/-- As a module, the ideal of a divisor `D ≤ 0` is the sheaf $\mathcal{O}_W(D)$, `divisorSheaf D`
+([Lan26m, Definition 9.2 (1)]). -/
 theorem nonempty_idealSheafOfModules_divisorIdeal_iso {D : AlgebraicCycle W ℤ} (h0 : D ≤ 0) :
     Nonempty (idealSheafOfModules (divisorIdeal D) ≅ divisorSheaf D) := by
   obtain ⟨g, hg⟩ := exists_idealSheafOfModules_hom_divisorSheaf h0

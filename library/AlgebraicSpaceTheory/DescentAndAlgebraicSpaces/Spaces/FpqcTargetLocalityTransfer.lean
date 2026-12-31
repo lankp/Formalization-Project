@@ -192,8 +192,8 @@ private theorem holdsOnEveryEtaleChart_of_affine_baseChanges
 
 /-- Let `P` be a property of morphisms of schemes that is étale local on the source and target,
 stable under base change, and local on the base for the fpqc topology of schemes. Then having `P` on
-every étale chart is local on the base for the fpqc topology on the algebraic spaces over `S`. This
-is the fpqc case of [Stacks, Tag 06EN]. -/
+every étale chart is local on the base for the fpqc topology on the algebraic spaces over `S`
+([Stacks, Tag 06EN], for the fpqc topology). -/
 theorem holdsOnEveryEtaleChart_isLocalAtTarget_fpqc (hP : IsEtaleLocalOnSourceAndTarget P)
     [P.IsStableUnderBaseChange] [P.IsLocalAtTarget Scheme.fpqcPrecoverage] :
     MorphismProperty.IsLocalAtTarget

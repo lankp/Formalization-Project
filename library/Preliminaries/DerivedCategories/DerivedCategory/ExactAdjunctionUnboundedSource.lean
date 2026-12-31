@@ -11,32 +11,15 @@ public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowCorefl
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The derived adjunction of an exact left adjoint, with an unbounded source
+# Exact functors preserve complexes that are bounded above
 
-Let `L ⊣ R` be an adjunction between abelian categories `A` and `B` with enough injectives,
-whose left adjoint `L` is exact. Then `L` acts on the unbounded derived categories, degreewise,
-and the right adjoint has a total right derived functor `R⁺ : D⁺(B) ⥤ D⁺(A)` on the bounded
-below derived categories. This file proves
+Let `F` be an exact functor between abelian categories. Its extension to the derived categories
+commutes with cohomology, so it maps objects with zero cohomology in the degrees `> n` to such
+objects.
 
-`Hom_{D(B)}(L E, H) ≃ Hom_{D(A)}(E, R⁺ H)`
+## Main results
 
-for *every* object `E` of the unbounded derived category `D(A)` and every bounded below object
-`H` of `D⁺(B)`, the bijection being `a ↦ L(a) ≫ ε_H` with `ε` the counit of the adjunction
-`L⁺ ⊣ R⁺` on `D⁺`. This is a form of Stacks 07A6.
-
-## Implementation notes
-
-The proof is a truncation argument. Choose `n` with both `H` and `R⁺ H` in `D^{≥ n}`, and let
-`π : E ⟶ τ_{≥ n} E` be the truncation. Precomposition with `π` is a bijection onto morphisms
-from `E` to any object of `D^{≥ n}` (`CategoryTheory.Triangulated.TStructure.descTruncGE`); and
-precomposition with `L(π)` is a bijection onto morphisms from `L E` into `H`, because the cone
-of `L(π)` is `L(τ_{< n} E)⟦1⟧` and `L`, being exact, keeps `τ_{< n} E` in `D^{≤ n - 1}`. Since
-`τ_{≥ n} E` is bounded below, the adjunction on `D⁺` concludes.
-
-## References
-
-* [Stacks Project, Tag 07A6](https://stacks.math.columbia.edu/tag/07A6)
-* [Stacks Project, Tag 07BE](https://stacks.math.columbia.edu/tag/07BE)
+* `isLE_obj_mapDerivedCategory`: `F.mapDerivedCategory.obj X` is `≤ n` if `X` is.
 -/
 
 @[expose] public noncomputable section

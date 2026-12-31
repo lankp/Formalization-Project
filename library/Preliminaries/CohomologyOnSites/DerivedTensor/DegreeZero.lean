@@ -13,31 +13,16 @@ public import Preliminaries.CohomologyOnSites.DerivedTensor.BoundedAbove
 public import Preliminaries.MoreOnAlgebra.TensorComplex.BifunctorSingleRightComplex
 
 /-!
-# The degree-zero cohomology of a derived tensor product of two modules
+# Right exact functors and cohomology in degree zero
 
-Let `(C, O)` be a ringed site and let `A` and `B` be sheaves of `O`-modules. The canonical map
-
-`A[0] ⊗^𝐋_O B[0] ⟶ Tot(A[0] ⊗_O B[0])`
-
-of [Stacks, Tag 06YU] from the derived to the ordinary total tensor product induces an isomorphism
-on cohomology in degree zero: `H⁰(A ⊗^𝐋 B) = A ⊗_O B`. This is the degree-zero case of the
-identification of `H^{-i}(A ⊗^𝐋 B)` with `Tor_i(A, B)`, and it holds because the tensor product
-is right exact.
+A right exact functor, applied degreewise to a morphism of complexes that vanish in positive
+degrees, preserves the property of inducing an isomorphism on cohomology in degree zero, since this
+cohomology is a cokernel. The case of the functor `- ⊗ B`, applied to a flat resolution of a module
+`A`, gives `H⁰(A ⊗^𝐋 B) = A ⊗ B`; see `DCAG.DerivedTensor.RingedSite.isIso_degreeZeroTensorMap`.
 
 ## Main results
 
-* `HomologicalComplex.isIso_homologyMap_mapHomologicalComplex_zero`: a right exact functor
-  applied degreewise to a morphism of complexes vanishing in positive degrees preserves the
-  property of inducing an isomorphism on cohomology in degree zero.
-
-## Implementation notes
-
-Resolve `A[0]` by a complex `F` of flat modules vanishing in positive degrees, by
-[Stacks, Tag 05T7]; it is K-flat by [Stacks, Tag 06YQ], so the canonical map at `F` is
-invertible, and by naturality the canonical map at `A[0]` is invertible on `H⁰` exactly when
-`Tot(F ⊗ B[0]) ⟶ Tot(A[0] ⊗ B[0])` is. That map is `- ⊗ B` applied degreewise to the resolution
-`F ⟶ A[0]`, and on complexes vanishing in positive degrees the cohomology in degree zero is a
-cokernel, which the right exact `- ⊗ B` preserves.
+* `HomologicalComplex.isIso_homologyMap_mapHomologicalComplex_zero`: the statement.
 
 ## References
 

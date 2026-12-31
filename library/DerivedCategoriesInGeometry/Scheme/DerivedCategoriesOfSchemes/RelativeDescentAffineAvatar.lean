@@ -63,7 +63,8 @@ def IsDerivedTildeOver (X : Scheme.{u}) (V₀ : X.Opens) (hV₀ : IsAffineOpen V
     derivedTildeObj Γ(V₀.toScheme, ⊤) M)
 
 /-- **An object of `D(𝒪_X)` with quasi-coherent cohomology sheaves restricts to some `M^~` on each
-affine open.**  See also [Stacks, Tag 08DW] and [Stacks, Tag 06Z0]. -/
+affine open.** Derived pullback preserves quasi-coherent cohomology ([Stacks, Tag 08DW]), and on an
+affine scheme every such object is some `M^~` ([Stacks, Tag 06Z0]). -/
 theorem exists_isDerivedTildeOver_of_isQuasicoherent (X : Scheme.{u}) (V₀ : X.Opens)
     (hV₀ : IsAffineOpen V₀)
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)))

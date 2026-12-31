@@ -40,8 +40,9 @@ Let `R` be a commutative ring. For the canonical derived tensor product and ever
 * `DCAG.TorAmplitude.isLeftDerivedFunctor_canonicalTensorComparison` and its
   `∀`-form `DCAG.TorAmplitude.canonicalTensorIsLeftDerived`: `- ⊗ᴸ M[0]` is the total
   left derived functor of termwise tensoring by `M`, with counit `canonicalTensorComparison`.
-* `DCAG.TorAmplitude.hasTorAmplitudeIn_canonical_iff`: the translation into the derived
-  tensoring datum of Stacks 0655 determined by the canonical bifunctor.
+* `DCAG.TorAmplitude.hasTorAmplitudeIn_canonical_iff`: Tor amplitude for the family of functors
+  `- ⊗ᴸ M[0]` of the canonical bifunctor, `DCAG.TorAmplitudeTriangle.HasTorAmplitudeIn`, is the
+  canonical Tor amplitude.
 * `DCAG.TorAmplitude.hasTorAmplitudeCanonical_iff_hasFlatRepresentative`: Tor amplitude in
   `[a, b]` is representability by a complex of flat modules in degrees `[a, b]`.
 * `DCAG.TorAmplitude.hasTorDimensionLECanonical_iff_hasFlatRepresentative`: Tor dimension
@@ -237,7 +238,8 @@ private lemma tensorModuleComparison_isIso (T : DerivedTensorProduct R)
 
 /-- For an `R`-module `M`, the natural transformation from the derived tensor product with `M[0]`,
 read on complexes through the localization `Q`, to termwise tensoring by `M` followed by `Q`, for
-the canonical derived tensor product of Stacks 0BYI. -/
+the canonical derived tensor product `CochainComplex.DerivedTensor.canonicalDerivedTensorProduct`.
+-/
 public noncomputable def canonicalTensorComparison (R : Type u) [CommRing R]
     (M : ModuleCat.{u} R) :
     DerivedCategory.Q ⋙ (canonicalDerivedTensorProduct R).tensor.flip.obj
@@ -245,8 +247,8 @@ public noncomputable def canonicalTensorComparison (R : Type u) [CommRing R]
       (tensorModuleRight M).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q :=
   tensorModuleComparison (canonicalDerivedTensorProduct R) M
 
-/-- Tensoring with `M[0]` in the canonical derived tensor product of Stacks 0BYI is the total
-left derived functor of termwise tensoring by `M`, with counit `canonicalTensorComparison`. -/
+/-- Tensoring with `M[0]` in the canonical derived tensor product is the total left derived functor
+of termwise tensoring by `M`, with counit `canonicalTensorComparison`. -/
 public instance isLeftDerivedFunctor_canonicalTensorComparison (R : Type u) [CommRing R]
     (M : ModuleCat.{u} R) :
     ((canonicalDerivedTensorProduct R).tensor.flip.obj
@@ -294,8 +296,8 @@ public def HasTorDimensionLECanonical (R : Type u) [CommRing R]
   HasTorDimensionLE (canonicalDerivedTensorProduct R).tensor (canonicalTensorComparison R)
     (canonicalTensorIsLeftDerived R) M d
 
-/-- Tor amplitude against the derived tensoring datum of Stacks 0655 determined by the canonical
-derived tensor product is the canonical Tor amplitude of Stacks 0652. -/
+/-- Tor amplitude for the family of functors `- ⊗ᴸ M[0]` given by the canonical derived tensor
+product, `DCAG.TorAmplitudeTriangle.HasTorAmplitudeIn`, is the canonical Tor amplitude. -/
 public theorem hasTorAmplitudeIn_canonical_iff (R : Type u) [CommRing R]
     (K : DerivedCategory (ModuleCat.{u} R)) (a b : ℤ) :
     DCAG.TorAmplitudeTriangle.HasTorAmplitudeIn
@@ -304,7 +306,7 @@ public theorem hasTorAmplitudeIn_canonical_iff (R : Type u) [CommRing R]
   hasTorAmplitudeIn_iff_hasTorAmplitude (canonicalDerivedTensorProduct R)
     (canonicalTensorComparison R) (canonicalTensorIsLeftDerived R) K a b
 
-/-- The canonical derived tensor product of Stacks 0BYI, as a `CertifiedDerivedTensoring`. -/
+/-- The canonical derived tensor product, as a `CertifiedDerivedTensoring`. -/
 public noncomputable def canonicalCertifiedDerivedTensoring (R : Type u) [CommRing R] :
     CertifiedDerivedTensoring.{u, u} R where
   tensor := (canonicalDerivedTensorProduct R).tensor
@@ -320,9 +322,9 @@ public theorem hasTorAmplitudeIn_canonicalCertified_iff (R : Type u) [CommRing R
 
 /-! ### The flat-resolution results at the canonical derived tensor product -/
 
-/-- An object `K` of `D(R)` has Tor amplitude in `[a, b]` — at the canonical derived tensor
-product of Stacks 0BYI — if and only if it is represented by a complex of flat
-`R`-modules concentrated in degrees `[a, b]`. See also [SGA, 6 I 5.1]. -/
+/-- An object `K` of `D(R)` has Tor amplitude in `[a, b]` — at the canonical derived tensor product
+— if and only if it is represented by a complex of flat `R`-modules concentrated in degrees
+`[a, b]`. See also [SGA, 6 I 5.1]. -/
 @[stacks 0654, sga "4 XVII 4.1.9" "over a ring, (i)<=>(iii)"]
 public theorem hasTorAmplitudeCanonical_iff_hasFlatRepresentative (R : Type u) [CommRing R]
     (K : DerivedCategory (ModuleCat.{u} R)) (a b : ℤ) :

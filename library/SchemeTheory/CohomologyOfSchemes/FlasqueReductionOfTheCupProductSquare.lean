@@ -29,36 +29,30 @@ public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.InverseImageS
 public import Preliminaries.SimplicialMethods.SimplicialObject.CechConerve
 
 /-!
-# The flasque reduction of the cup-product diagram, and the agreement of its two targets
+# The stalk of a total tensor complex is natural
 
-Let `(S, 𝒪_S)` be a ringed space, put `A = Γ(S, 𝒪_S)`, and let `𝒦^•` and `ℳ^•` be bounded below
-complexes of `𝒪_S`-modules. This file proves the first paragraph of the proof of
-[Stacks, Tag 0FKV]: there are quasi-isomorphisms `a : 𝒦^• ⟶ 𝒦_1^•` and `b : ℳ^• ⟶ ℳ_1^•` as in
-[Stacks, Tag 0FKT] onto bounded below complexes of *flasque* modules for which
-`Tot(𝒦^• ⊗_{𝒪_S} ℳ^•) ⟶ Tot(𝒦_1^• ⊗_{𝒪_S} ℳ_1^•)` is a quasi-isomorphism, so that the two diagrams
-of [Stacks, Tag 0FKV] -- the one for `(𝒦^•, ℳ^•)` and the one for `(𝒦_1^•, ℳ_1^•)` -- have the same
-target `RΓ(S, Tot(𝒦^• ⊗_{𝒪_S} ℳ^•))` in `D(A)`.
+Let `𝒦^•` and `ℳ^•` be complexes of modules on a ringed space. The stalk of `Tot(𝒦^• ⊗ ℳ^•)` at a
+point `x` is `Tot(𝒦^•_x ⊗ ℳ^•_x)`, by
+`DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorComplexIso`. This isomorphism is natural in both
+complexes.
+
+## Main definitions
+
+* `stalkComplexMap`: the stalk of a morphism of complexes of modules.
+
+## Main results
+
+* `stalkTensorComplexIso_hom_naturality`: the naturality.
 
 ## Implementation notes
 
-Every statement about stalks is written in the `stalkComplex` spelling that
-`stalkTensorComplexIso` declares, through the abbreviation `stalkComplexMap` for the stalk of a
-morphism.  The `.obj`/`.map` spelling of the same thing is definitionally equal but *not*
-interchangeable: `HomologicalComplex.mapBifunctorMap` carries `HasMapBifunctor` instance
-arguments, and synthesis at the two spellings returns two different instance terms, so an
-instance keyed on one is not found for the other even though the two morphisms are defeq.
-`DCAG.SheafOfModules.KFlatStalkCriterion` makes the same observation about the two spellings
-of the ring sheaf of a ringed space, which is also why the `local instance_reducible` block is
-needed to synthesize `DCAG.SheafOfModules.Tensor.sheafTensor S.sheaf`'s instances for
-`S : AlgebraicGeometry.RingedSpace`.
+The stalk of a complex is written with `stalkComplex`, as in `stalkTensorComplexIso`: the expression
+by functors is definitionally equal, but instance search does not identify the two.
 
 ## References
 
 * [Stacks Project, Tag 0FKV](https://stacks.math.columbia.edu/tag/0FKV)
-* [Stacks Project, Tag 0FKT](https://stacks.math.columbia.edu/tag/0FKT)
-* [Stacks Project, Tag 064I](https://stacks.math.columbia.edu/tag/064I)
 * [Stacks Project, Tag 01CB](https://stacks.math.columbia.edu/tag/01CB)
-* [Stacks Project, Tag 08TL](https://stacks.math.columbia.edu/tag/08TL)
 -/
 
 @[expose] public section

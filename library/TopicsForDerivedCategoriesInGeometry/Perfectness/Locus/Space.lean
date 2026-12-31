@@ -47,12 +47,11 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locus.Affine
 /-!
 # The perfect locus of a pseudo-coherent object of an algebraic space
 
-[Nee23, Lemma 5.14], for algebraic spaces, in the form used for [Nee23, Lemma 5.20 (i)]
-([GL26, Lemma 2.23], `lem:neeman188`, second part, case (1)).
-
 For `C ∈ D(𝒪_Z)` on an algebraic space `Z`, the **perfect locus** `perfectLocus C ⊂ |Z|` is
 the set of points lying in the image of an étale morphism `e : h_T ⟶ Z` from an object of the
-site with `Le^*C` perfect.
+site with `Le^*C` perfect.  A morphism `v : Y ⟶ Z` such that `Lv^*C` is perfect maps `|Y|` into this
+locus ([Nee23, Lemma 5.14]).  This is used for the base change of `f^×` along such a morphism
+([Nee23, Lemma 5.20 (i)], [GL26, Lemma 2.23]).
 
 ## Main definitions
 
@@ -62,10 +61,10 @@ site with `Le^*C` perfect.
 
 ## Main results
 
-* `isOpen_perfectLocus`: it is open (the image of an étale morphism is open, Stacks 03IR);
+* `isOpen_perfectLocus`: it is open (the image of an étale morphism is open);
 * `isPerfect_pull_perfectLocusι`: `C` is perfect on the open subspace `V ⊂ Z` with
   `|V| = perfectLocus C`;
-* `range_pointsMap_subset_perfectLocus` (**Lemma 5.14**): if `Z` is locally Noetherian and `C` is
+* `range_pointsMap_subset_perfectLocus`: if `Z` is locally Noetherian and `C` is
   quasi-coherent, pseudo-coherent and bounded below, then every morphism `v : Y ⟶ Z` of algebraic
   spaces with `Lv^*C` perfect maps `|Y|` into the perfect locus;
 * `exists_lift_perfectLocusι`: such a `v` factors through `V ⟶ Z`;
@@ -76,18 +75,14 @@ site with `Le^*C` perfect.
 
 ## Implementation notes
 
-`C` is perfect on its locus (`isPerfect_pull_perfectLocusι`): Stacks 03BZ for the subspace;
-perfectness descends along the jointly surjective étale family of the witnesses, AxiomMath's
-`isPerfect_of_forall_isPerfect_etaleRestrict`.
-
-The proof of Lemma 5.14 uses Stacks 03FX, 03H4, 066E, 08H6 and 0BYP.
+`C` is perfect on its locus (`isPerfect_pull_perfectLocusι`): perfectness descends along the jointly
+surjective étale family of the witnesses (`isPerfect_of_forall_isPerfect_etaleRestrict`).
 
 **The statement and [Nee23, Lemma 5.14].**  The locus is defined by étale neighbourhoods on which
-`C` is perfect, the form used for [Nee23, Lemma 5.20 (i)]; in [Nee23] it is the union of the sets
-`V_n` of points admitting a flat neighbourhood on which `C` has Tor amplitude in `[-n, ∞)`, and the
-two agree by `isOpen_and_iUnion_torAmplitudeLocus` (`TorAmplitudeSpace.lean`).  Here `C` is bounded
-below (`C ∈ D^{≥ c}`, used by Stacks 0BYP), `Z` is locally Noetherian, which gives Stacks 066E on
-the affine charts, and `v` is arbitrary: the ring-level argument,
+`C` is perfect, and in [Nee23] it is the union of the sets `V_n` of points admitting a flat
+neighbourhood on which `C` has Tor amplitude in `[-n, ∞)`, and the two agree by
+`isOpen_and_iUnion_torAmplitudeLocus` (`TorAmplitudeSpace.lean`).  Here `C` is bounded below
+(`C ∈ D^{≥ c}`), `Z` is locally Noetherian and `v` is arbitrary: the ring-level argument,
 `exists_away_isPerfect_of_isPerfect_baseChange`, uses only that a field extension is faithfully
 flat.
 
@@ -99,7 +94,7 @@ Boundedness: `C ∈ D^{≥ c}` is a hypothesis; the pullback along the étale ch
 
 * [Nee23, Lemma 5.14].
 * [GL26, Lemma 2.23] (`lem:neeman188`); [Nee23, Lemma 5.20].
-* Stacks Project, tags 03BZ, 03FX, 03H4, 03IR, 066E, 08H6, 0BYP.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0BYP.
 
 ## Tags
 

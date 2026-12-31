@@ -107,9 +107,10 @@ object of $D(R)$.  This is the isomorphism of $R$-modules $H^n(R\operatorname{Ho
 * $H^n(R\operatorname{Hom}_R(K, L)) \cong H^n(R\Gamma(\operatorname{Spec} R,
   R\mathcal{H}om(\widetilde K, \widetilde L)))$, by `derivedGlobalSectionsDerivedSheafHomTildeIso`;
 * $H^n(R\Gamma(\operatorname{Spec} R, R\mathcal{H}om(\widetilde K, \widetilde L))) \cong
-  \operatorname{Hom}(\widetilde K, \widetilde L[n])$, by [Stacks, Tag 0B6A];
-* $\operatorname{Hom}(\widetilde K, \widetilde L[n]) \cong \operatorname{Hom}_{D(R)}(K, L[n])$, by
-  [Stacks, Tag 06Z0]. -/
+  \operatorname{Hom}(\widetilde K, \widetilde L[n])$, the cohomology of the derived internal Hom
+  ([Stacks, Tag 0B6A]);
+* $\operatorname{Hom}(\widetilde K, \widetilde L[n]) \cong \operatorname{Hom}_{D(R)}(K, L[n])$, as
+  $K \mapsto \widetilde K$ is fully faithful ([Stacks, Tag 06Z0]). -/
 def homologyDerivedHomLinearEquiv (K L : DerivedCategory (ModuleCat.{u} R))
     (hK : DCAG.PseudoCoherence.IsPseudoCoherent K)
     (hL : (DerivedCategory.TStructure.t).plus L) (n : ℤ) :
@@ -167,7 +168,8 @@ theorem homologyDerivedHomLinearEquiv_map_hom (K L : DerivedCategory (ModuleCat.
 cohomology sheaves, $R\Gamma(A)$ pseudo-coherent and $R\Gamma(B)$ bounded below.  Under
 $H^n(R\Gamma(R\mathcal{H}om(A, B))) \cong H^n(R\operatorname{Hom}_R(R\Gamma(A), R\Gamma(B))) \cong
 \operatorname{Hom}_{D(R)}(R\Gamma(A), R\Gamma(B)[n])$, a class which corresponds to $u \colon A \to
-B[n]$ under [Stacks, Tag 0B6A] is sent to $R\Gamma(u)$. -/
+B[n]$ under $H^n(R\Gamma(R\mathcal{H}om(A, B))) \cong \operatorname{Hom}(A, B[n])$ is sent to
+$R\Gamma(u)$. -/
 theorem homologyDerivedHomLinearEquiv_map_derivedSheafHom (A B : DerivedCategory (Spec R).Modules)
     (hA : ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Spec R).Modules n).obj A).IsQuasicoherent)
     (hB : ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Spec R).Modules n).obj B).IsQuasicoherent)

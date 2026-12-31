@@ -35,35 +35,18 @@ is left K-flat.
 * `CochainComplex.KFlatBifunctor.kFlat_of_natIso`: K-flatness only depends on the bifunctor
   up to isomorphism.
 * `DCAG.DerivedTensor.RingedSite.kFlatLeft_of_kFlat`: a K-flat complex of `O`-modules is left
-  K-flat for
-  `⊗_O`, so the one-sided results of `StacksTag06YUOneSided` and the generic comparison of
-  `StacksTag06YUPieces`, whose hypothesis is left K-flatness, apply to the K-flat complexes
-  of Stacks Tag 06YN.
+  K-flat for `⊗_O`.
 
 ## Implementation notes
 
-Two steps, neither of which braids total complexes. First, K-flatness transports along an
-isomorphism of bifunctors: the two bicomplexes `(i₁, i₂) ↦ F(K₁^{i₁}, K₂^{i₂})` and
-`(i₁, i₂) ↦ F'(K₁^{i₁}, K₂^{i₂})` are isomorphic degreewise, with the two commutation
-squares being the two naturalities of the isomorphism, and totalisation carries that to an
-isomorphism of total complexes by `HomologicalComplex₂.total.mapIso`. No Koszul sign
-appears: the signs live in the differentials of the total complex, which both sides compute
-from the same complex shapes.
+An isomorphism of bifunctors induces isomorphisms of bicomplexes and of total complexes, so
+K-flatness transports along it. Left K-flatness for `⊗_O` is K-flatness for `(⊗_O)ᶠˡᶦᵖ`
+(`CochainComplex.KFlatBifunctor.kFlatLeft_iff_kFlat_flip`), which is isomorphic to `⊗_O` by the
+symmetry of the tensor product.
 
-Second, `CochainComplex.KFlatBifunctor.kFlatLeft_iff_kFlat_flip` turns left K-flatness for
-`⊗_O` into K-flatness for `(⊗_O)ᶠˡᶦᵖ`, and `DCAG.SheafOfModules.Tensor.sheafTensorFlipNatIso`
-  compares
-`(⊗_O)ᶠˡᶦᵖ` with `⊗_O`. That comparison is Mathlib's braiding of the symmetric monoidal
-structure on `Mod(O)`, read through `SheafOfModules.sheafTensorNatIso` on both sides; its
-value at a single module is `DCAG.SheafOfModules.FlatTensorShortExact.flipIso`, which is the same
-  comparison used for
-the base case of the left-hand K-flat resolutions.
-
-The statement is given in the bifunctor spelling of K-flatness, which needs only
-`HasWeakSheafify`, rather than in the spelling of Stacks Tag 06YN, which carries
-`HasSheafify`. The two are definitionally equal by
-  `DCAG.SheafOfModules.KFlat.kFlat_iff_kFlatBifunctor`,
-so a hypothesis of the stronger spelling is accepted where this is used.
+The statement uses K-flatness for a bifunctor. By
+`DCAG.SheafOfModules.KFlat.kFlat_iff_kFlatBifunctor` this is `DCAG.SheafOfModules.KFlat` for the
+tensor product of `O`-modules.
 
 ## References
 

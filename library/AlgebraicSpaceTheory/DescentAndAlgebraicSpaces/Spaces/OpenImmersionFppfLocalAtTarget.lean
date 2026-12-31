@@ -85,7 +85,7 @@ private theorem relativelyRepresentable_of_isOpenImmersion_fppf
       isSeparated_of_isImmersion B S hS (isImmersion_of_isOpenImmersion B S hS (hf hg)))
 
 /-- Being an open immersion is local on the base for the fppf topology on the algebraic spaces over
-`S` (see [Stacks, Tag 041X]). -/
+`S` ([Stacks, Tag 041X]). -/
 theorem openImmersion_isLocalAtTarget_fppf
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
     (openImmersionProperty B S hS).IsLocalAtTarget

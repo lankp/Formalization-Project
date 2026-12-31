@@ -14,10 +14,10 @@ public import Preliminaries.CommutativeAlgebra.Ideal.FinitelyGenerated
 
 **[LP26], Corollary 1.2** (`cor:weak_approx_spaces`), affine base case, which is
 [Nee24, Theorem 3.2(iv)] for `Spec A` and `Z = V(I)` with `I` finitely generated: the full
-subcategory `D_{V(I)}(A)` of `D(A)`, AxiomMath's `Dualizing.PowerTorsionDerivedCategory A I hI`
-(StacksFrontier, Stacks 0A6N), is weakly approximable ([LP26, Definition 2.1],
-`def:weak_approx`), witnessed by the Koszul object `K(f₁, …, f_r)` of generators of `I`, the
-standard `t`-structure and a bound that exists because this object is perfect.
+subcategory `D_{V(I)}(A)` of `D(A)`, AxiomMath's `Dualizing.PowerTorsionDerivedCategory A I hI`, is
+weakly approximable ([LP26, Definition 2.1], `def:weak_approx`), witnessed by the Koszul object
+`K(f₁, …, f_r)` of generators of `I`, the standard `t`-structure and a bound that exists because
+this object is perfect.
 
 ## Main results
 
@@ -50,10 +50,9 @@ commutative ring `A`, the category `D_{V(I)}(A)` has weak approximation data who
 the standard one.
 
 The compactness of the generator and the envelopes are taken for direct sums indexed by
-`Type (u + 1)`, the universe of the morphisms of this model of `D(A)`.  The direct sums of
-[LP26] are those indexed by `Type u`;
-`DCAG.WeakApproximability.exists_weakApproximationData_of_max` gives weak approximation data
-for these from the ones here, with the same `t`-structure. -/
+`Type (u + 1)`, the universe of the morphisms of this model of `D(A)`.  For direct sums indexed by
+`Type u`, `DCAG.WeakApproximability.exists_weakApproximationData_of_max` gives weak approximation
+data from the ones here, with the same `t`-structure. -/
 theorem exists_weakApproximationData_of_fg (A : Type u) [CommRing A] (I : Ideal A)
     (hI : I.FG) :
     ∃ W : WeakApproximationData.{u + 1} (PowerTorsionDerivedCategory.{u, u} A I hI),

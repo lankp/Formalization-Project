@@ -114,8 +114,7 @@ open CategoryTheory.Pretriangulated DCAG.AlgebraicSpace
 variable {X : AlgebraicSpaces B S hS}
 
 /-- **A representative `Spec k ⟶ X` of a point of a quasi-separated algebraic space is
-affine** (Stacks 09TF, AxiomMath's `isAffineHom_of_isArtinianRing`; GL26 uses it in the proofs of
-Lemmas 3.1, 3.3 and 3.6). -/
+affine** (AxiomMath's `isAffineHom_of_isArtinianRing`, [Stacks, Tag 09TF]). -/
 theorem isAffineHom_representative
     (hXqs : IsQuasiSeparatedSpace X) (x : Representative X) :
     Space.IsAffineHom B S hS x.hom.hom :=

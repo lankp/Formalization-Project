@@ -15,8 +15,9 @@ public import SchemeTheory.Schemes.RelativeProjSituation.RebaseBaseChange
 
 Let `𝒜` and `𝒜'` be quasi-coherent graded algebras on `S` and `S'`, and let `Φ : g^* 𝒜 ⟶ 𝒜'` be a
 homomorphism for a morphism `g : S' ⟶ S` which is an isomorphism in each degree `n ≥ 0`. For affine
-opens `W` and `W' ≤ g⁻¹ W` and `a ∈ 𝒜(W)` homogeneous of positive degree, `𝒜'(W')_{(a)} = 𝒜(W)_{(a)}
-⊗_{𝒜₀(W)} 𝒜'₀(W')`. This is the hypothesis of the base change of `Proj` [Stacks, Tag 01N2].
+opens `W` and `W' ≤ g⁻¹ W` and `a ∈ 𝒜(W)` homogeneous of positive degree,
+`𝒜'(W')_{(a)} = 𝒜(W)_{(a)} ⊗_{𝒜₀(W)} 𝒜'₀(W')`. So `Proj 𝒜'(W')` is the base change of `Proj 𝒜(W)`
+([Stacks, Tag 01N2]).
 
 ## Main definitions
 

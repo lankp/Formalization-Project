@@ -131,8 +131,7 @@ def twistSingleCongr {a b : ℤ} (h : a = b) : twistSingle k n a ≅ twistSingle
 
 /-! ### Tensoring with a twist -/
 
-/-- `K ↦ K ⊗^𝐋 𝒪(d)[0]`, the derived tensor product of [Stacks, Tag 06YU] with the twist
-`𝒪(d)` on the right. -/
+/-- `K ↦ K ⊗^𝐋 𝒪(d)[0]`, the derived tensor product with the twist `𝒪(d)` on the right. -/
 abbrev tensorTwist (d : ℤ) :
     DerivedCategory (projectiveSpaceOverRing n (CommRingCat.of k)).Modules ⥤
       DerivedCategory (projectiveSpaceOverRing n (CommRingCat.of k)).Modules :=

@@ -13,16 +13,16 @@ public import Preliminaries.MoreOnAlgebra.TorAmplitude.FlatResolution
 # One-sided Tor amplitude and K-flat representatives
 
 An object `K` of `D(R)` has Tor amplitude in `[a, ∞]` exactly when it is represented by a K-flat
-complex of flat modules concentrated in degrees at least `a`. This is Stacks 0BYL.
+complex of flat modules concentrated in degrees at least `a` ([Stacks, Tag 0BYL]).
 
 ## Main results
 
-* `DCAG.TorAmplitude.hasTorAmplitudeAbove_iff_exists_kFlat_flat_representative_canonical`:
-  Stacks 0BYL, stated for the canonical derived tensor product
-  `CochainComplex.DerivedTensor.canonicalDerivedTensorProduct` of Stacks 0BYI.
+* `DCAG.TorAmplitude.hasTorAmplitudeAbove_iff_exists_kFlat_flat_representative_canonical`: the
+  equivalence for the canonical derived tensor product
+  `CochainComplex.DerivedTensor.canonicalDerivedTensorProduct`.
 * `DCAG.TorAmplitude.hasTorAmplitudeAbove_iff_exists_kFlat_flat_representative`: the same
-  equivalence for an arbitrary certified derived tensor bifunctor. The endpoint above is this
-  helper instantiated at the canonical bifunctor.
+  equivalence for an arbitrary certified derived tensor bifunctor. The first is the case of the
+  canonical bifunctor.
 
 ## References
 
@@ -77,7 +77,7 @@ private theorem isZero_derivedTensor_iff_termwise_of_kFlat
         ((termwiseTensorSingleIso M).app E)).symm
   exact ⟨fun h ↦ h.of_iso iso.symm, fun h ↦ h.of_iso iso⟩
 
-/-! ### Stacks 0BYL -/
+/-! ### K-flat representatives bounded below -/
 
 /-- A complex concentrated in degrees at least `a` has termwise tensor products concentrated in
 degrees at least `a`, hence no cohomology below `a`. -/
@@ -135,9 +135,9 @@ private theorem flat_opcycles_of_termwise_vanishing (E : CochainComplex (ModuleC
       (colimit.isColimit _)
   exact Module.Flat.of_linearEquiv e.toLinearEquiv
 
-/-- The canonical truncation of a K-flat complex of flat modules with flat opcycles is
-K-flat: the kernel of the truncation map is bounded above with flat terms, hence K-flat by
-Stacks 064K, and K-flatness passes across the short exact sequence. -/
+/-- The canonical truncation of a K-flat complex of flat modules with flat opcycles is K-flat: the
+kernel of the truncation map is bounded above with flat terms, hence K-flat by
+`CochainComplex.KFlat.kFlat_of_flat`, and K-flatness passes across the short exact sequence. -/
 private theorem kFlat_truncGE (E : CochainComplex (ModuleCat.{u} R) ℤ)
     (hE : E.KFlat) (a : ℤ) [∀ i, Module.Flat R (E.X i)]
     [Module.Flat R (E.opcycles a)] : (E.truncGE a).KFlat := by
@@ -200,10 +200,10 @@ public theorem hasTorAmplitudeAbove_iff_exists_kFlat_flat_representative
     exact (isZero_derivedTensor_iff_termwise_of_kFlat T K E hE e M i).mpr
       (isZero_termwise_homology_of_isStrictlyGE E a M i hi)
 
-/-- Stacks 0BYL. An object `K` of `D(R)` has Tor amplitude in `[a, ∞]` — that is, the derived
-tensor product of `K` with any module `M` placed in cohomological degree zero has vanishing
-cohomology in all degrees below `a` — if and only if `K` is represented by a K-flat complex of
-flat modules concentrated in degrees at least `a`. See also [SGA, 4 XVII 4.1.9]. -/
+/-- An object `K` of `D(R)` has Tor amplitude in `[a, ∞]` — that is, the derived tensor product of
+`K` with any module `M` placed in cohomological degree zero has vanishing cohomology in all degrees
+below `a` — if and only if `K` is represented by a K-flat complex of flat modules concentrated in
+degrees at least `a` ([Stacks, Tag 0BYL]). See also [SGA, 4 XVII 4.1.9]. -/
 @[stacks 0BYL]
 public theorem hasTorAmplitudeAbove_iff_exists_kFlat_flat_representative_canonical
     (K : DerivedCategory (ModuleCat.{u} R)) (a : ℤ) :

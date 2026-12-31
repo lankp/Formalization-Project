@@ -45,7 +45,9 @@ variable {A B D : Type*} [Category A] [Category B] [Category D]
       (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
       K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)]
 
-/-- The isomorphism `kFlatQuotientCompιLeft` commutes with the shift. -/
+/-- The isomorphism between the functor from left K-flat complexes to left K-flat objects of the
+homotopy category, followed by the inclusion, and the quotient functor on left K-flat complexes
+commutes with the shift. -/
 theorem kFlatQuotientCompιLeft_commShift :
     letI := kFlatQuotientLeftCommShift F
     NatTrans.CommShift ((kFlatObjectsLeft F).liftCompιIso

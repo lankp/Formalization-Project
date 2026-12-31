@@ -24,7 +24,7 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGen
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
 
 /-!
-# Lemma A.7 at `W = |X|`: pulled-back compact generators of `D_qc`
+# Pulled-back compact generators of `D_qc`
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), proof of
 **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`): "since `g'` is quasi-affine,
@@ -32,10 +32,11 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Main results
 
-* `isCompactGeneratorQc_pullQc`: the case `W = |X|` of Lemma A.7
-  (`AlgebraicSpace.isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom`), in the
-  language of `IsCompactGeneratorQc` (`BoxGeneration`, used by Lemma 5.13): `Lf^*P` is a compact
-  generator of `D_qc(Y)` for `f` quasi-affine and `P` a compact generator of `D_qc(X)`.
+* `isCompactGeneratorQc_pullQc`: `Lf^*P` is a compact generator of `D_qc(Y)` for `f` quasi-affine
+  and `P` a compact generator of `D_qc(X)`, in the language of `IsCompactGeneratorQc`.  It is the
+  case `W = |X|` of Lemma A.7
+  (`AlgebraicSpace.isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom`), which treats
+  the objects supported in a closed subset `W` with quasi-compact complement.
 
 ## Implementation notes
 
@@ -71,11 +72,12 @@ open DCAG.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Lemma A.7 at `W = |X|`**: for `f : Y ⟶ X` quasi-affine between quasi-compact quasi-separated
-algebraic spaces, `Lf^*P` is a compact generator of `D_qc(Y)` (`IsCompactGeneratorQc`) whenever `P`
-is one of `D_qc(X)`.  Compactness: `Lf^*P` is perfect (Stacks 08H6) and Stacks 09M8; generation:
-Lemma A.7 (`AlgebraicSpace.isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom`) at
-`W = |X|` (`D_{qc,|X|}(X) = D_qc(X)`). -/
+/-- **Pulled-back compact generators** (GL26 Lemma A.7 at `W = |X|`): for `f : Y ⟶ X` quasi-affine
+between quasi-compact quasi-separated algebraic spaces, `Lf^*P` is a compact generator of `D_qc(Y)`
+(`IsCompactGeneratorQc`) whenever `P` is one of `D_qc(X)`.  The compact objects are the perfect
+ones, and `Lf^*` preserves these; `Lf^*P` generates by
+`AlgebraicSpace.isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom` at `W = |X|`,
+where `D_{qc,|X|}(X) = D_qc(X)`. -/
 theorem isCompactGeneratorQc_pullQc {Y X : AlgebraicSpaces B S hS}
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)

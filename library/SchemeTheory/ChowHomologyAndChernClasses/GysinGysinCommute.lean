@@ -48,27 +48,14 @@ public import SchemeTheory.Divisors.RegularSectionIntegral
 public import SchemeTheory.Descent.TrivialModulePullback
 
 /-!
-# Two Gysin maps commute, reduced to integral components
+# The pullback of an invertible module, for the pullback functor of schemes
 
-Let `(L, s)` and `(L', s')` be two invertible modules with global sections on a scheme `X`, with
-zero schemes `i : D → X` and `i' : D' → X`. Restricting `(L', s')` to `D` presents the
-intersection `D ∩ D'` as the zero scheme of a section of an invertible module on `D`, and
-restricting `(L, s)` to `D'` presents it as the zero scheme of a section of an invertible module
-on `D'`. By Stacks 0B6Y both are the scheme-theoretic intersection `D ⊔ D'`, so the two
-presentations are isomorphic over `X`.
-
-Stacks 0B73 asserts that the two iterated Gysin maps `A_{k+2}(X) → A_k(D ∩ D')` agree under that
-identification. This file shows that they agree as soon as, for every integral closed subscheme
-`W ⊆ X` of delta-dimension `k + 2`, the two iterated Gysin cycles of `W` differ by a cycle
-rationally equivalent to zero, witnessed over `W`.
+The pullback of an invertible module along a morphism of schemes is invertible, as an instance for
+`AlgebraicGeometry.Scheme.Modules.pullback`.
 
 ## References
 
-* [Stacks Project, Tag 0B73](https://stacks.math.columbia.edu/tag/0B73)
-* [Stacks Project, Tag 0B6Y](https://stacks.math.columbia.edu/tag/0B6Y)
-* [Stacks Project, Tag 02TO](https://stacks.math.columbia.edu/tag/02TO)
-* [Stacks Project, Tag 02RW](https://stacks.math.columbia.edu/tag/02RW)
-* [Stacks Project, Tag 0AYC](https://stacks.math.columbia.edu/tag/0AYC)
+* [Stacks Project, Tag 0B8L](https://stacks.math.columbia.edu/tag/0B8L)
 -/
 
 @[expose] public noncomputable section

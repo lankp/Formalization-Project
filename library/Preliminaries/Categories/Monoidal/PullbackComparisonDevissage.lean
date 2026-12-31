@@ -75,7 +75,7 @@ theorem isIso_projectionFormulaMap
     (projectionFormulaNatTransLeft adj M) E hEc hE
     (fun i n ↦ isIso_projectionFormulaMap_of_exactPairing adj _ ((E i)⟦n⟧)ᘁ M) K
 
-/-! ### Equation 48.8.0.1 -/
+/-! ### The comparison map at the unit object -/
 
 variable {a : C ⥤ D} (adj' : G ⊣ a) [∀ (E : D) (K : C), IsIso (projectionFormulaMap adj E K)]
 
@@ -89,7 +89,7 @@ def comparisonUnit : F ⋙ tensorRight (a.obj (𝟙_ C)) ⟶ a where
     rw [comparison_naturality_left_assoc, ← a.map_comp, Category.assoc, ← a.map_comp,
       rightUnitor_naturality]
 
-/-- The map of Equation 48.8.0.1 is an isomorphism at an object with a right dual. -/
+/-- The map `F K ⊗ a 𝟙 ⟶ a K` is an isomorphism if `K` has a right dual. -/
 lemma isIso_comparisonUnit_app_of_exactPairing (K K' : C) [ExactPairing K K'] :
     IsIso ((comparisonUnit adj adj').app K) := by
   have := isIso_comparison_of_exactPairing adj adj' K K' (𝟙_ C)

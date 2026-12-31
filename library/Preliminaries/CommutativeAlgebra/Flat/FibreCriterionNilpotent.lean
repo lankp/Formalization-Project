@@ -15,17 +15,13 @@ public import Preliminaries.CommutativeAlgebra.Flat.FibrewiseCriterionEssFP
 public import Preliminaries.CommutativeAlgebra.Jacobson.Ideal
 
 /-!
-# The fibrewise criterion for flatness for a locally nilpotent ideal
+# Two lemmas on flatness and essentially finite presentation
 
-Let `R → S → S'` be ring maps with `S` of finite type and `S'` of finite presentation over `R`, let
-`I` be an ideal of `R` whose elements are nilpotent and let `M` be an `S'`-module of finite
-presentation, flat over `R`, with `M/IM` flat over `S/IS`. Then `M` is flat over `S`, and `S_q` is
-flat and essentially of finite presentation over `R` at every prime `q` of `S` with
-`M ⊗_S κ(q) ≠ 0`.
+## Main results
 
-## References
-
-* [Stacks Project, Tag 0CEL](https://stacks.math.columbia.edu/tag/0CEL)
+* `Module.Flat.quotient_smul_top`: if `P` is flat over `A`, then `P/KP` is flat over `A/K`.
+* `RingHom.EssentiallyOfFinitePresentation.comp_ringEquiv`: a ring map essentially of finite
+  presentation, followed by an isomorphism of rings, is essentially of finite presentation.
 -/
 
 @[expose] public section

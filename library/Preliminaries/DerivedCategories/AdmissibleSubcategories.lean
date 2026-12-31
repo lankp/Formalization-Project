@@ -426,7 +426,10 @@ private lemma eq_of_extensionProduct (A B : ObjectProperty C) [A.IsClosedUnderIs
   rw [hA]
   exact hiso
 
-/-- The three conditions of [Stacks, Tag 0H0P] are equivalent. -/
+/-- For full subcategories `A` and `B` closed under isomorphisms and shifts these are equivalent:
+`A` is right admissible and `B = A^⊥`; `B` is left admissible and `A = ^⊥B`; there are no nonzero
+morphisms from `A` to `B`, and every object is an extension of one of `B` by one of `A` ([Stacks,
+Tag 0H0P]). -/
 private lemma tfae_admissible_aux (A B : ObjectProperty C) [A.IsClosedUnderIsomorphisms]
     [B.IsClosedUnderIsomorphisms] [A.IsStableUnderShift ℤ] [B.IsStableUnderShift ℤ] :
     [A.IsRightAdmissible ∧ B = A.rightOrthogonal,

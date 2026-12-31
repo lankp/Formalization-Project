@@ -17,10 +17,9 @@ public import Preliminaries.Tags.StacksAttribute
 
 Let `(U, R, s, t, c, e, i)` be a groupoid in algebraic spaces over `B` whose source and target
 are separated and locally of finite type, and let `(U', Z_univ)` be the two structure spaces of
-its finite part, recorded in `AlgebraicGeometry.Space.FinitePartUniversalOpen` (Stacks 04RU,
-clauses (1) and (2)). Clause (3) of Stacks 04RU asserts that `Z_univ` carries source, target and
-composition morphisms making `(U', Z_univ, s', t', c', e', i')` a groupoid in algebraic spaces
-over `B`, together with a canonical morphism of groupoids to `(U, R, s, t, c, e, i)`.
+its finite part, recorded in `AlgebraicGeometry.Space.FinitePartUniversalOpen`. They are the
+objects and arrows of a groupoid in algebraic spaces `(U', Z_univ, s', t', c', e', i')` over `B`,
+with a canonical morphism of groupoids to `(U, R, s, t, c, e, i)` ([Stacks, Tag 04RU], (3)).
 
 On the functor of points a section of `Z_univ` over a test space `T` is a triple `(u, Z, z)`
 where `u : T ⟶ U`, where `Z ⊂ R ×_{s, U, u} T` is an open and closed subspace finite over `T`
@@ -33,8 +32,8 @@ to `R` of the morphism of groupoids is `(u, Z, z) ↦ z`, the target is
 This file builds the first three of those four morphisms: the source `s'`, which is finite, the
 map `Z_univ ⟶ R` on arrows, and the target `t'`, together with the two squares they form with
 the source and the target of the given groupoid over the étale projection `g : U' ⟶ U`, and the
-structure morphisms of `U'` and of `Z_univ` over `B`. The composition `c'` is not built, and
-neither the groupoid nor the morphism of groupoids is assembled; see "What is not reached".
+structure morphisms of `U'` and of `Z_univ` over `B`. The composition is
+`AlgebraicGeometry.Space.FinitePartUniversalOpen.comp`.
 
 ## Main definitions
 
@@ -55,8 +54,7 @@ neither the groupoid nor the morphism of groupoids is assembled; see "What is no
   finite.
 * `AlgebraicGeometry.Space.FinitePartUniversalOpen.arrowMap_comp_source` and
   `AlgebraicGeometry.Space.FinitePartUniversalOpen.arrowMap_comp_target`: the two squares which
-  say that `(g, arrowMap)` is compatible with the source and with the target, these being the
-  source and target halves of the canonical morphism of groupoids of Stacks 04RU.
+  say that `(g, arrowMap)` is compatible with the source and with the target.
 * `AlgebraicGeometry.Space.FinitePartUniversalOpen.targetPair_containsUnit`: the twisted pair
   contains the unit, which is what makes the target land in `U'` and not merely in the finite
   part of the source.
@@ -66,78 +64,17 @@ neither the groupoid nor the morphism of groupoids is assembled; see "What is no
 
 ## Implementation notes
 
-Everything here is carried by the data of a `FinitePartUniversalOpen G`, so no hypothesis beyond
-having such a structure is used: no separatedness, finite type or étaleness assumption appears,
-those having been consumed already in producing the structure by
-`AlgebraicGeometry.Space.finitePartUniversalOpen`. Of its fields, this file uses `unit`,
-`unit_source`, `unit_identity`, `objects`, `objectProjection`, `objectsEquiv`,
-`objectProjection_spec`, `universalOpen` with its `isOpen` and `finite_projection`, and
-`universalOpen_base`; it uses neither `objectProjection_etale` nor `universalOpen_spec`,
-`universalOpen_containsUnit` or `universalOpen_closed`.
-
 `Z_univ` is an algebraic space because it is an open subspace of the fibre product
-`R ×_{s, U, g} U'`, which is the first half of the `isOpen` field of the universal pair. The
-field `universalOpen_base`, which says that the ambient fibre product of `Z_univ` is taken along
-the projection `g`, is what makes the square with the source commute: it identifies the base of
-the universal pair with `g`, after which that square is the cartesian square of the ambient
-fibre product. For that reason the base of the universal pair, rather than `g`, is what is
-written throughout, so that no ambient fibre product has to be transported along an equality of
-morphisms; `arrowMap_comp_source'` is the source square in that form.
+`R ×_{s, U, g} U'`. The field `universalOpen_base` identifies the base of the universal pair with
+`g`; the base of the universal pair, rather than `g`, is written throughout, so that no fibre
+product is transported along an equality of morphisms.
 
-The target is built exactly as in Stacks 04RT. The pair `(u, Z)` over `Z_univ` is the base change
-of the universal pair along `s'`: its open subspace is the preimage of the universal one under
-`AlgebraicGeometry.Space.baseChangeAmbientMap`, open by
-`AlgebraicGeometry.Space.isOpenSubspace_preimage` and finite over `Z_univ` because that preimage
-square pasted onto the base-change square is cartesian, so
-`AlgebraicGeometry.Space.isFinite_of_isPullback` applies. The twisted pair is the image of that
-one under the isomorphism `c(-, i ∘ z)` of
-`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/More/FinitePart/GroupoidTwist.lean`,
-transported
-by `AlgebraicGeometry.Space.FiniteOpenSubspace.ofAmbientIso`, which is what carries openness and
-finiteness across. That the twisted pair contains the unit is the computation
-`c(e(t ∘ z), z) = z`: untwisting its unit section returns the tautological section `(1, z)` of
-the ambient fibre product of the base-changed pair, which lies in the open subspace of that pair
-because a section of `Z_univ` is by construction a section of the universal open subspace. The
-target is then the morphism classifying the twisted pair under the universal property
-`AlgebraicGeometry.Space.finiteOpenSubspaceEquiv`, lifted into the section-containing part of the
-finite part presheaf — which is legitimate by `containsSection_restrict` — and read in `U'`
-through `objectsEquiv`.
-
-`AlgebraicGeometry.Space.finiteOpenSubspaceEquiv_toBase` and
-`AlgebraicGeometry.Space.containsSection_restrict` restate for public use two facts which the
-proof of Stacks 04RU clauses (1) and (2) establishes only privately; they are re-derived here
-rather than imported, since the originals are `private`.
-
-This development is split over two modules only because a single one does not compile within
-Lean's default memory limit: the groupoid-level twisting isomorphism, which mentions nothing of
-the finite part, is in
-`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/More/FinitePart/GroupoidTwist.lean`, and this
-module is what uses it.
-
-### What is not reached
-
-The composition `c'` is **not** constructed, and therefore neither is the groupoid
-`(U', Z_univ, s', t', c', e', i')` as an `AlgebraicGeometry.GroupoidInAlgebraicSpaces`, nor the
-canonical morphism of groupoids of Stacks 04RU clause (3) as an
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.Hom` — that notion does exist in this library, as
-Stacks 043W part (2). What is missing for them is: the morphism `c'` on the fibre product
-`Z_univ ×_{s', U', t'} Z_univ`, which on points is
-`((u₁, Z₁, z₁), (u₂, Z₂, z₂)) ↦ (u₂, Z₂, c(z₁, z₂))` and whose construction needs the
-identification of `Z₁` with `c(Z₂, i ∘ z₂)` supplied by the composability condition
-`s' ∘ pr₁ = t' ∘ pr₂`; the unit `e'` and the inverse `i'`; and the verification of the groupoid
-axioms at every test scheme, which the source of Stacks 04RT explicitly omits. Accordingly the
-morphism of groupoids appears here only as its two component morphisms `g` and `arrowMap`
-together with the two squares `arrowMap_comp_source` and `arrowMap_comp_target`.
-
-## References
-
-* [Stacks Project, Tag 043W](https://stacks.math.columbia.edu/tag/043W)
-* [Stacks Project, Tag 04PC](https://stacks.math.columbia.edu/tag/04PC)
-* [Stacks Project, Tag 04PE](https://stacks.math.columbia.edu/tag/04PE)
-* [Stacks Project, Tag 04RQ](https://stacks.math.columbia.edu/tag/04RQ)
-* [Stacks Project, Tag 04RR](https://stacks.math.columbia.edu/tag/04RR)
-* [Stacks Project, Tag 04RT](https://stacks.math.columbia.edu/tag/04RT)
-* [Stacks Project, Tag 04RU](https://stacks.math.columbia.edu/tag/04RU)
+The target is built in three steps. The pair `(u, Z)` over `Z_univ` is the base change of the
+universal pair along `s'`. The twisted pair is its image under the isomorphism `c(-, i ∘ z)` of
+`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/More/FinitePart/GroupoidTwist.lean`; it
+contains the unit because `c(e(t ∘ z), z) = z`. The target is the morphism that classifies the
+twisted pair by `AlgebraicGeometry.Space.finiteOpenSubspaceEquiv`, read in `U'` through
+`objectsEquiv`.
 -/
 
 @[expose] public noncomputable section

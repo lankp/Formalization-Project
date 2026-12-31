@@ -21,8 +21,11 @@ Let `(U, R, s, t, c, e, i)` be a groupoid in algebraic spaces over an algebraic 
 a scheme `S`, and assume `s` and `t` are separated and locally of finite type. Writing `R_s`
 for `R` seen over `U` through `s`, the finite part `U' = (R_s/U, e)_fin` is an algebraic space
 étale over `U`, and inside `R ×_{s, U, g} U'` there is a universal open and closed subspace
-`Z_univ` finite over `U'` which contains the base change of the unit. These two spaces carry a
-groupoid structure `(U', Z_univ, s', t', c')` with a morphism of groupoids to `(U, R, s, t, c)`.
+`Z_univ` finite over `U'` which contains the base change of the unit. A point of `U'` over a scheme
+`T` is a pair of a morphism `T ⟶ U` and an open subspace of `T ×_U R_s` that is finite over `T` and
+contains the section given by `e`. The two spaces are the objects and the arrows of a groupoid with
+a morphism to `(U, R, s, t, c)`; its composition, unit and inverse are constructed in
+`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/More/FinitePart/GroupoidComposition.lean`.
 
 ## Main definitions
 
@@ -32,31 +35,21 @@ groupoid structure `(U', Z_univ, s', t', c')` with a morphism of groupoids to `(
 
 ## Main results
 
-* `AlgebraicGeometry.Space.finitePartUniversalOpen`: **Stacks 04RU, clauses (1) and (2)**, the
-  construction of those two spaces for a groupoid whose source and target are separated and
-  locally of finite type.
+* `AlgebraicGeometry.Space.finitePartUniversalOpen`: the construction of those two spaces for a
+  groupoid whose source and target are separated and locally of finite type ([Stacks, Tag 04RU], (1)
+  and (2)).
 
 ## Implementation notes
 
-The object space is the section-containing open subspace `(R_s/U, e)_fin` of the finite part of
-`s`, which is an algebraic space by Stacks 04QH and an open subspace by Stacks 04RR, and the
-projection to `U` is étale as the composite of an open immersion with the étale projection of
-Stacks 04QH. The arrow space is the open subspace of the pair of Stacks 04PC which corresponds,
-under the bijection of Stacks 04PE, to the inclusion of the object space into the finite part of
-`s`; it is closed by Stacks 04PH, and it contains the base change of the unit because every one
-of its sections does.
+The object space is an open subspace of the finite part `(R_s/U)_fin`, which is an algebraic space
+étale over `U` (`AlgebraicGeometry.Space.isEtale_baseMap_finiteOpenSubspacePresheaf`). The arrow
+space is the open subspace of `U' ×_U R_s` that corresponds to the inclusion of `U'` into
+`(R_s/U)_fin` under `AlgebraicGeometry.Space.finiteOpenSubspaceEquiv`. It is closed because it is
+finite over `U'`, and it contains the base change of the unit because every one of its sections
+does.
 
 The unit `e` is not a field of a groupoid in algebraic spaces here; it is the unique morphism
-inducing the identity arrow at every test-scheme point, which is why it appears as a field
-together with its characterisation.
-
-The new target `t'` is obtained from the bijection of Stacks 04PE: translating a finite open
-pair in the source fibre of an arrow `z` by `z` itself, which is an isomorphism of fibre
-products built from the pointwise composition of Stacks 06K5, carries the universal pair over
-`Z_univ` to another pair containing the unit, and the morphism it classifies lands in
-`(R_s/U, e)_fin`. Composition `c'`, the identity and the inverse are likewise obtained by
-lifting the pointwise operations of `R`, each lift being unique because an arrow of `Z_univ` is
-determined by its source and its image in `R`.
+inducing the identity arrow at every test-scheme point, so it is a field here, with this property.
 
 ## References
 

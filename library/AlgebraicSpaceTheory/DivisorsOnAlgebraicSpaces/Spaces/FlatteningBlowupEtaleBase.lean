@@ -24,7 +24,8 @@ Let `f : X ⟶ A` be a morphism of algebraic spaces, `φ : W ⟶ A` surjective a
 `b : A' ⟶ A` a blowup.  Write `X_W = X ×_A W` and `W' = W ×_A A'`.  Then `X_W ×_W W' ⟶ X ×_A A'` is
 surjective and étale, and the strict transform of the pullback of `F` to `X_W` is the pullback of
 the strict transform of `F` (Stacks 0863, part (3)).  So `b` is a flattening blowup if the strict
-transform over `W'` is of finite presentation and flat, the last step of the proof of Stacks 087C.
+transform over `W'` is of finite presentation and flat.  This is the last step of the proof that
+flattening blowups exist, `AlgebraicGeometry.Space.exists_isFlatteningBlowup` (Stacks 087C).
 
 ## Main definitions
 

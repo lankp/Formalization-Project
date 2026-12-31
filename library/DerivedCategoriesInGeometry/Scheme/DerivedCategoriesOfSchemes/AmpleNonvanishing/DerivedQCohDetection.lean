@@ -126,7 +126,8 @@ theorem homTensorPowModuleNegOfUnitHom_comp {F F' : X.Modules} (p : ℤ)
 
 /-- Let `L` be an ample invertible `𝒪_X`-module and `π : Z ⟶ H` an epimorphism of quasi-coherent
 `𝒪_X`-modules with `H ≠ 0`. Some morphism `L ^⊗ (-p) ⟶ Z`, `p ≥ 0`, has nonzero composite with `π`.
-This is a step of [Stacks, Tag 0BQR]. -/
+It is a step in the proof that the negative powers of `L` generate `D_QCoh(𝒪_X)` ([Stacks, Tag
+0BQR]). -/
 theorem exists_hom_tensorPowModule_neg_comp_ne_zero (hL : IsAmple X L) {Z H : X.Modules}
     [Z.IsQuasicoherent] [H.IsQuasicoherent] (π : Z ⟶ H) [Epi π] (hH : ¬ IsZero H) :
     ∃ (p : ℕ) (ψ : tensorPowModule X L (-(p : ℤ)) ⟶ Z), ψ ≫ π ≠ 0 := by
@@ -183,7 +184,7 @@ theorem exists_iso_Q_obj_of_quasicoherent (X : Scheme.{u}) [CompactSpace X]
       ι.mapDerivedCategory.mapIso (DerivedCategory.Q.objObjPreimageIso Y).symm ≪≫
       ι.mapDerivedCategoryFactors.app F⟩⟩
 
-/-! ### Stacks Tag 0BQR in Hom shape -/
+/-! ### Morphisms out of the negative powers detect zero objects -/
 
 /-- Let `X` be a scheme with affine diagonal, `L` an ample invertible `𝒪_X`-module and `K` an object
 of `D(𝒪_X)` with quasi-coherent cohomology sheaves. If every morphism `L ^⊗ (-p)[-j] ⟶ K`, `p ≥ 0`,

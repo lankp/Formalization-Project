@@ -12,11 +12,12 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.NormalizedDua
 /-!
 # Dualizing complexes normalized on every open separated over the base
 
-Fix an upper shriek formalism `A` (`DCAG.Duality.UpperShriek`), a morphism `p : X ⟶ S` of
-finite type with Noetherian target and a complex `ω_S^•` on `S`. The definition of a complex
-normalized relative to `ω_S^•` in [Stacks, Tag 0AU5] is made relative to a finite covering of
-`X` by opens separated over `S`. The form without a covering consists of isomorphisms
-`K|_W ≅ ω_W^•` for every open `W` separated over `S`, compatible with restriction.
+Fix an upper shriek formalism `A` (`DCAG.Duality.UpperShriek`), a morphism `p : X ⟶ S` of finite
+type with Noetherian target and a complex `ω_S^•` on `S`. A complex `K` normalized relative to
+`ω_S^•` (`DCAG.Duality.Normalized`, [Stacks, Tag 0AU5]) is defined relative to a finite covering of
+`X` by opens `U_i` separated over `S`: it has compatible isomorphisms of `K|_{U_i}` with the upper
+shriek `ω_{U_i}^•` of `ω_S^•`. The form without a covering consists of isomorphisms `K|_W ≅ ω_W^•`
+for every open `W` separated over `S`, compatible with restriction.
 
 ## Main definitions
 

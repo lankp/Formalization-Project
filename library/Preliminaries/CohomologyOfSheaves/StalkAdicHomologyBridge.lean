@@ -29,78 +29,25 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
 
 /-!
-# Killing the homology of a complex at a point from its adic reductions
+# The cohomology of a stalk on a scheme
 
-Let `A` be a Noetherian local ring, `I ⊆ A` a proper ideal and `K` a pseudo-coherent object of
-`D(A)`. If `Hⁱ(K ⊗ᴸ_A A/I^t)` vanishes for every `t`, then `Hⁱ(K)` vanishes: the Mittag--Leffler
-and completion theorem identifies `AdicCompletion I (Hⁱ(K))` with the inverse limit of those
-modules, and a finite module over a Noetherian local ring with vanishing `I`-adic completion is
-zero.
-
-For a point `z` of a scheme `W` the same conclusion is reached from vanishing of the
-*cohomology sheaves* of the sheaf-level derived tensor products `K ⊗ᴸ_{𝒪_W} 𝓖_t`, once the
-stalk at `z` of the sheaf-level derived tensor product is identified with the derived tensor
-product over `𝒪_{W,z}`, and once the stalks of the `𝓖_t` are identified with the `𝒪_{W,z}/I^t`.
+Let `z` be a point of a scheme `W` and `K` an object of `D(𝒪_W)`. The stalk functor at `z` is exact,
+so the cohomology of the stalk `K_z` in `D(𝒪_{W,z})` is the stalk of the cohomology sheaf of `K`.
+Hence it vanishes in a degree in which that sheaf vanishes. If `𝒪_{W,z}` is Noetherian, `K_z` is
+pseudo-coherent when the cohomology sheaves of `K` vanish in large degrees and have finite stalks
+at `z`.
 
 ## Main results
 
 * `AlgebraicGeometry.isZero_homology_derivedStalk_of_isZero_homology`: the stalk at `z` of a
   vanishing cohomology sheaf vanishes.
-* `AlgebraicGeometry.isPseudoCoherent_derivedStalk_of_finite_stalk_homology`: over a Noetherian
-  stalk ring, `K_z` is pseudo-coherent as soon as the cohomology sheaves of `K` vanish in large
-  degrees and all have finite stalks at `z`.
+* `AlgebraicGeometry.isPseudoCoherent_derivedStalk_of_finite_stalk_homology`: the criterion for
+  pseudo-coherence.
 
 ## Implementation notes
 
-*The model of the derived categories.* Everything is read at `HasDerivedCategory.standard`,
-activated as a local instance. That is forced on the ring side: both
-`CochainComplex.DerivedTensor.DerivedTensorProduct` and
-`DCAG.PseudoCoherence.IsPseudoCoherent` are stated at that model, and a statement proved
-for one model says nothing about another. On the sheaf side it is the model
-`AlgebraicGeometry.fourierMukai` and the bands of [Stacks, Tag 0FZ9] are stated at, so no
-comparison of models is needed anywhere below.
-
-*The two derived tensor products, and the hypothesis relating them.* Neither derived tensor
-product is canonical in the statements below: the ring-level one is the structure
-`CochainComplex.DerivedTensor.DerivedTensorProduct 𝒪_{W,z}` that the Mittag--Leffler and
-completion theorem consumes, and the sheaf-level one is an arbitrary bifunctor `T` on
-`D(𝒪_W)` — the shape in which [Stacks, Tag 06YU] supplies it. The isomorphism
-
-`((T.obj E).obj F)_z ≅ E_z ⊗ᴸ_{𝒪_{W,z}} F_z`
-
-between the stalk of the sheaf-level derived tensor product and the ring-level one is therefore
-a hypothesis, the derived form of [Stacks, Tag 01CB]; it is quantified over both of its
-arguments and mentions no interval, no vanishing and no particular complex.
-
-*How much of that hypothesis is genuinely needed.* Only its underived form. If `P` is a K-flat
-complex of `𝒪_W`-modules and `Tot` computes the sheaf-level derived tensor product of `P` with
-an arbitrary complex `L` — which is what [Stacks, Tag 06YU] provides, the left factor alone
-being K-flat — then the derived comparison follows from the single isomorphism of complexes of
-`𝒪_{W,z}`-modules
-
-`Tot_z ≅ Tot(P_z ⊗_{𝒪_{W,z}} L_z)`.
-
-The two remaining ingredients are discharged: the stalk of a K-flat complex is K-flat
-(`AlgebraicGeometry.kFlat_modulesStalkFunctor`, the stalk criterion of [Stacks, Tag 06YB]), and
-a K-flat left factor computes a packaged ring-level derived tensor product against an arbitrary
-right factor (`CochainComplex.DerivedTensor.OneSided.nonempty_comparisonLeft_of_kFlat`), which
-is what allows the right factor `𝒪_{W,z}/I^t` — not flat — to be fed to the comparison.
-
-*What is proved outright.* The ring-level statement, which is where the mathematics is: the
-limit of a pointwise zero inverse system is zero, so the completion of `Hⁱ(K)` vanishes, and a
-finite module over a Noetherian local ring is Hausdorff for any proper ideal
-(`IsHausdorff.of_isLocalRing`), so it injects into its completion. Finiteness of `Hⁱ(K)` is the
-Noetherian characterisation of pseudo-coherence. On the sheaf side what is proved outright is
-the passage between the cohomology sheaves of `K` and the homology of `K_z`, which is the
-comparison `CategoryTheory.Functor.mapDerivedCategoryHomologyIso` for the exact stalk functor.
-
-## References
-
-* [Stacks Project, Tag 0EGV](https://stacks.math.columbia.edu/tag/0EGV)
-* [Stacks Project, Tag 066E](https://stacks.math.columbia.edu/tag/066E)
-* [Stacks Project, Tag 01CB](https://stacks.math.columbia.edu/tag/01CB)
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [Stacks Project, Tag 06YB](https://stacks.math.columbia.edu/tag/06YB)
+The derived categories are those of `HasDerivedCategory.standard`, for which
+`DCAG.PseudoCoherence.IsPseudoCoherent` is defined.
 -/
 
 @[expose] public noncomputable section

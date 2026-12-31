@@ -13,45 +13,29 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # The quotient sheaf is unchanged by restricting to the Cohen-Macaulay open
 
-Step 1 of the proof of [Stacks Project, Tag 0489] replaces the object scheme `U` of a flat,
-locally finitely presented equivalence-relation groupoid by the Cohen-Macaulay open `W` of
-[Stacks Project, Tag 0460].  The replacement is harmless because the reach map of the open
-immersion `W ⟶ U` is an fppf covering: it is flat and locally of finite presentation, being an
-open immersion followed by the source map, and it is *surjective*, which is part (3) of
-[Stacks Project, Tag 0460], `AlgebraicGeometry.source_from_target_surjective`.  So
-[Stacks Project, Tag 02VH] makes `W/R₁ ⟶ U/R` an isomorphism.
+Let `G = (U, R, s, t, c)` be a groupoid scheme with flat source and target locally of finite
+presentation, `W ⊆ U` its Cohen-Macaulay open (`AlgebraicGeometry.cohenMacaulayOpen`,
+[Stacks Project, Tag 0460]) and `R₁` the restriction of `R` to `W`.  Then `W/R₁ ⟶ U/R` is an
+isomorphism of quotient sheaves.
 
-Together with
-`AlgebraicGeometry.exists_restriction_locallyQuasiFinite_isIso_quotientMap_cohenMacaulay` this
-gives the conclusion of [Stacks Project, Tag 0489] in the form the rest of the Bootstrap
-argument consumes: a groupoid whose source and target are locally quasi-finite (as well as
-flat, locally of finite presentation and locally of finite type) with the *same* quotient
-sheaf.  Chaining the two isomorphisms of quotient sheaves avoids identifying the restriction
-of a restriction with a restriction along the composite, which the library does not have.
+For a morphism `g : U' ⟶ U` the *reach map* `U' ×_{g, U, t} R ⟶ U` sends an arrow to its source.  If
+it is an fppf covering, the quotient sheaves of `R` and of its restriction to `U'` agree
+([Stacks Project, Tag 02VH]).  For the open immersion of `W` it is flat and locally of finite
+presentation, as an open immersion followed by `s`, and it is surjective by
+`AlgebraicGeometry.source_from_target_surjective`.
 
 ## Main results
 
 * `AlgebraicGeometry.isIso_restrictionQuotientMap_of_flat_reachMap`: if the reach map of
   `g : U' ⟶ U` is flat, locally of finite presentation and surjective and the three schemes
-  involved lie in the site, then `U'/R' ⟶ U/R` is an isomorphism.  This is
-  [Stacks Project, Tag 02VH] with its covering hypothesis discharged.
-* `AlgebraicGeometry.isIso_restrictionQuotientMap_cohenMacaulayOpen`: **Step 1 of the proof of
-  [Stacks Project, Tag 0489]** -- restricting to the Cohen-Macaulay open does not change the
-  quotient sheaf.
+  involved lie in the site, then `U'/R' ⟶ U/R` is an isomorphism.
+* `AlgebraicGeometry.isIso_restrictionQuotientMap_cohenMacaulayOpen`: restricting to the
+  Cohen-Macaulay open does not change the quotient sheaf.
 
 ## Implementation notes
 
-The reach map of an open immersion `W.ι` is identified with
-`(t ⁻¹ᵁ W).ι ≫ s` by `AlgebraicGeometry.reachSourceIsoTargetPreimage`, which is
-`AlgebraicGeometry.IsOpenImmersion.isoOfRangeEq` for the two opens of the arrow scheme: the
-range of `pullback.snd W.ι t` is `t ⁻¹' W` by
-`AlgebraicGeometry.IsOpenImmersion.range_pullbackSnd`.  That is the form in which part (3) of
-[Stacks Project, Tag 0460] states surjectivity.
-
-Flatness and local finite presentation of that reach map need nothing from
-[Stacks Project, Tag 0460]: the first projection of the fibre product along an open immersion
-is an open immersion, and the source map is flat and locally of finite presentation by
-hypothesis.
+`AlgebraicGeometry.reachSourceIsoTargetPreimage` identifies the reach map of the open immersion with
+the restriction of `s` to `t⁻¹(W)`.
 
 ## References
 
@@ -87,12 +71,10 @@ theorem reachSourceIsoTargetPreimage_hom_comp {S : Scheme.{u}} {G : GroupoidSche
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **[Stacks Project, Tag 02VH] with its covering hypothesis discharged.**
-
-If the reach map of `g : U' ⟶ U` is flat, locally of finite presentation and surjective -- so
-an fppf covering -- and `U`, `U'` and the arrow scheme lie in the big fppf site, then the map
-`U'/R' ⟶ U/R` of quotient sheaves induced by any realization of the restriction is an
-isomorphism. -/
+/-- If the reach map of `g : U' ⟶ U` is flat, locally of finite presentation and surjective -- so an
+fppf covering -- and `U`, `U'` and the arrow scheme lie in the big fppf site, then the map `U'/R' ⟶
+U/R` of quotient sheaves induced by any realization of the restriction is an isomorphism ([Stacks
+Project, Tag 02VH]). -/
 theorem isIso_restrictionQuotientMap_of_flat_reachMap
     {G : GroupoidScheme S} {U' : Over S} (g : U' ⟶ G.objects)
     (hU : B.Contains G.objects.left) (hU' : B.Contains U'.left)
@@ -128,9 +110,9 @@ theorem isIso_restrictionQuotientMap_of_flat_reachMap
     (Space.singleton_mem_bigFppfOver_topology_of_flat B S hS a
       (by rwa [hleft]) (by rwa [hleft]) (by rwa [hleft]))
 
-/-- **Step 1 of the proof of [Stacks Project, Tag 0489].**  Restricting a flat, locally
-finitely presented equivalence-relation groupoid to the Cohen-Macaulay open of
-[Stacks Project, Tag 0460] does not change the quotient sheaf. -/
+/-- Restricting a groupoid whose source and target are flat and locally of finite presentation to
+its Cohen-Macaulay open ([Stacks Project, Tag 0460]) does not change the quotient sheaf. This is a
+step of the proof of [Stacks Project, Tag 0489]. -/
 theorem isIso_restrictionQuotientMap_cohenMacaulayOpen
     (G : GroupoidScheme S)
     [Flat G.source.left] [Flat G.target.left]

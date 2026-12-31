@@ -45,9 +45,10 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locus.Ring
 /-!
 # Perfectness spreads out along a morphism of affine objects
 
-A step of [Nee23, Lemma 5.14 with Lemma 5.17], on one affine chart.  Let `g : U' ⟶ U` be a morphism
-of affine objects of the big fppf site, with rings `R = Γ(U)`, `R' = Γ(U')`, and let `E ∈ D_qc(h_U)`
-with derived sections `K = RΓ(E) ∈ D(R)` (so `E ≅ K^~`).
+A pseudo-coherent complex that becomes perfect after a base change is perfect near the image of the
+base change ([Nee23, Lemmas 5.14 and 5.17]).  This file has the statement on one affine chart.  Let
+`g : U' ⟶ U` be a morphism of affine objects of the big fppf site, with rings `R = Γ(U)`,
+`R' = Γ(U')`, and let `E ∈ D_qc(h_U)` with derived sections `K = RΓ(E) ∈ D(R)` (so `E ≅ K^~`).
 
 ## Main definitions
 
@@ -56,21 +57,17 @@ with derived sections `K = RΓ(E) ∈ D(R)` (so `E ≅ K^~`).
 ## Main results
 
 * `isPerfect_sections_extension_of_isPerfect_pull`: if `Lg^*E` is perfect, then `K ⊗^L_R R'` is
-  perfect (`Lg^*(K^~) ≅ (K ⊗^L_R R')^~`, AxiomMath's `representedAffineDerivedBaseChangeIso`,
-  and the sections of a perfect object on an affine are perfect,
-  `isPerfect_representedAffineDerivedSections_obj`).
-* `isPerfect_pull_of_isPerfect_sections_extension`: conversely (`Φ` preserves perfect objects).
+  perfect (`Lg^*(K^~) ≅ (K ⊗^L_R R')^~` by `representedAffineDerivedBaseChangeIso`, and the sections
+  of a perfect object on an affine are perfect, `isPerfect_representedAffineDerivedSections_obj`).
+* `isPerfect_pull_of_isPerfect_sections_extension`: conversely (`K ↦ K^~` preserves perfect
+  objects).
 * `exists_basicOpen_isPerfect`: if `K` is pseudo-coherent and bounded below and `Lg^*E` is
   perfect, then every prime `q` of `R'` has a function `s ∈ R` outside `q ∩ R` such that the
   restriction of `E` to the basic open `D(s) ⊂ U` is perfect
   (`exists_away_isPerfect_of_isPerfect_baseChange`; the ring map `R ⟶ Γ(D(s))` factors
   through `R_s`, `s` being a unit on `D(s)`).
 * `isPseudoCoherent_sections_and_isGE`: for `U` affine Noetherian and `E ∈ D_qc(h_U)`
-  pseudo-coherent and bounded below, `RΓ(E)` is pseudo-coherent and bounded below (Stacks 066E).
-
-## Implementation notes
-
-Boundedness: `K` bounded below is a hypothesis (it is used by Stacks 0BYP).
+  pseudo-coherent and bounded below, `RΓ(E)` is pseudo-coherent and bounded below.
 
 ## References
 

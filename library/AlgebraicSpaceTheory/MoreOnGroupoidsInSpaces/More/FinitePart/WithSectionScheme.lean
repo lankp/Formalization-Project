@@ -14,22 +14,19 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # The finite part containing a section is a scheme, separated and étale over the base
 
-Let `f : X ⟶ Y` be a separated morphism of algebraic spaces over `S` which is flat and locally
-of finite presentation, and let `σ : Y ⟶ X` be a section of `f`.  The finite part `(X/Y)_fin`
-of `f` is then an algebraic space whose projection to `Y` is étale (Stacks 04QH) and separated
-(Stacks 04RI, part (1)), and is a scheme as soon as `Y` is one (Stacks 04RI, part (2)).  Inside
-it sits the open subspace `(X/Y, σ)_fin` of those pairs whose open subspace contains the
-section, by Stacks 04RR.
+Let `f : X ⟶ Y` be a separated morphism of algebraic spaces over `S` which is flat and locally of
+finite presentation, and let `σ : Y ⟶ X` be a section of `f`. The finite part `(X/Y)_fin`, whose
+points over `T` are the pairs `(a, Z)` of a morphism `a : T ⟶ Y` and an open subspace `Z` of
+`T ×_Y X` finite over `T`, is then an algebraic space, étale and separated over `Y`, and a scheme if
+`Y` is one. Inside it sits the open subspace `(X/Y, σ)_fin` of those pairs with `Z` containing the
+section induced by `σ`. Because the inclusion `(X/Y, σ)_fin ⟶ (X/Y)_fin` is an open immersion, and
+in particular étale and a monomorphism, the projection `(X/Y, σ)_fin ⟶ Y` obtained by composing it
+with the projection of `(X/Y)_fin` is again étale and separated, and `(X/Y, σ)_fin` is a scheme
+whenever `Y` is.
 
-This file combines the two.  Because the inclusion `(X/Y, σ)_fin ⟶ (X/Y)_fin` is an open
-immersion, and in particular étale and a monomorphism, the projection
-`(X/Y, σ)_fin ⟶ Y` obtained by composing it with the projection of `(X/Y)_fin` is again étale
-and separated, and `(X/Y, σ)_fin` is a scheme whenever `Y` is.
-
-This is exactly the step by which **Stacks 04RY** improves on **Stacks 04RW**: the object space
-produced there is `U' = (R_s/U, e)_fin`, and the improvement is that under the extra hypotheses
-that `s` is flat and locally of finite presentation and that `U` is a scheme, `U'` is a *scheme*
-and `U' ⟶ U` is *separated* (and still étale).
+For a groupoid `(U, R, s, t, c)` with unit `e` this applies to `U' = (R_s/U, e)_fin`, where `R_s` is
+`R` over `U` through `s`: if `s` is flat and locally of finite presentation and `U` is a scheme,
+then `U'` is a scheme, separated and étale over `U` ([Stacks, Tag 04RY]).
 
 ## Main results
 
@@ -46,13 +43,11 @@ its own, because that is the form in which it appears in the identification carr
 `AlgebraicGeometry.Space.FinitePartUniversalOpen.objectProjection_spec`, which is where these
 results are consumed.
 
-Separatedness of the inclusion is read off the fact that a subfunctor inclusion is a
-monomorphism, which is weaker than part (2) of Stacks 04RR and does not need `f` separated on
-its own account; separatedness of `f` is needed only for the projection of `(X/Y)_fin`.
-
-Representability is taken from part (4) of Stacks 04RR, which is stated as the production of an
-open subscheme of a scheme representing `(X/Y)_fin`; the representing object for `(X/Y)_fin` is
-supplied by part (2) of Stacks 04RI.
+The inclusion is separated because it is a monomorphism; separatedness of `f` is needed only for the
+projection of `(X/Y)_fin`.  Representability comes from
+`AlgebraicGeometry.Space.openSubscheme_finitePartWithSection`, an open subscheme of a scheme
+representing `(X/Y)_fin`, and
+`AlgebraicGeometry.Space.isRepresentable_finiteOpenSubspacePresheaf_of_isRepresentable`.
 
 ## References
 
@@ -74,9 +69,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The projection `(X/Y, σ)_fin ⟶ Y` is separated, for `f` separated, flat and locally of
 finite presentation: the subfunctor inclusion is a monomorphism, hence separated, and the
-projection of `(X/Y)_fin` is separated by Stacks 04RI, part (1).
-
-This is the separatedness assertion of **Stacks 04RY** for `U' = (R_s/U, e)_fin`. -/
+projection of `(X/Y)_fin` is separated by
+`AlgebraicGeometry.Space.isSeparated_baseMap_finiteOpenSubspacePresheaf`. -/
 theorem isSeparated_ι_comp_baseMap_finitePartWithSection
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (σ : Y ⟶ X)
     (hσ : σ.hom ≫ f.hom = 𝟙 Y.obj)
@@ -90,10 +84,7 @@ theorem isSeparated_ι_comp_baseMap_finitePartWithSection
     (isSeparated_baseMap_finiteOpenSubspacePresheaf B S hS f hsep hflat hfp)
 
 /-- For `f` separated, flat and locally of finite presentation and `Y` a scheme, `(X/Y, σ)_fin`
-is a scheme: `(X/Y)_fin` is one by Stacks 04RI, part (2), and `(X/Y, σ)_fin` is an open
-subscheme of it by Stacks 04RR, part (4).
-
-This is the representability assertion of **Stacks 04RY** for `U' = (R_s/U, e)_fin`. -/
+is a scheme: `(X/Y)_fin` is one, and `(X/Y, σ)_fin` is an open subscheme of it. -/
 theorem isRepresentable_finitePartWithSection
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (σ : Y ⟶ X)
     (hσ : σ.hom ≫ f.hom = 𝟙 Y.obj)

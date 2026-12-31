@@ -17,12 +17,12 @@ public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 /-!
 # Relative descent situations with a later fixed stage
 
-Consider the relative descent situation of [Stacks, Tag 0DI6]: `S = lim Sᵢ`, a flat morphism of
-finite presentation `X₀ ⟶ S₀`, and its base changes `Xᵢ` and `X`.  For a stage `i` the morphism
-`Xᵢ ⟶ Sᵢ` gives a relative descent situation with the same inverse system, whose stages
-`Xᵢ ×_{Sᵢ} Sₖ` and limit `Xᵢ ×_{Sᵢ} S` are `Xₖ`, for `k ≥ i`, and `X`.  So descent of morphisms
-between the derived pullbacks of two objects of `D(𝒪_{Xᵢ})` is [Stacks, Tag 0DI7] for this
-situation.
+Consider a relative descent situation (`AlgebraicGeometry.RelativeDescentSituation`, [Stacks, Tag
+0DI6]): `S = lim Sᵢ`, a flat morphism of finite presentation `X₀ ⟶ S₀`, and its base changes `Xᵢ`
+and `X`.  For a stage `i` the morphism `Xᵢ ⟶ Sᵢ` gives a relative descent situation with the same
+inverse system, whose stages `Xᵢ ×_{Sᵢ} Sₖ` and limit `Xᵢ ×_{Sᵢ} S` are `Xₖ`, for `k ≥ i`, and `X`.
+So descent of morphisms between the derived pullbacks of two objects of `D(𝒪_{Xᵢ})` along the stages
+`k ≥ i` is descent from the fixed stage in this situation.
 
 ## Main definitions
 
@@ -136,9 +136,8 @@ def homComparisonAt (k : (D.reindex i).LaterIndex)
 
 /-- **Descent of derived morphisms between objects `K`, `L` of `D(𝒪_{Xᵢ})`**: each morphism
 `Lfᵢ^*K ⟶ Lfᵢ^*L` comes from a stage `k ≥ i`, and two morphisms at a stage `k ≥ i` with the same
-image in the limit agree at a later stage.  That is, the map
-`colim_{k ≥ i} Hom_{D(𝒪_{Xₖ})}(Lf_{ki}^*K, Lf_{ki}^*L) ⟶ Hom_{D(𝒪_X)}(Lfᵢ^*K, Lfᵢ^*L)` is bijective,
-as in [Stacks, Tag 0DI8]. -/
+image in the limit agree at a later stage.  That is, the map `colim_{k ≥ i}
+Hom_{D(𝒪_{Xₖ})}(Lf_{ki}^*K, Lf_{ki}^*L) ⟶ Hom_{D(𝒪_X)}(Lfᵢ^*K, Lfᵢ^*L)` is bijective. -/
 def HomDescentAt : Prop :=
   (∀ ψ : (derivedPullback (D.projection i).toLRSHom.toShHom).obj K ⟶
         (derivedPullback (D.projection i).toLRSHom.toShHom).obj L,
@@ -393,8 +392,8 @@ theorem homComparison_reindexStageHom (k : (D.reindex i).LaterIndex)
   schemeFactorHom_comp_comp_eq _ _ _ _ _ _ _ _ _ _ _ _
     (D.projection_comp_reindexStageIso i k) K L φ
 
-/-- **Descent of derived morphisms between objects of `D(𝒪_{Xᵢ})` along the stages `k ≥ i` is the
-conclusion of [Stacks, Tag 0DI7] for the situation with fixed stage `i`.** -/
+/-- **Descent of derived morphisms between objects of `D(𝒪_{Xᵢ})` along the stages `k ≥ i` is
+descent of derived morphisms (`HomDescent`) in the situation with fixed stage `i`.** -/
 theorem homDescentAt_iff_reindex :
     D.HomDescentAt i K L ↔ (D.reindex i).HomDescent K L :=
   (descent_iff_of_bijective (fun k l : (D.reindex i).LaterIndex ↦ k.1 ≤ l.1)

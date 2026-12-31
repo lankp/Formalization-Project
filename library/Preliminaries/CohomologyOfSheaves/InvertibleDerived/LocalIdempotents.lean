@@ -16,7 +16,9 @@ import Preliminaries.CohomologyOfSheaves.InvertibleDerived.FactorUnit
 
 Let $K$ and $K'$ be complexes of $\mathcal O_X$-modules on a ringed space such that near every point
 the cohomology of $K$ and $K'$ is split by finitely many orthogonal idempotents of $\mathcal O_X$
-with sum $1$.  The idempotents glue to global ones, and $K$ satisfies condition (2) of Stacks 0FPG.
+with sum $1$.  The idempotents glue to global ones, $\mathcal O_X = \prod_n \mathcal O_n$ is a
+locally finite product, and $K$ is a direct sum of invertible $\mathcal O_n$-modules $H^n[-n]$ in
+the derived category (`DCAG.Cohomology.InvertibleDerived.HasInvertibleModuleDecomposition`).
 
 ## Main definitions
 
@@ -26,7 +28,7 @@ with sum $1$.  The idempotents glue to global ones, and $K$ satisfies condition 
 ## Main results
 
 * `DCAG.Cohomology.InvertibleDerived.hasInvertibleModuleDecomposition_of_localSplitting`: $K$
-  satisfies condition (2).
+  has this decomposition.
 
 ## References
 
@@ -195,8 +197,9 @@ theorem actsAsOne_glueIdempotents_neg (n : ℤ) :
     (A x).smul' n (-n) inf_le_right _ |>.trans (ite_eq_left rfl)
 
 include hxV A in
-/-- If $K$ and $K'$ have a local splitting near every point, then $K$ satisfies condition (2) of
-Stacks 0FPG. -/
+/-- If $K$ and $K'$ have a local splitting near every point, then $K$ is a direct sum of shifted
+invertible modules over the factors of a locally finite decomposition of $\mathcal O_X$
+([Stacks, Tag 0FPG], condition (2)). -/
 theorem hasInvertibleModuleDecomposition_of_localSplitting
     [HasDerivedCategory.{d} (Mod X.sheaf)] :
     HasInvertibleModuleDecomposition X (DerivedCategory.Q.obj K) := by

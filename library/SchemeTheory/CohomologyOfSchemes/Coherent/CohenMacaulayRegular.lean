@@ -22,45 +22,20 @@ public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DepthCoheigh
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.Depth
 
 /-!
-# Cohen–Macaulay coherent modules on a regular scheme
+# The stalks of a quasi-coherent module with full support
 
-On a regular scheme a coherent module is Cohen–Macaulay with support the whole space exactly
-when it is finite locally free of positive rank at every point.  This is
-[Stacks, Tag 0B3K].
-
-Both directions are stalkwise, and over a regular local ring `R` they are the two halves of the
-relation between maximal Cohen–Macaulayness and freeness.  If every Serre condition holds at a
-point and the support of the stalk is the whole of `Spec R`, then the support dimension of the
-stalk is `dim R`, so its depth is `dim R` as well and the stalk is maximal Cohen–Macaulay, hence
-free ([Stacks, Tag 00NT]).  Conversely a finite free module has the depth of the ring, which for
-a regular local ring is `dim R` ([Stacks, Tag 00NQ]), and that dominates the support dimension,
-so every Serre condition holds.
+Let `F` be a quasi-coherent module on a scheme `X` whose support is `X`. Then the support of each
+stalk `F_x` is the whole of `Spec 𝒪_{X,x}`: a prime `q` of `𝒪_{X,x}` is the image of a point `y ⤳ x`
+under `Spec 𝒪_{X,x} ⟶ X`, the localization of `F_x` at `q` is the stalk `F_y`, and `F_y ≠ 0`.
 
 ## Main results
 
-* `AlgebraicGeometry.support_stalk_eq_univ_of_supp_eq_univ`: a module with full support has
-  stalks whose support is the whole spectrum of the local ring.
-
-## Implementation notes
-
-The support of the sheaf is `SheafOfModules.supp`, the set of points with nonzero stalk; full
-support is therefore the statement that every stalk is nonzero.  Passing from that to
-`Module.support R_x F_x = Set.univ` is the one genuinely geometric step: a prime `q` of `𝒪_{X,x}`
-is the image of a point `y ⤳ x` under `Spec 𝒪_{X,x} ⟶ X`, the localization of `F_x` at `q` is
-the stalk `F_y`, and `F_y ≠ 0`.
-
-Serre's condition is `AlgebraicGeometry.SheafHasPropertySk`, which is stated in the stalk module
-structure of [Stacks, Tag 01CB]; the pointwise work happens in the structure instance search
-finds, and the two transports are
-`DCAG.AlgebraicGeometry.ReflexiveModules.sheafHasPropertySk_of_forall` and
-`min_supportDim_le_depth_of_sheafHasPropertySk`.
+* `AlgebraicGeometry.support_stalk_eq_univ_of_supp_eq_univ`: a module with full support has stalks
+  whose support is the whole spectrum of the local ring.
 
 ## References
 
 * [Stacks Project, Tag 0B3K](https://stacks.math.columbia.edu/tag/0B3K)
-* [Stacks Project, Tag 0343](https://stacks.math.columbia.edu/tag/0343)
-* [Stacks Project, Tag 00NQ](https://stacks.math.columbia.edu/tag/00NQ)
-* [Stacks Project, Tag 00NT](https://stacks.math.columbia.edu/tag/00NT)
 * [Stacks Project, Tag 01J7](https://stacks.math.columbia.edu/tag/01J7)
 -/
 

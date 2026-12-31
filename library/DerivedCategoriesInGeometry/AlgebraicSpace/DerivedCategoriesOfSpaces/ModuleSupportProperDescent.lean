@@ -21,36 +21,38 @@ public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDu
 /-!
 # Descending properness of the support of a module along a limit of bases
 
-Stacks 08K2: in the situation of Stacks 084W, for `F₀` a quasi-coherent `𝒪_{X₀}`-module of finite
-type and `f₀` locally of finite type, if the scheme-theoretic support of the pullback `F` of `F₀` to
-the limit `X` is proper over `Y`, then the scheme-theoretic support of the pullback `F_i` to `X_i`
-is proper over `Y_i` for some `i`.
+Let `f₀ : X₀ ⟶ Y₀` be a morphism locally of finite type of algebraic spaces over a stage `B₀` of an
+inverse system `(B_i)`, indexed by a directed set, with affine transition morphisms and limit `B`,
+and let the site contain the limits of the affine charts of the system; let `X_i ⟶ Y_i` and `X ⟶ Y`
+be its base changes to `B_i` and to `B` ([Stacks, Tag 084W]).  Let `F₀` be a quasi-coherent
+`𝒪_{X₀}`-module of finite type, with pullbacks `F_i` and `F`.  If the support of `F` is proper over
+`Y`, then the support of `F_i` is proper over `Y_i` for some `i` ([Stacks, Tag 08K2]).
 
-The source speaks of the scheme-theoretic supports `Z ⊂ X` and `Z_i ⊂ X_i` of `F` and `F_i` (Stacks
-07U1). Their sets of points are the supports of `F` and `F_i` (Stacks 07U0, part (4)), so by Stacks
-0CZI properness over the target of each is properness of the support in the sense of Stacks 0CZD,
-the form used here.
+A closed subset of `|X|` is proper over `Y` if the closed subspaces with this set of points are
+([Stacks, Tag 0CZD]).  The source speaks of the scheme-theoretic supports of `F` and `F_i`; their
+sets of points are the supports ([Stacks, Tag 07U0]), so the two forms agree ([Stacks, Tag 0CZI]).
 
 ## Main results
 
 * `exists_isProperOver_supportOfSheaf_moduleAt_of_siteContainsBaseChangeLimits`, in the namespace
-  `AlgebraicGeometry.Space.MorphismDescentSituation`: **Stacks 08K2**, for the supports in the sense
-  of Stacks 0CZD.
+  `AlgebraicGeometry.Space.MorphismDescentSituation`: the statement above.
 * `AlgebraicGeometry.Space.isProperOver_of_isProper_comp` and
-  `AlgebraicGeometry.Space.isProper_comp_of_isProperOver`: Stacks 0CZC in the form where the
-  closed subspace carrying the closed set is presented by a closed immersion into `X` rather
-  than by a subfunctor.
+  `AlgebraicGeometry.Space.isProper_comp_of_isProperOver`: a closed subset is proper over the target
+  if and only if a closed subspace carrying it is, for a closed subspace presented by a closed
+  immersion into `X` rather than by a subfunctor ([Stacks, Tag 0CZC]).
 * `AlgebraicGeometry.Space.MorphismDescentSituation.range_pointsMap_supportAtHom` and
   `AlgebraicGeometry.Space.MorphismDescentSituation.range_pointsMap_supportLimitHom`: the point sets
   of the two comparison morphisms are the supports of `F_i` and of `F`.
-* `AlgebraicGeometry.Space.MorphismDescentSituation.isProper_restrictSupport_mapLimit`: the
-  hypothesis of Stacks 08K1, from the hypothesis of Stacks 08K2.
-* `AlgebraicGeometry.Space.MorphismDescentSituation.isProperOver_supportOfSheaf_moduleAt`: the
-  conclusion of Stacks 08K2 at a stage, from the conclusion of Stacks 08K1 at that stage.
+* `AlgebraicGeometry.Space.MorphismDescentSituation.isProper_restrictSupport_mapLimit`: let `W` be
+  the support of `F₀`, as a closed subspace of `X₀`.  If the support of `F` is proper over `Y`, then
+  `W ×_{B₀} B ⟶ Y` is proper.
+* `AlgebraicGeometry.Space.MorphismDescentSituation.isProperOver_supportOfSheaf_moduleAt`: if `W
+  ×_{B₀} B_i ⟶ Y_i` is proper, then the support of `F_i` is proper over `Y_i`.
 
-Stacks 08K2 is the last two composed with Stacks 08K1 for the restricted situation
-`AlgebraicGeometry.Space.MorphismDescentSituation.restrictSupport`, whose morphism over the
-distinguished stage stays locally of finite type by
+Between the last two steps stands the descent of properness of a morphism from the limit to a stage
+([Stacks, Tag 08K1]), applied to `W ⟶ Y₀`
+(`AlgebraicGeometry.Space.MorphismDescentSituation.restrictSupport`), which is locally of finite
+type by
 `AlgebraicGeometry.Space.MorphismDescentSituation.isLocallyOfFiniteType_restrictSupport_map₀`.
 
 ## Implementation notes
@@ -196,7 +198,8 @@ theorem range_pointsMap_supportSubspace₀_ι
       supportOfSheaf B S hS D.source₀ ((SheafOfModules.toSheaf _).obj F₀) :=
   range_pointsMap_ι_reducedClosedSubspace B S hS D.source₀ D.source₀_isAlgebraicSpace _ _
 
-/-- **The situation of Stacks 084W with `X₀` replaced by the support of `F₀`.** -/
+/-- **The situation with `X₀` replaced by the support of `F₀`**, for the descent of a morphism `f₀ :
+X₀ ⟶ Y₀` along a limit of bases ([Stacks, Tag 084W]). -/
 def restrictSupport (hft : SheafOfModules.IsFiniteTypeOnSite F₀) :
     MorphismDescentSituation B S hS I :=
   D.restrictSource (D.supportSubspace₀ F₀ hft) (D.supportSubspace₀_isAlgebraicSpace F₀ hft)
@@ -268,9 +271,8 @@ theorem range_pointsMap_supportLimitHom (hqc : F₀.IsQuasicoherentOnSite)
       (D.supportSubspace₀_isAlgebraicSpace F₀ hft)
       (D.isClosedImmersion_supportSubspace₀_ι F₀ hft))
 
-/-- **The hypothesis of Stacks 08K1 for the replaced situation, from the hypothesis of Stacks
-08K2.** If the support of `F` is proper over `Y`, then the restricted limit morphism
-`W ×_{B₀} B ⟶ Y` is proper. -/
+/-- **Properness at the limit.** If the support of `F` is proper over `Y`, then the morphism `W
+×_{B₀} B ⟶ Y` of the restricted situation is proper, for `W` the support of `F₀`. -/
 theorem isProper_restrictSupport_mapLimit (hqc : F₀.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite F₀)
     (hlft : IsLocallyOfFiniteType B S hS D.mapLimit)
@@ -287,9 +289,8 @@ theorem isProper_restrictSupport_mapLimit (hqc : F₀.IsQuasicoherentOnSite)
     (D.isClosedImmersion_supportLimitHom F₀ hft)
     (D.range_pointsMap_supportLimitHom F₀ hqc hft) hproper
 
-/-- **The conclusion of Stacks 08K2 at a stage, from the conclusion of Stacks 08K1 there.** If
-the restricted morphism `W ×_{B₀} B_i ⟶ Y_i` is proper, then the support of `F_i` is proper over
-`Y_i`. -/
+/-- **Properness at a stage.** If the morphism `W ×_{B₀} B_i ⟶ Y_i` of the restricted situation is
+proper, for `W` the support of `F₀`, then the support of `F_i` is proper over `Y_i`. -/
 theorem isProperOver_supportOfSheaf_moduleAt (hqc : F₀.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite F₀) (i : I) (hi : D.initial ≤ i)
     (hlfti : IsLocallyOfFiniteType B S hS (D.mapAt i hi))
@@ -331,9 +332,12 @@ theorem isLocallyOfFiniteType_restrictSupport_map₀
     (D.supportSubspace₀_isAlgebraicSpace F₀ hft)
     (D.isClosedImmersion_supportSubspace₀_ι F₀ hft) hf₀
 
-/-- **Stacks 08K2 for the support, under the chapter's convention.** In the situation of Stacks
-084W, if `f₀` is locally of finite type, `F₀` is quasi-coherent of finite type and the support of
-`F` is proper over `Y`, then the support of `F_i` is proper over `Y_i` for some stage `i`. -/
+/-- **Properness of the support descends to a stage of a limit** ([Stacks, Tag 08K2]). Let `f₀ : X₀
+⟶ Y₀` be a morphism locally of finite type over a stage of an inverse system of algebraic spaces,
+indexed by a directed set, with affine transition morphisms, and `F₀` a quasi-coherent module of
+finite type on `X₀`.  If the support of the pullback `F` to the limit `X` is proper over `Y`, then
+the support of the pullback `F_i` is proper over `Y_i` for some stage `i`.  The site is assumed to
+contain the limits of the affine charts of the system (`SiteContainsBaseChangeLimits`). -/
 theorem exists_isProperOver_supportOfSheaf_moduleAt_of_siteContainsBaseChangeLimits
     (hconv : SiteContainsBaseChangeLimits B S hS D.base)
     (hqc : F₀.IsQuasicoherentOnSite)

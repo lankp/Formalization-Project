@@ -217,8 +217,11 @@ section Locus
 
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
-/-- The `f`-step of Stacks 051Y: if the locus `U(R_f → S_f, M_f)` is dense in `Spec(R_f)`, then
-`D(f)` lies in the closure of `U(R → S, M)`, by Stacks 051X. -/
+/-- Let `U(R → S, M)` be the union of the opens `D(g)` over the `g ∈ R` for which `S_g` is of finite
+presentation over `R_g` and `S_g` and `M_g` are free as `Algebra.IsFinitePresentationFreeAway` says.
+If the locus `U(R_f → S_f, M_f)` is dense in `Spec(R_f)`, then `D(f)` lies in the closure of
+`U(R → S, M)`, since the formation of the locus commutes with localization at `f`
+(`Algebra.image_comap_iUnion_basicOpen_isFinitePresentationFreeAway`). -/
 private theorem basicOpen_subset_closure_of_dense_localization {M : Type*} [AddCommGroup M]
     [Module S M] (f : R)
     (H : Dense (⋃ g ∈ {g : Localization.Away f | Algebra.IsFinitePresentationFreeAway
@@ -241,7 +244,7 @@ private theorem basicOpen_subset_closure_of_dense_localization {M : Type*} [AddC
             (R := R) (S := S) (M := M) f (Localization.Away f) Sf (Sf ⊗[S] M)
             (TensorProduct.mk S Sf M 1)).subset.trans Set.inter_subset_right
 
-/-- The `f`-step of Stacks 051Y for the module `S` itself. -/
+/-- `basicOpen_subset_closure_of_dense_localization` for the module `S` itself. -/
 private theorem basicOpen_subset_closure_of_dense_localization_self (f : R)
     (H : Dense (⋃ g ∈ {g : Localization.Away f | Algebra.IsFinitePresentationFreeAway
         (Localization.Away f) (Localization (Algebra.algebraMapSubmonoid S (.powers f)))
@@ -458,9 +461,9 @@ private theorem sum_pow_mul_ne {N : ℕ} (hN : 1 < N) {v w : Fin (n + 1) →₀ 
   simpa only [Nat.ofDigits_eq_sum_mapIdx, List.mapIdx_eq_ofFn, List.get_ofFn, List.length_ofFn,
     Fin.val_cast, mul_comm, List.sum_ofFn] using! h
 
-/-- Nagata's trick over a ring (the degree computation of Stacks 051N). If every coefficient of the
-nonzero polynomial `g` is a unit, then after Nagata's substitution with `N = 2 + deg g`, the
-polynomial `g` viewed as a polynomial in `x_0` has a unit leading coefficient. -/
+/-- Nagata's trick over a ring ([Stacks, Tag 051N]). If every coefficient of the nonzero polynomial
+`g` is a unit, then after Nagata's substitution with `N = 2 + deg g`, the polynomial `g` viewed as a
+polynomial in `x_0` has a unit leading coefficient. -/
 private theorem isUnit_leadingCoeff_finSuccEquiv_nagataEquiv [Nontrivial R]
     (g : MvPolynomial (Fin (n + 1)) R) (hg : g ≠ 0) (hu : ∀ v ∈ g.support, IsUnit (g.coeff v)) :
     IsUnit (finSuccEquiv R n (nagataEquiv (2 + g.totalDegree) g)).leadingCoeff := by
@@ -546,8 +549,8 @@ section Modules
 
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
-/-- The locus `U(R → S, M)` of Stacks 051V: the union of the standard opens `D(f)` over the `f`
-satisfying the condition 051U. -/
+/-- The locus `U(R → S, M)`: the union of the standard opens `D(f)` over the `f` that satisfy
+`Algebra.IsFinitePresentationFreeAway`. -/
 private abbrev goodLocus (R S M : Type*) [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module S M] : Set (PrimeSpectrum R) :=
   ⋃ f ∈ {f : R | Algebra.IsFinitePresentationFreeAway R S M f},
@@ -615,9 +618,11 @@ private theorem span_range_mkQ_succ_eq_top {M : Type*} [AddCommGroup M] [Module 
     exact Submodule.zero_mem _
   | succ j => exact Submodule.subset_span ⟨j, rfl⟩
 
-/-- Reduction to cyclic modules (the filtration step of Stacks 051Z). If `U(R → S, S)` and every
-`U(R → S/J, S/J)` are dense, then `U(R → S, M)` is dense for every finite `S`-module `M`: filter `M`
-by cyclic submodules (Stacks 00KZ) and use Stacks 051W. -/
+/-- Reduction to cyclic modules ([Stacks, Tag 051Z]). If `U(R → S, S)` and every `U(R → S/J, S/J)`
+are dense, then `U(R → S, M)` is dense for every finite `S`-module `M`: filter `M` with cyclic
+quotients (`Module.Finite.exists_relSeries_isQuotientEquivQuotientCyclic`); the locus of the middle
+term of a short exact sequence contains the intersection of the loci of the ends
+(`Algebra.iUnion_basicOpen_isFinitePresentationFreeAway_inter_subset_of_shortExact`). -/
 private theorem dense_goodLocus_of_quotients (hS : Dense (goodLocus R S S))
     (hq : ∀ J : Ideal S, Dense (goodLocus R (S ⧸ J) (S ⧸ J)))
     (M : Type*) [AddCommGroup M] [Module S M] [Module.Finite S M] :
@@ -646,9 +651,8 @@ section Induction
 
 open MvPolynomial
 
-/-- The statement of Stacks 051Z for the module `S` itself and an algebra presented by `n`
-generators, over reduced rings in fixed universes. This is the statement proved by induction on
-`n`. -/
+/-- The locus `U(R → S, S)` is dense for every reduced ring `R` and every `R`-algebra `S` with `n`
+generators, in fixed universes. This is the statement proved by induction on `n`. -/
 private def PresentedStatement.{u₁, u₂} (n : ℕ) : Prop :=
   ∀ (R : Type u₁) (S : Type u₂) [CommRing R] [IsReduced R] [CommRing S] [Algebra R S]
     (π : MvPolynomial (Fin n) R →ₐ[R] S), Function.Surjective π → Dense (goodLocus R S S)
@@ -778,8 +782,9 @@ end Induction
 namespace Algebra
 
 /-- Let `R` be a reduced ring, `S` a finite type `R`-algebra and `M` a finite `S`-module. Then the
-locus `U(R → S, M)` of Stacks 051V, the union of the standard opens `D(f)` over the `f` satisfying
-the condition 051U, is dense in `Spec R`. See also [EGA, IV 11.4.6]. -/
+union of the standard opens `D(f)` over the `f` that satisfy `Algebra.IsFinitePresentationFreeAway`,
+generic freeness of `S` and `M` on `D(f)`, is dense in `Spec R` ([Stacks, Tag 051Z],
+[EGA, IV 11.4.6]). -/
 theorem dense_iUnion_basicOpen_isFinitePresentationFreeAway {R S M : Type*} [CommRing R]
     [IsReduced R] [CommRing S] [Algebra R S] [Algebra.FiniteType R S] [AddCommGroup M]
     [Module S M] [Module.Finite S M] :

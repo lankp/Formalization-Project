@@ -75,7 +75,8 @@ variable {U : BigFppfOver B S hS} [IsAffine ((toScheme B S hS).obj U)]
 /-- Let `(R, 𝔪, k)` be a Noetherian local ring with closed point `x` and `g : Y ⟶ Spec R` a proper
 morphism of algebraic spaces.  If the functor `Φ` over `x` is essentially surjective, then the fibre
 of `g` over `x` has index `1`: the residue field is the direct image of an object supported on the
-fibre, and Lemma A.10 applies.  The fibre is taken over any monomorphism that represents `x`. -/
+fibre, and this makes the index `1` (`hasFibreIndexOne_of_iso_residueField`).  The fibre is taken
+over any monomorphism that represents `x`. -/
 theorem eulerIndex_pullback_eq_one_of_essSurj_quotientPush
     (hU : IsNoetherianSpace (Affine.space U)) (hg : IsProperHom g) (hx : IsClosedPt x)
     (h : (quotientPush g hU hg hx).EssSurj)

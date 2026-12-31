@@ -175,7 +175,7 @@ private theorem isSMulRegular_iff_forall_notMem_associatedPrimes {R : Type*} [Co
   simp
 
 /-- A minimal point of the support of a finite module over a Noetherian ring is an associated
-prime, by Stacks 02CE. -/
+prime ([Stacks, Tag 02CE]). -/
 private theorem mem_associatedPrimes_of_minimal_support {R : Type*} [CommRing R]
     [IsNoetherianRing R] {N : Type*} [AddCommGroup N] [Module R N] [Module.Finite R N]
     {p : PrimeSpectrum R} (hp : Minimal (· ∈ Module.support R N) p) :
@@ -242,8 +242,9 @@ private theorem exists_isSMulRegular_minimal_support_quotSMulTop {R : Type*} [Co
   have hxm : x ∈ maximalIdeal R := le_maximalIdeal q.isPrime.ne_top hxq
   have hreg : IsSMulRegular N x := isSMulRegular_iff_forall_notMem_associatedPrimes.mpr hxass
   refine ⟨x, hxm, hreg, ?_⟩
-  -- `𝔭 ∈ Ass(N)` by Stacks 02CE, so `𝔮` is a minimal prime over `𝔭 + (x)` and hence, for some
-  -- `k ≥ 1`, an associated prime of the Cohen–Macaulay module `N/xᵏN`; apply Stacks 0BUS to it.
+  -- `𝔭 ∈ Ass(N)` as a minimal point of the support, so `𝔮` is a minimal prime over `𝔭 + (x)` and
+  -- hence, for some `k ≥ 1`, an associated prime of the Cohen–Macaulay module `N/xᵏN`.  Associated
+  -- primes of a Cohen–Macaulay module are minimal in its support.
   have hpass : p.asIdeal ∈ associatedPrimes R N := mem_associatedPrimes_of_minimal_support hp
   obtain ⟨k, hk, hqass⟩ := exists_mem_associatedPrimes_quotSMulTop_pow_of_mem_minimalPrimes x
     hpass (mem_minimalPrimes_sup_span_singleton_of_covBy hpq hxq (hxass _ hpass))

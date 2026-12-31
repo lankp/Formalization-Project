@@ -17,24 +17,17 @@ public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHom
 public import Preliminaries.MoreOnAlgebra.KFlat.AcyclicKFlat
 
 /-!
-# The internal Hom complex out of a strictly perfect complex is K-flat
+# The internal Hom into a zero module and into a zero complex
 
-Let `E` and `F` be complexes of modules on a ringed space, with `E` strictly perfect and `F` K-flat.
-Then `SheafHom(E, F)` is K-flat. For an acyclic complex `G`, the morphism
-`Tot(G ⊗ SheafHom(E, F)) ⟶ SheafHom(E, Tot(G ⊗ F))` is a quasi-isomorphism to an acyclic complex.
+On a ringed site, the internal Hom sheaf into a zero module is zero, and so is the internal Hom
+complex into a zero complex. `AlgebraicGeometry.RingedSite.isKFlat_sheafHomComplex_of_isKFlat`,
+which says that `SheafHom(E, F)` is K-flat for `E` strictly perfect and `F` K-flat, is in
+`Preliminaries.CohomologyOfSheaves.InternalHom.StrictlyPerfectHomKFlatSite`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.isKFlat_sheafHomComplex_of_isKFlat`: the statement above.
-
-## References
-
-* [Stacks Project, Tag 0GM5](https://stacks.math.columbia.edu/tag/0GM5)
-* [Stacks Project, Tag 08DM](https://stacks.math.columbia.edu/tag/08DM)
-* [Stacks Project, Tag 0BYR](https://stacks.math.columbia.edu/tag/0BYR)
-* [Stacks Project, Tag 0BYT](https://stacks.math.columbia.edu/tag/0BYT)
-* [Stacks Project, Tag 08C9](https://stacks.math.columbia.edu/tag/08C9)
-* [Stacks Project, Tag 06Y9](https://stacks.math.columbia.edu/tag/06Y9)
+* `DCAG.SheafOfModules.internalHomSheaf_isZero_of_isZero_target`: the statement for modules.
+* `DCAG.SheafOfModules.sheafHomComplex_isZero_of_isZero_target`: the statement for complexes.
 -/
 
 @[expose] public noncomputable section

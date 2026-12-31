@@ -127,8 +127,10 @@ theorem exists_linearEquiv_homology_derivedHom_single (q : ℤ) :
 
 /-- Let $R$ be a Noetherian ring and $M$, $N$ finite $R$-modules.  For every $q$, the module
 $\operatorname{Ext}^q_R(M, N) = H^q(R\operatorname{Hom}_R(M, N))$ is finite
-(`DCAG.DerivedHom.finite_homology_derivedHom`, whose hypotheses on $M$ and $N$ are
-[Stacks, Tag 066E]). -/
+(`DCAG.DerivedHom.finite_homology_derivedHom`): a finite module over a Noetherian ring is
+pseudo-coherent as a complex, by
+`DCAG.PseudoCoherence.pseudoCoherent_iff_boundedAbove_finite_homology`.
+-/
 theorem finite_homology_derivedHom_single [Module.Finite R N] (q : ℤ) :
     Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) q).obj
       ((derivedHomAdjunction (R := R)).hom.obj

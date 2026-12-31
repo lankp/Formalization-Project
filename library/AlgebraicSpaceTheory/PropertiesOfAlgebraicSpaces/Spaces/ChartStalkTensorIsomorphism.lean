@@ -10,7 +10,10 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestr
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartStalkTensorFibreBijective
 
 /-!
-# The comparison map of stalks of Tag 05VP is an isomorphism
+# The stalk at a geometric point is a base change of the stalk on a chart
+
+Let $x̄$ be a geometric point of an algebraic space $X$ over a point $u$ of an étale chart $U$, and
+let $F_u$ be the stalk at $u$ of the restriction of $F$ to $U$.
 
 ## Main results
 

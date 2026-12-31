@@ -11,7 +11,7 @@ public import TopicsForDerivedCategoriesInGeometry.Duality.RhoProper
 public import TopicsForDerivedCategoriesInGeometry.Reflexivity.Basic
 
 /-!
-# GL26 Lemma 2.21, case (3): `ρ(f,g)` is invertible when `g ∘ f` is proper
+# The map `ρ(f,g)` is invertible when `g ∘ f` is proper
 
 Guisado Villalgordo–Lank (GL26), **Lemma 2.21** (`lem:neeman186`; [Nee23, Theorem 1.8.6]),
 **case (3)**: for composable `f : Z ⟶ Y`, `g : Y ⟶ X` with `g ∘ f` proper, `ρ(f,g)` is an
@@ -23,8 +23,8 @@ isomorphism on all of `D_qc(X)`.
   `h`.
 * `isZero_pull_pull_upperTimes_of_range_subset`: The same for `Lk^*Lw^*p^×`, when `w ∘ k` is an open
   immersion with closed image.
-* `isIso_pull_upperTimesBaseChange_app_of_isZero`: The reduction of Stacks 0A9N, after a
-  restriction.
+* `isIso_pull_upperTimesBaseChange_app_of_isZero`: The base change map of `g^×` along an open
+  immersion becomes invertible after a restriction that kills `g^×C` for the `C` vanishing on `Y`.
 * `isIso_rho_app_of_isProper_comp`: Lemma 2.21, case (3) (`lem:neeman186`; [Nee23, Theorem 1.8.6]).
 
 ## Implementation notes
@@ -121,7 +121,8 @@ section Reduction
 
 variable {W X Y Z V : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z}
 
-/-- **The reduction of Stacks 0A9N, after a restriction**: in a cartesian square `W = X ×_Z Y`
+/-- **The base change map of `g^×` along an open immersion, after a restriction**: in a cartesian
+square `W = X ×_Z Y`
 with `v` a quasi-compact open immersion, and `k : V ⟶ W` a quasi-compact open immersion,
 `Lk^*` of the base change map `Lu^*g^×E ⟶ f^×Lv^*E` is invertible as soon as `Lk^*Lu^*g^×C = 0`
 for every `C` vanishing on `Y` that is bounded below when `E` is

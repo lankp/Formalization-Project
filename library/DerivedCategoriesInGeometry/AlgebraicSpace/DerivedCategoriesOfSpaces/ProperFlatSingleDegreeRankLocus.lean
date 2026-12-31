@@ -24,12 +24,17 @@ public import SchemeTheory.MorphismsOfSchemes.RelativeSpecOpenRestriction.Genera
 /-!
 # Flat morphisms are Tor independent of every morphism
 
-A flat morphism `f : X ⟶ Y` of algebraic spaces is Tor independent of every `g : Y' ⟶ Y` in the
-sense of Stacks 08IP.
+A flat morphism `f : X ⟶ Y` of algebraic spaces is Tor independent of every `g : Y' ⟶ Y`: the étale
+local rings of `X` and `Y'` at compatible geometric points have no higher Tor over that of `Y`
+([Stacks, Tag 08IP]).
 
 ## Main results
 
 * `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`
+
+## References
+
+* [Stacks Project, Tag 08IP](https://stacks.math.columbia.edu/tag/08IP)
 -/
 
 @[expose] public noncomputable section

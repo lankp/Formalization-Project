@@ -36,10 +36,10 @@ Let `X` and `Y` be schemes over `S`, with projections `pr₁` and `pr₂` of `X 
 
 ## Implementation notes
 
-The derived categories are those of `HasDerivedCategory.standard`, for which the derived pullback
-is known to be exact. Exactness refers to the commutation with the shift that each of the three
-functors has: [Stacks, Tag 06YJ] for the pullback, that of a right derived functor for the direct
-image, and [Stacks, Tag 06YU] for the tensor product.
+The derived categories are those of `HasDerivedCategory.standard`, for which the derived pullback is
+known to be exact. Exactness refers to the commutation with the shift that each of the three
+functors has: the derived pullback and the derived tensor product by K-flat resolutions
+([Stacks, Tag 06YJ], [Stacks, Tag 06YU]), the direct image as a right derived functor.
 
 ## References
 
@@ -81,12 +81,12 @@ local instance isTriangulated_derivedPushforward : (derivedPushforward h).IsTria
 
 variable (Z : RingedSpace.{u, u}) (K : DerivedModules Z.sheaf)
 
-/-- `- ⊗^𝐋 K` commutes with the shift, by [Stacks, Tag 06YU]. -/
+/-- `- ⊗^𝐋 K` commutes with the shift ([Stacks, Tag 06YU]). -/
 local instance commShift_tensorRight :
     ((derivedTensorProductFunctor Z.sheaf).flip.obj K).CommShift ℤ :=
   (canonicalDerivedTensorProduct Z.sheaf).commShiftLeft K
 
-/-- `- ⊗^𝐋 K` is exact, by [Stacks, Tag 06YU]. -/
+/-- `- ⊗^𝐋 K` is exact ([Stacks, Tag 06YU]). -/
 local instance isTriangulated_tensorRight :
     ((derivedTensorProductFunctor Z.sheaf).flip.obj K).IsTriangulated :=
   (canonicalDerivedTensorProduct Z.sheaf).exact_left K
@@ -118,12 +118,12 @@ abbrev fourierMukaiTensor (K : DerivedCategory (Limits.pullback f g).Modules) :
 
 /-! ### The three functors commute with the shift and are exact -/
 
-/-- `L pr_1^*` commutes with the shift, by [Stacks, Tag 06YJ]. -/
+/-- `L pr_1^*` commutes with the shift ([Stacks, Tag 06YJ]). -/
 local instance commShift_fourierMukaiPullback : (fourierMukaiPullback f g).CommShift ℤ :=
   DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift
     (f := (Limits.pullback.fst f g).toLRSHom.toShHom)
 
-/-- `L pr_1^*` is exact, by [Stacks, Tag 06YJ]. -/
+/-- `L pr_1^*` is exact ([Stacks, Tag 06YJ]). -/
 local instance isTriangulated_fourierMukaiPullback : (fourierMukaiPullback f g).IsTriangulated :=
   DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_isTriangulated
     (f := (Limits.pullback.fst f g).toLRSHom.toShHom)
@@ -137,13 +137,13 @@ local instance isTriangulated_fourierMukaiPushforward :
     (fourierMukaiPushforward f g).IsTriangulated :=
   isTriangulated_derivedPushforward (Limits.pullback.snd f g).toLRSHom.toShHom
 
-/-- `- ⊗^𝐋 K` commutes with the shift, by [Stacks, Tag 06YU]. -/
+/-- `- ⊗^𝐋 K` commutes with the shift ([Stacks, Tag 06YU]). -/
 local instance commShift_fourierMukaiTensor
     (K : DerivedCategory (Limits.pullback f g).Modules) :
     (fourierMukaiTensor f g K).CommShift ℤ :=
   commShift_tensorRight (Limits.pullback f g).toRingedSpace K
 
-/-- `- ⊗^𝐋 K` is exact, by [Stacks, Tag 06YU]. -/
+/-- `- ⊗^𝐋 K` is exact ([Stacks, Tag 06YU]). -/
 local instance isTriangulated_fourierMukaiTensor
     (K : DerivedCategory (Limits.pullback f g).Modules) :
     (fourierMukaiTensor f g K).IsTriangulated :=

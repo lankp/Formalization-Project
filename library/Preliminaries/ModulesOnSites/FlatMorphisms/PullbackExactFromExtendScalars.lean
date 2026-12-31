@@ -49,7 +49,7 @@ variable [HasWeakSheafify X.J AddCommGrpCat.{w}]
 
 /-- The pullback of sheaves of modules along a morphism of ringed topoi is exact if the extension of
 scalars along the inverse-image form `f⁻¹𝒪_Y ⟶ 𝒪_X` of its structure map preserves finite limits.
-Compare [Stacks, Tag 04JC], where this map is flat. -/
+This holds if the map is flat, that is, for a flat morphism ([Stacks, Tag 04JC]). -/
 public theorem exactFunctor_pullbackModules_of_preservesFiniteLimits
     (f : AlgebraicGeometry.RingedToposHom X Y)
     (hf : PreservesFiniteLimits

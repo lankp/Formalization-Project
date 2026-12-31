@@ -15,11 +15,11 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.FiniteTorDi
 /-!
 # The pullback of the internal Hom along a map of infinite tor-dimension
 
-Lemma 2.16 of [GL26] (`lem:gortz_wedhorn_internal_hom`) states that the canonical morphism
-`Lf^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lf^*E, Lf^*G)` is invertible for `E` pseudo-coherent and
-`G ∈ D^+_qc` when `f` has finite tor-dimension.  This file shows that the tor-dimension hypothesis
-cannot be dropped: for the closed point `i : Spec k ⟶ Spec k[ε]` of the dual numbers, `E = k`
-and `G = 𝒪`, the canonical morphism is not invertible (Example 2.17 of [GL26]).
+The canonical morphism `Lf^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lf^*E, Lf^*G)` is invertible for `E` pseudo-coherent
+and `G ∈ D^+_qc` when `f` has finite tor-dimension (`isIso_qcHomPullbackMap_of_isPseudoCoherent`,
+[GL26, Lemma 2.16]).  This file shows that the tor-dimension hypothesis cannot be dropped: for the
+closed point `i : Spec k ⟶ Spec k[ε]` of the dual numbers, `E = k` and `G = 𝒪`, the canonical
+morphism is not invertible ([GL26, Example 2.17]).
 
 The argument works for any ring `R` with an element `x` such that `x² = 0` and the annihilator of
 `x` is `x R`, and any map `g : Spec R' ⟶ Spec R` whose map on rings kills `x`, with `R' ≠ 0`.  For
@@ -29,18 +29,20 @@ complex `0 ⟶ 𝒪 ⟶ 𝒪 ⟶ ⋯` with zero differentials; the two differ in
 
 ## Main results
 
-* `DCAG.AlgebraicSpace.not_isIso_sheafHomPullbackMap_of_sq_eq_zero`: the map `ρ_g` of Stacks
-  08I3 is not invertible at `((R ⧸ x)^~, 𝒪)`.
-* `DCAG.AlgebraicSpace.not_isIso_qcHomPullbackMap_of_sq_eq_zero`: the canonical morphism of
-  Lemma 2.16 of [GL26] is not invertible there, for every choice of coherators.
+* `DCAG.AlgebraicSpace.not_isIso_sheafHomPullbackMap_of_sq_eq_zero`: the canonical map
+  `ρ_g : Lg^*R𝓗om(E, G) ⟶ R𝓗om(Lg^*E, Lg^*G)` for the derived sheaf Hom is not invertible at
+  `((R ⧸ x)^~, 𝒪)`.
+* `DCAG.AlgebraicSpace.not_isIso_qcHomPullbackMap_of_sq_eq_zero`: the canonical morphism for the
+  internal Hom `𝐑𝓗om` of `D_qc` is not invertible there, for every choice of coherators.
 * `DCAG.AlgebraicSpace.nonempty_sheafHom_dualNumberResidue_iso`,
   `DCAG.AlgebraicSpace.nonempty_pull_dualNumberResidue_iso`,
   `DCAG.AlgebraicSpace.nonempty_pull_structureDerived_dualNumber_iso`,
   `DCAG.AlgebraicSpace.nonempty_homology_pull_sheafHom_dualNumberResidue_iso`,
   `DCAG.AlgebraicSpace.nonempty_sheafHom_pull_dualNumberResidue_iso`,
-  `DCAG.AlgebraicSpace.isZero_homology_sheafHom_pull_dualNumberResidue`: the computations of
-  Example 2.17 of [GL26].
-* `DCAG.AlgebraicSpace.not_isIso_qcHomPullbackMap_dualNumber`: Example 2.17 of [GL26].
+  `DCAG.AlgebraicSpace.isZero_homology_sheafHom_pull_dualNumberResidue`: for the closed point of
+  `Spec k[ε]` and `E = k`, the complexes `R𝓗om(E, 𝒪)`, `Li^*E`, `Li^*𝒪` and `R𝓗om(Li^*E, Li^*𝒪)` and
+  their cohomology.
+* `DCAG.AlgebraicSpace.not_isIso_qcHomPullbackMap_dualNumber`: the example of the dual numbers.
 
 ## References
 

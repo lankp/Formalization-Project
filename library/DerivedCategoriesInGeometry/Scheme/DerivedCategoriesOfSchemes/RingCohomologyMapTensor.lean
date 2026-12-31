@@ -20,10 +20,10 @@ public import Preliminaries.MoreOnAlgebra.TorAmplitude.TermwiseTensorSingleIsoAp
 /-!
 # The comparison map and K-flat resolutions
 
-Let `R → A`, `R → R'`, `A → A'`, `R' → A'` be a commutative square of commutative rings and `F →
-R'` a K-flat resolution over `R`.  For a K-flat complex `P` of `A`-modules, the map `P ⊗ᴸ_R R' ⟶ P
-⊗ᴸ_A A'` of [Stacks, Tag 065Z] is represented over `A` by a map of complexes `P ⊗_A (A ⊗_R F) ⟶ A'
-⊗_A P`.
+Let `R → A`, `R → R'`, `A → A'`, `R' → A'` be a commutative square of commutative rings and `F → R'`
+a K-flat resolution over `R`.  For a K-flat complex `P` of `A`-modules, the map
+`P ⊗ᴸ_R R' ⟶ P ⊗ᴸ_A A'` ([Stacks, Tag 065Z]) is represented over `A` by a map of complexes
+`P ⊗_A (A ⊗_R F) ⟶ A' ⊗_A P`.
 
 ## Main definitions
 

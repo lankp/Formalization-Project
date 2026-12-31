@@ -34,10 +34,10 @@ faithful, and an equivalence, on every full subcategory.
 * `DCAG.Examples.dqc_and_dbCoh_and_isRelPerfOver_of_isZero`: the kernel hypotheses are
   satisfiable: a zero object of `D(Y₁ ×_{S'} Y₂)` lies in `D_qc` and `D^b_coh`, is pseudocoherent
   and is relatively perfect over each `Y_i`.
-* `DCAG.Examples.setup_hypotheses_satisfiable`: the hypotheses of Setup 2.20 and on the
-  kernel, common to the statements listed in
-  `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Statements.lean`, are jointly
-  satisfiable.
+* `DCAG.Examples.setup_hypotheses_satisfiable`: proper flat morphisms of Noetherian spaces and a
+  pseudo-coherent kernel in `D_qc`, relatively perfect over both factors, exist together.  These are
+  the hypotheses common to the statements listed in
+  `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Statements.lean`.
 
 ## References
 
@@ -96,11 +96,13 @@ section
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable (B S hS)
 
-/-- **The hypotheses of Setup 2.20 and on the kernel, common to the statements listed in
-`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Statements.lean`, are jointly
-satisfiable**: over an affine, locally Noetherian base
-scheme `S`, take `S' = Y₁ = Y₂ = T` the base space, `f₁ = f₂ = t = 𝟙` and `K = 0`.  (Theorem 1.7 is
-about elliptic fibrations; for it see
+/-- **The common hypotheses on the morphisms and on the kernel are jointly satisfiable**: over an
+affine, locally Noetherian base scheme `S`, take `S' = Y₁ = Y₂ = T` the base space, which is
+Noetherian, `f₁ = f₂ = t = 𝟙`, which is proper, flat, of finite type and quasi-affine, and `K = 0`,
+which is pseudo-coherent, in `D^b_coh`, and relatively perfect over `Y₁` and `Y₂`.  These are the
+hypotheses of the statements listed in
+`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Statements.lean`, except for that
+on elliptic fibrations ([GL26, Theorem 1.7]; see
 `FourierMukaiTheory/Examples/EllipticFibration/PlaneCubic.lean`.) -/
 theorem setup_hypotheses_satisfiable
     [IsAffine S] [IsLocallyNoetherian S] :

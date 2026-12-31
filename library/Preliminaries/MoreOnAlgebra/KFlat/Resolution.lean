@@ -54,15 +54,14 @@ universe u v w x
 
 namespace CochainComplex.KFlat
 
-/-! ### K-flat resolutions (Stacks 06Y4) -/
+/-! ### K-flat resolutions -/
 
 section Resolution
 
 open Limits
 
-/-- A sequential colimit of flat modules is flat, by Stacks 05UT read on the direct limit of
-the directed system of its values: the colimit of `F : ℕ ⥤ ModuleCat R` is the direct limit of
-the system `F.obj n` over `ULift ℕ`, and `Module.Flat.directLimit` applies to that. -/
+/-- A sequential colimit of flat modules is flat: the colimit of `F : ℕ ⥤ ModuleCat R` is the direct
+limit of the system `F.obj n` over `ULift ℕ`, to which `Module.Flat.directLimit` applies. -/
 lemma flat_colimit {R : Type u} [CommRing R] (F : ℕ ⥤ ModuleCat.{max u x} R)
     (hF : ∀ n, Module.Flat R (F.obj n)) :
     Module.Flat R (CategoryTheory.Limits.colimit F : ModuleCat R) := by

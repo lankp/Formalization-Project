@@ -44,10 +44,12 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.E
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
 /-!
-# An elliptic fibration with nonempty base (GL26 Reminder 11.2, Theorem 1.7)
+# An elliptic fibration with nonempty base
 
-Guisado Villalgordo–Lank (GL26), §11, **Reminder 11.2** (`rem:elliptic_fibration`), the hypothesis
-of **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`).
+The plane cubic `y² = x³ - x` over `ℚ` is an elliptic fibration (`IsEllipticFibration`), the
+hypothesis under which the ideal sheaf of the diagonal gives an autoequivalence (Guisado
+Villalgordo–Lank (GL26), §11, **Reminder 11.2**, `rem:elliptic_fibration`, and **Theorem 1.7**,
+`thm:elliptic_fibration_autoequivalence`).
 
 **`isEllipticFibration_ellipticFibrationXCubedMinusX`**: in every big fppf site `B` (of universe
 `0`), over the base `S = Spec ℚ`, the morphism of algebraic spaces `h_E ⟶ h_{Spec ℚ}` represented

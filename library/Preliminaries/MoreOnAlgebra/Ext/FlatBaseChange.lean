@@ -42,7 +42,8 @@ $\operatorname{Ext}^q_A(K, M) \otimes_A B \cong
 The derived categories are the standard model, at which the results of AxiomMath used here are
 stated.  The functor $- \otimes_A^L B$ is any total left derived functor of extension of
 scalars.  The first isomorphism is stated for the derived Hom
-`DCAG.DerivedHom.ScalarTransportedInternalHom.hom` of [Stacks, Tag 0E1X], the second for
+`DCAG.DerivedHom.ScalarTransportedInternalHom.hom`, for which the base change map
+`DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChange` is defined, the second for
 `DCAG.DerivedHom.derivedHomAdjunction`.
 
 ## References
@@ -75,8 +76,7 @@ variable {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B) (hf : f.Flat)
 
 /-- For a flat ring map $A \to B$, a pseudo-coherent $K \in D(A)$ and a bounded below
 $M \in D(A)$, the base change map $R\operatorname{Hom}_A(K, M) \otimes_A^L B \to
-R\operatorname{Hom}_B(K \otimes_A^L B, M \otimes_A^L B)$ of [Stacks, Tag 0E1X], as the
-isomorphism it is by [Stacks, Tag 0A6A]
+R\operatorname{Hom}_B(K \otimes_A^L B, M \otimes_A^L B)$ as an isomorphism
 (`DCAG.DerivedHom.BaseChangeIso.isIso_derivedHomBaseChange`).  Here $- \otimes_A^L B$ is any
 total left derived functor `L` of extension of scalars. -/
 def derivedHomBaseChangeIso :

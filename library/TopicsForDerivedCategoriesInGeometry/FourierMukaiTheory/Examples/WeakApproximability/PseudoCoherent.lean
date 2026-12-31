@@ -37,15 +37,19 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Pse
 /-!
 # The subcategory of pseudo-coherent objects: compact generators
 
-The hypotheses of [LP26, Lemma 5.9] hold with support the whole space, for the compact generator of
-the derived category of a quasi-compact quasi-separated algebraic space.
+Let `X` be a quasi-compact quasi-separated algebraic space and `T ⊆ |X|` closed with quasi-compact
+complement.  The subcategory `𝒯^-_c` of `𝒯 = D_{qc,T}(X)` consists of the objects that a compact
+object approximates up to any degree, for a `t`-structure in the preferred equivalence class; it is
+the category of the pseudo-coherent complexes with support in `T`
+(`standardMinusC_iff_isPseudoCoherent`, [LP26, Lemma 5.9]).  The hypotheses hold for `T = |X|` and
+the compact generator.
 
 ## Main results
 
-* `DCAG.Examples.standardMinusC_iff_isPseudoCoherent_nonVacuity`: non-vacuity of Lemma 5.9
-  (first claim).
-* `DCAG.Examples.standardMinusC_iff_of_isNoetherian_nonVacuity`: non-vacuity of the
-  Noetherian clauses of Lemma 5.9.
+* `DCAG.Examples.standardMinusC_iff_isPseudoCoherent_nonVacuity`: the compact generator lies in
+  `𝒯^-_c` and is pseudo-coherent.
+* `DCAG.Examples.standardMinusC_iff_of_isNoetherian_nonVacuity`: the same for the description by
+  coherent cohomology on a Noetherian space.
 
 ## References
 
@@ -76,11 +80,11 @@ open DCAG.AlgebraicSpace
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable (X : AlgebraicSpaces B S hS)
 
-/-- **Non-vacuity of Lemma 5.9** (first claim): for every quasi-compact quasi-separated algebraic
-space `X` (for instance `X = h_{T₀}` with `T₀` affine, `AlgebraicSpace.nonVacuity_affine_univ`) and
-`T = |X|` (closed, with empty hence compact complement), `𝒯^-_c` contains the compact generator
-`P` of `D_{qc,T}(X)` (Stacks 0AEC, 0AED), and `standardMinusC_iff_isPseudoCoherent` applies to it:
-`P` is pseudo-coherent. -/
+/-- `𝒯^-_c` is the category of pseudo-coherent complexes ([LP26, Lemma 5.9]), an example: for every
+quasi-compact quasi-separated algebraic space `X` (for instance `X = h_{T₀}` with `T₀` affine,
+`AlgebraicSpace.nonVacuity_affine_univ`) and `T = |X|` (closed, with empty hence compact
+complement), `𝒯^-_c` contains the compact generator `P` of `D_{qc,T}(X)` ([Stacks, Tag 0AEC]), and
+`standardMinusC_iff_isPseudoCoherent` applies to it: `P` is pseudo-coherent. -/
 theorem standardMinusC_iff_isPseudoCoherent_nonVacuity
     (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsQuasiSeparatedSpace X) :
     _root_.IsClosed (Set.univ : Set (points B S hS X.1)) ∧

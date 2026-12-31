@@ -89,15 +89,16 @@ theorem _root_.Module.isMaximalCohenMacaulay_self_and_ringKrullDim_eq_of_flat {R
     (h : Module.Finite R S ∨ ringKrullDim S ≤ ringKrullDim R) :
     Module.IsMaximalCohenMacaulay S S ∧ ringKrullDim R = ringKrullDim S := by
   have hR' : (Module.depth R (maximalIdeal R) R : WithBot ℕ∞) = ringKrullDim R := hR
-  -- `dim(R) = depth_{𝔪_R}(R) ≤ depth_{𝔪_S}(S)`, by Stacks 00LM.
+  -- `dim(R) = depth_{𝔪_R}(R) ≤ depth_{𝔪_S}(S)`: a regular sequence of `R` stays regular in the
+  -- flat `R`-algebra `S`.
   have hRle : ringKrullDim R ≤ (Module.depth S (maximalIdeal S) S : WithBot ℕ∞) :=
     hR' ▸ WithBot.coe_le_coe.mpr (depth_le_depth_of_flat_of_isLocalHom R S)
-  -- `depth_{𝔪_S}(S) ≤ dim(Supp(S)) = dim(S)`, by Stacks 00LK.
+  -- `depth_{𝔪_S}(S) ≤ dim(Supp(S)) = dim(S)`, by `Module.depth_le_supportDim`.
   have hSle : (Module.depth S (maximalIdeal S) S : WithBot ℕ∞) ≤ ringKrullDim S :=
     Module.supportDim_self_eq_ringKrullDim S ▸
       Module.depth_le_supportDim S _ S (Module.maximalIdeal_smul_top_ne_top S)
   -- `dim(S) ≤ dim(R)`: assumed in the second case; in the first, `S` is finite and faithfully
-  -- flat over `R`, hence integral with injective structure map, so Stacks 00OK gives equality.
+  -- flat over `R`, hence integral with injective structure map, so that the dimensions are equal.
   have hdimS : ringKrullDim S ≤ ringKrullDim R := by
     rcases h with hfin | hle
     · have := Module.FaithfullyFlat.of_flat_of_isLocalHom (A := R) (B := S)

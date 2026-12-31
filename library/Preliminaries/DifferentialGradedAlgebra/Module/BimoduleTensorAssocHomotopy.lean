@@ -112,7 +112,8 @@ instance assocForward_commShift (N : Bimodule A B) (N' : Bimodule B C) :
   dsimp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app]
   exact assocForward_commShift_app N N' M n
 
-/-- The comparison of Tag 09LM with the quotient, for the composite bimodule, reversed. -/
+/-- The isomorphism between tensoring with the composite bimodule and its descent to the homotopy
+category (`tensorCompFunctorQuotientIso`), reversed. -/
 def assocHomotopyStep₁ (N : Bimodule A B) (N' : Bimodule B C) :
     toHomotopyCategory A ⋙ tensorHomotopyFunctor (compTensor N N') ≅
       tensorCompFunctor (compTensor N N') ⋙ toHomotopyCategory C :=
@@ -124,21 +125,21 @@ def assocHomotopyStep₂ (N : Bimodule A B) (N' : Bimodule B C) :
       (tensorCompFunctor N ⋙ tensorCompFunctor N') ⋙ toHomotopyCategory C :=
   Functor.isoWhiskerRight (tensorCompFunctorAssocIso N N') (toHomotopyCategory C)
 
-/-- The comparison of Tag 09LM with the quotient, for `N'`, inside tensoring with `N`. -/
+/-- The isomorphism `tensorCompFunctorQuotientIso` for `N'`, after tensoring with `N`. -/
 def assocHomotopyStep₄ (N : Bimodule A B) (N' : Bimodule B C) :
     tensorCompFunctor N ⋙ tensorCompFunctor N' ⋙ toHomotopyCategory C ≅
       tensorCompFunctor N ⋙ toHomotopyCategory B ⋙ tensorHomotopyFunctor N' :=
   Functor.isoWhiskerLeft (tensorCompFunctor N) (tensorCompFunctorQuotientIso N')
 
-/-- The comparison of Tag 09LM with the quotient, for `N`, followed by tensoring with `N'`. -/
+/-- The isomorphism `tensorCompFunctorQuotientIso` for `N`, followed by tensoring with `N'`. -/
 def assocHomotopyStep₆ (N : Bimodule A B) (N' : Bimodule B C) :
     (tensorCompFunctor N ⋙ toHomotopyCategory B) ⋙ tensorHomotopyFunctor N' ≅
       (toHomotopyCategory A ⋙ tensorHomotopyFunctor N) ⋙ tensorHomotopyFunctor N' :=
   Functor.isoWhiskerRight (tensorCompFunctorQuotientIso N) (tensorHomotopyFunctor N')
 
 /-- The associativity isomorphism, restricted along the quotient by homotopy: the plain
-associativity isomorphism read through the compatibility of Tag 09LM with the passage to homotopy
-classes. -/
+associativity isomorphism read through `tensorCompFunctorQuotientIso`, the compatibility of the
+tensor product with the passage to homotopy classes. -/
 def assocHomotopyAux (N : Bimodule A B) (N' : Bimodule B C) :
     toHomotopyCategory A ⋙ tensorHomotopyFunctor (compTensor N N') ≅
       toHomotopyCategory A ⋙ (tensorHomotopyFunctor N ⋙ tensorHomotopyFunctor N') :=

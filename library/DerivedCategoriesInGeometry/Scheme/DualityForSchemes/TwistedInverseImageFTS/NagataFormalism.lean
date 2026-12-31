@@ -14,11 +14,10 @@ public import SchemeTheory.MoreOnFlatness.NagataCompactification.Basic
 /-!
 # The upper shriek formalism of Nagata compactifications
 
-Every separated morphism of finite type `f : X ⟶ Y` with Noetherian target has a compactification
-by Nagata's theorem [Stacks, Tag 0F41]. Choosing one for every such `f` gives the canonical
-instance `DCAG.Duality.UpperShriek.nagata` of the upper shriek formalism
-`DCAG.Duality.UpperShriek.ofCompactifications`, which is `DCAG.Duality.UpperShriek.ofNagata` at
-that input.
+Every separated morphism of finite type `f : X ⟶ Y` with Noetherian target has a compactification by
+Nagata's theorem ([Stacks, Tag 0F41]). Choosing one for every such `f` gives the instance
+`DCAG.Duality.UpperShriek.nagata` of the upper shriek formalism
+`DCAG.Duality.UpperShriek.ofCompactifications`.
 
 ## Main definitions
 
@@ -67,9 +66,9 @@ def nagataCompactification {X Y : Scheme.{u}} (f : X ⟶ Y) (hf : IsShriekable f
 
 namespace UpperShriek
 
-/-- The upper shriek formalism of Nagata compactifications: the functors `f^!` of [Stacks, Tag 0A9Y]
-on `D⁺_QCoh` for every shriekable `f`, with their comparisons ([Stacks, Tag 0ATX],
-[Stacks, Tag 0ATY]), at the compactifications `nagataCompactification`. -/
+/-- The upper shriek formalism of Nagata compactifications: the functors `f^! = j^* ∘ ā` on
+`D⁺_QCoh` for every shriekable `f`, with the isomorphisms `(g ∘ f)^! ≅ f^! ∘ g^!` and their
+associativity, at the compactifications `nagataCompactification`. -/
 abbrev nagata : UpperShriek fun X : Scheme.{u} ↦ quasiCoherentDerivedCategoryPlusOfModel X :=
   ofCompactifications nagataCompactification
 

@@ -54,8 +54,8 @@ private theorem nonempty_unique_obj_initialObj (F : Sheaf (BigFppfOver.topology 
   rw [BigFppfOver.topology, GrothendieckTopology.mem_over_iff, map_bot]
   exact BigFppfSite.bot_mem_topology_obj_contains_empty B hE
 
-/-- The empty scheme represents the empty open subspace of an algebraic space, the last term of
-the filtration of Stacks 07ST. -/
+/-- The empty scheme represents the empty open subspace of an algebraic space, the last term of the
+filtration of `exists_finiteFiltration_of_isQuasiCompactSpace` ([Stacks, Tag 07ST]). -/
 theorem nonempty_sheafify_bot_iso_initialObj (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X) :
     Nonempty (((⊥ : Subfunctor X).sheafify (BigFppfOver.topology B S hS)).toFunctor ≅
@@ -162,8 +162,8 @@ private theorem propertyUpToIso_of_elementarySquare_scheme {F : (BigFppfOver B S
   exact propertyUpToIso_of_iso B S hS X P (asIso (⊤ : Subfunctor F).ι).symm hQD (by simp)
 
 include haff hstep in
-/-- The property `propertyUpToIso` holds for the terms of the filtration of Stacks 07ST, by
-descending induction. -/
+/-- The property `propertyUpToIso` holds for the terms of the filtration of
+`exists_finiteFiltration_of_isQuasiCompactSpace` ([Stacks, Tag 07ST]), by descending induction. -/
 private theorem propertyUpToIso_of_qcqs {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hFqc : IsQuasiCompactSpace B S hS F)
     (hFqs : IsAbsolutelyQuasiSeparated B S hS F) (g : F ⟶ X.1) (hg : IsEtale B S hS g) :

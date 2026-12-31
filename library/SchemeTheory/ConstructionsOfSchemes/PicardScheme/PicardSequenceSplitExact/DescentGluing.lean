@@ -67,8 +67,9 @@ Tools for the split exact sequence of Picard groups of a morphism with a section
 
 * `DCAG.Picard.nonempty_iso_of_pullHom_hom_eq`: isomorphisms on the members of a family that agree
   on the overlaps give an isomorphism.
-* `DCAG.Picard.exists_isQuasicoherent_nonempty_iso_component`: descent for quasi-coherent sheaves is
-  effective for an fpqc cover.
+* `DCAG.Picard.exists_isQuasicoherent_nonempty_iso_component`: the components of a quasi-coherent
+  descent datum for an fpqc cover are, up to isomorphism, the inverse images of one quasi-coherent
+  sheaf.
 * `DCAG.Picard.isInvertible_of_pullback_fpqcCover`: a quasi-coherent sheaf is invertible if its
   inverse images on an fpqc cover are.
 -/
@@ -580,8 +581,9 @@ private def descentComponentFunctor {Z : Scheme.{u}} {ι : Type*} {Y : ι → Sc
   obj D := D.component i
   map φ := φ.hom.hom i
 
-/-- Every quasi-coherent descent datum for an fpqc cover of `Z` comes from a quasi-coherent sheaf on
-`Z`. -/
+/-- For every quasi-coherent descent datum for an fpqc cover of `Z` there is a quasi-coherent sheaf
+on `Z` whose inverse image on each member of the cover is isomorphic to the component of the datum
+there. That these isomorphisms agree with the datum is not part of the statement. -/
 theorem exists_isQuasicoherent_nonempty_iso_component {Z : Scheme.{u}}
     (𝒰 : PreZeroHypercover.{u + 1} Z)
     (h𝒰 : 𝒰.presieve₀ ∈ Scheme.fpqcPrecoverage.{u} Z) (D : QuasicoherentDescentData 𝒰.f) :

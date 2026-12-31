@@ -57,28 +57,19 @@ library: a representative of a point is a `Representative`, a morphism `Spec k �
 `Spec k` an object of the site (AxiomMath's `FieldValuedPoint`), as in [GL26, Lemma 2.8]
 (`lem:factor_residual_gerbes`).
 
-The proofs are those of [GL26b].  Lemma 5.1: an étale presentation `U ⟶ X`, an étale
-presentation `V ⟶ Y ×_X U`, the fibres of `V ⟶ U` over the residue fields of `U` (which lie in
-the site, `AlgebraicGeometry.BigFppfSite.contains_spec_residueField`), Stacks 01V8
-(`AlgebraicGeometry.Smooth.of_smooth_fiberToSpecResidueField`) and Stacks 03ZF
-(`AlgebraicGeometry.Space.isSmooth_tfae`).  Lemma 5.2: a common field `ℓ` of two representatives
-(Stacks 03BT, `DCAG.AlgebraicSpace.exists_common_representative`), an étale presentation
-`U ⟶ Y`, the schemes `U ×_X Spec k'` and `U ×_X Spec ℓ` (the diagonal of `X` is representable),
-Stacks 02V4 (`AlgebraicGeometry.Scheme.Hom.smoothLocus_eq_preimage_of_isPullback`) for the flat
-surjective morphism `Spec ℓ ⟶ Spec k'`, and Stacks 03ZF.  Smoothness is stable under base change
-(Stacks 03ZE).  The proof of Lemma 5.4 reads regularity on the étale
-chart `U ×_k Spec k'` of `X ×_k Spec k'` (Stacks 03E8), which is the scheme-theoretic fiber
-product since the site's fiber products are those of schemes (Stacks 021U), concludes by
-geometric regularity (Stacks 038V, 038X), and returns to `X` by Stacks 04R3 and 03ZF; the
-converse is Stacks 06M1.  The site contains the finite extensions of `k`
-(`AlgebraicGeometry.Space.contains_spec_of_module_finite`, Stacks 04T7).
-
-## References
-
-* [GL26b] E. Guisado Villalgordo, P. Lank, *Remarks on Fourier–Mukai invariances*.
-* [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 01V8, 021U, 02V4, 038V, 038X, 03BT,
-  03E8, 03ZE, 03ZF, 04R3, 04T7, 06M1.
+The proofs are those of [GL26b]. Lemma 5.1: for an étale presentation `U ⟶ X` and an étale
+presentation `V ⟶ Y ×_X U`, the fibres of `V ⟶ U` over the residue fields of `U` are smooth, so
+`V ⟶ U`, which is flat and locally of finite presentation, is smooth
+(`AlgebraicGeometry.Smooth.of_smooth_fiberToSpecResidueField`), and smoothness is tested on such
+charts (`AlgebraicGeometry.Space.isSmooth_tfae`). Lemma 5.2: two representatives of a point have a
+common extension field `ℓ` (`DCAG.AlgebraicSpace.exists_common_representative`); for an étale
+presentation `U ⟶ Y`, the schemes `U ×_X Spec k'` and `U ×_X Spec ℓ` are compared by descent of the
+smooth locus along the flat surjective morphism `Spec ℓ ⟶ Spec k'`
+(`AlgebraicGeometry.Scheme.Hom.smoothLocus_eq_preimage_of_isPullback`). Lemma 5.4: regularity of
+`X ×_k Spec k'` is read on the étale chart `U ×_k Spec k'`, and a scheme locally of finite type over
+`k` is smooth if it stays regular after every finite extension of `k`; conversely, a space smooth
+over a field is regular. The site contains the finite extensions of `k`
+(`AlgebraicGeometry.Space.contains_spec_of_module_finite`).
 -/
 
 public section
@@ -288,10 +279,10 @@ Source statement: Let $f\colon Y \to X$ be a finitely presented flat morphism of
 algebraic spaces.  If the base change of $f$ along every $\operatorname{Spec}(k)\to X$ is smooth
 where $k$ is a field, then $f$ is smooth.
 
-The statement implies the printed one: it asks neither that the spaces be Noetherian nor that
-`f` be quasi-compact and quasi-separated, which Stacks 01V8 and 03ZF do not need.  The fields `k`
-are those whose spectra lie in the site, as in [GL26, Lemma 2.8] (`lem:factor_residual_gerbes`);
-the hypothesis is asked for these only, and the residue fields of the charts are among them
+The statement implies the printed one: it asks neither that the spaces be Noetherian nor that `f` be
+quasi-compact and quasi-separated, which the proof does not need. The fields `k` are those whose
+spectra lie in the site, as in [GL26, Lemma 2.8] (`lem:factor_residual_gerbes`); the hypothesis is
+asked for these only, and the residue fields of the charts are among them
 (`AlgebraicGeometry.BigFppfSite.contains_spec_residueField`). -/
 @[paper GL26b "lem:smooth_if_all_representatives"]
 theorem isSmoothHom_of_forall_representative (hfp : IsLocallyOfFinitePresentationHom f)
@@ -310,10 +301,10 @@ theorem isSmoothHom_of_forall_representative (hfp : IsLocallyOfFinitePresentatio
     exact congrArg (t ≫ ·) sqX.w.symm
   have : Flat (T.map φ) := hfl V U a s φ haet hset hcomm
   have : LocallyOfFinitePresentation (T.map φ) := hfp V U a s φ haet hset hcomm
-  -- the fibres of `f' ∘ t : V ⟶ U` are smooth, hence it is smooth (Stacks 01V8)
+  -- the fibres of `f' ∘ t : V ⟶ U` are smooth, hence it is smooth, being flat
   have hsmooth : Smooth (T.map φ) := Smooth.of_smooth_fiberToSpecResidueField _
     (smooth_fiberToSpecResidueField_of_forall_representative f h s t htet φ hφ)
-  -- Stacks 03ZF
+  -- smoothness of `f` is tested on the étale charts
   have h₁₈ := (isSmooth_tfae B S hS Y.2 X.2 f.hom).out 1 8
   exact h₁₈.mpr ⟨V, U, a, s, φ, haet, hset, hasurj, hcomm, hsmooth⟩
 
@@ -397,7 +388,7 @@ theorem isSmoothHom_pullback_snd_of_forall_exists_represents
   let T := BigFppfOver.toScheme B S hS
   -- a representative `x` of the point of `x'` along which the base change is smooth
   obtain ⟨x, hx, hsm⟩ := h x'.point
-  -- a common field `ℓ` (Stacks 03BT), over which `f_ℓ` is smooth by base change
+  -- a common field `ℓ`, over which `f_ℓ` is smooth by base change
   obtain ⟨r, q₂, q₁, hq₂, hq₁⟩ := exists_common_representative x x' hx
   have hsmℓ : IsSmoothHom (pullback.snd f r.hom) := by
     rw [← hq₂]
@@ -414,7 +405,7 @@ theorem isSmoothHom_pullback_snd_of_forall_exists_represents
   -- `f_ℓ ∘ s_ℓ` is smooth
   have hψℓ : Smooth (T.map ψℓ) :=
     hsmℓ _ _ cℓ (𝟙 _) ψℓ hcℓet (etale_presheaf_id_yoneda B S hS _) (by rw [hcℓ]; simp)
-  -- the smooth locus of `f_{k'} ∘ s_{k'}` is everything, and Stacks 03ZF
+  -- the smooth locus of `f_{k'} ∘ s_{k'}` is everything, and smoothness is tested on étale charts
   have h₁₈ := (isSmooth_tfae B S hS (pullback f x'.hom).2 x'.space.2
     (pullback.snd f x'.hom).hom).out 1 8
   exact h₁₈.mpr ⟨W', _, c', 𝟙 _, ψ', hc'et, etale_presheaf_id_yoneda B S hS _, hc'surj,

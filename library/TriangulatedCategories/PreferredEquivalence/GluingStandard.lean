@@ -12,31 +12,35 @@ public import TriangulatedCategories.PreferredEquivalence.PreferredClass
 import TriangulatedCategories.WeakApproximability.Characterizations
 
 /-!
-# The glued and the standard `t`-structure along a recollement (GL26 Lemma A.8)
+# The glued and the standard `t`-structure along a recollement
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
-Appendix A, the categorical steps of the proof of **Lemma A.8**
-(`lem:etale_nbhd_preferred_class`), for a recollement `D_Z → D → D_U`
-(`DCAG.WeakApproximability.Recollement`) with `t`-structures `sZ`, `sD`, `sU` (the standard
-ones in the application) and `tZ`, `tU` (the compactly generated ones).
+Let `D_Z → D → D_U` be a recollement (`DCAG.WeakApproximability.Recollement`) with `t`-structures
+`sZ`, `sD`, `sU` (the standard ones in the application) and `tZ`, `tU` (the compactly generated
+ones).  If `i^*` is right `t`-exact, `i_*` has finite amplitude, `j_!` preserves and reflects the
+aisles, and `sZ`, `sU` are equivalent to `tZ`, `tU`, then `sD` is equivalent to the `t`-structure
+glued from `tZ` and `tU`.  This is the categorical part of the proof that, for an elementary
+distinguished square of algebraic spaces `U ⟶ X ⟵ Y`, the standard `t`-structures of `X` are in the
+preferred equivalence class if those of `U` and `Y` are ([GL26, Lemma A.8]).
 
 ## Main results
 
-* `DCAG.PreferredEquivalence.le_jStar_of_le`: the bound `eq:i_shriek_right_amplitude`.
-* `DCAG.PreferredEquivalence.le_gluedLe_of_le`: the inclusion `eq:standard_below_glued`.
-* `DCAG.PreferredEquivalence.gluedLe_le_le`: the inclusion `eq:glued_below_standard`.
+* `DCAG.PreferredEquivalence.le_jStar_of_le`: the bound `j^* sD^{≤ n} ⊆ sU^{≤ n + a + 1}`, for the
+  amplitude `a` of `i_*`.
+* `DCAG.PreferredEquivalence.le_gluedLe_of_le`: some `sD^{≤ -N}` lies in the glued aisle.
+* `DCAG.PreferredEquivalence.gluedLe_le_le`: the glued aisle lies in some `sD^{≤ N}`.
 * `DCAG.PreferredEquivalence.tStructureEquivalent_of_gluedLe`: hence the standard
   `t`-structure is equivalent to every `t`-structure whose aisle is the glued aisle.
-* `DCAG.PreferredEquivalence.inPreferredClass_of_recollement`: the categorical part of the
-  proof of Lemma A.8, from the bound for `i^!` to the conclusion: `sD` is in the preferred
-  equivalence class.
+* `DCAG.PreferredEquivalence.inPreferredClass_of_recollement`: `sD` is in the preferred equivalence
+  class, if `D` has a compact generator in `sD^{≤ 0}` and `sZ` and `sU` are equivalent to compactly
+  generated `t`-structures.
 
 ## Implementation notes
 
-The recollement of GL26 Lemma A.4 is used in the order written in the manuscript: its closed part
-`D_Z` is `D_{qc,|U| ∩ W}(U)`, with `i^* = Lj^*` and `i_* = Rj_*`, and its open part `D_U` is
-`D_{qc,Z ∩ W}(X)`, with `j_!` the inclusion (the manuscript's `i_*`) and `j^*` its right adjoint
-(the manuscript's `i^!`).  Compactness, generation and compactly generated aisles are those of
+In the application `j : U ⟶ X` is an open immersion with closed complement `Z`, and `W` a closed
+subset of `|X|` ([GL26, Lemma A.4]).  The closed part `D_Z` of the recollement is
+`D_{qc,|U| ∩ W}(U)`, with `i^* = Lj^*` and `i_* = Rj_*`, and its open part `D_U` is
+`D_{qc,Z ∩ W}(X)`, with `j_!` the inclusion into `D_{qc,W}(X)` and `j^*` its right adjoint.
+Compactness, generation and compactly generated aisles are those of
 `library/TriangulatedCategories/PreferredEquivalence/Gluing.lean`, for a coproduct universe `w`.
 
 ## References
@@ -70,13 +74,9 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
   [CategoryTheory.IsTriangulated DU]
   (R : Recollement DZ D DU) (sZ : TStructure DZ) (sD : TStructure D) (sU : TStructure DU)
 
-/-- The bound `eq:i_shriek_right_amplitude` of GL26 **Lemma A.8**
-(`lem:etale_nbhd_preferred_class`), for a recollement `D_Z → D → D_U` with `t`-structures
+/-- The right amplitude of `j^*`, for a recollement `D_Z → D → D_U` with `t`-structures
 `sZ`, `sD`, `sU`: if `i^*` is right `t`-exact (`hi`), `i_*` has amplitude `a ≥ 0` (`ha`) and `j_!`
-reflects the aisles (`hj`), then `j^*` sends `sD^{≤ n}` into `sU^{≤ n + a + 1}`.
-
-(In the manuscript's notation `i^* = Lj^*`, `i_* = Rj_*`, `j_!` is the inclusion called `i_*` there
-and `j^*` is the functor called `i^!` there.) -/
+reflects the aisles (`hj`), then `j^*` sends `sD^{≤ n}` into `sU^{≤ n + a + 1}`. -/
 theorem le_jStar_of_le {a : ℤ} (ha0 : 0 ≤ a)
     (hi : ∀ (n : ℤ) (E : D), sD.le n E → sZ.le n (R.iStar.obj E))
     (ha : ∀ (n : ℤ) (F : DZ), sZ.le n F → sD.le (n + a) (R.iLower.obj F))
@@ -90,9 +90,9 @@ theorem le_jStar_of_le {a : ℤ} (ha0 : 0 ≤ a)
   have h₃ : sD.IsLE E (n + a + 1) := ⟨sD.le_monotone (by lia) _ hE⟩
   exact (sD.isLE₂ _ hT (n + a + 1) h₁' h₃).le
 
-/-- The inclusion `eq:standard_below_glued` of GL26 **Lemma A.8**
-(`lem:etale_nbhd_preferred_class`): if `sZ^{≤ -c_U} ⊆ tZ^{≤ 0}` and `sU^{≤ -c_Z} ⊆ tU^{≤ 0}`, and
-`N ≥ max {c_U, a + 1 + c_Z}`, then `sD^{≤ -N}` lies in the glued aisle of `tZ` and `tU`. -/
+/-- A shift of the aisle of `sD` lies in the glued aisle: if `sZ^{≤ -c_U} ⊆ tZ^{≤ 0}` and
+`sU^{≤ -c_Z} ⊆ tU^{≤ 0}`, and `N ≥ max {c_U, a + 1 + c_Z}`, then `sD^{≤ -N}` lies in the glued aisle
+of `tZ` and `tU`. -/
 theorem le_gluedLe_of_le {a cU cZ N : ℤ} (tZ : TStructure DZ) (tU : TStructure DU)
     (hi : ∀ (n : ℤ) (E : D), sD.le n E → sZ.le n (R.iStar.obj E))
     (hjs : ∀ (n : ℤ) (E : D), sD.le n E → sU.le (n + a + 1) (R.jStar.obj E))
@@ -102,10 +102,9 @@ theorem le_gluedLe_of_le {a cU cZ N : ℤ} (tZ : TStructure DZ) (tU : TStructure
   gluedLe_iff.2 ⟨hZ _ (sZ.le_monotone (by lia) _ (hi _ E hE)),
     hU _ (sU.le_monotone (by lia) _ (hjs _ E hE))⟩
 
-/-- The inclusion `eq:glued_below_standard` of GL26 **Lemma A.8**
-(`lem:etale_nbhd_preferred_class`): if `tZ^{≤ 0} ⊆ sZ^{≤ c_U}` and `tU^{≤ 0} ⊆ sU^{≤ c_Z}`, then
-the glued aisle of `tZ` and `tU` lies in `sD^{≤ max {a + c_U, c_Z}}`, by the gluing triangle
-`j_! j^* E → E → i_* i^* E →`. -/
+/-- The glued aisle lies in a shift of the aisle of `sD`: if `tZ^{≤ 0} ⊆ sZ^{≤ c_U}` and
+`tU^{≤ 0} ⊆ sU^{≤ c_Z}`, then the glued aisle of `tZ` and `tU` lies in `sD^{≤ max {a + c_U, c_Z}}`,
+by the gluing triangle `j_! j^* E → E → i_* i^* E →`. -/
 theorem gluedLe_le_le {a cU cZ : ℤ} (tZ : TStructure DZ) (tU : TStructure DU)
     (ha : ∀ (n : ℤ) (F : DZ), sZ.le n F → sD.le (n + a) (R.iLower.obj F))
     (hj : ∀ (n : ℤ) (F : DU), sU.le n F → sD.le n (R.jShriek.obj F))
@@ -118,10 +117,9 @@ theorem gluedLe_le_le {a cU cZ : ℤ} (tZ : TStructure DZ) (tU : TStructure DU)
       (ha _ _ (hZ _ (gluedLe_iff.1 hE).1))⟩
   exact (sD.isLE₂ _ (R.first_distinguished E) _ h₁ h₃).le
 
-/-- The last step of GL26 **Lemma A.8** (`lem:etale_nbhd_preferred_class`): by the
-inclusions `eq:standard_below_glued` and `eq:glued_below_standard`, the `t`-structure `sD` is
-equivalent ([Nee24, Definition 2.9]) to every `t`-structure `tD` whose aisle is the glued
-aisle of `tZ` and `tU`. -/
+/-- The `t`-structure `sD` is equivalent ([Nee24, Definition 2.9]) to every `t`-structure `tD` whose
+aisle is the glued aisle of `tZ` and `tU`: this aisle lies between `sD^{≤ -N}` and `sD^{≤ N}` for
+some `N` (`le_gluedLe_of_le`, `gluedLe_le_le`). -/
 theorem tStructureEquivalent_of_gluedLe {a cU cZ : ℤ} (ha0 : 0 ≤ a)
     (tZ : TStructure DZ) (tU : TStructure DU) (tD : TStructure D)
     (htD : tD.le 0 = gluedLe R.iStar R.jStar tZ tU 0)
@@ -141,7 +139,7 @@ theorem tStructureEquivalent_of_gluedLe {a cU cZ : ℤ} (ha0 : 0 ≤ a)
     exact le_trans (gluedLe_le_le R sZ sD sU tZ tU ha (fun n F ↦ (hj n F).2) hZ₂ hU₂)
       (sD.le_monotone (by lia))
 
-/-! ### The categorical part of the proof of Lemma A.8 -/
+/-! ### The preferred equivalence class along a recollement -/
 
 section Shift
 
@@ -159,8 +157,8 @@ lemma shiftTail_eq_of_iso {G G' : C} (e : G ≅ G') (n₀ : ℤ) : shiftTail G n
 
 end Shift
 
-/-- `i^*(G'[m] ⊕ j_! G_U) ≅ (i^* G')[m]`, since `i^* j_! = 0`: the generator `i^* G` of
-GL26 Lemma A.1 (`lem:BNP_weak_version_for_glueing`) is `(i^* G')[m]`. -/
+/-- `i^*(G'[m] ⊕ j_! G_U) ≅ (i^* G')[m]`, since `i^* j_! = 0`: the generator `i^* G` of `D_Z` in
+`glued_tStructure_of_recollement` is `(i^* G')[m]`. -/
 noncomputable def iStarBiprodShiftIso (G' : D) (GU : DU) (m : ℤ) :
     R.iStar.obj (G'⟦m⟧ ⊞ R.jShriek.obj GU) ≅ (R.iStar.obj G')⟦m⟧ :=
   haveI := preservesBinaryBiproducts_of_preservesBiproducts R.iStar
@@ -168,25 +166,24 @@ noncomputable def iStarBiprodShiftIso (G' : D) (GU : DU) (m : ℤ) :
     (isoBiprodZero (IsZero.of_iso (Functor.zero_obj GU) (R.jShriekCompIStarIso.app GU))).symm ≪≫
     (R.iStar.commShiftIso m).app G'
 
-/-- The categorical part of GL26 **Lemma A.8** (`lem:etale_nbhd_preferred_class`),
-for a recollement `D_Z → D → D_U` with `t`-structures `sZ`, `sD`, `sU` (in the manuscript:
-`D_{qc,|U| ∩ W}(U) → D_{qc,W}(X) → D_{qc,Z ∩ W}(X)` with the standard `t`-structures).  Assume
+/-- **The preferred equivalence class along a recollement** (the categorical part of
+[GL26, Lemma A.8]).  Let `D_Z → D → D_U` be a recollement with `t`-structures `sZ`, `sD`, `sU` (in
+the application `D_{qc,|U| ∩ W}(U) → D_{qc,W}(X) → D_{qc,Z ∩ W}(X)` with the standard
+`t`-structures).  Assume
 
 * `i^*` is right `t`-exact (`hi`), `i_*` has amplitude `a ≥ 0` (`ha`), `j_!` preserves and
   reflects the aisles (`hj`);
 * `P` is a compact generator of `D` with `P ∈ sD^{≤ 0}`, and `i^* P` is a compact generator of
-  `D_Z` (in the manuscript: GL26 Lemma A.7);
+  `D_Z`;
 * `P_Z` is a compact object of `D_U` and `sU` is equivalent to the `t`-structure `tU` compactly
-  generated by `P_Z` (in the manuscript: GL26 Lemma A.6 and P.E.C. for `Y`);
-* `sZ` is equivalent to the `t`-structure compactly generated by any compact generator of `D_Z`
-  (in the manuscript: P.E.C. for `U`).
+  generated by `P_Z`;
+* `sZ` is equivalent to the `t`-structure compactly generated by any compact generator of `D_Z`.
 
-Then `sD` is in the preferred equivalence class: the bound `eq:i_shriek_right_amplitude`
-(`le_jStar_of_le`) gives `m > 0` with `j^* P ∈ tU^{≤ m}`; by GL26 Lemma A.1
-(`glued_tStructure_of_recollement`), `P[m] ⊕ j_! P_Z` is a compact generator of `D` whose compactly
-generated `t`-structure is the gluing of the `t`-structure compactly generated by `i^* P[m]` and
-`tU`; the inclusions `eq:standard_below_glued` and `eq:glued_below_standard`
-(`tStructureEquivalent_of_gluedLe`) conclude. -/
+Then `sD` is in the preferred equivalence class: the bound `le_jStar_of_le` for `j^*` gives `m > 0`
+with `j^* P ∈ tU^{≤ m}`; by `glued_tStructure_of_recollement`, `P[m] ⊕ j_! P_Z` is a compact
+generator of `D` whose compactly generated `t`-structure is the gluing of the `t`-structure
+compactly generated by `i^* P[m]` and `tU`; this one is equivalent to `sD` by
+`tStructureEquivalent_of_gluedLe`. -/
 theorem inPreferredClass_of_recollement [LocallySmall.{w} DZ] [HasCoproducts.{w} DZ]
     [LocallySmall.{w} D] [HasCoproducts.{w} D] {a : ℤ} (ha0 : 0 ≤ a)
     (hi : ∀ (n : ℤ) (E : D), sD.le n E → sZ.le n (R.iStar.obj E))
@@ -201,7 +198,7 @@ theorem inPreferredClass_of_recollement [LocallySmall.{w} DZ] [HasCoproducts.{w}
       ∀ tZ : TStructure DZ, tZ.le 0 = Coprod.{w} (shiftTail GZ 0) →
         DCAG.WeakApproximability.TStructureEquivalent sZ tZ) :
     InPreferredClass.{w} sD := by
-  -- the bound `eq:i_shriek_right_amplitude`
+  -- the right amplitude of `j^*`
   have hjs := le_jStar_of_le R sZ sD sU ha0 hi ha (fun n F ↦ (hj n F).1)
   -- the constant `c_Z`, and `m = a + 1 + c_Z > 0` with `j^* P ∈ tU^{≤ m}`
   obtain ⟨cZ, hcZ, hU₁, hU₂⟩ := tStructureEquivalent_iff.1 hU
@@ -210,7 +207,7 @@ theorem inPreferredClass_of_recollement [LocallySmall.{w} DZ] [HasCoproducts.{w}
     rw [show -cZ - -(a + 1 + cZ) = 0 + a + 1 by lia,
       show (0 : ℤ) - -(a + 1 + cZ) = a + 1 + cZ by lia] at h
     exact h _ (hjs 0 P hP0)
-  -- Lemma A.1 for the recollement, in the order written
+  -- the gluing of compactly generated `t`-structures along the recollement
   obtain ⟨hGc, hGg, -, -, hA1⟩ :=
     glued_tStructure_of_recollement R PZ hPZc P hPc hPg tU htU (a + 1 + cZ) hjP
   -- the `t`-structure on `D_Z` compactly generated by `i^* P[m]`, and the constant `c_U`

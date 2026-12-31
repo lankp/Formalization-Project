@@ -18,7 +18,9 @@ A morphism of finite type onto an irreducible scheme `Y` whose fibre over the ge
 geometrically irreducible has geometrically irreducible fibres over a nonempty open subscheme. The
 case of an integral source over the spectrum of a domain with geometrically reduced generic fibre
 is `AlgebraicGeometry.exists_open_geometricallyIrreducible_restrict_of_isDomain`; the general case
-follows by the finite universal homeomorphism of Tag 0550.
+follows by a finite universal homeomorphism over which the generic fibre is geometrically reduced,
+`AlgebraicGeometry.exists_finiteUniversalHomeomorphism_geometricallyReduced_genericFiber`
+(Tag 0550).
 
 ## Main results
 

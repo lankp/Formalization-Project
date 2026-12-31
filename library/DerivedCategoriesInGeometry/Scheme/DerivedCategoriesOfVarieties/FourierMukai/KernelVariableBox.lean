@@ -46,8 +46,9 @@ public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.HP
 Let `X` be a scheme over a field `k`, `ℰ` and `𝒢` finite locally free modules on `X`, and
 `M ∈ D(𝒪_X)`. With `Θ(V) = L f^*V ⊗^𝐋 𝒢` for complexes `V` of vector spaces,
 `Ψ_M(ℰ ⊠ 𝒢) ≅ Θ(RΓ(X, ℰ ⊗^𝐋 M))`. If `X` is proper and `M ∈ D^b_Coh(𝒪_X)`, then `RΓ(X, ℰ ⊗^𝐋 M)` is
-a finite sum of shifts of `k`, and `Ψ_M(ℰ ⊠ 𝒢)` is a direct summand of a finite sum of shifts of
-`𝒢`. The proof of [Stacks, Tag 0FZ6] uses this.
+a finite sum of shifts of `k`, and `Ψ_M(ℰ ⊠ 𝒢)` is a direct summand of a finite sum of shifts of `𝒢`
+([Stacks, Tag 0FZ6], in the proof). Here `smd(add(𝒢[a, b]))` denotes the direct summands of finite
+sums of the shifts `𝒢[-i]` with `i ∈ [a, b]`.
 
 ## Main definitions
 
@@ -92,20 +93,20 @@ def fourierMukaiBoxTwist (G : X.Modules) :
     DerivedCategory (Spec (.of k)).Modules ⥤ DerivedCategory X.Modules :=
   dpull f ⋙ dtenR X ((DerivedCategory.singleFunctor X.Modules 0).obj G)
 
-/-- `L f^*` commutes with the shift, by [Stacks, Tag 06YJ]. -/
+/-- `L f^*` commutes with the shift ([Stacks, Tag 06YJ]). -/
 local instance commShift_boxTwistPullback : (dpull f).CommShift ℤ :=
   DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift (f := f.toLRSHom.toShHom)
 
-/-- `L f^*` is exact, by [Stacks, Tag 06YJ]. -/
+/-- `L f^*` is exact ([Stacks, Tag 06YJ]). -/
 local instance isTriangulated_boxTwistPullback : (dpull f).IsTriangulated :=
   DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_isTriangulated (f := f.toLRSHom.toShHom)
 
-/-- `- ⊗^𝐋 A` commutes with the shift, by [Stacks, Tag 06YU]. -/
+/-- `- ⊗^𝐋 A` commutes with the shift ([Stacks, Tag 06YU]). -/
 local instance commShift_boxTwistTensor (A : DerivedCategory X.Modules) :
     (dtenR X A).CommShift ℤ :=
   (canonicalDerivedTensorProduct X.toRingedSpace.sheaf).commShiftLeft A
 
-/-- `- ⊗^𝐋 A` is exact, by [Stacks, Tag 06YU]. -/
+/-- `- ⊗^𝐋 A` is exact ([Stacks, Tag 06YU]). -/
 local instance isTriangulated_boxTwistTensor (A : DerivedCategory X.Modules) :
     (dtenR X A).IsTriangulated :=
   (canonicalDerivedTensorProduct X.toRingedSpace.sheaf).exact_left A
@@ -259,7 +260,7 @@ theorem derivedCategoryBBounded_dpush_tensorSingle [IsProper f] (E : X.Modules)
 
 /-- Let `f : X ⟶ Spec k` be proper and flat, `ℰ` and `𝒢` finite locally free, and
 `M ∈ D^b_Coh(𝒪_X)`. If `H^i(X, ℰ ⊗^𝐋 M) = 0` for `i ∉ [a, b]`, then `Ψ_M(ℰ ⊠ 𝒢)` lies in
-`smd(add(𝒢[a, b]))`, a step in the proof of [Stacks, Tag 0FZ6]. -/
+`smd(add(𝒢[a, b]))` ([Stacks, Tag 0FZ6], in the proof). -/
 theorem fourierMukaiKernelFunctor_box_mem_window [IsProper f] [Flat f] (E G : X.Modules)
     (hE : SheafOfModules.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) E)
     (hG : SheafOfModules.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) G)

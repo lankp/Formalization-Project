@@ -20,8 +20,8 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLe
 
 For a cartesian square of schemes with `g : Y' ⟶ Y` a morphism of affine schemes of finite Tor
 dimension, `f : X ⟶ Y` proper, `Y` Noetherian and `f`, `g` Tor independent, the base change map
-`L(g')^*a(K) ⟶ a'(Lg^*K)` of [Stacks, Tag 0AA6] is invertible for every `K ∈ D⁺_QCoh(𝒪_Y)`:
-[Stacks, Tag 0AA8], part (3).
+`L(g')^*a(K) ⟶ a'(Lg^*K)` ([Stacks, Tag 0AA6]) is invertible for every `K ∈ D⁺_QCoh(𝒪_Y)`
+([Stacks, Tag 0AA8], part (3)).
 
 ## Main results
 
@@ -175,7 +175,7 @@ theorem exists_hasTorAmplitude_derivedPushforward_structureSheaf
 
 end PushforwardStructureSheaf
 
-/-! ### [Stacks, Tag 0AA8] part (3) -/
+/-! ### Affine base change of finite Tor dimension -/
 
 section BaseChange
 
@@ -183,11 +183,11 @@ variable {X' X Y' Y : Scheme.{u}} [CompactSpace X'] [QuasiSeparatedSpace X'] [Co
   [QuasiSeparatedSpace X] [CompactSpace Y'] [QuasiSeparatedSpace Y'] [QuasiSeparatedSpace Y]
   {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
 
-/-- **[Stacks, Tag 0AA8], part (3).**  For a cartesian square with `g : Y' ⟶ Y` a morphism of affine
-schemes of finite Tor dimension, `f : X ⟶ Y` proper, `Y` Noetherian and `f`, `g` Tor independent,
-the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)` of [Stacks, Tag 0AA6] is invertible for every
-`K ∈ D⁺_QCoh(𝒪_Y)`.  That `g` has finite Tor dimension means that `Γ(Y', ⊤)` has finite Tor
-dimension over `Γ(Y, ⊤)`. -/
+/-- **Affine base change of finite Tor dimension** ([Stacks, Tag 0AA8], part (3)).  For a cartesian
+square with `g : Y' ⟶ Y` a morphism of affine schemes of finite Tor dimension, `f : X ⟶ Y` proper,
+`Y` Noetherian and `f`, `g` Tor independent, the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)`
+([Stacks, Tag 0AA6]) is invertible for every `K ∈ D⁺_QCoh(𝒪_Y)`.  That `g` has finite Tor dimension
+means that `Γ(Y', ⊤)` has finite Tor dimension over `Γ(Y, ⊤)`. -/
 @[stacks 0AA8 "part (3)"]
 theorem isIso_twistedInverseImageBaseChangeMap_app_of_finiteTorDimension
     (sq : IsPullback g' f' f g) [IsAffine Y] [IsAffine Y'] [IsProper f] [IsNoetherian Y]

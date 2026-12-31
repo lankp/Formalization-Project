@@ -150,9 +150,8 @@ restricted lifting problem has a solution mapping into an affine chart `W` of `X
 affine open `V` of `S`.
 
 This is `DCAG.Smooth.exists_isAffineOpen_chart_lift` shrunk to basic opens by
-`DCAG.Smooth.exists_finset_basicOpen_le` and reindexed by `Fin n`, which is the form the Čech
-complex of `DCAG.RingTheory.CechAcyclicity.cech_exact` consumes. It is the chart-exporting
-refinement of `DCAG.Smooth.exists_finset_basicOpen_lift`. -/
+`DCAG.Smooth.exists_finset_basicOpen_le` and reindexed by `Fin n`, as in the Čech complex of
+`DCAG.RingTheory.CechAcyclicity.cech_exact`. -/
 theorem exists_fin_basicOpen_chart_lift {X S T T' : Scheme.{u}} (f : X ⟶ S)
     [AlgebraicGeometry.Smooth f] [IsAffine T'] {i : T ⟶ T'}
     (hi : Thickenings.IsFirstOrderThickening i) (a : T ⟶ X) (h : T' ⟶ S)
@@ -192,8 +191,7 @@ of one lifting problem, both mapping into the affine chart `W`, whose difference
 vanishes are equal.
 
 Together with `DCAG.Smooth.exists_lift_of_derivation` this exhibits the solutions in a chart as
-a torsor, and it is the step of [Stacks Project, Tag 02H6] at which the corrected local solutions
-are shown to agree on overlaps. -/
+a torsor. So corrected local solutions agree on overlaps if their differences vanish. -/
 @[ega "IV 16.5.14" "Affine chart"]
 theorem eq_of_liftDiffDerivation_eq_zero (hW : IsAffineOpen W) (hcomm : a ≫ f = i ≫ h)
     (hb₁f : b₁ ≫ f = h) (hb₂f : b₂ ≫ f = h) (hb₁a : i ≫ b₁ = a) (hb₂a : i ≫ b₂ = a)

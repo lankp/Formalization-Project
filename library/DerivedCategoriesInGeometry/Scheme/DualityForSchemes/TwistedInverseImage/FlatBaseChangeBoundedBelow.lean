@@ -22,8 +22,8 @@ v          v
 Y' --g---> Y
 ```
 
-with `f` proper, `g` flat and `Y`, `Y'` Noetherian, the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)` of
-[Stacks, Tag 0AA6] is invertible for every `K ∈ D⁺_QCoh(𝒪_Y)`.
+with `f` proper, `g` flat and `Y`, `Y'` Noetherian, the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)`
+([Stacks, Tag 0AA6]) is invertible for every `K ∈ D⁺_QCoh(𝒪_Y)`.
 
 ## Main results
 
@@ -123,7 +123,7 @@ private theorem isIso_rightAdjointBaseChange_app_of_flat_right_of_isAffine
   rwa [twistedInverseImageBaseChangeMap_eq_rightAdjointBaseChange] at h
 
 /-- For `f` proper, `g` flat, `Y` and `Y'` Noetherian and affine opens `V ⊆ Y` and `V' ⊆ g⁻¹(V)`,
-the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)` of [Stacks, Tag 0AA6] is invertible on `f'⁻¹(V')` for
+the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)` ([Stacks, Tag 0AA6]) is invertible on `f'⁻¹(V')` for
 `K` bounded below. -/
 theorem isIso_map_rightAdjointBaseChange_app_of_isAffineOpen_of_flat_right
     (sq : IsPullback g' f' f g) (V : Y.Opens) (hV : IsAffineOpen V) (V' : Y'.Opens)
@@ -176,8 +176,7 @@ end Chart
 
 /-- **Flat base change of the twisted inverse image of a proper morphism.**  Let `f : X ⟶ Y` be
 proper and `g : Y' ⟶ Y` flat, with `Y` and `Y'` Noetherian.  Then the base change map
-`L(g')^*a(K) ⟶ a'(Lg^*K)` of [Stacks, Tag 0AA6] is invertible for every `K ∈ D⁺_QCoh(𝒪_Y)`.  See
-also [Stacks, Tag 0E9U]. -/
+`L(g')^*a(K) ⟶ a'(Lg^*K)` ([Stacks, Tag 0AA6]) is invertible for every `K ∈ D⁺_QCoh(𝒪_Y)`. -/
 theorem isIso_twistedInverseImageBaseChangeMap_app_of_isProper_of_flat_right
     {X' X Y' Y : Scheme.{u}} [QuasiSeparatedSpace Y'] [QuasiSeparatedSpace Y]
     {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}

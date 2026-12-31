@@ -143,8 +143,8 @@ theorem exists_sectionModuleShiftLinearMap_eq (U : s.base.Opens) (m j : ℤ)
   obtain ⟨x, rfl⟩ := hy
   exact ⟨_, mem_sectionModuleGrading_of (ℳ.shift m) U x, sectionModuleShiftAddHom_of ℳ U m j x⟩
 
-/-- The morphism `ℳ~ ⊗ 𝒪(m) ⟶ ℳ(m)~` on the chart over an affine open `W`: the morphism of
-[Stacks, Tag 01MT] for the graded module `Γ(W, ℳ)`. -/
+/-- The morphism `ℳ~ ⊗ 𝒪(m) ⟶ ℳ(m)~` on the chart over an affine open `W`: the multiplication
+`M~ ⊗ 𝒪(m) ⟶ M(m)~` on `Proj` for the graded module `M = Γ(W, ℳ)`. -/
 def moduleChartTwistHom (W : s.base.affineOpens) (m : ℤ) :
     tensorModules (AlgebraicGeometry.Proj (s.sectionRingGrading W.1))
       (moduleChart ℳ W) (twistChart s m W) ⟶ moduleChart (ℳ.shift m) W :=
@@ -270,8 +270,8 @@ theorem localApp_moduleSheafTwistChartHom_eq (m : ℤ) (W W' : s.base.affineOpen
     (fun _ _ hle _ _ _ q₁ q₂ ↦ (localApp_moduleSheafTwistChartHom_eq_of_le ℳ m hle q₂ q₁).symm)
     W W' U₁ U₂ V h₁ h₂
 
-/-- The canonical morphism `ℳ~ ⊗ 𝒪(m) ⟶ ℳ(m)~` on the relative `Proj`, glued from the morphisms of
-[Stacks, Tag 01MT] on the charts. -/
+/-- The canonical morphism `ℳ~ ⊗ 𝒪(m) ⟶ ℳ(m)~` on the relative `Proj`, glued from the
+multiplications `moduleChartTwistHom` on the charts. -/
 def moduleSheafTwistHom (m : ℤ) :
     tensorModules (relativeProj s) (moduleSheaf ℳ) (twistSheaf s m) ⟶ moduleSheaf (ℳ.shift m) :=
   AlgebraicGeometry.ModuleHomGlue.glueHom (relativeProjChart s)

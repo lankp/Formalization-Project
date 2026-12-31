@@ -14,16 +14,17 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.E
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Notions
 
 /-!
-# The hypotheses of Theorem 10.13 for the ideal sheaf of the diagonal
+# The ideal sheaf of the diagonal of an elliptic fibration as a kernel
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11, proof
-of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`): Theorem 10.13 (`thm:descent_ascent`) is
-applied with `f₁ = f₂ = f` an elliptic `X`-fibration (Reminder 11.2, `rem:elliptic_fibration`) and
+of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`): the theorem that equivalences descend
+from the closed fibres (Theorem 10.13, `thm:descent_ascent`) is
+applied with `f₁ = f₂ = f` an elliptic `X`-fibration (`IsEllipticFibration`) and
 `K = 𝓘_{Δ_f}`.  This file proves every hypothesis of `Equivalence.tfae_descentAscent` for these data
 (`IsEllipticFibration.isFlatHom_and_isPseudoCoherent_and_isRelPerfOver_diagIdeal`):
 
-* `X` Noetherian and `f` proper: part of Reminder 11.2;
-* `f` flat: a Gorenstein morphism is flat at every point (Stacks 0E14);
+* `X` Noetherian and `f` proper: part of the definition of an elliptic fibration;
+* `f` flat: a Gorenstein morphism is flat at every point;
 * `𝓘_{Δ_f} ∈ D_qc` and pseudo-coherent: `dbCoh_diagIdeal`
   (`FourierMukaiTheory/Examples/EllipticFibration/Coherence.lean`);
 * `𝓘_{Δ_f}` relatively perfect over both factors: Lemma 11.1
@@ -35,10 +36,9 @@ applied with `f₁ = f₂ = f` an elliptic `X`-fibration (Reminder 11.2, `rem:el
 
 * `DCAG.Examples.Elliptic.isRelativelyPerfect_shift`: relative perfectness is stable under
   shifts (Definition 4.1, `def:relative_perf_stacks`): if `E` is `f`-perfect, so is `E[n]`, since
-  `E[n] ⊗^L Lf^*A ≅ (E ⊗^L Lf^*A)[n]` and `D_qc`, `D^b_qc` are stable under shifts (Stacks 06UQ).
-* `Elliptic.IsEllipticFibration.isFlatHom_and_isPseudoCoherent_and_isRelPerfOver_diagIdeal`: the
-  hypotheses of Theorem 10.13 for `𝓘_{Δ_f}` (GL26, proof of Theorem 1.7,
-  `thm:elliptic_fibration_autoequivalence`): for an elliptic `X`-fibration `f : Y ⟶ X`, the data
+  `E[n] ⊗^L Lf^*A ≅ (E ⊗^L Lf^*A)[n]` and `D_qc`, `D^b_qc` are stable under shifts.
+* `Elliptic.IsEllipticFibration.isFlatHom_and_isPseudoCoherent_and_isRelPerfOver_diagIdeal`:
+  for an elliptic `X`-fibration `f : Y ⟶ X`, the data
   `f₁ = f₂ = f`, `K = 𝓘_{Δ_f}` satisfy the hypotheses of `Equivalence.tfae_descentAscent`: `X` is
   Noetherian, `f` is proper and flat, and `𝓘_{Δ_f}` lies in `D_qc(Y ×_X Y)`, is pseudo-coherent,
   and is relatively perfect over both factors.

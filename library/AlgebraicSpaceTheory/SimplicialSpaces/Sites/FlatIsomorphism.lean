@@ -120,7 +120,8 @@ private def tensorRightIsoId {D : Type*} [Category* D] [MonoidalCategory D] {X :
       fun a ↦ (MonoidalCategory.whisker_exchange a e.inv).symm
   i ≪≫ MonoidalCategory.rightUnitorNatIso D
 
-/-- An isomorphism of sheaves of commutative rings is flat, in the sense of [Stacks, Tag 03ER]. -/
+/-- An isomorphism of sheaves of commutative rings is flat: its target is flat as a module over its
+source ([Stacks, Tag 03ER]). -/
 theorem isFlatMap_of_isIso {C : Type u} [Category.{v, u} C]
     {J : GrothendieckTopology C}
     [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

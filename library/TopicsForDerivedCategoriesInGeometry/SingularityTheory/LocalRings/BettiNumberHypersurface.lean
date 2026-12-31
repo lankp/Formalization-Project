@@ -186,10 +186,7 @@ theorem ker_quotientLift_span_singleton_eq_ofList_map {R : Type*} [CommRing R] (
   rw [← Ideal.map_ofList, Ideal.ker_quotient_lift φ hH, hker, Ideal.ofList_cons, Ideal.map_sup,
     Ideal.map_quotient_self, bot_sup_eq]
 
-/-- The quotient of a local ring by an element of its maximal ideal is a local ring.  AxiomMath
-has this statement as `AlgebraicGeometry.isLocalRing_quotient_span_singleton`, in the module
-`StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.Boundedness.ZeroSchemeSectionsLength` of
-its third tier. -/
+/-- The quotient of a local ring by an element of its maximal ideal is a local ring. -/
 theorem isLocalRing_quotient_span_singleton_of_mem_maximalIdeal {r : Q} (hr : r ∈ maximalIdeal Q) :
     IsLocalRing (Q ⧸ Ideal.span {r}) :=
   have : Nontrivial (Q ⧸ Ideal.span {r}) := Ideal.Quotient.nontrivial_iff.mpr fun h ↦

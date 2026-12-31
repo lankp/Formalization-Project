@@ -31,46 +31,41 @@ public import Mathlib.CategoryTheory.Subfunctor.OfSection
 /-!
 # The finite part containing a section
 
-Fix a morphism `f : X ⟶ Y` of algebraic spaces over a scheme `S` with a section `σ : Y ⟶ X`.
-Inside the finite part `(X/Y)_fin` sits the subfunctor `(X/Y, σ)_fin` of those pairs `(a, Z)`
-whose open subspace contains the section of `T ×_Y X` over `T` induced by `σ`. Its inclusion is
-the transformation `t` of the source, and it is representable by open immersions; by open and
-closed immersions when `f` is separated; so `(X/Y, σ)_fin` is an open subspace of `(X/Y)_fin`
-whenever the latter is an algebraic space, and an open subscheme whenever it is a scheme.
+Fix a morphism `f : X ⟶ Y` of algebraic spaces over a scheme `S` with a section `σ : Y ⟶ X`. The
+points of the finite part `(X/Y)_fin` over `T` are the pairs `(a, Z)` of a morphism `a : T ⟶ Y` and
+an open subspace `Z` of `T ×_Y X` finite over `T`. Inside it sits the subfunctor `(X/Y, σ)_fin` of
+the pairs with `Z` containing the section of `T ×_Y X` over `T` induced by `σ`. Its inclusion is
+representable by open immersions; so `(X/Y, σ)_fin` is an open subspace of `(X/Y)_fin` whenever the
+latter is an algebraic space, and an open subscheme whenever it is a scheme.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.ContainsSection` — the condition on a pair of Stacks 04PC that it
-  contain the induced section, which is the `containsSection` field of Stacks 04RQ read as a
-  predicate.
+* `AlgebraicGeometry.Space.ContainsSection` — the condition on a pair `(a, Z)` that `Z` contain the
+  induced section.
 * `AlgebraicGeometry.Space.FinitePartWithSection` — the subfunctor `(X/Y, σ)_fin` together with
   its pointwise characterisation.
-* `AlgebraicGeometry.Space.finitePartWithSection` — the transformation `t` of Stacks 04RR.
+* `AlgebraicGeometry.Space.finitePartWithSection` — this subfunctor for the finite part
+  `AlgebraicGeometry.Space.finiteOpenSubspacePresheaf`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isOpenImmersion_finitePartWithSection` — Stacks 04RR, part (1).
-* `AlgebraicGeometry.Space.isOpenSubspace_finitePartWithSection` — part (3).
-* `AlgebraicGeometry.Space.openSubscheme_finitePartWithSection` — part (4).
+* `AlgebraicGeometry.Space.isOpenImmersion_finitePartWithSection` — the inclusion is an open
+  immersion.
+* `AlgebraicGeometry.Space.isOpenSubspace_finitePartWithSection` — it is an open subspace if
+  `(X/Y)_fin` is an algebraic space.
+* `AlgebraicGeometry.Space.openSubscheme_finitePartWithSection` — it is an open subscheme if
+  `(X/Y)_fin` is a scheme.
 
 ## Implementation notes
 
-The transformation `t` is presented as the inclusion of a subfunctor rather than as a bare
-morphism of presheaves, so that `(X/Y, σ)_fin` is literally a subobject of `(X/Y)_fin` and
-parts (3) and (4) are statements about that subobject. `FinitePartWithSection` bundles the
-subfunctor with the equivalence between membership and `ContainsSection`, which is what makes
-the inclusion *the* transformation of the source rather than some morphism with the same source
-and target.
-
-Parts (1) and (2) share one engine: the pullback of `(X/Y, σ)_fin` along a representable map is
-the preimage of that pair's own open subspace under the induced section, so any
-base-change-stable property of morphisms which holds for every pair's subspace inclusion holds
-for `t`. For part (1) that property is being an open immersion, which is the `isOpen` field of
-the pair; for part (2) it is being a closed immersion, which is Stacks 04PH.
+The pullback of `(X/Y, σ)_fin` along a morphism from a scheme is the preimage of the open subspace
+of the corresponding pair under the induced section. So a property of morphisms that is stable under
+base change and holds for the inclusion of every such open subspace holds for the inclusion of
+`(X/Y, σ)_fin`.
 
 Containment of the section is recorded as an actual factorisation through the inclusion of the
-subspace, not as a containment of images: the factorising morphism is unique because the
-inclusion is a monomorphism, so this carries no extra information and is directly usable.
+subspace, not as a containment of images: the factorising morphism is unique because the inclusion
+is a monomorphism, so this carries no extra information and is directly usable.
 
 ## References
 

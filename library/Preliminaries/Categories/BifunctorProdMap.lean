@@ -13,8 +13,7 @@ public import Mathlib.CategoryTheory.Functor.Currying
 # A bifunctor applied to a pair of morphisms
 
 A bifunctor `B : C₁ × C₂ ⥤ C₃` applied to a pair of composites splits as a composite in which each
-factor moves one of the components. The relative cup products of [Stacks, Tag 0B68] and [Stacks, Tag
-0B6C] are computed with these rules. -/
+factor moves one of the components. -/
 
 @[expose] public section
 

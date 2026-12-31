@@ -115,8 +115,8 @@ section Criterion
 
 variable {S' Y W : AlgebraicSpaces B S hS} (f : Y ⟶ S') (g : W ⟶ Y)
 
-/-- The points of `|Y|` at which the derived fibre of `M` is perfect (the set of GL26
-Lemma 6.7, `lem:perfect_locus_open`). -/
+/-- The points of `|Y|` at which the derived fibre of `M` is perfect.  For `Y` Noetherian and `M` in
+`D^b_coh(Y)` this set is open (`isOpen_setOf_exists_represents_perf_pull`, [GL26, Lemma 6.7]). -/
 def perfectFibreLocus (M : D B S hS Y) : Set (Pts Y) :=
   {q | ∃ s : Representative Y, s.Represents q ∧ Perf s.space ((pull s.hom).obj M)}
 
@@ -230,7 +230,9 @@ representative and `c' : W' ⟶ W`, `γ : W' ⟶ Y ×_{S'} Spec k` the base chan
 `t₁ : Y ×_{S'} Spec k ⟶ Y`, such that `L(c')^*G` is a compact generator of `D_qc(W')`.  If every
 point of `|Y|` over `[x]` lies in `U`, then `L(c')^*K` is `γ`-perfect.
 
-The proof uses Proposition 3.12 and Theorem 1.3. -/
+The pullback of `M` to `Y ×_{S'} Spec k` has perfect derived fibres, hence is perfect; it is
+`Rγ_*(L(c')^*K ⊗^L L(c')^*G)` by flat base change.  As `L(c')^*G` is a compact generator, `L(c')^*K`
+is quasi-perfect over `γ`, hence `γ`-perfect (`isRelativelyPerfect_tfae`, [GL26, Theorem 1.3]). -/
 theorem isRelativelyPerfect_of_forall_mem_perfectFibreLocus (hS' : IsNoetherianSpace S')
     (hf : IsProperHom f) (hg : IsProperHom g) (hgfl : IsFlatHom g) {K : D B S hS W}
     (hK : DbCoh W K) {G : D B S hS W} (hGp : Perf W G)
@@ -278,10 +280,9 @@ theorem isRelativelyPerfect_of_forall_mem_perfectFibreLocus (hS' : IsNoetherianS
 `L(c'_x)^*G` is a compact generator of `D_qc(W'_x)`.  There is a closed subset `C ⊆ |S'|` such
 that `L(c'_x)^*K` is `γ_x`-perfect iff `[x] ∉ C`.
 
-GL26: `C = |f|(|Y| ∖ U)`, `U` the open set of points at which the derived fibre of
-`M = Rg_*(K ⊗^L G) ∈ D^b_coh(Y)` is perfect (Lemma 6.7; `M` is bounded and coherent by
-Proposition 3.12 and Stacks 08GK), closed because `f` is proper.  The two inclusions are
-`mem_perfectFibreLocus_of_isRelativelyPerfect` and
+One takes `C = |f|(|Y| ∖ U)`, `U` the open set of points at which the derived fibre of
+`M = Rg_*(K ⊗^L G) ∈ D^b_coh(Y)` is perfect; `C` is closed because `f` is proper.  The two
+inclusions are `mem_perfectFibreLocus_of_isRelativelyPerfect` and
 `isRelativelyPerfect_of_forall_mem_perfectFibreLocus`. -/
 theorem isRelativelyPerfect_baseChange_iff (hS' : IsNoetherianSpace S') (hf : IsProperHom f)
     (hg : IsProperHom g) (hgfl : IsFlatHom g) {K : D B S hS W} (hK : DbCoh W K)
@@ -313,7 +314,7 @@ theorem isRelativelyPerfect_baseChange_iff (hS' : IsNoetherianSpace S') (hf : Is
 
 end Criterion
 
-/-! ### Proposition 12.8 -/
+/-! ### The relatively perfect locus is open -/
 
 section Proposition
 
@@ -342,17 +343,15 @@ private theorem nonempty_pull_cubeMap_boxObj_iso {T : AlgebraicSpaces B S hS} (t
     ((tensor _).mapIso (RelativelyPerfect.pullSquareIso (cubeMap_fst f₁ f₂ t) _)).app _ ≪≫
     ((tensor _).obj _).mapIso (RelativelyPerfect.pullSquareIso (cubeMap_snd f₁ f₂ t) _)⟩
 
-/-- **The fibres of the compact generator `Lg₁^*G₁ ⊗^L Lg₂^*G₂`** (GL26, proof of Proposition
-12.8, `prop:relatively_perfect_locus`: "`L(t^p_1 ∘ g^p_1)^*G₁ ⊗^L L(t^p_2 ∘ g^p_2)^*G₂` is a compact
+/-- **The fibres of the compact generator `Lg₁^*G₁ ⊗^L Lg₂^*G₂`** (GL26, proof of Proposition 12.8,
+`prop:relatively_perfect_locus`: "`L(t^p_1 ∘ g^p_1)^*G₁ ⊗^L L(t^p_2 ∘ g^p_2)^*G₂` is a compact
 generator (see Lemma 5.4)").  Let `S'` be Noetherian, `f_i : Y_i ⟶ S'` proper, `G_i` a compact
-generator of `D_qc(Y_i)` and `t : Spec k ⟶ S'` a representative of a point.  Then
-`L(t')^*(Lg₁^*G₁ ⊗^L Lg₂^*G₂) ≅ L(g^p_1)^*L(t^p_1)^*G₁ ⊗^L L(g^p_2)^*L(t^p_2)^*G₂`
-(Stacks 07A4, 0D6D)
-is a compact generator of `D_qc((Y₁ ×_{S'} Spec k) ×_k (Y₂ ×_{S'} Spec k))`: `L(t^p_i)^*G_i` is a
-compact generator of `D_qc(Y_i ×_{S'} Spec k)` (`t^p_i` is quasi-affine, being the base change of
-`t`, Stacks 09TF; `isCompactGeneratorQc_pull`), and Lemma 5.4 (`lem:neeman2023cor5_10`,
-`RelativelyQuasiPerfect.isCompactGeneratorQc_boxObj`)
-applies over `Spec k`. -/
+generator of `D_qc(Y_i)` and `t : Spec k ⟶ S'` a representative of a point.  Then `L(t')^*(Lg₁^*G₁
+⊗^L Lg₂^*G₂) ≅ L(g^p_1)^*L(t^p_1)^*G₁ ⊗^L L(g^p_2)^*L(t^p_2)^*G₂` is a compact generator of
+`D_qc((Y₁ ×_{S'} Spec k) ×_k (Y₂ ×_{S'} Spec k))`: `L(t^p_i)^*G_i` is a compact generator of
+`D_qc(Y_i ×_{S'} Spec k)` (`t^p_i` is quasi-affine, being the base change of `t`;
+`isCompactGeneratorQc_pull`), and box products of compact generators are compact generators on the
+fibre product over `Spec k` (`RelativelyQuasiPerfect.isCompactGeneratorQc_boxObj`, Lemma 5.4). -/
 theorem isCompactGeneratorQc_pull_cubeMap_boxObj (hS' : IsNoetherianSpace S')
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     (G₁ : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y₁.1 Y₁.2)

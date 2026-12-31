@@ -47,9 +47,9 @@ $W^\prime$ whose coefficient at a prime divisor $P^\prime$ is as follows: if $p$
 point of $P^\prime$ to the generic point of a prime divisor $P$ of $W$, the coefficient is
 $\operatorname{coeff}_P(D)$; otherwise, it is $0$."
 
-A prime divisor is given by its generic point, a point of codimension one.  The schemes are locally
-Noetherian and need not be normal.  On `ℚ`-Cartier divisors this is the pullback of Definition 9.2
-(2), by `AlgebraicGeometry.ratCartierPullback_eq_regularPullback`. -/
+A prime divisor is given by its generic point, a point of codimension one. The schemes are locally
+Noetherian and need not be normal. On `ℚ`-Cartier divisors this is the pullback `ratCartierPullback`
+([Lan26m, Definition 9.2 (2)]), by `AlgebraicGeometry.ratCartierPullback_eq_regularPullback`. -/
 @[paper Lan26m "def:vanishing-regular-pullback"]
 noncomputable def AlgebraicCycle.regularPullback {R : Type*} [Zero R] [IsLocallyNoetherian X]
     [IsLocallyNoetherian Y] (hp : p.IsRegular) (D : AlgebraicCycle Y R) : AlgebraicCycle X R where

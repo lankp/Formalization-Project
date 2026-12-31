@@ -33,7 +33,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 /-- Let `f : X ⟶ Y` be a flat surjective morphism of algebraic spaces over `S`. If `X` is regular
-and `Y` is locally Noetherian, then `Y` is regular (see [Stacks, Tag 06MK]). -/
+and `Y` is locally Noetherian, then `Y` is regular ([Stacks, Tag 06MK]). -/
 theorem hasEtaleLocalProperty_isRegular_of_isSurjective_of_isFlat
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}

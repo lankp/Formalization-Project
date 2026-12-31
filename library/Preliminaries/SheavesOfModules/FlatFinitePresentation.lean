@@ -103,7 +103,8 @@ private theorem isLocallyFiniteFreeSummand_of_isFlat_ringSheafSpelling
     ⟨i ≫ φ.hom, φ.inv ≫ r, by simp [hir]⟩
   exact ⟨V, hxV, n, ⟨ρ⟩⟩
 
-/-- Stacks 08BL. -/
+/-- A flat sheaf of modules of finite presentation on a ringed space is locally a direct summand of
+a finite free one ([Stacks, Tag 08BL]). -/
 @[stacks 08BL]
 theorem isLocallyFiniteFreeSummand_of_isFlat_of_isFinitePresentation
     (F : _root_.SheafOfModules.{u} (structureSheafRing X))

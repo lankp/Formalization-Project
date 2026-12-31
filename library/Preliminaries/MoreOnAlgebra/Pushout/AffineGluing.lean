@@ -37,8 +37,7 @@ space. For schemes see `SchemeTheory.MoreOnMorphisms.Pushout.SchemePushout`.
 
 ## Implementation notes
 
-The Stacks Project compares the structure sheaves as quasi-coherent modules, by their global
-sections. Here they are compared on the basic open sets, where all rings are localizations.
+The structure sheaves are compared on the basic open sets, where all rings are localizations.
 
 ## References
 

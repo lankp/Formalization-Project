@@ -22,7 +22,7 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locus.IsOpen
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Adjoint
 
 /-!
-# GL26 Theorem 1.3: `f`-perfect, coherent test objects, `f`-quasi-perfect
+# Relative perfectness tested by coherent complexes
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
 **Theorem 1.3** (`thm:stacky_all_coincide`; proved in §6, `sec:properness`): let `f : Y ⟶ X` be a
@@ -138,7 +138,7 @@ theorem exists_representative_isFiniteTypeHom_of_isClosedPt
   -- Stacks 0H1U: the residual space is a closed subspace
   obtain ⟨Z, i, ⟨hZalg, -, hred, hnoeth, hne, hsub, hpt⟩, hi⟩ :=
     (isClosed_singleton_iff_exists_isResidualSpaceAt_isClosedImmersion B S hS X.2 hN.2.2 p).1 hp
-  -- Stacks 06QX
+  -- the residual space has a flat cover by the spectrum of a field, locally of finite presentation
   obtain ⟨T, k, _, ⟨e⟩, f, hf, -, -⟩ :=
     (isReduced_locallyNoetherian_singleton_iff_hasFinitePresentationCover B S hS Z hZalg).1
       ⟨hred, hnoeth, hne, hsub⟩
@@ -213,7 +213,8 @@ theorem perf_of_forall_isClosedPt_perf_pull (hX : IsNoetherianSpace X) {M : D B 
 representative of a point with `Rx_*𝒪` pseudo-coherent, and `Q` a perfect object of `D(Y)`.  If
 `E ⊗^L Lf^*A ∈ D^b_coh(Y)` for all `A ∈ D^b_coh(X)`, then `Lx^*Rf_*(E ⊗^L Q)` is bounded: by the
 projection formula `Rf_*(E ⊗^L Q) ⊗^L Rx_*𝒪 ≅ Rf_*(E ⊗^L Q ⊗^L Lf^*Rx_*𝒪) ∈ D^b_qc(X)`, and
-Lemma 3.3 applies. -/
+an object `M ∈ D_qc(X)` with `M ⊗^L Rx_*𝒪` bounded has bounded `Lx^*M`
+(`dbqc_pull_representative_of_dbqc_tensorObj_push`). -/
 private theorem dbqc_pull_push_tensorObj_of_dbCoh_tensor (hX : IsNoetherianSpace X)
     (hY : IsNoetherianSpace Y) (hf : IsProperHom f) {E Q : D B S hS Y}
     (h2 : ∀ A : D B S hS X, DbCoh X A → DbCoh Y (tensorObj E ((pull f).obj A)))
@@ -239,11 +240,13 @@ private theorem dbqc_pull_push_tensorObj_of_dbCoh_tensor (hX : IsNoetherianSpace
     (Perfectness.dbqc_of_iso (asIso
       (smallEtaleProjectionFormulaMap B S hS f (tensorObj E Q) _)).symm h₄)
 
-/-- **Theorem 1.3, (2) ⇒ (3)** (`thm:stacky_all_coincide`), from the residual-space step
-(`exists_representative_isPseudoCoherent_push_structureDerived`) and
-`perf_of_forall_isClosedPt_perf_pull` (Lemma 6.7, Remark 3.11 and Proposition 3.12).  Let
+/-- **Theorem 1.3, (2) ⇒ (3)** (`thm:stacky_all_coincide`).  Let
 `f : Y ⟶ X` be a proper morphism of Noetherian algebraic spaces and `E ∈ D_qc(Y)` pseudo-coherent.
-If `E ⊗^L Lf^*A ∈ D^b_coh(Y)` for all `A ∈ D^b_coh(X)`, then `E` is `f`-quasi-perfect. -/
+If `E ⊗^L Lf^*A ∈ D^b_coh(Y)` for all `A ∈ D^b_coh(X)`, then `E` is `f`-quasi-perfect.  A closed
+point of `X` has a representative `x` with `Rx_*𝒪` pseudo-coherent
+(`exists_representative_isPseudoCoherent_push_structureDerived`), and an object of `D^b_coh(X)` with
+perfect fibres at the closed points is perfect (`perf_of_forall_isClosedPt_perf_pull`); this is
+applied to `Rf_*(E ⊗^L Q)` for perfect `Q`. -/
 theorem isQuasiPerfect_of_dbCoh_tensor (hX : IsNoetherianSpace X)
     (hY : IsNoetherianSpace Y) (hf : IsProperHom f) {E : D B S hS Y} (hEq : Dqc Y E)
     (hEpc : AlgebraicSpace.IsPseudoCoherent Y E)

@@ -20,7 +20,8 @@ public import TopicsForDerivedCategoriesInGeometry.Duality.RepresentedCoherent
 /-!
 # Projective compactification of a morphism between affine schemes
 
-A step of GL26 **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`): a morphism of finite type
+A step of the proof that `f^!` preserves `D^+_coh` (`DCAG.Duality.dplusCoh_upperShriek_obj`, [GL26,
+Lemma 5.15]): a morphism of finite type
 between affine schemes factors as an open immersion followed by a proper (indeed projective)
 morphism (`exists_isOpenImmersion_isProper_of_isAffine`): it is quasi-affine, the structure sheaf of
 the affine target is ample (Stacks 01QE), so it is H-quasi-projective (AxiomMath's

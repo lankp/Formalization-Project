@@ -13,8 +13,9 @@ public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProj
 # The functor of quadruples as a limit over quasi-compact schemes
 
 For a presheaf `Φ` on the site, `T ↦ lim Φ(W)` over the quasi-compact `W ⟶ T` is a presheaf.  If `X`
-is a sheaf, then a compatible family of points `W ⟶ X` comes from a unique point `T ⟶ X`, and the
-limit of the functor of quadruples is the functor of Stacks 084A.
+is a sheaf, then a compatible family of points `W ⟶ X` comes from a unique point `T ⟶ X`.  So an
+element of the limit of the functor of quadruples is a point `T ⟶ X` with a compatible family of
+quadruples over the restrictions of this point (Stacks 084A).
 
 ## Main definitions
 

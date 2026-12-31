@@ -21,7 +21,8 @@ it is not trivial [Mum70, p. 76, (vii)]. A nonzero section of `P` and its
 inverse image under `-1` would trivialize `P ⊗ (-1)^*P ≅ 𝒪` and hence `P`. The identity of
 `H¹(A, P)` factors through `H¹(A × A, p₁^*P ⊗ p₂^*P)`, which vanishes with `H⁰(A, P)`.
 
-For the Poincaré sheaf this gives `R(p₁)_*𝒫 ≅ e_*𝒪[-1]`, a step of [Lan26k, Example 5.3].
+For the Poincaré sheaf this gives `R(p₁)_*𝒫 ≅ e_*𝒪[-1]`, with `e` the neutral element. It is used
+in `DCAG.Examples.isEquivalenceOn_transformOver_poincareKernel` ([Lan26k, Example 5.3]).
 
 ## Main results
 

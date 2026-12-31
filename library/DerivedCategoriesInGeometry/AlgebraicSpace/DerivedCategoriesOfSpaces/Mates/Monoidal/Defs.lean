@@ -89,7 +89,8 @@ instance Dqc_isMonoidal : @ObjectProperty.IsMonoidal _ _ (monoidalD X) (Dqc X) :
     prop_tensor E F hE hF := qcohDerived_smallEtaleDerivedTensor X E F hE hF }
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `D_qc(X)` is a monoidal category with
-tensor product `⊗^L` and unit `𝒪_X`.  The proof uses Stacks 08F5. -/
+tensor product `⊗^L` and unit `𝒪_X`: a monoidal subcategory of `D(𝒪_X)`, since `⊗^L` preserves
+quasi-coherent cohomology ([Stacks, Tag 08F5]). -/
 @[instance_reducible]
 def monoidalDqc : MonoidalCategory (Dqc X).FullSubcategory :=
   letI := monoidalD X
@@ -97,7 +98,7 @@ def monoidalDqc : MonoidalCategory (Dqc X).FullSubcategory :=
   inferInstance
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `D_qc(X)` is a symmetric monoidal
-category.  The proof uses Stacks 08F5. -/
+category, with the symmetry of `D(𝒪_X)`. -/
 @[instance_reducible]
 def symmetricDqc : @SymmetricCategory (Dqc X).FullSubcategory _ (monoidalDqc X) :=
   letI := monoidalD X
@@ -145,8 +146,8 @@ section Pullback
 variable {X} {X' : AlgebraicSpaces B S hS}
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `Lg^* : D(𝒪_X) ⥤ D(𝒪_{X'})` is
-a monoidal functor for the monoidal structures of Stacks 0FPT (`monoidalD`), with the isomorphisms
-of Stacks 07A4 as its tensor structure: AxiomMath's
+a monoidal functor for the monoidal structures `monoidalD`, with the isomorphisms `Lg^*(K ⊗^L L) ≅
+Lg^*K ⊗^L Lg^*L` ([Stacks, Tag 07A4]) as its tensor structure: AxiomMath's
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackMonoidal`. -/
 @[instance_reducible]
 def pullMonoidal (g : X' ⟶ X) :

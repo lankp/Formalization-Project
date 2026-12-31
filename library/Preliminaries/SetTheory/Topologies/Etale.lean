@@ -32,9 +32,9 @@ public import Preliminaries.Tags.EgaSgaAttribute
 
 ## Implementation notes
 
-A big étale site of [Stacks, Tag 021A] has a set of objects and a set of coverings. The objects of
-`BigEtaleSite` form an essentially small class instead: all schemes of size below the cutoff. Its
-coverings are all étale coverings whose index set has cardinality at most a bound.
+A big étale site in the sense of [Stacks, Tag 021A] has a set of objects and a set of coverings. The
+objects of `BigEtaleSite` form an essentially small class instead: all schemes of size below the
+cutoff. Its coverings are all étale coverings whose index set has cardinality at most a bound.
 
 ## References
 

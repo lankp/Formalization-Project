@@ -21,7 +21,8 @@ bounded below derived category of `𝒪_X`-modules to spectral sequences of `Γ(
 
 ## Main definitions
 
-* `DCAG.Cohomology.LerayCard.LeraySpectralSequenceData`: the data of [Stacks, Tag 01F2].
+* `DCAG.Cohomology.LerayCard.LeraySpectralSequenceData`: a functor to spectral sequences with this
+  second page and abutment, and the sequence in low degrees ([Stacks, Tag 01F2]).
 * `DCAG.Cohomology.LerayCard.pageTwoNatIsoDerived`: the second page of the spectral sequence of the
   truncations of an object, after a triangulated functor.
 * `DCAG.Cohomology.LerayCard.leraySequence`: the spectral sequence of a morphism of ringed spaces.
@@ -36,9 +37,8 @@ bounded below derived category of `𝒪_X`-modules to spectral sequences of `Γ(
 ## Implementation notes
 
 The spectral sequence comes from the canonical truncations of `Rf_* K`, not from a Cartan–Eilenberg
-resolution as in [Stacks, Tag 015N], since it is then a functor in `K`. The abelian sheaves of
-`abelianLowDegree` have coefficients in the universe of the space, where Mathlib has the exactness
-of the inverse image.
+resolution, since it is then a functor in `K`. The abelian sheaves of `abelianLowDegree` have
+coefficients in the universe of the space, where Mathlib has the exactness of the inverse image.
 
 ## References
 
@@ -147,9 +147,10 @@ theorem abutsTo_leraySequence (K : DerivedCategory.Plus (ModuleSheaves X)) :
 
 end Leray
 
-/-- The data of [Stacks, Tag 01F2] for a morphism of ringed spaces `f : X ⟶ Y`: a functor to
+/-- The Leray spectral sequence of a morphism of ringed spaces `f : X ⟶ Y`, as data: a functor to
 spectral sequences of `Γ(Y, 𝒪_Y)`-modules with second page `H^p(Y, R^q f_* K)` and abutment the
-hypercohomology of `X`, and the sequence in low degrees for sheaves of abelian groups. -/
+hypercohomology of `X`, and the sequence in low degrees for sheaves of abelian groups
+([Stacks, Tag 01F2]). -/
 structure LeraySpectralSequenceData {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) where
   /-- The canonical low-degree sequence for abelian sheaves on the underlying spaces. -/
   abelianLowDegree : LerayLowDegree.AbelianLerayLowDegreeData.{u, v} f.hom.base

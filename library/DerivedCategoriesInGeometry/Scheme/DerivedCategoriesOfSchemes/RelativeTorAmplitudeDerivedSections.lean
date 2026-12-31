@@ -22,8 +22,8 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MonoHomo
 
 Let `f : X ⟶ S` be a morphism of schemes, `E` an object of `D(𝒪_X)` with quasi-coherent cohomology
 sheaves, and `U ⊆ f ⁻¹ᵁ V` a compatible pair of affine opens. Then `RΓ(U, E)`, read over `Γ(S, V)`,
-has Tor amplitude in `[a, b]` exactly when `E_y` has Tor amplitude in `[a, b]` over `𝒪_{S, f y}`
-for every `y ∈ U`. This gives the Tor clause of Stacks 0DI2.
+has Tor amplitude in `[a, b]` exactly when `E_y` has Tor amplitude in `[a, b]` over `𝒪_{S, f y}` for
+every `y ∈ U`. So finite Tor dimension over `S` can be tested on affine opens ([Stacks, Tag 0DI2]).
 
 ## Main results
 
@@ -31,7 +31,9 @@ for every `y ∈ U`. This gives the Tor clause of Stacks 0DI2.
   unchanged by restriction to an open subscheme.
 * `AlgebraicGeometry.Scheme.Hom.forall_hasTorAmplitudeAtPoint_iff_derivedSections`: the affine
   comparison.
-* `AlgebraicGeometry.Scheme.Hom.torDimension_derivedSections_tfae`: the Tor clause of Stacks 0DI2.
+* `AlgebraicGeometry.Scheme.Hom.torDimension_derivedSections_tfae`: locally finite Tor dimension of
+  `E` over `S`, finite Tor dimension of `RΓ(U, E)` over `Γ(S, V)` for all such pairs, and the same
+  for pairs that cover, are equivalent.
 
 -/
 

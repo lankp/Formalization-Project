@@ -16,16 +16,17 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.GroupoidSchemeEtaleLo
 /-!
 # Quasi-splitting on an étale neighbourhood of a point
 
-Let `(U, R, s, t, c)` be a groupoid scheme over `S` with `s` and `t` separated and locally of
-finite type, let `u ∈ U`, and let `s` be quasi-finite at the identity arrow `e(u)`; this is
-Situation 04RV.  Then there are an algebraic space `U'`, an étale morphism `g : U' ⟶ U` and a
-point `u' : Spec κ(u) ⟶ U'` over `u` such that `R' = R|_{U'}` is quasi-split over `u'`.  This is
-**Stacks 04RW**.
+Let `(U, R, s, t, c)` be a groupoid scheme over `S` with `s` and `t` separated and locally of finite
+type, let `u ∈ U`, and let `s` be quasi-finite at the identity arrow `e(u)`; this is a
+*quasi-splitting situation* (`AlgebraicGeometry.Space.QuasiSplittingSituation`). Then there are an
+algebraic space `U'`, an étale morphism `g : U' ⟶ U` and a point `u' : Spec κ(u) ⟶ U'` over `u` such
+that `R' = R|_{U'}` is quasi-split over `u'`.
 
-The neighbourhood is the finite part `U' = (R_s/U, e)_{fin}` of Stacks 04RU with its étale
-projection, the point is the pair `(u, Z_u)` with `Z_u` the open and closed piece of the fibre
-`F_u = R ×_{s, U} Spec κ(u)` supported on `e(u)`, and the quasi-splitting is the universal open
-`Z_univ` read inside `R|_{U'}`.
+The neighbourhood is the finite part `U' = (R_s/U, e)_{fin}` with its étale projection
+(`AlgebraicGeometry.Space.FinitePartUniversalOpen`), and the point is the pair `(u, Z_u)` with `Z_u`
+the open and closed piece of the fibre `F_u = R ×_{s, U} Spec κ(u)` supported on `e(u)`.  This file
+constructs `Z_u` and the point.  The quasi-splitting is `Z_univ` read inside `R|_{U'}`,
+`AlgebraicGeometry.Space.FinitePartUniversalOpen.restrictedSubgroupoid`.
 
 ## Main results
 
@@ -40,33 +41,19 @@ projection, the point is the pair `(u, Z_u)` with `Z_u` the open and closed piec
 
 ## Implementation notes
 
-Situation 04RV asks quasi-finiteness of the source only at `e(u)`, so the summand `Z_u` is the
-singleton `{e(u)}`, and the point `u' = (u, Z_u)` exists only because the unit of the finite
-part is the identity arrow of the groupoid scheme there.  That identification is
-`AlgebraicGeometry.Space.unitArrowSite_eq`, proved from
-`DCAG.Groupoids.GroupoidScheme.realization_identity_yonedaMap`: the identity arrow of a groupoid
-in functors is characterized as the arrow with both endpoints at the object which composes with
-itself to itself, and `e(u)` has that property by the unit axioms of a groupoid scheme.
+The source is quasi-finite only at `e(u)`, so the summand `Z_u` is the singleton `{e(u)}`, and the
+point `u' = (u, Z_u)` exists only because the unit of the finite part is the identity arrow of the
+groupoid scheme there. That identification is `AlgebraicGeometry.Space.unitArrowSite_eq`, proved
+from `DCAG.Groupoids.GroupoidScheme.realization_identity_yonedaMap`: the identity arrow of a
+groupoid in functors is characterized as the arrow with both endpoints at the object which composes
+with itself to itself, and `e(u)` has that property by the unit axioms of a groupoid scheme.
 
-The chain which turns an open of the fibre into a section of `(R_s/U, e)_{fin}` is carried out
-here under the hypothesis that the open contains the point the unit section carries, which is
-weaker than the description of the open used in Situation 04RL
-(`AlgebraicGeometry.Space.etaleLocalFibrePoint`) and in Situation 0DTB
-(`AlgebraicGeometry.Space.etaleLocalStabilizerFibrePoint`), and holds for the singleton
-`{e(u)}`.
+An open of the fibre, finite over `κ(u)`, gives a section of `(R_s/U, e)_{fin}` as soon as it
+contains the point the unit section carries, as the singleton `{e(u)}` does.
 
-The quasi-splitting is weaker than the splitting conditions of Stacks 04RK parts (1) and (2):
-it asks only that the open finite subgroupoid contain the identity arrow at the point, which
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.isQuasiSplitAt_of_openFiniteSubgroupoid` supplies
-for every point from `Z_univ` alone.  So no containment of arrows over `u'` is needed, and the
-hypotheses of Situation 04RV are consumed only in producing `Z_u`.
-
-## References
-
-* [Stacks Project, Tag 04RK](https://stacks.math.columbia.edu/tag/04RK)
-* [Stacks Project, Tag 04RU](https://stacks.math.columbia.edu/tag/04RU)
-* [Stacks Project, Tag 04RV](https://stacks.math.columbia.edu/tag/04RV)
-* [Stacks Project, Tag 04RW](https://stacks.math.columbia.edu/tag/04RW)
+A quasi-splitting is an open finite subgroupoid that contains the identity arrow at the point, which
+`AlgebraicGeometry.GroupoidInAlgebraicSpaces.isQuasiSplitAt_of_openFiniteSubgroupoid` proves for
+`Z_univ` at every point. So quasi-finiteness is used only for `Z_u`.
 -/
 
 @[expose] public noncomputable section
@@ -390,9 +377,9 @@ end Mem
 
 /-! ### The open of the fibre supported on the identity arrow -/
 
-/-- In the quasi-splitting situation of Stacks 04RV the identity arrow `e(u)` cuts out an open
-and closed subscheme of the fibre `F_u = R ×_{s, U} Spec κ(u)` of the source over `u` which is
-finite over the residue field `κ(u)`.
+/-- In a quasi-splitting situation the identity arrow `e(u)` cuts out an open and closed subscheme
+of the fibre `F_u = R ×_{s, U} Spec κ(u)` of the source over `u` which is finite over the residue
+field `κ(u)`.
 
 This is the summand `Z_u` of `F_u` from which the étale neighbourhood is built; it comes from
 the quasi-finiteness of the source at `e(u)`. -/

@@ -1089,8 +1089,8 @@ variable {R : Type u} [CommRing R]
 
 open CochainComplex CochainComplex.HomComplex
 
-/-- The currying isomorphism of Stacks 0A5Y on a homogeneous summand, with the degrees supplied
-as equalities rather than as sums. -/
+/-- The currying isomorphism `Hom^•(K, Hom^•(L, M)) ≅ Hom^•(K ⊗ L, M)` on a homogeneous summand,
+with the degrees supplied as equalities rather than as sums. -/
 lemma curryIso_hom_apply_degree
     (K L M : CochainComplex (ModuleCat R) ℤ) (n r s t p q : ℤ)
     (hrs : r + s = t) (htp : t + n = p) (hrq : r + n = q)
@@ -1117,7 +1117,7 @@ private lemma tensorHomEquiv_apply
   convert h using 1
 
 /-- The tensor–Hom adjunction `(- ⊗ M) ⊣ Hom^•(M, -)` on cochain complexes, obtained from the
-transpose bijection of Stacks 0A5Y. -/
+bijection `(K ⟶ Hom^•(M, L)) ≃ (K ⊗ M ⟶ L)`. -/
 noncomputable def tensorHomAdjunction
     (M : CochainComplex (ModuleCat R) ℤ) :
     tensorRight M ⊣ DCAG.HomComplex.MonoidalClosed.homComplexFunctor M :=

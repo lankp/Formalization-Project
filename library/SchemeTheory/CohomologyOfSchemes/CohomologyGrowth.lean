@@ -304,11 +304,12 @@ private theorem isBigO_finrankCohomologyTwist_of_differenceSequences
       exact (ih f L T.X₃ hT₃ (q + 1)).add (ih f L S.X₃ hS₃ q)
   · exact_mod_cast finrankCohomologyTwist_succ_le_of_differenceSequences k f L G hS hT eS eT e p m
 
-/-- **[Deb01, Proposition 1.31 (a)], the structure sheaf of an integral scheme.**  Assume the bound
-in dimension at most `d` (`TwistGrowthBound k d`).  On an integral proper `k`-scheme `X` of nonzero
+/-- **[Deb01, Proposition 1.31 (a)], the structure sheaf of an integral scheme.** Assume the bound
+in dimension at most `d` (`TwistGrowthBound k d`). On an integral proper `k`-scheme `X` of nonzero
 dimension at most `d + 1`, $h^p(X, L^{\otimes m}) = O(m^{d+1})$: a regular meromorphic section of
-`L` (Stacks, Tag 02OZ) gives the two exact sequences of Tag 02P2, with third terms of support of
-dimension at most `d`. -/
+`L` (`exists_isRegularMeromorphicSection_of_hasNoEmbeddedPoints`) has a nonzero ideal of
+denominators `I`, with monomorphisms from `I` to $\mathcal{O}_X$ and to `L` ([Stacks, Tag 02P2])
+whose cokernels have support of dimension at most `d`. -/
 private theorem isBigO_finrankCohomologyTwist_unit_of_isIntegral (ih : TwistGrowthBound k d)
     [IsIntegral X] (h₀ : natDimSupp (SheafOfModules.unit X.ringCatSheaf) ≠ 0)
     (hd : natDimSupp (SheafOfModules.unit X.ringCatSheaf) ≤ d + 1) (p : ℕ) :

@@ -10,20 +10,18 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Diagonal
 
 /-!
-# Kernels over algebraic spaces: GL26 Lemmas 2.25 and 2.26
+# The kernel of the identity and the kernel of a composite
 
-Guisado Villalgordo–Lank (GL26), §2.5.  The proofs use Stacks 08F4, 08F5, 08IN, 0D6D and 0A1K/08IR
-(`AlgebraicSpace/DerivedCategoriesOfSpaces/DqcFunctors/Defs.lean`).
-
-* **Lemma 2.25** (`lem:funct_on_kernel`): `nonempty_transformOver_diagKernel_iso`
-  (`IntegralTransform.nonempty_transformOver_diagKernel_iso_of_isProper`);
-* **Lemma 2.26** (`lem:convolution`): `nonempty_transformOver_comp_iso_convolution`
-  (`IntegralTransform.nonempty_transformOver_comp_iso_convolution_of_isProper`).
-
+The two theorems on kernels of integral transforms of algebraic spaces over a base `S`: the direct
+image `RΔ_*𝒪_Y` of the structure sheaf along the diagonal of a proper `Y ⟶ S` is the kernel of the
+identity, and the composite of the transforms with kernels `K₁` and `K₂` has the kernel
+`K₂ ⋆ K₁ = Rp₁₃_*(Lp₁₂^*K₁ ⊗^L Lp₂₃^*K₂)`.  Both rest on the projection formula, the second also on
+flat base change.
 ## Main results
 
-* `nonempty_transformOver_diagKernel_iso`: Lemma 2.25 (`lem:funct_on_kernel`).
-* `nonempty_transformOver_comp_iso_convolution`: Lemma 2.26 (`lem:convolution`).
+* `nonempty_transformOver_diagKernel_iso`: `Φ_{RΔ_*𝒪_Y} ≅ id` ([GL26, Lemma 2.25]).
+* `nonempty_transformOver_comp_iso_convolution`: `Φ_{K₂} ∘ Φ_{K₁} ≅ Φ_{K₂ ⋆ K₁}`
+  ([GL26, Lemma 2.26]).
 
 ## References
 

@@ -100,7 +100,7 @@ theorem pec_of_isEmpty (Y : AlgebraicSpaces B S hS)
   exact tStructureEquivalent_iff.2 ⟨1, one_pos, fun E _ ↦ (tG.isLE_of_isZero (hz E) 0).le,
     fun E _ ↦ ((WeakApproximability.standardTStructure Y _).isLE_of_isZero (hz E) 1).le⟩
 
-/-! ### Lemma A.9 -/
+/-! ### Every quasi-compact quasi-separated algebraic space satisfies P.E.C. -/
 
 section LemmaA9
 

@@ -18,9 +18,10 @@ public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 # The twisted inverse image along the diagonal of a proper flat morphism
 
 Let `Y` be a quasi-compact and quasi-separated scheme and `f : X ⟶ Y` proper, flat and of finite
-presentation, with diagonal `Δ : X ⟶ X ×_Y X`.  Let `a`, `c` be the right adjoints of `Rf_*`,
-`RΔ_*` on `D_QCoh` ([Stacks, Tag 0A9E]).  Then `c(L pr₁^* a(K)) ≅ Lf^*K` for every
-`K ∈ D_QCoh(𝒪_Y)`.  For `K = 𝒪_Y` this is an equation of [Stacks, Tag 0E2P].
+presentation, with diagonal `Δ : X ⟶ X ×_Y X`.  Let `a`, `c` be the right adjoints of `Rf_*`, `RΔ_*`
+on `D_QCoh` ([Stacks, Tag 0A9E]).  Then `c(L pr₁^* a(K)) ≅ Lf^*K` for every `K ∈ D_QCoh(𝒪_Y)`.  For
+`K = 𝒪_Y` this is `c(L pr₁^* ω) ≅ 𝒪_X` for the relative dualizing complex `ω = a(𝒪_Y)`
+([Stacks, Tag 0E2P]).
 
 ## Main results
 

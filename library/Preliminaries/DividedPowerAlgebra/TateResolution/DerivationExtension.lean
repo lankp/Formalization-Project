@@ -36,8 +36,9 @@ $P\langle V\rangle\langle S\rangle$ if and only if $j(s)$ is a boundary there.
 A derivation of $P\langle V\rangle$ is given by a Γ-derivation of `A`, of which only the restriction
 to $P\langle V\rangle$ matters.  The signs are those of `GammaDerivation`: a derivation $\vartheta$
 of degree $-n$ satisfies $\vartheta(xy)=\vartheta(x)y+(-1)^{n|x|}x\vartheta(y)$ and
-$d\vartheta=(-1)^n\vartheta d$.  The map $j(x)=(-1)^{n|x|}\vartheta(x)$ then satisfies the
-conditions $j(xy)=(-1)^{n|y|}j(x)y+xj(y)$ and $dj=jd$ of [Gul68].
+$d\vartheta=(-1)^n\vartheta d$.  The map $j(x)=(-1)^{n|x|}\vartheta(x)$ then satisfies
+$j(xy)=(-1)^{n|y|}j(x)y+xj(y)$ and $dj=jd$, the conditions for a derivation in the convention of
+[Gul68].
 
 ## References
 

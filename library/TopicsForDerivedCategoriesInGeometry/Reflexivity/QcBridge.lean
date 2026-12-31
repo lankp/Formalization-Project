@@ -11,44 +11,32 @@ public import TopicsForDerivedCategoriesInGeometry.Reflexivity.CanonicalMorphism
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Involution
 
 /-!
-# The canonical morphism for the internal Hom of `D_qc`, and Lemma 2.11
+# The canonical morphism into the double dual, for the internal Hom of `D_qc`
 
-GL26 states Proposition 5.16 (`prop:ballard_quasi_perfect_involution`) for the internal Hom
-`𝐑𝓗om` of `D_qc(Y)` (bold in GL26) and Definition 8.1 for the derived sheaf Hom `ℝ𝓗om` of `D(Y)`
-(blackboard).  The proof of Lemma 8.5 (`lem:involution_for_f_perfect`, second paragraph) passes
-from one to the other by Lemma 2.11 (`lem:internal_hom`) and Stacks 0A8A.  This file does that step
-for the canonical morphisms themselves.
-
-The commutation `qcReflexMap_comp` shows that the canonical morphisms themselves correspond under
-the isomorphism of Lemma 2.11.
+There are two internal Homs: the derived sheaf Hom `R𝓗om` of `D(X)`, with which derived reflexive
+complexes are defined ([GL26, Definition 8.1]), and the internal Hom `𝐑𝓗om = Q ∘ R𝓗om` of `D_qc(X)`,
+for the right adjoint `Q` of the inclusion `i : D_qc(X) ⟶ D(X)` ([GL26, Lemma 2.11]).  Both have a
+canonical morphism `E ⟶ Hom(Hom(E, A), A)`.  This file shows that the two correspond if the
+complexes `R𝓗om` involved have quasi-coherent cohomology.
 
 ## Main results
 
 * `RelativelyQuasiPerfect.qcReflexMap adj E A : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)` in `D_qc(X)`, defined in
   `TopicsForDerivedCategoriesInGeometry/RelativelyQuasiPerfect/PushforwardBiduality.lean`: the
-  canonical morphism of GL26 (proof of
-  Proposition 5.16) for `𝐑𝓗om = Q ∘ R𝓗om(i -, i -)` (`AlgebraicSpace.qcHom`, Lemma 2.11) and the
-  adjunction `- ⊗^L E ⊣ 𝐑𝓗om(E, -)` of `D_qc(X)` (`AlgebraicSpace.tensorQcRightQcHomAdj`): the
-  transpose of the symmetry (`AlgebraicSpace.braidQc`) followed by the evaluation, as `reflexMap` on
-  `D(X)`.  At `A = f^×𝒪_X` it is the morphism `ν` of Proposition 5.16,
-  `RelativelyQuasiPerfect.bidualNu` (`bidualNu_eq_qcReflexMap`, by definition).
+  canonical morphism for `𝐑𝓗om = Q ∘ R𝓗om(i -, i -)` (`AlgebraicSpace.qcHom`) and the adjunction
+  `- ⊗^L E ⊣ 𝐑𝓗om(E, -)` of `D_qc(X)` (`AlgebraicSpace.tensorQcRightQcHomAdj`): the transpose of the
+  symmetry (`AlgebraicSpace.braidQc`) followed by the evaluation, as `reflexMap` on `D(X)`.  At
+  `A = f^×𝒪_X` it is `RelativelyQuasiPerfect.bidualNu`, which is an isomorphism for `E`
+  `f`-quasi-perfect ([GL26, Proposition 5.16]).
 * `qcReflexMap_comp`: if `R𝓗om(E, A)` and `R𝓗om(i𝐑𝓗om(E, A), A)` have quasi-coherent cohomology,
   then `i(qcReflexMap) ≫ ψ = reflexMap E A` for the isomorphism
-  `ψ : i𝐑𝓗om(𝐑𝓗om(E, A), A) ≅ R𝓗om(R𝓗om(E, A), A)` built from the counit of `i ⊣ Q` (Lemma 2.11).
+  `ψ : i𝐑𝓗om(𝐑𝓗om(E, A), A) ≅ R𝓗om(R𝓗om(E, A), A)` built from the counit of `i ⊣ Q`.
 * `isIso_qcReflexMap_iff`: under the same hypotheses, `qcReflexMap` is an isomorphism iff
   `reflexMap` is.
-
-## Implementation notes
-
-The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks
-08F5), through `tensorQcRight`, and, for `bidualNu_eq_qcReflexMap`, the theorems through which `f^×`
-is defined (`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`).
 
 ## References
 
 * [GL26] Lemmas 2.11 and 8.5, Proposition 5.16, Definition 8.1.
-* [Stacks Project](https://stacks.math.columbia.edu), Tag 0A8A.
 -/
 
 @[expose] public noncomputable section

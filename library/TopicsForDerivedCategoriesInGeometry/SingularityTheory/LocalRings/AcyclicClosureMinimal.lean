@@ -210,8 +210,9 @@ Source statement (in the proof): "Let $f$ be a polynomial of degree $d-1$ such t
 for all $p$.  We shall first show that in the product formula […] there are at most $d$ factors in
 the denominator."
 
-The factors in the denominator correspond to the variables of even degree, by [Avr98, Theorem
-7.1.3]; here `d = D + 1`, and a polynomial of degree $d-1$ is at most $c(n+1)^{d-1}$ for some `c`.
+The factors in the denominator correspond to the variables of even degree: their numbers are the
+exponents in the product formula for the Poincaré series (`deviation_eq`, [Avr98, Theorem 7.1.3]);
+here `d = D + 1`, and a polynomial of degree $d-1$ is at most $c(n+1)^{d-1}$ for some `c`.
 -/
 @[paper Gul80 "2.3" "(iii) implies (i), the variables of even degree"]
 theorem finite_even_and_card_le (hT : T.IsAcyclicClosure)

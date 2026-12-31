@@ -20,8 +20,9 @@ import Preliminaries.Tags.StacksAttribute
 On a ringed site `X : RingedSite.{u, v, w}`: the total tensor complex of two complexes concentrated
 in degrees `≤ a` and `≤ b` is concentrated in degrees `≤ a + b`, every bounded above object has a
 K-flat representative concentrated in the same degrees, and so `K ⊗^L L` lies in `D^{≤ a + b}`
-when `K` lies in `D^{≤ a}` and `L` in `D^{≤ b}`: the statements of `RightTExactness.lean` without
-its single-universe restriction.
+when `K` lies in `D^{≤ a}` and `L` in `D^{≤ b}`.
+`Preliminaries.CohomologyOnSites.DerivedTensor.BoundedAbove` has these statements for a site in one
+universe.
 
 ## References
 
@@ -70,9 +71,9 @@ theorem isStrictlyLE_mapBifunctor (P Q : CochainComplex (RingedSite.Modules.{u, 
   exact hz.eq_of_src _ _
 
 /-- **A bounded above object of `D(O)` has a K-flat representative with the same bound**: a
-representative is resolved by a complex of flat modules vanishing above the bound (Stacks 05T7,
-every module being a quotient of a flat one), which is K-flat by Stacks 06YQ. The site universes
-are free of the universe of the sections. -/
+representative is resolved by a complex of flat modules vanishing above the bound, since every
+module is a quotient of a flat one, and a bounded above complex of flat modules is K-flat. The site
+universes are free of the universe of the sections. -/
 theorem exists_isKFlat_isStrictlyLE_representative (K : RingedSite.DerivedModules.{u, v, w, d} X)
     (a : ℤ) [K.IsLE a] :
     ∃ F : CochainComplex (RingedSite.Modules.{u, v, w} X) ℤ,

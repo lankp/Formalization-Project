@@ -423,7 +423,8 @@ private theorem tensorHom_isIso (K X : DerivedCategory (ModuleCat.{max u v} (ULi
   have : IsIso (α.hom ≫ tensorDualHom K X) := h ▸ inferInstance
   exact IsIso.of_isIso_comp_left α.hom _
 
-/-- The statements of [Stacks 07VI] for an object `K` of `D(A)`. -/
+/-- The duality of an object `K` of `D(A)` ([Stacks, Tag 07VI]): the derived dual `Kᵛ` is perfect,
+`K ⟶ (Kᵛ)ᵛ` is an isomorphism, and `L ⊗ᴸ Kᵛ ⟶ RHom(K, L)` is a natural isomorphism. -/
 structure PerfectDerivedDuality
     (K : DerivedCategory (ModuleCat.{max u v} (ULift.{v} R))) : Prop where
   /-- The derived dual is perfect. -/

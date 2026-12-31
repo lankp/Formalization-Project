@@ -340,7 +340,8 @@ private theorem isLocallyConstructible_fibrewiseContainment_of_model {I : Type u
   exact AlgebraicGeometry.isLocallyConstructible_preimage (c.π.app n.left)
     (isConstructible_fibrewiseContainment (pullback.fst δ Xi.hom) Fn Un).isLocallyConstructible
 
-/-- The case of [Stacks, Tag 05KR] over the spectrum of a ring. -/
+/-- The set `fibrewiseContainment f F U` is locally constructible: the case of the spectrum of a
+ring as base ([Stacks, Tag 05KR]). -/
 private theorem isLocallyConstructible_fibrewiseContainment_spec {X : Scheme.{u}}
     (R : CommRingCat.{u}) (f : X ⟶ Spec R) (hf : AlgebraicGeometry.FinitePresentation f)
     (F : X.Modules) [F.IsFinitePresentation] (U : X.Opens)
@@ -372,7 +373,8 @@ private theorem isLocallyConstructible_fibrewiseContainment_spec {X : Scheme.{u}
     noetherianSpace_spec_adjoin_finset R j.unop
   exact isLocallyConstructible_fibrewiseContainment_of_model D c hc f F U hU i Xi eT heTf
 
-/-- The case of [Stacks, Tag 05KR] over an affine base. -/
+/-- The set `fibrewiseContainment f F U` is locally constructible: the case of an affine base
+([Stacks, Tag 05KR]). -/
 private theorem isLocallyConstructible_fibrewiseContainment_of_isAffine [IsAffine Y]
     (f : X ⟶ Y) (hf : AlgebraicGeometry.FinitePresentation f) (F : X.Modules)
     [F.IsQuasicoherent] [F.IsFinitePresentation] (U : X.Opens) (hU : IsCompact (U : Set X)) :

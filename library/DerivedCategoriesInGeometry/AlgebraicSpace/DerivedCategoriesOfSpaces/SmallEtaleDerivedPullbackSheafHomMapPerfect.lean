@@ -16,21 +16,21 @@ public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomShift
 public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalDerivedTensorComparison
 
 /-!
-# The map of Stacks 08I3 on algebraic spaces out of a perfect object
+# Derived pullback of the derived internal Hom out of a perfect object
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces, `K ∈ D(𝒪_Y)` perfect and `L ∈ D(𝒪_Y)`. Then
-the canonical map of Stacks 08I3,
+Let `f : X ⟶ Y` be a morphism of algebraic spaces, `K ∈ D(𝒪_Y)` perfect and `L ∈ D(𝒪_Y)`. Then the
+canonical map ([Stacks, Tag 08I3])
 
 `Lf^*R𝓗om(K, L) ⟶ R𝓗om(Lf^*K, Lf^*L)`,
 
-is an isomorphism (compare Stacks 08JP).
+is an isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_congr`: the map only
-  depends on the morphism through its value.
-* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`: **the map
-  of Stacks 08I3 on algebraic spaces is invertible out of a perfect object.**
+* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_congr`: for equal morphisms
+  the map is invertible for one exactly when it is for the other.
+* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`: **the canonical
+  map is invertible out of a perfect object.**
 
 ## References
 
@@ -54,8 +54,8 @@ attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
-/-- **The map of Stacks 08I3 only depends on the morphism through its value**: for `f = f'`,
-the map for `f` at `(K, L)` is invertible exactly when the map for `f'` is. -/
+/-- For equal morphisms `f = f'`, the canonical map `Lf^*R𝓗om(K, L) ⟶ R𝓗om(Lf^*K, Lf^*L)` is
+invertible exactly when that for `f'` is. -/
 theorem isIso_smallEtaleDerivedPullbackSheafHomMap_congr {f f' : X ⟶ Y} (h : f = f')
     (K L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :
     IsIso (smallEtaleDerivedPullbackSheafHomMap f K L) ↔
@@ -63,7 +63,7 @@ theorem isIso_smallEtaleDerivedPullbackSheafHomMap_congr {f f' : X ⟶ Y} (h : f
   subst h
   rfl
 
-/-- **The map of Stacks 08I3 on algebraic spaces is invertible out of a perfect object.** For a
+/-- **Derived pullback commutes with the derived internal Hom out of a perfect object.** For a
 morphism `f : X ⟶ Y` of algebraic spaces, `K ∈ D(𝒪_Y)` perfect and `L ∈ D(𝒪_Y)`, the canonical
 map `Lf^*R𝓗om(K, L) ⟶ R𝓗om(Lf^*K, Lf^*L)` is an isomorphism. -/
 theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect (f : X ⟶ Y)

@@ -20,22 +20,13 @@ public import SchemeTheory.MoreOnFlatness.Flattening.Compactifications
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherentMorphism.Noetherian
 
 /-!
-# Inverse systems of distinguished triangles computing compactly supported cohomology
+# Compactifications over a Noetherian base
 
-Let `f : X ⟶ Y` be a morphism of `FTS_S` and let `K ⟶ L ⟶ M ⟶ K[1]` be a distinguished triangle of
-`D^b_{Coh}(𝒪_X)`. There is an inverse system of distinguished triangles `K_n ⟶ L_n ⟶ M_n ⟶ K_n[1]`
-of `D^b_{Coh}(𝒪_Y)` whose vertex systems give the pro-objects `Rf_! K`, `Rf_! L` and `Rf_! M`
-([Stacks, Tag 0G52]).
+The ambient scheme of a compactification of a scheme over a Noetherian base is Noetherian.
 
-For a compactification `j : X ⟶ X̄` with structure morphism `f̄ : X̄ ⟶ Y`, the system is the image
-under `Rf̄_*` of the inverse system over `X̄` of [Stacks, Tag 0G4M].
+## Main results
 
-## References
-
-* [Stacks Project, Tag 0G2H](https://stacks.math.columbia.edu/tag/0G2H)
-* [Stacks Project, Tag 0G4M](https://stacks.math.columbia.edu/tag/0G4M)
-* [Stacks Project, Tag 0G50](https://stacks.math.columbia.edu/tag/0G50)
-* [Stacks Project, Tag 0G52](https://stacks.math.columbia.edu/tag/0G52)
+* `AlgebraicGeometry.CompactificationOf.isNoetherian_space`: the statement.
 -/
 
 @[expose] public noncomputable section

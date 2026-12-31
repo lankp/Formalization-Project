@@ -64,9 +64,10 @@ private theorem isPreirreducible_inter_isOpen {α : Type*} [TopologicalSpace α]
     ⟨a, haW.1, haW.2, haA⟩ ⟨b, hbW.1, hbW.2, hbB⟩
   exact ⟨c, ⟨hcZ, hcOA.1⟩, hcOA.2, hcOB.2⟩
 
-/-- The locus `X⁰` satisfies the dichotomy of Tag 053Z on every irreducible closed subset `Z` of the
-source: by Tag 055N it is open and closed in the trace of `Z` on a neighbourhood of the generic
-point of `Z`. -/
+/-- On every irreducible closed subset `Z` of the source the locus `X⁰` contains a nonempty open of
+`Z`, or it is not dense in `Z`: it is open and closed in the trace of `Z` on a neighbourhood of the
+generic point of `Z` ([Stacks, Tag 055N]). This is the condition of
+`isConstructible_iff_containsNonemptyOpenOf_or_not_isDenseIn` ([Stacks, Tag 053Z]). -/
 private theorem containsNonemptyOpenOf_or_not_isDenseIn_locus (D : ConnectedAlongSection.{u})
     [LocallyOfFiniteType D.f] [QuasiCompact D.f] (Z : Set D.X) (hZ : IsIrreducible Z)
     (hZclosed : IsClosed Z) : ContainsNonemptyOpenOf D.locus Z ∨ ¬ IsDenseIn D.locus Z := by

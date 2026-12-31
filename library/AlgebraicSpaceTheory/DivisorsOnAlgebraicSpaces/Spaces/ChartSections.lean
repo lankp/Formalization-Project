@@ -196,7 +196,8 @@ theorem chartRestrictLinear_id (G : Modules.{u, m} B S hS F hF) (U : SmallEtale 
   congrArg (fun φ ↦ (ConcreteCategory.hom φ) x) (G.val.presheaf.map_id (op U))
 
 /-- An `𝒪_F`-module is *cartesian on affine charts* if the base change comparison is bijective for
-every morphism of affine étale charts of `F`. A quasi-coherent module is, by Stacks 03DX (2). -/
+every morphism of affine étale charts of `F`. Quasi-coherent modules have this property ([Stacks,
+Tag 03DX], part (2)). -/
 def IsCartesianOnAffineCharts (G : Modules.{u, m} B S hS F hF) : Prop :=
   ∀ (U V : SmallEtale B S hS F),
     IsAffine ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj U) →

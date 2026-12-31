@@ -15,27 +15,22 @@ public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjDegreeOpen
 public import SchemeTheory.ConstructionsOfSchemes.GoodOpenClose.Basic
 
 /-!
-# The graded ring map from the Veronese subring to the sections of the twists on `U_d`
+# The twists by multiples of `d` are invertible on `U_d`
 
-Let `S = ⨁_{k ≥ 0} 𝒮 k` be a graded ring, `d ≥ 1`, and let `U_d = ⋃_{f ∈ 𝒮 d} D₊(f) ⊆ Proj 𝒮`. The
-sections of the twists on `U_d` form a graded ring, and a homogeneous element of degree `nd` gives a
-section of `𝒪(nd)` on `U_d`. This is a graded ring map `S^{(d)} ⟶ ⨁_{n ≥ 0} Γ(U_d, 𝒪_{U_d}(nd))`.
-The twists `𝒪(nd)` are invertible on `U_d`. The map with values in the sections of the tensor powers
-of `𝒪_{U_d}(d)` is `DCAG.AlgebraicGeometry.ProjDegreeOpenPsiTensor.psiTensor`.
+Let `S = ⨁_{k ≥ 0} 𝒮 k` be a graded ring and `U_d = ⋃_{f ∈ 𝒮 d} D₊(f) ⊆ Proj 𝒮`. The twists `𝒪(nd)`
+are invertible on `U_d`, and the multiplication maps between them are isomorphisms there.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjDegreeOpenSections.degreeOpen_le_ratioLocus` and
-  `isGoodOpen_degreeOpen` — the degree `d` open is a good open for `d`, so every `d`-divisible twist
-  is invertible on it.: `U_d ⊆ W_d`, so every twist `𝒪(dn)` is invertible on `U_d`.
+* `DCAG.AlgebraicGeometry.ProjDegreeOpenSections.degreeOpen_le_ratioLocus`: `U_d` lies in the open
+  `W_d`, the union of the `D₊(fg)` with `deg f = deg g + d`.
+* `DCAG.AlgebraicGeometry.ProjDegreeOpenSections.isGoodOpen_degreeOpen`: every twist `𝒪(nd)` is
+  invertible on `U_d`, and the multiplication maps are isomorphisms on `U_d`.
 
 ## References
 
-* [Stacks Project, Tag 01N6](https://stacks.math.columbia.edu/tag/01N6)
 * [Stacks Project, Tag 01N5](https://stacks.math.columbia.edu/tag/01N5)
-* [Stacks Project, Tag 01MP](https://stacks.math.columbia.edu/tag/01MP)
 * [Stacks Project, Tag 01MU](https://stacks.math.columbia.edu/tag/01MU)
-* [Stacks Project, Tag 01MV](https://stacks.math.columbia.edu/tag/01MV)
 -/
 
 @[expose] public noncomputable section

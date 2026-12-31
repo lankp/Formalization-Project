@@ -10,47 +10,42 @@ public import TopicsForDerivedCategoriesInGeometry.Reflexivity.DplusCoh
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Bounded
 
 /-!
-# GL26 Lemma 8.5 (`lem:involution_for_f_perfect`), for the derived sheaf Hom
+# Relatively perfect complexes are reflexive with respect to `f^!𝒪_X`
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §8,
-**Lemma 8.5** (`lem:involution_for_f_perfect`): let `f : Y ⟶ X` be a proper morphism of
-Noetherian algebraic spaces.  If `E` is an `f`-perfect pseudo-coherent complex on `Y`, there is a
-canonical isomorphism `E ⟶ R𝓗om(R𝓗om(E, f^!𝒪_X), f^!𝒪_X)`; in fact `E` is derived
-`f^!𝒪_X`-reflexive.
+Let `f : Y ⟶ X` be a proper morphism of Noetherian algebraic spaces.  If `E` is an `f`-perfect
+pseudo-coherent complex on `Y`, there is a canonical isomorphism
+`E ⟶ R𝓗om(R𝓗om(E, f^!𝒪_X), f^!𝒪_X)`; in fact `E` is derived `f^!𝒪_X`-reflexive ([GL26, Lemma 8.5]).
+Here `R𝓗om` is the derived sheaf Hom; for the internal Hom of `D_qc(Y)` see
+`isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect`.
 
 ## Main results
 
-`isIso_reflexMap_and_isDerivedReflexive_upperShriek`: the lemma.  It uses **Lemma 5.7**
-(`lem:f_perf_implies_perf_preserved`, `BaseChange.isQuasiPerfect_of_isRelativelyPerfect`; the part
-of Proposition 6.2, ⇒, that GL26's proof uses), **Lemma 5.15**
-(`lem:upper_shriek_coherent_cohomology`, `Duality.dplusCoh_upperShriek_obj`),
-**Lemma 5.3, claim (3)** (`lem:quasi-perfect_bounded`,
-`RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj`) and **Proposition
-5.16** (`prop:ballard_quasi_perfect_involution`,
-`RelativelyQuasiPerfect.isIso_bidualNu_of_isQuasiPerfect`).
+`isIso_reflexMap_and_isDerivedReflexive_upperShriek`: the theorem.
 
 ## Implementation notes
 
-The proof uses AxiomMath's `isCoherent_structureSheaf` (Stacks 07UB).
-
-The proof uses AxiomMath's `DCAG.SheafOfModules.isCoherentOnSite_of_iso` and
-`DCAG.SheafOfModules.isCoherentOnSite_zero`.
+An `f`-perfect complex for `f` proper is `f`-quasi-perfect
+(`BaseChange.isQuasiPerfect_of_isRelativelyPerfect`), and `f^! = f^×`.  For `f`-quasi-perfect `E`
+the canonical morphism is an isomorphism
+(`RelativelyQuasiPerfect.isIso_bidualNu_of_isQuasiPerfect`).  Since `f^!𝒪_X ∈ D^+_coh(Y)`
+(`Duality.dplusCoh_upperShriek_obj`), `R𝓗om(E, f^!𝒪_X)` is pseudo-coherent
+(`RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj`).
 
 ### Formal statements
 
 * `f^!` is `Duality.upperShriek c` for a Nagata compactification `c` of `f`; the statement is made
   for every `c` (it does not depend on `c`: `nonempty_upperShriek_iso`).  `f^!` is defined on
-  `(Sp/S)_{Noeth,sep,fp}` (GL26 §2.4), so `f` is taken separated of finite presentation
-  (`Duality.IsNoethSepFpHom`), as GL26's use of `f^!` requires.  This follows from `f` proper
-  between Noetherian spaces: a proper morphism is separated and of finite type, and a morphism of
-  finite type to a Noetherian space is of finite presentation.
+  `(Sp/S)_{Noeth,sep,fp}`, the category of Noetherian algebraic spaces with the separated morphisms
+  of finite presentation, so `f` is taken in it (`Duality.IsNoethSepFpHom`).  This follows from `f`
+  proper between Noetherian spaces: a proper morphism is separated and of finite type, and a
+  morphism of finite type to a Noetherian space is of finite presentation.
 * `𝒪_X` is `QuasiPerfectRest.structureQcObj X` (`𝒪_X[0]` in `D_qc(X)`).
 * `D^+_coh` is `AlgebraicSpace.DplusCoh`.
 
 ## References
 
 * [GL26] Lemma 8.5.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 07UB, 0A8A, 0CR4.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0A8A.
 -/
 
 public noncomputable section
@@ -69,7 +64,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### Lemma 8.5 -/
+/-! ### The canonical morphism into the double dual -/
 
 section Lemma85
 
@@ -101,7 +96,7 @@ theorem isDerivedReflexive_dualizingQc {Y X : AlgebraicSpaces B S hS} {f : Y ⟶
     rw [hω] at h ⊢
     exact RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj f
       hf.isQcqsHom hX.1 hqp hpc hY h.2
-  -- Proposition 5.16 and Lemma 2.11
+  -- the canonical morphism is an isomorphism for the internal Hom of `D_qc(Y)`
   let adj := coheratorAdj Y hY.1 hY.2.1
   have hν := RelativelyQuasiPerfect.isIso_bidualNu_of_isQuasiPerfect f hf.isQcqsHom adj
     ⟨E, hqp.dqc⟩ hqp

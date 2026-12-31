@@ -21,10 +21,8 @@ public import Preliminaries.SitesAndSheaves.CechComplex
 /-!
 # Injective resolutions and right derived functors
 
-This file proves the general lemmas for the functorial quasi-isomorphism of [Stacks, Tag 01EN]
-between the Čech complex of a presheaf of modules and the total right derived functor of `Ȟ⁰`: the
-augmentation of an injective resolution, and the naturality of the comparison of a resolution with
-the right derived functor.
+An injective resolution of an object `A` has an augmentation from `A`, in degree zero. The values of
+an additive functor on the resolution compute its total right derived functor, naturally in `A`.
 
 ## Main definitions
 

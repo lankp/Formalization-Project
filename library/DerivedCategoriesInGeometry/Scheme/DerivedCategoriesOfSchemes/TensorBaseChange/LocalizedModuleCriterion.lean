@@ -12,12 +12,12 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Tens
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.RingCriterion
 
 /-!
-# The map of [Stacks, Tag 0DJ7] at a localization, through the model
+# The base change map on cohomology at a localization, through the model
 
-When `A'` is a localization of `A ⊗_R R'`, the map of [Stacks, Tag 0DJ7] in degree `n` is an
-isomorphism exactly when `H^n(K ⊗^L_R R') ⟶ H^n(K')` is a localization of modules at the same
-submonoid. Through the model complex this becomes a statement about the cohomology of an explicit
-complex of `A ⊗_R R₀`-modules.
+When `A'` is a localization of `A ⊗_R R'`, the base change map
+`H^n(K ⊗^L_R R') ⊗_{A ⊗_R R'} A' ⟶ H^n(K')` ([Stacks, Tag 0DJ7]) is an isomorphism exactly when
+`H^n(K ⊗^L_R R') ⟶ H^n(K')` is a localization of modules at the same submonoid. Through the model
+complex this becomes a statement about the cohomology of an explicit complex of `A ⊗_R R₀`-modules.
 
 ## Main results
 
@@ -186,8 +186,8 @@ theorem map_modelKappa_comp_modelTargetIso_hom (N : CochainComplex (ModuleCat.{u
   simp only [Functor.map_comp, Category.assoc]
   rw [← n1, reassoc_of% n2]
 
-/-- On elements, the comparison of [Stacks, Tag 065Z] followed by `α` is the cohomology of the model
-map, under `modelHomologyIso` and `modelTargetIso`. -/
+/-- On elements, the comparison map `N ⊗^L_R R' ⟶ N ⊗^L_A A'` followed by `α` is the cohomology of
+the model map, under `modelHomologyIso` and `modelTargetIso`. -/
 theorem modelKappa_homology_apply (N : CochainComplex (ModuleCat.{u} A) ℤ)
     (Z : CochainComplex (ModuleCat.{u} A') ℤ)
     (α : ext[algebraMap A A'].obj N ⟶ Z)
@@ -217,9 +217,9 @@ theorem modelKappa_homology_apply (N : CochainComplex (ModuleCat.{u} A) ℤ)
   exact congrArg (fun f ↦ f.hom y) (map_modelKappa_comp_modelTargetIso_hom ε n N Z α)
 
 include hF in
-/-- Let `A'` be the localization of `A ⊗_R R'` at `S`. The base-change map of [Stacks, Tag 0DJ7] at
-`(Q N, Q Z, α)` is invertible in degree `n` if and only if the cohomology of the model map is a
-localization at the preimage of `S`. -/
+/-- Let `A'` be the localization of `A ⊗_R R'` at `S`. The base-change map
+`RingTheory.TorIndependence.ringBaseChangeCohomologyMap` at `(Q N, Q Z, α)` is invertible in degree
+`n` if and only if the cohomology of the model map is a localization at the preimage of `S`. -/
 theorem isIso_ringBaseChangeCohomologyMap_iff_isLocalizedModule
     (S : Submonoid (A ⊗[R] R'))
     (hloc : letI := (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')).toAlgebra

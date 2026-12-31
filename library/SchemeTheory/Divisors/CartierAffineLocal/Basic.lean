@@ -113,7 +113,7 @@ theorem injective_incl_app (W : X.Opens) :
     Function.Injective ((incl I).val.app (op W)).hom :=
   DCAG.Conormal.Locality.idealSheaf_section_injective I.subschemeι W
 
-/-! ### The forward direction of Tag 01WS -/
+/-! ### Local equations of an effective Cartier divisor -/
 
 /-- Every point of a scheme has an affine open neighbourhood inside a given open. -/
 @[ega "I 2.1.3"]

@@ -11,7 +11,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartLocal
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartZariskiStalkGerm
 
 /-!
-# The comparison map of stalks of Tag 05VP
+# The comparison of the stalk at a geometric point with the stalk on a chart
 
 Let $F$ be an $𝒪_X$-module on an algebraic space $X$ and let $V$ be a small étale neighbourhood of a
 geometric point $x̄$, with chart $U$ and point $u ∈ U$. This file constructs the canonical map $F_u

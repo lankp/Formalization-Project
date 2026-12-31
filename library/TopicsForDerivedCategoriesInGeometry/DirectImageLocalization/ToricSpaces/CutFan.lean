@@ -294,7 +294,7 @@ private theorem exists_chart (u : M) (hX : IsQuasiCompactSpace B S hS X.1)
   exact exists_chart_of_isPullback b u sq (isEtale_of_isPullback B S hS _ _ _ _ sqP hg) p
     hZ hj hjc hz sqW h0 h
 
-/-! ### Lemma B.6 -/
+/-! ### The morphism of a cut fan -/
 
 /-- **Lemma B.6** (`lem:cd2-toric-step`), properness: let `u` be an element of `M`.  The morphism
 $g × \mathrm{id}_X : X_{Δ_u} ×_{\mathrm{Spec}\,R} X → X_Δ ×_{\mathrm{Spec}\,R} X$, for the morphism

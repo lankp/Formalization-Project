@@ -15,17 +15,20 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Singularity
 /-!
 # Kernels over a field and finite separable extensions
 
-Over the spectrum of a field `k` the étale germs are, up to isomorphism, the finite separable
-extensions of `k`.  So the functor `Φ_E^sg` on singularity categories of a kernel `E` as in Setup
-4.2 of [Lan26g] is fully faithful, respectively an equivalence, if and only if `Φ_{E_L}^sg` is for
-all finite separable extensions `L/k`, and if and only if it is for one of them.
+Let `k` be a field, `f_i : Y_i ⟶ Spec k` proper morphisms, and let `E ∈ D^b_coh(Y₁ ×_k Y₂)` and the
+kernel `E_R = 𝐑𝓗om(E, p₂^!𝒪_{Y₂})` of the right adjoint of `Φ_E` be relatively perfect over each
+`Y_i`.  This is the *adjoint situation* over `Spec k` ([Lan26g, Setup 4.2]).  The étale germs of
+`Spec k` are, up to isomorphism, the finite separable extensions of `k`.  So the functor `Φ_E^sg` on
+singularity categories is fully faithful, respectively an equivalence, if and only if `Φ_{E_L}^sg`
+is for all finite separable extensions `L/k`, and if and only if it is for one of them.
 
 ## Main results
 
 * `DCAG.SingularityCategory.exists_localSpace_iso_extensionSpace`: the local ring of an
   étale germ of `Spec k` is a finite separable extension of `k`.
 * `DCAG.SingularityCategory.tfae_full_and_faithful_transformSg_extension`,
-  `…tfae_isEquivalence_transformSg_extension`: Corollary 6.3.
+  `…tfae_isEquivalence_transformSg_extension`: the criteria over finite separable extensions
+  (Corollary 6.3).
 
 ## References
 
@@ -182,10 +185,10 @@ variable (E : (Dqc (pullback f₁ f₂)).FullSubcategory) (hE : DbCoh _ E.obj)
     isNoetherianSpace_fieldSpace hf₁ hf₂ adjZ E).obj)
 
 include hR₁ hR₂ in
-/-- **Corollary 6.3** (`cor:criteria`), full faithfulness: in Setup 4.2 over `S' = Spec k`, for a
-field `k`, the following are equivalent: (1) `Φ_E^sg` is fully faithful; (2) `Φ_{E_L}^sg` is fully
-faithful for all finite separable field extensions `L/k`; (3) `Φ_{E_L}^sg` is fully faithful for
-some finite separable field extension `L/k`.
+/-- **Corollary 6.3** (`cor:criteria`), full faithfulness: in the adjoint situation over
+`S' = Spec k`, for a field `k`, the following are equivalent: (1) `Φ_E^sg` is fully faithful; (2)
+`Φ_{E_L}^sg` is fully faithful for all finite separable field extensions `L/k`; (3) `Φ_{E_L}^sg` is
+fully faithful for some finite separable field extension `L/k`.
 
 Source statement: "Assume \Cref{setup:relatively_perfect_adjoint_pair} with
 $S=\operatorname{Spec}(k)$ for a field $k$. The following are equivalent: (1)
@@ -240,10 +243,10 @@ theorem tfae_full_and_faithful_transformSg_extension :
   tfae_finish
 
 include hR₁ hR₂ in
-/-- **Corollary 6.3** (`cor:criteria`), equivalences: in Setup 4.2 over `S' = Spec k`, for a field
-`k`, the following are equivalent: (1) `Φ_E^sg` is an equivalence; (2) `Φ_{E_L}^sg` is an
-equivalence for all finite separable field extensions `L/k`; (3) `Φ_{E_L}^sg` is an equivalence for
-some finite separable field extension `L/k`.  The source statement is quoted at
+/-- **Corollary 6.3** (`cor:criteria`), equivalences: in the adjoint situation over `S' = Spec k`,
+for a field `k`, the following are equivalent: (1) `Φ_E^sg` is an equivalence; (2) `Φ_{E_L}^sg` is
+an equivalence for all finite separable field extensions `L/k`; (3) `Φ_{E_L}^sg` is an equivalence
+for some finite separable field extension `L/k`.  The source statement is quoted at
 `tfae_full_and_faithful_transformSg_extension`. -/
 @[paper Lan26g "cor:criteria" "(equivalence)",
   paper Lan26g "introcor:criteria" "(equivalence)"]

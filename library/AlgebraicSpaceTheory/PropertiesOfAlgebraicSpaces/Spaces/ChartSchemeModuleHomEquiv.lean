@@ -18,8 +18,8 @@ morphisms between the quasi-coherent modules on $T$ given by $M$ and $N$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartModuleReindexEquivalence`: the equivalence of Tag 04M0 on categories
-  of modules.
+* `AlgebraicGeometry.Space.chartModuleReindexEquivalence`: modules on the localization at a chart
+  are modules on the small étale site of the chart.
 * `AlgebraicGeometry.Space.chartSchemeModuleHomEquiv`: the bijection above.
 
 ## Main results
@@ -45,7 +45,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
-/-! ### The equivalence of Tag 04M0 on modules -/
+/-! ### Modules on the localization at a chart -/
 
 /-- The equivalence between the modules on the localization of the small étale site of $X$ at an
 étale chart and the modules on the small étale site of the chart (Tag 04M0). -/

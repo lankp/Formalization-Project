@@ -117,7 +117,7 @@ theorem isFiniteTypeOnSite_associatedModule (F : X.Modules)
     (exists_hom_opensToSmallEtale_universal B X hX)
     (fun U W ↦ subsingleton_hom_opensToSmallEtale B X hX W U) hF
 
-/-! ### The converse of Stacks 08HD -/
+/-! ### Modules whose associated étale module is of finite type -/
 
 /-- A morphism of `𝒪_X`-modules is an epimorphism if the morphism of associated modules on the
 small étale site is. -/

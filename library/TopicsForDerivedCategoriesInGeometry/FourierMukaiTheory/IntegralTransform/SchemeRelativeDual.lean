@@ -19,7 +19,8 @@ pseudo-coherent complex with quasi-coherent cohomology on $W$.  The complex
 $\mathbf{R}\mathcal{H}om(E, q^\times\mathcal{O}_T)$, formed on the Zariski sites, corresponds to the
 same complex for the represented algebraic spaces, formed on the small étale sites.  Both represent
 the functor $M \mapsto \operatorname{Hom}(\mathbf{R}q_*(M \otimes^{\mathbf{L}} E), \mathcal{O}_T)$,
-and the equivalence of [Stacks, Tag 071Q] is compatible with derived tensor products and derived
+and the equivalence between the complexes with quasi-coherent cohomology on the two sites
+([Stacks, Tag 071Q]) is compatible with derived tensor products and derived
 direct images.
 
 ## Main results
@@ -48,14 +49,15 @@ attribute [local instance 5000]
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {W T : BigFppfOver B S hS}
 
-/-- The equivalence $D_{\operatorname{qc}}(T) \simeq D_{\operatorname{qc}}(h_T)$ of
-[Stacks, Tag 071Q]. -/
+/-- The equivalence $D_{\operatorname{qc}}(T) \simeq D_{\operatorname{qc}}(h_T)$ between the
+complexes with quasi-coherent cohomology on a scheme $T$ and on the algebraic space it represents
+([Stacks, Tag 071Q]). -/
 abbrev associatedQc (T : BigFppfOver B S hS) :
     DCAG.Duality.quasiCoherentDerivedCategory ((toScheme B S hS).obj T) ≌
       (Dqc (schemeSpace T)).FullSubcategory :=
   representedQuasicoherentDerivedEquivalence B S hS T
 
-/-- The equivalence of [Stacks, Tag 071Q] maps the structure sheaf to the structure sheaf. -/
+/-- The equivalence `associatedQc` maps the structure sheaf to the structure sheaf. -/
 def associatedQcStructureSheafIso (T : BigFppfOver B S hS) :
     (associatedQc T).functor.obj ((toScheme B S hS).obj T).structureSheafQc ≅
       structureQcObj (schemeSpace T) :=

@@ -102,9 +102,8 @@ theorem mem_nonvanishingLocus_of_ne_zero_of_field (K : Type u) [Field K]
 
 /-- **A global section which does not vanish at a point is nonvanishing there.** Vanishing at `x`
 means that the pullback of the section to `Spec κ(x)` is zero; the nonvanishing locus of that
-pullback is the preimage of the nonvanishing locus by [Stacks, Tag
-0H78](https://stacks.math.columbia.edu/tag/0H78), and over a field a nonzero section is
-nonvanishing. -/
+pullback is the preimage of the nonvanishing locus ([Stacks, Tag 0H78]), and over a field a nonzero
+section is nonvanishing. -/
 theorem mem_nonvanishingLocus_of_not_vanishesAlong {X : Scheme.{u}} (L : X.Modules) (x : X)
     (s : Γ(L, ⊤)) (hs : ¬ VanishesAlong (X.fromSpecResidueField x) s) :
     x ∈ DCAG.Ample.nonvanishingLocus L s := by

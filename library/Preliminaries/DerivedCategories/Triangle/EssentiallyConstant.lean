@@ -134,8 +134,8 @@ private lemma isEssentiallyConstantWith_changeIndex [IsFiltered I] {M : I ⥤ A}
   simp only [← M.map_comp, hl]
 
 /-- The restriction of an essentially constant ind-object along a cofinal functor `G` from a
-filtered category is essentially constant, at any index `j₀` with a morphism `i₀ ⟶ G.obj j₀`. This
-is [Stacks, Tag 0A1S] with the cocone and the retraction named. -/
+filtered category is essentially constant, at any index `j₀` with a morphism `i₀ ⟶ G.obj j₀`, with
+the restricted cocone ([Stacks, Tag 0A1S]). -/
 lemma isEssentiallyConstantWith_comp_final [IsFiltered J] {M : I ⥤ A}
     {t : Cocone M} {i₀ : I} {r : t.pt ⟶ M.obj i₀} (h : IsEssentiallyConstantWith M t i₀ r)
     (G : J ⥤ I) [G.Final] {j₀ : J} (τ₀ : i₀ ⟶ G.obj j₀) {r' : t.pt ⟶ (G ⋙ M).obj j₀}
@@ -154,8 +154,7 @@ lemma isEssentiallyConstantWith_comp_final [IsFiltered J] {M : I ⥤ A}
     simp only [Category.assoc]
 
 /-- If the restriction of `M` along a cofinal functor `G` is essentially constant, so is `M`, with
-the extended cocone and the same retraction. This is [Stacks, Tag 0A1S] with the cocone and the
-retraction named. -/
+the extended cocone and the same retraction ([Stacks, Tag 0A1S]). -/
 lemma isEssentiallyConstantWith_of_comp_final (M : I ⥤ A) (G : J ⥤ I) [G.Final]
     {s : Cocone (G ⋙ M)} {j₀ : J} {r : s.pt ⟶ M.obj (G.obj j₀)}
     (h : IsEssentiallyConstantWith (G ⋙ M) s j₀ r) :
@@ -174,8 +173,8 @@ lemma isEssentiallyConstantWith_of_comp_final (M : I ⥤ A) (G : J ⥤ I) [G.Fin
 
 /-- Let `M` be a diagram over a filtered category and `ρ : X ⟶ M.obj i₀`. If for every `V` the map
 `Hom(V, X) ⟶ colim_j Hom(V, M j)` that `ρ` induces is surjective (`hsurj`) and injective (`hinj`),
-then `M` is essentially constant with value `X` and retraction `ρ`. This is [Stacks, Tag 05PY, (4)]
-for an index category of any size. -/
+then `M` is essentially constant with value `X` and retraction `ρ` ([Stacks, Tag 05PY]). The index
+category can have any size. -/
 lemma exists_isEssentiallyConstantWith_of_hom_factorization [IsFiltered I] (M : I ⥤ A)
     {X : A} {i₀ : I} (ρ : X ⟶ M.obj i₀)
     (hsurj : ∀ (V : A) (j : I) (g : V ⟶ M.obj j),
@@ -348,8 +347,7 @@ private lemma exists_isRightDerivedValueAt_of_shift (X : C) (n : ℤ)
     ((((h.whisker_of_essSurj (underShift W X n)).precompose (indDiagramShiftIso F W X n).symm).map
       (shiftFunctor H (-n))).precompose γ.symm)⟩
 
-/-- `RF` is defined at `X` if and only if it is defined at `X⟦n⟧`. This is [Stacks, Tag 05SU,
-(1)]. -/
+/-- `RF` is defined at `X` if and only if it is defined at `X⟦n⟧` ([Stacks, Tag 05SU]). -/
 theorem exists_isRightDerivedValueAt_shift_iff (X : C) (n : ℤ) :
     (∃ c, F.IsRightDerivedValueAt W X c) ↔ ∃ c, F.IsRightDerivedValueAt W (X⟦n⟧) c := by
   refine ⟨fun h ↦ exists_isRightDerivedValueAt_of_shift F W (X⟦n⟧) (-n)
@@ -358,8 +356,8 @@ theorem exists_isRightDerivedValueAt_shift_iff (X : C) (n : ℤ) :
     exists_isRightDerivedValueAt_of_shift F W X n⟩
 
 /-- For values `c` of `RF` at `X` and `c₁` at `X⟦n⟧` there is an isomorphism `c.pt⟦n⟧ ≅ c₁.pt` that
-is compatible with the coprojections at `s` and `s⟦n⟧`, for every `s` in `X/W`. This is the
-isomorphism `RF(X)⟦n⟧ ≅ RF(X⟦n⟧)` of [Stacks, Tag 05SU, (1)]. -/
+is compatible with the coprojections at `s` and `s⟦n⟧`, for every `s` in `X/W`. It is the
+isomorphism `RF(X)⟦n⟧ ≅ RF(X⟦n⟧)` ([Stacks, Tag 05SU]). -/
 lemma exists_iso_shift_of_isRightDerivedValueAt (X : C) (n : ℤ)
     {c : Cocone (indDiagram F W X)} (hc : F.IsRightDerivedValueAt W X c)
     {c₁ : Cocone (indDiagram F W (X⟦n⟧))} (hc₁ : F.IsRightDerivedValueAt W (X⟦n⟧) c₁) :

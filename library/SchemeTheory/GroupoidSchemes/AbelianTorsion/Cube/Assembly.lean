@@ -26,6 +26,10 @@ Let `k` be an algebraically closed field, `A` an abelian variety over `k`, `L` a
 
 * `DCAG.Groupoids.isTrivial_cubeModule`: the cube module is trivial.
 * `DCAG.Groupoids.cubeClass_eq_zero`: the cube class vanishes.
+
+## References
+
+* [Stacks Project, Tag 0BFE](https://stacks.math.columbia.edu/tag/0BFE)
 -/
 
 @[expose] public section

@@ -290,9 +290,9 @@ lemma exists_mono_acyclic (A : D) : ∃ (B : D) (_ : acyclic T B) (i : A ⟶ B),
 
 variable [PreservesFiniteLimits T]
 
-/-- Right acyclicity, in Mathlib's `ℕ`-indexing. For a left exact functor `T`, an object is
-right acyclic for `T` in the sense of [Stacks, Tag 0157] — the complex `A[0]` computes `RT` —
-if and only if the higher right derived functors `R ⁿ T` of [Stacks, Tag 05TB] vanish on it. -/
+/-- Right acyclicity, in Mathlib's `ℕ`-indexing. For a left exact functor `T`, an object `A` is
+right acyclic for `T` — the complex `A[0]` computes `RT` — if and only if the higher right derived
+functors `R ⁿ T`, `n > 0`, vanish on it. -/
 lemma rightAcyclic_iff_acyclic [HasDerivedCategory.{w} D] [HasDerivedCategory.{w'} E]
     (A : D) : T.rightAcyclic A ↔ acyclic T A := by
   rw [(Functor.rightAcyclic_iff_isIso_and_isZero_rightDerivedPlus T A).2 inferInstance]

@@ -10,11 +10,14 @@ public import TriangulatedCategories.Mates.BaseChange
 public import TriangulatedCategories.Mates.TensorPullPush
 
 /-!
-# Integral transforms and base change in the Fourier--Mukai cube (GL26 §6, §10)
+# Integral transforms and base change in the Fourier--Mukai cube
 
 E. Guisado Villalgordo and P. Lank, *Relative Fourier--Mukai theory for algebraic spaces* (GL26):
 
-* **Setup 2.20** (`setup:fm_cube_pullback`): `FMCube`;
+* **Setup 2.20** (`setup:fm_cube_pullback`): `FMCube`, the cube of morphisms `f₁ : Y₁ ⟶ S`,
+  `f₂ : Y₂ ⟶ S`, `t : T ⟶ S`: the fibre product `Y₁ ×_S Y₂` with projections `p₁`, `p₂`, the base
+  changes of `Y₁`, `Y₂`, `Y₁ ×_S Y₂` along `t`, and their projections `t₁`, `t₂`, `t'` and `q₁`,
+  `q₂`;
 * **Lemma 6.11** (`lem:fm_cube_flat_base_change_natural_isomorphism`): `FMCube.alpha`,
   the natural transformation `α^K : L t₂^* ∘ Φ_K ⟶ Φ_{L(t')^*K} ∘ L t₁^*`;
 * **Lemma 10.1** (`lem:fm_cube_pullback_natural_isomorphism`): `FMCube.beta`,
@@ -28,12 +31,12 @@ E. Guisado Villalgordo and P. Lank, *Relative Fourier--Mukai theory for algebrai
 ## Setting (six-functor form)
 
 The categories `D_qc(-)`, the functors `L(-)^*`, `R(-)_*` and their pseudofunctoriality are a
-`PullPushData` (`library/TriangulatedCategories/Defs.lean`, the abstract setting of GL26
-§7.2), extended in `TensorPullPushData` by a bifunctor `⊗` on each `D_qc(X)` and the monoidality
+`PullPushData` (`library/TriangulatedCategories/Defs.lean`), extended in `TensorPullPushData` by a
+bifunctor `⊗` on each `D_qc(X)` and the monoidality
 isomorphism `L f^*(A ⊗ B) ≅ L f^*A ⊗ L f^*B`, natural in both variables.  The integral transform is
-`Φ_K = R(p₂)_* (L(p₁)^*(-) ⊗ K)`, `TensorPullPushData.transform`, as in [GL26].
+`Φ_K = R(p₂)_* (L(p₁)^*(-) ⊗ K)`, `TensorPullPushData.transform`.
 
-`FMCube` is the diagram of Setup 2.20 in the category of spaces: the four fibre products are
+`FMCube` is the cube in the category of spaces: the four fibre products are
 `IsPullback` squares, as are the two faces of the cube used in the proofs.
 
 Over algebraic spaces `α^K` and `β^K` are invertible on `D_qc`, by flat base change and the
@@ -41,17 +44,15 @@ projection formula; this is proved in
 `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/BaseChange/Cube.lean` and
 `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/BaseChange/CubeIsomorphisms.lean`.
 
-## Lemma 10.2
-
-Lemma 10.2 uses neither flat base change nor the projection formula: it holds for the underlying
-natural transformations.
+That `β^K` is the mate of `α^K` uses neither flat base change nor the projection formula: it holds
+for the underlying natural transformations.
 
 ## Rendering
 
-* Six-functor form: the categories and functors are parameters; the hypotheses "Noetherian",
-  "proper", "flat" of Setup 2.20 enter only in the invertibility of `α^K` and `β^K`.  The tensor
+* Six-functor form: the categories and functors are parameters; properties of the morphisms such as
+  flatness enter only in the invertibility of `α^K` and `β^K`.  The tensor
   product is an arbitrary bifunctor (no associativity or unit constraints are needed) and
-  monoidality is natural in both variables, as in [GL26].
+  monoidality is natural in both variables.
 * Mathlib composes functors diagrammatically: `Φ_K ⋙ L t₂^*` is `L t₂^* ∘ Φ_K` in the usual order.
 * `α^K` and `β^K` are written as pastings (`TwoSquare.hComp`, `TwoSquare.vComp`) of three
   2-cells: a base change map, the monoidality isomorphism or the projection map
@@ -100,9 +101,9 @@ def projMap {X Y : S} (f : X ⟶ Y) (K : P.obj Y) :
   mateEquiv (P.adj f) (P.adj f) (P.pullTensorRight f K).hom
 
 /-- The integral transform `Φ_K(E) = R(p₂)_*(L(p₁)^*E ⊗^L K)` with kernel `K` on `X`, for
-`p₁ : X ⟶ Y₁`, `p₂ : X ⟶ Y₂` (GL26 Setup 2.20, with `p₁ = f'₂`, `p₂ = f'₁`).  It is an abbreviation,
-so that natural transformations between its three factors are whiskered as in any composite of
-functors. -/
+`p₁ : X ⟶ Y₁`, `p₂ : X ⟶ Y₂` ([GL26, §2]; in the cube `p₁ = f'₂`, `p₂ = f'₁`).  It is an
+abbreviation, so that natural transformations between its three factors are whiskered as in any
+composite of functors. -/
 abbrev transform {X Y₁ Y₂ : S} (p₁ : X ⟶ Y₁) (p₂ : X ⟶ Y₂) (K : P.obj X) :
     P.obj Y₁ ⥤ P.obj Y₂ :=
   P.pull p₁ ⋙ P.tensorRight X K ⋙ P.push p₂
@@ -173,7 +174,7 @@ structure _root_.DCAG.BaseChange.FMCube (S : Type u) [Category.{v} S] where
 
 variable {S : Type u} [Category.{v} S] {P : TensorPullPushData.{v, u, v₁, u₁} S} (C : FMCube S)
 
-/-- The face `sq₁`, oriented as in GL26 Lemma-Definition 7.13 with `p = t₁`, `q = f'₂`:
+/-- The face `sq₁` over `f'₂` and `t₁`, oriented such that
 its base change map is `θ₁ : L(f'₂)^* R(t₁)_* ⟶ R t'_* L(g'₂)^*`. -/
 lemma sq₁ : CommSq C.t' C.g'₂ C.f'₂ C.t₁ := C.isPullback₁.toCommSq
 
@@ -230,7 +231,7 @@ lemma mateEquiv_theta_sq₂ :
     mateEquiv (P.adj C.t') (P.adj C.t₂) (P.theta C.sq₂) = (P.rho C.sq₂).hom := by
   rw [P.theta_eq_mateEquiv_symm C.sq₂, Equiv.apply_symm_apply]
 
-/-! ### Lemma 10.2: the six faces -/
+/-! ### The six faces of the comparison of `α^K` and `β^K` -/
 
 /-- The projection map and the counit (face (D) of the proof of Lemma 10.2): for `f : X ⟶ Y`, the
 adjoint of the projection map `R f_*E ⊗ K ⟶ R f_*(E ⊗ L f^*K)` is monoidality followed by the
@@ -309,9 +310,9 @@ theorem face_F (E : P.obj C.Y₁T) :
       ((mate_eq_mateEquiv _ _ _).trans (P.theta_eq_mateEquiv C.sq₁).symm)) E
   exact h.symm
 
-/-- The pasting of the faces (A)–(F) at an object `E`: both composites
-`L t₂^*R(p₂)_*(L(p₁)^*R(t₁)_*E ⊗ K) ⟶ R(q₂)_*(L(q₁)^*E ⊗ L(t')^*K)` around the square of the proof
-of Lemma 10.2 are equal. -/
+/-- The pasting of the faces (A)–(F) at an object `E`: the two composites
+`L t₂^*R(p₂)_*(L(p₁)^*R(t₁)_*E ⊗ K) ⟶ R(q₂)_*(L(q₁)^*E ⊗ L(t')^*K)`, through `β^K` and the counit of
+`L t₂^* ⊣ R(t₂)_*` and through `α^K` and the counit of `L t₁^* ⊣ R(t₁)_*`, are equal. -/
 theorem pasting_faces (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
     (P.pull C.t₂).map ((P.push C.f'₁).map ((P.tensorRight _ K).map ((P.theta C.sq₁).app E))) ≫
       (P.pull C.t₂).map ((P.push C.f'₁).map
@@ -343,9 +344,9 @@ theorem counitSquare_alpha_beta (K : P.obj C.Y₁₂) :
 
 /-- **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`): `β^K` is the right mate of
 `α^K` under the square with top `Φ_K`, bottom `Φ_{L(t')^*K}`, and vertical adjunctions
-`L t₁^* ⊣ R(t₁)_*`, `L t₂^* ⊣ R(t₂)_*`.  Condition (2) of Lemma 7.4 is
-`counitSquare_alpha_beta`.  Holds for the natural transformations, before their invertibility is
-known. -/
+`L t₁^* ⊣ R(t₁)_*`, `L t₂^* ⊣ R(t₂)_*`.  This is equivalent to the commutativity of the counit
+square `counitSquare_alpha_beta`.  It holds for the natural transformations, before their
+invertibility is known. -/
 theorem mateEquiv_alpha_eq_beta (K : P.obj C.Y₁₂) :
     mateEquiv (P.adj C.t₁) (P.adj C.t₂) (C.alpha P K) = C.beta P K :=
   (mate_eq_mateEquiv _ _ _).symm.trans

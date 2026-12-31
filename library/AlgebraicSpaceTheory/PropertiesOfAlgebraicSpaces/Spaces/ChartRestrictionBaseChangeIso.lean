@@ -27,7 +27,7 @@ The chartwise properties of a module on an algebraic space are those of
 
 * `AlgebraicGeometry.Space.restrictToChartSchemeIsoAtIdEtaleChart`: the Zariski restriction to a
   chart is the Zariski restriction, at the identity chart of the chart space, of the pullback of
-  modules of Stacks 03LU along the chart's structure morphism.
+  modules `AlgebraicGeometry.Space.modulePullback` along the chart's structure morphism.
 * `AlgebraicGeometry.Space.isQuasicoherent_restrictToChart_of_isQuasicoherentOnSite`: the Zariski
   restriction of a quasi-coherent module to the scheme of an étale chart is quasi-coherent.
 * `AlgebraicGeometry.Space.chartRestrictionBaseChangeIso`: the Zariski chart restriction of a

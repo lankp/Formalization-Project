@@ -14,58 +14,23 @@ public import SchemeTheory.CohomologyOfSchemes.Modules.CoherentLocal
 public import SchemeTheory.MorphismsOfSchemes.RelativeSpecFinish.AlgebraStalk
 
 /-!
-# Reflexivity restricts to an open subscheme, and is local on an open cover
+# The stalks of the restriction of a module to an open subscheme
 
-Reflexivity of a coherent module on a locally Noetherian scheme is a stalkwise condition:
-`ReflexiveStalkCriterion.isReflexive_of_forall_isReflexive_stalk` gives one direction and
-`DepthTwoReflexiveExtension.isReflexive_stalk_of_isReflexive` the other, and coherence supplies
-the two finite-presentation hypotheses both of them need -- for `F` directly, and for `F^∨`
-through coherence of a dual, which is
-`InternalHomLocalKernel.isCoherent_dualSheaf`.
-
-So the two statements of this file are both consequences of one geometric fact: the stalk of the
-restriction of a module to an open subscheme *is* the stalk of the module, semilinearly over the
-identification of the two local rings.  Mathlib's `Scheme.Modules.restrictStalkNatIso` compares
-the two stalks only as abelian groups; `restrictStalkSemilinearEquiv` upgrades it, and the
-semilinear transport of `Module.IsReflexive` then runs in both directions.
+The stalk of the restriction `F|_U` of a module to an open subscheme `U` at a point `x` is the stalk
+of `F` at `x`, semilinearly over the isomorphism of the two local rings.
 
 ## Main definitions
 
-* `restrictStalkSemilinearEquiv`: the stalk of `F|_U` at `x` is the stalk of `F` at `x`,
-  semilinearly over `Scheme.Opens.stalkIso`.
+* `restrictStalkSemilinearEquiv`: this isomorphism, over `Scheme.Opens.stalkIso`. As an isomorphism
+  of abelian groups it is Mathlib's `Scheme.Modules.restrictStalkNatIso`.
 
 ## Implementation notes
 
-**Two spellings of a point of an open subscheme, and only one of them works.**  The module
-structure on the stalk of a module on `U.toScheme` over the local ring there is found by instance
-search for a point written `x : U.toScheme`, and is *not* found for the same point written
-`x : U` -- this holds for `Module (U.toScheme.presheaf.stalk x) ...` and equally for the
-`modStalk`/`ringStalk` spelling of `DCAG.SheafOfModules.SheafHomStalk`.  Every statement here
-therefore binds its point at `U.toScheme`.  For the same reason the two transport lemmas take
-their `Module.IsReflexive` input as an explicit argument rather than an instance: the stalk
-criteria state it at the `modStalk`/`ringStalk` spelling and the transport needs it at the
-`TopCat.Presheaf.stalk` spelling, and the two are interchangeable by definitional unfolding but
-not by instance search.
-
-**`germ_smul_scheme`.** Mathlib's `PresheafOfModules.germ_smul` is stated for a presheaf of
-modules over a presheaf of commutative rings; on a scheme, the module structure instance search
-actually finds on a stalk is `DCAG.StalkFreeBridge.instModuleStalk`, and the two agree
-definitionally but not syntactically, so `rw` cannot use the Mathlib lemma directly.
-`germ_smul_scheme` restates it at the instance a scheme-level goal carries.
-
-**No `backward.isDefEq.respectTransparency` escape is needed.**  The library's proof of Tag 0EBJ
-proves the same stalk comparison under that option; writing the local sections of the restriction
-at the `Γ(F|_U, V)` spelling rather than at `(F|_U).val.presheaf.obj (op V)` removes the need for
-it, because that is the spelling at which the scalar action on sections elaborates.
-
-No tag is attached.  `isReflexive_restrict` is the open-immersion instance of Tag 0EBF's
-reflexivity label, which the source states for an arbitrary flat morphism, so it is not a
-covering set for that label; and the pair of stalk criteria covers only two of the three
-conditions of Tag 0AY3.
+A point of the open subscheme is written `x : U.toScheme`, since instance search finds the module
+structure on the stalk in this form only.
 
 ## References
 
-* [Stacks Project, Tag 0AY3](https://stacks.math.columbia.edu/tag/0AY3)
 * [Stacks Project, Tag 0EBF](https://stacks.math.columbia.edu/tag/0EBF)
 -/
 
@@ -88,10 +53,8 @@ attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEqu
 
 variable {X : Scheme.{u}}
 
-/-- The germ of a scalar multiple, stated at the module structure on the stalk that instance
-search on a scheme actually finds (`DCAG.StalkFreeBridge.instModuleStalk`, which is Mathlib's
-presheaf-of-modules instance named at the `AlgebraicGeometry.Scheme.Modules` spelling).  Stating
-it at that instance is what makes it usable by `rw`. -/
+/-- The germ of a scalar multiple is the scalar multiple of the germs, for the module structure on
+the stalk that instance search finds for a module on a scheme. -/
 theorem germ_smul_scheme {Y : Scheme.{u}} (M : Y.Modules) (V : Y.Opens) (y : Y) (hy : y ∈ V)
     (r : Γ(Y, V)) (m : Γ(M, V)) :
     TopCat.Presheaf.germ (C := Ab.{u}) M.val.presheaf V y hy (r • m)

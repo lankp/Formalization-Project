@@ -88,8 +88,9 @@ open HomologicalComplex LeftDerivedByResolutions ZeroObject
 
 namespace RightAcyclicCriterion
 
-/-- A class of objects adapted to `F` in the sense of [Stacks, Tag 05T8] contains the zero
-objects. -/
+/-- Call a class `I` of objects *adapted to `F`* if every object embeds into one of `I`, and if for
+a short exact sequence with first and second term in `I` the third is in `I` and `F` preserves the
+exactness ([Stacks, Tag 05T8]). An adapted class contains the zero objects. -/
 lemma zero_mem (F : C ⥤ D) [F.Additive] (I : ObjectProperty C)
     (hI₁ : ∀ X : C, ∃ (Y : C) (_ : I Y) (i : X ⟶ Y), Mono i)
     (hI₂ : ∀ S : ShortComplex C, S.ShortExact → I S.X₁ → I S.X₂ →
@@ -198,8 +199,8 @@ private lemma exists_mono_comp_homotopyEquiv {K L : CochainComplex C ℤ} (f : K
       L.isZero_of_isStrictlyGE _ n hn⟩).of_iso ((eval C (ComplexShape.up ℤ) n).mapBiprod _ _)
 
 /-- Let `F` be an additive functor between abelian categories and `I` a class of objects adapted to
-`F` in the sense of [Stacks, Tag 05T8].  Then `F` maps a quasi-isomorphism between bounded below
-complexes with terms in `I` to a quasi-isomorphism. -/
+`F`, as in `zero_mem`.  Then `F` maps a quasi-isomorphism between bounded below complexes with terms
+in `I` to a quasi-isomorphism ([Stacks, Tag 05T8]). -/
 lemma map_quasiIso (F : C ⥤ D) [F.Additive] (I : ObjectProperty C)
     (hI₁ : ∀ X : C, ∃ (Y : C) (_ : I Y) (i : X ⟶ Y), Mono i)
     (hI₂ : ∀ S : ShortComplex C, S.ShortExact → I S.X₁ → I S.X₂ →
@@ -268,9 +269,9 @@ open RightAcyclicCriterion
 variable [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} D]
 
 omit [HasDerivedCategory C] in
-/-- Let `I` be a class of objects adapted to `F` in the sense of [Stacks, Tag 05T8].  The bounded
-below complexes with terms in `I` form a right derivability structure, and this structure derives
-the functor `K⁺(C) ⥤ D⁺(D)` induced by `F`. -/
+/-- Let `I` be a class of objects adapted to `F`, as in `zero_mem`.  The bounded below complexes
+with terms in `I` form a right derivability structure, and this structure derives the functor
+`K⁺(C) ⥤ D⁺(D)` induced by `F`. -/
 lemma isRightDerivabilityStructure_and_derives_of_adapted
     (F : C ⥤ D) [F.Additive] (I : ObjectProperty C)
     (hI₁ : ∀ X : C, ∃ (Y : C) (_ : I Y) (i : X ⟶ Y), Mono i)

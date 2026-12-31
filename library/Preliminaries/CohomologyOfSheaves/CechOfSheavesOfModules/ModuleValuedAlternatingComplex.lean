@@ -16,11 +16,11 @@ public import Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.Injective
 Let `X` be a topological space carrying a sheaf of rings `R`, let `V` be an open subset, let
 `U : ι → Opens X` be a cover of `V` and let `I` be a sheaf of `R`-modules. Every intersection
 `U_{i_0 … i_p}` of members of the cover is contained in `V`, so its sections of `I` are a module
-over the ring of sections `R(V)`; the explicit Čech cochains of Tags 01FH–01FI are therefore
-`R(V)`-modules, the Čech differential is `R(V)`-linear, and the alternating cochains form an
-`R(V)`-submodule. This file builds the three resulting complexes of `R(V)`-modules — the usual,
-the alternating and, for a linearly ordered index type, the ordered one — together with the
-`R(V)`-linear comparisons of Tag 01FJ between them.
+over the ring of sections `R(V)`. So the Čech cochains form `R(V)`-modules, the Čech differential is
+`R(V)`-linear, and the alternating cochains form an `R(V)`-submodule. This file builds three
+complexes of `R(V)`-modules: the usual one, the alternating one and, for a linearly ordered index
+type, the ordered one, whose cochains are given on strictly increasing tuples. The alternating and
+the ordered complex are isomorphic, by restriction to the strictly increasing tuples.
 
 ## Main definitions
 
@@ -29,7 +29,7 @@ the alternating and, for a linearly ordered index type, the ordered one — toge
 * `DCAG.Cohomology.CechSheaf.cochainModule` and
   `DCAG.Cohomology.CechSheaf.ordCochainModule`: the `R(V)`-module structures on the explicit
   Čech cochains and on the ordered Čech cochains.
-* `DCAG.Cohomology.CechSheaf.alternatingSubmodule`: the alternating cochains of Tag 01FH as an
+* `DCAG.Cohomology.CechSheaf.alternatingSubmodule`: the alternating cochains as an
   `R(V)`-submodule.
 * `DCAG.Cohomology.CechSheaf.cechModuleComplex`,
   `DCAG.Cohomology.CechSheaf.alternatingModuleComplex` and
@@ -50,9 +50,8 @@ the alternating and, for a linearly ordered index type, the ordered one — toge
   is `R(V)`-linear; `DCAG.Cohomology.CechSheaf.cechD_smul` and
   `DCAG.Cohomology.CechSheaf.ordD_smul` are the two Čech differentials.
 * `DCAG.Cohomology.CechSheaf.alternatingIsoOrderedModuleComplex` and
-  `DCAG.Cohomology.CechSheaf.orderedIsoAlternatingModuleComplex`: **Tag 01FJ,
-  `R(V)`-linearly.** The alternating and the ordered Čech complex of `R(V)`-modules are
-  isomorphic as cochain complexes.
+  `DCAG.Cohomology.CechSheaf.orderedIsoAlternatingModuleComplex`: the alternating and the ordered
+  Čech complex of `R(V)`-modules are isomorphic as cochain complexes.
 
 ## References
 
@@ -195,7 +194,7 @@ theorem cechD_smul (p : ℕ) (a : SectionRing R V)
   rw [cochain_smul_apply V U hU I (p + 1) a _ i]
   exact signed_sum_restr_smul V U hU I a i fun j ↦ s (i ∘ j.succAbove)
 
-/-- The alternating Čech cochains of Tag 01FH form an `R(V)`-submodule of all cochains. -/
+/-- The alternating Čech cochains form an `R(V)`-submodule of all cochains. -/
 def alternatingSubmodule (p : ℕ) :
     letI := cochainModule V U hU I p
     Submodule (SectionRing R V) (CechCochains.Cochain (X := TopCat.of X) U (abSections I) p) :=
@@ -288,8 +287,7 @@ def cechModuleComplex : CochainComplex (ModuleCat.{uM} (SectionRing R V)) ℕ :=
   CochainComplex.of (cechCochainModuleObj V U hU I) (cechModuleDiff V U hU I)
     (cechModuleDiff_comp V U hU I)
 
-/-- **Tag 01FH, `R(V)`-linearly.** The alternating Čech complex of a sheaf of modules, as a
-complex of `R(V)`-modules. -/
+/-- The alternating Čech complex of a sheaf of modules, as a complex of `R(V)`-modules. -/
 @[implicit_reducible]
 def alternatingModuleComplex : CochainComplex (ModuleCat.{uM} (SectionRing R V)) ℕ :=
   CochainComplex.of (alternatingCochainModuleObj V U hU I) (alternatingModuleDiff V U hU I)
@@ -317,9 +315,8 @@ theorem alternatingModuleComplex_d (p : ℕ) :
     (alternatingModuleComplex V U hU I).d p (p + 1) = alternatingModuleDiff V U hU I p :=
   CochainComplex.of_d _ _ p
 
-/-- **Tag 01FH, `R(V)`-linearly.** The inclusion of the alternating Čech complex of
-`R(V)`-modules into the usual one: in each degree the inclusion of the submodule of alternating
-cochains. -/
+/-- The inclusion of the alternating Čech complex of `R(V)`-modules into the usual one: in each
+degree the inclusion of the submodule of alternating cochains. -/
 def alternatingModuleInclusion :
     alternatingModuleComplex V U hU I ⟶ cechModuleComplex V U hU I :=
   CochainComplex.ofHom (fun p ↦ alternatingModuleSubtype V U hU I p) (fun p ↦ by
@@ -405,8 +402,7 @@ theorem ordModuleDiff_comp (p : ℕ) :
   ext s
   exact CechCochains.ordD_ordD (X := TopCat.of X) U (abSections I) p s
 
-/-- **Tag 01FI, `R(V)`-linearly.** The ordered Čech complex of a sheaf of modules, as a complex
-of `R(V)`-modules. -/
+/-- The ordered Čech complex of a sheaf of modules, as a complex of `R(V)`-modules. -/
 @[implicit_reducible]
 def orderedModuleComplex : CochainComplex (ModuleCat.{uM} (SectionRing R V)) ℕ :=
   CochainComplex.of (ordCochainModuleObj V U hU I) (ordModuleDiff V U hU I)
@@ -436,12 +432,12 @@ def toOrdLinear (p : ℕ) :
     map_add' := fun _ _ ↦ rfl
     map_smul' := fun _ _ ↦ rfl }
 
-/-- `DCAG.Cohomology.CechSheaf.toOrdLinear` is bijective, by [Stacks, Tag 01FJ]. -/
+/-- An alternating cochain is determined by its values on the strictly increasing tuples, and these
+can be prescribed: `DCAG.Cohomology.CechSheaf.toOrdLinear` is bijective ([Stacks, Tag 01FJ]). -/
 theorem toOrdLinear_bijective (p : ℕ) : Function.Bijective (toOrdLinear V U hU I p) :=
   (CechCochains.ordAddEquivAlternating (X := TopCat.of X) U (abSections I) p).symm.bijective
 
-/-- **Tag 01FJ, `R(V)`-linearly, degreewise.** The alternating Čech cochains are the ordered Čech
-cochains, as `R(V)`-modules. -/
+/-- The alternating Čech cochains are the ordered Čech cochains, as `R(V)`-modules. -/
 def alternatingLinearEquivOrd (p : ℕ) :
     letI := cochainModule V U hU I p
     letI := ordCochainModule V U hU I p
@@ -451,9 +447,8 @@ def alternatingLinearEquivOrd (p : ℕ) :
   letI := ordCochainModule V U hU I p
   LinearEquiv.ofBijective (toOrdLinear V U hU I p) (toOrdLinear_bijective V U hU I p)
 
-/-- **Tag 01FJ, `R(V)`-linearly.** The alternating Čech complex of `R(V)`-modules is the ordered
-Čech complex of `R(V)`-modules; in each degree the isomorphism restricts a cochain to the
-strictly increasing tuples. -/
+/-- The alternating Čech complex of `R(V)`-modules is the ordered Čech complex of `R(V)`-modules; in
+each degree the isomorphism restricts a cochain to the strictly increasing tuples. -/
 def alternatingIsoOrderedModuleComplex :
     alternatingModuleComplex V U hU I ≅ orderedModuleComplex V U hU I :=
   HomologicalComplex.Hom.isoOfComponents
@@ -463,8 +458,7 @@ def alternatingIsoOrderedModuleComplex :
       exact ModuleCat.hom_ext <| LinearMap.ext fun s ↦
         (CechCochains.toOrd_cechD (X := TopCat.of X) U (abSections I) s.1).symm)
 
-/-- **Tag 01FJ, `R(V)`-linearly.** The ordered Čech complex of `R(V)`-modules is the alternating
-Čech complex of `R(V)`-modules. -/
+/-- The ordered Čech complex of `R(V)`-modules is the alternating Čech complex of `R(V)`-modules. -/
 def orderedIsoAlternatingModuleComplex :
     orderedModuleComplex V U hU I ≅ alternatingModuleComplex V U hU I :=
   (alternatingIsoOrderedModuleComplex V U hU I).symm

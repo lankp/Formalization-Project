@@ -26,9 +26,9 @@ Consider four categories and functors
 ```
 
 with adjunctions `Lg ⊣ Rg`, `Lg' ⊣ Rg'`, `Rf ⊣ a`, `Rf' ⊣ a'` and a base change
-transformation `β : Rf ⋙ Lg ⟶ Lg' ⋙ Rf'`, i.e. `Lg ∘ Rf ⟶ Rf' ∘ Lg'`. This is the shape of
-Stacks 0E5B: `Rf`, `Rf'` are derived pushforwards along the vertical arrows of a cartesian square,
-`a`, `a'` their right adjoints, `Lg`, `Lg'` derived pullbacks along the horizontal arrows.
+transformation `β : Rf ⋙ Lg ⟶ Lg' ⋙ Rf'`, i.e. `Lg ∘ Rf ⟶ Rf' ∘ Lg'`. Examples are the derived
+pushforwards `Rf`, `Rf'` along the vertical arrows of a cartesian square, their right adjoints `a`,
+`a'` and the derived pullbacks `Lg`, `Lg'` along the horizontal arrows.
 
 The transformation `β` has a mate `ξ : Rg' ∘ a' ⟶ a ∘ Rg` between the composite right adjoints.
 When `ξ` is invertible, the composite
@@ -36,9 +36,8 @@ When `ξ` is invertible, the composite
 `Lg' ∘ a ⟶ Lg' ∘ a ∘ Rg ∘ Lg ⟵ Lg' ∘ Rg' ∘ a' ∘ Lg ⟶ a' ∘ Lg`
 
 of the unit of `Lg ⊣ Rg`, the inverse of `ξ` and the counit of `Lg' ⊣ Rg'` is the base change
-map `α : Lg' ∘ a ⟶ a' ∘ Lg` of Stacks 0E5D. The trace `Rf ∘ a ⟶ 1` and the unit `1 ⟶ a ∘ Rf`
-are compatible with `α` and `β` (Stacks 0E5L and 0E5M); these are statements about adjunctions
-alone and are proved here.
+map `α : Lg' ∘ a ⟶ a' ∘ Lg`. The trace `Rf ∘ a ⟶ 1` and the unit `1 ⟶ a ∘ Rf` are compatible with
+`α` and `β`.
 
 ## Main definitions
 
@@ -51,8 +50,17 @@ alone and are proved here.
   `(Tr_{f'} ⋆ Lg) ∘ (Rf' ⋆ α) ∘ (β ⋆ a)`.
 * `CategoryTheory.RightAdjointBaseChange.map_app_horizontal` and
   `CategoryTheory.RightAdjointBaseChange.map_app_vertical`: the base change maps of two squares
-  sharing an edge compose to that of the rectangle (the abstract content of Stacks 0E5F and
-  0E5E).
+  sharing an edge compose to that of the rectangle.
+
+## References
+
+The statements for the derived functors of a cartesian square of algebraic spaces are
+
+* [Stacks Project, Tag 0E5D](https://stacks.math.columbia.edu/tag/0E5D), the map `α`
+* [Stacks Project, Tag 0E5E](https://stacks.math.columbia.edu/tag/0E5E) and
+  [Tag 0E5F](https://stacks.math.columbia.edu/tag/0E5F), the two squares sharing an edge
+* [Stacks Project, Tag 0E5L](https://stacks.math.columbia.edu/tag/0E5L) and
+  [Tag 0E5M](https://stacks.math.columbia.edu/tag/0E5M), the trace and the unit
 -/
 
 @[expose] public noncomputable section
@@ -92,7 +100,7 @@ theorem map_rightAdjointMate_app_comp_counit (K : DY') :
 
 variable [IsIso (rightAdjointMate adjF adjF' adjG adjG' β)]
 
-/-- The base change map `α : Lg' ∘ a ⟶ a' ∘ Lg` (Stacks 0E5D), the composite of the unit of
+/-- The base change map `α : Lg' ∘ a ⟶ a' ∘ Lg` ([Stacks, Tag 0E5D]), the composite of the unit of
 `Lg ⊣ Rg`, the inverse of the mate `ξ : Rg' ∘ a' ⟶ a ∘ Rg`, and the counit of `Lg' ⊣ Rg'`. -/
 def map : a ⋙ Lg' ⟶ Lg ⋙ a' :=
   Functor.whiskerRight (a.leftUnitor.inv ≫ Functor.whiskerRight adjG.unit a) Lg' ≫
@@ -111,7 +119,7 @@ theorem map_app (K : DY) :
         adjG'.counit.app (a'.obj (Lg.obj K)) := by
   simp [map]
 
-/-- Trace and base change (the abstract content of Stacks 0E5L): `Lg` of the trace
+/-- Trace and base change, for adjoint functors ([Stacks, Tag 0E5L]): `Lg` of the trace
 `Rf (a K) ⟶ K` equals `β` at `a K`, followed by `Rf'` of the base change map `α` and the trace
 `Rf' (a' (Lg K)) ⟶ Lg K`. -/
 theorem map_counit (K : DY) :
@@ -141,8 +149,7 @@ theorem map_counit (K : DY) :
 
 /-- The base change map on Yoneda functors: when `β` is invertible, `α` at `K` is the
 morphism `Lg' (a K) ⟶ a' (Lg K)` corresponding under `Rf' ⊣ a'` to the inverse of `β` at `a K`
-followed by `Lg` of the trace `Rf (a K) ⟶ K`. This is the description of Stacks 0E5D on
-`Hom(-, a(K))`, and it determines `α`. -/
+followed by `Lg` of the trace `Rf (a K) ⟶ K`. This determines `α`. -/
 theorem map_app_eq_homEquiv [IsIso β] (K : DY) :
     (map adjF adjF' adjG adjG' β).app K =
       adjF'.homEquiv _ _ (inv (β.app (a.obj K)) ≫ Lg.map (adjF.counit.app K)) := by
@@ -165,7 +172,7 @@ namespace CategoryTheory.RightAdjointBaseChange
 
 universe v₁ v₂ v₃ v₄ v₅ v₆ u₁ u₂ u₃ u₄ u₅ u₆
 
-/-! ### Pasting along a vertical edge (the abstract content of Stacks 0E5F) -/
+/-! ### Pasting along a vertical edge -/
 
 section Horizontal
 
@@ -184,10 +191,10 @@ variable {DX : Type u₁} {DY : Type u₂} {DX' : Type u₃} {DY' : Type u₄} {
   (em : Lh ⋙ Lh' ≅ Lm) (ek : Lg ⋙ Lg' ≅ Lk)
   [IsIso β₁] [IsIso β₂] [IsIso β]
 
-/-- Base change maps compose along a vertical edge (the abstract content of Stacks 0E5F).
-For two squares sharing the vertical edge `Rf'`, if the base change transformation of the
-rectangle is the pasting of those of the two squares through `Lh ⋙ Lh' ≅ Lm` and
-`Lg ⋙ Lg' ≅ Lk`, then so is the base change map `α` of the rectangle:
+/-- Base change maps compose along a vertical edge ([Stacks, Tag 0E5F], for adjoint functors). For
+two squares sharing the vertical edge `Rf'`, if the base change transformation of the rectangle is
+the pasting of those of the two squares through `Lh ⋙ Lh' ≅ Lm` and `Lg ⋙ Lg' ≅ Lk`, then so is the
+base change map `α` of the rectangle:
 `α_rect = (a'' ⋆ e_m) ∘ (α_left ⋆ Lh) ∘ (Lg' ⋆ α_right) ∘ (e_k⁻¹ ⋆ a)`. -/
 theorem map_app_horizontal
     (hβ : ∀ K, β.app K = em.inv.app (Rf.obj K) ≫ Lh'.map (β₁.app K) ≫ β₂.app (Lg.obj K) ≫
@@ -220,7 +227,7 @@ theorem map_app_horizontal
 
 end Horizontal
 
-/-! ### Pasting along a horizontal edge (the abstract content of Stacks 0E5E) -/
+/-! ### Pasting along a horizontal edge -/
 
 section Vertical
 
@@ -266,10 +273,10 @@ private theorem comp_map_comp_counit {X : DX} {Y : DY} {Z : DY'} (x : X ⟶ a.ob
     (β₁.naturality x).symm
   rw [n₄, reassoc_of% n₅, reassoc_of% h₁, Ll.map_comp_assoc]
 
-/-- Base change maps compose along a horizontal edge (the abstract content of Stacks 0E5E).
-For two squares sharing the horizontal edge `Ll`, if the base change transformation of the
-rectangle is the pasting of those of the two squares through `Rf ⋙ Rg ≅ Rh` and
-`Rf' ⋙ Rg' ≅ Rh'`, then the base change map `α` of the rectangle is
+/-- Base change maps compose along a horizontal edge ([Stacks, Tag 0E5E], for adjoint functors). For
+two squares sharing the horizontal edge `Ll`, if the base change transformation of the rectangle is
+the pasting of those of the two squares through `Rf ⋙ Rg ≅ Rh` and `Rf' ⋙ Rg' ≅ Rh'`, then the base
+change map `α` of the rectangle is
 `α_rect = (b' ⋙ a' ≅ c') ∘ (a' ⋆ α_bot) ∘ (α_top ⋆ b) ∘ (c ≅ b ⋙ a)`. -/
 theorem map_app_vertical
     (hβ : ∀ K, β.app K = Lm.map (eh.inv.app K) ≫ β₂.app (Rf.obj K) ≫ Rg'.map (β₁.app K) ≫

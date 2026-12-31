@@ -8,10 +8,10 @@ module
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.Basic
 
 /-!
-# GL26 Lemma 2.16 (`lem:gortz_wedhorn_internal_hom`)
+# Derived pullback and the internal Hom of `D_qc`
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.2,
-**Lemma 2.16** (`lem:gortz_wedhorn_internal_hom`): for a morphism `f : Y ⟶ X` of quasi-compact
+This file proves [GL26, Lemma 2.16] (`lem:gortz_wedhorn_internal_hom`): for a morphism `f : Y ⟶ X`
+of quasi-compact
 quasi-separated algebraic spaces, the canonical morphism
 
 `Lf^* 𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lf^*E, Lf^*G)`
@@ -21,14 +21,15 @@ is pseudo-coherent, `G ∈ D^+_qc(X)` and `f` has finite Tor dimension.
 
 ## Main results
 
-* `isIso_qcHomPullbackMap_of_isIso`: the reduction of [GL26, Lemma 2.16] to `ρ_f`: if `R𝓗om(E, G)`
-  has quasi-coherent cohomology and `ρ_f` is invertible at `(E, G)`, the canonical morphism is an
-  isomorphism.
-* **`isIso_qcHomPullbackMap_of_perf`: case (1)**, from Stacks 0A8A
-  (`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`) and Stacks 08I3 out of a perfect
-  object (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`).
-* `isIso_qcHomPullbackMap_coheratorAdj_of_perf`: case (1) with the coherators of Stacks 0CR4 for
-  qcqs `X, Y`.
+* `isIso_qcHomPullbackMap_of_isIso`: let `ρ_f : Lf^*R𝓗om(E, G) ⟶ R𝓗om(Lf^*E, Lf^*G)` be the
+  canonical map on `D(Y)` ([Stacks, Tag 08I3]).  If `R𝓗om(E, G)` has quasi-coherent cohomology and
+  `ρ_f` is invertible at `(E, G)`, the canonical morphism is an isomorphism.
+* **`isIso_qcHomPullbackMap_of_perf`: case (1)**.  For `E` perfect, `R𝓗om(E, G)` has quasi-coherent
+  cohomology (`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`, [Stacks, Tag 0A8A])
+  and `ρ_f` is invertible
+  (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`).
+* `isIso_qcHomPullbackMap_coheratorAdj_of_perf`: case (1) for quasi-compact quasi-separated `X`,
+  `Y`, with the coherators that exist for these (`coheratorAdj`, [Stacks, Tag 0CR4]).
 * `isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso`: case (2) given the invertibility of `ρ_f`
   at `(E, G)`.
 
@@ -42,9 +43,11 @@ With coherators `adjX : i_X ⊣ Q_X`, `adjY : i_Y ⊣ Q_Y` and `𝐑𝓗om = Q �
 
 `Lf^* i Q R𝓗om(E, G) ⟶ Lf^* R𝓗om(E, G) ⟶ R𝓗om(Lf^*E, Lf^*G)`,
 
-the pullback of the counit followed by the map `ρ_f` of Stacks 08I3 / 08JF (AxiomMath's
-`smallEtaleDerivedPullbackSheafHomMap`).  Its source lies in `D_qc(Y)` by Stacks 08F4
-(`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`).  It is defined for
+the pullback of the counit followed by the map `ρ_f` (AxiomMath's
+`smallEtaleDerivedPullbackSheafHomMap`, [Stacks, Tag 08JF]).  Its source lies in `D_qc(Y)`, since
+derived pullback preserves quasi-coherent cohomology
+(`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`, [Stacks, Tag
+08F4]).  It is defined for
 every pair `E, G ∈ D_qc(X)`; under the hypotheses of the lemma
 it is the composite of GL26's square (`qcHomPullbackMap_comp_counit`), whose other three sides are
 the isomorphisms of Lemma 2.11 and `ρ_f`.
@@ -94,9 +97,9 @@ theorem qcHomPullbackMap_comp_counit (f : Y ⟶ X)
   (adjY.homEquiv_counit (g := qcHomPullbackMap f adjX adjY E G)).symm.trans
     (Equiv.symm_apply_apply _ _)
 
-/-- **The reduction of Lemma 2.16 to `ρ_f`**: if `R𝓗om(E, G)` has quasi-coherent cohomology
-and `ρ_f` is invertible at `(E, G)`, the canonical morphism `Lf^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lf^*E, Lf^*G)`
-is an isomorphism. -/
+/-- **Reduction to the internal Hom of `D(X)`**: if `R𝓗om(E, G)` has quasi-coherent cohomology and
+the canonical map `ρ_f : Lf^*R𝓗om(E, G) ⟶ R𝓗om(Lf^*E, Lf^*G)` is invertible, then the canonical
+morphism `Lf^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lf^*E, Lf^*G)` of internal Homs of `D_qc` is an isomorphism. -/
 theorem isIso_qcHomPullbackMap_of_isIso (f : Y ⟶ X)
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
@@ -135,8 +138,8 @@ theorem isIso_qcHomPullbackMap_of_perf
       G.obj)
 
 /-- **Lemma 2.16 (1)** (`lem:gortz_wedhorn_internal_hom1`) in GL26's setting: for
-`f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces, with the coherators of
-Stacks 0CR4 (`coheratorAdj`), `E ∈ Perf(X)` and `G ∈ D_qc(X)`, the canonical morphism
+`f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces, with the coherators that
+exist for these (`coheratorAdj`), `E ∈ Perf(X)` and `G ∈ D_qc(X)`, the canonical morphism
 `Lf^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lf^*E, Lf^*G)` is an isomorphism.
 
 Source statement: Let $f\colon Y \to X$ be a morphism of quasi-compact quasi-separated algebraic

@@ -24,22 +24,20 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.StructureSheaf.Defs
 
 /-!
-# Lemma 2.13, monoidal: `D(𝒪_X)` and `D_qc(X)` are symmetric monoidal categories under `⊗^L`
+# `D(𝒪_X)` and `D_qc(X)` are symmetric monoidal categories under `⊗^L`
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), **Lemma
-2.13** (`lem:spacey_Lipman_Hashimoto`): "For each `X ∈ Sp`, set `X^* = X_* = D_qc(X)`, which is a
-closed `Δ`-category with product `⊗` and internal Hom `𝐑𝓗om(E, -)`."  This file describes the
-symmetric monoidal structures defined in
-`AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/Monoidal/Defs.lean` from AxiomMath's
-Stacks 0FPT: product, unit and the monoidal inclusion `D_qc(X) ⥤ D(𝒪_X)`.
+This file describes the symmetric monoidal structures defined in
+`AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/Monoidal/Defs.lean`: product, unit and the monoidal
+inclusion `D_qc(X) ⥤ D(𝒪_X)`.  They are part of [GL26, Lemma 2.13] (`lem:spacey_Lipman_Hashimoto`),
+by which `D_qc(X)` is a closed `Δ`-category.
 
 ## Main results
 
 For an algebraic space `X` (no hypothesis), with the structures defined in
 `AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/Monoidal/Defs.lean`:
 
-* `monoidalD X : MonoidalCategory (D(𝒪_X))` and `symmetricD X`: AxiomMath's monoidal structure of
-  Stacks 0FPT on the derived category of modules of the small étale ringed site of `X`
+* `monoidalD X : MonoidalCategory (D(𝒪_X))` and `symmetricD X`: AxiomMath's monoidal structure on
+  the derived category of modules of the small étale ringed site of `X` ([Stacks, Tag 0FPT])
   (`DCAG.SheafOfModules.DerivedTensorProduct.monoidal`: the derived category of K-flat
   complexes, re-seated so that the tensor product is the derived tensor product on the nose),
   with the symmetry induced by the Koszul symmetry of complexes
@@ -62,14 +60,12 @@ than one monoidal structure with isomorphic tensor products).
 
 ## Implementation notes
 
-The monoidal structure of `D_qc(X)` uses AxiomMath's
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5).
+That `D_qc(X)` is closed under `⊗^L` is AxiomMath's
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`.
 
 ### Non-vacuity
 
-The structures are data on categories that exist for every algebraic space;
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` is the
-statement of an AxiomMath theorem.
+The structures are data on categories that exist for every algebraic space.
 
 ## References
 

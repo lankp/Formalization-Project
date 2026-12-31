@@ -172,8 +172,9 @@ end Extension
 /-! ### The étale extension property -/
 
 variable (F) in
-/-- The étale extension property of Stacks 0829 over `π : Y ⟶ X`: every section of `F` over
-an affine chart of `Y` lies in a finite type quasi-coherent submodule of `F|_Y`, read on charts. -/
+/-- The extension property over an étale `π : Y ⟶ X`: every section of `F` over an affine chart of
+`Y` lies in a finite type quasi-coherent submodule of `F|_Y`, read on charts ([Stacks, Tag 0829]).
+-/
 def ChartExtensionProperty {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (π : Y ⟶ X) : Prop :=
   ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.1.left ⟶ Y) (ha : a ≫ π = T.1.hom),
     IsAffine (chartScheme T) → ∀ σ : F.val.obj (op T), ∃ D : ChartSubmodule F π, σ ∈ D.obj T a ha

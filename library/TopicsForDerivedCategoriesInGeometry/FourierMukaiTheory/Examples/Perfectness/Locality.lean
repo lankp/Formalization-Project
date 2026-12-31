@@ -41,8 +41,9 @@ The hypothesis-carrying notions of GL26 Lemmas 3.5 (`lem:perf_pullback_character
 
 * `DCAG.Examples.nonVacuity_perf_iff_exists_isEtalePresentation_perf_pull`: non-vacuity of
   Lemma 3.5.
-* `DCAG.Examples.nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull`: non-vacuity of
-  Lemma 3.7.
+* `DCAG.Examples.nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull`: a faithfully flat
+  morphism of Noetherian spaces and a pseudo-coherent and perfect object of `D_qc`, the hypotheses
+  under which these properties are tested on a cover (Lemma 3.7).
 * `DCAG.Examples.nonVacuity_exists_dbCoh_pull_iff_forall_dbCoh_pull`: non-vacuity of Lemma
   3.8: every point `p ∈ |X|` has a representative, and `0 ∈ D(X)` is pseudo-coherent.
 
@@ -110,7 +111,8 @@ theorem nonVacuity_exists_dbCoh_pull_iff_forall_dbCoh_pull {X : AlgebraicSpaces 
     (∃ x : Representative X, x.Represents p) ∧ AlgebraicSpace.IsPseudoCoherent X (0 : D B S hS X) :=
   ⟨Representative.exists_represents p, isPseudoCoherent_of_isZero (isZero_zero _)⟩
 
-/-- Example: over `Spec k`, `k` a field, the hypotheses of Lemmas 3.5 and 3.7 hold. -/
+/-- Example: over `Spec k`, `k` a field, the base space is Noetherian and has an étale presentation,
+as the tests of perfectness and pseudo-coherence on covers ask ([GL26, Lemmas 3.5 and 3.7]). -/
 example (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))
     :
     (∃ (U : AlgebraicSpaces B _ hk) (s : U ⟶ AlgebraicSpace.baseSpace B _ hk),

@@ -41,6 +41,7 @@ isomorphism on `W`.
 
 * [Stacks Project, Tag 08DG](https://stacks.math.columbia.edu/tag/08DG)
 * [Stacks Project, Tag 0D6A](https://stacks.math.columbia.edu/tag/0D6A)
+* [Stacks Project, Tag 0D67](https://stacks.math.columbia.edu/tag/0D67)
 -/
 
 @[expose] public noncomputable section

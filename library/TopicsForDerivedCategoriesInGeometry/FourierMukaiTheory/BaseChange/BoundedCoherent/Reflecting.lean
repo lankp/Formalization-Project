@@ -62,12 +62,12 @@ from a field is a `Representative`.
 Here `p₁ = pullback.fst f₁ f₂`, `p₂ = pullback.snd f₁ f₂`, and `q₁`, `q₂` are the projections of
 `Y₁ ×_S Y₂ ×_S T` to `Y₁ ×_S T`, `Y₂ ×_S T` (GL26's names in `diag:fm_cube_pullback`).
 
-The proof uses AxiomMath's `derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4),
-`qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5),
+The proof uses AxiomMath's `derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`qcohDerived_smallEtaleDerivedTensor`,
 `preservesFiniteLimits_modulePullback_of_isFlat_hom`, `supportOfSheaf_modulePullback_eq_of_isFlat`,
-`supportOfSheaf_eq_empty_iff_isZero`, `isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`
-(Stacks 08IR), `isPerfect_smallEtaleDerivedModulePullback` (Stacks 08H6),
-`isPseudoCoherent_smallEtaleDerivedModulePullback` (Stacks 08H4) and `isNoetherian_of_isProper`.
+`supportOfSheaf_eq_empty_iff_isZero`, `isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`,
+`isPerfect_smallEtaleDerivedModulePullback`,
+`isPseudoCoherent_smallEtaleDerivedModulePullback` and `isNoetherian_of_isProper`.
 
 ### Non-vacuity
 
@@ -101,8 +101,7 @@ variable {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : 
 
 /-- **Proposition 6.15 (1)** (`prop:reflecting_bounded_pseudocoherence_perfectness1`), over
 `Y₁`: for `t : T ⟶ S'` flat and surjective and `K ∈ D_qc(Y₁ ×_{S'} Y₂)`, if `L(t')^*K` is
-relatively perfect over `Y₁ ×_{S'} T`, then `K` is relatively perfect over `Y₁`.  As stated in
-GL26. -/
+relatively perfect over `Y₁ ×_{S'} T`, then `K` is relatively perfect over `Y₁`. -/
 theorem isRelPerfOverFst_of_faithfullyFlat_baseChangeKernel (ht : IsFlatHom t) (hts : IsSurjective B
     S hS t.hom)
     {K : D B S hS (pullback f₁ f₂)} (hK : Dqc _ K)
@@ -134,7 +133,7 @@ theorem isRelPerfOverSnd_of_faithfullyFlat_baseChangeKernel (ht : IsFlatHom t) (
 morphisms `f₁`, `f₂` and the cube obtained by base change along `t : T ⟶ S'`, let `t` be
 faithfully flat (flat and surjective) and `K ∈ D_qc(Y₁ ×_{S'} Y₂)`.  If `L(t')^*K` is relatively
 perfect over `Y₁ ×_{S'} T` (resp. `Y₂ ×_{S'} T`), then `K` is relatively perfect over `Y₁`
-(resp. `Y₂`).  As stated in GL26.
+(resp. `Y₂`).
 
 Source statement: "Let $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$ be morphisms of algebraic
 spaces. For a morphism $t\colon T \to S$ of algebraic spaces, consider the commutative diagram
@@ -243,14 +242,15 @@ theorem dbCoh_push_tensorObj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
         (Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect (Z := Y) P K hP hK.2)⟩
 
 /-- **Relative perfectness from the fibres over closed points** (Proposition 6.15 (2), (3), for one
-morphism), from Proposition 6.2 (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) and
-Proposition 3.12, closed-point variant (`Perfectness.perf_of_fibreBoundedSomeClosed`).
+morphism).
 Let `f : Y ⟶ X` be a proper flat morphism of Noetherian algebraic spaces and `K ∈ D^b_coh(Y)`.
 Suppose every closed point `p ∈ |X|` has a representative `y : Spec k ⟶ X` that factors as
 `y = g ≫ s` through a morphism `s : X' ⟶ X` whose base change `s' : Y' ⟶ Y`, `f' : Y' ⟶ X'` of `f`
 has `X'`, `Y'` Noetherian and `L(s')^*K` `f'`-perfect.  Then `K` is `f`-perfect.
 
-The proof uses Proposition 3.12, Proposition 6.2 and Stacks 08GK. -/
+For a perfect `P`, the complex `Rf_*(K ⊗^L P)` is in `D^b_coh(X)` with bounded fibres at the closed
+points, hence perfect (`Perfectness.perf_of_fibreBoundedSomeClosed`); so `K` is `f`-quasi-perfect,
+that is `f`-perfect (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`). -/
 theorem isRelativelyPerfect_of_closedFibres {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y) (hf : IsProperHom f)
     (hfl : IsFlatHom f) {K : D B S hS Y} (hK : DbCoh Y K)
@@ -285,17 +285,16 @@ theorem isRelativelyPerfect_of_closedFibres {Y X : AlgebraicSpaces B S hS} (f : 
     (isQuasiCompactSpace_yoneda_of_isAffine B S hS _
       (isAffine_toScheme_obj_siteObject B S hS y)) h₂
 
-/-! #### Proposition 6.15 (2), (3) -/
+/-! #### Kernels tested on the fibres -/
 
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-/-- **Proposition 6.15 (3)** (`prop:reflecting_bounded_pseudocoherence_perfectness3`), over `Y₁`,
-from Proposition 6.2 (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) and
-Proposition 3.12, closed-point variant.  Let `S'` be a Noetherian algebraic space,
+/-- **Proposition 6.15 (3)** (`prop:reflecting_bounded_pseudocoherence_perfectness3`), over `Y₁`.
+Let `S'` be a Noetherian algebraic space,
 `f₁ : Y₁ ⟶ S'` proper, `f₂ : Y₂ ⟶ S'` proper and flat, and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  If
 every closed point `p ∈ |S'|` has a representative
 `t : Spec k ⟶ S'` such that `L(t')^*K` is relatively perfect over `Y₁ ×_{S'} Spec k`, then `K` is
-relatively perfect over `Y₁`.  As stated in GL26.
+relatively perfect over `Y₁`.
 
 Source statement: "Let $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$ be morphisms of algebraic
 spaces. For a morphism $t\colon T \to S$ of algebraic spaces, consider the commutative diagram
@@ -338,12 +337,12 @@ theorem isRelPerfOverFst_of_closedFibres (hS' : IsNoetherianSpace S') (hf₁ : I
     pullback.lift y.hom g hw, isPullback_cubeMap_fst f₁ f₂ x.hom, hX', hY', hy.trans hy₀,
     pullback.lift_fst _ _ _, hrel⟩
 
-/-- **Proposition 6.15 (3)** (`prop:reflecting_bounded_pseudocoherence_perfectness3`), over `Y₂`,
-from Proposition 6.2 (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`).  Let `S'`
+/-- **Proposition 6.15 (3)** (`prop:reflecting_bounded_pseudocoherence_perfectness3`), over `Y₂`.
+Let `S'`
 be a Noetherian algebraic space, `f₁ : Y₁ ⟶ S'` proper and flat, `f₂ : Y₂ ⟶ S'` proper, and
 `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  If every closed point
 `p ∈ |S'|` has a representative `t : Spec k ⟶ S'` such that `L(t')^*K` is relatively perfect over
-`Y₂ ×_{S'} Spec k`, then `K` is relatively perfect over `Y₂`.  As stated in GL26.
+`Y₂ ×_{S'} Spec k`, then `K` is relatively perfect over `Y₂`.
 
 Source statement: "Let $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$ be morphisms of algebraic
 spaces. For a morphism $t\colon T \to S$ of algebraic spaces, consider the commutative diagram

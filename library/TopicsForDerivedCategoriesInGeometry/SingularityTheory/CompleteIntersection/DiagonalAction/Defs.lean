@@ -57,13 +57,14 @@ the complex (`tensorDiagonalComparison`): the composite of the comparison of der
 extension of scalars along the second inclusion `ι₂ : R → R ⊗[k] R` (AxiomMath, Stacks 06Y5); the
 canonical morphism from the derived tensor product to the total tensor complex (AxiomMath, Stacks
 06YU); the identification of the total tensor complex of `R[0]` and `L` with the termwise tensor
-product (AxiomMath, Stacks 0662); and the isomorphism of `R`-modules
+product; and the isomorphism of `R`-modules
 `R ⊗_{R ⊗[k] R} ((R ⊗[k] R) ⊗_R N) ≅ N`.  It descends to `D(R)`, and is an isomorphism there because
 it is one when `M` is K-flat and every complex has a K-flat resolution (Stacks 06Y4).
 
 ## References
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Notation 4.1.
+* [Stacks] The Stacks Project, Tags 06Y4, 06Y5 and 06YU.
 -/
 
 @[expose] public section

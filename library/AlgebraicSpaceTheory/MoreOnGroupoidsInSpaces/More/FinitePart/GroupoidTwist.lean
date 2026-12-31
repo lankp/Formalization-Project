@@ -322,8 +322,8 @@ public theorem pullback_obj_ext
   · rwa [pullbackAtEquiv_snd, pullbackAtEquiv_snd]
 
 /-- The inverse morphism `i : R ⟶ R` of a groupoid in algebraic spaces: the unique natural
-transformation of the arrow space inverting every arrow at every test scheme, which exists by
-Stacks 06K5. -/
+transformation of the arrow space inverting every arrow at every test scheme
+(`Deformation.existsUnique_inverse`). -/
 public def inverseHom : G.arrows.obj ⟶ G.arrows.obj :=
   (Deformation.existsUnique_inverse G.toGroupoidInFunctors).choose
 

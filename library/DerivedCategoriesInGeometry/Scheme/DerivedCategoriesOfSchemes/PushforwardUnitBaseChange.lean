@@ -30,8 +30,8 @@ v          v
 S' --g---> S
 ```
 
-with `g` affine, `g'` is affine and `f^*(g_*𝒪_{S'}) ≅ g'_*𝒪_{X'}`: the base change isomorphism of
-[Stacks, Tag 02KG] at the structure sheaf of `S'`.
+with `g` affine, `g'` is affine and `f^*(g_*𝒪_{S'}) ≅ g'_*𝒪_{X'}`: the base change isomorphism
+`f^*g_* ≅ g'_*f'^*` for affine morphisms ([Stacks, Tag 02KG]) at the structure sheaf of `S'`.
 
 ## Main definitions
 

@@ -22,65 +22,38 @@ public import SchemeTheory.MoreOnMorphisms.Groupoids.Slicing.MaximalSlice
 public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.BaseChange
 
 /-!
-# Step 3 of the proof of Stacks 0489 for the Cohen-Macaulay restriction
+# A quasi-finite refinement of the Cohen-Macaulay restriction
 
-Steps 1 and 2 of the proof of [Stacks Project, Tag 0489] are joined in
-`AlgebraicGeometry.exists_affine_slice_cohenMacaulayRestriction`: for the restriction `G₁` of
-an equivalence-relation groupoid `G` with flat, locally finitely presented source and target to
-the Cohen-Macaulay open `W` of [Stacks Project, Tag 0460], every finite type point `u` of `W`
-has an affine slice `g_u : U'_u ⟶ W`, an immersion locally of finite presentation through `u`,
-whose reach map `h_u` is flat, locally of finite presentation and locally quasi-finite.
-
-Step 3 forms `U' = ∐_u U'_u` over those points and `g = ∐_u g_u`.  This module carries it out
-and so produces a `DCAG.Groupoids.GroupoidScheme.QuasiFiniteRefinement` of `G₁` for the big
-fppf site, which makes [Stacks Project, Tag 0489] unconditional for `G₁`.
-
-Everything it needs is in place.  The three geometric properties of the total reach map follow
-from those of the `h_u` because each is Zariski-local at the source
-(`AlgebraicGeometry.reachMap_sigmaDesc_mem`); surjectivity follows because each `h_u` is flat
-and locally of finite presentation, hence has open image, and that image contains `u`
-(`AlgebraicGeometry.surjective_reachMap_sigmaDesc_of_finiteTypePoints`); the coproduct is an
-object of the site because the `g_u` are monomorphisms into one scheme and the index type is a
-set of points of it (`AlgebraicGeometry.Scheme.size_sigma_lt_of_mono`); the arrow scheme is
-because `G₁` is an equivalence relation
-(`AlgebraicGeometry.BigFppfSite.contains_arrows_of_isEquivalenceRelation`); and the whole
-site-theoretic datum is assembled by
-`AlgebraicGeometry.quasiFiniteRefinementOfReachMap`.
+Let `G` be a groupoid scheme with object scheme `U` whose source and target are flat, locally of
+finite presentation and an equivalence relation. Let `W ⊆ U` be the Cohen-Macaulay open
+(`AlgebraicGeometry.cohenMacaulayOpen`, [Stacks Project, Tag 0460]) and `G₁` the restriction of `G`
+to `W`. For a morphism `g : U' ⟶ W` the *reach map* sends a pair of a point of `U'` and an arrow
+with target `g u'` to the source of the arrow. The file constructs a morphism `g` whose reach map is
+flat, locally of finite presentation, locally quasi-finite and surjective, a
+`DCAG.Groupoids.GroupoidScheme.QuasiFiniteRefinement` of `G₁`. This is a step of [Stacks Project,
+Tag 0489], by which the quotient sheaf of `G` is that of a groupoid with locally quasi-finite source
+and target.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_quasiFiniteRefinement_cohenMacaulayRestriction`: **Step 3 of the
-  proof of [Stacks Project, Tag 0489]** -- the Cohen-Macaulay restriction of an
-  equivalence-relation groupoid whose object scheme belongs to the site admits a
-  `QuasiFiniteRefinement`.
+* `AlgebraicGeometry.exists_quasiFiniteRefinement_cohenMacaulayRestriction`: the restriction of `G`
+  to the Cohen-Macaulay open has a quasi-finite refinement, if `U` belongs to the big fppf site.
 
 ## Implementation notes
 
-The index type is the subtype of finite type points of the object scheme of `G₁`, which lies in
-`Type u` because the underlying space of a `Scheme.{u}` does; the family of slices is chosen
-from the existential statement of Steps 1 and 2 by `choose`.
-
-The restriction `G₁` is the canonical `AlgebraicGeometry.GroupoidScheme.restrict` of `G` along
-the open immersion of the Cohen-Macaulay open, as in
-`AlgebraicGeometry.exists_affine_slice_cohenMacaulayRestriction`, so the statements of the two
-match without transport.  Its object scheme belongs to the site because the object scheme of
-`G` does and an open of a scheme of the site is in the site
-(`AlgebraicGeometry.Scheme.size_lt_of_isOpenImmersion`); the identification of
-`G₁.objects` with the open is the field `objects_eq` of
-`AlgebraicGeometry.GroupoidScheme.Restriction`.
-
-What this module does *not* do is pass from `G₁` back to `G`.  The reach map of the open
-immersion `W ⟶ U` is flat, locally of finite presentation and surjective -- surjectivity is
-part (3) of [Stacks Project, Tag 0460],
-`AlgebraicGeometry.source_from_target_surjective` -- so it is a covering and `W/R₁ ⟶ U/R` is
-an isomorphism by [Stacks Project, Tag 02VH]; but it is not locally quasi-finite, so the open
-immersion is not itself a `QuasiFiniteRefinement`, and composing the two refinements needs the
-restriction of a restriction to be identified with a restriction.
+By `AlgebraicGeometry.exists_affine_slice_cohenMacaulayRestriction` every finite type point `u` of
+`W` has an affine slice: an immersion `U'_u ⟶ W` through `u`, locally of finite presentation, whose
+reach map is flat, locally of finite presentation and locally quasi-finite. The refinement is the
+coproduct of these slices. The three properties are Zariski-local at the source
+(`AlgebraicGeometry.reachMap_sigmaDesc_mem`), and the reach map is surjective since the reach maps
+of the slices are open and their images contain the finite type points
+(`AlgebraicGeometry.surjective_reachMap_sigmaDesc_of_finiteTypePoints`). The coproduct lies in the
+site because the slices are monomorphisms into one scheme and are indexed by a set of its points
+(`AlgebraicGeometry.Scheme.size_sigma_lt_of_mono`).
 
 ## References
 
 * [Stacks Project, Tag 0460](https://stacks.math.columbia.edu/tag/0460)
-* [Stacks Project, Tag 02VH](https://stacks.math.columbia.edu/tag/02VH)
 * [Stacks Project, Tag 0489](https://stacks.math.columbia.edu/tag/0489)
 * [Stacks Project, Tag 04N0](https://stacks.math.columbia.edu/tag/04N0)
 -/
@@ -138,15 +111,14 @@ private theorem nonempty_quasiFiniteRefinement_of_affine_slices (G₁ : Groupoid
     (Over.homMk (Sigma.desc q) : Over.mk (Sigma.desc q ≫ G₁.objects.hom) ⟶ G₁.objects)
     hobj hsigma harrows hflat' hlfp' hlqf' hsurj'⟩
 
-/-- **Step 3 of the proof of [Stacks Project, Tag 0489].**
+/-- Let `G` be a groupoid scheme over `S` whose target and source are an internal equivalence
+relation and are flat and locally of finite presentation, with object scheme belonging to the big
+fppf site `B`. Then the restriction `G₁` of `G` to the Cohen-Macaulay open ([Stacks Project, Tag
+0460]) admits a `DCAG.Groupoids.GroupoidScheme.QuasiFiniteRefinement` for the big fppf site over
+`S`: the coproduct of affine slices ([Stacks Project, Tag 04N0]) over the finite type points of that
+open.
 
-Let `G` be a groupoid scheme over `S` whose target and source are an internal equivalence
-relation and are flat and locally of finite presentation, with object scheme belonging to the
-big fppf site `B`.  Then the restriction `G₁` of `G` to the Cohen-Macaulay open of
-[Stacks Project, Tag 0460] admits a
-`DCAG.Groupoids.GroupoidScheme.QuasiFiniteRefinement` for the big fppf site over `S`: the
-coproduct of the affine slices of [Stacks Project, Tag 04N0] over the finite type points of
-that open. -/
+This is a step of the proof of [Stacks Project, Tag 0489]. -/
 theorem exists_quasiFiniteRefinement_cohenMacaulayRestriction (G : GroupoidScheme S)
     [CategoryTheory.IsEquivalenceRelation G.target G.source]
     [Flat G.source.left] [Flat G.target.left]

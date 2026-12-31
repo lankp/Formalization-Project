@@ -27,9 +27,8 @@ public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 /-!
 # The comparison functor is an equivalence on every affine scheme
 
-For an affine scheme `X` the comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of
-[Stacks, Tag 06VT] is an equivalence ([Stacks, Tag 06Z0]), for every choice of the two derived
-categories.
+For an affine scheme `X` the comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is an equivalence
+([Stacks, Tag 06Z0]), for every choice of the two derived categories.
 
 An isomorphism of schemes induces exact equivalences of the categories of modules that preserve
 quasi-coherence, and with them equivalences of the derived categories compatible with the
@@ -38,11 +37,11 @@ comparison functors. This reduces the statement to `Spec R`.
 ## Main results
 
 * `DCAG.DerivedQCoh.isEquivalence_derivedQuasicoherentComparison_of_schemeIso`: the comparison
-  functor of [Stacks, Tag 06VT] is an equivalence for `X` as soon as it is one for a scheme
-  isomorphic to `X`, with the two sides read at independently chosen derived categories.
-* `DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_isAffine_atModel`:
-  [Stacks, Tag 06Z0]: the comparison functor is an equivalence for every affine scheme, at every
-  model of the two derived categories.
+  functor is an equivalence for `X` as soon as it is one for a scheme isomorphic to `X`, with the
+  two sides read at independently chosen derived categories.
+* `DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_isAffine_atModel`: the
+  comparison functor is an equivalence for every affine scheme, at every model of the two derived
+  categories.
 
 ## References
 
@@ -219,7 +218,7 @@ private def derivedQuasicoherentEquivalence :
 variable [HasDerivedCategory.{w} (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory]
   [HasDerivedCategory.{w'} (SheafOfModules.isQuasicoherent Y.ringCatSheaf).FullSubcategory]
 
-/-- The comparison functors of [Stacks, Tag 06VT] commute with the equivalences induced by an
+/-- The comparison functors `D(QCoh) ⥤ D_QCoh` commute with the equivalences induced by an
 isomorphism of schemes. -/
 private def quasicoherentEquivalenceCompComparisonIso :
     (quasicoherentEquivalence e).functor.mapDerivedCategory ⋙
@@ -242,8 +241,8 @@ private def quasicoherentEquivalenceCompComparisonIso :
 
 end
 
-/-- The comparison functor of [Stacks, Tag 06VT] is an equivalence for `X` if it is one for a scheme
-`Y` isomorphic to `X`, for independent choices of the derived categories on both sides. -/
+/-- The comparison functor `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is an equivalence for `X` if it is one for a
+scheme `Y` isomorphic to `X`, for independent choices of the derived categories on both sides. -/
 theorem isEquivalence_derivedQuasicoherentComparison_of_schemeIso {X Y : Scheme.{u}} (e : X ≅ Y)
     [hX : HasDerivedCategory.{w} (SheafOfModules.{u} X.ringCatSheaf)]
     [hXq : HasDerivedCategory.{w} (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory]
@@ -260,8 +259,8 @@ theorem isEquivalence_derivedQuasicoherentComparison_of_schemeIso {X Y : Scheme.
   exact Functor.isEquivalence_of_comp_right (derivedQuasicoherentComparison.{w} X)
     (derivedQuasicoherentEquivalence.{w, w'} e).functor
 
-/-- For every affine scheme `X` the comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of
-[Stacks, Tag 06VT] is an equivalence, for every choice of the two derived categories. -/
+/-- For every affine scheme `X` the comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is an
+equivalence, for every choice of the two derived categories. -/
 @[stacks 06Z0 "comparison equivalence, any affine scheme at any model"]
 theorem derivedQuasicoherentComparison_isEquivalence_of_isAffine_atModel (X : Scheme.{u})
     [IsAffine X]

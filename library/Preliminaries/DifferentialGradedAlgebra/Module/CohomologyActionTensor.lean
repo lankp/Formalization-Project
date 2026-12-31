@@ -18,8 +18,9 @@ Let `(A, d)` and `(B, d)` be differential graded algebras and `N` a differential
 module, `A ⟶ A[k]`, and on the bimodule, `N ⟶ N[k]`. Under `A ⊗_A N ≅ N` the second map is the first
 tensored with `N`. Hence `- ⊗_A^𝐋 N` carries the map $$H^k(A) \longrightarrow
 \operatorname{Hom}_{D(A, d)}(A, A[k])$$ to the map $$H^k(A) \longrightarrow \operatorname{Hom}_{D(B,
-d)}(N, N[k]).$$ The first is bijective. So the second, which is hypothesis (2) of Tag 09R9, is
-bijective if and only if `- ⊗_A^𝐋 N` is bijective on the morphisms from `A` to `A[k]`.
+d)}(N, N[k]).$$ The first is bijective. So the second is bijective if and only if `- ⊗_A^𝐋 N` is
+bijective on the morphisms from `A` to `A[k]`. If this holds for all `k` and `N` is compact, then
+`- ⊗_A^𝐋 N` is fully faithful (`DifferentialGraded.Bimodule.derivedTensorFunctorFullyFaithful`).
 
 ## Main definitions
 
@@ -33,7 +34,7 @@ bijective if and only if `- ⊗_A^𝐋 N` is bijective on the morphisms from `A`
 * `DifferentialGraded.Bimodule.derivedTensorFunctor_map_cohomologyToDerivedCategory`: the same in
   `D(B, d)`
 * `DifferentialGraded.Bimodule.bijective_cohomologyEndomorphismComparison_iff_shift`: the criterion
-  for hypothesis (2) of Tag 09R9
+  for the second map to be bijective
 
 ## References
 

@@ -67,9 +67,10 @@ $i = 1, 2$, proper flat morphisms that are Fourier–Mukai $S$-partners.  Then $
 and only if $f_2$ is.
 
 For every $s \in S$ the fibres $Y_{1,s}$ and $Y_{2,s}$ are Fourier–Mukai partners over $\kappa(s)$
-by [GL26, Corollary 12.5 (1)] (`exists_linear_equivalence_fiber_of_areFourierMukaiPartners`), so
-$Y_{1,s}$ is a local complete intersection if and only if $Y_{2,s}$ is, by [Lan26l, Theorem 1.2];
-and Stacks, Tag 01UF, applies.
+(`exists_linear_equivalence_fiber_of_areFourierMukaiPartners`), so $Y_{1,s}$ is a local complete
+intersection if and only if $Y_{2,s}$ is (`isLocalCompleteIntersection_iff_of_isEquivalence`,
+[Lan26l, Theorem 1.2]).  A flat morphism locally of finite presentation is syntomic if and only if
+its fibres are local complete intersections ([Stacks, Tag 01UF]).
 
 Source statement: Let $S$ be a Noetherian scheme. Consider proper flat morphisms $f_i\colon Y_i \to
 S$ of schemes which are Fourier--Mukai $S$-partners. Then $f_1$ is syntomic if, and only if, $f_2$

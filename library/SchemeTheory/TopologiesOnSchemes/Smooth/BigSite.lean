@@ -65,7 +65,9 @@ structure BigSmoothSite where
   initialSchemes_small : Small.{u} initialSchemes
   /-- The cardinal defining the full subcategory `Sch_κ`. -/
   cutoff : Cardinal.{u}
-  /-- The cutoff satisfies the conditions of [Stacks Project, Tag 000J]. -/
+  /-- The cutoff `κ` is a strong limit cardinal of uncountable cofinality, and a countable diagram
+  of schemes of size below `κ` has the same limits and colimits among these as among all schemes
+  ([Stacks Project, Tag 000J]). -/
   isBigSchemeCutoff : IsBigSchemeCutoff cutoff
   /-- Every scheme prescribed in `S₀` belongs to `Sch_κ`. -/
   contains_initialScheme : ∀ X ∈ initialSchemes, X.size < cutoff

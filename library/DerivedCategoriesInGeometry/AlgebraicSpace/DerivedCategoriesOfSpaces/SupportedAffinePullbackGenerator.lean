@@ -21,21 +21,10 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Ring
 public import Preliminaries.SitesAndSheaves.Simplicial.AbelianLowerShriek.Exact
 
 /-!
-# Pulling back a supported perfect generator along an affine morphism
+# Inverse images of closed subsets with quasi-compact complement
 
-Let `g : X ⟶ X₀` be an affine morphism of algebraic spaces and `T₀ ⊆ |X₀|` a closed subset. If `G₀`
-is a generator of `D_{QCoh,T₀}(𝒪_{X₀})` in the sense of Stacks 0AEC, then `Lg^*G₀` is a generator of
-`D_{QCoh,g⁻¹T₀}(𝒪_X)`.
-
-Hence, when `X` and `X₀` are quasi-compact and quasi-separated and `|X₀| ∖ T₀` is quasi-compact, a
-thick property of objects of `D(𝒪_X)` which holds for the derived pullbacks of the perfect objects
-of `D(𝒪_{X₀})` supported on `T₀` holds for every perfect object of `D(𝒪_X)` supported on `g⁻¹T₀`.
-
-## References
-
-* [Stacks Project, Tag 0AEC](https://stacks.math.columbia.edu/tag/0AEC)
-* [Stacks Project, Tag 0GFD](https://stacks.math.columbia.edu/tag/0GFD)
-* [Stacks Project, Tag 08II](https://stacks.math.columbia.edu/tag/08II)
+Let `g : X ⟶ X₀` be a morphism of algebraic spaces with `X` quasi-compact and `X₀` quasi-separated.
+If `T₀ ⊆ |X₀|` is closed with quasi-compact complement, then so is `g⁻¹T₀ ⊆ |X|`.
 -/
 
 @[expose] public noncomputable section

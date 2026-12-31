@@ -18,8 +18,7 @@ A locally Noetherian scheme with a dualizing complex is universally catenary.
 
 ## Main results
 
-* `DCAG.Duality.isUniversallyCatenary_of_isDualizingComplex`: the statement, a part of [Stacks, Tag
-  0AWF].
+* `DCAG.Duality.isUniversallyCatenary_of_isDualizingComplex`: the statement ([Stacks, Tag 0AWF]).
 
 ## References
 

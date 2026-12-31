@@ -35,8 +35,7 @@ theorem commShift_assocChain {C D D' D'' E : Type*} [Category* C] [Category* D] 
 
 /-- The composite `q ⋙ (A ⋙ h₁) ⟶ (q ⋙ A) ⋙ h₁ ⟶ (q ⋙ A) ⋙ h₂ ⟶ (B ⋙ q') ⋙ h₂ ⟶ B ⋙ (q' ⋙ h₂) ⟶ B ⋙
 (u ⋙ q') ⟶ (B ⋙ u) ⋙ q' ⟶ (t ⋙ B) ⋙ q' ⟶ t ⋙ (B ⋙ q')` of `ν`, `θ`, `leg` and `rho` commutes with
-the shifts if these do. The components of the second comparison of [Stacks, Tag 079U] have this
-form. -/
+the shifts if these do. -/
 theorem commShift_assocChain₄ {C₀ C₁ D₀ D₁ : Type*} [Category* C₀] [Category* C₁]
     [Category* D₀] [Category* D₁] {M : Type*} [AddMonoid M]
     [HasShift C₀ M] [HasShift C₁ M] [HasShift D₀ M] [HasShift D₁ M]

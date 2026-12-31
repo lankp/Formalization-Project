@@ -94,9 +94,9 @@ def tensorRightUnitor : (tensor X).flip.obj (structureObj X) ≅ 𝟭 (D B S hS 
   (smallEtaleDerivedTensorProduct B S hS X).unitNatIso
 
 /-- **The left unit law of `⊗^L`**: `𝒪_X ⊗^L - ≅ 𝟭`, the symmetry of `⊗^L` followed by the right
-unit law.  AxiomMath also has `DerivedTensorProduct.leftUnitor`, the unit law of the monoidal
-structure of Stacks 0FPT.  The one here is built from `DerivedTensorProduct.unitNatIso` because
-AxiomMath proves the compatibility of that unit law with derived pullback. -/
+unit law.  It is built from `DerivedTensorProduct.unitNatIso`, whose compatibility with derived
+pullback is known, and not from the unit law `DerivedTensorProduct.leftUnitor` of the monoidal
+structure. -/
 def tensorLeftUnitor : (tensor X).obj (structureObj X) ≅ 𝟭 (D B S hS X) :=
   (tensorBraiding X).app (structureObj X) ≪≫ tensorRightUnitor X
 

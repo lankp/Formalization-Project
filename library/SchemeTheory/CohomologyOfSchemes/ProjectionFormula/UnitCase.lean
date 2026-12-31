@@ -13,81 +13,40 @@ public import SchemeTheory.Varieties.AmpleReducedDimensionOne.ExtensionByZero
 /-!
 # The projection formula when the module on the target is the structure sheaf
 
-For a morphism of ringed spaces `f : Z ⟶ X`,
-`library/SchemeTheory/CohomologyOfSchemes/ProjectionFormula/Basic.lean` builds the canonical map
+For a morphism of ringed spaces `f : Z ⟶ X`, an `𝒪_Z`-module `𝒢` and an `𝒪_X`-module `ℋ`, there is
+the canonical map
 
-`DCAG.AffineProjectionFormula.projectionFormulaMap f 𝒢 ℋ : f_*𝒢 ⊗_{𝒪_X} ℋ ⟶ f_*(𝒢 ⊗_{𝒪_Z} f^*ℋ)`
+`DCAG.AffineProjectionFormula.projectionFormulaMap f 𝒢 ℋ : f_*𝒢 ⊗_{𝒪_X} ℋ ⟶ f_*(𝒢 ⊗_{𝒪_Z} f^*ℋ)`.
 
-and proves it invertible when `f` is a closed quotient morphism.  This file proves it invertible,
-for an **arbitrary** morphism of ringed spaces and with no hypothesis on `𝒢`, when `ℋ` is the
-structure sheaf `𝒪_X` — and hence whenever `ℋ` is isomorphic to `𝒪_X`.
+It is invertible if `ℋ` is isomorphic to the structure sheaf `𝒪_X`, for every `f` and `𝒢`. This is
+the case of degree zero and rank one of the projection formula ([Stacks, Tag 01E8]).
 
-This is the degree-zero, rank-one case of the projection formula of [Stacks, Tag 01E8], whose
-own proof reads *"This is clear when `ℰ = 𝒪_Y^{⊕ n}`, and follows in general by working locally
-on `Y`"*: the statement below is that sentence at `n = 1`.
+Write `ρ` for the isomorphism `M ⊗ 𝒪 ≅ M` and `ε₀ : f^*𝒪_X ⟶ 𝒪_Z` for
+`SheafOfModules.pullbackObjUnitToUnit`, which is an isomorphism. The composite
 
-## The argument
+`f_*𝒢 ⊗ 𝒪_X --projectionFormulaMap--> f_*(𝒢 ⊗ f^*𝒪_X) --f_*(𝟙 ⊗ ε₀)--> f_*(𝒢 ⊗ 𝒪_Z) --f_*ρ--> f_*𝒢`
 
-Write `η`, `ε` for the unit and counit of `f^* ⊣ f_*`, `c` for the pullback tensor comparison of
-[Stacks, Tag 01CD], `ρ` for the right unit constraint `M ⊗ 𝒪 ≅ M` of the sheaf tensor product,
-and `ε₀ : f^*𝒪_X ⟶ 𝒪_Z` for Mathlib's `SheafOfModules.pullbackObjUnitToUnit`.  The composite
-
-`f_*𝒢 ⊗ 𝒪_X --projectionFormulaMap--> f_*(𝒢 ⊗ f^*𝒪_X) --f_*(𝟙 ⊗ ε₀)--> f_*(𝒢 ⊗ 𝒪_Z)
-   --f_*ρ--> f_*𝒢`
-
-is `ρ` on `f_*𝒢` (`projectionFormulaMap_comp_structureUnitorRight`), and each of its three later
-factors is invertible — `ε₀` for any morphism of ringed spaces, because `Opens.map f` is final.
-So the first factor is invertible too.
-
-The identity itself is three moves.  Writing the projection-formula map through the adjunction,
-its argument is `c ≫ (ε ⊗ 𝟙)`; naturality of `ρ` moves `ε` out past the unit constraint; what is
-left is the coherence of the pullback tensor comparison with the **right** unit constraints
-(`comparisonTranspose_comp_structureUnitorRight`, proved on sections);
-and that leaves `η_{f_*𝒢} ≫ f_*ε`, which is the triangle identity of the adjunction.  So the only
-new mathematics is the right-hand coherence, and the invertibility is the triangle identity.
+is `ρ` on `f_*𝒢`, by the triangle identity of the adjunction of `f^*` and `f_*` and the
+compatibility of the comparison `f^*(A ⊗ B) ⟶ f^*A ⊗ f^*B` with `ρ`. So its first factor is
+invertible too.
 
 ## Main definitions
 
-* `DCAG.AffineProjectionFormula.structureUnitorRight`: the right unit constraint
-  `M ⊗_{𝒪_W} 𝒪_W ≅ M`, with its type declared at the
-  `DCAG.RingedSpace.structureRingSheaf` spelling.
+* `DCAG.AffineProjectionFormula.structureUnitorRight`: the isomorphism `M ⊗_{𝒪_W} 𝒪_W ≅ M`, for
+  `DCAG.RingedSpace.structureRingSheaf`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.Invertible.toSheafify_tensorProductRightUnitor`: the right unit
-  constraint on the sheafification-unit image of a pure tensor, the companion of
-  `toSheafify_tensorProductLeftUnitor`.
-* `DCAG.AffineProjectionFormula.comparisonTranspose_comp_structureUnitorRight`: **the
-  coherence** of the pullback tensor comparison with the right unit constraints.
+* `DCAG.SheafOfModules.Invertible.toSheafify_tensorProductRightUnitor`: this isomorphism on the
+  image of a pure tensor in the sheafification.
+* `DCAG.AffineProjectionFormula.comparisonTranspose_comp_structureUnitorRight`: the comparison
+  `f^*(A ⊗ B) ⟶ f^*A ⊗ f^*B` is compatible with it.
 * `DCAG.AffineProjectionFormula.projectionFormulaMap_comp_structureUnitorRight`: the
-  projection-formula map at `ℋ = 𝒪_X`, followed by the two canonical isomorphisms, is the right
-  unit constraint.
-* `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_structureModule`: **the projection
-  formula at `ℋ = 𝒪_X`, for an arbitrary morphism of ringed spaces.**
-* `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_of_iso` and
-  `isIso_projectionFormulaMap_of_iso_structureModule`: invertibility depends only on the
-  isomorphism class of `ℋ`, so it holds whenever `ℋ ≅ 𝒪_X`.
-
-## Implementation notes
-
-**The right unit constraint is a declared return type.** The generic
-`DCAG.SheafOfModules.Invertible.tensorProductRightUnitor` is stated over
-`DCAG.SheafOfModules.TensorSheafification.structureSheaf`; `structureUnitorRight` re-declares it
-  with its codomain at
-`DCAG.RingedSpace.structureRingSheaf`, which is the reducible abbreviation carrying the
-`CommRing` instance the `TensorProduct` lemmas need.
-
-**Naturality of the right unit constraint had to be proved, and it is proved on sections**
-rather than from naturality of the presheaf-level constraint and of the sheafification counit.
-The section-level route reuses `structureUnitorRight_tensorSheafUnit_tmul` and
-`DCAG.RingedSpace.tensorSheaf_map_unit_tmul`, which are the two lemmas the coherence below
-needs anyway; no new infrastructure is introduced for it.
-
-**`IsIso` is supplied in argument position, never as an instance binder.**
-`projectionFormulaMap` is a semireducible definition, so `IsIso (projectionFormulaMap …)` never
-matches `IsIso (?f ≫ ?g)` during instance search; `CategoryTheory.IsIso.of_isIso_comp_right` and
-`of_isIso_comp_left` are therefore applied with their arguments and both `IsIso` witnesses
-written out.
+  projection-formula map at `ℋ = 𝒪_X`, followed by the two canonical isomorphisms, is `ρ`.
+* `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_structureModule`: the projection formula
+  at `ℋ = 𝒪_X`.
+* `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_of_iso`: invertibility of the map depends
+  only on the isomorphism class of `ℋ`.
 
 ## References
 

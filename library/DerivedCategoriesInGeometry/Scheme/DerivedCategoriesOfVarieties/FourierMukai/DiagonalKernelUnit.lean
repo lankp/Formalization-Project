@@ -20,80 +20,47 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # The diagonal kernel is a unit for convolution
 
-Section 0G0F of the source builds a category whose objects are the smooth proper schemes over a
-base `S`, whose morphisms `X ⟶ Y` are the isomorphism classes of objects of
-`D_{perf}(𝒪_{X ×_S Y})`, whose composition is the convolution
+The convolution of Fourier-Mukai kernels `K` on `X ×_S Y` and `K'` on `Y ×_S Z` is
 
-`K'' = R pr_{13,*}(L pr_{12}^*K ⊗^𝐋 L pr_{23}^*K')`
+`K' ∘ K = R pr_{13,*}(L pr_{12}^*K ⊗^𝐋 L pr_{23}^*K')`
 
-of [Stacks, Tag 0FYS], and whose identity morphism of `X` is the class of
-`𝒪_Δ = Δ_{X/S,*}𝒪_X`. Of the laws that construction needs, the source proves associativity and
-writes *"we omit verifying that the identity morphisms are indeed identities"*.
-
-This file supplies the omitted verification, at the level of kernels rather than of isomorphism
-classes: convolving with the diagonal kernel on either side returns the kernel one started with,
-by a canonical isomorphism.
+([Stacks, Tag 0FYS]). Convolution with the structure sheaf `𝒪_Δ = Δ_{X/S,*}𝒪_X` of the diagonal, on
+either side, returns the kernel, by a canonical isomorphism ([Stacks, Tag 0G0F]).
 
 ## Main results
 
-* `AlgebraicGeometry.diagonalKernelConvolutionIso` — the **left** unit law:
-  `𝒪_{Δ_X} ∘ K' ≅ K'` in `D(𝒪_{X ×_S Z})`, for `f : X ⟶ S` separated and `h : Z ⟶ S` flat.
-* `AlgebraicGeometry.convolutionDiagonalKernelIso` — the **right** unit law:
-  `K ∘ 𝒪_{Δ_Y} ≅ K` in `D(𝒪_{X ×_S Y})`, for `g : Y ⟶ S` separated and `f : X ⟶ S` flat.
+* `AlgebraicGeometry.diagonalKernelConvolutionIso` — convolution of `𝒪_{Δ_X}` and `K'` is `K'` in
+  `D(𝒪_{X ×_S Z})`, for `f : X ⟶ S` separated and `h : Z ⟶ S` flat.
+* `AlgebraicGeometry.convolutionDiagonalKernelIso` — convolution of `K` and `𝒪_{Δ_Y}` is `K` in
+  `D(𝒪_{X ×_S Y})`, for `g : Y ⟶ S` separated and `f : X ⟶ S` flat.
 
 ## The proof
 
-Both laws run on the same four observations about one morphism. For the left law let
-`Δ₁ : X ×_S Z ⟶ X ×_S X ×_S Z` be `(x, z) ↦ (x, x, z)`, which is
-`AlgebraicGeometry.diagonalIntoTriple`. Then
+For the first isomorphism let `Δ₁ : X ×_S Z ⟶ X ×_S X ×_S Z` be `(x, z) ↦ (x, x, z)`, which is
+`AlgebraicGeometry.diagonalIntoTriple`.
 
-1. the square with sides `Δ₁`, `pr_1 : X ×_S Z ⟶ X` over `pr_{12}` and `Δ_{X/S}` is cartesian,
-   `AlgebraicGeometry.isPullback_diagonalIntoTriple`. In particular `Δ₁` is a closed immersion,
-   being a base change of one;
-2. `pr_{12}` is flat, being a base change of `h`, so `Δ_{X/S}` and `pr_{12}` are Tor independent
-   and the derived base-change map along that square is invertible. That is [Stacks, Tag 0E23],
-   `DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIso` — the closed-immersion
-   case of base change, which this library proves outright. The general base-change theorem
-   [Stacks, Tag 08IB] is *not* used and is not needed: the morphism being pushed forward here is
-   the diagonal, which is a closed immersion. Together with `Lpr_1^*𝒪_X ≅ 𝒪`
-   (`DCAG.Cohomology.DerivedProjectionFormula.derivedPullbackUnitIso`) this gives
-   `L pr_{12}^*𝒪_{Δ} ≅ RΔ_{1,*}𝒪`;
-3. the projection formula along the closed immersion `Δ₁`, [Stacks, Tag 0B55] in the form
-   `DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_of_isClosedEmbedding`,
-   turns `RΔ_{1,*}𝒪 ⊗^𝐋 A` into `RΔ_{1,*}(𝒪 ⊗^𝐋 LΔ_1^*A)`, and the unit constraint of
-   [Stacks, Tag 0FPT] cancels the `𝒪`. This is
-   `AlgebraicGeometry.structPushforwardTensorIso`;
-4. `Δ₁ ≫ pr_{23} = 𝟙` and `Δ₁ ≫ pr_{13} = 𝟙`, so the composition isomorphisms of
-   [Stacks, Tag 0D5S] and [Stacks, Tag 0D5T] collapse `L pr_{23}^* ⋙ LΔ_1^*` and
-   `RΔ_{1,*} ⋙ R pr_{13,*}` to the identity.
+1. The square with sides `Δ₁`, `pr_1 : X ×_S Z ⟶ X` over `pr_{12}` and `Δ_{X/S}` is cartesian,
+  `AlgebraicGeometry.isPullback_diagonalIntoTriple`. In particular `Δ₁` is a closed immersion.
+2. `pr_{12}` is flat, a base change of `h`, so `Δ_{X/S}` and `pr_{12}` are Tor independent and
+  derived base change along that square, for the closed immersion `Δ_{X/S}`, is
+  `DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIso`. With `Lpr_1^*𝒪_X ≅ 𝒪` this
+  gives `L pr_{12}^*𝒪_{Δ} ≅ RΔ_{1,*}𝒪`.
+3. The projection formula along the closed immersion `Δ₁`,
+  `DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_of_isClosedEmbedding`, turns
+  `RΔ_{1,*}𝒪 ⊗^𝐋 A` into `RΔ_{1,*}(𝒪 ⊗^𝐋 LΔ_1^*A) ≅ RΔ_{1,*}(LΔ_1^*A)`. This is
+  `AlgebraicGeometry.structPushforwardTensorIso`.
+4. `Δ₁ ≫ pr_{23} = 𝟙` and `Δ₁ ≫ pr_{13} = 𝟙`, so `L pr_{23}^* ⋙ LΔ_1^*` and `RΔ_{1,*} ⋙ R pr_{13,*}`
+  are the identity ([Stacks, Tag 0D5S], [Stacks, Tag 0D5T]).
 
-The right law is the same with `Δ₂ : X ×_S Y ⟶ X ×_S Y ×_S Y`, `(x, y) ↦ (x, y, y)`, whose
-cartesian square sits over `pr_{23}` and `Δ_{Y/S}` and is obtained by pasting against
-`AlgebraicGeometry.isPullback_fourierMukaiPr12_pr23`. There `pr_{23}` is flat because it is a
-base change of `f`. One extra step is needed: the convolution puts the kernel being pushed
-forward in the *second* tensor slot, and the projection formula wants it in the first, so the
-commutativity constraint of [Stacks, Tag 0FPT] —
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.tensorFlipSlotIso` — is applied first.
+The second isomorphism is the same with `Δ₂ : X ×_S Y ⟶ X ×_S Y ×_S Y`, `(x, y) ↦ (x, y, y)`, whose
+cartesian square lies over `pr_{23}` and `Δ_{Y/S}`; `pr_{23}` is flat, a base change of `f`. The
+direct image is then in the second factor of the tensor product, so the symmetry
+`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.tensorFlipSlotIso` is applied first.
 
 ## Implementation notes
 
-*Hypotheses.* Section 0G0F takes all its schemes smooth and proper over `S`. What the two laws
-actually use is separatedness of the morphism whose diagonal is taken (to make that diagonal a
-closed immersion) and flatness of the other one (to make the relevant projection flat, hence Tor
-independent from the diagonal). Both follow from smooth and proper, so these statements cover
-the source's case and are strictly more general. No quasi-compactness, quasi-separatedness,
-Noetherian or perfectness hypothesis occurs.
-
-*Kernels, not isomorphism classes.* Morphisms of the category of Section 0G0F are isomorphism
-classes, so what that construction needs is exactly an isomorphism of kernels, which is what is
-produced below. Nothing here asserts that the isomorphisms are coherent with composition; the
-category itself is not built, because two of the four clauses of its construction are not
-available in this library — see below.
-
-*The model of the derived categories.* As in
-`Scheme/DerivedCategoriesOfVarieties/FourierMukai/Composition.lean`, everything is
-read at `CategoryTheory.HasDerivedCategory.standard`, given a raised local instance priority so
-that the locally small model arriving with the imports does not compete.
+The derived categories are those of `CategoryTheory.HasDerivedCategory.standard`, with a raised
+priority of the local instance, so that the locally small model does not compete.
 
 ## References
 
@@ -130,14 +97,9 @@ open DCAG.Cohomology.DerivedProjectionFormula (projectionFormulaMap
 
 /-- **`Ri_*𝒪_V ⊗^𝐋 A ≅ Ri_*(Li^*A)` for a closed immersion `i : V ⟶ W`.**
 
-The projection-formula morphism of [Stacks, Tag 0B53] is invertible along a morphism whose base
-map is a closed embedding, [Stacks, Tag 0B55] — this is
-`DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_of_isClosedEmbedding`,
-which needs nothing of `A` — and the unit constraint of [Stacks, Tag 0FPT] then removes the
-`𝒪_V` from `𝒪_V ⊗^𝐋 Li^*A`.
-
-This is the step of Section 0G0F's omitted unit verification that produces the kernel back out
-of the convolution, and it is used for both unit laws. -/
+The projection formula `Ri_*𝒪_V ⊗^𝐋 A ≅ Ri_*(𝒪_V ⊗^𝐋 Li^*A)` holds for a closed immersion and every
+`A`, `DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_of_isClosedEmbedding`, and
+`𝒪_V` is the unit of the tensor product. -/
 def structPushforwardTensorIso {V W : Scheme.{u}} (i : V ⟶ W) [IsClosedImmersion i]
     (A : DerivedCategory W.Modules) :
     (dtenR W A).obj ((dpush i).obj (derivedStructureSheaf V)) ≅ (dpush i).obj ((dpull i).obj A) :=
@@ -210,9 +172,10 @@ instance isClosedImmersion_diagonalIntoTriple :
     (isPullback_diagonalIntoTriple f h).flip inferInstance
 
 /-- **`L pr_{12}^*𝒪_Δ ≅ RΔ_{1,*}𝒪`.** Base change along the cartesian square of
-`isPullback_diagonalIntoTriple`, which is invertible by [Stacks, Tag 0E23] — the diagonal is a
-closed immersion and `pr_{12}`, a base change of the flat `h`, is Tor independent from it — and
-then `L pr_1^*𝒪_X ≅ 𝒪`. -/
+`isPullback_diagonalIntoTriple`, which is invertible by
+`DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIso` — the diagonal is a closed
+immersion and `pr_{12}`, a base change of the flat `h`, is Tor independent from it — and then
+`L pr_1^*𝒪_X ≅ 𝒪`. -/
 def diagonalKernelPullbackIso :
     (dpull (fourierMukaiPr12 f f h)).obj (diagonalKernel f) ≅
       (dpush (diagonalIntoTriple f h)).obj (derivedStructureSheaf (pullback f h)) :=
@@ -222,8 +185,8 @@ def diagonalKernelPullbackIso :
       (DCAG.Cohomology.DerivedProjectionFormula.derivedPullbackUnitIso
         (pullback.fst f h).toLRSHom.toShHom)
 
-/-- `L pr_{23}^* ⋙ LΔ_1^* ≅ 𝟭`: the composition isomorphism of [Stacks, Tag 0D5S] at
-`Δ₁ ≫ pr_{23} = 𝟙`, followed by `L(𝟙)^* ≅ 𝟭`. -/
+/-- `L pr_{23}^* ⋙ LΔ_1^* ≅ 𝟭`: the composition isomorphism of derived pullback ([Stacks, Tag 0D5S])
+at `Δ₁ ≫ pr_{23} = 𝟙`, followed by `L(𝟙)^* ≅ 𝟭`. -/
 def diagonalIntoTriplePullbackCollapse :
     dpull (fourierMukaiPr23 f f h) ⋙ dpull (diagonalIntoTriple f h) ≅
       𝟭 (DerivedCategory (pullback f h).Modules) :=
@@ -236,8 +199,8 @@ def diagonalIntoTriplePullbackCollapse :
     DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPullbackIdIso
       (pullback f h).toRingedSpace
 
-/-- `RΔ_{1,*} ⋙ R pr_{13,*} ≅ 𝟭`: the composition isomorphism of [Stacks, Tag 0D5T] at
-`Δ₁ ≫ pr_{13} = 𝟙`, followed by `R(𝟙)_* ≅ 𝟭`. -/
+/-- `RΔ_{1,*} ⋙ R pr_{13,*} ≅ 𝟭`: the composition isomorphism of derived direct image
+([Stacks, Tag 0D5T]) at `Δ₁ ≫ pr_{13} = 𝟙`, followed by `R(𝟙)_* ≅ 𝟭`. -/
 def diagonalIntoTriplePushforwardCollapse :
     dpush (diagonalIntoTriple f h) ⋙ dpush (fourierMukaiPr13 f f h) ≅
       𝟭 (DerivedCategory (pullback f h).Modules) :=
@@ -250,16 +213,14 @@ def diagonalIntoTriplePushforwardCollapse :
     DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPushforwardIdIso
       (pullback f h).toRingedSpace
 
-/-- **The left unit law of Section 0G0F, at the level of kernels.** For `f : X ⟶ S` separated
-and `h : Z ⟶ S` flat, convolving the diagonal kernel `𝒪_{Δ_{X/S}}` with a kernel `K'` on
-`X ×_S Z` returns `K'`:
+/-- **The diagonal kernel is a unit on the left** ([Stacks, Tag 0G0F]). For `f : X ⟶ S` separated
+and `h : Z ⟶ S` flat, convolving the diagonal kernel `𝒪_{Δ_{X/S}}` with a kernel `K'` on `X ×_S Z`
+returns `K'`:
 
 `R pr_{13,*}(L pr_{12}^*𝒪_Δ ⊗^𝐋 L pr_{23}^*K') ≅ K'`.
 
-This is half of the verification the source omits when it says *"we omit verifying that the
-identity morphisms are indeed identities"*. The proof is the chain of the module docstring:
-base change along the cartesian square of `isPullback_diagonalIntoTriple`, the projection
-formula along the closed immersion `Δ₁`, and the two composition isomorphisms at
+The proof is base change along the cartesian square of `isPullback_diagonalIntoTriple`, the
+projection formula along the closed immersion `Δ₁`, and the two composition isomorphisms at
 `Δ₁ ≫ pr_{23} = 𝟙` and `Δ₁ ≫ pr_{13} = 𝟙`. -/
 def diagonalKernelConvolutionIso (K' : DerivedCategory (pullback f h).Modules) :
     fourierMukaiConvolution f f h (diagonalKernel f) K' ≅ K' :=
@@ -331,7 +292,7 @@ instance isClosedImmersion_diagonalIntoTripleRight [IsSeparated g] :
   MorphismProperty.of_isPullback (P := @IsClosedImmersion)
     (isPullback_diagonalIntoTripleRight f g).flip inferInstance
 
-/-- **`L pr_{23}^*𝒪_{Δ_Y} ≅ RΔ_{2,*}𝒪`**, by [Stacks, Tag 0E23] along the cartesian square of
+/-- **`L pr_{23}^*𝒪_{Δ_Y} ≅ RΔ_{2,*}𝒪`**, by derived base change along the cartesian square of
 `isPullback_diagonalIntoTripleRight` followed by `L pr_2^*𝒪_Y ≅ 𝒪`. -/
 def diagonalKernelPullbackIsoRight [IsSeparated g] [Flat f] :
     (dpull (fourierMukaiPr23 f g g)).obj (diagonalKernel g) ≅
@@ -342,7 +303,8 @@ def diagonalKernelPullbackIsoRight [IsSeparated g] [Flat f] :
       (DCAG.Cohomology.DerivedProjectionFormula.derivedPullbackUnitIso
         (pullback.snd f g).toLRSHom.toShHom)
 
-/-- `L pr_{12}^* ⋙ LΔ_2^* ≅ 𝟭`, by [Stacks, Tag 0D5S] at `Δ₂ ≫ pr_{12} = 𝟙`. -/
+/-- `L pr_{12}^* ⋙ LΔ_2^* ≅ 𝟭`, since `Δ₂ ≫ pr_{12} = 𝟙` and derived pullback is compatible with
+composition ([Stacks, Tag 0D5S]). -/
 def diagonalIntoTripleRightPullbackCollapse :
     dpull (fourierMukaiPr12 f g g) ⋙ dpull (diagonalIntoTripleRight f g) ≅
       𝟭 (DerivedCategory (pullback f g).Modules) :=
@@ -356,7 +318,8 @@ def diagonalIntoTripleRightPullbackCollapse :
     DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPullbackIdIso
       (pullback f g).toRingedSpace
 
-/-- `RΔ_{2,*} ⋙ R pr_{13,*} ≅ 𝟭`, by [Stacks, Tag 0D5T] at `Δ₂ ≫ pr_{13} = 𝟙`. -/
+/-- `RΔ_{2,*} ⋙ R pr_{13,*} ≅ 𝟭`, since `Δ₂ ≫ pr_{13} = 𝟙` and derived direct image is compatible
+with composition ([Stacks, Tag 0D5T]). -/
 def diagonalIntoTripleRightPushforwardCollapse :
     dpush (diagonalIntoTripleRight f g) ⋙ dpush (fourierMukaiPr13 f g g) ≅
       𝟭 (DerivedCategory (pullback f g).Modules) :=
@@ -369,16 +332,15 @@ def diagonalIntoTripleRightPushforwardCollapse :
     DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPushforwardIdIso
       (pullback f g).toRingedSpace
 
-/-- **The right unit law of Section 0G0F, at the level of kernels.** For `g : Y ⟶ S` separated
-and `f : X ⟶ S` flat, convolving a kernel `K` on `X ×_S Y` with the diagonal kernel
-`𝒪_{Δ_{Y/S}}` returns `K`:
+/-- **The diagonal kernel is a unit on the right** ([Stacks, Tag 0G0F]). For `g : Y ⟶ S` separated
+and `f : X ⟶ S` flat, convolving a kernel `K` on `X ×_S Y` with the diagonal kernel `𝒪_{Δ_{Y/S}}`
+returns `K`:
 
 `R pr_{13,*}(L pr_{12}^*K ⊗^𝐋 L pr_{23}^*𝒪_{Δ_Y}) ≅ K`.
 
-This is the other half of the verification the source omits. The proof is that of
-`diagonalKernelConvolutionIso` preceded by the commutativity constraint of [Stacks, Tag 0FPT],
-which moves the pushed-forward factor into the slot the projection formula of
-[Stacks, Tag 0B53] puts a direct image in. -/
+The proof is that of `AlgebraicGeometry.diagonalKernelConvolutionIso`, after the symmetry of the
+tensor product, which moves the direct image into the first factor, as the projection formula has
+it. -/
 def convolutionDiagonalKernelIso [IsSeparated g] [Flat f]
     (K : DerivedCategory (pullback f g).Modules) :
     fourierMukaiConvolution f g g K (diagonalKernel g) ≅ K :=

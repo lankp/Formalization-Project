@@ -21,9 +21,9 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 Let `(C, O)` be a ringed site and `U` an object of `C`. Extension by zero `j_!` and restriction
 `j^*` to the slice site `C/U` are both exact, so they induce functors on unbounded derived
-categories, and the adjunction `j_! ⊣ j^*` of Stacks 03DI descends to them. When the unit of
-the abelian adjunction is an isomorphism — over a subterminal `U`, for instance over every open
-of a topological space — so is the unit of the derived one: `j^* j_! = id` on `D(O_U)`.
+categories, and the adjunction `j_! ⊣ j^*` descends to them. When the unit of the abelian adjunction
+is an isomorphism — over a subterminal `U`, for instance over every open of a topological space — so
+is the unit of the derived one: `j^* j_! = id` on `D(O_U)`.
 
 ## Main definitions
 
@@ -107,8 +107,8 @@ variable (X : RingedSite.{u, u, u}) (U : X.C)
   [HasDerivedCategory.{d} (Modules (X.O.over U))]
 
 /-- **Extension by zero is left adjoint to restriction on unbounded derived categories**: the
-adjunction `j_! ⊣ j^*` of Stacks 03DI, descended along the localizations at the
-quasi-isomorphisms, both functors being exact. -/
+adjunction `j_! ⊣ j^*` of modules, descended along the localizations at the quasi-isomorphisms, both
+functors being exact. -/
 @[sga "4 XVII 5.1.3" "special case"]
 def derivedAdjunction :
     (extension X U).mapDerivedCategory ⊣ (restriction X U).mapDerivedCategory :=

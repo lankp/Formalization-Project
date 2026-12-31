@@ -91,9 +91,9 @@ section Square
 variable {X X' S S' : Scheme.{u}} (f : X ⟶ S) (f' : X' ⟶ S') (g : S' ⟶ S) (g' : X' ⟶ X)
   (w : g' ≫ f = f' ≫ g)
 
-/-- The base change map of [Stacks, Tag 02N7] for a commutative square of schemes with flat
-horizontal morphisms: `g^* Rf_* ⟶ Rf'_* (g')^*` on bounded below derived categories of sheaves of
-modules. -/
+/-- The base change map `g^* Rf_* ⟶ Rf'_* (g')^*` for a commutative square of schemes with flat
+horizontal morphisms, on bounded below derived categories of sheaves of modules
+([Stacks, Tag 02N7]). -/
 abbrev schemeBaseChange [Flat g] [Flat g'] :
     (modulePushforward f.toLRSHom.toShHom).rightDerivedFunctorPlus ⋙
         (modulePullback g.toLRSHom.toShHom).rightDerivedFunctorPlus ⟶

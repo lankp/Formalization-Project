@@ -31,10 +31,11 @@ public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Globali
 # Existence of regular meromorphic sections
 
 Let `X` be a scheme and `L` an invertible sheaf of `𝒪_X`-modules. A meromorphic section of `L` is a
-global section of `K_X(L)`, and it is *regular* when multiplication by it is a monomorphism `K_X ⟶
-K_X(L)`. If the weakly associated points of `X` are generic points of irreducible components and
-every quasi-compact open has finitely many irreducible components, then `L` has a regular
-meromorphic section. The three cases of [Stacks, Tag 02OZ] follow.
+global section of `K_X(L)`, and it is *regular* when multiplication by it is a monomorphism
+`K_X ⟶ K_X(L)`. If the weakly associated points of `X` are generic points of irreducible components
+and every quasi-compact open has finitely many irreducible components, then `L` has a regular
+meromorphic section. This applies to a locally Noetherian scheme without embedded points
+([Stacks, Tag 02OZ]).
 
 ## Main results
 
@@ -379,7 +380,7 @@ theorem exists_isRegularMeromorphicSection (X : Scheme.{u}) (L : X.Modules)
   exists_isRegularMeromorphicSection_of_nonempty_iso X.sheaf L
     (nonempty_unit_iso_meromorphicSectionSheaf X L hass hfinite)
 
-/-! ### The three cases of Tag 02OZ -/
+/-! ### Schemes without embedded points -/
 
 /-- On an irreducible space every open subspace has at most one irreducible component. -/
 theorem finite_irreducibleComponents_of_irreducibleSpace (X : Scheme.{u})

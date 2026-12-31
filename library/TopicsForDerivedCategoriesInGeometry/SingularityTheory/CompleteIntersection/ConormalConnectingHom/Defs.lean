@@ -19,14 +19,14 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteInt
 /-!
 # The morphism $\theta_{R/A}$: definitions
 
-The definitions on which the statements of [Lan26l, Remark 4.3 and Lemmas 4.4 to 4.6] rest.  Let
+This file defines the morphism $\theta_{R/A}$ in the derived category of bimodules, which gives the
+cohomology operators of a complete intersection ([Lan26l, Remark 4.3 and Lemmas 4.4 to 4.6]).  Let
 `A → R` be a surjection of commutative `k`-algebras with kernel `I`, given as an extension
-`P : Algebra.Extension k R`, with `A` and `R` projective over `k`.  The object
-$\mathcal T_{R/A}$ of `D(R ⊗[k] R)` has no positive cohomology, $H^0 \cong R$ and
-$H^{-1} \cong I / I^2$, so the truncation triangle of $\tau^{\geq -1} \mathcal T_{R/A}$ for the
-canonical t-structure is a distinguished triangle
-$$(I / I^2)[1] \to \tau^{\geq -1} \mathcal T_{R/A} \to R
-\xrightarrow{\theta_{R/A}} (I / I^2)[2].$$
+`P : Algebra.Extension k R`, with `A` and `R` projective over `k`.  The object $\mathcal T_{R/A} =
+(R \otimes_k R) \otimes^{\mathbf L}_{A \otimes_k A} A$ of `D(R ⊗[k] R)` has no positive cohomology,
+$H^0 \cong R$ and $H^{-1} \cong I / I^2$, so the truncation triangle of $\tau^{\geq -1} \mathcal
+T_{R/A}$ for the canonical t-structure is a distinguished triangle $$(I / I^2)[1] \to \tau^{\geq -1}
+\mathcal T_{R/A} \to R \xrightarrow{\theta_{R/A}} (I / I^2)[2].$$
 
 ## Main definitions
 
@@ -53,11 +53,6 @@ In the namespace `DCAG.CompleteIntersection`, with the names of the theorems on 
 * `conormalBimoduleMap`: the natural map $I / I^2 \to J / J^2$ of a morphism of extensions of `R`.
 * `diagonalSquareMap`, `conormalBimoduleSquareMap`: a homomorphism `q : S → R` and the natural map
   $I' / (I')^2 \to I / I^2$ of a morphism of extensions over it, as morphisms of `D(S ⊗[k] S)`.
-
-## Implementation notes
-
-Projective dimension, tensor powers and weakly regular sequences are imported for the statements of
-Remark 4.3 and Theorem 4.7 in `preprints/Spaces/Lan26l.lean`.
 
 ## References
 

@@ -27,13 +27,12 @@ public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
   presentation are of finite type.
 * `DCAG.SheafOfModules.isFiniteType_exteriorPower_of_isCoherent`: the exterior powers of a coherent
   module are of finite type.
-* `AlgebraicGeometry.Scheme.Modules.isFinitePresentation_exteriorPower`: **Each exterior power of a
-  sheaf of modules of finite presentation on a scheme is of finite presentation.**.
-* `AlgebraicGeometry.Scheme.Modules.isFiniteType_exteriorPower`: **Each exterior power of a sheaf of
-  modules of finite presentation on a scheme is of finite type.**.
-* `AlgebraicGeometry.Scheme.Modules.isFiniteType_exteriorPower_of_isCoherent`: **Each exterior power
-  of a coherent sheaf of modules on a scheme is of finite type.** This is the finiteness input of
-  Tag 0B3T; its quasi-coherent companion is `DCAG.SheafOfModules.isQuasicoherent_exteriorPower`.
+* `AlgebraicGeometry.Scheme.Modules.isFinitePresentation_exteriorPower`: the exterior powers of a
+  module of finite presentation on a scheme are of finite presentation.
+* `AlgebraicGeometry.Scheme.Modules.isFiniteType_exteriorPower`: the exterior powers of a module of
+  finite presentation on a scheme are of finite type.
+* `AlgebraicGeometry.Scheme.Modules.isFiniteType_exteriorPower_of_isCoherent`: the exterior powers
+  of a coherent module on a scheme are of finite type.
 * `AlgebraicGeometry.Scheme.Modules.isQuasicoherent_exteriorPower`: the exterior powers of a
   quasi-coherent module are quasi-coherent.
 * `AlgebraicGeometry.Scheme.Modules.isQuasicoherent_exteriorPower_of_isCoherent`: the exterior
@@ -229,9 +228,8 @@ instance isFiniteType_exteriorPower [hF : F.IsFinitePresentation] (n : ℕ) :
   DCAG.SheafOfModules.isFiniteType_exteriorPower (X := X.toRingedSpace) F
     (_root_.SheafOfModules.algebras _ F) n
 
-/-- **Each exterior power of a coherent sheaf of modules on a scheme is of finite type.** This is
-the finiteness input of Tag 0B3T; its quasi-coherent companion is
-`DCAG.SheafOfModules.isQuasicoherent_exteriorPower`. -/
+/-- **Each exterior power of a coherent sheaf of modules on a scheme is of finite type.** They are
+quasi-coherent by `DCAG.SheafOfModules.isQuasicoherent_exteriorPower`. -/
 instance isFiniteType_exteriorPower_of_isCoherent [hF : F.IsCoherent] (n : ℕ) :
     _root_.SheafOfModules.IsFiniteType.{u, u, u} (Scheme.Modules.exteriorPower F (n : ℤ)) :=
   have : _root_.SheafOfModules.IsCoherent

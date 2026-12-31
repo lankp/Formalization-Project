@@ -13,110 +13,38 @@ public import SchemeTheory.Varieties.AffineClosedUnion.TwistedUnit
 /-!
 # The projection formula when the module on the target is free of finite rank
 
-For a morphism of ringed spaces `f : Z ⟶ X`,
-`library/SchemeTheory/CohomologyOfSchemes/ProjectionFormula/Basic.lean` builds the canonical map
+For a morphism of ringed spaces `f : Z ⟶ X`, an `𝒪_Z`-module `𝒢` and an `𝒪_X`-module `ℋ`, there is
+the canonical map
 
-`DCAG.AffineProjectionFormula.projectionFormulaMap f 𝒢 ℋ : f_*𝒢 ⊗_{𝒪_X} ℋ ⟶ f_*(𝒢 ⊗_{𝒪_Z} f^*ℋ)`
+`DCAG.AffineProjectionFormula.projectionFormulaMap f 𝒢 ℋ : f_*𝒢 ⊗_{𝒪_X} ℋ ⟶ f_*(𝒢 ⊗_{𝒪_Z} f^*ℋ)`.
 
-and `ProjectionFormula/UnitCase.lean` proves it invertible, for an arbitrary morphism of ringed
-spaces and with no hypothesis on `𝒢`, when `ℋ` is the structure sheaf `𝒪_X`.  This file upgrades
-that from rank one to **finite rank**: the map is invertible whenever `ℋ` is a finite biproduct of
-copies of `𝒪_X`, and hence whenever `ℋ` is isomorphic to one.
-
-[Stacks, Tag 01E8] proves its projection formula by the sentence *"This is clear when
-`ℰ = 𝒪_Y^{⊕ n}`, and follows in general by working locally on `Y`"*.  The statements below are the
-first half of that sentence, in full; what they do not supply is the locality, for which see the
-implementation notes.
-
-## The argument
-
-Invertibility of the projection-formula map at a finite biproduct follows from invertibility at
-each summand by a completely general fact about natural transformations, proved here as
-`DCAG.AffineProjectionFormula.isIso_app_biproduct`: *a natural transformation of additive
-functors which is invertible at each of finitely many objects is invertible at their biproduct.*
-Its inverse is written down,
-
-`∑ j, G(π j) ≫ (α_{f j})⁻¹ ≫ F(ι j)`,
-
-and the two triangle identities are the naturality of `α` at the projections and at the
-inclusions together with `CategoryTheory.Limits.biproduct.total` and additivity of `F` and of `G`.
-
-To apply it, the projection-formula map has to be exhibited as a natural transformation in `ℋ`,
-which is `projectionFormulaNatTrans`, and the two functors it compares have to be additive:
-
-* `H ↦ f_*𝒢 ⊗ H` is additive because **tensoring with a fixed sheaf of modules is additive**,
-  which is `tensorSheaf_map_add_right` below;
-* `H ↦ f_*(𝒢 ⊗ f^*H)` is additive because `f^*` and `f_*` are, both being adjoints, and because
-  of the same fact about the tensor product.
+It is invertible if `ℋ` is a finite biproduct of copies of `𝒪_X`. Both sides are additive functors
+of `ℋ`, and a natural transformation of additive functors that is invertible at finitely many
+objects is invertible at their biproduct. So the case `ℋ = 𝒪_X`, in
+`ProjectionFormula/UnitCase.lean`, suffices.
 
 ## Main results
 
-* `DCAG.AffineProjectionFormula.tensorSheaf_map_add_right` and `tensorSheaf_map_add_left`:
-  **the tensor product of sheaves of modules on a ringed space is additive in each argument.**
-  Proved from the canonical tensor API: `DCAG.SheafOfModules.Tensor.sheafTensor_uncurry_map`
-  reads the uncurried tensor of two morphisms as the sheafification of the objectwise
-  `PresheafOfModules.tensorHom`, where additivity in one slot is
-  `PresheafOfModules.tensorHom_add_left`, respectively `tensorHom_add_right`, and sheafification
-  is additive.
-* `DCAG.AffineProjectionFormula.isIso_app_biproduct`: **the biproduct reducer**, for an
-  arbitrary natural transformation of additive functors between preadditive categories.
-* `DCAG.AffineProjectionFormula.projectionFormulaNatTrans`: the projection-formula map as a
-  natural transformation in the module on the target.
+* `DCAG.AffineProjectionFormula.tensorSheaf_map_add_right` and `tensorSheaf_map_add_left`: the
+  tensor product of sheaves of modules on a ringed space is additive in each argument.
+* `DCAG.AffineProjectionFormula.isIso_app_biproduct`: a natural transformation of additive functors
+  that is invertible at each of finitely many objects is invertible at their biproduct.
+* `DCAG.AffineProjectionFormula.projectionFormulaNatTrans`: the projection-formula map as a natural
+  transformation in the module on the target.
 * `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_biproduct`: invertibility of the
   projection-formula map at a finite biproduct follows from invertibility at each summand.
-* `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_biproduct_structureModule`:
-  **the projection formula at `ℋ = 𝒪_X^{⊕ n}`, for an arbitrary morphism of ringed spaces and
-  with no hypothesis on `𝒢`.**
+* `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_biproduct_structureModule`: the
+  projection formula at `ℋ = 𝒪_X^{⊕ n}`, for any morphism of ringed spaces and any `𝒢`.
 
-## Implementation notes
-
-*No `stacks` attribute is attached, and the gap is in the statement.*  [Stacks, Tag 01E8] asks
-for `ℰ ⊗ R^q f_*ℱ ≅ R^q f_*(f^*ℰ ⊗ ℱ)` for every `q ≥ 0` and every **finite locally free** `ℰ`,
-together with an isomorphism in `D^+(Y)` functorial in `ℱ`.  What is proved here is the case
-`q = 0` at a **free** `ℰ`, which carries a hypothesis the tag does not, so by the covering-set
-rule none of these declarations is a member of the covering set of that tag.  The locality on
-`X` that removes the globality of the hypothesis is `ProjectionFormula/Locality.lean`, and the
-tag's `q = 0` clause is carried on
+The case of a finite locally free `ℋ`, for a morphism of schemes, is
 `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_of_isFiniteLocallyFree` in
 `ProjectionFormula/FiniteLocallyFree.lean`.
 
-*The biproduct reducer needs no preservation hypothesis.*  Conjugating by
-`CategoryTheory.Functor.mapBiproduct` would ask for `PreservesBiproduct`, which an additive
-functor does have — `CategoryTheory.Functor.preservesFiniteBiproductsOfAdditive` is a Mathlib
-instance — but the explicit inverse above needs only `Functor.Additive`, through
-`CategoryTheory.Functor.map_sum` and `CategoryTheory.Functor.map_id`, so the reducer is stated
-with additivity alone.
+## Implementation notes
 
-*Tensoring with a fixed module cannot be made additive by composing.*  The functor
-`H ↦ f_*𝒢 ⊗ H` is `CategoryTheory.Prod.sectR _ _ ⋙
-CategoryTheory.Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor X.sheaf)`, and
-`Prod.sectR` is **not** additive — it carries `φ + ψ` to `(𝟙, φ + ψ)` while the sum of its values
-is `(2 • 𝟙, φ + ψ)` — so the additivity of the composite has to be proved for the composite, and
-that is what `tensorSheaf_map_add_right` is for.
-
-*The naturality of the projection-formula map in the module on the target is
-`projectionFormulaMap_natural` with the first argument the identity*, after rewriting
-`CategoryTheory.Functor.map_id` to remove `f_*(𝟙 𝒢)`.  Note the explicit parenthesisation in
-`pushforwardTensorPullbackFunctor`: `⋙` is right-associative, so the additivity instance for
-`Prod.sectR 𝒢 _ ⋙ Functor.uncurry.obj (Tensor.sheafTensor Z.sheaf)` is found only when that
-composite is bracketed as a unit.
-
-*Both tensoring composites carry an explicit type ascription.*
-`DCAG.SheafOfModules.Tensor.ringSheaf Z.sheaf`, the ring over which the canonical tensor
-bifunctor is indexed, and `DCAG.RingedSpace.structureRingSheaf Z`, the ring over which
-`pullbackFunctor` and `pushforwardFunctor` are indexed, are the same sheaf of rings by `rfl` —
-both are `CategoryTheory.Sheaf.toRingCat _ Z.sheaf`.  But `Tensor.ringSheaf` is a plain `def`
-while `structureRingSheaf` is an `abbrev`, so instance search, which unfolds only reducible
-definitions, does not see through the former.  Left to itself the elaborator types the
-tensoring composite at `Tensor.ringSheaf Z.sheaf` and then no additivity instance matches; the
-ascription pins it at `structureRingSheaf Z` instead, which is the spelling
-`tensorSheafSectR_additive` is stated at and the one the adjoint functors already use.
-
-*Finite biproducts of sheaves of modules on a ringed space.*  `HasFiniteProducts` is already an
-instance at this spelling while `HasFiniteBiproducts` is not;
-`hasFiniteBiproducts_structureRingSheaf` supplies the latter from the former, as
-`StacksTag03EU.hasFiniteBiproducts_sheafOfModules` does at the general `SheafOfModules`
-spelling.
+The sheaves of rings `DCAG.SheafOfModules.Tensor.ringSheaf Z.sheaf` and
+`DCAG.RingedSpace.structureRingSheaf Z` are the same by definition, but instance search does not
+unfold the first. So the functors that tensor with a module carry a type ascription with the second.
 
 ## References
 

@@ -16,11 +16,12 @@ public import Preliminaries.ModulesOnSites.Sheaf.PullbackUnitGenerators
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
 
 /-!
-# The transposed restriction map of a pulled-back graded algebra is the comparison of Stacks 03LU
+# The adjunctions and comparisons of direct images, for the ringed topoi and for modules
 
-For morphisms `φ : P' ⟶ P` and `f : P ⟶ X` of algebraic spaces and `f' = φ ≫ f`, the restriction map
-`f^*𝒜 ⟶ φ_*(f'^*𝒜)` of pulled-back graded algebras (`AlgebraicGeometry.Space.gradedPullRestriction`)
-is, in each degree, adjoint along `φ^* ⊣ φ_*` to a morphism `φ^*(f^*𝒜_n) ⟶ f'^*𝒜_n`.
+Let `f : P ⟶ X` be a morphism of algebraic spaces.  The adjunction of pullback and direct image of
+modules is that of the morphism of small étale ringed topoi, with the right adjoint retyped.  The
+comparison of the direct images of a graded algebra along a composite
+(`AlgebraicGeometry.Space.gradedAlgebraPushforwardCompIso`) is computed in each degree.
 -/
 
 @[expose] public noncomputable section
@@ -35,8 +36,8 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X P P' : AlgebraicSpaces B S hS}
 
-/-- The inverse-image adjunction of Stacks 03LU is the adjunction of the morphism of small étale
-ringed topoi with its right adjoint retyped along
+/-- The adjunction of pullback and direct image of modules is the adjunction of the morphism of
+small étale ringed topoi with its right adjoint retyped along
 `AlgebraicGeometry.Space.pushforwardModules_eq_modulePushforward`. -/
 theorem modulePullbackAdjunction_eq_etaleModuleAdjunction_ofNatIsoRight (f : P ⟶ X) :
     modulePullbackAdjunction B S hS f =

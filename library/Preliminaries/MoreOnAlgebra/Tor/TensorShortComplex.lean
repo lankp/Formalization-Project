@@ -73,9 +73,7 @@ lemma tensorShortComplex_shortExact {S : ShortComplex (ModuleCat.{u} A)} (hS : S
   refine HomologicalComplex.shortExact_of_degreewise_shortExact _ fun n ↦ ?_
   exact hS.map_of_exact (tensorRight (K.X n))
 
-/-- A projective object of the category of `A`-modules is a flat `A`-module.  AxiomMath has this
-as `DCAG.CategoryHomology.flat_of_projective`, which the modules on Mathlib alone cannot
-import. -/
+/-- A projective object of the category of `A`-modules is a flat `A`-module. -/
 instance instFlatOfProjective (X : ModuleCat.{u} A) [Projective X] : Module.Flat A X :=
   Module.Flat.of_projective
 

@@ -34,7 +34,7 @@ projective module over a local ring has them.
 
 ## Main definitions
 
-* `Module.HasFreeSummands`: the property above, called (P) in Stacks 0591.
+* `Module.HasFreeSummands`: the property above.
 
 ## Main results
 
@@ -64,7 +64,7 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 variable (R M) in
 /-- A module `M` has *free summands* if for every decomposition `M = N ⊕ N'` with `N'` finite free
-every element of `N` lies in a free direct summand of `N`. This is property (P) of Stacks 0591. -/
+every element of `N` lies in a free direct summand of `N` ([Stacks, Tag 0591]). -/
 def Module.HasFreeSummands : Prop :=
   ∀ N N' : Submodule R M, IsCompl N N' → Module.Free R N' → Module.Finite R N' →
     ∀ x ∈ N, ∃ F G : Submodule R M, Disjoint F G ∧ F ⊔ G = N ∧ Module.Free R F ∧ x ∈ F

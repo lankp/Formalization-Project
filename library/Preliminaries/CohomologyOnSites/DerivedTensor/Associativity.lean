@@ -18,7 +18,7 @@ objects `K`, `L`, `M` of `D(Mod(O))` there is an isomorphism
 
 `(K ⊗^L_O L) ⊗^L_O M ≅ K ⊗^L_O (L ⊗^L_O M)`,
 
-natural in each of the three variables separately.
+natural in `K`.
 
 ## Main definitions
 
@@ -33,10 +33,9 @@ natural in each of the three variables separately.
 
 ## Main results
 
-* `DCAG.SheafOfModules.DerivedMonoidal.derivedTensorAssociator_naturality_left`,
-  `DCAG.SheafOfModules.DerivedMonoidal.derivedTensorAssociator_naturality_middle`,
-  `DCAG.SheafOfModules.DerivedMonoidal.derivedTensorAssociator_naturality_right`: naturality
-  of the associator in each of the three variables.
+* `DCAG.SheafOfModules.DerivedMonoidal.derivedTensorAssociator_naturality_left`: naturality of the
+  associator in the first variable. For naturality in each variable see
+  `DCAG.SheafOfModules.DerivedTensorProduct.associatorGeneral_naturality`.
 
 ## References
 

@@ -13,7 +13,7 @@ public import SchemeTheory.Descent.FpqcLocalAtTarget
 /-!
 # Quasi-finiteness is fpqc local on the base
 
-In [Stacks], a locally quasi-finite morphism is in addition locally of finite type, and a
+In the Stacks Project, a locally quasi-finite morphism is in addition locally of finite type, and a
 quasi-finite morphism is also quasi-compact. Mathlib's `AlgebraicGeometry.LocallyQuasiFinite` has no
 condition of finite type.
 

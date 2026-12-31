@@ -34,8 +34,8 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-/-- A morphism $f \colon X \to Y$ of finite presentation of algebraic spaces over `S`, the situation
-of [Stacks, Tag 08KB]. -/
+/-- A morphism $f \colon X \to Y$ of finite presentation of algebraic spaces over `S`
+([Stacks, Tag 08KB]). -/
 @[stacks 08KB "the relative algebraic space"]
 structure CoherentSituation (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) where
   /-- The source of the morphism. -/

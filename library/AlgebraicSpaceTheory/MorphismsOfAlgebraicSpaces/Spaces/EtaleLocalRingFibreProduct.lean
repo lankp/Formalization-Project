@@ -23,7 +23,8 @@ Let `X' = X ×_Y Y'` be a fibre product of algebraic spaces and `x'` a geometric
 `X` and `Y'` over that of `Y` at the images of `x'`.
 
 By étale charts the statement reduces to schemes. There the étale local rings are strict
-henselizations, and `Spec 𝒪^sh ⟶ X` is weakly étale by Stacks 0993.
+henselizations, and `Spec 𝒪^sh ⟶ X` is weakly étale because a strict henselization is a filtered
+colimit of étale algebras.
 
 ## References
 

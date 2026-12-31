@@ -14,16 +14,16 @@ public import Preliminaries.Tags.StacksAttribute
 # Cartesian affine-open charts for a base-change square of schemes
 
 Let `X' = X ×_S S'` for morphisms of schemes `f : X ⟶ S` and `g : S' ⟶ S`. A chart consists of
-affine opens `U ⊆ X` and `V' ⊆ S'` that map into an affine open `V ⊆ S`, and of `U' = V' ×_V U`.
-These are the data of conditions (2) and (3) of [Stacks, Tag 0DJ8]. Every such `U'` is an open of
-`X'`.
+affine opens `U ⊆ X` and `V' ⊆ S'` that map into an affine open `V ⊆ S`, and of `U' = V' ×_V U`. On
+these charts base change is tested ([Stacks, Tag 0DJ8], conditions (2) and (3)). Every such `U'` is
+an open of `X'`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.BaseChangeChart`: a Cartesian affine-open chart — the quadruple
-  `U, V, V', U'` of [Stacks, Tag 0DJ8] (2), presented by its four coordinate rings, the three open
-  immersions from their spectra, the four induced ring maps and the pushout square
-  `𝒪_{X'}(U') = 𝒪_X(U) ⊗_{𝒪_S(V)} 𝒪_{S'}(V')` that expresses `U' = V' ×_V U`.
+* `AlgebraicGeometry.BaseChangeChart`: a Cartesian affine-open chart — the quadruple `U, V, V', U'`,
+  presented by its four coordinate rings, the three open immersions from their spectra, the four
+  induced ring maps and the pushout square `𝒪_{X'}(U') = 𝒪_X(U) ⊗_{𝒪_S(V)} 𝒪_{S'}(V')` that
+  expresses `U' = V' ×_V U`.
 * `AlgebraicGeometry.BaseChangeChart.ofAffineOpens`: the chart built from affine opens
   `U ⊆ X`, `V ⊆ S`, `V' ⊆ S'` with `f(U) ⊆ V` and `g(V') ⊆ V`.
 

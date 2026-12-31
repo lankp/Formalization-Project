@@ -38,8 +38,6 @@ follows from the case of an affine base.
 
 ## Main results
 
-* `AlgebraicGeometry.ProperCoherentImage.higherDirectImageIsCoherent_of_overAffineBase`: coherence
-  is local.
 * `AlgebraicGeometry.ProperCoherentImage.isCoherent_higherDirectImage_of_isProper`: the reduction to
   an affine base.
 

@@ -55,9 +55,9 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **The adjoint triple of pseudofunctors** `(Lf^*, Rf_*, f^×)` on `D_qc` of quasi-compact
-quasi-separated algebraic spaces: the adjoint pair of [GL26, Lemma 2.13] with the right adjoints
-`f^×` of `Rf_*` (Stacks 0E55), whose unit and composition isomorphisms are the conjugates of those
-of `R(-)_*`. -/
+quasi-separated algebraic spaces: the adjoint pair of pseudofunctors `Lf^* ⊣ Rf_*`
+(`dqcPullPushData`, [GL26, Lemma 2.13]) with the right adjoints `f^×` of `Rf_*` ([Stacks, Tag
+0E55]), whose unit and composition isomorphisms are the conjugates of those of `R(-)_*`. -/
 @[simps! toPullPushData cross adjCross]
 def dqcAdjointTriple : AdjointTriple (Sp B S hS) :=
   .ofPullPushData dqcPullPushData (fun f ↦ upperTimes f) (fun f ↦ upperTimesAdj f)

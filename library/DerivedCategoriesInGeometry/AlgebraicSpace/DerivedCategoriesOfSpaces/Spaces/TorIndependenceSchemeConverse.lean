@@ -19,18 +19,21 @@ public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
 /-!
 # Tor independence of algebraic spaces gives Tor independence of a diagram of schemes
 
-Condition (4) of Stacks 08IQ asks for *one* commutative diagram
+Let `X` and `Y` be algebraic spaces over an algebraic space `B`.  They are Tor independent over `B`
+if at all geometric points their étale local rings have no higher Tor over that of `B`
+(`AlgebraicGeometry.Space.TorIndependent`, [Stacks, Tag 08IP]).  A second condition asks for *one*
+commutative diagram
 ```
 U ⟶ W ⟵ V
 ↓    ↓    ↓
 X ⟶ B ⟵ Y
 ```
 with `U`, `V`, `W` schemes, étale vertical arrows, `W ⟶ B` surjective and `U`, `V` étale and
-surjective over the fibre products, in which `U` and `V` are Tor independent over `W` *in the sense
-of Stacks 08IA*, that is on their ordinary local rings. That condition implies condition (1) — Tor
-independence of `X` and `Y` over `B` on étale local rings — by
-`AlgebraicGeometry.Space.torIndependent_of_torIndependent_scheme_diagram`. Conversely, condition (1)
-implies condition (4).
+surjective over the fibre products, in which `U` and `V` are Tor independent over `W` as schemes,
+that is on their ordinary local rings (`AlgebraicGeometry.TorIndependent`).  The diagram gives Tor
+independence of `X` and `Y` over `B` by
+`AlgebraicGeometry.Space.torIndependent_of_torIndependent_scheme_diagram`; this file proves the
+converse ([Stacks, Tag 08IQ], (1) implies (4)).
 
 The diagram is the atlas tower: a scheme chart `W ⟶ B` of the base, then scheme charts of the
 two fibre products `X ×_B W` and `Y ×_B W`.
@@ -38,8 +41,8 @@ two fibre products `X ×_B W` and `Y ×_B W`.
 ## Main results
 
 * `AlgebraicGeometry.Space.torIndependent_scheme_of_torIndependent_yoneda`: Tor independence of two
-  representable algebraic spaces over a third, Stacks 08IP, gives Tor independence of the three
-  schemes in the sense of Stacks 08IA. This is the converse of
+  representable algebraic spaces over a third gives Tor independence of the schemes that represent
+  them.  This is the converse of
   `AlgebraicGeometry.Space.torIndependent_yoneda_of_torIndependent_scheme`.
 -/
 
@@ -336,11 +339,13 @@ private theorem geometricEval_algebraMap_yonedaChartSH_congr (r : yonedaChartSH 
 
 end Evaluation
 
-/-- **The vanishing of Stacks 08HX at a prime realized by a pair of geometric points.** Given
-morphisms of schemes `σU : Spec Ω ⟶ U`, `σV : Spec Ω ⟶ V` over a common structure morphism to the
-base whose composites into `W` agree, landing in the three affine opens and restricting sections to
-the two halves of an evaluation `ε` of the tensor product, the localization of
-`Tor_i^{Γ(W, W')}(Γ(U, U'), Γ(V, V'))` at the kernel of `ε` vanishes. -/
+/-- **The Tor modules of the coordinate rings vanish at a prime realized by a pair of geometric
+points** (compare [Stacks, Tag 08HX]). Given morphisms of schemes `σU : Spec Ω ⟶ U`,
+`σV : Spec Ω ⟶ V` over a common structure morphism to the base whose composites into `W` agree,
+landing in the three affine opens and restricting sections to the two halves of an evaluation `ε` of
+the tensor product, the localization of `Tor_i^{Γ(W, W')}(Γ(U, U'), Γ(V, V'))` at the kernel of `ε`
+vanishes.
+-/
 private theorem subsingleton_localizedModule_torObj_of_evalHoms
     {U₀ V₀ W₀ : BigFppfOver B S hS} (uw : U₀ ⟶ W₀) (vw : V₀ ⟶ W₀)
     (h : TorIndependent (isAlgebraicSpace_yoneda B S hS U₀) (isAlgebraicSpace_yoneda B S hS V₀)
@@ -439,8 +444,9 @@ private theorem comp_inclusion_map_eq_of_comp_eq {U₀ W₀ : BigFppfOver B S hS
     exact congrArg B.inclusion.map (Over.w uw)
   rw [← hUeq, Category.assoc, this]
 
-/-- **The vanishing of Stacks 08HX at a prime presented as the kernel of an evaluation.** The same
-statement with the three morphisms of schemes constructed from the evaluation. -/
+/-- **The Tor modules of the coordinate rings vanish at a prime presented as the kernel of an
+evaluation.** The same statement with the three morphisms of schemes constructed from the
+evaluation. -/
 private theorem subsingleton_localizedModule_torObj_of_evalRingHom
     {U₀ V₀ W₀ : BigFppfOver B S hS} (uw : U₀ ⟶ W₀) (vw : V₀ ⟶ W₀)
     (h : TorIndependent (isAlgebraicSpace_yoneda B S hS U₀) (isAlgebraicSpace_yoneda B S hS V₀)
@@ -510,11 +516,11 @@ private theorem ker_algebraMap_algebraicClosure_residueField {R : Type*} [CommRi
     (algebraMap p.ResidueField (AlgebraicClosure p.ResidueField)).injective,
     Ideal.algebraMap_residueField_eq_zero]
 
-/-- **Tor independence of representable algebraic spaces gives Tor independence of the
-schemes.**  Let `U ⟶ W ⟵ V` be morphisms of the big fppf site of `S`.  If the algebraic spaces
-they represent are Tor independent over the one `W` represents in the sense of Stacks 08IP, that
-is on their étale local rings, then the schemes underlying `U` and `V` are Tor independent over
-the scheme underlying `W` in the sense of Stacks 08IA, that is on their ordinary local rings.
+/-- **Tor independence of representable algebraic spaces gives Tor independence of the schemes.**
+Let `U ⟶ W ⟵ V` be morphisms of the big fppf site of `S`.  If the algebraic spaces they represent
+are Tor independent over the one `W` represents, a condition on their étale local rings, then the
+schemes underlying `U` and `V` are Tor independent over the scheme underlying `W`, a condition on
+their ordinary local rings.
 
 This is the converse of
 `AlgebraicGeometry.Space.torIndependent_yoneda_of_torIndependent_scheme`. -/

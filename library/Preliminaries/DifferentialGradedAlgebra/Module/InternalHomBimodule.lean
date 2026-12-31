@@ -116,8 +116,8 @@ right differential graded `A`-module. -/
 def homDualModule (T : Bimodule A B) : DifferentialGradedModule.{u, u, u} A :=
   (homDualPresentation T).module
 
-/-- The internal hom functor `Hom^•_B(T, -)` of Tag 0FQQ on a homogeneous endomorphism of the
-regular module, with the resulting endomorphism of `S = Hom^•_B(T, B)` named at its own type. -/
+/-- The endomorphism of `S = Hom^•_B(T, B)` that a homogeneous endomorphism of the regular module
+induces by postcomposition: the value on it of the internal hom functor `Hom^•_B(T, -)`. -/
 def homDualMap (T : Bimodule A B) {n : ℤ}
     (f : (dgCategory B).Hom (regularModule B) (regularModule B) n) :
     HomogeneousMap A (homDualModule T) (homDualModule T) n :=

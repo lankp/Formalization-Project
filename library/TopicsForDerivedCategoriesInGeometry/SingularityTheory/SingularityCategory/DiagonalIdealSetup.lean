@@ -28,10 +28,10 @@ is such an `f` with `𝒪_{S'} ⟶ Rf_*𝒪_Y` an isomorphism for which `Φ_𝓘
 
 * `DCAG.SingularityCategory.isRelPerfOver_properRightAdjointKernel_of_distinguished`: the
   two-out-of-three property for the kernels of the right adjoints.
-* `DCAG.SingularityCategory.isRelPerfOver_properRightAdjointKernel_idealSheaf`: Setup 4.2
-  for `𝓘`, the first part of Proposition 7.5.
-* `DCAG.SingularityCategory.isRegularSpace_iff_exists_isEquivalence_transformSg_idealSheaf`:
-  Corollary 1.11.
+* `DCAG.SingularityCategory.isRelPerfOver_properRightAdjointKernel_idealSheaf`: `𝓘_R` is relatively
+  perfect over each factor (Proposition 7.5).
+* `DCAG.SingularityCategory.isRegularSpace_iff_exists_isEquivalence_transformSg_idealSheaf`: the
+  criterion for `S'` to be regular (Corollary 1.11).
 
 ## References
 
@@ -198,11 +198,12 @@ theorem isRelPerfOver_properRightAdjointKernel_diagKernel
     fun A hA ↦ (Perf Y).prop_of_iso
       (r.app ⟨A, qcohDerived_of_isPerfect_derivedCategoryB Y A hA⟩).symm hA
 
-/-- **Proposition 7.5** (`prop:explicit_loci_diagonal`), Setup 4.2: let `f : Y ⟶ S'` be proper and
-Gorenstein with `S'` Noetherian, and `𝓘` the ideal sheaf of its diagonal.  Then the kernel
-`𝐑𝓗om(𝓘, p₂^!𝒪_Y)` of the right adjoint of `Φ_𝓘` is relatively perfect over each factor.  With
-`dbCoh_idealSheaf` and `isRelativelyPerfect_fst_snd_idealSheaf` this is Setup 4.2 for `𝓘` with
-respect to `f` and `f`; `adjZ` is a choice of the coherator.  The source statement is quoted at
+/-- **Proposition 7.5** (`prop:explicit_loci_diagonal`), the kernel of the right adjoint: let
+`f : Y ⟶ S'` be proper and Gorenstein with `S'` Noetherian, and `𝓘` the ideal sheaf of its diagonal.
+Then the kernel `𝐑𝓗om(𝓘, p₂^!𝒪_Y)` of the right adjoint of `Φ_𝓘` is relatively perfect over each
+factor.  With `dbCoh_idealSheaf` and `isRelativelyPerfect_fst_snd_idealSheaf`, `f` and `𝓘` satisfy
+the hypotheses of `nonempty_transformSg_adjunction`, so that `Φ_𝓘^sg` is left adjoint to
+`Φ_{𝓘_R}^sg`; `adjZ` is a choice of the coherator.  The source statement is quoted at
 `fullyFaithfulLocus_idealSheaf`. -/
 @[paper Lan26g "prop:explicit_loci_diagonal" "(setup)",
   paper Lan26g "introprop:explicit_loci_diagonal" "(setup)"]

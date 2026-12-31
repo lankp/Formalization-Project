@@ -52,11 +52,6 @@ composites. `AlgebraicGeometry.SheafOfModules.derivedStalkFunctor` is by definit
 for the reason given in `ClosedImmersionPushforward.lean`: it is needed to elaborate
 `(modulePushforward i).mapDerivedCategory`, which occurs in the statement.
 
-Nothing here is tagged. Stacks 0E23's single clause is the assertion that a base change
-comparison map is an isomorphism; this is one of its inputs, and the statement itself is
-Stacks 00AE read on the image rather than off it, carried to the derived category, which is a
-clause of neither 00AE nor 08KS.
-
 ## References
 
 * [Stacks Project, Tag 00AE](https://stacks.math.columbia.edu/tag/00AE)

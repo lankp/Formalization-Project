@@ -16,23 +16,24 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.L
 public import TopicsForDerivedCategoriesInGeometry.Reflexivity.Basic
 
 /-!
-# GL26 Theorem 12.3: the loci as complements of images of supports
+# The Fourier–Mukai loci as complements of images of supports
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §12.1,
-the second half of the proof of **Theorem 12.3**
-(`thm:openness_for_equivalence_fullfaithful_dbcoh`), over algebraic spaces: "We claim that
-`f₁(Supp(C₁)) = |S| ∖ fm(K)` and `|S| ∖ FM(K) = f₁(Supp(C₁)) ∪ f₂(Supp(C₂))`.  [...]  as each
-`f_i` is a closed morphism, the desired claim would follow."
+Let `K` be a kernel on `Y₁ ×_{S'} Y₂`, `C₁` a cone of the unit of the adjunction of `Φ_K` with its
+right adjoint at a compact generator, and `C₂` one of the counit.  The points of `S'` at which `Φ_K`
+is not fully faithful form the set `f₁(Supp(C₁))`, and those at which it is not an equivalence the
+set `f₁(Supp(C₁)) ∪ f₂(Supp(C₂))`.  These sets are closed, as `f₁` and `f₂` are proper; so the loci
+`fm(K)` and `FM(K)` are open ([GL26, proof of Theorem 12.3]).
 
 ## Main results
 
 For `f : Y ⟶ S'` proper with `S'` Noetherian:
 
 * `isClosed_supp_of_dbCoh`: the support of an object of `D^b_coh` of a Noetherian algebraic
-  space is closed (Stacks 07TZ);
+  space is closed;
 * `isZero_pull_fst_iff`: for `C ∈ D_qc(Y)` pseudo-coherent and `x : Spec k ⟶ S'`, with
-  `t₁ : Y ×_{S'} Spec k ⟶ Y`, `Lt₁^*C ≅ 0` iff `[x] ∉ f(Supp(C))` (Lemma 2.9,
-  `lem:support_is_cohomological_for_finite_type_cohomology`, on `Y` and on `Y ×_{S'} Spec k`);
+  `t₁ : Y ×_{S'} Spec k ⟶ Y`, `Lt₁^*C ≅ 0` iff `[x] ∉ f(Supp(C))`: the support of a pseudo-coherent
+  complex consists of the points with nonzero derived fibre (`supp_eq_derivedFibreSupport`,
+  [GL26, Lemma 2.9]);
 * `isClosed_image_derivedFibreSupport`: `f(Supp(C))` is closed for `C ∈ D^b_coh(Y)`;
 * `loci_eq_compl_of_cones`: if `C_i ∈ D^b_coh(Y_i)` are such that, for every `x : Spec k ⟶ S'`,
   the fibre transform of `K` at `x` is fully faithful on `D_qc` iff `Lt₁^*C₁ ≅ 0`, and an
@@ -40,24 +41,24 @@ For `f : Y ⟶ S'` proper with `S'` Noetherian:
   `FM(K) = |S'| ∖ (f₁(Supp(C₁)) ∪ f₂(Supp(C₂)))`, and both are open.
 
 `Supp(C)` is written as the derived-fibre support `AlgebraicSpace.derivedFibreSupport` (the points
-`q` with `Li^*C ≇ 0` for a representative `i` of `q`), which is `Supp(C)` by Lemma 2.9.
+`q` with `Li^*C ≇ 0` for a representative `i` of `q`), which is `Supp(C)` for `C` pseudo-coherent.
 
 ## Implementation notes
 
 ### Formal statements
 
-The hypotheses of `loci_eq_compl_of_cones` are for every representative, and the independence of
-the representative is that of `Lt₁^*C ≅ 0` (`isZero_pull_fst_iff`).  Theorem 12.3 is in
-`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/OpenLoci.lean`.
+The hypotheses of `loci_eq_compl_of_cones` are for every representative, and the independence of the
+representative is that of `Lt₁^*C ≅ 0` (`isZero_pull_fst_iff`).  The openness of the loci for a
+kernel that is relatively perfect over both factors is `isOpen_FMLocus_and_isOpen_fmLocus`.
 
 ### Non-vacuity
 
-`FourierMukaiTheory/Examples/Openness/FibreTransform.lean`.
+Examples are in `FourierMukaiTheory/Examples/Openness/FibreTransform.lean`.
 
 ## References
 
 * [GL26] Theorem 12.3.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 04K5, 07TZ, 08IK.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 07TZ.
 -/
 
 public noncomputable section

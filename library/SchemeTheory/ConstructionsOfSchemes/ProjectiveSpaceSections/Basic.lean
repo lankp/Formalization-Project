@@ -15,8 +15,9 @@ public import SchemeTheory.ConstructionsOfSchemes.SectionDivision.Basic
 # The morphisms to projective space on the nonvanishing loci of sections
 
 Let `X` be a scheme, `L` an invertible `𝒪_X`-module and `s₀, …, sₙ` global sections of `L`. On the
-locus `X_{sᵢ}` where `sᵢ` does not vanish, the ratios `sₖ / sᵢ` define a morphism `X_{sᵢ} ⟶ ℙⁿ`.
-Glued, these give the morphism `φ_{(L, s)}` of [Stacks, Tag 01NE].
+locus `X_{sᵢ}` where `sᵢ` does not vanish, the ratios `sₖ / sᵢ` define a morphism `X_{sᵢ} ⟶ ℙⁿ`. If
+the `X_{sᵢ}` cover `X`, these glue to the morphism `X ⟶ ℙⁿ` given by `L` and the `sᵢ`
+([Stacks, Tag 01NE]).
 
 ## Main definitions
 

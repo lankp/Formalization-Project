@@ -56,7 +56,7 @@ universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The four conditions of Stacks 083C -/
+/-! ### Conditions on étale charts for an effective Cartier divisor -/
 
 /-- The inverse image of a closed subspace `D ⊆ X` on a scheme chart `g : h_U ⟶ X` is an effective
 Cartier divisor on the scheme `U`. -/

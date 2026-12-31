@@ -17,43 +17,45 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Involu
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.UpperShriekPullbackPerfect
 
 /-!
-# GL26 Lemma 9.2 (`lem:base_change_relative_dualizing_complex`)
+# The base change morphism of relative duals is an isomorphism
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §9, **Lemma
-9.2** (`lem:base_change_relative_dualizing_complex`): the steps that concern the
-morphism `θ_E` itself (`relativeDualBaseChange`) and the adjunctions of `dqcPullPushData` on `D_qc`,
-in the form required by the categorical core `isIso_map_of_evaluation`
-(`InternalHomBaseChange.lean`).
+9.2** (`lem:base_change_relative_dualizing_complex`): for `f` proper and flat, `g` quasi-affine and
+`E ∈ D^b_coh` perfect relative to `f`, the morphism
+`θ_E : L(g')^* 𝐑𝓗om(E, f^×𝒪) ⟶ 𝐑𝓗om(L(g')^*E, (f')^×𝒪)` (`relativeDualBaseChange`) is an
+isomorphism.  The categorical core is `isIso_map_of_evaluation` (`InternalHomBaseChange.lean`); this
+file describes `θ_E` and the adjunctions of `dqcPullPushData` on `D_qc` in the form it requires.
 
 ## Main results
 
-* `pullMonoidal_μ`: the tensorator of `Lg^*` (`pullMonoidal`) is the inverse of Stacks 07A4.
-* `homEquiv_symm_qcHomPullbackMap`: the pullback–Hom morphism of GL26 Lemma 2.16 (Stacks 08JF) is
+* `pullMonoidal_μ`: the tensorator of `Lg^*` (`pullMonoidal`) is the inverse of AxiomMath's
+  isomorphism `Lg^*(K ⊗ L) ≅ Lg^*K ⊗ Lg^*L`.
+* `homEquiv_symm_qcHomPullbackMap`: the pullback–Hom morphism
+  `Lg^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lg^*E, Lg^*G)` (GL26 Lemma 2.16) is
   adjoint to `Lg^*𝐑𝓗om(E, G) ⊗ Lg^*E ≅ Lg^*(𝐑𝓗om(E, G) ⊗ E) ⟶ Lg^*G`.
 * `homEquiv_symm_relativeDualBaseChange`: **`θ_E` is adjoint to**
   `L(g')^*𝐑𝓗om(E, f^×𝒪) ⊗ L(g')^*E ⟶ L(g')^*f^×𝒪 ⟶ (f')^×Lg^*𝒪 ≅ (f')^×𝒪`, the property of `θ_E`
   used in GL26's diagram `diag:relative_dual_base_change_compatibility`.
 * `adj_eq_pullQcPushQcAdj`, `isIso_projectionFormulaMap_dqcPullPushData`: the adjunction
-  `Lf^* ⊣ Rf_*` of `dqcPullPushData` is `pullQcPushQcAdj`, so its projection maps are invertible
-  (Stacks 08IN).
+  `Lf^* ⊣ Rf_*` of `dqcPullPushData` is `pullQcPushQcAdj`, so its projection maps
+  `Rf_*E ⊗ K ⟶ Rf_*(E ⊗ Lf^*K)` are invertible.
 * `isIso_pushQc_map_relativeDualBaseChange`: **`Rf'_*(θ_K)` is an isomorphism** for `K` with
   `Rf_*K` perfect (`isIso_map_of_mates`); `β_□` is not assumed invertible.
 * `isIso_pushQc_map_whiskerRight_relativeDualBaseChange`: **`Rf'_*(θ_E ⊗ L(g')^*P₀)` is an
   isomorphism** for perfect `P₀` with `Rf_*K` perfect, `K = P₀^∨ ⊗ E`: it identifies with
   `Rf'_*(θ_K)` (`isIso_map_whiskerRight_of_isIso_map`).
 * `isIso_relativeDualBaseChange_of_isFlat`: **Lemma 9.2**, the case of flat `f` of the next one.
-* `isIso_relativeDualBaseChange`: Lemma 9.2 for squares with invertible `θ_□`, from Lemma A.7
-  (`AlgebraicSpace.isCompactObject_and_isZeroDetecting_pullZ_obj_of_isQuasiAffineHom`) and Lemma 5.7
-  (`BaseChange.isQuasiPerfect_of_isRelativelyPerfect`): twist by the pullback of a compact
-  generator and apply Lemma 5.13 (`isIso_of_isIso_pushTensor`).
+* `isIso_relativeDualBaseChange`: Lemma 9.2 for squares with invertible `θ_□`.  The pullback
+  `L(g')^*P₀` of a compact generator is one (`isCompactGeneratorQc_pullQc`), so an isomorphism is
+  tested after the twist by it and `Rf'_*` (`isIso_of_isIso_pushTensor`); `Rf_*(P₀^∨ ⊗ E)` is
+  perfect since `E` is quasi-perfect (`BaseChange.isQuasiPerfect_of_isRelativelyPerfect`).
 
 ## Implementation notes
 
 The proof uses AxiomMath's `smallEtaleDerivedPullbackTensorIso_associativity`,
 `smallEtaleDerivedPullbackTensorIso_braiding`, `smallEtaleDerivedPullbackTensorIso_comp`,
-`smallEtaleDerivedModulePullbackCompIso_eq`, `isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN),
-`isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect` and `qcohDerived_smallEtaleDerivedSheafHom`
-(Stacks 0A8A).
+`smallEtaleDerivedModulePullbackCompIso_eq`, `isIso_smallEtaleProjectionFormulaMap`,
+`isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect` and `qcohDerived_smallEtaleDerivedSheafHom`.
 
 ### Non-vacuity
 
@@ -86,8 +88,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- The tensorator of the monoidal functor `Lg^*` (`pullMonoidal`) is the inverse of the
-isomorphism of Stacks 07A4. -/
+/-- The tensorator `Lg^*K ⊗ Lg^*L ⟶ Lg^*(K ⊗ L)` of the monoidal functor `Lg^*` (`pullMonoidal`) is
+the inverse of AxiomMath's isomorphism `Lg^*(K ⊗ L) ≅ Lg^*K ⊗ Lg^*L` ([Stacks, Tag 07A4]). -/
 theorem pullMonoidal_μ {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) (K L : D B S hS X) :
     letI := monoidalD X; letI := monoidalD X'; letI := pullMonoidal g
     μ (pull g) K L = (AlgebraicSpace.pullTensorIso g K L).inv := by
@@ -96,10 +98,11 @@ theorem pullMonoidal_μ {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) (K L : D 
   rw [pullMonoidal_δ, ← pullTensorIso_hom] at h
   exact (Iso.comp_hom_eq_id (AlgebraicSpace.pullTensorIso g K L)).1 h
 
-/-- **The pullback–Hom morphism of GL26 Lemma 2.16 (Stacks 08JF) is adjoint to the pullback of the
-evaluation**: under `- ⊗ Lg^*E ⊣ 𝐑𝓗om(Lg^*E, -)` on `D_qc(X')`, `qcHomPullbackMap` is adjoint to
+/-- **The pullback–Hom morphism `Lg^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lg^*E, Lg^*G)` is adjoint to the pullback of
+the evaluation** (GL26 Lemma 2.16): under `- ⊗ Lg^*E ⊣ 𝐑𝓗om(Lg^*E, -)` on `D_qc(X')`,
+`qcHomPullbackMap` is adjoint to
 `Lg^*𝐑𝓗om(E, G) ⊗ Lg^*E ≅ Lg^*(𝐑𝓗om(E, G) ⊗ E) ⟶ Lg^*G` (the tensorator of `pullQcMonoidal`
-followed by `Lg^*` of the evaluation).  From AxiomMath's description of the map of Stacks 08I3
+followed by `Lg^*` of the evaluation).  From the same description on the whole derived category
 (`Reflexivity.transpose_pull_map_comp`). -/
 theorem homEquiv_symm_qcHomPullbackMap {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X)
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
@@ -143,8 +146,8 @@ variable {Y X X' Y' : Sp B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {
   {QY : D B S hS Y.obj ⥤ (Dqc Y.obj).FullSubcategory} (adjY : (Dqc Y.obj).ι ⊣ QY)
   {QY' : D B S hS Y'.obj ⥤ (Dqc Y'.obj).FullSubcategory} (adjY' : (Dqc Y'.obj).ι ⊣ QY')
 
-/-- **The morphism `θ_E` of Lemma 9.2 is adjoint to the pulled-back evaluation followed by
-`β_{f,g}(𝒪_S)`**: under `- ⊗ L(g')^*E ⊣ 𝐑𝓗om(L(g')^*E, -)` on `D_qc(Y')`,
+/-- **The base change morphism `θ_E` of relative duals is adjoint to the pulled-back evaluation
+followed by `β_{f,g}(𝒪_S)`**: under `- ⊗ L(g')^*E ⊣ 𝐑𝓗om(L(g')^*E, -)` on `D_qc(Y')`,
 `relativeDualBaseChange … E` is adjoint to
 `L(g')^*𝐑𝓗om(E, f^×𝒪) ⊗ L(g')^*E ≅ L(g')^*(𝐑𝓗om(E, f^×𝒪) ⊗ E) ⟶ L(g')^*f^×𝒪 ⟶ (f')^×Lg^*𝒪 ≅
 (f')^×𝒪`. -/
@@ -191,9 +194,9 @@ theorem adj_eq_pullQcPushQcAdj {Y X : Sp B S hS} (f : Y ⟶ X) :
   ext M
   exact (RelativelyQuasiPerfect.pullQcPushQcAdj_counit_app_hom f.hom _ _ M).symm
 
-/-- **The projection maps of `Lk^* ⊣ Rk_*` on `D_qc`** (`dqcPullPushData`) are invertible (Stacks
-08IN, `RelativelyQuasiPerfect.isIso_projectionMapRight`; the adjunction is `pullQcPushQcAdj`,
-`adj_eq_pullQcPushQcAdj`). -/
+/-- **The projection maps `Rk_*K ⊗ Z ⟶ Rk_*(K ⊗ Lk^*Z)` on `D_qc`** (`dqcPullPushData`) are
+invertible (`RelativelyQuasiPerfect.isIso_projectionMapRight`; the adjunction `Lk^* ⊣ Rk_*` is
+`pullQcPushQcAdj`, `adj_eq_pullQcPushQcAdj`). -/
 theorem isIso_projectionFormulaMap_dqcPullPushData {T U : Sp B S hS} (k : T ⟶ U)
     (K : (Dqc T.obj).FullSubcategory) (Z : (Dqc U.obj).FullSubcategory) :
     letI := monoidalDqc T.obj; letI := monoidalDqc U.obj
@@ -218,7 +221,8 @@ theorem isIso_projectionFormulaMap_dqcPullPushData {T U : Sp B S hS} (k : T ⟶ 
 `K ∈ D_qc(Y)` with `Rf_*K` perfect, `Rf'_*(θ_K)` is an isomorphism, where
 `θ_K : L(g')^*𝐑𝓗om(K, f^×𝒪) ⟶ 𝐑𝓗om(L(g')^*K, (f')^×𝒪)` (`relativeDualBaseChange`).
 
-The proof uses Stacks 0FPU, 0E5L, 08JF, 08IN.
+The proof is `isIso_map_of_mates`: the perfect object `Rf_*K` has a dual, and the projection maps
+are invertible.
 
 `β_□` is not assumed invertible. -/
 theorem isIso_pushQc_map_relativeDualBaseChange (K : (Dqc Y.obj).FullSubcategory)
@@ -308,8 +312,9 @@ Then the morphism `θ_E : L(g')^*𝐑𝓗om(E, f^×𝒪_X) ⟶ 𝐑𝓗om(L(g')^
 (`relativeDualBaseChange`) is an isomorphism, for every pair of coherators.  The printed statement,
 for flat `f`, is `isIso_relativeDualBaseChange_of_isFlat`.
 
-The proof uses Lemma 5.7, Lemma A.7, Lemma 5.13, Stacks 09M8, 08JJ, 0FPU, 03WO and AxiomMath's
-`IsQuasiAffineHom.of_isPullback`.
+The proof twists `θ_E` by the pullback of a compact generator `P₀` of `D_qc(Y)`, which generates
+`D_qc(Y')` since `g'` is quasi-affine, and applies `Rf'_*`; the result is invertible by
+`isIso_pushQc_map_whiskerRight_relativeDualBaseChange`, as `Rf_*(P₀^∨ ⊗ E)` is perfect.
 
 `β_□` is not assumed invertible. -/
 @[paper GL26 "lem:base_change_relative_dualizing_complex" "for squares with invertible θ"]

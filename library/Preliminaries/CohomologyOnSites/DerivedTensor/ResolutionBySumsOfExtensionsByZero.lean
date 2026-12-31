@@ -53,48 +53,16 @@ The declarations below live in the namespace `DCAG.DerivedTensor.ResolutionByExt
 
 ## Implementation notes
 
-The natural-number index `n` of the ladder corresponds to the truncation bound `n + 1` in the
-source, so that the ladder starts at `τ_{≤ 1} G` as in the Stacks diagram. The ladder itself
-comes from `CochainComplex.exists_sequence_quasiIso_truncLE` (Stacks 06XX), applied to the
-object property `IsSumOfExtensionByZeroStructureSheaves`; its three inputs are the three
-private lemmas below. Only the cover is mathematical content, and it is exactly
-`SheafOfModules.exists_epi_from_coproduct_extensionByZero`, the sheaf-level half of 03EW.
-Because the property is not assumed closed under isomorphism, each input is phrased with an
-explicit isomorphism, which for the cover is `Iso.refl` — the epimorphism produced there is
-already out of a sum in precisely this shape.
+The index `n` of the ladder corresponds to the truncation bound `n + 1`, so the ladder starts at
+`τ_{≤ 1} G`. It comes from `CochainComplex.exists_sequence_quasiIso_truncLE`, applied to the object
+property `IsSumOfExtensionByZeroStructureSheaves`: every module is a quotient of a direct sum of
+extensions by zero (`SheafOfModules.exists_epi_from_coproduct_extensionByZero`).
 
-Mathlib has no transition map `τ_{≤ a} G ⟶ τ_{≤ b} G`; `truncationTransition` builds it as
-`(ι_{τ_{≤ a} G})⁻¹ ≫ τ_{≤ b}(ι_{τ_{≤ a} G})`, using that `τ_{≤ a} G` is strictly `≤ b` for
-`b ≥ a` so its own inclusion is invertible. It is characterised by its composite with
-`ιTruncLE`, which is how both the structure field and the ladder square are stated and
-proved; `eq_of_comp_ιTruncLE_of_strictlyLE` is the cancellation that makes that
-characterisation an equality of maps.
+`truncationTransition` is the map `τ_{≤ n + 1} G ⟶ τ_{≤ n + 2} G`. It is characterized by its
+composite with `ιTruncLE`.
 
-The shift by one is also why the colimit comparison needs its own quasi-isomorphism lemma:
-the private `quasiIso_of_isColimit_of_quasiIso_truncLE` of
-`library/Preliminaries/MoreOnAlgebra/KFlat/Resolution.lean` is stated at bound `n`, and the four
-colimit-preservation facts it rests on are likewise private there, so generic copies at an
-arbitrary monotone unbounded family of bounds appear here.
-
-All truncation bounds are written as a single cast of a natural number, `((n + 1 : ℕ) : ℤ)`
-and `((n + 1 + 1 : ℕ) : ℤ)`, and never as `(n : ℤ) + 1` and `(n : ℤ) + 2`. This is not
-cosmetic. With the latter spelling the two sides of `square` have codomains
-`G.truncLE (↑(n + 1) + 1)` and `G.truncLE ((n : ℤ) + 2)`, which are definitionally equal only
-after unfolding the `ℤ` numeral `2` through the structure projections of its `CommRing`
-instance; `isDefEq` cannot close that by congruence on `truncLE`'s argument and unfolds
-`truncLE` itself instead. That is what the store's `maxHeartbeats 2000000` on this statement
-was paying for. Doing the arithmetic in `ℕ` under one cast makes both codomains the same
-term, and the declaration elaborates in seconds with no option set.
-
-The residue of the same effect is why the `square` proof is a term-mode chain of
-`Category.assoc` and `congrArg` rather than `rw`/`simp`: `Functor.ofSequence` presents its
-morphisms through `catToReflQuiver`, so the composite coming out of the ladder and the one
-coming out of `f` carry different — definitionally equal — `CategoryStruct` instances.
-`rw` builds its motive at `instances` transparency and cannot match across them, while
-`exact` and `calc` unify at default transparency and can. For the same reason the one place
-that does rewrite with `hmap` (`key`) does nothing afterwards but `exact`: a `rw` of a
-functor's action on objects leaves the goal ill-typed at `instances` transparency, and any
-later `rw` or `simp` then fails.
+The truncation bounds are written as `((n + 1 : ℕ) : ℤ)` and `((n + 1 + 1 : ℕ) : ℤ)`, not as
+`(n : ℤ) + 1` and `(n : ℤ) + 2`, since Lean compares truncations at the latter bounds slowly.
 
 ## References
 

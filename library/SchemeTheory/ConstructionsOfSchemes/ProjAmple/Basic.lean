@@ -128,7 +128,7 @@ public theorem compactSpace_proj_polyGrading :
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R))
 
 /-- Every point of `ℙⁿ_R` lies in the standard open of a degree-one element, namely of one of the
-homogeneous coordinates: those standard opens already cover, by [Stacks, Tag 01NG]. -/
+homogeneous coordinates: those standard opens cover `ℙⁿ_R` ([Stacks, Tag 01NG]). -/
 @[ega "II 3.1.6" "special case"]
 public theorem exists_mem_basicOpen_degreeOne_polyGrading
     (x : ProjectiveSpectrum.top (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)) :

@@ -17,9 +17,9 @@ public import Preliminaries.CohomologyOnSites.InternalHom.SliceDerivedBiduality
 # `D(𝒪_X)` at the standard model is closed symmetric monoidal
 
 For a scheme `X`, the derived category `D(𝒪_X)` at `CategoryTheory.HasDerivedCategory.standard`
-carries the symmetric monoidal structure of [Stacks, Tag 0FPT] whose tensor product is the
-derived tensor product `- ⊗ᴸ -` on the nose, and the adjunctions `- ⊗ᴸ B ⊣ R𝓗om(B, -)` of
-[Stacks, Tag 08J8] make it closed, with internal hom `R𝓗om(B, -)` on the nose.
+carries a symmetric monoidal structure ([Stacks, Tag 0FPT]) whose tensor product is the derived
+tensor product `- ⊗ᴸ -` on the nose, and the adjunctions `- ⊗ᴸ B ⊣ R𝓗om(B, -)` ([Stacks, Tag 08J8])
+make it closed, with internal hom `R𝓗om(B, -)` on the nose.
 
 ## Main definitions
 
@@ -52,7 +52,8 @@ tensor product `tensor X` ([Stacks, Tag 0FPT]). -/
 def stdMonoidal : MonoidalCategory (Std X) :=
   RingedSite.derivedTensorMonoidal (DCAG.SheafOfModules.ringedSite X.sheaf)
 
-/-- The symmetry of `stdMonoidal`, the Koszul symmetry of [Stacks, Tag 0FPT]. -/
+/-- The symmetry of `stdMonoidal`, which exchanges two complexes with the Koszul sign
+([Stacks, Tag 0FPT]). -/
 @[instance_reducible]
 def stdSymmetric : @SymmetricCategory (Std X) _ (stdMonoidal X) :=
   RingedSite.derivedTensorSymmetric (DCAG.SheafOfModules.ringedSite X.sheaf)

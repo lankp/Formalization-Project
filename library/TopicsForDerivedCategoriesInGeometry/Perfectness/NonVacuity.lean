@@ -10,18 +10,14 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.N
 public import TopicsForDerivedCategoriesInGeometry.Perfectness.Characterization
 
 /-!
-# Non-vacuity for GL26 §3 over algebraic spaces
+# The conditions for perfectness hold for the zero object
 
-Every hypothesis-carrying notion of
-`library/TopicsForDerivedCategoriesInGeometry/Perfectness/Affine.lean` and
-`library/TopicsForDerivedCategoriesInGeometry/Perfectness/Characterization.lean` is satisfiable.
-Every point of every space has a
-representative (`Representative.exists_represents`), and the hypotheses of Lemmas 3.1 and 3.3 hold
-together over `Spec k` (`DCAG.Examples.dbqc_push_representative_nonVacuity`,
+The equivalent conditions for a pseudo-coherent complex to be perfect
+(`library/TopicsForDerivedCategoriesInGeometry/Perfectness/Characterization.lean`) hold for the zero
+object of every algebraic space.  Every point of every space has a representative
+(`Representative.exists_represents`), and the hypotheses on the direct and the inverse image along a
+representative hold together over `Spec k` (`DCAG.Examples.dbqc_push_representative_nonVacuity`,
 `DCAG.Examples.dbqc_pull_representative_of_dbqc_tensorObj_push_nonVacuity`).
-
-The proofs use AxiomMath's `IsAffineSpace.isAbsolutelyQuasiSeparated` (Stacks 03JX) and
-`isQuasiCompactSpace_yoneda_of_isAffine`.
 
 ## Main definitions
 
@@ -36,13 +32,12 @@ The proofs use AxiomMath's `IsAffineSpace.isAbsolutelyQuasiSeparated` (Stacks 03
   dimension.
 * `DCAG.Perfectness.isZero_sheafHomObj_of_isZero`: `R𝓗om(0, A) ≅ 0`: the internal Hom out
   of a zero object vanishes (`R𝓗om(0, -)` is right adjoint to `- ⊗^L 0 ≅ 0`).
-* `DCAG.Perfectness.conditions_of_isZero`: every condition of Proposition 3.12 holds for a
-  zero object: which is perfect, pseudo-coherent and lies in `D^b_qc(X)`.
+* `DCAG.Perfectness.conditions_of_isZero`: a zero object is perfect, pseudo-coherent, in
+  `D^b_qc(X)`, and satisfies all conditions equivalent to perfectness.
 
 ## References
 
-* [GL26] Proposition 3.12.
-* [Stacks Project](https://stacks.math.columbia.edu), Tag 03JX.
+* [GL26] Lemmas 3.1 and 3.3, Proposition 3.12.
 -/
 
 @[expose] public noncomputable section

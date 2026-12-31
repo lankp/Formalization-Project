@@ -17,17 +17,17 @@ public import Preliminaries.Tags.Attribute
 # The Tate resolution of a quotient by a regular sequence over a complete intersection
 
 Let $s_1, \dots, s_e$ and $f_1, \dots, f_r$ be regular sequences of a ring $Q$ with
-$f_j = \sum_i a_{ij} s_i$, and let $R = Q/(f)$ and $S = Q/(s)$.  By [Avr98, Corollary 6.1.9], the
-algebra $S$ is resolved over $R$ by
-$R\langle x_1, \dots, x_{e+r} \mid \partial x_i = \bar s_i,\ \partial x_{e+j} =
-\sum_i \bar a_{ij} x_i\rangle$, with $e$ variables of degree $1$ and $r$ variables of degree $2$.
+$f_j = \sum_i a_{ij} s_i$, and let $R = Q/(f)$ and $S = Q/(s)$.  Then $S$ is resolved over $R$ by
+$R\langle x_1, \dots, x_{e+r} \mid \partial x_i = \bar s_i,\ \partial x_{e+j} = \sum_i \bar a_{ij}
+x_i\rangle$, with $e$ variables of degree $1$ and $r$ variables of degree $2$.
 
 The resolution is the colimit of the tower `cycleTowerStageOfState` over $R$ which kills the
 $\bar s_i$ in the first step, the cycles $z_j = \sum_i \bar a_{ij} x_i$ in the second step and
 nothing afterwards.  Its stage $1$ is $\bar B = R \otimes_Q B$ for the Koszul algebra $B$ of $s$
 over $Q$, which resolves $S$, and its stage $2$ is
 $\bar B\langle x_{e+1}, \dots, x_{e+r} \mid \partial x_{e+j} = z_j\rangle$, which resolves $S$ over
-$R$ by [Avr98, Theorem 6.1.8].
+$R$ by `StrictCommDGAlgebra.exists_isQuasiIso_adjoinEvenVariables_baseChange`.  This is the *tower
+of the relations* of the docstrings below.
 
 ## Main definitions
 
@@ -48,7 +48,8 @@ $R$ by [Avr98, Theorem 6.1.8].
 * `DividedPowers.TateResolution.cycles_cycleTowerStage_koszulRelationNext_add_two_le_boundaries`:
   the stages from
   the second on have no homology in positive degrees.
-* `DividedPowers.TateResolution.exists_resolution_of_isRegular`: [Avr98, Corollary 6.1.9].
+* `DividedPowers.TateResolution.exists_resolution_of_isRegular`: the resolution of $S$ over $R$
+  ([Avr98, Corollary 6.1.9]).
 
 ## References
 
@@ -311,8 +312,9 @@ theorem isHomologyGeneratedFrom_tateStepDatum_koszulRelationBase :
 /-- Let $z_j = \sum_i \bar a_{ij} x_i$ in
 $\bar B = R\langle x_1, \dots, x_e \mid \partial x_i = \bar s_i\rangle$.  The algebra
 $\bar B\langle x_{e+1}, \dots, x_{e+r} \mid \partial x_{e+j} = z_j\rangle$ has no homology in
-positive degrees, because it resolves $S$ by [Avr98, Theorem 6.1.8] for the Koszul algebra $B$ of
-$s$ (`StrictCommDGAlgebra.exists_isQuasiIso_adjoinEvenVariables_baseChange`). -/
+positive degrees, because it resolves $S$, by
+`StrictCommDGAlgebra.exists_isQuasiIso_adjoinEvenVariables_baseChange` for the Koszul algebra $B$ of
+$s$. -/
 theorem cycles_adjoinEvenVariables_koszulRelationBase_le_boundaries
     (z : Fin r → (tateStepDatum (koszulRelationBase S fun i ↦ algebraMap Q R (s i))).cycles 1)
     (hz : ∀ j, (z j : (tateStepDatum (koszulRelationBase S
@@ -364,7 +366,7 @@ def KoszulRelationState : (n : ℕ) → TateStageData.{u, u} R n → Type u
       ∀ j : Fin r, ∑ i, a i j • tateStepGenerator B (k i) ∈ (tateStepDatum B).cycles 1}
   | _ + 1, _ => PUnit
 
-/-- The family of cycles killed after each step of the tower of [Avr98, Corollary 6.1.9].  After
+/-- The family of cycles killed after each step of the tower of the relations.  After
 the first step, whose variables of degree $1$ are $x_1, \dots, x_e$, it is the family
 $\sum_i a_{ij} x_i$ for $j = 1, \dots, r$; after every other step it is empty. -/
 noncomputable def koszulRelationNext : (n : ℕ) → (B : TateStageData.{u, u} R n) →
@@ -385,8 +387,8 @@ def koszulRelationState : KoszulRelationState a 0 (koszulRelationBase S c) :=
   ⟨fun i ↦ ⟨i⟩, sum_smul_tateStepGenerator_mem_cycles c a hca⟩
 
 include hca in
-/-- In the tower of [Avr98, Corollary 6.1.9], the cycles killed after stage $1$ are
-$z_j = \sum_i a_{ij} x_i$ for $j = 1, \dots, r$. -/
+/-- In the tower of the relations, the cycles killed after stage $1$ are $z_j = \sum_i a_{ij} x_i$
+for $j = 1, \dots, r$. -/
 theorem exists_equiv_kill_cycleTowerStage_koszulRelationNext_one :
     ∃ ε : Fin r ≃ (cycleTowerStageOfState (koszulRelationBase S c) (koszulRelationState S c a hca)
       (koszulRelationNext a) 1).kill,
@@ -395,15 +397,14 @@ theorem exists_equiv_kill_cycleTowerStage_koszulRelationNext_one :
         ∑ i, a i j • tateStepGenerator (koszulRelationBase S c) ⟨i⟩ :=
   ⟨Equiv.ulift.symm, fun _ ↦ rfl⟩
 
-/-- In the tower of [Avr98, Corollary 6.1.9], no cycle is killed after the stages from the
-second on. -/
+/-- In the tower of the relations, no cycle is killed after the stages from the second on. -/
 theorem isEmpty_kill_cycleTowerStage_koszulRelationNext_add_two (n : ℕ) :
     IsEmpty (cycleTowerStageOfState (koszulRelationBase S c) (koszulRelationState S c a hca)
       (koszulRelationNext a) (n + 2)).kill :=
   inferInstanceAs (IsEmpty PEmpty)
 
-/-- In the colimit of the tower of [Avr98, Corollary 6.1.9], the differential of the variable
-$x_i$ of degree $1$ is $c_i$. -/
+/-- In the colimit of the tower of the relations, the differential of the variable $x_i$ of degree
+$1$ is $c_i$. -/
 theorem cycleTowerDifferential_cycleTowerVariable_koszulRelationNext_zero (i : Fin e) :
     cycleTowerDifferential (koszulRelationBase S c) (koszulRelationState S c a hca)
         (koszulRelationNext a)
@@ -415,7 +416,7 @@ theorem cycleTowerDifferential_cycleTowerVariable_koszulRelationNext_zero (i : F
     ((cycleTowerInclusion (koszulRelationBase S c) (koszulRelationState S c a hca)
       (koszulRelationNext a) 0).hom.commutes (c i))
 
-/-- In the colimit of the tower of [Avr98, Corollary 6.1.9], the differential of a variable of
+/-- In the colimit of the tower of the relations, the differential of a variable of
 degree $2$ killing the cycle $\sum_i a_{ij} x_i$ of stage $1$ is $\sum_i a_{ij} x_i$. -/
 theorem cycleTowerDifferential_cycleTowerVariable_koszulRelationNext_one
     (k : (cycleTowerStageOfState (koszulRelationBase S c) (koszulRelationState S c a hca)
@@ -452,11 +453,11 @@ variable {Q : Type u} [CommRing Q] [Algebra Q R] [CommRing S] [Algebra Q S] [Alg
   (hca : ∀ j, ∑ i, algebraMap Q R (a i j) * algebraMap Q R (s i) = 0)
 include hs hf hfa hR hRker hS hSker
 
-/-- In the tower of [Avr98, Corollary 6.1.9], the stages from the second on have no homology in
-positive degrees: stage $2$ is the algebra
+/-- In the tower of the relations, the stages from the second on have no homology in positive
+degrees: stage $2$ is the algebra
 $\bar B\langle x_{e+1}, \dots, x_{e+r} \mid \partial x_{e+j} = z_j\rangle$ of
-[Avr98, Theorem 6.1.8] (`cycles_adjoinEvenVariables_koszulRelationBase_le_boundaries`), and the
-later stages adjoin no variable. -/
+`cycles_adjoinEvenVariables_koszulRelationBase_le_boundaries`, and the later stages adjoin no
+variable. -/
 theorem cycles_cycleTowerStage_koszulRelationNext_add_two_le_boundaries (n m : ℕ) (hm : 0 < m) :
     (cycleTowerStageOfState (koszulRelationBase S fun i ↦ algebraMap Q R (s i))
       (koszulRelationState S _ _ hca)
@@ -482,7 +483,7 @@ theorem cycles_cycleTowerStage_koszulRelationNext_add_two_le_boundaries (n m : �
       (koszulRelationState S _ _ hca)
       (koszulRelationNext fun i j ↦ algebraMap Q R (a i j)) (n + 2)) m ih
 
-/-- In the tower of [Avr98, Corollary 6.1.9], the classes of the cycles killed after each stage
+/-- In the tower of the relations, the classes of the cycles killed after each stage
 above the base generate the homology in the degree of the family: after stage $1$ by
 `isHomologyGeneratedFrom_tateStepDatum_koszulRelationBase`, and after the later stages because they
 have no homology in positive degrees. -/
@@ -520,19 +521,20 @@ $$C = R\langle x_1, \dots, x_{e+r} \mid \partial(x_i) = t_i \text{ for } i = 1, 
   \partial(x_{e+j}) = z_j \text{ for } j = 1, \dots, r\rangle$$
 resolves $S$ over $R$."
 
-The notation is that of [Avr98, Theorem 6.1.8]: $S = Q/(s)$, $f_j = \sum_i a_{ij} s_i$,
-$R = Q/(f)$, and $t_i$ and $z_j = \sum_i \bar a_{ij} x_i$ are the images of $s_i$ and of
-$\sum_i a_{ij} x_i$.  The quotients $R$ and $S$ are given as $Q$-algebras with surjective
-structure maps whose kernels are $(f)$ and $(s)$, and "$C$ resolves $S$ over $R$" is expressed
-by an AxiomMath Tate resolution `T` of $S$ over $R$, as the polynomial ring in no variables,
-whose variables of degree $1$ are indexed by $1, \dots, e$, those of degree $2$ by
-$1, \dots, r$, with no variable of degree at least $3$, and with the boundaries above.
+In this notation $S = Q/(s)$, $f_j = \sum_i a_{ij} s_i$, $R = Q/(f)$, and $t_i$ and
+$z_j = \sum_i \bar a_{ij} x_i$ are the images of $s_i$ and of $\sum_i a_{ij} x_i$.  The quotients
+$R$ and $S$ are given as $Q$-algebras with surjective structure maps whose kernels are $(f)$ and
+$(s)$, and "$C$ resolves $S$ over $R$" is expressed by an AxiomMath Tate resolution `T` of $S$ over
+$R$, as the polynomial ring in no variables, whose variables of degree $1$ are indexed by
+$1, \dots, e$, those of degree $2$ by $1, \dots, r$, with no variable of degree at least $3$, and
+with the boundaries above.
 
-The resolution is the colimit of the tower adjoining these variables (AxiomMath's
-`exists_tateStep`, Stacks, Tag 09PN).  Stage $2$ is the algebra $C$ of
-[Avr98, Theorem 6.1.8] (`StrictCommDGAlgebra.exists_isQuasiIso_adjoinEvenVariables_baseChange`) for
-the Koszul algebra $B = Q\langle x_1, \dots, x_e \mid \partial x_i = s_i\rangle$, which resolves $S$
-over $Q$ (`StrictCommDGAlgebra.isQuasiIso_koszulAugmentation`, which rests on Stacks, Tag 062F). -/
+The resolution is the colimit of the tower adjoining these variables (AxiomMath's `exists_tateStep`,
+Stacks, Tag 09PN).  Stage $2$ is
+$(R\otimes_QB)\langle x_{e+1},\dots,x_{e+r}\mid\partial x_{e+j}=z_j\rangle$ for the Koszul algebra
+$B = Q\langle x_1, \dots, x_e \mid \partial x_i = s_i\rangle$, which resolves $S$ over $Q$
+(`StrictCommDGAlgebra.isQuasiIso_koszulAugmentation`); it resolves $S$ over $R$ by
+`StrictCommDGAlgebra.exists_isQuasiIso_adjoinEvenVariables_baseChange`. -/
 @[paper Avr98 "6.1.9"]
 theorem exists_resolution_of_isRegular {Q R S : Type u} [CommRing Q] [CommRing R] [CommRing S]
     [Algebra Q R] [Algebra Q S] [Algebra R S] [IsScalarTower Q R S] {e r : ℕ}

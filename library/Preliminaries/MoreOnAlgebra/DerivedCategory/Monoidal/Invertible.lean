@@ -59,8 +59,8 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsHomology
 
 ## Implementation notes
 
-The monoidal structure is that of [Stacks, Tag 0FNQ].  In `SplitsAsCohomology` the sum is over a
-finite interval of degrees outside which the cohomology vanishes.
+The monoidal structure on `D(R)` is given by the derived tensor product.  In `SplitsAsCohomology`
+the sum is over a finite interval of degrees outside which the cohomology vanishes.
 
 ## References
 

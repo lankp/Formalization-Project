@@ -34,8 +34,8 @@ public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategory
 
 Let `T` be a scheme of the big fppf site, `h_T` the algebraic space it represents, and
 `ε^* : D(𝒪_T) ⥤ D(𝒪_{h_T})` the derived associated-module functor from the Zariski site of `T` to
-the small étale site of `h_T`. It commutes with the derived tensor products of the two sites, by
-[Stacks, Tag 07A4] for the morphism of ringed topoi `ε`.
+the small étale site of `h_T`. It commutes with the derived tensor products of the two sites, as the
+derived pullback along any morphism of ringed topoi does ([Stacks, Tag 07A4]), here along `ε`.
 
 ## Main definitions
 

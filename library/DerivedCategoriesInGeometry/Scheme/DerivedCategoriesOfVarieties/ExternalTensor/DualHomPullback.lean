@@ -298,10 +298,10 @@ theorem pullbackDualPairing_evaluation_tmul (E : X.Modules)
 
 /-! ### The dual base-change map and the coevaluations -/
 
-/-- The check `CategoryTheory.coevaluation_eq_of_trace_eq_id` asks for, with the candidate
-section and the evaluation left as variables and their values on local sections taken as
-hypotheses.  Keeping them free is what makes the statement proved here and the statement that
-lemma uses syntactically the same; see the implementation notes. -/
+/-- Let `s : 𝒪 ⟶ q^*E ⊗ q^*E^∨` and `eps : q^*E^∨ ⊗ q^*E ⟶ 𝒪` have on pulled back local sections the
+values of the coevaluation and of the evaluation of `E`. Then the composite
+`q^*E ⟶ q^*E ⊗ q^*E^∨ ⊗ q^*E ⟶ q^*E` of `s` and `eps` is the identity. This is the condition in
+`CategoryTheory.coevaluation_eq_of_trace_eq_id`. -/
 private theorem pullbackDualPairing_trace_eq_id (E : X.Modules)
     (hE : IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) E)
     (s : 𝟙_ W.Modules ⟶ ((Scheme.Modules.pullback q).obj E) ⊗
@@ -413,7 +413,7 @@ private theorem tensorSheaf_map_id_right {Z : Scheme.{u}} {P P₂ : Z.Modules} (
   (DCAG.SheafOfModules.OnSpace.tensorHom_eq_tensorSheafMap Z.toRingedSpace u (𝟙 Q)).symm.trans
     (MonoidalCategory.tensorHom_id u Q)
 
-/-- The comparison `q^*(𝒜 ⊗ ℬ) ≅ q^*𝒜 ⊗ q^*ℬ` of [Stacks, Tag 01CD] is natural in `𝒜`. -/
+/-- The comparison `q^*(𝒜 ⊗ ℬ) ≅ q^*𝒜 ⊗ q^*ℬ` ([Stacks, Tag 01CD]) is natural in `𝒜`. -/
 theorem pullbackTensorIso_whiskerRight {A A₂ : X.Modules} (B : X.Modules) (a : A ⟶ A₂) :
     (Scheme.Modules.pullback q).map (MonoidalCategory.whiskerRight a B) ≫
         (DCAG.Chow.pullbackTensorIso q A₂ B).hom =

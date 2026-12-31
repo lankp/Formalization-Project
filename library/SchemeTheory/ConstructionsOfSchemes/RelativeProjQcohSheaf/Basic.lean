@@ -18,9 +18,9 @@ public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
 /-!
 # The graded map of a quadruple
 
-Let `f : T ⟶ S` be a morphism of schemes, `𝒜` a graded `𝒪_S`-algebra, `d` an integer and `L`
-an invertible module on `T`.  A quadruple of [Stacks, Tag 01NS] contains a homomorphism of graded
-algebras `ψ : f^*𝒜^{(d)} ⟶ ⨁ L^{⊗ n}`, where `𝒜^{(d)}` has the pieces `𝒜_{nd}`.
+Let `f : T ⟶ S` be a morphism of schemes, `𝒜` a graded `𝒪_S`-algebra, `d` an integer and `L` an
+invertible module on `T`. A *quadruple* `(d, f, L, ψ)` ([Stacks, Tag 01NS]) contains a homomorphism
+of graded algebras `ψ : f^*𝒜^{(d)} ⟶ ⨁ L^{⊗ n}`, where `𝒜^{(d)}` has the pieces `𝒜_{nd}`.
 
 ## Main definitions
 

@@ -14,14 +14,14 @@ public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjectsOrthogona
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Clause (2) of Stacks 0FPY implies clause (1)
+# Sums of shifted invertible modules are invertible
 
-Let `(C, O)` be a ringed site and `M` an object of `D(O)`.  If there is a locally finite direct
+Let `(C, O)` be a ringed site and `M` an object of `D(O)`. If there is a locally finite direct
 product decomposition `O = ∏_{n ∈ ℤ} O_n` of the structure sheaf and for each `n` an invertible
-`O_n`-module `ℋ^n` with `M = ⨁_n ℋ^n[-n]` in `D(O)` — clause (2) — then `M` is an invertible
-object of `D(O)` for the derived tensor product of Stacks 0FPT — clause (1).
+`O_n`-module `ℋ^n` with `M = ⨁_n ℋ^n[-n]` in `D(O)`, then `M` is an invertible object of `D(O)` for
+the derived tensor product.
 
-This is the source's proof: tensor `M` against `N = ⨁_m (ℋ^m)^{-1}[m]`, distribute `⊗^𝐋` over
+For the proof, tensor `M` against `N = ⨁_m (ℋ^m)^{-1}[m]`, distribute `⊗^𝐋` over
 the two direct sums, kill every off-diagonal term by the orthogonality of the factors, cancel the
 shifts in the diagonal terms and identify them with the factors, and sum to `⨁_n O_n = O`.
 
@@ -32,42 +32,34 @@ shifts in the diagonal terms and identify them with the factors, and sum to `⨁
   with it over `O`, both in degree zero, is `O_n` in degree zero.
 * `...InvertibleDerived.isInvertibleObject_sigma_of_diagonalIso`: the assembly, for two families
   of modules over the factors whose diagonal terms are identified with the factors.
-* `...InvertibleDerived.isInvertibleObject_of_hasInvertibleModuleDecomposition`: **the
-  implication `(2) ⟹ (1)` of Stacks 0FPY.**
+* `...InvertibleDerived.isInvertibleObject_of_hasInvertibleModuleDecomposition`: the statement.
 
 The three dots abbreviate the namespace `AlgebraicGeometry.RingedSite`.
 
 ## Implementation notes
 
-Every step is discharged, with nothing assumed beyond clause (2):
+The steps are
 
-* the distribution of `⊗^𝐋` over the two coproducts —
-  `DCAG.SheafOfModules.DerivedMonoidal.sigmaDerivedTensorLeftIso` and
-  `sigmaDerivedTensorRightIso`.  These are stated at the index type `ℤ`, which does not lie in
-  the site's universe, so a universe shrink is interposed inside them;
-* the vanishing of the off-diagonal terms,
-  `ProductDecomposition.isZero_derivedTensor_toOMod_of_ne`, which assumes nothing beyond `n ≠ m`,
-  read through the shifts by
-  `DCAG.SheafOfModules.DerivedMonoidal.isZero_derivedTensorSingle_shift`;
+* the distribution of `⊗^𝐋` over the two coproducts,
+  `DCAG.SheafOfModules.DerivedMonoidal.sigmaDerivedTensorLeftIso` and `sigmaDerivedTensorRightIso`;
+* the vanishing of the off-diagonal terms, `ProductDecomposition.isZero_derivedTensor_toOMod_of_ne`,
+  read through the shifts by `DCAG.SheafOfModules.DerivedMonoidal.isZero_derivedTensorSingle_shift`;
 * the collapse of the double coproduct onto its diagonal,
   `CategoryTheory.Limits.sigmaIsoOfIsZeroOffDiagonal`;
 * the cancellation of the shifts in the diagonal term,
   `DCAG.SheafOfModules.DerivedMonoidal.derivedTensorSingleShiftCancelIso`;
-* the diagonal identification itself, which is the sheaf-level
-  `ProductDecomposition.tensorObjIsoToOModUnit` carried into `D(O)` by
-  `DCAG.SheafOfModules.DerivedMonoidal.derivedTensorSingleIso`, whose flatness input is
+* the diagonal identification, which is that of the tensor product of modules, carried into `D(O)`
+  by `DCAG.SheafOfModules.DerivedMonoidal.derivedTensorSingleIso`; the modules are flat by
   `ProductDecomposition.isFlat_toOMod_of_isInvertibleModule`;
 * the identification `⨁_n O_n ≅ O` of `ProductDecomposition.sigmaIsoUnit`, carried into `D(O)` by
-  `DCAG.SheafOfModules.DerivedMonoidal.sigmaSingleIso` — placing a module in degree zero
-  preserves `ℤ`-indexed direct sums — and the identification of `O[0]` with the monoidal unit of
-  `D(O)`, which is `DCAG.SheafOfModules.DerivedMonoidal.derivedUnitIsoSingle`;
+  `DCAG.SheafOfModules.DerivedMonoidal.sigmaSingleIso`, and the identification of `O[0]` with the
+  monoidal unit of `D(O)`, `DCAG.SheafOfModules.DerivedMonoidal.derivedUnitIsoSingle`;
 * the second isomorphism `N ⊗^𝐋 M ≅ O` of invertibility, which comes from the first by the
-  commutativity constraint of Stacks 0FPT.
+  commutativity of the tensor product.
 
-The representing object of clause (2) is the complex with `ℋ^n` in degree `n` and zero
+The object `⨁_n ℋ^n[-n]` is represented by the complex with `ℋ^n` in degree `n` and zero
 differentials; `InvertibleDerived.iso_coproduct_zeroDifferentialComplex` identifies it with the
-coproduct `∐_n ℋ^n[-n]` once `D(O)` has `ℤ`-indexed coproducts and `Q` preserves them, both of
-which are supplied here from Tag 0A5L at the locally small model.
+coproduct `∐_n ℋ^n[-n]`, since `D(O)` has direct sums and `Q` preserves them.
 
 ## References
 
@@ -104,20 +96,15 @@ variable {X : RingedSite.{u, u, u}}
 namespace ProductDecomposition
 
 open DCAG.SheafOfModules.RingSheafProductFactor in
-/-- **The diagonal identification of the implication `(2) ⟹ (1)` of Stacks 0FPY.**  An invertible
+/-- **An invertible module over a factor is invertible in `D(O)` up to the factor.**  An invertible
 `O_n`-module `H` has a partner `H'` over the same factor with
 
 `(H as an O-module)[0] ⊗^𝐋_O (H' as an O-module)[0] ≅ (O_n as an O-module)[0]`
 
-in `D(O)`, and nothing is assumed beyond the decomposition.
+in `D(O)`.
 
-Tag 0B8K supplies `H'` with `H ⊗_{O_n} H' ≅ O_n`; the sheaf-level identification
-`tensorObjIsoToOModUnit` reads that over `O`; and
-`DCAG.SheafOfModules.DerivedMonoidal.derivedTensorSingleIso` carries it into `D(O)`, its
-flatness input being `isFlat_toOMod_of_isInvertibleModule`.
-
-A step of the proof of an implication of Stacks 0FPY, not a clause of it, so it carries no
-`@[stacks]` attribute. -/
+Take `H'` with `H ⊗_{O_n} H' ≅ O_n`. The tensor product over `O` is the same, and it is the derived
+one, since `H` is flat over `O` by `isFlat_toOMod_of_isInvertibleModule`. -/
 theorem exists_derivedTensor_iso_of_isInvertibleModule (D : ProductDecomposition X) (n : ℤ)
     (H : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (D.factor n)))
     (hH : DCAG.SheafOfModules.Tensor.IsInvertibleModule (D.factor n) H) :
@@ -164,19 +151,15 @@ def sigmaTensorSigmaIso [HasCoproducts.{u} (DerivedCategory (Mod X.O))]
     sigmaIsoOfIsZeroOffDiagonal
       (fun n m => MonoidalCategory.tensorObj (S n) (T m)) hoff
 
-/-- **The assembly of the implication `(2) ⟹ (1)` of Stacks 0FPY.**  Let `O = ∏_n O_n` be a
-locally finite direct product decomposition of the structure sheaf of a ringed site, let `L n` and
-`L' n` be `O_n`-modules for each `n`, and suppose that for each `n` the `n`-th diagonal term is
-identified with the factor,
+/-- **A sum of shifted modules with invertible factors is invertible** (a step of
+[Stacks, Tag 0FPY], (2) implies (1)). Let `O = ∏_n O_n` be a locally finite direct product
+decomposition of the structure sheaf of a ringed site, let `L n` and `L' n` be `O_n`-modules for
+each `n`, and suppose that for each `n` the `n`-th diagonal term is identified with the factor,
 
 `(L n)[0] ⊗^𝐋_O (L' n)[0] ≅ O_n[0]`,
 
 all three modules being read as `O`-modules along the projection `O ⟶ O_n`.  Then `⨁_n (L n)[-n]`
-is an invertible object of `D(O)`, with inverse `⨁_m (L' m)[m]`.
-
-This is the source's proof; the module docstring lists the step each isomorphism below comes
-from.  A step of the proof of an implication of Stacks 0FPY, not a clause of it, so it carries no
-`@[stacks]` attribute. -/
+is an invertible object of `D(O)`, with inverse `⨁_m (L' m)[m]`. -/
 theorem isInvertibleObject_sigma_of_diagonalIso (D : ProductDecomposition X)
     (L L' : (n : ℤ) → SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (D.factor n)))
     (hdiag : ∀ n : ℤ,
@@ -223,16 +206,11 @@ theorem isInvertibleObject_sigma_of_diagonalIso (D : ProductDecomposition X)
 
 /-! ### The implication -/
 
-/-- **The implication `(2) ⟹ (1)` of Stacks 0FPY.**  Let `(C, O)` be a ringed site and `M` an
-object of `D(O)`.  If there is a locally finite direct product decomposition
-`O = ∏_{n ∈ ℤ} O_n` of the structure sheaf and for each `n` an invertible `O_n`-module `ℋ^n` with
-`M = ⨁_n ℋ^n[-n]` in `D(O)`, then `M` is an invertible object of `D(O)` for the derived tensor
-product of Stacks 0FPT.
-
-The proof is `isInvertibleObject_sigma_of_diagonalIso`, its diagonal input being
-`ProductDecomposition.exists_derivedTensor_iso_of_isInvertibleModule`, transported along the
-identification of the representing complex of clause (2) with the coproduct
-`∐_n ℋ^n[-n]`. -/
+/-- **A sum of shifted invertible modules is invertible** ([Stacks, Tag 0FPY], (2) implies (1)). Let
+`(C, O)` be a ringed site and `M` an object of `D(O)`. If there is a locally finite direct product
+decomposition `O = ∏_{n ∈ ℤ} O_n` of the structure sheaf and for each `n` an invertible `O_n`-module
+`ℋ^n` with `M = ⨁_n ℋ^n[-n]` in `D(O)`, then `M` is an invertible object of `D(O)` for the derived
+tensor product. -/
 theorem isInvertibleObject_of_hasInvertibleModuleDecomposition (M : DerivedCategory (Mod X.O))
     (hM : HasInvertibleModuleDecomposition X M) : IsInvertibleObject X M := by
   let := derivedMonoidal X.O

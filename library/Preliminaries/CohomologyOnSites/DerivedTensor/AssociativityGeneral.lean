@@ -16,11 +16,12 @@ public import Preliminaries.CohomologyOnSites.Monoidal.KFlatComplexes
 /-!
 # Associativity of the derived tensor product, for a site with objects in their own universe
 
-Let `(C, O)` be a ringed site whose objects live in a universe `w` and whose morphisms and
-sections live in the universe `u` of the sheaf of rings, and let `T` be a derived tensor product
-on `D(Mod(O))`. The monoidal structure of Stacks 0FPT re-seated onto `T` gives an associator
-`(K ⊗^L L) ⊗^L M ≅ K ⊗^L (L ⊗^L M)` and a left unitor, natural in each variable, and on K-flat
-complexes the K-flat comparisons carry the associator to that of the total tensor product.
+Let `(C, O)` be a ringed site whose objects live in a universe `w` and whose morphisms and sections
+live in the universe `u` of the sheaf of rings, and let `T` be a derived tensor product on
+`D(Mod(O))`. The monoidal structure `DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal`,
+transported to `T`, gives an associator `(K ⊗^L L) ⊗^L M ≅ K ⊗^L (L ⊗^L M)` and a left unitor,
+natural in each variable, and on K-flat complexes the K-flat comparisons carry the associator to
+that of the total tensor product.
 
 ## Main definitions
 
@@ -39,12 +40,11 @@ complexes the K-flat comparisons carry the associator to that of the total tenso
 
 ## Implementation notes
 
-`Preliminaries.CohomologyOnSites.DerivedTensor.Associativity` states the associator
-for a `RingedSite.{u, u, u}`, through the small-site form of Stacks 0FPT. Here the site is a
-`RingedSite.{w, u, u}`; the monoidal structure is that of
+`Preliminaries.CohomologyOnSites.DerivedTensor.Associativity` states the associator for a
+`RingedSite.{u, u, u}`. Here the site is a `RingedSite.{w, u, u}`; the monoidal structure is that of
 `DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal`, re-seated onto `T` by
-`CategoryTheory.MonoidalCategory.reseat`, so that its associator is computed on K-flat pairs.
-This applies to the small étale ringed site of an algebraic space.
+`CategoryTheory.MonoidalCategory.reseat`, so that its associator is computed on K-flat pairs. This
+applies to the small étale ringed site of an algebraic space.
 
 ## References
 
@@ -80,8 +80,8 @@ attribute [local instance] CochainComplex.KFlatMonoidal.homotopyMonoidal
 attribute [local instance] DerivedMonoidal.kFlatComplexQMonoidal
   DerivedMonoidal.kFlatComplexQLaxBraided
 
-/-- The tensor product of the monoidal derived category of Tag 0FPT descends the total tensor
-product of K-flat complexes, the lifting isomorphism being the K-flat comparison
+/-- The tensor product of the monoidal structure `DerivedMonoidal.derivedMonoidal` descends the
+total tensor product of K-flat complexes, the lifting isomorphism being the K-flat comparison
 `DCAG.SheafOfModules.DerivedMonoidal.kFlatComparison`. -/
 @[instance_reducible]
 def monoidalTensorLifting :
@@ -103,9 +103,9 @@ attribute [local instance] monoidalTensorLifting
 
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
-/-- **The tensor product of the monoidal derived category of Tag 0FPT is the bifunctor of a
-derived tensor product**, as an isomorphism of bifunctors: both descend the total tensor
-product of K-flat complexes along the same localization. -/
+/-- **The tensor product of the monoidal structure `DerivedMonoidal.derivedMonoidal` is the
+bifunctor of a derived tensor product**, as an isomorphism of bifunctors: both descend the total
+tensor product of K-flat complexes along the same localization. -/
 def monoidalTensorIso :
     @curriedTensor (DerivedModules.{w, u, u, d} Y) _ (DerivedMonoidal.derivedMonoidal Y.O) ≅
       T.tensor :=
@@ -118,8 +118,8 @@ def monoidalTensorIso :
     T.tensor (Iso.refl _)
 
 /-- **The comparison of the two bifunctors on a pair of K-flat complexes** is the K-flat
-comparison of Tag 0FPT followed by the inverse of the K-flat comparison of the derived tensor
-product. -/
+comparison `DerivedMonoidal.kFlatComparison` followed by the inverse of the K-flat comparison of the
+derived tensor product `T`. -/
 theorem monoidalTensorIso_hom_app_app (K L : CochainComplex (Modules.{w, u, u} Y) ℤ)
     (hK : IsKFlat Y.O K) (hL : IsKFlat Y.O L) :
     (T.monoidalTensorIso.hom.app (DerivedCategory.Q.obj K)).app (DerivedCategory.Q.obj L) =
@@ -136,8 +136,9 @@ theorem monoidalTensorIso_hom_app_app (K L : CochainComplex (Modules.{w, u, u} Y
   exact congrArg (_ ≫ ·) (Category.id_comp _)
 
 /-- **`D(Mod(O))` is monoidal with a prescribed derived tensor product as its tensor product**,
-on the nose, and the structure sheaf in degree zero as its unit. The coherence is that of
-Tag 0FPT, transported by `CategoryTheory.MonoidalCategory.reseat`. -/
+on the nose, and the structure sheaf in degree zero as its unit. It is the monoidal structure
+`DerivedMonoidal.derivedMonoidal` ([Stacks, Tag 0FPT]), transported by
+`CategoryTheory.MonoidalCategory.reseat`. -/
 @[instance_reducible]
 def monoidal : MonoidalCategory (DerivedModules.{w, u, u, d} Y) :=
   @reseat (DerivedModules.{w, u, u, d} Y) _ (DerivedMonoidal.derivedMonoidal Y.O) _ _
@@ -159,9 +160,8 @@ def leftUnitor :
   letI := T.monoidal
   NatIso.ofComponents (fun K ↦ λ_ K) (fun f ↦ leftUnitor_naturality f)
 
-/-- **The associator of a derived tensor product is the associator of Tag 0FPT conjugated by the
-comparison of the two bifunctors**, `CategoryTheory.MonoidalCategory.reseat_associator` at the
-re-seating defining `DCAG.SheafOfModules.DerivedTensorProduct.monoidal`. -/
+/-- **The associator of a derived tensor product `T` is the associator of the monoidal structure
+`DerivedMonoidal.derivedMonoidal` conjugated by the comparison of the two bifunctors.** -/
 theorem associatorGeneral_hom (K L M : DerivedModules.{w, u, u, d} Y) :
     (T.associatorGeneral K L M).hom =
       ((reseatIso T.monoidalTensorIso ((T.tensor.obj K).obj L) M).inv ≫
@@ -178,8 +178,8 @@ private lemma iso_eq_symm_trans_of_eq {D : Type*} [Category D] {P R Z : D} {r : 
   ext
   simp
 
-/-- **The K-flat comparison of a derived tensor product is the K-flat comparison of Tag 0FPT**,
-read through the comparison `monoidalTensorIso` of the two bifunctors. -/
+/-- **The K-flat comparison of a derived tensor product is `DerivedMonoidal.kFlatComparison`**, read
+through the comparison `monoidalTensorIso` of the two bifunctors. -/
 theorem comparison_eq (A B : CochainComplex (Modules.{w, u, u} Y) ℤ) (hA : IsKFlat Y.O A)
     (hB : IsKFlat Y.O B) :
     T.comparison A B hA hB =
@@ -187,8 +187,9 @@ theorem comparison_eq (A B : CochainComplex (Modules.{w, u, u} Y) ℤ) (hA : IsK
         (DerivedCategory.Q.obj B)).symm ≪≫ DerivedMonoidal.kFlatComparison Y.O hA hB :=
   iso_eq_symm_trans_of_eq (Iso.ext (T.monoidalTensorIso_hom_app_app A B hA hB))
 
-/-- The associativity of the K-flat comparisons of Tag 0FPT, read through the comparison
-`monoidalTensorIso` of the two bifunctors. -/
+/-- The isomorphisms `DerivedMonoidal.kFlatComparison`, read through the comparison
+`monoidalTensorIso` of the two bifunctors, carry the associator of `T` to that of the total tensor
+product. -/
 private theorem reseat_kFlatComparison_associator {K L M : CochainComplex (Modules.{w, u, u} Y) ℤ}
     (hK : DerivedMonoidal.KFlat Y.O K) (hL : DerivedMonoidal.KFlat Y.O L)
     (hM : DerivedMonoidal.KFlat Y.O M) :

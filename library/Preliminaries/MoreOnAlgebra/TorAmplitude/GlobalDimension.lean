@@ -45,12 +45,13 @@ public import Preliminaries.CommutativeAlgebra.GlobalDimension.Defs
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.FaithfullyFlat
 
 /-!
-# Tor dimension over a ring of bounded global dimension
+# Modules and derived tensor products over a ring of finite global dimension
 
-Let `R` be a commutative ring of global dimension at most `d`. Then every `R`-module has Tor
-dimension at most `d`, a complex whose cohomology is concentrated in `[a, b]` has Tor amplitude
-in `[a - d, b]`, and a complex has finite Tor dimension exactly when it lies in the bounded
-derived category.
+Over a commutative ring of global dimension at most `d`, every module has projective dimension at
+most `d`. Tensoring with a fixed complex preserves homotopy equivalences, and derived tensoring with
+the module `R` recovers the cohomology of a complex.
+
+These are used for the Tor dimension of modules and complexes over such a ring ([Stacks, Tag 066P]).
 
 ## References
 

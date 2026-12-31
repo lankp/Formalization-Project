@@ -18,12 +18,11 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteInt
 # The diagonal bimodule is a unit for the tensor product over the right action
 
 Let `k` be a commutative ring and `R` a commutative `k`-algebra.  The natural isomorphism
-`R ⊗ᴸ_R M ≅ M` of [Lan26l, Notation 4.1], where `R` is the diagonal bimodule and `- ⊗ᴸ_R -` is
-`DCAG.CompleteIntersection.bimoduleTensor`, is `bimoduleTensorDiagonalIso`, defined with the
-canonical morphism of complexes `tensorDiagonalComparison` in
+`R ⊗ᴸ_R M ≅ M`, where `R` is the diagonal bimodule and `- ⊗ᴸ_R -` is
+`DCAG.CompleteIntersection.bimoduleTensor` ([Lan26l, Notation 4.1]), is `bimoduleTensorDiagonalIso`,
+defined with the canonical morphism of complexes `tensorDiagonalComparison` in
 `TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalAction.Defs`.
-This file computes it on complexes and
-proves that it commutes with the shifts.
+This file computes it on complexes and proves that it commutes with the shifts.
 
 ## Main results
 

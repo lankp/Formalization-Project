@@ -116,14 +116,13 @@ $x\in |X|$ for which the étale local ring $\mathcal{O}_{X,\overline{x}}$ is reg
 under generalization.
 
 The statement assumes `X` decent in place of Noetherian; a Noetherian algebraic space is decent
-(`isDecentSpace_of_isNoetherianSpace`), so it implies the printed one.  Regularity at a point is
-`AlgebraicGeometry.Space.IsRegularAt` (Stacks 0AH9): the local rings of the étale charts above
-the point are regular, which is equivalent to the regularity of the étale local ring by Stacks
-04KF and 06LN; that equivalence is part of the definition.  The specialization lifts to an
-étale chart by Stacks 03K2
-(`AlgebraicGeometry.Space.exists_specializes_pointsMap_eq_of_isEtale`), where the local ring at
-the generalization is a localization of the regular local ring at the specialization (Stacks
-0AFS). -/
+(`isDecentSpace_of_isNoetherianSpace`), so it implies the printed one. Regularity at a point is
+`AlgebraicGeometry.Space.IsRegularAt`: the local rings of the étale charts above the point are
+regular. The étale local ring is the strict henselization of such a local ring, and a Noetherian
+local ring is regular if and only if its strict henselization is. The specialization lifts to an
+étale chart (`AlgebraicGeometry.Space.exists_specializes_pointsMap_eq_of_isEtale`), where the local
+ring at the generalization is a localization of the regular local ring at the specialization, hence
+regular. -/
 @[paper GL26b "rmk:regular_locus_generalization"]
 theorem isRegularAt_of_specializes {X : AlgebraicSpaces B S hS} (hX : IsDecentSpace B S hS X.1)
     {x x' : Pts X} (h : x ⤳ x') (hx' : IsRegularAt B S hS X.1 x') : IsRegularAt B S hS X.1 x := by

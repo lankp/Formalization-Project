@@ -111,20 +111,19 @@ def HasQuasiCompactFieldRepresentative (x : points B S hS X) : Prop :=
 def IsDecentWithFinitelyManyComponents : Prop :=
   IsDecentSpace B S hS X ∧ (irreducibleComponents (points B S hS X)).Finite
 
-/-- Every quasi-compact scheme étale over `X` has finitely many irreducible components, the first
-clause of [Stacks, Tag 0BB9 (2)]. -/
+/-- Every quasi-compact scheme étale over `X` has finitely many irreducible components ([Stacks, Tag
+0BB9 (2)], first clause). -/
 def HasFiniteEtaleIrreducibleComponents : Prop :=
   ∀ (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X),
     CompactSpace ((BigFppfOver.toScheme B S hS).obj U) → IsEtale B S hS a →
       (irreducibleComponents ((BigFppfOver.toScheme B S hS).obj U)).Finite
 
-/-- `X` has finitely many points of codimension zero, the second clause of [Stacks, Tag 0BB9 (2)].
--/
+/-- `X` has finitely many points of codimension zero ([Stacks, Tag 0BB9 (2)], second clause). -/
 def HasFiniteCodimensionZeroPoints : Prop :=
   {x : points B S hS X | localRingDimension B S hS x = 0}.Finite
 
 /-- Every point of codimension zero of `X` is represented by a monomorphism from the spectrum of a
-field, the third clause of [Stacks, Tag 0BB9 (2)]. -/
+field ([Stacks, Tag 0BB9 (2)], third clause). -/
 def HasMonomorphicCodimensionZeroPoints : Prop :=
   ∀ x : points B S hS X, localRingDimension B S hS x = 0 →
     HasMonomorphicFieldRepresentative B S hS X x
@@ -225,8 +224,8 @@ private theorem t0Space_points_of_isRepresentable (hX : X.IsRepresentable) :
   ((schemePointsHomeomorph B S hS X.reprX).symm.trans
     (pointsHomeomorphOfIso B S hS X.reprW)).t0Space
 
-/-- In [Stacks, Tag 0BB9], condition (3) implies that every quasi-compact scheme étale over `X` has
-finitely many irreducible components. -/
+/-- If `X` has a dense open subscheme as in `HasQuasiCompactGenericDenseOpenScheme`, then every
+quasi-compact scheme étale over `X` has finitely many irreducible components. -/
 theorem HasQuasiCompactGenericDenseOpenScheme.hasFiniteEtaleIrreducibleComponents
     (hX : IsAlgebraicSpace B S hS X) (h : HasQuasiCompactGenericDenseOpenScheme B S hS X) :
     HasFiniteEtaleIrreducibleComponents B S hS X := by
@@ -285,8 +284,8 @@ private theorem exists_pointsMap_ι_eq_of_localRingDimension_eq_zero
     ((localRingDimension_eq_zero_iff_all_etale_genericPoints B S hS hX _).1 hdim W b _ hb
       (chartPoint_pointsToScheme B S hS W b p))
 
-/-- In [Stacks, Tag 0BB9], condition (3) implies that `X` has finitely many points of codimension
-zero. -/
+/-- If `X` has a dense open subscheme as in `HasQuasiCompactGenericDenseOpenScheme`, then `X` has
+finitely many points of codimension zero. -/
 theorem HasQuasiCompactGenericDenseOpenScheme.hasFiniteCodimensionZeroPoints
     (hX : IsAlgebraicSpace B S hS X) (h : HasQuasiCompactGenericDenseOpenScheme B S hS X) :
     HasFiniteCodimensionZeroPoints B S hS X := by
@@ -300,8 +299,8 @@ theorem HasQuasiCompactGenericDenseOpenScheme.hasFiniteCodimensionZeroPoints
   exact ⟨x', mem_genericPoints_of_localRingDimension_eq_zero_of_isOpenSubspace B S hS hX hG hrep
     x' hx, rfl⟩
 
-/-- In [Stacks, Tag 0BB9], condition (3) implies that every point of codimension zero is represented
-by a monomorphism from the spectrum of a field. -/
+/-- If `X` has a dense open subscheme as in `HasQuasiCompactGenericDenseOpenScheme`, then every
+point of codimension zero is represented by a monomorphism from the spectrum of a field. -/
 theorem HasQuasiCompactGenericDenseOpenScheme.hasMonomorphicCodimensionZeroPoints
     (hX : IsAlgebraicSpace B S hS X) (h : HasQuasiCompactGenericDenseOpenScheme B S hS X) :
     HasMonomorphicCodimensionZeroPoints B S hS X := by
@@ -312,7 +311,10 @@ theorem HasQuasiCompactGenericDenseOpenScheme.hasMonomorphicCodimensionZeroPoint
     exists_pointsMap_ι_eq_of_localRingDimension_eq_zero B S hS hX hG hdense hetale x hdim
   exact hasMonomorphicFieldRepresentative_pointsMap_ι_of_isRepresentable B S hS hrep x'
 
-/-- In [Stacks, Tag 0BB9], condition (3) implies condition (2). -/
+/-- If `X` has a dense open subscheme as in `HasQuasiCompactGenericDenseOpenScheme`, then every
+quasi-compact scheme étale over `X` has finitely many irreducible components, and `X` has finitely
+many points of codimension zero, each represented by a monomorphism from the spectrum of a field
+([Stacks, Tag 0BB9], (3) implies (2)). -/
 theorem HasQuasiCompactGenericDenseOpenScheme.hasFiniteEtaleComponentsAndCodimensionZeroPoints
     (hX : IsAlgebraicSpace B S hS X) (h : HasQuasiCompactGenericDenseOpenScheme B S hS X) :
     HasFiniteEtaleComponentsAndCodimensionZeroPoints B S hS X :=
@@ -322,7 +324,9 @@ theorem HasQuasiCompactGenericDenseOpenScheme.hasFiniteEtaleComponentsAndCodimen
 
 /-! ### Condition (1) implies condition (3) -/
 
-/-- In [Stacks, Tag 0BB9], condition (1) implies condition (3). -/
+/-- A decent algebraic space whose space of points has finitely many irreducible components has a
+dense open subscheme with finitely many irreducible components, whose generic points are represented
+by quasi-compact morphisms from spectra of fields ([Stacks, Tag 0BB9], (1) implies (3)). -/
 theorem IsDecentWithFinitelyManyComponents.hasQuasiCompactGenericDenseOpenScheme
     (hX : IsAlgebraicSpace B S hS X) (h : IsDecentWithFinitelyManyComponents B S hS X) :
     HasQuasiCompactGenericDenseOpenScheme B S hS X := by
@@ -343,7 +347,9 @@ theorem isDecentSpace_of_isReasonableSpace
   (isDecentSpace_iff_hasFiniteChartAndRelationFibersAtEveryPoint B S hS X hX).2
     (hasFiniteChartAndRelationFibersAtEveryPoint_of_isReasonableSpace B S hS X hr)
 
-/-- An algebraic space with condition (2) of [Stacks, Tag 0BB9] is reasonable. -/
+/-- An algebraic space is reasonable if every quasi-compact scheme étale over it has finitely many
+irreducible components, and it has finitely many points of codimension zero, each represented by a
+monomorphism from the spectrum of a field ([Stacks, Tag 0BB9]). -/
 @[stacks 0BB9 "reasonable"]
 theorem HasFiniteEtaleComponentsAndCodimensionZeroPoints.isReasonableSpace
     (hX : IsAlgebraicSpace B S hS X)
@@ -352,7 +358,10 @@ theorem HasFiniteEtaleComponentsAndCodimensionZeroPoints.isReasonableSpace
   isReasonableSpace_of_finite_irreducibleComponents_of_mono B S hS X hX
     (fun U hU f hf ↦ h.1 U f hU (isEtale_of_presheaf_etale B S hS hf)) h.2.2
 
-/-- In [Stacks, Tag 0BB9], condition (2) implies condition (1). -/
+/-- If every quasi-compact scheme étale over `X` has finitely many irreducible components, and `X`
+has finitely many points of codimension zero, each represented by a monomorphism from the spectrum
+of a field, then `X` is decent and its space of points has finitely many irreducible components
+([Stacks, Tag 0BB9], (2) implies (1)). -/
 theorem HasFiniteEtaleComponentsAndCodimensionZeroPoints.isDecentWithFinitelyManyComponents
     (hX : IsAlgebraicSpace B S hS X)
     (h : HasFiniteEtaleComponentsAndCodimensionZeroPoints B S hS X) :

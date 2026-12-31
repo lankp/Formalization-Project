@@ -14,9 +14,10 @@ public import SchemeTheory.LimitsOfSchemes.FibreProductRange
 /-!
 # A stage of the overlap as an open of the spectrum of a fibre product
 
-In the proof of [Stacks, Tag 07RN] an affine open `Y` is glued to a scheme along an overlap `V`. A
-quasi-affine stage of the overlap covered by lifts of standard opens of `Y` maps by an open
-immersion to the spectrum of the fibre product of the sections.
+When a scheme is written as a limit of schemes of finite type over the integers
+([Stacks, Tag 07RN]), an affine open `Y` is glued to a scheme along an overlap `V`. A quasi-affine
+stage of the overlap covered by lifts of standard opens of `Y` maps by an open immersion to the
+spectrum of the fibre product of the sections.
 
 ## Main results
 

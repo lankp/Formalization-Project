@@ -129,8 +129,9 @@ def chartSectionsHomotopyFactors :=
         (isEtale_representedChartToSpace X U)).mapDerivedCategoryFactorsh
       (representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.1).obj U))
 
-/-- The degreewise identification of `chartSectionsEvaluationIso`, followed by the unit of the
-derived sections over `h_U` and the factorization of `(u^*)_D` through the homotopy category. -/
+/-- The degreewise identification of the sections over `U` with those of the restriction to `h_U`
+over `h_U`, followed by the unit of the derived sections over `h_U` and the factorization of
+`(u^*)_D` through the homotopy category. -/
 def chartSectionsHomotopyComparison :
     DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.homotopySections
         (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U ⟶

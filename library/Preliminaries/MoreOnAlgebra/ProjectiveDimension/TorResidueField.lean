@@ -60,9 +60,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace Module
 
-/-- A finite perfect module over a Noetherian ring has finite projective dimension
-(AxiomMath's file `RingTheory/DividedPowers/CompleteIntersection/RegularSequenceTFAE.lean`, in the
-proof of Stacks, Tag 09PX). -/
+/-- A finite perfect module over a Noetherian ring has finite projective dimension. -/
 theorem projectiveDimension_ne_top_of_isPerfectModule {R : Type u} [CommRing R]
     [IsNoetherianRing R] (M : Type u) [AddCommGroup M] [Module R M] [Module.Finite R M]
     (hM : DCAG.Perfect.IsPerfectModule (R := R) M) : projectiveDimension R M ≠ ⊤ := by

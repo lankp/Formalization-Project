@@ -20,8 +20,8 @@ public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraUnitEssentiallySma
 # The map from the inverse image to the étale restriction
 
 Let $f : X → Y$ be an étale morphism of algebraic spaces and $M$ an $𝒪_Y$-module. The composite
-$f^{-1}M → f^*M ≅ M|_X$ of $x ↦ 1 ⊗ x$ with the isomorphism of Tag 03LW is the isomorphism of Tag
-03LQ on sheaves of sets.
+$f^{-1}M → f^*M ≅ M|_X$ of $x ↦ 1 ⊗ x$ with the isomorphism of the pullback with étale restriction
+is the isomorphism $f^{-1}M ≅ M|_X$ of sheaves of sets.
 
 ## Main results
 
@@ -96,8 +96,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 include hf
 
-/-- The isomorphism $f^{-1}M ≅ M|_X$ of modules over $f^{-1}𝒪_Y$ is the isomorphism of Tag 03LQ on
-sheaves of sets. -/
+/-- The isomorphism $f^{-1}M ≅ M|_X$ of modules over $f^{-1}𝒪_Y$ is, on sheaves of sets, the
+isomorphism of the inverse image with étale restriction. -/
 theorem moduleSheafFunctor_map_etaleModuleInverseImageIsoRestrictionTransport_hom_app
     (M : Modules.{u, u} B S hS Y.1 Y.2) :
     (Sheaf.moduleSheafFunctor (inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
@@ -139,8 +139,8 @@ theorem moduleSheafFunctor_map_extendScalarsFSharpAdjunction_unit_comp
   CategoryTheory.Sheaf.hom_ext_sections (fun U s ↦
     modulePullbackIsoEtaleModulePullback_unit_app B S hS f hf M U s)
 
-/-- The composite of $x ↦ 1 ⊗ x$ from $f^{-1}M$ to $f^*M$ with $f^*M ≅ M|_X$ is the isomorphism of
-Tag 03LQ on sheaves of sets. -/
+/-- The composite of $x ↦ 1 ⊗ x$ from $f^{-1}M$ to $f^*M$ with $f^*M ≅ M|_X$ is the isomorphism
+$f^{-1}M ≅ M|_X$ of sheaves of sets. -/
 theorem pullbackScalarUnit_comp_modulePullbackIsoEtaleModulePullback
     (M : Modules.{u, u} B S hS Y.1 Y.2) :
     pullbackScalarUnit (smallEtaleRingedToposHom B S hS f) M ≫

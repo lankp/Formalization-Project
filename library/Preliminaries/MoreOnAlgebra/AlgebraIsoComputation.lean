@@ -19,12 +19,11 @@ For Tor-independent `R → A` and `R → R'` the isomorphism `A ⊗ᴸ_R R' ≅ 
 ## Main results
 
 * `Dualizing.isIso_comparison_app_single_algebra` — the counit of derived extension of scalars
-  along `A → A ⊗_R R'` is invertible at the degree-zero complex on `ULift A`.  This is the
-  K-flatness side condition of `Dualizing.derivedBaseChangeAlgebraIso`, which that definition
-  proves internally and therefore did not expose.
-* `Dualizing.derivedBaseChangeAlgebraIso_hom_eq_comparison` — the isomorphism *is* the comparison
-  of Stacks 0661 at the image under `DerivedCategory.Q` of the degree-zero complex on `ULift A`,
-  pre- and post-composed with canonical isomorphisms.
+  along `A → A ⊗_R R'` is invertible at the degree-zero complex on `ULift A`.
+* `Dualizing.derivedBaseChangeAlgebraIso_hom_eq_comparison` — the isomorphism is the comparison
+  `RingTheory.TorIndependence.derivedBaseChangeComparison` of restriction with base change, at the
+  image under `DerivedCategory.Q` of the degree-zero complex on `ULift A`, pre- and post-composed
+  with canonical isomorphisms.
 * `Dualizing.derivedBaseChangeAlgebraIso_hom_eq` — the computation: the derived comparison is
   eliminated in favour of the underived one.
 * `Dualizing.derivedBaseChangeAlgebraIso_hom_eq_single` — the same, with `comparisonR` evaluated
@@ -146,11 +145,10 @@ theorem derivedBaseChangeAlgebraIso_hom_eq_comparison :
             (ULift.{max v uR uA uRp} (TensorProduct R A R'))) :=
   rfl
 
-/-- The derived base change of the algebra, computed. The opaque derived comparison of
-Stacks 0661 is eliminated: what is left is the counit `comparisonR` of derived base change along
-`R → R'`, the *underived* comparison — evaluated on pure tensors by
-`RingTheory.TorIndependence.derivedBaseChangeComparison_fst_app_tmul` — and canonical
-isomorphisms. -/
+/-- The derived base change of the algebra, computed. The isomorphism `A ⊗ᴸ_R R' ≅ A ⊗_R R'` is a
+composite of canonical isomorphisms, of the counit `comparisonR` of derived base change along
+`R → R'`, and of the *underived* comparison, evaluated on pure tensors by
+`RingTheory.TorIndependence.derivedBaseChangeComparison_fst_app_tmul`. -/
 theorem derivedBaseChangeAlgebraIso_hom_eq :
     (derivedBaseChangeAlgebraIso.{uR, uA, uRp, v} hTor baseChangeR comparisonR isLeftDerivedR
         baseChangeA comparisonA isLeftDerivedA).hom =

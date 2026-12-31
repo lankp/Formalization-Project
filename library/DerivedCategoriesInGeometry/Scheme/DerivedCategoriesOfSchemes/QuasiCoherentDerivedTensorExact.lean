@@ -58,15 +58,15 @@ def quasiCoherentDerivedTensorFlipObjCompιIso :
     (Category.comp_id _).trans ((quasiCoherentDerivedTensor_map_app_hom X g M).trans
       (Category.id_comp _).symm))
 
-/-- `K ↦ K ⊗ᴸ M` on `D(𝒪_X)` commutes with the shift: the `commShift₂` field of the derived
-tensor product of [Stacks, Tag 06YU]. -/
+/-- `K ↦ K ⊗ᴸ M` on `D(𝒪_X)` commutes with the shift: part of the structure of the derived tensor
+product ([Stacks, Tag 06YU]). -/
 @[instance_reducible]
 def commShiftDerivedTensorFlipObj (L : DerivedCategory X.Modules) :
     ((derivedTensor X).flip.obj L).CommShift ℤ :=
   (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).commShiftLeft L
 
-/-- `K ↦ K ⊗ᴸ M` on `D(𝒪_X)` is exact: the `exact_left` field of the derived tensor product of
-[Stacks, Tag 06YU]. -/
+/-- `K ↦ K ⊗ᴸ M` on `D(𝒪_X)` is exact: part of the structure of the derived tensor product ([Stacks,
+Tag 06YU]). -/
 theorem isTriangulated_derivedTensorFlipObj (L : DerivedCategory X.Modules) :
     letI := commShiftDerivedTensorFlipObj X L
     ((derivedTensor X).flip.obj L).IsTriangulated :=
@@ -88,8 +88,8 @@ instance isTriangulated_quasiCoherentDerivedTensorFlipObj :
   rw [Functor.isTriangulated_iff_comp_right (quasiCoherentDerivedTensorFlipObjCompιIso X M)]
   infer_instance
 
-/-- `K ↦ K ⊗ᴸ L` on `D(𝒪_X)` commutes with direct sums indexed by the universe of `X`: the
-monoidal structure of [Stacks, Tag 0FPT] is symmetric, and `L ⊗ᴸ -` commutes with direct sums. -/
+/-- `K ↦ K ⊗ᴸ L` on `D(𝒪_X)` commutes with direct sums indexed by the universe of `X`: the monoidal
+structure on `D(𝒪_X)` is symmetric ([Stacks, Tag 0FPT]), and `L ⊗ᴸ -` commutes with direct sums. -/
 theorem preservesColimitsOfShape_derivedTensorFlipObj (L : DerivedCategory X.Modules)
     (J : Type u) : PreservesColimitsOfShape (Discrete J) ((derivedTensor X).flip.obj L) := by
   let := Scheme.Modules.derivedMonoidal X

@@ -292,7 +292,8 @@ theorem qcOfLimPoint_val_fst {Z T : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X)
 
 /-! ### The bijection -/
 
-/-- The bijection of Stacks 01NZ and its inverse compose to the identity on values. -/
+/-- The bijection between the morphisms to the relative Proj of a scheme and the quadruples
+([Stacks, Tag 01NZ]) and its inverse compose to the identity on values. -/
 private theorem homEquiv_homEquiv_symm_val {Y : Scheme.{u}} (A : SheafGradedAlgebra Y)
     {T : Scheme.{u}} (q : Scheme.QcExtension (F.functor (situationAlgebra A)) T) (W : Scheme.{u})
     (hW : CompactSpace W) (w : W ⟶ T) :

@@ -28,19 +28,12 @@ together with the isomorphism identifying its value at `(A, L)` with the ordinar
 complex `Tot(A ⊗_O L)` whenever the *first* factor is K-flat — for an arbitrary second
 factor — naturally in both.
 
-The asymmetry is deliberate and is what the construction turns on. The total tensor product of
-complexes, followed by the localization functor `DerivedCategory.Q`, inverts a
-quasi-isomorphism in the first variable as soon as that quasi-isomorphism is between K-flat
-complexes (Stacks 06YT), and inverts *every* quasi-isomorphism in the second variable as soon
-as the first factor is K-flat (Stacks 06YP). So it descends along the pair of localization
-functors: the K-flat complexes, which localize onto `D(Mod(O))` because every complex has a
-K-flat resolution (Stacks 06YS) and the K-flat complexes form a pre-triangulated subcategory
-of the homotopy category (Stacks 07A3), by Stacks 0GSL; and `DerivedCategory.Q` on all
-complexes. The comparison isomorphism is then the lifting datum of that descent, whence its
-naturality in the K-flat first factor and the arbitrary second factor simultaneously.
-
-Because the first localization is taken at the level of *complexes*, the comparison holds on
-the nose at `DerivedCategory.Q.obj A` and `DerivedCategory.Q.obj L` with no transport.
+The total tensor product of complexes, followed by the localization functor `DerivedCategory.Q`,
+inverts a quasi-isomorphism between K-flat complexes in the first variable, and every
+quasi-isomorphism in the second variable if the first factor is K-flat. The K-flat complexes
+localize onto `D(Mod(O))`, because every complex has a K-flat resolution and the K-flat complexes
+form a pre-triangulated subcategory of the homotopy category. So the total tensor product descends
+to `D(Mod(O))` in both variables, and the comparison isomorphism is the datum of this descent.
 
 ## Main definitions
 
@@ -60,21 +53,11 @@ the nose at `DerivedCategory.Q.obj A` and `DerivedCategory.Q.obj L` with no tran
 * `DCAG.SheafOfModules.kFlatComparison_naturality`: the comparison is natural in the K-flat
   first factor and in the arbitrary second factor.
 
-## Implementation notes on spelling
-
-Morphisms of total tensor complexes are written throughout as values of
-`DCAG.SheafOfModules.Tensor.tensorComplex`, never as `HomologicalComplex.mapBifunctorMap`. The
-  two are
-definitionally equal but comparing them is expensive at the default elaboration limits, since
-it unfolds the total complex and its direct sums; the generic
-`HomologicalComplex.mapBifunctorMap_eq_map₂_comp` is the one place that comparison is made,
-and it is proved before `DCAG.SheafOfModules.Tensor.sheafTensor` is substituted in.
-
 ## Implementation notes
 
-The derived category is the localization of the K-flat objects of the homotopy category; that it is
-the localization of the K-flat complexes follows by
-`CategoryTheory.ObjectProperty.ι_comp_Q_isLocalization`.
+Morphisms of total tensor complexes are written as values of
+`DCAG.SheafOfModules.Tensor.tensorComplex`, not as `HomologicalComplex.mapBifunctorMap`. The two are
+equal by `HomologicalComplex.mapBifunctorMap_eq_map₂_comp`.
 
 ## References
 
@@ -155,8 +138,8 @@ abbrev kFlatTensorToDerived :
     (Functor.whiskeringRight _ _ _).obj DerivedCategory.Q
 
 /-- `kFlatTensorToDerived` inverts quasi-isomorphisms between K-flat complexes in the first
-variable and all quasi-isomorphisms in the second, simultaneously. The first is Stacks 06YT
-and the second is Stacks 06YP. -/
+variable ([Stacks, Tag 06YT]) and all quasi-isomorphisms in the second ([Stacks, Tag 06YP]),
+simultaneously. -/
 theorem kFlatTensorToDerived_inverts :
     MorphismProperty.IsInvertedBy₂ (kFlatComplexQuasiIso X)
       (HomologicalComplex.quasiIso

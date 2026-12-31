@@ -88,8 +88,9 @@ def upperTimesDiagonalIso
 
 /-- **Example-Claim C.4** (`cmp:ex:unit`), the kernel `Kʳ`. Let `f : Y ⟶ Z` be a proper morphism to
 a Noetherian algebraic space. The right-adjoint kernel `𝐑𝓗om(K, p₂^!𝒪_Y)` of
-`K = RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦n⟧` is isomorphic to `RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦-n⟧`: by Lemma 5.9 of [GL26] for the
-diagonal, `𝐑𝓗om(RΔ_*(𝒪_Y ⊕ 𝒪_Y⟦n⟧), p₂^!𝒪_Y) ≅ RΔ_*𝐑𝓗om(𝒪_Y ⊕ 𝒪_Y⟦n⟧, Δ^!p₂^!𝒪_Y)`, and
+`K = RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦n⟧` is isomorphic to `RΔ_*𝒪_Y ⊕ RΔ_*𝒪_Y⟦-n⟧`: by the duality between `RΔ_*`
+and `Δ^!` ([GL26, Lemma 5.9]),
+`𝐑𝓗om(RΔ_*(𝒪_Y ⊕ 𝒪_Y⟦n⟧), p₂^!𝒪_Y) ≅ RΔ_*𝐑𝓗om(𝒪_Y ⊕ 𝒪_Y⟦n⟧, Δ^!p₂^!𝒪_Y)`, and
 `Δ^!p₂^!𝒪_Y ≅ 𝒪_Y`.
 
 Source statement: "The kernel $K^r$ is isomorphic to the right-adjoint kernel of

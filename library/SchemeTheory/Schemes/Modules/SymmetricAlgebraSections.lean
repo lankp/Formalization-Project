@@ -14,10 +14,10 @@ public import SchemeTheory.ConstructionsOfSchemes.Constructions.SymmetricAlgebra
 
 For a quasi-coherent module $E$ on a scheme and an affine open subset $V$, the sections over $V$ of
 the pieces of the graded algebra $\operatorname{Sym}(E)$ are the pieces of
-$\operatorname{Sym}(\Gamma(V, E))$ (AxiomMath's
-`AlgebraicGeometry.Scheme.Modules.symmetricAlgebraPieceEquiv`).  The inclusions into
-$\operatorname{Sym}(\Gamma(V, E))$ are linear, multiplicative and compatible with restriction; the
-same is recorded for $\operatorname{Sym}(E)$ with $E$ in degree two.
+$\operatorname{Sym}(\Gamma(V, E))$: the sheafification map is an isomorphism over $V$, by
+`AlgebraicGeometry.Scheme.Modules.bijective_symmetricAlgebra_sheafifyUnit_of_isAffineOpen`. The
+inclusions into $\operatorname{Sym}(\Gamma(V, E))$ are linear, multiplicative and compatible with
+restriction; the same is recorded for $\operatorname{Sym}(E)$ with $E$ in degree two.
 
 ## Main definitions
 
@@ -56,8 +56,7 @@ variable {X : Scheme.{u}} (E : SheafOfModules.{u} X.ringCatSheaf) [E.IsQuasicohe
 variable {V : X.Opens} (hV : IsAffineOpen V)
 
 /-- For $V$ affine and $E$ quasi-coherent, $\operatorname{Sym}^i(\Gamma(V, E)) \cong \Gamma(V,
-\operatorname{Sym}^i(E))$: AxiomMath's `AlgebraicGeometry.Scheme.Modules.symmetricAlgebraPieceEquiv`
-([Stacks, Tag 01CG]) as a linear equivalence. -/
+\operatorname{Sym}^i(E))$, a linear equivalence ([Stacks, Tag 01CG]). -/
 def symPowerSectionsEquiv (i : ℤ) :
     (symPowInt.{u, u, u, u} i (modulePresheaf E)).obj (op V) ≃ₗ[sectionRing X V]
       (modulePresheaf ((Scheme.Modules.symmetricAlgebra X E).piece i)).obj (op V) :=

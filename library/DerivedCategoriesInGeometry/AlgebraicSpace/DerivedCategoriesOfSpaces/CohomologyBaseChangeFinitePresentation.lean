@@ -30,10 +30,14 @@ support proper over `Y`. Then `Rf_*(E ⊗^L 𝒢^•)` is perfect (Stacks 0A1P).
 * `AlgebraicGeometry.Space.isPerfect_of_isPerfect_smallEtaleDerivedModulePullback_of_iso`
 * `AlgebraicGeometry.Space.derivedTensorPushforwardEtaleBaseChangeIso`
 * `AlgebraicGeometry.Space.isPerfect_derivedModulePushforward_derivedTensor_of_relocalize`
-* `AlgebraicGeometry.Space.isPerfect_derivedModulePushforward_derivedTensor_single`: Stacks 0A1P
-  for a module in one degree.
-* `AlgebraicGeometry.Space.isPerfect_derivedModulePushforward_derivedTensor`: the perfectness of
-  Stacks 0A1P.
+* `AlgebraicGeometry.Space.isPerfect_derivedModulePushforward_derivedTensor_single`: the case of a
+  module in one degree.
+* `AlgebraicGeometry.Space.isPerfect_derivedModulePushforward_derivedTensor`: `Rf_*(E ⊗^L 𝒢^•)` is
+  perfect.
+
+## References
+
+* [Stacks Project, Tag 0A1P](https://stacks.math.columbia.edu/tag/0A1P)
 -/
 
 @[expose] public noncomputable section

@@ -204,7 +204,10 @@ include hω hg in
 Source statement: "Then the cohomology sheaf $\omega_V := \mathcal{H}^m(g^!\omega^\bullet_W)$ is the
 canonical sheaf of every $V_i$ in the sense of Definition 9.9 (1)."
 
-The integer of Definition 9.9 (1) for a component is the degree of any rational section there. -/
+The canonical sheaf of a component is the cohomology sheaf of the dualizing complex in the one
+degree in which its stalk at the generic point is not zero (Definition 9.9 (1)). The theorem says
+that every rational section of $g^!\omega$ has at every generic point of `V` the degree of `s` at
+the generic point of `W`; so this one degree is the same for all components. -/
 @[paper Lan26m "lem:vanishing-hurwitz" "(3, the canonical sheaf)"]
 theorem degree_properShriek_eq (s' : RationalSection ((properShriek g).obj ω).obj)
     (ζ : genericPoints V) : s'.degree ζ = s.degree η₀ := by

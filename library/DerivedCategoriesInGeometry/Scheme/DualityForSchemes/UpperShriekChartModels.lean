@@ -14,10 +14,10 @@ public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkAdditive
 /-!
 # Upper shriek of a dualizing complex on affine opens
 
-Let `f : X ⟶ Y` be a morphism of locally Noetherian schemes and `K` a dualizing complex on `Y`.
-Let `L` be a complex on `X` that is, on affine opens `U ⊆ f⁻¹(V)`, given by the upper shriek along
-`Γ(Y, V) → Γ(X, U)` of the complex that gives `K` on `V`; by [Stacks, Tag 0BV2] this holds for `f^!
-K`.  Then `L` is a dualizing complex.  This is a step of the proof of [Stacks, Tag 0AA3].
+Let `f : X ⟶ Y` be a morphism of locally Noetherian schemes and `K` a dualizing complex on `Y`. Let
+`L` be a complex on `X` that is, on affine opens `U ⊆ f⁻¹(V)`, given by the upper shriek along
+`Γ(Y, V) → Γ(X, U)` of the complex that gives `K` on `V`; this holds for `f^! K`
+([Stacks, Tag 0BV2]). Then `L` is a dualizing complex ([Stacks, Tag 0AA3], in the proof).
 
 ## Main definitions
 

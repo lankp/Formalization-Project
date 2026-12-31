@@ -63,8 +63,9 @@ public import SchemeTheory.TopologiesOnSchemes.Etale.SiteAxioms
 
 Let `U` be an object of the big fppf site over `S`, with underlying scheme `T`, and let
 `h_U = yoneda.obj U` be the algebraic space it represents. The associated-module functor
-`(-)^a : Mod(𝒪_T) ⥤ Mod(𝒪_{h_U})` of Stacks 03DU (4) is left adjoint to the direct image `ε_*` to
-the Zariski site, and the unit is an isomorphism at quasi-coherent modules.
+`(-)^a : Mod(𝒪_T) ⥤ Mod(𝒪_{h_U})`, which pulls a module back to the étale `T`-schemes, is left
+adjoint to the direct image `ε_*` to the Zariski site, and the unit is an isomorphism at
+quasi-coherent modules.
 
 ## Main results
 

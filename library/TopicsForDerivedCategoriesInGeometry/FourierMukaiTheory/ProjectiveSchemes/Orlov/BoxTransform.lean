@@ -68,9 +68,7 @@ theorem kernelIntegralTransformMap_app_eq {K K' : DerivedCategory X.Modules} (a 
 
 /-- The comparison `L g^* R f_*(K ⊗ E) ⊗ B ⟶ R pr_{2,*}(L pr_1^*K ⊗ (E ⊠ B))`: the composite of flat
 base change, the projection formula along `pr_2`, the compatibility of `L pr_1^*` with the derived
-tensor product and the associator. AxiomMath's `AlgebraicGeometry.boxTransformMap` is the same
-composite of the same four maps, written directly; the equality of the two is not proved here, and
-no statement uses both. This form is natural in `K` too
+tensor product and the associator. It is natural in `E`, in `B` and in `K`
 (`AlgebraicGeometry.boxTransformHom_naturality_transform`). -/
 def boxTransformHom (K E : DerivedCategory X.Modules) (B : DerivedCategory Y.Modules) :
     boxTransformTarget f g K E B ⟶ (kernelIntegralTransform f g K).obj (derivedBox f g E B) :=

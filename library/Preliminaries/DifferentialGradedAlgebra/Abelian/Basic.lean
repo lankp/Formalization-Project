@@ -48,8 +48,7 @@ structure DifferentialGradedAlgebra where
   [isAlg : Algebra R A]
   /-- The `ℤ`-grading `A = ⊕_n A^n` by `R`-submodules. -/
   grading : ℤ → Submodule R A
-  /-- The grading makes `A` a graded algebra: `A = ⊕_n A^n`, `A^n · A^m ⊆ A^{n+m}` and
-  `1 ∈ A^0`. -/
+  /-- The grading makes `A` a graded algebra: `A = ⊕_n A^n`, `A^n · A^m ⊆ A^{n+m}` and `1 ∈ A^0`. -/
   [gradedAlg : GradedAlgebra grading]
   /-- The differential, an `R`-linear endomorphism. -/
   d : A →ₗ[R] A
@@ -57,8 +56,7 @@ structure DifferentialGradedAlgebra where
   d_comp_d : d ∘ₗ d = 0
   /-- The differential has degree `+1`. -/
   d_mem : ∀ (n : ℤ) (a : A), a ∈ grading n → d a ∈ grading (n + 1)
-  /-- Leibniz rule: for `a ∈ A^n` and `b ∈ A^m`,
-  `d (a * b) = d a * b + (-1)^n • (a * d b)`. -/
+  /-- Leibniz rule: for `a ∈ A^n` and `b ∈ A^m`, `d (a * b) = d a * b + (-1)^n • (a * d b)`. -/
   leibniz : ∀ (n m : ℤ) (a b : A), a ∈ grading n → b ∈ grading m →
     d (a * b) = d a * b + (n.negOnePow : ℤ) • (a * d b)
 
@@ -100,8 +98,7 @@ structure DifferentialGradedModule (A : DifferentialGradedAlgebra.{u, v} R) wher
   d_comp_d : d ∘ₗ d = 0
   /-- The differential has degree `+1`. -/
   d_mem : ∀ (n : ℤ) (x : M), x ∈ grading n → d x ∈ grading (n + 1)
-  /-- Leibniz rule: for `x ∈ M^n` and `a ∈ A^m`,
-  `d (x a) = (d x) a + (-1)^n • (x (d a))`. -/
+  /-- Leibniz rule: for `x ∈ M^n` and `a ∈ A^m`, `d (x a) = (d x) a + (-1)^n • (x (d a))`. -/
   leibniz : ∀ (n m : ℤ) (x : M) (a : A.A), x ∈ grading n → a ∈ A.grading m →
     d ((MulOpposite.op a) • x) = (MulOpposite.op a) • (d x)
       + (n.negOnePow : ℤ) • ((MulOpposite.op (A.d a)) • x)

@@ -46,14 +46,10 @@ public import Preliminaries.Topology.Simplicial.SliceSite
 
 Let `(C, O)` be a ringed site whose underlying category is essentially small at the universe of
 the sections of `O`, and let `v : C₀ ⥤ C` be the inclusion of a small model. Restricting
-sheaves of modules along `v` is an equivalence `Mod(O) ≌ Mod(O|_{C₀})` (the Comparison Lemma,
-Stacks 00XU), and it induces an equivalence `Φ : D(O) ≌ D(O|_{C₀})`. This file proves that `Φ`
-and its inverse preserve perfect objects (Stacks 08G5), so that an object of `D(O)` is perfect
-if and only if its restriction to the small model is.
-
-As a consequence the dual `K^∨ = RSheafHom(K, O)` of a perfect object, computed on the small
-model as `AlgebraicGeometry.RingedSite.essentiallySmallDerivedDual`, is perfect: this is
-Stacks 08JJ on an essentially small ringed site.
+sheaves of modules along `v` is an equivalence `Mod(O) ≌ Mod(O|_{C₀})`, since sheaves on a site
+are determined by their restriction to a dense subsite, and it induces an equivalence
+`Φ : D(O) ≌ D(O|_{C₀})`. This file proves that `Φ` and its inverse preserve perfect objects, so that
+an object of `D(O)` is perfect if and only if its restriction to the small model is.
 
 ## Main definitions
 

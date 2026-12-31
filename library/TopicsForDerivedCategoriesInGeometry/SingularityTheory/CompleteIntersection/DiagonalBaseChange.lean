@@ -37,11 +37,9 @@ projective over `k`, with the two-sided bar resolution of `A` tensored with `R â
 
 ## Implementation notes
 
-The derived extension of scalars is AxiomMath's
-`CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars` (Stacks 06Y5); that a
-bounded above complex of projective modules computes it is its field
-`comparison_isIso_of_projective`, used through
-`RingTheory.TorIndependence.derivedExtensionComparisonIso` and
+The derived extension of scalars is
+`CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars`. A bounded above complex of
+projective modules computes it, by `RingTheory.TorIndependence.derivedExtensionComparisonIso` and
 `RingTheory.TorIndependence.projectiveResolutionIsoSingle`.
 
 ## References

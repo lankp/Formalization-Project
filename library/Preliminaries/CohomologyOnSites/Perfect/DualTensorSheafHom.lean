@@ -20,78 +20,43 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # Tensoring with the dual of a perfect object computes derived internal Hom
 
-Let `(C, O)` be a ringed site and let `K` be a **perfect** object of `D(O)`, with dual
-`K^∨ = RSheafHom(K, O)` (`AlgebraicGeometry.RingedSite.derivedDual`). This file proves two of
-the four assertions of **Stacks 08JJ**: for every object `M` of `D(O)` the canonical map of
-Stacks 08JD
+Let `(C, O)` be a ringed site and let `K` be a perfect object of `D(O)`, with dual
+`K^∨ = RSheafHom(K, O)` (`AlgebraicGeometry.RingedSite.derivedDual`). For every object `M` of `D(O)`
+the canonical map
 
 `M ⊗^L_O K^∨ ⟶ RSheafHom_O(K, M)`
 
-is an isomorphism, functorial in `M` and contravariantly functorial in `K`, and it identifies
-degree-zero global hypercohomology with derived-category morphisms,
+is an isomorphism, natural in `M` and in `K`. This map is
+`AlgebraicGeometry.RingedSite.derivedTensorDualToSheafHom`: the composition `RSheafHom(O, M) ⊗^L
+RSheafHom(K, O) ⟶ RSheafHom(K, M)`, after `M` is identified with `RSheafHom(O, M)`. It is invertible
+by `AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect`: the question is
+local on the site, so `K` may be taken strictly perfect, and then the two sides are computed
+degreewise.
 
-`H⁰(C, M ⊗^L_O K^∨) = Hom_{D(O)}(K, M)`.
-
-The canonical map is `AlgebraicGeometry.RingedSite.derivedTensorDualToSheafHom`: derived
-composition of Stacks 0A98 at intermediate object the structure sheaf, after `M` has been
-identified with `RSheafHom(O, M)`. Its invertibility for a perfect `K` is
-`AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect`, proved by the
-local-to-global argument of the source: the question is local on the site, so `K` may be taken
-strictly perfect, and then the two sides are computed degreewise.
+A perfect object is also its own bidual, by
+`AlgebraicGeometry.RingedSite.isIso_derivedBidual_of_isPerfect`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso`: **Stacks 08JJ**, the canonical
-  map `M ⊗^L_O K^∨ ⟶ RSheafHom_O(K, M)` of Stacks 08JD as an isomorphism, for perfect `K`.
-* `AlgebraicGeometry.RingedSite.derivedDualTensorGlobalSectionsEquiv`: **Stacks 08JJ**, the
-  identification `H⁰(C, M ⊗^L_O K^∨) = Hom_{D(O)}(K, M)` as an isomorphism of abelian groups.
+* `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso`: the canonical map as an isomorphism,
+  for perfect `K`.
 
 ## Main results
 
 * `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso_hom`: the isomorphism is the
-  canonical map of Stacks 08JD.
-* `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso_naturality`: **Stacks 08JJ**, the
-  isomorphism is natural in `M`, which is the functoriality the source asserts.
-* `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso_naturality_dual`: it is also
+  canonical map.
+* `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso_naturality`: the isomorphism is natural
+  in `M`.
+* `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso_naturality_dual`: it is
   contravariantly natural in `K`, between perfect objects.
-* `AlgebraicGeometry.RingedSite.derivedDualTensorGlobalSectionsEquiv_apply`: **Stacks 08JJ**, the
-  identification on global sections is the map `derivedTensorDualGlobalSectionsMap` that the
-  canonical map of Stacks 08JD induces.
-* `AlgebraicGeometry.RingedSite.derivedDualTensorGlobalSectionsEquiv_naturality` and
-  `…_naturality_dual`: that identification is natural in `M` and contravariantly natural in `K`,
-  between perfect objects.
 
 ## Implementation notes
 
-The derived tensor product is the canonical one,
-`DCAG.SheafOfModules.canonicalDerivedTensorProduct`, whose bifunctor is
-`DCAG.SheafOfModules.derivedTensorProductFunctor`. The derived internal Hom is the bifunctor
-`RSheafHom(-, -)` itself, `AlgebraicGeometry.RingedSite.derivedSheafHomBifunctor`, through
-`AlgebraicGeometry.RingedSite.derivedInternalHomOfBifunctor`, and not the datum
-`AlgebraicGeometry.RingedSite.canonicalDerivedInternalHom`, which is a `Classical.choice`; the
-canonical map of Stacks 08JD and the dual `derivedDual` are both stated for the bifunctor, so
-the two meet without a transport.
-
-`canonicalRingedSiteDerivedTensorProduct` carries the canonical derived tensor product to the
-packaging indexed by the structure sheaf rather than by the ringed site, in which the unit and
-commutativity constraints of Stacks 0FPT are stated; every field is copied, so its bifunctor is
-`DCAG.SheafOfModules.derivedTensorProductFunctor`.
-
-The universes are the diagonal `RingedSite.{u, u, u}` with the standard derived category, which
-is the pin of `AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect`. It
-is the same diagonal that
-`Preliminaries.CohomologyOnSites.Perfect.Duals`, where the first assertion of
-Stacks 08JJ lives, is stated at.
-
-## What this file does not contain
-
-**The second assertion of Stacks 08JJ, that `(K^∨)^∨ ≅ K`.** That assertion is not proved here,
-but it is in the library: the canonical map `K ⟶ (K^∨)^∨` is
-`AlgebraicGeometry.RingedSite.derivedBidual` in
-`Preliminaries.CohomologyOnSites.InternalHom.DerivedBidual`, and
-`AlgebraicGeometry.RingedSite.isIso_derivedBidual_of_isPerfect` in
-`Preliminaries.CohomologyOnSites.InternalHom.EvaluationPerfect` asserts that it is
-invertible for a perfect `K`.
+The derived tensor product is `DCAG.SheafOfModules.canonicalDerivedTensorProduct`, and the derived
+internal Hom is `AlgebraicGeometry.RingedSite.derivedSheafHomBifunctor`.
+`canonicalRingedSiteDerivedTensorProduct` is the same derived tensor product as a
+`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`, the form in which the unit and commutativity
+constraints are stated.
 
 ## References
 
@@ -128,22 +93,21 @@ variable (X : RingedSite.{u, u, u})
     (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor X.O) (ComplexShape.up ℤ)]
 
-/-- The canonical derived tensor product of Stacks 06YU, in the packaging indexed by the
-structure sheaf rather than by the ringed site: the packaging the unit constraint of
-Stacks 0FPT is stated in. Every field is copied, so its bifunctor is
+/-- The canonical derived tensor product of a ringed site, as a derived tensor product over its
+structure sheaf, the form in which the unit constraint is stated. Its bifunctor is
 `DCAG.SheafOfModules.derivedTensorProductFunctor`. -/
 abbrev canonicalRingedSiteDerivedTensorProduct :
     DCAG.DerivedTensor.RingedSite.DerivedTensorProduct X.O :=
   DCAG.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
     (DCAG.SheafOfModules.canonicalDerivedTensorProduct.{u} X)
 
-/-- **Stacks 08JJ: tensoring with the dual of a perfect object is derived internal Hom.** Let
-`(C, O)` be a ringed site, let `K` be a perfect object of `D(O)` with dual
-`K^∨ = RSheafHom(K, O)`, and let `M` be an arbitrary object of `D(O)`. Then the canonical map
+/-- **Tensoring with the dual of a perfect object is derived internal Hom.** Let `(C, O)` be a
+ringed site, let `K` be a perfect object of `D(O)` with dual `K^∨ = RSheafHom(K, O)`, and let `M` be
+an arbitrary object of `D(O)`. Then the canonical map
 
 `M ⊗^L_O K^∨ ⟶ RSheafHom_O(K, M)`
 
-of Stacks 08JD, `AlgebraicGeometry.RingedSite.derivedTensorDualToSheafHom` at the canonical
+([Stacks, Tag 08JD]), `AlgebraicGeometry.RingedSite.derivedTensorDualToSheafHom` at the canonical
 derived tensor product, is an isomorphism; its invertibility is
 `AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect`. -/
 @[stacks 08JJ "the canonical map M ⊗^L_O K^∨ ⟶ RSheafHom_O(K, M) of DCAG 08JD as an \
@@ -158,7 +122,8 @@ def derivedDualTensorSheafHomIso
   asIso (derivedTensorDualToSheafHom X (DCAG.SheafOfModules.canonicalDerivedTensorProduct X) K M)
 
 omit [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
-/-- The isomorphism of Stacks 08JJ is the canonical map of Stacks 08JD. -/
+/-- The isomorphism `M ⊗^L_O K^∨ ≅ RSheafHom_O(K, M)` is the canonical map
+`derivedTensorDualToSheafHom`. -/
 @[simp]
 theorem derivedDualTensorSheafHomIso_hom
     (K M : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
@@ -168,9 +133,8 @@ theorem derivedDualTensorSheafHomIso_hom
   rfl
 
 omit [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
-/-- **Stacks 08JJ: the isomorphism is functorial in `M`.** This is the functoriality the source
-asserts: the canonical map of Stacks 08JD is natural in `M`
-(`derivedTensorDualToSheafHom_naturality`). -/
+/-- **The isomorphism `M ⊗^L_O K^∨ ≅ RSheafHom_O(K, M)` is natural in `M`**, by
+`derivedTensorDualToSheafHom_naturality`. -/
 @[stacks 08JJ "that isomorphism is functorial in M"]
 theorem derivedDualTensorSheafHomIso_naturality
     (K : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
@@ -185,10 +149,9 @@ theorem derivedDualTensorSheafHomIso_naturality
     K f
 
 omit [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
-/-- **Stacks 08JJ: the isomorphism is contravariantly functorial in the dualized object.** For a
-morphism `g : K' ⟶ K` of perfect objects, the square comparing the two isomorphisms commutes:
-the canonical map of Stacks 08JD is contravariantly natural in the dualized object
-(`derivedTensorDualToSheafHom_naturality_source`). -/
+/-- **The isomorphism `M ⊗^L_O K^∨ ≅ RSheafHom_O(K, M)` is contravariantly natural in `K`.** For a
+morphism `g : K' ⟶ K` of perfect objects, the square comparing the two isomorphisms commutes,
+by `derivedTensorDualToSheafHom_naturality_source`. -/
 theorem derivedDualTensorSheafHomIso_naturality_dual
     {K K' : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
     (hK : X.IsPerfect K) (hK' : X.IsPerfect K')

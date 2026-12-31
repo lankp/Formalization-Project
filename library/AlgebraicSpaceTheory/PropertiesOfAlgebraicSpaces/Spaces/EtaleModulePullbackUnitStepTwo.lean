@@ -51,8 +51,8 @@ variable {X Y : AlgebraicGeometry.RingedTopos.{v, u₁, w}}
   (f : AlgebraicGeometry.RingedToposHom X Y)
 
 /-- Let `f` be a morphism of ringed topoi, let `P` be a functor equal to the direct image $f_*$ of
-modules, and transport the adjunction of Tag 03D7 to `P`. On sheaves of sets, its unit is adjoint to
-the map $x ↦ 1 ⊗ x$ from $f^{-1}M$ to $f^*M$, followed by the equality $f_* = P$. -/
+modules, and transport the adjunction of $f^*$ and $f_*$ to `P`. On sheaves of sets, its unit is
+adjoint to the map $x ↦ 1 ⊗ x$ from $f^{-1}M$ to $f^*M$, followed by the equality $f_* = P$. -/
 theorem moduleSheafFunctor_map_ofNatIsoRight_unit_app
     (P : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⥤
       SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
@@ -93,8 +93,9 @@ universe u
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
-/-- The adjunction of Tag 03LU is that of Tag 03D7 for the morphism of small étale ringed topoi,
-transported along `AlgebraicGeometry.Space.modulePushforwardIso`. -/
+/-- The adjunction of pullback and pushforward of modules on algebraic spaces is that of the
+morphism of small étale ringed topoi, transported along
+`AlgebraicGeometry.Space.modulePushforwardIso`. -/
 theorem modulePullbackAdjunction_eq_ofNatIsoRight :
     modulePullbackAdjunction B S hS f =
       (DCAG.Sheaves.RingedToposModules.pullbackAdjPushforwardModules
@@ -113,7 +114,7 @@ theorem moduleSheafFunctor_map_eqToIso_pushforwardModules_eq_modulePushforward
   (moduleSheafFunctor_map_eqToIso_hom_app
     (pushforwardModules_eq_modulePushforward B S hS f) N).trans rfl
 
-/-- On sheaves of sets, the unit of the adjunction of Tag 03D7, transported along
+/-- On sheaves of sets, the unit of the adjunction of $f^*$ and $f_*$, transported along
 `AlgebraicGeometry.Space.modulePushforwardIso`, is adjoint to $x ↦ 1 ⊗ x$, followed by the equality
 of the two forms of the direct image. -/
 theorem moduleSheafFunctor_map_ofNatIsoRight_modulePushforwardIso_unit_app

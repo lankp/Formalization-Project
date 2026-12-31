@@ -55,7 +55,7 @@ namespace LocalCompleteIntersection.Deviations
 attribute [local instance] Resolution.ring Resolution.algebra Resolution.graded Resolution.strict
   Resolution.dga Resolution.compatible
 
-/-- A regular local ring satisfies the hypothesis of the theorem of [Gul71]. -/
+/-- A regular local ring is a complete intersection. -/
 example (Q : Type u) [CommRing Q] [IsRegularLocalRing Q] : IsCompleteIntersectionRing Q :=
   isCompleteIntersectionRing_of_deviation_eq_zero Q ⟨2, fun n hn ↦ by
     rw [deviation_of_isRegularLocalRing Q (by lia), ite_eq_right (by lia)]⟩

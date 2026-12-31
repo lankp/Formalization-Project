@@ -69,10 +69,10 @@ private theorem isFlatOverAtOnChartDiagram_iff_of_chartPoint (f : X ⟶ Y)
   exact isFlatOverAtOnChartDiagram_iff_isFlatOverAtGeometricPoint B S hS f Fm
     ⟨d.U, q, hq⟩ d.V d.g d.comm
 
-/-- Let `F` be a quasi-coherent module on `X`, let `U ⟶ V` be an étale chart of a morphism
-`f : X ⟶ Y`, and let `u` be a point of `U`.  The restriction of `F` to `U` is flat over `V` at `u`
-if and only if the image of `u` in `X` lies in the flat locus of `F`.  This follows from
-[Stacks, Tag 05VU]. -/
+/-- Let `F` be a quasi-coherent module on `X`, let `U ⟶ V` be an étale chart of a morphism `f : X ⟶
+Y`, and let `u` be a point of `U`. The restriction of `F` to `U` is flat over `V` at `u` if and only
+if the image of `u` in `X` lies in the flat locus of `F`. For flatness over a point does not depend
+on the chart ([Stacks, Tag 05VU]). -/
 theorem isFlatOverAtOnChartDiagram_iff_mem_flatLocus (f : X ⟶ Y)
     (Fm : Modules.{u, u} B S hS X.1 X.2) [Fm.IsQuasicoherentOnSite]
     (d : ChartDiagram B S hS X.1 Y.1 f.hom) (u : etaleChartScheme B S hS d.U) :

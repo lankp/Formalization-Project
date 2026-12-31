@@ -15,13 +15,10 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.Affine
 public import TopicsForDerivedCategoriesInGeometry.Perfectness.Defs
 
 /-!
-# GL26 Proposition 3.12 over algebraic spaces: what is proved
+# Perfect complexes on an algebraic space, characterized by finite flat dimension and by fibres
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §3
-(`sec:perfectness`): **Definition 3.10** (`def:finite_flat_dimension`), finite flat dimension, and
-**Proposition 3.12** (`prop:perfectness`), the pointwise characterization of perfectness.  Let
-`X` be a quasi-compact quasi-separated algebraic space and `E ∈ D^b_qc(X)` pseudo-coherent.
-The following are equivalent:
+Let `X` be a quasi-compact quasi-separated algebraic space and `E ∈ D^b_qc(X)` pseudo-coherent. The
+following are equivalent:
 
 1. `E` is perfect;
 2. `E` has finite flat dimension (`HasFiniteFlatDimension`);
@@ -35,46 +32,39 @@ The following are equivalent:
 9. `R𝓗om(E, Ri_*𝒪_{Spec k}) ∈ D^b_qc(X)` for every representative `i` of every point
    (`HomPointBounded`).
 
-(GL26's item labels are `prop:perfectness1`, …, `prop:perfectness4`, `prop:perfectness4_some`,
-`prop:perfectness4_any_closed`, `prop:perfectness4_some_closed`, `prop:perfectness5`,
-`prop:perfectness6`, in the order above.)
+This is [GL26, Proposition 3.12]; the full equivalence is `perf_tfae`.  This file has the
+implications from (1), the formal ones, and the converse under a bound that is uniform in the point.
 
 ## Main results
 
 * (1) ⇒ (2) ⇒ (3) ⇒ (4) (`hasFiniteFlatDimension_of_perf`,
   `tensorPointBounded_of_hasFiniteFlatDimension`, `fibreBounded_of_tensorPointBounded`) and
-  (1) ⇒ (8) ⇒ (9) (`homBounded_of_perf`, `homPointBounded_of_homBounded`), by Lemmas 3.1, 3.3 and
-  the perfect-object bounds of AxiomMath;
+  (1) ⇒ (8) ⇒ (9) (`homBounded_of_perf`, `homPointBounded_of_homBounded`): the tensor product with a
+    perfect object, and `R𝓗om` out of it, shift bounds by a bounded amount;
 * (4) ⇒ (5), (4) ⇒ (6), (5) ⇒ (7), (6) ⇒ (7) (the trivial directions; every point has a
   representative);
-* Lemma 3.4 (`lem:45`) with its hypothesis made uniform in the point
+* (8) follows from bounds on the derived fibres that are uniform in the point
   (`homBounded_of_fibreUniformlyBoundedBelow`);
-* **(1) ⇔ (4u)**, where (4u) (`FibreUniformlyBoundedBelow`) is (4) with a lower bound for
-  `Li^*E` that does not depend on the representative (`isPerfect_iff_fibreUniformlyBoundedBelow`).
-  The converse direction is Stacks 068V on a quasi-compact space
-  (AxiomMath's `Space.isPerfect_of_isPseudoCoherent_of_forall_fieldValuedPoint_isZero_homology`).
+* **(1) ⇔ (4u)**, where (4u) (`FibreUniformlyBoundedBelow`) is (4) with a lower bound for `Li^*E`
+  that does not depend on the representative (`isPerfect_iff_fibreUniformlyBoundedBelow`). For the
+  converse, a pseudo-coherent complex on a quasi-compact space is perfect if its derived fibres
+  vanish outside one window of degrees
+  (`Space.isPerfect_of_isPseudoCoherent_of_forall_fieldValuedPoint_isZero_homology`,
+  [Stacks, Tag 068V]).
 
 ## Implementation notes
 
 ### Related files
 
-(4) ⇒ (1) as stated (pointwise bounds that may depend on the point), hence also (3) ⇒ (1), Lemma 3.4
-(`lem:45`) and (9) ⇒ (1) (Lemma 3.6, `lem:61`), are in
-`library/TopicsForDerivedCategoriesInGeometry/Perfectness/FibreBounds.lean`
-(`perf_of_fibreBounded`).  The closed-point variants, through Lemma 3.9 and Remark 3.11
-(`rmk:topological_fact_for_stacks`), are in
-`library/TopicsForDerivedCategoriesInGeometry/Perfectness/ClosedPoints.lean`.
-
-The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
-`AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect`,
-`AlgebraicGeometry.Space.exists_isLE_smallEtaleDerivedTensor_of_isPerfect_of_isLE` and
-`AlgebraicGeometry.Space.isPerfect_of_isPseudoCoherent_of_forall_fieldValuedPoint_isZero_homology`.
+(4) ⇒ (1) (pointwise bounds that may depend on the point), hence also (3) ⇒ (1), (4) ⇒ (8) and
+(9) ⇒ (1), are in `library/TopicsForDerivedCategoriesInGeometry/Perfectness/FibreBounds.lean`
+  (`perf_of_fibreBounded`).  The variants for closed points, which pass to generalizations of a
+  point, are in `library/TopicsForDerivedCategoriesInGeometry/Perfectness/ClosedPoints.lean`.
 
 ## References
 
-* [GL26] Proposition 3.12, Lemma 2.11.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 068V, 068W, 08DQ, 08G8, 08JJ.
+* [GL26] Definition 3.10, Proposition 3.12.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 068V.
 -/
 
 @[expose] public noncomputable section
@@ -168,8 +158,9 @@ def HomPointBounded : Prop :=
   ∀ x : Representative X, Dbqc X (sheafHomObj E ((push x.hom).obj (structureDerived x.space)))
 
 /-- Condition (4) with a **uniform** lower bound: there is `a` with `Li^*E ∈ D^{≥ a}` for every
-representative `i` of every point.  Not one of GL26's conditions; it is the form in which
-Stacks 068V applies (`isPerfect_iff_fibreUniformlyBoundedBelow`). -/
+representative `i` of every point.  For `E` pseudo-coherent on a quasi-compact quasi-separated
+algebraic space it is equivalent to `E` being perfect (`isPerfect_iff_fibreUniformlyBoundedBelow`).
+-/
 def FibreUniformlyBoundedBelow : Prop :=
   ∃ a : ℤ, ∀ x : Representative X, ((pull x.hom).obj E).IsGE a
 
@@ -235,8 +226,7 @@ theorem fibreBoundedSomeClosed_of_fibreBoundedClosed (h : FibreBoundedClosed X E
   ⟨x, hx, h x (hx ▸ hp)⟩
 
 /-- **Proposition 3.12, (1) ⇒ (8)** (`prop:perfectness1` ⇒ `prop:perfectness5`): for `E`
-perfect, `R𝓗om(E, A) ≅ E^∨ ⊗^L A` (Stacks 08JJ) with `E^∨` perfect, and (1) ⇒ (2) for `E^∨`.
-(Used for Lemma 3.4, `lem:45`.) -/
+perfect, `R𝓗om(E, A) ≅ E^∨ ⊗^L A` (Stacks 08JJ) with `E^∨` perfect, and (1) ⇒ (2) for `E^∨`. -/
 theorem homBounded_of_perf
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Perf X E) : HomBounded X E := fun A hA ↦
   dbqc_of_iso ((sheafHomIsoTensorDualLeft E hE).app A).symm

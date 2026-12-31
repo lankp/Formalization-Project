@@ -45,10 +45,7 @@ theorem isNoetherianRing_of_isOpenImmersion_spec {X : Scheme.{u}} [IsLocallyNoet
   have := isLocallyNoetherian_of_isOpenImmersion j
   isLocallyNoetherian_Spec.mp inferInstance
 
-/-- A scheme locally of finite type and quasi-compact over a field is Noetherian.  AxiomMath
-has this statement as `AlgebraicGeometry.isNoetherian_of_locallyOfFiniteType_over_field`
-(`StacksFrontier.AlgebraicGeometry.GroupScheme.OverField.QuasiProjective`), which is not
-available to the modules on Mathlib alone. -/
+/-- A scheme locally of finite type and quasi-compact over a field is Noetherian. -/
 theorem Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] :
     IsNoetherian X where

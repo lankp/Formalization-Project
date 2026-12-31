@@ -10,19 +10,18 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ClosedImmersionBaseChangeAssembly
 
 /-!
-# The open equality of Stacks 0E23 reduced to the local identity
+# The derived stalk of the base change map, reduced to an identity between local rings
 
-For a cartesian square `i' ≫ f = g ≫ i` of schemes with `i` a closed immersion, the residual
-identity `DCAG.Cohomology.ClosedImmersionBaseChange.LocalBaseChangeIdentityAt` between the four
-local rings of the square implies the open equality
-`DCAG.Cohomology.ClosedImmersionBaseChange.DerivedStalkBaseChangeEqQAt` of Stacks 0E23 below
-`DerivedCategory.Q`.
+For a cartesian square `i' ≫ f = g ≫ i` of schemes with `i` a closed immersion, the identity
+`DCAG.Cohomology.ClosedImmersionBaseChange.LocalBaseChangeIdentityAt` between the four local rings
+of the square implies `DCAG.Cohomology.ClosedImmersionBaseChange.DerivedStalkBaseChangeEqQAt`: the
+derived stalk of the derived base change map is the comparison of the local rings. This is a step in
+base change along a closed immersion ([Stacks, Tag 0E23]).
 
 ## Main results
 
-* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkBaseChangeEqQAt_of_local`: the open
-  equality below `DerivedCategory.Q`, at one point and one complex, follows from the local
-  identity.
+* `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkBaseChangeEqQAt_of_local`: this equality,
+  at one point and one complex, follows from the local identity.
 
 ## Implementation notes
 
@@ -63,8 +62,8 @@ attribute [local instance] isLeftDerived_alphaG isLeftDerived_alphaH
 
 open DCAG.Cohomology.DerivedBaseChange DCAG.DerivedPullback.Composition
   DCAG.DerivedStalkAssemblyChase in
-/-- The local identity `LocalBaseChangeIdentityAt` at `w` and `P` implies the open equality
-`DerivedStalkBaseChangeEqQAt` of Stacks 0E23 below `DerivedCategory.Q` at `w` and `P`. -/
+/-- The local identity `LocalBaseChangeIdentityAt` at `w` and `P` implies the equality of derived
+stalks `DerivedStalkBaseChangeEqQAt` at `w` and `P`. -/
 theorem derivedStalkBaseChangeEqQAt_of_local (sq : IsPullback i' g f i)
     [AlgebraicGeometry.IsClosedImmersion i] (w : Z') (P : CochainComplex Z.Modules ℤ)
     (hloc : LocalBaseChangeIdentityAt sq w P) :

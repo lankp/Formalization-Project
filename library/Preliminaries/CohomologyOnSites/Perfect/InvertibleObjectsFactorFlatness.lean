@@ -24,10 +24,8 @@ Let `(C, O)` be a ringed site with a locally finite direct product decomposition
 invertible `O_n`-module.  Then `H`, read as an `O`-module along the projection `O ⟶ O_n`, is flat
 over `O`.
 
-This is the input that carries the *diagonal* identification of the implication `(2) ⟹ (1)` of
-Stacks 0FPY from sheaves of modules into `D(O)`: the transport
-`DCAG.SheafOfModules.DerivedMonoidal.derivedTensorSingleIso` needs one of the two modules to be
-flat, and on the diagonal neither of them is a factor.
+So the derived tensor product of two invertible `O_n`-modules, as `O`-modules, is their tensor
+product (`DCAG.SheafOfModules.DerivedMonoidal.derivedTensorSingleIso`).
 
 ## Main results
 
@@ -36,34 +34,13 @@ flat, and on the diagonal neither of them is a factor.
 
 The three dots abbreviate `AlgebraicGeometry.RingedSite.InvertibleDerived`.
 
-## Route
+## Implementation notes
 
-The ringed-space proof of this statement goes through the transitivity of flatness along a
-restriction of scalars,
-`DCAG.SheafOfModules.FlatRestrictScalars.isFlat_restrictScalars_of_isFlat`: `H` is flat over
-`O_n` and `O_n` is flat over `O`.  **That route is not available on a site**, and not for want of
-a generalisation: the transitivity is proved by reading flatness on stalks (Stacks 05NE), through
-`AlgebraicGeometry.SheafOfModules.isFlat_iff_stalk_flat`, and a general site has no points.
-
-The route taken instead uses only facts already available for a ringed site, and the Stacks
-argument's own local structure of invertible modules:
-
-* Tag 0B8N, in the form `...ProductDecomposition.summandSieve_mem` of
-  `Preliminaries.CohomologyOnSites.Perfect.InvertibleObjects`: an invertible
-  `O_n`-module, read as an `O`-module, is a direct summand of a finite free `O`-module on a
-  covering of every object of the site.
-* A direct summand of a finite free module is flat:
-  `DCAG.SheafOfModules.isFlat_of_isDirectSummandOfFiniteFree`, available for a ringed
-  site.
-* Flatness is local on the site: `DCAG.SheafOfModules.isFlat_of_coversTop`.
-
-The covering family required by the last step is the family of all objects over which the
-restricted module is a direct summand of a finite free module; it covers the site because the
-sieve of such arrows is a covering sieve of every object, each of whose members is itself such an
-object.
-
-Nothing here is a clause of Stacks 0FPY; everything is a step of the proof of its implication
-`(2) ⟹ (1)`, so no declaration carries the project tag.
+An invertible `O_n`-module, read as an `O`-module, is a direct summand of a finite free `O`-module
+on a covering of every object of the site (`...ProductDecomposition.summandSieve_mem`). A direct
+summand of a finite free module is flat
+(`DCAG.SheafOfModules.isFlat_of_isDirectSummandOfFiniteFree`), and flatness is local on the site
+(`DCAG.SheafOfModules.isFlat_of_coversTop`).
 
 ## References
 
@@ -99,9 +76,8 @@ def summandObject (D : ProductDecomposition X) (n : ℤ)
 
 omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The objects over which an invertible factor module is a direct summand of a finite free
-module cover the site.**  `ProductDecomposition.summandSieve_mem` is Tag 0B8N read at a factor:
-the sieve of those arrows is a covering sieve of every object, and each of its members is itself
-such an object, so the `Sieve.ofObjects` of the family contains it. -/
+module cover the site.**  An invertible module is locally a direct summand of a finite free
+module ([Stacks, Tag 0B8N]); here this is read at a factor. -/
 theorem coversTop_summand (D : ProductDecomposition X) (n : ℤ)
     (L : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (D.factor n)))
     (hL : DCAG.SheafOfModules.Tensor.IsInvertibleModule (D.factor n) L) :
@@ -111,16 +87,10 @@ theorem coversTop_summand (D : ProductDecomposition X) (n : ℤ)
   exact fun W g hg => ⟨⟨W, hg⟩, ⟨𝟙 W⟩⟩
 
 /-- **An invertible module over a factor of a product decomposition, read as a module over the
-structure sheaf, is flat.**  Tag 0B8N makes it a direct summand of a finite free `O`-module over
+structure sheaf, is flat.**  It is a direct summand of a finite free `O`-module over
 each member of a covering of every object of the site; a direct summand of a finite free module is
 flat (`DCAG.SheafOfModules.isFlat_of_isDirectSummandOfFiniteFree`, read at the localized ringed
-site); and flatness is local on the site (`DCAG.SheafOfModules.isFlat_of_coversTop`).
-
-No transitivity of flatness along a restriction of scalars is used — see the module docstring,
-where the reason it cannot be used on a site is recorded.
-
-A step of the proof of an implication of Stacks 0FPY, not a clause of it, so it carries no
-`@[stacks]` attribute. -/
+site); and flatness is local on the site (`DCAG.SheafOfModules.isFlat_of_coversTop`). -/
 theorem isFlat_toOMod_of_isInvertibleModule (D : ProductDecomposition X) (n : ℤ)
     (H : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (D.factor n)))
     (hH : DCAG.SheafOfModules.Tensor.IsInvertibleModule (D.factor n) H) :

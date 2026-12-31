@@ -52,10 +52,9 @@ isomorphism `𝒪_X ≅ ℒ` if the degree is at most zero.
 * `AlgebraicGeometry.forall_finiteDimensional_cohomologyOverField_unit`: the cohomology of the
   structure sheaf of a proper scheme is finite-dimensional.
 * `AlgebraicGeometry.invertibleCurveDegree_eq_finrank_cohomologyOverField_zero_zeroScheme`: the
-  degree of `ℒ` as the dimension of `H⁰(Z(s), ℒ|_{Z(s)})`; for a regular section on a scheme that
-  need not be integral, the same with the suffix `_of_isRegularSection`.
+  degree of `ℒ` as the dimension of `H⁰(Z(s), ℒ|_{Z(s)})`.
 * `AlgebraicGeometry.nonempty_pullback_zeroScheme_iso_unit`: the restriction of `ℒ` to `Z(s)` is
-  trivial; for a regular section, the same with the suffix `_of_isRegularSection`.
+  trivial.
 * `AlgebraicGeometry.invertibleCurveDegree_pos_of_eval_top_ne_zero`: the degree is positive if `s`
   vanishes at some point.
 * `AlgebraicGeometry.isIso_unitHomEquiv_symm_of_invertibleCurveDegree_nonpos`: if the degree is at

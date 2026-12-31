@@ -15,17 +15,17 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # The right-hand end of the conormal sequence of an immersion
 
-For an immersion `i : Z ⟶ X` of schemes over `S`, [Stacks, Tag 01UZ] asserts that
-`𝒞_{Z/X} ⟶ i^*Ω_{X/S} ⟶ Ω_{Z/S} ⟶ 0` is exact. This file proves the right-hand end:
-the canonical map `i^*Ω_{X/S} ⟶ Ω_{Z/S}` of [Stacks, Tag 01UV] is an epimorphism.
+For an immersion `i : Z ⟶ X` of schemes over `S` the *conormal sequence*
+`𝒞_{Z/X} ⟶ i^*Ω_{X/S} ⟶ Ω_{Z/S} ⟶ 0` is exact ([Stacks, Tag 01UZ]). This file constructs the first
+arrow and proves that the two arrows form a complex and that the canonical map
+`i^*Ω_{X/S} ⟶ Ω_{Z/S}` is an epimorphism. Exactness at the middle term is
+`DCAG.ConormalSequenceRight.conormalShortComplex_exact`.
 
 ## Main results
 
 * `DCAG.ConormalSequenceRight.epi_relativeDifferentialsMap`: the canonical map
   `i^*Ω_{X/S} ⟶ Ω_{Z/S}` is an epimorphism as soon as `i` is surjective on stalks.
-* `DCAG.ConormalSequenceRight.differentialsMapOver_epi`: the same for an immersion, which
-  is the hypothesis [Stacks, Tag 01UZ] states it under. This is the assertion labelled
-  *exactness at the right term*.
+* `DCAG.ConormalSequenceRight.differentialsMapOver_epi`: the same for an immersion.
 * `DCAG.ConormalSequenceRight.relativeDifferentials_hom_ext`: a morphism out of
   `Ω_{Z/S}` is determined by its values on the universal differentials of local sections.
 * `DCAG.ConormalSequenceRight.exists_restrict_eq_app`: near every point, a local section
@@ -34,8 +34,7 @@ the canonical map `i^*Ω_{X/S} ⟶ Ω_{Z/S}` of [Stacks, Tag 01UV] is an epimorp
   that agree after composition with the canonical map agree on the universal differential of
   every pulled-back section.
 * `DCAG.ConormalSequenceRight.conormalDifferential`: the canonical map
-  `𝒞_{Z/X} ⟶ i^*Ω_{X/S}` induced by `d_{X/S}`. This is the *first arrow* of
-  [Stacks, Tag 01UZ].
+  `𝒞_{Z/X} ⟶ i^*Ω_{X/S}` induced by `d_{X/S}`, the *first arrow* of the conormal sequence.
 * `DCAG.ConormalSequenceRight.conormalComparison_comp_conormalDifferential`: the first arrow is
   given by its transpose, the map sending a section `f` of the ideal sheaf to `1 ⊗ d f`.
 * `DCAG.ConormalSequenceRight.conormalDifferential_comp_relativeDifferentialsMap`: the two
@@ -91,39 +90,12 @@ The target is then moved from `j^*Ω_{W/S}` to `i^*Ω_{X/S}`: the canonical map
 along `j` and composing with the pseudofunctoriality isomorphism `j^*ι^* ≅ (j ≫ ι)^* = i^*`
 gives `DCAG.ConormalSequenceRight.coborderPullbackDifferentialsIso`.
 
-## Vocabulary
+## Notation
 
-The statement of [Stacks, Tag 01UZ] is phrased in terms of the sheaf of relative differentials,
-its universal derivation and the functorial map between sheaves of differentials. Over library
-names these are:
-
-* the module of differentials of the inverse-image structure map of `p`, which is
-  `AlgebraicGeometry.Scheme.Hom.relativeDifferentials p`
-  (`library/SchemeTheory/MorphismsOfSchemes/Differentials/Relative.lean:45`), defined in exactly
-  that way;
-* its universal derivation, `AlgebraicGeometry.Scheme.Hom.universalRelativeDerivation` (same
-  file, line 50);
-* the functorial map of differentials, `AlgebraicGeometry.Scheme.Hom.relativeDifferentialsMap`
-  (`library/SchemeTheory/MorphismsOfSchemes/Differentials/Functoriality.lean:122`). This is the
-  second arrow of the sequence of Tag 01UZ, and has this tag with the label
-  *the functorial second arrow*.
-
-The two arguments beyond `i`, `p` and `i ≫ p` are the base morphism of the commutative square
-and the proof that it commutes; the map does not depend on
-either, so the reference statement's choice `(𝟙 S, by simp)` is not a restriction.
-
-No hypothesis beyond those of the reference statement is used by either labelled assertion.
-
-## What is not done here
-
-[Stacks, Tag 01UZ] carries five labelled assertions and this file discharges three of them.
-
-* **Exactness at the middle term is untouched.** The two arrows are known to compose to zero,
-  but nothing here identifies the image of the first with the kernel of the second, and nothing
-  here proves the first arrow is a monomorphism.
-* **The epimorphism is not identified with a cokernel or with local surjectivity.** The proof
-  gives left-cancellation directly; it does not produce a local preimage of a given section of
-  `Ω_{Z/S}`, so it says nothing about the sections of `Ω_{Z/S}` over any particular open.
+* `Ω_{X/S}` is `AlgebraicGeometry.Scheme.Hom.relativeDifferentials p` for `p : X ⟶ S`, with the
+  universal derivation `AlgebraicGeometry.Scheme.Hom.universalRelativeDerivation`.
+* The second arrow is `AlgebraicGeometry.Scheme.Hom.relativeDifferentialsMap`
+  ([Stacks, Tag 01UV]), for the commutative square of `i`, `p`, `i ≫ p` and the identity of `S`.
 
 ## References
 
@@ -254,9 +226,9 @@ theorem epi_relativeDifferentialsMap (i : Z ⟶ X) [SurjectiveOnStalks i] (p : X
     ((congrArg (fun y => (F.val.map (homOfLE hWU).op).hom y)
       (app_d_app_eq_of_comp_eq i p hcomm hgg U x)).trans (key g').symm)
 
-/-- **[Stacks, Tag 01UZ], exactness at the right term.** For an immersion `i : Z ⟶ X` of
-schemes over `S`, the canonical map `i^*Ω_{X/S} ⟶ Ω_{Z/S}` of [Stacks, Tag 01UV] is an
-epimorphism, so the conormal sequence of `i` ends in zero. -/
+/-- **Exactness of the conormal sequence at the right term.** For an immersion `i : Z ⟶ X` of
+schemes over `S`, the canonical map `i^*Ω_{X/S} ⟶ Ω_{Z/S}` ([Stacks, Tag 01UV]) is an epimorphism,
+so the conormal sequence of `i` ends in zero. -/
 @[stacks 01UZ "exactness at the right term", instance, ega "IV 16.4.21" "→ 0 (surjectivity)"]
 theorem differentialsMapOver_epi (i : Z ⟶ X) [IsImmersion i] (p : X ⟶ S) :
     Epi (Scheme.Hom.relativeDifferentialsMap i p (i ≫ p) (𝟙 S) (by simp)) :=

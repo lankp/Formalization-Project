@@ -396,7 +396,7 @@ theorem eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_isCoherent (k : Type 
       (SheafOfModules.unit Z.ringCatSheaf) I.toSheafOfModules
       (DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent Z) hI I.ι hmono)
 
-/-! ### [Stacks, Tag 0AYX] -/
+/-! ### The degree of a tensor product of finite locally free modules -/
 
 /-- **[Stacks, Tag 0AYX]** Let `ℰ` and `𝒱` be finite locally free modules of constant ranks `n` and
 `m` on a scheme proper of dimension at most one over a field. Then `deg(ℰ ⊗ 𝒱) = m · deg(ℰ) + n ·

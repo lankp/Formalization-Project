@@ -219,7 +219,7 @@ theorem isQuasiPerfect_of_compactGenerator {Y X : AlgebraicSpaces B S hS} (f : Y
 
 end Generator
 
-/-! ### Proposition 5.6 -/
+/-! ### Transforms that preserve perfect complexes -/
 
 section Proposition
 

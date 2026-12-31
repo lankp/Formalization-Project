@@ -23,9 +23,9 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Vanishing of cohomology from Čech vanishing on a basis: degree one
 
-[Stacks, Tag 01EW]: if a cofinal collection of covers by members of a basis `B`, with finite
-intersections in `B`, has vanishing positive Čech cohomology, then the higher cohomology vanishes on
-every member of `B`.  This file proves the step from the first Čech cohomology of the `m`-cocycles
+If a cofinal collection of covers by members of a basis `B`, with finite intersections in `B`, has
+vanishing positive Čech cohomology, then the higher cohomology vanishes on every member of `B`
+([Stacks, Tag 01EW]).  This file proves the step from the first Čech cohomology of the `m`-cocycles
 of an injective resolution to the cohomology in degree `m + 1`.
 
 The coefficients are an abelian category `𝒜` with enough injectives and an exact functor `T` to the
@@ -470,8 +470,7 @@ variable [PreservesFiniteColimits T]
 omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{max u w}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{max u w}] in
 /-- **The coefficient functor carries an injective resolution to an exact complex of abelian
-sheaves.**  The resolution is exact in positive degrees and `T` is exact.  For sheaves of modules
-this is `toSheaf_cocomplex_exactAt`. -/
+sheaves.**  The resolution is exact in positive degrees and `T` is exact. -/
 theorem map_cocomplex_exactAt {F : 𝒜} (I : InjectiveResolution F) (k : ℕ) :
     ((T.mapHomologicalComplex _).obj I.cocomplex).ExactAt (k + 1) := by
   rw [HomologicalComplex.exactAt_iff]

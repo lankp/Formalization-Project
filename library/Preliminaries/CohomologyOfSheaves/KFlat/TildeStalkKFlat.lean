@@ -84,8 +84,8 @@ instance specStalkFunctor_additive : (specStalkFunctor R x).Additive :=
 
 /-! ### Base change along the germ map -/
 
-/-- The germ map `R ⟶ 𝒪_{Spec R,x}`: the inverse of the isomorphism `Γ(Spec R, 𝒪) ≅ R` of
-[Stacks, Tag 01HR] followed by the germ at `x`. -/
+/-- The germ map `R ⟶ 𝒪_{Spec R,x}`: the inverse of the isomorphism `Γ(Spec R, 𝒪) ≅ R` followed by
+the germ at `x`. -/
 def specStalkRingHom :
     R →+* ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
       (structureSheafRing (Spec R).toRingedSpace).obj x) :=

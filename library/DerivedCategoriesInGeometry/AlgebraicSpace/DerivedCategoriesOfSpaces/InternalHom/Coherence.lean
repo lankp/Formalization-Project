@@ -137,12 +137,13 @@ theorem isCoherentOnSite_homology_smallEtaleDerivedSheafHom (X : AlgebraicSpaces
     (((DerivedCategory.homologyFunctorFactors _ n).app Hs).symm ≪≫
       (DerivedCategory.homologyFunctor _ n).mapIso e.symm) h2
 
-/-- **`R𝓗om(K, L)` is pseudo-coherent** on a Noetherian algebraic space `X`, for `K`
-pseudo-coherent and `L` bounded below with coherent cohomology sheaves, as soon as `R𝓗om(K, L)` is
-bounded above: its cohomology sheaves are coherent (Stacks 0D0S,
-`isCoherentOnSite_homology_smallEtaleDerivedSheafHom`, with `K ∈ D^-_coh` by Stacks 08IK), and a
-bounded above object with coherent cohomology is pseudo-coherent on a Noetherian space
-(Stacks 08IK, `isPseudoCoherentFrom_of_isCoherentOnSite_homology_of_isBoundedAbove`). -/
+/-- **`R𝓗om(K, L)` is pseudo-coherent** on a Noetherian algebraic space `X`, for `K` pseudo-coherent
+and `L` bounded below with coherent cohomology sheaves, as soon as `R𝓗om(K, L)` is bounded above.
+On a Noetherian space a bounded above object is pseudo-coherent if and only if its cohomology
+sheaves are coherent ([Stacks, Tag 08IK]).  So `K` has coherent cohomology and is bounded above,
+hence `R𝓗om(K, L)` has coherent cohomology (`isCoherentOnSite_homology_smallEtaleDerivedSheafHom`,
+[Stacks, Tag 0D0S]), and the criterion applies to it
+(`isPseudoCoherentFrom_of_isCoherentOnSite_homology_of_isBoundedAbove`). -/
 theorem isPseudoCoherent_smallEtaleDerivedSheafHom
     (X : AlgebraicSpaces B S hS) (hXN : IsNoetherian B S hS X.1)
     (K L : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))

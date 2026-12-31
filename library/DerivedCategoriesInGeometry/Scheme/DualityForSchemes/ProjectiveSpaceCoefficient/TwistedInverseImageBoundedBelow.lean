@@ -100,9 +100,9 @@ variable (R : Type u) [CommRing R] (n : ℕ)
 /-! ### Cohomology over the inverse image of an affine open -/
 
 /-- Quasi-coherent cohomology of `ℙⁿ_R` over the inverse image of an affine open of `Spec R`
-vanishes in degrees `> n`. The opens `D₊(Tᵢ) ∩ p⁻¹V`, `i = 0, …, n`, are affine and cover
-`p⁻¹V`, and `ℙⁿ_R` has affine diagonal, so the Čech computation of [Stacks, Tag 01XD] applies
-with `n + 1` opens. -/
+vanishes in degrees `> n`. The opens `D₊(Tᵢ) ∩ p⁻¹V`, `i = 0, …, n`, are affine and cover `p⁻¹V`,
+and `ℙⁿ_R` has affine diagonal, so the cohomology is that of the Čech complex of these `n + 1` opens
+([Stacks, Tag 01XD]). -/
 theorem isZero_Hgroup_preimage_projToSpecCoeff (V : (Spec (CommRingCat.of R)).Opens)
     (hV : IsAffineOpen V) (F : (AlgebraicGeometry.Proj (polyGrading R n)).Modules)
     [F.IsQuasicoherent] (q : ℕ) (hq : n + 1 ≤ q) :
@@ -131,8 +131,9 @@ attribute [local instance]
 /-- `Rp_*` has cohomological amplitude `≤ n`, at `HasDerivedCategory.standard`. For `E` in
 `D(𝒪_{ℙⁿ_R})` with quasi-coherent cohomology living in degrees `≤ b`, `Rp_*E` lives in degrees
 `≤ b + n`. The cohomology sheaves of `Rp_*E` are sheafifications of `V ↦ H^i(p⁻¹V, E)`
-([Stacks, Tag 0D66]), and over affine `V` those vanish above `b + n` by
-[Stacks, Tag 08D4] part (3) and `isZero_Hgroup_preimage_projToSpecCoeff`. -/
+([Stacks, Tag 0D66]), and over affine `V` those vanish above `b + n`, because by
+`isZero_Hgroup_preimage_projToSpecCoeff` the cohomology of a quasi-coherent module on `p⁻¹V`
+vanishes above `n` ([Stacks, Tag 08D4], part (3)). -/
 theorem isLE_derivedPushforward_projToSpecCoeff_standard
     (E : DerivedCategory (SheafOfModules.{u}
       (structureSheafRing (AlgebraicGeometry.Proj (polyGrading R n)).toRingedSpace)))

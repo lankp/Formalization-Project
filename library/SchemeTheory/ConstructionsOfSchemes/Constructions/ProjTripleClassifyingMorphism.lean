@@ -27,10 +27,10 @@ whose values in degree `d` generate `L`. It determines a morphism `Y ⟶ X`, the
   A^{(d)} ⟶ Γ_*(Y, L)`, given as a degreewise multiplicative family of additive maps, such that the
   nonvanishing opens of the degree-`d` values `ψ(f)` cover `Y`.
 * `DCAG.AlgebraicGeometry.ProjTripleClassifying.classifyingHom`: The morphism `Y ⟶ U_d` classified
-  by a triple, the first component of the pair of [Stacks, Tag 01N8].
-* `DCAG.AlgebraicGeometry.ProjTripleClassifying.Triple.classifyingMorphism`: The morphism `Y ⟶
-  Proj(A)` classified by a triple: the morphism `Y ⟶ U_d` of [Stacks, Tag 01N8] followed by the open
-  immersion `U_d ⟶ Proj(A)`.
+  by a triple, the first component of the only pair compatible with `ψ` ([Stacks, Tag 01N8]).
+* `DCAG.AlgebraicGeometry.ProjTripleClassifying.Triple.classifyingMorphism`: The morphism
+  `Y ⟶ Proj(A)` classified by a triple: `classifyingHom : Y ⟶ U_d` followed by the open immersion
+  `U_d ⟶ Proj(A)`.
 * `DCAG.AlgebraicGeometry.ProjTripleClassifying.Triple.veroneseRestrict`: The Veronese restriction
   of a triple at a weight `k ≥ 1`: the triple `(kd, L^{⊗ k}, ψ|_{A^{(kd)}})` obtained by restricting
   `ψ` to the smaller Veronese subring `A^{(kd)}` and reading it into `Γ_*(Y, L^{⊗ k})`.
@@ -107,8 +107,8 @@ theorem eq_classifyingPair_of_isCompatible (hd : 0 < d) (ψ : VeroneseSections �
     p = classifyingPair 𝒜 hd ψ hgen :=
   (existsUnique_pair 𝒜 hd ψ hgen).choose_spec.2 p hp
 
-/-- The morphism `Y ⟶ U_d` classified by a triple, the first component of the pair of
-[Stacks, Tag 01N8]. -/
+/-- The morphism `Y ⟶ U_d` classified by a triple, the first component of the only pair compatible
+with `ψ` ([Stacks, Tag 01N8]). -/
 def classifyingHom (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤) :
     Y ⟶ (degreeOpen 𝒜 d).toScheme :=
@@ -148,8 +148,8 @@ namespace Triple
 
 variable {𝒜} {Y : Scheme.{u}}
 
-/-- The morphism `Y ⟶ Proj(A)` classified by a triple: the morphism `Y ⟶ U_d` of [Stacks, Tag 01N8]
-followed by the open immersion `U_d ⟶ Proj(A)`. -/
+/-- The morphism `Y ⟶ Proj(A)` classified by a triple: `classifyingHom : Y ⟶ U_d` followed by the
+open immersion `U_d ⟶ Proj(A)`. -/
 def classifyingMorphism (t : Triple 𝒜 Y) : Y ⟶ AlgebraicGeometry.Proj 𝒜 :=
   haveI := t.isInvertible
   toProj 𝒜 (classifyingHom 𝒜 t.deg_pos t.psi t.generated)

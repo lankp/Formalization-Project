@@ -33,15 +33,17 @@ triangulated subcategory of `D(𝒪_X)` closed under direct summands and contain
 ## Implementation notes
 
 The thick envelope is Mathlib's `CategoryTheory.ObjectProperty.triangEnvelope`, the smallest
-triangulated property closed under retracts containing the given one.  The proof uses AxiomMath's
-`AlgebraicGeometry.Space.isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent` and
-`AlgebraicGeometry.Space.triangEnvelope_eq_isPerfect_of_isWeakTriangulatedGenerator` (Stacks 0GFC,
-resting on Stacks 09SR and 09M8).
+triangulated property closed under retracts containing the given one.  On an affine `X` the
+structure sheaf is compact and detects the zero objects of `D_qc(X)`
+(`AlgebraicGeometry.Space.isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent`), and
+the thick envelope of such an object is the category of perfect complexes
+(`AlgebraicGeometry.Space.triangEnvelope_eq_isPerfect_of_isWeakTriangulatedGenerator`,
+[Stacks, Tag 0GFC]).
 
 ## References
 
 * [Nee92] A. Neeman, *The chromatic tower for D(R)*, Lemma 1.2.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 09M8, 09SR, 0GFC.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0GFC.
 -/
 
 public section

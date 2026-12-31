@@ -41,21 +41,10 @@ public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
 public import SchemeTheory.Schemes.TopoiBridge.ClosedImmersion
 
 /-!
-# Morphisms out of a perfect object as morphisms out of `𝒪_X` into the tensor with its dual
+# The derived tensor product on an algebraic space is additive and commutes with shifts
 
-Let `X` be an algebraic space and `E` a perfect object of `D(𝒪_X)` with dual
-`E^∨ = RSheafHom(E, 𝒪_X)`.  For every `M` in `D(𝒪_X)`,
-
-`Hom_{D(𝒪_X)}(E, M) ≅ Hom_{D(𝒪_X)}(𝒪_X, E^∨ ⊗^L M)`,
-
-as abelian groups and naturally in `M`. This is the identification
-`Ext^i_{𝒪_X}(E, M) = H^i(X, E^∨ ⊗^L M)` used in Stacks 08JN.
-
-## References
-
-* [Stacks Project, Tag 08JN](https://stacks.math.columbia.edu/tag/08JN)
-* [Stacks Project, Tag 08JJ](https://stacks.math.columbia.edu/tag/08JJ)
-* [Stacks Project, Tag 08J8](https://stacks.math.columbia.edu/tag/08J8)
+For an algebraic space `X`, the functor `- ⊗^L P` on `D(𝒪_X)` is additive and the functor `P ⊗^L -`
+commutes with the shifts.
 -/
 
 @[expose] public noncomputable section

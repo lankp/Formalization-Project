@@ -72,7 +72,7 @@ section Paste
 variable {R A R' P A' : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing P]
   [CommRing A']
 
-/-- The map `K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` of [Stacks, Tag 065Z] for a commutative square of ring maps,
+/-- The map `K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` ([Stacks, Tag 065Z]) for a commutative square of ring maps,
 natural in `K`. -/
 abbrev ringHomSquareComparison (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A')
     (sq : h.comp f = i.comp g) :

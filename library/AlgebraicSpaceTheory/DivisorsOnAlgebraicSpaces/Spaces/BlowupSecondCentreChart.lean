@@ -20,9 +20,11 @@ import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupAnyCentre
 
 Let `b : X' ⟶ X` be the blowup of a quasi-compact algebraic space in a closed subspace `Z` of finite
 presentation, with exceptional divisor `E`, and `Z' ⊆ X'` a closed subspace of finite presentation.
-On an affine étale chart of `X` the map `b` is a blowup of schemes, and Stacks 080B gives a degree
-`d` and an ideal `J` of finite type on the chart whose inverse image is the ideal of `Z' + dE`.
-This is the local part of the proof of Stacks 0860.
+On an affine étale chart of `X` the map `b` is a blowup of schemes, and there are a degree `d` and
+an ideal `J` of finite type on the chart whose inverse image is the ideal of `Z' + dE`
+(Stacks 080B).
+This is the local part of the proof that a composite of two blowups is a blowup,
+`AlgebraicGeometry.Space.exists_isCompositeCentre_isBlowupAlong` (Stacks 0860).
 
 ## Main definitions
 

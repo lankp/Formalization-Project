@@ -25,7 +25,8 @@ the powers of `L` is multiplicative.
 
 * `DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator.pullbackCotensorator`: The cotensorator
   `j^*(A ⊗ B) ⟶ j^*A ⊗ j^*B` for the monoidal structure of the tensor powers
-  `DCAG.TensorPowers.natTensorPow`, from the isomorphism of [Stacks, Tag 01CD].
+  `CategoryTheory.MonoidalCategory.tensorPow`, from the comparison for the tensor product of sheaves
+  of modules.
 
 ## Main results
 
@@ -133,7 +134,8 @@ theorem pullbackTensorModules_naturality {A A' B B' : Y.Modules} (a : A ⟶ A') 
 /-! ### The cotensorator -/
 
 /-- The cotensorator `j^*(A ⊗ B) ⟶ j^*A ⊗ j^*B` for the monoidal structure of the tensor powers
-`CategoryTheory.MonoidalCategory.tensorPow`, from the isomorphism of [Stacks, Tag 01CD]. -/
+`CategoryTheory.MonoidalCategory.tensorPow`, from the comparison for the tensor product of sheaves
+of modules ([Stacks, Tag 01CD]). -/
 def pullbackCotensorator (A B : Y.Modules) :
     (Scheme.Modules.pullback j).obj (A ⊗ B) ⟶
       (Scheme.Modules.pullback j).obj A ⊗ (Scheme.Modules.pullback j).obj B :=

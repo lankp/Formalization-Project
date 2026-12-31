@@ -27,8 +27,8 @@ S' --g---> S
 ```
 
 with `f` quasi-compact and quasi-separated and `S`, `S'` affine, and `K` a complex on `X` with
-quasi-coherent cohomology, both sides of the derived base change map `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K` of
-[Stacks, Tag 08HY] have quasi-coherent cohomology.  Since `g` is affine, the map is invertible as
+quasi-coherent cohomology, both sides of the derived base change map `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K`
+([Stacks, Tag 08HY]) have quasi-coherent cohomology.  Since `g` is affine, the map is invertible as
 soon as its image under `Rg_*` is.
 
 ## Main results
@@ -91,10 +91,10 @@ theorem isQuasicoherent_homology_derivedPushforward_derivedPullback
   isQuasicoherent_homologyFunctor_derivedPushforward f' _
     (fun j ↦ DCAG.Duality.isQuasicoherent_homology_derivedPullback_anyModel g' K hK j) i
 
-/-- **Derived base change over affine bases can be tested after `Rg_*`.**  For a cartesian square
-of schemes with `f` quasi-compact and quasi-separated and `S`, `S'` affine, and `K` on `X` with
-quasi-coherent cohomology, the derived base change map of [Stacks, Tag 08HY] is invertible if its
-image under `Rg_*` is.  See also [Stacks, Tag 08I8] and [Stacks, Tag 08IB]. -/
+/-- **Derived base change over affine bases can be tested after `Rg_*`.** For a cartesian square of
+schemes with `f` quasi-compact and quasi-separated and `S`, `S'` affine, and `K` on `X` with
+quasi-coherent cohomology, the derived base change map `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K` is invertible if
+its image under `Rg_*` is (compare [Stacks, Tags 08I8, 08IB]). -/
 theorem isIso_derivedBaseChangeMap_of_isIso_derivedPushforward_map
     {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
     [IsAffine S] [IsAffine S'] (hsq : IsPullback g' f' f g)

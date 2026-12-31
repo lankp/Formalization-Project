@@ -14,32 +14,33 @@ public import Mathlib.AlgebraicGeometry.Geometrically.Integral
 public import SchemeTheory.AlgebraicCurves.GenusCurve.Basic
 
 /-!
-# Elliptic fibrations of algebraic spaces (GL26 Reminder 11.2)
+# Elliptic fibrations of algebraic spaces
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11,
 **Reminder 11.2** (`rem:elliptic_fibration`): an *elliptic `X`-fibration* is a proper Gorenstein
 morphism `f : Y ⟶ X` of Noetherian algebraic spaces such that every point `p ∈ |X|` has a
 representative `Spec k ⟶ X` for which `Y ×_X Spec k` is a geometrically integral `1`-dimensional
-`k`-scheme of genus one (genus in the sense of Stacks 0BY7).  This is the hypothesis of
-**Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`).
+`k`-scheme of genus one (the genus is `dim_k H¹`, [Stacks, Tag 0BY7]).  For such `f` the transform
+with kernel the ideal sheaf of the diagonal is an autoequivalence of `D^b_coh(Y)`
+(**Theorem 1.7**, `thm:elliptic_fibration_autoequivalence`).
 
 Everything here is a *definition* built from AxiomMath's and Mathlib's definitions.
 
 ## Dictionary
 
-* `f` Gorenstein (Stacks 0E14): `IsGorensteinHom f`, AxiomMath's `Space.IsGorenstein B S hS f.hom`;
+* `f` Gorenstein: `IsGorensteinHom f`, AxiomMath's `Space.IsGorenstein B S hS f.hom`;
 * the fibre `Y ×_X Spec k` is a `k`-scheme with property `P`: `FibreIsScheme P f x`, through
   Mathlib's `yoneda` and AxiomMath's `BigFppfOver`;
-* `Z` geometrically integral over `k` (Stacks 020H): `GeometricallyIntegral π`, Mathlib's
+* `Z` geometrically integral over `k`: `GeometricallyIntegral π`, Mathlib's
   `AlgebraicGeometry.GeometricallyIntegral`;
-* `dim Z = 1` (Stacks 0055): `topologicalKrullDim Z = 1`, Mathlib's `topologicalKrullDim`;
-* the genus of `Z` over `k` (Stacks 0BY7): `genus π`, AxiomMath's `AlgebraicGeometry.genus`;
+* `dim Z = 1`: `topologicalKrullDim Z = 1`, Mathlib's `topologicalKrullDim`;
+* the genus of `Z` over `k`: `genus π`, AxiomMath's `AlgebraicGeometry.genus`;
 * elliptic `X`-fibration: `IsEllipticFibration f`.
 
 ## Conventions
 
-* **Gorenstein morphisms** are AxiomMath's `Space.IsGorenstein` (Stacks 0E14): flat at every point
-  of the source, with Noetherian Gorenstein local rings of the fibres in every pointed étale
+* **Gorenstein morphisms** are AxiomMath's `Space.IsGorenstein` ([Stacks, Tag 0E14]): flat at every
+  point of the source, with Noetherian Gorenstein local rings of the fibres in every pointed étale
   chart.  In particular an elliptic fibration is flat.
 * **"`Y ×_X Spec k` is a `k`-scheme"**: the fibre is the algebraic space
   `pullback f x.hom` (`x : Representative X`, a field-valued point `Spec k ⟶ X`).  It *is a

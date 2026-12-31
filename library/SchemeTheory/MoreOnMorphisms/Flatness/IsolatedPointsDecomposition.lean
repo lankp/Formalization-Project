@@ -10,17 +10,16 @@ module
 public import SchemeTheory.MoreOnMorphisms.Flatness.FiniteNeighborhood
 
 /-!
-# Splitting off finitely many isolated points of a fibre by an étale base change
+# Isolated points of a fibre under an elementary étale base change
 
-Let `f : X ⟶ S` be separated and locally of finite type and let `x₁, …, xₙ` be distinct isolated
-points of one fibre of `f`. After an elementary étale base change of `S`, the source is the disjoint
-union of open and closed subschemes `Vᵢ` and `W` such that `Vᵢ` is finite over the base with one
-point over the distinguished point, which lies over `xᵢ` and has the same residue field, and no
-point of `W` over the distinguished point lies over some `xᵢ`.
+Let `f : X ⟶ S` be a morphism of schemes and `x` a point isolated in its fibre over `s`. On the base
+change of `f` along an elementary étale neighbourhood of `s` some point over `x` and over the
+distinguished point is isolated in its fibre. The decomposition of the base change into pieces for
+finitely many isolated points is
+`AlgebraicGeometry.exists_elementaryEtaleNeighborhood_decomposition`.
 
 ## References
 
-* [Stacks Project, Lemma 37.41.2 (Tag 02LL)](https://stacks.math.columbia.edu/tag/02LL)
 * [Stacks Project, Lemma 37.41.4 (Tag 02LN)](https://stacks.math.columbia.edu/tag/02LN)
 -/
 

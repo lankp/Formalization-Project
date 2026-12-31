@@ -15,17 +15,15 @@ public import Preliminaries.DerivedCategories.MapBifunctorReg
 /-!
 # The compatibility of the canonical map of a derived tensor product datum with the shifts
 
-A derived tensor product datum over the structure sheaf of a small site
-(`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`, Stacks 06YU)
-carries a bifunctor `tensor` with a commutation `commShift₂` with the shifts in both variables,
-and the canonical map `toTensor K L : Q K ⊗^L Q L ⟶ Q Tot(K ⊗_O L)` of Stacks 0FPH. The total
-tensor complex `Tot(- ⊗_O -)` commutes with the shifts in both variables by Mathlib's
-`CategoryTheory.Functor.map₂CochainComplex`, with the sign `(-1)^{pq}` of More on Algebra,
-Section 0FNG on the second variable. The condition stated here is that `toTensor` commutes with
-these shifts: for every `n`, the square formed by `toTensor K[n] L`, `toTensor K L` shifted, the
-commutation of `tensor` and that of `Tot`, commutes, and likewise in the second variable. Nothing
-in the other fields of a datum forces it, so it is a field of its own, `toTensor_commShift₂`, and
-`toTensorCommShift₂` reads it in the form stated here.
+A derived tensor product over the structure sheaf of a small site
+(`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`) consists of a bifunctor `tensor` with a
+commutation `commShift₂` with the shifts in both variables, and of a canonical map `toTensor K L : Q
+K ⊗^L Q L ⟶ Q Tot(K ⊗_O L)`. The total tensor complex `Tot(- ⊗_O -)` commutes with the shifts in
+both variables by Mathlib's `CategoryTheory.Functor.map₂CochainComplex`, with the sign `(-1)^{pn}`
+on the terms `K^p ⊗ L^q` for the shift by `n` in the second variable. The condition stated here is
+that `toTensor` commutes with these shifts: for every `n`, the square formed by `toTensor K[n] L`,
+`toTensor K L` shifted, the commutation of `tensor` and that of `Tot`, commutes, and likewise in the
+second variable. It is the field `toTensor_commShift₂`.
 
 ## Main definitions
 
@@ -46,9 +44,8 @@ precomposed with that of `Q` (Mathlib's `CategoryTheory.Functor.CommShift₂.pre
 `precomp₂`); the target `(K, L) ↦ Q Tot(K ⊗ L)` carries that of `Tot` postcomposed with `Q`
 (`CategoryTheory.Functor.CommShift₂.postcompInt`). `DCAG.SheafOfModules.Tensor.tensorComplex`
 is a plain definition, so its commutation with the shifts is supplied explicitly as that of the
-copy `CategoryTheory.Functor.map₂HomologicalComplexReg` it unfolds to. This is the form
-AxiomMath uses on a ringed space
-(`DCAG.Cohomology.DerivedPullbackTensor.DerivedToTensorCommShift₂`).
+copy `CategoryTheory.Functor.map₂HomologicalComplexReg` it unfolds to. The condition for a ringed
+space is `DCAG.Cohomology.DerivedPullbackTensor.DerivedToTensorCommShift₂`.
 
 ## References
 

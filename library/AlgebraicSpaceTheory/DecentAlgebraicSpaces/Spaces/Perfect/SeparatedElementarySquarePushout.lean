@@ -13,9 +13,10 @@ public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.Perfect.Sepa
 # Separatedness across a cartesian elementary distinguished square
 
 Let `(U_w ⊆ W, f : N ⟶ W)` be an elementary distinguished square of algebraic spaces and `f' : U₁
-⟶ U ≅ U_w` the base change of `f`, so that `W = U ⊔_{U₁} N` as in Stacks 0DVJ.  A morphism `g : W ⟶
-Y` that is separated on `U` and `N` is separated if the graph `U₁ ⟶ U ×_Y N` is closed and the
-morphism `U₁ ×_U U₁ ⟶ N ×_Y N` maps closed sets that do not meet the diagonal to closed sets.
+⟶ U ≅ U_w` the base change of `f`, so that `W` is the pushout `U ⊔_{U₁} N` (Stacks 0DVJ).  A
+morphism `g : W ⟶ Y` that is separated on `U` and `N` is separated if the graph `U₁ ⟶ U ×_Y N` is
+closed and the morphism `U₁ ×_U U₁ ⟶ N ×_Y N` maps closed sets that do not meet the diagonal to
+closed sets.
 
 ## Main results
 
@@ -25,8 +26,10 @@ morphism `U₁ ×_U U₁ ⟶ N ×_Y N` maps closed sets that do not meet the dia
 
 ## Implementation notes
 
-The condition on `U₁ ×_U U₁` replaces the hypothesis of Stacks 0F45 and is what the proof of
-Stacks 0F4B provides.
+The condition on `U₁ ×_U U₁` replaces the hypothesis of
+`AlgebraicGeometry.Space.isSeparated_of_elementaryDistinguishedSquare` (Stacks 0F45).  It is what
+the proof of `AlgebraicGeometry.Space.hasCompactification_of_isElementaryDistinguishedSquare`
+(Stacks 0F4B) provides.
 
 ## References
 

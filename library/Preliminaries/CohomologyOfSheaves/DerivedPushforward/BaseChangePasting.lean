@@ -138,8 +138,8 @@ private theorem map_inv_comp_cancel {C E : Type*} [Category C] [Category E] (F :
     (B : F.obj V₂ ⟶ T) : F.map A' ≫ F.map A ≫ B = B := by
   rw [← Category.assoc, ← F.map_comp, hA, F.map_id, Category.id_comp]
 
-/-- The cocycle identity of Tag 0D5S with the first factor inverted, which is the form in which
-the upper square's comparison is absorbed. -/
+/-- The coherence of the isomorphisms `derivedPullbackCompIsoCanonical` for three composable
+morphisms, with the first factor inverted. -/
 private theorem compIsoCanonical_inv_map_comp_assoc (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ W)
     (M : DerivedCategory (SheafOfModules.{u} (structureSheafRing W))) :
     (derivedPullback f).map ((derivedPullbackCompIsoCanonical g h).inv.app M) ≫
@@ -159,8 +159,8 @@ private theorem eqToIso_derivedPullback_hom_app {A C : RingedSpace.{u, u}} {a b 
   subst e
   simp
 
-/-- Changing the second argument of the composition isomorphism of Tag 0D5S along an equality of
-morphisms. -/
+/-- Changing the second argument of the isomorphism `derivedPullbackCompIsoCanonical` along an
+equality of morphisms. -/
 private theorem compIsoCanonical_hom_app_congr_right {A B C : RingedSpace.{u, u}} (a : A ⟶ B)
     {b b' : B ⟶ C} (e : b = b')
     (M : DerivedCategory (SheafOfModules.{u} (structureSheafRing C))) :
@@ -173,8 +173,8 @@ private theorem compIsoCanonical_hom_app_congr_right {A B C : RingedSpace.{u, u}
   subst e
   simp
 
-/-- Changing the first argument of the composition isomorphism of Tag 0D5S along an equality of
-morphisms. -/
+/-- Changing the first argument of the isomorphism `derivedPullbackCompIsoCanonical` along an
+equality of morphisms. -/
 private theorem compIsoCanonical_hom_app_congr_left {A B C : RingedSpace.{u, u}}
     {a a' : A ⟶ B} (e : a = a') (c : B ⟶ C)
     (M : DerivedCategory (SheafOfModules.{u} (structureSheafRing C))) :
@@ -224,8 +224,9 @@ private theorem derivedPullbackCompIsoLeft_eq {X' X S' S : RingedSpace.{u, u}} (
         eqToIso (congrArg (fun q : X' ⟶ S ↦ derivedPullback q) sq.symm) :=
   rfl
 
-/-- The comparison down the left and along the bottom, split into the composition isomorphism of
-Tag 0D5S and the transport along the commutativity of the square. -/
+/-- The comparison down the left and along the bottom is the isomorphism
+`derivedPullbackCompIsoCanonical` followed by the transport along the commutativity of the square.
+-/
 private theorem derivedPullbackCompIsoLeft_hom {X' X S' S : RingedSpace.{u, u}} (g' : X' ⟶ X)
     (f' : X' ⟶ S') (f : X ⟶ S) (g : S' ⟶ S) (sq : g' ≫ f = f' ≫ g) :
     (derivedPullbackCompIsoLeft g' f' f g sq).hom =
@@ -234,8 +235,8 @@ private theorem derivedPullbackCompIsoLeft_hom {X' X S' S : RingedSpace.{u, u}} 
   rw [derivedPullbackCompIsoLeft_eq, Iso.trans_hom]
 
 /-- The comparison of iterated derived pullbacks around a commutative square, as a 2-square on
-three explicit factors: the composition isomorphism of Tag 0D5S down the left and along the
-bottom, the transport along the commutativity of the square, and the inverse of the composition
+three explicit factors: the isomorphism `derivedPullbackCompIsoCanonical` down the left and along
+the bottom, the transport along the commutativity of the square, and the inverse of the composition
 isomorphism along the top and down the right. -/
 private theorem derivedPullbackSquare_eq_mk {X' X S' S : RingedSpace.{u, u}} (g' : X' ⟶ X)
     (f' : X' ⟶ S') (f : X ⟶ S) (g : S' ⟶ S) (sq : g' ≫ f = f' ≫ g) :

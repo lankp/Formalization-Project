@@ -290,11 +290,11 @@ $\xi^\prime:=\nu^\prime[2]\circ\theta_{A^\prime/A}$, and $\xi:=\nu[2]\circ\theta
 every $M\in D(R)$, the restriction of scalars of $\xi\otimes_R^{\mathbf{L}}M$ agrees with
 $\xi^\prime\otimes_{A^\prime}^{\mathbf{L}}M$ in $D(A^\prime)$."
 
-Here `S` is the source's $A'$; as in Lemma 4.4 the surjections onto `S` and `R` may have different
-sources `P.Ring` and `P'.Ring`, related by a morphism of extensions `g`, and the source's statement
-is the case where `g` is the identity of `A`.  The isomorphism `commShiftIso` identifies the
-restriction of a shift with the shift of the restriction.  `k` is a commutative ring and the
-algebras are projective over `k`, which holds over a field; no finiteness is assumed. -/
+Here `S` is $A'$.  The surjections onto `S` and `R` may have different sources `P.Ring` and
+`P'.Ring`, related by a morphism of extensions `g`; the source's statement is the case where `g` is
+the identity of `A`.  The isomorphism `commShiftIso` identifies the restriction of a shift with the
+shift of the restriction.  `k` is a commutative ring and the algebras are projective over `k`, which
+holds over a field; no finiteness is assumed. -/
 @[paper Lan26l "lem:restriction"]
 theorem map_diagonalExtOperator_conormalExtClass (M : DerivedCategory (ModuleCat.{u} R)) :
     (ModuleCat.restrictScalars.{u, u, u} (algebraMap S R)).mapDerivedCategory.map

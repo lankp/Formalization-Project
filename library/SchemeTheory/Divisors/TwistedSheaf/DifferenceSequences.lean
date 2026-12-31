@@ -124,7 +124,7 @@ private theorem exists_differenceSequences_core (k : Type u) [Field k] {X : Sche
     natDimSupp_lt_natDimSupp_of_isNowhereDense_of_supp_eq_univ k f G _ hCμcoh hsupp hndμ hG0⟩
 
 /-- The statement of `exists_differenceSequences_core` for the tensor product
-`DCAG.SheafOfModules.TensorSheafification.tensorSheaf`. -/
+`DCAG.SheafOfModules.Tensor.sheafTensor`. -/
 theorem exists_differenceSequences_of_supp_eq_univ (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (L : X.Modules)
     [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]

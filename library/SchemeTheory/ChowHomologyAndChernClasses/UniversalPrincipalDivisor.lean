@@ -16,71 +16,26 @@ public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Schemes.Glueing.ProjectiveLineProper
 
 /-!
-# The graph of a rational function in `X ×_S ℙ¹_S`
+# Sections and the affine chart of the relative projective line
 
-Let `f : X ⟶ S` and let `s` be a section of `𝒪_X` over an open `U ⊆ X`. Because the first
-affine chart of the projective line is `Spec ℤ[T]`, the section `s` is the coordinate of a
-morphism `U ⟶ 𝔸¹_S ⟶ ℙ¹_S` over `S`, and pairing it with the inclusion `U ⟶ X` gives the
-*graph* `U ⟶ X ×_S ℙ¹_S`. The scheme-theoretic image `Y` of the graph is the closure of the
-graph, and this file constructs it together with its two projections `p : Y ⟶ X`,
-`q : Y ⟶ ℙ¹_S`, the open `p⁻¹(U) ⊆ Y`, and the pullbacks `Y₀ = q⁻¹D₀`, `Y_∞ = q⁻¹D_∞` of the
-two distinguished divisors of `ℙ¹_S`.
-
-The divisors themselves are the kernel ideal sheaves of the zero and the infinity section
-`S ⟶ ℙ¹_S`; since `ℙ¹_S ⟶ S` is separated, those sections are closed immersions, so `D₀` and
-`D_∞` are genuinely the images of the sections and each is isomorphic to `S`.
-
-Tag 02RQ asserts, for `X` integral locally of finite type over a Chow base and `s` a unit
-section on a dense open, that `p` is proper, that it restricts to an isomorphism over `U`, that
-the pullbacks of `D₀` and `D_∞` along `q` are defined, and that the resulting cycles compute
-the principal divisor `div(s) = [Y₀] - [Y_∞]` on `Y` and, after proper pushforward along `p`,
-on `X`. What is proved here is the geometry those statements are about, together with parts (1)
-and (2). Part (1) holds for an arbitrary section of an arbitrary open, because `Y` is closed in
-`X ×_S ℙ¹_S` and `X ×_S ℙ¹_S ⟶ X` is proper, being a base change of `ℙ¹_ℤ ⟶ Spec ℤ`. Part (2)
-is proved here for `U ⟶ X` quasi-compact, which is what makes `Y` the *closure* of the graph
-rather than a larger closed subscheme, and which holds in a Chow situation; see the
-implementation notes.
+Let `ℙ¹_S` be the relative projective line over a scheme `S`. It is proper over `S`. An integral
+point `e` of `ℙ¹_ℤ` gives a section `S ⟶ ℙ¹_S`, which is a closed immersion, and the first chart of
+`ℙ¹_ℤ` gives an open immersion `𝔸¹_S ⟶ ℙ¹_S`. Both are base changes along the projection
+`ℙ¹_S ⟶ ℙ¹_ℤ`, so their images are preimages.
 
 ## Main definitions
 
-* `DCAG.Chow.lineConstantSection`: the section `S ⟶ ℙ¹_S` cut out by an integral point of
-  `ℙ¹_ℤ`.
-* `DCAG.AlgebraicGeometry.GenericPointDecomposition.affineLineOver`, `DCAG.Chow.affineChart`
-  and `DCAG.Chow.affineCoordinate`: the affine line `𝔸¹_S`, its canonical open immersion into
-  `ℙ¹_S`, and its coordinate `T₁/T₀`.
+* `DCAG.Chow.lineConstantSection`: the section `S ⟶ ℙ¹_S` of an integral point of `ℙ¹_ℤ`.
+* `DCAG.Chow.affineChart`: the morphism `𝔸¹_S ⟶ ℙ¹_S`.
 
 ## Main results
 
 * `DCAG.Chow.isProper_relativeProjectiveLine_over` and
-  `DCAG.Chow.isProper_projectiveLineProduct_fst`: `ℙ¹_S ⟶ S` and `X ×_S ℙ¹_S ⟶ X` are
-  proper.
-* `DCAG.Chow.isOpenImmersion_affineChart`: `𝔸¹_S ⟶ ℙ¹_S` is an open immersion, being a base
-  change of the chart `𝔸¹_ℤ ⟶ ℙ¹_ℤ`.
-* `DCAG.Chow.isClosedImmersion_lineConstantSection`: a constant section of `ℙ¹_S ⟶ S` is a
-  closed immersion.
-
-## Implementation notes
-
-The model of the relative projective line is the glued one, `ℙ¹_S = S ×_{Spec ℤ} ℙ¹_ℤ` with
-`ℙ¹_ℤ` the two-chart gluing of Tag 01JE, as constructed in
-`library/SchemeTheory/ChowHomologyAndChernClasses/FibreCycles.lean`. This is the model every
-neighbouring
-chapter-42 statement (Tags 02S4, 02S5, 02S6) is written against, and the one Tag 02RQ needs:
-nothing in the chapter uses the `Proj` model of the projective line, and no comparison between
-the two models is required for any statement here.
-
-`Y` is the scheme-theoretic image `Scheme.Hom.image` of the graph morphism. For `X` integral
-the graph is reduced, so its scheme-theoretic image is its closure, which is the `Y` of the
-source.
-
-The constructions are stated for an arbitrary section of an arbitrary open; the integrality of
-`X`, the density of `U` and the invertibility of the section are needed only from part (3)
-onwards. In particular part (1) holds at that generality.
-
-Properness of `p` is *not* proved by exhibiting a valuative criterion: the projection
-`X ×_S ℙ¹_S ⟶ X` is a base change of `ℙ¹_ℤ ⟶ Spec ℤ`, whose properness is
-`AlgebraicGeometry.projectiveLine_isProper`, and `Y ⟶ X ×_S ℙ¹_S` is a closed immersion, hence
-finite, hence proper.
+  `DCAG.Chow.isProper_projectiveLineProduct_fst`: `ℙ¹_S ⟶ S` and `X ×_S ℙ¹_S ⟶ X` are proper.
+* `DCAG.Chow.isOpenImmersion_affineChart`: `𝔸¹_S ⟶ ℙ¹_S` is an open immersion.
+* `DCAG.Chow.isClosedImmersion_lineConstantSection`: a constant section of `ℙ¹_S ⟶ S` is a closed
+  immersion.
+* `DCAG.Chow.range_affineChart` and `DCAG.Chow.range_lineConstantSection`: their images.
 
 ## References
 

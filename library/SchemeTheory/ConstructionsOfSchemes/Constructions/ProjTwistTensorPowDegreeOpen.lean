@@ -42,9 +42,8 @@ induction on `n` the isomorphisms
 ## Main results
 
 * `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.isInvertibleModule_twist` and
-  `isIso_twistMul` — the two clauses of goodness of `U_d`, read at the spellings the tensor-power
-  calculus and Stacks Tag 01CD are stated in.: the twists `𝒪(dn)` are invertible on `U_d`, and their
-  multiplication maps are isomorphisms.
+  `isIso_twistMul`: the twists `𝒪(dn)` are invertible on `U_d`, and their multiplication maps are
+  isomorphisms.
 * `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.theta_succ`: The isomorphism in degree `n +
   1` is the one in degree `n` tensored with `twistOneIso`, preceded by the inverse of the addition
   law of the tensor powers and followed by the multiplication.

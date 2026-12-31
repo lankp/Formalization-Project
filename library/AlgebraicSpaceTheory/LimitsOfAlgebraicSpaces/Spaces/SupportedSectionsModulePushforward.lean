@@ -20,11 +20,11 @@ image of `T` is the submodule of sections of `f_*F` supported on `T`, for the di
 
 ## Main results
 
-* `AlgebraicGeometry.Space.modulePushforward_supportedSectionsSubmodule_range_eq`: [Stacks Project,
-  Tag 085B] for the direct image of [Stacks Project, Tag 03LU]. For a morphism `f : X ⟶ Y` of
-  algebraic spaces over `S`, a closed subset `T` of the points of `Y` and an `𝒪_X`-module `F`, the
-  direct image of the subsheaf of sections of `F` supported on `|f|⁻¹T` and the subsheaf of sections
-  of `f_*F` supported on `T` have the same image in `f_*F` over every chart.
+* `AlgebraicGeometry.Space.modulePushforward_supportedSectionsSubmodule_range_eq`: for a morphism `f
+  : X ⟶ Y` of algebraic spaces over `S`, a closed subset `T` of the points of `Y` and an
+  `𝒪_X`-module `F`, the direct image of the subsheaf of sections of `F` supported on `|f|⁻¹T` and
+  the subsheaf of sections of `f_*F` supported on `T` have the same image in `f_*F` over every chart
+  ([Stacks Project, Tag 085B]).
 
 ## References
 
@@ -41,9 +41,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- The direct image `modulePushforward` of [Stacks Project, Tag 03LU] and the direct image of the
-morphism of ringed topoi of [Stacks Project, Tag 03G8] send a morphism of modules to morphisms with
-the same image on the sections over a chart. -/
+/-- The direct image `modulePushforward` ([Stacks Project, Tag 03LU]) and the direct image of the
+morphism of ringed topoi `smallEtaleRingedToposHom` ([Stacks Project, Tag 03G8]) send a morphism of
+modules to morphisms with the same image on the sections over a chart. -/
 theorem range_modulePushforward_map_val_app_eq
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
@@ -67,10 +67,10 @@ theorem setOf_sectionSupportedIn_modulePushforward_eq
           (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj F) W s} :=
   rfl
 
-/-- [Stacks Project, Tag 085B] for the direct image of [Stacks Project, Tag 03LU]. For a morphism
-`f : X ⟶ Y` of algebraic spaces over `S`, a closed subset `T` of the points of `Y` and an
-`𝒪_X`-module `F`, the direct image of the subsheaf of sections of `F` supported on `|f|⁻¹T` and the
-subsheaf of sections of `f_*F` supported on `T` have the same image in `f_*F` over every chart. -/
+/-- For a morphism `f : X ⟶ Y` of algebraic spaces over `S`, a closed subset `T` of the points of
+`Y` and an `𝒪_X`-module `F`, the direct image `modulePushforward` of the subsheaf of sections of `F`
+supported on `|f|⁻¹T` and the subsheaf of sections of `f_*F` supported on `T` have the same image in
+`f_*F` over every chart. -/
 @[stacks 085B "the equality of the two subsheaves of the direct image"]
 theorem modulePushforward_supportedSectionsSubmodule_range_eq
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)

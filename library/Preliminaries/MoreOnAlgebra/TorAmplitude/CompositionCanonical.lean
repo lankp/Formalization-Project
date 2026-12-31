@@ -12,10 +12,10 @@ public import Preliminaries.MoreOnAlgebra.TorAmplitude.CanonicalCertificate
 /-!
 # Tor amplitude and derived tensor products, at the canonical derived tensor product
 
-At the canonical derived tensor product of Stacks 0BYI, Tor amplitudes add under derived tensor
-product (Stacks 0B66), and restriction of scalars along a ring map `A → B` of Tor dimension at
-most `d` sends a complex of Tor amplitude in `[a, b]` to one of Tor amplitude in `[a - d, b]`
-(Stacks 066K), with the two rings and the carriers of the complex in independent universes.
+At the canonical derived tensor product, Tor amplitudes add under derived tensor product
+([Stacks, Tag 0B66]), and restriction of scalars along a ring map `A → B` of Tor dimension at most
+`d` sends a complex of Tor amplitude in `[a, b]` to one of Tor amplitude in `[a - d, b]`
+([Stacks, Tag 066K]), with the two rings and the carriers of the complex in independent universes.
 
 ## Main definitions
 
@@ -28,8 +28,9 @@ most `d` sends a complex of Tor amplitude in `[a, b]` to one of Tor amplitude in
 
 ## Main results
 
-* `DCAG.TorAmplitude.hasTorAmplitudeCanonical_derivedTensorProduct`: Stacks 0B66 at the
-  canonical derived tensor product.
+* `DCAG.TorAmplitude.hasTorAmplitudeCanonical_derivedTensorProduct`: if `K` has Tor amplitude in
+  `[a, b]` over `B` and `L` in `[c, d]` over `A`, then `K ⊗_B^L L` has Tor amplitude in
+  `[a + c, b + d]` over `A`.
 
 ## References
 

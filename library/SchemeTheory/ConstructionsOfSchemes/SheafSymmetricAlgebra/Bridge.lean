@@ -14,8 +14,9 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.Algebra
 # Commutative sheaves of graded algebras on a scheme
 
 A sheaf of `ℤ`-graded algebras on a scheme `S` which is commutative, vanishes in negative degrees
-and has quasi-coherent homogeneous parts is a quasi-coherent graded `𝒪_S`-algebra as in [Stacks, Tag
-01NN].
+and has quasi-coherent homogeneous parts is a quasi-coherent graded `𝒪_S`-algebra,
+`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra`, from which the relative `Proj` is
+constructed ([Stacks, Tag 01NN]).
 
 ## Main definitions
 

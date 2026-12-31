@@ -20,180 +20,46 @@ public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RepresentableOpenSubsp
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Finite
 
 /-!
-# The étale neighbourhood and the point of Stacks 03FM
+# The finite part of a groupoid scheme and its points over a point of the objects
 
-Stacks 03FM says that in the strong splitting situation of Stacks 04RL there exist an algebraic
-space `U'`, an étale morphism `U' ⟶ U` and a point `u' : Spec κ(u) ⟶ U'` lying over
-`u : Spec κ(u) ⟶ U` such that the restriction `R' = R|_{U'}` is *strongly split* over `u'`;
-Stacks 0DTC says the same, with *split* in place of *strongly split*, in the splitting situation
-of Stacks 0DTB.  Both proofs open the same way: `U'` is the object space of the finite part
-`(U', Z_univ, s', t', c')` of Stacks 04RU, the étale morphism is its projection `g : U' ⟶ U`, and
-the point `u'` is the pair `(u, Z_u)` coming from a decomposition
-`F_u = Z_u ⨿ Rest` of the fibre `F_u = R ×_{s, U} Spec κ(u)` of the source over `u` into open and
-closed pieces with `Z_u` finite over `κ(u)`.
+Let `(U, R, s, t, c)` be a groupoid scheme with separated source and target locally of finite type,
+read as a groupoid in algebraic spaces over the big fppf site (`GroupoidScheme.realization`). Its
+*finite part* is a groupoid `(U', Z_univ, s', t', c')` with an étale morphism `g : U' ⟶ U`: over a
+scheme `T`, a section of `U'` is a morphism `T ⟶ U` with an open subspace of `T ×_U R` that is
+finite over `T` and contains the unit section ([Stacks, Tag 04RU]).
 
-This file carries out that opening in the strong splitting situation and proves **three of the
-four assertions of Stacks 03FM**: the algebraic space `U'`, the étale morphism `g : U' ⟶ U` and
-the point `u'` over `u` are all produced, with nothing about them assumed.  The fourth assertion,
-that `R|_{U'}` is strongly split over `u'`, is not reached *here*; it is proved in
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/EtaleLocalizationArrowContainment.lean`, as
-`AlgebraicGeometry.Space.exists_stronglySplit_of_strongSplittingSituation`, which is where the
-`@[stacks 03FM]` attribute sits.  Stacks 0DTC is likewise not reached here; it is proved in
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/EtaleLocalizationStabilizerContainment.lean`, as
-`DCAG.Groupoids.GroupoidScheme.exists_split_of_splittingSituation`, which carries the
-`@[stacks 0DTC]` attribute.  What this file does and does not reach is described in the
-implementation notes below, and no attribute here claims either tag.
+Let `u` be a point of `U` and `F_u = R ×_{s, U} Spec κ(u)` the fibre of the source. An open of `F_u`
+that is finite over `κ(u)` gives an open subspace of `Spec κ(u) ×_U R` finite over `Spec κ(u)`, so a
+section over `Spec κ(u)` of the presheaf of finite open subspaces. If the open contains the unit
+arrow at `u`, this is a point of `U'` over `u`. Such points are the start of the étale localization
+of a groupoid at `u` ([Stacks, Tag 03FM]).
 
-The construction of the point is the content.  Writing `T₀ = Spec κ(u)` for the residue field
-point read in the site over `S`, the finite part of the source has, as its `T₀`-valued sections,
-the pairs consisting of a morphism `T₀ ⟶ U` and an open subspace of `T₀ ×_U R` finite over `T₀`
-containing the unit section (Stacks 04PC, 04PE and 04RR).  So a point of `U'` over `u` is exactly
-an open `Z_u` of the fibre `F_u` which is finite over `κ(u)` and contains `e(u)`, and the étale
-localization of Stacks 04RL supplies one:
-`AlgebraicGeometry.Space.StrongSplittingSituation.exists_fiberOpens_stabilizer` produces the open
-and closed piece of `F_u` supported on the arrows whose source and target are both `u`.  Three
-comparisons turn that scheme-level open into a section of the finite part: the fibre formed in the
-site has the scheme-theoretic fibre `F_u` as its underlying scheme, an open subscheme of a scheme
-of the site is again a scheme of the site, and the range of the resulting monomorphism of
-presheaves is an open subspace of the ambient fibre product finite over `T₀`.
+## Main definitions
 
-## Main results
-
-* `AlgebraicGeometry.Space.realizationFinitePart`: **Stacks 04RU, clauses (1) and (2)** for the
-  realization of a groupoid scheme whose source and target are separated and locally of finite
-  type as morphisms of schemes.  Its `objects` is `U'`, its `objectProjection` the étale
-  `g : U' ⟶ U`, and `AlgebraicGeometry.Space.FinitePartUniversalOpen.groupoid` and
-  `AlgebraicGeometry.Space.FinitePartUniversalOpen.hom` upgrade it to the groupoid
-  `(U', Z_univ, s', t', c')` with its canonical morphism to `(U, R, s, t, c)`.
-* `AlgebraicGeometry.Space.fibreFiniteOpenSubspace`: the pair `(u, Z_u)` of Stacks 04PC attached
-  to an open of `F_u` finite over `κ(u)`.
+* `AlgebraicGeometry.Space.realizationFinitePart`: the finite part of the realization of a groupoid
+  scheme whose source and target are separated and locally of finite type.
+* `AlgebraicGeometry.Space.unitFibreSection`: the unit arrow at `u` as a section of the fibre.
+* `AlgebraicGeometry.Space.fibreFiniteOpenSubspace`: the finite open subspace attached to an open of
+  `F_u` finite over `κ(u)` ([Stacks, Tag 04PC]).
+* `AlgebraicGeometry.Space.fibrePresheafSection`: the corresponding section over `Spec κ(u)`.
 
 ## Implementation notes
 
-### Carried hypotheses
+The hypotheses `hS`, `hU`, `hR`, `hP` and `hK` say that the site contains the base scheme, the
+object scheme, the arrow scheme, the scheme of composable pairs and `Spec κ(u)`.
 
-Beyond the standing hypotheses of Situation 04RL, which are the fields of
-`AlgebraicGeometry.Space.StrongSplittingSituation` and are all consumed, the statements carry
-only hypotheses that the big fppf site is large enough to see the schemes involved: `hS`, `hU`,
-`hR`, `hP` that the site contains the base scheme, the object scheme, the arrow scheme and the
-scheme of composable pairs — the same four that
-`DCAG.Groupoids.GroupoidScheme.realization` needs in order to exist at all — and `hK` that it
-contains `Spec κ(u)`.  Nothing about `U'`, about the étale morphism or about the point is
-assumed: `U'` is `AlgebraicGeometry.Space.realizationFinitePart`, which is built from the
-separatedness and local finite type hypotheses of the situation through
-`AlgebraicGeometry.Space.finitePartUniversalOpen`, and the point is built from the fibre
-decomposition.  No hypothesis is placed on the fibre of the source beyond Situation 04RL: the
-finiteness of the set of arrows from `u` to itself and the quasi-finiteness of `s` along it enter
-exactly once, through `exists_fiberOpens_stabilizer`.
-
-The unit of a finite part is *not* assumed to be the Yoneda image of the identity `e : U ⟶ R` of
-the groupoid scheme.  It is whatever morphism the structure
-`AlgebraicGeometry.Space.FinitePartUniversalOpen` carries, namely the pointwise identity of the
-realization, and only two facts about it are used: that it is a section of the source
-(`unit_source`, a field) and a section of the target
-(`AlgebraicGeometry.Space.FinitePartUniversalOpen.unit_comp_target`).  That is enough here,
-because the open `Z_u` of Situation 04RL is characterized by its arrows having target `u`.
-
-### What is not reached here, and where it is reached
-
-*The splitting condition of Stacks 03FM.*  Stacks derives it by exhibiting `Z_univ` as an open
-subspace of the arrow space of `R|_{U'}`: since `Z_univ ⊂ R ×_{s, U, g} U'` is open and
-`R' → R ×_{s, U, g} U'` is étale, being a base change of `g`, the morphism `Z_univ → R'` is an
-open immersion, so that `Z_univ` becomes the `arrows` field of an
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.OpenFiniteSubgroupoid` of `R|_{U'}`, which is what
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.StrongSplitting` asks for; the remaining step is
-that every arrow of `R'` with both endpoints `u'` lifts to `Z_univ`, via the triple
-`(s ∘ z, Z_u ×_{Spec κ(u)} Spec k, z)`.  Neither step is carried out in this file; both are
-carried out in
-`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/EtaleLocalizationStrongSplitting.lean` and
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/EtaleLocalizationArrowContainment.lean`, which
-assemble Stacks 03FM.  The conditional derivation of the splitting from an open finite
-subgroupoid cut out by an open of `U` is in
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/EtaleLocalizationSplittingCriterion.lean`, and
-this file does not feed it either: its hypothesis bundles `U'` and the subgroupoid together, so
-the `U'` produced here is not the `U'` that statement assumes.
-
-*Stacks 0DTC.*  Not reached here in any form, and no attribute of this file mentions it.  The
-obstruction for this file is specific: the point produced here needs the chosen open `Z_u` to
-contain the unit arrow at `u`, and in Situation 0DTB the open supplied by
-`AlgebraicGeometry.Space.SplittingSituation.exists_fiberOpens_stabilizer` is supported on the
-fibre of the *stabilizer* over `u`.  Seeing that the unit arrow lies there means identifying the
-unit of the finite part — the pointwise identity of the realization — with the Yoneda image of
-the identity `e : U ⟶ R` of the groupoid scheme, since a point of the arrow scheme with both
-endpoints `u` need not lie on the stabilizer (the remark on
-`AlgebraicGeometry.Space.StrongSplittingSituation.toSplittingSituation`).  That identification is
-not proved here — and, as
-`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/EtaleLocalizationStabilizerMembership.lean`
-shows, it is not what the tag needs: the unit is a *section*, so
-`AlgebraicGeometry.exists_stabilizer_lift` factors it through the stabilizer group scheme
-directly.  Stacks 0DTC itself is
-`DCAG.Groupoids.GroupoidScheme.exists_split_of_splittingSituation` of
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/EtaleLocalizationStabilizerContainment.lean`.
-
-*The unit of the finite part and the identity of the groupoid scheme.*  The unit is the
-pointwise identity of the realization, and that it is the Yoneda image of the identity
-`e : U ⟶ R` of the groupoid scheme is
-`DCAG.Groupoids.GroupoidScheme.unit_hom_eq_yoneda_map_identity` of
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/EtaleLocalizationQuasiSplittingPoint.lean`.
-Nothing in this file uses it: only `unit_source` and
-`AlgebraicGeometry.Space.FinitePartUniversalOpen.unit_comp_target` are needed here.
-
-*Finiteness of `s'` and `t'`.*  Not needed: `AlgebraicGeometry.Space` `.FinitePartUniversalOpen`
-`.source_finite` and the target side of the assembled groupoid are about `Z_univ` over `U'`, and
-no statement of this file mentions them.
-
-### Restated private declarations
-
-Two private declarations of
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/EtaleCover.lean`
-are restated as definitions rather than as the existence statements they are
-there, so that the data they produce is available on the nose:
-`AlgebraicGeometry.Space.finiteOpenSubspaceOfRange'` for
-`exists_finiteOpenSubspace_of_represented_open`, and
-`AlgebraicGeometry.Space.etaleLocalSiteOpenObject`
-together with `AlgebraicGeometry.Space.siteOpenMap` for `exists_site_open_immersion`.  They are
-public here because the module system does not let a public declaration mention a private one.
-
-### Why the Stacks 03FM attribute is withheld
-
-Stacks 03FM is a single existential assertion whose substance is that the restriction `R|_{U'}`
-is *strongly split* over `u'`. It is not a tag with separable numbered conditions, so there is no
-clause of it that the statement below proves: what is proved is the étale localization -- the
-existence of `U'`, of the étale `g : U' ⟶ U` and of the point `u'` -- which is an *input* to 03FM
-rather than one of its assertions.
-
-This repository distinguishes the two cases, and the distinction is what decides this file. A
-qualified attribute is used where a declaration proves one of a tag's separable assertions, as in
-`@[stacks 0BGY "the base-change functor is faithful"]`. The attribute is *withheld* where what is
-proved is an input or a strictly weaker statement: see
-`library/SchemeTheory/ConstructionsOfSchemes/ProjTwists/Basic.lean`, whose implementation notes say
-that
-tagging
-such inputs "would report the tag as formalized when its assertions are not", and
-`library/SchemeTheory/PropertiesOfSchemes/SectionExtensionAffineCover/Basic.lean`, which withholds
-`@[stacks 01PW]` because one half of that tag is unproved. This file is the second case.
-
-What is missing from *this file* is the presentation of `Z_univ` as the arrow space of an open
-finite subgroupoid of `R|_{U'}`, and the containment
-`{r' : s'(r') = u', t'(r') = u'} ⊆ |Z_univ|`.  Both are supplied elsewhere in the library —
-the first in
-`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/EtaleLocalizationStrongSplitting.lean`, the
-second in
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/EtaleLocalizationArrowContainment.lean` — and it
-is the latter file, which has them both, that carries `@[stacks 03FM]`.
+The fibre formed in the site has `F_u` as its underlying scheme
+(`AlgebraicGeometry.Space.etaleLocalFibreIso`), and an open subscheme of a scheme of the site lies
+in the site. So an open of `F_u` gives a monomorphism of presheaves into `Spec κ(u) ×_U R`, whose
+range is the open subspace.
 
 ## References
 
 * [Stacks Project, Tag 03FM](https://stacks.math.columbia.edu/tag/03FM)
-* [Stacks Project, Tag 0DTC](https://stacks.math.columbia.edu/tag/0DTC)
 * [Stacks Project, Tag 04PC](https://stacks.math.columbia.edu/tag/04PC)
 * [Stacks Project, Tag 04PE](https://stacks.math.columbia.edu/tag/04PE)
-* [Stacks Project, Tag 04RK](https://stacks.math.columbia.edu/tag/04RK)
-* [Stacks Project, Tag 04RL](https://stacks.math.columbia.edu/tag/04RL)
-* [Stacks Project, Tag 04RQ](https://stacks.math.columbia.edu/tag/04RQ)
 * [Stacks Project, Tag 04RR](https://stacks.math.columbia.edu/tag/04RR)
 * [Stacks Project, Tag 04RU](https://stacks.math.columbia.edu/tag/04RU)
-* [Stacks Project, Tag 0DTB](https://stacks.math.columbia.edu/tag/0DTB)
 * [Stacks Project, Tag 000R](https://stacks.math.columbia.edu/tag/000R)
 -/
 
@@ -262,7 +128,7 @@ def realizationFinitePart [AlgebraicGeometry.IsSeparated G.source.left]
     (isLocallyOfFiniteType_realization_source G C hS hU hR hP)
     (isLocallyOfFiniteType_realization_target G C hS hU hR hP)
 
-/-! ### Restated private helpers -/
+/-! ### Finite open subspaces from represented opens -/
 
 attribute [local instance] AlgebraicGeometry.schemeSizeBelow_isClosedUnderIsomorphisms
   AlgebraicGeometry.schemeSizeBelow_isClosedUnderLimitsOfShape_walkingCospan
@@ -271,12 +137,9 @@ attribute [local instance] AlgebraicGeometry.schemeSizeBelow_isClosedUnderIsomor
   DCAG.Morphisms.isFinite_isZariskiLocalAtTarget
   DCAG.Morphisms.isFinite_respectsIso
 
-/-- **Stacks 04PC** from a represented open: the range of a monomorphism of presheaves out of
-a representable, which is an open immersion into the ambient fibre product and whose projection
-to the base is finite, is a finite open subspace of that fibre product.  This is the content of
-the private existence statement `exists_finiteOpenSubspace_of_represented_open` of
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/EtaleCover.lean`, restated as a
-definition so that the pair it produces is the range on the nose. -/
+/-- The range of a monomorphism of presheaves out of a representable, which is an open immersion
+into the ambient fibre product and whose projection to the base is finite, is a finite open subspace
+of that fibre product ([Stacks, Tag 04PC]). -/
 def finiteOpenSubspaceOfRange'
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
@@ -310,12 +173,9 @@ def finiteOpenSubspaceOfRange'
     simpa [← Category.assoc, Z] using hfin
   exact ⟨a, Z, ⟨hZ, hopen⟩, isFinite_of_presheaf_isFinite _ hfinite⟩
 
-/-- An open subscheme of the underlying scheme of an object of the site, as an object of the
-site: it lies in the site because an open immersion is a monomorphism locally of finite
-presentation, by Stacks 000R (3).  This is the data produced by the private existence statement
-`exists_site_open_immersion` of
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/EtaleCover.lean`, restated as a
-definition so that the comparison with the open subscheme is an equality. -/
+/-- An open subscheme of the underlying scheme of an object of the site, as an object of the site:
+it lies in the site because an open immersion is a monomorphism locally of finite presentation
+([Stacks, Tag 000R], part (3)). -/
 def etaleLocalSiteOpenObject
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (T : BigFppfOver B S hS)
@@ -415,14 +275,9 @@ theorem fibreIso_hom_comp_fiberToSpecResidueField :
 variable (hP : C.Contains (pullback G.source G.target).left)
   (F : FinitePartUniversalOpen (G.realization C hS hU hR hP))
 
-/-- The unit arrow `e(u) : Spec κ(u) ⟶ R` of the finite part at the residue field point: the
-unique morphism of the site whose Yoneda image is the canonical point of `U` followed by the
-unit of the finite part.
-
-The unit is not assumed to be the Yoneda image of the identity of the groupoid scheme; it is
-whatever morphism the finite part carries, and only the two identities
-`AlgebraicGeometry.Space.unitArrowSite_comp_source` and
-`AlgebraicGeometry.Space.unitArrowSite_comp_target` are used about it. -/
+/-- The unit arrow `e(u) : Spec κ(u) ⟶ R` of the finite part at the residue field point: the unique
+morphism of the site whose Yoneda image is the canonical point of `U` followed by the unit of the
+finite part. -/
 def unitArrowSite :
     schemeSiteObject C hS (X := residueOver G u) hK ⟶ schemeSiteObject C hS (X := G.arrows) hR :=
   yoneda.preimage (yoneda.map (residueSiteMap G C hS hU u hK) ≫ F.unit.hom)
@@ -613,9 +468,9 @@ theorem presheaf_isFinite_fibreOpenPresheafMap
   rw [hmap]
   exact hWfin
 
-/-- **The pair `(u, Z_u)` of Stacks 04PC** attached to an open `W` of the fibre `F_u` finite
-over `κ(u)`: the canonical morphism `Spec κ(u) ⟶ U` together with `W` read as an open subspace
-of `Spec κ(u) ×_{u, U, s} R` whose projection to `Spec κ(u)` is finite. -/
+/-- **The pair `(u, Z_u)`** attached to an open `W` of the fibre `F_u` finite over `κ(u)`: the
+canonical morphism `Spec κ(u) ⟶ U` together with `W` read as an open subspace of `Spec κ(u) ×_{u, U,
+s} R` whose projection to `Spec κ(u)` is finite ([Stacks, Tag 04PC]). -/
 def fibreFiniteOpenSubspace
     (hWfin : AlgebraicGeometry.IsFinite (W.ι ≫ G.source.left.fiberToSpecResidueField u)) :
     FiniteOpenSubspace C S hS (G.realization C hS hU hR hP).source
@@ -629,15 +484,13 @@ def fibreFiniteOpenSubspace
     (isOpenImmersion_fibreOpenPresheafMap G C hS hU hR u hK W)
     (presheaf_isFinite_fibreOpenPresheafMap G C hS hU hR u hK W hWfin)
 
-/-! ### The unit section lands in the open -/
-
 variable (hW : ∀ x : G.source.left.fiber u,
   x ∈ W ↔ G.target.left (G.source.left.fiberι u x) = u)
 
 /-! ### The point of the finite part over the residue field point -/
 
 /-- The pair `(u, Z_u)` read as a `Spec κ(u)`-valued section of the finite part of the source,
-through the bijection of Stacks 04PE. -/
+through the bijection `finiteOpenSubspaceEquiv` ([Stacks, Tag 04PE]). -/
 def fibrePresheafSection
     (hWfin : AlgebraicGeometry.IsFinite (W.ι ≫ G.source.left.fiberToSpecResidueField u)) :
     (finiteOpenSubspacePresheaf C S hS (G.realization C hS hU hR hP).source).toFunctor.obj

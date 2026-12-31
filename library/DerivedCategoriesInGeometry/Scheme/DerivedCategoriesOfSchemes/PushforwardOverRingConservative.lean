@@ -16,8 +16,9 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Refl
 Let `f : X ⟶ S` be a morphism of schemes and `Φ : D(𝒪_X) ⥤ D(f_* 𝒪_X)` the derived direct image over
 `f_* 𝒪_X`. Restriction of scalars along `𝒪_S ⟶ f_* 𝒪_X` is exact and does not change the underlying
 sheaf of abelian groups. Hence `H^i(ΦE) = 0` if and only if `H^i(Rf_*E) = 0`. For an affine morphism
-and `E` with quasi-coherent cohomology this holds if and only if `H^i(E) = 0`. This is a step of
-[Stacks, Tag 0AVW].
+and `E` with quasi-coherent cohomology this holds if and only if `H^i(E) = 0`. So `Φ` reflects zero
+objects among those with quasi-coherent cohomology, a step in the proof that it is an equivalence
+onto `D_QCoh(f_* 𝒪_X)` ([Stacks, Tag 0AVW]).
 
 ## Main results
 

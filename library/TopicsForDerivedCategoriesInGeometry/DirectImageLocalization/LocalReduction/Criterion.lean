@@ -160,7 +160,10 @@ theorem full_and_faithful_quotientPush_of_etaleLocalRing (hX : IsNoetherianSpace
 
 /-- **Theorem 11.14 (1)** (`thm:spaces-singular-ff`): let `f : Y ⟶ X` be a proper morphism of
 Noetherian algebraic spaces with `𝒪_X ≅ Rf_*𝒪_Y`, and `g : Y' ⟶ Y` a proper morphism from a regular
-algebraic space with `𝒪_Y ≅ Rg_*𝒪_{Y'}`.  Then the conclusions of Theorem 11.8 hold for `f`.
+algebraic space with `𝒪_Y ≅ Rg_*𝒪_{Y'}`.  Suppose that at each point of `Z` at which `X` is not
+regular the completed étale local ring has property (FF).  Then `Φ^Z_f` is fully faithful with dense
+image, and an equivalence if the fibres of `f` over the points of `Z` have index `1`, as in
+`full_and_faithful_quotientPush_of_etaleLocalRing` for regular `Y`.
 
 Source statement: "Let $f\colon Y \to X$ be a proper morphism of Noetherian algebraic spaces with
 $\mathcal{O}_X \cong \mathbf{R}f_\ast\mathcal{O}_Y$. Suppose that there exist a regular Noetherian

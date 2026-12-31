@@ -38,8 +38,8 @@ $\partial\sigma+\sigma\partial=\operatorname{id}-\iota\pi$.
 
 The factors $\Sigma\widetilde A$ are added one at a time from the left: with $Y_0=U$ and
 $Y_{p+1}=\Sigma\widetilde A\otimes_RY_p$, the part $\partial''$ is $v\otimes\tilde a\otimes
-y\mapsto(-1)^{|v|}(va\otimes y-v\otimes ay)$ for $y\in Y_p$, where $ay$ contains the other terms of
-the printed sum.
+y\mapsto(-1)^{|v|}(va\otimes y-v\otimes ay)$ for $y\in Y_p$, where $ay$ contains the products of the
+factors of `y`.
 
 ## References
 

@@ -28,12 +28,11 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.N
 public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Locality
 
 /-!
-# Non-vacuity of the hypotheses of `library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/`
+# Relatively perfect complexes for the identity morphism
 
-The hypothesis-carrying notions of GL26 §4 (`sec:relative_perfect`) as rendered in
-`library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/` are satisfiable.  On the affine
-(quasi-compact, quasi-separated)
-space `X = h_{T₀}` of an affine object `T₀` of the site, with `f = 𝟙 X`:
+The notions and hypotheses of `library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/` are
+satisfiable ([GL26, Section 4]). On the affine (quasi-compact, quasi-separated) space `X = h_{T₀}`
+of an affine object `T₀` of the site, with `f = 𝟙 X`:
 
 * `𝟙 X` is quasi-compact, quasi-separated, flat, étale, surjective, an open immersion and affine,
   and the square of identities is cartesian;
@@ -50,18 +49,18 @@ space `X = h_{T₀}` of an affine object `T₀` of the site, with `f = 𝟙 X`:
   `isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated` applies; in particular the
   hypothesis `haffu` of `isRelativelyPerfect_iff_etaleLocally_of_affine_charts` and `hrefl` of
   `isRelativelyPerfect_iff_etaleLocally_of_pushReflectsBounded` are satisfiable (every morphism from
-  an affine scheme to `X` is affine, Stacks 08GB (4)).
+  an affine scheme to a separated space `X` is affine).
 
-So Lemmas 4.3, 4.4 (factorized), Propositions 4.5, 4.6, Corollary 4.7 and Theorem 4.8 apply
-(`nonVacuity_isRelativelyPerfect`).  The proof uses AxiomMath's
-`AlgebraicGeometry.Space.isAbsolutelySeparated_of_isAffineSpace`.
+So the theorems on the direct image of bounded complexes, on morphisms whose direct image reflects
+boundedness, and on the descent of relative perfectness along flat and étale coverings apply to
+this example (`nonVacuity_isRelativelyPerfect`).
 
 ## Main results
 
 * `DCAG.Examples.id_properties`: the identity of an algebraic space is quasi-compact,
   quasi-separated, étale, flat, surjective, an open immersion and affine.
-* `DCAG.Examples.nonVacuity_isRelativelyPerfect`: non-vacuity of GL26 §4 as rendered in
-  `library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/`.
+* `DCAG.Examples.nonVacuity_isRelativelyPerfect`: hypotheses and conclusions of these theorems for
+  the identity of an affine space and the zero object.
 
 ## References
 
@@ -99,9 +98,8 @@ theorem id_properties (X : AlgebraicSpaces B S hS) :
   exact ⟨hqc, WeakApproximability.isQuasiSeparated_of_isOpenImmersion (𝟙 X) hoi, hét,
     isFlat_of_isEtale B S hS hét, AlgebraicSpace.isSurjective_id X, hoi, haff⟩
 
-/-- **Non-vacuity of GL26 §4 as rendered in
-`library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/`**: on the affine space
-`X = h_{T₀}` with `f = 𝟙 X` and `E = 0`, every hypothesis of
+/-- The theorems on relatively perfect complexes ([GL26, Lemma 4.3 to Theorem 4.8]) are not empty:
+on the affine space `X = h_{T₀}` with `f = 𝟙 X` and `E = 0`, every hypothesis of
 `dbqc_push_of_isQuasiCompact_of_isQuasiSeparated`, `pushReflectsBounded_comp_of_factorization`,
 `isRelativelyPerfect_pull_of_factorization`, `isRelativelyPerfect_of_pull_of_isPullback`,
 `isRelativelyPerfect_of_flatLocally` and
@@ -111,21 +109,21 @@ theorem nonVacuity_isRelativelyPerfect (T₀ : BigFppfOver B S hS)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     IsQuasiCompactSpace B S hS (yonedaSpace B S hS T₀).1 ∧
       IsQuasiSeparatedSpace (yonedaSpace B S hS T₀) ∧ IsQcqsScheme T₀ ∧
-      -- Lemma 4.3
+      -- the direct image of a bounded complex is bounded
       Dbqc (yonedaSpace B S hS T₀) ((push (𝟙 (yonedaSpace B S hS T₀))).obj 0) ∧
-      -- Lemma 4.4 for `j = p = 𝟙`
+      -- the direct image reflects boundedness, for `j = p = 𝟙`
       PushReflectsBounded (𝟙 (yonedaSpace B S hS T₀) ≫ 𝟙 (yonedaSpace B S hS T₀)) ∧
-      -- Proposition 4.5 for `s = 𝟙 ≫ 𝟙` and the square of projections
+      -- relative perfectness under base change, for `s = 𝟙 ≫ 𝟙` and the square of projections
       IsRelativelyPerfect
         (pullback.snd (𝟙 (yonedaSpace B S hS T₀))
           (𝟙 (yonedaSpace B S hS T₀) ≫ 𝟙 (yonedaSpace B S hS T₀)))
         ((pull (pullback.fst (𝟙 (yonedaSpace B S hS T₀))
           (𝟙 (yonedaSpace B S hS T₀) ≫ 𝟙 (yonedaSpace B S hS T₀)))).obj 0) ∧
-      -- Proposition 4.6, Corollary 4.7
+      -- relative perfectness, and its form on flat coverings by schemes
       IsRelativelyPerfect (𝟙 (yonedaSpace B S hS T₀)) (0 : D B S hS (yonedaSpace B S hS T₀)) ∧
       FlatLocallyRelativelyPerfect (𝟙 (yonedaSpace B S hS T₀))
         (0 : D B S hS (yonedaSpace B S hS T₀)) ∧
-      -- Theorem 4.8
+      -- relative perfectness is étale local
       (IsRelativelyPerfect (𝟙 (yonedaSpace B S hS T₀)) (0 : D B S hS (yonedaSpace B S hS T₀)) ↔
         EtaleLocallyRelativelyPerfect (𝟙 (yonedaSpace B S hS T₀))
           (0 : D B S hS (yonedaSpace B S hS T₀))) := by

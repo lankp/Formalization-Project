@@ -20,32 +20,24 @@ public import Preliminaries.CohomologyOnSites.PseudoCoherent.StrictlyPerfectAppr
 public import Preliminaries.CohomologyOnSites.TorAmplitude.PerfectnessCriterion
 
 /-!
-# Pseudo-coherent with locally finite Tor dimension implies perfect, on the diagonal
+# Pseudo-coherent with locally finite Tor dimension implies perfect
 
-Let `(C, O)` be a ringed site. Stacks 08G8 says that an object of `D(O)` is perfect if and only
-if it is pseudo-coherent and locally has finite Tor dimension. The base proves it, in
-`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PerfectnessCriterion`, at
-`RingedSite.{0, 0, 0}`. This file proves the implication (2) ⟹ (1) on the diagonal
-`RingedSite.{u, u, u}`, the seat of the monoidal development of Stacks 0FPT, where Stacks 0FPY
-needs it; the base statement is unchanged, the general form being a new declaration.
+Let `(C, O)` be a ringed site whose objects, morphisms and sections live in one universe. An object
+of `D(O)` that is pseudo-coherent and locally has finite Tor dimension is perfect.
 
 ## Main results
 
 * `isPerfect_of_isPseudoCoherent_of_locallyHasFiniteTorDimension_general` (in the namespace
-  `DCAG.SheafOfModules.DerivedTensorProduct`): a pseudo-coherent object of `D(O)` which locally
-  has finite Tor dimension is perfect.
+  `DCAG.SheafOfModules.DerivedTensorProduct`): the statement.
 
 ## Implementation notes
 
-The route is the base one (see the implementation notes of
-`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PerfectnessCriterion`): local finite Tor
-dimension gives a covering on whose members `E` has Tor amplitude in some `[a, b]`,
-pseudo-coherence restricts to the members, Stacks 08G7 on each slice
-(`DCAG.SheafOfModules.DerivedTensorProduct.isPerfect_of_hasTorAmplitude`) makes the
-restrictions perfect, and perfectness descends
-(`AlgebraicGeometry.RingedSite.isPerfect_of_locally_anySite`). The section variables and the
-local instances which present the data of the slices and iterated slices at the spellings
-instance search needs are those of the base file.
+Locally finite Tor dimension gives a covering on whose members `E` has Tor amplitude in some `[a,
+b]`. Pseudo-coherence restricts to the members. A pseudo-coherent object with Tor amplitude in `[a,
+b]` is perfect (`DCAG.SheafOfModules.DerivedTensorProduct.isPerfect_of_hasTorAmplitude`), so the
+restrictions are perfect, and perfectness is local
+(`AlgebraicGeometry.RingedSite.isPerfect_of_locally_anySite`). The local instances give the data of
+the slices and iterated slices in the form that instance search needs.
 
 ## References
 
@@ -160,14 +152,12 @@ local instance critGenIterHasMapBifunctor (V : Z.C) (U : (Z.over V).C)
       (DCAG.SheafOfModules.Tensor.sheafTensor ((Z.over V).over U).O) (ComplexShape.up ℤ) :=
   hCritGenIterBifunctor V U K L
 
-/-! ### Stacks 08G8, the implication (2) ⟹ (1) -/
+/-! ### The criterion for perfectness -/
 
-/-- **The implication (2) ⟹ (1) of Stacks 08G8, on the diagonal.** An object of `D(O)` which is
-pseudo-coherent and locally has finite Tor dimension is perfect.
+/-- **The criterion for perfectness.** An object of `D(O)` which is pseudo-coherent and locally has
+finite Tor dimension is perfect.
 
-This is `isPerfect_of_isPseudoCoherent_of_locallyHasFiniteTorDimension`, proved on the base at
-`RingedSite.{0, 0, 0}`, at `RingedSite.{u, u, u}`; the proof is the same, through
-`isPerfect_of_hasTorAmplitude` on each slice, the restriction of pseudo-coherence
+The proof uses `isPerfect_of_hasTorAmplitude` on each slice, the restriction of pseudo-coherence
 `AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_derivedRestriction` and the descent
 of perfectness `AlgebraicGeometry.RingedSite.isPerfect_of_locally_anySite`. -/
 theorem isPerfect_of_isPseudoCoherent_of_locallyHasFiniteTorDimension_general

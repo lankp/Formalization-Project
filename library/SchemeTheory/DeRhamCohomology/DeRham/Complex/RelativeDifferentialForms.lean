@@ -39,9 +39,9 @@ noncomputable abbrev relativeDifferentialForms (p : X ⟶ S) (n : ℤ) : X.Modul
 
 variable (f : X' ⟶ X) (p : X ⟶ S) (p' : X' ⟶ S') (g : S' ⟶ S)
 
-/-- **Stacks Project, Tags 0FL5 and 0FLV.** The canonical homomorphism of sheaves of graded
-algebras `⋀(f^*Ω_{X/S}) ⟶ ⋀(Ω_{X'/S'})` attached to a commutative square of schemes: the unique
-unital homomorphism extending the canonical map on relative differentials of Tag 01UV. -/
+/-- The canonical homomorphism of sheaves of graded algebras `⋀(f^*Ω_{X/S}) ⟶ ⋀(Ω_{X'/S'})` attached
+to a commutative square of schemes: the unique unital homomorphism extending the canonical map
+`f^*Ω_{X/S} ⟶ Ω_{X'/S'}` on relative differentials ([Stacks, Tags 0FL5 and 0FLV]). -/
 @[stacks 0FLV "canonical graded comparison"]
 noncomputable def relativeDifferentialFormsComparison (hcomm : f ≫ p = p' ≫ g) :
     SheafOfModules.GradedAlgebra.UnitalHom
@@ -64,10 +64,9 @@ theorem isIso_relativeDifferentialFormsComparison_app (hcomm : f ≫ p = p' ≫ 
     (Scheme.Modules.isExteriorAlgebra_exteriorAlgebra (relativeDifferentials p'))
     (relativeDifferentialsMap f p p' g hcomm) hc _ n
 
-/-- **Stacks Project, Tags 07HX, 0FL5 and 0FLV.** The canonical map
-`f^*Ω^n_{X/S} ⟶ Ω^n_{X'/S'}` on relative differential forms attached to a commutative square of
-schemes: the comparison of Tag 01CI followed by the degree-`n` component of the comparison of
-exterior algebras. -/
+/-- The canonical map `f^*Ω^n_{X/S} ⟶ Ω^n_{X'/S'}` on relative differential forms attached to a
+commutative square of schemes: the isomorphism `f^*(⋀ⁿ Ω_{X/S}) ≅ ⋀ⁿ(f^*Ω_{X/S})` followed by the
+degree-`n` component of the comparison of exterior algebras ([Stacks, Tag 07HX]). -/
 @[stacks 07HX "the linearized canonical map on differential forms"]
 noncomputable def relativeDifferentialFormsMap (hcomm : f ≫ p = p' ≫ g) (n : ℤ) :
     (Scheme.Modules.pullback f).obj (relativeDifferentialForms p n) ⟶

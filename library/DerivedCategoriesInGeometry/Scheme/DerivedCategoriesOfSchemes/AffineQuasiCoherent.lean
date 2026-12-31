@@ -119,7 +119,7 @@ instance qcohEquivOfSchemeIso_functor_additive {X Y : Scheme.{u}} (e : X ≅ Y) 
 
 /-- **The functor `D(Γ(X, ⊤)) ⥤ D_QCoh(𝒪_X)`** of an affine scheme: the composite `D(Γ(X, ⊤)) ⥤
 D(QCoh(𝒪_{Spec Γ(X, ⊤)})) ⥤ D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of the functor `M ↦ M^~`, the equivalence of
-`X ≅ Spec Γ(X, ⊤)` and the comparison functor of [Stacks, Tag 06VT]. -/
+`X ≅ Spec Γ(X, ⊤)` and the comparison functor `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)`. -/
 def affineComparison (X : Scheme.{u}) [IsAffine X] :
     DerivedCategory (ModuleCat.{u} Γ(X, ⊤)) ⥤
       (DerivedCategoryB.derivedCategoryB

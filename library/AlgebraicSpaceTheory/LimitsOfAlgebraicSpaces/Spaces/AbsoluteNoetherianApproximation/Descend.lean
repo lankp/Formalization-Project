@@ -37,11 +37,11 @@ are schemes.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_etaleSchemeSystem_of_isLimit`: the descent of `W ⟶ U` in the proof
-  of [Stacks Project, Tag 07SU]. An étale quasi-compact and quasi-separated scheme `W` over the
-  limit `U = lim U_i` is the limit of a system of quasi-compact schemes `W_i`, for `i` at or beyond
-  some index, étale over `U_i` and locally of finite type over `Spec ℤ`, with cartesian transition
-  squares, affine transition morphisms and `W = W_i ×_{U_i} U`.
+* `AlgebraicGeometry.Space.exists_etaleSchemeSystem_of_isLimit`: an étale quasi-compact and
+  quasi-separated scheme `W` over the limit `U = lim U_i` is the limit of a system of quasi-compact
+  schemes `W_i`, for `i` at or beyond some index, étale over `U_i` and locally of finite type over
+  `Spec ℤ`, with cartesian transition squares, affine transition morphisms and `W = W_i ×_{U_i} U`.
+  This is a step of the absolute Noetherian approximation ([Stacks Project, Tag 07SU]).
 * `AlgebraicGeometry.Space.exists_etaleSchemeSystem_of_stages`: let `E` be an inverse system of
   presheaves over the tail of the index set above `k`, with a natural transformation to the
   restriction of the system `D` whose naturality squares are cartesian. Let its members be
@@ -397,10 +397,10 @@ end Stages
 
 /-! ### The descent of an étale scheme over the limit -/
 
-/-- The descent of `W ⟶ U` in the proof of [Stacks Project, Tag 07SU]. An étale quasi-compact and
-quasi-separated scheme `W` over the limit `U = lim U_i` is the limit of a system of quasi-compact
-schemes `W_i`, for `i` at or beyond some index, étale over `U_i` and locally of finite type over
-`Spec ℤ`, with cartesian transition squares, affine transition morphisms and `W = W_i ×_{U_i} U`. -/
+/-- An étale quasi-compact and quasi-separated scheme `W` over the limit `U = lim U_i` is the limit
+of a system of quasi-compact schemes `W_i`, for `i` at or beyond some index, étale over `U_i` and
+locally of finite type over `Spec ℤ`, with cartesian transition squares, affine transition morphisms
+and `W = W_i ×_{U_i} U` (a step of [Stacks Project, Tag 07SU]). -/
 theorem exists_etaleSchemeSystem_of_isLimit
     {I : Type u} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
     (D : Iᵒᵖ ⥤ (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u)

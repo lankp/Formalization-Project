@@ -40,17 +40,10 @@ public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
 public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
 
 /-!
-# Morphisms out of the structure sheaf and the projection formula
+# The derived pullback of the structure sheaf
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces, `P ∈ D(𝒪_X)` and `M ∈ D(𝒪_Y)`.  The
-projection formula map `Rf_*P ⊗^L M ⟶ Rf_*(P ⊗^L Lf^*M)` (Stacks 08IN), the adjunction
-`Lf^* ⊣ Rf_*` and `Lf^*𝒪_Y = 𝒪_X` give a map
-
-`Hom(𝒪_Y, Rf_*P ⊗^L M) ⟶ Hom(𝒪_X, P ⊗^L Lf^*M)`,
-
-natural in `M`. It is bijective when `f` is quasi-compact and quasi-separated and `P`, `M` have
-quasi-coherent cohomology. At the shifts `M⟦i⟧` this is the identification
-`H^i(Y, Rf_*P ⊗^L M) = H^i(X, P ⊗^L Lf^*M)` of Stacks 0A1M.
+For a morphism `f : X ⟶ Y` of algebraic spaces `Lf^*𝒪_Y ≅ 𝒪_X`, and the functors `Lf^*` and `Rf_*`
+are additive.
 -/
 
 @[expose] public noncomputable section

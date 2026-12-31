@@ -13,26 +13,12 @@ public import Preliminaries.ModulesOnSites.Sheaf.FlatCoproduct
 # Transport of flatness along isomorphisms, and flatness of a zero module
 
 Flatness of a sheaf of modules is a property of its isomorphism class, and the zero sheaf of
-modules is flat.
+modules is flat, as an empty direct sum of flat modules.
 
 ## Main results
 
 * `AlgebraicGeometry.SheafOfModules.IsFlat.of_iso`: flatness transports along an isomorphism.
 * `AlgebraicGeometry.SheafOfModules.IsFlat.of_isZero`: a zero sheaf of modules is flat.
-
-## Implementation notes
-
-Flatness is `exactFunctor` applied to `· ⊗_O F`, an `ObjectProperty` of the functor category,
-and `ObjectProperty.prop_of_iso` transports it; the isomorphism of functors is the image of
-the given isomorphism of modules under `(⊗_O)ᶠˡᶦᵖ`. This two-line transport was previously
-written out inline at three places in the tree (twice in Tag 06YS, once in Tag 03EX); it is
-named here so that it is written once.
-
-Flatness of a zero module is the empty case of Tag 03EU, a direct sum of flat modules being
-flat: a coproduct over `PEmpty` is initial, hence zero, hence isomorphic to any zero module.
-
-The `DCAG.SheafOfModules.Tensor.ringSheaf` spelling of the sheaf of rings is used, which is the
-spelling of both the K-flatness development and Tag 03EU.
 
 ## References
 

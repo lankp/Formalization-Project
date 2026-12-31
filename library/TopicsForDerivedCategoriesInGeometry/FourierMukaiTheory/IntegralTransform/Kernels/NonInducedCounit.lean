@@ -12,12 +12,13 @@ public import TriangulatedCategories.Mates.AdjunctionUnitsBicategory
 /-!
 # Counits, automorphisms and mates that are not induced by morphisms of kernels
 
-Let `X` be the algebraic space represented by a smooth proper curve over a field and let `Φ_K ⊣
-Φ_{Kʳ}` be the adjunction of [GL26, Example-Claim C.4], defined by a transformation `ζ : 𝟭 ⟶ [1]`
-of `D^b_coh(X)` that is not induced by a morphism of kernels. Its counit is not induced by a
-morphism of kernels either, nor is the automorphism of `Φ_{Kʳ}` that relates it to the direct sum
-of the adjunctions `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]`. In particular the kernels `K` and `Kʳ` do not
-determine the unit, the counit or the mates of an adjunction.
+Let `X` be the algebraic space represented by a smooth proper curve over a field, `K` the kernel of
+`𝟭 ⊕ [1]` and `Kʳ` that of `𝟭 ⊕ [-1]`.  A transformation `ζ : 𝟭 ⟶ [1]` of `D^b_coh(X)` that is not
+induced by a morphism of kernels defines an adjunction `Φ_K ⊣ Φ_{Kʳ}` whose unit is not induced by
+one (`FourierMukaiTheory/IntegralTransform/Kernels/NonInducedUnit.lean`, [GL26, Example-Claim C.4]).
+Its counit is not induced by a morphism of kernels either, nor is the automorphism of `Φ_{Kʳ}` that
+relates it to the direct sum of the adjunctions `𝟭 ⊣ 𝟭` and `[1] ⊣ [-1]`. In particular the kernels
+`K` and `Kʳ` do not determine the unit, the counit or the mates of an adjunction.
 
 ## Main results
 
@@ -100,7 +101,7 @@ theorem transformHomBaseAdjunction_unit_ne :
 
 end Twisted
 
-/-! ### Remark C.5 -/
+/-! ### The counit and the automorphism in the 2-category of triangulated categories -/
 
 section Bicategory
 

@@ -122,10 +122,10 @@ local instance sheafTensorPreservesZeroScheme (W : Scheme.{u}) :
 
 /-! ### Flatness over a field -/
 
-/-- Every module on a scheme over a field is flat over the base.  For `f : X ⟶ Spec k` with
-`k` a field, every `𝒪_X`-module is flat over `Spec k` in the sense of [Stacks, Tag 08KT]: the
-stalk of `Spec k` at the image of a point is a field, hence semisimple, so every module over it
-is projective and therefore flat. -/
+/-- Every module on a scheme over a field is flat over the base.  For `f : X ⟶ Spec k` with `k` a
+field, every `𝒪_X`-module is flat over `Spec k`, that is, its stalks are flat over the local rings
+of `Spec k` ([Stacks, Tag 08KT]): the stalk of `Spec k` at the image of a point is a field, hence
+semisimple, so every module over it is projective and therefore flat. -/
 theorem isFlatOver_of_field (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (F : X.Modules) :
     AlgebraicGeometry.IsFlatOver f.toLRSHom.toShHom F := by
@@ -140,8 +140,8 @@ theorem isFlatOver_of_field (k : Type u) [Field k] {X : Scheme.{u}}
 
 /-! ### The derived pullback of a complex -/
 
-/-- `Lh^*(QK) ≅ Q(h^*K)` for a complex `K` on which the comparison `Lh^* ⟶ h^*` of [Stacks, Tag
-06YJ] is invertible. -/
+/-- `Lh^*(QK) ≅ Q(h^*K)` for a complex `K` on which the comparison `Lh^* ⟶ h^*` ([Stacks, Tag 06YJ])
+is invertible, for example a K-flat complex. -/
 def derivedPullbackComplexIso {X Y : Scheme.{u}} [HasDerivedCategory.{w₁} X.Modules]
     [HasDerivedCategory.{w₂} Y.Modules] (h : X ⟶ Y) (K : CochainComplex Y.Modules ℤ)
     (hcomp : IsIso ((derivedPullbackComparison h.toLRSHom.toShHom).app
@@ -168,8 +168,8 @@ def derivedPullbackKFlatIso {X Y : Scheme.{u}} [HasDerivedCategory.{w₁} X.Modu
     (DCAG.Cohomology.KFlatDerivedPullback.isIso_derivedPullbackComparison_app_of_kFlat
       h.toLRSHom.toShHom K hK)
 
-/-- The chosen K-flat resolution of `ℱ[0]` is `ℱ[0]` in the derived category: its
-augmentation is a quasi-isomorphism by [Stacks, Tag 06YS], hence invertible after `Q`. -/
+/-- The chosen K-flat resolution of `ℱ[0]` is `ℱ[0]` in the derived category: its augmentation is a
+quasi-isomorphism ([Stacks, Tag 06YS]), hence invertible after `Q`. -/
 def flatResQIso (X : Scheme.{u}) [HasDerivedCategory.{w} X.Modules] (F : X.Modules) :
     DerivedCategory.Q.obj (TorFormula.flatRes X F) ≅
       (DerivedCategory.singleFunctor X.Modules 0).obj F :=
@@ -264,7 +264,7 @@ abbrev pulledBackFlatRes {W X : Scheme.{u}} (p : W ⟶ X) (F : X.Modules) :
   ((modulePullback p.toLRSHom.toShHom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
     (TorFormula.flatRes X F)
 
-/-- The pulled-back resolution is K-flat, by [Stacks, Tag 06YC]. -/
+/-- The pulled-back resolution is K-flat, by `DCAG.SheafOfModules.KFlatPullback.kFlat_pullback`. -/
 theorem kFlat_pulledBackFlatRes {W X : Scheme.{u}} (p : W ⟶ X) (F : X.Modules) :
     DCAG.Duality.KFlatComplex (pulledBackFlatRes p F) :=
   DCAG.SheafOfModules.KFlatPullback.kFlat_pullback p.toLRSHom.toShHom _

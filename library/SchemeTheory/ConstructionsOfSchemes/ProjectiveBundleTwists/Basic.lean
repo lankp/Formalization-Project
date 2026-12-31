@@ -25,16 +25,15 @@ sheaf of graded `𝒪_X`-algebras, and `DCAG.SymGraded.schemeProjectiveBundle` i
 homogeneous spectrum, the projective bundle `𝐏(E) = Proj_X(Sym(E))` with its projection `π`.
 
 This file constructs the **twists** `𝒪_{𝐏(E)}(n)` of that bundle, proves they are invertible, and
-produces the **universal degree-one map** `π^*E ⟶ 𝒪_{𝐏(E)}(1)`. All of this is unconditional
-beyond quasi-coherence of `E`; in particular nothing is assumed about the rank of `E`.
+produces the **universal degree-one map** `π^*E ⟶ 𝒪_{𝐏(E)}(1)`. The rank of `E` is arbitrary.
 
 The twists are the glued twists of the twist datum
-`DCAG.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra` of `Sym(E)` (Tag 01NR).
-Since `Sym(E)` is generated in degree one over every affine open of the base
+`DCAG.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra` of `Sym(E)`
+([Stacks, Tag 01NR]). Since `Sym(E)` is generated in degree one over every affine open of the base
 (`DCAG.SymGraded.isGeneratedInDegreeOne_schemeSheafGradedAlgebra`), they are invertible by
-`DCAG.AlgebraicGeometry.TwistMapsInvertible.twistData_isInvertible` (Tag 01O4). The degree-one
-map is the homogeneous-section map `ψ 1` of the twist datum, read through the identification of
-`Sym¹(E)` with `E`.
+`DCAG.AlgebraicGeometry.TwistMapsInvertible.twistData_isInvertible` ([Stacks, Tag 01O4]). The
+degree-one map is the homogeneous-section map `ψ 1` of the twist datum, read through the
+identification of `Sym¹(E)` with `E`.
 
 ## Main definitions
 
@@ -66,17 +65,6 @@ integer `1` definitionally, so the composite with the degree-one generator needs
 * [Stacks Project, Tag 01OB](https://stacks.math.columbia.edu/tag/01OB)
 * [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
 * [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
-
-## Tag 01OB
-
-Tag 01OB defines, for a quasi-coherent `𝒪_S`-module `E` on a scheme `S` (no finiteness
-assumed), the projective bundle `π : 𝐏(E) = Proj_S(Sym(E)) ⟶ S` and the twists
-`𝒪_{𝐏(E)}(n)`, which are the invertible modules of Tag 01O4. Tag 01O4's `𝒪_X(n)` are the
-twists Tag 01NR constructs on the relative `Proj`, i.e. the homogeneous pieces of the glued
-algebra of the canonical twist datum `twistDataOfGradedAlgebra`, and Tag 01O4 proves them
-invertible because `Sym(E)` is generated in degree one. The same bundle in the
-`DCAG.RelativeProj.Situation` presentation is `DCAG.RelativeProj.projectiveBundle`, and the
-twists carried over to it are `DCAG.SymGraded.bundleTwist`.
 -/
 
 @[expose] public noncomputable section

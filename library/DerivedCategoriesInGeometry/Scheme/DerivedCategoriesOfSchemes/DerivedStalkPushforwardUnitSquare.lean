@@ -214,10 +214,10 @@ variable {Z X : Scheme.{u}} (i : Z ⟶ X) (z : Z)
 
 /-- **The underived unit identity at the germ map**, in the form the derived chase needs it.
 
-Derived extension of scalars along `i^♯_z` of the stalk at `i z` of the unit of `i^* ⊣ i_*`
-followed by the germ map `DCAG.ModuleSkyscraper.pushStalkMap`, then the counit of
-`ModuleCat.extendRestrictScalarsAdj` and the stalk formula of Tag 0098 read backwards, is the
-identity.
+Derived extension of scalars along `i^♯_z` of the stalk at `i z` of the unit of `i^* ⊣ i_*` followed
+by the germ map `DCAG.ModuleSkyscraper.pushStalkMap`, then the counit of
+`ModuleCat.extendRestrictScalarsAdj` and the stalk formula `(i^*N)_z ≅ 𝒪_{Z,z} ⊗ N_{i z}` read
+backwards, is the identity.
 
 This is `DCAG.ModuleSkyscraper.map_unit_comp_pushStalkMap` — the unit half of the mate
 correspondence for `pushStalkMap` — transposed across

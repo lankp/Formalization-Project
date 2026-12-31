@@ -54,12 +54,13 @@ public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFuncto
 public import Preliminaries.DerivedCategories.Shift.ComputesShift
 
 /-!
-# The right derived functor of a composite, and the edge morphism
+# Values of the right derived functors at the chosen injective resolution
 
 Let `P : 𝒜 ⥤ ℬ` and `Q : ℬ ⥤ 𝒞` be additive functors between abelian categories, with `𝒜` and `ℬ`
-having enough injectives. The canonical transformation `t : R(Q ∘ P) ⟶ RQ ∘ RP` of functors `D⁺(𝒜) ⥤
-D⁺(𝒞)` of [Stacks, Tag 05T2] is an isomorphism when `P` preserves injective objects ([Stacks, Tag
-015M]).
+having enough injectives. The canonical transformation `R(Q ∘ P) ⟶ RQ ∘ RP` of functors
+`D⁺(𝒜) ⥤ D⁺(𝒞)` is an isomorphism when `P` maps injective objects to objects acyclic for `Q`
+(`CategoryTheory.Functor.isIso_iff_rightAcyclic_obj_injective`). This file has the computations with
+which this isomorphism is compared with Mathlib's `ℕ`-indexed derived functors.
 
 ## Main results
 
@@ -72,9 +73,8 @@ D⁺(𝒞)` of [Stacks, Tag 05T2] is an isomorphism when `P` preserves injective
 
 ## References
 
-* [Stacks, Tag 015M]
-* [Stacks, Tag 05T2]
-* [Stacks, Tag 015A]
+* [Stacks Project, Tag 015M](https://stacks.math.columbia.edu/tag/015M)
+* [Stacks Project, Tag 05T2](https://stacks.math.columbia.edu/tag/05T2)
 -/
 
 @[expose] public noncomputable section

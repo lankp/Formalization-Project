@@ -13,14 +13,12 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.UpperShriekPullback
 
 /-!
-# GL26 Definition C.3: 2-morphisms induced by morphisms of kernels
+# 2-morphisms induced by morphisms of kernels
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), Appendix C,
-**Definition C.3** (`cmp:def:induced`).  Let `f_i : Y_i ⟶ S` be proper flat morphisms of Noetherian
-algebraic spaces and `p_i : Y₁ ×_S Y₂ ⟶ Y_i` the projections.  A morphism
-`w : M ⟶ N` in `D_qc(Y₁ ×_S Y₂)` induces `Φ_w : Φ_M ⇒ Φ_N` with components
-`(Φ_w)_A = R(p₂)_*(L(p₁)^*A ⊗^L w)`; a 2-morphism `Φ_M ⇒ Φ_N` is **induced by a morphism of
-kernels** if it is of the form `Φ_w`.
+Let `f_i : Y_i ⟶ S` be proper flat morphisms of Noetherian algebraic spaces and
+`p_i : Y₁ ×_S Y₂ ⟶ Y_i` the projections.  A morphism `w : M ⟶ N` in `D_qc(Y₁ ×_S Y₂)` induces
+`Φ_w : Φ_M ⇒ Φ_N` with components `(Φ_w)_A = R(p₂)_*(L(p₁)^*A ⊗^L w)`; a 2-morphism `Φ_M ⇒ Φ_N` is
+**induced by a morphism of kernels** if it is of the form `Φ_w` ([GL26, Definition C.3]).
 
 ## Main definitions
 
@@ -29,24 +27,26 @@ kernels** if it is of the form `Φ_w`.
 ## Main results
 
 The transformations `spanTransformMap p q w : spanTransform p q M ⟶ spanTransform p q N`, for a span
-`Y₁ ←p− W −q→ Y₂`, and `transformOverMap g₁ g₂ w`, for `W = Y₁ ×_Z Y₂` (GL26's `Φ_w`), and the
+`Y₁ ←p− W −q→ Y₂`, and `transformOverMap g₁ g₂ w`, for `W = Y₁ ×_Z Y₂` (the `Φ_w` above), and the
 compatibility of `Φ_K` with the shifts are defined in
 `FourierMukaiTheory/IntegralTransform/Kernels/Induced/Defs.lean`.
 
 * `transformOverMap_app`: the components of `Φ_w` are `Rq_*(Lp^*A ⊗^L w)`; `transformOverMap_id`,
-  `transformOverMap_comp`: `Φ_w` is functorial in `w`.
+  `transformOverMap_comp`: `Φ_w` is functorial in `w` (in
+  `FourierMukaiTheory/IntegralTransform/Kernels/Induced/Basic.lean`).
 * `instIsTriangulatedSpanTransform`, `instIsTriangulatedTransformOver`: `Φ_K` is triangulated.
 * `instCommShiftSpanTransformMap`, `instCommShiftTransformOverMap`: `Φ_w` commutes with the shifts,
-  i.e. is a 2-morphism of `Triang` (Definition B.6, `def:trinat_trans`; Mathlib's
-  `NatTrans.CommShift`), from the two-variable shift structure `commShift₂` of AxiomMath's derived
-  tensor product.
+  i.e. is a 2-morphism of `Triang`, the 2-category of triangulated categories, exact functors and
+  natural transformations compatible with the shifts ([GL26, Definition B.6]; Mathlib's
+  `NatTrans.CommShift`), from the two-variable shift structure `commShift₂` of the derived tensor
+  product.
 
 ## Implementation notes
 
 ### Formal statements
 
-* `Φ_w` is defined on all of `D(𝒪_{Y₁})` and for any kernels (GL26: `A ∈ D_qc(Y₁)`, `M, N` in
-  `D_qc`, `f_i` proper flat between Noetherian spaces); the hypotheses are not needed to define it.
+* `Φ_w` is defined on all of `D(𝒪_{Y₁})` and for any kernels; the hypotheses on `f_i`, `M` and `N`
+  above are not needed to define it.
 * `Triang` is rendered as triangulated categories with functors and natural transformations that
   commute with the shifts (Mathlib's `Functor.CommShift`, `NatTrans.CommShift`).
 

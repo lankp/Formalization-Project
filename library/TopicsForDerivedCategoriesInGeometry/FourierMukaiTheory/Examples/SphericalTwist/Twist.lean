@@ -15,10 +15,14 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.S
 /-!
 # The twist along a spherical object is an equivalence
 
-[ST01, **Definition 2.9**] (`n`-spherical objects; Definition 2.14 for derived categories) and
-[ST01, **Proposition 2.10**] (the twist functor `T_E` of Definition 2.5 along a spherical object `E`
-is an exact self-equivalence).  The lemmas on the shifts `E[n]` are used in the proof of
-[GL26, Theorem 1.7] (`thm:elliptic_fibration_autoequivalence`), for the structure sheaf of a fibre.
+Let `C` be a triangulated category over a field `k`.  An object `E` is *`d`-spherical* if
+`Hom(E, E[n])` is `k` for `n = 0, d` and zero otherwise, and composition
+`Hom(F, E[j]) × Hom(E, F[d - j]) ⟶ Hom(E, E[d])` is nondegenerate for every object `F`, with
+finiteness conditions on `Hom(E, F[n])`.  The *twist* `T_E F` is the cone of the evaluation
+`⊕ₙ Hom(E[n], F) ⊗ E[n] ⟶ F`.  It is an equivalence ([ST01, Definitions 2.5 and 2.9, Proposition
+2.10]).  The lemmas on the shifts `E[n]` are also used, for the structure sheaf of a fibre of an
+elliptic fibration, in the proof that the ideal sheaf of the diagonal is the kernel of an
+equivalence (`isEquivalenceOn_transformOver_idealSheaf`, [GL26, Theorem 1.7]).
 
 ## Main definitions
 
@@ -47,9 +51,8 @@ is an exact self-equivalence).  The lemmas on the shifts `E[n]` are used in the 
 
 ## Implementation notes
 
-The spanning class is `{E[n]} ∪ E^⊥` (Bridgeland, Definition 2.1 and Theorem 2.3; Huybrechts,
-Proposition 8.6); the criterion is
-`FourierMukaiTheory/Examples/SphericalTwist/Spanning.lean`.
+The functor is tested on the spanning class `{E[n]} ∪ E^⊥` (Bridgeland, Definition 2.1 and Theorem
+2.3; Huybrechts, Proposition 8.6), by `DCAG.Examples.SphericalTwist.isEquivalence_of_spanning`.
 
 Relation to the statement of Seidel–Thomas:
 
@@ -69,15 +72,14 @@ Relation to the statement of Seidel–Thomas:
 * Seidel–Thomas take `n > 0`; here `d ≠ 0` (their remark after Definition 2.9 treats `n = 0`,
   where (K3) has a different shape).
 
-Non-vacuity: a `d`-spherical object with `d ≠ 0` cannot exist in a semisimple triangulated
-category such as graded vector spaces, so no instance of all the hypotheses is built here.
-`FourierMukaiTheory/Examples/SphericalTwist/SpanningFamily.lean` shows the hypothesis-carrying
-notions
-satisfiable separately.
+Non-vacuity: a `d`-spherical object with `d ≠ 0` cannot exist in a semisimple triangulated category
+such as graded vector spaces, so no instance of all the hypotheses is built here.
+`FourierMukaiTheory/Examples/SphericalTwist/SpanningFamily.lean` has examples for the single
+notions.
 
 ## References
 
-* P. Seidel, R. Thomas, *Braid group actions on derived categories of coherent sheaves*,
+* [ST01] P. Seidel, R. Thomas, *Braid group actions on derived categories of coherent sheaves*,
   Duke Math. J. 108 (2001)
 * T. Bridgeland, *Equivalences of triangulated categories and Fourier–Mukai transforms*
 * D. Huybrechts, *Fourier–Mukai transforms in algebraic geometry*
@@ -233,8 +235,8 @@ section Pretriangulated
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
 
-/-- **The twist along a spherical object is an equivalence** (Seidel–Thomas, Definition 2.9 and
-Proposition 2.10; used in GL26 Theorem 1.7, `thm:elliptic_fibration_autoequivalence`).
+/-- **The twist along a spherical object is an equivalence** ([ST01, Definition 2.9 and
+Proposition 2.10]).
 
 Let `E` be an object of a pretriangulated category `C` and `d ≠ 0` an integer such that
 
@@ -252,10 +254,11 @@ and natural in `F`, such that morphisms `G F ⟶ X` correspond to families of `E
 distinguished triangles `G F ⟶ F ⟶ T F ⟶ (G F)[1]`, natural in `F` (`ι`, `δ`, `hT`).  Then `T` is an
 equivalence.
 
-`T` is given with its triangles and a right adjoint.  Of condition (K2) of Seidel–Thomas only the
-part on `Hom^*(E, F)` is used, and `hS` is a consequence of their condition (K4).  There is no
-ground field; the form over a field is `isEquivalence_twist_of_linear`.  The proof uses the spanning
-class `{E[n]} ∪ E^⊥` (`EvaluationData.isEquivalence_of_isSphericalFamily`).
+`T` is given with its triangles and a right adjoint.  In [ST01] also the spaces `Hom(F, E[n])` are
+asked to be finite, and in place of `hS` the pairings
+`Hom(F, E[j]) × Hom(E, F[d - j]) ⟶ Hom(E, E[d])` to be nondegenerate, which implies `hS`.  There is
+no ground field; the form over a field is `isEquivalence_twist_of_linear`.  The proof uses the
+spanning class `{E[n]} ∪ E^⊥` (`EvaluationData.isEquivalence_of_isSphericalFamily`).
 -/
 @[paper ST01 "2.10" "without a ground field"]
 theorem isEquivalence_twist (E : C) (d : ℤ) (hd : d ≠ 0)
@@ -297,19 +300,18 @@ section Linear
 
 variable (k : Type w) [Field k] [Linear k C] [∀ n : ℤ, (shiftFunctor C n).Linear k]
 
-/-- **The twist along a spherical object is an equivalence**, in the form of Seidel–Thomas,
-Definition 2.9 and Proposition 2.10, over a field `k`.
+/-- **The twist along a spherical object is an equivalence**, over a field `k`
+([ST01, Definition 2.9 and Proposition 2.10]).
 
 Let `C` be a `k`-linear pretriangulated category, `E` an object and `d ≠ 0` such that `Hom(E, E[n])`
-has dimension one for `n = 0, d` and is zero otherwise (condition (K3)); each `Hom(E[n], F)` is
-finite-dimensional and vanishes for all but finitely many `n` (condition (K2), for `Hom^*(E, F)`);
-and `Hom(E[n], F) = 0` for all `n` implies `Hom(F, E[n]) = 0` for all `n` (a consequence of
-condition (K4)).  Let `G F = ⊕ₙ Hom(E[n], F) ⊗ₖ E[n]` with its evaluation map, given by `k`-linear
-maps `coev F n` such that morphisms `G F ⟶ X` correspond to families of `k`-linear maps
-`Hom(E[n], F) ⟶ Hom(E[n], X)`, and let `T` have a right adjoint and sit in distinguished triangles
-`G F ⟶ F ⟶ T F ⟶ (G F)[1]`, natural in `F`.  Then `T` is an equivalence.
+has dimension one for `n = 0, d` and is zero otherwise; each `Hom(E[n], F)` is finite-dimensional
+and vanishes for all but finitely many `n`; and `Hom(E[n], F) = 0` for all `n` implies
+`Hom(F, E[n]) = 0` for all `n`.  Let `G F = ⊕ₙ Hom(E[n], F) ⊗ₖ E[n]` with its evaluation map, given
+by `k`-linear maps `coev F n` such that morphisms `G F ⟶ X` correspond to families of `k`-linear
+maps `Hom(E[n], F) ⟶ Hom(E[n], X)`, and let `T` have a right adjoint and sit in distinguished
+triangles `G F ⟶ F ⟶ T F ⟶ (G F)[1]`, natural in `F`.  Then `T` is an equivalence.
 
-The comparison with Seidel–Thomas is as for `isEquivalence_twist`. -/
+The hypotheses are compared with those of [ST01] at `isEquivalence_twist`. -/
 @[paper ST01 "2.10"]
 theorem isEquivalence_twist_of_linear (E : C) (d : ℤ) (hd : d ≠ 0)
     (hE₁ : Module.finrank k (E ⟶ E) = 1) (hEd : Module.finrank k (E ⟶ E⟦d⟧) = 1)

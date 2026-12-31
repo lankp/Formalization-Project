@@ -36,8 +36,8 @@ morphism `X ⟶ ℙⁿ_ℤ` ([Stacks, Tag 01NE]).
 * `DCAG.SectionsToProjectiveSpace.iSup_basicOpen_eq_top`: The nonvanishing loci of the `sᵢ`, that is
   the inverse images of the standard charts, cover `X`.
 * `DCAG.SectionsToProjectiveSpace.span_range_unit_smul`,
-  `DCAG.SectionsToProjectiveSpace.span_range_appTop`: the condition on the family is stable under
-  multiplication by a unit and under pullback.
+  `DCAG.SectionsToProjectiveSpace.span_range_comp`: a family that generates the unit ideal still
+  does so after multiplication by a unit and under a ring map.
 
 ## References
 

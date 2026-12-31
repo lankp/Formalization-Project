@@ -27,22 +27,15 @@ public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
 public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 
 /-!
-# The adjointness of `Rf_!` and `f^!`
+# Left Kan extensions of functors to types
 
-In Situation [Stacks, Tag 0F42] let `f : X ⟶ Y` be a morphism of `FTS_S`. For `K` in
-`D^b_{Coh}(𝒪_X)` and `L` in `D^+_{Coh}(𝒪_Y)`,
-`Hom_X(K, f^! L) = Hom_{Pro-D^+_{Coh}(𝒪_Y)}(Rf_! K, L)`, bifunctorially in `K` and `L`
-([Stacks, Tag 0G51]).
+Let `C` and `D` be categories with objects and morphisms in `Type v`. Every functor `C ⥤ Type v` has
+a pointwise left Kan extension along every functor `C ⥤ D`.
 
-For a compactification `j : X ⟶ X̄` with structure morphism `f̄ : X̄ ⟶ Y` this is the chain
-`Hom(Rf̄_* Rj_! K, L) = Hom(Rj_! K, f̄^! L) = Hom(K, j^* f̄^! L)`.
+## Main results
 
-## References
-
-* [Stacks Project, Tag 0AU1](https://stacks.math.columbia.edu/tag/0AU1)
-* [Stacks Project, Tag 0F42](https://stacks.math.columbia.edu/tag/0F42)
-* [Stacks Project, Tag 0G4K](https://stacks.math.columbia.edu/tag/0G4K)
-* [Stacks Project, Tag 0G51](https://stacks.math.columbia.edu/tag/0G51)
+* `CategoryTheory.Functor.hasPointwiseLeftKanExtension_of_type`,
+  `CategoryTheory.Functor.hasLeftKanExtension_of_type`: the statement.
 -/
 
 @[expose] public noncomputable section

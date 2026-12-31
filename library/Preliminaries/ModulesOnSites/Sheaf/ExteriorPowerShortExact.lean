@@ -24,40 +24,35 @@ import Preliminaries.Tags.StacksAttribute
 
 Let `(X, O_X)` be a ringed space and let `E' --f--> E --g--> E''` be an exact sequence of
 sheaves of `O_X`-modules with `g` an epimorphism and `E'` finite locally free of constant rank
-`r'`. For a sheaf of modules which is finite locally free of constant rank `r` the determinant
-of [Stacks, Tag 0B37] is the top exterior power `⋀ʳ`, so in that situation the canonical
-isomorphism of [Stacks, Tag 0B38] reads
+`r'`. The determinant of a sheaf of modules which is finite locally free of constant rank `r` is the
+top exterior power `⋀ʳ`. This file constructs the canonical map `det(E') ⊗ det(E'') ⟶ det(E)`
+([Stacks, Tag 0B38]),
 
 `⋀^{r'}(E') ⊗_{O_X} ⋀^{r''}(E'') ⟶ ⋀^{r' + r''}(E)`.
 
-**This file constructs that comparison morphism and proves the wedge-and-lift equation that
-makes it canonical.** The construction is the one the source describes: the map sends
-`(s₁ ∧ ⋯ ∧ s_{r'}) ⊗ (t₁ ∧ ⋯ ∧ t_{r''})` to `f(s₁) ∧ ⋯ ∧ f(s_{r'}) ∧ l₁ ∧ ⋯ ∧ l_{r''}`, where
-`lⱼ` is any local lift of `tⱼ` along `g`; the value is independent of the lifts because
+It sends `(s₁ ∧ ⋯ ∧ s_{r'}) ⊗ (t₁ ∧ ⋯ ∧ t_{r''})` to `f(s₁) ∧ ⋯ ∧ f(s_{r'}) ∧ l₁ ∧ ⋯ ∧ l_{r''}`,
+where `lⱼ` is any local lift of `tⱼ` along `g`; the value is independent of the lifts because
 `⋀^{r'+1}(E') = 0`.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.TopWedge.wedgeHom`: the wedge map `⋀ʳ E' ⊗ ⋀ˢ E ⟶ ⋀ʳ⁺ˢ E`, which needs
-  no lifting because it multiplies in the exterior algebra of `E`.
-* `DCAG.SheafOfModules.TopWedge.detComparison`: **the canonical comparison**
-  `⋀^{r'} E' ⊗ ⋀^{k+1} E'' ⟶ ⋀^{r'+k+1} E`, obtained by descending `wedgeHom` along the
-  presentation `E' ⊗ ⋀ᵏ E ⟶ ⋀ᵏ⁺¹ E ⟶ ⋀ᵏ⁺¹ E'' ⟶ 0` of [Stacks, Tag 01CJ]: that presentation
-  stays a presentation after tensoring with `⋀^{r'} E'`, because the tensor product of sheaves of
-  modules is right exact.
+* `DCAG.SheafOfModules.TopWedge.wedgeHom`: the wedge map `⋀ʳ E' ⊗ ⋀ˢ E ⟶ ⋀ʳ⁺ˢ E`, the product in the
+  exterior algebra of `E`.
+* `DCAG.SheafOfModules.TopWedge.detComparison`: the canonical map
+  `⋀^{r'} E' ⊗ ⋀^{k+1} E'' ⟶ ⋀^{r'+k+1} E`. It is induced by `wedgeHom` and the presentation
+  `E' ⊗ ⋀ᵏ E ⟶ ⋀ᵏ⁺¹ E ⟶ ⋀ᵏ⁺¹ E'' ⟶ 0` ([Stacks, Tag 01CJ]), which stays exact after tensoring with
+  `⋀^{r'} E'`.
 * `DCAG.SheafOfModules.TopWedge.wedgeSec`: the wedge `t₀ ∧ ⋯ ∧ t_{n-1}` of local sections,
   as a local section of `⋀ⁿ`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.TopWedge.detComparison_wedge`: **the wedge-and-lift formula**, the
-  equation that pins the comparison down.
+* `DCAG.SheafOfModules.TopWedge.detComparison_wedge`: the formula above, which determines the map.
 * `DCAG.SheafOfModules.TopWedge.detComparison_unit` and
-  `DCAG.SheafOfModules.TopWedge.tensorLeftMap_comp_detComparison`: the same equation in the
-  form the construction produces, on local sections and as an equality of morphisms.
-* `DCAG.SheafOfModules.TopWedge.wedgeHom_tensorLeftMap_relComplex_f`: the wedge map kills the
-  relation of Tag 01CJ, which is what lets it descend. This is where the top exterior power of
-  `E'` is used.
+  `DCAG.SheafOfModules.TopWedge.tensorLeftMap_comp_detComparison`: the same equation on tensors of
+  local sections and as an equality of morphisms.
+* `DCAG.SheafOfModules.TopWedge.wedgeHom_tensorLeftMap_relComplex_f`: the wedge map is zero on the
+  image of `⋀^{r'} E' ⊗ E' ⊗ ⋀ᵏ E`, since `⋀^{r'+1}(E') = 0`.
 * `DCAG.SheafOfModules.TopWedge.exteriorPower_eq_zero_of_lt`: the exterior powers of a finite
   locally free sheaf of modules above its rank have only the zero section.
 * `DCAG.SheafOfModules.TopWedge.nonempty_stalkLinearEquiv_finsupp`: the stalks of a sheaf of
@@ -65,54 +60,20 @@ makes it canonical.** The construction is the one the source describes: the map 
 
 ## Implementation notes
 
-**Why this is a statement about determinants.** For a sheaf of modules of constant rank `r` the
-determinant of Tag 0FJN, the annihilator of the degree-one part of the exterior algebra, is the top
-exterior power. The comparison below can therefore be read as a map
-`det(E') ⊗ det(E'') ⟶ det(E)` in the constant-rank case.
+The second degree is `r'' = k + 1`. The map is an isomorphism if also `f` is a monomorphism and
+`E''` is finite locally free of rank `k + 1`: `DCAG.SheafOfModules.TopWedge.isIso_detComparison` in
+`Preliminaries.ModulesOnSites.Sheaf.ExteriorPowerShortExactIso`. The hypothesis on `E''` is needed.
+Let `X` be a point with `O_X` a discrete valuation ring with uniformizer `p`, and let
+`f : O_X ⟶ O_X²` be `1 ↦ (p, 0)`, with cokernel `E''`. The values of the map are
+`(p, 0) ∧ (a, b) = pb · (e₁ ∧ e₂)`, so its image is `p · ⋀²E ≠ ⋀²E`.
 
-**Generality.** `E'` is finite locally free of constant rank `r'`, and the second degree is
-`r'' = k + 1`. That the comparison is an isomorphism is proved in
-`Preliminaries.ModulesOnSites.Sheaf.ExteriorPowerShortExactIso`, as
-`DCAG.SheafOfModules.TopWedge.isIso_detComparison`.
+A lift of a section of `E''` exists only locally, so there is no bilinear map of presheaves behind
+the comparison. It is constructed from the presentation instead, as the `IsColimit.desc` of the
+wedge map.
 
-**The isomorphism clause needs `E''` finite locally free too, and that is not a weakening.**
-Tag 0B38 assumes all three of `E'`, `E` and `E''` finite locally free, and the isomorphism
-clause is false without the hypothesis on `E''`, even granted constant ranks for `E'` and `E`.
-Take `X` a point with `O_X` a discrete valuation ring, uniformizer `p`, and the short exact
-sequence with `E' = O_X`, `E = O_X²`, `f` the injection `1 ↦ (p, 0)`, and `E''` the cokernel;
-then `E'` is free of rank `1` and `E` is free of rank `2 = r' + (k + 1)` with `r' = k + 1 = 1`,
-but `E''` is not free of rank `1`. Every value of the wedge-and-lift formula there is
-`(p, 0) ∧ (a, b) = pb · (e₁ ∧ e₂)`, so the image of the comparison is `p · ⋀²E ⊊ ⋀²E` and the
-comparison is not even an epimorphism. This is why `isIso_detComparison` carries
-`IsFiniteLocallyFreeOfRank E'' (k + 1)` alongside the hypothesis on `E'`, and `Mono f`.
-
-**The isomorphism clause does not go through the algebraic `γ` of Tag 0FJB.** With the ranks of
-`E'` and `E''` in hand, the source and the target of the comparison have rank
-`binom(n, n) = 1`, so each stalk of each is free of rank one over the local ring; a surjection
-between free modules of rank one over a commutative ring is injective by the Orzech property, so
-only **surjectivity** on stalks has to be proved. That is done by exhibiting the wedge of a
-basis of `E_x` in the image, using that the stalk sequence splits because `E''_x` is free. The
-comparison with `ProjectiveDeterminant.determinantTensorDeterminantEquiv_of_exact` — which would
-need the multiplicativity of the comparison of Tag 01CH in two arbitrary degrees, where this
-library has it only against a degree-one factor — is therefore avoided entirely. The details are
-in the implementation notes of the file named above.
-
-**Why the presentation of Tag 01CJ and not a direct definition.** A morphism out of
-`⋀^{r'} E' ⊗ ⋀^{r''} E''` is the same thing as a bilinear map of the underlying presheaves, and
-no such bilinear map exists: the value on `ω ⊗ t` needs a lift of `t` along `g`, which exists
-only locally. The lifting is therefore not performed by hand; instead the wedge map out of
-`⋀^{r'} E' ⊗ ⋀^{r''} E`, which needs no lift, is shown to kill the relations of the presentation
-and descend. The lift in the formula `detComparison_wedge` is then an arbitrary local section
-`l` of `E` whose image is the given section of `E''`, exactly as the source says.
-
-**Multiplication is computed in the ungraded realization.** The multiplication of a sheaf of
-graded algebras records associativity as an `HEq` between values at arbitrary local sections, so
-the computations below are carried out in `DCAG.GradedAlgebra.Total`, an honest ring, and
-transported back along the injective `DCAG.GradedAlgebra.incl`.
-
-**No choice of data out of an existence statement.** `detComparison` is the `IsColimit.desc` of
-the wedge map against the tensored presentation; the colimit witness is
-`CategoryTheory.ShortComplex.Exact.gIsCokernel` applied to Tag 01CJ, not a chosen isomorphism.
+The product in a sheaf of graded algebras is associative up to `HEq`. So the computations take place
+in the ring `DCAG.GradedAlgebra.Total` and are transported back along the injective
+`DCAG.GradedAlgebra.incl`.
 
 ## References
 
@@ -454,8 +415,8 @@ variable (A' : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras
     (Opens.grothendieckTopology ↥X) E'')
   (f : E' ⟶ E) (g : E ⟶ E'') (hfg : f ≫ g = 0)
 
-/-- The three-term complex of [Stacks, Tag 01CJ] for the presentation `E' → E → E''` in degree
-`k + 1`: `E' ⊗ ⋀ᵏ E ⟶ ⋀ᵏ⁺¹ E ⟶ ⋀ᵏ⁺¹ E''`. -/
+/-- The complex `E' ⊗ ⋀ᵏ E ⟶ ⋀ᵏ⁺¹ E ⟶ ⋀ᵏ⁺¹ E''` of a sequence `E' ⟶ E ⟶ E''` ([Stacks, Tag
+01CJ]). -/
 noncomputable abbrev relComplex (k : ℕ) :
     ShortComplex (_root_.SheafOfModules.{u}
       (toRingCat (Opens.grothendieckTopology ↥X) Osharp)) :=
@@ -522,7 +483,8 @@ private theorem mul_extHom_degCast_generator_mul_eq_zero
   rw [(A.exterior.toPresheafGradedAlgebra).incl_zero, zero_mul,
     (A.exterior.toPresheafGradedAlgebra).incl_zero]
 
-/-- **The wedge map kills the relation of [Stacks, Tag 01CJ]**, on a nested pure tensor. -/
+/-- **The wedge map is zero on the relations `⋀^{r'} E' ⊗ (E' ⊗ ⋀ᵏ E)`**, on a nested pure
+tensor. -/
 theorem wedgeHom_tensorLeftMap_relComplex_f_unit
     (r' : ℕ) [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E' r']
     (k : ℕ) (V : (Opens ↥X)ᵒᵖ) (ω : (A'.exteriorPower r').val.obj V) (a : E'.val.obj V)
@@ -558,8 +520,8 @@ theorem wedgeHom_tensorLeftMap_relComplex_f_unit
     hrel) ?_
   exact mul_extHom_degCast_generator_mul_eq_zero A' A f r' k V ω a b hdeg
 
-/-- **The wedge map kills the relation of [Stacks, Tag 01CJ].** This is what makes the wedge
-map descend along the presentation of `⋀ʳ'' E''` by `⋀ʳ'' E`. -/
+/-- **The wedge map is zero on the relations `⋀^{r'} E' ⊗ (E' ⊗ ⋀ᵏ E)`.** So it descends along the
+presentation of `⋀ʳ'' E''` by `⋀ʳ'' E`. -/
 theorem wedgeHom_tensorLeftMap_relComplex_f
     (r' : ℕ) [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E' r']
     (k : ℕ) :
@@ -599,9 +561,9 @@ theorem balanced_sheafOfModules :
     ⟨(AlgebraicGeometry.SheafOfModules.mono_iff_injective_stalkMap fm).1 inferInstance x,
       (AlgebraicGeometry.SheafOfModules.epi_iff_surjective_stalkMap fm).1 inferInstance x⟩⟩
 
-/-- The exactness of the tensored presentation, as a colimit: `⋀ʳ' E' ⊗ ⋀ᵏ⁺¹ E''` is the
-cokernel of `⋀ʳ' E' ⊗ (E' ⊗ ⋀ᵏ E) ⟶ ⋀ʳ' E' ⊗ ⋀ᵏ⁺¹ E`, because the sequence of
-[Stacks, Tag 01CJ] is a presentation and the tensor product is right exact. -/
+/-- The exactness of the tensored presentation, as a colimit: `⋀ʳ' E' ⊗ ⋀ᵏ⁺¹ E''` is the cokernel of
+`⋀ʳ' E' ⊗ (E' ⊗ ⋀ᵏ E) ⟶ ⋀ʳ' E' ⊗ ⋀ᵏ⁺¹ E`, because `E' ⊗ ⋀ᵏ E ⟶ ⋀ᵏ⁺¹ E ⟶ ⋀ᵏ⁺¹ E'' ⟶ 0` is exact and
+the tensor product is right exact. -/
 noncomputable def relCokernelIsColimit
     (A' : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras
       (Opens.grothendieckTopology ↥X) E')
@@ -757,16 +719,13 @@ theorem detComparison_unit [Epi g]
   exact congrArg ((detComparison A' A A'' f g hfg hS r' k).val.app V)
     (tensorLeftMap_unit ((extHom A A'' g).app ((k + 1 : ℕ) : ℤ)) V ω η).symm
 
-/-- **Stacks 0B38, the wedge-and-lift formula.** The canonical comparison carries the image of
-`(s₁ ∧ ⋯ ∧ s_{r'}) ⊗ (g(l₁) ∧ ⋯ ∧ g(l_{k+1}))` to
-`f(s₁) ∧ ⋯ ∧ f(s_{r'}) ∧ l₁ ∧ ⋯ ∧ l_{k+1}`: the wedge of the images of the sections of `E'` with
-**arbitrary local lifts** `lⱼ` of the sections of `E''`. This equation is the one the source
-gives for its canonical map, and it determines the comparison, since the wedges of local
-sections generate the exterior powers locally.
+/-- **The canonical map `det(E') ⊗ det(E'') ⟶ det(E)` on wedges** ([Stacks, Tag 0B38]). It carries
+the image of `(s₁ ∧ ⋯ ∧ s_{r'}) ⊗ (g(l₁) ∧ ⋯ ∧ g(l_{k+1}))` to
+`f(s₁) ∧ ⋯ ∧ f(s_{r'}) ∧ l₁ ∧ ⋯ ∧ l_{k+1}`, for arbitrary local lifts `lⱼ` of the sections of `E''`.
+This determines the map, since the wedges of local sections generate the exterior powers locally.
 
-Here `det` is the top exterior power, which at constant rank is the `det` of
-[Stacks, Tag 0FJN]; `E'` has constant rank `r'` and `E''` constant rank `r'' = k + 1`. That the
-comparison is an isomorphism is `DCAG.SheafOfModules.TopWedge.isIso_detComparison`. -/
+Here `det` is the top exterior power, for `E'` of constant rank `r'` and `E''` of constant rank
+`k + 1`. The map is an isomorphism by `DCAG.SheafOfModules.TopWedge.isIso_detComparison`. -/
 @[stacks 0B38 "the CONSTANT-RANK form of the canonical map det(E')⊗det(E'')⟶det(E) and of its \
 wedge-and-lift formula"]
 theorem detComparison_wedge [Epi g]

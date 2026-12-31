@@ -194,7 +194,7 @@ theorem exists_mul_eq_of_isFractionRing {A C K : Type u} [CommRing A] [IsDomain 
   refine ⟨a, b, ha0, hinj ?_⟩
   rwa [map_mul, ← IsScalarTower.algebraMap_apply A C K, ← IsScalarTower.algebraMap_apply A C K]
 
-/-! ### The kernel of `A[X] → A[y]` -/
+/-! ### The kernel of the evaluation homomorphism `A[X] → A[y]` -/
 
 private theorem leadingCoeff_mul_X_sub_C {A : Type u} [CommRing A] [IsDomain A] (f : A[X]) (a : A)
     (g : A[X]) (hg : g = f * X - C a) (hfx : (f * X).natDegree = f.natDegree + 1) :

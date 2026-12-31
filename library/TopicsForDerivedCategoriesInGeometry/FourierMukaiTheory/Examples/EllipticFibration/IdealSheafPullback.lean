@@ -18,7 +18,7 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
 /-!
-# GL26 Proposition 11.4: the derived pullback of the ideal sheaf of the diagonal
+# The derived pullback of the ideal sheaf of the diagonal
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11,
 **Proposition 11.4** (`prop:derived_pullback_ideal_sheaf`).  Let `X` be an algebraic space,
@@ -54,7 +54,7 @@ and `smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp` (Stacks 0D6D).
 ### Formal statements
 
 `Y ×_X Y ×_X T` is `(Y ×_X T) ×_T (Y ×_X T)` = `pullback (pullback.snd f t) (pullback.snd f t)`,
-`t'` is `IntegralTransform.cubeMap f f t` (Setup 2.20 with `Y₁ = Y₂ = Y`), and `L(t')^*K` is
+`t'` is `IntegralTransform.cubeMap f f t`, the base change of `t` to `Y ×_X Y`, and `L(t')^*K` is
 `IntegralTransform.baseChangeKernel f f t K`; `𝓘_{Δ_f}` is `diagIdeal f = C_f[-1]`
 (`FourierMukaiTheory/Examples/EllipticFibration/DiagonalIdeal.lean`), isomorphic for `f` proper to
 the
@@ -139,8 +139,9 @@ theorem nonempty_baseChangeKernel_diagCone_iso
     (torIndependent_diagonal_cubeMap f t hfl)
 
 /-- **Proposition 11.4** (`prop:derived_pullback_ideal_sheaf`) for `𝓘_{Δ_f} = C_f[-1]`: for
-`f : Y ⟶ X` proper and flat and any `t : T ⟶ X`, `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}`.  The proof uses
-Stacks 08IR, the symmetry of 08IP, Stacks 0D6D at `𝒪`. -/
+`f : Y ⟶ X` proper and flat and any `t : T ⟶ X`, `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}`.  The square of `Δ_f`
+and `t'` is Tor independent as `f` is flat, so `L(t')^*` carries the unit `𝒪 ⟶ R(Δ_f)_*𝒪` to that of
+`Δ_{f'}`. -/
 @[paper GL26 "prop:derived_pullback_ideal_sheaf" "for C_f[-1]"]
 theorem nonempty_baseChangeKernel_diagIdeal_iso
     (hf : IsProperHom f) (hfl : IsFlatHom f) :

@@ -30,7 +30,7 @@ public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.ClosedSubsetP
 # Derived pullback along the identity of a ringed space
 
 For composable morphisms `f`, `g` of ringed spaces there is the isomorphism
-`Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of [Stacks, Tag 0D5S].  If one of the morphisms is an identity, it is the
+`Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` ([Stacks, Tag 0D5S]).  If one of the morphisms is an identity, it is the
 whiskered isomorphism `L(𝟙)^* ≅ 𝟭`.  The same holds for pullback and pushforward of sheaves of
 modules, and for pullback on homotopy categories of complexes.  All derived categories are arbitrary
 models.

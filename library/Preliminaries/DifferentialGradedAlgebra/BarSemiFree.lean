@@ -519,8 +519,9 @@ end Iso
 
 variable {U} in
 /-- A quasi-isomorphism $V\to V'$ induces a quasi-isomorphism of the complexes
-$\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$, by Proposition 1.3.2 of [Avr98] for
-the semi-free module $B(A,U)$. -/
+$\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$: these are $V\otimes_AB(A,U)$ and
+$V'\otimes_AB(A,U)$ for the semi-free module $B(A,U)$, and tensoring with a semi-free module
+preserves quasi-isomorphisms ([Avr98, Proposition 1.3.2]). -/
 theorem quasiIso_barComplexMap [∀ n, Module.Free R ((unitCokernel A).grading n)]
     [∀ n, Module.Free R (U.grading n)] (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
     (hU : ∀ k : ℤ, 0 < k → U.grading k = ⊥) {β : V ⟶ V'}

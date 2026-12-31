@@ -18,8 +18,7 @@ public import SchemeTheory.Varieties.CurveLocalRing.EffectiveCartier
 `AlgebraicGeometry.pointTestModule x t` is the `𝒪_X`-module `𝒪_X/𝔪_x^t`, built as the direct
 image of the structure sheaf of the closed subscheme cut out by the `t`-th power of the
 vanishing ideal sheaf of `closure {x}`. This file computes its stalk and the stalk of its
-pullback, and packages the result as the system of ideal-power quotients that the adic
-machinery of [Stacks, Tag 0EGV] consumes.
+pullback.
 
 The stalk at a point of the closed subscheme cut out by an ideal sheaf `ℐ` is the quotient of
 the local ring of the ambient scheme by the stalk of `ℐ`, so the stalk of `𝒪_X/ℐ^t` is
@@ -59,20 +58,10 @@ stalk of a presheaf of modules over `R ⋙ forget₂ CommRingCat RingCat`, with 
 over that ring; the whole chain stays on that side. The comparison itself is
 `DCAG.PullbackTensorIso.stalkRingIso`, and it is not needed here.
 
-The index convention of `NoetherianAdicCompletion.idealPowerQuotientSystem I` is that its value
-at `Opposite.op t` is `A/I^(t+1)`, so `pullbackPointTestModuleSystem` is built from
-`pointTestModule _ (t + 1)`; no reindexing isomorphism appears.
-
 `AlgebraicGeometry.IdealSheafData.subschemePoint` is the subtype element `⟨x, hx⟩`: the carrier
 of `ℐ.subscheme` is the support of `ℐ` and `Scheme.IdealSheafData.subschemeι_apply` is `rfl`, so
 `ℐ.subschemeι (subschemePoint ℐ x hx) = x` holds by `rfl`. That is what lets a statement about
 the stalk at `ℐ.subschemeι z` be read as a statement about the stalk at `x` with no transport.
-
-`pullbackPointTestModuleStalkEquiv` installs `Algebra 𝒪_{X,g z} 𝒪_{W,z}` from the map on local
-rings by `RingHom.toAlgebra`. `ModuleCat.extendScalars` instead builds its tensor product with
-the `Module` instance coming from `ModuleCat.restrictScalars`; the two agree definitionally but
-not syntactically, so the three factors of the composite are introduced with their types
-ascribed, which is where the definitional check happens.
 
 ## References
 

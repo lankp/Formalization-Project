@@ -16,9 +16,10 @@ public import SchemeTheory.PropertiesOfSchemes.QuasicoherentDerivedPullbackOpenI
 # Base change from a pointwise condition
 
 Let `X' = X ×_S S'` be a Cartesian square of schemes with `f : X ⟶ S` quasi-compact and
-quasi-separated, `K ∈ D_QCoh(𝒪_X)`, `K' ∈ D_QCoh(𝒪_{X'})` and `φ : L(g')^*K ⟶ K'`. If the maps of
-[Stacks, Tag 0DJ7] at `φ` are invertible at every point of `X'` and in every degree, then `Lg^*Rf_*K
-⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` is an isomorphism.
+quasi-separated, `K ∈ D_QCoh(𝒪_X)`, `K' ∈ D_QCoh(𝒪_{X'})` and `φ : L(g')^*K ⟶ K'`. If the maps on
+the cohomology of stalks that `φ` induces (`AlgebraicGeometry.baseChangeCohomologyMap`, [Stacks, Tag
+0DJ7]) are invertible at every point of `X'` and in every degree, then
+`Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` is an isomorphism.
 
 ## Main results
 
@@ -43,10 +44,11 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {X X' S S' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S} {f' : X' ⟶ S'} {g' : X' ⟶ X}
 
-/-- **[Stacks, Tag 0DJ9].** For a Cartesian square of schemes with `f` quasi-compact and
-quasi-separated, `K ∈ D_QCoh(𝒪_X)`, `K' ∈ D_QCoh(𝒪_{X'})` and a morphism `φ : L(g')^*K ⟶ K'` whose
-maps of [Stacks, Tag 0DJ7] are invertible at every point of `X'` and in every degree, the
-composition `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` is an isomorphism. -/
+/-- **Base change from a pointwise condition** ([Stacks, Tag 0DJ9]). For a Cartesian square of
+schemes with `f` quasi-compact and quasi-separated, `K ∈ D_QCoh(𝒪_X)`, `K' ∈ D_QCoh(𝒪_{X'})` and a
+morphism `φ : L(g')^*K ⟶ K'` whose maps `AlgebraicGeometry.baseChangeCohomologyMap` are invertible
+at every point of `X'` and in every degree, the composition `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` is
+an isomorphism. -/
 @[stacks 0DJ9]
 theorem isIso_derivedBaseChangeComp_of_pointwiseBaseChange (sq : IsPullback g' f' f g)
     [QuasiCompact f] [QuasiSeparated f] (K : DerivedCategory X.Modules)

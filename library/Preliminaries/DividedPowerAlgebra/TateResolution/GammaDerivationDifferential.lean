@@ -17,7 +17,8 @@ $\mathrm{Der}^\gamma_P(P\langle X\rangle,U)$ with the differential
 $\vartheta\mapsto\partial\circ\vartheta-(-1)^{|\vartheta|}\vartheta\circ\partial$
 ([Avr98, Proposition 6.2.3 (4) and Corollary 6.2.4]). This file defines that differential on
 linear maps and matches it with the differential of the homogeneous maps on the DG module of
-Γ-differentials under the bijection $\beta\mapsto\beta\circ d$ of [Avr98, Proposition 6.2.3 (4)].
+Γ-differentials under the bijection $\beta\mapsto\beta\circ d$, where `d` is the universal
+Γ-derivation (`…GradedDividedPowerPolynomial.homogeneousMapEquivGammaDerivations`).
 
 ## Main definitions
 
@@ -63,7 +64,7 @@ variable {R : Type u} {P : Type v} {A : Type w} [CommRing R] [Ring P] [Algebra R
 /-- The differential $\partial\circ\vartheta-(-1)^{|\vartheta|}\vartheta\circ\partial$ of a
 linear map `ϑ : P⟨X⟩ → U` of cohomological degree `n` into a DG module `U` over `A = P⟨X⟩`
 with differential `d`, linear in `ϑ`: the differential of the complex
-$\mathrm{Der}^\gamma_P(P\langle X\rangle,U)$ of [Avr98, Proposition 6.2.3 (4)]. -/
+$\mathrm{Der}^\gamma_P(P\langle X\rangle,U)$ of Γ-derivations ([Avr98, Proposition 6.2.3 (4)]). -/
 def gammaDerivationDifferential (d : A →ₗ[R] A) [IsDifferentialGradedAlgebra 𝒜 d]
     (U : DifferentialGradedModule.{u, w, t} (regradedDifferentialGradedAlgebra 𝒜 d)) (n : ℤ) :
     (A →ₗ[R] U.M) →ₗ[R] A →ₗ[R] U.M :=

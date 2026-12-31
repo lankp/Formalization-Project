@@ -15,31 +15,15 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.SplittingSituations
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Étale localization of a groupoid scheme, conditional on the finite part
+# An open finite subgroupoid is a quasi-splitting at every point
 
-Stacks 04RW says that in the quasi-splitting situation of Stacks 04RV there is an algebraic
-space `U'`, an étale morphism `U' ⟶ U` and a point of `U'` over the chosen point `u` such that
-the restriction `R|_{U'}` is quasi-split there.  Its proof is: by Stacks 04RU the finite part of
-the groupoid supplies such a `U'` together with an open subspace of the arrow space of
-`R|_{U'}` which is a subgroupoid with finite source and target, and any such subgroupoid is
-automatically a quasi-splitting at every point, because the identity arrow of the subgroupoid at
-a point is an idempotent arrow of the ambient groupoid and therefore *is* the ambient identity
-arrow there.
-
-This file proves the second half outright, and states the first half with the input from
-Stacks 04RU carried as an explicit hypothesis,
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.FinitePartSubgroupoid`.  That hypothesis is not an
-assumption: all three clauses of Stacks 04RU are proved in this library, clause (3) — the
-groupoid structure on the finite part together with its morphism to the given groupoid — in
-`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/More/FinitePart/Groupoid.lean` at line 2036
-and
-in `StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidStructure.lean` at
-line 655, and
-`AlgebraicGeometry.Space.finitePartSubgroupoid` discharges it.
-
-The scheme-to-space comparison the statement needs is
-`DCAG.Groupoids.GroupoidScheme.realization`, so no realization of the groupoid scheme has to
-be carried inside the existential.
+A quasi-splitting of a groupoid in algebraic spaces at a point is an open finite subgroupoid that
+contains the identity arrow there ([Stacks, Tag 04RK]).  The last condition holds at every point:
+the identity arrow of the subgroupoid is an idempotent arrow of the ambient groupoid with equal
+source and target, and such an arrow is the ambient identity.  The étale localization of a groupoid
+scheme that makes it quasi-split ([Stacks, Tag 04RW]) uses this for the subgroupoid that the finite
+part of the groupoid supplies; it is in
+`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/QuasiSplittingEtaleLocalization.lean`.
 
 ## Main results
 
@@ -47,20 +31,6 @@ be carried inside the existential.
   are a given object and which is idempotent is the identity arrow at that object.
 * `AlgebraicGeometry.GroupoidInAlgebraicSpaces.isQuasiSplitAt_of_openFiniteSubgroupoid`: an open
   finite subgroupoid is a quasi-splitting at *every* point of the object space.
-
-## Implementation notes
-
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.isQuasiSplitAt_of_openFiniteSubgroupoid` is stated
-for an arbitrary point and so needs no hypothesis relating the point to anything: the argument is
-that the open finite subgroupoid, being pointwise a groupoid, has an identity arrow at the point,
-that arrow composes with itself to itself, and an idempotent arrow of a groupoid with equal
-source and target is an identity.  Consequently the statement below concludes quasi-splitting at
-every point of `U'`, which removes any need to assume a point.
-
-What it therefore does *not* produce is the residue-field point of `U'` above `u`; without such
-a point the conclusion is satisfied by the empty `U'`.  That point comes from decomposing the
-fibre `R ×_{s, U} Spec(κ(u))` along the quasi-finiteness of `s` at `e(u)`, and is produced in
-`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/QuasiSplittingEtaleLocalization.lean`.
 
 ## References
 

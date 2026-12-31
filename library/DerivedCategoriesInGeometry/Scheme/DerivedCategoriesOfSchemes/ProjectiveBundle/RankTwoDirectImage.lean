@@ -42,6 +42,10 @@ isomorphism is the one of `DCAG.RelativeProj.tautologicalDatumTwist`, so that th
 one is that module. By
 `AlgebraicGeometry.exists_iso_nonempty_tautologicalTwist_iso_pullback_bundleTwist` the two differ by
 an automorphism of the projective bundle over the base.
+
+## References
+
+* [Stacks Project, Tag 01XX](https://stacks.math.columbia.edu/tag/01XX)
 -/
 
 @[expose] public noncomputable section

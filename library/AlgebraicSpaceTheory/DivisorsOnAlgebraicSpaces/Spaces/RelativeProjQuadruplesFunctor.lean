@@ -13,9 +13,10 @@ public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
 /-!
 # The functor of quadruples
 
-The restriction maps make the sets `F(T)` of Stacks 084A into a functor.  For a point `g : Z ⟶ X`,
-the elements of `F(T)` over `g ∘ t` are the quadruples of the graded algebra `g^*𝒜` over
-`t : T ⟶ Z`.
+The restriction maps make the sets `F(T)` of quadruples,
+`AlgebraicGeometry.Space.GradedAlgebraPoints.F`, into a functor (Stacks 084A). For a point `g : Z ⟶
+X`, the elements of `F(T)` over `g ∘ t` are the quadruples of the graded algebra `g^*𝒜` over `t : T
+⟶ Z`.
 
 ## Main definitions
 

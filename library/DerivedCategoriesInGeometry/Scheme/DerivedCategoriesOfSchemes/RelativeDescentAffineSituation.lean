@@ -70,7 +70,7 @@ end AlgebraicGeometry.Scheme
 
 namespace AlgebraicGeometry.RingedSpace
 
-/-! ### The two clauses of [Stacks, Tag 0DI0] across an isomorphism -/
+/-! ### Pseudo-coherence and finite Tor dimension across an isomorphism -/
 
 /-- Let `e : X ≅ Y` be an isomorphism of ringed spaces. An object of `D(𝒪_Y)` is pseudo-coherent if
 and only if its derived pullback to `X` is. -/

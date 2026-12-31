@@ -14,11 +14,13 @@ public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Singularity
 /-!
 # The germwise loci over a base of dimension one
 
-Let `E` be a kernel on `Y₁ ×_{S'} Y₂` as in Setup 4.2 of [Lan26g], over an integral Noetherian
-scheme `S'` of dimension one.  If the functor of the generic fibre of `E` on singularity categories
-is fully faithful, respectively an equivalence, then so are the functors at all but finitely many
-points of `S'`, and so is the functor of the restriction of `E` to the corresponding open
-subscheme.
+Let `f_i : Y_i ⟶ S'` be proper flat morphisms to a Noetherian algebraic space, and let
+`E ∈ D^b_coh(Y₁ ×_{S'} Y₂)` and the kernel `E_R = 𝐑𝓗om(E, p₂^!𝒪_{Y₂})` of the right adjoint of `Φ_E`
+be relatively perfect over each `Y_i`.  This is the *adjoint situation* ([Lan26g, Setup 4.2]). Let
+`S'` be an integral quasi-excellent scheme of dimension one.  If the functor of the generic fibre of
+`E` on singularity categories is fully faithful, respectively an equivalence, then so are the
+functors at all but finitely many points of `S'`, and so is the functor of the restriction of `E` to
+the corresponding open subscheme.
 
 ## Main results
 
@@ -70,9 +72,10 @@ variable {S' T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : 
   (hqe : IsQuasiExcellentSpace S')
 
 include hfl₁ hfl₂ adjZ hR₁ hR₂ hqe in
-/-- **Corollary 8.3** (`cor:dimension_one_base`), the second claim for full faithfulness.  In Setup
-4.2 let `t : V ⟶ S'` be étale with `V` Noetherian and image in the locus `fm_sg(E)`; for example,
-the inclusion of an open subspace contained in `fm_sg(E)`.  Then `Φ_{E_V}^sg` is fully faithful.
+/-- **Corollary 8.3** (`cor:dimension_one_base`), the second claim for full faithfulness.  In the
+adjoint situation with `S'` quasi-excellent let `t : V ⟶ S'` be étale with `V` Noetherian and image
+in the locus `fm_sg(E)`; for example, the inclusion of an open subspace contained in `fm_sg(E)`.
+Then `Φ_{E_V}^sg` is fully faithful.
 
 Source statement: "Assume \Cref{setup:relatively_perfect_adjoint_pair} with $S$ an integral
 Noetherian scheme of Krull dimension one. Denote by $\xi$ the generic point of $S$. Set $E_\xi$ to
@@ -113,9 +116,9 @@ theorem full_and_faithful_transformSg_of_range_subset (ht : IsEtale B S hS t.hom
   exact hp
 
 include hfl₁ hfl₂ adjZ hR₁ hR₂ hqe in
-/-- **Corollary 8.3** (`cor:dimension_one_base`), the second claim for equivalences.  In Setup 4.2
-let `t : V ⟶ S'` be étale with `V` Noetherian and image in the locus `FM_sg(E)`.  Then `Φ_{E_V}^sg`
-is an equivalence.  The source statement is quoted at
+/-- **Corollary 8.3** (`cor:dimension_one_base`), the second claim for equivalences.  In the adjoint
+situation with `S'` quasi-excellent let `t : V ⟶ S'` be étale with `V` Noetherian and image in the
+locus `FM_sg(E)`.  Then `Φ_{E_V}^sg` is an equivalence.  The source statement is quoted at
 `full_and_faithful_transformSg_of_range_subset`. -/
 @[paper Lan26g "cor:dimension_one_base" "(over V, equivalence)"]
 theorem isEquivalence_transformSg_of_range_subset (ht : IsEtale B S hS t.hom)
@@ -266,11 +269,11 @@ variable (E : (Dqc (pullback f₁ f₂)).FullSubcategory) (hE : DbCoh _ E.obj)
   (hqe : IsQuasiExcellentSpace (yonedaSpace B S hS P))
 
 include adjZ hR₁ hR₂ hqe in
-/-- **Corollary 8.3** (`cor:dimension_one_base`), the first claim for full faithfulness.  In Setup
-4.2 let the base be an integral Noetherian scheme of dimension at most one with generic point `ξ`.
-If `Φ_{E_ξ}^sg` is fully faithful, then `fm_sg(E)` contains all but finitely many points of the
-base.  The statement allows dimension zero, and it counts all points of the base outside `fm_sg(E)`,
-not only the closed ones.
+/-- **Corollary 8.3** (`cor:dimension_one_base`), the first claim for full faithfulness.  In the
+adjoint situation let the base be an integral Noetherian quasi-excellent scheme of dimension at most
+one with generic point `ξ`. If `Φ_{E_ξ}^sg` is fully faithful, then `fm_sg(E)` contains all but
+finitely many points of the base.  The statement allows dimension zero, and it counts all points of
+the base outside `fm_sg(E)`, not only the closed ones.
 
 Source statement: "Assume \Cref{setup:relatively_perfect_adjoint_pair} with $S$ an integral
 Noetherian scheme of Krull dimension one. Denote by $\xi$ the generic point of $S$. Set $E_\xi$ to
@@ -292,12 +295,12 @@ theorem finite_compl_fullyFaithfulLocus
     (not_not_intro ((genericPt_mem_locus P f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE hE₁ hE₂).1 h))
 
 include adjZ hR₁ hR₂ hqe in
-/-- **Corollary 8.3** (`cor:dimension_one_base`), the first claim for equivalences.  In Setup 4.2
-let the base be an integral Noetherian scheme of dimension at most one with generic point `ξ`.  If
-`Φ_{E_ξ}^sg` is an equivalence, then `FM_sg(E)` contains all but finitely many points of the base.
-The statement allows dimension zero, and it counts all points of the base outside `FM_sg(E)`, not
-only the closed ones.
-The source statement is quoted at `finite_compl_fullyFaithfulLocus`. -/
+/-- **Corollary 8.3** (`cor:dimension_one_base`), the first claim for equivalences.  In the adjoint
+situation let the base be an integral Noetherian quasi-excellent scheme of dimension at most one
+with generic point `ξ`.  If `Φ_{E_ξ}^sg` is an equivalence, then `FM_sg(E)` contains all but
+finitely many points of the base. The statement allows dimension zero, and it counts all points of
+the base outside `FM_sg(E)`, not only the closed ones. The source statement is quoted at
+`finite_compl_fullyFaithfulLocus`. -/
 @[paper Lan26g "cor:dimension_one_base" "(finite complement, equivalence)"]
 theorem finite_compl_equivalenceLocus
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj P)]

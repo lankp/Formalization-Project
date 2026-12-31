@@ -86,7 +86,8 @@ variable {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} A) (ComplexShape.up ℤ)))
 
 /-- Let `A` and `R'` be Tor independent algebras over `R`. If `A` is perfect as an `R`-module, then
-the base change morphism of [Stacks, Tag 0E29] is an isomorphism of functors. -/
+the base change morphism `RHom_R(A, K) ⊗ᴸ_A (A ⊗_R R') ⟶ RHom_{R'}(A ⊗_R R', K ⊗ᴸ_R R')`
+([Stacks, Tag 0E29]) is an isomorphism of functors. -/
 @[stacks 0BZP]
 theorem isIso_derivedHomBaseChange_of_isPerfect
     (hA : DCAG.Perfect.IsPerfectModule (R := R) A) :

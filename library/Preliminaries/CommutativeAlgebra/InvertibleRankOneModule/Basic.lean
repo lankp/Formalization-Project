@@ -29,77 +29,16 @@ ideal such that each localization of `M` away from one of them has a basis index
 * `Module.isFiniteLocallyFreeOfRank_one_of_invertible`: invertible implies finite locally free of
   rank one.
 
-## Why this is here
-
-This is one of the two links missing from the chain that identifies an **invertible module sheaf
-on `Spec R` with an invertible `R`-module** — a gap recorded as outstanding in two places, both
-of which are steps of Stacks Tag 0C0T's elementary route:
-
-* `StacksFrontier/AlgebraicGeometry/SemilocalFibre/Basic.lean` records that "nothing
-  identifies an invertible module sheaf on `Spec R` with an invertible `R`-module, so the
-  invertible `𝒪_X`-module of the tag cannot yet be fed to the statements below";
-* `StacksFrontier/AlgebraicGeometry/SpreadingOut/Basic.lean` records the same absence as
-  the reason it takes the one-point-fibre branch of the step instead of the semilocal one.
-
-Pinned Mathlib records the same gap as a `TODO` in `Mathlib/RingTheory/PicardGroup.lean`:
-"Establish other characterizations of invertible modules, e.g. they are modules that become free
-of rank one when localized at every prime ideal" and "Connect to invertible sheaves on `Spec R`."
-
-The absence is of the *statement*, not of the mathematics: in Mathlib and in this library no
-declaration mentions both `Module.Invertible`/`CommRing.Pic` and any locally-free-of-rank-one
-predicate, while the rest of the chain is available. What is needed is a composition, in both
-directions:
-
-* **invertible ⟹ locally free of rank one** is `Module.Invertible.exists_finset_free_localization`
-  (pinned Mathlib) — which gives *freeness* of each localization but not the *rank* — together
-  with the instance `Module.Invertible (Localization S) (LocalizedModule S M)` and
-  `Module.Invertible.free_iff_linearEquiv`, which upgrades "free" to "isomorphic to the ring" and
-  hence to a basis indexed by `Fin 1`. The rank is the part Mathlib's lemma does not state.
-* **locally free of rank one ⟹ invertible** is condition (6) ⟹ (2) of
-  `Module.finite_projective_tfae` (Tag 00NX, in this library) to get finiteness and
-  projectivity, plus `Module.rankAtStalk` identically one, fed to clause (1) ⟹ (2) of
-  `Module.finite_projective_rankAtStalk_one_tfae_invertible_exists_tensor_inverse` (Tag 0B8I,
-  also in this library).
-
-## The remaining link, stated precisely
-
-With this file in place, the chain from an invertible module sheaf on `Spec R` to an invertible
-`R`-module has exactly **one** link left, and it is a spelling bridge rather than mathematics:
-
-> `AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFreeOfRank M r ↔
->  SheafOfModules.IsFiniteLocallyFreeOfRank M r`
-
-the rank-`r` twin of `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_iff`
-(`library/Preliminaries/SheavesOfModules/FiniteLocallyFree/Sheaf.lean`, which is stated only without
-a
-rank). The two classes it compares are the one the invertibility results are stated over
-(`DCAG.InvertibleRankOneScheme.isInvertibleModule_iff_isFiniteLocallyFreeOfRank_one`) and the
-one `AlgebraicGeometry.isFiniteLocallyFreeOfRank_tilde_iff` is stated over. The rank-`r`
-transport exists today only as a `private`, one-directional lemma
-(`moduleSpecΓ_isFiniteLocallyFreeOfRank` in
-`StacksFrontier/AlgebraicGeometry/FiniteLocallyFreeNorm/Basic.lean`), so it cannot be used from
-outside that file.
-
 ## Implementation notes
 
-The rank of a finite locally free module, used below to feed clause (1) of Tag 0B8I, is
-`Module.rankAtStalk_eq_of_isFiniteLocallyFreeOfRank` from
-`library/Preliminaries/CommutativeAlgebra/Norm/Projective.lean`, imported here. This file used to
-restate and
-reprove it, having found only the `private` copy
-(`module_rankAtStalk_eq_of_isFiniteLocallyFreeOfRank`, in
-`StacksFrontier/AlgebraicGeometry/FiniteLocallyFreeNorm/Basic.lean`) that is unreachable by name
-from another module; the dedup row it recorded against that copy is discharged by using the
-public one instead.
-
-No `stacks` attribute is attached. Tag 0C0T carries a single unlabelled assertion, so its
-covering set is the whole statement and no partial-credit path exists; and the statements below
-are commutative algebra that the tag does not assert. Tags 00NX and 0B8I are consumed, not
-claimed.
+Mathlib's `Module.Invertible.exists_finset_free_localization` gives localizations of an invertible
+module that are free; `Module.Invertible.free_iff_linearEquiv` gives their rank. Conversely a finite
+locally free module is finite and projective (`Module.finite_projective_tfae`), and it is invertible
+if moreover its rank is one everywhere
+(`Module.finite_projective_rankAtStalk_one_tfae_invertible_exists_tensor_inverse`).
 
 ## References
 
-* [Stacks Project, Tag 0C0T](https://stacks.math.columbia.edu/tag/0C0T)
 * [Stacks Project, Tag 00NX](https://stacks.math.columbia.edu/tag/00NX)
 * [Stacks Project, Tag 0B8I](https://stacks.math.columbia.edu/tag/0B8I)
 * [Stacks Project, Tag 00NW](https://stacks.math.columbia.edu/tag/00NW)
@@ -137,10 +76,9 @@ theorem finite_of_isFiniteLocallyFreeOfRank {d : ℕ}
 
 /-! ### The two implications -/
 
-/-- **A finite locally free module of rank one is invertible.** Finiteness and projectivity are
-clause (6) ⟹ (2) of Tag 00NX, and the rank function is identically one by
-`Module.rankAtStalk_eq_of_isFiniteLocallyFreeOfRank`; those three facts are clause (1) of
-Tag 0B8I, whose clause (2) is invertibility. -/
+/-- **A finite locally free module of rank one is invertible.** It is finite and projective, and its
+rank function is identically one by `Module.rankAtStalk_eq_of_isFiniteLocallyFreeOfRank`; a finite
+projective module of constant rank one is invertible. -/
 theorem invertible_of_isFiniteLocallyFreeOfRank_one
     (h : Module.IsFiniteLocallyFreeOfRank R M 1) : Module.Invertible R M := by
   have h6 : Module.Finite R M ∧ ∃ s : Set R, Ideal.span s = ⊤ ∧

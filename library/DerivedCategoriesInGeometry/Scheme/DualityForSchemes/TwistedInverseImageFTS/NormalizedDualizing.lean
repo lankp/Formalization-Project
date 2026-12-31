@@ -61,11 +61,11 @@ def restrictToObjIso {X S : Scheme.{u}} {p : X ⟶ S} (hp : IsFiniteTypeOverNoet
 
 end UpperShriek
 
-/-- **Normalized complexes are dualizing ([Stacks, Tag 0AU5]).** In Situation 0AU4, for the upper
-shriek functors of a choice `c` of compactifications, a dualizing complex normalized relative to
-`ω_S^•` and a finite open covering `𝒰` of `X` by schemes separated over `S` is a dualizing
-complex: on each `U_i` it is `(U_i → S)^! ω_S^•`, dualizing by [Stacks, Tag 0AA3], and being
-dualizing is local ([Stacks, Tag 0A86]). -/
+/-- **Normalized complexes are dualizing** ([Stacks, Tag 0AU5]). Let `S` be Noetherian with a
+dualizing complex `ω_S^•`. For the upper shriek functors of a choice `c` of compactifications, a
+dualizing complex normalized relative to `ω_S^•` and a finite open covering `𝒰` of `X` by schemes
+separated over `S` is a dualizing complex: on each `U_i` it is `(U_i → S)^! ω_S^•`, which is
+dualizing ([Stacks, Tag 0AA3]), and being dualizing is local ([Stacks, Tag 0A86]). -/
 theorem Normalized.isDualizingComplex_ofCompactifications {X S : Scheme.{u}} {p : X ⟶ S}
     {hp : IsFiniteTypeOverNoetherian p} {ωS : quasiCoherentDerivedCategoryPlusOfModel S}
     {ι : Type w} {𝒰 : SeparatedCovering p ι}

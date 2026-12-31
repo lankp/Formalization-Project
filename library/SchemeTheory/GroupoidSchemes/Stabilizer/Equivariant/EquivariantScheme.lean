@@ -13,12 +13,11 @@ public import SchemeTheory.MoreOnGroupoidSchemes.GroupoidInverse
 /-!
 # Equivariant schemes for a groupoid scheme
 
-For a groupoid scheme `G`, a scheme over its object scheme together with an isomorphism
-between its two pullbacks to the arrow scheme is called an equivariant scheme.  The
-isomorphism is required to be the identity on identity arrows and to satisfy the cocycle
-condition on composable arrows.  This file sets up the two categories that the equivalence of
-Tag 0APE compares, the calculus of the action of an equivariant scheme, and the equivariant
-scheme attached to a groupoid scheme cartesian over `G`.
+For a groupoid scheme `G`, a scheme over its object scheme together with an isomorphism between its
+two pullbacks to the arrow scheme is called an equivariant scheme. The isomorphism is required to be
+the identity on identity arrows and to satisfy the cocycle condition on composable arrows. This file
+has the category of equivariant schemes, the composition of morphisms of groupoid schemes, and the
+rules for the action of an equivariant scheme ([Stacks, Tag 0APE]).
 
 ## Main definitions
 

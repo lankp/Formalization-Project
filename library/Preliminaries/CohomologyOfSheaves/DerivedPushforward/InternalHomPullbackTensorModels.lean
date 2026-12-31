@@ -175,8 +175,8 @@ theorem tensorBridge_hom_app_comp_toTensor
 
 variable {X Y : RingedSpace.{u, u}} (h : X ⟶ Y)
 
-/-- The shape of the comparison of Tag 079U against the canonical maps to total tensor complexes,
-with every object a variable. -/
+/-- The diagram that compares `Lh^*(K ⊗^L L) ≅ Lh^* K ⊗^L Lh^* L` with the canonical maps to total
+tensor complexes, for arbitrary objects and morphisms. -/
 private lemma model_square {C : Type*} [Category C] {A₀ A₁ A₂ A₃ A₄ G G' K L : C}
     (binv : A₀ ⟶ A₁) (Dhom : A₂ ⟶ A₁) (Dinv : A₁ ⟶ A₂) (bY : A₂ ⟶ A₃) (tY : A₃ ⟶ A₄)
     (n : A₄ ⟶ L) (t'Y : A₂ ⟶ A₄) (T'ν : A₁ ⟶ G') (tt'X : G' ⟶ K) (Mhom : L ⟶ K) (Minv : K ⟶ L)
@@ -196,7 +196,8 @@ private lemma model_square {C : Type*} [Category C] {A₀ A₁ A₂ A₃ A₄ G 
   simp only [Category.assoc]
   rw [reassoc_of% hB]
 
-/-- The inverse of Tag 079U at the derived tensor product of the internal hom, componentwise. -/
+/-- The inverse of `Lh^*(K ⊗^L L) ≅ Lh^* K ⊗^L Lh^* L`, for the derived tensor product in the form
+used for the internal hom, in terms of `derivedPullbackTensorIso` and `tensorBridge`. -/
 theorem pullbackTensorIso_inv_app
     (K L : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)) :
     (pullbackTensorIso h).inv.app (K, L) =

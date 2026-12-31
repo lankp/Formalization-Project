@@ -22,7 +22,7 @@ public import SchemeTheory.MorphismsOfSchemes.Differentials.OpenImmersion
 public import SchemeTheory.MorphismsOfSchemes.FibreProductAffineChart.ChartBoxSectionGeneration
 
 /-!
-# The pairing of the top row of Tag 01XX under pullback
+# The contraction with the dual of a module under pullback
 
 For a finite locally free module `A` on a scheme, `L ⊗ A^∨ ≅ SheafHom(A, L)` is adjoint to the
 contraction `(L ⊗ A^∨) ⊗ A ⟶ L`, `(l ⊗ λ) ⊗ a ↦ λ(a) l`. The contraction commutes with pullback

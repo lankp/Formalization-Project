@@ -25,8 +25,8 @@ public import Preliminaries.MoreOnAlgebra.Homology.InjectiveDimension.Criteria
 # Biduality for a bounded complex with coherent cohomology on an affine scheme
 
 Let `R` be a Noetherian ring, `ω` a dualizing complex for `R` and `L` a bounded object of `D(R)`
-with finite cohomology. On `X = Spec R` the biduality morphism `L̃ ⟶ R𝓗om(R𝓗om(L̃, ω̃), ω̃)` of
-[Stacks, Tag 0A89] is an isomorphism. Both sides are associated to objects of `D(R)`
+with finite cohomology. On `X = Spec R` the biduality morphism `L̃ ⟶ R𝓗om(R𝓗om(L̃, ω̃), ω̃)`
+([Stacks, Tag 0A89]) is an isomorphism. Both sides are associated to objects of `D(R)`
 ([Stacks, Tag 06Z0], [Stacks, Tag 0A6H]), so it suffices that composition with the biduality
 morphism is bijective on the morphisms from the shifts of `𝒪_X`. This holds because the duality
 functor of `D(R)` is bijective on morphisms.

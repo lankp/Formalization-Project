@@ -17,10 +17,9 @@ import Preliminaries.Tags.StacksAttribute
 Let `(C, O)` be a ringed site.  `DCAG.SheafOfModules.derivedTensorBifunctor` is the derived
 tensor product `- ⊗^L_O -` on `D(Mod(O))`, obtained by descending the total tensor complex
 `Tot(- ⊗_O -)` along the K-flat complexes in the first variable and along all complexes in the
-second.  This file equips it with `CategoryTheory.Functor.CommShift₂Int`, the two-variable shift
-coherence of [Stacks, Tag 079U] — the commutation isomorphisms in the two variables exist, are
-natural, and commute with each other up to Mathlib's sign `(-1) ^ (p * q)` — and proves it exact
-in each variable **at the commutation with the shift that that coherence carries**.
+second.  It commutes with the shifts in each variable, the two commutations agree up to the sign
+`(-1) ^ (p * q)` (`CategoryTheory.Functor.CommShift₂Int`), and with these commutations it is exact
+in each variable.
 
 ## Main results
 
@@ -33,40 +32,16 @@ in each variable **at the commutation with the shift that that coherence carries
 
 ## Implementation notes
 
-**The coherence is one application of the two-variable localization descent.**
-`derivedTensorBifunctor` is a `CategoryTheory.Localization.lift₂` of `kFlatTensorToDerived`
-along `kFlatComplexQ` and `DerivedCategory.Q`, so
-`CategoryTheory.Functor.CommShift₂.ofLocalizationInt` applies once its source has the coherence.
-That source is `ι ⋙ (Tot(- ⊗_O -) ⋙ (whiskeringRight _ _ _).obj Q)`, i.e. Mathlib's sign
-coherence on cochain complexes followed by `CategoryTheory.Functor.CommShift₂.postcompInt` and
-`precomp₁`.  Instance search does not cross the first step unaided, because `tensorComplex` is a
-plain `def` and so is not unfolded when the discrimination tree is consulted;
-`tensorComplex_commShift₂Int` crosses it with the coherence of the copy
-`CategoryTheory.Functor.map₂HomologicalComplexReg` that `tensorComplex` unfolds to, and instance
-search at the unfolded spelling of the composite does the rest.
+The commutation with the shifts descends from that of the total tensor complex, by
+`CategoryTheory.Functor.CommShift₂.ofLocalizationInt`.
 
-**Exactness is the part that is not a descent.**
-`CategoryTheory.Localization.isTriangulated_objCommShift` reduces each exactness goal to the
-*inner* one-variable descent, and for this bifunctor both inner descents come off a
-complex-level localization — `DerivedCategory.Q` out of `CochainComplex` for the second
-variable, `kFlatComplexQ` out of the K-flat complexes for the first.  Neither source is
-pre-triangulated, so Stacks 05R7 (`CategoryTheory.Functor.isTriangulated_of_localization`) does
-not apply there at all; exactness is only available further up, at the *homotopy-level*
-descents along `DerivedCategory.Qh` and `DCAG.SheafOfModules.kFlatQ`, where Tag 06YM's `Φ`
-and `Φ^R` live.
+The exactness is proved on the homotopy category.  There `Tot(A ⊗_O -)` for `A` K-flat, and `Tot(-
+⊗_O L)` on K-flat complexes, are exact functors, and they descend to exact functors along the
+localizations `DerivedCategory.Qh` and `DCAG.SheafOfModules.kFlatQ`
+(`CategoryTheory.Functor.isTriangulated_of_localization`).  These agree with the derived tensor
+product, compatibly with the shifts.
 
-The two levels are joined by `CategoryTheory.Functor.isTriangulated_of_precomp_iso` along the
-homotopy-level localization.  Its hypothesis is that the comparison isomorphism commutes with
-the shifts *for the complex-level structure*, and that is supplied by
-`CategoryTheory.Localization.natTrans_commShift_of_whiskerLeft`: the comparison is a
-transformation between functors out of a localization, so it suffices to check its restriction,
-and the restriction is computed from the two factorisations of `Tot(A ⊗_O -) ⋙ Q`.
-
-**The objects of the site live in their own universe `c`**, independent of the universe `u` of
-its morphisms, of the sections of its structure sheaf and of the sections of its modules, and of
-the derived category's hom universe `d`, as for a small étale site.  The coherence is a
-two-variable localization descent and the exactness a one-variable one, and neither involves the
-objects of the site.
+The objects of the site live in their own universe `c`, as for a small étale site.
 
 ## References
 

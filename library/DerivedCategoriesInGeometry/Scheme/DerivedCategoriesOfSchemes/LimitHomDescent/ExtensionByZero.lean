@@ -43,7 +43,8 @@ object isomorphic to `j_{U!}(E|_U)`, and sends `j_{U!}(E|_U)` to the pullback of
 
 * derived pullback sends `j_{U!}(E|_U)` to `j_{U'!}((Lf^*E)|_{U'})` with `U' = f^{-1}U`;
 
-* the Mayer--Vietoris triangle of [Stacks, Tag 08BU] for the derived functors.
+* the Mayer--Vietoris triangle `j_{U∩V!}(E|_{U∩V}) ⟶ j_{U!}(E|_U) ⊕ j_{V!}(E|_V) ⟶ E` for
+  `X = U ∪ V` ([Stacks, Tag 08BU]).
 
 ## References
 

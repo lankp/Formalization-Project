@@ -23,9 +23,9 @@ If `X` is a scheme, then so is some stage.
 
 ## Main results
 
-* `Space.DescentSituation.exists_isRepresentable_system_obj_of_siteContainsBaseChangeLimits`: in the
-  situation of [Stacks Project, Tag 084R], under the site convention, if the limit `X` is a scheme,
-  then some stage `X_i` is a scheme.
+* `Space.DescentSituation.exists_isRepresentable_system_obj_of_siteContainsBaseChangeLimits`: the
+  statement above, for a descent situation `AlgebraicGeometry.Space.DescentSituation`, which is such
+  a system with a limit and a stage.
 -/
 
 @[expose] public noncomputable section
@@ -90,8 +90,9 @@ namespace DescentSituation
 
 variable {B S hS}
 
-/-- In the situation of [Stacks Project, Tag 084R], under the site convention, every point of the
-limit with a neighbourhood that is a scheme maps into the schematic locus of some stage. -/
+/-- Let the system of a descent situation satisfy the site convention
+`SiteContainsBaseChangeLimits`, and let its limit be a scheme. Every point of the limit maps into
+the schematic locus of some stage. -/
 theorem exists_pointsMap_mem_range_schematicLocus {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
     (D : DescentSituation B S hS I) (hconv : SiteContainsBaseChangeLimits B S hS D.system)
     [(limit D.system).IsRepresentable] (x : points B S hS (limit D.system)) :
@@ -124,8 +125,8 @@ theorem exists_pointsMap_mem_range_schematicLocus {I : Type u} [Preorder I] [IsD
   exact ⟨pointsMap B S hS _ (P.fromPreimage (limit.π D.system (op j))) y, by
     rw [← pointsMap_comp_apply, ← pointsMap_comp_apply, Subfunctor.fromPreimage_ι]⟩
 
-/-- In the situation of [Stacks Project, Tag 084R], under the site convention, if the limit `X` is a
-scheme, then some stage `X_i` is a scheme. -/
+/-- If the limit `X` of a descent situation that satisfies the site convention
+`SiteContainsBaseChangeLimits` is a scheme, then some stage `X_i` is a scheme. -/
 @[stacks 07SR]
 theorem exists_isRepresentable_system_obj_of_siteContainsBaseChangeLimits {I : Type u}
     [Preorder I] [IsDirected I (· ≤ ·)]

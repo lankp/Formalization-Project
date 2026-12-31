@@ -97,16 +97,16 @@ abbrev IsComparisonTensorator : Prop :=
   ∀ A B : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y,
     δ (DCAG.KFlat.modulePullback f) A B = (comparisonAppIso f A B).hom
 
-/-- The degreewise comparison fed to `mapBifunctorTotalIso` by the tensorator of the lift is the
-degreewise comparison of [Stacks, Tag 01CD]. -/
+/-- The comparison `f^*(A ⊗ B) ≅ f^* A ⊗ f^* B` that the monoidal structure of `f^*` gives is the
+canonical one, `comparisonAppIso`. -/
 theorem mapHomologicalComplexTensorComparison_eq (hδ : IsComparisonTensorator f)
     (A B : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) :
     Functor.mapHomologicalComplexTensorComparison (DCAG.KFlat.modulePullback f) A B =
       comparisonAppIso f A B :=
   Iso.ext (hδ A B)
 
-/-- The inverse of the degreewise comparison of [Stacks, Tag 01CD] is the tensorator of the
-monoidal structure carried by `f^*`. -/
+/-- The inverse of the canonical comparison `f^*(A ⊗ B) ≅ f^* A ⊗ f^* B` is the tensorator of the
+monoidal structure of `f^*`. -/
 theorem comparisonAppIso_inv_eq (hδ : IsComparisonTensorator f)
     (A B : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) :
     (comparisonAppIso f A B).inv = μ (DCAG.KFlat.modulePullback f) A B :=

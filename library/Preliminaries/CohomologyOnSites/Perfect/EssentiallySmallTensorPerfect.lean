@@ -24,39 +24,32 @@ public import Preliminaries.CohomologyOnSites.Perfect.TensorOfPerfectObjects
 Let `(C, O)` be a ringed site whose objects form a type in an arbitrary universe while its
 morphisms and the sections of `O` lie in one universe `u`, and suppose `C` is essentially small
 at `u` — the small étale site of an algebraic space is one. If `K` and `L` are perfect objects
-of `D(O)`, then so is `K ⊗^{𝐋}_O L`, for any derived tensor product of Stacks 06YU. This is
-Stacks 09JB on such a site.
+of `D(O)`, then so is `K ⊗^{𝐋}_O L`, for any derived tensor product.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.isPerfect_derivedTensorProduct_of_essentiallySmall`:
-  **Stacks 09JB** on an essentially small ringed site.
+* `AlgebraicGeometry.RingedSite.isPerfect_derivedTensorProduct_of_essentiallySmall`: the statement.
 
 ## Implementation notes
 
-Stacks 09JB is available on a ringed site all three of whose universes agree,
-`AlgebraicGeometry.RingedSite.isPerfect_tensor_of_isPerfect`, because the criterion of
-Stacks 08G6 it rests on is. The statement here is reduced to that one along the restriction to a
-small model `C₀` of the site, which is an equivalence `Mod(O) ≌ Mod(O|_{C₀})` commuting with the
-tensor product of sheaves of modules (Stacks 01CU,
-`DCAG.SheafOfModules.TensorPower.whiskerTensorSheafIso`):
+For a ringed site in one universe the statement is
+`AlgebraicGeometry.RingedSite.isPerfect_tensor_of_isPerfect`. The general one is reduced to it by
+the restriction to a small model `C₀` of the site, which is an equivalence `Mod(O) ≌ Mod(O|_{C₀})`
+commuting with the tensor product of sheaves of modules
+(`DCAG.SheafOfModules.TensorPower.whiskerTensorSheafIso`):
 
-* the factors are represented by K-flat complexes `A` and `B` (Stacks 06YS), so that
-  `K ⊗^{𝐋} L` is the class of `Tot(A ⊗_O B)`;
+* the factors are represented by K-flat complexes `A` and `B`, so that `K ⊗^{𝐋} L` is the class of
+  `Tot(A ⊗_O B)`;
 * the restriction of `Tot(A ⊗_O B)` is `Tot(A|_{C₀} ⊗ B|_{C₀})`, the restrictions of `A` and `B`
   are K-flat, and so that class restricts to the derived tensor product of the restrictions of
   `K` and `L` on the small model, which is perfect;
 * perfectness is detected after restriction to the small model
   (`AlgebraicGeometry.RingedSite.isPerfect_smallModelDerivedEquivalence_functor_obj_iff`).
 
-The restriction is the reindexing
-`DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.reindexMod` along the equivalence of the
-small model with the site, which is by definition the functor of
-`AlgebraicGeometry.RingedSite.smallModelModulesEquivalence`; the comparison of the tensor
-products and its two naturality squares are the ones
-`DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.reindexDerivedTensorNatIso` is built from,
-and the transport of K-flatness and of total complexes is
-`CochainComplex.KFlatBifunctor.kFlat_map_of_equivalence` and
+The restriction is the reindexing `DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.reindexMod`
+along the equivalence of the small model with the site, which is by definition the functor of
+`AlgebraicGeometry.RingedSite.smallModelModulesEquivalence`; the transport of K-flatness and of
+total complexes is `CochainComplex.KFlatBifunctor.kFlat_map_of_equivalence` and
 `CochainComplex.KFlatBifunctor.transportComplexIso`.
 
 ## References
@@ -112,8 +105,9 @@ theorem kFlat_reindexMod_map (L : CochainComplex
     (fun f N => reindexTensorIso_naturality_left J' e O f N)
     (fun M {_ _} g => reindexTensorIso_naturality_right J' e O M g) L hL
 
-/-- **The reindexing of sheaves of modules along an equivalence of sites commutes with total
-tensor complexes**: `Φ(Tot(K ⊗_𝒪 L)) ≅ Tot(Φ K ⊗ Φ L)`, degreewise by Stacks 01CU. -/
+/-- **The reindexing of sheaves of modules along an equivalence of sites commutes with total tensor
+complexes**: `Φ(Tot(K ⊗_𝒪 L)) ≅ Tot(Φ K ⊗ Φ L)`, by the isomorphisms `Φ(M ⊗_𝒪 N) ≅ Φ M ⊗ Φ N` for
+modules in each bidegree. -/
 def reindexModTensorComplexIso (K L : CochainComplex
       (_root_.SheafOfModules.{w} (Tensor.ringSheaf.{u₁, v₁, w} O)) ℤ) :
     ((reindexMod J' e O).functor.mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -283,11 +277,11 @@ private theorem exists_kFlat_restrict_perfect (M : DerivedCategory
   exact IsPerfect.of_iso _ (isPerfect_smallModelDerivedEquivalence_functor_obj X M hM)
     ((R.functor.mapDerivedCategory.mapIso eA).symm ≪≫ R.functor.mapDerivedCategoryFactors.app A)
 
-/-- **Stacks 09JB on an essentially small ringed site.** Let `(C, O)` be a ringed site whose
-underlying category is essentially small at the universe of the sections of `O`. If `K` and `L`
-are perfect objects of `D(O)`, then so is `K ⊗^{𝐋}_O L`.
+/-- **The derived tensor product of perfect objects is perfect, on an essentially small ringed
+site.** Let `(C, O)` be a ringed site whose underlying category is essentially small at the universe
+of the sections of `O`. If `K` and `L` are perfect objects of `D(O)`, then so is `K ⊗^{𝐋}_O L`.
 
-Stated for an arbitrary derived tensor product of Stacks 06YU: only its comparison with the total
+The derived tensor product `T` is arbitrary: only its comparison with the total
 tensor complex on K-flat complexes is used. -/
 theorem isPerfect_derivedTensorProduct_of_essentiallySmall
     (T : DCAG.SheafOfModules.DerivedTensorProduct X)

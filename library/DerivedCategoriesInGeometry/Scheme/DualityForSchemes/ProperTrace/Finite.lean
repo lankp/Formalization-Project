@@ -46,19 +46,18 @@ complexes of $g_\ast\mathcal{O}_Y$-modules.  Moreover, $\operatorname{Tr}_{g,M}$
 $\mathcal{O}_W \to g_\ast\mathcal{O}_Y$."
 
 The isomorphism `e` is one in $D(g_*\mathcal{O}_Y)$: its source is $\mathbf{R}g_*g^!M$ with its
-structure of a complex of $g_*\mathcal{O}_Y$-modules, and its target is AxiomMath's
+structure of a complex of $g_*\mathcal{O}_Y$-modules, and its target is
 `AlgebraicGeometry.derivedHomSheaf` at `M`.  The equation says that the trace map is `e`, over
 $\mathcal{O}_W$, followed by the counit of the adjunction between restriction of scalars and
 $\mathbf{R}\mathcal{H}om(g_*\mathcal{O}_Y, -)$.  This counit is evaluation at one, the map induced
-by $\mathcal{O}_W \to g_*\mathcal{O}_Y$
-(`AlgebraicGeometry.derivedRestrictScalarsHomAdjunction_counit_fac`).
+by $\mathcal{O}_W \to g_*\mathcal{O}_Y$ (`AlgebraicGeometry.derivedRestrictScalarsHomAdjunction`).
 
-A finite morphism to a Noetherian scheme is pseudo-coherent, so the source's morphisms are covered.
-AxiomMath has $\mathbf{R}\mathcal{H}om$ on the standard derived categories and $g^!$ on the locally
+A finite morphism to a Noetherian scheme is pseudo-coherent, so the printed case is covered.
+$\mathbf{R}\mathcal{H}om$ is defined on the standard derived categories and $g^!$ on the locally
 small ones; the equivalences `AlgebraicGeometry.structureSheafModelEquiv` and
 `AlgebraicGeometry.pushforwardRingModelEquiv`, the identity on complexes, pass between them.  The
-theorem is AxiomMath's `AlgebraicGeometry.ι_map_twistedInverseImageAdjunction_counit_app_eq`
-([Stacks, Tags 0AX2 and 0AX3]). -/
+proof is `AlgebraicGeometry.ι_map_twistedInverseImageAdjunction_counit_app_eq` ([Stacks, Tag 0AX2],
+[Stacks, Tag 0AX3]). -/
 @[paper Lan26m "remind:vanishing-dualizing" "(2, finite morphisms)"]
 theorem exists_iso_derivedHomSheaf_qcqsTrace (g : Y ⟶ W) [IsFinite g] [PseudoCoherent g]
     (M : quasiCoherentDerivedCategory W) (hM : DerivedCategoryB.IsBoundedBelow M.obj) :

@@ -288,8 +288,8 @@ public import SchemeTheory.TopologiesOnSchemes.QuasicoherentDenseSubsite
 
 Let `(C, O)` be a ringed site whose objects may live one universe above its morphisms and rings,
 and let `T` be a derived tensor product on `D(Mod(O))`. For objects `K`, `L` of `D(Mod(O))` there
-is an isomorphism `K ⊗^L_O L ≅ L ⊗^L_O K`: the braiding of the symmetric monoidal structure of
-Stacks 0FPT on `D(Mod(O))`, conjugated by the comparison
+is an isomorphism `K ⊗^L_O L ≅ L ⊗^L_O K`: the braiding of the symmetric monoidal category
+`D(Mod(O))`, conjugated by the comparison
 `DCAG.SheafOfModules.DerivedTensorProduct.monoidalTensorIso` of its tensor product with the
 bifunctor of `T`.
 
@@ -335,8 +335,8 @@ variable {Y : AlgebraicGeometry.RingedSite.{w, u, u}}
   (T : DerivedTensorProduct.{w, u, u, d} Y)
 
 /-- **Commutativity of the derived tensor product**: `K ⊗^L L ≅ L ⊗^L K`, the braiding of the
-symmetric monoidal structure of Stacks 0FPT on `D(Mod(O))` read through the comparison of its
-tensor product with the bifunctor of `T`. -/
+symmetric monoidal category `D(Mod(O))`, read through the comparison of its tensor product with the
+bifunctor of `T` ([Stacks, Tag 0FPT]). -/
 def braiding (K L : AlgebraicGeometry.RingedSite.DerivedModules.{w, u, u, d} Y) :
     (T.tensor.obj K).obj L ≅ (T.tensor.obj L).obj K :=
   ((T.monoidalTensorIso.app K).app L).symm ≪≫

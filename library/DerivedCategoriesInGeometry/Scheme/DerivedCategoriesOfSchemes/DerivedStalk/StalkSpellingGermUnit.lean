@@ -12,17 +12,17 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Deri
 # The unit compatibility of the stalk formula
 
 For a morphism of schemes `f : X ⟶ Y` and a point `x` of `X`, the stalk formula
-`DCAG.ModuleSkyscraper.pullbackStalkIso` of Tag 0098 is the mate of the germ map
-`DCAG.ModuleSkyscraper.pushStalkMap` under `f^* ⊣ f_*` and
-`extendScalars (f^♯_x) ⊣ restrictScalars (f^♯_x)`. This file proves the component identity of
-this mate correspondence for the units, in two spellings of the stalk ring.
+`DCAG.ModuleSkyscraper.pullbackStalkIso`, `(f^*N)_x ≅ 𝒪_{X,x} ⊗_{𝒪_{Y,f x}} N_{f x}` ([Stacks, Tag
+0098]), is the mate of the germ map `DCAG.ModuleSkyscraper.pushStalkMap` under `f^* ⊣ f_*` and
+`extendScalars (f^♯_x) ⊣ restrictScalars (f^♯_x)`. This file proves the component identity of this
+mate correspondence for the units, in two spellings of the stalk ring.
 
 ## Main results
 
-* `DCAG.ModuleSkyscraper.map_unit_comp_pushStalkMap`: the stalk at `f x` of the unit
-  `N ⟶ f_*(f^*N)` of `f^* ⊣ f_*`, followed by the germ map `(f_*(f^*N))_{f x} ⟶ (f^*N)_x`, is the
-  unit of `extendScalars (f^♯_x) ⊣ restrictScalars (f^♯_x)` at `N_{f x}` followed by restriction
-  of scalars of the stalk formula of Tag 0098.
+* `DCAG.ModuleSkyscraper.map_unit_comp_pushStalkMap`: the stalk at `f x` of the unit `N ⟶ f_*(f^*N)`
+  of `f^* ⊣ f_*`, followed by the germ map `(f_*(f^*N))_{f x} ⟶ (f^*N)_x`, is the unit of
+  `extendScalars (f^♯_x) ⊣ restrictScalars (f^♯_x)` at `N_{f x}` followed by restriction of scalars
+  of the stalk formula.
 
 ## References
 
@@ -43,11 +43,10 @@ namespace DCAG.ModuleSkyscraper
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X)
 
-/-- Taking the stalk at `f x` of the unit `N ⟶ f_*(f^*N)` of `f^* ⊣ f_*` and following it with
-the germ map `pushStalkMap` gives the unit
-`N_{f x} ⟶ restrictScalars (𝒪_{X,x} ⊗_{𝒪_{Y,f x}} N_{f x})` of
-`extendScalars (f^♯_x) ⊣ restrictScalars (f^♯_x)`, followed by restriction of scalars of the
-stalk formula of Tag 0098. -/
+/-- Taking the stalk at `f x` of the unit `N ⟶ f_*(f^*N)` of `f^* ⊣ f_*` and following it with the
+germ map `pushStalkMap` gives the unit `N_{f x} ⟶ restrictScalars (𝒪_{X,x} ⊗_{𝒪_{Y,f x}} N_{f x})`
+of `extendScalars (f^♯_x) ⊣ restrictScalars (f^♯_x)`, followed by restriction of scalars of the
+stalk formula. -/
 theorem map_unit_comp_pushStalkMap (N : Y.Modules) :
     (modulesStalkFunctor Y (f x)).map
           ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app N) ≫

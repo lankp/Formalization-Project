@@ -14,13 +14,15 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.QuasicoherentFromSpac
 # The transition morphism of a kernel-pair groupoid, read on sections over a chart
 
 Let `(U, R, s, t, c)` be a groupoid in algebraic spaces and let `φ : U ⟶ X` be a morphism with
-`R = U ×_X U` and `t`, `s` the two projections — the situation of Stacks 03M3.  A quasi-coherent
-module `(ℱ, α)` on the groupoid, in the sense of Stacks 0441, reads a pair of morphisms
-`a, b : P ⟶ U` with `a ≫ φ = b ≫ φ` as a morphism `a^*ℱ ⟶ b^*ℱ`, namely
-`AlgebraicGeometry.Space.legTransition`.  When `a` and `b` are moreover étale, the inverse images
-`a^*ℱ` and `b^*ℱ` are étale restriction by Stacks 03LW, so that morphism is a map from the group
-of sections of `ℱ` over the chart `Y ≫ a` of `U` to its group of sections over the chart
-`Y ≫ b`, for every chart `Y` of the test space `P`.  That reading is the subject of this file.
+`R = U ×_X U` and `t`, `s` the two projections. A quasi-coherent module `(ℱ, α)` on the groupoid
+(`AlgebraicGeometry.Space.QuasicoherentModule`) is a quasi-coherent module `ℱ` on `U` with a
+transition morphism `α : t^*ℱ ⟶ s^*ℱ` that satisfies a cocycle and a unit law. It reads a pair of
+morphisms `a, b : P ⟶ U` with `a ≫ φ = b ≫ φ` as a morphism `a^*ℱ ⟶ b^*ℱ`, namely
+`AlgebraicGeometry.Space.legTransition`. When `a` and `b` are moreover étale, the inverse images
+`a^*ℱ` and `b^*ℱ` are étale restrictions
+(`AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback`), so that morphism is a map from the
+group of sections of `ℱ` over the chart `Y ≫ a` of `U` to its group of sections over the chart
+`Y ≫ b`, for every chart `Y` of the test space `P`. That reading is the subject of this file.
 
 ## Main definitions
 
@@ -37,7 +39,7 @@ of sections of `ℱ` over the chart `Y ≫ a` of `U` to its group of sections ov
   and **a reindexing along an étale morphism of test spaces, which is read over the induced
   chart.**
 * `AlgebraicGeometry.Space.legSect_eq_etaleSect`: the reading of the transition morphism is that
-  morphism read through the identification of Stacks 03LW on either side.
+  morphism read through the identification with étale restriction on either side.
 * `AlgebraicGeometry.Space.legSect_self`: **a pair of equal morphisms is read as the identity.**
 * `AlgebraicGeometry.Space.legSect_comp`: **the reading is multiplicative along a triple of
   morphisms.**
@@ -122,7 +124,7 @@ def transitionSect (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
   etaleSect B S hS b hb F Y (ψ.val.app (.op Y) (etaleSectInv B S hS a ha F Y m))
 
 /-- The reading of a morphism of inverse images is that morphism read through the identification
-of Stacks 03LW on either side. -/
+of the inverse image along an étale morphism with étale restriction, on either side. -/
 theorem transitionSect_eq (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
     (ψ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F)
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.1)
@@ -221,8 +223,8 @@ def legSect (a b : P ⟶ G.objects) (ha : IsEtale B S hS a.hom) (hb : IsEtale B 
     Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS b hb).obj Y)) :=
   transitionSect B S hS Z.F.obj (legTransition B S hS G φ hpb Z a b hab) ha hb Y m
 
-/-- The reading of a section is the transition morphism read through the identification of
-Stacks 03LW on either side. -/
+/-- The reading of a section is the transition morphism read through the identification of the
+inverse image along an étale morphism with étale restriction, on either side. -/
 theorem legSect_eq_etaleSect (a b : P ⟶ G.objects) (ha : IsEtale B S hS a.hom)
     (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ) (Y : SmallEtale B S hS P.1)
     (m : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :

@@ -99,7 +99,7 @@ theorem nonempty_fieldCohomology_fieldSpace_zero [Algebra k L]
     (ULift.moduleEquiv.trans (((ModuleCat.restrictScalars _).mapIso
       ((Functor.rightDerivedZeroIsoSelf _).app _)).toLinearEquiv.trans e))⟩
 
-/-! ### Lemma 3.8 (1) -/
+/-! ### A closed point with values in a field -/
 
 /-- **Lemma 3.8 (1)** (`lem:triangulated-index-point-closed`), the finiteness: let `P` be a proper
 algebraic space over a field `k`, given by `f : P ⟶ Spec k`, and let `p : Spec L ⟶ P` be a closed
@@ -168,7 +168,7 @@ theorem eulerChar_structureSheafPushforward [Algebra k L]
       (isZero_fieldCohomology_structureSheafPushforward (f := f) hp hq)
     simp [Module.finrank_zero_of_subsingleton]
 
-/-! ### Lemma 3.8 (2) and (3) -/
+/-! ### The index of a proper algebraic space -/
 
 /-- **Definition 3.7** (`def:euler-index`), the empty space: the index of an algebraic space without
 points is `0`, since every module on it is zero.

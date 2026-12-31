@@ -46,84 +46,24 @@ Let `i : Z ⟶ X` be a closed immersion, `𝒢` a sheaf of modules on `Z` and `�
 
 * `Homeomorph.isNowhereDense_image_iff`: nowhere density is a homeomorphism invariant.
 * `SheafOfModules.isInvertible_pullback`: the pullback of an invertible sheaf of modules is
-  invertible, at the `DCAG.SheafOfModules.IsInvertible` spelling.
+  invertible, for `DCAG.SheafOfModules.IsInvertible`.
 * `topologicalKrullDim_supp_pushforward_of_isClosedImmersion` and
   `natDimSupp_pushforward_of_isClosedImmersion`: the dimension of the support is unchanged.
-* `isNowhereDense_preimage_val_supp_pushforward_iff`: nowhere density of `Supp 𝒢₁` inside
-  `Supp 𝒢` is unchanged by `i_*`.
+* `isNowhereDense_preimage_val_supp_pushforward_iff`: nowhere density of `Supp 𝒢₁` inside `Supp 𝒢`
+  is unchanged by `i_*`.
 * `eulerCharacteristic_twistedSheaf_pushforward_of_isClosedImmersion`:
-  `χ(X, (i_*𝒩) ⊗ 𝓜^{⊗ n}) = χ(Z, 𝒩 ⊗ (i^*𝓜)^{⊗ n})`. This is the form the inductive step of
-  Tag 0BEM consumes: the fold above composed with
-  `AlgebraicGeometry.eulerCharacteristic_pushforward_of_isClosedImmersion`.
-
-## The regular meromorphic section downstairs
-
-`AlgebraicGeometry.exists_differenceSequences_of_supp_eq_univ`, which supplies the two
-difference sequences on the subscheme, takes a meromorphic section and its regularity as
-*explicit arguments*; and the invertible sheaf there is `i^*𝓛`, not `𝓛`. Both are available:
-
-* `AlgebraicGeometry.exists_isCoherent_pushforward_iso_of_hasNoEmbeddedAssociatedPoints`
-  (Tag 02OM) returns `HasNoEmbeddedPoints (annihilatorIdeal F).subscheme` as its *first*
-  conjunct, and a closed subscheme of a locally Noetherian scheme is locally Noetherian, so
-  [Stacks, Tag 02OZ] case (3)
-  (`AlgebraicGeometry.exists_isRegularMeromorphicSection_of_hasNoEmbeddedPoints`) applies there
-  verbatim;
-* `i^*𝓛` is invertible by `AlgebraicGeometry.SheafOfModules.isInvertible_pullback` above.
-
-`exists_isRegularMeromorphicSection_pullback_subscheme_annihilatorIdeal` is the two put together.
-Nothing further is owed on that route.
+  `χ(X, (i_*𝒩) ⊗ 𝓜^{⊗ n}) = χ(Z, 𝒩 ⊗ (i^*𝓜)^{⊗ n})`.
 
 ## Implementation notes
 
-`SheafOfModules.isInvertible_pullback` below is not an instance: an instance whose subject is
-`(Scheme.Modules.pullback f).obj L` with `f` free is a search hazard. Consumers bind it with `have`.
+`SheafOfModules.isInvertible_pullback` is not an instance, since it would match every pullback.
 
-**Why the equivalence of the native right-tensor functor is applied, not synthesized.**
-`AlgebraicGeometry.Scheme.Modules` is a `def` for `SheafOfModules X.ringCatSheaf`, while
-`DCAG.SheafOfModules.TensorPower.isEquivalence_tensorRightFunctor` is stated for
-`SheafOfModules (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)`. The two are
-  definitionally equal, but instance
-search is syntactic and does not cross the gap: `inferInstance` for
-`((DCAG.SheafOfModules.Tensor.sheafTensor X.sheaf).flip.obj L).IsEquivalence` fails even with the
-invertibility of `L` in scope, whereas the
-same instance *applied* —
-`DCAG.SheafOfModules.TensorPower.isEquivalence_tensorRightFunctor X.presheaf X.ringCatSheaf.2 L` —
-is
-accepted, which is the documented behaviour that an application crosses a spelling gap where an
-instance binder does not. `Full` and `Faithful` are then taken off it by projection and are local
-instances, which is all `CategoryTheory.Functor.preimageIso` needs.
+`AlgebraicGeometry.Scheme.Modules` is definitionally equal to a category of sheaves of modules, but
+instance search does not unfold it. So
+`DCAG.SheafOfModules.TensorPower.isEquivalence_tensorRightFunctor` is applied with its arguments.
 
-**Why the integer comparison is `Nonempty`-then-`.some`.** `Int.induction_on` eliminates into
-`Prop`, so the two-sided induction is run on `Nonempty (… ≅ …)` and the isomorphism is extracted
-afterwards. A `Int.rec` recursion producing the isomorphism directly would have to transport
-across `((k + 1 : ℕ) : ℤ) = (k : ℤ) + 1` and `Int.negSucc k = -((k + 1 : ℕ) : ℤ)` at every step,
-by `DCAG.SheafOfModules.TensorPower.tensorPowerReindex` on both sides; running the induction in
-`Prop` removes all of it, at the cost of `Classical.choice`. Nothing
-downstream needs an equation for the comparison — it is consumed only as data, inside
-`AlgebraicGeometry.twistListIso`.
-
-**No new fold.** `AlgebraicGeometry.twistList` of
-`library/SchemeTheory/Varieties/TwistedSheaf/Basic.lean` is the fold the statements below
-induct over, and `AlgebraicGeometry.twistedSheaf F L n` is `twistList L n (List.finRange r) F` on
-the nose, so `pushforwardTwistedSheafIso` is `pushforwardTwistListIso` at
-`List.finRange r` with no comparison in between.
-
-**The support statements are in term mode on purpose.**
-`SheafOfModules.mem_supp_iff_nontrivial_stalk` has the sheaf of rings implicit, so
-`rw [SheafOfModules.mem_supp_iff_nontrivial_stalk]` against a goal mentioning `X.Modules` fails
-with *"the target expression is not type-correct under the `implicit` transparency level"* —
-in all three directions of `supp_pushforward_of_isClosedImmersion`. Applying the
-iff to its sheaf argument and composing with `Iff.trans` forms no motive and goes through.
-
-**No attribute is attached.** [Stacks, Tag 01E8] is the projection formula, whose
-closed-immersion case is
-`DCAG.AffineProjectionFormula.closedImmersionProjectionFormulaIso`; nothing here states a
-clause of it, the fold being a statement about the iterated tensor product of
-`AlgebraicGeometry.twistedSheaf`, which is this repository's definition and not the source's
-notation. [Stacks, Tag 01CD] is already attached where it is proved, and
-`Scheme.Modules.pullbackTensorPowerIntIso` is not a clause of [Stacks, Tag 01CU] either — that
-tag's clauses are about the tensor powers on one scheme. The support statements are not the
-statement of a tag.
+The isomorphism `pullbackTensorPowerIntIso` is chosen: the induction over the integers proves its
+existence.
 
 ## References
 
@@ -345,8 +285,8 @@ theorem topologicalKrullDim_supp_pushforward_of_isClosedImmersion :
       topologicalKrullDim (SheafOfModules.supp G) :=
   (IsHomeomorph.topologicalKrullDim_eq _ (suppPushforwardHomeomorph i G).isHomeomorph).symm
 
-/-- The descent measure of [Stacks, Tag 0BEM] is unchanged by a direct image along a closed
-immersion: `natDimSupp (i_*𝒢) = natDimSupp 𝒢`. -/
+/-- The dimension of the support is unchanged by a direct image along a closed immersion:
+`natDimSupp (i_*𝒢) = natDimSupp 𝒢`. -/
 theorem natDimSupp_pushforward_of_isClosedImmersion :
     natDimSupp ((Scheme.Modules.pushforward i).obj G) = natDimSupp G :=
   congrArg (fun d : WithBot ENat ↦ (d.unbotD 0).toNat)

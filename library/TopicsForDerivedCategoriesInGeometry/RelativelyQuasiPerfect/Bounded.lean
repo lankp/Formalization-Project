@@ -29,11 +29,9 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Pushfo
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.TensorPerfect
 
 /-!
-# GL26 Lemma 5.3 (`lem:quasi-perfect_bounded`), over algebraic spaces
+# The dual of a relatively quasi-perfect complex is bounded
 
-Guisado Villalgordo–Lank (GL26), §5 (`sec:quasi-perfect`), **Lemma 5.3**
-(`lem:quasi-perfect_bounded`).  Let `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated
-algebraic spaces.
+Let `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces ([GL26, Lemma 5.3]).
 
 1. If `E` is `f`-quasi-perfect, so is `E ⊗^L Q` for every `Q ∈ Perf(Y)`
    (`isQuasiPerfect_tensorObj_of_perf`).
@@ -41,39 +39,31 @@ algebraic spaces.
    (`dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE`; `dbqc_sheafHomObj_upperTimes_structureQcObj` is
    the case `P = 𝒪_X`).
 3. If moreover `f^× 𝒪_X` has coherent cohomology and `Y` is Noetherian, `ℝ𝓗om(E, f^× 𝒪_X)` is
-   pseudo-coherent.  See "Claim (3)" below.
+  pseudo-coherent.
 
-`ℝ𝓗om` is the derived sheaf Hom of `D(𝒪_Y)` (`sheafHomObj`, blackboard in GL26) and `f^×` the right
-adjoint of `Rf_* : D_qc(Y) ⥤ D_qc(X)` (`upperTimes`, Stacks 0E55).
+`ℝ𝓗om` is the derived sheaf Hom of `D(𝒪_Y)` (`sheafHomObj`) and `f^×` the right
+adjoint of `Rf_* : D_qc(Y) ⥤ D_qc(X)` (`upperTimes`, [Stacks, Tag 0E55]).
 
 ## Main results
 
-* `DCAG.RelativelyQuasiPerfect.isQuasiPerfect_tensorObj_of_perf`: Lemma 5.3: first claim
-  (`lem:quasi-perfect_bounded`): if `E` is `f`-quasi-perfect, then `E ⊗^L Q` is `f`-quasi-perfect
-  for every `Q ∈ Perf(Y)`.
-* `DCAG.RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE`: Lemma 5.3:
-  second claim (`lem:quasi-perfect_bounded`), for `f^× P` with `P ∈ D^b_qc(X)`: let `f : Y ⟶ X` be a
+* `DCAG.RelativelyQuasiPerfect.isQuasiPerfect_tensorObj_of_perf`: if `E` is `f`-quasi-perfect, then
+  `E ⊗^L Q` is `f`-quasi-perfect for every `Q ∈ Perf(Y)`.
+* `DCAG.RelativelyQuasiPerfect.dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE`: let `f : Y ⟶ X` be a
   morphism of qcqs algebraic spaces (`IsQcqsHom f`, `X` quasi-compact), `E` `f`-quasi-perfect and
   pseudo-coherent, and `P ∈ D_qc(X)` bounded; then `ℝ𝓗om(E, f^× P) ∈ D^b_qc(Y)`.
-* `DCAG.RelativelyQuasiPerfect.dbCoh_sheafHomObj_upperTimes_structureQcObj`: Lemma 5.3
-  (`lem:quasi-perfect_bounded`): third claim with its parenthetical: under the hypotheses of
-  `isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj`, `ℝ𝓗om(E, f^× 𝒪_X) ∈ D^b_coh(Y)`
-  (claims (2) and (3)).
+* `DCAG.RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj`,
+  `DCAG.RelativelyQuasiPerfect.dbCoh_sheafHomObj_upperTimes_structureQcObj`: if `f^× 𝒪_X` has
+  coherent cohomology and `Y` is Noetherian, `ℝ𝓗om(E, f^× 𝒪_X)` is pseudo-coherent, and lies in
+  `D^b_coh(Y)`.
 
 ## Implementation notes
 
-The proof uses AxiomMath's `tfae_isLE_of_isPerfect_generator` (Stacks 0GFH).
+### The proof
 
-### Claim (3)
-
-This is Stacks 0D0S (`ℝ𝓗om(D^-_coh, D^+_coh) ⊆ D^+_coh` on a locally Noetherian space).  AxiomMath's
-form, for the internal Hom *complex*
-(`AlgebraicGeometry.Space.derivedCategoryBPlus_isCoherentOnSite_sheafHomComplex`), is compared with
-`ℝ𝓗om` in
-`AlgebraicSpace/DerivedCategoriesOfSpaces/InternalHom/Coherence.lean`.  Claim (3) is
-`isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj`, and
-`dbCoh_sheafHomObj_upperTimes_structureQcObj` for the parenthetical
-`ℝ𝓗om(E, f^× 𝒪_X) ∈ D^b_coh(Y)`.
+For a perfect generator `G` of `D_qc(Y)`, an object `K` of `D_qc(Y)` is bounded above if and only if
+`Hom(G, K[i]) = 0` for `i ≫ 0` (`tfae_isLE_of_isPerfect_generator`, [Stacks, Tag 0GFH]).  For
+`K = ℝ𝓗om(E, f^× P)` this group is `Hom(Rf_*(G ⊗^L E), P[i])`, with `Rf_*(G ⊗^L E)` perfect.  Claim
+(3) is `ℝ𝓗om(D^-_coh, D^+_coh) ⊆ D^+_coh` on a locally Noetherian space ([Stacks, Tag 0D0S]).
 
 ### Formal statements
 
@@ -81,13 +71,12 @@ form, for the internal Hom *complex*
   with `X` quasi-compact: exactly "morphism of qcqs algebraic spaces".
 * `𝒪_X` is `𝒪_X[0] = (singleFunctor 0).obj (SheafOfModules.unit _)`, which lies in `D_qc(X)` by
   `AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule`.
-* GL26's first claim is stated for `E ∈ D_qc(Y)`; `IsQuasiPerfect` includes `E ∈ D_qc(Y)`.
+* `IsQuasiPerfect` includes `E ∈ D_qc(Y)`.
 
 ## References
 
 * [GL26] Lemma 5.3.
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 04LX, 08FA, 08IK, 08J8, 08JB, 0A6H,
-  0A8A, 0D0S, 0E55, 0E56, 0GFH.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 0D0S, 0E55, 0E56, 0GFH.
 -/
 
 @[expose] public noncomputable section
@@ -131,9 +120,9 @@ theorem isQuasiPerfect_tensorObj_of_perf
 
 /-! ### `f^×` and lower bounds (Stacks 0E56) -/
 
-/-- **Stacks 0E56** for `f^×`: for `f` as in Stacks 0E55 with quasi-compact target, there is `N`
-such that `f^×` sends `D_qc(X) ∩ D^{≥ c}` into `D^{≥ c - N}`.  AxiomMath's
-`isGE_quasicoherentDerivedRightAdjoint_obj` is the statement for its own right adjoint. -/
+/-- `f^×` preserves complexes that are bounded below ([Stacks, Tag 0E56]): for a morphism `f` of
+quasi-compact quasi-separated algebraic spaces there is `N` such that `f^×` sends
+`D_qc(X) ∩ D^{≥ c}` into `D^{≥ c - N}`. -/
 theorem exists_forall_isGE_upperTimes {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) :
     ∃ N : ℤ, ∀ (K : (Dqc X).FullSubcategory) (c : ℤ), K.obj.IsGE c →
@@ -218,9 +207,10 @@ theorem dplusQc_sheafHomObj_of_isPseudoCoherent {Y : AlgebraicSpaces B S hS}
 /-- **Lemma 5.3**, second claim (`lem:quasi-perfect_bounded`), for `f^× P` with `P ∈ D^b_qc(X)`: let
 `f : Y ⟶ X` be a morphism of qcqs algebraic spaces (`IsQcqsHom f`, `X` quasi-compact), `E`
 `f`-quasi-perfect and pseudo-coherent, and `P ∈ D_qc(X)` bounded.  Then
-`ℝ𝓗om(E, f^× P) ∈ D^b_qc(Y)`.  As stated in GL26; `dbqc_sheafHomObj_upperTimes_structureQcObj` is
-the case `P = 𝒪_X`.  It is bounded below by Stacks 0E56 (`exists_forall_isGE_upperTimes`)
-and 0A6H (`dplusQc_sheafHomObj_of_isPseudoCoherent`), and bounded above by Stacks 0GFH.
+`ℝ𝓗om(E, f^× P) ∈ D^b_qc(Y)`.  `dbqc_sheafHomObj_upperTimes_structureQcObj` is the case `P = 𝒪_X`.
+It is bounded below because `f^× P` is (`exists_forall_isGE_upperTimes`) and `E` is bounded above
+(`dplusQc_sheafHomObj_of_isPseudoCoherent`), and bounded above because
+`Hom(G[-i], ℝ𝓗om(E, f^× P)) = 0` for a perfect generator `G` and `i ≫ 0`.
 
 Source statement: "Let $f\colon Y\to X$ be a morphism of quasi-compact quasi-separated algebraic
 spaces. [...] Moreover, if $E$ is $f$-quasi-perfect and pseudocoherent, then
@@ -248,7 +238,7 @@ theorem dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE {Y X : AlgebraicSpaces B S h
   have hXG := (AlgebraicGeometry.Space.tfae_isLE_of_isPerfect_generator X hXqc hf.tgtQs G' hG'
     (fun F hF ↦ (hgen' F).2 hF) P).out 1 7
   obtain ⟨N', hN'⟩ := (hXG.1 ⟨b, hbP⟩ _ hK).1
-  -- hence `Hom(G[-i], ℝ𝓗om(E, f^× P)) = 0` for `i ≫ 0`, and Stacks 0GFH applies again
+  -- hence `Hom(G[-i], ℝ𝓗om(E, f^× P)) = 0` for `i ≫ 0`, which gives boundedness above
   have hYG := (AlgebraicGeometry.Space.tfae_isLE_of_isPerfect_generator Y hf.srcQc hf.srcQs G hG
     (fun F hF ↦ (hgen F).2 hF) ⟨_, hplus.2⟩).out 1 2
   obtain ⟨c, hc⟩ := hYG.2 ⟨N', fun i hi ↦
@@ -276,9 +266,8 @@ theorem dbqc_sheafHomObj_upperTimes_structureQcObj {Y X :
 /-- **Lemma 5.3** (`lem:quasi-perfect_bounded`), third claim: let `f : Y ⟶ X` be a morphism of
 quasi-compact quasi-separated algebraic spaces (`IsQcqsHom f`, `X` quasi-compact) and `E` an
 `f`-quasi-perfect pseudo-coherent object.  If `f^× 𝒪_X` has coherent cohomology and `Y` is
-Noetherian, then `ℝ𝓗om(E, f^× 𝒪_X)` is pseudo-coherent.
-
-The proof uses Stacks 0E56, 0D0S, 08IK. -/
+Noetherian, then `ℝ𝓗om(E, f^× 𝒪_X)` is pseudo-coherent.  It is bounded, and `ℝ𝓗om` of a complex in
+`D^-_coh` into one in `D^+_coh` has coherent cohomology. -/
 theorem isPseudoCoherent_sheafHomObj_upperTimes_structureQcObj
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y} (hE : IsQuasiPerfect f E)

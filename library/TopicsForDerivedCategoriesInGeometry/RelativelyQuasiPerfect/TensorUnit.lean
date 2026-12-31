@@ -11,19 +11,18 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Involu
 /-!
 # Natural isomorphisms of `⊗^L` on `D_qc`, and `𝐑𝓗om(K, f^×𝒪) ⊗^L Lf^*(-) ≅ 𝐑𝓗om(K, f^×(-))`
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §5
-(`sec:quasi-perfect`): the natural isomorphisms through which Proposition 5.12
-(`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`) is used at
-`G = 𝒪_X`, in the proofs of Theorem 5.18 (`thm:adjoint_dqc_for_f-quasi-perfect`,
-`library/TopicsForDerivedCategoriesInGeometry/RelativelyQuasiPerfect/Adjoint.lean`) and of GL26 §9
-(`FourierMukaiTheory/BaseChange/Adjoints/Transform.lean`).
+The canonical morphism `𝐑𝓗om(K, f^×G) ⊗^L Lf^*B ⟶ 𝐑𝓗om(K, f^×(G ⊗^L B))`
+(`tensorComparisonQcNatTrans`) gives, at `G = 𝒪_X`, the natural isomorphism of the title when it is
+invertible, for example for `K` `f`-quasi-perfect ([GL26, Proposition 5.12]).  With it the adjoints
+of integral transforms are described by kernels (`pushTensorQcHomDualizingAdjPullTensor`,
+[GL26, Theorem 5.18]).
 
 ## Main definitions
 
 * `tensorQcStructureIso`: `𝒪_X ⊗^L - ≅ id` on `D_qc(X)` (the left unitor of `Mates.monoidalDqc`).
 * `tensorQcMapIso`: `K ⊗^L - ≅ K' ⊗^L -` for an isomorphism `K ≅ K'`.
 * `qcHomUpperTimesIso`: `𝐑𝓗om(K, f^×𝒪_X) ⊗^L Lf^*A ≅ 𝐑𝓗om(K, f^×A)`, naturally in `A`, when the
-  canonical morphism of Proposition 5.12 for `(f, K)` at `G = 𝒪_X` is invertible at every `A`.
+  canonical morphism for `(f, K)` at `G = 𝒪_X` is invertible at every `A`.
 
 ## References
 

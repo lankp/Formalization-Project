@@ -178,9 +178,9 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShi
 
 /-- **`𝒯^-_c` is bounded above** [Canonaco/Haesemeyer/Neeman/Stellari:2024, Lemma 4.1.6], for the
 `t`-structure of weak approximation data: the compact objects lie in the thick closure of the
-generator (Stacks 09SR), which is bounded above, and an object of `𝒯^-_c` is an extension of an
-object of `𝒯^{≤ -1}` by a compact object.  Stacks 09SR is AxiomMath's
-`triangEnvelope_eq_isCompactObject_of_locallySmall`. -/
+generator (`triangEnvelope_eq_isCompactObject_of_locallySmall`, [Stacks, Tag 09SR]), which is
+bounded above, and an object of `𝒯^-_c` is an extension of an object of `𝒯^{≤ -1}` by a compact
+object. -/
 theorem minusC_le_minus (W : WeakApproximationData.{w} C) :
     minusC W.t (fun D ↦ IsCompactObject.{w} D) ≤ W.t.minus := by
   intro Y hY
@@ -420,7 +420,7 @@ theorem minusC_boundedC_iff_coherent_of_inPreferredClass
 
 end Preferred
 
-/-! ### Corollary 1.2, last clause -/
+/-! ### Coherence over a Noetherian algebraic space -/
 
 section Corollary
 
@@ -516,7 +516,7 @@ attribute [local instance] isTriangulated_qcohDerived
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### The preferred class (LP26, proof of Lemma 5.9) -/
+/-! ### The standard `t`-structure lies in the preferred class -/
 
 /-- **The standard `t`-structure of `D_{qc,T}(X)` lies in the preferred equivalence class**, for
 every quasi-compact quasi-separated `X` and closed `T ⊆ |X|` with quasi-compact complement: standard

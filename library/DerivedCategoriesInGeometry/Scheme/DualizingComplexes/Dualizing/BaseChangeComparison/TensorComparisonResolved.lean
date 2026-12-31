@@ -346,8 +346,9 @@ private theorem baseChangeR_map_resolvedProjectionFormula_inv
 include hTor hf hA hR hP p in
 /-- Suppose that the base change of the derived tensor product at the K-flat complexes `K` and `P`
 is given by an isomorphism `e` of complexes. Then its composite at `A` with the inverse of the
-projection formula over `R` and the inverse of the isomorphism of [Stacks, Tag 0661] is the class of
-a morphism of complexes, followed by the inverses of the comparisons over `A`. -/
+projection formula over `R` and the inverse of the derived base change comparison
+`RingTheory.TorIndependence.derivedBaseChangeComparison` is the class of a morphism of complexes,
+followed by the inverses of the comparisons over `A`. -/
 private theorem tensorComparisonResolved_source
     (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
     (hK : CochainComplex.KFlat.{uR, max (max v uRp) uR uA} K)
@@ -761,9 +762,9 @@ private theorem exists_restrictScalars_map_derivedHomBaseChange_app_eq_of_models
 
 include hTor in
 /-- Restricted to `R'`, the base change morphism `RHom_R(A, K) ⊗ᴸ_A A' ⟶ RHom_{R'}(A', K ⊗ᴸ_R R')`
-of [Stacks, Tag 0E29] is the base change morphism
-`RHom_R(A, K) ⊗ᴸ_R R' ⟶ RHom_{R'}(A ⊗ᴸ_R R', K ⊗ᴸ_R R')` of [Stacks, Tag 0E1X], up to isomorphisms
-of source and target ([Stacks, Tag 0E2A]). -/
+([Stacks, Tag 0E29]) is the base change morphism
+`RHom_R(A, K) ⊗ᴸ_R R' ⟶ RHom_{R'}(A ⊗ᴸ_R R', K ⊗ᴸ_R R')` ([Stacks, Tag 0E1X]), up to isomorphisms of
+source and target. In particular one is an isomorphism if and only if the other is. -/
 theorem exists_restrictScalars_map_derivedHomBaseChange_app_eq
     (K : DerivedCategory (ModuleCat.{max v uR uA uRp} R)) :
     ∃ (sIso : _ ≅ baseChangeR.obj

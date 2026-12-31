@@ -37,9 +37,9 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.EtaleLocali
 /-!
 # Non-vacuity of `library/TopicsForDerivedCategoriesInGeometry/Duality/`
 
-The hypotheses of `isIso_chi_of_perf_of_isNoethSepFpHom`, `isIso_chi_and_isIso_sigma_of_perf` and
-`isIso_upperTimesBaseChange_app_of_isAffine` (GL26 Lemmas 2.24, `lem:neeman189`, and 2.23,
-`lem:neeman188`) are jointly satisfiable.  Over an affine, locally Noetherian base scheme `S` (e.g.
+The hypotheses of the results on the maps `χ`, `σ` and `ρ` and on the base change maps of `g^×` and
+`f^!` ([GL26, Lemmas 2.21, 2.23 and 2.24]) are jointly satisfiable.  Over an affine, locally
+Noetherian base scheme `S` (e.g.
 `Spec k`), with `X` the base space `h_S`:
 
 * `isIso_chi_and_isIso_sigma_of_perf_nonVacuity`: `f = 𝟙_X` is a 1-morphism of
@@ -90,27 +90,23 @@ The hypotheses of `isIso_chi_of_perf_of_isNoethSepFpHom`, `isIso_chi_and_isIso_s
 
 ## Main results
 
-* `isIso_chi_and_isIso_sigma_of_perf_nonVacuity`: Non-vacuity of Lemma 2.24 (`lem:neeman189`).
-* `isIso_upperTimesBaseChange_app_nonVacuity`: Non-vacuity of Lemma 2.23, second part, affine case
-  (`lem:neeman188`).
-* `upperTimesBaseChange_open_nonVacuity`: Non-vacuity of the `D^+` open-immersion case of Lemma 2.23
-  (`lem:neeman188`, second part, case (2)).
-* `upperTimesBaseChange_open_perfect_nonVacuity`: Non-vacuity of Lemma 2.23, case (1), for a
-  quasi-compact open immersion and `f` perfect (`lem:neeman188`).
-* `upperTimesBaseChange_isIso_nonVacuity`: Non-vacuity of the unbounded open-immersion case of Lemma
-  2.23 (`lem:neeman188`, second part, case (1)).
+* `isIso_chi_and_isIso_sigma_of_perf_nonVacuity`: `χ` and `σ` are invertible at a perfect object.
+* `isIso_upperTimesBaseChange_app_nonVacuity`: base change for `g^×` along a flat morphism of affine
+  schemes.
+* `upperTimesBaseChange_open_nonVacuity`: base change for `g^×` along an open immersion, on
+  `D^+_qc`.
+* `upperTimesBaseChange_open_perfect_nonVacuity`: the same on `D_qc`, for `f` perfect.
+* `upperTimesBaseChange_isIso_nonVacuity`: the same on `D_qc`, for `Lv^*Rg_*c` perfect.
 * `compactificationHom_nonVacuity`: Non-vacuity of `upperShriekIsoOfHom`.
 * `upperShriek_independence_nonVacuity`: Non-vacuity of the independence of the compactification.
-* `upperTimesBaseChange_etale_nonVacuity`: Non-vacuity of the étale case of Lemma 2.23
-  (`lem:neeman188`, second part, case (2)).
-* `upperTimesBaseChange_etale_perfect_nonVacuity`: Non-vacuity of Lemma 2.23, case (1), along an
-  étale chart, for `g` perfect (`lem:neeman188`).
-* `isIso_rho_app_of_dplusQc_nonVacuity`: Non-vacuity of Lemma 2.21, case (4) (`lem:neeman186`).
-* `isIso_shriekBaseChange_app_nonVacuity`: Non-vacuity of the `f^!` form of Lemma 2.23, case (2)
-  (`lem:neeman188`).
-* `isIso_rho_app_of_isProper_nonVacuity`: Non-vacuity of Lemma 2.21, case (2) (`lem:neeman186`).
-* `isIso_rho_app_of_isProper_comp_nonVacuity`: Non-vacuity of Lemma 2.21, case (3)
-  (`lem:neeman186`).
+* `upperTimesBaseChange_etale_nonVacuity`: base change for `g^×` along an étale quasi-affine
+  morphism, on `D^+_qc`.
+* `upperTimesBaseChange_etale_perfect_nonVacuity`: the same on `D_qc`, for `g` perfect.
+* `isIso_rho_app_of_dplusQc_nonVacuity`: `ρ(f,g)` is invertible on `D^+_qc`.
+* `isIso_shriekBaseChange_app_nonVacuity`: base change for `f^!` along étale morphisms and open
+  immersions.
+* `isIso_rho_app_of_isProper_nonVacuity`: `ρ(f,g)` is invertible for `g` proper.
+* `isIso_rho_app_of_isProper_comp_nonVacuity`: `ρ(f,g)` is invertible for `g ∘ f` proper.
 * `nagata_nonVacuity`: Non-vacuity of Nagata's theorem for spaces (`nonempty_compactification`,
   `nonempty_rhoData`).
 

@@ -59,7 +59,8 @@ private def unitToEndComplex :
       (unitComplex (R := R) ⊗ unitComplex (R := R)) (unitComplex (R := R))
       (𝟙 (unitComplex (R := R))) (ρ_ (unitComplex (R := R))).hom
 
-/-- The biduality `P ⟶ Hom^•(Hom^•(P, A), A)` of complexes, the evaluation of [Stacks 0A60]. -/
+/-- The biduality `P ⟶ Hom^•(Hom^•(P, A), A)` of complexes, the evaluation
+`DCAG.HomComplex.chainEvaluation`. -/
 private def bidualityComplex (P : CochainComplex (ModuleCat.{max u v} (ULift.{v} R)) ℤ) :
     P ⟶ CochainComplex.HomComplexR (ULift.{v} R)
       (CochainComplex.HomComplexR (ULift.{v} R) P (unitComplex (R := R)))

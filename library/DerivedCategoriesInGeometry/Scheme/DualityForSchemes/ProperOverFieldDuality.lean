@@ -141,7 +141,8 @@ instance isLeftAdjoint_quasiCoherentDerivedPushforward_overField :
         (isQuasicoherent_homology_derivedPushforward_of_qcqs f)).IsLeftAdjoint :=
   isLeftAdjoint_qcqsQuasiCoherentDerivedPushforward f
 
-/-- The dualizing complex `ω_X = f^×(𝒪_{Spec k})` of [Stacks, Tag 0BS2]. -/
+/-- The dualizing complex `ω_X^• = f^×(𝒪_{Spec k})`, where `f^×` is the right adjoint of `Rf_*`
+([Stacks, Tag 0BS2]). -/
 def dualizingComplexOverField : quasiCoherentDerivedCategory X :=
   relativeDualizingComplex f (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
     (DCAG.Duality.DerivedPushforward.derivedStructureSheaf (Spec (CommRingCat.of k)))

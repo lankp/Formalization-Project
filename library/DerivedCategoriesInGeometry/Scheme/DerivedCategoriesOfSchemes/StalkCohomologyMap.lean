@@ -18,20 +18,20 @@ public import Preliminaries.Tags.StacksAttribute
 
 Let `f : X ⟶ S`, `g : S' ⟶ S`, `f' : X' ⟶ S'` and `g' : X' ⟶ X` form a commutative square of
 schemes, let `K` and `K'` be objects of `D(𝒪_X)` and `D(𝒪_{X'})`, and let `φ : L(g')^* K ⟶ K'`. At a
-point `x'` of `X'` and in the degree `n` this induces the map
+point `x'` of `X'` and in the degree `n` this induces the base change map on cohomology
 
 ```
 H^n(K_{g' x'} ⊗ᴸ_{𝒪_{S, f(g' x')}} 𝒪_{S', f' x'}) ⊗_{𝒪_{X, g' x'} ⊗ 𝒪_{S', f' x'}} 𝒪_{X', x'}
   ⟶ H^n(K'_{x'})
 ```
 
-of [Stacks, Tag 0DJ7].
+([Stacks, Tag 0DJ7]).
 
 ## Main definitions
 
 * `AlgebraicGeometry.baseStalkMap`: the map of base stalk rings
   `𝒪_{S, f(g' x')} ⟶ 𝒪_{S', f' x'}` attached to the square.
-* `AlgebraicGeometry.baseChangeCohomologyMap`: the map of [Stacks, Tag 0DJ7].
+* `AlgebraicGeometry.baseChangeCohomologyMap`: this map.
 
 ## Main results
 

@@ -12,24 +12,29 @@ public import Preliminaries.CohomologyOnSites.DerivedPullback.FlatTensorComplex
 public meta import Preliminaries.HomologicalAlgebra.HEqCongr
 
 /-!
-# Stacks 07A4 on affine representables, in the derived category
+# Derived pullback and tensor products on affine representables, in the derived category
 
 For a morphism of ringed topoi `f : X ⟶ Y` and functors `G : Mod(A) ⥤ Mod(𝒪_Y)`,
 `G' : Mod(A') ⥤ Mod(𝒪_X)` with `G ⋙ f^* ≅ (A' ⊗_A -) ⋙ G'`, whose derived functors `Φ`, `Φ'` are
 related by an isomorphism `β : Lf^* Φ ≅ Φ'(- ⊗ᴸ_A A')` computed degreewise on complexes, the derived
 pullback of `Φ(K)` is computed by the degreewise pullback of `G K` when `G K` is K-flat with flat
-terms, and Stacks 07A4 is compatible with `β` up to a unit of `A'`.
+terms. The isomorphism `Lf^*(K ⊗ᴸ L) ≅ Lf^*K ⊗ᴸ Lf^*L` ([Stacks, Tag 07A4]) is compatible with `β`
+up to a unit of `A'`.
 
 ## Main results
 
 * `DCAG.Sheaves.DerivedPullback.derivedPullback_compQFactors_flatPullbackIso`
 * `DCAG.Sheaves.DerivedPullback.derivedPullbackTensorCompat_left`,
-  `DCAG.Sheaves.DerivedPullback.derivedPullbackTensorCompat_right`: the two composites of the
-  compatibility of Stacks 07A4 with `β`, read on total complexes.
-* `DCAG.Sheaves.DerivedPullback.exists_derivedPullbackTensorCompat`: the compatibility, up to a
-  unit, for an abstract morphism of ringed topoi.
+  `DCAG.Sheaves.DerivedPullback.derivedPullbackTensorCompat_right`: the two composites from `Lf^*(Φ
+  P ⊗ Φ N)` to `Φ'(D P ⊗ D N)`, for `D = - ⊗ᴸ_A A'`, read on total complexes.
+* `DCAG.Sheaves.DerivedPullback.exists_derivedPullbackTensorCompat`: they agree up to a unit, for an
+  abstract morphism of ringed topoi.
 * `AlgebraicGeometry.Space.exists_representedAffineDerivedPullbackTensorCompat`: the case of affine
   representables.
+
+## References
+
+* [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
 -/
 
 @[expose] public noncomputable section
@@ -50,8 +55,8 @@ theorem inv_inv_comp_eq_of_comp_eq {C : Type*} {_ : Category C} {X Y Z T S R : C
       rw [h]
       simp
 
-/-- The identity of composites behind the left-hand side of the compatibility of Stacks 07A4 with a
-base change isomorphism, for arbitrary morphisms. -/
+/-- The identity of composites behind `derivedPullbackTensorCompat_left`, for arbitrary morphisms.
+-/
 theorem left_chain_eq {C : Type*} {_ : Category C}
     {o₀ o₁ o₂ o₃ o₄ o₅ o₆ o₇ o₈ p₁ p₂ p₃ p₄ : C}
     (a : o₀ ⟶ o₁) (b : o₁ ⟶ o₂) (c : o₂ ⟶ o₃) (d : o₃ ⟶ o₄) (e : o₄ ⟶ o₅) (fi : o₅ ⟶ o₆)
@@ -65,8 +70,8 @@ theorem left_chain_eq {C : Type*} {_ : Category C}
     lc, e2, hQ]
   simp only [Category.assoc]
 
-/-- The identity of composites behind the right-hand side of the compatibility of Stacks 07A4 with a
-base change isomorphism, for arbitrary morphisms. -/
+/-- The identity of composites behind `derivedPullbackTensorCompat_right`, for arbitrary morphisms.
+-/
 theorem right_chain_eq {C : Type*} {_ : Category C}
     {o₀ o₁ o₂ o₃ o₄ o₅ o₆ o₇ o₈ q₁ q₂ q₃ q₄ q₅ q₆ q₇ q₈ q₉ q₁₀ q₁₁ : C}
     (A07 : o₀ ⟶ o₁) (bP : o₁ ⟶ o₂) (bN : o₂ ⟶ o₃) (B1DD : o₃ ⟶ o₄) (PhiDc : o₄ ⟶ o₆)
@@ -128,8 +133,8 @@ theorem map_inv_hom_assoc {C D : Type*} {_ : Category C} {_ : Category D} (F : C
     {X₁ X₂ : C} (e : X₁ ≅ X₂) {W : D} (x : F.obj X₁ ⟶ W) : F.map e.hom ≫ F.map e.inv ≫ x = x := by
   rw [← F.map_comp_assoc, Iso.hom_inv_id, F.map_id, Category.id_comp]
 
-/-- The identity of composites behind the compatibility of Stacks 07A4 with a base change
-isomorphism: the two composites, after an isomorphism `Dd`, agree up to a central endomorphism. -/
+/-- The identity of composites behind `exists_derivedPullbackTensorCompat`: the two composites,
+after an isomorphism `Dd`, agree up to a central endomorphism. -/
 theorem final_chain_eq {C : Type*} {_ : Category C}
     {o₀ o₁ o₂ o₃ o₄ s₁ s₂ s₃ p₁ p₂ p₃ p₄ p₅ : C}
     (l₁ : o₀ ⟶ o₁) (l₂ : o₁ ⟶ o₂) (l₃ : o₂ ⟶ o₃) (r₁ : o₀ ⟶ s₁) (r₂ : s₁ ⟶ s₂) (r₃ : s₂ ⟶ s₃)
@@ -365,8 +370,8 @@ theorem derivedPullback_compQFactors_flatPullbackIso {A A' : Type u} [CommRing A
   · exact congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (DerivedCategory.Q.map_comp _ _).symm)
   · exact congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (Iso.inv_hom_id_app_assoc fac' _ _).symm)
 
-/-- The derived pullback of `Q(s)` followed by the comparison `Lf^* ⟶ f^*`, for a chain map `s`
-out of a K-flat complex with flat terms, through the computation of Stacks 06YY. -/
+/-- The derived pullback of `Q(s)` followed by the comparison `Lf^* ⟶ f^*`, for a chain map `s` out
+of a K-flat complex with flat terms, on which `Lf^*` is the degreewise pullback. -/
 theorem derivedPullback_map_Q_comparison
     {Y₁ : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ}
         {Y₂ : CochainComplex (SheafOfModules.{u}
@@ -420,9 +425,10 @@ theorem derivedPullback_map_Q_comparison
           exact (Category.comp_id _).symm
   exact (congrArg (fun x ↦ _ ≫ _ ≫ x) key).trans (DCAG.Generic.assoc_three_two _ _ _ _ _).symm
 
-/-- **Stacks 07A4 at K-flat complexes with flat terms, against its two halves**: followed by the
-computation of `Lf^*` in each factor and the K-flat comparison, it is the K-flat comparison
-followed by the computation of `Lf^*` of the total complex and Stacks 03EL. -/
+/-- **Derived pullback and tensor product at K-flat complexes with flat terms**: the isomorphism
+`Lf^*(K ⊗ᴸ L) ≅ Lf^*K ⊗ᴸ Lf^*L`, followed by the computation of `Lf^*` in each factor and the K-flat
+comparison, is the K-flat comparison followed by the computation of `Lf^*` of the total complex and
+the isomorphism `f^*(M ⊗ N) ≅ f^*M ⊗ f^*N` of modules ([Stacks, Tag 03EL]). -/
 theorem derivedPullbackTensorIso_hom_app_comp_comparison
     (TX : DCAG.SheafOfModules.DerivedTensorProduct.{c, u, u} X.toRingedSite)
     (TY : DCAG.SheafOfModules.DerivedTensorProduct.{c', u, u} Y.toRingedSite)
@@ -540,8 +546,10 @@ theorem Q_map_pullbackExtensionTotalChain (P N : CochainComplex (ModuleCat.{u} A
   DerivedCategory.Q.map_comp _ _
 
 omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] in
-/-- The comparison through Stacks 03EL on total complexes, after the inverse of the degreewise
-pullback of `t`. -/
+/-- In the derived category, the degreewise pullback of the inverse of `t` followed by
+`pullbackTensorTotalChain` is the isomorphism `f^*(G P ⊗ G N) ≅ f^*(G P) ⊗ f^*(G N)` of total
+complexes ([Stacks, Tag 03EL]), then `r : G ⋙ f^* ≅ (- ⊗_A A') ⋙ G'` in both factors, then the
+inverse of `t''`. -/
 theorem Q_map_pullbackTensorTotalChain (P N : CochainComplex (ModuleCat.{u} A) ℤ)
     (t'' : (G'.mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (HomologicalComplex.mapBifunctor
@@ -660,7 +668,8 @@ theorem Qh_map_homotopyEdgeIso_hom_app_comp (P N : CochainComplex (ModuleCat.{u}
         (CochainComplex.ExtendScalars.extendScalarsMonoidalIso φ P N).inv)) := by
   rw [← DerivedCategory.Qh.map_comp, DCAG.Homology.homotopyEdgeIso_hom_app]
   exact congrArg DerivedCategory.Qh.map ((HomotopyCategory.quotient _ _).map_comp _ _).symm
-/-- **The left-hand composite of the compatibility of Stacks 07A4 with `β`**, at K-flat complexes
+/-- **The left-hand composite of the compatibility of derived pullback and tensor product with
+`β`**, at K-flat complexes
 with flat terms: `Lf^*(Φ P ⊗ Φ N) ≅ Lf^*Φ(P ⊗ N) ≅ Φ'(D(P ⊗ N)) ≅ Φ'(D P ⊗ D N)`, read through
 the degreewise pullback of the total complex and the comparison through extension of scalars. -/
 theorem derivedPullbackTensorCompat_left
@@ -785,9 +794,10 @@ theorem isIso_map_tensor_map_extensionComparison {D : Type*} [Category D]
   have := RingTheory.TorIndependence.isIso_extensionComparison_app φ N hN
   exact Functor.map_isIso _ (_ ≫ _)
 
-/-- **The right-hand composite of the compatibility of Stacks 07A4 with `β`**, at K-flat complexes
-with flat terms: `Lf^*(Φ P ⊗ Φ N) ≅ Lf^*Φ P ⊗ Lf^*Φ N ≅ Φ' D P ⊗ Φ' D N ≅ Φ'(D P ⊗ D N)`, read
-through the degreewise pullback of the total complex and the comparison through Stacks 03EL. -/
+/-- **The right-hand composite of the compatibility of derived pullback and tensor product with
+`β`**, at K-flat complexes with flat terms: `Lf^*(Φ P ⊗ Φ N) ≅ Lf^*Φ P ⊗ Lf^*Φ N ≅ Φ' D P ⊗ Φ' D N ≅
+Φ'(D P ⊗ D N)`, read through the degreewise pullback of the total complex and the isomorphism of the
+pullback of modules with tensor products. -/
 theorem derivedPullbackTensorCompat_right
     (hβ : ∀ K : CochainComplex (ModuleCat.{u} A) ℤ,
       β.hom.app (DerivedCategory.Q.obj K) ≫ Φ'.map

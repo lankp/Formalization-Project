@@ -35,12 +35,11 @@ Over an affine Noetherian base `S`:
 
 ## Main results
 
-* `dplusCoh_representedRightAdjoint_nonVacuity`: Non-vacuity of `dplusCoh_representedRightAdjoint`
-  (a step of GL26 `lem:upper_shriek_coherent_cohomology`).
+* `dplusCoh_representedRightAdjoint_nonVacuity`: Non-vacuity of `dplusCoh_representedRightAdjoint`.
 * `exists_compactification_dplusCoh_upperShriek_nonVacuity`: Non-vacuity of
   `exists_compactification_dplusCoh_upperShriek`.
-* `dplusCoh_upperShriek_obj_nonVacuity`: Non-vacuity of Lemma 5.15
-  (`lem:upper_shriek_coherent_cohomology`).
+* `dplusCoh_upperShriek_obj_nonVacuity`: Non-vacuity of `dplusCoh_upperShriek_obj`, that `f^!`
+  preserves `D^+_coh`.
 
 ## References
 

@@ -95,8 +95,9 @@ theorem homTransport_map {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) {p : P ⟶
   rw [homTransport_def, homRebase_def, pullbackComparison_inv_naturality B S hS,
     Iso.hom_inv_id_assoc]
 
-/-- The comparison of [Stacks, Tag 03LU] at a factorization, written with the comparison of
-iterated inverse images. -/
+/-- The comparison `pullbackComparison` of `v^*M` with `g^*p^*M` at a factorization `g ≫ p = v`,
+written with the comparison `modulePullbackCompIso` of iterated inverse images ([Stacks, Tag 03LU]).
+-/
 theorem pullbackComparison_hom_eq {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶ A)
     {v : T ⟶ A} (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.1 A.2) :
     (pullbackComparison B S hS g p v hv M).hom =
@@ -150,7 +151,7 @@ theorem homTransport_congr {P T : AlgebraicSpaces B S hS} {g g' : T ⟶ P} (h : 
   subst h
   rfl
 
-/-- The comparisons of [Stacks, Tag 03LU] at a factorization `g ≫ p = v`, as a natural isomorphism
+/-- The comparisons `pullbackComparison` at a factorization `g ≫ p = v`, as a natural isomorphism
 `p^* ⋙ g^* ≅ v^*`. -/
 def pullbackComparisonNatIso {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶ A)
     (v : T ⟶ A) (hv : g ≫ p = v) :
@@ -179,7 +180,7 @@ theorem descendsAlong_pullbackComparisonNatIso_iff {P T : AlgebraicSpaces B S hS
   exact Iso.eq_inv_comp _
 
 /-- The canonical comparison at a pair of morphisms with equal composites, through the comparisons
-of [Stacks, Tag 03LU] at the common composite. -/
+`pullbackComparison` at the common composite. -/
 theorem canonicalComparison_hom_eq_pullbackComparison {P Y : AlgebraicSpaces B S hS}
     (a b : P ⟶ Y) (u : Y ⟶ A) (hab : a ≫ u = b ≫ u) (M : Modules.{u, u} B S hS A.1 A.2) :
     (canonicalComparison a b u u hab M).hom =

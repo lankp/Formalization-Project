@@ -23,7 +23,8 @@ $𝒪_Y$-module. Then $(f^*G)_{\bar x} ≅ 𝒪_{X, \bar x} ⊗_{𝒪_{Y, f(\bar
 ## Main results
 
 * `AlgebraicGeometry.Space.pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap`: the map of
-  stalks of the structure sheaves is the map of étale local rings of Tag 04NG.
+  stalks of the structure sheaves is the map of étale local rings
+  `AlgebraicGeometry.Space.etaleLocalRingMap`.
 
 ## References
 
@@ -48,7 +49,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
 
 /-- The identification of the stalks of the structure sheaves with the étale local rings sends the
-map of stalks at $f(\bar x)$ and $\bar x$ to the map of étale local rings of Tag 04NG. -/
+map of stalks at $f(\bar x)$ and $\bar x$ to the map of étale local rings induced by $f$. -/
 theorem pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap :
     (pointStalkRingEquiv B S hS X x).toRingHom.comp
         (smallEtaleStalkPullbackRingMap B S hS f x) =

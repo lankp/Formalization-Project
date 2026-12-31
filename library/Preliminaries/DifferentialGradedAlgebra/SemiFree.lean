@@ -10,11 +10,11 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.LeftOrthogonalAcycl
 /-!
 # Semi-free differential graded modules
 
-Let `B` be a differential graded algebra and `M` a right differential graded `B`-module. Following
-[Avr98, §1.3], `M` is *semi-free* if it is bounded above and its underlying graded `B`-module has a
-basis of homogeneous elements. The gradings are cohomological: homological degree `m` is degree
-`-m`, so "bounded below" in [Avr98] is "bounded above" here. The file also has the coordinates in a
-homogeneous basis and the `B`-linear maps with given values on it.
+Let `B` be a differential graded algebra and `M` a right differential graded `B`-module. It is
+*semi-free* if it is bounded above and its underlying graded `B`-module has a basis of homogeneous
+elements ([Avr98, §1.3]). The gradings are cohomological: homological degree `m` is degree `-m`. The
+file also has the coordinates in a homogeneous basis and the `B`-linear maps with given values on
+it.
 
 ## Main definitions
 

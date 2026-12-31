@@ -22,7 +22,7 @@ public import Preliminaries.Tags.StacksAttribute
 
 @[expose] public section
 
-/-! ### Stacks Tag 07ED -/
+/-! ### Formal smoothness and completion -/
 
 section
 

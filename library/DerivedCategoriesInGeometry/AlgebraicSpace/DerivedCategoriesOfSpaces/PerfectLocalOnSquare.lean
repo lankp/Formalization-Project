@@ -65,6 +65,10 @@ an elementary distinguished square (used in Stacks 08HK).
   of `f^*L` over a chart `Z` of `Y` gives one of `L` over the composite chart of `X`.
 * `AlgebraicGeometry.Space.isPerfect_of_isPerfect_etaleModulePullback`: perfectness descends along a
   jointly surjective family of étale morphisms.
+
+## References
+
+* [Stacks Project, Tag 08HK](https://stacks.math.columbia.edu/tag/08HK)
 -/
 
 @[expose] public noncomputable section

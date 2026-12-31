@@ -18,42 +18,19 @@ public import Preliminaries.CommutativeAlgebra.Serre.Criterion
 public import Preliminaries.Topology.Dimension.Krull
 
 /-!
-# Reflexive modules
+# Bijectivity of a map of modules by depth
 
-A module is *reflexive* when the canonical evaluation map into its double dual, the *reflexive
-hull*, is an isomorphism. This file develops the theory of reflexive modules over Noetherian
-domains: the comparison with torsion-freeness, the characterisation by short exact sequences with
-finite free middle term, stability under `Hom` and under flat base change, the local criteria in
-terms of depth and associated primes, the description over a normal domain by Serre's condition
-`(S₂)` and as an intersection of height-one localisations, and a counterexample showing that a
-finite reflexive `(S₂)` module can live over a ring which is not itself `(S₂)`.
+Let `φ : M → N` be a map of modules over a Noetherian ring `R`, with `M` finite. If at every prime
+`p` either `φ_p` is bijective, or `M_p` has depth at least two and `p` is not associated to `N`,
+then `φ` is bijective. With `N` the double dual of `M` this is a criterion for `M` to be reflexive.
 
 ## Main results
 
-* `bijective_of_bijective_localized_or_depth_two_and_notMem_associatedPrimes`,
-  `bijective_of_bijective_localized_or_depth_two_of_isTorsionFree`,
-  `isReflexive_iff_localized_isReflexive_or_depth_two`: the local criteria.
+* `bijective_of_bijective_localized_or_depth_two_and_notMem_associatedPrimes`: this statement.
 
 ## References
 
-* [Stacks Project, Tag 0AUZ](https://stacks.math.columbia.edu/tag/0AUZ)
-* [Stacks Project, Tag 0AV0](https://stacks.math.columbia.edu/tag/0AV0)
-* [Stacks Project, Tag 0AV2](https://stacks.math.columbia.edu/tag/0AV2)
-* [Stacks Project, Tag 0AV3](https://stacks.math.columbia.edu/tag/0AV3)
-* [Stacks Project, Tag 0AV4](https://stacks.math.columbia.edu/tag/0AV4)
-* [Stacks Project, Tag 0AV5](https://stacks.math.columbia.edu/tag/0AV5)
-* [Stacks Project, Tag 0AV6](https://stacks.math.columbia.edu/tag/0AV6)
 * [Stacks Project, Tag 0AV8](https://stacks.math.columbia.edu/tag/0AV8)
-* [Stacks Project, Tag 0AV9](https://stacks.math.columbia.edu/tag/0AV9)
-* [Stacks Project, Tag 0AVA](https://stacks.math.columbia.edu/tag/0AVA)
-* [Stacks Project, Tag 0AVB](https://stacks.math.columbia.edu/tag/0AVB)
-* [Stacks Project, Tag 0AVC](https://stacks.math.columbia.edu/tag/0AVC)
-* [Stacks Project, Tag 0B36](https://stacks.math.columbia.edu/tag/0B36)
-* [Stacks Project, Tag 0BM4](https://stacks.math.columbia.edu/tag/0BM4)
-* [Stacks Project, Tag 0EB8](https://stacks.math.columbia.edu/tag/0EB8)
-* [Stacks Project, Tag 0EB9](https://stacks.math.columbia.edu/tag/0EB9)
-* [Stacks Project, Tag 0EBA](https://stacks.math.columbia.edu/tag/0EBA)
-* [Stacks Project, Tag 0EBB](https://stacks.math.columbia.edu/tag/0EBB)
 -/
 
 @[expose] public section
@@ -168,7 +145,8 @@ private theorem bijective_of_local_depth_of_finite_target_aux2 {R M N : Type*} [
     le_trans (le_min hNdepth hsub) hbound
   simp [hQdepth] at this
 
-/-- The special case of Stacks 0AV8 in which the target is finite as well. -/
+/-- The case of `bijective_of_bijective_localized_or_depth_two_and_notMem_associatedPrimes` in which
+the target is finite as well. -/
 private theorem bijective_of_local_depth_of_finite_target
     {R M N : Type*} [CommRing R] [IsNoetherianRing R]
     [AddCommGroup M] [Module R M] [Module.Finite R M]

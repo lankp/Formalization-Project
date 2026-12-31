@@ -15,8 +15,9 @@ public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfEx
 
 An object `E` of `D(𝒪_X)` locally has finite Tor dimension if `X` has an open covering on whose
 members `E` has finite Tor dimension ([Stacks, Tag 08CG], part (3)).  The definition refers either
-to a given derived tensor product on each open subspace or to the canonical ones of [Stacks, Tag
-06YU].  The two conditions agree if the given tensor products are the canonical ones.
+to a given derived tensor product on each open subspace or to the canonical ones, constructed from
+K-flat resolutions ([Stacks, Tag 06YU]).  The two conditions agree if the given tensor products are
+the canonical ones.
 
 ## Main results
 

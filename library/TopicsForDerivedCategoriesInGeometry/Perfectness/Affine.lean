@@ -279,7 +279,7 @@ variable {X : AlgebraicSpaces B S hS}
 
 end Representatives
 
-/-! ### Lemma 3.1 -/
+/-! ### Direct image along a representative of a point -/
 
 section Lemma31
 
@@ -321,7 +321,7 @@ theorem dbqc_push_representative
 
 end Lemma31
 
-/-! ### Lemma 3.3 -/
+/-! ### Boundedness of a derived fibre from that of a tensor product -/
 
 section Lemma33
 

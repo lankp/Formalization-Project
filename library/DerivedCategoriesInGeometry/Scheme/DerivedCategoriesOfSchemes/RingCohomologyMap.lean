@@ -26,8 +26,9 @@ through its module structure, `A` through scalar multiplication on `K`.  A morph
 
 `A' ⊗_{A ⊗_R R'} H^n(K ⊗ᴸ_R R') ⟶ H^n(K')`
 
-that sends `1 ⊗ m` to the image of `m` under the comparison map of [Stacks, Tag 065Z] followed by
-`φ`.  This is the ring-theoretic content of [Stacks, Tag 0DJ7].
+that sends `1 ⊗ m` to the image of `m` under the comparison map `K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'`
+([Stacks, Tag 065Z]) followed by `φ`. For the stalks of a commutative square of schemes this is the
+base change map of [Stacks, Tag 0DJ7].
 
 ## Main definitions
 
@@ -45,7 +46,7 @@ that sends `1 ⊗ m` to the image of `m` under the comparison map of [Stacks, Ta
 ## Implementation notes
 
 The derived categories are taken in any model.  Extension of scalars has the new ring on the left of
-the tensor product, against the formula of the source.
+the tensor product.
 
 ## References
 
@@ -415,7 +416,7 @@ of commutative rings and a morphism `φ : K ⊗ᴸ_A A' ⟶ K'` there is exactly
 
 `A' ⊗_{A ⊗_R R'} H^n(K ⊗ᴸ_R R') ⟶ H^n(K')`
 
-that sends `1 ⊗ m` to the image of `m` under the comparison map of [Stacks, Tag 065Z] followed by
+that sends `1 ⊗ m` to the image of `m` under the comparison map `K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` followed by
 `φ`. -/
 theorem existsUnique_baseChangeCohomologyMap
     {R A R' A' : Type u}

@@ -21,8 +21,7 @@ public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 
 ## Implementation notes
 
-The Stacks Project assumes that `R` is complete; the definition does not need it. For `p = 0` the
-condition is `Λ ∩ 𝔪 = 0`, so that `Λ` is a field.
+The ring `R` need not be complete. For `p = 0` the condition is `Λ ∩ 𝔪 = 0`, so that `Λ` is a field.
 
 ## References
 

@@ -12,12 +12,13 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonBaseCha
 /-!
 # Glueing derived morphisms over a finite cover, at the locally small model
 
-`DCAG.Cohomology.GlueingComplexes.existsUnique_map_eq_of_iSup_eq_top` glues morphisms of
-`D(𝒪_X)` along a finite open cover at the standard model of the derived categories. This file
-carries it to the locally small model of [Stacks, Tag 079Q], at which the upper shriek functors
-live. The two models have the same objects; morphisms between derived pullbacks are carried
-across by `DCAG.DerivedModel.derivedPullbackModelIso`, compatibly with the composition
-isomorphisms of [Stacks, Tag 0D5S].
+`DCAG.Cohomology.GlueingComplexes.existsUnique_map_eq_of_iSup_eq_top` glues morphisms of `D(𝒪_X)`
+along a finite open cover at the standard model of the derived categories. This file carries it to
+the locally small model `SheafOfModules.hasDerivedCategory`, whose sets of morphisms lie in the
+universe of `X` ([Stacks, Tag 079Q]) and at which the upper shriek functors live. The two models
+have the same objects; morphisms between derived pullbacks are carried across by
+`DCAG.DerivedModel.derivedPullbackModelIso`, compatibly with the isomorphisms
+`Lf^* Lg^* ≅ L(f ≫ g)^*` ([Stacks, Tag 0D5S]).
 
 ## Main definitions
 
@@ -166,9 +167,9 @@ section Schemes
 
 variable {X : Scheme.{u}}
 
-/-- Restriction of derived morphisms from an open `U` to an open `W ≤ U` at the locally small
-model: derived pullback along `W ⟶ U`, read through the composition isomorphism of
-[Stacks, Tag 0D5S] for `W ⟶ U ⟶ X`. -/
+/-- Restriction of derived morphisms from an open `U` to an open `W ≤ U` at the locally small model:
+derived pullback along `W ⟶ U`, read through the isomorphism that identifies the derived pullback
+along `W ⟶ U ⟶ X` with that along `W ⟶ X`. -/
 def restrictHomLocallySmall {W U : X.Opens} (h : W ≤ U)
     (K E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)))
     (φ : (derivedPullback U.ι.toLRSHom.toShHom).obj K ⟶

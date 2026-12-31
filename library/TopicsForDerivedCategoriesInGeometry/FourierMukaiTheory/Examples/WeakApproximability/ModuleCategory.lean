@@ -11,12 +11,13 @@ public import DerivedCategoriesInGeometry.Scheme.WeakApproximability.ModuleWeakA
 # Compact generation of the derived category of a ring
 
 The ring, as a module over itself in degree zero, singly compactly generates the derived category of
-modules; this is the hypothesis of [GL26, Lemma 2.5].
+modules.  For an exact functor between such categories whose right adjoint preserves coproducts,
+being an equivalence can be tested on the compact objects
+(`isEquivalence_iff_isEquivalenceOn_compactObjectProperty`, [GL26, Lemma 2.5]).
 
 ## Main results
 
-* `DCAG.Examples.singlyCompactlyGenerated_singleFunctor_regularModule`: non-vacuity of the
-  hypothesis of [GL26] Lemma 2.5 (`lem:equivalence_or_fully_faithful_via_compacts`): the regular
+* `DCAG.Examples.singlyCompactlyGenerated_singleFunctor_regularModule`: the regular
   module `A` in degree zero singly compactly generates `D(A)`.
 
 ## References
@@ -36,9 +37,9 @@ open CategoryTheory Limits Pretriangulated
 
 variable (A : Type u) [CommRing A] [HasDerivedCategory.{u} (ModuleCat.{u} A)]
 
-/-- Non-vacuity of the hypothesis of [GL26] **Lemma 2.5**
-(`lem:equivalence_or_fully_faithful_via_compacts`): the regular module `A` in degree zero singly
-compactly generates `D(A)`. -/
+/-- The regular module `A` in degree zero singly compactly generates `D(A)`.  This is the hypothesis
+on the categories in `isEquivalence_iff_isEquivalenceOn_compactObjectProperty` ([GL26, Lemma 2.5]).
+-/
 theorem singlyCompactlyGenerated_singleFunctor_regularModule :
     DCAG.CategoricalPreliminaries.SinglyCompactlyGenerated
       (DerivedCategory (ModuleCat.{u} A))

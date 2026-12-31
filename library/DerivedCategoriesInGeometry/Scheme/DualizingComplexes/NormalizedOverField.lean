@@ -47,9 +47,8 @@ The module universe is pinned to `0`, i.e. the module category is `ModuleCat.{u}
 and the one in which `Dualizing.simple_bounded_iso_shift_field` produces exactly
 `Dualizing.singleSelfLifted`.
 
-The regular module `k` and its universe lift `ULift k` are different modules, so the result
-quoted from the regular-local case needs one transport along
-`ModuleCat.uliftFunctorIsoSelf`-style comparison; it is supplied here by `ULift.moduleEquiv`.
+The regular module `k` and its universe lift `ULift k` are different modules, so the statement for
+regular local rings is transported along `ULift.moduleEquiv`.
 
 ## References
 

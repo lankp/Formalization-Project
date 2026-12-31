@@ -29,7 +29,7 @@ functor `D(R) ⥤ D(A)` is $f^!(K) = R\mathrm{Hom}_P(A, K ⊗^L_R P)[n]$.
 
 ## Implementation notes
 
-The functor is defined for each presentation. Up to isomorphism it does not depend on it (Tag 0BZJ).
+The functor is defined for each presentation of `f`.
 
 ## References
 

@@ -16,8 +16,8 @@ A functor `Φ : Schᵒᵖ ⥤ Sets` given on quasi-compact schemes is extended t
 
   `Φ^qc(T) = lim_{V ⊆ T quasi-compact open} Φ(V)`,
 
-as in [Stacks, Tag 01NC] and [Stacks, Tag 01NY]. If a scheme `X` represents `Φ` on quasi-compact
-schemes, it represents the extension.
+as for the functors that `Proj` represents ([Stacks, Tags 01NC and 01NY]). If a scheme `X`
+represents `Φ` on quasi-compact schemes, it represents the extension.
 
 ## Main definitions
 

@@ -31,8 +31,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 space, `j : U ⟶ X` a quasi-compact open immersion, `Z = |X| ∖ |U|` and `W ⊆ |X|` closed with
 quasi-compact complement, there is a recollement
 `D_{qc,|U| ∩ W}(U) → D_{qc,W}(X) → D_{qc,W ∩ Z}(X)` in which `Rj_*` and the natural inclusion
-`i_*` are the middle functors and `Lj^*` is the left adjoint of `Rj_*`.  AxiomMath has neither
-this recollement nor the right adjoints `j^!_W`, `i^!`, `i^*`; they are constructed here.
+`i_*` are the middle functors and `Lj^*` is the left adjoint of `Rj_*`.  The right adjoints `j^!_W`
+of `Rj_*` and `i^!` of `i_*` and the left adjoint `i^*` of `i_*` are constructed here.
 
 GL26 **Lemma A.6** (`lem:etale_nbhd_preferred_class_equivalences`): for an elementary
 distinguished square `(U ⊆ X, f : V ⟶ X)` and `Z = |X| ∖ |U|`, the restrictions of `Lf^*` and
@@ -74,10 +74,11 @@ The proof uses AxiomMath's `smallEtaleDerivedModulePullbackIsoEtale`,
 * `D_{qc,T}(X)` is `AlgebraicSpace.DqcZ X T` (AxiomMath's `D_{QCoh,T}(𝒪_X)`); `|U| ∩ W` is
   `|j|⁻¹ W ⊆ |U|`, `Z` is `(Set.range |j|)ᶜ`; `Rj_*`, `Lj^*` are `AlgebraicSpace.push j`,
   `AlgebraicSpace.pull j` restricted (`pushZ`, `pullZ`), and `i_*` is the inclusion `inclZ`.
-* A recollement is `DCAG.WeakApproximability.Recollement` (LP26 Setup 4.1).  Its `D_Z` is
-  the `D_{qc,|j|⁻¹ W}(U)` of GL26's diagram and its `D_U` is `D_{qc,W ∩ Z}(X)`: the assignment is
-  that of LP26 Proposition 5.8 (`i^* = Lj^*`, `i_* = Rj_*`, `i^! = j^!_W`; `j_! = i_*`, `j^*
-  = i^!`, `j_* = i^*`).
+* A recollement `D_Z → D → D_U` is `DCAG.WeakApproximability.Recollement`: two adjoint triples
+  `i^* ⊣ i_* ⊣ i^!` and `j_! ⊣ j^* ⊣ j_*` with two gluing triangles ([LP26, Setup 4.1]).  Here `D_Z`
+  is `D_{qc,|j|⁻¹ W}(U)` and `D_U` is `D_{qc,W ∩ Z}(X)`; the functors on the left are those of the
+  recollement, on the right those of the lemma: `i^* = Lj^*`, `i_* = Rj_*`, `i^! = j^!_W`;
+  `j_! = i_*`, `j^* = i^!`, `j_* = i^*`.
 * "Compactly generated" and "preserves small coproducts" are for `Type u`-indexed direct sums,
   the sums of AxiomMath's model of `D(𝒪_X)` (morphisms in `Type (u + 1)`).
 * Lemma A.4 records the identification of `i^*`, `i_*`, `j_!` of the recollement with `Lj^*`,
@@ -785,7 +786,7 @@ theorem locallySmall_dqcZ (X : AlgebraicSpaces B S hS)
     DerivedCategory.locallySmall_of_isGrothendieckAbelian _
   inferInstance
 
-/-! ### GL26 Lemma A.4 -/
+/-! ### The recollement with supports -/
 
 section LemmaA4
 
@@ -835,15 +836,17 @@ recollement
 whose middle functors are `Rj_*` and the natural inclusion `i_*`, and in which `Lj^*` is the left
 adjoint of `Rj_*` (and `j^!_W`, `i^!`, `i^*` are the remaining adjoints).
 
-Rendering (`DCAG.WeakApproximability.Recollement`, LP26 Setup 4.1, with the roles of LP26
-Proposition 5.8): `D_Z := D_{qc,|j|⁻¹ W}(U)` with `i^* = Lj^*`, `i_* = Rj_*`, `i^! = j^!_W`;
+The recollement is a `DCAG.WeakApproximability.Recollement`, two adjoint triples
+`i^* ⊣ i_* ⊣ i^!` and `j_! ⊣ j^* ⊣ j_*` with two gluing triangles.  Its outer terms are
+`D_Z := D_{qc,|j|⁻¹ W}(U)` with `i^* = Lj^*`, `i_* = Rj_*`, `i^! = j^!_W`;
 `D_U := D_{qc,W ∖ |U|}(X)` with `j_! = ` the inclusion, `j^* = i^!`, `j_* = i^*` of GL26's
 diagram.  The statement records that `R.iLower` restricts `Rj_*`, `R.iStar` restricts `Lj^*` and
 `R.jShriek` is the inclusion, as isomorphisms after the inclusions into `D(𝒪)`.  The first claim
 of GL26's lemma (no support, `D_qc(U) → D_qc(X) → D_{qc,Z}(X)`) is the case `W = |X|`
 (`D_{qc,|X|}(X) = D_qc(X)` and `|j|⁻¹ |X| = |U|`).
 
-The proof uses Stacks 08F4, 08FA, 08GF, 0AFJ, 04K5, 0CQS, 0A8G, 0AEC, 0AED, 079Q, 08H6.
+The right adjoints exist by Brown representability ([Stacks, Tag 0A8G]), because the categories have
+a compact generator ([Stacks, Tags 0AEC, 0AED]) and `Rj_*` and the inclusion preserve direct sums.
 
 Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space. Let $j\colon U\to X$
 be a quasi-compact open immersion. Let $Z:=|X|\setminus |U|$. There exists a recollement
@@ -899,7 +902,7 @@ theorem exists_recollement_dqcZ_of_isOpenImmersion
 
 end LemmaA4
 
-/-! ### GL26 Lemma A.6 -/
+/-! ### The equivalence with supports along an elementary distinguished square -/
 
 section TExact
 

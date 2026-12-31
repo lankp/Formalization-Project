@@ -25,8 +25,9 @@ public import SchemeTheory.Varieties.InvertibleModuleEndomorphismOverField
 # The dualizing sheaf of a Gorenstein proper curve
 
 Let `k` be a field and `X` a proper scheme over `k` of dimension one with `H⁰(X, 𝒪_X) = k`. If `X`
-is Gorenstein, the dualizing sheaf `ω_X = H^{-1}(ω_X^•)` of [Stacks, Tag 0BS2] is invertible and
-`deg(ω_X) = 2g - 2`, where `g` is the genus.
+is Gorenstein, the dualizing sheaf `ω_X = H^{-1}(ω_X^•)`, where `ω_X^•` is the value at `𝒪_{Spec k}`
+of the right adjoint of the derived direct image along `X ⟶ Spec k` ([Stacks, Tag 0BS2]), is
+invertible and `deg(ω_X) = 2g - 2`, where `g` is the genus.
 
 ## Main results
 
@@ -35,7 +36,8 @@ is Gorenstein, the dualizing sheaf `ω_X = H^{-1}(ω_X^•)` of [Stacks, Tag 0BS
 * `AlgebraicGeometry.isInvertible_homology_neg_one_of_isGorenstein`: on a Gorenstein proper scheme
   of dimension at most one over a field whose closed points have one-dimensional local rings,
   `H^{-1}` of a dualizing complex normalized at the closed points is an invertible module;
-  `isInvertible_homology_neg_one_of_isGorenstein_of_connectedSpace` is the connected form.
+  `AlgebraicGeometry.isInvertible_dualizingSheafOverField_of_connectedSpace` is the form for `ω_X`
+  on a connected scheme.
 * `AlgebraicGeometry.invertibleCurveDegree_eq_two_mul_genus_sub_two`: an invertible module with
   `h⁰ = g` and `h¹ = 1` has degree `2g - 2`.
 
@@ -266,8 +268,8 @@ theorem isInvertible_dualizingSheafOverField_of_connectedSpace (k : Type u) [Fie
     fun x hx ↦ ringKrullDim_stalk_eq_one_of_isClosed k f hdim x hx
 
 /-- Let `X` be a proper scheme over a field `k` of dimension one with `H⁰(X, 𝒪_X) = k`. If `X` is
-Gorenstein, then `deg(ω_X) = 2g - 2`, where `g` is the genus of `X` and `ω_X` is the dualizing
-sheaf of [Stacks, Tag 0BS2]. -/
+Gorenstein, then `deg(ω_X) = 2g - 2`, where `g` is the genus of `X` and `ω_X` is the dualizing sheaf
+`DCAG.Duality.dualizingSheafOverField`. -/
 @[stacks 0C19]
 theorem invertibleCurveDegree_dualizingSheafOverField (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)]

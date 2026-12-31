@@ -21,10 +21,11 @@ public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
 /-!
 # Restriction of modules to the charts is restriction to the slices
 
-Let `X` be an algebraic space and let `U` be an étale chart of `X`.  By Stacks 04M0 the small étale
-site of `U` is equivalent to the slice `X_étale/U`.  Restriction of `𝒪_X`-modules to `U` is
-restriction to the slice, read through this equivalence, and sheaves of modules on the two sites are
-equivalent.
+Let `X` be an algebraic space and let `U` be an étale chart of `X`. The small étale site of `U` is
+equivalent to the slice `X_étale/U`
+(`AlgebraicGeometry.Space.SmallEtale.chartLocalizationEquivalence`). Restriction of `𝒪_X`-modules to
+`U` is restriction to the slice, read through this equivalence, and sheaves of modules on the two
+sites are equivalent.
 
 ## Main definitions
 
@@ -53,7 +54,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
 /-- A module on the slice of the small étale site of `X` at an étale chart `U`, as a module on the
-small étale site of `U`, through the comparison of Stacks 04M0. -/
+small étale site of `U`, through the equivalence of this site with the slice. -/
 noncomputable def chartModuleSliceReindex (U : SmallEtale B S hS X.1) :
     SheafOfModules.{u} ((structureRingSheaf B S hS X).over U) ⥤
       Modules.{u, u} B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2 :=
@@ -66,7 +67,8 @@ noncomputable def chartModuleSliceReindex (U : SmallEtale B S hS X.1) :
     (isContinuous_chartLocalization_chartSpace B S hS X U)
     (𝟙 _)
 
-/-- The comparison functor of Stacks 04M0 followed by the projection of the slice is continuous. -/
+/-- The functor from the small étale site of `U` to the slice `X_étale/U`, followed by the
+projection of that slice, is continuous. -/
 instance isContinuous_chartLocalization_comp_forget (U : SmallEtale B S hS X.1) :
     (SmallEtale.chartLocalization B S hS X.1 U ⋙ Over.forget U).IsContinuous
       (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
@@ -74,8 +76,8 @@ instance isContinuous_chartLocalization_comp_forget (U : SmallEtale B S hS X.1) 
   smallEtalePostcomp_isContinuous B S hS (chartToSpace B S hS X U)
     (isEtale_chartToSpace B S hS X U)
 
-/-- The structure map of the comparison of Stacks 04M0 at a chart.  It is the identity, since the
-two structure sheaves agree. -/
+/-- The map of structure sheaves over the functor from the small étale site of a chart to the slice.
+It is the identity, since the two structure sheaves agree. -/
 noncomputable abbrev chartSliceRingMap (U : SmallEtale B S hS X.1) :
     structureRingSheaf B S hS (chartSpace B S hS X U) ⟶
       ((SmallEtale.chartLocalization B S hS X.1 U).sheafPushforwardContinuous RingCat.{u}
@@ -102,8 +104,8 @@ theorem chartSliceRingMap_comp (U : SmallEtale B S hS X.1) :
       𝟙 _ :=
   (Category.id_comp _).trans (CategoryTheory.Functor.map_id _ _)
 
-/-- Restriction of an `𝒪_X`-module to an étale chart `U`, as in Stacks 03LU, is restriction to the
-slice `X_étale/U`, read through the comparison of Stacks 04M0. -/
+/-- Restriction of an `𝒪_X`-module to an étale chart `U` is restriction to the slice `X_étale/U`,
+read through the equivalence of this slice with the small étale site of `U`. -/
 noncomputable def chartModuleRestrictionSliceIso (U : SmallEtale B S hS X.1) :
     chartModuleRestriction B S hS X U ≅
       SheafOfModules.overFunctor (structureRingSheaf B S hS X) U ⋙
@@ -161,7 +163,8 @@ instance isContinuous_chartLocalization_comp_overMap
 
 /-! ### The reindexing is an equivalence -/
 
-/-- The inverse of the comparison equivalence of Stacks 04M0 is continuous. -/
+/-- The inverse of the equivalence between the small étale site of a chart and the slice is
+continuous. -/
 instance isContinuous_chartLocalizationEquivalence_inverse_chartSpace (U : SmallEtale B S hS X.1) :
     (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).inverse.IsContinuous
       ((SmallEtale.topology B S hS X.1).over U)
@@ -169,7 +172,8 @@ instance isContinuous_chartLocalizationEquivalence_inverse_chartSpace (U : Small
   @Functor.IsDenseSubsite.instIsContinuous _ _ _ _ _ _ _
     (isDenseSubsite_chartLocalizationEquivalence_inverse B S hS X U)
 
-/-- The structure map of the inverse of the comparison of Stacks 04M0, given by the counit. -/
+/-- The map of structure sheaves over the inverse of the equivalence between the small étale site of
+a chart and the slice, given by the counit. -/
 noncomputable def chartSliceRingMapInverse (U : SmallEtale B S hS X.1) :
     (structureRingSheaf B S hS X).over U ⟶
       ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).inverse.sheafPushforwardContinuous
@@ -181,8 +185,8 @@ noncomputable def chartSliceRingMapInverse (U : SmallEtale B S hS X.1) :
     ((structureRingSheaf B S hS X).over U).obj⟩
 
 /-- Modules on the slice of the small étale site of `X` at an étale chart `U` are equivalent to
-modules on the small étale site of `U`, by restriction along the comparison functor of Stacks
-04M0. -/
+modules on the small étale site of `U`, by restriction along the functor from this site to the
+slice. -/
 noncomputable def chartModuleSliceEquiv (U : SmallEtale B S hS X.1) :
     SheafOfModules.{u} ((structureRingSheaf B S hS X).over U) ≌
       Modules.{u, u} B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2 :=

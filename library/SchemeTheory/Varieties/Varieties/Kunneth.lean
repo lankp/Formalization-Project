@@ -21,30 +21,20 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The Künneth formula over a field
+# Complexes of vector spaces are K-flat
 
-Let `k` be a field and let `X` and `Y` be schemes over `k` carrying quasi-coherent modules `F`
-and `G`. The cohomology of the external tensor product `pr₁^*F ⊗ pr₂^*G` on `X ×_k Y` is the
-direct sum of the products `Hᵖ(X, F) ⊗_k Hᑫ(Y, G)` over the pairs with `p + q = n`.
+Every cochain complex of vector spaces over a field is K-flat. So the derived tensor product of two
+such complexes is their tensor product, without a condition on boundedness; this is the algebraic
+input of the Künneth formula over a field ([Stacks, Tag 0BEF]).
 
 ## Main results
 
 * `CochainComplex.Kunneth.kFlat_of_field`: every cochain complex of vector spaces over a field
   is K-flat.
 
-## Implementation notes
-
-Schemes over `k` are represented by explicit structure morphisms to `Spec k`, and the
-cohomology of a module on such a scheme is the `k`-module `AlgebraicGeometry.cohomologyOverField`.
-Because every complex of vector spaces is K-flat, the Künneth isomorphism for the derived tensor
-product needs no boundedness hypothesis; the comparison of the cohomology of `X ×_k Y` with the
-derived tensor product of the cohomologies of the factors is the content of Tag 0FLQ and enters
-as `AlgebraicGeometry.KunnethDerivedData`.
-
 ## References
 
 * [Stacks Project, Tag 0BEF](https://stacks.math.columbia.edu/tag/0BEF)
-* [Stacks Project, Tag 0FLQ](https://stacks.math.columbia.edu/tag/0FLQ)
 -/
 
 @[expose] public noncomputable section

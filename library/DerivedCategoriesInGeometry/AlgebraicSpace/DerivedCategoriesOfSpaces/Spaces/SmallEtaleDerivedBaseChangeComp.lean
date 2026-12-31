@@ -22,10 +22,11 @@ For a commutative square `g' ≫ f = f' ≫ g` of algebraic spaces, `K ∈ D(�
 
 `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'`
 
-of the base change map of Stacks 07A7 with `Rf'_*φ` is the map of Stacks 0DKH. Its invertibility is
-étale local on `Y'`: along an étale `h : Y'' ⟶ Y'` with base change `X'' ⟶ X'`, the pullback of the
-composite is, up to the étale base change isomorphism, the composite for the outer rectangle with
-`φ` restricted to `X''`.
+of the base change map `AlgebraicGeometry.Space.smallEtaleDerivedModuleBaseChangeMap` with `Rf'_*φ`
+is the *base change map attached to `φ`* ([Stacks, Tag 0DKH]). It is compatible with the horizontal
+pasting of squares: for a second square `g'' ≫ f' = f'' ≫ h`, its pullback along `h : Y'' ⟶ Y'`,
+followed by the base change map of the second square at `K'`, is the composite for the outer
+rectangle attached to `L(g'')^*φ`.
 
 ## Main definitions
 
@@ -133,7 +134,8 @@ variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' :
   (g' : X' ⟶ X)
 
 /-- **The base change map attached to `φ : L(g')^*K ⟶ K'`**: the composite
-`Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` of the base change map of Stacks 07A7 with `Rf'_*φ`. -/
+`Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` of the base change map
+`smallEtaleDerivedModuleBaseChangeMap` with `Rf'_*φ`. -/
 def smallEtaleDerivedBaseChangeComp (w : g' ≫ f = f' ≫ g)
     (K : _) (K' : _)
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K') :
@@ -146,7 +148,8 @@ def smallEtaleDerivedBaseChangeComp (w : g' ≫ f = f' ≫ g)
     (derivedPushforward (X := smallEtaleRingedTopos B S hS _)
       (Y := smallEtaleRingedTopos B S hS _) (smallEtaleRingedToposHom B S hS f')).map φ
 
-/-- At `K' = L(g')^*K` and `φ = 𝟙` the composite is the base change map of Stacks 07A7. -/
+/-- At `K' = L(g')^*K` and `φ = 𝟙` the composite is the base change map
+`Lg^*Rf_*K ⟶ Rf'_*L(g')^*K`. -/
 theorem smallEtaleDerivedBaseChangeComp_id (w : g' ≫ f = f' ≫ g)
     (K : _) :
     smallEtaleDerivedBaseChangeComp B S hS f g f' g' w K _ (𝟙 _) =

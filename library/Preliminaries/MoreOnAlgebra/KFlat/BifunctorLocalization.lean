@@ -313,10 +313,10 @@ private theorem isIso_map_of_homotopyEquivalences {C E : Type*} [Category C] [Ca
       (HomologicalComplex.homotopyEquivalences C (ComplexShape.up ℤ)) f hf
   exact (NatIso.isIso_map_iff e f).1 (Φ.map_isIso _)
 
-/-- A homotopy equivalence in the first variable becomes an isomorphism in `K(D)`. The
-descended functor `Φ^R_{K₂}` of Tag 0G6E sends the image of a homotopy equivalence, which is
-already an isomorphism of `K(A)`, to an isomorphism; `bifunctorPhiRFactors` transports that
-back to the total complexes. -/
+/-- A homotopy equivalence in the first variable becomes an isomorphism in `K(D)`. The functor
+`Φ^R_{K₂} : K(A) ⥤ K(D)` induced by `Tot(F(-, K₂))` sends the image of a homotopy equivalence, which
+is already an isomorphism of `K(A)`, to an isomorphism; `bifunctorPhiRFactors` transports that back
+to the total complexes. -/
 theorem isIso_quotient_map_map_app
     {K₁ L₁ : CochainComplex A ℤ} (f : K₁ ⟶ L₁)
     (hf : HomologicalComplex.homotopyEquivalences A (ComplexShape.up ℤ) f)
@@ -357,10 +357,9 @@ theorem totalToHomotopy_inverts :
           (ComplexShape.up ℤ)).obj L₁).map g))
   infer_instance
 
-/-- The descent of `F` to a bifunctor on the homotopy categories,
-`K(A) ⥤ K(B) ⥤ K(D)`. Homotopy invariance in each variable is Tag 0G6E's one-sided
-descents, and `HomotopyCategory.quotient` is a localization at the homotopy equivalences. See also
-[SGA, 4½ Etat_0 1.3.3]. -/
+/-- The descent of `F` to a bifunctor on the homotopy categories, `K(A) ⥤ K(B) ⥤ K(D)`. The total
+complex `Tot(F(K, L))` is homotopy invariant in each variable, and `HomotopyCategory.quotient` is a
+localization at the homotopy equivalences. See also [SGA, 4½ Etat_0 1.3.3]. -/
 noncomputable def homotopyBifunctor :
     HomotopyCategory A (ComplexShape.up ℤ) ⥤ HomotopyCategory B (ComplexShape.up ℤ) ⥤
       HomotopyCategory D (ComplexShape.up ℤ) :=
@@ -635,8 +634,8 @@ variable [(kFlatQLeft F).IsLocalization (kFlatQuasiIsoLeft F)]
 
 attribute [local instance] kFlatObjects_isTriangulated kFlatObjectsLeft_isTriangulated
 
-/-- The one-sided descent `Φ^R_{K₂}` of Tag 0G6E is a lift of `Tot(F(-, K₂))` along the
-homotopy quotient; that is exactly what `bifunctorPhiRFactors` says. -/
+/-- The functor `Φ^R_{K₂} : K(A) ⥤ K(D)` is a lift of `Tot(F(-, K₂))` along the passage to the
+homotopy category, by `bifunctorPhiRFactors`. -/
 noncomputable instance liftingBifunctorPhiR (K₂ : CochainComplex B ℤ) :
     CategoryTheory.Localization.Lifting
       (HomotopyCategory.quotient A (ComplexShape.up ℤ))

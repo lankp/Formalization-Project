@@ -11,40 +11,29 @@ public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.LeftDualBoundedAbove
 
 /-!
-# The first truncation of Stacks 0FPV, on a ringed site
+# An object of `D(O)` with a left dual is locally bounded above
 
-Let `(C, O)` be a ringed site and let `N` be a left dual of `M` in the monoidal category `D(O)`
-of Stacks 0FPT. Then every object `V` of `C` admits a covering family over each member of which
-`M` is **concentrated in degrees `≤ b`** for some `b`.
+Let `(C, O)` be a ringed site and let `N` be a left dual of `M` in the monoidal category `D(O)`.
+Then every object `V` of `C` has a covering family over each member of which `M` is concentrated in
+degrees `≤ b` for some `b`.
 
-This is the source's first truncation: the sections `fᵢ` occurring in `η(1) = ∑ᵢ fᵢ ⊗ gᵢ` sit in
-finitely many degrees, so they all lift through the canonical truncation `τ_{≤ b} M^•` of a K-flat
-representative for `b` large enough, and `M` is then a retract of that truncation — by
-`AlgebraicGeometry.RingedSite.exists_presieve_localRetract`, whose mono hypothesis is supplied by
-flatness of the terms of the representative of `N`.
+Locally the coevaluation is given by `η(1) = ∑ᵢ fᵢ ⊗ gᵢ`. The finitely many sections `fᵢ` lift
+through the canonical truncation `τ_{≤ b} M^•` of a K-flat representative for `b` large enough, and
+`M` is then a retract of that truncation, by
+`AlgebraicGeometry.RingedSite.exists_presieve_localRetract`.
 
-It is the site analogue of `DCAG.Cohomology.LeftDualPerfect.exists_isLE_restrict`. Nothing
-below is a clause of a tag; this is a step of a proof, so no `@[stacks …]` attribute is attached.
+For ringed spaces see `DCAG.Cohomology.LeftDualPerfect.exists_isLE_restrict`.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.exists_presieve_isLE`: the statement above.
+* `AlgebraicGeometry.RingedSite.exists_presieve_isLE`: the statement.
 
 ## Implementation notes
 
-**The representatives.** Both `M` and `N` are resolved by
-`DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution`, Stacks 06YS on a ringed site,
-which delivers a K-flat complex *with flat terms*. The flatness of the terms of the
-representative of `N` is used once, to see that the inclusion of the truncation stays a
-monomorphism after `- ⊗ N^•`
-(`DCAG.Cohomology.LeftDualPerfect.mono_mapBifunctorMap_f_general`); K-flatness of both is what
-the comparison of Stacks 0FPT needs.
-
-**The two comparison factors.** The isomorphism `Q(M^•) ≅ M` handed to the retract step is
-`asIso (Q.map p) ≪≫ Q.objObjPreimageIso M`: the quasi-isomorphism of the resolution onto the
-chosen representative `Q.objPreimage M`, followed by the identification of that representative's
-image with `M`. Neither factor may be dropped — the resolution resolves the *representative*, not
-`M`.
+`M` and `N` are represented by K-flat complexes with flat terms
+(`DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution`). Since the terms of the
+representative `N^•` are flat, the inclusion of the truncation stays a monomorphism after `- ⊗ N^•`
+(`DCAG.Cohomology.LeftDualPerfect.mono_mapBifunctorMap_f_general`).
 
 ## References
 
@@ -83,10 +72,10 @@ variable (X : RingedSite.{u, u, u})
     HomologicalComplex.HasMapBifunctor K L (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
 
-/-- **The first truncation of the proof of Stacks 0FPV, on a ringed site.** If `M` has a left
-dual in `D(O)`, then every object `V` of `C` admits a covering family over each member `W` of
-which `M|_W` is concentrated in degrees `≤ b` for some `b`: it is a retract of the canonical
-truncation `τ_{≤ b} M^•|_W` of a K-flat representative. -/
+/-- **An object with a left dual is locally bounded above.** If `M` has a left dual in `D(O)`, then
+every object `V` of `C` admits a covering family over each member `W` of which `M|_W` is
+concentrated in degrees `≤ b` for some `b`: it is a retract of the canonical truncation
+`τ_{≤ b} M^•|_W` of a K-flat representative. -/
 theorem exists_presieve_isLE (V : X.C)
     (M N : DCAG.SheafOfModules.DerivedMonoidal.DerivedModules X.O)
     (pair : letI := derivedMonoidal X.O; ExactPairing M N) :

@@ -28,7 +28,7 @@ public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeFiniteFree
 
 Let `X` be a scheme and `E` a pseudo-coherent object of `D(𝒪_X)`. Its *derived-fibre Euler
 characteristic* sends a point `x` to `∑ (-1)^i dim_{κ(x)} H^i(E ⊗^L_{𝒪_X} κ(x))`, the alternating
-sum of the derived-fibre Betti numbers of [Stacks, Tag 0BDI]. For a perfect `E` this function is
+sum of the derived-fibre Betti numbers ([Stacks, Tag 0BDI]). For a perfect `E` this function is
 locally constant ([Stacks, Tag 0BDJ]): locally `E` is a bounded complex of finite free modules, and
 the function is `∑ (-1)^i rank(E^i)`.
 
@@ -191,8 +191,8 @@ def fibreFiniteFreeIso {X : RingedSpace.{u, u}} {R : CommRingCat.{u}}
 /-! ### Derived pullback of a bounded complex of finite free modules -/
 
 /-- A bounded complex of finite free `𝒪_X`-modules is K-flat. It is bounded above, and each term,
-being isomorphic to `𝒪_X^{⊕ n}`, is a direct summand of a finite free module hence flat; Tag 06YQ on
-a ringed space concludes. -/
+being isomorphic to `𝒪_X^{⊕ n}`, is a direct summand of a finite free module hence flat; a bounded
+above complex of flat modules is K-flat ([Stacks, Tag 06YQ]). -/
 theorem kFlat_of_bounded_finiteFree {X : RingedSpace.{u, u}}
     (P : CochainComplex (StrictlyPerfect.OXMod.{u, u} X) ℤ)
     (hbounded : {i : ℤ | ¬ IsZero (P.X i)}.Finite)
@@ -206,8 +206,8 @@ theorem kFlat_of_bounded_finiteFree {X : RingedSpace.{u, u}}
           ⟨m, ⟨⟨e.hom, e.inv, by simp⟩⟩⟩ }
 
 /-- On a K-flat complex the derived pullback is the degreewise pullback. The canonical comparison
-`Lf^* K ⟶ f^* K` of Tag 06YJ is invertible there, and the two localisation comparisons identify the
-classes of the complexes with the images of their homotopy classes. -/
+`Lf^* K ⟶ f^* K` ([Stacks, Tag 06YJ]) is invertible there, and the two localisation comparisons
+identify the classes of the complexes with the images of their homotopy classes. -/
 def derivedPullbackQIsoOfKFlat {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     (P : CochainComplex (SheafOfModules.{u} (structureSheafRing Y)) ℤ)
     (hP : DCAG.Cohomology.KFlatDerivedPullback.KFlatComplex Y P) :
@@ -328,13 +328,13 @@ theorem exists_chiDerivedFibre_eq_of_mem (X : Scheme.{u})
   exact hbase.symm.trans
     ((congrFun (chiDerivedFibre_congr V.toScheme _ hpcV e) ⟨z, hz⟩).trans (hc ⟨z, hz⟩))
 
-/-- [Stacks, Tag 0BDJ]. The derived-fibre Euler characteristic of a perfect object of `D(𝒪_X)` on a
-scheme is locally constant.
+/-- **The Euler characteristic is locally constant** ([Stacks, Tag 0BDJ]). The derived-fibre Euler
+characteristic of a perfect object of `D(𝒪_X)` on a scheme is locally constant.
 
-Near any point, Tag 0BCJ represents `E` by a bounded complex of finite free modules on an open
-`V`; base change along the open immersion `V ⟶ X` (Tag 0BDI) identifies the Euler characteristic
-on `V` with the restriction of the one on `X`, and on `V` it is the constant
-`∑ (-1)^i rank(P^i)`. -/
+Near any point `E` is represented by a bounded complex of finite free modules on an open `V`
+([Stacks, Tag 0BCJ]); base change along the open immersion `V ⟶ X` ([Stacks, Tag 0BDI]) identifies
+the Euler characteristic on `V` with the restriction of the one on `X`, and on `V` it is the
+constant `∑ (-1)^i rank(P^i)`. -/
 @[stacks 0BDJ,
   ega "III 7.9.3" "more general",
   sga "6 III 5.4.1" "a) rank, scheme case",

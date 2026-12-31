@@ -15,28 +15,22 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # Invertible objects in the derived category of a ringed site
 
-Let `(C, O)` be a ringed site and let `M` be an object of `D(O)`. Stacks 0FPY says that the
-following are equivalent:
+Let `(C, O)` be a ringed site and let `M` be an object of `D(O)`. The following are equivalent:
 
 1. `M` is invertible in `D(O)`;
 2. there is a locally finite direct product decomposition `O = ∏ O_n` and for each `n` an
    invertible `O_n`-module `ℋ^n` with `M = ⨁ ℋ^n[-n]` in `D(O)`;
 
-that if they hold `M` is perfect; and that if `(C, O)` is locally ringed they are also equivalent
-to
+If they hold, `M` is perfect. If `(C, O)` is locally ringed, they are also equivalent to
 
 3. for every object `U` of `C` there is a covering `{U_i → U}` and integers `n_i` such that
    `M|_{U_i}` is represented by an invertible `O_{U_i}`-module placed in degree `n_i`.
 
-This file proves the tag, as
-`AlgebraicGeometry.RingedSite.InvertibleDerived.isInvertibleObject_tfae`.
-
 ## Main results
 
 * `AlgebraicGeometry.RingedSite.InvertibleDerived.isPerfect_of_isInvertibleObject`: an invertible
-  object of `D(O)` is perfect, for any model of `D(O)`. This is the step of the source's proof of
-  `(1) ⟹ (2)` which appeals to Stacks 0FPV.
-* `AlgebraicGeometry.RingedSite.InvertibleDerived.isInvertibleObject_tfae`: **Stacks 0FPY.**
+  object of `D(O)` is perfect, for any model of `D(O)`.
+* `AlgebraicGeometry.RingedSite.InvertibleDerived.isInvertibleObject_tfae`: the statement above.
 
 ## Implementation notes
 
@@ -91,8 +85,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- **Two K-flat complexes whose total tensor products, in both orders, are quasi-isomorphic to
 `O[0]` have perfect images**, in the standard model of `D(O)`: the images are mutually inverse
-objects of `D(O)`, by the two comparisons of Stacks 0FPT, so
-`isPerfect_of_isInvertibleObject_standard` applies. -/
+objects of `D(O)`, since the derived tensor product of K-flat complexes is their total tensor
+product, so `isPerfect_of_isInvertibleObject_standard` applies. -/
 theorem exists_isPerfectComplex_of_tensorIsoUnit_standard (Mc Nc : Complexes X.O)
     (hMc : KFlat X.O Mc) (hNc : KFlat X.O Nc)
     (γ : DerivedCategory.Q.obj (Mc ⊗ Nc) ≅ DerivedCategory.Q.obj
@@ -117,9 +111,7 @@ section AnyModel
 
 variable [hd : HasDerivedCategory.{d} (Mod X.O)]
 
-/-- **An invertible object of `D(O)` is perfect.** This is the step of the source's proof of
-`(1) ⟹ (2)` of Stacks 0FPY which concludes, from Stacks 0FPV, that an object with an inverse is
-perfect. It holds for any model of `D(O)`: see the implementation notes. -/
+/-- **An invertible object of `D(O)` is perfect**, for any model of `D(O)`. -/
 theorem isPerfect_of_isInvertibleObject (M : DerivedCategory (Mod X.O))
     (hM : IsInvertibleObject X M) :
     X.IsPerfect M := by
@@ -142,17 +134,16 @@ theorem isPerfect_of_isInvertibleObject (M : DerivedCategory (Mod X.O))
     (qObjIsoOfModel hd (HasDerivedCategory.standard (Mod X.O)) γ')
   exact ⟨E, hE, ⟨qObjIsoOfModel (HasDerivedCategory.standard (Mod X.O)) hd eE ≪≫ αM⟩⟩
 
-/-- **Stacks 0FPY.** Let `(C, O)` be a ringed site and let `M` be an object of `D(O)`. The
-following are equivalent:
+/-- **Invertible objects of the derived category of a ringed site** ([Stacks, Tag 0FPY]). Let `(C,
+O)` be a ringed site and let `M` be an object of `D(O)`. The following are equivalent:
 
-1. `M` is invertible in `D(O)` (`IsInvertibleObject`: Stacks 0FFN for the derived tensor product
-   of Stacks 0FPT);
+1. `M` is invertible in `D(O)` for the derived tensor product (`IsInvertibleObject`);
 2. there is a locally finite direct product decomposition `O = ∏_{n ∈ ℤ} O_n` and for each `n` an
-   invertible `O_n`-module `ℋ^n` (Stacks 0409) with `M = ⨁ ℋ^n[-n]` in `D(O)`
+   invertible `O_n`-module `ℋ^n` with `M = ⨁ ℋ^n[-n]` in `D(O)`
    (`HasInvertibleModuleDecomposition`).
 
-If they hold, `M` is a perfect object of `D(O)` (`AlgebraicGeometry.RingedSite.IsPerfect`,
-Stacks 08G5). If `(C, O)` is a locally ringed site (Stacks 04EU) they are also equivalent to
+If they hold, `M` is a perfect object of `D(O)` (`AlgebraicGeometry.RingedSite.IsPerfect`). If `(C,
+O)` is a locally ringed site (`IsLocallyRinged`) they are also equivalent to
 
 3. for every object `U` of `C` there are a covering `{U_i → U}` and integers `n_i` such that
    `M|_{U_i}` is isomorphic in `D(O_{U_i})` to an invertible `O_{U_i}`-module placed in degree

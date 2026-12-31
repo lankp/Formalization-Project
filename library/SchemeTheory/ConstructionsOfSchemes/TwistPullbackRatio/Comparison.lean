@@ -104,7 +104,8 @@ attribute [local implicit_reducible] AlgebraicGeometry.projectiveSpaceAtUniverse
 def coordGlobalSection (n : ℕ) (i : Fin (n + 1)) : Γ(twistingSheafAtUniverse.{u} n, ⊤) :=
   degreeSection (coordGrading.{u} n) 1 ⟨MvPolynomial.X i, X_mem_coordGrading_one i⟩
 
-/-- The open `W₁` of [Stacks, Tag 01MU] is all of `ℙⁿ_ℤ`. -/
+/-- The largest open on which all twists are invertible and multiply isomorphically is all of
+`ℙⁿ_ℤ`. -/
 theorem whereInvertible_coordGrading_eq_top (n : ℕ) :
     DCAG.AlgebraicGeometry.ProjInvertibleLocus.whereInvertible (coordGrading.{u} n) 1 = ⊤ :=
   (DCAG.AlgebraicGeometry.GoodOpenClose.whereInvertible_eq_ratioLocus (coordGrading.{u} n)

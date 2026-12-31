@@ -39,7 +39,7 @@ open AlgebraicGeometry.Scheme.Hom
 
 variable {Z X S : Scheme.{u}}
 
-/-- A section of a morphism of schemes is an immersion [Stacks, Tag 01KT]. -/
+/-- A section of a morphism of schemes is an immersion ([Stacks, Tag 01KT]). -/
 @[ega "IV 16.2.3" "partial"]
 theorem isImmersion_of_section (p : X ⟶ S) (s : S ⟶ X) (hs : s ≫ p = 𝟙 S) : IsImmersion s := by
   have : IsImmersion (s ≫ p) := by

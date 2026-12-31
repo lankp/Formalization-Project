@@ -13,18 +13,20 @@ public import TriangulatedCategories.Mates.AdjointTriple
 /-!
 # Adjoint pairs of pseudofunctors as pseudofunctors into the bicategory of adjunctions
 
-An adjoint pair of pseudofunctors `(^*, _*)` on a category `S` in the sense of
-[GL26, Remark 7.23 (1)] ([Lipman, (3.6.7) (d)]), the structure
-`DCAG.CategoricalPreliminaries.PullPushData S`, is the same thing as a pseudofunctor from
+An adjoint pair of pseudofunctors `(^*, _*)` on a category `S` is the structure
+`DCAG.CategoricalPreliminaries.PullPushData S` ([GL26, Remark 7.23 (1)], [Lipman, (3.6.7) (d)]): a
+category for every object of `S`, for every morphism `f` an adjunction `f^* ⊣ f_*`, and conjugate
+isomorphisms that make `^*` a contravariant and `_*` a covariant pseudofunctor.  It is the same
+thing as a pseudofunctor from
 the locally discrete bicategory of `Sᵒᵖ` to Mathlib's bicategory `Adj Cat` of categories and
 adjunctions: the pseudofunctor sends a morphism `f` to the adjunction `f^* ⊣ f_*`, and its
 structure 2-isomorphisms are the pairs of conjugate isomorphisms `(f ≫ g)^* ≅ f^* g^*` and
 `g_* f_* ≅ (f ≫ g)_*`, respectively `id^* ≅ id` and `id ≅ id_*`.  Mathlib's
 `AlgebraicGeometry.Scheme.Modules.pseudofunctor` has this form.
 
-Likewise the adjoint pair `(_*, ^×)` of an adjoint triple of pseudofunctors
-([GL26, Remark 7.23 (2)]) is a pseudofunctor from the locally discrete bicategory of `S` to
-`Adj Cat`.
+An adjoint triple `(^*, _*, ^×)` (`DCAG.CategoricalPreliminaries.AdjointTriple`,
+[GL26, Remark 7.23 (2)]) has a right adjoint `f^×` of every `f_*` besides; its adjoint pair
+`(_*, ^×)` is a pseudofunctor from the locally discrete bicategory of `S` to `Adj Cat`.
 
 ## Main definitions
 
@@ -202,9 +204,9 @@ variable (S) in
 /-- **Remark 7.23 (1)** (`rem:abstract_nonsense_for_base_change1`), in Mathlib's form: the
 adjoint pairs of pseudofunctors `(^*, _*)` on a category `S` are the pseudofunctors from the
 locally discrete bicategory of `Sᵒᵖ` to the bicategory `Adj Cat` of categories and adjunctions.
-The bijection sends `(^*, _*)` to the pseudofunctor `f ↦ (f^* ⊣ f_*)`; condition
-[Lipman, (3.6.7) (d) (iii)], the conjugacy of the structure isomorphisms of `^*` and `_*`
-(`PullPushData.tfae_conj`), is the condition that these form 2-morphisms of `Adj Cat`.
+The bijection sends `(^*, _*)` to the pseudofunctor `f ↦ (f^* ⊣ f_*)`; the conjugacy of the
+structure isomorphisms of `^*` and `_*` (`PullPushData.tfae_conj`, [Lipman, (3.6.7) (d) (iii)]) is
+the condition that these form 2-morphisms of `Adj Cat`.
 
 Source statement: "A pair $(^{\ast},\, _{\ast})$ with $^{\ast}$ and $_{\ast}$ respectively a
 contravariant and covariant pseudofunctor on $\mathbf{S}$ is said to be adjoint if
@@ -229,8 +231,7 @@ namespace AdjointTriple
 adjoint triple of pseudofunctors ([GL26, Remark 7.23 (2)]): a morphism `f` goes to the adjunction
 `f_* ⊣ f^×`, and the structure 2-isomorphisms are the conjugate pairs `(pushId, crossId⁻¹)` and
 `(pushComp, crossComp⁻¹)`.  Its left adjoints are the functors `f_*`, the right adjoints of
-`T.toPullPushData.toPseudofunctor` (`pushCrossPseudofunctor_map_l`,
-`PullPushData.toPseudofunctor_map_r`), and its structure isomorphisms on them are the inverses
+`T.toPullPushData.toPseudofunctor`, and its structure isomorphisms on them are the inverses
 of the ones there; an adjoint triple is thus a pair of pseudofunctors into `Adj Cat`, one on
 `Sᵒᵖ` and one on `S`, that share the pseudofunctor `_*` in this sense. -/
 @[simps! obj_obj map_l map_r map_adj mapId_hom_τl mapId_hom_τr mapId_inv_τl mapId_inv_τr

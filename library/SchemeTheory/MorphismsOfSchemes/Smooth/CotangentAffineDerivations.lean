@@ -74,10 +74,8 @@ affine scheme and `a : T ⟶ X` a morphism mapping into `W`, and let `M` be a sh
 `T`. Every `Γ(S, V)`-derivation of `Γ(X, W)` with values in `Γ(M, ⊤)` is induced by exactly one
 `Γ(T, ⊤)`-linear map `Γ(a^*Ω_{X/S}, ⊤) ⟶ Γ(M, ⊤)`.
 
-Together with `DCAG.Smooth.compDer_pullbackCotangentDerivation_apply` this says that
-`θ ↦ θ.compDer (pullbackCotangentDerivation f a W hWV hUW)` is a bijection from those linear
-maps onto the derivations, which is the chart-independent description of the group acting on the
-lifts along a first-order thickening that [Stacks Project, Tag 02H6] needs. -/
+The linear maps do not depend on the chart `W`. They form the group that acts on the lifts along a
+first-order thickening ([Stacks Project, Tag 02H6]). -/
 theorem existsUnique_linearMap_comp_pullbackD [IsAffine T] (M : T.Modules) (hV : IsAffineOpen V)
     (hW : IsAffineOpen W) (hWV : W ≤ f ⁻¹ᵁ V) (hUW : (⊤ : T.Opens) ≤ a ⁻¹ᵁ W) :
     letI := algebraAppLE f hWV

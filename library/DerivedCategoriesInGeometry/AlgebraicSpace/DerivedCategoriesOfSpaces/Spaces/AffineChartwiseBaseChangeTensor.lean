@@ -11,22 +11,30 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedPullbackTensorTransfer
 
 /-!
-# Condition (2) of Stacks 0DKG for derived tensor products
+# The chartwise base change condition for derived tensor products
 
-For a commutative square `g' ≫ f = f' ≫ g` of algebraic spaces, quasi-coherent `E`, `K` on `X`,
-`K'` on `X'` and `φ : L(g')^*K ⟶ K'`: if condition (2) of Stacks 0DKG holds for `(K, K', φ)`, it
-holds for `(E ⊗ᴸ K, L(g')^*E ⊗ᴸ K')` and Stacks 07A4 followed by `L(g')^*E ⊗ᴸ φ`. This is the
-chartwise form of the tensor step of Stacks 0DKI (1).
+Let `g' ≫ f = f' ≫ g` be a commutative square of algebraic spaces, `K` an object on `X`, `K'` one on
+`X'` and `φ : L(g')^*K ⟶ K'`. The *chartwise condition* on `(K, K', φ)` is
+`AlgebraicGeometry.Space.AffineChartwiseBaseChange`: on affine étale charts of the square, the base
+change map of derived sections followed by `φ` is an isomorphism (condition (2) of [Stacks, Tag
+0DKG]). For quasi-coherent `E`, `K`, `K'` it passes to `(E ⊗ᴸ K, L(g')^*E ⊗ᴸ K')` and the map
+`L(g')^*(E ⊗ᴸ K) ≅ L(g')^*E ⊗ᴸ L(g')^*K ⟶ L(g')^*E ⊗ᴸ K'` given by `φ` ([Stacks, Tag 0DKI], part
+(1)).
 
 ## Main results
 
-* `AlgebraicGeometry.Space.affineChartwiseBaseChange_tensor`: condition (2) of Stacks 0DKG for
-  `(K, K', φ)` implies it for `(E ⊗ᴸ K, L(g')^*E ⊗ᴸ K')` and Stacks 07A4 followed by
-  `L(g')^*E ⊗ᴸ φ`, for quasi-coherent `E`, `K`, `K'`.
-* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_pullback_tensor_iff`: the same
-  transfer on one affine chart, for the base change maps.
-* `DCAG.Generic.chartTensor_eq_of_compatible`: the underlying identity, for abstract functors
-  and bifunctors with compatible comparisons around a square.
+* `AlgebraicGeometry.Space.affineChartwiseBaseChange_tensor`: the chartwise condition passes to
+  derived tensor products, as above.
+* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_pullback_tensor_iff`: on one affine
+  chart, the map for the pullback of the tensor product is invertible exactly when the map for the
+  tensor product of the pullbacks is.
+* `DCAG.Generic.chartTensor_eq_of_compatible`: the underlying identity, for abstract functors and
+  bifunctors with compatible comparisons around a square.
+
+## References
+
+* [Stacks Project, Tag 0DKG](https://stacks.math.columbia.edu/tag/0DKG)
+* [Stacks Project, Tag 0DKI](https://stacks.math.columbia.edu/tag/0DKI)
 -/
 
 @[expose] public noncomputable section
@@ -152,11 +160,12 @@ theorem qcohDerived_smallEtaleDerivedTensor_obj (Z : AlgebraicSpaces B S hS)
     QcohDerived B S hS Z (((smallEtaleDerivedTensor B S hS Z).obj E).obj K) :=
   qcohDerived_smallEtaleDerivedTensor Z E K hE hK
 
-/-- **The chartwise tensor step, on one chart.** For a commutative square
-`g₀' ≫ a = a' ≫ g'`, the composite of Stacks 0DKH for a square `g₀' ≫ f₀ = f₀' ≫ g₀` attached to
-the pullback along `a`, `a'` of Stacks 07A4 for `g'` followed by `L(g')^*E ⊗ᴸ φ` is invertible
-exactly when the one attached to Stacks 07A4 for `g₀'` followed by `L(g₀')^*a^*E ⊗ᴸ` the pullback
-of `φ` is. -/
+/-- **The chartwise tensor step, on one chart.** Let `g₀' ≫ a = a' ≫ g'` be a commutative square
+with `a`, `a'` charts from affine schemes, and let `g₀' ≫ f₀ = f₀' ≫ g₀` be a square of these. The
+base change map `Lg₀^*R(f₀)_*(-) ⟶ R(f₀')_*(-)` (`smallEtaleDerivedBaseChangeComp`) for the
+pullbacks along `a`, `a'` of `L(g')^*(E ⊗ᴸ K) ≅ L(g')^*E ⊗ᴸ L(g')^*K ⟶ L(g')^*E ⊗ᴸ K'` is invertible
+exactly when the one for `L(g₀')^*(a^*E ⊗ᴸ a^*K) ≅ L(g₀')^*a^*E ⊗ᴸ L(g₀')^*a^*K ⟶ L(g₀')^*a^*E ⊗ᴸ
+(a')^*K'` is. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_pullback_tensor_iff {U V V' U' : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
     [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
@@ -288,10 +297,11 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_chart_tensor {U V V' U' : BigFppfO
       (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a K hK) _
       (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a' K' hK') _ H)
 
-/-- **Condition (2) of Stacks 0DKG passes to derived tensor products.** For quasi-coherent `E`,
-`K` on `X`, `K'` on `X'` and `φ : L(g')^*K ⟶ K'`: if condition (2) of Stacks 0DKG holds for
-`(K, K', φ)`, it holds for `(E ⊗ᴸ K, L(g')^*E ⊗ᴸ K')` and Stacks 07A4 followed by
-`L(g')^*E ⊗ᴸ φ`. -/
+/-- **The chartwise base change condition passes to derived tensor products** ([Stacks, Tag 0DKI],
+part (1)). For quasi-coherent `E`, `K` on `X`, `K'` on `X'` and `φ : L(g')^*K ⟶ K'`: if
+`AffineChartwiseBaseChange` holds for `(K, K', φ)`, it holds for `(E ⊗ᴸ K, L(g')^*E ⊗ᴸ K')` and the
+composite `L(g')^*(E ⊗ᴸ K) ≅ L(g')^*E ⊗ᴸ L(g')^*K ⟶ L(g')^*E ⊗ᴸ K'` of the isomorphism of `L(g')^*`
+with tensor products and `L(g')^*E ⊗ᴸ φ`. -/
 theorem affineChartwiseBaseChange_tensor (w : g' ≫ f = f' ≫ g)
     (E K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : QcohDerived B S hS X E) (hK : QcohDerived B S hS X K)

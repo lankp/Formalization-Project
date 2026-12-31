@@ -96,17 +96,6 @@ explicit instances of `Functor.map_comp`, which need only default transparency. 
 rewriting with `Scheme.Opens.ι_appIso` the resulting identity morphism carries the ambient
 spelling of its object, so `Category.comp_id` cannot be rewritten and has to be applied as a term.
 
-## What is not done here
-
-Stacks 01UT is not closed by this. Transporting the comparison of
-`DCAG.AlgebraicGeometry.AffineDifferentials.kaehlerToSections` along this isomorphism reduces
-01UT for the pair `(V, U)` to the same assertion for the restricted morphism on global sections,
-which is the case of two affine schemes; that case still requires a relative derivation to be
-constructed out of ring data, which is the global-sections form of Stacks 01UO, and that is
-absent from this library. That reduction is not carried out here either. The sections form of the
-isomorphism is not extracted, and the isomorphism is not shown to be natural in `U` and `V` or
-compatible with composition of morphisms. No tag attribute is attached to any declaration here.
-
 ## References
 
 * [Stacks Project, Tag 01US](https://stacks.math.columbia.edu/tag/01US)

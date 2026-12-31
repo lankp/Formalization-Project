@@ -203,7 +203,7 @@ private theorem exists_specializes_mem_associatedPoints_of_isPureAlong {P : PreP
   DCAG.RelativeAssassin.exists_specializes_mem_associatedPoints_fibre P.f P.F P.s hflat hx
     (exists_specializes_fiberι_of_isPureAlong P hP hx hs)
 
-/-- Let `ℱ` be flat over `S` at the points of the fibre over `s` and `(S', s')` an elementary étale
+/-- Let `ℱ` be flat over `S` at the points of the fibre over `s` and `(S', s')` an étale
 neighbourhood of `(S, s)`.  Let `X' ⟶ X` be étale and `X' ⟶ S'` a compatible morphism of finite
 type, such that the inverse image of `ℱ` on `X'` is pure along the fibre over `s'` and the image of
 `X'` in `X ×_S S'` contains the associated points of the base change of `ℱ` in the fibre over `s'`.

@@ -17,7 +17,7 @@ import TriangulatedCategories.WeakApproximability.Characterizations
 import TriangulatedCategories.WeakApproximability.CompactThick
 
 /-!
-# GL26 Lemma 10.9, categorical core: testing full faithfulness on compacts and on a generator
+# Testing full faithfulness on compact objects and on a generator
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §10
 (`sec:fully_faithful_and_equivalences`).  The proof of **Lemma 10.9** (`lem:equivalences_induced`)
@@ -214,7 +214,8 @@ theorem isIso_of_bijective_postcomp {G : C} (hGc : IsCompactAb.{w} G)
       hY a (compactObjectProperty_iff.2 hA)) f fun A hA ↦ hf A (compactObjectProperty_iff.1 hA)
 
 omit [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] in
-/-- GL26's generation by `G`, in the form of the hypothesis of AxiomMath's dévissage. -/
+/-- If the shifts of `G` detect zero objects, then an object that receives no nonzero morphism from
+any shift of `G` is zero: the hypothesis of AxiomMath's dévissage. -/
 theorem isZero_of_isZeroDetecting_of_rightOrthogonal {G : C} (hG : IsZeroDetecting G) (Y : C)
     (hY : ((ObjectProperty.ofObj fun _ : PUnit.{w + 1} ↦ G).shiftClosure ℤ).rightOrthogonal Y) :
     IsZero Y := by
@@ -270,7 +271,8 @@ theorem isIso_unit_app_shift {X : C} (hX : IsIso (adj.unit.app X)) (n : ℤ) :
 
 /-- **The unit is tested on a compact generator** (GL26, proof of Lemma 10.9, last claim): if
 `R` preserves `Type w`-indexed coproducts and the unit is invertible at a compact generator `G`,
-it is invertible (AxiomMath's dévissage, Stacks 09SN). -/
+it is invertible: the objects at which it is form a localizing subcategory, by AxiomMath's dévissage
+all of `C` ([Stacks, Tag 09SN]). -/
 theorem isIso_unit_of_generator [LocallySmall.{w} C] [HasCoproducts.{w} C]
     [∀ J : Type w, PreservesColimitsOfShape (Discrete J) R] {G : C}
     (hGc : IsCompactAb.{w} G) (hG : IsZeroDetecting G)
@@ -377,7 +379,7 @@ theorem isEquivalence_iff_isEquivalenceOn_compactObjectProperty
         (compactObjectProperty_iff.2 hG₂c))
     exact adj.toEquivalence.isEquivalence_functor
 
-/-! ### Lemma 10.9, categorical form -/
+/-! ### Full faithfulness and equivalence on subcategories -/
 
 omit [LocallySmall.{w} D] [HasCoproducts.{w} D] in
 include adj in

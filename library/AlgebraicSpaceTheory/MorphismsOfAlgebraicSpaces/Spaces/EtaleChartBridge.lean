@@ -75,7 +75,7 @@ theorem etale_of_comp_etale_chart {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   rw [← ha.rep.lift'_snd (g := c) (𝟙 U) l hi, Functor.map_comp]
   infer_instance
 
-/-! ### The implication of Stacks 03MJ -/
+/-! ### A property of a representable morphism passes to the étale charts -/
 
 /-- Let `P` be a property of morphisms of schemes such that `i ≫ p` has `P` if `i` is étale and `p`
 has `P`. If every represented base change of a morphism of presheaves has `P`, then the morphism has

@@ -47,20 +47,18 @@ public import Preliminaries.Categories.Localization.LeftDerivedByResolutions
 public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
 
 /-!
-# Derived adjunction when the right adjoint is exact
+# The derived functor of an exact functor
 
-Let `L ⊣ R` be an adjunction of additive functors between abelian categories with derived
-categories, with `R` exact. A left derived functor of the degreewise `L` on the unbounded homotopy
-category which is absolute, that is, remains a left derived functor after post-composition with
-the functor `R.mapDerivedCategory` induced by `R`, is left adjoint to `R.mapDerivedCategory`. A
-left derived functor computed by a resolving class of objects is absolute, so the adjunction holds
-whenever the left derived functor of `L` is computed by resolutions.
+Let `R` be an exact functor between abelian categories with derived categories. The functor
+`R.mapDerivedCategory` that it induces on unbounded derived categories is the right derived functor
+of its degreewise action on the homotopy category.
 
 ## Main results
 
-* `CategoryTheory.Functor.isRightDerivedFunctor_mapDerivedCategory_of_exact` and
-  `CategoryTheory.Functor.isRightDerivedFunctor_mapDerivedCategory_comp_of_exact`: the derived
-  functor of an exact functor is an absolute right derived functor.
+* `CategoryTheory.Functor.isRightDerivedFunctor_mapDerivedCategory_of_exact`: the right derived
+  functor of an exact functor
+* `CategoryTheory.Functor.isInvertedBy_mapHomotopyCategory_comp_Qh_of_exact`: the degreewise action
+  of an exact functor preserves quasi-isomorphisms
 -/
 
 @[expose] public noncomputable section

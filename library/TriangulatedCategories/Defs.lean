@@ -24,26 +24,25 @@ public import Preliminaries.Tags.Attribute
 /-!
 # The definitions of the categorical preliminaries that the statements of [GL26] use
 
-The vocabulary of the results of [GL26] stated in `preprints/GL26.lean` from this subject:
-mates of adjunctions, the conditions of Lemma 7.4, equivalences and representable full
+The vocabulary of the results of [GL26] stated in `preprints/GL26.lean` from this subject: mates of
+adjunctions, the conditions that two 2-cells are mates, equivalences and representable full
 faithfulness in a bicategory, essentially dense functors, trinatural and transnatural
-transformations, transadjunctions, and the adjoint pseudofunctors and base-change morphisms of
-§7.2.  It holds definitions only; their API is in the files of
-their subjects, which import this one.
+transformations, transadjunctions, and the adjoint pseudofunctors and base-change morphisms of §7.2.
+It holds definitions only; their API is in the files of their subjects, which import this one.
 
 ## Main definitions
 
 * `DCAG.CategoricalPreliminaries.mate`: the right mate of a 2-cell with respect to two
   adjunctions of functors (Lemma 7.2 (2)).
-* `DCAG.CategoricalPreliminaries.CounitSquare`,
-  `DCAG.CategoricalPreliminaries.UnitSquare`,
-  `DCAG.CategoricalPreliminaries.HomLadder`: conditions (2), (3) and (4) of Lemma 7.4, for
-  functors; `DCAG.CategoricalPreliminaries.Bicategorical.CounitSquare`,
-  `DCAG.CategoricalPreliminaries.Bicategorical.UnitSquare`: conditions (2) and (3), in a
-  bicategory.
+* `DCAG.CategoricalPreliminaries.CounitSquare`, `DCAG.CategoricalPreliminaries.UnitSquare`,
+  `DCAG.CategoricalPreliminaries.HomLadder`: the conditions on two natural transformations that
+  characterize mates, by the counits, the units and the bijections of the adjunctions (Lemma 7.4
+  (2), (3), (4)), for functors; `DCAG.CategoricalPreliminaries.Bicategorical.CounitSquare`,
+  `DCAG.CategoricalPreliminaries.Bicategorical.UnitSquare`: the first two, in a bicategory.
 * `DCAG.CategoricalPreliminaries.Bicategorical.IsEquivalence`,
-  `DCAG.CategoricalPreliminaries.Bicategorical.RepresentablyFullyFaithful`: the conditions
-  of Lemma-Definition 7.10.
+  `DCAG.CategoricalPreliminaries.Bicategorical.RepresentablyFullyFaithful`: a 1-cell is an
+  equivalence; composition with it is fully faithful on all categories of 1-cells (Lemma-Definition
+  7.10).
 * `DCAG.CategoricalPreliminaries.Bicategorical.unitsComparison`: the comparison
   `β = (Gε) ∘ (η'G)` of two adjunctions (Lemma C.1 (2)).
 * `DCAG.CategoricalPreliminaries.FullyFaithfulOn`,
@@ -61,17 +60,18 @@ their subjects, which import this one.
   `DCAG.CategoricalPreliminaries.Trans.CounitTransnatural`,
   `DCAG.CategoricalPreliminaries.Trans.IsTransAdjunction`: categories with translation
   (Definition B.1) and transadjunctions (Lemma B.4).
-* `DCAG.CategoricalPreliminaries.Trans.AreMates`,
-  `DCAG.CategoricalPreliminaries.Trans.HomSquare`: conditions (1) and (4) of Lemma B.4.
+* `DCAG.CategoricalPreliminaries.Trans.AreMates`, `DCAG.CategoricalPreliminaries.Trans.HomSquare`:
+  two natural transformations of functors with translation are mates; the bijections of the
+  adjunction commute with the translations (Lemma B.4 (1), (4)).
 * `DCAG.CategoricalPreliminaries.Trans.TransCat` with
   `DCAG.CategoricalPreliminaries.Trans.instBicategory`: the 2-category of categories with an
   endofunctor, their 1-morphisms `(F, ξ)` (`DCAG.CategoricalPreliminaries.Trans.Hom`) and
   transnatural transformations (`DCAG.CategoricalPreliminaries.Trans.Hom₂`) (Lemma B.2);
   `DCAG.CategoricalPreliminaries.Trans.CatWithTranslation`: its full sub-bicategory on the
   categories whose translation is an autoequivalence (Definition B.1(1)), with
-  `DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.Transadjunction` (Definition B.3)
-  and `DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.IsAdjunctionInTrans`,
-  condition (5) of Lemma B.4.
+  `DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.Transadjunction` (Definition B.3) and
+  `DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.IsAdjunctionInTrans`, the adjunction is
+  one in the bicategory `Trans` (Lemma B.4 (5)).
 * `DCAG.CategoricalPreliminaries.Trans.TwoCellData`,
   `DCAG.CategoricalPreliminaries.Trans.TwoCellData.IsOverCat`,
   `DCAG.CategoricalPreliminaries.Trans.TwoCellData.IsBicategory`: the 2-cell data of a
@@ -102,8 +102,9 @@ their subjects, which import this one.
 
 ## Implementation notes
 
-The bicategory `Adj Cat` and the locally discrete bicategory are imported for the statement of
-Remark 7.23 (1) in `preprints/GL26.lean`.
+The bicategory `Adj Cat` and the locally discrete bicategory are imported for the statement in
+`preprints/GL26.lean` that an adjoint pair of pseudofunctors is a pseudofunctor to `Adj Cat` (Remark
+7.23 (1)).
 
 ## References
 
@@ -280,10 +281,9 @@ variable {C : Type u₁} {D : Type u₂} {E : Type u₃}
   [∀ (n : ℤ), (shiftFunctor E n).Additive]
   [Pretriangulated D] [Pretriangulated E]
 
-/-- **Essentially dense functors** (GL26 §2.1, `main.tex` l. 577): `L : C ⥤ D` is
-essentially dense if for every object `Y` of `D` there is an object `X` of `C` with
-`Y ∈ ⟨L(X)⟩₁`, where `⟨S⟩₁ = add(S)` (GL26 §2.1) is the closure of `S` under shifts, finite
-coproducts and direct summands, Mathlib's
+/-- **Essentially dense functors** ([GL26, §2.1]): `L : C ⥤ D` is essentially dense if for every
+object `Y` of `D` there is an object `X` of `C` with `Y ∈ ⟨L(X)⟩₁`, where `⟨S⟩₁ = add(S)` (GL26
+§2.1) is the closure of `S` under shifts, finite coproducts and direct summands, Mathlib's
 `(ObjectProperty.singleton (L.obj X)).triangEnvelopeIter 0`. -/
 def IsEssentiallyDense (L : C ⥤ D) : Prop :=
   ∀ Y : D, ∃ X : C, (ObjectProperty.singleton (L.obj X)).triangEnvelopeIter 0 Y
@@ -412,12 +412,11 @@ def CounitTransnatural : Prop := IsTransnatural (compIso ζ ξ) (idIso T') adj.c
 /-- Condition (3) of Lemma B.4: the unit `η : 1_{(C, T)} ⇒ (G, ζ)(F, ξ)` is transnatural. -/
 def UnitTransnatural : Prop := IsTransnatural (idIso T) (compIso ξ ζ) adj.unit
 
-/-- Condition (5) of Lemma B.4, unit/counit form: `η` and `ε` are 2-cells of `Trans`.
-Since 2-cells of `Trans` are composed as in `Cat` (Lemma B.2), the triangle identities in
+/-- The unit `η` and the counit `ε` of the adjunction are 2-cells of `Trans` ([GL26, Lemma B.4
+(5)]). Since 2-cells of `Trans` are composed as in `Cat` (Lemma B.2), the triangle identities in
 `Trans` are those of `adj`; `Trans.isTransAdjunction_iff`
-(`library/TriangulatedCategories/TwoCategory/Translation.lean`) proves that this is
-equivalent to `(F, ξ) ⊣ (G, ζ)` being an adjunction in the bicategory `Trans` with unit `η` and
-counit `ε`. -/
+(`library/TriangulatedCategories/TwoCategory/Translation.lean`) proves that this is equivalent to
+`(F, ξ) ⊣ (G, ζ)` being an adjunction in the bicategory `Trans` with unit `η` and counit `ε`. -/
 def IsTransAdjunction : Prop := UnitTransnatural adj ξ ζ ∧ CounitTransnatural adj ξ ζ
 
 end DCAG.CategoricalPreliminaries.Trans
@@ -1031,11 +1030,11 @@ Mathlib's `Pseudofunctor (LocallyDiscrete S) Cat` is not used because the morphi
 put a coercion between every statement here and the functors it is applied to.
 
 This is **Remark 7.23 (1)** (`rem:abstract_nonsense_for_base_change1`): an adjoint pair of
-pseudofunctors `(^*, _*)` on `S` in the sense of [Lipman, (3.6.7) (d)].  Mathlib's form of such a
+pseudofunctors `(^*, _*)` on `S` in the sense of [Lipman, (3.6.7) (d)]. Mathlib's form of such a
 pair is a pseudofunctor `LocallyDiscrete Sᵒᵖ ⥤ᵖ Adj Cat` into the bicategory of adjunctions, in
-which the conjugacy (iii) is part of the 2-morphisms; this structure is used instead for the
-reason above, and `PullPushData.equivPseudofunctor` is the bijection between the two.  The
-sentence of the remark on (iii) is `PullPushData.tfae_conj`.
+which the conjugacy of the structure isomorphisms is part of the 2-morphisms; this structure is used
+instead for the reason above, and `PullPushData.equivPseudofunctor` is the bijection between the
+two. The equivalent forms of this conjugacy are `PullPushData.tfae_conj`.
 
 Source statement: "A pair $(^{\ast},\, _{\ast})$ with $^{\ast}$ and $_{\ast}$ respectively a
 contravariant and covariant pseudofunctor on $\mathbf{S}$ is said to be adjoint if

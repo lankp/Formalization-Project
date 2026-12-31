@@ -143,7 +143,7 @@ tor-independent square.  With `g_i = pullback.snd f_i t`, `t_i = pullback.fst f_
 5. the face over `Y₁`: `t'`, `q₁` over `p₁ = pullback.fst f₁ f₂` and `t₁`;
 6. the face over `Y₂`: `t'`, `q₂` over `p₂ = pullback.snd f₁ f₂` and `t₂`.
 
-As stated in GL26 (second claim).  The proof uses
+The proof uses
 `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`.
 
 Source statement: "A fibered square of algebraic spaces in which one of the two morphisms to its

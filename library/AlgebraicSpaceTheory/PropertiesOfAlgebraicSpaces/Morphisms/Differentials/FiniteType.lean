@@ -41,10 +41,6 @@ Kähler differentials of `Γ(S, V) ⟶ Γ(X, U)`, and that ring map is of finite
 is, so `KaehlerDifferential.finite` applies. The chart is indexed by the points of `X`, so no
 refinement of the cover is needed and the covering condition is read off the choice directly.
 
-Only *local* finiteness of type is used, so the statement is not an instance about
-`AlgebraicGeometry.LocallyOfFinitePresentation`, which would be the weaker
-[Stacks, Tag 01V3] about finite presentation.
-
 ## References
 
 * [Stacks Project, Tag 01UT](https://stacks.math.columbia.edu/tag/01UT)
@@ -71,8 +67,7 @@ instance Scheme.Hom.instIsQuasicoherentRelativeDifferentials (f : X ⟶ S) :
 /-- **On an affine chart of a morphism locally of finite type the sections of the sheaf of
 relative differentials are a finite module.** On an affine open `U` of `X` contained in the
 preimage of an affine open `V` of `S`, those sections are the Kähler differentials of
-`Γ(S, V) ⟶ Γ(X, U)` by [Stacks, Tag 01UT], and that ring map is of finite type, hence
-essentially of finite type. -/
+`Γ(S, V) ⟶ Γ(X, U)`, and that ring map is of finite type, hence essentially of finite type. -/
 private theorem moduleFinite_sections_relativeDifferentials (f : X ⟶ S)
     [LocallyOfFiniteType f] {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens}
     (hV : IsAffineOpen V) (hUV : U ≤ f ⁻¹ᵁ V) :

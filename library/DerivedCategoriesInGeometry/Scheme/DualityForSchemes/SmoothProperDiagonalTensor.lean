@@ -16,8 +16,7 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 Let `Y` be a Noetherian scheme and `f : X ⟶ Y` a smooth proper morphism with diagonal
 `Δ : X ⟶ X ×_Y X`. Let `a` and `c` be the right adjoints of `Rf_*` and `RΔ_*` on `D_QCoh`, and
-`ω_{X/Y}^• = a(𝒪_Y)`. Then `ω_{X/Y}^• ⊗ᴸ c(𝒪_{X ×_Y X}) ≅ 𝒪_X`, as in the proof of
-[Stacks, Tag 0BRT].
+`ω_{X/Y}^• = a(𝒪_Y)`. Then `ω_{X/Y}^• ⊗ᴸ c(𝒪_{X ×_Y X}) ≅ 𝒪_X` ([Stacks, Tag 0BRT], in the proof).
 
 ## Main results
 
@@ -57,9 +56,8 @@ theorem isKoszulRegularImmersion_diagonal_of_smooth [Smooth f] :
 
 variable [IsNoetherian Y] [IsProper f] [Smooth f]
 
-/-- `ω_{X/Y}^• ⊗ᴸ c(𝒪_{X ×_Y X}) ≅ 𝒪_X` for a smooth proper morphism `f : X ⟶ Y` to a
-Noetherian scheme, `c` the twisted inverse image along the diagonal: the first three equalities of
-the proof of [Stacks, Tag 0BRT]. -/
+/-- `ω_{X/Y}^• ⊗ᴸ c(𝒪_{X ×_Y X}) ≅ 𝒪_X` for a smooth proper morphism `f : X ⟶ Y` to a Noetherian
+scheme, `c` the twisted inverse image along the diagonal ([Stacks, Tag 0BRT], in the proof). -/
 theorem nonempty_tensor_twistedInverseImage_diagonal_iso :
     haveI : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
     haveI : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated f

@@ -27,8 +27,9 @@ For an invertible module `ℒ` on a scheme `X`, the functor `ℳ ↦ ℳ ⊗ ℒ
 
 ## Implementation notes
 
-The functor is `DCAG.SheafOfModules.TensorPower.tensorRightFunctor` with the type `X.Modules ⥤
-X.Modules`, for which instance search finds the abelian structure and the derived category.
+The functor is the tensor product `DCAG.SheafOfModules.Tensor.sheafTensor` with `ℒ` in the second
+variable, with the type `X.Modules ⥤ X.Modules`, for which instance search finds the abelian
+structure and the derived category.
 
 ## References
 

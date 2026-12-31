@@ -31,18 +31,21 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 /-!
 # Conservative pullbacks and pushforwards: the identity morphism
 
-The identity of an algebraic space satisfies the hypotheses of [GL26, Lemmas 2.14, 2.15 and 2.18]
-and of the statements on pushforwards along a quasi-compact open immersion followed by an affine
-morphism; the space of an affine scheme satisfies those of [GL26, Lemma 3.2].
+The identity of an algebraic space is faithfully flat, smooth and quasi-affine, so the statements on
+conservative pullbacks along such morphisms apply to it, and those on pushforwards along a
+quasi-compact open immersion followed by an affine morphism; the space of an affine scheme satisfies
+the hypotheses of the statement that pushforward along a quasi-affine morphism is conservative.
 
 ## Main results
 
-* `DCAG.Examples.nonVacuity_faithfullyFlat`: non-vacuity of Lemmas 2.14 and 2.15: `𝟙 X` is
-  faithfully flat (flat and surjective), and `D_qc(X)` contains the zero object.
-* `DCAG.Examples.nonVacuity_tfae_isZero_pull`: non-vacuity of condition (3) of Lemma 2.15:
-  `𝟙 X` is smooth and surjective.
-* `DCAG.Examples.nonVacuity_isQuasiAffineHom_of_comp_of_diagonal`: non-vacuity of Lemma
-  2.18: `g = f = h = 𝟙 X` satisfy its hypotheses.
+* `DCAG.Examples.nonVacuity_faithfullyFlat`: `𝟙 X` is
+  faithfully flat (flat and surjective), and `D_qc(X)` contains the zero object: the hypotheses
+  under which `Lf^*` detects zero objects (Lemmas 2.14 and 2.15).
+* `DCAG.Examples.nonVacuity_tfae_isZero_pull`: `𝟙 X` is smooth and surjective, as condition (3) of
+  Lemma 2.15 asks of a cover.
+* `DCAG.Examples.nonVacuity_isQuasiAffineHom_of_comp_of_diagonal`: `g = f = h = 𝟙 X` satisfy
+  `g ≫ f = h` with `h` and the diagonal of `f` quasi-affine, the hypotheses of
+  `isQuasiAffineHom_of_comp_of_diagonal` (Lemma 2.18).
 * `DCAG.Examples.nonVacuity_isZero_of_isZero_push_of_factorization`: non-vacuity of
   `isZero_of_isZero_push_of_factorization`.
 * `DCAG.Examples.nonVacuity_isZero_of_isZero_push_of_isQuasiAffineHom`: non-vacuity of
@@ -67,8 +70,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Non-vacuity of Lemmas 2.14 and 2.15**: `𝟙 X` is faithfully flat (flat and surjective),
-and `D_qc(X)` contains the zero object. -/
+/-- **A faithfully flat morphism**: `𝟙 X` is flat and surjective, and `D_qc(X)` contains the zero
+object, the hypotheses under which `Lf^*` detects zero objects ([GL26, Lemmas 2.14 and 2.15]). -/
 theorem nonVacuity_faithfullyFlat (X : AlgebraicSpaces B S hS) :
     IsFlatHom (𝟙 X) ∧ IsSurjective B S hS (𝟙 X : X ⟶ X).hom ∧
       Dqc X (0 : D B S hS X) :=

@@ -22,8 +22,9 @@ intersections of standard charts it preserves the weights of the Laurent monomia
 ## Main results
 
 * `DCAG.ProjectiveCohomology.standardOpenEquivTwist_map_homOfLE`: The restriction map of `𝒪(d)` from
-  `D₊(f)` to a smaller standard open `D₊(g)` is the restriction map of the degree-zero localizations
-  of [Stacks, Tag 01M4].
+  `D₊(f)` to a smaller standard open `D₊(g)` is the localization map from the elements of degree `d`
+  of `A[1/f]` to those of `A[1/g]`, as degree-zero parts of the localizations of the shifted module
+  ([Stacks, Tag 01M4]).
 * `DCAG.ProjectiveCohomology.coe_sectionsTwistEquivAwayGrading_map_homOfLE`: The restriction map of
   `𝒪(d)` from `D₊(f)` to a smaller standard open `D₊(g)` is, on the parts of degree `d`, the map of
   localizations `A[1/f] → A[1/g]`.
@@ -68,7 +69,7 @@ variable {σ : Type*} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {f g : A} {k l : ℕ}
 
 /-- The restriction map of `𝒪(d)` from `D₊(f)` to a smaller standard open `D₊(g)` is the restriction
-map of the degree-zero localizations of [Stacks, Tag 01M4]. -/
+map of the degree-zero localizations ([Stacks, Tag 01M4]). -/
 theorem standardOpenEquivTwist_map_homOfLE
     (hf : f ∈ 𝒜 k) (hk : 0 < k) (hg : g ∈ 𝒜 l) (hl : 0 < l)
     (hfg : ProjectiveSpectrum.basicOpen 𝒜 g ≤ ProjectiveSpectrum.basicOpen 𝒜 f) (d : ℤ)

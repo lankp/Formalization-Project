@@ -33,12 +33,12 @@ public import SchemeTheory.TopologiesOnSchemes.Smooth.StandardRefinement
 
 Let `b : X' ⟶ X` be the blowup of an algebraic space in a closed subspace `Z` of finite
 presentation, and `c : X'' ⟶ X'` the blowup of `X'` in a closed subspace `Z'` of finite
-presentation.  By Stacks 0860 there is a closed subspace `Y ⊆ X` of finite presentation with
-`|Y| = |Z| ∪ |b|(|Z'|)` such that `c ≫ b` is the blowup of `X` in `Y`.
+presentation.  If `X` is quasi-compact and quasi-separated, there is a closed subspace `Y ⊆ X` of
+finite presentation with `|Y| = |Z| ∪ |b|(|Z'|)` such that `c ≫ b` is the blowup of `X` in `Y`
+(Stacks 0860).
 
 A *second centre* for `Z'` is a closed subspace `W ⊆ X` of finite presentation with
-`b⁻¹(W) = Z' + dE`, where `E = b⁻¹(Z)`, and `|W| ⊆ |Z| ∪ |b|(|Z'|)`.  It exists if `X` is
-quasi-compact and quasi-separated, and then `Y = Z + W`.
+`b⁻¹(W) = Z' + dE`, where `E = b⁻¹(Z)`, and `|W| ⊆ |Z| ∪ |b|(|Z'|)`.  Then `Y = Z + W`.
 
 ## Main definitions
 

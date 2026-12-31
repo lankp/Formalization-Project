@@ -38,10 +38,10 @@ groupoid gives a sheaf of modules over the restricted structure sheaf of the sit
 ## Implementation notes
 
 The structure ring of the chart `Y ≫ g` of `C` is the structure ring of the chart `Y` of `D` by
-`rfl` (`AlgebraicGeometry.Space.ringSheaf_postcomp_obj`), but the two are different terms, so
-instance resolution does not see that a scalar of one acts on a module over the other. A scalar of
-one ring is therefore read in the other as `id r` with the other ring ascribed; a bare ascription
-`(r : T)` does not elaborate, since the `HSMul` instance is sought at the inferred type of `r`.
+`rfl`, but the two are different terms, so instance resolution does not see that a scalar of one
+acts on a module over the other. A scalar of one ring is therefore read in the other as `id r` with
+the other ring ascribed; a bare ascription `(r : T)` does not elaborate, since the `HSMul` instance
+is sought at the inferred type of `r`.
 
 Each reconciliation of the two readings is kept in a declaration of its own
 (`AlgebraicGeometry.Space.memberSectMap_smul`, `AlgebraicGeometry.Space.smul_memberSectMap`,

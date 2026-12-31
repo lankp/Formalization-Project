@@ -77,7 +77,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y Z : AlgebraicSpaces B S hS}
 
 /-- The identifications `L(-)^*(𝒪[0]) ≅ 𝒪[0]` are compatible with composition: for `f : X ⟶ Y` and
-`g : Y ⟶ Z`, the composition law `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Stacks 0D6D at `𝒪_Z[0]`, followed by
+`g : Y ⟶ Z`, the composition law `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` at `𝒪_Z[0]`, followed by
 `L(f ≫ g)^*(𝒪_Z[0]) ≅ 𝒪_X[0]`, is `Lf^*` of `Lg^*(𝒪_Z[0]) ≅ 𝒪_Y[0]` followed by
 `Lf^*(𝒪_Y[0]) ≅ 𝒪_X[0]`. -/
 theorem smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp (f : X ⟶ Y) (g : Y ⟶ Z) :

@@ -16,19 +16,20 @@ public import Preliminaries.Tags.Attribute
 # The derived pushforward along a morphism of schemes, over algebraic spaces
 
 For a morphism `g₀ : T'₀ ⟶ T₀` of schemes, the pushforward `R(h_g)_*` on `D_qc` of the represented
-algebraic spaces corresponds to `R(g₀)_*` on `D_QCoh` of the schemes (Stacks 08GH) under the
-equivalences `D_QCoh(𝒪_{T₀}) ≌ D_qc(h_T)` of Stacks 071Q, which are `t`-exact.  So the bound of
-Lipman's Proposition 3.9.2 for `g₀` holds for `h_g`.
+algebraic spaces corresponds to `R(g₀)_*` on `D_QCoh` of the schemes under the equivalences
+`D_QCoh(𝒪_{T₀}) ≌ D_qc(h_T)` ([Stacks, Tag 071Q]), which are `t`-exact. So a bound `r` with
+`R(g₀)_* D^{≤ 0} ⊆ D^{≤ r}` ([Lip09, Proposition 3.9.2]) also holds for `h_g`.
 
 ## Main results
 
 * `DCAG.WeakApproximability.isZero_representedZariskiPullback_iff`: the comparison of
   the Zariski topos of the scheme `T₀` with the small étale topos of `h_T` reflects zero on
   quasi-coherent modules.
-* `DCAG.WeakApproximability.isLE_representedDuality_iff`: the equivalence of Stacks 071Q
-  preserves and reflects `D^{≤ n}`.
-* `DCAG.WeakApproximability.exists_nonneg_forall_isLE_push_representedSpaceMap`: Lipman's
-  Proposition 3.9.2 for a morphism represented by schemes.
+* `DCAG.WeakApproximability.isLE_representedDuality_iff`: the equivalence
+  `D_QCoh(𝒪_{T₀}) ≌ D_qc(h_T)` preserves and reflects `D^{≤ n}`.
+* `DCAG.WeakApproximability.exists_nonneg_forall_isLE_push_representedSpaceMap`: for a quasi-compact
+  quasi-separated morphism represented by schemes there is `r ≥ 0` with
+  `R(h_g)_* D^{≤ 0}_qc ⊆ D^{≤ r}`.
 
 ## References
 
@@ -71,8 +72,8 @@ theorem isZero_representedZariskiPullback_iff
       IsZero N :=
   isZero_representedZariskiModulePullback_obj_iff hN
 
-/-- The equivalence `D_QCoh(𝒪_{T₀}) ≌ D_qc(h_T)` of Stacks 071Q preserves and reflects `D^{≤ n}`: in
-each degree the cohomology sheaf of the image of `M` is `ε^*` of that of `M`
+/-- The equivalence `D_QCoh(𝒪_{T₀}) ≌ D_qc(h_T)` ([Stacks, Tag 071Q]) preserves and reflects
+`D^{≤ n}`: in each degree the cohomology sheaf of the image of `M` is `ε^*` of that of `M`
 (`representedDualityHomologyIso`), and `ε^*` reflects zero on quasi-coherent modules. -/
 theorem isLE_representedDuality_iff
     (M : DCAG.Duality.quasiCoherentDerivedCategory ((BigFppfOver.toScheme B S hS).obj T))
@@ -96,9 +97,9 @@ open DCAG.AlgebraicSpace
 `g₀ : T'₀ ⟶ T₀` of schemes, quasi-compact and quasi-separated with `T₀` quasi-compact: there is
 `r ≥ 0` with `R(h_g)_* D^{≤ 0}_qc(h_{T'}) ⊆ D^{≤ r}(h_T)`.
 
-The bound for the morphism of schemes `g₀` is AxiomMath's
-`DCAG.Duality.exists_isLE_derivedPushforward_obj_anyModel` (Stacks 08D5 (2)); `R(g₀)_*` and
-`R(h_g)_*` correspond by Stacks 08GH (`representedQuasicoherentDerivedPushforwardIso`). -/
+The bound for the morphism of schemes `g₀` is
+`DCAG.Duality.exists_isLE_derivedPushforward_obj_anyModel` ([Stacks, Tag 08D5] (2)); `R(g₀)_*` and
+`R(h_g)_*` correspond by `representedQuasicoherentDerivedPushforwardIso` ([Stacks, Tag 08GH]). -/
 @[paper Lip09 "3.9.2" "(3.9.2.3)"]
 theorem exists_nonneg_forall_isLE_push_representedSpaceMap {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
     (hqc : IsQuasiCompact B S hS (representedSpaceMap B S hS g).hom)

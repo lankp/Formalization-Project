@@ -106,8 +106,8 @@ private lemma unitCocone_ι_app_id {C D E : Type*} [Category* C] [Category* D] [
 
 /-- Let `α : G ⟶ L ⋙ R` be a natural transformation, where `L` is a localization functor for `W`. If
 every object has a morphism in `W` to an object at which `α` is invertible, then `X` computes the
-right derived functor of `G`, in the sense of [Stacks, Tag 05SX], if and only if `α` is invertible
-at `X`. -/
+right derived functor of `G` (`CategoryTheory.Functor.ComputesRightDerived`) if and only if `α` is
+invertible at `X`. -/
 public lemma computesRightDerived_iff_isIso_app {C D E : Type*} [Category* C] [Category* D]
     [Category* E] (G : C ⥤ E) (L : C ⥤ D) (R : D ⥤ E)
     (W : MorphismProperty C) [W.HasLeftCalculusOfFractions] [L.IsLocalization W]
@@ -640,8 +640,8 @@ public theorem isIso_unit_and_isGE_of_enough_source_acyclic_objects (F : C ⥤ D
   exact ⟨hα, isGE_obj_of_isIso_app F h RF α hα⟩
 
 /-- Suppose that every object of `𝒜` embeds in an object acyclic for `RF`, and let `(RF, α)` be a
-right derived functor of `F`. Then a bounded below complex `X` computes `RF`, in the sense of
-[Stacks, Tag 05SX], if and only if `α` is invertible at `X`. -/
+right derived functor of `F`. Then a bounded below complex `X` computes `RF`
+(`CategoryTheory.Functor.ComputesRightDerived`) if and only if `α` is invertible at `X`. -/
 public theorem computesRightDerived_iff_isIso_unit_of_enough_source_acyclic_objects
     (F : C ⥤ D) [F.Additive]
     (h : ∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧

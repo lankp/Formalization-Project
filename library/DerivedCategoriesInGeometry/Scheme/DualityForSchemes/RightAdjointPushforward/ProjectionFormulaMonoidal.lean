@@ -226,7 +226,7 @@ abbrev standardPullback :=
 abbrev standardAdjunction :=
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction f.toLRSHom.toShHom
 
-/-- The map `Lf^*(K ⊗ᴸ L) ⟶ Lf^*K ⊗ᴸ Lf^*L` of [Stacks, Tag 079U] on the standard models. -/
+/-- The map `Lf^*(K ⊗ᴸ L) ⟶ Lf^*K ⊗ᴸ Lf^*L` ([Stacks, Tag 079U]) on the standard models. -/
 abbrev standardComparison :=
   DCAG.Cohomology.DerivedProjectionFormula.pullbackTensorComparison f.toLRSHom.toShHom
 

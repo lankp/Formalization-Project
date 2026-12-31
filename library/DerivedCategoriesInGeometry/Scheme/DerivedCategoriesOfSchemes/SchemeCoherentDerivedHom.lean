@@ -40,9 +40,10 @@ Let `X` be a locally Noetherian scheme, `K` an object of `D⁻_Coh(𝒪_X)` and 
   `AlgebraicGeometry.derivedCategoryBPlus_isCoherent_restrictFunctor_mapDerivedCategory` —
   coherence, `D⁻_Coh` and `D⁺_Coh` pass to the restriction along an open immersion.
 * `AlgebraicGeometry.isCoherent_homology_derivedSheafHom_of_isAffine` and
-  `AlgebraicGeometry.isCoherent_homology_derivedSheafHom` — the coherence clause of
-  [Stacks, Tag 0D0C] on an affine scheme and on an arbitrary locally Noetherian scheme.
-* `AlgebraicGeometry.derivedCategoryBPlus_isCoherent_derivedSheafHom` — [Stacks, Tag 0D0C].
+  `AlgebraicGeometry.isCoherent_homology_derivedSheafHom` — the cohomology sheaves of `R𝓗om(K, L)`
+  are coherent, on an affine scheme and on an arbitrary locally Noetherian scheme.
+* `AlgebraicGeometry.derivedCategoryBPlus_isCoherent_derivedSheafHom` — `R𝓗om(K, L)` lies in
+  `D⁺_Coh(𝒪_X)`.
 
 ## References
 
@@ -210,7 +211,7 @@ theorem isCoherent_of_restrict_iso {Y A : Scheme.{u}} [IsLocallyNoetherian Y] (e
   have := isFiniteType_of_restrict_iso e G hqf.2
   DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isQuasicoherent_of_isFiniteType G
 
-/-! ### The coherence clause of [Stacks, Tag 0D0C] on an affine scheme -/
+/-! ### Coherence of the cohomology of `R𝓗om` on an affine scheme -/
 
 /-- Let `W` be an affine Noetherian scheme, `E` in `D⁻_Coh(𝒪_W)` and `F` in `D⁺_Coh(𝒪_W)`. The
 cohomology sheaves of `R𝓗om(E, F)` are coherent. -/
@@ -245,7 +246,7 @@ theorem isCoherent_homology_derivedSheafHom_of_isAffine (W : Scheme.{u}) [IsAffi
   exact isCoherent_of_modulesIso
     ((DerivedCategory.homologyFunctor (Spec Γ(W, ⊤)).Modules n).mapIso e2) (h.2 n)
 
-/-! ### The coherence clause of [Stacks, Tag 0D0C] on a locally Noetherian scheme -/
+/-! ### Coherence of the cohomology of `R𝓗om` on a locally Noetherian scheme -/
 
 /-- Let `Y` be a locally Noetherian scheme, `E` in `D⁻_Coh(𝒪_Y)` and `F` in `D⁺_Coh(𝒪_Y)`. The
 cohomology sheaves of `R𝓗om(E, F)` are coherent. -/

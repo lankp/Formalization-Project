@@ -16,11 +16,12 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.TransitionReindexComp
 # Reading a groupoid transition morphism along a pair of legs of a kernel pair
 
 Let `(U, R, s, t, c)` be a groupoid in algebraic spaces and let `φ : U ⟶ X` be a morphism with
-`R = U ×_X U` and `t`, `s` the two projections — the situation of Stacks 03M3.  A quasi-coherent
-module `(ℱ, α)` on the groupoid, in the sense of Stacks 0441, then assigns to a pair of morphisms
-`a, b : P ⟶ U` with `a ≫ φ = b ≫ φ` a morphism `a^*ℱ ⟶ b^*ℱ`: reindex the transition morphism
-`α : t^*ℱ ⟶ s^*ℱ` along the unique arrow `P ⟶ R` with target `a` and source `b`, and identify the
-two endpoints of the result with `a^*ℱ` and `b^*ℱ`.  That assignment is the content of this file.
+`R = U ×_X U` and `t`, `s` the two projections. A quasi-coherent module `(ℱ, α)` on the groupoid
+(`AlgebraicGeometry.Space.QuasicoherentModule`), a quasi-coherent module on `U` with a transition
+morphism that satisfies a cocycle and a unit law, then assigns to a pair of morphisms `a, b : P ⟶ U`
+with `a ≫ φ = b ≫ φ` a morphism `a^*ℱ ⟶ b^*ℱ`: reindex the transition morphism `α : t^*ℱ ⟶ s^*ℱ`
+along the unique arrow `P ⟶ R` with target `a` and source `b`, and identify the two endpoints of the
+result with `a^*ℱ` and `b^*ℱ`. That assignment is the content of this file.
 
 ## Main definitions
 

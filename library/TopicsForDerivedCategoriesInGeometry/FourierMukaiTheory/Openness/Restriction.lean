@@ -10,15 +10,16 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Equivalenc
 /-!
 # Transport of "fully faithful (an equivalence) on a subcategory"
 
-Used in GL26 §12 (`sec:loci`), over algebraic spaces, where a fibre transform is replaced by an
-isomorphic one between equivalent categories ("pseudofunctoriality identifies the fibre
-kernels", proofs of Lemma 12.2, Corollary 12.4 and Theorem 12.9).
-
 For functors `F : C ⥤ D`, `F' : C' ⥤ D'` and fully faithful `G₁ : C' ⥤ C`, `G₂ : D ⥤ D'` with
 `F' ≅ G₁ ⋙ F ⋙ G₂`, and object properties `P'`, `P`, `Q`, `Q'` matched by `G₁`, `G₂` up to
-isomorphism: if `F` restricts to a fully faithful functor (resp. an equivalence) `P → Q`, then
-`F'` restricts to one `P' → Q'` (`ffOrEquivOn_conj`).  The notions are
+isomorphism: if `F` restricts to a fully faithful functor (resp. an equivalence) `P → Q`, then `F'`
+restricts to one `P' → Q'` (`ffOrEquivOn_conj`).  The notions are
 `CategoricalPreliminaries.FullyFaithfulOn`, `IsEquivalenceOn`, `FFOrEquivOn`.
+
+This is applied to a base change of an integral transform in two steps and in one: the two
+transforms are isomorphic up to the equivalences of the derived categories of the iterated fibre
+products
+(`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/CubeComposition.lean`).
 -/
 
 public section

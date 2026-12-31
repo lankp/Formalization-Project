@@ -32,7 +32,7 @@ universe u
 
 open scoped TensorProduct
 
-/-! ### Stacks 034Z -/
+/-! ### Quasi-finite refinements -/
 
 /-- The fibre of a finite type algebra over `p` is of finite type and Jacobson over `κ(p)`. -/
 private theorem finiteType_and_isJacobsonRing_fiber {R S : Type*} [CommRing R] [CommRing S]
@@ -510,10 +510,9 @@ theorem Algebra.exists_quasiFinite_flat_finitePresentation_mem_range {R S : Type
   exact hqp ▸ exists_quasiFinite_flat_of_isRegular q (hqp ▸ hqmax) as has hreg hdim
 
 open PrimeSpectrum in
-/-- Lemma 034Z over a Noetherian base: a faithfully flat ring map `R → S` of finite presentation
-with `R` Noetherian factors through `R → S'` quasi-finite, faithfully flat and of finite
-presentation; `S'` is a finite product of the rings of
-`Algebra.exists_quasiFinite_flat_finitePresentation_mem_range`. -/
+/-- A faithfully flat ring map `R → S` of finite presentation with `R` Noetherian factors through
+`R → S'` quasi-finite, faithfully flat and of finite presentation; `S'` is a finite product of the
+rings of `Algebra.exists_quasiFinite_flat_finitePresentation_mem_range`. -/
 theorem Algebra.exists_quasiFinite_faithfullyFlat_finitePresentation_of_isNoetherianRing
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] [IsNoetherianRing R]
     [Module.FaithfullyFlat R S] [Algebra.FinitePresentation R S] :

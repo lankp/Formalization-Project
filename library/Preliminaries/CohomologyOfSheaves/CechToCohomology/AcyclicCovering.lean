@@ -21,9 +21,10 @@ Let `(X, O)` be a ringed space, `U` an open subset covered by a family `Ui`, and
 covering.  Then the Čech cohomology of the covering is the cohomology of `F` over `U`
 ([Stacks, Tag 01ET]).
 
-The comparison of [Stacks, Tag 01EQ] is an isomorphism because the rows of the Čech bicomplex of an
-injective resolution of `F` are exact away from degree zero: a row is a product of the complexes of
-sections of the resolution over the intersections, and products are exact in `ModuleCat`.
+The comparison `cechCohomologyToCohomology` of Čech cohomology with cohomology is an isomorphism
+because the rows of the Čech bicomplex of an injective resolution of `F` are exact away from degree
+zero: a row is a product of the complexes of sections of the resolution over the intersections, and
+products are exact in `ModuleCat`.
 
 ## Main definitions
 
@@ -33,7 +34,7 @@ sections of the resolution over the intersections, and products are exact in `Mo
 
 ## Main results
 
-* `isIso_cechCohomologyToCohomology_app`: [Stacks, Tag 01ET].
+* `isIso_cechCohomologyToCohomology_app`: the comparison is an isomorphism.
 
 ## References
 
@@ -208,7 +209,7 @@ lemma exactAt_cechTerm_cochainComplex (n : ℕ)
   exact exactAt_mapHomologicalComplex_of_iso (cechTermFunctorIso O U Ui hU n) _ q
     (h.map (lim : (Discrete (Fin (n + 1) → I) ⥤ ModuleCat.{u} (SectionRing O U)) ⥤ _))
 
-/-! ### The hypotheses of Stacks 0133 for the rows of the Čech bicomplex -/
+/-! ### The rows of the Čech bicomplex are resolutions -/
 
 /-- In a Čech degree in the range of the embedding, the integer-indexed Čech complex is the Čech
 cochain functor of that degree. -/
@@ -312,9 +313,8 @@ lemma diagonalFinite_cechBicomplexFlip :
     exact hp (isZero_cechBicomplex_X_X O U Ui hU J.cochainComplex (n - p) p
       (Or.inl (J.cochainComplex.isZero_of_isStrictlyGE 0 (n - p) (by lia))))
 
-/-- **The hypotheses of [Stacks, Tag 0133] for the flipped Čech bicomplex of an injective
-resolution of an acyclic sheaf**, with the augmentation by the Čech complex of the resolved
-sheaf. -/
+/-- **The rows of the Čech bicomplex of an injective resolution of an acyclic sheaf `F` are
+resolutions of the Čech cochains of `F`**, that is, the columns of the flipped bicomplex are. -/
 theorem hypotheses_cechBetaRow (hac : ∀ (r : ℕ) (s : Fin (r + 1) → I) (m : ℕ), 0 < m →
       IsZero
         (((_root_.SheafOfModules.evaluation.{u} O (op (⨅ k, Ui (s k)))).rightDerived m).obj F)) :
@@ -328,8 +328,8 @@ theorem hypotheses_cechBetaRow (hac : ∀ (r : ℕ) (s : Fin (r + 1) → I) (m :
 
 /-! ### The comparison is an isomorphism -/
 
-/-- The components of the comparison map of [Stacks, Tag 0133] for the rows, read in the total
-complex of the Čech bicomplex. -/
+/-- The components of the comparison map from the Čech complex of `F` to the total complex of the
+Čech bicomplex, given by the augmentation of the rows. -/
 lemma comparisonMapP_totalFlipIso_f (hac : ∀ (r : ℕ) (s : Fin (r + 1) → I) (m : ℕ), 0 < m →
       IsZero (((_root_.SheafOfModules.evaluation.{u} O (op (⨅ k, Ui (s k)))).rightDerived m).obj F))
     (p : ℤ) :
@@ -344,8 +344,8 @@ lemma comparisonMapP_totalFlipIso_f (hac : ∀ (r : ℕ) (s : Fin (r + 1) → I)
   have hσ : (up ℤ).σ (up ℤ) (up ℤ) 0 p = 1 := by simp
   exact whisker_eq _ ((congrArg (· • _) hσ).trans (one_smul _ _))
 
-/-- **The augmentation `β` of [Stacks, Tag 01EQ] is the comparison map of [Stacks, Tag 0133] for
-the rows.** -/
+/-- The augmentation `β : Č•(Ui, F) ⟶ Tot(Č•(Ui, J•))` is the comparison map
+`HomologicalComplex₂.comparisonMapP` of the rows. -/
 lemma cechBetaRes_eq (hac : ∀ (r : ℕ) (s : Fin (r + 1) → I) (m : ℕ), 0 < m →
       IsZero
         (((_root_.SheafOfModules.evaluation.{u} O (op (⨅ k, Ui (s k)))).rightDerived m).obj F)) :
@@ -395,9 +395,10 @@ lemma isIso_cechToDerivedGlobalSections_app
   refine (ObjectProperty.isIso_hom_iff _).1 ?_
   exact isIso_cechComparison O U Ui hU (InjectiveResolution.of F) hac
 
-/-- **[Stacks, Tag 01ET].** An open covering `U = ⋃ Uᵢ` whose nonempty finite intersections are
-acyclic for a sheaf of modules `F` computes the cohomology of `F` by its Čech complex: the canonical
-comparison `Ȟᵖ(𝒰, F) ⟶ Hᵖ(U, F)` of [Stacks, Tag 01EQ] is an isomorphism of `O(U)`-modules. -/
+/-- **Čech cohomology of an acyclic covering** ([Stacks, Tag 01ET]). An open covering `U = ⋃ Uᵢ`
+whose nonempty finite intersections are acyclic for a sheaf of modules `F` computes the cohomology
+of `F` by its Čech complex: the canonical comparison `Ȟᵖ(𝒰, F) ⟶ Hᵖ(U, F)` is an isomorphism of
+`O(U)`-modules. -/
 @[stacks 01ET "the comparison of Tag 01EQ is an isomorphism in every degree"]
 theorem isIso_cechCohomologyToCohomology_app
     [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]

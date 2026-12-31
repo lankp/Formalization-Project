@@ -14,25 +14,18 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.FinitePart.Group
 /-!
 # The finite part of a groupoid in algebraic spaces is a groupoid
 
-Let `(U, R, s, t, c, e, i)` be a groupoid in algebraic spaces over `B` whose source and target
-are separated and locally of finite type, and let `(U', Z_univ, s', t', c', e', i')` be the
-structure spaces and structure morphisms of its finite part, built in
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/GroupoidStructure.lean` and
-`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/More/FinitePart/GroupoidComposition.lean`
-(Stacks 04RU, clauses (1), (2) and part of (3)). This is the last of the three parts which
-complete clause (3) of Stacks 04RU (the first two are `ArrowComposition.lean` and
-`TargetIdentities.lean`, in
-`library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/More/FinitePart/GroupoidAssembly/`): the
-evaluation of `(U', Z_univ, s', t', c')` at every test scheme is a groupoid, so those data
-assemble into an `AlgebraicGeometry.GroupoidInAlgebraicSpaces` over `B`, and the étale
-projection `g : U' ⟶ U` together with the map `Z_univ ⟶ R` on arrows assemble into an
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.Hom` to the given groupoid, which is the canonical
-morphism of groupoids of Stacks 04RU.
+Let `(U, R, s, t, c, e, i)` be a groupoid in algebraic spaces over `B` whose source and target are
+separated and locally of finite type, and let `(U', Z_univ, s', t', c', e', i')` be the structure
+spaces and structure morphisms of its finite part
+(`AlgebraicGeometry.Space.FinitePartUniversalOpen`), whose composition, unit and inverse are built
+in `library/AlgebraicSpaceTheory/MoreOnGroupoidsInSpaces/More/FinitePart/GroupoidComposition.lean`.
+The sections of `(U', Z_univ, s', t', c')` over every test scheme form a groupoid ([Stacks, Tag
+04RU], (3)).
 
 With `t' ∘ c' = t' ∘ pr₁` and `t' ∘ e' = 𝟙` proved in `TargetIdentities.lean`, the remaining
-identity `t' ∘ i' = s'` is formal: for a section `z` of `Z_univ` the composite `c'(z, i'(z))`
-has the same source and the same arrow as `e'(s'(z))`, hence equals it because a section of
-`Z_univ` is determined by its source and its arrow, and applying `t'` to that equality gives
+identity `t' ∘ i' = s'` is formal: for a section `z` of `Z_univ` the composite `c'(z, i'(z))` has
+the same source and the same arrow as `e'(s'(z))`, hence equals it because a section of `Z_univ` is
+determined by its source and its arrow, and applying `t'` to that equality gives
 `t'(i'(z)) = t'(c'(z, i'(z))) = t'(e'(s'(z))) = s'(z)`.
 
 ## Main definitions
@@ -49,52 +42,20 @@ has the same source and the same arrow as `e'(s'(z))`, hence equals it because a
   `AlgebraicGeometry.Space.FinitePartUniversalOpen.compAt_inverse_left` and
   `AlgebraicGeometry.Space.FinitePartUniversalOpen.compAt_inverse_right`: the groupoid
   identities of `c'` read on sections.
-* `AlgebraicGeometry.Space.FinitePartUniversalOpen.pointwiseGroupoid`: the pointwise groupoid
-  condition, which is the tenth and last field of
+* `AlgebraicGeometry.Space.FinitePartUniversalOpen.pointwiseGroupoid`: the sections over every test
+  scheme form a groupoid, the field `pointwiseGroupoid` of
   `AlgebraicGeometry.GroupoidInAlgebraicSpaces` for the finite part.
 * `AlgebraicGeometry.Space.FinitePartUniversalOpen.arrows_ext`: a section of `Z_univ` is
   determined by its source and its arrow.
 
 ## Implementation notes
 
-Everything is carried by the data of a `AlgebraicGeometry.Space.FinitePartUniversalOpen G`, as
-in the modules it continues: **no separatedness, finite type or étaleness hypothesis appears**.
-No further hypothesis is carried by any declaration here.
+`Z_univ` is an open subspace of `R ×_{s, U, g} U'`, so by `arrows_ext` a section is determined by
+its two projections, and each identity of `c'` reduces to the corresponding identity of `c` and the
+computation of the source.
 
-`AlgebraicGeometry.Space.FinitePartUniversalOpen.arrows_ext` is what makes the element-level
-groupoid identities cheap: `Z_univ` is an open subspace of `R ×_{s, U, g} U'`, so a section of
-it is determined by the pair `(s'(y), z(y))` of its two projections, and each identity of `c'`
-reduces to the corresponding identity of `c` together with the computation of the source.
-
-The pointwise groupoid is built with `Equiv.refl` as its `arrowEquiv`: the arrows of the
-category put on the sections of `U'` over a test scheme are *by definition* the sections of
-`Z_univ` with prescribed source and target, and composition is *by definition*
-`AlgebraicGeometry.Space.FinitePartUniversalOpen.compAt`, which is the composition the
-structure's `pointwiseGroupoid` field asks about; so the `comp_eq` field holds by `rfl` and
-nothing is transported.
-
-`map_id` of the morphism of groupoids is not proved by hand: the identity arrow of an evaluated
-groupoid is defined through a chosen witness of the pointwise groupoid condition, which need
-not be the witness constructed here, so it is obtained from `map_source`, `map_target` and
-`map_comp` by `AlgebraicGeometry.Space.mapIdentityOfMapComp`.
-
-### What is not reached
-
-The groupoid and its morphism are assembled, so all ten fields of
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces` and all five fields of
-`AlgebraicGeometry.GroupoidInAlgebraicSpaces.Hom` are available for the finite part. Not
-addressed here are the remaining assertions attached to Stacks 04RU and 04RT beyond clause (3)
-of 04RU: that the projection `g : U' ⟶ U` is étale and that `s'` is finite are proved in the
-earlier modules and are not re-expressed as properties of
-`AlgebraicGeometry.Space.FinitePartUniversalOpen.groupoid`; the uniqueness of the finite part,
-the general form of Stacks 04RT for an arbitrary pair and an arbitrary arrow, and the
-consequences drawn in Stacks 03FM and 0DTC are not touched.
-
-## References
-
-* [Stacks Project, Tag 043W](https://stacks.math.columbia.edu/tag/043W)
-* [Stacks Project, Tag 04RT](https://stacks.math.columbia.edu/tag/04RT)
-* [Stacks Project, Tag 04RU](https://stacks.math.columbia.edu/tag/04RU)
+The arrows of the pointwise groupoid are by definition the sections of `Z_univ` with prescribed
+source and target, and its composition is `compAt`.
 -/
 
 @[expose] public noncomputable section

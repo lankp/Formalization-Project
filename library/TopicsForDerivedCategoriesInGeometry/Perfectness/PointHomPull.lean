@@ -144,7 +144,7 @@ private theorem nonempty_pull_sheafHomObj_push_iso
   let e₁ : (pull s).obj ((push t).obj (structureDerived W)) ≅
       (push (pullback.snd t s)).obj (structureDerived (pullback t s)) :=
     @asIso _ _ _ _ _ hbc ≪≫ (push _).mapIso (smallEtaleDerivedPullbackUnitIso B S hS _)
-  -- Lemma 2.16
+  -- `Ls^*` commutes with `R𝓗om(E, -)` for `s` flat and `E` pseudo-coherent
   have hρ := AlgebraicSpace.isIso_sheafHomPullbackMap_of_hasFiniteTorDimension s
     (HasFiniteTorDimension.of_isFlat hflat) hXqc hXqs hU E hpc _ ⟨hG.1.1, hG.2⟩
   exact ⟨@asIso _ _ _ _ _ hρ ≪≫ ((AlgebraicSpace.sheafHom U).obj (op ((pull s).obj E))).mapIso e₁⟩

@@ -122,9 +122,11 @@ def tensorPushforwardQc {E : DerivedCategory X.Modules} (hE : derivedQuasiCohere
     quasiCoherentDerivedCategory X ⥤ quasiCoherentDerivedCategory Y :=
   Scheme.tensorRightQc hE ⋙ g.derivedPushforwardQc
 
-/-- The complex $\mathbf{R}\mathcal{H}om(E, g^\times\mathcal{O}_Y)$ represents the functor
-$M \mapsto \operatorname{Hom}(\mathbf{R}g_*(M \otimes^{\mathbf{L}} E), \mathcal{O}_Y)$ on the
-complexes with quasi-coherent cohomology, by the adjunctions of [Stacks, Tags 08J8, 0A9E]. -/
+/-- The complex $\mathbf{R}\mathcal{H}om(E, g^\times\mathcal{O}_Y)$ represents the functor $M
+\mapsto \operatorname{Hom}(\mathbf{R}g_*(M \otimes^{\mathbf{L}} E), \mathcal{O}_Y)$ on the complexes
+with quasi-coherent cohomology, by the adjunction between the derived tensor product and
+$\mathbf{R}\mathcal{H}om$ ([Stacks, Tag 08J8]) and that between $\mathbf{R}g_*$ and $g^\times$
+([Stacks, Tag 0A9E]). -/
 def relativeDualRepresentableBy {E : DerivedCategory X.Modules}
     (hE : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) E)
     (hE' : derivedQuasiCoherent X E) :

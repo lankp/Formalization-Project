@@ -12,11 +12,11 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInvers
 /-!
 # Restricting a compactification to opens of the source and the target
 
-Let `f : X ⟶ Y` be a morphism of `AlgebraicGeometry.FTS S` with a compactification `X ⟶ X̄ ⟶ Y`,
-and let `j : U ⟶ X`, `i : V ⟶ Y` be open immersions with `j ≫ f = g ≫ i`. Then `U ⟶ X̄ ×_Y V ⟶ V`
-is a compactification of `g : U ⟶ V`. It gives `(f^!E)|_U ≅ g^!(E|_V)` if the map of
-[Stacks, Tag 0A9L] for the cartesian square `X̄ ×_Y V ⟶ X̄` over `V ⟶ Y` is invertible at `E`. This
-is a step of [Stacks, Tag 0BV2].
+Let `f : X ⟶ Y` be a morphism of `AlgebraicGeometry.FTS S` with a compactification `X ⟶ X̄ ⟶ Y`, and
+let `j : U ⟶ X`, `i : V ⟶ Y` be open immersions with `j ≫ f = g ≫ i`. Then `U ⟶ X̄ ×_Y V ⟶ V` is a
+compactification of `g : U ⟶ V`. It gives `(f^!E)|_U ≅ g^!(E|_V)` if the restriction map
+`(ā E)|_{X̄ ×_Y V} ⟶ ā'(E|_V)` ([Stacks, Tag 0A9L]) for the cartesian square `X̄ ×_Y V ⟶ X̄` over
+`V ⟶ Y` is invertible ([Stacks, Tag 0BV2], in the proof).
 
 ## Main definitions
 
@@ -107,7 +107,8 @@ instance : CompactSpace (pullback c.toBase i.left : Scheme.{u}) :=
 instance : QuasiSeparatedSpace (pullback c.toBase i.left : Scheme.{u}) :=
   quasiSeparatedSpace_of_quasiSeparated (pullback.snd c.toBase i.left)
 
-/-- The map of [Stacks, Tag 0A9L] for the cartesian square `X̄ ×_Y V ⟶ X̄` over `V ⟶ Y`. -/
+/-- The restriction map `(ā E)|_{X̄ ×_Y V} ⟶ ā'(E|_V)` ([Stacks, Tag 0A9L]) for the cartesian square
+`X̄ ×_Y V ⟶ X̄` over `V ⟶ Y`. -/
 abbrev restrictOpenRestrictionMap :=
   OpenImmersion.twistedInverseImageRestrictionMap (pullback.fst c.toBase i.left)
     (pullback.snd c.toBase i.left) c.toBase i.left
@@ -118,8 +119,8 @@ abbrev restrictOpenRestrictionMap :=
     (OpenImmersion.isQuasicoherent_homology_derivedRestrict _)
     (OpenImmersion.isQuasicoherent_homology_derivedRestrict _) (IsPullback.of_hasPullback _ _)
 
-/-- `(f^!E)|_U ≅ g^!(E|_V)` at the restricted compactification, wherever the map of
-[Stacks, Tag 0A9L] for the square `X̄ ×_Y V ⟶ X̄` over `V ⟶ Y` is invertible at `E`. -/
+/-- `(f^!E)|_U ≅ g^!(E|_V)` at the restricted compactification, wherever the restriction map
+`restrictOpenRestrictionMap` is invertible at `E`. -/
 def upperShriekRestrictOpenObjIsoOfIsIso (E : quasiCoherentDerivedCategory Y.left)
     [IsIso ((restrictOpenRestrictionMap (f := f) (i := i) (c := c)).app E)] :
     (quasiCoherentDerivedPullback' j.left).obj ((schemeShriek f c).obj E) ≅

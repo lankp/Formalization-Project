@@ -24,9 +24,9 @@ the relative Proj construction consumes.
   `Sym^n(E₁) ⟶ Sym^n(E₂)` of presheaves of modules.
 * `DCAG.SymGraded.schemeSymAlgebraHom`: the induced homomorphism
   `Sym(E₁) ⟶ Sym(E₂)` of sheaves of graded algebras on a scheme.
-* `DCAG.SymGraded.schemeSheafGradedAlgebraHom`: **the same as a
-  `DCAG.AlgebraicGeometry.RelativeProjMapDomain.SheafGradedAlgebraHom`**, the input of Tag
-  07ZG's relative Proj morphism.
+* `DCAG.SymGraded.schemeSheafGradedAlgebraHom`: the same as a
+  `DCAG.AlgebraicGeometry.RelativeProjMapDomain.SheafGradedAlgebraHom`, which induces a morphism of
+  relative `Proj`s ([Stacks, Tag 07ZG]).
 
 ## Main results
 
@@ -47,13 +47,6 @@ unit.
 * [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
 * [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
 * [Stacks Project, Tag 07ZG](https://stacks.math.columbia.edu/tag/07ZG)
-
-## Not done here
-
-No tag attribute is attached: the functoriality of the symmetric algebra is an input of the tags
-that use it, not a clause of one. Nothing is said about the universal property of the symmetric
-algebra, nor about surjectivity of the induced map on homogeneous sections, which is the separate
-hypothesis `DCAG.AlgebraicGeometry.ProjBundleSurjection.SurjectiveOnAffineSections`.
 -/
 
 @[expose] public noncomputable section
@@ -158,11 +151,10 @@ public theorem schemeSymAlgebraHom_app_one (U : (Opens X.carrier)ᵒᵖ) :
       (PresheafOfModules.sheafifyUnit (𝟙 X.ringCatSheaf.obj) (siteGradedPiece E₂.val 0)) U)
     (siteGradedPieceMap_siteOne u.val U))
 
-/-- **Functoriality of the sheafified symmetric algebra, in the form the relative Proj
-construction consumes.** A morphism `u : E₁ ⟶ E₂` of modules whose symmetric algebras have
-quasi-coherent homogeneous pieces induces a homomorphism of the sheaf-level graded
-`𝒪_X`-algebras `Sym(E₁) ⟶ Sym(E₂)`, which is the input of Tag 07ZG's open `U(ψ)` and its
-morphism of relative projective spectra. -/
+/-- **Functoriality of the symmetric algebra, for the construction of the relative `Proj`.** A
+morphism `u : E₁ ⟶ E₂` of modules whose symmetric algebras have quasi-coherent homogeneous pieces
+induces a homomorphism of the sheaf-level graded `𝒪_X`-algebras `Sym(E₁) ⟶ Sym(E₂)`, which induces a
+morphism of relative `Proj`s on an open ([Stacks, Tag 07ZG]). -/
 public def schemeSheafGradedAlgebraHom (hqc₁ : IsQuasicoherentPieces E₁)
     (hqc₂ : IsQuasicoherentPieces E₂) :
     SheafGradedAlgebraHom (schemeSheafGradedAlgebra E₁ hqc₁)

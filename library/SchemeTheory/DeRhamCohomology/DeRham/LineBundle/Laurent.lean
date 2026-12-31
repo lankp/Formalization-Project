@@ -50,8 +50,7 @@ The Laurent algebra of an invertible module `L` on a scheme is the graded algebr
   algebra of the line bundle commutes, in every pair of degrees.
 * `DCAG.LineBundle.Situation.isQuasicoherent_coprod_tensorPower`: the direct sum `⨁_{n ∈ ℤ} L^{⊗ n}`
   of the integer tensor powers of the line bundle is quasi-coherent: an open trivializing `L`
-  trivializes every tensor power of `L` at once, which is the uniformity of the covering family that
-  Tag 01CL requires.
+  trivializes every tensor power of `L` at once, so one covering serves for all summands.
 
 ## References
 
@@ -69,8 +68,8 @@ namespace DCAG.LineBundle
 
 variable (D : Situation.{u})
 
-/-- The line bundle of a situation is invertible in the spelling the tensor powers of Tag 01CU are
-indexed by. -/
+/-- The line bundle of a situation is invertible, in the form in which the integer tensor powers
+need it. -/
 instance Situation.isInvertible_stacks :
     DCAG.SheafOfModules.IsInvertible D.X.sheaf.obj D.X.ringCatSheaf.property D.L := D.invertible
 
@@ -127,8 +126,8 @@ instance Situation.isLocallyTrivial : DCAG.SheafOfModules.Invertible.IsLocallyTr
     (X := D.X.toRingedSpace) D.L
 
 /-- The direct sum `⨁_{n ∈ ℤ} L^{⊗ n}` of the integer tensor powers of the line bundle is
-quasi-coherent: an open trivializing `L` trivializes every tensor power of `L` at once, which is the
-uniformity of the covering family that Tag 01CL requires. -/
+quasi-coherent: an open trivializing `L` trivializes every tensor power of `L` at once, so one
+covering serves for all summands. -/
 instance Situation.isQuasicoherent_coprod_tensorPower :
     (∐ fun n : ℤ ↦ D.tensorPower n).IsQuasicoherent := by
   have : DCAG.SheafOfModules.Invertible.IsLocallyTrivial

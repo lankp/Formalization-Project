@@ -15,11 +15,11 @@ public import Preliminaries.Categories.Monoidal.Rigid
 /-!
 # The projection formula for a dualizable object
 
-Let `F : C ⥤ D` be a strong monoidal functor with a right adjoint `G`. The projection formula map
-`K ⊗ G E ⟶ G (F K ⊗ E)` is the transpose of `F (K ⊗ G E) ⟶ F K ⊗ F G E ⟶ F K ⊗ E`. If it is an
+Let `F : C ⥤ D` be a strong monoidal functor with a right adjoint `G`. The projection formula map `K
+⊗ G E ⟶ G (F K ⊗ E)` is the transpose of `F (K ⊗ G E) ⟶ F K ⊗ F G E ⟶ F K ⊗ E`. If it is an
 isomorphism and `G` has a right adjoint `a`, then the transpose of its inverse followed by the
-counit is a map `F K ⊗ a L ⟶ a (K ⊗ L)`; for `F = Lf^*` and `G = Rf_*` it is that of Equation
-48.8.0.1 of [Stacks, Tag 0A9S].
+counit is a map `F K ⊗ a L ⟶ a (K ⊗ L)`. For a morphism `f` of schemes, `F = Lf^*` and `G = Rf_*`,
+it is the map `Lf^* K ⊗ a(𝒪) ⟶ a(K)` of [Stacks, Tag 0A9S] if `L` is the structure sheaf `𝒪`.
 
 ## Main definitions
 

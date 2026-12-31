@@ -97,8 +97,9 @@ abbrev compactificationTwistedPlus (j : CompactificationOf (Over.mk f.left)) :
     quasiCoherentDerivedCategoryPlusAtModel Y.left ⥤ quasiCoherentDerivedCategory j.space :=
   ObjectProperty.ι (isBoundedBelowQuasiCoherentAtModel Y.left) ⋙ compactificationTwisted f j
 
-/-- **The upper shriek functor `f^! = j^* ∘ ā` of a compactification** on `D⁺_QCoh(𝒪_Y)`: the
-functor of [Stacks, Tag 0A9Y]. -/
+/-- **The upper shriek functor `f^! = j^* ∘ ā` of a compactification** on `D⁺_QCoh(𝒪_Y)`, where `j`
+is the open immersion and `ā` the right adjoint of the derived direct image along the proper
+morphism `X̄ ⟶ Y` ([Stacks, Tag 0A9Y]). -/
 def compactificationUpperShriek (j : CompactificationOf (Over.mk f.left)) :
     quasiCoherentDerivedCategoryPlusAtModel Y.left ⥤ quasiCoherentDerivedCategory X.left :=
   letI := AlgebraicGeometry.isLeftAdjoint_qcqsQuasiCoherentDerivedPushforward j.toBase

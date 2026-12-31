@@ -60,8 +60,8 @@ theorem irreducibleSpace_primeSpectrum_of_isIntegral (K R : Type u) [Field K] [C
       fun _ ↦ PrimeSpectrum.preconnectedSpace_iff_isIdempotentElem.mp inferInstance _
   ⟨inferInstance⟩
 
-/-- An algebraic field extension that is separable in the sense of [Stacks, Tag 030O] is separable
-in the sense of `Algebra.IsSeparable`. -/
+/-- An algebraic field extension that is separable by `Algebra.IsSeparableExtension`, the notion for
+arbitrary extensions ([Stacks, Tag 030O]), is separable by `Algebra.IsSeparable`. -/
 theorem isSeparable_of_isSeparableExtension_of_isAlgebraic (k K : Type*) [Field k] [Field K]
     [Algebra k K] [Algebra.IsAlgebraic k K] [Algebra.IsSeparableExtension k K] :
     Algebra.IsSeparable k K := by

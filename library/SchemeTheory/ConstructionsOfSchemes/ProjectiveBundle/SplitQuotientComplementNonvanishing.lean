@@ -115,11 +115,11 @@ theorem nonvanishingLocus_eq_univ_of_isIso (M : Y.Modules) (y : Γ(M, ⊤))
   exact Set.eq_univ_of_forall fun p =>
     DCAG.Ample.Γgerm_notMem_maximalSmul_of_eq_one Y p (1 : Γ(Y, ⊤)) rfl
 
-/-- **A section becomes an isomorphism after pullback along a morphism landing in its
-nonvanishing locus.** For `ℒ` invertible on `Y`, `x` a global section and `f : T ⟶ Y` with image
-inside the nonvanishing locus of `x`, the pullback along `f` of the morphism `𝒪_Y ⟶ ℒ` of `x` is
-an isomorphism: by Stacks Tag 0H78 the pulled-back section vanishes nowhere, so by Stacks Tag 01CY
-its morphism is an isomorphism, and the two morphisms differ by the comparison `f^*𝒪_Y ≅ 𝒪_T`. -/
+/-- **A section becomes an isomorphism after pullback along a morphism landing in its nonvanishing
+locus.** For `ℒ` invertible on `Y`, `x` a global section and `f : T ⟶ Y` with image inside the
+nonvanishing locus of `x`, the pullback along `f` of the morphism `𝒪_Y ⟶ ℒ` of `x` is an
+isomorphism: the pulled-back section vanishes nowhere, so its morphism is an isomorphism ([Stacks,
+Tags 0H78 and 01CY]), and the two morphisms differ by the comparison `f^*𝒪_Y ≅ 𝒪_T`. -/
 theorem isIso_pullback_map_unitHomEquivTop_of_range_subset (L : Y.Modules)
     [hL : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
     (x : Γ(L, ⊤)) (f : T ⟶ Y) (h : Set.range f.base ⊆ DCAG.Ample.nonvanishingLocus L x) :
@@ -161,9 +161,8 @@ theorem range_subset_nonvanishingLocus_of_isIso_pullback_map (L : Y.Modules) (x 
   rw [nonvanishingLocus_eq_univ_of_isIso]
   trivial
 
-/-- **Stacks Tag 0H78 with Tag 01CY, as an equivalence**: for `ℒ` invertible, the morphism of a
-global section pulls back to an isomorphism along `f` exactly when `f` lands in the nonvanishing
-locus of the section. -/
+/-- For `ℒ` invertible, the morphism of a global section pulls back to an isomorphism along `f`
+exactly when `f` lands in the nonvanishing locus of the section. -/
 theorem isIso_pullback_map_unitHomEquivTop_iff (L : Y.Modules)
     [DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
     (x : Γ(L, ⊤)) (f : T ⟶ Y) :

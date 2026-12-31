@@ -16,59 +16,32 @@ public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorToTensorCommShift
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The derived tensor product on a ringed site exists
+# The derived tensor product on a ringed site in one universe exists
 
-Stacks Tag 06YU: the derived tensor product of sheaves of modules on a ringed site, as a
-bifunctor on the unbounded derived category, with its comparisons with the ordinary total
-tensor product on K-flat complexes, its canonical map to that total tensor product for
-arbitrary complexes, and exactness in each variable.
+The derived tensor product of sheaves of modules on a ringed site is a bifunctor on the unbounded
+derived category, exact in each variable, with a natural map to the total tensor product that is an
+isomorphism if one of the two complexes is K-flat.
 
-## Main results
+## Main definitions
 
 * `DCAG.DerivedTensor.RingedSite.derivedTensorProductConstruction`: the construction, with
   the two-variable shift structure of the derived bifunctor.
 * `DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct`: the derived tensor product,
   the construction made opaque with `irreducible_def` (defining equation
   `canonicalDerivedTensorProduct_def`, restated as `canonicalDerivedTensorProduct_eq`).
-* `DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor`: its bifunctor, for clients.
+* `DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor`: its bifunctor.
 
 ## Implementation notes
 
 The bifunctor is `CochainComplex.KFlatBifunctor.derivedBifunctor` at the tensor bifunctor
-`DCAG.SheafOfModules.Tensor.sheafTensor`, i.e. the descent of `Tot(- ⊗_O -)` along the two K-flat
-localizations of `Tag06YUPieces`. Instance search finds the two localizations it needs, from the
-K-flat resolutions of Tag 06YS registered as
-`DCAG.DerivedTensor.RingedSite.kFlatLocalizer_hasLeftResolutions` and
-`DCAG.DerivedTensor.RingedSite.kFlatLocalizerLeft_hasLeftResolutions`. The resolutions that
-`CochainComplex.KFlatBifunctor.toTensor` takes explicitly are
-`DCAG.DerivedTensor.RingedSite.exists_kFlat_quasiIso`, stated at the narrowed universes of
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`. That structure is what pins all four
-universes of the source statement to a single `u` and asks `SmallCategory`, as recorded in
-`Tag06YU`. **The statement is therefore narrower than the source in exactly one respect**: the
-site's object, hom, ring and module universes are independent in Tag 06YU itself and are all `u`
-here, and the site carries `SmallCategory`. The narrowing is inherited from that structure,
-which was written against the tagged
-`DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution` at the same universes, and is not
-introduced here; the derived category's own hom universe stays independent, as
-`HasDerivedCategory.{d}`. The universe-free counterpart of the structure,
-`DCAG.SheafOfModules.DerivedTensorProduct`, is constructed by
-`DCAG.SheafOfModules.FreeSections.derivedTensorProduct`.
+`DCAG.SheafOfModules.Tensor.sheafTensor`: the total tensor product `Tot(- ⊗_O -)` descends along the
+localizations of the K-flat complexes, which have resolutions by
+`DCAG.DerivedTensor.RingedSite.exists_kFlat_quasiIso`. The comparison for a K-flat right factor is
+part of this descent. The one for a K-flat left factor is the canonical map
+`CochainComplex.KFlatBifunctor.toTensor`.
 
-The one design choice worth stating is which of the three comparison fields is taken as
-primitive. The *right* one-sided comparison is, and it serves as the two-sided `comparison`
-as well — a comparison isomorphism on two K-flat complexes natural in both variables is
-exactly what that field asks for, so the two `_eq_comparison` fields on the right-hand side
-hold by `rfl`. The *left* comparison is then not a second descent but
-`asIso (CochainComplex.KFlatBifunctor.toTensor …)`: the canonical map to the total tensor
-product is invertible as soon as the left factor is K-flat
-(`isIso_toTensor_of_kFlatLeft`, which is `quasiIso_of_kFlatLeft` and nothing more), and with
-that reading its naturality is `toTensor_naturality` and its agreement with the two-sided
-comparison is `toTensor_eq_comparisonRight`. So the arithmetic of the statement is: the one
-genuinely new construction is `toTensor`, and the six remaining fields follow from
-its characterization.
-
-K-flatness in the statement is right-K-flatness, so the left comparison's hypothesis has to be
-carried across by `DCAG.DerivedTensor.RingedSite.kFlatLeft_of_kFlat`, the symmetry of `⊗_O`.
+The objects, morphisms, rings and modules of the site live in one universe `u`. For objects in
+another universe see `DCAG.SheafOfModules.canonicalDerivedTensorProduct`.
 
 ## References
 

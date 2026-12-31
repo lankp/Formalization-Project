@@ -14,62 +14,40 @@ public import Preliminaries.CohomologyOnSites.TorAmplitude.Restriction
 public import Preliminaries.DerivedCategories.StupidTruncation
 
 /-!
-# The finite Tor amplitude of Stacks 0FPV, on a ringed site
+# An object of `D(O)` with a left dual locally has finite Tor amplitude
 
-Let `(C, O)` be a ringed site, let `N` be a left dual of `M` in the monoidal category `D(O)` of
-Stacks 0FPT, and suppose `M` is concentrated in degrees `≤ b`. Then every object `V` of `C`
-admits a covering family along each member `W` of which `M|_W` has **Tor amplitude in `[c, b]`**
-for some `c`.
+Let `(C, O)` be a ringed site, let `N` be a left dual of `M` in the monoidal category `D(O)`, and
+suppose `M` is concentrated in degrees `≤ b`. Then every object `V` of `C` has a covering family
+along each member `W` of which `M|_W` has Tor amplitude in `[c, b]` for some `c`.
 
-This is the source's third truncation, the one that reads *"Thus we find that we may assume `M`
-is a direct summand in `D(O)` of a bounded complex of flat modules. In particular, we find `M`
-has finite tor amplitude."* Being bounded above, `M` is represented by a complex `M^•` of flat
-modules with `M^i = 0` for `i > b` (Stacks 05T7 applied to the flat covers of Stacks 03EW, which
-is `DCAG.SheafOfModules.DerivedTensorProduct.exists_flat_isStrictlyLE`); the
-sections `fᵢ` occurring in `η(1) = ∑ᵢ fᵢ ⊗ gᵢ` sit in finitely many degrees, all `≥ c` for `c`
-small enough, so they all lift through the **brutal truncation** `σ^{≥c}M^•`, and `M|_W` is a
-retract of that truncation by
-`AlgebraicGeometry.RingedSite.exists_presieve_localRetract`. The truncation is a bounded complex
-of flat modules, so its restriction to the slice has Tor amplitude in `[c, b]` by Stacks 08G1,
-and Tor amplitude passes to a retract.
-
-Nothing below is a clause of a tag; this is a step of a proof, so no `@[stacks …]` attribute is
-attached.
+Being bounded above, `M` is represented by a complex `M^•` of flat modules with `M^i = 0` for `i >
+b` (`DCAG.SheafOfModules.DerivedTensorProduct.exists_flat_isStrictlyLE`). Locally the coevaluation
+is given by `η(1) = ∑ᵢ fᵢ ⊗ gᵢ`. The finitely many sections `fᵢ` lie in degrees `≥ c` for `c` small
+enough, so they lift through the brutal truncation `σ^{≥c}M^•`, and `M|_W` is a retract of that
+truncation, by `AlgebraicGeometry.RingedSite.exists_presieve_localRetract`. The truncation is a
+bounded complex of flat modules, so it has Tor amplitude in `[c, b]`, and Tor amplitude passes to a
+retract.
 
 ## Main results
 
 * `AlgebraicGeometry.RingedSite.exists_presieve_hasTorAmplitude_of_exactPairing`: the statement
-  above, with the interval `[c, b]` exhibited.
-* `AlgebraicGeometry.RingedSite.locallyHasFiniteTorDimension_of_exactPairing_of_isLE`: the same
-  conclusion in the shape Stacks 08G8 consumes — such an `M` *locally has finite Tor dimension*.
+  above.
+* `AlgebraicGeometry.RingedSite.locallyHasFiniteTorDimension_of_exactPairing_of_isLE`: such an `M`
+  locally has finite Tor dimension.
 
 ## Implementation notes
 
-**Why the brutal truncation and not the canonical one.**
-`AlgebraicGeometry.RingedSite.exists_presieve_isLE`, the first truncation, cuts `M^•` *above* with
-`τ_{≤ b}`, whose top term is a module of cocycles and so carries no flatness. Here the cut is
-*below*, and the brutal truncation `HomologicalComplex.stupidTrunc` is used precisely because it
-keeps the terms of `M^•` unchanged — `σ^{≥c}M^•` has the terms `M^i` for `i ≥ c` and zero below, so
-flatness of the terms survives it, which is what Stacks 08G1 needs. It is also what makes the
-inclusion `σ^{≥c}M^• ⟶ M^•` a degreewise monomorphism and an isomorphism in every degree `≥ c`, the
-two properties the retract step consumes: the mono hypothesis of
-`DCAG.Cohomology.LeftDualPerfect.mono_mapBifunctorMap_f_general` and the lifting of the
-prescribed sections.
+The brutal truncation `HomologicalComplex.stupidTrunc` keeps the terms of `M^•` in degrees `≥ c`, so
+they stay flat, and the inclusion `σ^{≥c}M^• ⟶ M^•` is a monomorphism in each degree and an
+isomorphism in the degrees `≥ c`.
 
-**Why the hypothesis `M.IsLE b` is not removed here.** The bounded above flat representative
-exists only for a bounded above object, and the first truncation delivers that bound only *after
-restricting to a slice*. Composing the two steps is therefore a statement about the slice
-`(C/W, O|_W)` — which is again a `RingedSite.{u, u, u}` — and not a strengthening of this
-statement; it is the same reduction Stacks 08G8 performs on Stacks 08G7 in
-`StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/PerfectnessCriterion.lean`, and it is
-carried out there and not here.
+An object with a left dual is locally bounded above, by
+`AlgebraicGeometry.RingedSite.exists_presieve_isLE`, so the bound `b` exists after restriction to
+the members of a covering.
 
-**The derived tensor product is a parameter.** Tor amplitude on the slice over `W` is measured
-against a derived tensor product datum *on that slice*, and no datum on `C` measures anything on
-`C/W`; this is the same reason
-`DCAG.SheafOfModules.DerivedTensorProduct.LocallyHasFiniteTorDimension` takes a family `T`.
-Nothing below compares two data: the Tor amplitude of the truncation is read off its own flat
-representative on the slice, by the direction of Stacks 08G1 which needs no input.
+The Tor amplitude over `W` is measured with a derived tensor product on the slice site over `W`, so
+a family of derived tensor products is a parameter, as in
+`DCAG.SheafOfModules.DerivedTensorProduct.LocallyHasFiniteTorDimension`.
 
 ## References
 
@@ -124,7 +102,7 @@ variable (X : RingedSite.{u, u, u})
     HomologicalComplex.HasMapBifunctor K L
       (DCAG.SheafOfModules.Tensor.sheafTensor (X.over W).O) (ComplexShape.up ℤ)]
 
-/-- The tensor bifunctor of a slice is additive, at the spelling Stacks 08G1 needs. -/
+/-- The tensor bifunctor of a slice is additive. -/
 local instance torTensorAdditive' (W : X.C) :
     (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (X.over W).O).Additive :=
   hTorTensor W
@@ -197,7 +175,7 @@ private theorem hasTorAmplitude_stupidTrunc
     (((restriction X W).mapDerivedCategoryFactors.app
       (Mc.stupidTrunc (embeddingUpIntGE c))).symm)
 
-/-- **The finite Tor amplitude of the proof of Stacks 0FPV, on a ringed site.** If `M` has a left
+/-- **An object with a left dual locally has finite Tor amplitude.** If `M` has a left
 dual in `D(O)` and is concentrated in degrees `≤ b`, then every object `V` of `C` admits a
 covering family over each member `W` of which `M|_W` has Tor amplitude in `[c, b]` for some `c`:
 it is a retract of the brutal truncation `σ^{≥c}M^•|_W` of a flat representative of `M`
@@ -245,9 +223,8 @@ theorem exists_presieve_hasTorAmplitude_of_exactPairing (V : X.C)
   have hamp := hasTorAmplitude_stupidTrunc X Mc b c hMflat W (T W)
   exact ⟨c, hasTorAmplitude_of_retract (T W) r.i r.r r.retract c b hamp⟩
 
-/-- **An object of `D(O)` with a left dual which is bounded above locally has finite Tor
-dimension**, Stacks 08FZ (3), which is the form the perfectness criterion of Stacks 08G8 consumes.
-Every object of `C` carries the covering family of
+/-- **An object of `D(O)` with a left dual which is bounded above locally has finite Tor dimension**
+([Stacks, Tag 08FZ]). Every object of `C` carries the covering family of
 `AlgebraicGeometry.RingedSite.exists_presieve_hasTorAmplitude_of_exactPairing`, and the interval it
 exhibits over each member is nonempty on the right by construction. -/
 theorem locallyHasFiniteTorDimension_of_exactPairing_of_isLE

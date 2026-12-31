@@ -18,9 +18,10 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartOfOpe
 /-!
 # The relative spectrum of a bounded quasi-coherent algebra on an algebraic space
 
-Let `X` be an algebraic space over a scheme `S` of a big fppf site and `𝒜` a quasi-coherent sheaf
-of commutative `𝒪_X`-algebras with fewer than `B.cutoff` sections over every étale chart.  This
-file assembles the relative spectrum `\underline{Spec}_X(𝒜)` of Stacks 081W from its functor of
+Let `X` be an algebraic space over a scheme `S` of a big fppf site and `𝒜` a quasi-coherent sheaf of
+commutative `𝒪_X`-algebras with fewer than `B.cutoff` sections over every étale chart. This file
+assembles the relative spectrum `\underline{Spec}_X(𝒜)`, the algebraic space affine over `X` on
+which the direct image of the structure sheaf is `𝒜` ([Stacks, Tag 081W]), from its functor of
 points `P = AlgebraicGeometry.Space.relativeSpecPoints 𝒜`:
 
 * `P` is an algebraic space and `π : P ⟶ X` is representable and affine: over every affine open `V`

@@ -74,8 +74,8 @@ def derivedRestrictSquareIso (f : A ⟶ B) (g : B ⟶ C) (f' : A ⟶ B') (g' : B
     derivedRestrict g ⋙ derivedRestrict f ≅ derivedRestrict g' ⋙ derivedRestrict f' :=
   factorIso f g (f ≫ g) rfl ≪≫ (factorIso f' g' (f ≫ g) w.symm).symm
 
-/-- The comparison for a morphism equal to a composite is the comparison for the composite of
-[Stacks, Tag 0D5S] followed by the isomorphism that the equality gives. -/
+/-- The comparison `Lg^* ⋙ Lf^* ≅ Lk^*` for a morphism `k` equal to `f ≫ g` is the comparison for
+the composite followed by the isomorphism that the equality gives. -/
 theorem factorIso_eq_trans_eqToIso (f : A ⟶ B) (g : B ⟶ C) {k : A ⟶ C} (h : f ≫ g = k) :
     factorIso f g k h = DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f g ≪≫
       eqToIso (congrArg (fun m : A ⟶ C ↦ derivedRestrict m) h) := by

@@ -12,7 +12,7 @@ public import Mathlib.CategoryTheory.Whiskering
 /-!
 # Pasting a comparison in the middle of a composite of functors
 
-The transformation `(g ∘ f)^! ⟶ f^! ∘ g^!` of [Stacks, Tag 0ATX] rewrites the first and the last
+The transformation `(g ∘ f)^! ⟶ f^! ∘ g^!` ([Stacks, Tag 0ATX]) rewrites the first and the last
 functor of a composite by isomorphisms and applies a base change map in the middle.  This file
 states that shape for arbitrary functors.
 

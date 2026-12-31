@@ -17,10 +17,9 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Assembled
 # The twists on a relative projective spectrum and their chart formulas
 
 Let `S` be a scheme and `A` a commutative, nonnegatively graded, quasi-coherent graded
-`𝒪_S`-algebra. `TwistData` is the structure of [Stacks, Tag 01NR]: the twists on the relative
-`Proj`, glued from those of the charts, with their products and with the sections of homogeneous
-elements. `ChartData` and `IsGradedChartIso` are its part on the affine charts; `IsUniqueTwistData`
-and `DeterminesChartIso` are its two uniqueness assertions.
+`𝒪_S`-algebra. `TwistData` is the structure of all twists ([Stacks, Tag 01NR]): the twists on the
+relative `Proj`, glued from those of the charts, with their products and with the sections of
+homogeneous elements. `ChartData` and `IsGradedChartIso` are its part on the affine charts.
 
 ## Main definitions
 

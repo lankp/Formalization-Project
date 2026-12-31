@@ -9,7 +9,7 @@ public import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.Perfect
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Adjoint
 
 /-!
-# GL26 Proposition 6.2: `f`-quasi-perfect implies `f`-perfect
+# Relatively quasi-perfect complexes are relatively perfect
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §6
 (`sec:properness`), **Proposition 6.2** (`prop:stacky_all_coincide`): let `f : Y ⟶ X` be a proper
@@ -69,8 +69,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Converse
 
 /-- Let `E ∈ D_qc(Y)` be pseudo-coherent and `f`-quasi-perfect, and `K₀ = 𝐑𝓗om(E, f^×𝒪_X)`.  If
-`Rf_*(G ⊗^L K₀) ∈ D^{≤ c}` and `A ∈ D^{≥ a}`, then `Hom(G[t], E ⊗^L Lf^*A) = 0` for `t > c - a`: by
-Theorem 5.18 this group is `Hom(Rf_*(G ⊗^L K₀)[t], A)`. -/
+`Rf_*(G ⊗^L K₀) ∈ D^{≤ c}` and `A ∈ D^{≥ a}`, then `Hom(G[t], E ⊗^L Lf^*A) = 0` for `t > c - a`:
+this group is `Hom(Rf_*(G ⊗^L K₀)[t], A)`, as `Rf_*(- ⊗^L K₀)` is left adjoint to `E ⊗^L Lf^*(-)`
+(`pushTensorQcHomDualizingAdjPullTensor`, Theorem 5.18). -/
 theorem hom_shift_tensorObj_pull_eq_zero {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsQcqsHom f) (hXqc : IsQuasiCompactSpace B S hS X.1)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
@@ -111,7 +112,9 @@ quasi-separated; and `X` quasi-compact), and let
 `E ∈ D_qc(Y)` be pseudo-coherent, bounded above and `f`-quasi-perfect.  Then `E` is `f`-perfect:
 `E ⊗^L Lf^*A ∈ D^b_qc(Y)` for every `A ∈ D^b_qc(X)`.
 
-The proof uses Lemma 6.1, Theorem 5.18 and Lemma 5.10. -/
+For a perfect generator `G` of `D_qc(Y)`, the groups `Hom(G[t], E ⊗^L Lf^*A)` vanish for large `t`
+(`hom_shift_tensorObj_pull_eq_zero`), since `𝐑𝓗om(E, f^×𝒪_X)` is `f`-quasi-perfect (Lemma 5.10); so
+`E ⊗^L Lf^*A` is bounded below (Lemma 6.1). -/
 theorem isRelativelyPerfect_of_isQuasiPerfect_of_isQcqsHom {Y X : AlgebraicSpaces B S hS}
     (f : Y ⟶ X)
     (hf : IsQcqsHom f) (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y}
@@ -148,13 +151,13 @@ theorem isRelativelyPerfect_of_isQuasiPerfect_of_isQcqsHom {Y X : AlgebraicSpace
       (by have := le_max_right 0 (c - a + 1); lia) g⟩
   exact ⟨a₀, b + b', ha₀, hMb⟩
 
-/-! ### Proposition 6.2 -/
+/-! ### Relatively perfect and relatively quasi-perfect complexes agree -/
 
 /-- **Proposition 6.2, "⇐"** (`prop:stacky_all_coincide`): for a proper morphism `f : Y ⟶ X` of
 Noetherian algebraic spaces and `E ∈ D^-_coh(Y)`, if `E` is `f`-quasi-perfect then `E` is
-`f`-perfect.  From theorems of AxiomMath.  As in GL26, this is the special case of the last claim
-(`isRelativelyPerfect_of_isQuasiPerfect`); `D^-_coh` enters as "pseudo-coherent and bounded above"
-(Stacks 08IK). -/
+`f`-perfect.  This is the special case of the last claim
+(`isRelativelyPerfect_of_isQuasiPerfect`): on a Noetherian space the objects of `D^-_coh` are
+pseudo-coherent and bounded above. -/
 theorem isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh {Y X :
     AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hY : IsNoetherianSpace Y) (hf : IsProperHom f)
@@ -170,9 +173,8 @@ theorem isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh {Y X :
 `isRelativelyPerfect_of_isQuasiPerfect`): for a proper morphism `f : Y ⟶ X` of Noetherian algebraic
 spaces and `E ∈ D^-_coh(Y)`, `E` is `f`-perfect iff it is `f`-quasi-perfect, and then
 `E ∈ D^b_coh(Y)`. "⇒" and the boundedness:
-`isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect` (Lemma 5.7, with
-GL26 Proposition 3.12 (3) ⇒ (1), `Perfectness.perf_of_tensorPointBounded`).  "⇐":
-`isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh`.  Otherwise AxiomMath theorems only.
+`isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect`.  "⇐":
+`isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh`.
 
 Source statement: "Let $f\colon Y\to X$ be a proper morphism of Noetherian algebraic spaces. Choose
 $E\in D^-_{\operatorname{coh}}(Y)$. Then $E$ is $f$-perfect if, and only if, it is
@@ -209,8 +211,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **Proposition 6.2** (`prop:stacky_all_coincide`), last claim: let `f : Y ⟶ X`
 be a morphism of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)` pseudo-coherent,
 bounded above and `f`-quasi-perfect.  Then `E` is `f`-perfect
-(`BaseChange.isRelativelyPerfect_of_isQuasiPerfect_of_isQcqsHom`; `f` satisfies the hypotheses of
-Stacks 0E55, Stacks 073B).
+(`BaseChange.isRelativelyPerfect_of_isQuasiPerfect_of_isQcqsHom`; `f` is quasi-compact and
+quasi-separated since `Y` and `X` are).
 
 Source statement: "Let $f\colon Y\to X$ be a proper morphism of Noetherian algebraic spaces. Choose
 $E\in D^-_{\operatorname{coh}}(Y)$. Then $E$ is $f$-perfect if, and only if, it is

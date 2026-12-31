@@ -20,56 +20,15 @@ public import SchemeTheory.Varieties.TwistedSheaf.Dimension
 public import SchemeTheory.Varieties.Defs.Basic
 
 /-!
-# Flat pullback of cycles on varieties
-
-Chapter 43 of the Stacks Project specialises the Chow homology of chapter 42 to varieties over a
-field `k`, that is to the base situation `Spec k` with the zero dimension function
-(`DCAG.Chow.fieldChowSituation`), where the delta-dimension of an integral closed subscheme is
-its dimension. For a flat morphism `f : X ⟶ Y` of varieties over `k` the fibres all have
-dimension `r = dim X - dim Y`, so `f` has relative dimension `r` in the sense of Stacks 02NJ and
-flat pullback raises degrees by `r`. Stacks 0AZF is then the cycle identity of Stacks 02RE read
-in this situation:
-
-`f^*[F]_k = [f^*F]_{k+r}` for `F` coherent on `Y` with `dim Supp(F) ≤ k`.
-
-Stacks 0B0P is the functoriality of Stacks 02RD read in the same situation: for flat morphisms
-`f : X ⟶ Y` and `g : Y ⟶ Z` of varieties over `k` the composite is flat and
-
-`f^* ∘ g^* = (g ∘ f)^*`   as maps `Z_j(Z) ⟶ Z_{j + dim X - dim Z}(X)`,
-
-the degree shift being `(dim X - dim Y) + (dim Y - dim Z)`.
+# The dimension of a variety is finite
 
 ## Main results
 
-* `AlgebraicGeometry.exists_topologicalKrullDim_eq_natCast_of_isVariety` — the dimension of a
-  variety is a natural number.
-
-## Implementation notes
-
-`r = dim X - dim Y` is spelled as a natural number `r` together with the hypothesis
-`dim X = dim Y + r`; no extended-integer subtraction and no truncated natural subtraction occurs.
-The dimensions themselves are `WithBot ℕ∞`-valued, as `TopologicalSpace.topologicalKrullDim` is,
-and the equality says exactly that `r` is the difference. The degree `k + r` of the conclusion is
-ordinary addition in `ℤ`, the degree type of `DCAG.Chow.CycleGroup`; the extended integers
-`EInt` occur only in the dimension hypothesis on the support, where they are needed because the
-delta-dimension of a possibly empty scheme is `⊥`.
-
-The relative dimension is computed from Stacks 02JS. Since `Spec k` has one point, the fibre of
-the structure morphism of a variety through a point is the variety itself, so the local dimension
-of the fibre at that point is the local dimension of the variety, which by Stacks 0A21 is the
-dimension of the variety because a variety is irreducible. Flatness turns the inequality of
-Stacks 02JS for the composition `X ⟶ Y ⟶ Spec k` into an equality, which reads
-`dim X = dim_x(f^{-1}(f x)) + dim Y`; cancelling the finite `dim Y` leaves `r`. Constancy of the
-local dimension of the fibres then gives both halves of `AlgebraicGeometry.RelativeDimension`.
+* `AlgebraicGeometry.exists_topologicalKrullDim_eq_natCast_of_isVariety`: the dimension of a variety
+  over a field is a natural number.
 
 ## References
 
-* [Stacks Project, Tag 0AZF](https://stacks.math.columbia.edu/tag/0AZF)
-* [Stacks Project, Tag 0B0P](https://stacks.math.columbia.edu/tag/0B0P)
-* [Stacks Project, Tag 02RD](https://stacks.math.columbia.edu/tag/02RD)
-* [Stacks Project, Tag 02RE](https://stacks.math.columbia.edu/tag/02RE)
-* [Stacks Project, Tag 02JS](https://stacks.math.columbia.edu/tag/02JS)
-* [Stacks Project, Tag 02NJ](https://stacks.math.columbia.edu/tag/02NJ)
 * [Stacks Project, Tag 0A21](https://stacks.math.columbia.edu/tag/0A21)
 * [Stacks Project, Tag 020D](https://stacks.math.columbia.edu/tag/020D)
 -/

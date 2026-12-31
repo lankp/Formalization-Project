@@ -10,12 +10,13 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 /-!
 # Pasting of base change morphisms: constant pullbacks and pushforwards
 
-[GL26, Lemma 7.21 (2)] applied to the constant pullbacks and pushforwards, whose base change
-morphisms are all invertible.
+The base change morphisms `β` of a composite of two squares are composites of those of the squares
+([GL26, Lemma 7.21 (2)]).  This applies to the constant pullbacks and pushforwards, whose base
+change morphisms are all invertible.
 
 ## Main results
 
-* `DCAG.Examples.beta_vert_comp_const`: non-vacuity of Lemma 7.21 (2).
+* `DCAG.Examples.beta_vert_comp_const`: the pasting law for the constant pullbacks and pushforwards.
 
 ## References
 

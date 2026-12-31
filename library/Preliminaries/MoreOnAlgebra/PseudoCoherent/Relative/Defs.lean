@@ -51,9 +51,10 @@ lemma isPseudoCoherentFrom_iso_iff {R : Type u} [Ring R]
       DCAG.PseudoCoherence.IsPseudoCoherentFrom L m :=
   ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
 
-/-- Stacks 065I (1). An object of `D(A)` is `m`-pseudo-coherent relative to `R` if its
-restriction of scalars along every finite polynomial presentation of `A` over `R` is
-`m`-pseudo-coherent. By Stacks 065H it is equivalent to require this of one presentation. -/
+/-- An object of `D(A)` is `m`-pseudo-coherent relative to `R` if its restriction of scalars along
+every finite polynomial presentation of `A` over `R` is `m`-pseudo-coherent ([Stacks, Tag 065I]). It
+is equivalent to require this of one presentation, by
+`PseudoCoherence.isPseudoCoherentFrom_polynomialPresentation_independent`. -/
 @[stacks 065I "(1)"]
 def IsRelativelyPseudoCoherentFrom
     {R : Type u} {A : Type u} [CommRing R] [CommRing A] [Algebra R A]

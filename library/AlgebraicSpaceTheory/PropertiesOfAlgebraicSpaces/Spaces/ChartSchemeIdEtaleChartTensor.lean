@@ -33,8 +33,9 @@ be quasi-coherent modules on the algebraic space `h_U`. Then `(𝓟 ⊗_𝒪 �
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.representedSmallEtaleModuleInverseTensorIso`: the inverse of the
-  comparison of Stacks 04M0 carries the tensor product sheaf to the tensor product sheaf.
+* `AlgebraicGeometry.Space.representedSmallEtaleModuleInverseTensorIso`: the equivalence from
+  modules on the small étale site of `h_U` to modules on that of `T` carries the tensor product
+  sheaf to the tensor product sheaf.
 * `AlgebraicGeometry.Space.restrictToChartSchemeIdEtaleChartTensorIso`: the identity-chart
   restriction of a tensor product of quasi-coherent modules is the tensor product of the
   restrictions.
@@ -55,9 +56,8 @@ attribute [local instance] modulesMonoidalCategory
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
 
-/-- The inverse of the equivalence of Stacks 04M0, from modules on the small étale site of the
-algebraic space `h_U` to modules on that of the scheme, carries tensor products to tensor
-products. -/
+/-- The equivalence from modules on the small étale site of the algebraic space `h_U` to modules on
+that of the scheme carries tensor products to tensor products. -/
 def representedSmallEtaleModuleInverseTensorIso
     (P Q : SheafOfModules.{u} (representedStructureRingSheaf B S hS U)) :
     (representedSmallEtaleModuleEquivalence B S hS U).inverse.obj

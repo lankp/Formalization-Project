@@ -18,28 +18,18 @@ transcendence basis over which `xᵣ₊₁` is separable.
 
 ## Main results
 
-* `Algebra.separablyGenerated_of_isGeometricallyReduced`: a finitely generated geometrically
+* `Algebra.isSeparablyGenerated_of_isGeometricallyReduced`: a finitely generated geometrically
   reduced field extension is separably generated.
-* `Algebra.exists_primitive_separating_transcendence_basis`: the family `x₁, …, x_{r+1}` of the
-  source, for a prescribed transcendence degree `r`.
+* `Algebra.exists_primitive_separating_transcendence_basis`: the family `x₁, …, x_{r+1}`, for a
+  prescribed transcendence degree `r`.
 * `Algebra.exists_trdeg_primitive_separating_transcendence_basis`: the same with the
   transcendence degree produced rather than prescribed.
 
 ## Implementation notes
 
-The transcendence degree is `Algebra.trdeg`, which is `Cardinal`-valued; the hypothesis `hr` of
-[Stacks 030Q] is that it is the natural number `r`, and for a finitely generated extension such
-an `r` exists because a transcendence basis is finite.
-
-The route to separable generation duplicates the four lines of the private lemma
-`exists_isTranscendenceBasis_and_isSeparable_of_isGeometricallyReduced` of the namespace
-`DCAG.Separable.SeparablyGenerated`
-(`library/Preliminaries/CommutativeAlgebra/Separable/Basic.lean`), which is
-not exported; the public theorem of that file, Tag 030X, takes a separating transcendence basis
-as its hypothesis rather than geometric reducedness, so it cannot be used here.
-
-No Stacks tag is attached: Steps B and C of the proof of Tag 0559 are not themselves tags of
-the source.
+The transcendence degree is `Algebra.trdeg`, which is `Cardinal`-valued; the hypothesis `hr` says
+that it is the natural number `r`.  For a finitely generated extension such an `r` exists because a
+transcendence basis is finite.
 
 ## References
 

@@ -19,18 +19,16 @@ import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
 /-!
 # Two representatives of one point
 
-Used in GL26 §10 and §12 (proofs of Theorem 10.13, `thm:descent_ascent`, (4) ⇒ (3), and of
-Lemma 12.2, `lem:independence_for_rep_with_ff_or_eq`): "there exist a field `ℓ` and a commutative
-diagram" `Spec ℓ ⟶ Spec k`, `Spec ℓ ⟶ Spec k'` over two representatives of one point, whose
-arrows are affine and faithfully flat.  The diagram itself is
-`DCAG.AlgebraicSpace.exists_common_representative` (Stacks 03BT).
+Two representatives `Spec k ⟶ X` and `Spec k' ⟶ X` of one point have a common extension: a field `ℓ`
+with morphisms `Spec ℓ ⟶ Spec k` and `Spec ℓ ⟶ Spec k'` over `X`
+(`DCAG.AlgebraicSpace.exists_common_representative`). These morphisms are affine and faithfully
+flat. They serve to compare the fibres over two representatives of a point ([GL26, Theorem 10.13,
+Lemma 12.2]).
 
 ## Main results
 
 * `isQuasiAffineHom_fieldMap`: a morphism `Spec ℓ ⟶ Spec k` of field spectra over `X` is
-  quasi-affine (Stacks 09TF).  It is flat and surjective by `isFlatHom_fieldMap` and
-  `isSurjective_fieldMap`
-  (`AlgebraicSpace/DerivedCategoriesOfSpaces/Points/Support.lean`).
+  quasi-affine. It is flat and surjective by `isFlatHom_fieldMap` and `isSurjective_fieldMap`.
 
 ## References
 

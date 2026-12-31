@@ -83,7 +83,7 @@ public import SchemeTheory.WeilCohomologyTheories.WeilCohomology.ChernClasses.Sp
 
 Let `k` be a field, `X` a `k`-scheme and `⋯ → ℰ₁ ⊠ 𝒢₁ → ℰ₀ ⊠ 𝒢₀ → 𝒪_Δ → 0` a resolution of the
 diagonal by external tensor products. Its terms and differentials are read in `D(𝒪_{X ×_k X})` as
-derived external products; this is the complex (0G09) of [Stacks, Section 0G07].
+derived external products ([Stacks, Section 0G07], the complex (0G09)).
 
 ## Main definitions
 

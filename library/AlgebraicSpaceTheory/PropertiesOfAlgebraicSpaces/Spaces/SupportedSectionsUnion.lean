@@ -41,7 +41,7 @@ over the part of `X` lying off `T₂`, the module has no nonzero local section s
 * `AlgebraicGeometry.Space.hasNoSectionsSupportedIn_of_iso`: it is invariant under an isomorphism of
   modules.
 * `AlgebraicGeometry.Space.etaleModulePullbackModulePullbackIso`: the étale pullback of a pullback
-  is the pullback along the composite, as the étale pullback of Stacks 03LV.
+  is the pullback along the composite.
 * `AlgebraicGeometry.Space.etaleModulePullback_map_supportedSections_ι_eq_zero` and
   `AlgebraicGeometry.Space.isIso_etaleModulePullback_map_modulePullback_map_cokernelProjection`:
   along a pullback no point of whose source lies over `T`, the inclusion of the sections supported

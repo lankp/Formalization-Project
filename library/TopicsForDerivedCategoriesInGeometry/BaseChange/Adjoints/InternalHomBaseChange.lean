@@ -11,11 +11,14 @@ public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.MonoidalM
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BidualityPush
 
 /-!
-# Internal Homs, monoidal functors and the trace: categorical steps of GL26 Lemma 9.2
+# Internal Homs, monoidal functors and the trace
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §9,
-**Lemma 9.2** (`lem:base_change_relative_dualizing_complex`). The statements are categorical, in the
-language of
+The categorical steps of the base change of relative duals: for `f` proper and flat, `g`
+quasi-affine and `E ∈ D^b_coh` perfect relative to `f`, the canonical morphism
+`θ_E : L(g')^* 𝐑𝓗om(E, f^×𝒪) ⟶ 𝐑𝓗om(L(g')^*E, (f')^×𝒪)` is an isomorphism
+(`isIso_relativeDualBaseChange_of_isFlat`; Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory
+for algebraic spaces* (GL26), Lemma 9.2, `lem:base_change_relative_dualizing_complex`).  The
+statements are categorical, in the language of
 `library/TopicsForDerivedCategoriesInGeometry/RelativelyQuasiPerfect/BidualityPush.lean`: an
 *internal Hom from `K` to
 `L`* is an object `I` with an evaluation `e : I ⊗ K ⟶ L` such that `g ↦ g ▷ K ≫ e` is bijective on
@@ -28,17 +31,19 @@ language of
   `F I ⊗ F K ⟶ F(I ⊗ K) ⟶ F 𝟙 ⟶ 𝟙` (duals are preserved: AxiomMath's `ExactPairing.map`).
 * `pushPairing_eq_μ`: the pairing `G I ⊗ G K ⟶ G (I ⊗ K)` of `BidualityPush.lean` (projection
   map, then counit) is the tensorator of the lax monoidal structure of the right adjoint `G`
-  (Mathlib's `Adjunction.rightAdjointLaxMonoidal`), i.e. the relative cup product (Stacks 0B6C).
-* `isIso_map_of_evaluation`: **the pushed-forward step of Lemma 9.2**: for monoidal adjunctions
+  (Mathlib's `Adjunction.rightAdjointLaxMonoidal`), i.e. the relative cup product
+  ([Stacks, Tag 0B6C]).
+* `isIso_map_of_evaluation`: **`Rf'_*(θ_K)` is invertible**, categorically: for monoidal adjunctions
   `F ⊣ G ⊣ a`, `F' ⊣ G' ⊣ a'`, monoidal `u`, `v`, a base change map `θ` compatible with the cup
   products and a `β` compatible with the traces, `G'(θ_K)` is invertible when `G K` is dualizable.
 * `twistEvaluation_map`, `isIso_map_whiskerRight_of_isIso_map`: the twisted comparison
   `φ ▷ v P'` is the comparison `θ_{P ⊗ K}` for the twist, up to isomorphisms of internal Homs
   (GL26: `θ_E ⊗^L L(g')^*P` identifies with `θ_K`, `K = P^∨ ⊗ E`).
-* `mateEquiv_inv_trace`: **Stacks 0E5L, categorically**: for adjunctions `G₁ ⊣ a₁`, `G₂ ⊣ a₂`
-  (`Rp_* ⊣ p^×`, `Rp'_* ⊣ (p')^×`) and an invertible `θ` (`θ_□`), the base change map
-  `β = mate(θ⁻¹)` is compatible with the traces (the counits): `θ ≫ G₂(β_M) ≫ Tr₂ = u(Tr₁)`.
-* `isIso_map_of_mates`: the pushed-forward step for `θ = mate(α)` with `α` monoidal and
+* `mateEquiv_inv_trace`: **base change maps are compatible with traces** ([Stacks, Tag 0E5L]): for
+  adjunctions `G₁ ⊣ a₁`, `G₂ ⊣ a₂` (`Rp_* ⊣ p^×`, `Rp'_* ⊣ (p')^×`) and an invertible `θ` (`θ_□`),
+  the base change map `β = mate(θ⁻¹)` satisfies `θ ≫ G₂(β_M) ≫ Tr₂ = u(Tr₁)`, with the counits as
+  traces.
+* `isIso_map_of_mates`: `isIso_map_of_evaluation` for `θ = mate(α)` with `α` monoidal and
   `β = mate(θ⁻¹)`: the cup-product and trace compatibilities are then automatic
   (`isMonoidal_mateEquiv`, `mateEquiv_inv_trace`).
 
@@ -223,7 +228,7 @@ theorem pushPairing_eq_μ (I K : D) :
 
 end CupProduct
 
-/-! ### Stacks 0E5L for functors -/
+/-! ### The base change map of right adjoints and the traces -/
 
 section Trace
 
@@ -245,7 +250,7 @@ theorem mateEquiv_inv_trace (cp : G₁ ⊣ a₁) (cp' : G₂ ⊣ a₂) (θ : G�
 
 end Trace
 
-/-! ### The pushed-forward step of Lemma 9.2 -/
+/-! ### The comparison of internal Homs after the right adjoint -/
 
 section PushedForward
 
@@ -315,11 +320,11 @@ theorem isIso_map_of_evaluation
     ← reassoc_of% hn, adj₂'.counit_naturality, reassoc_of% htrace]
   simp only [Functor.map_comp, Category.assoc]
 
-/-- **The pushed-forward step of Lemma 9.2, for base change maps that are mates** (the form used
-on `D_qc`): as `isIso_map_of_evaluation`, with `θ = mate(α)` the mate of a monoidal
-`α : u ⋙ F' ⟶ F ⋙ v` (`λ_□`) under `F ⊣ G`, `F' ⊣ G'`, and `β = mate(θ⁻¹)` under `G ⊣ a`,
-`G' ⊣ a'`.  The compatibilities with the cup products (Stacks 0H9A) and with the traces (Stacks
-0E5L) are then automatic (`isMonoidal_mateEquiv`, `mateEquiv_inv_trace`). -/
+/-- **`G'(φ)` is invertible, for base change maps that are mates** (the form used on `D_qc`): as
+`isIso_map_of_evaluation`, with `θ = mate(α)` the mate of a monoidal `α : u ⋙ F' ⟶ F ⋙ v` (`λ_□`)
+under `F ⊣ G`, `F' ⊣ G'`, and `β = mate(θ⁻¹)` under `G ⊣ a`, `G' ⊣ a'`.  The compatibilities of `θ`
+with the cup products and of `β` with the traces are then automatic (`isMonoidal_mateEquiv`,
+`mateEquiv_inv_trace`). -/
 theorem isIso_map_of_mates (α : u ⋙ F' ⟶ F ⋙ v) [NatTrans.IsMonoidal α]
     (hθ : IsIso (mateEquiv adj adj₂ α)) (c : u.obj (𝟙_ CX) ≅ 𝟙_ CX')
     {K I : CY} {e : I ⊗ K ⟶ a.obj (𝟙_ CX)}

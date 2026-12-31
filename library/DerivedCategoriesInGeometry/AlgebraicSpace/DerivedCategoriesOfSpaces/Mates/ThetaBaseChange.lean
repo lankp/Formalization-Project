@@ -18,7 +18,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import TriangulatedCategories.Mates.RestrictTheta
 
 /-!
-# `θ_□` of GL26 Lemma 2.13 is AxiomMath's base change map on `D_qc`
+# The base change map `θ_□` of `D_qc` is AxiomMath's base change map
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §7.2
 (`sec:base_change_morphisms`), **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`), for the
@@ -27,16 +27,14 @@ quasi-separated algebraic spaces (**Lemma 2.13**, `lem:spacey_Lipman_Hashimoto`;
 `library/DerivedCategoriesInGeometry/AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/Qcqs.lean`).
 The `^*`-`_*` base change map `θ_□ : Rp_* ⋙ Lq^* ⟶ L(q')^* ⋙
 Rp'_*` of a commutative square `q' ≫ p = p' ≫ q` of `Sp` is identified with the base change map of
-the Stacks Project (07A7) as AxiomMath defines it.
+[Stacks, Tag 07A7] as AxiomMath defines it.
 
 ## Main definitions
 
 * `dqcBaseChange w`: the natural transformation of functors `D_qc(X) ⥤ D_qc(Z')` with
-  components `smallEtaleDerivedModuleBaseChangeMap B S hS p q p' q' w K`.  It is AxiomMath's
-  `quasicoherentDerivedBaseChange` (`Spaces/DualityRightAdjointBaseChange.lean`, outside the import
-  closure of `DerivedCategoriesAndAlgebraicGeometrySpaces`), written out by its body, between the
-  functors of
-  `dqcPullPushData`.
+  components `smallEtaleDerivedModuleBaseChangeMap B S hS p q p' q' w K`, between the functors of
+  `dqcPullPushData`.  It has the same body as AxiomMath's `quasicoherentDerivedBaseChange`
+  (`Spaces/DualityRightAdjointBaseChange.lean`).
 
 ## Main results
 
@@ -58,16 +56,16 @@ transformations, and the componentwise statements their images under `fun t ↦ 
 `(dqcRestriction …).prop X.obj`, which is `Dqc X.obj` by `rfl`: with the latter the kernel does not
 check the statement in reasonable time.
 
-The proofs use Stacks 08F4 and 08FA (1) (in `dqcPullPushData`) and AxiomMath's
-`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq` (Stacks 0D6D).
+The proofs use that AxiomMath's two constructions of the isomorphism `L(f ≫ g)^* ≅ Lf^* Lg^*` agree
+(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`, [Stacks, Tag 0D6D]).
 
 ### Use
 
 `θ_□` is the 2-cell from which `β_□` (`BaseChange.upperTimesBeta`, GL26 Lemma-Definition 7.15) is
 built, as the mate of `θ_□⁻¹`.  `dqcPullPushData_theta_eq_dqcBaseChange` identifies it with
-AxiomMath's `quasicoherentDerivedBaseChange`, from which the base change map of Stacks 0E5D
-(`quasicoherentDerivedRightAdjointBaseChangeMap`, GL26 Lemma 9.1,
-`lem:base_change_relative_formula`) is built in the same way.
+AxiomMath's `quasicoherentDerivedBaseChange`, from which the base change map `L(q')^* p^× ⟶ (p')^×
+Lq^*` of the right adjoints (`quasicoherentDerivedRightAdjointBaseChangeMap`, [Stacks, Tag 0E5D],
+GL26 Lemma 9.1) is built in the same way.
 
 ### Non-vacuity
 
@@ -127,14 +125,12 @@ theorem dqcPullPushData_theta_app_hom (sq : CommSq p' q' q p) (E : (Dqc X.obj).F
 
 /-! ### `θ_□` on `D_qc` is AxiomMath's base change map -/
 
-/-- **The base change map of Stacks 07A7 on `D_qc`**: for a commutative square `q' ≫ p = p' ≫ q` of
-quasi-compact quasi-separated algebraic spaces, the natural transformation
-`Rp_* ⋙ Lq^* ⟶ L(q')^* ⋙ Rp'_*` of functors `D_qc(X) ⥤ D_qc(Z')` whose component at `K` is
-AxiomMath's `smallEtaleDerivedModuleBaseChangeMap B S hS p q p' q' w K`.  This is the body of
-AxiomMath's `quasicoherentDerivedBaseChange p q p' q' w …`
-(`Spaces/DualityRightAdjointBaseChange.lean`, outside the import closure of
-`DerivedCategoriesAndAlgebraicGeometrySpaces`),
-between the functors of `dqcPullPushData`. -/
+/-- **The derived base change map on `D_qc`** ([Stacks, Tag 07A7]): for a commutative square `q' ≫ p
+= p' ≫ q` of quasi-compact quasi-separated algebraic spaces, the natural transformation `Rp_* ⋙ Lq^*
+⟶ L(q')^* ⋙ Rp'_*` of functors `D_qc(X) ⥤ D_qc(Z')` whose component at `K` is AxiomMath's
+`smallEtaleDerivedModuleBaseChangeMap B S hS p q p' q' w K`.  It has the same body as AxiomMath's
+`quasicoherentDerivedBaseChange p q p' q' w …` (`Spaces/DualityRightAdjointBaseChange.lean`) and is
+stated between the functors of `dqcPullPushData`. -/
 def dqcBaseChange (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom) :
     dqcPullPushData.push p ⋙ dqcPullPushData.pull q ⟶
       dqcPullPushData.pull q' ⋙ dqcPullPushData.push p' where
@@ -144,18 +140,19 @@ def dqcBaseChange (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom) :
     (smallEtaleDerivedModuleBaseChangeMap_naturality B S hS p.hom q.hom p'.hom q'.hom w u.hom)
 
 /-- The component at `E` of the base change map on `D_qc` is, on underlying objects, AxiomMath's
-base change map `Lq^*Rp_*E ⟶ Rp'_*L(q')^*E` of Stacks 07A7. -/
+base change map `Lq^*Rp_*E ⟶ Rp'_*L(q')^*E` ([Stacks, Tag 07A7]). -/
 @[simp] theorem dqcBaseChange_app_hom (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom)
     (E : (Dqc X.obj).FullSubcategory) :
     ((dqcBaseChange w).app E).hom =
       smallEtaleDerivedModuleBaseChangeMap B S hS p.hom q.hom p'.hom q'.hom w E.obj := rfl
 
-/-- **`θ_□` of Lemma 2.13 is the base change map of Stacks 07A7** (GL26 Lemma-Definition 7.13,
-`def:upper_star_lower_star_bc`; Lemma 2.13, `lem:spacey_Lipman_Hashimoto`): for a commutative square
+/-- **`θ_□` of `D_qc` is the derived base change map** (GL26 Lemma-Definition 7.13,
+`def:upper_star_lower_star_bc`; [Stacks, Tag 07A7]): for a commutative square
 `q' ≫ p = p' ≫ q` of quasi-compact quasi-separated algebraic spaces, the `^*`-`_*` base change map
 `θ_□ : Rp_* ⋙ Lq^* ⟶ L(q')^* ⋙ Rp'_*` of `dqcPullPushData` is `dqcBaseChange`, the natural
 transformation with components AxiomMath's `smallEtaleDerivedModuleBaseChangeMap` (the body of
-AxiomMath's `quasicoherentDerivedBaseChange`).  The proof uses 08F4, 08FA (1), 0D6D. -/
+AxiomMath's `quasicoherentDerivedBaseChange`).  The proof uses that AxiomMath's two constructions of
+the isomorphism `L(f ≫ g)^* ≅ Lf^* Lg^*` agree. -/
 theorem dqcPullPushData_theta_eq_dqcBaseChange
     (sq : CommSq p' q' q p) (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom) :
     dqcPullPushData.theta sq = dqcBaseChange w :=
@@ -171,11 +168,11 @@ theorem dqcPullPushData_theta_eq_dqcBaseChange_of_isPullback
       dqcBaseChange sq.w :=
   dqcPullPushData_theta_eq_dqcBaseChange (commSq_of_isPullback sq) sq.w
 
-/-- **`θ_□(E)` of Lemma 2.13 is AxiomMath's base change map** (GL26 Lemma-Definition 7.13,
+/-- **`θ_□(E)` of `D_qc` is AxiomMath's base change map** (GL26 Lemma-Definition 7.13,
 `def:upper_star_lower_star_bc`; Stacks 07A7): for `E ∈ D_qc(X)`, the morphism of `D(𝒪_{Z'})` under
 the component at `E` of the base change map of `dqcPullPushData` is
 `smallEtaleDerivedModuleBaseChangeMap B S hS p q p' q' w E : Lq^* Rp_* E ⟶ Rp'_* L(q')^* E`.  The
-proof uses 08F4, 08FA (1), 0D6D. -/
+proof uses that AxiomMath's two constructions of the isomorphism `L(f ≫ g)^* ≅ Lf^* Lg^*` agree. -/
 theorem dqcPullPushData_theta_app_hom_eq_baseChangeMap
     (sq : CommSq p' q' q p) (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom)
     (E : (Dqc X.obj).FullSubcategory) :

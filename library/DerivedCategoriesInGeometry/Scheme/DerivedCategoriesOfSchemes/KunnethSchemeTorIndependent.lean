@@ -38,8 +38,8 @@ public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
 Let `L ⊣ R` be an adjunction between categories with tensor products, and suppose that `L` is
 compatible with the tensor products and with their symmetries.  Then the two projection formula maps
 `R G ⊗ H ⟶ R(G ⊗ L H)` and `H ⊗ R G ⟶ R(L H ⊗ G)` are conjugate under the symmetries, so one is
-invertible if the other is.  For the derived tensor product on a ringed space the symmetry is that
-of [Stacks, Tag 0FPB].
+invertible if the other is.  For the derived tensor product on a ringed space the symmetry is
+`K ⊗ᴸ L ≅ L ⊗ᴸ K`, induced by the symmetry of the tensor product of complexes ([Stacks, Tag 0FPB]).
 
 ## Main results
 

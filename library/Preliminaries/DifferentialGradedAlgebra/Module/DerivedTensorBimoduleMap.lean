@@ -141,7 +141,8 @@ def tensorModuleNatTrans {N N' : Bimodule A B} (f : N ⟶ N') :
   NatTrans.ext (funext fun M ↦ tensorHomOfBimoduleHom_comp f g M)
 
 /-- `1 ⊗ f` on the homotopy categories, before descending along the quotient: the transformation
-of Tag 09LM read through the compatibility of Tag 09LM with the passage to homotopy classes. -/
+`tensorModuleNatTrans f` read through `tensorCompFunctorQuotientIso`, the compatibility of the
+tensor product with the passage to homotopy classes. -/
 private def tensorHomotopyNatTransAux {N N' : Bimodule A B} (f : N ⟶ N') :
     toHomotopyCategory A ⋙ tensorHomotopyFunctor N ⟶
       toHomotopyCategory A ⋙ tensorHomotopyFunctor N' :=
@@ -155,8 +156,8 @@ def tensorHomotopyNatTrans {N N' : Bimodule A B} (f : N ⟶ N') :
     tensorHomotopyFunctor N ⟶ tensorHomotopyFunctor N' :=
   CategoryTheory.Quotient.natTransLift (homotopyRel A) (tensorHomotopyNatTransAux f)
 
-/-- The component of `1 ⊗ f` at the class of a differential graded module, through the
-compatibility of Tag 09LM with the quotient. -/
+/-- The component of `1 ⊗ f` at the class of a differential graded module `M` is the class of
+`M ⊗ N ⟶ M ⊗ N'`, through `tensorCompFunctorQuotientIso`. -/
 theorem tensorHomotopyNatTrans_app {N N' : Bimodule A B} (f : N ⟶ N')
     (M : DifferentialGradedModule A) :
     (tensorHomotopyNatTrans f).app ((toHomotopyCategory A).obj M) =
@@ -166,8 +167,9 @@ theorem tensorHomotopyNatTrans_app {N N' : Bimodule A B} (f : N ⟶ N')
   change (tensorHomotopyNatTransAux f).app M = _
   rfl
 
-/-- `1 ⊗ f` between the functors `K(A, d) ⥤ D(B, d)` that Tag 09LS derives: the transformation on
-the homotopy categories, with the target localized at the quasi-isomorphisms. -/
+/-- `1 ⊗ f` between the functors `K(A, d) ⥤ D(B, d)` whose left derived functors are `- ⊗_A^𝐋 N` and
+`- ⊗_A^𝐋 N'`: the transformation on the homotopy categories, with the target localized at the
+quasi-isomorphisms. -/
 def ordinaryTensorNatTrans {N N' : Bimodule A B} (f : N ⟶ N') :
     tensorFunctorToDerivedCategory N ⟶ tensorFunctorToDerivedCategory N' :=
   Functor.whiskerRight (tensorHomotopyNatTrans f) (quasiIsomorphisms B).Q
@@ -187,8 +189,10 @@ def derivedTensorNatTrans {N N' : Bimodule A B} (f : N ⟶ N') :
     (derivedTensorFunctorCounit N) (derivedTensorFunctorCounit N')
     (quasiIsomorphisms A) (ordinaryTensorNatTrans f)
 
-/-- The component of `1 ⊗ f` at the image of an object of `K(A, d)`, modulo the two comparisons
-of Tag 09LS: it is ordinary tensoring with `f`. -/
+/-- The component of `1 ⊗ f` at the image of an object of `K(A, d)` is ordinary tensoring with `f`,
+through the comparisons `derivedTensorFunctorCounit` of the derived with the ordinary tensor
+product.
+-/
 theorem derivedTensorNatTrans_app_comp_counit {N N' : Bimodule A B} (f : N ⟶ N')
     (X : HomotopyCategory A) :
     (derivedTensorNatTrans f).app ((quasiIsomorphisms A).Q.obj X) ≫

@@ -25,8 +25,8 @@ import Preliminaries.Tags.StacksAttribute
 
 Let `R` be a Noetherian ring, `X = Spec R` and `ω` a dualizing complex for `R` ([Stacks, Tag 0A7B]).
 There is an isomorphism `R𝓗om_{𝒪_X}(ω̃, ω̃) ≅ 𝒪_X[0]`, and `𝒪_X[0]` is an internal Hom from `ω̃` to
-`ω̃` through the left unitor. The evaluation morphism of [Stacks, Tag 08DI] at `(ω̃, M)` is an
-isomorphism if `M ≅ ω̃ ⊗ᴸ_{𝒪_X} L` with `L` invertible.
+`ω̃` through the left unitor. The evaluation morphism `R𝓗om(ω̃, M) ⊗ᴸ ω̃ ⟶ M` ([Stacks, Tag 08DI])
+is an isomorphism if `M ≅ ω̃ ⊗ᴸ_{𝒪_X} L` with `L` invertible.
 
 ## Main definitions
 
@@ -87,8 +87,8 @@ sheaf:
 
 `R𝓗om_{𝒪_{Spec R}}(ω̃, ω̃) ≅ 𝒪_{Spec R}[0]`,
 
-an isomorphism of *objects* obtained from the comparison of [Stacks, Tag 0A6H] (3)(a) at the
-pair `(ω, ω)`. -/
+an isomorphism of *objects* obtained from `R𝓗om(ω̃, ω̃) ≅ RHom_R(ω, ω)~` ([Stacks, Tag 0A6H]) and
+`RHom_R(ω, ω) ≅ R[0]`. -/
 def derivedTildeDerivedSheafHomSelfUnitIso {ω : DerivedCategory (ModuleCat.{u} R)}
     (hω : Dualizing.IsDualizingComplex ω) :
     letI := derivedMonoidalStructure (Spec R).sheaf
@@ -128,9 +128,9 @@ theorem tensorHomBijective_tensorUnit_derivedTilde {ω : DerivedCategory (Module
   tensorHomBijective_tensorUnit_of_iso_tensorUnit (Spec R).sheaf _
     (derivedTildeDerivedSheafHomSelfUnitIso R hω)
 
-/-- The evaluation morphism of [Stacks, Tag 08DI] at a dualizing complex on an affine scheme
-and a target differing from it by an invertible object is an isomorphism: if `L` is an
-invertible object of `D(𝒪_{Spec R})` ([Stacks, Tag 0FFN]) and `ω̃ ⊗^L_{𝒪_X} L ≅ M`, then
+/-- The evaluation morphism at a dualizing complex on an affine scheme and a target differing from
+it by an invertible object is an isomorphism: if `L` is an invertible object of `D(𝒪_{Spec R})`
+([Stacks, Tag 0FFN]) and `ω̃ ⊗^L_{𝒪_X} L ≅ M`, then
 
 `e_{ω̃, M} : R𝓗om_{𝒪_{Spec R}}(ω̃, M) ⊗^L_{𝒪_{Spec R}} ω̃ ⟶ M`
 

@@ -19,9 +19,9 @@ import SchemeTheory.PropertiesOfSchemes.AmpleWire.UnitStalk
 # Products of classes in derived stalks and specialization
 
 Let `x` be a generalization of a point `y` of a scheme `W`.  For objects `E` and `F` of `D(𝒪_W)` the
-product of [Stacks, Tag 068G] is a map `Hⁿ(E_y) × H⁰(F_y) → Hⁿ((E ⊗ᴸ F)_y)`.  It is compatible with
-the maps `Hⁿ(E_y) → Hⁿ(E_x)` up to a factor in `𝒪_{W,x}` that depends neither on the objects nor on
-the classes.
+product of cohomology classes is a map `Hⁿ(E_y) × H⁰(F_y) → Hⁿ((E ⊗ᴸ F)_y)` ([Stacks, Tag 068G]).
+It is compatible with the maps `Hⁿ(E_y) → Hⁿ(E_x)` up to a factor in `𝒪_{W,x}` that depends neither
+on the objects nor on the classes.
 
 ## Main definitions
 

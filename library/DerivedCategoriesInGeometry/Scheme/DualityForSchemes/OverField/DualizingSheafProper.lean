@@ -12,11 +12,12 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverFie
 # The dualizing sheaf of a proper scheme over a field
 
 For a proper scheme `Z` over a field, `f^! 𝒪` is the right adjoint of `Rf_*` at the structure sheaf,
-so the dualizing sheaf `ω_Z` is the relative dualizing module of [Stacks, Tag 0AWI].
+so the dualizing sheaf `ω_Z` is the relative dualizing module `DCAG.Duality.relativeDualizingModule`
+of `Z` over the field ([Stacks, Tag 0AWI]).
 
 ## Main results
 
-* `DCAG.FieldKernels.nonempty_dualizingSheaf_iso_relativeDualizingModule`
+* `DCAG.FieldKernels.nonempty_dualizingSheaf_iso_relativeDualizingModule`: the statement.
 
 ## References
 

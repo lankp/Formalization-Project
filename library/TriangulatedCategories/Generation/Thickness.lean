@@ -10,20 +10,15 @@ public import Mathlib.CategoryTheory.Triangulated.Generators
 public import TriangulatedCategories.Triangulated
 
 /-!
-# Thickness of the iso-locus (Lemma 2.3(2), retract part)
+# Thickness of the iso-locus
 
-This file completes Lemma 2.3(2) of
+The *iso-locus* of a trinatural transformation is the full subcategory of the objects at which it is
+an isomorphism.  It is triangulated (`Trinatural.isoLocus_isTriangulated`) and closed under direct
+summands, hence thick ([GL26, Lemma 2.3 (2)]).  The closure under direct summands needs no
+triangulated or additive structure.
 
-  E. Guisado Villalgordo, P. Lank, *Relative Fourier--Mukai theory for algebraic spaces*:
-
-the full subcategory of objects at which a trinatural transformation is an
-isomorphism is closed under direct summands, hence thick (being already
-triangulated, `Trinatural.isoLocus_isTriangulated`).
-
-No triangulated or additive structure is needed for this part.
-
-The generator corollary at the end is a consequence used repeatedly in [GL26] (an isomorphism only
-has to be checked on a classical generator).
+Consequently a trinatural transformation is an isomorphism as soon as it is one on a classical
+generator.
 
 ## Main results
 
@@ -80,7 +75,7 @@ lemma isIso_app_of_isIso_app_biprod_left (η : Trinatural F G) (X Y : C)
   exact isIso_app_of_retract η.toNatTrans (BinaryBiproduct.bicone X Y).retract_left
 
 /-- The iso-locus of a trinatural transformation is stable under arbitrary
-retracts.  This is the thickness assertion of Lemma 2.3(2). -/
+retracts; being triangulated, it is a thick subcategory. -/
 instance isoLocus_isStableUnderRetracts (η : Trinatural F G) :
     η.isoLocus.IsStableUnderRetracts where
   of_retract h hY := by
@@ -88,8 +83,7 @@ instance isoLocus_isStableUnderRetracts (η : Trinatural F G) :
     exact (isoLocus_def η _).2 (isIso_app_of_retract η.toNatTrans h)
 
 /-- If a trinatural transformation is an isomorphism on a classical generator, then it is an
-isomorphism at every object.  (In [GL26] this is used in the form: it suffices to check an
-isomorphism of exact functors on compact generators, e.g. in the proof of Lemma 2.5.) -/
+isomorphism at every object. -/
 theorem isIso_of_isClassicalGenerator (η : Trinatural F G) {P : ObjectProperty C}
     (hP : P.IsClassicalTriangulatedGenerator)
     (h : ∀ X : C, P X → IsIso (η.toNatTrans.app X)) :

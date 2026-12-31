@@ -40,8 +40,8 @@ This is the affine communication lemma.
 
 ## Main results
 
-* `DCAG.Duality.isDualizingComplex_of_affineOpenCover`: the reduction, a step of [Stacks, Tag
-  0A86].
+* `DCAG.Duality.isDualizingComplex_of_affineOpenCover`: the reduction ([Stacks, Tag 0A86], in the
+  proof).
 
 ## References
 

@@ -206,12 +206,12 @@ def sheafHomSingleSourceIso
   (Hom.isoOfComponents (sheafHomSingleSourceXIso Y F I)
     (fun i j hij ↦ sheafHomSingleSourceXIso_comm Y F I i j hij))
 
-/-- The comparison of the two sheaf Ext's. The `n`-th right derived functor of the internal
-Hom `𝓗om_{𝒪_Y}(F, -)` at `G`, which is the sheaf Ext of [Stacks, Tag 0BQW], is the `n`-th
-cohomology sheaf of the derived internal Hom `R𝓗om(F, G)`, which is the Ext sheaf of
-[Stacks, Tag 0BQP]. Both are computed by the injective resolution of `G` that the right derived
-functor uses: on one side directly, on the other because that resolution, indexed by `ℤ`, is
-K-injective and so computes the derived internal Hom as an ordinary internal Hom complex. -/
+/-- The comparison of the two sheaf Ext's. The `n`-th right derived functor of the internal Hom
+`𝓗om_{𝒪_Y}(F, -)` at `G`, `DCAG.RingedSpace.sheafExt`, is the `n`-th cohomology sheaf of the derived
+internal Hom `R𝓗om(F, G)`, `DCAG.SheafOfModules.derivedSheafExt`. Both are computed by the
+injective resolution of `G` that the right derived functor uses: on one side directly, on the other
+because that resolution, indexed by `ℤ`, is K-injective and so computes the derived internal Hom as
+an ordinary internal Hom complex. -/
 def sheafExtIsoDerivedSheafExt (n : ℕ) :
     DCAG.RingedSpace.sheafExt Y F G n ≅
       DCAG.SheafOfModules.derivedSheafExt Y.sheaf

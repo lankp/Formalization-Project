@@ -76,8 +76,8 @@ theorem isRegularLocalRing_of_isH1Regular {m : ℕ} (t : Fin m → R)
 
 /-- For a Noetherian local ring `R` which is not regular, $\varepsilon_1(R)>0$ and
 $\varepsilon_2(R)>0$; equivalently, an acyclic closure of the residue field has variables of degrees
-`1` and `2`, in the notation of [Gul68] "$n_1=\dim_K\mathfrak m/\mathfrak m^2$ and
-$n_2=\dim_KH_1(X^{n_1})$". -/
+`1` and `2`.  Their numbers are the dimensions of $\mathfrak m/\mathfrak m^2$ and of the first
+homology of the Koszul complex on a minimal system of generators of $\mathfrak m$ ([Gul68]). -/
 theorem deviation_one_pos_and_deviation_two_pos (h : ¬ IsRegularLocalRing R) :
     0 < deviation R 1 ∧ 0 < deviation R 2 := by
   obtain ⟨t, ht⟩ := exists_span_range_eq_maximalIdeal R

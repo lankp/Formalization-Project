@@ -10,11 +10,10 @@ public import Preliminaries.CohomologyOnSites.DerivedTensor.AssociativityGeneral
 public import Preliminaries.Tags.Attribute
 
 /-!
-# GL26 Lemma 2.10 (`lem:rhom_tensor_morphism`)
+# The tensor product of a perfect object with an internal Hom
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.2,
-`sec:prelim_stacks_internal_homs`, **Lemma 2.10**: for an algebraic space `X`, `K` perfect and
-`L, M ∈ D(X)`, a functorial isomorphism
+For an algebraic space `X`, `K` perfect and `L, M ∈ D(X)`, there is a functorial isomorphism ([GL26,
+Lemma 2.10])
 
 `K ⊗^L R𝓗om(M, L) ≅ R𝓗om(R𝓗om(K, M), L)`.
 
@@ -22,19 +21,19 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 * `DCAG.AlgebraicSpace.dual`: the derived dual `E^∨ = R𝓗om(E, 𝒪_X)`: AxiomMath's
   `smallEtaleDerivedDual`, with the space read off from `E`.
-* `DCAG.AlgebraicSpace.sheafHomIsoTensorDualRight`: Stacks 08JJ, natural in the target:
-  for `E` perfect, `R𝓗om(E, -) ≅ - ⊗^L E^∨` as functors on `D(X)`.
+* `DCAG.AlgebraicSpace.sheafHomIsoTensorDualRight`: for `E` perfect, `R𝓗om(E, -) ≅ - ⊗^L E^∨` as
+  functors on `D(X)` ([Stacks, Tag 08JJ]).
 * `DCAG.AlgebraicSpace.sheafHomDualIsoTensorRight`: `R𝓗om(K^∨, -) ≅ - ⊗^L K` for `K`
   perfect: `sheafHomIsoTensorDualRight` at `K^∨`, followed by `K^∨∨ ≅ K` (AxiomMath's
   `smallEtaleDerivedBidualIso`).
 * `DCAG.AlgebraicSpace.tensorAssoc`: the associator `(A ⊗ P) ⊗ M ≅ A ⊗ (P ⊗ M)`, natural
   in `A` (AxiomMath's `DerivedTensorProduct.associatorGeneral`, Stacks 0FPT).
-* `DCAG.AlgebraicSpace.sheafHomIsoTensorDualLeft`: Stacks 08JJ, natural in the target,
-  with the dual on the left: for `E` perfect, `R𝓗om(E, -) ≅ E^∨ ⊗^L -`, i.e.
-  `sheafHomIsoTensorDualRight` followed by the symmetry of `⊗^L`.
-* `DCAG.AlgebraicSpace.tensorSheafHomObjIsoTensorDualTensor`: the left adjoints of the two
-  sides of Lemma 2.10, identified: `A ⊗ R𝓗om(K, M) ≅ (A ⊗ K^∨) ⊗ M`, from `R𝓗om(K, M) ≅ K^∨ ⊗ M`
-  (Stacks 08JJ, `sheafHomIsoTensorDualLeft`) and the associator.
+* `DCAG.AlgebraicSpace.sheafHomIsoTensorDualLeft`: the same with the dual on the left: for `E`
+  perfect, `R𝓗om(E, -) ≅ E^∨ ⊗^L -`, i.e. `sheafHomIsoTensorDualRight` followed by the symmetry of
+  `⊗^L`.
+* `DCAG.AlgebraicSpace.tensorSheafHomObjIsoTensorDualTensor`: the left adjoints of the two sides of
+  Lemma 2.10, as functors of `L`, identified: `A ⊗ R𝓗om(K, M) ≅ (A ⊗ K^∨) ⊗ M`, from `R𝓗om(K, M) ≅
+  K^∨ ⊗ M` (`sheafHomIsoTensorDualLeft`) and the associator.
 * `DCAG.AlgebraicSpace.tensorSheafHomIso`: Lemma 2.10 (`lem:rhom_tensor_morphism`): let
   `X` be an algebraic space, `K ∈ D(X)` perfect and `M ∈ D(X)`; there is an isomorphism, natural
   in `L ∈ D(X)`, `K ⊗^L R𝓗om(M, L) ≅ R𝓗om(R𝓗om(K, M), L)`, as an isomorphism of functors of `L`.
@@ -152,8 +151,8 @@ def sheafHomIsoTensorDualLeft (E : D B S hS X) (hE : Perf X E) :
     (sheafHom X).obj (op E) ≅ (tensor X).obj (dual E) :=
   sheafHomIsoTensorDualRight E hE ≪≫ ((tensorBraiding X).app (dual E)).symm
 
-/-- The left adjoints of the two sides of Lemma 2.10, identified: `A ⊗ R𝓗om(K, M) ≅
-(A ⊗ K^∨) ⊗ M`, from `R𝓗om(K, M) ≅ K^∨ ⊗ M` (Stacks 08JJ, `sheafHomIsoTensorDualLeft`) and the
+/-- The left adjoints of the functors `R𝓗om(R𝓗om(K, M), -)` and `K ⊗^L R𝓗om(M, -)`, identified: `A ⊗
+R𝓗om(K, M) ≅ (A ⊗ K^∨) ⊗ M`, from `R𝓗om(K, M) ≅ K^∨ ⊗ M` (`sheafHomIsoTensorDualLeft`) and the
 associator. -/
 def tensorSheafHomObjIsoTensorDualTensor (K M : D B S hS X) (hK : Perf X K) :
     (tensor X).flip.obj (sheafHomObj K M) ≅

@@ -15,18 +15,16 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Bounded
 /-!
 # Descent of perfectness along flat surjective morphisms
 
-**Proposition 3.12** of [GL26] (`prop:perfectness`), (5) ⇒ (1) and the last claim: for `f` flat and
-surjective between Noetherian algebraic spaces, `Lf^*E` perfect implies `E` perfect.  From Lemmas
-3.7 and 2.15 and Proposition 3.12, (5) ⇒ (1).
+Let `f : Y ⟶ X` be a flat surjective morphism of Noetherian algebraic spaces.  If `Lf^*E` is
+perfect, so is `E ∈ D_qc(X)`: pseudo-coherence and boundedness descend, and each point of `X` has a
+representative that factors through `Y`, at which the derived fibre of `E` is bounded.  By the first
+theorem below this gives perfectness ([GL26, Proposition 3.12]).
 
 ## Main results
 
-* `perf_of_fibreBoundedSome`: Proposition 3.12, (5) ⇒ (1).
-* `perf_of_perf_pull_of_flat_surjective`: Proposition 3.12, last claim.
-
-## Implementation notes
-
-Lemmas 3.5, 3.7 and 3.8 of [GL26] are in `Etale.lean`, `Descent.lean` and `Representatives.lean`.
+* `perf_of_fibreBoundedSome`: a pseudo-coherent `E ∈ D^b_qc(X)` is perfect if at each point the
+  derived fibre at some representative is bounded.
+* `perf_of_perf_pull_of_flat_surjective`: perfectness descends along `f`.
 
 ## References
 
@@ -73,7 +71,8 @@ theorem perf_of_fibreBoundedSome {X : AlgebraicSpaces B S hS}
 `f : Y ⟶ X` of Noetherian algebraic spaces and `E ∈ D_qc(X)`, if `Lf^*E` is perfect, then `E` is
 perfect.
 
-The proof uses Lemma 3.7, Proposition 3.12, Lemma 2.15 and Stacks 073B.
+`E` is pseudo-coherent and bounded, as `Lf^*E` is, and each point of `X` has a representative
+through `Y`, at which the derived fibre of `E` is bounded; so `perf_of_fibreBoundedSome` applies.
 
 Source statement: Lastly, let $f\colon Y \to X$ be a flat surjective morphism of Noetherian
 algebraic spaces and $E\in D_{\operatorname{qc}}(X)$. If $\mathbf{L}f^\ast E\in

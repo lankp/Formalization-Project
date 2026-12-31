@@ -38,7 +38,7 @@ public import Preliminaries.Topology.Spectral.QuasiCompactOpenInter
 
 Let `Z` be a subset of a topological space `X`, and `F` a sheaf of abelian groups on `X`. The maps
 `H^p(U, F) ⟶ H^p(Z, F|_Z)` for the open neighbourhoods `U` of `Z` are compatible with the
-restriction to a smaller `U`, and give the comparison map of [Stacks, Tag 09V3],
+restriction to a smaller `U`, and give the comparison map
 
 `DCAG.Topology.cohomologyOfClosedMap : colim_{U ⊇ Z open} H^p(U, F) ⟶ H^p(Z, F|_Z)`.
 

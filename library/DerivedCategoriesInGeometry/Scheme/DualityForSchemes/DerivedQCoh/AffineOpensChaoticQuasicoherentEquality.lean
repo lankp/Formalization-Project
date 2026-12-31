@@ -27,10 +27,11 @@ and has a generating family.  This gives the right adjoint of `Rf_*`.
 
 * `AlgebraicGeometry.Scheme.imageOfLE_eq_isQuasicoherentOnSite_affineChaotic`: the equality of the
   two classes of modules.
-* `AlgebraicGeometry.exists_generating_family_quasiCoherentDerivedCategory`: a generating family of
-  `D_QCoh(𝒪_X)` in the sense of [Stacks, Tag 0GYG].
-* `AlgebraicGeometry.isLeftAdjoint_qcqsQuasiCoherentDerivedPushforward`: [Stacks, Tag 0A9E], for `f`
-  quasi-compact and quasi-separated with quasi-compact target.
+* `AlgebraicGeometry.exists_generating_family_quasiCoherentDerivedCategory`: a family of objects of
+  `D_QCoh(𝒪_X)` that detects zero objects and through whose sums every morphism from a member to a
+  countable direct sum factors ([Stacks, Tag 0GYG]).
+* `AlgebraicGeometry.isLeftAdjoint_qcqsQuasiCoherentDerivedPushforward`: `Rf_*` has a right adjoint,
+  for `f` quasi-compact and quasi-separated with quasi-compact target ([Stacks, Tag 0A9E]).
 
 ## References
 
@@ -110,7 +111,7 @@ def Scheme.imageOfLEQcohCohomologyEquivalence :
   X.imageOfLE_eq_isQuasicoherentOnSite_affineChaotic ▸ X.affineChaoticQcohCohomologyEquivalence
 
 /-- **The equivalence of `D_QCoh(𝒪_X)` with the derived category of presheaves of modules on the
-affine opens with quasi-coherent cohomology**: the categories (1) and (4) of [Stacks, Tag 0GZZ]. -/
+affine opens with quasi-coherent cohomology** ([Stacks, Tag 0GZZ], (1) and (4)). -/
 def Scheme.quasicoherentDerivedQcohCohomologyEquivalence :
     DCAG.Duality.quasiCoherentDerivedCategory X ≌
       (qcohCohomologyProperty.{u} X.affineChaoticRingedSite).FullSubcategory :=

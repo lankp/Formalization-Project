@@ -52,7 +52,7 @@ public import Preliminaries.Tags.StacksAttribute
 
 @[expose] public section
 
-/-! ### Stacks Tag 07QM -/
+/-! ### Flatness -/
 
 section
 
@@ -269,7 +269,7 @@ theorem henselization_faithfullyFlat_and_quotient_basis.{u, v, w, t}
 
 end
 
-/-! ### Stacks Tag 07QN -/
+/-! ### Formal étaleness and formal smoothness -/
 
 section
 

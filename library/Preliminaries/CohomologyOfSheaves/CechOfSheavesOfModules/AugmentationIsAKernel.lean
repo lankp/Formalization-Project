@@ -20,8 +20,7 @@ augmented module-valued Čech complex
 `0 ⟶ Γ(V, ℱ) ⟶ Č⁰(𝒰, ℱ) ⟶ Č¹(𝒰, ℱ)`
 
 of a sheaf of modules `ℱ` is exact: the augmentation is a kernel of the first Čech
-differential.  This is the sheaf condition for the cover, and it is the degree-zero clause of
-[Stacks, Tag 01EP].
+differential.  This is the sheaf condition for the cover ([Stacks, Tag 01EP], degree zero).
 
 ## Main definitions
 
@@ -35,9 +34,9 @@ differential.  This is the sheaf condition for the cover, and it is the degree-z
 * `DCAG.Cohomology.CechSheaf.injective_cechAugmentation` and
   `DCAG.Cohomology.CechSheaf.exists_cechAugmentation_eq`: separatedness and gluing, in the
   componentwise form the Čech complex presents them.
-* `DCAG.Cohomology.CechSheaf.cechAugmentationNatTrans`: **the augmentation is natural in the
-  sheaf of modules**, which is what makes the comparison of [Stacks, Tag 0133] functorial.
-* `DCAG.Cohomology.CechSheaf.sectionsTerminalFunctorIso`: and its source, sections at the
+* `DCAG.Cohomology.CechSheaf.cechAugmentationNatTrans`: the augmentation is natural in the
+  sheaf of modules.
+* `DCAG.Cohomology.CechSheaf.sectionsTerminalFunctorIso`: its source, sections at the
   terminal object of the slice over `V`, is `SheafOfModules.evaluation` at `V`.
 
 ## References

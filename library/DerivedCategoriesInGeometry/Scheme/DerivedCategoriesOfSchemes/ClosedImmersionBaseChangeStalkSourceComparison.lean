@@ -10,18 +10,18 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ClosedImmersionBaseChangeStalkSource
 
 /-!
-# The source chain of the stalk diagram, against the comparison of Stacks 0661
+# The source chain of the stalk diagram, on complexes
 
 For a cochain complex `P` of `𝒪_Z`-modules, the source chain
 `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkSourceIso` at `DerivedCategory.Q.obj P`,
-followed by the comparison `alphaG` of Stacks 0661, is the derived pullback along `f` and the
-derived stalk of the comparison of `Ri_*` with the degreewise pushforward, followed by
-`DerivedCategory.Q` of a map of complexes. No hypothesis on `P` is needed.
+followed by the comparison `alphaG` of derived with degreewise extension of scalars, is the derived
+pullback along `f` and the derived stalk of the comparison of `Ri_*` with the degreewise
+pushforward, followed by `DerivedCategory.Q` of a map of complexes. No hypothesis on `P` is needed.
 
 ## Main results
 
 * `DCAG.Cohomology.ClosedImmersionBaseChange.derivedStalkSourceIso_hom_app_Q_comp_alphaG`: the
-  source chain at a complex, against the comparison of Stacks 0661.
+  source chain at a complex, followed by `alphaG`.
 * `DCAG.Cohomology.ClosedImmersionBaseChange.germTransport_comp_restrictFactors`: the transport
   of the point, followed by the germ bridge of the closed immersion and the factorization of
   restriction of scalars, is the factorization of the stalk functor at `f (i' w)` followed by

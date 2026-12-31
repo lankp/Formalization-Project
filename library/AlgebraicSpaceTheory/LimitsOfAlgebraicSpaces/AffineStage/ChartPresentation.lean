@@ -15,10 +15,11 @@ public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescentToLimitSituati
 /-!
 # The charts of a descent situation and a presentation at a stage
 
-In the situation of [Stacks Project, Tag 084R] the rings of global functions of the stages, of the
-limit and of their affine charts have models in the universe of the site. If the limit is
-affine, then the limit chart is the fibre product of the limit with the spectrum of a presentation
-over a stage.
+Consider a descent situation `AlgebraicGeometry.Space.DescentSituation`: a directed inverse system
+of quasi-compact and quasi-separated algebraic spaces with affine transition morphisms, a limit and
+a stage. The rings of global functions of the stages, of the limit and of their affine charts have
+models in the universe of the site. If the limit is affine, then the limit chart is the fibre
+product of the limit with the spectrum of a presentation over a stage.
 
 ## Main results
 
@@ -252,8 +253,10 @@ theorem specPoints_comp_schemePointsMap_modelProjection
   exact (congrArg (fun z ↦ z ≫ Spec.map (CommRingCat.ofHom (D.modelProjection m.1))) hpA).trans
     (specMapOfGlobalHom_comp_Spec_map _ _ _ _)
 
-/-- Over a terminal base, if the limit of a descent situation is affine, then the square of [Stacks
-Project, Tag 084U] at the limit chart is cartesian. -/
+/-- Over a terminal base, suppose that the limit `X` of a descent situation is affine, and let the
+functions `t` give an isomorphism of a presented algebra over `Γ(X)` with the global functions of
+the limit chart. Then the limit chart is the fibre product of `X` with the spectrum of the presented
+algebra, over the spectrum of `Γ(X)` ([Stacks Project, Tag 084U]). -/
 theorem isPullback_coordinateHom_limit (L : AffineChartSystem.LimitBridge C)
     (hterminal : IsTerminal S) {n : ℕ}
     (glim : Fin n → MvPolynomial (Fin n) (globalFunctionsModel B S hS D.limitSpace))

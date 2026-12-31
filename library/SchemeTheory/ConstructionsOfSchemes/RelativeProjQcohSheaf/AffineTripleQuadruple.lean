@@ -182,8 +182,8 @@ open DCAG.AlgebraicGeometry.ProjTriplePullback (pullbackSections
 
 variable (φ : T ⟶ (degreeOpen (B.grading (⊤ : S.Opens)) d).toScheme)
 
-/-- The pullback along `φ : T ⟶ U_d` of the graded map of the universal family of
-[Stacks, Tag 01N9]. -/
+/-- The pullback along `φ : T ⟶ U_d` of the graded map of the universal family on `U_d`,
+`universalVeroneseSections`. -/
 def pullbackUniversalSections :
     VeroneseSections (B.grading (⊤ : S.Opens)) d
       ((Scheme.Modules.pullback φ).obj (universalTwist (B.grading (⊤ : S.Opens)) d)) :=

@@ -43,11 +43,11 @@ In the namespace `DividedPowers.TateResolution.OddVariableExtension`:
 ## Implementation notes
 
 The differential of $A\langle x\rangle$ is any differential that restricts to that of $A$ and
-sends $x$ to $z$; the differential of Stacks, Tag 09PM is one.  The sequence is the homology
+sends $x$ to $z$.  There is exactly one if $d$ is even ([Stacks, Tag 09PM],
+`existsUnique_differential_oddVariableExtension`).  The sequence is the homology
 sequence (`GradeHomologySequence`) of the short exact sequence of chain maps
 $0 \to A \to A\langle x\rangle \to A \to 0$, `OddVariableExtension.isShortExactPair`, with the
-third term shifted by $d + 1$ (`shiftGrade`).  AxiomMath has the case $d = 0$
-(`StacksFrontier.RingTheory.DividedPowers.TateResolution.OddVariableHomologySequence`).
+third term shifted by $d + 1$ (`shiftGrade`).
 
 ## References
 

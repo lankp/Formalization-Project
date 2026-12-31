@@ -16,8 +16,10 @@ public import SchemeTheory.MoreOnMorphisms.GenericFibre.IsoTransport
 /-!
 # Restriction of the base to a nonempty open subscheme
 
-Lemmas on generic points and on fibres for the reduction of Tag 0559 to an open subscheme of the
-base.
+Lemmas on generic points and on fibres.  They reduce
+`AlgebraicGeometry.exists_open_geometricallyIrreducible_restrict` (Tag 0559), that a geometrically
+irreducible generic fibre makes the fibres over a nonempty open geometrically irreducible, to an
+open subscheme of the base.
 
 ## Main results
 

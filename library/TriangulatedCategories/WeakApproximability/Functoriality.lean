@@ -10,17 +10,14 @@ public import TriangulatedCategories.WeakApproximability.Closure
 public import TriangulatedCategories.WeakApproximability.Shift
 
 /-!
-# Lemma 3.1(3): functoriality of `⟨H⟩^[a,b]`
+# Images of the envelopes `⟨H⟩^[a,b]` under exact functors
 
-Lemma 3.1(3) of
-
-  P. Lank, B. Pauwels, *Gluing weak approximability along recollements*:
-if `F : T ⥤ T'` is exact, preserves small coproducts and `F(H) ∈ ⟨H'⟩^[c,d]`, then
-`F(⟨H⟩^[a,b]) ⊆ ⟨H'⟩^[a+c,b+d]`.
+If `F : T ⥤ T'` is exact, preserves small coproducts and `F(H) ∈ ⟨H'⟩^[c,d]`, then
+`F(⟨H⟩^[a,b]) ⊆ ⟨H'⟩^[a+c,b+d]` ([LP26, Lemma 3.1 (3)]).
 
 ## Main results
 
-* `DCAG.WeakApproximability.envelope_add_map_obj`: Lemma 3.1(3).
+* `DCAG.WeakApproximability.envelope_add_map_obj`: this statement.
 
 ## References
 

@@ -15,7 +15,7 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.Characterization
 public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Bounded
 
 /-!
-# GL26 Lemma 2.24 (`lem:neeman189`), the map `σ(f,E,G)` for `f^!`, over algebraic spaces
+# The map `σ(f,E,G) : Lf^*E ⊗^L f^!G ⟶ f^!(E ⊗^L G)` over algebraic spaces
 
 Guisado Villalgordo–Lank (GL26), **Lemma 2.24** (`lem:neeman189`; [Nee23, Theorem 1.8.9]), second
 half: for `f : Y ⟶ X` in `(Sp/S)_{Noeth,sep,fp}` and `E, G ∈ D_qc(X)` there is a bifunctorial
@@ -53,9 +53,7 @@ the inverse of `Lj^*(A ⊗ B) ≅ Lj^*A ⊗ Lj^*B` (Stacks 07A4, AxiomMath's
   Lemma 2.24 says nothing about `σ` and those isomorphisms, and nothing is claimed here.
 * The clause "if `f` is of finite tor-dimension, `σ(f,E,G)` is an isomorphism" (for all `E`) is
   `isIso_sigma_of_hasFiniteTorDimension`
-  (`library/TopicsForDerivedCategoriesInGeometry/Duality/TorLocus/SigmaFiniteTorDimension.lean`),
-  through [Nee23, Proposition 13.11]
-  and Theorem 6.10.
+  (`library/TopicsForDerivedCategoriesInGeometry/Duality/TorLocus/SigmaFiniteTorDimension.lean`).
 
 ## References
 

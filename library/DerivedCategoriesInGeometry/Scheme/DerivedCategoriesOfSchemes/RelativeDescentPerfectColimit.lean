@@ -87,10 +87,10 @@ theorem limitIsoPullback_hom_projection (i : D.LaterIndex) :
       Category.comp_id, pullbackLeftPullbackSndIso_hom_snd_assoc]
     exact pullback.condition.symm
 
-/-! ### Stacks 0DI7 -/
+/-! ### Descent of derived morphisms from a pseudo-coherent object -/
 
-/-- The Tor-dimension clause of [Stacks, Tag 0DI0] for `X₀ ⟶ S₀` passes to an affine open `V₀ ⊆ X₀`
-lying over an open `W₀ ⊆ S₀`, read over `V₀ ⟶ W₀`. -/
+/-- Locally finite Tor dimension over `S₀` passes to an affine open `V₀ ⊆ X₀` lying over an open
+`W₀ ⊆ S₀`, read over `V₀ ⟶ W₀`. -/
 theorem locallyHasFiniteTorDimension_resLE
     (W₀ : (D.descent.system.obj (op D.descent.base)).Opens) (V₀ : D.X₀.left.Opens)
     (hV₀ : IsAffineOpen V₀) (hVW : V₀ ≤ D.X₀.hom ⁻¹ᵁ W₀)
@@ -111,10 +111,10 @@ theorem locallyHasFiniteTorDimension_resLE
     (Scheme.Hom.locallyHasFiniteTorDimension_derivedScalarRestriction_comp_openImmersion D.X₀.hom
       V₀.ι L₀ h)
 
-/-- [Stacks, Tag 0DI7]. In Situation 0DI6, let `K₀` and `L₀` be objects of `D(𝒪_{X₀})` with `K₀`
-pseudo-coherent and `L₀` in `D_QCoh(𝒪_{X₀})` of locally finite Tor dimension as an object of
-`D((X₀ ⟶ S₀)⁻¹𝒪_{S₀})`. Then `colim_i Hom_{D(𝒪_{Xᵢ})}(Lf_{i0}^*K₀, Lf_{i0}^*L₀) ⟶
-Hom_{D(𝒪_X)}(Lf₀^*K₀, Lf₀^*L₀)` is bijective. -/
+/-- **Descent of derived morphisms** ([Stacks, Tag 0DI7]). In a relative descent situation let `K₀`
+and `L₀` be objects of `D(𝒪_{X₀})` with `K₀` pseudo-coherent and `L₀` in `D_QCoh(𝒪_{X₀})` of locally
+finite Tor dimension as an object of `D((X₀ ⟶ S₀)⁻¹𝒪_{S₀})`. Then `colim_i
+Hom_{D(𝒪_{Xᵢ})}(Lf_{i0}^*K₀, Lf_{i0}^*L₀) ⟶ Hom_{D(𝒪_X)}(Lf₀^*K₀, Lf₀^*L₀)` is bijective. -/
 theorem homDescent_of_isPseudoCoherent
     (K₀ L₀ : DerivedCategory (SheafOfModules.{u} (structureSheafRing D.X₀.left.toRingedSpace)))
     (hK₀ : RingedSpace.IsPseudoCoherent (X := D.X₀.left.toRingedSpace) K₀)
@@ -131,7 +131,7 @@ theorem homDescent_of_isPseudoCoherent
       D.restrictHomDescent_of_isAffineOpen_resLE W₀ V₀ hV₀ hVW hW₀ (K₀⟦n⟧) L₀ (hK₀.shift n)
         hL₀qc (D.locallyHasFiniteTorDimension_resLE W₀ V₀ hV₀ hVW L₀ hL₀tor)
 
-/-! ### Stacks 0DI8 -/
+/-! ### Descent of relatively perfect objects -/
 
 /-- For `Sᵢ`-perfect objects `K` and `L` of `D(𝒪_{Xᵢ})`, the map `colim_{j ≥ i}
 Hom_{D(𝒪_{Xⱼ})}(Lf_{ji}^*K, Lf_{ji}^*L) ⟶ Hom_{D(𝒪_X)}(Lfᵢ^*K, Lfᵢ^*L)` is bijective. -/

@@ -14,9 +14,9 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 # The counit of extension by zero on stalks
 
 Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S`, let `x̄` be a geometric point of
-`Y` and let `G` be an abelian sheaf on the small étale site of `Y`.  By Stacks 08GU and 08GT the
-stalk of `f_!(G|_X)` at `x̄` is a direct sum of copies of `G_x̄`, one for each lift of `x̄` to `X`.
-The counit `f_!(G|_X) ⟶ G` is the identity on each summand.
+`Y` and let `G` be an abelian sheaf on the small étale site of `Y`. The stalk of `f_!(G|_X)` at `x̄`
+is a direct sum of copies of `G_x̄`, one for each lift of `x̄` to `X` ([Stacks, Tag 08GU]). The
+counit `f_!(G|_X) ⟶ G` is the identity on each summand.
 
 ## Main results
 

@@ -143,7 +143,7 @@ theorem homogeneousScalarGlobalSections_apply (i : ℕ) (n : ℤ)
     (a : S) • (((associatedModuleSheafSectionsEquiv 𝒮
       (shiftedGrading ℳ n) ⊤).toFun s).1 x) := rfl
 
-/-- The map `Mₙ → Γ(Proj S, M(n)~)` of [Stacks, Tag 0AG2], the map from degree zero for the shift
+/-- The map `Mₙ → Γ(Proj S, M(n)~)` ([Stacks, Tag 0AG2]), the map from degree zero for the shift
 `M(n)`. -/
 @[stacks 0AG2 "map_degree_n_global_sections", ega "II 3.3.2" "partial, special case"]
 noncomputable def degreeNToGlobalSections (n : ℤ) :

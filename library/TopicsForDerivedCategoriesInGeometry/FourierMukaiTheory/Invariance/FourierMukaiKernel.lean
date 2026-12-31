@@ -18,8 +18,8 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.B
 
 For proper morphisms `f_i : Y_i ⟶ S'` of Noetherian algebraic spaces and
 `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)`, the integral transform `Φ_E` restricts to an equivalence on `D^b_coh`
-if and only if it is an equivalence on `D_qc` ([GL26, Remark 10.10]).  So the Fourier–Mukai
-partners of [GL26b] are those of [GL26].
+if and only if it is an equivalence on `D_qc` ([GL26, Remark 10.10]).  So Fourier–Mukai partners can
+be defined by an equivalence on `D^b_coh`, as in [GL26b, Section 2], or on `D_qc`, as in [GL26].
 
 ## Main results
 
@@ -77,8 +77,10 @@ theorem IsFourierMukaiKernel.isEquivalenceOn_dqc
     IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ E) :=
   ((isFourierMukaiKernel_iff_isEquivalenceOn_dqc hS' hf₁ hf₂).1 h).2
 
-/-- **The definitions of Fourier–Mukai partners of [GL26b] and of [GL26] agree** for proper
-morphisms to a Noetherian algebraic space. -/
+/-- **Fourier–Mukai partners, defined on `D^b_coh` or on `D_qc`.**  For proper morphisms to a
+Noetherian algebraic space `S'`, some kernel in `D^b_coh(Y₁ ×_{S'} Y₂)` gives an equivalence on
+`D^b_coh` ([GL26b, Section 2]) if and only if some such kernel gives one on `D_qc`
+(`Openness.AreFourierMukaiPartners`, [GL26]). -/
 theorem exists_isFourierMukaiKernel_iff_areFourierMukaiPartners
     (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) :
     (∃ E, IsFourierMukaiKernel f₁ f₂ E) ↔ Openness.AreFourierMukaiPartners f₁ f₂ :=

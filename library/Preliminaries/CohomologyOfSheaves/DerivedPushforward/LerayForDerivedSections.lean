@@ -359,7 +359,7 @@ theorem isIso_lerayComparison : IsIso (lerayComparison f V) := by
   exact (Functor.isRightDerivedFunctor_iff_isIso_rightDerivedDesc _
     (derivedPreimageSectionsUnit f V) _ _ (lerayUnit f V)).1 hderived
 
-/-- The canonical natural isomorphism `RΓ(V, -) ∘ Rf_* ≅ RΓ(f⁻¹ V, -)` of Tag 0D5W. -/
+/-- The canonical natural isomorphism `RΓ(V, -) ∘ Rf_* ≅ RΓ(f⁻¹ V, -)` ([Stacks, Tag 0D5W]). -/
 def derivedSectionsPushforwardIso :
     derivedPushforward f ⋙ derivedSectionsOverOpen Y V ≅ derivedPreimageSections f V :=
   have := isIso_lerayComparison f V

@@ -59,7 +59,7 @@ open DCAG.Divisors (IsEffectiveCartierDivisor modulesInvertibleSheaf canonicalSe
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
-/-! ### The invertible case of Tag 0AYX -/
+/-! ### The degree of a tensor product of invertible modules -/
 
 /-- Let `ℒ` and `ℳ` be invertible modules on a proper scheme of dimension at most one over a field.
 Then `deg(ℒ ⊗ ℳ) = deg(ℒ) + deg(ℳ)`. This is the invertible case of [Stacks, Tag 0AYX]. -/

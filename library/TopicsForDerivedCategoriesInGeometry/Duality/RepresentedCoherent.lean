@@ -21,9 +21,13 @@ public import TopicsForDerivedCategoriesInGeometry.Reflexivity.Basic
 public import TopicsForDerivedCategoriesInGeometry.Reflexivity.DplusCoh
 
 /-!
-# `p^×` preserves `D^+_coh` for a proper morphism of represented spaces (a step of GL26 Lemma 5.15)
+# `p^×` preserves `D^+_coh` for a proper morphism of represented spaces
 
-A step of GL26 **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`). The functor `ε^*` compares
+For a scheme `T₀` with algebraic space `h_T`, the pullback `ε^*` from the Zariski to the small étale
+topos gives an equivalence `D_QCoh(𝒪_{T₀}) ≌ D_qc(h_T)` ([Stacks, Tag 071Q]), called the
+*comparison equivalence* below.  Through it the statement for a proper morphism of schemes gives
+that for the morphism of algebraic spaces, a step of GL26 **Lemma 5.15**
+(`lem:upper_shriek_coherent_cohomology`). The functor `ε^*` compares
 the Zariski topos of a scheme `T₀` with the small étale topos of `h_T`; it reflects zero by
 `isZero_representedZariskiPullback_iff`
 (`AlgebraicSpace/WeakApproximability/RepresentedPushforward.lean`).
@@ -34,17 +38,18 @@ The proofs use AxiomMath's `derivedCategoryBPlus_upperShriek`, `upperShriekPrope
 ## Main results
 
 * `derivedCategoryBPlus_twistedInverseImage_of_isProper`: for a proper morphism `f` of Noetherian
-  schemes, the right adjoint `f^×` of `Rf_*` on `D_QCoh` (Stacks 0A9E) preserves `D^+_Coh`
-  (Stacks 0AU1).
+  schemes, the right adjoint `f^×` of `Rf_*` on `D_QCoh` preserves `D^+_Coh`
+  ([Stacks, Tag 0AU1]).
 * `coh_representedZariskiPullback_iff`: `ε^*` preserves and reflects coherence of quasi-coherent
   modules.
 * `coh_of_iso`: `coh X` is closed under isomorphisms.
-* `isZero_homology_representedDuality_iff`: vanishing of a cohomology sheaf across Stacks 071Q.
+* `isZero_homology_representedDuality_iff`: the comparison equivalence preserves and reflects the
+  vanishing of a cohomology sheaf.
 * `dplusCoh_representedDuality_iff`: `D^+_coh(h_T)` corresponds to `D^+_Coh(𝒪_{T₀})` under the
-  equivalence of Stacks 071Q.
+  comparison equivalence.
 * `dplusCoh_representedRightAdjoint`: for `g : T' ⟶ T` with `g₀` proper between Noetherian schemes,
-  the right adjoint of `R(h_g)_*` on `D_qc` (Stacks 0E55) preserves `D^+_coh`; it is `g₀^×` under
-  Stacks 071Q (Stacks 0E6E, `representedRightAdjointIso`).
+  the right adjoint of `R(h_g)_*` on `D_qc` preserves `D^+_coh`; it is `g₀^×` under the comparison
+  equivalences (`representedRightAdjointIso`).
 
 ## References
 
@@ -69,8 +74,9 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open DCAG.Duality
 
-/-- **Stacks 0AU1 for a proper morphism**, at the model of `D_QCoh` on which Stacks 0A9E is stated:
-for `f : X ⟶ Y` proper between Noetherian schemes, `f^×` maps `D^+_Coh(𝒪_Y)` into `D^+_Coh(𝒪_X)`. -/
+/-- **`f^×` preserves `D^+_Coh` for a proper morphism of schemes** ([Stacks, Tag 0AU1]):
+for `f : X ⟶ Y` proper between Noetherian schemes, `f^×` maps `D^+_Coh(𝒪_Y)` into `D^+_Coh(𝒪_X)`.
+Here `D_QCoh` is the model on which AxiomMath constructs the right adjoint `f^×` of `Rf_*`. -/
 theorem derivedCategoryBPlus_twistedInverseImage_of_isProper {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsNoetherian X] [IsNoetherian Y] [IsProper f] (E : quasiCoherentDerivedCategory Y)
     (hE : DerivedCategoryB.derivedCategoryBPlus
@@ -132,7 +138,7 @@ theorem coh_of_iso {X : AlgebraicSpaces B S hS}
     ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso e (AlgebraicSpace.coh_iff.1 h).1,
       DCAG.SheafOfModules.isCoherentOnSite_of_iso e (AlgebraicSpace.coh_iff.1 h).2⟩
 
-/-- The equivalence `D_QCoh(𝒪_{T₀}) ≌ D_qc(h_T)` of Stacks 071Q preserves and reflects the vanishing
+/-- The comparison equivalence `D_QCoh(𝒪_{T₀}) ≌ D_qc(h_T)` preserves and reflects the vanishing
 of a cohomology sheaf: the cohomology sheaf of the image of `M` is `ε^*` of that of `M`
 (`representedDualityHomologyIso`), and `ε^*` reflects zero on quasi-coherent modules. -/
 theorem isZero_homology_representedDuality_iff
@@ -178,9 +184,9 @@ theorem dplusCoh_representedDuality_iff
 
 /-- **`p^×` preserves `D^+_coh` for a proper morphism of represented spaces** (a step of GL26
 `lem:upper_shriek_coherent_cohomology`): for `g : T' ⟶ T` whose underlying morphism of schemes
-`g₀` is proper between Noetherian schemes, the right adjoint of `R(h_g)_*` on `D_qc` (Stacks 0E55)
+`g₀` is proper between Noetherian schemes, the right adjoint of `R(h_g)_*` on `D_qc`
 maps `D^+_coh(h_T)` into `D^+_coh(h_{T'})`.  It corresponds to the scheme-level `g₀^×` under the
-equivalences of Stacks 071Q (Stacks 0E6E), which preserves `D^+_Coh` (Stacks 0AU1), and `D^+_coh`
+comparison equivalences ([Stacks, Tag 0E6E]), which preserves `D^+_Coh`, and `D^+_coh`
 corresponds to `D^+_Coh` (`dplusCoh_representedDuality_iff`). -/
 theorem dplusCoh_representedRightAdjoint
     {T' T : BigFppfOver B S hS}

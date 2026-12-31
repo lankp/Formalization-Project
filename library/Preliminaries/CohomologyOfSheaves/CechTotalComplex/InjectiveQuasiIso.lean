@@ -21,7 +21,8 @@ public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexQuasiIso
 
 Let `(X, O_X)` be a ringed space and `U` an open cover of `X`. This file proves the lemmas for the
 quasi-isomorphism `Γ(X, K) ⟶ Tot(Č(U, K))` for a bounded below complex `K` of injective modules. It
-is an instance of [Stacks, Tag 0133].
+holds because the rows of the Čech double complex are resolutions of the terms of `Γ(X, K)`
+([Stacks, Tag 0133]).
 
 ## Main definitions
 
@@ -188,8 +189,10 @@ theorem isIso_extendZero_kernelLift
   infer_instance
 
 /-- A map from a complex `K` to the total complex of a double complex is a quasi-isomorphism if it
-is given by an augmentation of the rows by `K` that satisfies the hypotheses of
-[Stacks, Tag 0133]. -/
+is given by an augmentation under which the rows are resolutions of the terms of `K`: the double
+complex has finitely many nonzero terms on each antidiagonal, the rows are exact in nonzero degrees
+and vanish in negative ones, and `K` is the kernel of their first differential ([Stacks, Tag 0133]).
+-/
 theorem quasiIso_of_componentwise_resolution_map
     {A : Type u} [Category A] [Abelian A]
     (K : CochainComplex A ℤ)

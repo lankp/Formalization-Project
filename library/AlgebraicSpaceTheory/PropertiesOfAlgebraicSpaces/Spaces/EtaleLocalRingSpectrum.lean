@@ -38,9 +38,9 @@ import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 
 Let `Y` be an algebraic space over a scheme `S` and `ȳ` a geometric point of `Y`. The étale local
 ring `𝒪_{Y, ȳ}` of `AlgebraicGeometry.Space.etaleLocalRing` is a colimit over the small étale
-neighbourhoods of `ȳ`, whose objects live in `Type (u + 1)`, so it is a ring in `Type (u + 1)`. By
-Stacks 04KF it is isomorphic to the strict henselization of the local ring of any étale
-neighbourhood, which lives in `Type u`.
+neighbourhoods of `ȳ`, whose objects live in `Type (u + 1)`, so it is a ring in `Type (u + 1)`. It
+is isomorphic to the strict henselization of the local ring of any étale neighbourhood, which lives
+in `Type u`.
 
 ## Main definitions
 
@@ -175,7 +175,8 @@ instance isAffine_affineEtaleNeighborhood :
     (nonempty_smallEtaleNeighborhood Y.2 y).some).choose_spec.choose_spec
 
 /-- A model of the étale local ring `𝒪_{Y, ȳ}` in `Type u`: the strict henselization of the local
-ring of the chosen affine étale neighbourhood, which is `𝒪_{Y, ȳ}` by Stacks 04KF. -/
+ring of the chosen affine étale neighbourhood, which is isomorphic to `𝒪_{Y, ȳ}` ([Stacks, Tag
+04KF]). -/
 abbrev etaleLocalRingModel : Type u :=
   (chartHenselizationTower B S hS Y.1 (affineEtaleNeighborhood Y y)).strictHenselization
 

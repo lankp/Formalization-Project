@@ -28,8 +28,8 @@ f_r)` as an object of `D(𝒪_{Spec A})`.
 ## Implementation notes
 
 The Koszul complex is a chain complex indexed by `ℕ`. It is read as a cochain complex in degrees
-`≤ 0`. The derived category is an argument, since the direct sums in Stacks 09IS and 0A9A need one
-whose morphisms lie in the universe of the modules.
+`≤ 0`. The derived category is an argument, since a direct sum indexed by morphisms exists only if
+they lie in the universe of the modules.
 
 ## References
 

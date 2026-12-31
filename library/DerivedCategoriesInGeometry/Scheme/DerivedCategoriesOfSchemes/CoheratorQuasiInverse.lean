@@ -21,9 +21,9 @@ Let `X` be a scheme and `Q_X` the coherator, the right adjoint of the inclusion
 `QCoh(𝒪_X) ⥤ Mod(𝒪_X)` ([Stacks, Tag 077P]).  A total right derived functor `RQ_X` of `Q_X` is right
 adjoint to the functor `D(QCoh(𝒪_X)) ⥤ D(𝒪_X)` induced by the inclusion ([Stacks, Tag 09T5]).
 
-By [Stacks, Tag 09T6], `RQ_X` is quasi-inverse to `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` if `X` is
-quasi-compact and quasi-separated and the right derived functors of pushforward from an affine open,
-on quasi-coherent and on all modules, agree.  This condition on `X` is defined here.
+`RQ_X` is quasi-inverse to `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` if `X` is quasi-compact and quasi-separated
+and the right derived functors of pushforward from an affine open, on quasi-coherent and on all
+modules, agree ([Stacks, Tag 09T6]).  This condition on `X` is defined here.
 
 ## Main definitions
 
@@ -31,7 +31,8 @@ on quasi-coherent and on all modules, agree.  This condition on `X` is defined h
   coherator on the category `SheafOfModules X.ringCatSheaf`.
 * `DCAG.DerivedQCoh.derivedFunctorOfExactIsoMapDerivedCategory`: the two constructions of the
   functor of derived categories of an exact functor agree.
-* `DCAG.DerivedQCoh.IsPushforwardCompatible`: the condition of [Stacks, Tag 09T6] for a morphism.
+* `DCAG.DerivedQCoh.IsPushforwardCompatible`: the condition that the two right derived functors of
+  `j_*` agree, for a morphism `j`.
 * `DCAG.DerivedQCoh.IsAffineOpenPushforwardCompatible`: the same for the inclusions of the affine
   opens of a scheme.
 * `DCAG.DerivedQCoh.derivedCoheratorAdjunction`: the adjunction of `D(QCoh(𝒪_X)) ⥤ D(𝒪_X)` and
@@ -76,8 +77,8 @@ instance modulesPushforward_additive {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (modulesPushforward f).Additive :=
   inferInstanceAs ((Scheme.Modules.pushforward f).Additive)
 
-/-- The coherator `Mod(𝒪_X) ⥤ QCoh(𝒪_X)` of [Stacks, Tag 077P], on the category
-`SheafOfModules X.ringCatSheaf`. -/
+/-- The coherator `Mod(𝒪_X) ⥤ QCoh(𝒪_X)`, the right adjoint of the inclusion ([Stacks, Tag 077P]),
+on the category `SheafOfModules X.ringCatSheaf`. -/
 def modulesCoherator (X : Scheme.{u}) :
     SheafOfModules.{u} X.ringCatSheaf ⥤
       (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory :=
@@ -152,9 +153,9 @@ end Bridge
 
 /-! ### Compatibility of the derived pushforwards -/
 
-/-- **The condition of [Stacks, Tag 09T6] on a morphism `j : U ⟶ X`**: the functors `j_*` on
-quasi-coherent modules and on all modules have right derived functors `Φ` and `Rj_*` for which the
-square
+/-- **Compatibility of the two derived direct images of `j : U ⟶ X`** ([Stacks, Tag 09T6]): the
+functors `j_*` on quasi-coherent modules and on all modules have right derived functors `Φ` and
+`Rj_*` for which the square
 
 ```
 D(QCoh(𝒪_U)) ----> D(𝒪_U)
@@ -163,7 +164,7 @@ D(QCoh(𝒪_U)) ----> D(𝒪_U)
 D(QCoh(𝒪_X)) ----> D(𝒪_X)
 ```
 
-commutes.  Its horizontal functors are the comparison functors of [Stacks, Tag 06VT] followed by the
+commutes.  Its horizontal functors are the comparison functors `D(QCoh) ⥤ D_QCoh` followed by the
 inclusions of `D_QCoh`. -/
 def IsPushforwardCompatible {U X : Scheme.{u}} (j : U ⟶ X) [QuasiCompact j] [QuasiSeparated j]
     [HasDerivedCategory.{w} (SheafOfModules.{u} X.ringCatSheaf)]
@@ -194,8 +195,8 @@ def IsPushforwardCompatible {U X : Scheme.{u}} (j : U ⟶ X) [QuasiCompact j] [Q
           (DerivedCategoryB.derivedCategoryB
             (SheafOfModules.isQuasicoherent U.ringCatSheaf)).ι ⋙ Rj)
 
-/-- **The condition of [Stacks, Tag 09T6] on a scheme `X`**: pushforward from every affine open of
-`X` satisfies `IsPushforwardCompatible`. -/
+/-- **Compatibility of derived direct images from the affine opens of `X`** ([Stacks, Tag 09T6]):
+pushforward from every affine open of `X` satisfies `IsPushforwardCompatible`. -/
 def IsAffineOpenPushforwardCompatible (X : Scheme.{u})
     [HasDerivedCategory.{w} (SheafOfModules.{u} X.ringCatSheaf)]
     [HasDerivedCategory.{w} (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory] :

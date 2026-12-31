@@ -10,14 +10,14 @@ module
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.GroupoidSchemeDerealization.SpaceRestriction
 
 /-!
-# The arrows, identity and inverse of a restriction of a groupoid scheme
+# The arrow scheme of a restriction of a groupoid scheme
 
-The identification `DCAG.Groupoids.GroupoidScheme.restrictionArrowsRealizationIso` of the space
-represented by the arrow scheme of the restriction of a groupoid scheme with the arrow space of
-the restriction of its realization, and the identity
-(`DCAG.Groupoids.GroupoidScheme.restrictionIdentity`) and inverse
-(`DCAG.Groupoids.GroupoidScheme.restrictionInverse`) of a restriction at the scheme level,
-each determined by its source, target and underlying arrow.
+The arrow scheme of the restriction of a groupoid scheme along `p : X ⟶ G.objects` is an iterated
+fibre product, of the arrows with a lift of the target and those with a lift of the source.  The
+presheaves represented by these schemes form a cartesian square too:
+`DCAG.Groupoids.GroupoidScheme.isPullback_restrictionArrowsSite`.  The identity and the inverse of a
+restriction are `AlgebraicGeometry.GroupoidScheme.restrictionIdentity` and
+`AlgebraicGeometry.GroupoidScheme.restrictionInverse`.
 -/
 
 @[expose] public section

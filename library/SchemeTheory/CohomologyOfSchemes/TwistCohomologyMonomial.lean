@@ -199,10 +199,10 @@ def twistCohomologyIsoNegativeSucc (R : Type u) [CommRing R] (m : ℕ) (d : ℤ)
   (serreTwistCohomology R m d).degreeTop ≪≫
     (LinearEquiv.toModuleIso (topDualEquiv R (m + 1) d)).symm
 
-/-! ### The three rows of Tag 01XT -/
+/-! ### The cohomology of the twists of projective space -/
 
-/-- **Stacks 01XT.** For `d ≥ 0`, the isomorphism of `H⁰(ℙⁿ_R, 𝒪(d))` with the module of the
-homogeneous polynomials of degree `d` in `T₀, …, Tₙ`. -/
+/-- For `d ≥ 0`, the isomorphism of `H⁰(ℙⁿ_R, 𝒪(d))` with the module of the homogeneous polynomials
+of degree `d` in `T₀, …, Tₙ` ([Stacks, Tag 01XT]). -/
 @[stacks 01XT "degree zero, nonnegative twist"]
 def twistCohomologyIsoHomogeneous (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (hd : 0 ≤ d) :
     twistCohomology R n d 0 ≅
@@ -214,8 +214,8 @@ def twistCohomologyIsoHomogeneous (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) 
           (twistChartEmptyLinearEquiv (R := R) 0 hd))
   | m + 1 => (serreTwistCohomology R m d).degreeZeroPolynomial hd
 
-/-- **Stacks 01XT.** For `d < 0`, the isomorphism of `Hⁿ(ℙⁿ_R, 𝒪(d))` with the part of degree `d` of
-`(T₀ ⋯ Tₙ)⁻¹ R[T₀⁻¹, …, Tₙ⁻¹]`. -/
+/-- For `d < 0`, the isomorphism of `Hⁿ(ℙⁿ_R, 𝒪(d))` with the part of degree `d` of
+`(T₀ ⋯ Tₙ)⁻¹ R[T₀⁻¹, …, Tₙ⁻¹]` ([Stacks, Tag 01XT]). -/
 @[stacks 01XT "top degree, negative twist"]
 def twistCohomologyIsoNegative (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (hd : d < 0) :
     twistCohomology R n d n ≅ ModuleCat.of R (negativeTwistPart R n d) :=
@@ -225,8 +225,8 @@ def twistCohomologyIsoNegative (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (hd
         (LinearEquiv.ofEq _ _ (twistChart_univ_eq_negativeTwistPart_zeroDim R hd))
   | m + 1 => twistCohomologyIsoNegativeSucc R m d
 
-/-- **Stacks 01XT.** The module `H^q(ℙⁿ_R, 𝒪(d))` is zero unless `q = 0` and `d ≥ 0`, or `q = n` and
-`d < 0`. -/
+/-- The module `H^q(ℙⁿ_R, 𝒪(d))` is zero unless `q = 0` and `d ≥ 0`, or `q = n` and `d < 0`
+([Stacks, Tag 01XT]). -/
 @[stacks 01XT "all other cases"]
 theorem isZero_twistCohomology (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q : ℕ)
     (hq : ¬ ((q = 0 ∧ 0 ≤ d) ∨ (q = n ∧ d < 0))) :

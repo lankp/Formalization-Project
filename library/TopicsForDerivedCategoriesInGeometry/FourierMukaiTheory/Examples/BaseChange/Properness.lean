@@ -25,7 +25,7 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.N
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
 /-!
-# Non-vacuity for GL26 Lemma 5.7 and §6 over algebraic spaces
+# Relatively perfect complexes and proper morphisms: the zero object
 
 Every hypothesis-carrying notion of `TopicsForDerivedCategoriesInGeometry/BaseChange/Properness/`
 is satisfiable.
@@ -39,16 +39,17 @@ is satisfiable.
   `isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect` holds at once.
 * **Lemma 6.1** (`exists_isGE_iff_hom_shift_eq_zero_nonVacuity`): for every quasi-compact
   quasi-separated `X` and closed `Z` with quasi-compact complement a compact generator of
-  `D_{qc,Z}(X)` exists (Stacks 0AEC); such `(X, Z)` exist (`X` represented by an affine object of
-  the site, `Z = |X|`, `exists_isGE_iff_hom_shift_eq_zero_nonVacuity_affine`).
+  `D_{qc,Z}(X)` exists ([Stacks, Tag 0AEC]); such `(X, Z)` exist (`X` represented by an affine
+  object of the site, `Z = |X|`, `exists_isGE_iff_hom_shift_eq_zero_nonVacuity_affine`).
 
 ## Main results
 
-* `DCAG.Examples.isQuasiPerfect_of_isRelativelyPerfect_nonVacuity`: non-vacuity of Lemma
-  5.7 and Proposition 6.2.
-* `DCAG.Examples.exists_isGE_iff_hom_shift_eq_zero_nonVacuity`: non-vacuity of Lemma 6.1.
-* `DCAG.Examples.exists_isGE_iff_hom_shift_eq_zero_nonVacuity_affine`: non-vacuity of
-  Lemma 6.1.
+* `DCAG.Examples.isQuasiPerfect_of_isRelativelyPerfect_nonVacuity`: a proper morphism of Noetherian
+  spaces with a pseudo-coherent, relatively perfect object.
+* `DCAG.Examples.exists_isGE_iff_hom_shift_eq_zero_nonVacuity`: a compact generator of
+  `D_{qc,Z}(X)`.
+* `DCAG.Examples.exists_isGE_iff_hom_shift_eq_zero_nonVacuity_affine`: the same for the space of an
+  affine scheme and `Z = |X|`.
 
 ## References
 

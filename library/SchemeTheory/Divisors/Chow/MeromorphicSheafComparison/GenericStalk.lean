@@ -13,17 +13,9 @@ public import Mathlib.Algebra.Regular.SMul
 public import SchemeTheory.Divisors.Meromorphic.AffineSections
 
 /-!
-# The generic stalk of a quasi-coherent module is a localization of any other stalk
+# The generic point lies in every nonempty open
 
-Let `X` be an integral scheme with generic point `η` and let `F` be a quasi-coherent
-`𝒪_X`-module. For a point `x` of `X` the specialization map `F_x → F_η` exhibits `F_η` as the
-localization of `F_x` at the nonzerodivisors of the local ring `𝒪_{X, x}`; equivalently, as
-`F_x ⊗_{𝒪_{X, x}} R(X)`.
-
-## References
-
-* [Stacks Project, Tag 01X5](https://stacks.math.columbia.edu/tag/01X5)
-* [Stacks Project, Tag 02OW](https://stacks.math.columbia.edu/tag/02OW)
+In an irreducible scheme the generic point lies in every nonempty open.
 -/
 
 @[expose] public noncomputable section

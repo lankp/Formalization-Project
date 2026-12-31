@@ -121,8 +121,9 @@ theorem exists_descentSituation_flat_proper_model {X S : Scheme.{u}} [IsAffine S
     (IsPullback.of_hasPullback Xj.hom (D₀.system.map g)) hXjp
 
 /-- A flat proper morphism of finite presentation `f : X ⟶ S` over an affine base is, up to
-isomorphisms of source and target, the limit of a relative descent situation of [Stacks, Tag 0DI6]
-with Noetherian stages and `X₀ ⟶ S₀` proper. -/
+isomorphisms of source and target, the limit of a `RelativeDescentSituation` with Noetherian stages
+and `X₀ ⟶ S₀` proper: `S` is the limit of the `Sⱼ`, and `X` the base change of `X₀` to `S`
+([Stacks, Tag 0DI6]). -/
 theorem exists_relativeDescentSituation_flat_proper_model {X S : Scheme.{u}} [IsAffine S]
     (f : X ⟶ S) [Flat f] [IsProper f] [LocallyOfFinitePresentation f] :
     ∃ (J : Type u) (_ : Preorder J) (_ : IsDirected J (· ≤ ·))

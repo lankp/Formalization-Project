@@ -94,10 +94,11 @@ theorem isLeftAdjoint_of_preservesCoproducts (hY₁qc : IsQuasiCompactSpace B S 
   exact WeakApproximability.isLeftAdjoint_of_brown Φ hΦ G₁
     ((CategoricalPreliminaries.isCompactObject_iff_isCompactAb G₁).2 hG₁c) hG₁
 
-/-- **Remark 2.6, (4) ⇒ (1), for a left adjoint**: an exact left adjoint
-`Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` restricting to an equivalence `Perf(Y₁) ⟶ Perf(Y₂)` is an equivalence
-(Neeman 1996 Theorem 5.1 and GL26 Lemma 2.5, as
-`Equivalence.isEquivalence_iff_isEquivalenceOn_compactObjectProperty`). -/
+/-- **Remark 2.6, (4) ⇒ (1), for a left adjoint**: an exact left adjoint `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)`
+restricting to an equivalence `Perf(Y₁) ⟶ Perf(Y₂)` is an equivalence.  Since `Φ` preserves the
+perfect complexes, which are the compact objects, its right adjoint preserves coproducts
+([Nee96, Theorem 5.1]); an exact functor with such an adjoint is an equivalence if it is one on the
+compact objects (`isEquivalence_iff_isEquivalenceOn_compactObjectProperty`, [GL26, Lemma 2.5]). -/
 theorem isEquivalence_of_isEquivalenceOn_perf_of_adjunction
     (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1)
     (hY₁qs : IsQuasiSeparatedSpace Y₁)
@@ -125,14 +126,15 @@ theorem isEquivalence_of_isEquivalenceOn_perf_of_adjunction
       (compactObjectProperty.{u} (Dqc Y₂).FullSubcategory) Φ := by
     rw [hc₁, hc₂]
     exact h
-  -- Neeman 1996, Theorem 5.1, and Lemma 2.5
+  -- the right adjoint of a functor that preserves compact objects preserves coproducts
   have := preservesCoproducts_of_compact adj hG₁c hG₁ hFc
   exact (isEquivalence_iff_isEquivalenceOn_compactObjectProperty adj hG₁c hG₁ hG₂c hG₂).2 h'
 
 /-- **Remark 2.6, (4) ⇒ (1)** (`rmk:equivalences_induced`): let `Y₁`, `Y₂` be quasi-compact
 quasi-separated algebraic spaces and `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` an exact functor that preserves
-coproducts.  If `Φ` restricts to an equivalence `Perf(Y₁) ⟶ Perf(Y₂)`, then `Φ` is an
-equivalence.  Brown representability (Stacks 0A8G), Neeman 1996 Theorem 5.1 and GL26 Lemma 2.5. -/
+coproducts.  If `Φ` restricts to an equivalence `Perf(Y₁) ⟶ Perf(Y₂)`, then `Φ` is an equivalence.
+By Brown representability `Φ` has a right adjoint, and
+`isEquivalence_of_isEquivalenceOn_perf_of_adjunction` applies. -/
 theorem isEquivalence_of_isEquivalenceOn_perf (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1)
     (hY₁qs : IsQuasiSeparatedSpace Y₁)
     (hY₂qc : IsQuasiCompactSpace B S hS Y₂.1)

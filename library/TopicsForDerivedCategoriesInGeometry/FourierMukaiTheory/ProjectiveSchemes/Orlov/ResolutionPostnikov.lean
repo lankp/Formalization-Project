@@ -19,9 +19,7 @@ Postnikov systems `M₀, M₁, …` of the complex `⋯ → ℰ₁ ⊠ 𝒢₁ �
 terms of the two complexes have no negative `Ext` between each other. The object `Mₙ[n]` is an
 extension of `𝒪_Δ[0]` by an object concentrated in degree `-n`.
 
-AxiomMath's `AlgebraicGeometry.DiagonalResolution.origPostnikov` and
-`AlgebraicGeometry.DiagonalResolution.imgPostnikov` are the case of a smooth `X`; the constructions
-are the same. The two complexes are AxiomMath's `AlgebraicGeometry.DiagonalResolution.origTerm` and
+The terms of the two complexes are `AlgebraicGeometry.DiagonalResolution.origTerm` and
 `AlgebraicGeometry.transformedTerm`.
 
 ## Main definitions
@@ -212,9 +210,7 @@ theorem subsingleton_hom_shift_imageOfRight (hFF : F.FullyFaithful) (i j : ℕ) 
     (inferInstanceAs (((DerivedCategory.singleFunctor A.left.Modules 0).obj (R.right j)).IsGE 0))
     s hs
 
-/-- **The terms `ℰᵢ ⊠ F(𝒢ᵢ)` have no negative `Ext` between each other**, for `F` fully faithful.
-AxiomMath's `AlgebraicGeometry.DiagonalResolution.imgTerm_hom_shift_eq_zero` is the case of a
-smooth `X`. -/
+/-- **The terms `ℰᵢ ⊠ F(𝒢ᵢ)` have no negative `Ext` between each other**, for `F` fully faithful. -/
 theorem hom_shift_transformedTerm_eq_zero (hFF : F.FullyFaithful) (i j t : ℕ) (ht : 0 < t)
     (φ : (AlgebraicGeometry.transformedTerm A B R F R.isPerfect_single_right i)⟦(t : ℤ)⟧ ⟶
       AlgebraicGeometry.transformedTerm A B R F R.isPerfect_single_right j) : φ = 0 :=

@@ -36,18 +36,22 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.W
 public import TriangulatedCategories.WeakApproximability.GluingNonVacuity
 
 /-!
-# Non-vacuity for GL26 Appendix A (Lemmas A.1, A.3, A.7, A.8)
+# Examples for glued t-structures and for perfect complexes with support
 
-Every hypothesis-carrying notion of the headline statements is satisfiable.
+The hypotheses of the following theorems of [GL26, Appendix A] hold in an example: a glued
+`t`-structure lies in the preferred equivalence class (Lemma A.1), `Rf_*` respects supports (Lemma
+A.3), the inverse image of a compact generator of `D_{qc,W}(X)` along a quasi-affine morphism is a
+compact generator (Lemma A.7), and the property P.E.C. passes to the target of an elementary
+distinguished square from the other two spaces (Lemma A.8). P.E.C. is defined in
+`DCAG.PreferredEquivalence.PEC`.
 
 ## Main results
 
 * `glued_tStructure_of_recollement_nonVacuity_zero`: the trivial recollement
-  `0 → ZeroSubcategory C → ZeroSubcategory C`
-  (`WeakApproximability.NonVacuity.trivialRecollement`, for any coproduct universe `w`) meets every
-  hypothesis of Lemma A.1 (`glued_tStructure_of_recollement`), with `G_U = G' = 0`, `m = 1` and
-  the trivial `t`-structures; the conclusion's `t`-structures exist and the glued one is in the
-  preferred class.
+  `0 → ZeroSubcategory C → ZeroSubcategory C` (`WeakApproximability.NonVacuity.trivialRecollement`,
+  for any coproduct universe `w`) meets every hypothesis of `glued_tStructure_of_recollement`, with
+  `G_U = G' = 0`, `m = 1` and the trivial `t`-structures; the conclusion's `t`-structures exist and
+  the glued one is in the preferred class.
 * `glued_tStructure_of_recollement_nonVacuity_affine`: a nonzero instance: the trivial recollement
   `0 → D(A) → D(A)` of the derived category of a commutative ring `A`, with
   `G_U = G' = A` (the regular module, compact and zero-detecting), `m = 1`, `tU` the
@@ -57,19 +61,19 @@ Every hypothesis-carrying notion of the headline statements is satisfiable.
   `j = p = 𝟙_X`, `W = |X|`, every hypothesis of
   `isCompactObject_and_isZeroDetecting_pullZ_obj_of_factorization` holds and a compact
   generator `G` exists.
-* `push_mem_dqc_supportedOn_nonVacuity`: the hypotheses of Lemmas A.2 and A.3 hold for `f = 𝟙_X`
-  (quasi-compact
-  and quasi-separated) and `E = 0`, for every `X`.
+* `push_mem_dqc_supportedOn_nonVacuity`: the hypotheses of `pull_mem_dqc_supportedOn_preimage` and
+  `push_mem_dqc_supportedOn` hold for `f = 𝟙_X` (quasi-compact and quasi-separated) and `E = 0`, for
+  every `X`.
 * `pec_of_isElementaryDistinguishedSquare_nonVacuity`: an elementary distinguished square
-  `(⊤ ⊆ X, ⊤.ι)` with `X = h_{T₀}`
-  exists (`AlgebraicGeometry.Space.isElementaryDistinguishedSquare_top`), and every hypothesis of
+  `(⊤ ⊆ X, ⊤.ι)` with `X = h_{T₀}` exists
+  (`AlgebraicGeometry.Space.isElementaryDistinguishedSquare_top`), and every hypothesis of
   `pec_of_isElementaryDistinguishedSquare` holds for it, including P.E.C. for `U` and `Y`, which are
-  affine (`pec_of_isAffineSpace`).  The hypotheses of `pec_of_qcqs` (GL26 Lemma A.9) are those on
-  `X` in this statement.
+  affine (`pec_of_isAffineSpace`).  The space `X` also satisfies the hypotheses of `pec_of_qcqs`, by
+  which every quasi-compact quasi-separated algebraic space satisfies P.E.C.
 
 ## References
 
-* [GL26] Lemma A.9.
+* [GL26] Lemmas A.1 to A.3 and A.7 to A.9.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 0AEC, 0AED.
 -/
 
@@ -85,7 +89,7 @@ open DCAG.PreferredEquivalence
 
 open DCAG.WeakApproximability.NonVacuity
 
-/-! ### Lemma A.1 -/
+/-! ### The glued t-structure of a recollement -/
 
 section LemmaA1
 
@@ -105,10 +109,10 @@ lemma zeroSub_coprod_eq (G : ZeroSubcategory C) :
   refine ⟨fun _ ↦ ?_, fun _ ↦ trivial⟩
   exact .of_mem _ ⟨0, le_rfl, ⟨(ZeroSubcategory.isZero X).iso (ZeroSubcategory.isZero _)⟩⟩
 
-/-- **Non-vacuity of `glued_tStructure_of_recollement`** (Lemma A.1), zero instance: for the
+/-- **Non-vacuity of `glued_tStructure_of_recollement`** ([GL26, Lemma A.1]), zero instance: for the
 trivial recollement `0 → ZeroSubcategory C → ZeroSubcategory C`, `G_U = G' = 0`, `m = 1` and the
-trivial `t`-structures, every hypothesis of Lemma A.1 holds, and its conclusion applies: the glued
-`t`-structure (the trivial one) is in the preferred equivalence class. -/
+trivial `t`-structures, every hypothesis of that theorem holds, and its conclusion applies: the
+glued `t`-structure (the trivial one) is in the preferred equivalence class. -/
 theorem glued_tStructure_of_recollement_nonVacuity_zero :
     let R := trivialRecollement (ZeroSubcategory C)
     let O : ZeroSubcategory C := ⟨0, isZero_zero C⟩
@@ -201,9 +205,10 @@ theorem isCompactObject_and_isZeroDetecting_pullZ_obj_of_factorization_nonVacuit
     Set.univ hcl hco
   exact ⟨hqc, hqs', hj, hjqc, hp, hcl, hco, G, hGc, hGg⟩
 
-/-- **Non-vacuity of Lemmas A.2 and A.3** (`pull_mem_dqc_supportedOn_preimage`,
-`push_mem_dqc_supportedOn`): for every algebraic space `X`, `𝟙_X` is quasi-compact and
-quasi-separated and `0 ∈ D_qc(X)` (supported on every closed subset, e.g. `∅`). -/
+/-- The hypotheses of `pull_mem_dqc_supportedOn_preimage` and `push_mem_dqc_supportedOn`
+([GL26, Lemmas A.2 and A.3]: `Lf^*` and `Rf_*` respect supports) can be satisfied: for every
+algebraic space `X`, `𝟙_X` is quasi-compact and quasi-separated and `0 ∈ D_qc(X)` (supported on
+every closed subset, e.g. `∅`). -/
 theorem push_mem_dqc_supportedOn_nonVacuity (X : AlgebraicSpaces B S hS) :
     IsQuasiCompact B S hS (𝟙 X : X ⟶ X).hom ∧ IsQuasiSeparated B S hS (𝟙 X : X ⟶ X).hom ∧
       Dqc X (0 : D B S hS X) := by

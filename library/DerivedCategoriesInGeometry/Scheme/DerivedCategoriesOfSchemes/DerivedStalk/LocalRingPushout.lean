@@ -27,9 +27,10 @@ be a cartesian square of schemes with `i` a closed immersion, and let `z'` be a 
 This file proves that the four local rings at `z'`, `g z'`, `i' z'` and `i (g z')` form a pushout
 square of commutative rings, that is, `𝒪_{Z', z'} = 𝒪_{Z, g z'} ⊗_{𝒪_{X, x}} 𝒪_{X', i' z'}`.
 
-This is the hypothesis `Algebra.IsPushout` of Stacks 0661
-(`RingTheory.TorIndependence.isIso_derivedBaseChangeComparison_of_torIndependent`), which is the
-algebraic input of Stacks 0E23.
+For such a square with `𝒪_{Z, g z'}` and `𝒪_{X', i' z'}` Tor independent, derived base change of
+modules is an isomorphism
+(`RingTheory.TorIndependence.isIso_derivedBaseChangeComparison_of_torIndependent`, [Stacks, Tag
+0661]); this is used for base change along `i` ([Stacks, Tag 0E23]).
 
 ## Main results
 
@@ -70,9 +71,6 @@ as a hypothesis, exactly as in `DCAG.Flatness.ker_stalkMap_of_isPullback`, and
 and for `i'`; the latter is a closed immersion because closed immersions are stable under base
 change. *The kernel hypothesis* is `DCAG.Flatness.ker_stalkMap_of_isPullback`, stated
 at exactly this orientation.
-
-Nothing here is tagged: Stacks 0E23 is the statement that the derived base change map is an
-isomorphism, and no clause of it is proved here. This is one of its inputs.
 
 ## References
 

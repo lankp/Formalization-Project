@@ -18,18 +18,19 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.E
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.SphericalFibre
 
 /-!
-# GL26 Theorem 1.7: the fibres of an elliptic fibration are spherical
+# The fibres of an elliptic fibration are spherical
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
 **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), third paragraph of the proof, and
 Reminder 11.2 (`rem:elliptic_fibration`): the fibres of an elliptic fibration are
 spherical, from facts about a proper curve of genus one over a field.
 
-No finiteness statement on the fibre is needed: finiteness of `Hom(𝒪[n], F)` follows from Stacks
-08GK and `exists_isColimit_cofan_of_dbCoh`.
+No finiteness statement on the fibre is needed: `Hom(𝒪[n], F)` is finite because `Rπ_*` preserves
+`D^b_coh` for the proper `π`, and by `exists_isColimit_cofan_of_dbCoh`.
 
-As in GL26, the representative of Reminder 11.2 is used as it is: a geometrically integral proper
-curve over `k` has `H⁰ = k` (Stacks 0BUG), and the facts above hold over `k` itself.
+The fibre is taken at the representative `Spec k ⟶ X` that the definition of an elliptic fibration
+provides, without extending `k`: a geometrically integral proper
+curve over `k` has `H⁰ = k` ([Stacks, Tag 0BUG]), and the facts above hold over `k` itself.
 
 ## Main results
 

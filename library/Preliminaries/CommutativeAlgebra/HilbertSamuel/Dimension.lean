@@ -16,61 +16,34 @@ public import Std.Tactic.BVDecide.Normalize.Prop
 public import Preliminaries.CommutativeAlgebra.KrullDimension.Module
 
 /-!
-# The Hilbert–Samuel degree of a finite module is the dimension of its support
+# The induction for the Hilbert–Samuel degree and the dimension of the support
 
-Proof of `Module.hilbertSamuelDegree_eq_supportDim` (Stacks 00L8): for a finite module `M` over a
-Noetherian local ring `(R, m)` the Hilbert–Samuel degree `d(M)` of Definition 00KA equals
-`dim Supp(M)`.
+Let `M` be a finite module over a Noetherian local ring `(R, 𝔪)`. The Hilbert–Samuel degree `d(M)`,
+`Module.hilbertSamuelDegree`, is the degree of the polynomial that computes `length_R (M/𝔪^{n+1}M)`
+for large `n`. It equals `dim Supp(M)`.
 
-Both invariants are additive to leading order along a short exact sequence — `d(-)` by
-Lemma 00KC and `dim Supp(-)` by Lemma 0B51, each turning a short exact sequence into a maximum —
-and both vanish on the zero module. A finite module over a Noetherian ring is built from the
-modules `R ⧸ 𝔭`, `𝔭` prime, by finitely many short exact sequences (Lemma 00L0), so the two
-invariants agree as soon as they agree on `R ⧸ 𝔭`. There the statement is that `d(R ⧸ 𝔭)` equals
-`dim(R ⧸ 𝔭)`, which is the equivalence of items (1) and (2) of Proposition 00KQ applied to the
-Noetherian local ring `R ⧸ 𝔭`.
+In a short exact sequence both invariants of the middle term are the maximum of those of the ends
+(`Ideal.max_degree_eq_degree_of_exact`, `Module.supportDim_of_exact`), and both are `-∞` for the
+zero module. A finite module is built from modules `R ⧸ 𝔭`, `𝔭` prime, by finitely many short exact
+sequences (Mathlib's `IsNoetherianRing.induction_on_isQuotientEquivQuotientPrime`). For `R ⧸ 𝔭` the
+statement is that the Hilbert–Samuel degree of a Noetherian local ring is its dimension
+(`IsLocalRing.ringKrullDim_eq_tfae`).
 
 ## Main results
 
-* `DCAG.HilbertSamuel.SupportDimension.solution`: the statement of Stacks 00L8.
+* `DCAG.HilbertSamuel.SupportDimension.solution`: `d(M) = dim Supp(M)`.
 
 ## Implementation notes
 
-The proof in the Stacks project runs the induction by hand over the filtration of Lemma 00L0 and
-closes the
-support side by identifying the minimal primes of `Supp(M)` among the `𝔭ᵢ` (Lemma 00L7). Here the
-filtration and the induction over it are Mathlib's
-`IsNoetherianRing.induction_on_isQuotientEquivQuotientPrime`, which is exactly Lemma 00L0 packaged
-as an induction principle, and the support side is Lemma 0B51 applied at each step, so that the
-two invariants are compared one short exact sequence at a time. Lemma 00L7 is then not needed:
-the bookkeeping `Supp(M) = ⋃ V(𝔭ᵢ)` that it rests on is what 0B51 performs step by step.
-
-Two changes of presentation are forced by the shape of the imported statements. Definition 00KA
-presents `d(M)` as the degree of *some* rational polynomial computing the Hilbert–Samuel function,
-chosen by `Classical.choose`; `hilbertSamuelDegree_eq_degree` below turns that into the usable
-form "the degree of *any* computing polynomial". No appeal to the independence of Proposition 00K9
-is needed for that: two polynomials computing the same Hilbert–Samuel function agree at every large
-`n`, hence agree at infinitely many rationals, hence are equal — this is
-`eventually_eval_eq_of_computing` followed by `eq_of_eventually_eval_natCast_eq`, which is
-`Polynomial.eq_of_infinite_eval_eq`. Proposition 00K8 enters separately, as `exists_computingPoly`,
-which produces a computing polynomial for a module from the binomial-basis form of 00K8; it is what
-makes `hilbertSamuelDegree_eq_degree` applicable to a module given only abstractly, as in
-`hilbertSamuelDegree_congr`. Proposition 00KQ presents the
-Hilbert–Samuel function of a Noetherian local ring in the binomial basis, as an eventual
-`ℤ`-combination `∑_{i ≤ d} (n choose i) a i` with `a d ≠ 0`, rather than by a computing
-polynomial; `NumericalPoly.binomSum` converts such a combination into the rational polynomial
-computing it, whose degree is `d` because the `i`-th binomial polynomial has degree `i`.
-
-Finally, `d(R ⧸ 𝔭)` is a Hilbert–Samuel degree over `R`, filtered by `m`, whereas Proposition
-00KQ computes with `R ⧸ 𝔭` filtered by its own maximal ideal. The two agree because
-`m ^ k • (R ⧸ 𝔭) = (m (R ⧸ 𝔭)) ^ k` is the `k`-th power of the maximal ideal of `R ⧸ 𝔭` and
-because length over `R` and over `R ⧸ 𝔭` of an `R ⧸ 𝔭`-module agree, the ring map being
-surjective; this is `length_quotient_smul_top`, stated for an arbitrary ideal in
-place of `m ^ k` since neither the primality of `𝔭` nor Noetherianness is used.
+`Module.hilbertSamuelDegree` is the degree of a chosen polynomial; `hilbertSamuelDegree_eq_degree`
+says that it is the degree of every polynomial that computes the function, two of which agree at
+infinitely many integers. `exists_computingPoly` gives such a polynomial for each `M`. The ring
+`R ⧸ 𝔭` is filtered by the powers of its own maximal ideal in `IsLocalRing.ringKrullDim_eq_tfae` and
+by those of `𝔪` in `d(R ⧸ 𝔭)`; `length_quotient_smul_top` compares the lengths.
 
 ## References
 
-* [StackProject 00L8](https://stacks.math.columbia.edu/tag/00L8)
+* [Stacks Project, Tag 00L8](https://stacks.math.columbia.edu/tag/00L8)
 -/
 
 @[expose] public section
@@ -105,9 +78,8 @@ private lemma eventually_eval_eq_of_computing {M : Type*} [AddCommGroup M] [Modu
   rw [hp₂, hq₂, this]
 
 omit [IsNoetherianRing R] in
-/-- Definition 00KA reads off `d(M)` from a polynomial chosen by `Classical.choose`; since two
-polynomials computing the Hilbert–Samuel function of `M` agree at all large `n` and hence are
-equal, it is the degree of *any* polynomial computing that function. -/
+/-- The degree `d(M)` is the degree of *any* polynomial that computes the Hilbert–Samuel function of
+`M`, since two such polynomials agree at all large `n` and hence are equal. -/
 private lemma hilbertSamuelDegree_eq_degree (M : Type*) [AddCommGroup M] [Module R M]
     [Module.Finite R M] (P : ℚ[X])
     (hP : ∀ᶠ n : ℕ in atTop, ∃ p : ℕ,
@@ -122,12 +94,9 @@ private lemma hilbertSamuelDegree_eq_degree (M : Type*) [AddCommGroup M] [Module
   exact congrArg Polynomial.degree
     (eq_of_eventually_eval_natCast_eq (eventually_eval_eq_of_computing hex.choose_spec hP))
 
-/-- Proposition 00K8: the Hilbert–Samuel function of a finite module over a Noetherian local ring
-is computed by a rational polynomial.
-
-This is Stacks 00K8, `Ideal.exists_eventually_length_quotient_smul_pow_eq_sum_choose_mul`, taken
-at the ideal of definition `I = m` and converted from the binomial basis to a computing
-polynomial by `binomSum`. -/
+/-- The Hilbert–Samuel function of a finite module over a Noetherian local ring is computed by a
+rational polynomial: `Ideal.exists_eventually_length_quotient_smul_pow_eq_sum_choose_mul` for the
+maximal ideal, converted from the binomial basis by `binomSum`. -/
 @[ega "0 16.2.1" "special case"]
 private lemma exists_computingPoly (M : Type*) [AddCommGroup M] [Module R M] [Module.Finite R M] :
     ∃ P : ℚ[X], ∀ᶠ n : ℕ in atTop, ∃ p : ℕ,
@@ -158,8 +127,8 @@ private lemma hilbertSamuelDegree_congr {M N : Type*} [AddCommGroup M] [Module R
 
 /-! ### The case of `R ⧸ 𝔭` -/
 
-/-- The Hilbert–Samuel degree of `R ⧸ 𝔭` is the Krull dimension of `R ⧸ 𝔭`: this is the
-equivalence of items (1) and (2) of Proposition 00KQ for the Noetherian local ring `R ⧸ 𝔭`. -/
+/-- The Hilbert–Samuel degree of `R ⧸ 𝔭` is the Krull dimension of `R ⧸ 𝔭`, by
+`IsLocalRing.ringKrullDim_eq_tfae` for the Noetherian local ring `R ⧸ 𝔭`. -/
 private lemma hilbertSamuelDegree_quotient_prime (p : Ideal R) [hp : p.IsPrime] :
     (Module.hilbertSamuelDegree R (R ⧸ p)).map (Nat.cast : ℕ → ℕ∞) = ringKrullDim (R ⧸ p) := by
   have : Nontrivial (R ⧸ p) := Ideal.Quotient.nontrivial_iff.mpr hp.ne_top
@@ -239,63 +208,27 @@ end
 /-!
 # The Hilbert–Samuel degree of a finite module is the dimension of its support
 
-Let `(R, m)` be a Noetherian local ring and let `M` be a finite `R`-module. Two invariants of
-`M` that are defined in unrelated ways agree. The first is the Hilbert–Samuel degree `d(M)` of
-[StacksProject 00KA], an *arithmetic* invariant: the degree of the numerical polynomial computing
-`χ_M(n) = length_R (M / m ^ (n + 1) M)`. The second is the dimension of the support, a
-*geometric* invariant: the Krull dimension of `Supp(M) ⊆ Spec(R)`, the set of primes `𝔭` with
-`M_𝔭 ≠ 0`. The lemma is that
-
-`d(M) = dim Supp(M)`.
-
-Both sides are `-∞` exactly when `M = 0`, and otherwise the common value is the length of the
-longest chain of primes in `Supp(M)`, so the rate of growth of `χ_M` measures how big the support
-of `M` is.
+Let `(R, 𝔪)` be a Noetherian local ring and `M` a finite `R`-module. The Hilbert–Samuel degree
+`d(M)` is the degree of the polynomial that computes `χ_M(n) = length_R (M / 𝔪 ^ (n + 1) M)` for
+large `n`, and `dim Supp(M)` is the Krull dimension of the set of primes `𝔭` with `M_𝔭 ≠ 0`. They
+are equal, and `-∞` exactly for `M = 0`.
 
 ## Main results
 
-* `Module.hilbertSamuelDegree_eq_supportDim`: `d(M) = dim Supp(M)` for a finite module `M` over a
-  Noetherian local ring.
+* `Module.hilbertSamuelDegree_eq_supportDim`: `d(M) = dim Supp(M)`.
 
 ## Implementation notes
 
-The dimension of the support is Mathlib's `Module.supportDim R M = krullDim (Module.support R M)`,
-the Krull dimension of the support as a partially ordered set of primes; for the closed subset
-`Supp(M)` of `Spec(R)` this is its topological Krull dimension, because the irreducible closed
-subsets of `Spec(R)` contained in `Supp(M)` are exactly the `V(𝔭)` for `𝔭 ∈ Supp(M)`, and
-`V(𝔭) ⊆ V(𝔮)` iff `𝔮 ≤ 𝔭`, so chains of the former correspond to chains of primes in `Supp(M)`.
+The degree is an element of `WithBot ℕ` and `Module.supportDim R M` one of `WithBot ℕ∞`. The
+equation stands in `WithBot ℕ∞`, so that it also says that the dimension is finite.
 
-The two invariants take their values in different types: `d(M) : WithBot ℕ`, because it is a
-`Polynomial.degree`, while `Module.supportDim R M : WithBot ℕ∞`, because a Krull dimension may be
-infinite. The equation is therefore stated in `WithBot ℕ∞`, after transporting `d(M)` along the
-canonical order embedding `WithBot ℕ → WithBot ℕ∞`, which is `WithBot.map (Nat.cast : ℕ → ℕ∞)`.
-That embedding is injective and reflects `⊥`, so no information is lost: the statement says both
-that `dim Supp(M)` is finite and that it is the natural number `d(M)`, or that both invariants
-are `-∞`. Writing the equation the other way round, in `WithBot ℕ`, would need a truncation of
-`dim Supp(M)` and would no longer assert its finiteness.
-
-Faithfulness. (1) Every hypothesis is used by the conclusion. `IsLocalRing R` provides the
-maximal ideal that `d(M)` filters by. `IsNoetherianRing R` and `Module.Finite R M` are what make
-`χ_M` a numerical polynomial ([StacksProject 00K8]); without either, `d(M)` takes its fallback
-value `-∞` while the support is unchanged, so the equation fails. Dropping Noetherianness: for
-`R = k[x₁, x₂, …]` localized at `(x₁, x₂, …)` and `M = R` every `χ_M(n)` is infinite, so
-`d(M) = -∞`, while `Supp(M) = Spec(R)` has infinite dimension. Dropping finiteness: for
-`R = k[[x]]` and `M = k((x))` one has `m M = M`, so `χ_M ≡ 0` and `d(M) = -∞`, while
-`Supp(M) = Spec(R)` has dimension `1`. (2) The scalars and base are the source's: the lengths
-inside `d(M)` are lengths of `R`-modules, not of modules over `R / m` or over the associated
-graded ring, and the support is a set of primes of `R` itself, not of a localization or a
-quotient. (3) The source names two invariants rather than a canonical map, and the statement pins
-both: `d(M)` is `Module.hilbertSamuelDegree R M` of Definition 00KA, and `dim Supp(M)` is
-`Module.supportDim R M`, and the assertion is their equality, not an inequality in one
-direction: both `d(M) ≤ dim Supp(M)` and `d(M) ≥ dim Supp(M)` are part of the conclusion.
-(4) The instantiation is not degenerate: for `R = k[[x, y]]` and `M = R` one has
-`χ_M(n) = binom(n + 2, 2)`, so `d(M) = 2`, and `Supp(M) = Spec(R)` has dimension `2`; the two
-sides are a nonzero natural number, and the degenerate case `M = 0`, where both sides are `-∞`,
-is a different instance of the same statement.
+The hypotheses are needed. If `R` is a polynomial ring in infinitely many variables over a field,
+localized at the origin, and `M = R`, then `χ_M` is infinite, so that `d(M) = -∞`. If `R = k⟦x⟧` and
+`M = k((x))`, then `𝔪 M = M`, so that `d(M) = -∞`, and `Supp(M)` has dimension `1`.
 
 ## References
 
-* [StacksProject 00L8](https://stacks.math.columbia.edu/tag/00L8)
+* [Stacks Project, Tag 00L8](https://stacks.math.columbia.edu/tag/00L8)
 
 ## Tags
 
@@ -306,9 +239,8 @@ namespace Module
 
 
 
-/-- **Stacks 00L8**.
-Let `R` be a Noetherian local ring and let `M` be a finite `R`-module. Then the Hilbert–Samuel
-degree `d(M)` of Definition 00KA equals the dimension of the support of `M`, that is, the Krull
+/-- **Stacks 00L8**. Let `R` be a Noetherian local ring and let `M` be a finite `R`-module. Then the
+Hilbert–Samuel degree `d(M)` equals the dimension of the support of `M`, that is, the Krull
 dimension of `Supp(M) ⊆ Spec(R)`.
 
 The equation is stated in `WithBot ℕ∞`, where `dim Supp(M)` lives, with `d(M) : WithBot ℕ`

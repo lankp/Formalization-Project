@@ -27,9 +27,8 @@ open subscheme so obtained is a subgroupoid of `R'` in the sense of
 stable under the inverse, and it is stable under the composition of its own composable pairs.
 
 Together with `DCAG.Groupoids.GroupoidScheme.openFiniteSubgroupoidOfOpens` this turns an open
-finite subgroupoid of the restriction of a realization — the form in which Stacks 04RY produces
-one — into an open finite subgroupoid of a groupoid scheme realizing the restriction, which is the
-form in which Stacks 04S0 consumes one.
+finite subgroupoid of the restriction of a realization into an open finite subgroupoid of a groupoid
+scheme realizing the restriction.
 
 ## Main definitions
 

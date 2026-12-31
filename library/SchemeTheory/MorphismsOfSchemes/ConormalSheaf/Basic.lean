@@ -39,8 +39,7 @@ its algebraic form.
 
 ## Main results
 
-* `Ideal.quotTensorEquivCotangent_one_tmul` and
-  `Ideal.quotTensorEquivCotangent_symm_toCotangent`: the normalisation of the affine
+* `Ideal.quotTensorEquivCotangent_one_tmul`: the normalisation of the affine
   identification on generators, `1 ⊗ a ↦ a mod I²`.  Together with `R ⧸ I`-linearity this
   pins the identification down: no automorphism of `I / I²` can be inserted.
 * `conormalComparison_comp_map` and `existsUnique_hom_conormalComparison`: the universal
@@ -64,15 +63,6 @@ rewriting: `I.Cotangent` is a `def` for `I ⧸ (I • ⊤)`, so the two spelling
 but not syntactically equal, and the `Module (R ⧸ I)` instances on them are different
 constants.  `exact`/`:=` accept the bridge because they check definitional equality; `rw`
 does not.
-
-The same phenomenon governs the sheaf-level proofs.  `structureSheafModule X` is spelled with
-`sheafCompose … X.sheaf` inlined while `structureSheafRing X` is a `def` for
-the same term, so goals mixing the two are not type-correct at `implicit` transparency and
-`rw` refuses them while a term-mode bridge goes through.  Hence
-`pullbackIdealMap_definingIdeal_eq_zero` is proved by applying
-`DCAG.ClosedImmersion.pullbackIdealMap_eq_zero_iff` as a term, not by rewriting with it, and
-`mem_definingIdealOfHom_iff_app_eq_zero` is `Iff.rfl` rather than a `rw` with
-`mem_definingIdealOfHom`.
 
 Everything is at a single universe `u`, as `RingedSpaceModuleAdjunction` forces: pushforward
 and pullback of sheaves of modules are available only for `RingedSpace.{u, u}`.

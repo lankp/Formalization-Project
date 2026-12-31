@@ -16,53 +16,24 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # The discrete valuation rings at the height-one primes over a principal ideal
 
-The affine step in the proof of Stacks Tag 0BD7 chooses the minimal primes
-`𝔭₁, …, 𝔭ₙ` over an element `r r'` of a Noetherian normal domain `R`, and reads valuations in
-the local rings `R_{𝔭ᵢ}` and in the local rings `A_{𝔮ᵢ}` of the faithfully flat `R`-algebra `A`
-at `𝔮ᵢ = 𝔭ᵢ A`. This file produces those two families of discrete valuation rings.
-
-Downstairs this is the source's appeal to Algebra, Lemmas 00KV and 031S: Krull's principal ideal
-theorem pins the height of a minimal prime over a nonzero principal ideal at `1`, and a
-localization of a Noetherian normal domain is again a Noetherian normal domain, so item (5) of
-Tag 00PD — a Noetherian local normal domain of Krull dimension one is a discrete valuation
-ring — applies. Taking that route through item (5) rather than through regularity means Serre's
-criterion (Tag 031S) is not needed at all; the height bound and normality suffice.
-
-Upstairs this is the source's appeal to Algebra, Lemma 00PD together with its remark that
-`R_{𝔭ᵢ} → A_{𝔮ᵢ}` has ramification index `1`. Faithful flatness gives
-`(𝔭 A).comap = 𝔭`, hence a comparison map `R_𝔭 → A_{𝔭A}` of local rings, injective because `A`
-is a domain; and the maximal ideal of `A_{𝔭A}` is the extension of the maximal ideal of `R_𝔭`
-along it, which is the hypothesis of `isDiscreteValuationRing_of_maximalIdeal_eq_map`. The
-unramifiedness the source records is then
-`IsDiscreteValuationRing.addVal_algebraMap maximalIdeal_map_localizationAtPrimeMap`, with the
-algebra structure `Ideal.localizationAtPrimeAlgebra`.
+Let `R` be a Noetherian domain and `f ∈ R` nonzero. The primes of height one that contain `f` are
+the minimal primes over `(f)`. If `R` is normal, its localization at a prime of height one is a
+discrete valuation ring: it is a Noetherian local normal domain of dimension one.
 
 ## Main results
 
 * `Ideal.height_eq_one_of_mem_minimalPrimes_span_singleton`: a prime minimal over a nonzero
   principal ideal of a Noetherian domain has height one.
-* `isDiscreteValuationRing_localizationAtPrime_of_height_eq_one`: the localization of a
-  Noetherian normal domain at a prime of height one is a discrete valuation ring.
-
-## Implementation notes
-
-The exponents of `Ideal.finsetInf_symbolicPower_eq_span_singleton` are not given as valuations
-but by the two conditions `f ∈ 𝔭ᵢ^(eᵢ)` and `f ∉ 𝔭ᵢ^(eᵢ + 1)`, which say the same thing by
-`mem_symbolicPower_iff_le_addVal` and need no discrete valuation ring structure in the statement;
-`Ideal.exists_mem_symbolicPower_and_notMem_symbolicPower` produces the exponent.
-
-`Ideal.height_eq_one_of_mem_minimalPrimes_span_singleton` is a corollary of two Mathlib lemmas,
-`Ideal.height_le_one_of_isPrincipal_of_mem_minimalPrimes` and
-`Ideal.height_eq_zero_iff_eq_bot`. The same statement is already proved in this repository, but
-as a `private` theorem in `StacksFrontier/RingTheory/Ideal/PrincipalRadical/Basic.lean`, so it is
-not reachable from here; that copy should be made public and this one deleted.
+* `isDiscreteValuationRing_localizationAtPrime_of_height_eq_one`: the localization of a Noetherian
+  normal domain at a prime of height one is a discrete valuation ring.
+* `Ideal.mem_minimalPrimes_span_singleton_of_height_eq_one`: a prime of height one that contains
+  `f ≠ 0` is minimal over `(f)`.
 
 ## References
 
 * [Stacks Project, Tag 0BD7](https://stacks.math.columbia.edu/tag/0BD7)
 * [Stacks Project, Tag 00KV](https://stacks.math.columbia.edu/tag/00KV)
 * [Stacks Project, Tag 00PD](https://stacks.math.columbia.edu/tag/00PD)
-* [Stacks Project, Tag 031T](https://stacks.math.columbia.edu/tag/031T)
 -/
 
 @[expose] public section
@@ -74,8 +45,8 @@ open IsLocalRing
 namespace Ideal
 
 /-- A prime minimal over a nonzero principal ideal of a Noetherian domain has height one: at most
-one by Krull's principal ideal theorem, and at least one because it is nonzero. This is item (2)
-of Stacks Tag 00KV in the form the affine step of Tag 0BD7 uses it. -/
+one by Krull's principal ideal theorem, and at least one because it is nonzero. See also
+[Stacks, Tag 00KV]. -/
 @[ega "0 16.3.2" "special case", ega "IV 5.2.5" "more general"]
 theorem height_eq_one_of_mem_minimalPrimes_span_singleton
     {R : Type u} [CommRing R] [IsDomain R] [IsNoetherianRing R] {f : R} (hf : f ≠ 0)

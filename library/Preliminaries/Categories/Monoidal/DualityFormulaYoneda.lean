@@ -13,7 +13,23 @@ public import Mathlib.CategoryTheory.ObjectProperty.Basic
 public import Mathlib.CategoryTheory.Opposites
 
 /-!
-# The property of objects that corresponds to a property under an equivalence
+# The duality formula for adjoint functors, by Yoneda's lemma
+
+Let `π : 𝒳 ⥤ 𝒴` have a partial right adjoint `a`, and let `p : 𝒴 ⥤ 𝒳` satisfy the projection formula
+`π F ⊗ D ≅ π (F ⊗ p D)`. Write `D(M) = H(M, K)` for the internal hom into an object `K`. If `M` is
+its own bidual, `M ≅ D(D(M))`, then `a(M) ≅ H(p D(M), a(K))`, since both sides have the same
+morphisms from every `F` of a class of objects that contains them. For a proper morphism `f` of
+schemes, `π = Rf_*`, `p = Lf^*` and `a = f^!`, this is the duality formula
+`f^! M ≅ D_X(Lf^* D_Y(M))`.
+
+## Main definitions
+
+* `CategoryTheory.DualityFormula.natIsoOfHomEquiv`: Yoneda's lemma on the objects with a property
+* `CategoryTheory.DualityFormula.dualityFormulaIso`: the isomorphism `a(M) ≅ H(p D(M), a(K))`
+
+## References
+
+* [Stacks Project, Tag 0AU2](https://stacks.math.columbia.edu/tag/0AU2)
 -/
 
 @[expose] public noncomputable section
@@ -242,7 +258,9 @@ variable {𝒳 𝒴 : Type*} [Category 𝒳] [Category 𝒴]
   (hD : ∀ M, 𝓜 M → PY ((HY.obj (op M)).obj K.obj))
   (hT : ∀ M F, 𝓜 M → PX F → PX ((TX.obj F).obj (p.obj ((HY.obj (op M)).obj K.obj))))
 
-/-- The chain of bijections `Hom(F, H(pD(M), aK)) ≃ Hom(F, aM)` of [Stacks, Tag 0AU2]. -/
+/-- The bijection `Hom(F, H(p D(M), a K)) ≃ Hom(F, a M)`, where `D = H(-, K)`. A morphism on the
+left is a morphism `F ⊗ p D(M) ⟶ a K`, hence a morphism `π F ⊗ D(M) ≅ π (F ⊗ p D(M)) ⟶ K`, hence a
+morphism `π F ⟶ D(D(M)) ≅ M`. -/
 def dualityHomEquiv (M : 𝒴) (hM : 𝓜 M) (F : 𝒳) (hF : PX F) :
     (F ⟶ (HX.obj (op (p.obj ((HY.obj (op M)).obj K.obj)))).obj (a.obj K)) ≃
       (F ⟶ a.obj ⟨M, h𝓜 _ hM⟩) :=
@@ -311,8 +329,10 @@ private theorem dualityHomEquiv_naturality_right
     Category.assoc, hβ', ← Category.assoc]
   exact hα₂ ((ObjectProperty.ιOfLE h𝓜).map φ) F hF _
 
-/-- **The duality formula of [Stacks, Tag 0AU2], abstractly**: under the hypotheses of the
-section, `a(M) ≅ H(p D(M), a(K))` naturally in `M ∈ 𝓜`, where `D = H(-, K)`. -/
+/-- **The duality formula for adjoint functors**: `a(M) ≅ H(p D(M), a(K))` naturally in `M ∈ 𝓜`,
+where `D = H(-, K)`. Here `α` is the adjunction of `π` and `a` on the objects with the properties
+`PX` and `PY`, the maps `ρ : π F ⊗ D ⟶ π (F ⊗ p D)` are the projection formula, and `β : M ⟶
+D(D(M))` is an isomorphism on `𝓜` ([Stacks, Tag 0AU2], for schemes). -/
 def dualityFormulaIso
     (hcX₁ : ∀ {A A' : 𝒳} (B Z : 𝒳) (k : A' ⟶ A) (θ : A ⟶ (HX.obj (op B)).obj Z),
       cX A' B Z (k ≫ θ) = (TX.map k).app B ≫ cX A B Z θ)

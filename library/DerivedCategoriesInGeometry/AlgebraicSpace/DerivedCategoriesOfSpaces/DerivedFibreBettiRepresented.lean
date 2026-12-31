@@ -20,21 +20,10 @@ public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveRe
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 
 /-!
-# Derived fibres on a scheme regarded as an algebraic space
+# Perfect objects have quasi-coherent cohomology
 
-Let `T` be a scheme in the big fppf site over `S` and let `ω` be an object of `D(𝒪_T)`. The
-algebraic space `h_T` represented by `T` has the small étale site of `T` as its small étale site,
-and `ε^*ω` is an object of `D(𝒪_{h_T})`, where `ε^*` is the associated-module functor of Stacks 03DU
-(4) on derived categories. A field-valued point `p : Spec(k) ⟶ h_T` is a morphism of schemes
-`r : Spec(k) ⟶ T`. The étale derived fibre of `ε^*ω` at `p` is the Zariski derived fibre of `ω`
-along `r`:
-
-`dim_k H^n(Lp^*(ε^*ω)) = dim_k H^n(Lr^*ω) = dim_{κ(t)} H^n(ω ⊗^𝐋 κ(t))`,
-
-`t` being the image of the closed point. Consequently, for an object `K` of `D(𝒪_Y)` with
-quasi-coherent cohomology on an algebraic space `Y`, in particular for a perfect `K`, the
-derived-fibre Betti numbers at a field-valued point depend only on the point of `|Y|` it represents
-(Stacks 03BU).
+The cohomology sheaves of a perfect object of `D(𝒪_Y)`, for an algebraic space `Y`, are
+quasi-coherent.
 
 ## Main results
 

@@ -23,13 +23,12 @@ public import TopicsForDerivedCategoriesInGeometry.Perfectness.Affine
 /-!
 # Triangles of integral transforms from triangles of kernels
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), used in the
-proof of **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`) for the triangle of kernels
-`𝓘_Δ ⟶ 𝒪 ⟶ RΔ_*𝒪 ⟶ 𝓘_Δ[1]` (GL26, proof of Proposition 11.4), and for GL26 Appendix C
-(`cmp:def:induced`): for a span `Y₁ ←p− W −q→ Y₂` and fixed `F ∈ D(𝒪_{Y₁})`, the functor `K ↦ Φ_K F
-= Rq_*(Lp^*F ⊗^L K)` of the kernel is triangulated.
+For a span `Y₁ ←p− W −q→ Y₂` and fixed `F ∈ D(𝒪_{Y₁})`, the functor `K ↦ Φ_K F = Rq_*(Lp^*F ⊗^L K)`
+of the kernel is triangulated.  No hypothesis on the spaces or the morphisms is needed.
 
-No hypothesis on the spaces or the morphisms is needed.
+For an elliptic fibration this is applied to the triangle of kernels `𝓘_Δ ⟶ 𝒪 ⟶ RΔ_*𝒪 ⟶ 𝓘_Δ[1]` of
+the ideal sheaf of the diagonal, whose transform is an equivalence
+(`isEquivalenceOn_transformOver_idealSheaf`, [GL26, Theorem 1.7]).
 
 ## Main definitions
 
@@ -45,7 +44,7 @@ No hypothesis on the spaces or the morphisms is needed.
 
 ## References
 
-* [GL26] Theorem 1.7, Proposition 11.4.
+* [GL26] Theorem 1.7, Proposition 11.4, Definition C.3.
 -/
 
 @[expose] public noncomputable section

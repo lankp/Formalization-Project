@@ -18,8 +18,8 @@ Let `A`, `B`, `C` be commutative algebras over a commutative ring `k`, with `C` 
 an object `P` of `D(A ⊗[k] B)` and an object `Q` of `D(B ⊗[k] C)`, seen as complexes of bimodules,
 this file defines the derived tensor product `P ⊗ᴸ_B Q` as an object of `D(A ⊗[k] C)`, and it
 constructs the isomorphism `P ⊗ᴸ_B (Q ⊗ᴸ_C M) ≅ (P ⊗ᴸ_B Q) ⊗ᴸ_C M` in `D(A)`, natural in `P`, `Q`
-and the object `M` of `D(C)` and compatible with the shifts of `P`.  For `A = B = C = R` the tensor
-product with `M` is the functor `bimoduleTensor` of [Lan26l, Notation 4.1].
+and the object `M` of `D(C)` and compatible with the shifts of `P`.  For `A = B = C = R`
+`P ↦ P ⊗ᴸ_R M` is the functor `bimoduleTensor` ([Lan26l, Notation 4.1]).
 
 ## Main definitions
 

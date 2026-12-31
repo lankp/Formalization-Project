@@ -32,11 +32,6 @@ over `R`.
 Mathlib's `IsLocalRing.length_restrictScalars` is the formula for a local homomorphism of local
 rings `k → R`, with the length of `κ` over the residue field of `k`.  Here `k` is any commutative
 ring and the length of `κ` is taken over `k`.
-
-AxiomMath has a statement like `Module.finrank_eq_finrank_residueField_mul` as
-`AlgebraicGeometry.finrank_eq_length_mul_finrank_residueField_of_isLocalRing`
-(`StacksFrontier.AlgebraicGeometry.Curves.RiemannHurwitzFormula`), which is not available to the
-modules on Mathlib alone.
 -/
 
 public section

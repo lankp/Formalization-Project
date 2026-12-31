@@ -28,26 +28,29 @@ Let `X` be the limit of a directed system of quasi-compact and quasi-separated a
 affine transition morphisms that satisfies `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits`.
 If `X` is affine, then so is some stage.
 
+The condition on the limits is the *site convention*. Such a system with a chosen stage is a descent
+situation, `AlgebraicGeometry.Space.DescentSituation`; a system with a morphism `f₀` of algebraic
+spaces over a stage is a morphism descent situation,
+`AlgebraicGeometry.Space.MorphismDescentSituation`.
+
 ## Main results
 
 * `AlgebraicGeometry.Space.isStagesColimit_globalFunctionsModel_of_siteContainsBaseChangeLimits`:
-  [Stacks Project, Tag 07SI] for the structure sheaf, on models in `Type u`, under the site
-  convention: the ring of global functions of the limit of a descent situation is the filtered
-  colimit of those of the stages.
-* `AlgebraicGeometry.Space.MorphismDescentSituation.isIso_mapLimit_of_isPullback`: in the situation
-  of [Stacks Project, Tag 084W], suppose that the target `Y₀` of the morphism `f₀` is the fibre
-  product of the distinguished stage with a presheaf `W` over a presheaf `Z`, and that the base
-  change of the source to the limit is the fibre product of the limit with `W` over `Z`, compatibly
-  with `f₀`. Then the base change of `f₀` to the limit is an isomorphism.
-* `AlgebraicGeometry.Space.MorphismDescentSituation.isAffineSpace_base_obj_of_isIso_mapAt`: in the
-  situation of [Stacks Project, Tag 084W], suppose that the target `Y₀` of the morphism `f₀` is the
-  fibre product of the distinguished stage with an affine object `W` of the site over an affine
-  algebraic space `Z`, the morphism `W ⟶ Z` being surjective and étale. If the base change of `f₀`
-  to a stage `k` is an isomorphism with affine source, then the stage `k` is affine.
-* `Space.DescentSituation.exists_isAffineSpace_system_obj_of_siteContainsBaseChangeLimits`: in the
-  situation of [Stacks Project, Tag 084R], under the site convention, if the limit `X` of the
-  inverse system is affine, then so is some stage `X_i` with `i` at or beyond the distinguished
-  index.
+  under the site convention the ring of global functions of the limit of a descent situation is the
+  filtered colimit of those of the stages, on models in `Type u`.
+* `AlgebraicGeometry.Space.MorphismDescentSituation.isIso_mapLimit_of_isPullback`: suppose that the
+  target `Y₀` of the morphism `f₀` is the fibre product of the distinguished stage with a presheaf
+  `W` over a presheaf `Z`, and that the base change of the source to the limit is the fibre product
+  of the limit with `W` over `Z`, compatibly with `f₀`. Then the base change of `f₀` to the limit is
+  an isomorphism.
+* `AlgebraicGeometry.Space.MorphismDescentSituation.isAffineSpace_base_obj_of_isIso_mapAt`: suppose
+  that the target `Y₀` of the morphism `f₀` is the fibre product of the distinguished stage with an
+  affine object `W` of the site over an affine algebraic space `Z`, the morphism `W ⟶ Z` being
+  surjective and étale. If the base change of `f₀` to a stage `k` is an isomorphism with affine
+  source, then the stage `k` is affine.
+* `Space.DescentSituation.exists_isAffineSpace_system_obj_of_siteContainsBaseChangeLimits`: under
+  the site convention, if the limit `X` of a descent situation is affine, then so is some stage
+  `X_i` with `i` at or beyond the distinguished index (Stacks 07SQ).
 -/
 
 @[expose] public noncomputable section
@@ -67,9 +70,9 @@ section ModelSystem
 variable {B S hS} {I : Type u} [Preorder I]
   [IsDirected I (· ≤ ·)] (D : DescentSituation B S hS I)
 
-/-- [Stacks Project, Tag 07SI] for the structure sheaf, on models in `Type u`, under the site
-convention: the ring of global functions of the limit of a descent situation is the filtered colimit
-of those of the stages. -/
+/-- Under the site convention the ring of global functions of the limit of a descent situation is
+the filtered colimit of those of the stages, on models in `Type u` ([Stacks Project, Tag 07SI], for
+the structure sheaf). -/
 theorem isStagesColimit_globalFunctionsModel_of_siteContainsBaseChangeLimits
     (hconv : SiteContainsBaseChangeLimits B S hS D.system) :
     DCAG.IsStagesColimit
@@ -116,10 +119,11 @@ private theorem isPullback_pullback_fst_snd_comp
     IsPullback (pullback.fst a f) (pullback.snd a f ≫ q) (a ≫ pZ) aW :=
   (((IsPullback.of_hasPullback a f).flip.paste_horiz hq.flip)).flip
 
-/-- In the situation of [Stacks Project, Tag 084W], suppose that the target `Y₀` of the morphism
-`f₀` is the fibre product of the distinguished stage with a presheaf `W` over a presheaf `Z`, and
-that the base change of the source to the limit is the fibre product of the limit with `W` over `Z`,
-compatibly with `f₀`. Then the base change of `f₀` to the limit is an isomorphism. -/
+/-- In a morphism descent situation ([Stacks Project, Tag 084W]), suppose that the target `Y₀` of
+the morphism `f₀` is the fibre product of the distinguished stage with a presheaf `W` over a
+presheaf `Z`, and that the base change of the source to the limit is the fibre product of the limit
+with `W` over `Z`, compatibly with `f₀`. Then the base change of `f₀` to the limit is an
+isomorphism. -/
 theorem MorphismDescentSituation.isIso_mapLimit_of_isPullback
     (M : MorphismDescentSituation B S hS I)
     {W Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (pZ : M.base.obj (op M.initial) ⟶ Z) (aW : W ⟶ Z)
@@ -157,10 +161,11 @@ theorem MorphismDescentSituation.isIso_mapLimit_of_isPullback
   rw [hmap]
   exact (inferInstance : IsIso (hsrc.isoIsPullback (limit M.base) W htgt).hom)
 
-/-- In the situation of [Stacks Project, Tag 084W], suppose that the target `Y₀` of the morphism
-`f₀` is the fibre product of the distinguished stage with an affine object `W` of the site over an
-affine algebraic space `Z`, the morphism `W ⟶ Z` being surjective and étale. If the base change of
-`f₀` to a stage `k` is an isomorphism with affine source, then the stage `k` is affine. -/
+/-- In a morphism descent situation ([Stacks Project, Tag 084W]), suppose that the target `Y₀` of
+the morphism `f₀` is the fibre product of the distinguished stage with an affine object `W` of the
+site over an affine algebraic space `Z`, the morphism `W ⟶ Z` being surjective and étale. If the
+base change of `f₀` to a stage `k` is an isomorphism with affine source, then the stage `k` is
+affine. -/
 theorem MorphismDescentSituation.isAffineSpace_base_obj_of_isIso_mapAt
     (M : MorphismDescentSituation B S hS I)
     {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (pZ : M.base.obj (op M.initial) ⟶ Z)
@@ -194,9 +199,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
   (D : DescentSituation B S hS I)
 
-/-- [Stacks Project, Tag 07SI] for the structure sheaf, on models, under the site convention: the
-ring of global functions of the limit is the filtered colimit of those of the stages, along
-`modelTransition` and `modelProjection`. -/
+/-- Under the site convention the ring of global functions of the limit is the filtered colimit of
+those of the stages, along `modelTransition` and `modelProjection`, on models
+([Stacks Project, Tag 07SI], for the structure sheaf). -/
 theorem isStagesColimit_modelProjection_of_siteContainsBaseChangeLimits
     (hconv : SiteContainsBaseChangeLimits B S hS D.system) :
     DCAG.IsStagesColimit (fun i j (h : i ≤ j) x ↦ D.modelTransition i j h x)
@@ -481,11 +486,11 @@ private theorem exists_presentation_limitChartHom (L : AffineChartSystem.LimitBr
 
 end Charts
 
-/-! ### [Stacks Project, Tag 07SQ] -/
+/-! ### An affine stage of a descent situation with affine limit -/
 
-/-- [Stacks Project, Tag 07SQ] over a terminal base scheme, under the site convention. In the
-situation of [Stacks Project, Tag 084R], if the limit `X` of the inverse system is affine, then so
-is some stage `X_i` with `i` at or beyond the distinguished index. -/
+/-- Over a terminal base scheme and under the site convention, if the limit `X` of a descent
+situation is affine, then so is some stage `X_i` with `i` at or beyond the distinguished index
+([Stacks Project, Tag 07SQ]). -/
 theorem exists_isAffineSpace_system_obj_of_isTerminal_of_siteContainsBaseChangeLimits
     (hterminal : IsTerminal S)
     (hconv : SiteContainsBaseChangeLimits B S hS D.system)
@@ -520,9 +525,8 @@ theorem exists_isAffineSpace_system_obj_of_isTerminal_of_siteContainsBaseChangeL
       (surjective_comap_presentationStructureHom_map (D.modelTransition j m.1 hm) q hqS)
   exact ⟨i, m.2.trans hi, hiaff⟩
 
-/-- In the situation of [Stacks Project, Tag 084R], under the site convention, if the limit `X` of
-the inverse system is affine, then so is some stage `X_i` with `i` at or beyond the distinguished
-index. -/
+/-- Under the site convention, if the limit `X` of a descent situation is affine, then so is some
+stage `X_i` with `i` at or beyond the distinguished index. -/
 @[stacks 07SQ]
 theorem exists_isAffineSpace_system_obj_of_siteContainsBaseChangeLimits
     (hconv : SiteContainsBaseChangeLimits B S hS D.system)

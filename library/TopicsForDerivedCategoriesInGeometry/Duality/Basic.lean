@@ -17,7 +17,7 @@ public import TopicsForDerivedCategoriesInGeometry.Duality.Defs
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Notions
 
 /-!
-# The functors of GL26 §2.4 over algebraic spaces: `(Sp/S)_{Noeth,sep,fp}`, `f^×`, `f^!`
+# The functors `f^×` and `f^!` over algebraic spaces
 
 Guisado Villalgordo–Lank (GL26), §2.4 (`sec:duality`), subsections `sec:duality_2cats` and
 `sec:duality_functors`:
@@ -44,12 +44,13 @@ The definitions other than `IsNoethSepFpHom` are in
 
 ## Main results
 
-* `DCAG.Duality.IsNoethSepFpHom.isQcqsHom`: a 1-morphism of `(Sp/S)_{Noeth,sep,fp}`
-  satisfies the hypotheses of Stacks 0E55.
-* `DCAG.Duality.Compactification.isQcqsHom_p`: the proper part `p : Y' ⟶ X` of a
-  compactification satisfies the hypotheses of Stacks 0E55 when `X` is quasi-compact and
+* `DCAG.Duality.IsNoethSepFpHom.isQcqsHom`: for a 1-morphism `f` of `(Sp/S)_{Noeth,sep,fp}` the
+  functor `f^×` exists: `f` is quasi-compact and quasi-separated, from a quasi-compact
+  quasi-separated space to a quasi-separated one (`IsQcqsHom`).
+* `DCAG.Duality.Compactification.isQcqsHom_p`: the same for the proper part `p : Y' ⟶ X` of a
+  compactification, when `X` is quasi-compact and
   quasi-separated: `p` is quasi-compact (it is of finite type) and quasi-separated (it is
-  separated, Stacks 03KK), so `Y'` is quasi-compact
+  separated), so `Y'` is quasi-compact
   (`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`) and quasi-separated.
 
 ## Implementation notes
@@ -77,8 +78,9 @@ The definitions other than `IsNoethSepFpHom` are in
   `(Dqc X).FullSubcategory` of `D(𝒪)` (GL26: "on `D_qc`").  `Rf_*` on `D_qc` is
   `AlgebraicSpace.pushQc` (Stacks 08FA (1)), `Lj^*` on `D_qc` is `AlgebraicSpace.pullQc` (Stacks
   08F4).
-* `f^×` is Mathlib's `Functor.rightAdjoint` of `Rf_*` under the `IsLeftAdjoint` instance given by
-  Stacks 0E55; this is AxiomMath's definition of the twisted inverse image
+* `f^×` is Mathlib's `Functor.rightAdjoint` of `Rf_*` under the `IsLeftAdjoint` instance
+  `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`; this is AxiomMath's
+  definition of the twisted inverse image
   (`quasicoherentDerivedRightAdjoint`, `twistedInverseImage`). Any right adjoint is uniquely
   isomorphic to it (`Adjunction.rightAdjointUniq`).
 
@@ -127,7 +129,9 @@ structure IsNoethSepFpHom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) : Prop wh
   /-- The morphism is of finite presentation. -/
   finitePresentation : IsFinitePresentation B S hS f.hom
 
-/-- A 1-morphism of `(Sp/S)_{Noeth,sep,fp}` satisfies the hypotheses of Stacks 0E55. -/
+/-- A separated morphism of finite presentation between Noetherian algebraic spaces is a
+quasi-compact and quasi-separated morphism from a quasi-compact quasi-separated space to a
+quasi-separated one; so `Rf_*` on `D_qc` has a right adjoint. -/
 theorem IsNoethSepFpHom.isQcqsHom {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
     (hf : IsNoethSepFpHom f) : IsQcqsHom f :=
   ⟨hf.noetherian_source.1, hf.noetherian_source.2.1, hf.noetherian_target.2.1,
@@ -135,9 +139,10 @@ theorem IsNoethSepFpHom.isQcqsHom {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
 
 /-! ### Nagata compactifications -/
 
-/-- The proper part `p : Y' ⟶ X` of a compactification satisfies the hypotheses of Stacks 0E55
+/-- The proper part `p : Y' ⟶ X` of a compactification is a quasi-compact and quasi-separated
+morphism from a quasi-compact quasi-separated space to a quasi-separated one (`IsQcqsHom`),
 when `X` is quasi-compact and quasi-separated: `p` is quasi-compact (it is of finite type) and
-quasi-separated (it is separated, Stacks 03KK), so `Y'` is quasi-compact
+quasi-separated (it is separated), so `Y'` is quasi-compact
 (`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`) and quasi-separated. -/
 theorem Compactification.isQcqsHom_p
     {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)

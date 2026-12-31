@@ -30,8 +30,12 @@ subsets where `2`, respectively `3`, is invertible, neither open subspace is `X`
 
 ### Hypotheses shown to hold together
 
-* [LP26, Proposition 5.8] and [GL26, Lemmas A.6 and A.8]: an elementary distinguished square of
-  quasi-compact and quasi-separated spaces in which neither morphism to `X` is an isomorphism.
+* An elementary distinguished square of quasi-compact and quasi-separated spaces in which neither
+  morphism to `X` is an isomorphism. Along such a square weak approximability of the categories
+  `D_{qc,S}` and the property P.E.C. pass to `X` (`satisfiesWA_of_isElementaryDistinguishedSquare`,
+  [LP26, Proposition 5.8], and `pec_of_isElementaryDistinguishedSquare`, [GL26, Lemma A.8]), and the
+  objects with support outside the open subspace are the same on `X` and on the second space
+  (`isIso_edsAdj_unit_counit_and_tExact`, [GL26, Lemma A.6]).
 
 ## References
 

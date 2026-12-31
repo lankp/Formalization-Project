@@ -21,10 +21,9 @@ Lemma 5.6 (`lem:perf_vanishing`) is in
 
 * `DCAG.WeakApproximability.qcohDerived_shift`: quasi-coherent cohomology is stable under
   shifts: `H^i(E[n]) ≅ H^{i+n}(E)`.
-* `DCAG.WeakApproximability.exists_window_hom_eq_zero`: Stacks 09MB (1) for a compact
-  object of `D_qc(X)`: for `X` a quasi-compact quasi-separated algebraic space and `G` a compact
-  object of `D_qc(X)`, there are integers `a ≤ b` such that `Hom(G, L) = 0` for every `L ∈
-  D_qc(X)` whose cohomology sheaves vanish in degrees `a, …, b`.
+* `DCAG.WeakApproximability.exists_window_hom_eq_zero`: for `X` a quasi-compact quasi-separated
+  algebraic space and `G` a compact object of `D_qc(X)`, there are integers `a ≤ b` such that
+  `Hom(G, L) = 0` for every `L ∈ D_qc(X)` whose cohomology sheaves vanish in degrees `a, …, b`.
 * `DCAG.WeakApproximability.exists_hom_obj_shift_eq_zero_of_isCompactObject`: Lemma 5.5
   (`lem:compact_ext_vanishing`), with the morphisms in `D(𝒪_X)`: for `X` a quasi-compact
   quasi-separated algebraic space and `G` a compact object of `D_qc(X)`, there is an integer `N`
@@ -88,13 +87,14 @@ theorem qcohDerived_shift (X : AlgebraicSpaces B S hS)
     (((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).shiftIso n i (n + i)
       rfl).app E).symm (hE (n + i))
 
-/-- **Stacks 09MB (1)** for a compact object of `D_qc(X)`: for `X` a quasi-compact
-quasi-separated algebraic space and `G` a compact object of `D_qc(X)`, there are integers `a ≤ b`
-such that `Hom(G, L) = 0` for every `L ∈ D_qc(X)` whose cohomology sheaves vanish in degrees
-`a, …, b`.  From the half of 09MB (1) that AxiomMath states
-(`AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`) and the boundedness of the perfect
-object `G` (Stacks 09M8, `AlgebraicGeometry.Space.exists_isLE_of_isPerfect`): with `a = 1 - N₀`, `L`
-is an extension of `τ^{≥ a} L ∈ D^{≥ b + 1}` by `τ^{≤ a - 1} L`. -/
+/-- **Morphisms from a compact object of `D_qc(X)` see only finitely many cohomology sheaves**
+([Stacks, Tag 09MB] (1)): for `X` a quasi-compact quasi-separated algebraic space and `G` a compact
+object of `D_qc(X)`, there are integers `a ≤ b` such that `Hom(G, L) = 0` for every `L ∈ D_qc(X)`
+whose cohomology sheaves vanish in degrees `a, …, b`.  It follows from the vanishing for
+`L ∈ D^{≤ -N}` with large `N` (`AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`) and
+the boundedness of the perfect object `G` (Stacks 09M8,
+`AlgebraicGeometry.Space.exists_isLE_of_isPerfect`): with `a = 1 - N₀`, `L` is an extension of
+`τ^{≥ a} L ∈ D^{≥ b + 1}` by `τ^{≤ a - 1} L`. -/
 theorem exists_window_hom_eq_zero
     (X : AlgebraicSpaces B S hS)
     (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : AlgebraicSpace.IsQuasiSeparatedSpace X)
@@ -130,8 +130,8 @@ theorem exists_window_hom_eq_zero
 
 /-- **Lemma 5.5** (`lem:compact_ext_vanishing`), with the morphisms in `D(𝒪_X)`: for `X` a
 quasi-compact quasi-separated algebraic space and `G` a compact object of `D_qc(X)`, there is an
-integer `N` such that every morphism `G ⟶ G[n]` with `n > N` is zero. The proof uses Stacks 09M8,
-09MB.
+integer `N` such that every morphism `G ⟶ G[n]` with `n > N` is zero. `G` is perfect, hence bounded
+above, and `Hom(G, -)` vanishes on `D^{≤ -N}` for large `N`.
 
 Source statement: Let $X$ be a quasi-compact and quasi-separated algebraic space. If $G$ is a
 compact object of $D_{\operatorname{qc}}(X)$, then there exists an integer $N$ such that

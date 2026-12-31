@@ -20,10 +20,14 @@ import Preliminaries.Tags.StacksAttribute
 # The small affine Zariski site of a scheme
 
 Let `X` be a scheme. The affine opens of `X`, with all inclusions, form a small category in the
-universe of `X` ([Stacks, Tag 0GZX]). With the Zariski topology and with the chaotic topology it is
-a ringed site. For the chaotic topology the complexes with quasi-coherent cohomology are the
-cartesian objects of [Stacks, Tag 0GYV], and they have a set of generators in the sense of
-[Stacks, Tag 0GYG].
+universe of `X` ([Stacks, Tag 0GZX]). With the Zariski topology and with the chaotic topology, where
+every presheaf is a sheaf, it is a ringed site. For the chaotic topology the complexes with
+quasi-coherent cohomology form the category `QC(X_affine, 𝒪)` of the objects `K` for which
+`RΓ(U, K) ⊗^L_{𝒪(U)} 𝒪(V) ⟶ RΓ(V, K)` is an isomorphism for all `V ⊆ U`
+(`DCAG.ModulesOnACategory.QuasiCoherentEquivalence.QC`, [Stacks, Tag 0GYV]). They have a
+*generating family* `E_i`, indexed by a type in the universe of `X`: every nonzero object receives a
+nonzero morphism from some `E_i`, and every morphism from some `E_i` to a countable direct sum
+`⨁ K_n` factors through a direct sum of morphisms `E_{j(n)} ⟶ K_n` ([Stacks, Tag 0GYG]).
 
 ## Main definitions
 
@@ -32,10 +36,9 @@ cartesian objects of [Stacks, Tag 0GYV], and they have a set of generators in th
 * `AlgebraicGeometry.Scheme.affineOpensTopology`: the Zariski topology on the affine opens of
   `X`, induced from `TopologicalSpace.Opens.grothendieckTopology`.
 * `AlgebraicGeometry.Scheme.affineZariskiRingedSite`: the ringed site
-  `(X_{affine, Zar}, 𝒪)` of [Stacks, Tag 0GZZ] (3), as a `RingedSite.{u, u, u}`.
-* `AlgebraicGeometry.Scheme.affineChaoticRingedSite`: the ringed site `(X_affine, 𝒪)` of
-  [Stacks, Tag 0GZZ] (4) — the same category and structure sheaf with the chaotic topology — as
-  a `RingedSite.{u, u, u}`.
+  `(X_{affine, Zar}, 𝒪)`, for the Zariski topology ([Stacks, Tag 0GZZ] (3)).
+* `AlgebraicGeometry.Scheme.affineChaoticRingedSite`: the ringed site `(X_affine, 𝒪)`, the
+  same category and structure sheaf with the chaotic topology ([Stacks, Tag 0GZZ] (4)).
 * `AlgebraicGeometry.affineChaoticBaseChangeData`: derived base-change data for its structure
   sheaf.
 
@@ -46,15 +49,14 @@ cartesian objects of [Stacks, Tag 0GYV], and they have a set of generators in th
 * `AlgebraicGeometry.flat_presheaf_map_of_isAffineOpen`: the restriction homomorphism
   `Γ(X, U) ⟶ Γ(X, V)` attached to an inclusion `V ≤ U` of affine opens is flat.
 * `AlgebraicGeometry.affineChaotic_isQC_eq_hasQuasicoherentCohomology` and
-  `AlgebraicGeometry.affineChaoticDerivedQuasiCoherentEquivQC`: the equivalence
-  (4) ≃ (5) of [Stacks, Tag 0GZZ], as an equality of subcategories of `D(X_affine, 𝒪)`.
+  `AlgebraicGeometry.affineChaoticDerivedQuasiCoherentEquivQC`: `D_QCoh`
+  and `QC` are equal as subcategories of `D(X_affine, 𝒪)`, hence equivalent
+  ([Stacks, Tag 0GZZ], (4) and (5)).
 * `AlgebraicGeometry.exists_generating_family_affineChaoticDerivedQuasiCoherent` and
   `AlgebraicGeometry.exists_generating_family_qcohCohomology_affineChaotic`: a generating
-  family in the sense of [Stacks, Tag 0GYG] for `QC(X_affine, 𝒪)` and for
-  `D_QCoh(X_affine, 𝒪)`, indexed by a `Type u`.
+  family for `QC(X_affine, 𝒪)` and for `D_QCoh(X_affine, 𝒪)`.
 * `AlgebraicGeometry.affineChaotic_qcohCohomologyProperty_isClosedUnderColimitsOfShape`:
-  `D_QCoh(X_affine, 𝒪)` is closed under arbitrary direct sums, which is what makes the second
-  condition of [Stacks, Tag 0GYG] statable on it.
+  `D_QCoh(X_affine, 𝒪)` is closed under arbitrary direct sums.
 
 ## References
 
@@ -63,6 +65,7 @@ cartesian objects of [Stacks, Tag 0GYV], and they have a set of generators in th
 * [Stacks, Tag 0GZR](https://stacks.math.columbia.edu/tag/0GZR)
 * [Stacks, Tag 0GZ0](https://stacks.math.columbia.edu/tag/0GZ0)
 * [Stacks, Tag 0GYZ](https://stacks.math.columbia.edu/tag/0GYZ)
+* [Stacks, Tag 0GYV](https://stacks.math.columbia.edu/tag/0GYV)
 * [Stacks, Tag 0GYG](https://stacks.math.columbia.edu/tag/0GYG)
 * [Stacks, Tag 0GYW](https://stacks.math.columbia.edu/tag/0GYW)
 -/
@@ -137,15 +140,13 @@ theorem Scheme.mem_affineOpensTopology {U : X.affineOpens} {S : Sieve U} :
 
 /-! ### The two ringed sites -/
 
-/-- The ringed site `(X_{affine, Zar}, 𝒪)` of [Stacks, Tag 0GZZ] (3), as a
-`RingedSite.{u, u, u}`. The affine opens of `X` with all inclusions as arrows and the Zariski
-topology, carrying the restriction of the structure sheaf of `X`, `U ↦ Γ(X, U)`. -/
+/-- The ringed site `(X_{affine, Zar}, 𝒪)`: the affine opens of `X` with all inclusions as arrows
+and the Zariski topology, carrying the restriction of the structure sheaf of `X`, `U ↦ Γ(X, U)`. -/
 def Scheme.affineZariskiRingedSite : RingedSite.{u, u, u} :=
   affineRingedSite X.affineOpensTopology (Opens.grothendieckTopology X) X.affineOpensToOpens
     X.sheaf
 
-/-- The ringed site `(X_affine, 𝒪)` of [Stacks, Tag 0GZZ] (4): the affine opens of `X` with the
-chaotic topology. -/
+/-- The ringed site `(X_affine, 𝒪)`: the affine opens of `X` with the chaotic topology. -/
 def Scheme.affineChaoticRingedSite : RingedSite.{u, u, u} :=
   X.affineZariskiRingedSite.chaotic
 
@@ -175,8 +176,8 @@ theorem flat_presheaf_map_of_isAffineOpen {U V : X.Opens} (hU : IsAffineOpen U)
     exact hf
   exact key _ _ (by simp) (by simp) _ hflat
 
-/-- The restriction homomorphisms of the structure sheaf of the affine site of `X` are flat,
-which is the hypothesis of [Stacks, Tag 0GZR]. -/
+/-- The restriction homomorphisms of the structure sheaf of the affine site of `X` are flat; for
+such a site with the chaotic topology `D_QCoh = QC` ([Stacks, Tag 0GZR]). -/
 theorem flat_affineChaoticRingedSite_O_map {U V : X.affineChaoticRingedSite.Cᵒᵖ} (a : V ⟶ U) :
     RingHom.Flat (X.affineChaoticRingedSite.O.obj.map a).hom :=
   flat_presheaf_map_of_isAffineOpen X V.unop.2 U.unop.2 (leOfHom a.unop)
@@ -208,8 +209,8 @@ def affineChaoticBaseChangeData :
   baseChangeDataOfComm (DCAG.SheafOfModules.Tensor.ringSheaf X.affineChaoticRingedSite.O).obj
     (mul_comm_affineChaoticRingedSite_ringSheaf X)
 
-/-- The subcategories `QC(X_affine, 𝒪)` and `D_QCoh(X_affine, 𝒪)` of `D(X_affine, 𝒪)` are equal.
-This is (4) ≃ (5) in [Stacks, Tag 0GZZ]. -/
+/-- The subcategories `QC(X_affine, 𝒪)` and `D_QCoh(X_affine, 𝒪)` of `D(X_affine, 𝒪)` are equal
+([Stacks, Tag 0GZZ], (4) and (5)). -/
 theorem affineChaotic_isQC_eq_hasQuasicoherentCohomology
     (bc : BaseChangeData.{w}
       (DCAG.SheafOfModules.Tensor.ringSheaf X.affineChaoticRingedSite.O).obj) :
@@ -217,8 +218,9 @@ theorem affineChaotic_isQC_eq_hasQuasicoherentCohomology
   isQC_eq_hasQuasicoherentCohomology.{w} X.affineChaoticRingedSite rfl
     (fun a ↦ flat_affineChaoticRingedSite_O_map X a) bc
 
-/-- The category `D_QCoh(X_affine, 𝒪)` is equivalent to the category `QC(X_affine, 𝒪)` of [Stacks,
-Tag 0GYV]. This is (4) ≃ (5) in [Stacks, Tag 0GZZ]. -/
+/-- The category `D_QCoh(X_affine, 𝒪)` is equivalent to the category `QC(X_affine, 𝒪)` of the
+objects `K` with `RΓ(U, K) ⊗^L_{𝒪(U)} 𝒪(V) ≅ RΓ(V, K)` for all `V ⊆ U` ([Stacks, Tag 0GZZ], (4) and
+(5)). -/
 def affineChaoticDerivedQuasiCoherentEquivQC
     (bc : BaseChangeData.{w}
       (DCAG.SheafOfModules.Tensor.ringSheaf X.affineChaoticRingedSite.O).obj) :
@@ -234,12 +236,12 @@ instance affineChaotic_qcohCohomologyProperty_isClosedUnderColimitsOfShape (J : 
     (affineChaoticBaseChangeData.{w} X)]
   exact isQC_isClosedUnderColimitsOfShape _ J
 
-/-! ### The generating family of [Stacks, Tag 0GYG], indexed by a `Type u` -/
+/-! ### The generating family -/
 
 /-- For a scheme `X` there is a family of objects `E_i` of `QC(X_affine, 𝒪)`, indexed by a type in
 the universe of `X`, such that every nonzero object receives a nonzero morphism from some `E_i`, and
 every morphism from some `E_i` to a countable direct sum `∐ K_n` factors through a direct sum of
-morphisms `E_{j(n)} ⟶ K_n`. This is [Stacks, Tag 0GYZ] for the affine site. -/
+morphisms `E_{j(n)} ⟶ K_n` ([Stacks, Tag 0GYZ] for the affine site). -/
 theorem exists_generating_family_affineChaoticDerivedQuasiCoherent :
     ∃ (ι : Type u) (E : ι → QC.{u} (affineChaoticBaseChangeData.{u} X)),
       (∀ K : QC.{u} (affineChaoticBaseChangeData.{u} X), ¬ IsZero K →

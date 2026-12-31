@@ -17,8 +17,8 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.MixedDegreeConstr
 /-!
 # Examples: semi-free modules, zeroth homology and Γ-derivations
 
-The hypotheses of the results on semi-free modules [Avr98, §1.3] and on Γ-derivations of graded
-divided power polynomial algebras [Avr98, §6.2] are satisfiable.
+Examples of semi-free differential graded modules ([Avr98, §1.3]) and of Γ-derivations of graded
+divided power polynomial algebras ([Avr98, §6.2]).
 
 * The regular module of a differential graded algebra that is zero in positive degrees is semi-free
   with the basis `{1}`.

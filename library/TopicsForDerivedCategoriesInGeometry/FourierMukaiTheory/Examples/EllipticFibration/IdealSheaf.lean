@@ -22,19 +22,15 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 /-!
 # `C_g[-1]` is the ideal sheaf of a closed immersion
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11:
-"Since `f` is proper, the diagonal `Δ_f` is a closed immersion.  Denote by `C_f` the cone of the
-unit `𝒪_{Y ×_X Y} → R(Δ_f)_*𝒪_Y`, so that `𝓘_{Δ_f} ≅ C_f[-1]`" (proof of Theorem 1.7,
-`thm:elliptic_fibration_autoequivalence`; also Lemma 11.1, `lem:ideal_sheaf_relatively_perfect`,
-and Proposition 11.4, `prop:derived_pullback_ideal_sheaf`).
 
 For a closed immersion `g : X ⟶ Y` of algebraic spaces, let `𝓘 = ker(g^♯ : 𝒪_Y ⟶ g_*𝒪_X)` be its
 ideal sheaf (`structureMap g`, AxiomMath's `RingedToposHom.unitStructureMap` of the morphism of
 small étale ringed topoi, read in the model `modulePushforward` of `g_*`).  This file proves
 `C_g[-1] ≅ 𝓘[0]`, for `C_g` the cone of the unit `𝒪_Y ⟶ Rg_*𝒪_X` (`structureCone g`):
 `nonempty_shift_structureCone_iso`.  For the diagonal of a proper `f : Y ⟶ X`, this identifies
-`diagIdeal f = C_f[-1]` with the ideal sheaf of `Δ_f`, placed in degree zero
-(`nonempty_diagIdeal_iso`).
+`diagIdeal f = C_f[-1]` with the ideal sheaf `𝓘_{Δ_f}` of `Δ_f`, placed in degree zero
+(`nonempty_diagIdeal_iso`), the kernel studied by Guisado Villalgordo–Lank, *Relative Fourier–Mukai
+theory for algebraic spaces* (GL26), §11.
 
 ## Main results
 

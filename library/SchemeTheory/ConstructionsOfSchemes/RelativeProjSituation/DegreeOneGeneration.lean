@@ -14,9 +14,9 @@ public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.LocalSecti
 /-!
 # Generation in degree one of the graded ring of sections over an affine open
 
-Let `𝒜` be a quasi-coherent graded algebra over a scheme as in [Stacks, Tag 01NN], locally generated
-in degree one, and let `U` be an affine open. The graded ring `⨁_{n ≥ 0} 𝒜ₙ(U)` is generated in
-degree one over its degree-zero part.
+Let `𝒜` be a commutative graded algebra over a scheme with quasi-coherent homogeneous parts
+([Stacks, Tag 01NN]), locally generated in degree one, and let `U` be an affine open. The graded
+ring `⨁_{n ≥ 0} 𝒜ₙ(U)` is generated in degree one over its degree-zero part.
 
 ## Main definitions
 

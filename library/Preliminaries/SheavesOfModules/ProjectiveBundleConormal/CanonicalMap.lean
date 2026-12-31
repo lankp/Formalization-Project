@@ -90,9 +90,9 @@ universe u
 
 namespace DCAG.ProjectiveBundleConormal
 
-/-- The monoidal structure on the sheaves of modules of a scheme whose tensor product is the
-tensor product sheaf of Tag 01CA and whose unit is the structure sheaf, both definitionally.
-Deliberately local: `AlgebraicGeometry.Scheme.Modules` carries more than one. -/
+/-- The monoidal structure on the sheaves of modules of a scheme whose tensor product is
+`DCAG.SheafOfModules.Tensor.sheafTensor` and whose unit is the structure sheaf, both definitionally.
+It is local, since `AlgebraicGeometry.Scheme.Modules` carries more than one. -/
 @[instance_reducible] local instance monoidalSheafTensor (X : Scheme.{u}) :
     MonoidalCategory X.Modules :=
   _root_.SheafOfModules.monoidalCategorySheafTensor X.toRingedSpace.sheaf

@@ -15,25 +15,22 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # The twists generate on a quasi-compact locally closed subscheme of projective space
 
-This is the second consequence [Stacks, Tag 0BQT] draws from its remark: for `X` a quasi-compact
-**locally closed** subscheme of `P^n_A`, the object
+For `X` a quasi-compact **locally closed** subscheme of `P^n_A`, the object
 
 `𝒪_X ⊕ 𝒪_X(-1) ⊕ ⋯ ⊕ 𝒪_X(-n)`,
 
-placed in degree zero, is a generator of `D_QCoh(𝒪_X)`.
+placed in degree zero, is a generator of `D_QCoh(𝒪_X)` ([Stacks, Tag 0BQT]).
 
-The argument is the source's. A locally closed subscheme is an immersion `i : X ⟶ P^n_A`, which
-factors as a closed immersion followed by an open immersion ([Stacks, Tag 01IO] part (5)); a
-closed immersion is affine, so `i` lies in the multiplicative closure of the affine morphisms and
-the open immersions, and the remark's clause
-`DCAG.Duality.DerivedPushforward.conditions_of_multiplicativeClosure` applies to it. Its
-condition (3) says that `Li^*` carries a generator of `D_QCoh(𝒪_{P^n_A})` to a generator of
-`D_QCoh(𝒪_X)`. The generator on `P^n_A` is `𝒪 ⊕ 𝒪(-1) ⊕ ⋯ ⊕ 𝒪(-n)` by [Stacks, Tag 0A9V],
-`DCAG.AlgebraicGeometry.ExampleGenerator.isWeakTriangulatedGenerator_twistSumQCoh`, and
-`Li^*` of it is the displayed object: the direct sum of the twists is a flat module, so `Li^*`
-is computed on it by the degreewise pullback
-(`DCAG.Duality.derivedPullbackSingleIsoOfFlat`), and the pullback functor — a left adjoint,
-hence additive — carries the direct sum to the direct sum of the pullbacks.
+A locally closed subscheme is an immersion `i : X ⟶ P^n_A`, which factors as a closed immersion
+followed by an open immersion ([Stacks, Tag 01IO] part (5)); a closed immersion is affine, so `i`
+lies in the multiplicative closure of the affine morphisms and the open immersions, and
+`DCAG.Duality.DerivedPushforward.conditions_of_multiplicativeClosure` applies to it: `Li^*` carries
+a generator of `D_QCoh(𝒪_{P^n_A})` to a generator of `D_QCoh(𝒪_X)`. The generator on `P^n_A` is
+`𝒪 ⊕ 𝒪(-1) ⊕ ⋯ ⊕ 𝒪(-n)` by [Stacks, Tag 0A9V],
+`DCAG.AlgebraicGeometry.ExampleGenerator.isWeakTriangulatedGenerator_twistSumQCoh`, and `Li^*` of it
+is the displayed object: the direct sum of the twists is a flat module, so `Li^*` is computed on it
+by the degreewise pullback (`DCAG.Duality.derivedPullbackSingleIsoOfFlat`), and the pullback functor
+— a left adjoint, hence additive — carries the direct sum to the direct sum of the pullbacks.
 
 ## Main definitions
 
@@ -50,22 +47,22 @@ hence additive — carries the direct sum to the direct sum of the pullbacks.
 * `DCAG.Duality.DerivedPushforward.immersion_mem_multiplicativeClosure` — an immersion of
   schemes is a finite composite of affine morphisms and open immersions.
 * `isWeakTriangulatedGenerator_restrictedTwistSum`, in the namespace
-  `DCAG.Duality.DerivedPushforward` — **[Stacks, Tag 0BQT]**, the consequence for a
-  quasi-compact locally closed subscheme of `P^n_A`.
+  `DCAG.Duality.DerivedPushforward` — the twists generate `D_QCoh(𝒪_X)` for a quasi-compact locally
+  closed subscheme `X` of `P^n_A`.
 
 ## Implementation notes
 
-*`P^n_A` is `Proj A[T₀, …, Tₙ]`*, the model the twisting sheaves of [Stacks, Tag 01MN] and the
-Koszul complexes of [Stacks, Tag 0BQS] are built over, so no base change to the integral model
-`AlgebraicGeometry.projectiveSpaceOverRing` appears and the twists are the Serre twists
-themselves.
+*`P^n_A` is `Proj A[T₀, …, Tₙ]`*, the model for which the twisting sheaves
+(`AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf`) and their Koszul complexes are defined,
+so no base change to the integral model `AlgebraicGeometry.projectiveSpaceOverRing` appears and the
+twists are the Serre twists themselves.
 
 *The model of the derived categories* is the locally small one, as in
 `library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/PullbackGenerator.lean`.
 
-*The source's hypotheses.* "Quasi-compact locally closed subscheme" is `[IsImmersion i]`
-together with `[CompactSpace X]`; quasi-separatedness of `X` is then automatic, an immersion
-being quasi-separated and `P^n_A` being quasi-separated.
+*The hypotheses.* "Quasi-compact locally closed subscheme" is `[IsImmersion i]` together with
+`[CompactSpace X]`; quasi-separatedness of `X` is then automatic, an immersion being quasi-separated
+and `P^n_A` being quasi-separated.
 
 ## References
 

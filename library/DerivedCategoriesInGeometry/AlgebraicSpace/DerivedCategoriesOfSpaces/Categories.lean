@@ -32,9 +32,10 @@ imports; they are built from AxiomMath's (the import list
 
 ## The model
 
-The base is fixed once and for all: `B : BigFppfSite.{u}` (Stacks 021R), a scheme `S`
-with `hS : B.Contains S`, and algebraic spaces are objects of `AlgebraicSpaces B S hS`
-(Stacks 025Y, 02X2).  `D X` is AxiomMath's canonical model of `D(𝒪_X)`:
+The base is fixed once and for all: a big fppf site `B : BigFppfSite.{u}` ([Stacks, Tag 021R]) and a
+scheme `S` that it contains, `hS : B.Contains S`.  Algebraic spaces are objects of `AlgebraicSpaces
+B S hS`, sheaves on the site over `S` ([Stacks, Tag 025Y]).  `D X` is AxiomMath's canonical model of
+`D(𝒪_X)`:
 the derived category, at `HasDerivedCategory.standard`, of the
 sheaves of modules over the structure sheaf of the small étale ringed topos of `X`.  It is
 written in the spelling `SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)` in
@@ -63,8 +64,9 @@ support are stated (`D_eq_derivedModules` below), the categories of modules bein
   `DbCoh X` is defined so for every `X`.  `D^-_coh(X)` is the bounded-above objects of `D_qc(X)`
   with coherent cohomology sheaves; on a Noetherian space the two readings of `D^b_coh` agree
   (Stacks 08IK).
-* "Coherent" is `IsQuasicoherentOnSite ∧ IsCoherentOnSite` (Stacks 03DL(6), 03DL(8)), the two
-  fields of AxiomMath's class `AlgebraicGeometry.Space.IsCoherent` (Stacks 07UA).
+* "Coherent" is `IsQuasicoherentOnSite ∧ IsCoherentOnSite`, the two fields of AxiomMath's class
+  `AlgebraicGeometry.Space.IsCoherent` ([Stacks, Tag 07UA]): quasi-coherent, of finite type, and
+  such that the kernel of every map `𝒪_U^{⊕n} ⟶ M|_U` is of finite type ([Stacks, Tag 03DL]).
 
 ## References
 

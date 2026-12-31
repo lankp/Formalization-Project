@@ -15,10 +15,8 @@ public import SchemeTheory.MorphismsOfSchemes.Affine.Over
 # The inverse-image structure sheaf of a morphism of schemes
 
 Let `f : X ⟶ Y` be a morphism of schemes.  The inverse image `f⁻¹𝒪_Y` of the structure sheaf of
-the target is a sheaf of commutative rings on `X`, and the Zariski site of `X` carrying it is a
-ringed site `(X, f⁻¹𝒪_Y)`.  Forgetting commutativity gives the sheaf of rings over which sheaves
-of `f⁻¹𝒪_Y`-modules are indexed, and the structure map of `f` becomes a homomorphism
-`f⁻¹𝒪_Y ⟶ 𝒪_X` of sheaves of rings.
+the target is a sheaf of commutative rings on `X`, with the homomorphism `f⁻¹𝒪_Y ⟶ 𝒪_X` that `f`
+determines, `AlgebraicGeometry.inverseImageStructureMap`.
 
 This is the ring sheaf through which a *relative* condition on an `𝒪_X`-module is expressed: an
 `𝒪_X`-module read as an `f⁻¹𝒪_Y`-module.  Relative pseudo-coherence, relative perfectness and
@@ -34,25 +32,8 @@ relative Tor dimension are conditions of this kind.
 `f⁻¹𝒪_Y` is Mathlib's `TopCat.Sheaf.pullback`, the left adjoint of `TopCat.Sheaf.pushforward`,
 so the sheaf condition comes for free as the second component of the sheaf object and there is no
 sheafification argument here.  It is an `abbrev` rather than a `def` because the structure map
-`AlgebraicGeometry.inverseImageStructureMap` is already stated at its unfolded spelling, and the
-two are to be interchangeable.
-
-Nothing about the structure map is reconstructed: `AlgebraicGeometry.inverseImageStructureMap` is
-the adjunct of `f.c`, and `inverseImageRingCatSheafMap` is its image under `sheafCompose` of the
-forgetful functor to rings, which is exactly the shape
-`SheafOfModules.restrictScalars` consumes.
-
-The sheaf of rings is called `inverseImageRingCatSheaf`, after
-`AlgebraicGeometry.Scheme.ringCatSheaf`, because the name `inverseImageRingSheaf` is taken in this
-namespace: `StacksFrontier/AlgebraicGeometry/AffineDifferentialsIso/DeRhamComplexSections.lean`
-declares it as an `abbrev` for the `CommRingCat`-valued `f⁻¹𝒪_Y`, which is the same term as
-`inverseImageStructureSheaf` below.  That abbreviation is therefore now redundant, and retiring it
-in favour of `inverseImageStructureSheaf` is a separate dedup step, not taken here.
-
-The ringed site uses `AlgebraicGeometry.RingedSite`, in which the objects of the site, its
-morphisms and the sections of the structure sheaf have independent universes; for the Zariski
-site of a scheme in `Scheme.{u}` all three are `u`.  The companion ringed site carrying `𝒪_X`
-itself is `DCAG.AlgebraicGeometry.ReflexiveModules.schemeRingedSite`.
+`AlgebraicGeometry.inverseImageStructureMap` is stated for `TopCat.Sheaf.pullback`, and the two are
+to be interchangeable.
 
 ## References
 

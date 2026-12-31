@@ -110,12 +110,13 @@ lemma projectionFormulaMap_natural {T S : Scheme.{u}} (h : T ⟶ S)
   rw [projectionFormulaMap_eq, projectionFormulaMap_eq]
   exact adjunctionTensorMap_natural _ _ _ _ g k
 
-/-! ### The projection formula as an isomorphism
+/-!
+### The projection formula as an isomorphism
 
-Stacks 0FZE says that `projectionFormulaMap h G H` is invertible when `h` is affine and `G`
-and `H` are quasi-coherent.  That is not proved here; the declarations below take
-invertibility as a hypothesis, so that the isomorphism and its naturality are available as
-soon as it is supplied. -/
+If `h` is affine and `G` and `H` are quasi-coherent, then `projectionFormulaMap h G H` is an
+isomorphism, by `DCAG.AlgebraicGeometry.ProjectionFormula.isIso_projectionFormulaMap`
+([Stacks, Tag 0FZE]). The declarations below hold whenever it is one.
+-/
 
 /-- The isomorphism `h_* G ⊗ H ≅ h_* (G ⊗ h^* H)`, if `projectionFormulaMap` is an isomorphism. -/
 def projectionFormulaIso {T S : Scheme.{u}} (h : T ⟶ S)

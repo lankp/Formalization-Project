@@ -23,13 +23,15 @@ import Preliminaries.Tags.StacksAttribute
 # The locus where the derived direct image is locally free in one degree
 
 Let `π : Y ⟶ T` be proper and of finite presentation and let `ℱ` be an `𝒪_Y`-module of finite
-presentation, flat over `T`. For an integer `i` and a natural number `r` this file constructs the
-open subscheme `U ⊆ T` of [Stacks, Tag 0B9S]: a morphism `h : T' ⟶ T` factors through `U` exactly
-when `Rπ'_*(h'^*ℱ)` is isomorphic to a finite locally free `𝒪_{T'}`-module of rank `r` placed in
-degree `i`, where `π' : Y' ⟶ T'` is the base change of `π` along `h`.
+presentation, flat over `T`. For an integer `i` and a natural number `r` this file constructs an
+open subscheme `U ⊆ T` with the following property ([Stacks, Tag 0B9S]): a morphism `h : T' ⟶ T`
+factors through `U` exactly when `Rπ'_*(h'^*ℱ)` is isomorphic to a finite locally free
+`𝒪_{T'}`-module of rank `r` placed in degree `i`, where `π' : Y' ⟶ T'` is the base change of `π`
+along `h`.
 
-The open is `AlgebraicGeometry.Scheme.Modules.singleDegreeRankOpen (Rπ_*ℱ) i r`, the open of
-[Stacks, Tag 0BDK] for the perfect object `Rπ_*ℱ` ([Stacks, Tag 0B91]).
+The open is `AlgebraicGeometry.Scheme.Modules.singleDegreeRankOpen (Rπ_*ℱ) i r`, the open where the
+perfect object `Rπ_*ℱ` ([Stacks, Tag 0B91]) is locally free of rank `r` in degree `i` ([Stacks, Tag
+0BDK]).
 
 ## Main definitions
 

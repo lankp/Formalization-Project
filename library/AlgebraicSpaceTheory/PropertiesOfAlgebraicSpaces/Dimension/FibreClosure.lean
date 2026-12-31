@@ -105,8 +105,8 @@ proper morphism of algebraic spaces with $X$ Noetherian and let $y$ be a point o
 transcendence degree over $f(y)$ is $r$.  Then
 $\dim \overline{\{y\}} = \dim \overline{\{f(y)\}} + r$.  This is AxiomMath's
 `AlgebraicGeometry.Space.IntegralClosedSubspace.dimension_eq_dimension_closureImage_add` for the
-integral closed subspace with generic point $y$; by Stacks, Tag 06RX the inclusions of the two
-closures do not change the transcendence degree. -/
+integral closed subspace with generic point $y$; the inclusions of the two closures are locally
+quasi-finite, so they do not change the transcendence degree. -/
 theorem topologicalKrullDim_closure_singleton_eq_add {f : Y ⟶ X} (hX : IsNoetherianSpace X)
     (hf : IsProperHom f) {y : Pts Y} {r : ℕ∞} (hr : HasTranscendenceDegreeAt B S hS f.hom y r) :
     topologicalKrullDim (closure ({y} : Set (Pts Y))) =

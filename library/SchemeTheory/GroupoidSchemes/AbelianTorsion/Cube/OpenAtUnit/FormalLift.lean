@@ -16,10 +16,11 @@ public import SchemeTheory.AlgebraicAndFormalGeometry.CompletionFullyFaithful.Se
 /-!
 # Triviality near a fibre from compatible sections on the thickenings
 
-A variant of `DCAG.FormalNeighbourhood.exists_isTrivial_of_forall_truncation` whose hypothesis
-is the output of the thickening induction `DCAG.CubeOpenAtUnit.exists_lift_of_faces`: a section
-`t₀` of `ℒ / Iℒ` generating `ℒ` along `V(I)`, which lifts to every `ℒ / Iⁿ⁺¹ℒ`. The closed fibre
-is given by an arbitrary closed immersion `v` cut out by `I · 𝒪_P`.
+Let `f : P ⟶ Spec R` be proper with `R` Noetherian, let `I ⊆ R` be an ideal and `ℒ` an invertible
+module on `P`. Let `t₀` be a section of `ℒ / Iℒ` that generates `ℒ` along the fibre over `V(I)` and
+lifts to every `ℒ / Iⁿ⁺¹ℒ`; `DCAG.CubeOpenAtUnit.exists_lift_of_faces` gives such lifts. Then `ℒ` is
+trivial over an open neighbourhood of each point of `V(I)`. The fibre is given by any closed
+immersion `v` with ideal `I · 𝒪_P`.
 
 ## Main results
 

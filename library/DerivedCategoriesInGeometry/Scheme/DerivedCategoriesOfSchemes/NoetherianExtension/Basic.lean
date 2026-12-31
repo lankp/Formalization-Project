@@ -26,12 +26,11 @@ public import SchemeTheory.PropertiesOfSchemes.LocalCohomology.CanonicalSections
 # The right derived functor of direct image on quasi-coherent modules
 
 Let `f : X ⟶ Y` be a morphism of Noetherian schemes.  Since `QCoh(𝒪_X)` is a Grothendieck abelian
-category, the direct image `f_* : QCoh(𝒪_X) ⥤ QCoh(𝒪_Y)` has a total right derived functor
-`Φ : D(QCoh(𝒪_X)) ⥤ D(QCoh(𝒪_Y))`.  By [Stacks, Tag 09T3] it is compatible with `Rf_*` under the
-comparison functors `D(QCoh) ⥤ D_QCoh` of [Stacks, Tag 06VT].  Both composites of the square are
-right derived functors of `K(QCoh(𝒪_X)) ⥤ D(𝒪_Y)`, because injective quasi-coherent modules on a
-Noetherian scheme are flasque, hence acyclic for `f_*`.  The derived categories are the standard
-models.
+category, the direct image `f_* : QCoh(𝒪_X) ⥤ QCoh(𝒪_Y)` has a total right derived functor `Φ :
+D(QCoh(𝒪_X)) ⥤ D(QCoh(𝒪_Y))`.  It is compatible with `Rf_*` under the comparison functors `D(QCoh) ⥤
+D_QCoh` ([Stacks, Tag 09T3]).  Both composites of the square are right derived functors of
+`K(QCoh(𝒪_X)) ⥤ D(𝒪_Y)`, because injective quasi-coherent modules on a Noetherian scheme are
+flasque, hence acyclic for `f_*`.  The derived categories are the standard models.
 
 ## Main definitions
 
@@ -294,9 +293,10 @@ private theorem isIso_extensionInclusionUnit_app
     Functor.whiskerLeft_app, Functor.associator_hom_app, Functor.associator_inv_app]
   infer_instance
 
-/-- **The commuting square of [Stacks, Tag 09T3].** For a morphism of Noetherian schemes the right
-derived functor `Φ` of direct image on quasi-coherent modules agrees, under the comparison functors
-`D(QCoh) ⥤ D_QCoh`, with every right derived functor of direct image of all modules. -/
+/-- **The derived direct image on quasi-coherent and on all modules** ([Stacks, Tag 09T3]). For a
+morphism of Noetherian schemes the right derived functor `Φ` of direct image on quasi-coherent
+modules agrees, under the comparison functors `D(QCoh) ⥤ D_QCoh`, with every right derived functor
+of direct image of all modules. -/
 @[stacks 09T3, no_expose]
 def noetherianPushforwardExtensionComparison :
     derivedQuasicoherentComparison X ⋙

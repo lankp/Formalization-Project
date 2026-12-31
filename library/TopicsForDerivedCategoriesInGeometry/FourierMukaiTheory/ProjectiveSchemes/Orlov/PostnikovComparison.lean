@@ -29,8 +29,6 @@ Let `Mₙ` and `Kₙ` be the objects of the Postnikov systems of the complexes `
 
 If `Rf_*(K ⊗ ℰₙ)` is a finite sum of copies of `𝒪_{Spec k}[0]` for `n ≤ m`, then
 `F(Ψ'(Mₘ[m])) ≅ Ψ(Kₘ[m])`, compatibly with the maps from `F(Ψ'(ℰ₀ ⊠ 𝒢₀)) ≅ Ψ(ℰ₀ ⊠ F(𝒢₀))`.
-AxiomMath's `AlgebraicGeometry.DiagonalResolution.nonempty_sequence_iso` is the comparison of the
-infinite systems for a smooth `X` and a sheaf `K` with support at a point.
 
 ## Main definitions
 

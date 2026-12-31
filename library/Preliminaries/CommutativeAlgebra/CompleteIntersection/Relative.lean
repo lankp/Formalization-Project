@@ -33,20 +33,15 @@ every nonempty fibre of `Spec(S) → Spec(R)` has dimension `n - c`.
 
 ## Main results
 
-* `Algebra.Presentation.IsRelativeGlobalCompleteIntersection.baseChange`,
-  `Algebra.Presentation.IsRelativeGlobalCompleteIntersection.localizationAwayComp`,
-  `Algebra.Presentation.IsRelativeGlobalCompleteIntersection.localizationBase`: the notion is stable
-  under base change, localization of `S` and localization of `R`.
-* `baseChange_and_localization_away_and_base`, in the namespace
-  `Algebra.IsRelativeGlobalCompleteIntersection`: the same for the ring map `R → S`.
+* `Algebra.IsRelativeGlobalCompleteIntersection.baseChange`: the notion is stable under base change.
+* `Algebra.Presentation.isRelativeGlobalCompleteIntersection_localizationAwayComp`: it is stable
+  under localization of `S` at an element.
 * `Algebra.Presentation.natCard_le_ringKrullDim_add_natCard`: a nonzero algebra over a field with
   `n` generators and `c` relations has dimension at least `n - c`.
 * `Algebra.Presentation.exists_sub_one_mem_map_isRelativeGlobalCompleteIntersection`,
-  `Algebra.Presentation.exists_isUnit_fiber_isRelativeGlobalCompleteIntersection`,
   `Algebra.Presentation.exists_notMem_isRelativeGlobalCompleteIntersection`: if the fibres have
-  dimension `n - c` over `V(I)`, over a prime `𝔭` of `R`, or at a prime `𝔮` of `S`, then `S_g` is a
-  relative global complete intersection for some `g` with `g ↦ 1 ∈ S/IS`, `g` a unit in
-  `S ⊗_R κ(𝔭)`, or `g ∉ 𝔮`.
+  dimension `n - c` over `V(I)`, or at a prime `𝔮` of `S`, then `S_g` is a relative global complete
+  intersection for some `g` with `g ↦ 1 ∈ S/IS`, or `g ∉ 𝔮`.
 -/
 
 @[expose] public section

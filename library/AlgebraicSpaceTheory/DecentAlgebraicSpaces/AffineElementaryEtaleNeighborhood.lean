@@ -55,8 +55,9 @@ such that `u` is the only point over `x` and has the same residue field.
 
 ## Implementation notes
 
-By Stacks 0BBN a quasi-compact open subspace of `X` has a chain of open subspaces with an étale
-morphism `f : V ⟶ U'` from a scheme to each member `U'` that is an isomorphism over the closed
+By `AlgebraicGeometry.Space.exists_schemeStratification_quasiCompactPoint_mem_stratum`
+([Stacks, Tag 0BBN]) a quasi-compact open subspace of `X` has a chain of open subspaces with an
+étale morphism `f : V ⟶ U'` from a scheme to each member `U'` that is an isomorphism over the closed
 stratum `T ⊆ U'`.  If `x` lies in `T`, then `V` has exactly one point `v` over `x`, and `U` is an
 affine open neighborhood of `v`.
 

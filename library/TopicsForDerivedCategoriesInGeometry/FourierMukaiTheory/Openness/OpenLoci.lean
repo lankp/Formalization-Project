@@ -16,12 +16,12 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.C
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Locus.CompactGenerator
 
 /-!
-# GL26 Theorem 12.3: openness of the loci `FM(K)` and `fm(K)`
+# Openness of the loci `FM(K)` and `fm(K)`
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §12,
-**Theorem 12.3** (`thm:openness_for_equivalence_fullfaithful_dbcoh`): in Setup 2.20, for
+Let `f_i : Y_i ⟶ S'`, for `i = 1, 2`, be proper flat morphisms to a Noetherian algebraic space.  For
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, the loci `FM(K)`
-and `fm(K)` (Definition 12.1) are open in `|S'|`.
+and `fm(K)` of the points of `S'` at which `Φ_K` is an equivalence, or fully faithful, are open in
+`|S'|` ([GL26, Theorem 12.3]).
 
 ## Main results
 
@@ -29,7 +29,7 @@ and `fm(K)` (Definition 12.1) are open in `|S'|`.
   `Φ_K ⊣ Φ_{K'}` over `S'` (`Equivalence.descentAdj`, unit `η`, counit `ε`) and compact
   generators `G_i` of `D_qc(Y_i)`: `Φ_{L(t')^*K}` is fully faithful on `D_qc` iff `Lt₁^*(η_{G₁})`
   is invertible, and an equivalence iff moreover `Lt₂^*(ε_{G₂})` is invertible.
-* `isOpen_FMLocus_and_isOpen_fmLocus`: **Theorem 12.3**.
+* `isOpen_FMLocus_and_isOpen_fmLocus`: the loci are open.
 
 ## References
 
@@ -114,16 +114,17 @@ private theorem fibreTransform_iff_isIso_unit_counit (hY₁T : IsNoetherianSpace
     ((isEquivalenceOn_iff_of_iso e' le_rfl le_rfl).trans
       (isEquivalenceOn_iff_of_forall (fun X ↦ X.property) (fun Y ↦ Y.property))).trans heq⟩
 
-/-- **The fibre transform at a quasi-affine `t`, through the unit and counit over `S'`** (GL26,
-proof of Theorem 12.3): in Setup 2.20 with `t : T ⟶ S'` quasi-affine (not necessarily flat) and
-`T` Noetherian, let `K` be pseudo-coherent and relatively perfect over `Y₂`, `η`, `ε` the unit and
-counit of `Φ_K ⊣ Φ_{K'}` on `D_qc` (`Equivalence.descentAdj`) and `G_i` compact generators of
-`D_qc(Y_i)`.  Then `Φ_{L(t')^*K}` is fully faithful on `D_qc` iff `Lt₁^*(η_{G₁})` is invertible,
-and an equivalence on `D_qc` iff `Lt₁^*(η_{G₁})` and `Lt₂^*(ε_{G₂})` are invertible.  GL26
-Lemma 2.5 for the adjunction over `T` and the compact generators `Lt_i^*G_i`, and
-`eq:ff_descent1`, `eq:ff_descent2`.  The hypotheses `hqp` (`K` quasi-perfect over `Y₂`) and `hKdb`
-(`K ∈ D^b_coh`) follow from the others by Proposition 6.2; they are arguments so that the
-adjunction can be named in the statement. -/
+/-- **The fibre transform at a quasi-affine `t`, through the unit and counit over `S'`**
+([GL26, proof of Theorem 12.3]): let `f_i : Y_i ⟶ S'` be proper and flat, `S'` and `T` Noetherian
+and `t : T ⟶ S'` quasi-affine (not necessarily flat).  Let `K` be pseudo-coherent and relatively
+perfect over `Y₂`, `η`, `ε` the unit and counit of `Φ_K ⊣ Φ_{K'}` on `D_qc`
+(`Equivalence.descentAdj`) and `G_i` compact generators of `D_qc(Y_i)`.  Then `Φ_{L(t')^*K}` is
+fully faithful on `D_qc` iff `Lt₁^*(η_{G₁})` is invertible, and an equivalence on `D_qc` iff
+`Lt₁^*(η_{G₁})` and `Lt₂^*(ε_{G₂})` are invertible.  For `Lt_i^*G_i` are compact generators, on
+which the unit and the counit of the adjunction over `T` are tested, and these are the pullbacks of
+`η_{G₁}` and `ε_{G₂}`.  The hypotheses `hqp` (`K` quasi-perfect over `Y₂`) and `hKdb`
+(`K ∈ D^b_coh`) follow from the others (`isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`); they
+are arguments so that the adjunction can be named in the statement. -/
 theorem fibre_iff_isIso_pull_unit (hS' : IsNoetherianSpace S') (hT' : IsNoetherianSpace T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (ht : AlgebraicSpace.IsQuasiAffineHom t) (hY₁ : IsNoetherianSpace Y₁)
@@ -211,15 +212,14 @@ private theorem exists_dbCoh_cones_unit_counit (hS' : IsNoetherianSpace S')
         (Triangle.isZero₃_iff_isIso₁ _
           ((pull (pullback.fst f₂ x.hom)).map_distinguished _ hT₂)).symm⟩⟩
 
-/-- **Theorem 12.3** (`thm:openness_for_equivalence_fullfaithful_dbcoh`): in Setup 2.20, for
-`K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, `FM(K)` and `fm(K)`
-are open in `|S'|`.
+/-- **Theorem 12.3** (`thm:openness_for_equivalence_fullfaithful_dbcoh`): for `f_i : Y_i ⟶ S'`
+proper and flat, `S'` Noetherian and `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect
+over each `Y_i`, `FM(K)` and `fm(K)` are open in `|S'|`.
 
-Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
-$K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  Then
-the collection of $p\in |S|$, for which $\Phi_{\mathbf{L}(t^\prime)^\ast K}$ along some
-representative $t$ of $p$ is an equivalence (resp. fully faithful) on $D_{qc}$, is an open subset
-of $|S|$." -/
+Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be
+pseudocoherent and relatively perfect over each $Y_i$.  Then the collection of $p\in |S|$, for which
+$\Phi_{\mathbf{L}(t^\prime)^\ast K}$ along some representative $t$ of $p$ is an equivalence (resp.
+fully faithful) on $D_{qc}$, is an open subset of $|S|$." -/
 @[paper GL26 "thm:openness_for_equivalence_fullfaithful_dbcoh"]
 theorem isOpen_FMLocus_and_isOpen_fmLocus (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)

@@ -15,11 +15,10 @@ import Preliminaries.Tags.StacksAttribute
 # The right unit constraint of the derived tensor product is natural
 
 Let `(C, 𝒪)` be a ringed site and let `T` be a derived tensor product on it in the sense of
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`. The structure sheaf in degree zero is a
-right unit for `⊗^𝐋_𝒪`, and
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.rightUnitIso` provides the isomorphism
-`A ⊗^𝐋_𝒪 𝒪 ≅ A` one object at a time. This file upgrades that to a *natural* isomorphism of
-functors on `D(𝒪)`:
+`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`. The structure sheaf in degree zero is a right
+unit for `⊗^𝐋_𝒪`, and `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.rightUnitIso` provides the
+isomorphism `A ⊗^𝐋_𝒪 𝒪 ≅ A` for each object. This file constructs an isomorphism of functors on
+`D(𝒪)`:
 
 `- ⊗^𝐋_𝒪 𝒪[0] ≅ 𝟭 D(𝒪)`.
 
@@ -34,9 +33,8 @@ functors on `D(𝒪)`:
 
 ## Main results
 
-* `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.rightUnitorNatIso_naturality` and
-  `…_naturality_uncurry`: the naturality square of that isomorphism, written out at a morphism
-  of `D(𝒪)`, in the two spellings of the tensor product of a morphism with an identity.
+* `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.rightUnitorNatIso_naturality_uncurry`: the
+  naturality square of that isomorphism, at a morphism of `D(𝒪)`.
 * `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.rightUnitorNatIso_hom_app_q`: the value
   of that isomorphism at the image of a complex, which is where a computation with it starts.
 * `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.comparisonRight_unitObject_naturality`:
@@ -44,66 +42,17 @@ functors on `D(𝒪)`:
 
 ## Implementation notes
 
-*Where the naturality comes from.* On complexes it is already available and costs nothing: the
-total tensor complex is the tensor product of `HomologicalComplex.monoidalCategory`, Mathlib's
-monoidal structure on complexes over a monoidal category, taken over the monoidal structure on
-`Mod(𝒪)` whose tensor product is *definitionally* `DCAG.SheafOfModules.Tensor.sheafTensor`
-(`SheafOfModules.monoidalCategorySheafTensor`). Its unit is the structure sheaf in degree zero
-and its right unitor is therefore a natural isomorphism by the monoidal axioms, so
-`tensorComplexRightUnitorNatIso` is `CategoryTheory.MonoidalCategory.rightUnitorNatIso` read at
-that structure and no diagram is checked here. The two identifications that let it be read
-there — `curriedTensor (Mod 𝒪) = ⊗_𝒪` and `𝟙_ (Mod 𝒪) = 𝒪` — are
-`SheafOfModules.curriedTensor_sheafTensor` and `SheafOfModules.tensorUnit_sheafTensor`, and
-both are `rfl`, so the crossing happens by definitional unfolding in term position.
+On complexes the right unitor `Tot(K ⊗_𝒪 𝒪[0]) ≅ K` is that of Mathlib's monoidal structure
+`HomologicalComplex.monoidalCategory`, for the monoidal structure
+`SheafOfModules.monoidalCategorySheafTensor` on `Mod(𝒪)`.
 
-*Why the monoidal structure is inferred here rather than imported.* It is the same structure
-that `DCAG.Cohomology.MonoidalComplexesOfModules.symmetricMonoidalComplexes` ([Stacks,
-Tag 0FPQ]) records, whose fields `tensor_eq_total` and `unit_eq_structureSheaf` are `rfl` for
-exactly this reason. That file is not imported because it also assembles the Koszul symmetry of
-complexes, which is what makes it expensive; the monoidal structure alone is found by instance
-search from the five local instances below, and nothing else in this file needs the braiding.
+The structure sheaf in degree zero is K-flat (`DCAG.SheafOfModules.isKFlat_single_unit`), so `Q K
+⊗^𝐋_𝒪 𝒪[0]` is the class of `Tot(K ⊗_𝒪 𝒪[0])` for every complex `K`. The isomorphism of functors on
+complexes that this gives descends to `D(𝒪)`, by `CategoryTheory.Localization.liftNatIso`. No
+resolution is chosen.
 
-*How it is transported to the derived category.* `DerivedCategory.Q` is a localization functor
-at the quasi-isomorphisms, so a natural transformation between functors on `D(𝒪)` is the same
-thing as one between their composites with `Q`
-(`CategoryTheory.Localization.liftNatIso`). The composite statement is
-`rightUnitorComparisonNatIso`: the right K-flat comparison `comparisonRight`, which asks
-flatness of the right factor only and is natural in the left complex, followed by `Q` of the
-right unitor of complexes. The structure sheaf in degree zero is K-flat outright, by
-`DCAG.SheafOfModules.isKFlat_single_unit`, so no resolution and no choice of representative
-enters, and in particular `rightUnitorNatIso` is not built from
-`AlgebraicGeometry.RingedSite.kFlatModel`.
-
-*The ascribed whiskering.* `HomologicalComplex.mapBifunctor K L (⊗_𝒪) _` and
-`((Tot(- ⊗_𝒪 -)).obj K).obj L` are equal by `rfl` and are not syntactically equal, and a term
-mixing them is not type-correct at `implicit` transparency, so `rw` and `simp` refuse any goal
-containing it. `tensorComplexWhiskerUnit` is `HomologicalComplex.mapBifunctorMap h (𝟙 𝒪[0])`
-with its type **ascribed** at the total-tensor spelling, which is the spelling the fields of
-`DerivedTensorProduct` produce; the crossing then happens once, inside a proof given by
-`exact`.
-
-*Why this is the one packaging of the constraint as an isomorphism of functors.*
-`Preliminaries.CohomologyOnSites.DerivedTensor.DerivedUnitorCoherence` used to
-carry a second one, `rightUnitNatIso`, of the same type: `NatIso.ofComponents` applied to the
-pointwise `rightUnitIso`, with naturality obtained through a calculus-of-fractions argument on
-`comparisonRight` against `𝒪[0]`. It had no consumer, and the two are not equal by `rfl` — the
-lift here passes through no K-flat model, that one through the chosen model of each object — so
-the duplication was not visible to a syntactic check. The one thing it had that this does not
-is `rightUnitNatIso_app`, its components being `rightUnitIso` by `rfl`; that identification is
-available instead from `…DerivedTensorProduct.rightUnitIso_hom_eq` of
-`Preliminaries.CohomologyOnSites.DerivedTensor.ConstraintNaturality`, which
-identifies `rightUnitIso` with the components of the localization lift. Tag 0FPT itself is
-registered on `symmetricMonoidalDerivedTensor`.
-
-*What is not proved.* No identification of `rightUnitorNatIso` with the pointwise
-`rightUnitIso` of
-`library/Preliminaries/CohomologyOnSites/DerivedTensor/DerivedSymmetryAndUnit.lean` is
-established: that one passes through a chosen K-flat model of the left factor, and comparing
-the two is a separate computation. The associativity constraint, the pentagon, the hexagon and
-the unit triangles of [Stacks, Tag 0FPT] remain out of scope, so the symmetric monoidal
-structure on `D(𝒪)` is still not assembled. [Stacks, Tag 0FPQ] is attributed on
-`DCAG.Cohomology.MonoidalComplexesOfModules.symmetricMonoidalComplexes`, and the pointwise
-clauses of [Stacks, Tag 0FPT] on the statements of `DerivedSymmetryAndUnit.lean`.
+`tensorComplexWhiskerUnit` is `HomologicalComplex.mapBifunctorMap h (𝟙 𝒪[0])` with its type written
+as in the fields of `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`.
 
 ## References
 
@@ -194,8 +143,8 @@ theorem comparisonRight_unitObject_naturality
 `Q K ⊗^𝐋_𝒪 𝒪[0] ≅ Q K`.
 
 The structure sheaf in degree zero is K-flat, so the right K-flat comparison computes the
-derived tensor product with it as the total tensor complex, where the right unitor is the
-natural one of [Stacks, Tag 0FPQ]. No K-flat model of `K` is chosen. -/
+derived tensor product with it as the total tensor complex, where the right unitor is that of the
+monoidal category of complexes. No K-flat model of `K` is chosen. -/
 def rightUnitorComparisonNatIso :
     DerivedCategory.Q ⋙ T.tensor.flip.obj (unitObject X) ≅
       DerivedCategory.Q (C := Modules X.O) :=
@@ -214,12 +163,7 @@ def rightUnitorComparisonNatIso :
 
 `DerivedCategory.Q` is a localization functor at the quasi-isomorphisms, so the natural
 isomorphism `rightUnitorComparisonNatIso` on the images of complexes extends uniquely to
-`D(𝒪)`.
-
-This is strictly more than the family of isomorphisms `DerivedSymmetryAndUnit.lean` supplies,
-and strictly less than the monoidal structure: the associativity constraint, the pentagon, the
-hexagon, the unit triangles and the involutivity of the braiding are still not proved, so
-[Stacks, Tag 0FPT] is not discharged here. -/
+`D(𝒪)`. -/
 def rightUnitorNatIso :
     T.tensor.flip.obj (unitObject X) ≅ 𝟭 (DerivedModules X.O) :=
   Localization.liftNatIso (DerivedCategory.Q (C := Modules X.O))
@@ -244,9 +188,8 @@ theorem rightUnitorNatIso_hom_app_q (K : CochainComplex (Modules X.O) ℤ) :
   simp [Localization.Lifting.iso, rightUnitorComparisonNatIso]
 
 /-- **Naturality of the right unit constraint of `⊗^𝐋_𝒪`, with the tensor product read as a
-functor on the product category.** This is `rightUnitorNatIso_naturality` with `u ⊗ 𝟙 𝒪[0]`
-written as the image of `(u, 𝟙 𝒪[0])` under `CategoryTheory.Functor.uncurry` of the derived
-tensor bifunctor, which is the shape in which the projection formula consumes it. -/
+functor on the product category.** Here `u ⊗ 𝟙 𝒪[0]` is the image of `(u, 𝟙 𝒪[0])` under
+`CategoryTheory.Functor.uncurry` of the derived tensor bifunctor. -/
 theorem rightUnitorNatIso_naturality_uncurry {A B : DerivedModules X.O} (u : A ⟶ B) :
     (Functor.uncurry.obj T.tensor).map
           ((u ×ₘ 𝟙 (unitObject X)) :

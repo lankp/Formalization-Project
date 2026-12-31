@@ -705,8 +705,8 @@ private lemma IsSplitFibre.of_algEquiv {R' T T' : Type*} [CommRing R'] [CommRing
     exact hlast (q.comap f.toAlgHom) inferInstance (by simpa using hne)
       (Algebra.QuasiFiniteAt.comap_algEquiv q f)
 
-/-- The conclusion of Stacks 00UL for the data `R`, `S`, `p`: an étale `R`-algebra `R'` and a prime
-`p'` of `R'` over `p` for which the fibre of `R' ⊗[R] S` over `p'` splits. -/
+/-- There are an étale `R`-algebra `R'` and a prime `p'` of `R'` over `p` for which the fibre of
+`R' ⊗[R] S` over `p'` splits, in the sense of `IsSplitFibre` ([Stacks, Tag 00UL]). -/
 private def Conclusion (R : Type u) (S : Type w) [CommRing R] [CommRing S] [Algebra R S]
     (p : Ideal R) : Prop :=
   ∃ (R' : Type u) (_ : CommRing R') (_ : Algebra R R') (_ : Algebra.Etale R R') (p' : Ideal R')

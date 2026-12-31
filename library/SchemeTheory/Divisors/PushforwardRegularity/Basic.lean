@@ -22,54 +22,23 @@ public import Mathlib.RingTheory.Flat.Stability
 public import Mathlib.RingTheory.QuotSMulTop
 
 /-!
-# Regular sequences on the stalk of a flat pushforward
+# Germs of sections of a direct image
 
-Let `f : X ⟶ S` be a quasi-compact and quasi-separated morphism of schemes and let `F` be an
-`𝒪_X`-module which is flat over `S`. Let `s : S`. This file proves [Stacks, Tag 0EY0] parts (4)
-and (5): a nonzerodivisor on `𝒪_{S,s}` remains a nonzerodivisor on `(f_* F)_s`, and a weakly
-regular pair on `𝒪_{S,s}` remains weakly regular on `(f_* F)_s`.
-
-The source deduces both from flat base change, replacing `S` by `Spec 𝒪_{S,s}`. Here the
-argument is carried out directly on germs, which needs no base change machinery.
-
-Fix an affine open `V ∋ s` and a point `y ∈ f⁻¹V`. The stalk `F_y` is flat over `𝒪_{S, f y}`,
-which is a localization of `Γ(S, V)`, so `F_y` is a flat `Γ(S, V)`-module. The equational
-criterion for flatness, [Stacks, Tag 00HK], therefore turns any relation
-`t • germ ξ = r • germ η` in `F_y`, for `r t : Γ(S, V)`, into a finite expression
-`germ ξ = ∑ c j • m j` whose coefficients satisfy `t * c j ∈ (r)` in `Γ(S, V)`; this is
-`exists_stalk_smul_repr`.
-
-* For part (4) one takes `r = 0`. Each coefficient is then annihilated by `t`, so -- `germ t`
-  being a nonzerodivisor at `s` -- has vanishing germ at `s`, hence vanishes on a neighbourhood
-  of `s`. Lifting the expression to a neighbourhood `U` of `y` shows that `ξ` has vanishing
-  germs on `U` over that neighbourhood of `s`. Quasi-compactness of `f⁻¹V` assembles these into
-  a single neighbourhood `V'` of `s` with `ξ|_{f⁻¹V'} = 0`, which says that the germ of `ξ` in
-  `(f_* F)_s` is zero.
-* For part (5) one divides each coefficient by `r` near `s`, using that `germ t` is a
-  nonzerodivisor on `𝒪_{S,s} ⧸ (germ r)`, and obtains local solutions of `ξ = r • ζ`. Their
-  pairwise differences are annihilated by `r`, so part (4)'s assembly step kills them after a
-  further shrinking of the neighbourhood of `s`; the pairwise intersections involved are
-  quasi-compact precisely because `f⁻¹V` is a quasi-separated space. The local solutions then
-  glue.
+Let `f : X ⟶ S` be a morphism of schemes, let `F` be an `𝒪_X`-module and `s : S`. An element of the
+stalk `(f_* F)_s` is the germ of a section of `F` over `f⁻¹V` for an open `V ∋ s`. This file has the
+rules for such germs and for the germs of `F` at the points of `f⁻¹V`, with the actions of the
+sections of `𝒪_S`.
 
 ## Main definitions
 
 * `pushforwardGerm`: the germ at `s` of a section of `F` over `f⁻¹V`, viewed in the stalk of the
-  pushforward.
+  direct image.
 * `stalkPullback`: the image in `𝒪_{X,y}` of a section of `𝒪_S` over an open containing `f y`.
 * `resF`, `abSheaf`: restriction of sections of `F`, and the underlying sheaf of abelian groups.
 
-## Implementation notes
+## Main results
 
-Flatness over the base is `AlgebraicGeometry.IsFlatOver`, the ringed-space notion, applied to the
-underlying morphism of sheafed spaces. The module structure on the stalk of a sheaf of modules on
-a scheme is Mathlib's, re-exposed as `AlgebraicGeometry.Scheme.Modules.moduleStalk` because the
-shape of the structure sheaf of a scheme hides it from instance search.
-
-The two statements drop the source's hypothesis that the elements lie in the maximal ideal of
-`𝒪_{S,s}`, which the source uses only for the depth statements of parts (3) and (6), and part
-(5) concludes weak regularity because the pushforward stalk may be zero. Quasi-coherence of `F`
-is not used; `isWeaklyRegular_stalk_pushforward'` is the statement without it.
+* `exists_pushforwardGerm_eq`: every element of the stalk of the direct image is such a germ.
 
 ## References
 

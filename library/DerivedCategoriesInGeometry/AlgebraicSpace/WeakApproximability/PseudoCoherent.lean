@@ -100,7 +100,9 @@ The proofs use AxiomMath's `AlgebraicGeometry.Space.isCompactObject_iff_isPerfec
 `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace` (073B (1)),
 `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range` (06RV, 03IR, 03E4), for the
 Noetherian clauses `AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian` (08IK), and, for
-Stacks 08G8, 08FV (2), 08FU (2) and the `t`-pseudo-coherence of the objects of `D^{≤ t - 1}`,
+the facts that perfect objects are pseudo-coherent, that `t`-pseudo-coherence passes to the third
+vertex of a triangle, that pseudo-coherent means `t`-pseudo-coherent for all `t`, and that the
+objects of `D^{≤ t - 1}` are `t`-pseudo-coherent ([Stacks, Tags 08G8, 08FV, 08FT]),
 `AlgebraicGeometry.RingedSite.isPseudoCoherent_of_isPerfect_general`,
 `AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_distinguished_two`,
 `AlgebraicGeometry.RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom` and
@@ -179,7 +181,7 @@ theorem isQuasiCompact_ι_compl
     ((AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range B S hS) X.2 G.2 (hrange ▸ hTc))
     G.1.ι
 
-/-! ### Lemma 5.9 -/
+/-! ### `𝒯^-_c` and `𝒯^b_c` of `D_{qc,T}(X)` -/
 
 variable (X : AlgebraicSpaces B S hS)
 
@@ -315,11 +317,11 @@ theorem standardTStructure_minus_iff
   exists_congr fun n ↦ by rw [standardTStructure_isLE_iff, DerivedCategory.isLE_iff]
 
 /-- **Lemma 5.9** (`lem:characterize_T-_c`), second claim, `? = -`: for `X` a Noetherian algebraic
-space and `T ⊆ |X|` closed with quasi-compact complement, an object `E` of `𝒯 = D_{qc,T}(X)` lies
-in `𝒯^-_c` iff it is bounded above with coherent cohomology sheaves, i.e. `E ∈ D^-_{coh,T}(X)`
-(from `standardMinusC_iff_isPseudoCoherent` and Stacks 08IK).  For the standard `t`-structure,
-without standard W.A., as
-`standardMinusC_iff_isPseudoCoherent`; LP26's form is
+space and `T ⊆ |X|` closed with quasi-compact complement, an object `E` of `𝒯 = D_{qc,T}(X)` lies in
+`𝒯^-_c` iff it is bounded above with coherent cohomology sheaves, i.e. `E ∈ D^-_{coh,T}(X)` (from
+`standardMinusC_iff_isPseudoCoherent`, because on a Noetherian `X` the pseudo-coherent objects are
+those bounded above with coherent cohomology, [Stacks, Tag 08IK]).  For the standard `t`-structure,
+without standard W.A., as `standardMinusC_iff_isPseudoCoherent`; LP26's form is
 `minusC_boundedC_iff_coherent_of_inPreferredClass`. -/
 @[paper LP26 "lem:characterize_T-_c" "general form: standard t-structure, ? = -"]
 theorem standardMinusC_iff_of_isNoetherian

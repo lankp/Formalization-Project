@@ -15,13 +15,14 @@ public import TopicsForDerivedCategoriesInGeometry.Duality.ShriekBaseChange
 public import TopicsForDerivedCategoriesInGeometry.Duality.ShriekCoherent
 
 /-!
-# Lemma 2.23, case (2), for a flat base change: flat base change on `D^+_qc`
+# Flat base change for `g^×` and `f^!` on `D^+_qc`
 
 Guisado Villalgordo–Lank (GL26), **Lemma 2.23** (`lem:neeman188`; [Nee23, Theorem 1.8.8]), case (2)
-of both parts, for an arbitrary flat `v`. This is Stacks 0E9U for algebraic spaces; AxiomMath's
-`DCAG.Duality.upperShriekFlatBaseChangeIso` is the case of schemes of finite type over a
-Noetherian scheme. The case of affine `Z` and `Y` is Stacks 0E5I (3)
-(`isIso_upperTimesBaseChange_app_of_isAffine`).
+of both parts, for an arbitrary flat `v`: the base change maps `Lu^*g^×E ⟶ f^×Lv^*E`, for `g`
+proper, and `Lu^*g^!E ⟶ f^!Lv^*E` are isomorphisms for `E ∈ D^+_qc`.  For schemes of finite type
+over a Noetherian scheme this is [Stacks, Tag 0E9U]
+(`library/DerivedCategoriesInGeometry/Scheme/DualityForSchemes/UpperShriekFlatBaseChange.lean`).
+The case of affine `Z` and `Y` is `isIso_upperTimesBaseChange_app_of_isAffine`.
 
 ## Main results
 
@@ -207,8 +208,8 @@ variable {U : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj U
 /-- **Lemma 2.23, second part, case (2), over an affine base** (`lem:neeman188`): for `Z` an
 affine Noetherian scheme and `Y` any Noetherian space, `Lu^*g^×E ≅ f^×Lv^*E` for
 `E ∈ D^+_qc(Z)`.  For an affine étale surjective chart `t : Y' ⟶ Y`, the map of the rectangle
-over `v ∘ t` is invertible by Stacks 0E5I (3) (`isIso_upperTimesBaseChange_app_of_isAffine`), that
-of the square
+over `v ∘ t` is invertible, as `Z` and `Y'` are affine
+(`isIso_upperTimesBaseChange_app_of_isAffine`), that of the square
 over `t` at `Lv^*E ∈ D^+_qc(Y)` by the étale case, and the map for `v` descends along
 `t' : W ×_Y Y' ⟶ W`. -/
 theorem isIso_upperTimesBaseChange_app_of_isFlat_of_isAffine (sq : IsPullback u f g v)

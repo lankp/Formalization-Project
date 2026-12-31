@@ -24,15 +24,15 @@ v         v
 V --j---> Y
 ```
 
-with `j` an open immersion, there are the base change map `L(j')^* ∘ a ⟶ a' ∘ Lj^*` of
-[Stacks, Tag 0AA6] and the map `(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L].  They agree under the
-isomorphisms `Lj^* ≅ j^*` and `L(j')^* ≅ (j')^*`.  So the first is invertible on `D⁺_QCoh(𝒪_Y)` for
-`f` proper and `Y` Noetherian.
+with `j` an open immersion, there are the base change map `L(j')^* ∘ a ⟶ a' ∘ Lj^*`
+([Stacks, Tag 0AA6]) and the restriction map `(j')^* ∘ a ⟶ a' ∘ j^*` ([Stacks, Tag 0A9L]).  They
+agree under the isomorphisms `Lj^* ≅ j^*` and `L(j')^* ≅ (j')^*`.  So the first is invertible on
+`D⁺_QCoh(𝒪_Y)` for `f` proper and `Y` Noetherian.
 
 ## Main results
 
 * `DCAG.Duality.twistedInverseImagePushforwardBaseChange_eq_rightAdjointSquare`: the transformation
-  `ξ` of [Stacks, Tag 0A9K] as `DCAG.CategoryTheory.BaseChange.rightAdjointSquare`.
+  `ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*` as `DCAG.CategoryTheory.BaseChange.rightAdjointSquare`.
 * `DCAG.Duality.rightAdjointBaseChange_app_eq_twistedInverseImageRestrictionMap`: the comparison of
   the two maps.
 * `DCAG.Duality.isIso_rightAdjointBaseChange_app_of_isOpenImmersion`: the base change map is
@@ -69,7 +69,7 @@ variable {X' X Y' Y : Scheme.{u}} (g' : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y)
     (isQuasicoherent_homology_derivedPushforward_of_qcqs f')).IsLeftAdjoint]
 
 
-/-- **The transformation `ξ` of [Stacks, Tag 0A9K]** is
+/-- **The transformation `ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*`** ([Stacks, Tag 0A9K]) is
 `DCAG.CategoryTheory.BaseChange.rightAdjointSquare` for the adjunctions `Lf^* ⊣ Rf_* ⊣ a` on
 `D_QCoh` and the isomorphism of the composite derived pullbacks. -/
 theorem twistedInverseImagePushforwardBaseChange_eq_rightAdjointSquare
@@ -164,8 +164,8 @@ private lemma mateEquiv_symm_inv_congr {C D E F : Type*} [Category C] [Category 
   subst h
   rfl
 
-/-- The map of [Stacks, Tag 0A9L] is the mate of `ξ⁻¹` for the adjunctions `j^* ⊣ Rj_*` and
-`(j')^* ⊣ Rj'_*`. -/
+/-- The restriction map `(j')^*a(K) ⟶ a'(j^*K)` is the mate of `ξ⁻¹` for the adjunctions
+`j^* ⊣ Rj_*` and `(j')^* ⊣ Rj'_*`. -/
 private lemma twistedInverseImageRestrictionMap_app_eq_mateEquiv_symm
     (sq : IsPullback j' f' f j) (K : quasiCoherentDerivedCategory Y) :
     haveI : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance
@@ -194,9 +194,9 @@ private lemma twistedInverseImageRestrictionMap_app_eq_mateEquiv_symm
         (isQuasicoherent_homology_derivedPushforward_of_qcqs j) sq)))).app K := by
   simp [OpenImmersion.twistedInverseImageRestrictionMap, mateEquiv]
 
-/-- **The base change map along an open immersion and the map of [Stacks, Tag 0A9L].**  The map
-`L(j')^*a(K) ⟶ a'(Lj^*K)` is the map `(j')^*a(K) ⟶ a'(j^*K)` composed with the isomorphisms
-`L(j')^* ≅ (j')^*` and `j^* ≅ Lj^*` of left adjoints. -/
+/-- **The base change map along an open immersion is the restriction map.** The map
+`L(j')^*a(K) ⟶ a'(Lj^*K)` is the map `(j')^*a(K) ⟶ a'(j^*K)` ([Stacks, Tag 0A9L]) composed with the
+isomorphisms `L(j')^* ≅ (j')^*` and `j^* ≅ Lj^*` of left adjoints. -/
 theorem rightAdjointBaseChange_app_eq_twistedInverseImageRestrictionMap
     (sq : IsPullback j' f' f j) (K : quasiCoherentDerivedCategory Y) :
     haveI : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance
@@ -255,7 +255,7 @@ theorem rightAdjointBaseChange_app_eq_twistedInverseImageRestrictionMap
     ← twistedInverseImageRestrictionMap_app_eq_mateEquiv_symm j' f' f j sq K]
 
 /-- **The base change map `L(j')^* ∘ a ⟶ a' ∘ Lj^*` along an open immersion is invertible at `K` if
-the map of [Stacks, Tag 0A9L] is.** -/
+the restriction map `(j')^*a(K) ⟶ a'(j^*K)` is.** -/
 theorem isIso_rightAdjointBaseChange_app_of_isIso_twistedInverseImageRestrictionMap
     (sq : IsPullback j' f' f j) (K : quasiCoherentDerivedCategory Y) :
     haveI : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance
@@ -293,9 +293,9 @@ section Proper
 variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j : V ⟶ Y)
   [IsOpenImmersion j] [IsNoetherian Y] [IsProper f]
 
-/-- **The base change map along an open immersion is invertible on `D⁺_QCoh`**, [Stacks, Tag 0A9P]:
-for `Y` Noetherian, `f` proper and `j` an open immersion, the map `L(j')^*a(K) ⟶ a'(Lj^*K)` of
-[Stacks, Tag 0AA6] is invertible for every `K ∈ D⁺_QCoh(𝒪_Y)`. -/
+/-- **The base change map along an open immersion is invertible on `D⁺_QCoh`** ([Stacks, Tag 0A9P]):
+for `Y` Noetherian, `f` proper and `j` an open immersion, the map `L(j')^*a(K) ⟶ a'(Lj^*K)` is
+invertible for every `K ∈ D⁺_QCoh(𝒪_Y)`. -/
 theorem isIso_rightAdjointBaseChange_app_of_isOpenImmersion (sq : IsPullback j' f' f j)
     (K : quasiCoherentDerivedCategory Y) (hK : DerivedCategoryB.IsBoundedBelow K.obj) :
     haveI : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance

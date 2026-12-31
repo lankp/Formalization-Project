@@ -52,8 +52,8 @@ open Finset
 namespace PowerSeries
 
 /-- The factor $1+t^n$ for odd `n`, and $(1-t^n)^{-1}$ for even $n>0$, a unit of
-$\mathbb Z[[t]]$; for `n = 0` it is `1`.  In [Avr98, Remark 7.1.1] it is
-$p_n(t)=(1-(-t)^n)^{(-1)^{n+1}}$. -/
+$\mathbb Z[[t]]$; for `n = 0` it is `1`.  In one formula it is $(1-(-t)^n)^{(-1)^{n+1}}$ for `n > 0`
+([Avr98, Remark 7.1.1]). -/
 noncomputable def productFactor (n : ℕ) : ℤ⟦X⟧ˣ :=
   if h : n = 0 then 1
   else

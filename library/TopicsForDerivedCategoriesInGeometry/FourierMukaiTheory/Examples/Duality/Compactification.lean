@@ -16,12 +16,13 @@ public import TopicsForDerivedCategoriesInGeometry.Duality.NonVacuity
 # Nagata compactifications: the identity morphism
 
 The identity of the space of an affine, locally Noetherian scheme is proper and has a Nagata
-compactification, so that the hypotheses of [GL26, Lemma 2.22] hold; in particular over a field.
+compactification, the hypotheses under which `f^× ≅ f^!` ([GL26, Lemma 2.22]); in particular over a
+field.
 
 ## Main results
 
 * `DCAG.Examples.nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable`: the
-  hypotheses of Lemma 2.22 are jointly satisfiable.
+  hypotheses of `nonempty_upperTimes_iso_upperShriek_of_isProperHom` are jointly satisfiable.
 
 ## References
 

@@ -16,7 +16,7 @@ public import Preliminaries.Categories.Adjunction.UnitTransposeCocycle
 # Associativity of the composition comparison of direct images of graded algebras
 
 For morphisms `f : X ⟶ Y` and `g : Y ⟶ Z` of algebraic spaces the direct images of sheaves of graded
-algebras along the morphisms of small étale ringed topoi of Stacks 03G8 are compared by
+algebras along the induced morphisms of small étale ringed topoi are compared by
 `AlgebraicGeometry.Space.gradedAlgebraPushforwardCompIso`, `f_* ∘ g_* ≅ (f ≫ g)_*`.
 
 ## Main results

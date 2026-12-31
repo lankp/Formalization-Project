@@ -57,8 +57,8 @@ theorem pushforwardAlgebraMap_overHomEquivPushforwardAlgebraHom_symm (Y : Over X
 
 /-- **The canonical morphism `Y ⟶ P` over `X` attached to an isomorphism `P_* 𝒪_P ≅ Y_* 𝒪_Y` of
 `𝒪_X`-algebras**, for `P` affine over `X`: the unique morphism over `X` whose direct-image map is
-that isomorphism. For `P = \underline{Spec}_X(Y_* 𝒪_Y)` it is the canonical morphism of [Stacks
-Project, Tag 081X]. -/
+that isomorphism. For `P = \underline{Spec}_X(Y_* 𝒪_Y)` it is the morphism through which `Y ⟶ X`
+factors canonically ([Stacks, Tag 081X]). -/
 def overHomOfPushforwardAlgebraIso {P : AffineOver B S hS X}
     (e : pushforwardAlgebra B S hS P.obj ≅ pushforwardAlgebra B S hS Y) : Y ⟶ P.obj :=
   (overHomEquivPushforwardAlgebraHom B S hS Y P).symm e.hom

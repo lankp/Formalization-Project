@@ -874,9 +874,9 @@ theorem ker_pageCyclesOneClass_le {n : ℕ} (hn : n ≤ 2 * d + s)
   rw [hvy]
   simpa using ((mem_pageCycles_two_one_iff 𝒜 dA).1 y.2).1
 
-/-- The map $H_n(A\langle x\rangle)\to(0:_{H(A)}w)_k/wH_{k-d}(A)$ of [Avr98, Remark 6.1.6], for
-$n=d+1+k\le2d+s$, where $(0:_{H(A)}w)_m\subseteq wH_{m-d}(A)$ for all $m<s$: the class of a
-cycle $a_0+a_1x$ goes to the class of $a_1$. -/
+/-- The map $H_n(A\langle x\rangle)\to(0:_{H(A)}w)_k/wH_{k-d}(A)$ for $n=d+1+k\le2d+s$, where
+$(0:_{H(A)}w)_m\subseteq wH_{m-d}(A)$ for all $m<s$: the class of a cycle $a_0+a_1x$ goes to the
+class of $a_1$ ([Avr98, Remark 6.1.6]). -/
 noncomputable def homologyLeadingClass {n : ℕ} (hn : n ≤ 2 * d + s) (hk : n = d + 1 + k) :
     gradeHomology (grade 𝒜 (d + 1)) ∂ n →ₗ[R] mulClassAnnihilator 𝒜 dA z hz hdz k ⧸
       (mulClassRange 𝒜 dA z k).submoduleOf (mulClassAnnihilator 𝒜 dA z hz hdz k) :=
@@ -897,8 +897,8 @@ theorem homologyLeadingClass_pageCyclesOneClass {n : ℕ} (hn : n ≤ 2 * d + s)
     LinearMap.quotKerEquivOfSurjective_symm_apply]
   rfl
 
-/-- **The short exact sequences of [Avr98, Remark 6.1.6]**, the surjection
-$H_n(A\langle x\rangle)\to(0:_{H(A)}w)_{n-d-1}/wH_{n-2d-1}(A)$ for $d+1\le n\le2d+s$. -/
+/-- The map $H_n(A\langle x\rangle)\to(0:_{H(A)}w)_{n-d-1}/wH_{n-2d-1}(A)$ is surjective for
+$d+1\le n\le2d+s$ ([Avr98, Remark 6.1.6]). -/
 theorem homologyLeadingClass_surjective {n : ℕ} (hn : n ≤ 2 * d + s) (hk : n = d + 1 + k) :
     Function.Surjective (homologyLeadingClass 𝒜 dA hz hdz hd k hs hn hk) := by
   intro a
@@ -955,8 +955,8 @@ private theorem mem_pageBoundaries_two_of_pageCyclesOneClass_mem_range {n : ℕ}
   rw [← sub_eq_iff_eq_add'.2 hy]
   simpa using sub_mem hy1 (coeffFiltration_mono R zero_le_one hx0)
 
-/-- **The short exact sequences of [Avr98, Remark 6.1.6]**, the exactness at
-$H_n(A\langle x\rangle)$ for $d+1\le n\le2d+s$. -/
+/-- The kernel of $H_n(A\langle x\rangle)\to(0:_{H(A)}w)_{n-d-1}/wH_{n-2d-1}(A)$ is the image of
+$H_n(A)$ for $d+1\le n\le2d+s$ ([Avr98, Remark 6.1.6]). -/
 theorem ker_homologyLeadingClass {n : ℕ} (hn : n ≤ 2 * d + s) (hk : n = d + 1 + k) :
     LinearMap.ker (homologyLeadingClass 𝒜 dA hz hdz hd k hs hn hk) =
       LinearMap.range (homologyMap 𝒜 dA d z n) := by

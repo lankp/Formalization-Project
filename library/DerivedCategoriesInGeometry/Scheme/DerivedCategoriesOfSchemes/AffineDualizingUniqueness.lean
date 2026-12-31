@@ -16,13 +16,14 @@ import Preliminaries.Tags.StacksAttribute
 # Invertible objects under tensor functors, and the comparison of derived tensor products
 
 A functor that carries tensor products to tensor products and the unit to the unit preserves
-invertible objects. Any two derived tensor products of `R`-modules in the sense of
-[Stacks, Tag 0BYI] have isomorphic values on each pair of objects.
+invertible objects. A derived tensor product on `D(R)` is a bifunctor whose value on K-flat
+complexes is their total tensor product (`CochainComplex.DerivedTensor.DerivedTensorProductGeneral`,
+[Stacks, Tag 0BYI]). Any two of them have isomorphic values on each pair of objects.
 
 ## Main definitions
 
 * `DCAG.Duality.derivedTensorGeneralCompare`: the isomorphism between the values of any two
-  derived tensor products of `R`-modules in the sense of [Stacks, Tag 0BYI] on a pair of objects.
+  derived tensor products of `R`-modules on a pair of objects.
 
 ## Main results
 

@@ -115,13 +115,14 @@ theorem isCompatible_glued (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     rw [ProjChartGluing.appLE_awayToSection (ψ.homogeneousRatios f.2 hVle) hd hPhi hV]
     exact ψ.resTop_eq_lift_smul f.2 hVle hd n y hy a hay
 
-/-- The morphism of [Stacks, Tag 01N8] is the morphism glued from the charts of `ψ`. -/
+/-- The morphism `Y ⟶ U_d` that `ψ` defines ([Stacks, Tag 01N8]) is the morphism glued from the
+charts of `ψ`. -/
 theorem classifyingHom_eq_glued (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤) :
     classifyingHom 𝒜 hd ψ hgen = glued 𝒜 ψ hd (le_nonvanishingOpen_psiSection 𝒜 ψ) hgen :=
   (eq_classifyingHom_of_isCompatible 𝒜 hd ψ hgen _ (isCompatible_glued 𝒜 hd ψ hgen)).symm
 
-/-- The morphism `Y ⟶ U_d` of [Stacks, Tag 01N8] restricts to the chart of `g` on `Y_{ψ(g)}`. -/
+/-- The morphism `Y ⟶ U_d` that `ψ` defines restricts to the chart of `g` on `Y_{ψ(g)}`. -/
 theorem ι_classifyingHom (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤) (g : 𝒜 d) :
     (nonvanishingOpen Y L (psiSection 𝒜 ψ g)).ι ≫ classifyingHom 𝒜 hd ψ hgen
@@ -129,7 +130,7 @@ theorem ι_classifyingHom (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
   rw [classifyingHom_eq_glued 𝒜 hd ψ hgen]
   exact ι_glued 𝒜 ψ hd (le_nonvanishingOpen_psiSection 𝒜 ψ) hgen g
 
-/-- The morphism `Y ⟶ Proj A` of [Stacks, Tag 01N8] restricts to the chart of `g` on `Y_{ψ(g)}`. -/
+/-- The morphism `Y ⟶ Proj A` that `ψ` defines restricts to the chart of `g` on `Y_{ψ(g)}`. -/
 theorem ι_toProj_classifyingHom (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤) (g : 𝒜 d) :
     (nonvanishingOpen Y L (psiSection 𝒜 ψ g)).ι ≫ toProj 𝒜 (classifyingHom 𝒜 hd ψ hgen)
@@ -138,8 +139,8 @@ theorem ι_toProj_classifyingHom (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     VeroneseSections.toDegreeOpen, ← toProj]
   exact HomogeneousRatios.toProj_toDegreeOpen _ hd
 
-/-- The morphism `Y ⟶ Proj A` of [Stacks, Tag 01N8] restricts to the chart of `g` on every open
-contained in `Y_{ψ(g)}`. -/
+/-- The morphism `Y ⟶ Proj A` that `ψ` defines restricts to the chart of `g` on every open contained
+in `Y_{ψ(g)}`. -/
 private theorem homOfLE_toProj_classifyingHom (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤) (g : 𝒜 d) {V : Y.Opens}
     (hVW : V ≤ nonvanishingOpen Y L (psiSection 𝒜 ψ g))
@@ -273,8 +274,8 @@ private theorem ι_toProj_classifyingHom_comp_projMap
       (le_nonvanishingOpen_psiSection 𝒜 (comapVeronese φ ψ) f) hVψ hφ]
   exact (ι_toProj_classifyingHom 𝒜 hd (comapVeronese φ ψ) hgen f).symm
 
-/-- The morphism `Y ⟶ Proj B` attached to `ψ` by [Stacks, Tag 01N8], followed by `Proj(φ)`, is the
-morphism `Y ⟶ Proj A` attached to `ψ ∘ φ`. -/
+/-- The morphism `Y ⟶ Proj B` that `ψ` defines, followed by `Proj(φ)`, is the morphism `Y ⟶ Proj A`
+that `ψ ∘ φ` defines. -/
 theorem toProj_classifyingHom_comp_projMap (hφ : irrelevant ℬ ≤ (irrelevant 𝒜).map φ) (hd : 0 < d)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 (comapVeronese φ ψ) f) = ⊤) :
     toProj ℬ (classifyingHom ℬ hd ψ
@@ -295,10 +296,10 @@ variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) {Z V : S.Opens} (h : Z ≤ 
   {Y : Scheme.{u}} {L : Y.Modules} [DCAG.Ample.IsInvertibleModule Y L] {d : ℕ}
   (ψ : VeroneseSections (A.grading Z) d L)
 
-/-- Let `Z ⊆ V` be affine opens of `S` and `𝒜` a quasi-coherent graded algebra on `S`.  The morphism
-`Y ⟶ Proj 𝒜(Z)` attached to `ψ` by [Stacks, Tag 01N8], followed by the morphism
-`Proj 𝒜(Z) ⟶ Proj 𝒜(V)` of [Stacks, Tag 01NO], is the morphism `Y ⟶ Proj 𝒜(V)` attached to `ψ`
-composed with `𝒜(V) → 𝒜(Z)`. -/
+/-- Let `Z ⊆ V` be affine opens of `S` and `𝒜` a quasi-coherent graded algebra on `S`. The morphism
+`Y ⟶ Proj 𝒜(Z)` that `ψ` defines, followed by the open immersion
+`projInclusionMap : Proj 𝒜(Z) ⟶ Proj 𝒜(V)`, is the morphism `Y ⟶ Proj 𝒜(V)` that the composite of
+`𝒜(V) → 𝒜(Z)` with `ψ` defines. -/
 theorem toProj_classifyingHom_comp_projInclusionMap (hd : 0 < d)
     (hgen : ⨆ f : A.grading V d,
       nonvanishingOpen Y L (psiSection (A.grading V) (comapVeronese (A.res h) ψ) f) = ⊤) :

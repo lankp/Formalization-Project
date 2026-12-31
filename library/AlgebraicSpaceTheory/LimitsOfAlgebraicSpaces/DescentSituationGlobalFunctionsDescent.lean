@@ -17,10 +17,10 @@ public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLifting
 /-!
 # Descending a morphism into a base change along a presentation of the global functions
 
-Let `X₀` be a stage in the situation of [Stacks Project, Tag 084R], `A` its ring of global functions
-and `C` a finitely presented `A`-algebra. This file constructs from an étale affine chart of `X₀`
-and its morphism over the limit to `X₀ ×_{Spec A} Spec C` the data that descend the morphism to a
-stage.
+Let `X₀` be a stage of a directed inverse system of quasi-compact and quasi-separated algebraic
+spaces with affine transition morphisms, `A` its ring of global functions and `C` a finitely
+presented `A`-algebra. This file constructs from an étale affine chart of `X₀` and its morphism over
+the limit to `X₀ ×_{Spec A} Spec C` the data that descend the morphism to a stage.
 
 ## Main results
 
@@ -30,10 +30,9 @@ stage.
   an algebraic space along the spectrum of a ring map of finite type is an algebraic space.
 * `AlgebraicGeometry.Space.isFinitePresentation_etaleChart`: an étale chart of a quasi-separated
   algebraic space with quasi-compact quasi-separated total scheme is of finite presentation. Étale
-  morphisms of schemes are locally of finite presentation, so the chart condition is [Stacks
-  Project, Tag 03XP] read on the atlas; quasi-compactness is [Stacks Project, Tag 073B], part (1),
-  and quasi-separatedness is [Stacks Project, Tag 073B], part (2), a quasi-separated scheme being a
-  quasi-separated algebraic space by [Stacks Project, Tag 03JX].
+  morphisms of schemes are locally of finite presentation, and a morphism from a quasi-compact and
+  quasi-separated space to a quasi-separated one is quasi-compact and quasi-separated
+  ([Stacks Project, Tag 073B]).
 
 ## References
 

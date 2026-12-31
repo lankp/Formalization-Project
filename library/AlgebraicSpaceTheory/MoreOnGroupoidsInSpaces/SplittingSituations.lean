@@ -15,16 +15,11 @@ public import SchemeTheory.GroupoidSchemes.Stabilizer.Basic
 public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Defs
 
 /-!
-# Standing hypotheses for the étale localization of a groupoid scheme
+# The quasi-splitting situation of a groupoid scheme
 
-Étale localization of a groupoid scheme at a point of its object scheme proceeds under one
-of three standing sets of hypotheses.  In all three the source and target of the groupoid
-are separated and locally of finite type; they differ in what is required of the
-stabilizer of the chosen point and of the source map along it.  The *quasi-splitting*
-hypotheses ask only that the source be quasi-finite at the identity arrow of the point; the
-*strong splitting* hypotheses ask that the set of arrows from the point to itself be finite
-and that the source be quasi-finite at each of them; the *splitting* hypotheses ask the
-same of the scheme-theoretic stabilizer.
+A *quasi-splitting situation* is a groupoid scheme `(U, R, s, t, c)` with a point `u` of `U` such
+that `s` and `t` are separated and locally of finite type and `s` is quasi-finite at the identity
+arrow of `u`. Under these hypotheses the groupoid is quasi-split on an étale neighbourhood of `u`.
 
 ## Main definitions
 
@@ -32,25 +27,12 @@ same of the scheme-theoretic stabilizer.
 
 ## Implementation notes
 
-The structural maps of a `DCAG.Groupoids.GroupoidScheme` are morphisms in a category of
-schemes over the base, so the geometric hypotheses are imposed on their underlying scheme
-morphisms.  Quasi-finiteness at a point is `AlgebraicGeometry.quasiFiniteAt`, which already
-includes the local finite-type condition at that point.  The separatedness and local
-finite-type hypotheses are instance-implicit fields and are registered as instances, so
-they are found by typeclass synthesis once such a situation is destructured.
-
-The three situations record the stabilizer in the two inequivalent ways the source uses.
-`AlgebraicGeometry.Space.StrongSplittingSituation` uses the set of points of the arrow
-scheme whose source and target are both the chosen point, while
-`AlgebraicGeometry.Space.SplittingSituation` uses the fibre over the chosen point of the
-stabilizer group scheme `AlgebraicGeometry.stabilizer`, whose points are recorded through
-its structure map and transported to arrows by `AlgebraicGeometry.stabilizerArrow`.
-
-## References
-
-* [Stacks Project, Tag 04RL](https://stacks.math.columbia.edu/tag/04RL)
-* [Stacks Project, Tag 04RV](https://stacks.math.columbia.edu/tag/04RV)
-* [Stacks Project, Tag 0DTB](https://stacks.math.columbia.edu/tag/0DTB)
+The structural maps of a `DCAG.Groupoids.GroupoidScheme` are morphisms in a category of schemes over
+the base, so the geometric hypotheses are imposed on their underlying scheme morphisms.
+Quasi-finiteness at a point is `AlgebraicGeometry.quasiFiniteAt`, which already includes the local
+finite-type condition at that point. The separatedness and local finite-type hypotheses are
+instance-implicit fields and are registered as instances, so they are found by typeclass synthesis
+once such a situation is destructured.
 -/
 
 @[expose] public section

@@ -323,7 +323,7 @@ theorem relativeDifferentialsMap_mono_of_formallySmooth (f : X ⟶ Y) (g : Y ⟶
 
 /-- For morphisms of schemes `f : X ⟶ Y` and `g : Y ⟶ S` with `f` formally smooth, the canonical
 sequence `0 ⟶ f^* Ω_{Y/S} ⟶ Ω_{X/S} ⟶ Ω_{X/Y} ⟶ 0` of `𝒪_X`-modules is short exact. A smooth
-morphism is formally smooth [Stacks, Tag 02H6]. -/
+morphism is formally smooth ([Stacks, Tag 02H6]). -/
 @[stacks 06B6, stacks 02K4, ega "IV 17.2.3"]
 theorem toRelativeDifferentials_shortExact (f : X ⟶ Y) (g : Y ⟶ S) (hf : FormallySmooth f) :
     ∃ h : relativeDifferentialsMap f g (f ≫ g) (𝟙 S) (Category.comp_id (f ≫ g)).symm ≫

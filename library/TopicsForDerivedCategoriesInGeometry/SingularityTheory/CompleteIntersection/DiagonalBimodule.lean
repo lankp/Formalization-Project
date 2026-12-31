@@ -35,14 +35,13 @@ first properties and the functoriality of the diagonal bimodule in `R`; the func
 
 ## Implementation notes
 
-With `ι₁, ι₂ : R → R ⊗[k] R` the two inclusions, `P ⊗ᴸ_R M` is defined as the restriction along
-`ι₁` of `P ⊗ᴸ_{R ⊗[k] R} Lι₂^* M`.  On `Spec R` this is the integral transform
-$\mathbf R(\pi_1)_*(P \otimes^{\mathbf L} \mathbf L(\pi_2)^* M)$ of [Lan26l, Notation 4.1].  It
-is the derived functor of the tensor product `P ⊗_R M` over the right action of `R` on `P`, computed
-by K-flat complexes `M`: `isIso_bimoduleTensorToRightTensor_app_app`.  The derived tensor product
-and the derived extension of scalars are AxiomMath's
-(`CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor`, Stacks 0BYI, and
-`CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars`, Stacks 06Y5).
+With `ι₁, ι₂ : R → R ⊗[k] R` the two inclusions, `P ⊗ᴸ_R M` is defined as the restriction along `ι₁`
+of `P ⊗ᴸ_{R ⊗[k] R} Lι₂^* M`.  On `Spec R` this is the integral transform $\mathbf R(\pi_1)_*(P
+\otimes^{\mathbf L} \mathbf L(\pi_2)^* M)$ of [Lan26l, Notation 4.1].  It is the derived functor of
+the tensor product `P ⊗_R M` over the right action of `R` on `P`, computed by K-flat complexes `M`:
+`isIso_bimoduleTensorToRightTensor_app_app`.  The derived tensor product is
+`CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor`, and the derived extension of
+scalars `CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars`.
 
 ## References
 

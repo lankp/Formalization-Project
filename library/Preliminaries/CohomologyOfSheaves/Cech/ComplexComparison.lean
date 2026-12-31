@@ -22,8 +22,8 @@ sum of restrictions, and Mathlib's `CategoryTheory.cechComplexFunctor`, whose de
 is a categorical product and whose differential comes from the alternating coface map complex
 of a cosimplicial object.
 
-Tag 01FH identifies the two degreewise, by `DCAG.Cech.cechComplexObjIso`. This file upgrades
-that identification to an isomorphism of complexes.
+The two agree in each degree by `DCAG.Cech.cechComplexObjIso`. This file shows that these
+identifications form an isomorphism of complexes.
 
 ## Main definitions
 
@@ -36,7 +36,7 @@ that identification to an isomorphism of complexes.
 * `DCAG.Cech.cechComplexIso`: the identification of the explicit Čech complex with Mathlib's
   Čech complex, as an isomorphism of cochain complexes.
 * `DCAG.Cech.alternatingCechInclusionToCechComplexFunctor`: the canonical inclusion of the
-  alternating Čech complex of Tag 01FH into Mathlib's Čech complex.
+  alternating Čech complex into Mathlib's Čech complex.
 * `DCAG.Cech.alternatingCechHomotopyEquiv`: the homotopy equivalence between the alternating
   Čech complex and Mathlib's Čech complex, as a chosen equivalence.
 
@@ -47,13 +47,9 @@ that identification to an isomorphism of complexes.
 * `DCAG.Cech.cechComplexObjIso_hom_comp_cechπ_eval`: the degreewise identification sends a
   cochain to the family of its values.
 * `DCAG.Cech.cechComplexIso_hom_f`: in every degree the isomorphism of complexes is the
-  degreewise identification of Tag 01FH.
-* `DCAG.Cech.alternatingCechInclusionToCechComplexFunctor_homotopyEquivalence` and
-  `DCAG.Cech.alternatingCechInclusion_comp_homotopyEquivalence`: the inclusion of the
-  alternating Čech complex into Mathlib's Čech complex is a homotopy equivalence, which is
-  Tag 01FM for that complex. The two differ only in whether the inclusion is written as the
-  abbreviation `DCAG.Cech.alternatingCechInclusionToCechComplexFunctor` or as the composite
-  it abbreviates.
+  degreewise identification `DCAG.Cech.cechComplexObjIso`.
+* `DCAG.Cech.alternatingCechInclusion_comp_homotopyEquivalence`: the inclusion of the
+  alternating Čech complex into Mathlib's Čech complex is a homotopy equivalence.
 * `DCAG.Cech.quasiIso_alternatingCechInclusion_comp`: that inclusion is in particular a
   quasi-isomorphism.
 
@@ -122,8 +118,8 @@ noncomputable def cochainEval (p : ℕ) (x : Fin (p + 1) → I) :
     AddCommGrpCat.of (Cochain U ℱ p) ⟶ ℱ.obj (op (inter U x)) :=
   AddCommGrpCat.ofHom (cochainEvalAddHom U ℱ p x)
 
-/-- The degreewise identification of Tag 01FH sends a Čech cochain to the family of its
-values. -/
+/-- The isomorphism `cechComplexObjIso` of the explicit Čech cochains with those of Mathlib sends a
+cochain to the family of its values. -/
 theorem cechComplexObjIso_hom_comp_cechπ_eval (p : ℕ) (x : Fin (p + 1) → I) :
     (cechComplexObjIso U ℱ p).hom ≫ cechπ U ℱ p x = cochainEval U ℱ p x :=
   cechComplexObjIso_hom_comp_cechπ U ℱ p x
@@ -157,7 +153,7 @@ theorem ofHom_cechD_eq_sum (p : ℕ) :
   exact (map_sum (AddCommGrpCat.homAddEquiv (M := AddCommGrpCat.of (Cochain U ℱ p))
     (N := AddCommGrpCat.of (Cochain U ℱ (p + 1)))) _ _).symm
 
-/-- The degreewise identification of Tag 01FH is compatible with the face maps. -/
+/-- The isomorphisms `cechComplexObjIso` are compatible with the face maps. -/
 theorem cechComplexObjIso_hom_comp_face (p : ℕ) (i : Fin (p + 2)) :
     (cechComplexObjIso U ℱ p).hom ≫ _root_.DCAG.CategoryTheory.CechComplex.face U ℱ p i =
       AddCommGrpCat.ofHom (cochainFace U ℱ p i) ≫ (cechComplexObjIso U ℱ (p + 1)).hom := by
@@ -183,7 +179,7 @@ theorem cechComplexObjIso_hom_comp_face (p : ℕ) (i : Fin (p + 2)) :
         rw [Category.assoc, cechComplexObjIso_hom_comp_cechπ_eval]
         exact AddCommGrpCat.hom_ext (AddMonoidHom.ext fun _ ↦ rfl)
 
-/-- The degreewise identification of Tag 01FH is compatible with the Čech differentials. -/
+/-- The isomorphisms `cechComplexObjIso` are compatible with the Čech differentials. -/
 theorem cechComplexObjIso_hom_comm (p : ℕ) :
     (cechComplexObjIso U ℱ p).hom ≫ ((CategoryTheory.cechComplexFunctor U).obj ℱ).d p (p + 1) =
       AddCommGrpCat.ofHom (cechD U ℱ p) ≫ (cechComplexObjIso U ℱ (p + 1)).hom := by
@@ -192,8 +188,8 @@ theorem cechComplexObjIso_hom_comm (p : ℕ) :
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Preadditive.comp_zsmul, Preadditive.zsmul_comp, cechComplexObjIso_hom_comp_face]
 
-/-- **The explicit Čech complex is Mathlib's Čech complex.** The degreewise identification of
-Tag 01FH is an isomorphism of cochain complexes. -/
+/-- **The explicit Čech complex is Mathlib's Čech complex**, by the isomorphisms `cechComplexObjIso`
+in each degree. -/
 noncomputable def cechComplexIso :
     cechComplex U ℱ ≅ (CategoryTheory.cechComplexFunctor U).obj ℱ :=
   HomologicalComplex.Hom.isoOfComponents (fun p ↦ cechComplexObjIso U ℱ p)
@@ -202,21 +198,20 @@ noncomputable def cechComplexIso :
       rw [cechComplex_d]
       exact cechComplexObjIso_hom_comm U ℱ p)
 
-/-- In every degree the isomorphism of complexes is the degreewise identification of Tag
-01FH. -/
+/-- In degree `p` the isomorphism of complexes is `cechComplexObjIso`. -/
 @[simp]
 theorem cechComplexIso_hom_f (p : ℕ) :
     (cechComplexIso U ℱ).hom.f p = (cechComplexObjIso U ℱ p).hom :=
   rfl
 
-/-- In every degree the inverse of the isomorphism of complexes is the inverse of the degreewise
-identification of Tag 01FH. -/
+/-- In degree `p` the inverse of the isomorphism of complexes is the inverse of
+`cechComplexObjIso`. -/
 @[simp]
 theorem cechComplexIso_inv_f (p : ℕ) :
     (cechComplexIso U ℱ).inv.f p = (cechComplexObjIso U ℱ p).inv :=
   rfl
 
-/-- **Stacks 01FH.** The canonical inclusion of the alternating Čech complex into Mathlib's Čech
+/-- The canonical inclusion of the alternating Čech complex into Mathlib's Čech
 complex: the inclusion of the alternating subcomplex, followed by the identification of the
 explicit Čech complex with Mathlib's. -/
 noncomputable def alternatingCechInclusionToCechComplexFunctor :
@@ -224,7 +219,7 @@ noncomputable def alternatingCechInclusionToCechComplexFunctor :
   alternatingCechInclusion U ℱ ≫ (cechComplexIso U ℱ).hom
 
 /-- In every degree the transported inclusion is the inclusion of the subgroup of alternating
-cochains followed by the degreewise identification of Tag 01FH. -/
+cochains followed by `cechComplexObjIso`. -/
 @[simp]
 theorem alternatingCechInclusionToCechComplexFunctor_f (p : ℕ) :
     (alternatingCechInclusionToCechComplexFunctor U ℱ).f p =
@@ -236,9 +231,9 @@ section Alternating
 
 variable [LinearOrder I]
 
-/-- **Stacks 01FM for Mathlib's Čech complex, as a chosen homotopy equivalence.** The
-alternating Čech complex is homotopy equivalent to Mathlib's Čech complex: a homotopy inverse
-of the inclusion of the alternating subcomplex, composed with `DCAG.Cech.cechComplexIso`. -/
+/-- The alternating Čech complex is homotopy equivalent to Mathlib's Čech complex: a homotopy
+equivalence given by the inclusion of the alternating subcomplex, composed with
+`DCAG.Cech.cechComplexIso` ([Stacks, Tag 01FM]). -/
 noncomputable def alternatingCechHomotopyEquiv :
     HomotopyEquiv (alternatingCechComplex U ℱ)
       ((CategoryTheory.cechComplexFunctor U).obj ℱ) :=

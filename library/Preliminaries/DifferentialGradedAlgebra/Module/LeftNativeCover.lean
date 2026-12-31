@@ -17,8 +17,9 @@ public import Preliminaries.Tags.StacksAttribute
 
 Let `(A, d)` be a differential graded algebra. Every left differential graded `A`-module `N` is a
 quotient of a module `P` such that `Ker(d_P) → Ker(d_N)` is surjective and `P` is an admissible
-extension of a direct sum of shifts of `A` by a direct sum of shifts of `A`. For right modules this
-is Tag 09KN; the proof of Tag 09KT applies it to the dual of a right module.
+extension of a direct sum of shifts of `A` by a direct sum of shifts of `A` ([Stacks, Tag 09KN]).
+Applied to the dual of a right module it gives an injection of that module
+(`DifferentialGradedModule.exists_dual_injection`).
 
 For an integer `k` let `Q_k` be the free left module on `x` in degree `k` and `y` in degree `k + 1`
 with `d x = y`. An element `m ∈ N^k` is the image of `x` under a homomorphism `Q_k ⟶ N`, and a

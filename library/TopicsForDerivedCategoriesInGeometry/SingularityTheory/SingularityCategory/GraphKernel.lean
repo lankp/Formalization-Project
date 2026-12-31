@@ -264,9 +264,9 @@ theorem exists_spanTransform_properRightAdjointKernel_graphKernel_iso :
 
 /-- **Proposition 7.3** (`prop:compare_dsg_for_smooth`), the kernel of the right adjoint: it is
 relatively perfect over `W` and `Y`.  Here `f` is proper, `g` is proper and Gorenstein, and `S'` is
-Noetherian; `adjZ` is a choice of the coherator.  With `isRelPerfOver_graphKernel` this is
-Setup 4.2 for `g ≫ f` and `f`.  The source statement is quoted at
-`nonempty_transformOver_graphKernel_iso`. -/
+Noetherian; `adjZ` is a choice of the coherator.  With `isRelPerfOver_graphKernel` this gives the
+hypotheses of `nonempty_transformSg_adjunction` for `g ≫ f` and `f`.  The source statement is quoted
+at `nonempty_transformOver_graphKernel_iso`. -/
 @[paper Lan26g "prop:compare_dsg_for_smooth" "(setup, the right adjoint)"]
 theorem isRelPerfOver_properRightAdjointKernel_graphKernel :
     IsRelPerfOverFst (g ≫ f) f (properRightAdjointKernel (g ≫ f) f hS' (isProperHom_comp f g hf hg)

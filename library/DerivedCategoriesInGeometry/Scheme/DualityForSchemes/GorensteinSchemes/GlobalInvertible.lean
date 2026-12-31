@@ -79,8 +79,8 @@ namespace DCAG.Duality
 
 variable {X : Scheme.{u}} [HasDerivedCategory.{u + 1} X.Modules]
 
-/-- **The derived stalks of an invertible object of `D(𝒪_X)` are invertible**, for the monoidal
-structures of [Stacks, Tag 0FPT] on `D(𝒪_X)` and of [Stacks, Tag 0FNQ] on `D(𝒪_{X,x})`. -/
+/-- **The derived stalks of an invertible object of `D(𝒪_X)` are invertible**, for the derived
+tensor products on `D(𝒪_X)` and on `D(𝒪_{X,x})`. -/
 theorem isInvertible_derivedStalkFunctor_of_isInvertible (x : X)
     (K : DerivedCategory X.Modules)
     (hK : letI := Scheme.Modules.derivedMonoidal X

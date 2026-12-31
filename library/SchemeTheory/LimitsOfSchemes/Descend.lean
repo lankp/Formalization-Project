@@ -25,7 +25,8 @@ public import SchemeTheory.PropertiesOfSchemes.FinitePresentationColimit
 
 A module of finite presentation on the source of an affine morphism `f` of quasi-compact schemes
 with quasi-separated target is the cokernel of a morphism between pullbacks along `f` of modules of
-finite presentation. It serves for part (1) of [Stacks, Tag 01ZR].
+finite presentation. It serves for the descent of modules of finite presentation to a stage of a
+limit of schemes ([Stacks, Tag 01ZR], part (1)).
 
 ## Main results
 

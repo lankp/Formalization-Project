@@ -84,8 +84,8 @@ section Transport
 variable {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (e : X ≅ Y)
 
 /-- The derived pullbacks along the two directions of an isomorphism of ringed spaces cancel.
-`Le^* ⋙ L(e⁻¹)^* ≅ 𝟭`, by the composition coherence of [Stacks, Tag 0D5S] at the factorisation
-`e⁻¹ ≫ e = 𝟙` and the unit coherence `L(𝟙)^* ≅ 𝟭`. -/
+`Le^* ⋙ L(e⁻¹)^* ≅ 𝟭`, because derived pullback is compatible with composition ([Stacks, Tag 0D5S]),
+`e⁻¹ ≫ e = 𝟙` and `L(𝟙)^* ≅ 𝟭`. -/
 def derivedPullbackHomCompInvIso :
     derivedPullback e.hom ⋙ derivedPullback e.inv ≅
       𝟭 (DerivedCategory (OXMod.{u} Y)) :=

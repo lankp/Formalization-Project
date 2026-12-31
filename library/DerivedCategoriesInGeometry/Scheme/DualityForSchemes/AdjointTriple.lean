@@ -109,7 +109,7 @@ variable (P : ObjectProperty Scheme.{u}) [∀ X : P.FullSubcategory, CompactSpac
   [∀ X : P.FullSubcategory, QuasiSeparatedSpace X.obj]
 
 /-- **The pullback pseudofunctor on `D_qc` of schemes**: `D_qc(X)`, `Lf^*`, `Rf_*`, `Lf^* ⊣ Rf_*`,
-and AxiomMath's canonical unit and composition isomorphisms of `L(-)^*` (Stacks 0D5S), on the full
+and the canonical unit and composition isomorphisms of `L(-)^*` ([Stacks, Tag 0D5S]), on the full
 subcategory `P` of quasi-compact quasi-separated schemes.  It is `instance_reducible`, because it
 carries the category structure of `D_qc(X)`. -/
 @[instance_reducible, simps! obj pull push]
@@ -148,7 +148,8 @@ _{\ast},\, ^{\times})$. [...] Two instances where this result applies to are $D_
 for quasi-compact separated schemes [Lipman, (3.10), first paragraph] [...].
 
 The printed case is the one where `P` consists of the quasi-compact separated schemes.  The unit and
-composition isomorphisms of `L(-)^*` are AxiomMath's, of Stacks 0D5S. -/
+composition isomorphisms of `L(-)^*` are `L(𝟙)^* ≅ 𝟭` and `L(f ≫ g)^* ≅ Lg^* ⋙ Lf^*`
+([Stacks, Tag 0D5S]). -/
 @[paper GL26 "rem:abstract_nonsense_for_base_change3" "D_qc of schemes"]
 theorem existsUnique_isAdjointTriple_schemeDqc :
     ∃! d : (∀ X : P.FullSubcategory, quasiCoherentDerivedPushforward (𝟙 X : X ⟶ X).hom

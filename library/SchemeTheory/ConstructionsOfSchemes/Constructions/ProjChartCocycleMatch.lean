@@ -206,7 +206,8 @@ theorem ι_comp_toProj (g : 𝒜 d) :
 
 include hcover
 
-/-- `W g` maps into the standard open `D₊(g)`, by clause (a) of [Stacks, Tag 01N8]. -/
+/-- `W g` maps into the standard open `D₊(g)`, since the pair is compatible with `ψ`
+([Stacks, Tag 01N8], (a)). -/
 theorem le_preimage_basicOpen (g : 𝒜 d) :
     W g ≤ toProj 𝒜 φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (g : A) :=
   (hWle g).trans

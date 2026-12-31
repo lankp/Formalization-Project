@@ -33,8 +33,9 @@ S' --g---> S
 ```
 
 the underived base change map `g^* f_* ⟶ f'_* g'^*` on homotopy categories is, on the class of a
-complex, the class of the degreewise base change morphism of modules of [Stacks, Tag 02KG].  If the
-square is cartesian and `f` is affine, it is invertible at every complex of quasi-coherent modules.
+complex, the class of the base change morphism `g^* f_* ⟶ f'_* g'^*` of modules in each degree
+([Stacks, Tag 02KG]). If the square is cartesian and `f` is affine, it is invertible at every
+complex of quasi-coherent modules.
 
 ## Main definitions
 
@@ -158,8 +159,9 @@ section Schemes
 
 variable {X X' S S' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S} {f' : X' ⟶ S'} {g' : X' ⟶ X}
 
-/-- For a commutative square of schemes `moduleBaseChange` is the base change morphism of
-[Stacks, Tag 02KG]. -/
+/-- For a commutative square of schemes `moduleBaseChange` is the base change morphism
+`DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans` of sheaves of modules
+([Stacks, Tag 02KG]). -/
 theorem moduleBaseChange_eq (w : g' ≫ f = f' ≫ g) :
     moduleBaseChange g'.toLRSHom.toShHom f'.toLRSHom.toShHom f.toLRSHom.toShHom
         g.toLRSHom.toShHom (comp_toShHom_of_comm w) =

@@ -13,19 +13,15 @@ public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.Q
 /-!
 # Morphisms of quasi-coherent modules on a groupoid, through a named compatibility condition
 
-A morphism of quasi-coherent modules on a groupoid in algebraic spaces, Stacks 0441, is a
-morphism `h` of the underlying modules on the space of objects together with the compatibility
-`α ∘ s^*h = t^*h ∘ α'` of `AlgebraicGeometry.Space.QuasicoherentModule.Hom`.  This file names
-that compatibility, `AlgebraicGeometry.Space.QuasicoherentModule.Compatible`, and gives the
-smart constructor `AlgebraicGeometry.Space.QuasicoherentModule.homMk` building a morphism from
-`h` and a proof of it, together with the two round trips and the identity and composition
-equations for the underlying morphism.
-
-Nothing here is new mathematics: `homMk` is the structure constructor and
-`AlgebraicGeometry.Space.QuasicoherentModule.compatibleEquiv` says so.  What the naming buys is a
-*small* statement for the compatibility condition, which is what lets a functor into the
-category of quasi-coherent modules on a groupoid be assembled at all; see the implementation
-notes.
+A quasi-coherent module on a groupoid `(U, R, s, t, c)` in algebraic spaces is a quasi-coherent
+module on `U` with an isomorphism `α : t^*ℱ ⟶ s^*ℱ` that satisfies a cocycle and a unit law
+(`AlgebraicGeometry.Space.QuasicoherentModule`, [Stacks, Tag 0441]). A morphism is a morphism `h` of
+the underlying modules on the space of objects together with the compatibility
+`α ∘ s^*h = t^*h ∘ α'` of `AlgebraicGeometry.Space.QuasicoherentModule.Hom`. This file names that
+compatibility, `AlgebraicGeometry.Space.QuasicoherentModule.Compatible`, and gives the smart
+constructor `AlgebraicGeometry.Space.QuasicoherentModule.homMk` building a morphism from `h` and a
+proof of it, together with the two round trips and the identity and composition equations for the
+underlying morphism.
 
 ## Main definitions
 
@@ -37,49 +33,16 @@ notes.
 ## Main results
 
 * `AlgebraicGeometry.Space.QuasicoherentModule.homMk_hom` and
-  `AlgebraicGeometry.Space.QuasicoherentModule.homMk_hom_self` are the two round trips, and
-  `AlgebraicGeometry.Space.QuasicoherentModule.compatibleEquiv` is the resulting bijection
-  between the morphisms and the compatible morphisms of the underlying modules.
+  `AlgebraicGeometry.Space.QuasicoherentModule.homMk_hom_self` are the two round trips.
 * `AlgebraicGeometry.Space.QuasicoherentModule.id_hom` and
   `AlgebraicGeometry.Space.QuasicoherentModule.comp_hom`: the underlying morphism of an identity
   is an identity and that of a composite is the composite.
 
 ## Implementation notes
 
-The compatibility condition is an equation between morphisms of `𝒪_R`-modules, and at these
-types the *statement* of such an equation is a very large term: the `CategoryTheory.Quiver`
-instance it is stated at carries the whole tower
-`AlgebraicGeometry.Space.smallEtaleRingedSite … |>.ringSheaf` through
-`CategoryTheory.SheafOfModules`, and each of the two objects carries it again.  Written out, the
-condition runs to tens of thousands of nodes.
-
-The kernel's deterministic budget is per declaration, and checking such a statement *once*
-already costs a large part of it.  A declaration that both carries the condition written out in
-its type and does any further work with it — the compatibility field of a morphism built at a
-concrete pair of quasi-coherent modules, say — exceeds the budget, and that is the obstruction
-that kept the inverse image of Stacks 0442 and the functor of Stacks 03M3 from being assembled.
-Measurably: with the condition written out, a declaration whose body is only
-`⟨h, hc⟩` for hypotheses `h` and `hc` is a kernel timeout, while the same body with `hc` taken
-from an existing morphism is fine.
-
-Naming the condition removes the written-out form from every statement downstream: `homMk` pays
-for it once, with the two modules and the morphism still variables — which is the cheap case,
-since the projections are then irreducible — and every later declaration mentions only
-`Compatible h`.  This is why the two functors can be assembled through `homMk` and not through
-the structure constructor.
-
-The same accounting applies to anything else large that a `CategoryTheory.Functor` bundle would
-repeat in the type of each of its four fields — in particular to the object map, when the source
-category is not itself a category of quasi-coherent modules on a groupoid.  The two users of
-this file are
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/GroupoidQuasicoherentPullbackFunctor.lean`,
-Stacks 0442, and
-`PropertiesOfAlgebraicSpaces/Spaces/Groupoids/QuasicoherentFromSpaceBaseFunctor.lean`,
-Stacks 03M3;  the second has to name its object map as well, and says so.
-
-## References
-
-* [Stacks Project, Tag 0441](https://stacks.math.columbia.edu/tag/0441)
+Written out, the compatibility condition is a very large term, and a declaration that has it in its
+type and does further work with it exceeds the kernel's budget.  With `Compatible h` in its place,
+functors into the category of quasi-coherent modules on a groupoid can be assembled through `homMk`.
 -/
 
 @[expose] public noncomputable section

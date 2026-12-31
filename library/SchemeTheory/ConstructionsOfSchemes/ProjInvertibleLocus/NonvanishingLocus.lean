@@ -59,9 +59,8 @@ of `f`: `X_s ∩ W_d = D₊(f) ∩ W_d` ([Stacks, Tag 01MV]).
 * `DCAG.AlgebraicGeometry.ProjInvertibleLocus.mk_mem_maximalIdeal_smul_degreeZeroModuleAt_iff`: For
   `x` in an open `D₊(pq)` with `deg p = deg q + d`, the fraction `f/1` lies in `𝔪 · M₍x₎` if and
   only if `f` lies in the homogeneous prime of `x`.
-* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.mem_nonvanishingLocus_degreeSection_iff` and
-  `DCAG.AlgebraicGeometry.ProjInvertibleLocus.nonvanishingLocus_degreeSection_inter`: `X_s ∩ W_d =
-  D₊(f) ∩ W_d`, for points and for subsets.
+* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.mem_nonvanishingLocus_degreeSection_iff`: a point of
+  `W_d` lies in `X_s` if and only if it lies in `D₊(f)`.
 
 ## References
 

@@ -14,15 +14,15 @@ public import TriangulatedCategories.Mates.BaseChange
 /-!
 # The unit of a localization splits when a complementary localization exists
 
-Categorical lemmas for [Lan26c, Proposition 1.4], as used in GL26 Lemma 7.20
-(`lem:characterize_tor-independence`), (1) ⟹ (3)
-(`AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/ClopenSplit.lean`,
-`AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/EssentiallyDense.lean`).  Mathlib and
-`library/TriangulatedCategories/Mates/BaseChange.lean` only.
+Categorical lemmas for the proof that `Ls^*` is essentially dense for a separated étale morphism `s`
+([Lan26c, Proposition 1.4]).  They are applied in
+`AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/ClopenSplit.lean` and
+`AlgebraicSpace/DerivedCategoriesOfSpaces/Mates/EssentiallyDense.lean`, on the way to (1) ⟹ (3) of
+[GL26, Lemma 7.20] (`lem:characterize_tor-independence`).
 
 * `PullPushData.isIso_counit_app_of_isIso_theta_app`: for the square `𝟙 ≫ i = 𝟙 ≫ i` (the
   kernel pair of a monomorphism `i`), the base change map
-  `θ : Li^* Ri_* ⟶ R(𝟙)_* L(𝟙)^*` of GL26 Lemma-Definition 7.13 is the counit of
+  `θ : Li^* Ri_* ⟶ R(𝟙)_* L(𝟙)^*` (`PullPushData.theta`) is the counit of
   `Li^* ⊣ Ri_*` up to isomorphisms; so the counit is invertible at `E` if `θ` is.
 * `unitPair adj₁ adj₂ G : G ⟶ R₁L₁G ⊞ R₂L₂G`, the pair of units of two adjunctions;
   `isIso_map_unitPair`: `L₁` of it is invertible if the counit of `L₁ ⊣ R₁` is invertible at

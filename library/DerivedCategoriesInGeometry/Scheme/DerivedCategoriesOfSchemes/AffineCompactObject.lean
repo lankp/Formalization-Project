@@ -24,8 +24,8 @@ public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 /-!
 # The structure sheaf is a compact object of `D_QCoh(𝒪_{Spec R})`
 
-For a commutative ring `R`, the object `𝒪_{Spec R}[0]` of `D_QCoh(𝒪_{Spec R})` is compact in the
-sense of [Stacks, Tag 07LS].
+For a commutative ring `R`, the object `𝒪_{Spec R}[0]` of `D_QCoh(𝒪_{Spec R})` is compact: morphisms
+out of it commute with direct sums ([Stacks, Tag 07LS]).
 
 ## Main results
 

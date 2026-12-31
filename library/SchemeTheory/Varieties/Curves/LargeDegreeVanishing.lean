@@ -72,9 +72,7 @@ open DCAG.SheafOfModules.Invertible (tensorPowerModule mulNegOneIso)
 open DCAG.AlgebraicGeometry.ComponentDegrees
   (discreteTopology_of_isProper_of_topologicalKrullDim_le_zero)
 
--- The tensor product sheaf of [Stacks, Tag 01CA] as a monoidal structure on the `𝒪_X`-modules
--- of a scheme, with the symmetry of [Stacks, Tag 01CU]; both are re-activated from
--- `library/SchemeTheory/Divisors/ZeroSchemeExactSequenceTwist.lean`.
+-- The tensor product of `𝒪_X`-modules on a scheme and its symmetry.
 attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))

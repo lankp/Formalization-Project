@@ -19,8 +19,8 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 # Quasi-coherence of a module and of its restrictions to étale charts
 
 An `𝒪_X`-module on an algebraic space `X` is quasi-coherent if and only if its restriction to every
-étale chart of `X` is. By the description of modules through their restrictions to charts (Stacks
-03LY), this gives the description of quasi-coherent modules in Stacks 03LZ.
+étale chart of `X` is. A module is the same as a compatible family of modules on the charts, so a
+quasi-coherent module is a compatible family of quasi-coherent ones ([Stacks, Tag 03LZ]).
 
 ## Main results
 

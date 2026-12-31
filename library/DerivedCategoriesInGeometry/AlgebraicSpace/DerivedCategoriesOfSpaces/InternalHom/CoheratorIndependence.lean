@@ -21,11 +21,11 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.CompactGeneration
 
 /-!
-# The internal Hom of `D_qc(X)` represents the tensor product: GL26, Lemma 2.11
+# The internal Hom of `D_qc(X)` represents the tensor product
 
 Let `X` be an algebraic space whose inclusion `i : D_qc(X) ⟶ D(X)` has a right adjoint `Q`, as for
-`X` quasi-compact and quasi-separated (Stacks 0CR4).  This file states Lemma 2.11
-(`lem:internal_hom`) of [GL26] for every such `Q`.
+`X` quasi-compact and quasi-separated ([Stacks, Tag 0CR4]).  Then every right adjoint of `- ⊗^L E`
+on `D_qc(X)` is `Q ∘ R𝓗om(i E, i -)` ([GL26, Lemma 2.11]).  This file states it for every such `Q`.
 
 ## Main definitions
 
@@ -54,12 +54,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {B S hS}
 
-/-! ### The internal Hom of `D_qc(X)` and Lemma 2.11 -/
+/-! ### The internal Hom of `D_qc(X)` -/
 
 /-- **Lemma 2.11** (`lem:internal_hom`), main claim, as stated: for an algebraic space `X` such that
 `i : D_qc(X) ⟶ D(X)` has a right adjoint `Q` (`adj : i ⊣ Q`) and `E ∈ D_qc(X)`, every right adjoint
 `R` of `- ⊗^L E` on `D_qc(X)` (GL26's `𝐑𝓗om(E, -)`) satisfies `R ≅ Q(R𝓗om(i E, i -))`
-(`AlgebraicSpace.tensorQcRightAdjointIsoQcHom`, by Stacks 08F5).
+(`AlgebraicSpace.tensorQcRightAdjointIsoQcHom`).  The tensor product with `E` preserves `D_qc(X)`
+([Stacks, Tag 08F5]).
 
 Source statement: Let $X$ be an algebraic space such that $i\colon D_{\operatorname{qc}}(X) \to
 D(X)$ admits a right adjoint $Q\colon D(X) \to D_{\operatorname{qc}}(X)$ (e.g.\ $X$ quasi-compact
@@ -77,7 +78,7 @@ def qcHomIso {X : AlgebraicSpaces B S hS} {Q : D B S hS X ⥤ (Dqc X).FullSubcat
 
 /-- **Lemma 2.11** (`lem:internal_hom`), "in particular", as stated: in the situation of `qcHomIso`,
 if `R𝓗om(i E, i L)` has quasi-coherent cohomology, then `i 𝐑𝓗om(E, L) ≅ R𝓗om(i E, i L)`
-(`AlgebraicSpace.tensorQcRightAdjointObjIsoSheafHomObjOfDqc`, by Stacks 08F5).
+(`AlgebraicSpace.tensorQcRightAdjointObjIsoSheafHomObjOfDqc`).
 
 Source statement: Let $X$ be an algebraic space such that $i\colon D_{\operatorname{qc}}(X) \to
 D(X)$ admits a right adjoint $Q\colon D(X) \to D_{\operatorname{qc}}(X)$ (e.g.\ $X$ quasi-compact
@@ -97,7 +98,8 @@ def qcHomIsoSheafHomObj {X : AlgebraicSpaces B S hS}
 
 /-- **Lemma 2.11** (`lem:internal_hom`), last sentence, as stated: in the situation of `qcHomIso`,
 for `E` pseudo-coherent and `L ∈ D^+_qc(X)`, `i 𝐑𝓗om(E, L) ≅ R𝓗om(i E, i L)`
-(`AlgebraicSpace.tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent`, by Stacks 08F5 and 0A8A).
+(`AlgebraicSpace.tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent`): in this case `R𝓗om(i E,
+i L)` has quasi-coherent cohomology ([Stacks, Tag 0A8A]).
 
 Source statement: Let $X$ be an algebraic space such that $i\colon D_{\operatorname{qc}}(X) \to
 D(X)$ admits a right adjoint $Q\colon D(X) \to D_{\operatorname{qc}}(X)$ (e.g.\ $X$ quasi-compact

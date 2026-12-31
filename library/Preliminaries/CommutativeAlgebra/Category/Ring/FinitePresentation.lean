@@ -152,8 +152,8 @@ private def isColimitUnderCoconeOfCompatible
 end DirectedSystem
 
 /-- If `σ : A → T` is a map of `R`-algebras admitting an `R`-algebra retraction `π : T → A`, and `T`
-is of finite presentation over `R`, then so is `A`. This is Algebra, Lemma 00F4 (4) followed by
-(2). -/
+is of finite presentation over `R`, then so is `A`: the kernel of `π` is finitely generated, since
+`A` is of finite type over `R`. -/
 theorem finitePresentation_of_retract {R A T : Type*} [CommRing R] [CommRing A]
     [CommRing T] [Algebra R A] [Algebra R T] [Algebra.FinitePresentation R T]
     (σ : A →ₐ[R] T) (π : T →ₐ[R] A) (h : ∀ a, π (σ a) = a) :

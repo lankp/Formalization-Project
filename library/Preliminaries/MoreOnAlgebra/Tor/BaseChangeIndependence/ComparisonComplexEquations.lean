@@ -13,7 +13,8 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsComp
 /-!
 # The underived base-change comparison on cochain complexes
 
-The underived base-change comparison of Stacks 065Z, carried along
+For a commutative square of rings `R → A → A'`, `R → R' → A'` and an `A`-module `M`, the base-change
+comparison `R' ⊗_R M ⟶ A' ⊗_A M` ([Stacks, Tag 065Z]), carried along
 `CategoryTheory.NatTrans.mapHomologicalComplex` to cochain complexes, is the composite of a unit,
 the canonical merge of the two extensions of scalars and a counit of cochain complexes.
 
@@ -54,13 +55,14 @@ private theorem extendScalars_mapHC_eqToHom_f {R A' : Type u} [CommRing R] [Comm
         (ModuleCat.extendScalars.{u, u, u} χ).obj (D.X n)) hφ) := by
   subst hφ; rfl
 
-/-- The underived comparison of Stacks 065Z, carried along
+/-- The underived comparison `R' ⊗_R M ⟶ A' ⊗_A M`, the first component of
+`RingTheory.TorIndependence.derivedBaseChangeComparison`, carried along
 `CategoryTheory.NatTrans.mapHomologicalComplex` to cochain complexes, is the unit of the adjunction
 induced on cochain complexes by extension–restriction along `R' → A'`, then restriction of scalars
 along `R' → A'` of the degreewise merge of the two extensions of scalars (the composition
-isomorphism of `ModuleCat.extendScalarsComp` for `g` and `i` read backwards, the transport along
-the square and the composition isomorphism for `f` and `h`), followed by degreewise extension of
-scalars along `A → A'` of the degreewise counit for `R → A`. -/
+isomorphism of `ModuleCat.extendScalarsComp` for `g` and `i` read backwards, the transport along the
+square and the composition isomorphism for `f` and `h`), followed by degreewise extension of scalars
+along `A → A'` of the degreewise counit for `R → A`. -/
 theorem derivedBaseChangeComparison_fst_mapHomologicalComplex_app
     {R A R' A' : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing A']
     [HasDerivedCategory (ModuleCat.{u} R)] [HasDerivedCategory (ModuleCat.{u} A)]

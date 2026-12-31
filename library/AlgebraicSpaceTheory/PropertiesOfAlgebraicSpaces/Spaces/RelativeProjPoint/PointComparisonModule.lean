@@ -19,8 +19,8 @@ spaces it induces, `f` a point of an algebraic space `X` with values in `T` and 
 
 ## Main results
 
-* `AlgebraicGeometry.Space.modulePullbackCompIso_eq_leftAdjointUniq`: the comparison of Stacks 03LU
-  is the uniqueness of left adjoints for the étale module adjunctions.
+* `AlgebraicGeometry.Space.modulePullbackCompIso_eq_leftAdjointUniq`: the comparison
+  `(φ ≫ f)^* ≅ φ^* ∘ f^*` is the uniqueness of left adjoints for the étale module adjunctions.
 * `AlgebraicGeometry.Space.gradedPullRestrictionApp_comp_rfl_eq`: the restriction map of the inverse
   images of `𝒜` is, in each degree, the unit of `φ^* ⊣ φ_*` followed by the direct image of this
   comparison.
@@ -75,8 +75,8 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {P P' X : AlgebraicSpaces B S hS}
 
-/-- The isomorphism `(φ ≫ f)^* ≅ φ^* ∘ f^*` of Stacks 03LU is the comparison of two left adjoints of
-the direct image, for the étale module adjunctions. -/
+/-- The isomorphism `(φ ≫ f)^* ≅ φ^* ∘ f^*` is the comparison of two left adjoints of the direct
+image, for the étale module adjunctions. -/
 theorem modulePullbackCompIso_eq_leftAdjointUniq_etale (φ : P' ⟶ P) (f : P ⟶ X) :
     modulePullbackCompIso B S hS φ f =
       Adjunction.leftAdjointUniq (((etaleModuleAdjunction f).comp
@@ -89,9 +89,9 @@ theorem modulePullbackCompIso_eq_leftAdjointUniq_etale (φ : P' ⟶ P) (f : P �
     modulePushforwardCompIso_eq_compIsoCongr]
   exact Adjunction.leftAdjointUniq_comp_ofNatIsoRight_compIsoCongr _ _ _ _ _ _ _
 
-/-- **The composition comparison of Stacks 03LU is the comparison of left adjoints for the etale
-module adjunctions**, the two right adjoints being compared by the comparison of direct images of
-the ringed topoi. -/
+/-- **The comparison `(φ ≫ f)^* ≅ φ^* ∘ f^*` is the comparison of left adjoints for the étale module
+adjunctions**, the two right adjoints being compared by the comparison of direct images of the
+ringed topoi. -/
 theorem modulePullbackCompIso_eq_leftAdjointUniq (φ : P' ⟶ P) (f : P ⟶ X) :
     modulePullbackCompIso B S hS φ f =
       Adjunction.leftAdjointUniq
@@ -181,8 +181,8 @@ theorem gradedPullRestrictionApp_comp_rfl_eq_leftAdjointUniq (φ : P' ⟶ P) (f 
     (unit_comp_map_gradedPullRestrictionApp φ f A n)
 
 /-- **The restriction map of pulled-back graded algebras is, in each degree, the transpose of the
-composition comparison of Stacks 03LU**: the degree-`n` component of `f^*𝒜 ⟶ φ_*((f ∘ φ)^*𝒜)` is the
-unit of `φ^* ⊣ φ_*` followed by `φ_*` of `φ^*f^*𝒜_n ≅ (f ∘ φ)^*𝒜_n`. -/
+comparison `φ^*f^* ≅ (f ∘ φ)^*`**: the degree-`n` component of `f^*𝒜 ⟶ φ_*((f ∘ φ)^*𝒜)` is the unit
+of `φ^* ⊣ φ_*` followed by `φ_*` of `φ^*f^*𝒜_n ≅ (f ∘ φ)^*𝒜_n`. -/
 theorem gradedPullRestrictionApp_comp_rfl_eq (φ : P' ⟶ P) (f : P ⟶ X)
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X)) (n : ℤ) :
     gradedPullRestrictionApp φ f (φ ≫ f) rfl A n =

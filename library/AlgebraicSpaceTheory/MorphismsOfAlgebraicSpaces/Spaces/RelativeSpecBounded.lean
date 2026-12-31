@@ -17,8 +17,8 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RelativeSp
 # The relative spectrum of a bounded quasi-coherent algebra
 
 Let `X` be an algebraic space over a scheme `S` and `𝒜` a quasi-coherent sheaf of commutative
-`𝒪_X`-algebras.  The relative spectrum `\underline{Spec}_X(𝒜) ⟶ X` of Stacks 081W is the algebraic
-space `Y` affine over `X` with `Y_* 𝒪_Y ≅ 𝒜`.  This file constructs it in the big fppf site of `X`
+`𝒪_X`-algebras. The relative spectrum `π : \underline{Spec}_X(𝒜) ⟶ X` is the algebraic space affine
+over `X` with `π_* 𝒪 ≅ 𝒜` ([Stacks, Tag 081W]). This file constructs it in the big fppf site of `X`
 when `𝒜` has fewer than `B.cutoff` sections over every étale chart
 (`AlgebraicGeometry.Space.AlgebraSheaf.SectionsBelowCutoff`).
 

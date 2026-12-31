@@ -25,9 +25,10 @@ public import Preliminaries.Injectives.KInjective.Enlargement
 
 The derived category of an abelian category `C` depends on the choice of a localization. Let `C` be
 a Grothendieck abelian category that is locally small in the universe `w`. Its standard derived
-category has morphisms in `max u v`, and that of Stacks 079Q has morphisms in `w`. The second arises
-from the first by shrinking the sets of morphisms. So the two are equivalent by a functor that is
-the identity on objects, and the functor induced by an exact functor has the same values on both.
+category has morphisms in `max u v`, and `DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian`
+gives one with morphisms in `w` ([Stacks, Tag 079Q]). The second arises from the first by shrinking
+the sets of morphisms. So the two are equivalent by a functor that is the identity on objects, and
+the functor induced by an exact functor has the same values on both.
 
 ## Main definitions
 

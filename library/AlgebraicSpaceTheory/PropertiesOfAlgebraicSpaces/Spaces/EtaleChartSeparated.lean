@@ -38,10 +38,10 @@ open DCAG.SeparationLocal
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /- The big fppf category over `S` has binary products: a binary product in a slice is a fibre
-product over the base, and the big fppf category has fibre products by Stacks 021U.
-`CategoryTheory.Over.ConstructProducts.over_binaryProduct_of_pullback` is deliberately a
-theorem and not an instance in Mathlib, so it is registered as a local instance here, where it
-is needed to form the absolute diagonal of a presheaf on the site. -/
+product over the base, and the big fppf category has fibre products.
+`CategoryTheory.Over.ConstructProducts.over_binaryProduct_of_pullback` is a theorem and not an
+instance in Mathlib, so it is registered as a local instance here, where it is needed to form the
+absolute diagonal of a presheaf on the site. -/
 attribute [local instance] Over.ConstructProducts.over_binaryProduct_of_pullback
 
 /-- A separated scheme over `S` is separated over `S` as an algebraic space. -/

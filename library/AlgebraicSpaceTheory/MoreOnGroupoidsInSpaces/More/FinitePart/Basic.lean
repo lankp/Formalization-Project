@@ -33,8 +33,8 @@ The ambient fibre product is the presheaf pullback, which is an algebraic space 
 `AlgebraicGeometry.isAlgebraicSpace_pullback`; the open subspace is recorded as a
 `CategoryTheory.Subfunctor` of it satisfying `AlgebraicGeometry.Space.IsOpenSubspace`, and its
 projection to `T` is the composite of its inclusion with the first projection of the pullback.
-Finiteness is `AlgebraicGeometry.Space.IsFinite`, the finite-morphism property of algebraic
-spaces of Stacks 03ZP.
+Finiteness is `AlgebraicGeometry.Space.IsFinite`, the property of a morphism of algebraic spaces to
+be finite.
 
 The condition that `Z` contain the induced section is recorded as an actual factorization of
 the section through the inclusion of `Z`, rather than as a containment of images: the

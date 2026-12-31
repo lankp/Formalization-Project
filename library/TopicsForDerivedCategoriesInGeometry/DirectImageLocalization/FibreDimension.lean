@@ -164,7 +164,7 @@ theorem isLE_push_of_fibreDimensionLE (hX : IsNoetherianSpace X) (hf : IsProperH
   obtain ⟨r, hr⟩ := exists_isLE_push f hX hf
   let T := (TStructure.t.triangleLTGE (q - r)).obj E
   have hT : T ∈ distTriang _ := TStructure.t.triangleLTGE_distinguished (q - r) E
-  -- by Lemma 2.9 (1), `Rf_*` of the lower truncation lies in degrees `≤ q - 1`
+  -- `Rf_*` raises degrees by at most `r`, so `Rf_*` of the truncation lies in degrees `≤ q - 1`
   have h₁ : ((push f).obj T.obj₁).IsLE (q - r - 1 + r) :=
     (hr T.obj₁ (BaseChange.dqc_of_dminusCoh (dminusCoh_truncLT (q - r) hE)) (q - r - 1)
       (inferInstanceAs (((TStructure.t.truncLT (q - r)).obj E).IsLE (q - r - 1)))).2

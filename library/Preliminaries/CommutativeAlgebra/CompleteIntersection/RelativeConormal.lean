@@ -56,7 +56,7 @@ open MvPolynomial TensorProduct
 
 universe u
 
-/-! ### The fibre over a field: the relations are a regular sequence (Stacks 00R9) -/
+/-! ### The fibre over a field: the relations are a regular sequence -/
 
 /-- An irreducible space is equidimensional: it has exactly one irreducible component. -/
 private lemma equidimensional_of_irreducibleSpace (X : Type*) [TopologicalSpace X]
@@ -748,12 +748,12 @@ private lemma ringKrullDim_quotient_add_eq [Finite ι] [P.IsRelativeGlobalComple
 
 end Presentation
 
-/-! ### Stacks 00SV -/
+/-! ### Flatness of the quotients by the first relations -/
 
 /-- **Stacks 00SV (2).** Let `S = R[x_1, …, x_n]/(f_1, …, f_c)`, presented by `P`, be a relative
-global complete intersection (Definition 00SP). For every prime `𝔮` of `S`, with corresponding
-prime `𝔮'` of `R[x_1, …, x_n]`, each of the rings `R[x_1, …, x_n]_{𝔮'}/(f_1, …, f_i)` is flat
-over `R`. -/
+global complete intersection: its nonempty fibres have dimension `n - c`. For every prime `𝔮` of
+`S`, with corresponding prime `𝔮'` of `R[x_1, …, x_n]`, each of the rings
+`R[x_1, …, x_n]_{𝔮'}/(f_1, …, f_i)` is flat over `R`. -/
 @[stacks 00SV "(2)"]
 theorem Algebra.Presentation.flat_localization_quotient_relation {R : Type*} [CommRing R]
     {S : Type*} [CommRing S] [Algebra R S] {ι : Type*} [Finite ι] {c : ℕ}
@@ -793,8 +793,8 @@ private theorem injective_linearCombination_relation {R : Type*} [CommRing R] {S
   rwa [map_mul, show algebraMap P.Ring S (P.σ (a i)) = a i from P.toExtension.algebraMap_σ _] at h
 
 /-- **Stacks 00SV (3).** Let `S = R[x_1, …, x_n]/(f_1, …, f_c)`, presented by `P`, be a relative
-global complete intersection (Definition 00SP). Then the conormal module `I/I²` of
-`I = (f_1, …, f_c)` is free over `S` on the classes of `f_1, …, f_c`. -/
+global complete intersection. Then the conormal module `I/I²` of `I = (f_1, …, f_c)` is free over
+`S` on the classes of `f_1, …, f_c`. -/
 @[stacks 00SV "(3)",
   stacks 0FL9 "conormal basis",
   stacks 0FKC "the conormal module (f_1, ..., f_n)/(f_1, ..., f_n)^2 is free on the classes

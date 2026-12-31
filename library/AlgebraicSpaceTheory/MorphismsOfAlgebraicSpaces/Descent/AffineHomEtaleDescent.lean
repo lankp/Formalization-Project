@@ -34,10 +34,10 @@ universe u
 namespace AlgebraicGeometry.Space
 
 /-- **Stacks 03WG.** For a morphism `f : X ⟶ Y` of algebraic spaces over `S` the following are
-equivalent: `f` is representable and affine; `f` is affine in the sense of Stacks 03WF; the base
-change of `f` to every affine object of the site that is étale over `Y` is an affine object of the
-site; the base change of `f` along some surjective étale chart of `Y` is affine; the base changes of
-`f` to the members of some Zariski covering of `Y` are affine. -/
+equivalent: `f` is representable and affine; `f` is affine (`AlgebraicGeometry.Space.IsAffineHom`);
+the base change of `f` to every affine object of the site that is étale over `Y` is an affine object
+of the site; the base change of `f` along some surjective étale chart of `Y` is affine; the base
+changes of `f` to the members of some Zariski covering of `Y` are affine. -/
 @[stacks 03WG,
   stacks 03WE "items (1) and (2): affine as a representable morphism iff every base change to"]
 theorem isAffineHom_tfae_of_isAlgebraicSpace

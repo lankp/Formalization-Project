@@ -26,7 +26,7 @@ Y' --g---> Y
 ```
 
 with `Y`, `Y'` quasi-compact and quasi-separated and `f` proper, flat and of finite presentation,
-the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)` of [Stacks, Tag 0AA6] is invertible for every
+the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)` ([Stacks, Tag 0AA6]) is invertible for every
 `K ∈ D_QCoh(𝒪_Y)` ([Stacks, Tag 0AAB]).  The base change maps are compatible with pasting of
 cartesian squares, which reduces this to affine `Y` and `Y'`.
 
@@ -37,8 +37,8 @@ cartesian squares, which reduces this to affine `Y` and `Y'`.
   of composite derived pullbacks.
 * `DCAG.Duality.isIso_rightAdjointBaseChange_app_iff_of_paste_of_torIndependent`: two out of three
   for the base change maps of two pasted squares.
-* `DCAG.Duality.isIso_twistedInverseImageBaseChangeMap_app_of_isProper_of_flat`:
-  [Stacks, Tag 0AAB].
+* `DCAG.Duality.isIso_twistedInverseImageBaseChangeMap_app_of_isProper_of_flat`: the base change map
+  is invertible.
 
 ## References
 
@@ -59,7 +59,7 @@ universe u
 
 namespace DCAG.Duality
 
-/-- **The isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of [Stacks, Tag 0D5S] is associative.** -/
+/-- **The isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` is associative** ([Stacks, Tag 0D5S]). -/
 theorem derivedPullbackCompIso_assoc_app {X Y Z W : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     (h : Z ⟶ W) (M : DerivedCategory W.Modules) :
     (derivedPullbackCompIso f g).hom.app ((derivedPullback h).obj M) ≫
@@ -197,7 +197,7 @@ variable {U' V' X' Y' X Y : Scheme.{u}} [CompactSpace U'] [QuasiSeparatedSpace U
 
 
 
-/-- **Two out of three for the base change maps of [Stacks, Tag 0AA6] of two pasted cartesian
+/-- **Two out of three for the base change maps `L(g')^* ∘ a ⟶ a' ∘ Lg^*` of two pasted cartesian
 squares**, all Tor independent.  If the base change map of the second square is invertible at
 `Lg^*K`, then the one of the outer rectangle is invertible at `K` if and only if `L(j')^*` of the
 one of the first square is. -/
@@ -265,7 +265,7 @@ theorem isIso_rightAdjointBaseChange_app_iff_of_paste_of_torIndependent {g' : X'
     (pullbackComparisonPaste_quasiCoherentDerivedPullback g' f' f g j' f'' j p q sq₁.w sq₂.w sqO.w
       hp hq) K
 
-/-- **Two out of three for the base change maps of [Stacks, Tag 0AA6] of two pasted cartesian
+/-- **Two out of three for the base change maps `L(g')^* ∘ a ⟶ a' ∘ Lg^*` of two pasted cartesian
 squares**, `f` flat.  If the base change map of the second square is invertible at `Lg^*K`, then the
 one of the outer rectangle is invertible at `K` if and only if `L(j')^*` of the one of the first
 square is. -/
@@ -382,7 +382,7 @@ private theorem isIso_rightAdjointBaseChange_app_of_flat_of_isAffine (sq : IsPul
   rwa [twistedInverseImageBaseChangeMap_eq_rightAdjointBaseChange] at h
 
 /-- For `f` proper, flat and of finite presentation and affine opens `V ⊆ Y` and `V' ⊆ g⁻¹(V)`, the
-base change map `L(g')^*a(K) ⟶ a'(Lg^*K)` of [Stacks, Tag 0AA6] is invertible on `f'⁻¹(V')`. -/
+base change map `L(g')^*a(K) ⟶ a'(Lg^*K)` ([Stacks, Tag 0AA6]) is invertible on `f'⁻¹(V')`. -/
 theorem isIso_map_rightAdjointBaseChange_app_of_isAffineOpen (sq : IsPullback g' f' f g)
     (V : Y.Opens) (hV : IsAffineOpen V) (V' : Y'.Opens) (hV' : IsAffineOpen V')
     (hVV' : V' ≤ g ⁻¹ᵁ V) (K : quasiCoherentDerivedCategory Y) :
@@ -428,9 +428,10 @@ theorem isIso_map_rightAdjointBaseChange_app_of_isAffineOpen (sq : IsPullback g'
 
 end Chart
 
-/-- **[Stacks, Tag 0AAB].**  Let `g : Y' ⟶ Y` be a morphism of quasi-compact and quasi-separated
-schemes and `f : X ⟶ Y` proper, flat and of finite presentation.  Then the base change map
-`L(g')^*a(K) ⟶ a'(Lg^*K)` of [Stacks, Tag 0AA6] is invertible for every `K ∈ D_QCoh(𝒪_Y)`. -/
+/-- **Base change of the twisted inverse image of a proper flat morphism** ([Stacks, Tag 0AAB]).
+Let `g : Y' ⟶ Y` be a morphism of quasi-compact and quasi-separated schemes and `f : X ⟶ Y` proper,
+flat and of finite presentation.  Then the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)`
+([Stacks, Tag 0AA6]) is invertible for every `K ∈ D_QCoh(𝒪_Y)`. -/
 @[stacks 0AAB]
 theorem isIso_twistedInverseImageBaseChangeMap_app_of_isProper_of_flat {X' X Y' Y : Scheme.{u}}
     [CompactSpace Y'] [QuasiSeparatedSpace Y'] [CompactSpace Y] [QuasiSeparatedSpace Y]

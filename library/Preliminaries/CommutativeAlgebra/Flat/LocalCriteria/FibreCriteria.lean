@@ -326,9 +326,10 @@ private lemma fibreQuotEquiv_mk_mk {R S : Type*} [CommRing R] [CommRing S] [Alge
     fibreQuotEquiv 𝔪 f (Ideal.Quotient.mk _ (Ideal.Quotient.mk _ x)) =
       Ideal.Quotient.mk _ (Ideal.Quotient.mk (Ideal.span {f}) x) := rfl
 
-/-- The inductive step of Stacks 00MG on the side of the fibre: a sequence in the fibre of `R → S`
-is regular modulo the image of `f` if and only if its image in the fibre of `R → S ⧸ (f)` is
-regular. This is the identification of the two fibres, `fibreQuotEquiv`, read on sequences. -/
+/-- A sequence in the fibre of `R → S` is regular modulo the image of `f` if and only if its image
+in the fibre of `R → S ⧸ (f)` is regular. This is the identification of the two fibres,
+`fibreQuotEquiv`, read on sequences. It serves the induction on the length of the sequence in
+`Module.Flat.isRegular_and_flat_quotient_ofList_take_of_isRegular_maximalIdeal`. -/
 private lemma isRegular_fibre_quotient_span_singleton_iff {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] (𝔪 : Ideal R) (f : S) (l : List S) :
     IsRegular ((S ⧸ Ideal.map (algebraMap R S) 𝔪) ⧸
@@ -341,9 +342,9 @@ private lemma isRegular_fibre_quotient_span_singleton_iff {R S : Type*} [CommRin
   rw [isRegular_ringEquiv_congr (fibreQuotEquiv 𝔪 f)]
   simp only [List.map_map, Function.comp_def, fibreQuotEquiv_mk_mk]
 
-/-- The flatness half of the inductive step of Stacks 00MG: the partial quotients of `S` along
-`f :: l` are flat over `R` if `S` is and the partial quotients of `S ⧸ (f)` along the image of `l`
-are, since `S ⧸ (f, l₁, …, l_i)` is `(S ⧸ (f)) ⧸ (l̄₁, …, l̄_i)`. -/
+/-- The partial quotients of `S` along `f :: l` are flat over `R` if `S` is and the partial
+quotients of `S ⧸ (f)` along the image of `l` are, since `S ⧸ (f, l₁, …, l_i)` is
+`(S ⧸ (f)) ⧸ (l̄₁, …, l̄_i)`. -/
 private lemma flat_quotient_ofList_take_cons {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Module.Flat R S] (f : S) (l : List S)
     (h : ∀ i, Module.Flat R ((S ⧸ Ideal.span {f}) ⧸
@@ -454,7 +455,7 @@ private theorem surjective_linearCombination_basis (b : Module.Basis ι S M) :
     Function.Surjective (Fintype.linearCombination S b) :=
   fun y ↦ ⟨b.repr y, by rw [Fintype.linearCombination_apply]; exact b.sum_repr y⟩
 
-/-- Nakayama's lemma 00DV (6) for a family: a finite family `x` generates a finite `S`-module `M` if
+/-- Nakayama's lemma for a family: a finite family `x` generates a finite `S`-module `M` if
 its reductions generate the fibre `M/IM` over `S/I`, for `I` inside the Jacobson radical of `S`. -/
 private theorem surjective_linearCombination_of_surjective_linearCombination_mkQ
     [Module.Finite S M] {I : Ideal S} (hI : I ≤ Ideal.jacobson ⊥) (x : ι → M)

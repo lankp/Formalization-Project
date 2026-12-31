@@ -22,25 +22,24 @@ import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Affi
 /-!
 # The base change map of `g^×` along a flat morphism, tested on a perfect generator
 
-GL26 `lem:neeman188` (Lemma 2.23), second part, is used in GL26 along étale presentations
-`s : U ⟶ X` from affine schemes (proofs of `lem:upper_shriek_coherent_cohomology` and of the
-relative dualizing results), which are flat and quasi-affine but neither affine nor open immersions.
-AxiomMath's reduction of Stacks 0E5I
-(`AlgebraicGeometry.Space.isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isIso`) is
-stated for `g` affine.  `isIso_upperTimesBaseChangeMap_app_of_isIso_of_reflects` is the form of this
+The base change map `L(g')^*f^× ⟶ (f')^×Lg^*` along a flat `g` (GL26 `lem:neeman188`, Lemma 2.23,
+second part) is needed for étale presentations `g` from affine schemes, which are flat and
+quasi-affine but neither affine nor open immersions.  AxiomMath's
+`AlgebraicGeometry.Space.isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isIso` tests the
+base change map on a perfect generator for `g` affine.
+`isIso_upperTimesBaseChangeMap_app_of_isIso_of_reflects` is the form of this
 reduction for `g` quasi-compact and quasi-separated, under three hypotheses on the base change `g'`:
 `g'` is quasi-compact and quasi-separated, `L(g')^*R𝓗om(M, a(K)) ⟶ R𝓗om(L(g')^*M, L(g')^*a(K))` is
-invertible, and `Rg'_*` reflects zero objects.  Compare [Nee23, Lemma 5.20 (ii)], and Lipman's
-Lemma 4.6.5.
+invertible, and `Rg'_*` reflects zero objects (compare [Nee23, Lemma 5.20 (ii)]).
 
 ## Main results
 
-* `isIso_upperTimesBaseChangeMap_app_of_isIso_of_reflects`: The base change map of Stacks 0E5D is an
-  isomorphism once it is on a perfect generator (the argument of Stacks 0E5I).
+* `isIso_upperTimesBaseChangeMap_app_of_isIso_of_reflects`: The base change map is an
+  isomorphism once it is on a perfect generator.
 * `isIso_upperTimesBaseChange_app_of_isEtale_of_isIso_trace`: along an étale quasi-affine morphism,
   the base change map is an isomorphism if the trace maps at perfect objects are.
 * `isIso_upperTimesBaseChange_app_of_isEtale`: GL26 Lemma 2.23, second part, case (2), along an
-  étale quasi-affine morphism (`lem:neeman188`; Stacks 0E5I's argument).
+  étale quasi-affine morphism: it is an isomorphism on `D^+_qc`.
 
 ## References
 
@@ -73,11 +72,11 @@ variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' :
   (hY'qc : IsQuasiCompactSpace B S hS Y'.1) (hY'qs : IsQuasiSeparatedSpace Y')
   (hTor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom)
 
-/-- **The base change map after `Rf'_*𝐑𝓗om(L(g')^*M, -)`**: the diagram of [Nee23, Lemma 5.20] and
-of Stacks 0E5I.  If the composite
+/-- **The base change map after `Rf'_*𝐑𝓗om(L(g')^*M, -)`** ([Nee23, Lemma 5.20], [Stacks, Tag
+0E5I], in the proofs), for `a = f^×` and `a' = (f')^×`.  If the composite
 `Lg^*Rf_*𝐑𝓗om(M, a(K)) ⟶ Lg^*𝐑𝓗om(Rf_*M, K) ⟶ 𝐑𝓗om(Lg^*Rf_*M, Lg^*K)`
-is an isomorphism, then so is the image of the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)` of Stacks
-0E5D under `Rf'_*𝐑𝓗om(L(g')^*M, -)`. -/
+is an isomorphism, then so is the image of the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)`
+under `Rf'_*𝐑𝓗om(L(g')^*M, -)`. -/
 theorem isIso_push_sheafHom_map_upperTimesBaseChangeMap
     (M : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
     (hM : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) M.obj)
@@ -123,8 +122,8 @@ theorem isIso_push_sheafHom_map_upperTimesBaseChangeMap
   · exact NatIso.hom_app_isIso _ _
   exact h₂
 
-/-- **The base change map of Stacks 0E5D is an isomorphism once it is on a perfect generator**
-(the argument of Stacks 0E5I; AxiomMath's
+/-- **The base change map `L(g')^*f^×K ⟶ (f')^×Lg^*K` is an isomorphism once it is on a perfect
+generator** (AxiomMath's
 `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isIso` with the affineness of `g`
 replaced by the three facts about `g'` it was used for). -/
 theorem isIso_upperTimesBaseChangeMap_app_of_isIso_of_reflects

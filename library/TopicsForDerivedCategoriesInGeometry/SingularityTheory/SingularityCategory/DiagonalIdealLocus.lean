@@ -34,7 +34,8 @@ loci `fm_sg(𝓘)` and `FM_sg(𝓘)` are the regular locus of `S'`.
 * `DCAG.SingularityCategory.nonempty_germTransformSg_idealSheaf_iso_shiftFunctor`: at an
   étale germ with regular local ring, `Φ_{𝓘_t}^sg ≅ [-1]`.
 * `DCAG.SingularityCategory.fullyFaithfulLocus_idealSheaf`,
-  `DCAG.SingularityCategory.equivalenceLocus_idealSheaf`: the loci of Proposition 7.5.
+  `DCAG.SingularityCategory.equivalenceLocus_idealSheaf`: `fm_sg(𝓘)` and `FM_sg(𝓘)` are the regular
+  locus (Proposition 7.5).
 
 ## References
 

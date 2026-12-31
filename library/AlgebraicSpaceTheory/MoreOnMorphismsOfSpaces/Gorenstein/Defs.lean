@@ -13,8 +13,9 @@ public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.Morphism
 /-!
 # Gorenstein morphisms of algebraic spaces
 
-The Gorenstein morphisms of the results of [GL26] stated in `preprints/`: AxiomMath's notion
-(Stacks 0E14), for a morphism of the category of algebraic spaces.  It holds the definition only.
+A Gorenstein morphism of algebraic spaces is `AlgebraicGeometry.Space.IsGorenstein`
+([Stacks, Tag 0E14]), here for a morphism of the category of algebraic spaces.  It occurs in the
+results of [GL26] stated in `preprints/`.
 
 ## Main definitions
 

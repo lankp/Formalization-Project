@@ -17,10 +17,11 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # The rings of sections of a graded algebra over the affine opens
 
-Let `A` be a quasi-coherent graded `𝒪_S`-algebra as in [Stacks, Tag 01NN]. Restriction between opens
-is a homomorphism of the graded rings of sections, and for `U` affine and `f ∈ 𝒪_S(U)` the graded
-ring over `D(f)` is the localization at `f` of the graded ring over `U`. This is the form of the
-algebra from which the relative `Proj` is constructed.
+Let `A = ⨁_{n ≥ 0} A_n` be a commutative graded `𝒪_S`-algebra with quasi-coherent parts `A_n`, a
+`SheafGradedAlgebra` ([Stacks, Tag 01NN]). Restriction between opens is a homomorphism of the graded
+rings of sections, and for `U` affine and `f ∈ 𝒪_S(U)` the graded ring over `D(f)` is the
+localization at `f` of the graded ring over `U`. This is the form of the algebra from which the
+relative `Proj` is constructed.
 
 ## Main definitions
 

@@ -16,9 +16,10 @@ import Preliminaries.Tags.EgaSgaAttribute
 # Compactifications for a composite of two morphisms
 
 Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of schemes separated and of finite type over a
-Noetherian scheme.  The proof of [Stacks, Tag 0ATX] chooses a compactification `i : Y ⟶ Ȳ` of `Y`
-over `Z` and a compactification `X ⟶ X̄` of `X` over `Ȳ`.  With `U = X̄ ×_Ȳ Y` this gives the
-compactifications `X ⟶ X̄ ⟶ Z` of `g ∘ f` and `X ⟶ U ⟶ Y` of `f`, and the cartesian square
+Noetherian scheme.  Choose a compactification `i : Y ⟶ Ȳ` of `Y` over `Z` and a compactification
+`X ⟶ X̄` of `X` over `Ȳ`.  With `U = X̄ ×_Ȳ Y` this gives the compactifications `X ⟶ X̄ ⟶ Z` of
+`g ∘ f` and `X ⟶ U ⟶ Y` of `f`, and the cartesian square along which the isomorphism
+`(g ∘ f)^! ≅ f^! ∘ g^!` is a base change ([Stacks, Tag 0ATX]):
 
 ```
 U ----> X̄
@@ -72,8 +73,9 @@ namespace DCAG.Duality
 
 variable {S : Scheme.{u}} [IsNoetherian S] {X Y Z : FTS S} (f : X ⟶ Y) (g : Y ⟶ Z)
 
-/-- **The choices in the proof of [Stacks, Tag 0ATX]**: a compactification `i : Y ⟶ Ȳ` of `Y` over
-`Z`, and a compactification of `X` over `Ȳ`, where `X` lies over `Ȳ` by `f` followed by `i`. -/
+/-- **A choice of compactifications for a composite** ([Stacks, Tag 0ATX], in the proof): a
+compactification `i : Y ⟶ Ȳ` of `Y` over `Z`, and a compactification of `X` over `Ȳ`, where `X` lies
+over `Ȳ` by `f` followed by `i`. -/
 structure CompositionData where
   /-- The compactification `Y ⟶ Ȳ ⟶ Z` of `g`. -/
   base : CompactificationOf (Over.mk g.left)

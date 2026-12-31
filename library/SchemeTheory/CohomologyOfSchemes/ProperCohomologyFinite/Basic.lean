@@ -63,12 +63,13 @@ theorem moduleFinite_compHom_of_surjective {R A : Type u} [CommRing R] [CommRing
     exact mul_smul (ψ x) a m⟩
   exact Module.Finite.trans A M
 
-/-! ### [Stacks, Tag 02O6] relative to [Stacks, Tag 02O5] -/
+/-! ### Cohomology and higher direct images over an affine base -/
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) [AlgebraicGeometry.QuasiCompact f]
   [AlgebraicGeometry.QuasiSeparated f] [AlgebraicGeometry.IsAffine S]
 
-/-- **Stacks 01XK.** The global sections of `Rⁿ f_* F` are `Hⁿ(X, F)`, as modules over `Γ(S, ⊤)`. -/
+/-- The global sections of `Rⁿ f_* F` are `Hⁿ(X, F)`, as modules over `Γ(S, ⊤)`
+([Stacks, Tag 01XK]). -/
 noncomputable def cohomologyIsoSectionsRightDerived (F : X.Modules) [F.IsQuasicoherent] (n : ℕ) :
     (ModuleCat.restrictScalars f.appTop.hom).obj
         (((moduleGlobalSections X).rightDerived n).obj F) ≅

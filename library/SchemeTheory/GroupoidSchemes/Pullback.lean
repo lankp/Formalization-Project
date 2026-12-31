@@ -10,25 +10,18 @@ module
 public import SchemeTheory.GroupoidSchemes.Basic
 
 /-!
-# Quasi-coherent modules on a groupoid scheme, and pullback along a morphism
+# Morphisms of groupoid schemes
 
-For a groupoid scheme with object scheme `U` and arrow scheme `R`, a quasi-coherent module is
-a quasi-coherent module `F` on `U` together with a morphism `α : t^* F ⟶ s^* F` subject to a
-cocycle condition on the scheme of composable arrows and a normalization along the identity
-section. A morphism of groupoid schemes induces a pullback operation on such data.
+A morphism of groupoid schemes over `S` is a pair of morphisms of the object and arrow schemes
+compatible with source, target, composition and identity.
 
 ## Main definitions
 
 * `DCAG.Groupoids.GroupoidScheme.Hom` is a morphism of groupoid schemes.
-* `DCAG.Groupoids.GroupoidScheme.QuasicoherentModule` is a quasi-coherent module equipped
-  with a groupoid descent morphism satisfying the cocycle and identity conditions, and
-  `DCAG.Groupoids.GroupoidScheme.QuasicoherentModule.Hom` is a morphism of such.
 
 ## References
 
 * [Stacks Project, Tag 0231](https://stacks.math.columbia.edu/tag/0231)
-* [Stacks Project, Tag 03LI](https://stacks.math.columbia.edu/tag/03LI)
-* [Stacks Project, Tag 03LJ](https://stacks.math.columbia.edu/tag/03LJ)
 -/
 
 @[expose] public section
